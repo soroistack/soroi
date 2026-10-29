@@ -1,0 +1,130 @@
+import type { AccruedLine } from "~/features/billing/server/accrual";
+import { sql } from "drizzle-orm";
+import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
+import { user } from "~/features/accounts/server/auth-schema";
+import {
+  BILLING_PERIOD_STATUSES,
+  CARD_STATUSES,
+  PAYMENT_STATES,
+  UNPAID_STAGES,
+  USAGE_KINDS,
+} from "~/features/billing/billing";
+import { Workspace } from "~/features/workspaces/server/schema";
+
+// One priced stretch of time of one resource. It opens when the resource exists and closes when it goes away.
+// A resize closes the interval and opens a new one. Prices are selling prices at open time.
+export const UsageInterval = pgTable(
+  "usage_interval",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    workspaceId: t
+      .uuid()
+      .notNull()
+      .references(() => Workspace.id, { onDelete: "cascade" }),
+    kind: t.text({ enum: USAGE_KINDS }).notNull(),
+    // "<hetznerProjectId>:<kind>:<hetznerId>", e.g. "3f…:server:42".
+    resourceRef: t.text().notNull(),
+    label: t.text().notNull(),
+    quantity: t.integer().notNull().default(1),
+    // Thousandths of a cent. Hourly prices are often below one cent.
+    hourlyMillicents: t.integer().notNull(),
+    monthlyCents: t.integer().notNull(),
+    startedAt: t.timestamp({ withTimezone: true }).notNull(),
+    endedAt: t.timestamp({ withTimezone: true }),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+  }),
+  (table) => [
+    index("usage_interval_workspace_idx").on(
+      table.workspaceId,
+      table.startedAt,
+    ),
+    // A resource has at most one open interval.
+    uniqueIndex("usage_interval_open_ref_idx")
+      .on(table.resourceRef)
+      .where(sql`${table.endedAt} is null`),
+  ],
+);
+
+// Card, spend cap and payment state of a workspace. Created on first use.
+export const WorkspaceBilling = pgTable("workspace_billing", (t) => ({
+  workspaceId: t
+    .uuid()
+    .primaryKey()
+    .references(() => Workspace.id, { onDelete: "cascade" }),
+  stripeCustomerId: t.text().unique(),
+  stripePaymentMethodId: t.text(),
+  cardStatus: t.text({ enum: CARD_STATUSES }).notNull().default("none"),
+  cardBrand: t.text(),
+  cardLast4: t.text(),
+  spendCapCents: t.integer().notNull(),
+  capCeilingCents: t.integer().notNull(),
+  paymentState: t.text({ enum: PAYMENT_STATES }).notNull().default("ok"),
+  pastDueSince: t.timestamp({ withTimezone: true }),
+  // The last stage the unpaid policy recorded. The policy job compares it to find stage changes.
+  unpaidStage: t.text({ enum: UNPAID_STAGES }).notNull().default("none"),
+  createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+  updatedAt: t
+    .timestamp({ withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+}));
+
+// Operator overrides of the quota tier. A null column keeps the tier limit.
+export const WorkspaceQuotaOverride = pgTable(
+  "workspace_quota_override",
+  (t) => ({
+    workspaceId: t
+      .uuid()
+      .primaryKey()
+      .references(() => Workspace.id, { onDelete: "cascade" }),
+    servers: t.integer(),
+    dedicatedCpu: t.boolean(),
+    volumeGb: t.integer(),
+    managedDatabases: t.integer(),
+    primaryIpv4: t.integer(),
+    loadBalancers: t.integer(),
+    updatedBy: t.text().references(() => user.id, { onDelete: "set null" }),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: t
+      .timestamp({ withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  }),
+);
+
+// One invoice per workspace and month. The unique key makes monthly invoicing run once.
+export const BillingPeriod = pgTable(
+  "billing_period",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    workspaceId: t
+      .uuid()
+      .notNull()
+      .references(() => Workspace.id, { onDelete: "cascade" }),
+    // "2026-10".
+    month: t.text().notNull(),
+    status: t
+      .text({ enum: BILLING_PERIOD_STATUSES })
+      .notNull()
+      .default("pending"),
+    totalCents: t.integer().notNull(),
+    lines: t.jsonb().$type<AccruedLine[]>().notNull(),
+    stripeInvoiceId: t.text().unique(),
+    hostedInvoiceUrl: t.text(),
+    paidAt: t.timestamp({ withTimezone: true }),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: t
+      .timestamp({ withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  }),
+  (table) => [
+    uniqueIndex("billing_period_workspace_month_idx").on(
+      table.workspaceId,
+      table.month,
+    ),
+  ],
+);

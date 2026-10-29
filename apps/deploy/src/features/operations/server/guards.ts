@@ -14,10 +14,20 @@ export interface Guards {
   checkSpendCap: Guard;
 }
 
-// Placeholders until billing. The billing phase replaces them with real quota and spend-cap checks.
+// Billing loads on first use. A static import would pull the server env into every module that imports the guards.
+const billing = () => import("~/features/billing/server/service");
+
+// Billing decides both checks. Plans that use no quota or cost nothing pass without a lookup.
+// Tests pass their own guards through OperationsDeps.
 export const defaultGuards: Guards = {
-  checkQuota: () => Promise.resolve({ ok: true }),
-  checkSpendCap: () => Promise.resolve({ ok: true }),
+  checkQuota: async (ctx, draft) =>
+    draft.quota
+      ? (await billing()).checkPlanQuota(ctx.db, ctx.workspace.id, draft.quota)
+      : { ok: true },
+  checkSpendCap: async (ctx, draft) =>
+    draft.paid
+      ? (await billing()).checkPlanSpendCap(ctx.db, ctx.workspace.id, draft)
+      : { ok: true },
 };
 
 export async function runGuards(

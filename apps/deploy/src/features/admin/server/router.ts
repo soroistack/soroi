@@ -6,6 +6,15 @@ import { getUserEmails } from "~/features/accounts/server/service";
 import { operatorCan } from "~/features/admin/server/operator-procedure";
 import { recordEvent } from "~/features/audit/server/service";
 import {
+  quotaOverrideInput,
+  setSpendLimitsInput,
+} from "~/features/billing/billing";
+import {
+  getOperatorBillingView,
+  setQuotaOverride,
+  setSpendLimits,
+} from "~/features/billing/server/service";
+import {
   addProjectSchema,
   replaceProjectTokenSchema,
   updateProjectSchema,
@@ -247,6 +256,48 @@ export function createAdminRouter(deps: {
             ...requestMeta(ctx),
           });
           return { id: workspace.id, status: workspace.status };
+        }),
+      billing: operatorCan("workspaces.view")
+        .input(workspaceIdSchema)
+        .query(async ({ ctx, input }) => {
+          const workspace = await getWorkspace(ctx.db, input.workspaceId);
+          if (!workspace) throw new TRPCError({ code: "NOT_FOUND" });
+          return getOperatorBillingView(ctx.db, workspace.id);
+        }),
+      setQuotaOverride: operatorCan("quotas.manage")
+        .input(quotaOverrideInput)
+        .mutation(async ({ ctx, input }) => {
+          const { workspaceId, ...override } = input;
+          const workspace = await getWorkspace(ctx.db, workspaceId);
+          if (!workspace) throw new TRPCError({ code: "NOT_FOUND" });
+          const quotas = await setQuotaOverride(ctx.db, {
+            workspace,
+            override,
+            actor: operatorActor(ctx.user),
+          });
+          return { limits: quotas.limits };
+        }),
+      setSpendLimits: operatorCan("quotas.manage")
+        .input(setSpendLimitsInput)
+        .mutation(async ({ ctx, input }) => {
+          const workspace = await getWorkspace(ctx.db, input.workspaceId);
+          if (!workspace) throw new TRPCError({ code: "NOT_FOUND" });
+          const result = await setSpendLimits(ctx.db, {
+            workspace,
+            spendCapCents: input.spendCapCents,
+            capCeilingCents: input.capCeilingCents,
+            actor: operatorActor(ctx.user),
+          });
+          if (!result.ok) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "The spend cap cannot be above the ceiling.",
+            });
+          }
+          return {
+            spendCapCents: result.billing.spendCapCents,
+            capCeilingCents: result.billing.capCeilingCents,
+          };
         }),
     }),
   });

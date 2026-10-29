@@ -6,9 +6,14 @@ export const Route = createFileRoute("/_app/admin/workspaces/$workspaceId")({
     if (!context.operatorAccess.can["workspaces.view"]) throw notFound();
   },
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(
-      context.trpc.admin.workspaces.get.queryOptions(params),
-    );
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.admin.workspaces.get.queryOptions(params),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.admin.workspaces.billing.queryOptions(params),
+      ),
+    ]);
   },
   component: RouteComponent,
 });

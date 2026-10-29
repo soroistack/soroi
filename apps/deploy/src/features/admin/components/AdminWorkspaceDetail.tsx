@@ -4,6 +4,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { AdminWorkspaceBilling } from "~/features/admin/components/AdminWorkspaceBilling";
 import { Can } from "~/features/admin/components/Can";
 import { WorkspaceStatusBadge } from "~/features/admin/components/WorkspaceStatusBadge";
 import { useTRPC } from "~/platform/trpc-client";
@@ -90,6 +91,7 @@ export function AdminWorkspaceDetail({ workspaceId }: { workspaceId: string }) {
           ))}
         </ul>
       </Card>
+      <AdminWorkspaceBilling workspaceId={workspace.id} />
     </div>
   );
 }
