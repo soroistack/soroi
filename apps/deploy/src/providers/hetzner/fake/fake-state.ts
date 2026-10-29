@@ -16,6 +16,10 @@ export type RawFloatingIp =
   CloudResponse<"/floating_ips">["floating_ips"][number];
 export type RawLoadBalancer =
   CloudResponse<"/load_balancers">["load_balancers"][number];
+export type RawCertificate =
+  CloudResponse<"/certificates">["certificates"][number];
+export type RawPlacementGroup =
+  CloudResponse<"/placement_groups">["placement_groups"][number];
 export type RawZone = CloudResponse<"/zones">["zones"][number];
 export type RawRecordSet =
   CloudResponse<"/zones/{id_or_name}/rrsets">["rrsets"][number];
@@ -31,6 +35,8 @@ export interface FakeState {
   primaryIps: RawPrimaryIp[];
   floatingIps: RawFloatingIp[];
   loadBalancers: RawLoadBalancer[];
+  certificates: RawCertificate[];
+  placementGroups: RawPlacementGroup[];
   zones: RawZone[];
   rrsets: RawRecordSet[];
   storageBoxes: RawStorageBox[];
@@ -140,6 +146,8 @@ function emptyState(): FakeState {
     primaryIps: [],
     floatingIps: [],
     loadBalancers: [],
+    certificates: [],
+    placementGroups: [],
     zones: [],
     rrsets: [],
     storageBoxes: [],

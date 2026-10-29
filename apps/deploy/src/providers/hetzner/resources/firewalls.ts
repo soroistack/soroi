@@ -80,3 +80,35 @@ export function getFirewall(client: CloudClient, id: number) {
     return toFirewall(body.firewall);
   });
 }
+
+export interface CreateFirewallInput {
+  name: string;
+  labels?: Record<string, string>;
+  rules: (Omit<FirewallRule, "description"> & {
+    description?: string | null;
+  })[];
+}
+
+// Hetzner returns the firewall at once. The apply actions are empty because Orbit applies it on server create.
+export async function createFirewall(
+  client: CloudClient,
+  input: CreateFirewallInput,
+) {
+  const body = await client.post("/firewalls", {
+    body: {
+      name: input.name,
+      labels: input.labels,
+      rules: input.rules.map((rule) => ({
+        direction: rule.direction,
+        protocol: rule.protocol,
+        port: rule.port ?? undefined,
+        source_ips: rule.direction === "in" ? rule.sourceIps : undefined,
+        destination_ips:
+          rule.direction === "out" ? rule.destinationIps : undefined,
+        description: rule.description ?? undefined,
+      })),
+    },
+  });
+  if (!body.firewall) throw new Error("Hetzner returned no firewall.");
+  return toFirewall(body.firewall);
+}

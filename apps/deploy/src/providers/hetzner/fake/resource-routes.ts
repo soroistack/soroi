@@ -203,6 +203,54 @@ export const resourceRoutes: Route[] = [
   ...listAndGet("/volumes", "volumes", "volume", stateList("volumes")),
   ...listAndGet("/networks", "networks", "network", stateList("networks")),
   ...listAndGet("/firewalls", "firewalls", "firewall", stateList("firewalls")),
+  {
+    method: "POST",
+    path: "/firewalls",
+    handle: ({ engine, body }) => {
+      const parsed = z
+        .object({
+          name: z.string().min(1),
+          labels: z.record(z.string(), z.string()).optional(),
+          rules: z
+            .array(
+              z.object({
+                direction: z.enum(["in", "out"]),
+                protocol: z.enum(["tcp", "udp", "icmp", "esp", "gre"]),
+                port: z.string().optional(),
+                source_ips: z.array(z.string()).optional(),
+                destination_ips: z.array(z.string()).optional(),
+                description: z.string().nullable().optional(),
+              }),
+            )
+            .optional(),
+        })
+        .safeParse(body);
+      if (!parsed.success) return invalidInput("body", parsed.error.message);
+      const { name, labels, rules } = parsed.data;
+      if (engine.state.firewalls.some((firewall) => firewall.name === name)) {
+        return fail(409, "uniqueness_error", "firewall name is already used", {
+          fields: [{ name: "name" }],
+        });
+      }
+      const firewall = {
+        id: engine.nextId(),
+        name,
+        labels: labels ?? {},
+        created: engine.isoNow(),
+        rules: (rules ?? []).map((rule) => ({
+          direction: rule.direction,
+          protocol: rule.protocol,
+          port: rule.port ?? null,
+          source_ips: rule.source_ips ?? [],
+          destination_ips: rule.destination_ips ?? [],
+          description: rule.description ?? null,
+        })),
+        applied_to: [],
+      };
+      engine.state.firewalls.push(firewall);
+      return ok({ firewall: structuredClone(firewall), actions: [] }, 201);
+    },
+  },
   ...listAndGet(
     "/primary_ips",
     "primary_ips",
@@ -220,6 +268,18 @@ export const resourceRoutes: Route[] = [
     "load_balancers",
     "load_balancer",
     stateList("loadBalancers"),
+  ),
+  ...listAndGet(
+    "/certificates",
+    "certificates",
+    "certificate",
+    stateList("certificates"),
+  ),
+  ...listAndGet(
+    "/placement_groups",
+    "placement_groups",
+    "placement_group",
+    stateList("placementGroups"),
   ),
   ...listAndGet(
     "/storage_boxes",

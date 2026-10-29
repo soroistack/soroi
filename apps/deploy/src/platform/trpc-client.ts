@@ -1,7 +1,13 @@
 import type { AppRouter } from "~/platform/root-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { createTRPCClient, httpBatchLink, loggerLink } from "@trpc/client";
+import {
+  createTRPCClient,
+  httpBatchLink,
+  httpSubscriptionLink,
+  loggerLink,
+  splitLink,
+} from "@trpc/client";
 import { createTRPCContext } from "@trpc/tanstack-react-query";
 import SuperJSON from "superjson";
 import { getBaseUrl } from "~/platform/base-url";
@@ -19,16 +25,25 @@ export const trpcClient = createTRPCClient<AppRouter>({
         (op.direction === "down" && op.result instanceof Error),
       colorMode: env.VITE_APP_ENV === "development" ? "css" : "none",
     }),
-    httpBatchLink({
-      transformer: SuperJSON,
-      url: `${getBaseUrl()}/api/trpc`,
-      headers() {
-        const headers = new Headers();
-        headers.set("x-trpc-source", "orbit-web");
-        const cookie = getIncomingHeaders().get("cookie");
-        if (cookie) headers.set("cookie", cookie);
-        return headers;
-      },
+    // Subscriptions (action progress, live metrics) stream over SSE. The browser sends the session cookie.
+    splitLink({
+      condition: (op) => op.type === "subscription",
+      true: httpSubscriptionLink({
+        transformer: SuperJSON,
+        url: `${getBaseUrl()}/api/trpc`,
+        eventSourceOptions: { withCredentials: true },
+      }),
+      false: httpBatchLink({
+        transformer: SuperJSON,
+        url: `${getBaseUrl()}/api/trpc`,
+        headers() {
+          const headers = new Headers();
+          headers.set("x-trpc-source", "orbit-web");
+          const cookie = getIncomingHeaders().get("cookie");
+          if (cookie) headers.set("cookie", cookie);
+          return headers;
+        },
+      }),
     }),
   ],
 });

@@ -4,10 +4,17 @@ import type {
   Refusal,
   RefusalReason,
 } from "~/features/operations/server/service";
+import { tracked } from "@trpc/server";
+import { z } from "zod/v4";
 import {
   planIdInput,
   planOperationInput,
 } from "~/features/operations/operations";
+import {
+  progressEventId,
+  readPlanProgress,
+  watchPlanProgress,
+} from "~/features/operations/server/plan-watch";
 import {
   approvePlan,
   executePlan,
@@ -108,6 +115,22 @@ export const operationsRouter = createTRPCRouter({
         }),
       );
       return result.plan;
+    }),
+
+  // Streams the plan status and its Hetzner actions over SSE until all of them finish.
+  watchPlan: workspaceProcedure
+    .input(planIdInput.extend({ lastEventId: z.string().nullish() }))
+    .subscription(async function* ({ ctx, input, signal }) {
+      const args = { planId: input.planId, workspaceId: ctx.workspace.id };
+      if (!(await readPlanProgress(ctx.db, args))) {
+        throw trpcError("NOT_FOUND", "Plan not found.");
+      }
+      for await (const progress of watchPlanProgress(ctx.db, {
+        ...args,
+        signal,
+      })) {
+        yield tracked(progressEventId(progress), progress);
+      }
     }),
 
   execute: workspaceProcedure
