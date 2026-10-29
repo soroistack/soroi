@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    min-height: 100dvh;
+    background: oklch(0.14 0.02 260);
+    color: oklch(0.95 0.01 250);
+  }
+}

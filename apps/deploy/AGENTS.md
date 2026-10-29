@@ -1,0 +1,114 @@
+# AGENTS.md
+
+Instructions for AI coding agents in this repository. Read the code to learn how things work. This file holds only decisions and rules that the code does not show.
+
+## Before you finish a task
+
+1. Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
+2. Add or update tests for every service, provider and safety rule you change.
+3. Update every hand-made copy of what you changed (see "Keep in sync").
+
+Never run `pnpm build` during normal work. Commits are allowed in this project: commit each finished step as a small, focused commit. Do not push.
+
+## Product
+
+- Orbit is mission control for cloud infrastructure on Hetzner, at orbit.kaarel.dev. It is also a remote MCP server.
+- **Orbit-hosted only.** Users never give Orbit a Hetzner token. All resources live in Orbit's own Hetzner projects (the project pool). Orbit charges the user's card at the Hetzner price plus a markup.
+- The tenant is a **workspace**. A user gets a personal workspace at sign-up. (`account` is better-auth's table for login methods. It is not the tenant.)
+- Operators run the platform: the project pool, workspaces, quotas and abuse. `OPERATOR_EMAILS` lists them.
+- Keep "Hetzner" out of the product name and branding. "for Hetzner" in descriptive copy is fine.
+- English only. Write strings in the JSX. There is no `t()`.
+
+## Code structure
+
+Code is grouped by feature. Find a thing by its feature name.
+
+```
+src/
+  routes/          thin route files: path, loader, compose feature components
+  features/<name>/
+    components/    UI, one component per .tsx file
+    server/        router.ts (tRPC), service.ts (use cases), schema.ts (Drizzle), other server-only files
+    <name>.ts      shared constants, zod schemas and types for UI and server
+    *.test.ts      tests next to the code
+  providers/       integrations with outside APIs (hetzner/, later cloudflare/ …). Server-only.
+  ui/              design system primitives
+  platform/        app-wide wiring: env, db, trpc, root router, encryption, background jobs
+```
+
+- Do not create `lib/`, `utils`, `helpers`, `common` or `misc` files or folders. Name each file for the one thing it holds.
+- A feature owns its UI, router, service, tables and tests.
+- A feature calls another feature only through that feature's `server/service.ts`. The exception: a Drizzle schema may import another feature's table for a foreign key.
+- `features/*/server/**` and `providers/**` are server-only. lint stops UI code from importing them. `import type` is allowed.
+- `platform/root-router.ts` only merges feature routers. `platform/schema.ts` only collects feature tables. `platform/jobs.ts` only lists background jobs.
+- Feature services depend on provider capability interfaces (`providers/hetzner/capabilities.ts`). Hetzner response shapes never leave `providers/hetzner`.
+- Route guards are `createServerFn` files outside `server/` (for example `features/accounts/session-guards.ts`, `features/admin/operator-guard.ts`), because route files import them. Call them from `beforeLoad`.
+- File names: components are PascalCase `.tsx`. Everything else is kebab-case `.ts`.
+
+## Code style
+
+- Plain functions, objects and closures. **No classes. No decorators.** No DI containers, no inheritance. lint enforces the first two (`tooling/oxlint-plugin-orbit.js`).
+- Create library classes (`Error`, `TRPCError`, `Resend`) only where the library needs them.
+- Expected failures return a discriminated union (`{ ok: false, reason }`). Unexpected failures throw an `Error` with a `cause`.
+- No non-null assertions (`!`). Narrow the value or throw.
+- Infer types from existing values. Do not restate a shape.
+- Use `createIsomorphicFn` instead of `typeof window` checks.
+- Read env only through `~/platform/env`. Never read `process.env` elsewhere.
+- Store money in cents (integers). Prices come from Hetzner `/pricing` at run time. Never hardcode a Hetzner price.
+- Comments: only where a reviewer would ask "why". Write them in short, plain sentences.
+
+## Data flow
+
+- tRPC v11 inside TanStack Start. A route `loader` calls `ensureQueryData`. The component reads with `useSuspenseQuery`.
+- No loading placeholders for page data. Shimmer is allowed only for client-only live data (metrics streams, action progress).
+- Procedures: `publicProcedure` → `protectedProcedure` → `workspaceProcedure` (tenant reads) or `operatorCan("<resource>.<ability>")` (operator console, `features/admin/server/operator-procedure.ts`). Every tenant query filters by `ctx.workspace.id`.
+- Tenant mutations use `activeWorkspaceProcedure` (`features/workspaces/server/active-workspace-procedure.ts`). A suspended workspace can read but not change anything.
+- App pages use `requireUser` in `beforeLoad`. Operator pages use `requireOperatorPage`, which returns 404 to everyone else. The client gets only the boolean `can` map, never a role.
+- A resource that belongs to another workspace returns NOT_FOUND, never FORBIDDEN.
+
+## Database
+
+- Drizzle with `casing: "snake_case"`. Tables use `pgTable("name", (t) => ({ … }))`, uuid primary keys with `defaultRandom()`, and `createdAt` with `defaultNow()`.
+- Every timestamp column uses `t.timestamp({ withTimezone: true })`. Database sessions run in UTC (`platform/db.ts`).
+- A feature's tables live in `features/<name>/server/schema.ts`. Add new schema files to `platform/schema.ts`.
+- Every schema change ships with a migration from `pnpm db:generate` in the same commit. Never use `drizzle-kit push`. Never apply SQL by hand.
+- **Parallel agents in worktrees:** do not commit files in `drizzle/`. The merging agent generates one migration after the merge. You may generate migrations locally to test, against your own database.
+- Regenerate `features/accounts/server/auth-schema.ts` with `pnpm auth:generate` after changing better-auth options. Do not edit it by hand.
+
+## Secrets and safety
+
+- Encrypt Hetzner tokens, S3 credentials, database passwords and backup cipher passes with `secrets.encrypt` (`platform/secrets.ts`). Decrypt them only inside `providers/` and database engine code.
+- Hash tokens that only need comparing (MCP tokens, agent tokens) with `hashToken`. Show them once.
+- Never log, return or put a secret or token into an audit event or error message.
+- Every mutation that changes infrastructure or billing goes through the operations engine (plan → approve → execute). That engine records the audit event.
+  - Define an operation with `defineOperation` in `features/<name>/server/operations.ts` and add it to `features/operations/server/registry.ts`.
+  - Operation input must be JSON-safe (no `Date`) and contain no secrets. It is stored as-is. Generate secrets inside `execute` and store them encrypted in the feature's own table.
+  - Only a person approves or rejects a plan, in the Orbit UI. Never expose approve or reject to MCP or the assistant.
+- Other changes made by operators or users record an event with `recordEvent` (`features/audit/server/service.ts`). Secret fields are removed by key name (`*token`, `*password`, `*secret`, `*apiKey`, `encrypted*`). Never put a secret under another key name.
+- Only `getProjectToken` reads `hetzner_project.encrypted_token`. Every other query selects explicit columns.
+- Destructive and paid operations need explicit approval. The plan shows exactly what happens and the monthly price.
+- Tests never use a real Hetzner token. Use the fake Hetzner API (`providers/hetzner/fake`) or MSW.
+
+## Hetzner
+
+- Cloud API: `https://api.hetzner.cloud/v1`. Storage Box API: `https://api.hetzner.com/v1`. Both use project Bearer tokens.
+- Rate limit: 3600 requests per hour per project. Get clients only from `createProjectClients` (one rate limiter per project). Never call `fetch` on Hetzner directly. Background work uses `client.withPriority("background")`.
+- Poll actions with `getActions` (batched `GET /actions?id=`). Do not use the per-resource action endpoints or list-all-actions.
+- Pagination follows `meta.pagination.next_page` with `per_page=50`. Never read the `Link` header.
+- Billing maths uses the exact price strings with `decimalToCents(value, quantity)`. The rounded `*Cents` fields are for display only.
+- After `pnpm hetzner:types`, run `pnpm typecheck`. The resource mappers fail to compile when Hetzner changes a shape. That is intended.
+- Lists and details read from the mirror tables. Write through to Hetzner, then update the mirror.
+- Use `location`, not `datacenter` (`/datacenters` returns 410). Use `deprecation`, not `deprecated`. Server type availability comes from `server_types[].locations[]`.
+- Robot (dedicated servers) is out of scope.
+
+## Tests
+
+- Unit tests sit next to the code as `*.test.ts`. Tests against the fake Hetzner drive time with `createManualClock()`. They never use real timers.
+- Database tests are `*.db.test.ts`. They run in the `db` Vitest project, one file at a time, and skip when `TEST_DATABASE_URL` is unset. Build the test database with `drizzle-kit migrate`, never `push`. A test deletes only the rows it created and does not assume it owns the database.
+- `pnpm hetzner:fake` serves the fake Hetzner API on port 4010. Set `HETZNER_API_BASE=http://localhost:4010/v1` to use it in dev.
+
+## Keep in sync
+
+- `src/features/locations/locations.ts` lists the Hetzner locations. Update it when Hetzner adds or removes one.
+- `PASSWORD_MIN_LENGTH` in `features/accounts/accounts.ts` equals `minPasswordLength` in `auth-config.ts`. A test checks this.
+- `scripts/auth-cli.ts` and `features/accounts/server/auth.ts` share `auth-config.ts`. Options that change tables go in `auth-config.ts`.

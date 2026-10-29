@@ -1,0 +1,14 @@
+node_modules
+coverage
+.nitro/
+.output/
+.tanstack/
+.cache
+dist/
+.env
+.env*.local
+.DS_Store
+*.pem
+.claude/settings.local.json
+.claude/worktrees/
+agent/dist/

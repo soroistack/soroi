@@ -1,0 +1,36 @@
+import type { AppRouter } from "~/platform/root-router";
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestHeaders } from "@tanstack/react-start/server";
+import { createTRPCClient, httpBatchLink, loggerLink } from "@trpc/client";
+import { createTRPCContext } from "@trpc/tanstack-react-query";
+import SuperJSON from "superjson";
+import { getBaseUrl } from "~/platform/base-url";
+import { env } from "~/platform/env";
+
+const getIncomingHeaders = createIsomorphicFn()
+  .client(() => new Headers())
+  .server(() => getRequestHeaders());
+
+export const trpcClient = createTRPCClient<AppRouter>({
+  links: [
+    loggerLink({
+      enabled: (op) =>
+        env.VITE_APP_ENV === "development" ||
+        (op.direction === "down" && op.result instanceof Error),
+      colorMode: env.VITE_APP_ENV === "development" ? "css" : "none",
+    }),
+    httpBatchLink({
+      transformer: SuperJSON,
+      url: `${getBaseUrl()}/api/trpc`,
+      headers() {
+        const headers = new Headers();
+        headers.set("x-trpc-source", "orbit-web");
+        const cookie = getIncomingHeaders().get("cookie");
+        if (cookie) headers.set("cookie", cookie);
+        return headers;
+      },
+    }),
+  ],
+});
+
+export const { useTRPC, TRPCProvider } = createTRPCContext<AppRouter>();

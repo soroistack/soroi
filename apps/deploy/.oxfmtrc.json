@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "sortPackageJson": false,
+  "sortTailwindcss": {
+    "functions": ["cn", "cva"]
+  },
+  "associations": [],
+  "ignorePatterns": [
+    "**/routeTree.gen.ts",
+    "pnpm-workspace.yaml",
+    "src/providers/hetzner/generated/**",
+    "drizzle/**"
+  ],
+  "sortImports": {
+    "newlinesBetween": false,
+    "customGroups": [
+      {
+        "groupName": "react",
+        "elementNamePattern": ["react", "react/**"],
+        "modifiers": ["value"]
+      }
+    ],
+    "internalPattern": ["~/**"],
+    "groups": [
+      "builtin",
+      ["type-builtin", "type-external"],
+      "react",
+      "external",
+      {
+        "newlinesBetween": true
+      },
+      [
+        "type-internal",
+        "type-parent",
+        "type-sibling",
+        "type-index",
+        "type-subpath"
+      ],
+      ["internal", "subpath"],
+      "parent",
+      ["sibling", "index"],
+      {
+        "newlinesBetween": true
+      },
+      "style",
+      "unknown"
+    ]
+  },
+  "printWidth": 80
+}
