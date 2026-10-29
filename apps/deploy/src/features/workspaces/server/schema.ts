@@ -1,9 +1,10 @@
 import { index, pgTable, primaryKey } from "drizzle-orm/pg-core";
 import { user } from "~/features/accounts/server/auth-schema";
 import { HetznerProject } from "~/features/project-pool/server/schema";
-
-export const WORKSPACE_STATUSES = ["active", "suspended"] as const;
-export const WORKSPACE_ROLES = ["owner", "admin", "member"] as const;
+import {
+  WORKSPACE_ROLES,
+  WORKSPACE_STATUSES,
+} from "~/features/workspaces/workspaces";
 
 // The tenant. Every resource, plan, invoice and audit event belongs to one workspace.
 export const Workspace = pgTable(
@@ -16,9 +17,9 @@ export const Workspace = pgTable(
       .uuid()
       .references(() => HetznerProject.id, { onDelete: "restrict" }),
     status: t.text({ enum: WORKSPACE_STATUSES }).notNull().default("active"),
-    createdAt: t.timestamp().defaultNow().notNull(),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: t
-      .timestamp()
+      .timestamp({ withTimezone: true })
       .defaultNow()
       .$onUpdate(() => new Date())
       .notNull(),
@@ -40,7 +41,7 @@ export const WorkspaceMember = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     role: t.text({ enum: WORKSPACE_ROLES }).notNull().default("owner"),
-    createdAt: t.timestamp().defaultNow().notNull(),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   }),
   (table) => [
     primaryKey({ columns: [table.workspaceId, table.userId] }),

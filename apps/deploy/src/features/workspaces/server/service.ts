@@ -1,9 +1,18 @@
+import type { WorkspaceStatus } from "~/features/workspaces/workspaces";
 import type { DbOrTx } from "~/platform/db";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import {
   Workspace,
   WorkspaceMember,
 } from "~/features/workspaces/server/schema";
+
+const workspaceColumns = {
+  id: Workspace.id,
+  name: Workspace.name,
+  status: Workspace.status,
+  hetznerProjectId: Workspace.hetznerProjectId,
+  createdAt: Workspace.createdAt,
+};
 
 export async function createPersonalWorkspace(
   db: DbOrTx,
@@ -39,4 +48,148 @@ export async function resolveWorkspace(
     .orderBy(asc(WorkspaceMember.createdAt))
     .limit(1);
   return rows[0] ?? null;
+}
+
+export function listWorkspacesForUser(db: DbOrTx, userId: string) {
+  return db
+    .select({
+      id: Workspace.id,
+      name: Workspace.name,
+      status: Workspace.status,
+      role: WorkspaceMember.role,
+    })
+    .from(WorkspaceMember)
+    .innerJoin(Workspace, eq(Workspace.id, WorkspaceMember.workspaceId))
+    .where(eq(WorkspaceMember.userId, userId))
+    .orderBy(asc(WorkspaceMember.createdAt));
+}
+
+export async function renameWorkspace(
+  db: DbOrTx,
+  workspaceId: string,
+  name: string,
+) {
+  const [row] = await db
+    .update(Workspace)
+    .set({ name })
+    .where(eq(Workspace.id, workspaceId))
+    .returning({ id: Workspace.id, name: Workspace.name });
+  return row ?? null;
+}
+
+export async function setWorkspaceStatus(
+  db: DbOrTx,
+  workspaceId: string,
+  status: WorkspaceStatus,
+) {
+  const [row] = await db
+    .update(Workspace)
+    .set({ status })
+    .where(eq(Workspace.id, workspaceId))
+    .returning(workspaceColumns);
+  return row ?? null;
+}
+
+// Operator view. Includes every workspace on the platform, so only operator procedures may call it.
+export async function listAllWorkspaces(db: DbOrTx) {
+  const workspaces = await db
+    .select(workspaceColumns)
+    .from(Workspace)
+    .orderBy(desc(Workspace.createdAt));
+  const owners = await db
+    .select({
+      workspaceId: WorkspaceMember.workspaceId,
+      userId: WorkspaceMember.userId,
+    })
+    .from(WorkspaceMember)
+    .where(eq(WorkspaceMember.role, "owner"))
+    .orderBy(asc(WorkspaceMember.createdAt));
+  const ownerByWorkspace = new Map<string, string>();
+  for (const owner of owners) {
+    if (!ownerByWorkspace.has(owner.workspaceId))
+      ownerByWorkspace.set(owner.workspaceId, owner.userId);
+  }
+  return workspaces.map((workspace) => ({
+    ...workspace,
+    ownerId: ownerByWorkspace.get(workspace.id) ?? null,
+  }));
+}
+
+export async function getWorkspace(db: DbOrTx, workspaceId: string) {
+  const [workspace] = await db
+    .select(workspaceColumns)
+    .from(Workspace)
+    .where(eq(Workspace.id, workspaceId));
+  if (!workspace) return null;
+  const members = await db
+    .select({
+      userId: WorkspaceMember.userId,
+      role: WorkspaceMember.role,
+      createdAt: WorkspaceMember.createdAt,
+    })
+    .from(WorkspaceMember)
+    .where(eq(WorkspaceMember.workspaceId, workspaceId))
+    .orderBy(asc(WorkspaceMember.createdAt));
+  return { ...workspace, members };
+}
+
+export async function countWorkspaces(db: DbOrTx) {
+  const rows = await db
+    .select({ status: Workspace.status, total: count() })
+    .from(Workspace)
+    .groupBy(Workspace.status);
+  const [unplaced] = await db
+    .select({ total: count() })
+    .from(Workspace)
+    .where(isNull(Workspace.hetznerProjectId));
+  const byStatus = new Map(rows.map((row) => [row.status, row.total]));
+  return {
+    active: byStatus.get("active") ?? 0,
+    suspended: byStatus.get("suspended") ?? 0,
+    unplaced: unplaced?.total ?? 0,
+  };
+}
+
+export async function countWorkspacesPerProject(
+  db: DbOrTx,
+  projectIds: string[],
+) {
+  if (projectIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({ projectId: Workspace.hetznerProjectId, total: count() })
+    .from(Workspace)
+    .where(inArray(Workspace.hetznerProjectId, projectIds))
+    .groupBy(Workspace.hetznerProjectId);
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    if (row.projectId) counts.set(row.projectId, row.total);
+  }
+  return counts;
+}
+
+// Locks the workspace row until the transaction ends, so two placements of one workspace cannot race.
+export async function lockWorkspaceForPlacement(
+  tx: DbOrTx,
+  workspaceId: string,
+) {
+  const [row] = await tx
+    .select({
+      id: Workspace.id,
+      hetznerProjectId: Workspace.hetznerProjectId,
+    })
+    .from(Workspace)
+    .where(eq(Workspace.id, workspaceId))
+    .for("update");
+  return row ?? null;
+}
+
+export async function setWorkspaceProject(
+  tx: DbOrTx,
+  workspaceId: string,
+  projectId: string,
+) {
+  await tx
+    .update(Workspace)
+    .set({ hetznerProjectId: projectId })
+    .where(eq(Workspace.id, workspaceId));
 }

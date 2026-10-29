@@ -28,6 +28,20 @@ export const auth = betterAuth({
   baseURL: env.BASE_URL,
   secret: env.AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
+  // Per IP. Memory storage is enough while Orbit runs as one process.
+  rateLimit: {
+    enabled: true,
+    storage: "memory",
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-up/email": { window: 3600, max: 5 },
+      "/request-password-reset": { window: 900, max: 3 },
+      "/send-verification-email": { window: 900, max: 3 },
+      "/change-password": { window: 60, max: 5 },
+    },
+  },
   emailAndPassword: {
     ...authOptions.emailAndPassword,
     sendResetPassword: async ({ user, url }) => {
@@ -40,6 +54,7 @@ export const auth = betterAuth({
   },
   emailVerification: {
     sendOnSignUp: true,
+    sendOnSignIn: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail({
