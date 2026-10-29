@@ -22,7 +22,10 @@ export const Route = createRootRouteWithContext<{
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
   head: () => ({
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+    ],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },

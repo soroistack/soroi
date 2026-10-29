@@ -40,15 +40,35 @@ export interface PlanChecks {
   spendCap: CheckResult;
 }
 
+// What a plan adds to the workspace's quota counters. Negative numbers free quota.
+// Example for a new server: { servers: 1, serverType: "cx23", primaryIpv4: 1 }.
+export interface QuotaDelta {
+  servers?: number;
+  // The server type the plan creates or resizes to. Dedicated vCPU types need the quota for them.
+  serverType?: string;
+  volumeGb?: number;
+  managedDatabases?: number;
+  primaryIpv4?: number;
+  loadBalancers?: number;
+}
+
 export interface PlanCost {
   lines: { label: string; monthlyCents: number }[];
   monthlyCents: number;
+}
+
+// What a plan acts on, e.g. { type: "server", id: "…", label: "web-1" }.
+export interface PlanSubject {
+  type: string;
+  id: string | null;
+  label: string;
 }
 
 export interface Plan {
   id: string;
   operation: string;
   workspaceId: string;
+  subject: PlanSubject;
   summary: string;
   effects: string[];
   destructive: boolean;

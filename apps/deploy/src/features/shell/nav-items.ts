@@ -1,15 +1,18 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Archive,
+  Bot,
   CreditCard,
   Database,
   Globe,
   HardDrive,
+  KeyRound,
   Network,
   Orbit,
   ScrollText,
   Server,
   Settings,
+  ShieldCheck,
   ShieldHalf,
   Split,
   Waypoints,
@@ -25,6 +28,8 @@ export interface NavItem {
   mobilePrimary?: boolean;
   // Extra words the command palette matches.
   keywords?: string[];
+  // A live count next to the label. NavLink picks the component.
+  badge?: "pendingApprovals";
 }
 
 export const NAV_GROUP_LABELS: Record<NavItem["group"], string | null> = {
@@ -45,6 +50,14 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["home", "dashboard", "globe"],
   },
   {
+    label: "Approvals",
+    to: "/approvals",
+    icon: ShieldCheck,
+    group: "main",
+    badge: "pendingApprovals",
+    keywords: ["pending", "plans", "approve", "agent", "confirm"],
+  },
+  {
     label: "Servers",
     to: "/servers",
     icon: Server,
@@ -58,6 +71,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Split,
     group: "compute",
     keywords: ["lb", "traffic"],
+  },
+  {
+    label: "SSH keys",
+    to: "/ssh-keys",
+    icon: KeyRound,
+    group: "compute",
+    keywords: ["ssh", "public key", "access"],
   },
   {
     label: "Databases",
@@ -115,6 +135,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: CreditCard,
     group: "account",
     keywords: ["invoice", "card", "payment", "spend"],
+  },
+  {
+    label: "Agents",
+    to: "/agents",
+    icon: Bot,
+    group: "account",
+    keywords: ["mcp", "claude", "cursor", "ai", "oauth", "connections"],
   },
   {
     label: "Audit log",

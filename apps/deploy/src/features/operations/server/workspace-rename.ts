@@ -9,6 +9,7 @@ import { Workspace } from "~/features/workspaces/server/schema";
 // Built-in operation that proves the plan, approve and execute flow. Free and not destructive.
 export const workspaceRename = defineOperation({
   name: "workspace.rename",
+  description: "Renames the current workspace. Free and reversible.",
   input: z.object({ name: z.string().trim().min(1).max(80) }),
   plan: ({ workspace }, input) => {
     const line = `Rename workspace "${workspace.name}" to "${input.name}"`;

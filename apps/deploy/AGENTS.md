@@ -89,6 +89,33 @@ src/
 - Destructive and paid operations need explicit approval. The plan shows exactly what happens and the monthly price.
 - Tests never use a real Hetzner token. Use the fake Hetzner API (`providers/hetzner/fake`) or MSW.
 
+## Cloud resources
+
+- Create every Hetzner resource with `toHetznerName` and `workspaceLabels`, then record it with `recordResource` in the same operation `execute` (`features/cloud-resources/server/service.ts`). Copy the pattern from `features/ssh-keys`.
+- Reads go through `getResource` / `listResources`. Never decide ownership from Hetzner labels or names.
+- Every server gets the system egress firewall from `ensureSystemFirewall`. Tenant firewall rules must pass `validateTenantOutboundRules` (no outbound TCP 25 or 465).
+- Live progress uses tRPC subscriptions (`async function*` with `tracked`) and `ActionProgress`. Do not poll with queries.
+- The mirror sync never marks rows gone after a failed list, and skips rows written after its list started.
+- Modules that the operations registry imports must not import env-reading modules (`project-pool` service, `project-clients`, `secrets`, `platform/env`) statically. Load them with a dynamic `import()`, as `cloud-resources/server/project-providers.ts` does. Unit tests import the registry.
+
+## Billing
+
+- Paid operations set `cost` from billing's `quote*` functions and set `PlanDraft.quota` when they add servers, volumes, IPv4s, load balancers or databases. Never price by hand.
+- In `execute`, call `openUsage` when the resource exists, `closeUsage` when it is deleted and `changeUsage` on resize. Use one `resourceRef` `"<projectId>:<kind>:<hetznerId>"` per billed line.
+- Hourly prices are stored in millicents. Each resource is capped at its monthly price per calendar month. Totals round up to whole cents.
+- Prices shown to users exclude VAT. Never send Hetzner net prices or the markup to the client.
+- Stripe is reached only through `StripeGateway` (`features/billing/server/stripe.ts`). Tests inject a fake and never call Stripe.
+- The test card exists only when `APP_ENV=development` and `STRIPE_SECRET_KEY` is empty. The server enforces this.
+
+## MCP
+
+- Every operation becomes an MCP write tool automatically. Its `description` is what agents read, so write it for them.
+- Add read tools with `defineMcpTool` in `features/<name>/server/mcp-tools.ts` and register them in `registeredTools` (`features/mcp/server/tool-registry.ts`). A tool filters by `ctx.workspace.id` and never returns secrets. A `TRPCError` message reaches the agent. Other errors are hidden.
+- The MCP actor's `tokenId` is `mcp_grant.id`. There is one active grant per user and OAuth client. Revoking a grant deletes the plugin's tokens.
+- `/mcp` accepts Bearer tokens only, never cookies. A token is valid only with an active grant and current workspace membership.
+- MCP runs only plans that its own grant created and a person approved (`execute_approved_plan`). Approve and reject stay in the UI.
+- OAuth clients start at `/oauth/authorize`, which forces the consent page. Do not send clients to the plugin's authorize endpoint directly.
+
 ## Hetzner
 
 - Cloud API: `https://api.hetzner.cloud/v1`. Storage Box API: `https://api.hetzner.com/v1`. Both use project Bearer tokens.

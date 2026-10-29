@@ -85,6 +85,7 @@ function toPlan(row: PlanRow, now = new Date()): Plan {
     id: row.id,
     operation: row.operation,
     workspaceId: row.workspaceId,
+    subject: row.plan.subject,
     summary: row.plan.summary,
     effects: row.plan.effects,
     destructive: row.plan.destructive,

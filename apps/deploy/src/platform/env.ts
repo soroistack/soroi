@@ -7,6 +7,7 @@ const appEnv = z
 
 const clientEnvSchema = z.object({
   VITE_APP_ENV: appEnv,
+  VITE_STRIPE_PUBLISHABLE_KEY: z.string().default(""),
 });
 
 const commaList = z
@@ -18,6 +19,12 @@ const commaList = z
       .map((item) => item.trim())
       .filter(Boolean),
   );
+
+// An empty variable means "use the default", not 0.
+const optionalNumber = z
+  .string()
+  .optional()
+  .transform((value) => (value ? Number(value) : undefined));
 
 const serverEnvSchema = z.object({
   ...clientEnvSchema.shape,
@@ -42,6 +49,19 @@ const serverEnvSchema = z.object({
   RESEND_API_KEY: z.string().default(""),
   EMAIL_FROM: z.string().default("Orbit <orbit@kaarel.dev>"),
   HETZNER_API_BASE: z.string().default(""),
+  // How often the resource mirror lists every Hetzner project. Each run costs about 13 requests per project.
+  RESOURCE_SYNC_INTERVAL_MS: optionalNumber.pipe(
+    z.number().int().min(10_000).default(120_000),
+  ),
+  // Empty disables Stripe. In development the billing page then offers a test card.
+  STRIPE_SECRET_KEY: z.string().default(""),
+  STRIPE_WEBHOOK_SECRET: z.string().default(""),
+  ORBIT_MARKUP_PCT: optionalNumber.pipe(
+    z.number().min(0).max(1000).default(20),
+  ),
+  DEFAULT_SPEND_CAP_CENTS: optionalNumber.pipe(
+    z.number().int().min(0).default(5000),
+  ),
 });
 
 type ClientEnv = z.infer<typeof clientEnvSchema>;

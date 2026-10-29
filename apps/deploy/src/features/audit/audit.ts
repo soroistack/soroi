@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { CLOUD_RESOURCE_KINDS } from "~/features/cloud-resources/cloud-resources";
 
 export const AUDIT_ACTOR_TYPES = [
   "user",
@@ -19,9 +20,26 @@ export const AUDIT_EVENT_TYPES = [
   "project.added",
   "project.updated",
   "project.token_replaced",
+  "billing.spend_cap_changed",
+  "billing.spend_limits_changed",
+  "billing.card_added",
+  "billing.card_removed",
+  "billing.invoice_paid",
+  "billing.invoice_failed",
+  "billing.quota_override_changed",
+  "billing.unpaid_stage_changed",
+  "agent.connected",
+  "agent.disconnected",
 ] as const;
 
-export const AUDIT_SUBJECT_TYPES = ["workspace", "project"] as const;
+// Cloud resource kinds are subjects too, so operations on them point at the resource.
+export const AUDIT_SUBJECT_TYPES = [
+  "workspace",
+  "project",
+  "invoice",
+  "agent",
+  ...CLOUD_RESOURCE_KINDS,
+] as const;
 
 export type AuditActorType = (typeof AUDIT_ACTOR_TYPES)[number];
 export type AuditEventType = (typeof AUDIT_EVENT_TYPES)[number];

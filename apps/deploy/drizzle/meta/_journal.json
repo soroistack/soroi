@@ -8,6 +8,13 @@
       "when": 1793293793489,
       "tag": "0000_graceful_lester",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793300900270,
+      "tag": "0001_handy_ego",
+      "breakpoints": true
     }
   ]
 }

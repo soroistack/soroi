@@ -1,6 +1,10 @@
 import type { z } from "zod/v4";
 import type { AuditSubject } from "~/features/audit/server/service";
-import type { Actor, PlanCost } from "~/features/operations/operations";
+import type {
+  Actor,
+  PlanCost,
+  QuotaDelta,
+} from "~/features/operations/operations";
 import type { Workspace } from "~/features/workspaces/server/schema";
 import type { DbOrTx } from "~/platform/db";
 
@@ -29,6 +33,8 @@ export interface PlanDraft {
   destructive: boolean;
   paid: boolean;
   cost: PlanCost;
+  // Quota the plan uses. The quota guard checks it. Leave it out when the plan uses no quota.
+  quota?: QuotaDelta;
   // What the audit events point at.
   subject: AuditSubject;
 }
@@ -36,6 +42,8 @@ export interface PlanDraft {
 // Method syntax keeps the input parameter bivariant, so typed operations fit in one registry.
 export interface OperationDefinition<TInput = unknown, TResult = unknown> {
   name: string;
+  // One or two plain sentences. MCP shows it to agents as the tool description.
+  description: string;
   // Must be JSON-safe and idempotent: the engine parses the stored output again before execute.
   input: z.ZodType<TInput>;
   plan(ctx: OperationContext, input: TInput): Promise<PlanDraft>;

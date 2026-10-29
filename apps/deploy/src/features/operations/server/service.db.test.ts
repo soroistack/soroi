@@ -15,7 +15,6 @@ import {
   defineOperation,
   FREE,
 } from "~/features/operations/server/define-operation";
-import { defaultGuards } from "~/features/operations/server/guards";
 import { createRegistry } from "~/features/operations/server/registry";
 import {
   OperationAction,
@@ -46,6 +45,7 @@ const subject = { type: "workspace", id: null, label: "test" } as const;
 
 const slowOp = defineOperation({
   name: "test.slow",
+  description: "Test operation.",
   input: z.object({ label: z.string() }),
   plan: (_ctx, input) =>
     Promise.resolve({
@@ -65,6 +65,7 @@ const slowOp = defineOperation({
 
 const deleteOp = defineOperation({
   name: "test.delete",
+  description: "Test operation.",
   input: z.object({ server: z.string() }),
   plan: (_ctx, input) =>
     Promise.resolve({
@@ -83,6 +84,7 @@ const deleteOp = defineOperation({
 
 const buyOp = defineOperation({
   name: "test.buy",
+  description: "Test operation.",
   input: z.object({ cents: z.number().int() }),
   plan: (_ctx, input) =>
     Promise.resolve({
@@ -107,6 +109,7 @@ const buyOp = defineOperation({
 
 const secretOp = defineOperation({
   name: "test.secret",
+  description: "Test operation.",
   input: z.object({ name: z.string() }),
   plan: (_ctx, input) =>
     Promise.resolve({
@@ -127,6 +130,7 @@ const secretOp = defineOperation({
 
 const failingOp = defineOperation({
   name: "test.fail",
+  description: "Test operation.",
   input: z.object({}),
   plan: () =>
     Promise.resolve({
@@ -140,6 +144,12 @@ const failingOp = defineOperation({
   execute: () => Promise.reject(new Error("token hcloud-SECRET leaked?")),
 });
 
+// Billing's real guards have their own tests. These tests check the engine alone.
+const passingGuards: Guards = {
+  checkQuota: () => Promise.resolve({ ok: true }),
+  checkSpendCap: () => Promise.resolve({ ok: true }),
+};
+
 const deps: OperationsDeps = {
   registry: createRegistry([
     workspaceRename,
@@ -149,7 +159,7 @@ const deps: OperationsDeps = {
     secretOp,
     failingOp,
   ]),
-  guards: defaultGuards,
+  guards: passingGuards,
 };
 
 const blockedGuards: Guards = {
