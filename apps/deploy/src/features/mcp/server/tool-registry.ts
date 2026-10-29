@@ -2,12 +2,28 @@ import type { McpTool } from "~/features/mcp/server/define-mcp-tool";
 import type { McpScope } from "~/features/operations/operations";
 import type { OperationDefinition } from "~/features/operations/server/define-operation";
 import type { OperationRegistry } from "~/features/operations/server/registry";
+import { firewallTools } from "~/features/firewalls/server/mcp-tools";
+import { ipTools } from "~/features/ips/server/mcp-tools";
 import { coreTools } from "~/features/mcp/server/core-tools";
 import { operationToolOutput } from "~/features/mcp/server/tool-results";
+import { networkTools } from "~/features/networks/server/mcp-tools";
 import { runOperation } from "~/features/operations/server/service";
+import { placementGroupTools } from "~/features/placement-groups/server/mcp-tools";
+import { serverTools } from "~/features/servers/server/mcp-tools";
+import { snapshotTools } from "~/features/snapshots/server/mcp-tools";
+import { volumeTools } from "~/features/volumes/server/mcp-tools";
 
 // Hand-written tools. Each feature adds its read tools here, like operations in the operations registry.
-export const registeredTools: McpTool[] = [...coreTools];
+export const registeredTools: McpTool[] = [
+  ...coreTools,
+  ...serverTools,
+  ...volumeTools,
+  ...snapshotTools,
+  ...placementGroupTools,
+  ...networkTools,
+  ...firewallTools,
+  ...ipTools,
+];
 
 // "workspace.rename" becomes "workspace_rename".
 export function operationToolName(operationName: string) {

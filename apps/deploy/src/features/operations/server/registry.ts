@@ -1,6 +1,13 @@
 import type { OperationDefinition } from "~/features/operations/server/define-operation";
+import { firewallOperations } from "~/features/firewalls/server/operations";
+import { ipOperations } from "~/features/ips/server/operations";
+import { networkOperations } from "~/features/networks/server/operations";
 import { workspaceRename } from "~/features/operations/server/workspace-rename";
+import { placementGroupOperations } from "~/features/placement-groups/server/operations";
+import { serverOperations } from "~/features/servers/server/operations";
+import { snapshotOperations } from "~/features/snapshots/server/operations";
 import { sshKeyOperations } from "~/features/ssh-keys/server/operations";
+import { volumeOperations } from "~/features/volumes/server/operations";
 
 export type OperationRegistry = ReadonlyMap<string, OperationDefinition>;
 
@@ -20,4 +27,11 @@ export const operationRegistry: OperationRegistry = createRegistry([
   workspaceRename,
   sshKeyOperations.create,
   sshKeyOperations.remove,
+  ...Object.values(serverOperations),
+  ...Object.values(volumeOperations),
+  ...Object.values(snapshotOperations),
+  ...Object.values(placementGroupOperations),
+  ...Object.values(networkOperations),
+  ...Object.values(firewallOperations),
+  ...Object.values(ipOperations),
 ]);

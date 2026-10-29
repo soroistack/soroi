@@ -2,10 +2,14 @@ import type { BackgroundJob } from "~/platform/background-jobs";
 import { billingJob } from "~/features/billing/server/billing-job";
 import { mirrorSyncJob } from "~/features/cloud-resources/server/mirror-sync-job";
 import { actionPollerJob } from "~/features/operations/server/action-poller-job";
+import { unpaidPowerOffJob } from "~/features/servers/server/unpaid-power-off-job";
+import { snapshotSyncJob } from "~/features/snapshots/server/snapshot-sync-job";
 
 // Every in-process background job. Each feature adds its job here.
 export const backgroundJobs: BackgroundJob[] = [
   actionPollerJob,
   billingJob,
   mirrorSyncJob,
+  snapshotSyncJob,
+  unpaidPowerOffJob,
 ];

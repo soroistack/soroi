@@ -307,6 +307,52 @@ describe.skipIf(!databaseUrl)("cloud resources (database)", () => {
     expect(fake.requests.length - requestsBefore).toBe(13);
   });
 
+  it("stops billing for a resource deleted outside Orbit", async () => {
+    const { db, service, CloudResource, drizzle } = modules;
+    const billing = await import("~/features/billing/server/service");
+    const { UsageInterval } = await import("~/features/billing/server/schema");
+    const placed = await createWorkspace(projectId);
+    const row = await service.recordResource(db, {
+      workspaceId: placed.id,
+      projectId,
+      kind: "ssh_key",
+      data: sshKeyData(8201, "billed-then-deleted"),
+    });
+    await db
+      .update(CloudResource)
+      .set({ syncedAt: new Date(Date.now() - 60_000) })
+      .where(drizzle.eq(CloudResource.id, row.id));
+    const resourceRef = `${projectId}:ssh_key:8201`;
+    await billing.openUsage(db, {
+      workspaceId: placed.id,
+      resourceRef,
+      line: {
+        kind: "volume",
+        label: "Test line",
+        quantity: 1,
+        monthlyCents: 100,
+        hourlyMillicents: 14,
+      },
+      at: new Date(Date.now() - 3_600_000),
+    });
+
+    await service.syncProjectMirror(
+      db,
+      { projectId, placedWorkspaceIds: new Set([placed.id]) },
+      deps,
+    );
+
+    const intervals = await db
+      .select({ endedAt: UsageInterval.endedAt })
+      .from(UsageInterval)
+      .where(drizzle.eq(UsageInterval.resourceRef, resourceRef));
+    expect(intervals).toHaveLength(1);
+    expect(intervals[0]?.endedAt).toBeInstanceOf(Date);
+    await db
+      .delete(UsageInterval)
+      .where(drizzle.eq(UsageInterval.workspaceId, placed.id));
+  });
+
   it("updates mirrored data when Hetzner changes a resource", async () => {
     const { db, service, CloudResource, drizzle } = modules;
     const fake = fakes.get(projectId);

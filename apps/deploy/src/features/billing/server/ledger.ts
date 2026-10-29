@@ -1,7 +1,7 @@
 import type { PricedInterval } from "~/features/billing/server/accrual";
 import type { QuoteLine } from "~/features/billing/server/quote";
 import type { DbOrTx } from "~/platform/db";
-import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import {
   monthToDateOf,
   projectedMonthOf,
@@ -95,6 +95,47 @@ export async function closeUsage(
     )
     .returning(intervalColumns);
   return closed ?? null;
+}
+
+// Billing keys a cloud resource can own. A server also owns its backup line and its fallback IP lines.
+export function usageRefsOfResource(resource: {
+  projectId: string;
+  kind: string;
+  hetznerId: string;
+}) {
+  const kinds =
+    resource.kind === "server"
+      ? ["server", "server_backup", "server_ipv4", "server_ipv6"]
+      : [resource.kind];
+  return kinds.map(
+    (kind) => `${resource.projectId}:${kind}:${resource.hetznerId}`,
+  );
+}
+
+// Stops billing for resources that disappeared from Hetzner outside Orbit (found by the mirror sync).
+export async function closeUsageForGoneResources(
+  db: DbOrTx,
+  input: {
+    projectId: string;
+    kind: string;
+    hetznerIds: string[];
+    at: Date;
+  },
+) {
+  const refs = input.hetznerIds.flatMap((hetznerId) =>
+    usageRefsOfResource({ ...input, hetznerId }),
+  );
+  if (refs.length === 0) return [];
+  return db
+    .update(UsageInterval)
+    .set({ endedAt: input.at })
+    .where(
+      and(
+        inArray(UsageInterval.resourceRef, refs),
+        isNull(UsageInterval.endedAt),
+      ),
+    )
+    .returning(intervalColumns);
 }
 
 // Re-prices a resource, e.g. after a resize: closes the open interval and opens one with the new line.

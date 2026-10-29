@@ -495,7 +495,7 @@ export async function syncProjectMirror(
         );
     }
     if (diff.gones.length > 0) {
-      await db
+      const gone = await db
         .update(CloudResource)
         .set({ goneAt: listedAt, syncedAt: listedAt })
         .where(
@@ -503,7 +503,18 @@ export async function syncProjectMirror(
             inArray(CloudResource.id, diff.gones),
             lt(CloudResource.syncedAt, listedAt),
           ),
-        );
+        )
+        .returning({ hetznerId: CloudResource.hetznerId });
+      // Resources deleted outside Orbit must stop billing. Loaded lazily: billing reads env.
+      if (gone.length > 0) {
+        const billing = await import("~/features/billing/server/service");
+        await billing.closeUsageForGoneResources(db, {
+          projectId: input.projectId,
+          kind,
+          hetznerIds: gone.map((row) => row.hetznerId),
+          at: listedAt,
+        });
+      }
     }
     for (const adoption of diff.adoptions) {
       const { fields, data } = adoption.resource;

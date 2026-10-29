@@ -47,6 +47,7 @@ import { unpaidStage } from "~/features/billing/unpaid-stage";
 export {
   changeUsage,
   closeUsage,
+  closeUsageForGoneResources,
   monthToDate,
   openUsage,
   projectedMonth,

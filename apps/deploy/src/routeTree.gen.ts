@@ -23,13 +23,25 @@ import { Route as AppAdminRouteImport } from './routes/_app.admin'
 import { Route as AppAgentsRouteImport } from './routes/_app.agents'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppBillingRouteImport } from './routes/_app.billing'
+import { Route as AppIpsRouteImport } from './routes/_app.ips'
+import { Route as AppPlacementGroupsRouteImport } from './routes/_app.placement-groups'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
+import { Route as AppSnapshotsRouteImport } from './routes/_app.snapshots'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
 import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
 import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
+import { Route as AppFirewallsIndexRouteImport } from './routes/_app.firewalls.index'
+import { Route as AppFirewallsFirewallIdRouteImport } from './routes/_app.firewalls.$firewallId'
+import { Route as AppNetworksIndexRouteImport } from './routes/_app.networks.index'
+import { Route as AppNetworksNetworkIdRouteImport } from './routes/_app.networks.$networkId'
+import { Route as AppServersIndexRouteImport } from './routes/_app.servers.index'
+import { Route as AppServersServerIdRouteImport } from './routes/_app.servers.$serverId'
+import { Route as AppServersNewRouteImport } from './routes/_app.servers.new'
+import { Route as AppVolumesIndexRouteImport } from './routes/_app.volumes.index'
+import { Route as AppVolumesVolumeIdRouteImport } from './routes/_app.volumes.$volumeId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api.stripe.webhook'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
@@ -110,9 +122,24 @@ const AppBillingRoute = AppBillingRouteImport.update({
   path: '/billing',
   getParentRoute: () => AppRoute,
 } as any)
+const AppIpsRoute = AppIpsRouteImport.update({
+  id: '/ips',
+  path: '/ips',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlacementGroupsRoute = AppPlacementGroupsRouteImport.update({
+  id: '/placement-groups',
+  path: '/placement-groups',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSnapshotsRoute = AppSnapshotsRouteImport.update({
+  id: '/snapshots',
+  path: '/snapshots',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSshKeysRoute = AppSshKeysRouteImport.update({
@@ -143,6 +170,51 @@ const AppApprovalsIndexRoute = AppApprovalsIndexRouteImport.update({
 const AppApprovalsPlanIdRoute = AppApprovalsPlanIdRouteImport.update({
   id: '/approvals/$planId',
   path: '/approvals/$planId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFirewallsIndexRoute = AppFirewallsIndexRouteImport.update({
+  id: '/firewalls/',
+  path: '/firewalls/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFirewallsFirewallIdRoute = AppFirewallsFirewallIdRouteImport.update({
+  id: '/firewalls/$firewallId',
+  path: '/firewalls/$firewallId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNetworksIndexRoute = AppNetworksIndexRouteImport.update({
+  id: '/networks/',
+  path: '/networks/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNetworksNetworkIdRoute = AppNetworksNetworkIdRouteImport.update({
+  id: '/networks/$networkId',
+  path: '/networks/$networkId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppServersIndexRoute = AppServersIndexRouteImport.update({
+  id: '/servers/',
+  path: '/servers/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppServersServerIdRoute = AppServersServerIdRouteImport.update({
+  id: '/servers/$serverId',
+  path: '/servers/$serverId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppServersNewRoute = AppServersNewRouteImport.update({
+  id: '/servers/new',
+  path: '/servers/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVolumesIndexRoute = AppVolumesIndexRouteImport.update({
+  id: '/volumes/',
+  path: '/volumes/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVolumesVolumeIdRoute = AppVolumesVolumeIdRouteImport.update({
+  id: '/volumes/$volumeId',
+  path: '/volumes/$volumeId',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -202,16 +274,28 @@ export interface FileRoutesByFullPath {
   '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
   '/billing': typeof AppBillingRoute
+  '/ips': typeof AppIpsRoute
+  '/placement-groups': typeof AppPlacementGroupsRoute
   '/settings': typeof AppSettingsRoute
+  '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
+  '/networks/$networkId': typeof AppNetworksNetworkIdRoute
+  '/servers/$serverId': typeof AppServersServerIdRoute
+  '/servers/new': typeof AppServersNewRoute
+  '/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin/': typeof AppAdminIndexRoute
   '/approvals/': typeof AppApprovalsIndexRoute
+  '/firewalls/': typeof AppFirewallsIndexRoute
+  '/networks/': typeof AppNetworksIndexRoute
+  '/servers/': typeof AppServersIndexRoute
+  '/volumes/': typeof AppVolumesIndexRoute
   '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
@@ -230,17 +314,29 @@ export interface FileRoutesByTo {
   '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
   '/billing': typeof AppBillingRoute
+  '/ips': typeof AppIpsRoute
+  '/placement-groups': typeof AppPlacementGroupsRoute
   '/settings': typeof AppSettingsRoute
+  '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
+  '/networks/$networkId': typeof AppNetworksNetworkIdRoute
+  '/servers/$serverId': typeof AppServersServerIdRoute
+  '/servers/new': typeof AppServersNewRoute
+  '/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin': typeof AppAdminIndexRoute
   '/approvals': typeof AppApprovalsIndexRoute
+  '/firewalls': typeof AppFirewallsIndexRoute
+  '/networks': typeof AppNetworksIndexRoute
+  '/servers': typeof AppServersIndexRoute
+  '/volumes': typeof AppVolumesIndexRoute
   '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
@@ -262,17 +358,29 @@ export interface FileRoutesById {
   '/_app/agents': typeof AppAgentsRoute
   '/_app/audit': typeof AppAuditRoute
   '/_app/billing': typeof AppBillingRoute
+  '/_app/ips': typeof AppIpsRoute
+  '/_app/placement-groups': typeof AppPlacementGroupsRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/snapshots': typeof AppSnapshotsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/_app/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
+  '/_app/networks/$networkId': typeof AppNetworksNetworkIdRoute
+  '/_app/servers/$serverId': typeof AppServersServerIdRoute
+  '/_app/servers/new': typeof AppServersNewRoute
+  '/_app/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/approvals/': typeof AppApprovalsIndexRoute
+  '/_app/firewalls/': typeof AppFirewallsIndexRoute
+  '/_app/networks/': typeof AppNetworksIndexRoute
+  '/_app/servers/': typeof AppServersIndexRoute
+  '/_app/volumes/': typeof AppVolumesIndexRoute
   '/_app/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/_app/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/_app/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
@@ -295,16 +403,28 @@ export interface FileRouteTypes {
     | '/agents'
     | '/audit'
     | '/billing'
+    | '/ips'
+    | '/placement-groups'
     | '/settings'
+    | '/snapshots'
     | '/ssh-keys'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/approvals/$planId'
+    | '/firewalls/$firewallId'
+    | '/networks/$networkId'
+    | '/servers/$serverId'
+    | '/servers/new'
+    | '/volumes/$volumeId'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/admin/'
     | '/approvals/'
+    | '/firewalls/'
+    | '/networks/'
+    | '/servers/'
+    | '/volumes/'
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
     | '/admin/workspaces/$workspaceId'
@@ -323,17 +443,29 @@ export interface FileRouteTypes {
     | '/agents'
     | '/audit'
     | '/billing'
+    | '/ips'
+    | '/placement-groups'
     | '/settings'
+    | '/snapshots'
     | '/ssh-keys'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/'
     | '/approvals/$planId'
+    | '/firewalls/$firewallId'
+    | '/networks/$networkId'
+    | '/servers/$serverId'
+    | '/servers/new'
+    | '/volumes/$volumeId'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/admin'
     | '/approvals'
+    | '/firewalls'
+    | '/networks'
+    | '/servers'
+    | '/volumes'
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
     | '/admin/workspaces/$workspaceId'
@@ -354,17 +486,29 @@ export interface FileRouteTypes {
     | '/_app/agents'
     | '/_app/audit'
     | '/_app/billing'
+    | '/_app/ips'
+    | '/_app/placement-groups'
     | '/_app/settings'
+    | '/_app/snapshots'
     | '/_app/ssh-keys'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/_app/'
     | '/_app/approvals/$planId'
+    | '/_app/firewalls/$firewallId'
+    | '/_app/networks/$networkId'
+    | '/_app/servers/$serverId'
+    | '/_app/servers/new'
+    | '/_app/volumes/$volumeId'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/_app/admin/'
     | '/_app/approvals/'
+    | '/_app/firewalls/'
+    | '/_app/networks/'
+    | '/_app/servers/'
+    | '/_app/volumes/'
     | '/_app/admin/projects/$projectId'
     | '/_app/admin/projects/new'
     | '/_app/admin/workspaces/$workspaceId'
@@ -489,11 +633,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBillingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/ips': {
+      id: '/_app/ips'
+      path: '/ips'
+      fullPath: '/ips'
+      preLoaderRoute: typeof AppIpsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/placement-groups': {
+      id: '/_app/placement-groups'
+      path: '/placement-groups'
+      fullPath: '/placement-groups'
+      preLoaderRoute: typeof AppPlacementGroupsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/snapshots': {
+      id: '/_app/snapshots'
+      path: '/snapshots'
+      fullPath: '/snapshots'
+      preLoaderRoute: typeof AppSnapshotsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/ssh-keys': {
@@ -536,6 +701,69 @@ declare module '@tanstack/react-router' {
       path: '/approvals/$planId'
       fullPath: '/approvals/$planId'
       preLoaderRoute: typeof AppApprovalsPlanIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/firewalls/': {
+      id: '/_app/firewalls/'
+      path: '/firewalls'
+      fullPath: '/firewalls/'
+      preLoaderRoute: typeof AppFirewallsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/firewalls/$firewallId': {
+      id: '/_app/firewalls/$firewallId'
+      path: '/firewalls/$firewallId'
+      fullPath: '/firewalls/$firewallId'
+      preLoaderRoute: typeof AppFirewallsFirewallIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/networks/': {
+      id: '/_app/networks/'
+      path: '/networks'
+      fullPath: '/networks/'
+      preLoaderRoute: typeof AppNetworksIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/networks/$networkId': {
+      id: '/_app/networks/$networkId'
+      path: '/networks/$networkId'
+      fullPath: '/networks/$networkId'
+      preLoaderRoute: typeof AppNetworksNetworkIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/servers/': {
+      id: '/_app/servers/'
+      path: '/servers'
+      fullPath: '/servers/'
+      preLoaderRoute: typeof AppServersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/servers/$serverId': {
+      id: '/_app/servers/$serverId'
+      path: '/servers/$serverId'
+      fullPath: '/servers/$serverId'
+      preLoaderRoute: typeof AppServersServerIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/servers/new': {
+      id: '/_app/servers/new'
+      path: '/servers/new'
+      fullPath: '/servers/new'
+      preLoaderRoute: typeof AppServersNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/volumes/': {
+      id: '/_app/volumes/'
+      path: '/volumes'
+      fullPath: '/volumes/'
+      preLoaderRoute: typeof AppVolumesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/volumes/$volumeId': {
+      id: '/_app/volumes/$volumeId'
+      path: '/volumes/$volumeId'
+      fullPath: '/volumes/$volumeId'
+      preLoaderRoute: typeof AppVolumesVolumeIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/auth/$': {
@@ -624,11 +852,23 @@ interface AppRouteChildren {
   AppAgentsRoute: typeof AppAgentsRoute
   AppAuditRoute: typeof AppAuditRoute
   AppBillingRoute: typeof AppBillingRoute
+  AppIpsRoute: typeof AppIpsRoute
+  AppPlacementGroupsRoute: typeof AppPlacementGroupsRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppSnapshotsRoute: typeof AppSnapshotsRoute
   AppSshKeysRoute: typeof AppSshKeysRoute
   AppIndexRoute: typeof AppIndexRoute
   AppApprovalsPlanIdRoute: typeof AppApprovalsPlanIdRoute
+  AppFirewallsFirewallIdRoute: typeof AppFirewallsFirewallIdRoute
+  AppNetworksNetworkIdRoute: typeof AppNetworksNetworkIdRoute
+  AppServersServerIdRoute: typeof AppServersServerIdRoute
+  AppServersNewRoute: typeof AppServersNewRoute
+  AppVolumesVolumeIdRoute: typeof AppVolumesVolumeIdRoute
   AppApprovalsIndexRoute: typeof AppApprovalsIndexRoute
+  AppFirewallsIndexRoute: typeof AppFirewallsIndexRoute
+  AppNetworksIndexRoute: typeof AppNetworksIndexRoute
+  AppServersIndexRoute: typeof AppServersIndexRoute
+  AppVolumesIndexRoute: typeof AppVolumesIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -636,11 +876,23 @@ const AppRouteChildren: AppRouteChildren = {
   AppAgentsRoute: AppAgentsRoute,
   AppAuditRoute: AppAuditRoute,
   AppBillingRoute: AppBillingRoute,
+  AppIpsRoute: AppIpsRoute,
+  AppPlacementGroupsRoute: AppPlacementGroupsRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppSnapshotsRoute: AppSnapshotsRoute,
   AppSshKeysRoute: AppSshKeysRoute,
   AppIndexRoute: AppIndexRoute,
   AppApprovalsPlanIdRoute: AppApprovalsPlanIdRoute,
+  AppFirewallsFirewallIdRoute: AppFirewallsFirewallIdRoute,
+  AppNetworksNetworkIdRoute: AppNetworksNetworkIdRoute,
+  AppServersServerIdRoute: AppServersServerIdRoute,
+  AppServersNewRoute: AppServersNewRoute,
+  AppVolumesVolumeIdRoute: AppVolumesVolumeIdRoute,
   AppApprovalsIndexRoute: AppApprovalsIndexRoute,
+  AppFirewallsIndexRoute: AppFirewallsIndexRoute,
+  AppNetworksIndexRoute: AppNetworksIndexRoute,
+  AppServersIndexRoute: AppServersIndexRoute,
+  AppVolumesIndexRoute: AppVolumesIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

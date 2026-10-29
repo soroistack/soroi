@@ -98,12 +98,21 @@ src/
 - The mirror sync never marks rows gone after a failed list, and skips rows written after its list started.
 - Modules that the operations registry imports must not import env-reading modules (`project-pool` service, `project-clients`, `secrets`, `platform/env`) statically. Load them with a dynamic `import()`, as `cloud-resources/server/project-providers.ts` does. Unit tests import the registry.
 
+- Operations whose Hetzner actions take seconds (volumes, networks, firewalls, IPs) call `finishActions` (track, wait, fail on error), then refresh the mirror rows of every resource the action touched, the server included. Operations whose actions take minutes (snapshots, rebuild) track the action and let the mirror catch up.
+- A tenant operation that takes a `serverId` loads it with `getOwnedServer`: same workspace and same Hetzner project, else NOT_FOUND.
+- Server type changes require the server to be off. Orbit never cuts power implicitly. Never store or return a root password: `server.create` requires an SSH key.
+- After a plan's Hetzner actions settle, the UI calls `servers.refresh`. Server metrics go through the servers service caches only.
+- Backups belong to the workspace that owns their `bound_to` server. The snapshot sync job records them.
+
 ## Billing
 
 - Paid operations set `cost` from billing's `quote*` functions and set `PlanDraft.quota` when they add servers, volumes, IPv4s, load balancers or databases. Never price by hand.
 - In `execute`, call `openUsage` when the resource exists, `closeUsage` when it is deleted and `changeUsage` on resize. Use one `resourceRef` `"<projectId>:<kind>:<hetznerId>"` per billed line.
 - Hourly prices are stored in millicents. Each resource is capped at its monthly price per calendar month. Totals round up to whole cents.
 - Prices shown to users exclude VAT. Never send Hetzner net prices or the markup to the client.
+- Usage refs: `<projectId>:server|server_backup|primary_ip|floating_ip|volume|image:<hetznerId>`. The IPs feature reuses the `primary_ip` refs the servers feature opens.
+- Snapshot usage opens only when Hetzner reports `image_size`, backdated to creation. Never bill the disk-size estimate.
+- When the mirror sync marks resources gone, billing closes their usage (`closeUsageForGoneResources`).
 - Stripe is reached only through `StripeGateway` (`features/billing/server/stripe.ts`). Tests inject a fake and never call Stripe.
 - The test card exists only when `APP_ENV=development` and `STRIPE_SECRET_KEY` is empty. The server enforces this.
 
