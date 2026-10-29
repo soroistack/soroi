@@ -1,4 +1,3 @@
-import type { LinkProps } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket } from "lucide-react";
@@ -52,7 +51,7 @@ export function OverviewHero() {
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Link
-            to={"/servers/new" as LinkProps["to"]}
+            to="/servers/new"
             className={buttonVariants({ variant: "primary", size: "lg" })}
           >
             <Rocket />

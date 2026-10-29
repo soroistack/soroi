@@ -2,6 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import {
   Archive,
   Bot,
+  Boxes,
+  Camera,
   CreditCard,
   Database,
   Globe,
@@ -80,6 +82,13 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["ssh", "public key", "access"],
   },
   {
+    label: "Placement groups",
+    to: "/placement-groups",
+    icon: Boxes,
+    group: "compute",
+    keywords: ["spread", "anti-affinity", "hosts", "high availability"],
+  },
+  {
     label: "Databases",
     to: "/databases",
     icon: Database,
@@ -93,6 +102,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: HardDrive,
     group: "storage",
     keywords: ["disk", "block storage"],
+  },
+  {
+    label: "Snapshots",
+    to: "/snapshots",
+    icon: Camera,
+    group: "storage",
+    keywords: ["backup", "image", "restore", "rebuild"],
   },
   {
     label: "Storage boxes",
