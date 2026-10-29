@@ -3,8 +3,10 @@ import type { Reply, Route } from "~/providers/hetzner/fake/fake-http";
 import { systemClock } from "~/providers/hetzner/clock";
 import { fail } from "~/providers/hetzner/fake/fake-http";
 import { createFakeEngine } from "~/providers/hetzner/fake/fake-state";
+import { networkingRoutes } from "~/providers/hetzner/fake/network-routes";
 import { resourceRoutes } from "~/providers/hetzner/fake/resource-routes";
 import { serverRoutes } from "~/providers/hetzner/fake/server-routes";
+import { storageRoutes } from "~/providers/hetzner/fake/storage-routes";
 
 export type FakeHetzner = ReturnType<typeof createFakeHetzner>;
 
@@ -14,7 +16,12 @@ export interface FakeRequestLog {
   query: string;
 }
 
-const ROUTES: Route[] = [...serverRoutes, ...resourceRoutes];
+const ROUTES: Route[] = [
+  ...serverRoutes,
+  ...resourceRoutes,
+  ...storageRoutes,
+  ...networkingRoutes,
+];
 const HOUR_MS = 3_600_000;
 
 // An in-memory Hetzner Cloud and Storage Box API. Pass `fake.fetch` to the client, or serve `fake.handle` over HTTP.

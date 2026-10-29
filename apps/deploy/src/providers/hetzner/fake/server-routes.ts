@@ -4,6 +4,7 @@ import type {
   RouteContext,
 } from "~/providers/hetzner/fake/fake-http";
 import type {
+  RawImage,
   RawPrimaryIp,
   RawServer,
 } from "~/providers/hetzner/fake/fake-state";
@@ -146,6 +147,7 @@ export const serverRoutes: Route[] = [
         const image = findImage(
           parsed.data.image,
           server.server_type.architecture,
+          context.engine.state.images,
         );
         if (!image) return invalidInput("image", "image not found");
         server.status = "rebuilding";
@@ -189,6 +191,26 @@ export const serverRoutes: Route[] = [
         return ok({ action }, 201);
       }),
   },
+  ...(
+    [
+      ["enable_backup", "22-02"],
+      ["disable_backup", null],
+    ] as const
+  ).map(([command, window]): Route => ({
+    method: "POST",
+    path: `/servers/{id}/actions/${command}`,
+    handle: (context) =>
+      withUnlockedServer(context, (server) => {
+        const action = context.engine.startAction(
+          command,
+          [{ id: server.id, type: "server" }],
+          () => {
+            server.backup_window = window;
+          },
+        );
+        return ok({ action }, 201);
+      }),
+  })),
   {
     method: "GET",
     path: "/servers/{id}/metrics",
@@ -217,9 +239,14 @@ function withUnlockedServer(
   );
 }
 
-function findImage(nameOrId: string, architecture: "x86" | "arm") {
+// Snapshots in the state count too, so servers can be created or rebuilt from them.
+function findImage(
+  nameOrId: string,
+  architecture: "x86" | "arm",
+  snapshots: readonly RawImage[] = [],
+) {
   return (
-    FAKE_IMAGES.find(
+    [...FAKE_IMAGES, ...snapshots].find(
       (image) =>
         (image.name === nameOrId || String(image.id) === nameOrId) &&
         image.architecture === architecture,
@@ -254,7 +281,11 @@ function createServer(context: RouteContext): Reply {
       `server type ${serverType.name} is not available in ${location.name}`,
     );
   }
-  const image = findImage(input.image, serverType.architecture);
+  const image = findImage(
+    input.image,
+    serverType.architecture,
+    engine.state.images,
+  );
   if (!image) return invalidInput("image", "image not found");
   const sshKeys = input.ssh_keys ?? [];
   const missingKey = sshKeys.find(

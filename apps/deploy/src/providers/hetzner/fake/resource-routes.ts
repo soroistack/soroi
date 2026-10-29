@@ -97,10 +97,11 @@ export const resourceRoutes: Route[] = [
   {
     method: "GET",
     path: "/images",
-    handle: ({ query }) => {
+    handle: ({ engine, query }) => {
       const types = query.getAll("type");
       const architecture = query.get("architecture");
-      const images = filterListed(FAKE_IMAGES, query).filter(
+      const all = [...FAKE_IMAGES, ...engine.state.images];
+      const images = filterListed(all, query).filter(
         (image) =>
           (types.length === 0 || types.includes(image.type)) &&
           (architecture === null || image.architecture === architecture),
@@ -113,7 +114,9 @@ export const resourceRoutes: Route[] = [
     path: "/images/{id}",
     handle: (context) => {
       const id = numericParam(context, "id");
-      const image = FAKE_IMAGES.find((entry) => entry.id === id);
+      const image = [...FAKE_IMAGES, ...context.engine.state.images].find(
+        (entry) => entry.id === id,
+      );
       return image ? ok({ image: structuredClone(image) }) : notFound("image");
     },
   },

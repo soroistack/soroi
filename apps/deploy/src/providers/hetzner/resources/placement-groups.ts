@@ -44,3 +44,18 @@ export function getPlacementGroup(client: CloudClient, id: number) {
     return toPlacementGroup(body.placement_group);
   });
 }
+
+// Hetzner offers only the "spread" type: each server runs on a different host.
+export async function createPlacementGroup(
+  client: CloudClient,
+  input: { name: string; labels?: Record<string, string> },
+) {
+  const body = await client.post("/placement_groups", {
+    body: { name: input.name, labels: input.labels, type: "spread" },
+  });
+  return toPlacementGroup(body.placement_group);
+}
+
+export async function deletePlacementGroup(client: CloudClient, id: number) {
+  await client.delete("/placement_groups/{id}", { path: { id } });
+}

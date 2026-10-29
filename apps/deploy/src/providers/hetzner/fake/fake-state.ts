@@ -21,6 +21,7 @@ export type RawCertificate =
 export type RawPlacementGroup =
   CloudResponse<"/placement_groups">["placement_groups"][number];
 export type RawZone = CloudResponse<"/zones">["zones"][number];
+export type RawImage = CloudResponse<"/images">["images"][number];
 export type RawRecordSet =
   CloudResponse<"/zones/{id_or_name}/rrsets">["rrsets"][number];
 export type RawStorageBox =
@@ -37,6 +38,8 @@ export interface FakeState {
   loadBalancers: RawLoadBalancer[];
   certificates: RawCertificate[];
   placementGroups: RawPlacementGroup[];
+  // Snapshots and backups. System and app images come from the static catalog.
+  images: RawImage[];
   zones: RawZone[];
   rrsets: RawRecordSet[];
   storageBoxes: RawStorageBox[];
@@ -148,6 +151,7 @@ function emptyState(): FakeState {
     loadBalancers: [],
     certificates: [],
     placementGroups: [],
+    images: [],
     zones: [],
     rrsets: [],
     storageBoxes: [],

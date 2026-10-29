@@ -28,6 +28,10 @@ export interface Server {
   image: { id: number; name: string | null; osFlavor: string } | null;
   ipv4: string | null;
   ipv6: string | null;
+  // The primary IPs Hetzner created or assigned for the public addresses.
+  primaryIpv4Id: number | null;
+  primaryIpv6Id: number | null;
+  placementGroupId: number | null;
   privateNetworks: { networkId: number; ip: string }[];
   firewallIds: number[];
   volumeIds: number[];
@@ -111,6 +115,9 @@ export function toServer(raw: RawServer): Server {
       : null,
     ipv4: raw.public_net.ipv4?.ip ?? null,
     ipv6: raw.public_net.ipv6?.ip ?? null,
+    primaryIpv4Id: raw.public_net.ipv4?.id ?? null,
+    primaryIpv6Id: raw.public_net.ipv6?.id ?? null,
+    placementGroupId: raw.placement_group?.id ?? null,
     privateNetworks: raw.private_net.flatMap((net) =>
       net.network !== undefined && net.ip !== undefined
         ? [{ networkId: net.network, ip: net.ip }]
@@ -244,6 +251,22 @@ export async function changeServerType(
     path: { id },
     body: { server_type: input.serverType, upgrade_disk: input.upgradeDisk },
   });
+  return toAction(body.action);
+}
+
+// Backups cost a percentage of the server price. Disabling them deletes every existing backup.
+export async function setServerBackups(
+  client: CloudClient,
+  id: number,
+  enabled: boolean,
+) {
+  const body = enabled
+    ? await client.post("/servers/{id}/actions/enable_backup", {
+        path: { id },
+      })
+    : await client.post("/servers/{id}/actions/disable_backup", {
+        path: { id },
+      });
   return toAction(body.action);
 }
 
