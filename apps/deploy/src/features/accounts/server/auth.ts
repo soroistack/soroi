@@ -40,6 +40,8 @@ export const auth = betterAuth({
       "/request-password-reset": { window: 900, max: 3 },
       "/send-verification-email": { window: 900, max: 3 },
       "/change-password": { window: 60, max: 5 },
+      // MCP dynamic client registration needs no sign-in, so it gets a tight limit.
+      "/mcp/register": { window: 3600, max: 20 },
     },
   },
   emailAndPassword: {
@@ -74,7 +76,8 @@ export const auth = betterAuth({
       },
     },
   },
-  plugins: [tanstackStartCookies()],
+  // tanstackStartCookies must stay last.
+  plugins: [...authOptions.plugins, tanstackStartCookies()],
 });
 
 export type Session = typeof auth.$Infer.Session;

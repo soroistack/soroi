@@ -1,0 +1,23 @@
+import { useQuery } from "@tanstack/react-query";
+import { PENDING_REFETCH_MS } from "~/features/approvals/approvals";
+import { useTRPC } from "~/platform/trpc-client";
+
+// Live count next to the Approvals nav item. Renders nothing when no plan waits.
+export function PendingApprovalsCount() {
+  const trpc = useTRPC();
+  const { data: plans } = useQuery(
+    trpc.operations.listPending.queryOptions(undefined, {
+      refetchInterval: PENDING_REFETCH_MS,
+      retry: false,
+    }),
+  );
+  const count = plans?.length ?? 0;
+  if (count === 0) return null;
+
+  return (
+    <span className="rounded-chip border-plasma/35 bg-plasma/15 text-plasma relative ml-auto inline-flex h-5 min-w-5 items-center justify-center border px-1.5 font-mono text-[0.6875rem] tabular-nums">
+      {count}
+      <span className="sr-only"> plans wait for approval</span>
+    </span>
+  );
+}

@@ -1,0 +1,71 @@
+import type { McpTool } from "~/features/mcp/server/define-mcp-tool";
+import type { McpScope } from "~/features/operations/operations";
+import type { OperationDefinition } from "~/features/operations/server/define-operation";
+import type { OperationRegistry } from "~/features/operations/server/registry";
+import { coreTools } from "~/features/mcp/server/core-tools";
+import { operationToolOutput } from "~/features/mcp/server/tool-results";
+import { runOperation } from "~/features/operations/server/service";
+
+// Hand-written tools. Each feature adds its read tools here, like operations in the operations registry.
+export const registeredTools: McpTool[] = [...coreTools];
+
+// "workspace.rename" becomes "workspace_rename".
+export function operationToolName(operationName: string) {
+  return operationName
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replace(/[^a-zA-Z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase();
+}
+
+function operationTitle(operationName: string) {
+  const words = operationToolName(operationName).replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const APPROVAL_NOTE =
+  "Orbit plans the change first. Free changes run at once. Paid changes run at once only within this connection's monthly auto-approve cap. Other paid changes and every destructive change return an approval link: the user approves it in Orbit, then you call get_plan_status.";
+
+export function operationTool(operation: OperationDefinition): McpTool {
+  return {
+    name: operationToolName(operation.name),
+    title: operationTitle(operation.name),
+    description: `${operation.description} ${APPROVAL_NOTE}`,
+    access: "write",
+    input: operation.input,
+    run: async (ctx, input) =>
+      operationToolOutput(
+        await runOperation(
+          ctx.db,
+          {
+            workspace: ctx.workspace,
+            actor: ctx.actor,
+            operation: operation.name,
+            input,
+          },
+          ctx.operations,
+        ),
+        ctx.baseUrl,
+      ),
+  };
+}
+
+// Every operation becomes a write tool. Hand-written tools come after them.
+export function buildTools(operations: OperationRegistry, tools: McpTool[]) {
+  const all = [...[...operations.values()].map(operationTool), ...tools];
+  const names = new Set<string>();
+  for (const tool of all) {
+    if (names.has(tool.name)) {
+      throw new Error(`MCP tool "${tool.name}" is registered twice.`);
+    }
+    names.add(tool.name);
+  }
+  return all;
+}
+
+// A read-only connection sees only read tools. Write tools are not listed and cannot be called.
+export function toolsForScope(tools: McpTool[], scope: McpScope) {
+  return scope === "write"
+    ? tools
+    : tools.filter((tool) => tool.access === "read");
+}

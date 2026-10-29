@@ -23,7 +23,12 @@ export function SignInForm({ redirect }: { redirect: string }) {
         setFormError(authErrorMessage(error));
         return;
       }
-      await navigate({ href: redirect, replace: true });
+      // /oauth/authorize is a server route, so the browser must load it.
+      await navigate({
+        href: redirect,
+        replace: true,
+        reloadDocument: redirect.startsWith("/oauth/"),
+      });
     },
   });
 
