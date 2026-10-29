@@ -3,12 +3,17 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
 import type { AppRouter } from "~/platform/root-router";
+import { Tooltip } from "@base-ui/react/tooltip";
 import {
   createRootRouteWithContext,
   HeadContent,
   Outlet,
   Scripts,
 } from "@tanstack/react-router";
+import { MotionConfig } from "motion/react";
+import { CommandPalette } from "~/features/command-palette/components/CommandPalette";
+import { AppShell } from "~/features/shell/components/AppShell";
+import { Toaster } from "~/ui/Toaster";
 
 import appCss from "~/styles.css?url";
 
@@ -22,6 +27,7 @@ export const Route = createRootRouteWithContext<{
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "color-scheme", content: "dark" },
+      { name: "theme-color", content: "#0b1020" },
       { title: "Orbit" },
       {
         name: "description",
@@ -35,7 +41,15 @@ export const Route = createRootRouteWithContext<{
 function RootComponent() {
   return (
     <RootDocument>
-      <Outlet />
+      <MotionConfig reducedMotion="user">
+        <Tooltip.Provider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+          <CommandPalette />
+          <Toaster />
+        </Tooltip.Provider>
+      </MotionConfig>
     </RootDocument>
   );
 }

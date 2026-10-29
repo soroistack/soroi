@@ -1,0 +1,59 @@
+import { useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { cn } from "~/ui/class-names";
+import { duration } from "~/ui/motion-presets";
+
+interface CopyButtonProps {
+  value: string;
+  // What is copied, for the accessible name, e.g. "IPv4 address".
+  label?: string;
+  className?: string;
+}
+
+export function CopyButton({
+  value,
+  label = "value",
+  className,
+}: CopyButtonProps) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  async function copy() {
+    await navigator.clipboard.writeText(value);
+    setCopied(true);
+  }
+
+  const Icon = copied ? Check : Copy;
+
+  return (
+    <button
+      type="button"
+      onClick={() => void copy()}
+      aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
+      className={cn(
+        "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg inline-grid size-7 shrink-0 cursor-pointer place-items-center transition-colors",
+        copied && "text-ion hover:text-ion",
+        className,
+      )}
+    >
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={copied ? "check" : "copy"}
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.5 }}
+          transition={{ duration: duration.fast }}
+          className="grid place-items-center"
+        >
+          <Icon className="size-3.5" />
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+}

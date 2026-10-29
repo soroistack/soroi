@@ -1,0 +1,45 @@
+import type { LucideIcon } from "lucide-react";
+import { Database, Rocket } from "lucide-react";
+import { NAV_ITEMS } from "~/features/shell/nav-items";
+
+export interface PaletteCommand {
+  id: string;
+  label: string;
+  group: "Actions" | "Go to";
+  icon: LucideIcon;
+  to: string;
+  keywords: string[];
+  shortcut?: string;
+}
+
+// Actions navigate to their pages for now. Their routes come with the server and database features.
+const ACTIONS: PaletteCommand[] = [
+  {
+    id: "action:launch-server",
+    label: "Launch server",
+    group: "Actions",
+    icon: Rocket,
+    to: "/servers/new",
+    keywords: ["create", "new", "server", "vm"],
+  },
+  {
+    id: "action:create-database",
+    label: "Create database",
+    group: "Actions",
+    icon: Database,
+    to: "/databases/new",
+    keywords: ["new", "postgres", "db"],
+  },
+];
+
+export const PALETTE_COMMANDS: PaletteCommand[] = [
+  ...ACTIONS,
+  ...NAV_ITEMS.map((item) => ({
+    id: `nav:${item.to}`,
+    label: item.label,
+    group: "Go to" as const,
+    icon: item.icon,
+    to: item.to,
+    keywords: item.keywords ?? [],
+  })),
+];
