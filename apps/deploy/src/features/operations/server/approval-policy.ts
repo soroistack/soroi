@@ -1,0 +1,68 @@
+import type {
+  Actor,
+  ApprovalDecision,
+  PlanChecks,
+} from "~/features/operations/operations";
+import { blockedReason } from "~/features/operations/server/guards";
+
+export interface ApprovalRequest {
+  actor: Actor;
+  plan: {
+    destructive: boolean;
+    paid: boolean;
+    cost: { monthlyCents: number };
+    checks: PlanChecks;
+  };
+  // Monthly cost of the paid plans this MCP token auto-approved in the current month.
+  autoApprovedThisMonthCents: number;
+}
+
+// Decides how a plan proceeds for an actor. Destructive plans from MCP and the assistant always wait for a person.
+export function decideApproval(request: ApprovalRequest): ApprovalDecision {
+  const { actor, plan } = request;
+
+  if (actor.type === "mcp" && actor.scope === "read") {
+    return {
+      outcome: "reject",
+      reason:
+        "This token is read-only. Create a read-write token to make changes.",
+    };
+  }
+
+  const blocked = blockedReason(plan.checks);
+  if (blocked) return { outcome: "reject", reason: blocked };
+
+  switch (actor.type) {
+    case "system":
+      return { outcome: "auto" };
+    case "user":
+      return plan.destructive || plan.paid
+        ? { outcome: "confirm" }
+        : { outcome: "auto" };
+    case "mcp":
+    case "assistant": {
+      if (plan.destructive) {
+        return {
+          outcome: "await_approval",
+          reason: "Destructive changes need approval in Orbit.",
+        };
+      }
+      if (!plan.paid) return { outcome: "auto" };
+      if (actor.type === "assistant") {
+        return {
+          outcome: "await_approval",
+          reason: "Paid changes from the assistant need approval in Orbit.",
+        };
+      }
+      const remainingCents =
+        actor.spendCapCents - request.autoApprovedThisMonthCents;
+      return plan.cost.monthlyCents <= remainingCents
+        ? { outcome: "auto" }
+        : {
+            outcome: "await_approval",
+            reason:
+              "This change costs more than the token's remaining monthly spend cap.",
+          };
+    }
+  }
+}
