@@ -6,6 +6,7 @@ import { certificatesRouter } from "~/features/certificates/server/router";
 import { databasesRouter } from "~/features/databases/server/router";
 import { dnsRouter } from "~/features/dns/server/router";
 import { firewallsRouter } from "~/features/firewalls/server/router";
+import { homeRouter } from "~/features/home/server/router";
 import { ipsRouter } from "~/features/ips/server/router";
 import { loadBalancersRouter } from "~/features/load-balancers/server/router";
 import { locationsRouter } from "~/features/locations/server/router";
@@ -13,6 +14,7 @@ import { mcpRouter } from "~/features/mcp/server/router";
 import { networksRouter } from "~/features/networks/server/router";
 import { operationsRouter } from "~/features/operations/server/router";
 import { placementGroupsRouter } from "~/features/placement-groups/server/router";
+import { projectsRouter } from "~/features/projects/server/router";
 import { serversRouter } from "~/features/servers/server/router";
 import { snapshotsRouter } from "~/features/snapshots/server/router";
 import { sshKeysRouter } from "~/features/ssh-keys/server/router";
@@ -31,6 +33,7 @@ export const appRouter = createTRPCRouter({
   dns: dnsRouter,
   databases: databasesRouter,
   firewalls: firewallsRouter,
+  home: homeRouter,
   ips: ipsRouter,
   loadBalancers: loadBalancersRouter,
   locations: locationsRouter,
@@ -38,6 +41,7 @@ export const appRouter = createTRPCRouter({
   networks: networksRouter,
   operations: operationsRouter,
   placementGroups: placementGroupsRouter,
+  projects: projectsRouter,
   servers: serversRouter,
   snapshots: snapshotsRouter,
   sshKeys: sshKeysRouter,

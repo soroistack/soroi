@@ -25,17 +25,23 @@ import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppBillingRouteImport } from './routes/_app.billing'
 import { Route as AppCertificatesRouteImport } from './routes/_app.certificates'
 import { Route as AppIpsRouteImport } from './routes/_app.ips'
+import { Route as AppLaunchRouteImport } from './routes/_app.launch'
 import { Route as AppPlacementGroupsRouteImport } from './routes/_app.placement-groups'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSnapshotsRouteImport } from './routes/_app.snapshots'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
+import { Route as AppStorageRouteImport } from './routes/_app.storage'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
 import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
 import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
+import { Route as AppDatabasesIndexRouteImport } from './routes/_app.databases.index'
+import { Route as AppDatabasesDatabaseIdRouteImport } from './routes/_app.databases.$databaseId'
 import { Route as AppDnsIndexRouteImport } from './routes/_app.dns.index'
 import { Route as AppDnsZoneIdRouteImport } from './routes/_app.dns.$zoneId'
+import { Route as AppDomainsIndexRouteImport } from './routes/_app.domains.index'
+import { Route as AppDomainsZoneIdRouteImport } from './routes/_app.domains.$zoneId'
 import { Route as AppFirewallsIndexRouteImport } from './routes/_app.firewalls.index'
 import { Route as AppFirewallsFirewallIdRouteImport } from './routes/_app.firewalls.$firewallId'
 import { Route as AppLoadBalancersIndexRouteImport } from './routes/_app.load-balancers.index'
@@ -144,6 +150,11 @@ const AppIpsRoute = AppIpsRouteImport.update({
   path: '/ips',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLaunchRoute = AppLaunchRouteImport.update({
+  id: '/launch',
+  path: '/launch',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPlacementGroupsRoute = AppPlacementGroupsRouteImport.update({
   id: '/placement-groups',
   path: '/placement-groups',
@@ -162,6 +173,11 @@ const AppSnapshotsRoute = AppSnapshotsRouteImport.update({
 const AppSshKeysRoute = AppSshKeysRouteImport.update({
   id: '/ssh-keys',
   path: '/ssh-keys',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStorageRoute = AppStorageRouteImport.update({
+  id: '/storage',
+  path: '/storage',
   getParentRoute: () => AppRoute,
 } as any)
 const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
@@ -189,6 +205,16 @@ const AppApprovalsPlanIdRoute = AppApprovalsPlanIdRouteImport.update({
   path: '/approvals/$planId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDatabasesIndexRoute = AppDatabasesIndexRouteImport.update({
+  id: '/databases/',
+  path: '/databases/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDatabasesDatabaseIdRoute = AppDatabasesDatabaseIdRouteImport.update({
+  id: '/databases/$databaseId',
+  path: '/databases/$databaseId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDnsIndexRoute = AppDnsIndexRouteImport.update({
   id: '/dns/',
   path: '/dns/',
@@ -197,6 +223,16 @@ const AppDnsIndexRoute = AppDnsIndexRouteImport.update({
 const AppDnsZoneIdRoute = AppDnsZoneIdRouteImport.update({
   id: '/dns/$zoneId',
   path: '/dns/$zoneId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDomainsIndexRoute = AppDomainsIndexRouteImport.update({
+  id: '/domains/',
+  path: '/domains/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDomainsZoneIdRoute = AppDomainsZoneIdRouteImport.update({
+  id: '/domains/$zoneId',
+  path: '/domains/$zoneId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFirewallsIndexRoute = AppFirewallsIndexRouteImport.update({
@@ -350,14 +386,18 @@ export interface FileRoutesByFullPath {
   '/billing': typeof AppBillingRoute
   '/certificates': typeof AppCertificatesRoute
   '/ips': typeof AppIpsRoute
+  '/launch': typeof AppLaunchRoute
   '/placement-groups': typeof AppPlacementGroupsRoute
   '/settings': typeof AppSettingsRoute
   '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
+  '/storage': typeof AppStorageRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
   '/dns/$zoneId': typeof AppDnsZoneIdRoute
+  '/domains/$zoneId': typeof AppDomainsZoneIdRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
   '/networks/$networkId': typeof AppNetworksNetworkIdRoute
@@ -375,7 +415,9 @@ export interface FileRoutesByFullPath {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin/': typeof AppAdminIndexRoute
   '/approvals/': typeof AppApprovalsIndexRoute
+  '/databases/': typeof AppDatabasesIndexRoute
   '/dns/': typeof AppDnsIndexRoute
+  '/domains/': typeof AppDomainsIndexRoute
   '/firewalls/': typeof AppFirewallsIndexRoute
   '/load-balancers/': typeof AppLoadBalancersIndexRoute
   '/networks/': typeof AppNetworksIndexRoute
@@ -402,15 +444,19 @@ export interface FileRoutesByTo {
   '/billing': typeof AppBillingRoute
   '/certificates': typeof AppCertificatesRoute
   '/ips': typeof AppIpsRoute
+  '/launch': typeof AppLaunchRoute
   '/placement-groups': typeof AppPlacementGroupsRoute
   '/settings': typeof AppSettingsRoute
   '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
+  '/storage': typeof AppStorageRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
   '/dns/$zoneId': typeof AppDnsZoneIdRoute
+  '/domains/$zoneId': typeof AppDomainsZoneIdRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
   '/networks/$networkId': typeof AppNetworksNetworkIdRoute
@@ -428,7 +474,9 @@ export interface FileRoutesByTo {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin': typeof AppAdminIndexRoute
   '/approvals': typeof AppApprovalsIndexRoute
+  '/databases': typeof AppDatabasesIndexRoute
   '/dns': typeof AppDnsIndexRoute
+  '/domains': typeof AppDomainsIndexRoute
   '/firewalls': typeof AppFirewallsIndexRoute
   '/load-balancers': typeof AppLoadBalancersIndexRoute
   '/networks': typeof AppNetworksIndexRoute
@@ -458,15 +506,19 @@ export interface FileRoutesById {
   '/_app/billing': typeof AppBillingRoute
   '/_app/certificates': typeof AppCertificatesRoute
   '/_app/ips': typeof AppIpsRoute
+  '/_app/launch': typeof AppLaunchRoute
   '/_app/placement-groups': typeof AppPlacementGroupsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/snapshots': typeof AppSnapshotsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
+  '/_app/storage': typeof AppStorageRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/_app/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
   '/_app/dns/$zoneId': typeof AppDnsZoneIdRoute
+  '/_app/domains/$zoneId': typeof AppDomainsZoneIdRoute
   '/_app/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/_app/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
   '/_app/networks/$networkId': typeof AppNetworksNetworkIdRoute
@@ -484,7 +536,9 @@ export interface FileRoutesById {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/approvals/': typeof AppApprovalsIndexRoute
+  '/_app/databases/': typeof AppDatabasesIndexRoute
   '/_app/dns/': typeof AppDnsIndexRoute
+  '/_app/domains/': typeof AppDomainsIndexRoute
   '/_app/firewalls/': typeof AppFirewallsIndexRoute
   '/_app/load-balancers/': typeof AppLoadBalancersIndexRoute
   '/_app/networks/': typeof AppNetworksIndexRoute
@@ -515,14 +569,18 @@ export interface FileRouteTypes {
     | '/billing'
     | '/certificates'
     | '/ips'
+    | '/launch'
     | '/placement-groups'
     | '/settings'
     | '/snapshots'
     | '/ssh-keys'
+    | '/storage'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/approvals/$planId'
+    | '/databases/$databaseId'
     | '/dns/$zoneId'
+    | '/domains/$zoneId'
     | '/firewalls/$firewallId'
     | '/load-balancers/$loadBalancerId'
     | '/networks/$networkId'
@@ -540,7 +598,9 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/admin/'
     | '/approvals/'
+    | '/databases/'
     | '/dns/'
+    | '/domains/'
     | '/firewalls/'
     | '/load-balancers/'
     | '/networks/'
@@ -567,15 +627,19 @@ export interface FileRouteTypes {
     | '/billing'
     | '/certificates'
     | '/ips'
+    | '/launch'
     | '/placement-groups'
     | '/settings'
     | '/snapshots'
     | '/ssh-keys'
+    | '/storage'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/'
     | '/approvals/$planId'
+    | '/databases/$databaseId'
     | '/dns/$zoneId'
+    | '/domains/$zoneId'
     | '/firewalls/$firewallId'
     | '/load-balancers/$loadBalancerId'
     | '/networks/$networkId'
@@ -593,7 +657,9 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/admin'
     | '/approvals'
+    | '/databases'
     | '/dns'
+    | '/domains'
     | '/firewalls'
     | '/load-balancers'
     | '/networks'
@@ -622,15 +688,19 @@ export interface FileRouteTypes {
     | '/_app/billing'
     | '/_app/certificates'
     | '/_app/ips'
+    | '/_app/launch'
     | '/_app/placement-groups'
     | '/_app/settings'
     | '/_app/snapshots'
     | '/_app/ssh-keys'
+    | '/_app/storage'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/_app/'
     | '/_app/approvals/$planId'
+    | '/_app/databases/$databaseId'
     | '/_app/dns/$zoneId'
+    | '/_app/domains/$zoneId'
     | '/_app/firewalls/$firewallId'
     | '/_app/load-balancers/$loadBalancerId'
     | '/_app/networks/$networkId'
@@ -648,7 +718,9 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/_app/admin/'
     | '/_app/approvals/'
+    | '/_app/databases/'
     | '/_app/dns/'
+    | '/_app/domains/'
     | '/_app/firewalls/'
     | '/_app/load-balancers/'
     | '/_app/networks/'
@@ -798,6 +870,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIpsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/launch': {
+      id: '/_app/launch'
+      path: '/launch'
+      fullPath: '/launch'
+      preLoaderRoute: typeof AppLaunchRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/placement-groups': {
       id: '/_app/placement-groups'
       path: '/placement-groups'
@@ -824,6 +903,13 @@ declare module '@tanstack/react-router' {
       path: '/ssh-keys'
       fullPath: '/ssh-keys'
       preLoaderRoute: typeof AppSshKeysRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/storage': {
+      id: '/_app/storage'
+      path: '/storage'
+      fullPath: '/storage'
+      preLoaderRoute: typeof AppStorageRouteImport
       parentRoute: typeof AppRoute
     }
     '/oauth/authorize': {
@@ -861,6 +947,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppApprovalsPlanIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/databases/': {
+      id: '/_app/databases/'
+      path: '/databases'
+      fullPath: '/databases/'
+      preLoaderRoute: typeof AppDatabasesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/databases/$databaseId': {
+      id: '/_app/databases/$databaseId'
+      path: '/databases/$databaseId'
+      fullPath: '/databases/$databaseId'
+      preLoaderRoute: typeof AppDatabasesDatabaseIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dns/': {
       id: '/_app/dns/'
       path: '/dns'
@@ -873,6 +973,20 @@ declare module '@tanstack/react-router' {
       path: '/dns/$zoneId'
       fullPath: '/dns/$zoneId'
       preLoaderRoute: typeof AppDnsZoneIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/domains/': {
+      id: '/_app/domains/'
+      path: '/domains'
+      fullPath: '/domains/'
+      preLoaderRoute: typeof AppDomainsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/domains/$zoneId': {
+      id: '/_app/domains/$zoneId'
+      path: '/domains/$zoneId'
+      fullPath: '/domains/$zoneId'
+      preLoaderRoute: typeof AppDomainsZoneIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/firewalls/': {
@@ -1089,13 +1203,17 @@ interface AppRouteChildren {
   AppBillingRoute: typeof AppBillingRoute
   AppCertificatesRoute: typeof AppCertificatesRoute
   AppIpsRoute: typeof AppIpsRoute
+  AppLaunchRoute: typeof AppLaunchRoute
   AppPlacementGroupsRoute: typeof AppPlacementGroupsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSnapshotsRoute: typeof AppSnapshotsRoute
   AppSshKeysRoute: typeof AppSshKeysRoute
+  AppStorageRoute: typeof AppStorageRoute
   AppIndexRoute: typeof AppIndexRoute
   AppApprovalsPlanIdRoute: typeof AppApprovalsPlanIdRoute
+  AppDatabasesDatabaseIdRoute: typeof AppDatabasesDatabaseIdRoute
   AppDnsZoneIdRoute: typeof AppDnsZoneIdRoute
+  AppDomainsZoneIdRoute: typeof AppDomainsZoneIdRoute
   AppFirewallsFirewallIdRoute: typeof AppFirewallsFirewallIdRoute
   AppLoadBalancersLoadBalancerIdRoute: typeof AppLoadBalancersLoadBalancerIdRoute
   AppNetworksNetworkIdRoute: typeof AppNetworksNetworkIdRoute
@@ -1104,7 +1222,9 @@ interface AppRouteChildren {
   AppStorageBoxesStorageBoxIdRoute: typeof AppStorageBoxesStorageBoxIdRoute
   AppVolumesVolumeIdRoute: typeof AppVolumesVolumeIdRoute
   AppApprovalsIndexRoute: typeof AppApprovalsIndexRoute
+  AppDatabasesIndexRoute: typeof AppDatabasesIndexRoute
   AppDnsIndexRoute: typeof AppDnsIndexRoute
+  AppDomainsIndexRoute: typeof AppDomainsIndexRoute
   AppFirewallsIndexRoute: typeof AppFirewallsIndexRoute
   AppLoadBalancersIndexRoute: typeof AppLoadBalancersIndexRoute
   AppNetworksIndexRoute: typeof AppNetworksIndexRoute
@@ -1120,13 +1240,17 @@ const AppRouteChildren: AppRouteChildren = {
   AppBillingRoute: AppBillingRoute,
   AppCertificatesRoute: AppCertificatesRoute,
   AppIpsRoute: AppIpsRoute,
+  AppLaunchRoute: AppLaunchRoute,
   AppPlacementGroupsRoute: AppPlacementGroupsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSnapshotsRoute: AppSnapshotsRoute,
   AppSshKeysRoute: AppSshKeysRoute,
+  AppStorageRoute: AppStorageRoute,
   AppIndexRoute: AppIndexRoute,
   AppApprovalsPlanIdRoute: AppApprovalsPlanIdRoute,
+  AppDatabasesDatabaseIdRoute: AppDatabasesDatabaseIdRoute,
   AppDnsZoneIdRoute: AppDnsZoneIdRoute,
+  AppDomainsZoneIdRoute: AppDomainsZoneIdRoute,
   AppFirewallsFirewallIdRoute: AppFirewallsFirewallIdRoute,
   AppLoadBalancersLoadBalancerIdRoute: AppLoadBalancersLoadBalancerIdRoute,
   AppNetworksNetworkIdRoute: AppNetworksNetworkIdRoute,
@@ -1135,7 +1259,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppStorageBoxesStorageBoxIdRoute: AppStorageBoxesStorageBoxIdRoute,
   AppVolumesVolumeIdRoute: AppVolumesVolumeIdRoute,
   AppApprovalsIndexRoute: AppApprovalsIndexRoute,
+  AppDatabasesIndexRoute: AppDatabasesIndexRoute,
   AppDnsIndexRoute: AppDnsIndexRoute,
+  AppDomainsIndexRoute: AppDomainsIndexRoute,
   AppFirewallsIndexRoute: AppFirewallsIndexRoute,
   AppLoadBalancersIndexRoute: AppLoadBalancersIndexRoute,
   AppNetworksIndexRoute: AppNetworksIndexRoute,

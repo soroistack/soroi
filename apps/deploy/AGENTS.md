@@ -131,6 +131,14 @@ src/
 - MCP runs only plans that its own grant created and a person approved (`execute_approved_plan`). Approve and reject stay in the UI.
 - OAuth clients start at `/oauth/authorize`, which forces the consent page. Do not send clients to the plugin's authorize endpoint directly.
 
+## Simple mode
+
+- Serve the 90% user first: every feature gets a defaults-first path (Small/Medium/Large, nearest location, one plan, one price) before power-user controls. Plain words on simple-mode screens ("Extra disk", "File storage", "Domain"), no Hetzner jargon.
+- Only main items sit in the sidebar (Home, Servers, Databases, Domains, Storage, Billing, Approvals). New building-block pages go in the `advanced` nav group. Every page stays reachable through ⌘K.
+- Multi-step changes use a plan bundle: `defineBundleOperation` in the feature's `server/operations.ts`, steps built with `bundleStep`. A bundle cannot be a step of another bundle.
+- Refer to an earlier step's result only with `stepRef(...)`. A step that waits on references needs a `placeholder` (a stand-in input or plain effect lines). Without a stand-in input the step must be free and safe.
+- Bundles never roll back. Each step opens its own billing, so only what exists is billed. Give steps plain `summary` lines.
+
 ## Edge services
 
 - Zone names are unique across Orbit (`dns_zone.name`). Never host Orbit's own domains (`RESERVED_DOMAINS` in `features/dns/dns.ts`).
