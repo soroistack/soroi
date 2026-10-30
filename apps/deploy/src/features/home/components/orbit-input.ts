@@ -4,6 +4,7 @@ import type {
   MoonState,
   OrbitInput,
 } from "~/features/home/components/orbit-map-layout";
+import type { DomainTone } from "~/features/home/components/orbit-map-outposts";
 import { isDeploymentActive } from "~/features/apps/components/app-status";
 
 type StackApp = StackOverview["apps"][number];
@@ -18,6 +19,13 @@ export function moonState(app: {
   if (last === "failed" || app.status === "failed") return "failed";
   if (app.status === "live") return "live";
   return "idle";
+}
+
+// Active serves traffic. Pending waits for DNS records or nameservers.
+export function domainTone(status: string): DomainTone {
+  if (status === "active") return "active";
+  if (status === "error") return "error";
+  return "pending";
 }
 
 export function orbitInputOf(stack: StackOverview): OrbitInput {
@@ -44,6 +52,38 @@ export function orbitInputOf(stack: StackOverview): OrbitInput {
       name: database.name,
       status: database.status,
       networks: database.networks,
+    })),
+    domains: [
+      ...stack.zones.map((zone) => ({
+        id: zone.id,
+        name: zone.name,
+        kind: "zone" as const,
+        tone: domainTone(zone.status),
+        appId: null,
+        serverIds: zone.serverIds,
+      })),
+      ...stack.apps.flatMap((app) =>
+        app.domains.map((domain) => ({
+          id: `app:${domain.domain}`,
+          name: domain.domain,
+          kind: "app" as const,
+          tone: domainTone(domain.status),
+          appId: app.id,
+          serverIds: [],
+        })),
+      ),
+    ],
+    volumes: stack.volumes.map((volume) => ({
+      id: volume.id,
+      name: volume.name,
+      sizeGb: volume.sizeGb,
+      serverId: volume.serverId,
+    })),
+    storage: stack.storageBoxes.map((box) => ({
+      id: box.id,
+      name: box.name,
+      usedBytes: box.usedBytes,
+      sizeBytes: box.sizeBytes,
     })),
   };
 }

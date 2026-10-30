@@ -1,7 +1,10 @@
 import type { KeyboardEvent, PointerEvent } from "react";
 import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { Moon } from "~/features/home/components/orbit-map-layout";
-import type { OrbitTooltipContent } from "~/features/home/components/OrbitTooltip";
+import type {
+  OutpostTarget,
+  PlacedTooltip,
+} from "~/features/home/components/orbit-outpost-tooltip";
 import type { ResourceStatus } from "~/ui/resource-status";
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -14,6 +17,10 @@ import {
   layoutOrbitMap,
   moonPosition,
 } from "~/features/home/components/orbit-map-layout";
+import { domainDotsRotation } from "~/features/home/components/orbit-map-outposts";
+import { outpostTooltip } from "~/features/home/components/orbit-outpost-tooltip";
+import { OrbitDepot } from "~/features/home/components/OrbitDepot";
+import { OrbitDomainDots } from "~/features/home/components/OrbitDomainDots";
 import { OrbitPlanet } from "~/features/home/components/OrbitPlanet";
 import { OrbitTooltip } from "~/features/home/components/OrbitTooltip";
 import { useElementWidth } from "~/features/home/components/use-element-width";
@@ -39,10 +46,17 @@ const MOON_DOTS: Record<Moon["state"], ResourceStatus> = {
 // Trail points behind a launch, in seconds.
 const TRAIL = [0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.24];
 
-interface Target {
-  kind: "server" | "app" | "database";
-  id: string;
-}
+type Target =
+  | { kind: "server" | "app" | "database"; id: string }
+  | OutpostTarget;
+
+const isOutpost = (target: Target): target is OutpostTarget =>
+  target.kind !== "server" &&
+  target.kind !== "app" &&
+  target.kind !== "database";
+
+const same = (a: Target | null, b: Target) =>
+  a?.kind === b.kind && a.id === b.id;
 
 function percent(value: number | null | undefined) {
   return value === null || value === undefined
@@ -52,6 +66,8 @@ function percent(value: number | null | undefined) {
 
 // The user's stack as a small solar system. Servers are planets sized by memory and lit by
 // CPU, apps orbit them as moons, databases are satellites tied to their private network.
+// Domains are tiny dots orbiting the app or server they point at. Extra disks hug their planet,
+// file storage sits in the outer lane.
 export function OrbitMap({ stack }: { stack: StackOverview }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion() ?? false;
@@ -75,10 +91,32 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
     () => new Map(layout.planets.map((planet) => [planet.id, planet])),
     [layout],
   );
+  const moonDotsOf = useMemo(
+    () =>
+      new Map(
+        layout.domainDots
+          .filter((group) => group.host === "moon")
+          .map((group) => [group.hostId, group]),
+      ),
+    [layout],
+  );
+  const dotRefs = useRef(new Map<string, SVGGElement>());
+  const dotRef = (key: string) => (node: SVGGElement | null) => {
+    if (node) dotRefs.current.set(key, node);
+    else dotRefs.current.delete(key);
+  };
 
   useOrbitClock(
     container,
     (time) => {
+      for (const group of layout.domainDots) {
+        dotRefs.current
+          .get(`${group.host}:${group.hostId}`)
+          ?.setAttribute(
+            "transform",
+            `rotate(${domainDotsRotation(group, time).toFixed(2)})`,
+          );
+      }
       for (const moon of layout.moons) {
         const at = moonPosition(moon, time);
         moonRefs.current
@@ -104,15 +142,22 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
                 .join(" "),
             );
         }
-        if (hovered?.kind === "app" && hovered.id === moon.id) {
+        if (
+          (hovered?.kind === "app" || hovered?.kind === "appDomains") &&
+          hovered.id === moon.id
+        ) {
+          const lift =
+            hovered.kind === "appDomains"
+              ? (moonDotsOf.get(moon.id)?.orbit ?? moon.r)
+              : moon.r;
           tooltipRef.current?.style.setProperty(
             "transform",
-            `translate(${at.x}px, ${at.y - moon.r}px)`,
+            `translate(${at.x}px, ${at.y - lift}px)`,
           );
         }
       }
     },
-    !reduced && layout.moons.length > 0,
+    !reduced && (layout.moons.length > 0 || layout.domainDots.length > 0),
   );
 
   if (layout.planets.length === 0) {
@@ -124,7 +169,39 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
   }
 
   function open(target: Target) {
-    if (target.kind === "server") {
+    if (target.kind === "appDomains") {
+      void navigate({
+        to: "/apps/$appId",
+        params: { appId: target.id },
+        search: { tab: "domains" },
+      });
+    } else if (target.kind === "serverDomains") {
+      const group = layout.domainDots.find(
+        (entry) => entry.host === "planet" && entry.hostId === target.id,
+      );
+      // One domain opens its own page. More open the list.
+      const only =
+        group?.dots.length === 1 && group.more === 0
+          ? group.dots[0]
+          : undefined;
+      if (only) {
+        void navigate({
+          to: "/domains/$zoneId",
+          params: { zoneId: only.id },
+        });
+      } else {
+        void navigate({ to: "/domains" });
+      }
+    } else if (target.kind === "volume") {
+      void navigate({
+        to: "/volumes/$volumeId",
+        params: { volumeId: target.id },
+      });
+    } else if (target.kind === "depot") {
+      void navigate({ to: "/storage" });
+    } else if (target.kind === "overflow") {
+      void navigate({ to: "/storage" });
+    } else if (target.kind === "server") {
       void navigate({
         to: "/servers/$serverId",
         params: { serverId: target.id },
@@ -141,10 +218,7 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
 
   // A tap first shows what it is. A second tap, or a click, opens it.
   function activate(target: Target) {
-    if (
-      touched.current &&
-      (hovered?.kind !== target.kind || hovered.id !== target.id)
-    ) {
+    if (touched.current && !same(hovered, target)) {
       setHovered(target);
       return;
     }
@@ -176,10 +250,9 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
     };
   }
 
-  function tooltipFor(
-    target: Target | null,
-  ): { content: OrbitTooltipContent; x: number; y: number } | null {
+  function tooltipFor(target: Target | null): PlacedTooltip | null {
     if (!target) return null;
+    if (isOutpost(target)) return outpostTooltip(target, layout, stack);
     if (target.kind === "server") {
       const planet = planetOf.get(target.id);
       const server = stack.servers.find((entry) => entry.id === target.id);
@@ -244,7 +317,7 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
     <div ref={container} className="relative w-full">
       <svg
         role="group"
-        aria-label={`Orbit map: ${layout.planets.length} servers, ${layout.moons.length} apps, ${layout.satellites.length} databases`}
+        aria-label={`Orbit map: ${layout.planets.length} servers, ${layout.moons.length} apps, ${layout.satellites.length} databases, ${layout.domainDots.reduce((sum, group) => sum + group.dots.length + group.more, 0)} domains, ${stack.volumes.length} extra disks, ${stack.storageBoxes.length} file storage`}
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         width="100%"
         className="block h-auto overflow-visible"
@@ -274,6 +347,23 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
             <stop offset="100%" stopColor="var(--color-canvas)" />
           </radialGradient>
         </defs>
+
+        {layout.lanes.map((lane) => (
+          <g key={lane.cy} aria-hidden>
+            <path
+              d={`M${lane.cx - lane.rx} ${lane.cy} A${lane.rx} ${lane.ry} 0 0 1 ${lane.cx + lane.rx} ${lane.cy}`}
+              fill="none"
+              stroke="var(--color-line)"
+              strokeDasharray="2 5"
+            />
+            <path
+              d={`M${lane.cx - lane.rx} ${lane.cy} A${lane.rx} ${lane.ry} 0 0 0 ${lane.cx + lane.rx} ${lane.cy}`}
+              fill="none"
+              stroke="var(--color-line-strong)"
+              strokeDasharray="2 5"
+            />
+          </g>
+        ))}
 
         {layout.satellites.flatMap((satellite) =>
           satellite.links.map((link) => (
@@ -315,6 +405,53 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
             </g>
           );
         })}
+
+        {layout.domainDots.map((group) =>
+          group.host === "planet" ? (
+            <g
+              key={`dots-${group.hostId}`}
+              {...interactive(
+                { kind: "serverDomains", id: group.hostId },
+                `${group.dots.length + group.more} domains pointed at ${planetOf.get(group.hostId)?.name ?? "this server"}`,
+              )}
+            >
+              <OrbitDomainDots
+                group={group}
+                highlighted={same(hovered, {
+                  kind: "serverDomains",
+                  id: group.hostId,
+                })}
+                spinRef={dotRef(`planet:${group.hostId}`)}
+              />
+            </g>
+          ) : null,
+        )}
+
+        {layout.diskArcs.map((arc) => (
+          <g
+            key={arc.id}
+            {...interactive(
+              { kind: "volume", id: arc.id },
+              `Extra disk ${arc.name}, ${arc.sizeGb} GB`,
+            )}
+          >
+            <path
+              d={arc.path}
+              fill="none"
+              stroke="transparent"
+              strokeWidth={Math.max(10, arc.width + 6)}
+            />
+            <path
+              d={arc.path}
+              fill="none"
+              stroke="var(--color-fg-muted)"
+              strokeOpacity={hovered?.id === arc.id ? 0.95 : 0.5}
+              strokeWidth={arc.width}
+              strokeLinecap="round"
+              className="transition-[stroke-opacity] duration-150"
+            />
+          </g>
+        ))}
 
         {layout.moons.map((moon) =>
           moon.state === "deploying" ? (
@@ -364,6 +501,7 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
 
         {layout.moons.map((moon) => {
           const start = moonPosition(moon, 0);
+          const dots = moonDotsOf.get(moon.id);
           return (
             <g
               key={moon.id}
@@ -372,36 +510,66 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
                 else moonRefs.current.delete(moon.id);
               }}
               transform={`translate(${start.x} ${start.y})`}
-              {...interactive({ kind: "app", id: moon.id }, `App ${moon.name}`)}
             >
-              <circle r={Math.max(moon.r + 6, 11)} fill="transparent" />
-              {moon.state === "failed" ? (
-                <>
-                  <circle
-                    r={moon.r + 3}
-                    fill="none"
-                    stroke="var(--color-danger)"
-                    strokeOpacity="0.6"
+              <g
+                {...interactive(
+                  { kind: "app", id: moon.id },
+                  `App ${moon.name}`,
+                )}
+              >
+                <circle
+                  r={
+                    dots
+                      ? Math.max(moon.r + 2, dots.orbit - 3)
+                      : Math.max(moon.r + 6, 11)
+                  }
+                  fill="transparent"
+                />
+                {moon.state === "failed" ? (
+                  <>
+                    <circle
+                      r={moon.r + 3}
+                      fill="none"
+                      stroke="var(--color-danger)"
+                      strokeOpacity="0.6"
+                    />
+                    <circle
+                      r={moon.r + 3}
+                      fill="none"
+                      stroke="var(--color-danger)"
+                      className="[transform-origin:center] animate-[status-ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite] [transform-box:fill-box]"
+                    />
+                  </>
+                ) : null}
+                <circle
+                  r={moon.r}
+                  fill={MOON_COLORS[moon.state]}
+                  fillOpacity={moon.state === "live" ? moon.brightness : 0.9}
+                  stroke={hovered?.id === moon.id ? "var(--color-fg)" : "none"}
+                  className={
+                    moon.state === "live"
+                      ? "drop-shadow-[0_0_3px_var(--color-ion)]"
+                      : undefined
+                  }
+                />
+              </g>
+              {dots ? (
+                <g
+                  {...interactive(
+                    { kind: "appDomains", id: moon.id },
+                    `Domains of ${moon.name}`,
+                  )}
+                >
+                  <OrbitDomainDots
+                    group={dots}
+                    highlighted={same(hovered, {
+                      kind: "appDomains",
+                      id: moon.id,
+                    })}
+                    spinRef={dotRef(`moon:${moon.id}`)}
                   />
-                  <circle
-                    r={moon.r + 3}
-                    fill="none"
-                    stroke="var(--color-danger)"
-                    className="[transform-origin:center] animate-[status-ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite] [transform-box:fill-box]"
-                  />
-                </>
+                </g>
               ) : null}
-              <circle
-                r={moon.r}
-                fill={MOON_COLORS[moon.state]}
-                fillOpacity={moon.state === "live" ? moon.brightness : 0.9}
-                stroke={hovered?.id === moon.id ? "var(--color-fg)" : "none"}
-                className={
-                  moon.state === "live"
-                    ? "drop-shadow-[0_0_3px_var(--color-ion)]"
-                    : undefined
-                }
-              />
             </g>
           );
         })}
@@ -445,6 +613,77 @@ export function OrbitMap({ stack }: { stack: StackOverview }) {
               className="fill-fg-muted font-sans text-[11px]"
             >
               {satellite.name}
+            </text>
+          </g>
+        ))}
+
+        {layout.depots.map((depot) => (
+          <g
+            key={depot.id}
+            {...interactive(
+              { kind: "depot", id: depot.id },
+              `File storage ${depot.name}, ${Math.round(depot.used * 100)}% used`,
+            )}
+          >
+            <OrbitDepot depot={depot} highlighted={hovered?.id === depot.id} />
+          </g>
+        ))}
+
+        {layout.discs.map((disc) => (
+          <g
+            key={disc.id}
+            {...interactive(
+              { kind: "volume", id: disc.id },
+              `Extra disk ${disc.name}, ${disc.sizeGb} GB, not attached`,
+            )}
+          >
+            <circle cx={disc.x} cy={disc.y} r={disc.r + 8} fill="transparent" />
+            <circle
+              cx={disc.x}
+              cy={disc.y}
+              r={disc.r}
+              fill="var(--color-surface-solid)"
+              stroke="var(--color-fg-muted)"
+              strokeWidth={hovered?.id === disc.id ? 1.6 : 1}
+              strokeDasharray="2 2"
+            />
+            <circle
+              cx={disc.x}
+              cy={disc.y}
+              r={1.2}
+              fill="var(--color-fg-muted)"
+            />
+          </g>
+        ))}
+
+        {layout.overflows.map((overflow) => (
+          <g
+            key={overflow.id}
+            {...interactive(
+              { kind: "overflow", id: overflow.id },
+              `${overflow.count} more`,
+            )}
+          >
+            <rect
+              x={overflow.x - 11}
+              y={overflow.y - 7}
+              width={22}
+              height={14}
+              rx={7}
+              fill="var(--color-surface-solid)"
+              stroke={
+                hovered?.id === overflow.id
+                  ? "var(--color-fg-muted)"
+                  : "var(--color-line-strong)"
+              }
+            />
+            <text
+              x={overflow.x}
+              y={overflow.y + 3}
+              textAnchor="middle"
+              className="fill-fg-muted font-mono text-[9px] tabular-nums"
+            >
+              +{overflow.count}
             </text>
           </g>
         ))}

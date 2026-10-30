@@ -6,9 +6,11 @@ import { StatusDot } from "~/ui/StatusDot";
 export interface OrbitTooltipContent {
   kind: string;
   name: string;
-  status: ResourceStatus;
-  statusLabel: string;
+  status?: ResourceStatus;
+  statusLabel?: string;
   detail: string;
+  // Extra mono lines, e.g. an app's domains.
+  lines?: string[];
 }
 
 interface OrbitTooltipProps {
@@ -39,14 +41,24 @@ export function OrbitTooltip({ content, x, y, below, ref }: OrbitTooltipProps) {
         <span className="text-fg text-sm font-medium whitespace-nowrap">
           {content.name}
         </span>
-        <StatusDot
-          status={content.status}
-          label={content.statusLabel}
-          className="text-xs"
-        />
+        {content.status ? (
+          <StatusDot
+            status={content.status}
+            label={content.statusLabel}
+            className="text-xs"
+          />
+        ) : null}
         <span className="text-fg-muted font-mono text-[0.6875rem] whitespace-nowrap tabular-nums">
           {content.detail}
         </span>
+        {content.lines?.map((line) => (
+          <span
+            key={line}
+            className="text-fg-muted font-mono text-[0.6875rem] whitespace-nowrap"
+          >
+            {line}
+          </span>
+        ))}
       </div>
     </div>
   );

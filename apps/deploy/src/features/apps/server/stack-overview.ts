@@ -8,6 +8,9 @@ import {
   withoutManaged,
 } from "~/features/cloud-resources/server/service";
 import { listDatabaseSummaries } from "~/features/databases/server/service";
+import { listZoneTargets } from "~/features/dns/server/service";
+import { listStorageBoxes } from "~/features/storage-boxes/server/service";
+import { listVolumeSummaries } from "~/features/volumes/server/service";
 import { systemClock } from "~/providers/hetzner/clock";
 
 export const RECENT_DEPLOYMENTS = 8;
@@ -49,16 +52,28 @@ export async function listRecentDeployments(
   }));
 }
 
-// Everything the Home orbit map draws: servers with live load, their apps, and managed
-// databases with the private networks they share with servers.
+// Everything the Home orbit map draws: servers with live load, their apps, managed
+// databases with the private networks they share with servers, domains, extra disks and file storage.
 export async function getStackOverview(db: DbOrTx, workspaceId: string) {
-  const [serverRows, apps, databases, recentDeployments] = await Promise.all([
-    listResources(db, workspaceId, "server"),
-    listApps(db, workspaceId),
-    listDatabaseSummaries(db, workspaceId),
-    listRecentDeployments(db, workspaceId),
-  ]);
+  const [serverRows, apps, databases, recentDeployments, volumes, boxes] =
+    await Promise.all([
+      listResources(db, workspaceId, "server"),
+      listApps(db, workspaceId),
+      listDatabaseSummaries(db, workspaceId),
+      listRecentDeployments(db, workspaceId),
+      listVolumeSummaries(db, workspaceId),
+      listStorageBoxes(db, workspaceId),
+    ]);
   const tenantServers = withoutManaged(serverRows);
+  const zones = await listZoneTargets(
+    db,
+    workspaceId,
+    tenantServers.map((row) => ({
+      id: row.id,
+      ipv4: row.data.ipv4,
+      ipv6: row.data.ipv6,
+    })),
+  );
   const profiles = tenantServers.length
     ? await db
         .select({
@@ -124,6 +139,15 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
         networks: own ? networksOf(own) : [],
       };
     }),
+    zones,
+    volumes,
+    storageBoxes: boxes.map((box) => ({
+      id: box.id,
+      name: box.name,
+      status: box.status,
+      sizeBytes: box.sizeBytes,
+      usedBytes: box.usedBytes,
+    })),
     recentDeployments,
   };
 }
@@ -131,6 +155,7 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
 export type StackOverview = Awaited<ReturnType<typeof getStackOverview>>;
 
 // The overview again whenever it changes, checked every few seconds while someone watches.
+// The key covers every field, so new domains, records, disks and storage usage show live.
 export async function* watchStackOverview(
   db: DbOrTx,
   args: {

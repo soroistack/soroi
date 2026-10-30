@@ -1,6 +1,15 @@
 // Pure geometry for the Home orbit map: servers are planets, apps are moons on rings around
 // them, managed databases are satellites linked to the servers on their private network.
+// Domains, extra disks and file storage come from orbit-map-outposts.
 // The same input always gives the same picture. Time only turns the moons.
+import type {
+  DomainTone,
+  Outposts,
+} from "~/features/home/components/orbit-map-outposts";
+import {
+  laneHeight,
+  placeOutposts,
+} from "~/features/home/components/orbit-map-outposts";
 
 export type PlanetTone = "ion" | "flare" | "danger" | "off";
 export type MoonState = "live" | "deploying" | "failed" | "idle";
@@ -28,6 +37,27 @@ export interface OrbitInput {
     name: string;
     status: string;
     networks: readonly string[];
+  }[];
+  // Zones and app domains. A zone names the servers its A and AAAA records point at.
+  domains?: readonly {
+    id: string;
+    name: string;
+    kind: "zone" | "app";
+    tone: DomainTone;
+    appId: string | null;
+    serverIds: readonly string[];
+  }[];
+  volumes?: readonly {
+    id: string;
+    name: string;
+    sizeGb: number;
+    serverId: string | null;
+  }[];
+  storage?: readonly {
+    id: string;
+    name: string;
+    usedBytes: number;
+    sizeBytes: number;
   }[];
 }
 
@@ -68,7 +98,7 @@ export interface Satellite {
   links: { serverId: string; path: string }[];
 }
 
-export interface OrbitLayout {
+export interface OrbitLayout extends Outposts {
   width: number;
   height: number;
   scale: number;
@@ -189,6 +219,12 @@ export function layoutOrbitMap(
       planets: [],
       moons: [],
       satellites: [],
+      domainDots: [],
+      diskArcs: [],
+      discs: [],
+      depots: [],
+      overflows: [],
+      lanes: [],
     };
   }
   const columns = clamp(
@@ -295,15 +331,22 @@ export function layoutOrbitMap(
     });
   });
 
-  const height = round(
-    PAD * 2 + rowHeights.reduce((sum, value) => sum + value, 0) + satelliteBand,
-  );
+  const systems = rowHeights.reduce((sum, value) => sum + value, 0);
+  const lane = laneHeight(input, { planets, moons, width, scale });
+  const height = round(PAD * 2 + systems + satelliteBand + lane);
   const satellites = placeSatellites(input.databases, planets, servers, {
     width,
-    y: round(height - PAD - satelliteBand / 2),
+    y: round(PAD + systems + satelliteBand / 2),
     scale,
   });
-  return { width, height, scale, planets, moons, satellites };
+  const outposts = placeOutposts(input, {
+    planets,
+    moons,
+    width,
+    scale,
+    laneTop: round(PAD + systems + satelliteBand),
+  });
+  return { width, height, scale, planets, moons, satellites, ...outposts };
 }
 
 function placeSatellites(

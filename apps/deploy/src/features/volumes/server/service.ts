@@ -73,6 +73,24 @@ export async function listVolumes(
   );
 }
 
+// Volumes without prices, for the orbit map. It refreshes every few seconds.
+export async function listVolumeSummaries(db: DbOrTx, workspaceId: string) {
+  const [volumes, servers] = await Promise.all([
+    listResources(db, workspaceId, "volume").then(withoutManaged),
+    listResources(db, workspaceId, "server"),
+  ]);
+  return volumes.map((volume) => {
+    const view = toVolumeView(volume, servers, null);
+    return {
+      id: view.id,
+      name: view.name,
+      sizeGb: view.sizeGb,
+      status: view.status,
+      serverId: view.server?.id ?? null,
+    };
+  });
+}
+
 export async function getVolume(
   db: DbOrTx,
   workspaceId: string,

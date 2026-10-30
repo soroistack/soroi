@@ -4,11 +4,12 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Globe } from "lucide-react";
 import { toast } from "sonner";
 import { zoneNameSchema } from "~/features/dns/dns";
 import { LaunchCard } from "~/features/home/components/LaunchCard";
+import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
@@ -34,9 +35,23 @@ export function DomainCard() {
   const [error, setError] = useState<string | null>(null);
   const [serverId, setServerId] = useState(NO_SERVER);
   const [added, setAdded] = useState<AddedDomain | null>(null);
+  const [mode, setMode] = useState<"buy" | "own">("buy");
+  const navigate = useNavigate();
   const targets = servers.filter((server) => server.ipv4 !== null);
 
+  // Buying happens on the Domains page: search, prices for every ending, then the buy dialog.
+  async function find() {
+    const name = domain.trim().toLowerCase();
+    if (!name) {
+      setError("Type a name.");
+      return;
+    }
+    setError(null);
+    await navigate({ to: "/domains", search: { q: name } });
+  }
+
   async function add() {
+    if (mode === "buy") return find();
     const parsed = zoneNameSchema.safeParse(domain);
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Enter a domain name.");
@@ -130,18 +145,35 @@ export function DomainCard() {
     <LaunchCard
       icon={Globe}
       title="Domain"
-      description="Use a domain you own. Orbit hosts its DNS for free. Buying domains is coming."
+      description={
+        mode === "buy"
+          ? "Find a free name and buy it. Orbit registers it in your name and hosts its DNS."
+          : "Use a domain you own. Orbit hosts its DNS for free."
+      }
       monthlyCents={0}
       action={
         <Button size="sm" onClick={() => void add()} loading={plan.isPending}>
-          Add domain
+          {mode === "buy" ? "Find domain" : "Add domain"}
         </Button>
       }
     >
+      <ChoiceGroup
+        label="Domain"
+        id="home-domain-mode"
+        value={mode}
+        onChange={(next) => {
+          setMode(next);
+          setError(null);
+        }}
+        choices={[
+          { value: "buy", label: "Buy a new domain" },
+          { value: "own", label: "Use one I own" },
+        ]}
+      />
       <div className="flex flex-col gap-1.5">
         <Input
           aria-label="Domain name"
-          placeholder="example.com"
+          placeholder={mode === "buy" ? "combobulator" : "example.com"}
           mono
           value={domain}
           aria-invalid={error ? true : undefined}
@@ -156,22 +188,26 @@ export function DomainCard() {
           </p>
         ) : null}
       </div>
-      <label htmlFor="home-domain-target" className="sr-only">
-        Point it at
-      </label>
-      <Select
-        id="home-domain-target"
-        value={serverId}
-        onValueChange={setServerId}
-        items={[
-          { value: NO_SERVER, label: "Don't point it anywhere yet" },
-          ...targets.map((server) => ({
-            value: server.id,
-            label: `Point it at ${server.name}`,
-            detail: server.ipv4 ?? undefined,
-          })),
-        ]}
-      />
+      {mode === "own" ? (
+        <>
+          <label htmlFor="home-domain-target" className="sr-only">
+            Point it at
+          </label>
+          <Select
+            id="home-domain-target"
+            value={serverId}
+            onValueChange={setServerId}
+            items={[
+              { value: NO_SERVER, label: "Don't point it anywhere yet" },
+              ...targets.map((server) => ({
+                value: server.id,
+                label: `Point it at ${server.name}`,
+                detail: server.ipv4 ?? undefined,
+              })),
+            ]}
+          />
+        </>
+      ) : null}
     </LaunchCard>
   );
 }

@@ -1034,6 +1034,9 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(stack.servers[0]?.appServer?.cpuPercent).toBe(40);
     expect(stack.apps.map((app) => app.slug)).toEqual(["web"]);
     expect(stack.databases).toEqual([]);
+    expect(stack.zones).toEqual([]);
+    expect(stack.volumes).toEqual([]);
+    expect(stack.storageBoxes).toEqual([]);
     const recent = await listRecentDeployments(db, member.workspace.id);
     expect(recent).toEqual([
       expect.objectContaining({ appName: "web", number: 1 }),

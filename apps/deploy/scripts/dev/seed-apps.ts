@@ -1,10 +1,18 @@
 // Seeds apps for the pilot user, so the Apps pages, the server page and the Home orbit map
 // have data in development. No agent connects in dev, so these rows stand in for heartbeats.
+// It also seeds an extra disk on apps-fsn-1, a file storage box and two DNS zones: one points
+// at apps-fsn-1, one points nowhere. The rows stand in for the mirror; Hetzner has none of them.
 // Run: node_modules/.bin/dotenv -- node_modules/.bin/tsx scripts/dev/seed-apps.ts [email]
 import { randomBytes } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 
 import type { HostMetrics } from "../../src/features/apps/host-protocol";
+import type { StorageBox } from "../../src/providers/hetzner/resources/storage-boxes";
+import type { Volume } from "../../src/providers/hetzner/resources/volumes";
+import type {
+  DnsRecordSet,
+  DnsZone as Zone,
+} from "../../src/providers/hetzner/resources/zones";
 import { user } from "../../src/features/accounts/server/auth-schema";
 import {
   App,
@@ -18,6 +26,7 @@ import {
 } from "../../src/features/apps/server/schema";
 import { CloudResource } from "../../src/features/cloud-resources/server/schema";
 import { ManagedDatabase } from "../../src/features/databases/server/schema";
+import { DnsZone } from "../../src/features/dns/server/schema";
 import {
   Workspace,
   WorkspaceMember,
@@ -32,6 +41,10 @@ const ID = (suffix: string) =>
 const SERVER_1 = ID("51");
 const SERVER_2 = ID("52");
 const DB_SERVER = ID("53");
+const VOLUME = ID("54");
+const ZONE = ID("55");
+const LOOSE_ZONE = ID("56");
+const STORAGE_BOX = ID("57");
 const APP_SERVER_1 = ID("61");
 const APP_SERVER_2 = ID("62");
 const DATABASE = ID("71");
@@ -41,7 +54,15 @@ const GUESTBOOK = ID("a2");
 const DOCS = ID("a3");
 const API = ID("a4");
 const DEPLOY = (app: string, n: number) => ID(`d${app}${n}`);
-const HETZNER_IDS = { server1: "9501", server2: "9502", dbServer: "9503" };
+const HETZNER_IDS = {
+  server1: "9501",
+  server2: "9502",
+  dbServer: "9503",
+  volume: "9701",
+  zone: "9801",
+  looseZone: "9802",
+  storageBox: "9901",
+};
 const NETWORK_ID = 9601;
 
 const MINUTE = 60_000;
@@ -58,6 +79,7 @@ function serverData(input: {
   ipv6: string;
   createdAt: Date;
   networkIp: string;
+  volumeIds?: number[];
 }) {
   return {
     id: input.id,
@@ -74,7 +96,7 @@ function serverData(input: {
     placementGroupId: null,
     privateNetworks: [{ networkId: NETWORK_ID, ip: input.networkIp }],
     firewallIds: [],
-    volumeIds: [],
+    volumeIds: input.volumeIds ?? [],
     labels: {},
     locked: false,
     rescueEnabled: false,
@@ -154,6 +176,167 @@ function samples(
 
 const SHA = (seed: string) => seed.repeat(40).slice(0, 40);
 
+// The extra disk, file storage and zones for the orbit map. main() deletes the rows first.
+async function seedStorageAndDomains(input: {
+  workspaceId: string;
+  projectId: string;
+  now: Date;
+}) {
+  const { workspaceId, projectId, now } = input;
+  const created = new Date(now.getTime() - 7 * 24 * HOUR);
+  const row = <T extends { name: string }>(
+    id: string,
+    kind: "volume" | "zone" | "storage_box",
+    hetznerId: string,
+    data: T,
+    status: string,
+    location: string | null,
+  ) => ({
+    id,
+    workspaceId,
+    hetznerProjectId: projectId,
+    kind,
+    hetznerId,
+    name: data.name,
+    hetznerName: `ws-${data.name}`,
+    data,
+    status,
+    location,
+    managedBy: null,
+    createdAt: created,
+  });
+  const volume: Volume = {
+    id: Number(HETZNER_IDS.volume),
+    name: "shop-uploads",
+    status: "available",
+    sizeGb: 20,
+    location: "fsn1",
+    assignee: { type: "server", id: Number(HETZNER_IDS.server1) },
+    linuxDevice: `/dev/disk/by-id/scsi-0HC_Volume_${HETZNER_IDS.volume}`,
+    format: "ext4",
+    labels: {},
+    protection: { delete: false },
+    createdAt: created.toISOString(),
+  };
+  const box: StorageBox = {
+    id: Number(HETZNER_IDS.storageBox),
+    name: "team-files",
+    status: "active",
+    type: { name: "bx11", sizeBytes: 1024 * GB, deprecation: null },
+    location: "fsn1",
+    username: "u409901",
+    server: "u409901.your-storagebox.de",
+    access: {
+      reachableExternally: false,
+      samba: false,
+      ssh: true,
+      webdav: false,
+      zfs: false,
+    },
+    snapshotPlan: null,
+    usage: {
+      totalBytes: 312 * GB,
+      dataBytes: 290 * GB,
+      snapshotBytes: 22 * GB,
+    },
+    labels: {},
+    protection: { delete: false },
+    createdAt: created.toISOString(),
+  };
+  const zone = (id: string, name: string, delegated: boolean): Zone => ({
+    id: Number(id),
+    name,
+    mode: "primary",
+    status: "ok",
+    ttl: 3600,
+    recordCount: 0,
+    nameservers: {
+      assigned: ["hydrogen.ns.hetzner.com", "oxygen.ns.hetzner.com"],
+      delegated: delegated
+        ? ["hydrogen.ns.hetzner.com", "oxygen.ns.hetzner.com"]
+        : [],
+    },
+    delegationStatus: delegated ? "valid" : "invalid",
+    labels: {},
+    protection: { delete: false },
+    createdAt: created.toISOString(),
+  });
+  const records = (
+    zoneId: string,
+    sets: { name: string; type: DnsRecordSet["type"]; values: string[] }[],
+  ): DnsRecordSet[] =>
+    sets.map((set) => ({
+      id: `${set.name}/${set.type}`,
+      zoneId: Number(zoneId),
+      name: set.name,
+      type: set.type,
+      ttl: null,
+      records: set.values.map((value) => ({ value })),
+      labels: {},
+    }));
+  const pointed = zone(HETZNER_IDS.zone, "orbit-pilot.app", true);
+  const loose = zone(HETZNER_IDS.looseZone, "orbit-pilot.net", false);
+
+  // Zone names are unique across Orbit. A zone someone made by hand keeps its name.
+  const taken = new Set(
+    (
+      await db
+        .select({ name: DnsZone.name })
+        .from(DnsZone)
+        .where(inArray(DnsZone.name, [pointed.name, loose.name]))
+    ).map((entry) => entry.name),
+  );
+  for (const name of taken) console.warn(`Skipped zone ${name}: it exists.`);
+  await db
+    .insert(CloudResource)
+    .values([
+      row(VOLUME, "volume", HETZNER_IDS.volume, volume, "available", "fsn1"),
+      row(
+        STORAGE_BOX,
+        "storage_box",
+        HETZNER_IDS.storageBox,
+        box,
+        "active",
+        "fsn1",
+      ),
+      ...(taken.has(pointed.name)
+        ? []
+        : [row(ZONE, "zone", HETZNER_IDS.zone, pointed, "ok", null)]),
+      ...(taken.has(loose.name)
+        ? []
+        : [row(LOOSE_ZONE, "zone", HETZNER_IDS.looseZone, loose, "ok", null)]),
+    ]);
+  const zoneRows = [
+    {
+      resourceId: ZONE,
+      workspaceId,
+      name: pointed.name,
+      recordsSyncedAt: now,
+      recordSets: records(HETZNER_IDS.zone, [
+        {
+          name: "@",
+          type: "NS",
+          values: pointed.nameservers.assigned.map((ns) => `${ns}.`),
+        },
+        { name: "@", type: "A", values: ["203.0.113.21"] },
+        { name: "@", type: "AAAA", values: ["2001:db8:21::1"] },
+        { name: "www", type: "A", values: ["203.0.113.21"] },
+        { name: "@", type: "MX", values: ["10 mail.orbit-pilot.app."] },
+      ]),
+    },
+    {
+      resourceId: LOOSE_ZONE,
+      workspaceId,
+      name: loose.name,
+      recordsSyncedAt: now,
+      recordSets: records(HETZNER_IDS.looseZone, [
+        { name: "@", type: "TXT", values: ['"v=spf1 -all"'] },
+      ]),
+    },
+  ].filter((entry) => !taken.has(entry.name));
+  if (zoneRows.length > 0) await db.insert(DnsZone).values(zoneRows);
+}
+
 async function main() {
   if (env.APP_ENV !== "development") {
     throw new Error("This seed runs only with APP_ENV=development.");
@@ -196,7 +379,17 @@ async function main() {
   await db.delete(GitConnection).where(eq(GitConnection.id, GIT));
   await db
     .delete(CloudResource)
-    .where(inArray(CloudResource.id, [SERVER_1, SERVER_2, DB_SERVER]));
+    .where(
+      inArray(CloudResource.id, [
+        SERVER_1,
+        SERVER_2,
+        DB_SERVER,
+        VOLUME,
+        ZONE,
+        LOOSE_ZONE,
+        STORAGE_BOX,
+      ]),
+    );
 
   const resource = (
     id: string,
@@ -230,6 +423,7 @@ async function main() {
         ipv6: "2001:db8:21::/64",
         createdAt: new Date(now.getTime() - 9 * 24 * HOUR),
         networkIp: "10.0.1.2",
+        volumeIds: [Number(HETZNER_IDS.volume)],
       }),
       null,
     ),
@@ -264,6 +458,8 @@ async function main() {
       `database:${DATABASE}`,
     ),
   ]);
+
+  await seedStorageAndDomains({ workspaceId, projectId, now });
 
   await db.insert(ManagedDatabase).values({
     id: DATABASE,
@@ -770,6 +966,10 @@ async function main() {
   console.log(`  api       /apps/${API} (building: ${DEPLOY("4", 1)})`);
   console.log(`  server    /servers/${SERVER_1} (busy, with advice)`);
   console.log(`  server    /servers/${SERVER_2} (room to spare)`);
+  console.log(`  disk      /volumes/${VOLUME} (on apps-fsn-1)`);
+  console.log(`  zone      /domains/${ZONE} (points at apps-fsn-1)`);
+  console.log(`  zone      /domains/${LOOSE_ZONE} (points nowhere)`);
+  console.log(`  storage   /storage-boxes/${STORAGE_BOX}`);
   await pool.end();
 }
 
