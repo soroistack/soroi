@@ -1,11 +1,11 @@
 import type { LucideIcon } from "lucide-react";
-import { Database, Rocket, Sparkles } from "lucide-react";
+import { Database, Plus, Rocket, Sparkles } from "lucide-react";
 import { NAV_ITEMS } from "~/features/shell/nav-items";
 
 export interface PaletteCommand {
   id: string;
   label: string;
-  group: "Actions" | "Go to" | "Servers" | "Resources";
+  group: "Actions" | "Go to" | "Apps" | "Servers" | "Resources";
   icon: LucideIcon;
   to: string;
   keywords: string[];
@@ -16,6 +16,14 @@ export interface PaletteCommand {
 
 // Actions navigate to their pages for now. Their routes come with the server and database features.
 const ACTIONS: PaletteCommand[] = [
+  {
+    id: "action:new-app",
+    label: "New app",
+    group: "Actions",
+    icon: Plus,
+    to: "/apps/new",
+    keywords: ["create", "deploy", "repo", "github", "gitlab", "app"],
+  },
   {
     id: "action:set-up-project",
     label: "Set up a project",

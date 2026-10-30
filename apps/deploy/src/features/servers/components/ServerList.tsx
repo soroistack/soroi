@@ -1,11 +1,12 @@
 import type { ServerListRow } from "~/features/servers/server-outputs";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
 import { serverDotStatus } from "~/features/servers/servers";
 import { useTRPC } from "~/platform/trpc-client";
+import { Badge } from "~/ui/Badge";
 import { buttonVariants } from "~/ui/button-variants";
 import { CopyButton } from "~/ui/CopyButton";
 import { createDataTableColumns } from "~/ui/data-table-features";
@@ -15,7 +16,9 @@ import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
 
-const column = createDataTableColumns<ServerListRow>();
+type ServerRow = ServerListRow & { appCount: number };
+
+const column = createDataTableColumns<ServerRow>();
 
 function address(value: string | null, label: string) {
   if (!value) return <span className="text-fg-subtle">—</span>;
@@ -28,7 +31,22 @@ function address(value: string | null, label: string) {
 }
 
 const columns = column.columns([
-  column.accessor("name", { header: "Name" }),
+  column.accessor("name", {
+    header: "Name",
+    cell: (info) => {
+      const count = info.row.original.appCount;
+      return (
+        <span className="inline-flex items-center gap-2">
+          {info.getValue()}
+          {count > 0 ? (
+            <Badge>
+              {count} {count === 1 ? "app" : "apps"}
+            </Badge>
+          ) : null}
+        </span>
+      );
+    },
+  }),
   column.accessor("status", {
     header: "Status",
     cell: (info) => <StatusDot status={serverDotStatus(info.getValue())} />,
@@ -86,7 +104,12 @@ const columns = column.columns([
 
 export function ServerList() {
   const trpc = useTRPC();
-  const { data: servers } = useSuspenseQuery(trpc.servers.list.queryOptions());
+  const { data: list } = useSuspenseQuery(trpc.servers.list.queryOptions());
+  const apps = useQuery(trpc.apps.list.queryOptions()).data ?? [];
+  const servers = list.map((server) => ({
+    ...server,
+    appCount: apps.filter((app) => app.server?.id === server.id).length,
+  }));
   const launch = (
     <Link to="/servers/new" className={buttonVariants({ variant: "primary" })}>
       <Rocket />

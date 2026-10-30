@@ -1,0 +1,146 @@
+import type { ServerDetailData } from "~/features/servers/server-outputs";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Plus, Truck } from "lucide-react";
+import { adviceView } from "~/features/apps/components/advice-view";
+import {
+  APP_STATUS_VIEW,
+  appStateLabel,
+} from "~/features/apps/components/app-status";
+import { UsageBars } from "~/features/apps/components/UsageBars";
+import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
+import { formatBytes } from "~/features/servers/format-metrics";
+import { useTRPC } from "~/platform/trpc-client";
+import { Button } from "~/ui/Button";
+import { buttonVariants } from "~/ui/button-variants";
+import { Card } from "~/ui/Card";
+import { cn } from "~/ui/class-names";
+import { StatusDot } from "~/ui/StatusDot";
+
+const TONE_CLASSES = {
+  flare: "border-flare/35 bg-flare/8",
+  ion: "border-ion/30 bg-ion/6",
+  neutral: "border-line-strong bg-raised/40",
+} as const;
+
+interface ServerAppsCardProps {
+  server: ServerDetailData;
+  onPlanStarted: (planId: string) => void;
+}
+
+// The apps that share this server, their load, and plain advice on when to grow.
+export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
+  const trpc = useTRPC();
+  const summary = useQuery(
+    trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
+  );
+  const data = summary.data;
+  if (!data || (!data.appServer && data.apps.length === 0)) return null;
+
+  const advice = data.appServer
+    ? data.advice.map((entry) => adviceView(entry, data.apps))
+    : [];
+  const newApp = (
+    <Link
+      to="/apps/new"
+      search={{ serverId: server.id }}
+      className={buttonVariants({ size: "sm", variant: "secondary" })}
+    >
+      <Plus />
+      New app
+    </Link>
+  );
+
+  return (
+    <Card
+      title={`Apps on this server (${data.apps.length})`}
+      description={
+        data.appServer && data.totals.samples > 0
+          ? `Last 24 h: CPU ${Math.round(data.totals.cpuAvgPercent)}% and memory ${Math.round(data.totals.memoryAvgPercent)}% on average.`
+          : data.appServer
+            ? "Docker, HTTPS and the Orbit agent run here. Many small apps can share it."
+            : undefined
+      }
+      actions={data.appServer ? newApp : undefined}
+    >
+      {advice.map((entry) => (
+        <div
+          key={entry.kind}
+          className={cn(
+            "rounded-control flex flex-col gap-3 border px-3 py-2.5",
+            TONE_CLASSES[entry.tone],
+          )}
+        >
+          <p className="text-fg text-sm">{entry.message}</p>
+          {entry.upgrade || entry.move ? (
+            <div className="flex flex-wrap gap-2">
+              {entry.upgrade ? (
+                <ResizeServerDialog
+                  server={server}
+                  onPlanStarted={onPlanStarted}
+                  initialTarget={entry.upgrade.serverType}
+                  trigger={
+                    <Button size="sm" variant="secondary">
+                      <ArrowUpRight />
+                      {entry.upgrade.label}
+                    </Button>
+                  }
+                />
+              ) : null}
+              {entry.move ? (
+                <Link
+                  to="/apps/new"
+                  search={{ from: entry.move.appId }}
+                  className={buttonVariants({ size: "sm", variant: "ghost" })}
+                >
+                  <Truck />
+                  {entry.move.label}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ))}
+
+      {data.apps.length === 0 ? (
+        <p className="text-fg-muted text-sm">No apps here yet.</p>
+      ) : (
+        <ul className="divide-line flex flex-col divide-y">
+          {data.apps.map((app) => {
+            const average =
+              data.appServer && "average" in app ? app.average : null;
+            return (
+              <li
+                key={app.id}
+                className="grid gap-3 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] sm:items-center"
+              >
+                <div className="flex min-w-0 flex-col gap-1">
+                  <Link
+                    to="/apps/$appId"
+                    params={{ appId: app.id }}
+                    className="text-fg hover:text-ion truncate text-sm font-medium"
+                  >
+                    {app.name}
+                  </Link>
+                  <span className="flex flex-wrap items-center gap-x-3 text-xs">
+                    <StatusDot
+                      status={APP_STATUS_VIEW[app.status].dot}
+                      label={appStateLabel(app)}
+                    />
+                    {average ? (
+                      <span className="text-fg-subtle font-mono tabular-nums">
+                        24 h: {average.cpuAvgPercent}% CPU ·{" "}
+                        {formatBytes(average.memoryAvgBytes)}
+                      </span>
+                    ) : null}
+                  </span>
+                </div>
+                <UsageBars live={app.live} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}

@@ -1,4 +1,5 @@
 import type { z } from "zod/v4";
+import type { addDomainInput, createAppInput } from "~/features/apps/apps";
 import type { createDatabaseInput } from "~/features/databases/databases";
 import type { createZoneInput, setRecordInput } from "~/features/dns/dns";
 import type { createNetworkInput } from "~/features/networks/networks";
@@ -72,6 +73,8 @@ export function buildSetupSteps(
     backups: true,
     publicIpv4: true,
     publicIpv6: true,
+    // Projects run apps, so the server gets Docker, Caddy and the Orbit agent.
+    appServer: true,
   };
   steps.push(
     bundleStep<ServerInput>({
@@ -144,7 +147,63 @@ export function buildSetupSteps(
     );
   }
 
-  if (input.domain) {
+  const app = input.app;
+  if (app) {
+    steps.push(
+      bundleStep<z.input<typeof createAppInput>>({
+        key: "app",
+        title: "App",
+        summary: `Deploy ${app.repo} (${app.branch}) as app "${name}"`,
+        operation: "app.create",
+        input: {
+          serverId: stepRef("server", "id"),
+          name,
+          source: {
+            kind: "git",
+            connectionId: app.connectionId,
+            repo: app.repo,
+            branch: app.branch,
+          },
+          ...(app.port ? { port: app.port } : {}),
+          deployNow: true,
+        },
+        placeholder: {
+          effects: [
+            `Create app "${name}" on the new server`,
+            `Deploy the head of ${app.branch} now, and again on every push`,
+            "Build with the repo's Dockerfile when it has one, else detect the language",
+          ],
+        },
+      }),
+    );
+  }
+
+  if (input.domain && app) {
+    const domain = input.domain;
+    steps.push(
+      bundleStep<z.input<typeof createZoneInput>>({
+        key: "domain",
+        title: "Domain",
+        summary: `Add domain ${domain}`,
+        operation: "zone.create",
+        input: { name: domain },
+      }),
+      ...[domain, `www.${domain}`].map((host, index) =>
+        bundleStep<z.input<typeof addDomainInput>>({
+          key: index === 0 ? "app_domain" : "app_www",
+          title: index === 0 ? "App domain" : "www address",
+          operation: "app.add_domain",
+          input: { appId: stepRef("app", "id"), domain: host, dns: "orbit" },
+          placeholder: {
+            summary: `Serve the app on https://${host}`,
+            effects: [
+              `Point ${host} to the new server and serve the app there with automatic HTTPS`,
+            ],
+          },
+        }),
+      ),
+    );
+  } else if (input.domain) {
     const domain = input.domain;
     steps.push(
       bundleStep<z.input<typeof createZoneInput>>({

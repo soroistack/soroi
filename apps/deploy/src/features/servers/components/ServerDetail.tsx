@@ -6,6 +6,7 @@ import { LiveMetricsPanel } from "~/features/servers/components/LiveMetricsPanel
 import { MetricsHistory } from "~/features/servers/components/MetricsHistory";
 import { PowerMenu } from "~/features/servers/components/PowerMenu";
 import { RenameServerDialog } from "~/features/servers/components/RenameServerDialog";
+import { ServerAppsCard } from "~/features/servers/components/ServerAppsCard";
 import { ServerBillingCard } from "~/features/servers/components/ServerBillingCard";
 import { ServerNetworkCard } from "~/features/servers/components/ServerNetworkCard";
 import { ServerPlanProgress } from "~/features/servers/components/ServerPlanProgress";
@@ -82,6 +83,7 @@ export function ServerDetail({
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           <LiveMetricsPanel server={server} />
+          <ServerAppsCard server={server} onPlanStarted={onPlanChange} />
           <MetricsHistory serverId={server.id} />
         </div>
         <div className="flex flex-col gap-4">

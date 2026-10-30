@@ -77,7 +77,7 @@ export function createProjectOperations(deps: ServerDeps = defaultCloudDeps) {
     name: "project.setup",
     toolName: "setup_project",
     description:
-      'Sets up a whole project in one plan with one approval: a server (size small, medium or large; Ubuntu LTS; daily backups; the workspace\'s SSH keys; the "default" firewall), and optionally a managed Postgres database in the same private network, an extra disk, and a domain the user owns pointed at the server. Prefer this tool over separate calls when the user asks for a server together with a database, a domain or storage. Paid: the plan shows every step and one monthly total. Steps run in order; if one fails, Orbit stops and keeps the earlier steps.',
+      'Sets up a whole project in one plan with one approval: a server (size small, medium or large; Ubuntu LTS; daily backups; the workspace\'s SSH keys; the "default" firewall), set up as an app server, and optionally an app deployed from a GitHub or GitLab repo (pushes deploy it), a managed Postgres database in the same private network, an extra disk, and a domain the user owns pointed at the server (serving the app over HTTPS when there is one). Prefer this tool over separate calls when the user asks for a server together with an app, a database, a domain or storage; for an app, get connectionId and repo from the apps git connections. Paid: the plan shows every step and one monthly total. Steps run in order; if one fails, Orbit stops and keeps the earlier steps.',
     input: setupProjectInput,
     build: async (ctx, input) => {
       const options = await getCreateOptions(ctx.db, ctx.workspace, deps);
@@ -106,6 +106,15 @@ export function createProjectOperations(deps: ServerDeps = defaultCloudDeps) {
           message:
             "Add an SSH key first. Orbit never sets root passwords, so the key is how you log in.",
         });
+      }
+      if (input.app) {
+        const { requireGitConnection } =
+          await import("~/features/apps/server/service");
+        await requireGitConnection(
+          ctx.db,
+          ctx.workspace.id,
+          input.app.connectionId,
+        );
       }
       const network = input.database
         ? await findProjectNetwork(ctx.db, ctx.workspace.id, input.location)

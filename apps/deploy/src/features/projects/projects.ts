@@ -81,6 +81,24 @@ export const setupProjectInput = z.object({
     .describe(
       "Orbit IDs of SSH keys for the server. Default: all workspace keys.",
     ),
+  app: z
+    .object({
+      connectionId: z
+        .uuid()
+        .describe("A git connection ID (GitHub App installation or GitLab)."),
+      repo: z.string().trim().min(3).max(255).describe('e.g. "acme/web".'),
+      branch: z.string().trim().min(1).max(255).default("main"),
+      port: z
+        .int()
+        .min(1)
+        .max(65_535)
+        .optional()
+        .describe("The port the app listens on. Default 3000."),
+    })
+    .optional()
+    .describe(
+      "Deploy an app from a repo on the new server. Every push to the branch deploys. With a domain, the domain and www serve the app over HTTPS.",
+    ),
 });
 
 export type SetupProjectInput = z.input<typeof setupProjectInput>;

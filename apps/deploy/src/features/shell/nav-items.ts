@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  AppWindow,
   Archive,
   Bot,
   Boxes,
@@ -44,7 +45,15 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Orbit,
     group: "main",
     mobilePrimary: true,
-    keywords: ["overview", "dashboard", "globe", "quick launch"],
+    keywords: ["overview", "dashboard", "orbit map", "quick launch"],
+  },
+  {
+    label: "Apps",
+    to: "/apps",
+    icon: AppWindow,
+    group: "main",
+    mobilePrimary: true,
+    keywords: ["deploy", "deploys", "git", "github", "gitlab", "repo", "push"],
   },
   {
     label: "Servers",
@@ -67,7 +76,6 @@ export const NAV_ITEMS: NavItem[] = [
     to: "/domains",
     icon: Globe,
     group: "main",
-    mobilePrimary: true,
     keywords: ["dns", "zone", "records", "nameservers"],
   },
   {

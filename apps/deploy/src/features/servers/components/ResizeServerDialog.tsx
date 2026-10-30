@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -15,15 +16,20 @@ import { Spinner } from "~/ui/Spinner";
 interface ResizeServerDialogProps {
   server: ServerDetailData;
   onPlanStarted: (planId: string) => void;
+  // Preselects a type, e.g. from the apps advice "upgrade to CX33".
+  initialTarget?: string;
+  trigger?: ReactElement;
 }
 
 export function ResizeServerDialog({
   server,
   onPlanStarted,
+  initialTarget,
+  trigger,
 }: ResizeServerDialogProps) {
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
-  const [target, setTarget] = useState<string | null>(null);
+  const [target, setTarget] = useState<string | null>(initialTarget ?? null);
   const [upgradeDisk, setUpgradeDisk] = useState(false);
   const options = useQuery({
     ...trpc.servers.createOptions.queryOptions(),
@@ -52,10 +58,12 @@ export function ResizeServerDialog({
         open={open}
         onOpenChange={setOpen}
         trigger={
-          <Button variant="secondary">
-            <Maximize2 />
-            Resize
-          </Button>
+          trigger ?? (
+            <Button variant="secondary">
+              <Maximize2 />
+              Resize
+            </Button>
+          )
         }
         title={`Resize "${server.name}"`}
         description="Hetzner changes the type only while the server is off. Your data stays."

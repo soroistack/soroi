@@ -1,0 +1,373 @@
+import type { NewAppState } from "~/features/apps/components/new-app-form";
+import type { LaunchOutcome } from "~/features/projects/launch-outcome";
+import { useCallback, useState } from "react";
+import {
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Database, Rocket } from "lucide-react";
+import {
+  NEW_SERVER,
+  toCreateAppInput,
+  toProjectInput,
+  validateNewApp,
+} from "~/features/apps/components/new-app-form";
+import { RepoPicker } from "~/features/apps/components/RepoPicker";
+import { ServerChoice } from "~/features/apps/components/ServerChoice";
+import { formatCents } from "~/features/billing/format-money";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
+import { LaunchProgress } from "~/features/projects/components/LaunchProgress";
+import { LaunchReview } from "~/features/projects/components/LaunchReview";
+import { useNearestLocation } from "~/features/projects/components/use-nearest-location";
+import { useTRPC } from "~/platform/trpc-client";
+import { Button } from "~/ui/Button";
+import { Field } from "~/ui/Field";
+import { GlassPanel } from "~/ui/GlassPanel";
+import { Input } from "~/ui/Input";
+import { Switch } from "~/ui/Switch";
+
+function createdApp(result: unknown) {
+  if (typeof result !== "object" || result === null) return null;
+  const record = result as Record<string, unknown>;
+  const deployment = record.deployment as Record<string, unknown> | null;
+  return typeof record.id === "string"
+    ? {
+        id: record.id,
+        deploymentId:
+          deployment && typeof deployment.deploymentId === "string"
+            ? deployment.deploymentId
+            : undefined,
+      }
+    : null;
+}
+
+// Defaults first: a repo, a server with room, port 3000. Review, then watch the first deploy.
+export function NewApp({ initial }: { initial: NewAppState }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
+  const options = useQuery(trpc.projects.launchOptions.queryOptions());
+  const [locationCode] = useNearestLocation();
+  const [state, setState] = useState(initial);
+  const [showErrors, setShowErrors] = useState(false);
+  const [launchedPlanId, setLaunchedPlanId] = useState<string | null>(null);
+  const set = (patch: Partial<NewAppState>) =>
+    setState((previous) => ({ ...previous, ...patch }));
+  const setGit = useCallback(
+    (git: NewAppState["git"]) => setState((previous) => ({ ...previous, git })),
+    [],
+  );
+
+  const openApp = useCallback(
+    async (appId: string, deploymentId?: string) => {
+      await queryClient.invalidateQueries({ queryKey: trpc.apps.pathKey() });
+      await navigate({
+        to: "/apps/$appId",
+        params: { appId },
+        search: deploymentId ? { deployment: deploymentId } : {},
+      });
+    },
+    [navigate, queryClient, trpc],
+  );
+
+  const domainChange = usePlannedChange(trpc.apps, {});
+  const create = usePlannedChange(trpc.apps, {
+    onExecuted: async ({ result }) => {
+      const app = createdApp(result);
+      if (!app) return;
+      const domain = state.domain.trim();
+      if (domain) {
+        await domainChange.start({
+          operation: "app.add_domain",
+          input: { appId: app.id, domain, dns: "orbit" },
+        });
+      }
+      await openApp(app.id, app.deploymentId);
+    },
+  });
+  const project = usePlannedChange(trpc.projects, {
+    onExecuted: async () => {
+      await queryClient.invalidateQueries({ queryKey: trpc.servers.pathKey() });
+    },
+  });
+
+  const location =
+    options.data?.locations.find((entry) => entry.code === locationCode) ??
+    options.data?.locations[0];
+  const smallServer = location?.sizes.find(
+    (entry) => entry.size === "small",
+  )?.server;
+  const newServer = state.server === NEW_SERVER;
+  const chosenServer = stack.servers.find(
+    (server) => server.id === state.server,
+  );
+  const errors = validateNewApp(state);
+  const shown = showErrors ? errors : {};
+  const valid = Object.keys(errors).length === 0;
+  const databaseCents = location?.database?.monthlyCents ?? null;
+  const monthlyCents = newServer
+    ? (smallServer?.monthlyCents ?? 0) +
+      (state.postgres ? (databaseCents ?? 0) : 0)
+    : 0;
+
+  async function review() {
+    setShowErrors(true);
+    if (!valid) return;
+    if (newServer) {
+      if (!location) return;
+      await project.start({
+        operation: "project.setup",
+        input: toProjectInput(state, location.code),
+      });
+      return;
+    }
+    await create.start({
+      operation: "app.create",
+      input: toCreateAppInput(state),
+    });
+  }
+
+  const onFinished = useCallback(
+    (outcome: LaunchOutcome) => {
+      if (outcome.app)
+        void openApp(outcome.app.id, outcome.app.deploymentId ?? undefined);
+    },
+    [openApp],
+  );
+
+  if (launchedPlanId) {
+    return (
+      <GlassPanel brackets className="mx-auto w-full max-w-3xl p-5 sm:p-8">
+        <LaunchProgress
+          planId={launchedPlanId}
+          name={state.name}
+          onStartOver={() => {
+            setLaunchedPlanId(null);
+            project.close();
+          }}
+          onFinished={onFinished}
+        />
+      </GlassPanel>
+    );
+  }
+
+  if (project.planned) {
+    const planned = project.planned;
+    return (
+      <GlassPanel brackets className="mx-auto w-full max-w-3xl p-5 sm:p-8">
+        <LaunchReview
+          plan={planned}
+          onBack={() => project.close()}
+          onLaunch={() => {
+            setLaunchedPlanId(planned.id);
+            project.run().catch(() => undefined);
+          }}
+        />
+      </GlassPanel>
+    );
+  }
+
+  const steps = [
+    state.source === "git"
+      ? state.git.repo
+        ? `Build ${state.git.repo} (${state.git.branch || "branch"}) from its Dockerfile, or detect the language`
+        : "Build your repo from its Dockerfile, or detect the language"
+      : "Run the images your CI pushes to Orbit's deploy hook",
+    newServer
+      ? "Launch a small app server with Docker, HTTPS and daily backups"
+      : `Run it on ${chosenServer?.name ?? "your server"}, next to its other apps`,
+    ...(newServer && state.postgres
+      ? ["Create a Postgres database next to it"]
+      : []),
+    ...(state.domain.trim()
+      ? [`Serve it on https://${state.domain.trim()} with automatic HTTPS`]
+      : []),
+    state.source === "git"
+      ? "Deploy now, and again on every push"
+      : "Wait for the first image from your CI",
+  ];
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <GlassPanel brackets className="flex flex-col gap-7 p-5 sm:p-6">
+        <Field
+          label="App name"
+          hint="Lowercase letters, digits and hyphens."
+          error={shown.name}
+        >
+          <Input
+            mono
+            autoFocus
+            placeholder="combobulator"
+            value={state.name}
+            onChange={(event) => set({ name: event.target.value })}
+          />
+        </Field>
+
+        <div className="flex flex-col gap-3">
+          <span className="text-fg text-sm font-medium">Source</span>
+          <ChoiceGroup
+            id="new-app-source"
+            label="Source"
+            value={state.source}
+            onChange={(source) => set({ source })}
+            choices={[
+              { value: "git", label: "GitHub or GitLab repo" },
+              { value: "image", label: "Image from my CI" },
+            ]}
+          />
+          {state.source === "git" ? (
+            <RepoPicker
+              value={state.git}
+              onChange={setGit}
+              error={shown.repo}
+            />
+          ) : (
+            <Field
+              label="First image (optional)"
+              hint="Your CI sends later images to Orbit's deploy hook. The app's CI tab has the snippet."
+              error={shown.image}
+            >
+              <Input
+                mono
+                placeholder="ghcr.io/acme/web:latest"
+                value={state.image}
+                onChange={(event) => set({ image: event.target.value })}
+              />
+            </Field>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <span className="text-fg text-sm font-medium">Server</span>
+          <ServerChoice
+            stack={stack}
+            value={state.server}
+            onChange={(server) => set({ server })}
+            newServerCents={smallServer?.monthlyCents ?? null}
+            newServerDisabled={
+              state.source === "image"
+                ? "A new server starts from a repo. Pick one of yours for CI images."
+                : undefined
+            }
+          />
+          {shown.server ? (
+            <p className="text-danger text-[0.8125rem]">{shown.server}</p>
+          ) : null}
+        </div>
+
+        <Field
+          label="Port"
+          hint="Your app listens on it. Orbit sets PORT."
+          error={shown.port}
+          className="max-w-48"
+        >
+          <Input
+            mono
+            inputMode="numeric"
+            value={state.port}
+            onChange={(event) => set({ port: event.target.value })}
+          />
+        </Field>
+
+        <Field
+          label="Domain (optional)"
+          hint={
+            newServer
+              ? "A domain you own, e.g. example.com. Orbit hosts its DNS and serves the app on it and www."
+              : "e.g. shop.example.com. Orbit points it at the server when it hosts the zone, or shows the records to set."
+          }
+          error={shown.domain}
+        >
+          <Input
+            mono
+            placeholder={newServer ? "example.com" : "shop.example.com"}
+            value={state.domain}
+            onChange={(event) => set({ domain: event.target.value })}
+          />
+        </Field>
+
+        <div className="border-line flex items-start gap-3 border-t pt-5">
+          <Switch
+            checked={newServer && state.postgres}
+            disabled={!newServer || databaseCents === null}
+            onCheckedChange={(postgres) => set({ postgres })}
+            aria-label="Needs Postgres"
+            className="mt-0.5"
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-fg flex items-center gap-2 text-sm font-medium">
+              <Database aria-hidden className="text-fg-subtle size-4" />
+              Needs Postgres
+              {newServer && databaseCents !== null ? (
+                <span className="text-fg-muted font-mono text-xs">
+                  {formatCents(databaseCents)}/mo
+                </span>
+              ) : null}
+            </span>
+            <span className="text-fg-muted text-[0.8125rem]">
+              {newServer ? (
+                "A managed Postgres database with backups, reachable only from the new server."
+              ) : (
+                <>
+                  Orbit cannot attach a database to an app on an existing server
+                  yet. Create one in{" "}
+                  <Link to="/databases" className="text-fg underline">
+                    Databases
+                  </Link>
+                  , then add <code className="font-mono">DATABASE_URL</code> in
+                  the app's Environment tab.
+                </>
+              )}
+            </span>
+          </div>
+        </div>
+      </GlassPanel>
+
+      <GlassPanel className="flex flex-col gap-5 p-5 sm:p-6 lg:sticky lg:top-20">
+        <div className="flex flex-col gap-1">
+          <span className="text-fg-muted text-sm">Per month</span>
+          <span className="font-display text-fg text-[2.25rem] leading-none tracking-tight">
+            {monthlyCents === 0 ? "Free" : formatCents(monthlyCents)}
+          </span>
+          <span className="text-fg-subtle text-xs">
+            {newServer
+              ? "Excl. VAT. Billed by the hour, capped at this price."
+              : "Apps share the server you already pay for."}
+          </span>
+        </div>
+        <ol className="flex flex-col gap-2.5">
+          {steps.map((step, index) => (
+            <li key={step} className="flex gap-3 text-sm">
+              <span className="text-fg-subtle w-4 shrink-0 font-mono text-xs leading-5">
+                {index + 1}
+              </span>
+              <span className="text-fg-muted">{step}</span>
+            </li>
+          ))}
+        </ol>
+        <Button
+          variant="primary"
+          size="lg"
+          loading={create.planning || project.planning || create.running}
+          onClick={() => void review()}
+        >
+          <Rocket />
+          {newServer ? "Review plan" : "Create app"}
+        </Button>
+        <p className="text-fg-subtle text-[0.8125rem]">
+          {newServer
+            ? "Nothing happens until you approve the plan on the next screen."
+            : "The first deploy starts right away. Its live log opens next."}
+        </p>
+      </GlassPanel>
+      <PlanConfirmDialog change={create} confirmLabel="Create app" />
+      <PlanConfirmDialog change={domainChange} confirmLabel="Add domain" />
+    </div>
+  );
+}

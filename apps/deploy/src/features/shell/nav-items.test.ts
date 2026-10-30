@@ -29,6 +29,7 @@ describe("nav items", () => {
   it("keeps the main nav short and moves the building blocks to Advanced", () => {
     expect(labels(navItemsIn("main"))).toEqual([
       "Home",
+      "Apps",
       "Servers",
       "Databases",
       "Domains",
@@ -55,9 +56,9 @@ describe("nav items", () => {
     ]);
     expect(labels(NAV_ITEMS.filter((item) => item.mobilePrimary))).toEqual([
       "Home",
+      "Apps",
       "Servers",
       "Databases",
-      "Domains",
     ]);
   });
 

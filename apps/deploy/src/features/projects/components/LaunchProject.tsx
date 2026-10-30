@@ -1,5 +1,5 @@
 import type { LaunchFormState } from "~/features/projects/components/launch-form";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import {
@@ -17,7 +17,11 @@ import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 
 // "Set up a project": pick, review one plan, approve once, watch it happen.
-export function LaunchProject() {
+export function LaunchProject({
+  initial = INITIAL_LAUNCH_FORM,
+}: {
+  initial?: LaunchFormState;
+}) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: options } = useSuspenseQuery(
@@ -25,7 +29,12 @@ export function LaunchProject() {
   );
   const { data: sshKeys } = useSuspenseQuery(trpc.sshKeys.list.queryOptions());
   const [locationCode, setLocation] = useNearestLocation();
-  const [state, setState] = useState<LaunchFormState>(INITIAL_LAUNCH_FORM);
+  const [state, setState] = useState<LaunchFormState>(initial);
+  const setApp = useCallback(
+    (app: LaunchFormState["app"]) =>
+      setState((previous) => ({ ...previous, app })),
+    [],
+  );
   const [showErrors, setShowErrors] = useState(false);
   const [launchedPlanId, setLaunchedPlanId] = useState<string | null>(null);
   const change = usePlannedChange(trpc.projects, {
@@ -105,6 +114,7 @@ export function LaunchProject() {
           location={location}
           onLocationChange={setLocation}
           hasSshKey={sshKeys.length > 0}
+          onAppChange={setApp}
         />
       </GlassPanel>
       <GlassPanel className="p-5 sm:p-6 lg:sticky lg:top-20">

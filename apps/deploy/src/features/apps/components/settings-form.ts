@@ -1,0 +1,100 @@
+import type { z } from "zod/v4";
+import type { updateAppSettingsInput } from "~/features/apps/apps";
+import type { AppDetailData } from "~/features/apps/components/app-detail-types";
+
+export const BUILD_MODES = ["auto", "dockerfile", "railpack"] as const;
+export type BuildMode = (typeof BUILD_MODES)[number];
+
+// Text fields as typed. Empty overrides mean "none".
+export interface SettingsFormState {
+  branch: string;
+  rootDirectory: string;
+  mode: BuildMode;
+  dockerfilePath: string;
+  buildCommand: string;
+  startCommand: string;
+  port: string;
+  healthCheckPath: string;
+  releaseCommand: string;
+  memoryMb: string;
+  cpus: string;
+}
+
+export function settingsFormOf(app: AppDetailData): SettingsFormState {
+  const build = app.settings.build;
+  return {
+    branch: app.git?.branch ?? "",
+    rootDirectory: build.rootDirectory,
+    mode: build.mode,
+    dockerfilePath: build.dockerfilePath,
+    buildCommand: build.buildCommand ?? "",
+    startCommand: build.startCommand ?? "",
+    port: String(app.settings.port),
+    healthCheckPath: app.settings.healthCheckPath,
+    releaseCommand: app.settings.releaseCommand ?? "",
+    memoryMb: String(app.settings.memoryMb),
+    cpus: String(app.settings.cpus),
+  };
+}
+
+export type SettingsErrors = Partial<
+  Record<"port" | "memoryMb" | "cpus" | "healthCheckPath" | "branch", string>
+>;
+
+export function validateSettings(state: SettingsFormState): SettingsErrors {
+  const errors: SettingsErrors = {};
+  const port = Number(state.port);
+  if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+    errors.port = "Use a port from 1 to 65535.";
+  }
+  const memory = Number(state.memoryMb);
+  if (!Number.isInteger(memory) || memory < 64 || memory > 65_536) {
+    errors.memoryMb = "Use 64 to 65536 MB.";
+  }
+  const cpus = Number(state.cpus);
+  if (!Number.isFinite(cpus) || cpus < 0.1 || cpus > 64) {
+    errors.cpus = "Use 0.1 to 64 CPUs.";
+  }
+  if (!state.healthCheckPath.startsWith("/")) {
+    errors.healthCheckPath = 'Start the path with "/".';
+  }
+  if (state.branch !== "" && /\s/.test(state.branch)) {
+    errors.branch = "A branch name has no spaces.";
+  }
+  return errors;
+}
+
+// Only what changed, so the plan lists exactly those lines. Null when nothing changed.
+export function settingsPatch(
+  app: AppDetailData,
+  state: SettingsFormState,
+): Omit<z.input<typeof updateAppSettingsInput>, "appId"> | null {
+  const before = settingsFormOf(app);
+  const changed = (key: keyof SettingsFormState) =>
+    state[key].trim() !== before[key].trim();
+  const patch: Omit<z.input<typeof updateAppSettingsInput>, "appId"> = {};
+  if (app.git && changed("branch") && state.branch.trim()) {
+    patch.branch = state.branch.trim();
+  }
+  if (changed("port")) patch.port = Number(state.port);
+  if (changed("healthCheckPath")) {
+    patch.healthCheckPath = state.healthCheckPath.trim();
+  }
+  if (changed("memoryMb")) patch.memoryMb = Number(state.memoryMb);
+  if (changed("cpus")) patch.cpus = Number(state.cpus);
+  if (changed("releaseCommand")) {
+    patch.releaseCommand = state.releaseCommand.trim() || null;
+  }
+  const build: NonNullable<typeof patch.build> = {};
+  if (changed("mode")) build.mode = state.mode;
+  if (changed("rootDirectory")) {
+    build.rootDirectory = state.rootDirectory.trim() || ".";
+  }
+  if (changed("dockerfilePath")) {
+    build.dockerfilePath = state.dockerfilePath.trim() || "Dockerfile";
+  }
+  if (changed("buildCommand")) build.buildCommand = state.buildCommand.trim();
+  if (changed("startCommand")) build.startCommand = state.startCommand.trim();
+  if (Object.keys(build).length > 0) patch.build = build;
+  return Object.keys(patch).length > 0 ? patch : null;
+}

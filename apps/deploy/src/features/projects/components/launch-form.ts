@@ -1,8 +1,10 @@
+import type { RepoChoice } from "~/features/apps/components/RepoPicker";
 import type {
   ProjectSize,
   SetupProjectInput,
 } from "~/features/projects/projects";
 import type { LaunchOptions } from "~/features/projects/server/service";
+import { DEFAULT_APP_PORT } from "~/features/apps/apps";
 import { zoneNameSchema } from "~/features/dns/dns";
 import { findLocation } from "~/features/locations/locations";
 import {
@@ -20,6 +22,10 @@ export interface LaunchFormState {
   domain: string;
   storageOn: boolean;
   storageGb: string;
+  // "Deploy from a repo": an app on the new server, deployed on every push.
+  appOn: boolean;
+  app: RepoChoice;
+  appPort: string;
 }
 
 export const INITIAL_LAUNCH_FORM: LaunchFormState = {
@@ -30,9 +36,29 @@ export const INITIAL_LAUNCH_FORM: LaunchFormState = {
   domain: "",
   storageOn: false,
   storageGb: String(STORAGE_SIZES_GB[1]),
+  appOn: false,
+  app: { connectionId: "", repo: "", branch: "" },
+  appPort: String(DEFAULT_APP_PORT),
 };
 
-export type LaunchFormErrors = Partial<Record<"name" | "domain", string>>;
+// Start values from the URL, e.g. a landing page prompt when the assistant is off.
+export function prefilledLaunchForm(prefill: {
+  name?: string;
+  database?: boolean;
+  domain?: string;
+}): LaunchFormState {
+  return {
+    ...INITIAL_LAUNCH_FORM,
+    name: prefill.name ?? INITIAL_LAUNCH_FORM.name,
+    database: prefill.database ?? INITIAL_LAUNCH_FORM.database,
+    domainOn: Boolean(prefill.domain),
+    domain: prefill.domain ?? INITIAL_LAUNCH_FORM.domain,
+  };
+}
+
+export type LaunchFormErrors = Partial<
+  Record<"name" | "domain" | "app" | "appPort", string>
+>;
 
 export function validateLaunchForm(state: LaunchFormState): LaunchFormErrors {
   const errors: LaunchFormErrors = {};
@@ -41,6 +67,15 @@ export function validateLaunchForm(state: LaunchFormState): LaunchFormErrors {
   if (state.domainOn) {
     const domain = zoneNameSchema.safeParse(state.domain);
     if (!domain.success) errors.domain = domain.error.issues[0]?.message;
+  }
+  if (state.appOn) {
+    if (!state.app.connectionId || !state.app.repo || !state.app.branch) {
+      errors.app = "Pick a repository and a branch.";
+    }
+    const port = Number(state.appPort);
+    if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+      errors.appPort = "Use a port from 1 to 65535.";
+    }
   }
   return errors;
 }
@@ -56,6 +91,9 @@ export function toSetupInput(
     database: state.database,
     domain: state.domainOn ? state.domain.trim() : undefined,
     storageGb: state.storageOn ? Number(state.storageGb) : undefined,
+    app: state.appOn
+      ? { ...state.app, port: Number(state.appPort) }
+      : undefined,
   };
 }
 
@@ -91,6 +129,7 @@ export function launchPriceLines(
     });
   }
   if (state.domainOn) lines.push({ label: "Domain", monthlyCents: 0 });
+  if (state.appOn) lines.push({ label: "App deploys", monthlyCents: 0 });
   return {
     lines,
     available: lines.every((line) => line.monthlyCents !== null),

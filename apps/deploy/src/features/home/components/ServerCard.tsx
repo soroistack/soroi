@@ -56,6 +56,7 @@ export function ServerCard({ location, image }: ServerCardProps) {
         image,
         sshKeyIds: sshKeys.map((key) => key.id),
         backups: true,
+        appServer: true,
       },
     });
   }

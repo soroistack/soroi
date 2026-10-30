@@ -3,6 +3,8 @@ import type {
   LaunchFormState,
 } from "~/features/projects/components/launch-form";
 import type { LaunchOptions } from "~/features/projects/server/service";
+import { useCallback } from "react";
+import { RepoPicker } from "~/features/apps/components/RepoPicker";
 import { formatCents } from "~/features/billing/format-money";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 import { ExtraToggle } from "~/features/projects/components/ExtraToggle";
@@ -24,6 +26,8 @@ interface LaunchFormProps {
   location: LaunchOptions["locations"][number];
   onLocationChange: (code: string) => void;
   hasSshKey: boolean;
+  // Separate from onChange: the repo picker sets defaults from an effect.
+  onAppChange: (app: LaunchFormState["app"]) => void;
 }
 
 // The few choices a project needs. Everything else has a default.
@@ -35,9 +39,14 @@ export function LaunchForm({
   location,
   onLocationChange,
   hasSshKey,
+  onAppChange,
 }: LaunchFormProps) {
   const set = (patch: Partial<LaunchFormState>) =>
     onChange({ ...state, ...patch });
+  const setApp = useCallback(
+    (app: LaunchFormState["app"]) => onAppChange(app),
+    [onAppChange],
+  );
   const disk = location.storage.find(
     (entry) => String(entry.sizeGb) === state.storageGb,
   );
@@ -125,6 +134,34 @@ export function LaunchForm({
               onChange={(event) => set({ domain: event.target.value })}
             />
           </Field>
+        </ExtraToggle>
+        <ExtraToggle
+          title="Deploy from a repo"
+          description="Build a GitHub or GitLab repo on the server and deploy every push."
+          checked={state.appOn}
+          onCheckedChange={(appOn) => set({ appOn })}
+          monthlyCents={0}
+        >
+          <div className="flex flex-col gap-4">
+            <RepoPicker
+              value={state.app}
+              onChange={setApp}
+              error={errors.app}
+            />
+            <Field
+              label="Port"
+              hint="Your app listens on it. Orbit sets PORT."
+              error={errors.appPort}
+              className="max-w-48"
+            >
+              <Input
+                mono
+                inputMode="numeric"
+                value={state.appPort}
+                onChange={(event) => set({ appPort: event.target.value })}
+              />
+            </Field>
+          </div>
         </ExtraToggle>
         <ExtraToggle
           title="Extra storage"

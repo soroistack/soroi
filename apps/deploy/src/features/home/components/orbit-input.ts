@@ -1,0 +1,49 @@
+import type { DeploymentStatus } from "~/features/apps/apps";
+import type { StackOverview } from "~/features/apps/server/stack-overview";
+import type {
+  MoonState,
+  OrbitInput,
+} from "~/features/home/components/orbit-map-layout";
+import { isDeploymentActive } from "~/features/apps/components/app-status";
+
+type StackApp = StackOverview["apps"][number];
+
+// Deploys show first: a build in progress launches, a failed last deploy pulses red.
+export function moonState(app: {
+  status: StackApp["status"];
+  lastDeployment: { status: DeploymentStatus } | null;
+}): MoonState {
+  const last = app.lastDeployment?.status;
+  if (last && isDeploymentActive(last)) return "deploying";
+  if (last === "failed" || app.status === "failed") return "failed";
+  if (app.status === "live") return "live";
+  return "idle";
+}
+
+export function orbitInputOf(stack: StackOverview): OrbitInput {
+  return {
+    servers: stack.servers.map((server) => ({
+      id: server.id,
+      name: server.name,
+      status: server.status,
+      memoryGb: server.serverType.memoryGb,
+      cpuPercent: server.appServer?.cpuPercent ?? null,
+      networks: server.networks,
+    })),
+    apps: stack.apps.map((app) => ({
+      id: app.id,
+      name: app.name,
+      serverId: app.server?.id ?? null,
+      cpuPercent: app.live?.cpuPercent ?? null,
+      memoryBytes: app.live?.memoryBytes ?? null,
+      memoryLimitBytes: app.live?.memoryLimitBytes ?? null,
+      state: moonState(app),
+    })),
+    databases: stack.databases.map((database) => ({
+      id: database.id,
+      name: database.name,
+      status: database.status,
+      networks: database.networks,
+    })),
+  };
+}

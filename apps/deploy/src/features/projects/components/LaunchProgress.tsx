@@ -1,3 +1,5 @@
+import type { LaunchOutcome } from "~/features/projects/launch-outcome";
+import { useEffect, useRef } from "react";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { PlanStepList } from "~/features/operations/components/PlanStepList";
 import { LaunchResult } from "~/features/projects/components/LaunchResult";
@@ -11,6 +13,8 @@ interface LaunchProgressProps {
   planId: string;
   name: string;
   onStartOver: () => void;
+  // Called once when the plan has run, e.g. to open the new app's first deploy.
+  onFinished?: (outcome: LaunchOutcome) => void;
 }
 
 // Live step status while the project is set up, then what was made.
@@ -18,12 +22,23 @@ export function LaunchProgress({
   planId,
   name,
   onStartOver,
+  onFinished,
 }: LaunchProgressProps) {
   const trpc = useTRPC();
   const subscription = useSubscription(
     trpc.operations.watchPlan.subscriptionOptions({ planId }),
   );
   const progress = subscription.data?.data;
+  const executed = progress?.status === "executed";
+  const steps = progress?.steps;
+
+  const reported = useRef(false);
+
+  useEffect(() => {
+    if (!executed || !steps || !onFinished || reported.current) return;
+    reported.current = true;
+    onFinished(launchOutcome(steps));
+  }, [executed, steps, onFinished]);
 
   if (!progress) {
     return subscription.status === "error" ? (

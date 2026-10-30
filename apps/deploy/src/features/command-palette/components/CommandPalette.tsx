@@ -49,6 +49,23 @@ export function CommandPalette() {
     },
   });
 
+  const deploy = usePlannedChange(trpc.apps, {
+    onExecuted: async ({ plan, result }) => {
+      await queryClient.invalidateQueries({ queryKey: trpc.apps.pathKey() });
+      if (!plan.subject.id) return;
+      const deploymentId =
+        typeof result === "object" && result !== null
+          ? (result as Record<string, unknown>).deploymentId
+          : undefined;
+      await navigate({
+        to: "/apps/$appId",
+        params: { appId: plan.subject.id },
+        search:
+          typeof deploymentId === "string" ? { deployment: deploymentId } : {},
+      });
+    },
+  });
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
@@ -85,6 +102,22 @@ export function CommandPalette() {
     void power.start({
       operation: "server.power",
       input: { id: server.id, command: "reboot" },
+    });
+  }
+
+  function deployApp(app: { id: string }) {
+    setCommandPaletteOpen(false);
+    setSearch("");
+    void deploy.start({ operation: "app.deploy", input: { appId: app.id } });
+  }
+
+  function openLogs(app: { id: string }, deploymentId: string) {
+    setCommandPaletteOpen(false);
+    setSearch("");
+    void navigate({
+      to: "/apps/$appId",
+      params: { appId: app.id },
+      search: { deployment: deploymentId },
     });
   }
 
@@ -173,6 +206,8 @@ export function CommandPalette() {
                     groupClassName={groupClasses}
                     onOpen={openResource}
                     onReboot={reboot}
+                    onDeploy={deployApp}
+                    onLogs={openLogs}
                   />
                 ) : null}
                 <AskOrbitItem
@@ -202,6 +237,7 @@ export function CommandPalette() {
         </Dialog.Portal>
       </Dialog.Root>
       <PlanConfirmDialog change={power} confirmLabel="Reboot server" />
+      <PlanConfirmDialog change={deploy} confirmLabel="Deploy" />
     </>
   );
 }

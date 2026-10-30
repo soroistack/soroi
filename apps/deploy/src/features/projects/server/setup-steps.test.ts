@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { addDomainInput, createAppInput } from "~/features/apps/apps";
 import { createDatabaseInput } from "~/features/databases/databases";
 import { createZoneInput, setRecordInput } from "~/features/dns/dns";
 import { createNetworkInput } from "~/features/networks/networks";
@@ -15,12 +16,16 @@ const SCHEMAS = {
   "volume.create": createVolumeInput,
   "zone.create": createZoneInput,
   "dns_record.set": setRecordInput,
+  "app.create": createAppInput,
+  "app.add_domain": addDomainInput,
 } as const;
 
 const SSH_KEY = "11111111-1111-4111-8111-111111111111";
 const NETWORK_ID = "22222222-2222-4222-8222-222222222222";
 const SERVER_ID = "33333333-3333-4333-8333-333333333333";
 const ZONE_ID = "44444444-4444-4444-8444-444444444444";
+const CONNECTION_ID = "55555555-5555-4555-8555-555555555555";
+const APP_ID = "66666666-6666-4666-8666-666666666666";
 
 // What earlier steps return, in the shape their operations return it.
 const RESULTS = new Map<string, unknown>([
@@ -30,6 +35,7 @@ const RESULTS = new Map<string, unknown>([
     { id: SERVER_ID, name: "pilot-shop", ipv4: "203.0.113.7", ipv6: null },
   ],
   ["domain", { id: ZONE_ID, name: "pilot-shop.com", nameservers: [] }],
+  ["app", { id: APP_ID, name: "pilot-shop", slug: "pilot-shop" }],
 ]);
 
 const facts = {
@@ -56,8 +62,46 @@ describe("project setup steps", () => {
       image: "ubuntu-24.04",
       backups: true,
       sshKeyIds: [SSH_KEY],
+      appServer: true,
     });
     expect(draft.steps[0]?.input).not.toHaveProperty("firewallIds");
+  });
+
+  it("deploys an app from a repo on the new server and serves it on the domain and www", () => {
+    const draft = buildSetupSteps(
+      parse({
+        name: "pilot-shop",
+        domain: "pilot-shop.com",
+        app: { connectionId: CONNECTION_ID, repo: "acme/shop" },
+      }),
+      { ...facts, network: null },
+    );
+    expect(draft.steps.map((step) => step.key)).toEqual([
+      "server",
+      "app",
+      "domain",
+      "app_domain",
+      "app_www",
+    ]);
+    expect(checkStepOrder(draft.steps)).toEqual({ ok: true });
+    for (const step of draft.steps) {
+      const resolved = resolveRefs(step.input, RESULTS);
+      if (!resolved.ok) throw new Error(resolved.message);
+      const schema = SCHEMAS[step.operation as keyof typeof SCHEMAS];
+      expect(schema.safeParse(resolved.value).success, step.key).toBe(true);
+    }
+    const app = draft.steps[1];
+    expect(resolveRefs(app?.input, RESULTS)).toMatchObject({
+      value: {
+        serverId: SERVER_ID,
+        name: "pilot-shop",
+        source: { kind: "git", repo: "acme/shop", branch: "main" },
+        deployNow: true,
+      },
+    });
+    expect(resolveRefs(draft.steps[4]?.input, RESULTS)).toMatchObject({
+      value: { appId: APP_ID, domain: "www.pilot-shop.com" },
+    });
   });
 
   it("orders every step so references point backwards and inputs parse once resolved", () => {

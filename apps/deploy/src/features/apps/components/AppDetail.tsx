@@ -1,0 +1,178 @@
+import type { AppTab } from "~/features/apps/components/app-tabs";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ArrowLeft, ExternalLink, GitBranch, Server } from "lucide-react";
+import {
+  APP_STATUS_VIEW,
+  appStateLabel,
+  isDeploymentActive,
+  liveUrls,
+  repoUrl,
+} from "~/features/apps/components/app-status";
+import { AppActions } from "~/features/apps/components/AppActions";
+import { CiTab } from "~/features/apps/components/CiTab";
+import { DeploymentPanel } from "~/features/apps/components/DeploymentPanel";
+import { DeploysTab } from "~/features/apps/components/DeploysTab";
+import { DomainsTab } from "~/features/apps/components/DomainsTab";
+import { EnvTab } from "~/features/apps/components/EnvTab";
+import { MetricsTab } from "~/features/apps/components/MetricsTab";
+import { SettingsTab } from "~/features/apps/components/SettingsTab";
+import { useTRPC } from "~/platform/trpc-client";
+import { PageHeader } from "~/ui/PageHeader";
+import { StatusDot } from "~/ui/StatusDot";
+import { Tabs } from "~/ui/Tabs";
+
+interface AppDetailProps {
+  appId: string;
+  tab: AppTab;
+  deploymentId: string | null;
+  onTabChange: (tab: AppTab) => void;
+  onDeploymentChange: (deploymentId: string | null) => void;
+}
+
+export function AppDetail({
+  appId,
+  tab,
+  deploymentId,
+  onTabChange,
+  onDeploymentChange,
+}: AppDetailProps) {
+  const trpc = useTRPC();
+  const { data: app } = useSuspenseQuery(
+    trpc.apps.get.queryOptions({ id: appId }),
+  );
+  const urls = liveUrls(app.domains);
+  const deploying = app.lastDeployment
+    ? isDeploymentActive(app.lastDeployment.status)
+    : false;
+  const repoHref = repoUrl(app.gitProvider, app.repo);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Link
+        to="/apps"
+        className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 self-start text-sm"
+      >
+        <ArrowLeft aria-hidden className="size-4" />
+        Apps
+      </Link>
+      <PageHeader
+        title={app.name}
+        description={
+          <span className="flex flex-col gap-2">
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <StatusDot
+                status={
+                  deploying ? "starting" : APP_STATUS_VIEW[app.status].dot
+                }
+                label={appStateLabel(app)}
+              />
+              {app.server ? (
+                <Link
+                  to="/servers/$serverId"
+                  params={{ serverId: app.server.id }}
+                  className="hover:text-fg inline-flex items-center gap-1.5 text-sm"
+                >
+                  <Server aria-hidden className="size-3.5" />
+                  {app.server.name}
+                </Link>
+              ) : null}
+              {app.repo ? (
+                <a
+                  href={repoHref ?? undefined}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-fg inline-flex items-center gap-1.5 font-mono text-[0.8125rem]"
+                >
+                  <GitBranch aria-hidden className="size-3.5" />
+                  {app.repo}
+                  {app.branch ? (
+                    <span className="text-fg-subtle">· {app.branch}</span>
+                  ) : null}
+                </a>
+              ) : (
+                <span className="text-sm">Deploys images from CI</span>
+              )}
+            </span>
+            {urls.length > 0 ? (
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {urls.map((entry) => (
+                  <a
+                    key={entry.domain}
+                    href={entry.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-fg hover:text-ion inline-flex items-center gap-1.5 font-mono text-sm"
+                  >
+                    {entry.domain}
+                    <ExternalLink aria-hidden className="size-3.5" />
+                    {entry.active ? null : (
+                      <span className="text-fg-subtle font-sans text-xs">
+                        waiting for DNS
+                      </span>
+                    )}
+                  </a>
+                ))}
+              </span>
+            ) : null}
+          </span>
+        }
+        actions={
+          <AppActions
+            app={app}
+            onDeployStarted={(id) => {
+              onTabChange("deploys");
+              onDeploymentChange(id);
+            }}
+          />
+        }
+      />
+      {deploymentId ? (
+        <DeploymentPanel
+          deploymentId={deploymentId}
+          provider={app.gitProvider}
+          repo={app.repo}
+          onClose={() => onDeploymentChange(null)}
+        />
+      ) : null}
+      <Tabs<AppTab>
+        value={tab}
+        onValueChange={onTabChange}
+        tabs={[
+          {
+            value: "deploys",
+            label: "Deploys",
+            content: (
+              <DeploysTab
+                app={app}
+                selectedId={deploymentId}
+                onOpen={onDeploymentChange}
+              />
+            ),
+          },
+          {
+            value: "settings",
+            label: "Settings",
+            content: <SettingsTab app={app} />,
+          },
+          {
+            value: "environment",
+            label: `Environment${app.env.length > 0 ? ` (${app.env.length})` : ""}`,
+            content: <EnvTab app={app} />,
+          },
+          {
+            value: "domains",
+            label: "Domains",
+            content: <DomainsTab app={app} />,
+          },
+          { value: "ci", label: "CI", content: <CiTab app={app} /> },
+          {
+            value: "metrics",
+            label: "Metrics",
+            content: <MetricsTab app={app} />,
+          },
+        ]}
+      />
+    </div>
+  );
+}

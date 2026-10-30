@@ -1,35 +1,37 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
+import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { setCommandPaletteOpen } from "~/features/command-palette/command-palette-store";
-import { Globe } from "~/features/globe/components/Globe";
+import { OrbitMap } from "~/features/home/components/OrbitMap";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { Kbd } from "~/ui/Kbd";
 import { duration, ease } from "~/ui/motion-presets";
 import { NumberTicker } from "~/ui/NumberTicker";
 
-// A short welcome with the globe. The quick-launch cards below do the work.
+// A short welcome next to the orbit map of the user's stack. The quick-launch cards below do the work.
 export function HomeHero() {
   const trpc = useTRPC();
-  const { data: locations } = useSuspenseQuery(
-    trpc.locations.list.queryOptions(),
-  );
-  const inOrbit = locations.reduce((sum, l) => sum + l.serverCount, 0);
-  const globeLocations = locations.map((l) => ({
-    code: l.code,
-    city: l.city,
-    country: l.country,
-    lat: l.lat,
-    lng: l.lng,
-    satellites: l.serverCount + l.databaseCount,
-  }));
+  const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
+  useLiveApps();
+  const servers = stack.servers.length;
+  const apps = stack.apps.length;
+  const showApps = apps > 0;
+  const count = showApps ? apps : servers;
+  const noun = showApps
+    ? apps === 1
+      ? "app"
+      : "apps"
+    : servers === 1
+      ? "server"
+      : "servers";
 
   return (
     <section
       aria-labelledby="home-heading"
-      className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]"
+      className="grid items-center gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]"
     >
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -41,22 +43,34 @@ export function HomeHero() {
           id="home-heading"
           className="font-display text-fg text-[1.625rem] leading-[1.1] font-medium tracking-tight sm:text-[2.25rem]"
         >
-          <NumberTicker value={inOrbit} className="font-display text-ion" />{" "}
-          {inOrbit === 1 ? "server" : "servers"} in orbit
+          <NumberTicker value={count} className="font-display text-ion" />{" "}
+          {noun} in orbit
         </h1>
         <p className="text-fg-muted max-w-[52ch] text-base">
-          {inOrbit === 0
-            ? "Launch a server, a database, a domain or storage in one step. Orbit picks sensible defaults and shows the price first."
-            : "Add what you need in one step, or set up a whole project with one price and one approval."}
+          {showApps
+            ? `On ${servers} ${servers === 1 ? "server" : "servers"}. Push to deploy, or add what you need in one step.`
+            : servers === 0
+              ? "Launch a server, a database, a domain or storage in one step. Orbit picks sensible defaults and shows the price first."
+              : "Put your apps on it: many small apps share one server. Or set up a whole project with one price and one approval."}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/launch"
-            className={buttonVariants({ variant: "primary", size: "lg" })}
-          >
-            <Sparkles />
-            Set up a project
-          </Link>
+          {servers > 0 ? (
+            <Link
+              to="/apps/new"
+              className={buttonVariants({ variant: "primary", size: "lg" })}
+            >
+              <Plus />
+              New app
+            </Link>
+          ) : (
+            <Link
+              to="/launch"
+              className={buttonVariants({ variant: "primary", size: "lg" })}
+            >
+              <Sparkles />
+              Set up a project
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
@@ -70,8 +84,8 @@ export function HomeHero() {
           </button>
         </div>
       </motion.div>
-      <div className="relative order-first aspect-[5/2] w-full md:order-none md:aspect-square md:max-h-72 lg:max-h-80">
-        <Globe locations={globeLocations} />
+      <div className="relative order-first min-h-48 w-full md:order-none">
+        <OrbitMap stack={stack} />
       </div>
     </section>
   );

@@ -9,12 +9,11 @@ import {
   Server,
 } from "lucide-react";
 import { buttonVariants } from "~/ui/button-variants";
-import { cn } from "~/ui/class-names";
 import { CopyButton } from "~/ui/CopyButton";
 
 // What the project made and the first thing to do with each part.
 export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
-  const { server, database, domain, storage } = outcome;
+  const { server, database, domain, storage, app } = outcome;
   return (
     <div className="flex flex-col gap-4">
       {server ? (
@@ -130,27 +129,50 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
         </section>
       ) : null}
 
-      <section className="border-line rounded-control flex items-center justify-between gap-3 border border-dashed p-4">
-        <div className="flex flex-col gap-0.5">
-          <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
-            <Rocket className="text-fg-subtle size-4" />
-            Next: deploy your app
-          </h3>
-          <p className="text-fg-muted text-[0.8125rem]">
-            Push from GitHub and Orbit builds and runs it on this server.
-          </p>
-        </div>
-        <span
-          aria-disabled="true"
-          className={cn(
-            buttonVariants({ size: "sm", variant: "secondary" }),
-            "cursor-default opacity-60",
-          )}
-          title="Apps are coming soon"
-        >
-          Coming soon
-        </span>
-      </section>
+      {app ? (
+        <section className="bg-raised/40 border-line rounded-control flex flex-wrap items-center justify-between gap-3 border p-4">
+          <div className="flex flex-col gap-0.5">
+            <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
+              <Rocket className="text-ion size-4" />
+              App {app.name}
+            </h3>
+            <p className="text-fg-muted text-[0.8125rem]">
+              The first deploy starts when the server is ready. Every push
+              deploys again.
+            </p>
+          </div>
+          <Link
+            to="/apps/$appId"
+            params={{ appId: app.id }}
+            search={app.deploymentId ? { deployment: app.deploymentId } : {}}
+            className={buttonVariants({ size: "sm", variant: "secondary" })}
+          >
+            {app.deploymentId ? "Watch the first deploy" : "Open app"}
+            <ArrowRight />
+          </Link>
+        </section>
+      ) : (
+        <section className="border-line rounded-control flex flex-wrap items-center justify-between gap-3 border border-dashed p-4">
+          <div className="flex flex-col gap-0.5">
+            <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
+              <Rocket className="text-fg-subtle size-4" />
+              Next: deploy your app
+            </h3>
+            <p className="text-fg-muted text-[0.8125rem]">
+              Push from GitHub or GitLab and Orbit builds and runs it on this
+              server.
+            </p>
+          </div>
+          <Link
+            to="/apps/new"
+            search={server ? { serverId: server.id } : {}}
+            className={buttonVariants({ size: "sm", variant: "secondary" })}
+          >
+            New app
+            <ArrowRight />
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

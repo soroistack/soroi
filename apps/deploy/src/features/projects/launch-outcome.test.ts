@@ -31,6 +31,15 @@ describe("launch outcome", () => {
           nameservers: ["a.ns", 7, "b.ns"],
         },
       },
+      {
+        key: "app",
+        status: "done",
+        result: {
+          id: "a1",
+          name: "shop",
+          deployment: { deploymentId: "dep1", number: 1, status: "queued" },
+        },
+      },
     ]);
     expect(outcome.server).toEqual({
       id: "s1",
@@ -43,6 +52,11 @@ describe("launch outcome", () => {
     );
     expect(outcome.domain?.nameservers).toEqual(["a.ns", "b.ns"]);
     expect(outcome.storage).toBeNull();
+    expect(outcome.app).toEqual({
+      id: "a1",
+      name: "shop",
+      deploymentId: "dep1",
+    });
   });
 
   it("ignores steps that did not finish and results of the wrong shape", () => {
@@ -55,6 +69,7 @@ describe("launch outcome", () => {
       database: null,
       domain: null,
       storage: null,
+      app: null,
     });
   });
 });

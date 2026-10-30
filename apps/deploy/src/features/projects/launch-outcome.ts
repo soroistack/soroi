@@ -27,6 +27,8 @@ export function launchOutcome(steps: readonly StepResult[]) {
   const database = resultOf(steps, "database");
   const domain = resultOf(steps, "domain");
   const storage = resultOf(steps, "storage");
+  const app = resultOf(steps, "app");
+  const appDeployment = field(app, "deployment");
   const nameservers = field(domain, "nameservers");
   const serverId = text(server, "id");
   const ipv4 = text(server, "ipv4");
@@ -37,6 +39,7 @@ export function launchOutcome(steps: readonly StepResult[]) {
   const dbName = text(database, "database");
   const domainId = text(domain, "id");
   const storageId = text(storage, "id");
+  const appId = text(app, "id");
 
   return {
     server:
@@ -76,6 +79,15 @@ export function launchOutcome(steps: readonly StepResult[]) {
       storageId === null
         ? null
         : { id: storageId, name: text(storage, "name") ?? "disk" },
+    app:
+      appId === null
+        ? null
+        : {
+            id: appId,
+            name: text(app, "name") ?? "app",
+            // The first deploy, so the result can open its live log.
+            deploymentId: text(appDeployment, "deploymentId"),
+          },
   };
 }
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useMatches } from "@tanstack/react-router";
+import { useMatch, useMatches } from "@tanstack/react-router";
 import "~/features/shell/shell";
 import { AssistantPanel } from "~/features/assistant/components/AssistantPanel";
 import { MobileNav } from "~/features/shell/components/MobileNav";
@@ -12,8 +12,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     select: (matches) =>
       matches.some((match) => match.staticData.shell === false),
   });
+  // A signed-out visitor at "/" sees the landing page, which has no shell.
+  const signedOut = useMatch({
+    from: "/_app",
+    shouldThrow: false,
+    select: (match) => match.context.user === null,
+  });
 
-  if (bare) return <RouteTransition>{children}</RouteTransition>;
+  if (bare || signedOut) return <RouteTransition>{children}</RouteTransition>;
 
   return (
     <div className="flex min-h-dvh">

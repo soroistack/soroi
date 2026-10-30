@@ -2,9 +2,12 @@ import type { PaletteCommand } from "~/features/command-palette/commands";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
 import {
+  AppWindow,
   HardDrive,
   Network,
   RefreshCw,
+  Rocket,
+  ScrollText,
   Server,
   ShieldCheck,
 } from "lucide-react";
@@ -15,6 +18,8 @@ interface ResourceCommandsProps {
   groupClassName: string;
   onOpen: (command: PaletteCommand) => void;
   onReboot: (server: { id: string; name: string }) => void;
+  onDeploy: (app: { id: string; name: string }) => void;
+  onLogs: (app: { id: string }, deploymentId: string) => void;
 }
 
 // Per-resource commands. The lists load when the palette opens, so closed palettes cost nothing.
@@ -22,8 +27,11 @@ export function ResourceCommands({
   groupClassName,
   onOpen,
   onReboot,
+  onDeploy,
+  onLogs,
 }: ResourceCommandsProps) {
   const trpc = useTRPC();
+  const apps = useQuery(trpc.apps.list.queryOptions()).data ?? [];
   const servers = useQuery(trpc.servers.list.queryOptions()).data ?? [];
   const networks = useQuery(trpc.networks.list.queryOptions()).data ?? [];
   const firewalls = useQuery(trpc.firewalls.list.queryOptions()).data ?? [];
@@ -58,6 +66,67 @@ export function ResourceCommands({
 
   return (
     <>
+      {apps.length > 0 ? (
+        <Command.Group heading="Apps" className={groupClassName}>
+          {apps.flatMap((app) => {
+            const open: PaletteCommand = {
+              id: `app:${app.id}`,
+              label: `Open ${app.name}`,
+              group: "Apps",
+              icon: AppWindow,
+              to: `/apps/${app.id}`,
+              keywords: ["app", app.name, app.repo ?? ""],
+            };
+            const deploy: PaletteCommand = {
+              id: `app-deploy:${app.id}`,
+              label: `Deploy ${app.name}`,
+              group: "Apps",
+              icon: Rocket,
+              to: `/apps/${app.id}`,
+              detail: "deploy",
+              keywords: ["deploy", "ship", "release", app.name],
+            };
+            const last = app.lastDeployment;
+            const logs: PaletteCommand = {
+              id: `app-logs:${app.id}`,
+              label: `Logs for ${app.name}`,
+              group: "Apps",
+              icon: ScrollText,
+              to: `/apps/${app.id}`,
+              detail: "last deploy",
+              keywords: ["logs", "build", "output", app.name],
+            };
+            return [
+              <CommandPaletteItem
+                key={open.id}
+                value={open.id}
+                command={open}
+                onSelect={() => onOpen(open)}
+              />,
+              ...(app.sourceMode === "git"
+                ? [
+                    <CommandPaletteItem
+                      key={deploy.id}
+                      value={deploy.id}
+                      command={deploy}
+                      onSelect={() => onDeploy(app)}
+                    />,
+                  ]
+                : []),
+              ...(last
+                ? [
+                    <CommandPaletteItem
+                      key={logs.id}
+                      value={logs.id}
+                      command={logs}
+                      onSelect={() => onLogs(app, last.id)}
+                    />,
+                  ]
+                : []),
+            ];
+          })}
+        </Command.Group>
+      ) : null}
       {servers.length > 0 ? (
         <Command.Group heading="Servers" className={groupClassName}>
           {servers.flatMap((server) => {

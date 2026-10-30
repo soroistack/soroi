@@ -1,0 +1,65 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod/v4";
+import {
+  APP_TABS,
+  DEPLOYS_PAGE_SIZE,
+} from "~/features/apps/components/app-tabs";
+import { AppDetail } from "~/features/apps/components/AppDetail";
+
+export const Route = createFileRoute("/_app/apps/$appId")({
+  // deployment opens that deploy's live log above the tabs, e.g. right after a deploy starts.
+  validateSearch: z.object({
+    tab: z.enum(APP_TABS).optional().catch(undefined),
+    deployment: z.uuid().optional().catch(undefined),
+  }),
+  head: () => ({ meta: [{ title: "App · Orbit" }] }),
+  loader: async ({ context, params }) => {
+    const { queryClient, trpc } = context;
+    await Promise.all([
+      queryClient.ensureQueryData(
+        trpc.apps.get.queryOptions({ id: params.appId }),
+      ),
+      queryClient.prefetchInfiniteQuery(
+        trpc.apps.deployments.infiniteQueryOptions(
+          { appId: params.appId, limit: DEPLOYS_PAGE_SIZE },
+          { getNextPageParam: (page) => page.nextCursor },
+        ),
+      ),
+    ]);
+  },
+  component: RouteComponent,
+});
+
+function RouteComponent() {
+  const { appId } = Route.useParams();
+  const { tab, deployment } = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  return (
+    <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 sm:px-8 lg:py-8">
+      <AppDetail
+        appId={appId}
+        tab={tab ?? "deploys"}
+        deploymentId={deployment ?? null}
+        onTabChange={(next) =>
+          void navigate({
+            search: (previous) => ({
+              ...previous,
+              tab: next === "deploys" ? undefined : next,
+            }),
+            replace: true,
+          })
+        }
+        onDeploymentChange={(next) =>
+          void navigate({
+            search: (previous) => ({
+              ...previous,
+              deployment: next ?? undefined,
+            }),
+            replace: true,
+          })
+        }
+      />
+    </main>
+  );
+}
