@@ -169,3 +169,80 @@ export async function setRecords(
   );
   return toAction(body.action);
 }
+
+// Orbit creates primary zones only. Hetzner answers with the zone and a creation action.
+export async function createZone(
+  client: CloudClient,
+  input: {
+    name: string;
+    ttl?: number;
+    labels?: Record<string, string>;
+    zonefile?: string;
+  },
+) {
+  const body = await client.post("/zones", {
+    body: {
+      name: input.name,
+      mode: "primary",
+      ttl: input.ttl,
+      labels: input.labels,
+      zonefile: input.zonefile,
+    },
+  });
+  return { zone: toDnsZone(body.zone), action: toAction(body.action) };
+}
+
+export async function deleteZone(client: CloudClient, zone: ZoneRef) {
+  const body = await client.delete("/zones/{id_or_name}", {
+    path: { id_or_name: String(zone) },
+  });
+  return toAction(body.action);
+}
+
+// The zone in BIND zonefile format.
+export async function exportZonefile(client: CloudClient, zone: ZoneRef) {
+  const body = await client.get("/zones/{id_or_name}/zonefile", {
+    path: { id_or_name: String(zone) },
+  });
+  return body.zonefile;
+}
+
+// Replaces every record of the zone with the records of the zonefile.
+export async function importZonefile(
+  client: CloudClient,
+  zone: ZoneRef,
+  zonefile: string,
+) {
+  const body = await client.post(
+    "/zones/{id_or_name}/actions/import_zonefile",
+    {
+      path: { id_or_name: String(zone) },
+      body: { zonefile },
+    },
+  );
+  return toAction(body.action);
+}
+
+export async function deleteRecordSet(
+  client: CloudClient,
+  target: RecordSetTarget,
+) {
+  const body = await client.delete(
+    "/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}",
+    { path: rrsetPath(target) },
+  );
+  return toAction(body.action);
+}
+
+// A null TTL makes the record set use the zone's default TTL.
+export async function changeRecordSetTtl(
+  client: CloudClient,
+  target: RecordSetTarget,
+  ttl: number | null,
+) {
+  const body = await client.post(
+    "/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/change_ttl",
+    { path: rrsetPath(target), body: { ttl } },
+  );
+  return toAction(body.action);
+}

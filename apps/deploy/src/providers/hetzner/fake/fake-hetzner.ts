@@ -1,12 +1,16 @@
 import type { Clock } from "~/providers/hetzner/clock";
 import type { Reply, Route } from "~/providers/hetzner/fake/fake-http";
 import { systemClock } from "~/providers/hetzner/clock";
+import { certificateRoutes } from "~/providers/hetzner/fake/certificate-routes";
 import { fail } from "~/providers/hetzner/fake/fake-http";
 import { createFakeEngine } from "~/providers/hetzner/fake/fake-state";
+import { loadBalancerRoutes } from "~/providers/hetzner/fake/load-balancer-routes";
 import { networkingRoutes } from "~/providers/hetzner/fake/network-routes";
 import { resourceRoutes } from "~/providers/hetzner/fake/resource-routes";
 import { serverRoutes } from "~/providers/hetzner/fake/server-routes";
+import { storageBoxRoutes } from "~/providers/hetzner/fake/storage-box-routes";
 import { storageRoutes } from "~/providers/hetzner/fake/storage-routes";
+import { zoneRoutes } from "~/providers/hetzner/fake/zone-routes";
 
 export type FakeHetzner = ReturnType<typeof createFakeHetzner>;
 
@@ -16,7 +20,12 @@ export interface FakeRequestLog {
   query: string;
 }
 
+// Storage Box routes come first: "/storage_boxes/actions" must win over "/storage_boxes/{id}".
 const ROUTES: Route[] = [
+  ...storageBoxRoutes,
+  ...zoneRoutes,
+  ...loadBalancerRoutes,
+  ...certificateRoutes,
   ...serverRoutes,
   ...resourceRoutes,
   ...storageRoutes,

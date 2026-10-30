@@ -1,7 +1,10 @@
 import type { Action } from "~/providers/hetzner/actions";
 import type { CloudClient, StorageBoxClient } from "~/providers/hetzner/client";
 import type { Clock } from "~/providers/hetzner/clock";
-import type { Certificate } from "~/providers/hetzner/resources/certificates";
+import type {
+  Certificate,
+  CreateCertificateInput,
+} from "~/providers/hetzner/resources/certificates";
 import type {
   CreateFirewallInput,
   Firewall,
@@ -14,7 +17,12 @@ import type {
   CloudImage,
   ImageType,
 } from "~/providers/hetzner/resources/images";
-import type { LoadBalancer } from "~/providers/hetzner/resources/load-balancers";
+import type {
+  CreateLoadBalancerInput,
+  LoadBalancer,
+  LoadBalancerAlgorithm,
+  LoadBalancerService,
+} from "~/providers/hetzner/resources/load-balancers";
 import type { CloudLocation } from "~/providers/hetzner/resources/locations";
 import type {
   CreateNetworkInput,
@@ -37,7 +45,16 @@ import type {
 } from "~/providers/hetzner/resources/servers";
 import type { CreatedImage } from "~/providers/hetzner/resources/snapshots";
 import type { SshKey } from "~/providers/hetzner/resources/ssh-keys";
-import type { StorageBox } from "~/providers/hetzner/resources/storage-boxes";
+import type {
+  CreateStorageBoxInput,
+  SnapshotPlan,
+  StorageBox,
+  StorageBoxAccess,
+  StorageBoxSnapshot,
+  StorageBoxSubaccount,
+  StorageBoxType,
+  SubaccountAccess,
+} from "~/providers/hetzner/resources/storage-boxes";
 import type {
   CreatedVolume,
   CreateVolumeInput,
@@ -52,6 +69,8 @@ import type {
 } from "~/providers/hetzner/resources/zones";
 import { getActions, waitForAction } from "~/providers/hetzner/actions";
 import {
+  createCertificate,
+  deleteCertificate,
   getCertificate,
   listCertificates,
 } from "~/providers/hetzner/resources/certificates";
@@ -77,8 +96,17 @@ import {
 } from "~/providers/hetzner/resources/floating-ips";
 import { getImage, listImages } from "~/providers/hetzner/resources/images";
 import {
+  addLoadBalancerServerTarget,
+  addLoadBalancerService,
+  changeLoadBalancerAlgorithm,
+  changeLoadBalancerType,
+  createLoadBalancer,
+  deleteLoadBalancer,
+  deleteLoadBalancerService,
   getLoadBalancer,
   listLoadBalancers,
+  removeLoadBalancerServerTarget,
+  updateLoadBalancerService,
 } from "~/providers/hetzner/resources/load-balancers";
 import {
   getLocation,
@@ -140,8 +168,24 @@ import {
   listSshKeys,
 } from "~/providers/hetzner/resources/ssh-keys";
 import {
+  changeStorageBoxType,
+  createSnapshot,
+  createStorageBox,
+  createSubaccount,
+  deleteSnapshot,
+  deleteStorageBox,
+  deleteSubaccount,
+  disableSnapshotPlan,
+  enableSnapshotPlan,
   getStorageBox,
+  getStorageBoxActions,
+  listSnapshots,
   listStorageBoxes,
+  listStorageBoxTypes,
+  listSubaccounts,
+  resetStorageBoxPassword,
+  updateStorageBoxAccess,
+  waitForStorageBoxAction,
 } from "~/providers/hetzner/resources/storage-boxes";
 import {
   attachVolume,
@@ -155,7 +199,13 @@ import {
 } from "~/providers/hetzner/resources/volumes";
 import {
   addRecords,
+  changeRecordSetTtl,
+  createZone,
+  deleteRecordSet,
+  deleteZone,
+  exportZonefile,
   getZone,
+  importZonefile,
   listRecordSets,
   listZones,
   removeRecords,
@@ -388,11 +438,98 @@ export interface DnsProvider {
     target: RecordSetTarget,
     records: DnsRecord[],
   ) => Promise<Action>;
+  createZone: (input: {
+    name: string;
+    ttl?: number;
+    labels?: Record<string, string>;
+    zonefile?: string;
+  }) => Promise<{ zone: DnsZone; action: Action }>;
+  deleteZone: (zone: ZoneRef) => Promise<Action>;
+  exportZonefile: (zone: ZoneRef) => Promise<string>;
+  importZonefile: (zone: ZoneRef, zonefile: string) => Promise<Action>;
+  deleteRecordSet: (target: RecordSetTarget) => Promise<Action>;
+  changeRecordSetTtl: (
+    target: RecordSetTarget,
+    ttl: number | null,
+  ) => Promise<Action>;
+}
+
+export interface LoadBalancingProvider {
+  createLoadBalancer: (
+    input: CreateLoadBalancerInput,
+  ) => Promise<{ loadBalancer: LoadBalancer; action: Action }>;
+  deleteLoadBalancer: (id: number) => Promise<void>;
+  addLoadBalancerServerTarget: (
+    id: number,
+    input: { serverId: number; usePrivateIp: boolean },
+  ) => Promise<Action>;
+  removeLoadBalancerServerTarget: (
+    id: number,
+    serverId: number,
+  ) => Promise<Action>;
+  addLoadBalancerService: (
+    id: number,
+    service: LoadBalancerService,
+  ) => Promise<Action>;
+  updateLoadBalancerService: (
+    id: number,
+    service: LoadBalancerService,
+  ) => Promise<Action>;
+  deleteLoadBalancerService: (
+    id: number,
+    listenPort: number,
+  ) => Promise<Action>;
+  changeLoadBalancerType: (id: number, type: string) => Promise<Action>;
+  changeLoadBalancerAlgorithm: (
+    id: number,
+    algorithm: LoadBalancerAlgorithm,
+  ) => Promise<Action>;
+  createCertificate: (
+    input: CreateCertificateInput,
+  ) => Promise<{ certificate: Certificate; action: Action | null }>;
+  deleteCertificate: (id: number) => Promise<void>;
 }
 
 export interface StorageBoxProvider {
   listStorageBoxes: (filter?: LabelFilter) => Promise<StorageBox[]>;
   getStorageBox: (id: number) => Promise<StorageBox | null>;
+  listStorageBoxTypes: () => Promise<StorageBoxType[]>;
+  getStorageBoxActions: (ids: number[]) => Promise<Action[]>;
+  waitForStorageBoxAction: (
+    id: number,
+    options?: { clock?: Clock; signal?: AbortSignal },
+  ) => Promise<Action>;
+  createStorageBox: (
+    input: CreateStorageBoxInput,
+  ) => Promise<{ storageBox: StorageBox; action: Action }>;
+  deleteStorageBox: (id: number) => Promise<Action>;
+  changeStorageBoxType: (id: number, type: string) => Promise<Action>;
+  resetStorageBoxPassword: (id: number, password: string) => Promise<Action>;
+  updateStorageBoxAccess: (
+    id: number,
+    access: Partial<StorageBoxAccess>,
+  ) => Promise<Action>;
+  enableSnapshotPlan: (id: number, plan: SnapshotPlan) => Promise<Action>;
+  disableSnapshotPlan: (id: number) => Promise<Action>;
+  listSubaccounts: (id: number) => Promise<StorageBoxSubaccount[]>;
+  createSubaccount: (
+    id: number,
+    input: {
+      name?: string;
+      homeDirectory: string;
+      password: string;
+      access: SubaccountAccess;
+      description?: string;
+      labels?: Record<string, string>;
+    },
+  ) => Promise<{ subaccountId: number; action: Action }>;
+  deleteSubaccount: (id: number, subaccountId: number) => Promise<Action>;
+  listSnapshots: (id: number) => Promise<StorageBoxSnapshot[]>;
+  createSnapshot: (
+    id: number,
+    input: { description?: string; labels?: Record<string, string> },
+  ) => Promise<{ snapshotId: number; action: Action }>;
+  deleteSnapshot: (id: number, snapshotId: number) => Promise<Action>;
 }
 
 export type CloudProvider = CatalogProvider &
@@ -402,7 +539,8 @@ export type CloudProvider = CatalogProvider &
   BlockStorageProvider &
   ImageProvider &
   NetworkingProvider &
-  DnsProvider;
+  DnsProvider &
+  LoadBalancingProvider;
 
 // The Orbit-shaped object that the resource mirror stores for each kind of Hetzner resource.
 export interface CloudResourceDataByKind {
@@ -526,6 +664,32 @@ export function createHetznerProvider(client: CloudClient): CloudProvider {
       addRecords(client, target, records, ttl),
     removeRecords: (target, records) => removeRecords(client, target, records),
     setRecords: (target, records) => setRecords(client, target, records),
+    createZone: (input) => createZone(client, input),
+    deleteZone: (zone) => deleteZone(client, zone),
+    exportZonefile: (zone) => exportZonefile(client, zone),
+    importZonefile: (zone, zonefile) => importZonefile(client, zone, zonefile),
+    deleteRecordSet: (target) => deleteRecordSet(client, target),
+    changeRecordSetTtl: (target, ttl) =>
+      changeRecordSetTtl(client, target, ttl),
+
+    createLoadBalancer: (input) => createLoadBalancer(client, input),
+    deleteLoadBalancer: (id) => deleteLoadBalancer(client, id),
+    addLoadBalancerServerTarget: (id, input) =>
+      addLoadBalancerServerTarget(client, id, input),
+    removeLoadBalancerServerTarget: (id, serverId) =>
+      removeLoadBalancerServerTarget(client, id, serverId),
+    addLoadBalancerService: (id, service) =>
+      addLoadBalancerService(client, id, service),
+    updateLoadBalancerService: (id, service) =>
+      updateLoadBalancerService(client, id, service),
+    deleteLoadBalancerService: (id, listenPort) =>
+      deleteLoadBalancerService(client, id, listenPort),
+    changeLoadBalancerType: (id, type) =>
+      changeLoadBalancerType(client, id, type),
+    changeLoadBalancerAlgorithm: (id, algorithm) =>
+      changeLoadBalancerAlgorithm(client, id, algorithm),
+    createCertificate: (input) => createCertificate(client, input),
+    deleteCertificate: (id) => deleteCertificate(client, id),
   };
 }
 
@@ -535,5 +699,25 @@ export function createHetznerStorageBoxProvider(
   return {
     listStorageBoxes: (filter) => listStorageBoxes(client, filter),
     getStorageBox: (id) => getStorageBox(client, id),
+    listStorageBoxTypes: () => listStorageBoxTypes(client),
+    getStorageBoxActions: (ids) => getStorageBoxActions(client, ids),
+    waitForStorageBoxAction: (id, options) =>
+      waitForStorageBoxAction(client, id, options),
+    createStorageBox: (input) => createStorageBox(client, input),
+    deleteStorageBox: (id) => deleteStorageBox(client, id),
+    changeStorageBoxType: (id, type) => changeStorageBoxType(client, id, type),
+    resetStorageBoxPassword: (id, password) =>
+      resetStorageBoxPassword(client, id, password),
+    updateStorageBoxAccess: (id, access) =>
+      updateStorageBoxAccess(client, id, access),
+    enableSnapshotPlan: (id, plan) => enableSnapshotPlan(client, id, plan),
+    disableSnapshotPlan: (id) => disableSnapshotPlan(client, id),
+    listSubaccounts: (id) => listSubaccounts(client, id),
+    createSubaccount: (id, input) => createSubaccount(client, id, input),
+    deleteSubaccount: (id, subaccountId) =>
+      deleteSubaccount(client, id, subaccountId),
+    listSnapshots: (id) => listSnapshots(client, id),
+    createSnapshot: (id, input) => createSnapshot(client, id, input),
+    deleteSnapshot: (id, snapshotId) => deleteSnapshot(client, id, snapshotId),
   };
 }

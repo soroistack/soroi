@@ -5,6 +5,7 @@ import type {
 } from "~/providers/hetzner/fake/fake-http";
 import type {
   RawImage,
+  RawNetwork,
   RawPrimaryIp,
   RawServer,
 } from "~/providers/hetzner/fake/fake-state";
@@ -23,6 +24,7 @@ import {
   ok,
   paginate,
 } from "~/providers/hetzner/fake/fake-http";
+import { freeAddress } from "~/providers/hetzner/fake/network-routes";
 
 const labels = z.record(z.string(), z.string());
 
@@ -36,6 +38,7 @@ const createServerBody = z.object({
   networks: z.array(z.number()).optional(),
   firewalls: z.array(z.object({ firewall: z.number() })).optional(),
   volumes: z.array(z.number()).optional(),
+  placement_group: z.number().optional(),
   start_after_create: z.boolean().optional(),
   user_data: z.string().optional(),
   public_net: z
@@ -104,19 +107,11 @@ export const serverRoutes: Route[] = [
     path: "/servers/{id}",
     handle: (context) =>
       withUnlockedServer(context, (server) => {
-        const { state } = context.engine;
         server.status = "deleting";
         const action = context.engine.startAction(
           "delete_server",
           [{ id: server.id, type: "server" }],
-          () => {
-            state.servers = state.servers.filter(
-              (entry) => entry.id !== server.id,
-            );
-            state.primaryIps = state.primaryIps.filter(
-              (ip) => !(ip.assignee_id === server.id && ip.auto_delete),
-            );
-          },
+          () => removeServer(context, server),
         );
         return ok({ action });
       }),
@@ -298,6 +293,9 @@ function createServer(context: RouteContext): Reply {
     return invalidInput("ssh_keys", `ssh key ${missingKey} not found`);
   }
 
+  const links = resolveLinks(context, input, location);
+  if ("status" in links) return links;
+
   const id = engine.nextId();
   const enableIpv4 = input.public_net?.enable_ipv4 ?? true;
   const enableIpv6 = input.public_net?.enable_ipv6 ?? true;
@@ -331,9 +329,9 @@ function createServer(context: RouteContext): Reply {
         status: "applied" as const,
       })),
     },
-    private_net: (input.networks ?? []).map((network, index) => ({
-      network,
-      ip: `10.0.1.${(id % 200) + index + 2}`,
+    private_net: links.networks.map(({ network, ip }) => ({
+      network: network.id,
+      ip,
       alias_ips: [],
       mac_address: "86:00:00:00:00:01",
     })),
@@ -349,12 +347,24 @@ function createServer(context: RouteContext): Reply {
     included_traffic: price?.included_traffic ?? null,
     protection: { delete: false, rebuild: false },
     labels: input.labels ?? {},
-    volumes: input.volumes ?? [],
+    volumes: links.volumes.map((volume) => volume.id),
     load_balancers: [],
     primary_disk_size: serverType.disk,
-    placement_group: null,
+    placement_group: links.placementGroup
+      ? structuredClone(links.placementGroup)
+      : null,
   };
   engine.state.servers.push(server);
+  // Hetzner lists the new server on everything it joins at once.
+  for (const { network } of links.networks) network.servers.push(id);
+  for (const firewall of links.firewalls) {
+    firewall.applied_to.push({ type: "server", server: { id } });
+  }
+  for (const volume of links.volumes) {
+    volume.server = id;
+    volume.assignee = { id, type: "server" };
+  }
+  links.placementGroup?.servers.push(id);
 
   const action = engine.startAction(
     "create_server",
@@ -372,6 +382,96 @@ function createServer(context: RouteContext): Reply {
     },
     201,
   );
+}
+
+// Checks the networks, firewalls, volumes and placement group of a new server. A Reply when one is invalid.
+function resolveLinks(
+  context: RouteContext,
+  input: z.infer<typeof createServerBody>,
+  location: { name: string; network_zone: string },
+) {
+  const { state } = context.engine;
+  const networks: { network: RawNetwork; ip: string }[] = [];
+  for (const networkId of input.networks ?? []) {
+    const network = state.networks.find((entry) => entry.id === networkId);
+    if (!network) return invalidInput("networks", "network not found");
+    const subnet = network.subnets.find(
+      (entry) => entry.network_zone === location.network_zone,
+    );
+    if (!subnet?.ip_range) {
+      return invalidInput(
+        "networks",
+        "network has no subnet in the server's network zone",
+      );
+    }
+    const taken = networks.map((entry) => entry.ip);
+    const ip = freeAddress(network, subnet.ip_range, state.servers);
+    if (ip === undefined || taken.includes(ip)) {
+      return fail(409, "conflict", "no free ip in subnet");
+    }
+    networks.push({ network, ip });
+  }
+  const firewalls = [];
+  for (const { firewall: firewallId } of input.firewalls ?? []) {
+    const firewall = state.firewalls.find((entry) => entry.id === firewallId);
+    if (!firewall) return invalidInput("firewalls", "firewall not found");
+    firewalls.push(firewall);
+  }
+  const volumes = [];
+  for (const volumeId of input.volumes ?? []) {
+    const volume = state.volumes.find((entry) => entry.id === volumeId);
+    if (!volume) return invalidInput("volumes", "volume not found");
+    if (volume.server !== null) {
+      return fail(409, "conflict", "volume is already attached to a server");
+    }
+    if (volume.location.name !== location.name) {
+      return invalidInput("volumes", "volume is in another location");
+    }
+    volumes.push(volume);
+  }
+  let placementGroup = null;
+  if (input.placement_group !== undefined) {
+    placementGroup =
+      state.placementGroups.find(
+        (entry) => entry.id === input.placement_group,
+      ) ?? null;
+    if (!placementGroup) {
+      return invalidInput("placement_group", "placement group not found");
+    }
+  }
+  return { networks, firewalls, volumes, placementGroup };
+}
+
+// Hetzner drops a deleted server from everything it was linked to. Primary IPs with auto_delete go with it.
+function removeServer(context: RouteContext, server: RawServer) {
+  const { state } = context.engine;
+  const id = server.id;
+  state.servers = state.servers.filter((entry) => entry.id !== id);
+  state.primaryIps = state.primaryIps.filter(
+    (ip) => !(ip.assignee_id === id && ip.auto_delete),
+  );
+  for (const ip of state.primaryIps) {
+    if (ip.assignee_id === id) ip.assignee_id = null;
+  }
+  for (const ip of state.floatingIps) {
+    if (ip.server === id) ip.server = null;
+  }
+  for (const network of state.networks) {
+    network.servers = network.servers.filter((entry) => entry !== id);
+  }
+  for (const firewall of state.firewalls) {
+    firewall.applied_to = firewall.applied_to.filter(
+      (target) => !(target.type === "server" && target.server?.id === id),
+    );
+  }
+  for (const volume of state.volumes) {
+    if (volume.server !== id) continue;
+    volume.server = null;
+    volume.assignee = null;
+  }
+  for (const group of state.placementGroups) {
+    group.servers = group.servers.filter((entry) => entry !== id);
+  }
 }
 
 function createPrimaryIp(

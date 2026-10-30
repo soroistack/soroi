@@ -131,7 +131,7 @@ function uniqueName() {
 }
 
 // The next free host address in a subnet. The first address belongs to the gateway.
-function freeAddress(
+export function freeAddress(
   network: RawNetwork,
   subnetRange: string,
   servers: RawServer[],

@@ -26,6 +26,10 @@ export type RawRecordSet =
   CloudResponse<"/zones/{id_or_name}/rrsets">["rrsets"][number];
 export type RawStorageBox =
   StorageBoxResponse<"/storage_boxes">["storage_boxes"][number];
+export type RawStorageBoxSubaccount =
+  StorageBoxResponse<"/storage_boxes/{id}/subaccounts">["subaccounts"][number];
+export type RawStorageBoxSnapshot =
+  StorageBoxResponse<"/storage_boxes/{id}/snapshots">["snapshots"][number];
 
 export interface FakeState {
   servers: RawServer[];
@@ -43,6 +47,8 @@ export interface FakeState {
   zones: RawZone[];
   rrsets: RawRecordSet[];
   storageBoxes: RawStorageBox[];
+  storageBoxSubaccounts: RawStorageBoxSubaccount[];
+  storageBoxSnapshots: RawStorageBoxSnapshot[];
 }
 
 interface FakeAction {
@@ -155,6 +161,8 @@ function emptyState(): FakeState {
     zones: [],
     rrsets: [],
     storageBoxes: [],
+    storageBoxSubaccounts: [],
+    storageBoxSnapshots: [],
   };
 }
 
