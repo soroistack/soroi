@@ -59,6 +59,8 @@ src/
 
 ## Data flow
 
+- Subscriptions get the workspace from tRPC `connectionParams.workspaceId`, because EventSource cannot send headers. Queries and mutations use the `x-orbit-workspace` header. `setRequestWorkspace()` sets both.
+
 - tRPC v11 inside TanStack Start. A route `loader` calls `ensureQueryData`. The component reads with `useSuspenseQuery`.
 - No loading placeholders for page data. Shimmer is allowed only for client-only live data (metrics streams, action progress).
 - Procedures: `publicProcedure` → `protectedProcedure` → `workspaceProcedure` (tenant reads) or `operatorCan("<resource>.<ability>")` (operator console, `features/admin/server/operator-procedure.ts`). Every tenant query filters by `ctx.workspace.id`.
@@ -92,6 +94,7 @@ src/
 ## Cloud resources
 
 - Create every Hetzner resource with `toHetznerName` and `workspaceLabels`, then record it with `recordResource` in the same operation `execute` (`features/cloud-resources/server/service.ts`). Copy the pattern from `features/ssh-keys`.
+- Feature routers get `plan` and `confirm` from `createPlanProcedures(planInput, OPERATIONS)` (`features/operations/server/plan-procedures.ts`). Never copy refusal mapping or unwrap code. The UI uses `usePlannedChange(trpc.<feature>, …)` and `PlanConfirmDialog` from `features/operations/components`. Destructive plans ask the person to type `plan.subject.label`, so give every plan a meaningful subject label.
 - Reads go through `getResource` / `listResources`. Never decide ownership from Hetzner labels or names.
 - Every server gets the system egress firewall from `ensureSystemFirewall`. Tenant firewall rules must pass `validateTenantOutboundRules` (no outbound TCP 25 or 465).
 - Live progress uses tRPC subscriptions (`async function*` with `tracked`) and `ActionProgress`. Do not poll with queries.
@@ -100,6 +103,9 @@ src/
 
 - Operations whose Hetzner actions take seconds (volumes, networks, firewalls, IPs) call `finishActions` (track, wait, fail on error), then refresh the mirror rows of every resource the action touched, the server included. Operations whose actions take minutes (snapshots, rebuild) track the action and let the mirror catch up.
 - A tenant operation that takes a `serverId` loads it with `getOwnedServer`: same workspace and same Hetzner project, else NOT_FOUND.
+- `finishActions`, `callHetzner`, `getOwnedServer`, `refreshServer` and `refreshServerLinks` live in `cloud-resources/server/hetzner-actions.ts`. Import them through the cloud-resources service. After a server is created, deleted or refreshed, call `refreshServerLinks`.
+- Once a resource exists in Hetzner, open its billing first. Mirror reads after that are best effort and only logged, so a failed read never loses usage.
+- A server created without firewalls gets the workspace's "default" firewall (SSH 22 and ICMP in) from `ensureDefaultFirewall`. Any applied firewall makes Hetzner drop other inbound traffic. Tenants get at most 4 firewalls per server, because the egress guard takes the fifth.
 - Server type changes require the server to be off. Orbit never cuts power implicitly. Never store or return a root password: `server.create` requires an SSH key.
 - After a plan's Hetzner actions settle, the UI calls `servers.refresh`. Server metrics go through the servers service caches only.
 - Backups belong to the workspace that owns their `bound_to` server. The snapshot sync job records them.
@@ -124,6 +130,28 @@ src/
 - `/mcp` accepts Bearer tokens only, never cookies. A token is valid only with an active grant and current workspace membership.
 - MCP runs only plans that its own grant created and a person approved (`execute_approved_plan`). Approve and reject stay in the UI.
 - OAuth clients start at `/oauth/authorize`, which forces the consent page. Do not send clients to the plugin's authorize endpoint directly.
+
+## Edge services
+
+- Zone names are unique across Orbit (`dns_zone.name`). Never host Orbit's own domains (`RESERVED_DOMAINS` in `features/dns/dns.ts`).
+- Load balancer targets are servers only. Label-selector and IP targets would reach other workspaces.
+- An uploaded certificate's private key passes only through the in-request stash (`features/certificates/server/private-key-stash.ts`). Orbit never stores it, not even encrypted.
+- Generated passwords (Storage Boxes, database credentials) are stored encrypted and revealed once, then deleted. They never appear in operation input, results or audit events. The reveal is the only decrypt outside `providers/`.
+- Storage Box actions are waited on directly. The action poller follows Cloud actions only.
+
+## Managed databases
+
+- Resources that make up a managed database (server, firewall, volume, primary IPs) carry `cloud_resource.managed_by = "database:<id>"`. Tenant lists hide them (`withoutManaged`), and `getResource` refuses them unless the caller passes `includeManaged: true`. Only `features/databases` passes it.
+- The on-server agent dials out to Orbit only. It runs an allowlist of typed commands from `features/databases/agent-protocol.ts` with argument arrays, never a shell string. Keep the protocol file free of server-only imports: the agent imports it.
+- Restores always create a new database server. Never restore in place.
+- Integration tests (`pnpm test:integration`) need Docker. They use Orbit's own config renderers, never hand-written config.
+
+## Assistant
+
+- The assistant uses the MCP tool registry with an `assistant` actor. It never approves: plans that need approval become approval cards the person clicks.
+- An operation may set `toolName` to choose its MCP and assistant tool name. Otherwise the name is the operation name with dots as underscores.
+- Tool output is untrusted data: it is wrapped and cut before the model sees it. Never log prompt or reply content.
+- The fake model works only with `APP_ENV=development` and `ASSISTANT_FAKE_MODEL=1`.
 
 ## Hetzner
 

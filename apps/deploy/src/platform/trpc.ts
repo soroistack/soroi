@@ -5,12 +5,25 @@ import { auth } from "~/features/accounts/server/auth";
 import { isOperator } from "~/features/accounts/server/operators";
 import { resolveWorkspace } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
+import {
+  WORKSPACE_CONNECTION_PARAM,
+  WORKSPACE_HEADER,
+} from "~/platform/workspace-request";
 
-export const WORKSPACE_HEADER = "x-orbit-workspace";
+export {
+  WORKSPACE_CONNECTION_PARAM,
+  WORKSPACE_HEADER,
+} from "~/platform/workspace-request";
 
-export const createTRPCContext = async ({ headers }: { headers: Headers }) => {
+export const createTRPCContext = async ({
+  headers,
+  connectionParams = null,
+}: {
+  headers: Headers;
+  connectionParams?: Record<string, string | undefined> | null;
+}) => {
   const session = await auth.api.getSession({ headers });
-  return { db, session, headers };
+  return { db, session, headers, connectionParams };
 };
 
 export type TRPCContext = Awaited<ReturnType<typeof createTRPCContext>>;
@@ -50,12 +63,13 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
 
 // Resolves the workspace the request acts on. Every tenant query must go through this procedure.
 export const workspaceProcedure = protectedProcedure.use(
-  async ({ ctx, next }) => {
-    const membership = await resolveWorkspace(
-      ctx.db,
-      ctx.user.id,
-      ctx.headers.get(WORKSPACE_HEADER),
-    );
+  async ({ ctx, type, next }) => {
+    const requested =
+      ctx.headers.get(WORKSPACE_HEADER) ??
+      (type === "subscription"
+        ? (ctx.connectionParams?.[WORKSPACE_CONNECTION_PARAM] ?? null)
+        : null);
+    const membership = await resolveWorkspace(ctx.db, ctx.user.id, requested);
     if (!membership) {
       throw new TRPCError({
         code: "FORBIDDEN",

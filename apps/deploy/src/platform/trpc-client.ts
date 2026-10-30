@@ -12,6 +12,17 @@ import { createTRPCContext } from "@trpc/tanstack-react-query";
 import SuperJSON from "superjson";
 import { getBaseUrl } from "~/platform/base-url";
 import { env } from "~/platform/env";
+import {
+  WORKSPACE_CONNECTION_PARAM,
+  WORKSPACE_HEADER,
+} from "~/platform/workspace-request";
+
+// The workspace the browser acts on. Null uses the user's default workspace.
+let requestWorkspaceId: string | null = null;
+
+export function setRequestWorkspace(workspaceId: string | null) {
+  requestWorkspaceId = workspaceId;
+}
 
 const getIncomingHeaders = createIsomorphicFn()
   .client(() => new Headers())
@@ -32,6 +43,11 @@ export const trpcClient = createTRPCClient<AppRouter>({
         transformer: SuperJSON,
         url: `${getBaseUrl()}/api/trpc`,
         eventSourceOptions: { withCredentials: true },
+        // EventSource cannot send headers, so the workspace goes in the URL.
+        connectionParams: () =>
+          requestWorkspaceId
+            ? { [WORKSPACE_CONNECTION_PARAM]: requestWorkspaceId }
+            : null,
       }),
       false: httpBatchLink({
         transformer: SuperJSON,
@@ -41,6 +57,9 @@ export const trpcClient = createTRPCClient<AppRouter>({
           headers.set("x-trpc-source", "orbit-web");
           const cookie = getIncomingHeaders().get("cookie");
           if (cookie) headers.set("cookie", cookie);
+          if (requestWorkspaceId) {
+            headers.set(WORKSPACE_HEADER, requestWorkspaceId);
+          }
           return headers;
         },
       }),

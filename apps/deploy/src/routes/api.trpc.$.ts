@@ -8,7 +8,11 @@ const handler = (req: Request) =>
     endpoint: "/api/trpc",
     router: appRouter,
     req,
-    createContext: () => createTRPCContext({ headers: req.headers }),
+    createContext: ({ info }) =>
+      createTRPCContext({
+        headers: req.headers,
+        connectionParams: info.connectionParams,
+      }),
     onError({ error, path }) {
       if (error.code === "INTERNAL_SERVER_ERROR") {
         console.error(`tRPC error on '${path}'`, error);

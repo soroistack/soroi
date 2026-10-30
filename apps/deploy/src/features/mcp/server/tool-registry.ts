@@ -2,8 +2,12 @@ import type { McpTool } from "~/features/mcp/server/define-mcp-tool";
 import type { McpScope } from "~/features/operations/operations";
 import type { OperationDefinition } from "~/features/operations/server/define-operation";
 import type { OperationRegistry } from "~/features/operations/server/registry";
+import { certificateTools } from "~/features/certificates/server/mcp-tools";
+import { databaseTools } from "~/features/databases/server/mcp-tools";
+import { dnsTools } from "~/features/dns/server/mcp-tools";
 import { firewallTools } from "~/features/firewalls/server/mcp-tools";
 import { ipTools } from "~/features/ips/server/mcp-tools";
+import { loadBalancerTools } from "~/features/load-balancers/server/mcp-tools";
 import { coreTools } from "~/features/mcp/server/core-tools";
 import { operationToolOutput } from "~/features/mcp/server/tool-results";
 import { networkTools } from "~/features/networks/server/mcp-tools";
@@ -11,6 +15,7 @@ import { runOperation } from "~/features/operations/server/service";
 import { placementGroupTools } from "~/features/placement-groups/server/mcp-tools";
 import { serverTools } from "~/features/servers/server/mcp-tools";
 import { snapshotTools } from "~/features/snapshots/server/mcp-tools";
+import { storageBoxTools } from "~/features/storage-boxes/server/mcp-tools";
 import { volumeTools } from "~/features/volumes/server/mcp-tools";
 
 // Hand-written tools. Each feature adds its read tools here, like operations in the operations registry.
@@ -23,6 +28,11 @@ export const registeredTools: McpTool[] = [
   ...networkTools,
   ...firewallTools,
   ...ipTools,
+  ...databaseTools,
+  ...dnsTools,
+  ...loadBalancerTools,
+  ...certificateTools,
+  ...storageBoxTools,
 ];
 
 // "workspace.rename" becomes "workspace_rename".
@@ -32,6 +42,12 @@ export function operationToolName(operationName: string) {
     .replace(/[^a-zA-Z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .toLowerCase();
+}
+
+export function toolNameOf(
+  operation: Pick<OperationDefinition, "name" | "toolName">,
+) {
+  return operation.toolName ?? operationToolName(operation.name);
 }
 
 function operationTitle(operationName: string) {
@@ -44,7 +60,7 @@ const APPROVAL_NOTE =
 
 export function operationTool(operation: OperationDefinition): McpTool {
   return {
-    name: operationToolName(operation.name),
+    name: toolNameOf(operation),
     title: operationTitle(operation.name),
     description: `${operation.description} ${APPROVAL_NOTE}`,
     access: "write",

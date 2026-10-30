@@ -62,6 +62,42 @@ const serverEnvSchema = z.object({
   DEFAULT_SPEND_CAP_CENTS: optionalNumber.pipe(
     z.number().int().min(0).default(5000),
   ),
+  // Empty disables the in-app assistant. The panel then shows "not configured".
+  ANTHROPIC_API_KEY: z.string().default(""),
+  ASSISTANT_MODEL: z.string().default("claude-sonnet-5-5"),
+  // Claude API cost per workspace and calendar month, in US cents.
+  ASSISTANT_MONTHLY_BUDGET_CENTS: optionalNumber.pipe(
+    z.number().int().min(0).default(500),
+  ),
+  // "1" uses a scripted demo model instead of Claude. Only when APP_ENV is development.
+  ASSISTANT_FAKE_MODEL: z.string().default(""),
+  // Managed database backups. Object Storage buckets and keys are made in the Hetzner Console only.
+  // The keys cover the whole backups project. Each database also gets its own repository cipher pass.
+  BACKUP_S3_ACCESS_KEY: z.string().default(""),
+  BACKUP_S3_SECRET_KEY: z.string().default(""),
+  // JSON map of location to bucket, e.g. {"fsn1":"orbit-backups-fsn1"}. Databases are offered only there.
+  BACKUP_S3_BUCKETS: z
+    .string()
+    .default("{}")
+    .transform((value, ctx) => {
+      try {
+        return JSON.parse(value || "{}") as unknown;
+      } catch {
+        ctx.addIssue({
+          code: "custom",
+          message: "BACKUP_S3_BUCKETS is not JSON.",
+        });
+        return z.NEVER;
+      }
+    })
+    .pipe(z.record(z.string(), z.string().min(3))),
+  BACKUP_S3_ENDPOINT_TEMPLATE: z
+    .string()
+    .default("https://{location}.your-objectstorage.com"),
+  // "path" for MinIO in development. Hetzner Object Storage uses "host".
+  BACKUP_S3_URI_STYLE: z.enum(["host", "path"]).default("host"),
+  // Path of the compiled database agent that /api/agent/binary serves.
+  AGENT_BINARY_PATH: z.string().default("agent/dist/orbit-agent"),
 });
 
 type ClientEnv = z.infer<typeof clientEnvSchema>;

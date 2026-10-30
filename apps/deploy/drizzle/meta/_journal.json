@@ -15,6 +15,13 @@
       "when": 1793300900270,
       "tag": "0001_handy_ego",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793323312952,
+      "tag": "0002_rapid_rhodey",
+      "breakpoints": true
     }
   ]
 }

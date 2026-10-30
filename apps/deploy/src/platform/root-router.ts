@@ -1,8 +1,13 @@
 import { adminRouter } from "~/features/admin/server/router";
+import { assistantRouter } from "~/features/assistant/server/router";
 import { auditRouter } from "~/features/audit/server/router";
 import { billingRouter } from "~/features/billing/server/router";
+import { certificatesRouter } from "~/features/certificates/server/router";
+import { databasesRouter } from "~/features/databases/server/router";
+import { dnsRouter } from "~/features/dns/server/router";
 import { firewallsRouter } from "~/features/firewalls/server/router";
 import { ipsRouter } from "~/features/ips/server/router";
+import { loadBalancersRouter } from "~/features/load-balancers/server/router";
 import { locationsRouter } from "~/features/locations/server/router";
 import { mcpRouter } from "~/features/mcp/server/router";
 import { networksRouter } from "~/features/networks/server/router";
@@ -11,6 +16,7 @@ import { placementGroupsRouter } from "~/features/placement-groups/server/router
 import { serversRouter } from "~/features/servers/server/router";
 import { snapshotsRouter } from "~/features/snapshots/server/router";
 import { sshKeysRouter } from "~/features/ssh-keys/server/router";
+import { storageBoxesRouter } from "~/features/storage-boxes/server/router";
 import { volumesRouter } from "~/features/volumes/server/router";
 import { workspacesRouter } from "~/features/workspaces/server/router";
 import { createTRPCRouter } from "~/platform/trpc";
@@ -18,10 +24,15 @@ import { createTRPCRouter } from "~/platform/trpc";
 // Merges the feature routers. Nothing else belongs here.
 export const appRouter = createTRPCRouter({
   admin: adminRouter,
+  assistant: assistantRouter,
   audit: auditRouter,
   billing: billingRouter,
+  certificates: certificatesRouter,
+  dns: dnsRouter,
+  databases: databasesRouter,
   firewalls: firewallsRouter,
   ips: ipsRouter,
+  loadBalancers: loadBalancersRouter,
   locations: locationsRouter,
   mcp: mcpRouter,
   networks: networksRouter,
@@ -30,6 +41,7 @@ export const appRouter = createTRPCRouter({
   servers: serversRouter,
   snapshots: snapshotsRouter,
   sshKeys: sshKeysRouter,
+  storageBoxes: storageBoxesRouter,
   volumes: volumesRouter,
   workspaces: workspacesRouter,
 });

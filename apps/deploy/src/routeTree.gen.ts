@@ -23,6 +23,7 @@ import { Route as AppAdminRouteImport } from './routes/_app.admin'
 import { Route as AppAgentsRouteImport } from './routes/_app.agents'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppBillingRouteImport } from './routes/_app.billing'
+import { Route as AppCertificatesRouteImport } from './routes/_app.certificates'
 import { Route as AppIpsRouteImport } from './routes/_app.ips'
 import { Route as AppPlacementGroupsRouteImport } from './routes/_app.placement-groups'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
@@ -33,15 +34,26 @@ import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
 import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
 import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
+import { Route as AppDnsIndexRouteImport } from './routes/_app.dns.index'
+import { Route as AppDnsZoneIdRouteImport } from './routes/_app.dns.$zoneId'
 import { Route as AppFirewallsIndexRouteImport } from './routes/_app.firewalls.index'
 import { Route as AppFirewallsFirewallIdRouteImport } from './routes/_app.firewalls.$firewallId'
+import { Route as AppLoadBalancersIndexRouteImport } from './routes/_app.load-balancers.index'
+import { Route as AppLoadBalancersLoadBalancerIdRouteImport } from './routes/_app.load-balancers.$loadBalancerId'
 import { Route as AppNetworksIndexRouteImport } from './routes/_app.networks.index'
 import { Route as AppNetworksNetworkIdRouteImport } from './routes/_app.networks.$networkId'
 import { Route as AppServersIndexRouteImport } from './routes/_app.servers.index'
 import { Route as AppServersServerIdRouteImport } from './routes/_app.servers.$serverId'
 import { Route as AppServersNewRouteImport } from './routes/_app.servers.new'
+import { Route as AppStorageBoxesIndexRouteImport } from './routes/_app.storage-boxes.index'
+import { Route as AppStorageBoxesStorageBoxIdRouteImport } from './routes/_app.storage-boxes.$storageBoxId'
 import { Route as AppVolumesIndexRouteImport } from './routes/_app.volumes.index'
 import { Route as AppVolumesVolumeIdRouteImport } from './routes/_app.volumes.$volumeId'
+import { Route as ApiAgentBinaryRouteImport } from './routes/api.agent.binary'
+import { Route as ApiAgentBootstrapRouteImport } from './routes/api.agent.bootstrap'
+import { Route as ApiAgentPollRouteImport } from './routes/api.agent.poll'
+import { Route as ApiAgentResultRouteImport } from './routes/api.agent.result'
+import { Route as ApiAssistantChatRouteImport } from './routes/api.assistant.chat'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api.stripe.webhook'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
@@ -122,6 +134,11 @@ const AppBillingRoute = AppBillingRouteImport.update({
   path: '/billing',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCertificatesRoute = AppCertificatesRouteImport.update({
+  id: '/certificates',
+  path: '/certificates',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppIpsRoute = AppIpsRouteImport.update({
   id: '/ips',
   path: '/ips',
@@ -172,6 +189,16 @@ const AppApprovalsPlanIdRoute = AppApprovalsPlanIdRouteImport.update({
   path: '/approvals/$planId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDnsIndexRoute = AppDnsIndexRouteImport.update({
+  id: '/dns/',
+  path: '/dns/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDnsZoneIdRoute = AppDnsZoneIdRouteImport.update({
+  id: '/dns/$zoneId',
+  path: '/dns/$zoneId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFirewallsIndexRoute = AppFirewallsIndexRouteImport.update({
   id: '/firewalls/',
   path: '/firewalls/',
@@ -182,6 +209,17 @@ const AppFirewallsFirewallIdRoute = AppFirewallsFirewallIdRouteImport.update({
   path: '/firewalls/$firewallId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLoadBalancersIndexRoute = AppLoadBalancersIndexRouteImport.update({
+  id: '/load-balancers/',
+  path: '/load-balancers/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLoadBalancersLoadBalancerIdRoute =
+  AppLoadBalancersLoadBalancerIdRouteImport.update({
+    id: '/load-balancers/$loadBalancerId',
+    path: '/load-balancers/$loadBalancerId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppNetworksIndexRoute = AppNetworksIndexRouteImport.update({
   id: '/networks/',
   path: '/networks/',
@@ -207,6 +245,17 @@ const AppServersNewRoute = AppServersNewRouteImport.update({
   path: '/servers/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStorageBoxesIndexRoute = AppStorageBoxesIndexRouteImport.update({
+  id: '/storage-boxes/',
+  path: '/storage-boxes/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStorageBoxesStorageBoxIdRoute =
+  AppStorageBoxesStorageBoxIdRouteImport.update({
+    id: '/storage-boxes/$storageBoxId',
+    path: '/storage-boxes/$storageBoxId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppVolumesIndexRoute = AppVolumesIndexRouteImport.update({
   id: '/volumes/',
   path: '/volumes/',
@@ -216,6 +265,31 @@ const AppVolumesVolumeIdRoute = AppVolumesVolumeIdRouteImport.update({
   id: '/volumes/$volumeId',
   path: '/volumes/$volumeId',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiAgentBinaryRoute = ApiAgentBinaryRouteImport.update({
+  id: '/api/agent/binary',
+  path: '/api/agent/binary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentBootstrapRoute = ApiAgentBootstrapRouteImport.update({
+  id: '/api/agent/bootstrap',
+  path: '/api/agent/bootstrap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentPollRoute = ApiAgentPollRouteImport.update({
+  id: '/api/agent/poll',
+  path: '/api/agent/poll',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentResultRoute = ApiAgentResultRouteImport.update({
+  id: '/api/agent/result',
+  path: '/api/agent/result',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAssistantChatRoute = ApiAssistantChatRouteImport.update({
+  id: '/api/assistant/chat',
+  path: '/api/assistant/chat',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -274,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
   '/billing': typeof AppBillingRoute
+  '/certificates': typeof AppCertificatesRoute
   '/ips': typeof AppIpsRoute
   '/placement-groups': typeof AppPlacementGroupsRoute
   '/settings': typeof AppSettingsRoute
@@ -282,19 +357,30 @@ export interface FileRoutesByFullPath {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/dns/$zoneId': typeof AppDnsZoneIdRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
+  '/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
   '/networks/$networkId': typeof AppNetworksNetworkIdRoute
   '/servers/$serverId': typeof AppServersServerIdRoute
   '/servers/new': typeof AppServersNewRoute
+  '/storage-boxes/$storageBoxId': typeof AppStorageBoxesStorageBoxIdRoute
   '/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
+  '/api/agent/binary': typeof ApiAgentBinaryRoute
+  '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
+  '/api/agent/poll': typeof ApiAgentPollRoute
+  '/api/agent/result': typeof ApiAgentResultRoute
+  '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin/': typeof AppAdminIndexRoute
   '/approvals/': typeof AppApprovalsIndexRoute
+  '/dns/': typeof AppDnsIndexRoute
   '/firewalls/': typeof AppFirewallsIndexRoute
+  '/load-balancers/': typeof AppLoadBalancersIndexRoute
   '/networks/': typeof AppNetworksIndexRoute
   '/servers/': typeof AppServersIndexRoute
+  '/storage-boxes/': typeof AppStorageBoxesIndexRoute
   '/volumes/': typeof AppVolumesIndexRoute
   '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AppAdminProjectsNewRoute
@@ -314,6 +400,7 @@ export interface FileRoutesByTo {
   '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
   '/billing': typeof AppBillingRoute
+  '/certificates': typeof AppCertificatesRoute
   '/ips': typeof AppIpsRoute
   '/placement-groups': typeof AppPlacementGroupsRoute
   '/settings': typeof AppSettingsRoute
@@ -323,19 +410,30 @@ export interface FileRoutesByTo {
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/dns/$zoneId': typeof AppDnsZoneIdRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
+  '/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
   '/networks/$networkId': typeof AppNetworksNetworkIdRoute
   '/servers/$serverId': typeof AppServersServerIdRoute
   '/servers/new': typeof AppServersNewRoute
+  '/storage-boxes/$storageBoxId': typeof AppStorageBoxesStorageBoxIdRoute
   '/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
+  '/api/agent/binary': typeof ApiAgentBinaryRoute
+  '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
+  '/api/agent/poll': typeof ApiAgentPollRoute
+  '/api/agent/result': typeof ApiAgentResultRoute
+  '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/admin': typeof AppAdminIndexRoute
   '/approvals': typeof AppApprovalsIndexRoute
+  '/dns': typeof AppDnsIndexRoute
   '/firewalls': typeof AppFirewallsIndexRoute
+  '/load-balancers': typeof AppLoadBalancersIndexRoute
   '/networks': typeof AppNetworksIndexRoute
   '/servers': typeof AppServersIndexRoute
+  '/storage-boxes': typeof AppStorageBoxesIndexRoute
   '/volumes': typeof AppVolumesIndexRoute
   '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AppAdminProjectsNewRoute
@@ -358,6 +456,7 @@ export interface FileRoutesById {
   '/_app/agents': typeof AppAgentsRoute
   '/_app/audit': typeof AppAuditRoute
   '/_app/billing': typeof AppBillingRoute
+  '/_app/certificates': typeof AppCertificatesRoute
   '/_app/ips': typeof AppIpsRoute
   '/_app/placement-groups': typeof AppPlacementGroupsRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -367,19 +466,30 @@ export interface FileRoutesById {
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/_app/dns/$zoneId': typeof AppDnsZoneIdRoute
   '/_app/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
+  '/_app/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
   '/_app/networks/$networkId': typeof AppNetworksNetworkIdRoute
   '/_app/servers/$serverId': typeof AppServersServerIdRoute
   '/_app/servers/new': typeof AppServersNewRoute
+  '/_app/storage-boxes/$storageBoxId': typeof AppStorageBoxesStorageBoxIdRoute
   '/_app/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
+  '/api/agent/binary': typeof ApiAgentBinaryRoute
+  '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
+  '/api/agent/poll': typeof ApiAgentPollRoute
+  '/api/agent/result': typeof ApiAgentResultRoute
+  '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/approvals/': typeof AppApprovalsIndexRoute
+  '/_app/dns/': typeof AppDnsIndexRoute
   '/_app/firewalls/': typeof AppFirewallsIndexRoute
+  '/_app/load-balancers/': typeof AppLoadBalancersIndexRoute
   '/_app/networks/': typeof AppNetworksIndexRoute
   '/_app/servers/': typeof AppServersIndexRoute
+  '/_app/storage-boxes/': typeof AppStorageBoxesIndexRoute
   '/_app/volumes/': typeof AppVolumesIndexRoute
   '/_app/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/_app/admin/projects/new': typeof AppAdminProjectsNewRoute
@@ -403,6 +513,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/audit'
     | '/billing'
+    | '/certificates'
     | '/ips'
     | '/placement-groups'
     | '/settings'
@@ -411,19 +522,30 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/approvals/$planId'
+    | '/dns/$zoneId'
     | '/firewalls/$firewallId'
+    | '/load-balancers/$loadBalancerId'
     | '/networks/$networkId'
     | '/servers/$serverId'
     | '/servers/new'
+    | '/storage-boxes/$storageBoxId'
     | '/volumes/$volumeId'
+    | '/api/agent/binary'
+    | '/api/agent/bootstrap'
+    | '/api/agent/poll'
+    | '/api/agent/result'
+    | '/api/assistant/chat'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/admin/'
     | '/approvals/'
+    | '/dns/'
     | '/firewalls/'
+    | '/load-balancers/'
     | '/networks/'
     | '/servers/'
+    | '/storage-boxes/'
     | '/volumes/'
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
@@ -443,6 +565,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/audit'
     | '/billing'
+    | '/certificates'
     | '/ips'
     | '/placement-groups'
     | '/settings'
@@ -452,19 +575,30 @@ export interface FileRouteTypes {
     | '/oauth/consent'
     | '/'
     | '/approvals/$planId'
+    | '/dns/$zoneId'
     | '/firewalls/$firewallId'
+    | '/load-balancers/$loadBalancerId'
     | '/networks/$networkId'
     | '/servers/$serverId'
     | '/servers/new'
+    | '/storage-boxes/$storageBoxId'
     | '/volumes/$volumeId'
+    | '/api/agent/binary'
+    | '/api/agent/bootstrap'
+    | '/api/agent/poll'
+    | '/api/agent/result'
+    | '/api/assistant/chat'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/admin'
     | '/approvals'
+    | '/dns'
     | '/firewalls'
+    | '/load-balancers'
     | '/networks'
     | '/servers'
+    | '/storage-boxes'
     | '/volumes'
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
@@ -486,6 +620,7 @@ export interface FileRouteTypes {
     | '/_app/agents'
     | '/_app/audit'
     | '/_app/billing'
+    | '/_app/certificates'
     | '/_app/ips'
     | '/_app/placement-groups'
     | '/_app/settings'
@@ -495,19 +630,30 @@ export interface FileRouteTypes {
     | '/oauth/consent'
     | '/_app/'
     | '/_app/approvals/$planId'
+    | '/_app/dns/$zoneId'
     | '/_app/firewalls/$firewallId'
+    | '/_app/load-balancers/$loadBalancerId'
     | '/_app/networks/$networkId'
     | '/_app/servers/$serverId'
     | '/_app/servers/new'
+    | '/_app/storage-boxes/$storageBoxId'
     | '/_app/volumes/$volumeId'
+    | '/api/agent/binary'
+    | '/api/agent/bootstrap'
+    | '/api/agent/poll'
+    | '/api/agent/result'
+    | '/api/assistant/chat'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/_app/admin/'
     | '/_app/approvals/'
+    | '/_app/dns/'
     | '/_app/firewalls/'
+    | '/_app/load-balancers/'
     | '/_app/networks/'
     | '/_app/servers/'
+    | '/_app/storage-boxes/'
     | '/_app/volumes/'
     | '/_app/admin/projects/$projectId'
     | '/_app/admin/projects/new'
@@ -528,6 +674,11 @@ export interface RootRouteChildren {
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   OauthConsentRoute: typeof OauthConsentRoute
+  ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
+  ApiAgentBootstrapRoute: typeof ApiAgentBootstrapRoute
+  ApiAgentPollRoute: typeof ApiAgentPollRoute
+  ApiAgentResultRoute: typeof ApiAgentResultRoute
+  ApiAssistantChatRoute: typeof ApiAssistantChatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
@@ -633,6 +784,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBillingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/certificates': {
+      id: '/_app/certificates'
+      path: '/certificates'
+      fullPath: '/certificates'
+      preLoaderRoute: typeof AppCertificatesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/ips': {
       id: '/_app/ips'
       path: '/ips'
@@ -703,6 +861,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppApprovalsPlanIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/dns/': {
+      id: '/_app/dns/'
+      path: '/dns'
+      fullPath: '/dns/'
+      preLoaderRoute: typeof AppDnsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dns/$zoneId': {
+      id: '/_app/dns/$zoneId'
+      path: '/dns/$zoneId'
+      fullPath: '/dns/$zoneId'
+      preLoaderRoute: typeof AppDnsZoneIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/firewalls/': {
       id: '/_app/firewalls/'
       path: '/firewalls'
@@ -715,6 +887,20 @@ declare module '@tanstack/react-router' {
       path: '/firewalls/$firewallId'
       fullPath: '/firewalls/$firewallId'
       preLoaderRoute: typeof AppFirewallsFirewallIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/load-balancers/': {
+      id: '/_app/load-balancers/'
+      path: '/load-balancers'
+      fullPath: '/load-balancers/'
+      preLoaderRoute: typeof AppLoadBalancersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/load-balancers/$loadBalancerId': {
+      id: '/_app/load-balancers/$loadBalancerId'
+      path: '/load-balancers/$loadBalancerId'
+      fullPath: '/load-balancers/$loadBalancerId'
+      preLoaderRoute: typeof AppLoadBalancersLoadBalancerIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/networks/': {
@@ -752,6 +938,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppServersNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/storage-boxes/': {
+      id: '/_app/storage-boxes/'
+      path: '/storage-boxes'
+      fullPath: '/storage-boxes/'
+      preLoaderRoute: typeof AppStorageBoxesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/storage-boxes/$storageBoxId': {
+      id: '/_app/storage-boxes/$storageBoxId'
+      path: '/storage-boxes/$storageBoxId'
+      fullPath: '/storage-boxes/$storageBoxId'
+      preLoaderRoute: typeof AppStorageBoxesStorageBoxIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/volumes/': {
       id: '/_app/volumes/'
       path: '/volumes'
@@ -765,6 +965,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/volumes/$volumeId'
       preLoaderRoute: typeof AppVolumesVolumeIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/agent/binary': {
+      id: '/api/agent/binary'
+      path: '/api/agent/binary'
+      fullPath: '/api/agent/binary'
+      preLoaderRoute: typeof ApiAgentBinaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent/bootstrap': {
+      id: '/api/agent/bootstrap'
+      path: '/api/agent/bootstrap'
+      fullPath: '/api/agent/bootstrap'
+      preLoaderRoute: typeof ApiAgentBootstrapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent/poll': {
+      id: '/api/agent/poll'
+      path: '/api/agent/poll'
+      fullPath: '/api/agent/poll'
+      preLoaderRoute: typeof ApiAgentPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent/result': {
+      id: '/api/agent/result'
+      path: '/api/agent/result'
+      fullPath: '/api/agent/result'
+      preLoaderRoute: typeof ApiAgentResultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/assistant/chat': {
+      id: '/api/assistant/chat'
+      path: '/api/assistant/chat'
+      fullPath: '/api/assistant/chat'
+      preLoaderRoute: typeof ApiAssistantChatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -852,6 +1087,7 @@ interface AppRouteChildren {
   AppAgentsRoute: typeof AppAgentsRoute
   AppAuditRoute: typeof AppAuditRoute
   AppBillingRoute: typeof AppBillingRoute
+  AppCertificatesRoute: typeof AppCertificatesRoute
   AppIpsRoute: typeof AppIpsRoute
   AppPlacementGroupsRoute: typeof AppPlacementGroupsRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -859,15 +1095,21 @@ interface AppRouteChildren {
   AppSshKeysRoute: typeof AppSshKeysRoute
   AppIndexRoute: typeof AppIndexRoute
   AppApprovalsPlanIdRoute: typeof AppApprovalsPlanIdRoute
+  AppDnsZoneIdRoute: typeof AppDnsZoneIdRoute
   AppFirewallsFirewallIdRoute: typeof AppFirewallsFirewallIdRoute
+  AppLoadBalancersLoadBalancerIdRoute: typeof AppLoadBalancersLoadBalancerIdRoute
   AppNetworksNetworkIdRoute: typeof AppNetworksNetworkIdRoute
   AppServersServerIdRoute: typeof AppServersServerIdRoute
   AppServersNewRoute: typeof AppServersNewRoute
+  AppStorageBoxesStorageBoxIdRoute: typeof AppStorageBoxesStorageBoxIdRoute
   AppVolumesVolumeIdRoute: typeof AppVolumesVolumeIdRoute
   AppApprovalsIndexRoute: typeof AppApprovalsIndexRoute
+  AppDnsIndexRoute: typeof AppDnsIndexRoute
   AppFirewallsIndexRoute: typeof AppFirewallsIndexRoute
+  AppLoadBalancersIndexRoute: typeof AppLoadBalancersIndexRoute
   AppNetworksIndexRoute: typeof AppNetworksIndexRoute
   AppServersIndexRoute: typeof AppServersIndexRoute
+  AppStorageBoxesIndexRoute: typeof AppStorageBoxesIndexRoute
   AppVolumesIndexRoute: typeof AppVolumesIndexRoute
 }
 
@@ -876,6 +1118,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAgentsRoute: AppAgentsRoute,
   AppAuditRoute: AppAuditRoute,
   AppBillingRoute: AppBillingRoute,
+  AppCertificatesRoute: AppCertificatesRoute,
   AppIpsRoute: AppIpsRoute,
   AppPlacementGroupsRoute: AppPlacementGroupsRoute,
   AppSettingsRoute: AppSettingsRoute,
@@ -883,15 +1126,21 @@ const AppRouteChildren: AppRouteChildren = {
   AppSshKeysRoute: AppSshKeysRoute,
   AppIndexRoute: AppIndexRoute,
   AppApprovalsPlanIdRoute: AppApprovalsPlanIdRoute,
+  AppDnsZoneIdRoute: AppDnsZoneIdRoute,
   AppFirewallsFirewallIdRoute: AppFirewallsFirewallIdRoute,
+  AppLoadBalancersLoadBalancerIdRoute: AppLoadBalancersLoadBalancerIdRoute,
   AppNetworksNetworkIdRoute: AppNetworksNetworkIdRoute,
   AppServersServerIdRoute: AppServersServerIdRoute,
   AppServersNewRoute: AppServersNewRoute,
+  AppStorageBoxesStorageBoxIdRoute: AppStorageBoxesStorageBoxIdRoute,
   AppVolumesVolumeIdRoute: AppVolumesVolumeIdRoute,
   AppApprovalsIndexRoute: AppApprovalsIndexRoute,
+  AppDnsIndexRoute: AppDnsIndexRoute,
   AppFirewallsIndexRoute: AppFirewallsIndexRoute,
+  AppLoadBalancersIndexRoute: AppLoadBalancersIndexRoute,
   AppNetworksIndexRoute: AppNetworksIndexRoute,
   AppServersIndexRoute: AppServersIndexRoute,
+  AppStorageBoxesIndexRoute: AppStorageBoxesIndexRoute,
   AppVolumesIndexRoute: AppVolumesIndexRoute,
 }
 
@@ -911,6 +1160,11 @@ const rootRouteChildren: RootRouteChildren = {
     DotwellKnownOauthProtectedResourceRoute,
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   OauthConsentRoute: OauthConsentRoute,
+  ApiAgentBinaryRoute: ApiAgentBinaryRoute,
+  ApiAgentBootstrapRoute: ApiAgentBootstrapRoute,
+  ApiAgentPollRoute: ApiAgentPollRoute,
+  ApiAgentResultRoute: ApiAgentResultRoute,
+  ApiAssistantChatRoute: ApiAssistantChatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,

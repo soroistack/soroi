@@ -9,7 +9,11 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+          include: [
+            "src/**/*.test.ts",
+            "src/**/*.test.tsx",
+            "agent/**/*.test.ts",
+          ],
           exclude: ["src/**/*.db.test.ts"],
           environment: "node",
         },
@@ -30,6 +34,8 @@ export default defineConfig({
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
           environment: "node",
+          // Each file starts its own containers. One at a time keeps memory use low.
+          fileParallelism: false,
           testTimeout: 300_000,
           hookTimeout: 300_000,
         },
