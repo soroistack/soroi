@@ -5,11 +5,21 @@ interface AssistantPanelState {
   open: boolean;
   // A question from ⌘K that the panel sends once it is open.
   pendingPrompt: string | null;
+  // Text for the composer that the person reviews and sends, e.g. the landing page prompt.
+  draftPrompt: string | null;
 }
 
-let state: AssistantPanelState = { open: false, pendingPrompt: null };
+let state: AssistantPanelState = {
+  open: false,
+  pendingPrompt: null,
+  draftPrompt: null,
+};
 const listeners = new Set<() => void>();
-const SERVER_STATE: AssistantPanelState = { open: false, pendingPrompt: null };
+const SERVER_STATE: AssistantPanelState = {
+  open: false,
+  pendingPrompt: null,
+  draftPrompt: null,
+};
 
 function update(next: Partial<AssistantPanelState>) {
   state = { ...state, ...next };
@@ -31,6 +41,18 @@ export function toggleAssistant() {
 
 export function askAssistant(prompt: string) {
   update({ open: true, pendingPrompt: prompt });
+}
+
+export function prefillAssistant(prompt: string) {
+  update({ open: true, draftPrompt: prompt });
+}
+
+export function readDraftPrompt() {
+  return state.draftPrompt;
+}
+
+export function clearDraftPrompt() {
+  if (state.draftPrompt !== null) update({ draftPrompt: null });
 }
 
 export function takePendingPrompt() {

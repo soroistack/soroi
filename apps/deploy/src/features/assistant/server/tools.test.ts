@@ -41,6 +41,8 @@ describe("assistant tools", () => {
   it("offers every operation as a write tool and the read tools", () => {
     const names = tools.map((tool) => tool.name);
     for (const operation of operationRegistry.values()) {
+      // A hand-written tool wraps it, e.g. set_app_env for app.set_env.
+      if (operation.hiddenFromTools) continue;
       const name = toolNameOf(operation);
       expect(names).toContain(name);
       expect(tools.find((tool) => tool.name === name)?.access).toBe("write");

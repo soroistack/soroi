@@ -4,7 +4,13 @@ import { authErrorMessage } from "~/features/accounts/auth-error-message";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 
-export function CheckEmailNotice({ email }: { email: string }) {
+export function CheckEmailNotice({
+  email,
+  callbackURL = "/verify-email",
+}: {
+  email: string;
+  callbackURL?: string;
+}) {
   const [state, setState] = useState<
     { kind: "idle" | "pending" | "sent" } | { kind: "error"; message: string }
   >({ kind: "idle" });
@@ -13,7 +19,7 @@ export function CheckEmailNotice({ email }: { email: string }) {
     setState({ kind: "pending" });
     const { error } = await authClient.sendVerificationEmail({
       email,
-      callbackURL: "/verify-email",
+      callbackURL,
     });
     setState(
       error

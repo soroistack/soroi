@@ -55,3 +55,20 @@ export function safeRedirectPath(value: string | undefined) {
     return "/";
   return value;
 }
+
+// Percent-encodes every character except letters, digits and "-._". better-auth accepts a
+// relative callbackURL only when its query has no other characters.
+export function encodeCallbackParam(value: string) {
+  return encodeURIComponent(value).replace(
+    /[!'()*~]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+}
+
+// Where the email confirmation link lands. It keeps `redirect`, so the next step survives the email round trip.
+export function verifyEmailCallback(redirect: string | undefined) {
+  const target = safeRedirectPath(redirect);
+  return target === "/"
+    ? "/verify-email"
+    : `/verify-email?redirect=${encodeCallbackParam(target)}`;
+}

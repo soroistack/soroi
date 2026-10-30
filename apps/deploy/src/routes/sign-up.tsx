@@ -1,4 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  redirectSearchSchema,
+  safeRedirectPath,
+} from "~/features/accounts/accounts";
 import { SignUpPanel } from "~/features/accounts/components/SignUpPanel";
 import {
   getSignInMethods,
@@ -7,14 +11,21 @@ import {
 
 export const Route = createFileRoute("/sign-up")({
   staticData: { shell: false },
+  validateSearch: redirectSearchSchema,
   head: () => ({ meta: [{ title: "Create account · Orbit" }] }),
-  beforeLoad: async () => {
-    await redirectSignedIn({ data: {} });
+  beforeLoad: async ({ search }) => {
+    await redirectSignedIn({ data: { redirect: search.redirect } });
   },
   loader: () => getSignInMethods(),
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  return <SignUpPanel methods={Route.useLoaderData()} />;
+  const { redirect } = Route.useSearch();
+  return (
+    <SignUpPanel
+      methods={Route.useLoaderData()}
+      redirect={safeRedirectPath(redirect)}
+    />
+  );
 }

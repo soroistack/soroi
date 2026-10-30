@@ -13,8 +13,11 @@ import { Input } from "~/ui/Input";
 
 // Calls onSignedUp with the email once better-auth has sent the confirmation link.
 export function SignUpForm({
+  callbackURL,
   onSignedUp,
 }: {
+  // Where the confirmation link lands, from verifyEmailCallback().
+  callbackURL: string;
   onSignedUp: (email: string) => void;
 }) {
   const [formError, setFormError] = useState<string | null>(null);
@@ -26,7 +29,7 @@ export function SignUpForm({
       setFormError(null);
       const { error } = await authClient.signUp.email({
         ...value,
-        callbackURL: "/verify-email",
+        callbackURL,
       });
       if (error) {
         setFormError(authErrorMessage(error));

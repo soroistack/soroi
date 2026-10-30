@@ -1,7 +1,11 @@
 import type { KeyboardEvent, RefObject } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUp, Square } from "lucide-react";
 import { MAX_PROMPT_LENGTH } from "~/features/assistant/assistant";
+import {
+  clearDraftPrompt,
+  readDraftPrompt,
+} from "~/features/assistant/assistant-store";
 import { IconButton } from "~/ui/IconButton";
 
 interface AssistantComposerProps {
@@ -19,8 +23,11 @@ export function AssistantComposer({
   onSend,
   onStop,
 }: AssistantComposerProps) {
-  const [draft, setDraft] = useState("");
+  // The panel mounts the composer when it opens, so a pre-filled prompt is read once here.
+  const [draft, setDraft] = useState(() => readDraftPrompt() ?? "");
   const canSend = !disabled && !streaming && draft.trim() !== "";
+
+  useEffect(() => clearDraftPrompt(), []);
 
   function submit() {
     if (!canSend) return;

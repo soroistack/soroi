@@ -36,7 +36,11 @@ function RouteComponent() {
       footer={
         <p>
           New to Orbit?{" "}
-          <Link to="/sign-up" className="text-fg hover:text-ion">
+          <Link
+            to="/sign-up"
+            search={{ redirect: redirect === "/" ? undefined : redirect }}
+            className="text-fg hover:text-ion"
+          >
             Create an account
           </Link>
         </p>
