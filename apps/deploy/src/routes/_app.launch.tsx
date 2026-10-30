@@ -20,6 +20,9 @@ export const Route = createFileRoute("/_app/launch")({
       context.queryClient.ensureQueryData(
         context.trpc.sshKeys.list.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.domains.contact.queryOptions(),
+      ),
     ]);
   },
   component: RouteComponent,

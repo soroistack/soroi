@@ -49,7 +49,12 @@ export function usePlannedChange<
   TExecuted extends ExecutedPlan,
 >(
   procedures: PlanProcedures<TInput, TError, TPlanned, TExecuted>,
-  options: { onExecuted?: (executed: ExecutedPlan) => void | Promise<void> },
+  options: {
+    onExecuted?: (executed: ExecutedPlan) => void | Promise<void>;
+    // Runs right before confirm, e.g. to authorize the card for a domain purchase (3-D Secure).
+    // A rejection keeps the dialog open and nothing runs.
+    beforeConfirm?: (plan: Plan) => Promise<void>;
+  },
 ) {
   const trpc = useTRPC();
   const plan = useMutation(procedures.plan.mutationOptions());
@@ -88,6 +93,7 @@ export function usePlannedChange<
     if (!planned) return;
     setRunning(true);
     try {
+      await options.beforeConfirm?.(planned);
       const result = await confirm.mutateAsync({ planId: planned.id });
       executed.current = true;
       await options.onExecuted?.(result);

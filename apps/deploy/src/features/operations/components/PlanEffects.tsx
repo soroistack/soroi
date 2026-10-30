@@ -30,9 +30,11 @@ export function PlanEffects({
                   {step.summary}
                 </span>
                 <span className="text-fg-muted font-mono text-xs tabular-nums">
-                  {step.paid
-                    ? `${formatCents(step.cost.monthlyCents)}/mo`
-                    : "Free"}
+                  {!step.paid
+                    ? "Free"
+                    : step.cost.oneOffCents
+                      ? `${formatCents(step.cost.oneOffCents)} now${step.cost.monthlyCents > 0 ? ` + ${formatCents(step.cost.monthlyCents)}/mo` : ""}`
+                      : `${formatCents(step.cost.monthlyCents)}/mo`}
                 </span>
               </div>
               <ul className="text-fg-muted flex list-disc flex-col gap-1 pl-4 text-[0.8125rem]">

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  formatMonthlyCents,
+  formatPlanCost,
   PENDING_REFETCH_MS,
 } from "~/features/approvals/approvals";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
@@ -86,7 +86,7 @@ export function ApprovalList() {
                       </div>
                     </div>
                     <span className="text-fg shrink-0 text-right font-mono text-sm tabular-nums">
-                      {formatMonthlyCents(plan.cost.monthlyCents)}
+                      {formatPlanCost(plan.cost)}
                     </span>
                     <ChevronRight
                       aria-hidden

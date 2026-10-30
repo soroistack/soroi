@@ -53,9 +53,18 @@ export interface QuotaDelta {
   loadBalancers?: number;
 }
 
+// One-off amounts (e.g. a domain's first year) are charged once when the plan runs.
 export interface PlanCost {
-  lines: { label: string; monthlyCents: number }[];
+  lines: { label: string; monthlyCents: number; oneOffCents?: number }[];
   monthlyCents: number;
+  oneOffCents?: number;
+}
+
+// What an MCP token's auto-approve cap counts: the monthly price plus any one-off charge.
+export function capCentsOf(
+  cost: Pick<PlanCost, "monthlyCents" | "oneOffCents">,
+) {
+  return cost.monthlyCents + (cost.oneOffCents ?? 0);
 }
 
 // What a plan acts on, e.g. { type: "server", id: "…", label: "web-1" }.

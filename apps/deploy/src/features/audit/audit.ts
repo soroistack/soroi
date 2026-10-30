@@ -41,6 +41,23 @@ export const AUDIT_EVENT_TYPES = [
   "app.registry_credentials_changed",
   "git.connected",
   "git.disconnected",
+  "domain.contact_saved",
+  "domain.charged",
+  "domain.charge_failed",
+  "domain.registered",
+  "domain.registration_failed",
+  "domain.refunded",
+  "domain.refund_failed",
+  "domain.renewed",
+  "domain.renewal_failed",
+  "domain.reminder_sent",
+  "domain.nameservers_failed",
+  "domain.suspended",
+  "domain.auth_code_revealed",
+  "domain.spend_cap_changed",
+  "domain.settings_changed",
+  "domain.registrar_event",
+  "registrar.balance_low",
 ] as const;
 
 // Cloud resource kinds are subjects too, so operations on them point at the resource.
@@ -52,6 +69,8 @@ export const AUDIT_SUBJECT_TYPES = [
   "database",
   "app",
   "git_connection",
+  "domain",
+  "registrar",
   ...CLOUD_RESOURCE_KINDS,
 ] as const;
 

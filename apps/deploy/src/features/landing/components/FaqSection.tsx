@@ -24,6 +24,11 @@ const QUESTIONS = [
       "Nothing is locked in. Your code stays in your Git repository, apps run as standard Docker containers, and your databases are plain Postgres that you can copy out with pg_dump at any time.",
   },
   {
+    question: "Can Orbit buy my domain?",
+    answer:
+      "Yes. Search for a name, see the price for the first year and for each renewal, and buy it in one step. Orbit registers it in your name, hosts its DNS and renews it every year until you turn that off. You can also use a domain you already own.",
+  },
+  {
     question: "How do backups work?",
     answer: `Servers get daily backups. Postgres databases get a continuous archive plus weekly full and daily backups, kept ${DEFAULT_BACKUP_RETENTION_DAYS} days. You can restore to any moment in that window. A restore creates a new database server and never overwrites the original.`,
   },

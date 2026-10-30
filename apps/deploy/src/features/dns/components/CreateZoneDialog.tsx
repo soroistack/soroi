@@ -62,10 +62,10 @@ export function CreateZoneDialog({
         trigger={
           <Button variant={variant}>
             <Plus />
-            Add domain
+            Add a domain you own
           </Button>
         }
-        title="Add domain"
+        title="Add a domain you own"
         description="Orbit hosts the DNS records of a domain you own. Free. Point the domain's nameservers to Orbit afterwards."
       >
         <form

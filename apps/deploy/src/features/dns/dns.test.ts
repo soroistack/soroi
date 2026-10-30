@@ -5,6 +5,7 @@ import {
   normalizeDomain,
   normalizeRecordValue,
   quoteTxt,
+  serversPointedAt,
   setRecordInput,
   unquoteTxt,
   zoneStatusOf,
@@ -162,5 +163,57 @@ describe("record set input", () => {
         values: ["192.0.2.1"],
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("servers a zone points at", () => {
+  const servers = [
+    { id: "fsn", ipv4: "203.0.113.21", ipv6: "2001:db8:21::/64" },
+    { id: "hel", ipv4: "203.0.113.22", ipv6: "2001:db8:22::/64" },
+    { id: "bare", ipv4: null, ipv6: null },
+  ];
+  const set = (type: string, ...values: string[]) => ({
+    type,
+    records: values.map((value) => ({ value })),
+  });
+
+  it("matches A records to IPv4 and AAAA records to the server's /64", () => {
+    expect(
+      serversPointedAt(
+        [set("A", "203.0.113.22"), set("AAAA", "2001:db8:21:0:0:0:0:1")],
+        servers,
+      ),
+    ).toEqual(["fsn", "hel"]);
+    expect(
+      serversPointedAt([set("AAAA", "2001:db8:21::abcd")], servers),
+    ).toEqual(["fsn"]);
+  });
+
+  it("puts the server with the most records first", () => {
+    expect(
+      serversPointedAt(
+        [
+          set("A", "203.0.113.21"),
+          set("A", "203.0.113.22"),
+          set("AAAA", "2001:db8:22::1"),
+        ],
+        servers,
+      ),
+    ).toEqual(["hel", "fsn"]);
+  });
+
+  it("ignores other record types and addresses outside the workspace", () => {
+    expect(
+      serversPointedAt(
+        [
+          set("CNAME", "203.0.113.21"),
+          set("TXT", "203.0.113.21"),
+          set("A", "198.51.100.7"),
+          set("AAAA", "2001:db8:99::1", "not-an-ip"),
+        ],
+        servers,
+      ),
+    ).toEqual([]);
+    expect(serversPointedAt([], servers)).toEqual([]);
   });
 });

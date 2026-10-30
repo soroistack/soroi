@@ -37,11 +37,12 @@ export function LaunchSummary({
           <div key={line.label} className="flex justify-between gap-4">
             <dt className="text-fg-muted">{line.label}</dt>
             <dd className="text-fg font-mono tabular-nums">
-              {line.monthlyCents === null
-                ? "—"
-                : line.monthlyCents === 0
-                  ? "Free"
-                  : formatCents(line.monthlyCents)}
+              {line.note ??
+                (line.monthlyCents === null
+                  ? "—"
+                  : line.monthlyCents === 0
+                    ? "Free"
+                    : formatCents(line.monthlyCents))}
             </dd>
           </div>
         ))}

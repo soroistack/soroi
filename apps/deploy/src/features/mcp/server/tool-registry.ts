@@ -6,6 +6,7 @@ import { appTools } from "~/features/apps/server/mcp-tools";
 import { certificateTools } from "~/features/certificates/server/mcp-tools";
 import { databaseTools } from "~/features/databases/server/mcp-tools";
 import { dnsTools } from "~/features/dns/server/mcp-tools";
+import { domainTools } from "~/features/domains/server/mcp-tools";
 import { firewallTools } from "~/features/firewalls/server/mcp-tools";
 import { ipTools } from "~/features/ips/server/mcp-tools";
 import { loadBalancerTools } from "~/features/load-balancers/server/mcp-tools";
@@ -31,6 +32,7 @@ export const registeredTools: McpTool[] = [
   ...ipTools,
   ...databaseTools,
   ...dnsTools,
+  ...domainTools,
   ...loadBalancerTools,
   ...certificateTools,
   ...storageBoxTools,

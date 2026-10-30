@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { DomainOperatorPanel } from "~/features/domains/components/DomainOperatorPanel";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
@@ -37,6 +38,7 @@ export function AdminOverview() {
           </GlassPanel>
         ))}
       </dl>
+      <DomainOperatorPanel />
     </div>
   );
 }

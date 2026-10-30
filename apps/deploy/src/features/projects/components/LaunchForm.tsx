@@ -6,6 +6,8 @@ import type { LaunchOptions } from "~/features/projects/server/service";
 import { useCallback } from "react";
 import { RepoPicker } from "~/features/apps/components/RepoPicker";
 import { formatCents } from "~/features/billing/format-money";
+import { DomainAvailability } from "~/features/domains/components/DomainAvailability";
+import { DomainContactDialog } from "~/features/domains/components/DomainContactDialog";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 import { ExtraToggle } from "~/features/projects/components/ExtraToggle";
 import {
@@ -121,19 +123,52 @@ export function LaunchForm({
         />
         <ExtraToggle
           title="Domain"
-          description="Point a domain you own at the server. Buying domains is coming."
+          description="Buy a new domain or use one you own. Orbit points it and www at the server."
           checked={state.domainOn}
           onCheckedChange={(domainOn) => set({ domainOn })}
           monthlyCents={0}
+          priceNote={state.domainMode === "buy" ? "Yearly" : undefined}
         >
-          <Field label="Domain name" error={errors.domain}>
-            <Input
-              mono
-              placeholder="example.com"
-              value={state.domain}
-              onChange={(event) => set({ domain: event.target.value })}
+          <div className="flex flex-col gap-3">
+            <ChoiceGroup
+              label="Domain"
+              id="launch-domain-mode"
+              value={state.domainMode}
+              onChange={(domainMode) => set({ domainMode })}
+              choices={[
+                {
+                  value: "buy",
+                  label: "Buy a new domain",
+                  detail: "Paid once now, renews yearly",
+                },
+                {
+                  value: "own",
+                  label: "Use one I own",
+                  detail: "You set the nameservers",
+                },
+              ]}
             />
-          </Field>
+            <Field label="Domain name" error={errors.domain}>
+              <Input
+                mono
+                placeholder={
+                  state.domainMode === "buy"
+                    ? "combobulator.app"
+                    : "example.com"
+                }
+                value={state.domain}
+                onChange={(event) => set({ domain: event.target.value })}
+              />
+            </Field>
+            {state.domainMode === "buy" ? (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <DomainAvailability domain={state.domain} />
+                <DomainContactDialog
+                  tlds={[state.domain.trim().split(".").at(-1) ?? ""]}
+                />
+              </div>
+            ) : null}
+          </div>
         </ExtraToggle>
         <ExtraToggle
           title="Deploy from a repo"

@@ -5,6 +5,7 @@ import {
   approvalPath,
   formatMonthlyCents,
 } from "~/features/approvals/approvals";
+import { formatCents } from "~/features/billing/format-money";
 
 export type RunOutcome = Awaited<ReturnType<typeof runOperation>>;
 
@@ -20,6 +21,8 @@ export function planForAgent(plan: Plan) {
     paid: plan.paid,
     monthlyCents: plan.cost.monthlyCents,
     monthlyCost: formatMonthlyCents(plan.cost.monthlyCents),
+    // Charged once when the plan runs, e.g. a domain's first year. Zero for most plans.
+    oneOffCents: plan.cost.oneOffCents ?? 0,
     costLines: plan.cost.lines,
     expiresAt: plan.expiresAt.toISOString(),
     createdAt: plan.createdAt.toISOString(),
@@ -44,6 +47,9 @@ function awaitingApproval(
       "Effects:",
       ...plan.effects.map((effect) => `- ${effect}`),
       `Monthly cost: ${formatMonthlyCents(plan.cost.monthlyCents)}`,
+      ...(plan.cost.oneOffCents
+        ? [`Charged once now: ${formatCents(plan.cost.oneOffCents)}`]
+        : []),
       `Ask the user to approve or reject it here: ${url}`,
       `The plan expires at ${plan.expiresAt.toISOString()}.`,
       `After the user approves, call get_plan_status with planId "${plan.id}". Orbit runs the plan when the user approves it in Orbit. If the status is "approved" but not "executed", call execute_approved_plan.`,

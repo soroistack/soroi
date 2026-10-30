@@ -342,3 +342,37 @@ export function zoneStatusOf(zone: {
 export function fullRecordName(name: string, zone: string) {
   return name === "@" ? zone : `${name}.${zone}`;
 }
+
+// The servers that a zone's A and AAAA records point at, most records first.
+// A server answers on its IPv4 and on any address in its IPv6 /64.
+export function serversPointedAt(
+  recordSets: readonly {
+    type: string;
+    records: readonly { value: string }[];
+  }[],
+  servers: readonly { id: string; ipv4: string | null; ipv6: string | null }[],
+) {
+  const prefixOf = (value: string) => {
+    const parsed = parseIpv6(value.split("/")[0] ?? "");
+    return parsed === null ? null : parsed >> 64n;
+  };
+  const hits = new Map<string, number>();
+  for (const set of recordSets) {
+    if (set.type !== "A" && set.type !== "AAAA") continue;
+    for (const { value } of set.records) {
+      const prefix = set.type === "AAAA" ? prefixOf(value) : null;
+      const server = servers.find((entry) =>
+        set.type === "A"
+          ? entry.ipv4 === value
+          : prefix !== null &&
+            entry.ipv6 !== null &&
+            prefixOf(entry.ipv6) === prefix,
+      );
+      if (server) hits.set(server.id, (hits.get(server.id) ?? 0) + 1);
+    }
+  }
+  return servers
+    .filter((server) => hits.has(server.id))
+    .sort((a, b) => (hits.get(b.id) ?? 0) - (hits.get(a.id) ?? 0))
+    .map((server) => server.id);
+}

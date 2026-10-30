@@ -69,6 +69,9 @@ export function launchOutcome(steps: readonly StepResult[]) {
         : {
             id: domainId,
             name: text(domain, "name") ?? "",
+            // Bought in Orbit: the nameservers are already set at the registrar.
+            purchased: field(domain, "purchased") === true,
+            emailVerification: field(domain, "emailVerification") === true,
             nameservers: Array.isArray(nameservers)
               ? nameservers.filter(
                   (entry): entry is string => typeof entry === "string",

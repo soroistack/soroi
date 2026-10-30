@@ -16,6 +16,18 @@ export function formatMonthlyCents(cents: number) {
   return cents === 0 ? "Free" : `${formatCents(cents)}/month`;
 }
 
+// A plan's price: monthly, plus any one-off charge such as a domain's first year.
+export function formatPlanCost(cost: {
+  monthlyCents: number;
+  oneOffCents?: number;
+}) {
+  if (!cost.oneOffCents) return formatMonthlyCents(cost.monthlyCents);
+  const once = `${formatCents(cost.oneOffCents)} now`;
+  return cost.monthlyCents > 0
+    ? `${once} + ${formatMonthlyCents(cost.monthlyCents)}`
+    : `${once}, once`;
+}
+
 export function approvalPath(planId: string) {
   return `/approvals/${planId}`;
 }

@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod/v4";
 import { user } from "~/features/accounts/server/auth-schema";
 import { AuditEvent } from "~/features/audit/server/schema";
+import { createFakeChargeGateway } from "~/features/billing/server/fake-charges";
 import {
   BillingPeriod,
   UsageInterval,
@@ -57,6 +58,7 @@ function fakeGateway() {
   const invoices: Parameters<StripeGateway["createInvoice"]>[0][] = [];
   let failNextInvoice = false;
   const gateway: StripeGateway = {
+    ...createFakeChargeGateway().gateway,
     createCustomer: ({ workspaceId }) =>
       Promise.resolve({ id: `cus_${workspaceId}` }),
     createSetupIntent: () => Promise.resolve({ clientSecret: "seti_secret" }),

@@ -19,6 +19,8 @@ export interface LaunchFormState {
   size: ProjectSize;
   database: boolean;
   domainOn: boolean;
+  // "buy": Orbit buys the domain first. "own": the person owns it and sets the nameservers.
+  domainMode: "buy" | "own";
   domain: string;
   storageOn: boolean;
   storageGb: string;
@@ -33,6 +35,7 @@ export const INITIAL_LAUNCH_FORM: LaunchFormState = {
   size: "small",
   database: true,
   domainOn: false,
+  domainMode: "buy",
   domain: "",
   storageOn: false,
   storageGb: String(STORAGE_SIZES_GB[1]),
@@ -90,6 +93,7 @@ export function toSetupInput(
     location: findLocation(location)?.code,
     database: state.database,
     domain: state.domainOn ? state.domain.trim() : undefined,
+    buyDomain: state.domainOn && state.domainMode === "buy",
     storageGb: state.storageOn ? Number(state.storageGb) : undefined,
     app: state.appOn
       ? { ...state.app, port: Number(state.appPort) }
@@ -108,14 +112,16 @@ export function launchPriceLines(
   const disk = location.storage.find(
     (entry) => String(entry.sizeGb) === state.storageGb,
   );
-  const lines: { label: string; monthlyCents: number | null }[] = [
-    {
-      label: server
-        ? `${PROJECT_SIZES[state.size].label} server with backups`
-        : `${PROJECT_SIZES[state.size].label} server`,
-      monthlyCents: server?.monthlyCents ?? null,
-    },
-  ];
+  // note replaces the price, e.g. for a domain priced once a year in the review.
+  const lines: { label: string; monthlyCents: number | null; note?: string }[] =
+    [
+      {
+        label: server
+          ? `${PROJECT_SIZES[state.size].label} server with backups`
+          : `${PROJECT_SIZES[state.size].label} server`,
+        monthlyCents: server?.monthlyCents ?? null,
+      },
+    ];
   if (state.database) {
     lines.push({
       label: "Postgres database",
@@ -128,7 +134,13 @@ export function launchPriceLines(
       monthlyCents: disk?.monthlyCents ?? null,
     });
   }
-  if (state.domainOn) lines.push({ label: "Domain", monthlyCents: 0 });
+  if (state.domainOn) {
+    lines.push(
+      state.domainMode === "buy"
+        ? { label: "Domain, first year", monthlyCents: 0, note: "In review" }
+        : { label: "Domain", monthlyCents: 0 },
+    );
+  }
   if (state.appOn) lines.push({ label: "App deploys", monthlyCents: 0 });
   return {
     lines,

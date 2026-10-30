@@ -62,7 +62,13 @@ export const setupProjectInput = z.object({
   domain: zoneNameSchema
     .optional()
     .describe(
-      "A domain the user owns, e.g. example.com. Orbit hosts its DNS and points it and www at the server. The user then sets the nameservers at the registrar.",
+      "A domain, e.g. example.com. Orbit hosts its DNS and points it and www at the server. Without buyDomain the user owns it and sets the nameservers at their registrar.",
+    ),
+  buyDomain: z
+    .boolean()
+    .default(false)
+    .describe(
+      "Buy the domain through Orbit first (paid once now, renews yearly, non-refundable). Check it with search_domains. The workspace's domain owner details must be saved in Orbit.",
     ),
   storageGb: z
     .number()

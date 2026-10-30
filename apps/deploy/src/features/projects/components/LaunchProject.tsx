@@ -1,6 +1,8 @@
 import type { LaunchFormState } from "~/features/projects/components/launch-form";
 import { useCallback, useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useDomainPayment } from "~/features/domains/components/use-domain-payment";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import {
   INITIAL_LAUNCH_FORM,
@@ -37,6 +39,7 @@ export function LaunchProject({
   );
   const [showErrors, setShowErrors] = useState(false);
   const [launchedPlanId, setLaunchedPlanId] = useState<string | null>(null);
+  const pay = useDomainPayment();
   const change = usePlannedChange(trpc.projects, {
     onExecuted: async () => {
       await queryClient.invalidateQueries({
@@ -44,6 +47,9 @@ export function LaunchProject({
       });
       await queryClient.invalidateQueries({
         queryKey: trpc.servers.list.queryKey(),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: trpc.domains.pathKey(),
       });
     },
   });
@@ -65,9 +71,21 @@ export function LaunchProject({
     });
   }
 
-  function launch() {
-    if (!change.planned) return;
-    setLaunchedPlanId(change.planned.id);
+  async function launch() {
+    const plan = change.planned;
+    if (!plan) return;
+    // A bought domain is paid first, with 3-D Secure if the bank asks. A declined card stays here.
+    try {
+      await pay(plan);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "The payment did not go through.",
+      );
+      return;
+    }
+    setLaunchedPlanId(plan.id);
     // A failure shows in the progress view and in a toast.
     change.run().catch(() => undefined);
   }
@@ -97,7 +115,7 @@ export function LaunchProject({
         <LaunchReview
           plan={change.planned}
           onBack={() => change.close()}
-          onLaunch={launch}
+          onLaunch={() => void launch()}
         />
       </GlassPanel>
     );

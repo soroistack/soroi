@@ -70,6 +70,13 @@ export {
   workspacesDueForPowerOff,
 } from "~/features/billing/server/unpaid-policy";
 export { getWorkspaceBilling } from "~/features/billing/server/workspace-billing";
+// One-off card charges, e.g. domain purchases. The domains feature calls these.
+export { chargeWorkspaceCard } from "~/features/billing/server/one-off-charges";
+export type { CardChargeOutcome } from "~/features/billing/server/one-off-charges";
+export type {
+  ChargeGateway,
+  ChargeResult,
+} from "~/features/billing/server/stripe";
 
 interface WorkspaceRef {
   id: string;

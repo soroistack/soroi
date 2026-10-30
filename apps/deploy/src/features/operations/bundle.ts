@@ -189,14 +189,20 @@ export interface PlanStep {
 export function sumCosts(
   steps: readonly { title: string; cost: PlanCost }[],
 ): PlanCost {
+  const oneOffCents = steps.reduce(
+    (sum, step) => sum + (step.cost.oneOffCents ?? 0),
+    0,
+  );
   return {
     lines: steps.flatMap((step) =>
       step.cost.lines.map((line) => ({
         label: `${step.title}: ${line.label}`,
         monthlyCents: line.monthlyCents,
+        ...(line.oneOffCents ? { oneOffCents: line.oneOffCents } : {}),
       })),
     ),
     monthlyCents: steps.reduce((sum, step) => sum + step.cost.monthlyCents, 0),
+    ...(oneOffCents > 0 ? { oneOffCents } : {}),
   };
 }
 

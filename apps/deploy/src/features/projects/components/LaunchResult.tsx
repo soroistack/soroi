@@ -94,10 +94,20 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               <ArrowRight />
             </Link>
           </div>
-          <p className="text-fg-muted text-[0.8125rem]">
-            Set these nameservers where you bought {domain.name}. The switch can
-            take a few hours.
-          </p>
+          {domain.purchased ? (
+            <p className="text-fg-muted text-[0.8125rem]">
+              Orbit registered {domain.name} in your name and pointed it at
+              these nameservers. It can take a few hours to resolve everywhere.
+              {domain.emailVerification
+                ? " Check your email to verify the domain within 15 days."
+                : ""}
+            </p>
+          ) : (
+            <p className="text-fg-muted text-[0.8125rem]">
+              Set these nameservers where you bought {domain.name}. The switch
+              can take a few hours.
+            </p>
+          )}
           <ul className="flex flex-col gap-1.5">
             {domain.nameservers.map((nameserver) => (
               <li

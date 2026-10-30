@@ -1,17 +1,24 @@
 import type { CloudDeps } from "~/features/cloud-resources/server/service";
+import type { ExecuteContext } from "~/features/operations/server/define-operation";
 import type { DbOrTx } from "~/platform/db";
 import type { CloudProvider } from "~/providers/hetzner/capabilities";
+import type { Clock } from "~/providers/hetzner/clock";
 import { TRPCError } from "@trpc/server";
 import { eq, inArray, or, sql } from "drizzle-orm";
 import {
   defaultCloudDeps,
+  explainHetznerError,
+  finishActions,
   getResource,
   getResourceProvider,
   listResources,
+  recordResource,
+  requireWorkspaceCloud,
   updateResourceData,
 } from "~/features/cloud-resources/server/service";
-import { zoneStatusOf } from "~/features/dns/dns";
+import { serversPointedAt, zoneStatusOf } from "~/features/dns/dns";
 import { DnsZone } from "~/features/dns/server/schema";
+import { hasHetznerCode } from "~/providers/hetzner/errors";
 
 export function zoneNotFound() {
   return new TRPCError({ code: "NOT_FOUND", message: "Zone not found." });
@@ -116,6 +123,28 @@ export async function listDnsZones(db: DbOrTx, workspaceId: string) {
   });
 }
 
+// The workspace's zones with the servers their A and AAAA records point at, for the orbit map.
+export async function listZoneTargets(
+  db: DbOrTx,
+  workspaceId: string,
+  servers: readonly { id: string; ipv4: string | null; ipv6: string | null }[],
+) {
+  const zones = await listResources(db, workspaceId, "zone");
+  const records = await recordSetsOf(
+    db,
+    zones.map((zone) => zone.id),
+  );
+  return zones.map((zone) => ({
+    id: zone.id,
+    name: zone.data.name,
+    status: zoneStatusOf(zone.data),
+    serverIds: serversPointedAt(
+      records.get(zone.id)?.recordSets ?? [],
+      servers,
+    ),
+  }));
+}
+
 // One zone with its records, plus the workspace's servers for the "point to server" shortcut.
 export async function getDnsZone(
   db: DbOrTx,
@@ -205,4 +234,115 @@ export async function readZoneRecordSets(db: DbOrTx, resourceId: string) {
     .from(DnsZone)
     .where(eq(DnsZone.resourceId, resourceId));
   return row?.recordSets ?? null;
+}
+
+export function zoneTaken(name: string) {
+  return new TRPCError({
+    code: "CONFLICT",
+    message: `Orbit cannot host ${name}: it or a domain around it is already a zone in Orbit.`,
+  });
+}
+
+// Refuses a domain that any workspace already hosts, or a parent or subdomain of one.
+export async function assertFreeDomain(db: DbOrTx, name: string) {
+  if (await findOverlappingZone(db, name)) throw zoneTaken(name);
+}
+
+// Creates a Hetzner DNS zone for the workspace and records it. Runs inside an operation's execute.
+export async function createHostedZone(
+  ctx: Pick<ExecuteContext, "db" | "workspace" | "trackActions">,
+  input: { name: string; ttl: number },
+  deps: CloudDeps & { clock?: Clock } = defaultCloudDeps,
+) {
+  const { db, workspace } = ctx;
+  await assertFreeDomain(db, input.name);
+  const cloud = await requireWorkspaceCloud(db, workspace, deps);
+  const existing = await cloud.provider.getZone(input.name);
+  if (existing) throw zoneTaken(input.name);
+  let created;
+  try {
+    created = await cloud.provider.createZone({
+      name: input.name,
+      ttl: input.ttl,
+      labels: cloud.labels,
+    });
+  } catch (error) {
+    if (hasHetznerCode(error, "uniqueness_error")) throw zoneTaken(input.name);
+    throw explainHetznerError(error, "Orbit could not create the zone.");
+  }
+  // Zones keep their real name. A prefix would change the domain.
+  const row = await recordResource(db, {
+    workspaceId: workspace.id,
+    projectId: cloud.projectId,
+    kind: "zone",
+    data: created.zone,
+    name: created.zone.name,
+  });
+  await claimZoneName(db, {
+    resourceId: row.id,
+    workspaceId: workspace.id,
+    name: created.zone.name,
+  });
+  const zoneTarget = {
+    projectId: cloud.projectId,
+    provider: cloud.provider,
+    clock: deps.clock,
+  };
+  await finishActions(ctx, zoneTarget, [created.action]);
+  await syncZone(db, cloud.provider, row);
+  return {
+    id: row.id,
+    name: created.zone.name,
+    nameservers: created.zone.nameservers.assigned,
+  };
+}
+
+// The workspace's own zone for this exact name, or null.
+export async function findWorkspaceZone(
+  db: DbOrTx,
+  workspaceId: string,
+  name: string,
+) {
+  const zones = await listResources(db, workspaceId, "zone");
+  const zone = zones.find((entry) => entry.data.name === name);
+  return zone
+    ? {
+        id: zone.id,
+        name: zone.data.name,
+        nameservers: zone.data.nameservers.assigned,
+      }
+    : null;
+}
+
+// Deletes every record set the workspace made in a zone. SOA and the zone's own NS records stay.
+// Operators use it to stop an abusive domain from resolving while its registration stays.
+export async function clearZoneRecords(
+  ctx: Pick<ExecuteContext, "db" | "workspace" | "trackActions">,
+  zoneId: string,
+  deps: CloudDeps & { clock?: Clock } = defaultCloudDeps,
+) {
+  const zone = await getOwnedZone(ctx.db, ctx.workspace.id, zoneId);
+  const provider = await getResourceProvider(ctx.db, zone, deps);
+  const hetznerId = Number(zone.hetznerId);
+  const sets = await provider.listRecordSets(hetznerId);
+  const removable = sets.filter(
+    (set) => set.type !== "SOA" && !(set.name === "@" && set.type === "NS"),
+  );
+  const actions = [];
+  for (const set of removable) {
+    actions.push(
+      await provider.deleteRecordSet({
+        zone: hetznerId,
+        name: set.name,
+        type: set.type,
+      }),
+    );
+  }
+  await finishActions(
+    ctx,
+    { projectId: zone.hetznerProjectId, provider, clock: deps.clock },
+    actions,
+  );
+  await syncZone(ctx.db, provider, zone);
+  return { zoneId: zone.id, removed: removable.length };
 }

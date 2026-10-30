@@ -29,7 +29,10 @@ export function LaunchReview({ plan, onBack, onLaunch }: LaunchReviewProps) {
           Back
         </Button>
         <Button variant="primary" size="lg" onClick={onLaunch}>
-          Launch for {formatCents(plan.cost.monthlyCents)}/mo
+          Launch for{" "}
+          {plan.cost.oneOffCents
+            ? `${formatCents(plan.cost.oneOffCents)} now + ${formatCents(plan.cost.monthlyCents)}/mo`
+            : `${formatCents(plan.cost.monthlyCents)}/mo`}
         </Button>
       </div>
     </div>

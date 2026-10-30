@@ -142,11 +142,11 @@ function startOfMonthUtc(now: Date) {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
 
-// Monthly cost of paid plans the token got without a person's approval this month.
+// Monthly plus one-off cost of paid plans the token got without a person's approval this month.
 async function autoApprovedSpendCents(db: DbOrTx, tokenId: string, now: Date) {
   const [row] = await db
     .select({
-      total: sql<number>`coalesce(sum((${OperationPlan.plan}->'cost'->>'monthlyCents')::integer), 0)::integer`,
+      total: sql<number>`coalesce(sum((${OperationPlan.plan}->'cost'->>'monthlyCents')::integer + coalesce((${OperationPlan.plan}->'cost'->>'oneOffCents')::integer, 0)), 0)::integer`,
     })
     .from(OperationPlan)
     .where(
@@ -501,6 +501,24 @@ export async function getPlan(
 ) {
   const row = await loadPlan(db, args.planId, args.workspaceId);
   return row ? { ...toPlan(row), result: row.result } : null;
+}
+
+// The stored plan with its inputs, for features that act on a plan before it runs
+// (e.g. domains authorize the card for the plan's purchase). Never send it to the client as is.
+export async function getStoredPlan(
+  db: DbOrTx,
+  args: { planId: string; workspaceId: string },
+) {
+  const row = await loadPlan(db, args.planId, args.workspaceId);
+  if (!row) return null;
+  return {
+    id: row.id,
+    operation: row.operation,
+    status: toPlan(row).status,
+    input: row.input,
+    draft: row.plan,
+    actor: row.actor,
+  };
 }
 
 export async function listPendingPlans(db: DbOrTx, workspaceId: string) {

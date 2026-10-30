@@ -7,7 +7,14 @@ import { Button } from "~/ui/Button";
 import { CopyButton } from "~/ui/CopyButton";
 import { GlassPanel } from "~/ui/GlassPanel";
 
-export function NameserverPanel({ zone }: { zone: ZoneDetailData }) {
+// boughtInOrbit: Orbit set the nameservers at the registrar itself, so there is nothing to do.
+export function NameserverPanel({
+  zone,
+  boughtInOrbit = false,
+}: {
+  zone: ZoneDetailData;
+  boughtInOrbit?: boolean;
+}) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const refresh = useMutation(
@@ -29,9 +36,11 @@ export function NameserverPanel({ zone }: { zone: ZoneDetailData }) {
             Nameservers
           </h2>
           <p className="text-fg-muted text-sm">
-            {pending
-              ? `Set these nameservers at the registrar of ${zone.name}. The records go live once the registrar points to them. This can take up to 48 hours.`
-              : `${zone.name} points to Orbit's nameservers. Record changes go live within minutes.`}
+            {pending && boughtInOrbit
+              ? `Orbit pointed ${zone.name} at these nameservers. The registry can take a few hours to publish them.`
+              : pending
+                ? `Set these nameservers at the registrar of ${zone.name}. The records go live once the registrar points to them. This can take up to 48 hours.`
+                : `${zone.name} points to Orbit's nameservers. Record changes go live within minutes.`}
           </p>
         </div>
         <Button

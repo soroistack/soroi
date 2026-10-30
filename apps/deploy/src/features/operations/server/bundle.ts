@@ -169,8 +169,12 @@ export async function planBundle(
         lines: stepDraft.cost.lines.map((line) => ({
           label: line.label,
           monthlyCents: line.monthlyCents,
+          ...(line.oneOffCents ? { oneOffCents: line.oneOffCents } : {}),
         })),
         monthlyCents: stepDraft.cost.monthlyCents,
+        ...(stepDraft.cost.oneOffCents
+          ? { oneOffCents: stepDraft.cost.oneOffCents }
+          : {}),
       },
       waitsFor,
       input,
@@ -207,7 +211,8 @@ function assertWithinApproval(step: StoredBundleStep, fresh: PlanDraft) {
   }
   if (
     (fresh.paid && !step.paid) ||
-    fresh.cost.monthlyCents > step.cost.monthlyCents
+    fresh.cost.monthlyCents > step.cost.monthlyCents ||
+    (fresh.cost.oneOffCents ?? 0) > (step.cost.oneOffCents ?? 0)
   ) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
@@ -269,6 +274,9 @@ export async function executeBundle(
         operation: step.operation,
         summary: step.summary,
         monthlyCents: step.cost.monthlyCents,
+        ...(step.cost.oneOffCents
+          ? { oneOffCents: step.cost.oneOffCents }
+          : {}),
       },
     };
     try {

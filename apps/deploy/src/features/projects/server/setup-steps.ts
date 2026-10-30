@@ -2,6 +2,7 @@ import type { z } from "zod/v4";
 import type { addDomainInput, createAppInput } from "~/features/apps/apps";
 import type { createDatabaseInput } from "~/features/databases/databases";
 import type { createZoneInput, setRecordInput } from "~/features/dns/dns";
+import type { purchaseDomainInput } from "~/features/domains/domains";
 import type { createNetworkInput } from "~/features/networks/networks";
 import type { BundleDraft } from "~/features/operations/server/bundle";
 import type { setupProjectInput } from "~/features/projects/projects";
@@ -39,6 +40,20 @@ export function buildSetupSteps(
   const { name, location } = input;
   const steps: BundleDraft["steps"] = [];
   const network = input.database ? facts.network : null;
+  const buying = Boolean(input.domain && input.buyDomain);
+
+  // The paid, non-refundable step goes first: a declined card stops the bundle before anything is made.
+  if (input.domain && buying) {
+    steps.push(
+      bundleStep<z.input<typeof purchaseDomainInput>>({
+        key: "domain",
+        title: "Domain",
+        summary: `Buy domain ${input.domain}`,
+        operation: "domain.purchase",
+        input: { domain: input.domain, autoRenew: true },
+      }),
+    );
+  }
   const networkId =
     network?.kind === "existing"
       ? network.id
@@ -178,16 +193,23 @@ export function buildSetupSteps(
     );
   }
 
+  const zoneStep = (domain: string) =>
+    buying
+      ? []
+      : [
+          bundleStep<z.input<typeof createZoneInput>>({
+            key: "domain",
+            title: "Domain",
+            summary: `Add domain ${domain}`,
+            operation: "zone.create",
+            input: { name: domain },
+          }),
+        ];
+
   if (input.domain && app) {
     const domain = input.domain;
     steps.push(
-      bundleStep<z.input<typeof createZoneInput>>({
-        key: "domain",
-        title: "Domain",
-        summary: `Add domain ${domain}`,
-        operation: "zone.create",
-        input: { name: domain },
-      }),
+      ...zoneStep(domain),
       ...[domain, `www.${domain}`].map((host, index) =>
         bundleStep<z.input<typeof addDomainInput>>({
           key: index === 0 ? "app_domain" : "app_www",
@@ -206,13 +228,7 @@ export function buildSetupSteps(
   } else if (input.domain) {
     const domain = input.domain;
     steps.push(
-      bundleStep<z.input<typeof createZoneInput>>({
-        key: "domain",
-        title: "Domain",
-        summary: `Add domain ${domain}`,
-        operation: "zone.create",
-        input: { name: domain },
-      }),
+      ...zoneStep(domain),
       bundleStep<z.input<typeof setRecordInput>>({
         key: "domain_ip",
         title: "Domain address",

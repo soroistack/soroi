@@ -3,13 +3,15 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import {
   formatCents,
-  formatMonthlyCents,
+  formatPlanCost,
   formatUtc,
 } from "~/features/approvals/approvals";
 import { ApprovalActions } from "~/features/approvals/components/ApprovalActions";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
 import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
 import { PlanStatusBadge } from "~/features/approvals/components/PlanStatusBadge";
+import { ActionProgress } from "~/features/operations/components/ActionProgress";
+import { PlanEffects } from "~/features/operations/components/PlanEffects";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Badge } from "~/ui/Badge";
@@ -25,6 +27,10 @@ export function ApprovalDetail({ planId }: { planId: string }) {
     trpc.mcp.agentNames.queryOptions(),
   );
   const open = plan.status === "pending" || plan.status === "approved";
+  const started =
+    plan.status === "executing" ||
+    plan.status === "executed" ||
+    plan.status === "failed";
 
   return (
     <div className="flex flex-col gap-8">
@@ -59,32 +65,43 @@ export function ApprovalDetail({ planId }: { planId: string }) {
         title="What happens"
         description="Exactly these changes run when you approve. The input cannot change after approval."
       >
-        <ul className="flex flex-col gap-2">
-          {plan.effects.map((effect) => (
-            <li
-              key={effect}
-              className="border-line bg-raised/40 rounded-control text-fg border px-3 py-2.5 text-sm"
-            >
-              {effect}
-            </li>
-          ))}
-        </ul>
+        {plan.steps ? (
+          <PlanEffects plan={plan} />
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {plan.effects.map((effect) => (
+              <li
+                key={effect}
+                className="border-line bg-raised/40 rounded-control text-fg border px-3 py-2.5 text-sm"
+              >
+                {effect}
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
-      <Card title="Monthly cost">
+      {plan.steps && started ? (
+        <Card title="Steps" description="Each step's status while it runs.">
+          <ActionProgress planId={plan.id} />
+        </Card>
+      ) : null}
+      <Card title={plan.cost.oneOffCents ? "Cost" : "Monthly cost"}>
         {plan.cost.lines.length > 0 ? (
           <dl className="flex flex-col gap-2 text-sm">
             {plan.cost.lines.map((line) => (
               <div key={line.label} className="flex justify-between gap-4">
                 <dt className="text-fg-muted">{line.label}</dt>
                 <dd className="text-fg font-mono tabular-nums">
-                  {formatCents(line.monthlyCents)}
+                  {line.oneOffCents
+                    ? formatPlanCost(line)
+                    : formatCents(line.monthlyCents)}
                 </dd>
               </div>
             ))}
             <div className="border-line flex justify-between gap-4 border-t pt-2">
               <dt className="text-fg font-medium">Total</dt>
               <dd className="text-fg font-mono font-medium tabular-nums">
-                {formatMonthlyCents(plan.cost.monthlyCents)}
+                {formatPlanCost(plan.cost)}
               </dd>
             </div>
           </dl>

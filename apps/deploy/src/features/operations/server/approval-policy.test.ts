@@ -169,3 +169,53 @@ describe("decideApproval", () => {
     );
   });
 });
+
+describe("one-off charges and the MCP auto-approve cap", () => {
+  const domain = (oneOffCents: number, monthlyCents = 0) => ({
+    destructive: false,
+    paid: true,
+    cost: { monthlyCents, oneOffCents },
+    checks: OK,
+  });
+
+  it("counts a domain's one-off price against the token's remaining cap", () => {
+    expect(
+      decideApproval({
+        actor: mcpWrite(2000),
+        plan: domain(1386),
+        autoApprovedThisMonthCents: 0,
+      }).outcome,
+    ).toBe("auto");
+    expect(
+      decideApproval({
+        actor: mcpWrite(2000),
+        plan: domain(1386),
+        autoApprovedThisMonthCents: 700,
+      }).outcome,
+    ).toBe("await_approval");
+    expect(
+      decideApproval({
+        actor: mcpWrite(2000),
+        plan: domain(1386, 700),
+        autoApprovedThisMonthCents: 0,
+      }).outcome,
+    ).toBe("await_approval");
+  });
+
+  it("asks the UI user to confirm and the assistant to wait for a person", () => {
+    expect(
+      decideApproval({
+        actor: user,
+        plan: domain(1386),
+        autoApprovedThisMonthCents: 0,
+      }).outcome,
+    ).toBe("confirm");
+    expect(
+      decideApproval({
+        actor: assistant,
+        plan: domain(1386),
+        autoApprovedThisMonthCents: 0,
+      }).outcome,
+    ).toBe("await_approval");
+  });
+});

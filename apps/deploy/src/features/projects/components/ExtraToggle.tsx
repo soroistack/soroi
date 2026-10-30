@@ -10,6 +10,8 @@ interface ExtraToggleProps {
   // Shown at the right. Null when the extra is not available here.
   monthlyCents: number | null;
   unavailable?: string;
+  // Replaces the monthly price, e.g. "Yearly" for a bought domain.
+  priceNote?: string;
   children?: ReactNode;
 }
 
@@ -21,6 +23,7 @@ export function ExtraToggle({
   onCheckedChange,
   monthlyCents,
   unavailable,
+  priceNote,
   children,
 }: ExtraToggleProps) {
   const disabled = monthlyCents === null;
@@ -41,11 +44,13 @@ export function ExtraToggle({
           </span>
         </div>
         <span className="text-fg-muted font-mono text-xs tabular-nums">
-          {monthlyCents === null
-            ? "—"
-            : monthlyCents === 0
-              ? "Free"
-              : `${formatCents(monthlyCents)}/mo`}
+          {priceNote && monthlyCents !== null
+            ? priceNote
+            : monthlyCents === null
+              ? "—"
+              : monthlyCents === 0
+                ? "Free"
+                : `${formatCents(monthlyCents)}/mo`}
         </span>
       </div>
       {checked && !disabled && children ? (

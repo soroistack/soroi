@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { formatMonthlyCents } from "~/features/approvals/approvals";
+import { formatPlanCost } from "~/features/approvals/approvals";
 import { ApprovalActions } from "~/features/approvals/components/ApprovalActions";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
 import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
 import { PlanStatusBadge } from "~/features/approvals/components/PlanStatusBadge";
+import { ActionProgress } from "~/features/operations/components/ActionProgress";
+import { PlanEffects } from "~/features/operations/components/PlanEffects";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Badge } from "~/ui/Badge";
@@ -26,6 +28,10 @@ export function AssistantApprovalCard({ planId }: { planId: string }) {
     return <Skeleton className="rounded-control h-36 w-full" />;
   }
   const open = plan.status === "pending" || plan.status === "approved";
+  const started =
+    plan.status === "executing" ||
+    plan.status === "executed" ||
+    plan.status === "failed";
 
   return (
     <section
@@ -39,15 +45,21 @@ export function AssistantApprovalCard({ planId }: { planId: string }) {
         {plan.paid ? <Badge tone="flare">Paid</Badge> : null}
       </div>
       <h4 className="text-fg text-sm font-medium">{plan.summary}</h4>
-      <ul className="text-fg flex list-disc flex-col gap-1 pl-4 text-sm">
-        {plan.effects.map((effect) => (
-          <li key={effect}>{effect}</li>
-        ))}
-      </ul>
+      {plan.steps && started ? (
+        <ActionProgress planId={plan.id} />
+      ) : plan.steps ? (
+        <PlanEffects plan={plan} />
+      ) : (
+        <ul className="text-fg flex list-disc flex-col gap-1 pl-4 text-sm">
+          {plan.effects.map((effect) => (
+            <li key={effect}>{effect}</li>
+          ))}
+        </ul>
+      )}
       <p className="text-fg-muted text-sm">
-        Monthly cost:{" "}
+        Cost:{" "}
         <span className="text-fg font-mono tabular-nums">
-          {formatMonthlyCents(plan.cost.monthlyCents)}
+          {formatPlanCost(plan.cost)}
         </span>{" "}
         excl. VAT
       </p>

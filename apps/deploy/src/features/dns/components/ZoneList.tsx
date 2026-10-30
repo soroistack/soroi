@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ZoneRow } from "~/features/dns/dns-types";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Globe } from "lucide-react";
@@ -10,13 +11,19 @@ import { EmptyState } from "~/ui/EmptyState";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
 
-const column = createDataTableColumns<ZoneRow>();
+type ZoneListRow = ZoneRow & { registration: string };
+
+const column = createDataTableColumns<ZoneListRow>();
 
 const columns = column.columns([
   column.accessor("name", { header: "Domain", meta: { mono: true } }),
   column.accessor("status", {
     header: "Status",
     cell: (info) => <ZoneStatusBadge status={info.getValue()} />,
+  }),
+  column.accessor("registration", {
+    header: "Registration",
+    meta: { hideOnMobile: true },
   }),
   column.accessor("recordCount", {
     header: "Records",
@@ -29,25 +36,47 @@ const columns = column.columns([
   }),
 ]);
 
-export function ZoneList() {
+// Domains bought in Orbit show when they renew or expire. Others were added by their owner.
+function registrationText(
+  registration:
+    | { expiresAt: Date; autoRenew: boolean; status: string }
+    | undefined,
+) {
+  if (!registration) return "Your own";
+  const day = registration.expiresAt.toISOString().slice(0, 10);
+  if (registration.status === "suspended") return "Suspended";
+  if (registration.status === "expired") return `Expired ${day}`;
+  return registration.autoRenew ? `Renews before ${day}` : `Expires ${day}`;
+}
+
+export function ZoneList({ search }: { search?: ReactNode }) {
   const trpc = useTRPC();
-  const { data: zones } = useSuspenseQuery(trpc.dns.list.queryOptions());
+  const { data: zoneRows } = useSuspenseQuery(trpc.dns.list.queryOptions());
+  const { data: registrations } = useSuspenseQuery(
+    trpc.domains.registrations.queryOptions(),
+  );
+  const zones = zoneRows.map((zone) => ({
+    ...zone,
+    registration: registrationText(
+      registrations.find((entry) => entry.zoneId === zone.id),
+    ),
+  }));
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Domains"
-        description="Domains you own, served by Orbit's nameservers. Point them at your servers. Buying domains is coming."
+        description="Buy a domain, or bring one you own. Orbit hosts the DNS and points it at your servers."
         meta={`${zones.length} ${zones.length === 1 ? "domain" : "domains"}`}
-        actions={zones.length > 0 ? <CreateZoneDialog /> : undefined}
+        actions={<CreateZoneDialog variant="secondary" />}
       />
+      {search}
       {zones.length === 0 ? (
         <GlassPanel>
           <EmptyState
             icon={Globe}
             title="No domains yet"
-            description="Add a domain you own, then point its nameservers to Orbit"
-            action={<CreateZoneDialog />}
+            description="Find one above, or add a domain you own and point its nameservers to Orbit"
           />
         </GlassPanel>
       ) : (

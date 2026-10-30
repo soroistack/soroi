@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addDomainInput, createAppInput } from "~/features/apps/apps";
 import { createDatabaseInput } from "~/features/databases/databases";
 import { createZoneInput, setRecordInput } from "~/features/dns/dns";
+import { purchaseDomainInput } from "~/features/domains/domains";
 import { createNetworkInput } from "~/features/networks/networks";
 import { checkStepOrder, resolveRefs } from "~/features/operations/bundle";
 import { setupProjectInput } from "~/features/projects/projects";
@@ -18,6 +19,7 @@ const SCHEMAS = {
   "dns_record.set": setRecordInput,
   "app.create": createAppInput,
   "app.add_domain": addDomainInput,
+  "domain.purchase": purchaseDomainInput,
 } as const;
 
 const SSH_KEY = "11111111-1111-4111-8111-111111111111";
@@ -102,6 +104,30 @@ describe("project setup steps", () => {
     expect(resolveRefs(draft.steps[4]?.input, RESULTS)).toMatchObject({
       value: { appId: APP_ID, domain: "www.pilot-shop.com" },
     });
+  });
+
+  it("buys the domain first and points it at the server without a separate zone step", () => {
+    const draft = buildSetupSteps(
+      parse({ name: "pilot-shop", domain: "pilot-shop.com", buyDomain: true }),
+      { ...facts, network: null },
+    );
+    expect(draft.steps.map((step) => step.operation)).toEqual([
+      "domain.purchase",
+      "server.create",
+      "dns_record.set",
+      "dns_record.set",
+    ]);
+    expect(draft.steps[0]?.input).toEqual({
+      domain: "pilot-shop.com",
+      autoRenew: true,
+    });
+    expect(checkStepOrder(draft.steps)).toEqual({ ok: true });
+    for (const step of draft.steps) {
+      const resolved = resolveRefs(step.input, RESULTS);
+      if (!resolved.ok) throw new Error(resolved.message);
+      const schema = SCHEMAS[step.operation as keyof typeof SCHEMAS];
+      expect(schema.safeParse(resolved.value).success, step.key).toBe(true);
+    }
   });
 
   it("orders every step so references point backwards and inputs parse once resolved", () => {

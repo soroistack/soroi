@@ -10,6 +10,7 @@ import { NameserverPanel } from "~/features/dns/components/NameserverPanel";
 import { PointToServerDialog } from "~/features/dns/components/PointToServerDialog";
 import { RecordTable } from "~/features/dns/components/RecordTable";
 import { ZoneStatusBadge } from "~/features/dns/components/ZoneStatusBadge";
+import { RegistrationPanel } from "~/features/domains/components/RegistrationPanel";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -28,6 +29,9 @@ export function ZoneDetail({ zoneId }: { zoneId: string }) {
   const navigate = useNavigate();
   const { data: zone } = useSuspenseQuery(
     trpc.dns.get.queryOptions({ zoneId }),
+  );
+  const { data: registration } = useSuspenseQuery(
+    trpc.domains.registrationForZone.queryOptions({ zoneId }),
   );
   const change = usePlannedChange(trpc.dns, {
     onExecuted: async ({ plan }) => {
@@ -86,7 +90,8 @@ export function ZoneDetail({ zoneId }: { zoneId: string }) {
         }
       />
 
-      <NameserverPanel zone={zone} />
+      <RegistrationPanel zoneId={zoneId} />
+      <NameserverPanel zone={zone} boughtInOrbit={registration !== null} />
 
       <section
         className="flex flex-col gap-3"

@@ -36,6 +36,9 @@ export function planEvent(
       operation: row.operation,
       summary: row.plan.summary,
       monthlyCents: row.plan.cost.monthlyCents,
+      ...(row.plan.cost.oneOffCents
+        ? { oneOffCents: row.plan.cost.oneOffCents }
+        : {}),
       ...details,
     },
   };

@@ -1,7 +1,7 @@
 import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { formatMonthlyCents } from "~/features/approvals/approvals";
+import { formatPlanCost } from "~/features/approvals/approvals";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -109,9 +109,9 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             ))}
           </ul>
           <p className="text-fg-muted">
-            Monthly cost:{" "}
+            Cost:{" "}
             <span className="text-fg font-mono tabular-nums">
-              {formatMonthlyCents(plan.cost.monthlyCents)}
+              {formatPlanCost(plan.cost)}
             </span>
           </p>
         </div>

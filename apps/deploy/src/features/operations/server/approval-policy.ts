@@ -3,6 +3,7 @@ import type {
   ApprovalDecision,
   PlanChecks,
 } from "~/features/operations/operations";
+import { capCentsOf } from "~/features/operations/operations";
 import { blockedReason } from "~/features/operations/server/guards";
 
 export interface ApprovalRequest {
@@ -10,10 +11,10 @@ export interface ApprovalRequest {
   plan: {
     destructive: boolean;
     paid: boolean;
-    cost: { monthlyCents: number };
+    cost: { monthlyCents: number; oneOffCents?: number };
     checks: PlanChecks;
   };
-  // Monthly cost of the paid plans this MCP token auto-approved in the current month.
+  // Monthly and one-off cost of the paid plans this MCP token auto-approved in the current month.
   autoApprovedThisMonthCents: number;
 }
 
@@ -56,7 +57,7 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
       }
       const remainingCents =
         actor.spendCapCents - request.autoApprovedThisMonthCents;
-      return plan.cost.monthlyCents <= remainingCents
+      return capCentsOf(plan.cost) <= remainingCents
         ? { outcome: "auto" }
         : {
             outcome: "await_approval",

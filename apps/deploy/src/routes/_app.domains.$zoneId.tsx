@@ -9,6 +9,13 @@ export const Route = createFileRoute("/_app/domains/$zoneId")({
       .ensureQueryData(
         context.trpc.dns.get.queryOptions({ zoneId: params.zoneId }),
       )
+      .then(() =>
+        context.queryClient.ensureQueryData(
+          context.trpc.domains.registrationForZone.queryOptions({
+            zoneId: params.zoneId,
+          }),
+        ),
+      )
       .catch((error: unknown) => {
         // A zone of another workspace, or a malformed ID, is a 404 page.
         const code =

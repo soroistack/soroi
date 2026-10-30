@@ -7,6 +7,7 @@ export const OPERATOR_PERMISSIONS = [
   "workspaces.suspend",
   "quotas.manage",
   "audit.view",
+  "domains.manage",
 ] as const;
 
 export type OperatorPermission = (typeof OPERATOR_PERMISSIONS)[number];

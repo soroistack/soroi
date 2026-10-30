@@ -9,8 +9,6 @@ import {
   finishActions,
   getResourceProvider,
   markGone,
-  recordResource,
-  requireWorkspaceCloud,
 } from "~/features/cloud-resources/server/service";
 import {
   createZoneInput,
@@ -22,8 +20,8 @@ import {
   zoneInput,
 } from "~/features/dns/dns";
 import {
-  claimZoneName,
-  findOverlappingZone,
+  assertFreeDomain,
+  createHostedZone,
   getOwnedZone,
   readZoneRecordSets,
   releaseZoneName,
@@ -36,18 +34,6 @@ import {
 import { hasHetznerCode } from "~/providers/hetzner/errors";
 
 export type DnsDeps = CloudDeps & { clock?: Clock };
-
-function taken(name: string) {
-  return new TRPCError({
-    code: "CONFLICT",
-    message: `Orbit cannot host ${name}: it or a domain around it is already a zone in Orbit.`,
-  });
-}
-
-// Refuses a domain that any workspace already hosts, or a parent or subdomain of one.
-async function assertFreeDomain(db: DbOrTx, name: string) {
-  if (await findOverlappingZone(db, name)) throw taken(name);
-}
 
 function recordLabel(name: string, type: string, zone: string) {
   return `${type} record ${fullRecordName(name, zone)}`;
@@ -89,49 +75,7 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
         subject: { type: "zone", id: null, label: input.name },
       };
     },
-    execute: async (ctx, input) => {
-      const { db, workspace } = ctx;
-      await assertFreeDomain(db, input.name);
-      const cloud = await requireWorkspaceCloud(db, workspace, deps);
-      const existing = await cloud.provider.getZone(input.name);
-      if (existing) throw taken(input.name);
-      let created;
-      try {
-        created = await cloud.provider.createZone({
-          name: input.name,
-          ttl: input.ttl,
-          labels: cloud.labels,
-        });
-      } catch (error) {
-        if (hasHetznerCode(error, "uniqueness_error")) throw taken(input.name);
-        throw explainHetznerError(error, "Orbit could not create the zone.");
-      }
-      // Zones keep their real name. A prefix would change the domain.
-      const row = await recordResource(db, {
-        workspaceId: workspace.id,
-        projectId: cloud.projectId,
-        kind: "zone",
-        data: created.zone,
-        name: created.zone.name,
-      });
-      await claimZoneName(db, {
-        resourceId: row.id,
-        workspaceId: workspace.id,
-        name: created.zone.name,
-      });
-      const zoneTarget = {
-        projectId: cloud.projectId,
-        provider: cloud.provider,
-        clock: deps.clock,
-      };
-      await finishActions(ctx, zoneTarget, [created.action]);
-      await syncZone(db, cloud.provider, row);
-      return {
-        id: row.id,
-        name: created.zone.name,
-        nameservers: created.zone.nameservers.assigned,
-      };
-    },
+    execute: (ctx, input) => createHostedZone(ctx, input, deps),
   });
 
   const importZonefile = defineOperation({
