@@ -450,6 +450,27 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
     );
   });
 
+  it("offers priced sizes for the create form, only where backups can go", async () => {
+    const { db, service, deps } = get();
+    const member = await createMember();
+    const options = await service.getCreateDatabaseOptions(
+      db,
+      member.workspace,
+      deps,
+      storage,
+    );
+    expect(options.locations).toEqual([{ code: "fsn1", city: "Falkenstein" }]);
+    // No servers yet, so no location is preferred.
+    expect(options.defaultLocation).toBe(null);
+    const small = options.sizes.find((size) => size.name === "small");
+    expect(small).toMatchObject({ serverType: "cx23", volumeGb: 20 });
+    expect(small?.cores).toBeGreaterThan(0);
+    expect(small?.prices.map((price) => price.location)).toEqual(["fsn1"]);
+    const planned = await plan(member, "database.create", createInput);
+    if (!planned.ok) throw new Error(planned.message);
+    expect(small?.prices[0]?.monthlyCents).toBe(planned.plan.cost.monthlyCents);
+  });
+
   it("refuses locations without a backup bucket and public access without CIDRs", async () => {
     const member = await createMember();
     await expect(
@@ -835,7 +856,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
     });
 
     it("syncs backups from heartbeats and restores only into a new database", async () => {
-      const { db, agentApi, service, schema, drizzle } = get();
+      const { db, agentApi, service, schema, drizzle, deps } = get();
       const now = Math.floor(Date.now() / 1000);
       const firstStop = now - 3 * 86_400;
       const stops = [firstStop, now - 86_400];
@@ -869,6 +890,13 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         earliest: new Date(firstStop * 1000).toISOString(),
         latest: new Date((now - 600) * 1000).toISOString(),
       });
+      const [listed] = (
+        await service.listDatabaseRows(db, member.workspace.id, deps)
+      ).filter((row) => row.id === databaseId);
+      expect(listed?.lastBackupAt?.toISOString()).toBe(
+        new Date((now - 86_400) * 1000).toISOString(),
+      );
+      expect(listed?.monthlyCents).toBeGreaterThan(0);
 
       await expect(
         plan(member, "database.restore", {
@@ -915,6 +943,29 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         sourceDatabaseId: databaseId,
         status: "provisioning",
         targetType: "time",
+      });
+
+      const sourceDetail = await service.getDatabaseDetail(
+        db,
+        member.workspace.id,
+        databaseId,
+        deps,
+      );
+      expect(sourceDetail.restores[0]).toMatchObject({
+        targetDatabaseId: copy.id,
+        targetName: "main-copy",
+        targetStatus: "restoring",
+      });
+      const copyDetail = await service.getDatabaseDetail(
+        db,
+        member.workspace.id,
+        copy.id,
+        deps,
+      );
+      expect(copyDetail.restoredFrom).toEqual({
+        id: databaseId,
+        name: "main",
+        status: "available",
       });
 
       // Switch-over needs the copy to be available first.

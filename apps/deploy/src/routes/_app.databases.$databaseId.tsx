@@ -1,0 +1,62 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod/v4";
+import { DatabaseDetail } from "~/features/databases/components/DatabaseDetail";
+import { DATABASE_TABS } from "~/features/databases/database-tabs";
+
+export const Route = createFileRoute("/_app/databases/$databaseId")({
+  head: () => ({ meta: [{ title: "Database · Orbit" }] }),
+  // The plan whose progress the page shows, e.g. right after create, and the open tab.
+  validateSearch: z.object({
+    plan: z.uuid().optional().catch(undefined),
+    tab: z.enum(DATABASE_TABS).optional().catch(undefined),
+  }),
+  loader: async ({ context, params }) => {
+    const input = { id: params.databaseId };
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.databases.get.queryOptions(input),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.databases.connectionInfo.queryOptions(input),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.databases.pendingReveals.queryOptions(input),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.databases.backups.queryOptions(input),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.databases.testRestores.queryOptions(input),
+      ),
+    ]);
+  },
+  component: RouteComponent,
+});
+
+function RouteComponent() {
+  const { databaseId } = Route.useParams();
+  const { plan, tab } = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  return (
+    <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 sm:px-8 lg:py-8">
+      <DatabaseDetail
+        databaseId={databaseId}
+        planId={plan ?? null}
+        tab={tab ?? "connect"}
+        onPlanChange={(next) =>
+          void navigate({
+            search: (prev) => ({ ...prev, plan: next ?? undefined }),
+            replace: true,
+          })
+        }
+        onTabChange={(next) =>
+          void navigate({
+            search: (prev) => ({ ...prev, tab: next }),
+            replace: true,
+          })
+        }
+      />
+    </main>
+  );
+}

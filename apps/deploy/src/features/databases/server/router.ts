@@ -1,3 +1,4 @@
+import { tracked } from "@trpc/server";
 import { z } from "zod/v4";
 import { operatorCan } from "~/features/admin/server/operator-procedure";
 import {
@@ -8,12 +9,13 @@ import {
 import {
   getBackupTimeline,
   getConnectionInfo,
+  getCreateDatabaseOptions,
   getDatabaseDetail,
   getDatabaseMetrics,
-  getDatabaseOptions,
   getTestRestoreHistory,
-  listDatabaseSummaries,
+  listDatabaseRows,
   listFailedTestRestores,
+  loadDatabaseLiveMetrics,
   listPendingReveals,
   revealCredentials,
 } from "~/features/databases/server/service";
@@ -24,12 +26,17 @@ import {
   trpcError,
   workspaceProcedure,
 } from "~/platform/trpc";
+import { systemClock } from "~/providers/hetzner/clock";
 
 const byId = z.object({ id: z.string() });
 
+// Agents report every few seconds. Hetzner CPU metrics have a 10-second step.
+const LIVE_INTERVAL_MS = 10_000;
+
 export const databasesRouter = createTRPCRouter({
+  // Summaries with the last backup time and the monthly price.
   list: workspaceProcedure.query(({ ctx }) =>
-    listDatabaseSummaries(ctx.db, ctx.workspace.id),
+    listDatabaseRows(ctx.db, ctx.workspace.id),
   ),
 
   get: workspaceProcedure
@@ -45,6 +52,27 @@ export const databasesRouter = createTRPCRouter({
     ),
 
   // Backups plus the recoverable window, for the point-in-time slider.
+  // The latest heartbeat and server CPU, again every 10 seconds.
+  liveMetrics: workspaceProcedure.input(byId).subscription(async function* ({
+    ctx,
+    input,
+    signal,
+  }) {
+    while (!signal?.aborted) {
+      const live = await loadDatabaseLiveMetrics(
+        ctx.db,
+        ctx.workspace.id,
+        input.id,
+      );
+      yield tracked(String(Date.now()), live);
+      try {
+        await systemClock.sleep(LIVE_INTERVAL_MS, signal);
+      } catch {
+        return;
+      }
+    }
+  }),
+
   backups: workspaceProcedure
     .input(byId)
     .query(({ ctx, input }) =>
@@ -64,7 +92,18 @@ export const databasesRouter = createTRPCRouter({
       getConnectionInfo(ctx.db, ctx.workspace.id, input.id),
     ),
 
-  options: workspaceProcedure.query(() => getDatabaseOptions()),
+  // Sizes with prices per location and the default location, for the create form.
+  options: workspaceProcedure.query(async ({ ctx }) => {
+    try {
+      return await getCreateDatabaseOptions(ctx.db, ctx.workspace);
+    } catch (error) {
+      console.error("Database create options are unavailable", error);
+      throw trpcError(
+        "SERVICE_UNAVAILABLE",
+        "Sizes and prices are unavailable right now. Try again in a minute.",
+      );
+    }
+  }),
 
   pendingReveals: workspaceProcedure.input(byId).query(({ ctx, input }) =>
     listPendingReveals(ctx.db, {

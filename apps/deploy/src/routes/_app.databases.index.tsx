@@ -1,0 +1,20 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { DatabaseList } from "~/features/databases/components/DatabaseList";
+
+export const Route = createFileRoute("/_app/databases/")({
+  head: () => ({ meta: [{ title: "Databases · Orbit" }] }),
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData(
+      context.trpc.databases.list.queryOptions(),
+    );
+  },
+  component: RouteComponent,
+});
+
+function RouteComponent() {
+  return (
+    <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 sm:px-8 lg:py-8">
+      <DatabaseList />
+    </main>
+  );
+}

@@ -1109,6 +1109,7 @@ export function createDatabaseOperations(
       return {
         summary: `Restore "${source.name}" into new database "${input.name}"`,
         effects: [
+          `Orbit restores into a NEW database server. "${source.name}" keeps running. Switch over when you have checked the copy.`,
           `Create new database "${input.name}" (${serverType.name.toUpperCase()}, ${source.volumeGb} GB volume) in ${cityOf(source.location)}`,
           `Restore ${describeTarget(target)} from the backups of "${source.name}". "${source.name}" keeps running unchanged.`,
           "The copy has the roles and passwords the source had at that time.",

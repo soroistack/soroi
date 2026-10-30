@@ -1,11 +1,32 @@
 import type { SecretBox } from "~/features/databases/server/agent-commands";
 import type { BackupStorageConfig } from "~/features/databases/server/backup-storage";
 import type { DatabaseRow } from "~/features/databases/server/database-records";
+import type { DatabaseDeps } from "~/features/databases/server/provisioning";
+import type { WorkspaceRow } from "~/features/operations/server/define-operation";
 import type { DbOrTx } from "~/platform/db";
-import { and, desc, eq, gt, isNotNull, isNull, lt } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  max,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
 import {
+  defaultCloudDeps,
+  getResource,
+  listResources,
+  withoutManaged,
+} from "~/features/cloud-resources/server/service";
+import {
   connectionUri,
+  DATABASE_SIZE_NAMES,
+  DEFAULT_BACKUP_RETENTION_DAYS,
   DATABASE_SIZES,
   POSTGRES_VERSIONS,
 } from "~/features/databases/databases";
@@ -19,6 +40,7 @@ import {
   backupLocations,
   backupStorageFromEnv,
 } from "~/features/databases/server/backup-storage";
+import { quoteDatabase } from "~/features/databases/server/database-quote";
 import {
   backupTimeline,
   DATABASE_NOT_FOUND,
@@ -26,12 +48,14 @@ import {
   listDatabases,
 } from "~/features/databases/server/database-records";
 import {
+  DatabaseBackup,
   DatabaseCredentialReveal,
   DatabaseRestore,
   DatabaseTestRestore,
   ManagedDatabase,
 } from "~/features/databases/server/schema";
 import { listTestRestores } from "~/features/databases/server/test-restore";
+import { findLocation } from "~/features/locations/locations";
 
 export {
   databaseOperations,
@@ -75,6 +99,70 @@ export async function listDatabaseSummaries(db: DbOrTx, workspaceId: string) {
   return (await listDatabases(db, workspaceId)).map(toSummary);
 }
 
+// The monthly selling price of a database as it is now. Null when prices are unavailable.
+async function monthlyCentsOf(row: DatabaseRow, deps: DatabaseDeps) {
+  try {
+    const quote = await quoteDatabase(
+      {
+        serverType: row.serverType,
+        location: row.location,
+        volumeGb: row.volumeGb,
+        retentionDays: row.backupRetentionDays,
+      },
+      deps,
+    );
+    return quote.monthlyCents;
+  } catch (error) {
+    console.error(`Price of database ${row.id} is unavailable`, error);
+    return null;
+  }
+}
+
+// When each database's newest good backup finished.
+async function lastBackupTimes(db: DbOrTx, databaseIds: string[]) {
+  if (databaseIds.length === 0) return new Map<string, Date>();
+  const rows = await db
+    .select({
+      databaseId: DatabaseBackup.databaseId,
+      stoppedAt: max(DatabaseBackup.stoppedAt),
+    })
+    .from(DatabaseBackup)
+    .where(
+      and(
+        inArray(DatabaseBackup.databaseId, databaseIds),
+        eq(DatabaseBackup.error, false),
+        isNull(DatabaseBackup.expiredAt),
+      ),
+    )
+    .groupBy(DatabaseBackup.databaseId);
+  return new Map(
+    rows.flatMap((row) =>
+      row.stoppedAt ? [[row.databaseId, row.stoppedAt] as const] : [],
+    ),
+  );
+}
+
+// The list page: each summary with its last backup and monthly price.
+export async function listDatabaseRows(
+  db: DbOrTx,
+  workspaceId: string,
+  deps: DatabaseDeps = defaultCloudDeps,
+) {
+  const rows = await listDatabases(db, workspaceId);
+  const [lastBackups, prices] = await Promise.all([
+    lastBackupTimes(
+      db,
+      rows.map((row) => row.id),
+    ),
+    Promise.all(rows.map((row) => monthlyCentsOf(row, deps))),
+  ]);
+  return rows.map((row, index) => ({
+    ...toSummary(row),
+    lastBackupAt: lastBackups.get(row.id) ?? null,
+    monthlyCents: prices[index] ?? null,
+  }));
+}
+
 async function requireSummaryRow(db: DbOrTx, workspaceId: string, id: string) {
   const row = await findDatabase(db, workspaceId, id);
   if (!row) throw DATABASE_NOT_FOUND();
@@ -85,36 +173,60 @@ export async function getDatabaseDetail(
   db: DbOrTx,
   workspaceId: string,
   id: string,
+  deps: DatabaseDeps = defaultCloudDeps,
 ) {
   const row = await requireSummaryRow(db, workspaceId, id);
-  const [commands, restores] = await Promise.all([
-    listCommands(db, row.id, 20),
-    db
-      .select({
-        id: DatabaseRestore.id,
-        sourceDatabaseId: DatabaseRestore.sourceDatabaseId,
-        targetDatabaseId: DatabaseRestore.targetDatabaseId,
-        targetType: DatabaseRestore.targetType,
-        targetTime: DatabaseRestore.targetTime,
-        backupLabel: DatabaseRestore.backupLabel,
-        status: DatabaseRestore.status,
-        restoredBackup: DatabaseRestore.restoredBackup,
-        error: DatabaseRestore.error,
-        createdAt: DatabaseRestore.createdAt,
-        finishedAt: DatabaseRestore.finishedAt,
-        switchedOverAt: DatabaseRestore.switchedOverAt,
-      })
-      .from(DatabaseRestore)
-      .where(
-        and(
-          eq(DatabaseRestore.workspaceId, workspaceId),
-          eq(DatabaseRestore.sourceDatabaseId, row.id),
-        ),
-      )
-      .orderBy(desc(DatabaseRestore.createdAt))
-      .limit(20),
-  ]);
-  return { ...toSummary(row), commands, restores };
+  const target = alias(ManagedDatabase, "restore_target");
+  const [commands, restores, lastBackups, monthlyCents, restoredFrom] =
+    await Promise.all([
+      listCommands(db, row.id, 20),
+      db
+        .select({
+          id: DatabaseRestore.id,
+          sourceDatabaseId: DatabaseRestore.sourceDatabaseId,
+          targetDatabaseId: DatabaseRestore.targetDatabaseId,
+          targetName: target.name,
+          targetStatus: target.status,
+          targetType: DatabaseRestore.targetType,
+          targetTime: DatabaseRestore.targetTime,
+          backupLabel: DatabaseRestore.backupLabel,
+          status: DatabaseRestore.status,
+          restoredBackup: DatabaseRestore.restoredBackup,
+          error: DatabaseRestore.error,
+          createdAt: DatabaseRestore.createdAt,
+          finishedAt: DatabaseRestore.finishedAt,
+          switchedOverAt: DatabaseRestore.switchedOverAt,
+        })
+        .from(DatabaseRestore)
+        .innerJoin(target, eq(target.id, DatabaseRestore.targetDatabaseId))
+        .where(
+          and(
+            eq(DatabaseRestore.workspaceId, workspaceId),
+            eq(DatabaseRestore.sourceDatabaseId, row.id),
+          ),
+        )
+        .orderBy(desc(DatabaseRestore.createdAt))
+        .limit(20),
+      lastBackupTimes(db, [row.id]),
+      monthlyCentsOf(row, deps),
+      row.restoredFromId
+        ? findDatabase(db, workspaceId, row.restoredFromId)
+        : null,
+    ]);
+  return {
+    ...toSummary(row),
+    commands,
+    restores,
+    lastBackupAt: lastBackups.get(row.id) ?? null,
+    monthlyCents,
+    restoredFrom: restoredFrom
+      ? {
+          id: restoredFrom.id,
+          name: restoredFrom.name,
+          status: restoredFrom.status,
+        }
+      : null,
+  };
 }
 
 export async function getDatabaseMetrics(
@@ -123,6 +235,10 @@ export async function getDatabaseMetrics(
   id: string,
 ) {
   const row = await requireSummaryRow(db, workspaceId, id);
+  return metricsOf(row);
+}
+
+function metricsOf(row: DatabaseRow) {
   const metrics = row.latestMetrics;
   if (!metrics) return null;
   return {
@@ -133,6 +249,37 @@ export async function getDatabaseMetrics(
     lastFailedArchiveAt: metrics.backup.lastFailedArchiveAt,
     failedArchiveCount: metrics.backup.failedArchiveCount,
   };
+}
+
+// The agent's latest heartbeat plus 5 minutes of server CPU. CPU is best effort.
+export async function loadDatabaseLiveMetrics(
+  db: DbOrTx,
+  workspaceId: string,
+  id: string,
+  deps: DatabaseDeps = defaultCloudDeps,
+) {
+  const row = await requireSummaryRow(db, workspaceId, id);
+  let cpu: { t: number; v: number }[] = [];
+  if (row.serverResourceId) {
+    try {
+      const server = await getResource(
+        db,
+        workspaceId,
+        "server",
+        row.serverResourceId,
+        { includeManaged: true },
+      );
+      if (server) {
+        const { loadLiveMetrics } =
+          await import("~/features/servers/server/service");
+        const points = await loadLiveMetrics(db, server, deps);
+        cpu = points.map((point) => ({ t: point.t, v: point.cpu }));
+      }
+    } catch (error) {
+      console.error(`Live CPU of database ${row.id} failed`, error);
+    }
+  }
+  return { status: row.status, metrics: metricsOf(row), cpu };
 }
 
 // Everything a client needs to connect, except the password. MCP returns this too.
@@ -285,6 +432,71 @@ export async function getDatabaseOptions(storage?: BackupStorageConfig) {
       ...size,
     })),
     locations: backupLocations(config),
+  };
+}
+
+// The create form: presets with vCPU, RAM and the monthly price per location, and a default
+// location where the workspace already runs servers.
+export async function getCreateDatabaseOptions(
+  db: DbOrTx,
+  workspace: WorkspaceRow,
+  deps: DatabaseDeps = defaultCloudDeps,
+  storage?: BackupStorageConfig,
+) {
+  const base = await getDatabaseOptions(storage);
+  const { getCreateOptions } =
+    await import("~/features/servers/server/service");
+  const [serverOptions, servers] = await Promise.all([
+    getCreateOptions(db, workspace, deps),
+    listResources(db, workspace.id, "server"),
+  ]);
+  const sizes = await Promise.all(
+    DATABASE_SIZE_NAMES.map(async (name) => {
+      const size = DATABASE_SIZES[name];
+      const type = serverOptions.serverTypes.find(
+        (entry) => entry.name === size.serverType,
+      );
+      const prices = await Promise.all(
+        base.locations
+          .filter((location) => type?.availableIn.includes(location))
+          .map(async (location) => {
+            const quote = await quoteDatabase(
+              {
+                serverType: size.serverType,
+                location,
+                volumeGb: size.volumeGb,
+                retentionDays: DEFAULT_BACKUP_RETENTION_DAYS,
+              },
+              deps,
+            );
+            return { location, monthlyCents: quote.monthlyCents };
+          }),
+      );
+      return {
+        name,
+        serverType: size.serverType,
+        volumeGb: size.volumeGb,
+        cores: type?.cores ?? null,
+        memoryGb: type?.memoryGb ?? null,
+        prices,
+      };
+    }),
+  );
+  const counts = new Map<string, number>();
+  for (const server of withoutManaged(servers)) {
+    const location = server.data.location;
+    if (base.locations.includes(location))
+      counts.set(location, (counts.get(location) ?? 0) + 1);
+  }
+  const busiest = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  return {
+    versions: base.versions,
+    sizes,
+    locations: base.locations.map((code) => ({
+      code,
+      city: findLocation(code)?.city ?? code,
+    })),
+    defaultLocation: busiest?.[0] ?? null,
   };
 }
 

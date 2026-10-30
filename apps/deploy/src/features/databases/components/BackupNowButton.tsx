@@ -1,0 +1,41 @@
+import type { DatabaseDetailData } from "~/features/databases/database-types";
+import { HardDriveDownload } from "lucide-react";
+import { toast } from "sonner";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { useTRPC } from "~/platform/trpc-client";
+import { Button } from "~/ui/Button";
+
+export function BackupNowButton({
+  database,
+}: {
+  database: DatabaseDetailData;
+}) {
+  const trpc = useTRPC();
+  const flow = usePlannedChange(trpc.databases, {
+    onExecuted: () => {
+      toast.success("Backup started. It shows on the timeline when it ends.");
+    },
+  });
+  const reachable = ["available", "degraded"].includes(database.status);
+
+  return (
+    <>
+      <Button
+        size="sm"
+        disabled={!reachable}
+        loading={flow.planning}
+        onClick={() =>
+          void flow.start({
+            operation: "database.backup_now",
+            input: { id: database.id, type: "full" },
+          })
+        }
+      >
+        <HardDriveDownload />
+        Back up now
+      </Button>
+      <PlanConfirmDialog change={flow} confirmLabel="Start backup" />
+    </>
+  );
+}

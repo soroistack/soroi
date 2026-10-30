@@ -24,16 +24,17 @@ interface StatusDotProps {
   status: ResourceStatus;
   // Shows the text label next to the dot. Without it, the label is screen-reader only.
   showLabel?: boolean;
+  // Replaces the standard label with a more specific one, e.g. "Starting up".
+  label?: string;
   className?: string;
 }
 
 export function StatusDot({
   status,
   showLabel = true,
+  label = RESOURCE_STATUSES[status].label,
   className,
 }: StatusDotProps) {
-  const { label } = RESOURCE_STATUSES[status];
-
   return (
     <span
       className={cn("inline-flex items-center gap-2 text-sm", className)}
