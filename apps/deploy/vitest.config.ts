@@ -13,6 +13,7 @@ export default defineConfig({
             "src/**/*.test.ts",
             "src/**/*.test.tsx",
             "agent/**/*.test.ts",
+            "scripts/**/*.test.ts",
           ],
           exclude: ["src/**/*.db.test.ts"],
           environment: "node",

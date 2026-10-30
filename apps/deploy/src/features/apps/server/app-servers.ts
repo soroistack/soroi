@@ -6,7 +6,7 @@ import { getResource } from "~/features/cloud-resources/server/service";
 import { generateToken, hashToken } from "~/platform/encryption";
 
 export const APP_SERVER_BOOTSTRAP_TTL_MS = 6 * 60 * 60 * 1000;
-// Placeholder sha256 when the agent is not built. Only development allows it.
+// Placeholder sha256 when the agent is not built. Production refuses it.
 const UNBUILT_AGENT_SHA = "0".repeat(64);
 
 // The cloud-init for a new app server and the hash Orbit keeps of its one-time bootstrap token.
@@ -18,16 +18,24 @@ export async function prepareAppServer(input: {
 }) {
   const { renderHostCloudInit } =
     await import("~/features/apps/engine/host-cloud-init");
-  const baseUrl =
-    input.baseUrl ?? (await import("~/platform/env")).env.BASE_URL;
-  const agentSha256 =
+  const { env } = await import("~/platform/env");
+  const baseUrl = input.baseUrl ?? env.BASE_URL;
+  const builtSha256 =
     input.agentSha256 === undefined
       ? ((
           await (
             await import("~/features/databases/server/agent-binary")
           ).agentBinaryFromEnv()
-        )?.sha256 ?? UNBUILT_AGENT_SHA)
-      : (input.agentSha256 ?? UNBUILT_AGENT_SHA);
+        )?.sha256 ?? null)
+      : input.agentSha256;
+  // A server would refuse the placeholder hash and never come up. Refuse before Hetzner bills it.
+  if (!builtSha256 && env.APP_ENV === "production") {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: "App servers are not available right now. Try again later.",
+    });
+  }
+  const agentSha256 = builtSha256 ?? UNBUILT_AGENT_SHA;
   const bootstrapToken = generateToken("oap");
   const userData = renderHostCloudInit({
     orbitBaseUrl: baseUrl,

@@ -18,6 +18,7 @@ import { WorkspaceMember } from "../../src/features/workspaces/server/schema";
 import { db, pool } from "../../src/platform/db";
 import { env } from "../../src/platform/env";
 import { secrets } from "../../src/platform/secrets";
+import { requireDevelopment } from "./require-development";
 
 // Fixed IDs, so test links stay the same and a rerun replaces the rows.
 const MAIN_ID = "5eed0000-0000-4000-8000-000000000001";
@@ -113,9 +114,7 @@ function backupsFor(databaseId: string, now: Date) {
 }
 
 async function main() {
-  if (env.APP_ENV !== "development") {
-    throw new Error("This seed runs only with APP_ENV=development.");
-  }
+  requireDevelopment(env.APP_ENV);
   const email = process.argv[2] ?? "pilot@orbit.test";
   const [person] = await db
     .select({ id: user.id })

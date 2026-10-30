@@ -216,7 +216,7 @@ src/
 - The assistant uses the MCP tool registry with an `assistant` actor. It never approves: plans that need approval become approval cards the person clicks.
 - An operation may set `toolName` to choose its MCP and assistant tool name. Otherwise the name is the operation name with dots as underscores.
 - Tool output is untrusted data: it is wrapped and cut before the model sees it. Never log prompt or reply content.
-- The fake model works only with `APP_ENV=development` and `ASSISTANT_FAKE_MODEL=1`.
+- The fake model works only with `APP_ENV=development` and `ASSISTANT_FAKE_MODEL=1`. Production refuses to start with the flag set.
 
 ## Hetzner
 
@@ -230,9 +230,21 @@ src/
 - Use `location`, not `datacenter` (`/datacenters` returns 410). Use `deprecation`, not `deprecated`. Server type availability comes from `server_types[].locations[]`.
 - Robot (dedicated servers) is out of scope.
 
+## Production
+
+- `platform/env-schema.ts` holds the env schema and `productionEnvProblems`: with `APP_ENV=production` Orbit refuses to start on a fake, a test key, a sandbox registrar, a weak secret or a half-set integration. Messages name the variable, never the value. `env.ts` only passes `process.env` in.
+- Every fake or dev-only fallback works only with `APP_ENV=development`. When you add one, add its production refusal to `env-schema.ts` or a check in code, and a test in `platform/production-safety.test.ts`.
+- App servers and managed databases refuse to launch in production while the agent binary is not built.
+- Dev seeds (`scripts/dev/*`) call `requireDevelopment(env.APP_ENV)` before they touch the database.
+- Security headers live in `platform/security-headers.ts` (nitro `routeRules`, plus `server-plugins/security-headers.ts` for error responses). A new outside origin for scripts, frames or `fetch` goes into the CSP and its test. No CDNs: fonts are bundled.
+- Sentry reports only in production (`SENTRY_DSN`, `VITE_SENTRY_DSN`). Every event passes `scrubSentryEvent` (`platform/sentry-scrub.ts`). Never attach tRPC input or request bodies: they carry env values and passwords.
+- `/api/health` returns only up/down facts (database, agent). Never versions, hosts or error text.
+- Deploys: GitHub Actions "Deploy" runs `ops/deploy.sh` on the server as user `orbit` (build next to the live one, agent, migrate, swap, pm2 reload, health check). Runbook: `docs/deploy.md`. Caddy keeps no access log, because URLs carry the landing prompt and OAuth codes.
+- Orbit's own database is backed up with the same renderers as managed databases (`scripts/ops/own-postgres-config.ts`). Monthly restore check: `ops/backup-check.md`.
+
 ## Tests
 
-- Unit tests sit next to the code as `*.test.ts`. Tests against the fake Hetzner drive time with `createManualClock()`. They never use real timers.
+- Unit tests sit next to the code as `*.test.ts`. `scripts/**/*.test.ts` run as unit tests too. Tests against the fake Hetzner drive time with `createManualClock()`. They never use real timers.
 - Database tests are `*.db.test.ts`. They run in the `db` Vitest project, one file at a time, and skip when `TEST_DATABASE_URL` is unset. Build the test database with `drizzle-kit migrate`, never `push`. A test deletes only the rows it created and does not assume it owns the database.
 - `pnpm hetzner:fake` serves the fake Hetzner API on port 4010. Set `HETZNER_API_BASE=http://localhost:4010/v1` to use it in dev.
 
@@ -241,3 +253,7 @@ src/
 - `src/features/locations/locations.ts` lists the Hetzner locations. Update it when Hetzner adds or removes one.
 - `PASSWORD_MIN_LENGTH` in `features/accounts/accounts.ts` equals `minPasswordLength` in `auth-config.ts`. A test checks this.
 - `scripts/auth-cli.ts` and `features/accounts/server/auth.ts` share `auth-config.ts`. Options that change tables go in `auth-config.ts`.
+- `ops/build-agent.sh` repeats the `bun build` flags of the `agent:build` script.
+- Node 22.23.4 is in `.nvmrc`, `package.json` `engines` and `ops/server-setup.sh`. Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
+- The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.
+- Caddy's fallback headers (`ops/caddy/Caddyfile`) are a subset of `SECURITY_HEADERS`. Change both.

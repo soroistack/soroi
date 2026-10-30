@@ -32,6 +32,7 @@ import { Route as AppSnapshotsRouteImport } from './routes/_app.snapshots'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as AppStorageRouteImport } from './routes/_app.storage'
 import { Route as ApiDeployRouteImport } from './routes/api.deploy'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
@@ -194,6 +195,11 @@ const AppStorageRoute = AppStorageRouteImport.update({
 const ApiDeployRoute = ApiDeployRouteImport.update({
   id: '/api/deploy',
   path: '/api/deploy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
@@ -460,6 +466,7 @@ export interface FileRoutesByFullPath {
   '/ssh-keys': typeof AppSshKeysRoute
   '/storage': typeof AppStorageRoute
   '/api/deploy': typeof ApiDeployRoute
+  '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
@@ -529,6 +536,7 @@ export interface FileRoutesByTo {
   '/ssh-keys': typeof AppSshKeysRoute
   '/storage': typeof AppStorageRoute
   '/api/deploy': typeof ApiDeployRoute
+  '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
@@ -602,6 +610,7 @@ export interface FileRoutesById {
   '/_app/ssh-keys': typeof AppSshKeysRoute
   '/_app/storage': typeof AppStorageRoute
   '/api/deploy': typeof ApiDeployRoute
+  '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
@@ -676,6 +685,7 @@ export interface FileRouteTypes {
     | '/ssh-keys'
     | '/storage'
     | '/api/deploy'
+    | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/approvals/$planId'
@@ -745,6 +755,7 @@ export interface FileRouteTypes {
     | '/ssh-keys'
     | '/storage'
     | '/api/deploy'
+    | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/'
@@ -817,6 +828,7 @@ export interface FileRouteTypes {
     | '/_app/ssh-keys'
     | '/_app/storage'
     | '/api/deploy'
+    | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/_app/'
@@ -878,6 +890,7 @@ export interface RootRouteChildren {
   DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
   ApiDeployRoute: typeof ApiDeployRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   OauthConsentRoute: typeof OauthConsentRoute
   ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
@@ -1057,6 +1070,13 @@ declare module '@tanstack/react-router' {
       path: '/api/deploy'
       fullPath: '/api/deploy'
       preLoaderRoute: typeof ApiDeployRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oauth/authorize': {
@@ -1510,6 +1530,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotwellKnownOauthProtectedResourceRoute:
     DotwellKnownOauthProtectedResourceRoute,
   ApiDeployRoute: ApiDeployRoute,
+  ApiHealthRoute: ApiHealthRoute,
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   OauthConsentRoute: OauthConsentRoute,
   ApiAgentBinaryRoute: ApiAgentBinaryRoute,

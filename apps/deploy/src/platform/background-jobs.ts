@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { pool } from "~/platform/db";
 
 export interface BackgroundJob {
@@ -21,8 +22,10 @@ export function startBackgroundJobs(jobs: BackgroundJob[]) {
     const tick = async () => {
       if (running) return;
       running = true;
-      const client = await pool.connect();
+      // A failed connect is caught too: an unhandled rejection would stop the whole process.
+      let client: PoolClient | null = null;
       try {
+        client = await pool.connect();
         const { rows } = await client.query<{ locked: boolean }>(
           "select pg_try_advisory_lock($1) as locked",
           [lockKey(job.name)],
@@ -38,7 +41,7 @@ export function startBackgroundJobs(jobs: BackgroundJob[]) {
       } catch (error) {
         console.error(`Background job "${job.name}" failed`, error);
       } finally {
-        client.release();
+        client?.release();
         running = false;
       }
     };

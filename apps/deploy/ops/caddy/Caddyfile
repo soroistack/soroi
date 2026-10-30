@@ -1,0 +1,23 @@
+# Orbit at https://orbit.kaarel.dev. Install as /etc/caddy/Caddyfile (ops/server-setup.sh does it).
+# Caddy gets and renews the certificate itself (HTTP-01/TLS-ALPN-01): DNS must point here and ports 80/443 be open.
+orbit.kaarel.dev {
+	encode zstd gzip
+
+	# The app sends the full set (src/platform/security-headers.ts). "?" adds a header only when the
+	# response lacks it, e.g. on error pages, so nothing is sent twice.
+	header {
+		?Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		?X-Content-Type-Options "nosniff"
+		?X-Frame-Options "DENY"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:3020 {
+		# Live data: tRPC subscriptions (SSE), the assistant stream and agent long polls.
+		flush_interval -1
+	}
+
+	# No access log on purpose: URLs carry the landing prompt (/?prompt=…) and OAuth codes, which Orbit
+	# never stores. Caddy's own errors still go to journald (journalctl -u caddy).
+}

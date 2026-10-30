@@ -65,7 +65,7 @@ export const DATABASE_IMAGE = "ubuntu-24.04";
 export const BOOTSTRAP_TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
 export const DATABASE_LABEL = "orbit.database";
 
-// Placeholder sha256 when the agent is not built. Only development allows it: a real server would refuse the download.
+// Placeholder sha256 when the agent is not built. Production refuses it: a real server would refuse the download.
 const UNBUILT_AGENT_SHA = "0".repeat(64);
 
 export async function loadDeps(deps: DatabaseDeps) {

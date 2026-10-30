@@ -47,6 +47,7 @@ import {
 import { db, pool } from "../../src/platform/db";
 import { env } from "../../src/platform/env";
 import { secrets } from "../../src/platform/secrets";
+import { requireDevelopment } from "./require-development";
 
 // Fixed IDs, so test links stay the same and a rerun replaces the rows.
 const ID = (suffix: string) =>
@@ -414,9 +415,7 @@ async function seedStorageAndDomains(input: {
 }
 
 async function main() {
-  if (env.APP_ENV !== "development") {
-    throw new Error("This seed runs only with APP_ENV=development.");
-  }
+  requireDevelopment(env.APP_ENV);
   const email = process.argv[2] ?? "pilot@orbit.test";
   const [person] = await db
     .select({ id: user.id })

@@ -13,9 +13,12 @@ import {
 import { MotionConfig } from "motion/react";
 import { CommandPalette } from "~/features/command-palette/components/CommandPalette";
 import { AppShell } from "~/features/shell/components/AppShell";
+import { initClientSentry } from "~/platform/sentry-client";
 import { Toaster } from "~/ui/Toaster";
 
 import appCss from "~/styles.css?url";
+
+initClientSentry();
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;

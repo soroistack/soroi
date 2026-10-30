@@ -2,6 +2,7 @@ node_modules
 coverage
 .nitro/
 .output/
+.output-*/
 .tanstack/
 .cache
 dist/

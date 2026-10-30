@@ -27,6 +27,13 @@ export const auth = betterAuth({
   ...authOptions,
   baseURL: env.BASE_URL,
   secret: env.AUTH_SECRET,
+  trustedOrigins: [env.BASE_URL],
+  advanced: {
+    // Secure, __Secure- prefixed cookies whenever Orbit runs on HTTPS. Production requires HTTPS.
+    useSecureCookies: env.BASE_URL.startsWith("https://"),
+    // Caddy replaces X-Forwarded-For with the real client IP, so the rate limits count per client.
+    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+  },
   database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
   // Per IP. Memory storage is enough while Orbit runs as one process.
   rateLimit: {
