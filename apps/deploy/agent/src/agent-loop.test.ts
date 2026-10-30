@@ -26,6 +26,7 @@ function fakeClient(overrides: Partial<OrbitClient> = {}) {
       Promise.resolve<PollResponse>({ commands: [], update: null }),
     ),
     result: vi.fn(() => Promise.resolve()),
+    deploymentLog: vi.fn(() => Promise.resolve()),
     binary: vi.fn(() =>
       Promise.resolve({ bytes: new Uint8Array([1, 2, 3]), sha256: null }),
     ),

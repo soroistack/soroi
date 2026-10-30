@@ -1,0 +1,134 @@
+import type { Route } from "~/features/apps/host-protocol";
+import {
+  CADDY_ADMIN_ADDRESS,
+  CADDY_LAST_GOOD_PATH,
+  CADDY_NEXT_PATH,
+} from "~/features/apps/engine/host-runtime";
+
+import type { HostContext } from "./host-context";
+import type { HostState } from "./host-state";
+import { runChecked } from "../run-process";
+
+const DOMAIN =
+  /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
+
+export function isValidDomain(domain: string) {
+  return DOMAIN.test(domain);
+}
+
+// Refuses a route set Caddy must never see: bad host names or one domain sent to two apps.
+export function checkRoutes(routes: Route[]) {
+  const seen = new Set<string>();
+  for (const route of routes) {
+    if (!isValidDomain(route.domain)) {
+      throw new Error(`"${route.domain.slice(0, 80)}" is not a valid domain.`);
+    }
+    if (seen.has(route.domain)) {
+      throw new Error(`${route.domain} is routed twice.`);
+    }
+    seen.add(route.domain);
+  }
+}
+
+// Caddy's JSON config. Caddy gets a certificate for every routed domain (automatic HTTPS).
+// Port 80 redirects to HTTPS. An app with no running container answers 503, so its certificate
+// is still issued before the first deploy finishes.
+export function renderCaddyConfig(state: HostState) {
+  checkRoutes(state.routes);
+  const routes = [...state.routes].sort((a, b) =>
+    a.domain.localeCompare(b.domain),
+  );
+  const httpsRoutes = routes.map((route) => {
+    const address = state.apps[route.appSlug]?.address ?? null;
+    return {
+      match: [{ host: [route.domain] }],
+      handle: [
+        address === null
+          ? {
+              handler: "static_response",
+              status_code: 503,
+              body: "This app is not running.",
+            }
+          : {
+              handler: "reverse_proxy",
+              upstreams: [{ dial: `${address}:${route.port}` }],
+            },
+      ],
+      terminal: true,
+    };
+  });
+  const redirect =
+    routes.length === 0
+      ? []
+      : [
+          {
+            match: [{ host: routes.map((route) => route.domain) }],
+            handle: [
+              {
+                handler: "static_response",
+                status_code: 308,
+                headers: {
+                  Location: ["https://{http.request.host}{http.request.uri}"],
+                },
+              },
+            ],
+            terminal: true,
+          },
+        ];
+  return {
+    admin: { listen: CADDY_ADMIN_ADDRESS },
+    apps: {
+      http: {
+        servers: {
+          orbit_https: { listen: [":443"], routes: httpsRoutes },
+          orbit_http: { listen: [":80"], routes: redirect },
+        },
+      },
+    },
+  };
+}
+
+// Validates the new config, then loads it through the admin API on localhost. Caddy swaps
+// configs without dropping connections, and keeps the running config when a load fails.
+// The last config that loaded is kept on disk and loaded again after any failure.
+export async function applyCaddyConfig(
+  ctx: Pick<HostContext, "run" | "files" | "log">,
+  state: HostState,
+) {
+  const content = `${JSON.stringify(renderCaddyConfig(state), null, 2)}\n`;
+  await ctx.files.write(CADDY_NEXT_PATH, content, 0o600);
+  try {
+    await runChecked(ctx.run, "caddy", [
+      "validate",
+      "--config",
+      CADDY_NEXT_PATH,
+    ]);
+    await runChecked(ctx.run, "caddy", [
+      "reload",
+      "--config",
+      CADDY_NEXT_PATH,
+      "--address",
+      CADDY_ADMIN_ADDRESS,
+      "--force",
+    ]);
+  } catch (error) {
+    if ((await ctx.files.read(CADDY_LAST_GOOD_PATH)) !== null) {
+      const restored = await ctx.run("caddy", [
+        "reload",
+        "--config",
+        CADDY_LAST_GOOD_PATH,
+        "--address",
+        CADDY_ADMIN_ADDRESS,
+        "--force",
+      ]);
+      if (restored.code !== 0)
+        ctx.log("Could not reload the last good Caddy config");
+    }
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Caddy refused the new config. The last good config stays. ${reason}`,
+      { cause: error },
+    );
+  }
+  await ctx.files.write(CADDY_LAST_GOOD_PATH, content, 0o600);
+}

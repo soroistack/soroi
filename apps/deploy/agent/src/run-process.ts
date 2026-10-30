@@ -11,6 +11,8 @@ export interface RunOptions {
   input?: string;
   timeoutMs?: number;
   env?: Record<string, string>;
+  // Gets each output line as it arrives, stdout and stderr mixed. Build logs stream through this.
+  onLine?: (line: string) => void;
 }
 
 // Runs a program with an argument array. There is no shell, so arguments are never re-parsed.
@@ -31,11 +33,23 @@ export const runProcess: RunProcess = (command, args, options = {}) =>
     });
     let stdout = "";
     let stderr = "";
+    const pending = { stdout: "", stderr: "" };
+    const emit = (stream: "stdout" | "stderr", text: string, end: boolean) => {
+      const onLine = options.onLine;
+      if (!onLine) return;
+      const lines = (pending[stream] + text).split("\n");
+      pending[stream] = end ? "" : (lines.pop() ?? "");
+      for (const line of lines) if (line !== "" || !end) onLine(line);
+    };
     child.stdout.on("data", (chunk: Buffer) => {
-      if (stdout.length < MAX_OUTPUT) stdout += chunk.toString("utf8");
+      const text = chunk.toString("utf8");
+      if (stdout.length < MAX_OUTPUT) stdout += text;
+      emit("stdout", text, false);
     });
     child.stderr.on("data", (chunk: Buffer) => {
-      if (stderr.length < MAX_OUTPUT) stderr += chunk.toString("utf8");
+      const text = chunk.toString("utf8");
+      if (stderr.length < MAX_OUTPUT) stderr += text;
+      emit("stderr", text, false);
     });
     const timer = options.timeoutMs
       ? setTimeout(() => child.kill("SIGKILL"), options.timeoutMs)
@@ -46,6 +60,8 @@ export const runProcess: RunProcess = (command, args, options = {}) =>
     });
     child.on("close", (code) => {
       if (timer) clearTimeout(timer);
+      emit("stdout", "", true);
+      emit("stderr", "", true);
       resolve({ code: code ?? -1, stdout, stderr });
     });
     child.stdin.end(options.input ?? "");

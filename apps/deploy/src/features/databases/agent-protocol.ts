@@ -1,17 +1,22 @@
 // The wire protocol between Orbit and the on-server database agent.
 // The agent (agent/) imports this file too. Keep it free of server-only imports.
 import { z } from "zod/v4";
+import {
+  hostCommandOutputSchema,
+  hostCommandSchema,
+  hostMetricsSchema,
+} from "~/features/apps/host-protocol";
 
 export const AGENT_PROTOCOL_VERSION = 1;
 
-export const AGENT_MODES = ["database", "test-restore"] as const;
+export const AGENT_MODES = ["database", "test-restore", "host"] as const;
 export type AgentMode = (typeof AGENT_MODES)[number];
 
 // /etc/orbit/agent.json. Orbit writes it through cloud-init. The bootstrap token is removed once the agent has its long-lived token.
 export const agentConfigSchema = z.object({
   baseUrl: z.url(),
   bootstrapToken: z.string().nullable(),
-  mode: z.enum(AGENT_MODES),
+  mode: z.enum(["database", "test-restore"]),
   pgVersion: z.string().regex(/^\d{2}$/),
   stanza: z.string().regex(/^[a-z][a-z0-9_-]{0,62}$/),
   privateNetworkCidr: z.string().nullable(),
@@ -19,6 +24,15 @@ export const agentConfigSchema = z.object({
 });
 
 export type AgentConfigFile = z.infer<typeof agentConfigSchema>;
+
+// The same file on an app server. Host commands come from features/apps/host-protocol.ts.
+export const hostAgentConfigSchema = z.object({
+  baseUrl: z.url(),
+  bootstrapToken: z.string().nullable(),
+  mode: z.literal("host"),
+});
+
+export type HostAgentConfigFile = z.infer<typeof hostAgentConfigSchema>;
 
 // The agent waits this long for commands in one poll. Orbit answers earlier when a command arrives.
 export const LONG_POLL_MS = 25_000;
@@ -139,6 +153,7 @@ export const COMMANDS_BY_MODE = {
     "restore",
   ],
   "test-restore": ["testRestore"],
+  host: [],
 } as const satisfies Record<AgentMode, readonly AgentCommandType[]>;
 
 export const commandEnvelopeSchema = z.object({
@@ -147,6 +162,13 @@ export const commandEnvelopeSchema = z.object({
 });
 
 export type CommandEnvelope = z.infer<typeof commandEnvelopeSchema>;
+
+export const hostCommandEnvelopeSchema = z.object({
+  id: z.uuid(),
+  command: hostCommandSchema,
+});
+
+export type HostCommandEnvelope = z.infer<typeof hostCommandEnvelopeSchema>;
 
 export const sentinelSchema = z.object({
   seq: z.number().int().min(0),
@@ -205,6 +227,8 @@ export const pollRequestSchema = z.object({
     .regex(/^[0-9a-f]{64}$/)
     .nullable(),
   metrics: agentMetricsSchema.nullable(),
+  // Host agents send this instead of `metrics`.
+  hostMetrics: hostMetricsSchema.nullable().optional(),
   // Commands the agent is still running. Orbit does not send them again.
   running: z.array(z.uuid()).max(20),
   // Progress of the first-boot setup script. Orbit sends commands only after it is done.
@@ -217,7 +241,9 @@ export const pollRequestSchema = z.object({
 export type PollRequest = z.infer<typeof pollRequestSchema>;
 
 export const pollResponseSchema = z.object({
-  commands: z.array(commandEnvelopeSchema),
+  commands: z.array(
+    z.union([commandEnvelopeSchema, hostCommandEnvelopeSchema]),
+  ),
   update: z
     .object({ sha256: z.string().regex(/^[0-9a-f]{64}$/), path: z.string() })
     .nullable(),
@@ -283,7 +309,7 @@ export const resultRequestSchema = z.object({
   ok: z.boolean(),
   // Never contains secrets. The agent strips command output to a short tail.
   error: z.string().max(4000).nullable(),
-  output: commandOutputSchema,
+  output: z.union([commandOutputSchema, hostCommandOutputSchema]),
 });
 
 export type ResultRequest = z.infer<typeof resultRequestSchema>;

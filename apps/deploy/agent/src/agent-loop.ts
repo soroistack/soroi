@@ -1,9 +1,15 @@
 import type {
+  HostCommand,
+  HostCommandOutput,
+  HostMetrics,
+} from "~/features/apps/host-protocol";
+import type {
   AgentCommand,
   AgentMetrics,
-  CommandEnvelope,
+  AgentMode,
   CommandOutput,
   PollRequest,
+  PollResponse,
 } from "~/features/databases/agent-protocol";
 import { SETUP_STATE_PATH } from "~/features/databases/engines/postgres/cloud-init";
 
@@ -12,14 +18,26 @@ import type { OrbitClient } from "./orbit-client";
 import { redactText } from "./run-process";
 import { AGENT_VERSION } from "./version";
 
+type Envelope = PollResponse["commands"][number];
+type AnyCommand = AgentCommand | HostCommand;
+
+// The part of the agent context the loop needs. Database and host agents both provide it.
+export type LoopContext = Pick<AgentContext, "files" | "sleep" | "log"> & {
+  config: { bootstrapToken: string | null; mode: AgentMode };
+};
+
 export interface AgentLoopDeps {
-  ctx: AgentContext;
+  ctx: LoopContext;
   client: OrbitClient;
   tokenPath: string;
   configPath: string;
   binarySha256: string | null;
   collect: (() => Promise<AgentMetrics>) | null;
-  execute: (command: AgentCommand) => Promise<CommandOutput>;
+  // Host agents only. Sent as `hostMetrics`.
+  collectHost?: () => Promise<HostMetrics>;
+  execute: (command: AnyCommand) => Promise<CommandOutput | HostCommandOutput>;
+  // Commands in different lanes run side by side. Each lane runs one command at a time.
+  laneOf?: (command: AnyCommand) => string;
   selfUpdate: (update: { sha256: string; path: string }) => Promise<void>;
   exit: () => void;
 }
@@ -56,8 +74,17 @@ export async function ensureToken(
   return response.agentToken;
 }
 
-function secretsOf(command: AgentCommand) {
+function secretsOf(command: AnyCommand): string[] {
   switch (command.type) {
+    case "deployApp":
+      return [
+        ...Object.values(command.env),
+        command.source.kind === "git"
+          ? command.source.cloneToken
+          : (command.source.registryPassword ?? ""),
+      ];
+    case "rollbackApp":
+      return Object.values(command.env);
     case "createUser":
     case "rotatePassword":
       return [command.password];
@@ -69,14 +96,14 @@ function secretsOf(command: AgentCommand) {
   }
 }
 
-// Runs commands one at a time in arrival order, beside the poll loop, so long backups and restores never stop the heartbeat.
+// Runs commands one at a time per lane in arrival order, beside the poll loop, so long backups,
+// restores and builds never stop the heartbeat. Database agents have one lane.
 export function createCommandQueue(
-  deps: Pick<AgentLoopDeps, "ctx" | "client" | "execute">,
+  deps: Pick<AgentLoopDeps, "ctx" | "client" | "execute" | "laneOf">,
   token: () => string,
 ) {
-  const queue: CommandEnvelope[] = [];
+  const lanes = new Map<string, { queue: Envelope[]; busy: boolean }>();
   const running = new Set<string>();
-  let busy = false;
 
   async function report(
     id: string,
@@ -95,11 +122,11 @@ export function createCommandQueue(
     }
   }
 
-  async function drain() {
-    if (busy) return;
-    busy = true;
+  async function drain(lane: { queue: Envelope[]; busy: boolean }) {
+    if (lane.busy) return;
+    lane.busy = true;
     try {
-      for (let next = queue.shift(); next; next = queue.shift()) {
+      for (let next = lane.queue.shift(); next; next = lane.queue.shift()) {
         const { id, command } = next;
         deps.ctx.log(`Running ${command.type} ${id}`);
         try {
@@ -119,20 +146,23 @@ export function createCommandQueue(
         }
       }
     } finally {
-      busy = false;
+      lane.busy = false;
     }
   }
 
   return {
     running: () => [...running],
     idle: () => running.size === 0,
-    enqueue(envelopes: CommandEnvelope[]) {
+    enqueue(envelopes: Envelope[]) {
       for (const envelope of envelopes) {
         if (running.has(envelope.id)) continue;
         running.add(envelope.id);
-        queue.push(envelope);
+        const name = deps.laneOf?.(envelope.command) ?? "main";
+        const lane = lanes.get(name) ?? { queue: [], busy: false };
+        lanes.set(name, lane);
+        lane.queue.push(envelope);
       }
-      return drain();
+      return Promise.all([...lanes.values()].map(drain)).then(() => undefined);
     },
   };
 }
@@ -143,12 +173,17 @@ export async function pollOnce(
   state: { token: string; queue: ReturnType<typeof createCommandQueue> },
 ) {
   const setup = parseSetupState(await deps.ctx.files.read(SETUP_STATE_PATH));
-  const metrics =
-    setup.state === "done" && deps.collect ? await deps.collect() : null;
+  const done = setup.state === "done";
+  const metrics = done && deps.collect ? await deps.collect() : null;
   const response = await deps.client.poll(state.token, {
     agentVersion: AGENT_VERSION,
     binarySha256: deps.binarySha256,
     metrics,
+    ...(deps.collectHost
+      ? {
+          hostMetrics: done ? await deps.collectHost().catch(() => null) : null,
+        }
+      : {}),
     running: state.queue.running(),
     setup,
   });
