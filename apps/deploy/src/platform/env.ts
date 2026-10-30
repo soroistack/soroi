@@ -98,6 +98,19 @@ const serverEnvSchema = z.object({
   BACKUP_S3_URI_STYLE: z.enum(["host", "path"]).default("host"),
   // Path of the compiled database agent that /api/agent/binary serves.
   AGENT_BINARY_PATH: z.string().default("agent/dist/orbit-agent"),
+  // The Orbit GitHub App for app deploys. Empty disables GitHub: the UI shows "GitHub not configured".
+  GITHUB_APP_ID: z.string().default(""),
+  // PEM. Literal "\n" sequences are allowed.
+  GITHUB_APP_PRIVATE_KEY: z.string().default(""),
+  GITHUB_APP_SLUG: z.string().default(""),
+  GITHUB_WEBHOOK_SECRET: z.string().default(""),
+  // Optional. With them, the install callback checks that the user can see the installation.
+  GITHUB_APP_CLIENT_ID: z.string().default(""),
+  GITHUB_APP_CLIENT_SECRET: z.string().default(""),
+  // GitLab OAuth app (scopes api, read_user). Empty disables GitLab.
+  GITLAB_CLIENT_ID: z.string().default(""),
+  GITLAB_CLIENT_SECRET: z.string().default(""),
+  GITLAB_BASE_URL: z.url().default("https://gitlab.com"),
 });
 
 type ClientEnv = z.infer<typeof clientEnvSchema>;

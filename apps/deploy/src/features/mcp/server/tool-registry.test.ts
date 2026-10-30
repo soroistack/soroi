@@ -117,6 +117,20 @@ describe("MCP tool registry", () => {
     expect(write).toContain("execute_approved_plan");
   });
 
+  it("hides operations that a hand-written tool wraps", () => {
+    const wrapped = defineOperation({
+      ...workspaceRename,
+      name: "app.set_env",
+      hiddenFromTools: true,
+    });
+    const names = buildTools(
+      createRegistry([workspaceRename, wrapped]),
+      [],
+    ).map((tool) => tool.name);
+    expect(names).toContain("workspace_rename");
+    expect(names).not.toContain("app_set_env");
+  });
+
   it("never exposes approve or reject", () => {
     for (const tool of tools) {
       expect(tool.name).not.toMatch(/approve_plan|reject/);

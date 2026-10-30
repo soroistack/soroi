@@ -124,7 +124,7 @@ src/
 
 ## MCP
 
-- Every operation becomes an MCP write tool automatically. Its `description` is what agents read, so write it for them.
+- Every operation becomes an MCP write tool automatically. Its `description` is what agents read, so write it for them. The exception is an operation with `hiddenFromTools`, which a hand-written write tool wraps (e.g. `set_app_env` stashes secret values, then runs `app.set_env`).
 - Add read tools with `defineMcpTool` in `features/<name>/server/mcp-tools.ts` and register them in `registeredTools` (`features/mcp/server/tool-registry.ts`). A tool filters by `ctx.workspace.id` and never returns secrets. A `TRPCError` message reaches the agent. Other errors are hidden.
 - The MCP actor's `tokenId` is `mcp_grant.id`. There is one active grant per user and OAuth client. Revoking a grant deletes the plugin's tokens.
 - `/mcp` accepts Bearer tokens only, never cookies. A token is valid only with an active grant and current workspace membership.
@@ -134,10 +134,16 @@ src/
 ## Simple mode
 
 - Serve the 90% user first: every feature gets a defaults-first path (Small/Medium/Large, nearest location, one plan, one price) before power-user controls. Plain words on simple-mode screens ("Extra disk", "File storage", "Domain"), no Hetzner jargon.
-- Only main items sit in the sidebar (Home, Servers, Databases, Domains, Storage, Billing, Approvals). New building-block pages go in the `advanced` nav group. Every page stays reachable through ⌘K.
+- Only main items sit in the sidebar (Home, Apps, Servers, Databases, Domains, Storage, Billing, Approvals). New building-block pages go in the `advanced` nav group. Every page stays reachable through ⌘K.
 - Multi-step changes use a plan bundle: `defineBundleOperation` in the feature's `server/operations.ts`, steps built with `bundleStep`. A bundle cannot be a step of another bundle.
 - Refer to an earlier step's result only with `stepRef(...)`. A step that waits on references needs a `placeholder` (a stand-in input or plain effect lines). Without a stand-in input the step must be free and safe.
 - Bundles never roll back. Each step opens its own billing, so only what exists is billed. Give steps plain `summary` lines.
+
+## Landing page
+
+- `/` is public: the `_app` guard lets signed-out visitors through only at `/` (route context `user: null`), and `_app.index.tsx` renders the landing page or Home. Every other `_app` page may assume a user.
+- The landing page has no backend and makes no AI calls. Its example prices live in `features/landing/demo-plan.ts`, and a test ties them to billing quotes. Label them "Example prices".
+- A visitor's prompt travels only in the URL (`/?prompt=…`) through sign-up and email verification. It is never stored server-side.
 
 ## Edge services
 
@@ -153,6 +159,21 @@ src/
 - The on-server agent dials out to Orbit only. It runs an allowlist of typed commands from `features/databases/agent-protocol.ts` with argument arrays, never a shell string. Keep the protocol file free of server-only imports: the agent imports it.
 - Restores always create a new database server. Never restore in place.
 - Integration tests (`pnpm test:integration`) need Docker. They use Orbit's own config renderers, never hand-written config.
+
+## Apps & deploys
+
+- Apps run only on app servers: servers launched with `appServer: true` (Docker, Caddy, the Orbit agent in host mode). The profile lives in `app_server`, not in `cloud_resource.data`. `requireAppServer` refuses other servers.
+- Host commands go through the shared agent command queue (`agent_command.app_server_id`). Seal them with `sealHostCommand`: every path in `HOST_COMMAND_SECRET_PATHS` is stored under an `encrypted:<path>` key, which the result wipes.
+- Git clone tokens are minted when the agent claims a `deployApp` (`claimHostCommands`) and exist only in that poll response. Never put a clone token, GitHub installation token or GitLab access token in a table, an operation input or result, an audit event or a log. GitLab keeps only its rotating refresh token, encrypted.
+- Env var values reach an operation only through the in-request stash (`apps/server/env-stash.ts`): `apps.setEnv` and the `set_app_env` tool. The UI and agents get key names only. There is no reveal.
+- One deployment per app builds at a time. `queueDeployment` locks the app row, cancels older queued ones and dispatches the newest. Status moves only forward (`deployment-state.ts`); live → superseded when a newer one goes live.
+- Webhooks verify before they parse: GitHub with the HMAC of the raw body, GitLab with the app's own hook token (stored hashed). Duplicate deliveries and repeated commits queue nothing. Commit statuses are posted after the response and are best effort.
+- CI deploy tokens and GitLab hook tokens are stored as `hashToken` hashes and shown once.
+- Domains with `dns: "orbit"` run the DNS operations inside `app.add_domain`. Orbit deletes only the records it made (`app_domain.managed_records`) and only while they still point at the app's server. Every domain change re-sends the server's full route table (`applyRoutes`).
+- Tests never call GitHub, GitLab or Hetzner: inject `fetch` into the provider clients and use the fake Hetzner.
+- Live app data in the UI (CPU, memory, deploy status, the recent deploys feed) comes from the `apps.watchStack` subscription, which writes into the `apps.stack`, `apps.list` and `apps.recentDeployments` caches (`use-live-apps.ts`). Do not poll apps queries. A deploy log comes from `apps.logs`; its status changes invalidate the apps queries.
+- The Home orbit map draws from `layoutOrbitMap` (`home/components/orbit-map-layout.ts`), a pure function: the same input gives the same picture. One `requestAnimationFrame` loop moves the moons through refs, never through React state, and stops while the map is off screen or the tab is hidden. Reduced motion draws the static layout.
+- `scripts/dev/seed-apps.ts` seeds two app servers, four apps and their deploys for the pilot user. It runs only with `APP_ENV=development`.
 
 ## Assistant
 

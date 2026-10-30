@@ -2,6 +2,7 @@ import type { McpTool } from "~/features/mcp/server/define-mcp-tool";
 import type { McpScope } from "~/features/operations/operations";
 import type { OperationDefinition } from "~/features/operations/server/define-operation";
 import type { OperationRegistry } from "~/features/operations/server/registry";
+import { appTools } from "~/features/apps/server/mcp-tools";
 import { certificateTools } from "~/features/certificates/server/mcp-tools";
 import { databaseTools } from "~/features/databases/server/mcp-tools";
 import { dnsTools } from "~/features/dns/server/mcp-tools";
@@ -33,6 +34,7 @@ export const registeredTools: McpTool[] = [
   ...loadBalancerTools,
   ...certificateTools,
   ...storageBoxTools,
+  ...appTools,
 ];
 
 // "workspace.rename" becomes "workspace_rename".
@@ -84,7 +86,12 @@ export function operationTool(operation: OperationDefinition): McpTool {
 
 // Every operation becomes a write tool. Hand-written tools come after them.
 export function buildTools(operations: OperationRegistry, tools: McpTool[]) {
-  const all = [...[...operations.values()].map(operationTool), ...tools];
+  const all = [
+    ...[...operations.values()]
+      .filter((operation) => !operation.hiddenFromTools)
+      .map(operationTool),
+    ...tools,
+  ];
   const names = new Set<string>();
   for (const tool of all) {
     if (names.has(tool.name)) {

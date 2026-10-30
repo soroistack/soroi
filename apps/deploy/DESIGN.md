@@ -77,7 +77,7 @@ Scale (rem): 0.75 / 0.8125 / 0.875 (body small) / 1 (body) / 1.25 / 1.625 / 2.25
 
 ## Motion
 
-Library: `motion` (`import { motion } from "motion/react"`). Presets: `src/ui/motion-presets.ts`. three.js only in the globe.
+Library: `motion` (`import { motion } from "motion/react"`). Presets: `src/ui/motion-presets.ts`. three.js only in the globe (landing page). The Home orbit map is plain SVG.
 
 | Token           | Value                           | Use                                            |
 | --------------- | ------------------------------- | ---------------------------------------------- |
@@ -103,9 +103,9 @@ What never animates:
 - Width/height/top/left (use transform/opacity only; `layout` is the exception and stays on small lists).
 - Page data loading. Page data is in the loader; no skeletons. `Skeleton` is only for client-only live data (metrics streams, action progress).
 - Text content of errors, prices on a confirm dialog, anything the user must read before approving.
-- Anything longer than 400ms except ambient loops (globe rotation, status pulse, chart beam).
+- Anything longer than 400ms except ambient loops (globe rotation, orbit map moons and launches, status pulse, chart beam).
 
-Reduced motion: `<MotionConfig reducedMotion="user">` wraps the app, and CSS turns all keyframe loops off and cuts transitions to ≤ 1ms under `prefers-reduced-motion: reduce`. The globe falls back to the static SVG map. Number tickers jump to the value.
+Reduced motion: `<MotionConfig reducedMotion="user">` wraps the app, and CSS turns all keyframe loops off and cuts transitions to ≤ 1ms under `prefers-reduced-motion: reduce`. The globe falls back to the static SVG map. The orbit map stops its moons and shows deploys as a static dashed trail. Number tickers jump to the value.
 
 ## Data visualization
 

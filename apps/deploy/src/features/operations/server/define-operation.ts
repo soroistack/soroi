@@ -61,6 +61,9 @@ export interface OperationDefinition<TInput = unknown, TResult = unknown> {
   toolName?: string;
   // Plan bundles cannot be a step of another bundle.
   kind?: "bundle";
+  // Not listed as an MCP or assistant tool. Set it when a hand-written tool wraps the operation,
+  // e.g. to keep secret values out of the input (app.set_env and set_app_env).
+  hiddenFromTools?: boolean;
   // Must be JSON-safe and idempotent: the engine parses the stored output again before execute.
   input: z.ZodType<TInput>;
   plan(ctx: OperationContext, input: TInput): Promise<PlanDraft>;

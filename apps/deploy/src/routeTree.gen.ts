@@ -31,11 +31,15 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSnapshotsRouteImport } from './routes/_app.snapshots'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as AppStorageRouteImport } from './routes/_app.storage'
+import { Route as ApiDeployRouteImport } from './routes/api.deploy'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
 import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
 import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
+import { Route as AppAppsIndexRouteImport } from './routes/_app.apps.index'
+import { Route as AppAppsAppIdRouteImport } from './routes/_app.apps.$appId'
+import { Route as AppAppsNewRouteImport } from './routes/_app.apps.new'
 import { Route as AppDatabasesIndexRouteImport } from './routes/_app.databases.index'
 import { Route as AppDatabasesDatabaseIdRouteImport } from './routes/_app.databases.$databaseId'
 import { Route as AppDnsIndexRouteImport } from './routes/_app.dns.index'
@@ -57,17 +61,22 @@ import { Route as AppVolumesIndexRouteImport } from './routes/_app.volumes.index
 import { Route as AppVolumesVolumeIdRouteImport } from './routes/_app.volumes.$volumeId'
 import { Route as ApiAgentBinaryRouteImport } from './routes/api.agent.binary'
 import { Route as ApiAgentBootstrapRouteImport } from './routes/api.agent.bootstrap'
+import { Route as ApiAgentDeploymentLogRouteImport } from './routes/api.agent.deployment-log'
 import { Route as ApiAgentPollRouteImport } from './routes/api.agent.poll'
 import { Route as ApiAgentResultRouteImport } from './routes/api.agent.result'
 import { Route as ApiAssistantChatRouteImport } from './routes/api.assistant.chat'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api.stripe.webhook'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
+import { Route as ApiWebhooksGithubRouteImport } from './routes/api.webhooks.github'
+import { Route as ApiWebhooksGitlabRouteImport } from './routes/api.webhooks.gitlab'
 import { Route as AppAdminProjectsIndexRouteImport } from './routes/_app.admin.projects.index'
 import { Route as AppAdminProjectsProjectIdRouteImport } from './routes/_app.admin.projects.$projectId'
 import { Route as AppAdminProjectsNewRouteImport } from './routes/_app.admin.projects.new'
 import { Route as AppAdminWorkspacesIndexRouteImport } from './routes/_app.admin.workspaces.index'
 import { Route as AppAdminWorkspacesWorkspaceIdRouteImport } from './routes/_app.admin.workspaces.$workspaceId'
+import { Route as ApiGitGithubSetupRouteImport } from './routes/api.git.github.setup'
+import { Route as ApiGitGitlabCallbackRouteImport } from './routes/api.git.gitlab.callback'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -180,6 +189,11 @@ const AppStorageRoute = AppStorageRouteImport.update({
   path: '/storage',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiDeployRoute = ApiDeployRouteImport.update({
+  id: '/api/deploy',
+  path: '/api/deploy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
   id: '/oauth/authorize',
   path: '/oauth/authorize',
@@ -203,6 +217,21 @@ const AppApprovalsIndexRoute = AppApprovalsIndexRouteImport.update({
 const AppApprovalsPlanIdRoute = AppApprovalsPlanIdRouteImport.update({
   id: '/approvals/$planId',
   path: '/approvals/$planId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAppsIndexRoute = AppAppsIndexRouteImport.update({
+  id: '/apps/',
+  path: '/apps/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAppsAppIdRoute = AppAppsAppIdRouteImport.update({
+  id: '/apps/$appId',
+  path: '/apps/$appId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAppsNewRoute = AppAppsNewRouteImport.update({
+  id: '/apps/new',
+  path: '/apps/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDatabasesIndexRoute = AppDatabasesIndexRouteImport.update({
@@ -312,6 +341,11 @@ const ApiAgentBootstrapRoute = ApiAgentBootstrapRouteImport.update({
   path: '/api/agent/bootstrap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAgentDeploymentLogRoute = ApiAgentDeploymentLogRouteImport.update({
+  id: '/api/agent/deployment-log',
+  path: '/api/agent/deployment-log',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAgentPollRoute = ApiAgentPollRouteImport.update({
   id: '/api/agent/poll',
   path: '/api/agent/poll',
@@ -342,6 +376,16 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhooksGithubRoute = ApiWebhooksGithubRouteImport.update({
+  id: '/api/webhooks/github',
+  path: '/api/webhooks/github',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksGitlabRoute = ApiWebhooksGitlabRouteImport.update({
+  id: '/api/webhooks/gitlab',
+  path: '/api/webhooks/gitlab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppAdminProjectsIndexRoute = AppAdminProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -369,6 +413,16 @@ const AppAdminWorkspacesWorkspaceIdRoute =
     path: '/workspaces/$workspaceId',
     getParentRoute: () => AppAdminRoute,
   } as any)
+const ApiGitGithubSetupRoute = ApiGitGithubSetupRouteImport.update({
+  id: '/api/git/github/setup',
+  path: '/api/git/github/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGitGitlabCallbackRoute = ApiGitGitlabCallbackRouteImport.update({
+  id: '/api/git/gitlab/callback',
+  path: '/api/git/gitlab/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -392,9 +446,12 @@ export interface FileRoutesByFullPath {
   '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/storage': typeof AppStorageRoute
+  '/api/deploy': typeof ApiDeployRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/apps/$appId': typeof AppAppsAppIdRoute
+  '/apps/new': typeof AppAppsNewRoute
   '/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
   '/dns/$zoneId': typeof AppDnsZoneIdRoute
   '/domains/$zoneId': typeof AppDomainsZoneIdRoute
@@ -407,14 +464,18 @@ export interface FileRoutesByFullPath {
   '/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
+  '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
   '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
   '/admin/': typeof AppAdminIndexRoute
   '/approvals/': typeof AppApprovalsIndexRoute
+  '/apps/': typeof AppAppsIndexRoute
   '/databases/': typeof AppDatabasesIndexRoute
   '/dns/': typeof AppDnsIndexRoute
   '/domains/': typeof AppDomainsIndexRoute
@@ -427,6 +488,8 @@ export interface FileRoutesByFullPath {
   '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
+  '/api/git/github/setup': typeof ApiGitGithubSetupRoute
+  '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
   '/admin/projects/': typeof AppAdminProjectsIndexRoute
   '/admin/workspaces/': typeof AppAdminWorkspacesIndexRoute
 }
@@ -450,10 +513,13 @@ export interface FileRoutesByTo {
   '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/storage': typeof AppStorageRoute
+  '/api/deploy': typeof ApiDeployRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/apps/$appId': typeof AppAppsAppIdRoute
+  '/apps/new': typeof AppAppsNewRoute
   '/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
   '/dns/$zoneId': typeof AppDnsZoneIdRoute
   '/domains/$zoneId': typeof AppDomainsZoneIdRoute
@@ -466,14 +532,18 @@ export interface FileRoutesByTo {
   '/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
+  '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
   '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
   '/admin': typeof AppAdminIndexRoute
   '/approvals': typeof AppApprovalsIndexRoute
+  '/apps': typeof AppAppsIndexRoute
   '/databases': typeof AppDatabasesIndexRoute
   '/dns': typeof AppDnsIndexRoute
   '/domains': typeof AppDomainsIndexRoute
@@ -486,6 +556,8 @@ export interface FileRoutesByTo {
   '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
+  '/api/git/github/setup': typeof ApiGitGithubSetupRoute
+  '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
   '/admin/projects': typeof AppAdminProjectsIndexRoute
   '/admin/workspaces': typeof AppAdminWorkspacesIndexRoute
 }
@@ -512,10 +584,13 @@ export interface FileRoutesById {
   '/_app/snapshots': typeof AppSnapshotsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
   '/_app/storage': typeof AppStorageRoute
+  '/api/deploy': typeof ApiDeployRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
   '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
+  '/_app/apps/$appId': typeof AppAppsAppIdRoute
+  '/_app/apps/new': typeof AppAppsNewRoute
   '/_app/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
   '/_app/dns/$zoneId': typeof AppDnsZoneIdRoute
   '/_app/domains/$zoneId': typeof AppDomainsZoneIdRoute
@@ -528,14 +603,18 @@ export interface FileRoutesById {
   '/_app/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
+  '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
   '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/approvals/': typeof AppApprovalsIndexRoute
+  '/_app/apps/': typeof AppAppsIndexRoute
   '/_app/databases/': typeof AppDatabasesIndexRoute
   '/_app/dns/': typeof AppDnsIndexRoute
   '/_app/domains/': typeof AppDomainsIndexRoute
@@ -548,6 +627,8 @@ export interface FileRoutesById {
   '/_app/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/_app/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/_app/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
+  '/api/git/github/setup': typeof ApiGitGithubSetupRoute
+  '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
   '/_app/admin/projects/': typeof AppAdminProjectsIndexRoute
   '/_app/admin/workspaces/': typeof AppAdminWorkspacesIndexRoute
 }
@@ -575,9 +656,12 @@ export interface FileRouteTypes {
     | '/snapshots'
     | '/ssh-keys'
     | '/storage'
+    | '/api/deploy'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/approvals/$planId'
+    | '/apps/$appId'
+    | '/apps/new'
     | '/databases/$databaseId'
     | '/dns/$zoneId'
     | '/domains/$zoneId'
@@ -590,14 +674,18 @@ export interface FileRouteTypes {
     | '/volumes/$volumeId'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
+    | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
     | '/api/assistant/chat'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
+    | '/api/webhooks/github'
+    | '/api/webhooks/gitlab'
     | '/admin/'
     | '/approvals/'
+    | '/apps/'
     | '/databases/'
     | '/dns/'
     | '/domains/'
@@ -610,6 +698,8 @@ export interface FileRouteTypes {
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
     | '/admin/workspaces/$workspaceId'
+    | '/api/git/github/setup'
+    | '/api/git/gitlab/callback'
     | '/admin/projects/'
     | '/admin/workspaces/'
   fileRoutesByTo: FileRoutesByTo
@@ -633,10 +723,13 @@ export interface FileRouteTypes {
     | '/snapshots'
     | '/ssh-keys'
     | '/storage'
+    | '/api/deploy'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/'
     | '/approvals/$planId'
+    | '/apps/$appId'
+    | '/apps/new'
     | '/databases/$databaseId'
     | '/dns/$zoneId'
     | '/domains/$zoneId'
@@ -649,14 +742,18 @@ export interface FileRouteTypes {
     | '/volumes/$volumeId'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
+    | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
     | '/api/assistant/chat'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
+    | '/api/webhooks/github'
+    | '/api/webhooks/gitlab'
     | '/admin'
     | '/approvals'
+    | '/apps'
     | '/databases'
     | '/dns'
     | '/domains'
@@ -669,6 +766,8 @@ export interface FileRouteTypes {
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
     | '/admin/workspaces/$workspaceId'
+    | '/api/git/github/setup'
+    | '/api/git/gitlab/callback'
     | '/admin/projects'
     | '/admin/workspaces'
   id:
@@ -694,10 +793,13 @@ export interface FileRouteTypes {
     | '/_app/snapshots'
     | '/_app/ssh-keys'
     | '/_app/storage'
+    | '/api/deploy'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/_app/'
     | '/_app/approvals/$planId'
+    | '/_app/apps/$appId'
+    | '/_app/apps/new'
     | '/_app/databases/$databaseId'
     | '/_app/dns/$zoneId'
     | '/_app/domains/$zoneId'
@@ -710,14 +812,18 @@ export interface FileRouteTypes {
     | '/_app/volumes/$volumeId'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
+    | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
     | '/api/assistant/chat'
     | '/api/auth/$'
     | '/api/stripe/webhook'
     | '/api/trpc/$'
+    | '/api/webhooks/github'
+    | '/api/webhooks/gitlab'
     | '/_app/admin/'
     | '/_app/approvals/'
+    | '/_app/apps/'
     | '/_app/databases/'
     | '/_app/dns/'
     | '/_app/domains/'
@@ -730,6 +836,8 @@ export interface FileRouteTypes {
     | '/_app/admin/projects/$projectId'
     | '/_app/admin/projects/new'
     | '/_app/admin/workspaces/$workspaceId'
+    | '/api/git/github/setup'
+    | '/api/git/gitlab/callback'
     | '/_app/admin/projects/'
     | '/_app/admin/workspaces/'
   fileRoutesById: FileRoutesById
@@ -744,16 +852,22 @@ export interface RootRouteChildren {
   VerifyEmailRoute: typeof VerifyEmailRoute
   DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
+  ApiDeployRoute: typeof ApiDeployRoute
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   OauthConsentRoute: typeof OauthConsentRoute
   ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
   ApiAgentBootstrapRoute: typeof ApiAgentBootstrapRoute
+  ApiAgentDeploymentLogRoute: typeof ApiAgentDeploymentLogRoute
   ApiAgentPollRoute: typeof ApiAgentPollRoute
   ApiAgentResultRoute: typeof ApiAgentResultRoute
   ApiAssistantChatRoute: typeof ApiAssistantChatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiWebhooksGithubRoute: typeof ApiWebhooksGithubRoute
+  ApiWebhooksGitlabRoute: typeof ApiWebhooksGitlabRoute
+  ApiGitGithubSetupRoute: typeof ApiGitGithubSetupRoute
+  ApiGitGitlabCallbackRoute: typeof ApiGitGitlabCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -912,6 +1026,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStorageRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/deploy': {
+      id: '/api/deploy'
+      path: '/api/deploy'
+      fullPath: '/api/deploy'
+      preLoaderRoute: typeof ApiDeployRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/authorize': {
       id: '/oauth/authorize'
       path: '/oauth/authorize'
@@ -945,6 +1066,27 @@ declare module '@tanstack/react-router' {
       path: '/approvals/$planId'
       fullPath: '/approvals/$planId'
       preLoaderRoute: typeof AppApprovalsPlanIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/apps/': {
+      id: '/_app/apps/'
+      path: '/apps'
+      fullPath: '/apps/'
+      preLoaderRoute: typeof AppAppsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/apps/$appId': {
+      id: '/_app/apps/$appId'
+      path: '/apps/$appId'
+      fullPath: '/apps/$appId'
+      preLoaderRoute: typeof AppAppsAppIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/apps/new': {
+      id: '/_app/apps/new'
+      path: '/apps/new'
+      fullPath: '/apps/new'
+      preLoaderRoute: typeof AppAppsNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/databases/': {
@@ -1094,6 +1236,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAgentBootstrapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/agent/deployment-log': {
+      id: '/api/agent/deployment-log'
+      path: '/api/agent/deployment-log'
+      fullPath: '/api/agent/deployment-log'
+      preLoaderRoute: typeof ApiAgentDeploymentLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/agent/poll': {
       id: '/api/agent/poll'
       path: '/api/agent/poll'
@@ -1136,6 +1285,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhooks/github': {
+      id: '/api/webhooks/github'
+      path: '/api/webhooks/github'
+      fullPath: '/api/webhooks/github'
+      preLoaderRoute: typeof ApiWebhooksGithubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/gitlab': {
+      id: '/api/webhooks/gitlab'
+      path: '/api/webhooks/gitlab'
+      fullPath: '/api/webhooks/gitlab'
+      preLoaderRoute: typeof ApiWebhooksGitlabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/admin/projects/': {
       id: '/_app/admin/projects/'
       path: '/projects'
@@ -1170,6 +1333,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/workspaces/$workspaceId'
       preLoaderRoute: typeof AppAdminWorkspacesWorkspaceIdRouteImport
       parentRoute: typeof AppAdminRoute
+    }
+    '/api/git/github/setup': {
+      id: '/api/git/github/setup'
+      path: '/api/git/github/setup'
+      fullPath: '/api/git/github/setup'
+      preLoaderRoute: typeof ApiGitGithubSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/git/gitlab/callback': {
+      id: '/api/git/gitlab/callback'
+      path: '/api/git/gitlab/callback'
+      fullPath: '/api/git/gitlab/callback'
+      preLoaderRoute: typeof ApiGitGitlabCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -1211,6 +1388,8 @@ interface AppRouteChildren {
   AppStorageRoute: typeof AppStorageRoute
   AppIndexRoute: typeof AppIndexRoute
   AppApprovalsPlanIdRoute: typeof AppApprovalsPlanIdRoute
+  AppAppsAppIdRoute: typeof AppAppsAppIdRoute
+  AppAppsNewRoute: typeof AppAppsNewRoute
   AppDatabasesDatabaseIdRoute: typeof AppDatabasesDatabaseIdRoute
   AppDnsZoneIdRoute: typeof AppDnsZoneIdRoute
   AppDomainsZoneIdRoute: typeof AppDomainsZoneIdRoute
@@ -1222,6 +1401,7 @@ interface AppRouteChildren {
   AppStorageBoxesStorageBoxIdRoute: typeof AppStorageBoxesStorageBoxIdRoute
   AppVolumesVolumeIdRoute: typeof AppVolumesVolumeIdRoute
   AppApprovalsIndexRoute: typeof AppApprovalsIndexRoute
+  AppAppsIndexRoute: typeof AppAppsIndexRoute
   AppDatabasesIndexRoute: typeof AppDatabasesIndexRoute
   AppDnsIndexRoute: typeof AppDnsIndexRoute
   AppDomainsIndexRoute: typeof AppDomainsIndexRoute
@@ -1248,6 +1428,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppStorageRoute: AppStorageRoute,
   AppIndexRoute: AppIndexRoute,
   AppApprovalsPlanIdRoute: AppApprovalsPlanIdRoute,
+  AppAppsAppIdRoute: AppAppsAppIdRoute,
+  AppAppsNewRoute: AppAppsNewRoute,
   AppDatabasesDatabaseIdRoute: AppDatabasesDatabaseIdRoute,
   AppDnsZoneIdRoute: AppDnsZoneIdRoute,
   AppDomainsZoneIdRoute: AppDomainsZoneIdRoute,
@@ -1259,6 +1441,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStorageBoxesStorageBoxIdRoute: AppStorageBoxesStorageBoxIdRoute,
   AppVolumesVolumeIdRoute: AppVolumesVolumeIdRoute,
   AppApprovalsIndexRoute: AppApprovalsIndexRoute,
+  AppAppsIndexRoute: AppAppsIndexRoute,
   AppDatabasesIndexRoute: AppDatabasesIndexRoute,
   AppDnsIndexRoute: AppDnsIndexRoute,
   AppDomainsIndexRoute: AppDomainsIndexRoute,
@@ -1284,16 +1467,22 @@ const rootRouteChildren: RootRouteChildren = {
     DotwellKnownOauthAuthorizationServerRoute,
   DotwellKnownOauthProtectedResourceRoute:
     DotwellKnownOauthProtectedResourceRoute,
+  ApiDeployRoute: ApiDeployRoute,
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   OauthConsentRoute: OauthConsentRoute,
   ApiAgentBinaryRoute: ApiAgentBinaryRoute,
   ApiAgentBootstrapRoute: ApiAgentBootstrapRoute,
+  ApiAgentDeploymentLogRoute: ApiAgentDeploymentLogRoute,
   ApiAgentPollRoute: ApiAgentPollRoute,
   ApiAgentResultRoute: ApiAgentResultRoute,
   ApiAssistantChatRoute: ApiAssistantChatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiWebhooksGithubRoute: ApiWebhooksGithubRoute,
+  ApiWebhooksGitlabRoute: ApiWebhooksGitlabRoute,
+  ApiGitGithubSetupRoute: ApiGitGithubSetupRoute,
+  ApiGitGitlabCallbackRoute: ApiGitGitlabCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

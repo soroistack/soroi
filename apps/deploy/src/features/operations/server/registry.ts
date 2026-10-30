@@ -1,4 +1,5 @@
 import type { OperationDefinition } from "~/features/operations/server/define-operation";
+import { appOperations } from "~/features/apps/server/operations";
 import { certificateOperations } from "~/features/certificates/server/operations";
 import { databaseOperations } from "~/features/databases/server/operations";
 import { dnsOperations } from "~/features/dns/server/operations";
@@ -45,5 +46,6 @@ export const operationRegistry: OperationRegistry = createRegistry([
   ...Object.values(loadBalancerOperations),
   ...Object.values(certificateOperations),
   ...Object.values(storageBoxOperations),
+  ...Object.values(appOperations),
   projectOperations.setup,
 ]);
