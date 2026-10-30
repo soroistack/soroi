@@ -43,6 +43,13 @@
       "when": 1793361049571,
       "tag": "0005_slippery_otto_octavius",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793366611919,
+      "tag": "0006_sloppy_wrecker",
+      "breakpoints": true
     }
   ]
 }

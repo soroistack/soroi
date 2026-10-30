@@ -4,9 +4,14 @@ import { DatabaseList } from "~/features/databases/components/DatabaseList";
 export const Route = createFileRoute("/_app/databases/")({
   head: () => ({ meta: [{ title: "Databases · Orbit" }] }),
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(
-      context.trpc.databases.list.queryOptions(),
-    );
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.databases.list.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.appDatabases.list.queryOptions(),
+      ),
+    ]);
   },
   component: RouteComponent,
 });

@@ -1,4 +1,5 @@
 import { adminRouter } from "~/features/admin/server/router";
+import { appDatabasesRouter } from "~/features/app-databases/server/router";
 import { appsRouter } from "~/features/apps/server/router";
 import { assistantRouter } from "~/features/assistant/server/router";
 import { auditRouter } from "~/features/audit/server/router";
@@ -28,6 +29,7 @@ import { createTRPCRouter } from "~/platform/trpc";
 // Merges the feature routers. Nothing else belongs here.
 export const appRouter = createTRPCRouter({
   admin: adminRouter,
+  appDatabases: appDatabasesRouter,
   apps: appsRouter,
   assistant: assistantRouter,
   audit: auditRouter,

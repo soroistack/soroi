@@ -1,4 +1,5 @@
 import type { BackgroundJob } from "~/platform/background-jobs";
+import { sharedPostgresBackupJob } from "~/features/app-databases/server/app-database-jobs";
 import {
   appDeployWatchdogJob,
   appDomainCheckJob,
@@ -32,6 +33,7 @@ export const backgroundJobs: BackgroundJob[] = [
   domainRenewalJob,
   mirrorSyncJob,
   registrarBalanceJob,
+  sharedPostgresBackupJob,
   snapshotSyncJob,
   unpaidPowerOffJob,
 ];

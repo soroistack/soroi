@@ -19,6 +19,9 @@ export const Route = createFileRoute("/_app/apps/$appId")({
       queryClient.ensureQueryData(
         trpc.apps.get.queryOptions({ id: params.appId }),
       ),
+      queryClient.ensureQueryData(
+        trpc.appDatabases.forApp.queryOptions({ appId: params.appId }),
+      ),
       queryClient.prefetchInfiniteQuery(
         trpc.apps.deployments.infiniteQueryOptions(
           { appId: params.appId, limit: DEPLOYS_PAGE_SIZE },

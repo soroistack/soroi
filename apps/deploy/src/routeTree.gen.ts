@@ -76,6 +76,7 @@ import { Route as AppAdminProjectsProjectIdRouteImport } from './routes/_app.adm
 import { Route as AppAdminProjectsNewRouteImport } from './routes/_app.admin.projects.new'
 import { Route as AppAdminWorkspacesIndexRouteImport } from './routes/_app.admin.workspaces.index'
 import { Route as AppAdminWorkspacesWorkspaceIdRouteImport } from './routes/_app.admin.workspaces.$workspaceId'
+import { Route as AppDatabasesSharedInstanceIdRouteImport } from './routes/_app.databases.shared.$instanceId'
 import { Route as ApiGitGithubSetupRouteImport } from './routes/api.git.github.setup'
 import { Route as ApiGitGitlabCallbackRouteImport } from './routes/api.git.gitlab.callback'
 
@@ -419,6 +420,12 @@ const AppAdminWorkspacesWorkspaceIdRoute =
     path: '/workspaces/$workspaceId',
     getParentRoute: () => AppAdminRoute,
   } as any)
+const AppDatabasesSharedInstanceIdRoute =
+  AppDatabasesSharedInstanceIdRouteImport.update({
+    id: '/databases/shared/$instanceId',
+    path: '/databases/shared/$instanceId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const ApiGitGithubSetupRoute = ApiGitGithubSetupRouteImport.update({
   id: '/api/git/github/setup',
   path: '/api/git/github/setup',
@@ -495,6 +502,7 @@ export interface FileRoutesByFullPath {
   '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
+  '/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
   '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
   '/admin/projects/': typeof AppAdminProjectsIndexRoute
@@ -564,6 +572,7 @@ export interface FileRoutesByTo {
   '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
+  '/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
   '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
   '/admin/projects': typeof AppAdminProjectsIndexRoute
@@ -636,6 +645,7 @@ export interface FileRoutesById {
   '/_app/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
   '/_app/admin/projects/new': typeof AppAdminProjectsNewRoute
   '/_app/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
+  '/_app/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
   '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
   '/_app/admin/projects/': typeof AppAdminProjectsIndexRoute
@@ -708,6 +718,7 @@ export interface FileRouteTypes {
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
     | '/admin/workspaces/$workspaceId'
+    | '/databases/shared/$instanceId'
     | '/api/git/github/setup'
     | '/api/git/gitlab/callback'
     | '/admin/projects/'
@@ -777,6 +788,7 @@ export interface FileRouteTypes {
     | '/admin/projects/$projectId'
     | '/admin/projects/new'
     | '/admin/workspaces/$workspaceId'
+    | '/databases/shared/$instanceId'
     | '/api/git/github/setup'
     | '/api/git/gitlab/callback'
     | '/admin/projects'
@@ -848,6 +860,7 @@ export interface FileRouteTypes {
     | '/_app/admin/projects/$projectId'
     | '/_app/admin/projects/new'
     | '/_app/admin/workspaces/$workspaceId'
+    | '/_app/databases/shared/$instanceId'
     | '/api/git/github/setup'
     | '/api/git/gitlab/callback'
     | '/_app/admin/projects/'
@@ -1354,6 +1367,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminWorkspacesWorkspaceIdRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/databases/shared/$instanceId': {
+      id: '/_app/databases/shared/$instanceId'
+      path: '/databases/shared/$instanceId'
+      fullPath: '/databases/shared/$instanceId'
+      preLoaderRoute: typeof AppDatabasesSharedInstanceIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/git/github/setup': {
       id: '/api/git/github/setup'
       path: '/api/git/github/setup'
@@ -1431,6 +1451,7 @@ interface AppRouteChildren {
   AppServersIndexRoute: typeof AppServersIndexRoute
   AppStorageBoxesIndexRoute: typeof AppStorageBoxesIndexRoute
   AppVolumesIndexRoute: typeof AppVolumesIndexRoute
+  AppDatabasesSharedInstanceIdRoute: typeof AppDatabasesSharedInstanceIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -1471,6 +1492,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppServersIndexRoute: AppServersIndexRoute,
   AppStorageBoxesIndexRoute: AppStorageBoxesIndexRoute,
   AppVolumesIndexRoute: AppVolumesIndexRoute,
+  AppDatabasesSharedInstanceIdRoute: AppDatabasesSharedInstanceIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
