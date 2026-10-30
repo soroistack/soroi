@@ -10,6 +10,7 @@ import {
   HOST_PATHS,
   imageRecipe,
   LOCK_DOWN_STATEMENTS,
+  repoLoginFiles,
   parseNetworkSubnets,
   POSTGRES_CONTAINER,
   POSTGRES_UID,
@@ -25,6 +26,7 @@ import {
   renderPgbackrestConfig,
 } from "~/features/databases/engines/postgres/pgbackrest";
 
+import type { HostContext } from "../host-context";
 import type { PgCtx } from "./postgres-exec";
 import { runChecked } from "../../run-process";
 import { readBackupInfo } from "./postgres-backups";
@@ -37,6 +39,7 @@ import {
   waitUntilReady,
   writeOwned,
 } from "./postgres-exec";
+import { ensureRepoLogin, removeRepoLogin } from "./repo-login";
 
 type EnsurePostgres = Extract<HostCommand, { type: "ensurePostgres" }>;
 
@@ -81,26 +84,25 @@ export async function ensureImage(ctx: PgCtx, version: string) {
   return image;
 }
 
+// pgBackRest runs in the containers, so the key and known_hosts paths are the container's.
 export function repoSettingsOf(backup: PostgresBackupRepo) {
+  const files = repoLoginFiles("container");
   return {
-    endpoint: {
-      host: backup.endpointHost,
-      port: backup.endpointPort,
-      uriStyle: backup.uriStyle,
-      verifyTls: backup.verifyTls,
-    },
-    region: backup.region,
-    bucket: backup.bucket,
+    type: "sftp" as const,
+    host: backup.host,
+    port: backup.port,
+    user: backup.user,
+    privateKeyFile: files.privateKey,
+    publicKeyFile: files.publicKey,
+    knownHostsFile: files.knownHosts,
     path: backup.path,
-    accessKey: backup.accessKey,
-    secretKey: backup.secretKey,
     cipherPass: backup.cipherPass,
     retention: { type: "time" as const, days: backup.retentionDays },
   };
 }
 
 export function backupSecrets(backup: PostgresBackupRepo | null) {
-  return backup ? [backup.accessKey, backup.secretKey, backup.cipherPass] : [];
+  return backup ? [backup.password, backup.cipherPass] : [];
 }
 
 // No --publish: Postgres is reachable only on the "orbit" network and through the socket directory.
@@ -178,7 +180,10 @@ async function initCluster(ctx: PgCtx, image: string) {
 
 // Starts or updates the shared Postgres. Every step is safe to repeat, so Orbit may send it again.
 export async function ensurePostgres(
-  ctx: PgCtx & { resources: () => { memoryBytes: number; cpus: number } },
+  ctx: PgCtx &
+    Pick<HostContext, "askpassPath"> & {
+      resources: () => { memoryBytes: number; cpus: number };
+    },
   command: EnsurePostgres,
 ): Promise<HostCommandOutput> {
   const redact = backupSecrets(command.backup);
@@ -251,6 +256,7 @@ export async function ensurePostgres(
     );
   } else {
     await ctx.files.remove(pgbackrestPath);
+    await removeRepoLogin(ctx);
   }
 
   if (!existing) await initCluster(ctx, image);
@@ -283,6 +289,9 @@ export async function ensurePostgres(
   await waitUntilReady(ctx, POSTGRES_CONTAINER, START_TIMEOUT_MS);
   await containerPsql(ctx, LOCK_DOWN_STATEMENTS.join(";\n"));
   if (command.backup) {
+    await ensureRepoLogin(ctx, command.backup);
+    // On a new repository, e.g. after the move from Object Storage, this creates the stanza
+    // and the check below takes a fresh full backup.
     await pgbackrest(ctx, ["stanza-create"], {
       redact,
       timeoutMs: START_TIMEOUT_MS,

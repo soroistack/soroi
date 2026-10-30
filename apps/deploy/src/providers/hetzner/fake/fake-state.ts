@@ -49,6 +49,8 @@ export interface FakeState {
   storageBoxes: RawStorageBox[];
   storageBoxSubaccounts: RawStorageBoxSubaccount[];
   storageBoxSnapshots: RawStorageBoxSnapshot[];
+  // Not in the API: the last password each sub-account got, so tests can compare it.
+  storageBoxSubaccountPasswords: Record<number, string>;
 }
 
 interface FakeAction {
@@ -163,6 +165,7 @@ function emptyState(): FakeState {
     storageBoxes: [],
     storageBoxSubaccounts: [],
     storageBoxSnapshots: [],
+    storageBoxSubaccountPasswords: {},
   };
 }
 

@@ -1,7 +1,7 @@
 import type { SharedPostgresDetail } from "~/features/app-databases/server/service";
 import type { RestorePoint } from "~/features/databases/backup-timeline";
 import { useState } from "react";
-import { HardDriveDownload, History } from "lucide-react";
+import { HardDriveDownload, History, KeyRound } from "lucide-react";
 import { DatabasePlanButton } from "~/features/app-databases/components/DatabasePlanButton";
 import {
   backupForTime,
@@ -49,12 +49,31 @@ export function SharedBackupsCard({
     />
   );
 
+  const resetAccess = (
+    <DatabasePlanButton
+      request={{
+        operation: "postgres.reset_backup_access",
+        input: { instanceId: detail.id },
+      }}
+      label={
+        <>
+          <KeyRound />
+          {detail.backupsOn ? "Reset backup access" : "Turn on backups"}
+        </>
+      }
+      variant={detail.backupsOn ? "ghost" : "primary"}
+      disabled={!ready}
+      confirmLabel={detail.backupsOn ? "Reset access" : "Turn on backups"}
+      done="The server gets its new backup access. A fresh full backup follows when it is new."
+    />
+  );
+
   if (!detail.backupsOn) {
     return (
-      <Card title="Backups" actions={backupNow}>
+      <Card title="Backups" actions={resetAccess}>
         <p className="text-fg-muted text-sm">
-          Orbit has no backup storage in this server's location yet, so this
-          Postgres is not backed up.
+          This Postgres is not backed up yet. Turn on backups to give the server
+          its own backup storage account.
         </p>
       </Card>
     );
@@ -68,7 +87,12 @@ export function SharedBackupsCard({
           ? `Restore a copy as of any minute from ${formatMoment(window.earliest)} to ${formatMoment(window.latest)}. Weekly full, daily changes, WAL every few minutes. Kept ${detail.backupRetentionDays} days.`
           : "The first backup runs as soon as Postgres is ready."
       }
-      actions={backupNow}
+      actions={
+        <>
+          {resetAccess}
+          {backupNow}
+        </>
+      }
     >
       {window && span && chosenTime !== null ? (
         <>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod/v4";
 import {
   hostCommandOutputSchema,
   hostCommandSchema,
@@ -16,15 +17,16 @@ const box = createEncryption([`v1:${Buffer.alloc(32, 5).toString("base64")}`]);
 const ID = "11111111-1111-4111-8111-111111111111";
 const PASSWORD = "Pw0rd-that-is-long-enough-1234";
 const BACKUP = {
-  endpointHost: "fsn1.your-objectstorage.com",
-  endpointPort: null,
-  uriStyle: "host" as const,
-  verifyTls: true,
-  region: "fsn1",
-  bucket: "orbit-backups-fsn1",
-  path: `/${ID}/postgres`,
-  accessKey: "ACCESSKEY0123456789",
-  secretKey: "SecretKey/abcdefghijklmnopqrstuvwxyz",
+  type: "sftp" as const,
+  host: "u123456-sub3.your-storagebox.de",
+  port: 23,
+  user: "u123456-sub3",
+  password: "SubAccount-Passw0rd-abcdefgh",
+  hostKeys: [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitTestHostKey0123456789abcdefghijk",
+  ],
+  credentialVersion: 1,
+  path: "/postgres",
   cipherPass: "cipher-pass-0123456789abcdefghijkl",
   retentionDays: 14,
 };
@@ -143,19 +145,49 @@ describe("shared Postgres host commands", () => {
     };
     const sealedEnsure = sealHostCommand(ensure, box);
     const stored = JSON.stringify(sealedEnsure);
-    for (const secret of [
-      BACKUP.accessKey,
-      BACKUP.secretKey,
-      BACKUP.cipherPass,
-    ]) {
+    for (const secret of [BACKUP.password, BACKUP.cipherPass]) {
       expect(stored).not.toContain(secret);
     }
     expect(openHostCommand(sealedEnsure, box, null)).toEqual(ensure);
   });
 
-  it("holds the new commands back from agents before protocol 2", () => {
+  it("has no place for Object Storage credentials in any host command", () => {
+    const names = new Set<string>();
+    const walk = (node: unknown) => {
+      if (!node || typeof node !== "object") return;
+      if (Array.isArray(node)) {
+        for (const item of node) walk(item);
+        return;
+      }
+      for (const [key, value] of Object.entries(
+        node as Record<string, unknown>,
+      )) {
+        if (key === "properties" && value && typeof value === "object") {
+          for (const name of Object.keys(value)) names.add(name);
+        }
+        walk(value);
+      }
+    };
+    walk(z.toJSONSchema(hostCommandSchema, { io: "input" }));
+    expect(names).toContain("password");
+    for (const name of names) {
+      expect(name).not.toMatch(/s3|access_?key|secret_?key|bucket|endpoint/i);
+    }
+    // A stray S3 field in the backup target fails instead of passing through.
+    const withS3 = {
+      type: "ensurePostgres",
+      instanceId: ID,
+      version: "17",
+      memoryMb: 512,
+      backup: { ...BACKUP, accessKey: "AKIA", secretKey: "s3-secret" },
+    };
+    expect(hostCommandSchema.safeParse(withS3).success).toBe(false);
+  });
+
+  it("holds the Postgres commands back from agents before protocol 3", () => {
     expect(heldBackTypes(undefined)).toEqual([...POSTGRES_HOST_COMMANDS]);
     expect(heldBackTypes(1)).toContain("ensurePostgres");
-    expect(heldBackTypes(2)).toEqual([]);
+    expect(heldBackTypes(2)).toEqual([...POSTGRES_HOST_COMMANDS]);
+    expect(heldBackTypes(3)).toEqual([]);
   });
 });

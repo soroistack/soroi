@@ -175,6 +175,8 @@ import {
   deleteSnapshot,
   deleteStorageBox,
   deleteSubaccount,
+  getSubaccount,
+  resetSubaccountPassword,
   disableSnapshotPlan,
   enableSnapshotPlan,
   getStorageBox,
@@ -523,6 +525,15 @@ export interface StorageBoxProvider {
       labels?: Record<string, string>;
     },
   ) => Promise<{ subaccountId: number; action: Action }>;
+  getSubaccount: (
+    id: number,
+    subaccountId: number,
+  ) => Promise<StorageBoxSubaccount | null>;
+  resetSubaccountPassword: (
+    id: number,
+    subaccountId: number,
+    password: string,
+  ) => Promise<Action>;
   deleteSubaccount: (id: number, subaccountId: number) => Promise<Action>;
   listSnapshots: (id: number) => Promise<StorageBoxSnapshot[]>;
   createSnapshot: (
@@ -714,6 +725,10 @@ export function createHetznerStorageBoxProvider(
     disableSnapshotPlan: (id) => disableSnapshotPlan(client, id),
     listSubaccounts: (id) => listSubaccounts(client, id),
     createSubaccount: (id, input) => createSubaccount(client, id, input),
+    getSubaccount: (id, subaccountId) =>
+      getSubaccount(client, id, subaccountId),
+    resetSubaccountPassword: (id, subaccountId, password) =>
+      resetSubaccountPassword(client, id, subaccountId, password),
     deleteSubaccount: (id, subaccountId) =>
       deleteSubaccount(client, id, subaccountId),
     listSnapshots: (id) => listSnapshots(client, id),

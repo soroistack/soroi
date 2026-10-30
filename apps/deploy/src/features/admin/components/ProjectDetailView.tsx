@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Can } from "~/features/admin/components/Can";
 import { EditProjectForm } from "~/features/admin/components/EditProjectForm";
 import { ReplaceTokenForm } from "~/features/admin/components/ReplaceTokenForm";
+import { BackupBoxesSection } from "~/features/backup-boxes/components/BackupBoxesSection";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { PageHeader } from "~/ui/PageHeader";
@@ -36,6 +37,9 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
         />
         <ReplaceTokenForm projectId={project.id} />
       </Can>
+      {project.purpose === "backups" ? (
+        <BackupBoxesSection projectId={project.id} />
+      ) : null}
     </div>
   );
 }

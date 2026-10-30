@@ -284,7 +284,7 @@ export async function dueBackups(db: DbOrTx, now: Date) {
     .where(
       and(
         eq(AppPostgres.status, "ready"),
-        isNotNull(AppPostgres.backupBucket),
+        isNotNull(AppPostgres.backupAccountId),
         or(
           isNull(AppPostgres.backupQueuedAt),
           lt(

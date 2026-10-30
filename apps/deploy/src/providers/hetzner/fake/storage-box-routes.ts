@@ -341,11 +341,22 @@ export const storageBoxRoutes: Route[] = [
       }
       const input = parsed.data;
       const settings = input.access_settings ?? {};
+      const siblings = engine.state.storageBoxSubaccounts.filter(
+        (entry) => entry.storage_box === box.id,
+      );
+      if (siblings.length >= box.storage_box_type.subaccounts_limit) {
+        return fail(422, "resource_limit_exceeded", "subaccount limit reached");
+      }
+      // Hetzner numbers sub-accounts per box and does not reuse a deleted one's number.
       const count =
-        engine.state.storageBoxSubaccounts.filter(
-          (entry) => entry.storage_box === box.id,
-        ).length + 1;
+        Math.max(
+          0,
+          ...siblings.map((entry) =>
+            Number(entry.username.split("-sub").at(-1) ?? 0),
+          ),
+        ) + 1;
       const id = engine.nextId();
+      engine.state.storageBoxSubaccountPasswords[id] = input.password;
       engine.state.storageBoxSubaccounts.push({
         storage_box: box.id,
         id,
@@ -371,6 +382,44 @@ export const storageBoxRoutes: Route[] = [
     }),
   },
   {
+    method: "GET",
+    path: "/storage_boxes/{id}/subaccounts/{subaccount_id}",
+    handle: withBox((context, box, engine) => {
+      const subaccountId = numericParam(context, "subaccount_id");
+      const found = engine.state.storageBoxSubaccounts.find(
+        (entry) => entry.id === subaccountId && entry.storage_box === box.id,
+      );
+      if (!found) return notFound("subaccount");
+      return ok({ subaccount: structuredClone(found) });
+    }),
+  },
+  {
+    method: "POST",
+    path: "/storage_boxes/{id}/subaccounts/{subaccount_id}/actions/reset_subaccount_password",
+    handle: withBox((context, box, engine) => {
+      const subaccountId = numericParam(context, "subaccount_id");
+      if (
+        !engine.state.storageBoxSubaccounts.some(
+          (entry) => entry.id === subaccountId && entry.storage_box === box.id,
+        )
+      ) {
+        return notFound("subaccount");
+      }
+      const parsed = z.object({ password }).safeParse(context.body);
+      if (!parsed.success) {
+        return invalidInput("password", "password is too weak");
+      }
+      if (subaccountId !== null) {
+        engine.state.storageBoxSubaccountPasswords[subaccountId] =
+          parsed.data.password;
+      }
+      return ok(
+        { action: boxAction(engine, box, "reset_subaccount_password") },
+        201,
+      );
+    }),
+  },
+  {
     method: "DELETE",
     path: "/storage_boxes/{id}/subaccounts/{subaccount_id}",
     handle: withBox((context, box, engine) => {
@@ -384,6 +433,9 @@ export const storageBoxRoutes: Route[] = [
       state.storageBoxSubaccounts = state.storageBoxSubaccounts.filter(
         (entry) => entry.id !== subaccountId,
       );
+      if (subaccountId !== null) {
+        delete state.storageBoxSubaccountPasswords[subaccountId];
+      }
       return ok({ action: boxAction(engine, box, "delete_subaccount") }, 201);
     }),
   },

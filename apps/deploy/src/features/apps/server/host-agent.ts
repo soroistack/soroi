@@ -169,7 +169,9 @@ export function hasPendingHostCommands(db: DbOrTx, appServerId: string) {
 // Agents before host protocol 2 cannot parse the shared Postgres commands, and one unknown
 // command fails their whole poll. Orbit keeps those commands queued until the agent updates.
 export function heldBackTypes(hostProtocol: number | undefined) {
-  return (hostProtocol ?? 1) >= 2 ? [] : [...POSTGRES_HOST_COMMANDS];
+  // Protocol 2 agents know ensurePostgres only with an S3 repository. The other Postgres
+  // commands wait with it, so none runs before the instance it needs.
+  return (hostProtocol ?? 1) >= 3 ? [] : [...POSTGRES_HOST_COMMANDS];
 }
 
 export async function claimHostCommands(

@@ -436,6 +436,33 @@ export async function createSubaccount(
   };
 }
 
+export function getSubaccount(
+  client: StorageBoxClient,
+  id: number,
+  subaccountId: number,
+) {
+  return catchNotFound(async () => {
+    const body = await client.get(
+      "/storage_boxes/{id}/subaccounts/{subaccount_id}",
+      { path: { id, subaccount_id: subaccountId } },
+    );
+    return toSubaccount(body.subaccount);
+  });
+}
+
+export async function resetSubaccountPassword(
+  client: StorageBoxClient,
+  id: number,
+  subaccountId: number,
+  password: string,
+) {
+  const body = await client.post(
+    "/storage_boxes/{id}/subaccounts/{subaccount_id}/actions/reset_subaccount_password",
+    { path: { id, subaccount_id: subaccountId }, body: { password } },
+  );
+  return toStorageBoxAction(body.action);
+}
+
 export async function deleteSubaccount(
   client: StorageBoxClient,
   id: number,

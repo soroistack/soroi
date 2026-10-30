@@ -50,6 +50,13 @@
       "when": 1793366611919,
       "tag": "0006_sloppy_wrecker",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793368312839,
+      "tag": "0007_loud_madame_masque",
+      "breakpoints": true
     }
   ]
 }

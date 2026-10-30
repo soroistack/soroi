@@ -1,9 +1,11 @@
 import type { PostgresBackupRepo } from "~/features/apps/host-protocol";
 import type { AppRow, LoadedAppDeps } from "~/features/apps/server/service";
+import type { BackupBoxDeps } from "~/features/backup-boxes/server/service";
+import type { ProjectProviderFactory } from "~/features/cloud-resources/server/project-providers";
 import type { SecretBox } from "~/features/databases/server/agent-commands";
-import type { BackupStorageConfig } from "~/features/databases/server/service";
 import type { Actor } from "~/features/operations/operations";
 import type { DbOrTx } from "~/platform/db";
+import type { Clock } from "~/providers/hetzner/clock";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import {
@@ -19,6 +21,7 @@ import {
 import {
   POSTGRES_CONTAINER,
   SHARED_POSTGRES_PORT,
+  SHARED_REPO_PATH,
 } from "~/features/app-databases/engine/shared-postgres";
 import {
   AppDatabase,
@@ -32,38 +35,50 @@ import {
   queueHostCommand,
   setEnvValues,
 } from "~/features/apps/server/service";
+import {
+  backupTargetOf,
+  ensureBackupAccount,
+  findBackupAccount,
+  hasBackupCapacity,
+} from "~/features/backup-boxes/server/service";
+import { hetznerProjectProviders } from "~/features/cloud-resources/server/project-providers";
 import { getResource } from "~/features/cloud-resources/server/service";
 import { generatePassword } from "~/features/databases/engines/postgres/scram";
 
 export type InstanceRow = typeof AppPostgres.$inferSelect;
 export type AppDatabaseRow = typeof AppDatabase.$inferSelect;
 
-// Tests pass their own box, clock and backup storage. Production loads them from the env on use.
+// Tests pass their own box, clock and the fake Hetzner. Production loads them on use.
 export interface AppDatabaseDeps {
   secretBox?: () => Promise<SecretBox>;
-  backupStorage?: () => Promise<BackupStorageConfig>;
   now?: () => Date;
+  // Reaches Orbit's backup Storage Boxes.
+  providers?: ProjectProviderFactory;
+  clock?: Clock;
 }
 
 export interface LoadedDatabaseDeps {
   box: SecretBox;
-  storage: BackupStorageConfig;
   now: () => Date;
+  backups: BackupBoxDeps;
 }
 
 export async function loadDatabaseDeps(
   deps: AppDatabaseDeps,
 ): Promise<LoadedDatabaseDeps> {
-  const databases = () => import("~/features/databases/server/service");
   const { defaultSecretBox } =
     await import("~/features/databases/server/agent-commands");
+  const box = await (deps.secretBox ?? defaultSecretBox)();
+  const now = deps.now ?? (() => new Date());
   return {
-    box: await (deps.secretBox ?? defaultSecretBox)(),
-    storage: await (
-      deps.backupStorage ??
-      (async () => (await databases()).backupStorageFromEnv())
-    )(),
-    now: deps.now ?? (() => new Date()),
+    box,
+    now,
+    backups: {
+      providers: deps.providers ?? hetznerProjectProviders,
+      box,
+      clock: deps.clock,
+      now,
+    },
   };
 }
 
@@ -126,9 +141,17 @@ async function serverOf(db: DbOrTx, workspaceId: string, resourceId: string) {
   return server;
 }
 
-function backupBucketOf(storage: BackupStorageConfig, location: string) {
-  if (!storage.accessKey || !storage.secretKey) return null;
-  return storage.buckets[location] ?? null;
+// Whether the server has backups or can get them: its own sub-account, or a free slot in a backup box.
+async function backupsPossible(
+  db: DbOrTx,
+  instance: InstanceRow | null,
+  appServerId: string,
+) {
+  if (instance) return instance.backupAccountId !== null;
+  return (
+    (await findBackupAccount(db, appServerId)) !== null ||
+    (await hasBackupCapacity(db))
+  );
 }
 
 export interface SharedTarget {
@@ -149,7 +172,6 @@ export async function planSharedDatabase(
   db: DbOrTx,
   workspaceId: string,
   target: SharedTarget,
-  storage: BackupStorageConfig,
 ) {
   const server = await serverOf(db, workspaceId, target.serverResourceId);
   const instance = await findInstance(db, target.appServerId);
@@ -183,7 +205,7 @@ export async function planSharedDatabase(
     ? new Set((await listEnvKeys(db, target.appId)).map((row) => row.key))
     : new Set<string>();
   const replaced = DATABASE_ENV_KEYS.filter((key) => envKeys.has(key));
-  const bucket = backupBucketOf(storage, server.data.location);
+  const backups = await backupsPossible(db, instance, target.appServerId);
   const effects = [
     ...(instance
       ? instance.status === "failed"
@@ -202,43 +224,40 @@ export async function planSharedDatabase(
       ? [`Replace the app's current ${replaced.join(", ")}`]
       : []),
     "Only apps on this server can connect. No port opens to the internet",
-    bucket
-      ? `Back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days`
-      : `No backups: Orbit has no backup storage in ${server.data.location} yet`,
+    backups
+      ? `Back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days. Backups go to Orbit's backup storage, into an account only this server can reach`
+      : instance
+        ? "No backups on this server. Start them with reset backup access on its shared Postgres page"
+        : "No backups: Orbit has no backup storage free right now",
     target.live
       ? `Restart app "${target.appName}" with its current version, so it gets the database`
       : "The app's first deploy gets the database",
     "Free. It runs on the server you already pay for",
   ];
-  return { server, instance, name, headroom, bucket, effects };
+  return { server, instance, name, headroom, backups, effects };
 }
 
-export function backupRepoOf(
+// The SFTP repository in the server's own sub-account. Object Storage keys never reach an app
+// server: tenants have root there, and those keys would open every tenant's backups.
+export async function backupRepoFor(
+  db: DbOrTx,
   instance: InstanceRow,
-  loaded: { box: SecretBox; storage: BackupStorageConfig },
-): PostgresBackupRepo | null {
-  if (!instance.backupBucket || !instance.backupLocation) return null;
-  const template = loaded.storage.endpointTemplate;
-  if (!/^[a-z0-9-]+$/.test(instance.backupLocation)) return null;
-  const url = new URL(
-    template.replaceAll("{location}", instance.backupLocation),
-  );
+  box: SecretBox,
+): Promise<PostgresBackupRepo | null> {
+  if (!instance.backupAccountId) return null;
+  const target = await backupTargetOf(db, instance.backupAccountId, box);
+  // Sending null would turn archiving off without anyone asking for it.
+  if (!target) throw refuse("The backup storage of this server is not ready.");
   return {
-    endpointHost: url.hostname,
-    endpointPort: url.port === "" ? null : Number(url.port),
-    uriStyle: loaded.storage.uriStyle,
-    verifyTls: loaded.storage.verifyTls ?? true,
-    region: instance.backupLocation,
-    bucket: instance.backupBucket,
+    type: "sftp",
+    ...target,
     path: instance.backupRepoPath,
-    accessKey: loaded.storage.accessKey,
-    secretKey: loaded.storage.secretKey,
-    cipherPass: loaded.box.decrypt(instance.encryptedBackupCipherPass),
+    cipherPass: box.decrypt(instance.encryptedBackupCipherPass),
     retentionDays: instance.backupRetentionDays,
   };
 }
 
-// Queues ensurePostgres. The backup keys and cipher pass are sealed in the queue.
+// Queues ensurePostgres. The sub-account password and cipher pass are sealed in the queue.
 export async function queueEnsure(
   db: DbOrTx,
   instance: InstanceRow,
@@ -254,7 +273,7 @@ export async function queueEnsure(
         instanceId: instance.id,
         version: instance.version as "16" | "17",
         memoryMb: instance.memoryMb,
-        backup: backupRepoOf(instance, loaded),
+        backup: await backupRepoFor(db, instance, loaded.box),
       },
       planId,
     },
@@ -302,23 +321,29 @@ export async function attachSharedDatabase(
     throw refuse(`App "${app.name}" has no server.`);
   }
   const { db } = ctx;
-  const planned = await planSharedDatabase(
-    db,
-    ctx.workspaceId,
-    {
-      appServerId: app.appServerId,
-      serverResourceId: app.serverResourceId,
-      appName: app.name,
-      appSlug: app.slug,
-      appId: app.id,
-      newAppMemoryMb: null,
-      live: app.currentDeploymentId !== null,
-    },
-    loaded.storage,
-  );
+  const planned = await planSharedDatabase(db, ctx.workspaceId, {
+    appServerId: app.appServerId,
+    serverResourceId: app.serverResourceId,
+    appName: app.name,
+    appSlug: app.slug,
+    appId: app.id,
+    newAppMemoryMb: null,
+    live: app.currentDeploymentId !== null,
+  });
   const now = loaded.now();
   let instance = planned.instance;
   if (!instance) {
+    const account = planned.backups
+      ? await ensureBackupAccount(
+          db,
+          {
+            appServerId: app.appServerId,
+            workspaceId: ctx.workspaceId,
+            location: planned.server.data.location,
+          },
+          loaded.backups,
+        )
+      : null;
     const [inserted] = await db
       .insert(AppPostgres)
       .values({
@@ -329,9 +354,8 @@ export async function attachSharedDatabase(
         memoryMb: planned.headroom.postgresMb,
         status: "provisioning",
         encryptedBackupCipherPass: loaded.box.encrypt(generatePassword()),
-        backupBucket: planned.bucket,
-        backupLocation: planned.bucket ? planned.server.data.location : null,
-        backupRepoPath: `/${app.appServerId}/postgres`,
+        backupAccountId: account?.id ?? null,
+        backupRepoPath: SHARED_REPO_PATH,
         backupRetentionDays: SHARED_BACKUP_RETENTION_DAYS,
       })
       .returning();

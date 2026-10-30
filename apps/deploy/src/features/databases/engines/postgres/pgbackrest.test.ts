@@ -100,6 +100,68 @@ describe("renderPgbackrestConfig", () => {
     expect(() => parseS3Endpoint("http://minio:9000")).toThrow(/HTTPS/);
   });
 
+  describe("over SFTP", () => {
+    const sftp = {
+      type: "sftp" as const,
+      host: "u123456-sub4.your-storagebox.de",
+      port: 23,
+      user: "u123456-sub4",
+      privateKeyFile: "/etc/pgbackrest/repo-key",
+      publicKeyFile: "/etc/pgbackrest/repo-key.pub",
+      knownHostsFile: "/etc/pgbackrest/known_hosts",
+      path: "/postgres",
+      cipherPass: "cipher-pass-value",
+      retention: { type: "time" as const, days: 14 },
+    };
+    const render = (override: Partial<typeof sftp> = {}) =>
+      renderPgbackrestConfig({
+        repo: { ...sftp, ...override },
+        stanza: "main",
+        pgDataPath: "/var/lib/postgresql/data",
+        pgSocketPath: "/var/run/postgresql",
+        processMax: 1,
+        archiveAsync: false,
+        logPath: null,
+      });
+
+    it("logs in with the key and checks the host key strictly against our own file", () => {
+      const lines = render().split("\n");
+      expect(lines).toEqual(
+        expect.arrayContaining([
+          "repo1-type=sftp",
+          "repo1-sftp-host=u123456-sub4.your-storagebox.de",
+          "repo1-sftp-host-port=23",
+          "repo1-sftp-host-user=u123456-sub4",
+          "repo1-sftp-private-key-file=/etc/pgbackrest/repo-key",
+          "repo1-sftp-public-key-file=/etc/pgbackrest/repo-key.pub",
+          "repo1-sftp-host-key-check-type=strict",
+          "repo1-sftp-known-host=/etc/pgbackrest/known_hosts",
+          "repo1-sftp-host-key-hash-type=sha256",
+          "repo1-path=/postgres",
+          "repo1-cipher-type=aes-256-cbc",
+          "repo1-cipher-pass=cipher-pass-value",
+          "repo1-retention-full=14",
+          "repo1-bundle=y",
+        ]),
+      );
+      expect(lines.some((line) => line.startsWith("repo1-s3"))).toBe(false);
+      expect(lines.some((line) => line.includes("fingerprint"))).toBe(false);
+    });
+
+    it("refuses hosts, users and paths that could reach elsewhere", () => {
+      expect(() => render({ host: "evil.example -oProxyCommand=x" })).toThrow(
+        /SFTP host/,
+      );
+      expect(() => render({ user: "u1\nrepo1-type=posix" })).toThrow(
+        /SFTP user/,
+      );
+      expect(() => render({ knownHostsFile: "known_hosts" })).toThrow(
+        /absolute/,
+      );
+      expect(() => render({ path: "postgres" })).toThrow(/slash/);
+    });
+  });
+
   it("builds endpoints from the template", () => {
     expect(
       endpointForLocation("https://{location}.your-objectstorage.com", "nbg1"),

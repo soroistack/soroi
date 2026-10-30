@@ -5,7 +5,8 @@ import { z } from "zod/v4";
 // the database agent in features/databases/agent-protocol.ts.
 
 // 2 adds the shared Postgres commands (POSTGRES_HOST_COMMANDS) and the optional `postgres` metrics block.
-export const HOST_PROTOCOL_VERSION = 2;
+// 3 changes ensurePostgres: backups go to an SFTP repository (a Storage Box sub-account), not S3.
+export const HOST_PROTOCOL_VERSION = 3;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
@@ -69,17 +70,30 @@ const postgresVersion = z.enum(["16", "17"]);
 const postgresMemoryMb = z.int().min(128).max(65_536);
 const isoTime = z.iso.datetime({ offset: true });
 
-// The pgBackRest repository of a server's shared Postgres. Keys and cipher pass are secrets.
-export const postgresBackupRepoSchema = z.object({
-  endpointHost: z.string().min(1).max(253),
-  endpointPort: port.nullable(),
-  uriStyle: z.enum(["host", "path"]),
-  verifyTls: z.boolean(),
-  region: z.string().min(1).max(63),
-  bucket: z.string().min(1).max(63),
+// One OpenSSH public host key without host name or comment, e.g. "ssh-ed25519 AAAAC3Nza…".
+export const sshHostKeySchema = z
+  .string()
+  .max(2_000)
+  .regex(
+    /^(ssh-ed25519|ecdsa-sha2-nistp(256|384|521)|ssh-rsa) [A-Za-z0-9+/]+={0,2}$/,
+    "Not an OpenSSH host key line.",
+  );
+
+// The pgBackRest repository of a server's shared Postgres: the server's own Storage Box sub-account,
+// reached over SFTP. The sub-account sees only its own home folder. Password and cipher pass are secrets.
+// Strict: a stray field, such as an Object Storage key, fails the parse instead of passing through.
+export const postgresBackupRepoSchema = z.strictObject({
+  type: z.literal("sftp"),
+  host: z.string().regex(/^[a-z0-9.-]{1,253}$/),
+  port,
+  user: z.string().regex(/^[a-z0-9_-]{1,64}$/),
+  // Lets the agent install its own public key. pgBackRest itself logs in with the key only.
+  password: z.string().min(12).max(128),
+  // The agent pins these in known_hosts. Any other host key fails the connection.
+  hostKeys: z.array(sshHostKeySchema).min(1).max(10),
+  // A new number makes the agent replace its key pair and the authorized key.
+  credentialVersion: z.int().min(1),
   path: z.string().regex(/^\/[A-Za-z0-9/_-]{1,200}$/),
-  accessKey: z.string().min(1).max(256),
-  secretKey: z.string().min(1).max(256),
   cipherPass: z.string().min(20).max(256),
   retentionDays: z.int().min(1).max(365),
 });
@@ -102,7 +116,7 @@ const postgresCommandSchemas = [
     instanceId: id,
     version: postgresVersion,
     memoryMb: postgresMemoryMb,
-    // Null: no backup storage in the server's location. WAL is not archived.
+    // Null: Orbit has no backup storage for this server. WAL is not archived.
     backup: postgresBackupRepoSchema.nullable(),
   }),
   z.object({

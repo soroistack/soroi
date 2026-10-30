@@ -9,6 +9,7 @@ import {
   POSTGRES_RESTORE_STATUSES,
 } from "~/features/app-databases/app-databases";
 import { App, AppServer } from "~/features/apps/server/schema";
+import { BackupAccount } from "~/features/backup-boxes/server/schema";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
@@ -37,9 +38,11 @@ export const AppPostgres = pgTable(
     // What Postgres reports, e.g. "17.2 (Debian 17.2-1.pgdg120+1)".
     serverVersion: t.text(),
     encryptedBackupCipherPass: t.text().notNull(),
-    // Null when the server's location has no backup bucket. Then WAL is not archived.
-    backupBucket: t.text(),
-    backupLocation: t.text(),
+    // The server's own Storage Box sub-account. Null: no backups, and WAL is not archived.
+    backupAccountId: t
+      .uuid()
+      .references(() => BackupAccount.id, { onDelete: "set null" }),
+    // Inside the sub-account's home folder.
     backupRepoPath: t.text().notNull(),
     backupRetentionDays: t.integer().notNull(),
     // Parsed from `pgbackrest info`, which the agent sends every few minutes.

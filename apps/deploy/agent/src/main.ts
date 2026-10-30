@@ -17,6 +17,7 @@ import {
   isHostCommand,
 } from "./host/host-commands";
 import { createHostContext } from "./host/host-context";
+import { sshAskpassAnswer } from "./host/postgres/repo-login";
 import { createMetricsCollector } from "./metrics";
 import { createOrbitClient } from "./orbit-client";
 import { fileSha256, selfUpdate } from "./self-update";
@@ -66,6 +67,16 @@ async function main() {
   const answer = askpassAnswer(process.argv[2] ?? "", process.env);
   if (answer !== null) {
     process.stdout.write(`${answer}\n`);
+    return;
+  }
+  // ssh runs this binary as SSH_ASKPASS once, to install the backup key. See host/postgres/repo-login.ts.
+  const sshAnswer = await sshAskpassAnswer(
+    process.argv[2] ?? "",
+    process.env,
+    (path) => readFile(path, "utf8"),
+  );
+  if (sshAnswer !== null) {
+    process.stdout.write(`${sshAnswer}\n`);
     return;
   }
   const [command] = process.argv.slice(2);

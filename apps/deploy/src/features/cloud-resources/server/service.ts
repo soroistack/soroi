@@ -253,6 +253,20 @@ export async function markGone(db: DbOrTx, id: string) {
     .where(eq(CloudResource.id, id));
 }
 
+// When each of these resources went from Hetzner. Resources that still exist are left out.
+export async function goneTimes(db: DbOrTx, ids: string[]) {
+  if (ids.length === 0) return new Map<string, Date>();
+  const rows = await db
+    .select({ id: CloudResource.id, goneAt: CloudResource.goneAt })
+    .from(CloudResource)
+    .where(
+      and(inArray(CloudResource.id, ids), isNotNull(CloudResource.goneAt)),
+    );
+  return new Map(
+    rows.flatMap((row) => (row.goneAt ? [[row.id, row.goneAt] as const] : [])),
+  );
+}
+
 export async function listResources<K extends CloudResourceKind>(
   db: DbOrTx,
   workspaceId: string,

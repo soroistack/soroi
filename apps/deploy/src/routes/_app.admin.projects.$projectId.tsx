@@ -6,9 +6,14 @@ export const Route = createFileRoute("/_app/admin/projects/$projectId")({
     if (!context.operatorAccess.can["projects.view"]) throw notFound();
   },
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(
+    const project = await context.queryClient.ensureQueryData(
       context.trpc.admin.projects.get.queryOptions(params),
     );
+    if (project.purpose === "backups") {
+      await context.queryClient.ensureQueryData(
+        context.trpc.backupBoxes.list.queryOptions(params),
+      );
+    }
   },
   component: RouteComponent,
 });

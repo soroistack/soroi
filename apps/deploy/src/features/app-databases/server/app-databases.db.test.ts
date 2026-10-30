@@ -2,6 +2,10 @@ import { generateKeyPairSync, randomUUID } from "node:crypto";
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import { beforeAll, describe, expect, it } from "vitest";
+import {
+  TEST_HOST_KEY,
+  useBackupBoxProject,
+} from "~/features/backup-boxes/server/backup-box-test-project";
 import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
 import {
   createEncryption,
@@ -16,14 +20,6 @@ const databaseUrl = process.env.TEST_DATABASE_URL;
 const box = createEncryption([`v1:${Buffer.alloc(32, 7).toString("base64")}`]);
 const INSTALLATION = String(5_000_000 + Math.floor(Math.random() * 1_000_000));
 const HEAD = "a".repeat(40);
-const STORAGE = {
-  accessKey: "TESTACCESSKEY0123456789",
-  secretKey: "test-secret-key-0123456789abcdefghij",
-  buckets: { fsn1: "orbit-backups-fsn1" },
-  endpointTemplate: "https://{location}.your-objectstorage.com",
-  uriStyle: "host" as const,
-};
-
 const { privateKey } = generateKeyPairSync("rsa", {
   modulusLength: 2048,
   privateKeyEncoding: { type: "pkcs8", format: "pem" },
@@ -80,6 +76,7 @@ describe.skipIf(!databaseUrl)(
   "shared Postgres on app servers (database)",
   () => {
     const t = useEdgeTestWorkspace(databaseUrl);
+    const backups = useBackupBoxProject(t, box);
     const git: GitProviders = {
       github: createGithubClient({
         config: {
@@ -143,7 +140,8 @@ describe.skipIf(!databaseUrl)(
         git: () => Promise.resolve(git),
         secretBox: () => Promise.resolve(box),
         baseUrl: () => Promise.resolve("https://orbit.test"),
-        backupStorage: () => Promise.resolve(STORAGE),
+        // Reaches the backup boxes in the backups project, which share the edge fake.
+        providers: backups.providers,
       };
       const deps: OperationsDeps = {
         registry: createRegistry([
@@ -195,7 +193,45 @@ describe.skipIf(!databaseUrl)(
 
     beforeAll(async () => {
       m = await load();
+      backupBoxId = (await backups.addBox("pg-app-databases")).id;
     });
+
+    let backupBoxId = "";
+
+    async function setBoxOpen(open: boolean) {
+      const { db, drizzle } = t.get();
+      const { BackupBox } =
+        await import("~/features/backup-boxes/server/schema");
+      await db
+        .update(BackupBox)
+        .set({ acceptsAccounts: open })
+        .where(drizzle.eq(BackupBox.id, backupBoxId));
+    }
+
+    // Claims everything queued and reports success, so the instance is ready.
+    async function settle(agentToken: string) {
+      const claimed = await claim(agentToken);
+      for (const envelope of claimed) {
+        const output =
+          envelope.command.type === "ensurePostgres"
+            ? { kind: "postgres", version: "17.2 (Debian)" }
+            : { kind: "none" };
+        await report(agentToken, envelope.id, true, output);
+      }
+      return claimed;
+    }
+
+    // The server's sub-account and its password as Hetzner has it.
+    async function backupAccountOf(appServerId: string) {
+      const { db } = t.get();
+      const { findBackupAccount, backupTargetOf } =
+        await import("~/features/backup-boxes/server/service");
+      const account = await findBackupAccount(db, appServerId);
+      if (!account) throw new Error("No backup account.");
+      const target = await backupTargetOf(db, account.id, box);
+      if (!target) throw new Error("No backup target.");
+      return { account, target };
+    }
 
     type Member = Awaited<ReturnType<typeof t.createMember>>;
 
@@ -301,7 +337,7 @@ describe.skipIf(!databaseUrl)(
       command: Record<string, unknown> & { type: string };
     }
 
-    async function claim(agentToken: string, hostProtocol = 2) {
+    async function claim(agentToken: string, hostProtocol = 3) {
       const response = await poll(agentToken, hostProtocol);
       expect(response.status).toBe(200);
       return (response.body as { commands: Envelope[] }).commands;
@@ -429,16 +465,25 @@ describe.skipIf(!databaseUrl)(
       const cipherPass = box.decrypt(
         cipher[0]?.encryptedBackupCipherPass ?? "",
       );
+      // The server got its own SSH-only sub-account in a backup box.
+      const { account, target } = await backupAccountOf(profile.id);
+      expect(cipher[0]?.backupAccountId).toBe(account.id);
+      expect(account.homeDirectory).toBe(`orbit-pg/${profile.id}`);
+      expect(target.password).toBe(
+        t.state.fake.state.storageBoxSubaccountPasswords[
+          account.hetznerSubaccountId
+        ],
+      );
       await expectNowhere(member.workspace.id, profile.id, [
         password,
-        STORAGE.secretKey,
-        STORAGE.accessKey,
+        target.password,
         cipherPass,
       ]);
 
-      // An old agent gets nothing; a protocol 2 agent gets both, opened.
+      // Agents before protocol 3 get nothing; a protocol 3 agent gets both, opened.
       expect(await claim(agentToken, 1)).toEqual([]);
-      const claimed = await claim(agentToken, 2);
+      expect(await claim(agentToken, 2)).toEqual([]);
+      const claimed = await claim(agentToken, 3);
       expect(claimed.map((row) => row.command.type)).toEqual([
         "ensurePostgres",
         "createAppDatabase",
@@ -447,10 +492,14 @@ describe.skipIf(!databaseUrl)(
         version: "17",
         memoryMb: 512,
         backup: {
-          bucket: "orbit-backups-fsn1",
-          path: `/${profile.id}/postgres`,
-          endpointHost: "fsn1.your-objectstorage.com",
-          secretKey: STORAGE.secretKey,
+          type: "sftp",
+          host: account.host,
+          port: 23,
+          user: account.username,
+          password: target.password,
+          hostKeys: [TEST_HOST_KEY],
+          credentialVersion: 1,
+          path: "/postgres",
           cipherPass,
           retentionDays: 14,
         },
@@ -470,10 +519,27 @@ describe.skipIf(!databaseUrl)(
           (await report(agentToken, envelope.id, true, output)).status,
         ).toBe(200);
       }
+      // Exactly the SFTP target: no Object Storage endpoint or key rides along.
+      expect(
+        Object.keys(
+          claimed[0]?.command.backup as Record<string, unknown>,
+        ).sort(),
+      ).toEqual([
+        "cipherPass",
+        "credentialVersion",
+        "host",
+        "hostKeys",
+        "password",
+        "path",
+        "port",
+        "retentionDays",
+        "type",
+        "user",
+      ]);
       // The result wipes the sealed secrets.
       await expectNowhere(member.workspace.id, profile.id, [
         password,
-        STORAGE.secretKey,
+        target.password,
         cipherPass,
       ]);
       for (const row of await queuedCommands(profile.id)) {
@@ -937,6 +1003,120 @@ describe.skipIf(!databaseUrl)(
         role: null,
       });
       expect((await envOf(app.id)).PGDATABASE).toBe("shop");
+    });
+
+    it("resets the backup access: new sub-account password, new key version, all sealed", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "keys");
+      const { result } = await run(member, "app.add_database", {
+        appId: app.id,
+      });
+      const instanceId = String(result.instanceId);
+      await settle(agentToken);
+      const before = await backupAccountOf(profile.id);
+
+      const planned = await plan(member, "postgres.reset_backup_access", {
+        instanceId,
+      });
+      expect(planned.paid).toBe(false);
+      expect(planned.effects.join("\n")).toMatch(/new password/);
+      expect(planned.effects.join("\n")).toMatch(/new key/);
+      await run(member, "postgres.reset_backup_access", { instanceId });
+
+      const after = await backupAccountOf(profile.id);
+      expect(after.account.id).toBe(before.account.id);
+      expect(after.target.credentialVersion).toBe(2);
+      expect(after.target.password).not.toBe(before.target.password);
+      expect(after.target.password).toBe(
+        t.state.fake.state.storageBoxSubaccountPasswords[
+          after.account.hetznerSubaccountId
+        ],
+      );
+      const claimed = await settle(agentToken);
+      expect(claimed.map((row) => row.command.type)).toEqual([
+        "ensurePostgres",
+      ]);
+      expect(claimed[0]?.command).toMatchObject({
+        backup: {
+          type: "sftp",
+          user: before.account.username,
+          password: after.target.password,
+          credentialVersion: 2,
+        },
+      });
+      const [instance] = await db
+        .select()
+        .from(mods().schema.AppPostgres)
+        .where(drizzle.eq(mods().schema.AppPostgres.id, instanceId));
+      await expectNowhere(member.workspace.id, profile.id, [
+        before.target.password,
+        after.target.password,
+        box.decrypt(instance?.encryptedBackupCipherPass ?? ""),
+      ]);
+    });
+
+    it("moves a Postgres without backups to Orbit's backup storage: new account, new repository, fresh full backup", async () => {
+      const { db, drizzle } = t.get();
+      const { AppPostgres } = mods().schema;
+      const { member, server, profile, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "moved");
+      await setBoxOpen(false);
+      try {
+        const planned = await plan(member, "app.add_database", {
+          appId: app.id,
+        });
+        expect(planned.effects.join("\n")).toMatch(
+          /No backups: Orbit has no backup storage free/,
+        );
+        const { result } = await run(member, "app.add_database", {
+          appId: app.id,
+        });
+        const instanceId = String(result.instanceId);
+        const claimed = await settle(agentToken);
+        expect(claimed[0]?.command).toMatchObject({ backup: null });
+        await expect(
+          plan(member, "postgres.reset_backup_access", { instanceId }),
+        ).rejects.toThrow(/no backup storage free/);
+        // A stale backup list from an old repository must not survive the move.
+        await db
+          .update(AppPostgres)
+          .set({ backups: [], lastArchivedAt: new Date() })
+          .where(drizzle.eq(AppPostgres.id, instanceId));
+
+        await setBoxOpen(true);
+        const move = await plan(member, "postgres.reset_backup_access", {
+          instanceId,
+        });
+        expect(move.summary).toMatch(/Move the backups/);
+        const effects = move.effects.join("\n");
+        expect(effects).toMatch(/fresh full backup/);
+        expect(effects).toMatch(/Object Storage are no longer used/);
+        await run(member, "postgres.reset_backup_access", { instanceId });
+
+        const { account, target } = await backupAccountOf(profile.id);
+        const [moved] = await db
+          .select()
+          .from(AppPostgres)
+          .where(drizzle.eq(AppPostgres.id, instanceId));
+        expect(moved).toMatchObject({
+          backupAccountId: account.id,
+          backupRepoPath: "/postgres",
+          lastArchivedAt: null,
+        });
+        const ensured = await settle(agentToken);
+        expect(ensured[0]?.command).toMatchObject({
+          type: "ensurePostgres",
+          backup: {
+            type: "sftp",
+            user: account.username,
+            credentialVersion: 1,
+          },
+        });
+        await expectNowhere(member.workspace.id, profile.id, [target.password]);
+      } finally {
+        await setBoxOpen(true);
+      }
     });
 
     it("queues the weekly full and daily diff backups, once", async () => {

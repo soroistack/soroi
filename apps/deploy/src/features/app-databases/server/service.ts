@@ -166,7 +166,7 @@ export async function listSharedPostgres(db: DbOrTx, workspaceId: string) {
       databaseCount: databases.filter((row) => row.instanceId === instance.id)
         .length,
       sizeBytes,
-      backupsOn: instance.backupBucket !== null,
+      backupsOn: instance.backupAccountId !== null,
       lastBackupAt: lastBackupAt(instance),
     });
   }
@@ -248,7 +248,7 @@ export async function getSharedPostgres(
     statusMessage: instance.statusMessage,
     version: shortVersion(instance),
     memoryMb: instance.memoryMb,
-    backupsOn: instance.backupBucket !== null,
+    backupsOn: instance.backupAccountId !== null,
     backupRetentionDays: instance.backupRetentionDays,
     live: live
       ? {
@@ -380,7 +380,7 @@ export async function getAppDatabase(
           statusMessage: instance.statusMessage,
           version: shortVersion(instance),
           memoryMb: instance.memoryMb,
-          backupsOn: instance.backupBucket !== null,
+          backupsOn: instance.backupAccountId !== null,
           lastBackupAt: lastBackupAt(instance),
         }
       : null,

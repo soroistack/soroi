@@ -278,6 +278,7 @@ export const APP_DATABASE_OPERATIONS = [
   "postgres.restore_copy",
   "postgres.copy_database_from_restore",
   "postgres.drop_restore",
+  "postgres.reset_backup_access",
 ] as const;
 
 export const planAppDatabaseInput = z.discriminatedUnion("operation", [
@@ -307,6 +308,10 @@ export const planAppDatabaseInput = z.discriminatedUnion("operation", [
   }),
   z.object({
     operation: z.literal("postgres.drop_restore"),
+    input: instanceIdInput,
+  }),
+  z.object({
+    operation: z.literal("postgres.reset_backup_access"),
     input: instanceIdInput,
   }),
 ]);

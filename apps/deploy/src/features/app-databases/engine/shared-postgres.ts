@@ -46,6 +46,48 @@ export const CONTAINER_PATHS = {
 } as const;
 
 export const PGBACKREST_CONFIG = `${CONTAINER_PATHS.pgbackrest}/pgbackrest.conf`;
+
+// The repository path inside the server's own Storage Box sub-account. The sub-account sees only its home folder.
+export const SHARED_REPO_PATH = "/postgres";
+
+// The SFTP login of the repository. The agent writes these on the host; pgBackRest reads them in the containers.
+const REPO_LOGIN_FILES = {
+  privateKey: "repo-key",
+  publicKey: "repo-key.pub",
+  knownHosts: "known_hosts",
+  // Which key version and account the installed key belongs to.
+  state: "repo-key.state",
+} as const;
+
+export function repoLoginFiles(where: "host" | "container") {
+  const dir =
+    where === "host" ? HOST_PATHS.pgbackrest : CONTAINER_PATHS.pgbackrest;
+  return {
+    privateKey: `${dir}/${REPO_LOGIN_FILES.privateKey}`,
+    publicKey: `${dir}/${REPO_LOGIN_FILES.publicKey}`,
+    knownHosts: `${dir}/${REPO_LOGIN_FILES.knownHosts}`,
+    state: `${dir}/${REPO_LOGIN_FILES.state}`,
+  };
+}
+
+// known_hosts with only the pinned keys, for the host on its port. Any other key fails the connection.
+export function renderKnownHosts(
+  host: string,
+  port: number,
+  hostKeys: readonly string[],
+) {
+  if (!/^[a-z0-9.-]{1,253}$/.test(host)) throw new Error("Invalid host.");
+  if (hostKeys.length === 0) throw new Error("No host keys to pin.");
+  const name = port === 22 ? host : `[${host}]:${port}`;
+  return `${hostKeys
+    .map((key) => {
+      if (!/^[a-z0-9-]+ [A-Za-z0-9+/]+={0,2}$/.test(key)) {
+        throw new Error("Invalid host key.");
+      }
+      return `${name} ${key}`;
+    })
+    .join("\n")}\n`;
+}
 export const TUNNEL_SOCKET = `${HOST_PATHS.socket}/.s.PGSQL.${SHARED_POSTGRES_PORT}`;
 export const CONTAINER_LABEL = "orbit.postgres";
 // Changes to the image recipe or the run settings recreate the container. The data stays.

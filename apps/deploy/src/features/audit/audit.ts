@@ -20,6 +20,9 @@ export const AUDIT_EVENT_TYPES = [
   "project.added",
   "project.updated",
   "project.token_replaced",
+  "backup_box.added",
+  "backup_box.updated",
+  "backup_account.purged",
   "billing.spend_cap_changed",
   "billing.spend_limits_changed",
   "billing.card_added",
@@ -64,6 +67,7 @@ export const AUDIT_EVENT_TYPES = [
 export const AUDIT_SUBJECT_TYPES = [
   "workspace",
   "project",
+  "backup_box",
   "invoice",
   "agent",
   "database",

@@ -24,7 +24,10 @@ import {
   SHARED_BACKUP_RETENTION_DAYS,
   sharedBackupNowInput,
 } from "~/features/app-databases/app-databases";
-import { RESTORE_MEMORY_MB } from "~/features/app-databases/engine/shared-postgres";
+import {
+  RESTORE_MEMORY_MB,
+  SHARED_REPO_PATH,
+} from "~/features/app-databases/engine/shared-postgres";
 import {
   AppDatabase,
   AppPostgres,
@@ -38,6 +41,7 @@ import {
   loadDatabaseDeps,
   ownDatabaseOf,
   planSharedDatabase,
+  queueEnsure,
   refuse,
   userOf,
 } from "~/features/app-databases/server/shared-postgres";
@@ -50,6 +54,11 @@ import {
   setEnvValues,
   unsetEnvKeys,
 } from "~/features/apps/server/service";
+import {
+  ensureBackupAccount,
+  hasBackupCapacity,
+  rotateBackupAccount,
+} from "~/features/backup-boxes/server/service";
 import {
   defaultCloudDeps,
   getResource,
@@ -137,7 +146,7 @@ function requireReady(instance: InstanceRow) {
 }
 
 function requireBackups(instance: InstanceRow) {
-  if (!instance.backupBucket) {
+  if (!instance.backupAccountId) {
     throw refuse(
       "This server has no backup storage, so there is nothing to restore from.",
     );
@@ -181,7 +190,7 @@ function targetLine(input: z.output<typeof restoreCopyInput>) {
       : "the latest moment";
 }
 
-// Tests pass deps with a fake box, clock and backup storage. The registry uses the default.
+// Tests pass deps with a fake box, clock and Hetzner. The registry uses the default.
 export function createAppDatabaseOperations(
   deps: AppDatabaseDeps & AppDeps = defaultCloudDeps,
 ) {
@@ -201,21 +210,15 @@ export function createAppDatabaseOperations(
         ctx,
         input.appId,
       );
-      const loaded = await loadDatabaseDeps(deps);
-      const planned = await planSharedDatabase(
-        ctx.db,
-        ctx.workspace.id,
-        {
-          appServerId,
-          serverResourceId,
-          appName: app.name,
-          appSlug: app.slug,
-          appId: app.id,
-          newAppMemoryMb: null,
-          live: app.currentDeploymentId !== null,
-        },
-        loaded.storage,
-      );
+      const planned = await planSharedDatabase(ctx.db, ctx.workspace.id, {
+        appServerId,
+        serverResourceId,
+        appName: app.name,
+        appSlug: app.slug,
+        appId: app.id,
+        newAppMemoryMb: null,
+        live: app.currentDeploymentId !== null,
+      });
       return {
         summary: `Add a Postgres database to app "${app.name}"`,
         effects: planned.effects,
@@ -758,6 +761,96 @@ export function createAppDatabaseOperations(
     },
   });
 
+  const resetBackupAccess = defineOperation({
+    name: "postgres.reset_backup_access",
+    toolName: "reset_shared_postgres_backup_access",
+    description:
+      "Gives a server's shared Postgres new credentials for its backup storage: a new password for its own storage account and a new key on the server. The old ones stop working. A server without backups, or with backups in the old Object Storage, moves to Orbit's backup storage: a new repository and a fresh full backup. Free.",
+    input: instanceIdInput,
+    plan: async ({ db, workspace }, input) => {
+      const { instance, label } = await requireInstance(
+        db,
+        workspace.id,
+        input.instanceId,
+      );
+      requireReady(instance);
+      const effects = instance.backupAccountId
+        ? [
+            "Give this server's backup storage account a new password. The old password stops working at once",
+            "The server makes a new key and replaces its old key on the backup storage",
+            "Backups and point-in-time restore continue in the same repository",
+          ]
+        : (await hasBackupCapacity(db))
+          ? [
+              "Create a backup storage account for this server in Orbit's backup storage. Only this server can reach it",
+              "Point pgBackRest at it, create a new repository there and take a fresh full backup at once",
+              "WAL archiving continues into the new repository",
+              "Backups this server made before in Object Storage are no longer used: restores reach only backups from now on",
+            ]
+          : null;
+      if (!effects) {
+        throw refuse(
+          "Orbit has no backup storage free right now. Try again later.",
+        );
+      }
+      return {
+        summary: instance.backupAccountId
+          ? `Reset the backup access of ${label}`
+          : `Move the backups of ${label} to Orbit's backup storage`,
+        effects: [...effects, "The apps keep running"],
+        destructive: false,
+        paid: false,
+        cost: FREE,
+        subject: serverSubject(instance, label),
+      };
+    },
+    execute: async ({ db, workspace, planId }, input) => {
+      const { instance, server } = await requireInstance(
+        db,
+        workspace.id,
+        input.instanceId,
+      );
+      requireReady(instance);
+      const loaded = await load();
+      let updated = instance;
+      if (instance.backupAccountId) {
+        await rotateBackupAccount(db, instance.backupAccountId, loaded.backups);
+      } else {
+        const account = await ensureBackupAccount(
+          db,
+          {
+            appServerId: instance.appServerId,
+            workspaceId: workspace.id,
+            location: server.data.location,
+          },
+          loaded.backups,
+        );
+        if (!account) {
+          throw refuse(
+            "Orbit has no backup storage free right now. Try again later.",
+          );
+        }
+        // The old repository's backups cannot be restored from the new one.
+        const [moved] = await db
+          .update(AppPostgres)
+          .set({
+            backupAccountId: account.id,
+            backupRepoPath: SHARED_REPO_PATH,
+            backups: [],
+            backupsSyncedAt: null,
+            backupQueuedAt: null,
+            lastArchivedAt: null,
+          })
+          .where(eq(AppPostgres.id, instance.id))
+          .returning();
+        if (!moved) throw new Error("The shared Postgres disappeared.");
+        updated = moved;
+      }
+      await queueEnsure(db, updated, loaded, planId);
+      return { instanceId: instance.id, moved: !instance.backupAccountId };
+    },
+  });
+
   return {
     addDatabase,
     removeDatabase,
@@ -766,6 +859,7 @@ export function createAppDatabaseOperations(
     restoreCopy,
     copyFromRestore,
     dropRestore,
+    resetBackupAccess,
   };
 }
 

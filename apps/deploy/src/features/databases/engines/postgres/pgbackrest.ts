@@ -15,6 +15,7 @@ export interface S3Endpoint {
 }
 
 export interface RepoSettings {
+  type?: "s3";
   endpoint: S3Endpoint;
   region: string;
   bucket: string;
@@ -26,8 +27,23 @@ export interface RepoSettings {
   retention: RepoRetention;
 }
 
+// A repository on an SFTP server, e.g. a Storage Box sub-account. pgBackRest logs in with a key only.
+export interface SftpRepoSettings {
+  type: "sftp";
+  host: string;
+  port: number;
+  user: string;
+  privateKeyFile: string;
+  publicKeyFile: string;
+  // pgBackRest accepts only the host keys in this file.
+  knownHostsFile: string;
+  path: string;
+  cipherPass: string;
+  retention: RepoRetention;
+}
+
 export interface PgbackrestConfigInput {
-  repo: RepoSettings;
+  repo: RepoSettings | SftpRepoSettings;
   stanza: string;
   pgDataPath: string;
   pgSocketPath?: string;
@@ -82,15 +98,8 @@ function assertStanza(stanza: string) {
   }
 }
 
-// Renders /etc/pgbackrest/pgbackrest.conf. The result contains S3 keys and the cipher pass.
-export function renderPgbackrestConfig(input: PgbackrestConfigInput) {
-  const { repo } = input;
-  assertStanza(input.stanza);
-  if (!repo.path.startsWith("/")) {
-    throw new Error("The repository path must start with a slash.");
-  }
-  const global = [
-    "[global]",
+function s3Lines(repo: RepoSettings) {
+  return [
     line("repo1-type", "s3"),
     line("repo1-s3-endpoint", repo.endpoint.host),
     ...(repo.endpoint.port === null
@@ -104,6 +113,49 @@ export function renderPgbackrestConfig(input: PgbackrestConfigInput) {
     line("repo1-s3-bucket", repo.bucket),
     line("repo1-s3-key", repo.accessKey),
     line("repo1-s3-key-secret", repo.secretKey),
+  ];
+}
+
+// Strict host key checking against our own known_hosts file only: an unknown or changed key fails.
+function sftpLines(repo: SftpRepoSettings) {
+  if (!/^[a-z0-9.-]{1,253}$/.test(repo.host)) {
+    throw new Error(`Invalid SFTP host "${repo.host}".`);
+  }
+  if (!/^[a-z0-9_-]{1,64}$/.test(repo.user)) {
+    throw new Error(`Invalid SFTP user "${repo.user}".`);
+  }
+  for (const file of [
+    repo.privateKeyFile,
+    repo.publicKeyFile,
+    repo.knownHostsFile,
+  ]) {
+    if (!file.startsWith("/")) {
+      throw new Error("SFTP key and known hosts files need absolute paths.");
+    }
+  }
+  return [
+    line("repo1-type", "sftp"),
+    line("repo1-sftp-host", repo.host),
+    line("repo1-sftp-host-port", repo.port),
+    line("repo1-sftp-host-user", repo.user),
+    line("repo1-sftp-private-key-file", repo.privateKeyFile),
+    line("repo1-sftp-public-key-file", repo.publicKeyFile),
+    line("repo1-sftp-host-key-check-type", "strict"),
+    line("repo1-sftp-known-host", repo.knownHostsFile),
+    line("repo1-sftp-host-key-hash-type", "sha256"),
+  ];
+}
+
+// Renders /etc/pgbackrest/pgbackrest.conf. The result contains the repository credentials or key path and the cipher pass.
+export function renderPgbackrestConfig(input: PgbackrestConfigInput) {
+  const { repo } = input;
+  assertStanza(input.stanza);
+  if (!repo.path.startsWith("/")) {
+    throw new Error("The repository path must start with a slash.");
+  }
+  const global = [
+    "[global]",
+    ...(repo.type === "sftp" ? sftpLines(repo) : s3Lines(repo)),
     line("repo1-path", repo.path),
     line("repo1-cipher-type", "aes-256-cbc"),
     line("repo1-cipher-pass", repo.cipherPass),
@@ -114,7 +166,7 @@ export function renderPgbackrestConfig(input: PgbackrestConfigInput) {
         ? repo.retention.days
         : repo.retention.full,
     ),
-    // Bundles small files into larger objects. Object Storage bills at least 64 kB per object.
+    // Bundles small files into larger ones. Object Storage bills at least 64 kB per object; SFTP gets fewer round trips.
     line("repo1-bundle", true),
     line("compress-type", "zst"),
     line("process-max", input.processMax),

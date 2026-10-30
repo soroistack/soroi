@@ -14,6 +14,7 @@ import {
 } from "./app-database-commands";
 import { ensurePostgres } from "./postgres-instance";
 import { createPostgresMetricsCollector } from "./postgres-metrics";
+import { sshAskpassAnswer } from "./repo-login";
 import {
   copyDatabaseFromRestore,
   dropPostgresRestore,
@@ -22,25 +23,22 @@ import {
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const PASSWORD = "S3cretAppPassw0rd-abcdefghijklmnop";
+const HOST_KEY =
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitTestHostKey0123456789abcdefghijk";
 const BACKUP = {
-  endpointHost: "fsn1.your-objectstorage.com",
-  endpointPort: null,
-  uriStyle: "host" as const,
-  verifyTls: true,
-  region: "fsn1",
-  bucket: "orbit-backups-fsn1",
-  path: `/${ID}/postgres`,
-  accessKey: "ACCESSKEY0123456789",
-  secretKey: "SecretKeyValue0123456789abcdefghij",
+  type: "sftp" as const,
+  host: "u123456-sub3.your-storagebox.de",
+  port: 23,
+  user: "u123456-sub3",
+  password: "SubAccount-Passw0rd-abcdefgh",
+  hostKeys: [HOST_KEY],
+  credentialVersion: 1,
+  path: "/postgres",
   cipherPass: "CipherPassValue0123456789abcdefghij",
   retentionDays: 14,
 };
-const SECRETS = [
-  PASSWORD,
-  BACKUP.accessKey,
-  BACKUP.secretKey,
-  BACKUP.cipherPass,
-];
+const SECRETS = [PASSWORD, BACKUP.password, BACKUP.cipherPass];
+const REPO_DIR = "/var/lib/orbit/postgres/pgbackrest";
 
 function parse<T extends HostCommand["type"]>(
   command: { type: T } & Record<string, unknown>,
@@ -207,7 +205,20 @@ describe("ensurePostgres", () => {
     const repo = host.files.get(
       "/var/lib/orbit/postgres/pgbackrest/pgbackrest.conf",
     );
-    expect(repo).toContain(`repo1-path=/${ID}/postgres`);
+    expect(repo).toContain("repo1-type=sftp");
+    expect(repo).toContain("repo1-path=/postgres");
+    expect(repo).toContain("repo1-sftp-host=u123456-sub3.your-storagebox.de");
+    expect(repo).toContain("repo1-sftp-host-port=23");
+    expect(repo).toContain(
+      "repo1-sftp-private-key-file=/etc/pgbackrest/repo-key",
+    );
+    expect(repo).toContain("repo1-sftp-known-host=/etc/pgbackrest/known_hosts");
+    expect(repo).toContain("repo1-sftp-host-key-check-type=strict");
+    expect(repo).not.toMatch(/s3|password/i);
+    // The key login is in place before the stanza is made.
+    expect(
+      lines.findIndex((line) => line.startsWith("sftp -b -")),
+    ).toBeLessThan(stanza);
     expect(
       host.modes.get("/var/lib/orbit/postgres/pgbackrest/pgbackrest.conf"),
     ).toBe(0o600);
@@ -269,6 +280,196 @@ describe("ensurePostgres", () => {
     expect(dockerRun(host, "orbit-postgres")).toBeUndefined();
   });
 
+  describe("backup repository login", () => {
+    function sftpCalls(host: ReturnType<typeof sceneOf>) {
+      return host.calls.filter((call) => call.command === "sftp");
+    }
+
+    it("pins the host keys, makes a key pair and installs it once with the password", async () => {
+      const host = sceneOf({ container: null });
+      await ensurePostgres(host.ctx, ENSURE);
+
+      expect(host.files.get(`${REPO_DIR}/known_hosts`)).toBe(
+        `[u123456-sub3.your-storagebox.de]:23 ${HOST_KEY}\n`,
+      );
+      const keygen = host.calls.find((call) => call.command === "ssh-keygen");
+      expect(keygen?.args).toEqual(
+        expect.arrayContaining(["-t", "rsa", "-b", "4096", "-m", "PEM"]),
+      );
+      expect(keygen?.args.at(-1)).toBe(`${REPO_DIR}/repo-key`);
+      expect(host.lines()).toContain(`chown 999:999 ${REPO_DIR}/repo-key`);
+
+      const [install, check] = sftpCalls(host);
+      for (const call of [install, check]) {
+        expect(call?.args).toEqual(
+          expect.arrayContaining([
+            "-P",
+            "23",
+            "StrictHostKeyChecking=yes",
+            `UserKnownHostsFile=${REPO_DIR}/known_hosts`,
+            "GlobalKnownHostsFile=/dev/null",
+          ]),
+        );
+        expect(call?.args.at(-1)).toBe(
+          "u123456-sub3@u123456-sub3.your-storagebox.de",
+        );
+      }
+      // The password comes from a root-only file through the agent as askpass.
+      expect(install?.env).toEqual({
+        SSH_ASKPASS: "/usr/local/bin/orbit-agent",
+        SSH_ASKPASS_REQUIRE: "force",
+        ORBIT_SSH_ASKPASS_FILE: "/var/lib/orbit/postgres/repo-password",
+      });
+      expect(install?.input).toContain(
+        `put ${REPO_DIR}/repo-key.pub .ssh/authorized_keys`,
+      );
+      const passwordFile = host.written.find(
+        (file) => file.path === "/var/lib/orbit/postgres/repo-password",
+      );
+      expect(passwordFile?.mode).toBe(0o600);
+      expect(host.removed).toContain("/var/lib/orbit/postgres/repo-password");
+      expect(host.files.has("/var/lib/orbit/postgres/repo-password")).toBe(
+        false,
+      );
+      // The check logs in with the key only.
+      expect(check?.args).toEqual(
+        expect.arrayContaining([
+          "-b",
+          "-i",
+          `${REPO_DIR}/repo-key`,
+          "PasswordAuthentication=no",
+        ]),
+      );
+      expect(host.files.get(`${REPO_DIR}/repo-key.state`)).toBe(
+        "1 u123456-sub3@u123456-sub3.your-storagebox.de:23\n",
+      );
+      // The password is on disk only in the file the agent deletes.
+      for (const file of host.written) {
+        if (file.path.endsWith("repo-password")) continue;
+        expect(file.content).not.toContain(BACKUP.password);
+      }
+      argvHasNoSecret(host);
+    });
+
+    it("keeps an installed key and replaces it when the credentials rotate", async () => {
+      const files = {
+        [`${REPO_DIR}/repo-key.pub`]: "ssh-rsa AAAA old",
+        [`${REPO_DIR}/repo-key.state`]:
+          "1 u123456-sub3@u123456-sub3.your-storagebox.de:23\n",
+      };
+      const same = sceneOf({ container: null });
+      for (const [path, content] of Object.entries(files)) {
+        await same.ctx.files.write(path, content, 0o600);
+      }
+      await ensurePostgres(same.ctx, ENSURE);
+      expect(sftpCalls(same)).toEqual([]);
+      expect(same.calls.some((call) => call.command === "ssh-keygen")).toBe(
+        false,
+      );
+
+      const rotated = sceneOf({ container: null });
+      for (const [path, content] of Object.entries(files)) {
+        await rotated.ctx.files.write(path, content, 0o600);
+      }
+      await ensurePostgres(rotated.ctx, {
+        ...ENSURE,
+        backup: {
+          ...BACKUP,
+          credentialVersion: 2,
+          password: "N3w-Passw0rd-abcdefgh",
+        },
+      });
+      expect(rotated.removed).toContain(`${REPO_DIR}/repo-key`);
+      expect(sftpCalls(rotated)).toHaveLength(2);
+      expect(rotated.files.get(`${REPO_DIR}/repo-key.state`)).toMatch(/^2 /);
+    });
+
+    it("fails without marking the key installed when the key login does not work", async () => {
+      const host = sceneOf({
+        container: null,
+        fail: (call) =>
+          call.command === "sftp" && call.args[0] === "-b"
+            ? { code: 255, stderr: "Permission denied (publickey)." }
+            : undefined,
+      });
+      await expect(ensurePostgres(host.ctx, ENSURE)).rejects.toThrow(
+        /did not accept the new key/,
+      );
+      expect(host.files.has(`${REPO_DIR}/repo-key.state`)).toBe(false);
+      expect(host.files.has("/var/lib/orbit/postgres/repo-password")).toBe(
+        false,
+      );
+      expect(host.lines().some((line) => line.endsWith("stanza-create"))).toBe(
+        false,
+      );
+    });
+
+    it("keeps the password out of a failed install's error", async () => {
+      const host = sceneOf({
+        container: null,
+        fail: (call) =>
+          call.command === "sftp" && call.args[0] !== "-b"
+            ? { code: 1, stderr: `denied ${BACKUP.password}` }
+            : undefined,
+      });
+      const error = await ensurePostgres(host.ctx, ENSURE).then(
+        () => null,
+        (caught: unknown) => caught,
+      );
+      if (!(error instanceof Error)) throw new Error("It did not fail.");
+      expect(error.message).toMatch(/sftp/);
+      expect(error.message).not.toContain(BACKUP.password);
+      expect(host.files.has("/var/lib/orbit/postgres/repo-password")).toBe(
+        false,
+      );
+    });
+
+    it("moves an instance from Object Storage: new SFTP repository, new stanza, fresh full backup", async () => {
+      const host = sceneOf({
+        container: { status: "running", spec: "old" },
+        dataVersion: "17",
+        // The new repository is empty.
+        backups: [],
+      });
+      await host.ctx.files.write(
+        `${REPO_DIR}/pgbackrest.conf`,
+        "[global]\nrepo1-type=s3\nrepo1-s3-key=OLDKEY\n",
+        0o600,
+      );
+      await ensurePostgres(host.ctx, ENSURE);
+      const repo = host.files.get(`${REPO_DIR}/pgbackrest.conf`) ?? "";
+      expect(repo).toContain("repo1-type=sftp");
+      expect(repo).not.toContain("s3");
+      const lines = host.lines();
+      const stanza = lines.findIndex((line) => line.endsWith("stanza-create"));
+      expect(stanza).toBeGreaterThan(-1);
+      expect(
+        lines.findIndex((line) => line.endsWith("--type=full backup")),
+      ).toBeGreaterThan(stanza);
+    });
+  });
+
+  it("answers ssh's password prompt only from the agent's own password file", async () => {
+    const read = (path: string) => Promise.resolve(`pw-from ${path}\n`);
+    const env = {
+      ORBIT_SSH_ASKPASS_FILE: "/var/lib/orbit/postgres/repo-password",
+    };
+    expect(await sshAskpassAnswer("u1@host's password: ", env, read)).toBe(
+      "pw-from /var/lib/orbit/postgres/repo-password",
+    );
+    expect(await sshAskpassAnswer("Are you sure (yes/no)?", env, read)).toBe(
+      "",
+    );
+    expect(
+      await sshAskpassAnswer(
+        "Password: ",
+        { ORBIT_SSH_ASKPASS_FILE: "/etc/shadow" },
+        read,
+      ),
+    ).toBeNull();
+    expect(await sshAskpassAnswer("Password: ", {}, read)).toBeNull();
+  });
+
   it("does not archive and skips pgBackRest without backup storage", async () => {
     const host = sceneOf({ container: null });
     await ensurePostgres(host.ctx, { ...ENSURE, backup: null });
@@ -281,6 +482,8 @@ describe("ensurePostgres", () => {
     expect(host.removed).toContain(
       "/var/lib/orbit/postgres/pgbackrest/pgbackrest.conf",
     );
+    expect(host.removed).toContain(`${REPO_DIR}/repo-key`);
+    expect(host.calls.some((call) => call.command === "sftp")).toBe(false);
   });
 });
 
@@ -660,7 +863,7 @@ describe("lanes and error reports", () => {
         execute: () =>
           Promise.reject(
             new Error(
-              `S3 refused ${BACKUP.secretKey} with ${BACKUP.cipherPass}`,
+              `SFTP refused ${BACKUP.password} with ${BACKUP.cipherPass}`,
             ),
           ),
         laneOf: hostLaneOf,
@@ -670,7 +873,7 @@ describe("lanes and error reports", () => {
     await queue.enqueue([{ id: ID, command: ENSURE }]);
     expect(reports).toHaveLength(1);
     expect(reports[0]?.error).toContain("[redacted]");
-    expect(reports[0]?.error).not.toContain(BACKUP.secretKey);
+    expect(reports[0]?.error).not.toContain(BACKUP.password);
     expect(reports[0]?.error).not.toContain(BACKUP.cipherPass);
   });
 });

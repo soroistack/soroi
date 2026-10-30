@@ -29,6 +29,7 @@ import {
 import {
   defaultCloudDeps,
   getResource,
+  goneTimes,
   listResources,
 } from "~/features/cloud-resources/server/service";
 import { enqueueSealedCommand } from "~/features/databases/server/agent-commands";
@@ -73,6 +74,31 @@ export async function queueHostCommand(
 }
 
 // An app server of the workspace by its profile ID.
+// App servers whose server Hetzner deleted, with the time it went. A missing row counts as gone at `now`.
+export async function goneAppServers(
+  db: DbOrTx,
+  appServerIds: string[],
+  now: Date,
+) {
+  const gone = new Map<string, Date>();
+  if (appServerIds.length === 0) return gone;
+  const rows = await db
+    .select({ id: AppServer.id, serverResourceId: AppServer.serverResourceId })
+    .from(AppServer)
+    .where(inArray(AppServer.id, appServerIds));
+  const times = await goneTimes(
+    db,
+    rows.map((row) => row.serverResourceId),
+  );
+  const found = new Set(rows.map((row) => row.id));
+  for (const id of appServerIds) if (!found.has(id)) gone.set(id, now);
+  for (const row of rows) {
+    const at = times.get(row.serverResourceId);
+    if (at) gone.set(row.id, at);
+  }
+  return gone;
+}
+
 export async function getAppServerProfile(
   db: DbOrTx,
   workspaceId: string,

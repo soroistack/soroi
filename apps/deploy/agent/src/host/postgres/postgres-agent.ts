@@ -52,11 +52,7 @@ export function postgresSecrets(command: HostCommand): string[] {
   switch (command.type) {
     case "ensurePostgres":
       return command.backup
-        ? [
-            command.backup.accessKey,
-            command.backup.secretKey,
-            command.backup.cipherPass,
-          ]
+        ? [command.backup.password, command.backup.cipherPass]
         : [];
     case "createAppDatabase":
     case "rotateAppDatabasePassword":

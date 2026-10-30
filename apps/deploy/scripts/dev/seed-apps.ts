@@ -33,6 +33,10 @@ import {
   DeploymentLog,
   GitConnection,
 } from "../../src/features/apps/server/schema";
+import {
+  BackupAccount,
+  BackupBox,
+} from "../../src/features/backup-boxes/server/schema";
 import { CloudResource } from "../../src/features/cloud-resources/server/schema";
 import { ManagedDatabase } from "../../src/features/databases/server/schema";
 import { DnsZone } from "../../src/features/dns/server/schema";
@@ -66,6 +70,8 @@ const DEPLOY = (app: string, n: number) => ID(`d${app}${n}`);
 const POSTGRES = ID("91");
 const SHOP_DB = ID("92");
 const GUESTBOOK_DB = ID("93");
+const BACKUP_BOX = ID("94");
+const BACKUP_ACCOUNT = ID("95");
 const HETZNER_IDS = {
   server1: "9501",
   server2: "9502",
@@ -446,6 +452,7 @@ async function main() {
     .delete(AppServer)
     .where(inArray(AppServer.id, [APP_SERVER_1, APP_SERVER_2]));
   await db.delete(ManagedDatabase).where(eq(ManagedDatabase.id, DATABASE));
+  await db.delete(BackupAccount).where(eq(BackupAccount.id, BACKUP_ACCOUNT));
   await db.delete(GitConnection).where(eq(GitConnection.id, GIT));
   await db
     .delete(CloudResource)
@@ -997,6 +1004,39 @@ async function main() {
       key,
       encryptedValue: secrets.encrypt(randomBytes(16).toString("hex")),
     }));
+  // A stand-in backup box and the sub-account of apps-fsn-1. Nothing in dev talks to them.
+  await db
+    .insert(BackupBox)
+    .values({
+      id: BACKUP_BOX,
+      hetznerProjectId: projectId,
+      hetznerId: 9_999_001,
+      name: "orbit-pg-backups-dev",
+      location: "fsn1",
+      host: "u900001.your-storagebox.de",
+      capacityBytes: 1024 ** 4,
+      usedBytes: 3 * 1024 ** 3,
+      subaccountLimit: 100,
+      subaccountCount: 1,
+      hostKeys: [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitDevStandInHostKey000000000000000000",
+      ],
+      snapshotPlanEnabled: true,
+    })
+    .onConflictDoNothing();
+  await db.insert(BackupAccount).values({
+    id: BACKUP_ACCOUNT,
+    boxId: BACKUP_BOX,
+    appServerId: APP_SERVER_1,
+    workspaceId,
+    hetznerSubaccountId: 9_999_101,
+    username: "u900001-sub1",
+    host: "u900001-sub1.your-storagebox.de",
+    homeDirectory: `orbit-pg/${APP_SERVER_1}`,
+    encryptedPassword: secrets.encrypt(randomBytes(24).toString("base64url")),
+    status: "active",
+  });
+
   // The shared Postgres on apps-fsn-1. Deleting the app server above removed the old rows.
   await db.insert(AppPostgres).values({
     id: POSTGRES,
@@ -1010,9 +1050,8 @@ async function main() {
     encryptedBackupCipherPass: secrets.encrypt(
       randomBytes(32).toString("base64url"),
     ),
-    backupBucket: "orbit-dev-fsn1",
-    backupLocation: "fsn1",
-    backupRepoPath: `/${APP_SERVER_1}/postgres`,
+    backupAccountId: BACKUP_ACCOUNT,
+    backupRepoPath: "/postgres",
     backupRetentionDays: 14,
     backups,
     backupsSyncedAt: new Date(now.getTime() - 4 * MINUTE),

@@ -177,21 +177,16 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     },
   ) {
     if (input.database !== "shared") return [];
-    const { loadDatabaseDeps, planSharedDatabase } = await appDatabases();
-    const planned = await planSharedDatabase(
-      ctx.db,
-      ctx.workspace.id,
-      {
-        appServerId: resolved.appServer.id,
-        serverResourceId: resolved.server.id,
-        appName: input.name,
-        appSlug: resolved.slug,
-        appId: null,
-        newAppMemoryMb: input.memoryMb,
-        live: false,
-      },
-      (await loadDatabaseDeps(deps)).storage,
-    );
+    const { planSharedDatabase } = await appDatabases();
+    const planned = await planSharedDatabase(ctx.db, ctx.workspace.id, {
+      appServerId: resolved.appServer.id,
+      serverResourceId: resolved.server.id,
+      appName: input.name,
+      appSlug: resolved.slug,
+      appId: null,
+      newAppMemoryMb: input.memoryMb,
+      live: false,
+    });
     return planned.effects.filter((line) => !line.startsWith("Free."));
   }
 
