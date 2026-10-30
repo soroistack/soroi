@@ -1,19 +1,21 @@
 import type { Pricing } from "~/providers/hetzner/resources/pricing";
+import type { StorageBoxType } from "~/providers/hetzner/resources/storage-boxes";
 
 export const PRICING_TTL_MS = 60 * 60 * 1000;
 
 // Caches the Hetzner price list in memory. Parallel callers share one request.
-export function createPricingCache(deps: {
-  fetchPricing: () => Promise<Pricing>;
+// Storage Box prices come with the Storage Box types, so that list uses its own cache.
+export function createPricingCache<T = Pricing>(deps: {
+  fetchPricing: () => Promise<T>;
   now: () => number;
   ttlMs?: number;
 }) {
   const ttlMs = deps.ttlMs ?? PRICING_TTL_MS;
-  let cached: { pricing: Pricing; loadedAt: number } | null = null;
-  let inFlight: Promise<Pricing> | null = null;
+  let cached: { pricing: T; loadedAt: number } | null = null;
+  let inFlight: Promise<T> | null = null;
 
   return {
-    get: async (): Promise<Pricing> => {
+    get: async (): Promise<T> => {
       if (cached && deps.now() - cached.loadedAt < ttlMs) return cached.pricing;
       inFlight ??= deps
         .fetchPricing()
@@ -32,4 +34,7 @@ export function createPricingCache(deps: {
   };
 }
 
-export type PricingCache = ReturnType<typeof createPricingCache>;
+export type PricingCache = ReturnType<typeof createPricingCache<Pricing>>;
+export type StorageBoxTypeCache = ReturnType<
+  typeof createPricingCache<StorageBoxType[]>
+>;

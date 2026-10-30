@@ -1,5 +1,6 @@
 import type { UsageKind } from "~/features/billing/billing";
 import type { Amount, Pricing } from "~/providers/hetzner/resources/pricing";
+import type { StorageBoxType } from "~/providers/hetzner/resources/storage-boxes";
 import { isDedicatedCpuType } from "~/features/billing/billing";
 import {
   HOURS_PER_MONTH,
@@ -50,7 +51,7 @@ function missingPrice(what: string): never {
 }
 
 function line(
-  catalog: QuoteCatalog,
+  catalog: Pick<QuoteCatalog, "markupBasisPoints">,
   input: {
     kind: UsageKind;
     label: string;
@@ -220,6 +221,33 @@ export function buildSnapshotQuote(
       perUnit: true,
       monthly: catalog.pricing.imagePerGbMonth,
       hourly: null,
+    }),
+  ]);
+}
+
+export interface StorageBoxCatalog {
+  storageBoxTypes: StorageBoxType[];
+  markupBasisPoints: number;
+}
+
+// Hetzner bills Storage Boxes monthly. Orbit bills them hourly, capped at the monthly price.
+// The setup fee is left out. Orbit does not charge one.
+export function buildStorageBoxQuote(
+  catalog: StorageBoxCatalog,
+  input: { type: string; location: string },
+): Quote {
+  const type = catalog.storageBoxTypes.find(
+    (entry) => entry.name === input.type,
+  );
+  const price =
+    type?.prices.find((entry) => entry.location === input.location) ??
+    missingPrice(`Storage Box type ${input.type} in ${input.location}`);
+  return toQuote([
+    line(catalog, {
+      kind: "storage_box",
+      label: `${input.type.toUpperCase()} Storage Box in ${cityOf(input.location)}`,
+      monthly: price.monthly,
+      hourly: price.hourly,
     }),
   ]);
 }

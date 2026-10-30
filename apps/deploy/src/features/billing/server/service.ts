@@ -1,6 +1,9 @@
 import type { AuditActor } from "~/features/audit/server/service";
 import type { QuotaOverrideInput } from "~/features/billing/billing";
-import type { PricingCache } from "~/features/billing/server/pricing-cache";
+import type {
+  PricingCache,
+  StorageBoxTypeCache,
+} from "~/features/billing/server/pricing-cache";
 import type { QuotaOverride } from "~/features/billing/server/quotas";
 import type {
   QuoteCatalog,
@@ -19,7 +22,10 @@ import {
   monthToDate,
   projectedMonth,
 } from "~/features/billing/server/ledger";
-import { loadQuoteCatalog } from "~/features/billing/server/pricing";
+import {
+  loadQuoteCatalog,
+  loadStorageBoxCatalog,
+} from "~/features/billing/server/pricing";
 import {
   effectiveLimits,
   evaluateQuota,
@@ -33,6 +39,7 @@ import {
   buildServerQuote,
   buildServerTypePrices,
   buildSnapshotQuote,
+  buildStorageBoxQuote,
   buildVolumeQuote,
 } from "~/features/billing/server/quote";
 import { WorkspaceQuotaOverride } from "~/features/billing/server/schema";
@@ -123,6 +130,35 @@ export function quoteLoadBalancer(
 
 export function quoteSnapshot(input: { sizeGb: number }, cache?: PricingCache) {
   return withCatalog((catalog) => buildSnapshotQuote(catalog, input), cache);
+}
+
+// Prices come from the Storage Box types of the Hetzner API, not from Cloud /pricing.
+export async function quoteStorageBox(
+  input: { type: string; location: string },
+  cache?: StorageBoxTypeCache,
+) {
+  return buildStorageBoxQuote(await loadStorageBoxCatalog(cache), input);
+}
+
+// Selling prices of every Storage Box type per location. Excludes VAT and the markup.
+export async function storageBoxTypePrices(cache?: StorageBoxTypeCache) {
+  const catalog = await loadStorageBoxCatalog(cache);
+  return catalog.storageBoxTypes.map((type) => ({
+    name: type.name,
+    description: type.description,
+    sizeBytes: type.sizeBytes,
+    snapshotLimit: type.snapshotLimit,
+    subaccountsLimit: type.subaccountsLimit,
+    deprecated: type.deprecation !== null,
+    prices: type.prices.map((price) => ({
+      location: price.location,
+      monthlyCents:
+        buildStorageBoxQuote(catalog, {
+          type: type.name,
+          location: price.location,
+        }).lines[0]?.monthlyCents ?? 0,
+    })),
+  }));
 }
 
 // Selling prices for the UI. Excludes VAT. Never includes net prices or the markup.

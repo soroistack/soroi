@@ -30,6 +30,7 @@ export const USAGE_KINDS = [
   "load_balancer",
   "snapshot",
   "database_server",
+  "storage_box",
 ] as const;
 
 export type CardStatus = (typeof CARD_STATUSES)[number];
