@@ -10,9 +10,10 @@ import {
   RotateCcw,
   Zap,
 } from "lucide-react";
-import { PlanConfirmDialog } from "~/features/servers/components/PlanConfirmDialog";
-import { useServerPlan } from "~/features/servers/components/use-server-plan";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { POWER_COMMAND_LABELS } from "~/features/servers/servers";
+import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { DropdownMenu } from "~/ui/DropdownMenu";
 
@@ -22,8 +23,9 @@ interface PowerMenuProps {
 }
 
 export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
-  const flow = useServerPlan({
-    onExecuted: ({ planId }) => onPlanStarted(planId),
+  const trpc = useTRPC();
+  const flow = usePlannedChange(trpc.servers, {
+    onExecuted: ({ plan }) => onPlanStarted(plan.id),
   });
   const off = server.status === "off";
   const running = server.status === "running";
@@ -66,18 +68,12 @@ export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
           item("poweroff", Zap, !off, "danger"),
         ]}
       />
-      {flow.planned ? (
-        <PlanConfirmDialog
-          plan={flow.planned}
-          confirmLabel={
-            flow.planned.summary.startsWith("Reset")
-              ? "Reset server"
-              : "Power off server"
-          }
-          onConfirm={flow.run}
-          onClose={flow.close}
-        />
-      ) : null}
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={(plan) =>
+          plan.summary.startsWith("Reset") ? "Reset server" : "Power off server"
+        }
+      />
     </>
   );
 }

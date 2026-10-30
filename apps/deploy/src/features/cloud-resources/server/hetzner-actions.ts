@@ -1,17 +1,21 @@
-import type { CloudDeps } from "~/features/cloud-resources/server/service";
+import type { CloudResourceKind } from "~/features/cloud-resources/cloud-resources";
+import type { CloudDeps } from "~/features/cloud-resources/server/project-providers";
 import type { ExecuteContext } from "~/features/operations/server/define-operation";
 import type { DbOrTx } from "~/platform/db";
 import type { Action } from "~/providers/hetzner/actions";
 import type { CloudProvider } from "~/providers/hetzner/capabilities";
 import type { Clock } from "~/providers/hetzner/clock";
+import type { Server } from "~/providers/hetzner/resources/servers";
 import { TRPCError } from "@trpc/server";
 import {
+  findResourceByHetznerId,
   getResource,
+  markGone,
   updateResourceData,
 } from "~/features/cloud-resources/server/service";
 import { isHetznerError } from "~/providers/hetzner/errors";
 
-// Operations of networks, firewalls and IPs take the cloud deps and an optional clock for tests.
+// Operations whose Hetzner actions take seconds take the cloud deps and an optional clock for tests.
 export type NetworkingDeps = CloudDeps & { clock?: Clock };
 
 // Records the actions for live progress, then waits until each one ends. A failed action throws.
@@ -99,4 +103,77 @@ export async function getOwnedServer(
   const server = await getResource(db, workspaceId, "server", serverId);
   if (!server || server.hetznerProjectId !== projectId) throw serverNotFound();
   return server;
+}
+
+type LinkedKind = Extract<
+  CloudResourceKind,
+  "network" | "firewall" | "volume" | "primary_ip" | "placement_group"
+>;
+
+function linksOf(server: Server): [LinkedKind, number][] {
+  return [
+    ...server.privateNetworks.map((net): [LinkedKind, number] => [
+      "network",
+      net.networkId,
+    ]),
+    ...server.firewallIds.map((id): [LinkedKind, number] => ["firewall", id]),
+    ...server.volumeIds.map((id): [LinkedKind, number] => ["volume", id]),
+    ...[server.primaryIpv4Id, server.primaryIpv6Id].flatMap(
+      (id): [LinkedKind, number][] => (id === null ? [] : [["primary_ip", id]]),
+    ),
+    ...(server.placementGroupId === null
+      ? []
+      : [["placement_group", server.placementGroupId] as [LinkedKind, number]]),
+  ];
+}
+
+async function fetchLinked(
+  provider: CloudProvider,
+  kind: LinkedKind,
+  id: number,
+) {
+  switch (kind) {
+    case "network":
+      return provider.getNetwork(id);
+    case "firewall":
+      return provider.getFirewall(id);
+    case "volume":
+      return provider.getVolume(id);
+    case "primary_ip":
+      return provider.getPrimaryIp(id);
+    case "placement_group":
+      return provider.getPlacementGroup(id);
+  }
+}
+
+// After a server is created, deleted or changed, the networks, firewalls, volumes, primary IPs
+// and placement group it uses list it differently. Writes their current Hetzner state to the
+// mirror, so their pages do not wait for the sync. Pass every known state of the server, so
+// links it lost are refreshed too. Rows of other owners, e.g. the system firewall, stay as they are.
+export async function refreshServerLinks(
+  db: DbOrTx,
+  provider: CloudProvider,
+  target: { workspaceId: string; projectId: string; servers: Server[] },
+) {
+  const seen = new Set<string>();
+  for (const server of target.servers) {
+    for (const [kind, hetznerId] of linksOf(server)) {
+      const key = `${kind}:${hetznerId}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const row = await findResourceByHetznerId(db, {
+        workspaceId: target.workspaceId,
+        projectId: target.projectId,
+        kind,
+        hetznerId,
+      });
+      if (!row) continue;
+      const fresh = await fetchLinked(provider, kind, hetznerId);
+      if (fresh) {
+        await updateResourceData(db, { id: row.id, kind, data: fresh });
+      } else {
+        await markGone(db, row.id);
+      }
+    }
+  }
 }

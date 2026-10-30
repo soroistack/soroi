@@ -57,6 +57,16 @@ export {
   systemEgressRules,
   validateTenantOutboundRules,
 } from "~/features/cloud-resources/egress-rules";
+export {
+  callHetzner,
+  explainHetznerError,
+  finishActions,
+  getOwnedServer,
+  refreshServer,
+  refreshServerLinks,
+  serverNotFound,
+} from "~/features/cloud-resources/server/hetzner-actions";
+export type { NetworkingDeps } from "~/features/cloud-resources/server/hetzner-actions";
 
 type ResourceRow = typeof CloudResource.$inferSelect;
 
@@ -147,6 +157,8 @@ export async function recordResource<K extends CloudResourceKind>(
     data: CloudResourceData<K>;
     // Defaults to the Hetzner name without the workspace prefix.
     name?: string;
+    // e.g. "database:<id>". Tenant operations then refuse the row.
+    managedBy?: string;
   },
 ): Promise<CloudResourceRow<K>> {
   const fields = describeResource(input.kind, input.data);
@@ -164,6 +176,7 @@ export async function recordResource<K extends CloudResourceKind>(
     location: fields.location,
     syncedAt: now,
     goneAt: null,
+    ...(input.managedBy === undefined ? {} : { managedBy: input.managedBy }),
   };
   const [row] = await db
     .insert(CloudResource)
@@ -258,12 +271,42 @@ export async function listResources<K extends CloudResourceKind>(
   return rows.map((row) => typed<K>(row));
 }
 
+// Rows another Orbit feature runs for the tenant, such as a managed database's server.
+export function isOrbitManaged(row: { managedBy: string | null }) {
+  return row.managedBy !== null;
+}
+
+// For tenant lists and pickers: managed rows are shown on their owner's page instead.
+export function withoutManaged<T extends { managedBy: string | null }>(
+  rows: T[],
+) {
+  return rows.filter((row) => !isOrbitManaged(row));
+}
+
+// The refusal for tenant operations on a managed row. The owner's name comes from its feature.
+export async function managedRefusal(db: DbOrTx, managedBy: string) {
+  const [owner = "", ownerId = ""] = managedBy.split(":");
+  let label = "an Orbit service";
+  if (owner === "database") {
+    const { managedDatabaseLabel } =
+      await import("~/features/databases/server/service");
+    label = `managed database ${await managedDatabaseLabel(db, ownerId)}`;
+  }
+  return new TRPCError({
+    code: "PRECONDITION_FAILED",
+    message: `This is part of ${label}. Manage it on its database page.`,
+  });
+}
+
 // By Orbit ID. Returns null for another workspace's resource, a gone one or a malformed ID.
+// A row that Orbit manages for another feature throws the managed refusal, unless includeManaged is set.
+// Tenant plans and executes both load rows here, so this one check covers every feature.
 export async function getResource<K extends CloudResourceKind>(
   db: DbOrTx,
   workspaceId: string,
   kind: K,
   id: string,
+  options: { includeManaged?: boolean } = {},
 ): Promise<CloudResourceRow<K> | null> {
   if (!z.uuid().safeParse(id).success) return null;
   const [row] = await db
@@ -277,7 +320,11 @@ export async function getResource<K extends CloudResourceKind>(
         isNull(CloudResource.goneAt),
       ),
     );
-  return row ? typed<K>(row) : null;
+  if (!row) return null;
+  if (row.managedBy !== null && !options.includeManaged) {
+    throw await managedRefusal(db, row.managedBy);
+  }
+  return typed<K>(row);
 }
 
 // For links between resources, e.g. the volumes a server reports. Null when the workspace does not own it.

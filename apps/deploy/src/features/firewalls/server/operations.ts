@@ -1,18 +1,24 @@
-import type { CloudResourceRow } from "~/features/cloud-resources/server/service";
+import type {
+  CloudResourceRow,
+  NetworkingDeps,
+} from "~/features/cloud-resources/server/service";
 import type { FirewallRuleInput } from "~/features/firewalls/firewalls";
-import type { NetworkingDeps } from "~/features/networks/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import {
+  callHetzner,
   defaultCloudDeps,
+  explainHetznerError,
+  finishActions,
+  getOwnedServer,
   getResource,
   getResourceProvider,
   listResources,
   markGone,
   recordResource,
+  refreshServer,
   requireWorkspaceCloud,
   updateResourceData,
-  validateTenantOutboundRules,
 } from "~/features/cloud-resources/server/service";
 import {
   createFirewallInput,
@@ -25,17 +31,11 @@ import {
   renameFirewallInput,
   setFirewallRulesInput,
 } from "~/features/firewalls/firewalls";
+import { toProviderRules } from "~/features/firewalls/server/provider-rules";
 import {
   appliedServerIds,
   appliedServers,
 } from "~/features/firewalls/server/service";
-import {
-  callHetzner,
-  explainHetznerError,
-  finishActions,
-  getOwnedServer,
-  refreshServer,
-} from "~/features/networks/server/service";
 import {
   defineOperation,
   FREE,
@@ -79,21 +79,6 @@ async function assertNewName(
       message: `A firewall named "${name}" already exists. Choose another name.`,
     });
   }
-}
-
-// Schema validation already ran. Execute checks again, because the rules reach Hetzner from here.
-function toProviderRules(rules: FirewallRuleInput[]) {
-  const normalized = rules.map(normalizeRule);
-  const outbound = validateTenantOutboundRules(normalized);
-  if (!outbound.ok) throw refuse(outbound.reason);
-  return normalized.map((rule) => ({
-    direction: rule.direction,
-    protocol: rule.protocol,
-    port: rule.port,
-    sourceIps: rule.direction === "in" ? rule.ips : [],
-    destinationIps: rule.direction === "out" ? rule.ips : [],
-    description: rule.description,
-  }));
 }
 
 function ruleEffects(rules: FirewallRuleInput[]) {

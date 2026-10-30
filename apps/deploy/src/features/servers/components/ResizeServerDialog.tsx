@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Maximize2, PowerOff } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
-import { PlanConfirmDialog } from "~/features/servers/components/PlanConfirmDialog";
-import { useServerPlan } from "~/features/servers/components/use-server-plan";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Checkbox } from "~/ui/Checkbox";
@@ -29,10 +29,10 @@ export function ResizeServerDialog({
     ...trpc.servers.createOptions.queryOptions(),
     enabled: open,
   });
-  const flow = useServerPlan({
-    onExecuted: ({ planId }) => {
+  const flow = usePlannedChange(trpc.servers, {
+    onExecuted: ({ plan }) => {
       setOpen(false);
-      onPlanStarted(planId);
+      onPlanStarted(plan.id);
     },
   });
   const off = server.status === "off";
@@ -139,14 +139,7 @@ export function ResizeServerDialog({
           </div>
         )}
       </Dialog>
-      {flow.planned ? (
-        <PlanConfirmDialog
-          plan={flow.planned}
-          confirmLabel="Resize server"
-          onConfirm={flow.run}
-          onClose={flow.close}
-        />
-      ) : null}
+      <PlanConfirmDialog change={flow} confirmLabel="Resize server" />
     </>
   );
 }

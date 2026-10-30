@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Trash2, Unlink } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -10,10 +6,10 @@ import { toast } from "sonner";
 import { AddSubnetDialog } from "~/features/networks/components/AddSubnetDialog";
 import { AttachServerDialog } from "~/features/networks/components/AttachServerDialog";
 import { NetworkTopology } from "~/features/networks/components/NetworkTopology";
-import { PlanConfirmDialog } from "~/features/networks/components/PlanConfirmDialog";
 import { RenameDialog } from "~/features/networks/components/RenameDialog";
-import { usePlannedChange } from "~/features/networks/components/use-planned-change";
 import { serverDotStatus } from "~/features/networks/server-status";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
@@ -37,9 +33,7 @@ export function NetworkDetail({ networkId }: { networkId: string }) {
   const { data: network } = useSuspenseQuery(
     trpc.networks.get.queryOptions({ networkId }),
   );
-  const plan = useMutation(trpc.networks.plan.mutationOptions());
-  const change = usePlannedChange({
-    plan: plan.mutateAsync,
+  const change = usePlannedChange(trpc.networks, {
     onExecuted: async ({ plan: done }) => {
       toast.success(`${done.summary}: done.`);
       if (done.operation === "network.delete") {
@@ -261,14 +255,10 @@ export function NetworkDetail({ networkId }: { networkId: string }) {
         </GlassPanel>
       </section>
 
-      {change.planned ? (
-        <PlanConfirmDialog
-          plan={change.planned}
-          confirmLabel={CONFIRM_LABELS[change.planned.operation] ?? "Confirm"}
-          onConfirm={change.run}
-          onClose={change.close}
-        />
-      ) : null}
+      <PlanConfirmDialog
+        change={change}
+        confirmLabel={(plan) => CONFIRM_LABELS[plan.operation] ?? "Confirm"}
+      />
     </div>
   );
 }

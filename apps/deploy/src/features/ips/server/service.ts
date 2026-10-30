@@ -2,7 +2,10 @@ import type { PricingCache } from "~/features/billing/server/pricing-cache";
 import type { CloudResourceRow } from "~/features/cloud-resources/server/service";
 import type { IpType } from "~/features/ips/ips";
 import type { DbOrTx } from "~/platform/db";
-import { listResources } from "~/features/cloud-resources/server/service";
+import {
+  listResources,
+  withoutManaged,
+} from "~/features/cloud-resources/server/service";
 import { defaultPtrAddress } from "~/features/ips/ips";
 import { LOCATIONS } from "~/features/locations/locations";
 
@@ -128,7 +131,7 @@ export async function listIpPrices() {
 
 export async function listIps(db: DbOrTx, workspaceId: string) {
   const [primaries, floatings, servers, prices] = await Promise.all([
-    listResources(db, workspaceId, "primary_ip"),
+    listResources(db, workspaceId, "primary_ip").then(withoutManaged),
     listResources(db, workspaceId, "floating_ip"),
     listResources(db, workspaceId, "server"),
     priceTable(),

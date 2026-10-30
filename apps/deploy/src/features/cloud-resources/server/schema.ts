@@ -26,6 +26,9 @@ export const CloudResource = pgTable(
     data: t.jsonb().$type<unknown>().notNull(),
     status: t.text(),
     location: t.text(),
+    // Set when an Orbit feature runs the resource for the tenant, e.g. "database:<id>".
+    // Tenant operations refuse such rows. Only the owning feature changes them.
+    managedBy: t.text(),
     syncedAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     goneAt: t.timestamp({ withTimezone: true }),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),

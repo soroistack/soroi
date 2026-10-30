@@ -1,34 +1,35 @@
-import type { PlanCost } from "~/features/operations/operations";
 import type { VolumeDetail } from "~/features/volumes/volume-types";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Maximize2 } from "lucide-react";
 import { toast } from "sonner";
-import { PlanSummary } from "~/features/volumes/components/PlanSummary";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { VolumePrice } from "~/features/volumes/components/VolumePrice";
-import { useVolumeActions } from "~/features/volumes/use-volume-actions";
 import { MAX_VOLUME_GB, volumeSizeSchema } from "~/features/volumes/volumes";
-import { Alert } from "~/ui/Alert";
+import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 
-interface PendingPlan {
-  id: string;
-  effects: string[];
-  cost: PlanCost;
-}
-
 export function ResizeVolumeDialog({ volume }: { volume: VolumeDetail }) {
-  const actions = useVolumeActions();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [sizeGb, setSizeGb] = useState(volume.sizeGb + 10);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<PendingPlan | null>(null);
+  const change = usePlannedChange(trpc.volumes, {
+    onExecuted: async () => {
+      toast.success(`Volume grown to ${sizeGb} GB.`);
+      setOpen(false);
+      await queryClient.invalidateQueries({
+        queryKey: trpc.volumes.pathKey(),
+      });
+    },
+  });
 
   function close() {
-    if (pending) actions.cancel(pending.id);
-    setPending(null);
     setError(null);
     setOpen(false);
   }
@@ -44,87 +45,33 @@ export function ResizeVolumeDialog({ volume }: { volume: VolumeDetail }) {
       return;
     }
     setError(null);
-    try {
-      const planned = await actions.plan({
-        operation: "volume.resize",
-        input: { id: volume.id, sizeGb: parsed.data },
-      });
-      if (planned.decision.outcome === "reject") {
-        setError(planned.decision.reason);
-        return;
-      }
-      setPending({
-        id: planned.plan.id,
-        effects: planned.plan.effects,
-        cost: planned.plan.cost,
-      });
-    } catch (failure) {
-      setError(
-        failure instanceof Error ? failure.message : "Orbit could not plan it.",
-      );
-    }
-  }
-
-  async function run(planId: string) {
-    try {
-      await actions.confirm(planId);
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Resize failed.");
-      return;
-    }
-    toast.success(`Volume grown to ${sizeGb} GB.`);
-    setPending(null);
-    setOpen(false);
+    await change.start({
+      operation: "volume.resize",
+      input: { id: volume.id, sizeGb: parsed.data },
+    });
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) {
-          close();
-          return;
+    <>
+      <Dialog
+        open={open && !change.planned}
+        onOpenChange={(next) => {
+          if (!next) {
+            close();
+            return;
+          }
+          setSizeGb(Math.min(volume.sizeGb + 10, MAX_VOLUME_GB));
+          setOpen(true);
+        }}
+        trigger={
+          <Button variant="secondary" disabled={volume.sizeGb >= MAX_VOLUME_GB}>
+            <Maximize2 />
+            Grow
+          </Button>
         }
-        setSizeGb(Math.min(volume.sizeGb + 10, MAX_VOLUME_GB));
-        setOpen(true);
-      }}
-      trigger={
-        <Button variant="secondary" disabled={volume.sizeGb >= MAX_VOLUME_GB}>
-          <Maximize2 />
-          Grow
-        </Button>
-      }
-      title={pending ? "Confirm new size" : `Grow "${volume.name}"`}
-      description={
-        pending
-          ? "This happens when you confirm:"
-          : `Now ${volume.sizeGb} GB. Volumes cannot shrink later.`
-      }
-    >
-      {pending ? (
-        <div className="flex flex-col gap-5">
-          <PlanSummary effects={pending.effects} cost={pending.cost} />
-          {error ? <Alert>{error}</Alert> : null}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                actions.cancel(pending.id);
-                setPending(null);
-              }}
-            >
-              Back
-            </Button>
-            <Button
-              variant="primary"
-              loading={actions.confirming}
-              onClick={() => void run(pending.id)}
-            >
-              Grow volume
-            </Button>
-          </div>
-        </div>
-      ) : (
+        title={`Grow "${volume.name}"`}
+        description={`Now ${volume.sizeGb} GB. Volumes cannot shrink later.`}
+      >
         <form
           noValidate
           className="flex flex-col gap-4"
@@ -151,12 +98,13 @@ export function ResizeVolumeDialog({ volume }: { volume: VolumeDetail }) {
             <Button variant="ghost" onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={actions.planning}>
+            <Button type="submit" variant="primary" loading={change.planning}>
               Review size
             </Button>
           </div>
         </form>
-      )}
-    </Dialog>
+      </Dialog>
+      <PlanConfirmDialog change={change} confirmLabel="Grow volume" />
+    </>
   );
 }

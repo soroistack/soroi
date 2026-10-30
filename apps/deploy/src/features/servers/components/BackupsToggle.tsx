@@ -1,6 +1,7 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
-import { PlanConfirmDialog } from "~/features/servers/components/PlanConfirmDialog";
-import { useServerPlan } from "~/features/servers/components/use-server-plan";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { useTRPC } from "~/platform/trpc-client";
 import { Switch } from "~/ui/Switch";
 
 interface BackupsToggleProps {
@@ -9,8 +10,9 @@ interface BackupsToggleProps {
 }
 
 export function BackupsToggle({ server, onPlanStarted }: BackupsToggleProps) {
-  const flow = useServerPlan({
-    onExecuted: ({ planId }) => onPlanStarted(planId),
+  const trpc = useTRPC();
+  const flow = usePlannedChange(trpc.servers, {
+    onExecuted: ({ plan }) => onPlanStarted(plan.id),
   });
 
   return (
@@ -28,16 +30,12 @@ export function BackupsToggle({ server, onPlanStarted }: BackupsToggleProps) {
           })
         }
       />
-      {flow.planned ? (
-        <PlanConfirmDialog
-          plan={flow.planned}
-          confirmLabel={
-            server.backups ? "Turn off and delete backups" : "Turn on backups"
-          }
-          onConfirm={flow.run}
-          onClose={flow.close}
-        />
-      ) : null}
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={
+          server.backups ? "Turn off and delete backups" : "Turn on backups"
+        }
+      />
     </>
   );
 }

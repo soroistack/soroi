@@ -1,15 +1,11 @@
-import type { TRPCError } from "@trpc/server";
 import type { Actor } from "~/features/operations/operations";
-import type {
-  Refusal,
-  RefusalReason,
-} from "~/features/operations/server/service";
 import { tracked } from "@trpc/server";
 import { z } from "zod/v4";
 import {
   planIdInput,
   planOperationInput,
 } from "~/features/operations/operations";
+import { unwrapRefusal } from "~/features/operations/server/plan-procedures";
 import {
   progressEventId,
   readPlanProgress,
@@ -29,27 +25,6 @@ import {
   workspaceProcedure,
 } from "~/platform/trpc";
 
-const ERROR_CODES: Record<RefusalReason, TRPCError["code"]> = {
-  unknown_operation: "BAD_REQUEST",
-  invalid_input: "BAD_REQUEST",
-  workspace_suspended: "FORBIDDEN",
-  forbidden: "FORBIDDEN",
-  not_found: "NOT_FOUND",
-  not_pending: "CONFLICT",
-  not_approved: "CONFLICT",
-  expired: "PRECONDITION_FAILED",
-  input_mismatch: "CONFLICT",
-  blocked: "PRECONDITION_FAILED",
-  failed: "UNPROCESSABLE_CONTENT",
-};
-
-function unwrap<T extends { ok: true }>(result: T | Refusal) {
-  if (!result.ok) {
-    throw trpcError(ERROR_CODES[result.reason], result.message);
-  }
-  return result;
-}
-
 function userActor(userId: string): Actor {
   return { type: "user", userId };
 }
@@ -59,7 +34,7 @@ export const operationsRouter = createTRPCRouter({
   plan: workspaceProcedure
     .input(planOperationInput)
     .mutation(async ({ ctx, input }) => {
-      const planned = unwrap(
+      const planned = unwrapRefusal(
         await runOperation(ctx.db, {
           workspace: ctx.workspace,
           actor: userActor(ctx.user.id),
@@ -70,7 +45,7 @@ export const operationsRouter = createTRPCRouter({
       if (!("execution" in planned)) {
         return { plan: planned.plan, decision: planned.decision, result: null };
       }
-      const executed = unwrap(planned.execution);
+      const executed = unwrapRefusal(planned.execution);
       return {
         plan: executed.plan,
         decision: planned.decision,
@@ -94,7 +69,7 @@ export const operationsRouter = createTRPCRouter({
   approve: workspaceProcedure
     .input(planIdInput)
     .mutation(async ({ ctx, input }) => {
-      const result = unwrap(
+      const result = unwrapRefusal(
         await approvePlan(ctx.db, {
           planId: input.planId,
           workspace: ctx.workspace,
@@ -107,7 +82,7 @@ export const operationsRouter = createTRPCRouter({
   reject: workspaceProcedure
     .input(planIdInput)
     .mutation(async ({ ctx, input }) => {
-      const result = unwrap(
+      const result = unwrapRefusal(
         await rejectPlan(ctx.db, {
           planId: input.planId,
           workspace: ctx.workspace,
@@ -136,7 +111,7 @@ export const operationsRouter = createTRPCRouter({
   execute: workspaceProcedure
     .input(planIdInput)
     .mutation(async ({ ctx, input }) => {
-      const result = unwrap(
+      const result = unwrapRefusal(
         await executePlan(ctx.db, {
           planId: input.planId,
           workspace: ctx.workspace,

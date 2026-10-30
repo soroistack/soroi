@@ -1,14 +1,21 @@
-import type { CloudResourceRow } from "~/features/cloud-resources/server/service";
-import type { NetworkingDeps } from "~/features/networks/server/hetzner-actions";
+import type {
+  CloudResourceRow,
+  NetworkingDeps,
+} from "~/features/cloud-resources/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import {
+  callHetzner,
   defaultCloudDeps,
+  explainHetznerError,
+  finishActions,
+  getOwnedServer,
   getResource,
   getResourceProvider,
   listResources,
   markGone,
   recordResource,
+  refreshServer,
   requireWorkspaceCloud,
   updateResourceData,
 } from "~/features/cloud-resources/server/service";
@@ -30,13 +37,6 @@ import {
   renameNetworkInput,
   subnetOutsideReason,
 } from "~/features/networks/networks";
-import {
-  callHetzner,
-  explainHetznerError,
-  finishActions,
-  getOwnedServer,
-  refreshServer,
-} from "~/features/networks/server/hetzner-actions";
 import { attachedServers } from "~/features/networks/server/service";
 import {
   defineOperation,

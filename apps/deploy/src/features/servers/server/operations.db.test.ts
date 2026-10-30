@@ -283,6 +283,12 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
     expect(planned.plan.effects).toContain(
       "Assign a public IPv4 and IPv6 address",
     );
+    expect(planned.plan.effects).toContain(
+      'Create firewall "default" that allows SSH (22) and ping from anywhere',
+    );
+    expect(planned.plan.effects).toContain(
+      'Inbound: SSH (22) and ping open via firewall "default". Change it in Firewalls.',
+    );
     expect(planned.plan.cost.lines.map((line) => line.label)).toEqual([
       "CX23 server in Falkenstein",
       "Primary IPv4 in Falkenstein",
@@ -306,8 +312,30 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
     const egress = fake.state.firewalls.find(
       (firewall) => firewall.name === "orbit-system-egress",
     );
+    const defaults = await cloud.listResources(
+      db,
+      member.workspace.id,
+      "firewall",
+    );
+    expect(defaults.map((firewall) => firewall.name)).toEqual(["default"]);
+    const defaultFirewall = defaults[0];
+    expect(
+      defaultFirewall?.data.rules.map((rule) => [
+        rule.protocol,
+        rule.port,
+        rule.sourceIps,
+      ]),
+    ).toEqual([
+      ["tcp", "22", ["0.0.0.0/0", "::/0"]],
+      ["icmp", null, ["0.0.0.0/0", "::/0"]],
+    ]);
     expect(hetznerServer.public_net.firewalls?.map((f) => f.id)).toEqual([
       egress?.id,
+      Number(defaultFirewall?.hetznerId),
+    ]);
+    // The mirror row lists the server at once, without a sync.
+    expect(defaultFirewall?.data.appliedTo).toEqual([
+      { type: "server", serverId: hetznerServer.id },
     ]);
 
     const row = await cloud.getResource(
@@ -354,6 +382,7 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
     });
     expect(detail?.firewalls).toEqual([
       { id: null, name: "Orbit egress firewall", system: true },
+      { id: defaultFirewall?.id, name: "default", system: false },
     ]);
   });
 
@@ -496,6 +525,185 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
     expect(names).not.toContain(
       `${cloud.workspaceTag(member.workspace.id)}-doomed`,
     );
+  });
+
+  it("reuses the default firewall and keeps linked mirror rows fresh", async () => {
+    const { db, cloud } = modules;
+    const member = await createMember();
+    const tag = cloud.workspaceTag(member.workspace.id);
+    const network = await cloud.recordResource(db, {
+      workspaceId: member.workspace.id,
+      projectId,
+      kind: "network",
+      data: await fakeProvider.createNetwork({
+        name: `${tag}-app-net`,
+        ipRange: "10.0.0.0/16",
+        subnets: [{ ipRange: "10.0.0.0/24", networkZone: "eu-central" }],
+      }),
+      name: "app-net",
+    });
+    const web = await cloud.recordResource(db, {
+      workspaceId: member.workspace.id,
+      projectId,
+      kind: "firewall",
+      data: await fakeProvider.createFirewall({
+        name: `${tag}-web`,
+        rules: [],
+      }),
+      name: "web",
+    });
+
+    const first = await launch(member, { name: "plain-1" });
+    const planned = await plan(member, "server.create", {
+      name: "plain-2",
+      location: "fsn1",
+      serverType: "cx23",
+      image: "ubuntu-24.04",
+      sshKeyIds: [member.sshKey.id],
+    });
+    if (!planned.ok) throw new Error(planned.message);
+    expect(planned.plan.effects).not.toContain(
+      'Create firewall "default" that allows SSH (22) and ping from anywhere',
+    );
+    expect(planned.plan.effects).toContain(
+      'Inbound: SSH (22) and ping open via firewall "default". Change it in Firewalls.',
+    );
+    const second = await launch(member, { name: "plain-2" });
+    const firewalls = await cloud.listResources(
+      db,
+      member.workspace.id,
+      "firewall",
+    );
+    const defaults = firewalls.filter(
+      (firewall) => firewall.name === "default",
+    );
+    expect(defaults).toHaveLength(1);
+    const servers = await cloud.listResources(
+      db,
+      member.workspace.id,
+      "server",
+    );
+    const hetznerIdOf = (id: string) =>
+      Number(servers.find((server) => server.id === id)?.hetznerId);
+    expect(defaults[0]?.data.appliedTo).toEqual([
+      { type: "server", serverId: hetznerIdOf(first) },
+      { type: "server", serverId: hetznerIdOf(second) },
+    ]);
+
+    // New workspaces may run 3 servers.
+    await run(member, "server.delete", { id: first });
+    const linked = await launch(member, {
+      name: "linked",
+      networkId: network.id,
+      firewallIds: [web.id],
+    });
+    const linkedRow = await cloud.getResource(
+      db,
+      member.workspace.id,
+      "server",
+      linked,
+    );
+    const linkedHetznerId = Number(linkedRow?.hetznerId);
+    expect(linkedRow?.data.privateNetworks).toEqual([
+      { networkId: Number(network.hetznerId), ip: "10.0.0.2" },
+    ]);
+    const freshNetwork = await cloud.getResource(
+      db,
+      member.workspace.id,
+      "network",
+      network.id,
+    );
+    expect(freshNetwork?.data.serverIds).toEqual([linkedHetznerId]);
+    const freshWeb = await cloud.getResource(
+      db,
+      member.workspace.id,
+      "firewall",
+      web.id,
+    );
+    expect(freshWeb?.data.appliedTo).toEqual([
+      { type: "server", serverId: linkedHetznerId },
+    ]);
+
+    await run(member, "server.delete", { id: linked });
+    const afterNetwork = await cloud.getResource(
+      db,
+      member.workspace.id,
+      "network",
+      network.id,
+    );
+    expect(afterNetwork?.data.serverIds).toEqual([]);
+    const afterWeb = await cloud.getResource(
+      db,
+      member.workspace.id,
+      "firewall",
+      web.id,
+    );
+    expect(afterWeb?.data.appliedTo).toEqual([]);
+  });
+
+  it("refuses more than four firewalls and a snapshot that does not fit", async () => {
+    const { db, cloud } = modules;
+    const member = await createMember();
+    const ids = Array.from({ length: 5 }, () => randomUUID());
+    const tooMany = await plan(member, "server.create", {
+      name: "walled",
+      location: "fsn1",
+      serverType: "cx23",
+      image: "ubuntu-24.04",
+      sshKeyIds: [member.sshKey.id],
+      firewallIds: ids,
+    });
+    expect(tooMany).toMatchObject({ ok: false, reason: "invalid_input" });
+
+    const source = await launch(member, { name: "source", serverType: "cx33" });
+    const sourceRow = await cloud.getResource(
+      db,
+      member.workspace.id,
+      "server",
+      source,
+    );
+    const created = await fakeProvider.createServerSnapshot(
+      Number(sourceRow?.hetznerId),
+      { description: "golden" },
+    );
+    await clock.runUntil(
+      fakeProvider.waitForAction(created.action.id, { clock }),
+    );
+    const image = await fakeProvider.getImage(created.image.id);
+    if (!image) throw new Error("No snapshot in the fake.");
+    const snapshot = await cloud.recordResource(db, {
+      workspaceId: member.workspace.id,
+      projectId,
+      kind: "image",
+      data: image,
+      name: "golden",
+    });
+
+    const small = await plan(member, "server.create", {
+      name: "from-golden",
+      location: "fsn1",
+      serverType: "cx23",
+      snapshotId: snapshot.id,
+      sshKeyIds: [member.sshKey.id],
+    }).catch((error: unknown) => error);
+    expect(small).toBeInstanceOf(Error);
+    expect(small instanceof Error ? small.message : "").toContain(
+      "needs a 80 GB disk",
+    );
+
+    const fromSnapshot = await launch(member, {
+      name: "from-golden",
+      serverType: "cx33",
+      image: undefined,
+      snapshotId: snapshot.id,
+    });
+    const booted = await cloud.getResource(
+      db,
+      member.workspace.id,
+      "server",
+      fromSnapshot,
+    );
+    expect(booted?.data.image?.id).toBe(image.id);
   });
 
   it("powers off servers of unpaid workspaces only, once", async () => {

@@ -22,10 +22,17 @@ import {
   listResources,
   markGone,
   recordResource,
+  refreshServerLinks,
   requireWorkspaceCloud,
   toHetznerName,
   updateResourceData,
 } from "~/features/cloud-resources/server/service";
+import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
+import {
+  ensureDefaultFirewall,
+  findDefaultFirewall,
+  hasDefaultRules,
+} from "~/features/firewalls/server/service";
 import { findLocation } from "~/features/locations/locations";
 import {
   defineOperation,
@@ -138,7 +145,13 @@ async function assertNameFree(
 }
 
 async function requireOwned<
-  K extends "ssh_key" | "network" | "firewall" | "placement_group" | "volume",
+  K extends
+    | "ssh_key"
+    | "network"
+    | "firewall"
+    | "placement_group"
+    | "volume"
+    | "image",
 >(db: DbOrTx, workspaceId: string, kind: K, id: string, what: string) {
   const row = await getResource(db, workspaceId, kind, id);
   if (!row) {
@@ -231,13 +244,16 @@ async function resolveCreate(
       message: `${serverType.name.toUpperCase()} is not available in ${cityOf(input.location)} right now. Pick another location or server type.`,
     });
   }
-  const image = findSystemImage(catalog, input.image, serverType.architecture);
-  if (!image) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: `Image "${input.image}" is not available for ${serverType.architecture === "arm" ? "Arm" : "x86"} servers.`,
-    });
-  }
+  const boot = await resolveBootSource(
+    db,
+    workspace.id,
+    input,
+    serverType,
+    catalog,
+  );
+  // No firewall picked: the workspace's "default" firewall keeps SSH open. Null until Orbit creates it.
+  const defaultFirewall =
+    firewalls.length === 0 ? await findDefaultFirewall(db, workspace.id) : null;
   const quote = await quoteOf(
     {
       serverType: serverType.name,
@@ -255,9 +271,97 @@ async function resolveCreate(
     placementGroup,
     volumes,
     serverType,
-    image,
+    boot,
+    defaultFirewall,
     quote,
   };
+}
+
+// A system image by name, or one of the workspace's snapshots. Both must fit the server type.
+async function resolveBootSource(
+  db: DbOrTx,
+  workspaceId: string,
+  input: CreateInput,
+  serverType: {
+    name: string;
+    architecture: Server["serverType"]["architecture"];
+    diskGb: number;
+  },
+  catalog: Awaited<ReturnType<ServerCatalog["get"]>>,
+) {
+  const arch = serverType.architecture === "arm" ? "Arm" : "x86";
+  if (input.snapshotId) {
+    const snapshot = await requireOwned(
+      db,
+      workspaceId,
+      "image",
+      input.snapshotId,
+      "Snapshot",
+    );
+    if (
+      snapshot.data.type !== "snapshot" ||
+      snapshot.data.status !== "available"
+    ) {
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: `Snapshot "${snapshot.name}" is not ready to boot from.`,
+      });
+    }
+    if (snapshot.data.architecture !== serverType.architecture) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: `Snapshot "${snapshot.name}" is for ${snapshot.data.architecture === "arm" ? "Arm" : "x86"} servers. ${serverType.name.toUpperCase()} is ${arch}.`,
+      });
+    }
+    if (snapshot.data.diskSizeGb > serverType.diskGb) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: `Snapshot "${snapshot.name}" needs a ${snapshot.data.diskSizeGb} GB disk. ${serverType.name.toUpperCase()} has ${serverType.diskGb} GB. Pick a larger server type.`,
+      });
+    }
+    return {
+      kind: "snapshot" as const,
+      snapshot,
+      hetznerImage: snapshot.hetznerId,
+      effect: `Boot from snapshot "${snapshot.name}" (${snapshot.data.diskSizeGb} GB disk)`,
+    };
+  }
+  const name = input.image ?? "";
+  const image = findSystemImage(catalog, name, serverType.architecture);
+  if (!image) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: `Image "${name}" is not available for ${arch} servers.`,
+    });
+  }
+  return {
+    kind: "system" as const,
+    snapshot: null,
+    hetznerImage: image.name ?? String(image.id),
+    effect: `Install ${image.description} (${image.name ?? image.id})`,
+  };
+}
+
+const DEFAULT_INBOUND = `Inbound: SSH (22) and ping open via firewall "${DEFAULT_FIREWALL_NAME}". Change it in Firewalls.`;
+
+function firewallEffects(resolved: Awaited<ReturnType<typeof resolveCreate>>) {
+  if (resolved.firewalls.length > 0) {
+    return [
+      `Apply firewalls ${names(resolved.firewalls)}. Inbound traffic is allowed only where their rules allow it.`,
+    ];
+  }
+  const existing = resolved.defaultFirewall;
+  if (!existing) {
+    return [
+      `Create firewall "${DEFAULT_FIREWALL_NAME}" that allows SSH (22) and ping from anywhere`,
+      DEFAULT_INBOUND,
+    ];
+  }
+  return [
+    hasDefaultRules(existing)
+      ? DEFAULT_INBOUND
+      : `Inbound: only what firewall "${DEFAULT_FIREWALL_NAME}" allows (${existing.data.rules.length} rules). Change it in Firewalls.`,
+  ];
 }
 
 function names(rows: { name: string }[]) {
@@ -268,14 +372,14 @@ function createEffects(
   input: CreateInput,
   resolved: Awaited<ReturnType<typeof resolveCreate>>,
 ) {
-  const { serverType, image, quote } = resolved;
+  const { serverType, boot, quote } = resolved;
   const backupLine = quote.lines.find((line) => line.kind === "server_backup");
   const ips = [input.publicIpv4 && "IPv4", input.publicIpv6 && "IPv6"].filter(
     Boolean,
   );
   return [
     `Launch server "${input.name}": ${serverType.name.toUpperCase()} (${specsOf(serverType)}) in ${cityOf(input.location)} (${input.location})`,
-    `Install ${image.description} (${image.name ?? image.id})`,
+    boot.effect,
     `Add SSH ${resolved.sshKeys.length === 1 ? "key" : "keys"} ${names(resolved.sshKeys)}. Orbit sets no root password.`,
     ips.length > 0
       ? `Assign a public ${ips.join(" and ")} address`
@@ -286,9 +390,7 @@ function createEffects(
     ...(resolved.network
       ? [`Attach to private network "${resolved.network.name}"`]
       : []),
-    ...(resolved.firewalls.length > 0
-      ? [`Apply firewalls ${names(resolved.firewalls)}`]
-      : []),
+    ...firewallEffects(resolved),
     "Apply Orbit's egress firewall, which blocks outbound mail on TCP 25 and 465",
     ...(resolved.volumes.length > 0
       ? [`Attach volumes ${names(resolved.volumes)}`]
@@ -371,9 +473,14 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       const { db, workspace } = ctx;
       const resolved = await resolveCreate(ctx, input, deps);
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
+      const firewalls =
+        resolved.firewalls.length > 0
+          ? resolved.firewalls
+          : [await ensureDefaultFirewall(db, workspace.id, cloud)];
       const linked = [
         ...resolved.sshKeys,
-        ...resolved.firewalls,
+        ...firewalls,
+        ...(resolved.boot.snapshot ? [resolved.boot.snapshot] : []),
         ...resolved.volumes,
         ...(resolved.network ? [resolved.network] : []),
         ...(resolved.placementGroup ? [resolved.placementGroup] : []),
@@ -387,7 +494,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       const created = await cloud.provider.createServer({
         name: cloud.toHetznerName(input.name),
         serverType: resolved.serverType.name,
-        image: resolved.image.name ?? String(resolved.image.id),
+        image: resolved.boot.hetznerImage,
         location: input.location,
         sshKeys: resolved.sshKeys.map((key) => key.hetznerId),
         userData: input.userData,
@@ -397,7 +504,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
           : [],
         firewallIds: [
           egress.firewallId,
-          ...resolved.firewalls.map((firewall) => Number(firewall.hetznerId)),
+          ...firewalls.map((firewall) => Number(firewall.hetznerId)),
         ],
         volumeIds: resolved.volumes.map((volume) => Number(volume.hetznerId)),
         placementGroupId: resolved.placementGroup
@@ -421,19 +528,6 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         name: input.name,
       });
 
-      for (const family of ["ipv4", "ipv6"] as const) {
-        const ipId = primaryIpIdOf(server, family);
-        if (ipId === null) continue;
-        const ip = await cloud.provider.getPrimaryIp(ipId);
-        if (!ip) continue;
-        await recordResource(db, {
-          workspaceId: workspace.id,
-          projectId: cloud.projectId,
-          kind: "primary_ip",
-          data: ip,
-        });
-      }
-
       const { openUsage } = await billing();
       const refs = serverUsageRefs(cloud.projectId, server);
       const billedNow = resolved.quote.lines.filter(
@@ -443,6 +537,32 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         const resourceRef = refForQuoteLine(refs, line.kind);
         if (!resourceRef) continue;
         await openUsage(db, { workspaceId: workspace.id, resourceRef, line });
+      }
+
+      // The server exists and bills now. A failed read below must not fail the launch.
+      try {
+        for (const family of ["ipv4", "ipv6"] as const) {
+          const ipId = primaryIpIdOf(server, family);
+          if (ipId === null) continue;
+          const ip = await cloud.provider.getPrimaryIp(ipId);
+          if (!ip) continue;
+          await recordResource(db, {
+            workspaceId: workspace.id,
+            projectId: cloud.projectId,
+            kind: "primary_ip",
+            data: ip,
+          });
+        }
+        await refreshServerLinks(db, cloud.provider, {
+          workspaceId: workspace.id,
+          projectId: cloud.projectId,
+          servers: [server],
+        });
+      } catch (error) {
+        console.error(
+          `Server ${row.id} launched. The mirror sync records its IPs and links later.`,
+          error,
+        );
       }
 
       const backupLine = resolved.quote.lines.find(
@@ -877,12 +997,13 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         input.id,
       );
       const provider = await getResourceProvider(db, server, deps);
+      let action = null;
       try {
-        const action = await provider.deleteServer(Number(server.hetznerId));
-        if (action) await trackAll(ctx, server.hetznerProjectId, [action]);
+        action = await provider.deleteServer(Number(server.hetznerId));
       } catch (error) {
         if (!hasHetznerCode(error, "not_found")) throw error;
       }
+      if (action) await trackAll(ctx, server.hetznerProjectId, [action]);
 
       const { closeUsage } = await billing();
       const refs = serverUsageRefs(server.hetznerProjectId, server.data);
@@ -906,6 +1027,22 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         if (released) await markGone(db, ip.id);
       }
       await markGone(db, server.id);
+      // Deleting takes seconds. Then the server's networks, firewalls and volumes list it no more.
+      try {
+        if (action) {
+          await provider.waitForAction(action.id, { clock: deps.clock });
+        }
+        await refreshServerLinks(db, provider, {
+          workspaceId: workspace.id,
+          projectId: server.hetznerProjectId,
+          servers: [server.data],
+        });
+      } catch (error) {
+        console.error(
+          `Server ${server.id} is deleted. The mirror sync refreshes its links later.`,
+          error,
+        );
+      }
       return { id: server.id, name: server.name };
     },
   });

@@ -16,6 +16,7 @@ export type FirewallDirection = (typeof FIREWALL_DIRECTIONS)[number];
 // Hetzner allows 50 rules per firewall and 5 firewalls per server. Orbit's egress guard uses one.
 export const MAX_FIREWALL_RULES = 50;
 export const MAX_FIREWALLS_PER_SERVER = 5;
+export const MAX_TENANT_FIREWALLS_PER_SERVER = MAX_FIREWALLS_PER_SERVER - 1;
 
 export const ANY_IPS = ["0.0.0.0/0", "::/0"];
 export const PRIVATE_IPS = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"];
@@ -140,6 +141,27 @@ export function describeRule(rule: {
       : `to ${ipsLabel(rule.ips)}`;
   return `Allow ${rule.direction === "in" ? "inbound" : "outbound"} ${rule.protocol.toUpperCase()}${port} ${target}`;
 }
+
+// Any applied firewall blocks all inbound traffic it does not allow, and every server carries
+// the egress guard. Servers launched without a firewall get this one, so SSH still works.
+export const DEFAULT_FIREWALL_NAME = "default";
+
+export const DEFAULT_FIREWALL_RULES: FirewallRuleInput[] = [
+  {
+    direction: "in",
+    protocol: "tcp",
+    port: "22",
+    ips: ANY_IPS,
+    description: "SSH",
+  },
+  {
+    direction: "in",
+    protocol: "icmp",
+    port: null,
+    ips: ANY_IPS,
+    description: "Ping",
+  },
+];
 
 export interface RulePreset {
   key: string;

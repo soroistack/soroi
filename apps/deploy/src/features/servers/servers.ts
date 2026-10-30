@@ -1,6 +1,7 @@
 import type { ResourceStatus } from "~/ui/resource-status";
 import { z } from "zod/v4";
 import { MAX_RESOURCE_NAME_LENGTH } from "~/features/cloud-resources/cloud-resources";
+import { MAX_TENANT_FIREWALLS_PER_SERVER } from "~/features/firewalls/firewalls";
 import { LOCATION_CODES } from "~/features/locations/locations";
 
 // Hetzner server names must be valid hostnames (RFC 1123). Orbit adds the workspace prefix.
@@ -22,45 +23,78 @@ const serverId = z.uuid().describe("The Orbit ID of the server.");
 // Hetzner limits user data to 32 KiB.
 const MAX_USER_DATA_LENGTH = 32 * 1024;
 
-export const createServerInput = z.object({
-  name: serverNameSchema,
-  location: z.enum(LOCATION_CODES).describe("Location code, e.g. fsn1."),
-  serverType: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(1)
-    .max(40)
-    .describe("Server type name, e.g. cx23."),
-  image: z
-    .string()
-    .trim()
-    .min(1)
-    .max(100)
-    .describe("System image name, e.g. ubuntu-24.04."),
-  sshKeyIds: z
-    .array(z.uuid())
-    .min(1, "Add at least one SSH key. Orbit never creates root passwords.")
-    .max(20)
-    .describe("Orbit IDs of the workspace's SSH keys. At least one."),
-  publicIpv4: z.boolean().default(true),
-  publicIpv6: z.boolean().default(true),
-  backups: z
-    .boolean()
-    .default(false)
-    .describe("Daily backups. They add a percentage to the server price."),
-  networkId: z.uuid().optional().describe("Orbit ID of a private network."),
-  firewallIds: z.array(z.uuid()).max(5).optional(),
-  placementGroupId: z.uuid().optional(),
-  volumeIds: z.array(z.uuid()).max(16).optional(),
-  userData: z
-    .string()
-    .max(MAX_USER_DATA_LENGTH, "User data is limited to 32 KiB.")
-    .optional()
-    .describe(
-      "Cloud-init user data. Orbit stores it with the plan, so never put secrets in it.",
-    ),
-});
+export const createServerInput = z
+  .object({
+    name: serverNameSchema,
+    location: z.enum(LOCATION_CODES).describe("Location code, e.g. fsn1."),
+    serverType: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(1)
+      .max(40)
+      .describe("Server type name, e.g. cx23."),
+    image: z
+      .string()
+      .trim()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe(
+        "System image name, e.g. ubuntu-24.04. Leave it out when snapshotId is set.",
+      ),
+    snapshotId: z
+      .uuid()
+      .optional()
+      .describe(
+        "Orbit ID of a workspace snapshot to boot from instead of a system image.",
+      ),
+    sshKeyIds: z
+      .array(z.uuid())
+      .min(1, "Add at least one SSH key. Orbit never creates root passwords.")
+      .max(20)
+      .describe("Orbit IDs of the workspace's SSH keys. At least one."),
+    publicIpv4: z.boolean().default(true),
+    publicIpv6: z.boolean().default(true),
+    backups: z
+      .boolean()
+      .default(false)
+      .describe("Daily backups. They add a percentage to the server price."),
+    networkId: z.uuid().optional().describe("Orbit ID of a private network."),
+    firewallIds: z
+      .array(z.uuid())
+      .max(
+        MAX_TENANT_FIREWALLS_PER_SERVER,
+        `Pick at most ${MAX_TENANT_FIREWALLS_PER_SERVER} firewalls.`,
+      )
+      .optional()
+      .describe(
+        `Orbit IDs of firewalls, at most ${MAX_TENANT_FIREWALLS_PER_SERVER}. Leave it out or empty to apply the workspace's "default" firewall (SSH and ping open). Orbit creates that firewall once.`,
+      ),
+    placementGroupId: z
+      .uuid()
+      .optional()
+      .describe("Orbit ID of a spread placement group."),
+    volumeIds: z
+      .array(z.uuid())
+      .max(16)
+      .optional()
+      .describe("Orbit IDs of unattached volumes in the same location."),
+    userData: z
+      .string()
+      .max(MAX_USER_DATA_LENGTH, "User data is limited to 32 KiB.")
+      .optional()
+      .describe(
+        "Cloud-init user data. Orbit stores it with the plan, so never put secrets in it.",
+      ),
+  })
+  .refine(
+    (input) => (input.image === undefined) !== (input.snapshotId === undefined),
+    {
+      message: "Pick a system image or a snapshot to boot from.",
+      path: ["image"],
+    },
+  );
 
 export const SERVER_POWER_COMMANDS = [
   "poweron",

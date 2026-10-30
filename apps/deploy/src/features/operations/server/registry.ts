@@ -1,12 +1,17 @@
 import type { OperationDefinition } from "~/features/operations/server/define-operation";
+import { certificateOperations } from "~/features/certificates/server/operations";
+import { databaseOperations } from "~/features/databases/server/operations";
+import { dnsOperations } from "~/features/dns/server/operations";
 import { firewallOperations } from "~/features/firewalls/server/operations";
 import { ipOperations } from "~/features/ips/server/operations";
+import { loadBalancerOperations } from "~/features/load-balancers/server/operations";
 import { networkOperations } from "~/features/networks/server/operations";
 import { workspaceRename } from "~/features/operations/server/workspace-rename";
 import { placementGroupOperations } from "~/features/placement-groups/server/operations";
 import { serverOperations } from "~/features/servers/server/operations";
 import { snapshotOperations } from "~/features/snapshots/server/operations";
 import { sshKeyOperations } from "~/features/ssh-keys/server/operations";
+import { storageBoxOperations } from "~/features/storage-boxes/server/operations";
 import { volumeOperations } from "~/features/volumes/server/operations";
 
 export type OperationRegistry = ReadonlyMap<string, OperationDefinition>;
@@ -34,4 +39,9 @@ export const operationRegistry: OperationRegistry = createRegistry([
   ...Object.values(networkOperations),
   ...Object.values(firewallOperations),
   ...Object.values(ipOperations),
+  ...Object.values(databaseOperations),
+  ...Object.values(dnsOperations),
+  ...Object.values(loadBalancerOperations),
+  ...Object.values(certificateOperations),
+  ...Object.values(storageBoxOperations),
 ]);

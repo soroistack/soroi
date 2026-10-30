@@ -44,6 +44,8 @@ export interface OperationDefinition<TInput = unknown, TResult = unknown> {
   name: string;
   // One or two plain sentences. MCP shows it to agents as the tool description.
   description: string;
+  // MCP and assistant tool name. Defaults to the name with dots as underscores.
+  toolName?: string;
   // Must be JSON-safe and idempotent: the engine parses the stored output again before execute.
   input: z.ZodType<TInput>;
   plan(ctx: OperationContext, input: TInput): Promise<PlanDraft>;

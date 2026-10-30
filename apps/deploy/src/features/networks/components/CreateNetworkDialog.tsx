@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod/v4";
-import { PlanConfirmDialog } from "~/features/networks/components/PlanConfirmDialog";
-import { usePlannedChange } from "~/features/networks/components/use-planned-change";
 import { firstSubnet } from "~/features/networks/ip-ranges";
 import {
   NETWORK_ZONES,
@@ -14,6 +12,8 @@ import {
   resourceNameSchema,
   subnetRangeSchema,
 } from "~/features/networks/networks";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -37,9 +37,7 @@ export function CreateNetworkDialog({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const plan = useMutation(trpc.networks.plan.mutationOptions());
-  const change = usePlannedChange({
-    plan: plan.mutateAsync,
+  const change = usePlannedChange(trpc.networks, {
     onExecuted: async ({ result }) => {
       await queryClient.invalidateQueries({
         queryKey: trpc.networks.list.queryKey(),
@@ -196,14 +194,7 @@ export function CreateNetworkDialog({
           </div>
         </form>
       </Dialog>
-      {change.planned ? (
-        <PlanConfirmDialog
-          plan={change.planned}
-          confirmLabel="Create network"
-          onConfirm={change.run}
-          onClose={change.close}
-        />
-      ) : null}
+      <PlanConfirmDialog change={change} confirmLabel="Create network" />
     </>
   );
 }

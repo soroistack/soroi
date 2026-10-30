@@ -1,10 +1,6 @@
 import type { RuleDraft } from "~/features/firewalls/rule-drafts";
 import { useState } from "react";
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ShieldMinus, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -17,10 +13,10 @@ import {
   firstDraftError,
   ruleToDraft,
 } from "~/features/firewalls/rule-drafts";
-import { PlanConfirmDialog } from "~/features/networks/components/PlanConfirmDialog";
 import { RenameDialog } from "~/features/networks/components/RenameDialog";
-import { usePlannedChange } from "~/features/networks/components/use-planned-change";
 import { serverDotStatus } from "~/features/networks/server-status";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
@@ -52,9 +48,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
   const saved = firewall.rules.map(ruleToDraft);
   const [drafts, setDrafts] = useState<RuleDraft[]>(saved);
   const [touched, setTouched] = useState(false);
-  const plan = useMutation(trpc.firewalls.plan.mutationOptions());
-  const change = usePlannedChange({
-    plan: plan.mutateAsync,
+  const change = usePlannedChange(trpc.firewalls, {
     onExecuted: async ({ plan: done }) => {
       toast.success(`${done.summary}: done.`);
       if (done.operation === "firewall.delete") {
@@ -242,14 +236,10 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
         ) : null}
       </section>
 
-      {change.planned ? (
-        <PlanConfirmDialog
-          plan={change.planned}
-          confirmLabel={CONFIRM_LABELS[change.planned.operation] ?? "Confirm"}
-          onConfirm={change.run}
-          onClose={change.close}
-        />
-      ) : null}
+      <PlanConfirmDialog
+        change={change}
+        confirmLabel={(plan) => CONFIRM_LABELS[plan.operation] ?? "Confirm"}
+      />
     </div>
   );
 }

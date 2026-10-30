@@ -35,17 +35,25 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     return { id, name, email, workspaceId: workspace.id };
   }
 
-  function callerFor(
+  function contextFor(
     account: { id: string; name: string; email: string },
     workspaceId?: string,
-  ) {
+    connectionParams: TRPCContext["connectionParams"] = null,
+  ): TRPCContext {
     const headers = new Headers();
     if (workspaceId) headers.set(modules.trpc.WORKSPACE_HEADER, workspaceId);
     const session = {
       user: { ...account, emailVerified: true },
       session: { userId: account.id },
     } as unknown as TRPCContext["session"];
-    return modules.createCaller({ db: modules.db, headers, session });
+    return { db: modules.db, headers, session, connectionParams };
+  }
+
+  function callerFor(
+    account: { id: string; name: string; email: string },
+    workspaceId?: string,
+  ) {
+    return modules.createCaller(contextFor(account, workspaceId));
   }
 
   beforeAll(async () => {
@@ -120,5 +128,49 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     await expect(
       callerFor(owner).rename({ name: "Escape" }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("scopes subscriptions to the workspace in connectionParams", async () => {
+    const owner = await createUser("Eve");
+    const member = await createUser("Finn");
+    const { WorkspaceMember } =
+      await import("~/features/workspaces/server/schema");
+    await modules.db.insert(WorkspaceMember).values({
+      workspaceId: owner.workspaceId,
+      userId: member.id,
+      role: "member",
+    });
+    const { createTRPCRouter, workspaceProcedure, WORKSPACE_CONNECTION_PARAM } =
+      modules.trpc;
+    const probe = createTRPCRouter({
+      watch: workspaceProcedure.subscription(async function* ({ ctx }) {
+        yield await Promise.resolve(ctx.workspace.id);
+      }),
+      read: workspaceProcedure.query(({ ctx }) => ctx.workspace.id),
+    });
+    const createProbe = modules.trpc.createCallerFactory(probe);
+    const params = (workspaceId: string) => ({
+      [WORKSPACE_CONNECTION_PARAM]: workspaceId,
+    });
+    async function first(iterable: AsyncIterable<string>) {
+      for await (const value of iterable) return value;
+      return null;
+    }
+
+    const scoped = createProbe(
+      contextFor(member, undefined, params(owner.workspaceId)),
+    );
+    expect(await first(await scoped.watch())).toBe(owner.workspaceId);
+    // Queries and mutations read only the header.
+    expect(await scoped.read()).toBe(member.workspaceId);
+
+    const unscoped = createProbe(contextFor(member));
+    expect(await first(await unscoped.watch())).toBe(member.workspaceId);
+
+    const stranger = await createUser("Gus");
+    const foreign = createProbe(
+      contextFor(stranger, undefined, params(owner.workspaceId)),
+    );
+    await expect(foreign.watch()).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

@@ -12,7 +12,7 @@ import {
   defaultOperationsDeps,
   runOperation,
 } from "~/features/operations/server/service";
-import { getWorkspace } from "~/features/workspaces/server/service";
+import { getWorkspaceRow } from "~/features/workspaces/server/service";
 
 // Statuses that need no power-off. A server that is stopping or being deleted is left alone.
 const SETTLED_STATUSES = new Set(["off", "stopping", "deleting"]);
@@ -28,7 +28,7 @@ export async function powerOffUnpaidServers(
 
   // True when Orbit powered the server off. False when it was off already or is gone.
   async function powerOff(
-    workspace: NonNullable<Awaited<ReturnType<typeof getWorkspace>>>,
+    workspace: NonNullable<Awaited<ReturnType<typeof getWorkspaceRow>>>,
     row: CloudResourceRow<"server">,
   ) {
     // The mirror can lag behind, so Orbit reads the live status first.
@@ -44,8 +44,7 @@ export async function powerOffUnpaidServers(
     const result = await runOperation(
       db,
       {
-        // The engine does not read updatedAt.
-        workspace: { ...workspace, updatedAt: workspace.createdAt },
+        workspace,
         actor: { type: "system" },
         operation: "server.power",
         input: { id: row.id, command: "poweroff" },
@@ -58,7 +57,7 @@ export async function powerOffUnpaidServers(
 
   const failed: string[] = [];
   for (const workspaceId of await workspacesDueForPowerOff(db)) {
-    const workspace = await getWorkspace(db, workspaceId);
+    const workspace = await getWorkspaceRow(db, workspaceId);
     if (!workspace) continue;
     const servers = await listResources(db, workspaceId, "server");
     for (const row of servers) {

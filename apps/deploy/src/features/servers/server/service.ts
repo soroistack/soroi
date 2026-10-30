@@ -17,7 +17,9 @@ import {
   defaultCloudDeps,
   getResource,
   listResources,
+  refreshServerLinks,
   updateResourceData,
+  withoutManaged,
 } from "~/features/cloud-resources/server/service";
 import { findLocation, LOCATIONS } from "~/features/locations/locations";
 import { defaultServerCatalog } from "~/features/servers/server/catalog";
@@ -102,7 +104,7 @@ export async function listServers(
   workspaceId: string,
   deps: ServerDeps = defaultCloudDeps,
 ) {
-  const rows = await listResources(db, workspaceId, "server");
+  const rows = withoutManaged(await listResources(db, workspaceId, "server"));
   const quotes = await Promise.all(
     rows.map((row) => monthlyPrice(row.data, deps)),
   );
@@ -238,7 +240,18 @@ export async function refreshServer(
   const server = await cloud.getServer(Number(row.hetznerId));
   // A deleted server stays until the mirror sync marks it gone.
   if (!server) return row;
-  return updateResourceData(db, { id: row.id, kind: "server", data: server });
+  const updated = await updateResourceData(db, {
+    id: row.id,
+    kind: "server",
+    data: server,
+  });
+  // Volumes attach and firewalls apply only when the create actions finish.
+  await refreshServerLinks(db, cloud, {
+    workspaceId,
+    projectId: row.hetznerProjectId,
+    servers: [row.data, server],
+  });
+  return updated;
 }
 
 function groupOf(type: ServerType): ServerTypeGroup {
@@ -297,11 +310,12 @@ export async function getCreateOptions(
   deps: ServerDeps = defaultCloudDeps,
 ) {
   const { sellingPrices, getQuotaStatus } = await billing();
-  const [catalog, prices, quota, sshKeys] = await Promise.all([
+  const [catalog, prices, quota, sshKeys, linkable] = await Promise.all([
     (deps.catalog ?? defaultServerCatalog).get(db, workspace),
     sellingPrices(deps.pricing),
     getQuotaStatus(db, workspace.id),
     listSshKeys(db, workspace.id),
+    listLinkable(db, workspace.id),
   ]);
   const pricesByType = new Map(
     prices.serverTypes.map((type) => [type.name, type.prices]),
@@ -352,6 +366,7 @@ export async function getCreateOptions(
       fingerprint: key.fingerprint,
       algorithm: key.algorithm,
     })),
+    ...linkable,
     ipPrices: {
       ipv4: prices.primaryIpv4.map(({ location, monthlyCents }) => ({
         location,
@@ -371,6 +386,59 @@ export async function getCreateOptions(
       },
       dedicatedCpu: quota.limits.dedicatedCpu,
     },
+  };
+}
+
+// Resources a new server can use. Each one must sit in the workspace's Hetzner project.
+async function listLinkable(db: DbOrTx, workspaceId: string) {
+  const [networks, firewalls, volumes, placementGroups, images] =
+    await Promise.all([
+      listResources(db, workspaceId, "network"),
+      listResources(db, workspaceId, "firewall").then(withoutManaged),
+      listResources(db, workspaceId, "volume").then(withoutManaged),
+      listResources(db, workspaceId, "placement_group"),
+      listResources(db, workspaceId, "image"),
+    ]);
+  return {
+    networks: networks.map((network) => ({
+      id: network.id,
+      name: network.name,
+      ipRange: network.data.ipRange,
+      zones: [
+        ...new Set(network.data.subnets.map((subnet) => subnet.networkZone)),
+      ],
+    })),
+    firewalls: firewalls.map((firewall) => ({
+      id: firewall.id,
+      name: firewall.name,
+      ruleCount: firewall.data.rules.length,
+    })),
+    volumes: volumes
+      .filter((volume) => volume.data.assignee === null)
+      .map((volume) => ({
+        id: volume.id,
+        name: volume.name,
+        sizeGb: volume.data.sizeGb,
+        location: volume.data.location,
+      })),
+    placementGroups: placementGroups.map((group) => ({
+      id: group.id,
+      name: group.name,
+      serverCount: group.data.serverIds.length,
+    })),
+    snapshots: images
+      .filter(
+        (image) =>
+          image.data.type === "snapshot" && image.data.status === "available",
+      )
+      .map((image) => ({
+        id: image.id,
+        name: image.name,
+        architecture: image.data.architecture,
+        diskSizeGb: image.data.diskSizeGb,
+        osFlavor: image.data.osFlavor,
+        createdAt: image.data.createdAt,
+      })),
   };
 }
 

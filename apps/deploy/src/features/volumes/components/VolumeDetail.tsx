@@ -94,12 +94,13 @@ export function VolumeDetail({ volumeId }: { volumeId: string }) {
         >
           {volume.server ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <a
-                href={`/servers/${volume.server.id}`}
+              <Link
+                to="/servers/$serverId"
+                params={{ serverId: volume.server.id }}
                 className="text-fg hover:text-ion font-medium underline-offset-4 hover:underline"
               >
                 {volume.server.name}
-              </a>
+              </Link>
               <DetachVolumeButton volume={volume} />
             </div>
           ) : volume.attachedElsewhere ? null : (

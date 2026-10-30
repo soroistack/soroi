@@ -4,6 +4,7 @@ import type { DbOrTx } from "~/platform/db";
 import {
   getResource,
   listResources,
+  withoutManaged,
 } from "~/features/cloud-resources/server/service";
 import { mountCommands } from "~/features/volumes/volumes";
 
@@ -62,7 +63,7 @@ export async function listVolumes(
   pricing?: PricingCache,
 ) {
   const [volumes, servers] = await Promise.all([
-    listResources(db, workspaceId, "volume"),
+    listResources(db, workspaceId, "volume").then(withoutManaged),
     listResources(db, workspaceId, "server"),
   ]);
   return Promise.all(
@@ -91,7 +92,9 @@ export async function getVolume(
 
 // Servers a volume can attach to. The UI filters them by the volume's location.
 export async function listAttachTargets(db: DbOrTx, workspaceId: string) {
-  const servers = await listResources(db, workspaceId, "server");
+  const servers = withoutManaged(
+    await listResources(db, workspaceId, "server"),
+  );
   return servers.map((server) => ({
     id: server.id,
     name: server.name,

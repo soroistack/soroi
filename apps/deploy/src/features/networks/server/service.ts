@@ -7,15 +7,15 @@ import {
 import { rangeHasIp, toRange } from "~/features/networks/ip-ranges";
 import { networkZoneOf } from "~/features/networks/networks";
 
+// DNS and load balancers still import these from here. New code imports them from cloud-resources.
 export {
   callHetzner,
   explainHetznerError,
   finishActions,
   getOwnedServer,
   refreshServer,
-  serverNotFound,
-} from "~/features/networks/server/hetzner-actions";
-export type { NetworkingDeps } from "~/features/networks/server/hetzner-actions";
+} from "~/features/cloud-resources/server/service";
+export type { NetworkingDeps } from "~/features/cloud-resources/server/service";
 
 type NetworkRow = CloudResourceRow<"network">;
 type ServerRow = CloudResourceRow<"server">;

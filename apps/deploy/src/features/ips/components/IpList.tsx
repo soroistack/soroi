@@ -1,17 +1,13 @@
 import type { IpActions } from "~/features/ips/components/IpTable";
 import type { IpRow } from "~/features/ips/ip-types";
 import { useMemo } from "react";
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Waypoints } from "lucide-react";
 import { toast } from "sonner";
 import { CreateIpDialog } from "~/features/ips/components/CreateIpDialog";
 import { IpTable } from "~/features/ips/components/IpTable";
-import { PlanConfirmDialog } from "~/features/networks/components/PlanConfirmDialog";
-import { usePlannedChange } from "~/features/networks/components/use-planned-change";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { EmptyState } from "~/ui/EmptyState";
 import { GlassPanel } from "~/ui/GlassPanel";
@@ -33,9 +29,7 @@ export function IpList() {
   const queryClient = useQueryClient();
   const { data } = useSuspenseQuery(trpc.ips.list.queryOptions());
   const { data: prices } = useSuspenseQuery(trpc.ips.prices.queryOptions());
-  const plan = useMutation(trpc.ips.plan.mutationOptions());
-  const change = usePlannedChange({
-    plan: plan.mutateAsync,
+  const change = usePlannedChange(trpc.ips, {
     onExecuted: async ({ plan: done }) => {
       toast.success(`${done.summary}: done.`);
       await queryClient.invalidateQueries({
@@ -165,14 +159,10 @@ export function IpList() {
           },
         ]}
       />
-      {change.planned ? (
-        <PlanConfirmDialog
-          plan={change.planned}
-          confirmLabel={CONFIRM_LABELS[change.planned.operation] ?? "Confirm"}
-          onConfirm={change.run}
-          onClose={change.close}
-        />
-      ) : null}
+      <PlanConfirmDialog
+        change={change}
+        confirmLabel={(plan) => CONFIRM_LABELS[plan.operation] ?? "Confirm"}
+      />
     </div>
   );
 }

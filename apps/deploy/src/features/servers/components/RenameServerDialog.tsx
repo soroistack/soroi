@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
-import { useServerPlan } from "~/features/servers/components/use-server-plan";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { serverNameSchema } from "~/features/servers/servers";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
@@ -17,7 +17,7 @@ export function RenameServerDialog({ server }: { server: ServerDetailData }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(server.name);
   const check = serverNameSchema.safeParse(name);
-  const flow = useServerPlan({
+  const flow = usePlannedChange(trpc.servers, {
     onExecuted: () => {
       void queryClient.invalidateQueries({
         queryKey: trpc.servers.get.queryKey({ id: server.id }),

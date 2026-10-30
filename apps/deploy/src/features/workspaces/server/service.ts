@@ -115,6 +115,15 @@ export async function listAllWorkspaces(db: DbOrTx) {
   }));
 }
 
+// The full workspace row, as the operations engine needs it. Null when it does not exist.
+export async function getWorkspaceRow(db: DbOrTx, workspaceId: string) {
+  const [workspace] = await db
+    .select()
+    .from(Workspace)
+    .where(eq(Workspace.id, workspaceId));
+  return workspace ?? null;
+}
+
 export async function getWorkspace(db: DbOrTx, workspaceId: string) {
   const [workspace] = await db
     .select(workspaceColumns)

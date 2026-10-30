@@ -2,8 +2,8 @@ import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
-import { PlanConfirmDialog } from "~/features/servers/components/PlanConfirmDialog";
-import { useServerPlan } from "~/features/servers/components/use-server-plan";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -26,8 +26,8 @@ export function RebuildServerDialog({
     ...trpc.servers.createOptions.queryOptions(),
     enabled: open,
   });
-  const flow = useServerPlan({
-    onExecuted: ({ planId }) => onPlanStarted(planId),
+  const flow = usePlannedChange(trpc.servers, {
+    onExecuted: ({ plan }) => onPlanStarted(plan.id),
   });
   const architecture = server.serverType.architecture;
   const items = (options.data?.images ?? []).flatMap((group) =>
@@ -87,15 +87,7 @@ export function RebuildServerDialog({
           </div>
         </div>
       </Dialog>
-      {flow.planned ? (
-        <PlanConfirmDialog
-          plan={flow.planned}
-          confirmLabel="Rebuild server"
-          confirmText={server.name}
-          onConfirm={flow.run}
-          onClose={flow.close}
-        />
-      ) : null}
+      <PlanConfirmDialog change={flow} confirmLabel="Rebuild server" />
     </>
   );
 }

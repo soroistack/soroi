@@ -1,9 +1,20 @@
-import type { CloudResourceRow } from "~/features/cloud-resources/server/service";
+import type {
+  CloudResourceRow,
+  WorkspaceCloud,
+} from "~/features/cloud-resources/server/service";
 import type { DbOrTx } from "~/platform/db";
 import {
   getResource,
   listResources,
+  recordResource,
+  withoutManaged,
 } from "~/features/cloud-resources/server/service";
+import {
+  DEFAULT_FIREWALL_NAME,
+  DEFAULT_FIREWALL_RULES,
+} from "~/features/firewalls/firewalls";
+import { toProviderRules } from "~/features/firewalls/server/provider-rules";
+import { hasHetznerCode } from "~/providers/hetzner/errors";
 
 type FirewallRow = CloudResourceRow<"firewall">;
 type ServerRow = CloudResourceRow<"server">;
@@ -60,7 +71,7 @@ function toSummary(firewall: FirewallRow, servers: ServerRow[]) {
 // Only the workspace's own firewalls. The Orbit system egress firewall has no workspace and never shows.
 export async function listFirewalls(db: DbOrTx, workspaceId: string) {
   const [firewalls, servers] = await Promise.all([
-    listResources(db, workspaceId, "firewall"),
+    listResources(db, workspaceId, "firewall").then(withoutManaged),
     listResources(db, workspaceId, "server"),
   ]);
   return firewalls.map((firewall) => toSummary(firewall, servers));
@@ -86,4 +97,77 @@ export async function getFirewallDetail(
       )
       .map(serverSummary),
   };
+}
+
+// The workspace's "default" firewall, or null before the first server without a firewall.
+export async function findDefaultFirewall(db: DbOrTx, workspaceId: string) {
+  const firewalls = await listResources(db, workspaceId, "firewall");
+  return (
+    firewalls.find((firewall) => firewall.name === DEFAULT_FIREWALL_NAME) ??
+    null
+  );
+}
+
+// True while the firewall still has exactly the rules Orbit created it with.
+export function hasDefaultRules(firewall: FirewallRow) {
+  const expected = toProviderRules(DEFAULT_FIREWALL_RULES);
+  const actual = firewall.data.rules;
+  return (
+    actual.length === expected.length &&
+    expected.every((rule) =>
+      actual.some(
+        (other) =>
+          other.direction === rule.direction &&
+          other.protocol === rule.protocol &&
+          (other.port ?? null) === rule.port &&
+          [...other.sourceIps].sort().join() ===
+            [...rule.sourceIps].sort().join(),
+      ),
+    )
+  );
+}
+
+// Servers launched without a firewall get this one. Orbit creates it once per workspace and
+// records it as the workspace's own firewall, so the person can change or delete it.
+export async function ensureDefaultFirewall(
+  db: DbOrTx,
+  workspaceId: string,
+  cloud: Pick<
+    WorkspaceCloud,
+    "projectId" | "provider" | "labels" | "toHetznerName"
+  >,
+): Promise<FirewallRow> {
+  const existing = await findDefaultFirewall(db, workspaceId);
+  if (existing) return existing;
+  const hetznerName = cloud.toHetznerName(DEFAULT_FIREWALL_NAME);
+  let firewall;
+  try {
+    firewall = await cloud.provider.createFirewall({
+      name: hetznerName,
+      labels: cloud.labels,
+      rules: toProviderRules(DEFAULT_FIREWALL_RULES),
+    });
+  } catch (error) {
+    // A parallel launch created it first. Hetzner names are unique per project.
+    if (!hasHetznerCode(error, "uniqueness_error")) throw error;
+    const found = await cloud.provider.listFirewalls({
+      labelSelector: Object.entries(cloud.labels)
+        .map(([key, value]) => `${key}=${value}`)
+        .join(","),
+    });
+    firewall = found.find((item) => item.name === hetznerName);
+    if (!firewall) {
+      throw new Error(
+        `Firewall ${hetznerName} exists in project ${cloud.projectId} without the workspace labels.`,
+        { cause: error },
+      );
+    }
+  }
+  return recordResource(db, {
+    workspaceId,
+    projectId: cloud.projectId,
+    kind: "firewall",
+    data: firewall,
+    name: DEFAULT_FIREWALL_NAME,
+  });
 }

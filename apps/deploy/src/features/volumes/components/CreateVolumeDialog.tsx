@@ -1,17 +1,13 @@
-import type { PlanCost } from "~/features/operations/operations";
 import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod/v4";
 import { LOCATIONS } from "~/features/locations/locations";
-import { PlanSummary } from "~/features/volumes/components/PlanSummary";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { VolumePrice } from "~/features/volumes/components/VolumePrice";
 import {
   createVolumeInput,
@@ -20,7 +16,6 @@ import {
   VOLUME_FORMATS,
 } from "~/features/volumes/volumes";
 import { useTRPC } from "~/platform/trpc-client";
-import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { Field } from "~/ui/Field";
@@ -47,16 +42,6 @@ const FORMAT_ITEMS = [
   { value: "none", label: "Unformatted", detail: "Format it yourself" },
 ] as const;
 
-function messageOf(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
-}
-
-interface PendingPlan {
-  id: string;
-  effects: string[];
-  cost: PlanCost;
-}
-
 export function CreateVolumeDialog() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -65,11 +50,23 @@ export function CreateVolumeDialog() {
     trpc.volumes.attachTargets.queryOptions(),
   );
   const [open, setOpen] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [pending, setPending] = useState<PendingPlan | null>(null);
-  const plan = useMutation(trpc.volumes.plan.mutationOptions());
-  const confirm = useMutation(trpc.volumes.confirm.mutationOptions());
-  const reject = useMutation(trpc.operations.reject.mutationOptions());
+  const change = usePlannedChange(trpc.volumes, {
+    onExecuted: async ({ result }) => {
+      const created = z.object({ id: z.string() }).safeParse(result);
+      setOpen(false);
+      form.reset();
+      await queryClient.invalidateQueries({
+        queryKey: trpc.volumes.list.queryKey(),
+      });
+      toast.success("Volume created.");
+      if (created.success) {
+        await navigate({
+          to: "/volumes/$volumeId",
+          params: { volumeId: created.data.id },
+        });
+      }
+    },
+  });
 
   const form = useForm({
     defaultValues: {
@@ -83,105 +80,31 @@ export function CreateVolumeDialog() {
     validationLogic: revalidateLogic(),
     validators: { onDynamic: formSchema },
     onSubmit: async ({ value }) => {
-      setFormError(null);
-      try {
-        const planned = await plan.mutateAsync({
-          operation: "volume.create",
-          input: {
-            ...value,
-            name: value.name.trim(),
-            serverId: value.serverId === "" ? undefined : value.serverId,
-          },
-        });
-        if (planned.decision.outcome === "reject") {
-          setFormError(planned.decision.reason);
-          return;
-        }
-        setPending({
-          id: planned.plan.id,
-          effects: planned.plan.effects,
-          cost: planned.plan.cost,
-        });
-      } catch (error) {
-        setFormError(messageOf(error, "Orbit could not plan the volume."));
-      }
+      await change.start({
+        operation: "volume.create",
+        input: {
+          ...value,
+          name: value.name.trim(),
+          serverId: value.serverId === "" ? undefined : value.serverId,
+        },
+      });
     },
   });
 
-  function close() {
-    if (pending) reject.mutate({ planId: pending.id });
-    setPending(null);
-    setFormError(null);
-    setOpen(false);
-  }
-
-  async function runPlan(planId: string) {
-    setFormError(null);
-    let volumeId: string | null = null;
-    try {
-      const executed = await confirm.mutateAsync({ planId });
-      const result = z.object({ id: z.string() }).safeParse(executed.result);
-      volumeId = result.success ? result.data.id : null;
-    } catch (error) {
-      setFormError(messageOf(error, "Creating the volume failed."));
-      return;
-    }
-    setPending(null);
-    setOpen(false);
-    form.reset();
-    await queryClient.invalidateQueries({
-      queryKey: trpc.volumes.list.queryKey(),
-    });
-    toast.success("Volume created.");
-    if (volumeId) {
-      await navigate({
-        to: "/volumes/$volumeId",
-        params: { volumeId },
-      });
-    }
-  }
-
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => (next ? setOpen(true) : close())}
-      trigger={
-        <Button variant="primary">
-          <Plus />
-          Create volume
-        </Button>
-      }
-      title={pending ? "Confirm new volume" : "Create volume"}
-      description={
-        pending
-          ? "This happens when you confirm:"
-          : "Block storage that you attach to a server in the same location."
-      }
-    >
-      {pending ? (
-        <div className="flex flex-col gap-5">
-          <PlanSummary effects={pending.effects} cost={pending.cost} />
-          {formError ? <Alert>{formError}</Alert> : null}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              variant="ghost"
-              onClick={() => {
-                reject.mutate({ planId: pending.id });
-                setPending(null);
-              }}
-            >
-              Back
-            </Button>
-            <Button
-              variant="primary"
-              loading={confirm.isPending}
-              onClick={() => void runPlan(pending.id)}
-            >
-              Create volume
-            </Button>
-          </div>
-        </div>
-      ) : (
+    <>
+      <Dialog
+        open={open && !change.planned}
+        onOpenChange={setOpen}
+        trigger={
+          <Button variant="primary">
+            <Plus />
+            Create volume
+          </Button>
+        }
+        title="Create volume"
+        description="Block storage that you attach to a server in the same location."
+      >
         <form
           noValidate
           className="flex flex-col gap-4"
@@ -323,9 +246,8 @@ export function CreateVolumeDialog() {
           >
             {(values) => <VolumePrice {...values} />}
           </form.Subscribe>
-          {formError ? <Alert>{formError}</Alert> : null}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="ghost" onClick={close}>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <form.Subscribe selector={(state) => state.isSubmitting}>
@@ -337,7 +259,8 @@ export function CreateVolumeDialog() {
             </form.Subscribe>
           </div>
         </form>
-      )}
-    </Dialog>
+      </Dialog>
+      <PlanConfirmDialog change={change} confirmLabel="Create volume" />
+    </>
   );
 }

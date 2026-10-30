@@ -1,36 +1,39 @@
-import type { PlannedChange } from "~/features/servers/server-outputs";
+import type { PlannedChange } from "~/features/operations/components/use-planned-change";
+import type { Plan } from "~/features/operations/operations";
 import { formatCents } from "~/features/billing/format-money";
+import { ActionProgress } from "~/features/operations/components/ActionProgress";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
 
 interface PlanConfirmDialogProps {
-  plan: PlannedChange;
-  confirmLabel: string;
-  // The user types this, e.g. the server name, before a delete.
-  confirmText?: string;
-  onConfirm: () => Promise<void>;
-  onClose: () => void;
+  change: PlannedChange;
+  // Names the result, e.g. "Delete server". A function picks it per plan.
+  confirmLabel: string | ((plan: Plan) => string);
 }
 
-// Shows the plan's exact effects and monthly cost before anything runs.
+// Shows the plan's exact effects and monthly cost before anything runs. A destructive
+// plan asks the person to type the subject's name. Progress streams while it runs.
 export function PlanConfirmDialog({
-  plan,
+  change,
   confirmLabel,
-  confirmText,
-  onConfirm,
-  onClose,
 }: PlanConfirmDialogProps) {
+  const plan = change.planned;
+  if (!plan) return null;
+  const label =
+    typeof confirmLabel === "function" ? confirmLabel(plan) : confirmLabel;
   return (
     <ConfirmDialog
       open
       onOpenChange={(next) => {
-        if (!next) onClose();
+        if (!next) change.close();
       }}
       title={`${plan.summary}?`}
       description="This happens:"
-      confirmLabel={confirmLabel}
-      confirmText={confirmText}
+      confirmLabel={label}
+      confirmText={
+        plan.destructive && plan.subject.label ? plan.subject.label : undefined
+      }
       tone={plan.destructive ? "danger" : "primary"}
-      onConfirm={onConfirm}
+      onConfirm={change.run}
     >
       <ul className="text-fg flex list-disc flex-col gap-1.5 pl-5 text-sm">
         {plan.effects.map((effect) => (
@@ -48,13 +51,14 @@ export function PlanConfirmDialog({
             </div>
           ))}
           <div className="border-line flex justify-between gap-4 border-t pt-1.5">
-            <dt className="text-fg font-medium">Per month</dt>
+            <dt className="text-fg font-medium">Per month, excl. VAT</dt>
             <dd className="text-fg font-mono font-medium tabular-nums">
               {formatCents(plan.cost.monthlyCents)}
             </dd>
           </div>
         </dl>
       ) : null}
+      {change.running ? <ActionProgress planId={plan.id} /> : null}
     </ConfirmDialog>
   );
 }

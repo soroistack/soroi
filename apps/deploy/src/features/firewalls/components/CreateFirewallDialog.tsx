@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -11,9 +11,9 @@ import {
   firstDraftError,
   ruleToDraft,
 } from "~/features/firewalls/rule-drafts";
-import { PlanConfirmDialog } from "~/features/networks/components/PlanConfirmDialog";
-import { usePlannedChange } from "~/features/networks/components/use-planned-change";
 import { resourceNameSchema } from "~/features/networks/networks";
+import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
+import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -35,9 +35,7 @@ export function CreateFirewallDialog({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const plan = useMutation(trpc.firewalls.plan.mutationOptions());
-  const change = usePlannedChange({
-    plan: plan.mutateAsync,
+  const change = usePlannedChange(trpc.firewalls, {
     onExecuted: async ({ result }) => {
       await queryClient.invalidateQueries({
         queryKey: trpc.firewalls.list.queryKey(),
@@ -143,14 +141,7 @@ export function CreateFirewallDialog({
           </div>
         </form>
       </Dialog>
-      {change.planned ? (
-        <PlanConfirmDialog
-          plan={change.planned}
-          confirmLabel="Create firewall"
-          onConfirm={change.run}
-          onClose={change.close}
-        />
-      ) : null}
+      <PlanConfirmDialog change={change} confirmLabel="Create firewall" />
     </>
   );
 }
