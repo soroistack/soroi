@@ -3,12 +3,15 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AdminWorkspaceBilling } from "~/features/admin/components/AdminWorkspaceBilling";
 import { Can } from "~/features/admin/components/Can";
+import { PowerOffServersButton } from "~/features/admin/components/PowerOffServersButton";
 import { WorkspaceStatusBadge } from "~/features/admin/components/WorkspaceStatusBadge";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
+import { buttonVariants } from "~/ui/button-variants";
 import { Card } from "~/ui/Card";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
 import { PageHeader } from "~/ui/PageHeader";
@@ -51,6 +54,13 @@ export function AdminWorkspaceDetail({ workspaceId }: { workspaceId: string }) {
         actions={
           <>
             <WorkspaceStatusBadge status={workspace.status} />
+            <Link
+              to="/admin/activity"
+              search={{ workspaceId: workspace.id }}
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              Activity
+            </Link>
             <Can permission="workspaces.suspend">
               <ConfirmDialog
                 trigger={
@@ -73,6 +83,10 @@ export function AdminWorkspaceDetail({ workspaceId }: { workspaceId: string }) {
                 }
                 tone={suspended ? "primary" : "danger"}
                 onConfirm={changeStatus}
+              />
+              <PowerOffServersButton
+                workspaceId={workspace.id}
+                workspaceName={workspace.name}
               />
             </Can>
           </>

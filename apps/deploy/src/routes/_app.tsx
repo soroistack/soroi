@@ -1,11 +1,16 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { getViewer, requireUser } from "~/features/accounts/session-guards";
 
+// The superadmin console. Signed-out visitors get its 404, not a sign-in redirect that would reveal it.
+function isAdminPath(pathname: string) {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
 // Every signed-in app page sits under this pathless layout. Signed-out visitors go to /sign-in.
-// The exception is "/": there they get `user: null` and see the public landing page.
+// The exceptions get `user: null`: "/" shows the public landing page, and /admin* shows a 404.
 export const Route = createFileRoute("/_app")({
   beforeLoad: ({ location }) =>
-    location.pathname === "/"
+    location.pathname === "/" || isAdminPath(location.pathname)
       ? getViewer()
       : requireUser({ data: { redirect: location.href } }),
   loader: async ({ context }) => {

@@ -49,6 +49,10 @@ export {
 export type { AppDeps, LoadedAppDeps } from "~/features/apps/server/app-deps";
 export { loadAppDeps } from "~/features/apps/server/app-deps";
 export {
+  failedDeployments,
+  silentAppServers,
+} from "~/features/apps/server/operator-health";
+export {
   listEnvKeys,
   setEnvValues,
   unsetEnvKeys,

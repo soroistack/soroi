@@ -17,6 +17,7 @@ export const AUDIT_EVENT_TYPES = [
   "operation.failed",
   "workspace.suspended",
   "workspace.reactivated",
+  "workspace.servers_powered_off",
   "project.added",
   "project.updated",
   "project.token_replaced",
@@ -109,3 +110,14 @@ export const auditListInput = z.object({
 });
 
 export type AuditListInput = z.input<typeof auditListInput>;
+
+// The superadmin's log across every workspace. Platform events have no workspace.
+export const platformAuditListInput = z.object({
+  cursor: z.uuid().nullish(),
+  limit: z.number().int().min(1).max(100).default(50),
+  workspaceId: z.uuid().optional(),
+  actorType: z.enum(AUDIT_ACTOR_TYPES).optional(),
+  type: z.enum(AUDIT_EVENT_TYPES).optional(),
+});
+
+export type PlatformAuditListInput = z.input<typeof platformAuditListInput>;

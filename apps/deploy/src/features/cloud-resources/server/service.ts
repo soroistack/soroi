@@ -16,6 +16,7 @@ import {
   isNull,
   like,
   lt,
+  max,
 } from "drizzle-orm";
 import { z } from "zod/v4";
 import { CLOUD_RESOURCE_KINDS } from "~/features/cloud-resources/cloud-resources";
@@ -609,4 +610,42 @@ export async function syncProjectMirror(
     summary.adopted += diff.adoptions.length;
   }
   return summary;
+}
+
+// Superadmin: live resources per Hetzner project and kind, with the newest mirror write.
+// The mirror sync moves syncedAt on every row it sees, so that time is the last sync.
+export function platformResourceStats(db: DbOrTx) {
+  return db
+    .select({
+      projectId: CloudResource.hetznerProjectId,
+      kind: CloudResource.kind,
+      total: count(),
+      lastSyncedAt: max(CloudResource.syncedAt),
+    })
+    .from(CloudResource)
+    .where(isNull(CloudResource.goneAt))
+    .groupBy(CloudResource.hetznerProjectId, CloudResource.kind);
+}
+
+// Superadmin: live resources per workspace, Orbit-managed ones included.
+export async function resourceCountsByWorkspace(
+  db: DbOrTx,
+  workspaceIds: string[],
+) {
+  if (workspaceIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({ workspaceId: CloudResource.workspaceId, total: count() })
+    .from(CloudResource)
+    .where(
+      and(
+        inArray(CloudResource.workspaceId, workspaceIds),
+        isNull(CloudResource.goneAt),
+      ),
+    )
+    .groupBy(CloudResource.workspaceId);
+  return new Map(
+    rows.flatMap((row) =>
+      row.workspaceId ? [[row.workspaceId, row.total]] : [],
+    ),
+  );
 }

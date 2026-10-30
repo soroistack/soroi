@@ -8,6 +8,7 @@ import {
   startOfMonthUtc,
   startOfNextMonthUtc,
 } from "~/features/billing/server/accrual";
+import { netOfSelling } from "~/features/billing/server/margin";
 import { UsageInterval } from "~/features/billing/server/schema";
 
 export type UsageLine = Pick<
@@ -21,6 +22,8 @@ export interface OpenUsageInput {
   resourceRef: string;
   line: UsageLine;
   at?: Date;
+  // The markup in the line's prices. With it, the interval also stores Hetzner's net price.
+  markupBasisPoints?: number;
 }
 
 const intervalColumns = {
@@ -61,6 +64,18 @@ export async function openUsage(db: DbOrTx, input: OpenUsageInput) {
       quantity: input.line.quantity,
       hourlyMillicents: input.line.hourlyMillicents,
       monthlyCents: input.line.monthlyCents,
+      ...(input.markupBasisPoints === undefined
+        ? {}
+        : {
+            netHourlyMillicents: netOfSelling(
+              input.line.hourlyMillicents,
+              input.markupBasisPoints,
+            ),
+            netMonthlyCents: netOfSelling(
+              input.line.monthlyCents,
+              input.markupBasisPoints,
+            ),
+          }),
       startedAt: input.at ?? new Date(),
     })
     .onConflictDoNothing({

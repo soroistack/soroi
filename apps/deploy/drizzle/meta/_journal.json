@@ -64,6 +64,13 @@
       "when": 1793370286779,
       "tag": "0008_smart_patriot",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793376948919,
+      "tag": "0009_flaky_magdalene",
+      "breakpoints": true
     }
   ]
 }

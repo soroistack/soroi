@@ -44,9 +44,13 @@ export const serverEnvSchema = z.object({
   ENCRYPTION_KEYS: commaList.pipe(
     z.array(z.string().regex(/^v\d+:.+$/)).min(1),
   ),
+  // Who gets operator alert emails (low registrar balance, failed refunds). It gives no console access:
+  // only the hard-coded superadmin (features/accounts/server/superadmin.ts) opens /admin.
   OPERATOR_EMAILS: commaList,
   GITHUB_CLIENT_ID: z.string().default(""),
   GITHUB_CLIENT_SECRET: z.string().default(""),
+  // Google sign-in. Production requires it: the superadmin panel accepts only Google sessions.
+  // Empty in development turns on the superadmin dev bypass.
   GOOGLE_CLIENT_ID: z.string().default(""),
   GOOGLE_CLIENT_SECRET: z.string().default(""),
   RESEND_API_KEY: z.string().default(""),
@@ -217,6 +221,11 @@ export function productionEnvProblems(env: ServerEnv) {
   need(
     env.OPERATOR_EMAILS.length > 0,
     "OPERATOR_EMAILS must list at least one operator.",
+  );
+  // Without them the superadmin cannot sign in, and the development bypass must never apply.
+  need(
+    env.GOOGLE_CLIENT_ID !== "" && env.GOOGLE_CLIENT_SECRET !== "",
+    "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set: the superadmin signs in with Google.",
   );
 
   // Fakes and dev-only switches.

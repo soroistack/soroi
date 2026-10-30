@@ -2,7 +2,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
 import { auth } from "~/features/accounts/server/auth";
-import { isOperator } from "~/features/accounts/server/operators";
+import { operatorAccessOf } from "~/features/admin/server/operator-role";
 import { resolveWorkspace } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
 import {
@@ -82,11 +82,13 @@ export const workspaceProcedure = protectedProcedure.use(
   },
 );
 
-export const operatorProcedure = protectedProcedure.use(({ ctx, next }) => {
-  if (!isOperator(ctx.user)) {
-    throw new TRPCError({ code: "NOT_FOUND" });
-  }
-  return next();
+// The superadmin panel. Everyone else, signed in or not, gets NOT_FOUND, so the console stays hidden.
+export const operatorProcedure = t.procedure.use(({ ctx, next }) => {
+  const { role } = operatorAccessOf(ctx.session);
+  if (!ctx.session || !role) throw new TRPCError({ code: "NOT_FOUND" });
+  return next({
+    ctx: { session: ctx.session, user: ctx.session.user, operatorRole: role },
+  });
 });
 
 export function trpcError(code: TRPCError["code"], message: string) {

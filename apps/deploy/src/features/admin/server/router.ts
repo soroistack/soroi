@@ -4,16 +4,24 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 import { getUserEmails } from "~/features/accounts/server/service";
 import { operatorCan } from "~/features/admin/server/operator-procedure";
-import { recordEvent } from "~/features/audit/server/service";
+import { getPlatformOverview } from "~/features/admin/server/platform-overview";
+import { platformAuditListInput } from "~/features/audit/audit";
+import {
+  listPlatformAuditEvents,
+  recordEvent,
+} from "~/features/audit/server/service";
+import { listBackupBoxes } from "~/features/backup-boxes/server/service";
 import {
   quotaOverrideInput,
   setSpendLimitsInput,
 } from "~/features/billing/billing";
 import {
   getOperatorBillingView,
+  getWorkspaceBillingSummaries,
   setQuotaOverride,
   setSpendLimits,
 } from "~/features/billing/server/service";
+import { resourceCountsByWorkspace } from "~/features/cloud-resources/server/service";
 import {
   addProjectSchema,
   replaceProjectTokenSchema,
@@ -21,23 +29,25 @@ import {
 } from "~/features/project-pool/project-pool";
 import {
   addProject,
-  countProjects,
   getProject,
   listProjects,
   replaceProjectToken,
   updateProject,
 } from "~/features/project-pool/server/service";
+import { powerOffWorkspaceServers } from "~/features/servers/server/service";
 import {
-  countWorkspaces,
   getWorkspace,
+  getWorkspaceRow,
   listAllWorkspaces,
+  searchAllWorkspaces,
   setWorkspaceStatus,
 } from "~/features/workspaces/server/service";
-import { createTRPCRouter, operatorProcedure } from "~/platform/trpc";
+import { createTRPCRouter } from "~/platform/trpc";
 import { validateProjectToken } from "~/providers/hetzner/project-clients";
 
 const projectIdSchema = z.object({ projectId: z.uuid() });
 const workspaceIdSchema = z.object({ workspaceId: z.uuid() });
+const WORKSPACE_TABLE_LIMIT = 100;
 
 type FailedResult =
   | { reason: "name_taken" }
@@ -78,10 +88,66 @@ export function createAdminRouter(deps: {
   validateToken: ValidateProjectToken;
 }) {
   return createTRPCRouter({
-    overview: operatorProcedure.query(async ({ ctx }) => ({
-      projects: await countProjects(ctx.db),
-      workspaces: await countWorkspaces(ctx.db),
-    })),
+    overview: operatorCan("workspaces.view").query(({ ctx }) =>
+      getPlatformOverview(ctx.db),
+    ),
+
+    // The overview's searchable table. Matches the workspace name or the owner email.
+    workspaceTable: operatorCan("workspaces.view")
+      .input(z.object({ q: z.string().max(100).optional() }))
+      .query(async ({ ctx, input }) => {
+        const rows = await searchAllWorkspaces(ctx.db, {
+          q: input.q,
+          limit: WORKSPACE_TABLE_LIMIT,
+        });
+        const ids = rows.map((row) => row.id);
+        const [billing, resources] = await Promise.all([
+          getWorkspaceBillingSummaries(ctx.db, ids),
+          resourceCountsByWorkspace(ctx.db, ids),
+        ]);
+        return {
+          limit: WORKSPACE_TABLE_LIMIT,
+          rows: rows.map((row) => ({
+            id: row.id,
+            name: row.name,
+            status: row.status,
+            createdAt: row.createdAt,
+            ownerEmail: row.ownerEmail,
+            cardStatus: billing.get(row.id)?.cardStatus ?? "none",
+            unpaidStage: billing.get(row.id)?.unpaidStage ?? "none",
+            projectedCents: billing.get(row.id)?.projectedCents ?? 0,
+            resourceCount: resources.get(row.id) ?? 0,
+          })),
+        };
+      }),
+
+    // Every workspace's events and the platform's own, newest first.
+    activity: operatorCan("audit.view")
+      .input(platformAuditListInput)
+      .query(({ ctx, input }) => listPlatformAuditEvents(ctx.db, input)),
+
+    backupBoxes: operatorCan("projects.view").query(async ({ ctx }) => {
+      const [boxes, projects] = await Promise.all([
+        listBackupBoxes(ctx.db),
+        listProjects(ctx.db),
+      ]);
+      const names = new Map(
+        projects.map((project) => [project.id, project.name]),
+      );
+      return boxes.map((box) => ({
+        id: box.id,
+        projectId: box.hetznerProjectId,
+        projectName: names.get(box.hetznerProjectId) ?? null,
+        name: box.name,
+        location: box.location,
+        usedBytes: box.usedBytes,
+        capacityBytes: box.capacityBytes,
+        subaccountCount: box.subaccountCount,
+        subaccountLimit: box.subaccountLimit,
+        acceptsAccounts: box.acceptsAccounts,
+        statsSyncedAt: box.statsSyncedAt,
+      }));
+    }),
 
     projects: createTRPCRouter({
       list: operatorCan("projects.view").query(({ ctx }) =>
@@ -256,6 +322,33 @@ export function createAdminRouter(deps: {
             ...requestMeta(ctx),
           });
           return { id: workspace.id, status: workspace.status };
+        }),
+      // Abuse: powers off every running server through system plans. Each plan is audited, and so is this call.
+      powerOffServers: operatorCan("workspaces.suspend")
+        .input(workspaceIdSchema)
+        .mutation(async ({ ctx, input }) => {
+          const workspace = await getWorkspaceRow(ctx.db, input.workspaceId);
+          if (!workspace) throw new TRPCError({ code: "NOT_FOUND" });
+          const result = await powerOffWorkspaceServers(ctx.db, workspace);
+          await recordEvent(ctx.db, {
+            workspaceId: workspace.id,
+            actor: operatorActor(ctx.user),
+            type: "workspace.servers_powered_off",
+            subject: {
+              type: "workspace",
+              id: workspace.id,
+              label: workspace.name,
+            },
+            details: {
+              poweredOff: result.poweredOff.length,
+              failed: result.failed.length,
+            },
+            ...requestMeta(ctx),
+          });
+          return {
+            poweredOff: result.poweredOff.length,
+            failed: result.failed.length,
+          };
         }),
       billing: operatorCan("workspaces.view")
         .input(workspaceIdSchema)

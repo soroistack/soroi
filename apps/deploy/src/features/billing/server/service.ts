@@ -1,5 +1,6 @@
 import type { AuditActor } from "~/features/audit/server/service";
 import type { QuotaOverrideInput } from "~/features/billing/billing";
+import type { OpenUsageInput } from "~/features/billing/server/ledger";
 import type {
   PricingCache,
   StorageBoxTypeCache,
@@ -14,16 +15,23 @@ import type { DbOrTx } from "~/platform/db";
 import { eq } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
 import { monthStartOfKey } from "~/features/billing/server/accrual";
+import { cardMode } from "~/features/billing/server/cards";
 import {
   listBillingPeriods,
   hasPaidInvoice,
 } from "~/features/billing/server/invoicing";
 import {
+  changeUsage as changeLedgerUsage,
   listOpenUsage,
   monthToDate,
+  openUsage as openLedgerUsage,
   projectedMonth,
 } from "~/features/billing/server/ledger";
 import { listOneOffInvoices } from "~/features/billing/server/one-off-charges";
+import {
+  platformBillingOverview,
+  workspaceBillingSummaries,
+} from "~/features/billing/server/operator-overview";
 import {
   loadQuoteCatalog,
   loadStorageBoxCatalog,
@@ -45,20 +53,20 @@ import {
   buildVolumeQuote,
 } from "~/features/billing/server/quote";
 import { WorkspaceQuotaOverride } from "~/features/billing/server/schema";
+import { markupToBasisPoints } from "~/features/billing/server/selling-price";
 import { decideSpendCap } from "~/features/billing/server/spend-cap";
 import {
   getWorkspaceBilling,
   updateWorkspaceBilling,
 } from "~/features/billing/server/workspace-billing";
 import { unpaidStage } from "~/features/billing/unpaid-stage";
+import { env } from "~/platform/env";
 
 // Ledger: features call these from their operation's execute().
 export {
-  changeUsage,
   closeUsage,
   closeUsageForGoneResources,
   monthToDate,
-  openUsage,
   projectedMonth,
 } from "~/features/billing/server/ledger";
 export type {
@@ -87,6 +95,52 @@ export type {
 interface WorkspaceRef {
   id: string;
   name: string;
+}
+
+function currentMarkupBasisPoints() {
+  return markupToBasisPoints(env.ORBIT_MARKUP_PCT);
+}
+
+// Starts billing a resource. The interval also keeps Hetzner's net price for the operator margin.
+export function openUsage(db: DbOrTx, input: OpenUsageInput) {
+  return openLedgerUsage(db, {
+    ...input,
+    markupBasisPoints: currentMarkupBasisPoints(),
+  });
+}
+
+// Re-prices a resource, e.g. after a resize.
+export function changeUsage(db: DbOrTx, input: OpenUsageInput) {
+  return changeLedgerUsage(db, {
+    ...input,
+    markupBasisPoints: currentMarkupBasisPoints(),
+  });
+}
+
+// Superadmin only: platform revenue, margin and payment state. It holds net costs.
+export function getPlatformBillingOverview(db: DbOrTx, now = new Date()) {
+  return platformBillingOverview(db, {
+    now,
+    markupBasisPoints: currentMarkupBasisPoints(),
+  });
+}
+
+export function getWorkspaceBillingSummaries(
+  db: DbOrTx,
+  workspaceIds: string[],
+  now = new Date(),
+) {
+  return workspaceBillingSummaries(db, workspaceIds, now);
+}
+
+// Whether Orbit charges real cards. Never returns a key.
+export function stripeStatus() {
+  const mode = cardMode();
+  return {
+    mode,
+    live: /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY),
+    webhook: env.STRIPE_WEBHOOK_SECRET !== "",
+  };
 }
 
 function workspaceSubject(workspace: WorkspaceRef) {

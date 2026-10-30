@@ -11,6 +11,15 @@ export const authOptions = {
   user: {
     additionalFields: {},
   },
+  session: {
+    // Set only by the session create hook in auth.ts. `input: false` keeps clients from setting them.
+    additionalFields: {
+      // How this session signed in: "google", "github", "email" or null.
+      loginMethod: { type: "string", required: false, input: false },
+      // The verified email in Google's ID token for a Google sign-in. The superadmin check needs it.
+      loginEmail: { type: "string", required: false, input: false },
+    },
+  },
   plugins: [
     // OAuth 2.1 for remote MCP clients. Orbit's /oauth/authorize always asks for consent at /oauth/consent.
     mcp({

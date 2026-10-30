@@ -126,7 +126,7 @@ Short, plain, active. The theme shows in a few words, not in every label: "3 ser
 
 ## Component inventory (`src/ui/`)
 
-Button, IconButton, Input, Textarea, Label, Field, Select, Checkbox, Switch, Dialog, ConfirmDialog, DropdownMenu, Tooltip, Badge, StatusDot, GlassPanel, Card, PageHeader, EmptyState, Skeleton, NumberTicker, ProgressBar, DataTable, Tabs, Kbd, CopyButton, Toaster, LiveChart.
+Button, IconButton, Input, Textarea, Label, Field, Select, Checkbox, Switch, Dialog, ConfirmDialog, DropdownMenu, Tooltip, Badge, StatusDot, GlassPanel, Card, PageHeader, EmptyState, Skeleton, NumberTicker, ProgressBar, Meter (static fill level: disk, slots), DataTable, Tabs, Kbd, CopyButton, Toaster, LiveChart.
 
 Helpers: `cn` (`class-names.ts`), `buttonVariants` (`button-variants.ts`, for links styled as buttons), motion presets (`motion-presets.ts`), status map (`resource-status.ts`), table features (`data-table-features.ts`).
 

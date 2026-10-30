@@ -289,6 +289,8 @@ export const Deployment = pgTable(
       table.createdAt.desc(),
     ),
     index("deployment_command_idx").on(table.agentCommandId),
+    // Failed deploys across the platform, for the superadmin health view.
+    index("deployment_status_finished_idx").on(table.status, table.finishedAt),
   ],
 );
 

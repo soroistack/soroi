@@ -31,11 +31,15 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSnapshotsRouteImport } from './routes/_app.snapshots'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as AppStorageRouteImport } from './routes/_app.storage'
+import { Route as AdminSignInRouteImport } from './routes/admin.sign-in'
 import { Route as ApiDeployRouteImport } from './routes/api.deploy'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
+import { Route as AppAdminActivityRouteImport } from './routes/_app.admin.activity'
+import { Route as AppAdminBackupBoxesRouteImport } from './routes/_app.admin.backup-boxes'
+import { Route as AppAdminDomainsRouteImport } from './routes/_app.admin.domains'
 import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
 import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
 import { Route as AppAppsIndexRouteImport } from './routes/_app.apps.index'
@@ -192,6 +196,11 @@ const AppStorageRoute = AppStorageRouteImport.update({
   path: '/storage',
   getParentRoute: () => AppRoute,
 } as any)
+const AdminSignInRoute = AdminSignInRouteImport.update({
+  id: '/admin/sign-in',
+  path: '/admin/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDeployRoute = ApiDeployRouteImport.update({
   id: '/api/deploy',
   path: '/api/deploy',
@@ -215,6 +224,21 @@ const OauthConsentRoute = OauthConsentRouteImport.update({
 const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminActivityRoute = AppAdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminBackupBoxesRoute = AppAdminBackupBoxesRouteImport.update({
+  id: '/backup-boxes',
+  path: '/backup-boxes',
+  getParentRoute: () => AppAdminRoute,
+} as any)
+const AppAdminDomainsRoute = AppAdminDomainsRouteImport.update({
+  id: '/domains',
+  path: '/domains',
   getParentRoute: () => AppAdminRoute,
 } as any)
 const AppApprovalsIndexRoute = AppApprovalsIndexRouteImport.update({
@@ -465,10 +489,14 @@ export interface FileRoutesByFullPath {
   '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/storage': typeof AppStorageRoute
+  '/admin/sign-in': typeof AdminSignInRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/admin/activity': typeof AppAdminActivityRoute
+  '/admin/backup-boxes': typeof AppAdminBackupBoxesRoute
+  '/admin/domains': typeof AppAdminDomainsRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
@@ -535,11 +563,15 @@ export interface FileRoutesByTo {
   '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/storage': typeof AppStorageRoute
+  '/admin/sign-in': typeof AdminSignInRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
+  '/admin/activity': typeof AppAdminActivityRoute
+  '/admin/backup-boxes': typeof AppAdminBackupBoxesRoute
+  '/admin/domains': typeof AppAdminDomainsRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
@@ -609,11 +641,15 @@ export interface FileRoutesById {
   '/_app/snapshots': typeof AppSnapshotsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
   '/_app/storage': typeof AppStorageRoute
+  '/admin/sign-in': typeof AdminSignInRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/admin/activity': typeof AppAdminActivityRoute
+  '/_app/admin/backup-boxes': typeof AppAdminBackupBoxesRoute
+  '/_app/admin/domains': typeof AppAdminDomainsRoute
   '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/_app/apps/$appId': typeof AppAppsAppIdRoute
   '/_app/apps/new': typeof AppAppsNewRoute
@@ -684,10 +720,14 @@ export interface FileRouteTypes {
     | '/snapshots'
     | '/ssh-keys'
     | '/storage'
+    | '/admin/sign-in'
     | '/api/deploy'
     | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
+    | '/admin/activity'
+    | '/admin/backup-boxes'
+    | '/admin/domains'
     | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
@@ -754,11 +794,15 @@ export interface FileRouteTypes {
     | '/snapshots'
     | '/ssh-keys'
     | '/storage'
+    | '/admin/sign-in'
     | '/api/deploy'
     | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/'
+    | '/admin/activity'
+    | '/admin/backup-boxes'
+    | '/admin/domains'
     | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
@@ -827,11 +871,15 @@ export interface FileRouteTypes {
     | '/_app/snapshots'
     | '/_app/ssh-keys'
     | '/_app/storage'
+    | '/admin/sign-in'
     | '/api/deploy'
     | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
     | '/_app/'
+    | '/_app/admin/activity'
+    | '/_app/admin/backup-boxes'
+    | '/_app/admin/domains'
     | '/_app/approvals/$planId'
     | '/_app/apps/$appId'
     | '/_app/apps/new'
@@ -889,6 +937,7 @@ export interface RootRouteChildren {
   VerifyEmailRoute: typeof VerifyEmailRoute
   DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
+  AdminSignInRoute: typeof AdminSignInRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
@@ -1065,6 +1114,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStorageRouteImport
       parentRoute: typeof AppRoute
     }
+    '/admin/sign-in': {
+      id: '/admin/sign-in'
+      path: '/admin/sign-in'
+      fullPath: '/admin/sign-in'
+      preLoaderRoute: typeof AdminSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/deploy': {
       id: '/api/deploy'
       path: '/api/deploy'
@@ -1098,6 +1154,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/activity': {
+      id: '/_app/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AppAdminActivityRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/backup-boxes': {
+      id: '/_app/admin/backup-boxes'
+      path: '/backup-boxes'
+      fullPath: '/admin/backup-boxes'
+      preLoaderRoute: typeof AppAdminBackupBoxesRouteImport
+      parentRoute: typeof AppAdminRoute
+    }
+    '/_app/admin/domains': {
+      id: '/_app/admin/domains'
+      path: '/domains'
+      fullPath: '/admin/domains'
+      preLoaderRoute: typeof AppAdminDomainsRouteImport
       parentRoute: typeof AppAdminRoute
     }
     '/_app/approvals/': {
@@ -1412,6 +1489,9 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppAdminRouteChildren {
+  AppAdminActivityRoute: typeof AppAdminActivityRoute
+  AppAdminBackupBoxesRoute: typeof AppAdminBackupBoxesRoute
+  AppAdminDomainsRoute: typeof AppAdminDomainsRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppAdminProjectsProjectIdRoute: typeof AppAdminProjectsProjectIdRoute
   AppAdminProjectsNewRoute: typeof AppAdminProjectsNewRoute
@@ -1421,6 +1501,9 @@ interface AppAdminRouteChildren {
 }
 
 const AppAdminRouteChildren: AppAdminRouteChildren = {
+  AppAdminActivityRoute: AppAdminActivityRoute,
+  AppAdminBackupBoxesRoute: AppAdminBackupBoxesRoute,
+  AppAdminDomainsRoute: AppAdminDomainsRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
   AppAdminProjectsProjectIdRoute: AppAdminProjectsProjectIdRoute,
   AppAdminProjectsNewRoute: AppAdminProjectsNewRoute,
@@ -1529,6 +1612,7 @@ const rootRouteChildren: RootRouteChildren = {
     DotwellKnownOauthAuthorizationServerRoute,
   DotwellKnownOauthProtectedResourceRoute:
     DotwellKnownOauthProtectedResourceRoute,
+  AdminSignInRoute: AdminSignInRoute,
   ApiDeployRoute: ApiDeployRoute,
   ApiHealthRoute: ApiHealthRoute,
   OauthAuthorizeRoute: OauthAuthorizeRoute,

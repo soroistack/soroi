@@ -44,7 +44,8 @@ Create these in the Hetzner Console (Cloud):
 ### 1.2 API tokens (added in Orbit's operator console, never in `.env`)
 
 For `orbit-backups` and each `orbit-workspaces-N`: Project → Security → API tokens → Generate, permission
-**Read & Write**, description `orbit-production`. Copy it once. After the first deploy, sign in as an operator and add it
+**Read & Write**, description `orbit-production`. Copy it once. After the first deploy, sign in to the superadmin panel
+(https://orbit.kaarel.dev/admin/sign-in, section 7.9) and add it
 at https://orbit.kaarel.dev/admin/projects/new (name = project name, purpose as above, max workspaces **50** for the
 first workspaces project, "accepts workspaces" on). Orbit stores it encrypted and checks it with one read.
 
@@ -172,24 +173,25 @@ Production refuses to start with a weak or missing secret (section 5). The refus
 The setup script writes it from `.env.example` with `APP_ENV`, `VITE_APP_ENV`, `BASE_URL`, `POSTGRES_URL`,
 `AUTH_SECRET`, `ENCRYPTION_KEYS` and `AGENT_BINARY_PATH` filled. Fill in the rest:
 
-| Variable                                                                    | Production value                                                                                                                           |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `APP_ENV`, `VITE_APP_ENV`                                                   | `production` (both)                                                                                                                        |
-| `BASE_URL`                                                                  | `https://orbit.kaarel.dev`                                                                                                                 |
-| `OPERATOR_EMAILS`                                                           | your operator email(s), comma-separated. Operator rights need a verified email.                                                            |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Orbit <orbit@kaarel.dev>`                                                                                                    |
-| `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`                        | social sign-in (optional, set both or neither). Callback URLs: `https://orbit.kaarel.dev/api/auth/callback/github` and `…/callback/google` |
-| `HETZNER_API_BASE`                                                          | **empty**                                                                                                                                  |
-| `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                                               |
-| `ORBIT_MARKUP_PCT`, `DEFAULT_SPEND_CAP_CENTS`                               | `20`, `5000` (or your choice)                                                                                                              |
-| `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL`, `ASSISTANT_MONTHLY_BUDGET_CENTS`    | section 7.7                                                                                                                                |
-| `ASSISTANT_FAKE_MODEL`                                                      | **empty**                                                                                                                                  |
-| `BACKUP_S3_*`                                                               | section 1.4 (managed-database buckets); `BACKUP_S3_URI_STYLE=host`                                                                         |
-| `AGENT_BINARY_PATH`                                                         | `/home/orbit/orbit/agent/dist/orbit-agent` (built by every deploy)                                                                         |
-| `GITHUB_APP_*`, `GITHUB_WEBHOOK_SECRET`                                     | section 7.2                                                                                                                                |
-| `GITLAB_*`                                                                  | section 7.3                                                                                                                                |
-| `PORKBUN_*`, `INWX_*`, domain prices                                        | sections 7.4 and 7.5                                                                                                                       |
-| `SENTRY_DSN`, `VITE_SENTRY_DSN`                                             | section 7.8 (same DSN in both)                                                                                                             |
+| Variable                                                                    | Production value                                                                                                             |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`, `VITE_APP_ENV`                                                   | `production` (both)                                                                                                          |
+| `BASE_URL`                                                                  | `https://orbit.kaarel.dev`                                                                                                   |
+| `OPERATOR_EMAILS`                                                           | who gets operator alert emails (low registrar balance, failed refunds), comma-separated. It gives **no** access to `/admin`. |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Orbit <orbit@kaarel.dev>`                                                                                      |
+| `GITHUB_CLIENT_ID/SECRET`                                                   | GitHub sign-in (optional, set both or neither). Callback URL: `https://orbit.kaarel.dev/api/auth/callback/github`            |
+| `GOOGLE_CLIENT_ID/SECRET`                                                   | **required**: Google sign-in, and the only way into the superadmin panel. Section 7.9                                        |
+| `HETZNER_API_BASE`                                                          | **empty**                                                                                                                    |
+| `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                                 |
+| `ORBIT_MARKUP_PCT`, `DEFAULT_SPEND_CAP_CENTS`                               | `20`, `5000` (or your choice)                                                                                                |
+| `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL`, `ASSISTANT_MONTHLY_BUDGET_CENTS`    | section 7.7                                                                                                                  |
+| `ASSISTANT_FAKE_MODEL`                                                      | **empty**                                                                                                                    |
+| `BACKUP_S3_*`                                                               | section 1.4 (managed-database buckets); `BACKUP_S3_URI_STYLE=host`                                                           |
+| `AGENT_BINARY_PATH`                                                         | `/home/orbit/orbit/agent/dist/orbit-agent` (built by every deploy)                                                           |
+| `GITHUB_APP_*`, `GITHUB_WEBHOOK_SECRET`                                     | section 7.2                                                                                                                  |
+| `GITLAB_*`                                                                  | section 7.3                                                                                                                  |
+| `PORKBUN_*`, `INWX_*`, domain prices                                        | sections 7.4 and 7.5                                                                                                         |
+| `SENTRY_DSN`, `VITE_SENTRY_DSN`                                             | section 7.8 (same DSN in both)                                                                                               |
 
 Node reads this file itself (`node --env-file=.env`, see `ops/pm2.config.cjs`). Put values with spaces, `#` or
 newlines in double quotes.
@@ -203,7 +205,7 @@ cd ~/orbit && node --experimental-strip-types --env-file=.env -e 'import("./src/
 Production refuses to start when (full list in `src/platform/env-schema.ts`, tests in `env-schema.test.ts`):
 `HETZNER_API_BASE` is set (fake Hetzner); `ASSISTANT_FAKE_MODEL` is set; `VITE_APP_ENV` is not production; `BASE_URL` is
 not https; `AUTH_SECRET` is shorter than 32; an encryption key is not 32 base64 bytes or a version repeats;
-`OPERATOR_EMAILS` is empty; Stripe keys are missing or not live, or the webhook secret is missing; `RESEND_API_KEY` is
+`OPERATOR_EMAILS` is empty; `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are missing; Stripe keys are missing or not live, or the webhook secret is missing; `RESEND_API_KEY` is
 missing; Porkbun sandbox keys, a Porkbun key without its webhook secret, INWX OT&E; half-set pairs (social logins, GitLab,
 S3 keys, GitHub App without key/slug/webhook secret or without user authorization); an http S3 endpoint; a bad Sentry DSN;
 and `NODE_ENV=production` without `APP_ENV`. Separately, the fake registrars, the test card and the fake charge gateway
@@ -313,6 +315,32 @@ tokens, passwords, cookies, request bodies, query strings). In the project setti
 "Prevent storing of IP addresses". Add an uptime monitor for `https://orbit.kaarel.dev/api/health` (every minute, alert
 after 2 failures).
 
+### 7.9 Google OAuth client (sign-in and the superadmin panel)
+
+The superadmin panel (`/admin`) opens only for `kaareloun@gmail.com` (hard-coded in
+`src/features/accounts/server/superadmin.ts`) and only in a session that signed in with Google, where Google's ID token
+says the email is verified. A password or GitHub session for the same email gets a 404. Its sign-in page is
+https://orbit.kaarel.dev/admin/sign-in (no other page links to it).
+
+1. https://console.cloud.google.com → create a project `orbit` (or reuse one).
+2. APIs & Services → **OAuth consent screen** (Google Auth Platform → Branding / Audience / Data access):
+   - App name `Orbit`, user support email and developer contact `kaareloun@gmail.com`, app logo optional.
+   - Authorized domain `kaarel.dev`; home page `https://orbit.kaarel.dev`, privacy policy and terms URLs when they exist.
+   - Audience **External**, publishing status **In production** (in "Testing" only listed test users can sign in, and
+     refresh tokens expire after 7 days).
+   - Scopes: `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` only. These are non-sensitive, so no
+     Google verification review is needed.
+3. APIs & Services → **Credentials** → Create credentials → **OAuth client ID**:
+   - Application type **Web application**, name `orbit`.
+   - Authorized JavaScript origins: `https://orbit.kaarel.dev` and `http://localhost:3010`.
+   - Authorized redirect URIs: `https://orbit.kaarel.dev/api/auth/callback/google` and
+     `http://localhost:3010/api/auth/callback/google`.
+4. Copy the client ID to `GOOGLE_CLIENT_ID` and the secret to `GOOGLE_CLIENT_SECRET`. Production refuses to start
+   without both.
+5. Development: with both empty and `APP_ENV=development`, the owner opens `/admin` after a normal password sign-in and
+   the panel shows a "Dev bypass" banner. With the keys set, development needs Google too. A separate dev client with
+   only the localhost URIs keeps production's secret off laptops.
+
 ## 8. First deploy
 
 1. On the server as `orbit`: `cd ~/orbit && bash ops/deploy.sh`. It installs, builds into `.output-next`, builds the
@@ -331,7 +359,8 @@ after 2 failures).
 | `curl -sS https://orbit.kaarel.dev/.well-known/oauth-authorization-server`                 | JSON with `issuer` on `https://orbit.kaarel.dev`                                                                                                          |
 | `curl -sSI https://orbit.kaarel.dev/api/agent/binary`                                      | 200, `x-orbit-agent-sha256` header                                                                                                                        |
 | Sign up with a new email                                                                   | the verification email arrives from `orbit@kaarel.dev`; the session cookie is `__Secure-better-auth.session_token`, Secure, HttpOnly                      |
-| Sign in with an `OPERATOR_EMAILS` address                                                  | `/admin` opens. Add the `orbit-backups` and `orbit-workspaces-1` tokens (1.2) and the backup box (1.5)                                                    |
+| `/admin/sign-in` → Continue with Google as `kaareloun@gmail.com`                           | `/admin` opens without a dev-bypass banner. Add the `orbit-backups` and `orbit-workspaces-1` tokens (1.2) and the backup box (1.5)                        |
+| Sign in with a password (any account, the owner's too), then open `/admin`                 | 404 "Lost in space"                                                                                                                                       |
 | Billing → add a card (live)                                                                | Stripe Elements loads (no CSP errors in the browser console), 3-D Secure works                                                                            |
 | Launch the smallest server, then delete it                                                 | plan → approve → running; the audit log shows both                                                                                                        |
 | Create an app server and connect GitHub                                                    | install flow returns to Orbit; a push deploys; the commit gets a status                                                                                   |

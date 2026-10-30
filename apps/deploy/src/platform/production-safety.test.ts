@@ -13,6 +13,8 @@ const PRODUCTION_ENV = {
   STRIPE_WEBHOOK_SECRET: "whsec_not_real",
   VITE_STRIPE_PUBLISHABLE_KEY: "pk_live_not_real",
   RESEND_API_KEY: "re_not_real",
+  GOOGLE_CLIENT_ID: "123.apps.googleusercontent.com",
+  GOOGLE_CLIENT_SECRET: "GOCSPX-not-real",
   // Empty registrar and assistant keys: production must not fill them with fakes.
   PORKBUN_API_KEY: "",
   PORKBUN_SECRET_KEY: "",
@@ -92,6 +94,30 @@ describe("production has no reachable fake", () => {
     await expect(
       prepareAppServer({ server: { memoryGb: 4, cores: 2 } }),
     ).rejects.toThrow(/App servers are not available/);
+  });
+
+  it("opens the superadmin panel only for a Google session", async () => {
+    const { operatorAccessOf } =
+      await import("~/features/admin/server/operator-role");
+    const user = { email: "kaareloun@gmail.com", emailVerified: true };
+    expect(
+      operatorAccessOf({
+        user,
+        session: { loginMethod: "email", loginEmail: null },
+      }),
+    ).toEqual({ role: null, devBypass: false });
+    expect(
+      operatorAccessOf({
+        user,
+        session: { loginMethod: "google", loginEmail: "kaareloun@gmail.com" },
+      }),
+    ).toEqual({ role: "operator", devBypass: false });
+  });
+
+  it("refuses to start without Google keys, so the dev bypass cannot apply", async () => {
+    vi.stubEnv("GOOGLE_CLIENT_ID", "");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
+    await expect(import("~/platform/env")).rejects.toThrow(/GOOGLE_CLIENT_ID/);
   });
 
   it("refuses to print emails instead of sending them", async () => {

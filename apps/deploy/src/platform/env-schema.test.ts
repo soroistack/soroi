@@ -18,6 +18,8 @@ function productionEnv(overrides: Record<string, string | undefined> = {}) {
     STRIPE_WEBHOOK_SECRET: "whsec_abc",
     VITE_STRIPE_PUBLISHABLE_KEY: "pk_live_abc",
     RESEND_API_KEY: "re_abc",
+    GOOGLE_CLIENT_ID: "123.apps.googleusercontent.com",
+    GOOGLE_CLIENT_SECRET: "GOCSPX-abc",
     ...overrides,
   };
 }
@@ -46,6 +48,8 @@ describe("parseServerEnv in production", () => {
     [{ ENCRYPTION_KEYS: "v1:not-a-key" }, /ENCRYPTION_KEYS/],
     [{ ENCRYPTION_KEYS: `v1:${key(1)},v1:${key(2)}` }, /appears twice/],
     [{ OPERATOR_EMAILS: "" }, /OPERATOR_EMAILS/],
+    [{ GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" }, /GOOGLE_CLIENT_ID/],
+    [{ GOOGLE_CLIENT_SECRET: "" }, /GOOGLE_CLIENT_ID/],
     [{ STRIPE_SECRET_KEY: "" }, /STRIPE_SECRET_KEY/],
     [{ STRIPE_SECRET_KEY: "sk_test_abc" }, /STRIPE_SECRET_KEY/],
     [{ VITE_STRIPE_PUBLISHABLE_KEY: "pk_test_abc" }, /PUBLISHABLE_KEY/],

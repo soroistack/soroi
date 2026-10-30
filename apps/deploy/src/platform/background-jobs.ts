@@ -7,6 +7,13 @@ export interface BackgroundJob {
   run: () => Promise<void>;
 }
 
+export interface JobRun {
+  name: string;
+  startedAt: Date;
+  finishedAt: Date;
+  ok: boolean;
+}
+
 // Stable 32-bit key per job name, for pg_try_advisory_lock.
 function lockKey(name: string) {
   let hash = 0;
@@ -16,7 +23,11 @@ function lockKey(name: string) {
 }
 
 // Runs each job on its interval. A Postgres advisory lock makes sure only one Orbit process runs a given job.
-export function startBackgroundJobs(jobs: BackgroundJob[]) {
+// onRun gets every finished run, e.g. to show last-run times to the superadmin. Its errors are only logged.
+export function startBackgroundJobs(
+  jobs: BackgroundJob[],
+  options: { onRun?: (run: JobRun) => Promise<void> } = {},
+) {
   const timers = jobs.map((job) => {
     let running = false;
     const tick = async () => {
@@ -31,9 +42,17 @@ export function startBackgroundJobs(jobs: BackgroundJob[]) {
           [lockKey(job.name)],
         );
         if (!rows[0]?.locked) return;
+        const startedAt = new Date();
+        let ok = false;
         try {
           await job.run();
+          ok = true;
         } finally {
+          await options
+            .onRun?.({ name: job.name, startedAt, finishedAt: new Date(), ok })
+            .catch((error: unknown) => {
+              console.error(`Recording job "${job.name}" failed`, error);
+            });
           await client.query("select pg_advisory_unlock($1)", [
             lockKey(job.name),
           ]);

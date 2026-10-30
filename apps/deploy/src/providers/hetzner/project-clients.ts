@@ -21,6 +21,21 @@ function limiterFor(key: string) {
   return limiter;
 }
 
+// This process's view of a project's Cloud API budget, for the superadmin overview.
+// Null until the process sent its first request to that project.
+export function cloudRateLimitOf(projectId: string, now = Date.now()) {
+  const limiter = limiters.get(`${projectId}:cloud`);
+  if (!limiter) return null;
+  const snapshot = limiter.snapshot();
+  return {
+    limit: snapshot.limit,
+    remaining: Math.floor(snapshot.tokens),
+    blockedUntil:
+      snapshot.blockedUntil > now ? new Date(snapshot.blockedUntil) : null,
+    waiting: snapshot.waiting.interactive + snapshot.waiting.background,
+  };
+}
+
 // HETZNER_API_BASE points both APIs at the fake (`pnpm hetzner:fake`). Their paths do not overlap.
 export function createProjectClients(input: {
   projectId: string;

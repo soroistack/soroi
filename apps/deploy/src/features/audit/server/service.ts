@@ -1,9 +1,13 @@
-import type { AuditListInput } from "~/features/audit/audit";
+import type {
+  AuditListInput,
+  PlatformAuditListInput,
+} from "~/features/audit/audit";
 import type { DbOrTx } from "~/platform/db";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { user } from "~/features/accounts/server/auth-schema";
-import { auditListInput } from "~/features/audit/audit";
+import { auditListInput, platformAuditListInput } from "~/features/audit/audit";
 import { AuditEvent } from "~/features/audit/server/schema";
+import { Workspace } from "~/features/workspaces/server/schema";
 
 export {
   recordEvent,
@@ -50,6 +54,49 @@ export async function listAuditEvents(
         subjectId ? eq(AuditEvent.subjectId, subjectId) : undefined,
         cursor
           ? sql`(${AuditEvent.createdAt}, ${AuditEvent.id}) < (select c.created_at, c.id from ${AuditEvent} c where c.id = ${cursor} and c.workspace_id = ${workspaceId})`
+          : undefined,
+      ),
+    )
+    .orderBy(desc(AuditEvent.createdAt), desc(AuditEvent.id))
+    .limit(limit + 1);
+  const items = rows.slice(0, limit);
+  return {
+    items,
+    nextCursor: rows.length > limit ? (items.at(-1)?.id ?? null) : null,
+  };
+}
+
+// Superadmin only: events of every workspace and of the platform, newest first.
+// IP and user agent stay out. Details were stripped of secrets when the event was recorded.
+export async function listPlatformAuditEvents(
+  db: DbOrTx,
+  filter: PlatformAuditListInput,
+) {
+  const { cursor, limit, workspaceId, actorType, type } =
+    platformAuditListInput.parse(filter);
+  const rows = await db
+    .select({
+      id: AuditEvent.id,
+      workspaceId: AuditEvent.workspaceId,
+      workspaceName: Workspace.name,
+      actorType: AuditEvent.actorType,
+      actorLabel: AuditEvent.actorLabel,
+      type: AuditEvent.type,
+      subjectType: AuditEvent.subjectType,
+      subjectId: AuditEvent.subjectId,
+      subjectLabel: AuditEvent.subjectLabel,
+      details: AuditEvent.details,
+      createdAt: AuditEvent.createdAt,
+    })
+    .from(AuditEvent)
+    .leftJoin(Workspace, eq(Workspace.id, AuditEvent.workspaceId))
+    .where(
+      and(
+        workspaceId ? eq(AuditEvent.workspaceId, workspaceId) : undefined,
+        actorType ? eq(AuditEvent.actorType, actorType) : undefined,
+        type ? eq(AuditEvent.type, type) : undefined,
+        cursor
+          ? sql`(${AuditEvent.createdAt}, ${AuditEvent.id}) < (select c.created_at, c.id from ${AuditEvent} c where c.id = ${cursor})`
           : undefined,
       ),
     )

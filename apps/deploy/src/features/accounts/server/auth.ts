@@ -1,12 +1,32 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { and, desc, eq } from "drizzle-orm";
 import { authOptions } from "~/features/accounts/server/auth-config";
 import * as authSchema from "~/features/accounts/server/auth-schema";
+import { sessionLoginFields } from "~/features/accounts/server/login-method";
 import { sendEmail } from "~/features/email/server/send-email";
 import { createPersonalWorkspace } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
+
+async function latestGoogleAccount(userId: string) {
+  const [row] = await db
+    .select({
+      accountId: authSchema.account.accountId,
+      idToken: authSchema.account.idToken,
+    })
+    .from(authSchema.account)
+    .where(
+      and(
+        eq(authSchema.account.userId, userId),
+        eq(authSchema.account.providerId, "google"),
+      ),
+    )
+    .orderBy(desc(authSchema.account.updatedAt))
+    .limit(1);
+  return row ?? null;
+}
 
 const socialProviders = {
   ...(env.GITHUB_CLIENT_ID && {
@@ -75,6 +95,20 @@ export const auth = betterAuth({
   },
   socialProviders,
   databaseHooks: {
+    // Records how the session signed in. The superadmin panel accepts only Google sessions.
+    session: {
+      create: {
+        before: async (session, context) => ({
+          data: {
+            ...session,
+            ...(await sessionLoginFields(session.userId, context, {
+              googleClientId: env.GOOGLE_CLIENT_ID,
+              latestGoogleAccount,
+            })),
+          },
+        }),
+      },
+    },
     user: {
       create: {
         after: async (user) => {

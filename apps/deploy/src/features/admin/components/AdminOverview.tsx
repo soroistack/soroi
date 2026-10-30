@@ -1,44 +1,59 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { DomainOperatorPanel } from "~/features/domains/components/DomainOperatorPanel";
+import { OverviewActivity } from "~/features/admin/components/OverviewActivity";
+import { OverviewHealth } from "~/features/admin/components/OverviewHealth";
+import { OverviewInfrastructure } from "~/features/admin/components/OverviewInfrastructure";
+import { OverviewMoney } from "~/features/admin/components/OverviewMoney";
+import { OverviewPeople } from "~/features/admin/components/OverviewPeople";
+import { StatTile } from "~/features/admin/components/StatTile";
+import { formatCents } from "~/features/billing/format-money";
+import { TimeAgo } from "~/features/databases/components/TimeAgo";
 import { useTRPC } from "~/platform/trpc-client";
-import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
 
-export function AdminOverview() {
+export function AdminOverview({ q }: { q: string | undefined }) {
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.admin.overview.queryOptions());
-  const stats = [
-    { label: "Hetzner projects", value: data.projects.total },
-    {
-      label: "Projects taking new workspaces",
-      value: data.projects.acceptingWorkspaces,
-    },
-    { label: "Active workspaces", value: data.workspaces.active },
-    { label: "Suspended workspaces", value: data.workspaces.suspended },
-    { label: "Workspaces not yet placed", value: data.workspaces.unplaced },
-  ];
+  const { users, workspaces, money } = data;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       <PageHeader
         title="Ground control"
-        description="The project pool and every workspace on the platform."
+        description="Every person, workspace, euro and project on the platform."
+        meta={
+          <span className="font-mono text-xs">
+            Updated <TimeAgo at={data.generatedAt} />
+          </span>
+        }
       />
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {stats.map((stat, index) => (
-          <GlassPanel
-            key={stat.label}
-            brackets={index === 0}
-            className="flex flex-col gap-2 p-5"
-          >
-            <dt className="text-fg-muted text-sm">{stat.label}</dt>
-            <dd className="font-display text-[2.25rem] leading-none font-medium tabular-nums">
-              {stat.value}
-            </dd>
-          </GlassPanel>
-        ))}
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatTile
+          brackets
+          label="Users"
+          value={users.total}
+          hint={`+${users.last7Days} in 7 days · +${users.last30Days} in 30`}
+        />
+        <StatTile
+          label="Workspaces"
+          value={workspaces.total}
+          hint={`${workspaces.withCard} with a card · ${workspaces.suspended} suspended`}
+        />
+        <StatTile
+          label="Revenue this month"
+          value={formatCents(money.monthToDateCents)}
+          hint={`Projected ${formatCents(money.projectedCents)}`}
+        />
+        <StatTile
+          label="Margin this month"
+          value={formatCents(money.margin.marginCents)}
+          hint={`Hetzner cost ${formatCents(money.margin.costCents)}`}
+        />
       </dl>
-      <DomainOperatorPanel />
+      <OverviewPeople overview={data} q={q} />
+      <OverviewMoney money={money} />
+      <OverviewInfrastructure infrastructure={data.infrastructure} />
+      <OverviewHealth health={data.health} />
+      <OverviewActivity activity={data.activity} />
     </div>
   );
 }

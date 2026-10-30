@@ -36,6 +36,15 @@ export const AuditEvent = pgTable(
       table.createdAt.desc(),
       table.id.desc(),
     ),
+    // The superadmin's platform-wide log, newest first, and its actor filter.
+    index("audit_event_created_idx").on(
+      table.createdAt.desc(),
+      table.id.desc(),
+    ),
+    index("audit_event_actor_created_idx").on(
+      table.actorType,
+      table.createdAt.desc(),
+    ),
     index("audit_event_subject_idx").on(
       table.workspaceId,
       table.subjectType,

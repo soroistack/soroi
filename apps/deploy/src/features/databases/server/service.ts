@@ -68,6 +68,7 @@ export {
   repoSettingsFor,
 } from "~/features/databases/server/backup-storage";
 export type { BackupStorageConfig } from "~/features/databases/server/backup-storage";
+export { silentDatabases } from "~/features/databases/server/operator-health";
 export type { DatabaseDeps } from "~/features/databases/server/provisioning";
 
 // What tenants see of a database. Never includes token hashes or the cipher pass.

@@ -30,6 +30,10 @@ export const UsageInterval = pgTable(
     // Thousandths of a cent. Hourly prices are often below one cent.
     hourlyMillicents: t.integer().notNull(),
     monthlyCents: t.integer().notNull(),
+    // Hetzner's net price at open time, for the operator margin. Null on intervals opened before
+    // Orbit stored it; the margin then estimates it from the current markup.
+    netHourlyMillicents: t.integer(),
+    netMonthlyCents: t.integer(),
     startedAt: t.timestamp({ withTimezone: true }).notNull(),
     endedAt: t.timestamp({ withTimezone: true }),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
@@ -39,6 +43,8 @@ export const UsageInterval = pgTable(
       table.workspaceId,
       table.startedAt,
     ),
+    // Platform-wide month queries: intervals still open or ended after a date.
+    index("usage_interval_ended_idx").on(table.endedAt),
     // A resource has at most one open interval.
     uniqueIndex("usage_interval_open_ref_idx")
       .on(table.resourceRef)

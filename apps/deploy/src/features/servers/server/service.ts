@@ -8,6 +8,7 @@ import type {
   MetricSeries,
 } from "~/features/servers/server/metrics";
 import type { ServerDeps } from "~/features/servers/server/operations";
+import type { PowerOffWorkspace } from "~/features/servers/server/unpaid-power-off";
 import type { MetricWindow, ServerTypeGroup } from "~/features/servers/servers";
 import type { DbOrTx } from "~/platform/db";
 import type { CloudImage } from "~/providers/hetzner/resources/images";
@@ -43,6 +44,17 @@ export {
 
 // Billing reads the server env. MCP tools import this file, and unit tests import those.
 const billing = () => import("~/features/billing/server/service");
+
+// Superadmin abuse tool: powers off every running server of a workspace through system plans.
+// Loaded on call, because the power-off module reads billing, and billing reads the env.
+export async function powerOffWorkspaceServers(
+  db: DbOrTx,
+  workspace: PowerOffWorkspace,
+) {
+  const { powerOffWorkspaceServers: powerOff } =
+    await import("~/features/servers/server/unpaid-power-off");
+  return powerOff(db, workspace);
+}
 
 function cityOf(location: string) {
   return findLocation(location)?.city ?? location;

@@ -15,7 +15,7 @@ Never run `pnpm build` during normal work. Commits are allowed in this project: 
 - Orbit is mission control for cloud infrastructure on Hetzner, at orbit.kaarel.dev. It is also a remote MCP server.
 - **Orbit-hosted only.** Users never give Orbit a Hetzner token. All resources live in Orbit's own Hetzner projects (the project pool). Orbit charges the user's card at the Hetzner price plus a markup.
 - The tenant is a **workspace**. A user gets a personal workspace at sign-up. (`account` is better-auth's table for login methods. It is not the tenant.)
-- Operators run the platform: the project pool, workspaces, quotas and abuse. `OPERATOR_EMAILS` lists them.
+- The superadmin runs the platform: the project pool, workspaces, quotas and abuse. It is one person, `SUPERADMIN_EMAIL` (`kaareloun@gmail.com`) in `features/accounts/server/superadmin.ts`, a constant on purpose: no env variable or UI adds another. `OPERATOR_EMAILS` only lists who gets operator alert emails; it gives no access.
 - Keep "Hetzner" out of the product name and branding. "for Hetzner" in descriptive copy is fine.
 - English only. Write strings in the JSX. There is no `t()`.
 
@@ -71,6 +71,10 @@ src/
 - Procedures: `publicProcedure` → `protectedProcedure` → `workspaceProcedure` (tenant reads) or `operatorCan("<resource>.<ability>")` (operator console, `features/admin/server/operator-procedure.ts`). Every tenant query filters by `ctx.workspace.id`.
 - Tenant mutations use `activeWorkspaceProcedure` (`features/workspaces/server/active-workspace-procedure.ts`). A suspended workspace can read but not change anything.
 - App pages use `requireUser` in `beforeLoad`. Operator pages use `requireOperatorPage`, which returns 404 to everyone else. The client gets only the boolean `can` map, never a role.
+- Superadmin access (`superadminAccess`, `operatorAccessOf`): the owner email, verified, in a session with `loginMethod = "google"` and `loginEmail` = the owner. better-auth's session create hook (`auth.ts`, `login-method.ts`) sets both fields from the endpoint path (`/callback/:id`) and the verified email in the Google ID token it just stored; they are `input: false`, so no client sets them. Do not use the `lastLoginMethod` plugin for this: it stores the method per user and in a cookie the browser can change.
+- Everyone else gets 404 on every `/admin*` page and NOT_FOUND from every `operatorCan` procedure, signed in or not. `_app` lets signed-out visitors reach `/admin*` only to show that 404. `/admin/sign-in` (Google only, no shell, linked from nowhere) is the one public admin page.
+- Dev bypass: with empty Google keys and `APP_ENV=development`, the owner gets in after any sign-in and the panel shows a banner. Production requires the Google keys.
+- Platform-wide reads (`getPlatformOverview`, `listPlatformAuditEvents`, `searchAllWorkspaces`, net costs) are for operator procedures only. MCP and the assistant never import admin code (`features/mcp/server/admin-isolation.test.ts`).
 - A resource that belongs to another workspace returns NOT_FOUND, never FORBIDDEN.
 
 ## Database
@@ -120,7 +124,8 @@ src/
 - Paid operations set `cost` from billing's `quote*` functions and set `PlanDraft.quota` when they add servers, volumes, IPv4s, load balancers or databases. Never price by hand.
 - In `execute`, call `openUsage` when the resource exists, `closeUsage` when it is deleted and `changeUsage` on resize. Use one `resourceRef` `"<projectId>:<kind>:<hetznerId>"` per billed line.
 - Hourly prices are stored in millicents. Each resource is capped at its monthly price per calendar month. Totals round up to whole cents.
-- Prices shown to users exclude VAT. Never send Hetzner net prices or the markup to the client.
+- Prices shown to users exclude VAT. Never send Hetzner net prices or the markup to the client. The superadmin overview is the one exception.
+- `openUsage` and `changeUsage` in the billing service also store `netHourlyMillicents` and `netMonthlyCents`: the selling price turned back into Hetzner's net price with the markup in effect (`netOfSelling`). The superadmin margin (`marginByKind`) uses them and estimates older intervals with the current markup. Never put net prices into a `QuoteLine` or plan: plans reach the client.
 - Usage refs: `<projectId>:server|server_backup|primary_ip|floating_ip|volume|image:<hetznerId>`. The IPs feature reuses the `primary_ip` refs the servers feature opens.
 - Snapshot usage opens only when Hetzner reports `image_size`, backdated to creation. Never bill the disk-size estimate.
 - When the mirror sync marks resources gone, billing closes their usage (`closeUsageForGoneResources`).
@@ -245,7 +250,8 @@ src/
 - Dev seeds (`scripts/dev/*`) call `requireDevelopment(env.APP_ENV)` before they touch the database.
 - Security headers live in `platform/security-headers.ts` (nitro `routeRules`, plus `server-plugins/security-headers.ts` for error responses). A new outside origin for scripts, frames or `fetch` goes into the CSP and its test. No CDNs: fonts are bundled.
 - Sentry reports only in production (`SENTRY_DSN`, `VITE_SENTRY_DSN`). Every event passes `scrubSentryEvent` (`platform/sentry-scrub.ts`). Never attach tRPC input or request bodies: they carry env values and passwords.
-- `/api/health` returns only up/down facts (database, agent). Never versions, hosts or error text.
+- `/api/health` returns only up/down facts (database, agent). Never versions, hosts or error text. `platform/live-health.ts` builds it for the route and the superadmin overview.
+- Background jobs report each run to `onRun`. The nitro plugin writes it to `background_job_run` (at most once a minute per job unless it failed) for the superadmin health view.
 - Deploys: GitHub Actions "Deploy" runs `ops/deploy.sh` on the server as user `orbit` (build next to the live one, agent, migrate, swap, pm2 reload, health check). Runbook: `docs/deploy.md`. Caddy keeps no access log, because URLs carry the landing prompt and OAuth codes.
 - Orbit's own database is backed up with the same renderers as managed databases (`scripts/ops/own-postgres-config.ts`). Monthly restore check: `ops/backup-check.md`.
 
@@ -262,5 +268,6 @@ src/
 - `scripts/auth-cli.ts` and `features/accounts/server/auth.ts` share `auth-config.ts`. Options that change tables go in `auth-config.ts`.
 - `ops/build-agent.sh` repeats the `bun build` flags of the `agent:build` script.
 - Node 22.23.4 is in `.nvmrc`, `package.json` `engines` and `ops/server-setup.sh`. Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
+- The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.9) and `.env.example`.
 - The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.
 - Caddy's fallback headers (`ops/caddy/Caddyfile`) are a subset of `SECURITY_HEADERS`. Change both.

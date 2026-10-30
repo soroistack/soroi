@@ -1,6 +1,17 @@
 import type { WorkspaceStatus } from "~/features/workspaces/workspaces";
 import type { DbOrTx } from "~/platform/db";
-import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  or,
+  sql,
+} from "drizzle-orm";
 import {
   Workspace,
   WorkspaceMember,
@@ -157,6 +168,34 @@ export async function countWorkspaces(db: DbOrTx) {
     suspended: byStatus.get("suspended") ?? 0,
     unplaced: unplaced?.total ?? 0,
   };
+}
+
+// Superadmin search over every workspace by name or owner email. Newest first, at most `limit`.
+export async function searchAllWorkspaces(
+  db: DbOrTx,
+  input: { q?: string; limit: number },
+) {
+  // Plain SQL names: Drizzle prints select-list columns without their table, which a correlated subquery needs.
+  const ownerEmail = sql<string | null>`(
+    select u.email from workspace_member m join "user" u on u.id = m.user_id
+    where m.workspace_id = "workspace"."id" and m.role = 'owner'
+    order by m.created_at limit 1
+  )`;
+  const q = input.q?.trim();
+  const pattern = q ? `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%` : null;
+  return db
+    .select({ ...workspaceColumns, ownerEmail })
+    .from(Workspace)
+    .where(
+      pattern
+        ? or(
+            ilike(Workspace.name, pattern),
+            sql`${ownerEmail} ilike ${pattern}`,
+          )
+        : undefined,
+    )
+    .orderBy(desc(Workspace.createdAt))
+    .limit(input.limit);
 }
 
 export async function countWorkspacesPerProject(

@@ -3,7 +3,12 @@ import { AdminLayout } from "~/features/admin/components/AdminLayout";
 import { requireOperatorPage } from "~/features/admin/operator-guard";
 
 export const Route = createFileRoute("/_app/admin")({
-  head: () => ({ meta: [{ title: "Operator console · Orbit" }] }),
+  head: () => ({
+    meta: [
+      { title: "Superadmin · Orbit" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   beforeLoad: async () => ({ operatorAccess: await requireOperatorPage() }),
   component: AdminLayout,
 });
