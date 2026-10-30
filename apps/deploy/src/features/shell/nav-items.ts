@@ -6,6 +6,7 @@ import {
   Camera,
   CreditCard,
   Database,
+  Disc3,
   Globe,
   HardDrive,
   KeyRound,
@@ -26,7 +27,8 @@ export interface NavItem {
   // Some targets have no route yet. NavLink casts `to` for the typed router.
   to: string;
   icon: LucideIcon;
-  group: "main" | "compute" | "storage" | "network" | "account";
+  // main: the sidebar. advanced: the collapsed "Advanced" group. account: the account menu.
+  group: "main" | "advanced" | "account";
   // Shown in the mobile bottom bar. The rest live in the "More" sheet.
   mobilePrimary?: boolean;
   // Extra words the command palette matches.
@@ -35,22 +37,52 @@ export interface NavItem {
   badge?: "pendingApprovals";
 }
 
-export const NAV_GROUP_LABELS: Record<NavItem["group"], string | null> = {
-  main: null,
-  compute: "Compute",
-  storage: "Storage",
-  network: "Network",
-  account: "Account",
-};
-
 export const NAV_ITEMS: NavItem[] = [
   {
-    label: "Overview",
+    label: "Home",
     to: "/",
     icon: Orbit,
     group: "main",
     mobilePrimary: true,
-    keywords: ["home", "dashboard", "globe"],
+    keywords: ["overview", "dashboard", "globe", "quick launch"],
+  },
+  {
+    label: "Servers",
+    to: "/servers",
+    icon: Server,
+    group: "main",
+    mobilePrimary: true,
+    keywords: ["vm", "instance", "machine"],
+  },
+  {
+    label: "Databases",
+    to: "/databases",
+    icon: Database,
+    group: "main",
+    mobilePrimary: true,
+    keywords: ["postgres", "sql", "db"],
+  },
+  {
+    label: "Domains",
+    to: "/domains",
+    icon: Globe,
+    group: "main",
+    mobilePrimary: true,
+    keywords: ["dns", "zone", "records", "nameservers"],
+  },
+  {
+    label: "Storage",
+    to: "/storage",
+    icon: HardDrive,
+    group: "main",
+    keywords: ["disk", "files", "backup", "volume", "storage box"],
+  },
+  {
+    label: "Billing",
+    to: "/billing",
+    icon: CreditCard,
+    group: "main",
+    keywords: ["invoice", "card", "payment", "spend"],
   },
   {
     label: "Approvals",
@@ -61,111 +93,74 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["pending", "plans", "approve", "agent", "confirm"],
   },
   {
-    label: "Servers",
-    to: "/servers",
-    icon: Server,
-    group: "compute",
-    mobilePrimary: true,
-    keywords: ["vm", "instance", "machine"],
-  },
-  {
-    label: "Load balancers",
-    to: "/load-balancers",
-    icon: Split,
-    group: "compute",
-    keywords: ["lb", "traffic"],
-  },
-  {
     label: "SSH keys",
     to: "/ssh-keys",
     icon: KeyRound,
-    group: "compute",
+    group: "advanced",
     keywords: ["ssh", "public key", "access"],
-  },
-  {
-    label: "Placement groups",
-    to: "/placement-groups",
-    icon: Boxes,
-    group: "compute",
-    keywords: ["spread", "anti-affinity", "hosts", "high availability"],
-  },
-  {
-    label: "Databases",
-    to: "/databases",
-    icon: Database,
-    group: "storage",
-    mobilePrimary: true,
-    keywords: ["postgres", "sql", "db"],
   },
   {
     label: "Volumes",
     to: "/volumes",
-    icon: HardDrive,
-    group: "storage",
-    keywords: ["disk", "block storage"],
+    icon: Disc3,
+    group: "advanced",
+    keywords: ["disk", "block storage", "extra disk"],
   },
   {
     label: "Snapshots",
     to: "/snapshots",
     icon: Camera,
-    group: "storage",
+    group: "advanced",
     keywords: ["backup", "image", "restore", "rebuild"],
   },
   {
-    label: "Storage boxes",
-    to: "/storage-boxes",
-    icon: Archive,
-    group: "storage",
-    keywords: ["sftp", "backup"],
+    label: "Placement groups",
+    to: "/placement-groups",
+    icon: Boxes,
+    group: "advanced",
+    keywords: ["spread", "anti-affinity", "hosts", "high availability"],
   },
   {
     label: "Networks",
     to: "/networks",
     icon: Network,
-    group: "network",
+    group: "advanced",
     keywords: ["private network", "vpc", "subnet"],
   },
   {
     label: "Firewalls",
     to: "/firewalls",
     icon: ShieldHalf,
-    group: "network",
+    group: "advanced",
     keywords: ["rules", "ports", "security"],
   },
   {
     label: "IPs",
     to: "/ips",
     icon: Waypoints,
-    group: "network",
+    group: "advanced",
     keywords: ["primary ip", "floating ip", "address"],
   },
   {
-    label: "DNS",
-    to: "/dns",
-    icon: Globe,
-    group: "network",
-    keywords: ["zone", "records", "domain"],
+    label: "Load balancers",
+    to: "/load-balancers",
+    icon: Split,
+    group: "advanced",
+    keywords: ["lb", "traffic"],
   },
   {
     label: "Certificates",
     to: "/certificates",
     icon: LockKeyhole,
-    group: "network",
+    group: "advanced",
     keywords: ["tls", "ssl", "https", "let's encrypt"],
   },
   {
-    label: "Billing",
-    to: "/billing",
-    icon: CreditCard,
-    group: "account",
-    keywords: ["invoice", "card", "payment", "spend"],
-  },
-  {
-    label: "Agents",
-    to: "/agents",
-    icon: Bot,
-    group: "account",
-    keywords: ["mcp", "claude", "cursor", "ai", "oauth", "connections"],
+    label: "Storage boxes",
+    to: "/storage-boxes",
+    icon: Archive,
+    group: "advanced",
+    keywords: ["sftp", "backup", "file storage"],
   },
   {
     label: "Audit log",
@@ -175,6 +170,13 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["events", "history", "activity"],
   },
   {
+    label: "Agents",
+    to: "/agents",
+    icon: Bot,
+    group: "account",
+    keywords: ["mcp", "claude", "cursor", "ai", "oauth", "connections"],
+  },
+  {
     label: "Settings",
     to: "/settings",
     icon: Settings,
@@ -182,6 +184,10 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["profile", "password", "workspace"],
   },
 ];
+
+export function navItemsIn(group: NavItem["group"]) {
+  return NAV_ITEMS.filter((item) => item.group === group);
+}
 
 export function isNavItemActive(item: NavItem, pathname: string) {
   if (item.to === "/") return pathname === "/";

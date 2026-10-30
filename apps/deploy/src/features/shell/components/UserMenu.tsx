@@ -1,7 +1,11 @@
 import { useMatch, useNavigate, useRouter } from "@tanstack/react-router";
-import { LogOut, Settings } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { authClient } from "~/features/accounts/auth-client";
+import { navItemsIn } from "~/features/shell/nav-items";
 import { DropdownMenu } from "~/ui/DropdownMenu";
+
+// Audit log, Agents and Settings live here instead of the sidebar.
+const ACCOUNT_ITEMS = navItemsIn("account");
 
 function initialsOf(name: string) {
   const letters = name
@@ -40,11 +44,11 @@ export function UserMenu() {
       }
       items={[
         { kind: "label", label: user ? user.email : "Signed in" },
-        {
-          label: "Settings",
-          icon: Settings,
-          onSelect: () => void navigate({ to: "/settings" }),
-        },
+        ...ACCOUNT_ITEMS.map((item) => ({
+          label: item.label,
+          icon: item.icon,
+          onSelect: () => void navigate({ to: item.to }),
+        })),
         { kind: "separator" },
         { label: "Sign out", icon: LogOut, onSelect: () => void signOut() },
       ]}

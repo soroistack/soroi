@@ -14,6 +14,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  like,
   lt,
 } from "drizzle-orm";
 import { z } from "zod/v4";
@@ -353,10 +354,12 @@ export async function findResourceByHetznerId<K extends CloudResourceKind>(
 }
 
 // Live resources of one kind per location code, e.g. { fsn1: 2 }.
+// "own" counts the workspace's own resources. "databases" counts servers that run a managed database.
 export async function countByLocation(
   db: DbOrTx,
   workspaceId: string,
   kind: CloudResourceKind = "server",
+  scope: "own" | "databases" = "own",
 ) {
   const rows = await db
     .select({ location: CloudResource.location, total: count() })
@@ -367,6 +370,9 @@ export async function countByLocation(
         eq(CloudResource.kind, kind),
         isNull(CloudResource.goneAt),
         isNotNull(CloudResource.location),
+        scope === "own"
+          ? isNull(CloudResource.managedBy)
+          : like(CloudResource.managedBy, "database:%"),
       ),
     )
     .groupBy(CloudResource.location);

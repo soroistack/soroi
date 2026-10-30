@@ -35,7 +35,10 @@ export function CreateZoneDialog({
       setOpen(false);
       form.reset();
       if (created) {
-        await navigate({ to: "/dns/$zoneId", params: { zoneId: created.id } });
+        await navigate({
+          to: "/domains/$zoneId",
+          params: { zoneId: created.id },
+        });
       }
     },
   });

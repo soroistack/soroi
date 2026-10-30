@@ -61,7 +61,11 @@ export function MobileNav() {
               className="bg-line-strong mx-auto mb-3 h-1 w-10 rounded-full"
             />
             <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-            <SidebarNav layoutId="sheet" onNavigate={() => setOpen(false)} />
+            <SidebarNav
+              layoutId="sheet"
+              withAccount
+              onNavigate={() => setOpen(false)}
+            />
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>

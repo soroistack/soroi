@@ -36,9 +36,9 @@ export function ZoneList() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="DNS"
-        description="DNS zones for your domains. Point records at your servers and load balancers."
-        meta={`${zones.length} ${zones.length === 1 ? "zone" : "zones"}`}
+        title="Domains"
+        description="Domains you own, served by Orbit's nameservers. Point them at your servers. Buying domains is coming."
+        meta={`${zones.length} ${zones.length === 1 ? "domain" : "domains"}`}
         actions={zones.length > 0 ? <CreateZoneDialog /> : undefined}
       />
       {zones.length === 0 ? (
@@ -57,7 +57,7 @@ export function ZoneList() {
           data={zones}
           getRowId={(zone) => zone.id}
           rowLink={(zone) => ({
-            to: "/dns/$zoneId",
+            to: "/domains/$zoneId",
             params: { zoneId: zone.id },
           })}
           initialSorting={[{ id: "name", desc: false }]}

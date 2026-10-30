@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { launchOutcome } from "~/features/projects/launch-outcome";
+
+describe("launch outcome", () => {
+  it("reads what each finished step made", () => {
+    const outcome = launchOutcome([
+      {
+        key: "server",
+        status: "done",
+        result: { id: "s1", name: "shop", ipv4: "203.0.113.7", ipv6: null },
+      },
+      {
+        key: "database",
+        status: "done",
+        result: {
+          id: "d1",
+          name: "shop-db",
+          host: "10.0.0.3",
+          port: 5432,
+          database: "app",
+          user: "app_admin",
+          revealId: "r1",
+        },
+      },
+      {
+        key: "domain",
+        status: "done",
+        result: {
+          id: "z1",
+          name: "shop.com",
+          nameservers: ["a.ns", 7, "b.ns"],
+        },
+      },
+    ]);
+    expect(outcome.server).toEqual({
+      id: "s1",
+      name: "shop",
+      ipv4: "203.0.113.7",
+      ssh: "ssh root@203.0.113.7",
+    });
+    expect(outcome.database?.url).toBe(
+      "postgres://app_admin@10.0.0.3:5432/app",
+    );
+    expect(outcome.domain?.nameservers).toEqual(["a.ns", "b.ns"]);
+    expect(outcome.storage).toBeNull();
+  });
+
+  it("ignores steps that did not finish and results of the wrong shape", () => {
+    const outcome = launchOutcome([
+      { key: "server", status: "failed", result: { id: "s1" } },
+      { key: "database", status: "done", result: "nope" },
+    ]);
+    expect(outcome).toEqual({
+      server: null,
+      database: null,
+      domain: null,
+      storage: null,
+    });
+  });
+});

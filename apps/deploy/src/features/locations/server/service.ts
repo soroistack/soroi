@@ -7,12 +7,15 @@ export function listLocations() {
   return LOCATIONS.map((location) => ({ ...location }));
 }
 
-// Every location with the workspace's live servers in it. Databases come with managed Postgres.
+// Every location with the workspace's own servers and its managed databases in it.
 export async function listWorkspaceLocations(db: DbOrTx, workspaceId: string) {
-  const servers = await countByLocation(db, workspaceId, "server");
+  const [servers, databases] = await Promise.all([
+    countByLocation(db, workspaceId, "server", "own"),
+    countByLocation(db, workspaceId, "server", "databases"),
+  ]);
   return LOCATIONS.map((location) => ({
     ...location,
     serverCount: servers.get(location.code) ?? 0,
-    databaseCount: 0,
+    databaseCount: databases.get(location.code) ?? 0,
   }));
 }

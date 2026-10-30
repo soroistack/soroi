@@ -1,0 +1,160 @@
+import type {
+  LaunchFormErrors,
+  LaunchFormState,
+} from "~/features/projects/components/launch-form";
+import type { LaunchOptions } from "~/features/projects/server/service";
+import { formatCents } from "~/features/billing/format-money";
+import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
+import { ExtraToggle } from "~/features/projects/components/ExtraToggle";
+import {
+  PROJECT_SIZE_NAMES,
+  PROJECT_SIZES,
+  STORAGE_SIZES_GB,
+} from "~/features/projects/projects";
+import { AddSshKeyDialog } from "~/features/ssh-keys/components/AddSshKeyDialog";
+import { Field } from "~/ui/Field";
+import { Input } from "~/ui/Input";
+import { Select } from "~/ui/Select";
+
+interface LaunchFormProps {
+  state: LaunchFormState;
+  onChange: (next: LaunchFormState) => void;
+  errors: LaunchFormErrors;
+  options: LaunchOptions;
+  location: LaunchOptions["locations"][number];
+  onLocationChange: (code: string) => void;
+  hasSshKey: boolean;
+}
+
+// The few choices a project needs. Everything else has a default.
+export function LaunchForm({
+  state,
+  onChange,
+  errors,
+  options,
+  location,
+  onLocationChange,
+  hasSshKey,
+}: LaunchFormProps) {
+  const set = (patch: Partial<LaunchFormState>) =>
+    onChange({ ...state, ...patch });
+  const disk = location.storage.find(
+    (entry) => String(entry.sizeGb) === state.storageGb,
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Field
+        label="Project name"
+        hint="Lowercase letters, digits and hyphens. The server gets this name."
+        error={errors.name}
+      >
+        <Input
+          mono
+          autoFocus
+          placeholder="pilot-shop"
+          value={state.name}
+          onChange={(event) => set({ name: event.target.value })}
+        />
+      </Field>
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-fg text-sm font-medium">Size</span>
+        <ChoiceGroup
+          id="launch-size"
+          label="Size"
+          value={state.size}
+          onChange={(size) => set({ size })}
+          choices={PROJECT_SIZE_NAMES.map((name) => {
+            const server = location.sizes.find(
+              (entry) => entry.size === name,
+            )?.server;
+            return {
+              value: name,
+              label: PROJECT_SIZES[name].label,
+              detail: server
+                ? `${server.cores} vCPU · ${server.memoryGb} GB · ${formatCents(server.monthlyCents)}`
+                : "Not here",
+              disabled: !server,
+            };
+          })}
+        />
+        <p className="text-fg-subtle text-[0.8125rem]">
+          {PROJECT_SIZES[state.size].hint}. Ubuntu, daily backups and SSH access
+          are included.
+        </p>
+      </div>
+
+      <Field
+        label="Location"
+        hint="Picked from your time zone. Choose the one nearest to your users."
+      >
+        <Select
+          value={location.code}
+          onValueChange={onLocationChange}
+          items={options.locations.map((entry) => ({
+            value: entry.code,
+            label: `${entry.city}, ${entry.country}`,
+            detail: entry.code,
+          }))}
+        />
+      </Field>
+
+      <div className="flex flex-col">
+        <span className="text-fg text-sm font-medium">Extras</span>
+        <ExtraToggle
+          title="Database"
+          description="Postgres with backups. Only your server can reach it."
+          checked={state.database}
+          onCheckedChange={(database) => set({ database })}
+          monthlyCents={location.database?.monthlyCents ?? null}
+          unavailable={`Databases are not available in ${location.city} yet.`}
+        />
+        <ExtraToggle
+          title="Domain"
+          description="Point a domain you own at the server. Buying domains is coming."
+          checked={state.domainOn}
+          onCheckedChange={(domainOn) => set({ domainOn })}
+          monthlyCents={0}
+        >
+          <Field label="Domain name" error={errors.domain}>
+            <Input
+              mono
+              placeholder="example.com"
+              value={state.domain}
+              onChange={(event) => set({ domain: event.target.value })}
+            />
+          </Field>
+        </ExtraToggle>
+        <ExtraToggle
+          title="Extra storage"
+          description="A disk for your files, mounted under /mnt on the server."
+          checked={state.storageOn}
+          onCheckedChange={(storageOn) => set({ storageOn })}
+          monthlyCents={disk?.monthlyCents ?? null}
+        >
+          <ChoiceGroup
+            id="launch-storage"
+            label="Extra storage size"
+            value={state.storageGb}
+            onChange={(storageGb) => set({ storageGb })}
+            choices={STORAGE_SIZES_GB.map((gb) => ({
+              value: String(gb),
+              label: `${gb} GB`,
+            }))}
+          />
+        </ExtraToggle>
+      </div>
+
+      {hasSshKey ? null : (
+        <div className="border-flare/30 bg-flare/8 rounded-control flex flex-wrap items-center justify-between gap-3 border px-4 py-3">
+          <p className="text-fg max-w-[52ch] text-sm">
+            Add your SSH key first. It is how you log in to the server: Orbit
+            never sets a root password.
+          </p>
+          <AddSshKeyDialog variant="secondary" />
+        </div>
+      )}
+    </div>
+  );
+}

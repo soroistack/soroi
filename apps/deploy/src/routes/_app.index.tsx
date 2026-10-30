@@ -1,32 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LocationList } from "~/features/locations/components/LocationList";
-import { OverviewHero } from "~/features/shell/components/OverviewHero";
+import { HomeHero } from "~/features/home/components/HomeHero";
+import { QuickLaunch } from "~/features/home/components/QuickLaunch";
+import { YourSetup } from "~/features/home/components/YourSetup";
 
 export const Route = createFileRoute("/_app/")({
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(
-      context.trpc.locations.list.queryOptions(),
-    );
+    const { queryClient, trpc } = context;
+    await Promise.all([
+      queryClient.ensureQueryData(trpc.locations.list.queryOptions()),
+      queryClient.ensureQueryData(trpc.home.setup.queryOptions()),
+      queryClient.ensureQueryData(trpc.servers.list.queryOptions()),
+      queryClient.ensureQueryData(trpc.sshKeys.list.queryOptions()),
+      queryClient.ensureQueryData(trpc.databases.list.queryOptions()),
+      queryClient.ensureQueryData(trpc.volumes.list.queryOptions()),
+      queryClient.ensureQueryData(trpc.storageBoxes.list.queryOptions()),
+      // Prices come from Hetzner. Without them the cards show a notice, not an error page.
+      queryClient
+        .ensureQueryData(trpc.projects.launchOptions.queryOptions())
+        .catch(() => undefined),
+    ]);
   },
   component: RouteComponent,
 });
 
 function RouteComponent() {
   return (
-    <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-10 px-4 py-6 sm:px-8 lg:py-8">
-      <OverviewHero />
-      <section
-        aria-labelledby="locations-heading"
-        className="flex flex-col gap-4"
-      >
-        <h2
-          id="locations-heading"
-          className="font-display text-fg text-lg font-medium tracking-tight"
-        >
-          Ground stations
-        </h2>
-        <LocationList />
-      </section>
+    <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 sm:px-8 lg:py-8">
+      <HomeHero />
+      <QuickLaunch />
+      <YourSetup />
     </main>
   );
 }

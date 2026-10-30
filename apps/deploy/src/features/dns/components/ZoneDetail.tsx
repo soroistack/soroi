@@ -33,7 +33,7 @@ export function ZoneDetail({ zoneId }: { zoneId: string }) {
     onExecuted: async ({ plan }) => {
       if (plan.operation === "zone.delete") {
         toast.success(`${plan.summary}: done.`);
-        await navigate({ to: "/dns" });
+        await navigate({ to: "/domains" });
         queryClient.removeQueries({
           queryKey: trpc.dns.get.queryKey({ zoneId }),
         });
