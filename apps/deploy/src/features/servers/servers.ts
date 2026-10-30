@@ -87,12 +87,29 @@ export const createServerInput = z
       .describe(
         "Cloud-init user data. Orbit stores it with the plan, so never put secrets in it.",
       ),
+    appServer: z
+      .boolean()
+      .default(false)
+      .describe(
+        'Set the server up for apps: Docker, Caddy with automatic HTTPS, and the Orbit agent that builds and deploys apps from GitHub, GitLab or CI. Opens HTTP and HTTPS through the "web" firewall. Needs an Ubuntu image on an x86 server type. Turn it on whenever the user wants to run apps on the server.',
+      ),
   })
   .refine(
     (input) => (input.image === undefined) !== (input.snapshotId === undefined),
     {
       message: "Pick a system image or a snapshot to boot from.",
       path: ["image"],
+    },
+  )
+  .refine(
+    (input) =>
+      !input.appServer ||
+      (input.image?.startsWith("ubuntu-") === true &&
+        input.userData === undefined),
+    {
+      message:
+        "An app server needs an Ubuntu image and sets up its own user data.",
+      path: ["appServer"],
     },
   );
 

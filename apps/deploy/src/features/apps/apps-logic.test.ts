@@ -1,0 +1,267 @@
+import { describe, expect, it } from "vitest";
+import { branchOfRef, setEnvRequest, slugify } from "~/features/apps/apps";
+import { ciSnippets } from "~/features/apps/ci-snippets";
+import {
+  canTransition,
+  planQueue,
+  sourcesFor,
+} from "~/features/apps/server/deployment-state";
+import {
+  apexOf,
+  recordNameIn,
+  serverIpv6,
+} from "~/features/apps/server/domains";
+import {
+  createConnectState,
+  verifyConnectState,
+} from "~/features/apps/server/git-connect";
+import {
+  openHostCommand,
+  sealHostCommand,
+} from "~/features/apps/server/host-commands";
+
+// Reversible stand-in: the test only checks that plaintext never sits in the payload.
+const box = {
+  encrypt: (plain: string) => `enc(${Buffer.from(plain).toString("base64")})`,
+  decrypt: (stored: string) =>
+    Buffer.from(stored.slice(4, -1), "base64").toString(),
+};
+
+const APP = {
+  id: "11111111-1111-4111-8111-111111111111",
+  slug: "shop",
+  port: 3000,
+  memoryMb: 512,
+  cpus: 1,
+  healthCheckPath: "/",
+};
+const DEPLOYMENT_ID = "22222222-2222-4222-8222-222222222222";
+const SHA = "a".repeat(40);
+
+describe("host command sealing", () => {
+  it("stores env values and registry passwords encrypted, never in plaintext", () => {
+    const payload = sealHostCommand(
+      {
+        type: "deployApp",
+        deploymentId: DEPLOYMENT_ID,
+        app: APP,
+        source: {
+          kind: "image",
+          image: "ghcr.io/acme/web:1",
+          registryUser: "acme",
+          registryPassword: "reg-pass-123",
+        },
+        build: {
+          mode: "auto",
+          dockerfilePath: "Dockerfile",
+          rootDirectory: ".",
+        },
+        env: { API_KEY: "sk-live-999" },
+        domains: [],
+      },
+      box,
+    );
+    const text = JSON.stringify(payload);
+    expect(text).not.toContain("sk-live-999");
+    expect(text).not.toContain("reg-pass-123");
+    expect(payload).not.toHaveProperty("env");
+    const opened = openHostCommand(payload, box, null);
+    expect(opened).toMatchObject({
+      env: { API_KEY: "sk-live-999" },
+      source: { registryPassword: "reg-pass-123" },
+    });
+  });
+
+  it("queues git deploys without a clone token and adds the minted one on claim", () => {
+    const payload = sealHostCommand(
+      {
+        type: "deployApp",
+        deploymentId: DEPLOYMENT_ID,
+        app: APP,
+        source: {
+          kind: "git",
+          repoUrl: "https://github.com/acme/web.git",
+          ref: "main",
+          commitSha: SHA,
+        },
+        build: {
+          mode: "auto",
+          dockerfilePath: "Dockerfile",
+          rootDirectory: ".",
+        },
+        env: {},
+        domains: ["shop.example.com"],
+      },
+      box,
+    );
+    expect(JSON.stringify(payload)).not.toContain("cloneToken");
+    const opened = openHostCommand(payload, box, "ghs_fresh");
+    expect(opened).toMatchObject({
+      source: { kind: "git", cloneToken: "ghs_fresh" },
+    });
+  });
+
+  it("puts every secret under an encrypted key that the result wipes", () => {
+    const payload = sealHostCommand(
+      {
+        type: "rollbackApp",
+        deploymentId: DEPLOYMENT_ID,
+        app: APP,
+        image: "orbit/shop:x",
+        env: { A: "1" },
+      },
+      box,
+    );
+    expect(
+      Object.keys(payload).filter((key) => key.startsWith("encrypted")),
+    ).toEqual(["encrypted:env"]);
+  });
+});
+
+describe("deployment state machine", () => {
+  it("allows only forward moves", () => {
+    expect(canTransition("queued", "building")).toBe(true);
+    expect(canTransition("building", "releasing")).toBe(true);
+    expect(canTransition("releasing", "live")).toBe(true);
+    expect(canTransition("live", "superseded")).toBe(true);
+    expect(canTransition("queued", "cancelled")).toBe(true);
+    expect(canTransition("building", "cancelled")).toBe(false);
+    expect(canTransition("failed", "live")).toBe(false);
+    expect(canTransition("live", "failed")).toBe(false);
+    expect(canTransition("cancelled", "building")).toBe(false);
+    expect(sourcesFor("live").sort()).toEqual(["building", "releasing"]);
+  });
+
+  it("runs the newest queued deployment when nothing builds and cancels the older ones", () => {
+    expect(
+      planQueue([
+        { id: "a", number: 1, status: "queued" },
+        { id: "b", number: 2, status: "queued" },
+        { id: "c", number: 3, status: "queued" },
+      ]),
+    ).toEqual({ dispatch: "c", cancel: ["b", "a"] });
+  });
+
+  it("keeps the newest one waiting while another builds", () => {
+    expect(
+      planQueue([
+        { id: "a", number: 1, status: "building" },
+        { id: "b", number: 2, status: "queued" },
+        { id: "c", number: 3, status: "queued" },
+      ]),
+    ).toEqual({ dispatch: null, cancel: ["b"] });
+    expect(planQueue([{ id: "a", number: 1, status: "releasing" }])).toEqual({
+      dispatch: null,
+      cancel: [],
+    });
+  });
+});
+
+describe("app names, refs and env values", () => {
+  it("slugifies names for containers", () => {
+    expect(slugify("My Shop!")).toBe("my-shop");
+    expect(slugify("---")).toBe("app");
+  });
+
+  it("deploys only branch pushes", () => {
+    expect(branchOfRef("refs/heads/feature/x")).toBe("feature/x");
+    expect(branchOfRef("refs/tags/v1")).toBeNull();
+  });
+
+  it("refuses env values with line breaks and bad keys", () => {
+    const appId = "33333333-3333-4333-8333-333333333333";
+    expect(
+      setEnvRequest.safeParse({ appId, vars: { A: "x\ny" } }).success,
+    ).toBe(false);
+    expect(
+      setEnvRequest.safeParse({ appId, vars: { "bad-key": "x" } }).success,
+    ).toBe(false);
+    expect(
+      setEnvRequest.safeParse({ appId, vars: { GOOD_KEY: "x y" } }).success,
+    ).toBe(true);
+  });
+});
+
+describe("domain helpers", () => {
+  it("finds the zone Orbit makes for a domain", () => {
+    expect(apexOf("shop.example.com")).toBe("example.com");
+    expect(apexOf("example.com")).toBe("example.com");
+    expect(apexOf("a.b.example.co.uk")).toBe("example.co.uk");
+    expect(apexOf("shop.example.ee")).toBe("example.ee");
+  });
+
+  it("names records relative to the zone", () => {
+    expect(recordNameIn("example.com", "example.com")).toBe("@");
+    expect(recordNameIn("a.b.example.com", "example.com")).toBe("a.b");
+  });
+
+  it("uses ::1 of the server's IPv6 network", () => {
+    expect(serverIpv6("2001:db8:1:2::/64")).toBe("2001:db8:1:2::1");
+    expect(serverIpv6(null)).toBeNull();
+  });
+});
+
+describe("git connect state", () => {
+  const now = new Date("2026-10-30T10:00:00Z");
+  const base = {
+    workspaceId: "44444444-4444-4444-8444-444444444444",
+    userId: "user-1",
+    provider: "github" as const,
+    now,
+  };
+
+  it("round-trips for the same person and provider", () => {
+    const state = createConnectState(base, "secret");
+    expect(
+      verifyConnectState(state, {
+        secret: "secret",
+        now,
+        provider: "github",
+        userId: "user-1",
+      }),
+    ).toMatchObject({ w: base.workspaceId });
+  });
+
+  it("refuses another person, provider, a forged MAC and an expired state", () => {
+    const state = createConnectState(base, "secret");
+    const check = (
+      value: string,
+      over: Partial<{
+        userId: string;
+        provider: "github" | "gitlab";
+        now: Date;
+        secret: string;
+      }> = {},
+    ) =>
+      verifyConnectState(value, {
+        secret: over.secret ?? "secret",
+        now: over.now ?? now,
+        provider: over.provider ?? "github",
+        userId: over.userId ?? "user-1",
+      });
+    expect(check(state, { userId: "user-2" })).toBeNull();
+    expect(check(state, { provider: "gitlab" })).toBeNull();
+    expect(check(state, { secret: "other" })).toBeNull();
+    expect(
+      check(state, { now: new Date(now.getTime() + 16 * 60 * 1000) }),
+    ).toBeNull();
+    expect(check(`${state.split(".")[0]}.AAAA`)).toBeNull();
+  });
+});
+
+describe("CI snippets", () => {
+  it("build, push and call the deploy hook with the token from a CI secret", () => {
+    const [github, gitlab] = ciSnippets(
+      { name: "shop", branch: "main" },
+      "https://orbit.test",
+    );
+    expect(github?.content).toContain('"https://orbit.test/api/deploy"');
+    expect(github?.content).toContain("${{ secrets.ORBIT_DEPLOY_TOKEN }}");
+    expect(github?.content).toContain("docker/build-push-action");
+    expect(gitlab?.content).toContain("$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA");
+    expect(gitlab?.content).toContain("Bearer $ORBIT_DEPLOY_TOKEN");
+    for (const snippet of [github, gitlab]) {
+      expect(snippet?.content).not.toContain("undefined");
+    }
+  });
+});

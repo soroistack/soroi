@@ -34,8 +34,9 @@ export async function defaultSecretBox(): Promise<SecretBox> {
 }
 
 export type CommandTarget =
-  | { databaseId: string; testRestoreId?: undefined }
-  | { testRestoreId: string; databaseId?: undefined };
+  | { databaseId: string; testRestoreId?: undefined; appServerId?: undefined }
+  | { testRestoreId: string; databaseId?: undefined; appServerId?: undefined }
+  | { appServerId: string; databaseId?: undefined; testRestoreId?: undefined };
 
 // A command that was sent but not reported after this long is sent again, up to MAX_ATTEMPTS times.
 export const RESEND_AFTER_MS = 30 * 60 * 1000;
@@ -75,12 +76,16 @@ export function openPayload(payload: Record<string, unknown>, box: SecretBox) {
 }
 
 function targetFilter(target: CommandTarget) {
-  return target.databaseId !== undefined
-    ? and(
-        eq(AgentCommand.databaseId, target.databaseId),
-        isNull(AgentCommand.testRestoreId),
-      )
-    : eq(AgentCommand.testRestoreId, target.testRestoreId);
+  if (target.databaseId !== undefined) {
+    return and(
+      eq(AgentCommand.databaseId, target.databaseId),
+      isNull(AgentCommand.testRestoreId),
+    );
+  }
+  if (target.appServerId !== undefined) {
+    return eq(AgentCommand.appServerId, target.appServerId);
+  }
+  return eq(AgentCommand.testRestoreId, target.testRestoreId);
 }
 
 export async function enqueueCommand(
@@ -100,6 +105,50 @@ export async function enqueueCommand(
     .returning({ id: AgentCommand.id });
   if (!row) throw new Error("Agent command insert returned no row.");
   return row;
+}
+
+// For host commands: features/apps seals the payload with the host-protocol secret paths.
+export async function enqueueSealedCommand(
+  db: DbOrTx,
+  input: {
+    target: { appServerId: string };
+    type: (typeof AgentCommand.$inferInsert)["type"];
+    payload: Record<string, unknown>;
+    planId?: string;
+  },
+) {
+  const [row] = await db
+    .insert(AgentCommand)
+    .values({
+      appServerId: input.target.appServerId,
+      type: input.type,
+      payload: input.payload,
+      planId: input.planId ?? null,
+    })
+    .returning({ id: AgentCommand.id });
+  if (!row) throw new Error("Agent command insert returned no row.");
+  return row;
+}
+
+// Fails a claimed command that Orbit could not prepare, e.g. when no clone token could be minted.
+export async function failCommand(
+  db: DbOrTx,
+  input: { commandId: string; error: string; now: Date },
+) {
+  await db
+    .update(AgentCommand)
+    .set({
+      status: "failed",
+      error: input.error,
+      finishedAt: input.now,
+      payload: sql`(select coalesce(jsonb_object_agg(key, value), '{}'::jsonb) from jsonb_each(${AgentCommand.payload}) where key not like 'encrypted%')`,
+    })
+    .where(
+      and(
+        eq(AgentCommand.id, input.commandId),
+        inArray(AgentCommand.status, ["pending", "sent"]),
+      ),
+    );
 }
 
 export async function hasPendingCommands(db: DbOrTx, target: CommandTarget) {
@@ -132,6 +181,18 @@ export async function claimCommands(
   input: { target: CommandTarget; running: string[]; now: Date },
   box: SecretBox,
 ): Promise<CommandEnvelope[]> {
+  const rows = await claimCommandRows(db, input);
+  return rows.map((row) => ({
+    id: row.id,
+    command: openPayload(row.payload, box),
+  }));
+}
+
+// The claim without opening the payload. Host commands open their payload in features/apps.
+export async function claimCommandRows(
+  db: DbOrTx,
+  input: { target: CommandTarget; running: string[]; now: Date },
+): Promise<{ id: string; payload: Record<string, unknown> }[]> {
   const staleBefore = new Date(input.now.getTime() - RESEND_AFTER_MS);
   const notRunning =
     input.running.length > 0
@@ -184,10 +245,7 @@ export async function claimCommands(
           rows.map((row) => row.id),
         ),
       );
-    return rows.map((row) => ({
-      id: row.id,
-      command: openPayload(row.payload, box),
-    }));
+    return rows;
   });
 }
 
@@ -232,6 +290,7 @@ export async function recordCommandResult(
       type: AgentCommand.type,
       databaseId: AgentCommand.databaseId,
       testRestoreId: AgentCommand.testRestoreId,
+      appServerId: AgentCommand.appServerId,
       planId: AgentCommand.planId,
       payload: AgentCommand.payload,
       status: AgentCommand.status,
@@ -259,4 +318,17 @@ export async function listCommands(db: DbOrTx, databaseId: string, limit = 50) {
     )
     .orderBy(sql`${AgentCommand.createdAt} desc`)
     .limit(limit);
+}
+
+// Status of the given commands, e.g. to find deployments whose command failed without a result.
+export async function commandStatuses(db: DbOrTx, ids: string[]) {
+  if (ids.length === 0) return [];
+  return db
+    .select({
+      id: AgentCommand.id,
+      status: AgentCommand.status,
+      error: AgentCommand.error,
+    })
+    .from(AgentCommand)
+    .where(inArray(AgentCommand.id, ids));
 }

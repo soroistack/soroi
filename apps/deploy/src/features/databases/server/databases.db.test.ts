@@ -190,9 +190,15 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       secretBox: () => Promise.resolve(box),
       agentBinary: () =>
         Promise.resolve({ path: "/x", sha256: AGENT_SHA, size: 1 }),
+      appDeps: () => Promise.reject(new Error("No app servers here.")),
       longPollMs: 0,
       checkEveryMs: 0,
-      limits: { bootstrap: () => true, poll: () => true, result: () => true },
+      limits: {
+        bootstrap: () => true,
+        poll: () => true,
+        result: () => true,
+        log: () => true,
+      },
     });
     return {
       db,

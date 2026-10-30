@@ -1,6 +1,9 @@
+import type { LoadedAppDeps } from "~/features/apps/server/app-deps";
+import type { AppServerRow } from "~/features/apps/server/host-agent";
 import type { AuditEventType } from "~/features/audit/audit";
 import type {
   CommandEnvelope,
+  HostCommandEnvelope,
   PollRequest,
   ResultRequest,
 } from "~/features/databases/agent-protocol";
@@ -12,6 +15,14 @@ import type {
 import type { DatabaseRow } from "~/features/databases/server/database-records";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, gt, ne } from "drizzle-orm";
+import {
+  applyHostResult,
+  authenticateHost,
+  bootstrapHost,
+  claimHostCommands,
+  heartbeatHost,
+  ingestDeploymentLog,
+} from "~/features/apps/server/host-agent";
 import {
   recordEvent,
   SYSTEM_AUDIT_ACTOR,
@@ -49,12 +60,15 @@ export interface AgentApiDeps {
   sleep: (ms: number) => Promise<void>;
   secretBox: () => Promise<SecretBox>;
   agentBinary: () => Promise<AgentBinary | null>;
+  // Git providers, secrets and the base URL for app servers. Loaded on use.
+  appDeps: () => Promise<LoadedAppDeps>;
   longPollMs: number;
   checkEveryMs: number;
   limits: {
     bootstrap: (key: string) => boolean;
     poll: (key: string) => boolean;
     result: (key: string) => boolean;
+    log: (key: string) => boolean;
   };
 }
 
@@ -62,7 +76,8 @@ type TestRestoreRow = typeof DatabaseTestRestore.$inferSelect;
 
 type AgentIdentity =
   | { kind: "database"; database: DatabaseRow; tokenHash: string }
-  | { kind: "test-restore"; testRestore: TestRestoreRow; tokenHash: string };
+  | { kind: "test-restore"; testRestore: TestRestoreRow; tokenHash: string }
+  | { kind: "host"; server: AppServerRow; tokenHash: string };
 
 const UNAUTHORIZED: AgentApiResponse = {
   status: 401,
@@ -120,6 +135,8 @@ async function authenticate(
       ),
     );
   if (database) return { kind: "database", database, tokenHash };
+  const server = await authenticateHost(db, tokenHash);
+  if (server) return { kind: "host", server, tokenHash };
   const [testRestore] = await db
     .select()
     .from(DatabaseTestRestore)
@@ -134,9 +151,14 @@ async function authenticate(
 }
 
 function targetOf(identity: AgentIdentity): CommandTarget {
-  return identity.kind === "database"
-    ? { databaseId: identity.database.id }
-    : { testRestoreId: identity.testRestore.id };
+  switch (identity.kind) {
+    case "database":
+      return { databaseId: identity.database.id };
+    case "test-restore":
+      return { testRestoreId: identity.testRestore.id };
+    case "host":
+      return { appServerId: identity.server.id };
+  }
 }
 
 export function createAgentApi(deps: AgentApiDeps) {
@@ -153,7 +175,15 @@ export function createAgentApi(deps: AgentApiDeps) {
     const agentToken = generateToken("oat");
     const agentTokenHash = hashToken(agentToken);
 
-    if (parsed.data.mode === "database") {
+    if (parsed.data.mode === "host") {
+      const server = await bootstrapHost(db, {
+        bootstrapHash,
+        agentTokenHash,
+        agentVersion: parsed.data.agentVersion,
+        now,
+      });
+      if (!server) return UNAUTHORIZED;
+    } else if (parsed.data.mode === "database") {
       const [database] = await db
         .update(ManagedDatabase)
         .set({
@@ -285,6 +315,30 @@ export function createAgentApi(deps: AgentApiDeps) {
     }
   }
 
+  // Host commands open their payload in features/apps: git deploys get a fresh clone token there.
+  async function claimerOf(
+    identity: AgentIdentity,
+  ): Promise<
+    (
+      db: DbOrTx,
+      running: string[],
+    ) => Promise<(CommandEnvelope | HostCommandEnvelope)[]>
+  > {
+    if (identity.kind === "host") {
+      const loaded = await deps.appDeps();
+      return (db, running) =>
+        claimHostCommands(
+          db,
+          { appServerId: identity.server.id, running, now: deps.now() },
+          loaded,
+        );
+    }
+    const box = await deps.secretBox();
+    const target = targetOf(identity);
+    return (db, running) =>
+      claimCommands(db, { target, running, now: deps.now() }, box);
+  }
+
   async function poll(
     db: DbOrTx,
     input: { authorization: string | null; body: unknown },
@@ -299,6 +353,8 @@ export function createAgentApi(deps: AgentApiDeps) {
     const request = parsed.data;
     if (identity.kind === "database")
       await heartbeatDatabase(db, identity.database, request);
+    else if (identity.kind === "host")
+      await heartbeatHost(db, identity.server, request, deps.now());
     else await heartbeatWorker(db, identity.testRestore, request);
 
     const binary = await deps.agentBinary();
@@ -306,24 +362,16 @@ export function createAgentApi(deps: AgentApiDeps) {
       binary && request.binarySha256 && binary.sha256 !== request.binarySha256
         ? { sha256: binary.sha256, path: "/api/agent/binary" }
         : null;
-    let commands: CommandEnvelope[] = [];
+    let commands: (CommandEnvelope | HostCommandEnvelope)[] = [];
     if (request.setup.state === "done") {
       const target = targetOf(identity);
-      const box = await deps.secretBox();
+      const claim = await claimerOf(identity);
       const deadline = deps.now().getTime() + deps.longPollMs;
-      commands = await claimCommands(
-        db,
-        { target, running: request.running, now: deps.now() },
-        box,
-      );
+      commands = await claim(db, request.running);
       while (commands.length === 0 && deps.now().getTime() < deadline) {
         await deps.sleep(deps.checkEveryMs);
         if (await hasReadyCommands(db, target)) {
-          commands = await claimCommands(
-            db,
-            { target, running: request.running, now: deps.now() },
-            box,
-          );
+          commands = await claim(db, request.running);
         }
       }
     }
@@ -348,11 +396,45 @@ export function createAgentApi(deps: AgentApiDeps) {
       now,
     });
     if (!row) return { status: 404, body: { error: "unknown_command" } };
-    await applyResult(db, identity, row.type, parsed.data, now);
+    if (identity.kind === "host") {
+      await applyHostResult(
+        db,
+        {
+          server: identity.server,
+          command: row,
+          result: parsed.data,
+          now,
+        },
+        await deps.appDeps(),
+      );
+    } else {
+      await applyResult(db, identity, row.type, parsed.data, now);
+    }
     return { status: 200, body: { ok: true } };
   }
 
-  return { bootstrap, poll, result };
+  // Build, release and deploy logs from a host agent. Only host agents may call it.
+  async function deploymentLog(
+    db: DbOrTx,
+    input: { authorization: string | null; body: unknown },
+  ): Promise<AgentApiResponse> {
+    const token = bearerToken(input.authorization);
+    if (!token) return UNAUTHORIZED;
+    const identity = await authenticate(db, token);
+    if (identity?.kind !== "host") return UNAUTHORIZED;
+    if (!deps.limits.log(identity.tokenHash)) return RATE_LIMITED;
+    const ingested = await ingestDeploymentLog(db, {
+      server: identity.server,
+      body: input.body,
+      now: deps.now(),
+    });
+    if (!ingested.ok) {
+      return { status: ingested.status, body: { error: ingested.error } };
+    }
+    return { status: 200, body: { ok: true, stored: ingested.stored } };
+  }
+
+  return { bootstrap, poll, result, deploymentLog };
 }
 
 // Follow-ups that change Orbit's records once a command finished.
@@ -363,6 +445,7 @@ async function applyResult(
   result: ResultRequest,
   now: Date,
 ) {
+  if (identity.kind === "host") return;
   if (identity.kind === "test-restore") {
     if (type !== "testRestore") return;
     await finishTestRestore(db, {
@@ -425,11 +508,19 @@ export const defaultAgentApi = createAgentApi({
       await import("~/features/databases/server/agent-binary");
     return agentBinaryFromEnv();
   },
+  appDeps: async () => {
+    const { loadAppDeps } = await import("~/features/apps/server/app-deps");
+    const { defaultCloudDeps } =
+      await import("~/features/cloud-resources/server/service");
+    return loadAppDeps(defaultCloudDeps);
+  },
   longPollMs: LONG_POLL_MS,
   checkEveryMs: 2000,
   limits: {
     bootstrap: createRateLimiter({ limit: 10, windowMs: 60_000 }),
     poll: createRateLimiter({ limit: 30, windowMs: 60_000 }),
     result: createRateLimiter({ limit: 60, windowMs: 60_000 }),
+    // A build streams a batch every second or so.
+    log: createRateLimiter({ limit: 600, windowMs: 60_000 }),
   },
 });

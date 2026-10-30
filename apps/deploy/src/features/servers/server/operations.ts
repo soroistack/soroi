@@ -27,10 +27,16 @@ import {
   toHetznerName,
   updateResourceData,
 } from "~/features/cloud-resources/server/service";
-import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
+import {
+  DEFAULT_FIREWALL_NAME,
+  MAX_TENANT_FIREWALLS_PER_SERVER,
+  WEB_FIREWALL_NAME,
+} from "~/features/firewalls/firewalls";
 import {
   ensureDefaultFirewall,
+  ensureWebFirewall,
   findDefaultFirewall,
+  findWebFirewall,
   hasDefaultRules,
 } from "~/features/firewalls/server/service";
 import { findLocation } from "~/features/locations/locations";
@@ -67,7 +73,14 @@ export interface ServerDeps extends CloudDeps {
   catalog?: ServerCatalog;
   // Waits for Hetzner actions. Tests pass a manual clock.
   clock?: Clock;
+  // Renders the app server cloud-init. Tests pass a stand-in.
+  prepareAppServer?: (input: {
+    server: { memoryGb: number; cores: number };
+  }) => Promise<{ userData: string; bootstrapTokenHash: string }>;
 }
+
+// The apps feature reads the env and renders cloud-init. The operation registry imports this file.
+const apps = () => import("~/features/apps/server/service");
 
 // Billing reads the server env, and the operation registry imports this file.
 const billing = () => import("~/features/billing/server/service");
@@ -254,6 +267,32 @@ async function resolveCreate(
   // No firewall picked: the workspace's "default" firewall keeps SSH open. Null until Orbit creates it.
   const defaultFirewall =
     firewalls.length === 0 ? await findDefaultFirewall(db, workspace.id) : null;
+  // App servers also get the "web" firewall. Null until Orbit creates it.
+  const webFirewall = input.appServer
+    ? await findWebFirewall(db, workspace.id)
+    : null;
+  if (input.appServer) {
+    if (serverType.architecture !== "x86") {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message:
+          "App servers run on x86 server types only. Pick an x86 type, e.g. CX23.",
+      });
+    }
+    const webPicked =
+      webFirewall !== null &&
+      firewalls.some((firewall) => firewall.id === webFirewall.id);
+    if (
+      firewalls.length > 0 &&
+      !webPicked &&
+      firewalls.length >= MAX_TENANT_FIREWALLS_PER_SERVER
+    ) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: `An app server needs the "${WEB_FIREWALL_NAME}" firewall. Pick at most ${MAX_TENANT_FIREWALLS_PER_SERVER - 1} other firewalls.`,
+      });
+    }
+  }
   const quote = await quoteOf(
     {
       serverType: serverType.name,
@@ -273,6 +312,7 @@ async function resolveCreate(
     serverType,
     boot,
     defaultFirewall,
+    webFirewall,
     quote,
   };
 }
@@ -391,6 +431,14 @@ function createEffects(
       ? [`Attach to private network "${resolved.network.name}"`]
       : []),
     ...firewallEffects(resolved),
+    ...(input.appServer
+      ? [
+          "Set it up as an app server: Docker, Caddy with automatic HTTPS, and the Orbit agent that deploys apps",
+          resolved.webFirewall
+            ? `Open HTTP (80) and HTTPS (443) with firewall "${WEB_FIREWALL_NAME}"`
+            : `Create firewall "${WEB_FIREWALL_NAME}" that opens HTTP (80) and HTTPS (443) to anyone, and apply it`,
+        ]
+      : []),
     "Apply Orbit's egress firewall, which blocks outbound mail on TCP 25 and 465",
     ...(resolved.volumes.length > 0
       ? [`Attach volumes ${names(resolved.volumes)}`]
@@ -451,7 +499,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
   const create = defineOperation({
     name: "server.create",
     description:
-      "Launches a cloud server in a location with a server type, a system image and at least one of the workspace's SSH keys. Paid: the plan shows the monthly price. Use list_server_options for valid types, images and prices.",
+      "Launches a cloud server in a location with a server type, a system image and at least one of the workspace's SSH keys. Paid: the plan shows the monthly price. Use list_server_options for valid types, images and prices. Set appServer to true when apps will run on it (create_app needs an app server).",
     input: createServerInput,
     plan: async ({ db, workspace }, input) => {
       const resolved = await resolveCreate({ db, workspace }, input, deps);
@@ -473,10 +521,30 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       const { db, workspace } = ctx;
       const resolved = await resolveCreate(ctx, input, deps);
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
-      const firewalls =
+      const picked =
         resolved.firewalls.length > 0
           ? resolved.firewalls
           : [await ensureDefaultFirewall(db, workspace.id, cloud)];
+      const web = input.appServer
+        ? await ensureWebFirewall(db, workspace.id, cloud)
+        : null;
+      const firewalls =
+        web && !picked.some((firewall) => firewall.id === web.id)
+          ? [...picked, web]
+          : picked;
+      // The bootstrap token exists only in this user data. Orbit keeps its hash.
+      const appServer = input.appServer
+        ? await (
+            deps.prepareAppServer ??
+            (async (prepareInput) =>
+              (await apps()).prepareAppServer(prepareInput))
+          )({
+            server: {
+              memoryGb: resolved.serverType.memoryGb,
+              cores: resolved.serverType.cores,
+            },
+          })
+        : null;
       const linked = [
         ...resolved.sshKeys,
         ...firewalls,
@@ -497,7 +565,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         image: resolved.boot.hetznerImage,
         location: input.location,
         sshKeys: resolved.sshKeys.map((key) => key.hetznerId),
-        userData: input.userData,
+        userData: appServer?.userData ?? input.userData,
         labels: cloud.labels,
         networkIds: resolved.network
           ? [Number(resolved.network.hetznerId)]
@@ -527,6 +595,16 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         data: server,
         name: input.name,
       });
+      if (appServer) {
+        await (
+          await apps()
+        ).registerAppServer(db, {
+          workspaceId: workspace.id,
+          serverResourceId: row.id,
+          bootstrapTokenHash: appServer.bootstrapTokenHash,
+          now: new Date(),
+        });
+      }
 
       const { openUsage } = await billing();
       const refs = serverUsageRefs(cloud.projectId, server);
@@ -597,6 +675,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         name: row.name,
         ipv4: server.ipv4,
         ipv6: server.ipv6,
+        appServer: appServer !== null,
       };
     },
   });

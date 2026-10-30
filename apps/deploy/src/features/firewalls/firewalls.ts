@@ -163,6 +163,26 @@ export const DEFAULT_FIREWALL_RULES: FirewallRuleInput[] = [
   },
 ];
 
+// App servers get this one too, so Caddy answers HTTP and HTTPS.
+export const WEB_FIREWALL_NAME = "web";
+
+export const WEB_FIREWALL_RULES: FirewallRuleInput[] = [
+  {
+    direction: "in",
+    protocol: "tcp",
+    port: "80",
+    ips: ANY_IPS,
+    description: "HTTP",
+  },
+  {
+    direction: "in",
+    protocol: "tcp",
+    port: "443",
+    ips: ANY_IPS,
+    description: "HTTPS",
+  },
+];
+
 export interface RulePreset {
   key: string;
   label: string;

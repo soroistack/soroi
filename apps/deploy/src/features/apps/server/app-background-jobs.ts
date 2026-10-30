@@ -1,0 +1,55 @@
+import type { BackgroundJob } from "~/platform/background-jobs";
+
+// Loaded on use: these read the env through the apps deps.
+async function load() {
+  const { db } = await import("~/platform/db");
+  const { defaultCloudDeps } =
+    await import("~/features/cloud-resources/server/service");
+  const { loadAppDeps } = await import("~/features/apps/server/app-deps");
+  return { db, loaded: await loadAppDeps(defaultCloudDeps) };
+}
+
+// Fails deployments whose command failed or ran too long, and moves stuck queues.
+export const appDeployWatchdogJob: BackgroundJob = {
+  name: "app-deploy-watchdog",
+  intervalMs: 60_000,
+  run: async () => {
+    const { db, loaded } = await load();
+    const { sweepDeployments, reportDeployments } =
+      await import("~/features/apps/server/deployments");
+    const finished = await sweepDeployments(db, {
+      box: loaded.box,
+      now: loaded.now(),
+    });
+    for (const outcome of finished) {
+      await reportDeployments(db, outcome.app, outcome.changed, loaded);
+    }
+  },
+};
+
+// Pending domains become active once public DNS points them at their server.
+export const appDomainCheckJob: BackgroundJob = {
+  name: "app-domain-check",
+  intervalMs: 5 * 60_000,
+  run: async () => {
+    const { db } = await import("~/platform/db");
+    const { resolve4, resolve6 } = await import("node:dns/promises");
+    const { checkPendingDomains } =
+      await import("~/features/apps/server/domains");
+    await checkPendingDomains(db, {
+      resolver: { resolve4, resolve6 },
+      now: new Date(),
+    });
+  },
+};
+
+export const appMetricsPruneJob: BackgroundJob = {
+  name: "app-metrics-prune",
+  intervalMs: 60 * 60_000,
+  run: async () => {
+    const { db } = await import("~/platform/db");
+    const { pruneMetricSamples } =
+      await import("~/features/apps/server/host-agent");
+    await pruneMetricSamples(db, new Date());
+  },
+};

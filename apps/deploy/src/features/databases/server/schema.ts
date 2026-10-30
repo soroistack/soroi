@@ -5,6 +5,8 @@ import type {
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { user } from "~/features/accounts/server/auth-schema";
+import { HOST_COMMAND_TYPES } from "~/features/apps/apps";
+import { AppServer } from "~/features/apps/server/schema";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { AGENT_COMMAND_TYPES } from "~/features/databases/agent-protocol";
 import {
@@ -218,7 +220,13 @@ export const AgentCommand = pgTable(
     testRestoreId: t
       .uuid()
       .references(() => DatabaseTestRestore.id, { onDelete: "cascade" }),
-    type: t.text({ enum: AGENT_COMMAND_TYPES }).notNull(),
+    // Set for host-protocol commands to an app server's agent.
+    appServerId: t
+      .uuid()
+      .references(() => AppServer.id, { onDelete: "cascade" }),
+    type: t
+      .text({ enum: [...AGENT_COMMAND_TYPES, ...HOST_COMMAND_TYPES] })
+      .notNull(),
     payload: t.jsonb().$type<Record<string, unknown>>().notNull(),
     status: t
       .text({ enum: AGENT_COMMAND_STATUSES })
@@ -242,6 +250,11 @@ export const AgentCommand = pgTable(
     index("agent_command_test_restore_idx").on(
       table.testRestoreId,
       table.status,
+    ),
+    index("agent_command_app_server_idx").on(
+      table.appServerId,
+      table.status,
+      table.createdAt,
     ),
   ],
 );

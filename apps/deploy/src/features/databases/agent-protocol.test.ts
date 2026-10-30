@@ -4,6 +4,8 @@ import {
   AGENT_COMMAND_TYPES,
   COMMAND_SECRET_FIELDS,
   COMMANDS_BY_MODE,
+  agentConfigSchema,
+  hostAgentConfigSchema,
   pollRequestSchema,
   resultRequestSchema,
 } from "~/features/databases/agent-protocol";
@@ -84,5 +86,24 @@ describe("agent protocol", () => {
         output: { kind: "none" },
       }).success,
     ).toBe(false);
+  });
+
+  it("keeps host agents apart from database commands and configs", () => {
+    expect(COMMANDS_BY_MODE.host).toEqual([]);
+    const config = {
+      baseUrl: "https://orbit.test",
+      bootstrapToken: null,
+      mode: "host",
+    };
+    expect(hostAgentConfigSchema.safeParse(config).success).toBe(true);
+    expect(agentConfigSchema.safeParse(config).success).toBe(false);
+    expect(
+      resultRequestSchema.safeParse({
+        commandId: "6f2b7a3e-1111-4222-8333-444455556666",
+        ok: true,
+        error: null,
+        output: { kind: "deploy", image: "orbit/web:1", durationMs: 5 },
+      }).success,
+    ).toBe(true);
   });
 });

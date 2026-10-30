@@ -1,0 +1,1044 @@
+import { generateKeyPairSync, randomUUID } from "node:crypto";
+import type { GitProviders } from "~/features/apps/server/git-providers";
+import type { OperationsDeps } from "~/features/operations/server/service";
+import { beforeAll, describe, expect, it } from "vitest";
+import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
+import {
+  createEncryption,
+  generateToken,
+  hashToken,
+} from "~/platform/encryption";
+import { createGithubClient } from "~/providers/github/client";
+import { signGithubPayload } from "~/providers/github/webhook-signature";
+import { createGitlabClient } from "~/providers/gitlab/client";
+
+function urlOf(input: RequestInfo | URL) {
+  if (typeof input === "string") return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+function bodyOf(init?: RequestInit) {
+  return typeof init?.body === "string" ? init.body : null;
+}
+
+const databaseUrl = process.env.TEST_DATABASE_URL;
+
+const box = createEncryption([`v1:${Buffer.alloc(32, 9).toString("base64")}`]);
+const WEBHOOK_SECRET = "gh-webhook-secret";
+const INSTALLATION = String(4_000_000 + Math.floor(Math.random() * 1_000_000));
+const REPO_ID = 9001;
+const HEAD = "1".repeat(40);
+const SECOND = "2".repeat(40);
+const THIRD = "3".repeat(40);
+
+const { privateKey } = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  publicKeyEncoding: { type: "spki", format: "pem" },
+});
+
+// A small fake of the GitHub REST API. It records every token it mints and every status.
+function fakeGithub() {
+  const minted: string[] = [];
+  const statuses: { sha: string; state: string }[] = [];
+  const fetch: typeof globalThis.fetch = (input, init) => {
+    const url = urlOf(input);
+    const path = new URL(url).pathname;
+    const method = init?.method ?? "GET";
+    if (
+      method === "POST" &&
+      path === `/app/installations/${INSTALLATION}/access_tokens`
+    ) {
+      const token = `ghs_${randomUUID().replaceAll("-", "")}`;
+      minted.push(token);
+      return Promise.resolve(
+        Response.json({
+          token,
+          expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+        }),
+      );
+    }
+    if (path === `/app/installations/${INSTALLATION}`) {
+      return Promise.resolve(
+        Response.json({
+          id: Number(INSTALLATION),
+          account: { login: "acme", type: "Organization" },
+          created_at: new Date().toISOString(),
+        }),
+      );
+    }
+    if (path === "/repos/acme/web") {
+      return Promise.resolve(
+        Response.json({
+          id: REPO_ID,
+          full_name: "acme/web",
+          default_branch: "main",
+          private: true,
+          clone_url: "https://github.com/acme/web.git",
+        }),
+      );
+    }
+    const commit = /^\/repos\/acme\/web\/commits\/(.+)$/.exec(path);
+    if (commit?.[1]) {
+      const ref = decodeURIComponent(commit[1]);
+      return Promise.resolve(
+        Response.json({
+          sha: /^[0-9a-f]{40}$/.test(ref) ? ref : HEAD,
+          commit: { message: `Commit ${ref}`, author: { name: "Ada" } },
+        }),
+      );
+    }
+    const status = /^\/repos\/acme\/web\/statuses\/([0-9a-f]{40})$/.exec(path);
+    if (method === "POST" && status?.[1]) {
+      const body = JSON.parse(bodyOf(init) ?? "") as { state: string };
+      statuses.push({ sha: status[1], state: body.state });
+      return Promise.resolve(Response.json({}, { status: 201 }));
+    }
+    return Promise.resolve(
+      Response.json({ message: "Not Found" }, { status: 404 }),
+    );
+  };
+  return { minted, statuses, fetch };
+}
+
+describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
+  const t = useEdgeTestWorkspace(databaseUrl);
+  const github = fakeGithub();
+  const git: GitProviders = {
+    github: createGithubClient({
+      config: {
+        appId: "1",
+        privateKey,
+        slug: "orbit-test",
+        clientId: "",
+        clientSecret: "",
+      },
+      fetch: github.fetch,
+    }),
+    githubWebhookSecret: WEBHOOK_SECRET,
+    githubVerifiesUser: false,
+    gitlab: createGitlabClient({
+      config: {
+        clientId: "c",
+        clientSecret: "s",
+        baseUrl: "https://gitlab.test",
+      },
+      fetch: () => Promise.resolve(Response.json({}, { status: 404 })),
+    }),
+  };
+  let m: Awaited<ReturnType<typeof load>> | null = null;
+
+  async function load() {
+    const { cloudDeps, deps: edgeDeps } = t.get();
+    const { createRegistry } =
+      await import("~/features/operations/server/registry");
+    const { createServerCatalog } =
+      await import("~/features/servers/server/catalog");
+    const { createServerOperations } =
+      await import("~/features/servers/server/operations");
+    const { createDnsOperations } =
+      await import("~/features/dns/server/operations");
+    const { createProjectOperations } =
+      await import("~/features/projects/server/operations");
+    const { createAppOperations } =
+      await import("~/features/apps/server/operations");
+    const { createAgentApi } =
+      await import("~/features/databases/server/agent-api");
+    const schema = await import("~/features/apps/server/schema");
+    const { AgentCommand } = await import("~/features/databases/server/schema");
+    const appServers = await import("~/features/apps/server/app-servers");
+    const service = await import("~/features/apps/server/service");
+    const webhooks = await import("~/features/apps/server/webhooks");
+    const ciDeploy = await import("~/features/apps/server/ci-deploy");
+    const stash = await import("~/features/apps/server/env-stash");
+    const deployments = await import("~/features/apps/server/deployments");
+    const loaded = {
+      git,
+      box,
+      baseUrl: "https://orbit.test",
+      now: () => new Date(),
+    };
+    const serverDeps = {
+      ...cloudDeps,
+      catalog: createServerCatalog({ providers: cloudDeps.providers }),
+      prepareAppServer: () =>
+        Promise.resolve({
+          userData: "#cloud-config\n",
+          bootstrapTokenHash: hashToken(generateToken("oap")),
+        }),
+    };
+    const appDeps = {
+      ...serverDeps,
+      git: () => Promise.resolve(git),
+      secretBox: () => Promise.resolve(box),
+      baseUrl: () => Promise.resolve("https://orbit.test"),
+    };
+    const deps: OperationsDeps = {
+      registry: createRegistry([
+        ...Object.values(createServerOperations(serverDeps)),
+        ...Object.values(createDnsOperations(serverDeps)),
+        ...Object.values(createAppOperations(appDeps)),
+        createProjectOperations(serverDeps).setup,
+      ]),
+      guards: edgeDeps.guards,
+    };
+    const agentApi = createAgentApi({
+      now: () => new Date(),
+      sleep: () => Promise.resolve(),
+      secretBox: () => Promise.resolve(box),
+      agentBinary: () => Promise.resolve(null),
+      appDeps: () => Promise.resolve(loaded),
+      longPollMs: 0,
+      checkEveryMs: 0,
+      limits: {
+        bootstrap: () => true,
+        poll: () => true,
+        result: () => true,
+        log: () => true,
+      },
+    });
+    return {
+      deps,
+      serverDeps,
+      loaded,
+      agentApi,
+      schema,
+      AgentCommand,
+      appServers,
+      service,
+      webhooks,
+      ciDeploy,
+      stash,
+      deployments,
+    };
+  }
+
+  function mods() {
+    if (!m) throw new Error("Not loaded.");
+    return m;
+  }
+
+  beforeAll(async () => {
+    m = await load();
+  });
+
+  type Member = Awaited<ReturnType<typeof t.createMember>>;
+
+  async function run(member: Member, operation: string, input: unknown) {
+    const { db, operations } = t.get();
+    const planned = await operations.runOperation(
+      db,
+      { workspace: member.workspace, actor: member.actor, operation, input },
+      mods().deps,
+    );
+    if (!planned.ok) throw new Error(planned.message);
+    if ("execution" in planned) {
+      if (!planned.execution.ok) throw new Error(planned.execution.message);
+      return planned.execution.result as Record<string, unknown>;
+    }
+    const approved = await operations.approvePlan(db, {
+      planId: planned.plan.id,
+      workspace: member.workspace,
+      user: member.user,
+    });
+    if (!approved.ok) throw new Error(approved.message);
+    const executed = await operations.executePlan(
+      db,
+      {
+        planId: planned.plan.id,
+        workspace: member.workspace,
+        actor: member.actor,
+      },
+      mods().deps,
+    );
+    if (!executed.ok) throw new Error(executed.message);
+    return executed.result as Record<string, unknown>;
+  }
+
+  // A member with an app server whose agent has bootstrapped, and a GitHub connection.
+  async function appServerMember(installation = INSTALLATION) {
+    const { db, drizzle } = t.get();
+    const member = await t.createMember();
+    const server = await t.createServer(
+      member,
+      `app-${member.user.id.slice(0, 6)}`,
+    );
+    const bootstrapToken = generateToken("oap");
+    const profile = await mods().appServers.registerAppServer(db, {
+      workspaceId: member.workspace.id,
+      serverResourceId: server.id,
+      bootstrapTokenHash: hashToken(bootstrapToken),
+      now: new Date(),
+    });
+    const booted = await mods().agentApi.bootstrap(db, {
+      body: { bootstrapToken, agentVersion: "test", mode: "host" },
+      ip: "203.0.113.1",
+    });
+    expect(booted.status).toBe(200);
+    const agentToken = (booted.body as { agentToken: string }).agentToken;
+    const { GitConnection } = mods().schema;
+    await db
+      .delete(GitConnection)
+      .where(
+        drizzle.and(
+          drizzle.eq(GitConnection.provider, "github"),
+          drizzle.eq(GitConnection.externalId, installation),
+        ),
+      );
+    const [connection] = await db
+      .insert(GitConnection)
+      .values({
+        workspaceId: member.workspace.id,
+        provider: "github",
+        externalId: installation,
+        accountLogin: "acme",
+      })
+      .returning();
+    if (!connection) throw new Error("No connection.");
+    return { member, server, profile, agentToken, connection };
+  }
+
+  function poll(agentToken: string, running: string[] = []) {
+    return mods().agentApi.poll(t.get().db, {
+      authorization: `Bearer ${agentToken}`,
+      body: {
+        agentVersion: "test",
+        binarySha256: null,
+        metrics: null,
+        hostMetrics: {
+          cpuPercent: 40,
+          memoryUsedBytes: 1e9,
+          memoryTotalBytes: 4e9,
+          diskUsedBytes: 1e9,
+          diskTotalBytes: 4e10,
+          apps: [
+            {
+              appSlug: "web",
+              state: "running",
+              image: null,
+              cpuPercent: 12,
+              memoryBytes: 2e8,
+              memoryLimitBytes: 5.12e8,
+              restarts: 0,
+            },
+          ],
+        },
+        running,
+        setup: { state: "done", step: "done" },
+      },
+    });
+  }
+
+  interface Envelope {
+    id: string;
+    command: Record<string, unknown>;
+  }
+
+  async function claim(agentToken: string) {
+    const response = await poll(agentToken);
+    expect(response.status).toBe(200);
+    return (response.body as { commands: Envelope[] }).commands;
+  }
+
+  function report(
+    agentToken: string,
+    commandId: string,
+    ok: boolean,
+    image?: string,
+  ) {
+    return mods().agentApi.result(t.get().db, {
+      authorization: `Bearer ${agentToken}`,
+      body: {
+        commandId,
+        ok,
+        error: ok ? null : "npm ERR! build failed",
+        output: image
+          ? { kind: "deploy", image, durationMs: 1000 }
+          : { kind: "none" },
+      },
+    });
+  }
+
+  async function deploymentsOf(appId: string) {
+    const { db, drizzle } = t.get();
+    const { Deployment } = mods().schema;
+    return db
+      .select()
+      .from(Deployment)
+      .where(drizzle.eq(Deployment.appId, appId))
+      .orderBy(Deployment.number);
+  }
+
+  function createWebApp(
+    member: Member,
+    serverId: string,
+    connectionId: string,
+    name = "web",
+  ) {
+    return run(member, "app.create", {
+      serverId,
+      name,
+      source: { kind: "git", connectionId, repo: "acme/web", branch: "main" },
+    });
+  }
+
+  function pushBody(
+    sha: string,
+    ref = "refs/heads/main",
+    installation = INSTALLATION,
+  ) {
+    return JSON.stringify({
+      ref,
+      after: sha,
+      deleted: false,
+      repository: { id: REPO_ID, full_name: "acme/web" },
+      installation: { id: Number(installation) },
+      head_commit: {
+        id: sha,
+        message: `Push ${sha.slice(0, 3)}`,
+        author: { name: "Ada" },
+      },
+    });
+  }
+
+  function push(
+    rawBody: string,
+    deliveryId: string = randomUUID(),
+    secret = WEBHOOK_SECRET,
+  ) {
+    return mods().webhooks.handleGithubWebhook(
+      t.get().db,
+      {
+        rawBody,
+        signature: signGithubPayload(rawBody, secret),
+        event: "push",
+        deliveryId,
+      },
+      mods().loaded,
+    );
+  }
+
+  it("refuses apps on a server without the app server profile", async () => {
+    const member = await t.createMember();
+    const server = await t.createServer(member, "plain");
+    await expect(
+      run(member, "app.create", {
+        serverId: server.id,
+        name: "web",
+        source: { kind: "image" },
+      }),
+    ).rejects.toThrow(/is not an app server/);
+  });
+
+  it("creates a git app, mints a clone token only on claim, and never stores it", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, profile, agentToken, connection } =
+      await appServerMember();
+    const mintedBefore = github.minted.length;
+    const created = await createWebApp(member, server.id, connection.id);
+    const deployment = created.deployment as {
+      deploymentId: string;
+      status: string;
+    };
+    expect(deployment.status).toBe("building");
+    // Reading the head commit mints a token too, but none goes into the command queue.
+    const { AgentCommand } = mods();
+    const queued = await db
+      .select()
+      .from(AgentCommand)
+      .where(drizzle.eq(AgentCommand.appServerId, profile.id));
+    expect(queued.map((row) => row.type)).toEqual(["deployApp"]);
+    const queuedText = JSON.stringify(queued);
+    for (const token of github.minted) expect(queuedText).not.toContain(token);
+    expect(github.statuses).toContainEqual({ sha: HEAD, state: "pending" });
+
+    const mintedBeforeClaim = github.minted.length;
+    expect(mintedBeforeClaim).toBeGreaterThan(mintedBefore);
+    const commands = await claim(agentToken);
+    expect(commands).toHaveLength(1);
+    const command = commands[0]?.command as {
+      type: string;
+      source: {
+        kind: string;
+        cloneToken: string;
+        commitSha: string;
+        repoUrl: string;
+      };
+      env: Record<string, string>;
+    };
+    expect(command.type).toBe("deployApp");
+    expect(command.source).toMatchObject({
+      kind: "git",
+      commitSha: HEAD,
+      repoUrl: "https://github.com/acme/web.git",
+    });
+    expect(github.minted.length).toBe(mintedBeforeClaim + 1);
+    const cloneToken = command.source.cloneToken;
+    expect(cloneToken).toBe(github.minted.at(-1));
+    expect(command.env.PORT).toBe("3000");
+
+    // The token is in no table: not the queue, the deployment, the plan or the audit log.
+    const after = await db
+      .select()
+      .from(AgentCommand)
+      .where(drizzle.eq(AgentCommand.appServerId, profile.id));
+    const rows = await deploymentsOf(String(created.id));
+    const stored = JSON.stringify({
+      after,
+      rows,
+      plans: await t.storedText(member.workspace.id),
+    });
+    expect(stored).not.toContain(cloneToken);
+  });
+
+  it("ingests logs once per seq, marks the release, and caps the size", async () => {
+    const { db } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const deploymentId = (created.deployment as { deploymentId: string })
+      .deploymentId;
+    const send = (seq: number, stream: string, lines: string[]) =>
+      mods().agentApi.deploymentLog(db, {
+        authorization: `Bearer ${agentToken}`,
+        body: { deploymentId, stream, seq, lines },
+      });
+    expect((await send(0, "build", ["step 1", "step 2"])).body).toEqual({
+      ok: true,
+      stored: true,
+    });
+    expect((await send(0, "build", ["step 1", "step 2"])).body).toEqual({
+      ok: true,
+      stored: false,
+    });
+    expect((await send(1, "deploy", ["starting"])).status).toBe(200);
+    const [row] = await deploymentsOf(String(created.id));
+    expect(row?.status).toBe("releasing");
+
+    const big = Array.from({ length: 500 }, () => "x".repeat(2500));
+    expect((await send(2, "deploy", big)).body).toEqual({
+      ok: true,
+      stored: true,
+    });
+    expect((await send(3, "deploy", big)).body).toEqual({
+      ok: true,
+      stored: false,
+    });
+    expect((await send(4, "deploy", ["late"])).body).toEqual({
+      ok: true,
+      stored: false,
+    });
+    const logs = await mods().service.readDeploymentLogs(db, deploymentId, {
+      limit: 50,
+    });
+    expect(logs.map((chunk) => chunk.lines.length)).toEqual([2, 1, 500, 1]);
+    expect(logs.at(-1)?.lines[0]).toMatch(/longer than Orbit keeps/);
+    const [capped] = await deploymentsOf(String(created.id));
+    expect(capped?.logTruncated).toBe(true);
+
+    // Another server's agent cannot write into this deployment.
+    const other = await appServerMember(String(Number(INSTALLATION) + 1));
+    const foreign = await mods().agentApi.deploymentLog(db, {
+      authorization: `Bearer ${other.agentToken}`,
+      body: { deploymentId, stream: "build", seq: 9, lines: ["x"] },
+    });
+    expect(foreign.status).toBe(404);
+  });
+
+  it("verifies webhook signatures, queues pushes to the app's branch only, and ignores replays", async () => {
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(
+      agentToken,
+      first.id,
+      true,
+      `orbit/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
+    );
+
+    const body = pushBody(SECOND);
+    expect((await push(body, "d-1", "wrong-secret")).status).toBe(401);
+    expect((await push(pushBody(SECOND, "refs/heads/dev"))).body).toEqual({
+      ignored: "no app on this branch",
+    });
+    expect((await push(pushBody(SECOND, "refs/tags/v1"))).body).toEqual({
+      ignored: "not a branch push",
+    });
+    const accepted = await push(body, "d-1");
+    expect(accepted).toMatchObject({ status: 202, body: { queued: 1 } });
+    await accepted.after();
+    expect(github.statuses).toContainEqual({ sha: SECOND, state: "pending" });
+    // GitHub redelivers with the same ID; a second delivery of the same commit is also a no-op.
+    expect((await push(body, "d-1")).body).toEqual({ queued: 0 });
+    expect((await push(body, "d-2")).body).toEqual({ queued: 0 });
+    const rows = await deploymentsOf(appId);
+    expect(rows.map((row) => [row.trigger, row.commitSha, row.status])).toEqual(
+      [
+        ["manual", HEAD, "live"],
+        ["push", SECOND, "building"],
+      ],
+    );
+  });
+
+  it("builds one deployment at a time, cancels older queued ones, supersedes on live, and rolls back to the right image", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const firstId = (created.deployment as { deploymentId: string })
+      .deploymentId;
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+
+    await push(pushBody(SECOND));
+    await push(pushBody(THIRD));
+    let rows = await deploymentsOf(appId);
+    expect(rows.map((row) => row.status)).toEqual([
+      "building",
+      "cancelled",
+      "queued",
+    ]);
+    expect(await claim(agentToken)).toEqual([]);
+
+    await report(agentToken, first.id, true, `orbit/web:${firstId}`);
+    rows = await deploymentsOf(appId);
+    expect(rows.map((row) => row.status)).toEqual([
+      "live",
+      "cancelled",
+      "building",
+    ]);
+    const [third] = await claim(agentToken);
+    if (!third) throw new Error("No command.");
+    expect((third.command.source as { commitSha: string }).commitSha).toBe(
+      THIRD,
+    );
+    const thirdId = rows[2]?.id ?? "";
+    await report(agentToken, third.id, true, `orbit/web:${thirdId}`);
+    rows = await deploymentsOf(appId);
+    expect(rows.map((row) => row.status)).toEqual([
+      "superseded",
+      "cancelled",
+      "live",
+    ]);
+    expect(github.statuses).toContainEqual({ sha: THIRD, state: "success" });
+
+    // A failed deploy leaves the live version and the app's status alone.
+    await run(member, "app.deploy", { appId, commitSha: SECOND });
+    const [failing] = await claim(agentToken);
+    if (!failing) throw new Error("No command.");
+    await report(agentToken, failing.id, false);
+    const { App } = mods().schema;
+    const [app] = await db.select().from(App).where(drizzle.eq(App.id, appId));
+    expect(app).toMatchObject({ status: "live", currentDeploymentId: thirdId });
+    expect((await deploymentsOf(appId)).at(-1)).toMatchObject({
+      status: "failed",
+      error: "npm ERR! build failed",
+    });
+
+    await expect(
+      run(member, "app.rollback", { appId, deploymentId: rows[1]?.id ?? "" }),
+    ).rejects.toThrow(/never went live/);
+    await expect(
+      run(member, "app.rollback", { appId, deploymentId: thirdId }),
+    ).rejects.toThrow(/already live/);
+    const rolled = await run(member, "app.rollback", {
+      appId,
+      deploymentId: firstId,
+    });
+    expect(rolled).toMatchObject({ rollbackOf: firstId, status: "building" });
+    const [rollback] = await claim(agentToken);
+    expect(rollback?.command).toMatchObject({
+      type: "rollbackApp",
+      image: `orbit/web:${firstId}`,
+    });
+  });
+
+  it("checks the GitLab hook token per app and deploys only its branch", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "lab",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const token = generateToken("ogl");
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({
+        sourceMode: "git",
+        gitProvider: "gitlab",
+        repoId: "77",
+        repoFullName: "acme/lab",
+        repoCloneUrl: "https://gitlab.test/acme/lab.git",
+        branch: "main",
+        webhookTokenHash: hashToken(token),
+      })
+      .where(drizzle.eq(App.id, appId));
+    const hook = (
+      headerToken: string | null,
+      ref = "refs/heads/main",
+      projectId = 77,
+    ) =>
+      mods().webhooks.handleGitlabWebhook(
+        db,
+        {
+          rawBody: JSON.stringify({
+            object_kind: "push",
+            ref,
+            after: SECOND,
+            checkout_sha: SECOND,
+            project: { id: projectId },
+            commits: [{ id: SECOND, message: "Fix", author: { name: "Lin" } }],
+          }),
+          token: headerToken,
+          event: "Push Hook",
+          deliveryId: "gl-1",
+        },
+        mods().loaded,
+      );
+    expect((await hook(null)).status).toBe(401);
+    expect((await hook(`${token}x`)).status).toBe(401);
+    expect((await hook(token, "refs/heads/dev")).body).toEqual({
+      ignored: "not this app's branch",
+    });
+    expect((await hook(token, "refs/heads/main", 78)).body).toEqual({
+      ignored: "not this app's branch",
+    });
+    expect((await hook(token)).body).toEqual({ queued: 1 });
+    expect((await hook(token)).body).toEqual({ queued: 0 });
+    const rows = await deploymentsOf(appId);
+    expect(
+      rows.map((row) => [row.trigger, row.commitSha, row.commitAuthor]),
+    ).toEqual([["push", SECOND, "Lin"]]);
+  });
+
+  it("accepts CI deploys only with the app's deploy token", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "ci-app",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    expect(created.deployment).toBeNull();
+    const token = generateToken("odp");
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token) })
+      .where(drizzle.eq(App.id, appId));
+    const call = (
+      authorization: string | null,
+      body: unknown,
+      limit = () => true,
+    ) =>
+      mods().ciDeploy.handleCiDeploy(
+        db,
+        { authorization, body, limit },
+        { box, now: new Date(), baseUrl: "https://orbit.test" },
+      );
+    const body = {
+      image: "ghcr.io/acme/ci-app:abc",
+      commitSha: HEAD,
+      message: "Ship it",
+    };
+    expect((await call(null, body)).status).toBe(401);
+    expect((await call(`Bearer ${generateToken("odp")}`, body)).status).toBe(
+      401,
+    );
+    expect((await call(`Basic ${token}`, body)).status).toBe(401);
+    expect((await call(`Bearer ${token}`, body, () => false)).status).toBe(429);
+    expect((await call(`Bearer ${token}`, { image: "" })).status).toBe(400);
+    const accepted = await call(`Bearer ${token}`, body);
+    expect(accepted).toMatchObject({
+      status: 202,
+      body: { number: 1, status: "building" },
+    });
+    const [command] = await claim(agentToken);
+    expect(command?.command).toMatchObject({
+      type: "deployApp",
+      source: { kind: "image", image: "ghcr.io/acme/ci-app:abc" },
+    });
+    const rows = await deploymentsOf(appId);
+    expect(rows[0]).toMatchObject({
+      trigger: "ci",
+      sourceImage: "ghcr.io/acme/ci-app:abc",
+    });
+  });
+
+  it("stores env vars encrypted, returns only their names, and keeps values out of plans and audit", async () => {
+    const { db, drizzle, operations } = t.get();
+    const { member, server, agentToken } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "env-app",
+      source: { kind: "image", image: "ghcr.io/acme/env-app:1" },
+    });
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(agentToken, first.id, true, `orbit/env-app:${appId}`);
+    const secret = `sk_live_${randomUUID()}`;
+    const ref = randomUUID();
+    mods().stash.stashEnvValues(ref, { STRIPE_KEY: secret, MODE: "prod" });
+    const planned = await operations.runOperation(
+      db,
+      {
+        workspace: member.workspace,
+        actor: member.actor,
+        operation: "app.set_env",
+        input: { appId, keys: ["STRIPE_KEY", "MODE"], valuesRef: ref },
+      },
+      mods().deps,
+    );
+    if (!planned.ok || !("execution" in planned))
+      throw new Error("Not executed.");
+    expect(planned.execution.ok).toBe(true);
+    // The stash gave the values once.
+    expect(mods().stash.takeEnvValues(ref)).toBeNull();
+
+    const { AppEnvVar } = mods().schema;
+    const rows = await db
+      .select()
+      .from(AppEnvVar)
+      .where(drizzle.eq(AppEnvVar.appId, appId));
+    expect(rows.map((row) => row.key).sort()).toEqual(["MODE", "STRIPE_KEY"]);
+    expect(JSON.stringify(rows)).not.toContain(secret);
+    expect(
+      box.decrypt(
+        rows.find((row) => row.key === "STRIPE_KEY")?.encryptedValue ?? "",
+      ),
+    ).toBe(secret);
+
+    const detail = await mods().service.getAppDetail(
+      db,
+      member.workspace.id,
+      appId,
+    );
+    expect(detail.env.map((entry) => entry)).toEqual([
+      expect.objectContaining({ key: "MODE", valueSet: true }),
+      expect.objectContaining({ key: "STRIPE_KEY", valueSet: true }),
+    ]);
+    expect(JSON.stringify(detail)).not.toContain(secret);
+    expect(await t.storedText(member.workspace.id)).not.toContain(secret);
+
+    await run(member, "app.deploy", { appId });
+    const { AgentCommand } = mods();
+    const queued = await db
+      .select({ payload: AgentCommand.payload })
+      .from(AgentCommand);
+    expect(JSON.stringify(queued)).not.toContain(secret);
+    const commands = await claim(agentToken);
+    const deploy = commands.find((entry) => entry.command.type === "deployApp");
+    expect(deploy?.command.env).toMatchObject({
+      STRIPE_KEY: secret,
+      MODE: "prod",
+    });
+
+    // Without the stash (e.g. a replayed input) nothing is set.
+    await expect(
+      run(member, "app.set_env", {
+        appId,
+        keys: ["OTHER"],
+        valuesRef: randomUUID(),
+      }),
+    ).rejects.toThrow(/no longer available/);
+  });
+
+  it("points a domain at the server, regenerates routes, and removes only Orbit's records", async () => {
+    const { db, drizzle, cloud } = t.get();
+    const { member, server, profile } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "site",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const zone = `site-${Date.now().toString(36)}.com`;
+    const domain = `shop.${zone}`;
+    const added = await run(member, "app.add_domain", { appId, domain });
+    expect(added).toMatchObject({ domain, status: "pending_dns" });
+
+    const zones = await cloud.listResources(db, member.workspace.id, "zone");
+    const zoneRow = zones.find((row) => row.name === zone);
+    if (!zoneRow) throw new Error("No zone.");
+    const { readZoneRecordSets } =
+      await import("~/features/dns/server/service");
+    const sets = (await readZoneRecordSets(db, zoneRow.id)) ?? [];
+    expect(
+      sets.find((set) => set.name === "shop" && set.type === "A")?.records,
+    ).toEqual([{ value: server.data.ipv4 }]);
+
+    const { AgentCommand } = mods();
+    const routeCommands = async () =>
+      (
+        await db
+          .select({ type: AgentCommand.type, payload: AgentCommand.payload })
+          .from(AgentCommand)
+          .where(drizzle.eq(AgentCommand.appServerId, profile.id))
+          .orderBy(AgentCommand.createdAt)
+      ).filter((row) => row.type === "applyRoutes");
+    expect((await routeCommands()).at(-1)?.payload).toEqual({
+      type: "applyRoutes",
+      routes: [{ domain, appSlug: "site", port: 3000 }],
+    });
+    await expect(
+      run(member, "app.add_domain", { appId, domain }),
+    ).rejects.toThrow(/already routes to an app/);
+
+    await run(member, "app.remove_domain", { appId, domain });
+    expect((await routeCommands()).at(-1)?.payload).toEqual({
+      type: "applyRoutes",
+      routes: [],
+    });
+    const after = (await readZoneRecordSets(db, zoneRow.id)) ?? [];
+    expect(after.find((set) => set.name === "shop")).toBeUndefined();
+  });
+
+  it("sets up server, app and first deploy from a repo in one approval", async () => {
+    const { db, drizzle, operations, cloud, provider } = t.get();
+    const member = await t.createMember();
+    const key = await provider.createSshKey({
+      name: `key-${member.user.id}`,
+      publicKey: `ssh-ed25519 AAAA${member.user.id}`,
+    });
+    await cloud.recordResource(db, {
+      workspaceId: member.workspace.id,
+      projectId: t.state.projectId,
+      kind: "ssh_key",
+      data: key,
+      name: "laptop",
+    });
+    const { GitConnection, App, AppServer } = mods().schema;
+    await db
+      .delete(GitConnection)
+      .where(
+        drizzle.and(
+          drizzle.eq(GitConnection.provider, "github"),
+          drizzle.eq(GitConnection.externalId, INSTALLATION),
+        ),
+      );
+    const [connection] = await db
+      .insert(GitConnection)
+      .values({
+        workspaceId: member.workspace.id,
+        provider: "github",
+        externalId: INSTALLATION,
+        accountLogin: "acme",
+      })
+      .returning();
+    const connectionId = connection?.id;
+    if (!connectionId) throw new Error("No connection.");
+
+    const planned = await operations.planOperation(
+      db,
+      {
+        workspace: member.workspace,
+        actor: member.actor,
+        operation: "project.setup",
+        input: { name: "pilot", app: { connectionId, repo: "acme/web" } },
+      },
+      mods().deps,
+    );
+    if (!planned.ok) throw new Error(planned.message);
+    expect(planned.decision).toEqual({ outcome: "confirm" });
+    expect(planned.plan.steps?.map((step) => step.operation)).toEqual([
+      "server.create",
+      "app.create",
+    ]);
+    expect(planned.plan.effects.join("\n")).toMatch(/app server/);
+    const approved = await operations.approvePlan(db, {
+      planId: planned.plan.id,
+      workspace: member.workspace,
+      user: member.user,
+    });
+    expect(approved.ok).toBe(true);
+    const executed = await operations.executePlan(
+      db,
+      {
+        planId: planned.plan.id,
+        workspace: member.workspace,
+        actor: member.actor,
+      },
+      mods().deps,
+    );
+    if (!executed.ok) throw new Error(executed.message);
+
+    const servers = await cloud.listResources(
+      db,
+      member.workspace.id,
+      "server",
+    );
+    const serverRow = servers.find((row) => row.name === "pilot");
+    if (!serverRow) throw new Error("No server.");
+    const [profile] = await db
+      .select()
+      .from(AppServer)
+      .where(drizzle.eq(AppServer.serverResourceId, serverRow.id));
+    expect(profile?.status).toBe("provisioning");
+    const firewalls = await cloud.listResources(
+      db,
+      member.workspace.id,
+      "firewall",
+    );
+    expect(firewalls.map((row) => row.name).sort()).toEqual(["default", "web"]);
+    const [app] = await db
+      .select()
+      .from(App)
+      .where(drizzle.eq(App.workspaceId, member.workspace.id));
+    expect(app).toMatchObject({
+      name: "pilot",
+      serverResourceId: serverRow.id,
+      repoFullName: "acme/web",
+    });
+    const rows = await deploymentsOf(app?.id ?? "");
+    expect(rows.map((row) => [row.commitSha, row.status])).toEqual([
+      [HEAD, "building"],
+    ]);
+  });
+
+  it("summarises a server's apps with live usage", async () => {
+    const { db } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    await createWebApp(member, server.id, connection.id);
+    await poll(agentToken);
+    const summary = await mods().service.getServerAppsSummary(
+      db,
+      member.workspace,
+      server.id,
+      mods().serverDeps,
+    );
+    expect(summary.appServer).toBe(true);
+    expect(summary.apps[0]).toMatchObject({
+      slug: "web",
+      live: { cpuPercent: 12 },
+    });
+    expect(summary.advice).toEqual([
+      expect.objectContaining({ kind: "collecting" }),
+    ]);
+  });
+
+  it("shows the workspace's stack and newest deploys for the orbit map", async () => {
+    const { db } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    await createWebApp(member, server.id, connection.id);
+    await poll(agentToken);
+    const { getStackOverview, listRecentDeployments } =
+      await import("~/features/apps/server/stack-overview");
+    const stack = await getStackOverview(db, member.workspace.id);
+    expect(stack.servers.map((entry) => entry.id)).toEqual([server.id]);
+    expect(stack.servers[0]?.appServer?.cpuPercent).toBe(40);
+    expect(stack.apps.map((app) => app.slug)).toEqual(["web"]);
+    expect(stack.databases).toEqual([]);
+    const recent = await listRecentDeployments(db, member.workspace.id);
+    expect(recent).toEqual([
+      expect.objectContaining({ appName: "web", number: 1 }),
+    ]);
+    const other = await t.createMember();
+    expect(await listRecentDeployments(db, other.workspace.id)).toEqual([]);
+  });
+});

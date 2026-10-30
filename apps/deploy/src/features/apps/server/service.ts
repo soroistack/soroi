@@ -1,0 +1,557 @@
+import type { HostMetrics } from "~/features/apps/host-protocol";
+import type { AppDeps } from "~/features/apps/server/app-deps";
+import type { WorkspaceRow } from "~/features/operations/server/define-operation";
+import type { DbOrTx } from "~/platform/db";
+import type { Clock } from "~/providers/hetzner/clock";
+import { TRPCError } from "@trpc/server";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt } from "drizzle-orm";
+import { z } from "zod/v4";
+import { ciSnippets } from "~/features/apps/ci-snippets";
+import { adviseServer } from "~/features/apps/server-advice";
+import { appServersByResource } from "~/features/apps/server/app-servers";
+import { listAppDomains } from "~/features/apps/server/domains";
+import { listEnvKeys } from "~/features/apps/server/env-vars";
+import { listConnections } from "~/features/apps/server/git-access";
+import {
+  App,
+  AppServer,
+  AppServerMetricSample,
+  Deployment,
+  DeploymentLog,
+} from "~/features/apps/server/schema";
+import {
+  defaultCloudDeps,
+  getResource,
+  listResources,
+} from "~/features/cloud-resources/server/service";
+import { getCreateOptions } from "~/features/servers/server/service";
+import { systemClock } from "~/providers/hetzner/clock";
+
+export {
+  prepareAppServer,
+  registerAppServer,
+  findAppServer,
+  requireAppServer,
+} from "~/features/apps/server/app-servers";
+export {
+  appOperations,
+  createAppOperations,
+} from "~/features/apps/server/operations";
+export type { AppDeps } from "~/features/apps/server/app-deps";
+export { requireConnection as requireGitConnection } from "~/features/apps/server/git-access";
+
+export type AppRow = typeof App.$inferSelect;
+
+export function appNotFound() {
+  return new TRPCError({ code: "NOT_FOUND", message: "App not found." });
+}
+
+// An app of the workspace that is not deleted. Another workspace's app is NOT_FOUND.
+export async function getOwnedApp(db: DbOrTx, workspaceId: string, id: string) {
+  if (!z.uuid().safeParse(id).success) throw appNotFound();
+  const [app] = await db
+    .select()
+    .from(App)
+    .where(
+      and(
+        eq(App.id, id),
+        eq(App.workspaceId, workspaceId),
+        isNull(App.deletedAt),
+      ),
+    );
+  if (!app) throw appNotFound();
+  return app;
+}
+
+type LiveApp = HostMetrics["apps"][number];
+
+function liveOf(metrics: HostMetrics | null | undefined, slug: string) {
+  const found = metrics?.apps.find((entry: LiveApp) => entry.appSlug === slug);
+  return found
+    ? {
+        state: found.state,
+        cpuPercent: found.cpuPercent,
+        memoryBytes: found.memoryBytes,
+        memoryLimitBytes: found.memoryLimitBytes,
+        restarts: found.restarts,
+      }
+    : null;
+}
+
+const deploymentSummary = {
+  id: Deployment.id,
+  appId: Deployment.appId,
+  number: Deployment.number,
+  trigger: Deployment.trigger,
+  status: Deployment.status,
+  branch: Deployment.branch,
+  commitSha: Deployment.commitSha,
+  commitMessage: Deployment.commitMessage,
+  commitAuthor: Deployment.commitAuthor,
+  image: Deployment.image,
+  sourceImage: Deployment.sourceImage,
+  rollbackOfId: Deployment.rollbackOfId,
+  error: Deployment.error,
+  logTruncated: Deployment.logTruncated,
+  createdAt: Deployment.createdAt,
+  startedAt: Deployment.startedAt,
+  finishedAt: Deployment.finishedAt,
+};
+
+type DeploymentSummaryRow = {
+  [K in keyof typeof deploymentSummary]: (typeof Deployment.$inferSelect)[K];
+};
+
+function withDuration(row: DeploymentSummaryRow) {
+  return {
+    ...row,
+    durationMs:
+      row.startedAt && row.finishedAt
+        ? row.finishedAt.getTime() - row.startedAt.getTime()
+        : null,
+  };
+}
+
+async function lastDeployments(db: DbOrTx, appIds: string[]) {
+  if (appIds.length === 0) return new Map<string, DeploymentSummaryRow>();
+  const rows = await db
+    .selectDistinctOn([Deployment.appId], deploymentSummary)
+    .from(Deployment)
+    .where(inArray(Deployment.appId, appIds))
+    .orderBy(Deployment.appId, desc(Deployment.number));
+  return new Map(rows.map((row) => [row.appId, row]));
+}
+
+// Every app with its server, last deployment, domains and live CPU and memory.
+export async function listApps(
+  db: DbOrTx,
+  workspaceId: string,
+  filter: { serverId?: string } = {},
+) {
+  const apps = await db
+    .select()
+    .from(App)
+    .where(
+      and(
+        eq(App.workspaceId, workspaceId),
+        isNull(App.deletedAt),
+        filter.serverId ? eq(App.serverResourceId, filter.serverId) : undefined,
+      ),
+    )
+    .orderBy(asc(App.name));
+  const ids = apps.map((app) => app.id);
+  const serverIds = [
+    ...new Set(
+      apps.flatMap((app) =>
+        app.serverResourceId ? [app.serverResourceId] : [],
+      ),
+    ),
+  ];
+  const [servers, profiles, last, domains] = await Promise.all([
+    listResources(db, workspaceId, "server"),
+    appServersByResource(db, workspaceId, serverIds),
+    lastDeployments(db, ids),
+    listAppDomains(db, ids),
+  ]);
+  const serverById = new Map(servers.map((server) => [server.id, server]));
+  return apps.map((app) => {
+    const server = app.serverResourceId
+      ? serverById.get(app.serverResourceId)
+      : undefined;
+    const profile = app.serverResourceId
+      ? profiles.get(app.serverResourceId)
+      : undefined;
+    const deployment = last.get(app.id);
+    return {
+      id: app.id,
+      name: app.name,
+      slug: app.slug,
+      status: app.status,
+      sourceMode: app.sourceMode,
+      gitProvider: app.gitProvider,
+      repo: app.repoFullName,
+      branch: app.branch,
+      server: server
+        ? {
+            id: server.id,
+            name: server.name,
+            ipv4: server.data.ipv4,
+            agentStatus: profile?.status ?? null,
+          }
+        : null,
+      lastDeployment: deployment ? withDuration(deployment) : null,
+      domains: domains
+        .filter((domain) => domain.appId === app.id)
+        .map((domain) => ({ domain: domain.domain, status: domain.status })),
+      live: liveOf(profile?.latestMetrics, app.slug),
+      createdAt: app.createdAt,
+    };
+  });
+}
+
+export type AppSummary = Awaited<ReturnType<typeof listApps>>[number];
+
+// One app with its settings, env keys (never values), domains and current deployment.
+export async function getAppDetail(
+  db: DbOrTx,
+  workspaceId: string,
+  id: string,
+) {
+  const app = await getOwnedApp(db, workspaceId, id);
+  const summary = (await listApps(db, workspaceId)).find(
+    (row) => row.id === app.id,
+  );
+  if (!summary) throw appNotFound();
+  const [env, domains, current] = await Promise.all([
+    listEnvKeys(db, app.id),
+    listAppDomains(db, [app.id]),
+    app.currentDeploymentId
+      ? db
+          .select(deploymentSummary)
+          .from(Deployment)
+          .where(eq(Deployment.id, app.currentDeploymentId))
+      : Promise.resolve([]),
+  ]);
+  const currentDeployment = current[0];
+  return {
+    ...summary,
+    id: app.id,
+    name: app.name,
+    slug: app.slug,
+    status: app.status,
+    settings: {
+      port: app.port,
+      healthCheckPath: app.healthCheckPath,
+      memoryMb: app.memoryMb,
+      cpus: app.cpus,
+      releaseCommand: app.releaseCommand,
+      build: app.build,
+    },
+    git: app.gitConnectionId
+      ? {
+          connectionId: app.gitConnectionId,
+          provider: app.gitProvider,
+          repo: app.repoFullName,
+          branch: app.branch,
+          webhook:
+            app.gitProvider === "gitlab"
+              ? app.gitlabHookId
+                ? ("installed" as const)
+                : ("missing" as const)
+              : ("app" as const),
+        }
+      : null,
+    env,
+    domains: domains.map((domain) => ({
+      id: domain.id,
+      domain: domain.domain,
+      dnsMode: domain.dnsMode,
+      status: domain.status,
+      statusMessage: domain.statusMessage,
+      checkedAt: domain.checkedAt,
+      orbitRecords: domain.managedRecords.map((record) => record.type),
+    })),
+    deployTokenSet: app.deployTokenHash !== null,
+    registry: {
+      user: app.registryUser,
+      passwordSet: app.encryptedRegistryPassword !== null,
+    },
+    currentDeployment: currentDeployment
+      ? withDuration(currentDeployment)
+      : null,
+  };
+}
+
+export async function listDeployments(
+  db: DbOrTx,
+  workspaceId: string,
+  input: { appId: string; cursor?: string | null; limit: number },
+) {
+  const app = await getOwnedApp(db, workspaceId, input.appId);
+  let before: number | null = null;
+  if (input.cursor) {
+    const [cursor] = await db
+      .select({ number: Deployment.number })
+      .from(Deployment)
+      .where(
+        and(eq(Deployment.id, input.cursor), eq(Deployment.appId, app.id)),
+      );
+    before = cursor?.number ?? null;
+  }
+  const rows = await db
+    .select(deploymentSummary)
+    .from(Deployment)
+    .where(
+      and(
+        eq(Deployment.appId, app.id),
+        before === null ? undefined : lt(Deployment.number, before),
+      ),
+    )
+    .orderBy(desc(Deployment.number))
+    .limit(input.limit + 1);
+  const page = rows.slice(0, input.limit);
+  return {
+    items: page.map(withDuration),
+    nextCursor: rows.length > input.limit ? (page.at(-1)?.id ?? null) : null,
+  };
+}
+
+export async function getDeployment(
+  db: DbOrTx,
+  workspaceId: string,
+  id: string,
+) {
+  if (!z.uuid().safeParse(id).success) return null;
+  const [row] = await db
+    .select(deploymentSummary)
+    .from(Deployment)
+    .innerJoin(App, eq(App.id, Deployment.appId))
+    .where(and(eq(Deployment.id, id), eq(App.workspaceId, workspaceId)));
+  return row ? withDuration(row) : null;
+}
+
+export async function requireDeployment(
+  db: DbOrTx,
+  workspaceId: string,
+  id: string,
+) {
+  const found = await getDeployment(db, workspaceId, id);
+  if (!found) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "Deployment not found.",
+    });
+  }
+  return found;
+}
+
+export interface LogChunk {
+  position: number;
+  stream: (typeof DeploymentLog.$inferSelect)["stream"];
+  lines: string[];
+  createdAt: Date;
+}
+
+// Log chunks after a position, oldest first.
+export async function readDeploymentLogs(
+  db: DbOrTx,
+  deploymentId: string,
+  input: { after?: number; limit?: number } = {},
+): Promise<LogChunk[]> {
+  return db
+    .select({
+      position: DeploymentLog.position,
+      stream: DeploymentLog.stream,
+      lines: DeploymentLog.lines,
+      createdAt: DeploymentLog.createdAt,
+    })
+    .from(DeploymentLog)
+    .where(
+      and(
+        eq(DeploymentLog.deploymentId, deploymentId),
+        input.after === undefined
+          ? undefined
+          : gt(DeploymentLog.position, input.after),
+      ),
+    )
+    .orderBy(asc(DeploymentLog.position))
+    .limit(input.limit ?? 200);
+}
+
+// The last lines of a deployment's log, for agents. Logs never hold Orbit secrets:
+// the agent scrubs env values and tokens before it sends them.
+export async function tailDeploymentLogs(
+  db: DbOrTx,
+  workspaceId: string,
+  deploymentId: string,
+  lines: number,
+) {
+  const deployment = await requireDeployment(db, workspaceId, deploymentId);
+  const chunks = await db
+    .select({ stream: DeploymentLog.stream, lines: DeploymentLog.lines })
+    .from(DeploymentLog)
+    .where(eq(DeploymentLog.deploymentId, deployment.id))
+    .orderBy(desc(DeploymentLog.position))
+    .limit(Math.max(1, Math.ceil(lines / 10)) + 20);
+  const all = chunks
+    .reverse()
+    .flatMap((chunk) => chunk.lines.map((line) => `[${chunk.stream}] ${line}`));
+  return { deployment, lines: all.slice(-lines) };
+}
+
+const FINAL = new Set(["live", "failed", "cancelled", "superseded"]);
+
+// Existing log chunks, then new ones as the agent posts them, until the deployment finishes.
+export async function* watchDeploymentLogs(
+  db: DbOrTx,
+  args: {
+    workspaceId: string;
+    deploymentId: string;
+    after?: number;
+    signal?: AbortSignal;
+    clock?: Clock;
+    pollMs?: number;
+    maxWatchMs?: number;
+  },
+): AsyncGenerator<{ chunk: LogChunk | null; status: string }> {
+  const clock = args.clock ?? systemClock;
+  const deadline = clock.now() + (args.maxWatchMs ?? 60 * 60 * 1000);
+  let after = args.after;
+  let lastStatus: string | null = null;
+  while (!args.signal?.aborted) {
+    const deployment = await requireDeployment(
+      db,
+      args.workspaceId,
+      args.deploymentId,
+    );
+    const chunks = await readDeploymentLogs(db, deployment.id, {
+      after,
+      limit: 500,
+    });
+    for (const chunk of chunks) {
+      after = chunk.position;
+      yield { chunk, status: deployment.status };
+    }
+    if (deployment.status !== lastStatus) {
+      lastStatus = deployment.status;
+      yield { chunk: null, status: deployment.status };
+    }
+    if (chunks.length === 500) continue;
+    if (FINAL.has(deployment.status) || clock.now() >= deadline) return;
+    try {
+      await clock.sleep(args.pollMs ?? 1000, args.signal);
+    } catch {
+      return;
+    }
+  }
+}
+
+export async function listGitConnections(db: DbOrTx, workspaceId: string) {
+  return listConnections(db, workspaceId);
+}
+
+export async function getCiSnippets(
+  db: DbOrTx,
+  workspaceId: string,
+  appId: string,
+  baseUrl: string,
+) {
+  const app = await getOwnedApp(db, workspaceId, appId);
+  return {
+    deployTokenSet: app.deployTokenHash !== null,
+    snippets: ciSnippets({ name: app.name, branch: app.branch }, baseUrl),
+  };
+}
+
+// The apps on one server with their CPU and memory, and advice from 24 h of samples.
+export async function getServerAppsSummary(
+  db: DbOrTx,
+  workspace: WorkspaceRow,
+  serverId: string,
+  deps: AppDeps = defaultCloudDeps,
+  now = new Date(),
+) {
+  const server = await getResource(db, workspace.id, "server", serverId);
+  if (!server) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Server not found." });
+  }
+  const [profile] = await db
+    .select({
+      id: AppServer.id,
+      status: AppServer.status,
+      lastHeartbeatAt: AppServer.lastHeartbeatAt,
+      latestMetrics: AppServer.latestMetrics,
+    })
+    .from(AppServer)
+    .where(
+      and(
+        eq(AppServer.workspaceId, workspace.id),
+        eq(AppServer.serverResourceId, server.id),
+      ),
+    );
+  const apps = await listApps(db, workspace.id, { serverId: server.id });
+  if (!profile) {
+    return { appServer: false as const, apps, totals: null, advice: [] };
+  }
+  const samples = await db
+    .select({
+      at: AppServerMetricSample.at,
+      cpuPercent: AppServerMetricSample.cpuPercent,
+      memoryUsedBytes: AppServerMetricSample.memoryUsedBytes,
+      memoryTotalBytes: AppServerMetricSample.memoryTotalBytes,
+      apps: AppServerMetricSample.apps,
+    })
+    .from(AppServerMetricSample)
+    .where(
+      and(
+        eq(AppServerMetricSample.appServerId, profile.id),
+        gte(
+          AppServerMetricSample.at,
+          new Date(now.getTime() - 24 * 60 * 60 * 1000),
+        ),
+      ),
+    )
+    .orderBy(asc(AppServerMetricSample.at));
+  const options = await getCreateOptions(db, workspace, deps);
+  const location = server.data.location;
+  const current = server.data.serverType;
+  const priced = options.serverTypes.map((type) => ({
+    name: type.name,
+    cores: type.cores,
+    memoryGb: type.memoryGb,
+    group: type.group,
+    architecture: type.architecture,
+    locked: type.locked,
+    availableIn: type.availableIn,
+    monthlyCents:
+      type.prices.find((price) => price.location === location)?.monthlyCents ??
+      null,
+  }));
+  const currentPriced = priced.find((type) => type.name === current.name);
+  const candidates = priced.filter(
+    (type) =>
+      type.name !== current.name &&
+      type.group === currentPriced?.group &&
+      type.architecture === current.architecture &&
+      type.locked === null &&
+      type.availableIn.includes(location),
+  );
+  const result = adviseServer({
+    samples,
+    now,
+    current: {
+      name: current.name,
+      cores: current.cores,
+      memoryGb: current.memoryGb,
+      monthlyCents: currentPriced?.monthlyCents ?? null,
+    },
+    candidates,
+    apps: apps.map((app) => ({ slug: app.slug, name: app.name })),
+  });
+  return {
+    appServer: true as const,
+    agent: {
+      status: profile.status,
+      lastHeartbeatAt: profile.lastHeartbeatAt,
+    },
+    live: profile.latestMetrics
+      ? {
+          cpuPercent: profile.latestMetrics.cpuPercent,
+          memoryUsedBytes: profile.latestMetrics.memoryUsedBytes,
+          memoryTotalBytes: profile.latestMetrics.memoryTotalBytes,
+          diskUsedBytes: profile.latestMetrics.diskUsedBytes,
+          diskTotalBytes: profile.latestMetrics.diskTotalBytes,
+        }
+      : null,
+    apps: apps.map((app) => ({
+      ...app,
+      average: result.apps.find((entry) => entry.slug === app.slug) ?? null,
+    })),
+    totals: {
+      samples: result.samples,
+      cpuAvgPercent: result.cpuAvgPercent,
+      memoryAvgPercent: result.memoryAvgPercent,
+    },
+    advice: result.advice,
+  };
+}
