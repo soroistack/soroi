@@ -160,9 +160,40 @@ function deploymentOutcome(
     : null;
 }
 
+// The shared Postgres lives in features/app-databases. Loaded on use: it imports this feature's service.
+const appDatabases = () => import("~/features/app-databases/server/service");
+
 // Tests pass deps with a fake Hetzner and fake git providers. The registry uses the default.
 export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const load = () => loadAppDeps(deps);
+
+  async function planDatabase(
+    ctx: OperationContext,
+    input: z.output<typeof createAppInput>,
+    resolved: {
+      slug: string;
+      server: { id: string };
+      appServer: { id: string };
+    },
+  ) {
+    if (input.database !== "shared") return [];
+    const { loadDatabaseDeps, planSharedDatabase } = await appDatabases();
+    const planned = await planSharedDatabase(
+      ctx.db,
+      ctx.workspace.id,
+      {
+        appServerId: resolved.appServer.id,
+        serverResourceId: resolved.server.id,
+        appName: input.name,
+        appSlug: resolved.slug,
+        appId: null,
+        newAppMemoryMb: input.memoryMb,
+        live: false,
+      },
+      (await loadDatabaseDeps(deps)).storage,
+    );
+    return planned.effects.filter((line) => !line.startsWith("Free."));
+  }
 
   async function resolveCreate(
     ctx: OperationContext,
@@ -197,7 +228,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     name: "app.create",
     toolName: "create_app",
     description:
-      "Creates an app on an app server (a server launched with appServer true) and deploys it. Git source: pick a repo from a GitHub or GitLab connection; every push to the branch deploys, built from the repo's Dockerfile or by language detection (Node, PHP, Python, Go, static). Image source: your own CI pushes an image and calls the deploy hook. Many small apps can share one server. Free. Add a domain afterwards with app_add_domain and env vars with set_app_env.",
+      "Creates an app on an app server (a server launched with appServer true) and deploys it. Git source: pick a repo from a GitHub or GitLab connection; every push to the branch deploys, built from the repo's Dockerfile or by language detection (Node, PHP, Python, Go, static). Image source: your own CI pushes an image and calls the deploy hook. Many small apps can share one server. Free. If the app needs Postgres there are two options: database \"shared\" (recommended for small apps: free, its own database on the server's shared Postgres, backed up, DATABASE_URL set before the first deploy), or a dedicated database server (paid, for big or busy databases: create_database, then set DATABASE_URL with set_app_env). Add a domain afterwards with app_add_domain and env vars with set_app_env.",
     input: createAppInput,
     plan: async (ctx, input) => {
       const resolved = await resolveCreate(ctx, input);
@@ -218,6 +249,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                 "Deploy images your CI pushes, through Orbit's deploy hook with the app's deploy token",
               ]),
           limitsLine(input),
+          ...(await planDatabase(ctx, input, resolved)),
           ...(input.deployNow
             ? git
               ? [`Deploy the head of ${git.branch} now`]
@@ -270,6 +302,22 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         await installGitlabHook(db, app, loaded);
       }
 
+      // The database env is in place before the first deploy reads it.
+      let database = null;
+      if (input.database === "shared") {
+        const { attachSharedDatabase, loadDatabaseDeps } = await appDatabases();
+        database = await attachSharedDatabase(
+          {
+            db,
+            workspaceId: workspace.id,
+            actor: ctx.actor,
+            planId: ctx.planId,
+          },
+          app,
+          { ...(await loadDatabaseDeps(deps)), apps: loaded },
+        );
+      }
+
       let first = null;
       if (input.deployNow) {
         if (git && repo) {
@@ -313,6 +361,13 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         slug: app.slug,
         serverId: resolved.server.id,
         deployment: first,
+        database: database
+          ? {
+              databaseId: database.databaseId,
+              database: database.database,
+              revealId: database.revealId,
+            }
+          : null,
       };
     },
   });
@@ -933,6 +988,11 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     input: appIdInput,
     plan: async ({ db, workspace }, input) => {
       const app = await ownedApp(db, workspace.id, input.appId);
+      if (await (await appDatabases()).hasSharedDatabase(db, app.id)) {
+        throw refuse(
+          `App "${app.name}" has a database on the server's shared Postgres. Remove it first with remove_app_database (its data is deleted), then delete the app.`,
+        );
+      }
       const domains = await db
         .select({
           domain: AppDomain.domain,

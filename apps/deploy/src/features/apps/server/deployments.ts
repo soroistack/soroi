@@ -137,7 +137,7 @@ async function buildCommand(
 ): Promise<QueuedHostCommand> {
   const env = await readEnv(db, app.id, box);
   env.PORT ??= String(app.port);
-  if (deployment.trigger === "rollback") {
+  if (deployment.trigger === "rollback" || deployment.trigger === "restart") {
     if (!deployment.image) throw new Error("A rollback needs an image.");
     return {
       type: "rollbackApp",
@@ -325,6 +325,46 @@ export async function queueDeployment(
         : [deployment, ...changed],
     };
   });
+}
+
+// Runs the live image again with the app's current env, e.g. after Orbit changed its database
+// password. No build. Null when nothing is live yet: the first deploy reads the env anyway.
+export async function queueEnvRestart(
+  db: DbOrTx,
+  input: { appId: string; userId: string | null; planId?: string },
+  deps: { box: SecretBox; now: Date },
+) {
+  const [live] = await db
+    .select({
+      sourceKind: Deployment.sourceKind,
+      branch: Deployment.branch,
+      commitSha: Deployment.commitSha,
+      commitMessage: Deployment.commitMessage,
+      commitAuthor: Deployment.commitAuthor,
+      image: Deployment.image,
+      sourceImage: Deployment.sourceImage,
+    })
+    .from(App)
+    .innerJoin(Deployment, eq(Deployment.id, App.currentDeploymentId))
+    .where(and(eq(App.id, input.appId), isNull(App.deletedAt)));
+  if (!live?.image) return null;
+  return queueDeployment(
+    db,
+    {
+      appId: input.appId,
+      trigger: "restart",
+      sourceKind: live.sourceKind,
+      branch: live.branch,
+      commitSha: live.commitSha,
+      commitMessage: live.commitMessage,
+      commitAuthor: live.commitAuthor,
+      image: live.image,
+      sourceImage: live.sourceImage,
+      userId: input.userId,
+      planId: input.planId,
+    },
+    deps,
+  );
 }
 
 export interface DeployResult {

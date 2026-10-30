@@ -2,6 +2,7 @@ import type { DeploymentTrigger } from "~/features/apps/apps";
 import {
   GitCommitHorizontal,
   MousePointerClick,
+  RotateCw,
   Undo2,
   Workflow,
 } from "lucide-react";
@@ -13,6 +14,7 @@ const ICONS = {
   manual: MousePointerClick,
   ci: Workflow,
   rollback: Undo2,
+  restart: RotateCw,
 } as const;
 
 export function DeployTriggerIcon({

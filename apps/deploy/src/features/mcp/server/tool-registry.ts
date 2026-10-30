@@ -2,6 +2,7 @@ import type { McpTool } from "~/features/mcp/server/define-mcp-tool";
 import type { McpScope } from "~/features/operations/operations";
 import type { OperationDefinition } from "~/features/operations/server/define-operation";
 import type { OperationRegistry } from "~/features/operations/server/registry";
+import { appDatabaseTools } from "~/features/app-databases/server/mcp-tools";
 import { appTools } from "~/features/apps/server/mcp-tools";
 import { certificateTools } from "~/features/certificates/server/mcp-tools";
 import { databaseTools } from "~/features/databases/server/mcp-tools";
@@ -37,6 +38,7 @@ export const registeredTools: McpTool[] = [
   ...certificateTools,
   ...storageBoxTools,
   ...appTools,
+  ...appDatabaseTools,
 ];
 
 // "workspace.rename" becomes "workspace_rename".

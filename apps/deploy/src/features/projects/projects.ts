@@ -29,6 +29,14 @@ export const STORAGE_SIZES_GB = [20, 50, 100, 250, 500] as const;
 
 export const DEFAULT_LOCATION = "fsn1";
 
+// shared: a database on the new server's shared Postgres. dedicated: a managed database server.
+export const PROJECT_DATABASE_CHOICES = [
+  "none",
+  "shared",
+  "dedicated",
+] as const;
+export type ProjectDatabase = (typeof PROJECT_DATABASE_CHOICES)[number];
+
 // Room for the "-db" and "-data" suffixes of the database and the disk.
 const MAX_PROJECT_NAME_LENGTH = 30;
 
@@ -54,10 +62,14 @@ export const setupProjectInput = z.object({
       "Location code. Pick the one nearest to the app's users, e.g. fsn1 (Germany), hel1 (Finland), ash (US east), sin (Singapore).",
     ),
   database: z
-    .boolean()
-    .default(false)
+    .union([z.enum(PROJECT_DATABASE_CHOICES), z.boolean()])
+    .default("none")
+    // true and false come from before the shared option. true meant a dedicated database.
+    .transform((value): ProjectDatabase =>
+      value === true ? "dedicated" : value === false ? "none" : value,
+    )
     .describe(
-      "Add a managed Postgres database (small preset) in the same private network as the server.",
+      'Postgres for the project. "shared" (recommended for small apps): free, the app gets its own database on a Postgres that runs on the new server, backed up with point-in-time restore, DATABASE_URL set before the first deploy; needs app. "dedicated": a managed Postgres server (small preset, paid) in a private network with the server. "none": no database. true means "dedicated", false "none".',
     ),
   domain: zoneNameSchema
     .optional()

@@ -191,7 +191,13 @@ export async function claimCommands(
 // The claim without opening the payload. Host commands open their payload in features/apps.
 export async function claimCommandRows(
   db: DbOrTx,
-  input: { target: CommandTarget; running: string[]; now: Date },
+  input: {
+    target: CommandTarget;
+    running: string[];
+    now: Date;
+    // Command types the agent cannot run yet. They stay pending.
+    skipTypes?: readonly string[];
+  },
 ): Promise<{ id: string; payload: Record<string, unknown> }[]> {
   const staleBefore = new Date(input.now.getTime() - RESEND_AFTER_MS);
   const notRunning =
@@ -226,6 +232,12 @@ export async function claimCommandRows(
         and(
           targetFilter(input.target),
           or(eq(AgentCommand.status, "pending"), lost),
+          input.skipTypes && input.skipTypes.length > 0
+            ? notInArray(
+                AgentCommand.type,
+                input.skipTypes as (typeof AgentCommand.$inferSelect)["type"][],
+              )
+            : undefined,
         ),
       )
       .orderBy(asc(AgentCommand.createdAt), asc(AgentCommand.id))

@@ -15,6 +15,12 @@ import {
 import { deployApp, rollbackApp } from "./deploy";
 import { createHostMetricsCollector } from "./host-metrics";
 import { createLock } from "./host-state";
+import {
+  createPostgresAgent,
+  isPostgresCommand,
+  isPostgresCommandType,
+  postgresLaneOf,
+} from "./postgres/postgres-agent";
 
 const HOST_COMMAND_TYPES: readonly string[] = hostCommandSchema.options.map(
   (option) => option.shape.type.value,
@@ -28,7 +34,9 @@ export function isHostCommand(command: {
 
 // Builds and container swaps share one lane, so a small server runs one build at a time.
 // Route changes, restarts and stops use the other lane and never wait for a build.
+// Shared Postgres commands: see postgresLaneOf.
 export function hostLaneOf(command: { type: string }) {
+  if (isPostgresCommandType(command.type)) return postgresLaneOf(command);
   return command.type === "deployApp" ||
     command.type === "rollbackApp" ||
     command.type === "pruneImages"
@@ -48,9 +56,21 @@ function slugOf(value: string) {
 
 export function createHostAgent(ctx: HostContext) {
   const runtime: HostRuntime = { ctx, lock: createLock() };
+  const collectHost = createHostMetricsCollector(runtime);
+  const postgres = createPostgresAgent(ctx);
   return {
-    collect: createHostMetricsCollector(runtime),
+    async collect() {
+      const metrics = await collectHost();
+      const block = await postgres.collect().catch((error: unknown) => {
+        ctx.log(
+          `Could not read Postgres metrics: ${error instanceof Error ? error.message : "error"}`,
+        );
+        return undefined;
+      });
+      return block ? { ...metrics, postgres: block } : metrics;
+    },
     async execute(command: HostCommand): Promise<HostCommandOutput> {
+      if (isPostgresCommand(command)) return postgres.execute(command);
       switch (command.type) {
         case "deployApp":
           return deployApp(runtime, command);

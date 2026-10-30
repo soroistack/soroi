@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { addDomainInput, createAppInput } from "~/features/apps/apps";
+import { addDatabaseInput } from "~/features/app-databases/app-databases";
+import {
+  addDomainInput,
+  createAppInput,
+  deployAppInput,
+} from "~/features/apps/apps";
 import { createDatabaseInput } from "~/features/databases/databases";
 import { createZoneInput, setRecordInput } from "~/features/dns/dns";
 import { purchaseDomainInput } from "~/features/domains/domains";
@@ -19,6 +24,8 @@ const SCHEMAS = {
   "dns_record.set": setRecordInput,
   "app.create": createAppInput,
   "app.add_domain": addDomainInput,
+  "app.add_database": addDatabaseInput,
+  "app.deploy": deployAppInput,
   "domain.purchase": purchaseDomainInput,
 } as const;
 
@@ -198,5 +205,84 @@ describe("project setup steps", () => {
     expect(draft.steps[0]?.input).toMatchObject({ networkId: NETWORK_ID });
     expect(draft.steps[0]?.placeholder).toBeUndefined();
     expect(draft.steps[1]?.input).toMatchObject({ networkId: NETWORK_ID });
+  });
+
+  it("puts a shared database between the app and its first deploy, without a network", () => {
+    const draft = buildSetupSteps(
+      parse({
+        name: "pilot-shop",
+        database: "shared",
+        domain: "pilot-shop.com",
+        app: { connectionId: CONNECTION_ID, repo: "acme/shop" },
+      }),
+      { ...facts, network: null },
+    );
+    expect(draft.steps.map((step) => step.key)).toEqual([
+      "server",
+      "app",
+      "app_database",
+      "deploy",
+      "domain",
+      "app_domain",
+      "app_www",
+    ]);
+    expect(checkStepOrder(draft.steps)).toEqual({ ok: true });
+    const byKey = new Map(draft.steps.map((step) => [step.key, step]));
+    expect(byKey.get("server")?.input).not.toHaveProperty("networkId");
+    // The deploy waits for DATABASE_URL: the app step does not deploy on its own.
+    expect(byKey.get("app")?.input).toMatchObject({ deployNow: false });
+    expect(byKey.get("app_database")).toMatchObject({
+      operation: "app.add_database",
+      input: { appId: { $ref: "app.result.id" } },
+    });
+    expect(byKey.get("deploy")).toMatchObject({
+      operation: "app.deploy",
+      input: { appId: { $ref: "app.result.id" } },
+    });
+    for (const step of draft.steps) {
+      const resolved = resolveRefs(step.input, RESULTS);
+      if (!resolved.ok) throw new Error(resolved.message);
+      const schema = SCHEMAS[step.operation as keyof typeof SCHEMAS];
+      expect(schema.safeParse(resolved.value).success, step.key).toBe(true);
+    }
+    // Placeholders without a stand-in input must be free and safe: no input, plain lines.
+    expect(byKey.get("app_database")?.placeholder?.input).toBeUndefined();
+    expect(byKey.get("app_database")?.placeholder?.effects.join(" ")).toMatch(
+      /DATABASE_URL/,
+    );
+  });
+
+  it("keeps the old boolean: true is a dedicated database, false none", () => {
+    expect(parse({ name: "shop", database: true }).database).toBe("dedicated");
+    expect(parse({ name: "shop", database: false }).database).toBe("none");
+    expect(parse({ name: "shop" }).database).toBe("none");
+    expect(parse({ name: "shop", database: "shared" }).database).toBe("shared");
+    expect(
+      setupProjectInput.safeParse({ name: "shop", database: "yes" }).success,
+    ).toBe(false);
+    // Stored inputs are parsed again before execute.
+    expect(parse(parse({ name: "shop", database: true })).database).toBe(
+      "dedicated",
+    );
+  });
+
+  it("deploys at once when the database is dedicated", () => {
+    const draft = buildSetupSteps(
+      parse({
+        name: "shop",
+        database: "dedicated",
+        app: { connectionId: CONNECTION_ID, repo: "acme/shop" },
+      }),
+      {
+        ...facts,
+        network: { kind: "existing", id: NETWORK_ID, name: "default" },
+      },
+    );
+    expect(draft.steps.map((step) => step.key)).toEqual([
+      "server",
+      "database",
+      "app",
+    ]);
+    expect(draft.steps[2]?.input).toMatchObject({ deployNow: true });
   });
 });

@@ -11,10 +11,12 @@ import type {
   PollRequest,
   PollResponse,
 } from "~/features/databases/agent-protocol";
+import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 import { SETUP_STATE_PATH } from "~/features/databases/engines/postgres/cloud-init";
 
 import type { AgentContext } from "./agent-context";
 import type { OrbitClient } from "./orbit-client";
+import { postgresSecrets } from "./host/postgres/postgres-agent";
 import { redactText } from "./run-process";
 import { AGENT_VERSION } from "./version";
 
@@ -91,6 +93,10 @@ function secretsOf(command: AnyCommand): string[] {
     case "restore":
     case "testRestore":
       return [command.sourceRepoConfig];
+    case "ensurePostgres":
+    case "createAppDatabase":
+    case "rotateAppDatabasePassword":
+      return postgresSecrets(command);
     default:
       return [];
   }
@@ -182,6 +188,7 @@ export async function pollOnce(
     ...(deps.collectHost
       ? {
           hostMetrics: done ? await deps.collectHost().catch(() => null) : null,
+          hostProtocol: HOST_PROTOCOL_VERSION,
         }
       : {}),
     running: state.queue.running(),

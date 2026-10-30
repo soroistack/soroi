@@ -13,7 +13,7 @@ import { CopyButton } from "~/ui/CopyButton";
 
 // What the project made and the first thing to do with each part.
 export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
-  const { server, database, domain, storage, app } = outcome;
+  const { server, database, sharedDatabase, domain, storage, app } = outcome;
   return (
     <div className="flex flex-col gap-4">
       {server ? (
@@ -44,6 +44,30 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               The IP address shows on the server page in a moment.
             </p>
           )}
+        </section>
+      ) : null}
+
+      {sharedDatabase && app ? (
+        <section className="bg-raised/40 border-line rounded-control flex flex-col gap-3 border p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
+              <Database className="text-ion size-4" />
+              Database {sharedDatabase.name} on the server
+            </h3>
+            <Link
+              to="/apps/$appId"
+              params={{ appId: app.id }}
+              search={{ tab: "database" }}
+              className={buttonVariants({ size: "sm", variant: "ghost" })}
+            >
+              Open
+              <ArrowRight />
+            </Link>
+          </div>
+          <p className="text-fg-muted text-sm">
+            The app already has DATABASE_URL. The password shows once, on the
+            app's Database tab.
+          </p>
         </section>
       ) : null}
 

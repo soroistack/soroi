@@ -6,10 +6,12 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Database, Rocket } from "lucide-react";
+import { PostgresChoice } from "~/features/app-databases/components/PostgresChoice";
 import {
   NEW_SERVER,
+  postgresPlanOf,
   toCreateAppInput,
   toProjectInput,
   validateNewApp,
@@ -110,10 +112,10 @@ export function NewApp({ initial }: { initial: NewAppState }) {
   const shown = showErrors ? errors : {};
   const valid = Object.keys(errors).length === 0;
   const databaseCents = location?.database?.monthlyCents ?? null;
-  const monthlyCents = newServer
-    ? (smallServer?.monthlyCents ?? 0) +
-      (state.postgres ? (databaseCents ?? 0) : 0)
-    : 0;
+  const postgresPlan = postgresPlanOf(state, databaseCents);
+  const monthlyCents =
+    (newServer ? (smallServer?.monthlyCents ?? 0) : 0) +
+    postgresPlan.monthlyCents;
 
   async function review() {
     setShowErrors(true);
@@ -181,9 +183,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
     newServer
       ? "Launch a small app server with Docker, HTTPS and daily backups"
       : `Run it on ${chosenServer?.name ?? "your server"}, next to its other apps`,
-    ...(newServer && state.postgres
-      ? ["Create a Postgres database next to it"]
-      : []),
+    ...(postgresPlan.step ? [postgresPlan.step] : []),
     ...(state.domain.trim()
       ? [`Serve it on https://${state.domain.trim()} with automatic HTTPS`]
       : []),
@@ -292,40 +292,44 @@ export function NewApp({ initial }: { initial: NewAppState }) {
           />
         </Field>
 
-        <div className="border-line flex items-start gap-3 border-t pt-5">
-          <Switch
-            checked={newServer && state.postgres}
-            disabled={!newServer || databaseCents === null}
-            onCheckedChange={(postgres) => set({ postgres })}
-            aria-label="Needs Postgres"
-            className="mt-0.5"
-          />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-fg flex items-center gap-2 text-sm font-medium">
-              <Database aria-hidden className="text-fg-subtle size-4" />
-              Needs Postgres
-              {newServer && databaseCents !== null ? (
-                <span className="text-fg-muted font-mono text-xs">
-                  {formatCents(databaseCents)}/mo
-                </span>
-              ) : null}
-            </span>
-            <span className="text-fg-muted text-[0.8125rem]">
-              {newServer ? (
-                "A managed Postgres database with backups, reachable only from the new server."
-              ) : (
-                <>
-                  Orbit cannot attach a database to an app on an existing server
-                  yet. Create one in{" "}
-                  <Link to="/databases" className="text-fg underline">
-                    Databases
-                  </Link>
-                  , then add <code className="font-mono">DATABASE_URL</code> in
-                  the app's Environment tab.
-                </>
-              )}
-            </span>
+        <div className="border-line flex flex-col gap-3 border-t pt-5">
+          <div className="flex items-start gap-3">
+            <Switch
+              checked={state.postgres}
+              onCheckedChange={(postgres) => set({ postgres })}
+              aria-label="Needs Postgres"
+              className="mt-0.5"
+            />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-fg flex items-center gap-2 text-sm font-medium">
+                <Database aria-hidden className="text-fg-subtle size-4" />
+                Needs Postgres
+              </span>
+              <span className="text-fg-muted text-[0.8125rem]">
+                Orbit sets DATABASE_URL before the first deploy.
+              </span>
+            </div>
           </div>
+          {state.postgres ? (
+            <div className="pl-13">
+              <PostgresChoice
+                id="new-app-postgres"
+                value={state.postgresKind}
+                onChange={(postgresKind) => set({ postgresKind })}
+                dedicatedCents={databaseCents}
+                dedicatedNote={
+                  newServer
+                    ? undefined
+                    : "A dedicated database comes with a new server. For one on its own, create it in Databases and set DATABASE_URL in the app's Environment tab."
+                }
+              />
+              {shown.postgres ? (
+                <p className="text-danger mt-2 text-[0.8125rem]">
+                  {shown.postgres}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </GlassPanel>
 
@@ -336,7 +340,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
             {monthlyCents === 0 ? "Free" : formatCents(monthlyCents)}
           </span>
           <span className="text-fg-subtle text-xs">
-            {newServer
+            {monthlyCents > 0
               ? "Excl. VAT. Billed by the hour, capped at this price."
               : "Apps share the server you already pay for."}
           </span>

@@ -1,6 +1,7 @@
 import type { DatabaseListRow } from "~/features/databases/database-types";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Database } from "lucide-react";
+import { SharedPostgresList } from "~/features/app-databases/components/SharedPostgresList";
 import { formatCents } from "~/features/billing/format-money";
 import { CreateDatabaseDialog } from "~/features/databases/components/CreateDatabaseDialog";
 import {
@@ -83,25 +84,29 @@ export function DatabaseList() {
   const { data: databases } = useSuspenseQuery(
     trpc.databases.list.queryOptions(),
   );
+  const { data: shared } = useSuspenseQuery(
+    trpc.appDatabases.list.queryOptions(),
+  );
+  const total = databases.length + shared.length;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Databases"
         description="Managed Postgres with daily backups and restore to any minute. Orbit runs the server for you."
-        meta={`${databases.length} ${databases.length === 1 ? "database" : "databases"}`}
-        actions={databases.length > 0 ? <CreateDatabaseDialog /> : undefined}
+        meta={`${total} ${total === 1 ? "database" : "databases"}`}
+        actions={total > 0 ? <CreateDatabaseDialog /> : undefined}
       />
-      {databases.length === 0 ? (
+      {total === 0 ? (
         <GlassPanel brackets>
           <EmptyState
             icon={Database}
             title="No databases yet"
-            description="Create a Postgres database in about five minutes. Backups are on from the start"
+            description="Create a Postgres database in about five minutes. Backups are on from the start. Small apps can get a free one on their server from the app's Database tab"
             action={<CreateDatabaseDialog />}
           />
         </GlassPanel>
-      ) : (
+      ) : databases.length === 0 ? null : (
         <DataTable
           caption="Databases"
           columns={columns}
@@ -114,6 +119,7 @@ export function DatabaseList() {
           initialSorting={[{ id: "name", desc: false }]}
         />
       )}
+      <SharedPostgresList />
     </div>
   );
 }

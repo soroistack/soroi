@@ -1,0 +1,409 @@
+import type { PostgresBackupRepo } from "~/features/apps/host-protocol";
+import type { AppRow, LoadedAppDeps } from "~/features/apps/server/service";
+import type { SecretBox } from "~/features/databases/server/agent-commands";
+import type { BackupStorageConfig } from "~/features/databases/server/service";
+import type { Actor } from "~/features/operations/operations";
+import type { DbOrTx } from "~/platform/db";
+import { TRPCError } from "@trpc/server";
+import { and, eq, inArray, ne } from "drizzle-orm";
+import {
+  databaseEnv,
+  databaseNameFor,
+  DATABASE_ENV_KEYS,
+  defaultPostgresMemoryMb,
+  formatMb,
+  postgresHeadroom,
+  SHARED_BACKUP_RETENTION_DAYS,
+  SHARED_POSTGRES_VERSION,
+} from "~/features/app-databases/app-databases";
+import {
+  POSTGRES_CONTAINER,
+  SHARED_POSTGRES_PORT,
+} from "~/features/app-databases/engine/shared-postgres";
+import {
+  AppDatabase,
+  AppDatabaseReveal,
+  AppPostgres,
+} from "~/features/app-databases/server/schema";
+import {
+  appServerMemory,
+  listEnvKeys,
+  queueEnvRestart,
+  queueHostCommand,
+  setEnvValues,
+} from "~/features/apps/server/service";
+import { getResource } from "~/features/cloud-resources/server/service";
+import { generatePassword } from "~/features/databases/engines/postgres/scram";
+
+export type InstanceRow = typeof AppPostgres.$inferSelect;
+export type AppDatabaseRow = typeof AppDatabase.$inferSelect;
+
+// Tests pass their own box, clock and backup storage. Production loads them from the env on use.
+export interface AppDatabaseDeps {
+  secretBox?: () => Promise<SecretBox>;
+  backupStorage?: () => Promise<BackupStorageConfig>;
+  now?: () => Date;
+}
+
+export interface LoadedDatabaseDeps {
+  box: SecretBox;
+  storage: BackupStorageConfig;
+  now: () => Date;
+}
+
+export async function loadDatabaseDeps(
+  deps: AppDatabaseDeps,
+): Promise<LoadedDatabaseDeps> {
+  const databases = () => import("~/features/databases/server/service");
+  const { defaultSecretBox } =
+    await import("~/features/databases/server/agent-commands");
+  return {
+    box: await (deps.secretBox ?? defaultSecretBox)(),
+    storage: await (
+      deps.backupStorage ??
+      (async () => (await databases()).backupStorageFromEnv())
+    )(),
+    now: deps.now ?? (() => new Date()),
+  };
+}
+
+export const REVEAL_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function refuse(message: string) {
+  return new TRPCError({ code: "PRECONDITION_FAILED", message });
+}
+
+export function userOf(actor: Actor) {
+  return actor.type === "system" ? null : actor.userId;
+}
+
+export async function findInstance(db: DbOrTx, appServerId: string) {
+  const [row] = await db
+    .select()
+    .from(AppPostgres)
+    .where(eq(AppPostgres.appServerId, appServerId));
+  return row ?? null;
+}
+
+export async function liveDatabases(db: DbOrTx, instanceId: string) {
+  return db
+    .select()
+    .from(AppDatabase)
+    .where(
+      and(
+        eq(AppDatabase.instanceId, instanceId),
+        ne(AppDatabase.status, "deleted"),
+      ),
+    );
+}
+
+// The app's own database and its copies, while they exist.
+export async function databasesOfApp(db: DbOrTx, appId: string) {
+  return db
+    .select()
+    .from(AppDatabase)
+    .where(
+      and(
+        eq(AppDatabase.appId, appId),
+        inArray(AppDatabase.status, [
+          "creating",
+          "ready",
+          "failed",
+          "deleting",
+        ]),
+      ),
+    );
+}
+
+export async function ownDatabaseOf(db: DbOrTx, appId: string) {
+  const rows = await databasesOfApp(db, appId);
+  return rows.find((row) => row.kind === "app") ?? null;
+}
+
+async function serverOf(db: DbOrTx, workspaceId: string, resourceId: string) {
+  const server = await getResource(db, workspaceId, "server", resourceId);
+  if (!server) throw refuse("The app's server is gone.");
+  return server;
+}
+
+function backupBucketOf(storage: BackupStorageConfig, location: string) {
+  if (!storage.accessKey || !storage.secretKey) return null;
+  return storage.buckets[location] ?? null;
+}
+
+export interface SharedTarget {
+  appServerId: string;
+  serverResourceId: string;
+  appName: string;
+  appSlug: string;
+  // Null while app.create plans: the app does not exist yet.
+  appId: string | null;
+  // A new app's memory limit. It counts toward the headroom like the others.
+  newAppMemoryMb: number | null;
+  // True when the app runs now: it restarts to get the env.
+  live: boolean;
+}
+
+// Checks that a shared database fits and returns the plan lines. Starts no container.
+export async function planSharedDatabase(
+  db: DbOrTx,
+  workspaceId: string,
+  target: SharedTarget,
+  storage: BackupStorageConfig,
+) {
+  const server = await serverOf(db, workspaceId, target.serverResourceId);
+  const instance = await findInstance(db, target.appServerId);
+  if (target.appId && (await ownDatabaseOf(db, target.appId))) {
+    throw refuse(`App "${target.appName}" already has a database.`);
+  }
+  const serverMb = Math.round(server.data.serverType.memoryGb * 1024);
+  const apps = await appServerMemory(db, target.appServerId);
+  const headroom = postgresHeadroom({
+    serverMemoryMb: serverMb,
+    apps: [
+      ...apps,
+      ...(target.newAppMemoryMb === null
+        ? []
+        : [{ memoryLimitMb: target.newAppMemoryMb, usedMb: null }]),
+    ],
+    postgresMb: instance?.memoryMb ?? defaultPostgresMemoryMb(serverMb),
+  });
+  if (!instance && !headroom.fits) {
+    throw refuse(
+      `Server "${server.name}" has ${formatMb(headroom.totalMb)} of memory. Its apps use ${formatMb(headroom.appsMb)}, the system keeps ${formatMb(headroom.systemMb)}, and Postgres needs ${formatMb(headroom.postgresMb)}. Resize the server, move an app to another server, or pick a dedicated database.`,
+    );
+  }
+  const names = new Set(
+    instance
+      ? (await liveDatabases(db, instance.id)).map((row) => row.name)
+      : [],
+  );
+  const name = databaseNameFor(target.appSlug, names);
+  const envKeys = target.appId
+    ? new Set((await listEnvKeys(db, target.appId)).map((row) => row.key))
+    : new Set<string>();
+  const replaced = DATABASE_ENV_KEYS.filter((key) => envKeys.has(key));
+  const bucket = backupBucketOf(storage, server.data.location);
+  const effects = [
+    ...(instance
+      ? instance.status === "failed"
+        ? [
+            `Start the shared Postgres on server "${server.name}" again. It failed before: ${instance.statusMessage ?? "unknown error"}`,
+          ]
+        : [
+            `Use the shared Postgres ${instance.version} on server "${server.name}"`,
+          ]
+      : [
+          `Start Postgres ${SHARED_POSTGRES_VERSION} on server "${server.name}", shared by its apps, with at most ${formatMb(headroom.postgresMb)} of memory (${formatMb(Math.max(0, headroom.freeMb))} stays free)`,
+        ]),
+    `Create database "${name}" and role "${name}". The role owns only this database and cannot open the others`,
+    `Set ${DATABASE_ENV_KEYS.join(", ")} for app "${target.appName}". Orbit stores the password encrypted and shows it once on the app page`,
+    ...(replaced.length > 0
+      ? [`Replace the app's current ${replaced.join(", ")}`]
+      : []),
+    "Only apps on this server can connect. No port opens to the internet",
+    bucket
+      ? `Back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days`
+      : `No backups: Orbit has no backup storage in ${server.data.location} yet`,
+    target.live
+      ? `Restart app "${target.appName}" with its current version, so it gets the database`
+      : "The app's first deploy gets the database",
+    "Free. It runs on the server you already pay for",
+  ];
+  return { server, instance, name, headroom, bucket, effects };
+}
+
+export function backupRepoOf(
+  instance: InstanceRow,
+  loaded: { box: SecretBox; storage: BackupStorageConfig },
+): PostgresBackupRepo | null {
+  if (!instance.backupBucket || !instance.backupLocation) return null;
+  const template = loaded.storage.endpointTemplate;
+  if (!/^[a-z0-9-]+$/.test(instance.backupLocation)) return null;
+  const url = new URL(
+    template.replaceAll("{location}", instance.backupLocation),
+  );
+  return {
+    endpointHost: url.hostname,
+    endpointPort: url.port === "" ? null : Number(url.port),
+    uriStyle: loaded.storage.uriStyle,
+    verifyTls: loaded.storage.verifyTls ?? true,
+    region: instance.backupLocation,
+    bucket: instance.backupBucket,
+    path: instance.backupRepoPath,
+    accessKey: loaded.storage.accessKey,
+    secretKey: loaded.storage.secretKey,
+    cipherPass: loaded.box.decrypt(instance.encryptedBackupCipherPass),
+    retentionDays: instance.backupRetentionDays,
+  };
+}
+
+// Queues ensurePostgres. The backup keys and cipher pass are sealed in the queue.
+export async function queueEnsure(
+  db: DbOrTx,
+  instance: InstanceRow,
+  loaded: LoadedDatabaseDeps,
+  planId?: string,
+) {
+  await queueHostCommand(
+    db,
+    {
+      appServerId: instance.appServerId,
+      command: {
+        type: "ensurePostgres",
+        instanceId: instance.id,
+        version: instance.version as "16" | "17",
+        memoryMb: instance.memoryMb,
+        backup: backupRepoOf(instance, loaded),
+      },
+      planId,
+    },
+    loaded.box,
+  );
+}
+
+export async function createReveal(
+  db: DbOrTx,
+  input: {
+    database: AppDatabaseRow;
+    actor: Actor;
+    password: string;
+    now: Date;
+  },
+  box: SecretBox,
+) {
+  const [row] = await db
+    .insert(AppDatabaseReveal)
+    .values({
+      appDatabaseId: input.database.id,
+      workspaceId: input.database.workspaceId,
+      userId: userOf(input.actor),
+      encryptedPassword: box.encrypt(input.password),
+      expiresAt: new Date(input.now.getTime() + REVEAL_TTL_MS),
+    })
+    .returning({ id: AppDatabaseReveal.id });
+  if (!row) throw new Error("Reveal insert returned no row.");
+  return row.id;
+}
+
+// Starts the shared Postgres when the server has none, creates the app's database and role,
+// and writes the connection env. The password exists in plain text only in this call.
+export async function attachSharedDatabase(
+  ctx: {
+    db: DbOrTx;
+    workspaceId: string;
+    actor: Actor;
+    planId?: string;
+  },
+  app: AppRow,
+  loaded: LoadedDatabaseDeps & { apps: LoadedAppDeps },
+) {
+  if (!app.appServerId || !app.serverResourceId) {
+    throw refuse(`App "${app.name}" has no server.`);
+  }
+  const { db } = ctx;
+  const planned = await planSharedDatabase(
+    db,
+    ctx.workspaceId,
+    {
+      appServerId: app.appServerId,
+      serverResourceId: app.serverResourceId,
+      appName: app.name,
+      appSlug: app.slug,
+      appId: app.id,
+      newAppMemoryMb: null,
+      live: app.currentDeploymentId !== null,
+    },
+    loaded.storage,
+  );
+  const now = loaded.now();
+  let instance = planned.instance;
+  if (!instance) {
+    const [inserted] = await db
+      .insert(AppPostgres)
+      .values({
+        workspaceId: ctx.workspaceId,
+        appServerId: app.appServerId,
+        serverResourceId: app.serverResourceId,
+        version: SHARED_POSTGRES_VERSION,
+        memoryMb: planned.headroom.postgresMb,
+        status: "provisioning",
+        encryptedBackupCipherPass: loaded.box.encrypt(generatePassword()),
+        backupBucket: planned.bucket,
+        backupLocation: planned.bucket ? planned.server.data.location : null,
+        backupRepoPath: `/${app.appServerId}/postgres`,
+        backupRetentionDays: SHARED_BACKUP_RETENTION_DAYS,
+      })
+      .returning();
+    if (!inserted) throw new Error("Postgres insert returned no row.");
+    instance = inserted;
+    await queueEnsure(db, instance, loaded, ctx.planId);
+  } else if (instance.status === "failed") {
+    const [again] = await db
+      .update(AppPostgres)
+      .set({ status: "provisioning", statusMessage: null })
+      .where(eq(AppPostgres.id, instance.id))
+      .returning();
+    instance = again ?? instance;
+    await queueEnsure(db, instance, loaded, ctx.planId);
+  }
+
+  const password = generatePassword();
+  const [database] = await db
+    .insert(AppDatabase)
+    .values({
+      workspaceId: ctx.workspaceId,
+      instanceId: instance.id,
+      appId: app.id,
+      kind: "app",
+      name: planned.name,
+      role: planned.name,
+      encryptedPassword: loaded.box.encrypt(password),
+      status: "creating",
+    })
+    .returning();
+  if (!database) throw new Error("Database insert returned no row.");
+  await queueHostCommand(
+    db,
+    {
+      appServerId: app.appServerId,
+      command: {
+        type: "createAppDatabase",
+        databaseId: database.id,
+        database: database.name,
+        role: database.role,
+        password,
+      },
+      planId: ctx.planId,
+    },
+    loaded.box,
+  );
+  await setEnvValues(
+    db,
+    app.id,
+    databaseEnv({ database: database.name, role: database.role, password }),
+    loaded.box,
+  );
+  const revealId = await createReveal(
+    db,
+    { database, actor: ctx.actor, password, now },
+    loaded.box,
+  );
+  const restart = await queueEnvRestart(
+    db,
+    { appId: app.id, userId: userOf(ctx.actor), planId: ctx.planId },
+    { box: loaded.box, now },
+  );
+  return {
+    appId: app.id,
+    instanceId: instance.id,
+    databaseId: database.id,
+    database: database.name,
+    user: database.role,
+    host: POSTGRES_CONTAINER,
+    port: SHARED_POSTGRES_PORT,
+    envKeys: [...DATABASE_ENV_KEYS],
+    revealId,
+    restartDeploymentId: restart?.deployment?.id ?? null,
+  };
+}

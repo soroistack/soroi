@@ -2,6 +2,7 @@ export const APP_TABS = [
   "deploys",
   "settings",
   "environment",
+  "database",
   "domains",
   "ci",
   "metrics",

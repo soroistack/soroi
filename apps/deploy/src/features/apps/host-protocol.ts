@@ -4,7 +4,8 @@ import { z } from "zod/v4";
 // so it must stay free of server-only imports. Transport (bootstrap, poll, result) is shared with
 // the database agent in features/databases/agent-protocol.ts.
 
-export const HOST_PROTOCOL_VERSION = 1;
+// 2 adds the shared Postgres commands (POSTGRES_HOST_COMMANDS) and the optional `postgres` metrics block.
+export const HOST_PROTOCOL_VERSION = 2;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
@@ -61,7 +62,101 @@ export const routeSchema = z.object({
 });
 export type Route = z.infer<typeof routeSchema>;
 
+const pgName = z
+  .string()
+  .regex(/^[a-z_][a-z0-9_]{0,62}$/, "Not a safe Postgres identifier.");
+const postgresVersion = z.enum(["16", "17"]);
+const postgresMemoryMb = z.int().min(128).max(65_536);
+const isoTime = z.iso.datetime({ offset: true });
+
+// The pgBackRest repository of a server's shared Postgres. Keys and cipher pass are secrets.
+export const postgresBackupRepoSchema = z.object({
+  endpointHost: z.string().min(1).max(253),
+  endpointPort: port.nullable(),
+  uriStyle: z.enum(["host", "path"]),
+  verifyTls: z.boolean(),
+  region: z.string().min(1).max(63),
+  bucket: z.string().min(1).max(63),
+  path: z.string().regex(/^\/[A-Za-z0-9/_-]{1,200}$/),
+  accessKey: z.string().min(1).max(256),
+  secretKey: z.string().min(1).max(256),
+  cipherPass: z.string().min(20).max(256),
+  retentionDays: z.int().min(1).max(365),
+});
+export type PostgresBackupRepo = z.infer<typeof postgresBackupRepoSchema>;
+
+export const postgresRestoreTargetSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("latest") }),
+  z.object({ type: z.literal("time"), time: isoTime }),
+  z.object({
+    type: z.literal("backup"),
+    label: z.string().regex(/^\d{8}-\d{6}F(_\d{8}-\d{6}[DI])?$/),
+  }),
+]);
+export type PostgresRestoreTarget = z.infer<typeof postgresRestoreTargetSchema>;
+
+const postgresCommandSchemas = [
+  // Starts or updates the shared Postgres container. Safe to send again.
+  z.object({
+    type: z.literal("ensurePostgres"),
+    instanceId: id,
+    version: postgresVersion,
+    memoryMb: postgresMemoryMb,
+    // Null: no backup storage in the server's location. WAL is not archived.
+    backup: postgresBackupRepoSchema.nullable(),
+  }),
+  z.object({
+    type: z.literal("createAppDatabase"),
+    databaseId: id,
+    database: pgName,
+    role: pgName,
+    // Secret. The agent sends Postgres only its SCRAM verifier.
+    password: z.string().min(16).max(256),
+  }),
+  z.object({
+    type: z.literal("dropAppDatabase"),
+    databaseId: id,
+    database: pgName,
+    // Null keeps the role, e.g. when only a restored copy goes.
+    role: pgName.nullable(),
+  }),
+  z.object({
+    type: z.literal("rotateAppDatabasePassword"),
+    databaseId: id,
+    role: pgName,
+    password: z.string().min(16).max(256),
+  }),
+  z.object({
+    type: z.literal("backupPostgres"),
+    instanceId: id,
+    backupType: z.enum(["full", "diff"]),
+  }),
+  // Restores the backups into the side container orbit-postgres-restore. The live instance is not touched.
+  z.object({
+    type: z.literal("restorePostgresCopy"),
+    restoreId: id,
+    version: postgresVersion,
+    memoryMb: postgresMemoryMb,
+    target: postgresRestoreTargetSchema,
+  }),
+  z.object({
+    type: z.literal("copyDatabaseFromRestore"),
+    databaseId: id,
+    restoreId: id,
+    source: pgName,
+    database: pgName,
+    owner: pgName,
+  }),
+  z.object({ type: z.literal("dropPostgresRestore"), restoreId: id }),
+] as const;
+
+// Host protocol 2. Orbit holds these back from agents that report an older protocol.
+export const POSTGRES_HOST_COMMANDS = postgresCommandSchemas.map(
+  (schema) => schema.shape.type.value,
+);
+
 export const hostCommandSchema = z.discriminatedUnion("type", [
+  ...postgresCommandSchemas,
   z.object({
     type: z.literal("deployApp"),
     deploymentId: id,
@@ -98,6 +193,8 @@ export const HOST_COMMAND_SECRET_PATHS = [
   "source.cloneToken",
   "source.registryPassword",
   "env",
+  "password",
+  "backup",
 ] as const;
 
 export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
@@ -107,6 +204,24 @@ export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
     image: z.string(),
     imageDigest: z.string().optional(),
     durationMs: z.int().min(0),
+  }),
+  z.object({ kind: z.literal("postgres"), version: z.string().max(200) }),
+  z.object({
+    kind: z.literal("postgresBackup"),
+    label: z.string().max(64).nullable(),
+  }),
+  z.object({
+    kind: z.literal("postgresRestore"),
+    restoredBackup: z.string().max(64).nullable(),
+    databases: z
+      .array(
+        z.object({ name: z.string().max(63), sizeBytes: z.number().min(0) }),
+      )
+      .max(500),
+  }),
+  z.object({
+    kind: z.literal("postgresCopy"),
+    sizeBytes: z.number().min(0),
   }),
 ]);
 export type HostCommandOutput = z.infer<typeof hostCommandOutputSchema>;
@@ -121,6 +236,39 @@ export const deploymentLogRequestSchema = z.object({
   lines: z.array(z.string().max(4_000)).min(1).max(500),
 });
 export type DeploymentLogRequest = z.infer<typeof deploymentLogRequestSchema>;
+
+// The shared Postgres on an app server. Absent when the server has none.
+export const postgresMetricsSchema = z.object({
+  up: z.boolean(),
+  version: z.string().max(200).nullable(),
+  memoryBytes: z.number().min(0),
+  memoryLimitBytes: z.number().min(0),
+  connections: z.int().min(0),
+  maxConnections: z.int().min(0),
+  databases: z
+    .array(
+      z.object({
+        name: z.string().max(63),
+        sizeBytes: z.number().min(0),
+        connections: z.int().min(0),
+      }),
+    )
+    .max(500),
+  lastArchivedAt: isoTime.nullable(),
+  lastFailedArchiveAt: isoTime.nullable(),
+  lastBackup: z
+    .object({
+      label: z.string().max(64),
+      type: z.enum(["full", "diff", "incr"]),
+      stoppedAt: isoTime,
+    })
+    .nullable(),
+  // Raw `pgbackrest info --output=json`, sent at most every few minutes. Orbit parses it.
+  backupInfo: z.unknown().optional(),
+  // The side container of a restored copy.
+  restoreRunning: z.boolean(),
+});
+export type PostgresMetrics = z.infer<typeof postgresMetricsSchema>;
 
 // Sent with every heartbeat from a host agent.
 export const hostMetricsSchema = z.object({
@@ -140,5 +288,6 @@ export const hostMetricsSchema = z.object({
       restarts: z.int().min(0),
     }),
   ),
+  postgres: postgresMetricsSchema.optional(),
 });
 export type HostMetrics = z.infer<typeof hostMetricsSchema>;

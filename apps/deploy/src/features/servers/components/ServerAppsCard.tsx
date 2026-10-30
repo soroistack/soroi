@@ -1,7 +1,8 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Plus, Truck } from "lucide-react";
+import { ArrowUpRight, Database, Plus, Truck } from "lucide-react";
+import { formatMb } from "~/features/app-databases/app-databases";
 import { adviceView } from "~/features/apps/components/advice-view";
 import {
   APP_STATUS_VIEW,
@@ -101,6 +102,29 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
           ) : null}
         </div>
       ))}
+
+      {data.appServer ? (
+        <p className="text-fg-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <Database aria-hidden className="text-fg-subtle size-4" />
+          {data.postgres?.id ? (
+            <Link
+              to="/databases/shared/$instanceId"
+              params={{ instanceId: data.postgres.id }}
+              className="text-fg hover:text-ion"
+            >
+              Shared Postgres, up to {formatMb(data.postgres.memoryMb)}
+            </Link>
+          ) : (
+            <span>No shared Postgres yet</span>
+          )}
+          <span className="text-fg-subtle">
+            · apps use {formatMb(data.headroom.appsMb)}, the system keeps{" "}
+            {formatMb(data.headroom.systemMb)},{" "}
+            {formatMb(Math.max(0, data.headroom.freeMb))} free of{" "}
+            {formatMb(data.headroom.totalMb)}
+          </span>
+        </p>
+      ) : null}
 
       {data.apps.length === 0 ? (
         <p className="text-fg-muted text-sm">No apps here yet.</p>

@@ -2,6 +2,7 @@ import type { AppTab } from "~/features/apps/components/app-tabs";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, GitBranch, Server } from "lucide-react";
+import { AppDatabaseTab } from "~/features/app-databases/components/AppDatabaseTab";
 import {
   APP_STATUS_VIEW,
   appStateLabel,
@@ -159,6 +160,11 @@ export function AppDetail({
             value: "environment",
             label: `Environment${app.env.length > 0 ? ` (${app.env.length})` : ""}`,
             content: <EnvTab app={app} />,
+          },
+          {
+            value: "database",
+            label: "Database",
+            content: <AppDatabaseTab appId={app.id} />,
           },
           {
             value: "domains",

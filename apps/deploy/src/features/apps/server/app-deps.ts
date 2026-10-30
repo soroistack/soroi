@@ -1,5 +1,6 @@
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { SecretBox } from "~/features/databases/server/agent-commands";
+import type { BackupStorageConfig } from "~/features/databases/server/service";
 import type { ServerDeps } from "~/features/servers/server/service";
 import { gitProvidersFromEnv } from "~/features/apps/server/git-providers";
 import { defaultSecretBox } from "~/features/databases/server/agent-commands";
@@ -11,6 +12,8 @@ export interface AppDeps extends ServerDeps {
   // Orbit's public URL, for webhooks, commit status links and CI snippets.
   baseUrl?: () => Promise<string>;
   now?: () => Date;
+  // Where the shared Postgres on app servers keeps its backups.
+  backupStorage?: () => Promise<BackupStorageConfig>;
 }
 
 export interface LoadedAppDeps {

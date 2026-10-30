@@ -48,7 +48,7 @@ async function runHost(raw: unknown) {
     configPath: AGENT_CONFIG_PATH,
     binarySha256: await fileSha256(process.execPath),
     collect: null,
-    collectHost: host.collect,
+    collectHost: () => host.collect(),
     execute: (command) => {
       if (!isHostCommand(command)) {
         throw new Error(`Command ${command.type} is not allowed in host mode.`);

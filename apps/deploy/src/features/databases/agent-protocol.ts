@@ -229,6 +229,8 @@ export const pollRequestSchema = z.object({
   metrics: agentMetricsSchema.nullable(),
   // Host agents send this instead of `metrics`.
   hostMetrics: hostMetricsSchema.nullable().optional(),
+  // HOST_PROTOCOL_VERSION of a host agent. Agents before version 2 do not send it.
+  hostProtocol: z.number().int().min(1).max(1000).optional(),
   // Commands the agent is still running. Orbit does not send them again.
   running: z.array(z.uuid()).max(20),
   // Progress of the first-boot setup script. Orbit sends commands only after it is done.

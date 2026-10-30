@@ -1,0 +1,1084 @@
+import { generateKeyPairSync, randomUUID } from "node:crypto";
+import type { GitProviders } from "~/features/apps/server/git-providers";
+import type { OperationsDeps } from "~/features/operations/server/service";
+import { beforeAll, describe, expect, it } from "vitest";
+import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
+import {
+  createEncryption,
+  generateToken,
+  hashToken,
+} from "~/platform/encryption";
+import { createGithubClient } from "~/providers/github/client";
+import { createGitlabClient } from "~/providers/gitlab/client";
+
+const databaseUrl = process.env.TEST_DATABASE_URL;
+
+const box = createEncryption([`v1:${Buffer.alloc(32, 7).toString("base64")}`]);
+const INSTALLATION = String(5_000_000 + Math.floor(Math.random() * 1_000_000));
+const HEAD = "a".repeat(40);
+const STORAGE = {
+  accessKey: "TESTACCESSKEY0123456789",
+  secretKey: "test-secret-key-0123456789abcdefghij",
+  buckets: { fsn1: "orbit-backups-fsn1" },
+  endpointTemplate: "https://{location}.your-objectstorage.com",
+  uriStyle: "host" as const,
+};
+
+const { privateKey } = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  publicKeyEncoding: { type: "spki", format: "pem" },
+});
+
+function urlOf(input: RequestInfo | URL) {
+  if (typeof input === "string") return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+// Just enough of GitHub for app.create and app.deploy.
+const githubFetch: typeof globalThis.fetch = (input, init) => {
+  const path = new URL(urlOf(input)).pathname;
+  if (
+    (init?.method ?? "GET") === "POST" &&
+    path === `/app/installations/${INSTALLATION}/access_tokens`
+  ) {
+    return Promise.resolve(
+      Response.json({
+        token: `ghs_${randomUUID().replaceAll("-", "")}`,
+        expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+      }),
+    );
+  }
+  if (path === "/repos/acme/shop") {
+    return Promise.resolve(
+      Response.json({
+        id: 777,
+        full_name: "acme/shop",
+        default_branch: "main",
+        private: true,
+        clone_url: "https://github.com/acme/shop.git",
+      }),
+    );
+  }
+  if (path.startsWith("/repos/acme/shop/commits/")) {
+    return Promise.resolve(
+      Response.json({
+        sha: HEAD,
+        commit: { message: "Initial", author: { name: "Ada" } },
+      }),
+    );
+  }
+  if (path.startsWith("/repos/acme/shop/statuses/")) {
+    return Promise.resolve(Response.json({}, { status: 201 }));
+  }
+  return Promise.resolve(
+    Response.json({ message: "Not Found" }, { status: 404 }),
+  );
+};
+
+describe.skipIf(!databaseUrl)(
+  "shared Postgres on app servers (database)",
+  () => {
+    const t = useEdgeTestWorkspace(databaseUrl);
+    const git: GitProviders = {
+      github: createGithubClient({
+        config: {
+          appId: "1",
+          privateKey,
+          slug: "orbit-test",
+          clientId: "",
+          clientSecret: "",
+        },
+        fetch: githubFetch,
+      }),
+      githubWebhookSecret: "secret",
+      githubVerifiesUser: false,
+      gitlab: createGitlabClient({
+        config: {
+          clientId: "c",
+          clientSecret: "s",
+          baseUrl: "https://gitlab.test",
+        },
+        fetch: () => Promise.resolve(Response.json({}, { status: 404 })),
+      }),
+    };
+    let m: Awaited<ReturnType<typeof load>> | null = null;
+
+    async function load() {
+      const { cloudDeps, deps: edgeDeps } = t.get();
+      const { createRegistry } =
+        await import("~/features/operations/server/registry");
+      const { createServerCatalog } =
+        await import("~/features/servers/server/catalog");
+      const { createServerOperations } =
+        await import("~/features/servers/server/operations");
+      const { createDnsOperations } =
+        await import("~/features/dns/server/operations");
+      const { createProjectOperations } =
+        await import("~/features/projects/server/operations");
+      const { createAppOperations } =
+        await import("~/features/apps/server/operations");
+      const { createAppDatabaseOperations } =
+        await import("~/features/app-databases/server/operations");
+      const { createAgentApi } =
+        await import("~/features/databases/server/agent-api");
+      const appsSchema = await import("~/features/apps/server/schema");
+      const schema = await import("~/features/app-databases/server/schema");
+      const { AgentCommand } =
+        await import("~/features/databases/server/schema");
+      const appServers = await import("~/features/apps/server/app-servers");
+      const service = await import("~/features/app-databases/server/service");
+      const envVars = await import("~/features/apps/server/env-vars");
+      const serverDeps = {
+        ...cloudDeps,
+        catalog: createServerCatalog({ providers: cloudDeps.providers }),
+        prepareAppServer: () =>
+          Promise.resolve({
+            userData: "#cloud-config\n",
+            bootstrapTokenHash: hashToken(generateToken("oap")),
+          }),
+      };
+      const appDeps = {
+        ...serverDeps,
+        git: () => Promise.resolve(git),
+        secretBox: () => Promise.resolve(box),
+        baseUrl: () => Promise.resolve("https://orbit.test"),
+        backupStorage: () => Promise.resolve(STORAGE),
+      };
+      const deps: OperationsDeps = {
+        registry: createRegistry([
+          ...Object.values(createServerOperations(serverDeps)),
+          ...Object.values(createDnsOperations(serverDeps)),
+          ...Object.values(createAppOperations(appDeps)),
+          ...Object.values(createAppDatabaseOperations(appDeps)),
+          createProjectOperations(serverDeps).setup,
+        ]),
+        guards: edgeDeps.guards,
+      };
+      const loaded = {
+        git,
+        box,
+        baseUrl: "https://orbit.test",
+        now: () => new Date(),
+      };
+      const agentApi = createAgentApi({
+        now: () => new Date(),
+        sleep: () => Promise.resolve(),
+        secretBox: () => Promise.resolve(box),
+        agentBinary: () => Promise.resolve(null),
+        appDeps: () => Promise.resolve(loaded),
+        longPollMs: 0,
+        checkEveryMs: 0,
+        limits: {
+          bootstrap: () => true,
+          poll: () => true,
+          result: () => true,
+          log: () => true,
+        },
+      });
+      return {
+        deps,
+        agentApi,
+        appsSchema,
+        schema,
+        AgentCommand,
+        appServers,
+        service,
+        envVars,
+      };
+    }
+
+    function mods() {
+      if (!m) throw new Error("Not loaded.");
+      return m;
+    }
+
+    beforeAll(async () => {
+      m = await load();
+    });
+
+    type Member = Awaited<ReturnType<typeof t.createMember>>;
+
+    async function plan(member: Member, operation: string, input: unknown) {
+      const { db, operations } = t.get();
+      const planned = await operations.planOperation(
+        db,
+        { workspace: member.workspace, actor: member.actor, operation, input },
+        mods().deps,
+      );
+      if (!planned.ok) throw new Error(planned.message);
+      return planned.plan;
+    }
+
+    async function run(member: Member, operation: string, input: unknown) {
+      const { db, operations } = t.get();
+      const planned = await operations.runOperation(
+        db,
+        { workspace: member.workspace, actor: member.actor, operation, input },
+        mods().deps,
+      );
+      if (!planned.ok) throw new Error(planned.message);
+      if ("execution" in planned) {
+        if (!planned.execution.ok) throw new Error(planned.execution.message);
+        return {
+          planId: planned.plan.id,
+          result: planned.execution.result as Record<string, unknown>,
+        };
+      }
+      const approved = await operations.approvePlan(db, {
+        planId: planned.plan.id,
+        workspace: member.workspace,
+        user: member.user,
+      });
+      if (!approved.ok) throw new Error(approved.message);
+      const executed = await operations.executePlan(
+        db,
+        {
+          planId: planned.plan.id,
+          workspace: member.workspace,
+          actor: member.actor,
+        },
+        mods().deps,
+      );
+      if (!executed.ok) throw new Error(executed.message);
+      return {
+        planId: planned.plan.id,
+        result: executed.result as Record<string, unknown>,
+      };
+    }
+
+    async function appServerMember() {
+      const { db } = t.get();
+      const member = await t.createMember();
+      const server = await t.createServer(
+        member,
+        `apps-${member.user.id.slice(0, 6)}`,
+      );
+      const bootstrapToken = generateToken("oap");
+      const profile = await mods().appServers.registerAppServer(db, {
+        workspaceId: member.workspace.id,
+        serverResourceId: server.id,
+        bootstrapTokenHash: hashToken(bootstrapToken),
+        now: new Date(),
+      });
+      const booted = await mods().agentApi.bootstrap(db, {
+        body: { bootstrapToken, agentVersion: "test", mode: "host" },
+        ip: "203.0.113.1",
+      });
+      const agentToken = (booted.body as { agentToken: string }).agentToken;
+      return { member, server, profile, agentToken };
+    }
+
+    function poll(
+      agentToken: string,
+      hostProtocol: number | undefined,
+      postgres?: unknown,
+    ) {
+      return mods().agentApi.poll(t.get().db, {
+        authorization: `Bearer ${agentToken}`,
+        body: {
+          agentVersion: "test",
+          binarySha256: null,
+          metrics: null,
+          hostMetrics: {
+            cpuPercent: 10,
+            memoryUsedBytes: 1e9,
+            memoryTotalBytes: 4e9,
+            diskUsedBytes: 1e9,
+            diskTotalBytes: 4e10,
+            apps: [],
+            ...(postgres ? { postgres } : {}),
+          },
+          ...(hostProtocol === undefined ? {} : { hostProtocol }),
+          running: [],
+          setup: { state: "done", step: "done" },
+        },
+      });
+    }
+
+    interface Envelope {
+      id: string;
+      command: Record<string, unknown> & { type: string };
+    }
+
+    async function claim(agentToken: string, hostProtocol = 2) {
+      const response = await poll(agentToken, hostProtocol);
+      expect(response.status).toBe(200);
+      return (response.body as { commands: Envelope[] }).commands;
+    }
+
+    function report(
+      agentToken: string,
+      commandId: string,
+      ok: boolean,
+      output: unknown = { kind: "none" },
+    ) {
+      return mods().agentApi.result(t.get().db, {
+        authorization: `Bearer ${agentToken}`,
+        body: { commandId, ok, error: ok ? null : "it broke", output },
+      });
+    }
+
+    async function queuedCommands(appServerId: string) {
+      const { db, drizzle } = t.get();
+      const { AgentCommand } = mods();
+      return db
+        .select()
+        .from(AgentCommand)
+        .where(drizzle.eq(AgentCommand.appServerId, appServerId))
+        .orderBy(AgentCommand.createdAt, AgentCommand.id);
+    }
+
+    async function imageApp(
+      member: Member,
+      serverId: string,
+      name: string,
+      extra: Record<string, unknown> = {},
+    ) {
+      const { result } = await run(member, "app.create", {
+        serverId,
+        name,
+        source: { kind: "image" },
+        ...extra,
+      });
+      return result as { id: string };
+    }
+
+    async function envOf(appId: string) {
+      const { db } = t.get();
+      return mods().envVars.readEnv(db, appId, box);
+    }
+
+    // Secrets must not show up in any stored plan, audit event or queued payload.
+    async function expectNowhere(
+      workspaceId: string,
+      appServerId: string,
+      secrets: string[],
+    ) {
+      const { db, drizzle, OperationPlan, AuditEvent } = t.get();
+      const plans = await db
+        .select()
+        .from(OperationPlan)
+        .where(drizzle.eq(OperationPlan.workspaceId, workspaceId));
+      const events = await db
+        .select()
+        .from(AuditEvent)
+        .where(drizzle.eq(AuditEvent.workspaceId, workspaceId));
+      const commands = await queuedCommands(appServerId);
+      const stored = JSON.stringify([
+        plans,
+        events,
+        commands.map((row) => [row.payload, row.result, row.error]),
+      ]);
+      for (const secret of secrets) expect(stored).not.toContain(secret);
+    }
+
+    it("adds a free database: Postgres, role, env, reveal, all sealed and in order", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "shop");
+
+      const planned = await plan(member, "app.add_database", { appId: app.id });
+      expect(planned.paid).toBe(false);
+      expect(planned.destructive).toBe(false);
+      expect(planned.cost.monthlyCents).toBe(0);
+      expect(planned.effects.join("\n")).toMatch(
+        /Start Postgres 17 on server ".*", shared by its apps, with at most 512 MB/,
+      );
+      expect(planned.effects.join("\n")).toMatch(
+        /Create database "shop" and role "shop"/,
+      );
+      expect(planned.effects.join("\n")).toMatch(
+        /point-in-time restore for 14 days/,
+      );
+
+      const { result } = await run(member, "app.add_database", {
+        appId: app.id,
+      });
+      expect(result).toMatchObject({
+        database: "shop",
+        user: "shop",
+        host: "orbit-postgres",
+        port: 5432,
+      });
+      expect(JSON.stringify(result)).not.toMatch(/postgresql:\/\//);
+
+      const env = await envOf(app.id);
+      const password = env.PGPASSWORD ?? "";
+      expect(password.length).toBeGreaterThan(30);
+      expect(JSON.stringify(result)).not.toContain(password);
+      expect(env.DATABASE_URL).toBe(
+        `postgresql://shop:${encodeURIComponent(password)}@orbit-postgres:5432/shop`,
+      );
+      expect(env).toMatchObject({
+        PGHOST: "orbit-postgres",
+        PGPORT: "5432",
+        PGDATABASE: "shop",
+        PGUSER: "shop",
+      });
+
+      const commands = await queuedCommands(profile.id);
+      expect(commands.map((row) => row.type)).toEqual([
+        "ensurePostgres",
+        "createAppDatabase",
+      ]);
+      const cipher = await db
+        .select()
+        .from(mods().schema.AppPostgres)
+        .where(drizzle.eq(mods().schema.AppPostgres.appServerId, profile.id));
+      const cipherPass = box.decrypt(
+        cipher[0]?.encryptedBackupCipherPass ?? "",
+      );
+      await expectNowhere(member.workspace.id, profile.id, [
+        password,
+        STORAGE.secretKey,
+        STORAGE.accessKey,
+        cipherPass,
+      ]);
+
+      // An old agent gets nothing; a protocol 2 agent gets both, opened.
+      expect(await claim(agentToken, 1)).toEqual([]);
+      const claimed = await claim(agentToken, 2);
+      expect(claimed.map((row) => row.command.type)).toEqual([
+        "ensurePostgres",
+        "createAppDatabase",
+      ]);
+      expect(claimed[0]?.command).toMatchObject({
+        version: "17",
+        memoryMb: 512,
+        backup: {
+          bucket: "orbit-backups-fsn1",
+          path: `/${profile.id}/postgres`,
+          endpointHost: "fsn1.your-objectstorage.com",
+          secretKey: STORAGE.secretKey,
+          cipherPass,
+          retentionDays: 14,
+        },
+      });
+      expect(claimed[1]?.command).toMatchObject({
+        database: "shop",
+        role: "shop",
+        password,
+      });
+
+      for (const envelope of claimed) {
+        const output =
+          envelope.command.type === "ensurePostgres"
+            ? { kind: "postgres", version: "17.2 (Debian)" }
+            : { kind: "none" };
+        expect(
+          (await report(agentToken, envelope.id, true, output)).status,
+        ).toBe(200);
+      }
+      // The result wipes the sealed secrets.
+      await expectNowhere(member.workspace.id, profile.id, [
+        password,
+        STORAGE.secretKey,
+        cipherPass,
+      ]);
+      for (const row of await queuedCommands(profile.id)) {
+        expect(
+          Object.keys(row.payload).some((key) => key.startsWith("encrypted")),
+        ).toBe(false);
+      }
+
+      const view = await mods().service.getAppDatabase(db, {
+        workspaceId: member.workspace.id,
+        appId: app.id,
+        userId: member.user.id,
+      });
+      expect(view.instance).toMatchObject({
+        status: "ready",
+        version: "17.2",
+        memoryMb: 512,
+        backupsOn: true,
+      });
+      expect(view.database).toMatchObject({ name: "shop", status: "ready" });
+      expect(JSON.stringify(view)).not.toContain(password);
+      expect(view.database?.tunnel.ssh).toMatch(
+        /^ssh -N -L 15432:\/var\/lib\/orbit\/postgres\/run\/\.s\.PGSQL\.5432 root@/,
+      );
+      expect(view.pendingReveals).toHaveLength(1);
+
+      const revealId = view.pendingReveals[0]?.id ?? "";
+      const other = await t.createMember();
+      expect(
+        await mods().service.revealAppDatabasePassword(
+          db,
+          { workspaceId: other.workspace.id, userId: other.user.id, revealId },
+          box,
+        ),
+      ).toBeNull();
+      const revealed = await mods().service.revealAppDatabasePassword(
+        db,
+        { workspaceId: member.workspace.id, userId: member.user.id, revealId },
+        box,
+      );
+      expect(revealed).toMatchObject({
+        database: "shop",
+        role: "shop",
+        password,
+      });
+      expect(revealed?.localUrl).toBe(
+        `postgresql://shop:${encodeURIComponent(password)}@localhost:15432/shop`,
+      );
+      expect(
+        await mods().service.revealAppDatabasePassword(
+          db,
+          {
+            workspaceId: member.workspace.id,
+            userId: member.user.id,
+            revealId,
+          },
+          box,
+        ),
+      ).toBeNull();
+
+      // A second app shares the same instance: no second ensurePostgres.
+      const guestbook = await imageApp(member, server.id, "guestbook", {
+        database: "shared",
+      });
+      expect(
+        (await queuedCommands(profile.id)).map((row) => row.type).slice(2),
+      ).toEqual(["createAppDatabase"]);
+      expect((await envOf(guestbook.id)).PGDATABASE).toBe("guestbook");
+
+      // Cannot add twice, cannot delete the app while it has a database.
+      await expect(
+        plan(member, "app.add_database", { appId: app.id }),
+      ).rejects.toThrow(/already has a database/);
+      await expect(
+        plan(member, "app.delete", { appId: app.id }),
+      ).rejects.toThrow(/Remove it first with remove_app_database/);
+
+      // Another workspace cannot see it.
+      await expect(
+        plan(other, "app.add_database", { appId: app.id }),
+      ).rejects.toThrow(/not found/i);
+      expect(
+        await mods().service.listSharedPostgres(db, other.workspace.id),
+      ).toEqual([]);
+      const listed = await mods().service.listSharedPostgres(
+        db,
+        member.workspace.id,
+      );
+      expect(listed).toHaveLength(1);
+      expect(listed[0]?.usedBy.map((row) => row.name).sort()).toEqual([
+        "guestbook",
+        "shop",
+      ]);
+    });
+
+    it("puts DATABASE_URL in place before the first deploy of a new app", async () => {
+      const { member, server, profile, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "blog", {
+        source: { kind: "image", image: "ghcr.io/acme/blog:1" },
+        database: "shared",
+      });
+      const commands = await queuedCommands(profile.id);
+      expect(commands.map((row) => row.type)).toEqual([
+        "ensurePostgres",
+        "createAppDatabase",
+        "deployApp",
+      ]);
+      const deploy = (await claim(agentToken)).find(
+        (row) => row.command.type === "deployApp",
+      );
+      const env = deploy?.command.env as Record<string, string>;
+      expect(env.DATABASE_URL).toMatch(
+        /^postgresql:\/\/blog:.+@orbit-postgres:5432\/blog$/,
+      );
+      expect(env.PGPASSWORD).toBe((await envOf(app.id)).PGPASSWORD);
+    });
+
+    it("refuses when the server has no memory to spare", async () => {
+      const { member, server } = await appServerMember();
+      const heavy = await imageApp(member, server.id, "heavy", {
+        memoryMb: 3500,
+      });
+      await expect(
+        plan(member, "app.add_database", { appId: heavy.id }),
+      ).rejects.toThrow(/has 4 GB of memory.*Postgres needs 512 MB/);
+      await expect(
+        plan(member, "app.create", {
+          serverId: server.id,
+          name: "big",
+          source: { kind: "image" },
+          memoryMb: 3500,
+          database: "shared",
+        }),
+      ).rejects.toThrow(/Resize the server/);
+    });
+
+    it("rotates the password, then restarts the live app with it", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "shop", {
+        database: "shared",
+      });
+      for (const envelope of await claim(agentToken)) {
+        await report(
+          agentToken,
+          envelope.id,
+          true,
+          envelope.command.type === "ensurePostgres"
+            ? { kind: "postgres", version: "17.2" }
+            : { kind: "none" },
+        );
+      }
+      // The app is live with an image the agent built.
+      const { App, Deployment } = mods().appsSchema;
+      const [live] = await db
+        .insert(Deployment)
+        .values({
+          appId: app.id,
+          workspaceId: member.workspace.id,
+          number: 1,
+          trigger: "ci",
+          sourceKind: "image",
+          sourceImage: "ghcr.io/acme/shop:1",
+          image: "orbit/shop:1",
+          status: "live",
+        })
+        .returning();
+      await db
+        .update(App)
+        .set({ currentDeploymentId: live?.id ?? null, status: "live" })
+        .where(drizzle.eq(App.id, app.id));
+      const before = (await envOf(app.id)).PGPASSWORD;
+
+      const planned = await plan(member, "app.rotate_database_password", {
+        appId: app.id,
+      });
+      expect(planned.effects.join("\n")).toMatch(
+        /Restart app "shop" with its current version/,
+      );
+      const { result } = await run(member, "app.rotate_database_password", {
+        appId: app.id,
+      });
+      expect(JSON.stringify(result)).not.toContain(before ?? "none");
+      const after = await envOf(app.id);
+      expect(after.PGPASSWORD).not.toBe(before);
+      expect(after.DATABASE_URL).toContain(
+        encodeURIComponent(after.PGPASSWORD ?? ""),
+      );
+
+      const types = (await queuedCommands(profile.id)).map((row) => row.type);
+      expect(types.slice(-2)).toEqual([
+        "rotateAppDatabasePassword",
+        "rollbackApp",
+      ]);
+      const claimed = await claim(agentToken);
+      expect(
+        claimed.find((row) => row.command.type === "rotateAppDatabasePassword")
+          ?.command.password,
+      ).toBe(after.PGPASSWORD);
+      const restart = claimed.find((row) => row.command.type === "rollbackApp");
+      expect(
+        (restart?.command.env as Record<string, string> | undefined)
+          ?.PGPASSWORD,
+      ).toBe(after.PGPASSWORD);
+      const deployments = await db
+        .select()
+        .from(Deployment)
+        .where(drizzle.eq(Deployment.appId, app.id))
+        .orderBy(Deployment.number);
+      expect(deployments.at(-1)).toMatchObject({
+        trigger: "restart",
+        image: "orbit/shop:1",
+        sourceImage: "ghcr.io/acme/shop:1",
+      });
+    });
+
+    it("removes the database: data deleted, env cleared, backups kept", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "shop", {
+        database: "shared",
+      });
+      for (const envelope of await claim(agentToken)) {
+        await report(
+          agentToken,
+          envelope.id,
+          true,
+          envelope.command.type === "ensurePostgres"
+            ? { kind: "postgres", version: "17.2" }
+            : { kind: "none" },
+        );
+      }
+      const planned = await plan(member, "app.remove_database", {
+        appId: app.id,
+      });
+      expect(planned.destructive).toBe(true);
+      expect(planned.subject.label).toBe("shop");
+      const effects = planned.effects.join("\n");
+      expect(effects).toMatch(/Delete database "shop" and all its data/);
+      expect(effects).toMatch(/Backups keep the data for 14 days/);
+
+      await run(member, "app.remove_database", { appId: app.id });
+      expect(Object.keys(await envOf(app.id))).toEqual([]);
+      const drop = (await claim(agentToken)).find(
+        (row) => row.command.type === "dropAppDatabase",
+      );
+      expect(drop?.command).toMatchObject({ database: "shop", role: "shop" });
+      await report(agentToken, drop?.id ?? "", true);
+      const { AppDatabase } = mods().schema;
+      const [row] = await db
+        .select()
+        .from(AppDatabase)
+        .where(drizzle.eq(AppDatabase.appId, app.id));
+      expect(row).toMatchObject({ status: "deleted", encryptedPassword: null });
+      // The app can go now, and the shared Postgres keeps running.
+      await expect(
+        plan(member, "app.delete", { appId: app.id }),
+      ).resolves.toBeTruthy();
+      const instance = await mods().service.listSharedPostgres(
+        db,
+        member.workspace.id,
+      );
+      expect(instance[0]?.status).toBe("ready");
+      expect(profile.id).toBeTruthy();
+    });
+
+    it("restores a copy, copies one database out and drops the copy", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "shop", {
+        database: "shared",
+      });
+      for (const envelope of await claim(agentToken)) {
+        await report(
+          agentToken,
+          envelope.id,
+          true,
+          envelope.command.type === "ensurePostgres"
+            ? { kind: "postgres", version: "17.2" }
+            : { kind: "none" },
+        );
+      }
+      const [instance] = await mods().service.listSharedPostgres(
+        db,
+        member.workspace.id,
+      );
+      const instanceId = instance?.id ?? "";
+
+      await expect(
+        plan(member, "postgres.restore_copy", { instanceId }),
+      ).rejects.toThrow(/no backup yet/);
+
+      // A heartbeat brings the backup list.
+      const now = Date.now();
+      const info = [
+        {
+          name: "main",
+          status: { code: 0, message: "ok" },
+          backup: [
+            {
+              label: "20261029-020000F",
+              type: "full",
+              timestamp: {
+                start: now / 1000 - 90_000,
+                stop: now / 1000 - 86_000,
+              },
+              archive: {
+                start: "000000010000000000000002",
+                stop: "000000010000000000000003",
+              },
+            },
+          ],
+        },
+      ];
+      await poll(agentToken, 2, {
+        up: true,
+        version: "17.2",
+        memoryBytes: 1e8,
+        memoryLimitBytes: 512 * 2 ** 20,
+        connections: 2,
+        maxConnections: 100,
+        databases: [{ name: "shop", sizeBytes: 9_000_000, connections: 2 }],
+        lastArchivedAt: new Date(now - 60_000).toISOString(),
+        lastFailedArchiveAt: null,
+        lastBackup: null,
+        backupInfo: info,
+        restoreRunning: false,
+      });
+      const detail = await mods().service.getSharedPostgres(
+        db,
+        member.workspace.id,
+        instanceId,
+      );
+      expect(detail.backups.map((row) => row.label)).toEqual([
+        "20261029-020000F",
+      ]);
+      expect(detail.recoverableWindow?.latest).toBe(
+        new Date(now - 60_000).toISOString(),
+      );
+      expect(detail.databases[0]).toMatchObject({
+        name: "shop",
+        sizeBytes: 9_000_000,
+        connections: 2,
+      });
+      // The raw backup list is not kept in the heartbeat metrics.
+      const { AppServer } = mods().appsSchema;
+      const [stored] = await db
+        .select()
+        .from(AppServer)
+        .where(drizzle.eq(AppServer.id, profile.id));
+      expect(stored?.latestMetrics?.postgres).not.toHaveProperty("backupInfo");
+
+      await expect(
+        plan(member, "postgres.copy_database_from_restore", {
+          instanceId,
+          database: "shop",
+        }),
+      ).rejects.toThrow(/Restore a copy first/);
+
+      const targetTime = new Date(now - 30 * 60_000).toISOString();
+      const restorePlan = await plan(member, "postgres.restore_copy", {
+        instanceId,
+        targetTime,
+      });
+      expect(restorePlan.destructive).toBe(false);
+      expect(restorePlan.effects.join("\n")).toMatch(
+        /live databases and the apps keep running/,
+      );
+      const { result: restored } = await run(member, "postgres.restore_copy", {
+        instanceId,
+        targetTime,
+      });
+      await expect(
+        plan(member, "postgres.restore_copy", { instanceId }),
+      ).rejects.toThrow(/on its way/);
+      await expect(
+        plan(member, "postgres.drop_restore", { instanceId }),
+      ).rejects.toThrow(/still restoring/);
+
+      const restoreCommand = (await claim(agentToken)).find(
+        (row) => row.command.type === "restorePostgresCopy",
+      );
+      expect(restoreCommand?.command).toMatchObject({
+        restoreId: restored.restoreId,
+        memoryMb: 256,
+        target: { type: "time", time: targetTime },
+      });
+      await report(agentToken, restoreCommand?.id ?? "", true, {
+        kind: "postgresRestore",
+        restoredBackup: "20261029-020000F",
+        databases: [{ name: "shop", sizeBytes: 8_000_000 }],
+      });
+
+      const day = targetTime.slice(0, 10).replaceAll("-", "");
+      const copyPlan = await plan(
+        member,
+        "postgres.copy_database_from_restore",
+        { instanceId, database: "shop" },
+      );
+      expect(copyPlan.summary).toBe(
+        `Copy "shop" from the restored copy into "shop_restored_${day}"`,
+      );
+      const { result: copied } = await run(
+        member,
+        "postgres.copy_database_from_restore",
+        { instanceId, database: "shop" },
+      );
+      const copyCommand = (await claim(agentToken)).find(
+        (row) => row.command.type === "copyDatabaseFromRestore",
+      );
+      expect(copyCommand?.command).toMatchObject({
+        source: "shop",
+        database: `shop_restored_${day}`,
+        owner: "shop",
+      });
+      await report(agentToken, copyCommand?.id ?? "", true, {
+        kind: "postgresCopy",
+        sizeBytes: 7_000_000,
+      });
+      const view = await mods().service.getAppDatabase(db, {
+        workspaceId: member.workspace.id,
+        appId: app.id,
+        userId: member.user.id,
+      });
+      expect(view.copies).toMatchObject([
+        {
+          id: copied.databaseId,
+          name: `shop_restored_${day}`,
+          status: "ready",
+          copiedFrom: "shop",
+        },
+      ]);
+      await expect(
+        plan(member, "postgres.copy_database_from_restore", {
+          instanceId,
+          database: "nope",
+        }),
+      ).rejects.toThrow(/has no database "nope"/);
+
+      await run(member, "postgres.drop_restore", { instanceId });
+      const drop = (await claim(agentToken)).find(
+        (row) => row.command.type === "dropPostgresRestore",
+      );
+      await report(agentToken, drop?.id ?? "", true);
+      const after = await mods().service.getSharedPostgres(
+        db,
+        member.workspace.id,
+        instanceId,
+      );
+      expect(after.restore).toMatchObject({ status: "dropped", open: false });
+      // The copy stays after the drop. Removing it keeps the app's own database and role.
+      await run(member, "app.remove_database", {
+        appId: app.id,
+        database: `shop_restored_${day}`,
+      });
+      const dropCopy = (await claim(agentToken)).find(
+        (row) => row.command.type === "dropAppDatabase",
+      );
+      expect(dropCopy?.command).toMatchObject({
+        database: `shop_restored_${day}`,
+        role: null,
+      });
+      expect((await envOf(app.id)).PGDATABASE).toBe("shop");
+    });
+
+    it("queues the weekly full and daily diff backups, once", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      await imageApp(member, server.id, "shop", { database: "shared" });
+      for (const envelope of await claim(agentToken)) {
+        await report(
+          agentToken,
+          envelope.id,
+          true,
+          envelope.command.type === "ensurePostgres"
+            ? { kind: "postgres", version: "17.2" }
+            : { kind: "none" },
+        );
+      }
+      const { AppPostgres } = mods().schema;
+      const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();
+      await db
+        .update(AppPostgres)
+        .set({
+          backups: [
+            {
+              label: "20261028-020000F",
+              type: "full",
+              startedAt: twoDaysAgo,
+              stoppedAt: twoDaysAgo,
+              sizeBytes: 1,
+              deltaBytes: 1,
+              repoSizeBytes: 1,
+              repoDeltaBytes: 1,
+              walStart: "1",
+              walStop: "2",
+              prior: null,
+              error: false,
+            },
+          ],
+        })
+        .where(drizzle.eq(AppPostgres.appServerId, profile.id));
+      await mods().service.queueDueBackups(db, new Date(), box);
+      await mods().service.queueDueBackups(db, new Date(), box);
+      const backups = (await queuedCommands(profile.id)).filter(
+        (row) => row.type === "backupPostgres",
+      );
+      expect(backups).toHaveLength(1);
+      expect(backups[0]?.payload).toMatchObject({ backupType: "diff" });
+    });
+
+    it("sets up a project with a shared database in one approval, the database before the first deploy", async () => {
+      const { db, drizzle, cloud, provider } = t.get();
+      const member = await t.createMember();
+      const key = await provider.createSshKey({
+        name: `key-${member.user.id}`,
+        publicKey: `ssh-ed25519 AAAA${member.user.id}`,
+      });
+      await cloud.recordResource(db, {
+        workspaceId: member.workspace.id,
+        projectId: t.state.projectId,
+        kind: "ssh_key",
+        data: key,
+        name: "laptop",
+      });
+      const { GitConnection, AppServer, App } = mods().appsSchema;
+      const [connection] = await db
+        .insert(GitConnection)
+        .values({
+          workspaceId: member.workspace.id,
+          provider: "github",
+          externalId: INSTALLATION,
+          accountLogin: "acme",
+        })
+        .returning();
+      if (!connection) throw new Error("No connection.");
+
+      const input = {
+        name: "pilot-shop",
+        database: "shared",
+        app: { connectionId: connection.id, repo: "acme/shop" },
+      };
+      const planned = await plan(member, "project.setup", input);
+      expect(planned.steps?.map((step) => step.operation)).toEqual([
+        "server.create",
+        "app.create",
+        "app.add_database",
+        "app.deploy",
+      ]);
+      expect(planned.steps?.[2]?.cost.monthlyCents).toBe(0);
+      expect(planned.cost.monthlyCents).toBe(
+        planned.steps?.[0]?.cost.monthlyCents,
+      );
+      expect(planned.effects.join("\n")).toMatch(/Set DATABASE_URL/);
+
+      const { operations } = t.get();
+      const approved = await operations.approvePlan(db, {
+        planId: planned.id,
+        workspace: member.workspace,
+        user: member.user,
+      });
+      expect(approved.ok).toBe(true);
+      const executed = await operations.executePlan(
+        db,
+        {
+          planId: planned.id,
+          workspace: member.workspace,
+          actor: member.actor,
+        },
+        mods().deps,
+      );
+      if (!executed.ok) throw new Error(executed.message);
+
+      const [app] = await db
+        .select()
+        .from(App)
+        .where(
+          drizzle.and(
+            drizzle.eq(App.workspaceId, member.workspace.id),
+            drizzle.eq(App.name, "pilot-shop"),
+          ),
+        );
+      if (!app?.appServerId) throw new Error("No app.");
+      const [profile] = await db
+        .select()
+        .from(AppServer)
+        .where(drizzle.eq(AppServer.id, app.appServerId));
+      expect(profile).toBeTruthy();
+      const commands = await queuedCommands(app.appServerId);
+      expect(commands.map((row) => row.type)).toEqual([
+        "ensurePostgres",
+        "createAppDatabase",
+        "deployApp",
+      ]);
+      const deploy = commands[2];
+      const env = JSON.parse(
+        box.decrypt(String(deploy?.payload["encrypted:env"])),
+      ) as Record<string, string>;
+      expect(env.DATABASE_URL).toMatch(
+        /^postgresql:\/\/pilot_shop:.+@orbit-postgres:5432\/pilot_shop$/,
+      );
+      const steps = (
+        executed.result as { steps: { key: string; result: unknown }[] }
+      ).steps;
+      expect(JSON.stringify(steps)).not.toContain(env.PGPASSWORD ?? "none");
+    });
+  },
+);

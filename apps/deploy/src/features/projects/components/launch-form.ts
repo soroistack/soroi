@@ -1,3 +1,4 @@
+import type { PostgresKind } from "~/features/app-databases/components/PostgresChoice";
 import type { RepoChoice } from "~/features/apps/components/RepoPicker";
 import type {
   ProjectSize,
@@ -18,6 +19,8 @@ export interface LaunchFormState {
   name: string;
   size: ProjectSize;
   database: boolean;
+  // Shared needs an app: the database belongs to it. Without one the database is dedicated.
+  databaseKind: PostgresKind;
   domainOn: boolean;
   // "buy": Orbit buys the domain first. "own": the person owns it and sets the nameservers.
   domainMode: "buy" | "own";
@@ -34,6 +37,7 @@ export const INITIAL_LAUNCH_FORM: LaunchFormState = {
   name: "",
   size: "small",
   database: true,
+  databaseKind: "shared",
   domainOn: false,
   domainMode: "buy",
   domain: "",
@@ -83,6 +87,10 @@ export function validateLaunchForm(state: LaunchFormState): LaunchFormErrors {
   return errors;
 }
 
+export function databaseKindOf(state: LaunchFormState): PostgresKind {
+  return state.appOn ? state.databaseKind : "dedicated";
+}
+
 export function toSetupInput(
   state: LaunchFormState,
   location: string,
@@ -91,7 +99,7 @@ export function toSetupInput(
     name: state.name.trim(),
     size: state.size,
     location: findLocation(location)?.code,
-    database: state.database,
+    database: state.database ? databaseKindOf(state) : "none",
     domain: state.domainOn ? state.domain.trim() : undefined,
     buyDomain: state.domainOn && state.domainMode === "buy",
     storageGb: state.storageOn ? Number(state.storageGb) : undefined,
@@ -123,10 +131,14 @@ export function launchPriceLines(
       },
     ];
   if (state.database) {
-    lines.push({
-      label: "Postgres database",
-      monthlyCents: location.database?.monthlyCents ?? null,
-    });
+    lines.push(
+      databaseKindOf(state) === "shared"
+        ? { label: "Postgres on the server", monthlyCents: 0 }
+        : {
+            label: "Dedicated Postgres database",
+            monthlyCents: location.database?.monthlyCents ?? null,
+          },
+    );
   }
   if (state.storageOn) {
     lines.push({

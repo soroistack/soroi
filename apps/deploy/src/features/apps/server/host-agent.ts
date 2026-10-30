@@ -7,7 +7,10 @@ import type {
 } from "~/features/databases/agent-protocol";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
-import { deploymentLogRequestSchema } from "~/features/apps/host-protocol";
+import {
+  deploymentLogRequestSchema,
+  POSTGRES_HOST_COMMANDS,
+} from "~/features/apps/host-protocol";
 import { statusForLogStream } from "~/features/apps/server/deployment-state";
 import {
   finishDeployment,
@@ -113,7 +116,14 @@ export async function heartbeatHost(
   request: PollRequest,
   now: Date,
 ) {
-  const metrics = request.hostMetrics ?? null;
+  const reported = request.hostMetrics ?? null;
+  // The raw backup list is large and only arrives every few minutes. The shared Postgres keeps it parsed.
+  const metrics = reported?.postgres
+    ? {
+        ...reported,
+        postgres: { ...reported.postgres, backupInfo: undefined },
+      }
+    : reported;
   const patch: Partial<typeof AppServer.$inferInsert> = {
     lastHeartbeatAt: now,
     agentVersion: request.agentVersion,
@@ -139,6 +149,15 @@ export async function heartbeatHost(
       .insert(AppServerMetricSample)
       .values({ appServerId: server.id, at: now, ...sampleOf(metrics) });
   }
+  if (reported?.postgres) {
+    const { recordPostgresMetrics } =
+      await import("~/features/app-databases/server/service");
+    await recordPostgresMetrics(db, {
+      appServerId: server.id,
+      metrics: reported.postgres,
+      now,
+    });
+  }
 }
 
 export function hasPendingHostCommands(db: DbOrTx, appServerId: string) {
@@ -147,15 +166,27 @@ export function hasPendingHostCommands(db: DbOrTx, appServerId: string) {
 
 // Hands commands to the host agent. Git deploys get a fresh clone token here, so the token
 // exists only in this response. A deploy whose token cannot be minted fails at once.
+// Agents before host protocol 2 cannot parse the shared Postgres commands, and one unknown
+// command fails their whole poll. Orbit keeps those commands queued until the agent updates.
+export function heldBackTypes(hostProtocol: number | undefined) {
+  return (hostProtocol ?? 1) >= 2 ? [] : [...POSTGRES_HOST_COMMANDS];
+}
+
 export async function claimHostCommands(
   db: DbOrTx,
-  input: { appServerId: string; running: string[]; now: Date },
+  input: {
+    appServerId: string;
+    running: string[];
+    now: Date;
+    hostProtocol?: number;
+  },
   loaded: LoadedAppDeps,
 ): Promise<HostCommandEnvelope[]> {
   const rows = await claimCommandRows(db, {
     target: { appServerId: input.appServerId },
     running: input.running,
     now: input.now,
+    skipTypes: heldBackTypes(input.hostProtocol),
   });
   const envelopes: HostCommandEnvelope[] = [];
   for (const row of rows) {
@@ -291,8 +322,19 @@ export async function applyHostResult(
         .where(eq(App.id, app.id));
       return;
     }
-    default:
+    default: {
+      const { applyPostgresResult } =
+        await import("~/features/app-databases/server/service");
+      await applyPostgresResult(db, {
+        appServerId: input.server.id,
+        command,
+        ok: result.ok,
+        error: result.error,
+        output: result.output,
+        now: input.now,
+      });
       return;
+    }
   }
 }
 

@@ -67,9 +67,40 @@ describe("launch outcome", () => {
     expect(outcome).toEqual({
       server: null,
       database: null,
+      sharedDatabase: null,
       domain: null,
       storage: null,
       app: null,
     });
+  });
+
+  it("takes the first deploy from its own step when the database is shared", () => {
+    const outcome = launchOutcome([
+      {
+        key: "app",
+        status: "done",
+        result: { id: "a1", name: "shop", deployment: null },
+      },
+      {
+        key: "app_database",
+        status: "done",
+        result: { databaseId: "db1", database: "shop", host: "orbit-postgres" },
+      },
+      {
+        key: "deploy",
+        status: "done",
+        result: { appId: "a1", deploymentId: "dep2", number: 1 },
+      },
+    ]);
+    expect(outcome.app).toEqual({
+      id: "a1",
+      name: "shop",
+      deploymentId: "dep2",
+    });
+    expect(outcome.sharedDatabase).toEqual({
+      name: "shop",
+      host: "orbit-postgres",
+    });
+    expect(outcome.database).toBeNull();
   });
 });

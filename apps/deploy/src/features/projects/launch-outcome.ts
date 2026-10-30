@@ -28,7 +28,10 @@ export function launchOutcome(steps: readonly StepResult[]) {
   const domain = resultOf(steps, "domain");
   const storage = resultOf(steps, "storage");
   const app = resultOf(steps, "app");
-  const appDeployment = field(app, "deployment");
+  // With a shared database the first deploy is a step of its own, after the database.
+  const deploy = resultOf(steps, "deploy");
+  const appDatabase = resultOf(steps, "app_database");
+  const appDeployment = field(app, "deployment") ?? deploy;
   const nameservers = field(domain, "nameservers");
   const serverId = text(server, "id");
   const ipv4 = text(server, "ipv4");
@@ -77,6 +80,14 @@ export function launchOutcome(steps: readonly StepResult[]) {
                   (entry): entry is string => typeof entry === "string",
                 )
               : [],
+          },
+    sharedDatabase:
+      text(appDatabase, "databaseId") === null
+        ? null
+        : {
+            name: text(appDatabase, "database") ?? "database",
+            // The password shows once on the app page.
+            host: text(appDatabase, "host"),
           },
     storage:
       storageId === null

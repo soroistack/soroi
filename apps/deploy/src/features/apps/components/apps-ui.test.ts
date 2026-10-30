@@ -24,6 +24,7 @@ import {
 import {
   initialNewApp,
   NEW_SERVER,
+  postgresPlanOf,
   toCreateAppInput,
   toProjectInput,
   validateNewApp,
@@ -266,6 +267,29 @@ describe("new app form", () => {
     expect(
       validateNewApp({ ...filled, source: "image", server: NEW_SERVER }).server,
     ).toContain("starts from a repo");
+    expect(
+      validateNewApp({ ...filled, postgres: true, postgresKind: "dedicated" })
+        .postgres,
+    ).toContain("comes with a new server");
+    expect(
+      validateNewApp({ ...filled, postgres: true, postgresKind: "shared" }),
+    ).toEqual({});
+  });
+
+  it("prices the shared database free and the dedicated one by its quote", () => {
+    expect(postgresPlanOf({ ...filled, postgres: false }, 649)).toEqual({
+      step: null,
+      monthlyCents: 0,
+    });
+    expect(
+      postgresPlanOf({ ...filled, postgres: true }, 649).monthlyCents,
+    ).toBe(0);
+    expect(
+      postgresPlanOf(
+        { ...filled, postgres: true, postgresKind: "dedicated" },
+        649,
+      ).monthlyCents,
+    ).toBe(649);
   });
 
   it("builds the create and project inputs", () => {
@@ -280,14 +304,29 @@ describe("new app form", () => {
       },
       port: 3000,
       deployNow: true,
+      database: "none",
     });
+    expect(toCreateAppInput({ ...filled, postgres: true }).database).toBe(
+      "shared",
+    );
+    expect(
+      toProjectInput(
+        {
+          ...filled,
+          server: NEW_SERVER,
+          postgres: true,
+          postgresKind: "dedicated",
+        },
+        "hel1",
+      ).database,
+    ).toBe("dedicated");
     expect(
       toProjectInput({ ...filled, server: NEW_SERVER, postgres: true }, "hel1"),
     ).toMatchObject({
       name: "shop",
       size: "small",
       location: "hel1",
-      database: true,
+      database: "shared",
       app: {
         connectionId: "c1",
         repo: "acme/shop",

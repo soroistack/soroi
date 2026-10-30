@@ -23,7 +23,7 @@ export function memorySettings(memoryGb: number) {
   };
 }
 
-function quoteConf(value: string) {
+export function quoteConf(value: string) {
   if (/[\r\n\0]/.test(value)) throw new Error("Unsafe postgresql.conf value.");
   return `'${value.replaceAll("'", "''")}'`;
 }
@@ -37,6 +37,11 @@ export function renderPostgresConf(input: {
   stanza: string;
   // Test-restore workers never archive into the source repository.
   archive: boolean;
+  // Off for the shared Postgres on an app server: it is reachable only on the host's Docker network.
+  ssl?: boolean;
+  archiveConfigPath?: string;
+  // Appended last. Postgres uses the last value of a setting, so these can override.
+  extraLines?: string[];
 }) {
   const memory = memorySettings(input.memoryGb);
   const workers = Math.max(2, input.cores);
@@ -55,14 +60,18 @@ export function renderPostgresConf(input: {
     `max_worker_processes = ${workers}`,
     `max_parallel_workers = ${workers}`,
     `max_parallel_workers_per_gather = ${Math.max(1, Math.floor(workers / 2))}`,
-    "ssl = on",
-    `ssl_cert_file = ${quoteConf(TLS_CERT_FILE)}`,
-    `ssl_key_file = ${quoteConf(TLS_KEY_FILE)}`,
-    "ssl_min_protocol_version = 'TLSv1.2'",
+    ...(input.ssl === false
+      ? ["ssl = off"]
+      : [
+          "ssl = on",
+          `ssl_cert_file = ${quoteConf(TLS_CERT_FILE)}`,
+          `ssl_key_file = ${quoteConf(TLS_KEY_FILE)}`,
+          "ssl_min_protocol_version = 'TLSv1.2'",
+        ]),
     "password_encryption = 'scram-sha-256'",
     "wal_level = replica",
     `archive_mode = ${input.archive ? "on" : "off"}`,
-    `archive_command = ${quoteConf(input.archive ? archiveCommand(input.stanza) : "/bin/true")}`,
+    `archive_command = ${quoteConf(input.archive ? archiveCommand(input.stanza, input.archiveConfigPath) : "/bin/true")}`,
     `archive_timeout = ${ARCHIVE_TIMEOUT_SECONDS}`,
     "max_wal_senders = 3",
     "log_line_prefix = '%m [%p] %q%u@%d '",
@@ -70,6 +79,7 @@ export function renderPostgresConf(input: {
     "log_disconnections = on",
     "log_min_duration_statement = 1000",
     "shared_preload_libraries = 'pg_stat_statements'",
+    ...(input.extraLines ?? []),
   ];
   return `${lines.join("\n")}\n`;
 }

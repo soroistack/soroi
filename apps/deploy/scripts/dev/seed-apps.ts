@@ -2,11 +2,14 @@
 // have data in development. No agent connects in dev, so these rows stand in for heartbeats.
 // It also seeds an extra disk on apps-fsn-1, a file storage box and two DNS zones: one points
 // at apps-fsn-1, one points nowhere. The rows stand in for the mirror; Hetzner has none of them.
+// apps-fsn-1 gets a shared Postgres with databases for shop and guestbook, two weeks of backups,
+// live metrics and a one-time password waiting on shop's Database tab.
 // Run: node_modules/.bin/dotenv -- node_modules/.bin/tsx scripts/dev/seed-apps.ts [email]
 import { randomBytes } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 
 import type { HostMetrics } from "../../src/features/apps/host-protocol";
+import type { BackupEntry } from "../../src/features/databases/engines/postgres/pgbackrest";
 import type { StorageBox } from "../../src/providers/hetzner/resources/storage-boxes";
 import type { Volume } from "../../src/providers/hetzner/resources/volumes";
 import type {
@@ -14,6 +17,12 @@ import type {
   DnsZone as Zone,
 } from "../../src/providers/hetzner/resources/zones";
 import { user } from "../../src/features/accounts/server/auth-schema";
+import { databaseEnv } from "../../src/features/app-databases/app-databases";
+import {
+  AppDatabase,
+  AppDatabaseReveal,
+  AppPostgres,
+} from "../../src/features/app-databases/server/schema";
 import {
   App,
   AppDomain,
@@ -54,6 +63,9 @@ const GUESTBOOK = ID("a2");
 const DOCS = ID("a3");
 const API = ID("a4");
 const DEPLOY = (app: string, n: number) => ID(`d${app}${n}`);
+const POSTGRES = ID("91");
+const SHOP_DB = ID("92");
+const GUESTBOOK_DB = ID("93");
 const HETZNER_IDS = {
   server1: "9501",
   server2: "9502",
@@ -175,6 +187,64 @@ function samples(
 }
 
 const SHA = (seed: string) => seed.repeat(40).slice(0, 40);
+
+// Two weeks of backups as pgBackRest reports them: a full one each Sunday, a diff each other night.
+function backupTimeline(now: Date): BackupEntry[] {
+  const entries: BackupEntry[] = [];
+  let lastFull = "";
+  for (let day = 13; day >= 0; day -= 1) {
+    const start = new Date(now.getTime() - day * 24 * HOUR);
+    start.setUTCHours(2, 0, 0, 0);
+    if (start > now) continue;
+    const stop = new Date(start.getTime() + 3 * MINUTE);
+    const stamp = start
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace("T", "-")
+      .slice(0, 15);
+    const full = start.getUTCDay() === 0 || lastFull === "";
+    const label = full ? `${stamp}F` : `${lastFull}F_${stamp}D`;
+    if (full) lastFull = stamp;
+    const size = (full ? 48 : 3) * MB + day * 200_000;
+    entries.push({
+      label,
+      type: full ? "full" : "diff",
+      startedAt: start.toISOString(),
+      stoppedAt: stop.toISOString(),
+      sizeBytes: full ? 61 * MB : 64 * MB,
+      deltaBytes: size,
+      repoSizeBytes: Math.round(size / 3),
+      repoDeltaBytes: Math.round(size / 3),
+      walStart: "000000010000000000000010",
+      walStop: "000000010000000000000011",
+      prior: full ? null : `${lastFull}F`,
+      error: false,
+    });
+  }
+  return entries;
+}
+
+function postgresMetrics(now: Date, backups: BackupEntry[]) {
+  const last = backups.at(-1);
+  return {
+    up: true,
+    version: "17.6",
+    memoryBytes: 168 * MB,
+    memoryLimitBytes: 512 * MB,
+    connections: 7,
+    maxConnections: 100,
+    databases: [
+      { name: "guestbook", sizeBytes: 9 * MB, connections: 2 },
+      { name: "shop", sizeBytes: 54 * MB, connections: 5 },
+    ],
+    lastArchivedAt: new Date(now.getTime() - 2 * MINUTE).toISOString(),
+    lastFailedArchiveAt: null,
+    lastBackup: last
+      ? { label: last.label, type: last.type, stoppedAt: last.stoppedAt }
+      : null,
+    restoreRunning: false,
+  };
+}
 
 // The extra disk, file storage and zones for the orbit map. main() deletes the rows first.
 async function seedStorageAndDomains(input: {
@@ -496,6 +566,7 @@ async function main() {
     createdByUserId: person.id,
   });
 
+  const backups = backupTimeline(now);
   const busyApps = [
     { slug: "shop", cpu: 58, memoryMb: 410, limitMb: 512 },
     { slug: "guestbook", cpu: 21, memoryMb: 180, limitMb: 256 },
@@ -509,12 +580,15 @@ async function main() {
       status: "ready",
       agentVersion: "0.4.0",
       lastHeartbeatAt: new Date(now.getTime() - 20_000),
-      latestMetrics: hostMetrics({
-        cpu: 86,
-        memoryUsedGb: 2.4,
-        memoryTotalGb: 4,
-        apps: busyApps,
-      }),
+      latestMetrics: {
+        ...hostMetrics({
+          cpu: 86,
+          memoryUsedGb: 2.6,
+          memoryTotalGb: 4,
+          apps: busyApps,
+        }),
+        postgres: postgresMetrics(now, backups),
+      },
       lastSampleAt: now,
     },
     {
@@ -923,12 +997,91 @@ async function main() {
       key,
       encryptedValue: secrets.encrypt(randomBytes(16).toString("hex")),
     }));
-  await db
-    .insert(AppEnvVar)
-    .values([
-      ...envRows(SHOP, ["DATABASE_URL", "SESSION_SECRET", "STRIPE_SECRET_KEY"]),
-      ...envRows(GUESTBOOK, ["APP_ENV"]),
-    ]);
+  // The shared Postgres on apps-fsn-1. Deleting the app server above removed the old rows.
+  await db.insert(AppPostgres).values({
+    id: POSTGRES,
+    workspaceId,
+    appServerId: APP_SERVER_1,
+    serverResourceId: SERVER_1,
+    version: "17",
+    memoryMb: 512,
+    status: "ready",
+    serverVersion: "17.6 (Debian 17.6-1.pgdg120+1)",
+    encryptedBackupCipherPass: secrets.encrypt(
+      randomBytes(32).toString("base64url"),
+    ),
+    backupBucket: "orbit-dev-fsn1",
+    backupLocation: "fsn1",
+    backupRepoPath: `/${APP_SERVER_1}/postgres`,
+    backupRetentionDays: 14,
+    backups,
+    backupsSyncedAt: new Date(now.getTime() - 4 * MINUTE),
+    lastArchivedAt: new Date(now.getTime() - 2 * MINUTE),
+    createdAt: new Date(now.getTime() - 14 * 24 * HOUR),
+  });
+  const passwords = {
+    shop: randomBytes(32).toString("base64url"),
+    guestbook: randomBytes(32).toString("base64url"),
+  };
+  await db.insert(AppDatabase).values([
+    {
+      id: SHOP_DB,
+      workspaceId,
+      instanceId: POSTGRES,
+      appId: SHOP,
+      kind: "app",
+      name: "shop",
+      role: "shop",
+      encryptedPassword: secrets.encrypt(passwords.shop),
+      status: "ready",
+      sizeBytes: 54 * MB,
+      createdAt: new Date(now.getTime() - 14 * 24 * HOUR),
+    },
+    {
+      id: GUESTBOOK_DB,
+      workspaceId,
+      instanceId: POSTGRES,
+      appId: GUESTBOOK,
+      kind: "app",
+      name: "guestbook",
+      role: "guestbook",
+      encryptedPassword: secrets.encrypt(passwords.guestbook),
+      status: "ready",
+      sizeBytes: 9 * MB,
+      createdAt: new Date(now.getTime() - 10 * 24 * HOUR),
+    },
+  ]);
+  await db.insert(AppDatabaseReveal).values({
+    appDatabaseId: SHOP_DB,
+    workspaceId,
+    userId: person.id,
+    encryptedPassword: secrets.encrypt(passwords.shop),
+    expiresAt: new Date(now.getTime() + 7 * 24 * HOUR),
+  });
+  const databaseEnvRows = (
+    appId: string,
+    input: Parameters<typeof databaseEnv>[0],
+  ) =>
+    Object.entries(databaseEnv(input)).map(([key, value]) => ({
+      appId,
+      key,
+      encryptedValue: secrets.encrypt(value),
+    }));
+
+  await db.insert(AppEnvVar).values([
+    ...databaseEnvRows(SHOP, {
+      database: "shop",
+      role: "shop",
+      password: passwords.shop,
+    }),
+    ...envRows(SHOP, ["SESSION_SECRET", "STRIPE_SECRET_KEY"]),
+    ...databaseEnvRows(GUESTBOOK, {
+      database: "guestbook",
+      role: "guestbook",
+      password: passwords.guestbook,
+    }),
+    ...envRows(GUESTBOOK, ["APP_ENV"]),
+  ]);
   await db.insert(AppDomain).values([
     {
       appId: SHOP,
@@ -970,6 +1123,9 @@ async function main() {
   console.log(`  zone      /domains/${ZONE} (points at apps-fsn-1)`);
   console.log(`  zone      /domains/${LOOSE_ZONE} (points nowhere)`);
   console.log(`  storage   /storage-boxes/${STORAGE_BOX}`);
+  console.log(
+    `  postgres  /databases/shared/${POSTGRES} (on apps-fsn-1, shop and guestbook)`,
+  );
   await pool.end();
 }
 

@@ -318,6 +318,7 @@ export function createAgentApi(deps: AgentApiDeps) {
   // Host commands open their payload in features/apps: git deploys get a fresh clone token there.
   async function claimerOf(
     identity: AgentIdentity,
+    hostProtocol: number | undefined,
   ): Promise<
     (
       db: DbOrTx,
@@ -329,7 +330,12 @@ export function createAgentApi(deps: AgentApiDeps) {
       return (db, running) =>
         claimHostCommands(
           db,
-          { appServerId: identity.server.id, running, now: deps.now() },
+          {
+            appServerId: identity.server.id,
+            running,
+            now: deps.now(),
+            hostProtocol,
+          },
           loaded,
         );
     }
@@ -365,7 +371,7 @@ export function createAgentApi(deps: AgentApiDeps) {
     let commands: (CommandEnvelope | HostCommandEnvelope)[] = [];
     if (request.setup.state === "done") {
       const target = targetOf(identity);
-      const claim = await claimerOf(identity);
+      const claim = await claimerOf(identity, request.hostProtocol);
       const deadline = deps.now().getTime() + deps.longPollMs;
       commands = await claim(db, request.running);
       while (commands.length === 0 && deps.now().getTime() < deadline) {

@@ -1,0 +1,161 @@
+import { describe, expect, it } from "vitest";
+import {
+  hostCommandOutputSchema,
+  hostCommandSchema,
+  hostMetricsSchema,
+  POSTGRES_HOST_COMMANDS,
+} from "~/features/apps/host-protocol";
+import { heldBackTypes } from "~/features/apps/server/host-agent";
+import {
+  openHostCommand,
+  sealHostCommand,
+} from "~/features/apps/server/host-commands";
+import { createEncryption } from "~/platform/encryption";
+
+const box = createEncryption([`v1:${Buffer.alloc(32, 5).toString("base64")}`]);
+const ID = "11111111-1111-4111-8111-111111111111";
+const PASSWORD = "Pw0rd-that-is-long-enough-1234";
+const BACKUP = {
+  endpointHost: "fsn1.your-objectstorage.com",
+  endpointPort: null,
+  uriStyle: "host" as const,
+  verifyTls: true,
+  region: "fsn1",
+  bucket: "orbit-backups-fsn1",
+  path: `/${ID}/postgres`,
+  accessKey: "ACCESSKEY0123456789",
+  secretKey: "SecretKey/abcdefghijklmnopqrstuvwxyz",
+  cipherPass: "cipher-pass-0123456789abcdefghijkl",
+  retentionDays: 14,
+};
+
+describe("shared Postgres host commands", () => {
+  it("accepts the new commands and refuses unsafe names", () => {
+    for (const command of [
+      {
+        type: "ensurePostgres",
+        instanceId: ID,
+        version: "17",
+        memoryMb: 512,
+        backup: BACKUP,
+      },
+      {
+        type: "ensurePostgres",
+        instanceId: ID,
+        version: "16",
+        memoryMb: 256,
+        backup: null,
+      },
+      {
+        type: "createAppDatabase",
+        databaseId: ID,
+        database: "shop",
+        role: "shop",
+        password: PASSWORD,
+      },
+      { type: "dropAppDatabase", databaseId: ID, database: "shop", role: null },
+      { type: "backupPostgres", instanceId: ID, backupType: "diff" },
+      {
+        type: "restorePostgresCopy",
+        restoreId: ID,
+        version: "17",
+        memoryMb: 256,
+        target: { type: "time", time: "2026-10-30T10:00:00Z" },
+      },
+      {
+        type: "copyDatabaseFromRestore",
+        databaseId: ID,
+        restoreId: ID,
+        source: "shop",
+        database: "shop_restored_20261030",
+        owner: "shop",
+      },
+      { type: "dropPostgresRestore", restoreId: ID },
+    ]) {
+      expect(hostCommandSchema.safeParse(command).success, command.type).toBe(
+        true,
+      );
+    }
+    expect(
+      hostCommandSchema.safeParse({
+        type: "createAppDatabase",
+        databaseId: ID,
+        database: 'shop"; DROP DATABASE x; --',
+        role: "shop",
+        password: PASSWORD,
+      }).success,
+    ).toBe(false);
+    expect(
+      hostCommandSchema.safeParse({
+        type: "ensurePostgres",
+        instanceId: ID,
+        version: "15",
+        memoryMb: 512,
+        backup: null,
+      }).success,
+    ).toBe(false);
+    expect(
+      hostCommandSchema.safeParse({
+        type: "restorePostgresCopy",
+        restoreId: ID,
+        version: "17",
+        memoryMb: 256,
+        target: { type: "backup", label: "--delete" },
+      }).success,
+    ).toBe(false);
+  });
+
+  it("keeps the old shapes: outputs and metrics without a postgres block still parse", () => {
+    expect(hostCommandOutputSchema.safeParse({ kind: "none" }).success).toBe(
+      true,
+    );
+    expect(
+      hostMetricsSchema.safeParse({
+        cpuPercent: 1,
+        memoryUsedBytes: 1,
+        memoryTotalBytes: 2,
+        diskUsedBytes: 1,
+        diskTotalBytes: 2,
+        apps: [],
+      }).success,
+    ).toBe(true);
+  });
+
+  it("seals the password and the backup keys, and opens them again", () => {
+    const create = {
+      type: "createAppDatabase" as const,
+      databaseId: ID,
+      database: "shop",
+      role: "shop",
+      password: PASSWORD,
+    };
+    const sealedCreate = sealHostCommand(create, box);
+    expect(JSON.stringify(sealedCreate)).not.toContain(PASSWORD);
+    expect(sealedCreate).toHaveProperty("encrypted:password");
+    expect(openHostCommand(sealedCreate, box, null)).toEqual(create);
+
+    const ensure = {
+      type: "ensurePostgres" as const,
+      instanceId: ID,
+      version: "17" as const,
+      memoryMb: 512,
+      backup: BACKUP,
+    };
+    const sealedEnsure = sealHostCommand(ensure, box);
+    const stored = JSON.stringify(sealedEnsure);
+    for (const secret of [
+      BACKUP.accessKey,
+      BACKUP.secretKey,
+      BACKUP.cipherPass,
+    ]) {
+      expect(stored).not.toContain(secret);
+    }
+    expect(openHostCommand(sealedEnsure, box, null)).toEqual(ensure);
+  });
+
+  it("holds the new commands back from agents before protocol 2", () => {
+    expect(heldBackTypes(undefined)).toEqual([...POSTGRES_HOST_COMMANDS]);
+    expect(heldBackTypes(1)).toContain("ensurePostgres");
+    expect(heldBackTypes(2)).toEqual([]);
+  });
+});

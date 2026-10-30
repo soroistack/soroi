@@ -22,6 +22,8 @@ export const DEPLOYMENT_TRIGGERS = [
   "manual",
   "ci",
   "rollback",
+  // Runs the live image again with changed env, e.g. after a database password rotation.
+  "restart",
 ] as const;
 export type DeploymentTrigger = (typeof DEPLOYMENT_TRIGGERS)[number];
 
@@ -189,6 +191,12 @@ export const createAppInput = z.object({
     .describe(
       "Deploy the branch head (or the given image) right after creating the app.",
     ),
+  database: z
+    .enum(["none", "shared"])
+    .default("none")
+    .describe(
+      "shared: give the app its own Postgres database on the server's shared Postgres (free, backed up), with DATABASE_URL and PG* set before the first deploy. Recommended for small apps. For a dedicated database server (paid), use create_database instead and set DATABASE_URL with set_app_env.",
+    ),
 });
 
 export const updateAppSettingsInput = z.object({
@@ -343,6 +351,14 @@ export const HOST_COMMAND_TYPES = [
   "removeApp",
   "applyRoutes",
   "pruneImages",
+  "ensurePostgres",
+  "createAppDatabase",
+  "dropAppDatabase",
+  "rotateAppDatabasePassword",
+  "backupPostgres",
+  "restorePostgresCopy",
+  "copyDatabaseFromRestore",
+  "dropPostgresRestore",
 ] as const satisfies readonly HostCommand["type"][];
 
 // GitLab's OAuth redirect URI is BASE_URL plus this path.

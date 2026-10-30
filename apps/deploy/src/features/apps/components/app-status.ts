@@ -36,6 +36,7 @@ export const TRIGGER_LABELS: Record<DeploymentTrigger, string> = {
   manual: "Manual deploy",
   ci: "From CI",
   rollback: "Rollback",
+  restart: "Restart with new settings",
 };
 
 export const DOMAIN_STATUS_VIEW: Record<

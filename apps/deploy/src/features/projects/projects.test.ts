@@ -90,7 +90,7 @@ describe("project defaults", () => {
       name: "shop",
       size: "small",
       location: "fsn1",
-      database: false,
+      database: "none",
     });
     expect(
       setupProjectInput.safeParse({ name: "shop", domain: "kaarel.dev" })

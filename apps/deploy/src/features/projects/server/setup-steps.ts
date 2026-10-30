@@ -1,5 +1,10 @@
 import type { z } from "zod/v4";
-import type { addDomainInput, createAppInput } from "~/features/apps/apps";
+import type { addDatabaseInput } from "~/features/app-databases/app-databases";
+import type {
+  addDomainInput,
+  createAppInput,
+  deployAppInput,
+} from "~/features/apps/apps";
 import type { createDatabaseInput } from "~/features/databases/databases";
 import type { createZoneInput, setRecordInput } from "~/features/dns/dns";
 import type { purchaseDomainInput } from "~/features/domains/domains";
@@ -39,7 +44,8 @@ export function buildSetupSteps(
 ): BundleDraft {
   const { name, location } = input;
   const steps: BundleDraft["steps"] = [];
-  const network = input.database ? facts.network : null;
+  const network = input.database === "dedicated" ? facts.network : null;
+  const shared = input.database === "shared";
   const buying = Boolean(input.domain && input.buyDomain);
 
   // The paid, non-refundable step goes first: a declined card stops the bundle before anything is made.
@@ -110,7 +116,7 @@ export function buildSetupSteps(
     }),
   );
 
-  if (input.database) {
+  if (input.database === "dedicated") {
     const database: DatabaseInput = {
       name: `${name}-db`,
       location,
@@ -180,17 +186,51 @@ export function buildSetupSteps(
             branch: app.branch,
           },
           ...(app.port ? { port: app.port } : {}),
-          deployNow: true,
+          // With a shared database the deploy waits for DATABASE_URL (the steps below).
+          deployNow: !shared,
         },
         placeholder: {
           effects: [
             `Create app "${name}" on the new server`,
-            `Deploy the head of ${app.branch} now, and again on every push`,
+            shared
+              ? `Deploy the head of ${app.branch} once its database is ready, and again on every push`
+              : `Deploy the head of ${app.branch} now, and again on every push`,
             "Build with the repo's Dockerfile when it has one, else detect the language",
           ],
         },
       }),
     );
+    if (shared) {
+      steps.push(
+        bundleStep<z.input<typeof addDatabaseInput>>({
+          key: "app_database",
+          title: "Database",
+          summary: `Give app "${name}" a Postgres database on the server`,
+          operation: "app.add_database",
+          input: { appId: stepRef("app", "id") },
+          placeholder: {
+            effects: [
+              `Start Postgres on server "${name}", shared by its apps. Free`,
+              `Create a database and a role for app "${name}" that owns only it`,
+              "Set DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD for the app. Orbit shows the password once on the app page",
+              "Back up continuously, with point-in-time restore. Only apps on this server can connect",
+            ],
+          },
+        }),
+        bundleStep<z.input<typeof deployAppInput>>({
+          key: "deploy",
+          title: "First deploy",
+          summary: `Deploy app "${name}"`,
+          operation: "app.deploy",
+          input: { appId: stepRef("app", "id") },
+          placeholder: {
+            effects: [
+              `Build and deploy the head of ${app.branch} with DATABASE_URL in place`,
+            ],
+          },
+        }),
+      );
+    }
   }
 
   const zoneStep = (domain: string) =>

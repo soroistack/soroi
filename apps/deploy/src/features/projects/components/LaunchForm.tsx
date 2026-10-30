@@ -4,12 +4,14 @@ import type {
 } from "~/features/projects/components/launch-form";
 import type { LaunchOptions } from "~/features/projects/server/service";
 import { useCallback } from "react";
+import { PostgresChoice } from "~/features/app-databases/components/PostgresChoice";
 import { RepoPicker } from "~/features/apps/components/RepoPicker";
 import { formatCents } from "~/features/billing/format-money";
 import { DomainAvailability } from "~/features/domains/components/DomainAvailability";
 import { DomainContactDialog } from "~/features/domains/components/DomainContactDialog";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 import { ExtraToggle } from "~/features/projects/components/ExtraToggle";
+import { databaseKindOf } from "~/features/projects/components/launch-form";
 import {
   PROJECT_SIZE_NAMES,
   PROJECT_SIZES,
@@ -118,9 +120,25 @@ export function LaunchForm({
           description="Postgres with backups. Only your server can reach it."
           checked={state.database}
           onCheckedChange={(database) => set({ database })}
-          monthlyCents={location.database?.monthlyCents ?? null}
-          unavailable={`Databases are not available in ${location.city} yet.`}
-        />
+          monthlyCents={
+            databaseKindOf(state) === "shared"
+              ? 0
+              : (location.database?.monthlyCents ?? null)
+          }
+          unavailable={`Dedicated databases are not available in ${location.city} yet. Turn on "Deploy from a repo" for a free one on the server.`}
+        >
+          <PostgresChoice
+            id="launch-postgres"
+            value={databaseKindOf(state)}
+            onChange={(databaseKind) => set({ databaseKind })}
+            dedicatedCents={location.database?.monthlyCents ?? null}
+            sharedOff={
+              state.appOn
+                ? undefined
+                : 'A database on the server belongs to an app. Turn on "Deploy from a repo" to use it.'
+            }
+          />
+        </ExtraToggle>
         <ExtraToggle
           title="Domain"
           description="Buy a new domain or use one you own. Orbit points it and www at the server."

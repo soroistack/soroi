@@ -1,4 +1,5 @@
 import type { z } from "zod/v4";
+import type { PostgresKind } from "~/features/app-databases/components/PostgresChoice";
 import type { createAppInput } from "~/features/apps/apps";
 import type { RepoChoice } from "~/features/apps/components/RepoPicker";
 import type { SetupProjectInput } from "~/features/projects/projects";
@@ -23,6 +24,8 @@ export interface NewAppState {
   port: string;
   domain: string;
   postgres: boolean;
+  // Shared: a free database on the server's Postgres. Dedicated: a managed database server.
+  postgresKind: PostgresKind;
 }
 
 export function initialNewApp(input: {
@@ -59,11 +62,15 @@ export function initialNewApp(input: {
     port: String(input.from?.port ?? DEFAULT_APP_PORT),
     domain: "",
     postgres: false,
+    postgresKind: "shared",
   };
 }
 
 export type NewAppErrors = Partial<
-  Record<"name" | "repo" | "image" | "server" | "port" | "domain", string>
+  Record<
+    "name" | "repo" | "image" | "server" | "port" | "domain" | "postgres",
+    string
+  >
 >;
 
 function firstIssue(result: { success: boolean; error?: z.ZodError }) {
@@ -99,6 +106,12 @@ export function validateNewApp(state: NewAppState): NewAppErrors {
     }
   }
   if (!state.server) put("server", "Pick a server.");
+  if (state.postgres && state.postgresKind === "dedicated" && !newServer) {
+    put(
+      "postgres",
+      "A dedicated database comes with a new server. On your own server, pick the free shared one.",
+    );
+  }
   const port = Number(state.port);
   if (!Number.isInteger(port) || port < 1 || port > 65_535) {
     put("port", "Use a port from 1 to 65535.");
@@ -129,7 +142,26 @@ export function toCreateAppInput(
           },
     port: Number(state.port),
     deployNow: true,
+    database:
+      state.postgres && state.postgresKind === "shared" ? "shared" : "none",
   };
+}
+
+// The database part of the plan: what Orbit sets up, and what it costs per month.
+export function postgresPlanOf(
+  state: NewAppState,
+  dedicatedCents: number | null,
+) {
+  if (!state.postgres) return { step: null, monthlyCents: 0 };
+  return state.postgresKind === "shared"
+    ? {
+        step: "Give it its own Postgres database on the server, free, with DATABASE_URL set before the first deploy",
+        monthlyCents: 0,
+      }
+    : {
+        step: "Create a dedicated Postgres database server next to it",
+        monthlyCents: dedicatedCents ?? 0,
+      };
 }
 
 // The "New small server" path: one project plan with the server, the app and the extras.
@@ -141,7 +173,7 @@ export function toProjectInput(
     name: state.name.trim(),
     size: "small",
     location: location as SetupProjectInput["location"],
-    database: state.postgres,
+    database: state.postgres ? state.postgresKind : "none",
     domain: state.domain.trim() ? state.domain.trim() : undefined,
     app: { ...state.git, port: Number(state.port) },
   };

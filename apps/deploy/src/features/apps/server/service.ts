@@ -1,17 +1,24 @@
 import type { HostMetrics } from "~/features/apps/host-protocol";
 import type { AppDeps } from "~/features/apps/server/app-deps";
+import type { QueuedHostCommand } from "~/features/apps/server/host-commands";
+import type { SecretBox } from "~/features/databases/server/agent-commands";
 import type { WorkspaceRow } from "~/features/operations/server/define-operation";
 import type { DbOrTx } from "~/platform/db";
 import type { Clock } from "~/providers/hetzner/clock";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt } from "drizzle-orm";
 import { z } from "zod/v4";
+import {
+  formatMb,
+  postgresHeadroom,
+} from "~/features/app-databases/app-databases";
 import { ciSnippets } from "~/features/apps/ci-snippets";
 import { adviseServer } from "~/features/apps/server-advice";
 import { appServersByResource } from "~/features/apps/server/app-servers";
 import { listAppDomains } from "~/features/apps/server/domains";
 import { listEnvKeys } from "~/features/apps/server/env-vars";
 import { listConnections } from "~/features/apps/server/git-access";
+import { sealHostCommand } from "~/features/apps/server/host-commands";
 import {
   App,
   AppServer,
@@ -24,6 +31,7 @@ import {
   getResource,
   listResources,
 } from "~/features/cloud-resources/server/service";
+import { enqueueSealedCommand } from "~/features/databases/server/agent-commands";
 import { getCreateOptions } from "~/features/servers/server/service";
 import { systemClock } from "~/providers/hetzner/clock";
 
@@ -37,10 +45,86 @@ export {
   appOperations,
   createAppOperations,
 } from "~/features/apps/server/operations";
-export type { AppDeps } from "~/features/apps/server/app-deps";
+export type { AppDeps, LoadedAppDeps } from "~/features/apps/server/app-deps";
+export { loadAppDeps } from "~/features/apps/server/app-deps";
+export {
+  listEnvKeys,
+  setEnvValues,
+  unsetEnvKeys,
+} from "~/features/apps/server/env-vars";
+export { queueEnvRestart } from "~/features/apps/server/deployments";
+export type { QueuedHostCommand } from "~/features/apps/server/host-commands";
 export { requireConnection as requireGitConnection } from "~/features/apps/server/git-access";
 
 export type AppRow = typeof App.$inferSelect;
+
+// Seals the command's secret paths and queues it for the server's agent.
+export async function queueHostCommand(
+  db: DbOrTx,
+  input: { appServerId: string; command: QueuedHostCommand; planId?: string },
+  box: SecretBox,
+) {
+  return enqueueSealedCommand(db, {
+    target: { appServerId: input.appServerId },
+    type: input.command.type,
+    payload: sealHostCommand(input.command, box),
+    planId: input.planId,
+  });
+}
+
+// An app server of the workspace by its profile ID.
+export async function getAppServerProfile(
+  db: DbOrTx,
+  workspaceId: string,
+  appServerId: string,
+) {
+  const [row] = await db
+    .select({
+      id: AppServer.id,
+      serverResourceId: AppServer.serverResourceId,
+      status: AppServer.status,
+      lastHeartbeatAt: AppServer.lastHeartbeatAt,
+      latestMetrics: AppServer.latestMetrics,
+    })
+    .from(AppServer)
+    .where(
+      and(
+        eq(AppServer.id, appServerId),
+        eq(AppServer.workspaceId, workspaceId),
+      ),
+    );
+  return row ?? null;
+}
+
+// The apps on an app server with their memory limit and, when the agent reported it, their use.
+export async function appServerMemory(db: DbOrTx, appServerId: string) {
+  const [server] = await db
+    .select({ latestMetrics: AppServer.latestMetrics })
+    .from(AppServer)
+    .where(eq(AppServer.id, appServerId));
+  const apps = await db
+    .select({
+      id: App.id,
+      slug: App.slug,
+      name: App.name,
+      memoryMb: App.memoryMb,
+    })
+    .from(App)
+    .where(and(eq(App.appServerId, appServerId), isNull(App.deletedAt)));
+  return apps.map((app) => {
+    const live = server?.latestMetrics?.apps.find(
+      (entry) => entry.appSlug === app.slug,
+    );
+    return {
+      ...app,
+      memoryLimitMb: app.memoryMb,
+      usedMb:
+        live && live.state !== "missing" && live.state !== "exited"
+          ? Math.round(live.memoryBytes / 2 ** 20)
+          : null,
+    };
+  });
+}
 
 export function appNotFound() {
   return new TRPCError({ code: "NOT_FOUND", message: "App not found." });
@@ -528,8 +612,37 @@ export async function getServerAppsSummary(
     candidates,
     apps: apps.map((app) => ({ slug: app.slug, name: app.name })),
   });
+  const { postgresMemoryOf, findSharedPostgresId } =
+    await import("~/features/app-databases/server/service");
+  const postgresMb = await postgresMemoryOf(db, profile.id);
+  const headroom = postgresHeadroom({
+    serverMemoryMb: Math.round(current.memoryGb * 1024),
+    apps: await appServerMemory(db, profile.id),
+    postgresMb: postgresMb ?? 0,
+  });
+  const advice = [...result.advice];
+  if (
+    postgresMb !== null &&
+    !headroom.fits &&
+    !advice.some((entry) => entry.kind === "memory")
+  ) {
+    advice.push({
+      kind: "memory",
+      message: `Apps (${formatMb(headroom.appsMb)}), the shared Postgres (${formatMb(postgresMb)}) and the system (${formatMb(headroom.systemMb)}) need more than the server's ${formatMb(headroom.totalMb)}: resize the server or move an app to a new server.`,
+      upgrade: null,
+      moveApp: null,
+    });
+  }
   return {
     appServer: true as const,
+    postgres:
+      postgresMb === null
+        ? null
+        : {
+            id: await findSharedPostgresId(db, profile.id),
+            memoryMb: postgresMb,
+          },
+    headroom,
     agent: {
       status: profile.status,
       lastHeartbeatAt: profile.lastHeartbeatAt,
@@ -552,6 +665,6 @@ export async function getServerAppsSummary(
       cpuAvgPercent: result.cpuAvgPercent,
       memoryAvgPercent: result.memoryAvgPercent,
     },
-    advice: result.advice,
+    advice,
   };
 }

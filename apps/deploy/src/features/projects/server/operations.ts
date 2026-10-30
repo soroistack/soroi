@@ -77,7 +77,7 @@ export function createProjectOperations(deps: ServerDeps = defaultCloudDeps) {
     name: "project.setup",
     toolName: "setup_project",
     description:
-      'Sets up a whole project in one plan with one approval: a server (size small, medium or large; Ubuntu LTS; daily backups; the workspace\'s SSH keys; the "default" firewall), set up as an app server, and optionally an app deployed from a GitHub or GitLab repo (pushes deploy it), a managed Postgres database in the same private network, an extra disk, and a domain pointed at the server (serving the app over HTTPS when there is one): one the user owns, or one Orbit buys first with buyDomain (check it with search_domains). Prefer this tool over separate calls when the user asks for a server together with an app, a database, a domain or storage; for an app, get connectionId and repo from the apps git connections. Paid: the plan shows every step, one monthly total, and the one-off price of a domain it buys. Steps run in order; if one fails, Orbit stops and keeps the earlier steps.',
+      'Sets up a whole project in one plan with one approval: a server (size small, medium or large; Ubuntu LTS; daily backups; the workspace\'s SSH keys; the "default" firewall), set up as an app server, and optionally an app deployed from a GitHub or GitLab repo (pushes deploy it), Postgres, an extra disk, and a domain pointed at the server (serving the app over HTTPS when there is one): one the user owns, or one Orbit buys first with buyDomain (check it with search_domains). Postgres has two options: database "shared" (recommended for small apps: free, the app gets its own database on a Postgres on the new server, backed up, DATABASE_URL set before the first deploy) or "dedicated" (a managed database server in the same private network, paid, for big or busy databases). Prefer this tool over separate calls when the user asks for a server together with an app, a database, a domain or storage; for an app, get connectionId and repo from the apps git connections. Paid: the plan shows every step, one monthly total, and the one-off price of a domain it buys. Steps run in order; if one fails, Orbit stops and keeps the earlier steps.',
     input: setupProjectInput,
     build: async (ctx, input) => {
       const options = await getCreateOptions(ctx.db, ctx.workspace, deps);
@@ -116,9 +116,17 @@ export function createProjectOperations(deps: ServerDeps = defaultCloudDeps) {
           input.app.connectionId,
         );
       }
-      const network = input.database
-        ? await findProjectNetwork(ctx.db, ctx.workspace.id, input.location)
-        : null;
+      if (input.database === "shared" && !input.app) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            'A shared database belongs to an app. Add an app, or pick database "dedicated".',
+        });
+      }
+      const network =
+        input.database === "dedicated"
+          ? await findProjectNetwork(ctx.db, ctx.workspace.id, input.location)
+          : null;
       return buildSetupSteps(input, {
         serverType: serverType.name,
         image,
