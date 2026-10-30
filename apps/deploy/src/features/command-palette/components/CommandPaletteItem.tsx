@@ -28,7 +28,7 @@ export function CommandPaletteItem({
       <Icon className="text-fg-subtle group-data-[selected=true]:text-ion size-4 shrink-0 transition-colors" />
       <span className="flex-1 truncate">{command.label}</span>
       <span className="text-fg-subtle hidden font-mono text-xs group-data-[selected=true]:inline">
-        {command.to}
+        {command.detail ?? command.to}
       </span>
       <CornerDownLeft className="text-fg-subtle size-3.5 opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />
     </Command.Item>

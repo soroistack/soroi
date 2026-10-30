@@ -5,10 +5,12 @@ import { NAV_ITEMS } from "~/features/shell/nav-items";
 export interface PaletteCommand {
   id: string;
   label: string;
-  group: "Actions" | "Go to";
+  group: "Actions" | "Go to" | "Servers" | "Resources";
   icon: LucideIcon;
   to: string;
   keywords: string[];
+  // Shown instead of `to` when the command does not navigate, e.g. "reboot".
+  detail?: string;
   shortcut?: string;
 }
 

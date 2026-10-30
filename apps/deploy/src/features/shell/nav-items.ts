@@ -9,6 +9,7 @@ import {
   Globe,
   HardDrive,
   KeyRound,
+  LockKeyhole,
   Network,
   Orbit,
   ScrollText,
@@ -144,6 +145,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Globe,
     group: "network",
     keywords: ["zone", "records", "domain"],
+  },
+  {
+    label: "Certificates",
+    to: "/certificates",
+    icon: LockKeyhole,
+    group: "network",
+    keywords: ["tls", "ssl", "https", "let's encrypt"],
   },
   {
     label: "Billing",

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useMatches } from "@tanstack/react-router";
 import "~/features/shell/shell";
+import { AssistantPanel } from "~/features/assistant/components/AssistantPanel";
 import { MobileNav } from "~/features/shell/components/MobileNav";
 import { RouteTransition } from "~/features/shell/components/RouteTransition";
 import { Sidebar } from "~/features/shell/components/Sidebar";
@@ -33,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <MobileNav />
+      <AssistantPanel />
     </div>
   );
 }
