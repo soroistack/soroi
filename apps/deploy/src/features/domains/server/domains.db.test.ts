@@ -37,7 +37,10 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       renewals: await import("~/features/domains/server/renewals"),
       balance: await import("~/features/domains/server/balance-monitor"),
       webhook: await import("~/features/domains/server/porkbun-webhook"),
-      authorize: await import("~/features/domains/server/authorize-payment"),
+      payment: await import("~/features/domains/server/plan-payment"),
+      transfer: await import("~/features/domains/server/transfer"),
+      stash: await import("~/features/domains/server/auth-code-stash"),
+      abandoned: await import("~/features/domains/server/abandoned-orders"),
       schema: await import("~/features/domains/server/schema"),
       billingSchema: await import("~/features/billing/server/schema"),
       dnsService: await import("~/features/dns/server/service"),
@@ -191,6 +194,15 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       .where(drizzle.eq(schema.DomainOrder.workspaceId, workspaceId));
   }
 
+  async function oneOffInvoicesOf(workspaceId: string) {
+    const { db, drizzle } = t.get();
+    const { billingSchema } = need(modules);
+    return db
+      .select()
+      .from(billingSchema.OneOffInvoice)
+      .where(drizzle.eq(billingSchema.OneOffInvoice.workspaceId, workspaceId));
+  }
+
   async function registrationOf(name: string) {
     const registration = await need(modules).service.findRegistrationByName(
       t.get().db,
@@ -219,6 +231,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     expect(planned.effects).toEqual(
       expect.arrayContaining([
         `Register ${domain} for 1 year in Mari Maasikas's name, €17.74 now`,
+        "Prices exclude VAT. VAT is added at checkout based on your billing address.",
         "It renews every year at €17.74 unless you turn auto-renew off",
         expect.stringContaining("non-refundable"),
         expect.stringContaining("within 15 days"),
@@ -262,10 +275,24 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       amountCents: 1386,
       kind: "register",
     });
-    expect(order?.paymentIntentId).toBeTruthy();
-    expect(charges.intents.get(order?.paymentIntentId ?? "")?.status).toBe(
-      "succeeded",
-    );
+    const invoice = charges.invoices.get(order?.invoiceId ?? "");
+    expect(invoice?.status).toBe("succeeded");
+    // The invoice is net of VAT; the fake Stripe Tax adds 24 %.
+    expect(invoice?.request).toMatchObject({
+      amountCents: 1386,
+      description: `${domain} — registration, 1 year`,
+    });
+    expect(invoice?.taxCents).toBe(333);
+    const billingRows = await oneOffInvoicesOf(member.workspace.id);
+    expect(billingRows).toEqual([
+      expect.objectContaining({
+        stripeInvoiceId: order?.invoiceId,
+        status: "paid",
+        amountCents: 1386,
+        taxCents: 333,
+        totalCents: 1719,
+      }),
+    ]);
 
     const registration = await registrationOf(domain);
     expect(registration).toMatchObject({
@@ -306,18 +333,24 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const domain = `${label()}.dev`;
     const { plan: planned } = await plan(member, "domain.purchase", { domain });
     porkbun.failNext("register", "insufficient_funds");
-    const refundsBefore = charges.refunds.length;
+    const refundsBefore = charges.creditNotes.length;
     const executed = await execute(member, planned.id);
     expect(executed.ok).toBe(false);
     expect(executed.ok ? "" : executed.message).toMatch(/card was refunded/);
     const [order] = await ordersOf(member.workspace.id);
     expect(order?.status).toBe("failed_refunded");
-    expect(charges.refunds.slice(refundsBefore)).toEqual([
+    // A credit note refunds the whole invoice, VAT included.
+    const net = order?.amountCents ?? 0;
+    expect(charges.creditNotes.slice(refundsBefore)).toEqual([
       {
-        paymentIntentId: order?.paymentIntentId,
-        amountCents: order?.amountCents,
+        invoiceId: order?.invoiceId,
+        refundedCents: net + Math.round(net * 0.24),
       },
     ]);
+    expect(order?.creditNoteId).toBe(`cn_${order?.invoiceId}`);
+    expect((await oneOffInvoicesOf(member.workspace.id))[0]?.status).toBe(
+      "refunded",
+    );
     expect(
       emails.some((email) => email.subject.includes("balance too low")),
     ).toBe(true);
@@ -363,8 +396,8 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const second = await purchase.execute(ctx, input);
     expect(second).toEqual(first);
     expect((await ordersOf(member.workspace.id)).length).toBe(1);
-    const charged = [...charges.intents.values()].filter(
-      (intent) => intent.request.metadata.domain === domain,
+    const charged = [...charges.invoices.values()].filter(
+      (invoice) => invoice.request.metadata.domain === domain,
     );
     expect(charged).toHaveLength(1);
     expect(
@@ -374,41 +407,117 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     ).toHaveLength(1);
   });
 
-  it("authorizes on session with 3-D Secure, then captures on execute", async () => {
+  it("pays the invoice on session with 3-D Secure, then registers on execute", async () => {
     const member = await buyer();
     const domain = `${label()}.org`;
     const { plan: planned } = await plan(member, "domain.purchase", { domain });
-    const { authorize } = need(modules);
-    charges.setRequireAuthentication(true);
-    try {
-      const first = await authorize.authorizePlanPayment(
+    const { payment } = need(modules);
+    const pay = () =>
+      payment.payPlanDomains(
         t.get().db,
-        { workspaceId: member.workspace.id, planId: planned.id },
+        {
+          workspaceId: member.workspace.id,
+          planId: planned.id,
+          actor: { type: "user", id: member.user.id, label: null },
+        },
         need(deps),
       );
-      expect(first.status).toBe("requires_action");
+    charges.setRequireAuthentication(true);
+    let invoiceId = "";
+    try {
+      const first = await pay();
       const [quoted] = await ordersOf(member.workspace.id);
       expect(quoted?.status).toBe("quoted");
-      charges.completeAuthentication(quoted?.paymentIntentId ?? "");
-      const second = await authorize.authorizePlanPayment(
-        t.get().db,
-        { workspaceId: member.workspace.id, planId: planned.id },
-        need(deps),
-      );
-      expect(second).toEqual({ status: "ready" });
-      expect((await ordersOf(member.workspace.id))[0]?.status).toBe(
-        "authorized",
-      );
+      invoiceId = quoted?.invoiceId ?? "";
+      // Stripe.js handleNextAction gets the invoice's PaymentIntent secret.
+      expect(first).toEqual({
+        status: "requires_action",
+        clientSecret: `${invoiceId}_secret`,
+      });
+      charges.completeAuthentication(invoiceId);
+      expect(await pay()).toEqual({ status: "ready" });
+      expect((await ordersOf(member.workspace.id))[0]).toMatchObject({
+        status: "charged",
+        invoiceId,
+      });
     } finally {
       charges.setRequireAuthentication(false);
     }
     const executed = await execute(member, planned.id);
     if (!executed.ok) throw new Error(executed.message);
     const [order] = await ordersOf(member.workspace.id);
-    expect(order?.status).toBe("active");
-    expect(charges.intents.get(order?.paymentIntentId ?? "")?.status).toBe(
-      "succeeded",
+    expect(order).toMatchObject({ status: "active", invoiceId });
+    expect(
+      [...charges.invoices.values()].filter(
+        (invoice) => invoice.request.metadata.domain === domain,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("refunds a browser payment whose plan never ran, and voids an invoice left at 3-D Secure", async () => {
+    const { db, operations } = t.get();
+    const { payment, abandoned } = need(modules);
+    const member = await buyer();
+    const paidDomain = `${label()}.com`;
+    const waitingDomain = `${label()}.net`;
+    const paidPlan = (
+      await plan(member, "domain.purchase", { domain: paidDomain })
+    ).plan;
+    const waitingPlan = (
+      await plan(member, "domain.purchase", { domain: waitingDomain })
+    ).plan;
+    const pay = (planId: string) =>
+      payment.payPlanDomains(
+        db,
+        {
+          workspaceId: member.workspace.id,
+          planId,
+          actor: { type: "user", id: member.user.id, label: null },
+        },
+        need(deps),
+      );
+    expect(await pay(paidPlan.id)).toEqual({ status: "ready" });
+    charges.setRequireAuthentication(true);
+    try {
+      expect((await pay(waitingPlan.id)).status).toBe("requires_action");
+    } finally {
+      charges.setRequireAuthentication(false);
+    }
+    for (const planId of [paidPlan.id, waitingPlan.id]) {
+      await operations.rejectPlan(db, {
+        planId,
+        workspace: member.workspace,
+        user: member.user,
+      });
+    }
+    const ours = (settled: { domain: string }[]) =>
+      settled.filter((entry) =>
+        [paidDomain, waitingDomain].includes(entry.domain),
+      );
+    // Order rows carry real timestamps, so the clock follows the wall clock here.
+    const saved = clock.now;
+    try {
+      clock.now = new Date();
+      // Within the grace hour nothing happens.
+      expect(
+        ours(await abandoned.settleAbandonedOrders(db, need(deps))),
+      ).toEqual([]);
+      clock.now = new Date(Date.now() + 2 * 60 * 60 * 1000);
+      expect(
+        ours(await abandoned.settleAbandonedOrders(db, need(deps))),
+      ).toHaveLength(2);
+    } finally {
+      clock.now = saved;
+    }
+    const orders = await ordersOf(member.workspace.id);
+    const paid = orders.find((order) => order.domain === paidDomain);
+    const waiting = orders.find((order) => order.domain === waitingDomain);
+    expect(paid?.status).toBe("failed_refunded");
+    expect(charges.creditNotes.map((note) => note.invoiceId)).toContain(
+      paid?.invoiceId,
     );
+    expect(waiting?.status).toBe("canceled");
+    expect(charges.invoices.get(waiting?.invoiceId ?? "")?.status).toBe("void");
   });
 
   it("fails without charging when the bank wants 3-D Secure and nobody is there", async () => {
@@ -424,9 +533,10 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     } finally {
       charges.setRequireAuthentication(false);
     }
-    expect((await ordersOf(member.workspace.id))[0]?.status).toBe(
-      "payment_failed",
-    );
+    const [order] = await ordersOf(member.workspace.id);
+    expect(order?.status).toBe("payment_failed");
+    // The invoice that waited for 3-D Secure is void, so nothing can charge it later.
+    expect(charges.invoices.get(order?.invoiceId ?? "")?.status).toBe("void");
     expect(porkbun.registrations.has(domain)).toBe(false);
   });
 
@@ -557,6 +667,15 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
         true,
       );
       expect((await registrationOf(domain)).renewalAttempts).toBe(0);
+      const renewalInvoices = [...charges.invoices.values()].filter(
+        (invoice) =>
+          invoice.request.metadata.domain === domain &&
+          invoice.request.description.includes("renewal"),
+      );
+      expect(renewalInvoices.map((invoice) => invoice.status)).toEqual([
+        "void",
+        "succeeded",
+      ]);
     } finally {
       clock.now = saved;
     }
@@ -661,6 +780,199 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       need(deps),
     );
     expect(duplicate.body.message).toBe("Duplicate.");
+  });
+
+  const AUTH_CODE = "Xy7#kP2q-secret-epp";
+
+  async function startTransfer(member: Member, domain: string) {
+    const { plan: planned } = await plan(member, "domain.transfer_in", {
+      domain,
+    });
+    need(modules).stash.stashAuthCode(planned.id, AUTH_CODE);
+    const executed = await execute(member, planned.id);
+    return { planned, executed };
+  }
+
+  it("plans a transfer with its price, the extra year, the unlock and approval notes and VAT", async () => {
+    const member = await buyer();
+    const domain = `taken${label()}.com`;
+    const { plan: planned } = await plan(member, "domain.transfer_in", {
+      domain,
+    });
+    // The fake's transfer price is the .com renewal: $11.08 → €13.86.
+    expect(planned.cost.oneOffCents).toBe(1386);
+    expect(planned.effects).toEqual(
+      expect.arrayContaining([
+        `Transfer ${domain} to Orbit in Mari Maasikas's name, €13.86 now. The transfer adds 1 year to its expiry date`,
+        expect.stringContaining("Unlock the domain"),
+        expect.stringContaining("may email you to approve the transfer"),
+        "Prices exclude VAT. VAT is added at checkout based on your billing address.",
+      ]),
+    );
+    expect(JSON.stringify(planned)).not.toContain("authCode");
+    await expect(
+      plan(member, "domain.transfer_in", { domain: `${label()}.com` }),
+    ).rejects.toThrow(/not registered yet/);
+  });
+
+  it("charges, starts the transfer, then polls it to active with Hetzner's nameservers", async () => {
+    const member = await buyer();
+    const domain = `taken${label()}.com`;
+    const { executed } = await startTransfer(member, domain);
+    if (!executed.ok) throw new Error(executed.message);
+    expect(executed.result).toMatchObject({
+      name: domain,
+      status: "transfer_pending",
+    });
+    let [order] = await ordersOf(member.workspace.id);
+    expect(order).toMatchObject({
+      kind: "transfer",
+      status: "transfer_pending",
+      amountCents: 1386,
+    });
+    const invoice = charges.invoices.get(order?.invoiceId ?? "");
+    expect(invoice?.status).toBe("succeeded");
+    expect(invoice?.request.description).toBe(
+      `${domain} — transfer to Orbit, incl. 1 more year`,
+    );
+    expect(porkbun.transfers.get(domain)?.authCode).toBe(AUTH_CODE);
+    // The zone exists from the start, so records can be added before the move.
+    const zone = await need(modules).dnsService.findWorkspaceZone(
+      t.get().db,
+      member.workspace.id,
+      domain,
+    );
+    expect(zone).not.toBeNull();
+
+    const { transfer } = need(modules);
+    const first = await transfer.pollTransfers(t.get().db, need(deps));
+    expect(first.find((entry) => entry.domain === domain)?.state).toBe(
+      "pending",
+    );
+    [order] = await ordersOf(member.workspace.id);
+    expect(order?.status).toBe("transfer_pending");
+    expect(order?.transferCheckedAt).not.toBeNull();
+
+    porkbun.completeTransfer(domain);
+    const emailsBefore = emails.length;
+    const second = await transfer.pollTransfers(t.get().db, need(deps));
+    expect(second.find((entry) => entry.domain === domain)?.state).toBe(
+      "completed",
+    );
+    [order] = await ordersOf(member.workspace.id);
+    expect(order?.status).toBe("active");
+    const registration = await registrationOf(domain);
+    expect(registration).toMatchObject({
+      registrar: "porkbun",
+      zoneResourceId: zone?.id,
+      autoRenew: true,
+    });
+    expect(registration.nameserversSetAt).not.toBeNull();
+    const fake = porkbun.registrations.get(domain);
+    expect(
+      fake?.nameservers.every((name) => /\.ns\.hetzner\.(com|de)$/.test(name)),
+    ).toBe(true);
+    expect(fake?.registrarAutoRenew).toBe(false);
+    expect(emails.slice(emailsBefore).map((email) => email.subject)).toContain(
+      `${domain} is now in Orbit`,
+    );
+  });
+
+  it("refunds with a credit note when the old registrar refuses the transfer", async () => {
+    const member = await buyer();
+    const domain = `taken${label()}.com`;
+    const { executed } = await startTransfer(member, domain);
+    if (!executed.ok) throw new Error(executed.message);
+    porkbun.failTransfer(domain);
+    const notesBefore = charges.creditNotes.length;
+    await need(modules).transfer.pollTransfers(t.get().db, need(deps));
+    const [order] = await ordersOf(member.workspace.id);
+    expect(order?.status).toBe("transfer_failed_refunded");
+    expect(charges.creditNotes.slice(notesBefore)).toEqual([
+      { invoiceId: order?.invoiceId, refundedCents: 1386 + 333 },
+    ]);
+    expect(
+      await need(modules).service.findRegistrationByName(t.get().db, domain),
+    ).toBeNull();
+    expect(
+      emails.some(
+        (email) =>
+          email.subject === `The transfer of ${domain} did not go through`,
+      ),
+    ).toBe(true);
+  });
+
+  it("refunds at once when the registrar refuses to start the transfer", async () => {
+    const member = await buyer();
+    const domain = `taken${label()}.com`;
+    porkbun.failNext("transferIn", "rejected");
+    const { executed } = await startTransfer(member, domain);
+    expect(executed.ok ? "" : executed.message).toMatch(
+      /unlocked .* auth code is right\. Your card was refunded/,
+    );
+    expect(executed.ok ? "" : executed.message).not.toContain(AUTH_CODE);
+    const [order] = await ordersOf(member.workspace.id);
+    expect(order?.status).toBe("failed_refunded");
+    expect(order?.creditNoteId).toBeTruthy();
+  });
+
+  it("refuses to run a transfer without the auth code and charges nothing", async () => {
+    const member = await buyer();
+    const domain = `taken${label()}.com`;
+    const { plan: planned } = await plan(member, "domain.transfer_in", {
+      domain,
+    });
+    const executed = await execute(member, planned.id);
+    expect(executed.ok ? "" : executed.message).toMatch(/auth code/);
+    expect(await ordersOf(member.workspace.id)).toEqual([]);
+    expect(porkbun.transfers.has(domain)).toBe(false);
+  });
+
+  it("finishes a transfer from Porkbun's signed transfer webhook", async () => {
+    const member = await buyer();
+    const domain = `taken${label()}.com`;
+    const { executed } = await startTransfer(member, domain);
+    if (!executed.ok) throw new Error(executed.message);
+    porkbun.completeTransfer(domain);
+    const { webhook, signature } = need(modules);
+    const rawBody = JSON.stringify({
+      event: "domain.transfer.completed",
+      id: `evt-${label()}`,
+      data: { domain },
+    });
+    const timestamp = String(Math.floor(clock.now.getTime() / 1000));
+    const answer = await webhook.handlePorkbunWebhook(
+      t.get().db,
+      {
+        rawBody,
+        signature: signature.signPorkbunPayload({
+          rawBody,
+          timestamp,
+          secret: "whsec_test",
+        }),
+        timestamp,
+      },
+      need(deps),
+    );
+    expect(answer).toEqual({ status: 200, body: { ok: true } });
+    expect((await ordersOf(member.workspace.id))[0]?.status).toBe("active");
+    expect((await registrationOf(domain)).nameserversSetAt).not.toBeNull();
+  });
+
+  it("never stores the transfer auth code", async () => {
+    const member = await buyer();
+    const domain = `taken${label()}.com`;
+    const { executed } = await startTransfer(member, domain);
+    if (!executed.ok) throw new Error(executed.message);
+    porkbun.completeTransfer(domain);
+    await need(modules).transfer.pollTransfers(t.get().db, need(deps));
+    expect(await t.storedText(member.workspace.id)).not.toContain(AUTH_CODE);
+    expect(JSON.stringify(await ordersOf(member.workspace.id))).not.toContain(
+      AUTH_CODE,
+    );
+    // The stash gave the code up on execute.
+    const { stash } = need(modules);
+    expect(stash.takeAuthCode(executed.plan.id)).toBeNull();
   });
 
   it("keeps owner details, registrar costs and auth codes out of plans and audit events", async () => {

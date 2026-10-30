@@ -10,6 +10,14 @@ export const BILLING_PERIOD_STATUSES = [
   "failed",
 ] as const;
 
+// One-off invoices (domains). open: finalized, not paid yet. refunded: a credit note gave it back.
+export const ONE_OFF_INVOICE_STATUSES = [
+  "open",
+  "paid",
+  "void",
+  "refunded",
+] as const;
+
 // Stages of an unpaid invoice, counted from the first failed payment. See unpaidStage().
 export const UNPAID_STAGES = [
   "none",
@@ -36,6 +44,7 @@ export const USAGE_KINDS = [
 export type CardStatus = (typeof CARD_STATUSES)[number];
 export type PaymentState = (typeof PAYMENT_STATES)[number];
 export type BillingPeriodStatus = (typeof BILLING_PERIOD_STATUSES)[number];
+export type OneOffInvoiceStatus = (typeof ONE_OFF_INVOICE_STATUSES)[number];
 export type UnpaidStage = (typeof UNPAID_STAGES)[number];
 export type UsageKind = (typeof USAGE_KINDS)[number];
 

@@ -8,20 +8,18 @@ import { useTRPC } from "~/platform/trpc-client";
 // Loads Stripe.js only when a bank asks for 3-D Secure.
 let stripePromise: Promise<Stripe | null> | null = null;
 
-// Authorizes the card for a plan's domain payment while the person is here. When the bank asks
-// for 3-D Secure, Stripe.js shows the bank's check, then Orbit checks the payment again.
+// Pays a plan's domain invoice while the person is here, right before confirm. When the bank
+// asks for 3-D Secure, Stripe.js shows the bank's check, then Orbit checks the payment again.
 // Pass the result as usePlannedChange's beforeConfirm.
 export function useDomainPayment() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const authorize = useMutation(
-    trpc.domains.authorizePayment.mutationOptions(),
-  );
+  const payForPlan = useMutation(trpc.domains.payForPlan.mutationOptions());
 
   return async function pay(plan: Plan) {
     if (!planNeedsPayment(plan)) return;
     for (let round = 0; round < 3; round += 1) {
-      const answer = await authorize.mutateAsync({ planId: plan.id });
+      const answer = await payForPlan.mutateAsync({ planId: plan.id });
       if (answer.status === "ready") return;
       const billing = await queryClient.fetchQuery(
         trpc.billing.overview.queryOptions(),

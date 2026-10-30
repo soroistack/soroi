@@ -11,6 +11,10 @@ import {
   updateBillingPeriod,
 } from "~/features/billing/server/invoicing";
 import {
+  isOneOffInvoice,
+  markOneOffInvoicePaid,
+} from "~/features/billing/server/one-off-charges";
+import {
   toBillingEvent,
   verifyStripeEvent,
 } from "~/features/billing/server/stripe";
@@ -75,6 +79,14 @@ export async function handleBillingEvent(
       return;
     }
     case "invoice_paid": {
+      // One-off invoices (domains) do not touch the monthly payment state.
+      if (event.oneOff || (await isOneOffInvoice(db, event.invoiceId))) {
+        await markOneOffInvoicePaid(db, {
+          stripeInvoiceId: event.invoiceId,
+          hostedInvoiceUrl: event.hostedInvoiceUrl,
+        });
+        return;
+      }
       const period = await findBillingPeriod(db, {
         stripeInvoiceId: event.invoiceId,
         billingPeriodId: periodIdOf(event.billingPeriodId),
@@ -121,6 +133,9 @@ export async function handleBillingEvent(
       return;
     }
     case "invoice_payment_failed": {
+      // A declined one-off payment fails its own order. It must not start the unpaid-invoice
+      // policy, which powers off servers.
+      if (event.oneOff || (await isOneOffInvoice(db, event.invoiceId))) return;
       const period = await findBillingPeriod(db, {
         stripeInvoiceId: event.invoiceId,
         billingPeriodId: periodIdOf(event.billingPeriodId),

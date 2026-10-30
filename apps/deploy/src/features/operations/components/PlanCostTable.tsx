@@ -20,42 +20,48 @@ export function PlanCostTable({ cost, className }: PlanCostTableProps) {
   if (cost.lines.length === 0) return null;
   const oneOff = cost.oneOffCents ?? 0;
   return (
-    <dl
-      className={cn(
-        "border-line bg-raised/40 rounded-control flex flex-col gap-1.5 border px-3 py-2.5 text-sm",
-        className,
-      )}
-    >
-      {cost.lines.map((line, index) => (
-        <div
-          key={`${index}:${line.label}`}
-          className="flex justify-between gap-4"
-        >
-          <dt className="text-fg-muted">{line.label}</dt>
-          <dd className="text-fg font-mono tabular-nums">{lineAmount(line)}</dd>
-        </div>
-      ))}
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <dl className="border-line bg-raised/40 rounded-control flex flex-col gap-1.5 border px-3 py-2.5 text-sm">
+        {cost.lines.map((line, index) => (
+          <div
+            key={`${index}:${line.label}`}
+            className="flex justify-between gap-4"
+          >
+            <dt className="text-fg-muted">{line.label}</dt>
+            <dd className="text-fg font-mono tabular-nums">
+              {lineAmount(line)}
+            </dd>
+          </div>
+        ))}
+        {oneOff > 0 ? (
+          <div className="border-line flex justify-between gap-4 border-t pt-1.5">
+            <dt className="text-fg font-medium">
+              Charged now, once, excl. VAT
+            </dt>
+            <dd className="text-fg font-mono font-medium tabular-nums">
+              {formatCents(oneOff)}
+            </dd>
+          </div>
+        ) : null}
+        {oneOff === 0 || cost.monthlyCents > 0 ? (
+          <div
+            className={cn(
+              "flex justify-between gap-4",
+              oneOff === 0 && "border-line border-t pt-1.5",
+            )}
+          >
+            <dt className="text-fg font-medium">Per month, excl. VAT</dt>
+            <dd className="text-fg font-mono font-medium tabular-nums">
+              {formatCents(cost.monthlyCents)}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
       {oneOff > 0 ? (
-        <div className="border-line flex justify-between gap-4 border-t pt-1.5">
-          <dt className="text-fg font-medium">Charged now, once</dt>
-          <dd className="text-fg font-mono font-medium tabular-nums">
-            {formatCents(oneOff)}
-          </dd>
-        </div>
+        <p className="text-fg-subtle text-xs">
+          VAT is added at checkout based on your billing address.
+        </p>
       ) : null}
-      {oneOff === 0 || cost.monthlyCents > 0 ? (
-        <div
-          className={cn(
-            "flex justify-between gap-4",
-            oneOff === 0 && "border-line border-t pt-1.5",
-          )}
-        >
-          <dt className="text-fg font-medium">Per month, excl. VAT</dt>
-          <dd className="text-fg font-mono font-medium tabular-nums">
-            {formatCents(cost.monthlyCents)}
-          </dd>
-        </div>
-      ) : null}
-    </dl>
+    </div>
   );
 }

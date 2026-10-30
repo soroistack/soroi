@@ -15,6 +15,10 @@ import {
   renewDomainInput,
   setAutoRenewInput,
   suspendDomainInput,
+  TRANSFER_APPROVAL_NOTICE,
+  TRANSFER_UNLOCK_NOTICE,
+  transferDomainInput,
+  VAT_NOTICE,
 } from "~/features/domains/domains";
 import { defaultDomainDeps } from "~/features/domains/server/domain-deps";
 import {
@@ -32,8 +36,10 @@ import {
   checkDomainSpendCap,
   getOwnedRegistration,
   quoteDomain,
+  quoteTransfer,
   requireContactFor,
 } from "~/features/domains/server/service";
+import { executeTransfer } from "~/features/domains/server/transfer";
 import {
   defineOperation,
   FREE,
@@ -89,6 +95,7 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
             ? `It renews every year at ${euros(quote.renewalCents)} unless you turn auto-renew off`
             : `Auto-renew is off: it expires after 1 year unless you renew it (${euros(quote.renewalCents)})`,
           `Host its DNS in Orbit and point it at Orbit's nameservers`,
+          VAT_NOTICE,
           NON_REFUNDABLE_NOTICE,
           ...(isGenericTld(quote.tld) ? [ICANN_EMAIL_NOTICE] : []),
           GDPR_NOTICE,
@@ -142,6 +149,7 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
         effects: [
           `Renew ${registration.name} for 1 more year, ${euros(quote.priceCents)} now`,
           `It then expires on ${day(new Date(registration.expiresAt.getTime() + 365 * 24 * 60 * 60 * 1000))} instead of ${day(registration.expiresAt)}`,
+          VAT_NOTICE,
           NON_REFUNDABLE_NOTICE,
         ],
         destructive: false,
@@ -250,6 +258,61 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
     },
   });
 
+  // The auth code never enters the plan: it reaches execute only through the in-request stash
+  // of domains.confirmTransfer. So agents cannot run it; the transfer_domain tool sends them to
+  // the Orbit UI.
+  const transferIn = defineOperation({
+    name: "domain.transfer_in",
+    hiddenFromTools: true,
+    description:
+      "Moves a domain the workspace owns at another registrar to Orbit. Paid once now; the transfer adds one year. Needs the domain's auth code, which only the Orbit UI accepts.",
+    input: transferDomainInput,
+    plan: async ({ db, workspace }, input) => {
+      const quote = await quoteTransfer(db, workspace.id, input.domain, deps);
+      const contact = await requireContactFor(db, workspace.id, quote.tld);
+      const cap = await checkDomainSpendCap(
+        db,
+        {
+          workspaceId: workspace.id,
+          amountCents: quote.priceCents,
+          now: deps.now(),
+        },
+        deps,
+      );
+      if (!cap.ok) throw blocked(cap.reason);
+      const owner = contact.organisation ?? contact.name;
+      return {
+        summary: `Transfer ${input.domain} to Orbit`,
+        effects: [
+          `Transfer ${input.domain} to Orbit in ${owner}'s name, ${euros(quote.priceCents)} now. The transfer adds 1 year to its expiry date`,
+          TRANSFER_UNLOCK_NOTICE,
+          TRANSFER_APPROVAL_NOTICE,
+          "The transfer takes up to 5 days. If it fails, Orbit refunds you",
+          `Create its DNS zone in Orbit now. Copy your DNS records there before the transfer completes: Orbit then points the domain at Orbit's nameservers`,
+          `It renews every year at ${euros(quote.renewalCents)} unless you turn auto-renew off`,
+          VAT_NOTICE,
+          ...(isGenericTld(quote.tld) ? [ICANN_EMAIL_NOTICE] : []),
+          GDPR_NOTICE,
+        ],
+        destructive: false,
+        paid: true,
+        cost: {
+          lines: [
+            {
+              label: `${input.domain}, transfer incl. 1 more year`,
+              monthlyCents: 0,
+              oneOffCents: quote.priceCents,
+            },
+          ],
+          monthlyCents: 0,
+          oneOffCents: quote.priceCents,
+        },
+        subject: { type: "domain", id: null, label: input.domain },
+      };
+    },
+    execute: (ctx, input) => executeTransfer(ctx, input, deps),
+  });
+
   // Operators only, through the admin console with a system actor. Not an MCP tool.
   const suspend = defineOperation({
     name: "domain.suspend",
@@ -311,7 +374,7 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
     },
   });
 
-  return { purchase, renew, setAutoRenew, suspend };
+  return { purchase, renew, setAutoRenew, transferIn, suspend };
 }
 
 export const domainOperations = createDomainOperations();

@@ -68,6 +68,8 @@ const infoSchema = z
   .object({
     domain: z.string(),
     exDate: z.string().optional(),
+    // "OK" once the domain is in the account. Transfers show a TRANSFER status until then.
+    status: z.string().optional(),
     authCode: z.string().optional(),
     renewalMode: z.string().optional(),
   })

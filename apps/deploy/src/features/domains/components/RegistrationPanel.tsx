@@ -153,7 +153,7 @@ export function RegistrationPanel({ zoneId }: { zoneId: string }) {
         change={change}
         confirmLabel={(plan) =>
           plan.cost.oneOffCents
-            ? `Pay ${formatCents(plan.cost.oneOffCents)} and renew`
+            ? `Pay ${formatCents(plan.cost.oneOffCents)} + VAT and renew`
             : "Save"
         }
       />

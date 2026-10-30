@@ -251,6 +251,17 @@ export function createInwxRegistrar(client: InwxClient): Registrar {
     },
 
     transferIn: async (request) => {
+      const price = await priceOf(request.domain);
+      if (!price?.transfer || !sameMoney(price.transfer, request.cost)) {
+        return {
+          ok: false,
+          reason: "price_changed",
+          message: "The registrar's transfer price changed.",
+        };
+      }
+      // No idempotency keys: a domain already in the account means an earlier try started it.
+      const existing = await inAccount(request.domain);
+      if (existing) return { ok: true, transferId: null };
       const contact = await guarded(() =>
         client.createContact(toInwxContact(request.contact)),
       );
@@ -273,6 +284,23 @@ export function createInwxRegistrar(client: InwxClient): Registrar {
         ok: true,
         transferId: started.roId ? String(started.roId) : null,
       };
+    },
+
+    getTransferStatus: async (domain) => {
+      const info = await inAccount(domain);
+      // The domain shows up in the account once INWX has the transfer order.
+      if (!info?.status) return { state: "pending", detail: null };
+      const status = info.status.toUpperCase();
+      if (status === "OK") {
+        return { state: "completed", expiresAt: parseDate(info.exDate) };
+      }
+      if (/FAIL|CANCEL|DENIED|REJECT|EXPIRED/.test(status)) {
+        return {
+          state: "failed",
+          message: `The transfer ended at the registry: ${info.status}.`,
+        };
+      }
+      return { state: "pending", detail: info.status };
     },
 
     getAuthCode: async (domain) =>

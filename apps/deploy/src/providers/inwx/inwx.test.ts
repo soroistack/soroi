@@ -211,4 +211,86 @@ describe("INWX", () => {
       expiration: "2026-11-15",
     });
   });
+
+  it("checks the transfer price, starts a transfer once and reads its status from domain.info", async () => {
+    let status: string | null = null;
+    const robot = fakeDomrobot({
+      "domain.getPrices": () => ({
+        code: 1000,
+        resData: {
+          price: [
+            {
+              tld: "ee",
+              currency: "EUR",
+              createPrice: 11.9,
+              renewalPrice: 11.9,
+              transferPrice: 9.9,
+            },
+          ],
+        },
+      }),
+      "domain.info": () =>
+        status
+          ? {
+              code: 1000,
+              resData: { domain: "mari.ee", status, exDate: "2028-03-01" },
+            }
+          : { code: 2303, msg: "Object does not exist" },
+      "contact.create": () => ({ code: 1000, resData: { id: 42 } }),
+      "domain.transfer": () => {
+        status = "TRANSFER REQUESTED";
+        return { code: 1001, resData: { roId: 77 } };
+      },
+    });
+    const registrar = createInwxRegistrar(
+      createInwxClient({
+        username: "orbit",
+        password: "pw",
+        ote: true,
+        fetch: robot.fetch,
+      }),
+    );
+    const request = {
+      domain: "mari.ee",
+      authCode: "ee-auth-1",
+      cost: { cents: 990, currency: "EUR" as const },
+      contact,
+      idempotencyKey: "t1",
+    };
+    expect(
+      await registrar.transferIn({
+        ...request,
+        cost: { cents: 1190, currency: "EUR" },
+      }),
+    ).toMatchObject({ ok: false, reason: "price_changed" });
+    expect(await registrar.getTransferStatus("mari.ee", null)).toEqual({
+      state: "pending",
+      detail: null,
+    });
+    expect(await registrar.transferIn(request)).toEqual({
+      ok: true,
+      transferId: "77",
+    });
+    expect(
+      robot.calls.find((call) => call.method === "domain.transfer")?.params,
+    ).toMatchObject({ authCode: "ee-auth-1", registrant: 42 });
+    // A retry finds the domain in the account and does not start a second transfer.
+    expect(await registrar.transferIn(request)).toMatchObject({ ok: true });
+    expect(
+      robot.calls.filter((call) => call.method === "domain.transfer"),
+    ).toHaveLength(1);
+    expect(await registrar.getTransferStatus("mari.ee", "77")).toEqual({
+      state: "pending",
+      detail: "TRANSFER REQUESTED",
+    });
+    status = "OK";
+    const done = await registrar.getTransferStatus("mari.ee", "77");
+    expect(done.state === "completed" && done.expiresAt?.toISOString()).toBe(
+      "2028-03-01T00:00:00.000Z",
+    );
+    status = "TRANSFER FAILED";
+    expect((await registrar.getTransferStatus("mari.ee", "77")).state).toBe(
+      "failed",
+    );
+  });
 });

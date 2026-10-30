@@ -27,55 +27,74 @@ export interface CreatedInvoice {
   status: string | null;
 }
 
-export type ChargeStatus =
+// Where an invoice's payment stands.
+export type InvoicePaymentStatus =
+  // Finalized. No payment attempt yet.
+  | "unpaid"
   | "succeeded"
-  // Authorized on the card. Capture moves the money.
-  | "requires_capture"
   // The bank wants 3-D Secure. Only the person in the browser can pass it.
   | "requires_action"
   | "processing"
   | "failed"
-  | "canceled";
+  // Voided: it can never be paid. Nothing was charged.
+  | "void";
 
-export interface ChargeResult {
+// A one-off invoice with one line, e.g. a domain registration. Stripe Tax adds the VAT.
+export interface OneOffInvoice {
   id: string;
-  status: ChargeStatus;
-  amountCents: number;
-  // For Stripe.js handleNextAction. Present only while the status is requires_action.
+  status: InvoicePaymentStatus;
+  hostedInvoiceUrl: string | null;
+  // The net amount, the VAT Stripe Tax calculated, and what the card pays. All in cents.
+  subtotalCents: number;
+  taxCents: number;
+  totalCents: number;
+  // For Stripe.js handleNextAction. Present only while the status is requires_action on session.
   clientSecret: string | null;
   failureMessage: string | null;
 }
 
-export interface ChargeRequest {
+export interface OneOffInvoiceRequest {
   customerId: string;
-  paymentMethodId: string;
-  amountCents: number;
   currency: "eur";
+  // The invoice line, e.g. "launchorbit.dev — registration, 1 year".
   description: string;
+  // Excl. VAT.
+  amountCents: number;
   metadata: Record<string, string>;
-  // The same key on a retry returns the same PaymentIntent, so a crash cannot charge twice.
+  // The same key on a retry returns the same invoice, so a crash cannot invoice twice.
   idempotencyKey: string;
-  // authorize_on_session: the person is in the browser and can pass 3-D Secure. The card is only
-  // authorized; captureCharge takes the money. charge_off_session: nobody is there (renewals, MCP).
-  // Stripe declines when the bank asks for 3-D Secure.
-  mode: "authorize_on_session" | "charge_off_session";
 }
 
-// One-off card charges outside the monthly invoice, e.g. domain registrations and renewals.
+export type CreatedOneOffInvoice =
+  | { ok: true; invoice: OneOffInvoice }
+  // Stripe Tax needs the customer's address. The card's billing address becomes it.
+  | { ok: false; reason: "tax_location"; message: string };
+
+export interface PayInvoiceRequest {
+  invoiceId: string;
+  paymentMethodId: string;
+  // true: nobody is there (renewals, MCP). Stripe declines when the bank asks for 3-D Secure.
+  // false: the person is in the browser and passes 3-D Secure with the client secret.
+  offSession: boolean;
+  idempotencyKey: string;
+}
+
+// One-off invoices outside the monthly invoice, e.g. domain registrations and renewals.
 export interface ChargeGateway {
-  chargeOnce: (request: ChargeRequest) => Promise<ChargeResult>;
-  getCharge: (paymentIntentId: string) => Promise<ChargeResult>;
-  captureCharge: (
-    paymentIntentId: string,
-    idempotencyKey: string,
-  ) => Promise<ChargeResult>;
-  // Releases an authorization that was never captured.
-  cancelCharge: (paymentIntentId: string) => Promise<void>;
-  refundCharge: (input: {
-    paymentIntentId: string;
+  // Creates and finalizes the invoice. Stripe never charges it by itself: payInvoice does.
+  createOneOffInvoice: (
+    request: OneOffInvoiceRequest,
+  ) => Promise<CreatedOneOffInvoice>;
+  payInvoice: (request: PayInvoiceRequest) => Promise<OneOffInvoice>;
+  getInvoice: (invoiceId: string) => Promise<OneOffInvoice>;
+  // For an open invoice that will not be paid. Its PaymentIntent is canceled.
+  voidInvoice: (invoiceId: string) => Promise<OneOffInvoice>;
+  // A credit note for the whole paid invoice. It refunds the card payment and corrects the VAT.
+  creditInvoice: (input: {
+    invoiceId: string;
     idempotencyKey: string;
     metadata: Record<string, string>;
-  }) => Promise<{ id: string; status: string | null }>;
+  }) => Promise<{ creditNoteId: string; refundedCents: number }>;
 }
 
 // The Stripe calls billing makes. Tests inject a fake.
@@ -115,91 +134,188 @@ function toCard(method: Stripe.PaymentMethod): CardDetails | null {
   };
 }
 
-function toCharge(intent: Stripe.PaymentIntent): ChargeResult {
-  const known: readonly ChargeStatus[] = [
-    "succeeded",
-    "requires_capture",
-    "requires_action",
-    "processing",
-    "canceled",
-  ];
-  const status =
-    known.find((entry) => entry === intent.status) ?? ("failed" as const);
+const INVOICE_EXPAND = [
+  "confirmation_secret",
+  "payments.data.payment.payment_intent",
+];
+
+// The newest PaymentIntent of the invoice, when Stripe expanded it.
+function latestIntent(invoice: Stripe.Invoice) {
+  const payment = invoice.payments?.data[0]?.payment.payment_intent;
+  return payment && typeof payment !== "string" ? payment : null;
+}
+
+export function toOneOffInvoice(invoice: Stripe.Invoice): OneOffInvoice {
+  const intent = latestIntent(invoice);
+  const taxCents = (invoice.total_taxes ?? []).reduce(
+    (sum, tax) => sum + tax.amount,
+    0,
+  );
+  let status: InvoicePaymentStatus;
+  if (invoice.status === "paid" || intent?.status === "succeeded") {
+    status = "succeeded";
+  } else if (invoice.status === "void") {
+    status = "void";
+  } else if (intent?.status === "requires_action") {
+    status = "requires_action";
+  } else if (intent?.status === "processing") {
+    status = "processing";
+  } else if (intent?.last_payment_error) {
+    status = "failed";
+  } else {
+    status = "unpaid";
+  }
   return {
-    id: intent.id,
+    id: invoice.id,
     status,
-    amountCents: intent.amount,
+    hostedInvoiceUrl: invoice.hosted_invoice_url ?? null,
+    subtotalCents: invoice.subtotal,
+    taxCents,
+    totalCents: invoice.total,
     clientSecret:
-      status === "requires_action" ? (intent.client_secret ?? null) : null,
-    failureMessage: intent.last_payment_error?.message ?? null,
+      status === "requires_action"
+        ? (invoice.confirmation_secret?.client_secret ??
+          intent?.client_secret ??
+          null)
+        : null,
+    failureMessage:
+      status === "failed"
+        ? (intent?.last_payment_error?.message ?? "The card was declined.")
+        : null,
   };
 }
 
-// Card declines come back as a failed charge. Other Stripe errors throw.
-function declinedCharge(error: unknown, amountCents: number): ChargeResult {
-  if (!(error instanceof Stripe.errors.StripeCardError)) throw error;
-  const intent = error.payment_intent;
-  const needsAuth = error.code === "authentication_required";
-  return {
-    id: intent?.id ?? "",
-    status: needsAuth ? "requires_action" : "failed",
-    amountCents,
-    clientSecret: null,
-    failureMessage: needsAuth
-      ? "Your bank wants to confirm this payment. Make the purchase in Orbit, where you can confirm it."
-      : error.message,
-  };
-}
+const OFF_SESSION_AUTH_MESSAGE =
+  "Your bank wants to confirm this payment. Make the purchase in Orbit, where you can confirm it.";
 
 export function createStripeGateway(stripe: Stripe): StripeGateway {
   return {
-    chargeOnce: async (request) => {
+    createOneOffInvoice: async (request) => {
+      const key = request.idempotencyKey;
+      const draft = await stripe.invoices.create(
+        {
+          customer: request.customerId,
+          currency: request.currency,
+          collection_method: "charge_automatically",
+          // Orbit pays it with payInvoice. Stripe must not finalize or charge it later by itself.
+          auto_advance: false,
+          automatic_tax: { enabled: true },
+          pending_invoice_items_behavior: "exclude",
+          metadata: { ...request.metadata, orbitInvoice: "one_off" },
+        },
+        { idempotencyKey: `${key}-invoice` },
+      );
+      await stripe.invoiceItems.create(
+        {
+          customer: request.customerId,
+          invoice: draft.id,
+          currency: request.currency,
+          amount: request.amountCents,
+          description: request.description,
+        },
+        { idempotencyKey: `${key}-item` },
+      );
       try {
-        const intent = await stripe.paymentIntents.create(
+        await stripe.invoices.finalizeInvoice(
+          draft.id,
+          { auto_advance: false },
+          { idempotencyKey: `${key}-finalize` },
+        );
+      } catch (error) {
+        if (
+          error instanceof Stripe.errors.StripeError &&
+          error.code === "customer_tax_location_invalid"
+        ) {
+          await stripe.invoices.del(draft.id);
+          return {
+            ok: false,
+            reason: "tax_location",
+            message:
+              "Orbit needs your billing address to add VAT. Add your card again in Billing with its address.",
+          };
+        }
+        throw error;
+      }
+      const finalized = await stripe.invoices.retrieve(draft.id, {
+        expand: INVOICE_EXPAND,
+      });
+      return { ok: true, invoice: toOneOffInvoice(finalized) };
+    },
+    payInvoice: async (request) => {
+      try {
+        const paid = await stripe.invoices.pay(
+          request.invoiceId,
           {
-            amount: request.amountCents,
-            currency: request.currency,
-            customer: request.customerId,
             payment_method: request.paymentMethodId,
-            automatic_payment_methods: {
-              enabled: true,
-              allow_redirects: "never",
-            },
-            confirm: true,
-            capture_method:
-              request.mode === "authorize_on_session" ? "manual" : "automatic",
-            ...(request.mode === "charge_off_session"
-              ? { off_session: true }
-              : {}),
-            description: request.description,
-            metadata: request.metadata,
+            off_session: request.offSession,
+            expand: INVOICE_EXPAND,
           },
           { idempotencyKey: request.idempotencyKey },
         );
-        return toCharge(intent);
+        return toOneOffInvoice(paid);
       } catch (error) {
-        return declinedCharge(error, request.amountCents);
+        // Declines and 3-D Secure come back as errors. The invoice's PaymentIntent tells which.
+        if (!(error instanceof Stripe.errors.StripeError)) throw error;
+        if (
+          error.type !== "StripeCardError" &&
+          error.code !== "invoice_payment_intent_requires_action"
+        ) {
+          throw error;
+        }
+        const invoice = toOneOffInvoice(
+          await stripe.invoices.retrieve(request.invoiceId, {
+            expand: INVOICE_EXPAND,
+          }),
+        );
+        if (request.offSession && error.code === "authentication_required") {
+          return {
+            ...invoice,
+            status: "requires_action",
+            clientSecret: null,
+            failureMessage: OFF_SESSION_AUTH_MESSAGE,
+          };
+        }
+        if (invoice.status === "unpaid") {
+          return {
+            ...invoice,
+            status: "failed",
+            failureMessage: error.message,
+          };
+        }
+        return invoice;
       }
     },
-    getCharge: async (paymentIntentId) =>
-      toCharge(await stripe.paymentIntents.retrieve(paymentIntentId)),
-    captureCharge: async (paymentIntentId, idempotencyKey) =>
-      toCharge(
-        await stripe.paymentIntents.capture(
-          paymentIntentId,
-          {},
-          { idempotencyKey },
-        ),
+    getInvoice: async (invoiceId) =>
+      toOneOffInvoice(
+        await stripe.invoices.retrieve(invoiceId, { expand: INVOICE_EXPAND }),
       ),
-    cancelCharge: async (paymentIntentId) => {
-      await stripe.paymentIntents.cancel(paymentIntentId);
+    voidInvoice: async (invoiceId) => {
+      await stripe.invoices.voidInvoice(invoiceId);
+      return toOneOffInvoice(
+        await stripe.invoices.retrieve(invoiceId, { expand: INVOICE_EXPAND }),
+      );
     },
-    refundCharge: async ({ paymentIntentId, idempotencyKey, metadata }) => {
-      const refund = await stripe.refunds.create(
-        { payment_intent: paymentIntentId, metadata },
+    creditInvoice: async ({ invoiceId, idempotencyKey, metadata }) => {
+      const invoice = await stripe.invoices.retrieve(invoiceId);
+      // A customer credit balance may have paid part of it. That part goes back to the balance.
+      const refundCents = invoice.amount_paid;
+      const note = await stripe.creditNotes.create(
+        {
+          invoice: invoiceId,
+          // Whole lines, so Stripe Tax reverses each line's VAT exactly.
+          lines: invoice.lines.data.map((line) => ({
+            type: "invoice_line_item",
+            invoice_line_item: line.id,
+            quantity: line.quantity ?? 1,
+          })),
+          refund_amount: refundCents,
+          credit_amount: invoice.total - refundCents,
+          reason: "order_change",
+          metadata,
+        },
         { idempotencyKey },
       );
-      return { id: refund.id, status: refund.status };
+      return { creditNoteId: note.id, refundedCents: refundCents };
     },
     createCustomer: async ({ workspaceId, name, email }) => {
       const customer = await stripe.customers.create(
@@ -303,12 +419,15 @@ export type BillingEvent =
       billingPeriodId: string | null;
       customerId: string | null;
       hostedInvoiceUrl: string | null;
+      // A one-off invoice (e.g. a domain), not a monthly one.
+      oneOff: boolean;
     }
   | {
       type: "invoice_payment_failed";
       invoiceId: string;
       billingPeriodId: string | null;
       customerId: string | null;
+      oneOff: boolean;
     };
 
 export function toBillingEvent(event: Stripe.Event): BillingEvent | null {
@@ -331,6 +450,7 @@ export function toBillingEvent(event: Stripe.Event): BillingEvent | null {
         billingPeriodId: invoice.metadata?.billingPeriodId ?? null,
         customerId: idOf(invoice.customer),
         hostedInvoiceUrl: invoice.hosted_invoice_url ?? null,
+        oneOff: invoice.metadata?.orbitInvoice === "one_off",
       };
     }
     case "invoice.payment_failed": {
@@ -341,6 +461,7 @@ export function toBillingEvent(event: Stripe.Event): BillingEvent | null {
         invoiceId: invoice.id,
         billingPeriodId: invoice.metadata?.billingPeriodId ?? null,
         customerId: idOf(invoice.customer),
+        oneOff: invoice.metadata?.orbitInvoice === "one_off",
       };
     }
     default:

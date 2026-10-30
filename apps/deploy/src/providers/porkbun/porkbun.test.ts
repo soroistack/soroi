@@ -223,6 +223,74 @@ describe("Porkbun registrar", () => {
   });
 });
 
+describe("Porkbun transfers", () => {
+  it("starts a transfer with the auth code and the exact cost, then reads its status", async () => {
+    let status = "PENDINGTRANSFER";
+    const api = fakeFetch({
+      "/domain/transfer/": () => ({
+        status: "SUCCESS",
+        orderId: 12,
+        transferId: 98765,
+      }),
+      "/domain/getTransfer/": () => ({
+        status: "SUCCESS",
+        transfer: {
+          domain: "a.com",
+          status,
+          statusDescription:
+            status === "CANCELED" ? "The losing registrar refused." : undefined,
+        },
+      }),
+      "/domain/get/": () => ({
+        status: "SUCCESS",
+        domain: { domain: "a.com", expireDate: "2028-01-05 00:00:00" },
+      }),
+    });
+    const registrar = createPorkbunRegistrar(
+      createPorkbunClient({ ...keys, fetch: api.fetch }),
+    );
+    const started = await registrar.transferIn({
+      domain: "a.com",
+      authCode: "Xy7#kP2q",
+      cost: { cents: 1108, currency: "USD" },
+      contact: {
+        kind: "person",
+        name: "Mari Maasikas",
+        organisation: null,
+        email: "mari@example.ee",
+        phone: "+372.5551234",
+        street: "Pikk 1",
+        city: "Tallinn",
+        postalCode: "10123",
+        state: null,
+        country: "EE",
+        registryCode: null,
+        vatNumber: null,
+      },
+      idempotencyKey: "order-7",
+    });
+    expect(started).toEqual({ ok: true, transferId: "98765" });
+    const call = api.calls.find((entry) => entry.url.includes("/transfer/"));
+    expect(call?.body).toMatchObject({ authCode: "Xy7#kP2q", cost: 1108 });
+    expect(call?.headers["Idempotency-Key"]).toBe("order-7");
+
+    expect(await registrar.getTransferStatus("a.com", "98765")).toEqual({
+      state: "pending",
+      detail: "PENDINGTRANSFER",
+    });
+    status = "DONE";
+    const done = await registrar.getTransferStatus("a.com", "98765");
+    expect(done.state === "completed" && done.expiresAt?.toISOString()).toBe(
+      "2028-01-05T00:00:00.000Z",
+    );
+    status = "CANCELED";
+    expect(await registrar.getTransferStatus("a.com", "98765")).toEqual({
+      state: "failed",
+      message: "The losing registrar refused.",
+    });
+  });
+});
+
 describe("Porkbun webhooks", () => {
   const secret = "whsec_test";
   const rawBody = JSON.stringify({

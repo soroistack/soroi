@@ -209,6 +209,31 @@ export function createPorkbunRegistrar(client: PorkbunClient): Registrar {
       };
     },
 
+    getTransferStatus: async (domain) => {
+      const { transfer } = await client.getTransfer(domain);
+      const status = transfer.status.toUpperCase();
+      if (status === "DONE") {
+        let expiresAt: Date | null = null;
+        try {
+          expiresAt = parseDate(
+            (await client.getDomain(domain)).domain.expireDate,
+          );
+        } catch {
+          // The renewal job reads the expiry date again.
+        }
+        return { state: "completed", expiresAt };
+      }
+      if (status === "CANCELED") {
+        return {
+          state: "failed",
+          message:
+            transfer.statusDescription ??
+            "The transfer was canceled at the registry.",
+        };
+      }
+      return { state: "pending", detail: transfer.statusDescription ?? status };
+    },
+
     // The v3 API has no call that reads a domain's auth code.
     getAuthCode: () => Promise.resolve(null),
 

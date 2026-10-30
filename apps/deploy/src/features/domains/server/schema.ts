@@ -80,8 +80,9 @@ export const DomainRegistration = pgTable(
   ],
 );
 
-// One paid order: a registration or a renewal. Not part of the monthly usage ledger.
-// Status moves along canMoveOrder only.
+// One paid order: a registration, a renewal or a transfer. Not part of the monthly usage ledger.
+// It is paid with a one-off Stripe invoice (billing's one_off_invoice). Status moves along
+// canMoveOrder only.
 export const DomainOrder = pgTable(
   "domain_order",
   (t) => ({
@@ -93,20 +94,27 @@ export const DomainOrder = pgTable(
     registrationId: t
       .uuid()
       .references(() => DomainRegistration.id, { onDelete: "set null" }),
-    // "purchase:<planId>:<domain>" or "renew:<registrationId>:<expiry>". One order per key.
+    // "purchase:<planId>:<domain>", "transfer:<planId>:<domain>", "renew:<planId>:<registrationId>"
+    // or "renew:auto:<registrationId>:<expiry>". One order per key.
     orderKey: t.text().notNull().unique(),
     planId: t.uuid(),
     kind: t.text({ enum: ORDER_KINDS }).notNull(),
     domain: t.text().notNull(),
     registrar: t.text({ enum: REGISTRAR_IDS }).notNull(),
     years: t.integer().notNull().default(1),
-    // What the card pays, in euro cents.
+    // The price in euro cents, excl. VAT. The invoice adds VAT.
     amountCents: t.integer().notNull(),
     // What the registrar charges Orbit. Operators only.
     registrarCost: t.jsonb().$type<Money>().notNull(),
     status: t.text({ enum: ORDER_STATUSES }).notNull().default("quoted"),
-    paymentIntentId: t.text(),
-    refundId: t.text(),
+    // The Stripe invoice that pays the order. A declined renewal gets a new one on the next try.
+    invoiceId: t.text(),
+    hostedInvoiceUrl: t.text(),
+    // The credit note that refunded the invoice.
+    creditNoteId: t.text(),
+    // The registrar's ID of a transfer, and when the transfers job last asked about it.
+    registrarTransferId: t.text(),
+    transferCheckedAt: t.timestamp({ withTimezone: true }),
     failureReason: t.text(),
     chargedAt: t.timestamp({ withTimezone: true }),
     completedAt: t.timestamp({ withTimezone: true }),

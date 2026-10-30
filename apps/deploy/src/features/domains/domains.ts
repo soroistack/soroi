@@ -31,32 +31,52 @@ export const NON_REFUNDABLE_NOTICE =
 export const GDPR_NOTICE =
   "The domain is registered in your name. Orbit is the controller of these details and shares them only with the registrar and the registry, as registration requires.";
 
+// Domain prices are shown excl. VAT. Stripe Tax adds VAT on the invoice.
+export const VAT_NOTICE =
+  "Prices exclude VAT. VAT is added at checkout based on your billing address.";
+
+export const TRANSFER_UNLOCK_NOTICE =
+  "Unlock the domain at your current registrar and get its auth code (EPP code) there first.";
+
+export const TRANSFER_APPROVAL_NOTICE =
+  "Your current registrar may email you to approve the transfer. Approve it, or the transfer waits for up to 5 days.";
+
 export const ORDER_STATUSES = [
+  // Priced. In the browser it may hold an open invoice that waits for 3-D Secure.
   "quoted",
-  // The card is authorized in the browser (3-D Secure passed). No money moved yet.
-  "authorized",
+  // The invoice is paid.
   "charged",
+  // Asking the registrar to register, renew or start the transfer.
   "registering",
+  // The registrar accepted the transfer. It takes days; the transfers job polls it.
+  "transfer_pending",
   "active",
   "failed_refunded",
-  // The registration failed and the refund failed too. Operators fix it by hand.
+  "transfer_failed_refunded",
+  // The registrar failed and the refund failed too. Operators fix it by hand.
   "refund_failed",
   "payment_failed",
   "canceled",
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export const ORDER_KINDS = ["register", "renew"] as const;
+export const ORDER_KINDS = ["register", "renew", "transfer"] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
 
 const MOVES: Record<OrderStatus, readonly OrderStatus[]> = {
-  quoted: ["authorized", "charged", "payment_failed", "canceled"],
-  authorized: ["charged", "payment_failed", "canceled"],
+  quoted: ["charged", "payment_failed", "canceled"],
   charged: ["registering", "failed_refunded", "refund_failed"],
-  registering: ["active", "failed_refunded", "refund_failed"],
+  registering: [
+    "active",
+    "transfer_pending",
+    "failed_refunded",
+    "refund_failed",
+  ],
+  transfer_pending: ["active", "transfer_failed_refunded", "refund_failed"],
   active: [],
   failed_refunded: [],
-  refund_failed: ["failed_refunded"],
+  transfer_failed_refunded: [],
+  refund_failed: ["failed_refunded", "transfer_failed_refunded"],
   // A renewal whose card was declined is tried again on a later day.
   payment_failed: ["charged", "canceled"],
   canceled: [],
@@ -65,6 +85,18 @@ const MOVES: Record<OrderStatus, readonly OrderStatus[]> = {
 // The order state machine. Status only moves along these edges.
 export function canMoveOrder(from: OrderStatus, to: OrderStatus) {
   return MOVES[from].includes(to);
+}
+
+// The invoice line of an order.
+export function invoiceLine(order: { kind: OrderKind; domain: string }) {
+  switch (order.kind) {
+    case "register":
+      return `${order.domain} — registration, 1 year`;
+    case "renew":
+      return `${order.domain} — renewal, 1 year`;
+    case "transfer":
+      return `${order.domain} — transfer to Orbit, incl. 1 more year`;
+  }
 }
 
 export const REGISTRATION_STATUSES = [
@@ -285,6 +317,24 @@ export const suspendDomainInput = z.object({
   reason: z.string().trim().min(3).max(500),
 });
 
+export const transferDomainInput = z.object({
+  domain: zoneNameSchema
+    .refine(
+      (name) => name.split(".").length === 2,
+      "Transfer the domain itself, e.g. example.com, not a subdomain.",
+    )
+    .describe("The domain to move to Orbit, e.g. combobulator.app."),
+});
+
+// The EPP code from the current registrar. It reaches Orbit only with domains.confirmTransfer.
+export const transferAuthCode = z
+  .string()
+  .trim()
+  .min(4, "Enter the auth code from your current registrar.")
+  .max(255, "This auth code is too long.");
+
+// Operations the shared confirm procedure runs. domain.transfer_in runs only through
+// domains.confirmTransfer, which carries the auth code.
 export const DOMAIN_OPERATIONS = [
   "domain.purchase",
   "domain.renew",
@@ -301,6 +351,10 @@ export const planDomainInput = z.discriminatedUnion("operation", [
     operation: z.literal("domain.set_auto_renew"),
     input: setAutoRenewInput,
   }),
+  z.object({
+    operation: z.literal("domain.transfer_in"),
+    input: transferDomainInput,
+  }),
 ]);
 
 // The plain progress steps the buy dialog shows, from the order and registration state.
@@ -311,9 +365,57 @@ export const PURCHASE_STEPS = [
   { key: "active", label: "Active" },
 ] as const;
 
-const PAID_DOMAIN_OPERATIONS = new Set(["domain.purchase", "domain.renew"]);
+// The steps the transfer view shows, from the order status.
+export const TRANSFER_STEPS = [
+  { key: "charged", label: "Card charged" },
+  { key: "requested", label: "Transfer requested" },
+  { key: "waiting", label: "Waiting for your current registrar" },
+  { key: "active", label: "In Orbit, nameservers set" },
+] as const;
 
-// True when the plan charges a domain payment, which the browser authorizes before confirm.
+export type TransferStepStatus = "pending" | "running" | "done" | "failed";
+
+// How far a transfer got, step by step, from its order status.
+export function transferSteps(status: OrderStatus) {
+  const reached: Record<OrderStatus, number> = {
+    quoted: 0,
+    payment_failed: 0,
+    canceled: 0,
+    charged: 1,
+    registering: 1,
+    transfer_pending: 2,
+    active: 4,
+    failed_refunded: 1,
+    transfer_failed_refunded: 2,
+    refund_failed: 2,
+  };
+  const failedAt =
+    status === "failed_refunded"
+      ? 1
+      : status === "transfer_failed_refunded" || status === "refund_failed"
+        ? 2
+        : status === "payment_failed"
+          ? 0
+          : null;
+  const done = reached[status];
+  return TRANSFER_STEPS.map((step, index) => {
+    let state: TransferStepStatus = "pending";
+    if (index < done) state = "done";
+    else if (index === failedAt) state = "failed";
+    else if (index === done && failedAt === null && status !== "canceled") {
+      state = "running";
+    }
+    return { ...step, status: state };
+  });
+}
+
+export const PAID_DOMAIN_OPERATIONS = new Set([
+  "domain.purchase",
+  "domain.renew",
+  "domain.transfer_in",
+]);
+
+// True when the plan charges a domain payment, which the browser pays before confirm.
 export function planNeedsPayment(plan: {
   operation: string;
   cost: { oneOffCents?: number };

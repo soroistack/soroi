@@ -5,6 +5,7 @@ import { user } from "~/features/accounts/server/auth-schema";
 import {
   BILLING_PERIOD_STATUSES,
   CARD_STATUSES,
+  ONE_OFF_INVOICE_STATUSES,
   PAYMENT_STATES,
   UNPAID_STAGES,
   USAGE_KINDS,
@@ -125,6 +126,41 @@ export const BillingPeriod = pgTable(
     uniqueIndex("billing_period_workspace_month_idx").on(
       table.workspaceId,
       table.month,
+    ),
+  ],
+);
+
+// Stripe invoices outside the monthly run, e.g. a domain registration. Stripe Tax adds the VAT.
+// The Billing page lists them next to the monthly invoices.
+export const OneOffInvoice = pgTable(
+  "one_off_invoice",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    workspaceId: t
+      .uuid()
+      .notNull()
+      .references(() => Workspace.id, { onDelete: "cascade" }),
+    stripeInvoiceId: t.text().notNull().unique(),
+    description: t.text().notNull(),
+    // Excl. VAT, the VAT, and what the card pays.
+    amountCents: t.integer().notNull(),
+    taxCents: t.integer().notNull().default(0),
+    totalCents: t.integer().notNull(),
+    status: t.text({ enum: ONE_OFF_INVOICE_STATUSES }).notNull(),
+    hostedInvoiceUrl: t.text(),
+    creditNoteId: t.text(),
+    paidAt: t.timestamp({ withTimezone: true }),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+    updatedAt: t
+      .timestamp({ withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  }),
+  (table) => [
+    index("one_off_invoice_workspace_idx").on(
+      table.workspaceId,
+      table.createdAt,
     ),
   ],
 );

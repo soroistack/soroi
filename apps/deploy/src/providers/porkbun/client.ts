@@ -79,6 +79,16 @@ const transferSchema = z.object({
   transferId: z.number().optional(),
 });
 
+// NEW, INIT, PENDINGAUTH, PENDINGSUBMIT, PENDINGTRANSFER, PENDINGDNS, DONE or CANCELED.
+const getTransferSchema = z.object({
+  transfer: z
+    .object({
+      status: z.string(),
+      statusDescription: z.string().optional(),
+    })
+    .loose(),
+});
+
 const domainSchema = z.object({
   domain: z.object({
     domain: z.string(),
@@ -211,6 +221,12 @@ export function createPorkbunClient(config: PorkbunConfig) {
       call(transferSchema, `/domain/transfer/${encoded(input.domain)}`, {
         body: { authCode: input.authCode, cost: input.costCents },
         idempotencyKey: input.idempotencyKey,
+      }),
+
+    // The newest transfer record of the domain.
+    getTransfer: (domain: string) =>
+      call(getTransferSchema, `/domain/getTransfer/${encoded(domain)}`, {
+        method: "GET",
       }),
 
     getDomain: (domain: string) =>

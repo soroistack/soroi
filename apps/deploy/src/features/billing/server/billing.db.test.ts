@@ -437,6 +437,7 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
       invoiceId: `in_${workspace.id}`,
       billingPeriodId: period?.id ?? null,
       customerId,
+      oneOff: false,
     };
     await m.webhook.handleBillingEvent(
       db,
@@ -590,6 +591,107 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
       );
     expect(event?.changes).toEqual({
       spendCapCents: { from: 5000, to: 20_000 },
+    });
+  });
+
+  it("invoices one-off charges with VAT, voids off-session failures and refunds with a credit note", async () => {
+    const { workspace } = await createMember();
+    await m.workspaceBilling.updateWorkspaceBilling(db, workspace.id, {
+      stripeCustomerId: `cus_${workspace.id}`,
+      stripePaymentMethodId: "pm_test",
+      cardStatus: "active",
+    });
+    const fake = createFakeChargeGateway();
+    const charge = (
+      key: string,
+      session: "on_session" | "off_session",
+      invoiceId: string | null = null,
+    ) =>
+      m.service.chargeOneOffInvoice(db, fake.gateway, {
+        workspaceId: workspace.id,
+        description: "launchorbit.dev — registration, 1 year",
+        amountCents: 1000,
+        metadata: { orderId: key },
+        idempotencyKey: key,
+        invoiceId,
+        session,
+      });
+
+    const paid = await charge("order-1", "off_session");
+    expect(paid).toMatchObject({
+      ok: true,
+      invoice: { status: "succeeded", subtotalCents: 1000, taxCents: 240 },
+    });
+    // The same key pays nothing twice.
+    expect((await charge("order-1", "off_session")).ok).toBe(true);
+    expect(fake.paid()).toHaveLength(1);
+
+    fake.setRequireAuthentication(true);
+    const offSession = await charge("order-2", "off_session");
+    expect(offSession).toMatchObject({
+      ok: false,
+      reason: "needs_authentication",
+      invoice: { clientSecret: null },
+    });
+    const voidedId = offSession.invoice?.id ?? "";
+    expect(fake.invoices.get(voidedId)?.status).toBe("void");
+
+    const onSession = await charge("order-3", "on_session");
+    expect(onSession).toMatchObject({
+      ok: false,
+      reason: "needs_authentication",
+    });
+    const waitingId = onSession.invoice?.id ?? "";
+    expect(onSession.invoice?.clientSecret).toBe(`${waitingId}_secret`);
+    fake.setRequireAuthentication(false);
+    fake.completeAuthentication(waitingId);
+    expect(await charge("order-3", "on_session", waitingId)).toMatchObject({
+      ok: true,
+      invoice: { id: waitingId, status: "succeeded" },
+    });
+
+    fake.setMissingTaxLocation(true);
+    expect(await charge("order-4", "on_session")).toMatchObject({
+      ok: false,
+      reason: "no_billing_address",
+    });
+    fake.setMissingTaxLocation(false);
+
+    const credited = await m.service.refundOneOffInvoice(db, fake.gateway, {
+      invoiceId: waitingId,
+      idempotencyKey: "refund-order-3",
+      metadata: {},
+    });
+    expect(credited).toEqual({
+      creditNoteId: `cn_${waitingId}`,
+      refundedCents: 1240,
+    });
+
+    // A one-off payment failure must not start the unpaid policy.
+    await m.webhook.handleBillingEvent(
+      db,
+      {
+        type: "invoice_payment_failed",
+        invoiceId: voidedId,
+        billingPeriodId: null,
+        customerId: `cus_${workspace.id}`,
+        oneOff: true,
+      },
+      { gateway: null },
+    );
+    expect(await m.service.getWorkspaceBilling(db, workspace.id)).toMatchObject(
+      { paymentState: "ok", cardStatus: "active" },
+    );
+
+    const overview = await m.service.getBillingOverview(db, workspace.id);
+    const oneOff = overview.invoices.filter((row) => row.kind === "one_off");
+    expect(oneOff.map((row) => row.status).sort()).toEqual([
+      "paid",
+      "refunded",
+    ]);
+    expect(oneOff[0]).toMatchObject({
+      description: "launchorbit.dev — registration, 1 year",
+      totalCents: 1000,
     });
   });
 });

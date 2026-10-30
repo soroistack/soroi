@@ -51,7 +51,7 @@ export function usePlannedChange<
   procedures: PlanProcedures<TInput, TError, TPlanned, TExecuted>,
   options: {
     onExecuted?: (executed: ExecutedPlan) => void | Promise<void>;
-    // Runs right before confirm, e.g. to authorize the card for a domain purchase (3-D Secure).
+    // Runs right before confirm, e.g. to pay the invoice of a domain purchase (3-D Secure).
     // A rejection keeps the dialog open and nothing runs.
     beforeConfirm?: (plan: Plan) => Promise<void>;
   },

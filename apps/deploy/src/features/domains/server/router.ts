@@ -9,12 +9,17 @@ import {
   planDomainInput,
   searchDomainsInput,
   suspendDomainInput,
+  transferAuthCode,
 } from "~/features/domains/domains";
-import { authorizePlanPayment } from "~/features/domains/server/authorize-payment";
+import {
+  dropAuthCode,
+  stashAuthCode,
+} from "~/features/domains/server/auth-code-stash";
 import {
   defaultDomainDeps,
   requireRegistrar,
 } from "~/features/domains/server/domain-deps";
+import { payPlanDomains } from "~/features/domains/server/plan-payment";
 import {
   getDomainContact,
   getOwnedRegistration,
@@ -25,6 +30,7 @@ import {
   listRegistrarBalances,
   listRegistrations,
   listRegistrationsForOperators,
+  listTransfers,
   loadPricing,
   saveDomainContact,
   searchDomains,
@@ -33,8 +39,16 @@ import {
   yearlyCapCents,
   domainSpendCents,
 } from "~/features/domains/server/service";
-import { createPlanProcedures } from "~/features/operations/server/plan-procedures";
-import { runOperation } from "~/features/operations/server/service";
+import {
+  createPlanProcedures,
+  unwrapRefusal,
+} from "~/features/operations/server/plan-procedures";
+import {
+  approvePlan,
+  executePlan,
+  getPlan,
+  runOperation,
+} from "~/features/operations/server/service";
 import { activeWorkspaceProcedure } from "~/features/workspaces/server/active-workspace-procedure";
 import { getWorkspaceRow } from "~/features/workspaces/server/service";
 import { canManageWorkspace } from "~/features/workspaces/workspaces";
@@ -123,17 +137,66 @@ export function createDomainsRouter(deps: DomainDeps = defaultDomainDeps) {
       return { capCents, spentCents };
     }),
 
-    // Authorizes the card for the plan's domain payments, before confirm. "requires_action" means
-    // the browser runs 3-D Secure with the client secret, then calls this again.
-    authorizePayment: activeWorkspaceProcedure
+    // Pays the plan's domain invoices, right before confirm. "requires_action" means the browser
+    // runs 3-D Secure with the client secret, then calls this again.
+    payForPlan: activeWorkspaceProcedure
       .input(z.object({ planId: z.uuid() }))
       .mutation(({ ctx, input }) =>
-        authorizePlanPayment(
+        payPlanDomains(
           ctx.db,
-          { workspaceId: ctx.workspace.id, planId: input.planId },
+          {
+            workspaceId: ctx.workspace.id,
+            planId: input.planId,
+            actor: userActor(ctx.user),
+          },
           deps,
         ),
       ),
+
+    // Transfers under way or ended in the last 30 days, for the progress view.
+    transfers: workspaceProcedure.query(({ ctx }) =>
+      listTransfers(ctx.db, ctx.workspace.id, deps.now()),
+    ),
+
+    // Confirms and runs a domain.transfer_in plan with the auth code. The code stays in memory
+    // for this request only (auth-code-stash). It never reaches the plan, a table or the audit log.
+    confirmTransfer: activeWorkspaceProcedure
+      .input(z.object({ planId: z.uuid(), authCode: transferAuthCode }))
+      .mutation(async ({ ctx, input }) => {
+        const found = await getPlan(ctx.db, {
+          planId: input.planId,
+          workspaceId: ctx.workspace.id,
+        });
+        if (
+          found?.operation !== "domain.transfer_in" ||
+          found.actor.type !== "user" ||
+          found.actor.userId !== ctx.user.id
+        ) {
+          throw trpcError("NOT_FOUND", "Plan not found.");
+        }
+        stashAuthCode(found.id, input.authCode);
+        try {
+          if (found.status === "pending") {
+            unwrapRefusal(
+              await approvePlan(ctx.db, {
+                planId: found.id,
+                workspace: ctx.workspace,
+                user: ctx.user,
+              }),
+            );
+          }
+          const executed = unwrapRefusal(
+            await executePlan(ctx.db, {
+              planId: found.id,
+              workspace: ctx.workspace,
+              actor: { type: "user", userId: ctx.user.id },
+            }),
+          );
+          return { plan: executed.plan, result: executed.result };
+        } finally {
+          dropAuthCode(found.id);
+        }
+      }),
 
     // The EPP code to move the domain to another registrar. Shown once, never stored.
     revealAuthCode: managerProcedure

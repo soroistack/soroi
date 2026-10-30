@@ -118,7 +118,7 @@ export function BuyDomainDialog({ result, onClose }: BuyDomainDialogProps) {
       description={
         bought
           ? undefined
-          : `${formatCents(result.priceCents ?? 0)} for the first year, then ${formatCents(result.renewalCents ?? 0)} a year.`
+          : `${formatCents(result.priceCents ?? 0)} for the first year, then ${formatCents(result.renewalCents ?? 0)} a year, excl. VAT.`
       }
     >
       {bought ? (
@@ -171,7 +171,7 @@ export function BuyDomainDialog({ result, onClose }: BuyDomainDialogProps) {
               loading={change.running}
               onClick={() => void buy()}
             >
-              Pay {formatCents(plan.cost.oneOffCents ?? 0)} and buy
+              Pay {formatCents(plan.cost.oneOffCents ?? 0)} + VAT and buy
             </Button>
           </div>
         </div>

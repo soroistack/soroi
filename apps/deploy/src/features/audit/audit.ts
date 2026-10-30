@@ -60,6 +60,10 @@ export const AUDIT_EVENT_TYPES = [
   "domain.spend_cap_changed",
   "domain.settings_changed",
   "domain.registrar_event",
+  "domain.transfer_started",
+  "domain.transferred",
+  "domain.transfer_failed",
+  "domain.order_abandoned",
   "registrar.balance_low",
 ] as const;
 

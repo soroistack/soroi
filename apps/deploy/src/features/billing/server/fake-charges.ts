@@ -1,138 +1,168 @@
+import { randomUUID } from "node:crypto";
 import type {
   ChargeGateway,
-  ChargeRequest,
-  ChargeResult,
+  InvoicePaymentStatus,
+  OneOffInvoice,
+  OneOffInvoiceRequest,
 } from "~/features/billing/server/stripe";
 
-interface FakeIntent {
+interface FakeInvoice {
   id: string;
-  request: ChargeRequest;
-  status: ChargeResult["status"];
-  refunded: boolean;
+  request: OneOffInvoiceRequest;
+  status: InvoicePaymentStatus;
+  taxCents: number;
+  // The off-session flag of the last payment attempt.
+  offSession: boolean;
+  creditNoteId: string | null;
 }
 
-// One-off charges without Stripe: for tests, and for development with the test card.
-// Tests make the bank ask for 3-D Secure with requireAuthentication, or decline with declineNext.
+// Estonian VAT. The fake "Stripe Tax" adds it to every invoice.
+const FAKE_VAT_PCT = 24;
+
+// One-off invoices without Stripe: for tests, and for development with the test card.
+// Tests make the bank ask for 3-D Secure with requireAuthentication, decline with declineNext,
+// and drop the billing address with requireTaxLocation.
 export function createFakeChargeGateway() {
-  const intents = new Map<string, FakeIntent>();
+  const prefix = randomUUID().slice(0, 8);
+  const invoices = new Map<string, FakeInvoice>();
   const byKey = new Map<string, string>();
-  const refunds: { paymentIntentId: string; amountCents: number }[] = [];
+  const payKeys = new Map<string, InvoicePaymentStatus>();
+  const creditNotes: { invoiceId: string; refundedCents: number }[] = [];
   const state = {
     requireAuthentication: false,
     declineNext: false,
-    failRefund: false,
+    failCredit: false,
+    missingTaxLocation: false,
   };
 
-  function result(intent: FakeIntent): ChargeResult {
+  function result(invoice: FakeInvoice): OneOffInvoice {
+    const total = invoice.request.amountCents + invoice.taxCents;
+    const offSessionAuth =
+      invoice.status === "requires_action" && invoice.offSession;
     return {
-      id: intent.id,
-      status: intent.status,
-      amountCents: intent.request.amountCents,
+      id: invoice.id,
+      status: invoice.status,
+      hostedInvoiceUrl: null,
+      subtotalCents: invoice.request.amountCents,
+      taxCents: invoice.taxCents,
+      totalCents: total,
       clientSecret:
-        intent.status === "requires_action" ? `${intent.id}_secret` : null,
-      failureMessage:
-        intent.status === "failed" ? "The card was declined." : null,
+        invoice.status === "requires_action" && !invoice.offSession
+          ? `${invoice.id}_secret`
+          : null,
+      failureMessage: offSessionAuth
+        ? "Your bank wants to confirm this payment. Make the purchase in Orbit, where you can confirm it."
+        : invoice.status === "failed"
+          ? "The card was declined."
+          : null,
     };
   }
 
   function find(id: string) {
-    const intent = intents.get(id);
-    if (!intent) throw new Error(`No fake PaymentIntent ${id}.`);
-    return intent;
+    const invoice = invoices.get(id);
+    if (!invoice) throw new Error(`No fake invoice ${id}.`);
+    return invoice;
   }
 
   const gateway: ChargeGateway = {
-    chargeOnce: (request) => {
+    createOneOffInvoice: (request) => {
+      if (state.missingTaxLocation) {
+        return Promise.resolve({
+          ok: false,
+          reason: "tax_location",
+          message:
+            "Orbit needs your billing address to add VAT. Add your card again in Billing with its address.",
+        });
+      }
       const known = byKey.get(request.idempotencyKey);
-      if (known) return Promise.resolve(result(find(known)));
-      const id = `pi_fake_${intents.size + 1}`;
-      let status: ChargeResult["status"];
+      if (known)
+        return Promise.resolve({ ok: true, invoice: result(find(known)) });
+      // Unique across gateways: invoice IDs are unique in the database too.
+      const id = `in_fake_${prefix}_${invoices.size + 1}`;
+      const invoice: FakeInvoice = {
+        id,
+        request,
+        status: "unpaid",
+        taxCents: Math.round((request.amountCents * FAKE_VAT_PCT) / 100),
+        offSession: false,
+        creditNoteId: null,
+      };
+      invoices.set(id, invoice);
+      byKey.set(request.idempotencyKey, id);
+      return Promise.resolve({ ok: true, invoice: result(invoice) });
+    },
+    payInvoice: (request) => {
+      const invoice = find(request.invoiceId);
+      const replay = payKeys.get(request.idempotencyKey);
+      if (replay !== undefined || invoice.status === "succeeded") {
+        return Promise.resolve(result(invoice));
+      }
+      if (invoice.status === "void") {
+        return Promise.reject(new Error("Fake: the invoice is void."));
+      }
+      invoice.offSession = request.offSession;
       if (state.declineNext) {
         state.declineNext = false;
-        status = "failed";
+        invoice.status = "failed";
       } else if (state.requireAuthentication) {
-        status = "requires_action";
+        invoice.status = "requires_action";
       } else {
-        status =
-          request.mode === "authorize_on_session"
-            ? "requires_capture"
-            : "succeeded";
+        invoice.status = "succeeded";
       }
-      const intent: FakeIntent = { id, request, status, refunded: false };
-      intents.set(id, intent);
-      byKey.set(request.idempotencyKey, id);
-      const charged = result(intent);
-      // Off session, Stripe declines instead of waiting for 3-D Secure.
-      if (
-        status === "requires_action" &&
-        request.mode === "charge_off_session"
-      ) {
-        intent.status = "failed";
-        return Promise.resolve({
-          ...charged,
-          status: "requires_action",
-          clientSecret: null,
-          failureMessage:
-            "Your bank wants to confirm this payment. Make the purchase in Orbit, where you can confirm it.",
-        });
+      payKeys.set(request.idempotencyKey, invoice.status);
+      return Promise.resolve(result(invoice));
+    },
+    getInvoice: (id) => Promise.resolve(result(find(id))),
+    voidInvoice: (id) => {
+      const invoice = find(id);
+      if (invoice.status !== "succeeded") invoice.status = "void";
+      return Promise.resolve(result(invoice));
+    },
+    creditInvoice: ({ invoiceId }) => {
+      if (state.failCredit) {
+        state.failCredit = false;
+        return Promise.reject(new Error("Fake credit note failed."));
       }
-      return Promise.resolve(charged);
-    },
-    getCharge: (id) => Promise.resolve(result(find(id))),
-    captureCharge: (id) => {
-      const intent = find(id);
-      if (intent.status === "requires_capture") intent.status = "succeeded";
-      return Promise.resolve(result(intent));
-    },
-    cancelCharge: (id) => {
-      const intent = find(id);
-      if (intent.status !== "succeeded") intent.status = "canceled";
-      return Promise.resolve();
-    },
-    refundCharge: ({ paymentIntentId }) => {
-      if (state.failRefund) {
-        state.failRefund = false;
-        return Promise.reject(new Error("Fake refund failed."));
+      const invoice = find(invoiceId);
+      if (invoice.status !== "succeeded") {
+        return Promise.reject(new Error("Fake: the invoice is not paid."));
       }
-      const intent = find(paymentIntentId);
-      if (!intent.refunded) {
-        intent.refunded = true;
-        refunds.push({
-          paymentIntentId,
-          amountCents: intent.request.amountCents,
-        });
+      const refundedCents = invoice.request.amountCents + invoice.taxCents;
+      if (!invoice.creditNoteId) {
+        invoice.creditNoteId = `cn_${invoiceId}`;
+        creditNotes.push({ invoiceId, refundedCents });
       }
       return Promise.resolve({
-        id: `re_${paymentIntentId}`,
-        status: "succeeded",
+        creditNoteId: invoice.creditNoteId,
+        refundedCents,
       });
     },
   };
 
   return {
     gateway,
-    intents,
-    refunds,
-    // What the browser does after 3-D Secure: the authorization stands.
+    invoices,
+    creditNotes,
+    // What the browser does after 3-D Secure: the payment goes through.
     completeAuthentication: (id: string) => {
-      const intent = find(id);
-      if (intent.status === "requires_action") {
-        intent.status =
-          intent.request.mode === "authorize_on_session"
-            ? "requires_capture"
-            : "succeeded";
-      }
+      const invoice = find(id);
+      if (invoice.status === "requires_action") invoice.status = "succeeded";
     },
-    captured: () =>
-      [...intents.values()].filter((intent) => intent.status === "succeeded"),
+    paid: () =>
+      [...invoices.values()].filter(
+        (invoice) => invoice.status === "succeeded",
+      ),
     setRequireAuthentication: (on: boolean) => {
       state.requireAuthentication = on;
+    },
+    setMissingTaxLocation: (on: boolean) => {
+      state.missingTaxLocation = on;
     },
     declineNext: () => {
       state.declineNext = true;
     },
     failNextRefund: () => {
-      state.failRefund = true;
+      state.failCredit = true;
     },
   };
 }

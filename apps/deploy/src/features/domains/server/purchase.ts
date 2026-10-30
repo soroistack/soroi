@@ -16,7 +16,7 @@ import {
   createHostedZone,
   findWorkspaceZone,
 } from "~/features/dns/server/service";
-import { isGenericTld } from "~/features/domains/domains";
+import { invoiceLine, isGenericTld } from "~/features/domains/domains";
 import {
   requireCharges,
   requireRegistrar,
@@ -29,6 +29,7 @@ import {
   updateOrder,
   orderSubject,
   refundOrder,
+  releaseUnpaidOrder,
 } from "~/features/domains/server/orders";
 import { DomainRegistration } from "~/features/domains/server/schema";
 import { sellingCents } from "~/features/domains/server/selling-price";
@@ -52,6 +53,7 @@ export const HETZNER_NAMESERVERS = [
 
 const FINAL_FAILURES = new Set([
   "failed_refunded",
+  "transfer_failed_refunded",
   "refund_failed",
   "payment_failed",
   "canceled",
@@ -88,80 +90,55 @@ export function auditActorFor(actor: Actor): AuditActor {
   };
 }
 
-function failed(message: string, cause?: unknown) {
+export function failed(message: string, cause?: unknown) {
   return new TRPCError({ code: "PRECONDITION_FAILED", message, cause });
 }
 
-// Releases a card authorization that will not be captured. Best effort: Stripe drops it after 7 days.
-async function releaseAuthorization(
-  db: DbOrTx,
-  charges: ChargeGateway,
-  order: OrderRow | null,
-  reason: string,
-) {
-  if (!order || (order.status !== "authorized" && order.status !== "quoted")) {
-    return;
-  }
-  if (order.paymentIntentId) {
-    try {
-      await charges.cancelCharge(order.paymentIntentId);
-    } catch (error) {
-      console.warn(
-        `Orbit could not release payment ${order.paymentIntentId}`,
-        error,
-      );
-    }
-  }
-  await moveOrder(db, order, "canceled", { failureReason: reason });
-}
+export type PayOrderOutcome =
+  | { ok: true; order: OrderRow }
+  | {
+      ok: false;
+      order: OrderRow;
+      message: string;
+      // On session only: Stripe.js passes 3-D Secure with it.
+      clientSecret: string | null;
+    };
 
-// Takes the money: captures the browser's authorization, or charges the saved card off session.
-export async function chargeOrder(
+// Pays the order with a one-off Stripe invoice (VAT by Stripe Tax). On session, the person can
+// still pass 3-D Secure or try another card, so the order stays quoted. Off session (execute,
+// renewals) a failed payment voids the invoice and fails the order: nothing is charged.
+export async function payOrder(
   db: DbOrTx,
   charges: ChargeGateway,
   order: OrderRow,
-  input: { description: string; idempotencyKey: string; actor: AuditActor },
-) {
-  let outcome:
-    | { ok: true; id: string }
-    | { ok: false; message: string; id: string | null };
-  // A browser authorization exists only for quoted or authorized orders. A renewal retried
-  // after a decline charges again with a new key.
-  if (order.paymentIntentId && order.status !== "payment_failed") {
-    let charge = await charges.getCharge(order.paymentIntentId);
-    if (charge.status === "requires_capture") {
-      charge = await charges.captureCharge(
-        charge.id,
-        `orbit-domain-capture-${order.id}`,
-      );
-    }
-    outcome =
-      charge.status === "succeeded"
-        ? { ok: true, id: charge.id }
-        : {
-            ok: false,
-            id: charge.id,
-            message:
-              charge.status === "requires_action"
-                ? "Confirm the payment with your bank first."
-                : (charge.failureMessage ?? "The card was declined."),
-          };
-  } else {
-    // Billing reads the env. The operations registry imports this module, so it loads on use.
-    const { chargeWorkspaceCard } =
-      await import("~/features/billing/server/service");
-    const charged = await chargeWorkspaceCard(db, charges, {
-      workspaceId: order.workspaceId,
-      amountCents: order.amountCents,
-      description: input.description,
-      metadata: { orderId: order.id, domain: order.domain },
-      idempotencyKey: input.idempotencyKey,
-      mode: "charge_off_session",
-    });
-    outcome = charged.ok
-      ? { ok: true, id: charged.charge.id }
-      : { ok: false, id: charged.charge?.id ?? null, message: charged.message };
-  }
+  input: {
+    session: "on_session" | "off_session";
+    idempotencyKey: string;
+    actor: AuditActor;
+  },
+): Promise<PayOrderOutcome> {
+  // Billing reads the env. The operations registry imports this module, so it loads on use.
+  const { chargeOneOffInvoice } =
+    await import("~/features/billing/server/service");
+  const charged = await chargeOneOffInvoice(db, charges, {
+    workspaceId: order.workspaceId,
+    description: invoiceLine(order),
+    amountCents: order.amountCents,
+    metadata: {
+      orderId: order.id,
+      domain: order.domain,
+      ...(order.planId ? { planId: order.planId } : {}),
+    },
+    idempotencyKey: input.idempotencyKey,
+    invoiceId: order.invoiceId,
+    session: input.session,
+  });
+  const invoicePatch = charged.invoice
+    ? {
+        invoiceId: charged.invoice.id,
+        hostedInvoiceUrl: charged.invoice.hostedInvoiceUrl,
+      }
+    : {};
   const event = {
     workspaceId: order.workspaceId,
     actor: input.actor,
@@ -172,28 +149,53 @@ export async function chargeOrder(
       kind: order.kind,
     },
   };
-  if (!outcome.ok) {
-    const patch = {
-      failureReason: outcome.message,
-      paymentIntentId: outcome.id,
-    };
-    const moved =
-      order.status === "payment_failed"
-        ? await updateOrder(db, order.id, patch)
-        : await moveOrder(db, order, "payment_failed", patch);
+  if (charged.ok) {
+    const moved = await moveOrder(db, order, "charged", {
+      ...invoicePatch,
+      chargedAt: new Date(),
+    });
     await recordEvent(db, {
       ...event,
-      type: "domain.charge_failed",
-      details: { ...event.details, reason: outcome.message },
+      type: "domain.charged",
+      details: {
+        ...event.details,
+        invoiceId: charged.invoice.id,
+        taxCents: charged.invoice.taxCents,
+        totalCents: charged.invoice.totalCents,
+      },
     });
-    return { ok: false as const, order: moved, message: outcome.message };
+    return { ok: true, order: moved };
   }
-  const moved = await moveOrder(db, order, "charged", {
-    paymentIntentId: outcome.id,
-    chargedAt: new Date(),
+  if (input.session === "on_session" && order.status === "quoted") {
+    const kept = charged.invoice
+      ? await updateOrder(db, order.id, invoicePatch)
+      : order;
+    return {
+      ok: false,
+      order: kept,
+      message: charged.message,
+      clientSecret:
+        charged.reason === "needs_authentication"
+          ? (charged.invoice?.clientSecret ?? null)
+          : null,
+    };
+  }
+  const patch = { failureReason: charged.message, ...invoicePatch };
+  const moved =
+    order.status === "payment_failed"
+      ? await updateOrder(db, order.id, patch)
+      : await moveOrder(db, order, "payment_failed", patch);
+  await recordEvent(db, {
+    ...event,
+    type: "domain.charge_failed",
+    details: { ...event.details, reason: charged.message },
   });
-  await recordEvent(db, { ...event, type: "domain.charged" });
-  return { ok: true as const, order: moved };
+  return {
+    ok: false,
+    order: moved,
+    message: charged.message,
+    clientSecret: null,
+  };
 }
 
 async function purchaseResult(db: DbOrTx, order: OrderRow) {
@@ -251,7 +253,8 @@ export async function executePurchase(
     );
   }
 
-  if (!order || order.status === "quoted" || order.status === "authorized") {
+  // An order paid in the browser is already charged at the price the person saw.
+  if (!order || order.status === "quoted") {
     const tld = tldOf(domain);
     let quote;
     try {
@@ -274,11 +277,16 @@ export async function executePurchase(
       );
       if (!cap.ok) throw failed(cap.reason);
     } catch (error) {
-      await releaseAuthorization(
+      await releaseUnpaidOrder(
         db,
         charges,
         order,
-        error instanceof Error ? error.message : "The purchase stopped.",
+        {
+          reason:
+            error instanceof Error ? error.message : "The purchase stopped.",
+          actor,
+        },
+        deps,
       );
       throw error;
     }
@@ -292,19 +300,19 @@ export async function executePurchase(
       amountCents: approved,
       registrarCost: quote.registrarCost,
     });
-    if (order.status === "authorized" || order.status === "quoted") {
+    if (order.status === "quoted") {
       // The registrar wants today's exact cost. The card pays what the person approved.
       order = await updateOrder(db, order.id, {
         registrarCost: quote.registrarCost,
         registrar: quote.registrar,
       });
-      const charged = await chargeOrder(db, charges, order, {
-        description: `Domain ${domain}, 1 year`,
+      const paid = await payOrder(db, charges, order, {
+        session: "off_session",
         idempotencyKey: `orbit-domain-${order.id}`,
         actor,
       });
-      if (!charged.ok) throw failed(`${charged.message} Nothing was charged.`);
-      order = charged.order;
+      if (!paid.ok) throw failed(`${paid.message} Nothing was charged.`);
+      order = paid.order;
     }
   }
 
@@ -439,7 +447,7 @@ export async function executePurchase(
 }
 
 // The renewal selling price at purchase time, for reminders and the domain page.
-async function quoteRenewalCents(
+export async function quoteRenewalCents(
   db: DbOrTx,
   order: OrderRow,
   deps: DomainDeps,

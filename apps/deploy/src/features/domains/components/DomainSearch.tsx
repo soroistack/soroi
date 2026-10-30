@@ -47,8 +47,8 @@ export function DomainSearch({ initialQuery = "" }: { initialQuery?: string }) {
         </h2>
         <p className="text-fg-muted text-sm">
           Type a name. Orbit checks the popular endings, shows the price for the
-          first year and each renewal, registers it in your name and hosts its
-          DNS.
+          first year and each renewal (excl. VAT), registers it in your name and
+          hosts its DNS.
         </p>
       </div>
       <form

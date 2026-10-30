@@ -504,7 +504,7 @@ export async function getPlan(
 }
 
 // The stored plan with its inputs, for features that act on a plan before it runs
-// (e.g. domains authorize the card for the plan's purchase). Never send it to the client as is.
+// (e.g. domains pay the invoice of the plan's purchase). Never send it to the client as is.
 export async function getStoredPlan(
   db: DbOrTx,
   args: { planId: string; workspaceId: string },

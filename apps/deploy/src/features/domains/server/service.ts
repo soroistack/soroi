@@ -17,7 +17,10 @@ import { TRPCError } from "@trpc/server";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
 import { isReservedDomain, normalizeDomain } from "~/features/dns/dns";
-import { findOverlappingZone } from "~/features/dns/server/service";
+import {
+  findOverlappingZone,
+  findWorkspaceZone,
+} from "~/features/dns/server/service";
 import {
   contactProblemsFor,
   domainContactInput,
@@ -210,14 +213,14 @@ export async function yearlyCapCents(
 }
 
 const SPENT_STATUSES = [
-  "authorized",
   "charged",
   "registering",
+  "transfer_pending",
   "active",
   "refund_failed",
 ] as const;
 
-// Domain money of the last 365 days, plus orders that hold an authorization right now.
+// Domain money of the last 365 days, excl. VAT. Refunded and unpaid orders do not count.
 export async function domainSpendCents(
   db: DbOrTx,
   workspaceId: string,
@@ -470,6 +473,82 @@ export async function quoteDomain(
   };
 }
 
+export interface TransferQuote {
+  domain: string;
+  tld: string;
+  registrar: RegistrarId;
+  registrarCost: Money;
+  // The transfer price. Registries add one year to the expiry date for it.
+  priceCents: number;
+  renewalCents: number;
+}
+
+// The price to move a registered domain to Orbit. Throws a message the person can act on when
+// Orbit cannot take it.
+export async function quoteTransfer(
+  db: DbOrTx,
+  workspaceId: string,
+  domain: string,
+  deps: DomainDeps,
+): Promise<TransferQuote> {
+  const tld = tldOf(domain);
+  if (isReservedDomain(domain)) {
+    throw refusal(`${domain} cannot be moved to Orbit.`);
+  }
+  const existing = await findRegistrationByName(db, domain);
+  if (existing) {
+    throw refusal(
+      existing.workspaceId === workspaceId
+        ? `${domain} is already registered in Orbit.`
+        : `${domain} is already in Orbit.`,
+    );
+  }
+  const hosted = await findOverlappingZone(db, domain);
+  if (
+    hosted &&
+    (hosted.workspaceId !== workspaceId || hosted.name !== domain)
+  ) {
+    throw refusal(`${domain} is already in Orbit.`);
+  }
+  const registrars = await deps.registrars();
+  const catalogs = await loadCatalogs(registrars, deps.now());
+  const id = registrarFor(tld, catalogs);
+  if (!id) throw refusal(`Orbit does not take .${tld} domains.`);
+  const registrar = requireRegistrar(registrars, id);
+  const [check] = await registrar.checkDomains([domain]);
+  switch (check?.status) {
+    case "taken":
+      break;
+    case "available":
+      throw refusal(
+        `${domain} is not registered yet. Buy it with Find a domain instead.`,
+      );
+    case "premium":
+      throw refusal(
+        `${domain} is a premium name. Orbit does not take premium domains.`,
+      );
+    case "invalid":
+      throw refusal(`${domain} is not a domain Orbit can take.`);
+    default:
+      throw refusal(
+        `The registry did not answer for ${domain}. Try again in a minute.`,
+      );
+  }
+  const [price] = await registrar.getPrices([tld]);
+  if (price?.tld !== tld || !price.transfer) {
+    throw refusal(`Orbit cannot transfer .${tld} domains yet.`);
+  }
+  const pricing = await loadPricing(db, deps);
+  return {
+    domain,
+    tld,
+    registrar: id,
+    registrarCost: price.transfer,
+    priceCents: sellingCents(price.transfer, pricing),
+    renewalCents: sellingCents(price.renewal, pricing),
+  };
+}
+
 // ---- Reads ----
 
 export function orderNotFound() {
@@ -555,6 +634,7 @@ export async function listDomainOrders(
       status: DomainOrder.status,
       failureReason: DomainOrder.failureReason,
       planId: DomainOrder.planId,
+      hostedInvoiceUrl: DomainOrder.hostedInvoiceUrl,
       chargedAt: DomainOrder.chargedAt,
       completedAt: DomainOrder.completedAt,
       createdAt: DomainOrder.createdAt,
@@ -607,6 +687,53 @@ export async function getPurchaseProgress(
     nameserversSet: Boolean(registration?.nameserversSetAt),
     emailVerification: isGenericTld(tldOf(order.domain)),
   };
+}
+
+// Transfers of the workspace that are under way or ended in the last 30 days, for the
+// transfer progress view.
+export async function listTransfers(
+  db: DbOrTx,
+  workspaceId: string,
+  now: Date,
+) {
+  const rows = await db
+    .select({
+      id: DomainOrder.id,
+      domain: DomainOrder.domain,
+      status: DomainOrder.status,
+      amountCents: DomainOrder.amountCents,
+      failureReason: DomainOrder.failureReason,
+      hostedInvoiceUrl: DomainOrder.hostedInvoiceUrl,
+      createdAt: DomainOrder.createdAt,
+      completedAt: DomainOrder.completedAt,
+    })
+    .from(DomainOrder)
+    .where(
+      and(
+        eq(DomainOrder.workspaceId, workspaceId),
+        eq(DomainOrder.kind, "transfer"),
+        inArray(DomainOrder.status, [
+          "charged",
+          "registering",
+          "transfer_pending",
+          "active",
+          "transfer_failed_refunded",
+          "failed_refunded",
+          "refund_failed",
+        ]),
+        gte(DomainOrder.createdAt, new Date(now.getTime() - 30 * DAY_MS)),
+      ),
+    )
+    .orderBy(desc(DomainOrder.createdAt))
+    .limit(20);
+  // The zone exists from the start of the transfer, so records can be added before the move.
+  const zones = await Promise.all(
+    rows.map((row) => findWorkspaceZone(db, workspaceId, row.domain)),
+  );
+  return rows.map((row, index) => ({
+    ...row,
+    zoneId: zones[index]?.id ?? null,
+  }));
 }
 
 // ---- Operators ----

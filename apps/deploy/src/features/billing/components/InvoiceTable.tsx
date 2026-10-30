@@ -13,8 +13,17 @@ const monthName = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-function monthLabel(month: string) {
-  return monthName.format(new Date(`${month}-01T00:00:00Z`));
+const dayName = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+// Monthly invoices show their month. One-off invoices (domains) show their line and date.
+function invoiceLabel(row: InvoiceRow) {
+  if (row.month) return monthName.format(new Date(`${row.month}-01T00:00:00Z`));
+  return `${row.description ?? "One-off"}, ${dayName.format(row.date)}`;
 }
 
 const STATUS_BADGES = {
@@ -23,14 +32,16 @@ const STATUS_BADGES = {
   open: { label: "Charging", tone: "flare" },
   paid: { label: "Paid", tone: "ion" },
   failed: { label: "Payment failed", tone: "danger" },
+  refunded: { label: "Refunded", tone: "neutral" },
+  void: { label: "Void", tone: "neutral" },
 } as const;
 
 const column = createDataTableColumns<InvoiceRow>();
 
 const columns = column.columns([
-  column.accessor("month", {
-    header: "Month",
-    cell: (info) => monthLabel(info.getValue()),
+  column.accessor((row) => invoiceLabel(row), {
+    id: "invoice",
+    header: "Invoice",
   }),
   column.accessor("status", {
     header: "Status",
@@ -45,7 +56,7 @@ const columns = column.columns([
     cell: (info) => formatCents(info.getValue()),
   }),
   column.accessor("hostedInvoiceUrl", {
-    header: "Invoice",
+    header: "Document",
     enableSorting: false,
     meta: { align: "end" },
     cell: (info) => {
@@ -79,7 +90,7 @@ export function InvoiceTable() {
         columns={columns}
         data={data.invoices}
         getRowId={(row) => row.id}
-        empty="No invoices yet. Orbit sends one at the start of each month for the month before."
+        empty="No invoices yet. Orbit sends one at the start of each month for the month before, and one for each domain payment."
       />
     </section>
   );

@@ -10,6 +10,7 @@ import {
   RegistrarWebhookEvent,
 } from "~/features/domains/server/schema";
 import { findRegistrationByName } from "~/features/domains/server/service";
+import { completeTransferFromWebhook } from "~/features/domains/server/transfer";
 import { parsePorkbunEvent } from "~/providers/porkbun/webhook-event";
 import { verifyPorkbunSignature } from "~/providers/porkbun/webhook-signature";
 
@@ -19,7 +20,8 @@ export interface WebhookAnswer {
 }
 
 // Verifies the signature over the raw body before parsing. Duplicate deliveries do nothing.
-// Registrations and renewals move the expiry date forward. Orbit sends its own reminders, so
+// Registrations and renewals move the expiry date forward. A completed transfer finishes the
+// pending transfer order. Orbit sends its own reminders, so
 // "expiring" events are only recorded.
 export async function handlePorkbunWebhook(
   db: DbOrTx,
@@ -28,7 +30,7 @@ export async function handlePorkbunWebhook(
     signature: string | null;
     timestamp: string | null;
   },
-  deps: Pick<DomainDeps, "config" | "now">,
+  deps: DomainDeps,
 ): Promise<WebhookAnswer> {
   const { porkbunWebhookSecret } = await deps.config();
   if (!porkbunWebhookSecret) {
@@ -56,6 +58,11 @@ export async function handlePorkbunWebhook(
   if (inserted.length === 0)
     return { status: 200, body: { ok: true, message: "Duplicate." } };
   if (event.kind === "other") return { status: 200, body: { ok: true } };
+
+  if (event.kind === "transfer_completed") {
+    const finished = await completeTransferFromWebhook(db, event.domain, deps);
+    if (finished) return { status: 200, body: { ok: true } };
+  }
 
   const registration = await findRegistrationByName(db, event.domain);
   if (registration?.registrar !== "porkbun") {

@@ -15,6 +15,7 @@ import {
 } from "~/features/databases/server/database-background-jobs";
 import {
   domainRenewalJob,
+  domainTransferJob,
   registrarBalanceJob,
 } from "~/features/domains/server/domain-background-jobs";
 import { actionPollerJob } from "~/features/operations/server/action-poller-job";
@@ -33,6 +34,7 @@ export const backgroundJobs: BackgroundJob[] = [
   databaseReaperJob,
   databaseTestRestoreJob,
   domainRenewalJob,
+  domainTransferJob,
   mirrorSyncJob,
   registrarBalanceJob,
   sharedPostgresBackupJob,

@@ -94,6 +94,12 @@ export interface TransferRequest {
   idempotencyKey: string;
 }
 
+// Where an inbound transfer stands. Transfers take up to 5 days at the registry.
+export type TransferStatus =
+  | { state: "pending"; detail: string | null }
+  | { state: "completed"; expiresAt: Date | null }
+  | { state: "failed"; message: string };
+
 export interface Registrar {
   id: RegistrarId;
   checkDomains(domains: string[]): Promise<DomainCheck[]>;
@@ -116,6 +122,11 @@ export interface Registrar {
   transferIn(
     request: TransferRequest,
   ): Promise<RegistrarResult<{ transferId: string | null }>>;
+  // Asks the registrar where a transfer started with transferIn stands.
+  getTransferStatus(
+    domain: string,
+    transferId: string | null,
+  ): Promise<TransferStatus>;
   // The EPP code to move the domain away. Null when the registrar's API does not give it.
   getAuthCode(domain: string): Promise<string | null>;
   getBalance(): Promise<Money>;

@@ -5,7 +5,7 @@ import type { DomainDeps } from "~/features/domains/server/domain-deps";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
-import { canMoveOrder } from "~/features/domains/domains";
+import { canMoveOrder, invoiceLine } from "~/features/domains/domains";
 import { DomainOrder } from "~/features/domains/server/schema";
 
 export type OrderRow = typeof DomainOrder.$inferSelect;
@@ -97,7 +97,8 @@ export function orderSubject(
   };
 }
 
-// Gives the money back after a failed registration or renewal. A failed refund leaves the order
+// Gives the money back after a failed registration, renewal or transfer: a credit note on the
+// order's invoice, which refunds the card and cancels the VAT. A failed refund leaves the order
 // in refund_failed and alerts operators, who refund by hand.
 export async function refundOrder(
   db: DbOrTx,
@@ -116,17 +117,24 @@ export async function refundOrder(
       reason: input.reason,
     },
   };
-  if (!order.paymentIntentId) {
-    throw new Error(`Domain order ${order.id} has no payment to refund.`);
+  if (!order.invoiceId) {
+    throw new Error(`Domain order ${order.id} has no invoice to refund.`);
   }
+  const to =
+    order.kind === "transfer" && order.status === "transfer_pending"
+      ? "transfer_failed_refunded"
+      : "failed_refunded";
   try {
-    const refund = await charges.refundCharge({
-      paymentIntentId: order.paymentIntentId,
+    // Billing reads the env. The operations registry imports this module, so it loads on use.
+    const { refundOneOffInvoice } =
+      await import("~/features/billing/server/service");
+    const credited = await refundOneOffInvoice(db, charges, {
+      invoiceId: order.invoiceId,
       idempotencyKey: `orbit-domain-refund-${order.id}`,
       metadata: { orderId: order.id, workspaceId: order.workspaceId },
     });
-    const refunded = await moveOrder(db, order, "failed_refunded", {
-      refundId: refund.id,
+    const refunded = await moveOrder(db, order, to, {
+      creditNoteId: credited.creditNoteId,
       failureReason: input.reason,
       completedAt: new Date(),
     });
@@ -146,10 +154,45 @@ export async function refundOrder(
     });
     await alertOperators(deps, {
       subject: `Orbit: refund failed for ${order.domain}`,
-      text: `Orbit could not refund domain order ${order.id} (${order.domain}, ${order.amountCents} cents, PaymentIntent ${order.paymentIntentId}). Refund it in Stripe by hand.\n\nReason for the refund: ${input.reason}`,
+      text: `Orbit could not refund domain order ${order.id} (${order.domain}, ${order.amountCents} cents excl. VAT, invoice ${order.invoiceId}). Create a credit note with a refund for the invoice in Stripe by hand.\n\nReason for the refund: ${input.reason}`,
     });
     return failed;
   }
+}
+
+// Lets go of an order that will not be paid: voids its open invoice and cancels it. An invoice
+// that got paid in the meantime (3-D Secure finished late) is refunded instead.
+export async function releaseUnpaidOrder(
+  db: DbOrTx,
+  charges: ChargeGateway,
+  order: OrderRow | null,
+  input: { reason: string; actor: AuditActor },
+  deps: Pick<DomainDeps, "config" | "sendEmail">,
+) {
+  if (order?.status !== "quoted") return order;
+  if (order.invoiceId) {
+    const { voidOneOffInvoice } =
+      await import("~/features/billing/server/service");
+    let invoice;
+    try {
+      invoice = await voidOneOffInvoice(db, charges, {
+        workspaceId: order.workspaceId,
+        invoiceId: order.invoiceId,
+        description: invoiceLine(order),
+      });
+    } catch (error) {
+      // The order stays quoted, so settleAbandonedOrders tries again later.
+      console.warn(`Orbit could not void invoice ${order.invoiceId}`, error);
+      return order;
+    }
+    if (invoice.status === "succeeded") {
+      const paid = await moveOrder(db, order, "charged", {
+        chargedAt: new Date(),
+      });
+      return refundOrder(db, charges, paid, input, deps);
+    }
+  }
+  return moveOrder(db, order, "canceled", { failureReason: input.reason });
 }
 
 export async function alertOperators(

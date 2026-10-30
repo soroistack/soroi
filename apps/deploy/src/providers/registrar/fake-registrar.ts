@@ -35,10 +35,19 @@ export function createFakeRegistrar(options: FakeRegistrarOptions) {
   const registrations = new Map<string, FakeRegistration>();
   const replies = new Map<string, unknown>();
   const failures: {
-    method: "register" | "renew" | "setNameservers";
+    method: "register" | "renew" | "setNameservers" | "transferIn";
     reason: RegistrarFailureReason | "throw";
   }[] = [];
   const calls: { method: string; domain: string }[] = [];
+  // Transfers in, by domain. Tests settle them with completeTransfer or failTransfer.
+  const transfers = new Map<
+    string,
+    {
+      state: "pending" | "completed" | "failed";
+      authCode: string;
+      contact: RegistrantContact;
+    }
+  >();
   const taken = new Set<string>();
   const state = { balanceCents: options.balanceCents ?? 100_000 };
 
@@ -218,9 +227,56 @@ export function createFakeRegistrar(options: FakeRegistrarOptions) {
 
     transferIn: (request) => {
       calls.push({ method: "transferIn", domain: request.domain });
-      return Promise.resolve({
+      const replay = replies.get(request.idempotencyKey);
+      if (replay) return Promise.resolve(replay as never);
+      const failure = takeFailure("transferIn");
+      if (failure) return Promise.resolve(failure);
+      if (statusOf(request.domain) !== "taken") {
+        return Promise.resolve({
+          ok: false as const,
+          reason: "rejected" as const,
+          message: `${request.domain} is not registered anywhere.`,
+        });
+      }
+      if (!sameCost(request.cost, priceOf(request.domain)?.renewal)) {
+        return Promise.resolve({
+          ok: false as const,
+          reason: "price_changed" as const,
+          message: "The transfer price changed.",
+        });
+      }
+      state.balanceCents -= request.cost.cents;
+      transfers.set(request.domain, {
+        state: "pending",
+        authCode: request.authCode,
+        contact: request.contact,
+      });
+      const result = {
         ok: true as const,
-        transferId: "fake-transfer",
+        transferId: `fake-transfer-${transfers.size}`,
+      };
+      replies.set(request.idempotencyKey, result);
+      return Promise.resolve(result);
+    },
+
+    getTransferStatus: (domain) => {
+      calls.push({ method: "getTransferStatus", domain });
+      const transfer = transfers.get(domain);
+      if (!transfer || transfer.state === "pending") {
+        return Promise.resolve({
+          state: "pending" as const,
+          detail: "PENDINGTRANSFER",
+        });
+      }
+      if (transfer.state === "failed") {
+        return Promise.resolve({
+          state: "failed" as const,
+          message: "The current registrar refused the transfer.",
+        });
+      }
+      return Promise.resolve({
+        state: "completed" as const,
+        expiresAt: registrations.get(domain)?.expiresAt ?? null,
       });
     },
 
@@ -237,6 +293,25 @@ export function createFakeRegistrar(options: FakeRegistrarOptions) {
     registrations,
     calls,
     takeName: (domain: string) => taken.add(domain),
+    transfers,
+    // The old registrar let it go: the domain is now in the account, a year longer.
+    completeTransfer: (domain: string) => {
+      const transfer = transfers.get(domain);
+      if (!transfer) throw new Error(`No fake transfer of ${domain}.`);
+      transfer.state = "completed";
+      registrations.set(domain, {
+        domain,
+        expiresAt: new Date(now().getTime() + 2 * YEAR_MS),
+        registrarAutoRenew: true,
+        nameservers: ["ns1.old-registrar.test", "ns2.old-registrar.test"],
+        contact: transfer.contact,
+      });
+    },
+    failTransfer: (domain: string) => {
+      const transfer = transfers.get(domain);
+      if (!transfer) throw new Error(`No fake transfer of ${domain}.`);
+      transfer.state = "failed";
+    },
     failNext: (
       method: (typeof failures)[number]["method"],
       reason: (typeof failures)[number]["reason"],

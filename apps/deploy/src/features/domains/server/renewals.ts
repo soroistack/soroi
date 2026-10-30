@@ -26,7 +26,7 @@ import {
   updateOrder,
 } from "~/features/domains/server/orders";
 import {
-  chargeOrder,
+  payOrder,
   registrarNameservers,
   setRegistrationNameservers,
 } from "~/features/domains/server/purchase";
@@ -125,10 +125,7 @@ export async function renewRegistration(
     };
   }
 
-  if (
-    !order ||
-    ["quoted", "authorized", "payment_failed"].includes(order.status)
-  ) {
+  if (!order || ["quoted", "payment_failed"].includes(order.status)) {
     const quote = await quoteRenewal(db, registration, deps);
     if (
       options.approvedCents !== null &&
@@ -163,19 +160,21 @@ export async function renewRegistration(
       amountCents,
       registrarCost: quote.registrarCost,
     });
-    if (["quoted", "authorized", "payment_failed"].includes(order.status)) {
+    if (["quoted", "payment_failed"].includes(order.status)) {
       order = await updateOrder(db, order.id, {
         registrarCost: quote.registrarCost,
         registrationId: registration.id,
       });
-      const charged = await chargeOrder(db, charges, order, {
-        description: `Domain ${registration.name}, renewal for 1 year`,
+      // Off session: nobody is there for 3-D Secure. A declined try voids its invoice, and the
+      // next try gets a new invoice under a new key.
+      const paid = await payOrder(db, charges, order, {
+        session: "off_session",
         idempotencyKey: `orbit-domain-${order.id}-attempt-${options.attempt}`,
         actor: options.actor,
       });
-      if (!charged.ok)
-        return { ok: false, stage: "charge", message: charged.message };
-      order = charged.order;
+      if (!paid.ok)
+        return { ok: false, stage: "charge", message: paid.message };
+      order = paid.order;
     }
   }
 
@@ -268,7 +267,7 @@ export async function workspaceManagerEmails(db: DbOrTx, workspaceId: string) {
   return [...(await getUserEmails(db, managers)).values()];
 }
 
-async function emailManagers(
+export async function emailManagers(
   db: DbOrTx,
   workspaceId: string,
   email: { subject: string; text: string },

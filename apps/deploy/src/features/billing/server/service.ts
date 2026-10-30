@@ -13,6 +13,7 @@ import type { CheckResult, QuotaDelta } from "~/features/operations/operations";
 import type { DbOrTx } from "~/platform/db";
 import { eq } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
+import { monthStartOfKey } from "~/features/billing/server/accrual";
 import {
   listBillingPeriods,
   hasPaidInvoice,
@@ -22,6 +23,7 @@ import {
   monthToDate,
   projectedMonth,
 } from "~/features/billing/server/ledger";
+import { listOneOffInvoices } from "~/features/billing/server/one-off-charges";
 import {
   loadQuoteCatalog,
   loadStorageBoxCatalog,
@@ -70,12 +72,16 @@ export {
   workspacesDueForPowerOff,
 } from "~/features/billing/server/unpaid-policy";
 export { getWorkspaceBilling } from "~/features/billing/server/workspace-billing";
-// One-off card charges, e.g. domain purchases. The domains feature calls these.
-export { chargeWorkspaceCard } from "~/features/billing/server/one-off-charges";
-export type { CardChargeOutcome } from "~/features/billing/server/one-off-charges";
+// One-off invoices, e.g. domain purchases. The domains feature calls these.
+export {
+  chargeOneOffInvoice,
+  refundOneOffInvoice,
+  voidOneOffInvoice,
+} from "~/features/billing/server/one-off-charges";
+export type { OneOffChargeOutcome } from "~/features/billing/server/one-off-charges";
 export type {
   ChargeGateway,
-  ChargeResult,
+  OneOffInvoice,
 } from "~/features/billing/server/stripe";
 
 interface WorkspaceRef {
@@ -359,18 +365,54 @@ export async function setQuotaOverride(
   return getQuotaStatus(db, input.workspace.id);
 }
 
+// Monthly invoices and one-off invoices (domains), newest first. One-off invoices that were
+// never paid (void, or waiting for 3-D Secure) are left out.
+function invoiceRows(
+  periods: Awaited<ReturnType<typeof listBillingPeriods>>,
+  oneOff: Awaited<ReturnType<typeof listOneOffInvoices>>,
+) {
+  const monthly = periods
+    .filter((period) => period.status !== "empty")
+    .map((period) => ({
+      id: period.id,
+      kind: "monthly" as const,
+      month: period.month,
+      description: null,
+      date: monthStartOfKey(period.month),
+      status: period.status,
+      totalCents: period.totalCents,
+      hostedInvoiceUrl: period.hostedInvoiceUrl,
+    }));
+  const once = oneOff
+    .filter((row) => row.status === "paid" || row.status === "refunded")
+    .map((row) => ({
+      id: row.id,
+      kind: "one_off" as const,
+      month: null,
+      description: row.description,
+      date: row.createdAt,
+      status: row.status,
+      totalCents: row.amountCents,
+      hostedInvoiceUrl: row.hostedInvoiceUrl,
+    }));
+  return [...monthly, ...once].sort(
+    (a, b) => b.date.getTime() - a.date.getTime(),
+  );
+}
+
 // Everything the billing page shows, for one workspace.
 export async function getBillingOverview(
   db: DbOrTx,
   workspaceId: string,
   now = new Date(),
 ) {
-  const [billing, mtd, projected, quotas, periods] = await Promise.all([
+  const [billing, mtd, projected, quotas, periods, oneOff] = await Promise.all([
     getWorkspaceBilling(db, workspaceId),
     monthToDate(db, workspaceId, now),
     projectedMonth(db, workspaceId, now),
     getQuotaStatus(db, workspaceId),
     listBillingPeriods(db, workspaceId),
+    listOneOffInvoices(db, workspaceId),
   ]);
   const projectedByRef = new Map(
     projected.lines.map((line) => [line.resourceRef, line.cents]),
@@ -398,15 +440,7 @@ export async function getBillingOverview(
       monthlyCents: line.monthlyCents,
     })),
     quotas,
-    invoices: periods
-      .filter((period) => period.status !== "empty")
-      .map((period) => ({
-        id: period.id,
-        month: period.month,
-        status: period.status,
-        totalCents: period.totalCents,
-        hostedInvoiceUrl: period.hostedInvoiceUrl,
-      })),
+    invoices: invoiceRows(periods, oneOff),
   };
 }
 

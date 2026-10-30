@@ -34,7 +34,7 @@ export function CardPanel() {
   return (
     <Card
       title="Card"
-      description="Orbit charges this card once a month for the month before."
+      description="Orbit charges this card once a month for the month before, and once for each domain payment."
       actions={
         card.status === "active" ? (
           <Badge tone="ion">Active</Badge>
