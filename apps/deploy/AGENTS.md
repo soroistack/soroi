@@ -153,6 +153,19 @@ src/
 - Generated passwords (Storage Boxes, database credentials) are stored encrypted and revealed once, then deleted. They never appear in operation input, results or audit events. The reveal is the only decrypt outside `providers/`.
 - Storage Box actions are waited on directly. The action poller follows Cloud actions only.
 
+## Domain buying
+
+- Registrars sit behind the `Registrar` capability (`providers/registrar/capabilities.ts`). Porkbun and INWX response shapes never leave their provider folders. `registrarFor(tld)` routes: .ee, .fi and TLDs only INWX sells go to INWX; everything else, including TLDs both sell, goes to Porkbun.
+- Without registrar keys, development uses the in-memory fakes (`providers/registrar/fake-registrar.ts`). Production refuses with "Domain buying is not configured". Tests inject fakes through `DomainDeps` and never call a registrar.
+- Selling price = registrar cost in EUR (`USD_EUR_RATE`, or the operator override in `domain_setting`) + `DOMAIN_MARKUP_PCT` + `DOMAIN_MARKUP_FIXED_CENTS`, rounded up (`sellingCents`, integer maths). Never send registrar costs to the client. Premium names are never sold.
+- Domain money is a one-off charge, not the hourly ledger: `PlanCost.oneOffCents`, a Stripe PaymentIntent through `ChargeGateway`, and a `domain_order` row. Order status moves only along `canMoveOrder`. Every order has an `orderKey`, so a second execute continues the first or returns its result: one charge, one registration.
+- Charge first. In the UI the browser authorizes the card before confirm (`domains.authorizePayment`, 3-D Secure via Stripe.js; `usePlannedChange`'s `beforeConfirm`). Execute captures it. Without an authorization (MCP, renewals) Orbit charges off session, and a bank that wants 3-D Secure fails the plan with nothing charged.
+- Then the DNS zone (.ee needs answering nameservers), then the registration with an idempotency key, then Hetzner's nameservers. A registrar refusal refunds automatically (`failed_refunded`); a failed refund becomes `refund_failed` and emails operators.
+- Domains are registered in the owner's own name from `domain_contact`. Orbit is the GDPR controller. Owner details never go into operation input, results or audit events. Transfer codes are shown once, never stored.
+- Orbit renews by itself 30 days before expiry and keeps the registrar's own auto-renew off. A declined renewal emails owners and retries daily. Reminders go out at 30, 7 and 1 days. A per-workspace cap (`DOMAIN_YEARLY_CAP_CENTS`, operator override in `domain_spend_cap`) limits domain spending over 365 days.
+- Porkbun webhooks verify the HMAC of `"{timestamp}.{raw body}"` before parsing and dedupe on the event ID (`registrar_webhook_event`).
+- Abuse: operators suspend a domain through the hidden `domain.suspend` operation with a system actor. It deletes the zone's records and keeps the registration.
+
 ## Managed databases
 
 - Resources that make up a managed database (server, firewall, volume, primary IPs) carry `cloud_resource.managed_by = "database:<id>"`. Tenant lists hide them (`withoutManaged`), and `getResource` refuses them unless the caller passes `includeManaged: true`. Only `features/databases` passes it.
@@ -172,8 +185,9 @@ src/
 - Domains with `dns: "orbit"` run the DNS operations inside `app.add_domain`. Orbit deletes only the records it made (`app_domain.managed_records`) and only while they still point at the app's server. Every domain change re-sends the server's full route table (`applyRoutes`).
 - Tests never call GitHub, GitLab or Hetzner: inject `fetch` into the provider clients and use the fake Hetzner.
 - Live app data in the UI (CPU, memory, deploy status, the recent deploys feed) comes from the `apps.watchStack` subscription, which writes into the `apps.stack`, `apps.list` and `apps.recentDeployments` caches (`use-live-apps.ts`). Do not poll apps queries. A deploy log comes from `apps.logs`; its status changes invalidate the apps queries.
-- The Home orbit map draws from `layoutOrbitMap` (`home/components/orbit-map-layout.ts`), a pure function: the same input gives the same picture. One `requestAnimationFrame` loop moves the moons through refs, never through React state, and stops while the map is off screen or the tab is hidden. Reduced motion draws the static layout.
-- `scripts/dev/seed-apps.ts` seeds two app servers, four apps and their deploys for the pilot user. It runs only with `APP_ENV=development`.
+- The Home orbit map draws from `layoutOrbitMap` (`home/components/orbit-map-layout.ts`), a pure function: the same input gives the same picture. One `requestAnimationFrame` loop moves the moons and domain dots through refs, never through React state, and stops while the map is off screen or the tab is hidden. Reduced motion draws the static layout.
+- On the map, domains are tiny dots orbiting the app moon (app domains) or the planet (zones whose A/AAAA records point at the server). Domains that point at nothing on the map are not drawn. Extra disks are arcs around their planet; unattached disks and file storage sit in the outer lane. Each body shows at most 3 of a kind (`VISIBLE_PER_BODY`); domains name the rest only in the tooltip. This geometry lives in `orbit-map-outposts.ts`.
+- `scripts/dev/seed-apps.ts` seeds two app servers, four apps with domains and their deploys, an extra disk on apps-fsn-1, a Storage Box and two zones (one points at apps-fsn-1) for the pilot user. It runs only with `APP_ENV=development` and skips a zone name that already exists.
 
 ## Assistant
 

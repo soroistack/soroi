@@ -70,6 +70,7 @@ import { Route as ApiStripeWebhookRouteImport } from './routes/api.stripe.webhoo
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiWebhooksGithubRouteImport } from './routes/api.webhooks.github'
 import { Route as ApiWebhooksGitlabRouteImport } from './routes/api.webhooks.gitlab'
+import { Route as ApiWebhooksPorkbunRouteImport } from './routes/api.webhooks.porkbun'
 import { Route as AppAdminProjectsIndexRouteImport } from './routes/_app.admin.projects.index'
 import { Route as AppAdminProjectsProjectIdRouteImport } from './routes/_app.admin.projects.$projectId'
 import { Route as AppAdminProjectsNewRouteImport } from './routes/_app.admin.projects.new'
@@ -386,6 +387,11 @@ const ApiWebhooksGitlabRoute = ApiWebhooksGitlabRouteImport.update({
   path: '/api/webhooks/gitlab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhooksPorkbunRoute = ApiWebhooksPorkbunRouteImport.update({
+  id: '/api/webhooks/porkbun',
+  path: '/api/webhooks/porkbun',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppAdminProjectsIndexRoute = AppAdminProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -473,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
   '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
+  '/api/webhooks/porkbun': typeof ApiWebhooksPorkbunRoute
   '/admin/': typeof AppAdminIndexRoute
   '/approvals/': typeof AppApprovalsIndexRoute
   '/apps/': typeof AppAppsIndexRoute
@@ -541,6 +548,7 @@ export interface FileRoutesByTo {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
   '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
+  '/api/webhooks/porkbun': typeof ApiWebhooksPorkbunRoute
   '/admin': typeof AppAdminIndexRoute
   '/approvals': typeof AppApprovalsIndexRoute
   '/apps': typeof AppAppsIndexRoute
@@ -612,6 +620,7 @@ export interface FileRoutesById {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
   '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
+  '/api/webhooks/porkbun': typeof ApiWebhooksPorkbunRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/approvals/': typeof AppApprovalsIndexRoute
   '/_app/apps/': typeof AppAppsIndexRoute
@@ -683,6 +692,7 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/api/webhooks/github'
     | '/api/webhooks/gitlab'
+    | '/api/webhooks/porkbun'
     | '/admin/'
     | '/approvals/'
     | '/apps/'
@@ -751,6 +761,7 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/api/webhooks/github'
     | '/api/webhooks/gitlab'
+    | '/api/webhooks/porkbun'
     | '/admin'
     | '/approvals'
     | '/apps'
@@ -821,6 +832,7 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/api/webhooks/github'
     | '/api/webhooks/gitlab'
+    | '/api/webhooks/porkbun'
     | '/_app/admin/'
     | '/_app/approvals/'
     | '/_app/apps/'
@@ -866,6 +878,7 @@ export interface RootRouteChildren {
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiWebhooksGithubRoute: typeof ApiWebhooksGithubRoute
   ApiWebhooksGitlabRoute: typeof ApiWebhooksGitlabRoute
+  ApiWebhooksPorkbunRoute: typeof ApiWebhooksPorkbunRoute
   ApiGitGithubSetupRoute: typeof ApiGitGithubSetupRoute
   ApiGitGitlabCallbackRoute: typeof ApiGitGitlabCallbackRoute
 }
@@ -1299,6 +1312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhooksGitlabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhooks/porkbun': {
+      id: '/api/webhooks/porkbun'
+      path: '/api/webhooks/porkbun'
+      fullPath: '/api/webhooks/porkbun'
+      preLoaderRoute: typeof ApiWebhooksPorkbunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/admin/projects/': {
       id: '/_app/admin/projects/'
       path: '/projects'
@@ -1481,6 +1501,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiWebhooksGithubRoute: ApiWebhooksGithubRoute,
   ApiWebhooksGitlabRoute: ApiWebhooksGitlabRoute,
+  ApiWebhooksPorkbunRoute: ApiWebhooksPorkbunRoute,
   ApiGitGithubSetupRoute: ApiGitGithubSetupRoute,
   ApiGitGitlabCallbackRoute: ApiGitGitlabCallbackRoute,
 }

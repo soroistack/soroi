@@ -11,6 +11,10 @@ import {
   databaseReaperJob,
   databaseTestRestoreJob,
 } from "~/features/databases/server/database-background-jobs";
+import {
+  domainRenewalJob,
+  registrarBalanceJob,
+} from "~/features/domains/server/domain-background-jobs";
 import { actionPollerJob } from "~/features/operations/server/action-poller-job";
 import { unpaidPowerOffJob } from "~/features/servers/server/unpaid-power-off-job";
 import { snapshotSyncJob } from "~/features/snapshots/server/snapshot-sync-job";
@@ -25,7 +29,9 @@ export const backgroundJobs: BackgroundJob[] = [
   databaseHealthJob,
   databaseReaperJob,
   databaseTestRestoreJob,
+  domainRenewalJob,
   mirrorSyncJob,
+  registrarBalanceJob,
   snapshotSyncJob,
   unpaidPowerOffJob,
 ];

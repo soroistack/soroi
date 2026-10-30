@@ -111,6 +111,38 @@ const serverEnvSchema = z.object({
   GITLAB_CLIENT_ID: z.string().default(""),
   GITLAB_CLIENT_SECRET: z.string().default(""),
   GITLAB_BASE_URL: z.url().default("https://gitlab.com"),
+  // Domain buying. Porkbun sells most TLDs, INWX .ee, .fi and TLDs Porkbun lacks.
+  // Empty keys in development use in-memory fake registrars. Production refuses to sell then.
+  PORKBUN_API_KEY: z.string().default(""),
+  PORKBUN_SECRET_KEY: z.string().default(""),
+  // Sandbox keys (pk1_sb_…) use the same URL.
+  PORKBUN_BASE_URL: z.url().default("https://api.porkbun.com/api/json/v3"),
+  // The signing secret Porkbun returned for the /api/webhooks/porkbun endpoint.
+  PORKBUN_WEBHOOK_SECRET: z.string().default(""),
+  INWX_USERNAME: z.string().default(""),
+  INWX_PASSWORD: z.string().default(""),
+  // "true" uses the INWX OT&E test system.
+  INWX_OTE: z
+    .string()
+    .default("")
+    .transform((value) => value === "true" || value === "1"),
+  // Selling price = registrar cost in EUR + this percentage + the fixed amount, rounded up.
+  DOMAIN_MARKUP_PCT: optionalNumber.pipe(
+    z.number().min(0).max(1000).default(15),
+  ),
+  DOMAIN_MARKUP_FIXED_CENTS: optionalNumber.pipe(
+    z.number().int().min(0).default(200),
+  ),
+  // Euros per US dollar for Porkbun prices. Operators can override it in the admin console.
+  USD_EUR_RATE: optionalNumber.pipe(z.number().min(0.1).max(10).default(0.93)),
+  // Default per-workspace cap on domain purchases and renewals over 365 days.
+  DOMAIN_YEARLY_CAP_CENTS: optionalNumber.pipe(
+    z.number().int().min(0).default(30_000),
+  ),
+  // Operators get an email when a registrar's prepaid balance drops below this.
+  REGISTRAR_LOW_BALANCE_EUR: optionalNumber.pipe(
+    z.number().min(0).default(100),
+  ),
 });
 
 type ClientEnv = z.infer<typeof clientEnvSchema>;

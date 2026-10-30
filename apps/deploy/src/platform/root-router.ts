@@ -6,6 +6,7 @@ import { billingRouter } from "~/features/billing/server/router";
 import { certificatesRouter } from "~/features/certificates/server/router";
 import { databasesRouter } from "~/features/databases/server/router";
 import { dnsRouter } from "~/features/dns/server/router";
+import { domainsRouter } from "~/features/domains/server/router";
 import { firewallsRouter } from "~/features/firewalls/server/router";
 import { homeRouter } from "~/features/home/server/router";
 import { ipsRouter } from "~/features/ips/server/router";
@@ -33,6 +34,7 @@ export const appRouter = createTRPCRouter({
   billing: billingRouter,
   certificates: certificatesRouter,
   dns: dnsRouter,
+  domains: domainsRouter,
   databases: databasesRouter,
   firewalls: firewallsRouter,
   home: homeRouter,

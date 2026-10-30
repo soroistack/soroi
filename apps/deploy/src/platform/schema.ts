@@ -6,6 +6,7 @@ import * as billingSchema from "~/features/billing/server/schema";
 import * as cloudResourcesSchema from "~/features/cloud-resources/server/schema";
 import * as databasesSchema from "~/features/databases/server/schema";
 import * as dnsSchema from "~/features/dns/server/schema";
+import * as domainsSchema from "~/features/domains/server/schema";
 import * as mcpSchema from "~/features/mcp/server/schema";
 import * as operationsSchema from "~/features/operations/server/schema";
 import * as projectPoolSchema from "~/features/project-pool/server/schema";
@@ -22,6 +23,7 @@ export const schema = {
   ...cloudResourcesSchema,
   ...databasesSchema,
   ...dnsSchema,
+  ...domainsSchema,
   ...mcpSchema,
   ...operationsSchema,
   ...projectPoolSchema,
