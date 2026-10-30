@@ -33,6 +33,8 @@ export async function recordActions(
     planId: string;
     hetznerProjectId: string;
     actions: { id: number; command: string }[];
+    // The bundle step that started the actions.
+    stepPosition?: number;
     now?: Date;
   },
 ) {
@@ -45,6 +47,7 @@ export async function recordActions(
         planId: args.planId,
         hetznerProjectId: args.hetznerProjectId,
         hetznerActionId: action.id,
+        stepPosition: args.stepPosition ?? null,
         command: action.command,
         startedAt: now,
         nextPollAt: new Date(now.getTime() + nextPollDelayMs(0)),

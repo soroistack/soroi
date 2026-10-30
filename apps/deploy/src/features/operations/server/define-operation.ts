@@ -1,10 +1,12 @@
 import type { z } from "zod/v4";
 import type { AuditSubject } from "~/features/audit/server/service";
+import type { PlanStep } from "~/features/operations/bundle";
 import type {
   Actor,
   PlanCost,
   QuotaDelta,
 } from "~/features/operations/operations";
+import type { OperationRegistry } from "~/features/operations/server/registry";
 import type { Workspace } from "~/features/workspaces/server/schema";
 import type { DbOrTx } from "~/platform/db";
 
@@ -14,10 +16,14 @@ export interface OperationContext {
   db: DbOrTx;
   workspace: WorkspaceRow;
   actor: Actor;
+  // The engine sets it. Plan bundles look up their steps' operations here.
+  registry?: OperationRegistry;
 }
 
 export interface ExecuteContext extends OperationContext {
   planId: string;
+  // The stored plan the person approved. Plan bundles read their resolved steps from it.
+  draft?: PlanDraft;
   // Stores Hetzner action IDs so the poller can follow their progress.
   trackActions: (
     hetznerProjectId: string,
@@ -37,6 +43,13 @@ export interface PlanDraft {
   quota?: QuotaDelta;
   // What the audit events point at.
   subject: AuditSubject;
+  // Only plan bundles set it: the steps in run order, with inputs that may hold references.
+  bundle?: { steps: StoredBundleStep[] };
+}
+
+export interface StoredBundleStep extends PlanStep {
+  input: unknown;
+  subject: AuditSubject;
 }
 
 // Method syntax keeps the input parameter bivariant, so typed operations fit in one registry.
@@ -46,6 +59,8 @@ export interface OperationDefinition<TInput = unknown, TResult = unknown> {
   description: string;
   // MCP and assistant tool name. Defaults to the name with dots as underscores.
   toolName?: string;
+  // Plan bundles cannot be a step of another bundle.
+  kind?: "bundle";
   // Must be JSON-safe and idempotent: the engine parses the stored output again before execute.
   input: z.ZodType<TInput>;
   plan(ctx: OperationContext, input: TInput): Promise<PlanDraft>;

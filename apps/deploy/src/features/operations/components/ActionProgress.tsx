@@ -1,33 +1,14 @@
-import type { inferRouterOutputs } from "@trpc/server";
-import type { AppRouter } from "~/platform/root-router";
+import type { PlanProgress } from "~/features/operations/components/plan-progress";
 import { useSubscription } from "@trpc/tanstack-react-query";
+import {
+  commandLabel,
+  FINAL_PLAN_STATUSES,
+  isProgressSettled,
+} from "~/features/operations/components/plan-progress";
+import { PlanStepList } from "~/features/operations/components/PlanStepList";
 import { useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 import { ProgressBar } from "~/ui/ProgressBar";
-
-type PlanProgress =
-  inferRouterOutputs<AppRouter>["operations"]["watchPlan"] extends AsyncIterable<
-    infer Event
-  >
-    ? Event extends { data: infer Data }
-      ? Data
-      : never
-    : never;
-
-const FINAL_STATUSES = new Set(["executed", "failed", "rejected", "expired"]);
-
-function isSettled(progress: PlanProgress) {
-  return (
-    FINAL_STATUSES.has(progress.status) &&
-    progress.actions.every((action) => action.status !== "running")
-  );
-}
-
-// "create_server" becomes "Create server".
-function commandLabel(command: string) {
-  const words = command.replaceAll("_", " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 interface ActionProgressProps {
   planId: string;
@@ -48,7 +29,7 @@ export function ActionProgress({
       { planId },
       {
         onData: (event) => {
-          if (isSettled(event.data)) onSettled?.(event.data);
+          if (isProgressSettled(event.data)) onSettled?.(event.data);
         },
       },
     ),
@@ -73,8 +54,21 @@ export function ActionProgress({
     );
   }
 
+  if (progress.steps.length > 0) {
+    return (
+      <div className={cn("flex flex-col gap-3", className)}>
+        <PlanStepList progress={progress} />
+        {progress.status === "failed" && progress.error ? (
+          <p className="text-danger text-sm" role="alert">
+            {progress.error}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
   const waiting =
-    progress.actions.length === 0 && !FINAL_STATUSES.has(progress.status);
+    progress.actions.length === 0 && !FINAL_PLAN_STATUSES.has(progress.status);
 
   return (
     <div className={cn("flex flex-col gap-3", className)} aria-live="polite">

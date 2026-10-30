@@ -1,3 +1,4 @@
+import type { PlanStep } from "~/features/operations/bundle";
 import { z } from "zod/v4";
 
 export const PLAN_STATUSES = [
@@ -81,6 +82,8 @@ export interface Plan {
   createdAt: Date;
   executedAt: Date | null;
   error: string | null;
+  // The steps of a plan bundle, in run order. Null for a single operation.
+  steps: PlanStep[] | null;
 }
 
 // What happens after planning.

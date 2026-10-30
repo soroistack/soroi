@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import type { DbOrTx } from "~/platform/db";
 import type { Clock } from "~/providers/hetzner/clock";
 import { asc, eq } from "drizzle-orm";
-import { OperationAction } from "~/features/operations/server/schema";
+import {
+  OperationAction,
+  OperationPlanStep,
+} from "~/features/operations/server/schema";
 import { getPlan } from "~/features/operations/server/service";
 import { systemClock } from "~/providers/hetzner/clock";
 
@@ -26,6 +29,7 @@ export async function readPlanProgress(
     .select({
       id: OperationAction.id,
       hetznerActionId: OperationAction.hetznerActionId,
+      stepPosition: OperationAction.stepPosition,
       command: OperationAction.command,
       status: OperationAction.status,
       progress: OperationAction.progress,
@@ -46,7 +50,38 @@ export async function readPlanProgress(
     status: plan.status,
     error: plan.error,
     actions,
+    steps: plan.steps ? await readSteps(db, plan.id, plan.steps) : [],
   };
+}
+
+// Bundle steps with their live status. Steps without a row have not started.
+async function readSteps(
+  db: DbOrTx,
+  planId: string,
+  planned: { position: number; key: string; title: string; summary: string }[],
+) {
+  const rows = await db
+    .select({
+      position: OperationPlanStep.position,
+      status: OperationPlanStep.status,
+      result: OperationPlanStep.result,
+      error: OperationPlanStep.error,
+    })
+    .from(OperationPlanStep)
+    .where(eq(OperationPlanStep.planId, planId));
+  const byPosition = new Map(rows.map((row) => [row.position, row]));
+  return planned.map((step) => {
+    const row = byPosition.get(step.position);
+    return {
+      position: step.position,
+      key: step.key,
+      title: step.title,
+      summary: step.summary,
+      status: row?.status ?? "pending",
+      result: row?.result ?? null,
+      error: row?.error ?? null,
+    };
+  });
 }
 
 export type PlanProgress = NonNullable<

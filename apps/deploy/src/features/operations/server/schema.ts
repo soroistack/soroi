@@ -3,6 +3,7 @@ import type { PlanDraft } from "~/features/operations/server/define-operation";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { user } from "~/features/accounts/server/auth-schema";
+import { BUNDLE_STEP_STATUSES } from "~/features/operations/bundle";
 import {
   ACTION_STATUSES,
   PLAN_STATUSES,
@@ -71,6 +72,8 @@ export const OperationAction = pgTable(
       .notNull()
       .references(() => HetznerProject.id, { onDelete: "restrict" }),
     hetznerActionId: t.bigint({ mode: "number" }).notNull(),
+    // Position of the bundle step that started the action. Null for single operations.
+    stepPosition: t.integer(),
     command: t.text().notNull(),
     status: t.text({ enum: ACTION_STATUSES }).notNull().default("running"),
     progress: t.integer().notNull().default(0),
@@ -88,5 +91,34 @@ export const OperationAction = pgTable(
     ),
     index("operation_action_plan_idx").on(table.planId),
     index("operation_action_poll_idx").on(table.status, table.nextPollAt),
+  ],
+);
+
+// One step of a plan bundle while and after it runs. The rows appear when execution starts.
+export const OperationPlanStep = pgTable(
+  "operation_plan_step",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    planId: t
+      .uuid()
+      .notNull()
+      .references(() => OperationPlan.id, { onDelete: "cascade" }),
+    position: t.integer().notNull(),
+    key: t.text().notNull(),
+    operation: t.text().notNull(),
+    status: t.text({ enum: BUNDLE_STEP_STATUSES }).notNull().default("pending"),
+    // The input after references were resolved. Operation input never holds secrets.
+    input: t.jsonb().$type<unknown>(),
+    result: t.jsonb().$type<unknown>(),
+    error: t.text(),
+    startedAt: t.timestamp({ withTimezone: true }),
+    finishedAt: t.timestamp({ withTimezone: true }),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+  }),
+  (table) => [
+    uniqueIndex("operation_plan_step_position_idx").on(
+      table.planId,
+      table.position,
+    ),
   ],
 );

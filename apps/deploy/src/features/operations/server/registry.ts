@@ -8,6 +8,7 @@ import { loadBalancerOperations } from "~/features/load-balancers/server/operati
 import { networkOperations } from "~/features/networks/server/operations";
 import { workspaceRename } from "~/features/operations/server/workspace-rename";
 import { placementGroupOperations } from "~/features/placement-groups/server/operations";
+import { projectOperations } from "~/features/projects/server/operations";
 import { serverOperations } from "~/features/servers/server/operations";
 import { snapshotOperations } from "~/features/snapshots/server/operations";
 import { sshKeyOperations } from "~/features/ssh-keys/server/operations";
@@ -44,4 +45,5 @@ export const operationRegistry: OperationRegistry = createRegistry([
   ...Object.values(loadBalancerOperations),
   ...Object.values(certificateOperations),
   ...Object.values(storageBoxOperations),
+  projectOperations.setup,
 ]);

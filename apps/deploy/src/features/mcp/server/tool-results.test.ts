@@ -28,6 +28,7 @@ const plan: Plan = {
   createdAt: new Date("2026-10-29T12:00:00Z"),
   executedAt: null,
   error: null,
+  steps: null,
 };
 
 const BASE = "https://orbit.test";

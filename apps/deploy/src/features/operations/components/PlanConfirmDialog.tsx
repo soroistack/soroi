@@ -1,7 +1,8 @@
 import type { PlannedChange } from "~/features/operations/components/use-planned-change";
 import type { Plan } from "~/features/operations/operations";
-import { formatCents } from "~/features/billing/format-money";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
+import { PlanCostTable } from "~/features/operations/components/PlanCostTable";
+import { PlanEffects } from "~/features/operations/components/PlanEffects";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
 
 interface PlanConfirmDialogProps {
@@ -35,29 +36,8 @@ export function PlanConfirmDialog({
       tone={plan.destructive ? "danger" : "primary"}
       onConfirm={change.run}
     >
-      <ul className="text-fg flex list-disc flex-col gap-1.5 pl-5 text-sm">
-        {plan.effects.map((effect) => (
-          <li key={effect}>{effect}</li>
-        ))}
-      </ul>
-      {plan.cost.lines.length > 0 ? (
-        <dl className="border-line bg-raised/40 rounded-control flex flex-col gap-1.5 border px-3 py-2.5 text-sm">
-          {plan.cost.lines.map((line) => (
-            <div key={line.label} className="flex justify-between gap-4">
-              <dt className="text-fg-muted">{line.label}</dt>
-              <dd className="text-fg font-mono tabular-nums">
-                {formatCents(line.monthlyCents)}
-              </dd>
-            </div>
-          ))}
-          <div className="border-line flex justify-between gap-4 border-t pt-1.5">
-            <dt className="text-fg font-medium">Per month, excl. VAT</dt>
-            <dd className="text-fg font-mono font-medium tabular-nums">
-              {formatCents(plan.cost.monthlyCents)}
-            </dd>
-          </div>
-        </dl>
-      ) : null}
+      <PlanEffects plan={plan} />
+      <PlanCostTable cost={plan.cost} />
       {change.running ? <ActionProgress planId={plan.id} /> : null}
     </ConfirmDialog>
   );

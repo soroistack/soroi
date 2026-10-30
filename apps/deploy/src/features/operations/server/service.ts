@@ -1,7 +1,5 @@
-import type {
-  AuditActor,
-  AuditEventInput,
-} from "~/features/audit/server/service";
+import type { AuditEventInput } from "~/features/audit/server/service";
+import type { PlanStep } from "~/features/operations/bundle";
 import type {
   Actor,
   ApprovalDecision,
@@ -9,19 +7,18 @@ import type {
 } from "~/features/operations/operations";
 import type {
   OperationContext,
+  StoredBundleStep,
   WorkspaceRow,
 } from "~/features/operations/server/define-operation";
 import type { Guards } from "~/features/operations/server/guards";
 import type { OperationRegistry } from "~/features/operations/server/registry";
 import type { DbOrTx } from "~/platform/db";
-import { TRPCError } from "@trpc/server";
 import { and, desc, eq, gt, gte, inArray, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import {
   recordEvent,
   recordEvents,
   redactSecrets,
-  SYSTEM_AUDIT_ACTOR,
 } from "~/features/audit/server/service";
 import { PLAN_TTL_MS } from "~/features/operations/operations";
 import { recordActions } from "~/features/operations/server/action-tracker";
@@ -32,6 +29,11 @@ import {
   runGuards,
 } from "~/features/operations/server/guards";
 import { hashInput } from "~/features/operations/server/input-hash";
+import {
+  auditActorOf,
+  failureMessage,
+  planEvent,
+} from "~/features/operations/server/plan-audit";
 import { operationRegistry } from "~/features/operations/server/registry";
 import { OperationPlan } from "~/features/operations/server/schema";
 import { resolveWorkspace } from "~/features/workspaces/server/service";
@@ -80,6 +82,22 @@ function isExpired(row: PlanRow, now: Date) {
   );
 }
 
+// The client sees a step without its stored input.
+function planStepOf(step: StoredBundleStep): PlanStep {
+  return {
+    position: step.position,
+    key: step.key,
+    title: step.title,
+    operation: step.operation,
+    summary: step.summary,
+    effects: step.effects,
+    destructive: step.destructive,
+    paid: step.paid,
+    cost: step.cost,
+    waitsFor: step.waitsFor,
+  };
+}
+
 function toPlan(row: PlanRow, now = new Date()): Plan {
   return {
     id: row.id,
@@ -98,41 +116,7 @@ function toPlan(row: PlanRow, now = new Date()): Plan {
     createdAt: row.createdAt,
     executedAt: row.executedAt,
     error: row.error,
-  };
-}
-
-function auditActorOf(actor: Actor): AuditActor {
-  switch (actor.type) {
-    case "system":
-      return SYSTEM_AUDIT_ACTOR;
-    case "mcp":
-      return {
-        type: "mcp",
-        id: actor.userId,
-        label: `MCP token ${actor.tokenId}`,
-      };
-    case "user":
-    case "assistant":
-      return { type: actor.type, id: actor.userId, label: null };
-  }
-}
-
-function planEvent(
-  row: PlanRow,
-  actor: AuditActor,
-  details: Record<string, unknown> = {},
-) {
-  return {
-    workspaceId: row.workspaceId,
-    actor,
-    subject: row.plan.subject,
-    details: {
-      planId: row.id,
-      operation: row.operation,
-      summary: row.plan.summary,
-      monthlyCents: row.plan.cost.monthlyCents,
-      ...details,
-    },
+    steps: row.plan.bundle?.steps.map(planStepOf) ?? null,
   };
 }
 
@@ -204,7 +188,12 @@ export async function planOperation(
     return refuse("invalid_input", z.prettifyError(parsed.error));
   }
 
-  const ctx: OperationContext = { db, workspace, actor };
+  const ctx: OperationContext = {
+    db,
+    workspace,
+    actor,
+    registry: deps.registry,
+  };
   const draft = await operation.plan(ctx, parsed.data);
   const checks = await runGuards(deps.guards, ctx, draft);
   const now = new Date();
@@ -389,12 +378,6 @@ export async function rejectPlan(
   });
 }
 
-function errorMessage(error: unknown) {
-  if (error instanceof TRPCError) return error.message;
-  console.error("Operation execute failed", error);
-  return "The operation failed. Orbit logged the error.";
-}
-
 // Runs an approved plan once. The status change to "executing" is the lock, so parallel calls cannot run it twice.
 export async function executePlan(
   db: DbOrTx,
@@ -469,7 +452,12 @@ export async function executePlan(
   const parsed = operation.input.safeParse(claimed.input);
   if (!parsed.success) return fail(INPUT_MISMATCH);
 
-  const ctx: OperationContext = { db, workspace, actor };
+  const ctx: OperationContext = {
+    db,
+    workspace,
+    actor,
+    registry: deps.registry,
+  };
   const checks = await runGuards(deps.guards, ctx, claimed.plan);
   const blocked = blockedReason(checks);
   if (blocked) return fail(refuse("blocked", blocked));
@@ -480,13 +468,14 @@ export async function executePlan(
       {
         ...ctx,
         planId: claimed.id,
+        draft: claimed.plan,
         trackActions: (hetznerProjectId, actions) =>
           recordActions(db, { planId: claimed.id, hetznerProjectId, actions }),
       },
       parsed.data,
     );
   } catch (error) {
-    return fail(refuse("failed", errorMessage(error)));
+    return fail(refuse("failed", failureMessage(error)));
   }
 
   const stored = redactSecrets(result);
