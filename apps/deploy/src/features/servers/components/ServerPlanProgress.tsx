@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
@@ -24,13 +24,7 @@ export function ServerPlanProgress({
   const queryClient = useQueryClient();
   const refresh = useMutation(trpc.servers.refresh.mutationOptions());
   const [settled, setSettled] = useState(false);
-  const done = useEffectEvent(onDone);
-
-  useEffect(() => {
-    if (!settled) return;
-    const timer = setTimeout(() => done(), LINGER_MS);
-    return () => clearTimeout(timer);
-  }, [settled]);
+  const linger = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   async function finish() {
     try {
@@ -45,11 +39,14 @@ export function ServerPlanProgress({
         }),
       ]);
       setSettled(true);
+      // "Done" stays a moment, then the panel goes. Leaving the page earlier cancels it.
+      linger.current = setTimeout(onDone, LINGER_MS);
     }
   }
 
   return (
     <motion.div
+      ref={() => () => clearTimeout(linger.current)}
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: duration.base, ease: ease.out }}

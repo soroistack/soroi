@@ -14,6 +14,10 @@ export const Route = createFileRoute("/_app/storage")({
       context.queryClient.ensureQueryData(
         context.trpc.storageBoxes.list.queryOptions(),
       ),
+      // Prices for the file storage rows and the create dialog. Never fails: [] when unavailable.
+      context.queryClient.ensureQueryData(
+        context.trpc.storageBoxes.types.queryOptions(),
+      ),
     ]);
   },
   component: RouteComponent,

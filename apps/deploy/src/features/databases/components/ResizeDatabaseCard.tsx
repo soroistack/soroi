@@ -25,6 +25,8 @@ export function ResizeDatabaseCard({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  // client-query: Hetzner prices may be unavailable. The loader prefetches them; a failure
+  // disables the size picker instead of failing the page.
   const options = useQuery(trpc.databases.options.queryOptions());
   const [volumeGb, setVolumeGb] = useState(database.volumeGb + 10);
   const current = sizeOfServerType(database.serverType);

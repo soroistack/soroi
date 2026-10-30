@@ -4,7 +4,7 @@ import type {
   SettingsFormState,
 } from "~/features/apps/components/settings-form";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
   settingsFormOf,
   settingsPatch,
@@ -31,10 +31,8 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
   const queryClient = useQueryClient();
   const [state, setState] = useState(() => settingsFormOf(app));
   const [showErrors, setShowErrors] = useState(false);
-  const stack = useQuery(trpc.apps.stack.queryOptions());
-  const server = stack.data?.servers.find(
-    (entry) => entry.id === app.server?.id,
-  );
+  const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
+  const server = stack.servers.find((entry) => entry.id === app.server?.id);
   const change = usePlannedChange(trpc.apps, {
     onExecuted: async () => {
       await queryClient.invalidateQueries({ queryKey: trpc.apps.pathKey() });

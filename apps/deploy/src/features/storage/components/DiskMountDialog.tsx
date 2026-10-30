@@ -20,6 +20,8 @@ export function DiskMountDialog({
   onClose,
 }: DiskMountDialogProps) {
   const trpc = useTRPC();
+  // client-query: the disk the person picked, or one just created. The row's button
+  // prefetches it on intent, so the dialog usually opens filled.
   const volume = useQuery({
     ...trpc.volumes.get.queryOptions({ id: volumeId ?? "" }),
     enabled: volumeId !== null,

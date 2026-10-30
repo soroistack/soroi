@@ -4,6 +4,9 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
 import type { AppRouter } from "~/platform/root-router";
 import { Tooltip } from "@base-ui/react/tooltip";
+import sansFont from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
+import monoFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
+import displayFont from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -27,6 +30,14 @@ export const Route = createRootRouteWithContext<{
   head: () => ({
     links: [
       { rel: "stylesheet", href: appCss },
+      // The Latin fonts load with the page, so text does not reflow when they swap in.
+      ...[displayFont, sansFont, monoFont].map((href) => ({
+        rel: "preload",
+        href,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous" as const,
+      })),
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
     meta: [

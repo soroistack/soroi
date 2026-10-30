@@ -1,9 +1,10 @@
 import type { LoadBalancerTypeName } from "~/features/load-balancers/load-balancers";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpDown } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
 import { LOAD_BALANCER_TYPES } from "~/features/load-balancers/load-balancers";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -22,8 +23,11 @@ export function ChangeTypeDialog({
   onChange,
 }: ChangeTypeDialogProps) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<LoadBalancerTypeName>("lb11");
+  // client-query: dialog data. The trigger prefetches it on intent, so the dialog opens
+  // filled. It loads here only when the click comes first.
   const prices = useQuery({
     ...trpc.loadBalancers.prices.queryOptions(),
     enabled: open,
@@ -38,7 +42,15 @@ export function ChangeTypeDialog({
         if (next) setType(options[0]?.name ?? "lb11");
       }}
       trigger={
-        <Button variant="secondary">
+        <Button
+          variant="secondary"
+          {...prefetchOnIntent(
+            () =>
+              void queryClient.prefetchQuery(
+                trpc.loadBalancers.prices.queryOptions(),
+              ),
+          )}
+        >
           <ArrowUpDown />
           Change type
         </Button>

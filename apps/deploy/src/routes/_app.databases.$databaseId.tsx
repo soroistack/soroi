@@ -28,6 +28,14 @@ export const Route = createFileRoute("/_app/databases/$databaseId")({
       context.queryClient.ensureQueryData(
         context.trpc.databases.testRestores.queryOptions(input),
       ),
+      // The restore dialog suggests a free name.
+      context.queryClient.ensureQueryData(
+        context.trpc.databases.list.queryOptions(),
+      ),
+      // Sizes and prices for the Settings tab. They come from Hetzner and may be unavailable.
+      context.queryClient
+        .ensureQueryData(context.trpc.databases.options.queryOptions())
+        .catch(() => undefined),
     ]);
   },
   component: RouteComponent,

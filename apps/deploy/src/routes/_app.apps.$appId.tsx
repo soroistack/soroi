@@ -13,12 +13,41 @@ export const Route = createFileRoute("/_app/apps/$appId")({
     deployment: z.uuid().optional().catch(undefined),
   }),
   head: () => ({ meta: [{ title: "App · Orbit" }] }),
-  loader: async ({ context, params }) => {
+  // The open tab and deploy decide what else the page shows first.
+  loaderDeps: ({ search }) => ({
+    tab: search.tab,
+    deployment: search.deployment,
+  }),
+  loader: async ({ context, params, deps }) => {
     const { queryClient, trpc } = context;
+    const app = queryClient.ensureQueryData(
+      trpc.apps.get.queryOptions({ id: params.appId }),
+    );
+    const serverId =
+      deps.tab === "metrics" ? (await app).server?.id : undefined;
     await Promise.all([
-      queryClient.ensureQueryData(
-        trpc.apps.get.queryOptions({ id: params.appId }),
-      ),
+      app,
+      deps.tab === "settings"
+        ? queryClient.ensureQueryData(trpc.apps.stack.queryOptions())
+        : null,
+      deps.tab === "ci"
+        ? queryClient.ensureQueryData(
+            trpc.apps.ciSnippets.queryOptions({ appId: params.appId }),
+          )
+        : null,
+      serverId
+        ? queryClient.ensureQueryData(
+            trpc.apps.serverSummary.queryOptions({ serverId }),
+          )
+        : null,
+      // A deploy that no longer exists shows an alert in its panel, not an error page.
+      deps.deployment
+        ? queryClient
+            .ensureQueryData(
+              trpc.apps.deployment.queryOptions({ id: deps.deployment }),
+            )
+            .catch(() => undefined)
+        : null,
       queryClient.ensureQueryData(
         trpc.appDatabases.forApp.queryOptions({ appId: params.appId }),
       ),

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpDown } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -23,8 +24,11 @@ export function ChangeStorageBoxTypeDialog({
   onChange,
 }: ChangeStorageBoxTypeDialogProps) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState("");
+  // client-query: dialog data. The trigger prefetches it on intent, so the dialog opens
+  // filled. It loads here only when the click comes first.
   const types = useQuery({
     ...trpc.storageBoxes.types.queryOptions(),
     enabled: open,
@@ -38,7 +42,15 @@ export function ChangeStorageBoxTypeDialog({
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button variant="secondary">
+        <Button
+          variant="secondary"
+          {...prefetchOnIntent(
+            () =>
+              void queryClient.prefetchQuery(
+                trpc.storageBoxes.types.queryOptions(),
+              ),
+          )}
+        >
           <ArrowUpDown />
           Change size
         </Button>

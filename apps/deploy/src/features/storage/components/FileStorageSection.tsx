@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Archive } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
 import { findLocation } from "~/features/locations/locations";
@@ -7,6 +7,7 @@ import { StorageBoxStatusBadge } from "~/features/storage-boxes/components/Stora
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { CreateFileStorageDialog } from "~/features/storage/components/CreateFileStorageDialog";
 import { FileStorageConnectDialog } from "~/features/storage/components/FileStorageConnectDialog";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
@@ -15,14 +16,13 @@ import { ProgressBar } from "~/ui/ProgressBar";
 
 export function FileStorageSection() {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const { data: boxes } = useSuspenseQuery(
     trpc.storageBoxes.list.queryOptions(),
   );
-  // Prices come from the type list, which is slow to load. Rows show "—" until then.
-  const types = useQuery({
-    ...trpc.storageBoxes.types.queryOptions(),
-    enabled: boxes.length > 0,
-  });
+  const { data: types } = useSuspenseQuery(
+    trpc.storageBoxes.types.queryOptions(),
+  );
   const [shown, setShown] = useState<string | null>(null);
   const create = <CreateFileStorageDialog onCreated={setShown} />;
 
@@ -42,8 +42,8 @@ export function FileStorageSection() {
       ) : (
         <ul className="divide-line flex flex-col divide-y">
           {boxes.map((box) => {
-            const price = types.data
-              ?.find((type) => type.name === box.type)
+            const price = types
+              .find((type) => type.name === box.type)
               ?.prices.find((entry) => entry.location === box.location);
             const used =
               box.sizeBytes > 0 ? (box.usedBytes / box.sizeBytes) * 100 : 0;
@@ -77,6 +77,14 @@ export function FileStorageSection() {
                   size="sm"
                   variant="ghost"
                   onClick={() => setShown(box.id)}
+                  {...prefetchOnIntent(
+                    () =>
+                      void queryClient.prefetchQuery(
+                        trpc.storageBoxes.get.queryOptions({
+                          storageBoxId: box.id,
+                        }),
+                      ),
+                  )}
                 >
                   Connect
                 </Button>

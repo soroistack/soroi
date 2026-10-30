@@ -1,12 +1,11 @@
 import type { TerminalLine } from "~/features/landing/claude-terminal-script";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   TERMINAL_FRAMES,
   TERMINAL_HOLD_MS,
 } from "~/features/landing/claude-terminal-script";
 import { ApprovalCardMock } from "~/features/landing/components/ApprovalCardMock";
-import { useInView } from "~/features/landing/use-in-view";
 import { cn } from "~/ui/class-names";
 import { duration, ease } from "~/ui/motion-presets";
 
@@ -27,22 +26,20 @@ const MARKS: Record<TerminalLine["kind"], string> = {
 // It plays only while on screen, and loops.
 export function ClaudeTerminal({ lines }: { lines: TerminalLine[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref);
   const reduceMotion = useReducedMotion();
   // The server renders the finished conversation. The script starts when it scrolls into view.
   const [frame, setFrame] = useState<number | null>(null);
 
-  // Below the fold, clear the screen before the first paint, so the replay does not flash.
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (element.getBoundingClientRect().top >= window.innerHeight) setFrame(-1);
-  }, []);
-
+  // effect: the script runs on timers only while the terminal is on screen, which only an
+  // IntersectionObserver can tell. Off screen the timers stop to save battery.
   useEffect(() => {
-    if (!inView || reduceMotion) return;
-    const timers: number[] = [];
+    const element = ref.current;
+    if (!element || reduceMotion) return;
+    let timers: number[] = [];
+    const stop = () => {
+      for (const timer of timers) window.clearTimeout(timer);
+      timers = [];
+    };
     const run = () => {
       setFrame(-1);
       TERMINAL_FRAMES.forEach((entry, index) => {
@@ -50,11 +47,22 @@ export function ClaudeTerminal({ lines }: { lines: TerminalLine[] }) {
       });
       timers.push(window.setTimeout(run, LAST_FRAME.at + TERMINAL_HOLD_MS));
     };
-    run();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      if (entry.isIntersecting) {
+        if (timers.length === 0) run();
+        return;
+      }
+      stop();
+      // Below the fold the screen clears early, so the replay starts blank and does not flash.
+      if (entry.boundingClientRect.top > 0) setFrame(-1);
+    });
+    observer.observe(element);
     return () => {
-      for (const timer of timers) window.clearTimeout(timer);
+      observer.disconnect();
+      stop();
     };
-  }, [inView, reduceMotion]);
+  }, [reduceMotion]);
 
   const current =
     frame === null

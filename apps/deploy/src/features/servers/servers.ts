@@ -210,6 +210,9 @@ export const METRIC_WINDOWS = {
 
 export type MetricWindow = keyof typeof METRIC_WINDOWS;
 
+// The window the server page shows first. Its loader fetches it.
+export const DEFAULT_METRIC_WINDOW: MetricWindow = "1h";
+
 export const METRIC_WINDOW_KEYS = Object.keys(METRIC_WINDOWS) as [
   MetricWindow,
   ...MetricWindow[],

@@ -35,6 +35,7 @@ export function useLaunchDemo() {
     timers.current = [];
   }, []);
 
+  // effect: the demo's timers stop when the page goes away.
   useEffect(() => clear, [clear]);
 
   const play = useCallback((events: DemoEvent[]) => {

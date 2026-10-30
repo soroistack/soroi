@@ -1,5 +1,4 @@
 import type { LaunchOutcome } from "~/features/projects/launch-outcome";
-import { useEffect, useRef } from "react";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { PlanStepList } from "~/features/operations/components/PlanStepList";
 import { LaunchResult } from "~/features/projects/components/LaunchResult";
@@ -26,19 +25,18 @@ export function LaunchProgress({
 }: LaunchProgressProps) {
   const trpc = useTRPC();
   const subscription = useSubscription(
-    trpc.operations.watchPlan.subscriptionOptions({ planId }),
+    trpc.operations.watchPlan.subscriptionOptions(
+      { planId },
+      {
+        onData: (event) => {
+          if (event.data.status === "executed") {
+            onFinished?.(launchOutcome(event.data.steps));
+          }
+        },
+      },
+    ),
   );
   const progress = subscription.data?.data;
-  const executed = progress?.status === "executed";
-  const steps = progress?.steps;
-
-  const reported = useRef(false);
-
-  useEffect(() => {
-    if (!executed || !steps || !onFinished || reported.current) return;
-    reported.current = true;
-    onFinished(launchOutcome(steps));
-  }, [executed, steps, onFinished]);
 
   if (!progress) {
     return subscription.status === "error" ? (

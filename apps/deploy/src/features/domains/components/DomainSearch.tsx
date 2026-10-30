@@ -15,13 +15,14 @@ import { Input } from "~/ui/Input";
 export function DomainSearch({ initialQuery = "" }: { initialQuery?: string }) {
   const trpc = useTRPC();
   const [text, setText] = useState(initialQuery);
-  const [query, setQuery] = useState(() =>
-    searchDomainsInput.safeParse({ query: initialQuery }).success
-      ? initialQuery
-      : "",
-  );
+  const [query, setQuery] = useState(() => {
+    const parsed = searchDomainsInput.safeParse({ query: initialQuery });
+    return parsed.success ? parsed.data.query : "";
+  });
   const [invalid, setInvalid] = useState<string | null>(null);
   const [buying, setBuying] = useState<SearchResult | null>(null);
+  // client-query: the person types the name and submits. The loader runs the ?q= search, so
+  // a shared link renders its results on the server.
   const search = useQuery({
     ...trpc.domains.search.queryOptions({ query }),
     enabled: query.length > 0,

@@ -1,11 +1,12 @@
 import type { ReactElement } from "react";
 import type { ServerDetailData } from "~/features/servers/server-outputs";
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { cloneElement, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Maximize2, PowerOff } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Checkbox } from "~/ui/Checkbox";
@@ -28,13 +29,20 @@ export function ResizeServerDialog({
   trigger,
 }: ResizeServerDialogProps) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<string | null>(initialTarget ?? null);
   const [upgradeDisk, setUpgradeDisk] = useState(false);
+  // client-query: dialog data. The trigger prefetches it on intent, so the dialog opens
+  // filled. It loads here only when the click comes first.
   const options = useQuery({
     ...trpc.servers.createOptions.queryOptions(),
     enabled: open,
   });
+  const intent = prefetchOnIntent(
+    () =>
+      void queryClient.prefetchQuery(trpc.servers.createOptions.queryOptions()),
+  );
   const flow = usePlannedChange(trpc.servers, {
     onExecuted: ({ plan }) => {
       setOpen(false);
@@ -58,8 +66,10 @@ export function ResizeServerDialog({
         open={open}
         onOpenChange={setOpen}
         trigger={
-          trigger ?? (
-            <Button variant="secondary">
+          trigger ? (
+            cloneElement(trigger, intent)
+          ) : (
+            <Button variant="secondary" {...intent}>
               <Maximize2 />
               Resize
             </Button>

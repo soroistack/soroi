@@ -16,6 +16,7 @@ import { PALETTE_COMMANDS } from "~/features/command-palette/commands";
 import { AskOrbitItem } from "~/features/command-palette/components/AskOrbitItem";
 import { CommandPaletteItem } from "~/features/command-palette/components/CommandPaletteItem";
 import { ResourceCommands } from "~/features/command-palette/components/ResourceCommands";
+import { prefetchPaletteLists } from "~/features/command-palette/palette-prefetch";
 import {
   readRecentCommandIds,
   rememberCommand,
@@ -66,16 +67,18 @@ export function CommandPalette() {
     },
   });
 
+  // effect: ⌘K works on every page, so it listens on window. No React event covers that.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
+        prefetchPaletteLists(queryClient, trpc);
         toggleCommandPalette();
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [queryClient, trpc]);
 
   const recent = useMemo(
     () =>

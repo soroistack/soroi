@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { GitConnectButtons } from "~/features/apps/components/GitConnectButtons";
 import { useTRPC } from "~/platform/trpc-client";
 import { Field } from "~/ui/Field";
@@ -23,10 +22,15 @@ interface RepoPickerProps {
 // Connection, then repo, then branch. The repo's default branch is picked for the person.
 export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
   const trpc = useTRPC();
-  const connections = useQuery(trpc.apps.git.connections.queryOptions());
-  const list = connections.data ?? [];
+  const { data: list } = useSuspenseQuery(
+    trpc.apps.git.connections.queryOptions(),
+  );
+  // The first connection is the default, so the person sees repos at once. Picking a repo
+  // stores it in the form.
   const connectionId =
     value.connectionId !== "" ? value.connectionId : (list[0]?.id ?? "");
+  // client-query: repos and branches come from GitHub or GitLab for the account the person
+  // picks. The selects keep their size while they load.
   const repos = useQuery({
     ...trpc.apps.git.repos.queryOptions({ connectionId }),
     enabled: connectionId !== "",
@@ -36,22 +40,8 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
     enabled: connectionId !== "" && value.repo !== "",
   });
 
-  // The first connection is the default, so the person sees repos at once.
-  useEffect(() => {
-    if (!value.connectionId && connectionId) {
-      onChange({ connectionId, repo: "", branch: "" });
-    }
-  }, [connectionId, value.connectionId, onChange]);
-
   const defaultBranch = branches.data?.defaultBranch ?? null;
-  useEffect(() => {
-    if (value.repo && !value.branch && branches.data) {
-      const branch = defaultBranch ?? branches.data.branches[0] ?? "";
-      if (branch) onChange({ ...value, branch });
-    }
-  }, [branches.data, defaultBranch, value, onChange]);
 
-  if (connections.isPending) return <Skeleton className="h-10" />;
   if (list.length === 0) {
     return (
       <div className="border-line bg-raised/30 rounded-control flex flex-col gap-3 border border-dashed p-4">
@@ -93,7 +83,14 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
                 : "Pick a repo"
             }
             onValueChange={(repo) =>
-              onChange({ connectionId, repo, branch: "" })
+              onChange({
+                connectionId,
+                repo,
+                // The repo list knows each default branch, so the form is complete at once.
+                branch:
+                  repos.data?.find((entry) => entry.fullName === repo)
+                    ?.defaultBranch ?? "",
+              })
             }
             items={(repos.data ?? []).map((repo) => ({
               value: repo.fullName,
@@ -111,7 +108,9 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
             value={value.branch || null}
             disabled={!value.repo}
             placeholder="Pick a repo first"
-            onValueChange={(branch) => onChange({ ...value, branch })}
+            onValueChange={(branch) =>
+              onChange({ connectionId, repo: value.repo, branch })
+            }
             items={(branches.data?.branches ?? []).map((branch) => ({
               value: branch,
               label: branch,

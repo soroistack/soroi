@@ -2,17 +2,12 @@ import type {
   LogBuffer,
   LogStream,
 } from "~/features/apps/components/deploy-log";
-import {
-  useEffect,
-  useLayoutEffect,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { ArrowDownToLine } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { DEPLOYMENT_STATUSES } from "~/features/apps/apps";
 import {
   appendChunk,
   countByStream,
@@ -75,7 +70,6 @@ export function DeployLogViewer({
   const [follow, setFollow] = useState(true);
   // How many shown lines the person has seen at the bottom. The rest count as new.
   const [seen, setSeen] = useState(0);
-  const [status, setStatus] = useState<string | null>(null);
   const [received, setReceived] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -86,24 +80,32 @@ export function DeployLogViewer({
         onData: (event) => {
           setReceived(true);
           if (event.data.chunk) add(event.data.chunk);
-          setStatus(event.data.status);
+          // A new status (building → live) changes the app, its deploy list and the map.
+          // The cached deploy holds the status already shown, so each change counts once.
+          const key = trpc.apps.deployment.queryKey({ id: deploymentId });
+          const cached = queryClient.getQueryData(key);
+          const status = DEPLOYMENT_STATUSES.find(
+            (entry) => entry === event.data.status,
+          );
+          if (cached && status && cached.status !== status) {
+            queryClient.setQueryData(key, { ...cached, status });
+            onStatus?.(status);
+            void queryClient.invalidateQueries({
+              queryKey: trpc.apps.pathKey(),
+            });
+          }
         },
       },
     ),
   );
-
-  // A new status (building → live) changes the app, its deploy list and the map.
-  useEffect(() => {
-    if (status === null) return;
-    onStatus?.(status);
-    void queryClient.invalidateQueries({ queryKey: trpc.apps.pathKey() });
-  }, [status, onStatus, queryClient, trpc]);
 
   const shown = filterLines(log.lines, streams);
   const counts = countByStream(log.lines);
   const total = shown.length;
   const unseen = follow ? 0 : Math.max(0, total - seen);
 
+  // effect: a following log scrolls to its newest line once those lines are in the DOM.
+  // CSS scroll anchoring would do it, but Safari does not support it.
   useLayoutEffect(() => {
     const element = scroller.current;
     if (follow && element) element.scrollTop = element.scrollHeight;

@@ -1,10 +1,9 @@
-import { useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { X } from "lucide-react";
 import { z } from "zod/v4";
 import { AppList } from "~/features/apps/components/AppList";
-import { useTRPC } from "~/platform/trpc-client";
+import { Alert } from "~/ui/Alert";
+import { IconButton } from "~/ui/IconButton";
 
 export const Route = createFileRoute("/_app/apps/")({
   // GitHub and GitLab send the person back here after connecting.
@@ -31,26 +30,25 @@ export const Route = createFileRoute("/_app/apps/")({
 
 const NAMES = { github: "GitHub", gitlab: "GitLab" } as const;
 
+// The note after connecting renders on the server from the URL. Closing it clears the URL.
 function RouteComponent() {
   const { connected, gitError } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (!connected && !gitError) return;
-    if (connected) {
-      toast.success(
-        `${NAMES[connected]} is connected. Pick a repo in New app.`,
-      );
-      void queryClient.invalidateQueries({ queryKey: trpc.apps.git.pathKey() });
-    }
-    if (gitError) toast.error(gitError);
-    void navigate({ search: {}, replace: true });
-  }, [connected, gitError, navigate, queryClient, trpc]);
+  const dismiss = () => void navigate({ search: {}, replace: true });
 
   return (
     <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 sm:px-8 lg:py-8">
+      {connected || gitError ? (
+        <div className="flex items-start gap-2">
+          <div className="flex-1">
+            <Alert tone={gitError ? "danger" : "info"}>
+              {gitError ??
+                `${connected ? NAMES[connected] : ""} is connected. Pick a repo in New app.`}
+            </Alert>
+          </div>
+          <IconButton label="Dismiss" icon={<X />} onClick={dismiss} />
+        </div>
+      ) : null}
       <AppList />
     </main>
   );

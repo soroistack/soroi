@@ -28,6 +28,8 @@ export function DeploymentPanel({
 }: DeploymentPanelProps) {
   const trpc = useTRPC();
   const now = useNow();
+  // client-query: the loader prefetched the open deploy. One that no longer exists shows an
+  // alert here instead of an error page.
   const deployment = useQuery(
     trpc.apps.deployment.queryOptions({ id: deploymentId }),
   );

@@ -1,7 +1,7 @@
 import type { RestorePoint } from "~/features/databases/backup-timeline";
 import type { DatabaseDetailData } from "~/features/databases/database-types";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { History } from "lucide-react";
 import { toast } from "sonner";
@@ -36,18 +36,15 @@ export function RestoreDialog({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  // Null until the person types: the default waits for the list of taken names.
+  // Null until the person types. The default is the first free name.
   const [typed, setTyped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const list = useQuery({
-    ...trpc.databases.list.queryOptions(),
-    enabled: open,
-  });
+  const { data: taken } = useSuspenseQuery(trpc.databases.list.queryOptions());
   const name =
     typed ??
     restoreNameFor(
       database.name,
-      (list.data ?? []).map((row) => row.name),
+      taken.map((row) => row.name),
     );
   const flow = usePlannedChange(trpc.databases, {
     onExecuted: async ({ plan, result }) => {

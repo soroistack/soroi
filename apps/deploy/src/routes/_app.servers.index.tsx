@@ -4,9 +4,15 @@ import { ServerList } from "~/features/servers/components/ServerList";
 export const Route = createFileRoute("/_app/servers/")({
   head: () => ({ meta: [{ title: "Servers · Orbit" }] }),
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(
-      context.trpc.servers.list.queryOptions(),
-    );
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.servers.list.queryOptions(),
+      ),
+      // The app count per server.
+      context.queryClient.ensureQueryData(
+        context.trpc.apps.list.queryOptions(),
+      ),
+    ]);
   },
   component: RouteComponent,
 });

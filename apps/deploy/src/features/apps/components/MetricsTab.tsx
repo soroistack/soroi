@@ -40,6 +40,8 @@ export function MetricsTab({ app }: { app: AppDetailData }) {
       },
     }),
   );
+  // client-query: the loader prefetched this for the Metrics tab. An app whose server is gone
+  // has no summary, which a suspense query cannot skip.
   const summary = useQuery({
     ...trpc.apps.serverSummary.queryOptions({ serverId: app.server?.id ?? "" }),
     enabled: Boolean(app.server),

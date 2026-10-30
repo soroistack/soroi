@@ -9,6 +9,7 @@ export function setupDotStatus(
   if (group === "servers") return serverDotStatus(status);
   switch (status) {
     case "available":
+    case "ready":
     case "active":
     case "running":
       return "running";

@@ -53,6 +53,8 @@ export function NewApp({ initial }: { initial: NewAppState }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
+  // client-query: Hetzner prices may be unavailable. The loader prefetches them; without them
+  // only "New small server" is off.
   const options = useQuery(trpc.projects.launchOptions.queryOptions());
   const [locationCode] = useNearestLocation();
   const [state, setState] = useState(initial);

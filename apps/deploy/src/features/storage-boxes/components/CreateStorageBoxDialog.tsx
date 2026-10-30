@@ -15,6 +15,7 @@ import {
   ACCESS_LABELS,
   formatBytes,
 } from "~/features/storage-boxes/storage-boxes";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -41,6 +42,8 @@ export function CreateStorageBoxDialog() {
   const [location, setLocation] = useState<LocationCode>("fsn1");
   const [access, setAccess] = useState(DEFAULT_ACCESS);
   const [error, setError] = useState<string | null>(null);
+  // client-query: dialog data. The trigger prefetches it on intent, so the dialog opens
+  // filled. It loads here only when the click comes first.
   const types = useQuery({
     ...trpc.storageBoxes.types.queryOptions(),
     enabled: open,
@@ -97,7 +100,15 @@ export function CreateStorageBoxDialog() {
           }
         }}
         trigger={
-          <Button variant="primary">
+          <Button
+            variant="primary"
+            {...prefetchOnIntent(
+              () =>
+                void queryClient.prefetchQuery(
+                  trpc.storageBoxes.types.queryOptions(),
+                ),
+            )}
+          >
             <Plus />
             Create storage box
           </Button>

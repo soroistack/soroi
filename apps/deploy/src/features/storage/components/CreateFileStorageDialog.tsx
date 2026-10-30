@@ -1,10 +1,6 @@
 import type { LocationCode } from "~/features/locations/locations";
 import { useState } from "react";
-import {
-  useQuery,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod/v4";
@@ -24,7 +20,6 @@ import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
-import { Spinner } from "~/ui/Spinner";
 import { Switch } from "~/ui/Switch";
 
 function freeName(taken: readonly string[]) {
@@ -55,11 +50,10 @@ export function CreateFileStorageDialog({
   const [terabytes, setTerabytes] = useState(1);
   const [external, setExternal] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const types = useQuery({
-    ...trpc.storageBoxes.types.queryOptions(),
-    enabled: open,
-  });
-  const presets = fileStoragePresets(types.data ?? []);
+  const { data: types } = useSuspenseQuery(
+    trpc.storageBoxes.types.queryOptions(),
+  );
+  const presets = fileStoragePresets(types);
   const location = fileStorageLocation(
     presets,
     servers.map((server) => server.location),
@@ -124,11 +118,7 @@ export function CreateFileStorageDialog({
         title="Add file storage"
         description="A big, cheap space for backups and files. Orbit shows the password once."
       >
-        {types.isPending ? (
-          <p className="text-fg-muted flex items-center gap-2 text-sm">
-            <Spinner /> Loading sizes and prices
-          </p>
-        ) : presets.length === 0 || !location ? (
+        {presets.length === 0 || !location ? (
           <Alert tone="info">
             File storage is not available right now. Try again later.
           </Alert>

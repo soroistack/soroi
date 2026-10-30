@@ -266,7 +266,8 @@
     "use-isnan": "error",
     "valid-typeof": "error",
     "orbit/no-classes": "error",
-    "orbit/no-decorators": "error"
+    "orbit/no-decorators": "error",
+    "orbit/explained-hooks": "error"
   },
   "jsPlugins": ["./tooling/oxlint-plugin-orbit.js"]
 }

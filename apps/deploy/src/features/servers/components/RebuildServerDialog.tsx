@@ -1,9 +1,10 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -20,8 +21,11 @@ export function RebuildServerDialog({
   onPlanStarted,
 }: RebuildServerDialogProps) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [image, setImage] = useState<string | null>(server.image?.name ?? null);
+  // client-query: dialog data. The trigger prefetches it on intent, so the dialog opens
+  // filled. It loads here only when the click comes first.
   const options = useQuery({
     ...trpc.servers.createOptions.queryOptions(),
     enabled: open,
@@ -46,7 +50,15 @@ export function RebuildServerDialog({
         open={open}
         onOpenChange={setOpen}
         trigger={
-          <Button variant="secondary">
+          <Button
+            variant="secondary"
+            {...prefetchOnIntent(
+              () =>
+                void queryClient.prefetchQuery(
+                  trpc.servers.createOptions.queryOptions(),
+                ),
+            )}
+          >
             <RotateCcw />
             Rebuild
           </Button>

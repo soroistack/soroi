@@ -1,6 +1,7 @@
 import type { DbOrTx } from "~/platform/db";
 import type { Clock } from "~/providers/hetzner/clock";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { listSharedPostgresByServer } from "~/features/app-databases/server/service";
 import { AppServer, App, Deployment } from "~/features/apps/server/schema";
 import { listApps } from "~/features/apps/server/service";
 import {
@@ -52,18 +53,27 @@ export async function listRecentDeployments(
   }));
 }
 
-// Everything the Home orbit map draws: servers with live load, their apps, managed
-// databases with the private networks they share with servers, domains, extra disks and file storage.
+// Everything the Home orbit map and its detail card show: servers with live load and their
+// shared Postgres, their apps, managed databases with the private networks they share with
+// servers, domains, extra disks and file storage.
 export async function getStackOverview(db: DbOrTx, workspaceId: string) {
-  const [serverRows, apps, databases, recentDeployments, volumes, boxes] =
-    await Promise.all([
-      listResources(db, workspaceId, "server"),
-      listApps(db, workspaceId),
-      listDatabaseSummaries(db, workspaceId),
-      listRecentDeployments(db, workspaceId),
-      listVolumeSummaries(db, workspaceId),
-      listStorageBoxes(db, workspaceId),
-    ]);
+  const [
+    serverRows,
+    apps,
+    databases,
+    recentDeployments,
+    volumes,
+    boxes,
+    sharedPostgres,
+  ] = await Promise.all([
+    listResources(db, workspaceId, "server"),
+    listApps(db, workspaceId),
+    listDatabaseSummaries(db, workspaceId),
+    listRecentDeployments(db, workspaceId),
+    listVolumeSummaries(db, workspaceId),
+    listStorageBoxes(db, workspaceId),
+    listSharedPostgresByServer(db, workspaceId),
+  ]);
   const tenantServers = withoutManaged(serverRows);
   const zones = await listZoneTargets(
     db,
@@ -124,6 +134,8 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
             }
           : null,
         networks: networksOf(row),
+        sharedPostgres:
+          sharedPostgres.find((entry) => entry.serverId === row.id) ?? null,
       };
     }),
     apps,
@@ -136,6 +148,10 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
         name: database.name,
         status: database.status,
         location: database.location,
+        engine: database.engine,
+        version: database.version,
+        serverType: database.serverType,
+        volumeGb: database.volumeGb,
         networks: own ? networksOf(own) : [],
       };
     }),

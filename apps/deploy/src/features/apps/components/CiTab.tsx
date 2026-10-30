@@ -1,6 +1,10 @@
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
@@ -12,7 +16,6 @@ import { ConfirmDialog } from "~/ui/ConfirmDialog";
 import { CopyButton } from "~/ui/CopyButton";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
-import { Skeleton } from "~/ui/Skeleton";
 import { Tabs } from "~/ui/Tabs";
 
 // "Your own CI": a deploy token shown once, pull credentials, and copyable workflow files.
@@ -22,7 +25,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
   const [token, setToken] = useState<string | null>(null);
   const [username, setUsername] = useState(app.registry.user ?? "");
   const [password, setPassword] = useState("");
-  const snippets = useQuery(
+  const { data: snippets } = useSuspenseQuery(
     trpc.apps.ciSnippets.queryOptions({ appId: app.id }),
   );
   const refresh = () =>
@@ -171,41 +174,35 @@ export function CiTab({ app }: { app: AppDetailData }) {
         title="Workflow files"
         description="Build and push the image in your CI, then call Orbit. Commit one of these to your repo."
       >
-        {snippets.isPending ? (
-          <Skeleton className="h-64" />
-        ) : snippets.isError ? (
-          <Alert>{snippets.error.message}</Alert>
-        ) : (
-          <Tabs
-            tabs={snippets.data.snippets.map((snippet) => ({
-              value: snippet.provider,
-              label: snippet.title,
-              content: (
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <code className="text-fg-muted font-mono text-xs">
-                      {snippet.path}
-                    </code>
-                    <CopyButton value={snippet.content} label={snippet.path} />
-                  </div>
-                  <pre className="bg-canvas/80 border-line rounded-control text-fg max-h-96 overflow-auto border p-3 font-mono text-xs leading-5">
-                    {snippet.content}
-                  </pre>
-                  <ul className="text-fg-muted flex flex-col gap-1 text-[0.8125rem]">
-                    {snippet.secrets.map((secret) => (
-                      <li key={secret.name}>
-                        Add the CI secret{" "}
-                        <code className="text-fg font-mono">{secret.name}</code>
-                        : {secret.description}
-                      </li>
-                    ))}
-                    <li>{snippet.registryNote}</li>
-                  </ul>
+        <Tabs
+          tabs={snippets.snippets.map((snippet) => ({
+            value: snippet.provider,
+            label: snippet.title,
+            content: (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <code className="text-fg-muted font-mono text-xs">
+                    {snippet.path}
+                  </code>
+                  <CopyButton value={snippet.content} label={snippet.path} />
                 </div>
-              ),
-            }))}
-          />
-        )}
+                <pre className="bg-canvas/80 border-line rounded-control text-fg max-h-96 overflow-auto border p-3 font-mono text-xs leading-5">
+                  {snippet.content}
+                </pre>
+                <ul className="text-fg-muted flex flex-col gap-1 text-[0.8125rem]">
+                  {snippet.secrets.map((secret) => (
+                    <li key={secret.name}>
+                      Add the CI secret{" "}
+                      <code className="text-fg font-mono">{secret.name}</code>:{" "}
+                      {secret.description}
+                    </li>
+                  ))}
+                  <li>{snippet.registryNote}</li>
+                </ul>
+              </div>
+            ),
+          }))}
+        />
       </Card>
     </div>
   );

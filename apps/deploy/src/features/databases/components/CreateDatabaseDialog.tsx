@@ -4,7 +4,11 @@ import type {
 } from "~/features/databases/databases";
 import type { LocationCode } from "~/features/locations/locations";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -41,7 +45,7 @@ export function CreateDatabaseDialog() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  // Null until the person types: the default waits for the list of taken names.
+  // Null until the person types. The default is the first free name.
   const [typed, setTyped] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [size, setSize] = useState<DatabaseSize>("small");
@@ -49,15 +53,14 @@ export function CreateDatabaseDialog() {
   const [version, setVersion] = useState<PostgresVersion>("17");
   const [publicAccess, setPublicAccess] = useState(false);
   const [allowedCidrs, setAllowedCidrs] = useState<string[]>([]);
+  // client-query: Hetzner prices may be unavailable. The loader prefetches them; the dialog
+  // shows an error line instead of failing the page.
   const options = useQuery({
     ...trpc.databases.options.queryOptions(),
     enabled: open,
   });
-  const list = useQuery({
-    ...trpc.databases.list.queryOptions(),
-    enabled: open,
-  });
-  const name = typed ?? firstFreeName((list.data ?? []).map((row) => row.name));
+  const { data: taken } = useSuspenseQuery(trpc.databases.list.queryOptions());
+  const name = typed ?? firstFreeName(taken.map((row) => row.name));
   const change = usePlannedChange(trpc.databases, {
     onExecuted: async ({ plan, result }) => {
       const created = z.object({ id: z.string() }).safeParse(result);

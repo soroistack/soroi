@@ -1,6 +1,6 @@
 import type { ChatItem, ChatStreamEvent } from "~/features/assistant/assistant";
 import { useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
   applyChatEvent,
   ASSISTANT_CHAT_PATH,
@@ -38,8 +38,8 @@ export function useAssistantChat() {
   const [streaming, setStreaming] = useState(false);
   const [loading, setLoading] = useState(false);
   const abort = useRef<AbortController | null>(null);
-  const { data: me } = useQuery(trpc.workspaces.me.queryOptions());
-  const workspaceId = me?.current.id;
+  const { data: me } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
+  const workspaceId = me.current.id;
 
   async function refreshLists() {
     await Promise.all([
@@ -68,7 +68,7 @@ export function useAssistantChat() {
         // The same workspace the page shows. Without it the server uses the default workspace.
         headers: {
           "content-type": "application/json",
-          ...(workspaceId ? { [WORKSPACE_HEADER]: workspaceId } : {}),
+          [WORKSPACE_HEADER]: workspaceId,
         },
         body: JSON.stringify({ conversationId, message: text }),
         signal: controller.signal,

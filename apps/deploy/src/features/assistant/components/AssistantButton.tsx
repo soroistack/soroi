@@ -1,13 +1,19 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
+import { prefetchAssistant } from "~/features/assistant/assistant-prefetch";
 import {
   toggleAssistant,
   useAssistantPanel,
 } from "~/features/assistant/assistant-store";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
+import { useTRPC } from "~/platform/trpc-client";
 import { Kbd } from "~/ui/Kbd";
 import { Tooltip } from "~/ui/Tooltip";
 
 export function AssistantButton() {
   const { open } = useAssistantPanel();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
   return (
     <Tooltip
       side="bottom"
@@ -21,6 +27,7 @@ export function AssistantButton() {
       <button
         type="button"
         onClick={toggleAssistant}
+        {...prefetchOnIntent(() => prefetchAssistant(queryClient, trpc))}
         aria-label="Ask Orbit assistant"
         aria-expanded={open}
         aria-keyshortcuts="Meta+J Control+J"

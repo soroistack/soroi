@@ -1,16 +1,10 @@
-// Pure geometry for the Home orbit map: servers are planets, apps are moons on rings around
-// them, managed databases are satellites linked to the servers on their private network.
-// Domains, extra disks and file storage come from orbit-map-outposts.
-// The same input always gives the same picture. Time only turns the moons.
-import type {
-  DomainTone,
-  Outposts,
-} from "~/features/home/components/orbit-map-outposts";
-import {
-  laneHeight,
-  placeOutposts,
-} from "~/features/home/components/orbit-map-outposts";
+// Pure geometry for the Home orbit map, in a fixed viewBox that CSS scales. Servers are planets
+// with their apps as moons. A shared Postgres is a cube satellite on its own orbit. A managed
+// database is a small planet next to the servers on its private network, tied to them.
+// The same input and variant always give the same picture. CSS turns the rings; nothing here
+// depends on time, so the server render is final.
 
+export type MapVariant = "wide" | "narrow";
 export type PlanetTone = "ion" | "flare" | "danger" | "off";
 export type MoonState = "live" | "deploying" | "failed" | "idle";
 
@@ -22,6 +16,7 @@ export interface OrbitInput {
     memoryGb: number;
     cpuPercent: number | null;
     networks: readonly string[];
+    sharedPostgres: boolean;
   }[];
   apps: readonly {
     id: string;
@@ -31,6 +26,8 @@ export interface OrbitInput {
     memoryBytes: number | null;
     memoryLimitBytes: number | null;
     state: MoonState;
+    // At least one domain serves traffic.
+    online: boolean;
   }[];
   databases: readonly {
     id: string;
@@ -38,35 +35,22 @@ export interface OrbitInput {
     status: string;
     networks: readonly string[];
   }[];
-  // Zones and app domains. A zone names the servers its A and AAAA records point at.
-  domains?: readonly {
+  volumes: readonly {
     id: string;
-    name: string;
-    kind: "zone" | "app";
-    tone: DomainTone;
-    appId: string | null;
-    serverIds: readonly string[];
-  }[];
-  volumes?: readonly {
-    id: string;
-    name: string;
     sizeGb: number;
     serverId: string | null;
-  }[];
-  storage?: readonly {
-    id: string;
-    name: string;
-    usedBytes: number;
-    sizeBytes: number;
   }[];
 }
 
 export interface Planet {
   id: string;
   name: string;
+  groupId: string;
   x: number;
   y: number;
   r: number;
+  // The whole system is the click target, rings and moons included.
+  hitR: number;
   // 0–1, from live CPU. Brighter means busier.
   glow: number;
   tone: PlanetTone;
@@ -81,43 +65,113 @@ export interface Moon {
   cx: number;
   cy: number;
   orbit: number;
-  // Radians at t = 0 and radians per second.
+  // Radians before the ring turns.
   angle0: number;
-  speed: number;
   r: number;
+  hitR: number;
   brightness: number;
   state: MoonState;
+  online: boolean;
+  // Seconds per turn of its ring.
+  period: number;
+  // The deploy's flight path while the app deploys.
+  launch: string | null;
 }
 
-export interface Satellite {
+export interface Cube {
+  serverId: string;
+  cx: number;
+  cy: number;
+  orbit: number;
+  angle0: number;
+  period: number;
+  size: number;
+}
+
+export interface DatabasePlanet {
   id: string;
   name: string;
+  groupId: string;
   x: number;
   y: number;
-  size: number;
-  links: { serverId: string; path: string }[];
+  r: number;
+  hitR: number;
+  tone: PlanetTone;
+  labelY: number;
 }
 
-export interface OrbitLayout extends Outposts {
+export interface Tether {
+  databaseId: string;
+  serverId: string;
+  path: string;
+}
+
+export interface DiskArc {
+  id: string;
+  serverId: string;
+  path: string;
+}
+
+// The faint outline behind the bodies of one private network, one per row it spans.
+export interface NetworkSpan {
+  groupId: string;
+  x: number;
+  y: number;
   width: number;
   height: number;
-  scale: number;
-  planets: Planet[];
-  moons: Moon[];
-  satellites: Satellite[];
 }
 
-const DESIGN_CELL = 250;
-const MIN_CELL = 190;
-const LABEL_SPACE = 30;
-const PAD = 16;
-const MAX_RINGS = 3;
+export interface OrbitLayout {
+  variant: MapVariant;
+  width: number;
+  height: number;
+  planets: Planet[];
+  moons: Moon[];
+  cubes: Cube[];
+  databases: DatabasePlanet[];
+  tethers: Tether[];
+  diskArcs: DiskArc[];
+  networks: NetworkSpan[];
+}
+
+export const MAP_WIDTH: Record<MapVariant, number> = { wide: 560, narrow: 360 };
+
+const PAD = 12;
+const LABEL_SPACE = 34;
+const ROW_GAP = 10;
+const GAP_IN_GROUP = 6;
+const GAP_BETWEEN_GROUPS = 26;
+const RING_GAP = 14;
+const MOON_SPACING = 19;
+const MAX_RINGS = 5;
+const MOON_MAX_R = 7;
+const CUBE_SIZE = 6;
+const DB_R = 11;
+const DISK_GAP = 0.18;
+const VISIBLE_DISKS = 3;
+// Labels longer than this end in an ellipsis.
+export const LABEL_CHARS = 18;
 // The inner ring turns once a minute. Outer rings are slower, as real orbits are.
 const BASE_SPEED = (2 * Math.PI) / 60;
 
 const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, value));
 const round = (value: number) => Math.round(value * 100) / 100;
+const byName = (
+  a: { name: string; id: string },
+  b: { name: string; id: string },
+) => a.name.localeCompare(b.name, "en") || a.id.localeCompare(b.id);
+
+export function shortLabel(name: string) {
+  return name.length > LABEL_CHARS
+    ? `${name.slice(0, LABEL_CHARS - 1)}…`
+    : name;
+}
+
+// Half the width of a 12px label, so neighbours keep their names apart.
+function labelHalfWidth(name: string) {
+  return Math.min(name.length, LABEL_CHARS) * 3.4 + 4;
+}
 
 // A stable number in [0, 1) from an ID, so each server starts its moons at its own angle.
 export function phaseOf(id: string) {
@@ -129,9 +183,9 @@ export function phaseOf(id: string) {
   return (hash >>> 0) / 4294967296;
 }
 
-export function planetRadius(memoryGb: number, scale: number) {
+export function planetRadius(memoryGb: number) {
   const steps = Math.log2(Math.max(1, memoryGb) / 2);
-  return round(clamp(14 + steps * 6, 12, 34) * scale);
+  return round(clamp(15 + steps * 5, 13, 30));
 }
 
 export function planetGlow(cpuPercent: number | null) {
@@ -145,17 +199,24 @@ export function planetTone(status: string, cpuPercent: number | null) {
   return cpuPercent !== null && cpuPercent >= 80 ? "flare" : "ion";
 }
 
+export function databaseTone(status: string): PlanetTone {
+  if (status === "failed" || status === "error" || status === "degraded") {
+    return "danger";
+  }
+  if (status === "available") return "flare";
+  return "off";
+}
+
 // Bigger moons use more of their memory limit. Unknown use draws a small moon.
 export function moonRadius(
   memoryBytes: number | null,
   memoryLimitBytes: number | null,
-  scale: number,
 ) {
   const used =
     memoryBytes !== null && memoryLimitBytes && memoryLimitBytes > 0
       ? clamp(memoryBytes / memoryLimitBytes, 0, 1)
       : 0.15;
-  return round((2.5 + 3.5 * Math.sqrt(used)) * Math.max(scale, 0.8));
+  return round(3.5 + (MOON_MAX_R - 3.5) * Math.sqrt(used));
 }
 
 export function moonBrightness(cpuPercent: number | null) {
@@ -179,238 +240,441 @@ export function ringSizes(
   return sizes;
 }
 
-export function moonPosition(moon: Moon, seconds: number) {
-  const angle = moon.angle0 + moon.speed * seconds;
+// Where a moon or cube sits before its ring turns. The server render draws this.
+export function orbitPosition(body: {
+  cx: number;
+  cy: number;
+  orbit: number;
+  angle0: number;
+}) {
   return {
-    x: moon.cx + Math.cos(angle) * moon.orbit,
-    y: moon.cy + Math.sin(angle) * moon.orbit,
+    x: round(body.cx + Math.cos(body.angle0) * body.orbit),
+    y: round(body.cy + Math.sin(body.angle0) * body.orbit),
   };
 }
 
-// A deploy flies out from the planet and curves into its moon's orbit, then starts again.
+// A deploy flies out from the planet rim and curves into its moon's spot. The ring turns the
+// whole path with the moon, so the path is fixed. CSS draws it over LAUNCH_SECONDS, again and again.
 export const LAUNCH_SECONDS = 2.4;
 
-export function launchPosition(moon: Moon, planetR: number, seconds: number) {
-  const progress = (seconds % LAUNCH_SECONDS) / LAUNCH_SECONDS;
-  const eased = 1 - (1 - progress) ** 3;
-  const target = moon.angle0 + moon.speed * seconds;
-  const angle = target - (1 - eased) * 1.2;
-  const radius = planetR + (moon.orbit - planetR) * eased;
+export function launchPoint(
+  moon: Pick<Moon, "cx" | "cy" | "orbit" | "angle0">,
+  planetR: number,
+  progress: number,
+) {
+  const angle = moon.angle0 - (1 - progress) * 1.2;
+  const radius = planetR + (moon.orbit - planetR) * progress;
   return {
-    x: moon.cx + Math.cos(angle) * radius,
-    y: moon.cy + Math.sin(angle) * radius,
-    progress,
+    x: round(moon.cx + Math.cos(angle) * radius),
+    y: round(moon.cy + Math.sin(angle) * radius),
   };
+}
+
+export function launchPath(
+  moon: Pick<Moon, "cx" | "cy" | "orbit" | "angle0">,
+  planetR: number,
+) {
+  return Array.from({ length: 13 }, (_, index) => {
+    const point = launchPoint(moon, planetR, index / 12);
+    return `${index === 0 ? "M" : "L"}${point.x} ${point.y}`;
+  }).join(" ");
+}
+
+// The arc of an extra disk on its planet's rim. Bigger disks draw longer arcs.
+export function diskSpan(sizeGb: number) {
+  return round(
+    clamp(0.35 + Math.log2(Math.max(10, sizeGb) / 10) * 0.16, 0.35, 1.1),
+  );
+}
+
+type ServerInput = OrbitInput["servers"][number];
+type AppInput = OrbitInput["apps"][number];
+type DatabaseInput = OrbitInput["databases"][number];
+
+interface ServerShape {
+  kind: "server";
+  server: ServerInput;
+  r: number;
+  apps: AppInput[];
+  rings: number[];
+  sizes: number[];
+  cubeOrbit: number | null;
+  extent: number;
+}
+
+interface DatabaseShape {
+  kind: "database";
+  database: DatabaseInput;
+  extent: number;
+}
+
+type Shape = ServerShape | DatabaseShape;
+
+function serverShape(server: ServerInput, apps: AppInput[]): ServerShape {
+  const r = planetRadius(server.memoryGb);
+  const radii = Array.from(
+    { length: MAX_RINGS },
+    (_, index) => r + 16 + index * RING_GAP,
+  );
+  const capacities = radii.map((radius) =>
+    Math.max(4, Math.floor((2 * Math.PI * radius) / MOON_SPACING)),
+  );
+  const sizes = ringSizes(apps.length, capacities);
+  const rings = radii.slice(0, Math.max(1, sizes.length)).map(round);
+  const outer = rings.at(-1) ?? r;
+  const cubeOrbit = server.sharedPostgres ? round(outer + 12) : null;
+  const extent = round(
+    Math.max(
+      outer + MOON_MAX_R + 3,
+      (cubeOrbit ?? 0) + CUBE_SIZE + 3,
+      labelHalfWidth(server.name),
+    ),
+  );
+  return { kind: "server", server, r, apps, rings, sizes, cubeOrbit, extent };
+}
+
+// Servers and databases that share a private network form one group. Others stand alone.
+export function groupByNetwork(
+  input: Pick<OrbitInput, "servers" | "databases">,
+) {
+  const nodes = [
+    ...[...input.servers].sort(byName).map((server) => ({
+      id: server.id,
+      kind: "server" as const,
+      networks: server.networks,
+    })),
+    ...[...input.databases].sort(byName).map((database) => ({
+      id: database.id,
+      kind: "database" as const,
+      networks: database.networks,
+    })),
+  ];
+  const parent = nodes.map((_, index) => index);
+  const find = (index: number): number => {
+    let at = index;
+    while (parent[at] !== at) at = parent[at] ?? at;
+    return at;
+  };
+  const owner = new Map<string, number>();
+  nodes.forEach((node, index) => {
+    for (const net of node.networks) {
+      const first = owner.get(net);
+      if (first === undefined) owner.set(net, index);
+      else parent[find(index)] = find(first);
+    }
+  });
+  const groups = new Map<number, string[]>();
+  nodes.forEach((node, index) => {
+    const root = find(index);
+    groups.set(root, [...(groups.get(root) ?? []), node.id]);
+  });
+  // Nodes are sorted servers first, so a group's order follows its first server.
+  return [...groups.values()];
 }
 
 export function layoutOrbitMap(
   input: OrbitInput,
-  options: { width: number; maxColumns?: number },
+  variant: MapVariant,
 ): OrbitLayout {
-  const width = Math.max(240, options.width);
-  const servers = [...input.servers].sort(
-    (a, b) => a.name.localeCompare(b.name, "en") || a.id.localeCompare(b.id),
-  );
-  if (servers.length === 0) {
-    return {
-      width,
-      height: 0,
-      scale: 1,
-      planets: [],
-      moons: [],
-      satellites: [],
-      domainDots: [],
-      diskArcs: [],
-      discs: [],
-      depots: [],
-      overflows: [],
-      lanes: [],
-    };
-  }
-  const columns = clamp(
-    Math.min(
-      servers.length,
-      options.maxColumns ?? 4,
-      Math.floor((width - PAD * 2) / MIN_CELL),
-    ),
-    1,
-    servers.length,
-  );
-  const cellWidth = (width - PAD * 2) / columns;
-  const scale = round(clamp(cellWidth / DESIGN_CELL, 0.6, 1.45));
-  const appsByServer = new Map<string, OrbitInput["apps"][number][]>();
+  const width = MAP_WIDTH[variant];
+  const empty: OrbitLayout = {
+    variant,
+    width,
+    height: 0,
+    planets: [],
+    moons: [],
+    cubes: [],
+    databases: [],
+    tethers: [],
+    diskArcs: [],
+    networks: [],
+  };
+  if (input.servers.length === 0 && input.databases.length === 0) return empty;
+
+  const appsByServer = new Map<string, AppInput[]>();
   for (const app of input.apps) {
     if (!app.serverId) continue;
-    const list = appsByServer.get(app.serverId) ?? [];
-    list.push(app);
-    appsByServer.set(app.serverId, list);
+    appsByServer.set(app.serverId, [
+      ...(appsByServer.get(app.serverId) ?? []),
+      app,
+    ]);
+  }
+  const shapeOf = new Map<string, Shape>();
+  for (const server of input.servers) {
+    const apps = [...(appsByServer.get(server.id) ?? [])].sort(byName);
+    shapeOf.set(server.id, serverShape(server, apps));
+  }
+  for (const database of input.databases) {
+    shapeOf.set(database.id, {
+      kind: "database",
+      database,
+      extent: round(Math.max(DB_R + 10, labelHalfWidth(database.name))),
+    });
   }
 
-  // Ring radii first: they decide how tall each row is.
-  const shapes = servers.map((server) => {
-    const r = planetRadius(server.memoryGb, scale);
-    const apps = [...(appsByServer.get(server.id) ?? [])].sort(
-      (a, b) => a.name.localeCompare(b.name, "en") || a.id.localeCompare(b.id),
-    );
-    const firstRing = r + 20 * scale;
-    const gap = 17 * scale;
-    // Leave room for the moon's own size on the outer ring of a narrow cell.
-    const maxRing = Math.max(firstRing, cellWidth / 2 - 14 * scale);
-    const radii = Array.from({ length: MAX_RINGS }, (_, index) =>
-      Math.min(firstRing + index * gap, maxRing),
-    ).filter(
-      (radius, index, all) => index === 0 || radius > (all[index - 1] ?? 0),
-    );
-    const capacities = radii.map((radius) =>
-      Math.max(3, Math.floor((2 * Math.PI * radius) / (24 * scale))),
-    );
-    const sizes = ringSizes(apps.length, capacities);
-    const rings = radii.slice(0, Math.max(1, sizes.length)).map(round);
-    return { server, r, apps, rings, sizes };
+  // Flow the groups into rows. A group stays together unless it alone is wider than a row.
+  const groups = groupByNetwork(input);
+  const usable = width - PAD * 2;
+  interface Placed {
+    shape: Shape;
+    groupId: string;
+    left: number;
+  }
+  const rows: Placed[][] = [[]];
+  let cursor = 0;
+  const rowIsEmpty = () => (rows.at(-1)?.length ?? 0) === 0;
+  const newRow = () => {
+    rows.push([]);
+    cursor = 0;
+  };
+  const groupSize = new Map<string, number>();
+  groups.forEach((ids, groupIndex) => {
+    const groupId = `group-${groupIndex}`;
+    groupSize.set(groupId, ids.length);
+    const shapes = ids.flatMap((id) => {
+      const shape = shapeOf.get(id);
+      return shape ? [shape] : [];
+    });
+    const groupWidth =
+      shapes.reduce((sum, shape) => sum + shape.extent * 2, 0) +
+      GAP_IN_GROUP * (shapes.length - 1);
+    if (!rowIsEmpty() && cursor + GAP_BETWEEN_GROUPS + groupWidth > usable) {
+      newRow();
+    }
+    shapes.forEach((shape, index) => {
+      let gap = index === 0 ? GAP_BETWEEN_GROUPS : GAP_IN_GROUP;
+      if (!rowIsEmpty() && cursor + gap + shape.extent * 2 > usable) newRow();
+      if (rowIsEmpty()) gap = 0;
+      const left = cursor + gap;
+      rows.at(-1)?.push({ shape, groupId, left });
+      cursor = left + shape.extent * 2;
+    });
   });
-
-  const rows = Math.ceil(servers.length / columns);
-  const rowHeights = Array.from({ length: rows }, (_, row) => {
-    const inRow = shapes.slice(row * columns, row * columns + columns);
-    const outer = Math.max(...inRow.map((shape) => shape.rings.at(-1) ?? 0));
-    return round(outer * 2 + 16 * scale + LABEL_SPACE);
-  });
-  const satelliteBand = input.databases.length > 0 ? round(74 * scale) : 0;
 
   const planets: Planet[] = [];
   const moons: Moon[] = [];
+  const cubes: Cube[] = [];
+  const databases: DatabasePlanet[] = [];
+  const networks: NetworkSpan[] = [];
+  const centers = new Map<string, { x: number; y: number; r: number }>();
+  const groupOf = new Map<string, string>();
   let top = PAD;
-  shapes.forEach((shape, index) => {
-    const row = Math.floor(index / columns);
-    const column = index % columns;
-    const inRow = Math.min(columns, servers.length - row * columns);
-    if (column === 0 && row > 0) top += rowHeights[row - 1] ?? 0;
-    // A short last row sits in the middle.
-    const offset = ((columns - inRow) * cellWidth) / 2;
-    const x = round(PAD + offset + cellWidth * (column + 0.5));
-    const rowHeight = rowHeights[row] ?? 0;
-    // Every other planet sits a little lower, so a row reads as a system, not a grid.
-    const drift = columns > 1 && column % 2 === 1 ? 8 * scale : -4 * scale;
-    const y = round(top + (rowHeight - LABEL_SPACE) / 2 + drift);
-    const { server, r, rings, sizes, apps } = shape;
-    const outer = rings.at(-1) ?? r;
-    planets.push({
-      id: server.id,
-      name: server.name,
-      x,
-      y,
-      r,
-      glow: planetGlow(server.cpuPercent),
-      tone: planetTone(server.status, server.cpuPercent),
-      rings,
-      labelY: round(y + outer + 18 * scale),
-    });
-    const phase = phaseOf(server.id) * 2 * Math.PI;
-    let next = 0;
-    sizes.forEach((count, ring) => {
-      const orbit = rings[ring] ?? outer;
-      const speed = BASE_SPEED * ((rings[0] ?? orbit) / orbit) ** 1.5;
-      for (let slot = 0; slot < count; slot += 1) {
-        const app = apps[next];
-        next += 1;
-        if (!app) continue;
-        moons.push({
-          id: app.id,
-          name: app.name,
+  for (const row of rows.filter((entry) => entry.length > 0)) {
+    const rowWidth = Math.max(
+      ...row.map((item) => item.left + item.shape.extent * 2),
+    );
+    const offset = PAD + (usable - rowWidth) / 2;
+    const rowExtent = Math.max(...row.map((item) => item.shape.extent));
+    const y = round(top + rowExtent);
+    for (const item of row) {
+      const { shape, groupId } = item;
+      const x = round(offset + item.left + shape.extent);
+      if (shape.kind === "database") {
+        const { database } = shape;
+        databases.push({
+          id: database.id,
+          name: database.name,
+          groupId,
+          x,
+          y,
+          r: DB_R,
+          hitR: shape.extent,
+          tone: databaseTone(database.status),
+          labelY: round(y + DB_R + 15),
+        });
+        centers.set(database.id, { x, y, r: DB_R });
+        groupOf.set(database.id, groupId);
+        continue;
+      }
+      const { server, r, rings, sizes, apps, cubeOrbit } = shape;
+      const outer = cubeOrbit ?? rings.at(-1) ?? r;
+      planets.push({
+        id: server.id,
+        name: server.name,
+        groupId,
+        x,
+        y,
+        r,
+        hitR: shape.extent,
+        glow: planetGlow(server.cpuPercent),
+        tone: planetTone(server.status, server.cpuPercent),
+        rings,
+        labelY: round(y + outer + 15),
+      });
+      centers.set(server.id, { x, y, r });
+      groupOf.set(server.id, groupId);
+      const phase = phaseOf(server.id) * 2 * Math.PI;
+      let next = 0;
+      sizes.forEach((count, ring) => {
+        const orbit = rings[ring] ?? outer;
+        const speed = BASE_SPEED * ((rings[0] ?? orbit) / orbit) ** 1.5;
+        for (let slot = 0; slot < count; slot += 1) {
+          const app = apps[next];
+          next += 1;
+          if (!app) continue;
+          const moonR = moonRadius(app.memoryBytes, app.memoryLimitBytes);
+          const angle0 = round(
+            phase + (2 * Math.PI * slot) / count + ring * 0.6,
+          );
+          moons.push({
+            id: app.id,
+            name: app.name,
+            serverId: server.id,
+            cx: x,
+            cy: y,
+            orbit,
+            angle0,
+            period: round((2 * Math.PI) / speed),
+            launch:
+              app.state === "deploying"
+                ? launchPath({ cx: x, cy: y, orbit, angle0 }, r)
+                : null,
+            r: moonR,
+            hitR: round(Math.max(moonR + 5, 10)),
+            brightness: moonBrightness(app.cpuPercent),
+            state: app.state,
+            online: app.online,
+          });
+        }
+      });
+      if (cubeOrbit !== null) {
+        cubes.push({
           serverId: server.id,
           cx: x,
           cy: y,
-          orbit,
-          angle0: round(phase + (2 * Math.PI * slot) / count + ring * 0.6),
-          speed: round(speed * 10_000) / 10_000,
-          r: moonRadius(app.memoryBytes, app.memoryLimitBytes, scale),
-          brightness: moonBrightness(app.cpuPercent),
-          state: app.state,
+          orbit: cubeOrbit,
+          angle0: round(phase + Math.PI * 0.85),
+          period: round((2 * Math.PI) / (BASE_SPEED * 0.45)),
+          size: CUBE_SIZE,
         });
       }
-    });
-  });
+    }
+    // One outline per network group in this row, around its members' bodies.
+    const inRow = new Map<string, Placed[]>();
+    for (const item of row) {
+      inRow.set(item.groupId, [...(inRow.get(item.groupId) ?? []), item]);
+    }
+    for (const [groupId, items] of inRow) {
+      const networked = items.some((item) =>
+        item.shape.kind === "server"
+          ? item.shape.server.networks.length > 0
+          : item.shape.database.networks.length > 0,
+      );
+      if (!networked || (groupSize.get(groupId) ?? 0) < 2) continue;
+      const first = items[0];
+      const last = items.at(-1);
+      if (!first || !last) continue;
+      networks.push({
+        groupId,
+        x: round(offset + first.left - 4),
+        y: round(top - 4),
+        width: round(last.left + last.shape.extent * 2 - first.left + 8),
+        height: round(rowExtent * 2 + LABEL_SPACE + 4),
+      });
+    }
+    top += rowExtent * 2 + LABEL_SPACE + ROW_GAP;
+  }
 
-  const systems = rowHeights.reduce((sum, value) => sum + value, 0);
-  const lane = laneHeight(input, { planets, moons, width, scale });
-  const height = round(PAD * 2 + systems + satelliteBand + lane);
-  const satellites = placeSatellites(input.databases, planets, servers, {
+  const tethers = tethersOf(input, centers, groupOf);
+  const diskArcs = diskArcsOf(input, centers);
+  const height = round(top - ROW_GAP + PAD);
+  return {
+    variant,
     width,
-    y: round(PAD + systems + satelliteBand / 2),
-    scale,
-  });
-  const outposts = placeOutposts(input, {
+    height,
     planets,
     moons,
-    width,
-    scale,
-    laneTop: round(PAD + systems + satelliteBand),
-  });
-  return { width, height, scale, planets, moons, satellites, ...outposts };
+    cubes,
+    databases,
+    tethers,
+    diskArcs,
+    networks,
+  };
 }
 
-function placeSatellites(
-  databases: OrbitInput["databases"],
-  planets: readonly Planet[],
-  servers: OrbitInput["servers"],
-  frame: { width: number; y: number; scale: number },
-): Satellite[] {
-  const planetOf = new Map(planets.map((planet) => [planet.id, planet]));
-  const linked = databases.map((database) => {
-    const serverIds = servers
-      .filter((server) =>
-        server.networks.some((net) => database.networks.includes(net)),
-      )
-      .map((server) => server.id);
-    const xs = serverIds.flatMap((id) => {
-      const planet = planetOf.get(id);
-      return planet ? [planet.x] : [];
-    });
-    const wanted =
-      xs.length > 0
-        ? xs.reduce((sum, value) => sum + value, 0) / xs.length
-        : Number.POSITIVE_INFINITY;
-    return { database, serverIds, wanted };
-  });
-  linked.sort(
-    (a, b) =>
-      a.wanted - b.wanted || a.database.name.localeCompare(b.database.name),
-  );
-  const spacing = 64 * frame.scale;
-  const margin = PAD + 24 * frame.scale;
-  const xs: number[] = [];
-  let free = margin;
-  // Unlinked databases go after the linked ones, left to right.
-  for (const entry of linked) {
-    const wanted = Number.isFinite(entry.wanted) ? entry.wanted : free;
-    const x = Math.max(wanted, free);
-    xs.push(x);
-    free = x + spacing;
+// A faint line from each managed database to every server on its private network.
+function tethersOf(
+  input: OrbitInput,
+  centers: Map<string, { x: number; y: number; r: number }>,
+  groupOf: Map<string, string>,
+): Tether[] {
+  const tethers: Tether[] = [];
+  for (const database of [...input.databases].sort(byName)) {
+    const from = centers.get(database.id);
+    if (!from) continue;
+    for (const server of [...input.servers].sort(byName)) {
+      const to = centers.get(server.id);
+      const shared = server.networks.some((net) =>
+        database.networks.includes(net),
+      );
+      if (!to || !shared) continue;
+      if (groupOf.get(server.id) !== groupOf.get(database.id)) continue;
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const length = Math.hypot(dx, dy) || 1;
+      const start = {
+        x: from.x + (dx / length) * from.r,
+        y: from.y + (dy / length) * from.r,
+      };
+      const end = {
+        x: to.x - (dx / length) * to.r,
+        y: to.y - (dy / length) * to.r,
+      };
+      // The line sags a little, so it reads as a tether and clears the planet's label.
+      const sag = Math.min(28, length * 0.12);
+      const control = {
+        x: (start.x + end.x) / 2,
+        y: (start.y + end.y) / 2 + sag,
+      };
+      tethers.push({
+        databaseId: database.id,
+        serverId: server.id,
+        path: `M${round(start.x)} ${round(start.y)} Q${round(control.x)} ${round(control.y)} ${round(end.x)} ${round(end.y)}`,
+      });
+    }
   }
-  // If the row ran off the right edge, slide it back as one piece.
-  const overflow = (xs.at(-1) ?? 0) - (frame.width - margin);
-  const shift = overflow > 0 ? overflow : 0;
-  return linked.map((entry, index) => {
-    const x = round(Math.max(margin, (xs[index] ?? margin) - shift));
-    const y = frame.y;
-    return {
-      id: entry.database.id,
-      name: entry.database.name,
-      x,
-      y,
-      size: round(7 * Math.max(frame.scale, 0.8)),
-      links: entry.serverIds.flatMap((serverId) => {
-        const planet = planetOf.get(serverId);
-        if (!planet) return [];
-        const startY = round(planet.y + planet.r);
-        const middle = round((startY + y) / 2);
-        return [
-          {
-            serverId,
-            path: `M${x} ${y} C${x} ${middle} ${planet.x} ${middle} ${planet.x} ${startY}`,
-          },
-        ];
-      }),
-    };
-  });
+  return tethers;
+}
+
+// Extra disks hug their planet as short arcs, at most three per planet.
+function diskArcsOf(
+  input: OrbitInput,
+  centers: Map<string, { x: number; y: number; r: number }>,
+): DiskArc[] {
+  const arcs: DiskArc[] = [];
+  const byServer = new Map<string, OrbitInput["volumes"][number][]>();
+  for (const volume of input.volumes) {
+    if (!volume.serverId) continue;
+    byServer.set(volume.serverId, [
+      ...(byServer.get(volume.serverId) ?? []),
+      volume,
+    ]);
+  }
+  for (const [serverId, volumes] of byServer) {
+    const center = centers.get(serverId);
+    if (!center) continue;
+    const radius = center.r + 4;
+    let angle = Math.PI * 0.62;
+    for (const volume of [...volumes]
+      .sort((a, b) => b.sizeGb - a.sizeGb || a.id.localeCompare(b.id))
+      .slice(0, VISIBLE_DISKS)) {
+      const span = diskSpan(volume.sizeGb);
+      const start = {
+        x: center.x + Math.cos(angle) * radius,
+        y: center.y + Math.sin(angle) * radius,
+      };
+      const endAngle = angle + span;
+      const end = {
+        x: center.x + Math.cos(endAngle) * radius,
+        y: center.y + Math.sin(endAngle) * radius,
+      };
+      arcs.push({
+        id: volume.id,
+        serverId,
+        path: `M${round(start.x)} ${round(start.y)} A${radius} ${radius} 0 0 1 ${round(end.x)} ${round(end.y)}`,
+      });
+      angle = endAngle + DISK_GAP;
+    }
+  }
+  return arcs.sort((a, b) => a.id.localeCompare(b.id));
 }

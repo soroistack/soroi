@@ -1,5 +1,5 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Database, Plus, Truck } from "lucide-react";
 import { formatMb } from "~/features/app-databases/app-databases";
@@ -32,11 +32,10 @@ interface ServerAppsCardProps {
 // The apps that share this server, their load, and plain advice on when to grow.
 export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
   const trpc = useTRPC();
-  const summary = useQuery(
+  const { data } = useSuspenseQuery(
     trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
   );
-  const data = summary.data;
-  if (!data || (!data.appServer && data.apps.length === 0)) return null;
+  if (!data.appServer && data.apps.length === 0) return null;
 
   const advice = data.appServer
     ? data.advice.map((entry) => adviceView(entry, data.apps))

@@ -1,5 +1,5 @@
 import type { ServerListRow } from "~/features/servers/server-outputs";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
@@ -105,7 +105,7 @@ const columns = column.columns([
 export function ServerList() {
   const trpc = useTRPC();
   const { data: list } = useSuspenseQuery(trpc.servers.list.queryOptions());
-  const apps = useQuery(trpc.apps.list.queryOptions()).data ?? [];
+  const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
   const servers = list.map((server) => ({
     ...server,
     appCount: apps.filter((app) => app.server?.id === server.id).length,

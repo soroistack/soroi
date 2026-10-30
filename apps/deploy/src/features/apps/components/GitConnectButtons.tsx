@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { GitBranch } from "lucide-react";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
@@ -21,7 +21,7 @@ export function GitConnectButtons({
   variant = "secondary",
 }: GitConnectButtonsProps) {
   const trpc = useTRPC();
-  const { data } = useQuery(trpc.apps.git.providers.queryOptions());
+  const { data } = useSuspenseQuery(trpc.apps.git.providers.queryOptions());
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -29,9 +29,9 @@ export function GitConnectButtons({
         const name = PROVIDER_NAMES[provider];
         const href =
           provider === "github"
-            ? data?.github.installUrl
-            : data?.gitlab.authorizeUrl;
-        const configured = data ? data[provider].configured : true;
+            ? data.github.installUrl
+            : data.gitlab.authorizeUrl;
+        const configured = data[provider].configured;
         if (!configured) {
           return (
             <span

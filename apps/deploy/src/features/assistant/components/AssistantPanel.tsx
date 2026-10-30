@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SquarePen, X } from "lucide-react";
+import { prefetchAssistant } from "~/features/assistant/assistant-prefetch";
 import {
   setAssistantOpen,
   takePendingPrompt,
@@ -22,9 +23,11 @@ import { Spinner } from "~/ui/Spinner";
 
 export function AssistantPanel() {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const { open, pendingPrompt } = useAssistantPanel();
   const chat = useAssistantChat();
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // client-query: the panel is closed at load. Its button and ⌘J prefetch the status.
   const { data: status } = useQuery({
     ...trpc.assistant.status.queryOptions(),
     enabled: open,
@@ -32,18 +35,22 @@ export function AssistantPanel() {
   const configured = status?.configured ?? false;
   const { send } = chat;
 
+  // effect: ⌘J works on every page, so it listens on window. No React event covers that.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() === "j" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
+        prefetchAssistant(queryClient, trpc);
         toggleAssistant();
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [queryClient, trpc]);
 
-  // A question from ⌘K waits until the status says the assistant can answer.
+  // effect: a question from ⌘K waits in a store outside React. It goes out once the panel is
+  // open, the status says the assistant can answer and no reply streams. These settle at
+  // different times, so no single event handler sees all three.
   useEffect(() => {
     if (!open || !configured || chat.streaming || pendingPrompt === null)
       return;

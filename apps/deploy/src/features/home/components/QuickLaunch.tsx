@@ -14,6 +14,8 @@ import { Select } from "~/ui/Select";
 // Four one-step cards with defaults and the price shown before the click, then recent deploys.
 export function QuickLaunch() {
   const trpc = useTRPC();
+  // client-query: Hetzner prices may be unavailable. The loader prefetches them; without them
+  // the cards make way for a notice instead of an error page.
   const options = useQuery(trpc.projects.launchOptions.queryOptions());
   const [locationCode, setLocation] = useNearestLocation();
 

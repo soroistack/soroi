@@ -1,19 +1,31 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import type { KeyboardEvent } from "react";
+import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus, Sparkles } from "lucide-react";
-import { motion } from "motion/react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { setCommandPaletteOpen } from "~/features/command-palette/command-palette-store";
+import { prefetchPaletteLists } from "~/features/command-palette/palette-prefetch";
+import { OrbitFocusPanel } from "~/features/home/components/OrbitFocusPanel";
 import { OrbitMap } from "~/features/home/components/OrbitMap";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { Kbd } from "~/ui/Kbd";
-import { duration, ease } from "~/ui/motion-presets";
 import { NumberTicker } from "~/ui/NumberTicker";
 
-// A short welcome next to the orbit map of the user's stack. The quick-launch cards below do the work.
-export function HomeHero() {
+// The visible copy of a map target. Both drawings are in the page; CSS hides one.
+function visibleTarget(id: string) {
+  return [
+    ...document.querySelectorAll<SVGGElement>(`[data-orbit-target="${id}"]`),
+  ].find((node) => node.checkVisibility());
+}
+
+// A short welcome above the orbit map of the user's stack and its detail card.
+export function HomeHero({ selection }: { selection: OrbitSelection }) {
   const trpc = useTRPC();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
   useLiveApps();
   const servers = stack.servers.length;
@@ -27,32 +39,46 @@ export function HomeHero() {
     : servers === 1
       ? "server"
       : "servers";
+  const empty = servers === 0 && stack.databases.length === 0;
+
+  const select = (next: OrbitSelection) =>
+    void navigate({
+      to: "/",
+      search: (prev) => ({ ...prev, focus: next.focus, app: next.app }),
+      resetScroll: false,
+    });
+  // Closing returns the keyboard to the planet that opened the card.
+  const close = () => {
+    const opener = selection.focus;
+    select({});
+    if (opener) visibleTarget(opener)?.focus();
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && selection.focus) {
+      event.stopPropagation();
+      close();
+    }
+  };
 
   return (
-    <section
-      aria-labelledby="home-heading"
-      className="grid items-center gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: duration.slow, ease: ease.out }}
-        className="flex flex-col gap-5"
-      >
-        <h1
-          id="home-heading"
-          className="font-display text-fg text-[1.625rem] leading-[1.1] font-medium tracking-tight sm:text-[2.25rem]"
-        >
-          <NumberTicker value={count} className="font-display text-ion" />{" "}
-          {noun} in orbit
-        </h1>
-        <p className="text-fg-muted max-w-[52ch] text-base">
-          {showApps
-            ? `On ${servers} ${servers === 1 ? "server" : "servers"}. Push to deploy, or add what you need in one step.`
-            : servers === 0
-              ? "Launch a server, a database, a domain or storage in one step. Orbit picks sensible defaults and shows the price first."
-              : "Put your apps on it: many small apps share one server. Or set up a whole project with one price and one approval."}
-        </p>
+    <section aria-labelledby="home-heading" className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 max-lg:order-2">
+        <div className="flex max-w-[60ch] flex-col gap-2">
+          <h1
+            id="home-heading"
+            className="font-display text-fg text-[1.625rem] leading-[1.1] font-medium tracking-tight sm:text-[2.25rem]"
+          >
+            <NumberTicker value={count} className="font-display text-ion" />{" "}
+            {noun} in orbit
+          </h1>
+          <p className="text-fg-muted text-base">
+            {showApps
+              ? `On ${servers} ${servers === 1 ? "server" : "servers"}. Push to deploy, or add what you need in one step.`
+              : servers === 0
+                ? "Launch a server, a database, a domain or storage in one step. Orbit picks sensible defaults and shows the price first."
+                : "Put your apps on it: many small apps share one server. Or set up a whole project with one price and one approval."}
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           {servers > 0 ? (
             <Link
@@ -74,6 +100,7 @@ export function HomeHero() {
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
+            {...prefetchOnIntent(() => prefetchPaletteLists(queryClient, trpc))}
             className={buttonVariants({ variant: "ghost", size: "lg" })}
           >
             Jump anywhere
@@ -83,10 +110,25 @@ export function HomeHero() {
             </span>
           </button>
         </div>
-      </motion.div>
-      <div className="relative order-first min-h-48 w-full md:order-none">
-        <OrbitMap stack={stack} />
       </div>
+      {empty ? (
+        <div className="max-lg:order-1">
+          <OrbitMap stack={stack} selection={selection} onSelect={select} />
+        </div>
+      ) : (
+        <div
+          className="grid items-start gap-4 max-lg:order-1 lg:grid-cols-[minmax(0,1fr)_22rem]"
+          onKeyDown={onKeyDown}
+        >
+          <OrbitMap stack={stack} selection={selection} onSelect={select} />
+          <OrbitFocusPanel
+            stack={stack}
+            selection={selection}
+            onSelect={select}
+            onClose={close}
+          />
+        </div>
+      )}
     </section>
   );
 }

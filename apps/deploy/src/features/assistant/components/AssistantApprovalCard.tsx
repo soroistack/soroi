@@ -17,6 +17,8 @@ const NO_AGENT_NAMES: Record<string, string> = {};
 // The plan the assistant made, with the person's Approve and Reject buttons. The model never approves.
 export function AssistantApprovalCard({ planId }: { planId: string }) {
   const trpc = useTRPC();
+  // client-query: the plan arrives inside a streamed reply, so it is client-only live data.
+  // The skeleton keeps the card's size until it loads.
   const { data: plan, isError } = useQuery(
     trpc.operations.get.queryOptions({ planId }),
   );

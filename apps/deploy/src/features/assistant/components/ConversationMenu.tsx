@@ -23,6 +23,8 @@ export function ConversationMenu({
 }: ConversationMenuProps) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  // client-query: the menu sits in the assistant panel, which is closed at load. Its button
+  // and ⌘J prefetch the list.
   const { data: conversations = [] } = useQuery(
     trpc.assistant.conversations.queryOptions(),
   );

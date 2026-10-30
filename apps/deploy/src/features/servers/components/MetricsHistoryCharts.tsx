@@ -1,5 +1,5 @@
 import type { MetricWindow } from "~/features/servers/servers";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   formatBytesPerSecond,
   formatPercent,
@@ -12,20 +12,20 @@ interface MetricsHistoryChartsProps {
   range: MetricWindow;
 }
 
-// Metrics are client-only live data, so they load after the page and show a shimmer meanwhile.
+// The server page's loader fetches the default window. Other windows load when picked.
 export function MetricsHistoryCharts({
   serverId,
   range,
 }: MetricsHistoryChartsProps) {
   const trpc = useTRPC();
-  const cpu = useQuery(
+  const cpu = useSuspenseQuery(
     trpc.servers.metrics.queryOptions({
       id: serverId,
       type: "cpu",
       window: range,
     }),
   );
-  const network = useQuery(
+  const network = useSuspenseQuery(
     trpc.servers.metrics.queryOptions({
       id: serverId,
       type: "network",
@@ -36,12 +36,12 @@ export function MetricsHistoryCharts({
     data: typeof cpu.data,
     key: string,
   ): { t: number; v: number }[] =>
-    data?.series.find((series) => series.key === key)?.points ?? [];
+    data.series.find((series) => series.key === key)?.points ?? [];
   const cpuPoints = points(cpu.data, "cpu");
   const inPoints = points(network.data, "netIn");
   const outPoints = points(network.data, "netOut");
 
-  if (cpu.error ?? network.error) {
+  if (cpu.data.unavailable || network.data.unavailable) {
     return (
       <p className="text-danger text-sm" role="alert">
         Metrics are unavailable right now. Try again in a minute.

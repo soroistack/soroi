@@ -305,44 +305,81 @@
   will-change: transform;
 }
 
-/* Children of a Reveal fade and rise in turn. Reveal hides only what starts below the fold. */
+/* Home orbit map. Each ring of moons turns as one group around its planet. A label inside a
+   ring turns back at the same speed, so it stays upright. Hover or focus on a system holds it
+   still, so its moons are easy to hit. */
+@utility orbit-ring {
+  animation: orbit-spin var(--spin, 60s) linear infinite;
+  transform-box: view-box;
+
+  [data-orbit-system]:hover &,
+  [data-orbit-system]:focus-within & {
+    animation-play-state: paused;
+  }
+}
+
+@utility orbit-upright {
+  animation: orbit-spin var(--spin, 60s) linear infinite reverse;
+  transform-box: view-box;
+  transform-origin: 0 0;
+
+  [data-orbit-system]:hover &,
+  [data-orbit-system]:focus-within & {
+    animation-play-state: paused;
+  }
+}
+
+/* Children of a Reveal fade and rise in turn as the block scrolls into view. The scroll
+   drives the animation, so no script runs and the server render is the final layout.
+   Browsers without scroll-driven animations, and reduced motion, show everything at once. */
 @utility reveal {
-  & > * {
-    transition:
-      opacity 400ms var(--ease-out-expo),
-      transform 400ms var(--ease-out-expo);
-  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      & > * {
+        animation: reveal-in linear both;
+        animation-timeline: view();
+        animation-range: entry 5% entry calc(45% + var(--reveal-step, 0%));
+      }
 
-  & > :nth-child(2) {
-    transition-delay: 50ms;
+      & > :nth-child(2) {
+        --reveal-step: 6%;
+      }
+      & > :nth-child(3) {
+        --reveal-step: 12%;
+      }
+      & > :nth-child(4) {
+        --reveal-step: 18%;
+      }
+      & > :nth-child(n + 5) {
+        --reveal-step: 24%;
+      }
+    }
   }
-  & > :nth-child(3) {
-    transition-delay: 100ms;
-  }
-  & > :nth-child(4) {
-    transition-delay: 150ms;
-  }
-  & > :nth-child(5) {
-    transition-delay: 200ms;
-  }
-  & > :nth-child(n + 6) {
-    transition-delay: 250ms;
-  }
+}
 
-  &[data-reveal="hidden"] > * {
+/* Meter fills grow from the left as they scroll into view. */
+@utility meter-fill {
+  transform-origin: left;
+  transform: scaleX(var(--fill, 1));
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: meter-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover calc(40% + var(--i, 0) * 3%);
+    }
+  }
+}
+
+@keyframes reveal-in {
+  from {
     opacity: 0;
     transform: translateY(14px);
   }
 }
 
-/* Meter fills grow from the left when their Reveal shows. */
-@utility meter-fill {
-  transform-origin: left;
-  transform: scaleX(var(--fill, 1));
-  transition: transform 700ms var(--ease-out-expo);
-  transition-delay: calc(200ms + var(--i, 0) * 50ms);
-
-  [data-reveal="hidden"] & {
+@keyframes meter-grow {
+  from {
     transform: scaleX(0);
   }
 }
@@ -350,6 +387,13 @@
 @keyframes star-twinkle {
   50% {
     opacity: 0.35;
+  }
+}
+
+/* The orbit map's detail card rises as a bottom sheet on small screens. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
   }
 }
 

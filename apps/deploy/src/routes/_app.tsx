@@ -9,10 +9,16 @@ export const Route = createFileRoute("/_app")({
       ? getViewer()
       : requireUser({ data: { redirect: location.href } }),
   loader: async ({ context }) => {
-    if (!context.user) return;
-    await context.queryClient.ensureQueryData(
-      context.trpc.workspaces.me.queryOptions(),
-    );
+    // "2 min ago" labels render from this time on the server and in hydration (useNow).
+    const renderedAt = Date.now();
+    if (!context.user) return { renderedAt };
+    const { queryClient, trpc } = context;
+    await Promise.all([
+      queryClient.ensureQueryData(trpc.workspaces.me.queryOptions()),
+      // The approvals count in the sidebar. It refetches on an interval after load.
+      queryClient.ensureQueryData(trpc.operations.listPending.queryOptions()),
+    ]);
+    return { renderedAt };
   },
   component: Outlet,
 });

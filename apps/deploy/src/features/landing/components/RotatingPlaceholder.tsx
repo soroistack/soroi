@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { EXAMPLE_PROMPTS } from "~/features/landing/launch-prompt";
 import { duration, ease } from "~/ui/motion-presets";
@@ -16,18 +16,21 @@ export function RotatingPlaceholder({
 }) {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const shown = useRef(0);
 
+  // effect: an interval turns the examples while `active`. Each turn tells the form, which
+  // starts with the first example.
   useEffect(() => {
     if (!active || reduceMotion) return;
-    const timer = window.setInterval(
-      () => setIndex((current) => (current + 1) % EXAMPLE_PROMPTS.length),
-      ROTATE_MS,
-    );
+    const timer = window.setInterval(() => {
+      shown.current = (shown.current + 1) % EXAMPLE_PROMPTS.length;
+      setIndex(shown.current);
+      onChange(EXAMPLE_PROMPTS[shown.current] ?? EXAMPLE_PROMPTS[0]);
+    }, ROTATE_MS);
     return () => window.clearInterval(timer);
-  }, [active, reduceMotion]);
+  }, [active, reduceMotion, onChange]);
 
   const example = EXAMPLE_PROMPTS[index] ?? EXAMPLE_PROMPTS[0];
-  useEffect(() => onChange(example), [example, onChange]);
 
   return (
     <span

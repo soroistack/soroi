@@ -18,6 +18,7 @@ import { LOCATIONS } from "~/features/locations/locations";
 import { resourceNameSchema } from "~/features/networks/networks";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -38,6 +39,8 @@ export function CreateLoadBalancerDialog() {
   const [algorithm, setAlgorithm] = useState<Algorithm>("round_robin");
   const [networkId, setNetworkId] = useState(NO_NETWORK);
   const [error, setError] = useState<string | null>(null);
+  // client-query: dialog data. The trigger prefetches it on intent, so the dialog opens
+  // filled. It loads here only when the click comes first.
   const prices = useQuery({
     ...trpc.loadBalancers.prices.queryOptions(),
     enabled: open,
@@ -99,7 +102,15 @@ export function CreateLoadBalancerDialog() {
           }
         }}
         trigger={
-          <Button variant="primary">
+          <Button
+            variant="primary"
+            {...prefetchOnIntent(() => {
+              void queryClient.prefetchQuery(
+                trpc.loadBalancers.prices.queryOptions(),
+              );
+              void queryClient.prefetchQuery(trpc.networks.list.queryOptions());
+            })}
+          >
             <Plus />
             Create load balancer
           </Button>

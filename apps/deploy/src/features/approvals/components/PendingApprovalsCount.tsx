@@ -1,17 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { PENDING_REFETCH_MS } from "~/features/approvals/approvals";
 import { useTRPC } from "~/platform/trpc-client";
 
 // Live count next to the Approvals nav item. Renders nothing when no plan waits.
 export function PendingApprovalsCount() {
   const trpc = useTRPC();
-  const { data: plans } = useQuery(
+  // The `_app` loader fetched the list. After load it refreshes on an interval.
+  const { data: plans } = useSuspenseQuery(
     trpc.operations.listPending.queryOptions(undefined, {
       refetchInterval: PENDING_REFETCH_MS,
-      retry: false,
     }),
   );
-  const count = plans?.length ?? 0;
+  const count = plans.length;
   if (count === 0) return null;
 
   return (

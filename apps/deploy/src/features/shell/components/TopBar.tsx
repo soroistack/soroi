@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronsUpDown } from "lucide-react";
 import { AssistantButton } from "~/features/assistant/components/AssistantButton";
 import { CommandButton } from "~/features/shell/components/CommandButton";
@@ -9,8 +9,8 @@ import { useTRPC } from "~/platform/trpc-client";
 
 export function TopBar() {
   const trpc = useTRPC();
-  const { data } = useQuery(trpc.workspaces.me.queryOptions());
-  const workspaceName = data?.current.name ?? "Workspace";
+  const { data } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
+  const workspaceName = data.current.name;
 
   return (
     <header className="border-line bg-canvas/70 sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-xl sm:px-6 lg:px-8">

@@ -22,7 +22,7 @@ interface ResourceCommandsProps {
   onLogs: (app: { id: string }, deploymentId: string) => void;
 }
 
-// Per-resource commands. The lists load when the palette opens, so closed palettes cost nothing.
+// Per-resource commands for the open palette.
 export function ResourceCommands({
   groupClassName,
   onOpen,
@@ -31,6 +31,8 @@ export function ResourceCommands({
   onLogs,
 }: ResourceCommandsProps) {
   const trpc = useTRPC();
+  // client-query: the palette opens anywhere, and these lists are not page data. Its triggers
+  // prefetch them (prefetchPaletteLists); a closed palette costs nothing.
   const apps = useQuery(trpc.apps.list.queryOptions()).data ?? [];
   const servers = useQuery(trpc.servers.list.queryOptions()).data ?? [];
   const networks = useQuery(trpc.networks.list.queryOptions()).data ?? [];

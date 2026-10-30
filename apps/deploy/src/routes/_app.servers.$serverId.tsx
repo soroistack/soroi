@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { ServerDetail } from "~/features/servers/components/ServerDetail";
+import { DEFAULT_METRIC_WINDOW } from "~/features/servers/servers";
 
 export const Route = createFileRoute("/_app/servers/$serverId")({
   head: () => ({ meta: [{ title: "Server · Orbit" }] }),
@@ -9,9 +10,23 @@ export const Route = createFileRoute("/_app/servers/$serverId")({
     plan: z.uuid().optional().catch(undefined),
   }),
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(
-      context.trpc.servers.get.queryOptions({ id: params.serverId }),
-    );
+    const { queryClient, trpc } = context;
+    const id = params.serverId;
+    await Promise.all([
+      queryClient.ensureQueryData(trpc.servers.get.queryOptions({ id })),
+      queryClient.ensureQueryData(
+        trpc.apps.serverSummary.queryOptions({ serverId: id }),
+      ),
+      ...(["cpu", "network"] as const).map((type) =>
+        queryClient.ensureQueryData(
+          trpc.servers.metrics.queryOptions({
+            id,
+            type,
+            window: DEFAULT_METRIC_WINDOW,
+          }),
+        ),
+      ),
+    ]);
   },
   component: RouteComponent,
 });

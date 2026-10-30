@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
+import { normalizeDomain } from "~/features/dns/dns";
 import { prefilledLaunchForm } from "~/features/projects/components/launch-form";
 import { LaunchProject } from "~/features/projects/components/LaunchProject";
 import { PageHeader } from "~/ui/PageHeader";
@@ -11,9 +12,28 @@ export const Route = createFileRoute("/_app/launch")({
     database: z.boolean().optional().catch(undefined),
     domain: z.string().max(253).optional().catch(undefined),
   }),
+  loaderDeps: ({ search }) => ({ domain: search.domain }),
   head: () => ({ meta: [{ title: "Set up a project · Orbit" }] }),
-  loader: async ({ context }) => {
+  loader: async ({ context, deps }) => {
+    const domain = deps.domain ? normalizeDomain(deps.domain) : null;
     await Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.apps.git.connections.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.apps.git.providers.queryOptions(),
+      ),
+      // A prefilled domain shows whether it is free on first paint. The registrar may fail.
+      domain
+        ? context.queryClient
+            .ensureQueryData(
+              context.trpc.domains.search.queryOptions(
+                { query: domain },
+                { staleTime: 60_000 },
+              ),
+            )
+            .catch(() => undefined)
+        : null,
       context.queryClient.ensureQueryData(
         context.trpc.projects.launchOptions.queryOptions(),
       ),

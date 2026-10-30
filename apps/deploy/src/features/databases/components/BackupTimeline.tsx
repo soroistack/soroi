@@ -1,10 +1,9 @@
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent } from "react";
 import type {
   RecoverableWindow,
   TimelineBackup,
   TimelineSpan,
 } from "~/features/databases/backup-timeline";
-import { useRef } from "react";
 import { motion } from "motion/react";
 import {
   clampToWindow,
@@ -12,7 +11,6 @@ import {
   formatDay,
   formatMoment,
   fractionOf,
-  timeAtFraction,
 } from "~/features/databases/backup-timeline";
 import { cn } from "~/ui/class-names";
 import { duration, ease, staggerDelay } from "~/ui/motion-presets";
@@ -35,7 +33,8 @@ function percent(fraction: number) {
 }
 
 // The recoverable window as a bar. Full backups are tall ticks, differential ones short.
-// Drag, click or use the arrow keys to pick a moment.
+// Drag, click or use the arrow keys to pick a moment. An invisible native range input over the
+// bar turns pointer positions into times, so nothing here measures the page.
 export function BackupTimeline({
   backups,
   window,
@@ -44,33 +43,12 @@ export function BackupTimeline({
   onChange,
   activeLabel,
 }: BackupTimelineProps) {
-  const track = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
   const windowStart = fractionOf(Date.parse(window.earliest), span);
   const windowEnd = fractionOf(Date.parse(window.latest), span);
   const selected = fractionOf(value, span);
 
-  function timeAt(clientX: number) {
-    const rect = track.current?.getBoundingClientRect();
-    if (!rect || rect.width === 0) return value;
-    return clampToWindow(
-      timeAtFraction((clientX - rect.left) / rect.width, span),
-      window,
-    );
-  }
-
-  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    dragging.current = true;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.focus();
-    onChange(timeAt(event.clientX));
-  }
-
-  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (dragging.current) onChange(timeAt(event.clientX));
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+  // Arrow keys move an hour, with Shift a day. The input's own step is a minute.
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const step = event.shiftKey ? 24 * HOUR : HOUR;
     const moves: Record<string, number> = {
       ArrowLeft: value - step,
@@ -88,26 +66,7 @@ export function BackupTimeline({
 
   return (
     <div className="px-3 pt-8 pb-1">
-      <div
-        ref={track}
-        role="slider"
-        tabIndex={0}
-        aria-label="Point in time to restore"
-        aria-valuemin={Date.parse(window.earliest)}
-        aria-valuemax={Date.parse(window.latest)}
-        aria-valuenow={value}
-        aria-valuetext={formatMoment(value)}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={() => {
-          dragging.current = false;
-        }}
-        onPointerCancel={() => {
-          dragging.current = false;
-        }}
-        onKeyDown={onKeyDown}
-        className="focus-visible:outline-ion rounded-chip relative h-14 cursor-pointer touch-none outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-4"
-      >
+      <div className="has-focus-visible:outline-ion rounded-chip relative h-14 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-4">
         <div className="bg-raised absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full" />
         <motion.div
           aria-hidden
@@ -159,6 +118,20 @@ export function BackupTimeline({
             {formatMoment(value)}
           </div>
         </div>
+        <input
+          type="range"
+          aria-label="Point in time to restore"
+          aria-valuetext={formatMoment(value)}
+          min={span.start}
+          max={span.end}
+          step={60_000}
+          value={value}
+          onChange={(event) =>
+            onChange(clampToWindow(Number(event.target.value), window))
+          }
+          onKeyDown={onKeyDown}
+          className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0 [&::-moz-range-thumb]:w-px [&::-webkit-slider-thumb]:w-px [&::-webkit-slider-thumb]:appearance-none"
+        />
       </div>
       <div aria-hidden className="relative mt-1 h-5">
         {dayTicks(span).map((tick) => (

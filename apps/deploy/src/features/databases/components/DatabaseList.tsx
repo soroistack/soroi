@@ -4,10 +4,10 @@ import { Database } from "lucide-react";
 import { SharedPostgresList } from "~/features/app-databases/components/SharedPostgresList";
 import { formatCents } from "~/features/billing/format-money";
 import { CreateDatabaseDialog } from "~/features/databases/components/CreateDatabaseDialog";
+import { TimeAgo } from "~/features/databases/components/TimeAgo";
 import {
   databaseKindLabel,
   databaseStatusView,
-  timeAgo,
 } from "~/features/databases/database-status";
 import { findLocation } from "~/features/locations/locations";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
@@ -62,7 +62,7 @@ const columns = column.columns([
     cell: (info) => {
       const at = info.row.original.lastBackupAt;
       return at ? (
-        timeAgo(at, new Date())
+        <TimeAgo at={at} />
       ) : (
         <span className="text-fg-subtle">None yet</span>
       );

@@ -31,12 +31,15 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+// Closing the panel drops a draft the person did not send.
 export function setAssistantOpen(open: boolean) {
-  if (state.open !== open) update({ open });
+  if (state.open !== open) {
+    update(open ? { open } : { open, draftPrompt: null });
+  }
 }
 
 export function toggleAssistant() {
-  update({ open: !state.open });
+  setAssistantOpen(!state.open);
 }
 
 export function askAssistant(prompt: string) {

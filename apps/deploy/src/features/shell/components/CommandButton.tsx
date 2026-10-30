@@ -1,12 +1,19 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { setCommandPaletteOpen } from "~/features/command-palette/command-palette-store";
+import { prefetchPaletteLists } from "~/features/command-palette/palette-prefetch";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
+import { useTRPC } from "~/platform/trpc-client";
 import { Kbd } from "~/ui/Kbd";
 
 export function CommandButton() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
   return (
     <button
       type="button"
       onClick={() => setCommandPaletteOpen(true)}
+      {...prefetchOnIntent(() => prefetchPaletteLists(queryClient, trpc))}
       aria-label="Open command palette"
       aria-keyshortcuts="Meta+K Control+K"
       className="rounded-control border-line bg-raised/40 text-fg-subtle hover:border-ion/40 hover:bg-raised/70 hover:text-fg-muted flex h-9 cursor-pointer items-center gap-2.5 border pr-1.5 pl-3 text-sm transition-[border-color,color,background-color] duration-150 max-sm:size-9 max-sm:justify-center max-sm:p-0 sm:w-64"

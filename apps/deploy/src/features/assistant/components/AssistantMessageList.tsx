@@ -1,5 +1,4 @@
 import type { ChatItem } from "~/features/assistant/assistant";
-import { useEffect, useRef } from "react";
 import { CircleAlert } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { AssistantApprovalCard } from "~/features/assistant/components/AssistantApprovalCard";
@@ -46,41 +45,36 @@ export function AssistantMessageList({
   items,
   streaming,
 }: AssistantMessageListProps) {
-  const end = useRef<HTMLDivElement>(null);
   const last = items.at(-1);
-  const lastLength = last?.kind === "text" ? last.text.length : 0;
-
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [items.length, lastLength]);
-
+  // The reversed column scrolls from the end, so new text keeps the newest line in view.
   return (
-    <div
-      role="log"
-      aria-live="polite"
-      aria-busy={streaming}
-      className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-4"
-    >
-      <AnimatePresence initial={false}>
-        {items.map((item) => (
-          <motion.div
-            key={item.id}
-            variants={listItem}
-            initial="hidden"
-            animate="visible"
-            className="flex flex-col"
-          >
-            {renderItem(item)}
-          </motion.div>
-        ))}
-      </AnimatePresence>
-      {streaming && last?.kind !== "text" ? (
-        <p className="text-plasma flex items-center gap-2 text-xs">
-          <span className="bg-plasma status-breathe size-1.5 rounded-full" />
-          Thinking…
-        </p>
-      ) : null}
-      <div ref={end} />
+    <div className="flex flex-1 flex-col-reverse overflow-y-auto overscroll-contain">
+      <div
+        role="log"
+        aria-live="polite"
+        aria-busy={streaming}
+        className="flex flex-col gap-4 px-5 py-4"
+      >
+        <AnimatePresence initial={false}>
+          {items.map((item) => (
+            <motion.div
+              key={item.id}
+              variants={listItem}
+              initial="hidden"
+              animate="visible"
+              className="flex flex-col"
+            >
+              {renderItem(item)}
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {streaming && last?.kind !== "text" ? (
+          <p className="text-plasma flex items-center gap-2 text-xs">
+            <span className="bg-plasma status-breathe size-1.5 rounded-full" />
+            Thinking…
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

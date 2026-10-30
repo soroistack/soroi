@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck } from "lucide-react";
 import { createManagedCertificateInput } from "~/features/certificates/certificates";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -22,11 +23,14 @@ export function RequestCertificateDialog({
   onRequest,
 }: RequestCertificateDialogProps) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [domains, setDomains] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // client-query: dialog data. The trigger prefetches it on intent, so the dialog opens
+  // filled. It loads here only when the click comes first.
   const zones = useQuery({ ...trpc.dns.list.queryOptions(), enabled: open });
 
   async function submit() {
@@ -61,7 +65,12 @@ export function RequestCertificateDialog({
         }
       }}
       trigger={
-        <Button variant={variant}>
+        <Button
+          variant={variant}
+          {...prefetchOnIntent(
+            () => void queryClient.prefetchQuery(trpc.dns.list.queryOptions()),
+          )}
+        >
           <BadgeCheck />
           Request certificate
         </Button>

@@ -19,6 +19,8 @@ export function FileStorageConnectDialog({
   onClose,
 }: FileStorageConnectDialogProps) {
   const trpc = useTRPC();
+  // client-query: the box the person picked, or one just created. The row's button
+  // prefetches it on intent, so the dialog usually opens filled.
   const box = useQuery({
     ...trpc.storageBoxes.get.queryOptions({ storageBoxId: storageBoxId ?? "" }),
     enabled: storageBoxId !== null,

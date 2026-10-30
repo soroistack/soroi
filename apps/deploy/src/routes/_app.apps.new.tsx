@@ -38,6 +38,8 @@ function RouteComponent() {
   const { serverId, from } = Route.useSearch();
   const trpc = useTRPC();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
+  // client-query: the loader prefetched the app to copy. One that no longer exists leaves the
+  // form blank instead of failing the page.
   const source = useQuery({
     ...trpc.apps.get.queryOptions({ id: from ?? "" }),
     enabled: Boolean(from),

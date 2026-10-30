@@ -12,14 +12,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     select: (matches) =>
       matches.some((match) => match.staticData.shell === false),
   });
-  // A signed-out visitor at "/" sees the landing page, which has no shell.
-  const signedOut = useMatch({
+  // The shell needs the `_app` loader's data. A signed-out visitor at "/" sees the landing
+  // page, and a URL outside every route shows a bare "not found".
+  const signedIn = useMatch({
     from: "/_app",
     shouldThrow: false,
-    select: (match) => match.context.user === null,
+    select: (match) => match.context.user !== null,
   });
 
-  if (bare || signedOut) return <RouteTransition>{children}</RouteTransition>;
+  if (bare || !signedIn) return <RouteTransition>{children}</RouteTransition>;
 
   return (
     <div className="flex min-h-dvh">

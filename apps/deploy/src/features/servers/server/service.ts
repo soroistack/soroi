@@ -497,12 +497,15 @@ export async function getServerMetrics(
 ) {
   const row = await getResource(db, workspaceId, "server", input.id);
   if (!row) return null;
-  const series = await loadSeries(db, row, input, deps);
-  return {
-    window: input.window,
-    stepSeconds: metricRange(input.window, 0).stepSeconds,
-    series,
-  };
+  const stepSeconds = metricRange(input.window, 0).stepSeconds;
+  // The page renders these on the server. A failed Hetzner read shows a notice, not an error page.
+  try {
+    const series = await loadSeries(db, row, input, deps);
+    return { window: input.window, stepSeconds, series, unavailable: false };
+  } catch (error) {
+    console.error(`Metrics of server ${row.id} are unavailable`, error);
+    return { window: input.window, stepSeconds, series: [], unavailable: true };
+  }
 }
 
 // CPU and network load over a window, for agents.

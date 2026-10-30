@@ -11,6 +11,10 @@ export const Route = createFileRoute("/_app/databases/")({
       context.queryClient.ensureQueryData(
         context.trpc.appDatabases.list.queryOptions(),
       ),
+      // Sizes and prices for the create dialog. They come from Hetzner and may be unavailable.
+      context.queryClient
+        .ensureQueryData(context.trpc.databases.options.queryOptions())
+        .catch(() => undefined),
     ]);
   },
   component: RouteComponent,

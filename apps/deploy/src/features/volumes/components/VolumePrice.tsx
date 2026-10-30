@@ -12,6 +12,8 @@ interface VolumePriceProps {
 export function VolumePrice({ sizeGb, location }: VolumePriceProps) {
   const trpc = useTRPC();
   const input = quoteVolumeInput.safeParse({ sizeGb, location });
+  // client-query: the person types the size. The last price stays until the new one is in,
+  // so the line keeps its size.
   const quote = useQuery(
     trpc.volumes.quote.queryOptions(
       input.success ? input.data : { sizeGb: 10, location: "fsn1" },

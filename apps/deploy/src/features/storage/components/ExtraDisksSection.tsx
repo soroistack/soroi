@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { HardDrive } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
 import { findLocation } from "~/features/locations/locations";
 import { CreateDiskDialog } from "~/features/storage/components/CreateDiskDialog";
 import { DiskMountDialog } from "~/features/storage/components/DiskMountDialog";
+import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
@@ -12,6 +13,7 @@ import { EmptyState } from "~/ui/EmptyState";
 
 export function ExtraDisksSection() {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const { data: volumes } = useSuspenseQuery(trpc.volumes.list.queryOptions());
   const [shown, setShown] = useState<{ id: string; title: string } | null>(
     null,
@@ -74,6 +76,12 @@ export function ExtraDisksSection() {
                   size="sm"
                   variant="ghost"
                   onClick={() => setShown({ id: volume.id, title })}
+                  {...prefetchOnIntent(
+                    () =>
+                      void queryClient.prefetchQuery(
+                        trpc.volumes.get.queryOptions({ id: volume.id }),
+                      ),
+                  )}
                 >
                   How to use
                 </Button>

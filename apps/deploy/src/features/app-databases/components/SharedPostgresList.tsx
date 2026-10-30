@@ -2,7 +2,7 @@ import type { SharedPostgresRow } from "~/features/app-databases/server/service"
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { instanceView } from "~/features/app-databases/app-database-status";
 import { formatMb } from "~/features/app-databases/app-databases";
-import { timeAgo } from "~/features/databases/database-status";
+import { TimeAgo } from "~/features/databases/components/TimeAgo";
 import { findLocation } from "~/features/locations/locations";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { useTRPC } from "~/platform/trpc-client";
@@ -66,7 +66,7 @@ const columns = column.columns([
       const row = info.row.original;
       if (!row.backupsOn) return <span className="text-fg-subtle">Off</span>;
       return row.lastBackupAt ? (
-        timeAgo(row.lastBackupAt, new Date())
+        <TimeAgo at={row.lastBackupAt} />
       ) : (
         <span className="text-fg-subtle">None yet</span>
       );

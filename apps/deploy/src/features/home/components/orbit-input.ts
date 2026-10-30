@@ -4,7 +4,6 @@ import type {
   MoonState,
   OrbitInput,
 } from "~/features/home/components/orbit-map-layout";
-import type { DomainTone } from "~/features/home/components/orbit-map-outposts";
 import { isDeploymentActive } from "~/features/apps/components/app-status";
 
 type StackApp = StackOverview["apps"][number];
@@ -21,13 +20,6 @@ export function moonState(app: {
   return "idle";
 }
 
-// Active serves traffic. Pending waits for DNS records or nameservers.
-export function domainTone(status: string): DomainTone {
-  if (status === "active") return "active";
-  if (status === "error") return "error";
-  return "pending";
-}
-
 export function orbitInputOf(stack: StackOverview): OrbitInput {
   return {
     servers: stack.servers.map((server) => ({
@@ -37,6 +29,7 @@ export function orbitInputOf(stack: StackOverview): OrbitInput {
       memoryGb: server.serverType.memoryGb,
       cpuPercent: server.appServer?.cpuPercent ?? null,
       networks: server.networks,
+      sharedPostgres: server.sharedPostgres !== null,
     })),
     apps: stack.apps.map((app) => ({
       id: app.id,
@@ -46,6 +39,7 @@ export function orbitInputOf(stack: StackOverview): OrbitInput {
       memoryBytes: app.live?.memoryBytes ?? null,
       memoryLimitBytes: app.live?.memoryLimitBytes ?? null,
       state: moonState(app),
+      online: app.domains.some((domain) => domain.status === "active"),
     })),
     databases: stack.databases.map((database) => ({
       id: database.id,
@@ -53,37 +47,10 @@ export function orbitInputOf(stack: StackOverview): OrbitInput {
       status: database.status,
       networks: database.networks,
     })),
-    domains: [
-      ...stack.zones.map((zone) => ({
-        id: zone.id,
-        name: zone.name,
-        kind: "zone" as const,
-        tone: domainTone(zone.status),
-        appId: null,
-        serverIds: zone.serverIds,
-      })),
-      ...stack.apps.flatMap((app) =>
-        app.domains.map((domain) => ({
-          id: `app:${domain.domain}`,
-          name: domain.domain,
-          kind: "app" as const,
-          tone: domainTone(domain.status),
-          appId: app.id,
-          serverIds: [],
-        })),
-      ),
-    ],
     volumes: stack.volumes.map((volume) => ({
       id: volume.id,
-      name: volume.name,
       sizeGb: volume.sizeGb,
       serverId: volume.serverId,
-    })),
-    storage: stack.storageBoxes.map((box) => ({
-      id: box.id,
-      name: box.name,
-      usedBytes: box.usedBytes,
-      sizeBytes: box.sizeBytes,
     })),
   };
 }

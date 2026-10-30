@@ -105,6 +105,52 @@ export async function findSharedPostgresId(db: DbOrTx, appServerId: string) {
   return row?.id ?? null;
 }
 
+// Each shared Postgres with its database names, keyed by server, for the Home orbit map.
+// It reads no live numbers, because the map stream calls it every few seconds.
+export async function listSharedPostgresByServer(
+  db: DbOrTx,
+  workspaceId: string,
+) {
+  const [instances, databases] = await Promise.all([
+    db
+      .select({
+        id: AppPostgres.id,
+        serverId: AppPostgres.serverResourceId,
+        status: AppPostgres.status,
+      })
+      .from(AppPostgres)
+      .where(eq(AppPostgres.workspaceId, workspaceId)),
+    db
+      .select({
+        instanceId: AppDatabase.instanceId,
+        appId: AppDatabase.appId,
+        name: AppDatabase.name,
+      })
+      .from(AppDatabase)
+      .where(
+        and(
+          eq(AppDatabase.workspaceId, workspaceId),
+          ne(AppDatabase.status, "deleted"),
+        ),
+      )
+      .orderBy(AppDatabase.name),
+  ]);
+  return instances.flatMap((instance) =>
+    instance.serverId
+      ? [
+          {
+            id: instance.id,
+            serverId: instance.serverId,
+            status: instance.status,
+            databases: databases
+              .filter((row) => row.instanceId === instance.id)
+              .map((row) => ({ name: row.name, appId: row.appId })),
+          },
+        ]
+      : [],
+  );
+}
+
 // Every shared Postgres of the workspace, for the Databases page.
 export async function listSharedPostgres(db: DbOrTx, workspaceId: string) {
   const instances = await db

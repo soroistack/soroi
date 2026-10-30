@@ -1,5 +1,5 @@
 import type { DatabaseTab } from "~/features/databases/database-tabs";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useSubscription } from "@trpc/tanstack-react-query";
@@ -57,6 +57,15 @@ export function DatabaseDetail({
       { id: databaseId },
       {
         onData: (event) => {
+          // The agent moves the status on its own, e.g. from "Starting up" to "Running".
+          const shown = queryClient.getQueryData(
+            trpc.databases.get.queryKey({ id: databaseId }),
+          )?.status;
+          if (event.data.status !== shown) {
+            void queryClient.invalidateQueries({
+              queryKey: trpc.databases.pathKey(),
+            });
+          }
           const metrics = event.data.metrics;
           if (!metrics) return;
           const t = Date.parse(metrics.collectedAt);
@@ -71,15 +80,6 @@ export function DatabaseDetail({
       },
     ),
   );
-  const liveStatus = live.data?.data.status;
-
-  // The agent moves the status on its own, e.g. from "Starting up" to "Running".
-  useEffect(() => {
-    if (!liveStatus || liveStatus === database.status) return;
-    void queryClient.invalidateQueries({
-      queryKey: trpc.databases.pathKey(),
-    });
-  }, [liveStatus, database.status, queryClient, trpc]);
 
   const view = databaseStatusView(database.status);
   const city = findLocation(database.location)?.city ?? database.location;

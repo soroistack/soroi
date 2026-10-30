@@ -1,21 +1,35 @@
-import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatCents } from "~/features/billing/format-money";
 import { normalizeDomain } from "~/features/dns/dns";
-import { useTRPC } from "~/platform/trpc-client";
+import { trpcClient, useTRPC } from "~/platform/trpc-client";
+
+const PAUSE_MS = 600;
+
+// Waits for typing to pause. A new key drops the old query, and its abort signal ends the wait,
+// so only the name the person stopped at reaches the registrar.
+function pause(signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, PAUSE_MS);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(new Error("Replaced by a newer name", { cause: signal.reason }));
+    });
+  });
+}
 
 // One line under a domain input: free and its price, or why it cannot be bought.
+// The launch page's loader checks a prefilled name, so that line renders on the server.
 export function DomainAvailability({ domain }: { domain: string }) {
   const trpc = useTRPC();
-  // Checks after typing pauses. Each check counts against the registrar's rate limit.
-  const [settled, setSettled] = useState(domain);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(domain), 600);
-    return () => clearTimeout(timer);
-  }, [domain]);
-  const name = normalizeDomain(settled);
+  const name = normalizeDomain(domain);
+  // client-query: the person types the name. Each check counts against the registrar's
+  // rate limit, so it runs only after typing pauses.
   const search = useQuery({
-    ...trpc.domains.search.queryOptions({ query: name ?? "" }),
+    queryKey: trpc.domains.search.queryKey({ query: name ?? "" }),
+    queryFn: async ({ signal }) => {
+      await pause(signal);
+      return trpcClient.domains.search.query({ query: name ?? "" }, { signal });
+    },
     enabled: name !== null,
     staleTime: 60_000,
     retry: false,
@@ -35,14 +49,13 @@ export function DomainAvailability({ domain }: { domain: string }) {
             : result.status === "taken"
               ? "Taken. Pick another name, or use one you own."
               : "Orbit cannot sell this name right now.";
-  if (!text) return null;
   return (
     <p
       aria-live="polite"
       className={
         result?.status === "available"
-          ? "text-ion text-[0.8125rem]"
-          : "text-fg-muted text-[0.8125rem]"
+          ? "text-ion min-h-5 text-[0.8125rem]"
+          : "text-fg-muted min-h-5 text-[0.8125rem]"
       }
     >
       {text}

@@ -1,5 +1,5 @@
 import type { KeyboardEvent, RefObject } from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowUp, Square } from "lucide-react";
 import { MAX_PROMPT_LENGTH } from "~/features/assistant/assistant";
 import {
@@ -27,10 +27,9 @@ export function AssistantComposer({
   const [draft, setDraft] = useState(() => readDraftPrompt() ?? "");
   const canSend = !disabled && !streaming && draft.trim() !== "";
 
-  useEffect(() => clearDraftPrompt(), []);
-
   function submit() {
     if (!canSend) return;
+    clearDraftPrompt();
     onSend(draft);
     setDraft("");
   }

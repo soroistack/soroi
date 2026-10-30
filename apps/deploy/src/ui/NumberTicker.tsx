@@ -33,6 +33,7 @@ export function NumberTicker({
   });
   const display = useTransform(spring, (current) => format(current));
 
+  // effect: the spring is a motion value outside React. It follows each new value.
   useEffect(() => {
     if (reduceMotion === true) spring.jump(value);
     else spring.set(value);
