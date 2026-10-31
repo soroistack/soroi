@@ -74,7 +74,13 @@ export function createEncryption(keyEntries: string[]) {
     return !stored.startsWith(`${current.version}:`);
   }
 
-  return { encrypt, decrypt, needsReencryption };
+  return {
+    encrypt,
+    decrypt,
+    needsReencryption,
+    // Key versions that still decrypt but no longer encrypt. Re-encrypt their values, then remove them.
+    retiredVersions: keys.slice(1).map((key) => key.version),
+  };
 }
 
 export function generateToken(prefix: string) {

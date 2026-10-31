@@ -27,7 +27,8 @@
     "db:studio": "dotenv -- drizzle-kit studio",
     "auth:generate": "dotenv -- pnpm dlx @better-auth/cli@1.4.22 generate --config scripts/auth-cli.ts --output src/features/accounts/server/auth-schema.ts -y",
     "hetzner:types": "openapi-typescript https://docs.hetzner.cloud/cloud.spec.json -o src/providers/hetzner/generated/cloud.ts && openapi-typescript https://docs.hetzner.cloud/hetzner.spec.json -o src/providers/hetzner/generated/storage-box.ts",
-    "hetzner:fake": "tsx src/providers/hetzner/fake/serve.ts"
+    "hetzner:fake": "tsx src/providers/hetzner/fake/serve.ts",
+    "secrets:reencrypt": "dotenv -o -- tsx scripts/ops/reencrypt-secrets.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",
