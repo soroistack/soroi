@@ -115,6 +115,8 @@ export const DomainOrder = pgTable(
     // The registrar's ID of a transfer, and when the transfers job last asked about it.
     registrarTransferId: t.text(),
     transferCheckedAt: t.timestamp({ withTimezone: true }),
+    // When operators were told that the transfer is stuck. Set once per order.
+    transferStuckAlertedAt: t.timestamp({ withTimezone: true }),
     failureReason: t.text(),
     chargedAt: t.timestamp({ withTimezone: true }),
     completedAt: t.timestamp({ withTimezone: true }),

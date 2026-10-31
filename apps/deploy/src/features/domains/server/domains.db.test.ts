@@ -878,6 +878,36 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     );
   });
 
+  it("alerts operators once when a transfer stays pending too long", async () => {
+    const member = await buyer();
+    const domain = `takenslow${label()}.com`;
+    const { executed } = await startTransfer(member, domain);
+    if (!executed.ok) throw new Error(executed.message);
+    const { transfer } = need(modules);
+    const stuckSubject = `Orbit: the transfer of ${domain} is stuck`;
+    const stuckAlerts = () =>
+      emails.filter((email) => email.subject === stuckSubject);
+    // Order rows carry real timestamps, so the clock follows the wall clock here.
+    const saved = clock.now;
+    try {
+      clock.now = new Date(Date.now() + 9 * DAY_MS);
+      await transfer.pollTransfers(t.get().db, need(deps));
+      expect(stuckAlerts()).toHaveLength(0);
+
+      clock.now = new Date(Date.now() + 11 * DAY_MS);
+      await transfer.pollTransfers(t.get().db, need(deps));
+      await transfer.pollTransfers(t.get().db, need(deps));
+      expect(stuckAlerts()).toEqual([
+        expect.objectContaining({ to: "ops@orbit.test" }),
+      ]);
+    } finally {
+      clock.now = saved;
+    }
+    const [order] = await ordersOf(member.workspace.id);
+    expect(order?.status).toBe("transfer_pending");
+    expect(order?.transferStuckAlertedAt).not.toBeNull();
+  });
+
   it("refunds with a credit note when the old registrar refuses the transfer", async () => {
     const member = await buyer();
     const domain = `taken${label()}.com`;

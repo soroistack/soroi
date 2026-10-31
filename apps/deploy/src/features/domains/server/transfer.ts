@@ -51,7 +51,10 @@ import {
 } from "~/features/domains/server/service";
 import { tldOf } from "~/providers/registrar/capabilities";
 
-const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const YEAR_MS = 365 * DAY_MS;
+// gTLD transfers finish within 5 to 7 days. A transfer pending longer needs a person to look at it.
+export const TRANSFER_STUCK_AFTER_MS = 10 * DAY_MS;
 
 const FINAL_FAILURES = new Set([
   "failed_refunded",
@@ -448,6 +451,7 @@ export async function pollTransfers(db: DbOrTx, deps: DomainDeps) {
     state: TransferStatus["state"] | "error";
   }[] = [];
   for (const order of pending) {
+    let state: TransferStatus["state"] | "error";
     try {
       const registrar = requireRegistrar(registrars, order.registrar);
       const status = await registrar.getTransferStatus(
@@ -455,13 +459,54 @@ export async function pollTransfers(db: DbOrTx, deps: DomainDeps) {
         order.registrarTransferId,
       );
       await settleTransfer(db, order, status, deps, SYSTEM_AUDIT_ACTOR);
-      outcomes.push({ domain: order.domain, state: status.state });
+      state = status.state;
     } catch (error) {
       console.error(`Checking the transfer of ${order.domain} failed`, error);
-      outcomes.push({ domain: order.domain, state: "error" });
+      state = "error";
     }
+    if (state === "pending" || state === "error") {
+      await alertIfStuck(db, order, state, deps);
+    }
+    outcomes.push({ domain: order.domain, state });
   }
   return outcomes;
+}
+
+// Tells operators once when a transfer stays pending too long. The customer already paid,
+// so someone must check it at the registrar and finish or cancel it.
+async function alertIfStuck(
+  db: DbOrTx,
+  order: OrderRow,
+  state: "pending" | "error",
+  deps: DomainDeps,
+) {
+  const now = deps.now();
+  const startedAt = order.chargedAt ?? order.createdAt;
+  if (
+    order.transferStuckAlertedAt ||
+    now.getTime() - startedAt.getTime() < TRANSFER_STUCK_AFTER_MS
+  ) {
+    return;
+  }
+  const days = Math.floor((now.getTime() - startedAt.getTime()) / DAY_MS);
+  await updateOrder(db, order.id, { transferStuckAlertedAt: now });
+  await alertOperators(deps, {
+    subject: `Orbit: the transfer of ${order.domain} is stuck`,
+    text: [
+      `The transfer of ${order.domain} (order ${order.id}) at ${order.registrar} is pending after ${days} days.`,
+      state === "error"
+        ? "Orbit cannot read its status from the registrar."
+        : "The registrar still reports it as pending.",
+      "Check it at the registrar. If it cannot complete, cancel it there and refund the invoice with a credit note in the Stripe Dashboard.",
+    ].join("\n"),
+  });
+  await recordEvent(db, {
+    workspaceId: order.workspaceId,
+    actor: SYSTEM_AUDIT_ACTOR,
+    type: "domain.transfer_stuck",
+    subject: orderSubject(order),
+    details: { orderId: order.id, registrar: order.registrar, days, state },
+  });
 }
 
 // The registrar reported the transfer complete (Porkbun webhook). Null when no transfer waits.
