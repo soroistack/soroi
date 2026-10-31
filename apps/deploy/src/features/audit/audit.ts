@@ -32,6 +32,7 @@ export const AUDIT_EVENT_TYPES = [
   "billing.invoice_failed",
   "billing.quota_override_changed",
   "billing.unpaid_stage_changed",
+  "billing.business_details_changed",
   "agent.connected",
   "agent.disconnected",
   "database.available",

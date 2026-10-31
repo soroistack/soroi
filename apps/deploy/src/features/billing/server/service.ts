@@ -80,6 +80,7 @@ export {
   workspacesDueForPowerOff,
 } from "~/features/billing/server/unpaid-policy";
 export { getWorkspaceBilling } from "~/features/billing/server/workspace-billing";
+export { setBusinessDetails } from "~/features/billing/server/business-details";
 // One-off invoices, e.g. domain purchases. The domains feature calls these.
 export {
   chargeOneOffInvoice,
@@ -495,6 +496,11 @@ export async function getBillingOverview(
     })),
     quotas,
     invoices: invoiceRows(periods, oneOff),
+    businessDetails: {
+      companyName: billing.companyName,
+      vatId: billing.vatId,
+      vatIdStatus: billing.vatIdStatus,
+    },
   };
 }
 

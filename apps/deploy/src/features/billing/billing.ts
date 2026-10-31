@@ -131,6 +131,82 @@ export const setSpendLimitsInput = z.object({
   capCeilingCents: cents.max(MAX_CAP_CEILING_CENTS),
 });
 
+// Stripe's VIES check of an EU VAT ID. pending: VIES has not answered yet. unavailable: VIES is down.
+export const VAT_ID_STATUSES = [
+  "pending",
+  "verified",
+  "unverified",
+  "unavailable",
+] as const;
+
+export type VatIdStatus = (typeof VAT_ID_STATUSES)[number];
+
+// EU VAT prefixes. Greece uses EL. XI is Northern Ireland; Stripe accepts it as an EU VAT ID.
+export const EU_VAT_PREFIXES = [
+  "AT",
+  "BE",
+  "BG",
+  "CY",
+  "CZ",
+  "DE",
+  "DK",
+  "EE",
+  "EL",
+  "ES",
+  "FI",
+  "FR",
+  "HR",
+  "HU",
+  "IE",
+  "IT",
+  "LT",
+  "LU",
+  "LV",
+  "MT",
+  "NL",
+  "PL",
+  "PT",
+  "RO",
+  "SE",
+  "SI",
+  "SK",
+  "XI",
+] as const;
+
+const EU_VAT_ID = new RegExp(`^(${EU_VAT_PREFIXES.join("|")})[A-Z0-9]{2,13}$`);
+
+// Uppercase, without spaces, dots and dashes. People often type GR for Greece; VIES wants EL.
+export function normalizeVatId(value: string) {
+  const compact = value.toUpperCase().replace(/[\s.-]/g, "");
+  return compact.startsWith("GR") ? `EL${compact.slice(2)}` : compact;
+}
+
+export function isEuVatId(normalized: string) {
+  return EU_VAT_ID.test(normalized);
+}
+
+export const COMPANY_NAME_MAX = 200;
+
+// Empty text clears the value, so both outputs can be null.
+export const setBusinessDetailsInput = z.object({
+  companyName: z
+    .string()
+    .trim()
+    .max(COMPANY_NAME_MAX, `Use at most ${COMPANY_NAME_MAX} characters.`)
+    .transform((value) => value || null),
+  vatId: z
+    .string()
+    .max(40, "Enter a VAT ID like DE123456789.")
+    .transform(normalizeVatId)
+    .refine(
+      (value) => value === "" || isEuVatId(value),
+      "Enter an EU VAT ID with its country prefix, e.g. DE123456789.",
+    )
+    .transform((value) => value || null),
+});
+
+export type SetBusinessDetailsInput = z.input<typeof setBusinessDetailsInput>;
+
 // Server types whose name starts with "ccx" have dedicated vCPUs.
 export function isDedicatedCpuType(serverType: string) {
   return serverType.toLowerCase().startsWith("ccx");

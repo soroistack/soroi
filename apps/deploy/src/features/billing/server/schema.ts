@@ -9,6 +9,7 @@ import {
   PAYMENT_STATES,
   UNPAID_STAGES,
   USAGE_KINDS,
+  VAT_ID_STATUSES,
 } from "~/features/billing/billing";
 import { Workspace } from "~/features/workspaces/server/schema";
 
@@ -69,6 +70,11 @@ export const WorkspaceBilling = pgTable("workspace_billing", (t) => ({
   pastDueSince: t.timestamp({ withTimezone: true }),
   // The last stage the unpaid policy recorded. The policy job compares it to find stage changes.
   unpaidStage: t.text({ enum: UNPAID_STAGES }).notNull().default("none"),
+  // Business details for the invoice. Stripe Tax applies the reverse charge from the VAT ID.
+  companyName: t.text(),
+  vatId: t.text(),
+  // Null while the VAT ID is not on the Stripe customer yet.
+  vatIdStatus: t.text({ enum: VAT_ID_STATUSES }),
   createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   updatedAt: t
     .timestamp({ withTimezone: true })

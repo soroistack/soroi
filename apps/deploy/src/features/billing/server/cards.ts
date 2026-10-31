@@ -5,6 +5,7 @@ import type {
 } from "~/features/billing/server/stripe";
 import type { DbOrTx } from "~/platform/db";
 import { recordEvent } from "~/features/audit/server/service";
+import { pushStoredBusinessDetails } from "~/features/billing/server/business-details";
 import {
   getWorkspaceBilling,
   updateWorkspaceBilling,
@@ -34,7 +35,17 @@ async function ensureCustomer(
   email: string,
 ) {
   const billing = await getWorkspaceBilling(db, workspace.id);
-  if (billing.stripeCustomerId) return billing.stripeCustomerId;
+  if (billing.stripeCustomerId) {
+    // A VAT ID without a status never reached Stripe, e.g. after a failed push. Try again.
+    if (billing.vatId && !billing.vatIdStatus) {
+      await pushStoredBusinessDetails(db, gateway, {
+        workspace,
+        customerId: billing.stripeCustomerId,
+        billing,
+      });
+    }
+    return billing.stripeCustomerId;
+  }
   const customer = await gateway.createCustomer({
     workspaceId: workspace.id,
     name: workspace.name,
@@ -42,6 +53,11 @@ async function ensureCustomer(
   });
   await updateWorkspaceBilling(db, workspace.id, {
     stripeCustomerId: customer.id,
+  });
+  await pushStoredBusinessDetails(db, gateway, {
+    workspace,
+    customerId: customer.id,
+    billing,
   });
   return customer.id;
 }

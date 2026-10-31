@@ -23,6 +23,9 @@ function defaultsFor(workspaceId: string): WorkspaceBillingRow {
     paymentState: "ok",
     pastDueSince: null,
     unpaidStage: "none",
+    companyName: null,
+    vatId: null,
+    vatIdStatus: null,
     createdAt: now,
     updatedAt: now,
   };

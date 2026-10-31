@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { BusinessDetailsPanel } from "~/features/billing/components/BusinessDetailsPanel";
 import { CardPanel } from "~/features/billing/components/CardPanel";
 import { InvoiceTable } from "~/features/billing/components/InvoiceTable";
 import { PaymentProblemBanner } from "~/features/billing/components/PaymentProblemBanner";
@@ -27,7 +28,10 @@ function RouteComponent() {
       <PaymentProblemBanner />
       <SpendPanel />
       <div className="grid gap-8 lg:grid-cols-2">
-        <CardPanel />
+        <div className="flex flex-col gap-8">
+          <CardPanel />
+          <BusinessDetailsPanel />
+        </div>
         <QuotaPanel />
       </div>
       <UsageTable />

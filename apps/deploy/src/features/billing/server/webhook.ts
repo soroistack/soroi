@@ -5,6 +5,7 @@ import type {
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
 import { recordEvent } from "~/features/audit/server/service";
+import { recordVatIdCheck } from "~/features/billing/server/business-details";
 import { removeCard, saveCard } from "~/features/billing/server/cards";
 import {
   findBillingPeriod,
@@ -177,6 +178,16 @@ export async function handleBillingEvent(
           to: stage,
         });
       }
+      return;
+    }
+    case "vat_id_checked": {
+      const billing = await findBillingByCustomer(db, event.customerId);
+      if (!billing) return;
+      await recordVatIdCheck(db, {
+        billing,
+        vatId: event.vatId,
+        status: event.status,
+      });
       return;
     }
   }

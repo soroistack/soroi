@@ -1,6 +1,9 @@
 import type { StripeGateway } from "~/features/billing/server/stripe";
 import { TRPCError } from "@trpc/server";
-import { setSpendCapInput } from "~/features/billing/billing";
+import {
+  setBusinessDetailsInput,
+  setSpendCapInput,
+} from "~/features/billing/billing";
 import { formatCents } from "~/features/billing/format-money";
 import {
   activateTestCard,
@@ -11,6 +14,7 @@ import {
 import {
   getBillingOverview,
   sellingPrices,
+  setBusinessDetails,
   setSpendCap,
 } from "~/features/billing/server/service";
 import { stripeGatewayFromEnv } from "~/features/billing/server/stripe-gateway-from-env";
@@ -110,6 +114,21 @@ export function createBillingRouter(deps: {
           });
         }
         return { spendCapCents: result.billing.spendCapCents };
+      }),
+
+    setBusinessDetails: managerProcedure
+      .input(setBusinessDetailsInput)
+      .mutation(async ({ ctx, input }) => {
+        const result = await setBusinessDetails(ctx.db, deps.getGateway(), {
+          workspace: ctx.workspace,
+          companyName: input.companyName,
+          vatId: input.vatId,
+          actor: userActor(ctx.user),
+        });
+        if (!result.ok) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: result.message });
+        }
+        return { vatIdStatus: result.billing.vatIdStatus };
       }),
   });
 }

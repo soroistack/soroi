@@ -1,4 +1,6 @@
+import type { VatIdStatus } from "~/features/billing/billing";
 import Stripe from "stripe";
+import { VAT_ID_STATUSES } from "~/features/billing/billing";
 
 export interface CardDetails {
   paymentMethodId: string;
@@ -97,6 +99,19 @@ export interface ChargeGateway {
   }) => Promise<{ creditNoteId: string; refundedCents: number }>;
 }
 
+export interface BusinessDetailsRequest {
+  // The invoice name: the company name, or the workspace name when there is no company.
+  name: string;
+  // A normalized EU VAT ID, or null to remove it.
+  vatId: string | null;
+  // Used only when Stripe creates a tax ID.
+  idempotencyKey: string;
+}
+
+export type BusinessDetailsResult =
+  | { ok: true; verification: VatIdStatus | null }
+  | { ok: false; reason: "invalid_vat_id"; message: string };
+
 // The Stripe calls billing makes. Tests inject a fake.
 export interface StripeGateway extends ChargeGateway {
   createCustomer: (input: {
@@ -115,6 +130,11 @@ export interface StripeGateway extends ChargeGateway {
   ) => Promise<void>;
   // Creates, fills and finalizes an invoice that Stripe charges automatically.
   createInvoice: (request: InvoiceRequest) => Promise<CreatedInvoice>;
+  // Sets the invoice name and the one EU VAT ID. Stripe Tax applies the reverse charge from it.
+  setBusinessDetails: (
+    customerId: string,
+    request: BusinessDetailsRequest,
+  ) => Promise<BusinessDetailsResult>;
 }
 
 // Stripe sends either an ID or the expanded object.
@@ -183,6 +203,24 @@ export function toOneOffInvoice(invoice: Stripe.Invoice): OneOffInvoice {
         ? (intent?.last_payment_error?.message ?? "The card was declined.")
         : null,
   };
+}
+
+const INVALID_VAT_ID_MESSAGE =
+  "This VAT ID does not have the right format for its country. Check the number and the country prefix.";
+
+// Stripe may add statuses. Orbit shows an unknown one as "unavailable".
+function toVatIdStatus(
+  verification: Stripe.TaxId.Verification | null,
+): VatIdStatus {
+  const status = verification?.status;
+  return VAT_ID_STATUSES.find((known) => known === status) ?? "unavailable";
+}
+
+function isInvalidTaxIdError(error: unknown) {
+  return (
+    error instanceof Stripe.errors.StripeInvalidRequestError &&
+    (error.code === "tax_id_invalid" || error.param === "value")
+  );
 }
 
 const OFF_SESSION_AUTH_MESSAGE =
@@ -402,6 +440,39 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
         status: finalized.status,
       };
     },
+    setBusinessDetails: async (customerId, request) => {
+      const existing = (
+        await stripe.customers.listTaxIds(customerId, { limit: 100 })
+      ).data.filter((taxId) => taxId.type === "eu_vat");
+      let kept = existing.find((taxId) => taxId.value === request.vatId);
+      // The new ID is created before the old ones go, so a rejected ID keeps the old one.
+      if (request.vatId && !kept) {
+        try {
+          kept = await stripe.customers.createTaxId(
+            customerId,
+            { type: "eu_vat", value: request.vatId },
+            { idempotencyKey: request.idempotencyKey },
+          );
+        } catch (error) {
+          if (!isInvalidTaxIdError(error)) throw error;
+          return {
+            ok: false,
+            reason: "invalid_vat_id",
+            message: INVALID_VAT_ID_MESSAGE,
+          };
+        }
+      }
+      for (const taxId of existing) {
+        if (taxId.id !== kept?.id) {
+          await stripe.customers.deleteTaxId(customerId, taxId.id);
+        }
+      }
+      await stripe.customers.update(customerId, { name: request.name });
+      return {
+        ok: true,
+        verification: kept ? toVatIdStatus(kept.verification) : null,
+      };
+    },
   };
 }
 
@@ -428,6 +499,13 @@ export type BillingEvent =
       billingPeriodId: string | null;
       customerId: string | null;
       oneOff: boolean;
+    }
+  // VIES finished checking an EU VAT ID.
+  | {
+      type: "vat_id_checked";
+      customerId: string;
+      vatId: string;
+      status: VatIdStatus;
     };
 
 export function toBillingEvent(event: Stripe.Event): BillingEvent | null {
@@ -462,6 +540,19 @@ export function toBillingEvent(event: Stripe.Event): BillingEvent | null {
         billingPeriodId: invoice.metadata?.billingPeriodId ?? null,
         customerId: idOf(invoice.customer),
         oneOff: invoice.metadata?.orbitInvoice === "one_off",
+      };
+    }
+    case "customer.tax_id.updated": {
+      const taxId = event.data.object;
+      const customerId = idOf(taxId.customer);
+      if (taxId.type !== "eu_vat" || !customerId || !taxId.verification) {
+        return null;
+      }
+      return {
+        type: "vat_id_checked",
+        customerId,
+        vatId: taxId.value,
+        status: toVatIdStatus(taxId.verification),
       };
     }
     default:

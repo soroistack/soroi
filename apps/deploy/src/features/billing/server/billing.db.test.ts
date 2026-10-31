@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { StripeGateway } from "~/features/billing/server/stripe";
 import type { Actor } from "~/features/operations/operations";
 import type { Db } from "~/platform/db";
+import type { TRPCContext } from "~/platform/trpc";
 import { and, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
@@ -16,7 +17,10 @@ import {
   UsageInterval,
   WorkspaceBilling,
 } from "~/features/billing/server/schema";
-import { Workspace } from "~/features/workspaces/server/schema";
+import {
+  Workspace,
+  WorkspaceMember,
+} from "~/features/workspaces/server/schema";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -49,6 +53,9 @@ async function loadModules() {
     guards: await import("~/features/operations/server/guards"),
     registry: await import("~/features/operations/server/registry"),
     workspaces: await import("~/features/workspaces/server/service"),
+    cards: await import("~/features/billing/server/cards"),
+    router: await import("~/features/billing/server/router"),
+    trpc: await import("~/platform/trpc"),
   };
 }
 
@@ -56,7 +63,13 @@ type Modules = Awaited<ReturnType<typeof loadModules>>;
 
 function fakeGateway() {
   const invoices: Parameters<StripeGateway["createInvoice"]>[0][] = [];
+  const businessDetails: {
+    customerId: string;
+    name: string;
+    vatId: string | null;
+  }[] = [];
   let failNextInvoice = false;
+  let refuseNextVatId = false;
   const gateway: StripeGateway = {
     ...createFakeChargeGateway().gateway,
     createCustomer: ({ workspaceId }) =>
@@ -83,12 +96,31 @@ function fakeGateway() {
         status: "open",
       });
     },
+    setBusinessDetails: (customerId, { name, vatId }) => {
+      if (refuseNextVatId) {
+        refuseNextVatId = false;
+        return Promise.resolve({
+          ok: false,
+          reason: "invalid_vat_id",
+          message: "This VAT ID does not have the right format.",
+        });
+      }
+      businessDetails.push({ customerId, name, vatId });
+      return Promise.resolve({
+        ok: true,
+        verification: vatId ? "pending" : null,
+      });
+    },
   };
   return {
     gateway,
     invoices,
+    businessDetails,
     failNext: () => {
       failNextInvoice = true;
+    },
+    refuseNextVatId: () => {
+      refuseNextVatId = true;
     },
   };
 }
@@ -591,6 +623,163 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
       );
     expect(event?.changes).toEqual({
       spendCapCents: { from: 5000, to: 20_000 },
+    });
+  });
+
+  it("stores business details, sends them to Stripe with the new customer and takes the VIES answer", async () => {
+    const { workspace, userId } = await createMember();
+    const actor = { type: "user" as const, id: userId, label: null };
+    const fake = fakeGateway();
+    const saved = await m.service.setBusinessDetails(db, fake.gateway, {
+      workspace,
+      companyName: "Acme GmbH",
+      vatId: "DE123456789",
+      actor,
+    });
+    expect(saved).toMatchObject({
+      ok: true,
+      billing: { vatId: "DE123456789", vatIdStatus: null },
+    });
+    // No Stripe customer yet: nothing goes to Stripe.
+    expect(fake.businessDetails).toEqual([]);
+
+    await m.cards.startCardSetup(db, fake.gateway, {
+      workspace,
+      email: "billing@example.test",
+    });
+    expect(fake.businessDetails).toEqual([
+      {
+        customerId: `cus_${workspace.id}`,
+        name: "Acme GmbH",
+        vatId: "DE123456789",
+      },
+    ]);
+    const overview = await m.service.getBillingOverview(db, workspace.id);
+    expect(overview.businessDetails).toEqual({
+      companyName: "Acme GmbH",
+      vatId: "DE123456789",
+      vatIdStatus: "pending",
+    });
+
+    // A refused VAT ID changes nothing.
+    fake.refuseNextVatId();
+    expect(
+      await m.service.setBusinessDetails(db, fake.gateway, {
+        workspace,
+        companyName: "Acme GmbH",
+        vatId: "DE1",
+        actor,
+      }),
+    ).toMatchObject({ ok: false, reason: "invalid_vat_id" });
+    expect((await m.service.getWorkspaceBilling(db, workspace.id)).vatId).toBe(
+      "DE123456789",
+    );
+
+    // VIES answers for an older VAT ID are ignored.
+    const check = (vatId: string) =>
+      m.webhook.handleBillingEvent(
+        db,
+        {
+          type: "vat_id_checked",
+          customerId: `cus_${workspace.id}`,
+          vatId,
+          status: "verified",
+        },
+        { gateway: null },
+      );
+    await check("FR12345678901");
+    expect(
+      (await m.service.getWorkspaceBilling(db, workspace.id)).vatIdStatus,
+    ).toBe("pending");
+    await check("DE123456789");
+    expect(
+      (await m.service.getWorkspaceBilling(db, workspace.id)).vatIdStatus,
+    ).toBe("verified");
+
+    // Clearing both sends the workspace name and no VAT ID.
+    await m.service.setBusinessDetails(db, fake.gateway, {
+      workspace,
+      companyName: null,
+      vatId: null,
+      actor,
+    });
+    expect(fake.businessDetails.at(-1)).toEqual({
+      customerId: `cus_${workspace.id}`,
+      name: workspace.name,
+      vatId: null,
+    });
+
+    const events = await db
+      .select({ changes: AuditEvent.changes })
+      .from(AuditEvent)
+      .where(
+        and(
+          eq(AuditEvent.workspaceId, workspace.id),
+          eq(AuditEvent.type, "billing.business_details_changed"),
+        ),
+      )
+      .orderBy(AuditEvent.createdAt);
+    expect(events.map((event) => event.changes)).toEqual([
+      {
+        companyName: { from: null, to: "Acme GmbH" },
+        vatId: { from: null, to: "DE123456789" },
+      },
+      {
+        companyName: { from: "Acme GmbH", to: null },
+        vatId: { from: "DE123456789", to: null },
+      },
+    ]);
+  });
+
+  it("lets only owners and admins change business details", async () => {
+    const owner = await createMember();
+    const member = await createMember();
+    await db.insert(WorkspaceMember).values({
+      workspaceId: owner.workspace.id,
+      userId: member.userId,
+      role: "member",
+    });
+    const fake = fakeGateway();
+    const createCaller = m.trpc.createCallerFactory(
+      m.router.createBillingRouter({ getGateway: () => fake.gateway }),
+    );
+    const callerFor = (userId: string) => {
+      const headers = new Headers();
+      headers.set(m.trpc.WORKSPACE_HEADER, owner.workspace.id);
+      const session = {
+        user: {
+          id: userId,
+          name: "Billing test",
+          email: `${userId}@example.test`,
+          emailVerified: true,
+        },
+        session: { userId },
+      } as unknown as TRPCContext["session"];
+      return createCaller({ db, headers, session, connectionParams: null });
+    };
+
+    await expect(
+      callerFor(member.userId).setBusinessDetails({
+        companyName: "Takeover Ltd",
+        vatId: "",
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      callerFor(owner.userId).setBusinessDetails({
+        companyName: "",
+        vatId: "US123",
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(
+      await callerFor(owner.userId).setBusinessDetails({
+        companyName: " Acme OÜ ",
+        vatId: "ee 100 931 558",
+      }),
+    ).toEqual({ vatIdStatus: null });
+    expect((await callerFor(owner.userId).overview()).businessDetails).toEqual({
+      companyName: "Acme OÜ",
+      vatId: "EE100931558",
+      vatIdStatus: null,
     });
   });
 

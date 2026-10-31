@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { describe, expect, it } from "vitest";
 import {
+  createStripeGateway,
   toBillingEvent,
   toOneOffInvoice,
   verifyStripeEvent,
@@ -107,6 +108,31 @@ describe("stripe webhook", () => {
       }),
     ).toMatchObject({ type: "invoice_paid", invoiceId: "in_3", oneOff: true });
     expect(
+      await mapped("customer.tax_id.updated", {
+        id: "txi_1",
+        object: "tax_id",
+        type: "eu_vat",
+        value: "DE123456789",
+        customer: "cus_4",
+        verification: { status: "verified" },
+      }),
+    ).toEqual({
+      type: "vat_id_checked",
+      customerId: "cus_4",
+      vatId: "DE123456789",
+      status: "verified",
+    });
+    expect(
+      await mapped("customer.tax_id.updated", {
+        id: "txi_2",
+        object: "tax_id",
+        type: "us_ein",
+        value: "12-3456789",
+        customer: "cus_4",
+        verification: { status: "verified" },
+      }),
+    ).toBeNull();
+    expect(
       await mapped("customer.subscription.updated", {
         id: "sub_1",
         object: "subscription",
@@ -185,5 +211,109 @@ describe("one-off invoices", () => {
     expect(toOneOffInvoice(invoice({ status: "void" }, null)).status).toBe(
       "void",
     );
+  });
+});
+
+describe("business details", () => {
+  function fakeStripe(
+    existing: {
+      id: string;
+      type: string;
+      value: string;
+      verification?: { status: string };
+    }[],
+  ) {
+    const calls: string[] = [];
+    let rejectNext = false;
+    const customers = {
+      listTaxIds: () => Promise.resolve({ data: existing }),
+      createTaxId: (_customer: string, params: { value: string }) => {
+        calls.push(`create ${params.value}`);
+        if (rejectNext) {
+          return Promise.reject(
+            new Stripe.errors.StripeInvalidRequestError({
+              type: "invalid_request_error",
+              code: "tax_id_invalid",
+              param: "value",
+              message: "Invalid value for eu_vat (internal detail).",
+            }),
+          );
+        }
+        return Promise.resolve({
+          id: "txi_new",
+          type: "eu_vat",
+          value: params.value,
+          verification: { status: "pending" },
+        });
+      },
+      deleteTaxId: (_customer: string, id: string) => {
+        calls.push(`delete ${id}`);
+        return Promise.resolve({ id, deleted: true });
+      },
+      update: (_customer: string, params: { name: string }) => {
+        calls.push(`name ${params.name}`);
+        return Promise.resolve({});
+      },
+    };
+    return {
+      gateway: createStripeGateway({ customers } as unknown as Stripe),
+      calls,
+      rejectNext: () => {
+        rejectNext = true;
+      },
+    };
+  }
+
+  const old = { id: "txi_old", type: "eu_vat", value: "FR12345678901" };
+
+  it("creates the new VAT ID before it deletes the old one, then sets the name", async () => {
+    const stripe = fakeStripe([old]);
+    expect(
+      await stripe.gateway.setBusinessDetails("cus_1", {
+        name: "Acme GmbH",
+        vatId: "DE123456789",
+        idempotencyKey: "key-1",
+      }),
+    ).toEqual({ ok: true, verification: "pending" });
+    expect(stripe.calls).toEqual([
+      "create DE123456789",
+      "delete txi_old",
+      "name Acme GmbH",
+    ]);
+  });
+
+  it("keeps a VAT ID that is already there and removes it on null", async () => {
+    const same = fakeStripe([{ ...old, verification: { status: "verified" } }]);
+    expect(
+      await same.gateway.setBusinessDetails("cus_1", {
+        name: "Acme",
+        vatId: old.value,
+        idempotencyKey: "key-2",
+      }),
+    ).toEqual({ ok: true, verification: "verified" });
+    expect(same.calls).toEqual(["name Acme"]);
+
+    const cleared = fakeStripe([old]);
+    expect(
+      await cleared.gateway.setBusinessDetails("cus_1", {
+        name: "Workspace",
+        vatId: null,
+        idempotencyKey: "key-3",
+      }),
+    ).toEqual({ ok: true, verification: null });
+    expect(cleared.calls).toEqual(["delete txi_old", "name Workspace"]);
+  });
+
+  it("maps a refused format to a plain message and keeps the old VAT ID", async () => {
+    const stripe = fakeStripe([old]);
+    stripe.rejectNext();
+    const result = await stripe.gateway.setBusinessDetails("cus_1", {
+      name: "Acme",
+      vatId: "DE1",
+      idempotencyKey: "key-4",
+    });
+    expect(result).toMatchObject({ ok: false, reason: "invalid_vat_id" });
+    expect(JSON.stringify(result)).not.toContain("internal detail");
+    expect(stripe.calls).toEqual(["create DE1"]);
   });
 });
