@@ -90,6 +90,8 @@ src/
 
 - Encrypt Hetzner tokens, S3 credentials, database passwords and backup cipher passes with `secrets.encrypt` (`platform/secrets.ts`). Decrypt them only inside `providers/` and database engine code.
 - Hash tokens that only need comparing (MCP tokens, agent tokens) with `hashToken`. Show them once.
+  - The better-auth MCP plugin's OAuth access and refresh tokens are hashed by the adapter wrapper `withHashedOAuthTokens` (`accounts/server/hashed-oauth-tokens.ts`). Look them up with `hashToken(token)`, never the plain value.
+- Store ciphertext only in `text` or `jsonb` columns of a table with a single-column primary key. `pnpm secrets:reencrypt` (`platform/reencrypt-secrets.ts`) finds it there when a key is rotated. Rotation steps: `docs/deploy.md` section 11.
 - Never log, return or put a secret or token into an audit event or error message.
 - Every mutation that changes infrastructure or billing goes through the operations engine (plan → approve → execute). That engine records the audit event.
   - Define an operation with `defineOperation` in `features/<name>/server/operations.ts` and add it to `features/operations/server/registry.ts`.
@@ -131,6 +133,7 @@ src/
 - When the mirror sync marks resources gone, billing closes their usage (`closeUsageForGoneResources`).
 - Stripe is reached only through `StripeGateway` (`features/billing/server/stripe.ts`). Tests inject a fake and never call Stripe.
 - The test card exists only when `APP_ENV=development` and `STRIPE_SECRET_KEY` is empty. The server enforces this.
+- Business details (`setBusinessDetails`, `business-details.ts`): the company name and one EU VAT ID go on the Stripe customer as an `eu_vat` tax ID. Stripe Tax then applies the reverse charge itself; Orbit never sets tax rates. An Estonian (EE) VAT ID still gets Estonian VAT. Without a Stripe customer the values wait in `workspace_billing` and go to Stripe when the customer is created. `vatIdStatus` mirrors the VIES check (`customer.tax_id.updated` webhook).
 
 ## MCP
 

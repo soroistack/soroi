@@ -233,11 +233,13 @@ Optional: Settings → Environments → `production` → required reviewers, so 
 2. **Stripe Tax:** Settings → Tax. Origin address = the company address in Estonia. Add registrations: **Estonia** (VAT)
    and **EU One-Stop Shop (Union OSS)** once registered with EMTA, because Orbit sells to consumers in other EU
    countries. Default product tax code: _Electronically supplied services_ (`txcd_10000000`); ask the accountant whether
-   a more exact code fits hosting and domains. Prices exclude VAT; every invoice has `automatic_tax`. Orbit does not
-   collect VAT IDs yet, so business customers pay VAT too (no reverse charge).
+   a more exact code fits hosting and domains. Prices exclude VAT; every invoice has `automatic_tax`. Reverse charge
+   for EU business customers needs no extra Stripe setting: Stripe Tax with the Union OSS registration applies it to
+   customers with an EU VAT ID (Billing → Business details).
 3. **Webhook:** Developers → Webhooks → Add endpoint `https://orbit.kaarel.dev/api/stripe/webhook`, API version
    `2026-09-30.endive` (the version of the `stripe` package), events:
-   `setup_intent.succeeded`, `payment_method.detached`, `invoice.paid`, `invoice.payment_failed`.
+   `setup_intent.succeeded`, `payment_method.detached`, `invoice.paid`, `invoice.payment_failed`,
+   `customer.tax_id.updated`.
    Copy the signing secret to `STRIPE_WEBHOOK_SECRET`.
 4. **Keys:** a restricted key is safer than the secret key. If you use one (`rk_live_…`), give it write access to
    Customers, SetupIntents, PaymentMethods, Invoices, Invoice items, Credit notes, Refunds and PaymentIntents, read
@@ -390,10 +392,15 @@ https://orbit.kaarel.dev/admin/sign-in (no other page links to it).
 - New agent code reaches only servers created after the deploy. A server that was bootstrapping during a deploy that
   changed the agent fails its sha256 check: delete and recreate it.
 
+- Encryption key rotation:
+  1. Make a key: `openssl rand -base64 32`. Put it **first** in `ENCRYPTION_KEYS` with the next version, e.g.
+     `v2:<new>,v1:<old>`. New secrets now use `v2`; `v1` values still decrypt.
+  2. `pm2 restart orbit`, then as `orbit`: `cd ~/orbit && pnpm secrets:reencrypt`. It re-encrypts every `v1` value in all
+     text and jsonb columns and prints a count per column. Run it a second time; it must print no columns.
+  3. Remove `v1:<old>` from `ENCRYPTION_KEYS` and restart. Keep the old key offline until the next backup check passes.
+- Stuck domain transfers: operators get one email per transfer still pending after 10 days. Check it at the registrar.
+
 ## 12. Open before public launch
 
-- Re-encryption job for retiring an `ENCRYPTION_KEYS` version.
-- Hashed storage for MCP OAuth tokens (the better-auth MCP plugin stores them in plain text).
-- Rate limit on `/api/agent/binary`.
-- VAT IDs and reverse charge for business customers.
-- The CSP allows inline scripts because TanStack Start's stream has no nonce yet. Switch to a nonce when it does.
+- The CSP allows inline scripts. TanStack Start can pass a nonce to the router stream, but Orbit has no per-request
+  nonce wiring yet. Add it after launch and check the browser console on every page type, Stripe Elements included.
