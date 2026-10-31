@@ -13,6 +13,7 @@ import { actorFromGrant } from "~/features/mcp/server/grant-actor";
 import { McpGrant } from "~/features/mcp/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 import { resolveWorkspace } from "~/features/workspaces/server/service";
+import { hashToken } from "~/platform/encryption";
 
 export interface McpRefusal {
   ok: false;
@@ -170,6 +171,7 @@ function bearerToken(headers: Headers) {
 
 // Maps an OAuth access token to the user's grant, workspace and MCP actor.
 // Reads the plugin's token table directly, like the plugin's getMcpSession, and also checks expiry.
+// The table holds sha256 hashes of the tokens (see hashed-oauth-tokens.ts).
 export async function authenticateMcpRequest(
   db: DbOrTx,
   headers: Headers,
@@ -185,7 +187,7 @@ export async function authenticateMcpRequest(
       expiresAt: oauthAccessToken.accessTokenExpiresAt,
     })
     .from(oauthAccessToken)
-    .where(eq(oauthAccessToken.accessToken, token));
+    .where(eq(oauthAccessToken.accessToken, hashToken(token)));
   if (
     !access?.clientId ||
     !access.userId ||

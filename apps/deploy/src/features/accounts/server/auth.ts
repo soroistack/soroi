@@ -4,6 +4,7 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { and, desc, eq } from "drizzle-orm";
 import { authOptions } from "~/features/accounts/server/auth-config";
 import * as authSchema from "~/features/accounts/server/auth-schema";
+import { withHashedOAuthTokens } from "~/features/accounts/server/hashed-oauth-tokens";
 import { sessionLoginFields } from "~/features/accounts/server/login-method";
 import { sendEmail } from "~/features/email/server/send-email";
 import { createPersonalWorkspace } from "~/features/workspaces/server/service";
@@ -54,7 +55,9 @@ export const auth = betterAuth({
     // Caddy replaces X-Forwarded-For with the real client IP, so the rate limits count per client.
     ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
   },
-  database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
+  database: withHashedOAuthTokens(
+    drizzleAdapter(db, { provider: "pg", schema: authSchema }),
+  ),
   // Per IP. Memory storage is enough while Orbit runs as one process.
   rateLimit: {
     enabled: true,

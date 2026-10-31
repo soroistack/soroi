@@ -35,6 +35,7 @@ import {
   WorkspaceMember,
 } from "~/features/workspaces/server/schema";
 import { createPersonalWorkspace } from "~/features/workspaces/server/service";
+import { hashToken } from "~/platform/encryption";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -167,8 +168,8 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     const now = new Date();
     await db.insert(oauthAccessToken).values({
       id: randomUUID(),
-      accessToken,
-      refreshToken: `refresh-${randomUUID()}`,
+      accessToken: hashToken(accessToken),
+      refreshToken: hashToken(`refresh-${randomUUID()}`),
       accessTokenExpiresAt: new Date(now.getTime() + ttlMs),
       refreshTokenExpiresAt: new Date(now.getTime() + 86_400_000),
       clientId,
