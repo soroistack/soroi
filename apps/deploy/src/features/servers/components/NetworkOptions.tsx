@@ -29,7 +29,7 @@ export function NetworkOptions({
     {
       key: "publicIpv4" as const,
       label: "Public IPv4",
-      hint: "Reachable from everywhere. Counts toward your IPv4 quota.",
+      hint: "Reachable from everywhere. Apps and domains need it.",
       cents: prices.ipv4,
     },
     {

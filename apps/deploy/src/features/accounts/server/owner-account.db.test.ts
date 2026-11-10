@@ -82,6 +82,13 @@ describe.skipIf(!databaseUrl)("owner account (database)", () => {
       }),
     ]);
     expect(rows?.members).toHaveLength(1);
+    const { getQuotaStatus } =
+      await import("~/features/billing/server/service");
+    const quota = await getQuotaStatus(
+      m.db,
+      rows?.members[0]?.workspaceId ?? "",
+    );
+    expect(quota.limits).toMatchObject({ servers: 25, dedicatedCpu: true });
   });
 
   it("sets a new password on a second run and adds no workspace", async () => {

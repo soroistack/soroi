@@ -169,7 +169,6 @@ export function LaunchServerWizard() {
       (network.backups ? 1 + options.backupPercent / 100 : 1) +
     (ipMonthly * 1000) / HOURS_PER_MONTH;
 
-  const { servers } = options.quota;
   const blocker = !isLocationCode(location)
     ? "Pick a location."
     : !type || !price || !type.availableIn.includes(location)
@@ -182,9 +181,7 @@ export function LaunchServerWizard() {
             ? "Turn on IPv4 or IPv6, or pick a private network, so you can reach the server."
             : !nameCheck.success
               ? (nameCheck.error.issues[0]?.message ?? "Check the name.")
-              : servers.used >= servers.limit
-                ? `Quota reached: ${servers.used} of ${servers.limit} servers. Delete one or ask support.`
-                : null;
+              : null;
 
   function bootBlocker() {
     if (bootKind === "image") {
@@ -275,8 +272,9 @@ export function LaunchServerWizard() {
         firewallIds: pickedFirewalls.map((entry) => entry.id),
         volumeIds: pickedVolumes.map((entry) => entry.id),
         placementGroupId: placementGroup?.id,
-        // Every Ubuntu server gets Docker, Caddy and the Orbit agent, so apps can run on it.
-        appServer: boot.image?.startsWith("ubuntu-") === true,
+        // Every x86 Ubuntu server gets Docker, Caddy and the Orbit agent, so apps can run on it.
+        appServer:
+          architecture === "x86" && boot.image?.startsWith("ubuntu-") === true,
       },
     });
   }

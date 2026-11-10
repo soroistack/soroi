@@ -25,7 +25,7 @@ export function PrivateNetworkPicker({
         <OptionTile selected={value === null} onSelect={() => onChange(null)}>
           <span className="text-fg text-sm">No private network</span>
           <span className="text-fg-subtle text-xs">
-            Attach one later from Networks.
+            Public IPs are enough for apps.
           </span>
         </OptionTile>
         {networks.map((network) => (
