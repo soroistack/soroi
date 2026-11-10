@@ -296,7 +296,11 @@ export async function listApps(
       lastDeployment: deployment ? withDuration(deployment) : null,
       domains: domains
         .filter((domain) => domain.appId === app.id)
-        .map((domain) => ({ domain: domain.domain, status: domain.status })),
+        .map((domain) => ({
+          domain: domain.domain,
+          status: domain.status,
+          statusMessage: domain.statusMessage,
+        })),
       live: liveOf(profile?.latestMetrics, app.slug),
       createdAt: app.createdAt,
     };

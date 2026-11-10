@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronsUpDown } from "lucide-react";
-import { AssistantButton } from "~/features/assistant/components/AssistantButton";
 import { CommandButton } from "~/features/shell/components/CommandButton";
 import { UserMenu } from "~/features/shell/components/UserMenu";
 import { UtcClock } from "~/features/shell/components/UtcClock";
@@ -33,7 +32,6 @@ export function TopBar() {
       <div className="ml-auto flex items-center gap-3">
         <UtcClock />
         <CommandButton />
-        <AssistantButton />
         <UserMenu />
       </div>
     </header>

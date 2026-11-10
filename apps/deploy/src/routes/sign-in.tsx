@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { safeRedirectPath } from "~/features/accounts/accounts";
 import { AuthPanel } from "~/features/accounts/components/AuthPanel";
@@ -33,18 +33,6 @@ function RouteComponent() {
     <AuthPanel
       title="Welcome back"
       description="Sign in to reach mission control."
-      footer={
-        <p>
-          New to Orbit?{" "}
-          <Link
-            to="/sign-up"
-            search={{ redirect: redirect === "/" ? undefined : redirect }}
-            className="text-fg hover:text-ion"
-          >
-            Create an account
-          </Link>
-        </p>
-      }
     >
       {search.reset ? (
         <Alert tone="info">

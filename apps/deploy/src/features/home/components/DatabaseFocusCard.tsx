@@ -1,11 +1,9 @@
 import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { OrbitSelection } from "~/features/home/components/orbit-selection";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { databaseKindLabel } from "~/features/databases/database-status";
 import { FocusSection } from "~/features/home/components/FocusSection";
 import { SETUP_STATUS_LABELS, setupDotStatus } from "~/features/home/home";
-import { buttonVariants } from "~/ui/button-variants";
 import { IconButton } from "~/ui/IconButton";
 import { StatusDot } from "~/ui/StatusDot";
 
@@ -89,15 +87,6 @@ export function DatabaseFocusCard({
           </p>
         )}
       </FocusSection>
-
-      <Link
-        to="/databases/$databaseId"
-        params={{ databaseId: database.id }}
-        className={buttonVariants({ variant: "secondary", size: "md" })}
-      >
-        Open database
-        <ArrowRight />
-      </Link>
     </div>
   );
 }

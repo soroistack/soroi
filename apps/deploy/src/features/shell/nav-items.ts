@@ -1,26 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 import {
   AppWindow,
-  Archive,
-  Bot,
-  Boxes,
-  Camera,
-  CreditCard,
   Database,
-  Disc3,
   Globe,
-  HardDrive,
   KeyRound,
-  LockKeyhole,
-  Network,
   Orbit,
   ScrollText,
   Server,
   Settings,
-  ShieldCheck,
   ShieldHalf,
-  Split,
-  Waypoints,
 } from "lucide-react";
 
 export interface NavItem {
@@ -34,8 +22,6 @@ export interface NavItem {
   mobilePrimary?: boolean;
   // Extra words the command palette matches.
   keywords?: string[];
-  // A live count next to the label. NavLink picks the component.
-  badge?: "pendingApprovals";
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -53,7 +39,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: AppWindow,
     group: "main",
     mobilePrimary: true,
-    keywords: ["deploy", "deploys", "git", "github", "gitlab", "repo", "push"],
+    keywords: ["deploy", "deploys", "git", "github", "repo", "push"],
   },
   {
     label: "Servers",
@@ -76,29 +62,7 @@ export const NAV_ITEMS: NavItem[] = [
     to: "/domains",
     icon: Globe,
     group: "main",
-    keywords: ["dns", "zone", "records", "nameservers"],
-  },
-  {
-    label: "Storage",
-    to: "/storage",
-    icon: HardDrive,
-    group: "main",
-    keywords: ["disk", "files", "backup", "volume", "storage box"],
-  },
-  {
-    label: "Billing",
-    to: "/billing",
-    icon: CreditCard,
-    group: "main",
-    keywords: ["invoice", "card", "payment", "spend"],
-  },
-  {
-    label: "Approvals",
-    to: "/approvals",
-    icon: ShieldCheck,
-    group: "main",
-    badge: "pendingApprovals",
-    keywords: ["pending", "plans", "approve", "agent", "confirm"],
+    keywords: ["dns", "records", "veebimajutus", "https"],
   },
   {
     label: "SSH keys",
@@ -108,34 +72,6 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["ssh", "public key", "access"],
   },
   {
-    label: "Volumes",
-    to: "/volumes",
-    icon: Disc3,
-    group: "advanced",
-    keywords: ["disk", "block storage", "extra disk"],
-  },
-  {
-    label: "Snapshots",
-    to: "/snapshots",
-    icon: Camera,
-    group: "advanced",
-    keywords: ["backup", "image", "restore", "rebuild"],
-  },
-  {
-    label: "Placement groups",
-    to: "/placement-groups",
-    icon: Boxes,
-    group: "advanced",
-    keywords: ["spread", "anti-affinity", "hosts", "high availability"],
-  },
-  {
-    label: "Networks",
-    to: "/networks",
-    icon: Network,
-    group: "advanced",
-    keywords: ["private network", "vpc", "subnet"],
-  },
-  {
     label: "Firewalls",
     to: "/firewalls",
     icon: ShieldHalf,
@@ -143,46 +79,11 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["rules", "ports", "security"],
   },
   {
-    label: "IPs",
-    to: "/ips",
-    icon: Waypoints,
-    group: "advanced",
-    keywords: ["primary ip", "floating ip", "address"],
-  },
-  {
-    label: "Load balancers",
-    to: "/load-balancers",
-    icon: Split,
-    group: "advanced",
-    keywords: ["lb", "traffic"],
-  },
-  {
-    label: "Certificates",
-    to: "/certificates",
-    icon: LockKeyhole,
-    group: "advanced",
-    keywords: ["tls", "ssl", "https", "let's encrypt"],
-  },
-  {
-    label: "Storage boxes",
-    to: "/storage-boxes",
-    icon: Archive,
-    group: "advanced",
-    keywords: ["sftp", "backup", "file storage"],
-  },
-  {
     label: "Audit log",
     to: "/audit",
     icon: ScrollText,
     group: "account",
     keywords: ["events", "history", "activity"],
-  },
-  {
-    label: "Agents",
-    to: "/agents",
-    icon: Bot,
-    group: "account",
-    keywords: ["mcp", "claude", "cursor", "ai", "oauth", "connections"],
   },
   {
     label: "Settings",

@@ -1,5 +1,4 @@
 import type { JsonValue } from "~/features/audit/audit";
-import { Link } from "@tanstack/react-router";
 import { formatMonthlyCents } from "~/features/approvals/approvals";
 import { formatAuditValue } from "~/features/audit/components/audit-display";
 
@@ -11,15 +10,7 @@ export function AuditDetailValue({
   value: JsonValue;
 }) {
   if (name === "planId" && typeof value === "string") {
-    return (
-      <Link
-        to="/approvals/$planId"
-        params={{ planId: value }}
-        className="text-fg hover:text-ion font-mono break-all"
-      >
-        {value}
-      </Link>
-    );
+    return <span className="text-fg font-mono break-all">{value}</span>;
   }
   if (name === "monthlyCents" && typeof value === "number") {
     return <span className="font-mono">{formatMonthlyCents(value)}</span>;

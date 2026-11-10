@@ -2,45 +2,17 @@ import type { CloudResourceRow } from "~/features/cloud-resources/server/service
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray } from "drizzle-orm";
+import { apexOf, recordNameIn } from "~/features/apps/dns-record";
 import { App, AppDomain } from "~/features/apps/server/schema";
 import {
   getResource,
   listResources,
 } from "~/features/cloud-resources/server/service";
+export { apexOf, recordNameIn };
 import { readZoneRecordSets } from "~/features/dns/server/service";
 
 type ServerRow = CloudResourceRow<"server">;
 type ZoneRow = CloudResourceRow<"zone">;
-
-// Second-level labels under country TLDs that are public suffixes, e.g. example.co.uk.
-const SECOND_LEVEL_SUFFIXES = new Set([
-  "co",
-  "com",
-  "org",
-  "net",
-  "ac",
-  "gov",
-  "edu",
-  "ltd",
-  "plc",
-]);
-
-// The zone Orbit makes when the workspace has none for the domain: the registrable domain.
-export function apexOf(domain: string) {
-  const labels = domain.split(".");
-  const tld = labels.at(-1) ?? "";
-  const second = labels.at(-2) ?? "";
-  const take =
-    tld.length === 2 && SECOND_LEVEL_SUFFIXES.has(second) && labels.length >= 3
-      ? 3
-      : 2;
-  return labels.slice(-take).join(".");
-}
-
-// "shop.example.com" in zone "example.com" is "shop". The zone's own name is "@".
-export function recordNameIn(domain: string, zone: string) {
-  return domain === zone ? "@" : domain.slice(0, -(zone.length + 1));
-}
 
 // Hetzner reports the server's IPv6 as its /64 network. The server answers on ::1 of it.
 export function serverIpv6(network: string | null) {

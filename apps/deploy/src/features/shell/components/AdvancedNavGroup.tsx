@@ -27,7 +27,7 @@ export function AdvancedNavGroup({
   const viewerId = useMatch({
     from: "/_app",
     shouldThrow: false,
-    select: (match) => match.context.user?.id,
+    select: (match) => match.context.user.id,
   });
   const remembered = useSyncExternalStore(
     subscribeAdvancedOpen,

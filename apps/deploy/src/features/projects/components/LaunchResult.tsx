@@ -78,14 +78,6 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               <Database className="text-ion size-4" />
               Database {database.name}
             </h3>
-            <Link
-              to="/databases/$databaseId"
-              params={{ databaseId: database.id }}
-              className={buttonVariants({ size: "sm", variant: "ghost" })}
-            >
-              Get the password
-              <ArrowRight />
-            </Link>
           </div>
           {database.url ? (
             <div className="bg-canvas/60 border-line rounded-control flex items-center justify-between gap-2 border px-3 py-2">
@@ -109,14 +101,6 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               <Globe className="text-ion size-4" />
               Domain {domain.name}
             </h3>
-            <Link
-              to="/domains/$zoneId"
-              params={{ zoneId: domain.id }}
-              className={buttonVariants({ size: "sm", variant: "ghost" })}
-            >
-              Open
-              <ArrowRight />
-            </Link>
           </div>
           {domain.purchased ? (
             <p className="text-fg-muted text-[0.8125rem]">
@@ -152,14 +136,6 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
             <HardDrive className="text-ion size-4" />
             Extra disk {storage.name}, mounted under /mnt
           </h3>
-          <Link
-            to="/volumes/$volumeId"
-            params={{ volumeId: storage.id }}
-            className={buttonVariants({ size: "sm", variant: "ghost" })}
-          >
-            Open
-            <ArrowRight />
-          </Link>
         </section>
       ) : null}
 

@@ -9,7 +9,5 @@ export function prefetchPaletteLists(
 ) {
   void queryClient.prefetchQuery(trpc.apps.list.queryOptions());
   void queryClient.prefetchQuery(trpc.servers.list.queryOptions());
-  void queryClient.prefetchQuery(trpc.networks.list.queryOptions());
   void queryClient.prefetchQuery(trpc.firewalls.list.queryOptions());
-  void queryClient.prefetchQuery(trpc.volumes.list.queryOptions());
 }

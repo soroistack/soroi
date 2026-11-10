@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Database, Plus, Rocket, Sparkles } from "lucide-react";
+import { Plus, Rocket } from "lucide-react";
 import { NAV_ITEMS } from "~/features/shell/nav-items";
 
 export interface PaletteCommand {
@@ -22,23 +22,7 @@ const ACTIONS: PaletteCommand[] = [
     group: "Actions",
     icon: Plus,
     to: "/apps/new",
-    keywords: ["create", "deploy", "repo", "github", "gitlab", "app"],
-  },
-  {
-    id: "action:set-up-project",
-    label: "Set up a project",
-    group: "Actions",
-    icon: Sparkles,
-    to: "/launch",
-    keywords: [
-      "new",
-      "project",
-      "app",
-      "server",
-      "database",
-      "domain",
-      "launch",
-    ],
+    keywords: ["create", "deploy", "repo", "github", "app"],
   },
   {
     id: "action:launch-server",
@@ -47,14 +31,6 @@ const ACTIONS: PaletteCommand[] = [
     icon: Rocket,
     to: "/servers/new",
     keywords: ["create", "new", "server", "vm"],
-  },
-  {
-    id: "action:create-database",
-    label: "Create database",
-    group: "Actions",
-    icon: Database,
-    to: "/databases/new",
-    keywords: ["new", "postgres", "db"],
   },
 ];
 

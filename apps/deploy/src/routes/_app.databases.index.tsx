@@ -6,15 +6,8 @@ export const Route = createFileRoute("/_app/databases/")({
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(
-        context.trpc.databases.list.queryOptions(),
-      ),
-      context.queryClient.ensureQueryData(
         context.trpc.appDatabases.list.queryOptions(),
       ),
-      // Sizes and prices for the create dialog. They come from Hetzner and may be unavailable.
-      context.queryClient
-        .ensureQueryData(context.trpc.databases.options.queryOptions())
-        .catch(() => undefined),
     ]);
   },
   component: RouteComponent,

@@ -15,15 +15,15 @@ const labels = (items: { label: string }[]) => items.map((item) => item.label);
 describe("nav items", () => {
   const servers = NAV_ITEMS.find((item) => item.to === "/servers");
   const home = NAV_ITEMS.find((item) => item.to === "/");
-  const storage = NAV_ITEMS.find((item) => item.to === "/storage");
+  const domains = NAV_ITEMS.find((item) => item.to === "/domains");
 
   it("marks a section active on its nested pages", () => {
-    if (!servers || !home || !storage) throw new Error("Missing nav items");
+    if (!servers || !home || !domains) throw new Error("Missing nav items");
     expect(isNavItemActive(servers, "/servers/abc")).toBe(true);
     expect(isNavItemActive(servers, "/servers-old")).toBe(false);
     expect(isNavItemActive(home, "/servers")).toBe(false);
     expect(isNavItemActive(home, "/")).toBe(true);
-    expect(isNavItemActive(storage, "/storage-boxes")).toBe(false);
+    expect(isNavItemActive(domains, "/domains-old")).toBe(false);
   });
 
   it("keeps the main nav short and moves the building blocks to Advanced", () => {
@@ -33,27 +33,9 @@ describe("nav items", () => {
       "Servers",
       "Databases",
       "Domains",
-      "Storage",
-      "Billing",
-      "Approvals",
     ]);
-    expect(labels(navItemsIn("advanced"))).toEqual([
-      "SSH keys",
-      "Volumes",
-      "Snapshots",
-      "Placement groups",
-      "Networks",
-      "Firewalls",
-      "IPs",
-      "Load balancers",
-      "Certificates",
-      "Storage boxes",
-    ]);
-    expect(labels(navItemsIn("account"))).toEqual([
-      "Audit log",
-      "Agents",
-      "Settings",
-    ]);
+    expect(labels(navItemsIn("advanced"))).toEqual(["SSH keys", "Firewalls"]);
+    expect(labels(navItemsIn("account"))).toEqual(["Audit log", "Settings"]);
     expect(labels(NAV_ITEMS.filter((item) => item.mobilePrimary))).toEqual([
       "Home",
       "Apps",

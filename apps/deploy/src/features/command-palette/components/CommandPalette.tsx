@@ -6,14 +6,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Command } from "cmdk";
 import { Clock, Search } from "lucide-react";
-import { askAssistant } from "~/features/assistant/assistant-store";
 import {
   setCommandPaletteOpen,
   toggleCommandPalette,
   useCommandPaletteOpen,
 } from "~/features/command-palette/command-palette-store";
 import { PALETTE_COMMANDS } from "~/features/command-palette/commands";
-import { AskOrbitItem } from "~/features/command-palette/components/AskOrbitItem";
 import { CommandPaletteItem } from "~/features/command-palette/components/CommandPaletteItem";
 import { ResourceCommands } from "~/features/command-palette/components/ResourceCommands";
 import { prefetchPaletteLists } from "~/features/command-palette/palette-prefetch";
@@ -90,15 +88,6 @@ export function CommandPalette() {
     [open],
   );
 
-  // Tab or the "Ask Orbit" item sends the search text to the assistant panel.
-  function ask() {
-    const question = search.trim();
-    if (!question) return;
-    setCommandPaletteOpen(false);
-    setSearch("");
-    askAssistant(question);
-  }
-
   function reboot(server: { id: string }) {
     setCommandPaletteOpen(false);
     setSearch("");
@@ -158,12 +147,6 @@ export function CommandPalette() {
                 <Command.Input
                   value={search}
                   onValueChange={setSearch}
-                  onKeyDown={(event) => {
-                    if (event.key === "Tab" && search.trim()) {
-                      event.preventDefault();
-                      ask();
-                    }
-                  }}
                   placeholder="Search pages and actions…"
                   className="text-fg placeholder:text-fg-subtle h-14 w-full bg-transparent text-[0.9375rem] outline-none focus-visible:shadow-none focus-visible:outline-none"
                 />
@@ -171,7 +154,7 @@ export function CommandPalette() {
               </div>
               <Command.List className="max-h-[min(60vh,420px)] scroll-py-2 overflow-y-auto px-2 pb-2">
                 <Command.Empty className="text-fg-muted px-3 py-10 text-center text-sm">
-                  No page or action matches. Press Tab to ask Orbit.
+                  No page or action matches.
                 </Command.Empty>
                 {recent.length > 0 && search === "" ? (
                   <Command.Group heading="Recent" className={groupClasses}>
@@ -213,11 +196,6 @@ export function CommandPalette() {
                     onLogs={openLogs}
                   />
                 ) : null}
-                <AskOrbitItem
-                  query={search}
-                  groupClassName={groupClasses}
-                  onAsk={ask}
-                />
               </Command.List>
               <div className="border-line text-fg-subtle flex items-center gap-4 border-t px-4 py-2.5 text-xs">
                 <span className="flex items-center gap-1.5">
@@ -226,9 +204,6 @@ export function CommandPalette() {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Kbd>↵</Kbd> open
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Kbd>Tab</Kbd> ask Orbit
                 </span>
                 <span className="ml-auto hidden items-center gap-1.5 sm:flex">
                   <Kbd>⌘</Kbd>

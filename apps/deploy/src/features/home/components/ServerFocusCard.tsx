@@ -193,16 +193,12 @@ export function ServerFocusCard({
           <ul className="flex flex-col">
             {disks.map((disk) => (
               <li key={disk.id}>
-                <Link
-                  to="/volumes/$volumeId"
-                  params={{ volumeId: disk.id }}
-                  className={ROW_LINK}
-                >
+                <div className={ROW_LINK}>
                   <span className="text-fg truncate">{disk.name}</span>
                   <span className="text-fg-muted font-mono text-xs tabular-nums">
                     {disk.sizeGb} GB
                   </span>
-                </Link>
+                </div>
               </li>
             ))}
           </ul>
@@ -214,16 +210,11 @@ export function ServerFocusCard({
           <ul className="flex flex-col">
             {zones.map((zone) => (
               <li key={zone.id}>
-                <Link
-                  to="/domains/$zoneId"
-                  params={{ zoneId: zone.id }}
-                  className={ROW_LINK}
-                >
+                <div className={ROW_LINK}>
                   <span className="text-fg truncate font-mono text-[0.8125rem]">
                     {zone.name}
                   </span>
-                  <ArrowRight aria-hidden className="text-fg-subtle size-4" />
-                </Link>
+                </div>
               </li>
             ))}
           </ul>
@@ -235,12 +226,12 @@ export function ServerFocusCard({
           <ul className="flex flex-col">
             {stack.storageBoxes.map((box) => (
               <li key={box.id}>
-                <Link to="/storage" className={ROW_LINK}>
+                <div className={ROW_LINK}>
                   <span className="text-fg truncate">{box.name}</span>
                   <span className="text-fg-muted font-mono text-xs tabular-nums">
                     {formatBytes(box.usedBytes)} of {formatBytes(box.sizeBytes)}
                   </span>
-                </Link>
+                </div>
               </li>
             ))}
           </ul>

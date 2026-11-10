@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 import { buttonVariants } from "~/ui/button-variants";
 
 // The empty orbit map: a pad, a rocket and the orbit it will take.
@@ -67,11 +67,11 @@ export function LaunchPad() {
           Your servers show up here as planets, with your apps in orbit.
         </p>
         <Link
-          to="/launch"
+          to="/servers/new"
           className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
-          <Sparkles />
-          Set up a project
+          <Plus />
+          New server
         </Link>
       </div>
     </div>

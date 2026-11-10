@@ -11,79 +11,35 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
-import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known.oauth-authorization-server'
-import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known.oauth-protected-resource'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
-import { Route as AppAdminRouteImport } from './routes/_app.admin'
-import { Route as AppAgentsRouteImport } from './routes/_app.agents'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
-import { Route as AppBillingRouteImport } from './routes/_app.billing'
-import { Route as AppCertificatesRouteImport } from './routes/_app.certificates'
-import { Route as AppIpsRouteImport } from './routes/_app.ips'
-import { Route as AppLaunchRouteImport } from './routes/_app.launch'
-import { Route as AppPlacementGroupsRouteImport } from './routes/_app.placement-groups'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
-import { Route as AppSnapshotsRouteImport } from './routes/_app.snapshots'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
-import { Route as AppStorageRouteImport } from './routes/_app.storage'
-import { Route as AdminSignInRouteImport } from './routes/admin.sign-in'
 import { Route as ApiDeployRouteImport } from './routes/api.deploy'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
-import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
-import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
-import { Route as AppAdminIndexRouteImport } from './routes/_app.admin.index'
-import { Route as AppAdminActivityRouteImport } from './routes/_app.admin.activity'
-import { Route as AppAdminBackupBoxesRouteImport } from './routes/_app.admin.backup-boxes'
-import { Route as AppAdminDomainsRouteImport } from './routes/_app.admin.domains'
-import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
-import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
 import { Route as AppAppsIndexRouteImport } from './routes/_app.apps.index'
 import { Route as AppAppsAppIdRouteImport } from './routes/_app.apps.$appId'
 import { Route as AppAppsNewRouteImport } from './routes/_app.apps.new'
 import { Route as AppDatabasesIndexRouteImport } from './routes/_app.databases.index'
-import { Route as AppDatabasesDatabaseIdRouteImport } from './routes/_app.databases.$databaseId'
-import { Route as AppDnsIndexRouteImport } from './routes/_app.dns.index'
-import { Route as AppDnsZoneIdRouteImport } from './routes/_app.dns.$zoneId'
 import { Route as AppDomainsIndexRouteImport } from './routes/_app.domains.index'
-import { Route as AppDomainsZoneIdRouteImport } from './routes/_app.domains.$zoneId'
 import { Route as AppFirewallsIndexRouteImport } from './routes/_app.firewalls.index'
 import { Route as AppFirewallsFirewallIdRouteImport } from './routes/_app.firewalls.$firewallId'
-import { Route as AppLoadBalancersIndexRouteImport } from './routes/_app.load-balancers.index'
-import { Route as AppLoadBalancersLoadBalancerIdRouteImport } from './routes/_app.load-balancers.$loadBalancerId'
-import { Route as AppNetworksIndexRouteImport } from './routes/_app.networks.index'
-import { Route as AppNetworksNetworkIdRouteImport } from './routes/_app.networks.$networkId'
 import { Route as AppServersIndexRouteImport } from './routes/_app.servers.index'
 import { Route as AppServersServerIdRouteImport } from './routes/_app.servers.$serverId'
 import { Route as AppServersNewRouteImport } from './routes/_app.servers.new'
-import { Route as AppStorageBoxesIndexRouteImport } from './routes/_app.storage-boxes.index'
-import { Route as AppStorageBoxesStorageBoxIdRouteImport } from './routes/_app.storage-boxes.$storageBoxId'
-import { Route as AppVolumesIndexRouteImport } from './routes/_app.volumes.index'
-import { Route as AppVolumesVolumeIdRouteImport } from './routes/_app.volumes.$volumeId'
 import { Route as ApiAgentBinaryRouteImport } from './routes/api.agent.binary'
 import { Route as ApiAgentBootstrapRouteImport } from './routes/api.agent.bootstrap'
 import { Route as ApiAgentDeploymentLogRouteImport } from './routes/api.agent.deployment-log'
 import { Route as ApiAgentPollRouteImport } from './routes/api.agent.poll'
 import { Route as ApiAgentResultRouteImport } from './routes/api.agent.result'
-import { Route as ApiAssistantChatRouteImport } from './routes/api.assistant.chat'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
-import { Route as ApiStripeWebhookRouteImport } from './routes/api.stripe.webhook'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiWebhooksGithubRouteImport } from './routes/api.webhooks.github'
-import { Route as ApiWebhooksGitlabRouteImport } from './routes/api.webhooks.gitlab'
-import { Route as ApiWebhooksPorkbunRouteImport } from './routes/api.webhooks.porkbun'
-import { Route as AppAdminProjectsIndexRouteImport } from './routes/_app.admin.projects.index'
-import { Route as AppAdminProjectsProjectIdRouteImport } from './routes/_app.admin.projects.$projectId'
-import { Route as AppAdminProjectsNewRouteImport } from './routes/_app.admin.projects.new'
-import { Route as AppAdminWorkspacesIndexRouteImport } from './routes/_app.admin.workspaces.index'
-import { Route as AppAdminWorkspacesWorkspaceIdRouteImport } from './routes/_app.admin.workspaces.$workspaceId'
 import { Route as AppDatabasesSharedInstanceIdRouteImport } from './routes/_app.databases.shared.$instanceId'
 import { Route as ApiGitGithubSetupRouteImport } from './routes/api.git.github.setup'
-import { Route as ApiGitGitlabCallbackRouteImport } from './routes/api.git.gitlab.callback'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -92,11 +48,6 @@ const AppRoute = AppRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -109,41 +60,14 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignUpRoute = SignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotwellKnownOauthAuthorizationServerRoute =
-  DotwellKnownOauthAuthorizationServerRouteImport.update({
-    id: '/.well-known/oauth-authorization-server',
-    path: '/.well-known/oauth-authorization-server',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DotwellKnownOauthProtectedResourceRoute =
-  DotwellKnownOauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminRoute = AppAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAgentsRoute = AppAgentsRouteImport.update({
-  id: '/agents',
-  path: '/agents',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAuditRoute = AppAuditRouteImport.update({
@@ -151,55 +75,15 @@ const AppAuditRoute = AppAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => AppRoute,
 } as any)
-const AppBillingRoute = AppBillingRouteImport.update({
-  id: '/billing',
-  path: '/billing',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCertificatesRoute = AppCertificatesRouteImport.update({
-  id: '/certificates',
-  path: '/certificates',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppIpsRoute = AppIpsRouteImport.update({
-  id: '/ips',
-  path: '/ips',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLaunchRoute = AppLaunchRouteImport.update({
-  id: '/launch',
-  path: '/launch',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPlacementGroupsRoute = AppPlacementGroupsRouteImport.update({
-  id: '/placement-groups',
-  path: '/placement-groups',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSnapshotsRoute = AppSnapshotsRouteImport.update({
-  id: '/snapshots',
-  path: '/snapshots',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSshKeysRoute = AppSshKeysRouteImport.update({
   id: '/ssh-keys',
   path: '/ssh-keys',
   getParentRoute: () => AppRoute,
-} as any)
-const AppStorageRoute = AppStorageRouteImport.update({
-  id: '/storage',
-  path: '/storage',
-  getParentRoute: () => AppRoute,
-} as any)
-const AdminSignInRoute = AdminSignInRouteImport.update({
-  id: '/admin/sign-in',
-  path: '/admin/sign-in',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDeployRoute = ApiDeployRouteImport.update({
   id: '/api/deploy',
@@ -210,46 +94,6 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
-} as any)
-const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
-  id: '/oauth/authorize',
-  path: '/oauth/authorize',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OauthConsentRoute = OauthConsentRouteImport.update({
-  id: '/oauth/consent',
-  path: '/oauth/consent',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppAdminActivityRoute = AppAdminActivityRouteImport.update({
-  id: '/activity',
-  path: '/activity',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppAdminBackupBoxesRoute = AppAdminBackupBoxesRouteImport.update({
-  id: '/backup-boxes',
-  path: '/backup-boxes',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppAdminDomainsRoute = AppAdminDomainsRouteImport.update({
-  id: '/domains',
-  path: '/domains',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppApprovalsIndexRoute = AppApprovalsIndexRouteImport.update({
-  id: '/approvals/',
-  path: '/approvals/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppApprovalsPlanIdRoute = AppApprovalsPlanIdRouteImport.update({
-  id: '/approvals/$planId',
-  path: '/approvals/$planId',
-  getParentRoute: () => AppRoute,
 } as any)
 const AppAppsIndexRoute = AppAppsIndexRouteImport.update({
   id: '/apps/',
@@ -271,29 +115,9 @@ const AppDatabasesIndexRoute = AppDatabasesIndexRouteImport.update({
   path: '/databases/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppDatabasesDatabaseIdRoute = AppDatabasesDatabaseIdRouteImport.update({
-  id: '/databases/$databaseId',
-  path: '/databases/$databaseId',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDnsIndexRoute = AppDnsIndexRouteImport.update({
-  id: '/dns/',
-  path: '/dns/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDnsZoneIdRoute = AppDnsZoneIdRouteImport.update({
-  id: '/dns/$zoneId',
-  path: '/dns/$zoneId',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppDomainsIndexRoute = AppDomainsIndexRouteImport.update({
   id: '/domains/',
   path: '/domains/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDomainsZoneIdRoute = AppDomainsZoneIdRouteImport.update({
-  id: '/domains/$zoneId',
-  path: '/domains/$zoneId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFirewallsIndexRoute = AppFirewallsIndexRouteImport.update({
@@ -304,27 +128,6 @@ const AppFirewallsIndexRoute = AppFirewallsIndexRouteImport.update({
 const AppFirewallsFirewallIdRoute = AppFirewallsFirewallIdRouteImport.update({
   id: '/firewalls/$firewallId',
   path: '/firewalls/$firewallId',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLoadBalancersIndexRoute = AppLoadBalancersIndexRouteImport.update({
-  id: '/load-balancers/',
-  path: '/load-balancers/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLoadBalancersLoadBalancerIdRoute =
-  AppLoadBalancersLoadBalancerIdRouteImport.update({
-    id: '/load-balancers/$loadBalancerId',
-    path: '/load-balancers/$loadBalancerId',
-    getParentRoute: () => AppRoute,
-  } as any)
-const AppNetworksIndexRoute = AppNetworksIndexRouteImport.update({
-  id: '/networks/',
-  path: '/networks/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppNetworksNetworkIdRoute = AppNetworksNetworkIdRouteImport.update({
-  id: '/networks/$networkId',
-  path: '/networks/$networkId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppServersIndexRoute = AppServersIndexRouteImport.update({
@@ -340,27 +143,6 @@ const AppServersServerIdRoute = AppServersServerIdRouteImport.update({
 const AppServersNewRoute = AppServersNewRouteImport.update({
   id: '/servers/new',
   path: '/servers/new',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppStorageBoxesIndexRoute = AppStorageBoxesIndexRouteImport.update({
-  id: '/storage-boxes/',
-  path: '/storage-boxes/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppStorageBoxesStorageBoxIdRoute =
-  AppStorageBoxesStorageBoxIdRouteImport.update({
-    id: '/storage-boxes/$storageBoxId',
-    path: '/storage-boxes/$storageBoxId',
-    getParentRoute: () => AppRoute,
-  } as any)
-const AppVolumesIndexRoute = AppVolumesIndexRouteImport.update({
-  id: '/volumes/',
-  path: '/volumes/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppVolumesVolumeIdRoute = AppVolumesVolumeIdRouteImport.update({
-  id: '/volumes/$volumeId',
-  path: '/volumes/$volumeId',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiAgentBinaryRoute = ApiAgentBinaryRouteImport.update({
@@ -388,19 +170,9 @@ const ApiAgentResultRoute = ApiAgentResultRouteImport.update({
   path: '/api/agent/result',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAssistantChatRoute = ApiAssistantChatRouteImport.update({
-  id: '/api/assistant/chat',
-  path: '/api/assistant/chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
-  id: '/api/stripe/webhook',
-  path: '/api/stripe/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
@@ -413,43 +185,6 @@ const ApiWebhooksGithubRoute = ApiWebhooksGithubRouteImport.update({
   path: '/api/webhooks/github',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiWebhooksGitlabRoute = ApiWebhooksGitlabRouteImport.update({
-  id: '/api/webhooks/gitlab',
-  path: '/api/webhooks/gitlab',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiWebhooksPorkbunRoute = ApiWebhooksPorkbunRouteImport.update({
-  id: '/api/webhooks/porkbun',
-  path: '/api/webhooks/porkbun',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppAdminProjectsIndexRoute = AppAdminProjectsIndexRouteImport.update({
-  id: '/projects/',
-  path: '/projects/',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppAdminProjectsProjectIdRoute =
-  AppAdminProjectsProjectIdRouteImport.update({
-    id: '/projects/$projectId',
-    path: '/projects/$projectId',
-    getParentRoute: () => AppAdminRoute,
-  } as any)
-const AppAdminProjectsNewRoute = AppAdminProjectsNewRouteImport.update({
-  id: '/projects/new',
-  path: '/projects/new',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppAdminWorkspacesIndexRoute = AppAdminWorkspacesIndexRouteImport.update({
-  id: '/workspaces/',
-  path: '/workspaces/',
-  getParentRoute: () => AppAdminRoute,
-} as any)
-const AppAdminWorkspacesWorkspaceIdRoute =
-  AppAdminWorkspacesWorkspaceIdRouteImport.update({
-    id: '/workspaces/$workspaceId',
-    path: '/workspaces/$workspaceId',
-    getParentRoute: () => AppAdminRoute,
-  } as any)
 const AppDatabasesSharedInstanceIdRoute =
   AppDatabasesSharedInstanceIdRouteImport.update({
     id: '/databases/shared/$instanceId',
@@ -461,501 +196,222 @@ const ApiGitGithubSetupRoute = ApiGitGithubSetupRouteImport.update({
   path: '/api/git/github/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiGitGitlabCallbackRoute = ApiGitGitlabCallbackRouteImport.update({
-  id: '/api/git/gitlab/callback',
-  path: '/api/git/gitlab/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
-  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
-  '/admin': typeof AppAdminRouteWithChildren
-  '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
-  '/billing': typeof AppBillingRoute
-  '/certificates': typeof AppCertificatesRoute
-  '/ips': typeof AppIpsRoute
-  '/launch': typeof AppLaunchRoute
-  '/placement-groups': typeof AppPlacementGroupsRoute
   '/settings': typeof AppSettingsRoute
-  '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
-  '/storage': typeof AppStorageRoute
-  '/admin/sign-in': typeof AdminSignInRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
-  '/oauth/authorize': typeof OauthAuthorizeRoute
-  '/oauth/consent': typeof OauthConsentRoute
-  '/admin/activity': typeof AppAdminActivityRoute
-  '/admin/backup-boxes': typeof AppAdminBackupBoxesRoute
-  '/admin/domains': typeof AppAdminDomainsRoute
-  '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
-  '/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
-  '/dns/$zoneId': typeof AppDnsZoneIdRoute
-  '/domains/$zoneId': typeof AppDomainsZoneIdRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
-  '/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
-  '/networks/$networkId': typeof AppNetworksNetworkIdRoute
   '/servers/$serverId': typeof AppServersServerIdRoute
   '/servers/new': typeof AppServersNewRoute
-  '/storage-boxes/$storageBoxId': typeof AppStorageBoxesStorageBoxIdRoute
-  '/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
-  '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
-  '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
-  '/api/webhooks/porkbun': typeof ApiWebhooksPorkbunRoute
-  '/admin/': typeof AppAdminIndexRoute
-  '/approvals/': typeof AppApprovalsIndexRoute
   '/apps/': typeof AppAppsIndexRoute
   '/databases/': typeof AppDatabasesIndexRoute
-  '/dns/': typeof AppDnsIndexRoute
   '/domains/': typeof AppDomainsIndexRoute
   '/firewalls/': typeof AppFirewallsIndexRoute
-  '/load-balancers/': typeof AppLoadBalancersIndexRoute
-  '/networks/': typeof AppNetworksIndexRoute
   '/servers/': typeof AppServersIndexRoute
-  '/storage-boxes/': typeof AppStorageBoxesIndexRoute
-  '/volumes/': typeof AppVolumesIndexRoute
-  '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
-  '/admin/projects/new': typeof AppAdminProjectsNewRoute
-  '/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
   '/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
-  '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
-  '/admin/projects/': typeof AppAdminProjectsIndexRoute
-  '/admin/workspaces/': typeof AppAdminWorkspacesIndexRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
-  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
-  '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
-  '/billing': typeof AppBillingRoute
-  '/certificates': typeof AppCertificatesRoute
-  '/ips': typeof AppIpsRoute
-  '/launch': typeof AppLaunchRoute
-  '/placement-groups': typeof AppPlacementGroupsRoute
   '/settings': typeof AppSettingsRoute
-  '/snapshots': typeof AppSnapshotsRoute
   '/ssh-keys': typeof AppSshKeysRoute
-  '/storage': typeof AppStorageRoute
-  '/admin/sign-in': typeof AdminSignInRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
-  '/oauth/authorize': typeof OauthAuthorizeRoute
-  '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
-  '/admin/activity': typeof AppAdminActivityRoute
-  '/admin/backup-boxes': typeof AppAdminBackupBoxesRoute
-  '/admin/domains': typeof AppAdminDomainsRoute
-  '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
-  '/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
-  '/dns/$zoneId': typeof AppDnsZoneIdRoute
-  '/domains/$zoneId': typeof AppDomainsZoneIdRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
-  '/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
-  '/networks/$networkId': typeof AppNetworksNetworkIdRoute
   '/servers/$serverId': typeof AppServersServerIdRoute
   '/servers/new': typeof AppServersNewRoute
-  '/storage-boxes/$storageBoxId': typeof AppStorageBoxesStorageBoxIdRoute
-  '/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
-  '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
-  '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
-  '/api/webhooks/porkbun': typeof ApiWebhooksPorkbunRoute
-  '/admin': typeof AppAdminIndexRoute
-  '/approvals': typeof AppApprovalsIndexRoute
   '/apps': typeof AppAppsIndexRoute
   '/databases': typeof AppDatabasesIndexRoute
-  '/dns': typeof AppDnsIndexRoute
   '/domains': typeof AppDomainsIndexRoute
   '/firewalls': typeof AppFirewallsIndexRoute
-  '/load-balancers': typeof AppLoadBalancersIndexRoute
-  '/networks': typeof AppNetworksIndexRoute
   '/servers': typeof AppServersIndexRoute
-  '/storage-boxes': typeof AppStorageBoxesIndexRoute
-  '/volumes': typeof AppVolumesIndexRoute
-  '/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
-  '/admin/projects/new': typeof AppAdminProjectsNewRoute
-  '/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
   '/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
-  '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
-  '/admin/projects': typeof AppAdminProjectsIndexRoute
-  '/admin/workspaces': typeof AppAdminWorkspacesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
-  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
-  '/sign-up': typeof SignUpRoute
   '/verify-email': typeof VerifyEmailRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
-  '/_app/admin': typeof AppAdminRouteWithChildren
-  '/_app/agents': typeof AppAgentsRoute
   '/_app/audit': typeof AppAuditRoute
-  '/_app/billing': typeof AppBillingRoute
-  '/_app/certificates': typeof AppCertificatesRoute
-  '/_app/ips': typeof AppIpsRoute
-  '/_app/launch': typeof AppLaunchRoute
-  '/_app/placement-groups': typeof AppPlacementGroupsRoute
   '/_app/settings': typeof AppSettingsRoute
-  '/_app/snapshots': typeof AppSnapshotsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
-  '/_app/storage': typeof AppStorageRoute
-  '/admin/sign-in': typeof AdminSignInRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
-  '/oauth/authorize': typeof OauthAuthorizeRoute
-  '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/admin/activity': typeof AppAdminActivityRoute
-  '/_app/admin/backup-boxes': typeof AppAdminBackupBoxesRoute
-  '/_app/admin/domains': typeof AppAdminDomainsRoute
-  '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/_app/apps/$appId': typeof AppAppsAppIdRoute
   '/_app/apps/new': typeof AppAppsNewRoute
-  '/_app/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
-  '/_app/dns/$zoneId': typeof AppDnsZoneIdRoute
-  '/_app/domains/$zoneId': typeof AppDomainsZoneIdRoute
   '/_app/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
-  '/_app/load-balancers/$loadBalancerId': typeof AppLoadBalancersLoadBalancerIdRoute
-  '/_app/networks/$networkId': typeof AppNetworksNetworkIdRoute
   '/_app/servers/$serverId': typeof AppServersServerIdRoute
   '/_app/servers/new': typeof AppServersNewRoute
-  '/_app/storage-boxes/$storageBoxId': typeof AppStorageBoxesStorageBoxIdRoute
-  '/_app/volumes/$volumeId': typeof AppVolumesVolumeIdRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
-  '/api/assistant/chat': typeof ApiAssistantChatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/stripe/webhook': typeof ApiStripeWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
-  '/api/webhooks/gitlab': typeof ApiWebhooksGitlabRoute
-  '/api/webhooks/porkbun': typeof ApiWebhooksPorkbunRoute
-  '/_app/admin/': typeof AppAdminIndexRoute
-  '/_app/approvals/': typeof AppApprovalsIndexRoute
   '/_app/apps/': typeof AppAppsIndexRoute
   '/_app/databases/': typeof AppDatabasesIndexRoute
-  '/_app/dns/': typeof AppDnsIndexRoute
   '/_app/domains/': typeof AppDomainsIndexRoute
   '/_app/firewalls/': typeof AppFirewallsIndexRoute
-  '/_app/load-balancers/': typeof AppLoadBalancersIndexRoute
-  '/_app/networks/': typeof AppNetworksIndexRoute
   '/_app/servers/': typeof AppServersIndexRoute
-  '/_app/storage-boxes/': typeof AppStorageBoxesIndexRoute
-  '/_app/volumes/': typeof AppVolumesIndexRoute
-  '/_app/admin/projects/$projectId': typeof AppAdminProjectsProjectIdRoute
-  '/_app/admin/projects/new': typeof AppAdminProjectsNewRoute
-  '/_app/admin/workspaces/$workspaceId': typeof AppAdminWorkspacesWorkspaceIdRoute
   '/_app/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
-  '/api/git/gitlab/callback': typeof ApiGitGitlabCallbackRoute
-  '/_app/admin/projects/': typeof AppAdminProjectsIndexRoute
-  '/_app/admin/workspaces/': typeof AppAdminWorkspacesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/forgot-password'
-    | '/mcp'
     | '/reset-password'
     | '/sign-in'
-    | '/sign-up'
     | '/verify-email'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/admin'
-    | '/agents'
     | '/audit'
-    | '/billing'
-    | '/certificates'
-    | '/ips'
-    | '/launch'
-    | '/placement-groups'
     | '/settings'
-    | '/snapshots'
     | '/ssh-keys'
-    | '/storage'
-    | '/admin/sign-in'
     | '/api/deploy'
     | '/api/health'
-    | '/oauth/authorize'
-    | '/oauth/consent'
-    | '/admin/activity'
-    | '/admin/backup-boxes'
-    | '/admin/domains'
-    | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
-    | '/databases/$databaseId'
-    | '/dns/$zoneId'
-    | '/domains/$zoneId'
     | '/firewalls/$firewallId'
-    | '/load-balancers/$loadBalancerId'
-    | '/networks/$networkId'
     | '/servers/$serverId'
     | '/servers/new'
-    | '/storage-boxes/$storageBoxId'
-    | '/volumes/$volumeId'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
-    | '/api/assistant/chat'
     | '/api/auth/$'
-    | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/api/webhooks/github'
-    | '/api/webhooks/gitlab'
-    | '/api/webhooks/porkbun'
-    | '/admin/'
-    | '/approvals/'
     | '/apps/'
     | '/databases/'
-    | '/dns/'
     | '/domains/'
     | '/firewalls/'
-    | '/load-balancers/'
-    | '/networks/'
     | '/servers/'
-    | '/storage-boxes/'
-    | '/volumes/'
-    | '/admin/projects/$projectId'
-    | '/admin/projects/new'
-    | '/admin/workspaces/$workspaceId'
     | '/databases/shared/$instanceId'
     | '/api/git/github/setup'
-    | '/api/git/gitlab/callback'
-    | '/admin/projects/'
-    | '/admin/workspaces/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
-    | '/mcp'
     | '/reset-password'
     | '/sign-in'
-    | '/sign-up'
     | '/verify-email'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/agents'
     | '/audit'
-    | '/billing'
-    | '/certificates'
-    | '/ips'
-    | '/launch'
-    | '/placement-groups'
     | '/settings'
-    | '/snapshots'
     | '/ssh-keys'
-    | '/storage'
-    | '/admin/sign-in'
     | '/api/deploy'
     | '/api/health'
-    | '/oauth/authorize'
-    | '/oauth/consent'
     | '/'
-    | '/admin/activity'
-    | '/admin/backup-boxes'
-    | '/admin/domains'
-    | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
-    | '/databases/$databaseId'
-    | '/dns/$zoneId'
-    | '/domains/$zoneId'
     | '/firewalls/$firewallId'
-    | '/load-balancers/$loadBalancerId'
-    | '/networks/$networkId'
     | '/servers/$serverId'
     | '/servers/new'
-    | '/storage-boxes/$storageBoxId'
-    | '/volumes/$volumeId'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
-    | '/api/assistant/chat'
     | '/api/auth/$'
-    | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/api/webhooks/github'
-    | '/api/webhooks/gitlab'
-    | '/api/webhooks/porkbun'
-    | '/admin'
-    | '/approvals'
     | '/apps'
     | '/databases'
-    | '/dns'
     | '/domains'
     | '/firewalls'
-    | '/load-balancers'
-    | '/networks'
     | '/servers'
-    | '/storage-boxes'
-    | '/volumes'
-    | '/admin/projects/$projectId'
-    | '/admin/projects/new'
-    | '/admin/workspaces/$workspaceId'
     | '/databases/shared/$instanceId'
     | '/api/git/github/setup'
-    | '/api/git/gitlab/callback'
-    | '/admin/projects'
-    | '/admin/workspaces'
   id:
     | '__root__'
     | '/_app'
     | '/forgot-password'
-    | '/mcp'
     | '/reset-password'
     | '/sign-in'
-    | '/sign-up'
     | '/verify-email'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/_app/admin'
-    | '/_app/agents'
     | '/_app/audit'
-    | '/_app/billing'
-    | '/_app/certificates'
-    | '/_app/ips'
-    | '/_app/launch'
-    | '/_app/placement-groups'
     | '/_app/settings'
-    | '/_app/snapshots'
     | '/_app/ssh-keys'
-    | '/_app/storage'
-    | '/admin/sign-in'
     | '/api/deploy'
     | '/api/health'
-    | '/oauth/authorize'
-    | '/oauth/consent'
     | '/_app/'
-    | '/_app/admin/activity'
-    | '/_app/admin/backup-boxes'
-    | '/_app/admin/domains'
-    | '/_app/approvals/$planId'
     | '/_app/apps/$appId'
     | '/_app/apps/new'
-    | '/_app/databases/$databaseId'
-    | '/_app/dns/$zoneId'
-    | '/_app/domains/$zoneId'
     | '/_app/firewalls/$firewallId'
-    | '/_app/load-balancers/$loadBalancerId'
-    | '/_app/networks/$networkId'
     | '/_app/servers/$serverId'
     | '/_app/servers/new'
-    | '/_app/storage-boxes/$storageBoxId'
-    | '/_app/volumes/$volumeId'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
-    | '/api/assistant/chat'
     | '/api/auth/$'
-    | '/api/stripe/webhook'
     | '/api/trpc/$'
     | '/api/webhooks/github'
-    | '/api/webhooks/gitlab'
-    | '/api/webhooks/porkbun'
-    | '/_app/admin/'
-    | '/_app/approvals/'
     | '/_app/apps/'
     | '/_app/databases/'
-    | '/_app/dns/'
     | '/_app/domains/'
     | '/_app/firewalls/'
-    | '/_app/load-balancers/'
-    | '/_app/networks/'
     | '/_app/servers/'
-    | '/_app/storage-boxes/'
-    | '/_app/volumes/'
-    | '/_app/admin/projects/$projectId'
-    | '/_app/admin/projects/new'
-    | '/_app/admin/workspaces/$workspaceId'
     | '/_app/databases/shared/$instanceId'
     | '/api/git/github/setup'
-    | '/api/git/gitlab/callback'
-    | '/_app/admin/projects/'
-    | '/_app/admin/workspaces/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
-  McpRoute: typeof McpRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignInRoute: typeof SignInRoute
-  SignUpRoute: typeof SignUpRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
-  DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
-  DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
-  AdminSignInRoute: typeof AdminSignInRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
-  OauthAuthorizeRoute: typeof OauthAuthorizeRoute
-  OauthConsentRoute: typeof OauthConsentRoute
   ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
   ApiAgentBootstrapRoute: typeof ApiAgentBootstrapRoute
   ApiAgentDeploymentLogRoute: typeof ApiAgentDeploymentLogRoute
   ApiAgentPollRoute: typeof ApiAgentPollRoute
   ApiAgentResultRoute: typeof ApiAgentResultRoute
-  ApiAssistantChatRoute: typeof ApiAssistantChatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiWebhooksGithubRoute: typeof ApiWebhooksGithubRoute
-  ApiWebhooksGitlabRoute: typeof ApiWebhooksGitlabRoute
-  ApiWebhooksPorkbunRoute: typeof ApiWebhooksPorkbunRoute
   ApiGitGithubSetupRoute: typeof ApiGitGithubSetupRoute
-  ApiGitGitlabCallbackRoute: typeof ApiGitGitlabCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -974,13 +430,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -995,32 +444,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sign-up': {
-      id: '/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof SignUpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/verify-email': {
       id: '/verify-email'
       path: '/verify-email'
       fullPath: '/verify-email'
       preLoaderRoute: typeof VerifyEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/oauth-authorization-server': {
-      id: '/.well-known/oauth-authorization-server'
-      path: '/.well-known/oauth-authorization-server'
-      fullPath: '/.well-known/oauth-authorization-server'
-      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -1030,60 +458,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/admin': {
-      id: '/_app/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AppAdminRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/agents': {
-      id: '/_app/agents'
-      path: '/agents'
-      fullPath: '/agents'
-      preLoaderRoute: typeof AppAgentsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/audit': {
       id: '/_app/audit'
       path: '/audit'
       fullPath: '/audit'
       preLoaderRoute: typeof AppAuditRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/billing': {
-      id: '/_app/billing'
-      path: '/billing'
-      fullPath: '/billing'
-      preLoaderRoute: typeof AppBillingRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/certificates': {
-      id: '/_app/certificates'
-      path: '/certificates'
-      fullPath: '/certificates'
-      preLoaderRoute: typeof AppCertificatesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/ips': {
-      id: '/_app/ips'
-      path: '/ips'
-      fullPath: '/ips'
-      preLoaderRoute: typeof AppIpsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/launch': {
-      id: '/_app/launch'
-      path: '/launch'
-      fullPath: '/launch'
-      preLoaderRoute: typeof AppLaunchRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/placement-groups': {
-      id: '/_app/placement-groups'
-      path: '/placement-groups'
-      fullPath: '/placement-groups'
-      preLoaderRoute: typeof AppPlacementGroupsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -1093,33 +472,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/snapshots': {
-      id: '/_app/snapshots'
-      path: '/snapshots'
-      fullPath: '/snapshots'
-      preLoaderRoute: typeof AppSnapshotsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/ssh-keys': {
       id: '/_app/ssh-keys'
       path: '/ssh-keys'
       fullPath: '/ssh-keys'
       preLoaderRoute: typeof AppSshKeysRouteImport
       parentRoute: typeof AppRoute
-    }
-    '/_app/storage': {
-      id: '/_app/storage'
-      path: '/storage'
-      fullPath: '/storage'
-      preLoaderRoute: typeof AppStorageRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/admin/sign-in': {
-      id: '/admin/sign-in'
-      path: '/admin/sign-in'
-      fullPath: '/admin/sign-in'
-      preLoaderRoute: typeof AdminSignInRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/api/deploy': {
       id: '/api/deploy'
@@ -1134,62 +492,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/oauth/authorize': {
-      id: '/oauth/authorize'
-      path: '/oauth/authorize'
-      fullPath: '/oauth/authorize'
-      preLoaderRoute: typeof OauthAuthorizeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oauth/consent': {
-      id: '/oauth/consent'
-      path: '/oauth/consent'
-      fullPath: '/oauth/consent'
-      preLoaderRoute: typeof OauthConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/admin/': {
-      id: '/_app/admin/'
-      path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AppAdminIndexRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/_app/admin/activity': {
-      id: '/_app/admin/activity'
-      path: '/activity'
-      fullPath: '/admin/activity'
-      preLoaderRoute: typeof AppAdminActivityRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/_app/admin/backup-boxes': {
-      id: '/_app/admin/backup-boxes'
-      path: '/backup-boxes'
-      fullPath: '/admin/backup-boxes'
-      preLoaderRoute: typeof AppAdminBackupBoxesRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/_app/admin/domains': {
-      id: '/_app/admin/domains'
-      path: '/domains'
-      fullPath: '/admin/domains'
-      preLoaderRoute: typeof AppAdminDomainsRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/_app/approvals/': {
-      id: '/_app/approvals/'
-      path: '/approvals'
-      fullPath: '/approvals/'
-      preLoaderRoute: typeof AppApprovalsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/approvals/$planId': {
-      id: '/_app/approvals/$planId'
-      path: '/approvals/$planId'
-      fullPath: '/approvals/$planId'
-      preLoaderRoute: typeof AppApprovalsPlanIdRouteImport
-      parentRoute: typeof AppRoute
     }
     '/_app/apps/': {
       id: '/_app/apps/'
@@ -1219,39 +521,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDatabasesIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/databases/$databaseId': {
-      id: '/_app/databases/$databaseId'
-      path: '/databases/$databaseId'
-      fullPath: '/databases/$databaseId'
-      preLoaderRoute: typeof AppDatabasesDatabaseIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/dns/': {
-      id: '/_app/dns/'
-      path: '/dns'
-      fullPath: '/dns/'
-      preLoaderRoute: typeof AppDnsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/dns/$zoneId': {
-      id: '/_app/dns/$zoneId'
-      path: '/dns/$zoneId'
-      fullPath: '/dns/$zoneId'
-      preLoaderRoute: typeof AppDnsZoneIdRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/domains/': {
       id: '/_app/domains/'
       path: '/domains'
       fullPath: '/domains/'
       preLoaderRoute: typeof AppDomainsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/domains/$zoneId': {
-      id: '/_app/domains/$zoneId'
-      path: '/domains/$zoneId'
-      fullPath: '/domains/$zoneId'
-      preLoaderRoute: typeof AppDomainsZoneIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/firewalls/': {
@@ -1266,34 +540,6 @@ declare module '@tanstack/react-router' {
       path: '/firewalls/$firewallId'
       fullPath: '/firewalls/$firewallId'
       preLoaderRoute: typeof AppFirewallsFirewallIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/load-balancers/': {
-      id: '/_app/load-balancers/'
-      path: '/load-balancers'
-      fullPath: '/load-balancers/'
-      preLoaderRoute: typeof AppLoadBalancersIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/load-balancers/$loadBalancerId': {
-      id: '/_app/load-balancers/$loadBalancerId'
-      path: '/load-balancers/$loadBalancerId'
-      fullPath: '/load-balancers/$loadBalancerId'
-      preLoaderRoute: typeof AppLoadBalancersLoadBalancerIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/networks/': {
-      id: '/_app/networks/'
-      path: '/networks'
-      fullPath: '/networks/'
-      preLoaderRoute: typeof AppNetworksIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/networks/$networkId': {
-      id: '/_app/networks/$networkId'
-      path: '/networks/$networkId'
-      fullPath: '/networks/$networkId'
-      preLoaderRoute: typeof AppNetworksNetworkIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/servers/': {
@@ -1315,34 +561,6 @@ declare module '@tanstack/react-router' {
       path: '/servers/new'
       fullPath: '/servers/new'
       preLoaderRoute: typeof AppServersNewRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/storage-boxes/': {
-      id: '/_app/storage-boxes/'
-      path: '/storage-boxes'
-      fullPath: '/storage-boxes/'
-      preLoaderRoute: typeof AppStorageBoxesIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/storage-boxes/$storageBoxId': {
-      id: '/_app/storage-boxes/$storageBoxId'
-      path: '/storage-boxes/$storageBoxId'
-      fullPath: '/storage-boxes/$storageBoxId'
-      preLoaderRoute: typeof AppStorageBoxesStorageBoxIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/volumes/': {
-      id: '/_app/volumes/'
-      path: '/volumes'
-      fullPath: '/volumes/'
-      preLoaderRoute: typeof AppVolumesIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/volumes/$volumeId': {
-      id: '/_app/volumes/$volumeId'
-      path: '/volumes/$volumeId'
-      fullPath: '/volumes/$volumeId'
-      preLoaderRoute: typeof AppVolumesVolumeIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/agent/binary': {
@@ -1380,25 +598,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAgentResultRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/assistant/chat': {
-      id: '/api/assistant/chat'
-      path: '/api/assistant/chat'
-      fullPath: '/api/assistant/chat'
-      preLoaderRoute: typeof ApiAssistantChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/stripe/webhook': {
-      id: '/api/stripe/webhook'
-      path: '/api/stripe/webhook'
-      fullPath: '/api/stripe/webhook'
-      preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
@@ -1415,55 +619,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiWebhooksGithubRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/webhooks/gitlab': {
-      id: '/api/webhooks/gitlab'
-      path: '/api/webhooks/gitlab'
-      fullPath: '/api/webhooks/gitlab'
-      preLoaderRoute: typeof ApiWebhooksGitlabRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/webhooks/porkbun': {
-      id: '/api/webhooks/porkbun'
-      path: '/api/webhooks/porkbun'
-      fullPath: '/api/webhooks/porkbun'
-      preLoaderRoute: typeof ApiWebhooksPorkbunRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/admin/projects/': {
-      id: '/_app/admin/projects/'
-      path: '/projects'
-      fullPath: '/admin/projects/'
-      preLoaderRoute: typeof AppAdminProjectsIndexRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/_app/admin/projects/$projectId': {
-      id: '/_app/admin/projects/$projectId'
-      path: '/projects/$projectId'
-      fullPath: '/admin/projects/$projectId'
-      preLoaderRoute: typeof AppAdminProjectsProjectIdRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/_app/admin/projects/new': {
-      id: '/_app/admin/projects/new'
-      path: '/projects/new'
-      fullPath: '/admin/projects/new'
-      preLoaderRoute: typeof AppAdminProjectsNewRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/_app/admin/workspaces/': {
-      id: '/_app/admin/workspaces/'
-      path: '/workspaces'
-      fullPath: '/admin/workspaces/'
-      preLoaderRoute: typeof AppAdminWorkspacesIndexRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
-    '/_app/admin/workspaces/$workspaceId': {
-      id: '/_app/admin/workspaces/$workspaceId'
-      path: '/workspaces/$workspaceId'
-      fullPath: '/admin/workspaces/$workspaceId'
-      preLoaderRoute: typeof AppAdminWorkspacesWorkspaceIdRouteImport
-      parentRoute: typeof AppAdminRoute
-    }
     '/_app/databases/shared/$instanceId': {
       id: '/_app/databases/shared/$instanceId'
       path: '/databases/shared/$instanceId'
@@ -1478,123 +633,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGitGithubSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/git/gitlab/callback': {
-      id: '/api/git/gitlab/callback'
-      path: '/api/git/gitlab/callback'
-      fullPath: '/api/git/gitlab/callback'
-      preLoaderRoute: typeof ApiGitGitlabCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
-interface AppAdminRouteChildren {
-  AppAdminActivityRoute: typeof AppAdminActivityRoute
-  AppAdminBackupBoxesRoute: typeof AppAdminBackupBoxesRoute
-  AppAdminDomainsRoute: typeof AppAdminDomainsRoute
-  AppAdminIndexRoute: typeof AppAdminIndexRoute
-  AppAdminProjectsProjectIdRoute: typeof AppAdminProjectsProjectIdRoute
-  AppAdminProjectsNewRoute: typeof AppAdminProjectsNewRoute
-  AppAdminWorkspacesWorkspaceIdRoute: typeof AppAdminWorkspacesWorkspaceIdRoute
-  AppAdminProjectsIndexRoute: typeof AppAdminProjectsIndexRoute
-  AppAdminWorkspacesIndexRoute: typeof AppAdminWorkspacesIndexRoute
-}
-
-const AppAdminRouteChildren: AppAdminRouteChildren = {
-  AppAdminActivityRoute: AppAdminActivityRoute,
-  AppAdminBackupBoxesRoute: AppAdminBackupBoxesRoute,
-  AppAdminDomainsRoute: AppAdminDomainsRoute,
-  AppAdminIndexRoute: AppAdminIndexRoute,
-  AppAdminProjectsProjectIdRoute: AppAdminProjectsProjectIdRoute,
-  AppAdminProjectsNewRoute: AppAdminProjectsNewRoute,
-  AppAdminWorkspacesWorkspaceIdRoute: AppAdminWorkspacesWorkspaceIdRoute,
-  AppAdminProjectsIndexRoute: AppAdminProjectsIndexRoute,
-  AppAdminWorkspacesIndexRoute: AppAdminWorkspacesIndexRoute,
-}
-
-const AppAdminRouteWithChildren = AppAdminRoute._addFileChildren(
-  AppAdminRouteChildren,
-)
-
 interface AppRouteChildren {
-  AppAdminRoute: typeof AppAdminRouteWithChildren
-  AppAgentsRoute: typeof AppAgentsRoute
   AppAuditRoute: typeof AppAuditRoute
-  AppBillingRoute: typeof AppBillingRoute
-  AppCertificatesRoute: typeof AppCertificatesRoute
-  AppIpsRoute: typeof AppIpsRoute
-  AppLaunchRoute: typeof AppLaunchRoute
-  AppPlacementGroupsRoute: typeof AppPlacementGroupsRoute
   AppSettingsRoute: typeof AppSettingsRoute
-  AppSnapshotsRoute: typeof AppSnapshotsRoute
   AppSshKeysRoute: typeof AppSshKeysRoute
-  AppStorageRoute: typeof AppStorageRoute
   AppIndexRoute: typeof AppIndexRoute
-  AppApprovalsPlanIdRoute: typeof AppApprovalsPlanIdRoute
   AppAppsAppIdRoute: typeof AppAppsAppIdRoute
   AppAppsNewRoute: typeof AppAppsNewRoute
-  AppDatabasesDatabaseIdRoute: typeof AppDatabasesDatabaseIdRoute
-  AppDnsZoneIdRoute: typeof AppDnsZoneIdRoute
-  AppDomainsZoneIdRoute: typeof AppDomainsZoneIdRoute
   AppFirewallsFirewallIdRoute: typeof AppFirewallsFirewallIdRoute
-  AppLoadBalancersLoadBalancerIdRoute: typeof AppLoadBalancersLoadBalancerIdRoute
-  AppNetworksNetworkIdRoute: typeof AppNetworksNetworkIdRoute
   AppServersServerIdRoute: typeof AppServersServerIdRoute
   AppServersNewRoute: typeof AppServersNewRoute
-  AppStorageBoxesStorageBoxIdRoute: typeof AppStorageBoxesStorageBoxIdRoute
-  AppVolumesVolumeIdRoute: typeof AppVolumesVolumeIdRoute
-  AppApprovalsIndexRoute: typeof AppApprovalsIndexRoute
   AppAppsIndexRoute: typeof AppAppsIndexRoute
   AppDatabasesIndexRoute: typeof AppDatabasesIndexRoute
-  AppDnsIndexRoute: typeof AppDnsIndexRoute
   AppDomainsIndexRoute: typeof AppDomainsIndexRoute
   AppFirewallsIndexRoute: typeof AppFirewallsIndexRoute
-  AppLoadBalancersIndexRoute: typeof AppLoadBalancersIndexRoute
-  AppNetworksIndexRoute: typeof AppNetworksIndexRoute
   AppServersIndexRoute: typeof AppServersIndexRoute
-  AppStorageBoxesIndexRoute: typeof AppStorageBoxesIndexRoute
-  AppVolumesIndexRoute: typeof AppVolumesIndexRoute
   AppDatabasesSharedInstanceIdRoute: typeof AppDatabasesSharedInstanceIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAdminRoute: AppAdminRouteWithChildren,
-  AppAgentsRoute: AppAgentsRoute,
   AppAuditRoute: AppAuditRoute,
-  AppBillingRoute: AppBillingRoute,
-  AppCertificatesRoute: AppCertificatesRoute,
-  AppIpsRoute: AppIpsRoute,
-  AppLaunchRoute: AppLaunchRoute,
-  AppPlacementGroupsRoute: AppPlacementGroupsRoute,
   AppSettingsRoute: AppSettingsRoute,
-  AppSnapshotsRoute: AppSnapshotsRoute,
   AppSshKeysRoute: AppSshKeysRoute,
-  AppStorageRoute: AppStorageRoute,
   AppIndexRoute: AppIndexRoute,
-  AppApprovalsPlanIdRoute: AppApprovalsPlanIdRoute,
   AppAppsAppIdRoute: AppAppsAppIdRoute,
   AppAppsNewRoute: AppAppsNewRoute,
-  AppDatabasesDatabaseIdRoute: AppDatabasesDatabaseIdRoute,
-  AppDnsZoneIdRoute: AppDnsZoneIdRoute,
-  AppDomainsZoneIdRoute: AppDomainsZoneIdRoute,
   AppFirewallsFirewallIdRoute: AppFirewallsFirewallIdRoute,
-  AppLoadBalancersLoadBalancerIdRoute: AppLoadBalancersLoadBalancerIdRoute,
-  AppNetworksNetworkIdRoute: AppNetworksNetworkIdRoute,
   AppServersServerIdRoute: AppServersServerIdRoute,
   AppServersNewRoute: AppServersNewRoute,
-  AppStorageBoxesStorageBoxIdRoute: AppStorageBoxesStorageBoxIdRoute,
-  AppVolumesVolumeIdRoute: AppVolumesVolumeIdRoute,
-  AppApprovalsIndexRoute: AppApprovalsIndexRoute,
   AppAppsIndexRoute: AppAppsIndexRoute,
   AppDatabasesIndexRoute: AppDatabasesIndexRoute,
-  AppDnsIndexRoute: AppDnsIndexRoute,
   AppDomainsIndexRoute: AppDomainsIndexRoute,
   AppFirewallsIndexRoute: AppFirewallsIndexRoute,
-  AppLoadBalancersIndexRoute: AppLoadBalancersIndexRoute,
-  AppNetworksIndexRoute: AppNetworksIndexRoute,
   AppServersIndexRoute: AppServersIndexRoute,
-  AppStorageBoxesIndexRoute: AppStorageBoxesIndexRoute,
-  AppVolumesIndexRoute: AppVolumesIndexRoute,
   AppDatabasesSharedInstanceIdRoute: AppDatabasesSharedInstanceIdRoute,
 }
 
@@ -1603,34 +677,20 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
-  McpRoute: McpRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignInRoute: SignInRoute,
-  SignUpRoute: SignUpRoute,
   VerifyEmailRoute: VerifyEmailRoute,
-  DotwellKnownOauthAuthorizationServerRoute:
-    DotwellKnownOauthAuthorizationServerRoute,
-  DotwellKnownOauthProtectedResourceRoute:
-    DotwellKnownOauthProtectedResourceRoute,
-  AdminSignInRoute: AdminSignInRoute,
   ApiDeployRoute: ApiDeployRoute,
   ApiHealthRoute: ApiHealthRoute,
-  OauthAuthorizeRoute: OauthAuthorizeRoute,
-  OauthConsentRoute: OauthConsentRoute,
   ApiAgentBinaryRoute: ApiAgentBinaryRoute,
   ApiAgentBootstrapRoute: ApiAgentBootstrapRoute,
   ApiAgentDeploymentLogRoute: ApiAgentDeploymentLogRoute,
   ApiAgentPollRoute: ApiAgentPollRoute,
   ApiAgentResultRoute: ApiAgentResultRoute,
-  ApiAssistantChatRoute: ApiAssistantChatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiWebhooksGithubRoute: ApiWebhooksGithubRoute,
-  ApiWebhooksGitlabRoute: ApiWebhooksGitlabRoute,
-  ApiWebhooksPorkbunRoute: ApiWebhooksPorkbunRoute,
   ApiGitGithubSetupRoute: ApiGitGithubSetupRoute,
-  ApiGitGitlabCallbackRoute: ApiGitGitlabCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,4 @@
 import type { LinkableNetwork } from "~/features/servers/server-outputs";
-import { Link } from "@tanstack/react-router";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 
 interface PrivateNetworkPickerProps {
@@ -44,11 +43,7 @@ export function PrivateNetworkPicker({
       </div>
       {networks.length === 0 ? (
         <p className="text-fg-subtle text-xs">
-          No network has a subnet in {zone ?? "this zone"}.{" "}
-          <Link to="/networks" className="text-fg-muted underline">
-            Create one in Networks
-          </Link>
-          .
+          No network has a subnet in {zone ?? "this zone"}.
         </p>
       ) : null}
     </div>

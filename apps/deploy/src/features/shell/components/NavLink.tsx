@@ -2,7 +2,6 @@ import type { LinkProps } from "@tanstack/react-router";
 import type { NavItem } from "~/features/shell/nav-items";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { PendingApprovalsCount } from "~/features/approvals/components/PendingApprovalsCount";
 import { cn } from "~/ui/class-names";
 import { spring } from "~/ui/motion-presets";
 
@@ -41,7 +40,6 @@ export function NavLink({ item, active, onNavigate }: NavLinkProps) {
         )}
       />
       <span className="relative">{item.label}</span>
-      {item.badge === "pendingApprovals" ? <PendingApprovalsCount /> : null}
     </Link>
   );
 }

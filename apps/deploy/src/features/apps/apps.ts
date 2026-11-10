@@ -250,7 +250,7 @@ export const addDomainInput = z.object({
   domain: domainNameSchema.describe("e.g. shop.example.com or example.com."),
   dns: z
     .enum(DOMAIN_DNS_MODES)
-    .default("orbit")
+    .default("external")
     .describe(
       "orbit: Orbit hosts the DNS zone (made if missing) and points the domain at the server. external: the user points the domain at the server's IP at their own DNS host.",
     ),

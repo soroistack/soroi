@@ -2,7 +2,7 @@ import type { KeyboardEvent } from "react";
 import type { OrbitSelection } from "~/features/home/components/orbit-selection";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { setCommandPaletteOpen } from "~/features/command-palette/command-palette-store";
 import { prefetchPaletteLists } from "~/features/command-palette/palette-prefetch";
@@ -73,10 +73,10 @@ export function HomeHero({ selection }: { selection: OrbitSelection }) {
           </h1>
           <p className="text-fg-muted text-base">
             {showApps
-              ? `On ${servers} ${servers === 1 ? "server" : "servers"}. Push to deploy, or add what you need in one step.`
+              ? `On ${servers} ${servers === 1 ? "server" : "servers"}. Push to main and it deploys.`
               : servers === 0
-                ? "Launch a server, a database, a domain or storage in one step. Orbit picks sensible defaults and shows the price first."
-                : "Put your apps on it: many small apps share one server. Or set up a whole project with one price and one approval."}
+                ? "Start with one app server. Then add your apps from GitHub. Many small apps share one server."
+                : "Put your apps on it: many small apps share one server."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -90,11 +90,11 @@ export function HomeHero({ selection }: { selection: OrbitSelection }) {
             </Link>
           ) : (
             <Link
-              to="/launch"
+              to="/servers/new"
               className={buttonVariants({ variant: "primary", size: "lg" })}
             >
-              <Sparkles />
-              Set up a project
+              <Plus />
+              New server
             </Link>
           )}
           <button
