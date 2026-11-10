@@ -13,8 +13,16 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.HOST }}
     steps:
+      # Until the HOST secret exists (docs/deploy-todo.md step 4), pushes skip the deploy and the run stays green.
+      - name: Skip until the server is set up
+        if: env.HOST == ''
+        run: echo "::notice::HOST secret is not set. Deploy skipped. See docs/deploy-todo.md."
+
       - name: Build & Deploy
+        if: env.HOST != ''
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.HOST }}

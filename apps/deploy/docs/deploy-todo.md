@@ -10,13 +10,13 @@ subdomain. Live apps move only after that works. Commands are in `docs/mvp.md` (
 - [ ] You: check the old box has room for one more Node app and its builds:
       `free -h` (want 1.5 GB free), `df -h /` (want 5 GB free), `ss -ltnp | grep 3020` (must print nothing).
 - [ ] You: check Postgres runs on the box: `systemctl status postgresql`. If not: `apt install -y postgresql`.
-- [ ] You: decide the GitHub repo name. The runbook assumes `kaareloun/dokkr` (private).
+- [x] You: decide the GitHub repo name: `kaareloun/dokkr` (private).
 
 ## 1. Dokkr up on the old box
 
 - [ ] You: DNS for kaarel.dev: add `dokkr A 157.180.94.129`. Check `dig +short dokkr.kaarel.dev`. [1.1]
-- [ ] You: create the private repo `kaareloun/dokkr` on GitHub.
-- [ ] You or Claude (with your go-ahead): push the branch as main:
+- [x] You: create the private repo `kaareloun/dokkr` on GitHub.
+- [x] You or Claude (with your go-ahead): push the branch as main:
       `git remote add origin git@github.com:kaareloun/dokkr.git && git push -u origin orbit-mvp:main`. [1.2]
 - [ ] You: on the box, make the deploy key, add it to the repo (read-only), clone to `/root/dokkr`. [1.2]
 - [ ] You: create the `dokkr` Postgres role and database. Note the password. [1.3]
