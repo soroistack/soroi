@@ -16,7 +16,7 @@ import {
 import { defaultOperationsDeps } from "~/features/operations/server/service";
 
 const INSTRUCTIONS =
-  "Orbit runs cloud servers and databases for the user's workspace. Every change is planned first. When a tool result says the change needs approval, show the approval link to the user and wait. Call get_plan_status after the user approves. You cannot approve or reject plans.";
+  "Dokkr runs cloud servers and databases for the user's workspace. Every change is planned first. When a tool result says the change needs approval, show the approval link to the user and wait. Call get_plan_status after the user approves. You cannot approve or reject plans.";
 
 export const MCP_CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -40,7 +40,7 @@ function toCallToolResult(output: McpToolOutput) {
 // One server per request: the tool list depends on the connection's scope.
 export function createOrbitMcpServer(ctx: McpToolContext, tools: McpTool[]) {
   const server = new McpServer(
-    { name: "orbit", title: "Orbit", version: "1.0.0" },
+    { name: "orbit", title: "Dokkr", version: "1.0.0" },
     { instructions: INSTRUCTIONS },
   );
   for (const tool of toolsForScope(tools, ctx.actor.scope)) {
@@ -67,7 +67,7 @@ export function createOrbitMcpServer(ctx: McpToolContext, tools: McpTool[]) {
           console.error(`MCP tool ${tool.name} failed`, error);
           return toCallToolResult({
             isError: true,
-            text: "The tool failed. Orbit logged the error. Try again later.",
+            text: "The tool failed. Dokkr logged the error. Try again later.",
           });
         }
       },
@@ -86,7 +86,7 @@ function unauthorized(baseUrl: string, invalid: boolean) {
   return Response.json(
     {
       jsonrpc: "2.0",
-      error: { code: -32001, message: "Connect this agent to Orbit first." },
+      error: { code: -32001, message: "Connect this agent to Dokkr first." },
       id: null,
     },
     {

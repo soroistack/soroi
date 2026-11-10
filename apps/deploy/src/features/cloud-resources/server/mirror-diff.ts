@@ -80,7 +80,7 @@ export function diffMirror<T>(input: {
   return diff;
 }
 
-// Only resources Orbit labelled are adopted. A workspace label counts only when that
+// Only resources Dokkr labelled are adopted. A workspace label counts only when that
 // workspace is placed in the listed project, so a copied label cannot claim a resource.
 function ownerFromLabels(
   labels: Record<string, string>,

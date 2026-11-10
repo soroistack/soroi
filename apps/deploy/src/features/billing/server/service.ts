@@ -134,7 +134,7 @@ export function getWorkspaceBillingSummaries(
   return workspaceBillingSummaries(db, workspaceIds, now);
 }
 
-// Whether Orbit charges real cards. Never returns a key.
+// Whether Dokkr charges real cards. Never returns a key.
 export function stripeStatus() {
   const mode = cardMode();
   return {

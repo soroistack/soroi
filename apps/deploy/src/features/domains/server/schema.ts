@@ -39,7 +39,7 @@ export const DomainContact = pgTable("domain_contact", (t) => ({
     .notNull(),
 }));
 
-// A domain Orbit registered for a workspace. Its DNS zone lives in dns_zone as usual.
+// A domain Dokkr registered for a workspace. Its DNS zone lives in dns_zone as usual.
 export const DomainRegistration = pgTable(
   "domain_registration",
   (t) => ({
@@ -104,7 +104,7 @@ export const DomainOrder = pgTable(
     years: t.integer().notNull().default(1),
     // The price in euro cents, excl. VAT. The invoice adds VAT.
     amountCents: t.integer().notNull(),
-    // What the registrar charges Orbit. Operators only.
+    // What the registrar charges Dokkr. Operators only.
     registrarCost: t.jsonb().$type<Money>().notNull(),
     status: t.text({ enum: ORDER_STATUSES }).notNull().default("quoted"),
     // The Stripe invoice that pays the order. A declined renewal gets a new one on the next try.

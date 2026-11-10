@@ -26,7 +26,7 @@ interface PowerOffDeps {
   operations?: OperationsDeps;
 }
 
-// True when Orbit powered the server off. False when it was off already or is gone.
+// True when Dokkr powered the server off. False when it was off already or is gone.
 async function powerOffServer(
   db: DbOrTx,
   workspace: PowerOffWorkspace,
@@ -34,7 +34,7 @@ async function powerOffServer(
   deps: PowerOffDeps,
 ) {
   const cloud = deps.cloud ?? defaultCloudDeps;
-  // The mirror can lag behind, so Orbit reads the live status first.
+  // The mirror can lag behind, so Dokkr reads the live status first.
   const { cloud: provider } = await cloud.providers(
     db,
     row.hetznerProjectId,

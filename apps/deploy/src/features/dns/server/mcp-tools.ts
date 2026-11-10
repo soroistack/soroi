@@ -22,7 +22,7 @@ export const getDnsZoneTool = defineMcpTool({
   description:
     "Shows one DNS zone with all record sets (name, type, TTL, values), its delegation status and nameservers. Pass the zone ID from list_dns_zones.",
   access: "read",
-  input: z.object({ zoneId: z.uuid().describe("The Orbit ID of the zone.") }),
+  input: z.object({ zoneId: z.uuid().describe("The Dokkr ID of the zone.") }),
   run: async ({ db, workspace }, input) => {
     const zone = await getDnsZone(db, workspace.id, input.zoneId);
     if (!zone)

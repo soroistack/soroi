@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_app/apps/")({
     connected: z.enum(["github", "gitlab"]).optional().catch(undefined),
     gitError: z.string().max(500).optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "Apps · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Apps · Dokkr" }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

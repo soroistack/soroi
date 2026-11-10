@@ -70,7 +70,7 @@ export const certificatesRouter = createTRPCRouter({
             "PRECONDITION_FAILED",
             planned.decision.outcome === "reject"
               ? planned.decision.reason
-              : "Orbit could not upload the certificate now. Try again.",
+              : "Dokkr could not upload the certificate now. Try again.",
           );
         }
         const executed = unwrapRefusal(planned.execution);

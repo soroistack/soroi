@@ -3,7 +3,7 @@ import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { BACKUP_ACCOUNT_STATUSES } from "~/features/backup-boxes/backup-boxes";
 import { HetznerProject } from "~/features/project-pool/server/schema";
 
-// A Storage Box in one of Orbit's "backups" projects. Orbit pays for it. It holds no tenant
+// A Storage Box in one of Dokkr's "backups" projects. Dokkr pays for it. It holds no tenant
 // resource itself: each app server gets a sub-account in it (backup_account).
 export const BackupBox = pgTable(
   "backup_box",
@@ -21,7 +21,7 @@ export const BackupBox = pgTable(
     capacityBytes: t.bigint({ mode: "number" }).notNull(),
     usedBytes: t.bigint({ mode: "number" }).notNull().default(0),
     subaccountLimit: t.integer().notNull(),
-    // Sub-accounts Orbit placed here, plus any that existed when the box was registered.
+    // Sub-accounts Dokkr placed here, plus any that existed when the box was registered.
     subaccountCount: t.integer().notNull().default(0),
     // OpenSSH host key lines. Agents pin them; a box without keys takes no accounts.
     hostKeys: t.jsonb().$type<string[]>().notNull().default([]),

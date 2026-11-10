@@ -205,7 +205,7 @@ async function checkDelete(db: DbOrTx, workspaceId: string, networkId: string) {
   const network = await getNetwork(db, workspaceId, networkId);
   const servers = await listResources(db, workspaceId, "server");
   const attached = attachedServers(network, servers);
-  // Hetzner would detach the servers in the background. Orbit asks for it on purpose instead.
+  // Hetzner would detach the servers in the background. Dokkr asks for it on purpose instead.
   if (attached.length > 0) {
     throw refuse(
       `Network "${network.name}" still has ${attached.length} ${attached.length === 1 ? "server" : "servers"}: ${attached.map((entry) => `"${entry.server.name}"`).join(", ")}. Detach them first.`,
@@ -274,7 +274,7 @@ export function createNetworkOperations(
       await assertNewName(db, workspace.id, input.name);
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const network = await callHetzner(
-        "Orbit could not create the network.",
+        "Dokkr could not create the network.",
         () =>
           cloud.provider.createNetwork({
             name: cloud.toHetznerName(input.name),
@@ -329,7 +329,7 @@ export function createNetworkOperations(
       );
       checkNewSubnet(network, input.ipRange);
       const cloud = await target(ctx.db, network);
-      const action = await callHetzner("Orbit could not add the subnet.", () =>
+      const action = await callHetzner("Dokkr could not add the subnet.", () =>
         cloud.provider.addNetworkSubnet(Number(network.hetznerId), {
           ipRange: input.ipRange,
           networkZone: input.networkZone,
@@ -344,7 +344,7 @@ export function createNetworkOperations(
   const deleteSubnet = defineOperation({
     name: "network.deleteSubnet",
     description:
-      "Deletes a subnet from a network. Orbit refuses while servers use IPs from the subnet. Detach them first.",
+      "Deletes a subnet from a network. Dokkr refuses while servers use IPs from the subnet. Detach them first.",
     input: deleteSubnetInput,
     plan: async ({ db, workspace }, input) => {
       const { network, subnet } = await checkDeleteSubnet(
@@ -371,7 +371,7 @@ export function createNetworkOperations(
       );
       const cloud = await target(ctx.db, network);
       const action = await callHetzner(
-        "Orbit could not delete the subnet.",
+        "Dokkr could not delete the subnet.",
         () =>
           cloud.provider.deleteNetworkSubnet(
             Number(network.hetznerId),
@@ -387,7 +387,7 @@ export function createNetworkOperations(
   const attachServer = defineOperation({
     name: "network.attachServer",
     description:
-      "Attaches a server to a private network. The network needs a subnet in the server's network zone. Pass ip for a fixed private IP, or Orbit picks a free one. Free.",
+      "Attaches a server to a private network. The network needs a subnet in the server's network zone. Pass ip for a fixed private IP, or Dokkr picks a free one. Free.",
     input: attachServerInput,
     plan: async ({ db, workspace }, input) => {
       const { network, server, subnets } = await checkAttach(
@@ -417,7 +417,7 @@ export function createNetworkOperations(
       );
       const cloud = await target(ctx.db, network);
       const action = await callHetzner(
-        "Orbit could not attach the server.",
+        "Dokkr could not attach the server.",
         () =>
           cloud.provider.attachServerToNetwork(Number(server.hetznerId), {
             networkId: Number(network.hetznerId),
@@ -467,7 +467,7 @@ export function createNetworkOperations(
       );
       const cloud = await target(ctx.db, network);
       const action = await callHetzner(
-        "Orbit could not detach the server.",
+        "Dokkr could not detach the server.",
         () =>
           cloud.provider.detachServerFromNetwork(
             Number(server.hetznerId),
@@ -503,7 +503,7 @@ export function createNetworkOperations(
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const provider = await getResourceProvider(db, network, deps);
       const updated = await callHetzner(
-        "Orbit could not rename the network.",
+        "Dokkr could not rename the network.",
         () =>
           provider.updateNetwork(Number(network.hetznerId), {
             name: cloud.toHetznerName(input.name),
@@ -522,7 +522,7 @@ export function createNetworkOperations(
   const remove = defineOperation({
     name: "network.delete",
     description:
-      "Deletes a private network and its subnets. Orbit refuses while servers are attached. Detach them first.",
+      "Deletes a private network and its subnets. Dokkr refuses while servers are attached. Detach them first.",
     input: deleteNetworkInput,
     plan: async ({ db, workspace }, input) => {
       const network = await checkDelete(db, workspace.id, input.networkId);
@@ -549,7 +549,7 @@ export function createNetworkOperations(
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Orbit could not delete the network.",
+            "Dokkr could not delete the network.",
           );
         }
       }

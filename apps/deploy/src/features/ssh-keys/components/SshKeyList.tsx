@@ -50,7 +50,7 @@ export function SshKeyList() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="SSH keys"
-        description="Public keys that Orbit puts on the servers you launch."
+        description="Public keys that Dokkr puts on the servers you launch."
         meta={`${keys.length} ${keys.length === 1 ? "key" : "keys"}`}
         actions={keys.length > 0 ? <AddSshKeyDialog /> : undefined}
       />

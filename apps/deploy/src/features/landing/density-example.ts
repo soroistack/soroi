@@ -1,7 +1,7 @@
 import { DEFAULT_APP_MEMORY_MB } from "~/features/apps/apps";
 
 // Ten small apps on one 4 GB server, for the "10 apps, one server" picture.
-// Memory use is an example. The limit is Orbit's default per-app limit.
+// Memory use is an example. The limit is Dokkr's default per-app limit.
 export const EXAMPLE_APPS = [
   { name: "combobulator", memoryMb: 212 },
   { name: "invoice-bot", memoryMb: 236 },

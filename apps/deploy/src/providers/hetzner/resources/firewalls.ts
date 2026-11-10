@@ -90,7 +90,7 @@ export interface CreateFirewallInput {
   })[];
 }
 
-// Hetzner returns the firewall at once. The apply actions are empty because Orbit applies it on server create.
+// Hetzner returns the firewall at once. The apply actions are empty because Dokkr applies it on server create.
 export async function createFirewall(
   client: CloudClient,
   input: CreateFirewallInput,

@@ -45,14 +45,14 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
       if (plan.destructive) {
         return {
           outcome: "await_approval",
-          reason: "Destructive changes need approval in Orbit.",
+          reason: "Destructive changes need approval in Dokkr.",
         };
       }
       if (!plan.paid) return { outcome: "auto" };
       if (actor.type === "assistant") {
         return {
           outcome: "await_approval",
-          reason: "Paid changes from the assistant need approval in Orbit.",
+          reason: "Paid changes from the assistant need approval in Dokkr.",
         };
       }
       const remainingCents =

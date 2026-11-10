@@ -65,7 +65,7 @@ const FINAL_FAILURES = new Set([
 ]);
 
 export const MISSING_AUTH_CODE =
-  "Orbit needs the domain's auth code to start the transfer. Start the transfer again on the Domains page in Orbit and enter the code there.";
+  "Dokkr needs the domain's auth code to start the transfer. Start the transfer again on the Domains page in Dokkr and enter the code there.";
 
 export function transferOrderKey(planId: string, domain: string) {
   return `transfer:${planId}:${domain}`;
@@ -77,7 +77,7 @@ async function transferResult(db: DbOrTx, order: OrderRow) {
     orderId: order.id,
     name: order.domain,
     status: order.status,
-    // Add DNS records here before the transfer completes. Orbit then points the domain at it.
+    // Add DNS records here before the transfer completes. Dokkr then points the domain at it.
     zoneId: zone?.id ?? null,
     registrationId: order.registrationId,
   };
@@ -211,7 +211,7 @@ export async function executeTransfer(
         );
       }
     } catch (error) {
-      const reason = `Orbit could not create the DNS zone: ${error instanceof Error ? error.message : "unknown error"}`;
+      const reason = `Dokkr could not create the DNS zone: ${error instanceof Error ? error.message : "unknown error"}`;
       await refund(reason);
       throw failed(`${reason} Your card was refunded.`, error);
     }
@@ -250,8 +250,8 @@ export async function executeTransfer(
       const reason = `The registrar did not answer: ${again instanceof Error ? again.message : "unknown error"}`;
       await refund(reason);
       await alertOperators(deps, {
-        subject: `Orbit: check the transfer of ${domain} at ${order.registrar}`,
-        text: `Starting the transfer of ${domain} (order ${order.id}) failed twice without a clear answer. Orbit refunded the card. Check that ${order.registrar} did not start it anyway, and cancel it there if it did.`,
+        subject: `Dokkr: check the transfer of ${domain} at ${order.registrar}`,
+        text: `Starting the transfer of ${domain} (order ${order.id}) failed twice without a clear answer. Dokkr refunded the card. Check that ${order.registrar} did not start it anyway, and cancel it there if it did.`,
       });
       throw failed(`${reason} Your card was refunded.`, again);
     }
@@ -260,11 +260,11 @@ export async function executeTransfer(
     await refund(result.message);
     if (result.reason === "insufficient_funds") {
       await alertOperators(deps, {
-        subject: `Orbit: ${order.registrar} balance too low`,
+        subject: `Dokkr: ${order.registrar} balance too low`,
         text: `Transferring ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
       });
       throw failed(
-        `Orbit could not start the transfer of ${domain} right now. Your card was refunded. Try again later.`,
+        `Dokkr could not start the transfer of ${domain} right now. Your card was refunded. Try again later.`,
       );
     }
     throw failed(
@@ -290,7 +290,7 @@ export async function executeTransfer(
 }
 
 // The registrar has the domain: record the registration, keep the registrar's own auto-renew
-// off and point the domain at its Orbit zone.
+// off and point the domain at its Dokkr zone.
 async function completeTransfer(
   db: DbOrTx,
   order: OrderRow,
@@ -367,12 +367,12 @@ async function completeTransfer(
     db,
     order.workspaceId,
     {
-      subject: `${order.domain} is now in Orbit`,
+      subject: `${order.domain} is now in Dokkr`,
       text: [
         `The transfer of ${order.domain} is complete.`,
         nameserversSet
-          ? "Orbit pointed it at Orbit's nameservers. Your DNS records in Orbit now answer for it."
-          : "Orbit could not point it at Orbit's nameservers yet and tries again within the hour.",
+          ? "Dokkr pointed it at Dokkr's nameservers. Your DNS records in Dokkr now answer for it."
+          : "Dokkr could not point it at Dokkr's nameservers yet and tries again within the hour.",
         `It renews every year while auto-renew is on: ${zone ? `${baseUrl}/domains/${zone.id}` : `${baseUrl}/domains`}`,
       ].join("\n"),
     },
@@ -409,10 +409,10 @@ async function failTransfer(
     {
       subject: `The transfer of ${order.domain} did not go through`,
       text: [
-        `The transfer of ${order.domain} to Orbit failed: ${message}`,
+        `The transfer of ${order.domain} to Dokkr failed: ${message}`,
         refunded.status === "refund_failed"
-          ? "Orbit refunds your payment by hand. You get an email when it is done."
-          : "Orbit refunded your payment.",
+          ? "Dokkr refunds your payment by hand. You get an email when it is done."
+          : "Dokkr refunded your payment.",
         "The domain stays at your current registrar. Check that it is unlocked and that the auth code is right, then start the transfer again.",
       ].join("\n"),
     },
@@ -491,11 +491,11 @@ async function alertIfStuck(
   const days = Math.floor((now.getTime() - startedAt.getTime()) / DAY_MS);
   await updateOrder(db, order.id, { transferStuckAlertedAt: now });
   await alertOperators(deps, {
-    subject: `Orbit: the transfer of ${order.domain} is stuck`,
+    subject: `Dokkr: the transfer of ${order.domain} is stuck`,
     text: [
       `The transfer of ${order.domain} (order ${order.id}) at ${order.registrar} is pending after ${days} days.`,
       state === "error"
-        ? "Orbit cannot read its status from the registrar."
+        ? "Dokkr cannot read its status from the registrar."
         : "The registrar still reports it as pending.",
       "Check it at the registrar. If it cannot complete, cancel it there and refund the invoice with a credit note in the Stripe Dashboard.",
     ].join("\n"),

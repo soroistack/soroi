@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app/apps/new")({
     from: z.uuid().optional().catch(undefined),
   }),
   loaderDeps: ({ search }) => ({ from: search.from }),
-  head: () => ({ meta: [{ title: "New app · Orbit" }] }),
+  head: () => ({ meta: [{ title: "New app · Dokkr" }] }),
   loader: async ({ context, deps }) => {
     const { queryClient, trpc } = context;
     await Promise.all([
@@ -65,7 +65,7 @@ function RouteComponent() {
         description={
           source
             ? "Deploy the same repo on a new server. Delete the old app once the new one is live."
-            : "Pick a repo and a server. Orbit builds it, gives it HTTPS and deploys every push."
+            : "Pick a repo and a server. Dokkr builds it, gives it HTTPS and deploys every push."
         }
       />
       <NewApp

@@ -71,7 +71,7 @@ function toSummary(firewall: FirewallRow, servers: ServerRow[]) {
   };
 }
 
-// Only the workspace's own firewalls. The Orbit system egress firewall has no workspace and never shows.
+// Only the workspace's own firewalls. The Dokkr system egress firewall has no workspace and never shows.
 export async function listFirewalls(db: DbOrTx, workspaceId: string) {
   const [firewalls, servers] = await Promise.all([
     listResources(db, workspaceId, "firewall").then(withoutManaged),
@@ -111,7 +111,7 @@ export async function findDefaultFirewall(db: DbOrTx, workspaceId: string) {
   );
 }
 
-// True while the firewall still has exactly the rules Orbit created it with.
+// True while the firewall still has exactly the rules Dokkr created it with.
 export function hasDefaultRules(firewall: FirewallRow) {
   const expected = toProviderRules(DEFAULT_FIREWALL_RULES);
   const actual = firewall.data.rules;
@@ -135,7 +135,7 @@ type FirewallCloud = Pick<
   "projectId" | "provider" | "labels" | "toHetznerName"
 >;
 
-// Servers launched without a firewall get this one. Orbit creates it once per workspace and
+// Servers launched without a firewall get this one. Dokkr creates it once per workspace and
 // records it as the workspace's own firewall, so the person can change or delete it.
 export function ensureDefaultFirewall(
   db: DbOrTx,

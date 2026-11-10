@@ -19,7 +19,7 @@ import { defineMcpTool } from "~/features/mcp/server/define-mcp-tool";
 export const searchDomainsTool = defineMcpTool({
   name: "search_domains",
   title: "Search domains",
-  description: `Checks which domains are free to buy and their prices in euro cents: the first year (priceCents) and each renewal (renewalCents). A bare name like "combobulator" tries .com .dev .app .io .ai .co .net .org .eu .ee .fi; a full domain checks it too. Status "premium" names cannot be bought; "in_orbit" means another Orbit workspace hosts it; "unknown" means the registry did not answer (try again). Buy with buy_domain. ${NON_REFUNDABLE_NOTICE}`,
+  description: `Checks which domains are free to buy and their prices in euro cents: the first year (priceCents) and each renewal (renewalCents). A bare name like "combobulator" tries .com .dev .app .io .ai .co .net .org .eu .ee .fi; a full domain checks it too. Status "premium" names cannot be bought; "in_orbit" means another Dokkr workspace hosts it; "unknown" means the registry did not answer (try again). Buy with buy_domain. ${NON_REFUNDABLE_NOTICE}`,
   access: "read",
   input: searchDomainsInput,
   run: async ({ db, workspace }, input) => {
@@ -27,7 +27,7 @@ export const searchDomainsTool = defineMcpTool({
     if (!registrars.porkbun && !registrars.inwx) {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
-        message: "Domain buying is not configured on this Orbit server.",
+        message: "Domain buying is not configured on this Dokkr server.",
       });
     }
     const results = await searchDomains(
@@ -74,13 +74,13 @@ export const listDomainOrdersTool = defineMcpTool({
   },
 });
 
-// Agents never handle the auth code: Orbit takes it only in its own UI, in the request that runs
+// Agents never handle the auth code: Dokkr takes it only in its own UI, in the request that runs
 // the transfer, and never stores it. This tool checks the domain and the price and hands the
 // person a link. It changes nothing.
 export const transferDomainTool = defineMcpTool({
   name: "transfer_domain",
-  title: "Transfer a domain to Orbit",
-  description: `Checks whether a domain the user owns at another registrar can move to Orbit and what it costs (euro cents excl. VAT; the transfer adds one year). It does not start the transfer: that needs the domain's auth code (EPP code), which Orbit accepts only in its own web app. Never ask the user for the auth code. Give them the returned link instead. ${TRANSFER_UNLOCK_NOTICE} ${VAT_NOTICE}`,
+  title: "Transfer a domain to Dokkr",
+  description: `Checks whether a domain the user owns at another registrar can move to Dokkr and what it costs (euro cents excl. VAT; the transfer adds one year). It does not start the transfer: that needs the domain's auth code (EPP code), which Dokkr accepts only in its own web app. Never ask the user for the auth code. Give them the returned link instead. ${TRANSFER_UNLOCK_NOTICE} ${VAT_NOTICE}`,
   access: "read",
   input: transferDomainInput,
   run: async ({ db, workspace, baseUrl }, input) => {
@@ -92,7 +92,7 @@ export const transferDomainTool = defineMcpTool({
     );
     const url = `${baseUrl}/domains?transfer=${encodeURIComponent(input.domain)}`;
     return {
-      text: `${input.domain} can move to Orbit for €${(quote.priceCents / 100).toFixed(2)} excl. VAT, including 1 more year. Orbit takes the auth code only in its own web app, so ask the user to open ${url}, enter the auth code from their current registrar there and confirm the payment.`,
+      text: `${input.domain} can move to Dokkr for €${(quote.priceCents / 100).toFixed(2)} excl. VAT, including 1 more year. Dokkr takes the auth code only in its own web app, so ask the user to open ${url}, enter the auth code from their current registrar there and confirm the payment.`,
       data: {
         domain: input.domain,
         priceCents: quote.priceCents,

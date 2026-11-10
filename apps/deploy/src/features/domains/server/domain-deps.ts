@@ -18,7 +18,7 @@ export interface DomainConfig {
   lowBalanceEurCents: number;
   operatorEmails: string[];
   porkbunWebhookSecret: string;
-  // Orbit's public URL, for links in emails.
+  // Dokkr's public URL, for links in emails.
   baseUrl: string;
 }
 
@@ -28,11 +28,11 @@ export interface DomainEmail {
   text: string;
 }
 
-// What the domains feature reaches outside Orbit. Tests pass fakes for all of it.
+// What the domains feature reaches outside Dokkr. Tests pass fakes for all of it.
 export interface DomainDeps {
   cloud: CloudDeps & { clock?: Clock };
   registrars: () => Promise<Registrars>;
-  // Null when Orbit cannot take card payments.
+  // Null when Dokkr cannot take card payments.
   charges: () => Promise<ChargeGateway | null>;
   config: () => Promise<DomainConfig>;
   sendEmail: (email: DomainEmail) => Promise<void>;
@@ -77,7 +77,7 @@ export function requireRegistrar(registrars: Registrars, id: RegistrarId) {
   if (!registrar) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: `${NOT_CONFIGURED} on this Orbit server.`,
+      message: `${NOT_CONFIGURED} on this Dokkr server.`,
     });
   }
   return registrar;
@@ -88,7 +88,7 @@ export async function requireCharges(deps: DomainDeps) {
   if (!charges) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: "Card payments are not set up on this Orbit server.",
+      message: "Card payments are not set up on this Dokkr server.",
     });
   }
   return charges;

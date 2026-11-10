@@ -307,7 +307,7 @@ describe.skipIf(!databaseUrl)("cloud resources (database)", () => {
     expect(fake.requests.length - requestsBefore).toBe(13);
   });
 
-  it("stops billing for a resource deleted outside Orbit", async () => {
+  it("stops billing for a resource deleted outside Dokkr", async () => {
     const { db, service, CloudResource, drizzle } = modules;
     const billing = await import("~/features/billing/server/service");
     const { UsageInterval } = await import("~/features/billing/server/schema");

@@ -4,7 +4,7 @@ import { ServerDetail } from "~/features/servers/components/ServerDetail";
 import { DEFAULT_METRIC_WINDOW } from "~/features/servers/servers";
 
 export const Route = createFileRoute("/_app/servers/$serverId")({
-  head: () => ({ meta: [{ title: "Server · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Server · Dokkr" }] }),
   // The plan whose progress the page shows, e.g. right after a launch.
   validateSearch: z.object({
     plan: z.uuid().optional().catch(undefined),

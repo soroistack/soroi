@@ -134,7 +134,7 @@ describe("diffMirror", () => {
     ]);
   });
 
-  it("adopts Orbit system resources without a workspace", () => {
+  it("adopts Dokkr system resources without a workspace", () => {
     const diff = diffMirror({
       known: [],
       fetched: [

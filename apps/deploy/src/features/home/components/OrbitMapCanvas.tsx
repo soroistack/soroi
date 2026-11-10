@@ -55,7 +55,7 @@ export function OrbitMapCanvas({
       className={cn("h-auto w-full overflow-visible", className)}
       style={{ aspectRatio: `${layout.width} / ${layout.height}` }}
       role="group"
-      aria-label={`Orbit map: ${layout.planets.length} ${layout.planets.length === 1 ? "server" : "servers"}, ${layout.moons.length} ${layout.moons.length === 1 ? "app" : "apps"}, ${layout.databases.length} managed ${layout.databases.length === 1 ? "database" : "databases"}`}
+      aria-label={`Dokkr map: ${layout.planets.length} ${layout.planets.length === 1 ? "server" : "servers"}, ${layout.moons.length} ${layout.moons.length === 1 ? "app" : "apps"}, ${layout.databases.length} managed ${layout.databases.length === 1 ? "database" : "databases"}`}
     >
       <defs>
         {TONES.map((tone) => {

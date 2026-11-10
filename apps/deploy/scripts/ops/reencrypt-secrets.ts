@@ -1,5 +1,5 @@
 // Re-encrypts all stored secrets with the first key in ENCRYPTION_KEYS.
-// Rotation: put the new key first in ENCRYPTION_KEYS, restart Orbit, run this, then remove the old key.
+// Rotation: put the new key first in ENCRYPTION_KEYS, restart Dokkr, run this, then remove the old key.
 // Run: pnpm secrets:reencrypt
 import { pool, db } from "../../src/platform/db";
 import { reencryptSecrets } from "../../src/platform/reencrypt-secrets";

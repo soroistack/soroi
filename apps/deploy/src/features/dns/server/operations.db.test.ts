@@ -35,20 +35,20 @@ describe.skipIf(!databaseUrl)("DNS operations (database)", () => {
     expect(detail?.recordSets.every((set) => set.managed)).toBe(true);
   });
 
-  it("refuses Orbit's domain and domains another workspace hosts", async () => {
+  it("refuses Dokkr's domain and domains another workspace hosts", async () => {
     const owner = await t.createMember();
     const other = await t.createMember();
     const name = domain();
     await t.runOk(owner, "zone.create", { name });
     await expect(t.run(other, "zone.create", { name })).rejects.toThrow(
-      /already a zone in Orbit/,
+      /already a zone in Dokkr/,
     );
     await expect(
       t.run(other, "zone.create", { name: `shop.${name}` }),
-    ).rejects.toThrow(/already a zone in Orbit/);
+    ).rejects.toThrow(/already a zone in Dokkr/);
     await expect(
-      t.run(other, "zone.create", { name: "orbit.kaarel.dev" }),
-    ).rejects.toThrow(/cannot host orbit\.kaarel\.dev/);
+      t.run(other, "zone.create", { name: "dokkr.dev" }),
+    ).rejects.toThrow(/cannot host dokkr\.dev/);
   });
 
   it("sets, updates, imports and deletes records and frees the name on delete", async () => {

@@ -20,14 +20,14 @@ export const STALE_AFTER_MS = 3 * 60 * 1000;
 // A new server installs packages for a few minutes. After this long without the agent, the create failed.
 export const PROVISION_TIMEOUT_MS = 45 * 60 * 1000;
 
-// Marks databases whose agent went quiet. Postgres may still serve clients, but Orbit cannot see or manage it.
+// Marks databases whose agent went quiet. Postgres may still serve clients, but Dokkr cannot see or manage it.
 export async function detectStaleAgents(db: DbOrTx, now: Date) {
   const staleBefore = new Date(now.getTime() - STALE_AFTER_MS);
   const stale = await db
     .update(ManagedDatabase)
     .set({
       status: "degraded",
-      statusMessage: "The Orbit agent stopped reporting.",
+      statusMessage: "The Dokkr agent stopped reporting.",
     })
     .where(
       and(
@@ -129,7 +129,7 @@ export async function deleteReplacedDatabases(db: DbOrTx, now: Date) {
     if (result.ok && "execution" in result && result.execution.ok) deleted += 1;
     else
       console.error(
-        `Orbit could not delete replaced database ${entry.id}`,
+        `Dokkr could not delete replaced database ${entry.id}`,
         result,
       );
   }

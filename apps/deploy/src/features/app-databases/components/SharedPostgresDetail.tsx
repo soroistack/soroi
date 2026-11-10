@@ -123,7 +123,7 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
             live?.lastFailedArchiveAt &&
             (!live.lastArchivedAt ||
               live.lastFailedArchiveAt > live.lastArchivedAt)
-              ? "Archiving failed. Orbit retries."
+              ? "Archiving failed. Dokkr retries."
               : undefined
           }
         />

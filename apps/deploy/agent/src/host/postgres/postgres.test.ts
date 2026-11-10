@@ -840,7 +840,7 @@ describe("lanes and error reports", () => {
     expect(hostLaneOf({ type: "restartApp" })).toBe("control");
   });
 
-  it("strips backup keys from a failed command's error before Orbit sees it", async () => {
+  it("strips backup keys from a failed command's error before Dokkr sees it", async () => {
     const reports: { error: string | null }[] = [];
     const queue = createCommandQueue(
       {

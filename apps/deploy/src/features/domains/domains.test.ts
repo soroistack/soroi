@@ -59,7 +59,7 @@ describe("domain owner rules per TLD", () => {
       registryCode: "12345678",
     };
     expect(contactProblemsFor("ee", company)).toEqual({});
-    // A foreign owner gives their own country's ID; Orbit does not check its format.
+    // A foreign owner gives their own country's ID; Dokkr does not check its format.
     expect(
       contactProblemsFor("ee", {
         ...person,
@@ -142,7 +142,7 @@ describe("domain orders", () => {
       "launchorbit.dev — renewal, 1 year",
     );
     expect(invoiceLine({ kind: "transfer", domain: "launchorbit.dev" })).toBe(
-      "launchorbit.dev — transfer to Orbit, incl. 1 more year",
+      "launchorbit.dev — transfer to Dokkr, incl. 1 more year",
     );
   });
 

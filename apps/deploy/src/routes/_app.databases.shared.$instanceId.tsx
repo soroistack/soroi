@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SharedPostgresDetail } from "~/features/app-databases/components/SharedPostgresDetail";
 
 export const Route = createFileRoute("/_app/databases/shared/$instanceId")({
-  head: () => ({ meta: [{ title: "Postgres on app server · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Postgres on app server · Dokkr" }] }),
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(
       context.trpc.appDatabases.get.queryOptions({ id: params.instanceId }),

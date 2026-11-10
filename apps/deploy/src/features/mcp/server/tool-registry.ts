@@ -62,7 +62,7 @@ function operationTitle(operationName: string) {
 }
 
 const APPROVAL_NOTE =
-  "Orbit plans the change first. Free changes run at once. Paid changes run at once only within this connection's monthly auto-approve cap. Other paid changes and every destructive change return an approval link: the user approves it in Orbit, then you call get_plan_status.";
+  "Dokkr plans the change first. Free changes run at once. Paid changes run at once only within this connection's monthly auto-approve cap. Other paid changes and every destructive change return an approval link: the user approves it in Dokkr, then you call get_plan_status.";
 
 export function operationTool(operation: OperationDefinition): McpTool {
   return {

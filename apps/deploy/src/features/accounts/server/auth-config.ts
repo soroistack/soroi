@@ -6,7 +6,7 @@ export const authOptions = {
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
-    // Orbit has one owner. `pnpm owner:set` creates the account; nobody signs up.
+    // Dokkr has one owner. `pnpm owner:set` creates the account; nobody signs up.
     disableSignUp: true,
     minPasswordLength: 10,
   },
@@ -23,7 +23,7 @@ export const authOptions = {
     },
   },
   plugins: [
-    // OAuth 2.1 for remote MCP clients. Orbit's /oauth/authorize always asks for consent at /oauth/consent.
+    // OAuth 2.1 for remote MCP clients. Dokkr's /oauth/authorize always asks for consent at /oauth/consent.
     mcp({
       loginPage: "/sign-in",
       oidcConfig: {

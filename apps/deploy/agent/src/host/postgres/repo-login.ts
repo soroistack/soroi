@@ -148,7 +148,7 @@ export async function ensureRepoLogin(
   );
   if (check.code !== 0) {
     throw new Error(
-      "The backup storage did not accept the new key. Orbit retries with the next setup.",
+      "The backup storage did not accept the new key. Dokkr retries with the next setup.",
     );
   }
   await ctx.files.write(files.state, `${marker}\n`, 0o600);

@@ -54,7 +54,7 @@ export function OverviewPanel({
     return (
       <GlassPanel className="p-4 sm:p-5">
         <p className="text-fg-muted text-sm">
-          Metrics appear when the Orbit agent on the server checks in, a few
+          Metrics appear when the Dokkr agent on the server checks in, a few
           minutes after setup.
         </p>
       </GlassPanel>

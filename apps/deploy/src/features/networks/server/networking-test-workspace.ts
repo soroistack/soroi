@@ -7,7 +7,7 @@ import { fakeProjectProviders } from "~/features/cloud-resources/server/fake-pro
 import { createFakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { createManualClock } from "~/providers/hetzner/fake/manual-clock";
 
-// For database tests of networks, firewalls and IPs: one Orbit project backed by a fake Hetzner,
+// For database tests of networks, firewalls and IPs: one Dokkr project backed by a fake Hetzner,
 // the three features' operations, and members with their own workspaces. Call it inside describe().
 export function useNetworkingTestWorkspace(databaseUrl: string | undefined) {
   const prefix = `test-${randomUUID().slice(0, 8)}`;

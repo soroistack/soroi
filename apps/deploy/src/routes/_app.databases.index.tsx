@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DatabaseList } from "~/features/databases/components/DatabaseList";
 
 export const Route = createFileRoute("/_app/databases/")({
-  head: () => ({ meta: [{ title: "Databases · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Databases · Dokkr" }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

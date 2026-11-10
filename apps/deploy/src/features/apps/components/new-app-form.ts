@@ -147,7 +147,7 @@ export function toCreateAppInput(
   };
 }
 
-// The database part of the plan: what Orbit sets up, and what it costs per month.
+// The database part of the plan: what Dokkr sets up, and what it costs per month.
 export function postgresPlanOf(
   state: NewAppState,
   dedicatedCents: number | null,

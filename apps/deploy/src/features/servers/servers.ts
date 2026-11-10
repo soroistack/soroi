@@ -4,7 +4,7 @@ import { MAX_RESOURCE_NAME_LENGTH } from "~/features/cloud-resources/cloud-resou
 import { MAX_TENANT_FIREWALLS_PER_SERVER } from "~/features/firewalls/firewalls";
 import { LOCATION_CODES } from "~/features/locations/locations";
 
-// Hetzner server names must be valid hostnames (RFC 1123). Orbit adds the workspace prefix.
+// Hetzner server names must be valid hostnames (RFC 1123). Dokkr adds the workspace prefix.
 export const serverNameSchema = z
   .string()
   .trim()
@@ -18,7 +18,7 @@ export const serverNameSchema = z
     "Use lowercase letters, digits and hyphens. Start and end with a letter or digit.",
   );
 
-const serverId = z.uuid().describe("The Orbit ID of the server.");
+const serverId = z.uuid().describe("The Dokkr ID of the server.");
 
 // Hetzner limits user data to 32 KiB.
 const MAX_USER_DATA_LENGTH = 32 * 1024;
@@ -47,20 +47,20 @@ export const createServerInput = z
       .uuid()
       .optional()
       .describe(
-        "Orbit ID of a workspace snapshot to boot from instead of a system image.",
+        "Dokkr ID of a workspace snapshot to boot from instead of a system image.",
       ),
     sshKeyIds: z
       .array(z.uuid())
-      .min(1, "Add at least one SSH key. Orbit never creates root passwords.")
+      .min(1, "Add at least one SSH key. Dokkr never creates root passwords.")
       .max(20)
-      .describe("Orbit IDs of the workspace's SSH keys. At least one."),
+      .describe("Dokkr IDs of the workspace's SSH keys. At least one."),
     publicIpv4: z.boolean().default(true),
     publicIpv6: z.boolean().default(true),
     backups: z
       .boolean()
       .default(false)
       .describe("Daily backups. They add a percentage to the server price."),
-    networkId: z.uuid().optional().describe("Orbit ID of a private network."),
+    networkId: z.uuid().optional().describe("Dokkr ID of a private network."),
     firewallIds: z
       .array(z.uuid())
       .max(
@@ -69,29 +69,29 @@ export const createServerInput = z
       )
       .optional()
       .describe(
-        `Orbit IDs of firewalls, at most ${MAX_TENANT_FIREWALLS_PER_SERVER}. Leave it out or empty to apply the workspace's "default" firewall (SSH and ping open). Orbit creates that firewall once.`,
+        `Dokkr IDs of firewalls, at most ${MAX_TENANT_FIREWALLS_PER_SERVER}. Leave it out or empty to apply the workspace's "default" firewall (SSH and ping open). Dokkr creates that firewall once.`,
       ),
     placementGroupId: z
       .uuid()
       .optional()
-      .describe("Orbit ID of a spread placement group."),
+      .describe("Dokkr ID of a spread placement group."),
     volumeIds: z
       .array(z.uuid())
       .max(16)
       .optional()
-      .describe("Orbit IDs of unattached volumes in the same location."),
+      .describe("Dokkr IDs of unattached volumes in the same location."),
     userData: z
       .string()
       .max(MAX_USER_DATA_LENGTH, "User data is limited to 32 KiB.")
       .optional()
       .describe(
-        "Cloud-init user data. Orbit stores it with the plan, so never put secrets in it.",
+        "Cloud-init user data. Dokkr stores it with the plan, so never put secrets in it.",
       ),
     appServer: z
       .boolean()
       .default(false)
       .describe(
-        'Set the server up for apps: Docker, Caddy with automatic HTTPS, and the Orbit agent that builds and deploys apps from GitHub, GitLab or CI. Opens HTTP and HTTPS through the "web" firewall. Needs an Ubuntu image on an x86 server type. Turn it on whenever the user wants to run apps on the server.',
+        'Set the server up for apps: Docker, Caddy with automatic HTTPS, and the Dokkr agent that builds and deploys apps from GitHub, GitLab or CI. Opens HTTP and HTTPS through the "web" firewall. Needs an Ubuntu image on an x86 server type. Turn it on whenever the user wants to run apps on the server.',
       ),
   })
   .refine(

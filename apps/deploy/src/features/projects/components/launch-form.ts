@@ -22,7 +22,7 @@ export interface LaunchFormState {
   // Shared needs an app: the database belongs to it. Without one the database is dedicated.
   databaseKind: PostgresKind;
   domainOn: boolean;
-  // "buy": Orbit buys the domain first. "own": the person owns it and sets the nameservers.
+  // "buy": Dokkr buys the domain first. "own": the person owns it and sets the nameservers.
   domainMode: "buy" | "own";
   domain: string;
   storageOn: boolean;

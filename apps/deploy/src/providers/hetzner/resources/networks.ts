@@ -73,7 +73,7 @@ export interface CreateNetworkInput {
   subnets?: { ipRange?: string; networkZone: string }[];
 }
 
-// Orbit creates only cloud subnets. vSwitch subnets need Robot, which is out of scope.
+// Dokkr creates only cloud subnets. vSwitch subnets need Robot, which is out of scope.
 export async function createNetwork(
   client: CloudClient,
   input: CreateNetworkInput,

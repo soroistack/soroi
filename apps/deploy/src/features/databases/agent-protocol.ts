@@ -1,4 +1,4 @@
-// The wire protocol between Orbit and the on-server database agent.
+// The wire protocol between Dokkr and the on-server database agent.
 // The agent (agent/) imports this file too. Keep it free of server-only imports.
 import { z } from "zod/v4";
 import {
@@ -12,7 +12,7 @@ export const AGENT_PROTOCOL_VERSION = 1;
 export const AGENT_MODES = ["database", "test-restore", "host"] as const;
 export type AgentMode = (typeof AGENT_MODES)[number];
 
-// /etc/orbit/agent.json. Orbit writes it through cloud-init. The bootstrap token is removed once the agent has its long-lived token.
+// /etc/orbit/agent.json. Dokkr writes it through cloud-init. The bootstrap token is removed once the agent has its long-lived token.
 export const agentConfigSchema = z.object({
   baseUrl: z.url(),
   bootstrapToken: z.string().nullable(),
@@ -34,7 +34,7 @@ export const hostAgentConfigSchema = z.object({
 
 export type HostAgentConfigFile = z.infer<typeof hostAgentConfigSchema>;
 
-// The agent waits this long for commands in one poll. Orbit answers earlier when a command arrives.
+// The agent waits this long for commands in one poll. Dokkr answers earlier when a command arrives.
 export const LONG_POLL_MS = 25_000;
 
 const pgName = z
@@ -52,7 +52,7 @@ export const restoreTargetSchema = z.discriminatedUnion("type", [
 export type RestoreTarget = z.infer<typeof restoreTargetSchema>;
 
 // Every command the agent runs. The agent refuses anything else.
-// Fields named in COMMAND_SECRET_FIELDS are secrets: Orbit stores them encrypted and never logs them.
+// Fields named in COMMAND_SECRET_FIELDS are secrets: Dokkr stores them encrypted and never logs them.
 export const agentCommandSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("createDatabase"),
@@ -83,7 +83,7 @@ export const agentCommandSchema = z.discriminatedUnion("type", [
     privateNetworkCidr: z.string().min(1),
     publicAccess: z.boolean(),
     allowedCidrs: z.array(z.string().min(1)).max(50),
-    // Postgres reads listen_addresses only at start. Orbit asks for a restart when the addresses change.
+    // Postgres reads listen_addresses only at start. Dokkr asks for a restart when the addresses change.
     restart: z.boolean(),
   }),
   z.object({ type: z.literal("resizeFilesystem") }),
@@ -197,7 +197,7 @@ export const agentMetricsSchema = z.object({
     })
     .nullable(),
   backup: z.object({
-    // Raw `pgbackrest info --output=json`. Orbit parses it with parsePgbackrestInfo.
+    // Raw `pgbackrest info --output=json`. Dokkr parses it with parsePgbackrestInfo.
     info: z.unknown().nullable(),
     lastArchivedAt: isoTime.nullable(),
     lastFailedArchiveAt: isoTime.nullable(),
@@ -221,7 +221,7 @@ export const bootstrapResponseSchema = z.object({
 
 export const pollRequestSchema = z.object({
   agentVersion: z.string().min(1).max(100),
-  // sha256 of the running binary. Orbit compares it with the binary it serves.
+  // sha256 of the running binary. Dokkr compares it with the binary it serves.
   binarySha256: z
     .string()
     .regex(/^[0-9a-f]{64}$/)
@@ -231,9 +231,9 @@ export const pollRequestSchema = z.object({
   hostMetrics: hostMetricsSchema.nullable().optional(),
   // HOST_PROTOCOL_VERSION of a host agent. Agents before version 2 do not send it.
   hostProtocol: z.number().int().min(1).max(1000).optional(),
-  // Commands the agent is still running. Orbit does not send them again.
+  // Commands the agent is still running. Dokkr does not send them again.
   running: z.array(z.uuid()).max(20),
-  // Progress of the first-boot setup script. Orbit sends commands only after it is done.
+  // Progress of the first-boot setup script. Dokkr sends commands only after it is done.
   setup: z.object({
     state: z.enum(["running", "done", "failed"]),
     step: z.string().max(40),

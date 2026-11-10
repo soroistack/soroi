@@ -14,7 +14,7 @@ interface ServerPlanProgressProps {
 
 const LINGER_MS = 2400;
 
-// Streams the plan's Hetzner actions. When they finish, Orbit reads the server again.
+// Streams the plan's Hetzner actions. When they finish, Dokkr reads the server again.
 export function ServerPlanProgress({
   serverId,
   planId,

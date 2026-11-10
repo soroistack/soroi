@@ -16,7 +16,7 @@ export async function hasBackupConfig(ctx: PgCtx) {
   );
 }
 
-// Raw `pgbackrest info --output=json`. Orbit parses it with parsePgbackrestInfo.
+// Raw `pgbackrest info --output=json`. Dokkr parses it with parsePgbackrestInfo.
 export async function readBackupInfo(ctx: PgCtx): Promise<unknown> {
   const info = await pgbackrest(ctx, ["--output=json", "info"], {
     timeoutMs: 120_000,

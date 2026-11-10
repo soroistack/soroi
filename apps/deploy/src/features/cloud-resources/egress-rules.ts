@@ -1,6 +1,6 @@
 import type { FirewallRule } from "~/providers/hetzner/resources/firewalls";
 
-// SMTP (25) and SMTPS (465). Orbit blocks outbound mail ports on every server to stop spam abuse.
+// SMTP (25) and SMTPS (465). Dokkr blocks outbound mail ports on every server to stop spam abuse.
 export const BLOCKED_OUTBOUND_TCP_PORTS = [25, 465] as const;
 
 const ANY_IP = ["0.0.0.0/0", "::/0"];
@@ -25,17 +25,17 @@ function outbound(
   };
 }
 
-// Rules of the Orbit system firewall on every server. Any outbound rule turns Hetzner outbound
+// Rules of the Dokkr system firewall on every server. Any outbound rule turns Hetzner outbound
 // traffic into allow-list mode, so these rules allow everything except TCP 25 and 465.
 export function systemEgressRules(): EgressRule[] {
   return [
-    outbound("tcp", "1-24", "Orbit egress: TCP below SMTP"),
-    outbound("tcp", "26-464", "Orbit egress: TCP between SMTP and SMTPS"),
-    outbound("tcp", `466-${MAX_PORT}`, "Orbit egress: TCP above SMTPS"),
-    outbound("udp", `1-${MAX_PORT}`, "Orbit egress: all UDP"),
-    outbound("icmp", null, "Orbit egress: ICMP"),
-    outbound("esp", null, "Orbit egress: IPsec ESP"),
-    outbound("gre", null, "Orbit egress: GRE"),
+    outbound("tcp", "1-24", "Dokkr egress: TCP below SMTP"),
+    outbound("tcp", "26-464", "Dokkr egress: TCP between SMTP and SMTPS"),
+    outbound("tcp", `466-${MAX_PORT}`, "Dokkr egress: TCP above SMTPS"),
+    outbound("udp", `1-${MAX_PORT}`, "Dokkr egress: all UDP"),
+    outbound("icmp", null, "Dokkr egress: ICMP"),
+    outbound("esp", null, "Dokkr egress: IPsec ESP"),
+    outbound("gre", null, "Dokkr egress: GRE"),
   ];
 }
 
@@ -56,7 +56,7 @@ export function parsePortRange(
 }
 
 // Hetzner applies the union of all firewalls on a server. A tenant outbound rule that opens
-// TCP 25 or 465 would undo the system firewall, so Orbit rejects it.
+// TCP 25 or 465 would undo the system firewall, so Dokkr rejects it.
 export function validateTenantOutboundRules(
   rules: readonly Pick<FirewallRule, "direction" | "protocol" | "port">[],
 ): { ok: true } | { ok: false; reason: string } {
@@ -75,7 +75,7 @@ export function validateTenantOutboundRules(
     if (blocked !== undefined) {
       return {
         ok: false,
-        reason: `Outbound TCP port ${blocked} is blocked on Orbit to prevent spam. Use a mail delivery service on port 587.`,
+        reason: `Outbound TCP port ${blocked} is blocked on Dokkr to prevent spam. Use a mail delivery service on port 587.`,
       };
     }
   }

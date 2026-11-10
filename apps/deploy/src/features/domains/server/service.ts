@@ -121,7 +121,7 @@ export async function loadCatalogs(
       catalogs[id] = tlds;
     } catch (error) {
       // Without the list, routing falls back to the static rule.
-      console.warn(`Orbit could not load ${id} prices`, error);
+      console.warn(`Dokkr could not load ${id} prices`, error);
     }
   }
   return catalogs;
@@ -406,7 +406,7 @@ export async function searchDomains(
       }
     }),
   );
-  // A name another Orbit workspace hosts cannot be bought here, even if the registry says free.
+  // A name another Dokkr workspace hosts cannot be bought here, even if the registry says free.
   // The workspace's own zone for the name is fine: buying reuses it.
   for (const result of results.values()) {
     if (result.status !== "available") continue;
@@ -437,7 +437,7 @@ export async function quoteDomain(
   const registrars = await deps.registrars();
   const catalogs = await loadCatalogs(registrars, deps.now());
   const id = registrarFor(tld, catalogs);
-  if (!id) throw refusal(`Orbit does not sell .${tld} domains.`);
+  if (!id) throw refusal(`Dokkr does not sell .${tld} domains.`);
   const registrar = requireRegistrar(registrars, id);
   const [check] = await registrar.checkDomains([domain]);
   if (!check)
@@ -445,7 +445,7 @@ export async function quoteDomain(
   switch (check.status) {
     case "premium":
       throw refusal(
-        `${domain} is a premium name. Orbit does not sell premium domains.`,
+        `${domain} is a premium name. Dokkr does not sell premium domains.`,
       );
     case "taken":
       throw refusal(`${domain} is already registered.`);
@@ -483,8 +483,8 @@ export interface TransferQuote {
   renewalCents: number;
 }
 
-// The price to move a registered domain to Orbit. Throws a message the person can act on when
-// Orbit cannot take it.
+// The price to move a registered domain to Dokkr. Throws a message the person can act on when
+// Dokkr cannot take it.
 export async function quoteTransfer(
   db: DbOrTx,
   workspaceId: string,
@@ -493,14 +493,14 @@ export async function quoteTransfer(
 ): Promise<TransferQuote> {
   const tld = tldOf(domain);
   if (isReservedDomain(domain)) {
-    throw refusal(`${domain} cannot be moved to Orbit.`);
+    throw refusal(`${domain} cannot be moved to Dokkr.`);
   }
   const existing = await findRegistrationByName(db, domain);
   if (existing) {
     throw refusal(
       existing.workspaceId === workspaceId
-        ? `${domain} is already registered in Orbit.`
-        : `${domain} is already in Orbit.`,
+        ? `${domain} is already registered in Dokkr.`
+        : `${domain} is already in Dokkr.`,
     );
   }
   const hosted = await findOverlappingZone(db, domain);
@@ -508,12 +508,12 @@ export async function quoteTransfer(
     hosted &&
     (hosted.workspaceId !== workspaceId || hosted.name !== domain)
   ) {
-    throw refusal(`${domain} is already in Orbit.`);
+    throw refusal(`${domain} is already in Dokkr.`);
   }
   const registrars = await deps.registrars();
   const catalogs = await loadCatalogs(registrars, deps.now());
   const id = registrarFor(tld, catalogs);
-  if (!id) throw refusal(`Orbit does not take .${tld} domains.`);
+  if (!id) throw refusal(`Dokkr does not take .${tld} domains.`);
   const registrar = requireRegistrar(registrars, id);
   const [check] = await registrar.checkDomains([domain]);
   switch (check?.status) {
@@ -525,10 +525,10 @@ export async function quoteTransfer(
       );
     case "premium":
       throw refusal(
-        `${domain} is a premium name. Orbit does not take premium domains.`,
+        `${domain} is a premium name. Dokkr does not take premium domains.`,
       );
     case "invalid":
-      throw refusal(`${domain} is not a domain Orbit can take.`);
+      throw refusal(`${domain} is not a domain Dokkr can take.`);
     default:
       throw refusal(
         `The registry did not answer for ${domain}. Try again in a minute.`,
@@ -536,7 +536,7 @@ export async function quoteTransfer(
   }
   const [price] = await registrar.getPrices([tld]);
   if (price?.tld !== tld || !price.transfer) {
-    throw refusal(`Orbit cannot transfer .${tld} domains yet.`);
+    throw refusal(`Dokkr cannot transfer .${tld} domains yet.`);
   }
   const pricing = await loadPricing(db, deps);
   return {
@@ -595,7 +595,7 @@ export async function listRegistrations(db: DbOrTx, workspaceId: string) {
     .orderBy(DomainRegistration.name);
 }
 
-// The registration of a zone, for the domain page. Null when the domain was not bought in Orbit.
+// The registration of a zone, for the domain page. Null when the domain was not bought in Dokkr.
 export async function getRegistrationForZone(
   db: DbOrTx,
   workspaceId: string,

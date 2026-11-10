@@ -81,7 +81,7 @@ export function ResizeServerDialog({
         {!off ? (
           <div className="flex flex-col gap-4">
             <p className="text-fg-muted text-sm">
-              Shut the server down first. Orbit asks the operating system to
+              Shut the server down first. Dokkr asks the operating system to
               stop, so nothing is lost.
             </p>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

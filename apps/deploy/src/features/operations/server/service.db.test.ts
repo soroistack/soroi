@@ -230,25 +230,25 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
       workspace,
       actor,
       operation: "workspace.rename",
-      input: { name: "  Orbit HQ " },
+      input: { name: "  Dokkr HQ " },
     });
     if (!result.ok || !("execution" in result)) {
       throw new Error("Expected an executed plan.");
     }
     expect(result.decision).toEqual({ outcome: "auto" });
     expect(result.plan.effects).toEqual([
-      `Rename workspace "${workspace.name}" to "Orbit HQ"`,
+      `Rename workspace "${workspace.name}" to "Dokkr HQ"`,
     ]);
     expect(result.execution).toMatchObject({
       ok: true,
       plan: { status: "executed" },
-      result: { name: "Orbit HQ" },
+      result: { name: "Dokkr HQ" },
     });
     const [renamed] = await db
       .select()
       .from(Workspace)
       .where(eq(Workspace.id, workspace.id));
-    expect(renamed?.name).toBe("Orbit HQ");
+    expect(renamed?.name).toBe("Dokkr HQ");
     const events = await auditFor(result.plan.id);
     expect(events.map((event) => event.type).sort()).toEqual([
       "operation.approved",

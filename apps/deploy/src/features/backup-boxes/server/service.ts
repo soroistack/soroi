@@ -203,12 +203,12 @@ export async function registerBackupBox(
     snapshotPlanEnabled: true,
     now: deps.now(),
   });
-  if (!row) return invalid("Orbit already uses this Storage Box.");
+  if (!row) return invalid("Dokkr already uses this Storage Box.");
   return { ok: true as const, box: row };
 }
 
-// Orders a new Storage Box in a backups project. Orbit pays for it. Only SSH is on, and only from
-// inside Hetzner. Nobody needs the main password, so Orbit does not keep it.
+// Orders a new Storage Box in a backups project. Dokkr pays for it. Only SSH is on, and only from
+// inside Hetzner. Nobody needs the main password, so Dokkr does not keep it.
 export async function createBackupBox(
   db: DbOrTx,
   input: z.output<typeof createBackupBoxInput>,
@@ -388,7 +388,7 @@ export async function ensureBackupAccount(
         homeDirectory,
         password,
         access: SUBACCOUNT_ACCESS,
-        description: `Orbit shared Postgres backups of app server ${input.appServerId}`,
+        description: `Dokkr shared Postgres backups of app server ${input.appServerId}`,
         labels: {
           "orbit/purpose": "shared-postgres-backups",
           "orbit/app-server": input.appServerId,
@@ -562,7 +562,7 @@ export async function purgeDueAccounts(db: DbOrTx, deps: BackupBoxDeps) {
       purged += 1;
     } catch (error) {
       console.error(
-        `Orbit could not delete backup sub-account ${account.username}`,
+        `Dokkr could not delete backup sub-account ${account.username}`,
         error instanceof Error ? error.message : error,
       );
     }
@@ -612,7 +612,7 @@ export async function syncBoxStats(db: DbOrTx, deps: BackupBoxDeps) {
         .where(eq(BackupBox.id, row.id));
     } catch (error) {
       console.error(
-        `Orbit could not read backup box ${row.name}`,
+        `Dokkr could not read backup box ${row.name}`,
         error instanceof Error ? error.message : error,
       );
     }

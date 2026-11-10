@@ -1,4 +1,4 @@
-// Creates Orbit's owner account, or sets a new password for it. Sign-up is off, so this is the way in.
+// Creates Dokkr's owner account, or sets a new password for it. Sign-up is off, so this is the way in.
 // Run: pnpm owner:set you@example.com "Your Name"
 // The password comes from OWNER_PASSWORD, or the script asks for it.
 import { hashPassword } from "better-auth/crypto";

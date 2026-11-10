@@ -11,14 +11,14 @@ function cityOf(location: string) {
 const billing = () => import("~/features/billing/server/service");
 
 export interface DatabaseQuote {
-  // Lines Orbit bills. The server line has kind "database_server", which counts toward the database quota.
+  // Lines Dokkr bills. The server line has kind "database_server", which counts toward the database quota.
   billed: QuoteLine[];
   // The full plan cost, with the backup storage line.
   lines: { label: string; monthlyCents: number }[];
   monthlyCents: number;
 }
 
-// Server + public IPs + data volume. Backup storage sits in Orbit's own bucket and is included,
+// Server + public IPs + data volume. Backup storage sits in Dokkr's own bucket and is included,
 // because Object Storage has no price in the Hetzner /pricing API to quote it from.
 export async function quoteDatabase(
   input: {
@@ -76,7 +76,7 @@ export async function quoteDatabase(
 }
 
 // Billing keys: the database server bills under the server's own key, so the mirror sync
-// closes it if the server disappears outside Orbit.
+// closes it if the server disappears outside Dokkr.
 export async function databaseUsageRefs(
   projectId: string,
   server: Server,

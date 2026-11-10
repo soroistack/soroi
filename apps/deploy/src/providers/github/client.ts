@@ -63,7 +63,7 @@ export function createGithubClient(options: GithubClientOptions) {
         accept: "application/vnd.github+json",
         authorization: auth,
         "x-github-api-version": "2022-11-28",
-        "user-agent": "Orbit",
+        "user-agent": "Dokkr",
         ...(init.body === undefined
           ? {}
           : { "content-type": "application/json" }),
@@ -225,7 +225,7 @@ export function createGithubClient(options: GithubClientOptions) {
         headers: {
           accept: "application/json",
           "content-type": "application/json",
-          "user-agent": "Orbit",
+          "user-agent": "Dokkr",
         },
         body: JSON.stringify({
           client_id: config.clientId,

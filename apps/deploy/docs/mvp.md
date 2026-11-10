@@ -1,6 +1,6 @@
-# Orbit MVP: replace the pm2 box
+# Dokkr MVP: replace the pm2 box
 
-This branch strips Orbit down to what replaces the current hosting: one owner, your own Hetzner token, app
+This branch strips Dokkr down to what replaces the current hosting: one owner, your own Hetzner token, app
 servers, apps from GitHub with env vars and a persistent folder, a Postgres database per app, and domains that
 stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no assistant, no domain buying.
 
@@ -11,20 +11,24 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no 
                               │
         ┌─────────────────────┴───────────────────────┐
         ▼                                             ▼
- Old box 157.180.94.129 (stays)               New app server (Orbit makes it)
+ Old box 157.180.94.129 (stays)               New app server (Dokkr makes it)
  nginx + certbot + pm2                         Caddy (automatic HTTPS) + Docker
-  ├─ orbit.kaarel.dev → :3020 Orbit ◄──polls── Orbit agent
+  ├─ dokkr.dev → :3020 Dokkr ◄──polls── Dokkr agent
   └─ the old apps, until each one moves        ├─ models, kaarel.dev, disc, home, planner …
                                                └─ orbit-postgres (one database per app)
         ▲
- GitHub push ──webhook──► Orbit ──► agent builds on the app server ──► zero-downtime swap
+ GitHub push ──webhook──► Dokkr ──► agent builds on the app server ──► zero-downtime swap
 ```
 
-- Orbit itself runs on the old box like the other apps: a clone in `/root/orbit`, pm2 app `orbit` on port
+- Dokkr itself runs on the old box like the other apps: a clone in `/root/dokkr`, pm2 app `dokkr` on port
   3020, nginx and certbot in front. It needs Node 22. The deploy script installs it with nvm and leaves the
   box's default Node for the other apps.
-- Orbit creates the new app server through the Hetzner API. Apps move there one at a time. When the old box
-  runs only Orbit, you can shrink it.
+- Dokkr creates the new app server through the Hetzner API. Apps move there one at a time. When the old box
+  runs only Dokkr, you can shrink it.
+
+The product name is Dokkr. Internal names still say `orbit`: the agent binary, Docker labels (`orbit.app`),
+the `orbit` Docker network, `orbit-postgres`, `orbit-data-<app>` volumes and env names like `ORBIT_MARKUP_PCT`.
+App servers and the agent protocol depend on them, so they stay.
 
 ## What was cut
 
@@ -40,20 +44,21 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no 
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.
 
-## 1. Orbit on the old box
+## 1. Dokkr on the old box
 
 ### 1.1 DNS
 
-At your DNS host, add `orbit.kaarel.dev A 157.180.94.129`. Wait until `dig +short orbit.kaarel.dev` returns the
+Buy `dokkr.dev` first (free at domeen.ee on 2026-11-10, €19.95/yr). At its DNS host, add an A record for the
+apex (`@`): `dokkr.dev A 157.180.94.129`. Wait until `dig +short dokkr.dev` returns the
 IP.
 
 ### 1.2 Repository and deploy key
 
-Orbit has no Git remote yet. Create a private repository `kaareloun/orbit`, then on your machine:
+Dokkr has no Git remote yet. Create a private repository `kaareloun/dokkr`, then on your machine:
 
 ```bash
 cd ~/Code/orbit
-git remote add origin git@github.com:kaareloun/orbit.git
+git remote add origin git@github.com:kaareloun/dokkr.git
 git push -u origin orbit-mvp:main   # the MVP becomes main
 ```
 
@@ -61,33 +66,33 @@ On the box, make a deploy key and clone (same steps as home-dashboard):
 
 ```bash
 ssh root@157.180.94.129
-ssh-keygen -t ed25519 -f ~/.ssh/github-deploy-orbit -N ""
-cat ~/.ssh/github-deploy-orbit.pub     # GitHub → kaareloun/orbit → Settings → Deploy keys (read-only)
+ssh-keygen -t ed25519 -f ~/.ssh/github-deploy-dokkr -N ""
+cat ~/.ssh/github-deploy-dokkr.pub     # GitHub → kaareloun/dokkr → Settings → Deploy keys (read-only)
 cd /root
-GIT_SSH_COMMAND="ssh -i ~/.ssh/github-deploy-orbit -F /dev/null" git clone git@github.com:kaareloun/orbit.git
-cd orbit && git config core.sshCommand "ssh -i ~/.ssh/github-deploy-orbit -F /dev/null"
+GIT_SSH_COMMAND="ssh -i ~/.ssh/github-deploy-dokkr -F /dev/null" git clone git@github.com:kaareloun/dokkr.git
+cd dokkr && git config core.sshCommand "ssh -i ~/.ssh/github-deploy-dokkr -F /dev/null"
 ```
 
-### 1.3 Database for Orbit
+### 1.3 Database for Dokkr
 
 If Postgres runs on the box (`systemctl status postgresql`):
 
 ```bash
-sudo -u postgres psql -c "CREATE ROLE orbit LOGIN PASSWORD '$(openssl rand -hex 24)';"   # note the password
-sudo -u postgres psql -c "CREATE DATABASE orbit OWNER orbit;"
+sudo -u postgres psql -c "CREATE ROLE dokkr LOGIN PASSWORD '$(openssl rand -hex 24)';"   # note the password
+sudo -u postgres psql -c "CREATE DATABASE dokkr OWNER dokkr;"
 ```
 
 If it does not, install it first: `apt install -y postgresql`.
 
 ### 1.4 `.env`
 
-Create `/root/orbit/.env` (mode 600, never commit it):
+Create `/root/dokkr/.env` (mode 600, never commit it):
 
 ```bash
 APP_ENV=production
 VITE_APP_ENV=production
-BASE_URL=https://orbit.kaarel.dev
-POSTGRES_URL=postgres://orbit:<password>@localhost:5432/orbit
+BASE_URL=https://dokkr.dev
+POSTGRES_URL=postgres://dokkr:<password>@localhost:5432/dokkr
 AUTH_SECRET=<openssl rand -base64 48>
 ENCRYPTION_KEYS=v1:<openssl rand -base64 32>
 # Prices in the UI are Hetzner's own. Hetzner bills you directly.
@@ -104,27 +109,27 @@ GITHUB_APP_CLIENT_SECRET=
 
 Keep `ENCRYPTION_KEYS` safe: it encrypts the Hetzner token and every app's env values. Without it they are lost.
 
-Optional: `RESEND_API_KEY` for password-reset emails. Without it Orbit logs only the email subject, and you
+Optional: `RESEND_API_KEY` for password-reset emails. Without it Dokkr logs only the email subject, and you
 reset the password with `pnpm owner:set` (1.7).
 
 ### 1.5 First deploy by hand
 
 ```bash
-cd /root/orbit
+cd /root/dokkr
 bash ops/mvp/deploy.sh     # nvm Node 22, pnpm via corepack, build, agent, migrate, pm2 start, health check
 pm2 save
 ```
 
-The first build takes a few minutes. It ends with `Orbit is up: {"status":"ok",...}`.
+The first build takes a few minutes. It ends with `Dokkr is up: {"status":"ok",...}`.
 
 ### 1.6 nginx and certificate
 
-`/etc/nginx/sites-available/orbit.kaarel.dev`:
+`/etc/nginx/sites-available/dokkr.dev`:
 
 ```nginx
 server {
     listen 80;
-    server_name orbit.kaarel.dev;
+    server_name dokkr.dev;
 
     # URLs carry one-time tokens (password reset, GitHub setup). Access logs would store them.
     access_log off;
@@ -134,7 +139,7 @@ server {
         proxy_pass http://127.0.0.1:3020;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
-        # Orbit trusts the first X-Forwarded-For entry for rate limits. Replace it; never append to it.
+        # Dokkr trusts the first X-Forwarded-For entry for rate limits. Replace it; never append to it.
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header Connection "";
@@ -146,11 +151,11 @@ server {
 ```
 
 ```bash
-ln -s /etc/nginx/sites-available/orbit.kaarel.dev /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/dokkr.dev /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
-certbot --nginx -d orbit.kaarel.dev
+certbot --nginx -d dokkr.dev
 nginx -t && systemctl reload nginx
-curl -s https://orbit.kaarel.dev/api/health    # {"status":"ok",...}
+curl -s https://dokkr.dev/api/health    # {"status":"ok",...}
 ```
 
 After certbot, check that the `listen 443` block still has `access_log off;` and `X-Forwarded-For $remote_addr`.
@@ -160,54 +165,54 @@ After certbot, check that the `listen 443` block still has `access_log off;` and
 Sign-up is off. These two scripts are the way in:
 
 ```bash
-cd /root/orbit
+cd /root/dokkr
 corepack pnpm owner:set kaareloun@gmail.com "Kaarel"   # asks for a password (10+ characters)
 corepack pnpm hetzner:add-project apps                 # asks for a Hetzner API token
 ```
 
 Make the token in the Hetzner Console → your project → Security → API tokens → Read & Write. Use a new,
-empty project (for example "apps"), so Orbit never sees the old box. `owner:set` also resets a forgotten
-password. Then sign in at https://orbit.kaarel.dev/sign-in.
+empty project (for example "apps"), so Dokkr never sees the old box. `owner:set` also resets a forgotten
+password. Then sign in at https://dokkr.dev/sign-in.
 
-### 1.8 Automatic deploys of Orbit
+### 1.8 Automatic deploys of Dokkr
 
 ```bash
-gh secret set HOST -R kaareloun/orbit --body "157.180.94.129"
-gh secret set USER -R kaareloun/orbit --body "root"
-gh secret set SSH_KEY -R kaareloun/orbit < ~/.ssh/hetzner
+gh secret set HOST -R kaareloun/dokkr --body "157.180.94.129"
+gh secret set USER -R kaareloun/dokkr --body "root"
+gh secret set SSH_KEY -R kaareloun/dokkr < ~/.ssh/hetzner
 # Pins the box's host key. On the box: ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub | cut -d' ' -f2
-gh secret set HOST_FINGERPRINT -R kaareloun/orbit --body "SHA256:..."
+gh secret set HOST_FINGERPRINT -R kaareloun/dokkr --body "SHA256:..."
 ```
 
 From then on every push to `main` runs `.github/workflows/deploy.yml`, which runs `ops/mvp/deploy.sh`.
-If a deploy breaks Orbit, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload orbit`.
+If a deploy breaks Dokkr, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
 
 ## 2. GitHub App
 
 github.com → Settings → Developer settings → GitHub Apps → New GitHub App:
 
-| Field                                          | Value                                                                                        |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Name                                           | e.g. `Kaarel Orbit` (its slug goes to `GITHUB_APP_SLUG`)                                     |
-| Homepage URL                                   | `https://orbit.kaarel.dev`                                                                   |
-| Callback URL                                   | `https://orbit.kaarel.dev/api/git/github/setup`                                              |
-| Request user authorization during installation | on                                                                                           |
-| Setup URL                                      | `https://orbit.kaarel.dev/api/git/github/setup`, "Redirect on update" on                     |
-| Webhook                                        | active, URL `https://orbit.kaarel.dev/api/webhooks/github`, secret = `GITHUB_WEBHOOK_SECRET` |
-| Repository permissions                         | Contents: Read-only. Metadata: Read-only. Commit statuses: Read and write.                   |
-| Subscribe to events                            | Push                                                                                         |
-| Where can it be installed                      | Only on this account                                                                         |
+| Field                                          | Value                                                                                 |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Name                                           | e.g. `Kaarel Dokkr` (its slug goes to `GITHUB_APP_SLUG`)                              |
+| Homepage URL                                   | `https://dokkr.dev`                                                                   |
+| Callback URL                                   | `https://dokkr.dev/api/git/github/setup`                                              |
+| Request user authorization during installation | on                                                                                    |
+| Setup URL                                      | `https://dokkr.dev/api/git/github/setup`, "Redirect on update" on                     |
+| Webhook                                        | active, URL `https://dokkr.dev/api/webhooks/github`, secret = `GITHUB_WEBHOOK_SECRET` |
+| Repository permissions                         | Contents: Read-only. Metadata: Read-only. Commit statuses: Read and write.            |
+| Subscribe to events                            | Push                                                                                  |
+| Where can it be installed                      | Only on this account                                                                  |
 
 Then copy: App ID → `GITHUB_APP_ID`, Client ID → `GITHUB_APP_CLIENT_ID`, a new client secret →
 `GITHUB_APP_CLIENT_SECRET`, a new private key → `GITHUB_APP_PRIVATE_KEY` (one line, `\n` for line breaks, in
-double quotes). Run `bash ops/mvp/deploy.sh` again (or push) so Orbit reads the new `.env`.
+double quotes). Run `bash ops/mvp/deploy.sh` again (or push) so Dokkr reads the new `.env`.
 
-In Orbit: Apps → New app → Connect GitHub. Install the app on the repositories you want to deploy.
+In Dokkr: Apps → New app → Connect GitHub. Install the app on the repositories you want to deploy.
 
 ## 3. The app server
 
-Orbit → Servers → New server. Keep Ubuntu 24.04 and an x86 type: Orbit then sets it up for apps (Docker,
-Caddy with automatic HTTPS, the Orbit agent, ports 80 and 443 open). Add your SSH key (`~/.ssh/hetzner.pub`)
+Dokkr → Servers → New server. Keep Ubuntu 24.04 and an x86 type: Dokkr then sets it up for apps (Docker,
+Caddy with automatic HTTPS, the Dokkr agent, ports 80 and 443 open). Add your SSH key (`~/.ssh/hetzner.pub`)
 so you can still log in as root.
 
 Size: the old box runs about 8 apps. Start with **CX33** (4 vCPU, 8 GB). The wizard shows Hetzner's price.
@@ -220,10 +225,10 @@ The server shows "Ready" when the agent has called home (a few minutes after lau
 
 Do this per app. Start with a simple one (kaarel.dev or models.kaarel.dev), then the rest.
 
-1. **New app** → pick the repository and `main` → pick the app server. Orbit builds with the repo's
+1. **New app** → pick the repository and `main` → pick the app server. Dokkr builds with the repo's
    `Dockerfile` if there is one, otherwise Railpack detects Node, Bun, pnpm and so on.
 2. **Settings** before the first real deploy, if needed:
-   - _Port_: Orbit sets `PORT` itself and routes to it. The apps already read `PORT`, so the default 3000 works.
+   - _Port_: Dokkr sets `PORT` itself and routes to it. The apps already read `PORT`, so the default 3000 works.
      Do not set `PORT` as an env var (the `.env` paste skips it).
    - _Build / start command_: only when detection guesses wrong (see the table below).
    - _Release command_: runs before traffic moves, e.g. `pnpm db:migrate`.
@@ -237,19 +242,19 @@ Do this per app. Start with a simple one (kaarel.dev or models.kaarel.dev), then
 5. **Deploy** and watch the log. The deploy goes live only after the health check passes. The app is
    reachable once it has a domain (step 7).
 6. **Files** (apps with a persistent folder): copy the data in, see section 6.
-7. **Domains** → add `models.kaarel.dev` (DNS stays where it is). Orbit shows the A record. At
+7. **Domains** → add `models.kaarel.dev` (DNS stays where it is). Dokkr shows the A record. At
    your DNS host, change the existing A record for that name from `157.180.94.129` to the new server's IP.
-   Delete any AAAA record for the name. Orbit checks every 5 minutes and turns on HTTPS by itself. The Domains
+   Delete any AAAA record for the name. Dokkr checks every 5 minutes and turns on HTTPS by itself. The Domains
    page lists every domain with its status and the record to set.
 8. When the domain shows _Active_, stop the old process: `pm2 delete <name> && pm2 save`. Remove its nginx
    site and run `nginx -t && systemctl reload nginx`. Remove the GitHub Actions deploy workflow from the app's
-   repository (or its `HOST` secret), because Orbit deploys on push now.
+   repository (or its `HOST` secret), because Dokkr deploys on push now.
 
 Tip: lower the TTL of the A record a day before the switch, so a mistake can be undone fast.
 
 ### Notes per app
 
-| App                | Old port | What to set in Orbit                                                                                                                                                                                              |
+| App                | Old port | What to set in Dokkr                                                                                                                                                                                              |
 | ------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | models.kaarel.dev  | 3001     | Bun app. Start command `bun .output/server/index.mjs` if detection picks another one.                                                                                                                             |
 | disc.kaarel.dev    | 3002     | Check its `pm2.config.cjs` for the start command and copy it to Settings.                                                                                                                                         |
@@ -257,13 +262,13 @@ Tip: lower the TTL of the A record a day before the switch, so a mistake can be 
 | home.kaarel.dev    | 3008     | Bun, `server.mjs`. Persistent folder `/app/data` (holds `board.json`). Env `TZ=Europe/Tallinn`. Copy `data/board.json` in (section 6). Update the MCP URL only if the domain changes.                             |
 | planner.kaarel.dev | 3010     | Bun, `server.mjs`. Persistent folder `/app/data`. Copy `data/` in.                                                                                                                                                |
 | rehviekspress.ee   | 3003     | pnpm + turbo monorepo. Build command `pnpm build --filter=@acme/tanstack...`, start command `pnpm --filter @acme/tanstack start`, release command `pnpm db:migrate`. Memory 1024 MB or more. Database: section 5. |
-| rehvivordlus.ee    | 3006     | Second Orbit app from the same repository: build `pnpm build --filter=@acme/listing...`, start `pnpm --filter @acme/listing start`.                                                                               |
+| rehvivordlus.ee    | 3006     | Second Dokkr app from the same repository: build `pnpm build --filter=@acme/listing...`, start `pnpm --filter @acme/listing start`.                                                                               |
 | leads.kaarel.dev   | 3007     | Has a `docker-compose.yaml` and firecrawl on 3004. Leave it on the old box for now.                                                                                                                               |
-| deals.kaarel.dev   | none     | A background worker with no web page and the `claude` CLI. Orbit apps need an HTTP health check, so leave it on pm2 for now.                                                                                      |
+| deals.kaarel.dev   | none     | A background worker with no web page and the `claude` CLI. Dokkr apps need an HTTP health check, so leave it on pm2 for now.                                                                                      |
 
 ## 5. Move a Postgres database
 
-1. In Orbit, app → **Database** → _Add Postgres_. The tab shows how to reach it through an SSH tunnel and the
+1. In Dokkr, app → **Database** → _Add Postgres_. The tab shows how to reach it through an SSH tunnel and the
    password, once.
 2. Dump on the old box and restore through the tunnel from your machine:
 
@@ -293,17 +298,17 @@ Then restart the app from its page (the menu next to Deploy).
 
 ## 7. Day to day
 
-- Push to `main` → Orbit builds on the app server and swaps with no downtime. A failed health check keeps
+- Push to `main` → Dokkr builds on the app server and swaps with no downtime. A failed health check keeps
   the old version running.
 - Roll back from the app's Deploys tab.
 - Env changes take effect with the next deploy.
 - Logs: the app's Deploys tab shows build and start logs. Runtime logs on the app server:
   `docker logs -f $(docker ps -qf label=orbit.app=<app slug>)`.
-- Orbit itself: `pm2 logs orbit` on the old box.
+- Dokkr itself: `pm2 logs dokkr` on the old box.
 
 ## Not done in this MVP
 
-- Backups of the shared Postgres (needs a Storage Box page) and of Orbit's own database
+- Backups of the shared Postgres (needs a Storage Box page) and of Dokkr's own database
   (`pg_dump` cron on the old box is enough for now).
 - Workers without a web page (deals.kaarel.dev).
-- Moving Orbit itself off the old box.
+- Moving Dokkr itself off the old box.

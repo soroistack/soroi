@@ -24,7 +24,7 @@ export function zoneNotFound() {
   return new TRPCError({ code: "NOT_FOUND", message: "Zone not found." });
 }
 
-// A zone of the workspace, by Orbit ID.
+// A zone of the workspace, by Dokkr ID.
 export async function getOwnedZone(
   db: DbOrTx,
   workspaceId: string,
@@ -199,7 +199,7 @@ export async function listWorkspaceZoneNames(
     .map((zone) => zone.data.name);
 }
 
-// A live read of the zonefile. Orbit does not store zonefiles.
+// A live read of the zonefile. Dokkr does not store zonefiles.
 export async function exportZonefile(
   db: DbOrTx,
   workspaceId: string,
@@ -239,7 +239,7 @@ export async function readZoneRecordSets(db: DbOrTx, resourceId: string) {
 export function zoneTaken(name: string) {
   return new TRPCError({
     code: "CONFLICT",
-    message: `Orbit cannot host ${name}: it or a domain around it is already a zone in Orbit.`,
+    message: `Dokkr cannot host ${name}: it or a domain around it is already a zone in Dokkr.`,
   });
 }
 
@@ -268,7 +268,7 @@ export async function createHostedZone(
     });
   } catch (error) {
     if (hasHetznerCode(error, "uniqueness_error")) throw zoneTaken(input.name);
-    throw explainHetznerError(error, "Orbit could not create the zone.");
+    throw explainHetznerError(error, "Dokkr could not create the zone.");
   }
   // Zones keep their real name. A prefix would change the domain.
   const row = await recordResource(db, {

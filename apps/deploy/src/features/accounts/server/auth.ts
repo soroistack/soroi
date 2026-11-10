@@ -52,7 +52,7 @@ export const auth = betterAuth({
   secret: env.AUTH_SECRET,
   trustedOrigins: [env.BASE_URL],
   advanced: {
-    // Secure, __Secure- prefixed cookies whenever Orbit runs on HTTPS. Production requires HTTPS.
+    // Secure, __Secure- prefixed cookies whenever Dokkr runs on HTTPS. Production requires HTTPS.
     useSecureCookies: env.BASE_URL.startsWith("https://"),
     // Caddy replaces X-Forwarded-For with the real client IP, so the rate limits count per client.
     ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
@@ -60,7 +60,7 @@ export const auth = betterAuth({
   database: withHashedOAuthTokens(
     drizzleAdapter(db, { provider: "pg", schema: authSchema }),
   ),
-  // Per IP. Memory storage is enough while Orbit runs as one process.
+  // Per IP. Memory storage is enough while Dokkr runs as one process.
   rateLimit: {
     enabled: true,
     storage: "memory",
@@ -81,7 +81,7 @@ export const auth = betterAuth({
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
-        subject: "Reset your Orbit password",
+        subject: "Reset your Dokkr password",
         text: `Open this link to set a new password:\n${url}\n\nIf you did not ask for this, ignore this email.`,
       });
     },
@@ -93,7 +93,7 @@ export const auth = betterAuth({
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
-        subject: "Confirm your email for Orbit",
+        subject: "Confirm your email for Dokkr",
         text: `Open this link to confirm your email:\n${url}`,
       });
     },

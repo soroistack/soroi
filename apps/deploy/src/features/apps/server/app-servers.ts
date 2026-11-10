@@ -9,7 +9,7 @@ export const APP_SERVER_BOOTSTRAP_TTL_MS = 6 * 60 * 60 * 1000;
 // Placeholder sha256 when the agent is not built. Production refuses it.
 const UNBUILT_AGENT_SHA = "0".repeat(64);
 
-// The cloud-init for a new app server and the hash Orbit keeps of its one-time bootstrap token.
+// The cloud-init for a new app server and the hash Dokkr keeps of its one-time bootstrap token.
 // The token itself exists only in the user data Hetzner receives.
 export async function prepareAppServer(input: {
   server: { memoryGb: number; cores: number };
@@ -140,7 +140,7 @@ export async function requireAppServer(
   if (!appServer) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: `Server "${server.name}" is not an app server. Apps run only on servers launched with "App server" turned on, which installs Docker, Caddy and the Orbit agent. Launch a new server with it, or pick another server.`,
+      message: `Server "${server.name}" is not an app server. Apps run only on servers launched with "App server" turned on, which installs Docker, Caddy and the Dokkr agent. Launch a new server with it, or pick another server.`,
     });
   }
   if (appServer.status === "failed") {

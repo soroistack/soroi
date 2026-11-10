@@ -152,19 +152,19 @@ function demoStep(request: ModelRequest): FakeReply {
       };
     }
     return {
-      text: `Here is what Orbit reports: **${summary}**\n\nThis is the demo model, so the answer stays short. Expand the tool chip above to see the data.`,
+      text: `Here is what Dokkr reports: **${summary}**\n\nThis is the demo model, so the answer stays short. Expand the tool chip above to see the data.`,
     };
   }
   const texts = blocks.flatMap((block) =>
     block.type === "text" ? [block.text] : [],
   );
-  // The typed prompt is the last text block. Orbit's plan updates come before it.
+  // The typed prompt is the last text block. Dokkr's plan updates come before it.
   const question = (texts.at(-1) ?? "").toLowerCase();
   const update = texts.find((text) => text.startsWith("<orbit_plan_updates>"));
   if (update) {
     const lines = update.split("\n").slice(1, -1);
     return {
-      text: `Orbit reports:\n\n${lines.map((line) => `- ${line}`).join("\n")}`,
+      text: `Dokkr reports:\n\n${lines.map((line) => `- ${line}`).join("\n")}`,
     };
   }
   if (question.includes("launch") || question.includes("create")) {

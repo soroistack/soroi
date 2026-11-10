@@ -23,7 +23,7 @@ export function AppList() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Apps"
-        description="Your apps, the servers they share and every deploy. Push to your branch and Orbit ships it."
+        description="Your apps, the servers they share and every deploy. Push to your branch and Dokkr ships it."
         meta={
           apps.length > 0
             ? `${apps.length} ${apps.length === 1 ? "app" : "apps"} on ${servers.size} ${servers.size === 1 ? "server" : "servers"}`

@@ -56,7 +56,7 @@ export interface DatabaseDeps extends ServerDeps {
   backupStorage?: () => Promise<BackupStorageConfig>;
   secretBox?: () => Promise<SecretBox>;
   agentBinary?: () => Promise<{ sha256: string } | null>;
-  // Orbit's public URL, which agents call.
+  // Dokkr's public URL, which agents call.
   baseUrl?: () => Promise<string>;
   appEnv?: () => Promise<string>;
 }
@@ -89,7 +89,7 @@ export function generateCipherPass() {
   return randomBytes(48).toString("base64url");
 }
 
-// The server types Orbit offers for databases. The agent is built for x86 only.
+// The server types Dokkr offers for databases. The agent is built for x86 only.
 export async function resolveServerType(
   ctx: { db: DbOrTx; workspace: WorkspaceRow },
   input: { serverType: string; location: string },
@@ -200,12 +200,12 @@ export async function createDefaultNetwork(
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
       message:
-        "Orbit found no free private range for a default network. Pick a network.",
+        "Dokkr found no free private range for a default network. Pick a network.",
     });
   }
   const names = new Set(existing.map((network) => network.name));
   const name = names.has("default") ? `default-${zone}` : "default";
-  const network = await callHetzner("Orbit could not create the network.", () =>
+  const network = await callHetzner("Dokkr could not create the network.", () =>
     cloud.provider.createNetwork({
       name: cloud.toHetznerName(name),
       ipRange,
@@ -277,7 +277,7 @@ export async function provisionDatabaseServer(
   const provider = cloud.provider;
   try {
     const firewall = await callHetzner(
-      "Orbit could not create the database firewall.",
+      "Dokkr could not create the database firewall.",
       () =>
         provider.createFirewall({
           name: cloud.toHetznerName(`db-${database.name}`),
@@ -296,7 +296,7 @@ export async function provisionDatabaseServer(
     });
 
     const volume = await callHetzner(
-      "Orbit could not create the data volume.",
+      "Dokkr could not create the data volume.",
       () =>
         provider.createVolume({
           name: cloud.toHetznerName(`db-${database.name}-data`),
@@ -356,9 +356,9 @@ export async function provisionDatabaseServer(
     });
 
     const egress = await ensureSystemFirewall(db, cloud.projectId, deps);
-    // No SSH key: SSH is off on database servers. Hetzner returns a root password, which Orbit drops.
+    // No SSH key: SSH is off on database servers. Hetzner returns a root password, which Dokkr drops.
     const server = await callHetzner(
-      "Orbit could not create the database server.",
+      "Dokkr could not create the database server.",
       () =>
         provider.createServer({
           name: cloud.toHetznerName(`db-${database.name}`),
@@ -485,7 +485,7 @@ async function recordServerLinks(
     });
   } catch (error) {
     console.error(
-      `Orbit could not refresh the links of server ${target.server.id}`,
+      `Dokkr could not refresh the links of server ${target.server.id}`,
       error,
     );
   }

@@ -20,7 +20,7 @@ import {
 import { HetznerProject } from "~/features/project-pool/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
-// A managed database: one Hetzner server with a data volume, run by the Orbit agent.
+// A managed database: one Hetzner server with a data volume, run by the Dokkr agent.
 export const ManagedDatabase = pgTable(
   "managed_database",
   (t) => ({
@@ -131,7 +131,7 @@ export const DatabaseBackup = pgTable(
   ],
 );
 
-// A restore into a new database. Orbit never restores in place.
+// A restore into a new database. Dokkr never restores in place.
 export const DatabaseRestore = pgTable(
   "database_restore",
   (t) => ({
@@ -161,7 +161,7 @@ export const DatabaseRestore = pgTable(
   (table) => [index("database_restore_source_idx").on(table.sourceDatabaseId)],
 );
 
-// A weekly check that the backups restore: an Orbit-owned worker restores them and checks the copy.
+// A weekly check that the backups restore: an Dokkr-owned worker restores them and checks the copy.
 export const DatabaseTestRestore = pgTable(
   "database_test_restore",
   (t) => ({

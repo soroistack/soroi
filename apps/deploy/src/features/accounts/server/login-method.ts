@@ -49,7 +49,7 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
   }
 }
 
-// The verified email of a Google ID token, lower case. Null unless Google issued it for Orbit's client
+// The verified email of a Google ID token, lower case. Null unless Google issued it for Dokkr's client
 // and for this account. The token came from Google's token endpoint over TLS during this sign-in.
 export function googleVerifiedEmail(
   account: GoogleAccountToken,

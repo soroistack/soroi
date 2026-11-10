@@ -1,4 +1,4 @@
-// Gives Orbit a Hetzner Cloud project to create servers in. Run it once, before the first server.
+// Gives Dokkr a Hetzner Cloud project to create servers in. Run it once, before the first server.
 // Run: pnpm hetzner:add-project apps
 // The API token (Read & Write) comes from HETZNER_TOKEN, or the script asks for it.
 import { addProject } from "../../src/features/project-pool/server/service";

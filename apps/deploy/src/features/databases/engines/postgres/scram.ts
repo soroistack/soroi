@@ -4,7 +4,7 @@ const ITERATIONS = 4096;
 
 // Builds the SCRAM-SHA-256 verifier Postgres stores (RFC 5802, RFC 7677).
 // The agent sends this to Postgres instead of the password, so the password never reaches SQL or logs.
-// Orbit generates ASCII passwords, so SASLprep normalization does not change them.
+// Dokkr generates ASCII passwords, so SASLprep normalization does not change them.
 export function scramSha256Verifier(
   password: string,
   options: { salt?: Buffer; iterations?: number } = {},

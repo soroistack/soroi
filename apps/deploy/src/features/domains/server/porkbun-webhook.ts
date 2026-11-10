@@ -21,7 +21,7 @@ export interface WebhookAnswer {
 
 // Verifies the signature over the raw body before parsing. Duplicate deliveries do nothing.
 // Registrations and renewals move the expiry date forward. A completed transfer finishes the
-// pending transfer order. Orbit sends its own reminders, so
+// pending transfer order. Dokkr sends its own reminders, so
 // "expiring" events are only recorded.
 export async function handlePorkbunWebhook(
   db: DbOrTx,

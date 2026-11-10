@@ -93,7 +93,7 @@ export function subnetOutsideReason(networkRange: string, subnetRange: string) {
     : `The subnet ${subnetRange} is not inside the network range ${networkRange}.`;
 }
 
-const id = (what: string) => z.uuid().describe(`The Orbit ID of the ${what}.`);
+const id = (what: string) => z.uuid().describe(`The Dokkr ID of the ${what}.`);
 const networkZone = z
   .enum(NETWORK_ZONES)
   .describe(
@@ -153,7 +153,7 @@ export const attachServerInput = z.object({
     )
     .optional()
     .describe(
-      "Fixed private IP inside a subnet. Orbit picks a free one when left out.",
+      "Fixed private IP inside a subnet. Dokkr picks a free one when left out.",
     ),
 });
 

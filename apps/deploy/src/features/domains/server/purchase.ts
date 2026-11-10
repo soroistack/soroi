@@ -340,7 +340,7 @@ export async function executePurchase(
         );
       }
     } catch (error) {
-      const reason = `Orbit could not create the DNS zone: ${error instanceof Error ? error.message : "unknown error"}`;
+      const reason = `Dokkr could not create the DNS zone: ${error instanceof Error ? error.message : "unknown error"}`;
       await refund(reason);
       throw failed(`${reason} Your card was refunded.`, error);
     }
@@ -373,8 +373,8 @@ export async function executePurchase(
       const reason = `The registrar did not answer: ${again instanceof Error ? again.message : "unknown error"}`;
       await refund(reason);
       await alertOperators(deps, {
-        subject: `Orbit: check ${domain} at ${order.registrar}`,
-        text: `Registering ${domain} (order ${order.id}) failed twice without a clear answer. Orbit refunded the card. Check that ${order.registrar} did not register it anyway.`,
+        subject: `Dokkr: check ${domain} at ${order.registrar}`,
+        text: `Registering ${domain} (order ${order.id}) failed twice without a clear answer. Dokkr refunded the card. Check that ${order.registrar} did not register it anyway.`,
       });
       throw failed(`${reason} Your card was refunded.`, again);
     }
@@ -383,13 +383,13 @@ export async function executePurchase(
     await refund(result.message);
     if (result.reason === "insufficient_funds") {
       await alertOperators(deps, {
-        subject: `Orbit: ${order.registrar} balance too low`,
+        subject: `Dokkr: ${order.registrar} balance too low`,
         text: `Registering ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
       });
     }
     throw failed(
       result.reason === "insufficient_funds"
-        ? `Orbit could not register ${domain} right now. Your card was refunded. Try again later.`
+        ? `Dokkr could not register ${domain} right now. Your card was refunded. Try again later.`
         : `The registrar refused ${domain}: ${result.message} Your card was refunded.`,
     );
   }

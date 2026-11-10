@@ -147,7 +147,7 @@ async function runTool(
     console.error(`Assistant tool ${name} failed`, error);
     return {
       isError: true,
-      text: "The tool failed. Orbit logged the error. Try again later.",
+      text: "The tool failed. Dokkr logged the error. Try again later.",
     };
   }
 }

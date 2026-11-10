@@ -52,7 +52,7 @@ export type AppDatabaseRow = typeof AppDatabase.$inferSelect;
 export interface AppDatabaseDeps {
   secretBox?: () => Promise<SecretBox>;
   now?: () => Date;
-  // Reaches Orbit's backup Storage Boxes.
+  // Reaches Dokkr's backup Storage Boxes.
   providers?: ProjectProviderFactory;
   clock?: Clock;
 }
@@ -219,16 +219,16 @@ export async function planSharedDatabase(
           `Start Postgres ${SHARED_POSTGRES_VERSION} on server "${server.name}", shared by its apps, with at most ${formatMb(headroom.postgresMb)} of memory (${formatMb(Math.max(0, headroom.freeMb))} stays free)`,
         ]),
     `Create database "${name}" and role "${name}". The role owns only this database and cannot open the others`,
-    `Set ${DATABASE_ENV_KEYS.join(", ")} for app "${target.appName}". Orbit stores the password encrypted and shows it once on the app page`,
+    `Set ${DATABASE_ENV_KEYS.join(", ")} for app "${target.appName}". Dokkr stores the password encrypted and shows it once on the app page`,
     ...(replaced.length > 0
       ? [`Replace the app's current ${replaced.join(", ")}`]
       : []),
     "Only apps on this server can connect. No port opens to the internet",
     backups
-      ? `Back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days. Backups go to Orbit's backup storage, into an account only this server can reach`
+      ? `Back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days. Backups go to Dokkr's backup storage, into an account only this server can reach`
       : instance
         ? "No backups on this server. Start them with reset backup access on its shared Postgres page"
-        : "No backups: Orbit has no backup storage free right now",
+        : "No backups: Dokkr has no backup storage free right now",
     target.live
       ? `Restart app "${target.appName}" with its current version, so it gets the database`
       : "The app's first deploy gets the database",

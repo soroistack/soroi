@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and starts the checked-out commit on the existing pm2 box, as root, from /root/orbit.
+# Builds and starts the checked-out commit on the existing pm2 box, as root, from /root/dokkr.
 # Run after `git fetch origin && git reset --hard origin/main` (the deploy workflow does both).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -11,8 +11,8 @@ export NVM_DIR="$HOME/.nvm"
 . "$NVM_DIR/nvm.sh"
 nvm install >/dev/null # reads .nvmrc
 nvm use >/dev/null
-export ORBIT_NODE
-ORBIT_NODE="$(nvm which current)"
+export DOKKR_NODE
+DOKKR_NODE="$(nvm which current)"
 export PATH="$HOME/.bun/bin:$PATH" CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 # pnpm comes from package.json "packageManager" through corepack, so the box's own pnpm stays as it is.
 pnpm() { corepack pnpm "$@"; }
@@ -33,16 +33,16 @@ rm -rf .output-prev
 if [ -d .output ]; then mv .output .output-prev; fi
 mv .output-next .output
 
-"$PM2" startOrReload ops/mvp/pm2.config.cjs --only orbit --update-env
+"$PM2" startOrReload ops/mvp/pm2.config.cjs --only dokkr --update-env
 "$PM2" save >/dev/null
 
 for _ in $(seq 1 45); do
   if curl -fsS --max-time 3 http://127.0.0.1:3020/api/health >/dev/null; then
-    echo "Orbit is up: $(curl -fsS http://127.0.0.1:3020/api/health)"
+    echo "Dokkr is up: $(curl -fsS http://127.0.0.1:3020/api/health)"
     exit 0
   fi
   sleep 2
 done
-echo "Orbit did not become healthy in 90 s. Previous build: .output-prev" >&2
-"$PM2" logs orbit --lines 80 --nostream >&2 || true
+echo "Dokkr did not become healthy in 90 s. Previous build: .output-prev" >&2
+"$PM2" logs dokkr --lines 80 --nostream >&2 || true
 exit 1

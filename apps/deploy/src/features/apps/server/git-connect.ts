@@ -7,7 +7,7 @@ import { z } from "zod/v4";
 import { App, GitConnection } from "~/features/apps/server/schema";
 import { recordEvent } from "~/features/audit/server/service";
 
-// The connect flows leave Orbit and come back. The state ties the return to the workspace and
+// The connect flows leave Dokkr and come back. The state ties the return to the workspace and
 // person who started it, and expires.
 const STATE_TTL_MS = 15 * 60 * 1000;
 // Without user verification, only an installation made this recently can be claimed.
@@ -128,7 +128,7 @@ export async function completeGithubInstall(
 ): Promise<ConnectResult> {
   const github = loaded.git.github;
   if (!github)
-    return { ok: false, reason: "GitHub is not configured in this Orbit." };
+    return { ok: false, reason: "GitHub is not configured in this Dokkr." };
   const state = verifyConnectState(input.state, {
     secret: input.secret,
     now: loaded.now(),
@@ -139,7 +139,7 @@ export async function completeGithubInstall(
     return {
       ok: false,
       reason:
-        "The link expired or belongs to another person. Start again from Orbit.",
+        "The link expired or belongs to another person. Start again from Dokkr.",
     };
   }
   if (!input.installationId || !/^\d{1,20}$/.test(input.installationId)) {
@@ -149,7 +149,7 @@ export async function completeGithubInstall(
   try {
     installation = await github.getInstallation(input.installationId);
   } catch {
-    return { ok: false, reason: "Orbit cannot see this GitHub installation." };
+    return { ok: false, reason: "Dokkr cannot see this GitHub installation." };
   }
   if (loaded.git.githubVerifiesUser) {
     // Proves the person can see the installation, so nobody claims another account's ID.
@@ -172,7 +172,7 @@ export async function completeGithubInstall(
     return {
       ok: false,
       reason:
-        "This GitHub installation is older than an hour. Uninstall the Orbit app on GitHub and install it again from Orbit.",
+        "This GitHub installation is older than an hour. Uninstall the Dokkr app on GitHub and install it again from Dokkr.",
     };
   }
   const [existing] = await db
@@ -229,7 +229,7 @@ export async function completeGithubInstall(
   };
 }
 
-// The GitLab OAuth callback. Orbit keeps only the refresh token, encrypted.
+// The GitLab OAuth callback. Dokkr keeps only the refresh token, encrypted.
 export async function completeGitlabOauth(
   db: DbOrTx,
   input: {
@@ -243,7 +243,7 @@ export async function completeGitlabOauth(
 ): Promise<ConnectResult> {
   const gitlab = loaded.git.gitlab;
   if (!gitlab)
-    return { ok: false, reason: "GitLab is not configured in this Orbit." };
+    return { ok: false, reason: "GitLab is not configured in this Dokkr." };
   const state = verifyConnectState(input.state, {
     secret: input.secret,
     now: loaded.now(),
@@ -254,7 +254,7 @@ export async function completeGitlabOauth(
     return {
       ok: false,
       reason:
-        "The link expired or belongs to another person. Start again from Orbit.",
+        "The link expired or belongs to another person. Start again from Dokkr.",
     };
   }
   if (!input.code) return { ok: false, reason: "GitLab did not grant access." };

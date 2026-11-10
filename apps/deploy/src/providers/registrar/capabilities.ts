@@ -1,4 +1,4 @@
-// What Orbit needs from a domain registrar. Porkbun and INWX implement it, and so do the fakes.
+// What Dokkr needs from a domain registrar. Porkbun and INWX implement it, and so do the fakes.
 // Registrar response shapes never leave their provider folder.
 
 export const REGISTRAR_IDS = ["porkbun", "inwx"] as const;
@@ -22,7 +22,7 @@ export interface TldPrice {
 export type AvailabilityStatus =
   | "available"
   | "taken"
-  // Priced by the registry above the standard price. Orbit does not sell these.
+  // Priced by the registry above the standard price. Dokkr does not sell these.
   | "premium"
   // The registry did not answer. Neither available nor taken.
   | "unknown"
@@ -116,7 +116,7 @@ export interface Registrar {
   renew(
     request: RenewRequest,
   ): Promise<RegistrarResult<{ expiresAt: Date | null }>>;
-  // Orbit renews by itself. The registrar's own auto-renew stays off.
+  // Dokkr renews by itself. The registrar's own auto-renew stays off.
   setRegistrarAutoRenew(domain: string, on: boolean): Promise<void>;
   setNameservers(domain: string, nameservers: string[]): Promise<void>;
   transferIn(

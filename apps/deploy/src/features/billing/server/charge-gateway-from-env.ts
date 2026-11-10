@@ -7,7 +7,7 @@ import { stripeGatewayFromEnv } from "~/features/billing/server/stripe-gateway-f
 const store = globalThis as { orbitDevCharges?: FakeChargeGateway };
 
 // Stripe when configured. With the development test card, an in-memory fake that always pays.
-// Null otherwise: Orbit then cannot take one-off payments.
+// Null otherwise: Dokkr then cannot take one-off payments.
 export function chargeGatewayFromEnv(): ChargeGateway | null {
   const stripe = stripeGatewayFromEnv();
   if (stripe) return stripe;

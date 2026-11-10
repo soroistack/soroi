@@ -43,7 +43,7 @@ export function ApplyFirewallDialog({
         </Button>
       }
       title="Apply to servers"
-      description={`A server can have ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Orbit egress guard. Free.`}
+      description={`A server can have ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Dokkr egress guard. Free.`}
     >
       <div className="flex flex-col gap-4">
         <ul className="flex flex-col gap-2">

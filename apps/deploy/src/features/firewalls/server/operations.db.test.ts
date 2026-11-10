@@ -50,7 +50,7 @@ describe.skipIf(!databaseUrl)("firewall operations (database)", () => {
       serverIds: [server.id],
     });
     expect(applied.plan.effects).toContain(
-      "Orbit egress guard: outbound mail ports 25/465 blocked",
+      "Dokkr egress guard: outbound mail ports 25/465 blocked",
     );
     expect(
       (
@@ -134,7 +134,7 @@ describe.skipIf(!databaseUrl)("firewall operations (database)", () => {
       const rule = { direction: "out", protocol: "tcp", port, ips: ANY };
       await expect(
         t.run(member, "firewall.create", { name: "mail", rules: [SSH, rule] }),
-      ).rejects.toThrow(`Outbound TCP port ${blocked} is blocked on Orbit`);
+      ).rejects.toThrow(`Outbound TCP port ${blocked} is blocked on Dokkr`);
       await t.runOk(member, "firewall.create", { name: "ok", rules: [SSH] });
       const [firewall] = await cloud.listResources(
         db,
@@ -147,11 +147,11 @@ describe.skipIf(!databaseUrl)("firewall operations (database)", () => {
           firewallId: firewall.id,
           rules: [rule],
         }),
-      ).rejects.toThrow(`Outbound TCP port ${blocked} is blocked on Orbit`);
+      ).rejects.toThrow(`Outbound TCP port ${blocked} is blocked on Dokkr`);
     },
   );
 
-  it("keeps the Orbit system firewall invisible and unchangeable", async () => {
+  it("keeps the Dokkr system firewall invisible and unchangeable", async () => {
     const { db, cloud, CloudResource, drizzle } = t.get();
     const member = await t.createMember();
     const system = await cloud.ensureSystemFirewall(db, t.state.projectId, {

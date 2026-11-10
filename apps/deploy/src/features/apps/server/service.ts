@@ -477,7 +477,7 @@ export async function readDeploymentLogs(
     .limit(input.limit ?? 200);
 }
 
-// The last lines of a deployment's log, for agents. Logs never hold Orbit secrets:
+// The last lines of a deployment's log, for agents. Logs never hold Dokkr secrets:
 // the agent scrubs env values and tokens before it sends them.
 export async function tailDeploymentLogs(
   db: DbOrTx,

@@ -8,7 +8,7 @@ import { defaultSecretBox } from "~/features/databases/server/agent-commands";
 export interface AppDeps extends ServerDeps {
   git?: () => Promise<GitProviders>;
   secretBox?: () => Promise<SecretBox>;
-  // Orbit's public URL, for webhooks, commit status links and CI snippets.
+  // Dokkr's public URL, for webhooks, commit status links and CI snippets.
   baseUrl?: () => Promise<string>;
   now?: () => Date;
 }

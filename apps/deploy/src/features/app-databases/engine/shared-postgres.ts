@@ -99,7 +99,7 @@ export function postgresImage(version: string) {
 }
 
 // The official image plus pgBackRest from the PGDG apt repository the image already trusts.
-// Built once per server, so Orbit needs no image registry.
+// Built once per server, so Dokkr needs no image registry.
 export function imageRecipe(version: string) {
   if (!/^\d{2}$/.test(version)) throw new Error("Invalid Postgres version.");
   return `FROM postgres:${version}-bookworm
@@ -155,7 +155,7 @@ function assertSubnet(cidr: string) {
 export function renderSharedPgHba(subnets: readonly string[]) {
   if (subnets.length === 0) throw new Error("The orbit network has no subnet.");
   const lines = [
-    "# Managed by the Orbit agent. Changes here are overwritten.",
+    "# Managed by the Dokkr agent. Changes here are overwritten.",
     "# TYPE  DATABASE  USER      ADDRESS          METHOD",
     "local   all       postgres                   peer",
     "local   all       all                        scram-sha-256",
@@ -170,7 +170,7 @@ export function renderSharedPgHba(subnets: readonly string[]) {
 }
 
 export function renderRestorePgHba() {
-  return `# Managed by the Orbit agent.
+  return `# Managed by the Dokkr agent.
 local   all       postgres                   peer
 local   all       all                        reject
 host    all       all       all              reject

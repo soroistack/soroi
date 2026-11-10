@@ -54,7 +54,7 @@ export const serverEnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().default(""),
   GOOGLE_CLIENT_SECRET: z.string().default(""),
   RESEND_API_KEY: z.string().default(""),
-  EMAIL_FROM: z.string().default("Orbit <orbit@kaarel.dev>"),
+  EMAIL_FROM: z.string().default("Dokkr <hello@dokkr.dev>"),
   HETZNER_API_BASE: z.string().default(""),
   // How often the resource mirror lists every Hetzner project. Each run costs about 13 requests per project.
   RESOURCE_SYNC_INTERVAL_MS: optionalNumber.pipe(
@@ -105,7 +105,7 @@ export const serverEnvSchema = z.object({
   BACKUP_S3_URI_STYLE: z.enum(["host", "path"]).default("host"),
   // Path of the compiled database agent that /api/agent/binary serves.
   AGENT_BINARY_PATH: z.string().default("agent/dist/orbit-agent"),
-  // The Orbit GitHub App for app deploys. Empty disables GitHub: the UI shows "GitHub not configured".
+  // The Dokkr GitHub App for app deploys. Empty disables GitHub: the UI shows "GitHub not configured".
   GITHUB_APP_ID: z.string().default(""),
   // PEM. Literal "\n" sequences are allowed.
   GITHUB_APP_PRIVATE_KEY: z.string().default(""),
@@ -222,7 +222,7 @@ export function productionEnvProblems(env: ServerEnv) {
   // Fakes and dev-only switches.
   need(
     env.HETZNER_API_BASE === "",
-    "HETZNER_API_BASE must be empty: it points Orbit at the fake Hetzner API.",
+    "HETZNER_API_BASE must be empty: it points Dokkr at the fake Hetzner API.",
   );
   need(
     env.ASSISTANT_FAKE_MODEL === "",
@@ -329,7 +329,7 @@ export function parseServerEnv(source: Record<string, string | undefined>) {
     const problems = productionEnvProblems(env);
     if (problems.length > 0) {
       throw new Error(
-        `Orbit refuses to start in production:\n- ${problems.join("\n- ")}`,
+        `Dokkr refuses to start in production:\n- ${problems.join("\n- ")}`,
       );
     }
   }

@@ -66,7 +66,7 @@ function readTool(tool: McpTool): AssistantTool {
 }
 
 const APPROVAL_NOTE =
-  "Orbit plans the change first. Free changes run at once. Paid and destructive changes wait: the user sees an approval card in this chat and approves or rejects it there. You cannot approve.";
+  "Dokkr plans the change first. Free changes run at once. Paid and destructive changes wait: the user sees an approval card in this chat and approves or rejects it there. You cannot approve.";
 
 function awaitingApproval(plan: Plan, reason: string): AssistantToolOutput {
   return {
@@ -75,7 +75,7 @@ function awaitingApproval(plan: Plan, reason: string): AssistantToolOutput {
       `Reason: ${reason}`,
       `Plan: ${plan.summary}`,
       `Monthly cost: ${formatMonthlyCents(plan.cost.monthlyCents)} (excl. VAT)`,
-      "The user sees an approval card with Approve and Reject buttons below your message. Tell them briefly what the plan does and what it costs, then stop. Orbit tells you the outcome on the next turn.",
+      "The user sees an approval card with Approve and Reject buttons below your message. Tell them briefly what the plan does and what it costs, then stop. Dokkr tells you the outcome on the next turn.",
     ].join("\n"),
     data: { status: "awaiting_approval", plan: planForAgent(plan) },
     approvalPlan: plan,
@@ -108,7 +108,7 @@ function operationTool(
       if (!outcome.ok) {
         return {
           isError: true,
-          text: `Orbit refused the request: ${outcome.message}`,
+          text: `Dokkr refused the request: ${outcome.message}`,
           data: { status: "refused", reason: outcome.reason },
         };
       }
@@ -137,7 +137,7 @@ function operationTool(
         case "reject":
           return {
             isError: true,
-            text: `Orbit cannot run this change: ${decision.reason}`,
+            text: `Dokkr cannot run this change: ${decision.reason}`,
             data: { status: "rejected", reason: decision.reason },
             planIds,
           };

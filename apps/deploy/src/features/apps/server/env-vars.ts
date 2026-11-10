@@ -3,7 +3,7 @@ import type { DbOrTx } from "~/platform/db";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { AppEnvVar } from "~/features/apps/server/schema";
 
-// Keys only. Values never leave Orbit except to the app's own server.
+// Keys only. Values never leave Dokkr except to the app's own server.
 export async function listEnvKeys(db: DbOrTx, appId: string) {
   const rows = await db
     .select({ key: AppEnvVar.key, updatedAt: AppEnvVar.updatedAt })

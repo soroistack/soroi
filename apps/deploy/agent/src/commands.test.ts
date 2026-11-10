@@ -185,7 +185,7 @@ describe("agent command handlers", () => {
     const { ctx, lines } = createTestContext({
       files: {
         "/etc/postgresql/17/main/conf.d/95-listen.conf":
-          "# Managed by the Orbit agent.\nlisten_addresses = 'localhost,10.0.0.2'\n",
+          "# Managed by the Dokkr agent.\nlisten_addresses = 'localhost,10.0.0.2'\n",
       },
     });
     await runCommand(ctx, {

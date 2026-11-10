@@ -203,7 +203,7 @@ export function createAppDatabaseOperations(
     name: "app.add_database",
     toolName: "add_app_database",
     description:
-      "Gives an app its own Postgres database on its app server, free: Orbit starts one shared Postgres per server (if none runs yet), creates a database and a role that owns only it, and sets DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD in the app's env. Backed up continuously with point-in-time restore. Only apps on that server can connect. A live app restarts to get it. Best for small apps; for a large or busy database use create_database (a dedicated server, paid).",
+      "Gives an app its own Postgres database on its app server, free: Dokkr starts one shared Postgres per server (if none runs yet), creates a database and a role that owns only it, and sets DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD in the app's env. Backed up continuously with point-in-time restore. Only apps on that server can connect. A live app restarts to get it. Best for small apps; for a large or busy database use create_database (a dedicated server, paid).",
     input: addDatabaseInput,
     plan: async (ctx, input) => {
       const { app, appServerId, serverResourceId } = await requireAppWithServer(
@@ -352,7 +352,7 @@ export function createAppDatabaseOperations(
     name: "app.rotate_database_password",
     toolName: "rotate_app_database_password",
     description:
-      "Gives an app's shared Postgres role a new password, updates DATABASE_URL and PGPASSWORD, and restarts the app with its current version so it uses the new one. Orbit shows the new password once on the app page. Free.",
+      "Gives an app's shared Postgres role a new password, updates DATABASE_URL and PGPASSWORD, and restarts the app with its current version so it uses the new one. Dokkr shows the new password once on the app page. Free.",
     input: rotateDatabasePasswordInput,
     plan: async (ctx, input) => {
       const { app } = await requireAppWithServer(ctx, input.appId);
@@ -368,7 +368,7 @@ export function createAppDatabaseOperations(
           app.currentDeploymentId
             ? `Restart app "${app.name}" with its current version. New connections with the old password fail until it runs again`
             : "The app's first deploy gets the new password",
-          "Orbit shows the new password once on the app page",
+          "Dokkr shows the new password once on the app page",
         ],
         destructive: false,
         paid: false,
@@ -429,7 +429,7 @@ export function createAppDatabaseOperations(
     name: "postgres.backup_now",
     toolName: "backup_shared_postgres",
     description:
-      "Starts a backup of a server's shared Postgres now: full (default) or diff (changes since the last full). Orbit also backs up by itself: weekly full, daily diff, WAL continuously. Free.",
+      "Starts a backup of a server's shared Postgres now: full (default) or diff (changes since the last full). Dokkr also backs up by itself: weekly full, daily diff, WAL continuously. Free.",
     input: sharedBackupNowInput,
     plan: async ({ db, workspace }, input) => {
       const { instance, label } = await requireInstance(
@@ -765,7 +765,7 @@ export function createAppDatabaseOperations(
     name: "postgres.reset_backup_access",
     toolName: "reset_shared_postgres_backup_access",
     description:
-      "Gives a server's shared Postgres new credentials for its backup storage: a new password for its own storage account and a new key on the server. The old ones stop working. A server without backups, or with backups in the old Object Storage, moves to Orbit's backup storage: a new repository and a fresh full backup. Free.",
+      "Gives a server's shared Postgres new credentials for its backup storage: a new password for its own storage account and a new key on the server. The old ones stop working. A server without backups, or with backups in the old Object Storage, moves to Dokkr's backup storage: a new repository and a fresh full backup. Free.",
     input: instanceIdInput,
     plan: async ({ db, workspace }, input) => {
       const { instance, label } = await requireInstance(
@@ -782,7 +782,7 @@ export function createAppDatabaseOperations(
           ]
         : (await hasBackupCapacity(db))
           ? [
-              "Create a backup storage account for this server in Orbit's backup storage. Only this server can reach it",
+              "Create a backup storage account for this server in Dokkr's backup storage. Only this server can reach it",
               "Point pgBackRest at it, create a new repository there and take a fresh full backup at once",
               "WAL archiving continues into the new repository",
               "Backups this server made before in Object Storage are no longer used: restores reach only backups from now on",
@@ -790,13 +790,13 @@ export function createAppDatabaseOperations(
           : null;
       if (!effects) {
         throw refuse(
-          "Orbit has no backup storage free right now. Try again later.",
+          "Dokkr has no backup storage free right now. Try again later.",
         );
       }
       return {
         summary: instance.backupAccountId
           ? `Reset the backup access of ${label}`
-          : `Move the backups of ${label} to Orbit's backup storage`,
+          : `Move the backups of ${label} to Dokkr's backup storage`,
         effects: [...effects, "The apps keep running"],
         destructive: false,
         paid: false,
@@ -827,7 +827,7 @@ export function createAppDatabaseOperations(
         );
         if (!account) {
           throw refuse(
-            "Orbit has no backup storage free right now. Try again later.",
+            "Dokkr has no backup storage free right now. Try again later.",
           );
         }
         // The old repository's backups cannot be restored from the new one.

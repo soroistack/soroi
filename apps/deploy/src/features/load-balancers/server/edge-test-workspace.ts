@@ -7,7 +7,7 @@ import { fakeProjectProviders } from "~/features/cloud-resources/server/fake-pro
 import { createFakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { createManualClock } from "~/providers/hetzner/fake/manual-clock";
 
-// For database tests of DNS, load balancers, certificates and Storage Boxes: one Orbit project
+// For database tests of DNS, load balancers, certificates and Storage Boxes: one Dokkr project
 // backed by a fake Hetzner, these features' operations, and members with their own workspaces.
 export function useEdgeTestWorkspace(databaseUrl: string | undefined) {
   const prefix = `test-${randomUUID().slice(0, 8)}`;

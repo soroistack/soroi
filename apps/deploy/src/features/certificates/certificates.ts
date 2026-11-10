@@ -70,16 +70,16 @@ export const uploadCertificateInput = z.object({
     .describe(
       "The PEM certificate, optionally followed by its chain. Public data only.",
     ),
-  // Points to the private key the Orbit UI holds in memory for this request. Not a secret.
+  // Points to the private key the Dokkr UI holds in memory for this request. Not a secret.
   privateKeyRef: z
     .uuid()
     .describe(
-      "Orbit UI only. The private key never passes through agents, so agents cannot upload certificates.",
+      "Dokkr UI only. The private key never passes through agents, so agents cannot upload certificates.",
     ),
 });
 
 export const certificateInput = z.object({
-  certificateId: z.uuid().describe("The Orbit ID of the certificate."),
+  certificateId: z.uuid().describe("The Dokkr ID of the certificate."),
 });
 
 export const privateKeySchema = z

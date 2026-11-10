@@ -79,7 +79,7 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
             value={value.repo || null}
             placeholder={
               (repos.data ?? []).length === 0
-                ? "No repos shared with Orbit"
+                ? "No repos shared with Dokkr"
                 : "Pick a repo"
             }
             onValueChange={(repo) =>

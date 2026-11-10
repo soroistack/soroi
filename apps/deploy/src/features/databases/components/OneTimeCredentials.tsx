@@ -12,7 +12,7 @@ interface OneTimeCredentialsProps {
   credentials: CredentialReveal;
 }
 
-// A new password waits here until its owner reveals it. Orbit wipes its copy on reveal.
+// A new password waits here until its owner reveals it. Dokkr wipes its copy on reveal.
 export function OneTimeCredentials({
   database,
   credentials,
@@ -60,7 +60,7 @@ export function OneTimeCredentials({
                   aria-hidden
                 />
                 <span>
-                  Copy it now. Orbit shows it this once and keeps no copy. Lost
+                  Copy it now. Dokkr shows it this once and keeps no copy. Lost
                   it? <RotatePasswordButton database={database} asLink />
                 </span>
               </p>
@@ -79,7 +79,7 @@ export function OneTimeCredentials({
               <p className="text-fg min-w-0 flex-1 text-sm">
                 The password for{" "}
                 <span className="font-mono">{pending.role}</span> is ready.
-                Orbit shows it once. Keep it in your password manager.
+                Dokkr shows it once. Keep it in your password manager.
               </p>
               <Button
                 variant="secondary"

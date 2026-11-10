@@ -92,7 +92,7 @@ function invalid(message: string): AgentApiResponse {
   return { status: 400, body: { error: "invalid_request", message } };
 }
 
-// The proxy in front of Orbit sets X-Forwarded-For. Only the rate limiter uses this.
+// The proxy in front of Dokkr sets X-Forwarded-For. Only the rate limiter uses this.
 export function clientIp(request: Request) {
   const first = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return first === undefined || first === "" ? "unknown" : first;
@@ -162,7 +162,7 @@ function targetOf(identity: AgentIdentity): CommandTarget {
 }
 
 export function createAgentApi(deps: AgentApiDeps) {
-  // The one-time token from cloud-init becomes a long-lived token. Orbit keeps only hashes of both.
+  // The one-time token from cloud-init becomes a long-lived token. Dokkr keeps only hashes of both.
   async function bootstrap(
     db: DbOrTx,
     input: { body: unknown; ip: string },
@@ -443,7 +443,7 @@ export function createAgentApi(deps: AgentApiDeps) {
   return { bootstrap, poll, result, deploymentLog };
 }
 
-// Follow-ups that change Orbit's records once a command finished.
+// Follow-ups that change Dokkr's records once a command finished.
 async function applyResult(
   db: DbOrTx,
   identity: AgentIdentity,

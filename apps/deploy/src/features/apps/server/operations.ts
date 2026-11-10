@@ -241,7 +241,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                   : []),
               ]
             : [
-                "Deploy images your CI pushes, through Orbit's deploy hook with the app's deploy token",
+                "Deploy images your CI pushes, through Dokkr's deploy hook with the app's deploy token",
               ]),
           limitsLine(input),
           ...(await planDatabase(ctx, input, resolved)),
@@ -440,7 +440,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           ...(replaced.length > 0
             ? [`Replace the values of ${replaced.join(", ")}`]
             : []),
-          "Orbit stores the values encrypted and never shows them again",
+          "Dokkr stores the values encrypted and never shows them again",
           "Takes effect with the next deploy",
         ],
         destructive: false,
@@ -546,7 +546,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       if (other) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: `Orbit cannot host ${zoneName}: another workspace hosts it or a domain around it. Use dns "external" and point the domain at the server yourself.`,
+          message: `Dokkr cannot host ${zoneName}: another workspace hosts it or a domain around it. Use dns "external" and point the domain at the server yourself.`,
         });
       }
     }
@@ -577,7 +577,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const addDomain = defineOperation({
     name: "app.add_domain",
     description:
-      'Routes a domain to an app with automatic HTTPS. With dns "orbit" (default) Orbit hosts the DNS zone, makes it if needed, and points A/AAAA records at the app\'s server; the user then sets the nameservers at the registrar if the zone is new. With dns "external" the user points the domain at the server IP at their own DNS host. Free.',
+      'Routes a domain to an app with automatic HTTPS. With dns "orbit" (default) Dokkr hosts the DNS zone, makes it if needed, and points A/AAAA records at the app\'s server; the user then sets the nameservers at the registrar if the zone is new. With dns "external" the user points the domain at the server IP at their own DNS host. Free.',
     input: addDomainInput,
     plan: async (ctx, input) => {
       const found = await domainContext(ctx, input);
@@ -591,7 +591,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                 ...(found.zone
                   ? []
                   : [
-                      `Create DNS zone ${found.zoneName}. Then set its nameservers at your registrar to the ones Orbit shows.`,
+                      `Create DNS zone ${found.zoneName}. Then set its nameservers at your registrar to the ones Dokkr shows.`,
                     ]),
                 ...found.records.map((record) =>
                   record.current.length > 0 &&
@@ -601,7 +601,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                 ),
               ]
             : [
-                `Point ${input.domain} at ${ips} at your DNS host. Orbit checks it and shows when it works.`,
+                `Point ${input.domain} at ${ips} at your DNS host. Dokkr checks it and shows when it works.`,
               ]),
           `Serve app "${found.app.name}" on https://${input.domain} with an automatic certificate`,
         ],
@@ -675,7 +675,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       const set = sets.find(
         (entry) => entry.name === record.name && entry.type === record.type,
       );
-      // The user may have pointed it elsewhere since. Orbit removes only its own values.
+      // The user may have pointed it elsewhere since. Dokkr removes only its own values.
       if (
         !set ||
         !set.records.every((entry) => serverIps.includes(entry.value))
@@ -705,7 +705,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const removeDomain = defineOperation({
     name: "app.remove_domain",
     description:
-      "Stops routing a domain to an app and deletes the DNS records Orbit made for it. The site stops answering on that domain. The zone stays.",
+      "Stops routing a domain to an app and deletes the DNS records Dokkr made for it. The site stops answering on that domain. The zone stays.",
     input: removeDomainInput,
     plan: async ({ db, workspace }, input) => {
       const app = await ownedApp(db, workspace.id, input.appId);
@@ -727,7 +727,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           `Stop serving app "${app.name}" on ${input.domain}`,
           ...(domain.managedRecords.length > 0
             ? [
-                `Delete the ${domain.managedRecords.map((record) => record.type).join(" and ")} records Orbit made for ${input.domain}`,
+                `Delete the ${domain.managedRecords.map((record) => record.type).join(" and ")} records Dokkr made for ${input.domain}`,
               ]
             : []),
         ],
@@ -881,7 +881,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     name: "app.rollback",
     toolName: "rollback_app",
     description:
-      "Rolls an app back to an earlier deployment that went live: Orbit runs that deployment's image again, with the app's current env vars. No build. Free. Get deployment IDs from list_deployments.",
+      "Rolls an app back to an earlier deployment that went live: Dokkr runs that deployment's image again, with the app's current env vars. No build. Free. Get deployment IDs from list_deployments.",
     input: rollbackAppInput,
     plan: async ({ db, workspace }, input) => {
       const app = await ownedApp(db, workspace.id, input.appId);
@@ -981,7 +981,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const remove = defineOperation({
     name: "app.delete",
     description:
-      "Deletes an app: stops and removes its container and images on the server, its routes, its env vars, and the DNS records Orbit made for its domains. Deployment history stays. Cannot be undone.",
+      "Deletes an app: stops and removes its container and images on the server, its routes, its env vars, and the DNS records Dokkr made for its domains. Deployment history stays. Cannot be undone.",
     input: appIdInput,
     plan: async ({ db, workspace }, input) => {
       const app = await ownedApp(db, workspace.id, input.appId);
@@ -1011,7 +1011,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
             : []),
           ...(managed.length > 0
             ? [
-                `Delete the DNS records Orbit made for ${managed.map((domain) => domain.domain).join(", ")}`,
+                `Delete the DNS records Dokkr made for ${managed.map((domain) => domain.domain).join(", ")}`,
               ]
             : []),
           "Delete its env vars and deploy token",
@@ -1148,7 +1148,7 @@ function settingChanges(
   return lines;
 }
 
-// GitLab sends pushes to Orbit with a per-app secret token. Orbit keeps only its hash.
+// GitLab sends pushes to Dokkr with a per-app secret token. Dokkr keeps only its hash.
 async function installGitlabHook(
   db: DbOrTx,
   app: AppRow,
@@ -1168,7 +1168,7 @@ async function installGitlabHook(
   } catch (error) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: `Orbit could not add a webhook to ${app.repoFullName}. You need the Maintainer role in that project.`,
+      message: `Dokkr could not add a webhook to ${app.repoFullName}. You need the Maintainer role in that project.`,
       cause: error,
     });
   }
@@ -1199,7 +1199,7 @@ async function removeGitlabHook(
     });
   } catch (error) {
     console.error(
-      `Orbit could not remove the GitLab webhook of app ${app.id}.`,
+      `Dokkr could not remove the GitLab webhook of app ${app.id}.`,
       error instanceof Error ? error.message : "unknown error",
     );
   }

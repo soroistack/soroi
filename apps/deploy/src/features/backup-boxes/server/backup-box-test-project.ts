@@ -8,7 +8,7 @@ import { afterAll, beforeAll } from "vitest";
 export const TEST_HOST_KEY =
   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitTestHostKey0123456789abcdefghijk";
 
-// For database tests: an Orbit "backups" project whose Storage Boxes live in the edge workspace's
+// For database tests: an Dokkr "backups" project whose Storage Boxes live in the edge workspace's
 // fake Hetzner. Call after useEdgeTestWorkspace. Deletes its boxes and accounts afterwards.
 export function useBackupBoxProject(
   t: ReturnType<typeof useEdgeTestWorkspace>,
@@ -38,7 +38,7 @@ export function useBackupBoxProject(
       name,
       type: "bx11",
       location: options.location ?? "fsn1",
-      password: "Orbit-Test-Passw0rd!",
+      password: "Dokkr-Test-Passw0rd!",
       access: {
         reachableExternally: false,
         samba: false,

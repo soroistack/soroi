@@ -1,4 +1,4 @@
-// Shown in place of a password that Orbit no longer holds.
+// Shown in place of a password that Dokkr no longer holds.
 export const PASSWORD_PLACEHOLDER = "YOUR_PASSWORD";
 
 export interface ConnectionParts {

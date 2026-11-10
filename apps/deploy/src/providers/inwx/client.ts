@@ -190,7 +190,7 @@ export function createInwxClient(config: InwxConfig) {
         tech: input.contactId,
         billing: input.contactId,
         ns: input.nameservers,
-        // Orbit renews by itself after charging the card.
+        // Dokkr renews by itself after charging the card.
         renewalMode: "AUTOEXPIRE",
         ...(input.extData ? { extData: input.extData } : {}),
       }),

@@ -16,7 +16,7 @@ const SECRET_VALUES: [RegExp, string][] = [
   [/\bglpat-[A-Za-z0-9_-]{16,}/g, FILTERED],
   [/\bsk-ant-[A-Za-z0-9_-]{16,}/g, FILTERED],
   [/\b(pk1|sk1)_[A-Za-z0-9_]{16,}/g, FILTERED],
-  // Orbit's own tokens: "<3 letters>_<43 base64url chars>" from generateToken.
+  // Dokkr's own tokens: "<3 letters>_<43 base64url chars>" from generateToken.
   [/\b[a-z]{3}_[A-Za-z0-9_-]{40,}/g, FILTERED],
   // Passwords in connection strings: scheme://user:password@host.
   [/([a-z][a-z0-9+.-]*:\/\/[^\s:/@]*:)[^\s@/]+@/gi, `$1${FILTERED}@`],

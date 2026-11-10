@@ -18,7 +18,7 @@ export const AssistantConversation = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     title: t.text().notNull(),
-    // Last plan status the model was told about, by plan ID. Orbit reports changes on the next turn.
+    // Last plan status the model was told about, by plan ID. Dokkr reports changes on the next turn.
     reportedPlans: t
       .jsonb()
       .$type<Record<string, PlanStatus>>()

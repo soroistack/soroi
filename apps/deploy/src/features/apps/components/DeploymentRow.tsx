@@ -71,7 +71,7 @@ export function DeploymentRow({
               </Button>
             }
             title={`Roll back to deploy #${deployment.number}?`}
-            description="Orbit runs this deploy's image again with today's environment variables. The release command does not run. Your next push deploys as usual."
+            description="Dokkr runs this deploy's image again with today's environment variables. The release command does not run. Your next push deploys as usual."
             confirmLabel="Roll back"
             onConfirm={onRollback}
           />

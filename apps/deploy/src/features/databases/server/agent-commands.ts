@@ -130,7 +130,7 @@ export async function enqueueSealedCommand(
   return row;
 }
 
-// Fails a claimed command that Orbit could not prepare, e.g. when no clone token could be minted.
+// Fails a claimed command that Dokkr could not prepare, e.g. when no clone token could be minted.
 export async function failCommand(
   db: DbOrTx,
   input: { commandId: string; error: string; now: Date },

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/verify-email")({
     error: z.string().optional().catch(undefined),
     redirect: z.string().optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "Confirm email · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Confirm email · Dokkr" }] }),
   component: RouteComponent,
 });
 

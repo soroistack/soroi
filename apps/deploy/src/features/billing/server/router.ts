@@ -41,7 +41,7 @@ function requireGateway(gateway: StripeGateway | null) {
   if (!gateway) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: "Card payments are not set up on this Orbit server.",
+      message: "Card payments are not set up on this Dokkr server.",
     });
   }
   return gateway;

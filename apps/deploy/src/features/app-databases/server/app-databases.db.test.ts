@@ -1056,7 +1056,7 @@ describe.skipIf(!databaseUrl)(
       ]);
     });
 
-    it("moves a Postgres without backups to Orbit's backup storage: new account, new repository, fresh full backup", async () => {
+    it("moves a Postgres without backups to Dokkr's backup storage: new account, new repository, fresh full backup", async () => {
       const { db, drizzle } = t.get();
       const { AppPostgres } = mods().schema;
       const { member, server, profile, agentToken } = await appServerMember();
@@ -1067,7 +1067,7 @@ describe.skipIf(!databaseUrl)(
           appId: app.id,
         });
         expect(planned.effects.join("\n")).toMatch(
-          /No backups: Orbit has no backup storage free/,
+          /No backups: Dokkr has no backup storage free/,
         );
         const { result } = await run(member, "app.add_database", {
           appId: app.id,

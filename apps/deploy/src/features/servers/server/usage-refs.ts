@@ -11,7 +11,7 @@ export function usageRef(
 
 type IpFamily = "ipv4" | "ipv6";
 
-// Mirror rows written before Orbit stored primary IP IDs lack the field.
+// Mirror rows written before Dokkr stored primary IP IDs lack the field.
 export function primaryIpIdOf(server: Server, family: IpFamily) {
   const id = family === "ipv4" ? server.primaryIpv4Id : server.primaryIpv6Id;
   return id ?? null;

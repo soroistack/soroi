@@ -6,11 +6,11 @@ import { GlassPanel } from "~/ui/GlassPanel";
 const STEPS = [
   {
     title: "Connect GitHub or GitLab",
-    text: "Orbit sees the repos you allow. Your repo stays as it is.",
+    text: "Dokkr sees the repos you allow. Your repo stays as it is.",
   },
   {
     title: "Pick a repo and a server",
-    text: "Many small apps share one server. Orbit builds from your Dockerfile, or detects Node, PHP, Python, Go or static files.",
+    text: "Many small apps share one server. Dokkr builds from your Dockerfile, or detects Node, PHP, Python, Go or static files.",
   },
   {
     title: "Push to deploy",
@@ -29,7 +29,7 @@ export function AppsEmptyState() {
           Put your first app online
         </h2>
         <p className="text-fg-muted text-[0.9375rem]">
-          Bring the apps you built. Orbit runs them on your own server, with the
+          Bring the apps you built. Dokkr runs them on your own server, with the
           price of the server and nothing per app.
         </p>
         <div>

@@ -5,7 +5,7 @@ import { Button } from "~/ui/Button";
 import { CopyButton } from "~/ui/CopyButton";
 import { fadeRise } from "~/ui/motion-presets";
 
-// A new password waits here until its owner reveals it. Orbit wipes its copy on reveal.
+// A new password waits here until its owner reveals it. Dokkr wipes its copy on reveal.
 export function AppDatabaseCredentials({ state }: { state: AppDatabaseState }) {
   const { pending, revealed } = state;
   const role = state.data.database?.role ?? "";
@@ -48,7 +48,7 @@ export function AppDatabaseCredentials({ state }: { state: AppDatabaseState }) {
                   className="text-flare mt-0.5 size-4 shrink-0"
                   aria-hidden
                 />
-                Copy it now. Orbit shows it this once. The app already has it in
+                Copy it now. Dokkr shows it this once. The app already has it in
                 DATABASE_URL. Lost it? Rotate the password.
               </p>
               <Button
@@ -65,7 +65,7 @@ export function AppDatabaseCredentials({ state }: { state: AppDatabaseState }) {
               <KeyRound className="text-plasma size-4" aria-hidden />
               <p className="text-fg min-w-0 flex-1 text-sm">
                 The password for <span className="font-mono">{role}</span> is
-                ready, for your own tools. Orbit shows it once.
+                ready, for your own tools. Dokkr shows it once.
               </p>
               <Button
                 variant="secondary"

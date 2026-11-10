@@ -25,10 +25,10 @@ export function parseEnvPaste(text: string) {
     } else {
       value = value.replace(/\s+#.*$/, "");
     }
-    // Orbit sets PORT to the app's port. A pasted PORT would make the app listen where nothing routes.
+    // Dokkr sets PORT to the app's port. A pasted PORT would make the app listen where nothing routes.
     if (key === "PORT") {
       problems.push(
-        `Line ${index + 1}: PORT is skipped. Orbit sets it to the app's port.`,
+        `Line ${index + 1}: PORT is skipped. Dokkr sets it to the app's port.`,
       );
       return;
     }

@@ -52,7 +52,7 @@ export function AddSshKeyDialog({ variant = "primary" }: AddSshKeyDialogProps) {
           </Button>
         }
         title="Add SSH key"
-        description="Paste the public key from your .pub file. Orbit puts it on servers you launch."
+        description="Paste the public key from your .pub file. Dokkr puts it on servers you launch."
       >
         <form
           noValidate

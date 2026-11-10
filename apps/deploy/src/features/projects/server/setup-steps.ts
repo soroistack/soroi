@@ -94,7 +94,7 @@ export function buildSetupSteps(
     backups: true,
     publicIpv4: true,
     publicIpv6: true,
-    // Projects run apps, so the server gets Docker, Caddy and the Orbit agent.
+    // Projects run apps, so the server gets Docker, Caddy and the Dokkr agent.
     appServer: true,
   };
   steps.push(
@@ -138,7 +138,7 @@ export function buildSetupSteps(
                   `Launch a Postgres database server in ${locationLabel(location)} with a small preset`,
                   `Join private network "${network.name}" from step 1. Only servers in that network can connect, over TLS.`,
                   "Back up continuously, with point-in-time restore",
-                  "Orbit shows the admin password once, on the database page",
+                  "Dokkr shows the admin password once, on the database page",
                 ],
               }
             : undefined,
@@ -212,7 +212,7 @@ export function buildSetupSteps(
             effects: [
               `Start Postgres on server "${name}", shared by its apps. Free`,
               `Create a database and a role for app "${name}" that owns only it`,
-              "Set DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD for the app. Orbit shows the password once on the app page",
+              "Set DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD for the app. Dokkr shows the password once on the app page",
               "Back up continuously, with point-in-time restore. Only apps on this server can connect",
             ],
           },

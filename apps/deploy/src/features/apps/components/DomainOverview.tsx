@@ -21,7 +21,7 @@ export function DomainOverview() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Domains"
-        description="Your domains stay at your registrar or DNS host. Point each one at its app's server with an A record. Orbit then serves it with HTTPS."
+        description="Your domains stay at your registrar or DNS host. Point each one at its app's server with an A record. Dokkr then serves it with HTTPS."
         meta={`${rows.length} ${rows.length === 1 ? "domain" : "domains"}`}
       />
       {rows.length === 0 ? (
@@ -29,7 +29,7 @@ export function DomainOverview() {
           <EmptyState
             icon={Globe}
             title="No domains yet"
-            description="Open an app and add a domain in its Domains tab. Orbit then shows the record to set at your DNS host."
+            description="Open an app and add a domain in its Domains tab. Dokkr then shows the record to set at your DNS host."
           />
         </GlassPanel>
       ) : (

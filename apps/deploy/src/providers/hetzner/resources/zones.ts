@@ -170,7 +170,7 @@ export async function setRecords(
   return toAction(body.action);
 }
 
-// Orbit creates primary zones only. Hetzner answers with the zone and a creation action.
+// Dokkr creates primary zones only. Hetzner answers with the zone and a creation action.
 export async function createZone(
   client: CloudClient,
   input: {

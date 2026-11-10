@@ -36,7 +36,7 @@ export const createVolumeInput = z.object({
   sizeGb: volumeSizeSchema,
   location: z.enum(LOCATION_CODES),
   format: z.enum(VOLUME_FORMATS).default("ext4"),
-  // Orbit ID of a server in the same location. The volume is attached right after create.
+  // Dokkr ID of a server in the same location. The volume is attached right after create.
   serverId: z.uuid().optional(),
   automount: z.boolean().default(true),
 });

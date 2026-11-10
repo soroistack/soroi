@@ -230,8 +230,8 @@ export interface StorageBoxCatalog {
   markupBasisPoints: number;
 }
 
-// Hetzner bills Storage Boxes monthly. Orbit bills them hourly, capped at the monthly price.
-// The setup fee is left out. Orbit does not charge one.
+// Hetzner bills Storage Boxes monthly. Dokkr bills them hourly, capped at the monthly price.
+// The setup fee is left out. Dokkr does not charge one.
 export function buildStorageBoxQuote(
   catalog: StorageBoxCatalog,
   input: { type: string; location: string },

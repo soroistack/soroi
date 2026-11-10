@@ -59,7 +59,7 @@ export const getConnectionInfoTool = defineMcpTool({
   name: "get_connection_info",
   title: "Get connection info",
   description:
-    "Returns host, port, database, user and sslmode of a managed database, and a connection URI without the password. Passwords are shown only once, in the Orbit UI.",
+    "Returns host, port, database, user and sslmode of a managed database, and a connection URI without the password. Passwords are shown only once, in the Dokkr UI.",
   access: "read",
   input: idInput,
   run: async ({ db, workspace }, input) => {

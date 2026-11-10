@@ -62,7 +62,7 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
     name: "domain.purchase",
     toolName: "buy_domain",
     description:
-      "Buys a domain for one year in the name of the workspace's domain owner, hosts its DNS in Orbit and points it at Orbit's nameservers. Paid once now, then yearly while auto-renew is on. Non-refundable. Check the name and price with search_domains first. Premium names cannot be bought. The owner details must be saved in Orbit first.",
+      "Buys a domain for one year in the name of the workspace's domain owner, hosts its DNS in Dokkr and points it at Dokkr's nameservers. Paid once now, then yearly while auto-renew is on. Non-refundable. Check the name and price with search_domains first. Premium names cannot be bought. The owner details must be saved in Dokkr first.",
     input: purchaseDomainInput,
     plan: async (ctx, input) => {
       const { db, workspace } = ctx;
@@ -94,7 +94,7 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
           input.autoRenew
             ? `It renews every year at ${euros(quote.renewalCents)} unless you turn auto-renew off`
             : `Auto-renew is off: it expires after 1 year unless you renew it (${euros(quote.renewalCents)})`,
-          `Host its DNS in Orbit and point it at Orbit's nameservers`,
+          `Host its DNS in Dokkr and point it at Dokkr's nameservers`,
           VAT_NOTICE,
           NON_REFUNDABLE_NOTICE,
           ...(isGenericTld(quote.tld) ? [ICANN_EMAIL_NOTICE] : []),
@@ -122,7 +122,7 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
   const renew = defineOperation({
     name: "domain.renew",
     description:
-      "Renews a domain bought in Orbit for one more year now and charges the card. Non-refundable. Orbit also renews automatically 30 days before expiry while auto-renew is on.",
+      "Renews a domain bought in Dokkr for one more year now and charges the card. Non-refundable. Dokkr also renews automatically 30 days before expiry while auto-renew is on.",
     input: renewDomainInput,
     plan: async ({ db, workspace }, input) => {
       const registration = await getOwnedRegistration(
@@ -211,7 +211,7 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
   const setAutoRenew = defineOperation({
     name: "domain.set_auto_renew",
     description:
-      "Turns yearly auto-renew of a domain bought in Orbit on or off. Free. With it off, the domain expires at the end of its paid year.",
+      "Turns yearly auto-renew of a domain bought in Dokkr on or off. Free. With it off, the domain expires at the end of its paid year.",
     input: setAutoRenewInput,
     plan: async ({ db, workspace }, input) => {
       const registration = await getOwnedRegistration(
@@ -223,11 +223,11 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
         summary: `${input.autoRenew ? "Turn on" : "Turn off"} auto-renew for ${registration.name}`,
         effects: input.autoRenew
           ? [
-              `Orbit renews ${registration.name} 30 days before ${day(registration.expiresAt)} and charges your card about ${euros(registration.renewalCents)}`,
+              `Dokkr renews ${registration.name} 30 days before ${day(registration.expiresAt)} and charges your card about ${euros(registration.renewalCents)}`,
             ]
           : [
               `${registration.name} expires on ${day(registration.expiresAt)} unless you renew it`,
-              "Orbit emails you 30, 7 and 1 days before it expires",
+              "Dokkr emails you 30, 7 and 1 days before it expires",
             ],
         destructive: false,
         paid: false,
@@ -260,12 +260,12 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
 
   // The auth code never enters the plan: it reaches execute only through the in-request stash
   // of domains.confirmTransfer. So agents cannot run it; the transfer_domain tool sends them to
-  // the Orbit UI.
+  // the Dokkr UI.
   const transferIn = defineOperation({
     name: "domain.transfer_in",
     hiddenFromTools: true,
     description:
-      "Moves a domain the workspace owns at another registrar to Orbit. Paid once now; the transfer adds one year. Needs the domain's auth code, which only the Orbit UI accepts.",
+      "Moves a domain the workspace owns at another registrar to Dokkr. Paid once now; the transfer adds one year. Needs the domain's auth code, which only the Dokkr UI accepts.",
     input: transferDomainInput,
     plan: async ({ db, workspace }, input) => {
       const quote = await quoteTransfer(db, workspace.id, input.domain, deps);
@@ -282,13 +282,13 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
       if (!cap.ok) throw blocked(cap.reason);
       const owner = contact.organisation ?? contact.name;
       return {
-        summary: `Transfer ${input.domain} to Orbit`,
+        summary: `Transfer ${input.domain} to Dokkr`,
         effects: [
-          `Transfer ${input.domain} to Orbit in ${owner}'s name, ${euros(quote.priceCents)} now. The transfer adds 1 year to its expiry date`,
+          `Transfer ${input.domain} to Dokkr in ${owner}'s name, ${euros(quote.priceCents)} now. The transfer adds 1 year to its expiry date`,
           TRANSFER_UNLOCK_NOTICE,
           TRANSFER_APPROVAL_NOTICE,
-          "The transfer takes up to 5 days. If it fails, Orbit refunds you",
-          `Create its DNS zone in Orbit now. Copy your DNS records there before the transfer completes: Orbit then points the domain at Orbit's nameservers`,
+          "The transfer takes up to 5 days. If it fails, Dokkr refunds you",
+          `Create its DNS zone in Dokkr now. Copy your DNS records there before the transfer completes: Dokkr then points the domain at Dokkr's nameservers`,
           `It renews every year at ${euros(quote.renewalCents)} unless you turn auto-renew off`,
           VAT_NOTICE,
           ...(isGenericTld(quote.tld) ? [ICANN_EMAIL_NOTICE] : []),

@@ -207,7 +207,7 @@ export async function getServerDetail(
       );
       return owned
         ? { id: owned.id, name: owned.name, system: false }
-        : { id: null, name: "Orbit egress firewall", system: true };
+        : { id: null, name: "Dokkr egress firewall", system: true };
     }),
     volumes: volumes
       .filter(

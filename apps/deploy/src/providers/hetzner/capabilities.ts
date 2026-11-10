@@ -553,7 +553,7 @@ export type CloudProvider = CatalogProvider &
   DnsProvider &
   LoadBalancingProvider;
 
-// The Orbit-shaped object that the resource mirror stores for each kind of Hetzner resource.
+// The Dokkr-shaped object that the resource mirror stores for each kind of Hetzner resource.
 export interface CloudResourceDataByKind {
   server: Server;
   volume: Volume;

@@ -127,7 +127,7 @@ export function usageRefsOfResource(resource: {
   );
 }
 
-// Stops billing for resources that disappeared from Hetzner outside Orbit (found by the mirror sync).
+// Stops billing for resources that disappeared from Hetzner outside Dokkr (found by the mirror sync).
 export async function closeUsageForGoneResources(
   db: DbOrTx,
   input: {

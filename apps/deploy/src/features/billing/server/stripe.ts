@@ -208,7 +208,7 @@ export function toOneOffInvoice(invoice: Stripe.Invoice): OneOffInvoice {
 const INVALID_VAT_ID_MESSAGE =
   "This VAT ID does not have the right format for its country. Check the number and the country prefix.";
 
-// Stripe may add statuses. Orbit shows an unknown one as "unavailable".
+// Stripe may add statuses. Dokkr shows an unknown one as "unavailable".
 function toVatIdStatus(
   verification: Stripe.TaxId.Verification | null,
 ): VatIdStatus {
@@ -224,7 +224,7 @@ function isInvalidTaxIdError(error: unknown) {
 }
 
 const OFF_SESSION_AUTH_MESSAGE =
-  "Your bank wants to confirm this payment. Make the purchase in Orbit, where you can confirm it.";
+  "Your bank wants to confirm this payment. Make the purchase in Dokkr, where you can confirm it.";
 
 export function createStripeGateway(stripe: Stripe): StripeGateway {
   return {
@@ -235,7 +235,7 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
           customer: request.customerId,
           currency: request.currency,
           collection_method: "charge_automatically",
-          // Orbit pays it with payInvoice. Stripe must not finalize or charge it later by itself.
+          // Dokkr pays it with payInvoice. Stripe must not finalize or charge it later by itself.
           auto_advance: false,
           automatic_tax: { enabled: true },
           pending_invoice_items_behavior: "exclude",
@@ -269,7 +269,7 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
             ok: false,
             reason: "tax_location",
             message:
-              "Orbit needs your billing address to add VAT. Add your card again in Billing with its address.",
+              "Dokkr needs your billing address to add VAT. Add your card again in Billing with its address.",
           };
         }
         throw error;

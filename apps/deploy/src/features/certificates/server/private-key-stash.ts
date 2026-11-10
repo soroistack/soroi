@@ -1,5 +1,5 @@
 // Holds an uploaded private key in memory for the one request that sends it to Hetzner.
-// Orbit never stores the key, not even encrypted. The operation input holds only the random ref.
+// Dokkr never stores the key, not even encrypted. The operation input holds only the random ref.
 const keys = new Map<string, string>();
 
 export function stashPrivateKey(ref: string, privateKey: string) {

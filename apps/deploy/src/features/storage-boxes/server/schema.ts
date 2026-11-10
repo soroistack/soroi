@@ -34,7 +34,7 @@ export const StorageBoxSecret = pgTable(
   (table) => [index("storage_box_secret_resource_idx").on(table.resourceId)],
 );
 
-// Mirror of a Storage Box's sub-accounts and snapshots. Orbit rewrites it after every change.
+// Mirror of a Storage Box's sub-accounts and snapshots. Dokkr rewrites it after every change.
 export const StorageBoxContents = pgTable("storage_box_contents", (t) => ({
   resourceId: t
     .uuid()

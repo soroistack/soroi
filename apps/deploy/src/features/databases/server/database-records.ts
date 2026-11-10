@@ -14,7 +14,7 @@ export type DatabaseRow = typeof ManagedDatabase.$inferSelect;
 export const DATABASE_NOT_FOUND = () =>
   new TRPCError({ code: "NOT_FOUND", message: "Database not found." });
 
-// By Orbit ID within the workspace. Another workspace's database is NOT_FOUND.
+// By Dokkr ID within the workspace. Another workspace's database is NOT_FOUND.
 export async function findDatabase(
   db: DbOrTx,
   workspaceId: string,
@@ -91,7 +91,7 @@ export async function syncBackups(
     );
 }
 
-// The backups Orbit knows and the span a point-in-time restore can reach.
+// The backups Dokkr knows and the span a point-in-time restore can reach.
 export async function backupTimeline(db: DbOrTx, database: DatabaseRow) {
   const rows = await db
     .select()

@@ -6,7 +6,7 @@ import { defaultCloudDeps } from "~/features/cloud-resources/server/service";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
-// The Orbit GitHub App's setup URL. GitHub sends the person here after they install the app.
+// The Dokkr GitHub App's setup URL. GitHub sends the person here after they install the app.
 export const Route = createFileRoute("/api/git/github/setup")({
   server: {
     handlers: {
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/git/github/setup")({
         if (!session?.user) {
           back.searchParams.set(
             "gitError",
-            "Sign in to Orbit, then connect GitHub again.",
+            "Sign in to Dokkr, then connect GitHub again.",
           );
           return Response.redirect(back.toString(), 302);
         }

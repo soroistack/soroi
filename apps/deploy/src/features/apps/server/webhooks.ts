@@ -254,7 +254,7 @@ async function disconnectGithubInstallation(
   }
 }
 
-// GitLab project webhook. Each app has its own secret token; Orbit finds the app by its hash.
+// GitLab project webhook. Each app has its own secret token; Dokkr finds the app by its hash.
 export async function handleGitlabWebhook(
   db: DbOrTx,
   input: {

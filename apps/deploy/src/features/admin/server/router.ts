@@ -83,7 +83,7 @@ function requestMeta(ctx: Pick<TRPCContext, "headers">) {
   };
 }
 
-// validateToken is the seam for the Hetzner provider. It checks a token before Orbit stores it.
+// validateToken is the seam for the Hetzner provider. It checks a token before Dokkr stores it.
 export function createAdminRouter(deps: {
   validateToken: ValidateProjectToken;
 }) {

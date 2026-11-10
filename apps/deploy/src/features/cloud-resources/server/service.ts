@@ -80,7 +80,7 @@ function typed<K extends CloudResourceKind>(row: ResourceRow) {
   return row as unknown as CloudResourceRow<K>;
 }
 
-export const CAPACITY_MESSAGE = "Orbit is at capacity, try later.";
+export const CAPACITY_MESSAGE = "Dokkr is at capacity, try later.";
 
 // The Hetzner project of a workspace, ready for interactive calls. Places the workspace on first use.
 export async function getWorkspaceCloud(
@@ -149,7 +149,7 @@ function ownerFilter(workspaceId: string | null) {
     : eq(CloudResource.workspaceId, workspaceId);
 }
 
-// Stores a resource right after Orbit created it in Hetzner. workspaceId null marks a system resource.
+// Stores a resource right after Dokkr created it in Hetzner. workspaceId null marks a system resource.
 export async function recordResource<K extends CloudResourceKind>(
   db: DbOrTx,
   input: {
@@ -287,7 +287,7 @@ export async function listResources<K extends CloudResourceKind>(
   return rows.map((row) => typed<K>(row));
 }
 
-// Rows another Orbit feature runs for the tenant, such as a managed database's server.
+// Rows another Dokkr feature runs for the tenant, such as a managed database's server.
 export function isOrbitManaged(row: { managedBy: string | null }) {
   return row.managedBy !== null;
 }
@@ -302,7 +302,7 @@ export function withoutManaged<T extends { managedBy: string | null }>(
 // The refusal for tenant operations on a managed row. The owner's name comes from its feature.
 export async function managedRefusal(db: DbOrTx, managedBy: string) {
   const [owner = "", ownerId = ""] = managedBy.split(":");
-  let label = "an Orbit service";
+  let label = "an Dokkr service";
   if (owner === "database") {
     const { managedDatabaseLabel } =
       await import("~/features/databases/server/service");
@@ -314,8 +314,8 @@ export async function managedRefusal(db: DbOrTx, managedBy: string) {
   });
 }
 
-// By Orbit ID. Returns null for another workspace's resource, a gone one or a malformed ID.
-// A row that Orbit manages for another feature throws the managed refusal, unless includeManaged is set.
+// By Dokkr ID. Returns null for another workspace's resource, a gone one or a malformed ID.
+// A row that Dokkr manages for another feature throws the managed refusal, unless includeManaged is set.
 // Tenant plans and executes both load rows here, so this one check covers every feature.
 export async function getResource<K extends CloudResourceKind>(
   db: DbOrTx,
@@ -404,7 +404,7 @@ const SYSTEM_EGRESS_LABELS = {
   [LABEL_MANAGED]: "true",
 };
 
-// The Orbit egress firewall of a project. Servers get it on create, so they cannot send mail on
+// The Dokkr egress firewall of a project. Servers get it on create, so they cannot send mail on
 // TCP 25 or 465. Created once per project and kept in cloud_resource with no workspace.
 export async function ensureSystemFirewall(
   db: DbOrTx,
@@ -447,7 +447,7 @@ export async function ensureSystemFirewall(
     firewall = found.find((item) => item.name === SYSTEM_EGRESS_FIREWALL_NAME);
     if (!firewall) {
       throw new Error(
-        `Firewall ${SYSTEM_EGRESS_FIREWALL_NAME} exists in project ${projectId} without Orbit labels.`,
+        `Firewall ${SYSTEM_EGRESS_FIREWALL_NAME} exists in project ${projectId} without Dokkr labels.`,
         { cause: error },
       );
     }
@@ -573,7 +573,7 @@ export async function syncProjectMirror(
           ),
         )
         .returning({ hetznerId: CloudResource.hetznerId });
-      // Resources deleted outside Orbit must stop billing. Loaded lazily: billing reads env.
+      // Resources deleted outside Dokkr must stop billing. Loaded lazily: billing reads env.
       if (gone.length > 0) {
         const billing = await import("~/features/billing/server/service");
         await billing.closeUsageForGoneResources(db, {
@@ -627,7 +627,7 @@ export function platformResourceStats(db: DbOrTx) {
     .groupBy(CloudResource.hetznerProjectId, CloudResource.kind);
 }
 
-// Superadmin: live resources per workspace, Orbit-managed ones included.
+// Superadmin: live resources per workspace, Dokkr-managed ones included.
 export async function resourceCountsByWorkspace(
   db: DbOrTx,
   workspaceIds: string[],

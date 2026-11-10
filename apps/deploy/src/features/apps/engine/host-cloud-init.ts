@@ -1,4 +1,4 @@
-// cloud-init user data for app servers: the managed server profile plus the Orbit agent in host
+// cloud-init user data for app servers: the managed server profile plus the Dokkr agent in host
 // mode. Pure function. Every file goes in base64, so no value can break the YAML.
 import type { HostAgentConfigFile } from "~/features/databases/agent-protocol";
 import {
@@ -100,7 +100,7 @@ ExecReload=
 ExecReload=/bin/true
 `,
   agentUnit: `[Unit]
-Description=Orbit host agent
+Description=Dokkr host agent
 After=network-online.target docker.service
 Wants=network-online.target
 
@@ -148,7 +148,7 @@ sysctl -q -p /etc/sysctl.d/90-orbit-swap.conf
 `
       : "";
   return `#!/bin/bash
-# Orbit app server setup. Runs once from cloud-init.
+# Dokkr app server setup. Runs once from cloud-init.
 set -euo pipefail
 exec >>/var/log/orbit-setup.log 2>&1
 export DEBIAN_FRONTEND=noninteractive
@@ -232,7 +232,7 @@ export function renderHostCloudInit(input: HostCloudInitInput) {
   }
   for (const url of [input.orbitBaseUrl, input.agentBinaryUrl]) {
     if (!url.startsWith("https://") && !url.startsWith("http://")) {
-      throw new Error("Orbit URLs must be http(s).");
+      throw new Error("Dokkr URLs must be http(s).");
     }
   }
   if (

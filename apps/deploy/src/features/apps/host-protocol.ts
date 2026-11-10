@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 
-// Contract between Orbit and the agent on an app server ("host" mode). The agent imports this file,
+// Contract between Dokkr and the agent on an app server ("host" mode). The agent imports this file,
 // so it must stay free of server-only imports. Transport (bootstrap, poll, result) is shared with
 // the database agent in features/databases/agent-protocol.ts.
 
@@ -118,7 +118,7 @@ const postgresCommandSchemas = [
     instanceId: id,
     version: postgresVersion,
     memoryMb: postgresMemoryMb,
-    // Null: Orbit has no backup storage for this server. WAL is not archived.
+    // Null: Dokkr has no backup storage for this server. WAL is not archived.
     backup: postgresBackupRepoSchema.nullable(),
   }),
   z.object({
@@ -166,7 +166,7 @@ const postgresCommandSchemas = [
   z.object({ type: z.literal("dropPostgresRestore"), restoreId: id }),
 ] as const;
 
-// Host protocol 2. Orbit holds these back from agents that report an older protocol.
+// Host protocol 2. Dokkr holds these back from agents that report an older protocol.
 export const POSTGRES_HOST_COMMANDS = postgresCommandSchemas.map(
   (schema) => schema.shape.type.value,
 );
@@ -244,7 +244,7 @@ export type HostCommandOutput = z.infer<typeof hostCommandOutputSchema>;
 
 export const LOG_STREAMS = ["build", "release", "deploy", "runtime"] as const;
 
-// POST /api/agent/deployment-log. Sent in order; seq lets Orbit drop duplicates after a retry.
+// POST /api/agent/deployment-log. Sent in order; seq lets Dokkr drop duplicates after a retry.
 export const deploymentLogRequestSchema = z.object({
   deploymentId: id,
   stream: z.enum(LOG_STREAMS),
@@ -279,7 +279,7 @@ export const postgresMetricsSchema = z.object({
       stoppedAt: isoTime,
     })
     .nullable(),
-  // Raw `pgbackrest info --output=json`, sent at most every few minutes. Orbit parses it.
+  // Raw `pgbackrest info --output=json`, sent at most every few minutes. Dokkr parses it.
   backupInfo: z.unknown().optional(),
   // The side container of a restored copy.
   restoreRunning: z.boolean(),

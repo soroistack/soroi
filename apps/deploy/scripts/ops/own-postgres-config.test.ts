@@ -18,7 +18,7 @@ const input = {
   cores: 4,
 };
 
-describe("Orbit's own Postgres config", () => {
+describe("Dokkr's own Postgres config", () => {
   it("backs up to Object Storage, encrypted, keeping four weekly fulls", () => {
     const config = renderOwnPgbackrest(input);
     expect(config).toContain("repo1-type=s3");

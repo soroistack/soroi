@@ -19,7 +19,7 @@ export const ACCESS_LABELS: Record<AccessKey, string> = {
   reachableExternally: "Reachable from outside the cloud",
 };
 
-const id = (what: string) => z.uuid().describe(`The Orbit ID of the ${what}.`);
+const id = (what: string) => z.uuid().describe(`The Dokkr ID of the ${what}.`);
 const storageBoxId = id("Storage Box");
 
 const typeName = z

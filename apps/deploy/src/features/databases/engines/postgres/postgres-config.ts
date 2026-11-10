@@ -46,7 +46,7 @@ export function renderPostgresConf(input: {
   const memory = memorySettings(input.memoryGb);
   const workers = Math.max(2, input.cores);
   const lines = [
-    "# Managed by Orbit. Changes here are overwritten.",
+    "# Managed by Dokkr. Changes here are overwritten.",
     `max_connections = ${memory.maxConnections}`,
     `shared_buffers = ${memory.sharedBuffers}`,
     `effective_cache_size = ${memory.effectiveCacheSize}`,
@@ -97,7 +97,7 @@ export function renderPgHba(input: {
   allowedCidrs: string[];
 }) {
   const lines = [
-    "# Managed by Orbit. Changes here are overwritten.",
+    "# Managed by Dokkr. Changes here are overwritten.",
     "# TYPE    DATABASE  USER      ADDRESS          METHOD",
     "local     all       postgres                   peer",
     "local     all       all                        reject",
@@ -151,7 +151,7 @@ export function renderListenConf(addresses: string[]) {
       throw new Error(`Invalid listen address "${address}".`);
     }
   }
-  return `# Managed by the Orbit agent.\nlisten_addresses = ${quoteConf(addresses.join(","))}\n`;
+  return `# Managed by the Dokkr agent.\nlisten_addresses = ${quoteConf(addresses.join(","))}\n`;
 }
 
 // ufw rules: Postgres from the private network, and from the allowlist only with public access. Nothing else, not even SSH.

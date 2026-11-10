@@ -183,7 +183,7 @@ describe("app names, refs and env values", () => {
 });
 
 describe("domain helpers", () => {
-  it("finds the zone Orbit makes for a domain", () => {
+  it("finds the zone Dokkr makes for a domain", () => {
     expect(apexOf("shop.example.com")).toBe("example.com");
     expect(apexOf("example.com")).toBe("example.com");
     expect(apexOf("a.b.example.co.uk")).toBe("example.co.uk");

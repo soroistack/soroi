@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LaunchServerWizard } from "~/features/servers/components/LaunchServerWizard";
 
 export const Route = createFileRoute("/_app/servers/new")({
-  head: () => ({ meta: [{ title: "Launch server · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Launch server · Dokkr" }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

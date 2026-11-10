@@ -165,7 +165,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Port"
-            hint="Orbit sets PORT to it and sends traffic there."
+            hint="Dokkr sets PORT to it and sends traffic there."
             error={shown.port}
           >
             <Input

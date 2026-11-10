@@ -11,7 +11,7 @@ export interface McpToolContext {
   db: DbOrTx;
   workspace: WorkspaceRow;
   actor: McpActor;
-  // Orbit's public URL, for links the agent shows to the user.
+  // Dokkr's public URL, for links the agent shows to the user.
   baseUrl: string;
   operations: OperationsDeps;
 }

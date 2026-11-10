@@ -15,7 +15,7 @@ export type Block =
 const INLINE_PATTERN =
   /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*|_[^_\n]+_)|(\[[^\]\n]+\]\([^)\s]+\))/g;
 
-// Only web links and Orbit paths. javascript: and data: links stay plain text.
+// Only web links and Dokkr paths. javascript: and data: links stay plain text.
 export function safeHref(href: string) {
   if (/^https?:\/\//i.test(href)) return href;
   if (href.startsWith("/") && !href.startsWith("//")) return href;

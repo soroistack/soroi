@@ -3,7 +3,7 @@ import { TRPCClientError } from "@trpc/client";
 import { FirewallDetail } from "~/features/firewalls/components/FirewallDetail";
 
 export const Route = createFileRoute("/_app/firewalls/$firewallId")({
-  head: () => ({ meta: [{ title: "Firewall · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Firewall · Dokkr" }] }),
   loader: async ({ context, params }) => {
     await context.queryClient
       .ensureQueryData(
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_app/firewalls/$firewallId")({
         }),
       )
       .catch((error: unknown) => {
-        // A firewall of another workspace, Orbit's own firewall or a malformed ID is a 404 page.
+        // A firewall of another workspace, Dokkr's own firewall or a malformed ID is a 404 page.
         const code =
           error instanceof TRPCClientError
             ? (error.data as { code?: string } | undefined)?.code

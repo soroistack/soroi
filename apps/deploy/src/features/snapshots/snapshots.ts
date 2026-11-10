@@ -10,7 +10,7 @@ export const snapshotDescriptionSchema = z
 const imageId = z.uuid();
 
 export const createSnapshotInput = z.object({
-  // Orbit ID of the server to copy.
+  // Dokkr ID of the server to copy.
   serverId: z.uuid(),
   description: snapshotDescriptionSchema,
 });
@@ -24,7 +24,7 @@ export const snapshotIdInput = z.object({ id: imageId });
 
 export const restoreSnapshotInput = z.object({
   id: imageId,
-  // Orbit ID of the server to rebuild. All its data is replaced.
+  // Dokkr ID of the server to rebuild. All its data is replaced.
   serverId: z.uuid(),
 });
 

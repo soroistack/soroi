@@ -59,7 +59,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card
           title="Deploy token"
-          description="Your CI sends it to Orbit's deploy hook. Store it as a CI secret named ORBIT_DEPLOY_TOKEN."
+          description="Your CI sends it to Dokkr's deploy hook. Store it as a CI secret named ORBIT_DEPLOY_TOKEN."
           actions={
             app.deployTokenSet ? <Badge tone="ion">set</Badge> : undefined
           }
@@ -67,7 +67,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
           {token ? (
             <div className="flex flex-col gap-2">
               <Alert tone="info">
-                Copy it now. Orbit keeps only a hash and cannot show it again.
+                Copy it now. Dokkr keeps only a hash and cannot show it again.
               </Alert>
               <div className="bg-canvas/60 border-line rounded-control flex items-center gap-2 border px-3 py-2">
                 <code className="text-fg min-w-0 flex-1 font-mono text-xs break-all">
@@ -108,7 +108,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
 
         <Card
           title="Registry login"
-          description="Only for private images. Orbit stores the password encrypted and never shows it."
+          description="Only for private images. Dokkr stores the password encrypted and never shows it."
           actions={
             app.registry.passwordSet ? <Badge tone="ion">set</Badge> : undefined
           }
@@ -172,7 +172,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
 
       <Card
         title="Workflow files"
-        description="Build and push the image in your CI, then call Orbit. Commit one of these to your repo."
+        description="Build and push the image in your CI, then call Dokkr. Commit one of these to your repo."
       >
         <Tabs
           tabs={snippets.snippets.map((snippet) => ({

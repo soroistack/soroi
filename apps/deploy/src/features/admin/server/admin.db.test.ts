@@ -315,7 +315,7 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
           endedAt: oneHourLater,
         },
         {
-          // Opened before Orbit stored net prices: the margin estimates it.
+          // Opened before Dokkr stored net prices: the margin estimates it.
           workspaceId: paying.id,
           kind: "volume",
           resourceRef: `${project.id}:volume:${tag}`,

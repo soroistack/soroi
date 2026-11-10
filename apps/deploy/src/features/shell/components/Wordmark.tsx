@@ -5,7 +5,7 @@ export function Wordmark() {
     <Link
       to="/"
       className="group rounded-control flex items-center gap-2.5"
-      aria-label="Orbit overview"
+      aria-label="Dokkr overview"
     >
       <span aria-hidden className="relative grid size-7 place-items-center">
         <span className="border-ion/50 absolute inset-0 rounded-full border" />
@@ -15,7 +15,7 @@ export function Wordmark() {
         <span className="bg-ion size-2 rounded-full shadow-[0_0_10px_var(--color-ion)]" />
       </span>
       <span className="font-display text-fg text-[1.0625rem] font-medium tracking-tight">
-        Orbit
+        Dokkr
       </span>
     </Link>
   );

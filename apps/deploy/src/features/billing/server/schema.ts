@@ -32,7 +32,7 @@ export const UsageInterval = pgTable(
     hourlyMillicents: t.integer().notNull(),
     monthlyCents: t.integer().notNull(),
     // Hetzner's net price at open time, for the operator margin. Null on intervals opened before
-    // Orbit stored it; the margin then estimates it from the current markup.
+    // Dokkr stored it; the margin then estimates it from the current markup.
     netHourlyMillicents: t.integer(),
     netMonthlyCents: t.integer(),
     startedAt: t.timestamp({ withTimezone: true }).notNull(),

@@ -8,7 +8,7 @@ import {
 type DeployApp = Extract<HostCommand, { type: "deployApp" }>;
 type GitSource = Extract<DeployApp["source"], { kind: "git" }>;
 
-// A deployApp for git has no clone token while queued. Orbit mints it when the agent claims the command.
+// A deployApp for git has no clone token while queued. Dokkr mints it when the agent claims the command.
 export type QueuedHostCommand =
   | Exclude<HostCommand, { type: "deployApp" }>
   | (Omit<DeployApp, "source"> & {

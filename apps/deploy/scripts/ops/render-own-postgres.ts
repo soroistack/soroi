@@ -3,7 +3,7 @@ import {
   renderOwnPostgresConf,
 } from "./own-postgres-config";
 
-// Prints Orbit's own pgbackrest.conf or postgres conf.d file. ops/server-setup.sh runs it and installs the output.
+// Prints Dokkr's own pgbackrest.conf or postgres conf.d file. ops/server-setup.sh runs it and installs the output.
 // Usage: tsx scripts/ops/render-own-postgres.ts pgbackrest|postgres. Inputs come from the environment.
 // ORBIT_PG_ARCHIVE=1 turns WAL archiving on (only once pgbackrest.conf is installed).
 function required(name: string) {

@@ -1,7 +1,7 @@
 import { pgTable } from "drizzle-orm/pg-core";
 import { HETZNER_PROJECT_PURPOSES } from "~/features/project-pool/project-pool";
 
-// A Hetzner project that Orbit owns. Workspaces are placed in "workspaces" projects. The token is encrypted.
+// A Hetzner project that Dokkr owns. Workspaces are placed in "workspaces" projects. The token is encrypted.
 export const HetznerProject = pgTable("hetzner_project", (t) => ({
   id: t.uuid().primaryKey().defaultRandom(),
   name: t.text().notNull().unique(),

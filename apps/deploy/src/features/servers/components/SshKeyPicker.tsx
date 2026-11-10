@@ -16,7 +16,7 @@ export function SshKeyPicker({ value, onChange }: SshKeyPickerProps) {
     <div className="flex flex-col gap-3">
       {keys.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          Orbit never sets a root password, so you need a key to log in.
+          Dokkr never sets a root password, so you need a key to log in.
         </p>
       ) : (
         <ul className="flex flex-col gap-2">

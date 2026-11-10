@@ -346,7 +346,7 @@ describe.skipIf(!databaseUrl)("plan bundles (database)", () => {
     expect(executed).toMatchObject({ ok: false, reason: "failed" });
     if (executed.ok) throw new Error("Expected a failure.");
     expect(executed.message).toBe(
-      "Step 2 of 4 (Boom) failed: The operation failed. Orbit logged the error. Step 1 finished and stays in place. Orbit does not undo it.",
+      "Step 2 of 4 (Boom) failed: The operation failed. Dokkr logged the error. Step 1 finished and stays in place. Dokkr does not undo it.",
     );
     expect(executed.message).not.toContain("SECRET");
     expect(executions).toEqual(["make:web"]);

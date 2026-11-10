@@ -55,7 +55,7 @@ export function RestoredCopyCard({ detail }: { detail: SharedPostgresDetail }) {
         <p className="text-fg-muted flex items-center gap-2 text-sm">
           <Spinner className="size-4" />
           {restore.status === "restoring"
-            ? "Orbit restores the backups on the server. Large databases take a while."
+            ? "Dokkr restores the backups on the server. Large databases take a while."
             : "Removing the copy."}
         </p>
       ) : null}

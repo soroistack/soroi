@@ -11,7 +11,7 @@ import { METRIC_WINDOW_KEYS } from "~/features/servers/servers";
 
 const serverId = z
   .uuid()
-  .describe("The Orbit ID of the server, from list_servers.");
+  .describe("The Dokkr ID of the server, from list_servers.");
 
 const NOT_FOUND = () =>
   new TRPCError({ code: "NOT_FOUND", message: "Server not found." });
@@ -20,7 +20,7 @@ export const listServersTool = defineMcpTool({
   name: "list_servers",
   title: "List servers",
   description:
-    "Lists the workspace's cloud servers with their Orbit ID, status, type, location, public IPs and monthly price in euro cents (excluding VAT).",
+    "Lists the workspace's cloud servers with their Dokkr ID, status, type, location, public IPs and monthly price in euro cents (excluding VAT).",
   access: "read",
   input: z.object({}),
   run: async ({ db, workspace }) => {

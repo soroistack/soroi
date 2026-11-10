@@ -24,8 +24,8 @@ describe("zone names", () => {
     expect(normalizeDomain(`${"a".repeat(64)}.com`)).toBeNull();
   });
 
-  it("refuses Orbit's own domain and its subdomains", () => {
-    for (const name of ["kaarel.dev", "orbit.kaarel.dev", "KAAREL.DEV."]) {
+  it("refuses Dokkr's own domain and its subdomains", () => {
+    for (const name of ["kaarel.dev", "dokkr.dev", "KAAREL.DEV."]) {
       const parsed = createZoneInput.safeParse({ name });
       expect(parsed.success).toBe(false);
       expect(parsed.error?.issues[0]?.message).toMatch(/cannot host/);

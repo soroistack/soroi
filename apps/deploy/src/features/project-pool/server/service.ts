@@ -15,7 +15,7 @@ import {
 } from "~/features/workspaces/server/service";
 import { secrets } from "~/platform/secrets";
 
-// Checks a token against Hetzner before Orbit stores it. The Hetzner provider supplies the real one.
+// Checks a token against Hetzner before Dokkr stores it. The Hetzner provider supplies the real one.
 export type ValidateProjectToken = (
   token: string,
 ) => Promise<{ ok: true } | { ok: false; reason: string }>;

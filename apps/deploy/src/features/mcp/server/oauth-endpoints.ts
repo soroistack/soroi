@@ -5,7 +5,7 @@ import { env } from "~/platform/env";
 
 const AUTH_BASE_PATH = "/api/auth";
 
-// Orbit's own authorize step. It always asks for consent, so the user picks workspace, scope and spend cap.
+// Dokkr's own authorize step. It always asks for consent, so the user picks workspace, scope and spend cap.
 export const ORBIT_AUTHORIZE_PATH = "/oauth/authorize";
 
 function json(body: unknown) {
@@ -22,14 +22,14 @@ function redirect(location: string) {
 export function protectedResourceMetadata() {
   return json({
     resource: `${env.BASE_URL}${MCP_PATH}`,
-    resource_name: "Orbit",
+    resource_name: "Dokkr",
     authorization_servers: [env.BASE_URL],
     scopes_supported: ["openid", "profile", "email", "offline_access"],
     bearer_methods_supported: ["header"],
   });
 }
 
-// RFC 8414 metadata from the better-auth MCP plugin, with Orbit's authorize step in front of the plugin's.
+// RFC 8414 metadata from the better-auth MCP plugin, with Dokkr's authorize step in front of the plugin's.
 export async function authorizationServerMetadata() {
   const metadata = await auth.api.getMcpOAuthConfig();
   return json({

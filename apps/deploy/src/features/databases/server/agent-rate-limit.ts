@@ -1,4 +1,4 @@
-// A fixed-window request counter per key, in memory. One Orbit process serves the agent API,
+// A fixed-window request counter per key, in memory. One Dokkr process serves the agent API,
 // so a shared store is not needed; a restart resets the counts, which only loosens the limit.
 export function createRateLimiter(options: {
   limit: number;

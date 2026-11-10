@@ -86,7 +86,7 @@ export function createDomainsRouter(deps: DomainDeps = defaultDomainDeps) {
         if (!registrars.porkbun && !registrars.inwx) {
           throw trpcError(
             "PRECONDITION_FAILED",
-            "Domain buying is not configured on this Orbit server.",
+            "Domain buying is not configured on this Dokkr server.",
           );
         }
         return searchDomains(ctx.db, ctx.workspace.id, input.query, deps);
@@ -215,7 +215,7 @@ export function createDomainsRouter(deps: DomainDeps = defaultDomainDeps) {
         if (!authCode) {
           throw trpcError(
             "PRECONDITION_FAILED",
-            "This registrar gives the transfer code only through support. Contact Orbit support.",
+            "This registrar gives the transfer code only through support. Contact Dokkr support.",
           );
         }
         await recordEvent(ctx.db, {

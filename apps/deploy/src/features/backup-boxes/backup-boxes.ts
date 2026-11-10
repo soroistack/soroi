@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { sshHostKeySchema } from "~/features/apps/host-protocol";
 
-// Orbit-owned Storage Boxes that hold the shared Postgres backups of app servers. Each app server
+// Dokkr-owned Storage Boxes that hold the shared Postgres backups of app servers. Each app server
 // gets its own sub-account that sees only its own folder, because tenants have root on app servers.
 
 // Hetzner allows 100 sub-accounts per Storage Box (storage_box_types[].subaccounts_limit).

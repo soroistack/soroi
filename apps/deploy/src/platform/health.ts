@@ -26,7 +26,7 @@ export async function checkHealth(checks: HealthChecks) {
     (built) => (built ? ("ok" as const) : ("missing" as const)),
     () => "missing" as const,
   );
-  // Only the database decides the status: without it Orbit cannot serve anything.
+  // Only the database decides the status: without it Dokkr cannot serve anything.
   const ok = database === "ok";
   return {
     status: ok ? 200 : 503,

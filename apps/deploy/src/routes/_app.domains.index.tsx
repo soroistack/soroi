@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DomainOverview } from "~/features/apps/components/DomainOverview";
 
 export const Route = createFileRoute("/_app/domains/")({
-  head: () => ({ meta: [{ title: "Domains · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Domains · Dokkr" }] }),
   loader: ({ context }) =>
     context.queryClient.ensureQueryData(context.trpc.apps.list.queryOptions()),
   component: RouteComponent,

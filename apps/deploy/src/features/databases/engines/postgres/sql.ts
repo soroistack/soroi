@@ -6,7 +6,7 @@ import {
 
 const IDENTIFIER = /^[a-z_][a-z0-9_]{0,62}$/;
 
-// Orbit only creates lowercase names, so a valid name never needs case-sensitive quoting.
+// Dokkr only creates lowercase names, so a valid name never needs case-sensitive quoting.
 // Quoting still guards against reserved words.
 export function quoteIdent(name: string) {
   if (!IDENTIFIER.test(name)) {

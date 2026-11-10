@@ -38,7 +38,7 @@ function render(
 ) {
   return renderCloudInit({
     role: "database",
-    baseUrl: "https://orbit.kaarel.dev",
+    baseUrl: "https://dokkr.dev",
     bootstrapToken: SECRETS.token,
     agentSha256: SHA,
     pgVersion: "17",
@@ -107,8 +107,8 @@ describe("renderCloudInit", () => {
     );
   });
 
-  it("installs the agent from Orbit with a sha256 check and a one-time token", () => {
-    expect(setup).toContain("'https://orbit.kaarel.dev/api/agent/binary'");
+  it("installs the agent from Dokkr with a sha256 check and a one-time token", () => {
+    expect(setup).toContain("'https://dokkr.dev/api/agent/binary'");
     expect(setup).toContain(
       `echo '${SHA}  /usr/local/bin/orbit-agent.new' | sha256sum -c -`,
     );

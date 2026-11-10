@@ -9,7 +9,7 @@ import { defineMcpTool } from "~/features/mcp/server/define-mcp-tool";
 export const listFirewallsTool = defineMcpTool({
   name: "list_firewalls",
   title: "List firewalls",
-  description: `Lists the workspace firewalls with their rules and the servers they protect. ${EGRESS_GUARD_NOTE} on every server by a firewall Orbit manages, which is not listed.`,
+  description: `Lists the workspace firewalls with their rules and the servers they protect. ${EGRESS_GUARD_NOTE} on every server by a firewall Dokkr manages, which is not listed.`,
   access: "read",
   input: z.object({}),
   run: async ({ db, workspace }) => {
@@ -28,7 +28,7 @@ export const getFirewallTool = defineMcpTool({
     "Shows one firewall: its rules (ips are sources of inbound rules and destinations of outbound rules), the servers it protects and the servers it could be applied to.",
   access: "read",
   input: z.object({
-    firewallId: z.uuid().describe("The Orbit ID of the firewall."),
+    firewallId: z.uuid().describe("The Dokkr ID of the firewall."),
   }),
   run: async ({ db, workspace }, input) => {
     const firewall = await getFirewallDetail(

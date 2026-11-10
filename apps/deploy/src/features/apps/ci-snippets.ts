@@ -1,5 +1,5 @@
 // Copyable CI files for "your own CI" mode: build, push to the provider's registry, then call
-// Orbit's deploy hook with the app's deploy token. The token goes into a CI secret, never the file.
+// Dokkr's deploy hook with the app's deploy token. The token goes into a CI secret, never the file.
 
 export interface CiSnippet {
   provider: "github" | "gitlab";
@@ -8,7 +8,7 @@ export interface CiSnippet {
   content: string;
   // CI secrets or variables the user must add.
   secrets: { name: string; description: string }[];
-  // What Orbit needs to pull a private image.
+  // What Dokkr needs to pull a private image.
   registryNote: string;
 }
 
@@ -26,7 +26,7 @@ export function ciSnippets(
   const hook = `${baseUrl}/api/deploy`;
   const tokenSecret = {
     name: TOKEN_SECRET,
-    description: `The deploy token of app "${app.name}". Orbit shows it once when you create it.`,
+    description: `The deploy token of app "${app.name}". Dokkr shows it once when you create it.`,
   };
   return [
     {
@@ -35,8 +35,8 @@ export function ciSnippets(
       path: ".github/workflows/orbit-deploy.yml",
       secrets: [tokenSecret],
       registryNote:
-        "For a private GHCR package, add registry credentials in Orbit: your GitHub username and a token with read:packages.",
-      content: `name: Deploy to Orbit
+        "For a private GHCR package, add registry credentials in Dokkr: your GitHub username and a token with read:packages.",
+      content: `name: Deploy to Dokkr
 on:
   push:
     branches: [${yamlString(branch)}]
@@ -60,7 +60,7 @@ jobs:
           context: .
           push: true
           tags: \${{ steps.image.outputs.ref }}
-      - name: Deploy with Orbit
+      - name: Deploy with Dokkr
         env:
           IMAGE: \${{ steps.image.outputs.ref }}
           MESSAGE: \${{ github.event.head_commit.message }}
@@ -84,7 +84,7 @@ jobs:
         },
       ],
       registryNote:
-        "For a private project, add registry credentials in Orbit: a GitLab deploy token with read_registry (its username and token).",
+        "For a private project, add registry credentials in Dokkr: a GitLab deploy token with read_registry (its username and token).",
       content: `orbit-deploy:
   stage: deploy
   image: docker:27

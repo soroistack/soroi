@@ -289,7 +289,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       const quote = await quotePrimaryIp(input, deps.pricing);
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const created = await callHetzner(
-        "Orbit could not create the primary IP.",
+        "Dokkr could not create the primary IP.",
         () =>
           cloud.provider.createPrimaryIp({
             name: cloud.toHetznerName(input.name),
@@ -339,7 +339,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
         input,
       );
       const cloud = await target(ctx.db, ip);
-      const action = await callHetzner("Orbit could not assign the IP.", () =>
+      const action = await callHetzner("Dokkr could not assign the IP.", () =>
         cloud.provider.assignPrimaryIp(
           Number(ip.hetznerId),
           Number(server.hetznerId),
@@ -383,7 +383,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
         input.primaryIpId,
       );
       const cloud = await target(ctx.db, ip);
-      const action = await callHetzner("Orbit could not unassign the IP.", () =>
+      const action = await callHetzner("Dokkr could not unassign the IP.", () =>
         cloud.provider.unassignPrimaryIp(Number(ip.hetznerId)),
       );
       await finishActions(ctx, cloud, [action]);
@@ -423,7 +423,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       const address = ptrAddress(ip, input.ip);
       const cloud = await target(ctx.db, ip);
       const action = await callHetzner(
-        "Orbit could not set the reverse DNS.",
+        "Dokkr could not set the reverse DNS.",
         () =>
           cloud.provider.changePrimaryIpDnsPtr(Number(ip.hetznerId), {
             ip: address,
@@ -495,7 +495,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Orbit could not delete the primary IP.",
+            "Dokkr could not delete the primary IP.",
           );
         }
       }
@@ -588,7 +588,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       );
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const created = await callHetzner(
-        "Orbit could not create the floating IP.",
+        "Dokkr could not create the floating IP.",
         () =>
           cloud.provider.createFloatingIp({
             name: cloud.toHetznerName(input.name),
@@ -653,7 +653,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       );
       const cloud = await target(ctx.db, ip);
       const action = await callHetzner(
-        "Orbit could not assign the floating IP.",
+        "Dokkr could not assign the floating IP.",
         () =>
           cloud.provider.assignFloatingIp(
             Number(ip.hetznerId),
@@ -701,7 +701,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       );
       const cloud = await target(ctx.db, ip);
       const action = await callHetzner(
-        "Orbit could not unassign the floating IP.",
+        "Dokkr could not unassign the floating IP.",
         () => cloud.provider.unassignFloatingIp(Number(ip.hetznerId)),
       );
       await finishActions(ctx, cloud, [action]);
@@ -741,7 +741,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       const address = ptrAddress(ip, input.ip);
       const cloud = await target(ctx.db, ip);
       const action = await callHetzner(
-        "Orbit could not set the reverse DNS.",
+        "Dokkr could not set the reverse DNS.",
         () =>
           cloud.provider.changeFloatingIpDnsPtr(Number(ip.hetznerId), {
             ip: address,
@@ -803,7 +803,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Orbit could not delete the floating IP.",
+            "Dokkr could not delete the floating IP.",
           );
         }
       }

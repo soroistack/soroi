@@ -53,7 +53,7 @@ function b64(text: string) {
 
 const UNITS = {
   agent: `[Unit]
-Description=Orbit database agent
+Description=Dokkr database agent
 After=network-online.target
 Wants=network-online.target
 
@@ -185,7 +185,7 @@ ufw --force enable
 `
     : "";
   return `#!/bin/bash
-# Orbit database server setup. Runs once from cloud-init.
+# Dokkr database server setup. Runs once from cloud-init.
 set -euo pipefail
 exec >>/var/log/orbit-setup.log 2>&1
 export DEBIAN_FRONTEND=noninteractive

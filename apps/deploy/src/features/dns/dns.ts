@@ -1,8 +1,8 @@
 import { z } from "zod/v4";
 import { parseIpv4, parseIpv6 } from "~/features/networks/ip-ranges";
 
-// Domains Orbit runs on. Nobody may host a zone for them or their subdomains.
-export const RESERVED_DOMAINS = ["kaarel.dev"] as const;
+// Domains Dokkr runs on. Nobody may host a zone for them or their subdomains.
+export const RESERVED_DOMAINS = ["kaarel.dev", "dokkr.dev"] as const;
 
 export const DNS_RECORD_TYPES = [
   "A",
@@ -61,14 +61,14 @@ export const zoneNameSchema = z
     if (isReservedDomain(name)) {
       ctx.addIssue({
         code: "custom",
-        message: `Orbit cannot host ${name}. Pick a domain you own.`,
+        message: `Dokkr cannot host ${name}. Pick a domain you own.`,
       });
       return z.NEVER;
     }
     return name;
   })
   .describe(
-    "The domain, e.g. example.com. Subdomains cannot be zones. The domain's registrar must point at the nameservers Orbit shows.",
+    "The domain, e.g. example.com. Subdomains cannot be zones. The domain's registrar must point at the nameservers Dokkr shows.",
   );
 
 const ttlSchema = z
@@ -210,7 +210,7 @@ export function normalizeRecordValue(
   }
 }
 
-const id = (what: string) => z.uuid().describe(`The Orbit ID of the ${what}.`);
+const id = (what: string) => z.uuid().describe(`The Dokkr ID of the ${what}.`);
 
 export const createZoneInput = z.object({
   name: zoneNameSchema,

@@ -27,7 +27,7 @@ function rowStatus(invoice: GatewayInvoice): OneOffInvoiceStatus {
   return "open";
 }
 
-// Keeps Orbit's copy of the invoice for the Billing page. A refunded invoice stays refunded.
+// Keeps Dokkr's copy of the invoice for the Billing page. A refunded invoice stays refunded.
 async function syncInvoiceRow(
   db: DbOrTx,
   input: { workspaceId: string; description: string; invoice: GatewayInvoice },
@@ -169,7 +169,7 @@ export async function chargeOneOffInvoice(
       // A payment can land between the attempt and the void.
       if (voided.status === "succeeded") return { ok: true, invoice: voided };
     } catch (error) {
-      console.warn(`Orbit could not void invoice ${failed.id}`, error);
+      console.warn(`Dokkr could not void invoice ${failed.id}`, error);
     }
     return failedOutcome(failed);
   }

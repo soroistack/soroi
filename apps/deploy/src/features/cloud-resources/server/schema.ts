@@ -4,7 +4,7 @@ import { HetznerProject } from "~/features/project-pool/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
 // Local mirror of Hetzner resources and the source of truth for ownership.
-// A null workspaceId marks an Orbit system resource, such as the egress firewall.
+// A null workspaceId marks an Dokkr system resource, such as the egress firewall.
 export const CloudResource = pgTable(
   "cloud_resource",
   (t) => ({
@@ -26,7 +26,7 @@ export const CloudResource = pgTable(
     data: t.jsonb().$type<unknown>().notNull(),
     status: t.text(),
     location: t.text(),
-    // Set when an Orbit feature runs the resource for the tenant, e.g. "database:<id>".
+    // Set when an Dokkr feature runs the resource for the tenant, e.g. "database:<id>".
     // Tenant operations refuse such rows. Only the owning feature changes them.
     managedBy: t.text(),
     syncedAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),

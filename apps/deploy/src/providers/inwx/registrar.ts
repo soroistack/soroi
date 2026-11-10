@@ -111,7 +111,7 @@ export function createInwxRegistrar(client: InwxClient): Registrar {
     return (await prices([tld])).find((price) => price.tld === tld) ?? null;
   }
 
-  // INWX has no idempotency keys. A domain already in Orbit's account means an earlier try worked.
+  // INWX has no idempotency keys. A domain already in Dokkr's account means an earlier try worked.
   async function inAccount(domain: string) {
     try {
       return await client.domainInfo(domain);

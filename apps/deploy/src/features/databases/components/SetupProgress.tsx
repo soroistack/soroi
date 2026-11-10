@@ -10,7 +10,7 @@ interface SetupProgressProps {
 }
 
 // Hetzner work streams from the plan. After that the server installs Postgres and its agent
-// checks in, which Orbit sees only as the status change.
+// checks in, which Dokkr sees only as the status change.
 export function SetupProgress({
   database,
   planId,
@@ -51,7 +51,7 @@ export function SetupProgress({
             label={
               restoring
                 ? "Copying data from the backups"
-                : "Installing Postgres and the Orbit agent"
+                : "Installing Postgres and the Dokkr agent"
             }
           />
         ) : null}

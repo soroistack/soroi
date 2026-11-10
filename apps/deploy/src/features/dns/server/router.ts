@@ -27,7 +27,7 @@ export const dnsRouter = createTRPCRouter({
       return zone;
     }),
 
-  // A live read from the cloud. Orbit keeps no copy of the zonefile.
+  // A live read from the cloud. Dokkr keeps no copy of the zonefile.
   exportZonefile: workspaceProcedure
     .input(zoneInput)
     .mutation(({ ctx, input }) =>

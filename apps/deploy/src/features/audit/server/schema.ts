@@ -21,7 +21,7 @@ export const AuditEvent = pgTable(
     actorLabel: t.text(),
     type: t.text({ enum: AUDIT_EVENT_TYPES }).notNull(),
     subjectType: t.text({ enum: AUDIT_SUBJECT_TYPES }).notNull(),
-    // Text, because Hetzner IDs are numbers and Orbit IDs are UUIDs. Null when the subject does not exist yet.
+    // Text, because Hetzner IDs are numbers and Dokkr IDs are UUIDs. Null when the subject does not exist yet.
     subjectId: t.text(),
     subjectLabel: t.text().notNull(),
     changes: t.jsonb().$type<AuditChanges>(),

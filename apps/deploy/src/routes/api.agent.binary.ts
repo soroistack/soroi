@@ -8,7 +8,7 @@ import { createRateLimiter } from "~/features/databases/server/agent-rate-limit"
 // A server downloads the agent at boot and on updates. The limit stops one IP from using up bandwidth.
 const takeDownload = createRateLimiter({ limit: 20, windowMs: 3_600_000 });
 
-// The compiled database agent. It holds no secrets; servers check the sha256 that Orbit gave them.
+// The compiled database agent. It holds no secrets; servers check the sha256 that Dokkr gave them.
 export const Route = createFileRoute("/api/agent/binary")({
   server: {
     handlers: {

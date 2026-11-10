@@ -251,7 +251,7 @@ async function checkTarget(
   }
 }
 
-// Restores each target into a scratch cluster on this worker and checks it. Orbit deletes the worker afterwards.
+// Restores each target into a scratch cluster on this worker and checks it. Dokkr deletes the worker afterwards.
 export async function runTestRestore(
   ctx: AgentContext,
   command: Extract<AgentCommand, { type: "testRestore" }>,

@@ -22,7 +22,7 @@ export function AuthPanel({
         to="/"
         className="font-display text-fg self-start text-lg font-medium tracking-tight"
       >
-        Orbit
+        Dokkr
       </Link>
       <GlassPanel brackets className="flex flex-col gap-6 p-5 sm:p-6">
         <header className="flex flex-col gap-1.5">

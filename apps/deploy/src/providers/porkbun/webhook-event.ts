@@ -12,8 +12,8 @@ const domainData = z.object({
   daysToExpire: z.number().optional(),
 });
 
-// The facts Orbit reads from a Porkbun webhook. DNS and account events are "other":
-// Orbit hosts DNS itself, so they carry nothing it needs.
+// The facts Dokkr reads from a Porkbun webhook. DNS and account events are "other":
+// Dokkr hosts DNS itself, so they carry nothing it needs.
 export type PorkbunEvent = { id: string; type: string } & (
   | { kind: "registered" | "renewed"; domain: string; expiresAt: Date | null }
   | { kind: "transfer_completed"; domain: string }

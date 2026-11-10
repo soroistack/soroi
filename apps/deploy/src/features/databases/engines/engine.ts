@@ -5,7 +5,7 @@ import type {
   PgbackrestConfigInput,
 } from "~/features/databases/engines/postgres/pgbackrest";
 
-// What Orbit needs from a database engine. MySQL or Valkey would add sibling modules with the same shape.
+// What Dokkr needs from a database engine. MySQL or Valkey would add sibling modules with the same shape.
 export interface DatabaseEngineModule {
   engine: DatabaseEngine;
   versions: readonly string[];

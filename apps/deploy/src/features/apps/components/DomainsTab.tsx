@@ -75,7 +75,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                         <StatusDot status={view.dot} label={view.label} />
                         <span className="text-fg-subtle">
                           {entry.dnsMode === "orbit"
-                            ? "DNS hosted by Orbit"
+                            ? "DNS hosted by Dokkr"
                             : "DNS at your provider"}
                         </span>
                       </span>
@@ -90,7 +90,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                       title={`Remove ${entry.domain}?`}
                       description={
                         entry.dnsMode === "orbit"
-                          ? "The app stops answering on it. Orbit deletes the records it made for it."
+                          ? "The app stops answering on it. Dokkr deletes the records it made for it."
                           : "The app stops answering on it. Remove the record at your DNS host too."
                       }
                       confirmLabel="Remove domain"
@@ -140,7 +140,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
             />
           </Field>
           <p className="text-fg-subtle text-[0.8125rem]">
-            Your DNS stays where it is. After you add the domain, Orbit shows
+            Your DNS stays where it is. After you add the domain, Dokkr shows
             the A record to set at your DNS host and checks it.
           </p>
           <Button type="submit" variant="primary" loading={add.planning}>

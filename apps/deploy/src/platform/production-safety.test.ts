@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const PRODUCTION_ENV = {
   APP_ENV: "production",
   VITE_APP_ENV: "production",
-  BASE_URL: "https://orbit.kaarel.dev",
+  BASE_URL: "https://dokkr.dev",
   POSTGRES_URL: "postgres://orbit:pw@localhost:5432/orbit_never_used",
   AUTH_SECRET: "p".repeat(44),
   ENCRYPTION_KEYS: `v1:${Buffer.alloc(32, 3).toString("base64")}`,
@@ -137,12 +137,12 @@ describe("production has no reachable fake", () => {
     const { sendEmail } = await import("~/features/email/server/send-email");
     await sendEmail({
       to: "owner@orbit.test",
-      subject: "Reset your Orbit password",
-      text: "https://orbit.kaarel.dev/reset-password?token=secret-link",
+      subject: "Reset your Dokkr password",
+      text: "https://dokkr.dev/reset-password?token=secret-link",
     });
     const printed = [...warn.mock.calls, ...info.mock.calls].flat().join(" ");
     expect(printed).not.toContain("secret-link");
-    expect(printed).toContain("Reset your Orbit password");
+    expect(printed).toContain("Reset your Dokkr password");
   });
 
   it("refuses the fake Hetzner and the demo model at start", async () => {

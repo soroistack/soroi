@@ -803,7 +803,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     expect(planned.cost.oneOffCents).toBe(1386);
     expect(planned.effects).toEqual(
       expect.arrayContaining([
-        `Transfer ${domain} to Orbit in Mari Maasikas's name, €13.86 now. The transfer adds 1 year to its expiry date`,
+        `Transfer ${domain} to Dokkr in Mari Maasikas's name, €13.86 now. The transfer adds 1 year to its expiry date`,
         expect.stringContaining("Unlock the domain"),
         expect.stringContaining("may email you to approve the transfer"),
         "Prices exclude VAT. VAT is added at checkout based on your billing address.",
@@ -833,7 +833,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const invoice = charges.invoices.get(order?.invoiceId ?? "");
     expect(invoice?.status).toBe("succeeded");
     expect(invoice?.request.description).toBe(
-      `${domain} — transfer to Orbit, incl. 1 more year`,
+      `${domain} — transfer to Dokkr, incl. 1 more year`,
     );
     expect(porkbun.transfers.get(domain)?.authCode).toBe(AUTH_CODE);
     // The zone exists from the start, so records can be added before the move.
@@ -874,7 +874,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     ).toBe(true);
     expect(fake?.registrarAutoRenew).toBe(false);
     expect(emails.slice(emailsBefore).map((email) => email.subject)).toContain(
-      `${domain} is now in Orbit`,
+      `${domain} is now in Dokkr`,
     );
   });
 
@@ -884,7 +884,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const { executed } = await startTransfer(member, domain);
     if (!executed.ok) throw new Error(executed.message);
     const { transfer } = need(modules);
-    const stuckSubject = `Orbit: the transfer of ${domain} is stuck`;
+    const stuckSubject = `Dokkr: the transfer of ${domain} is stuck`;
     const stuckAlerts = () =>
       emails.filter((email) => email.subject === stuckSubject);
     // Order rows carry real timestamps, so the clock follows the wall clock here.

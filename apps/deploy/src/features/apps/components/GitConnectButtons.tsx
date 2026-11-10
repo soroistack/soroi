@@ -37,7 +37,7 @@ export function GitConnectButtons({
             <span
               key={provider}
               aria-disabled="true"
-              title={`${name} is not set up on this Orbit yet.`}
+              title={`${name} is not set up on this Dokkr yet.`}
               className={cn(
                 buttonVariants({ variant: "secondary", size }),
                 "cursor-not-allowed opacity-55",

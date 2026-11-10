@@ -32,7 +32,7 @@ export function isUnauthorized(error: unknown) {
   return error instanceof Error && error.message.startsWith("401 ");
 }
 
-// Talks to Orbit over HTTPS. The agent never listens on a port; every exchange starts here.
+// Talks to Dokkr over HTTPS. The agent never listens on a port; every exchange starts here.
 export function createOrbitClient(
   baseUrl: string,
   fetchFn: FetchFn = fetch,

@@ -39,7 +39,7 @@ const commitSchema = z.object({
   author_name: z.string().nullable().optional(),
 });
 
-// The scopes Orbit needs: read repositories, add project webhooks, post commit statuses.
+// The scopes Dokkr needs: read repositories, add project webhooks, post commit statuses.
 export const GITLAB_SCOPES = "api read_user";
 
 export function createGitlabClient(options: GitlabClientOptions) {

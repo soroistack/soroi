@@ -56,7 +56,7 @@ export async function authenticateHost(db: DbOrTx, tokenHash: string) {
   return row ?? null;
 }
 
-// The one-time token from cloud-init becomes a long-lived token. Orbit keeps only hashes.
+// The one-time token from cloud-init becomes a long-lived token. Dokkr keeps only hashes.
 export async function bootstrapHost(
   db: DbOrTx,
   input: {
@@ -167,7 +167,7 @@ export function hasPendingHostCommands(db: DbOrTx, appServerId: string) {
 // Hands commands to the host agent. Git deploys get a fresh clone token here, so the token
 // exists only in this response. A deploy whose token cannot be minted fails at once.
 // Agents before host protocol 2 cannot parse the shared Postgres commands, and one unknown
-// command fails their whole poll. Orbit keeps those commands queued until the agent updates.
+// command fails their whole poll. Dokkr keeps those commands queued until the agent updates.
 export function heldBackTypes(hostProtocol: number | undefined) {
   // Protocol 2 agents know ensurePostgres only with an S3 repository. The other Postgres
   // commands wait with it, so none runs before the instance it needs.
@@ -200,7 +200,7 @@ export async function claimHostCommands(
         const message =
           error instanceof Error
             ? error.message
-            : "Orbit could not get access to the repository.";
+            : "Dokkr could not get access to the repository.";
         await failCommand(db, {
           commandId: row.id,
           error: message,
@@ -383,7 +383,7 @@ export async function ingestDeploymentLog(
   const overCap = deployment.logBytes + bytes > MAX_LOG_BYTES_PER_DEPLOYMENT;
   const lines = overCap
     ? [
-        "[Orbit] The log is longer than Orbit keeps. Later lines are not stored.",
+        "[Dokkr] The log is longer than Dokkr keeps. Later lines are not stored.",
       ]
     : chunk.lines;
   const inserted = await db

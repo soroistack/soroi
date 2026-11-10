@@ -332,7 +332,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       .orderBy(drizzle.asc(schema.AgentCommand.createdAt));
   }
 
-  // Reads the bootstrap token out of the user data Orbit sent to the fake, like the agent does on the server.
+  // Reads the bootstrap token out of the user data Dokkr sent to the fake, like the agent does on the server.
   function bootstrapTokenOf(serverName: string) {
     const userData = [...userDataByName.entries()].find(([name]) =>
       name.endsWith(serverName),
@@ -983,7 +983,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       ).rejects.toThrow(/not a restored database/);
     });
 
-    it("schedules a test restore on an Orbit-owned worker and records its result", async () => {
+    it("schedules a test restore on an Dokkr-owned worker and records its result", async () => {
       const {
         db,
         testRestore,
@@ -1210,7 +1210,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       await jobs.detectStaleAgents(db, new Date());
       expect(await databaseRow(databaseId)).toMatchObject({
         status: "degraded",
-        statusMessage: "The Orbit agent stopped reporting.",
+        statusMessage: "The Dokkr agent stopped reporting.",
       });
       await db
         .update(schema.ManagedDatabase)

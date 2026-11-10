@@ -78,7 +78,7 @@ const SERIES_BY_TYPE: Record<
   ],
 };
 
-// Hetzner reports CPU per vCPU (100 = one core). Orbit shows the share of all cores.
+// Hetzner reports CPU per vCPU (100 = one core). Dokkr shows the share of all cores.
 export function toMetricSeries(
   metrics: ServerMetrics,
   type: MetricType,

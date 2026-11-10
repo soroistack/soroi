@@ -48,7 +48,7 @@ export const AppPostgres = pgTable(
     // Parsed from `pgbackrest info`, which the agent sends every few minutes.
     backups: t.jsonb().$type<BackupEntry[]>().notNull().default([]),
     backupsSyncedAt: t.timestamp({ withTimezone: true }),
-    // When Orbit last queued a backup. The schedule waits for it before queueing another.
+    // When Dokkr last queued a backup. The schedule waits for it before queueing another.
     backupQueuedAt: t.timestamp({ withTimezone: true }),
     lastArchivedAt: t.timestamp({ withTimezone: true }),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),

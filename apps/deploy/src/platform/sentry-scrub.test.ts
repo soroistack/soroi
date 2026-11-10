@@ -27,7 +27,7 @@ describe("scrubSentryEvent", () => {
   it("drops request bodies, cookies and query strings, and keeps only the user id", () => {
     const event = scrubSentryEvent({
       request: {
-        url: "https://orbit.kaarel.dev/api/trpc/apps.setEnv",
+        url: "https://dokkr.dev/api/trpc/apps.setEnv",
         data: '{"DATABASE_URL":"postgres://a:b@c/d"}',
         cookies: { session: "x" },
         query_string: "code=abc",
@@ -35,7 +35,7 @@ describe("scrubSentryEvent", () => {
       user: { id: "u1", email: "a@b.c", ip_address: "1.2.3.4" },
     });
     expect(event.request).toEqual({
-      url: "https://orbit.kaarel.dev/api/trpc/apps.setEnv",
+      url: "https://dokkr.dev/api/trpc/apps.setEnv",
       query_string: "[Filtered]",
     });
     expect(event.user).toEqual({ id: "u1" });

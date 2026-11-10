@@ -32,7 +32,7 @@ export const getVolumeTool = defineMcpTool({
   name: "get_volume",
   title: "Get volume",
   description:
-    "Shows one volume by its Orbit ID: size, location, attached server, Linux device path and the shell commands that mount it.",
+    "Shows one volume by its Dokkr ID: size, location, attached server, Linux device path and the shell commands that mount it.",
   access: "read",
   input: z.object({
     id: z.uuid().describe("The volume ID from list_volumes."),

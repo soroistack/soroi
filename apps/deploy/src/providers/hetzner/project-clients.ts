@@ -56,7 +56,7 @@ export function createProjectClients(input: {
   };
 }
 
-// Checks a token with one cheap read before Orbit stores it. A read-only token also passes this check.
+// Checks a token with one cheap read before Dokkr stores it. A read-only token also passes this check.
 export async function validateProjectToken(
   token: string,
   options: { fetch?: typeof fetch } = {},

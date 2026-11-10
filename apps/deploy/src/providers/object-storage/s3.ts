@@ -1,5 +1,5 @@
 // A small S3 client for Object Storage: list, delete and create buckets, signed with AWS Signature V4.
-// Orbit uses it to purge a deleted database's backup prefix once its retention ends.
+// Dokkr uses it to purge a deleted database's backup prefix once its retention ends.
 import { createHash, createHmac } from "node:crypto";
 import { request } from "node:https";
 

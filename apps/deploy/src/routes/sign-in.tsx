@@ -16,7 +16,7 @@ export const Route = createFileRoute("/sign-in")({
     redirect: z.string().optional().catch(undefined),
     reset: z.boolean().optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "Sign in · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Sign in · Dokkr" }] }),
   beforeLoad: async ({ search }) => {
     await redirectSignedIn({ data: { redirect: search.redirect } });
   },

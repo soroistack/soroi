@@ -17,9 +17,9 @@ function render(
   overrides: Partial<Parameters<typeof renderHostCloudInit>[0]> = {},
 ) {
   return renderHostCloudInit({
-    orbitBaseUrl: "https://orbit.kaarel.dev",
+    orbitBaseUrl: "https://dokkr.dev",
     bootstrapToken: BOOTSTRAP,
-    agentBinaryUrl: "https://orbit.kaarel.dev/api/agent/binary",
+    agentBinaryUrl: "https://dokkr.dev/api/agent/binary",
     agentSha256: SHA,
     sshKeys: [KEY],
     swapMb: 2048,
@@ -37,7 +37,7 @@ describe("host cloud-init", () => {
     expect(
       hostAgentConfigSchema.parse(JSON.parse(config?.content ?? "{}")),
     ).toEqual({
-      baseUrl: "https://orbit.kaarel.dev",
+      baseUrl: "https://dokkr.dev",
       bootstrapToken: BOOTSTRAP,
       mode: "host",
     });

@@ -65,7 +65,7 @@ export const POSTGRES_PORT = 5432;
 export const DEFAULT_DATABASE_NAME = "app";
 export const ADMIN_ROLE_NAME = "app_admin";
 export const DEFAULT_BACKUP_RETENTION_DAYS = 14;
-// How long the old database stays stopped after a switch-over before Orbit deletes it.
+// How long the old database stays stopped after a switch-over before Dokkr deletes it.
 export const SWITCH_OVER_KEEP_DAYS = 7;
 export const MAX_ALLOWED_CIDRS = 20;
 
@@ -91,7 +91,7 @@ const RESERVED_ROLE_NAMES = new Set([
   "orbit_agent",
 ]);
 
-// Postgres identifiers that Orbit creates. Lowercase only, so they never need case-sensitive quoting.
+// Postgres identifiers that Dokkr creates. Lowercase only, so they never need case-sensitive quoting.
 export const pgIdentifierSchema = z
   .string()
   .trim()
@@ -104,7 +104,7 @@ export const pgIdentifierSchema = z
   .refine((name) => !name.startsWith("pg_"), "Names cannot start with pg_.")
   .refine(
     (name) => !RESERVED_ROLE_NAMES.has(name),
-    "This name is reserved by Orbit.",
+    "This name is reserved by Dokkr.",
   );
 
 export const cidrSchema = z
@@ -115,7 +115,7 @@ export const cidrSchema = z
     if (!parsed.ok) ctx.addIssue({ code: "custom", message: parsed.reason });
   });
 
-const databaseId = z.uuid().describe("The Orbit ID of the managed database.");
+const databaseId = z.uuid().describe("The Dokkr ID of the managed database.");
 
 export const createDatabaseInput = z.object({
   name: databaseNameSchema.describe("Name of the managed database, e.g. main."),
@@ -143,7 +143,7 @@ export const createDatabaseInput = z.object({
     .uuid()
     .optional()
     .describe(
-      "Orbit ID of a private network. Default: the workspace network with a subnet in the location, or a new one.",
+      "Dokkr ID of a private network. Default: the workspace network with a subnet in the location, or a new one.",
     ),
   publicAccess: z
     .boolean()

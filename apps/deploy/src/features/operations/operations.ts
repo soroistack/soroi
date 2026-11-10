@@ -97,7 +97,7 @@ export interface Plan {
 
 // What happens after planning.
 // auto: execute now. confirm: the UI user confirms in a dialog.
-// await_approval: a person approves the plan in the Orbit UI. reject: the plan cannot run.
+// await_approval: a person approves the plan in the Dokkr UI. reject: the plan cannot run.
 export type ApprovalDecision =
   | { outcome: "auto" }
   | { outcome: "confirm" }

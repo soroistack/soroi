@@ -1,4 +1,4 @@
-// Labels on every Hetzner resource Orbit creates. Ownership lives in cloud_resource.
+// Labels on every Hetzner resource Dokkr creates. Ownership lives in cloud_resource.
 // The labels serve debugging and let the mirror sync adopt resources after a lost write.
 export const LABEL_WORKSPACE = "orbit.workspace";
 export const LABEL_MANAGED = "orbit.managed";

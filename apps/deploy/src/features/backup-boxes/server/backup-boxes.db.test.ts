@@ -132,7 +132,7 @@ describe.skipIf(!databaseUrl)("backup boxes (database)", () => {
         readonly: false,
       },
     });
-    // Orbit keeps the password only encrypted, and it is the one Hetzner got.
+    // Dokkr keeps the password only encrypted, and it is the one Hetzner got.
     const password =
       t.state.fake.state.storageBoxSubaccountPasswords[
         account.hetznerSubaccountId

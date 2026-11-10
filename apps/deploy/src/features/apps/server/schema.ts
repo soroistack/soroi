@@ -17,7 +17,7 @@ import { LOG_STREAMS } from "~/features/apps/host-protocol";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
-// The app server profile of a server: Docker, Caddy and the Orbit agent in host mode.
+// The app server profile of a server: Docker, Caddy and the Dokkr agent in host mode.
 // The mirror rewrites cloud_resource.data, so the profile lives here.
 export const AppServer = pgTable(
   "app_server",
@@ -155,7 +155,7 @@ export const App = pgTable(
       .references((): AnyPgColumn => Deployment.id, { onDelete: "set null" }),
     // CI mode: POST /api/deploy with this token. Shown once.
     deployTokenHash: t.text(),
-    // GitLab project webhook: Orbit compares the X-Gitlab-Token header with this hash.
+    // GitLab project webhook: Dokkr compares the X-Gitlab-Token header with this hash.
     webhookTokenHash: t.text(),
     gitlabHookId: t.text(),
     registryUser: t.text(),
@@ -184,7 +184,7 @@ export const App = pgTable(
   ],
 );
 
-// Values are encrypted. Orbit returns only the keys.
+// Values are encrypted. Dokkr returns only the keys.
 export const AppEnvVar = pgTable(
   "app_env_var",
   (t) => ({
@@ -222,7 +222,7 @@ export const AppDomain = pgTable(
     zoneResourceId: t
       .uuid()
       .references(() => CloudResource.id, { onDelete: "set null" }),
-    // Record sets Orbit made for this domain. app.remove_domain and app.delete remove only these.
+    // Record sets Dokkr made for this domain. app.remove_domain and app.delete remove only these.
     managedRecords: t
       .jsonb()
       .$type<{ name: string; type: "A" | "AAAA" }[]>()
@@ -234,7 +234,7 @@ export const AppDomain = pgTable(
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   }),
   (table) => [
-    // A domain routes to one app across Orbit.
+    // A domain routes to one app across Dokkr.
     uniqueIndex("app_domain_domain_idx").on(table.domain),
     index("app_domain_app_idx").on(table.appId),
   ],

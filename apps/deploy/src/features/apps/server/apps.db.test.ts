@@ -531,7 +531,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       limit: 50,
     });
     expect(logs.map((chunk) => chunk.lines.length)).toEqual([2, 1, 500, 1]);
-    expect(logs.at(-1)?.lines[0]).toMatch(/longer than Orbit keeps/);
+    expect(logs.at(-1)?.lines[0]).toMatch(/longer than Dokkr keeps/);
     const [capped] = await deploymentsOf(String(created.id));
     expect(capped?.logTruncated).toBe(true);
 
@@ -849,7 +849,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).rejects.toThrow(/no longer available/);
   });
 
-  it("points a domain at the server, regenerates routes, and removes only Orbit's records", async () => {
+  it("points a domain at the server, regenerates routes, and removes only Dokkr's records", async () => {
     const { db, drizzle, cloud } = t.get();
     const { member, server, profile } = await appServerMember();
     const created = await run(member, "app.create", {

@@ -57,7 +57,7 @@ async function moveRestore(
     );
 }
 
-// Only rows of this server's instance. The IDs came from Orbit, but the check costs nothing.
+// Only rows of this server's instance. The IDs came from Dokkr, but the check costs nothing.
 async function updateDatabase(
   db: DbOrTx,
   input: { databaseId: string; appServerId: string },

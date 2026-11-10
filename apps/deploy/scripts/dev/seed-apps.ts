@@ -354,7 +354,7 @@ async function seedStorageAndDomains(input: {
   const pointed = zone(HETZNER_IDS.zone, "orbit-pilot.app", true);
   const loose = zone(HETZNER_IDS.looseZone, "orbit-pilot.net", false);
 
-  // Zone names are unique across Orbit. A zone someone made by hand keeps its name.
+  // Zone names are unique across Dokkr. A zone someone made by hand keeps its name.
   const taken = new Set(
     (
       await db

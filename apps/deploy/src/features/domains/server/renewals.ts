@@ -54,7 +54,7 @@ export function manualRenewOrderKey(planId: string, registrationId: string) {
   return `renew:${planId}:${registrationId}`;
 }
 
-// The registrar's renewal cost and Orbit's selling price for one more year.
+// The registrar's renewal cost and Dokkr's selling price for one more year.
 export async function quoteRenewal(
   db: DbOrTx,
   registration: Pick<RegistrationRow, "name" | "registrar">,
@@ -220,7 +220,7 @@ export async function renewRegistration(
       details: { orderId: order.id, reason: result.message },
     });
     await alertOperators(deps, {
-      subject: `Orbit: renewing ${registration.name} failed`,
+      subject: `Dokkr: renewing ${registration.name} failed`,
       text: `Renewing ${registration.name} at ${registration.registrar} failed: ${result.message}\nOrbit refunded the card. The domain expires on ${registration.expiresAt.toISOString()}.`,
     });
     return {
@@ -359,9 +359,9 @@ export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
         {
           subject: `Action needed: ${registration.name} was not renewed`,
           text: [
-            `Orbit could not renew ${registration.name}: ${outcome.message}`,
+            `Dokkr could not renew ${registration.name}: ${outcome.message}`,
             "",
-            `It expires on ${day(registration.expiresAt)}. Orbit tries again tomorrow.`,
+            `It expires on ${day(registration.expiresAt)}. Dokkr tries again tomorrow.`,
             `Update your card in Billing: ${baseUrl}/billing`,
             `Or renew it yourself: ${domainPageUrl(baseUrl, registration)}`,
           ].join("\n"),
@@ -408,7 +408,7 @@ export async function sendExpiryReminders(db: DbOrTx, deps: DomainDeps) {
     const text = registration.autoRenew
       ? [
           `${registration.name} renews automatically before ${when}.`,
-          `Orbit charges about ${euros(registration.renewalCents)} to your card for one more year.`,
+          `Dokkr charges about ${euros(registration.renewalCents)} to your card for one more year.`,
           `To let it expire instead, turn off auto-renew: ${url}`,
         ]
       : [

@@ -25,7 +25,7 @@ export async function installBinary(
   await rename(temp, target);
 }
 
-// Downloads the binary Orbit serves, checks it against the sha256 from the poll answer, and swaps it in.
+// Downloads the binary Dokkr serves, checks it against the sha256 from the poll answer, and swaps it in.
 // The caller exits afterwards, and systemd starts the new binary.
 export async function selfUpdate(
   client: Pick<OrbitClient, "binary">,

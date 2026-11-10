@@ -264,10 +264,10 @@ async function resolveCreate(
     serverType,
     catalog,
   );
-  // No firewall picked: the workspace's "default" firewall keeps SSH open. Null until Orbit creates it.
+  // No firewall picked: the workspace's "default" firewall keeps SSH open. Null until Dokkr creates it.
   const defaultFirewall =
     firewalls.length === 0 ? await findDefaultFirewall(db, workspace.id) : null;
-  // App servers also get the "web" firewall. Null until Orbit creates it.
+  // App servers also get the "web" firewall. Null until Dokkr creates it.
   const webFirewall = input.appServer
     ? await findWebFirewall(db, workspace.id)
     : null;
@@ -420,7 +420,7 @@ function createEffects(
   return [
     `Launch server "${input.name}": ${serverType.name.toUpperCase()} (${specsOf(serverType)}) in ${cityOf(input.location)} (${input.location})`,
     boot.effect,
-    `Add SSH ${resolved.sshKeys.length === 1 ? "key" : "keys"} ${names(resolved.sshKeys)}. Orbit sets no root password.`,
+    `Add SSH ${resolved.sshKeys.length === 1 ? "key" : "keys"} ${names(resolved.sshKeys)}. Dokkr sets no root password.`,
     ips.length > 0
       ? `Assign a public ${ips.join(" and ")} address`
       : "No public IP. The server is reachable only in its private network.",
@@ -433,13 +433,13 @@ function createEffects(
     ...firewallEffects(resolved),
     ...(input.appServer
       ? [
-          "Set it up as an app server: Docker, Caddy with automatic HTTPS, and the Orbit agent that deploys apps",
+          "Set it up as an app server: Docker, Caddy with automatic HTTPS, and the Dokkr agent that deploys apps",
           resolved.webFirewall
             ? `Open HTTP (80) and HTTPS (443) with firewall "${WEB_FIREWALL_NAME}"`
             : `Create firewall "${WEB_FIREWALL_NAME}" that opens HTTP (80) and HTTPS (443) to anyone, and apply it`,
         ]
       : []),
-    "Apply Orbit's egress firewall, which blocks outbound mail on TCP 25 and 465",
+    "Apply Dokkr's egress firewall, which blocks outbound mail on TCP 25 and 465",
     ...(resolved.volumes.length > 0
       ? [`Attach volumes ${names(resolved.volumes)}`]
       : []),
@@ -532,7 +532,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         web && !picked.some((firewall) => firewall.id === web.id)
           ? [...picked, web]
           : picked;
-      // The bootstrap token exists only in this user data. Orbit keeps its hash.
+      // The bootstrap token exists only in this user data. Dokkr keeps its hash.
       const appServer = input.appServer
         ? await (
             deps.prepareAppServer ??
@@ -584,7 +584,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
           enableIpv6: input.publicIpv6,
         },
       });
-      // Hetzner returns a root password only without SSH keys. Orbit always sends keys and never keeps it.
+      // Hetzner returns a root password only without SSH keys. Dokkr always sends keys and never keeps it.
       const server = created.server;
       const createActions = [created.action, ...created.nextActions];
       await trackAll(ctx, cloud.projectId, createActions);
@@ -659,7 +659,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         } catch (error) {
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: `Server "${input.name}" is launching, but Orbit could not turn on backups. Turn them on from the server page.`,
+            message: `Server "${input.name}" is launching, but Dokkr could not turn on backups. Turn them on from the server page.`,
             cause: error,
           });
         }
@@ -733,7 +733,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       const server = await requireServer(ctx.db, ctx.workspace.id, input.id);
       const image = await requireImage(ctx, server, input.image);
       const provider = await getResourceProvider(ctx.db, server, deps);
-      // A root password comes back only for servers without SSH keys. Orbit drops it.
+      // A root password comes back only for servers without SSH keys. Dokkr drops it.
       const { action } = await provider.rebuildServer(
         Number(server.hetznerId),
         { image: image.name ?? String(image.id) },
@@ -766,7 +766,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     return image;
   }
 
-  // Hetzner changes the type only while the server is off. Orbit asks for that instead of cutting the power.
+  // Hetzner changes the type only while the server is off. Dokkr asks for that instead of cutting the power.
   async function resolveResize(
     ctx: OperationContext,
     input: z.output<typeof resizeServerInput>,
@@ -877,7 +877,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
 
   const rename = defineOperation({
     name: "server.rename",
-    description: "Renames a server in Orbit and Hetzner. Free.",
+    description: "Renames a server in Dokkr and Hetzner. Free.",
     input: renameServerInput,
     plan: async ({ db, workspace }, input) => {
       const server = await requireServer(db, workspace.id, input.id);

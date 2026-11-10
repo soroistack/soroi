@@ -6,7 +6,7 @@ import {
   createHetznerStorageBoxProvider,
 } from "~/providers/hetzner/capabilities";
 
-// Builds the providers of one Orbit Hetzner project. Tests pass a factory backed by the fake API.
+// Builds the providers of one Dokkr Hetzner project. Tests pass a factory backed by the fake API.
 export type ProjectProviderFactory = (
   db: DbOrTx,
   projectId: string,

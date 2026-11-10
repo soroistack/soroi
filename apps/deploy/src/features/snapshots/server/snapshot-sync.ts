@@ -15,7 +15,7 @@ export interface SnapshotSyncSummary {
   failedProjects: string[];
 }
 
-// Backups carry no Orbit labels, so the mirror sync cannot adopt them.
+// Backups carry no Dokkr labels, so the mirror sync cannot adopt them.
 // A backup belongs to the workspace that owns the server it is bound to.
 async function adoptBackups(
   db: DbOrTx,

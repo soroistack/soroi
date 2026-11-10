@@ -22,5 +22,5 @@ export type CloudResourceKind = (typeof CLOUD_RESOURCE_KINDS)[number];
 export type CloudResourceData<K extends CloudResourceKind> =
   CloudResourceDataByKind[K];
 
-// Hetzner names allow 63 characters. Orbit adds an 8-character workspace prefix.
+// Hetzner names allow 63 characters. Dokkr adds an 8-character workspace prefix.
 export const MAX_RESOURCE_NAME_LENGTH = 55;

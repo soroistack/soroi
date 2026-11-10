@@ -95,7 +95,7 @@ export function adviseServer(input: AdviceInput) {
   if (samples.length < MIN_SAMPLES) {
     advice.push({
       kind: "collecting",
-      message: "Orbit needs about an hour of data before it gives advice.",
+      message: "Dokkr needs about an hour of data before it gives advice.",
     });
   } else {
     const heaviestCpu = apps[0];

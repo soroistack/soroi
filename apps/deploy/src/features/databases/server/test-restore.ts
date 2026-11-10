@@ -76,7 +76,7 @@ export function pickTargetTime(
   return new Date(start + Math.floor(random() * (end - start))).toISOString();
 }
 
-// Judges the worker's report. The agent checks integrity; Orbit checks that each restore reached its target.
+// Judges the worker's report. The agent checks integrity; Dokkr checks that each restore reached its target.
 export function judgeTestRestore(input: {
   checks: TestRestoreCheck[] | null;
   error: string | null;
@@ -234,7 +234,7 @@ export async function dueDatabases(db: DbOrTx, now: Date) {
   return candidates.filter((row) => !busy.has(row.id));
 }
 
-// Orbit pays for workers. They run in the operator project when there is one, else in the database's project.
+// Dokkr pays for workers. They run in the operator project when there is one, else in the database's project.
 async function workerProjectFor(db: DbOrTx, database: DatabaseRow) {
   const { listProjects } =
     await import("~/features/project-pool/server/service");
@@ -351,7 +351,7 @@ export async function startTestRestore(
     await finishTestRestore(db, {
       testRestoreId: row.id,
       checks: null,
-      error: "Orbit could not create the test-restore worker.",
+      error: "Dokkr could not create the test-restore worker.",
       now,
     });
     throw new Error(`Test restore worker for ${database.id} failed.`, {

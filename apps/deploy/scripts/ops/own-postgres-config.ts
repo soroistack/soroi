@@ -2,10 +2,10 @@ import { renderPgbackrestConfig } from "../../src/features/databases/engines/pos
 import { parseS3Endpoint } from "../../src/features/databases/engines/postgres/pgbackrest";
 import { renderPostgresConf } from "../../src/features/databases/engines/postgres/postgres-config";
 
-// Orbit's own database uses the same renderers as managed databases (dogfood). Only the inputs differ.
+// Dokkr's own database uses the same renderers as managed databases (dogfood). Only the inputs differ.
 export const OWN_STANZA = "orbit";
 export const OWN_PGBACKREST_CONFIG = "/etc/pgbackrest/pgbackrest.conf";
-// Postgres shares the server with the Orbit app, so it gets half of the RAM.
+// Postgres shares the server with the Dokkr app, so it gets half of the RAM.
 const POSTGRES_SHARE_OF_RAM = 0.5;
 // Four weekly fulls: about 4 to 5 weeks of point-in-time recovery.
 const FULL_BACKUPS_KEPT = 4;

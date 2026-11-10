@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FirewallList } from "~/features/firewalls/components/FirewallList";
 
 export const Route = createFileRoute("/_app/firewalls/")({
-  head: () => ({ meta: [{ title: "Firewalls · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Firewalls · Dokkr" }] }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(
       context.trpc.firewalls.list.queryOptions(),

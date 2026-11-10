@@ -12,6 +12,7 @@ Never run `pnpm build` during normal work. Commits are allowed in this project: 
 
 ## Product
 
+- **This branch is Dokkr, the single-owner MVP at dokkr.dev** (`docs/mvp.md`). One owner, their own Hetzner token, no billing, sign-up, MCP or assistant in the UI. The bullets below describe the hosted product Orbit was built as; its server code is still here. User-facing text says Dokkr; internal names (agent, Docker labels, network, volumes, env names) keep `orbit`.
 - Orbit is mission control for cloud infrastructure on Hetzner, at orbit.kaarel.dev. It is also a remote MCP server.
 - **Orbit-hosted only.** Users never give Orbit a Hetzner token. All resources live in Orbit's own Hetzner projects (the project pool). Orbit charges the user's card at the Hetzner price plus a markup.
 - The tenant is a **workspace**. A user gets a personal workspace at sign-up. (`account` is better-auth's table for login methods. It is not the tenant.)

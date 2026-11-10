@@ -22,7 +22,7 @@ function lockKey(name: string) {
   return hash;
 }
 
-// Runs each job on its interval. A Postgres advisory lock makes sure only one Orbit process runs a given job.
+// Runs each job on its interval. A Postgres advisory lock makes sure only one Dokkr process runs a given job.
 // onRun gets every finished run, e.g. to show last-run times to the superadmin. Its errors are only logged.
 export function startBackgroundJobs(
   jobs: BackgroundJob[],

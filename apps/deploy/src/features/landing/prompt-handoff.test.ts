@@ -38,7 +38,7 @@ describe("prompt hand-off through sign-up", () => {
   it("builds a same-site path that round-trips the prompt", () => {
     const path = launchPromptPath(PROMPT);
     expect(safeRedirectPath(path)).toBe(path);
-    const url = new URL(path, "https://orbit.kaarel.dev");
+    const url = new URL(path, "https://dokkr.dev");
     expect(url.pathname).toBe("/");
     expect(url.searchParams.get("prompt")).toBe(PROMPT);
   });
@@ -50,15 +50,12 @@ describe("prompt hand-off through sign-up", () => {
   it("keeps the prompt through the email confirmation link", () => {
     const callback = verifyEmailCallback(launchPromptPath(PROMPT));
     expect(callback).toMatch(BETTER_AUTH_RELATIVE);
-    const redirect = new URL(
-      callback,
-      "https://orbit.kaarel.dev",
-    ).searchParams.get("redirect");
+    const redirect = new URL(callback, "https://dokkr.dev").searchParams.get(
+      "redirect",
+    );
     expect(redirect).toBe(launchPromptPath(PROMPT));
     expect(
-      new URL(redirect ?? "", "https://orbit.kaarel.dev").searchParams.get(
-        "prompt",
-      ),
+      new URL(redirect ?? "", "https://dokkr.dev").searchParams.get("prompt"),
     ).toBe(PROMPT);
   });
 

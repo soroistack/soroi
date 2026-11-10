@@ -54,7 +54,7 @@ export const FINAL_DEPLOYMENT_STATUSES = [
 export const APP_DOMAIN_STATUSES = ["pending_dns", "active", "error"] as const;
 export type AppDomainStatus = (typeof APP_DOMAIN_STATUSES)[number];
 
-// orbit: Orbit hosts the zone and writes the records. external: the user points the domain at the server.
+// orbit: Dokkr hosts the zone and writes the records. external: the user points the domain at the server.
 export const DOMAIN_DNS_MODES = ["orbit", "external"] as const;
 
 export const APP_SERVER_STATUSES = ["provisioning", "ready", "failed"] as const;
@@ -125,7 +125,7 @@ const runtimeFields = {
     .min(1)
     .max(65_535)
     .describe(
-      "The port the app listens on inside its container. Orbit sets PORT to it.",
+      "The port the app listens on inside its container. Dokkr sets PORT to it.",
     ),
   healthCheckPath: z
     .string()
@@ -189,7 +189,7 @@ export const imageSourceInput = z.object({
 export const createAppInput = z.object({
   serverId: z
     .uuid()
-    .describe("Orbit ID of an app server. Apps run only on app servers."),
+    .describe("Dokkr ID of an app server. Apps run only on app servers."),
   name: appNameSchema.describe(
     'App name, e.g. "shop". Unique in the workspace.',
   ),
@@ -269,7 +269,7 @@ export const addDomainInput = z.object({
     .enum(DOMAIN_DNS_MODES)
     .default("external")
     .describe(
-      "orbit: Orbit hosts the DNS zone (made if missing) and points the domain at the server. external: the user points the domain at the server's IP at their own DNS host.",
+      "orbit: Dokkr hosts the DNS zone (made if missing) and points the domain at the server. external: the user points the domain at the server's IP at their own DNS host.",
     ),
 });
 

@@ -133,7 +133,7 @@ function hasServerTarget(row: LoadBalancerRow, serverHetznerId: number) {
 
 type ServiceRequest = z.infer<typeof serviceInput>["service"];
 
-// Resolves Orbit certificate IDs to the Hetzner IDs in the load balancer's project.
+// Resolves Dokkr certificate IDs to the Hetzner IDs in the load balancer's project.
 async function toProviderService(
   db: DbOrTx,
   workspaceId: string,
@@ -263,7 +263,7 @@ export function createLoadBalancerOperations(
         });
       }
       const created = await callHetzner(
-        "Orbit could not create the load balancer.",
+        "Dokkr could not create the load balancer.",
         () =>
           cloud.provider.createLoadBalancer({
             name: cloud.toHetznerName(input.name),
@@ -347,7 +347,7 @@ export function createLoadBalancerOperations(
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Orbit could not delete the load balancer.",
+            "Dokkr could not delete the load balancer.",
           );
         }
       }
@@ -423,7 +423,7 @@ export function createLoadBalancerOperations(
         deps.pricing,
       );
       const cloud = await target(ctx.db, row);
-      const action = await callHetzner("Orbit could not change the type.", () =>
+      const action = await callHetzner("Dokkr could not change the type.", () =>
         cloud.provider.changeLoadBalancerType(
           Number(row.hetznerId),
           input.type,
@@ -470,7 +470,7 @@ export function createLoadBalancerOperations(
       );
       const cloud = await target(ctx.db, row);
       const action = await callHetzner(
-        "Orbit could not change the algorithm.",
+        "Dokkr could not change the algorithm.",
         () =>
           cloud.provider.changeLoadBalancerAlgorithm(
             Number(row.hetznerId),
@@ -527,7 +527,7 @@ export function createLoadBalancerOperations(
   const addTarget = defineOperation({
     name: "load_balancer.add_target",
     description:
-      "Adds one of the workspace's servers as a target of a load balancer, by its Orbit server ID. Label selector and IP targets are not allowed. Free.",
+      "Adds one of the workspace's servers as a target of a load balancer, by its Dokkr server ID. Label selector and IP targets are not allowed. Free.",
     input: addTargetInput,
     plan: async ({ db, workspace }, input) => {
       const { row, server } = await checkAddTarget(db, workspace.id, input);
@@ -554,7 +554,7 @@ export function createLoadBalancerOperations(
         input,
       );
       const cloud = await target(ctx.db, row);
-      const action = await callHetzner("Orbit could not add the target.", () =>
+      const action = await callHetzner("Dokkr could not add the target.", () =>
         cloud.provider.addLoadBalancerServerTarget(Number(row.hetznerId), {
           serverId: Number(server.hetznerId),
           usePrivateIp: input.usePrivateIp,
@@ -615,7 +615,7 @@ export function createLoadBalancerOperations(
       );
       const cloud = await target(ctx.db, row);
       const action = await callHetzner(
-        "Orbit could not remove the target.",
+        "Dokkr could not remove the target.",
         () =>
           cloud.provider.removeLoadBalancerServerTarget(
             Number(row.hetznerId),
@@ -714,7 +714,7 @@ export function createLoadBalancerOperations(
         );
         const cloud = await target(ctx.db, row);
         const action = await callHetzner(
-          "Orbit could not save the service.",
+          "Dokkr could not save the service.",
           () =>
             mode === "add"
               ? cloud.provider.addLoadBalancerService(
@@ -782,7 +782,7 @@ export function createLoadBalancerOperations(
       const { row } = await checkDeleteService(ctx.db, ctx.workspace.id, input);
       const cloud = await target(ctx.db, row);
       const action = await callHetzner(
-        "Orbit could not delete the service.",
+        "Dokkr could not delete the service.",
         () =>
           cloud.provider.deleteLoadBalancerService(
             Number(row.hetznerId),

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_app/apps/$appId")({
     tab: z.enum(APP_TABS).optional().catch(undefined),
     deployment: z.uuid().optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "App · Orbit" }] }),
+  head: () => ({ meta: [{ title: "App · Dokkr" }] }),
   // The open tab and deploy decide what else the page shows first.
   loaderDeps: ({ search }) => ({
     tab: search.tab,

@@ -53,7 +53,7 @@ export const setupProjectInput = z.object({
     .enum(PROJECT_SIZE_NAMES)
     .default("small")
     .describe(
-      "Server size. small: 4 GB RAM, medium: 8 GB, large: 16 GB. Orbit picks the cheapest shared x86 type in the location.",
+      "Server size. small: 4 GB RAM, medium: 8 GB, large: 16 GB. Dokkr picks the cheapest shared x86 type in the location.",
     ),
   location: z
     .enum(LOCATION_CODES)
@@ -74,13 +74,13 @@ export const setupProjectInput = z.object({
   domain: zoneNameSchema
     .optional()
     .describe(
-      "A domain, e.g. example.com. Orbit hosts its DNS and points it and www at the server. Without buyDomain the user owns it and sets the nameservers at their registrar.",
+      "A domain, e.g. example.com. Dokkr hosts its DNS and points it and www at the server. Without buyDomain the user owns it and sets the nameservers at their registrar.",
     ),
   buyDomain: z
     .boolean()
     .default(false)
     .describe(
-      "Buy the domain through Orbit first (paid once now, renews yearly, non-refundable). Check it with search_domains. The workspace's domain owner details must be saved in Orbit.",
+      "Buy the domain through Dokkr first (paid once now, renews yearly, non-refundable). Check it with search_domains. The workspace's domain owner details must be saved in Dokkr.",
     ),
   storageGb: z
     .number()
@@ -97,7 +97,7 @@ export const setupProjectInput = z.object({
     .max(20)
     .optional()
     .describe(
-      "Orbit IDs of SSH keys for the server. Default: all workspace keys.",
+      "Dokkr IDs of SSH keys for the server. Default: all workspace keys.",
     ),
   app: z
     .object({

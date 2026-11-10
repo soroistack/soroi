@@ -47,7 +47,7 @@ export function PlanEffects({
         ))}
       </ol>
       <p className="text-fg-subtle text-[0.8125rem]">
-        Steps run in this order. If one fails, Orbit stops there and keeps what
+        Steps run in this order. If one fails, Dokkr stops there and keeps what
         the earlier steps made. Nothing is undone automatically.
       </p>
     </div>

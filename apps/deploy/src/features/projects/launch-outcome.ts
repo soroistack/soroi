@@ -72,7 +72,7 @@ export function launchOutcome(steps: readonly StepResult[]) {
         : {
             id: domainId,
             name: text(domain, "name") ?? "",
-            // Bought in Orbit: the nameservers are already set at the registrar.
+            // Bought in Dokkr: the nameservers are already set at the registrar.
             purchased: field(domain, "purchased") === true,
             emailVerification: field(domain, "emailVerification") === true,
             nameservers: Array.isArray(nameservers)

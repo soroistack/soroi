@@ -16,7 +16,7 @@ export interface ServerCatalogData {
   images: CloudImage[];
 }
 
-// Every project sees the same server types and system images. Orbit caches them for an hour.
+// Every project sees the same server types and system images. Dokkr caches them for an hour.
 export function createServerCatalog(
   deps: CloudDeps & { now?: () => number } = defaultCloudDeps,
 ) {

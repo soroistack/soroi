@@ -178,7 +178,7 @@ async function initCluster(ctx: PgCtx, image: string) {
   );
 }
 
-// Starts or updates the shared Postgres. Every step is safe to repeat, so Orbit may send it again.
+// Starts or updates the shared Postgres. Every step is safe to repeat, so Dokkr may send it again.
 export async function ensurePostgres(
   ctx: PgCtx &
     Pick<HostContext, "askpassPath"> & {
@@ -212,7 +212,7 @@ export async function ensurePostgres(
   )?.trim();
   if (existing && existing !== command.version) {
     throw new Error(
-      `The data directory holds Postgres ${existing}. Orbit does not change the major version in place.`,
+      `The data directory holds Postgres ${existing}. Dokkr does not change the major version in place.`,
     );
   }
   const image = await ensureImage(ctx, command.version);

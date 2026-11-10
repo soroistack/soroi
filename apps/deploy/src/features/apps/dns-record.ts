@@ -11,7 +11,7 @@ const SECOND_LEVEL_SUFFIXES = new Set([
   "plc",
 ]);
 
-// The zone Orbit makes when the workspace has none for the domain: the registrable domain.
+// The zone Dokkr makes when the workspace has none for the domain: the registrable domain.
 export function apexOf(domain: string) {
   const labels = domain.split(".");
   const tld = labels.at(-1) ?? "";

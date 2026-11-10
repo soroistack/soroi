@@ -3,8 +3,8 @@ import { pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
-// One row per zone Orbit hosts. The unique name keeps a domain in one workspace only.
-// recordSets mirrors the zone's record sets. Orbit rewrites it after every change.
+// One row per zone Dokkr hosts. The unique name keeps a domain in one workspace only.
+// recordSets mirrors the zone's record sets. Dokkr rewrites it after every change.
 export const DnsZone = pgTable(
   "dns_zone",
   (t) => ({

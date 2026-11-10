@@ -9,7 +9,7 @@ const SENTRY_INGEST = [
 ];
 
 // TanStack Start writes inline hydration scripts and does not pass a nonce to React's stream yet,
-// so scripts need 'unsafe-inline'. Everything else is locked to Orbit, Stripe.js and Sentry.
+// so scripts need 'unsafe-inline'. Everything else is locked to Dokkr, Stripe.js and Sentry.
 const directives: Record<string, string[]> = {
   "default-src": ["'self'"],
   "script-src": ["'self'", "'unsafe-inline'", ...STRIPE_JS],

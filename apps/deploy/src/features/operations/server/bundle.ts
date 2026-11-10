@@ -62,7 +62,7 @@ export interface BundleDraft {
 }
 
 export const NO_ROLLBACK_EFFECT =
-  "Steps run in this order. If one fails, Orbit stops there and keeps what the earlier steps made. Nothing is undone automatically.";
+  "Steps run in this order. If one fails, Dokkr stops there and keeps what the earlier steps made. Nothing is undone automatically.";
 
 function requireRegistry(ctx: OperationContext) {
   if (!ctx.registry) {
@@ -337,7 +337,7 @@ export async function executeBundle(
       const kept =
         finished.length === 0
           ? "Nothing was made."
-          : `${finished.length === 1 ? "Step 1 finished" : `Steps 1 to ${finished.length} finished`} and ${finished.length === 1 ? "stays" : "stay"} in place. Orbit does not undo ${finished.length === 1 ? "it" : "them"}.`;
+          : `${finished.length === 1 ? "Step 1 finished" : `Steps 1 to ${finished.length} finished`} and ${finished.length === 1 ? "stays" : "stay"} in place. Dokkr does not undo ${finished.length === 1 ? "it" : "them"}.`;
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
         message: `Step ${step.position + 1} of ${steps.length} (${step.title}) failed: ${message} ${kept}`,

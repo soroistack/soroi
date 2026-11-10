@@ -328,7 +328,7 @@ export async function queueDeployment(
   });
 }
 
-// Runs the live image again with the app's current env, e.g. after Orbit changed its database
+// Runs the live image again with the app's current env, e.g. after Dokkr changed its database
 // password. No build. Null when nothing is live yet: the first deploy reads the env anyway.
 export async function queueEnvRestart(
   db: DbOrTx,

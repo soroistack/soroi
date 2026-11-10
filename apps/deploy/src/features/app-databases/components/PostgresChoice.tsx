@@ -7,7 +7,7 @@ interface PostgresChoiceProps {
   id: string;
   value: PostgresKind;
   onChange: (value: PostgresKind) => void;
-  // Null when Orbit cannot make a dedicated database here.
+  // Null when Dokkr cannot make a dedicated database here.
   dedicatedCents: number | null;
   // Why the dedicated option is off, e.g. on an existing server.
   dedicatedNote?: string;

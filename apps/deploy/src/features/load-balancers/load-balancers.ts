@@ -29,7 +29,7 @@ export function limitsOf(type: string) {
   return LOAD_BALANCER_TYPES.find((entry) => entry.name === type) ?? null;
 }
 
-const id = (what: string) => z.uuid().describe(`The Orbit ID of the ${what}.`);
+const id = (what: string) => z.uuid().describe(`The Dokkr ID of the ${what}.`);
 const port = z
   .int("Enter a port number.")
   .min(1, "Use a port from 1 to 65535.")
@@ -47,7 +47,7 @@ export const createLoadBalancerInput = z.object({
   networkId: id("private network to join")
     .optional()
     .describe(
-      "Optional Orbit network ID. The load balancer joins it and can reach targets on their private IPs.",
+      "Optional Dokkr network ID. The load balancer joins it and can reach targets on their private IPs.",
     ),
 });
 
@@ -139,7 +139,7 @@ export const serviceSchema = z
       .array(z.uuid())
       .max(10)
       .default([])
-      .describe("Orbit certificate IDs. HTTPS services need at least one."),
+      .describe("Dokkr certificate IDs. HTTPS services need at least one."),
     redirectHttp: z
       .boolean()
       .default(false)

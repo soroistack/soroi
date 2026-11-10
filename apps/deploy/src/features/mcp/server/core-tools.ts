@@ -19,7 +19,7 @@ export const getWorkspaceTool = defineMcpTool({
   name: "get_workspace",
   title: "Get workspace",
   description:
-    "Shows the Orbit workspace this connection acts on: its name, status and member count. A suspended workspace can be read but not changed.",
+    "Shows the Dokkr workspace this connection acts on: its name, status and member count. A suspended workspace can be read but not changed.",
   access: "read",
   input: z.object({}),
   run: async ({ db, workspace, actor }) => {
@@ -46,7 +46,7 @@ export const listLocationsTool = defineMcpTool({
   name: "list_locations",
   title: "List locations",
   description:
-    "Lists the data center locations where Orbit can run servers, with their codes (for example fsn1), cities and network zones.",
+    "Lists the data center locations where Dokkr can run servers, with their codes (for example fsn1), cities and network zones.",
   access: "read",
   input: z.object({}),
   run: () => {
@@ -100,7 +100,7 @@ export const listPendingApprovalsTool = defineMcpTool({
   name: "list_pending_approvals",
   title: "List pending approvals",
   description:
-    "Lists plans in this workspace that wait for a person to approve them in Orbit, newest first, with their approval links.",
+    "Lists plans in this workspace that wait for a person to approve them in Dokkr, newest first, with their approval links.",
   access: "read",
   input: z.object({}),
   run: async ({ db, workspace, baseUrl }) => {
@@ -122,7 +122,7 @@ export const getPlanStatusTool = defineMcpTool({
   name: "get_plan_status",
   title: "Get plan status",
   description:
-    "Shows the status of a plan: pending (waits for approval), approved, executing, executed, rejected, failed or expired. Call it after the user approves a plan in Orbit. An executed plan includes its result.",
+    "Shows the status of a plan: pending (waits for approval), approved, executing, executed, rejected, failed or expired. Call it after the user approves a plan in Dokkr. An executed plan includes its result.",
   access: "read",
   input: planIdInput,
   run: async ({ db, workspace, baseUrl }, input) => {
@@ -150,7 +150,7 @@ export const executeApprovedPlanTool = defineMcpTool({
   name: "execute_approved_plan",
   title: "Execute approved plan",
   description:
-    'Runs a plan that this agent created and a person already approved in Orbit. Use it when get_plan_status says "approved". It cannot approve plans.',
+    'Runs a plan that this agent created and a person already approved in Dokkr. Use it when get_plan_status says "approved". It cannot approve plans.',
   access: "write",
   input: planIdInput,
   run: async ({ db, workspace, actor, operations }, input) => {
@@ -173,7 +173,7 @@ export const executeApprovedPlanTool = defineMcpTool({
     if (!result.ok) {
       return {
         isError: true,
-        text: `Orbit did not run the plan: ${result.message}`,
+        text: `Dokkr did not run the plan: ${result.message}`,
         data: { status: "refused", reason: result.reason, planId: plan.id },
       };
     }

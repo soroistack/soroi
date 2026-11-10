@@ -10,8 +10,8 @@ const MAX_LINE_LENGTH = 4_000;
 const FLUSH_AFTER_MS = 1_000;
 const MAX_ATTEMPTS = 6;
 
-// Sends deployment log lines to Orbit in batches, in order. `seq` counts batches per deployment,
-// so Orbit can drop a batch it already has after a retry. Every line is scrubbed first.
+// Sends deployment log lines to Dokkr in batches, in order. `seq` counts batches per deployment,
+// so Dokkr can drop a batch it already has after a retry. Every line is scrubbed first.
 // A batch that still fails after the retries is dropped: logs never fail a deploy.
 export function createDeploymentLog(
   ctx: Pick<HostContext, "postLog" | "sleep" | "schedule" | "log">,

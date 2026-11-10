@@ -146,7 +146,7 @@ export const appsRouter = createTRPCRouter({
     ),
 
   git: createTRPCRouter({
-    // Which providers this Orbit has. Without env vars the UI shows "not configured".
+    // Which providers this Dokkr has. Without env vars the UI shows "not configured".
     providers: workspaceProcedure.query(async ({ ctx }) => {
       const deps = await loaded();
       const state = (provider: "github" | "gitlab") =>
@@ -252,7 +252,7 @@ export const appsRouter = createTRPCRouter({
             "PRECONDITION_FAILED",
             planned.decision.outcome === "reject"
               ? planned.decision.reason
-              : "Orbit could not save the variables now. Try again.",
+              : "Dokkr could not save the variables now. Try again.",
           );
         }
         const executed = unwrapRefusal(planned.execution);
@@ -262,7 +262,7 @@ export const appsRouter = createTRPCRouter({
       }
     }),
 
-  // A new deploy token for CI mode. Shown once; Orbit keeps only its hash. The old one stops working.
+  // A new deploy token for CI mode. Shown once; Dokkr keeps only its hash. The old one stops working.
   createDeployToken: activeWorkspaceProcedure
     .input(z.object({ appId: z.uuid() }))
     .mutation(async ({ ctx, input }) => {

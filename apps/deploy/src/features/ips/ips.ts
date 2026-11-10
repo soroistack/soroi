@@ -10,7 +10,7 @@ export function ipTypeLabel(type: IpType) {
   return type === "ipv4" ? "IPv4" : "IPv6";
 }
 
-const id = (what: string) => z.uuid().describe(`The Orbit ID of the ${what}.`);
+const id = (what: string) => z.uuid().describe(`The Dokkr ID of the ${what}.`);
 
 const ipType = z
   .enum(IP_TYPES)
@@ -143,7 +143,7 @@ export const planIpInput = z.discriminatedUnion("operation", [
   }),
 ]);
 
-// The address whose PTR Orbit sets by default: the IPv4 itself, or <prefix>::1 of an IPv6 block.
+// The address whose PTR Dokkr sets by default: the IPv4 itself, or <prefix>::1 of an IPv6 block.
 export function defaultPtrAddress(ip: string) {
   const [address = ip] = ip.split("/");
   if (!address.includes(":")) return address;

@@ -23,7 +23,7 @@ export interface McpRefusal {
 
 const UNNAMED_CLIENT = "Unnamed agent";
 
-// The part of the plugin's consent code record that Orbit reads.
+// The part of the plugin's consent code record that Dokkr reads.
 const consentCodeValue = z.object({
   clientId: z.string(),
   userId: z.string(),
