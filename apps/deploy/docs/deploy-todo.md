@@ -109,6 +109,8 @@ nginx site and old GitHub deploy workflow. [4]
 - [ ] Claude: later, when wanted: buy dokkr.dev and switch to it (see "Moving to dokkr.dev" in `docs/mvp.md`).
 - [ ] Claude: later: a "restore this copy" button on the shared Postgres page.
 - [ ] Claude: later: support workers without a web page, so deals.kaarel.dev can move too.
+- [ ] Claude: later: fix the flaky CI test `operations/server/bundle.db.test.ts` ("runs every step after one
+      approval"): it sometimes sees the plan executed twice. It passed on rerun (2026-11-10).
 
 ## If something breaks
 
