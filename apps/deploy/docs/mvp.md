@@ -191,35 +191,48 @@ gh secret set HOST_FINGERPRINT -R kaareloun/dokkr --body "SHA256:..."
 From then on every push to `main` runs `.github/workflows/deploy.yml`, which runs `ops/mvp/deploy.sh`.
 If a deploy breaks Dokkr, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
 
-### 1.9 Backup storage (before any database)
+### 1.9 Locked backup bucket (before any database)
 
-Every app database Dokkr hosts is backed up, and Dokkr refuses to add a database until backup storage exists.
-Backups go to a Hetzner Storage Box, separate from the app servers, with point-in-time restore for 14 days
-(pgBackRest: weekly full, daily diff, WAL all the time). Each app server gets its own sub-account, so root on
-one server reaches only its own backups. The box also keeps 7 daily snapshots of itself.
+Every night Dokkr copies each app database and its own database, encrypted with gpg, to a Hetzner Object
+Storage bucket with Object Lock in COMPLIANCE mode. Each copy is kept 30 days, and nobody can delete or change
+it sooner: not Dokkr, not someone who takes over the old box or an app server, not you. App servers never get
+the storage key: Dokkr gives them one-time upload links. Dokkr refuses to add a database until this is set up.
 
-1. Hetzner Console: create a second empty project, e.g. "dokkr-backups", and a Read & Write API token in it.
-   Keep it separate from "apps": app servers never see it.
-2. On the old box (it must be a Hetzner server, the box answers SSH only from inside Hetzner):
+1. Hetzner Console → Object Storage → Create bucket: a location (e.g. fsn1), a name (e.g. `kaarel-dokkr-backups`),
+   private, and **Object Lock on**. Object Lock can only be turned on when the bucket is created.
+2. Hetzner Console → Security → S3 credentials → Generate. Note the access key and secret key.
+3. Set 30 days of COMPLIANCE retention as the bucket default, and delete copies after that, on your machine with
+   the AWS CLI (`pacman -S aws-cli`):
 
 ```bash
-cd /root/dokkr
-corepack pnpm hetzner:add-project backups --backups   # asks for the backups project's token
-corepack pnpm backups:setup                           # orders a BX11 Storage Box in fsn1, pins its host keys
+export AWS_ACCESS_KEY_ID=<access key> AWS_SECRET_ACCESS_KEY=<secret key>
+E=https://fsn1.your-objectstorage.com B=kaarel-dokkr-backups
+aws --endpoint-url $E s3api put-object-lock-configuration --bucket $B --object-lock-configuration \
+  '{"ObjectLockEnabled":"Enabled","Rule":{"DefaultRetention":{"Mode":"COMPLIANCE","Days":30}}}'
+aws --endpoint-url $E s3api put-bucket-lifecycle-configuration --bucket $B --lifecycle-configuration \
+  '{"Rules":[{"ID":"expire","Status":"Enabled","Filter":{"Prefix":""},"Expiration":{"Days":31},"NoncurrentVersionExpiration":{"NoncurrentDays":1}}]}'
+aws --endpoint-url $E s3api get-object-lock-configuration --bucket $B   # must show COMPLIANCE, 30 days
 ```
 
-`backups:setup` takes a few minutes and is safe to run again. `pnpm backups:setup hel1` picks Helsinki.
-The Storage Box has its own monthly price in the Hetzner Console.
+   COMPLIANCE cannot be shortened or turned off later. Every copy is billed for its 30 days.
 
-3. Dokkr's own database: add the daily dump to root's crontab (`crontab -e`):
+4. Add to `/root/dokkr/.env`, then deploy again (`bash ops/mvp/deploy.sh`):
 
+```bash
+OFFSITE_S3_ENDPOINT=https://fsn1.your-objectstorage.com
+OFFSITE_S3_REGION=fsn1
+OFFSITE_S3_BUCKET=kaarel-dokkr-backups
+OFFSITE_S3_ACCESS_KEY=<access key>
+OFFSITE_S3_SECRET_KEY=<secret key>
+OFFSITE_BACKUP_PASSPHRASE=<openssl rand -base64 32>
 ```
-15 3 * * * bash /root/dokkr/ops/mvp/backup-db.sh >> /var/log/dokkr-backup.log 2>&1
-```
 
-It keeps 14 days of dumps in `/root/dokkr-backups`. Turn on Hetzner's daily backups for the old box too, so
-the dumps also live off its disk. Keep a copy of `ENCRYPTION_KEYS` in your password manager: the dumps hold
-encrypted env values that are unreadable without it.
+5. Put `OFFSITE_BACKUP_PASSPHRASE` and `ENCRYPTION_KEYS` in your password manager. Without the passphrase no
+   copy can be read; without `ENCRYPTION_KEYS` the env values in Dokkr's own copy cannot be read.
+
+Copies start after 01:00 UTC each night (03:00 in Tallinn in winter). A new database gets its first copy within
+15 minutes. Dokkr's own database is copied too, as `dokkr/<date>.dump.gpg`. The shared Postgres page shows the
+last copy of each database and any error.
 
 ## 2. GitHub App
 
@@ -319,9 +332,20 @@ pg_restore --no-owner --no-acl -d "postgres://<role>:<password>@localhost:<tunne
 3. Deploy the app. Its `DATABASE_URL` already points at the new database. If you paste a `.env` again later,
    leave `DATABASE_URL` out of it, or it replaces the new one.
 
-Backups start by themselves with the database (1.9). Test a restore before you rely on it: Databases → the
-server's shared Postgres → Backups → restore a copy to a time a few minutes ago. The copy runs next to the live
-database; copy one database out of it as a new database, check its rows, then drop the copy.
+Locked copies start by themselves with the database (1.9). Test a restore before you rely on it, on your
+machine:
+
+```bash
+export AWS_ACCESS_KEY_ID=<access key> AWS_SECRET_ACCESS_KEY=<secret key>
+E=https://fsn1.your-objectstorage.com B=kaarel-dokkr-backups
+aws --endpoint-url $E s3 ls --recursive s3://$B/postgres/          # pick the newest copy of the database
+aws --endpoint-url $E s3 cp s3://$B/postgres/<server>/<db>/<date>.dump.gpg copy.dump.gpg
+gpg --decrypt --output copy.dump copy.dump.gpg                       # asks for OFFSITE_BACKUP_PASSPHRASE
+createdb drill && pg_restore --no-owner --dbname drill copy.dump && psql drill -c '\dt'
+```
+
+To restore for real, open the SSH tunnel from the app's Database tab and run
+`pg_restore --clean --if-exists --no-owner --dbname "<tunnel URL>" copy.dump`, then restart the app.
 
 ## 6. Copy files into a persistent folder
 

@@ -36,14 +36,16 @@ subdomain. Live apps move only after that works. Commands are in `docs/mvp.md` (
 - [ ] Check: sign in at https://dokkr.kaarel.dev/sign-in. Home shows "0 servers in orbit".
 - [ ] Check: https://dokkr.kaarel.dev/sign-up and https://dokkr.kaarel.dev/billing answer 404.
 
-## 2b. Backups (before any database) [1.9]
+## 2b. Locked backup bucket (before any database) [1.9]
 
-- [ ] You: Hetzner Console: a second empty project "dokkr-backups" and a Read & Write token in it.
-- [ ] You: on the box: `corepack pnpm hetzner:add-project backups --backups` and paste that token.
-- [ ] You: on the box: `corepack pnpm backups:setup`. It must end with "Backup storage is ready".
-- [ ] You: add the `ops/mvp/backup-db.sh` cron line, run it once by hand, check `/root/dokkr-backups`.
-- [ ] You: turn on Hetzner's daily backups for the old box (server page in the Hetzner Console).
-- [ ] You: save `ENCRYPTION_KEYS` from `/root/dokkr/.env` in your password manager (if not done in step 1).
+- [ ] You: Hetzner Console: create an Object Storage bucket with **Object Lock on**, and S3 credentials.
+- [ ] You: set the default retention to COMPLIANCE, 30 days, and the lifecycle rule (AWS CLI commands in 1.9).
+      `get-object-lock-configuration` must show COMPLIANCE and 30 days.
+- [ ] You: add the six `OFFSITE_*` lines to `/root/dokkr/.env` and run `bash ops/mvp/deploy.sh`.
+- [ ] You: save `OFFSITE_BACKUP_PASSPHRASE` and `ENCRYPTION_KEYS` in your password manager.
+- [ ] Check: within 15 minutes, `aws ... s3 ls --recursive s3://<bucket>/dokkr/` lists tonight's Dokkr copy.
+- [ ] Check: deleting that object fails (`aws ... s3api delete-object --bucket <bucket> --key <key> --version-id <id>`
+      answers AccessDenied). That proves the lock.
 
 ## 3. GitHub App
 
@@ -82,9 +84,10 @@ Use a simple app, e.g. kaarel.dev or models.kaarel.dev, but on a new name so not
 - [ ] Check (an app with files, e.g. home-dashboard): set Persistent folder `/app/data`, copy the data in [6],
       redeploy, and the data is still there.
 - [ ] Check (an app with Postgres, e.g. a copy of rehviekspress): Add Postgres, restore a dump [5], deploy.
-      The plan must say "Back up continuously, with point-in-time restore for 14 days".
-- [ ] Check: the shared Postgres page lists a backup (or press Backup now). Restore a copy to a few minutes ago, copy
-      the database out, check its rows, then drop the copy. [5] Do not move rehviekspress before this works.
+      The plan must say "Copy the database every night, encrypted, to the locked backup bucket".
+- [ ] Check: within 15 minutes the shared Postgres page shows "Locked copies: Copied" for the database.
+- [ ] Check: download that copy, decrypt it and restore it into a scratch database (restore drill in [5]).
+      Do not move rehviekspress before this works.
 
 ## 7. Move the live apps (one at a time)
 
@@ -104,7 +107,7 @@ nginx site and old GitHub deploy workflow. [4]
 ## 8. After the move
 
 - [ ] Claude: later, when wanted: buy dokkr.dev and switch to it (see "Moving to dokkr.dev" in `docs/mvp.md`).
-- [ ] Claude: later: copy the Dokkr database dumps to the Storage Box too, not only the old box's disk.
+- [ ] Claude: later: a "restore this copy" button on the shared Postgres page.
 - [ ] Claude: later: support workers without a web page, so deals.kaarel.dev can move too.
 
 ## If something breaks
