@@ -275,6 +275,8 @@ export function LaunchServerWizard() {
         firewallIds: pickedFirewalls.map((entry) => entry.id),
         volumeIds: pickedVolumes.map((entry) => entry.id),
         placementGroupId: placementGroup?.id,
+        // Every Ubuntu server gets Docker, Caddy and the Orbit agent, so apps can run on it.
+        appServer: boot.image?.startsWith("ubuntu-") === true,
       },
     });
   }
@@ -283,8 +285,7 @@ export function LaunchServerWizard() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Launch server"
-        description="Pick where it runs, how big it is and what it boots. You see the exact plan and price before anything starts."
-        meta={`${servers.used} of ${servers.limit} servers in use`}
+        description="Pick where it runs and how big it is. Keep Ubuntu: Orbit then sets it up for apps with Docker, HTTPS and its agent. You see the plan and Hetzner's price before anything starts."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
