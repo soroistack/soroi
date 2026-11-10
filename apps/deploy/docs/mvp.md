@@ -2,12 +2,12 @@
 
 This branch strips Orbit down to what replaces the current hosting: one owner, your own Hetzner token, app
 servers, apps from GitHub with env vars and a persistent folder, a Postgres database per app, and domains that
-stay at veebimajutus. No billing, no sign-up, no MCP, no assistant, no domain buying.
+stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no assistant, no domain buying.
 
 ## How it fits together
 
 ```
-                    veebimajutus DNS: A records
+                 your DNS host (veebimajutus): A records
                               │
         ┌─────────────────────┴───────────────────────┐
         ▼                                             ▼
@@ -44,7 +44,7 @@ are gone, so they are easy to bring back.
 
 ### 1.1 DNS
 
-At veebimajutus, add `orbit.kaarel.dev A 157.180.94.129`. Wait until `dig +short orbit.kaarel.dev` returns the
+At your DNS host, add `orbit.kaarel.dev A 157.180.94.129`. Wait until `dig +short orbit.kaarel.dev` returns the
 IP.
 
 ### 1.2 Repository and deploy key
@@ -237,8 +237,8 @@ Do this per app. Start with a simple one (kaarel.dev or models.kaarel.dev), then
 5. **Deploy** and watch the log. The deploy goes live only after the health check passes. The app is
    reachable once it has a domain (step 7).
 6. **Files** (apps with a persistent folder): copy the data in, see section 6.
-7. **Domains** → add `models.kaarel.dev` (DNS stays at veebimajutus). Orbit shows the A record. At
-   veebimajutus, change the existing A record for that name from `157.180.94.129` to the new server's IP.
+7. **Domains** → add `models.kaarel.dev` (DNS stays where it is). Orbit shows the A record. At
+   your DNS host, change the existing A record for that name from `157.180.94.129` to the new server's IP.
    Delete any AAAA record for the name. Orbit checks every 5 minutes and turns on HTTPS by itself. The Domains
    page lists every domain with its status and the record to set.
 8. When the domain shows _Active_, stop the old process: `pm2 delete <name> && pm2 save`. Remove its nginx

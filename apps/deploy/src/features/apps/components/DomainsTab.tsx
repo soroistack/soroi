@@ -140,8 +140,8 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
             />
           </Field>
           <p className="text-fg-subtle text-[0.8125rem]">
-            Your DNS stays at veebimajutus. After you add the domain, Orbit
-            shows the A record to set there and checks it.
+            Your DNS stays where it is. After you add the domain, Orbit shows
+            the A record to set at your DNS host and checks it.
           </p>
           <Button type="submit" variant="primary" loading={add.planning}>
             Add domain

@@ -25,21 +25,14 @@ export function DnsInstructions({
       </div>
       <ol className="text-fg-muted flex list-decimal flex-col gap-1 pl-5 text-[0.8125rem]">
         <li>
-          Sign in at{" "}
-          <a
-            href="https://www.veebimajutus.ee"
-            target="_blank"
-            rel="noreferrer"
-            className="text-fg underline"
-          >
-            veebimajutus.ee
-          </a>{" "}
-          and open the DNS records of <span className="text-fg">{zone}</span>.
+          Sign in where the DNS of <span className="text-fg">{zone}</span> is
+          managed (usually the registrar you bought it from) and open its DNS
+          records.
         </li>
         <li>
           Find the A record with name{" "}
-          <span className="text-fg font-mono">{name}</span>. If it exists, it
-          points at your old server: change its value to{" "}
+          <span className="text-fg font-mono">{name}</span>. If it exists, for
+          example pointing at an old server, change its value to{" "}
           <span className="text-fg font-mono">{ipv4}</span>. If it does not
           exist, add it.
         </li>

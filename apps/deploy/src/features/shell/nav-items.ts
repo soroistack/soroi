@@ -62,7 +62,7 @@ export const NAV_ITEMS: NavItem[] = [
     to: "/domains",
     icon: Globe,
     group: "main",
-    keywords: ["dns", "records", "veebimajutus", "https"],
+    keywords: ["dns", "records", "a record", "https"],
   },
   {
     label: "SSH keys",
