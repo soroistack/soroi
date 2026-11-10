@@ -1,6 +1,8 @@
 name: Deploy orbit.kaarel.dev
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 # One deploy at a time. A second one waits instead of cancelling a half-done deploy.
@@ -11,7 +13,6 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - name: Build & Deploy
         uses: appleboy/ssh-action@v1.0.0
@@ -22,10 +23,10 @@ jobs:
           # Pins the server's SSH host key: ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub | cut -d' ' -f2
           fingerprint: ${{ secrets.HOST_FINGERPRINT }}
           command_timeout: 30m
-          # ops/deploy.sh: install, build next to the live build, agent, migrate, swap, pm2 reload, health check.
+          # ops/mvp/deploy.sh: install, build next to the live build, agent, migrate, swap, pm2 reload, health check.
           script: |
             set -e
-            cd ~/orbit
+            cd /root/orbit
             git fetch origin main
             git reset --hard origin/main
-            bash ops/deploy.sh
+            bash ops/mvp/deploy.sh
