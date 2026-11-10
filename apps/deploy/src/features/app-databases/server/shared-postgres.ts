@@ -44,6 +44,7 @@ import {
 import { hetznerProjectProviders } from "~/features/cloud-resources/server/project-providers";
 import { getResource } from "~/features/cloud-resources/server/service";
 import { generatePassword } from "~/features/databases/engines/postgres/scram";
+import { OFFSITE_RETENTION_DAYS } from "~/features/offsite-backups/offsite-backups";
 
 export type InstanceRow = typeof AppPostgres.$inferSelect;
 export type AppDatabaseRow = typeof AppDatabase.$inferSelect;
@@ -206,12 +207,12 @@ export async function planSharedDatabase(
     : new Set<string>();
   const replaced = DATABASE_ENV_KEYS.filter((key) => envKeys.has(key));
   const backups = await backupsPossible(db, instance, target.appServerId);
-  // A database Dokkr hosts is always backed up. Without backup storage, nothing gets a database.
-  if (!backups) {
+  // Every database Dokkr hosts gets a locked copy each night. Without the bucket, nothing gets a database.
+  const { offsiteConfigFromEnv } =
+    await import("~/features/offsite-backups/server/service");
+  if (!(await offsiteConfigFromEnv())) {
     throw refuse(
-      instance
-        ? `The shared Postgres on server "${server.name}" has no backups yet. Turn them on with reset backup access on its Postgres page, then add the database.`
-        : "Dokkr has no backup storage yet, so it adds no database. On the Dokkr server, run pnpm backups:setup once.",
+      "Dokkr has no locked backup bucket yet, so it adds no database. Set the OFFSITE_* values in Dokkr's .env first (docs/mvp.md, section 1.9).",
     );
   }
   const effects = [
@@ -232,7 +233,12 @@ export async function planSharedDatabase(
       ? [`Replace the app's current ${replaced.join(", ")}`]
       : []),
     "Only apps on this server can connect. No port opens to the internet",
-    `Back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days. Backups go to Dokkr's backup storage, into an account only this server can reach`,
+    `Copy the database every night, encrypted, to the locked backup bucket. Each copy is kept ${OFFSITE_RETENTION_DAYS} days and nobody can delete it sooner`,
+    ...(backups
+      ? [
+          `Also back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days`,
+        ]
+      : []),
     target.live
       ? `Restart app "${target.appName}" with its current version, so it gets the database`
       : "The app's first deploy gets the database",
@@ -337,21 +343,17 @@ export async function attachSharedDatabase(
   const now = loaded.now();
   let instance = planned.instance;
   if (!instance) {
-    const account = await ensureBackupAccount(
-      db,
-      {
-        appServerId: app.appServerId,
-        workspaceId: ctx.workspaceId,
-        location: planned.server.data.location,
-      },
-      loaded.backups,
-    );
-    // The backup storage filled up between plan and execute.
-    if (!account) {
-      throw refuse(
-        "Dokkr's backup storage has no free account. Run pnpm backups:setup to add a box.",
-      );
-    }
+    const account = planned.backups
+      ? await ensureBackupAccount(
+          db,
+          {
+            appServerId: app.appServerId,
+            workspaceId: ctx.workspaceId,
+            location: planned.server.data.location,
+          },
+          loaded.backups,
+        )
+      : null;
     const [inserted] = await db
       .insert(AppPostgres)
       .values({
@@ -362,7 +364,7 @@ export async function attachSharedDatabase(
         memoryMb: planned.headroom.postgresMb,
         status: "provisioning",
         encryptedBackupCipherPass: loaded.box.encrypt(generatePassword()),
-        backupAccountId: account.id,
+        backupAccountId: account?.id ?? null,
         backupRepoPath: SHARED_REPO_PATH,
         backupRetentionDays: SHARED_BACKUP_RETENTION_DAYS,
       })

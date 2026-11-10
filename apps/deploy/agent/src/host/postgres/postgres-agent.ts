@@ -11,6 +11,7 @@ import {
   rotateAppDatabasePassword,
 } from "./app-database-commands";
 import { backupPostgres } from "./postgres-backups";
+import { uploadPostgresDumps } from "./postgres-dumps";
 import { ensurePostgres } from "./postgres-instance";
 import { createPostgresMetricsCollector } from "./postgres-metrics";
 import {
@@ -42,7 +43,8 @@ export function postgresLaneOf(command: { type: string }) {
   return command.type === "backupPostgres" ||
     command.type === "restorePostgresCopy" ||
     command.type === "copyDatabaseFromRestore" ||
-    command.type === "dropPostgresRestore"
+    command.type === "dropPostgresRestore" ||
+    command.type === "uploadPostgresDumps"
     ? "postgres"
     : "build";
 }
@@ -57,6 +59,8 @@ export function postgresSecrets(command: HostCommand): string[] {
     case "createAppDatabase":
     case "rotateAppDatabasePassword":
       return [command.password];
+    case "uploadPostgresDumps":
+      return [command.passphrase, ...command.dumps.map((dump) => dump.url)];
     default:
       return [];
   }
@@ -90,6 +94,8 @@ export function createPostgresAgent(ctx: HostContext) {
           return copyDatabaseFromRestore(ctx, command);
         case "dropPostgresRestore":
           return dropPostgresRestore(ctx);
+        case "uploadPostgresDumps":
+          return uploadPostgresDumps(ctx, command);
       }
     },
   };

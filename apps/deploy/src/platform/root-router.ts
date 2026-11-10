@@ -16,6 +16,7 @@ import { loadBalancersRouter } from "~/features/load-balancers/server/router";
 import { locationsRouter } from "~/features/locations/server/router";
 import { mcpRouter } from "~/features/mcp/server/router";
 import { networksRouter } from "~/features/networks/server/router";
+import { offsiteBackupsRouter } from "~/features/offsite-backups/server/router";
 import { operationsRouter } from "~/features/operations/server/router";
 import { placementGroupsRouter } from "~/features/placement-groups/server/router";
 import { projectsRouter } from "~/features/projects/server/router";
@@ -31,6 +32,7 @@ import { createTRPCRouter } from "~/platform/trpc";
 export const appRouter = createTRPCRouter({
   admin: adminRouter,
   appDatabases: appDatabasesRouter,
+  offsiteBackups: offsiteBackupsRouter,
   apps: appsRouter,
   assistant: assistantRouter,
   audit: auditRouter,

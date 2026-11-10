@@ -25,6 +25,8 @@ export function createHostTestContext(
     // Status codes the health check gets, in order. The last one repeats.
     health?: (number | null)[];
     postLog?: (body: DeploymentLogRequest) => Promise<void>;
+    // Status codes uploads get, in order. The last one repeats.
+    uploads?: (number | null)[];
   } = {},
 ) {
   const calls: HostCall[] = [];
@@ -36,6 +38,8 @@ export function createHostTestContext(
   const logs: string[] = [];
   const posted: DeploymentLogRequest[] = [];
   const healthUrls: string[] = [];
+  const uploaded: { url: string; path: string }[] = [];
+  const uploadStatus = [...(options.uploads ?? [200])];
   const health = [...(options.health ?? [200])];
   let time = Date.parse("2026-10-30T12:00:00Z");
   let tempDirs = 0;
@@ -96,6 +100,12 @@ export function createHostTestContext(
     schedule: () => () => undefined,
     resources: () => ({ memoryBytes: 4 * 2 ** 30, cpus: 2 }),
     askpassPath: "/usr/local/bin/orbit-agent",
+    putFile: (url, path) => {
+      uploaded.push({ url, path });
+      const status =
+        uploadStatus.length > 1 ? uploadStatus.shift() : uploadStatus[0];
+      return Promise.resolve({ status: status ?? null, sizeBytes: 1234 });
+    },
   };
   const runtime: HostRuntime = { ctx, lock: createLock() };
   const lines = () => calls.map((call) => call.line);
@@ -110,6 +120,7 @@ export function createHostTestContext(
     logs,
     posted,
     healthUrls,
+    uploaded,
     lines,
   };
 }

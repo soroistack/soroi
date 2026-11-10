@@ -1056,38 +1056,27 @@ describe.skipIf(!databaseUrl)(
       ]);
     });
 
-    it("refuses a database without backup storage, and moves an older Postgres without backups to it", async () => {
+    it("moves a Postgres without backups to Dokkr's backup storage: new account, new repository, fresh full backup", async () => {
       const { db, drizzle } = t.get();
       const { AppPostgres } = mods().schema;
-      const { BackupAccount } =
-        await import("~/features/backup-boxes/server/schema");
       const { member, server, profile, agentToken } = await appServerMember();
       const app = await imageApp(member, server.id, "moved");
       await setBoxOpen(false);
       try {
-        await expect(
-          plan(member, "app.add_database", { appId: app.id }),
-        ).rejects.toThrow(/no backup storage yet/);
-
-        // An instance from before backups were required: it runs without a backup account.
-        await setBoxOpen(true);
+        const planned = await plan(member, "app.add_database", {
+          appId: app.id,
+        });
+        const addEffects = planned.effects.join("\n");
+        expect(addEffects).toMatch(
+          /locked backup bucket\. Each copy is kept 30 days/,
+        );
+        expect(addEffects).not.toMatch(/point-in-time restore/);
         const { result } = await run(member, "app.add_database", {
           appId: app.id,
         });
         const instanceId = String(result.instanceId);
-        await settle(agentToken);
-        await db
-          .update(AppPostgres)
-          .set({ backupAccountId: null })
-          .where(drizzle.eq(AppPostgres.id, instanceId));
-        await db
-          .delete(BackupAccount)
-          .where(drizzle.eq(BackupAccount.appServerId, profile.id));
-        await expect(
-          plan(member, "app.add_database", { appId: app.id }),
-        ).rejects.toThrow(/already has a database/);
-
-        await setBoxOpen(false);
+        const claimed = await settle(agentToken);
+        expect(claimed[0]?.command).toMatchObject({ backup: null });
         await expect(
           plan(member, "postgres.reset_backup_access", { instanceId }),
         ).rejects.toThrow(/no backup storage free/);
@@ -1129,6 +1118,134 @@ describe.skipIf(!databaseUrl)(
         await expectNowhere(member.workspace.id, profile.id, [target.password]);
       } finally {
         await setBoxOpen(true);
+      }
+    });
+
+    it("copies every database to the locked bucket each night: sealed URLs, results, once a night", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      await imageApp(member, server.id, "shop", { database: "shared" });
+      for (const envelope of await claim(agentToken)) {
+        await report(
+          agentToken,
+          envelope.id,
+          true,
+          envelope.command.type === "ensurePostgres"
+            ? { kind: "postgres", version: "17.2" }
+            : { kind: "none" },
+        );
+      }
+      const offsite = await import("~/features/offsite-backups/server/service");
+      const { OffsiteCopy } =
+        await import("~/features/offsite-backups/server/schema");
+      const instanceId = String(
+        (await mods().service.findSharedPostgresId(db, profile.id)) ?? "",
+      );
+      const config = {
+        s3: {
+          endpoint: "https://fsn1.your-objectstorage.com",
+          region: "fsn1",
+          accessKey: "AKTEST",
+          secretKey: "offsite-secret-key-marker",
+          uriStyle: "host" as const,
+        },
+        bucket: "dokkr-test-backups",
+        passphrase: "offsite-passphrase-marker-0123456789",
+      };
+      const copiesOf = () =>
+        db
+          .select()
+          .from(OffsiteCopy)
+          .where(drizzle.eq(OffsiteCopy.instanceId, instanceId))
+          .orderBy(OffsiteCopy.createdAt);
+      const night = (iso: string) => ({
+        config,
+        now: new Date(iso),
+        box,
+        instanceIds: [instanceId],
+      });
+      try {
+        expect(
+          await offsite.queueNightlyCopies(db, night("2030-01-15T01:30:00Z")),
+        ).toBe(1);
+        expect(await copiesOf()).toEqual([
+          expect.objectContaining({
+            databaseName: "shop",
+            status: "queued",
+            objectKey: `postgres/${profile.id}/shop/2030-01-15T0130.dump.gpg`,
+          }),
+        ]);
+        // Stored sealed: the queue holds neither the signed URL nor the passphrase.
+        const stored = (await queuedCommands(profile.id)).filter(
+          (row) => row.type === "uploadPostgresDumps",
+        );
+        expect(stored).toHaveLength(1);
+        const payload = JSON.stringify(stored[0]?.payload);
+        expect(payload).not.toContain("X-Amz-Signature");
+        expect(payload).not.toContain(config.passphrase);
+        await expectNowhere(member.workspace.id, profile.id, [
+          config.passphrase,
+          config.s3.secretKey,
+        ]);
+
+        // An agent before host protocol 4 cannot parse it, so it waits.
+        expect(
+          (await claim(agentToken, 3)).map((envelope) => envelope.command.type),
+        ).not.toContain("uploadPostgresDumps");
+        const [envelope] = (await claim(agentToken, 4)).filter(
+          (entry) => entry.command.type === "uploadPostgresDumps",
+        );
+        if (!envelope) throw new Error("No upload command.");
+        expect(envelope.command).toMatchObject({
+          passphrase: config.passphrase,
+          dumps: [
+            {
+              database: "shop",
+              url: expect.stringContaining("X-Amz-Signature=") as string,
+            },
+          ],
+        });
+
+        // A second run the same night queues nothing.
+        expect(
+          await offsite.queueNightlyCopies(db, night("2030-01-15T04:00:00Z")),
+        ).toBe(0);
+
+        await report(agentToken, envelope.id, true, {
+          kind: "postgresDumps",
+          dumps: [{ database: "shop", ok: true, sizeBytes: 4096, error: null }],
+        });
+        expect(await copiesOf()).toEqual([
+          expect.objectContaining({ status: "uploaded", sizeBytes: 4096 }),
+        ]);
+        expect(
+          await offsite.latestCopies(db, {
+            workspaceId: member.workspace.id,
+            instanceId,
+            now: new Date("2030-01-15T05:00:00Z"),
+          }),
+        ).toEqual([
+          expect.objectContaining({
+            database: "shop",
+            lastStatus: "uploaded",
+            sizeBytes: 4096,
+            copiesKept: 1,
+          }),
+        ]);
+
+        // The next night queues again. A server that never answers fails the copy after 8 hours.
+        expect(
+          await offsite.queueNightlyCopies(db, night("2030-01-16T01:15:00Z")),
+        ).toBe(1);
+        await offsite.failStaleCopies(db, new Date("2030-01-16T10:00:00Z"));
+        expect((await copiesOf()).at(-1)).toMatchObject({
+          status: "failed",
+          error: "The server did not answer. Is it running?",
+        });
+      } finally {
+        await db
+          .delete(OffsiteCopy)
+          .where(drizzle.eq(OffsiteCopy.instanceId, instanceId));
       }
     });
 

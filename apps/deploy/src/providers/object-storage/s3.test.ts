@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createS3Client, signRequest } from "~/providers/object-storage/s3";
+import {
+  createS3Client,
+  presignUrl,
+  signRequest,
+} from "~/providers/object-storage/s3";
 
 const config = {
   endpoint: "https://fsn1.your-objectstorage.com",
@@ -56,5 +60,44 @@ describe("signRequest", () => {
     const client = createS3Client(config);
     await expect(client.deletePrefix("b", "")).rejects.toThrow();
     await expect(client.deletePrefix("b", "db")).rejects.toThrow();
+  });
+});
+
+describe("presignUrl", () => {
+  it("matches the AWS SigV4 presigned URL example", () => {
+    const url = presignUrl(
+      {
+        endpoint: "https://s3.amazonaws.com",
+        region: "us-east-1",
+        accessKey: "AKIAIOSFODNN7EXAMPLE",
+        secretKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        uriStyle: "host",
+      },
+      {
+        method: "GET",
+        bucket: "examplebucket",
+        key: "test.txt",
+        expiresSeconds: 86_400,
+        now: new Date("2013-05-24T00:00:00Z"),
+      },
+    );
+    expect(url).toBe(
+      "https://examplebucket.s3.amazonaws.com/test.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20130524%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20130524T000000Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404",
+    );
+  });
+
+  it("signs a PUT for one object and nothing else", () => {
+    const put = presignUrl(config, {
+      method: "PUT",
+      bucket: "dokkr-backups",
+      key: "postgres/s1/shop/2026-11-10.dump.gpg",
+      expiresSeconds: 21_600,
+      now: new Date("2026-11-10T02:00:00Z"),
+    });
+    const parsed = new URL(put);
+    expect(parsed.host).toBe("dokkr-backups.fsn1.your-objectstorage.com");
+    expect(parsed.pathname).toBe("/postgres/s1/shop/2026-11-10.dump.gpg");
+    expect(parsed.searchParams.get("X-Amz-Expires")).toBe("21600");
+    expect(put).not.toContain(config.secretKey);
   });
 });

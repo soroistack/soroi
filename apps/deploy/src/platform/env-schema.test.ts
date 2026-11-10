@@ -39,6 +39,34 @@ describe("parseServerEnv in production", () => {
     expect(env.APP_ENV).toBe("production");
   });
 
+  it.each([
+    [{ OFFSITE_S3_BUCKET: "dokkr-backups" }, /set all of them or none/],
+    [
+      {
+        OFFSITE_S3_ENDPOINT: "http://fsn1.your-objectstorage.com",
+        OFFSITE_S3_REGION: "fsn1",
+        OFFSITE_S3_BUCKET: "dokkr-backups",
+        OFFSITE_S3_ACCESS_KEY: "key",
+        OFFSITE_S3_SECRET_KEY: "secret",
+        OFFSITE_BACKUP_PASSPHRASE: "p".repeat(32),
+      },
+      /OFFSITE_S3_ENDPOINT must start with https/,
+    ],
+    [
+      {
+        OFFSITE_S3_ENDPOINT: "https://fsn1.your-objectstorage.com",
+        OFFSITE_S3_REGION: "fsn1",
+        OFFSITE_S3_BUCKET: "dokkr-backups",
+        OFFSITE_S3_ACCESS_KEY: "key",
+        OFFSITE_S3_SECRET_KEY: "secret",
+        OFFSITE_BACKUP_PASSPHRASE: "short",
+      },
+      /OFFSITE_BACKUP_PASSPHRASE must be at least 24/,
+    ],
+  ])("refuses a half-set locked backup bucket %o", (overrides, pattern) => {
+    expect(() => parseServerEnv(productionEnv(overrides))).toThrow(pattern);
+  });
+
   it("starts without Stripe, Google, Resend or operator emails", () => {
     const env = parseServerEnv(
       productionEnv({

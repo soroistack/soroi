@@ -265,6 +265,13 @@ export function useEdgeTestWorkspace(databaseUrl: string | undefined) {
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
     );
+    // A locked backup bucket, so shared databases may be created. Nothing is uploaded in tests.
+    vi.stubEnv("OFFSITE_S3_ENDPOINT", "https://fsn1.your-objectstorage.com");
+    vi.stubEnv("OFFSITE_S3_REGION", "fsn1");
+    vi.stubEnv("OFFSITE_S3_BUCKET", "dokkr-test-backups");
+    vi.stubEnv("OFFSITE_S3_ACCESS_KEY", "test-access-key");
+    vi.stubEnv("OFFSITE_S3_SECRET_KEY", "test-secret-key");
+    vi.stubEnv("OFFSITE_BACKUP_PASSPHRASE", "test-passphrase-0123456789abcdef");
     modules = await load();
     const [project] = await modules.db
       .insert(modules.HetznerProject)

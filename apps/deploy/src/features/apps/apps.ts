@@ -376,6 +376,7 @@ export const HOST_COMMAND_TYPES = [
   "restorePostgresCopy",
   "copyDatabaseFromRestore",
   "dropPostgresRestore",
+  "uploadPostgresDumps",
 ] as const satisfies readonly HostCommand["type"][];
 
 // GitLab's OAuth redirect URI is BASE_URL plus this path.

@@ -4,11 +4,10 @@ import { useSubscription } from "@trpc/tanstack-react-query";
 import { ArrowLeft } from "lucide-react";
 import { instanceView } from "~/features/app-databases/app-database-status";
 import { formatMb } from "~/features/app-databases/app-databases";
-import { RestoredCopyCard } from "~/features/app-databases/components/RestoredCopyCard";
-import { SharedBackupsCard } from "~/features/app-databases/components/SharedBackupsCard";
 import { SharedDatabasesCard } from "~/features/app-databases/components/SharedDatabasesCard";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
+import { LockedCopiesCard } from "~/features/offsite-backups/components/LockedCopiesCard";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
@@ -149,10 +148,7 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
       ) : null}
 
       <SharedDatabasesCard detail={detail} />
-      {detail.restore && detail.restore.status !== "dropped" ? (
-        <RestoredCopyCard detail={detail} />
-      ) : null}
-      <SharedBackupsCard detail={detail} />
+      <LockedCopiesCard instanceId={instanceId} />
     </div>
   );
 }

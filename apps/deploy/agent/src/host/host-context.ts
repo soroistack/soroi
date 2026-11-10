@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { cpus, totalmem } from "node:os";
 import { join } from "node:path";
 import type { DeploymentLogRequest } from "~/features/apps/host-protocol";
@@ -27,6 +28,11 @@ export interface HostContext {
   resources: () => { memoryBytes: number; cpus: number };
   // The program git runs as GIT_ASKPASS: this agent binary.
   askpassPath: string;
+  // PUTs a file to a presigned URL with its Content-MD5. Null status when the connection fails.
+  putFile: (
+    url: string,
+    path: string,
+  ) => Promise<{ status: number | null; sizeBytes: number }>;
 }
 
 // One per agent. The lock serializes every change to the host state and Caddy.
@@ -45,6 +51,24 @@ async function httpStatus(url: string, timeoutMs: number) {
     return response.status;
   } catch {
     return null;
+  }
+}
+
+// Object-locked buckets require Content-MD5 on every upload.
+async function putFile(url: string, path: string) {
+  const body = await readFile(path);
+  const md5 = createHash("md5").update(body).digest("base64");
+  try {
+    const response = await fetch(url, {
+      method: "PUT",
+      body,
+      headers: { "Content-MD5": md5, "Content-Length": String(body.length) },
+      signal: AbortSignal.timeout(30 * 60_000),
+    });
+    await response.body?.cancel();
+    return { status: response.status, sizeBytes: body.length };
+  } catch {
+    return { status: null, sizeBytes: body.length };
   }
 }
 
@@ -69,5 +93,6 @@ export function createHostContext(input: {
     },
     resources: () => ({ memoryBytes: totalmem(), cpus: cpus().length }),
     askpassPath: process.execPath,
+    putFile,
   };
 }

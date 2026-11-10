@@ -6,7 +6,7 @@ import { z } from "zod/v4";
 
 // 2 adds the shared Postgres commands (POSTGRES_HOST_COMMANDS) and the optional `postgres` metrics block.
 // 3 changes ensurePostgres: backups go to an SFTP repository (a Storage Box sub-account), not S3.
-export const HOST_PROTOCOL_VERSION = 3;
+export const HOST_PROTOCOL_VERSION = 4;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
@@ -164,7 +164,21 @@ const postgresCommandSchemas = [
     owner: pgName,
   }),
   z.object({ type: z.literal("dropPostgresRestore"), restoreId: id }),
+  // Host protocol 4. Dumps databases, encrypts each with gpg and PUTs it to a presigned URL in the
+  // locked bucket. The agent never holds a storage key. Secret: the URLs and the passphrase.
+  z.object({
+    type: z.literal("uploadPostgresDumps"),
+    instanceId: id,
+    dumps: z
+      .array(z.object({ database: pgName, url: z.url() }))
+      .min(1)
+      .max(500),
+    passphrase: z.string().min(16).max(512),
+  }),
 ] as const;
+
+// Commands that agents before host protocol 4 cannot parse.
+export const PROTOCOL_4_HOST_COMMANDS = ["uploadPostgresDumps"] as const;
 
 // Host protocol 2. Dokkr holds these back from agents that report an older protocol.
 export const POSTGRES_HOST_COMMANDS = postgresCommandSchemas.map(
@@ -211,6 +225,8 @@ export const HOST_COMMAND_SECRET_PATHS = [
   "env",
   "password",
   "backup",
+  "dumps",
+  "passphrase",
 ] as const;
 
 export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
@@ -238,6 +254,19 @@ export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("postgresCopy"),
     sizeBytes: z.number().min(0),
+  }),
+  z.object({
+    kind: z.literal("postgresDumps"),
+    dumps: z
+      .array(
+        z.object({
+          database: z.string().max(63),
+          ok: z.boolean(),
+          sizeBytes: z.number().min(0),
+          error: z.string().max(500).nullable(),
+        }),
+      )
+      .max(500),
   }),
 ]);
 export type HostCommandOutput = z.infer<typeof hostCommandOutputSchema>;

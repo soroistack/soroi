@@ -222,6 +222,29 @@ export async function applyPostgresResult(
       );
       return true;
     }
+    case "uploadPostgresDumps": {
+      const instanceId = text(payload.instanceId);
+      if (!instanceId) return true;
+      const output = input.output;
+      const { recordDumpResults } =
+        await import("~/features/offsite-backups/server/service");
+      await recordDumpResults(db, {
+        instanceId,
+        ok: input.ok,
+        error: input.error,
+        dumps:
+          output.kind === "postgresDumps" && Array.isArray(output.dumps)
+            ? (output.dumps as {
+                database: string;
+                ok: boolean;
+                sizeBytes: number;
+                error: string | null;
+              }[])
+            : [],
+        now: input.now,
+      });
+      return true;
+    }
     default:
       return false;
   }

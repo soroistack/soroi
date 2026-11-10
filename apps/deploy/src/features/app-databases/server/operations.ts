@@ -203,7 +203,7 @@ export function createAppDatabaseOperations(
     name: "app.add_database",
     toolName: "add_app_database",
     description:
-      "Gives an app its own Postgres database on its app server, free: Dokkr starts one shared Postgres per server (if none runs yet), creates a database and a role that owns only it, and sets DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD in the app's env. Backed up continuously with point-in-time restore. Only apps on that server can connect. A live app restarts to get it. Best for small apps; for a large or busy database use create_database (a dedicated server, paid).",
+      "Gives an app its own Postgres database on its app server, free: Dokkr starts one shared Postgres per server (if none runs yet), creates a database and a role that owns only it, and sets DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD in the app's env. Copied every night, encrypted, to the locked backup bucket and kept 30 days. Only apps on that server can connect. A live app restarts to get it. Best for small apps; for a large or busy database use create_database (a dedicated server, paid).",
     input: addDatabaseInput,
     plan: async (ctx, input) => {
       const { app, appServerId, serverResourceId } = await requireAppWithServer(

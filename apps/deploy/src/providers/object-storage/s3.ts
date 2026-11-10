@@ -107,6 +107,60 @@ export function signRequest(
   return signed;
 }
 
+// A presigned URL (SigV4 query auth). Whoever holds it can do this one request until it expires,
+// and nothing else. Dokkr hands these to app servers, so the storage key never leaves Dokkr.
+export function presignUrl(
+  config: S3Config,
+  input: {
+    method: "GET" | "PUT";
+    bucket: string;
+    key: string;
+    expiresSeconds: number;
+    now?: Date;
+  },
+) {
+  const base = new URL(config.endpoint);
+  const host =
+    config.uriStyle === "host" ? `${input.bucket}.${base.host}` : base.host;
+  const path =
+    config.uriStyle === "host"
+      ? `/${encode(input.key, true)}`
+      : `/${encode(input.bucket)}/${encode(input.key, true)}`;
+  const date = amzDate(input.now ?? new Date());
+  const day = date.slice(0, 8);
+  const scope = `${day}/${config.region}/s3/aws4_request`;
+  const params: Record<string, string> = {
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": `${config.accessKey}/${scope}`,
+    "X-Amz-Date": date,
+    "X-Amz-Expires": String(input.expiresSeconds),
+    "X-Amz-SignedHeaders": "host",
+  };
+  const query = Object.entries(params)
+    .map(([key, value]) => [encode(key), encode(value)] as const)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, value]) => `${key}=${value}`)
+    .join("&");
+  const canonical = [
+    input.method,
+    path,
+    query,
+    `host:${host}`,
+    "",
+    "host",
+    "UNSIGNED-PAYLOAD",
+  ].join("\n");
+  const toSign = ["AWS4-HMAC-SHA256", date, scope, sha256Hex(canonical)].join(
+    "\n",
+  );
+  const key = hmac(
+    hmac(hmac(hmac(`AWS4${config.secretKey}`, day), config.region), "s3"),
+    "aws4_request",
+  );
+  const signature = createHmac("sha256", key).update(toSign).digest("hex");
+  return `${base.protocol}//${host}${path}?${query}&X-Amz-Signature=${signature}`;
+}
+
 function send(
   config: S3Config,
   signed: { url: string; headers: Record<string, string> },

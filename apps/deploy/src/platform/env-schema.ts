@@ -150,6 +150,17 @@ export const serverEnvSchema = z.object({
   REGISTRAR_LOW_BALANCE_EUR: optionalNumber.pipe(
     z.number().min(0).default(100),
   ),
+  // The locked backup bucket: Hetzner Object Storage with Object Lock in COMPLIANCE mode. Every app
+  // database and Dokkr's own database are copied there each night. Empty: Dokkr adds no database.
+  OFFSITE_S3_ENDPOINT: z.string().default(""),
+  OFFSITE_S3_REGION: z.string().default(""),
+  OFFSITE_S3_BUCKET: z.string().default(""),
+  OFFSITE_S3_ACCESS_KEY: z.string().default(""),
+  OFFSITE_S3_SECRET_KEY: z.string().default(""),
+  // "path" for MinIO in tests. Hetzner Object Storage uses "host".
+  OFFSITE_S3_URI_STYLE: z.enum(["host", "path"]).default("host"),
+  // gpg passphrase for the copies. Without it nobody can read a copy, so keep it in a password manager.
+  OFFSITE_BACKUP_PASSPHRASE: z.string().default(""),
   // Server error reports. Used only when APP_ENV is production. Empty turns Sentry off.
   SENTRY_DSN: z.string().default(""),
 });
@@ -309,6 +320,27 @@ export function productionEnvProblems(env: ServerEnv) {
   need(
     env.BACKUP_S3_ENDPOINT_TEMPLATE.startsWith("https://"),
     "BACKUP_S3_ENDPOINT_TEMPLATE must start with https://.",
+  );
+  const offsite = [
+    env.OFFSITE_S3_ENDPOINT,
+    env.OFFSITE_S3_REGION,
+    env.OFFSITE_S3_BUCKET,
+    env.OFFSITE_S3_ACCESS_KEY,
+    env.OFFSITE_S3_SECRET_KEY,
+    env.OFFSITE_BACKUP_PASSPHRASE,
+  ];
+  need(
+    offsite.every(Boolean) || !offsite.some(Boolean),
+    "OFFSITE_S3_* and OFFSITE_BACKUP_PASSPHRASE: set all of them or none.",
+  );
+  need(
+    env.OFFSITE_S3_ENDPOINT === "" || isHttpsUrl(env.OFFSITE_S3_ENDPOINT),
+    "OFFSITE_S3_ENDPOINT must start with https://.",
+  );
+  need(
+    env.OFFSITE_BACKUP_PASSPHRASE === "" ||
+      env.OFFSITE_BACKUP_PASSPHRASE.length >= 24,
+    "OFFSITE_BACKUP_PASSPHRASE must be at least 24 characters (openssl rand -base64 32).",
   );
   need(
     env.SENTRY_DSN === "" || isHttpsUrl(env.SENTRY_DSN),

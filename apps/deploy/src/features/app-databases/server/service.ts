@@ -600,6 +600,74 @@ export async function queueDueBackups(db: DbOrTx, now: Date, box?: SecretBox) {
   return due.length;
 }
 
+// Ready shared Postgres instances with their ready app databases: what the nightly locked copies cover.
+export async function listCopyTargets(db: DbOrTx) {
+  const rows = await db
+    .select({
+      instanceId: AppPostgres.id,
+      workspaceId: AppPostgres.workspaceId,
+      appServerId: AppPostgres.appServerId,
+      database: AppDatabase.name,
+    })
+    .from(AppPostgres)
+    .innerJoin(AppDatabase, eq(AppDatabase.instanceId, AppPostgres.id))
+    .where(
+      and(
+        eq(AppPostgres.status, "ready"),
+        eq(AppDatabase.kind, "app"),
+        eq(AppDatabase.status, "ready"),
+      ),
+    );
+  const byInstance = new Map<
+    string,
+    {
+      instanceId: string;
+      workspaceId: string;
+      appServerId: string;
+      databases: string[];
+    }
+  >();
+  for (const row of rows) {
+    const entry = byInstance.get(row.instanceId) ?? {
+      instanceId: row.instanceId,
+      workspaceId: row.workspaceId,
+      appServerId: row.appServerId,
+      databases: [],
+    };
+    entry.databases.push(row.database);
+    byInstance.set(row.instanceId, entry);
+  }
+  return [...byInstance.values()];
+}
+
+// Sends the server presigned upload URLs for tonight's locked copies. URLs and passphrase are sealed.
+export async function queueDumpUploads(
+  db: DbOrTx,
+  input: {
+    appServerId: string;
+    instanceId: string;
+    dumps: { database: string; url: string }[];
+    passphrase: string;
+  },
+  box?: SecretBox,
+) {
+  const { defaultSecretBox } =
+    await import("~/features/databases/server/agent-commands");
+  await queueHostCommand(
+    db,
+    {
+      appServerId: input.appServerId,
+      command: {
+        type: "uploadPostgresDumps",
+        instanceId: input.instanceId,
+        dumps: input.dumps,
+        passphrase: input.passphrase,
+      },
+    },
+    box ?? (await defaultSecretBox()),
+  );
+}
+
 // For the app.delete refusal: the app's databases that still exist.
 export async function hasSharedDatabase(db: DbOrTx, appId: string) {
   const [row] = await db

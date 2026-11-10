@@ -184,10 +184,12 @@ describe("shared Postgres host commands", () => {
     expect(hostCommandSchema.safeParse(withS3).success).toBe(false);
   });
 
-  it("holds the Postgres commands back from agents before protocol 3", () => {
+  it("holds commands back from agents that cannot parse them", () => {
     expect(heldBackTypes(undefined)).toEqual([...POSTGRES_HOST_COMMANDS]);
     expect(heldBackTypes(1)).toContain("ensurePostgres");
     expect(heldBackTypes(2)).toEqual([...POSTGRES_HOST_COMMANDS]);
-    expect(heldBackTypes(3)).toEqual([]);
+    // Protocol 3 knows the Postgres commands but not the locked copies.
+    expect(heldBackTypes(3)).toEqual(["uploadPostgresDumps"]);
+    expect(heldBackTypes(4)).toEqual([]);
   });
 });

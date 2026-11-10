@@ -4,9 +4,16 @@ import { SharedPostgresDetail } from "~/features/app-databases/components/Shared
 export const Route = createFileRoute("/_app/databases/shared/$instanceId")({
   head: () => ({ meta: [{ title: "Postgres on app server · Dokkr" }] }),
   loader: async ({ context, params }) => {
-    await context.queryClient.ensureQueryData(
-      context.trpc.appDatabases.get.queryOptions({ id: params.instanceId }),
-    );
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.appDatabases.get.queryOptions({ id: params.instanceId }),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.offsiteBackups.forInstance.queryOptions({
+          instanceId: params.instanceId,
+        }),
+      ),
+    ]);
   },
   component: RouteComponent,
 });
