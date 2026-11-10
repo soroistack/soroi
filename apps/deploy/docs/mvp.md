@@ -214,7 +214,7 @@ aws --endpoint-url $E s3api put-bucket-lifecycle-configuration --bucket $B --lif
 aws --endpoint-url $E s3api get-object-lock-configuration --bucket $B   # must show COMPLIANCE, 30 days
 ```
 
-   COMPLIANCE cannot be shortened or turned off later. Every copy is billed for its 30 days.
+COMPLIANCE cannot be shortened or turned off later. Every copy is billed for its 30 days.
 
 4. Add to `/root/dokkr/.env`, then deploy again (`bash ops/mvp/deploy.sh`):
 
