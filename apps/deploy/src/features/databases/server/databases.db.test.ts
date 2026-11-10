@@ -983,7 +983,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       ).rejects.toThrow(/not a restored database/);
     });
 
-    it("schedules a test restore on an Dokkr-owned worker and records its result", async () => {
+    it("schedules a test restore on a Dokkr-owned worker and records its result", async () => {
       const {
         db,
         testRestore,

@@ -206,6 +206,14 @@ export async function planSharedDatabase(
     : new Set<string>();
   const replaced = DATABASE_ENV_KEYS.filter((key) => envKeys.has(key));
   const backups = await backupsPossible(db, instance, target.appServerId);
+  // A database Dokkr hosts is always backed up. Without backup storage, nothing gets a database.
+  if (!backups) {
+    throw refuse(
+      instance
+        ? `The shared Postgres on server "${server.name}" has no backups yet. Turn them on with reset backup access on its Postgres page, then add the database.`
+        : "Dokkr has no backup storage yet, so it adds no database. On the Dokkr server, run pnpm backups:setup once.",
+    );
+  }
   const effects = [
     ...(instance
       ? instance.status === "failed"
@@ -224,11 +232,7 @@ export async function planSharedDatabase(
       ? [`Replace the app's current ${replaced.join(", ")}`]
       : []),
     "Only apps on this server can connect. No port opens to the internet",
-    backups
-      ? `Back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days. Backups go to Dokkr's backup storage, into an account only this server can reach`
-      : instance
-        ? "No backups on this server. Start them with reset backup access on its shared Postgres page"
-        : "No backups: Dokkr has no backup storage free right now",
+    `Back up continuously, with point-in-time restore for ${SHARED_BACKUP_RETENTION_DAYS} days. Backups go to Dokkr's backup storage, into an account only this server can reach`,
     target.live
       ? `Restart app "${target.appName}" with its current version, so it gets the database`
       : "The app's first deploy gets the database",
@@ -333,17 +337,21 @@ export async function attachSharedDatabase(
   const now = loaded.now();
   let instance = planned.instance;
   if (!instance) {
-    const account = planned.backups
-      ? await ensureBackupAccount(
-          db,
-          {
-            appServerId: app.appServerId,
-            workspaceId: ctx.workspaceId,
-            location: planned.server.data.location,
-          },
-          loaded.backups,
-        )
-      : null;
+    const account = await ensureBackupAccount(
+      db,
+      {
+        appServerId: app.appServerId,
+        workspaceId: ctx.workspaceId,
+        location: planned.server.data.location,
+      },
+      loaded.backups,
+    );
+    // The backup storage filled up between plan and execute.
+    if (!account) {
+      throw refuse(
+        "Dokkr's backup storage has no free account. Run pnpm backups:setup to add a box.",
+      );
+    }
     const [inserted] = await db
       .insert(AppPostgres)
       .values({
@@ -354,7 +362,7 @@ export async function attachSharedDatabase(
         memoryMb: planned.headroom.postgresMb,
         status: "provisioning",
         encryptedBackupCipherPass: loaded.box.encrypt(generatePassword()),
-        backupAccountId: account?.id ?? null,
+        backupAccountId: account.id,
         backupRepoPath: SHARED_REPO_PATH,
         backupRetentionDays: SHARED_BACKUP_RETENTION_DAYS,
       })

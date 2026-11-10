@@ -8,7 +8,7 @@ import { afterAll, beforeAll } from "vitest";
 export const TEST_HOST_KEY =
   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitTestHostKey0123456789abcdefghijk";
 
-// For database tests: an Dokkr "backups" project whose Storage Boxes live in the edge workspace's
+// For database tests: a Dokkr "backups" project whose Storage Boxes live in the edge workspace's
 // fake Hetzner. Call after useEdgeTestWorkspace. Deletes its boxes and accounts afterwards.
 export function useBackupBoxProject(
   t: ReturnType<typeof useEdgeTestWorkspace>,

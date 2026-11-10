@@ -302,7 +302,7 @@ export function withoutManaged<T extends { managedBy: string | null }>(
 // The refusal for tenant operations on a managed row. The owner's name comes from its feature.
 export async function managedRefusal(db: DbOrTx, managedBy: string) {
   const [owner = "", ownerId = ""] = managedBy.split(":");
-  let label = "an Dokkr service";
+  let label = "a Dokkr service";
   if (owner === "database") {
     const { managedDatabaseLabel } =
       await import("~/features/databases/server/service");

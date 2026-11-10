@@ -1056,25 +1056,38 @@ describe.skipIf(!databaseUrl)(
       ]);
     });
 
-    it("moves a Postgres without backups to Dokkr's backup storage: new account, new repository, fresh full backup", async () => {
+    it("refuses a database without backup storage, and moves an older Postgres without backups to it", async () => {
       const { db, drizzle } = t.get();
       const { AppPostgres } = mods().schema;
+      const { BackupAccount } =
+        await import("~/features/backup-boxes/server/schema");
       const { member, server, profile, agentToken } = await appServerMember();
       const app = await imageApp(member, server.id, "moved");
       await setBoxOpen(false);
       try {
-        const planned = await plan(member, "app.add_database", {
-          appId: app.id,
-        });
-        expect(planned.effects.join("\n")).toMatch(
-          /No backups: Dokkr has no backup storage free/,
-        );
+        await expect(
+          plan(member, "app.add_database", { appId: app.id }),
+        ).rejects.toThrow(/no backup storage yet/);
+
+        // An instance from before backups were required: it runs without a backup account.
+        await setBoxOpen(true);
         const { result } = await run(member, "app.add_database", {
           appId: app.id,
         });
         const instanceId = String(result.instanceId);
-        const claimed = await settle(agentToken);
-        expect(claimed[0]?.command).toMatchObject({ backup: null });
+        await settle(agentToken);
+        await db
+          .update(AppPostgres)
+          .set({ backupAccountId: null })
+          .where(drizzle.eq(AppPostgres.id, instanceId));
+        await db
+          .delete(BackupAccount)
+          .where(drizzle.eq(BackupAccount.appServerId, profile.id));
+        await expect(
+          plan(member, "app.add_database", { appId: app.id }),
+        ).rejects.toThrow(/already has a database/);
+
+        await setBoxOpen(false);
         await expect(
           plan(member, "postgres.reset_backup_access", { instanceId }),
         ).rejects.toThrow(/no backup storage free/);

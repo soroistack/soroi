@@ -161,7 +161,7 @@ export const DatabaseRestore = pgTable(
   (table) => [index("database_restore_source_idx").on(table.sourceDatabaseId)],
 );
 
-// A weekly check that the backups restore: an Dokkr-owned worker restores them and checks the copy.
+// A weekly check that the backups restore: a Dokkr-owned worker restores them and checks the copy.
 export const DatabaseTestRestore = pgTable(
   "database_test_restore",
   (t) => ({

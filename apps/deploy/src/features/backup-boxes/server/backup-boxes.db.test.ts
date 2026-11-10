@@ -48,6 +48,54 @@ describe.skipIf(!databaseUrl)("backup boxes (database)", () => {
     );
   }
 
+  it("sets up backup storage once: orders a box in the backups project and pins its host keys", async () => {
+    const { db, drizzle } = t.get();
+    const { BackupBox } = await schema();
+    const { setUpBackupStorage } =
+      await import("~/features/backup-boxes/server/backup-storage-setup");
+    // Other tests leave boxes open. Close them, so the setup has to order one.
+    const open = await db
+      .select({ id: BackupBox.id })
+      .from(BackupBox)
+      .where(drizzle.eq(BackupBox.acceptsAccounts, true));
+    for (const row of open) await setAccepting(row.id, false);
+    const scanned: string[] = [];
+    const deps = {
+      ...p.deps(),
+      scanHostKeys: (host: string) => {
+        scanned.push(host);
+        return Promise.resolve(`[${host}]:23 ${TEST_HOST_KEY}`);
+      },
+    };
+    const input = {
+      location: "fsn1",
+      boxType: "bx11",
+      projectId: p.state.projectId,
+    };
+    try {
+      const first = await t.clock.runUntil(setUpBackupStorage(db, input, deps));
+      expect(first).toMatchObject({
+        ok: true,
+        created: true,
+        box: {
+          name: "dokkr-backups-fsn1",
+          hostKeys: [TEST_HOST_KEY],
+          acceptsAccounts: true,
+          snapshotPlanEnabled: true,
+        },
+      });
+      if (!first.ok || !first.box) throw new Error("No box.");
+      expect(scanned).toEqual([first.box.host]);
+
+      const again = await setUpBackupStorage(db, input, deps);
+      expect(again).toMatchObject({ ok: true, created: false });
+      expect(scanned).toHaveLength(1);
+      await setAccepting(first.box.id, false);
+    } finally {
+      for (const row of open) await setAccepting(row.id, true);
+    }
+  });
+
   it("registers a box: host keys pinned, daily snapshots on, slots from the box type", async () => {
     const row = await p.addBox("pg-register");
     expect(row).toMatchObject({
