@@ -58,13 +58,7 @@ IP.
 
 ### 1.2 Repository and deploy key
 
-Dokkr has no Git remote yet. Create a private repository `kaareloun/dokkr`, then on your machine:
-
-```bash
-cd ~/Code/orbit
-git remote add origin git@github.com:kaareloun/dokkr.git
-git push -u origin orbit-mvp:main   # the MVP becomes main
-```
+The code lives in the private repository `kaareloun/dokkr` (`~/Code/dokkr` on your machine, `main` branch).
 
 On the box, make a deploy key and clone (same steps as home-dashboard):
 
