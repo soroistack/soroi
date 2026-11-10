@@ -218,15 +218,6 @@ export function productionEnvProblems(env: ServerEnv) {
     "AUTH_SECRET must be at least 32 characters (openssl rand -base64 32).",
   );
   problems.push(...encryptionKeyProblems(env.ENCRYPTION_KEYS));
-  need(
-    env.OPERATOR_EMAILS.length > 0,
-    "OPERATOR_EMAILS must list at least one operator.",
-  );
-  // Without them the superadmin cannot sign in, and the development bypass must never apply.
-  need(
-    env.GOOGLE_CLIENT_ID !== "" && env.GOOGLE_CLIENT_SECRET !== "",
-    "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set: the superadmin signs in with Google.",
-  );
 
   // Fakes and dev-only switches.
   need(
@@ -237,22 +228,6 @@ export function productionEnvProblems(env: ServerEnv) {
     env.ASSISTANT_FAKE_MODEL === "",
     "ASSISTANT_FAKE_MODEL must be empty: the demo model is for development only.",
   );
-
-  // Real money: live Stripe keys only. Test keys would hand out real servers for test cards.
-  need(
-    /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY),
-    "STRIPE_SECRET_KEY must be a live key (sk_live_… or rk_live_…).",
-  );
-  need(
-    env.VITE_STRIPE_PUBLISHABLE_KEY.startsWith("pk_live_"),
-    "VITE_STRIPE_PUBLISHABLE_KEY must be a live key (pk_live_…).",
-  );
-  need(
-    env.STRIPE_WEBHOOK_SECRET.startsWith("whsec_"),
-    "STRIPE_WEBHOOK_SECRET must be set (whsec_…).",
-  );
-
-  need(env.RESEND_API_KEY !== "", "RESEND_API_KEY must be set.");
 
   // Registrars: production keys only. Without keys, domain buying is off.
   problems.push(

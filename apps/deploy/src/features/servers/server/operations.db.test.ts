@@ -37,7 +37,7 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
     const operations = await import("~/features/operations/server/service");
     const { createRegistry } =
       await import("~/features/operations/server/registry");
-    const { defaultGuards } =
+    const { billingGuards } =
       await import("~/features/operations/server/guards");
     const { createServerOperations } =
       await import("~/features/servers/server/operations");
@@ -97,7 +97,7 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
       deps: {
         registry: createRegistry(Object.values(serverOps)),
         guards: {
-          checkQuota: defaultGuards.checkQuota,
+          checkQuota: billingGuards.checkQuota,
           checkSpendCap: () => Promise.resolve({ ok: true as const }),
         },
       },

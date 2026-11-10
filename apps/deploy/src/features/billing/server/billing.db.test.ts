@@ -357,7 +357,7 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
       });
       const deps = {
         registry: m.registry.createRegistry([buy]),
-        guards: m.guards.defaultGuards,
+        guards: m.guards.billingGuards,
       };
       const member = await createMember();
       const plan = (cents: number, serverType = "cx23") =>

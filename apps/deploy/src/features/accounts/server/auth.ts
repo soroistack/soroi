@@ -34,12 +34,14 @@ const socialProviders = {
     github: {
       clientId: env.GITHUB_CLIENT_ID,
       clientSecret: env.GITHUB_CLIENT_SECRET,
+      disableImplicitSignUp: true,
     },
   }),
   ...(env.GOOGLE_CLIENT_ID && {
     google: {
       clientId: env.GOOGLE_CLIENT_ID,
       clientSecret: env.GOOGLE_CLIENT_SECRET,
+      disableImplicitSignUp: true,
     },
   }),
 };

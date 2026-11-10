@@ -203,9 +203,15 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
     it("stores the login method on a real password sign-in, and that session gets a 404", async () => {
       const email = `${randomUUID()}@example.test`;
       const password = "orbit-test-password-1";
-      await m.auth.api.signUpEmail({
-        body: { name: "Password user", email, password },
-      });
+      // Sign-up is off: accounts come from setOwnerAccount, as `pnpm owner:set` makes them.
+      const { setOwnerAccount } =
+        await import("~/features/accounts/server/owner-account");
+      const { hashPassword } = await import("better-auth/crypto");
+      await setOwnerAccount(
+        m.db,
+        { name: "Password user", email, password },
+        hashPassword,
+      );
       const [row] = await m.db
         .select({ id: m.authSchema.user.id })
         .from(m.authSchema.user)

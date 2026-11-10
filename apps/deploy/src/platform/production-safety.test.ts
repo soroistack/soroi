@@ -114,15 +114,35 @@ describe("production has no reachable fake", () => {
     ).toEqual({ role: "operator", devBypass: false });
   });
 
-  it("refuses to start without Google keys, so the dev bypass cannot apply", async () => {
+  it("starts without Google keys, and the superadmin dev bypass stays off", async () => {
     vi.stubEnv("GOOGLE_CLIENT_ID", "");
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
-    await expect(import("~/platform/env")).rejects.toThrow(/GOOGLE_CLIENT_ID/);
+    const { env } = await import("~/platform/env");
+    const { superadminAccess } =
+      await import("~/features/accounts/server/superadmin");
+    expect(
+      superadminAccess({
+        user: { email: "kaareloun@gmail.com", emailVerified: true },
+        session: { loginMethod: "email", loginEmail: null },
+        appEnv: env.APP_ENV,
+        googleConfigured: false,
+      }),
+    ).toEqual({ ok: false });
   });
 
-  it("refuses to print emails instead of sending them", async () => {
+  it("starts without Resend and never prints an email body", async () => {
     vi.stubEnv("RESEND_API_KEY", "");
-    await expect(import("~/platform/env")).rejects.toThrow(/RESEND_API_KEY/);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const { sendEmail } = await import("~/features/email/server/send-email");
+    await sendEmail({
+      to: "owner@orbit.test",
+      subject: "Reset your Orbit password",
+      text: "https://orbit.kaarel.dev/reset-password?token=secret-link",
+    });
+    const printed = [...warn.mock.calls, ...info.mock.calls].flat().join(" ");
+    expect(printed).not.toContain("secret-link");
+    expect(printed).toContain("Reset your Orbit password");
   });
 
   it("refuses the fake Hetzner and the demo model at start", async () => {

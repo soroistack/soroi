@@ -6,6 +6,8 @@ export const authOptions = {
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    // Orbit has one owner. `pnpm owner:set` creates the account; nobody signs up.
+    disableSignUp: true,
     minPasswordLength: 10,
   },
   user: {

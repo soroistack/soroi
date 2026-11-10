@@ -39,6 +39,21 @@ describe("parseServerEnv in production", () => {
     expect(env.APP_ENV).toBe("production");
   });
 
+  it("starts without Stripe, Google, Resend or operator emails", () => {
+    const env = parseServerEnv(
+      productionEnv({
+        OPERATOR_EMAILS: "",
+        STRIPE_SECRET_KEY: "",
+        STRIPE_WEBHOOK_SECRET: "",
+        VITE_STRIPE_PUBLISHABLE_KEY: "",
+        RESEND_API_KEY: "",
+        GOOGLE_CLIENT_ID: "",
+        GOOGLE_CLIENT_SECRET: "",
+      }),
+    );
+    expect(env.APP_ENV).toBe("production");
+  });
+
   it.each([
     [{ HETZNER_API_BASE: "http://localhost:4010/v1" }, /HETZNER_API_BASE/],
     [{ ASSISTANT_FAKE_MODEL: "1" }, /ASSISTANT_FAKE_MODEL/],
@@ -47,14 +62,7 @@ describe("parseServerEnv in production", () => {
     [{ AUTH_SECRET: "short-but-16-chars" }, /AUTH_SECRET/],
     [{ ENCRYPTION_KEYS: "v1:not-a-key" }, /ENCRYPTION_KEYS/],
     [{ ENCRYPTION_KEYS: `v1:${key(1)},v1:${key(2)}` }, /appears twice/],
-    [{ OPERATOR_EMAILS: "" }, /OPERATOR_EMAILS/],
-    [{ GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" }, /GOOGLE_CLIENT_ID/],
     [{ GOOGLE_CLIENT_SECRET: "" }, /GOOGLE_CLIENT_ID/],
-    [{ STRIPE_SECRET_KEY: "" }, /STRIPE_SECRET_KEY/],
-    [{ STRIPE_SECRET_KEY: "sk_test_abc" }, /STRIPE_SECRET_KEY/],
-    [{ VITE_STRIPE_PUBLISHABLE_KEY: "pk_test_abc" }, /PUBLISHABLE_KEY/],
-    [{ STRIPE_WEBHOOK_SECRET: "" }, /STRIPE_WEBHOOK_SECRET/],
-    [{ RESEND_API_KEY: "" }, /RESEND_API_KEY/],
     [
       { PORKBUN_API_KEY: "pk1_sb_x", PORKBUN_SECRET_KEY: "sk1_sb_x" },
       /sandbox/,
@@ -86,10 +94,10 @@ describe("parseServerEnv in production", () => {
   it("lists every problem at once and never prints a value", () => {
     const message = problemsOf({
       HETZNER_API_BASE: "http://fake-hetzner.internal/v1",
-      STRIPE_SECRET_KEY: "sk_test_secretvalue",
+      AUTH_SECRET: "short-secretvalue",
     });
     expect(message).toMatch(/HETZNER_API_BASE/);
-    expect(message).toMatch(/STRIPE_SECRET_KEY/);
+    expect(message).toMatch(/AUTH_SECRET/);
     expect(message).not.toContain("fake-hetzner.internal");
     expect(message).not.toContain("secretvalue");
   });

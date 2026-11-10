@@ -860,7 +860,11 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     const appId = String(created.id);
     const zone = `site-${Date.now().toString(36)}.com`;
     const domain = `shop.${zone}`;
-    const added = await run(member, "app.add_domain", { appId, domain });
+    const added = await run(member, "app.add_domain", {
+      appId,
+      domain,
+      dns: "orbit",
+    });
     expect(added).toMatchObject({ domain, status: "pending_dns" });
 
     const zones = await cloud.listResources(db, member.workspace.id, "zone");

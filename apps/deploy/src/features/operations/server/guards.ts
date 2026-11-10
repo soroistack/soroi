@@ -17,9 +17,8 @@ export interface Guards {
 // Billing loads on first use. A static import would pull the server env into every module that imports the guards.
 const billing = () => import("~/features/billing/server/service");
 
-// Billing decides both checks. Plans that use no quota or cost nothing pass without a lookup.
-// Tests pass their own guards through OperationsDeps.
-export const defaultGuards: Guards = {
+// The hosted-product checks: card, spend cap and quota. Kept for a multi-tenant Orbit and its tests.
+export const billingGuards: Guards = {
   checkQuota: async (ctx, draft) =>
     draft.quota
       ? (await billing()).checkPlanQuota(ctx.db, ctx.workspace.id, draft.quota)
@@ -28,6 +27,13 @@ export const defaultGuards: Guards = {
     draft.paid
       ? (await billing()).checkPlanSpendCap(ctx.db, ctx.workspace.id, draft)
       : { ok: true },
+};
+
+// Orbit runs for its owner only, on the owner's own Hetzner token. Hetzner bills the owner directly,
+// so there is no card, spend cap or quota to check. Tests pass their own guards through OperationsDeps.
+export const defaultGuards: Guards = {
+  checkQuota: () => Promise.resolve({ ok: true }),
+  checkSpendCap: () => Promise.resolve({ ok: true }),
 };
 
 export async function runGuards(
