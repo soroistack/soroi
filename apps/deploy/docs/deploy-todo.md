@@ -36,6 +36,15 @@ subdomain. Live apps move only after that works. Commands are in `docs/mvp.md` (
 - [ ] Check: sign in at https://dokkr.kaarel.dev/sign-in. Home shows "0 servers in orbit".
 - [ ] Check: https://dokkr.kaarel.dev/sign-up and https://dokkr.kaarel.dev/billing answer 404.
 
+## 2b. Backups (before any database) [1.9]
+
+- [ ] You: Hetzner Console: a second empty project "dokkr-backups" and a Read & Write token in it.
+- [ ] You: on the box: `corepack pnpm hetzner:add-project backups --backups` and paste that token.
+- [ ] You: on the box: `corepack pnpm backups:setup`. It must end with "Backup storage is ready".
+- [ ] You: add the `ops/mvp/backup-db.sh` cron line, run it once by hand, check `/root/dokkr-backups`.
+- [ ] You: turn on Hetzner's daily backups for the old box (server page in the Hetzner Console).
+- [ ] You: save `ENCRYPTION_KEYS` from `/root/dokkr/.env` in your password manager (if not done in step 1).
+
 ## 3. GitHub App
 
 - [ ] You: create the GitHub App with the URLs on `https://dokkr.kaarel.dev/...` and the permissions in [2].
@@ -51,7 +60,8 @@ subdomain. Live apps move only after that works. Commands are in `docs/mvp.md` (
 
 ## 5. App server
 
-- [ ] You: Dokkr → Servers → New server: Ubuntu 24.04, CX33, your SSH key (`~/.ssh/hetzner.pub`). [3]
+- [ ] You: Dokkr → Servers → New server: Ubuntu 24.04, CX33, your SSH key (`~/.ssh/hetzner.pub`),
+      Daily backups on. [3]
 - [ ] Check: the plan says "Set it up as an app server". After a few minutes the server page shows the agent
       as ready and "Apps on this server (0)".
 - [ ] Check: `ssh root@<app server IP> docker ps` works (Caddy runs) and the Hetzner Console shows the server
@@ -72,6 +82,9 @@ Use a simple app, e.g. kaarel.dev or models.kaarel.dev, but on a new name so not
 - [ ] Check (an app with files, e.g. home-dashboard): set Persistent folder `/app/data`, copy the data in [6],
       redeploy, and the data is still there.
 - [ ] Check (an app with Postgres, e.g. a copy of rehviekspress): Add Postgres, restore a dump [5], deploy.
+      The plan must say "Back up continuously, with point-in-time restore for 14 days".
+- [ ] Check: the shared Postgres page lists a backup (or press Backup now). Restore a copy to a few minutes ago, copy
+      the database out, check its rows, then drop the copy. [5] Do not move rehviekspress before this works.
 
 ## 7. Move the live apps (one at a time)
 
@@ -90,10 +103,8 @@ nginx site and old GitHub deploy workflow. [4]
 
 ## 8. After the move
 
-- [ ] You: a daily `pg_dump` cron for the Dokkr database on the old box and for the shared Postgres on the app
-      server (Dokkr has no backup storage page yet).
 - [ ] Claude: later, when wanted: buy dokkr.dev and switch to it (see "Moving to dokkr.dev" in `docs/mvp.md`).
-- [ ] Claude: later: a page to register a Storage Box for shared Postgres backups.
+- [ ] Claude: later: copy the Dokkr database dumps to the Storage Box too, not only the old box's disk.
 - [ ] Claude: later: support workers without a web page, so deals.kaarel.dev can move too.
 
 ## If something breaks

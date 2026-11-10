@@ -191,6 +191,36 @@ gh secret set HOST_FINGERPRINT -R kaareloun/dokkr --body "SHA256:..."
 From then on every push to `main` runs `.github/workflows/deploy.yml`, which runs `ops/mvp/deploy.sh`.
 If a deploy breaks Dokkr, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
 
+### 1.9 Backup storage (before any database)
+
+Every app database Dokkr hosts is backed up, and Dokkr refuses to add a database until backup storage exists.
+Backups go to a Hetzner Storage Box, separate from the app servers, with point-in-time restore for 14 days
+(pgBackRest: weekly full, daily diff, WAL all the time). Each app server gets its own sub-account, so root on
+one server reaches only its own backups. The box also keeps 7 daily snapshots of itself.
+
+1. Hetzner Console: create a second empty project, e.g. "dokkr-backups", and a Read & Write API token in it.
+   Keep it separate from "apps": app servers never see it.
+2. On the old box (it must be a Hetzner server, the box answers SSH only from inside Hetzner):
+
+```bash
+cd /root/dokkr
+corepack pnpm hetzner:add-project backups --backups   # asks for the backups project's token
+corepack pnpm backups:setup                           # orders a BX11 Storage Box in fsn1, pins its host keys
+```
+
+`backups:setup` takes a few minutes and is safe to run again. `pnpm backups:setup hel1` picks Helsinki.
+The Storage Box has its own monthly price in the Hetzner Console.
+
+3. Dokkr's own database: add the daily dump to root's crontab (`crontab -e`):
+
+```
+15 3 * * * bash /root/dokkr/ops/mvp/backup-db.sh >> /var/log/dokkr-backup.log 2>&1
+```
+
+It keeps 14 days of dumps in `/root/dokkr-backups`. Turn on Hetzner's daily backups for the old box too, so
+the dumps also live off its disk. Keep a copy of `ENCRYPTION_KEYS` in your password manager: the dumps hold
+encrypted env values that are unreadable without it.
+
 ## 2. GitHub App
 
 github.com → Settings → Developer settings → GitHub Apps → New GitHub App:
@@ -222,6 +252,10 @@ so you can still log in as root.
 Size: the old box runs about 8 apps. Start with **CX33** (4 vCPU, 8 GB). The wizard shows Hetzner's price.
 Builds run on this server, and rehviekspress's turbo build is the heaviest. Resize later from the
 server page; resizing needs the server off for a minute.
+
+Turn on **Daily backups** in the wizard (Hetzner keeps 7 daily images of the whole server, +20% of the
+server price). It is a second safety net next to the database backups, not a replacement: a restore brings
+back the whole server as it was that night.
 
 The server shows "Ready" when the agent has called home (a few minutes after launch).
 
@@ -285,8 +319,9 @@ pg_restore --no-owner --no-acl -d "postgres://<role>:<password>@localhost:<tunne
 3. Deploy the app. Its `DATABASE_URL` already points at the new database. If you paste a `.env` again later,
    leave `DATABASE_URL` out of it, or it replaces the new one.
 
-Backups: shared Postgres backs up to a Hetzner Storage Box only after an operator registers one, which this MVP
-has no page for. Until then, back up with `pg_dump` (for example a cron job on the app server).
+Backups start by themselves with the database (1.9). Test a restore before you rely on it: Databases → the
+server's shared Postgres → Backups → restore a copy to a time a few minutes ago. The copy runs next to the live
+database; copy one database out of it as a new database, check its rows, then drop the copy.
 
 ## 6. Copy files into a persistent folder
 
@@ -312,7 +347,5 @@ Then restart the app from its page (the menu next to Deploy).
 
 ## Not done in this MVP
 
-- Backups of the shared Postgres (needs a Storage Box page) and of Dokkr's own database
-  (`pg_dump` cron on the old box is enough for now).
 - Workers without a web page (deals.kaarel.dev).
 - Moving Dokkr itself off the old box.
