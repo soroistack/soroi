@@ -13,7 +13,7 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no 
         ▼                                             ▼
  Old box 157.180.94.129 (stays)               New app server (Dokkr makes it)
  nginx + certbot + pm2                         Caddy (automatic HTTPS) + Docker
-  ├─ dokkr.kaarel.dev → :3020 Dokkr ◄──polls── Dokkr agent
+  ├─ dokkr.kaarel.dev → :3009 Dokkr ◄──polls── Dokkr agent
   └─ the old apps, until each one moves        ├─ models, kaarel.dev, disc, home, planner …
                                                └─ orbit-postgres (one database per app)
         ▲
@@ -21,7 +21,7 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no 
 ```
 
 - Dokkr itself runs on the old box like the other apps: a clone in `/root/dokkr`, pm2 app `dokkr` on port
-  3020, nginx and certbot in front. It needs Node 22. The deploy script installs it with nvm and leaves the
+  3009, nginx and certbot in front. It needs Node 22. The deploy script installs it with nvm and leaves the
   box's default Node for the other apps.
 - Dokkr creates the new app server through the Hetzner API. Apps move there one at a time. When the old box
   runs only Dokkr, you can shrink it.
@@ -134,7 +134,7 @@ server {
     client_max_body_size 10m;
 
     location / {
-        proxy_pass http://127.0.0.1:3020;
+        proxy_pass http://127.0.0.1:3009;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         # Dokkr trusts the first X-Forwarded-For entry for rate limits. Replace it; never append to it.

@@ -15,12 +15,12 @@ Done already: the private repo `kaareloun/dokkr` exists and `main` is the MVP.
 
 ## 0. Pre-flight
 
-**[server]** Room for one more Node app and its builds, port 3020 free, Postgres running:
+**[server]** Room for one more Node app and its builds, port 3009 free, Postgres running:
 
 ```bash
 free -h                      # want 1.5 GB "available" or more
 df -h /                      # want 5 GB free or more
-ss -ltnp | grep 3020 || echo "port 3020 is free"
+ss -ltnp | grep ':3009 ' || echo "port 3009 is free"
 systemctl is-active postgresql || apt install -y postgresql
 command -v gpg pg_dump nginx certbot pm2
 ```
@@ -109,7 +109,7 @@ server {
     client_max_body_size 10m;
 
     location / {
-        proxy_pass http://127.0.0.1:3020;
+        proxy_pass http://127.0.0.1:3009;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $remote_addr;

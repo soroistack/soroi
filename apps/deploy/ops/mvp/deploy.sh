@@ -37,8 +37,8 @@ mv .output-next .output
 "$PM2" save >/dev/null
 
 for _ in $(seq 1 45); do
-  if curl -fsS --max-time 3 http://127.0.0.1:3020/api/health >/dev/null; then
-    echo "Dokkr is up: $(curl -fsS http://127.0.0.1:3020/api/health)"
+  if curl -fsS --max-time 3 http://127.0.0.1:3009/api/health >/dev/null; then
+    echo "Dokkr is up: $(curl -fsS http://127.0.0.1:3009/api/health)"
     exit 0
   fi
   sleep 2

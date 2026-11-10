@@ -20,7 +20,7 @@ module.exports = {
       restart_delay: 2000,
       env: {
         NODE_ENV: "production",
-        PORT: "3020",
+        PORT: "3009",
         // Only nginx on the same host reaches the app.
         HOST: "127.0.0.1",
       },

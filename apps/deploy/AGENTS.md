@@ -275,4 +275,5 @@ src/
 - Node 22.23.4 is in `.nvmrc`, `package.json` `engines` and `ops/server-setup.sh`. Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
 - The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.9) and `.env.example`.
 - The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.
+- Dokkr's port on the pm2 box, 3009, is in `ops/mvp/pm2.config.cjs`, `ops/mvp/deploy.sh`, `docs/mvp.md` and `docs/deploy-todo.md`. The box's other apps use 3001 to 3008 and 3010.
 - Caddy's fallback headers (`ops/caddy/Caddyfile`) are a subset of `SECURITY_HEADERS`. Change both.
