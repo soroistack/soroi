@@ -13,7 +13,7 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no 
         ▼                                             ▼
  Old box 157.180.94.129 (stays)               New app server (Dokkr makes it)
  nginx + certbot + pm2                         Caddy (automatic HTTPS) + Docker
-  ├─ dokkr.dev → :3020 Dokkr ◄──polls── Dokkr agent
+  ├─ dokkr.kaarel.dev → :3020 Dokkr ◄──polls── Dokkr agent
   └─ the old apps, until each one moves        ├─ models, kaarel.dev, disc, home, planner …
                                                └─ orbit-postgres (one database per app)
         ▲
@@ -29,6 +29,10 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no 
 The product name is Dokkr. Internal names still say `orbit`: the agent binary, Docker labels (`orbit.app`),
 the `orbit` Docker network, `orbit-postgres`, `orbit-data-<app>` volumes and env names like `ORBIT_MARKUP_PCT`.
 App servers and the agent protocol depend on them, so they stay.
+
+Moving to `dokkr.dev` later (not bought yet): buy it, add its A record, then change `BASE_URL`, the nginx
+`server_name`, run certbot for it, and update the four GitHub App URLs. App servers keep the address they were
+set up with (`/etc/orbit/agent.json`), so keep `dokkr.kaarel.dev` in nginx's `server_name` as well.
 
 ## What was cut
 
@@ -48,8 +52,8 @@ are gone, so they are easy to bring back.
 
 ### 1.1 DNS
 
-Buy `dokkr.dev` first (free at domeen.ee on 2026-11-10, €19.95/yr). At its DNS host, add an A record for the
-apex (`@`): `dokkr.dev A 157.180.94.129`. Wait until `dig +short dokkr.dev` returns the
+Dokkr starts on a kaarel.dev subdomain for testing. At the DNS host of kaarel.dev, add
+`dokkr A 157.180.94.129`. Wait until `dig +short dokkr.kaarel.dev` returns the
 IP.
 
 ### 1.2 Repository and deploy key
@@ -91,7 +95,7 @@ Create `/root/dokkr/.env` (mode 600, never commit it):
 ```bash
 APP_ENV=production
 VITE_APP_ENV=production
-BASE_URL=https://dokkr.dev
+BASE_URL=https://dokkr.kaarel.dev
 POSTGRES_URL=postgres://dokkr:<password>@localhost:5432/dokkr
 AUTH_SECRET=<openssl rand -base64 48>
 ENCRYPTION_KEYS=v1:<openssl rand -base64 32>
@@ -124,12 +128,12 @@ The first build takes a few minutes. It ends with `Dokkr is up: {"status":"ok",.
 
 ### 1.6 nginx and certificate
 
-`/etc/nginx/sites-available/dokkr.dev`:
+`/etc/nginx/sites-available/dokkr.kaarel.dev`:
 
 ```nginx
 server {
     listen 80;
-    server_name dokkr.dev;
+    server_name dokkr.kaarel.dev;
 
     # URLs carry one-time tokens (password reset, GitHub setup). Access logs would store them.
     access_log off;
@@ -151,11 +155,11 @@ server {
 ```
 
 ```bash
-ln -s /etc/nginx/sites-available/dokkr.dev /etc/nginx/sites-enabled/
+ln -s /etc/nginx/sites-available/dokkr.kaarel.dev /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
-certbot --nginx -d dokkr.dev
+certbot --nginx -d dokkr.kaarel.dev
 nginx -t && systemctl reload nginx
-curl -s https://dokkr.dev/api/health    # {"status":"ok",...}
+curl -s https://dokkr.kaarel.dev/api/health    # {"status":"ok",...}
 ```
 
 After certbot, check that the `listen 443` block still has `access_log off;` and `X-Forwarded-For $remote_addr`.
@@ -172,7 +176,7 @@ corepack pnpm hetzner:add-project apps                 # asks for a Hetzner API 
 
 Make the token in the Hetzner Console → your project → Security → API tokens → Read & Write. Use a new,
 empty project (for example "apps"), so Dokkr never sees the old box. `owner:set` also resets a forgotten
-password. Then sign in at https://dokkr.dev/sign-in.
+password. Then sign in at https://dokkr.kaarel.dev/sign-in.
 
 ### 1.8 Automatic deploys of Dokkr
 
@@ -191,17 +195,17 @@ If a deploy breaks Dokkr, `.output-prev` holds the last build: `mv .output .outp
 
 github.com → Settings → Developer settings → GitHub Apps → New GitHub App:
 
-| Field                                          | Value                                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Name                                           | e.g. `Kaarel Dokkr` (its slug goes to `GITHUB_APP_SLUG`)                              |
-| Homepage URL                                   | `https://dokkr.dev`                                                                   |
-| Callback URL                                   | `https://dokkr.dev/api/git/github/setup`                                              |
-| Request user authorization during installation | on                                                                                    |
-| Setup URL                                      | `https://dokkr.dev/api/git/github/setup`, "Redirect on update" on                     |
-| Webhook                                        | active, URL `https://dokkr.dev/api/webhooks/github`, secret = `GITHUB_WEBHOOK_SECRET` |
-| Repository permissions                         | Contents: Read-only. Metadata: Read-only. Commit statuses: Read and write.            |
-| Subscribe to events                            | Push                                                                                  |
-| Where can it be installed                      | Only on this account                                                                  |
+| Field                                          | Value                                                                                        |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Name                                           | e.g. `Kaarel Dokkr` (its slug goes to `GITHUB_APP_SLUG`)                                     |
+| Homepage URL                                   | `https://dokkr.kaarel.dev`                                                                   |
+| Callback URL                                   | `https://dokkr.kaarel.dev/api/git/github/setup`                                              |
+| Request user authorization during installation | on                                                                                           |
+| Setup URL                                      | `https://dokkr.kaarel.dev/api/git/github/setup`, "Redirect on update" on                     |
+| Webhook                                        | active, URL `https://dokkr.kaarel.dev/api/webhooks/github`, secret = `GITHUB_WEBHOOK_SECRET` |
+| Repository permissions                         | Contents: Read-only. Metadata: Read-only. Commit statuses: Read and write.                   |
+| Subscribe to events                            | Push                                                                                         |
+| Where can it be installed                      | Only on this account                                                                         |
 
 Then copy: App ID → `GITHUB_APP_ID`, Client ID → `GITHUB_APP_CLIENT_ID`, a new client secret →
 `GITHUB_APP_CLIENT_SECRET`, a new private key → `GITHUB_APP_PRIVATE_KEY` (one line, `\n` for line breaks, in

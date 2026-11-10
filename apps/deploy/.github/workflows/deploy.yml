@@ -1,4 +1,4 @@
-name: Deploy dokkr.dev
+name: Deploy dokkr.kaarel.dev
 
 on:
   push:
