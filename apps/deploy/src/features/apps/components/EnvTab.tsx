@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { envKeySchema, envValueSchema } from "~/features/apps/apps";
+import { EnvPasteCard } from "~/features/apps/components/EnvPasteCard";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
@@ -112,42 +113,45 @@ export function EnvTab({ app }: { app: AppDetailData }) {
         )}
       </Card>
 
-      <Card title={replacing ? `Replace ${normalizedKey}` : "Add a variable"}>
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            save();
-          }}
-        >
-          <Field label="Name" error={showErrors ? keyError : undefined}>
-            <Input
-              mono
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="DATABASE_URL"
-              value={key}
-              onChange={(event) => setKey(event.target.value)}
-            />
-          </Field>
-          <Field
-            label="Value"
-            hint="Hidden as you type. One line only: line breaks are not allowed."
-            error={showErrors ? valueError : undefined}
+      <div className="flex flex-col gap-4">
+        <Card title={replacing ? `Replace ${normalizedKey}` : "Add a variable"}>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              save();
+            }}
           >
-            <Input
-              mono
-              type="password"
-              autoComplete="new-password"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-            />
-          </Field>
-          <Button type="submit" variant="primary" loading={setEnv.isPending}>
-            {replacing ? "Replace value" : "Add variable"}
-          </Button>
-        </form>
-      </Card>
+            <Field label="Name" error={showErrors ? keyError : undefined}>
+              <Input
+                mono
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="DATABASE_URL"
+                value={key}
+                onChange={(event) => setKey(event.target.value)}
+              />
+            </Field>
+            <Field
+              label="Value"
+              hint="Hidden as you type. One line only: line breaks are not allowed."
+              error={showErrors ? valueError : undefined}
+            >
+              <Input
+                mono
+                type="password"
+                autoComplete="new-password"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+              />
+            </Field>
+            <Button type="submit" variant="primary" loading={setEnv.isPending}>
+              {replacing ? "Replace value" : "Add variable"}
+            </Button>
+          </form>
+        </Card>
+        <EnvPasteCard appId={app.id} />
+      </div>
       <PlanConfirmDialog change={unset} confirmLabel="Remove variable" />
     </div>
   );
