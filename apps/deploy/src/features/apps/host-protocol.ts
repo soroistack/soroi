@@ -23,6 +23,8 @@ export const appRuntimeSchema = z.object({
   memoryMb: z.int().min(64).max(65_536),
   cpus: z.number().min(0.1).max(64),
   healthCheckPath: z.string().startsWith("/").max(255).default("/"),
+  // Mounts the app's Docker volume here. Null or missing: no persistent folder.
+  dataPath: z.string().startsWith("/").max(255).nullish(),
 });
 export type AppRuntime = z.infer<typeof appRuntimeSchema>;
 

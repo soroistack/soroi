@@ -1,0 +1,1 @@
+ALTER TABLE "app" ADD COLUMN "data_path" text;

@@ -58,6 +58,19 @@ export function limitArgs(app: AppRuntime) {
   ];
 }
 
+// One Docker volume per app, named after its slug. During a deploy the old and new containers share it.
+export function dataVolumeName(slug: string) {
+  return `orbit-data-${slug}`;
+}
+
+export function dataArgs(app: AppRuntime) {
+  if (!app.dataPath) return [];
+  return [
+    "--mount",
+    `type=volume,source=${dataVolumeName(app.slug)},target=${app.dataPath}`,
+  ];
+}
+
 export function labelArgs(slug: string, deploymentId: string) {
   return [
     "--label",
@@ -96,6 +109,7 @@ export async function startContainer(
           "--restart",
           "unless-stopped",
           ...limitArgs(input.app),
+          ...dataArgs(input.app),
           "--env-file",
           envFile,
           ...labelArgs(input.app.slug, input.deploymentId),
@@ -136,6 +150,7 @@ export async function runRelease(
             "--network",
             DOCKER_NETWORK,
             ...limitArgs(input.app),
+            ...dataArgs(input.app),
             "--env-file",
             envFile,
             ...labelArgs(input.app.slug, input.deploymentId),

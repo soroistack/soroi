@@ -1,3 +1,4 @@
+import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import { describe, expect, it } from "vitest";
 import {
   adviceView,
@@ -29,6 +30,11 @@ import {
   toProjectInput,
   validateNewApp,
 } from "~/features/apps/components/new-app-form";
+import {
+  settingsFormOf,
+  settingsPatch,
+  validateSettings,
+} from "~/features/apps/components/settings-form";
 
 describe("deploy log buffer", () => {
   it("appends chunks in order and ignores ones it already has", () => {
@@ -334,5 +340,58 @@ describe("new app form", () => {
         port: 3000,
       },
     });
+  });
+});
+
+describe("persistent folder setting", () => {
+  const app = {
+    git: null,
+    settings: {
+      port: 3000,
+      healthCheckPath: "/",
+      memoryMb: 512,
+      cpus: 0.5,
+      releaseCommand: null,
+      dataPath: null,
+      build: {
+        mode: "auto",
+        rootDirectory: ".",
+        dockerfilePath: "Dockerfile",
+        buildCommand: null,
+        startCommand: null,
+      },
+    },
+  } as unknown as AppDetailData;
+
+  it("accepts a folder and refuses / and paths that climb out", () => {
+    const state = settingsFormOf(app);
+    expect(validateSettings({ ...state, dataPath: "/app/data" })).toEqual({});
+    expect(validateSettings({ ...state, dataPath: "" })).toEqual({});
+    expect(
+      validateSettings({ ...state, dataPath: "/" }).dataPath,
+    ).toBeDefined();
+    expect(
+      validateSettings({ ...state, dataPath: "/app/../etc" }).dataPath,
+    ).toBeDefined();
+    expect(
+      validateSettings({ ...state, dataPath: "app/data" }).dataPath,
+    ).toBeDefined();
+  });
+
+  it("sends only the changed folder, and null to remove it", () => {
+    const state = settingsFormOf(app);
+    expect(settingsPatch(app, { ...state, dataPath: " /app/data " })).toEqual({
+      dataPath: "/app/data",
+    });
+    const withFolder = {
+      ...app,
+      settings: { ...app.settings, dataPath: "/app/data" },
+    } as AppDetailData;
+    expect(
+      settingsPatch(withFolder, {
+        ...settingsFormOf(withFolder),
+        dataPath: "",
+      }),
+    ).toEqual({ dataPath: null });
   });
 });

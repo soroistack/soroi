@@ -65,6 +65,7 @@ function runtimeOf(app: AppRow): AppRuntime {
     memoryMb: app.memoryMb,
     cpus: app.cpus,
     healthCheckPath: app.healthCheckPath,
+    dataPath: app.dataPath,
   };
 }
 

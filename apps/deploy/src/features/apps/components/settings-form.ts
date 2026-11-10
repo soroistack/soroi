@@ -1,6 +1,6 @@
 import type { z } from "zod/v4";
-import type { updateAppSettingsInput } from "~/features/apps/apps";
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
+import { updateAppSettingsInput } from "~/features/apps/apps";
 
 export const BUILD_MODES = ["auto", "dockerfile", "railpack"] as const;
 export type BuildMode = (typeof BUILD_MODES)[number];
@@ -16,6 +16,7 @@ export interface SettingsFormState {
   port: string;
   healthCheckPath: string;
   releaseCommand: string;
+  dataPath: string;
   memoryMb: string;
   cpus: string;
 }
@@ -32,13 +33,17 @@ export function settingsFormOf(app: AppDetailData): SettingsFormState {
     port: String(app.settings.port),
     healthCheckPath: app.settings.healthCheckPath,
     releaseCommand: app.settings.releaseCommand ?? "",
+    dataPath: app.settings.dataPath ?? "",
     memoryMb: String(app.settings.memoryMb),
     cpus: String(app.settings.cpus),
   };
 }
 
 export type SettingsErrors = Partial<
-  Record<"port" | "memoryMb" | "cpus" | "healthCheckPath" | "branch", string>
+  Record<
+    "port" | "memoryMb" | "cpus" | "healthCheckPath" | "branch" | "dataPath",
+    string
+  >
 >;
 
 export function validateSettings(state: SettingsFormState): SettingsErrors {
@@ -57,6 +62,14 @@ export function validateSettings(state: SettingsFormState): SettingsErrors {
   }
   if (!state.healthCheckPath.startsWith("/")) {
     errors.healthCheckPath = 'Start the path with "/".';
+  }
+  const dataPath = state.dataPath.trim();
+  if (dataPath !== "") {
+    const parsed = updateAppSettingsInput.shape.dataPath.safeParse(dataPath);
+    if (!parsed.success) {
+      errors.dataPath =
+        parsed.error.issues[0]?.message ?? "Use a path like /app/data.";
+    }
   }
   if (state.branch !== "" && /\s/.test(state.branch)) {
     errors.branch = "A branch name has no spaces.";
@@ -85,6 +98,7 @@ export function settingsPatch(
   if (changed("releaseCommand")) {
     patch.releaseCommand = state.releaseCommand.trim() || null;
   }
+  if (changed("dataPath")) patch.dataPath = state.dataPath.trim() || null;
   const build: NonNullable<typeof patch.build> = {};
   if (changed("mode")) build.mode = state.mode;
   if (changed("rootDirectory")) {

@@ -125,6 +125,27 @@ function state(files: Map<string, string>) {
 }
 
 describe("deployApp from git", () => {
+  it("mounts the app's data volume in the release and app containers", async () => {
+    const host = dockerHost();
+    await deployApp(
+      host.runtime,
+      deployCommand({
+        app: { ...APP, dataPath: "/app/data" },
+        releaseCommand: "npm run migrate",
+      }),
+    );
+    const mount = "--mount type=volume,source=orbit-data-web,target=/app/data";
+    const runs = host.lines().filter((line) => line.startsWith("docker run "));
+    expect(runs).toHaveLength(2);
+    for (const line of runs) expect(line).toContain(mount);
+  });
+
+  it("mounts nothing without a data path", async () => {
+    const host = dockerHost();
+    await deployApp(host.runtime, deployCommand());
+    expect(host.lines().join("\n")).not.toContain("--mount");
+  });
+
   it("clones, builds, releases, starts, checks health, switches Caddy and retires the old container", async () => {
     const host = dockerHost();
     const output = await deployApp(

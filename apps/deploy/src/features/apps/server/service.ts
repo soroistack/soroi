@@ -343,6 +343,7 @@ export async function getAppDetail(
       memoryMb: app.memoryMb,
       cpus: app.cpus,
       releaseCommand: app.releaseCommand,
+      dataPath: app.dataPath,
       build: app.build,
     },
     git: app.gitConnectionId

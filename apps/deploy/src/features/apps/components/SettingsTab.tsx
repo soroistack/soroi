@@ -198,6 +198,18 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             onChange={(event) => set({ releaseCommand: event.target.value })}
           />
         </Field>
+        <Field
+          label="Persistent folder"
+          hint="Files here survive deploys and restarts, e.g. /app/data for an app that writes data/board.json. Empty for none."
+          error={shown.dataPath}
+        >
+          <Input
+            mono
+            placeholder="/app/data"
+            value={state.dataPath}
+            onChange={(event) => set({ dataPath: event.target.value })}
+          />
+        </Field>
       </Card>
 
       <Card

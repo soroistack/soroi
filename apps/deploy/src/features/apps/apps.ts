@@ -146,6 +146,21 @@ const runtimeFields = {
     .describe(
       "Runs once in the new version before traffic moves, e.g. database migrations. Null for none.",
     ),
+  dataPath: z
+    .string()
+    .trim()
+    .max(255)
+    .regex(
+      /^\/[\w./-]*$/,
+      "Use an absolute path inside the container, e.g. /app/data.",
+    )
+    .refine((path) => path !== "/" && !path.split("/").includes(".."), {
+      message: "Use a folder below /, e.g. /app/data.",
+    })
+    .nullable()
+    .describe(
+      "Folder inside the container whose files survive deploys and restarts, e.g. /app/data. Null for none.",
+    ),
   build: buildSettingsSchema
     .partial()
     .describe(
@@ -184,6 +199,7 @@ export const createAppInput = z.object({
   memoryMb: runtimeFields.memoryMb.default(DEFAULT_APP_MEMORY_MB),
   cpus: runtimeFields.cpus.default(DEFAULT_APP_CPUS),
   releaseCommand: runtimeFields.releaseCommand.default(null),
+  dataPath: runtimeFields.dataPath.default(null),
   build: runtimeFields.build.default({}),
   deployNow: z
     .boolean()
@@ -207,6 +223,7 @@ export const updateAppSettingsInput = z.object({
   memoryMb: runtimeFields.memoryMb.optional(),
   cpus: runtimeFields.cpus.optional(),
   releaseCommand: runtimeFields.releaseCommand.optional(),
+  dataPath: runtimeFields.dataPath.optional(),
   build: runtimeFields.build.optional(),
 });
 

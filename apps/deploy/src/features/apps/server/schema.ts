@@ -147,6 +147,8 @@ export const App = pgTable(
     memoryMb: t.integer().notNull(),
     cpus: t.doublePrecision().notNull(),
     releaseCommand: t.text(),
+    // Container path that keeps its files across deploys (a Docker volume per app). Null for none.
+    dataPath: t.text(),
     status: t.text({ enum: APP_STATUSES }).notNull().default("new"),
     currentDeploymentId: t
       .uuid()

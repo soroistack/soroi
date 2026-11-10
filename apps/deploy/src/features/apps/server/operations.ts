@@ -289,6 +289,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           memoryMb: input.memoryMb,
           cpus: input.cpus,
           releaseCommand: input.releaseCommand,
+          dataPath: input.dataPath,
         })
         .returning();
       if (!app) throw new Error("App insert returned no row.");
@@ -370,7 +371,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const updateSettings = defineOperation({
     name: "app.update_settings",
     description:
-      "Changes an app's branch, port, health check path, memory and CPU limits, release command or build settings. Free. Takes effect with the next deploy; call deploy_app to apply it now.",
+      "Changes an app's branch, port, health check path, memory and CPU limits, release command, persistent folder or build settings. Free. Takes effect with the next deploy; call deploy_app to apply it now.",
     input: updateAppSettingsInput,
     plan: async ({ db, workspace }, input) => {
       const app = await ownedApp(db, workspace.id, input.appId);
@@ -407,6 +408,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           ...(input.releaseCommand !== undefined
             ? { releaseCommand: input.releaseCommand }
             : {}),
+          ...(input.dataPath !== undefined ? { dataPath: input.dataPath } : {}),
           ...(build ? { build } : {}),
         })
         .where(eq(App.id, app.id));
@@ -1137,6 +1139,7 @@ function settingChanges(
   change("the memory limit (MB)", app.memoryMb, input.memoryMb);
   change("the CPU limit", app.cpus, input.cpus);
   change("the release command", app.releaseCommand, input.releaseCommand);
+  change("the persistent folder", app.dataPath, input.dataPath);
   if (input.build) {
     for (const [key, value] of Object.entries(input.build)) {
       change(`build ${key}`, app.build[key as keyof typeof app.build], value);
