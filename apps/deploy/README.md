@@ -1,8 +1,15 @@
-# Orbit
+# Dokkr
 
-Mission control for your cloud on Hetzner: servers, volumes, networks, firewalls, IPs, load balancers, DNS, Storage Boxes and managed Postgres in one console. Orbit is also a remote MCP server for AI agents. Production: https://orbit.kaarel.dev
+Deploy your apps to your own Hetzner server: push to GitHub and it builds, ships with zero downtime and serves
+HTTPS. Many small apps share one server, each can get its own Postgres, and every database is copied each night,
+encrypted, to a locked Object Storage bucket that nobody can delete from for 30 days. One owner, your own
+Hetzner token, no billing. Test install: https://dokkr.kaarel.dev
 
+Go live: [docs/deploy-todo.md](./docs/deploy-todo.md) (copy-paste steps). Background: [docs/mvp.md](./docs/mvp.md).
 Rules for contributors and AI agents: [AGENTS.md](./AGENTS.md). Visual design: [DESIGN.md](./DESIGN.md).
+
+Dokkr started as Orbit, a hosted multi-tenant console. That version is on the `orbit-hosted` branch. Internal
+names (the agent, Docker labels, env names) still say `orbit`.
 
 ## Run locally
 
@@ -16,9 +23,8 @@ pnpm db:migrate
 pnpm dev                    # http://localhost:3010
 ```
 
-Without `RESEND_API_KEY`, emails (sign-up verification, password reset) print to the dev server log.
-
-Production: [docs/deploy.md](./docs/deploy.md) (first launch, secrets, outside services, deploy and rollback).
+Sign-up is off. Make your account with `pnpm owner:set you@example.com "Name"`. Without `RESEND_API_KEY`,
+emails (password reset) print to the dev server log.
 
 ## Scripts
 
