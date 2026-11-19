@@ -67,9 +67,10 @@ export function createFakeEngine(options: {
   clock: Clock;
   actionDurationMs: number;
   seed: boolean;
+  firstId?: number;
 }) {
   const { clock } = options;
-  let lastId = 1000;
+  let lastId = (options.firstId ?? 1001) - 1;
   const actions: FakeAction[] = [];
   const state: FakeState = options.seed ? seedState(clock.now()) : emptyState();
 

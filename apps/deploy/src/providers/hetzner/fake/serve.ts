@@ -3,7 +3,9 @@ import { createFakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 
 // Dev server for the fake API. Run `pnpm hetzner:fake`, then set HETZNER_API_BASE=http://localhost:4010/v1.
 const port = Number(process.argv[2] ?? 4010);
-const fake = createFakeHetzner();
+// The fake forgets its state on restart, but the database keeps mirror rows by Hetzner ID.
+// A new ID range per run stops new resources from taking the IDs of old rows.
+const fake = createFakeHetzner({ firstId: Math.floor(Date.now() / 1000) });
 
 const server = createServer((incoming, outgoing) => {
   const chunks: Buffer[] = [];

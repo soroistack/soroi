@@ -42,6 +42,7 @@ export function createFakeHetzner(
     rateLimit?: number;
     actionDurationMs?: number;
     seed?: boolean;
+    firstId?: number;
     // Path prefix in front of the API paths, such as "/v1".
     basePath?: string;
   } = {},
@@ -53,6 +54,7 @@ export function createFakeHetzner(
     clock,
     actionDurationMs: options.actionDurationMs ?? 5000,
     seed: options.seed ?? true,
+    firstId: options.firstId,
   });
   const injected: Reply[] = [];
   const requests: FakeRequestLog[] = [];
