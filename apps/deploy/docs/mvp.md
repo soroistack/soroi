@@ -39,11 +39,12 @@ set up with (`/etc/orbit/agent.json`), so keep `dokkr.kaarel.dev` in nginx's `se
 | Kept                                                                    | Cut                                                                 |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Home (orbit map, recent deploys), Apps, Servers, Databases, Domains     | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
-| SSH keys, Firewalls (under Advanced), Audit log, Settings               | Sign-up, landing page, MCP and OAuth, AI assistant, superadmin UI   |
+| SSH keys, Firewalls (under Advanced), Audit log, Settings               | Sign-up, MCP and OAuth, AI assistant, superadmin UI                 |
 | GitHub App deploys, env vars, release command, rollbacks, deploy logs   | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
 | Shared Postgres per app server, one database and `DATABASE_URL` per app | Managed database servers, load balancers, certificates, volumes UI, |
 | Persistent folder per app (new)                                         | networks, IPs, placement groups, snapshots, Storage Boxes UI        |
 | Paste a `.env` file into an app (new)                                   |                                                                     |
+| Landing page at `/` for signed-out visitors                             |                                                                     |
 
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.

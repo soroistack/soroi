@@ -16,7 +16,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const signedIn = useMatch({
     from: "/_app",
     shouldThrow: false,
-    select: () => true,
+    select: (match) => match.context.user !== null,
   });
 
   if (bare || !signedIn) return <RouteTransition>{children}</RouteTransition>;

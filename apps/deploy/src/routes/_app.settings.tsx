@@ -18,6 +18,7 @@ export const Route = createFileRoute("/_app/settings")({
 
 function RouteComponent() {
   const { user } = Route.useRouteContext();
+  if (!user) return null;
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:px-8">
