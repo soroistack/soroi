@@ -23,6 +23,7 @@ interface ConfirmDialogProps {
   tone?: "primary" | "danger";
   // The user must type this text before confirming, e.g. the server name.
   confirmText?: string;
+  size?: keyof typeof DIALOG_WIDTHS;
   // The dialog closes when the promise resolves. It stays open if it rejects.
   onConfirm: () => void | Promise<void>;
 }
@@ -38,6 +39,7 @@ export function ConfirmDialog({
   cancelLabel = "Cancel",
   tone = "primary",
   confirmText,
+  size = "sm",
   onConfirm,
 }: ConfirmDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false);
@@ -74,7 +76,7 @@ export function ConfirmDialog({
       {trigger ? <AlertDialog.Trigger render={trigger} /> : null}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className={backdropClasses} />
-        <AlertDialog.Popup className={cn(popupClasses, DIALOG_WIDTHS.sm)}>
+        <AlertDialog.Popup className={cn(popupClasses, DIALOG_WIDTHS[size])}>
           <div className="flex flex-col gap-1.5">
             <AlertDialog.Title className="font-display text-lg font-medium tracking-tight">
               {title}

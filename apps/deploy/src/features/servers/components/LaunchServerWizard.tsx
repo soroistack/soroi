@@ -1,20 +1,13 @@
 import type { LocationCode } from "~/features/locations/locations";
-import type { BootSource } from "~/features/servers/boot-source";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import {
-  DEFAULT_FIREWALL_NAME,
-  MAX_TENANT_FIREWALLS_PER_SERVER,
-} from "~/features/firewalls/firewalls";
+import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
 import { LOCATION_CODES } from "~/features/locations/locations";
 import { networkZoneOf } from "~/features/networks/networks";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
-import { snapshotMismatch } from "~/features/servers/boot-source";
-import { BootSourcePicker } from "~/features/servers/components/BootSourcePicker";
-import { FirewallPicker } from "~/features/servers/components/FirewallPicker";
 import { LaunchSummary } from "~/features/servers/components/LaunchSummary";
 import { LocationPicker } from "~/features/servers/components/LocationPicker";
 import { NetworkOptions } from "~/features/servers/components/NetworkOptions";
@@ -31,6 +24,8 @@ import { Input } from "~/ui/Input";
 import { PageHeader } from "~/ui/PageHeader";
 
 const HOURS_PER_MONTH = 730;
+// Only x86 Ubuntu becomes an app server, so the wizard offers no other boot source for now.
+const DEFAULT_IMAGE = "ubuntu-24.04";
 
 function isLocationCode(code: string): code is LocationCode {
   return LOCATION_CODES.some((entry) => entry === code);
@@ -64,13 +59,9 @@ export function LaunchServerWizard() {
   const [serverType, setServerType] = useState<string | null>(
     orderableIn(firstLocation?.code ?? "")[0]?.name ?? null,
   );
-  const [image, setImage] = useState<string | null>(
-    options.images
-      .flatMap((group) => group.versions)
-      .find((version) => version.name.startsWith("ubuntu"))?.name ?? null,
-  );
-  const [bootKind, setBootKind] = useState<BootSource["kind"]>("image");
-  const [snapshotId, setSnapshotId] = useState<string | null>(null);
+  const ubuntuVersions = options.images
+    .flatMap((group) => group.versions)
+    .filter((version) => version.name.startsWith("ubuntu-"));
   const [sshKeyIds, setSshKeyIds] = useState<string[]>(
     sshKeys.slice(0, 1).map((key) => key.id),
   );
@@ -80,8 +71,6 @@ export function LaunchServerWizard() {
     backups: false,
   });
   const [privateNetworkId, setPrivateNetworkId] = useState<string | null>(null);
-  // Empty means the workspace's "default" firewall.
-  const [firewallIds, setFirewallIds] = useState<string[]>([]);
   const [volumeIds, setVolumeIds] = useState<string[]>([]);
   const [placementGroupId, setPlacementGroupId] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
@@ -91,16 +80,11 @@ export function LaunchServerWizard() {
   const city =
     options.locations.find((entry) => entry.code === location)?.city ??
     location;
-  const imageGroup = options.images.find((group) =>
-    group.versions.some((version) => version.name === image),
+  const bootable = ubuntuVersions.filter((version) =>
+    version.architectures.includes(architecture),
   );
-  const imageVersion = imageGroup?.versions.find(
-    (version) => version.name === image,
-  );
-  const snapshot =
-    bootKind === "snapshot"
-      ? options.snapshots.find((entry) => entry.id === snapshotId)
-      : undefined;
+  const imageVersion =
+    bootable.find((version) => version.name === DEFAULT_IMAGE) ?? bootable[0];
   const zone = networkZoneOf(location);
   const zoneNetworks = options.networks.filter(
     (entry) => zone !== null && entry.zones.includes(zone),
@@ -111,9 +95,6 @@ export function LaunchServerWizard() {
   const privateNetwork = zoneNetworks.find(
     (entry) => entry.id === privateNetworkId,
   );
-  const pickedFirewalls = options.firewalls.filter((entry) =>
-    firewallIds.includes(entry.id),
-  );
   const pickedVolumes = localVolumes.filter((entry) =>
     volumeIds.includes(entry.id),
   );
@@ -121,8 +102,7 @@ export function LaunchServerWizard() {
     (entry) => entry.id === placementGroupId,
   );
   const suggestedName = [
-    (bootKind === "snapshot" ? snapshot?.osFlavor : imageGroup?.flavor) ??
-      "server",
+    "ubuntu",
     type ? `${type.memoryGb}gb` : null,
     location,
     "1",
@@ -173,8 +153,8 @@ export function LaunchServerWizard() {
     ? "Pick a location."
     : !type || !price || !type.availableIn.includes(location)
       ? `Pick a server type that is available in ${city}.`
-      : bootBlocker()
-        ? bootBlocker()
+      : !imageVersion
+        ? `Hetzner offers no Ubuntu image for ${type.name.toUpperCase()}.`
         : sshKeyIds.length === 0
           ? "Add or pick an SSH key."
           : !network.publicIpv4 && !network.publicIpv6 && !privateNetwork
@@ -182,16 +162,6 @@ export function LaunchServerWizard() {
             : !nameCheck.success
               ? (nameCheck.error.issues[0]?.message ?? "Check the name.")
               : null;
-
-  function bootBlocker() {
-    if (bootKind === "image") {
-      return !image || !imageVersion?.architectures.includes(architecture)
-        ? "Pick an operating system."
-        : null;
-    }
-    if (!snapshot) return "Pick a snapshot to boot from.";
-    return snapshotMismatch(snapshot, architecture, type?.diskGb ?? null);
-  }
 
   const flow = usePlannedChange(trpc.servers, {
     onExecuted: ({ plan, result }) => {
@@ -231,50 +201,30 @@ export function LaunchServerWizard() {
     }
   }
 
-  function changeType(next: string) {
-    setServerType(next);
-    const nextArch = options.serverTypes.find(
-      (entry) => entry.name === next,
-    )?.architecture;
-    if (nextArch && !imageVersion?.architectures.includes(nextArch)) {
-      const fallback = imageGroup?.versions.find((version) =>
-        version.architectures.includes(nextArch),
-      );
-      setImage(fallback?.name ?? null);
-    }
-  }
-
-  function changeBoot(next: BootSource) {
-    setBootKind(next.kind);
-    if (next.kind === "image") setImage(next.image);
-    else setSnapshotId(next.snapshotId);
-  }
-
   function launch() {
-    if (blocker !== null || !type || !isLocationCode(location)) return;
-    const boot =
-      bootKind === "snapshot" && snapshot
-        ? { snapshotId: snapshot.id }
-        : image
-          ? { image }
-          : null;
-    if (!boot) return;
+    if (
+      blocker !== null ||
+      !type ||
+      !imageVersion ||
+      !isLocationCode(location)
+    ) {
+      return;
+    }
     void flow.start({
       operation: "server.create",
       input: {
         name: serverName,
         location,
         serverType: type.name,
-        ...boot,
+        image: imageVersion.name,
         sshKeyIds,
         ...network,
         networkId: privateNetwork?.id,
-        firewallIds: pickedFirewalls.map((entry) => entry.id),
+        firewallIds: [],
         volumeIds: pickedVolumes.map((entry) => entry.id),
         placementGroupId: placementGroup?.id,
         // Every x86 Ubuntu server gets Docker, Caddy and the Dokkr agent, so apps can run on it.
-        appServer:
-          architecture === "x86" && boot.image?.startsWith("ubuntu-") === true,
+        appServer: architecture === "x86",
       },
     });
   }
@@ -283,7 +233,7 @@ export function LaunchServerWizard() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Launch server"
-        description="Pick where it runs and how big it is. Keep Ubuntu: Dokkr then sets it up for apps with Docker, HTTPS and its agent. You see the plan and Hetzner's price before anything starts."
+        description="Pick where it runs and how big it is. Dokkr installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and Hetzner's price before anything starts."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
@@ -304,40 +254,18 @@ export function LaunchServerWizard() {
               location={location}
               city={city}
               value={serverType}
-              onChange={changeType}
+              onChange={setServerType}
             />
           </WizardStep>
           <WizardStep
             step={3}
-            title="Boot from"
-            description={
-              architecture === "arm" ? "Showing images for Arm64." : undefined
-            }
-            aside={bootKind === "snapshot" ? snapshot?.name : image}
-          >
-            <BootSourcePicker
-              images={options.images}
-              snapshots={options.snapshots}
-              architecture={architecture}
-              diskGb={type?.diskGb ?? null}
-              value={
-                bootKind === "image"
-                  ? { kind: "image", image }
-                  : { kind: "snapshot", snapshotId }
-              }
-              image={image}
-              onChange={changeBoot}
-            />
-          </WizardStep>
-          <WizardStep
-            step={4}
             title="SSH keys"
             description="These keys can log in as root."
             aside={`${sshKeyIds.length} selected`}
           >
             <SshKeyPicker value={sshKeyIds} onChange={setSshKeyIds} />
           </WizardStep>
-          <WizardStep step={5} title="Networking and backups">
+          <WizardStep step={4} title="Networking and backups">
             <NetworkOptions
               value={network}
               backupPercent={options.backupPercent}
@@ -350,7 +278,7 @@ export function LaunchServerWizard() {
             />
           </WizardStep>
           <WizardStep
-            step={6}
+            step={5}
             title="Private network"
             description={`Servers in ${zone ?? "the same zone"} talk over it without public traffic.`}
             aside={privateNetwork?.name}
@@ -363,24 +291,7 @@ export function LaunchServerWizard() {
             />
           </WizardStep>
           <WizardStep
-            step={7}
-            title="Firewalls"
-            description={`Inbound traffic is blocked unless a firewall allows it. Pick up to ${MAX_TENANT_FIREWALLS_PER_SERVER}.`}
-            aside={
-              pickedFirewalls.length === 0
-                ? DEFAULT_FIREWALL_NAME
-                : `${pickedFirewalls.length} selected`
-            }
-          >
-            <FirewallPicker
-              firewalls={options.firewalls}
-              value={firewallIds}
-              max={MAX_TENANT_FIREWALLS_PER_SERVER}
-              onChange={setFirewallIds}
-            />
-          </WizardStep>
-          <WizardStep
-            step={8}
+            step={6}
             title="Volumes and placement"
             description="Attach free volumes from this location. A spread placement group keeps servers on different hosts."
             aside={
@@ -402,7 +313,7 @@ export function LaunchServerWizard() {
             />
           </WizardStep>
           <WizardStep
-            step={9}
+            step={7}
             title="Name"
             description="Also the hostname. Lowercase letters, digits and hyphens."
           >
@@ -434,10 +345,7 @@ export function LaunchServerWizard() {
               },
               {
                 label: "Boot",
-                value:
-                  bootKind === "snapshot"
-                    ? (snapshot?.name ?? "—")
-                    : (imageVersion?.description ?? "—"),
+                value: imageVersion?.description ?? "—",
               },
               ...(privateNetwork
                 ? [{ label: "Network", value: privateNetwork.name }]
@@ -445,8 +353,8 @@ export function LaunchServerWizard() {
               {
                 label: "Firewalls",
                 value:
-                  pickedFirewalls.length > 0
-                    ? pickedFirewalls.map((entry) => entry.name).join(", ")
+                  architecture === "x86"
+                    ? `${DEFAULT_FIREWALL_NAME}, web`
                     : DEFAULT_FIREWALL_NAME,
               },
               ...(pickedVolumes.length > 0
@@ -475,7 +383,7 @@ export function LaunchServerWizard() {
           />
         </div>
       </div>
-      <PlanConfirmDialog change={flow} confirmLabel="Launch server" />
+      <PlanConfirmDialog change={flow} confirmLabel="Launch server" size="lg" />
     </div>
   );
 }
