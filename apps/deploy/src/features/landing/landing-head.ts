@@ -1,15 +1,15 @@
 import { getBaseUrl } from "~/platform/base-url";
 
-export const LANDING_TITLE = "Dokkr: your apps on your own Hetzner server";
+export const LANDING_TITLE = "Dokkr: your apps on your own server";
 export const LANDING_DESCRIPTION =
-  "Push to GitHub and Dokkr builds, ships with zero downtime and serves HTTPS on your own Hetzner server. Many apps share one server, each with its own Postgres and locked nightly backups.";
+  "Push to GitHub and Dokkr builds, ships with zero downtime and serves HTTPS on your own server. Many apps share one server, each with its own Postgres and locked nightly backups.";
 
 // Head tags for the public landing page. Social previews need absolute URLs.
 export function landingHead() {
   const base = getBaseUrl();
   const image = `${base}/og.png`;
   const imageAlt =
-    "Dokkr: many small apps on one Hetzner server, deployed from GitHub.";
+    "Dokkr: many small apps on one server, deployed from GitHub.";
   return {
     meta: [
       { title: LANDING_TITLE },

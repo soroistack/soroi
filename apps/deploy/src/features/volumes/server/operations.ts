@@ -150,7 +150,7 @@ async function finishActions(
     }
     if (done.status === "error") {
       throw new Error(
-        `Hetzner ${action.command} failed: ${done.error?.message ?? "unknown error"}`,
+        `Volume ${action.command} failed: ${done.error?.message ?? "unknown error"}`,
       );
     }
   }

@@ -76,7 +76,7 @@ export function ResizeServerDialog({
           )
         }
         title={`Resize "${server.name}"`}
-        description="Hetzner changes the type only while the server is off. Your data stays."
+        description="The type changes only while the server is off. Your data stays."
       >
         {!off ? (
           <div className="flex flex-col gap-4">

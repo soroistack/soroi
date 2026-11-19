@@ -9,7 +9,7 @@ export function Sidebar() {
       </div>
       <SidebarNav layoutId="sidebar" />
       <p className="text-fg-subtle mt-auto px-3 font-mono text-[0.6875rem]">
-        Mission control for Hetzner
+        Your apps, your server
       </p>
     </aside>
   );

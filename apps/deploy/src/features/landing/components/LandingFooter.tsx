@@ -11,9 +11,6 @@ export function LandingFooter() {
         <div className="flex flex-col gap-3">
           <Wordmark />
           <p className="text-fg-muted text-sm">Your apps on your own server.</p>
-          <p className="text-fg-subtle text-xs">
-            Runs on Hetzner Cloud. Not affiliated with Hetzner.
-          </p>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3">
           <Link to="/sign-in" className={linkClass}>

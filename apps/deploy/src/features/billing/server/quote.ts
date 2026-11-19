@@ -47,7 +47,7 @@ function cityOf(location: string) {
 }
 
 function missingPrice(what: string): never {
-  throw new Error(`Hetzner has no price for ${what}.`);
+  throw new Error(`There is no price for ${what}.`);
 }
 
 function line(

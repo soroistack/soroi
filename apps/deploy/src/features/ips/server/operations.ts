@@ -235,7 +235,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
     }
     mustBeOff(
       server,
-      "Hetzner assigns primary IPs only to servers that are off.",
+      "A primary IP can be assigned only to a server that is off.",
     );
     return { ip, server };
   }
@@ -255,7 +255,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
     if (!server) throw refuse(`${label(ip)} is not assigned to a server.`);
     mustBeOff(
       server,
-      "Hetzner unassigns primary IPs only from servers that are off.",
+      "A primary IP can be unassigned only from a server that is off.",
     );
     return { ip, server };
   }
@@ -451,7 +451,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
     if (server)
       mustBeOff(
         server,
-        "Hetzner deletes an assigned primary IP only while its server is off.",
+        "An assigned primary IP can be deleted only while its server is off.",
       );
     return { ip, server };
   }

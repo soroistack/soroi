@@ -27,7 +27,7 @@ export function SignUpPanel({ methods, redirect }: SignUpPanelProps) {
   return (
     <AuthPanel
       title="Create your account"
-      description="Launch servers and databases on Hetzner from one console."
+      description="Launch servers and databases from one console."
       footer={
         <p>
           Already have an account?{" "}

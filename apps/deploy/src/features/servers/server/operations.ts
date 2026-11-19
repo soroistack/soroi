@@ -776,7 +776,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     if (server.status !== "off") {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
-        message: `Shut down "${row.name}" first. Hetzner changes the server type only while the server is off.`,
+        message: `Shut down "${row.name}" first. The server type changes only while the server is off.`,
       });
     }
     const catalog = await (deps.catalog ?? defaultServerCatalog).get(
@@ -877,7 +877,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
 
   const rename = defineOperation({
     name: "server.rename",
-    description: "Renames a server in Dokkr and Hetzner. Free.",
+    description: "Renames a server. Free.",
     input: renameServerInput,
     plan: async ({ db, workspace }, input) => {
       const server = await requireServer(db, workspace.id, input.id);
@@ -921,7 +921,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
   const enableBackups = defineOperation({
     name: "server.enable_backups",
     description:
-      "Turns on daily backups for a server. Hetzner keeps the last 7. Paid: a percentage of the server price, shown in the plan.",
+      "Turns on daily backups for a server. The last 7 are kept. Paid: a percentage of the server price, shown in the plan.",
     input: serverIdInput,
     plan: async ({ db, workspace }, input) => {
       const server = await requireServer(db, workspace.id, input.id);
@@ -935,7 +935,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       return {
         summary: `Turn on backups for "${server.name}"`,
         effects: [
-          `Turn on daily backups for "${server.name}". Hetzner keeps the last 7.`,
+          `Turn on daily backups for "${server.name}". The last 7 are kept.`,
           `Costs ${perMonth(line.monthlyCents)}`,
         ],
         destructive: false,
@@ -972,7 +972,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         summary: `Turn off backups for "${server.name}"`,
         effects: [
           `Turn off backups for "${server.name}"`,
-          "Hetzner deletes every existing backup of this server. They cannot be restored.",
+          "Every existing backup of this server is deleted. They cannot be restored.",
         ],
         destructive: true,
         paid: false,

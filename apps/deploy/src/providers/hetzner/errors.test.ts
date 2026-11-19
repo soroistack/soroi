@@ -83,7 +83,7 @@ describe("error mapping", () => {
     expect(isHetznerError(error)).toBe(true);
     expect(isHetznerError(new Error("other"))).toBe(false);
     expect(error.message).toBe(
-      "Hetzner API request failed on GET /servers: socket hang up",
+      "Cloud API request failed on GET /servers: socket hang up",
     );
   });
 

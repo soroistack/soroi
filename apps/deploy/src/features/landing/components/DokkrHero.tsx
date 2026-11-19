@@ -18,7 +18,7 @@ export function DokkrHero() {
     >
       <HeroOrbits />
       <span className="border-line bg-raised/40 rounded-chip text-fg-muted w-fit border px-2.5 py-1 font-mono text-xs">
-        for Hetzner Cloud
+        one server, many apps
       </span>
       <h1
         id="hero-heading"
@@ -28,8 +28,7 @@ export function DokkrHero() {
       </h1>
       <p className="text-fg-muted max-w-[52ch] text-lg sm:text-xl">
         Push to GitHub. Dokkr builds it, ships it with zero downtime and serves
-        it over HTTPS, on a Hetzner server you own. Many small apps share one
-        box. Hetzner bills you directly.
+        it over HTTPS, on your own server. Many small apps share one box.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Link

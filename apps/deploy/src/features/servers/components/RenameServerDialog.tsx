@@ -44,7 +44,7 @@ export function RenameServerDialog({ server }: { server: ServerDetailData }) {
         </Button>
       }
       title="Rename server"
-      description="The name is also the server's hostname in Hetzner. The OS hostname stays as it is."
+      description="The OS hostname on the server stays as it is."
     >
       <form
         noValidate

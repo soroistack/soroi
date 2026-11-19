@@ -154,7 +154,7 @@ export function LaunchServerWizard() {
     : !type || !price || !type.availableIn.includes(location)
       ? `Pick a server type that is available in ${city}.`
       : !imageVersion
-        ? `Hetzner offers no Ubuntu image for ${type.name.toUpperCase()}.`
+        ? `No Ubuntu image is available for ${type.name.toUpperCase()}.`
         : sshKeyIds.length === 0
           ? "Add or pick an SSH key."
           : !network.publicIpv4 && !network.publicIpv6 && !privateNetwork
@@ -233,7 +233,7 @@ export function LaunchServerWizard() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Launch server"
-        description="Pick where it runs and how big it is. Dokkr installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and Hetzner's price before anything starts."
+        description="Pick where it runs and how big it is. Dokkr installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and the monthly price before anything starts."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">

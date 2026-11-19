@@ -116,7 +116,7 @@ Reduced motion: `<MotionConfig reducedMotion="user">` wraps the app, and CSS tur
 
 ## Copy
 
-Short, plain, active. The theme shows in a few words, not in every label: "3 servers in orbit", "Launch server", "Lost in space". Errors say what failed and how to fix it. Buttons name the result ("Delete server", not "Confirm"). Use "for Hetzner" only in descriptive copy; never "Hetzner" in the product name.
+Short, plain, active. The theme shows in a few words, not in every label: "3 servers in orbit", "Launch server", "Lost in space". Errors say what failed and how to fix it. Buttons name the result ("Delete server", not "Confirm"). Never write "Hetzner" in user-facing text.
 
 ## Layout
 

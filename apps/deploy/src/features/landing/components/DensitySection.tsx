@@ -28,7 +28,7 @@ export function DensitySection() {
             <span className="text-fg font-mono">
               {formatCents(EXAMPLE_PRICES.smallServerCents)}/mo
             </span>
-            , excluding VAT. Hetzner bills you.
+            , excluding VAT.
           </p>
         </div>
       </Reveal>

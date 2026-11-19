@@ -48,7 +48,7 @@ export const Route = createRootRouteWithContext<{
       { title: "Dokkr" },
       {
         name: "description",
-        content: "Mission control for your cloud on Hetzner.",
+        content: "Your apps on your own server.",
       },
     ],
   }),

@@ -38,7 +38,7 @@ export const accessSchema = z.object({
     .boolean()
     .default(false)
     .describe(
-      "Allow connections from outside Hetzner's network. Off means only servers in the cloud can connect.",
+      "Allow connections from outside the data center network. Off means only servers in the cloud can connect.",
     ),
 });
 

@@ -3,9 +3,9 @@ import { SectionIntro } from "~/features/landing/components/SectionIntro";
 
 const QUESTIONS = [
   {
-    question: "Do I need a Hetzner account?",
+    question: "Where do my servers run?",
     answer:
-      "Yes. Dokkr works with an API token from your own Hetzner project. The servers are yours, Hetzner bills you directly, and Dokkr adds nothing to the price.",
+      "In data centers in Germany, Finland, the US and Singapore. You pick the location and the size when you launch a server, and you see the monthly price before it starts.",
   },
   {
     question: "What can I deploy?",
@@ -30,7 +30,7 @@ const QUESTIONS = [
   {
     question: "How do backups work?",
     answer:
-      "Every night Dokkr dumps each app database, encrypts it and uploads it to an Object Storage bucket with Object Lock. For 30 days nobody can delete or change a copy, not even with your own keys. You can also turn on Hetzner's daily server backups for each server.",
+      "Every night Dokkr dumps each app database, encrypts it and uploads it to an Object Storage bucket with Object Lock. For 30 days nobody can delete or change a copy, not even with your own keys. You can also turn on daily backups of the whole server.",
   },
 ] as const;
 

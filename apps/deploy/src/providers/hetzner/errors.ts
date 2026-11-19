@@ -106,11 +106,11 @@ function describeFailure(failure: HetznerFailure) {
   const where = `${failure.method.toUpperCase()} ${failure.path}`;
   switch (failure.kind) {
     case "api":
-      return `Hetzner API ${failure.status} ${failure.hetznerCode} on ${where}: ${failure.message}`;
+      return `Cloud API ${failure.status} ${failure.hetznerCode} on ${where}: ${failure.message}`;
     case "network":
-      return `Hetzner API request failed on ${where}: ${failure.message}`;
+      return `Cloud API request failed on ${where}: ${failure.message}`;
     case "invalid_response":
-      return `Hetzner API returned an unreadable response (${failure.status}) on ${where}`;
+      return `Cloud API returned an unreadable response (${failure.status}) on ${where}`;
   }
 }
 

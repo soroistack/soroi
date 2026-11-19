@@ -18,7 +18,7 @@ Never run `pnpm build` during normal work. Commits are allowed in this project: 
 - **Orbit-hosted only.** Users never give Orbit a Hetzner token. All resources live in Orbit's own Hetzner projects (the project pool). Orbit charges the user's card at the Hetzner price plus a markup.
 - The tenant is a **workspace**. A user gets a personal workspace at sign-up. (`account` is better-auth's table for login methods. It is not the tenant.)
 - The superadmin runs the platform: the project pool, workspaces, quotas and abuse. It is one person, `SUPERADMIN_EMAIL` (`kaareloun@gmail.com`) in `features/accounts/server/superadmin.ts`, a constant on purpose: no env variable or UI adds another. `OPERATOR_EMAILS` only lists who gets operator alert emails; it gives no access.
-- Keep "Hetzner" out of the product name and branding. "for Hetzner" in descriptive copy is fine.
+- Never mention Hetzner in user-facing text: UI, plans, errors, emails, landing page. People pick locations and server sizes; the provider behind them stays unnamed. Code names, the owner setup CLI and ops docs may say Hetzner.
 - English only. Write strings in the JSX. There is no `t()`.
 
 ## Code structure

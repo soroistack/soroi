@@ -41,7 +41,7 @@ export function NetworkOptions({
     {
       key: "backups" as const,
       label: "Daily backups",
-      hint: `Hetzner keeps the last 7. Adds ${backupPercent}% to the server price.`,
+      hint: `Keeps the last 7. Adds ${backupPercent}% to the server price.`,
       cents: prices.backups,
     },
   ];
