@@ -9,6 +9,8 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { Database, Rocket } from "lucide-react";
 import { PostgresChoice } from "~/features/app-databases/components/PostgresChoice";
+import { APP_PORT_SUGGESTIONS } from "~/features/apps/apps";
+import { AppRequirements } from "~/features/apps/components/AppRequirements";
 import {
   NEW_SERVER,
   postgresPlanOf,
@@ -26,6 +28,7 @@ import { LaunchProgress } from "~/features/projects/components/LaunchProgress";
 import { LaunchReview } from "~/features/projects/components/LaunchReview";
 import { useNearestLocation } from "~/features/projects/components/use-nearest-location";
 import { useTRPC } from "~/platform/trpc-client";
+import { Autocomplete } from "~/ui/Autocomplete";
 import { Button } from "~/ui/Button";
 import { Field } from "~/ui/Field";
 import { GlassPanel } from "~/ui/GlassPanel";
@@ -265,15 +268,16 @@ export function NewApp({ initial }: { initial: NewAppState }) {
 
         <Field
           label="Port"
-          hint="Your app listens on it. Dokkr sets PORT."
+          hint="The port your app listens on inside its own container. Apps never share a container, so they cannot clash: 3000 is fine for all of them. Dokkr sets PORT to it."
           error={shown.port}
-          className="max-w-48"
         >
-          <Input
+          <Autocomplete
             mono
             inputMode="numeric"
+            className="max-w-48"
+            suggestions={APP_PORT_SUGGESTIONS}
             value={state.port}
-            onChange={(event) => set({ port: event.target.value })}
+            onValueChange={(port) => set({ port })}
           />
         </Field>
 
@@ -335,43 +339,46 @@ export function NewApp({ initial }: { initial: NewAppState }) {
         </div>
       </GlassPanel>
 
-      <GlassPanel className="flex flex-col gap-5 p-5 sm:p-6 lg:sticky lg:top-20">
-        <div className="flex flex-col gap-1">
-          <span className="text-fg-muted text-sm">Per month</span>
-          <span className="font-display text-fg text-[2.25rem] leading-none tracking-tight">
-            {monthlyCents === 0 ? "Free" : formatCents(monthlyCents)}
-          </span>
-          <span className="text-fg-subtle text-xs">
-            {monthlyCents > 0
-              ? "Excl. VAT. Billed by the hour, capped at this price."
-              : "Apps share the server you already pay for."}
-          </span>
-        </div>
-        <ol className="flex flex-col gap-2.5">
-          {steps.map((step, index) => (
-            <li key={step} className="flex gap-3 text-sm">
-              <span className="text-fg-subtle w-4 shrink-0 font-mono text-xs leading-5">
-                {index + 1}
-              </span>
-              <span className="text-fg-muted">{step}</span>
-            </li>
-          ))}
-        </ol>
-        <Button
-          variant="primary"
-          size="lg"
-          loading={create.planning || project.planning || create.running}
-          onClick={() => void review()}
-        >
-          <Rocket />
-          {newServer ? "Review plan" : "Create app"}
-        </Button>
-        <p className="text-fg-subtle text-[0.8125rem]">
-          {newServer
-            ? "Nothing happens until you approve the plan on the next screen."
-            : "The first deploy starts right away. Its live log opens next."}
-        </p>
-      </GlassPanel>
+      <div className="flex flex-col gap-4 lg:sticky lg:top-20">
+        <GlassPanel className="flex flex-col gap-5 p-5 sm:p-6">
+          <div className="flex flex-col gap-1">
+            <span className="text-fg-muted text-sm">Per month</span>
+            <span className="font-display text-fg text-[2.25rem] leading-none tracking-tight">
+              {monthlyCents === 0 ? "Free" : formatCents(monthlyCents)}
+            </span>
+            <span className="text-fg-subtle text-xs">
+              {monthlyCents > 0
+                ? "Excl. VAT. Billed by the hour, capped at this price."
+                : "Apps share the server you already pay for."}
+            </span>
+          </div>
+          <ol className="flex flex-col gap-2.5">
+            {steps.map((step, index) => (
+              <li key={step} className="flex gap-3 text-sm">
+                <span className="text-fg-subtle w-4 shrink-0 font-mono text-xs leading-5">
+                  {index + 1}
+                </span>
+                <span className="text-fg-muted">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <Button
+            variant="primary"
+            size="lg"
+            loading={create.planning || project.planning || create.running}
+            onClick={() => void review()}
+          >
+            <Rocket />
+            {newServer ? "Review plan" : "Create app"}
+          </Button>
+          <p className="text-fg-subtle text-[0.8125rem]">
+            {newServer
+              ? "Nothing happens until you approve the plan on the next screen."
+              : "The first deploy starts right away. Its live log opens next."}
+          </p>
+        </GlassPanel>
+        <AppRequirements />
+      </div>
       <PlanConfirmDialog change={create} confirmLabel="Create app" />
       <PlanConfirmDialog change={domainChange} confirmLabel="Add domain" />
     </div>
