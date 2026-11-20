@@ -110,21 +110,21 @@ export function DokkrHostCard() {
           <DatabaseBackup aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
             {!backup ? (
-              "No copy of Dokkr's own database yet. The first one runs within 15 minutes of a start."
+              "No backup of Dokkr's own database yet. The first one runs within 15 minutes of a start."
             ) : backup.lastStatus === "failed" ? (
               <span className="text-danger">
-                Last copy of Dokkr's database failed: {backup.lastError}
+                Last backup of Dokkr's database failed: {backup.lastError}
               </span>
             ) : backup.uploadedAt && backup.lockedUntil ? (
               <>
-                Dokkr's database copied {timeAgo(backup.uploadedAt, now)}
+                Dokkr's database backup copied {timeAgo(backup.uploadedAt, now)}
                 {backup.sizeBytes !== null
                   ? ` (${formatBytes(backup.sizeBytes)})`
                   : ""}
                 , locked until {formatDay(backup.lockedUntil)}.
               </>
             ) : (
-              "Copying Dokkr's database now."
+              "Backing up Dokkr's database now."
             )}
           </span>
         </p>
