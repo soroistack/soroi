@@ -28,12 +28,15 @@ const DOT_STATUS: Record<StockWaitRow["status"], ResourceStatus> = {
   cancelled: "off",
 };
 
+const REFRESH_MS = 30_000;
+
 export function StockWaitList() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const { data: waits } = useSuspenseQuery(
-    trpc.servers.stockWaits.queryOptions(),
-  );
+  const { data: waits } = useSuspenseQuery({
+    ...trpc.servers.stockWaits.queryOptions(),
+    refetchInterval: REFRESH_MS,
+  });
   const cancel = useMutation(
     trpc.servers.cancelStockWait.mutationOptions({
       onSuccess: async () => {
