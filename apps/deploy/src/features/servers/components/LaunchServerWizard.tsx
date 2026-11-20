@@ -1,8 +1,8 @@
 import type { LocationCode } from "~/features/locations/locations";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ChevronRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
 import { LOCATION_CODES } from "~/features/locations/locations";
@@ -266,7 +266,7 @@ export function LaunchServerWizard() {
           >
             <SshKeyPicker value={sshKeyIds} onChange={setSshKeyIds} />
           </WizardStep>
-          <WizardStep step={4} title="Networking and backups">
+          <WizardStep step={4} title="Networking, firewalls and backups">
             <NetworkOptions
               value={network}
               backupPercent={options.backupPercent}
@@ -277,6 +277,23 @@ export function LaunchServerWizard() {
               }}
               onChange={(next) => setNetwork({ ...network, ...next })}
             />
+            <div className="border-line flex items-start gap-3 border-t pt-4 text-sm">
+              <ShieldCheck
+                aria-hidden
+                className="text-ion mt-0.5 size-4 shrink-0"
+              />
+              <p className="text-fg-muted">
+                <span className="text-fg">Firewalls are on by default.</span>{" "}
+                {architecture === "x86"
+                  ? `"${DEFAULT_FIREWALL_NAME}" allows SSH (22) and ping, "web" allows HTTP (80) and HTTPS (443). All other inbound traffic is blocked, and outbound mail ports are closed.`
+                  : `"${DEFAULT_FIREWALL_NAME}" allows SSH (22) and ping. All other inbound traffic is blocked.`}{" "}
+                Change them later under{" "}
+                <Link to="/firewalls" className="text-fg underline">
+                  Firewalls
+                </Link>
+                .
+              </p>
+            </div>
           </WizardStep>
           <WizardStep
             step={5}
