@@ -2,6 +2,7 @@ import type { LocationCode } from "~/features/locations/locations";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
 import { LOCATION_CODES } from "~/features/locations/locations";
@@ -63,7 +64,7 @@ export function LaunchServerWizard() {
     .flatMap((group) => group.versions)
     .filter((version) => version.name.startsWith("ubuntu-"));
   const [sshKeyIds, setSshKeyIds] = useState<string[]>(
-    sshKeys.slice(0, 1).map((key) => key.id),
+    sshKeys.map((key) => key.id),
   );
   const [network, setNetwork] = useState({
     publicIpv4: true,
@@ -279,41 +280,6 @@ export function LaunchServerWizard() {
           </WizardStep>
           <WizardStep
             step={5}
-            title="Private network"
-            description={`Servers in ${zone ?? "the same zone"} talk over it without public traffic.`}
-            aside={privateNetwork?.name}
-          >
-            <PrivateNetworkPicker
-              networks={zoneNetworks}
-              zone={zone}
-              value={privateNetwork?.id ?? null}
-              onChange={setPrivateNetworkId}
-            />
-          </WizardStep>
-          <WizardStep
-            step={6}
-            title="Volumes and placement"
-            description="Attach free volumes from this location. A spread placement group keeps servers on different hosts."
-            aside={
-              pickedVolumes.length > 0
-                ? `${pickedVolumes.length} ${pickedVolumes.length === 1 ? "volume" : "volumes"}`
-                : undefined
-            }
-          >
-            <VolumePicker
-              volumes={localVolumes}
-              city={city}
-              value={volumeIds}
-              onChange={setVolumeIds}
-            />
-            <PlacementGroupPicker
-              groups={options.placementGroups}
-              value={placementGroup?.id ?? null}
-              onChange={setPlacementGroupId}
-            />
-          </WizardStep>
-          <WizardStep
-            step={7}
             title="Name"
             description="Also the hostname. Lowercase letters, digits and hyphens."
           >
@@ -332,6 +298,52 @@ export function LaunchServerWizard() {
               />
             </Field>
           </WizardStep>
+          <details className="group">
+            <summary className="rounded-control text-fg-muted hover:text-fg flex cursor-pointer list-none items-center gap-2 px-1 py-2 text-sm transition-colors [&::-webkit-details-marker]:hidden">
+              <ChevronRight
+                aria-hidden
+                className="size-4 transition-transform duration-200 group-open:rotate-90"
+              />
+              Advanced: private network, volumes and placement
+            </summary>
+            <div className="mt-2 flex flex-col gap-4">
+              <WizardStep
+                step={6}
+                title="Private network"
+                description={`Servers in ${zone ?? "the same zone"} talk over it without public traffic.`}
+                aside={privateNetwork?.name}
+              >
+                <PrivateNetworkPicker
+                  networks={zoneNetworks}
+                  zone={zone}
+                  value={privateNetwork?.id ?? null}
+                  onChange={setPrivateNetworkId}
+                />
+              </WizardStep>
+              <WizardStep
+                step={7}
+                title="Volumes and placement"
+                description="Attach free volumes from this location. A spread placement group keeps servers on different hosts."
+                aside={
+                  pickedVolumes.length > 0
+                    ? `${pickedVolumes.length} ${pickedVolumes.length === 1 ? "volume" : "volumes"}`
+                    : undefined
+                }
+              >
+                <VolumePicker
+                  volumes={localVolumes}
+                  city={city}
+                  value={volumeIds}
+                  onChange={setVolumeIds}
+                />
+                <PlacementGroupPicker
+                  groups={options.placementGroups}
+                  value={placementGroup?.id ?? null}
+                  onChange={setPlacementGroupId}
+                />
+              </WizardStep>
+            </div>
+          </details>
         </div>
         <div className="lg:sticky lg:top-6">
           <LaunchSummary

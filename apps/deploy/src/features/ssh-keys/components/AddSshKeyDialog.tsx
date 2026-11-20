@@ -15,17 +15,23 @@ import { Textarea } from "~/ui/Textarea";
 
 interface AddSshKeyDialogProps {
   variant?: "primary" | "secondary";
+  onAdded?: (id: string) => void;
 }
 
-export function AddSshKeyDialog({ variant = "primary" }: AddSshKeyDialogProps) {
+export function AddSshKeyDialog({
+  variant = "primary",
+  onAdded,
+}: AddSshKeyDialogProps) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const change = usePlannedChange(trpc.sshKeys, {
-    onExecuted: async ({ plan }) => {
+    onExecuted: async ({ plan, result }) => {
       await queryClient.invalidateQueries({
         queryKey: trpc.sshKeys.list.queryKey(),
       });
+      const added = result as { id?: string } | null;
+      if (added?.id) onAdded?.(added.id);
       toast.success(`SSH key "${plan.subject.label}" added.`);
       form.reset();
       setOpen(false);

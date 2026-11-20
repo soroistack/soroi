@@ -51,6 +51,9 @@ export function SshKeyPicker({ value, onChange }: SshKeyPickerProps) {
       <div>
         <AddSshKeyDialog
           variant={keys.length === 0 ? "primary" : "secondary"}
+          onAdded={(id) =>
+            onChange([...value.filter((entry) => entry !== id), id])
+          }
         />
       </div>
     </div>
