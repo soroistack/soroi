@@ -272,7 +272,7 @@ gh secret set HOST -R kaareloun/dokkr --body "157.180.94.129"
 gh secret set USER -R kaareloun/dokkr --body "root"
 gh secret set SSH_KEY -R kaareloun/dokkr < ~/.ssh/hetzner
 gh secret set HOST_FINGERPRINT -R kaareloun/dokkr --body \
-  "$(ssh root@157.180.94.129 "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub | cut -d' ' -f2")"
+  "$(ssh root@157.180.94.129 "ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2")"
 gh workflow run deploy.yml -R kaareloun/dokkr && sleep 10 && gh run watch -R kaareloun/dokkr --exit-status \
   "$(gh run list -R kaareloun/dokkr --workflow deploy.yml --limit 1 --json databaseId -q '.[0].databaseId')"
 ```

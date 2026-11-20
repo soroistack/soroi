@@ -28,7 +28,8 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
-          # Pins the server's SSH host key: ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub | cut -d' ' -f2
+          # Pins the server's ECDSA host key, the type the action's Go SSH client asks for first:
+          # ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2
           fingerprint: ${{ secrets.HOST_FINGERPRINT }}
           command_timeout: 30m
           # ops/mvp/deploy.sh: install, build next to the live build, agent, migrate, swap, pm2 reload, health check.

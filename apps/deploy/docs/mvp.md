@@ -179,7 +179,7 @@ password. Then sign in at https://dokkr.kaarel.dev/sign-in.
 gh secret set HOST -R kaareloun/dokkr --body "157.180.94.129"
 gh secret set USER -R kaareloun/dokkr --body "root"
 gh secret set SSH_KEY -R kaareloun/dokkr < ~/.ssh/hetzner
-# Pins the box's host key. On the box: ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub | cut -d' ' -f2
+# Pins the box's host key. On the box: ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2
 gh secret set HOST_FINGERPRINT -R kaareloun/dokkr --body "SHA256:..."
 ```
 
