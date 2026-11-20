@@ -127,6 +127,8 @@ const SERVER_TYPE_SPECS: ServerTypeSpec[] = [
     category: "cost_optimized",
     monthlyNet: 6.99,
     sold: EU,
+    // Out of stock, so dev and tests can queue a launch.
+    unavailable: ["hel1"],
   },
   {
     name: "cx43",
@@ -352,6 +354,19 @@ export const FAKE_SERVER_TYPES: RawServerType[] = SERVER_TYPE_SPECS.map(
     })),
   }),
 );
+
+// The catalog with stock changes from FakeState.serverTypeStock applied.
+export function fakeServerTypes(
+  stock: Record<string, boolean>,
+): RawServerType[] {
+  return FAKE_SERVER_TYPES.map((type) => ({
+    ...type,
+    locations: type.locations.map((entry) => ({
+      ...entry,
+      available: stock[`${type.name}:${entry.name}`] ?? entry.available,
+    })),
+  }));
+}
 
 const LOAD_BALANCER_TYPES = [
   { id: 1, name: "lb11", monthlyNet: 5.39 },

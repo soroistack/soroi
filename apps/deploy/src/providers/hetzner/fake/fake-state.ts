@@ -51,6 +51,8 @@ export interface FakeState {
   storageBoxSnapshots: RawStorageBoxSnapshot[];
   // Not in the API: the last password each sub-account got, so tests can compare it.
   storageBoxSubaccountPasswords: Record<number, string>;
+  // Not in the API: stock that tests and the dev control route changed, keyed "cx33:hel1".
+  serverTypeStock: Record<string, boolean>;
 }
 
 interface FakeAction {
@@ -167,6 +169,7 @@ function emptyState(): FakeState {
     storageBoxSubaccounts: [],
     storageBoxSnapshots: [],
     storageBoxSubaccountPasswords: {},
+    serverTypeStock: {},
   };
 }
 

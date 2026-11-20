@@ -182,5 +182,13 @@ export function createFakeHetzner(
       remaining = value;
       lastRefill = clock.now();
     },
+    // Puts a server type in or out of stock in one location.
+    setServerTypeStock(
+      serverType: string,
+      location: string,
+      available: boolean,
+    ) {
+      engine.state.serverTypeStock[`${serverType}:${location}`] = available;
+    },
   };
 }

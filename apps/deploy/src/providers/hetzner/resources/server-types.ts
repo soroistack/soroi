@@ -58,6 +58,17 @@ export function isOrderableIn(serverType: ServerType, location: string) {
   );
 }
 
+// Sold in the location but out of stock right now. Dokkr can wait for stock and order it then.
+export function isQueueableIn(serverType: ServerType, location: string) {
+  if (serverType.deprecation !== null) return false;
+  return serverType.locations.some(
+    (entry) =>
+      entry.location === location &&
+      !entry.available &&
+      entry.deprecation === null,
+  );
+}
+
 export function listServerTypes(client: CloudClient) {
   return fetchAllPages(
     (page) => client.get("/server_types", { query: page }),

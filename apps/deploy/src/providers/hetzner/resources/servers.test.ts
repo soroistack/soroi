@@ -4,7 +4,10 @@ import { createHetznerClient } from "~/providers/hetzner/client";
 import { hasHetznerCode } from "~/providers/hetzner/errors";
 import { createFakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { createManualClock } from "~/providers/hetzner/fake/manual-clock";
-import { isOrderableIn } from "~/providers/hetzner/resources/server-types";
+import {
+  isOrderableIn,
+  isQueueableIn,
+} from "~/providers/hetzner/resources/server-types";
 
 function setup() {
   const clock = createManualClock();
@@ -100,6 +103,54 @@ describe("servers against the fake API", () => {
         serverType: "cpx22",
         image: "ubuntu-24.04",
         location: "ash",
+      }),
+    ).rejects.toSatisfy((error) =>
+      hasHetznerCode(error, "resource_unavailable"),
+    );
+  });
+
+  it("tells out-of-stock types apart from types a location does not sell", async () => {
+    const { provider } = setup();
+    const types = await provider.listServerTypes();
+    const find = (name: string) => {
+      const type = types.find((entry) => entry.name === name);
+      if (!type) throw new Error(`Fake has no ${name}`);
+      return type;
+    };
+    expect(isQueueableIn(find("cx33"), "hel1")).toBe(true);
+    expect(isQueueableIn(find("cx33"), "fsn1")).toBe(false);
+    expect(isQueueableIn(find("cx33"), "ash")).toBe(false);
+    expect(isQueueableIn(find("cpx22"), "ash")).toBe(true);
+    expect(isQueueableIn(find("cx22"), "fsn1")).toBe(false);
+  });
+
+  it("puts a type back in stock for orders and type changes", async () => {
+    const { clock, fake, provider, settle } = setup();
+    const order = {
+      name: "hel-1",
+      serverType: "cx33",
+      image: "ubuntu-24.04",
+      location: "hel1",
+    };
+    await expect(provider.createServer(order)).rejects.toSatisfy((error) =>
+      hasHetznerCode(error, "resource_unavailable"),
+    );
+
+    fake.setServerTypeStock("cx33", "hel1", true);
+    const cx33 = (await provider.listServerTypes()).find(
+      (type) => type.name === "cx33",
+    );
+    expect(cx33 && isOrderableIn(cx33, "hel1")).toBe(true);
+    const created = await provider.createServer(order);
+    await settle(provider.waitForAction(created.action.id, { clock }));
+
+    fake.setServerTypeStock("cx43", "hel1", false);
+    const off = await provider.runPowerCommand(created.server.id, "poweroff");
+    await settle(provider.waitForAction(off.id, { clock }));
+    await expect(
+      provider.changeServerType(created.server.id, {
+        serverType: "cx43",
+        upgradeDisk: false,
       }),
     ).rejects.toSatisfy((error) =>
       hasHetznerCode(error, "resource_unavailable"),

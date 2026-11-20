@@ -12,8 +12,8 @@ import { z } from "zod/v4";
 import {
   FAKE_IMAGES,
   FAKE_LOCATIONS,
-  FAKE_SERVER_TYPES,
   fakePricing,
+  fakeServerTypes,
 } from "~/providers/hetzner/fake/catalog";
 import {
   fail,
@@ -26,7 +26,7 @@ import {
 } from "~/providers/hetzner/fake/fake-http";
 
 type ListedKey = {
-  [K in keyof FakeState]: FakeState[K][number] extends { id: number }
+  [K in keyof FakeState]: FakeState[K] extends readonly { id: number }[]
     ? K
     : never;
 }[keyof FakeState];
@@ -88,11 +88,8 @@ export const resourceRoutes: Route[] = [
       }),
   },
   ...listAndGet("/locations", "locations", "location", () => FAKE_LOCATIONS),
-  ...listAndGet(
-    "/server_types",
-    "server_types",
-    "server_type",
-    () => FAKE_SERVER_TYPES,
+  ...listAndGet("/server_types", "server_types", "server_type", ({ engine }) =>
+    fakeServerTypes(engine.state.serverTypeStock),
   ),
   {
     method: "GET",

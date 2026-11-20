@@ -12,7 +12,7 @@ import type {
 import { z } from "zod/v4";
 import {
   FAKE_IMAGES,
-  FAKE_SERVER_TYPES,
+  fakeServerTypes,
   findFakeLocation,
 } from "~/providers/hetzner/fake/catalog";
 import {
@@ -166,13 +166,23 @@ export const serverRoutes: Route[] = [
           .object({ server_type: z.string(), upgrade_disk: z.boolean() })
           .safeParse(context.body);
         if (!parsed.success) return invalidInput("server_type", "is required");
-        const serverType = FAKE_SERVER_TYPES.find(
-          (type) => type.name === parsed.data.server_type,
-        );
+        const serverType = fakeServerTypes(
+          context.engine.state.serverTypeStock,
+        ).find((type) => type.name === parsed.data.server_type);
         if (!serverType)
           return invalidInput("server_type", "server type not found");
         if (server.status !== "off") {
           return invalidInput("server", "server must be powered off");
+        }
+        const stock = serverType.locations.find(
+          (entry) => entry.name === server.location.name,
+        );
+        if (!stock?.available) {
+          return fail(
+            412,
+            "resource_unavailable",
+            `server type ${serverType.name} is not available in ${server.location.name}`,
+          );
         }
         const action = context.engine.startAction(
           "change_server_type",
@@ -260,7 +270,7 @@ function createServer(context: RouteContext): Reply {
       fields: [{ name: "name" }],
     });
   }
-  const serverType = FAKE_SERVER_TYPES.find(
+  const serverType = fakeServerTypes(engine.state.serverTypeStock).find(
     (type) => type.name === input.server_type,
   );
   if (!serverType) return invalidInput("server_type", "server type not found");
