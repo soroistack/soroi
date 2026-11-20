@@ -6,6 +6,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Hourglass } from "lucide-react";
 import { toast } from "sonner";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
 import {
@@ -52,7 +53,12 @@ export function StockWaitList() {
 
   return (
     <Card
-      title="Waiting for stock"
+      title={
+        <span className="font-display inline-flex items-center gap-3 text-lg font-medium tracking-tight">
+          <Hourglass aria-hidden className="text-ion size-5" />
+          Waiting for stock
+        </span>
+      }
       description={`Dokkr checks every ${STOCK_CHECK_MINUTES} minutes and runs each one as soon as its location has stock.`}
     >
       <ul className="flex flex-col">
