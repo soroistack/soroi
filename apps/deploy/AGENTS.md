@@ -120,6 +120,7 @@ src/
 - Once a resource exists in Hetzner, open its billing first. Mirror reads after that are best effort and only logged, so a failed read never loses usage.
 - A server created without firewalls gets the workspace's "default" firewall (SSH 22 and ICMP in) from `ensureDefaultFirewall`. Any applied firewall makes Hetzner drop other inbound traffic. Tenants get at most 4 firewalls per server, because the egress guard takes the fifth.
 - Server type changes require the server to be off. Orbit never cuts power implicitly. Never store or return a root password: `server.create` requires an SSH key.
+- The stock queue (`servers/server/stock-queue.ts`, job `servers.stock-queue`) holds launches and resizes of out-of-stock types and runs them when stock returns. It always goes through the operations engine (plan, approve, execute) as the person who queued it: queuing is their approval. A queued resize is the only place Dokkr shuts a server down by itself, with an OS shutdown, never a power cut. It starts the server again only when it ran before. Keep the step decisions in the pure `nextStockStep`.
 - After a plan's Hetzner actions settle, the UI calls `servers.refresh`. Server metrics go through the servers service caches only.
 - Backups belong to the workspace that owns their `bound_to` server. The snapshot sync job records them.
 
