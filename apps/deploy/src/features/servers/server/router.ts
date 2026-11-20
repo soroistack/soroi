@@ -11,12 +11,22 @@ import {
   refreshServer,
 } from "~/features/servers/server/service";
 import {
+  cancelStockWait,
+  listStockWaits,
+  queueForStock,
+} from "~/features/servers/server/stock-queue";
+import {
   LIVE_METRICS_INTERVAL_MS,
   planServerInput,
   SERVER_OPERATIONS,
   serverIdInput,
   serverMetricsInput,
 } from "~/features/servers/servers";
+import {
+  queueForStockInput,
+  stockWaitIdInput,
+} from "~/features/servers/stock-wait";
+import { activeWorkspaceProcedure } from "~/features/workspaces/server/active-workspace-procedure";
 import {
   createTRPCRouter,
   trpcError,
@@ -84,6 +94,34 @@ export const serversRouter = createTRPCRouter({
       const row = await refreshServer(ctx.db, ctx.workspace.id, input.id);
       if (!row) throw NOT_FOUND();
       return { id: row.id, status: row.data.status };
+    }),
+
+  // Launches and resizes that wait until their server type is in stock.
+  stockWaits: workspaceProcedure.query(({ ctx }) =>
+    listStockWaits(ctx.db, ctx.workspace.id),
+  ),
+
+  queueForStock: activeWorkspaceProcedure
+    .input(queueForStockInput)
+    .mutation(async ({ ctx, input }) => {
+      const queued = await queueForStock(ctx.db, {
+        workspace: ctx.workspace,
+        userId: ctx.user.id,
+        request: input,
+      });
+      if (!queued.ok) throw trpcError(queued.code, queued.reason);
+      return { id: queued.id };
+    }),
+
+  cancelStockWait: activeWorkspaceProcedure
+    .input(stockWaitIdInput)
+    .mutation(async ({ ctx, input }) => {
+      const cancelled = await cancelStockWait(ctx.db, {
+        workspaceId: ctx.workspace.id,
+        id: input.id,
+      });
+      if (!cancelled.ok) throw trpcError(cancelled.code, cancelled.reason);
+      return { id: input.id };
     }),
 
   ...createPlanProcedures(planServerInput, SERVER_OPERATIONS),

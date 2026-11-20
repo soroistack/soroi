@@ -34,7 +34,10 @@ import {
 import { serverUsageRefs } from "~/features/servers/server/usage-refs";
 import { LIVE_METRICS_INTERVAL_MS } from "~/features/servers/servers";
 import { listSshKeys } from "~/features/ssh-keys/server/service";
-import { isOrderableIn } from "~/providers/hetzner/resources/server-types";
+import {
+  isOrderableIn,
+  isQueueableIn,
+} from "~/providers/hetzner/resources/server-types";
 
 export type { ServerDeps } from "~/features/servers/server/operations";
 export {
@@ -340,6 +343,7 @@ export async function getCreateOptions(
     .filter((type) => type.deprecation === null && pricesByType.has(type.name))
     .map((type) => {
       const group = groupOf(type);
+      const typePrices = pricesByType.get(type.name) ?? [];
       return {
         name: type.name,
         description: type.description,
@@ -353,7 +357,13 @@ export async function getCreateOptions(
         availableIn: LOCATIONS.filter((location) =>
           isOrderableIn(type, location.code),
         ).map((location): string => location.code),
-        prices: (pricesByType.get(type.name) ?? []).map((price) => ({
+        // Sold here but out of stock now. Dokkr can queue the order until stock returns.
+        queueableIn: LOCATIONS.filter(
+          (location) =>
+            isQueueableIn(type, location.code) &&
+            typePrices.some((price) => price.location === location.code),
+        ).map((location): string => location.code),
+        prices: typePrices.map((price) => ({
           location: price.location,
           monthlyCents: price.monthlyCents,
           hourlyMillicents: price.hourlyMillicents,

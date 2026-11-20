@@ -8,7 +8,8 @@ import {
   defaultCloudDeps,
 } from "~/features/cloud-resources/server/service";
 
-const CATALOG_TTL_MS = 60 * 60 * 1000;
+// Short, because stock changes often and the launch wizard shows it.
+const CATALOG_TTL_MS = 5 * 60 * 1000;
 
 export interface ServerCatalogData {
   serverTypes: ServerType[];
@@ -16,7 +17,7 @@ export interface ServerCatalogData {
   images: CloudImage[];
 }
 
-// Every project sees the same server types and system images. Dokkr caches them for an hour.
+// Every project sees the same server types and system images. Dokkr caches them for 5 minutes.
 export function createServerCatalog(
   deps: CloudDeps & { now?: () => number } = defaultCloudDeps,
 ) {
@@ -62,6 +63,18 @@ export function createServerCatalog(
     };
   }
 
+  function reload(db: DbOrTx, workspace: { hetznerProjectId: string | null }) {
+    inFlight ??= load(db, workspace)
+      .then((data) => {
+        cached = { data, loadedAt: now() };
+        return data;
+      })
+      .finally(() => {
+        inFlight = null;
+      });
+    return inFlight;
+  }
+
   return {
     get: async (
       db: DbOrTx,
@@ -70,16 +83,13 @@ export function createServerCatalog(
       if (cached && now() - cached.loadedAt < CATALOG_TTL_MS) {
         return cached.data;
       }
-      inFlight ??= load(db, workspace)
-        .then((data) => {
-          cached = { data, loadedAt: now() };
-          return data;
-        })
-        .finally(() => {
-          inFlight = null;
-        });
-      return inFlight;
+      return reload(db, workspace);
     },
+    // Loads the catalog again now. The stock queue needs today's stock, not a cached copy.
+    refresh: (
+      db: DbOrTx,
+      workspace: { hetznerProjectId: string | null },
+    ): Promise<ServerCatalogData> => reload(db, workspace),
   };
 }
 
