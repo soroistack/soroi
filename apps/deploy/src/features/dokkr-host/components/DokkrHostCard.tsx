@@ -2,12 +2,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { DatabaseBackup, ServerCog } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
+import { LiveUpdated } from "~/features/dokkr-host/components/LiveUpdated";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { Meter } from "~/ui/Meter";
 
-const REFRESH_MS = 15_000;
+const REFRESH_MS = 5_000;
 
 function formatUptime(seconds: number) {
   const days = Math.floor(seconds / 86_400);
@@ -26,7 +27,7 @@ function formatDay(date: Date) {
 export function DokkrHostCard() {
   const trpc = useTRPC();
   const now = useNow();
-  const { data: host } = useSuspenseQuery({
+  const { data: host, dataUpdatedAt } = useSuspenseQuery({
     ...trpc.dokkrHost.status.queryOptions(),
     refetchInterval: REFRESH_MS,
   });
@@ -76,17 +77,20 @@ export function DokkrHostCard() {
               </p>
             </div>
           </div>
-          <p className="text-fg-muted text-right text-sm">
-            {host.build ? (
-              <>
-                Running{" "}
-                <span className="text-fg font-mono">{host.build.commit}</span>,
-                deployed {timeAgo(host.build.deployedAt, now)}
-              </>
-            ) : (
-              "Development build"
-            )}
-          </p>
+          <div className="flex flex-col items-end gap-1">
+            <LiveUpdated updatedAt={dataUpdatedAt} />
+            <p className="text-fg-muted text-right text-sm">
+              {host.build ? (
+                <>
+                  Running{" "}
+                  <span className="text-fg font-mono">{host.build.commit}</span>
+                  , deployed {timeAgo(host.build.deployedAt, now)}
+                </>
+              ) : (
+                "Development build"
+              )}
+            </p>
+          </div>
         </header>
         <dl className="grid gap-4 sm:grid-cols-3">
           {meters.map((meter) => (
