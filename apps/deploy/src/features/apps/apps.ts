@@ -63,6 +63,16 @@ export type AppServerStatus = (typeof APP_SERVER_STATUSES)[number];
 export const MAX_ENV_VARS = 200;
 export const MAX_APP_DOMAINS = 50;
 export const DEFAULT_APP_PORT = 3000;
+
+// Common ports, as quick picks. Each app has its own container, so apps never clash on a port.
+export const APP_PORT_SUGGESTIONS = [
+  { value: "3000", detail: "Node, Next.js, Nitro, Bun" },
+  { value: "8080", detail: "Go, Java, many images" },
+  { value: "8000", detail: "Python, Laravel, Django" },
+  { value: "5000", detail: "Flask" },
+  { value: "4321", detail: "Astro" },
+  { value: "80", detail: "nginx, static sites" },
+] as const;
 export const DEFAULT_APP_MEMORY_MB = 512;
 export const DEFAULT_APP_CPUS = 1;
 

@@ -5,6 +5,7 @@ import type {
 } from "~/features/apps/components/settings-form";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { APP_PORT_SUGGESTIONS } from "~/features/apps/apps";
 import {
   settingsFormOf,
   settingsPatch,
@@ -14,6 +15,7 @@ import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmD
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 import { useTRPC } from "~/platform/trpc-client";
+import { Autocomplete } from "~/ui/Autocomplete";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
 import { Field } from "~/ui/Field";
@@ -165,14 +167,15 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label="Port"
-            hint="Dokkr sets PORT to it and sends traffic there."
+            hint="Inside the app's own container, so it cannot clash with other apps. Dokkr sets PORT to it and sends traffic there."
             error={shown.port}
           >
-            <Input
+            <Autocomplete
               mono
               inputMode="numeric"
+              suggestions={APP_PORT_SUGGESTIONS}
               value={state.port}
-              onChange={(event) => set({ port: event.target.value })}
+              onValueChange={(port) => set({ port })}
             />
           </Field>
           <Field
