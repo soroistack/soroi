@@ -13,3 +13,4 @@ export type LinkableVolume = CreateOptionsData["volumes"][number];
 export type LinkablePlacementGroup =
   CreateOptionsData["placementGroups"][number];
 export type BootSnapshot = CreateOptionsData["snapshots"][number];
+export type StockWaitRow = ServersOutput["stockWaits"][number];

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Rocket } from "lucide-react";
+import { Clock, Rocket } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { formatCents } from "~/features/billing/format-money";
 import { Button } from "~/ui/Button";
@@ -14,6 +14,8 @@ interface LaunchSummaryProps {
   // Why Launch is disabled. Null when the form is complete.
   blocker: string | null;
   launching: boolean;
+  // Set when the type is out of stock: the button queues the launch and this hint explains it.
+  queueHint?: string | null;
   onLaunch: () => void;
 }
 
@@ -23,6 +25,7 @@ export function LaunchSummary({
   hourlyMillicents,
   blocker,
   launching,
+  queueHint = null,
   onLaunch,
 }: LaunchSummaryProps) {
   const total = lines.reduce((sum, line) => sum + line.monthlyCents, 0);
@@ -79,14 +82,25 @@ export function LaunchSummary({
           loading={launching}
           onClick={onLaunch}
         >
-          <Rocket />
-          Launch server
+          {queueHint === null ? (
+            <>
+              <Rocket />
+              Launch server
+            </>
+          ) : (
+            <>
+              <Clock />
+              Queue launch
+            </>
+          )}
         </Button>
         <p
           className="text-fg-subtle min-h-5 text-center text-xs"
           aria-live="polite"
         >
-          {blocker ?? "You review the exact plan before anything runs."}
+          {blocker ??
+            queueHint ??
+            "You review the exact plan before anything runs."}
         </p>
       </div>
     </GlassPanel>

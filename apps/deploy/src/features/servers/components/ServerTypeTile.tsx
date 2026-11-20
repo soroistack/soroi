@@ -23,6 +23,8 @@ export function ServerTypeTile({
 }: ServerTypeTileProps) {
   const price = type.prices.find((entry) => entry.location === location);
   const orderable = type.availableIn.includes(location) && price !== undefined;
+  const queueable =
+    !orderable && type.queueableIn.includes(location) && price !== undefined;
   const disabledReason = type.locked ?? `Not available in ${city} right now.`;
   const specs = [
     { label: "vCPU", value: type.cores },
@@ -37,7 +39,7 @@ export function ServerTypeTile({
   return (
     <OptionTile
       selected={selected}
-      disabled={!orderable || type.locked !== null}
+      disabled={!(orderable || queueable) || type.locked !== null}
       disabledReason={disabledReason}
       onSelect={onSelect}
       className="grid grid-cols-[minmax(4.5rem,auto)_1fr_auto] items-center gap-x-4 gap-y-1"
@@ -54,15 +56,21 @@ export function ServerTypeTile({
         ))}
       </dl>
       <span className="flex flex-col items-end">
-        {price && orderable ? (
+        {price && (orderable || queueable) ? (
           <>
             <span className="text-fg font-mono text-sm tabular-nums">
               {formatCents(price.monthlyCents)}
               <span className="text-fg-subtle text-xs">/mo</span>
             </span>
-            <span className="text-fg-subtle font-mono text-[0.6875rem] tabular-nums">
-              {formatHourlyMillicents(price.hourlyMillicents)}
-            </span>
+            {queueable && type.locked === null ? (
+              <span className="text-flare text-[0.6875rem]">
+                Out of stock · queue
+              </span>
+            ) : (
+              <span className="text-fg-subtle font-mono text-[0.6875rem] tabular-nums">
+                {formatHourlyMillicents(price.hourlyMillicents)}
+              </span>
+            )}
           </>
         ) : (
           <span className="text-fg-subtle text-xs">

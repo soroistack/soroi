@@ -8,6 +8,9 @@ export const Route = createFileRoute("/_app/servers/")({
       context.queryClient.ensureQueryData(
         context.trpc.servers.list.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.servers.stockWaits.queryOptions(),
+      ),
       // The app count per server.
       context.queryClient.ensureQueryData(
         context.trpc.apps.list.queryOptions(),

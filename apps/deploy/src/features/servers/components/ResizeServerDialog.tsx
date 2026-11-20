@@ -1,13 +1,16 @@
 import type { ReactElement } from "react";
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { cloneElement, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Maximize2, PowerOff } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Clock, Maximize2, PowerOff } from "lucide-react";
+import { toast } from "sonner";
 import { formatCents } from "~/features/billing/format-money";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { STOCK_CHECK_MINUTES } from "~/features/servers/stock-wait";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
+import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { Checkbox } from "~/ui/Checkbox";
 import { Dialog } from "~/ui/Dialog";
@@ -49,16 +52,40 @@ export function ResizeServerDialog({
       onPlanStarted(plan.id);
     },
   });
+  const queueResize = useMutation(
+    trpc.servers.queueForStock.mutationOptions({
+      onSuccess: async () => {
+        setOpen(false);
+        toast.success(
+          `Resize of "${server.name}" queued. Dokkr runs it when there is stock.`,
+        );
+        await queryClient.invalidateQueries({
+          queryKey: trpc.servers.stockWaits.queryKey(),
+        });
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
   const off = server.status === "off";
   const types = (options.data?.serverTypes ?? []).filter(
     (type) =>
       type.name !== server.serverType.name &&
       type.architecture === server.serverType.architecture &&
       type.diskGb >= server.primaryDiskGb &&
-      type.availableIn.includes(server.location) &&
+      (type.availableIn.includes(server.location) ||
+        type.queueableIn.includes(server.location)) &&
       type.locked === null,
   );
   const chosen = types.find((type) => type.name === target);
+  const outOfStock =
+    chosen !== undefined && !chosen.availableIn.includes(server.location);
+  const resizeInput = chosen
+    ? {
+        id: server.id,
+        serverType: chosen.name,
+        upgradeDisk: upgradeDisk && chosen.diskGb > server.primaryDiskGb,
+      }
+    : null;
 
   return (
     <>
@@ -78,32 +105,7 @@ export function ResizeServerDialog({
         title={`Resize "${server.name}"`}
         description="The type changes only while the server is off. Your data stays."
       >
-        {!off ? (
-          <div className="flex flex-col gap-4">
-            <p className="text-fg-muted text-sm">
-              Shut the server down first. Dokkr asks the operating system to
-              stop, so nothing is lost.
-            </p>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button variant="ghost" onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                loading={flow.planning}
-                onClick={() =>
-                  void flow.start({
-                    operation: "server.power",
-                    input: { id: server.id, command: "shutdown" },
-                  })
-                }
-              >
-                <PowerOff />
-                Shut down server
-              </Button>
-            </div>
-          </div>
-        ) : options.isPending ? (
+        {options.isPending ? (
           <Spinner />
         ) : (
           <div className="flex flex-col gap-4">
@@ -112,10 +114,15 @@ export function ResizeServerDialog({
                 const price = type.prices.find(
                   (entry) => entry.location === server.location,
                 );
+                const stock = type.availableIn.includes(server.location)
+                  ? ""
+                  : " · out of stock";
                 return {
                   value: type.name,
                   label: `${type.name.toUpperCase()} · ${type.cores} vCPU · ${type.memoryGb} GB · ${type.diskGb} GB`,
-                  detail: price ? `${formatCents(price.monthlyCents)}/mo` : "",
+                  detail: price
+                    ? `${formatCents(price.monthlyCents)}/mo${stock}`
+                    : stock,
                 };
               })}
               value={target}
@@ -129,30 +136,71 @@ export function ResizeServerDialog({
                 label={`Grow the disk to ${chosen.diskGb} GB. You cannot size down again.`}
               />
             ) : null}
+            {outOfStock ? (
+              <Alert tone="info">
+                {chosen.name.toUpperCase()} is out of stock here. Dokkr checks
+                every {STOCK_CHECK_MINUTES} minutes. When stock appears, Dokkr
+                shuts the server down, resizes it and starts it again, so expect
+                about 1–2 minutes of downtime at that moment. If the server is
+                off then, it stays off. You can cancel on the Servers page until
+                it starts.
+              </Alert>
+            ) : !off ? (
+              <p className="text-fg-muted text-sm">
+                Shut the server down first. Dokkr asks the operating system to
+                stop, so nothing is lost.
+              </p>
+            ) : null}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="ghost" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button
-                variant="primary"
-                disabled={!chosen}
-                loading={flow.planning}
-                onClick={() => {
-                  if (!chosen) return;
-                  setOpen(false);
-                  void flow.start({
-                    operation: "server.resize",
-                    input: {
-                      id: server.id,
-                      serverType: chosen.name,
-                      upgradeDisk:
-                        upgradeDisk && chosen.diskGb > server.primaryDiskGb,
-                    },
-                  });
-                }}
-              >
-                Review resize
-              </Button>
+              {outOfStock ? (
+                <Button
+                  variant="primary"
+                  loading={queueResize.isPending}
+                  onClick={() => {
+                    if (!resizeInput) return;
+                    queueResize.mutate({
+                      operation: "server.resize",
+                      input: resizeInput,
+                    });
+                  }}
+                >
+                  <Clock />
+                  Queue resize
+                </Button>
+              ) : !off ? (
+                <Button
+                  variant="primary"
+                  loading={flow.planning}
+                  onClick={() =>
+                    void flow.start({
+                      operation: "server.power",
+                      input: { id: server.id, command: "shutdown" },
+                    })
+                  }
+                >
+                  <PowerOff />
+                  Shut down server
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  disabled={!resizeInput}
+                  loading={flow.planning}
+                  onClick={() => {
+                    if (!resizeInput) return;
+                    setOpen(false);
+                    void flow.start({
+                      operation: "server.resize",
+                      input: resizeInput,
+                    });
+                  }}
+                >
+                  Review resize
+                </Button>
+              )}
             </div>
           </div>
         )}

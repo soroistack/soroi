@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
+import { StockWaitList } from "~/features/servers/components/StockWaitList";
 import { serverDotStatus } from "~/features/servers/servers";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
@@ -124,6 +125,7 @@ export function ServerList() {
         description="Cloud servers in your workspace, billed by the hour."
         actions={servers.length > 0 ? launch : undefined}
       />
+      <StockWaitList />
       {servers.length === 0 ? (
         <GlassPanel>
           <EmptyState

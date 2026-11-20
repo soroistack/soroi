@@ -1,9 +1,14 @@
 import type { LocationCode } from "~/features/locations/locations";
 import { useState } from "react";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { formatCents } from "~/features/billing/format-money";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
 import { LOCATION_CODES } from "~/features/locations/locations";
 import { networkZoneOf } from "~/features/networks/networks";
@@ -19,7 +24,9 @@ import { SshKeyPicker } from "~/features/servers/components/SshKeyPicker";
 import { VolumePicker } from "~/features/servers/components/VolumePicker";
 import { WizardStep } from "~/features/servers/components/WizardStep";
 import { serverNameSchema } from "~/features/servers/servers";
+import { STOCK_CHECK_MINUTES } from "~/features/servers/stock-wait";
 import { useTRPC } from "~/platform/trpc-client";
+import { ConfirmDialog } from "~/ui/ConfirmDialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { PageHeader } from "~/ui/PageHeader";
@@ -52,6 +59,13 @@ export function LaunchServerWizard() {
       )
       .sort((a, b) => priceIn(a) - priceIn(b));
   };
+  const queueableIn = (
+    type: (typeof options.serverTypes)[number] | undefined,
+    location: string,
+  ) =>
+    type?.locked === null &&
+    !type.availableIn.includes(location) &&
+    type.queueableIn.includes(location);
   const firstLocation =
     options.locations.find((location) => location.code === "fsn1") ??
     options.locations.find((location) => location.availableTypes > 0);
@@ -75,6 +89,7 @@ export function LaunchServerWizard() {
   const [volumeIds, setVolumeIds] = useState<string[]>([]);
   const [placementGroupId, setPlacementGroupId] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
+  const [confirmingQueue, setConfirmingQueue] = useState(false);
 
   const type = options.serverTypes.find((entry) => entry.name === serverType);
   const architecture = type?.architecture ?? "x86";
@@ -150,9 +165,11 @@ export function LaunchServerWizard() {
       (network.backups ? 1 + options.backupPercent / 100 : 1) +
     (ipMonthly * 1000) / HOURS_PER_MONTH;
 
+  const queued = queueableIn(type, location);
+  const monthlyCents = lines.reduce((sum, line) => sum + line.monthlyCents, 0);
   const blocker = !isLocationCode(location)
     ? "Pick a location."
-    : !type || !price || !type.availableIn.includes(location)
+    : !type || !price || !(type.availableIn.includes(location) || queued)
       ? `Pick a server type that is available in ${city}.`
       : !imageVersion
         ? `No Ubuntu image is available for ${type.name.toUpperCase()}.`
@@ -180,6 +197,21 @@ export function LaunchServerWizard() {
     },
   });
 
+  const queueLaunch = useMutation(
+    trpc.servers.queueForStock.mutationOptions({
+      onSuccess: async () => {
+        toast.success(
+          `Queued "${serverName}". Dokkr launches it when ${city} has stock.`,
+        );
+        await queryClient.invalidateQueries({
+          queryKey: trpc.servers.stockWaits.queryKey(),
+        });
+        void navigate({ to: "/servers" });
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+
   function changeLocation(code: string) {
     setLocation(code);
     const nextZone = networkZoneOf(code);
@@ -197,37 +229,50 @@ export function LaunchServerWizard() {
         ),
       ),
     );
-    if (!type?.availableIn.includes(code)) {
+    if (!type?.availableIn.includes(code) && !queueableIn(type, code)) {
       setServerType(orderableIn(code)[0]?.name ?? null);
     }
   }
 
-  function launch() {
+  function createInput() {
     if (
       blocker !== null ||
       !type ||
       !imageVersion ||
       !isLocationCode(location)
     ) {
+      return null;
+    }
+    return {
+      name: serverName,
+      location,
+      serverType: type.name,
+      image: imageVersion.name,
+      sshKeyIds,
+      ...network,
+      networkId: privateNetwork?.id,
+      firewallIds: [],
+      volumeIds: pickedVolumes.map((entry) => entry.id),
+      placementGroupId: placementGroup?.id,
+      // Every x86 Ubuntu server gets Docker, Caddy and the Dokkr agent, so apps can run on it.
+      appServer: architecture === "x86",
+    };
+  }
+
+  function launch() {
+    const input = createInput();
+    if (!input) return;
+    if (queued) {
+      setConfirmingQueue(true);
       return;
     }
-    void flow.start({
-      operation: "server.create",
-      input: {
-        name: serverName,
-        location,
-        serverType: type.name,
-        image: imageVersion.name,
-        sshKeyIds,
-        ...network,
-        networkId: privateNetwork?.id,
-        firewallIds: [],
-        volumeIds: pickedVolumes.map((entry) => entry.id),
-        placementGroupId: placementGroup?.id,
-        // Every x86 Ubuntu server gets Docker, Caddy and the Dokkr agent, so apps can run on it.
-        appServer: architecture === "x86",
-      },
-    });
+    void flow.start({ operation: "server.create", input });
+  }
+
+  async function confirmQueue() {
+    const input = createInput();
+    if (!input) return;
+    await queueLaunch.mutateAsync({ operation: "server.create", input });
   }
 
   return (
@@ -408,11 +453,50 @@ export function LaunchServerWizard() {
             hourlyMillicents={hourlyMillicents}
             blocker={blocker}
             launching={flow.planning}
+            queueHint={
+              queued
+                ? `Out of stock in ${city}. Dokkr launches it as soon as there is stock, checking every ${STOCK_CHECK_MINUTES} minutes. Billing starts only then.`
+                : null
+            }
             onLaunch={launch}
           />
         </div>
       </div>
       <PlanConfirmDialog change={flow} confirmLabel="Launch server" size="lg" />
+      <ConfirmDialog
+        open={confirmingQueue}
+        onOpenChange={setConfirmingQueue}
+        size="md"
+        title={`Queue "${serverName}"?`}
+        description={`${type?.name.toUpperCase() ?? "This type"} is out of stock in ${city}. Dokkr checks every ${STOCK_CHECK_MINUTES} minutes and launches the server as soon as there is stock. Billing starts only then.`}
+        confirmLabel="Queue launch"
+        onConfirm={confirmQueue}
+      >
+        <dl className="border-line flex flex-col gap-2 border-y py-3 text-sm">
+          {[
+            { label: "Name", value: serverName },
+            {
+              label: "Type",
+              value: type
+                ? `${type.name.toUpperCase()} · ${type.cores} vCPU · ${type.memoryGb} GB`
+                : "—",
+            },
+            { label: "Location", value: city },
+            {
+              label: "Per month",
+              value: `${formatCents(monthlyCents)}, excl. VAT`,
+            },
+          ].map((row) => (
+            <div key={row.label} className="flex justify-between gap-4">
+              <dt className="text-fg-subtle">{row.label}</dt>
+              <dd className="text-fg text-right">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-fg-muted text-sm">
+          You can cancel it on the Servers page until it starts.
+        </p>
+      </ConfirmDialog>
     </div>
   );
 }
