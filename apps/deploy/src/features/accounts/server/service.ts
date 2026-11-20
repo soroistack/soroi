@@ -1,6 +1,7 @@
 import type { DbOrTx } from "~/platform/db";
 import { count, gte, inArray, sql } from "drizzle-orm";
 import { user } from "~/features/accounts/server/auth-schema";
+import { SUPERADMIN_EMAIL } from "~/features/accounts/server/superadmin";
 
 const DAY_MS = 86_400_000;
 
@@ -42,4 +43,12 @@ export async function signupStats(db: DbOrTx, now = new Date()) {
     last30Days: daily.reduce((sum, value) => sum + value, 0),
     daily,
   };
+}
+
+// Unlike superadminAccess, a password login counts: callers only show read-only facts.
+export function isPlatformOwner(user: {
+  email: string;
+  emailVerified: boolean;
+}) {
+  return user.emailVerified && user.email.toLowerCase() === SUPERADMIN_EMAIL;
 }

@@ -8,6 +8,7 @@ import { billingRouter } from "~/features/billing/server/router";
 import { certificatesRouter } from "~/features/certificates/server/router";
 import { databasesRouter } from "~/features/databases/server/router";
 import { dnsRouter } from "~/features/dns/server/router";
+import { dokkrHostRouter } from "~/features/dokkr-host/server/router";
 import { domainsRouter } from "~/features/domains/server/router";
 import { firewallsRouter } from "~/features/firewalls/server/router";
 import { homeRouter } from "~/features/home/server/router";
@@ -33,6 +34,7 @@ export const appRouter = createTRPCRouter({
   admin: adminRouter,
   appDatabases: appDatabasesRouter,
   offsiteBackups: offsiteBackupsRouter,
+  dokkrHost: dokkrHostRouter,
   apps: appsRouter,
   assistant: assistantRouter,
   audit: auditRouter,

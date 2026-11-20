@@ -335,3 +335,38 @@ export async function latestCopies(
 }
 
 export type LatestCopy = Awaited<ReturnType<typeof latestCopies>>[number];
+
+export async function latestDokkrCopy(db: DbOrTx) {
+  const ownCopies = and(
+    isNull(OffsiteCopy.instanceId),
+    isNull(OffsiteCopy.workspaceId),
+    eq(OffsiteCopy.databaseName, DOKKR_DATABASE_NAME),
+  );
+  const [[latest], [uploaded]] = await Promise.all([
+    db
+      .select()
+      .from(OffsiteCopy)
+      .where(ownCopies)
+      .orderBy(desc(OffsiteCopy.createdAt))
+      .limit(1),
+    db
+      .select()
+      .from(OffsiteCopy)
+      .where(and(ownCopies, eq(OffsiteCopy.status, "uploaded")))
+      .orderBy(desc(OffsiteCopy.createdAt))
+      .limit(1),
+  ]);
+  if (!latest) return null;
+  return {
+    lastStatus: latest.status,
+    lastAt: latest.createdAt,
+    lastError: latest.error,
+    uploadedAt: uploaded?.createdAt ?? null,
+    sizeBytes: uploaded?.sizeBytes ?? null,
+    lockedUntil: uploaded
+      ? new Date(
+          uploaded.createdAt.getTime() + OFFSITE_RETENTION_DAYS * 86_400_000,
+        )
+      : null,
+  };
+}
