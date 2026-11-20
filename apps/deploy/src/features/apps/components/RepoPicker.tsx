@@ -1,6 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { GitConnectButtons } from "~/features/apps/components/GitConnectButtons";
 import { useTRPC } from "~/platform/trpc-client";
+import { Combobox } from "~/ui/Combobox";
 import { Field } from "~/ui/Field";
 import { Select } from "~/ui/Select";
 import { Skeleton } from "~/ui/Skeleton";
@@ -75,13 +76,14 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
         {repos.isPending ? (
           <Skeleton className="h-10" />
         ) : (
-          <Select
+          <Combobox
             value={value.repo || null}
             placeholder={
               (repos.data ?? []).length === 0
                 ? "No repos shared with Dokkr"
-                : "Pick a repo"
+                : "Search repos"
             }
+            emptyText="No repo matches."
             onValueChange={(repo) =>
               onChange({
                 connectionId,
@@ -104,10 +106,11 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
         {value.repo && branches.isPending ? (
           <Skeleton className="h-10" />
         ) : (
-          <Select
+          <Combobox
             value={value.branch || null}
             disabled={!value.repo}
-            placeholder="Pick a repo first"
+            placeholder={value.repo ? "Search branches" : "Pick a repo first"}
+            emptyText="No branch matches."
             onValueChange={(branch) =>
               onChange({ connectionId, repo: value.repo, branch })
             }
