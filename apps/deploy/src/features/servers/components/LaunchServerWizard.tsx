@@ -66,13 +66,30 @@ export function LaunchServerWizard() {
     type?.locked === null &&
     !type.availableIn.includes(location) &&
     type.queueableIn.includes(location);
+  // Shared vCPU is the default group: cheapest in stock, else the cheapest that can be queued.
+  const defaultTypeIn = (location: string) => {
+    const shared = options.serverTypes
+      .filter((type) => type.group === "shared" && type.locked === null)
+      .sort(
+        (a, b) =>
+          (a.prices.find((entry) => entry.location === location)
+            ?.monthlyCents ?? Number.POSITIVE_INFINITY) -
+          (b.prices.find((entry) => entry.location === location)
+            ?.monthlyCents ?? Number.POSITIVE_INFINITY),
+      );
+    return (
+      shared.find((type) => type.availableIn.includes(location)) ??
+      shared.find((type) => type.queueableIn.includes(location)) ??
+      orderableIn(location)[0]
+    )?.name;
+  };
   const firstLocation =
     options.locations.find((location) => location.code === "fsn1") ??
     options.locations.find((location) => location.availableTypes > 0);
 
   const [location, setLocation] = useState(firstLocation?.code ?? "");
   const [serverType, setServerType] = useState<string | null>(
-    orderableIn(firstLocation?.code ?? "")[0]?.name ?? null,
+    defaultTypeIn(firstLocation?.code ?? "") ?? null,
   );
   const ubuntuVersions = options.images
     .flatMap((group) => group.versions)
@@ -230,7 +247,7 @@ export function LaunchServerWizard() {
       ),
     );
     if (!type?.availableIn.includes(code) && !queueableIn(type, code)) {
-      setServerType(orderableIn(code)[0]?.name ?? null);
+      setServerType(defaultTypeIn(code) ?? null);
     }
   }
 
