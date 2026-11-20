@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { timeAgo } from "~/features/databases/database-status";
 import {
   createServerInput,
   resizeServerInput,
@@ -51,3 +52,34 @@ export const queueForStockInput = z.discriminatedUnion("operation", [
 ]);
 
 export const stockWaitIdInput = z.object({ id: z.uuid() });
+
+function spell(minutes: number) {
+  if (minutes < 2) return "briefly";
+  if (minutes < 60) return `for ${minutes} min`;
+  return `for ${Math.round(minutes / 60)} h`;
+}
+
+// Dokkr samples stock every STOCK_CHECK_MINUTES, so a shorter spell reads as "briefly".
+export function lastInStockLabel(
+  entry: {
+    at: Date | null;
+    forMinutes: number | null;
+    trackedSince: Date | null;
+  },
+  now: Date,
+) {
+  if (entry.at) {
+    const length =
+      entry.forMinutes === null ? "" : `, ${spell(entry.forMinutes)}`;
+    return `Last in stock ${timeAgo(entry.at, now)}${length}`;
+  }
+  if (entry.trackedSince) {
+    const day = entry.trackedSince.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
+    return `Not seen in stock since ${day}`;
+  }
+  return "No stock history yet";
+}

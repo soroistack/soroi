@@ -1,4 +1,4 @@
-import { index, pgTable } from "drizzle-orm/pg-core";
+import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { user } from "~/features/accounts/server/auth-schema";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { OperationPlan } from "~/features/operations/server/schema";
@@ -53,5 +53,28 @@ export const ServerStockWait = pgTable(
       table.createdAt,
     ),
     index("server_stock_wait_status_idx").on(table.status),
+  ],
+);
+
+// Hetzner reports only the stock right now. Dokkr keeps when each type was last in stock.
+export const ServerTypeStock = pgTable(
+  "server_type_stock",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    serverType: t.text().notNull(),
+    location: t.text().notNull(),
+    available: t.boolean().notNull(),
+    lastAvailableAt: t.timestamp({ withTimezone: true }),
+    // Start of the most recent in-stock spell, to tell how long it lasted.
+    lastAvailableSince: t.timestamp({ withTimezone: true }),
+    firstCheckedAt: t.timestamp({ withTimezone: true }).notNull(),
+    checkedAt: t.timestamp({ withTimezone: true }).notNull(),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+  }),
+  (table) => [
+    uniqueIndex("server_type_stock_type_location_idx").on(
+      table.serverType,
+      table.location,
+    ),
   ],
 );

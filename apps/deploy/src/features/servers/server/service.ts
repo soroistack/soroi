@@ -31,6 +31,10 @@ import {
   toLivePoints,
   toMetricSeries,
 } from "~/features/servers/server/metrics";
+import {
+  lastInStock,
+  readStockHistory,
+} from "~/features/servers/server/stock-history";
 import { serverUsageRefs } from "~/features/servers/server/usage-refs";
 import { LIVE_METRICS_INTERVAL_MS } from "~/features/servers/servers";
 import { listSshKeys } from "~/features/ssh-keys/server/service";
@@ -325,13 +329,15 @@ export async function getCreateOptions(
   deps: ServerDeps = defaultCloudDeps,
 ) {
   const { sellingPrices, getQuotaStatus } = await billing();
-  const [catalog, prices, quota, sshKeys, linkable] = await Promise.all([
-    (deps.catalog ?? defaultServerCatalog).get(db, workspace),
-    sellingPrices(deps.pricing),
-    getQuotaStatus(db, workspace.id),
-    listSshKeys(db, workspace.id),
-    listLinkable(db, workspace.id),
-  ]);
+  const [catalog, prices, quota, sshKeys, linkable, stockHistory] =
+    await Promise.all([
+      (deps.catalog ?? defaultServerCatalog).get(db, workspace),
+      sellingPrices(deps.pricing),
+      getQuotaStatus(db, workspace.id),
+      listSshKeys(db, workspace.id),
+      listLinkable(db, workspace.id),
+      readStockHistory(db),
+    ]);
   const pricesByType = new Map(
     prices.serverTypes.map((type) => [type.name, type.prices]),
   );
@@ -363,6 +369,11 @@ export async function getCreateOptions(
             isQueueableIn(type, location.code) &&
             typePrices.some((price) => price.location === location.code),
         ).map((location): string => location.code),
+        lastInStock: LOCATIONS.filter((location) =>
+          isQueueableIn(type, location.code),
+        ).map((location) =>
+          lastInStock(stockHistory, type.name, location.code),
+        ),
         prices: typePrices.map((price) => ({
           location: price.location,
           monthlyCents: price.monthlyCents,

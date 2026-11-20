@@ -5,9 +5,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Maximize2, PowerOff } from "lucide-react";
 import { toast } from "sonner";
 import { formatCents } from "~/features/billing/format-money";
+import { useNow } from "~/features/databases/components/use-now";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { STOCK_CHECK_MINUTES } from "~/features/servers/stock-wait";
+import { lastInStockLabel } from "~/features/servers/stock-wait";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
@@ -33,6 +35,7 @@ export function ResizeServerDialog({
 }: ResizeServerDialogProps) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const now = useNow();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<string | null>(initialTarget ?? null);
   const [upgradeDisk, setUpgradeDisk] = useState(false);
@@ -114,9 +117,12 @@ export function ResizeServerDialog({
                 const price = type.prices.find(
                   (entry) => entry.location === server.location,
                 );
+                const lastStock = type.lastInStock.find(
+                  (entry) => entry.location === server.location,
+                );
                 const stock = type.availableIn.includes(server.location)
                   ? ""
-                  : " · out of stock";
+                  : ` · out of stock${lastStock ? ` (${lastInStockLabel(lastStock, now).toLowerCase()})` : ""}`;
                 return {
                   value: type.name,
                   label: `${type.name.toUpperCase()} · ${type.cores} vCPU · ${type.memoryGb} GB · ${type.diskGb} GB`,

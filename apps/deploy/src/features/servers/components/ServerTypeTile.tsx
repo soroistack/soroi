@@ -3,8 +3,10 @@ import {
   formatCents,
   formatHourlyMillicents,
 } from "~/features/billing/format-money";
+import { useNow } from "~/features/databases/components/use-now";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 import { formatTraffic } from "~/features/servers/format-metrics";
+import { lastInStockLabel } from "~/features/servers/stock-wait";
 
 interface ServerTypeTileProps {
   type: ServerTypeOption;
@@ -23,6 +25,10 @@ export function ServerTypeTile({
 }: ServerTypeTileProps) {
   const price = type.prices.find((entry) => entry.location === location);
   const orderable = type.availableIn.includes(location) && price !== undefined;
+  const now = useNow();
+  const lastStock = type.lastInStock.find(
+    (entry) => entry.location === location,
+  );
   const queueable =
     !orderable && type.queueableIn.includes(location) && price !== undefined;
   const disabledReason = type.locked ?? `Not available in ${city} right now.`;
@@ -63,9 +69,16 @@ export function ServerTypeTile({
               <span className="text-fg-subtle text-xs">/mo</span>
             </span>
             {queueable && type.locked === null ? (
-              <span className="text-flare text-[0.6875rem]">
-                Out of stock · queue
-              </span>
+              <>
+                <span className="text-flare text-[0.6875rem]">
+                  Out of stock · queue
+                </span>
+                {lastStock ? (
+                  <span className="text-fg-subtle text-right text-xs">
+                    {lastInStockLabel(lastStock, now)}
+                  </span>
+                ) : null}
+              </>
             ) : (
               <span className="text-fg-subtle font-mono text-[0.6875rem] tabular-nums">
                 {formatHourlyMillicents(price.hourlyMillicents)}
