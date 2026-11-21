@@ -160,4 +160,11 @@ describe("production has no reachable fake", () => {
       /TELEGRAM_BOT_TOKEN\/TELEGRAM_CHAT_ID/,
     );
   });
+
+  it("refuses the local app bucket endpoint at start", async () => {
+    vi.stubEnv("APP_BUCKETS_S3_DEV_ENDPOINT", "http://localhost:4020");
+    await expect(import("~/platform/env")).rejects.toThrow(
+      /APP_BUCKETS_S3_DEV_ENDPOINT/,
+    );
+  });
 });

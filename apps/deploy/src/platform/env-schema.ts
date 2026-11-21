@@ -167,6 +167,12 @@ export const serverEnvSchema = z.object({
   OFFSITE_S3_URI_STYLE: z.enum(["host", "path"]).default("host"),
   // gpg passphrase for the copies. Without it nobody can read a copy, so keep it in a password manager.
   OFFSITE_BACKUP_PASSPHRASE: z.string().default(""),
+  // App buckets: S3 keys of a separate Hetzner project that holds only app buckets, never the backup keys.
+  // They open every bucket in that project. Both empty turns app buckets off.
+  APP_BUCKETS_S3_ACCESS_KEY: z.string().default(""),
+  APP_BUCKETS_S3_SECRET_KEY: z.string().default(""),
+  // Development only: one endpoint for every location, e.g. `pnpm s3:fake` on http://localhost:4020.
+  APP_BUCKETS_S3_DEV_ENDPOINT: z.string().default(""),
   // Server error reports. Used only when APP_ENV is production. Empty turns Sentry off.
   SENTRY_DSN: z.string().default(""),
 });
@@ -244,6 +250,10 @@ export function productionEnvProblems(env: ServerEnv) {
   need(
     env.ASSISTANT_FAKE_MODEL === "",
     "ASSISTANT_FAKE_MODEL must be empty: the demo model is for development only.",
+  );
+  need(
+    env.APP_BUCKETS_S3_DEV_ENDPOINT === "",
+    "APP_BUCKETS_S3_DEV_ENDPOINT must be empty: it points app buckets at a local fake.",
   );
 
   // Telegram alerts need both the bot and the chat. One alone sends nothing.
@@ -356,6 +366,18 @@ export function productionEnvProblems(env: ServerEnv) {
     env.OFFSITE_BACKUP_PASSPHRASE === "" ||
       env.OFFSITE_BACKUP_PASSPHRASE.length >= 24,
     "OFFSITE_BACKUP_PASSPHRASE must be at least 24 characters (openssl rand -base64 32).",
+  );
+  problems.push(
+    ...pairProblem(
+      "APP_BUCKETS_S3_ACCESS_KEY/APP_BUCKETS_S3_SECRET_KEY",
+      env.APP_BUCKETS_S3_ACCESS_KEY,
+      env.APP_BUCKETS_S3_SECRET_KEY,
+    ),
+  );
+  need(
+    env.APP_BUCKETS_S3_ACCESS_KEY === "" ||
+      env.APP_BUCKETS_S3_ACCESS_KEY !== env.OFFSITE_S3_ACCESS_KEY,
+    "APP_BUCKETS_S3_ACCESS_KEY must not be the backup key: app servers receive it.",
   );
   need(
     env.SENTRY_DSN === "" || isHttpsUrl(env.SENTRY_DSN),

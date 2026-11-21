@@ -85,6 +85,11 @@ describe("parseServerEnv in production", () => {
   it.each([
     [{ HETZNER_API_BASE: "http://localhost:4010/v1" }, /HETZNER_API_BASE/],
     [{ ASSISTANT_FAKE_MODEL: "1" }, /ASSISTANT_FAKE_MODEL/],
+    [
+      { APP_BUCKETS_S3_DEV_ENDPOINT: "http://localhost:4020" },
+      /APP_BUCKETS_S3_DEV_ENDPOINT/,
+    ],
+    [{ APP_BUCKETS_S3_ACCESS_KEY: "app-key" }, /APP_BUCKETS_S3_ACCESS_KEY/],
     [{ VITE_APP_ENV: "development" }, /VITE_APP_ENV/],
     [{ BASE_URL: "http://dokkr.dev" }, /BASE_URL/],
     [{ AUTH_SECRET: "short-but-16-chars" }, /AUTH_SECRET/],
