@@ -12,7 +12,7 @@ const NEEDS = [
   },
   {
     title: "Files",
-    text: "Each deploy replaces the container. Keep uploads and SQLite files in a persistent folder, set in the app's settings.",
+    text: "Each deploy replaces the container. Keep uploads and SQLite files in a persistent folder, set in the app's settings. For uploads that must survive losing the server, attach a bucket.",
   },
 ] as const;
 
