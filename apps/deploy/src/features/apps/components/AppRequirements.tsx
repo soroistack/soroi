@@ -3,24 +3,16 @@ import { GlassPanel } from "~/ui/GlassPanel";
 
 const NEEDS = [
   {
-    title: "A Dockerfile, or nothing",
-    text: "Without a Dockerfile Dokkr detects Node, Bun, PHP, Python, Go and static sites. For Node and Bun it runs the build script, then the start script from package.json. It reads the Node version from .nvmrc or engines.",
+    title: "Build",
+    text: "A Dockerfile, or a package.json with build and start scripts. Dokkr also detects PHP, Python, Go and static sites.",
   },
   {
-    title: "Listen on PORT",
-    text: "Read the PORT variable and listen on all interfaces (0.0.0.0), not on localhost.",
+    title: "Port",
+    text: "Set the port your app listens on, and listen on all interfaces (0.0.0.0), not localhost. Apps that read PORT work with any value.",
   },
   {
-    title: "Answer the health check",
-    text: "The health check path (default /) must answer with a 2xx or 3xx status. Traffic moves to a new version only then.",
-  },
-  {
-    title: "Env vars, files, migrations",
-    text: "Paste your .env under Environment. Set a persistent folder for files that must survive deploys. Put migrations in the release command.",
-  },
-  {
-    title: "Not needed any more",
-    text: "pm2, nginx, certbot and an SSH deploy workflow. Dokkr builds, runs, restarts and serves the app with HTTPS.",
+    title: "Files",
+    text: "Each deploy replaces the container. Keep uploads and SQLite files in a persistent folder, set in the app's settings.",
   },
 ] as const;
 
