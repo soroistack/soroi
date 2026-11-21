@@ -109,9 +109,9 @@ describe("day ticks", () => {
     expect(ticks[0]).toBeCloseTo(0.5 / 7);
   });
 
-  it("labels the days that fill more than half a day", () => {
+  it("labels each day that fills enough of the bar", () => {
     const labels = (time: Date) => dayLabels(time).map((entry) => entry.label);
-    expect(labels(at(21, 13, 0))).toEqual([
+    expect(labels(at(21, 20, 0))).toEqual([
       "Sun",
       "Mon",
       "Tue",
@@ -120,7 +120,7 @@ describe("day ticks", () => {
       "Fri",
       "Sat",
     ]);
-    expect(labels(at(21, 11, 0))).toEqual([
+    expect(labels(at(21, 4, 0))).toEqual([
       "Sat",
       "Sun",
       "Mon",
@@ -129,6 +129,7 @@ describe("day ticks", () => {
       "Thu",
       "Fri",
     ]);
+    expect(labels(now)).toHaveLength(8);
   });
 });
 

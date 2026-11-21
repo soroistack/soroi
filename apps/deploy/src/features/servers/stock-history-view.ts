@@ -3,6 +3,7 @@ export const STOCK_HISTORY_DAYS = 7;
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 const WINDOW_MS = STOCK_HISTORY_DAYS * DAY;
+const MIN_LABELLED_DAY = 0.4 * DAY;
 
 export interface StockSpell {
   startedAt: Date;
@@ -90,7 +91,8 @@ export function midnightFractions(now: Date) {
   return fractions;
 }
 
-// A weekday label in the middle of each UTC day that fills more than half a day of the bar.
+// A weekday label in the middle of each UTC day on the bar.
+// Short edge days get none, so labels never overlap or run off the bar.
 export function dayLabels(now: Date) {
   const start = windowStartOf(now);
   const labels: { at: number; label: string }[] = [];
@@ -101,7 +103,7 @@ export function dayLabels(now: Date) {
   ) {
     const from = Math.max(day, start);
     const to = Math.min(day + DAY, now.getTime());
-    if (to - from <= DAY / 2) continue;
+    if (to - from < MIN_LABELLED_DAY) continue;
     labels.push({
       at: (fraction(from, now) + fraction(to, now)) / 2,
       label: new Date(day).toLocaleDateString("en-GB", {

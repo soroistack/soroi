@@ -287,7 +287,7 @@ describe.skipIf(!databaseUrl)("server stock history (database)", () => {
     await expect(
       caller.stockHistory({
         serverType: typeName,
-        location: "mars1" as "hel1",
+        location: "mars1",
       }),
     ).rejects.toThrow();
   });

@@ -60,7 +60,12 @@ export const stockHistoryInput = z.object({
     .trim()
     .toLowerCase()
     .regex(/^[a-z0-9-]{1,40}$/),
-  location: z.enum(LOCATION_CODES),
+  // A string, because stock wait rows carry the location as plain text.
+  location: z
+    .string()
+    .refine((code) => LOCATION_CODES.some((known) => known === code), {
+      message: "Unknown location.",
+    }),
 });
 
 function spell(minutes: number) {
