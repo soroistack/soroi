@@ -15,6 +15,7 @@ export const Route = createFileRoute("/_app")({
     const { queryClient, trpc } = context;
     await Promise.all([
       queryClient.ensureQueryData(trpc.workspaces.me.queryOptions()),
+      queryClient.ensureQueryData(trpc.buckets.access.queryOptions()),
     ]);
     return { renderedAt };
   },

@@ -30,6 +30,17 @@ export const Route = createFileRoute("/_app/apps/$appId")({
       deps.tab === "settings"
         ? queryClient.ensureQueryData(trpc.apps.stack.queryOptions())
         : null,
+      deps.tab === "settings"
+        ? queryClient
+            .ensureQueryData(trpc.buckets.access.queryOptions())
+            .then((access) =>
+              access.allowed
+                ? queryClient.ensureQueryData(
+                    trpc.buckets.forApp.queryOptions({ appId: params.appId }),
+                  )
+                : null,
+            )
+        : null,
       deps.tab === "ci"
         ? queryClient.ensureQueryData(
             trpc.apps.ciSnippets.queryOptions({ appId: params.appId }),

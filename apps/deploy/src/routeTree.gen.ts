@@ -16,6 +16,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
+import { Route as AppBucketsRouteImport } from './routes/_app.buckets'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as AppVulnerabilitiesRouteImport } from './routes/_app.vulnerabilities'
@@ -74,6 +75,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAuditRoute = AppAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBucketsRoute = AppBucketsRouteImport.update({
+  id: '/buckets',
+  path: '/buckets',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -210,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/verify-email': typeof VerifyEmailRoute
   '/audit': typeof AppAuditRoute
+  '/buckets': typeof AppBucketsRoute
   '/settings': typeof AppSettingsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -242,6 +249,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/verify-email': typeof VerifyEmailRoute
   '/audit': typeof AppAuditRoute
+  '/buckets': typeof AppBucketsRoute
   '/settings': typeof AppSettingsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -277,6 +285,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_app/audit': typeof AppAuditRoute
+  '/_app/buckets': typeof AppBucketsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
   '/_app/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -313,6 +322,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/verify-email'
     | '/audit'
+    | '/buckets'
     | '/settings'
     | '/ssh-keys'
     | '/vulnerabilities'
@@ -345,6 +355,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/verify-email'
     | '/audit'
+    | '/buckets'
     | '/settings'
     | '/ssh-keys'
     | '/vulnerabilities'
@@ -379,6 +390,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/verify-email'
     | '/_app/audit'
+    | '/_app/buckets'
     | '/_app/settings'
     | '/_app/ssh-keys'
     | '/_app/vulnerabilities'
@@ -475,6 +487,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/audit'
       preLoaderRoute: typeof AppAuditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/buckets': {
+      id: '/_app/buckets'
+      path: '/buckets'
+      fullPath: '/buckets'
+      preLoaderRoute: typeof AppBucketsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -657,6 +676,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAuditRoute: typeof AppAuditRoute
+  AppBucketsRoute: typeof AppBucketsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSshKeysRoute: typeof AppSshKeysRoute
   AppVulnerabilitiesRoute: typeof AppVulnerabilitiesRoute
@@ -676,6 +696,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAuditRoute: AppAuditRoute,
+  AppBucketsRoute: AppBucketsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSshKeysRoute: AppSshKeysRoute,
   AppVulnerabilitiesRoute: AppVulnerabilitiesRoute,

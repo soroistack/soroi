@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   AppWindow,
+  Archive,
   Database,
   Globe,
   KeyRound,
@@ -23,6 +24,8 @@ export interface NavItem {
   mobilePrimary?: boolean;
   // Extra words the command palette matches.
   keywords?: string[];
+  // Shown only when buckets.access allows it. The page itself says when it is not available.
+  bucketsOnly?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -85,6 +88,14 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ShieldAlert,
     group: "advanced",
     keywords: ["cve", "security", "patch", "exploit", "updates"],
+  },
+  {
+    label: "Buckets",
+    to: "/buckets",
+    icon: Archive,
+    group: "advanced",
+    bucketsOnly: true,
+    keywords: ["s3", "object storage", "uploads", "files"],
   },
   {
     label: "Audit log",

@@ -1,4 +1,5 @@
 import { useId, useState, useSyncExternalStore } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMatch } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -9,10 +10,11 @@ import {
 } from "~/features/shell/advanced-nav-state";
 import { NavLink } from "~/features/shell/components/NavLink";
 import { isNavItemActive, navItemsIn } from "~/features/shell/nav-items";
+import { useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 import { duration, ease } from "~/ui/motion-presets";
 
-const ADVANCED_ITEMS = navItemsIn("advanced");
+const ALL_ADVANCED_ITEMS = navItemsIn("advanced");
 
 interface AdvancedNavGroupProps {
   pathname: string;
@@ -24,6 +26,13 @@ export function AdvancedNavGroup({
   pathname,
   onNavigate,
 }: AdvancedNavGroupProps) {
+  const trpc = useTRPC();
+  const { data: buckets } = useSuspenseQuery(
+    trpc.buckets.access.queryOptions(),
+  );
+  const advancedItems = ALL_ADVANCED_ITEMS.filter(
+    (item) => !item.bucketsOnly || buckets.allowed,
+  );
   const viewerId = useMatch({
     from: "/_app",
     shouldThrow: false,
@@ -38,7 +47,7 @@ export function AdvancedNavGroup({
   const [fallback, setFallback] = useState<boolean | null>(null);
   const open = fallback ?? remembered;
   const listId = useId();
-  const activeInside = ADVANCED_ITEMS.some((item) =>
+  const activeInside = advancedItems.some((item) =>
     isNavItemActive(item, pathname),
   );
   // An advanced page stays visible in the nav without changing the remembered choice.
@@ -84,7 +93,7 @@ export function AdvancedNavGroup({
             }}
             className="flex flex-col gap-0.5"
           >
-            {ADVANCED_ITEMS.map((item) => (
+            {advancedItems.map((item) => (
               <NavLink
                 key={item.to}
                 item={item}
