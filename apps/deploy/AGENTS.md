@@ -229,6 +229,15 @@ src/
 - A new instance must fit in memory: `defaultPostgresMemoryMb` (an eighth of RAM, 256 MB to 2 GB) plus the apps (measured use, else their limit) plus `SYSTEM_RESERVE_MB`. `app.delete` refuses while the app has a shared database.
 - `project.setup` takes `database: "none" | "shared" | "dedicated"`. The old booleans still parse: true is dedicated. A shared database needs an app.
 
+## App buckets
+
+- `features/buckets`: Object Storage buckets (`bucket.create`, `bucket.delete`) and one bucket per app (`app.bucket_attach`, `app.bucket_detach`). Hetzner has no Cloud API for buckets; Dokkr calls S3 itself (`providers/object-storage/app-storage.ts`), one endpoint per location (fsn1, nbg1, hel1).
+- The keys are the global `APP_BUCKETS_S3_*` setting, from a separate Hetzner project that holds only app buckets. Never the `OFFSITE_*` or `BACKUP_S3_*` keys. Read them only through `appBucketCredentials()`, so a per-server source can replace it.
+- These keys open every bucket in their project and app servers receive them. This is the one project-wide credential that may reach an app server, so every bucket procedure, operation and the deploy env serve only workspaces with the platform owner (`bucketsAllowedForUser`, `bucketsAllowedForWorkspace`). Everyone else gets NOT_FOUND and no keys.
+- The `bucket` table decides which workspace owns a bucket, never the S3 listing.
+- The deploy builds the S3 env from the attachment at dispatch (`appBucketEnv` in `buildCommand`), so new keys apply on the next deploy. The app's own env vars with the same names win.
+- `pnpm s3:fake` serves a fake Object Storage on port 4020 for development (`APP_BUCKETS_S3_DEV_ENDPOINT`). Production refuses that variable.
+
 ## Assistant
 
 - The assistant uses the MCP tool registry with an `assistant` actor. It never approves: plans that need approval become approval cards the person clicks.

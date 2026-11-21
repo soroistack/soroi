@@ -82,6 +82,7 @@ export const AUDIT_SUBJECT_TYPES = [
   "git_connection",
   "domain",
   "registrar",
+  "bucket",
   ...CLOUD_RESOURCE_KINDS,
 ] as const;
 

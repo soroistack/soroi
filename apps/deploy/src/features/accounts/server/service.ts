@@ -52,3 +52,12 @@ export function isPlatformOwner(user: {
 }) {
   return user.emailVerified && user.email.toLowerCase() === SUPERADMIN_EMAIL;
 }
+
+export async function includesPlatformOwner(db: DbOrTx, userIds: string[]) {
+  if (userIds.length === 0) return false;
+  const rows = await db
+    .select({ email: user.email, emailVerified: user.emailVerified })
+    .from(user)
+    .where(inArray(user.id, userIds));
+  return rows.some(isPlatformOwner);
+}

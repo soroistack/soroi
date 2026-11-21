@@ -18,6 +18,7 @@ import { readEnv } from "~/features/apps/server/env-vars";
 import { reportCommitStatus } from "~/features/apps/server/git-access";
 import { sealHostCommand } from "~/features/apps/server/host-commands";
 import { App, AppDomain, Deployment } from "~/features/apps/server/schema";
+import { mergeBucketEnv } from "~/features/buckets/buckets";
 import {
   commandStatuses,
   enqueueSealedCommand,
@@ -136,7 +137,12 @@ async function buildCommand(
   deployment: DeploymentRow,
   box: SecretBox,
 ): Promise<QueuedHostCommand> {
-  const env = await readEnv(db, app.id, box);
+  // Loaded on use: the buckets feature reads its keys from the env, and the operations registry imports this file.
+  const { appBucketEnv } = await import("~/features/buckets/server/service");
+  const env = mergeBucketEnv(
+    await appBucketEnv(db, app),
+    await readEnv(db, app.id, box),
+  );
   env.PORT ??= String(app.port);
   if (deployment.trigger === "rollback" || deployment.trigger === "restart") {
     if (!deployment.image) throw new Error("A rollback needs an image.");

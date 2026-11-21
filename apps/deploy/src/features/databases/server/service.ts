@@ -62,6 +62,8 @@ export {
   createDatabaseOperations,
 } from "~/features/databases/server/operations";
 
+export { defaultSecretBox } from "~/features/databases/server/agent-commands";
+
 export {
   backupStorageFromEnv,
   bucketFor,

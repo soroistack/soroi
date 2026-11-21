@@ -75,6 +75,14 @@ export function listWorkspacesForUser(db: DbOrTx, userId: string) {
     .orderBy(asc(WorkspaceMember.createdAt));
 }
 
+export async function listMemberUserIds(db: DbOrTx, workspaceId: string) {
+  const rows = await db
+    .select({ userId: WorkspaceMember.userId })
+    .from(WorkspaceMember)
+    .where(eq(WorkspaceMember.workspaceId, workspaceId));
+  return rows.map((row) => row.userId);
+}
+
 export async function renameWorkspace(
   db: DbOrTx,
   workspaceId: string,

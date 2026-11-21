@@ -309,6 +309,15 @@ export async function listApps(
 
 export type AppSummary = Awaited<ReturnType<typeof listApps>>[number];
 
+// Names only, for features that point at apps (buckets).
+export function listAppNames(db: DbOrTx, workspaceId: string) {
+  return db
+    .select({ id: App.id, name: App.name, slug: App.slug })
+    .from(App)
+    .where(and(eq(App.workspaceId, workspaceId), isNull(App.deletedAt)))
+    .orderBy(asc(App.name));
+}
+
 // One app with its settings, env keys (never values), domains and current deployment.
 export async function getAppDetail(
   db: DbOrTx,
