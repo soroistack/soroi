@@ -33,6 +33,18 @@ describe("signRequest", () => {
     expect(path.url).toBe("https://minio:9000/b/x/y.info");
   });
 
+  it("addresses the service itself for ListBuckets", () => {
+    expect(signRequest(config, { method: "GET", bucket: "", now }).url).toBe(
+      "https://fsn1.your-objectstorage.com/",
+    );
+    expect(
+      signRequest(
+        { ...config, endpoint: "http://localhost:4020", uriStyle: "path" },
+        { method: "GET", bucket: "", now },
+      ).url,
+    ).toBe("http://localhost:4020/");
+  });
+
   it("signs with SigV4 for the region and S3", () => {
     const signed = signRequest(config, {
       method: "DELETE",

@@ -1,7 +1,8 @@
 // A small S3 client for Object Storage: list, delete and create buckets, signed with AWS Signature V4.
-// Dokkr uses it to purge a deleted database's backup prefix once its retention ends.
+// Dokkr uses it to purge a deleted database's backup prefix and to manage app buckets.
 import { createHash, createHmac } from "node:crypto";
-import { request } from "node:https";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
 
 export interface S3Config {
   // e.g. "https://fsn1.your-objectstorage.com" or "https://minio:9000".
@@ -56,11 +57,13 @@ export function signRequest(
   },
 ) {
   const base = new URL(config.endpoint);
-  const host =
-    config.uriStyle === "host" ? `${input.bucket}.${base.host}` : base.host;
-  const path =
-    config.uriStyle === "host"
-      ? `/${encode(input.key ?? "", true)}`
+  // An empty bucket addresses the service itself, as ListBuckets does.
+  const hostStyle = config.uriStyle === "host" && input.bucket !== "";
+  const host = hostStyle ? `${input.bucket}.${base.host}` : base.host;
+  const path = hostStyle
+    ? `/${encode(input.key ?? "", true)}`
+    : input.bucket === ""
+      ? "/"
       : `/${encode(input.bucket)}${input.key === undefined ? "" : `/${encode(input.key, true)}`}`;
   const query = Object.entries(input.query ?? {})
     .map(([key, value]) => [encode(key), encode(value)] as const)
@@ -167,6 +170,8 @@ function send(
   method: string,
   body?: string | Buffer,
 ) {
+  // Plain http only reaches a local fake or MinIO in development and tests.
+  const request = signed.url.startsWith("http://") ? httpRequest : httpsRequest;
   return new Promise<S3Response>((resolve, reject) => {
     const req = request(
       signed.url,
@@ -205,9 +210,27 @@ function decodeXml(text: string) {
     .replaceAll("&amp;", "&");
 }
 
+function errorCode(response: S3Response) {
+  return /<Code>([^<]+)<\/Code>/.exec(response.body)?.[1] ?? "unknown";
+}
+
 function fail(what: string, response: S3Response): never {
-  const code = /<Code>([^<]+)<\/Code>/.exec(response.body)?.[1] ?? "unknown";
-  throw new Error(`S3 ${what} failed with ${response.status} (${code}).`);
+  throw new Error(
+    `S3 ${what} failed with ${response.status} (${errorCode(response)}).`,
+  );
+}
+
+// Parses a ListAllMyBucketsResult.
+export function parseBucketList(xml: string) {
+  const buckets: { name: string; createdAt: string | null }[] = [];
+  for (const match of xml.matchAll(/<Bucket>([\s\S]*?)<\/Bucket>/g)) {
+    const inner = match[1] ?? "";
+    const name = /<Name>([^<]*)<\/Name>/.exec(inner)?.[1];
+    if (name === undefined) continue;
+    const created = /<CreationDate>([^<]*)<\/CreationDate>/.exec(inner)?.[1];
+    buckets.push({ name: decodeXml(name), createdAt: created ?? null });
+  }
+  return buckets;
 }
 
 export function createS3Client(config: S3Config) {
@@ -293,6 +316,47 @@ export function createS3Client(config: S3Config) {
       const response = await call({ method: "PUT", bucket });
       if (response.status !== 200 && response.status !== 409)
         fail("create bucket", response);
+    },
+    // Unlike createBucket, says when the name exists already: in these keys' project ("owned") or elsewhere ("taken").
+    async createNewBucket(
+      bucket: string,
+    ): Promise<{ ok: true } | { ok: false; reason: "owned" | "taken" }> {
+      const response = await call({ method: "PUT", bucket });
+      if (response.status === 200) return { ok: true };
+      const code = errorCode(response);
+      if (code === "BucketAlreadyOwnedByYou")
+        return { ok: false, reason: "owned" };
+      if (code === "BucketAlreadyExists") return { ok: false, reason: "taken" };
+      fail("create bucket", response);
+    },
+    async deleteBucket(
+      bucket: string,
+    ): Promise<{ ok: true } | { ok: false; reason: "not_empty" | "missing" }> {
+      const response = await call({ method: "DELETE", bucket });
+      if (response.status === 204 || response.status === 200)
+        return { ok: true };
+      const code = errorCode(response);
+      if (code === "BucketNotEmpty") return { ok: false, reason: "not_empty" };
+      if (code === "NoSuchBucket") return { ok: false, reason: "missing" };
+      fail("delete bucket", response);
+    },
+    async listBuckets() {
+      const response = await call({ method: "GET", bucket: "" });
+      if (response.status !== 200) fail("list buckets", response);
+      return parseBucketList(response.body);
+    },
+    // Null when the bucket does not exist.
+    async hasObjects(bucket: string) {
+      const response = await call({
+        method: "GET",
+        bucket,
+        query: { "list-type": "2", "max-keys": "1" },
+      });
+      if (response.status === 404 && errorCode(response) === "NoSuchBucket") {
+        return null;
+      }
+      if (response.status !== 200) fail("list", response);
+      return response.body.includes("<Key>");
     },
   };
 }
