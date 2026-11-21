@@ -152,4 +152,12 @@ describe("production has no reachable fake", () => {
       /HETZNER_API_BASE[\s\S]*ASSISTANT_FAKE_MODEL/,
     );
   });
+
+  it("refuses a Telegram bot without a chat for vulnerability alerts", async () => {
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "123:not-real");
+    vi.stubEnv("TELEGRAM_CHAT_ID", "");
+    await expect(import("~/platform/env")).rejects.toThrow(
+      /TELEGRAM_BOT_TOKEN\/TELEGRAM_CHAT_ID/,
+    );
+  });
 });

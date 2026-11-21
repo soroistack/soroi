@@ -118,6 +118,12 @@ export const serverEnvSchema = z.object({
   GITLAB_CLIENT_ID: z.string().default(""),
   GITLAB_CLIENT_SECRET: z.string().default(""),
   GITLAB_BASE_URL: z.url().default("https://gitlab.com"),
+  // Vulnerability alerts (features/vulnerabilities). A GitHub token raises the API limit for release dates
+  // and Bun advisories from 60 to 5000 requests an hour; any token with public read access works.
+  VULNERABILITY_GITHUB_TOKEN: z.string().default(""),
+  // Telegram messages for new critical patches. Empty turns them off; the page works without them.
+  TELEGRAM_BOT_TOKEN: z.string().default(""),
+  TELEGRAM_CHAT_ID: z.string().default(""),
   // Domain buying. Porkbun sells most TLDs, INWX .ee, .fi and TLDs Porkbun lacks.
   // Empty keys in development use in-memory fake registrars. Production refuses to sell then.
   PORKBUN_API_KEY: z.string().default(""),
@@ -238,6 +244,15 @@ export function productionEnvProblems(env: ServerEnv) {
   need(
     env.ASSISTANT_FAKE_MODEL === "",
     "ASSISTANT_FAKE_MODEL must be empty: the demo model is for development only.",
+  );
+
+  // Telegram alerts need both the bot and the chat. One alone sends nothing.
+  problems.push(
+    ...pairProblem(
+      "TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID",
+      env.TELEGRAM_BOT_TOKEN,
+      env.TELEGRAM_CHAT_ID,
+    ),
   );
 
   // Registrars: production keys only. Without keys, domain buying is off.

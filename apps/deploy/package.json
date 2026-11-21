@@ -30,6 +30,7 @@
     "hetzner:fake": "tsx src/providers/hetzner/fake/serve.ts",
     "secrets:reencrypt": "dotenv -o -- tsx scripts/ops/reencrypt-secrets.ts",
     "owner:set": "dotenv -o -- tsx scripts/ops/set-owner.ts",
+    "vulnerabilities:scan": "dotenv -- tsx scripts/ops/scan-vulnerabilities.ts",
     "hetzner:add-project": "dotenv -o -- tsx scripts/ops/add-hetzner-project.ts"
   },
   "dependencies": {

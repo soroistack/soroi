@@ -26,6 +26,7 @@ import { snapshotsRouter } from "~/features/snapshots/server/router";
 import { sshKeysRouter } from "~/features/ssh-keys/server/router";
 import { storageBoxesRouter } from "~/features/storage-boxes/server/router";
 import { volumesRouter } from "~/features/volumes/server/router";
+import { vulnerabilitiesRouter } from "~/features/vulnerabilities/server/router";
 import { workspacesRouter } from "~/features/workspaces/server/router";
 import { createTRPCRouter } from "~/platform/trpc";
 
@@ -59,6 +60,7 @@ export const appRouter = createTRPCRouter({
   sshKeys: sshKeysRouter,
   storageBoxes: storageBoxesRouter,
   volumes: volumesRouter,
+  vulnerabilities: vulnerabilitiesRouter,
   workspaces: workspacesRouter,
 });
 

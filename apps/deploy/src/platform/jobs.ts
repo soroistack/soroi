@@ -17,6 +17,7 @@ import { actionPollerJob } from "~/features/operations/server/action-poller-job"
 import { stockHistoryJob } from "~/features/servers/server/stock-history-job";
 import { stockQueueJob } from "~/features/servers/server/stock-queue-job";
 import { snapshotSyncJob } from "~/features/snapshots/server/snapshot-sync-job";
+import { vulnerabilityScanJob } from "~/features/vulnerabilities/server/vulnerability-jobs";
 
 // Every in-process background job. Each feature adds its job here.
 export const backgroundJobs: BackgroundJob[] = [
@@ -34,4 +35,5 @@ export const backgroundJobs: BackgroundJob[] = [
   snapshotSyncJob,
   stockHistoryJob,
   stockQueueJob,
+  vulnerabilityScanJob,
 ];

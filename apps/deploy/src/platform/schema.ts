@@ -16,6 +16,7 @@ import * as operationsSchema from "~/features/operations/server/schema";
 import * as projectPoolSchema from "~/features/project-pool/server/schema";
 import * as serversSchema from "~/features/servers/server/schema";
 import * as storageBoxesSchema from "~/features/storage-boxes/server/schema";
+import * as vulnerabilitiesSchema from "~/features/vulnerabilities/server/schema";
 import * as workspacesSchema from "~/features/workspaces/server/schema";
 
 // Every feature's Drizzle tables. Add a feature's schema here so relational queries can see it.
@@ -38,5 +39,6 @@ export const schema = {
   ...projectPoolSchema,
   ...serversSchema,
   ...storageBoxesSchema,
+  ...vulnerabilitiesSchema,
   ...workspacesSchema,
 };
