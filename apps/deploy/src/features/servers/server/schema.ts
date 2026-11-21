@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { user } from "~/features/accounts/server/auth-schema";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
@@ -76,5 +77,29 @@ export const ServerTypeStock = pgTable(
       table.serverType,
       table.location,
     ),
+  ],
+);
+
+// One row per in-stock spell of a type in a location. Kept 30 days.
+export const ServerTypeStockSpell = pgTable(
+  "server_type_stock_spell",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    serverType: t.text().notNull(),
+    location: t.text().notNull(),
+    startedAt: t.timestamp({ withTimezone: true }).notNull(),
+    // Null while the type is still in stock.
+    endedAt: t.timestamp({ withTimezone: true }),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+  }),
+  (table) => [
+    index("server_type_stock_spell_type_location_idx").on(
+      table.serverType,
+      table.location,
+      table.startedAt,
+    ),
+    uniqueIndex("server_type_stock_spell_open_idx")
+      .on(table.serverType, table.location)
+      .where(sql`${table.endedAt} is null`),
   ],
 );

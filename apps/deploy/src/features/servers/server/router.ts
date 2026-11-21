@@ -10,6 +10,7 @@ import {
   loadLiveMetrics,
   refreshServer,
 } from "~/features/servers/server/service";
+import { getStockHistory } from "~/features/servers/server/stock-history";
 import {
   cancelStockWait,
   listStockWaits,
@@ -24,6 +25,7 @@ import {
 } from "~/features/servers/servers";
 import {
   queueForStockInput,
+  stockHistoryInput,
   stockWaitIdInput,
 } from "~/features/servers/stock-wait";
 import { activeWorkspaceProcedure } from "~/features/workspaces/server/active-workspace-procedure";
@@ -100,6 +102,11 @@ export const serversRouter = createTRPCRouter({
   stockWaits: workspaceProcedure.query(({ ctx }) =>
     listStockWaits(ctx.db, ctx.workspace.id),
   ),
+
+  // Stock is the same for every workspace, so this reads no tenant rows.
+  stockHistory: workspaceProcedure
+    .input(stockHistoryInput)
+    .query(({ ctx, input }) => getStockHistory(ctx.db, input, new Date())),
 
   queueForStock: activeWorkspaceProcedure
     .input(queueForStockInput)

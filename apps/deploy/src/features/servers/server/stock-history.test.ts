@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { nextStockRecord } from "~/features/servers/server/stock-history";
+import {
+  nextStockRecord,
+  stockSpellChange,
+} from "~/features/servers/server/stock-history";
 
 const at = (minute: number) => new Date(Date.UTC(2026, 10, 20, 12, minute));
 
@@ -42,5 +45,20 @@ describe("nextStockRecord", () => {
     record = nextStockRecord(record, true, at(40));
     expect(record.lastAvailableSince).toEqual(at(40));
     expect(record.lastAvailableAt).toEqual(at(40));
+  });
+});
+
+describe("stockSpellChange", () => {
+  it("opens a spell when stock appears and none is open", () => {
+    expect(stockSpellChange(true, false)).toBe("open");
+  });
+
+  it("closes the open spell when stock runs out", () => {
+    expect(stockSpellChange(false, true)).toBe("close");
+  });
+
+  it("changes nothing while the state holds", () => {
+    expect(stockSpellChange(true, true)).toBeNull();
+    expect(stockSpellChange(false, false)).toBeNull();
   });
 });

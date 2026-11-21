@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 import { timeAgo } from "~/features/databases/database-status";
+import { LOCATION_CODES } from "~/features/locations/locations";
 import {
   createServerInput,
   resizeServerInput,
@@ -52,6 +53,15 @@ export const queueForStockInput = z.discriminatedUnion("operation", [
 ]);
 
 export const stockWaitIdInput = z.object({ id: z.uuid() });
+
+export const stockHistoryInput = z.object({
+  serverType: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9-]{1,40}$/),
+  location: z.enum(LOCATION_CODES),
+});
 
 function spell(minutes: number) {
   if (minutes < 2) return "briefly";
