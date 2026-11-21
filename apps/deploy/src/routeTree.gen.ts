@@ -18,6 +18,7 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
+import { Route as AppVulnerabilitiesRouteImport } from './routes/_app.vulnerabilities'
 import { Route as ApiDeployRouteImport } from './routes/api.deploy'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AppAppsIndexRouteImport } from './routes/_app.apps.index'
@@ -83,6 +84,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
 const AppSshKeysRoute = AppSshKeysRouteImport.update({
   id: '/ssh-keys',
   path: '/ssh-keys',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVulnerabilitiesRoute = AppVulnerabilitiesRouteImport.update({
+  id: '/vulnerabilities',
+  path: '/vulnerabilities',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiDeployRoute = ApiDeployRouteImport.update({
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AppAuditRoute
   '/settings': typeof AppSettingsRoute
   '/ssh-keys': typeof AppSshKeysRoute
+  '/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/audit': typeof AppAuditRoute
   '/settings': typeof AppSettingsRoute
   '/ssh-keys': typeof AppSshKeysRoute
+  '/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
   '/': typeof AppIndexRoute
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/_app/audit': typeof AppAuditRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
+  '/_app/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
   '/_app/': typeof AppIndexRoute
@@ -306,6 +315,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/settings'
     | '/ssh-keys'
+    | '/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
     | '/apps/$appId'
@@ -337,6 +347,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/settings'
     | '/ssh-keys'
+    | '/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
     | '/'
@@ -370,6 +381,7 @@ export interface FileRouteTypes {
     | '/_app/audit'
     | '/_app/settings'
     | '/_app/ssh-keys'
+    | '/_app/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
     | '/_app/'
@@ -477,6 +489,13 @@ declare module '@tanstack/react-router' {
       path: '/ssh-keys'
       fullPath: '/ssh-keys'
       preLoaderRoute: typeof AppSshKeysRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/vulnerabilities': {
+      id: '/_app/vulnerabilities'
+      path: '/vulnerabilities'
+      fullPath: '/vulnerabilities'
+      preLoaderRoute: typeof AppVulnerabilitiesRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/deploy': {
@@ -640,6 +659,7 @@ interface AppRouteChildren {
   AppAuditRoute: typeof AppAuditRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSshKeysRoute: typeof AppSshKeysRoute
+  AppVulnerabilitiesRoute: typeof AppVulnerabilitiesRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAppsAppIdRoute: typeof AppAppsAppIdRoute
   AppAppsNewRoute: typeof AppAppsNewRoute
@@ -658,6 +678,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAuditRoute: AppAuditRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSshKeysRoute: AppSshKeysRoute,
+  AppVulnerabilitiesRoute: AppVulnerabilitiesRoute,
   AppIndexRoute: AppIndexRoute,
   AppAppsAppIdRoute: AppAppsAppIdRoute,
   AppAppsNewRoute: AppAppsNewRoute,

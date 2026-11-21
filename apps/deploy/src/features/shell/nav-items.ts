@@ -8,6 +8,7 @@ import {
   ScrollText,
   Server,
   Settings,
+  ShieldAlert,
   ShieldHalf,
 } from "lucide-react";
 
@@ -77,6 +78,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ShieldHalf,
     group: "advanced",
     keywords: ["rules", "ports", "security"],
+  },
+  {
+    label: "Vulnerabilities",
+    to: "/vulnerabilities",
+    icon: ShieldAlert,
+    group: "advanced",
+    keywords: ["cve", "security", "patch", "exploit", "updates"],
   },
   {
     label: "Audit log",

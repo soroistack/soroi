@@ -34,7 +34,11 @@ describe("nav items", () => {
       "Databases",
       "Domains",
     ]);
-    expect(labels(navItemsIn("advanced"))).toEqual(["SSH keys", "Firewalls"]);
+    expect(labels(navItemsIn("advanced"))).toEqual([
+      "SSH keys",
+      "Firewalls",
+      "Vulnerabilities",
+    ]);
     expect(labels(navItemsIn("account"))).toEqual(["Audit log", "Settings"]);
     expect(labels(NAV_ITEMS.filter((item) => item.mobilePrimary))).toEqual([
       "Home",
