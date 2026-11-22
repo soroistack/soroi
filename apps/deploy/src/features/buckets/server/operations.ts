@@ -28,7 +28,7 @@ import {
 } from "~/features/operations/server/define-operation";
 
 const BILLING_LINE =
-  "Hetzner bills Object Storage separately, by its own price list. This plan shows no price for it";
+  "Object Storage is billed separately, by its own price list. This plan shows no price for it";
 
 const SHARED_KEYS_LINE =
   "The app's keys open every bucket in app storage. Folders keep apps apart by convention, not by access rules";
@@ -91,7 +91,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
   const create = defineOperation({
     name: "bucket.create",
     description:
-      "Creates a private Object Storage bucket (S3-compatible) in fsn1, nbg1 or hel1. Attach it to apps with app_bucket_attach. Object Storage is billed separately by Hetzner's price list.",
+      "Creates a private Object Storage bucket (S3-compatible) in fsn1, nbg1 or hel1. Attach it to apps with app_bucket_attach. Object Storage is billed separately.",
     input: createBucketInput,
     plan: async ({ db, actor }, input) => {
       await assertBucketsAllowed(db, actor);

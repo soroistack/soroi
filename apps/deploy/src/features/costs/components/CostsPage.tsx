@@ -14,7 +14,7 @@ import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
 
 const NOTE =
-  "Estimate from Hetzner's list prices, excluding VAT. Hetzner bills hourly, capped at the monthly price. Your Hetzner invoice is the final word.";
+  "Estimate from current list prices, excluding VAT. Servers are billed by the hour, capped at the monthly price. Your invoice is the final word.";
 
 export function CostsPage() {
   const trpc = useTRPC();
@@ -33,8 +33,8 @@ export function CostsPage() {
       />
       {prices === null ? (
         <Alert tone="info">
-          Hetzner's prices are unavailable right now, so Dokkr cannot add up
-          your costs. Try again in a few minutes.
+          Prices are unavailable right now, so Dokkr cannot add up your costs.
+          Try again in a few minutes.
         </Alert>
       ) : null}
       {prices && !priced && buckets === 0 ? (
@@ -68,8 +68,8 @@ export function CostsPage() {
             {prices.unpricedCount > 0 ? (
               <p className="text-fg-subtle text-xs">
                 {prices.unpricedCount === 1
-                  ? "1 item is not in Hetzner's price list and is left out."
-                  : `${prices.unpricedCount} items are not in Hetzner's price list and are left out.`}
+                  ? "1 item is not in the price list and is left out."
+                  : `${prices.unpricedCount} items are not in the price list and are left out.`}
               </p>
             ) : null}
           </GlassPanel>
@@ -96,15 +96,15 @@ export function CostsPage() {
       {buckets > 0 ? (
         <Card title="Object Storage">
           <p className="text-fg-muted text-sm">
-            {buckets} {buckets === 1 ? "bucket" : "buckets"} · billed separately
-            by Hetzner.{" "}
+            {buckets} {buckets === 1 ? "bucket" : "buckets"} · billed
+            separately.{" "}
             <a
               href={OBJECT_STORAGE_PRICING_URL}
               target="_blank"
               rel="noreferrer"
               className="text-fg hover:text-ion underline underline-offset-4"
             >
-              See Hetzner's prices
+              See Object Storage prices
             </a>
           </p>
         </Card>

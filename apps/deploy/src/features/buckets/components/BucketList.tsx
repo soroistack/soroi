@@ -98,14 +98,14 @@ export function BucketList() {
         }
       />
       <p className="text-fg-subtle -mt-3 text-sm">
-        Object Storage is billed separately by Hetzner.{" "}
+        Object Storage is billed separately.{" "}
         <a
           href={OBJECT_STORAGE_PRICING_URL}
           target="_blank"
           rel="noreferrer"
           className="text-fg-muted hover:text-fg underline underline-offset-4"
         >
-          See Hetzner's prices
+          See Object Storage prices
         </a>
       </p>
       {enabled ? null : (

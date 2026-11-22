@@ -309,7 +309,7 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
     });
     expect(planned.paid).toBe(true);
     expect(planned.effects.join("\n")).toMatch(
-      /bills Object Storage separately/,
+      /Object Storage is billed separately/,
     );
     const created = await run(owner, "bucket.create", {
       name,
