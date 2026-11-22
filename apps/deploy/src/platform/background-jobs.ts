@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
-import { pool } from "~/platform/db";
+import pg from "pg";
+import { env } from "~/platform/env";
 
 export interface BackgroundJob {
   name: string;
@@ -28,6 +29,12 @@ export function startBackgroundJobs(
   jobs: BackgroundJob[],
   options: { onRun?: (run: JobRun) => Promise<void> } = {},
 ) {
+  // Locks use their own connections. A job keeps its lock connection for the whole run and queries the
+  // shared pool, so a shared pool deadlocks when more jobs start at once than it has connections.
+  const lockPool = new pg.Pool({
+    connectionString: env.POSTGRES_URL,
+    max: jobs.length,
+  });
   const timers = jobs.map((job) => {
     let running = false;
     const tick = async () => {
@@ -36,7 +43,7 @@ export function startBackgroundJobs(
       // A failed connect is caught too: an unhandled rejection would stop the whole process.
       let client: PoolClient | null = null;
       try {
-        client = await pool.connect();
+        client = await lockPool.connect();
         const { rows } = await client.query<{ locked: boolean }>(
           "select pg_try_advisory_lock($1) as locked",
           [lockKey(job.name)],
@@ -67,5 +74,8 @@ export function startBackgroundJobs(
     return setInterval(() => void tick(), job.intervalMs);
   });
 
-  return () => timers.forEach(clearInterval);
+  return () => {
+    timers.forEach(clearInterval);
+    void lockPool.end();
+  };
 }
