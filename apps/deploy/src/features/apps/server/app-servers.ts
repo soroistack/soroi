@@ -1,6 +1,6 @@
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { AppServer } from "~/features/apps/server/schema";
 import { getResource } from "~/features/cloud-resources/server/service";
 import { generateToken, hashToken } from "~/platform/encryption";
@@ -18,6 +18,62 @@ export async function prepareAppServer(input: {
 }) {
   const { renderHostCloudInit } =
     await import("~/features/apps/engine/host-cloud-init");
+  const bootstrapToken = generateToken("oap");
+  const userData = renderHostCloudInit(
+    await hostSetupInput({ ...input, bootstrapToken }),
+  );
+  return { userData, bootstrapTokenHash: hashToken(bootstrapToken) };
+}
+
+// The install script for a server Dokkr did not create. The bootstrap token in the request is
+// the only key: it must belong to an app server whose agent has not connected yet.
+export async function attachInstallScript(
+  db: DbOrTx,
+  input: {
+    bootstrapToken: string;
+    now: Date;
+    baseUrl?: string;
+    agentSha256?: string | null;
+  },
+) {
+  const [row] = await db
+    .select({
+      workspaceId: AppServer.workspaceId,
+      serverResourceId: AppServer.serverResourceId,
+    })
+    .from(AppServer)
+    .where(
+      and(
+        eq(AppServer.bootstrapTokenHash, hashToken(input.bootstrapToken)),
+        gt(AppServer.bootstrapExpiresAt, input.now),
+      ),
+    );
+  if (!row) return null;
+  const server = await getResource(
+    db,
+    row.workspaceId,
+    "server",
+    row.serverResourceId,
+  );
+  if (!server) return null;
+  const { renderHostInstallScript } =
+    await import("~/features/apps/engine/host-cloud-init");
+  return renderHostInstallScript(
+    await hostSetupInput({
+      server: { memoryGb: server.data.serverType.memoryGb },
+      bootstrapToken: input.bootstrapToken,
+      baseUrl: input.baseUrl,
+      agentSha256: input.agentSha256,
+    }),
+  );
+}
+
+async function hostSetupInput(input: {
+  server: { memoryGb: number };
+  bootstrapToken: string;
+  baseUrl?: string;
+  agentSha256?: string | null;
+}) {
   const { env } = await import("~/platform/env");
   const baseUrl = input.baseUrl ?? env.BASE_URL;
   const builtSha256 =
@@ -35,17 +91,14 @@ export async function prepareAppServer(input: {
       message: "App servers are not available right now. Try again later.",
     });
   }
-  const agentSha256 = builtSha256 ?? UNBUILT_AGENT_SHA;
-  const bootstrapToken = generateToken("oap");
-  const userData = renderHostCloudInit({
+  return {
     orbitBaseUrl: baseUrl,
-    bootstrapToken,
+    bootstrapToken: input.bootstrapToken,
     agentBinaryUrl: `${baseUrl}/api/agent/binary`,
-    agentSha256,
+    agentSha256: builtSha256 ?? UNBUILT_AGENT_SHA,
     // Swap as large as memory, up to 4 GB, so builds on small servers do not run out.
     swapMb: Math.min(4096, Math.round(input.server.memoryGb * 1024)),
-  });
-  return { userData, bootstrapTokenHash: hashToken(bootstrapToken) };
+  };
 }
 
 export async function registerAppServer(
@@ -55,6 +108,7 @@ export async function registerAppServer(
     serverResourceId: string;
     bootstrapTokenHash: string;
     now: Date;
+    attached?: boolean;
   },
 ) {
   const [row] = await db
@@ -62,6 +116,7 @@ export async function registerAppServer(
     .values({
       workspaceId: input.workspaceId,
       serverResourceId: input.serverResourceId,
+      attached: input.attached ?? false,
       status: "provisioning",
       bootstrapTokenHash: input.bootstrapTokenHash,
       bootstrapExpiresAt: new Date(
@@ -71,6 +126,34 @@ export async function registerAppServer(
     .returning({ id: AppServer.id });
   if (!row) throw new Error("App server insert returned no row.");
   return row;
+}
+
+// A new one-time token for the install command of an attached server whose agent has not
+// connected yet. It replaces the previous token, so only the newest command works. Servers Dokkr
+// created are left alone: their token is in their cloud-init.
+export async function issueAttachToken(
+  db: DbOrTx,
+  input: { workspaceId: string; serverResourceId: string; now: Date },
+) {
+  const token = generateToken("oap");
+  const [row] = await db
+    .update(AppServer)
+    .set({
+      bootstrapTokenHash: hashToken(token),
+      bootstrapExpiresAt: new Date(
+        input.now.getTime() + APP_SERVER_BOOTSTRAP_TTL_MS,
+      ),
+    })
+    .where(
+      and(
+        eq(AppServer.workspaceId, input.workspaceId),
+        eq(AppServer.serverResourceId, input.serverResourceId),
+        eq(AppServer.attached, true),
+        isNull(AppServer.agentTokenHash),
+      ),
+    )
+    .returning({ id: AppServer.id });
+  return row ? token : null;
 }
 
 export async function findAppServer(

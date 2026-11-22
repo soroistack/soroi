@@ -40,6 +40,8 @@ export const AppServer = pgTable(
     agentVersion: t.text(),
     agentSha256: t.text(),
     setupState: t.text(),
+    // True for a server Dokkr did not create. Only these get install commands.
+    attached: t.boolean().notNull().default(false),
     lastHeartbeatAt: t.timestamp({ withTimezone: true }),
     latestMetrics: t.jsonb().$type<HostMetrics>(),
     // The last metrics sample time. Samples are kept at most every SAMPLE_EVERY_MS.

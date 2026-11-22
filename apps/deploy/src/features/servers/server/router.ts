@@ -6,6 +6,8 @@ import {
   getCreateOptions,
   getServerDetail,
   getServerMetrics,
+  issueAttachCommand,
+  listAttachableServers,
   listServers,
   loadLiveMetrics,
   refreshServer,
@@ -107,6 +109,33 @@ export const serversRouter = createTRPCRouter({
   stockHistory: workspaceProcedure
     .input(stockHistoryInput)
     .query(({ ctx, input }) => getStockHistory(ctx.db, input, new Date())),
+
+  attachable: workspaceProcedure.query(async ({ ctx }) => {
+    try {
+      return await listAttachableServers(ctx.db, {
+        workspace: ctx.workspace,
+        userId: ctx.user.id,
+      });
+    } catch (error) {
+      throw new TRPCError({
+        code: "SERVICE_UNAVAILABLE",
+        message: "Dokkr could not list your servers. Try again in a minute.",
+        cause: error,
+      });
+    }
+  }),
+
+  attachCommand: activeWorkspaceProcedure
+    .input(serverIdInput)
+    .mutation(async ({ ctx, input }) => {
+      const result = await issueAttachCommand(ctx.db, {
+        workspaceId: ctx.workspace.id,
+        userId: ctx.user.id,
+        serverId: input.id,
+      });
+      if (!result) throw NOT_FOUND();
+      return result;
+    }),
 
   queueForStock: activeWorkspaceProcedure
     .input(queueForStockInput)

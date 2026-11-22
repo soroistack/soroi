@@ -588,3 +588,8 @@ export async function loadLiveMetrics(
     ]);
   });
 }
+
+export {
+  issueAttachCommand,
+  listAttachableServers,
+} from "~/features/servers/server/attach";

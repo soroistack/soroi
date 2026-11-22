@@ -1,0 +1,1 @@
+ALTER TABLE "app_server" ADD COLUMN "attached" boolean DEFAULT false NOT NULL;

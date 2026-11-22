@@ -141,6 +141,13 @@
       "when": 1795261781226,
       "tag": "0019_server_type_stock_spells",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795390358554,
+      "tag": "0020_app_server_attached",
+      "breakpoints": true
     }
   ]
 }

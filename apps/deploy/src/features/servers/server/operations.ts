@@ -3,7 +3,9 @@ import type { quoteServer } from "~/features/billing/server/service";
 import type {
   CloudDeps,
   CloudResourceRow,
+  WorkspaceCloud,
 } from "~/features/cloud-resources/server/service";
+import type { Actor } from "~/features/operations/operations";
 import type {
   OperationContext,
   WorkspaceRow,
@@ -15,13 +17,17 @@ import type { Server } from "~/providers/hetzner/resources/servers";
 import { TRPCError } from "@trpc/server";
 import { formatCents } from "~/features/billing/format-money";
 import {
+  callHetzner,
   defaultCloudDeps,
   ensureSystemFirewall,
+  finishActions,
   getResource,
   getResourceProvider,
+  LABEL_MANAGED,
   listResources,
   markGone,
   recordResource,
+  refreshServer,
   refreshServerLinks,
   requireWorkspaceCloud,
   toHetznerName,
@@ -29,6 +35,7 @@ import {
 } from "~/features/cloud-resources/server/service";
 import {
   DEFAULT_FIREWALL_NAME,
+  MAX_FIREWALLS_PER_SERVER,
   MAX_TENANT_FIREWALLS_PER_SERVER,
   WEB_FIREWALL_NAME,
 } from "~/features/firewalls/firewalls";
@@ -55,6 +62,7 @@ import {
   serverUsageRefs,
 } from "~/features/servers/server/usage-refs";
 import {
+  attachAppServerInput,
   createServerInput,
   DESTRUCTIVE_POWER_COMMANDS,
   POWER_COMMAND_LABELS,
@@ -64,6 +72,7 @@ import {
   resizeServerInput,
   serverIdInput,
 } from "~/features/servers/servers";
+import { generateToken, hashToken } from "~/platform/encryption";
 import { hasHetznerCode } from "~/providers/hetzner/errors";
 import { isOrderableIn } from "~/providers/hetzner/resources/server-types";
 
@@ -1115,6 +1124,130 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     },
   });
 
+  // The server must exist in the workspace's project, carry no Dokkr labels, run on x86 and have
+  // room for the three firewalls an app server gets.
+  async function attachableServer(
+    cloud: WorkspaceCloud,
+    hetznerId: number,
+  ): Promise<Server> {
+    const server = await cloud.provider.getServer(hetznerId);
+    if (!server) throw SERVER_NOT_FOUND();
+    if (server.labels[LABEL_MANAGED] === "true") {
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: `Dokkr already manages "${server.name}".`,
+      });
+    }
+    if (server.serverType.architecture !== "x86") {
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: "App servers need an x86 server. This one runs on Arm.",
+      });
+    }
+    if (server.firewallIds.length > MAX_FIREWALLS_PER_SERVER - 3) {
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: `"${server.name}" has ${server.firewallIds.length} firewalls. Remove some first: an app server needs room for 3.`,
+      });
+    }
+    return server;
+  }
+
+  // Unlabelled servers in a pool project belong to no workspace. Only the platform owner,
+  // whose own Hetzner project Dokkr uses, may claim one.
+  async function assertMayAttach(db: DbOrTx, actor: Actor) {
+    const { includesPlatformOwner } =
+      await import("~/features/accounts/server/service");
+    if (
+      actor.type === "system" ||
+      !(await includesPlatformOwner(db, [actor.userId]))
+    ) {
+      throw SERVER_NOT_FOUND();
+    }
+  }
+
+  const attachAppServer = defineOperation({
+    name: "server.attach_app_server",
+    description:
+      "Makes a server that Dokkr did not create into an app server. Dokkr labels it, adds the SSH, web and mail-blocking firewalls, and shows a one-time install command to run on the server.",
+    hiddenFromTools: true,
+    input: attachAppServerInput,
+    plan: async ({ db, workspace, actor }, input) => {
+      await assertMayAttach(db, actor);
+      await assertNameFree(db, workspace.id, input.name);
+      const cloud = await requireWorkspaceCloud(db, workspace, deps);
+      const server = await attachableServer(cloud, input.hetznerId);
+      return {
+        summary: `Make "${server.name}" an app server`,
+        effects: [
+          `Dokkr manages server "${server.name}" as "${input.name}"`,
+          `Add the firewalls "${DEFAULT_FIREWALL_NAME}" (SSH), "${WEB_FIREWALL_NAME}" (HTTP and HTTPS) and the mail blocker`,
+          "Dokkr shows a one-time install command. Run it as root on the server, after a fresh Ubuntu 24.04 install.",
+          "The install resets the server's firewall and SSH settings and installs Docker, Caddy and the Dokkr agent.",
+        ],
+        destructive: false,
+        paid: false,
+        cost: FREE,
+        subject: { type: "server", id: null, label: input.name },
+      };
+    },
+    execute: async (ctx, input) => {
+      const { db, workspace, actor } = ctx;
+      await assertMayAttach(db, actor);
+      await assertNameFree(db, workspace.id, input.name);
+      const cloud = await requireWorkspaceCloud(db, workspace, deps);
+      const server = await attachableServer(cloud, input.hetznerId);
+      // The labels let the mirror sync keep the row, like a server Dokkr created.
+      const labelled = await callHetzner(
+        "Dokkr could not label the server.",
+        () =>
+          cloud.provider.updateServer(server.id, {
+            name: cloud.toHetznerName(input.name),
+            labels: { ...server.labels, ...cloud.labels },
+          }),
+      );
+      const row = await recordResource(db, {
+        workspaceId: workspace.id,
+        projectId: cloud.projectId,
+        kind: "server",
+        data: labelled,
+        name: input.name,
+      });
+      const egress = await ensureSystemFirewall(db, cloud.projectId, deps);
+      const firewallIds = [
+        egress.firewallId,
+        ...[
+          await ensureDefaultFirewall(db, workspace.id, cloud),
+          await ensureWebFirewall(db, workspace.id, cloud),
+        ].map((firewall) => Number(firewall.hetznerId)),
+      ].filter((id) => !server.firewallIds.includes(id));
+      for (const firewallId of firewallIds) {
+        const actions = await callHetzner(
+          "Dokkr could not add a firewall to the server.",
+          () => cloud.provider.applyFirewallToServers(firewallId, [server.id]),
+        );
+        await finishActions(ctx, { ...cloud, clock: deps.clock }, actions);
+      }
+      await refreshServer(db, cloud.provider, row);
+      await refreshServerLinks(db, cloud.provider, {
+        workspaceId: workspace.id,
+        projectId: cloud.projectId,
+        servers: [labelled],
+      });
+      // No token is shown yet. servers.attachCommand makes the one the owner runs.
+      await (
+        await apps()
+      ).registerAppServer(db, {
+        workspaceId: workspace.id,
+        serverResourceId: row.id,
+        bootstrapTokenHash: hashToken(generateToken("oap")),
+        now: new Date(),
+        attached: true,
+      });
+      return { id: row.id, name: input.name };
+    },
+  });
+
   return {
     create,
     power,
@@ -1124,6 +1257,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     enableBackups,
     disableBackups,
     remove,
+    attachAppServer,
   };
 }
 

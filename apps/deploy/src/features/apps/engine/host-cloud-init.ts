@@ -39,6 +39,8 @@ function b64(text: string) {
   return Buffer.from(text, "utf8").toString("base64");
 }
 
+const SETUP_SCRIPT_PATH = "/usr/local/sbin/orbit-setup";
+
 const RAILPACK_URL = `https://github.com/railwayapp/railpack/releases/download/v${RAILPACK_VERSION}/railpack-v${RAILPACK_VERSION}-x86_64-unknown-linux-musl.tar.gz`;
 
 const FILES = {
@@ -226,7 +228,7 @@ interface UserDataFile {
   content: string;
 }
 
-export function renderHostCloudInit(input: HostCloudInitInput) {
+function checkInput(input: HostCloudInitInput) {
   if (!/^[0-9a-f]{64}$/.test(input.agentSha256)) {
     throw new Error("The agent sha256 must be 64 hex characters.");
   }
@@ -249,12 +251,17 @@ export function renderHostCloudInit(input: HostCloudInitInput) {
   for (const key of sshKeys) {
     if (!SSH_KEY.test(key)) throw new Error("Invalid SSH public key.");
   }
+  return { sshKeys };
+}
+
+// Every file an app server needs, the agent config with its bootstrap token included.
+function hostFiles(input: HostCloudInitInput): UserDataFile[] {
   const agentConfig: HostAgentConfigFile = {
     baseUrl: input.orbitBaseUrl,
     bootstrapToken: input.bootstrapToken,
     mode: "host",
   };
-  const files: UserDataFile[] = [
+  return [
     {
       path: AGENT_CONFIG_PATH,
       permissions: "0600",
@@ -316,11 +323,16 @@ export function renderHostCloudInit(input: HostCloudInitInput) {
       content: FILES.metadataGuard,
     },
     {
-      path: "/usr/local/sbin/orbit-setup",
+      path: SETUP_SCRIPT_PATH,
       permissions: "0700",
       content: setupScript(input),
     },
   ];
+}
+
+export function renderHostCloudInit(input: HostCloudInitInput) {
+  const { sshKeys } = checkInput(input);
+  const files = hostFiles(input);
   const yaml = [
     "#cloud-config",
     "ssh_pwauth: false",
@@ -339,11 +351,59 @@ export function renderHostCloudInit(input: HostCloudInitInput) {
       `    content: ${b64(file.content)}`,
     ]),
     "runcmd:",
-    "  - [/usr/local/sbin/orbit-setup]",
+    `  - [${SETUP_SCRIPT_PATH}]`,
     "",
   ].join("\n");
   if (Buffer.byteLength(yaml) > MAX_USER_DATA_BYTES) {
     throw new Error("The cloud-init user data is over 32 KiB.");
   }
   return yaml;
+}
+
+// The same setup as a bash script, for a server Dokkr did not create. The owner runs it as root.
+// It refuses servers that still run something: the setup resets the firewall and SSH settings,
+// and Caddy needs ports 80 and 443.
+export function renderHostInstallScript(input: HostCloudInitInput) {
+  checkInput(input);
+  const writes = hostFiles(input).flatMap((file) => [
+    `mkdir -p ${shellQuote(posixDirname(file.path))}`,
+    `echo ${shellQuote(b64(file.content))} | base64 -d > ${shellQuote(file.path)}`,
+    `chmod ${file.permissions} ${shellQuote(file.path)}`,
+  ]);
+  // The body is one function, so bash reads the whole script before it runs anything.
+  // A command that reads stdin can then not eat the rest of a piped script.
+  return `#!/bin/bash
+# Turns this server into a Dokkr app server.
+set -euo pipefail
+fail() { echo "Dokkr: $1" >&2; exit 1; }
+
+main() {
+  [ "$(id -u)" -eq 0 ] || fail "Run this as root."
+  [ "$(uname -m)" = "x86_64" ] || fail "App servers need an x86 server."
+  . /etc/os-release
+  [ "$ID" = "ubuntu" ] && [ "$VERSION_ID" = "24.04" ] || fail "App servers need Ubuntu 24.04. Rebuild the server with Ubuntu 24.04 first."
+  [ ! -e ${AGENT_CONFIG_PATH} ] || fail "This server is already a Dokkr app server."
+  grep -qE '^(ssh-|ecdsa-|sk-)' /root/.ssh/authorized_keys 2>/dev/null || fail "Add an SSH key for root first. The setup turns off password login."
+  if ss -Hltn '( sport = :80 or sport = :443 )' | grep -q .; then
+    fail "Something already uses port 80 or 443. Rebuild the server with Ubuntu 24.04 first."
+  fi
+
+  umask 077
+${writes.map((line) => `  ${line}`).join("\n")}
+
+  echo "Dokkr: installing Docker, Caddy and the agent. This takes a few minutes."
+  if ${SETUP_SCRIPT_PATH} </dev/null; then
+    echo "Dokkr: done. The server shows as connected in Dokkr within a minute."
+  else
+    tail -n 30 /var/log/orbit-setup.log >&2 || true
+    fail "Setup failed. The full log is in /var/log/orbit-setup.log."
+  fi
+}
+
+main
+`;
+}
+
+function posixDirname(path: string) {
+  return path.slice(0, path.lastIndexOf("/")) || "/";
 }

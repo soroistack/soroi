@@ -169,6 +169,12 @@ export const renameServerInput = z.object({
 
 export const serverIdInput = z.object({ id: serverId });
 
+// A server in the owner's Hetzner project that Dokkr did not create.
+export const attachAppServerInput = z.object({
+  hetznerId: z.number().int().positive(),
+  name: serverNameSchema,
+});
+
 export const SERVER_OPERATIONS = [
   "server.create",
   "server.power",
@@ -178,6 +184,7 @@ export const SERVER_OPERATIONS = [
   "server.enable_backups",
   "server.disable_backups",
   "server.delete",
+  "server.attach_app_server",
 ] as const;
 
 export const planServerInput = z.discriminatedUnion("operation", [
@@ -198,6 +205,10 @@ export const planServerInput = z.discriminatedUnion("operation", [
     input: serverIdInput,
   }),
   z.object({ operation: z.literal("server.delete"), input: serverIdInput }),
+  z.object({
+    operation: z.literal("server.attach_app_server"),
+    input: attachAppServerInput,
+  }),
 ]);
 
 export type PlanServerInput = z.input<typeof planServerInput>;

@@ -6,7 +6,18 @@ import type { WorkspaceRow } from "~/features/operations/server/define-operation
 import type { DbOrTx } from "~/platform/db";
 import type { Clock } from "~/providers/hetzner/clock";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, gt, gte, inArray, isNull, lt } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+} from "drizzle-orm";
 import { z } from "zod/v4";
 import {
   formatMb,
@@ -37,6 +48,8 @@ import { getCreateOptions } from "~/features/servers/server/service";
 import { systemClock } from "~/providers/hetzner/clock";
 
 export {
+  attachInstallScript,
+  issueAttachToken,
   prepareAppServer,
   registerAppServer,
   findAppServer,
@@ -589,6 +602,8 @@ export async function getServerAppsSummary(
       status: AppServer.status,
       lastHeartbeatAt: AppServer.lastHeartbeatAt,
       latestMetrics: AppServer.latestMetrics,
+      attached: AppServer.attached,
+      agentConnected: isNotNull(AppServer.agentTokenHash),
     })
     .from(AppServer)
     .where(
@@ -690,6 +705,8 @@ export async function getServerAppsSummary(
     agent: {
       status: profile.status,
       lastHeartbeatAt: profile.lastHeartbeatAt,
+      // An attached server waits for the owner to run its install command.
+      awaitingInstall: profile.attached && !profile.agentConnected,
     },
     live: profile.latestMetrics
       ? {
