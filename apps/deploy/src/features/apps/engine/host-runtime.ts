@@ -2,7 +2,9 @@
 
 export const DOCKER_NETWORK = "orbit";
 // BuildKit builder in its own container, so the build memory and CPU limits hold.
-export const BUILDER_NAME = "orbit-builder";
+// The v2 builder has a low CPU priority. A new name makes servers replace the old builder once.
+export const BUILDER_NAME = "orbit-builder-v2";
+export const OLD_BUILDER_NAMES = ["orbit-builder"];
 export const DOCKER_MAJOR = "29";
 
 export const RAILPACK_VERSION = "0.43.0";

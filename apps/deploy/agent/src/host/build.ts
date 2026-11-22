@@ -3,6 +3,7 @@ import { posix } from "node:path";
 import type { BuildSettings } from "~/features/apps/host-protocol";
 import {
   BUILDER_NAME,
+  OLD_BUILDER_NAMES,
   RAILPACK_FRONTEND,
 } from "~/features/apps/engine/host-runtime";
 
@@ -26,11 +27,19 @@ export function repoPath(dir: string, relative: string) {
 
 // Builds run in a BuildKit container with fixed limits, so a build cannot starve the live apps.
 // The builder takes up to three quarters of the server's memory and all but half a core.
+// Its CPU shares are a quarter of the Docker default: when apps need the CPU, they win 4 to 1.
+// An idle server still gives the build all its cores.
+export const BUILDER_CPU_SHARES = 256;
+
 export async function ensureBuilder(
   ctx: Pick<HostContext, "run" | "resources">,
 ) {
   const existing = await ctx.run("docker", ["buildx", "inspect", BUILDER_NAME]);
   if (existing.code === 0) return;
+  // Best effort: an old builder holds memory and build cache that nothing uses any more.
+  for (const name of OLD_BUILDER_NAMES) {
+    await ctx.run("docker", ["buildx", "rm", "--force", name]);
+  }
   const { memoryBytes, cpus } = ctx.resources();
   const memoryMb = Math.max(512, Math.floor((memoryBytes * 0.75) / 2 ** 20));
   const cpuQuota = Math.max(50_000, Math.floor((cpus - 0.5) * 100_000));
@@ -49,6 +58,8 @@ export async function ensureBuilder(
     "cpu-period=100000",
     "--driver-opt",
     `cpu-quota=${cpuQuota}`,
+    "--driver-opt",
+    `cpu-shares=${BUILDER_CPU_SHARES}`,
   ]);
 }
 
