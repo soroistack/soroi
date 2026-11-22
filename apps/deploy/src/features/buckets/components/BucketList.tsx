@@ -2,7 +2,10 @@ import type { BucketRowView } from "~/features/buckets/bucket-types";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Archive } from "lucide-react";
-import { bucketLocationLabel } from "~/features/buckets/buckets";
+import {
+  bucketLocationLabel,
+  OBJECT_STORAGE_PRICING_URL,
+} from "~/features/buckets/buckets";
 import { CreateBucketDialog } from "~/features/buckets/components/CreateBucketDialog";
 import { DeleteBucketButton } from "~/features/buckets/components/DeleteBucketButton";
 import { useTRPC } from "~/platform/trpc-client";
@@ -94,6 +97,17 @@ export function BucketList() {
           enabled && buckets.length > 0 ? <CreateBucketDialog /> : undefined
         }
       />
+      <p className="text-fg-subtle -mt-3 text-sm">
+        Object Storage is billed separately by Hetzner.{" "}
+        <a
+          href={OBJECT_STORAGE_PRICING_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="text-fg-muted hover:text-fg underline underline-offset-4"
+        >
+          See Hetzner's prices
+        </a>
+      </p>
       {enabled ? null : (
         <Alert tone="info">
           App storage is not set up on this Dokkr yet. The operator sets

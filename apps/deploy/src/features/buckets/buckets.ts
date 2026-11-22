@@ -5,6 +5,10 @@ import { findLocation } from "~/features/locations/locations";
 export const BUCKET_LOCATIONS = ["fsn1", "nbg1", "hel1"] as const;
 export type BucketLocation = (typeof BUCKET_LOCATIONS)[number];
 
+// Hetzner's /pricing has no Object Storage, so Dokkr shows no amount and links here.
+export const OBJECT_STORAGE_PRICING_URL =
+  "https://www.hetzner.com/storage/object-storage/";
+
 export function bucketLocationLabel(location: string) {
   const found = findLocation(location);
   return found ? `${found.city} (${location})` : location;
