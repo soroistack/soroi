@@ -137,7 +137,7 @@ export function DeckCard({ patch, index, position, onOpen }: DeckCardProps) {
         zIndex: 100 - index,
       }}
       className={cn(
-        "glass rounded-panel group focus-visible:outline-ion relative flex w-full cursor-pointer flex-col gap-3 overflow-hidden border bg-gradient-to-br to-transparent to-60% p-6 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:gap-4 sm:p-10",
+        "glass rounded-panel group focus-visible:outline-ion relative flex w-full cursor-pointer flex-col gap-3 overflow-hidden border bg-linear-to-br to-transparent to-60% p-6 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:gap-4 sm:p-10",
         tone.border,
         tone.wash,
         position &&
