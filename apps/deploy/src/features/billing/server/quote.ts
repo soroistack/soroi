@@ -1,5 +1,6 @@
 import type { UsageKind } from "~/features/billing/billing";
 import type { Amount, Pricing } from "~/providers/hetzner/resources/pricing";
+import type { Server } from "~/providers/hetzner/resources/servers";
 import type { StorageBoxType } from "~/providers/hetzner/resources/storage-boxes";
 import { isDedicatedCpuType } from "~/features/billing/billing";
 import {
@@ -40,6 +41,17 @@ export interface ServerQuoteInput {
   primaryIpv4: boolean;
   primaryIpv6: boolean;
   backups: boolean;
+}
+
+// What a running server is billed for: its type, its primary IPs and its backups.
+export function serverQuoteInput(server: Server): ServerQuoteInput {
+  return {
+    serverType: server.serverType.name,
+    location: server.location,
+    primaryIpv4: server.ipv4 !== null,
+    primaryIpv6: server.ipv6 !== null,
+    backups: server.backupWindow !== null,
+  };
 }
 
 function cityOf(location: string) {

@@ -1,5 +1,6 @@
 import type { AuditActor } from "~/features/audit/server/service";
 import type { QuotaOverrideInput } from "~/features/billing/billing";
+import type { CostResources } from "~/features/billing/server/cost-overview";
 import type { OpenUsageInput } from "~/features/billing/server/ledger";
 import type {
   PricingCache,
@@ -16,6 +17,7 @@ import { eq } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
 import { monthStartOfKey } from "~/features/billing/server/accrual";
 import { cardMode } from "~/features/billing/server/cards";
+import { buildCostOverview } from "~/features/billing/server/cost-overview";
 import {
   listBillingPeriods,
   hasPaidInvoice,
@@ -74,6 +76,11 @@ export type {
   UsageLine,
 } from "~/features/billing/server/ledger";
 export type { Quote, QuoteLine } from "~/features/billing/server/quote";
+export type {
+  CostOverview,
+  CostResources,
+} from "~/features/billing/server/cost-overview";
+export { serverQuoteInput } from "~/features/billing/server/quote";
 // Unpaid invoice policy: the servers feature powers off and deletes these workspaces.
 export {
   workspacesDueForDeletion,
@@ -227,6 +234,15 @@ export async function storageBoxTypePrices(cache?: StorageBoxTypeCache) {
         }).lines[0]?.monthlyCents ?? 0,
     })),
   }));
+}
+
+// The monthly cost of the given resources at today's prices. Excludes VAT.
+// Throws when the price list cannot be loaded.
+export function priceCostOverview(
+  resources: CostResources,
+  cache?: PricingCache,
+) {
+  return withCatalog((catalog) => buildCostOverview(catalog, resources), cache);
 }
 
 // Selling prices for the UI. Excludes VAT. Never includes net prices or the markup.

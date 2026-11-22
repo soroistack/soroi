@@ -122,22 +122,14 @@ async function liveServer(
   return { provider, server };
 }
 
-function quoteInputOf(server: Server, serverType = server.serverType.name) {
-  return {
-    serverType,
-    location: server.location,
-    primaryIpv4: server.ipv4 !== null,
-    primaryIpv6: server.ipv6 !== null,
-    backups: server.backupWindow !== null,
-  };
-}
-
+// The server's price as it runs now, with any planned change applied.
 async function quoteOf(
-  input: Parameters<typeof quoteServer>[0],
+  server: Server,
   deps: ServerDeps,
+  change: Partial<Parameters<typeof quoteServer>[0]> = {},
 ) {
-  const { quoteServer } = await billing();
-  return quoteServer(input, deps.pricing);
+  const { quoteServer, serverQuoteInput } = await billing();
+  return quoteServer({ ...serverQuoteInput(server), ...change }, deps.pricing);
 }
 
 async function assertNameFree(
@@ -293,7 +285,8 @@ async function resolveCreate(
       });
     }
   }
-  const quote = await quoteOf(
+  const { quoteServer } = await billing();
+  const quote = await quoteServer(
     {
       serverType: serverType.name,
       location: input.location,
@@ -301,7 +294,7 @@ async function resolveCreate(
       primaryIpv6: input.publicIpv6,
       backups: input.backups,
     },
-    deps,
+    deps.pricing,
   );
   return {
     sshKeys,
@@ -815,7 +808,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         message: `${target.name.toUpperCase()} has a ${target.diskGb} GB disk. "${row.name}" has a ${server.primaryDiskGb} GB disk, so it can only move to types with at least that much.`,
       });
     }
-    const quote = await quoteOf(quoteInputOf(server, target.name), deps);
+    const quote = await quoteOf(server, deps, { serverType: target.name });
     return { row, provider, server, target, quote };
   }
 
@@ -828,7 +821,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       const { row, server, target, quote } = await resolveResize(ctx, input);
       let before: number | null = null;
       try {
-        before = (await quoteOf(quoteInputOf(server), deps)).monthlyCents;
+        before = (await quoteOf(server, deps)).monthlyCents;
       } catch {
         before = null;
       }
@@ -909,10 +902,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
   });
 
   async function backupQuote(server: Server) {
-    const quote = await quoteOf(
-      { ...quoteInputOf(server), backups: true },
-      deps,
-    );
+    const quote = await quoteOf(server, deps, { backups: true });
     const line = quote.lines.find((entry) => entry.kind === "server_backup");
     if (!line) throw new Error("The server quote has no backup line.");
     return line;
@@ -1032,8 +1022,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       );
       let monthlyCents: number | null = null;
       try {
-        monthlyCents = (await quoteOf(quoteInputOf(server.data), deps))
-          .monthlyCents;
+        monthlyCents = (await quoteOf(server.data, deps)).monthlyCents;
       } catch {
         monthlyCents = null;
       }

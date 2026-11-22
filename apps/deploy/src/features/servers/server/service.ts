@@ -68,23 +68,22 @@ function cityOf(location: string) {
 }
 
 async function monthlyPrice(server: Server, deps: ServerDeps) {
-  const { quoteServer } = await billing();
+  const { quoteServer, serverQuoteInput } = await billing();
   try {
-    return await quoteServer(
-      {
-        serverType: server.serverType.name,
-        location: server.location,
-        primaryIpv4: server.ipv4 !== null,
-        primaryIpv6: server.ipv6 !== null,
-        backups: server.backupWindow !== null,
-      },
-      deps.pricing,
-    );
+    return await quoteServer(serverQuoteInput(server), deps.pricing);
   } catch (error) {
     // A type Hetzner no longer prices still runs. The page then shows no price.
     console.error(`No price for server type ${server.serverType.name}`, error);
     return null;
   }
+}
+
+// The "Per month" price of the Servers list. Null when Hetzner no longer prices the type.
+export async function serverMonthlyCents(
+  server: Server,
+  deps: ServerDeps = defaultCloudDeps,
+) {
+  return (await monthlyPrice(server, deps))?.monthlyCents ?? null;
 }
 
 // Hetzner gives each server a /64. Its first address (::1) is the one the server uses.
