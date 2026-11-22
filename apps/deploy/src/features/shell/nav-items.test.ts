@@ -40,7 +40,11 @@ describe("nav items", () => {
       "Vulnerabilities",
       "Buckets",
     ]);
-    expect(labels(navItemsIn("account"))).toEqual(["Audit log", "Settings"]);
+    expect(labels(navItemsIn("account"))).toEqual([
+      "Costs",
+      "Audit log",
+      "Settings",
+    ]);
     expect(labels(NAV_ITEMS.filter((item) => item.mobilePrimary))).toEqual([
       "Home",
       "Apps",

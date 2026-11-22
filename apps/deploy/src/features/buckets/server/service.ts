@@ -6,7 +6,7 @@ import type {
   ObjectStorageKeys,
 } from "~/providers/object-storage/app-storage";
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { includesPlatformOwner } from "~/features/accounts/server/service";
 import { listAppNames } from "~/features/apps/server/service";
 import {
@@ -139,6 +139,14 @@ export async function findAppBucket(db: DbOrTx, appId: string) {
 }
 
 // The Buckets page. Rows come from the table; the S3 listing only says whether each bucket still exists.
+export async function countWorkspaceBuckets(db: DbOrTx, workspaceId: string) {
+  const [row] = await db
+    .select({ count: count() })
+    .from(Bucket)
+    .where(eq(Bucket.workspaceId, workspaceId));
+  return row?.count ?? 0;
+}
+
 export async function listWorkspaceBuckets(
   db: DbOrTx,
   workspaceId: string,

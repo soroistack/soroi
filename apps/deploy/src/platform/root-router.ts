@@ -7,6 +7,7 @@ import { backupBoxesRouter } from "~/features/backup-boxes/server/router";
 import { billingRouter } from "~/features/billing/server/router";
 import { bucketsRouter } from "~/features/buckets/server/router";
 import { certificatesRouter } from "~/features/certificates/server/router";
+import { costsRouter } from "~/features/costs/server/router";
 import { databasesRouter } from "~/features/databases/server/router";
 import { dnsRouter } from "~/features/dns/server/router";
 import { dokkrHostRouter } from "~/features/dokkr-host/server/router";
@@ -44,6 +45,7 @@ export const appRouter = createTRPCRouter({
   billing: billingRouter,
   buckets: bucketsRouter,
   certificates: certificatesRouter,
+  costs: costsRouter,
   dns: dnsRouter,
   domains: domainsRouter,
   databases: databasesRouter,

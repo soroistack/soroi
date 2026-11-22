@@ -6,6 +6,7 @@ import {
   Globe,
   KeyRound,
   Orbit,
+  Receipt,
   ScrollText,
   Server,
   Settings,
@@ -96,6 +97,13 @@ export const NAV_ITEMS: NavItem[] = [
     group: "advanced",
     bucketsOnly: true,
     keywords: ["s3", "object storage", "uploads", "files"],
+  },
+  {
+    label: "Costs",
+    to: "/costs",
+    icon: Receipt,
+    group: "account",
+    keywords: ["billing", "price", "prices", "money", "invoice", "monthly"],
   },
   {
     label: "Audit log",
