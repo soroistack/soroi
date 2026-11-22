@@ -1,5 +1,6 @@
 import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import { formatCents } from "~/features/billing/format-money";
 import { setupDotStatus } from "~/features/home/home";
 import { StatusDot } from "~/ui/StatusDot";
 
@@ -49,10 +50,17 @@ export function SystemsOverview({ stack, onSelect }: SystemsOverviewProps) {
                     {cpu == null ? "" : ` · ${Math.round(cpu)}% CPU`}
                   </span>
                 </span>
-                <StatusDot
-                  status={setupDotStatus("servers", server.status)}
-                  showLabel={false}
-                />
+                <span className="flex shrink-0 items-center gap-3">
+                  {server.monthlyCents === null ? null : (
+                    <span className="text-fg-subtle font-mono text-xs tabular-nums">
+                      {formatCents(server.monthlyCents)}/mo
+                    </span>
+                  )}
+                  <StatusDot
+                    status={setupDotStatus("servers", server.status)}
+                    showLabel={false}
+                  />
+                </span>
               </button>
             </li>
           );

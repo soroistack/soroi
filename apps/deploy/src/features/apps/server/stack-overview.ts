@@ -10,6 +10,7 @@ import {
 } from "~/features/cloud-resources/server/service";
 import { listDatabaseSummaries } from "~/features/databases/server/service";
 import { listZoneTargets } from "~/features/dns/server/service";
+import { serverMonthlyCents } from "~/features/servers/server/service";
 import { listStorageBoxes } from "~/features/storage-boxes/server/service";
 import { listVolumeSummaries } from "~/features/volumes/server/service";
 import { systemClock } from "~/providers/hetzner/clock";
@@ -103,6 +104,9 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
         )
     : [];
   const profileOf = new Map(profiles.map((row) => [row.serverResourceId, row]));
+  const prices = await Promise.all(
+    tenantServers.map((row) => serverMonthlyCents(row.data)),
+  );
   // Hetzner network IDs are per project, so the key carries the project.
   const networksOf = (row: (typeof serverRows)[number]) =>
     row.data.privateNetworks.map(
@@ -110,7 +114,7 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
     );
 
   return {
-    servers: tenantServers.map((row) => {
+    servers: tenantServers.map((row, index) => {
       const profile = profileOf.get(row.id);
       const metrics = profile?.latestMetrics ?? null;
       return {
@@ -133,6 +137,7 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
                   : null,
             }
           : null,
+        monthlyCents: prices[index] ?? null,
         networks: networksOf(row),
         sharedPostgres:
           sharedPostgres.find((entry) => entry.serverId === row.id) ?? null,

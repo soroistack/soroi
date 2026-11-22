@@ -2,6 +2,7 @@ import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { OrbitSelection } from "~/features/home/components/orbit-selection";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, X } from "lucide-react";
+import { formatCents } from "~/features/billing/format-money";
 import { databaseKindLabel } from "~/features/databases/database-status";
 import { FocusAppRow } from "~/features/home/components/FocusAppRow";
 import { FocusSection } from "~/features/home/components/FocusSection";
@@ -72,6 +73,11 @@ export function ServerFocusCard({
             <span className="text-fg-subtle font-mono text-xs">
               {server.serverType.name.toUpperCase()} · {server.location}
             </span>
+            {server.monthlyCents === null ? null : (
+              <span className="text-fg-subtle font-mono text-xs tabular-nums">
+                {formatCents(server.monthlyCents)}/mo
+              </span>
+            )}
           </div>
         </div>
         <IconButton label="Close details" icon={<X />} onClick={onClose} />
