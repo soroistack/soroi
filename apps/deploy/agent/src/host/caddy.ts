@@ -30,6 +30,33 @@ export function checkRoutes(routes: Route[]) {
   }
 }
 
+// Compresses text responses: HTML, CSS, JS, JSON and SVG. Without it, a page's scripts go out
+// at full size, which is slow on mobile networks. Event streams stay uncompressed, because a
+// compressor can hold events back until its buffer fills.
+const COMPRESS = {
+  handler: "encode",
+  encodings: { zstd: {}, gzip: {} },
+  prefer: ["zstd", "gzip"],
+  minimum_length: 512,
+  match: {
+    headers: {
+      "Content-Type": [
+        "text/html*",
+        "text/css*",
+        "text/plain*",
+        "text/javascript*",
+        "text/xml*",
+        "application/javascript*",
+        "application/json*",
+        "application/xml*",
+        "application/manifest+json*",
+        "application/wasm*",
+        "image/svg+xml*",
+      ],
+    },
+  },
+};
+
 // Caddy's JSON config. Caddy gets a certificate for every routed domain (automatic HTTPS).
 // Port 80 redirects to HTTPS. An app with no running container answers 503, so its certificate
 // is still issued before the first deploy finishes.
@@ -49,11 +76,14 @@ export function renderCaddyConfig(state: HostState) {
               status_code: 503,
               body: "This app is not running.",
             }
-          : {
-              handler: "reverse_proxy",
-              upstreams: [{ dial: `${address}:${route.port}` }],
-            },
-      ],
+          : [
+              COMPRESS,
+              {
+                handler: "reverse_proxy",
+                upstreams: [{ dial: `${address}:${route.port}` }],
+              },
+            ],
+      ].flat(),
       terminal: true,
     };
   });

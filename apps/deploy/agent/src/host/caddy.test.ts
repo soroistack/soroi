@@ -37,9 +37,11 @@ describe("Caddy config", () => {
       ["www.example.com"],
     ]);
     expect(https.routes[1]?.handle).toEqual([
+      expect.objectContaining({ handler: "encode" }),
       { handler: "reverse_proxy", upstreams: [{ dial: "172.18.0.2:3000" }] },
     ]);
     expect(https.routes[2]?.handle).toEqual([
+      expect.objectContaining({ handler: "encode" }),
       { handler: "reverse_proxy", upstreams: [{ dial: "172.18.0.3:8080" }] },
     ]);
     // blog has a route but no container yet: 503, and Caddy still gets its certificate.
@@ -195,5 +197,35 @@ describe("route and app commands", () => {
     await stopApp(host.runtime, "web");
     expect(host.lines().at(-1)).toBe("docker stop --time 30 web-1");
     expect(host.files.get(CADDY_LAST_GOOD_PATH)).not.toContain("172.18.0.2");
+  });
+
+  it("compresses text responses but never event streams", () => {
+    const config = renderCaddyConfig({
+      routes: [{ domain: "app.example.com", appSlug: "app", port: 3000 }],
+      apps: {
+        app: {
+          container: "app-1",
+          image: "orbit/app:1",
+          address: "172.18.0.2",
+        },
+      },
+      startCommands: {},
+    });
+    const https = config.apps.http.servers.orbit_https;
+    const encode = https.routes[0]?.handle[0] as {
+      handler: string;
+      encodings: Record<string, unknown>;
+      match: { headers: { "Content-Type": string[] } };
+    };
+
+    expect(encode.handler).toBe("encode");
+    expect(Object.keys(encode.encodings)).toEqual(["zstd", "gzip"]);
+    const types = encode.match.headers["Content-Type"];
+    expect(types).toContain("application/javascript*");
+    expect(types).toContain("text/css*");
+    expect(types.some((type) => type.startsWith("text/event-stream"))).toBe(
+      false,
+    );
+    expect(types).not.toContain("text/*");
   });
 });

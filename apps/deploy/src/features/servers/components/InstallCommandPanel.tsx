@@ -35,7 +35,8 @@ export function InstallCommandPanel({ serverId }: { serverId: string }) {
             <CopyButton value={command} label="install command" />
           </div>
           <Alert tone="info">
-            It works once, for 6 hours. A new command replaces this one.
+            Run it once. The agent then stays connected for good. An unused
+            command expires after 6 hours; get a new one here if it does.
           </Alert>
         </div>
       ) : (
