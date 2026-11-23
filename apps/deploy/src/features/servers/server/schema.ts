@@ -47,6 +47,8 @@ export const ServerStockWait = pgTable(
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     finishedAt: t.timestamp({ withTimezone: true }),
+    // When the list first showed the finished wait. It leaves the list a day later.
+    seenAt: t.timestamp({ withTimezone: true }),
   }),
   (table) => [
     index("server_stock_wait_workspace_idx").on(

@@ -9,7 +9,7 @@ import type {
 } from "~/features/servers/server/stock-step";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, gte, inArray, isNotNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod/v4";
 import {
   defaultCloudDeps,
@@ -47,7 +47,7 @@ import {
 // Billing reads the server env. Load it on use, like the rest of the servers feature.
 const billing = () => import("~/features/billing/server/service");
 
-const FINISHED_SHOWN_MS = 7 * 24 * 60 * 60 * 1000;
+const FINISHED_SHOWN_MS = 24 * 60 * 60 * 1000;
 
 export interface StockQueueDeps {
   cloud?: ServerDeps;
@@ -244,7 +244,8 @@ export async function queueForStock(
   return { ok: true, id: row.id };
 }
 
-// Waits still in progress, and finished ones from the last 7 days.
+// Waits still in progress, and done or failed ones until a day after the list first showed them.
+// Cancelled waits leave the list at once: the person cancelled them.
 export async function listStockWaits(
   db: DbOrTx,
   workspaceId: string,
@@ -259,16 +260,33 @@ export async function listStockWaits(
         or(
           inArray(ServerStockWait.status, [...ACTIVE_STOCK_WAIT_STATUSES]),
           and(
-            isNotNull(ServerStockWait.finishedAt),
-            gte(
-              ServerStockWait.finishedAt,
-              new Date(now.getTime() - FINISHED_SHOWN_MS),
+            inArray(ServerStockWait.status, ["done", "failed"]),
+            or(
+              isNull(ServerStockWait.seenAt),
+              gte(
+                ServerStockWait.seenAt,
+                new Date(now.getTime() - FINISHED_SHOWN_MS),
+              ),
             ),
           ),
         ),
       ),
     )
     .orderBy(desc(ServerStockWait.createdAt));
+  const unseen = rows
+    .filter((row) => row.finishedAt && !row.seenAt)
+    .map((row) => row.id);
+  if (unseen.length > 0) {
+    await db
+      .update(ServerStockWait)
+      .set({ seenAt: now })
+      .where(
+        and(
+          inArray(ServerStockWait.id, unseen),
+          isNull(ServerStockWait.seenAt),
+        ),
+      );
+  }
   return rows.map((row) => ({
     id: row.id,
     operation: row.operation,

@@ -65,6 +65,8 @@ describe.skipIf(!databaseUrl)("server stock queue (database)", () => {
     const { user } = await import("~/features/accounts/server/auth-schema");
     const { OperationPlan } =
       await import("~/features/operations/server/schema");
+    const { ServerStockWait } =
+      await import("~/features/servers/server/schema");
     const drizzle = await import("drizzle-orm");
     const serverDeps = {
       providers,
@@ -100,6 +102,7 @@ describe.skipIf(!databaseUrl)("server stock queue (database)", () => {
       workspaces,
       user,
       OperationPlan,
+      ServerStockWait,
       drizzle,
       serverDeps,
       deps,
@@ -189,6 +192,14 @@ describe.skipIf(!databaseUrl)("server stock queue (database)", () => {
     const found = waits.find((entry) => entry.id === id);
     if (!found) throw new Error("No stock wait.");
     return found;
+  }
+
+  async function statusOf(id: string) {
+    const [row] = await modules.db
+      .select({ status: modules.ServerStockWait.status })
+      .from(modules.ServerStockWait)
+      .where(modules.drizzle.eq(modules.ServerStockWait.id, id));
+    return row?.status;
   }
 
   // Launches an in-stock server like the confirm dialog does.
@@ -417,14 +428,49 @@ describe.skipIf(!databaseUrl)("server stock queue (database)", () => {
     expect(
       await stock.cancelStockWait(db, { workspaceId: member.workspace.id, id }),
     ).toEqual({ ok: true });
-    expect((await waitOf(member, id)).status).toBe("cancelled");
+    expect(await statusOf(id)).toBe("cancelled");
+    expect(await stock.listStockWaits(db, member.workspace.id)).toEqual([]);
     expect(
       await stock.cancelStockWait(db, { workspaceId: member.workspace.id, id }),
     ).toMatchObject({ ok: false, code: "CONFLICT" });
 
     fake.setServerTypeStock("cx33", "hel1", true);
     await tick();
-    expect((await waitOf(member, id)).status).toBe("cancelled");
+    expect(await statusOf(id)).toBe("cancelled");
+  });
+
+  it("shows a finished wait until a day after the list first showed it", async () => {
+    const member = await createMember();
+    const hour = 60 * 60 * 1000;
+    const finishedAt = new Date(clock.now() - 30 * 24 * hour);
+    const [row] = await modules.db
+      .insert(modules.ServerStockWait)
+      .values({
+        workspaceId: member.workspace.id,
+        userId: member.user.id,
+        operation: "server.create",
+        input: launchInput(member),
+        serverType: "cx33",
+        location: "hel1",
+        label: "hel-1",
+        status: "failed",
+        error: "Out of luck.",
+        finishedAt,
+      })
+      .returning({ id: modules.ServerStockWait.id });
+    if (!row) throw new Error("No stock wait.");
+    const listAt = (offsetMs: number) =>
+      modules.stock.listStockWaits(
+        modules.db,
+        member.workspace.id,
+        new Date(clock.now() + offsetMs),
+      );
+
+    expect(await listAt(0)).toMatchObject([
+      { id: row.id, status: "failed", error: "Out of luck." },
+    ]);
+    expect(await listAt(23 * hour)).toHaveLength(1);
+    expect(await listAt(25 * hour)).toEqual([]);
   });
 
   it("shuts a running server down, resizes it and starts it when stock appears", async () => {

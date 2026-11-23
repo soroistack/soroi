@@ -148,6 +148,13 @@
       "when": 1795390358554,
       "tag": "0020_app_server_attached",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795446344465,
+      "tag": "0021_stock_wait_seen_at",
+      "breakpoints": true
     }
   ]
 }
