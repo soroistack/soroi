@@ -20,12 +20,17 @@ import (
 )
 
 type OIDCConfig struct {
+	// ID names the provider in URLs, like "google" in /login/oidc/google.
+	ID           string
 	Issuer       string
 	ClientID     string
 	ClientSecret string
 	// Name is the provider name on the login button, like "Google" or "Keycloak".
 	Name        string
 	RedirectURL string
+	// OwnSignups is true for a company's own login server, which decides who may log in. Public
+	// providers like Google set it false, so they follow the server's sign-up setting.
+	OwnSignups bool
 }
 
 type OIDC struct {
@@ -41,7 +46,11 @@ type discovery struct {
 	TokenEndpoint         string   `json:"token_endpoint"`
 	UserinfoEndpoint      string   `json:"userinfo_endpoint"`
 	TokenAuthMethods      []string `json:"token_endpoint_auth_methods_supported"`
+	PKCEMethods           []string `json:"code_challenge_methods_supported"`
 }
+
+// usePKCE is true when the provider says it supports S256. Some, like SimpleLogin, do not list it.
+func (d *discovery) usePKCE() bool { return contains(d.PKCEMethods, "S256") }
 
 type OIDCClaims struct {
 	Subject           string `json:"sub"`
@@ -60,6 +69,10 @@ func NewOIDC(cfg OIDCConfig) *OIDC {
 }
 
 func (o *OIDC) Name() string { return o.cfg.Name }
+
+func (o *OIDC) ID() string { return o.cfg.ID }
+
+func (o *OIDC) OwnSignups() bool { return o.cfg.OwnSignups }
 
 // discover reads the provider's endpoints once. A failed read is retried on the next login.
 func (o *OIDC) discover(ctx context.Context) (*discovery, error) {
@@ -117,13 +130,15 @@ func (o *OIDC) AuthURL(ctx context.Context, state, verifier string) (string, err
 		return "", err
 	}
 	q := url.Values{
-		"response_type":         {"code"},
-		"client_id":             {o.cfg.ClientID},
-		"redirect_uri":          {o.cfg.RedirectURL},
-		"scope":                 {"openid email profile"},
-		"state":                 {state},
-		"code_challenge":        {PKCEChallenge(verifier)},
-		"code_challenge_method": {"S256"},
+		"response_type": {"code"},
+		"client_id":     {o.cfg.ClientID},
+		"redirect_uri":  {o.cfg.RedirectURL},
+		"scope":         {"openid email profile"},
+		"state":         {state},
+	}
+	if d.usePKCE() {
+		q.Set("code_challenge", PKCEChallenge(verifier))
+		q.Set("code_challenge_method", "S256")
 	}
 	sep := "?"
 	if strings.Contains(d.AuthorizationEndpoint, "?") {
@@ -139,7 +154,10 @@ func (o *OIDC) Exchange(ctx context.Context, code, verifier string) (*OIDCClaims
 	if err != nil {
 		return nil, err
 	}
-	form := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {o.cfg.RedirectURL}, "code_verifier": {verifier}}
+	form := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "redirect_uri": {o.cfg.RedirectURL}}
+	if d.usePKCE() {
+		form.Set("code_verifier", verifier)
+	}
 	postAuth := len(d.TokenAuthMethods) > 0 && !contains(d.TokenAuthMethods, "client_secret_basic") && contains(d.TokenAuthMethods, "client_secret_post")
 	if postAuth {
 		form.Set("client_id", o.cfg.ClientID)
@@ -203,9 +221,12 @@ func usernameFrom(c *OIDCClaims) string {
 	return s
 }
 
+// ErrSignupClosed means the login is valid but would make a new account, and sign-up is closed.
+var ErrSignupClosed = errors.New("oidc: sign-up is closed")
+
 // LoginOIDC finds the account for the provider's user. It links an existing account by verified email,
-// or creates a new one. The provider decides who may log in, so this ignores the signup setting.
-func LoginOIDC(ctx context.Context, conn *sql.DB, issuer string, c *OIDCClaims) (*User, error) {
+// or creates a new one when canCreate is true.
+func LoginOIDC(ctx context.Context, conn *sql.DB, issuer string, c *OIDCClaims, canCreate bool) (*User, error) {
 	var userID int64
 	err := conn.QueryRowContext(ctx, "SELECT user_id FROM oidc_identities WHERE issuer = ? AND subject = ?", issuer, c.Subject).Scan(&userID)
 	if err == nil {
@@ -225,6 +246,9 @@ func LoginOIDC(ctx context.Context, conn *sql.DB, issuer string, c *OIDCClaims) 
 			}
 			u = nil
 		}
+	}
+	if u == nil && !canCreate {
+		return nil, ErrSignupClosed
 	}
 	if u == nil {
 		email := c.Email

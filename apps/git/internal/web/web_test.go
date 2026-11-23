@@ -358,9 +358,6 @@ func TestLandingAndDownload(t *testing.T) {
 	if out["kind"] != "landing" || data["sourceUrl"] != "https://example.com/plaingit.git" || data["sshExample"] == "" {
 		t.Fatalf("anonymous home page: %v", out)
 	}
-	if _, out := e.do(e.alice, "GET", "/api/page?path=/explore", nil, nil); out["kind"] != "explore" {
-		t.Fatalf("explore page kind %v", out["kind"])
-	}
 	resp, err := http.Get(e.srv.URL + "/download/plaingit")
 	if err != nil {
 		t.Fatal(err)
@@ -411,5 +408,103 @@ func TestThemeDefaultBranchAndMarkdown(t *testing.T) {
 	}
 	if data["commitCount"].(float64) != 1 || data["fileCount"].(float64) != 1 {
 		t.Fatalf("counts: %v commits, %v files", data["commitCount"], data["fileCount"])
+	}
+}
+
+func TestSquashMerge(t *testing.T) {
+	e := newEnv(t, web.Config{})
+	dir := filepath.Join(e.work, "app")
+	e.git(e.work, "init", "-q", "-b", "main", dir)
+	e.commitFile(dir, "a.txt", "a\n", "first")
+	e.git(dir, "push", "-q", e.remote(), "main")
+	e.git(dir, "checkout", "-q", "-b", "feat")
+	e.commitFile(dir, "b.txt", "b\n", "add b")
+	e.commitFile(dir, "c.txt", "c\n", "add c")
+	e.git(dir, "push", "-q", e.remote(), "feat")
+	e.call(e.bob, "POST", "/api/repos/alice/app/merge_requests", map[string]string{"title": "Add b and c", "sourceBranch": "feat", "targetBranch": "main"}, 200)
+	e.call(e.alice, "POST", "/api/repos/alice/app/merge_requests/1/merge", map[string]bool{"squash": true, "deleteSource": true}, 200)
+
+	e.git(dir, "fetch", "-q", e.remote(), "+refs/heads/main:refs/remotes/o/main")
+	parents := strings.Fields(e.git(dir, "log", "-1", "--format=%P", "refs/remotes/o/main"))
+	if len(parents) != 1 {
+		t.Fatalf("squash commit has %d parents, want 1", len(parents))
+	}
+	msg := e.git(dir, "log", "-1", "--format=%an|%cn|%B", "refs/remotes/o/main")
+	if !strings.HasPrefix(msg, "bob|alice|Add b and c (!1)") || !strings.Contains(msg, "* add b") || !strings.Contains(msg, "* add c") {
+		t.Fatalf("squash commit: %q", msg)
+	}
+	if files := e.git(dir, "ls-tree", "--name-only", "refs/remotes/o/main"); files != "a.txt\nb.txt\nc.txt" {
+		t.Fatalf("files on main: %q", files)
+	}
+	if st := e.page(e.alice, "/alice/app/merge_requests/1")["mergeRequest"].(map[string]any)["state"]; st != "merged" {
+		t.Fatalf("MR state %v", st)
+	}
+}
+
+func TestCompare(t *testing.T) {
+	e := newEnv(t, web.Config{})
+	dir := filepath.Join(e.work, "app")
+	e.git(e.work, "init", "-q", "-b", "main", dir)
+	e.commitFile(dir, "a.txt", "a\n", "first")
+	e.git(dir, "checkout", "-q", "-b", "feature/x")
+	e.commitFile(dir, "b.txt", "b\n", "add b")
+	e.git(dir, "checkout", "-q", "main")
+	e.commitFile(dir, "c.txt", "c\n", "add c on main")
+	e.git(dir, "push", "-q", e.remote(), "main", "feature/x")
+
+	three := e.page(e.alice, "/alice/app/compare/main...feature/x")
+	if len(three["commits"].([]any)) != 1 || len(three["diff"].(map[string]any)["files"].([]any)) != 1 || three["canOpenMr"] != true {
+		t.Fatalf("main...feature/x: %v commits, diff %v, canOpenMr %v", three["commits"], three["diff"], three["canOpenMr"])
+	}
+	// Two dots diff the commits directly, so main's own new file shows as removed.
+	two := e.page(e.alice, "/alice/app/compare/main..feature/x")
+	if n := len(two["diff"].(map[string]any)["files"].([]any)); n != 2 {
+		t.Fatalf("main..feature/x changes %d files, want 2", n)
+	}
+	if bad := e.page(e.alice, "/alice/app/compare/main...nope"); bad["error"] == "" {
+		t.Fatal("an unknown ref gave no error")
+	}
+	e.call(e.alice, "POST", "/api/repos/alice/app/merge_requests", map[string]string{"title": "X", "sourceBranch": "feature/x", "targetBranch": "main"}, 200)
+	if e.page(e.alice, "/alice/app/compare/main...feature/x")["existingMr"] != float64(1) {
+		t.Fatal("compare page does not link the open merge request")
+	}
+}
+
+func TestWorkspaces(t *testing.T) {
+	e := newEnv(t, web.Config{})
+	ws := func(c *http.Client) []any {
+		_, out := e.do(c, "GET", "/api/page?path=/", nil, nil)
+		return out["viewer"].(map[string]any)["workspaces"].([]any)
+	}
+	first := ws(e.bob)[0].(map[string]any)
+	if len(ws(e.bob)) != 1 || first["slug"] != "bob" || first["personal"] != true {
+		t.Fatalf("bob's workspaces before: %v", ws(e.bob))
+	}
+	e.call(e.bob, "POST", "/api/workspaces", map[string]string{"slug": "sunly", "name": "Sunly"}, 200)
+	list := ws(e.bob)
+	if len(list) != 2 || list[1].(map[string]any)["slug"] != "sunly" {
+		t.Fatalf("bob's workspaces after creating one: %v", list)
+	}
+	if p := e.page(e.bob, "/bob"); p["personal"] != true {
+		t.Fatalf("personal workspace page: %v", p)
+	}
+	if p := e.page(e.alice, "/bob"); p["personal"] == true {
+		t.Fatal("alice sees bob's page as her personal workspace")
+	}
+	if status, _ := e.do(e.bob, "GET", "/api/v1/workspaces", nil, nil); status != 200 {
+		t.Fatalf("v1 workspaces: %d", status)
+	}
+}
+
+func TestImportTokenStaysOnItsHost(t *testing.T) {
+	e := newEnv(t, web.Config{})
+	// A connected GitLab account on gitlab.example.com. Its token must never go to another host.
+	e.conn.Exec(`INSERT INTO integrations (user_id, provider, base_url, login, token, created_at) VALUES (1, 'gitlab', 'https://gitlab.example.com', 'lab', 'secret', 0)`)
+	_, out := e.do(e.alice, "POST", "/api/repos/import", map[string]any{"url": "https://evil.example.org/x/y.git", "integrationId": 1, "name": "y"}, nil)
+	if out["error"] != "That repository is not on the connected account's server" {
+		t.Fatalf("import to another host: %v", out)
+	}
+	if status, _ := e.do(e.bob, "POST", "/api/repos/import", map[string]any{"url": "https://gitlab.example.com/x/y.git", "integrationId": 1, "name": "y"}, nil); status != 404 {
+		t.Fatalf("bob used alice's integration: %d", status)
 	}
 }

@@ -56,6 +56,11 @@ func (a *App) routeAPI(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/palette", api(a.apiPalette, false))
 	a.routeMRAPI(mux)
 	a.routeIntegrationAPI(mux)
+	a.routeRunnerAPI(mux)
+	a.routeAccountIntegrations(mux)
+	a.routeGroupAPI(mux)
+	a.routeV1(mux)
+	a.routeSearchAPI(mux)
 }
 
 func (a *App) apiPage(w http.ResponseWriter, r *http.Request, viewer *httpx.Viewer) (any, error) {
@@ -177,7 +182,7 @@ func (a *App) apiRemoveCollaborator(w http.ResponseWriter, r *http.Request, view
 	return nil, repos.RemoveCollaborator(r.Context(), a.db, repo, role, userID)
 }
 
-// apiFiles lists every file path at a ref, for the "t" file finder.
+// apiFiles lists every file path at a ref, for the file search in the command palette.
 func (a *App) apiFiles(w http.ResponseWriter, r *http.Request, viewer *httpx.Viewer) (any, error) {
 	repo, _, err := a.findRepo(r, viewer)
 	if err != nil {

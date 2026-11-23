@@ -7,6 +7,9 @@ import { Field } from "../ui/Field";
 import { FormError } from "../ui/FormError";
 import { SectionHeader } from "../ui/SectionHeader";
 import { TextInput } from "../ui/TextInput";
+import { noAutofill } from "../ui/noAutofill";
+import { panel } from "../ui/panel";
+import { Select } from "../ui/Select";
 import { useAction } from "../ui/useAction";
 
 export function RepoDetailsForm({ repo }: { repo: RepoContext }) {
@@ -27,40 +30,32 @@ export function RepoDetailsForm({ repo }: { repo: RepoContext }) {
       <SectionHeader title="General" />
       <form
         key={repo.id + repo.name}
-        className="space-y-4 rounded-lg border border-line bg-panel p-4"
+        className={`${panel} space-y-4 p-4 sm:p-5`}
         onSubmit={(e) => {
           e.preventDefault();
           save.run(new FormData(e.currentTarget));
         }}
       >
         <Field label="Name" hint="Renaming changes the clone URL. Update your remotes after.">
-          <TextInput name="name" defaultValue={repo.name} required />
+          <TextInput name="name" defaultValue={repo.name} required {...noAutofill} />
         </Field>
         <Field label="Description">
-          <TextInput name="description" defaultValue={repo.description} />
+          <TextInput name="description" defaultValue={repo.description} {...noAutofill} />
         </Field>
         {!repo.empty && (
           <Field label="Default branch" hint="New merge requests target it, and the repository page shows it.">
-            <select
-              name="defaultBranch"
-              defaultValue={repo.defaultBranch}
-              className="h-8 rounded-md border border-line-strong bg-panel px-2 font-mono text-xs focus:border-accent focus:outline-none"
-            >
+            <Select name="defaultBranch" defaultValue={repo.defaultBranch} className="self-start font-mono text-xs sm:max-w-xs">
               {repo.branches.map((b) => (
                 <option key={b}>{b}</option>
               ))}
-            </select>
+            </Select>
           </Field>
         )}
         <Field label="Visibility">
-          <select
-            name="visibility"
-            defaultValue={repo.isPrivate ? "private" : "public"}
-            className="h-8 rounded-md border border-line-strong bg-panel px-2 text-sm focus:border-accent focus:outline-none"
-          >
+          <Select name="visibility" defaultValue={repo.isPrivate ? "private" : "public"} className="self-start">
             <option value="private">Private</option>
             <option value="public">Public</option>
-          </select>
+          </Select>
         </Field>
         <FormError message={save.error} />
         <Button variant="primary" disabled={save.busy}>

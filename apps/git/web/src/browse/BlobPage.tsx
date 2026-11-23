@@ -1,18 +1,21 @@
 import { useState } from "react";
 import type { PageOf } from "../app/types";
 import { Link } from "../ui/Link";
+import { Markdown } from "../ui/Markdown";
+import { panel } from "../ui/panel";
 import { formatBytes } from "../ui/time";
 import { CodeView } from "./CodeView";
 import { LastCommitBar } from "./LastCommitBar";
 import { PathBar } from "./PathBar";
 import { blameUrl, commitsUrl, rawUrl } from "./urls";
 
-const action = "flex h-7 items-center rounded-md px-2 text-xs text-muted hover:bg-hover hover:text-fg";
+const action = "flex h-7 cursor-pointer items-center rounded-chip px-2.5 text-caption text-fg-muted transition-colors hover:bg-raised hover:text-fg";
 
 export function BlobPage({ page }: { page: PageOf<"blob"> }) {
   const { repo } = page;
   const { path, blob, lastCommit } = page.data;
-  const [showSource, setShowSource] = useState(false);
+  // A link to a line, such as a code search hit, needs the numbered source view.
+  const [showSource, setShowSource] = useState(() => location.hash.startsWith("#L"));
   const raw = rawUrl(repo, repo.ref, path);
   const rendered = blob.markdown !== undefined && !showSource;
 
@@ -42,21 +45,21 @@ export function BlobPage({ page }: { page: PageOf<"blob"> }) {
           </>
         }
       />
-      <div className="overflow-hidden rounded-lg border border-line bg-panel">
+      <div className={`${panel} overflow-hidden`}>
         {lastCommit && <LastCommitBar repo={repo} commit={lastCommit} path={path} />}
-        <div className="border-b border-line px-4 py-1.5 text-xs text-faint">
+        <div className="border-b border-line px-4 py-2 font-mono text-xs text-fg-subtle sm:px-5">
           {blob.lines ? `${blob.lines.length} lines, ` : ""}
           {formatBytes(blob.size)}
         </div>
-        {blob.kind === "text" && rendered && <div className="markdown px-6 py-5 text-sm" dangerouslySetInnerHTML={{ __html: blob.markdown! }} />}
+        {blob.kind === "text" && rendered && <Markdown html={blob.markdown!} className="px-5 py-6 sm:px-8" />}
         {blob.kind === "text" && !rendered && <CodeView lines={blob.lines ?? []} />}
         {blob.kind === "image" && (
-          <div className="flex justify-center bg-raised p-6">
-            <img src={raw} alt={path} className="max-h-96 max-w-full" />
+          <div className="flex justify-center bg-raised/40 p-6">
+            <img src={raw} alt={path} className="max-h-96 max-w-full rounded-chip" />
           </div>
         )}
         {(blob.kind === "binary" || blob.kind === "large") && (
-          <p className="px-4 py-10 text-center text-sm text-muted">
+          <p className="px-4 py-12 text-center text-sm text-fg-muted">
             {blob.kind === "binary" ? "Binary file." : "This file is too large to show."}{" "}
             <a href={raw} className="text-accent hover:underline">
               Download it

@@ -34,18 +34,69 @@ With Docker: `docker compose up -d`. The data lives in `./data`, which the conta
 | `--name` | `PLAINGIT_NAME` | `PlainGit` | Instance name in the title |
 | `--source-url` | `PLAINGIT_SOURCE_URL` | | Git URL of the source. The landing page then shows a Docker setup |
 | `--mirror-interval` | | `10m` | How often mirrors fetch from their source |
-| `--oidc-issuer` | `PLAINGIT_OIDC_ISSUER` | off | OIDC provider URL. Turns on "Log in with ..." |
+| `--google-client-id`, `--google-client-secret` | `PLAINGIT_GOOGLE_CLIENT_ID`, `..._SECRET` | off | Turns on Continue with Google |
+| `--proton-client-id`, `--proton-client-secret` | `PLAINGIT_PROTON_CLIENT_ID`, `..._SECRET` | off | Turns on Continue with Proton (through SimpleLogin) |
+| `--oidc-issuer` | `PLAINGIT_OIDC_ISSUER` | off | Your own OIDC provider URL. Turns on its login button |
 | `--oidc-client-id` | `PLAINGIT_OIDC_CLIENT_ID` | | OIDC client ID |
 | `--oidc-client-secret` | `PLAINGIT_OIDC_CLIENT_SECRET` | | OIDC client secret |
 | `--oidc-name` | `PLAINGIT_OIDC_NAME` | `SSO` | Provider name on the login button |
 
 ## Merge requests
 
-Push a branch, then open a merge request from the Merge requests tab or the Branches page. Reviewers comment on lines in the Changes tab (hover a line number and press `+`), approve, and merge. A merge makes a merge commit on the target branch. If you merge on the command line and push, the merge request becomes merged by itself.
+Push a branch, then open a merge request from the Merge requests tab or the Branches page. Reviewers comment on lines in the Changes tab (hover a line number and press `+`), approve, and merge. A merge makes a merge commit on the target branch, or one squashed commit when you tick "Squash commits into one".
+
+To see what differs between any two branches, tags or commits, open `/<owner>/<repo>/compare/<base>...<head>`, or Compare on the Branches page. Three dots show what head added since the two split, like a merge request. Two dots show the direct difference. If you merge on the command line and push, the merge request becomes merged by itself.
+
+## Workspaces
+
+Every repository lives in a workspace. You start with your personal workspace, your username, and can create team workspaces for others to join: New workspace in the workspace switcher next to the logo, or `pgit workspace create sunly`. A team repository looks like `sunly/api`. Members can create repositories in the workspace and push to all of them. Owners also manage members, runners and settings. A workspace always keeps at least one owner, and only an empty one can be deleted.
+
+## Pipelines and runners
+
+Add `.plaingit-ci.yml` to the root of a repository, in GitLab CI style:
+
+```yaml
+stages: [build, test]
+default:
+  image: node:22
+build:
+  stage: build
+  script: npm ci
+test:
+  stage: test
+  script:
+    - npm test
+```
+
+Every push starts a pipeline. Jobs of one stage run in parallel, and the next stage starts when they all pass. The Pipelines tab shows every run with live logs, and each job also shows as a check named `ci/<job>` on its commit and merge requests. [docs/api-v1.md](docs/api-v1.md#pipeline-file) lists every key.
+
+Jobs run on runners. A runner belongs to the person who added it, and builds the projects they pick: all their projects (new ones included), or selected ones. An admin can also let a runner build every project on the instance; the hosted version runs those for everyone. Settings, Runners shows which runners are online, how many job slots are in use right now, which jobs they run and how many jobs wait.
+
+A runner is the `pgit` binary on any machine with Docker. It only makes outbound HTTPS requests, so it needs no open ports. Copy the commands from Settings, Runners, then on the runner machine:
+
+```sh
+pgit runner register --url https://git.example.com --token pgrt_...
+sudo pgit runner install-service
+sudo systemctl enable --now pgit-runner
+```
+
+[docs/runner-protocol.md](docs/runner-protocol.md) describes how runners talk to the server.
+
+## CLI and MCP
+
+`pgit` is also the command-line tool, like `gh`. A server offers it for download at `/download/pgit` when a `pgit` binary sits next to the server binary, or with `--pgit-binary`: `pgit login`, `pgit mr create`, `pgit pipeline list`, `pgit job log 12 --follow`. See [pgit/README.md](pgit/README.md).
+
+The server has an MCP endpoint at `/mcp`, so AI agents can read code, open and merge merge requests, and read pipeline logs. Settings, CLI and MCP makes a token and shows the ready commands. For example in Claude Code:
+
+```sh
+claude mcp add --transport http plaingit https://git.example.com/mcp --header "Authorization: Bearer pgt_..."
+```
+
+Both use [API v1](docs/api-v1.md), which you can also call yourself with an access token.
 
 ## CI: webhooks and the Checks API
 
-Nothing runs CI here. Connect your own:
+Already have a CI? Connect it instead of, or next to, pipelines:
 
 1. In the repo settings, add a webhook that points at your CI (Woodpecker, Buildkite, Jenkins and so on). Pushes and merge request changes send a JSON POST. With a secret, `X-Hub-Signature-256` carries `sha256=` and the HMAC-SHA256 of the body, like GitHub.
 2. The CI reports results back with an access token (Settings, Access tokens) of a user with write access:
@@ -62,9 +113,17 @@ curl -X POST https://git.example.com/api/v1/repos/OWNER/REPO/statuses/FULL_COMMI
 
 New repository, then Import from URL, copies all branches and tags from any https Git URL, for example GitHub. Add a token for a private source. With "Keep it as a mirror", the repo fetches from the source every `--mirror-interval`, refuses pushes, and sends the usual push webhooks for new commits.
 
-## OIDC login
+## Log in with Google, Proton or your own SSO
 
-Register `https://YOUR-HOST/login/oidc/callback` as the redirect URL at your provider (Keycloak, Authentik, Google, GitLab and so on), then start with `--oidc-issuer`, `--oidc-client-id` and `--oidc-client-secret`. The provider decides who can log in: a new user gets an account on first login, even with closed signup. A user whose verified email matches an existing account logs in to that account.
+- Google: create an OAuth client (Web application) in Google Cloud, with the redirect URL `https://YOUR-HOST/login/oidc/google/callback`, then start with `--google-client-id` and `--google-client-secret`.
+- Proton: Proton has no login for other apps yet, but its SimpleLogin service does, and SimpleLogin users sign in with their Proton account. Create an app at app.simplelogin.io (Developer), with the redirect URL `https://YOUR-HOST/login/oidc/proton/callback`, then start with `--proton-client-id` and `--proton-client-secret`.
+- Your own SSO (Keycloak, Authentik and so on): register `https://YOUR-HOST/login/oidc/sso/callback`, then start with `--oidc-issuer`, `--oidc-client-id` and `--oidc-client-secret`. Your SSO decides who may log in, so its users get an account on first login even with closed sign-up.
+
+Google and Proton follow the sign-up setting: with closed sign-up, only people who already have an account (matched by verified email) can use them. A user whose verified email matches an existing account logs in to that account.
+
+## GitHub and GitLab
+
+Settings, Integrations connects your GitHub account and any number of GitLab servers with a personal access token. New repository, Import then lists their repositories to pick from, and imports or mirrors the one you pick. You can still import any https Git URL with its own token.
 
 ## Backup
 
@@ -85,7 +144,9 @@ Code is grouped by feature:
 - `internal/checks`: commit statuses from CI
 - `internal/webhooks`: hooks and signed deliveries
 - `internal/mirrors`: import and mirror from another Git host
-- `internal/events`: turns pushes and merges into merge request updates and webhooks
+- `internal/events`: turns pushes and merges into merge request updates, webhooks and pipelines
+- `internal/pipelines`: the pipeline file, stages, jobs, logs and the runner protocol
+- `pgit/`: the Rust CLI and runner
 - `internal/gittransport`: smart HTTP and the built-in SSH server
 - `internal/browse`: tree, blob, log, diff, blame and README, read through system `git`
 - `internal/web`: routes and page data. Each page's data is inlined into `index.html`, so the first paint needs no fetch.
@@ -93,4 +154,11 @@ Code is grouped by feature:
 
 ## Keyboard
 
-`⌘K` palette, `t` find a file, `w` switch branch, `j`/`k` move in lists, `g h` home, `g c` commits, `g m` merge requests, `g b` branches, `g s` settings, `n` new repo. In a comment box, `⌘Enter` sends.
+`⌘K` (or `Ctrl+K`) opens the command palette. It is the only shortcut. Type to find:
+
+- repositories, settings and commands, such as merge requests, pipelines or the clone URLs
+- files and branches or tags of the repository you are in. Switching branch keeps the file you are on.
+- code: choose "Search code for ..." to list matching lines, then open one at that line
+- a line: `:42` or `line 42` on a file page
+
+In a comment box, `⌘Enter` sends.

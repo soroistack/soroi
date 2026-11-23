@@ -31,6 +31,13 @@ func (a *App) apiImportRepo(w http.ResponseWriter, r *http.Request, viewer *http
 	if err := httpx.DecodeJSON(r, &in); err != nil {
 		return nil, err
 	}
+	if in.IntegrationID != 0 {
+		token, err := a.integrationToken(r, viewer, in.IntegrationID, in.URL)
+		if err != nil {
+			return nil, err
+		}
+		in.Token = token
+	}
 	repo, err := mirrors.Import(r.Context(), a.db, a.cfg.DataDir, viewer, in)
 	if err != nil {
 		return nil, err

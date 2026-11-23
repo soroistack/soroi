@@ -21,6 +21,8 @@ type Deps struct {
 	DataDir string
 	// OnPush runs after a push changed refs. It may be nil.
 	OnPush repos.PushFunc
+	// JobRepo checks a CI job token and returns the job's repo. It may be nil.
+	JobRepo func(ctx context.Context, token string) (int64, error)
 }
 
 // afterPush runs on a fresh context, because the client may hang up right after the push.
@@ -73,6 +75,10 @@ func HTTPHandler(d Deps) http.HandlerFunc {
 			return
 		}
 
+		if _, pass, ok := r.BasicAuth(); ok && strings.HasPrefix(pass, "pgj_") {
+			d.serveJobClone(w, r, req, service, pass)
+			return
+		}
 		viewer, authErr := basicAuthViewer(r, d.DB)
 		if authErr != nil {
 			askForCredentials(w)
@@ -118,6 +124,38 @@ func HTTPHandler(d Deps) http.HandlerFunc {
 		rpc(w, r, repo.Dir, service)
 		d.afterPush(repo, viewer, before)
 	}
+}
+
+// serveJobClone lets a running CI job clone its own repo with the job token. It can only read, and
+// only that repo.
+func (d Deps) serveJobClone(w http.ResponseWriter, r *http.Request, req gitRequest, service, token string) {
+	if d.JobRepo == nil {
+		askForCredentials(w)
+		return
+	}
+	repoID, err := d.JobRepo(r.Context(), token)
+	if err != nil {
+		askForCredentials(w)
+		return
+	}
+	if service != "git-upload-pack" {
+		http.Error(w, "A job token can only read", http.StatusForbidden)
+		return
+	}
+	repo, _, err := repos.Find(r.Context(), d.DB, d.DataDir, &httpx.Viewer{IsAdmin: true}, req.namespace, req.repo)
+	if err != nil || repo.ID != repoID {
+		http.Error(w, "Repository not found", http.StatusNotFound)
+		return
+	}
+	if req.action == "info/refs" {
+		advertise(w, r, repo.Dir, service)
+		return
+	}
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	rpc(w, r, repo.Dir, service)
 }
 
 func basicAuthViewer(r *http.Request, conn *sql.DB) (*httpx.Viewer, error) {

@@ -127,3 +127,29 @@ func TestRelativeRepoPath(t *testing.T) {
 		t.Fatal("default branch not read through a relative path")
 	}
 }
+
+func TestGrep(t *testing.T) {
+	dir := makeRepo(t)
+	ctx := context.Background()
+	res, _ := browse.ResolveRefPath(ctx, dir, []string{"feature", "login"})
+	got, err := browse.Grep(ctx, dir, res.Commit, "PRINTLN")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Path != "src/app.go" || got[0].Line != 4 || got[0].Text != "\tprintln(1)" {
+		t.Fatalf("got %+v", got)
+	}
+	none, err := browse.Grep(ctx, dir, res.Commit, "nothing like this")
+	if err != nil || len(none) != 0 {
+		t.Fatalf("no match: %+v %v", none, err)
+	}
+	// A query that looks like an option must be searched for, not parsed.
+	opt, err := browse.Grep(ctx, dir, res.Commit, "--version")
+	if err != nil || len(opt) != 0 {
+		t.Fatalf("option query: %+v %v", opt, err)
+	}
+	dash, err := browse.Grep(ctx, dir, res.Commit, "-v")
+	if err != nil || len(dash) != 0 {
+		t.Fatalf("dash query: %+v %v", dash, err)
+	}
+}

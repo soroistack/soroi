@@ -1,4 +1,7 @@
-export type Viewer = { username: string; isAdmin: boolean; theme: "system" | "light" | "dark" };
+import type { GraphData } from "../graph/types";
+
+export type Workspace = { slug: string; name: string; role: "owner" | "member"; personal?: boolean };
+export type Viewer = { username: string; isAdmin: boolean; theme: "system" | "light" | "dark"; workspaces: Workspace[] };
 
 export type Repo = {
   id: number;
@@ -83,6 +86,59 @@ export type Mergeability = { state: "ok" | "conflict" | "merged" | "noSource" | 
 export type WebhookDelivery = { id: number; event: string; status: number; error?: string; durationMs: number; createdAt: number };
 export type Webhook = { id: number; url: string; hasSecret: boolean; events: string[]; active: boolean; createdAt: number; deliveries: WebhookDelivery[] };
 
+export type JobState = "created" | "pending" | "running" | "success" | "failed" | "canceled" | "skipped";
+export type PipelineState = "pending" | "running" | "success" | "failed" | "canceled";
+export type Job = {
+  id: number;
+  pipelineId: number;
+  name: string;
+  stage: string;
+  state: JobState;
+  image?: string;
+  exitCode?: number;
+  logSize: number;
+  createdAt: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  runnerName?: string;
+};
+export type Pipeline = {
+  id: number;
+  ref: string;
+  sha: string;
+  state: PipelineState;
+  error?: string;
+  triggeredBy?: string;
+  createdAt: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  jobs: Job[];
+};
+export type RunningRef = { jobId: number; name: string; pipelineId: number; repo: string; startedAt: number };
+export type Runner = {
+  id: number;
+  name: string;
+  labels: string[];
+  executor: string;
+  version: string;
+  capacity: number;
+  lastSeenAt: number | null;
+  createdAt: number;
+  online: boolean;
+  owner: string;
+  scope: "all" | "selected" | "instance";
+  projects: ProjectRef[];
+  busy24h: number;
+  running: RunningRef[];
+};
+export type ProjectRef = { id: number; fullName: string };
+export type RunnerUsage = { online: number; total: number; slots: number; slotsInUse: number; percent: number; waitingJobs: number };
+export type RunnersView = { token: string; runners: Runner[]; usage: RunnerUsage; projects: ProjectRef[]; isAdmin: boolean; baseUrl: string };
+export type Integration = { id: number; provider: "github" | "gitlab"; baseUrl: string; login: string; createdAt: number };
+export type RemoteRepo = { fullName: string; description: string; cloneUrl: string; webUrl: string; defaultBranch: string; private: boolean };
+
+export type WorkspaceMember = { userId: number; username: string; role: "owner" | "member" };
+
 export type Collaborator = { userId: number; username: string; role: "read" | "write" | "admin" };
 
 type Base = { title: string; status: number; viewer: Viewer | null; instance: { name: string }; redirect?: string };
@@ -92,7 +148,6 @@ export type Page =
   | (Base & { kind: "redirect"; data: null })
   | (Base & { kind: "error"; data: { status: number; message: string } })
   | (Base & { kind: "home"; data: { repos: Repo[] } })
-  | (Base & { kind: "explore"; data: { repos: Repo[] } })
   | (Base & {
       kind: "landing";
       data: {
@@ -104,20 +159,57 @@ export type Page =
         sourceUrl: string;
       };
     })
-  | (Base & { kind: "login"; data: { signupAllowed: boolean; next: string; oidcName: string; error: string } })
-  | (Base & { kind: "signup"; data: { allowed: boolean; firstUser: boolean } })
-  | (Base & { kind: "newRepo"; data: { namespaces: string[] } })
+  | (Base & { kind: "login"; data: { signupAllowed: boolean; next: string; providers: { id: string; name: string }[]; error: string } })
+  | (Base & { kind: "signup"; data: { allowed: boolean; firstUser: boolean; providers: { id: string; name: string }[] } })
+  | (Base & { kind: "newRepo"; data: { namespaces: string[]; selected: string; integrations: Integration[] } })
   | (Base & {
       kind: "settings";
       data: {
-        tab: "keys" | "tokens" | "appearance" | "account";
+        tab: "keys" | "tokens" | "appearance" | "workspaces" | "integrations" | "runners" | "cli" | "account";
         keys?: SSHKey[];
         tokens?: AccessToken[];
         theme?: "system" | "light" | "dark";
+        workspaces?: Workspace[];
+        integrations?: Integration[];
+        runners?: RunnersView;
+        baseUrl?: string;
+        pgitAvailable?: boolean;
+        platform?: string;
+        sourceUrl?: string;
         user?: { username: string; email: string; isAdmin: boolean };
       };
     })
-  | (Base & { kind: "namespace"; data: { namespace: { slug: string; kind: string; displayName: string }; repos: Repo[] } })
+  | (Base & {
+      kind: "namespace";
+      data: {
+        namespace: { slug: string; kind: string; displayName: string };
+        repos: Repo[];
+        tab: "repos" | "members" | "settings";
+        role?: "" | "owner" | "member";
+        members?: WorkspaceMember[];
+        personal?: boolean;
+      };
+    })
+  | (Base & { kind: "newWorkspace"; data: null })
+  | (RepoBase & { kind: "graph"; data: GraphData })
+  | (RepoBase & {
+      kind: "compare";
+      data: {
+        base: string;
+        head: string;
+        mode: "..." | "..";
+        error: string;
+        commits: Commit[];
+        diff: Diff | null;
+        baseSha?: string;
+        headSha?: string;
+        canOpenMr?: boolean;
+        existingMr?: number;
+      };
+    })
+  | (RepoBase & { kind: "pipelines"; data: { pipelines: Pipeline[]; canRun: boolean; configFile: string } })
+  | (RepoBase & { kind: "pipeline"; data: { pipeline: Pipeline; canRun: boolean } })
+  | (RepoBase & { kind: "job"; data: { job: Job; pipeline: Pipeline; log: string; canRun: boolean } })
   | (RepoBase & { kind: "emptyRepo"; data: null })
   | (RepoBase & {
       kind: "tree";

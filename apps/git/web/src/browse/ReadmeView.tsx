@@ -1,13 +1,19 @@
 import type { Readme } from "../app/types";
+import { Icon } from "../ui/Icon";
+import { Markdown } from "../ui/Markdown";
+import { panel } from "../ui/panel";
 
 export function ReadmeView({ readme }: { readme: Readme }) {
   return (
-    <div className="mt-5 overflow-hidden rounded-lg border border-line bg-panel">
-      <div className="border-b border-line px-4 py-2.5 font-mono text-xs font-medium text-muted">{readme.path}</div>
+    <div className={`${panel} mt-6 overflow-hidden`}>
+      <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 font-mono text-xs text-fg-muted sm:px-5">
+        <Icon name="book" className="size-3.5 text-fg-subtle" />
+        {readme.path}
+      </div>
       {readme.html !== undefined ? (
-        <div className="markdown px-6 py-5 text-sm" dangerouslySetInnerHTML={{ __html: readme.html }} />
+        <Markdown html={readme.html} className="px-5 py-6 sm:px-8" />
       ) : (
-        <pre className="overflow-x-auto px-6 py-5 font-mono text-xs leading-5 whitespace-pre-wrap">{readme.text}</pre>
+        <pre className="overflow-x-auto px-5 py-6 font-mono text-xs leading-5 whitespace-pre-wrap sm:px-8">{readme.text}</pre>
       )}
     </div>
   );

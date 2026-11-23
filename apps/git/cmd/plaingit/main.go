@@ -22,6 +22,7 @@ import (
 	"plaingit/internal/events"
 	"plaingit/internal/gittransport"
 	"plaingit/internal/mirrors"
+	"plaingit/internal/pipelines"
 	"plaingit/internal/platform/db"
 	"plaingit/internal/web"
 	"plaingit/internal/webhooks"
@@ -62,6 +63,9 @@ func createUser(args []string) error {
 	email := fs.String("email", "", "email")
 	password := fs.String("password", "", "password, at least 8 characters")
 	fs.Parse(args)
+	if err := os.MkdirAll(filepath.Join(*dataDir, "repos"), 0o755); err != nil {
+		return err
+	}
 	conn, err := db.Open(*dataDir)
 	if err != nil {
 		return err
@@ -73,6 +77,22 @@ func createUser(args []string) error {
 	}
 	fmt.Printf("Created user %s (admin: %v)\n", u.Username, u.IsAdmin)
 	return nil
+}
+
+// pgitPath picks the pgit binary to offer: the flag, else a "pgit" file next to the server binary.
+func pgitPath(flagValue string) string {
+	if flagValue != "" {
+		return flagValue
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	p := filepath.Join(filepath.Dir(exe), "pgit")
+	if _, err := os.Stat(p); err != nil {
+		return ""
+	}
+	return p
 }
 
 func serve(args []string) error {
@@ -90,6 +110,11 @@ func serve(args []string) error {
 	oidcClientID := fs.String("oidc-client-id", env("PLAINGIT_OIDC_CLIENT_ID", ""), "OIDC client ID")
 	oidcClientSecret := fs.String("oidc-client-secret", env("PLAINGIT_OIDC_CLIENT_SECRET", ""), "OIDC client secret")
 	oidcName := fs.String("oidc-name", env("PLAINGIT_OIDC_NAME", "SSO"), "provider name on the login button")
+	googleID := fs.String("google-client-id", env("PLAINGIT_GOOGLE_CLIENT_ID", ""), "Google OAuth client ID; turns on Continue with Google")
+	googleSecret := fs.String("google-client-secret", env("PLAINGIT_GOOGLE_CLIENT_SECRET", ""), "Google OAuth client secret")
+	protonID := fs.String("proton-client-id", env("PLAINGIT_PROTON_CLIENT_ID", ""), "SimpleLogin app ID; turns on Continue with Proton")
+	protonSecret := fs.String("proton-client-secret", env("PLAINGIT_PROTON_CLIENT_SECRET", ""), "SimpleLogin app secret")
+	pgitBinary := fs.String("pgit-binary", env("PLAINGIT_PGIT_BINARY", ""), "pgit CLI binary to offer for download; default: a pgit file next to this binary")
 	sourceURL := fs.String("source-url", env("PLAINGIT_SOURCE_URL", ""), "git URL of the source code, shown on the landing page for self-hosting")
 	fs.Parse(args)
 
@@ -120,25 +145,36 @@ func serve(args []string) error {
 		sshPort, _ = strconv.Atoi(p)
 	}
 
-	var oidc *accounts.OIDC
+	callback := func(id string) string { return strings.TrimRight(*baseURL, "/") + "/login/oidc/" + id + "/callback" }
+	var providers []*accounts.OIDC
+	if *googleID != "" {
+		providers = append(providers, accounts.NewOIDC(accounts.OIDCConfig{ID: "google", Name: "Google", Issuer: "https://accounts.google.com",
+			ClientID: *googleID, ClientSecret: *googleSecret, RedirectURL: callback("google")}))
+	}
+	// Proton has no login for other apps. SimpleLogin, a Proton service, does, and its users sign in with Proton.
+	if *protonID != "" {
+		providers = append(providers, accounts.NewOIDC(accounts.OIDCConfig{ID: "proton", Name: "Proton", Issuer: "https://app.simplelogin.io",
+			ClientID: *protonID, ClientSecret: *protonSecret, RedirectURL: callback("proton")}))
+	}
 	if *oidcIssuer != "" {
 		if *oidcClientID == "" {
 			return errors.New("--oidc-client-id is required with --oidc-issuer")
 		}
-		oidc = accounts.NewOIDC(accounts.OIDCConfig{
-			Issuer: *oidcIssuer, ClientID: *oidcClientID, ClientSecret: *oidcClientSecret, Name: *oidcName,
-			RedirectURL: strings.TrimRight(*baseURL, "/") + "/login/oidc/callback",
-		})
+		providers = append(providers, accounts.NewOIDC(accounts.OIDCConfig{ID: "sso", Name: *oidcName, Issuer: *oidcIssuer,
+			ClientID: *oidcClientID, ClientSecret: *oidcClientSecret, RedirectURL: callback("sso"), OwnSignups: true}))
 	}
 
-	handler := web.NewHandler(conn, web.Config{
-		DataDir: *dataDir, BaseURL: *baseURL, SSHHost: u.Hostname(), SSHPort: sshPort,
-		OpenSignup: *openSignup, InstanceName: *name, DevAssets: *devAssets, OIDC: oidc, SourceURL: *sourceURL,
-	})
-	dispatch := events.New(conn, *baseURL)
+	pipes := pipelines.New(conn, *dataDir, *baseURL)
+	dispatch := events.New(conn, *baseURL, pipes)
 	loopCtx, stopLoop := context.WithCancel(context.Background())
 	defer stopLoop()
 	go mirrors.Loop(loopCtx, conn, *dataDir, *mirrorInterval, dispatch.Push)
+	handler := web.NewHandler(conn, web.Config{
+		DataDir: *dataDir, BaseURL: *baseURL, SSHHost: u.Hostname(), SSHPort: sshPort,
+		OpenSignup: *openSignup, InstanceName: *name, DevAssets: *devAssets, LoginProviders: providers, SourceURL: *sourceURL,
+		Pipelines: pipes, Events: dispatch, PgitPath: pgitPath(*pgitBinary),
+	})
+	go pipes.SweepLoop(loopCtx)
 	httpSrv := &http.Server{Addr: *httpAddr, Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 
 	var sshSrv *ssh.Server

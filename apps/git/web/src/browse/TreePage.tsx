@@ -1,3 +1,4 @@
+import { panel } from "../ui/panel";
 import type { PageOf } from "../app/types";
 import { Icon } from "../ui/Icon";
 import { Link } from "../ui/Link";
@@ -16,13 +17,17 @@ export function TreePage({ page }: { page: PageOf<"tree"> }) {
     <div>
       <RecentBranchBanner repo={repo} branches={page.data.recentBranches ?? []} />
       <PathBar repo={repo} path={path} />
-      <div className="overflow-hidden rounded-lg border border-line bg-panel">
+      <div className={`${panel} overflow-hidden`}>
         {lastCommit && <LastCommitBar repo={repo} commit={lastCommit} path={path} commitCount={commitCount} />}
         <ul className="divide-y divide-line">
           {path && (
             <li>
-              <Link navRow href={treeUrl(repo, repo.ref, parent)} className="flex h-9 items-center gap-3 px-4 text-sm text-muted outline-none hover:bg-hover focus:bg-hover">
-                <Icon name="folder" className="size-4 text-faint" />
+              <Link
+                navRow
+                href={treeUrl(repo, repo.ref, parent)}
+                className="flex h-10 items-center gap-3 px-4 font-mono text-caption text-fg-muted outline-none hover:bg-raised/50 focus:bg-raised/60 focus:shadow-row-focus sm:px-5"
+              >
+                <Icon name="folder" className="size-4 text-fg-subtle" />
                 ..
               </Link>
             </li>

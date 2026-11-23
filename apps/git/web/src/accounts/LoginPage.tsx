@@ -7,6 +7,7 @@ import { Link } from "../ui/Link";
 import { TextInput } from "../ui/TextInput";
 import { useAction } from "../ui/useAction";
 import { AuthCard } from "./AuthCard";
+import { ProviderButtons } from "./ProviderButtons";
 
 export function LoginPage({ page }: { page: PageOf<"login"> }) {
   const login = useAction(async (form: FormData) => {
@@ -27,8 +28,11 @@ export function LoginPage({ page }: { page: PageOf<"login"> }) {
         )
       }
     >
+      <div className="mb-5">
+        <ProviderButtons providers={page.data.providers} next={page.data.next} />
+      </div>
       <form
-        className="space-y-4"
+        className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
           login.run(new FormData(e.currentTarget));
@@ -45,21 +49,6 @@ export function LoginPage({ page }: { page: PageOf<"login"> }) {
           Log in
         </Button>
       </form>
-      {page.data.oidcName && (
-        <>
-          <div className="my-4 flex items-center gap-3 text-xs text-faint">
-            <span className="h-px flex-1 bg-line" />
-            or
-            <span className="h-px flex-1 bg-line" />
-          </div>
-          <a
-            href={`/login/oidc?next=${encodeURIComponent(page.data.next)}`}
-            className="flex h-8 w-full items-center justify-center rounded-md border border-line-strong bg-panel text-sm font-medium hover:bg-hover"
-          >
-            Log in with {page.data.oidcName}
-          </a>
-        </>
-      )}
     </AuthCard>
   );
 }

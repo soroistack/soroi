@@ -74,16 +74,21 @@ export async function navigate(url: string, opts: { replace?: boolean; fromPop?:
     }
     return navigate(page.redirect, { replace: true });
   }
+  const hash = url.split("#")[1];
   if (!opts.fromPop) {
     if (opts.replace) history.replaceState(null, "", url);
     else history.pushState(null, "", url);
   }
-  const hash = url.split("#")[1];
   set({ page, url, pending: false });
   setTitle(page);
   if (!opts.fromPop) {
-    if (hash) document.getElementById(hash)?.scrollIntoView({ block: "center" });
-    else window.scrollTo(0, 0);
+    if (hash) {
+      // pushState does not update :target, which highlights the line. A fragment change after render does.
+      setTimeout(() => {
+        location.replace("#" + hash);
+        document.getElementById(hash)?.scrollIntoView({ block: "center" });
+      });
+    } else window.scrollTo(0, 0);
   }
 }
 

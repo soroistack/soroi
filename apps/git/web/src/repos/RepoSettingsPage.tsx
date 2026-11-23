@@ -7,7 +7,7 @@ import { WebhooksSection } from "./WebhooksSection";
 
 export function RepoSettingsPage({ page }: { page: PageOf<"repoSettings"> }) {
   return (
-    <div className="max-w-3xl space-y-10">
+    <div className="max-w-3xl space-y-12">
       <RepoDetailsForm repo={page.repo} />
       <CollaboratorsSection repo={page.repo} collaborators={page.data.collaborators} />
       <WebhooksSection repo={page.repo} hooks={page.data.webhooks} events={page.data.webhookEvents} />

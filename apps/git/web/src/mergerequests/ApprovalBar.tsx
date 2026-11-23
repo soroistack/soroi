@@ -16,11 +16,11 @@ export function ApprovalBar({ page }: { page: PageOf<"mergeRequest"> }) {
     await refresh();
   });
   return (
-    <div className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-      <Icon name="check" className={`size-4 ${approvals.length > 0 ? "text-add" : "text-faint"}`} />
+    <div className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm sm:px-5">
+      <Icon name="check" className={`size-4 ${approvals.length > 0 ? "text-ion" : "text-fg-subtle"}`} />
       <span className="flex-1">
         {approvals.length === 0 ? (
-          <span className="text-muted">No approvals yet</span>
+          <span className="text-fg-muted">No approvals yet</span>
         ) : (
           <>
             Approved by <span className="font-medium">{approvals.map((a) => a.username).join(", ")}</span>
@@ -28,7 +28,7 @@ export function ApprovalBar({ page }: { page: PageOf<"mergeRequest"> }) {
         )}
       </span>
       {mr.state === "open" && (canApprove || mine) && (
-        <Button size="sm" variant={mine ? "secondary" : "primary"} onClick={() => toggle.run()} disabled={toggle.busy}>
+        <Button size="sm" variant="secondary" onClick={() => toggle.run()} disabled={toggle.busy}>
           {mine ? "Revoke approval" : "Approve"}
         </Button>
       )}

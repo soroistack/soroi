@@ -19,7 +19,7 @@ var slugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,38}$`)
 // These names collide with top-level routes.
 var reservedSlugs = map[string]bool{
 	"api": true, "assets": true, "login": true, "logout": true, "signup": true, "new": true,
-	"settings": true, "admin": true, "explore": true, "download": true, "health": true, "static": true, "favicon.ico": true,
+	"settings": true, "admin": true, "explore": true, "download": true, "mcp": true, "health": true, "static": true, "favicon.ico": true,
 }
 
 func ValidSlug(slug string) bool {

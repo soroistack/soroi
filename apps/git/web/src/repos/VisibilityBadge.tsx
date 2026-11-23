@@ -1,5 +1,11 @@
+import { Badge } from "../ui/Badge";
+import { Icon } from "../ui/Icon";
+
 export function VisibilityBadge({ isPrivate }: { isPrivate: boolean }) {
   return (
-    <span className="rounded border border-line px-1.5 text-xs leading-5 text-muted">{isPrivate ? "Private" : "Public"}</span>
+    <Badge>
+      <Icon name={isPrivate ? "lock" : "globe"} className="size-3" />
+      {isPrivate ? "Private" : "Public"}
+    </Badge>
   );
 }

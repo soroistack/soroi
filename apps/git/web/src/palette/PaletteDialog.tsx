@@ -1,29 +1,34 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import type { Page } from "../app/types";
+import { Icon } from "../ui/Icon";
 import { Kbd } from "../ui/Kbd";
-import { fuzzyFilter } from "./fuzzy";
-import { buildItems, type PaletteItem } from "./items";
-import { closePalette, type PaletteMode } from "./store";
+import { noAutofill } from "../ui/noAutofill";
+import { Highlight } from "./Highlight";
+import type { PaletteItem } from "./items";
+import { paletteResults, type PaletteData } from "./results";
+import { closePalette, openPalette, searchCode, type PaletteMode } from "./store";
 
-type Props = { page: Page; mode: PaletteMode; repos: string[] | null; files: string[] | null };
+type Props = { page: Page; mode: PaletteMode; initialQuery: string; data: PaletteData; searching: boolean };
 
 const placeholders: Record<PaletteMode, string> = {
-  commands: "Type a command or a repository",
+  commands: "Go to a repository, file, branch or command",
   files: "Find a file",
   refs: "Switch branch or tag",
+  code: "Search code",
 };
 
-export function PaletteDialog({ page, mode, repos, files }: Props) {
-  const [query, setQuery] = useState("");
+export function PaletteDialog({ page, mode, initialQuery, data, searching }: Props) {
+  const [query, setQuery] = useState(initialQuery);
   const [selected, setSelected] = useState(0);
-  const all = useMemo(() => buildItems(page, mode, repos, files), [page, mode, repos, files]);
-  const items = useMemo(() => fuzzyFilter(all, query, (i) => i.label, mode === "files" ? 50 : 30), [all, query, mode]);
-  const loading = (mode === "files" && files === null) || (mode === "commands" && repos === null);
+  const items = useMemo(() => paletteResults(page, mode, query, data), [page, mode, query, data]);
+  const loading =
+    (mode === "files" && data.files === null) || (mode === "commands" && data.repos === null) || (mode === "code" && searching);
+  const empty = mode === "code" && query.trim().length < 2 ? "Type at least 2 characters" : loading ? "Loading" : "No results";
+  const repo = "repo" in page ? page.repo : undefined;
 
   function run(item: PaletteItem | undefined) {
     if (!item) return;
-    const keepsOpen = item.id === "r:find" || item.id === "r:switch";
-    if (!keepsOpen) closePalette();
+    if (!item.keepsOpen) closePalette();
     item.run();
   }
 
@@ -39,60 +44,84 @@ export function PaletteDialog({ page, mode, repos, files }: Props) {
     } else if (e.key === "Escape") {
       e.preventDefault();
       closePalette();
+    } else if (e.key === "Backspace" && query === "" && mode !== "commands") {
+      e.preventDefault();
+      openPalette("commands");
     }
   }
 
   let lastGroup = "";
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-24" onMouseDown={closePalette}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-scrim px-3 pt-16 backdrop-blur-sm sm:pt-28" onMouseDown={closePalette}>
       <div
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-line-strong bg-panel shadow-2xl"
+        className="w-full max-w-2xl animate-rise-in overflow-hidden rounded-panel border border-line-strong bg-surface shadow-menu"
         onMouseDown={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Command palette"
       >
-        <input
-          autoFocus
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setSelected(0);
-          }}
-          onKeyDown={onKeyDown}
-          placeholder={placeholders[mode]}
-          className="h-12 w-full border-b border-line bg-transparent px-4 text-base outline-none placeholder:text-faint"
-        />
-        <ul className="max-h-96 overflow-y-auto py-1.5" role="listbox">
+        <div className="flex items-center gap-3 border-b border-line px-4">
+          <Icon name="search" className="size-4 shrink-0 text-accent" />
+          {mode !== "commands" && (
+            <span className="shrink-0 rounded-chip bg-raised px-2 py-0.5 text-caption text-fg-muted">{placeholders[mode]}</span>
+          )}
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelected(0);
+              if (mode === "code") searchCode(e.target.value);
+            }}
+            onKeyDown={onKeyDown}
+            placeholder={mode === "code" && repo ? `in ${repo.namespace}/${repo.name} at ${repo.ref}` : placeholders[mode]}
+            aria-label={placeholders[mode]}
+            {...noAutofill}
+            className="h-14 w-full min-w-0 bg-transparent text-base text-fg outline-none placeholder:text-fg-subtle focus-visible:outline-none"
+          />
+          {loading && query && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" />}
+        </div>
+        <ul className="max-h-96 overflow-y-auto p-2" role="listbox">
           {items.map((item, i) => {
-            const header = item.group !== lastGroup && mode === "commands" ? item.group : null;
+            const header = item.group !== lastGroup && mode !== "files" && mode !== "code" ? item.group : null;
             lastGroup = item.group;
             return (
               <li key={item.id}>
-                {header && <div className="px-4 pt-2.5 pb-1 text-xs font-medium text-faint">{header}</div>}
+                {header && <div className="px-3 pt-3 pb-1.5 text-xs text-fg-subtle">{header}</div>}
                 <button
                   role="option"
                   aria-selected={i === selected}
+                  ref={i === selected ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
                   onMouseMove={() => setSelected(i)}
                   onClick={() => run(item)}
-                  className={`flex h-9 w-full items-center justify-between gap-3 px-4 text-left text-sm ${i === selected ? "bg-hover" : ""} ${mode === "files" ? "font-mono text-xs" : ""}`}
+                  className={`flex h-10 w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-sm transition-colors ${i === selected ? "bg-raised text-fg" : "text-fg-muted"} ${item.mono ? "font-mono text-xs" : ""}`}
                 >
-                  <span className="truncate">{item.label}</span>
-                  {item.hint && <span className="shrink-0 text-xs text-faint">{item.hint}</span>}
+                  <span className={`truncate ${item.detail ? "max-w-1/2 shrink-0" : "flex-1"}`}>{item.label}</span>
+                  {item.detail && (
+                    <span className="min-w-0 flex-1 truncate text-fg-subtle">
+                      <Highlight text={item.detail} query={query} />
+                    </span>
+                  )}
+                  {item.hint && <span className="shrink-0 font-mono text-xs text-fg-subtle">{item.hint}</span>}
                 </button>
               </li>
             );
           })}
-          {items.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted">{loading ? "Loading" : "No results"}</li>}
+          {items.length === 0 && <li className="px-4 py-10 text-center text-sm text-fg-muted">{empty}</li>}
         </ul>
-        <div className="flex items-center gap-3 border-t border-line px-4 py-2 text-xs text-faint">
-          <span className="flex items-center gap-1">
+        <div className="flex items-center gap-4 border-t border-line px-4 py-2.5 text-xs text-fg-subtle">
+          <span className="flex items-center gap-1.5">
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd> to move
           </span>
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-1.5">
             <Kbd>↵</Kbd> to open
           </span>
-          <span className="flex items-center gap-1">
+          {mode === "commands" && page.kind === "blob" && (
+            <span className="hidden items-center gap-1.5 sm:flex">
+              <Kbd>:42</Kbd> for a line
+            </span>
+          )}
+          <span className="ml-auto hidden items-center gap-1.5 sm:flex">
             <Kbd>esc</Kbd> to close
           </span>
         </div>

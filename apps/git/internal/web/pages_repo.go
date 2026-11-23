@@ -33,6 +33,10 @@ func (a *App) cloneURLs(r *repos.Repo) (string, string) {
 	p := r.Namespace + "/" + r.Name + ".git"
 	httpURL := strings.TrimRight(a.cfg.BaseURL, "/") + "/" + p
 	host := a.cfg.SSHHost
+	// SSH is off when no port is set. Clients then use the HTTPS URL.
+	if a.cfg.SSHPort == 0 {
+		return httpURL, ""
+	}
 	if a.cfg.SSHPort == 22 {
 		return httpURL, fmt.Sprintf("git@%s:%s", host, p)
 	}
@@ -105,6 +109,12 @@ func (a *App) repoPage(r pageRequest, ns, name string, rest []string) (*Page, er
 	switch section {
 	case "merge_requests":
 		return a.mrPages(r, rc, role, rest[1:], page)
+	case "compare":
+		return a.comparePage(r, rc, role, rest[1:], page)
+	case "graph":
+		return a.graphPage(r, rc, page)
+	case "pipelines", "jobs":
+		return a.pipelinePages(r, rc, role, section, rest[1:], page)
 	case "":
 		return a.treePage(r, rc, &browse.Resolved{Ref: rc.DefaultBranch, Commit: rc.DefaultBranch}, page)
 	case "tree", "blob", "blame", "commits":

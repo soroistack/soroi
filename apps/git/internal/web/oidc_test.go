@@ -18,21 +18,28 @@ type fakeProvider struct {
 	srv       *httptest.Server
 	challenge string
 	userinfo  map[string]any
+	pkce      bool
+	id        string
 }
 
-func newFakeProvider(t *testing.T) *fakeProvider {
-	p := &fakeProvider{}
+func newFakeProvider(t *testing.T, id string, pkce bool) *fakeProvider {
+	p := &fakeProvider{id: id, pkce: pkce}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /.well-known/openid-configuration", func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]any{
+		doc := map[string]any{
 			"issuer": p.srv.URL, "authorization_endpoint": p.srv.URL + "/authorize",
 			"token_endpoint": p.srv.URL + "/token", "userinfo_endpoint": p.srv.URL + "/userinfo",
-		})
+		}
+		if p.pkce {
+			doc["code_challenge_methods_supported"] = []string{"S256"}
+		}
+		json.NewEncoder(w).Encode(doc)
 	})
 	mux.HandleFunc("POST /token", func(w http.ResponseWriter, r *http.Request) {
 		id, secret, _ := r.BasicAuth()
 		r.ParseForm()
-		if id != "gl" || secret != "shh" || r.Form.Get("code") != "good-code" || accounts.PKCEChallenge(r.Form.Get("code_verifier")) != p.challenge {
+		pkceOK := !p.pkce && r.Form.Get("code_verifier") == "" || p.pkce && accounts.PKCEChallenge(r.Form.Get("code_verifier")) == p.challenge
+		if id != "gl" || secret != "shh" || r.Form.Get("code") != "good-code" || !pkceOK {
 			w.WriteHeader(http.StatusBadRequest)
 			json.NewEncoder(w).Encode(map[string]string{"error": "invalid_grant"})
 			return
@@ -55,7 +62,7 @@ func newFakeProvider(t *testing.T) *fakeProvider {
 func oidcLogin(t *testing.T, e *env, p *fakeProvider, tamperState bool) (*http.Client, string) {
 	jar, _ := cookiejar.New(nil)
 	c := &http.Client{Jar: jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	resp, err := c.Get(e.srv.URL + "/login/oidc?next=/alice")
+	resp, err := c.Get(e.srv.URL + "/login/oidc/" + p.id + "?next=/alice")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +76,7 @@ func oidcLogin(t *testing.T, e *env, p *fakeProvider, tamperState bool) (*http.C
 	if tamperState {
 		state = "forged"
 	}
-	resp, err = c.Get(e.srv.URL + "/login/oidc/callback?code=good-code&state=" + url.QueryEscape(state))
+	resp, err = c.Get(e.srv.URL + "/login/oidc/" + p.id + "/callback?code=good-code&state=" + url.QueryEscape(state))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,11 +93,14 @@ func viewerName(e *env, c *http.Client) string {
 }
 
 func TestOIDCLogin(t *testing.T) {
-	p := newFakeProvider(t)
-	oidc := accounts.NewOIDC(accounts.OIDCConfig{Issuer: p.srv.URL, ClientID: "gl", ClientSecret: "shh", Name: "Fake"})
-	e := newEnv(t, web.Config{OIDC: oidc})
-	// The redirect URL needs the test server's address, which exists only after newEnv.
-	*oidc = *accounts.NewOIDC(accounts.OIDCConfig{Issuer: p.srv.URL, ClientID: "gl", ClientSecret: "shh", Name: "Fake", RedirectURL: e.srv.URL + "/login/oidc/callback"})
+	p := newFakeProvider(t, "sso", true)
+	pub := newFakeProvider(t, "google", false)
+	sso := accounts.NewOIDC(accounts.OIDCConfig{ID: "sso", Issuer: p.srv.URL, ClientID: "gl", ClientSecret: "shh", Name: "Fake", OwnSignups: true})
+	google := accounts.NewOIDC(accounts.OIDCConfig{ID: "google", Issuer: pub.srv.URL, ClientID: "gl", ClientSecret: "shh", Name: "Google"})
+	e := newEnv(t, web.Config{LoginProviders: []*accounts.OIDC{sso, google}})
+	// The redirect URLs need the test server's address, which exists only after newEnv.
+	*sso = *accounts.NewOIDC(accounts.OIDCConfig{ID: "sso", Issuer: p.srv.URL, ClientID: "gl", ClientSecret: "shh", Name: "Fake", OwnSignups: true, RedirectURL: e.srv.URL + "/login/oidc/sso/callback"})
+	*google = *accounts.NewOIDC(accounts.OIDCConfig{ID: "google", Issuer: pub.srv.URL, ClientID: "gl", ClientSecret: "shh", Name: "Google", RedirectURL: e.srv.URL + "/login/oidc/google/callback"})
 
 	p.userinfo = map[string]any{"sub": "u-1", "email": "dana@example.com", "email_verified": true, "preferred_username": "Dana Smith"}
 	c, to := oidcLogin(t, e, p, false)
@@ -122,10 +132,23 @@ func TestOIDCLogin(t *testing.T) {
 		t.Fatalf("forged state: redirect %q, viewer %q", to, viewerName(e, c))
 	}
 	login := e.page(&http.Client{}, "/login?error=state")
-	if login["oidcName"] != "Fake" || login["error"] == "" {
+	if len(login["providers"].([]any)) != 2 || login["error"] == "" {
 		t.Fatalf("login page data %v", login)
 	}
 	if e.page(&http.Client{}, "/login?error=<b>hi</b>")["error"] != "" {
 		t.Fatal("login page shows an unknown error text")
+	}
+
+	// A public provider without PKCE, like SimpleLogin. Sign-up is closed, so a new person is refused,
+	// but someone whose verified email has an account gets in.
+	pub.userinfo = map[string]any{"sub": "g-1", "email": "stranger@example.com", "email_verified": true}
+	c, to = oidcLogin(t, e, pub, false)
+	if to != "/login?error=closed" || viewerName(e, c) != "" {
+		t.Fatalf("closed sign-up: redirect %q, viewer %q", to, viewerName(e, c))
+	}
+	pub.userinfo = map[string]any{"sub": "g-2", "email": "bob@example.com", "email_verified": true}
+	c, _ = oidcLogin(t, e, pub, false)
+	if got := viewerName(e, c); got != "bob" {
+		t.Fatalf("google login with bob's email is %q", got)
 	}
 }

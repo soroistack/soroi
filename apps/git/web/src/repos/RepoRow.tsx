@@ -9,19 +9,19 @@ export function RepoRow({ repo, showNamespace }: { repo: Repo; showNamespace: bo
       <Link
         navRow
         href={`/${repo.namespace}/${repo.name}`}
-        className="flex items-center gap-4 px-4 py-3 outline-none hover:bg-hover focus:bg-hover"
+        className="group flex items-center gap-4 px-4 py-3.5 outline-none transition-colors hover:bg-raised/50 focus:bg-raised/60 focus:shadow-row-focus sm:px-5"
       >
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-sm">
-            <span className="truncate font-medium">
-              {showNamespace && <span className="text-muted">{repo.namespace} / </span>}
+            <span className="truncate font-medium text-fg transition-colors group-hover:text-accent">
+              {showNamespace && <span className="font-normal text-fg-muted">{repo.namespace} / </span>}
               {repo.name}
             </span>
             <VisibilityBadge isPrivate={repo.isPrivate} />
           </p>
-          {repo.description && <p className="mt-0.5 truncate text-xs text-muted">{repo.description}</p>}
+          {repo.description && <p className="mt-1 truncate text-xs text-fg-muted">{repo.description}</p>}
         </div>
-        <p className="shrink-0 text-xs text-faint">
+        <p className="hidden shrink-0 text-xs text-fg-subtle sm:block">
           {repo.pushedAt ? (
             <>
               Pushed <RelativeTime unix={repo.pushedAt} />

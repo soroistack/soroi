@@ -1,5 +1,6 @@
 import { Button } from "../ui/Button";
 import { FormError } from "../ui/FormError";
+import { noAutofill } from "../ui/noAutofill";
 import { TextArea } from "../ui/TextArea";
 import { useAction } from "../ui/useAction";
 
@@ -26,6 +27,7 @@ export function CommentForm({ onSubmit, onCancel, placeholder = "Leave a comment
         rows={3}
         placeholder={placeholder}
         autoFocus={autoFocus}
+        {...noAutofill}
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
             e.preventDefault();
@@ -35,7 +37,8 @@ export function CommentForm({ onSubmit, onCancel, placeholder = "Leave a comment
         }}
       />
       <FormError message={send.error} />
-      <div className="flex justify-end gap-2">
+      <div className="flex items-center justify-end gap-2">
+        <span className="mr-auto hidden text-xs text-fg-subtle sm:inline">⌘ Enter to send</span>
         {onCancel && (
           <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
             Cancel

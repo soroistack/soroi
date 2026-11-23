@@ -1,24 +1,24 @@
 import { api } from "../app/api";
 import { Button } from "../ui/Button";
+import { panel } from "../ui/panel";
 import { SectionHeader } from "../ui/SectionHeader";
 
 export function AccountSection({ user }: { user: { username: string; email: string; isAdmin: boolean } }) {
+  const rows = [
+    ["Username", user.username],
+    ["Email", user.email],
+    ["Role", user.isAdmin ? "Instance admin" : "Member"],
+  ];
   return (
     <section>
       <SectionHeader title="Account" />
-      <dl className="divide-y divide-line rounded-lg border border-line bg-panel text-sm">
-        <div className="flex px-4 py-3">
-          <dt className="w-32 text-muted">Username</dt>
-          <dd>{user.username}</dd>
-        </div>
-        <div className="flex px-4 py-3">
-          <dt className="w-32 text-muted">Email</dt>
-          <dd>{user.email}</dd>
-        </div>
-        <div className="flex px-4 py-3">
-          <dt className="w-32 text-muted">Role</dt>
-          <dd>{user.isAdmin ? "Instance admin" : "Member"}</dd>
-        </div>
+      <dl className={`${panel} divide-y divide-line text-sm`}>
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:px-5">
+            <dt className="text-fg-muted sm:w-32">{label}</dt>
+            <dd className="break-all text-fg">{value}</dd>
+          </div>
+        ))}
       </dl>
       <Button
         className="mt-6"

@@ -3,14 +3,15 @@ import { Link } from "../ui/Link";
 import { CodeSnippet } from "./CodeSnippet";
 
 export function EmptyRepoPage({ repo }: { repo: RepoContext }) {
-  const newRepo = `git init -b main\ngit add .\ngit commit -m "First commit"\ngit remote add origin ${repo.cloneSsh}\ngit push -u origin main`;
-  const existing = `git remote add origin ${repo.cloneSsh}\ngit push -u origin --all\ngit push origin --tags`;
+  const remote = repo.cloneSsh || repo.cloneHttp;
+  const newRepo = `git init -b main\ngit add .\ngit commit -m "First commit"\ngit remote add origin ${remote}\ngit push -u origin main`;
+  const existing = `git remote add origin ${remote}\ngit push -u origin --all\ngit push origin --tags`;
   const canPush = repo.role !== "read";
   return (
     <div className="max-w-2xl space-y-5">
-      <div>
-        <h2 className="text-base font-semibold">This repository is empty</h2>
-        <p className="mt-1 text-sm text-muted">
+      <div className="flex flex-col gap-1.5">
+        <h2 className="font-display text-xl font-medium tracking-tight">This repository is empty</h2>
+        <p className="text-sm text-fg-muted">
           {canPush ? (
             <>
               Push some code to get started. SSH needs a key in{" "}
@@ -37,4 +38,3 @@ export function EmptyRepoPage({ repo }: { repo: RepoContext }) {
     </div>
   );
 }
-

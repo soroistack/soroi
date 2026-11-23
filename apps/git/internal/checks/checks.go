@@ -58,7 +58,7 @@ func Set(ctx context.Context, conn *sql.DB, repoID, userID int64, sha string, in
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (repo_id, sha, context) DO UPDATE SET state = excluded.state, description = excluded.description,
   target_url = excluded.target_url, creator_id = excluded.creator_id, updated_at = excluded.updated_at`,
-		repoID, sha, in.Context, in.State, in.Description, in.TargetURL, userID, now, now)
+		repoID, sha, in.Context, in.State, in.Description, in.TargetURL, creator(userID), now, now)
 	if err != nil {
 		return nil, err
 	}
@@ -81,6 +81,14 @@ FROM commit_statuses WHERE repo_id = ? AND sha = ? ORDER BY context`, repoID, sh
 		out = append(out, s)
 	}
 	return out, rows.Err()
+}
+
+// creator is NULL for results that come from PlainGit's own pipelines instead of a user.
+func creator(userID int64) any {
+	if userID == 0 {
+		return nil
+	}
+	return userID
 }
 
 // Combine reduces many job results to one state. Any failure wins, then any pending, then success.

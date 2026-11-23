@@ -1,15 +1,16 @@
+import { buttonClasses } from "../ui/buttonClasses";
 import { Link } from "../ui/Link";
 
 export function ErrorPage({ status, message }: { status: number; message: string }) {
   return (
-    <div className="mx-auto max-w-md py-24 text-center">
-      <p className="font-mono text-sm text-faint">{status}</p>
-      <h1 className="mt-2 text-xl font-semibold">{message}</h1>
-      <p className="mt-6">
-        <Link href="/" className="text-sm text-accent hover:underline">
-          Go home
-        </Link>
-      </p>
+    <div className="mx-auto flex max-w-xl flex-col items-start gap-6 py-16 sm:py-24">
+      <div className="flex flex-col gap-2">
+        <p className="font-mono text-xs text-fg-subtle">{status}</p>
+        <h1 className="font-display text-3xl font-medium tracking-tight break-words sm:text-4xl">{message}</h1>
+      </div>
+      <Link href="/" className={buttonClasses("primary", "md")}>
+        Go home
+      </Link>
     </div>
   );
 }

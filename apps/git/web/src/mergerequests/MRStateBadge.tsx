@@ -1,18 +1,15 @@
 import type { MRState } from "../app/types";
+import { Badge, type BadgeTone } from "../ui/Badge";
 import { Icon } from "../ui/Icon";
 
-const styles: Record<MRState, string> = {
-  open: "border-add text-add",
-  merged: "border-accent text-accent",
-  closed: "border-del text-del",
-};
+const tones: Record<MRState, BadgeTone> = { open: "ion", merged: "plasma", closed: "danger" };
 const labels: Record<MRState, string> = { open: "Open", merged: "Merged", closed: "Closed" };
 
 export function MRStateBadge({ state }: { state: MRState }) {
   return (
-    <span className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-md border px-2 text-xs font-medium ${styles[state]}`}>
+    <Badge tone={tones[state]}>
       <Icon name="merge" className="size-3.5" />
       {labels[state]}
-    </span>
+    </Badge>
   );
 }

@@ -19,12 +19,19 @@ import { RefsPage } from "../browse/RefsPage";
 import { MRListPage } from "../mergerequests/MRListPage";
 import { MRPage } from "../mergerequests/MRPage";
 import { NewMRPage } from "../mergerequests/NewMRPage";
+import { NewWorkspacePage } from "../repos/NewWorkspacePage";
+import { ComparePage } from "../compare/ComparePage";
+import { GraphPage } from "../graph/GraphPage";
+import { JobPage } from "../pipelines/JobPage";
+import { PipelinePage } from "../pipelines/PipelinePage";
+import { PipelinesPage } from "../pipelines/PipelinesPage";
 
 export function PageView({ page }: { page: Page }) {
   switch (page.kind) {
     case "home":
-    case "explore":
       return <HomePage page={page} />;
+    case "newWorkspace":
+      return <NewWorkspacePage />;
     case "landing":
       return <LandingPage page={page} />;
     case "login":
@@ -55,6 +62,11 @@ export function PageView({ page }: { page: Page }) {
       {page.kind === "mergeRequests" && <MRListPage page={page} />}
       {page.kind === "newMergeRequest" && <NewMRPage page={page} />}
       {page.kind === "mergeRequest" && <MRPage page={page} />}
+      {page.kind === "compare" && <ComparePage page={page} />}
+      {page.kind === "graph" && <GraphPage page={page} />}
+      {page.kind === "pipelines" && <PipelinesPage page={page} />}
+      {page.kind === "pipeline" && <PipelinePage page={page} />}
+      {page.kind === "job" && <JobPage page={page} />}
     </RepoLayout>
   );
 }

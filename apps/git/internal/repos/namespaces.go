@@ -15,6 +15,27 @@ type Namespace struct {
 	DisplayName string `json:"displayName"`
 }
 
+func NamespaceByID(ctx context.Context, conn *sql.DB, id int64) (*Namespace, error) {
+	var n Namespace
+	err := conn.QueryRowContext(ctx, "SELECT id, slug, kind, display_name FROM namespaces WHERE id = ?", id).Scan(&n.ID, &n.Slug, &n.Kind, &n.DisplayName)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, httpx.NotFound()
+	}
+	return &n, err
+}
+
+// CanManage reports if the viewer manages the namespace: their own user namespace, a group they own,
+// or any namespace for a site admin.
+func CanManage(ctx context.Context, conn *sql.DB, viewer *httpx.Viewer, ns *Namespace) bool {
+	if viewer == nil {
+		return false
+	}
+	if viewer.IsAdmin || viewer.NamespaceID == ns.ID {
+		return true
+	}
+	return ns.Kind == "org" && GroupRole(ctx, conn, viewer, ns.ID) == "owner"
+}
+
 func FindNamespace(ctx context.Context, conn *sql.DB, slug string) (*Namespace, error) {
 	var n Namespace
 	err := conn.QueryRowContext(ctx, "SELECT id, slug, kind, display_name FROM namespaces WHERE slug = ?", slug).

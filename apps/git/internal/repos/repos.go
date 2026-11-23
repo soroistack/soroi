@@ -242,3 +242,12 @@ func Delete(ctx context.Context, conn *sql.DB, r *Repo, role Role) error {
 func MarkPushed(ctx context.Context, conn *sql.DB, repoID int64) {
 	conn.ExecContext(ctx, "UPDATE repos SET pushed_at = ? WHERE id = ?", time.Now().Unix(), repoID)
 }
+
+// ByID loads a repo without an access check. Only internal jobs use it, never a request path.
+func ByID(ctx context.Context, conn *sql.DB, dataDir string, id int64) (*Repo, error) {
+	r, err := scanRepo(conn.QueryRowContext(ctx, repoSelect+"WHERE r.id = ?", id).Scan, dataDir)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, httpx.NotFound()
+	}
+	return r, err
+}

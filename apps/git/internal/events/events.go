@@ -4,10 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"log/slog"
 	"strings"
 
 	"plaingit/internal/browse"
 	"plaingit/internal/mergerequests"
+	"plaingit/internal/pipelines"
 	"plaingit/internal/platform/httpx"
 	"plaingit/internal/repos"
 	"plaingit/internal/webhooks"
@@ -15,12 +17,13 @@ import (
 
 // Dispatcher turns pushes and MR actions into MR updates and webhook deliveries.
 type Dispatcher struct {
-	db      *sql.DB
-	baseURL string
+	db        *sql.DB
+	baseURL   string
+	pipelines *pipelines.Service
 }
 
-func New(conn *sql.DB, baseURL string) *Dispatcher {
-	return &Dispatcher{db: conn, baseURL: strings.TrimRight(baseURL, "/")}
+func New(conn *sql.DB, baseURL string, pipes *pipelines.Service) *Dispatcher {
+	return &Dispatcher{db: conn, baseURL: strings.TrimRight(baseURL, "/"), pipelines: pipes}
 }
 
 type RepoInfo struct {
@@ -94,6 +97,18 @@ func (d *Dispatcher) Push(ctx context.Context, r *repos.Repo, pusher *httpx.View
 	}
 	for _, u := range updates {
 		d.MergeRequest(r, pusher, &u.MR, u.Action)
+	}
+	// Mirror syncs have no pusher. They start no pipelines, so a mirror never runs CI by surprise.
+	if pusher == nil || d.pipelines == nil {
+		return
+	}
+	for _, c := range changes {
+		if c.After == repos.ZeroSHA {
+			continue
+		}
+		if _, err := d.pipelines.CreateForPush(ctx, r, c.Ref, c.After, pusher.UserID); err != nil {
+			slog.Error("create pipeline", "repo", r.ID, "ref", c.Ref, "err", err)
+		}
 	}
 }
 

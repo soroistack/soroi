@@ -12,10 +12,10 @@ export function MirrorNote({ repo }: { repo: RepoContext }) {
   });
   if (!repo.mirrorUrl) return null;
   return (
-    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
-      <Icon name="mirror" className="size-3.5" />
+    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-fg-muted">
+      <Icon name="mirror" className="size-3.5 text-ion" />
       Mirror of
-      <a href={repo.mirrorUrl} target="_blank" rel="noreferrer noopener" className="font-mono text-fg hover:underline">
+      <a href={repo.mirrorUrl} target="_blank" rel="noreferrer noopener" className="rounded-chip font-mono break-all text-fg hover:underline">
         {repo.mirrorUrl.replace(/^https:\/\//, "")}
       </a>
       {repo.mirrorSyncedAt && (
@@ -23,9 +23,9 @@ export function MirrorNote({ repo }: { repo: RepoContext }) {
           · synced <RelativeTime unix={repo.mirrorSyncedAt} />
         </>
       )}
-      {(repo.mirrorError || sync.error) && <span className="text-del">· {sync.error || repo.mirrorError}</span>}
+      {(repo.mirrorError || sync.error) && <span className="text-danger">· {sync.error || repo.mirrorError}</span>}
       {repo.role !== "read" && (
-        <button onClick={() => sync.run()} disabled={sync.busy} className="text-accent hover:underline disabled:opacity-50">
+        <button onClick={() => sync.run()} disabled={sync.busy} className="cursor-pointer rounded-chip text-accent hover:underline disabled:opacity-50">
           {sync.busy ? "Syncing" : "Sync now"}
         </button>
       )}

@@ -7,19 +7,21 @@ import { repoBase } from "./urls";
 
 export function RepoHeader({ repo }: { repo: RepoContext }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
-        <h1 className="flex items-center gap-2 text-lg">
-          <Link href={`/${repo.namespace}`} className="text-muted hover:text-fg">
+    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+      <div className="flex min-w-0 flex-col gap-2">
+        <h1 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-display text-2xl tracking-tight sm:text-title">
+          <Link href={`/${repo.namespace}`} className="rounded-chip text-fg-muted transition-colors hover:text-fg">
             {repo.namespace}
           </Link>
-          <span className="text-faint">/</span>
-          <Link href={repoBase(repo)} className="font-semibold">
+          <span className="text-fg-subtle">/</span>
+          <Link href={repoBase(repo)} className="min-w-0 rounded-chip font-medium break-all text-fg">
             {repo.name}
           </Link>
-          <VisibilityBadge isPrivate={repo.isPrivate} />
+          <span className="ml-1 font-sans">
+            <VisibilityBadge isPrivate={repo.isPrivate} />
+          </span>
         </h1>
-        {repo.description && <p className="mt-1 text-sm text-muted">{repo.description}</p>}
+        {repo.description && <p className="max-w-prose text-fg-muted">{repo.description}</p>}
         <MirrorNote repo={repo} />
       </div>
       <CloneBox repo={repo} />

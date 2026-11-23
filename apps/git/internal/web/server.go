@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"embed"
 	"encoding/json"
@@ -17,6 +18,7 @@ import (
 	"plaingit/internal/accounts"
 	"plaingit/internal/events"
 	"plaingit/internal/gittransport"
+	"plaingit/internal/pipelines"
 	"plaingit/internal/platform/httpx"
 )
 
@@ -32,10 +34,16 @@ type Config struct {
 	InstanceName string
 	// DevAssets reads the frontend from this folder on each request, so a rebuild shows without a restart.
 	DevAssets string
-	// OIDC is nil when OIDC login is off.
-	OIDC *accounts.OIDC
+	// LoginProviders are the "Continue with ..." logins, like Google. Empty turns them off.
+	LoginProviders []*accounts.OIDC
 	// SourceURL is where the source code lives. The landing page shows a Docker setup when it is set.
 	SourceURL string
+	// PgitPath is the pgit CLI binary served at /download/pgit. Empty means none is offered.
+	PgitPath string
+	// Pipelines and Events are shared with the SSH server, so a push over SSH wakes waiting runners.
+	// NewHandler makes its own when they are nil.
+	Pipelines *pipelines.Service
+	Events    *events.Dispatcher
 }
 
 // rootFiles are icons and other files that browsers and crawlers ask for at fixed paths.
@@ -43,27 +51,36 @@ var rootFiles = []string{"favicon.svg", "favicon.ico", "apple-touch-icon.png", "
 	"icon-maskable-512.png", "og.png", "site.webmanifest", "robots.txt"}
 
 type App struct {
-	db     *sql.DB
-	cfg    Config
-	log    *slog.Logger
-	events *events.Dispatcher
+	db        *sql.DB
+	cfg       Config
+	log       *slog.Logger
+	events    *events.Dispatcher
+	pipelines *pipelines.Service
+	mux       *http.ServeMux
 }
 
 func NewHandler(conn *sql.DB, cfg Config) http.Handler {
-	a := &App{db: conn, cfg: cfg, log: slog.Default(), events: events.New(conn, cfg.BaseURL)}
-	git := gittransport.HTTPHandler(gittransport.Deps{DB: conn, DataDir: cfg.DataDir, OnPush: a.events.Push})
+	if cfg.Pipelines == nil {
+		cfg.Pipelines = pipelines.New(conn, cfg.DataDir, cfg.BaseURL)
+	}
+	if cfg.Events == nil {
+		cfg.Events = events.New(conn, cfg.BaseURL, cfg.Pipelines)
+	}
+	a := &App{db: conn, cfg: cfg, log: slog.Default(), events: cfg.Events, pipelines: cfg.Pipelines}
+	git := gittransport.HTTPHandler(gittransport.Deps{DB: conn, DataDir: cfg.DataDir, OnPush: a.events.Push, JobRepo: a.jobRepo})
 
 	mux := http.NewServeMux()
+	a.mux = mux
 	a.routeAPI(mux)
+	mux.HandleFunc("/mcp", a.serveMCP)
 	mux.HandleFunc("GET /assets/", a.serveAsset)
 	for _, f := range rootFiles {
 		mux.HandleFunc("GET /"+f, a.serveAsset)
 	}
 	mux.HandleFunc("GET /download/plaingit", a.serveBinary)
-	if cfg.OIDC != nil {
-		mux.HandleFunc("GET /login/oidc", a.oidcStart)
-		mux.HandleFunc("GET /login/oidc/callback", a.oidcCallback)
-	}
+	mux.HandleFunc("GET /download/pgit", a.servePgit)
+	mux.HandleFunc("GET /login/oidc/{provider}", a.oidcStart)
+	mux.HandleFunc("GET /login/oidc/{provider}/callback", a.oidcCallback)
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := gittransport.ParsePath(r.URL.Path); ok {
@@ -85,7 +102,8 @@ func NewHandler(conn *sql.DB, cfg Config) http.Handler {
 // withViewer reads the session cookie, or an access token in the Authorization header for API clients like CI.
 func (a *App) withViewer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if token, ok := bearerToken(r); ok && strings.HasPrefix(r.URL.Path, "/api/") {
+		// Only user tokens log a user in. Runner and job tokens are checked by their own endpoints.
+		if token, ok := bearerToken(r); ok && strings.HasPrefix(token, "pgt_") && (strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/mcp") {
 			u, err := accounts.UserByToken(r.Context(), a.db, token)
 			if err != nil {
 				httpx.WriteError(w, r, httpx.Unauthorized())
@@ -99,6 +117,14 @@ func (a *App) withViewer(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func (a *App) jobRepo(ctx context.Context, token string) (int64, error) {
+	j, err := a.pipelines.JobByToken(ctx, token)
+	if err != nil {
+		return 0, err
+	}
+	return j.RepoID, nil
 }
 
 func bearerToken(r *http.Request) (string, bool) {

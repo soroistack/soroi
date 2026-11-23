@@ -23,9 +23,10 @@ type Page struct {
 }
 
 type ViewerInfo struct {
-	Username string `json:"username"`
-	IsAdmin  bool   `json:"isAdmin"`
-	Theme    string `json:"theme"`
+	Username   string      `json:"username"`
+	IsAdmin    bool        `json:"isAdmin"`
+	Theme      string      `json:"theme"`
+	Workspaces []Workspace `json:"workspaces"`
 }
 
 type InstanceInfo struct {
@@ -74,6 +75,10 @@ func (a *App) buildPage(ctx context.Context, viewer *httpx.Viewer, rawURL string
 	}
 	if viewer != nil {
 		page.Viewer = &ViewerInfo{Username: viewer.Username, IsAdmin: viewer.IsAdmin, Theme: viewer.Theme}
+		// The workspace switcher in the top bar needs these on every page.
+		if ws, err := a.workspacesOf(ctx, viewer); err == nil {
+			page.Viewer.Workspaces = ws
+		}
 	}
 	page.Instance = InstanceInfo{Name: a.cfg.InstanceName}
 	return page
@@ -90,13 +95,12 @@ func (a *App) route(r pageRequest) (*Page, error) {
 	case "signup":
 		return a.signupPage(r)
 	case "new":
+		if len(s) == 2 && s[1] == "workspace" {
+			return a.newWorkspacePage(r)
+		}
 		return a.newRepoPage(r)
 	case "settings":
 		return a.settingsPage(r)
-	case "explore":
-		if len(s) == 1 {
-			return a.explorePage(r)
-		}
 	}
 	if len(s) == 1 {
 		return a.namespacePage(r, s[0])

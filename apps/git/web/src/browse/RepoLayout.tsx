@@ -8,7 +8,7 @@ export function RepoLayout({ repo, kind, children }: { repo: RepoContext; kind: 
     <div>
       <RepoHeader repo={repo} />
       <RepoTabs repo={repo} kind={kind} />
-      <div className="mt-5">{children}</div>
+      <div className="mt-6">{children}</div>
     </div>
   );
 }

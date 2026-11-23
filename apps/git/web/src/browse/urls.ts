@@ -31,3 +31,10 @@ export const newMrUrl = (repo: Repo, source?: string, target?: string) => {
   return `${repoBase(repo)}/merge_requests/new${qs ? "?" + qs : ""}`;
 };
 export const mrApi = (repo: Repo, n?: number) => `/api/repos/${repo.namespace}/${repo.name}/merge_requests${n ? "/" + n : ""}`;
+
+export const pipelinesUrl = (repo: Repo) => `${repoBase(repo)}/pipelines`;
+export const pipelineUrl = (repo: Repo, id: number) => `${repoBase(repo)}/pipelines/${id}`;
+export const jobUrl = (repo: Repo, id: number) => `${repoBase(repo)}/jobs/${id}`;
+export const v1Repo = (repo: Repo) => `/api/v1/repos/${repo.namespace}/${repo.name}`;
+export const compareUrl = (repo: Repo, base = "", head = "", mode: "..." | ".." = "...") =>
+  `${repoBase(repo)}/compare${head ? `/${encodePath(base)}${mode}${encodePath(head)}` : ""}`;

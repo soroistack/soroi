@@ -4,7 +4,9 @@ import type { Viewer } from "../app/types";
 import { Avatar } from "../ui/Avatar";
 import { Link } from "../ui/Link";
 
-const item = "flex h-8 items-center rounded-md px-2.5 text-sm text-fg hover:bg-hover focus:bg-hover focus:outline-none";
+const item =
+  "flex min-h-9 w-full cursor-pointer items-center rounded-chip px-2.5 text-sm text-fg-muted outline-none hover:bg-raised hover:text-fg focus-visible:bg-raised focus-visible:text-fg focus-visible:outline-none";
+const separator = "mx-1 my-1 h-px bg-line";
 
 export function AccountMenu({ viewer }: { viewer: Viewer }) {
   const [open, setOpen] = useState(false);
@@ -28,22 +30,22 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex rounded-full ring-offset-2 ring-offset-bg hover:ring-2 hover:ring-line-strong"
+        className={`grid size-9 cursor-pointer place-items-center rounded-full border bg-raised/60 font-mono text-xs text-fg-muted uppercase transition-colors hover:border-accent/50 hover:text-fg ${open ? "border-accent/60 text-fg" : "border-line-strong"}`}
         aria-label="Account menu"
         aria-expanded={open}
       >
-        <Avatar name={viewer.username} />
+        {viewer.username.charAt(0)}
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-56 rounded-lg border border-line bg-panel p-1 shadow-lg" role="menu">
+        <div className="absolute origin-top-right animate-pop-in right-0 mt-2 w-60 rounded-control border border-line-strong bg-surface p-1 shadow-menu" role="menu">
           <div className="flex items-center gap-2.5 px-2.5 py-2">
-            <Avatar name={viewer.username} size="sm" />
+            <Avatar name={viewer.username} />
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{viewer.username}</p>
-              {viewer.isAdmin && <p className="text-xs text-muted">Instance admin</p>}
+              <p className="truncate text-sm font-medium text-fg">{viewer.username}</p>
+              <p className="text-xs text-fg-subtle">{viewer.isAdmin ? "Instance admin" : "Member"}</p>
             </div>
           </div>
-          <div className="my-1 border-t border-line" />
+          <div className={separator} />
           <Link href="/" className={item} onClick={close}>
             Your repositories
           </Link>
@@ -53,19 +55,19 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
           <Link href="/new" className={item} onClick={close}>
             New repository
           </Link>
-          <Link href="/explore" className={item} onClick={close}>
-            Explore
+          <Link href="/new/workspace" className={item} onClick={close}>
+            New workspace
           </Link>
-          <div className="my-1 border-t border-line" />
+          <div className={separator} />
           <Link href="/settings/keys" className={item} onClick={close}>
             Settings
           </Link>
           <Link href="/settings/appearance" className={item} onClick={close}>
             Appearance
           </Link>
-          <div className="my-1 border-t border-line" />
+          <div className={separator} />
           <button
-            className={`${item} w-full`}
+            className={item}
             onClick={async () => {
               await api("POST", "/api/logout");
               location.href = "/";

@@ -1,12 +1,14 @@
 import { api } from "../app/api";
 import type { PageOf } from "../app/types";
 import { Button } from "../ui/Button";
+import { buttonClasses } from "../ui/buttonClasses";
 import { Field } from "../ui/Field";
 import { FormError } from "../ui/FormError";
 import { Link } from "../ui/Link";
 import { TextInput } from "../ui/TextInput";
 import { useAction } from "../ui/useAction";
 import { AuthCard } from "./AuthCard";
+import { ProviderButtons } from "./ProviderButtons";
 
 export function SignupPage({ page }: { page: PageOf<"signup"> }) {
   const signup = useAction(async (form: FormData) => {
@@ -17,8 +19,8 @@ export function SignupPage({ page }: { page: PageOf<"signup"> }) {
   if (!page.data.allowed) {
     return (
       <AuthCard title="Sign up is closed">
-        <p className="text-sm text-muted">Ask the admin of this instance to start it with open signup.</p>
-        <Link href="/login" className="mt-4 inline-block text-sm text-accent hover:underline">
+        <p className="text-sm text-fg-muted">Ask the admin of this instance to start it with open signup.</p>
+        <Link href="/login" className={`${buttonClasses("secondary", "md")} mt-5 w-full`}>
           Log in
         </Link>
       </AuthCard>
@@ -30,8 +32,11 @@ export function SignupPage({ page }: { page: PageOf<"signup"> }) {
       title={page.data.firstUser ? "Create the admin account" : "Create an account"}
       subtitle={page.data.firstUser ? "This is a new instance. The first account becomes the admin." : undefined}
     >
+      <div className="mb-5">
+        <ProviderButtons providers={page.data.providers} next="/" />
+      </div>
       <form
-        className="space-y-4"
+        className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
           signup.run(new FormData(e.currentTarget));

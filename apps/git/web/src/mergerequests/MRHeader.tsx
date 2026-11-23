@@ -1,21 +1,18 @@
 import type { MergeRequest, RepoContext } from "../app/types";
 import { Link } from "../ui/Link";
 import { RelativeTime } from "../ui/RelativeTime";
-import { commitUrl, shortSha, treeUrl } from "../browse/urls";
+import { commitUrl, shortSha } from "../browse/urls";
+import { BranchLabel } from "./BranchLabel";
 import { MRStateBadge } from "./MRStateBadge";
 
 export function MRHeader({ repo, mr }: { repo: RepoContext; mr: MergeRequest }) {
-  const branch = (b: string) => (
-    <Link href={treeUrl(repo, b)} className="rounded bg-raised px-1.5 font-mono text-xs text-fg hover:underline">
-      {b}
-    </Link>
-  );
+  const branch = (b: string) => <BranchLabel repo={repo} branch={b} />;
   return (
-    <div>
-      <h2 className="text-xl font-semibold">
-        {mr.title} <span className="font-normal text-faint">!{mr.number}</span>
+    <div className="flex flex-col gap-3">
+      <h2 className="font-display text-xl font-medium tracking-tight break-words sm:text-2xl">
+        {mr.title} <span className="font-sans font-normal text-fg-subtle">!{mr.number}</span>
       </h2>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-fg-muted">
         <MRStateBadge state={mr.state} />
         {mr.state === "merged" && mr.mergedBy ? (
           <>
@@ -31,11 +28,11 @@ export function MRHeader({ repo, mr }: { repo: RepoContext; mr: MergeRequest }) 
             {branch(mr.targetBranch)}
           </>
         )}
-        <span className="text-faint">
+        <span className="text-fg-subtle">
           · opened <RelativeTime unix={mr.createdAt} />
         </span>
         {mr.state === "merged" && mr.mergeSha && (
-          <span className="text-faint">
+          <span className="text-fg-subtle">
             · merge commit{" "}
             <Link href={commitUrl(repo, mr.mergeSha)} className="font-mono text-accent hover:underline">
               {shortSha(mr.mergeSha)}

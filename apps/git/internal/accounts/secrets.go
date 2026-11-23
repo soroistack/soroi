@@ -120,3 +120,8 @@ func UserByBasicAuth(ctx context.Context, conn *sql.DB, username, secret string)
 	}
 	return CheckPassword(ctx, conn, username, secret)
 }
+
+// NewSecret and HashSecret let other features make tokens that are stored the same way.
+func NewSecret(prefix string) string { return prefix + randomSecret() }
+
+func HashSecret(s string) string { return hashSecret(s) }

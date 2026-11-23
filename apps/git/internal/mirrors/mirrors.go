@@ -24,6 +24,8 @@ type ImportInput struct {
 	URL    string `json:"url"`
 	Token  string `json:"token"`
 	Mirror bool   `json:"mirror"`
+	// IntegrationID uses the token of a connected GitHub or GitLab account instead of Token.
+	IntegrationID int64 `json:"integrationId"`
 }
 
 // cleanURL accepts only https remotes and drops any user:password part, so credentials live only in the token field.

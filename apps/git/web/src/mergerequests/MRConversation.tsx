@@ -3,6 +3,9 @@ import { navigate, refresh } from "../app/router";
 import type { PageOf } from "../app/types";
 import { ChecksList } from "../checks/ChecksList";
 import { mrApi, mrUrl } from "../browse/urls";
+import { Avatar } from "../ui/Avatar";
+import { Markdown } from "../ui/Markdown";
+import { panel } from "../ui/panel";
 import { CommentForm } from "./CommentForm";
 import { CommentItem } from "./CommentItem";
 import { MergeBox } from "./MergeBox";
@@ -22,12 +25,15 @@ export function MRConversation({ page }: { page: PageOf<"mergeRequest"> }) {
 
   return (
     <div className="max-w-4xl space-y-4">
-      <div className="rounded-lg border border-line bg-panel px-4 py-3 text-sm">
-        {mr.description ? (
-          <div className="markdown" dangerouslySetInnerHTML={{ __html: page.data.descriptionHtml }} />
-        ) : (
-          <p className="text-faint">No description.</p>
-        )}
+      <div className={`${panel} overflow-hidden`}>
+        <div className="flex items-center gap-2 border-b border-line px-4 py-2 text-xs text-fg-muted sm:px-5">
+          <Avatar name={mr.author || "?"} size="sm" />
+          <span className="font-medium text-fg">{mr.author || "A deleted user"}</span>
+          opened this merge request
+        </div>
+        <div className="px-4 py-4 sm:px-5">
+          {mr.description ? <Markdown html={page.data.descriptionHtml} /> : <p className="text-sm text-fg-subtle">No description.</p>}
+        </div>
       </div>
       {comments.map((c) => (
         <CommentItem
@@ -41,7 +47,11 @@ export function MRConversation({ page }: { page: PageOf<"mergeRequest"> }) {
       ))}
       <ChecksList checks={checks} combined={checkState} />
       <MergeBox page={page} />
-      {canComment && <CommentForm onSubmit={add} />}
+      {canComment && (
+        <div className="pt-2">
+          <CommentForm onSubmit={add} />
+        </div>
+      )}
     </div>
   );
 }

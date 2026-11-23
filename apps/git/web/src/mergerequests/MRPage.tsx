@@ -11,7 +11,7 @@ export function MRPage({ page }: { page: PageOf<"mergeRequest"> }) {
     <div>
       <MRHeader repo={page.repo} mr={page.data.mergeRequest} />
       <MRTabs page={page} />
-      <div className="mt-5">
+      <div className="mt-6">
         {tab === "conversation" && <MRConversation page={page} />}
         {tab === "commits" && <MRCommits page={page} />}
         {tab === "changes" && <MRChanges page={page} />}

@@ -10,12 +10,12 @@ export function TreeEntryRow({ repo, entry }: { repo: RepoContext; entry: TreeEn
   const href = entry.kind === "dir" ? treeUrl(repo, repo.ref, entry.path) : blobUrl(repo, repo.ref, entry.path);
   const content = (
     <>
-      <Icon name={icons[entry.kind]} className={`size-4 ${entry.kind === "dir" ? "text-accent" : "text-faint"}`} />
-      <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-      {entry.kind === "file" && <span className="shrink-0 text-xs text-faint">{formatBytes(entry.size)}</span>}
+      <Icon name={icons[entry.kind]} className={`size-4 ${entry.kind === "dir" ? "text-accent" : "text-fg-subtle"}`} />
+      <span className={`min-w-0 flex-1 truncate ${entry.kind === "dir" ? "font-medium text-fg" : "text-fg"}`}>{entry.name}</span>
+      {entry.kind === "file" && <span className="shrink-0 font-mono text-xs text-fg-subtle tabular-nums">{formatBytes(entry.size)}</span>}
     </>
   );
-  const row = "flex h-9 items-center gap-3 px-4 text-sm outline-none hover:bg-hover focus:bg-hover";
+  const row = "flex h-10 items-center gap-3 px-4 text-sm outline-none transition-colors hover:bg-raised/50 focus:bg-raised/60 focus:shadow-row-focus sm:px-5";
   return (
     <li>
       {entry.kind === "submodule" ? (

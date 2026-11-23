@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"mime"
 	"net/http"
 )
 
@@ -46,7 +47,8 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 
 // DecodeJSON reads a JSON body. Requiring JSON blocks cross-site form posts, because browsers preflight it.
 func DecodeJSON(r *http.Request, v any) error {
-	if r.Header.Get("Content-Type") != "application/json" {
+	// Parameters like "; charset=utf-8" are fine. Browsers preflight any application/json request.
+	if mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mt != "application/json" {
 		return BadRequest("Expected a JSON body")
 	}
 	r.Body = http.MaxBytesReader(nil, r.Body, 1<<20)

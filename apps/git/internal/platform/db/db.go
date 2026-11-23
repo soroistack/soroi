@@ -18,8 +18,20 @@ var schemaV2 string
 //go:embed schema_v3.sql
 var schemaV3 string
 
+//go:embed schema_v4.sql
+var schemaV4 string
+
+//go:embed schema_v5.sql
+var schemaV5 string
+
+//go:embed schema_v6.sql
+var schemaV6 string
+
+//go:embed schema_v7.sql
+var schemaV7 string
+
 // Each entry upgrades the schema by one version. Append only. Never edit a released entry.
-var migrations = []string{schemaV1, schemaV2, schemaV3}
+var migrations = []string{schemaV1, schemaV2, schemaV3, schemaV4, schemaV5, schemaV6, schemaV7}
 
 func Open(dataDir string) (*sql.DB, error) {
 	path := filepath.Join(dataDir, "plaingit.db")

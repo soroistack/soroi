@@ -48,6 +48,25 @@ func (a *App) serveBinary(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, exe)
 }
 
+// servePgit sends the pgit CLI when the server was started with one.
+func (a *App) servePgit(w http.ResponseWriter, r *http.Request) {
+	if !a.pgitAvailable() {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="pgit-%s-%s"`, runtime.GOOS, runtime.GOARCH))
+	http.ServeFile(w, r, a.cfg.PgitPath)
+}
+
+func (a *App) pgitAvailable() bool {
+	if a.cfg.PgitPath == "" {
+		return false
+	}
+	st, err := os.Stat(a.cfg.PgitPath)
+	return err == nil && !st.IsDir()
+}
+
 func binaryInfo() map[string]any {
 	info := map[string]any{"url": "/download/plaingit", "platform": platformName()}
 	if exe, err := os.Executable(); err == nil {
