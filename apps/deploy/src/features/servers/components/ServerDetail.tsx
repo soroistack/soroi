@@ -35,6 +35,7 @@ export function ServerDetail({
     trpc.servers.get.queryOptions({ id: serverId }),
   );
   const statusLabel = SERVER_STATUS_LABELS[server.status] ?? server.status;
+  const own = server.own;
   const dot = serverDotStatus(server.status);
 
   return (
@@ -54,22 +55,30 @@ export function ServerDetail({
             {statusLabel !== "Running" && statusLabel !== "Off" ? (
               <span className="text-fg-subtle text-sm">({statusLabel})</span>
             ) : null}
-            <span>
-              {server.city}{" "}
-              <span className="text-fg-subtle font-mono text-xs">
-                {server.location}
-              </span>
-            </span>
-            <span className="font-mono text-sm uppercase">
-              {server.serverType.name}
-            </span>
+            {own ? (
+              <span>Your server</span>
+            ) : (
+              <>
+                <span>
+                  {server.city}{" "}
+                  <span className="text-fg-subtle font-mono text-xs">
+                    {server.location}
+                  </span>
+                </span>
+                <span className="font-mono text-sm uppercase">
+                  {server.serverType.name}
+                </span>
+              </>
+            )}
           </span>
         }
         meta={server.id}
         actions={
           <>
             <RenameServerDialog server={server} />
-            <PowerMenu server={server} onPlanStarted={onPlanChange} />
+            {own ? null : (
+              <PowerMenu server={server} onPlanStarted={onPlanChange} />
+            )}
           </>
         }
       />
@@ -82,14 +91,14 @@ export function ServerDetail({
       ) : null}
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <LiveMetricsPanel server={server} />
+          {own ? null : <LiveMetricsPanel server={server} />}
           <ServerAppsCard server={server} onPlanStarted={onPlanChange} />
-          <MetricsHistory serverId={server.id} />
+          {own ? null : <MetricsHistory serverId={server.id} />}
         </div>
         <div className="flex flex-col gap-4">
           <ServerSpecsCard server={server} onPlanStarted={onPlanChange} />
           <ServerNetworkCard server={server} />
-          <ServerBillingCard server={server} />
+          {own ? null : <ServerBillingCard server={server} />}
         </div>
       </div>
       <DangerZone server={server} onPlanStarted={onPlanChange} />

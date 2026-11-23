@@ -169,11 +169,24 @@ export const renameServerInput = z.object({
 
 export const serverIdInput = z.object({ id: serverId });
 
-// A server in the owner's Hetzner project that Dokkr did not create.
-export const attachAppServerInput = z.object({
-  hetznerId: z.number().int().positive(),
+// A server the person runs at any provider. Dokkr has no cloud API for it.
+export const addOwnServerInput = z.object({
   name: serverNameSchema,
+  ipv4: z.ipv4("Enter the server's public IPv4 address."),
 });
+
+// Own servers carry this server type. Dokkr has no cloud API behind them.
+export const OWN_SERVER_TYPE = "own";
+
+export function isOwnServer(
+  server: { serverType: string } | { serverType: { name: string } },
+) {
+  const type =
+    typeof server.serverType === "string"
+      ? server.serverType
+      : server.serverType.name;
+  return type === OWN_SERVER_TYPE;
+}
 
 export const SERVER_OPERATIONS = [
   "server.create",
@@ -184,7 +197,7 @@ export const SERVER_OPERATIONS = [
   "server.enable_backups",
   "server.disable_backups",
   "server.delete",
-  "server.attach_app_server",
+  "server.add_own",
 ] as const;
 
 export const planServerInput = z.discriminatedUnion("operation", [
@@ -206,8 +219,8 @@ export const planServerInput = z.discriminatedUnion("operation", [
   }),
   z.object({ operation: z.literal("server.delete"), input: serverIdInput }),
   z.object({
-    operation: z.literal("server.attach_app_server"),
-    input: attachAppServerInput,
+    operation: z.literal("server.add_own"),
+    input: addOwnServerInput,
   }),
 ]);
 

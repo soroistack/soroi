@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
-import { AttachServerDialog } from "~/features/servers/components/AttachServerDialog";
+import { AddOwnServerDialog } from "~/features/servers/components/AddOwnServerDialog";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
 import { StockWaitList } from "~/features/servers/components/StockWaitList";
 import { serverDotStatus } from "~/features/servers/servers";
@@ -126,7 +126,7 @@ export function ServerList() {
         description="Cloud servers in your workspace, billed by the hour."
         actions={
           <div className="flex flex-wrap gap-2">
-            <AttachServerDialog />
+            <AddOwnServerDialog />
             {servers.length > 0 ? launch : null}
           </div>
         }

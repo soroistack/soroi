@@ -60,7 +60,8 @@ export async function attachInstallScript(
     await import("~/features/apps/engine/host-cloud-init");
   return renderHostInstallScript(
     await hostSetupInput({
-      server: { memoryGb: server.data.serverType.memoryGb },
+      // An own server reports its memory only once the agent runs. 2 GB of swap until then.
+      server: { memoryGb: server.data.serverType.memoryGb || 2 },
       bootstrapToken: input.bootstrapToken,
       baseUrl: input.baseUrl,
       agentSha256: input.agentSha256,
@@ -154,6 +155,28 @@ export async function issueAttachToken(
     )
     .returning({ id: AppServer.id });
   return row ? token : null;
+}
+
+// Cuts an app server off: its agent token and any unused install token stop working.
+export async function revokeAppServer(
+  db: DbOrTx,
+  input: { workspaceId: string; serverResourceId: string },
+) {
+  await db
+    .update(AppServer)
+    .set({
+      agentTokenHash: null,
+      bootstrapTokenHash: null,
+      bootstrapExpiresAt: null,
+      status: "failed",
+      statusMessage: "Removed from Dokkr.",
+    })
+    .where(
+      and(
+        eq(AppServer.workspaceId, input.workspaceId),
+        eq(AppServer.serverResourceId, input.serverResourceId),
+      ),
+    );
 }
 
 export async function findAppServer(

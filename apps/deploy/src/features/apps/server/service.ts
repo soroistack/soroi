@@ -51,6 +51,7 @@ export {
   attachInstallScript,
   issueAttachToken,
   prepareAppServer,
+  revokeAppServer,
   registerAppServer,
   findAppServer,
   requireAppServer,

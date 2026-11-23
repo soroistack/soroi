@@ -20,8 +20,8 @@ export function InstallCommandPanel({ serverId }: { serverId: string }) {
     <div className="flex flex-col gap-3">
       <ol className="text-fg-muted flex list-decimal flex-col gap-1 pl-5 text-sm">
         <li>
-          Reinstall the server with Ubuntu 24.04 in your cloud console. This
-          deletes everything on it.
+          Start from a fresh Ubuntu 24.04 install. A server that already runs a
+          website must be reinstalled first: the agent needs ports 80 and 443.
         </li>
         <li>Log in to the server as root over SSH.</li>
         <li>Run the install command. It takes a few minutes.</li>
