@@ -96,6 +96,13 @@ describe("pricing", () => {
     expect(findPrimaryIpPrice(pricing, "ipv4", "fsn1")?.monthly.netCents).toBe(
       50,
     );
+    expect(findPrimaryIpPrice(pricing, "ipv6", "fsn1")?.hourly.netCents).toBe(
+      0,
+    );
+    expect(findPrimaryIpPrice(pricing, "ipv6", "fsn1")?.monthly.netCents).toBe(
+      0,
+    );
+    expect(findPrimaryIpPrice(pricing, "ipv6", "ash")).toBeNull();
     expect(pricing.floatingIps[0]?.prices[0]?.monthly.grossCents).toBe(357);
     expect(pricing.loadBalancerTypes[0]?.prices[0]?.monthly.netCents).toBe(539);
     expect(pricing.volumePerGbMonth.net).toBe("0.0572000000");

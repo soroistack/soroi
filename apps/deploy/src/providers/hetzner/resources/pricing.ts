@@ -86,6 +86,21 @@ function toTrafficPrices(
   }));
 }
 
+// Primary IPv6 is free, and /pricing lists only IPv4. Each IPv4 location gets a zero IPv6 price.
+function withFreeIpv6(
+  primaryIps: Pricing["primaryIps"],
+): Pricing["primaryIps"] {
+  if (primaryIps.some((ip) => ip.type === "ipv6")) return primaryIps;
+  const zero = toAmount({ net: "0", gross: "0" });
+  const ipv4 = primaryIps.find((ip) => ip.type === "ipv4");
+  const prices = (ipv4?.prices ?? []).map((price) => ({
+    location: price.location,
+    hourly: zero,
+    monthly: zero,
+  }));
+  return [...primaryIps, { type: "ipv6", prices }];
+}
+
 export function toPricing(raw: RawPricing): Pricing {
   return {
     currency: raw.currency,
@@ -100,14 +115,16 @@ export function toPricing(raw: RawPricing): Pricing {
       name: type.name,
       prices: toTrafficPrices(type.prices),
     })),
-    primaryIps: raw.primary_ips.map((ip) => ({
-      type: ip.type,
-      prices: ip.prices.map((price) => ({
-        location: price.location,
-        hourly: toAmount(price.price_hourly),
-        monthly: toAmount(price.price_monthly),
+    primaryIps: withFreeIpv6(
+      raw.primary_ips.map((ip) => ({
+        type: ip.type,
+        prices: ip.prices.map((price) => ({
+          location: price.location,
+          hourly: toAmount(price.price_hourly),
+          monthly: toAmount(price.price_monthly),
+        })),
       })),
-    })),
+    ),
     floatingIps: raw.floating_ips.map((ip) => ({
       type: ip.type,
       prices: ip.prices.map((price) => ({

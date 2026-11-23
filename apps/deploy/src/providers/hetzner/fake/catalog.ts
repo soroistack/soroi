@@ -423,14 +423,6 @@ export function fakePricing(): RawPricing {
           price_monthly: amount(0.5),
         })),
       },
-      {
-        type: "ipv6",
-        prices: ALL.map((name) => ({
-          location: name,
-          price_hourly: amount(0),
-          price_monthly: amount(0),
-        })),
-      },
     ],
     floating_ips: [
       {
