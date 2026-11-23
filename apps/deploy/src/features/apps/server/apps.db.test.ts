@@ -195,6 +195,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
         poll: () => true,
         result: () => true,
         log: () => true,
+        appLogs: () => true,
       },
     });
     return {

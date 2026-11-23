@@ -282,6 +282,45 @@ export const deploymentLogRequestSchema = z.object({
 });
 export type DeploymentLogRequest = z.infer<typeof deploymentLogRequestSchema>;
 
+// stdout and stderr come from the app. "dokkr" lines come from the agent: exits, skipped lines.
+export const APP_LOG_STREAMS = ["stdout", "stderr", "dokkr"] as const;
+export const MAX_APP_LOG_LINES_PER_REQUEST = 2_000;
+
+// POST /api/agent/app-logs. What running app containers print, oldest line first per batch.
+// batchId lets Dokkr drop a batch it already stored after a retry.
+export const appLogRequestSchema = z.object({
+  batches: z
+    .array(
+      z.object({
+        batchId: id,
+        appSlug: appRuntimeSchema.shape.slug,
+        // The container's orbit.deployment label. Null for a container without one.
+        deploymentId: id.nullable(),
+        lines: z
+          .array(
+            z.object({
+              at: isoTime,
+              stream: z.enum(APP_LOG_STREAMS),
+              text: z.string().max(4_000),
+              // Only on "dokkr" lines. Dokkr guesses the level of app lines from their text.
+              level: z.enum(["error", "warn", "info"]).optional(),
+            }),
+          )
+          .min(1)
+          .max(MAX_APP_LOG_LINES_PER_REQUEST),
+      }),
+    )
+    .min(1)
+    .max(50)
+    .refine(
+      (batches) =>
+        batches.reduce((sum, batch) => sum + batch.lines.length, 0) <=
+        MAX_APP_LOG_LINES_PER_REQUEST,
+      "Too many lines in one request.",
+    ),
+});
+export type AppLogRequest = z.infer<typeof appLogRequestSchema>;
+
 // The shared Postgres on an app server. Absent when the server has none.
 export const postgresMetricsSchema = z.object({
   up: z.boolean(),

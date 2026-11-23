@@ -191,6 +191,39 @@ export async function getOwnedApp(db: DbOrTx, workspaceId: string, id: string) {
   return app;
 }
 
+// Live apps on one app server by slug, for lines an agent sends.
+export async function liveAppsOnServer(
+  db: DbOrTx,
+  appServerId: string,
+  slugs: string[],
+) {
+  if (slugs.length === 0) return [];
+  return db
+    .select({ id: App.id, slug: App.slug })
+    .from(App)
+    .where(
+      and(
+        eq(App.appServerId, appServerId),
+        isNull(App.deletedAt),
+        inArray(App.slug, slugs),
+      ),
+    );
+}
+
+// The app and commit of each deployment, for log lines that name one.
+export async function deploymentsByIds(db: DbOrTx, ids: string[]) {
+  if (ids.length === 0) return [];
+  return db
+    .select({
+      id: Deployment.id,
+      appId: Deployment.appId,
+      commitSha: Deployment.commitSha,
+      createdAt: Deployment.createdAt,
+    })
+    .from(Deployment)
+    .where(inArray(Deployment.id, ids));
+}
+
 type LiveApp = HostMetrics["apps"][number];
 
 function liveOf(metrics: HostMetrics | null | undefined, slug: string) {

@@ -1,5 +1,6 @@
 export const APP_TABS = [
   "deploys",
+  "logs",
   "settings",
   "environment",
   "database",

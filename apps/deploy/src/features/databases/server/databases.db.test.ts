@@ -198,6 +198,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         poll: () => true,
         result: () => true,
         log: () => true,
+        appLogs: () => true,
       },
     });
     return {

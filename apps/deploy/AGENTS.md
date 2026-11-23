@@ -238,6 +238,18 @@ src/
 - The deploy builds the S3 env from the attachment at dispatch (`appBucketEnv` in `buildCommand`), so new keys apply on the next deploy. The app's own env vars with the same names win.
 - `pnpm s3:fake` serves a fake Object Storage on port 4020 for development (`APP_BUCKETS_S3_DEV_ENDPOINT`). Production refuses that variable.
 
+## App logs
+
+- `features/app-logs` stores what app containers print. The host agent (`agent/src/host/app-log-shipper.ts`) follows each running container with `docker logs --follow --timestamps` and posts batches to `/api/agent/app-logs` about once a second. Dokkr never pulls logs from a server.
+- The agent keeps a cursor per container in `/var/lib/orbit-agent/app-log-cursors.json` and sends a failed request again with the same batch IDs. `app_log_batch` drops a repeat. So a retry or an agent restart neither loses nor repeats lines.
+- The agent scrubs lines before they leave the app server: values of the container's secret-looking env vars (`runtimeSecretValues`) and URL passwords. Never send app env values to Dokkr for this.
+- Only apps on the calling server take lines. A deployment ID from another app is dropped.
+- Levels come from the text (`detectLevel`: JSON loggers, logfmt, level words, stack traces). Indented lines under an error stay errors. The stream never sets the level. "dokkr" lines (exits, out of memory, skipped lines, stops by Dokkr) carry their own level.
+- Retention: `RETENTION_DAYS` (7) and `MAX_LINES_PER_APP`, pruned hourly by `app-logs-prune` in chunks. An app that prints faster than the agent keeps loses its oldest buffered lines, with a "skipped" line.
+- `app_log_line` uses a bigint identity key on purpose: it orders lines with the same timestamp and is the page and tail cursor.
+- The Logs tab reads filters from the URL (`q`, `level`, `stream`). The route loader prefetches the first page; `appLogs.tail` adds new lines. The scroller is `flex-col-reverse`, so the first paint already shows the newest line and no script scrolls it.
+- `scripts/dev/seed-app-logs.ts` seeds a day of logs for the pilot user's apps through the real ingest.
+
 ## Assistant
 
 - The assistant uses the MCP tool registry with an `assistant` actor. It never approves: plans that need approval become approval cards the person clicks.

@@ -15,6 +15,7 @@ import type {
 import type { DatabaseRow } from "~/features/databases/server/database-records";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, gt, ne } from "drizzle-orm";
+import { ingestAppLogs } from "~/features/app-logs/server/ingest";
 import {
   applyHostResult,
   authenticateHost,
@@ -69,6 +70,7 @@ export interface AgentApiDeps {
     poll: (key: string) => boolean;
     result: (key: string) => boolean;
     log: (key: string) => boolean;
+    appLogs: (key: string) => boolean;
   };
 }
 
@@ -440,7 +442,26 @@ export function createAgentApi(deps: AgentApiDeps) {
     return { status: 200, body: { ok: true, stored: ingested.stored } };
   }
 
-  return { bootstrap, poll, result, deploymentLog };
+  async function appLogs(
+    db: DbOrTx,
+    input: { authorization: string | null; body: unknown },
+  ): Promise<AgentApiResponse> {
+    const token = bearerToken(input.authorization);
+    if (!token) return UNAUTHORIZED;
+    const identity = await authenticate(db, token);
+    if (identity?.kind !== "host") return UNAUTHORIZED;
+    if (!deps.limits.appLogs(identity.tokenHash)) return RATE_LIMITED;
+    const ingested = await ingestAppLogs(db, {
+      server: identity.server,
+      body: input.body,
+    });
+    if (!ingested.ok) {
+      return { status: ingested.status, body: { error: ingested.error } };
+    }
+    return { status: 200, body: { ok: true, stored: ingested.stored } };
+  }
+
+  return { bootstrap, poll, result, deploymentLog, appLogs };
 }
 
 // Follow-ups that change Dokkr's records once a command finished.
@@ -528,5 +549,7 @@ export const defaultAgentApi = createAgentApi({
     result: createRateLimiter({ limit: 60, windowMs: 60_000 }),
     // A build streams a batch every second or so.
     log: createRateLimiter({ limit: 600, windowMs: 60_000 }),
+    // The agent sends app logs about once a second, sooner while it catches up.
+    appLogs: createRateLimiter({ limit: 300, windowMs: 60_000 }),
   },
 });

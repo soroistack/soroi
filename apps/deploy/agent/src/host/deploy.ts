@@ -148,7 +148,13 @@ export async function startAndSwitch(
   await ctx.sleep(DRAIN_MS);
   if (previous && previous.container !== name) {
     say(`Stopping ${previous.container}`);
-    await stopAndRemove(ctx, previous.container);
+    runtime.logs?.expectStop(
+      previous.container,
+      "Stopped: a new version took over.",
+    );
+    await stopAndRemove(ctx, previous.container, () =>
+      runtime.logs ? runtime.logs.drain(previous.container) : Promise.resolve(),
+    );
   }
   for (const other of await appContainers(ctx, app.slug)) {
     if (other !== name) await ctx.run("docker", ["rm", "--force", other]);

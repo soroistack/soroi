@@ -1,8 +1,10 @@
+import type { LogFilters } from "~/features/app-logs/app-logs";
 import type { AppTab } from "~/features/apps/components/app-tabs";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, GitBranch, Server } from "lucide-react";
 import { AppDatabaseTab } from "~/features/app-databases/components/AppDatabaseTab";
+import { LogsTab } from "~/features/app-logs/components/LogsTab";
 import {
   APP_STATUS_VIEW,
   appStateLabel,
@@ -29,6 +31,8 @@ interface AppDetailProps {
   deploymentId: string | null;
   onTabChange: (tab: AppTab) => void;
   onDeploymentChange: (deploymentId: string | null) => void;
+  logFilters: LogFilters;
+  onLogFiltersChange: (change: Partial<LogFilters>) => void;
 }
 
 export function AppDetail({
@@ -37,6 +41,8 @@ export function AppDetail({
   deploymentId,
   onTabChange,
   onDeploymentChange,
+  logFilters,
+  onLogFiltersChange,
 }: AppDetailProps) {
   const trpc = useTRPC();
   const { data: app } = useSuspenseQuery(
@@ -148,6 +154,17 @@ export function AppDetail({
                 app={app}
                 selectedId={deploymentId}
                 onOpen={onDeploymentChange}
+              />
+            ),
+          },
+          {
+            value: "logs",
+            label: "Logs",
+            content: (
+              <LogsTab
+                app={app}
+                filters={logFilters}
+                onFiltersChange={onLogFiltersChange}
               />
             ),
           },

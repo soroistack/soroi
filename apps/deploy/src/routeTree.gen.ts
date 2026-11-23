@@ -33,6 +33,7 @@ import { Route as AppFirewallsFirewallIdRouteImport } from './routes/_app.firewa
 import { Route as AppServersIndexRouteImport } from './routes/_app.servers.index'
 import { Route as AppServersServerIdRouteImport } from './routes/_app.servers.$serverId'
 import { Route as AppServersNewRouteImport } from './routes/_app.servers.new'
+import { Route as ApiAgentAppLogsRouteImport } from './routes/api.agent.app-logs'
 import { Route as ApiAgentBinaryRouteImport } from './routes/api.agent.binary'
 import { Route as ApiAgentBootstrapRouteImport } from './routes/api.agent.bootstrap'
 import { Route as ApiAgentDeploymentLogRouteImport } from './routes/api.agent.deployment-log'
@@ -164,6 +165,11 @@ const AppServersNewRoute = AppServersNewRouteImport.update({
   path: '/servers/new',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiAgentAppLogsRoute = ApiAgentAppLogsRouteImport.update({
+  id: '/api/agent/app-logs',
+  path: '/api/agent/app-logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAgentBinaryRoute = ApiAgentBinaryRouteImport.update({
   id: '/api/agent/binary',
   path: '/api/agent/binary',
@@ -240,6 +246,7 @@ export interface FileRoutesByFullPath {
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/servers/$serverId': typeof AppServersServerIdRoute
   '/servers/new': typeof AppServersNewRoute
+  '/api/agent/app-logs': typeof ApiAgentAppLogsRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
@@ -276,6 +283,7 @@ export interface FileRoutesByTo {
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/servers/$serverId': typeof AppServersServerIdRoute
   '/servers/new': typeof AppServersNewRoute
+  '/api/agent/app-logs': typeof ApiAgentAppLogsRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
@@ -314,6 +322,7 @@ export interface FileRoutesById {
   '/_app/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/_app/servers/$serverId': typeof AppServersServerIdRoute
   '/_app/servers/new': typeof AppServersNewRoute
+  '/api/agent/app-logs': typeof ApiAgentAppLogsRoute
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
@@ -352,6 +361,7 @@ export interface FileRouteTypes {
     | '/firewalls/$firewallId'
     | '/servers/$serverId'
     | '/servers/new'
+    | '/api/agent/app-logs'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
@@ -388,6 +398,7 @@ export interface FileRouteTypes {
     | '/firewalls/$firewallId'
     | '/servers/$serverId'
     | '/servers/new'
+    | '/api/agent/app-logs'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
@@ -425,6 +436,7 @@ export interface FileRouteTypes {
     | '/_app/firewalls/$firewallId'
     | '/_app/servers/$serverId'
     | '/_app/servers/new'
+    | '/api/agent/app-logs'
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
@@ -451,6 +463,7 @@ export interface RootRouteChildren {
   VerifyEmailRoute: typeof VerifyEmailRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiAgentAppLogsRoute: typeof ApiAgentAppLogsRoute
   ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
   ApiAgentBootstrapRoute: typeof ApiAgentBootstrapRoute
   ApiAgentDeploymentLogRoute: typeof ApiAgentDeploymentLogRoute
@@ -633,6 +646,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppServersNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/agent/app-logs': {
+      id: '/api/agent/app-logs'
+      path: '/api/agent/app-logs'
+      fullPath: '/api/agent/app-logs'
+      preLoaderRoute: typeof ApiAgentAppLogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/agent/binary': {
       id: '/api/agent/binary'
       path: '/api/agent/binary'
@@ -765,6 +785,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyEmailRoute: VerifyEmailRoute,
   ApiDeployRoute: ApiDeployRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiAgentAppLogsRoute: ApiAgentAppLogsRoute,
   ApiAgentBinaryRoute: ApiAgentBinaryRoute,
   ApiAgentBootstrapRoute: ApiAgentBootstrapRoute,
   ApiAgentDeploymentLogRoute: ApiAgentDeploymentLogRoute,

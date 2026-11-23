@@ -1,5 +1,6 @@
 import { adminRouter } from "~/features/admin/server/router";
 import { appDatabasesRouter } from "~/features/app-databases/server/router";
+import { appLogsRouter } from "~/features/app-logs/server/router";
 import { appsRouter } from "~/features/apps/server/router";
 import { assistantRouter } from "~/features/assistant/server/router";
 import { auditRouter } from "~/features/audit/server/router";
@@ -36,6 +37,7 @@ import { createTRPCRouter } from "~/platform/trpc";
 export const appRouter = createTRPCRouter({
   admin: adminRouter,
   appDatabases: appDatabasesRouter,
+  appLogs: appLogsRouter,
   offsiteBackups: offsiteBackupsRouter,
   dokkrHost: dokkrHostRouter,
   apps: appsRouter,

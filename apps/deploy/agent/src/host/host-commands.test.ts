@@ -30,6 +30,7 @@ function client(overrides: Partial<OrbitClient> = {}): OrbitClient {
     ),
     result: vi.fn(() => Promise.resolve()),
     deploymentLog: vi.fn(() => Promise.resolve()),
+    appLogs: vi.fn(() => Promise.resolve()),
     binary: vi.fn(() =>
       Promise.resolve({ bytes: new Uint8Array(), sha256: null }),
     ),

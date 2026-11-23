@@ -40,6 +40,7 @@ export async function applyRoutes(runtime: HostRuntime, routes: Route[]) {
 export async function restartApp(runtime: HostRuntime, slug: string) {
   const { ctx } = runtime;
   const live = liveContainer(await readHostState(ctx), slug);
+  runtime.logs?.expectStop(live.container, "Restarted from Dokkr.");
   await runChecked(
     ctx.run,
     "docker",
@@ -73,6 +74,7 @@ export async function stopApp(runtime: HostRuntime, slug: string) {
     };
   });
   // A stopped container stays down: the restart policy is unless-stopped.
+  runtime.logs?.expectStop(live.container, "Stopped from Dokkr.");
   await runChecked(
     ctx.run,
     "docker",
@@ -81,6 +83,7 @@ export async function stopApp(runtime: HostRuntime, slug: string) {
       timeoutMs: 120_000,
     },
   );
+  await runtime.logs?.drain(live.container);
 }
 
 async function appImages(runtime: HostRuntime, slug: string) {

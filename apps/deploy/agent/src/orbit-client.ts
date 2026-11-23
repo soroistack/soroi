@@ -1,4 +1,7 @@
-import type { DeploymentLogRequest } from "~/features/apps/host-protocol";
+import type {
+  AppLogRequest,
+  DeploymentLogRequest,
+} from "~/features/apps/host-protocol";
 import type {
   AgentMode,
   PollRequest,
@@ -23,6 +26,7 @@ export interface OrbitClient {
   ) => Promise<ReturnType<typeof pollResponseSchema.parse>>;
   result: (token: string, body: ResultRequest) => Promise<void>;
   deploymentLog: (token: string, body: DeploymentLogRequest) => Promise<void>;
+  appLogs: (token: string, body: AppLogRequest) => Promise<void>;
   binary: (
     path: string,
   ) => Promise<{ bytes: Uint8Array; sha256: string | null }>;
@@ -74,6 +78,9 @@ export function createOrbitClient(
     },
     deploymentLog: async (token, body) => {
       await post("/api/agent/deployment-log", body, token, 30_000);
+    },
+    appLogs: async (token, body) => {
+      await post("/api/agent/app-logs", body, token, 30_000);
     },
     binary: async (path) => {
       const response = await fetchFn(`${baseUrl}${path}`, {

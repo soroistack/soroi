@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { BUILDS_DIR, ENV_FILES_DIR } from "~/features/apps/engine/host-runtime";
 // Entry point of the compiled agent: `orbit-agent run`.
@@ -10,6 +11,7 @@ import { AGENT_CONFIG_PATH } from "~/features/databases/engines/postgres/cloud-i
 import { createSystemContext, nodeFiles } from "./agent-context";
 import { runAgentLoop } from "./agent-loop";
 import { runCommand } from "./commands";
+import { createAppLogShipper } from "./host/app-log-shipper";
 import { askpassAnswer } from "./host/git-source";
 import {
   createHostAgent,
@@ -20,6 +22,7 @@ import { createHostContext } from "./host/host-context";
 import { sshAskpassAnswer } from "./host/postgres/repo-login";
 import { createMetricsCollector } from "./metrics";
 import { createOrbitClient } from "./orbit-client";
+import { followProcess } from "./run-process";
 import { fileSha256, selfUpdate } from "./self-update";
 import { AGENT_VERSION } from "./version";
 
@@ -33,10 +36,22 @@ async function runHost(raw: unknown) {
   const hostCtx = createHostContext({
     postLog: async (body) => client.deploymentLog(await readToken(), body),
   });
-  const host = createHostAgent(hostCtx);
+  const logs = createAppLogShipper({
+    run: hostCtx.run,
+    follow: followProcess,
+    files: hostCtx.files,
+    post: async (body) => client.appLogs(await readToken(), body),
+    newId: randomUUID,
+    now: hostCtx.now,
+    sleep: hostCtx.sleep,
+    log: hostCtx.log,
+  });
+  const host = createHostAgent(hostCtx, logs);
   // Left over when the agent stopped mid-deploy. Env files hold app secrets.
   await hostCtx.files.remove(ENV_FILES_DIR);
   await hostCtx.files.remove(BUILDS_DIR);
+  // Runs beside the poll loop for the life of the agent. It catches its own errors.
+  void logs.run();
   await runAgentLoop({
     ctx: {
       files: hostCtx.files,

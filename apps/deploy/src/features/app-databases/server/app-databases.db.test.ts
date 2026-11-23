@@ -172,6 +172,7 @@ describe.skipIf(!databaseUrl)(
           poll: () => true,
           result: () => true,
           log: () => true,
+          appLogs: () => true,
         },
       });
       return {

@@ -206,9 +206,15 @@ export async function appContainers(ctx: Ctx, slug: string) {
     .filter(Boolean);
 }
 
-export async function stopAndRemove(ctx: Ctx, name: string) {
+export async function stopAndRemove(
+  ctx: Ctx,
+  name: string,
+  // Runs between stop and remove, while the container's log still exists.
+  beforeRemove?: () => Promise<void>,
+) {
   await ctx.run("docker", ["stop", "--time", "30", name], {
     timeoutMs: 60_000,
   });
+  await beforeRemove?.();
   await ctx.run("docker", ["rm", "--force", name]);
 }

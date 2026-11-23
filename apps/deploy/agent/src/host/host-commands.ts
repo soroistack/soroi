@@ -54,8 +54,8 @@ function slugOf(value: string) {
   return value;
 }
 
-export function createHostAgent(ctx: HostContext) {
-  const runtime: HostRuntime = { ctx, lock: createLock() };
+export function createHostAgent(ctx: HostContext, logs?: HostRuntime["logs"]) {
+  const runtime: HostRuntime = { ctx, lock: createLock(), logs };
   const collectHost = createHostMetricsCollector(runtime);
   const postgres = createPostgresAgent(ctx);
   return {

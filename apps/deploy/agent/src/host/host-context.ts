@@ -7,6 +7,7 @@ import { BUILDS_DIR } from "~/features/apps/engine/host-runtime";
 
 import type { AgentFiles } from "../agent-context";
 import type { RunProcess } from "../run-process";
+import type { AppLogShipper } from "./app-log-shipper";
 import type { Lock } from "./host-state";
 import { nodeFiles } from "../agent-context";
 import { runProcess } from "../run-process";
@@ -39,6 +40,8 @@ export interface HostContext {
 export interface HostRuntime {
   ctx: HostContext;
   lock: Lock;
+  // Absent in tests that do not care about app logs.
+  logs?: Pick<AppLogShipper, "expectStop" | "drain">;
 }
 
 async function httpStatus(url: string, timeoutMs: number) {

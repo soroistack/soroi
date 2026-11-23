@@ -28,6 +28,15 @@ export function secretValues(input: {
   return [...values].sort((a, b) => b.length - a.length);
 }
 
+// For what a running app prints. Only secret-looking keys count, so "production" or a host name
+// in an ordinary variable still reads normally.
+export function runtimeSecretValues(env: Record<string, string>) {
+  const secret = Object.fromEntries(
+    Object.entries(env).filter(([key]) => SECRET_KEY.test(key)),
+  );
+  return secretValues({ env: secret });
+}
+
 export function createScrubber(secrets: string[]) {
   return (text: string) => {
     // Patterns first: a short secret inside a token would otherwise break the token's pattern.

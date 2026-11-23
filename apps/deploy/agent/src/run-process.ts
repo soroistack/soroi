@@ -100,3 +100,44 @@ export function redactText(text: string, secrets: string[]) {
   }
   return result;
 }
+
+export type FollowStream = "stdout" | "stderr";
+
+// Runs a program that keeps printing, e.g. `docker logs --follow`. Lines arrive with their stream.
+// onExit runs once, also when the program cannot start.
+export type FollowProcess = (
+  command: string,
+  args: string[],
+  handlers: {
+    onLine: (stream: FollowStream, line: string) => void;
+    onExit: () => void;
+  },
+) => { stop: () => void };
+
+export const followProcess: FollowProcess = (command, args, handlers) => {
+  const child = spawn(command, args, {
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, LC_ALL: "C" },
+    shell: false,
+  });
+  const pending: Record<FollowStream, string> = { stdout: "", stderr: "" };
+  const read = (stream: FollowStream) => (chunk: Buffer) => {
+    const lines = (pending[stream] + chunk.toString("utf8")).split("\n");
+    pending[stream] = lines.pop() ?? "";
+    for (const line of lines) handlers.onLine(stream, line);
+  };
+  child.stdout.on("data", read("stdout"));
+  child.stderr.on("data", read("stderr"));
+  let exited = false;
+  const exit = () => {
+    if (exited) return;
+    exited = true;
+    for (const stream of ["stdout", "stderr"] as const) {
+      if (pending[stream] !== "") handlers.onLine(stream, pending[stream]);
+    }
+    handlers.onExit();
+  };
+  child.on("error", exit);
+  child.on("close", exit);
+  return { stop: () => child.kill("SIGTERM") };
+};
