@@ -17,6 +17,12 @@ Open http://localhost:3000. The first account you create becomes the admin. Afte
 ./bin/plaingit user create --data ./data --username mari --email mari@example.com --password 'a-long-password'
 ```
 
+Make an access token for a user the same way, for scripts and CI that start without a browser. It prints only the token:
+
+```sh
+./bin/plaingit token create --data ./data --username mari --name ci
+```
+
 Or download the binary from any running instance: `curl -fLo plaingit https://HOST/download/plaingit`. The landing page that logged-out visitors see shows these steps.
 
 With Docker: `docker compose up -d`. The data lives in `./data`, which the container user must be able to write.
@@ -40,6 +46,10 @@ With Docker: `docker compose up -d`. The data lives in `./data`, which the conta
 | `--oidc-client-id` | `PLAINGIT_OIDC_CLIENT_ID` | | OIDC client ID |
 | `--oidc-client-secret` | `PLAINGIT_OIDC_CLIENT_SECRET` | | OIDC client secret |
 | `--oidc-name` | `PLAINGIT_OIDC_NAME` | `SSO` | Provider name on the login button |
+| `--github-api-url` | `PLAINGIT_GITHUB_API_URL` | `https://api.github.com` | GitHub API address for the GitHub integration |
+| `--pgit-binary` | `PLAINGIT_PGIT_BINARY` | a `pgit` file next to the server | `pgit` binary offered at `/download/pgit` |
+
+Imports, mirrors, integrations and OIDC use the system CA certificates. For a server with a private CA, like an in-house GitLab, set `SSL_CERT_FILE` (read by the server) and `GIT_SSL_CAINFO` (passed on to git) to a PEM file.
 
 ## Merge requests
 
@@ -84,7 +94,7 @@ sudo systemctl enable --now pgit-runner
 
 ## CLI and MCP
 
-`pgit` is also the command-line tool, like `gh`. A server offers it for download at `/download/pgit` when a `pgit` binary sits next to the server binary, or with `--pgit-binary`: `pgit login`, `pgit mr create`, `pgit pipeline list`, `pgit job log 12 --follow`. See [pgit/README.md](pgit/README.md).
+`pgit` is also the command-line tool, like `gh`. A server offers it for download at `/download/pgit` when a `pgit` binary sits next to the server binary, or with `--pgit-binary`: `pgit login`, `pgit mr create`, `pgit pipeline list`, `pgit job log 12 --follow`. See [crates/pgit/README.md](crates/pgit/README.md).
 
 The server has an MCP endpoint at `/mcp`, so AI agents can read code, open and merge merge requests, and read pipeline logs. Settings, CLI and MCP makes a token and shows the ready commands. For example in Claude Code:
 
@@ -136,6 +146,8 @@ make dev    # rebuilds the frontend on change, serves it from disk
 make test   # Go tests, including real git push and clone over HTTPS and SSH
 ```
 
+`tests/acceptance` is a black-box suite that drives a running server through git, API v1, the runner protocol, MCP, webhooks, `pgit` and the browser: `cd tests/acceptance && pnpm install && pnpm test`. See [tests/acceptance/README.md](tests/acceptance/README.md).
+
 Code is grouped by feature:
 
 - `internal/accounts`: users, sessions, access tokens, SSH keys
@@ -146,7 +158,7 @@ Code is grouped by feature:
 - `internal/mirrors`: import and mirror from another Git host
 - `internal/events`: turns pushes and merges into merge request updates, webhooks and pipelines
 - `internal/pipelines`: the pipeline file, stages, jobs, logs and the runner protocol
-- `pgit/`: the Rust CLI and runner
+- `crates/pgit/`: the Rust CLI and runner
 - `internal/gittransport`: smart HTTP and the built-in SSH server
 - `internal/browse`: tree, blob, log, diff, blame and README, read through system `git`
 - `internal/web`: routes and page data. Each page's data is inlined into `index.html`, so the first paint needs no fetch.

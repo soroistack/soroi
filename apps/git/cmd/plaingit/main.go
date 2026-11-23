@@ -21,6 +21,7 @@ import (
 	"plaingit/internal/accounts"
 	"plaingit/internal/events"
 	"plaingit/internal/gittransport"
+	"plaingit/internal/integrations"
 	"plaingit/internal/mirrors"
 	"plaingit/internal/pipelines"
 	"plaingit/internal/platform/db"
@@ -39,13 +40,15 @@ func env(key, fallback string) string {
 
 func main() {
 	if len(os.Args) > 1 && (os.Args[1] == "-h" || os.Args[1] == "--help" || os.Args[1] == "help") {
-		fmt.Println("Usage:\n  plaingit serve [flags]\n  plaingit user create --username NAME --email EMAIL --password PASS [--data DIR]\nAdd -h to a command for its flags.")
+		fmt.Println("Usage:\n  plaingit serve [flags]\n  plaingit user create --username NAME --email EMAIL --password PASS [--data DIR]\n  plaingit token create --username NAME [--name NAME] [--data DIR]\nAdd -h to a command for its flags.")
 		return
 	}
 	args := os.Args[1:]
 	run := serve
 	if len(args) >= 2 && args[0] == "user" && args[1] == "create" {
 		args, run = args[2:], createUser
+	} else if len(args) >= 2 && args[0] == "token" && args[1] == "create" {
+		args, run = args[2:], createToken
 	} else if len(args) > 0 && args[0] == "serve" {
 		args = args[1:]
 	}
@@ -76,6 +79,30 @@ func createUser(args []string) error {
 		return err
 	}
 	fmt.Printf("Created user %s (admin: %v)\n", u.Username, u.IsAdmin)
+	return nil
+}
+
+// createToken makes an access token for a user and prints only the token, so scripts can read it.
+func createToken(args []string) error {
+	fs := flag.NewFlagSet("token create", flag.ExitOnError)
+	dataDir := fs.String("data", env("PLAINGIT_DATA", "./data"), "data folder")
+	username := fs.String("username", "", "username")
+	name := fs.String("name", "cli", "token name")
+	fs.Parse(args)
+	conn, err := db.Open(*dataDir)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	u, err := accounts.UserByUsername(context.Background(), conn, *username)
+	if err != nil {
+		return fmt.Errorf("no user %q", *username)
+	}
+	token, err := accounts.CreateToken(context.Background(), conn, u.ID, *name)
+	if err != nil {
+		return err
+	}
+	fmt.Println(token)
 	return nil
 }
 
@@ -116,7 +143,9 @@ func serve(args []string) error {
 	protonSecret := fs.String("proton-client-secret", env("PLAINGIT_PROTON_CLIENT_SECRET", ""), "SimpleLogin app secret")
 	pgitBinary := fs.String("pgit-binary", env("PLAINGIT_PGIT_BINARY", ""), "pgit CLI binary to offer for download; default: a pgit file next to this binary")
 	sourceURL := fs.String("source-url", env("PLAINGIT_SOURCE_URL", ""), "git URL of the source code, shown on the landing page for self-hosting")
+	githubAPI := fs.String("github-api-url", env("PLAINGIT_GITHUB_API_URL", ""), "GitHub API address for the GitHub integration (default: https://api.github.com)")
 	fs.Parse(args)
+	integrations.SetGitHubAPI(*githubAPI)
 
 	if _, err := exec.LookPath("git"); err != nil {
 		return errors.New("git is not installed. Install git 2.40 or newer")

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 
@@ -116,27 +117,31 @@ func (a *App) apiSetRunnerProjects(w http.ResponseWriter, r *http.Request, viewe
 	if err := httpx.DecodeJSON(r, &in); err != nil {
 		return nil, err
 	}
-	switch in.Scope {
+	return nil, a.setRunnerProjects(r.Context(), viewer, id, in.Scope, in.RepoIDs)
+}
+
+func (a *App) setRunnerProjects(ctx context.Context, viewer *httpx.Viewer, id int64, scope string, repoIDs []int64) error {
+	switch scope {
 	case "all", "selected":
 	case "instance":
 		if !viewer.IsAdmin {
-			return nil, httpx.Forbidden()
+			return httpx.Forbidden()
 		}
 	default:
-		return nil, httpx.BadRequest("scope must be all, selected or instance")
+		return httpx.BadRequest("scope must be all, selected or instance")
 	}
-	allowed, err := a.pushableProjects(r.Context(), viewer)
+	allowed, err := a.pushableProjects(ctx, viewer)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	ok := map[int64]bool{}
 	for _, p := range allowed {
 		ok[p.ID] = true
 	}
-	for _, id := range in.RepoIDs {
-		if !ok[id] {
-			return nil, httpx.BadRequest("You can only pick projects you can push to")
+	for _, repoID := range repoIDs {
+		if !ok[repoID] {
+			return httpx.BadRequest("You can only pick projects you can push to")
 		}
 	}
-	return nil, a.pipelines.SetProjects(r.Context(), id, in.Scope, in.RepoIDs)
+	return a.pipelines.SetProjects(ctx, id, scope, repoIDs)
 }

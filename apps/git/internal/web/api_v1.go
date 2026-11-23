@@ -40,6 +40,7 @@ func (a *App) routeV1(mux *http.ServeMux) {
 
 	mux.HandleFunc("GET /api/v1/workspaces", api(a.v1ListWorkspaces, true))
 	mux.HandleFunc("POST /api/v1/workspaces", api(a.v1CreateWorkspace, true))
+	a.routeV1Manage(mux)
 }
 
 func (a *App) v1User(w http.ResponseWriter, r *http.Request, viewer *httpx.Viewer) (any, error) {

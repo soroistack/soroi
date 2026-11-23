@@ -52,8 +52,16 @@ func apiBase(provider, baseURL string) string {
 	return strings.TrimRight(baseURL, "/") + "/api/v4"
 }
 
-// githubAPI lets tests point GitHub calls at a fake server.
+// githubAPI is where GitHub API calls go. SetGitHubAPI changes it, for a stand-in like a test server.
+// Imports through the integration still go to github.com only.
 var githubAPI = "https://api.github.com"
+
+// SetGitHubAPI points GitHub API calls at another address. An empty value keeps api.github.com.
+func SetGitHubAPI(url string) {
+	if url != "" {
+		githubAPI = strings.TrimRight(url, "/")
+	}
+}
 
 func (i *Integration) api() string {
 	if i.Provider == "github" {

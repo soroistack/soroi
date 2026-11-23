@@ -14,7 +14,7 @@ All bodies are JSON unless noted. Errors are `{"error": "message"}` with a 4xx o
 
 ## Owners and projects
 
-Every user has a personal registration token in Settings, Runners. A runner registered with it belongs to that user and builds all projects they can push to, new ones included. The owner can narrow it to selected projects. An admin can widen it to every project on the instance. A runner never takes a job of a project its owner cannot push to, unless it builds the whole instance.
+Every user has a personal registration token in Settings, Runners, also at `GET /api/v1/runners/registration_token`. A runner registered with it belongs to that user and builds all projects they can push to, new ones included. The owner can narrow it to selected projects. An admin can widen it to every project on the instance. Both work in Settings, Runners or with `PUT /api/v1/runners/{id}/projects` ([api-v1.md](api-v1.md#runners)). A runner never takes a job of a project its owner cannot push to, unless it builds the whole instance.
 
 ## Register
 

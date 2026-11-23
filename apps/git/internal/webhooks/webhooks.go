@@ -44,10 +44,11 @@ func validURL(raw string) bool {
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
-func Create(ctx context.Context, conn *sql.DB, repoID int64, in Input) error {
+// Create adds a hook and returns its ID.
+func Create(ctx context.Context, conn *sql.DB, repoID int64, in Input) (int64, error) {
 	in.URL = strings.TrimSpace(in.URL)
 	if !validURL(in.URL) {
-		return httpx.BadRequest("Enter an http or https URL")
+		return 0, httpx.BadRequest("Enter an http or https URL")
 	}
 	events := []string{}
 	for _, e := range in.Events {
@@ -56,11 +57,14 @@ func Create(ctx context.Context, conn *sql.DB, repoID int64, in Input) error {
 		}
 	}
 	if len(events) == 0 {
-		return httpx.BadRequest("Pick at least one event")
+		return 0, httpx.BadRequest("Pick at least one event")
 	}
-	_, err := conn.ExecContext(ctx, "INSERT INTO webhooks (repo_id, url, secret, events, created_at) VALUES (?, ?, ?, ?, ?)",
+	res, err := conn.ExecContext(ctx, "INSERT INTO webhooks (repo_id, url, secret, events, created_at) VALUES (?, ?, ?, ?, ?)",
 		repoID, in.URL, in.Secret, strings.Join(events, ","), time.Now().Unix())
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return res.LastInsertId()
 }
 
 func Delete(ctx context.Context, conn *sql.DB, repoID, hookID int64) error {

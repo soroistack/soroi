@@ -27,6 +27,14 @@ func (a *App) routeIntegrationAPI(mux *http.ServeMux) {
 }
 
 func (a *App) apiImportRepo(w http.ResponseWriter, r *http.Request, viewer *httpx.Viewer) (any, error) {
+	repo, err := a.importRepo(r, viewer)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]string{"url": "/" + repo.Namespace + "/" + repo.Name}, nil
+}
+
+func (a *App) importRepo(r *http.Request, viewer *httpx.Viewer) (*repos.Repo, error) {
 	var in mirrors.ImportInput
 	if err := httpx.DecodeJSON(r, &in); err != nil {
 		return nil, err
@@ -38,11 +46,7 @@ func (a *App) apiImportRepo(w http.ResponseWriter, r *http.Request, viewer *http
 		}
 		in.Token = token
 	}
-	repo, err := mirrors.Import(r.Context(), a.db, a.cfg.DataDir, viewer, in)
-	if err != nil {
-		return nil, err
-	}
-	return map[string]string{"url": "/" + repo.Namespace + "/" + repo.Name}, nil
+	return mirrors.Import(r.Context(), a.db, a.cfg.DataDir, viewer, in)
 }
 
 func (a *App) adminRepo(r *http.Request, viewer *httpx.Viewer) (*repos.Repo, error) {
@@ -91,7 +95,8 @@ func (a *App) apiCreateWebhook(w http.ResponseWriter, r *http.Request, viewer *h
 	if err := httpx.DecodeJSON(r, &in); err != nil {
 		return nil, err
 	}
-	return nil, webhooks.Create(r.Context(), a.db, repo.ID, in)
+	_, err = webhooks.Create(r.Context(), a.db, repo.ID, in)
+	return nil, err
 }
 
 func (a *App) apiDeleteWebhook(w http.ResponseWriter, r *http.Request, viewer *httpx.Viewer) (any, error) {

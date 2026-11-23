@@ -63,7 +63,7 @@ func Command(ctx context.Context, repoDir string, args ...string) *exec.Cmd {
 }
 
 func baseEnv() []string {
-	return []string{
+	env := []string{
 		"PATH=" + os.Getenv("PATH"),
 		"HOME=" + os.TempDir(),
 		"GIT_CONFIG_NOSYSTEM=1",
@@ -71,6 +71,11 @@ func baseEnv() []string {
 		"GIT_TERMINAL_PROMPT=0",
 		"LANG=C.UTF-8",
 	}
+	// A private CA for imports and mirrors, like an in-house GitLab. Git reads it from this variable.
+	if ca := os.Getenv("GIT_SSL_CAINFO"); ca != "" {
+		env = append(env, "GIT_SSL_CAINFO="+ca)
+	}
+	return env
 }
 
 func InitBare(ctx context.Context, repoDir string) error {

@@ -10,8 +10,7 @@
 Build it with Rust 1.87 or newer:
 
 ```sh
-cd pgit
-cargo build --release
+cargo build --release -p pgit
 sudo install -m 755 target/release/pgit /usr/local/bin/pgit
 ```
 
@@ -113,12 +112,12 @@ test:
     - npm test
 ```
 
-See "Pipeline file" in [docs/api-v1.md](../docs/api-v1.md) for all keys, and
-[docs/runner-protocol.md](../docs/runner-protocol.md) for how runners talk to the server.
+See "Pipeline file" in [docs/api-v1.md](../../docs/api-v1.md) for all keys, and
+[docs/runner-protocol.md](../../docs/runner-protocol.md) for how runners talk to the server.
 
 ## Development
 
 ```sh
-cargo test     # unit tests, plus a mock-server test of register, job, log and finish
-cargo clippy --all-targets
+cargo test -p pgit     # unit tests, plus a mock-server test of register, job, log and finish
+cargo clippy -p pgit --all-targets
 ```

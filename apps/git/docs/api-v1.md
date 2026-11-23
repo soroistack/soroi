@@ -6,6 +6,8 @@ The `pgit` CLI and the MCP server use this API. Send an access token from Settin
 
 `GET /api/v1/user` returns `{ "username": "kaarel", "isAdmin": true }`.
 
+`POST /api/v1/user/keys` with `{ "name": "laptop", "publicKey": "ssh-ed25519 AAAA... you@laptop" }` adds an SSH key for git over SSH. It returns `{ "id", "name", "fingerprint", "keyType", "createdAt" }`. A key that is not valid gives `400`, a key that another account uses gives `409`. `name` defaults to the key comment.
+
 ## Repositories
 
 A repo object:
@@ -22,6 +24,8 @@ A repo object:
 - `POST /api/v1/repos` with `{ "namespace": "sunly", "name": "api", "description": "", "isPrivate": true }` creates one. `namespace` is optional and defaults to you. Returns the repo.
 - `GET /api/v1/repos/{ns}/{name}` returns one repo.
 - `GET /api/v1/repos/{ns}/{name}/contents/{path}?ref=main` returns the file as `text/plain`. `ref` defaults to the default branch.
+- `PUT /api/v1/repos/{ns}/{name}/collaborators` with `{ "username": "mari", "role": "write" }` adds a collaborator or changes their role. `role` is `read` (clone), `write` (push, merge) or `admin` (settings). Repo admins only.
+- `POST /api/v1/repos/import` with `{ "url": "https://github.com/owner/repo.git", "token": "", "mirror": false, "namespace": "sunly", "name": "repo", "description": "", "isPrivate": true }` makes a repo with every branch and tag of the source and returns the repo. Only `https` URLs work. `name` defaults to the last part of the URL, `token` is for a private source and is sent as a header, never stored in the repo's git config. A failed fetch gives `400` and leaves no repo. With `mirror`, the repo fetches from the source every `--mirror-interval`, refuses pushes, and sends push webhooks for new commits, but starts no pipelines. `integrationId` uses the token of a connected GitHub or GitLab account instead; the URL must be on that account's host.
 
 ## Merge requests
 
@@ -44,6 +48,18 @@ A merge request object:
 - `GET /api/v1/repos/{ns}/{name}/merge_requests/{number}` returns one, with `comments`: `[{ "author", "body", "path", "line", "createdAt" }]`.
 - `POST /api/v1/repos/{ns}/{name}/merge_requests/{number}/merge` with `{ "deleteSource": true, "squash": false }` merges it. With `squash`, all commits become one commit on the target branch instead of a merge commit.
 - `POST /api/v1/repos/{ns}/{name}/merge_requests/{number}/comments` with `{ "body": "..." }` adds a comment.
+- `PATCH /api/v1/repos/{ns}/{name}/merge_requests/{number}` with any of `{ "title", "description", "state": "closed" }` edits, closes or reopens (`"state": "open"`) it and returns it. The author and users with write access can do this. A merged merge request cannot change state, and reopening gives `409` when another open merge request has the same branches.
+
+## Webhooks
+
+- `POST /api/v1/repos/{ns}/{name}/webhooks` with `{ "url": "https://ci.example.com/hook", "secret": "s3cret", "events": ["push", "merge_request"] }` adds a webhook and returns `{ "id": 1 }`. Repo admins only.
+- `POST /api/v1/repos/{ns}/{name}/webhooks/{id}/ping` sends a `ping` event to it now.
+
+A delivery is a JSON POST with the event name in `X-PlainGit-Event`. With a secret, `X-Hub-Signature-256` is `sha256=` and the hex HMAC-SHA256 of the body. A `push` has `ref`, `before`, `after`, `created`, `deleted`, `commits`, `repository` and `pusher`. A `merge_request` has `action` (`opened`, `updated`, `closed`, `reopened` or `merged`), `merge_request`, `repository` and `sender`.
+
+## Commit statuses
+
+`POST /api/v1/repos/{ns}/{name}/statuses/{sha}` with `{ "state": "success", "context": "ci/test", "description": "...", "target_url": "https://..." }` reports a CI result for a full commit SHA. It needs write access. `state` is `pending`, `success`, `failure` or `error`, and one result is kept per `context`. `GET` on the same URL returns `{ "state": "success", "statuses": [...] }`, where `state` combines them: any failure or error, else any pending, else success. Pipelines report their jobs here as `ci/<job>`.
 
 ## Pipelines
 
@@ -71,6 +87,12 @@ Pipeline `state` is `pending`, `running`, `success`, `failed` or `canceled`.
 
 - `GET /api/v1/workspaces` lists your personal workspace first, then the team workspaces you belong to: `[{ "slug": "kaarel", "name": "kaarel", "role": "owner", "personal": true }, { "slug": "sunly", "name": "Sunly", "role": "member" }]`.
 - `POST /api/v1/workspaces` with `{ "slug": "sunly", "name": "Sunly" }` creates a team workspace. You become its owner.
+- `PUT /api/v1/workspaces/{slug}/members` with `{ "username": "mari", "role": "member" }` adds a member or changes their role (`member` or `owner`). Owners only. A workspace always keeps an owner, so the last owner cannot step down.
+
+## Runners
+
+- `GET /api/v1/runners/registration_token` returns `{ "token": "pgrt_..." }`, your registration token for `pgit runner register`. See [runner-protocol.md](runner-protocol.md).
+- `PUT /api/v1/runners/{id}/projects` with `{ "scope": "selected", "repos": ["sunly/api"] }` sets what a runner builds: `all` your projects, the `selected` ones, or `instance` for every project (admins only, else `403`). The runner's owner or an admin can do this; for others the runner is `404`. Every repo must be one you can push to, else `400`.
 
 ## Pipeline file
 
