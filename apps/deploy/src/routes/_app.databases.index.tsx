@@ -8,6 +8,10 @@ export const Route = createFileRoute("/_app/databases/")({
       context.queryClient.ensureQueryData(
         context.trpc.appDatabases.list.queryOptions(),
       ),
+      // The Add database menu lists the apps.
+      context.queryClient.ensureQueryData(
+        context.trpc.apps.list.queryOptions(),
+      ),
     ]);
   },
   component: RouteComponent,

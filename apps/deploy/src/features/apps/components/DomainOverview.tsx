@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Globe } from "lucide-react";
+import { AddToAppMenu } from "~/features/apps/components/AddToAppMenu";
 import { DOMAIN_STATUS_VIEW } from "~/features/apps/components/app-status";
 import { DnsInstructions } from "~/features/apps/components/DnsInstructions";
 import { useTRPC } from "~/platform/trpc-client";
@@ -23,6 +24,7 @@ export function DomainOverview() {
         title="Domains"
         description="Your domains stay at your registrar or DNS host. Point each one at its app's server with an A record. Dokkr then serves it with HTTPS."
         meta={`${rows.length} ${rows.length === 1 ? "domain" : "domains"}`}
+        actions={<AddToAppMenu label="Add domain" icon={Globe} tab="domains" />}
       />
       {rows.length === 0 ? (
         <GlassPanel brackets>
