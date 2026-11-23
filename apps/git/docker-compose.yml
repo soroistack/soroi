@@ -1,0 +1,11 @@
+services:
+  plaingit:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "2222:2222"
+    environment:
+      PLAINGIT_URL: http://localhost:3000
+    volumes:
+      - ./data:/data

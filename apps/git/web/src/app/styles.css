@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #fbfbfa;
+  --panel: #ffffff;
+  --raised: #f3f3f1;
+  --hover: #ececea;
+  --line: #e4e4e1;
+  --line-strong: #d2d2ce;
+  --fg: #1d1d1f;
+  --muted: #6b6b70;
+  --faint: #9a9a9f;
+  --accent: #d9622b;
+  --accent-fg: #ffffff;
+  --accent-soft: #fbe9df;
+  --add: #1f7a3a;
+  --add-bg: #e6f4ea;
+  --add-strong: #c8ead2;
+  --del: #b3261e;
+  --del-bg: #fcebea;
+  --del-strong: #f6cfcc;
+  --focus: #d9622b66;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111113;
+    --panel: #18181b;
+    --raised: #1f1f23;
+    --hover: #26262b;
+    --line: #2a2a30;
+    --line-strong: #3a3a41;
+    --fg: #ececee;
+    --muted: #9a9aa3;
+    --faint: #6a6a73;
+    --accent: #f0884a;
+    --accent-fg: #18181b;
+    --accent-soft: #3a2418;
+    --add: #6fd08c;
+    --add-bg: #15291c;
+    --add-strong: #1d4029;
+    --del: #f08a84;
+    --del-bg: #2d1615;
+    --del-strong: #4a201e;
+    --focus: #f0884a66;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111113;
+  --panel: #18181b;
+  --raised: #1f1f23;
+  --hover: #26262b;
+  --line: #2a2a30;
+  --line-strong: #3a3a41;
+  --fg: #ececee;
+  --muted: #9a9aa3;
+  --faint: #6a6a73;
+  --accent: #f0884a;
+  --accent-fg: #18181b;
+  --accent-soft: #3a2418;
+  --add: #6fd08c;
+  --add-bg: #15291c;
+  --add-strong: #1d4029;
+  --del: #f08a84;
+  --del-bg: #2d1615;
+  --del-strong: #4a201e;
+  --focus: #f0884a66;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-add: var(--add);
+  --color-add-bg: var(--add-bg);
+  --color-add-strong: var(--add-strong);
+  --color-del: var(--del);
+  --color-del-bg: var(--del-bg);
+  --color-del-strong: var(--del-strong);
+  --color-term: #17171a;
+  --color-term-fg: #e6e6ea;
+  --color-term-prompt: #f0884a;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+}
+
+.code span[class^="k"] { color: #c2410c; }
+.code span[class^="s"] { color: #15803d; }
+.code span[class^="c"] { color: var(--faint); font-style: italic; }
+.code span[class^="m"] { color: #7c3aed; }
+.code span.nf, .code span.fm { color: #1d4ed8; }
+.code span.nc, .code span.nn, .code span.nt, .code span.kt { color: #0e7490; }
+.code span.na, .code span.nb, .code span.bp { color: #a16207; }
+.code span.err { color: var(--del); }
+
+:root[data-theme="dark"] .code span[class^="k"] { color: #f0a06a; }
+:root[data-theme="dark"] .code span[class^="s"] { color: #8fd19e; }
+:root[data-theme="dark"] .code span[class^="m"] { color: #c4a7ff; }
+:root[data-theme="dark"] .code span.nf, :root[data-theme="dark"] .code span.fm { color: #8ab4ff; }
+:root[data-theme="dark"] .code span.nc, :root[data-theme="dark"] .code span.nn, :root[data-theme="dark"] .code span.nt, :root[data-theme="dark"] .code span.kt { color: #67d4e4; }
+:root[data-theme="dark"] .code span.na, :root[data-theme="dark"] .code span.nb, :root[data-theme="dark"] .code span.bp { color: #e8c66a; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .code span[class^="k"] { color: #f0a06a; }
+  :root:not([data-theme="light"]) .code span[class^="s"] { color: #8fd19e; }
+  :root:not([data-theme="light"]) .code span[class^="m"] { color: #c4a7ff; }
+  :root:not([data-theme="light"]) .code span.nf, :root:not([data-theme="light"]) .code span.fm { color: #8ab4ff; }
+  :root:not([data-theme="light"]) .code span.nc, :root:not([data-theme="light"]) .code span.nn, :root:not([data-theme="light"]) .code span.nt, :root:not([data-theme="light"]) .code span.kt { color: #67d4e4; }
+  :root:not([data-theme="light"]) .code span.na, :root:not([data-theme="light"]) .code span.nb, :root:not([data-theme="light"]) .code span.bp { color: #e8c66a; }
+}
+
+.code-line:target,
+.code-line.is-selected {
+  background: var(--accent-soft);
+}
+
+.markdown { line-height: 1.65; overflow-wrap: anywhere; }
+.markdown > * + * { margin-top: 0.9em; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 { font-weight: 600; line-height: 1.3; margin-top: 1.5em; }
+.markdown > :first-child { margin-top: 0; }
+.markdown h1 { font-size: 1.6em; padding-bottom: 0.3em; border-bottom: 1px solid var(--line); }
+.markdown h2 { font-size: 1.3em; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.1em; }
+.markdown a { color: var(--accent); }
+.markdown a:hover { text-decoration: underline; }
+.markdown ul { list-style: disc; padding-left: 1.5em; }
+.markdown ol { list-style: decimal; padding-left: 1.5em; }
+.markdown li + li { margin-top: 0.25em; }
+.markdown code { font-family: var(--font-mono); font-size: 0.88em; background: var(--raised); padding: 0.12em 0.35em; border-radius: 4px; }
+.markdown pre { background: var(--raised); padding: 0.9em 1em; border-radius: 6px; overflow-x: auto; font-size: 0.88em; line-height: 1.5; }
+.markdown pre code { background: none; padding: 0; font-size: 1em; }
+.markdown blockquote { color: var(--muted); border-left: 3px solid var(--line-strong); padding-left: 1em; }
+.markdown table { border-collapse: collapse; display: block; overflow-x: auto; }
+.markdown th, .markdown td { border: 1px solid var(--line); padding: 0.4em 0.75em; }
+.markdown th { background: var(--raised); font-weight: 600; }
+.markdown img { max-width: 100%; }
+.markdown hr { border: 0; border-top: 1px solid var(--line); }

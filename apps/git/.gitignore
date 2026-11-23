@@ -1,0 +1,6 @@
+/data/
+/bin/
+web/node_modules/
+internal/web/dist/*
+!internal/web/dist/.gitkeep
+/.claude/worktrees/

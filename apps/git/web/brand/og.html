@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Source of public/og.png. Render at 1200x630, see web/brand/README.md. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face { font-family: Plex; font-weight: 400; src: url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2); }
+      @font-face { font-family: Plex; font-weight: 600; src: url(../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2); }
+      @font-face { font-family: PlexMono; src: url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2); }
+      * { margin: 0; box-sizing: border-box; }
+      body { width: 1200px; height: 630px; background: #17171a; color: #ececee; font-family: Plex; padding: 72px 80px; display: flex; flex-direction: column; }
+      .brand { display: flex; align-items: center; gap: 18px; font-size: 30px; font-weight: 600; }
+      .brand svg { width: 56px; height: 56px; }
+      h1 { margin-top: 72px; font-size: 76px; line-height: 1.08; font-weight: 600; letter-spacing: -0.02em; max-width: 900px; }
+      ul { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px 36px; list-style: none; padding: 0; font-size: 34px; font-weight: 600; color: #5d5d66; }
+      li { text-decoration: line-through; text-decoration-color: #f0884a; text-decoration-thickness: 3px; }
+      .cmd { position: absolute; right: 80px; top: 84px; font-family: PlexMono; font-size: 22px; color: #9a9aa3; }
+      .cmd b { color: #f0884a; font-weight: 400; }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#ececee" /><circle cx="11" cy="9" r="3" fill="#d9622b" /><circle cx="11" cy="23" r="3" fill="#d9622b" /><circle cx="22" cy="13" r="3" fill="#d9622b" /><path d="M11 12v8M22 16c0 4-5 4-9 6" stroke="#d9622b" stroke-width="2" fill="none" /></svg>
+      PlainGit
+    </div>
+    <div class="cmd"><b>$</b> git push -u origin main</div>
+    <h1>Git hosting with nothing extra.</h1>
+    <ul>
+      <li>Issues</li>
+      <li>Package registry</li>
+      <li>Wiki</li>
+      <li>Pages</li>
+      <li>Boards</li>
+    </ul>
+  </body>
+</html>
