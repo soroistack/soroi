@@ -5,6 +5,7 @@ import { formatCents } from "~/features/billing/format-money";
 import { OBJECT_STORAGE_PRICING_URL } from "~/features/buckets/buckets";
 import { OtherCostRow } from "~/features/costs/components/OtherCostRow";
 import { ServerCostRow } from "~/features/costs/components/ServerCostRow";
+import { findLocation } from "~/features/locations/locations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { buttonVariants } from "~/ui/button-variants";
@@ -19,10 +20,10 @@ const NOTE =
 export function CostsPage() {
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.costs.overview.queryOptions());
-  const { prices, bucketCount } = data;
+  const { prices, bucketCount, dokkrServer } = data;
   const buckets = bucketCount ?? 0;
   const priced = prices
-    ? prices.servers.length + prices.others.length > 0
+    ? prices.servers.length + prices.others.length > 0 || dokkrServer !== null
     : false;
 
   return (
@@ -61,7 +62,9 @@ export function CostsPage() {
             <div className="flex items-end justify-between gap-4">
               <span className="text-fg-muted text-sm">Total per month</span>
               <span className="text-fg font-mono text-2xl tabular-nums sm:text-3xl">
-                {formatCents(prices.totalCents)}
+                {formatCents(
+                  prices.totalCents + (dokkrServer?.monthlyCents ?? 0),
+                )}
               </span>
             </div>
             <p className="text-fg-subtle text-xs">{NOTE}</p>
@@ -73,6 +76,26 @@ export function CostsPage() {
               </p>
             ) : null}
           </GlassPanel>
+          {dokkrServer ? (
+            <Card
+              title="Dokkr itself"
+              description="The server Dokkr runs on. Only you see it."
+            >
+              <div className="flex items-start justify-between gap-4">
+                <span className="text-fg-subtle font-mono text-xs">
+                  {dokkrServer.serverType.toUpperCase()} ·{" "}
+                  {findLocation(dokkrServer.location)?.city ??
+                    dokkrServer.location}{" "}
+                  ({dokkrServer.location})
+                </span>
+                <span className="text-fg shrink-0 font-mono tabular-nums">
+                  {dokkrServer.monthlyCents === null
+                    ? "Not in the price list"
+                    : formatCents(dokkrServer.monthlyCents)}
+                </span>
+              </div>
+            </Card>
+          ) : null}
           {prices.servers.length > 0 ? (
             <Card title="Servers">
               <ul className="divide-line flex flex-col divide-y">

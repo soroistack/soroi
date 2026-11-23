@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { SUPERADMIN_EMAIL } from "~/features/accounts/server/superadmin";
 import { useNetworkingTestWorkspace } from "~/features/networks/server/networking-test-workspace";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -55,5 +57,52 @@ describe.skipIf(!databaseUrl)("costs overview (database)", () => {
     expect(mine.prices?.totalCents).toBeGreaterThan(0);
     // Buckets are for the platform owner only.
     expect(mine.bucketCount).toBeNull();
+  });
+
+  it("adds Dokkr's own server for the platform owner only", async () => {
+    const { db, pricing } = t.get();
+    const { getCostOverview } = await import("~/features/costs/server/service");
+    const { user } = await import("~/features/accounts/server/auth-schema");
+    const { eq } = await import("drizzle-orm");
+    const member = await t.createMember();
+    const [existing] = await db
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.email, SUPERADMIN_EMAIL));
+    const ownerId = existing?.id ?? randomUUID();
+    if (!existing) {
+      await db.insert(user).values({
+        id: ownerId,
+        name: "Owner",
+        email: SUPERADMIN_EMAIL,
+        emailVerified: true,
+      });
+    }
+    const dokkrServer = { serverType: "cx23", location: "fsn1" };
+
+    try {
+      const owner = await getCostOverview(
+        db,
+        { workspaceId: member.workspace.id, userId: ownerId },
+        { pricing, dokkrServer },
+      );
+      const stranger = await getCostOverview(
+        db,
+        { workspaceId: member.workspace.id, userId: member.user.id },
+        { pricing, dokkrServer },
+      );
+      const unset = await getCostOverview(
+        db,
+        { workspaceId: member.workspace.id, userId: ownerId },
+        { pricing, dokkrServer: null },
+      );
+
+      expect(owner.dokkrServer).toMatchObject(dokkrServer);
+      expect(owner.dokkrServer?.monthlyCents).toBeGreaterThan(0);
+      expect(stranger.dokkrServer).toBeNull();
+      expect(unset.dokkrServer).toBeNull();
+    } finally {
+      if (!existing) await db.delete(user).where(eq(user.id, ownerId));
+    }
   });
 });

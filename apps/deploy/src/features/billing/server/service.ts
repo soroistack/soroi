@@ -245,6 +245,23 @@ export function priceCostOverview(
   return withCatalog((catalog) => buildCostOverview(catalog, resources), cache);
 }
 
+// The monthly price of one server type in one location, with its primary IPv4 and IPv6.
+export function priceServerType(
+  input: { serverType: string; location: string },
+  cache?: PricingCache,
+) {
+  return withCatalog(
+    (catalog) =>
+      buildServerQuote(catalog, {
+        ...input,
+        primaryIpv4: true,
+        primaryIpv6: true,
+        backups: false,
+      }).monthlyCents,
+    cache,
+  );
+}
+
 // Selling prices for the UI. Excludes VAT. Never includes net prices or the markup.
 export function sellingPrices(cache?: PricingCache) {
   return withCatalog(
