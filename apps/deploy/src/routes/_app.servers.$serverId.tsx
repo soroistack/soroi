@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { ServerDetail } from "~/features/servers/components/ServerDetail";
 import { DEFAULT_METRIC_WINDOW } from "~/features/servers/servers";
+import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/servers/$serverId")({
   head: () => ({ meta: [{ title: "Server · Dokkr" }] }),
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/_app/servers/$serverId")({
           }),
         ),
       ),
-    ]);
+    ]).catch(notFoundOnMissing);
   },
   component: RouteComponent,
 });

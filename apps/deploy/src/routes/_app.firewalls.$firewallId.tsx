@@ -1,6 +1,6 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { TRPCClientError } from "@trpc/client";
+import { createFileRoute } from "@tanstack/react-router";
 import { FirewallDetail } from "~/features/firewalls/components/FirewallDetail";
+import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/firewalls/$firewallId")({
   head: () => ({ meta: [{ title: "Firewall · Dokkr" }] }),
@@ -11,14 +11,8 @@ export const Route = createFileRoute("/_app/firewalls/$firewallId")({
           firewallId: params.firewallId,
         }),
       )
-      .catch((error: unknown) => {
-        // A firewall of another workspace, Dokkr's own firewall or a malformed ID is a 404 page.
-        const code =
-          error instanceof TRPCClientError
-            ? (error.data as { code?: string } | undefined)?.code
-            : undefined;
-        throw code === "NOT_FOUND" ? notFound() : error;
-      });
+      // A firewall of another workspace, Dokkr's own firewall or a malformed ID is a 404 page.
+      .catch(notFoundOnMissing);
   },
   component: RouteComponent,
 });
