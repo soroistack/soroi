@@ -11,10 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known.oauth-authorization-server'
+import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known.oauth-protected-resource'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppAgentsRouteImport } from './routes/_app.agents'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppBucketsRouteImport } from './routes/_app.buckets'
 import { Route as AppCostsRouteImport } from './routes/_app.costs'
@@ -23,6 +27,10 @@ import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as AppVulnerabilitiesRouteImport } from './routes/_app.vulnerabilities'
 import { Route as ApiDeployRouteImport } from './routes/api.deploy'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
+import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
+import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
+import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
+import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
 import { Route as AppAppsIndexRouteImport } from './routes/_app.apps.index'
 import { Route as AppAppsAppIdRouteImport } from './routes/_app.apps.$appId'
 import { Route as AppAppsNewRouteImport } from './routes/_app.apps.new'
@@ -55,6 +63,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -70,9 +83,26 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownOauthAuthorizationServerRoute =
+  DotwellKnownOauthAuthorizationServerRouteImport.update({
+    id: '/.well-known/oauth-authorization-server',
+    path: '/.well-known/oauth-authorization-server',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownOauthProtectedResourceRoute =
+  DotwellKnownOauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAgentsRoute = AppAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAuditRoute = AppAuditRouteImport.update({
@@ -114,6 +144,26 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
+} as any)
+const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
+  id: '/oauth/authorize',
+  path: '/oauth/authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthConsentRoute = OauthConsentRouteImport.update({
+  id: '/oauth/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppApprovalsIndexRoute = AppApprovalsIndexRouteImport.update({
+  id: '/approvals/',
+  path: '/approvals/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppApprovalsPlanIdRoute = AppApprovalsPlanIdRouteImport.update({
+  id: '/approvals/$planId',
+  path: '/approvals/$planId',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppAppsIndexRoute = AppAppsIndexRouteImport.update({
   id: '/apps/',
@@ -230,9 +280,13 @@ const ApiGitGithubSetupRoute = ApiGitGithubSetupRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
@@ -241,6 +295,9 @@ export interface FileRoutesByFullPath {
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/oauth/consent': typeof OauthConsentRoute
+  '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
@@ -256,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/approvals/': typeof AppApprovalsIndexRoute
   '/apps/': typeof AppAppsIndexRoute
   '/databases/': typeof AppDatabasesIndexRoute
   '/domains/': typeof AppDomainsIndexRoute
@@ -266,9 +324,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
+  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
@@ -277,7 +339,10 @@ export interface FileRoutesByTo {
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/': typeof AppIndexRoute
+  '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
@@ -293,6 +358,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/approvals': typeof AppApprovalsIndexRoute
   '/apps': typeof AppAppsIndexRoute
   '/databases': typeof AppDatabasesIndexRoute
   '/domains': typeof AppDomainsIndexRoute
@@ -305,9 +371,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
+  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/_app/agents': typeof AppAgentsRoute
   '/_app/audit': typeof AppAuditRoute
   '/_app/buckets': typeof AppBucketsRoute
   '/_app/costs': typeof AppCostsRoute
@@ -316,7 +386,10 @@ export interface FileRoutesById {
   '/_app/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
+  '/oauth/consent': typeof OauthConsentRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/_app/apps/$appId': typeof AppAppsAppIdRoute
   '/_app/apps/new': typeof AppAppsNewRoute
   '/_app/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
@@ -332,6 +405,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/_app/approvals/': typeof AppApprovalsIndexRoute
   '/_app/apps/': typeof AppAppsIndexRoute
   '/_app/databases/': typeof AppDatabasesIndexRoute
   '/_app/domains/': typeof AppDomainsIndexRoute
@@ -345,9 +419,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/forgot-password'
+    | '/mcp'
     | '/reset-password'
     | '/sign-in'
     | '/verify-email'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
+    | '/agents'
     | '/audit'
     | '/buckets'
     | '/costs'
@@ -356,6 +434,9 @@ export interface FileRouteTypes {
     | '/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
+    | '/oauth/authorize'
+    | '/oauth/consent'
+    | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
     | '/firewalls/$firewallId'
@@ -371,6 +452,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/webhooks/github'
+    | '/approvals/'
     | '/apps/'
     | '/databases/'
     | '/domains/'
@@ -381,9 +463,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
+    | '/mcp'
     | '/reset-password'
     | '/sign-in'
     | '/verify-email'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
+    | '/agents'
     | '/audit'
     | '/buckets'
     | '/costs'
@@ -392,7 +478,10 @@ export interface FileRouteTypes {
     | '/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
+    | '/oauth/authorize'
+    | '/oauth/consent'
     | '/'
+    | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
     | '/firewalls/$firewallId'
@@ -408,6 +497,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/webhooks/github'
+    | '/approvals'
     | '/apps'
     | '/databases'
     | '/domains'
@@ -419,9 +509,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/forgot-password'
+    | '/mcp'
     | '/reset-password'
     | '/sign-in'
     | '/verify-email'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
+    | '/_app/agents'
     | '/_app/audit'
     | '/_app/buckets'
     | '/_app/costs'
@@ -430,7 +524,10 @@ export interface FileRouteTypes {
     | '/_app/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
+    | '/oauth/authorize'
+    | '/oauth/consent'
     | '/_app/'
+    | '/_app/approvals/$planId'
     | '/_app/apps/$appId'
     | '/_app/apps/new'
     | '/_app/firewalls/$firewallId'
@@ -446,6 +543,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/webhooks/github'
+    | '/_app/approvals/'
     | '/_app/apps/'
     | '/_app/databases/'
     | '/_app/domains/'
@@ -458,11 +556,16 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  McpRoute: typeof McpRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignInRoute: typeof SignInRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
+  DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  OauthAuthorizeRoute: typeof OauthAuthorizeRoute
+  OauthConsentRoute: typeof OauthConsentRoute
   ApiAgentAppLogsRoute: typeof ApiAgentAppLogsRoute
   ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
   ApiAgentBootstrapRoute: typeof ApiAgentBootstrapRoute
@@ -492,6 +595,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -513,11 +623,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-authorization-server': {
+      id: '/.well-known/oauth-authorization-server'
+      path: '/.well-known/oauth-authorization-server'
+      fullPath: '/.well-known/oauth-authorization-server'
+      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/': {
       id: '/_app/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/agents': {
+      id: '/_app/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AppAgentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/audit': {
@@ -575,6 +706,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/oauth/authorize': {
+      id: '/oauth/authorize'
+      path: '/oauth/authorize'
+      fullPath: '/oauth/authorize'
+      preLoaderRoute: typeof OauthAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/consent': {
+      id: '/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/approvals/': {
+      id: '/_app/approvals/'
+      path: '/approvals'
+      fullPath: '/approvals/'
+      preLoaderRoute: typeof AppApprovalsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/approvals/$planId': {
+      id: '/_app/approvals/$planId'
+      path: '/approvals/$planId'
+      fullPath: '/approvals/$planId'
+      preLoaderRoute: typeof AppApprovalsPlanIdRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/apps/': {
       id: '/_app/apps/'
@@ -734,6 +893,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAgentsRoute: typeof AppAgentsRoute
   AppAuditRoute: typeof AppAuditRoute
   AppBucketsRoute: typeof AppBucketsRoute
   AppCostsRoute: typeof AppCostsRoute
@@ -741,11 +901,13 @@ interface AppRouteChildren {
   AppSshKeysRoute: typeof AppSshKeysRoute
   AppVulnerabilitiesRoute: typeof AppVulnerabilitiesRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppApprovalsPlanIdRoute: typeof AppApprovalsPlanIdRoute
   AppAppsAppIdRoute: typeof AppAppsAppIdRoute
   AppAppsNewRoute: typeof AppAppsNewRoute
   AppFirewallsFirewallIdRoute: typeof AppFirewallsFirewallIdRoute
   AppServersServerIdRoute: typeof AppServersServerIdRoute
   AppServersNewRoute: typeof AppServersNewRoute
+  AppApprovalsIndexRoute: typeof AppApprovalsIndexRoute
   AppAppsIndexRoute: typeof AppAppsIndexRoute
   AppDatabasesIndexRoute: typeof AppDatabasesIndexRoute
   AppDomainsIndexRoute: typeof AppDomainsIndexRoute
@@ -755,6 +917,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAgentsRoute: AppAgentsRoute,
   AppAuditRoute: AppAuditRoute,
   AppBucketsRoute: AppBucketsRoute,
   AppCostsRoute: AppCostsRoute,
@@ -762,11 +925,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppSshKeysRoute: AppSshKeysRoute,
   AppVulnerabilitiesRoute: AppVulnerabilitiesRoute,
   AppIndexRoute: AppIndexRoute,
+  AppApprovalsPlanIdRoute: AppApprovalsPlanIdRoute,
   AppAppsAppIdRoute: AppAppsAppIdRoute,
   AppAppsNewRoute: AppAppsNewRoute,
   AppFirewallsFirewallIdRoute: AppFirewallsFirewallIdRoute,
   AppServersServerIdRoute: AppServersServerIdRoute,
   AppServersNewRoute: AppServersNewRoute,
+  AppApprovalsIndexRoute: AppApprovalsIndexRoute,
   AppAppsIndexRoute: AppAppsIndexRoute,
   AppDatabasesIndexRoute: AppDatabasesIndexRoute,
   AppDomainsIndexRoute: AppDomainsIndexRoute,
@@ -780,11 +945,18 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  McpRoute: McpRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignInRoute: SignInRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  DotwellKnownOauthAuthorizationServerRoute:
+    DotwellKnownOauthAuthorizationServerRoute,
+  DotwellKnownOauthProtectedResourceRoute:
+    DotwellKnownOauthProtectedResourceRoute,
   ApiDeployRoute: ApiDeployRoute,
   ApiHealthRoute: ApiHealthRoute,
+  OauthAuthorizeRoute: OauthAuthorizeRoute,
+  OauthConsentRoute: OauthConsentRoute,
   ApiAgentAppLogsRoute: ApiAgentAppLogsRoute,
   ApiAgentBinaryRoute: ApiAgentBinaryRoute,
   ApiAgentBootstrapRoute: ApiAgentBootstrapRoute,

@@ -2,7 +2,7 @@
 
 This branch strips Dokkr down to what replaces the current hosting: one owner, your own Hetzner token, app
 servers, apps from GitHub with env vars and a persistent folder, a Postgres database per app, and domains that
-stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no assistant, no domain buying.
+stay at your registrar (veebimajutus today). No billing, no sign-up, no assistant, no domain buying. AI agents connect over MCP (section 8).
 
 ## How it fits together
 
@@ -33,15 +33,15 @@ set up with (`/etc/orbit/agent.json`), so keep `dokkr.kaarel.dev` in that file a
 
 ## What was cut
 
-| Kept                                                                    | Cut                                                                 |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Home (orbit map, recent deploys), Apps, Servers, Databases, Domains     | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
-| SSH keys, Firewalls (under Advanced), Audit log, Settings               | Sign-up, MCP and OAuth, AI assistant, superadmin UI                 |
-| GitHub App deploys, env vars, release command, rollbacks, deploy logs   | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
-| Shared Postgres per app server, one database and `DATABASE_URL` per app | Managed database servers, load balancers, certificates, volumes UI, |
-| Persistent folder per app (new)                                         | networks, IPs, placement groups, snapshots, Storage Boxes UI        |
-| Paste a `.env` file into an app (new)                                   |                                                                     |
-| Landing page at `/` for signed-out visitors                             |                                                                     |
+| Kept                                                                              | Cut                                                                 |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Home (orbit map, recent deploys), Apps, Servers, Databases, Domains               | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
+| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Agents, Approvals | Sign-up, AI assistant, superadmin UI                                |
+| GitHub App deploys, env vars, release command, rollbacks, deploy logs             | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
+| Shared Postgres per app server, one database and `DATABASE_URL` per app           | Managed database servers, load balancers, certificates, volumes UI, |
+| Persistent folder per app (new)                                                   | networks, IPs, placement groups, snapshots, Storage Boxes UI        |
+| Paste a `.env` file into an app (new)                                             |                                                                     |
+| Landing page at `/` for signed-out visitors                                       |                                                                     |
 
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.
@@ -330,6 +330,18 @@ Then restart the app from its page (the menu next to Deploy).
 - Logs: the app's Deploys tab shows build and start logs. Runtime logs on the app server:
   `docker logs -f $(docker ps -qf label=orbit.app=<app slug>)`.
 - Dokkr itself: `pm2 logs dokkr` on the server it runs on (section 8).
+
+## 8. Connect an AI agent (MCP)
+
+Dokkr is a remote MCP server at `https://dokkr.kaarel.dev/mcp`. Account menu → Agents shows the setup for
+Claude Code (`claude mcp add --transport http dokkr https://dokkr.kaarel.dev/mcp`), Claude Desktop and Cursor.
+The agent opens Dokkr in the browser; sign in and pick its access on the consent page:
+
+- Read only: servers, apps, plans and the audit log.
+- Read & write: free changes run at once, paid ones wait in Approvals unless they fit the monthly
+  auto-approve cap, destructive ones always wait. An agent can never approve a plan.
+
+Agents → Disconnect stops an agent at once.
 
 ## Not done in this MVP
 

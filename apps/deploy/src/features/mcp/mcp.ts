@@ -28,16 +28,16 @@ export function agentSetupSnippets(baseUrl: string) {
   const url = `${baseUrl}${MCP_PATH}`;
   return {
     url,
-    claudeCode: `claude mcp add --transport http orbit ${url}`,
+    claudeCode: `claude mcp add --transport http dokkr ${url}`,
     claudeDesktop: JSON.stringify(
       {
         mcpServers: {
-          orbit: { command: "npx", args: ["-y", "mcp-remote", url] },
+          dokkr: { command: "npx", args: ["-y", "mcp-remote", url] },
         },
       },
       null,
       2,
     ),
-    cursor: JSON.stringify({ mcpServers: { orbit: { url } } }, null, 2),
+    cursor: JSON.stringify({ mcpServers: { dokkr: { url } } }, null, 2),
   };
 }

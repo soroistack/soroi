@@ -33,6 +33,7 @@ describe("nav items", () => {
       "Servers",
       "Databases",
       "Domains",
+      "Approvals",
     ]);
     expect(labels(navItemsIn("advanced"))).toEqual([
       "SSH keys",
@@ -42,6 +43,7 @@ describe("nav items", () => {
     ]);
     expect(labels(navItemsIn("account"))).toEqual([
       "Costs",
+      "Agents",
       "Audit log",
       "Settings",
     ]);

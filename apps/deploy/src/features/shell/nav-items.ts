@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   AppWindow,
   Archive,
+  Bot,
   Database,
   Globe,
   KeyRound,
@@ -11,6 +12,7 @@ import {
   Server,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   ShieldHalf,
 } from "lucide-react";
 
@@ -25,6 +27,8 @@ export interface NavItem {
   mobilePrimary?: boolean;
   // Extra words the command palette matches.
   keywords?: string[];
+  // A live count next to the label. NavLink picks the component.
+  badge?: "pendingApprovals";
   // Shown only when buckets.access allows it. The page itself says when it is not available.
   bucketsOnly?: boolean;
 }
@@ -70,6 +74,14 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["dns", "records", "a record", "https"],
   },
   {
+    label: "Approvals",
+    to: "/approvals",
+    icon: ShieldCheck,
+    group: "main",
+    badge: "pendingApprovals",
+    keywords: ["pending", "plans", "approve", "agent", "mcp", "confirm"],
+  },
+  {
     label: "SSH keys",
     to: "/ssh-keys",
     icon: KeyRound,
@@ -104,6 +116,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Receipt,
     group: "account",
     keywords: ["billing", "price", "prices", "money", "invoice", "monthly"],
+  },
+  {
+    label: "Agents",
+    to: "/agents",
+    icon: Bot,
+    group: "account",
+    keywords: ["mcp", "claude", "cursor", "ai", "oauth", "connections"],
   },
   {
     label: "Audit log",
