@@ -47,6 +47,11 @@ async function runHost(raw: unknown) {
     log: hostCtx.log,
   });
   const host = createHostAgent(hostCtx, logs);
+  await host.reloadCaddy().catch((error: unknown) => {
+    hostCtx.log(
+      `Could not load Caddy at start: ${error instanceof Error ? error.message : "error"}`,
+    );
+  });
   // Left over when the agent stopped mid-deploy. Env files hold app secrets.
   await hostCtx.files.remove(ENV_FILES_DIR);
   await hostCtx.files.remove(BUILDS_DIR);

@@ -8,6 +8,7 @@ import type { HostContext, HostRuntime } from "./host-context";
 import {
   applyRoutes,
   pruneImages,
+  reloadCaddy,
   removeApp,
   restartApp,
   stopApp,
@@ -69,6 +70,7 @@ export function createHostAgent(ctx: HostContext, logs?: HostRuntime["logs"]) {
       });
       return block ? { ...metrics, postgres: block } : metrics;
     },
+    reloadCaddy: () => reloadCaddy(runtime),
     async execute(command: HostCommand): Promise<HostCommandOutput> {
       if (isPostgresCommand(command)) return postgres.execute(command);
       switch (command.type) {

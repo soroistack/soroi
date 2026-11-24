@@ -7,7 +7,9 @@ import {
 
 import type { HostContext } from "./host-context";
 import type { HostState } from "./host-state";
+import type { LocalSite } from "./local-sites";
 import { runChecked } from "../run-process";
+import { readLocalSites } from "./local-sites";
 
 const DOMAIN =
   /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
@@ -59,13 +61,32 @@ const COMPRESS = {
 
 // Caddy's JSON config. Caddy gets a certificate for every routed domain (automatic HTTPS).
 // Port 80 redirects to HTTPS. An app with no running container answers 503, so its certificate
-// is still issued before the first deploy finishes.
-export function renderCaddyConfig(state: HostState) {
-  checkRoutes(state.routes);
+// is still issued before the first deploy finishes. Local sites come first and keep their domain:
+// an app route for the same domain is refused.
+export function renderCaddyConfig(
+  state: HostState,
+  localSites: LocalSite[] = [],
+) {
+  checkRoutes([
+    ...localSites.map((site) => ({
+      domain: site.domain,
+      appSlug: "local",
+      port: 0,
+    })),
+    ...state.routes,
+  ]);
   const routes = [...state.routes].sort((a, b) =>
     a.domain.localeCompare(b.domain),
   );
-  const httpsRoutes = routes.map((route) => {
+  const localRoutes = localSites.map((site) => ({
+    match: [{ host: [site.domain] }],
+    handle: [
+      COMPRESS,
+      { handler: "reverse_proxy", upstreams: [{ dial: site.upstream }] },
+    ],
+    terminal: true,
+  }));
+  const appRoutes = routes.map((route) => {
     const address = state.apps[route.appSlug]?.address ?? null;
     return {
       match: [{ host: [route.domain] }],
@@ -87,12 +108,16 @@ export function renderCaddyConfig(state: HostState) {
       terminal: true,
     };
   });
+  const domains = [
+    ...localSites.map((site) => site.domain),
+    ...routes.map((route) => route.domain),
+  ];
   const redirect =
-    routes.length === 0
+    domains.length === 0
       ? []
       : [
           {
-            match: [{ host: routes.map((route) => route.domain) }],
+            match: [{ host: domains }],
             handle: [
               {
                 handler: "static_response",
@@ -110,7 +135,10 @@ export function renderCaddyConfig(state: HostState) {
     apps: {
       http: {
         servers: {
-          orbit_https: { listen: [":443"], routes: httpsRoutes },
+          orbit_https: {
+            listen: [":443"],
+            routes: [...localRoutes, ...appRoutes],
+          },
           orbit_http: { listen: [":80"], routes: redirect },
         },
       },
@@ -125,7 +153,8 @@ export async function applyCaddyConfig(
   ctx: Pick<HostContext, "run" | "files" | "log">,
   state: HostState,
 ) {
-  const content = `${JSON.stringify(renderCaddyConfig(state), null, 2)}\n`;
+  const config = renderCaddyConfig(state, await readLocalSites(ctx));
+  const content = `${JSON.stringify(config, null, 2)}\n`;
   await ctx.files.write(CADDY_NEXT_PATH, content, 0o600);
   try {
     await runChecked(ctx.run, "caddy", [

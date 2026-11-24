@@ -32,6 +32,11 @@ function liveContainer(state: HostState, slug: string) {
   return live;
 }
 
+// The agent runs this at start, so a local site is served before any app deploys.
+export async function reloadCaddy(runtime: HostRuntime) {
+  await changeState(runtime, (state) => state);
+}
+
 export async function applyRoutes(runtime: HostRuntime, routes: Route[]) {
   checkRoutes(routes);
   await changeState(runtime, (state) => ({ ...state, routes }));

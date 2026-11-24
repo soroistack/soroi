@@ -19,6 +19,7 @@ export const HOST_STATE_PATH = `${HOST_DATA_DIR}/host-state.json`;
 export const CADDY_DIR = `${HOST_DATA_DIR}/caddy`;
 export const CADDY_LAST_GOOD_PATH = `${CADDY_DIR}/last-good.json`;
 export const CADDY_NEXT_PATH = `${CADDY_DIR}/next.json`;
+export const LOCAL_SITES_PATH = "/etc/orbit/local-sites.json";
 export const BUILDS_DIR = `${HOST_DATA_DIR}/builds`;
 // Env files live here for the seconds between write and container start.
 export const ENV_FILES_DIR = `${HOST_DATA_DIR}/env`;

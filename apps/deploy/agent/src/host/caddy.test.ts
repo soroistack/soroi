@@ -3,12 +3,15 @@ import {
   CADDY_LAST_GOOD_PATH,
   CADDY_NEXT_PATH,
   HOST_STATE_PATH,
+  LOCAL_SITES_PATH,
 } from "~/features/apps/engine/host-runtime";
 
 import type { HostState } from "./host-state";
-import { applyRoutes, removeApp, stopApp } from "./app-lifecycle";
+import { applyRoutes, reloadCaddy, removeApp, stopApp } from "./app-lifecycle";
 import { applyCaddyConfig, renderCaddyConfig } from "./caddy";
+import { createLock } from "./host-state";
 import { createHostTestContext } from "./host-test-context";
+import { readLocalSites } from "./local-sites";
 
 const STATE: HostState = {
   routes: [
@@ -131,6 +134,77 @@ describe("Caddy config", () => {
       `caddy reload --config ${CADDY_LAST_GOOD_PATH} --address localhost:2019 --force`,
     ]);
     expect(host.files.get(CADDY_LAST_GOOD_PATH)).toBe('{"last":"good"}');
+  });
+});
+
+describe("local sites", () => {
+  const DOKKR = { domain: "dokkr.example.com", upstream: "127.0.0.1:3009" };
+
+  it("serves a local site before the apps, compressed and behind the HTTP redirect", () => {
+    const config = renderCaddyConfig(STATE, [DOKKR]);
+    const https = config.apps.http.servers.orbit_https;
+    expect(https.routes[0]).toEqual({
+      match: [{ host: ["dokkr.example.com"] }],
+      handle: [
+        expect.objectContaining({ handler: "encode" }),
+        { handler: "reverse_proxy", upstreams: [{ dial: "127.0.0.1:3009" }] },
+      ],
+      terminal: true,
+    });
+    expect(https.routes).toHaveLength(STATE.routes.length + 1);
+    expect(
+      config.apps.http.servers.orbit_http.routes[0]?.match[0]?.host,
+    ).toContain("dokkr.example.com");
+  });
+
+  it("serves a local site on a server with no apps", () => {
+    const config = renderCaddyConfig(
+      { routes: [], apps: {}, startCommands: {} },
+      [DOKKR],
+    );
+    expect(config.apps.http.servers.orbit_https.routes).toHaveLength(1);
+    expect(config.apps.http.servers.orbit_http.routes).toHaveLength(1);
+  });
+
+  it("refuses an app route that takes a local site's domain", () => {
+    expect(() =>
+      renderCaddyConfig(
+        {
+          ...STATE,
+          routes: [{ domain: DOKKR.domain, appSlug: "web", port: 3000 }],
+        },
+        [DOKKR],
+      ),
+    ).toThrow(/routed twice/);
+  });
+
+  it("reads the owner's file and refuses an upstream on another host", async () => {
+    const empty = createHostTestContext();
+    expect(await readLocalSites(empty.ctx)).toEqual([]);
+    const good = createHostTestContext({
+      files: { [LOCAL_SITES_PATH]: JSON.stringify([DOKKR]) },
+    });
+    expect(await readLocalSites(good.ctx)).toEqual([DOKKR]);
+    for (const upstream of ["10.0.0.5:3009", "evil.com:80", "127.0.0.1"]) {
+      const bad = createHostTestContext({
+        files: {
+          [LOCAL_SITES_PATH]: JSON.stringify([{ ...DOKKR, upstream }]),
+        },
+      });
+      await expect(readLocalSites(bad.ctx)).rejects.toThrow(/not valid/);
+    }
+  });
+
+  it("loads Caddy with the local site when the agent starts", async () => {
+    const host = createHostTestContext({
+      files: { [LOCAL_SITES_PATH]: JSON.stringify([DOKKR]) },
+    });
+    await reloadCaddy({ ctx: host.ctx, lock: createLock() });
+    expect(host.lines()).toEqual([
+      `caddy validate --config ${CADDY_NEXT_PATH}`,
+      `caddy reload --config ${CADDY_NEXT_PATH} --address localhost:2019 --force`,
+    ]);
+    expect(host.files.get(CADDY_LAST_GOOD_PATH)).toContain("dokkr.example.com");
   });
 });
 
