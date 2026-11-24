@@ -4,12 +4,18 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, X } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
 import { databaseKindLabel } from "~/features/databases/database-status";
+import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
+import {
+  DOKKR_APP_ID,
+  useDokkrApp,
+} from "~/features/dokkr-host/components/use-dokkr-app";
 import { FocusAppRow } from "~/features/home/components/FocusAppRow";
 import { FocusSection } from "~/features/home/components/FocusSection";
 import { setupDotStatus } from "~/features/home/home";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { buttonVariants } from "~/ui/button-variants";
+import { cn } from "~/ui/class-names";
 import { IconButton } from "~/ui/IconButton";
 import { StatusDot } from "~/ui/StatusDot";
 
@@ -45,6 +51,9 @@ export function ServerFocusCard({
   onClose,
 }: ServerFocusCardProps) {
   const apps = stack.apps.filter((app) => app.server?.id === server.id);
+  const dokkr = useDokkrApp();
+  const dokkrHere = dokkr?.serverId === server.id ? dokkr : null;
+  const appCount = apps.length + (dokkrHere ? 1 : 0);
   const disks = stack.volumes.filter((volume) => volume.serverId === server.id);
   const zones = stack.zones.filter((zone) =>
     zone.serverIds.includes(server.id),
@@ -104,9 +113,7 @@ export function ServerFocusCard({
         </div>
         <div className="flex flex-col gap-0.5">
           <dt className="text-fg-subtle text-xs">Apps</dt>
-          <dd className="text-fg font-mono text-lg tabular-nums">
-            {apps.length}
-          </dd>
+          <dd className="text-fg font-mono text-lg tabular-nums">{appCount}</dd>
           <dd className="text-fg-subtle font-mono text-xs">
             {disks.length > 0
               ? `${disks.length} extra ${disks.length === 1 ? "disk" : "disks"}`
@@ -115,9 +122,19 @@ export function ServerFocusCard({
         </div>
       </dl>
 
-      {apps.length > 0 ? (
+      {appCount > 0 ? (
         <FocusSection title="Apps">
           <ul className="flex flex-col gap-2">
+            {dokkrHere ? (
+              <DokkrAppRow
+                dokkr={dokkrHere}
+                highlighted={selection.app === DOKKR_APP_ID}
+                className={cn(
+                  "rounded-control border-line border p-3",
+                  selection.app === DOKKR_APP_ID && "border-ion/45 bg-ion/5",
+                )}
+              />
+            ) : null}
             {apps.map((app) => (
               <FocusAppRow
                 key={app.id}

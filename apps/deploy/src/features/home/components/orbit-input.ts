@@ -20,7 +20,30 @@ export function moonState(app: {
   return "idle";
 }
 
-export function orbitInputOf(stack: StackOverview): OrbitInput {
+// Dokkr itself joins its server as a live moon. It serves its own domain, so it counts as online.
+export function orbitInputOf(
+  stack: StackOverview,
+  dokkr: {
+    id: string;
+    serverId: string | null;
+    memoryBytes: number;
+  } | null = null,
+): OrbitInput {
+  const dokkrMoon =
+    dokkr?.serverId != null
+      ? [
+          {
+            id: dokkr.id,
+            name: "Dokkr",
+            serverId: dokkr.serverId,
+            cpuPercent: null,
+            memoryBytes: dokkr.memoryBytes,
+            memoryLimitBytes: null,
+            state: "live" as const,
+            online: true,
+          },
+        ]
+      : [];
   return {
     servers: stack.servers.map((server) => ({
       id: server.id,
@@ -31,16 +54,19 @@ export function orbitInputOf(stack: StackOverview): OrbitInput {
       networks: server.networks,
       sharedPostgres: server.sharedPostgres !== null,
     })),
-    apps: stack.apps.map((app) => ({
-      id: app.id,
-      name: app.name,
-      serverId: app.server?.id ?? null,
-      cpuPercent: app.live?.cpuPercent ?? null,
-      memoryBytes: app.live?.memoryBytes ?? null,
-      memoryLimitBytes: app.live?.memoryLimitBytes ?? null,
-      state: moonState(app),
-      online: app.domains.some((domain) => domain.status === "active"),
-    })),
+    apps: [
+      ...dokkrMoon,
+      ...stack.apps.map((app) => ({
+        id: app.id,
+        name: app.name,
+        serverId: app.server?.id ?? null,
+        cpuPercent: app.live?.cpuPercent ?? null,
+        memoryBytes: app.live?.memoryBytes ?? null,
+        memoryLimitBytes: app.live?.memoryLimitBytes ?? null,
+        state: moonState(app),
+        online: app.domains.some((domain) => domain.status === "active"),
+      })),
+    ],
     databases: stack.databases.map((database) => ({
       id: database.id,
       name: database.name,

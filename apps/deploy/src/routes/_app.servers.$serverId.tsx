@@ -18,6 +18,7 @@ export const Route = createFileRoute("/_app/servers/$serverId")({
       queryClient.ensureQueryData(
         trpc.apps.serverSummary.queryOptions({ serverId: id }),
       ),
+      queryClient.ensureQueryData(trpc.dokkrHost.app.queryOptions()),
       ...(["cpu", "network"] as const).map((type) =>
         queryClient.ensureQueryData(
           trpc.servers.metrics.queryOptions({

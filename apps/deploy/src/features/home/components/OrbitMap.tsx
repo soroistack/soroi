@@ -2,6 +2,10 @@ import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { OrbitSelection } from "~/features/home/components/orbit-selection";
 import { useMemo } from "react";
 import { appStateLabel } from "~/features/apps/components/app-status";
+import {
+  DOKKR_APP_ID,
+  useDokkrApp,
+} from "~/features/dokkr-host/components/use-dokkr-app";
 import { LaunchPad } from "~/features/home/components/LaunchPad";
 import { orbitInputOf } from "~/features/home/components/orbit-input";
 import { layoutOrbitMap } from "~/features/home/components/orbit-map-layout";
@@ -25,11 +29,17 @@ function plural(count: number, noun: string) {
 // database is a small planet tied to the servers on its private network.
 // Both drawings render on the server; a container query shows the one that fits.
 export function OrbitMap({ stack, selection, onSelect }: OrbitMapProps) {
+  const dokkr = useDokkrApp();
   const { wide, narrow, labels } = useMemo(() => {
-    const input = orbitInputOf(stack);
+    const input = orbitInputOf(
+      stack,
+      dokkr ? { id: DOKKR_APP_ID, ...dokkr } : null,
+    );
     const entries: [string, { label: string; sublabel: string }][] = [];
     for (const server of stack.servers) {
-      const apps = stack.apps.filter((app) => app.server?.id === server.id);
+      const appCount =
+        stack.apps.filter((app) => app.server?.id === server.id).length +
+        (dokkr?.serverId === server.id ? 1 : 0);
       const cpu = server.appServer?.cpuPercent;
       const status =
         SERVER_STATUS_LABELS[server.status] ??
@@ -37,12 +47,18 @@ export function OrbitMap({ stack, selection, onSelect }: OrbitMapProps) {
       entries.push([
         server.id,
         {
-          label: `Server ${server.name}, ${status}, ${plural(apps.length, "app")}${cpu == null ? "" : `, CPU ${Math.round(cpu)}%`}`,
+          label: `Server ${server.name}, ${status}, ${plural(appCount, "app")}${cpu == null ? "" : `, CPU ${Math.round(cpu)}%`}`,
           sublabel:
             cpu == null
               ? server.serverType.name.toUpperCase()
               : `${Math.round(cpu)}% CPU`,
         },
+      ]);
+    }
+    if (dokkr?.serverId) {
+      entries.push([
+        DOKKR_APP_ID,
+        { label: "App Dokkr, running", sublabel: "" },
       ]);
     }
     for (const app of stack.apps) {
@@ -68,7 +84,7 @@ export function OrbitMap({ stack, selection, onSelect }: OrbitMapProps) {
       narrow: layoutOrbitMap(input, "narrow"),
       labels: Object.fromEntries(entries),
     };
-  }, [stack]);
+  }, [stack, dokkr]);
 
   if (wide.planets.length === 0 && wide.databases.length === 0) {
     return <LaunchPad />;

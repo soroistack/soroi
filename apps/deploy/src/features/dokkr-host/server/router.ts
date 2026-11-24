@@ -1,9 +1,9 @@
 import { isPlatformOwner } from "~/features/accounts/server/service";
-import { getDokkrHost } from "~/features/dokkr-host/server/service";
-import { createTRPCRouter, protectedProcedure } from "~/platform/trpc";
+import { getDokkrApp } from "~/features/dokkr-host/server/service";
+import { createTRPCRouter, workspaceProcedure } from "~/platform/trpc";
 
 export const dokkrHostRouter = createTRPCRouter({
-  status: protectedProcedure.query(({ ctx }) =>
-    isPlatformOwner(ctx.user) ? getDokkrHost(ctx.db) : null,
+  app: workspaceProcedure.query(({ ctx }) =>
+    isPlatformOwner(ctx.user) ? getDokkrApp(ctx.db, ctx.workspace.id) : null,
   ),
 });

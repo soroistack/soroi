@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DokkrHostCard } from "~/features/dokkr-host/components/DokkrHostCard";
 import { HomeHero } from "~/features/home/components/HomeHero";
 import { orbitSelectionSchema } from "~/features/home/components/orbit-selection";
 import { RecentDeploys } from "~/features/home/components/RecentDeploys";
@@ -16,7 +15,7 @@ export const Route = createFileRoute("/_app/")({
         context.trpc.apps.stack.queryOptions(),
       ),
       context.queryClient.ensureQueryData(
-        context.trpc.dokkrHost.status.queryOptions(),
+        context.trpc.dokkrHost.app.queryOptions(),
       ),
       context.queryClient.ensureQueryData(
         context.trpc.servers.stockWaits.queryOptions(),
@@ -37,7 +36,6 @@ function RouteComponent() {
       <HomeHero selection={{ focus, app }} />
       <StockWaitList />
       <RecentDeploys />
-      <DokkrHostCard />
     </main>
   );
 }

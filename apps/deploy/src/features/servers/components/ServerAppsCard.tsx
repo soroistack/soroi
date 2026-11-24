@@ -9,6 +9,8 @@ import {
   appStateLabel,
 } from "~/features/apps/components/app-status";
 import { UsageBars } from "~/features/apps/components/UsageBars";
+import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
+import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { InstallCommandPanel } from "~/features/servers/components/InstallCommandPanel";
 import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
 import { formatBytes } from "~/features/servers/format-metrics";
@@ -36,7 +38,10 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
   const { data } = useSuspenseQuery(
     trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
   );
-  if (!data.appServer && data.apps.length === 0) return null;
+  const dokkr = useDokkrApp();
+  const dokkrHere = dokkr?.serverId === server.id ? dokkr : null;
+  const appCount = data.apps.length + (dokkrHere ? 1 : 0);
+  if (!data.appServer && appCount === 0) return null;
 
   const advice = data.appServer
     ? data.advice.map((entry) => adviceView(entry, data.apps))
@@ -54,7 +59,7 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
 
   return (
     <Card
-      title={`Apps on this server (${data.apps.length})`}
+      title={`Apps on this server (${appCount})`}
       description={
         data.appServer && data.totals.samples > 0
           ? `Last 24 h: CPU ${Math.round(data.totals.cpuAvgPercent)}% and memory ${Math.round(data.totals.memoryAvgPercent)}% on average.`
@@ -129,10 +134,16 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
         </p>
       ) : null}
 
-      {data.apps.length === 0 ? (
+      {appCount === 0 ? (
         <p className="text-fg-muted text-sm">No apps here yet.</p>
       ) : (
         <ul className="divide-line flex flex-col divide-y">
+          {dokkrHere ? (
+            <DokkrAppRow
+              dokkr={dokkrHere}
+              className="py-3 first:pt-0 last:pb-0"
+            />
+          ) : null}
           {data.apps.map((app) => {
             const average =
               data.appServer && "average" in app ? app.average : null;

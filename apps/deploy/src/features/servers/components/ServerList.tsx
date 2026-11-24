@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
+import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { AddOwnServerDialog } from "~/features/servers/components/AddOwnServerDialog";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
 import { StockWaitList } from "~/features/servers/components/StockWaitList";
@@ -108,9 +109,12 @@ export function ServerList() {
   const trpc = useTRPC();
   const { data: list } = useSuspenseQuery(trpc.servers.list.queryOptions());
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
+  const dokkr = useDokkrApp();
   const servers = list.map((server) => ({
     ...server,
-    appCount: apps.filter((app) => app.server?.id === server.id).length,
+    appCount:
+      apps.filter((app) => app.server?.id === server.id).length +
+      (dokkr?.serverId === server.id ? 1 : 0),
   }));
   const launch = (
     <Link to="/servers/new" className={buttonVariants({ variant: "primary" })}>
