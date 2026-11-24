@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useViewer } from "~/features/accounts/use-viewer";
 import { ChecksList } from "~/features/checks/components/ChecksList";
+import { mrNoun } from "~/features/linked/linked";
 import { CommentForm } from "~/features/merge-requests/components/CommentForm";
 import { CommentItem } from "~/features/merge-requests/components/CommentItem";
 import { MergeBox } from "~/features/merge-requests/components/MergeBox";
@@ -40,7 +41,7 @@ export function MrConversation({
           <span className="text-fg font-medium">
             {mr.author || "A deleted user"}
           </span>
-          opened this merge request
+          opened this {mrNoun(mr.external?.provider ?? null)}
         </div>
         <div className="px-4 py-4 sm:px-5">
           {mr.description ? (
@@ -54,7 +55,10 @@ export function MrConversation({
         <CommentItem
           key={c.id}
           comment={c}
-          canDelete={repo.role === "admin" || c.author === viewer?.username}
+          canDelete={
+            !mr.external &&
+            (repo.role === "admin" || c.author === viewer?.username)
+          }
           onDelete={() => remove.mutate({ ...target, id: c.id })}
           location={c.path ? `${c.path}:${c.line}` : undefined}
           onLocation={() =>

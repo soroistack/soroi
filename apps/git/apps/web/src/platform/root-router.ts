@@ -2,6 +2,7 @@ import { accessTokensRouter } from "~/features/access-tokens/server/router";
 import { accountsRouter } from "~/features/accounts/server/router";
 import { browseRouter } from "~/features/browse/server/router";
 import { integrationsRouter } from "~/features/integrations/server/router";
+import { linkedRouter } from "~/features/linked/server/router";
 import { mergeRequestsRouter } from "~/features/merge-requests/server/router";
 import { mirrorsRouter } from "~/features/mirrors/server/router";
 import {
@@ -20,6 +21,7 @@ export const appRouter = createTRPCRouter({
   accounts: accountsRouter,
   browse: browseRouter,
   integrations: integrationsRouter,
+  linked: linkedRouter,
   mergeRequests: mergeRequestsRouter,
   mirrors: mirrorsRouter,
   pipelines: pipelinesRouter,

@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { linkRepo } from "~/features/linked/server/link";
 import {
   importRepo,
   stopMirroring,
@@ -23,6 +24,8 @@ export const mirrorsRouter = createTRPCRouter({
         token: z.string().default(""),
         integrationId: z.number().int().default(0),
         mirror: z.boolean().default(false),
+        // Link instead of copying: the code stays on GitHub or GitLab.
+        link: z.boolean().default(false),
         namespace: z.string().optional(),
         name: z.string().default(""),
         description: z.string().default(""),
@@ -30,7 +33,9 @@ export const mirrorsRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const res = await importRepo(ctx.viewer, input);
+      const res = input.link
+        ? await linkRepo(ctx.viewer, input)
+        : await importRepo(ctx.viewer, input);
       if (!res.ok) throw failure(res);
       return { url: `/${res.repo.namespace}/${res.repo.name}` };
     }),

@@ -1,6 +1,7 @@
 import type { RepoHeader as RepoHeaderData } from "~/features/browse/browse";
 import { CloneBox } from "~/features/browse/components/CloneBox";
 import { repoBase } from "~/features/browse/urls";
+import { LinkedNote } from "~/features/linked/components/LinkedNote";
 import { MirrorNote } from "~/features/mirrors/components/MirrorNote";
 import { VisibilityBadge } from "~/features/repos/components/VisibilityBadge";
 import { Link } from "~/ui/Link";
@@ -26,6 +27,7 @@ export function RepoHeader({ repo }: { repo: RepoHeaderData }) {
           <p className="text-fg-muted max-w-prose">{repo.description}</p>
         )}
         <MirrorNote repo={repo} />
+        <LinkedNote repo={repo} />
       </div>
       <CloneBox repo={repo} />
     </div>

@@ -40,7 +40,7 @@ export const serverEnvSchema = z.object({
     .string()
     .default("600")
     .transform((value) => Number(value) || 600),
-  // Where GitHub API calls go. Imports through a GitHub account still only go to github.com.
+  // Where GitHub API calls go. Git stays on github.com, or on this URL's host when it is set.
   PLAINGIT_GITHUB_API_URL: z
     .string()
     .default("")

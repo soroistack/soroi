@@ -1,7 +1,6 @@
 import type { RepoHeader } from "~/features/browse/browse";
 import type { MrPageData } from "~/features/merge-requests/merge-requests";
 import { useMutation } from "@tanstack/react-query";
-import { useViewer } from "~/features/accounts/use-viewer";
 import { useMrRefresh } from "~/features/merge-requests/use-mr-refresh";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
@@ -15,11 +14,10 @@ export function ApprovalBar({
   repo: RepoHeader;
   data: MrPageData;
 }) {
-  const viewer = useViewer();
   const trpc = useTRPC();
   const refresh = useMrRefresh();
   const { mergeRequest: mr, approvals, canApprove } = data;
-  const mine = approvals.some((a) => a.username === viewer?.username);
+  const mine = data.approvedByViewer;
   const toggle = useMutation(
     trpc.mergeRequests.approve.mutationOptions({ onSuccess: refresh }),
   );

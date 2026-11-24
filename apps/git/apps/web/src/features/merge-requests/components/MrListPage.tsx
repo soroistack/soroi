@@ -1,6 +1,7 @@
 import type { MrFilter } from "~/features/merge-requests/merge-requests";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRepoHeader } from "~/features/browse/use-repo-header";
+import { mrNoun } from "~/features/linked/linked";
 import { MrRow } from "~/features/merge-requests/components/MrRow";
 import { mrsUrl, newMrUrl } from "~/features/merge-requests/urls";
 import { useTRPC } from "~/platform/trpc-client";
@@ -32,6 +33,7 @@ export function MrListPage({
   );
   const canCreate =
     repo.role !== "read" && !repo.isMirror && repo.branches.length > 1;
+  const noun = mrNoun(repo.linked?.provider ?? null);
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -57,22 +59,18 @@ export function MrListPage({
             href={newMrUrl(repo)}
             className={`${buttonClasses("primary", "sm")} ml-auto`}
           >
-            New merge request
+            New {noun}
           </Link>
         )}
       </div>
       {data.mergeRequests.length === 0 ? (
         <EmptyState
-          title={
-            state === "open"
-              ? "No open merge requests"
-              : "No merge requests here"
-          }
+          title={state === "open" ? `No open ${noun}s` : `No ${noun}s here`}
           icon="merge"
         >
           {state === "open" &&
             canCreate &&
-            "Push a branch, then open a merge request to review it before it lands."}
+            `Push a branch, then open a ${noun} to review it before it lands.`}
         </EmptyState>
       ) : (
         <ul className={`${panel} divide-line divide-y overflow-hidden`}>

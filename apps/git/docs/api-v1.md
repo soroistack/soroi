@@ -6,6 +6,8 @@ The `pgit` CLI and the MCP server use this API. Send an access token from Settin
 
 `GET /api/v1/user` returns `{ "username": "kaarel", "isAdmin": true }`.
 
+`GET /api/v1/user/integrations` lists your connected GitHub and GitLab accounts: `[{ "id": 3, "provider": "github", "baseUrl": "https://github.com", "login": "octo", "createdAt": 1795430000 }]`. `POST /api/v1/user/integrations` with `{ "provider": "gitlab", "baseUrl": "https://gitlab.example.com", "token": "glpat-..." }` connects one, like Settings, Integrations: the provider checks the token first, and connecting the same server again replaces it. `baseUrl` is only for GitLab and defaults to gitlab.com. Tokens are never sent back.
+
 `POST /api/v1/user/keys` with `{ "name": "laptop", "publicKey": "ssh-ed25519 AAAA... you@laptop" }` adds an SSH key for git over SSH. It returns `{ "id", "name", "fingerprint", "keyType", "createdAt" }`. A key that is not valid gives `400`, a key that another account uses gives `409`. `name` defaults to the key comment.
 
 ## Repositories
@@ -20,12 +22,16 @@ A repo object:
 }
 ```
 
+A linked repo also has `"linked": { "provider": "github", "path": "acme/shop", "webUrl": "https://github.com/acme/shop" }`.
+
 - `GET /api/v1/repos` lists the repos you own or work on.
 - `POST /api/v1/repos` with `{ "namespace": "sunly", "name": "api", "description": "", "isPrivate": true }` creates one. `namespace` is optional and defaults to you. `isPrivate` defaults to `true`. Returns the repo.
 - `GET /api/v1/repos/{ns}/{name}` returns one repo.
 - `GET /api/v1/repos/{ns}/{name}/contents/{path}?ref=main` returns the file as `text/plain`. `ref` defaults to the default branch.
 - `PUT /api/v1/repos/{ns}/{name}/collaborators` with `{ "username": "mari", "role": "write" }` adds a collaborator or changes their role. `role` is `read` (clone), `write` (push, merge) or `admin` (settings). Repo admins only.
 - `POST /api/v1/repos/import` with `{ "url": "https://github.com/owner/repo.git", "token": "", "mirror": false, "namespace": "sunly", "name": "repo", "description": "", "isPrivate": true }` makes a repo with every branch and tag of the source and returns the repo. Only `https` URLs work. `name` defaults to the last part of the URL, `token` is for a private source and is sent as a header, never stored in the repo's git config. A failed fetch gives `400` and leaves no repo. With `mirror`, the repo fetches from the source every `--mirror-interval`, refuses pushes, and sends push webhooks for new commits, but starts no pipelines. `integrationId` uses the token of a connected GitHub or GitLab account instead; the URL must be on that account's host.
+- `POST /api/v1/repos/import` with `{ "url": "https://github.com/acme/shop.git", "integrationId": 3, "link": true, "name": "shop" }` links the repo instead of copying it: the code stays on GitHub or GitLab. PlainGit looks the repo up with that account, copies every branch and tag, fetches again before git reads when its copy is older than 15 seconds, and forwards every push to the original before it takes it. The integration must be your own (else `404`) and the URL on its host (else `400`).
+- `POST /api/v1/repos/{ns}/{name}/sync` fetches a mirror or a linked repo from its source now and returns `{ "changed": 2 }`, the number of changed refs. It needs write access.
 
 ## Merge requests
 
@@ -49,6 +55,10 @@ A merge request object:
 - `POST /api/v1/repos/{ns}/{name}/merge_requests/{number}/merge` with `{ "deleteSource": true, "squash": false }` merges it. With `squash`, all commits become one commit on the target branch instead of a merge commit.
 - `POST /api/v1/repos/{ns}/{name}/merge_requests/{number}/comments` with `{ "body": "..." }` adds a comment.
 - `PATCH /api/v1/repos/{ns}/{name}/merge_requests/{number}` with any of `{ "title", "description", "state": "closed" }` edits, closes or reopens (`"state": "open"`) it and returns it. The author and users with write access can do this. A merged merge request cannot change state, and reopening gives `409` when another open merge request has the same branches.
+
+### Linked repos
+
+The merge requests of a linked repo are the original's pull requests (GitHub) or merge requests (GitLab). The same endpoints and MCP tools work on them, with the same JSON plus `"external": { "provider": "github", "number": 12, "url": "https://github.com/acme/shop/pull/12" }`. `number` is the provider's number, `author` and `mergedBy` are provider usernames, and `mergeable` can also be `blocked` (the provider requires a review, a passing pipeline or the like) or `checking` (the provider has not worked it out yet). Each call goes to the provider with your own connected account for that server, or else the account that linked the repo, so the provider's permissions apply on top of PlainGit's. A refusal comes back with the provider's words, like `409 {"error": "GitHub: Pull Request is not mergeable"}`. Line comments (`path`) come back from GET but cannot be posted, and no merge_request webhooks are sent for them; the provider sends its own.
 
 ## Webhooks
 

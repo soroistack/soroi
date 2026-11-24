@@ -1,6 +1,7 @@
 import type { RepoHeader } from "~/features/browse/browse";
 import type { MrSummary } from "~/features/merge-requests/merge-requests";
 import { StatusIcon } from "~/features/checks/components/StatusIcon";
+import { externalLabel } from "~/features/linked/linked";
 import { MrStateBadge } from "~/features/merge-requests/components/MrStateBadge";
 import { mrUrl } from "~/features/merge-requests/urls";
 import { Link } from "~/ui/Link";
@@ -28,8 +29,10 @@ export function MrRow({
             <StatusIcon state={status} className="size-3.5" />
           </p>
           <p className="text-fg-muted mt-0.5 truncate text-xs">
-            <span className="font-mono">!{mr.number}</span> by{" "}
-            {mr.author || "a deleted user"} ·{" "}
+            <span className="font-mono">
+              {mr.external ? externalLabel(mr.external) : `!${mr.number}`}
+            </span>{" "}
+            by {mr.author || "a deleted user"} ·{" "}
             <span className="font-mono">{mr.sourceBranch}</span> into{" "}
             <span className="font-mono">{mr.targetBranch}</span>
           </p>

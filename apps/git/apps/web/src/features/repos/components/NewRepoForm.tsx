@@ -1,4 +1,5 @@
 import type { RemoteRepo } from "~/features/integrations/integrations";
+import type { ImportModeValue } from "~/features/linked/components/ImportMode";
 import { useState } from "react";
 import {
   useMutation,
@@ -7,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { ImportSource } from "~/features/integrations/components/ImportSource";
+import { ImportMode } from "~/features/linked/components/ImportMode";
 import { forgetRepos } from "~/features/palette/store";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
@@ -27,6 +29,7 @@ export function NewRepoForm({ workspace }: { workspace?: string }) {
   const queryClient = useQueryClient();
   const [importing, setImporting] = useState(false);
   const [remote, setRemote] = useState<RemoteRepo | null>(null);
+  const [mode, setMode] = useState<ImportModeValue>("copy");
   const { data: namespaces } = useSuspenseQuery(
     trpc.repos.namespaces.queryOptions(),
   );
@@ -46,6 +49,9 @@ export function NewRepoForm({ workspace }: { workspace?: string }) {
   );
   const busy = create.isPending || imported.isPending;
   const error = (importing ? imported.error : create.error)?.message ?? "";
+  // A repository picked from a connected account can be linked. Other URLs can only be copied or mirrored.
+  const picked = importing && remote ? remote : null;
+  const linking = picked !== null && mode === "link";
 
   return (
     <div className="mx-auto max-w-xl">
@@ -85,27 +91,36 @@ export function NewRepoForm({ workspace }: { workspace?: string }) {
             url: formText(form, "url"),
             token: formText(form, "token"),
             integrationId: Number(formText(form, "integrationId") || 0),
-            mirror: form.get("mirror") === "on",
+            mirror: picked ? mode === "mirror" : form.get("mirror") === "on",
+            link: linking,
           });
         }}
       >
         {importing && (
           <div className={`${panel} space-y-4 p-4 sm:p-5`}>
             <ImportSource integrations={integrations} onPick={setRemote} />
-            <label className="flex cursor-pointer items-start gap-3 text-sm">
-              <input
-                type="checkbox"
-                name="mirror"
-                className="accent-accent mt-0.5 size-4 cursor-pointer"
+            {picked ? (
+              <ImportMode
+                provider={picked.provider}
+                value={mode}
+                onChange={setMode}
               />
-              <span>
-                <span className="block font-medium">Keep it as a mirror</span>
-                <span className="text-fg-muted block text-xs">
-                  Fetch new commits from the source on a timer. A mirror refuses
-                  pushes.
+            ) : (
+              <label className="flex cursor-pointer items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  name="mirror"
+                  className="accent-accent mt-0.5 size-4 cursor-pointer"
+                />
+                <span>
+                  <span className="block font-medium">Keep it as a mirror</span>
+                  <span className="text-fg-muted block text-xs">
+                    Fetch new commits from the source on a timer. A mirror
+                    refuses pushes.
+                  </span>
                 </span>
-              </span>
-            </label>
+              </label>
+            )}
           </div>
         )}
         <div className="flex items-end gap-2">
@@ -186,11 +201,15 @@ export function NewRepoForm({ workspace }: { workspace?: string }) {
         </fieldset>
         <FormError message={error} />
         <Button variant="primary" disabled={busy}>
-          {importing
+          {linking
             ? imported.isPending
-              ? "Importing"
-              : "Import repository"
-            : "Create repository"}
+              ? "Linking"
+              : "Link repository"
+            : importing
+              ? imported.isPending
+                ? "Importing"
+                : "Import repository"
+              : "Create repository"}
         </Button>
       </form>
     </div>

@@ -1,6 +1,8 @@
 import type { RepoHeader } from "~/features/browse/browse";
 import type { MrSummary } from "~/features/merge-requests/merge-requests";
 import { commitUrl, shortSha } from "~/features/browse/urls";
+import { providerName } from "~/features/integrations/integrations";
+import { externalLabel } from "~/features/linked/linked";
 import { BranchLabel } from "~/features/merge-requests/components/BranchLabel";
 import { MrStateBadge } from "~/features/merge-requests/components/MrStateBadge";
 import { Link } from "~/ui/Link";
@@ -13,7 +15,7 @@ export function MrHeader({ repo, mr }: { repo: RepoHeader; mr: MrSummary }) {
       <h2 className="font-display text-xl font-medium tracking-tight break-words sm:text-2xl">
         {mr.title}{" "}
         <span className="text-fg-subtle font-sans font-normal">
-          !{mr.number}
+          {mr.external ? externalLabel(mr.external) : `!${mr.number}`}
         </span>
       </h2>
       <div className="text-fg-muted flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
@@ -40,6 +42,16 @@ export function MrHeader({ repo, mr }: { repo: RepoHeader; mr: MrSummary }) {
         <span className="text-fg-subtle">
           · opened <RelativeTime unix={mr.createdAt} />
         </span>
+        {mr.external && (
+          <a
+            href={mr.external.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="rounded-chip text-accent hover:underline"
+          >
+            Open on {providerName(mr.external.provider)}
+          </a>
+        )}
         {mr.state === "merged" && mr.mergeSha && (
           <span className="text-fg-subtle">
             · merge commit{" "}

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { user } from "~/features/accounts/server/auth-schema";
+import { integrations } from "~/features/integrations/server/schema";
 import { primaryKey, table, uniqueIndex } from "~/platform/table";
 
 // A namespace owns repos. Each user has one personal namespace; a workspace is a namespace without a login.
@@ -62,6 +63,24 @@ export const repos = table(
     mirrorToken: t.text().default("").notNull(),
     mirrorSyncedAt: t.timestamp(),
     mirrorError: t.text().default("").notNull(),
+    // A linked repo keeps its code in an original on GitHub or GitLab. PlainGit fetches from it and
+    // forwards pushes to it. linkProvider is empty for a repo that is not linked. The token stays in
+    // the integration.
+    linkIntegrationId: t
+      .integer()
+      .references(() => integrations.id, { onDelete: "set null" }),
+    linkProvider: t
+      .text({ enum: ["", "github", "gitlab"] })
+      .default("")
+      .notNull(),
+    // owner/name on GitHub, path_with_namespace on GitLab.
+    linkPath: t.text().default("").notNull(),
+    // GitLab's project id. It stays the same when the project moves.
+    linkProjectId: t.integer().default(0).notNull(),
+    linkUrl: t.text().default("").notNull(),
+    linkWebUrl: t.text().default("").notNull(),
+    linkSyncedAt: t.timestamp(),
+    linkError: t.text().default("").notNull(),
     // Merge request numbers count per repo and are never reused.
     nextMrNumber: t.integer().default(1).notNull(),
   }),

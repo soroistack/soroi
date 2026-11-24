@@ -6,6 +6,7 @@ pub mod http;
 pub mod internal_api;
 pub mod proxy;
 pub mod push;
+pub mod push_through;
 pub mod refs;
 pub mod smart_http;
 pub mod ssh;

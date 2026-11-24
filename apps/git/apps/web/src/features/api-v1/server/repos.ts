@@ -9,7 +9,14 @@ import {
 } from "~/features/api-v1/server/http";
 import { rawBlob } from "~/features/browse/server/blob";
 import { resolveRefPath } from "~/features/browse/server/refs";
-import { importRepo } from "~/features/mirrors/server/service";
+import {
+  connect,
+  listIntegrations,
+} from "~/features/integrations/server/service";
+import { linkRepo } from "~/features/linked/server/link";
+import { syncLinked } from "~/features/linked/server/sync";
+import { importRepo, syncMirror } from "~/features/mirrors/server/service";
+import { roleAtLeast } from "~/features/repos/repos";
 import { cloneUrls, webUrl } from "~/features/repos/server/clone-urls";
 import {
   createRepo,
@@ -31,6 +38,13 @@ async function repoJson(repo: Repo) {
     webUrl: webUrl(repo.namespace, repo.name),
     cloneHttp: urls.http,
     cloneSsh: urls.ssh,
+    linked: repo.linkProvider
+      ? {
+          provider: repo.linkProvider,
+          path: repo.linkPath,
+          webUrl: repo.linkWebUrl,
+        }
+      : undefined,
   };
 }
 
@@ -58,6 +72,19 @@ export async function postImport(request: Request, viewer: Viewer) {
   const body = await jsonBody(request);
   if (!body) return apiError(400, "Expected a JSON body");
   const integrationId = body.integrationId;
+  if (body.link === true) {
+    const linked = await linkRepo(viewer, {
+      url: stringField(body, "url") ?? "",
+      integrationId: typeof integrationId === "number" ? integrationId : 0,
+      name: stringField(body, "name") ?? "",
+      namespace: stringField(body, "namespace"),
+      description: stringField(body, "description"),
+      isPrivate:
+        typeof body.isPrivate === "boolean" ? body.isPrivate : undefined,
+    });
+    if (!linked.ok) return apiError(linked.status, linked.message);
+    return json(200, await repoJson(linked.repo));
+  }
   const res = await importRepo(viewer, {
     url: stringField(body, "url") ?? "",
     token: stringField(body, "token") ?? "",
@@ -118,4 +145,36 @@ export async function putCollaborator(
     stringField(body, "role") ?? "",
   );
   return res.ok ? json(200, { ok: true }) : apiError(res.status, res.message);
+}
+
+// Fetches a mirror or a linked repo from its source now.
+export async function postSync(viewer: Viewer, ns: string, name: string) {
+  const found = await findRepo(viewer, ns, name);
+  if (!found) return notFound();
+  if (!roleAtLeast(found.role, "write"))
+    return apiError(403, "You do not have access");
+  const res = found.repo.linkProvider
+    ? await syncLinked(found.repo, { actor: viewer })
+    : await syncMirror(found.repo);
+  return res.ok
+    ? json(200, { changed: res.changed })
+    : apiError(res.status, res.message);
+}
+
+export async function getIntegrations(viewer: Viewer) {
+  return json(200, await listIntegrations(viewer));
+}
+
+// Connects a GitHub or GitLab account, like Settings, Integrations. The token is never sent back.
+export async function postIntegration(request: Request, viewer: Viewer) {
+  const body = await jsonBody(request);
+  if (!body) return apiError(400, "Expected a JSON body");
+  const res = await connect(viewer, {
+    provider: stringField(body, "provider") ?? "",
+    baseUrl: stringField(body, "baseUrl") ?? "",
+    token: stringField(body, "token") ?? "",
+  });
+  return res.ok
+    ? json(200, res.integration)
+    : apiError(res.status, res.message);
 }

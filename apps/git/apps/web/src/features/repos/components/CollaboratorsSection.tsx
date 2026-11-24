@@ -1,4 +1,5 @@
 import type { RepoHeader } from "~/features/browse/browse";
+import { useId } from "react";
 import {
   useMutation,
   useQueryClient,
@@ -18,6 +19,7 @@ import { TextInput } from "~/ui/TextInput";
 export function CollaboratorsSection({ repo }: { repo: RepoHeader }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const heading = useId();
   const target = { ns: repo.namespace, name: repo.name };
   const { data } = useSuspenseQuery(trpc.repos.settings.queryOptions(target));
   const refresh = () =>
@@ -32,10 +34,15 @@ export function CollaboratorsSection({ repo }: { repo: RepoHeader }) {
   );
 
   return (
-    <section>
+    <section aria-labelledby={heading}>
       <SectionHeader
+        id={heading}
         title="Collaborators"
-        description="Read can clone. Write can push. Admin can change these settings."
+        description={
+          repo.linked
+            ? "PlainGit users. Read can clone. Write can push and merge. Admin can change these settings."
+            : "Read can clone. Write can push. Admin can change these settings."
+        }
       />
       {data.collaborators.length > 0 && (
         <ul className={`${panel} divide-line mb-4 divide-y`}>

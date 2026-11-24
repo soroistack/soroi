@@ -6,9 +6,12 @@ import type {
 import type { Failure } from "~/features/repos/server/service";
 import { and, asc, eq } from "drizzle-orm";
 import { providerName } from "~/features/integrations/integrations";
+import {
+  apiBase,
+  onAccountHost,
+} from "~/features/integrations/server/provider-api";
 import { integrations } from "~/features/integrations/server/schema";
 import { db } from "~/platform/db";
-import { env } from "~/platform/env";
 import { outboundFetch } from "~/platform/outbound-fetch";
 
 // An integration is a user's GitHub or GitLab account, connected with a personal access token.
@@ -25,10 +28,6 @@ interface Account {
   baseUrl: string;
   token: string;
 }
-
-// GitHub API calls go to --github-api-url when it is set. Imports still go to github.com only.
-const apiBase = (a: Account) =>
-  a.provider === "github" ? env.PLAINGIT_GITHUB_API_URL : `${a.baseUrl}/api/v4`;
 
 function cleanBase(provider: Provider, raw: string) {
   if (provider === "github") return "https://github.com";
@@ -128,7 +127,7 @@ export async function listIntegrations(viewer: Viewer) {
 }
 
 // Another user's integration looks missing.
-async function own(viewer: Viewer, id: number) {
+export async function own(viewer: Viewer, id: number) {
   const [row] = await db
     .select()
     .from(integrations)
@@ -178,6 +177,7 @@ export async function remoteRepos(viewer: Viewer, id: number, query: string) {
       for (const r of res.data)
         if (!q || r.full_name.toLowerCase().includes(q))
           out.push({
+            provider: "github",
             fullName: r.full_name,
             description: r.description ?? "",
             cloneUrl: r.clone_url,
@@ -196,6 +196,7 @@ export async function remoteRepos(viewer: Viewer, id: number, query: string) {
   if (!res.ok) return res;
   for (const r of res.data)
     out.push({
+      provider: "gitlab",
       fullName: r.path_with_namespace,
       description: r.description ?? "",
       cloneUrl: r.http_url_to_repo,
@@ -215,16 +216,31 @@ export async function integrationToken(
 ) {
   const row = await own(viewer, id);
   if (!row) return fail(404, "Not found");
-  let host = "";
-  try {
-    host = new URL(rawUrl.trim()).host;
-  } catch {
-    host = "";
-  }
-  if (host === "" || host !== new URL(row.baseUrl).host)
+  if (!onAccountHost(row, rawUrl))
     return fail(
       400,
       "That repository is not on the connected account's server",
     );
   return { ok: true as const, token: row.token };
+}
+
+export type IntegrationRow = typeof integrations.$inferSelect;
+
+// Loads an integration with its token, without an owner check. Only a linked repo's own link uses it.
+export async function integrationById(id: number) {
+  const [row] = await db
+    .select()
+    .from(integrations)
+    .where(eq(integrations.id, id))
+    .limit(1);
+  return row ?? null;
+}
+
+// The user's integrations with their tokens, for server-side calls on the user's behalf.
+export async function integrationsOf(userId: string) {
+  return db
+    .select()
+    .from(integrations)
+    .where(eq(integrations.userId, userId))
+    .orderBy(asc(integrations.id));
 }

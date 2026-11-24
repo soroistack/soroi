@@ -26,10 +26,13 @@ import {
 } from "~/features/api-v1/server/pipelines";
 import {
   contents,
+  getIntegrations,
   getRepo,
   listRepos,
   postImport,
+  postIntegration,
   postRepo,
+  postSync,
   putCollaborator,
 } from "~/features/api-v1/server/repos";
 import { runnerProtocol } from "~/features/api-v1/server/runner-protocol";
@@ -97,6 +100,18 @@ const routes: Route[] = [
   },
   {
     method: "GET",
+    pattern: ["user", "integrations"],
+    login: true,
+    run: ({ viewer }) => getIntegrations(needViewer(viewer)),
+  },
+  {
+    method: "POST",
+    pattern: ["user", "integrations"],
+    login: true,
+    run: ({ request, viewer }) => postIntegration(request, needViewer(viewer)),
+  },
+  {
+    method: "GET",
     pattern: ["repos"],
     login: true,
     run: ({ viewer }) => listRepos(needViewer(viewer)),
@@ -126,6 +141,13 @@ const routes: Route[] = [
     login: false,
     run: ({ request, viewer, params: [ns = "", name = ""], rest }) =>
       contents(request, viewer, ns, name, rest),
+  },
+  {
+    method: "POST",
+    pattern: ["repos", ":ns", ":name", "sync"],
+    login: true,
+    run: ({ viewer, params: [ns = "", name = ""] }) =>
+      postSync(needViewer(viewer), ns, name),
   },
   {
     method: "PUT",

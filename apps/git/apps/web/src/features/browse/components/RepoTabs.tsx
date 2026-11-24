@@ -39,7 +39,10 @@ export function RepoTabs({
           active: section === "commits",
         },
         {
-          label: "Merge requests",
+          label:
+            repo.linked?.provider === "github"
+              ? "Pull requests"
+              : "Merge requests",
           count: repo.openMrs,
           href: mrsUrl(repo),
           active: section === "merge_requests",

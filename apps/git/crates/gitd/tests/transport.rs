@@ -205,7 +205,12 @@ async fn setup() -> Fixture {
     let fingerprint = String::from_utf8_lossy(&listed.stdout).split_whitespace().nth(1).unwrap().to_string();
 
     let fake = Arc::new(Fake { repos: repos.clone(), alice_key: fingerprint, seen: Mutex::default() });
-    let api = InternalApi { client: http_client(), base: fake_web(fake.clone()).await.into(), secret: SECRET.into() };
+    let api = InternalApi {
+        client: http_client(),
+        base: fake_web(fake.clone()).await.into(),
+        secret: SECRET.into(),
+        push_through: None,
+    };
 
     let http_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let http = format!("http://{}", http_listener.local_addr().unwrap());

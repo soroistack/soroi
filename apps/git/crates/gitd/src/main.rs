@@ -127,6 +127,7 @@ fn main() {
             ["user", "create", ..] => cli("user create", USER_FLAGS, &args[2..]).await,
             ["token", "create", ..] => cli("token create", TOKEN_FLAGS, &args[2..]).await,
             ["serve", ..] => serve(&args[1..]).await,
+            ["hook", "pre-receive"] => gitd::push_through::run_hook().await,
             _ => serve(&args).await,
         }
     });
@@ -277,11 +278,13 @@ async fn serve(args: &[String]) -> anyhow::Result<i32> {
     };
     let host_key = ssh::load_host_key(&data)?;
 
+    let push_through = gitd::push_through::install(&data)?;
     let mut child = web::spawn(&source, &data, &env, Stdio::inherit())?;
     let api = internal_api::InternalApi {
         client: internal_api::http_client(),
         base: format!("http://127.0.0.1:{web_port}").into(),
         secret: secret.into(),
+        push_through: Some(Arc::new(push_through)),
     };
     let state = Arc::new(http::HttpState {
         api: api.clone(),

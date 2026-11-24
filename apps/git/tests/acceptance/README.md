@@ -47,7 +47,7 @@ Other knobs:
 
 ## Layout
 
-- `harness/`: starting servers (`server.ts`), HTTP calls (`api.ts`), git and SSH (`git.ts`), the runner protocol (`runner.ts`), `pgit` (`pgit.ts`), the browser (`browser.ts`), and fakes: a webhook receiver (`webhook-sink.ts`), an OIDC provider (`fake-oidc.ts`) and https hosts for GitLab and import sources (`https-fake.ts`).
+- `harness/`: starting servers (`server.ts`), HTTP calls (`api.ts`), git and SSH (`git.ts`), the runner protocol (`runner.ts`), `pgit` (`pgit.ts`), the browser (`browser.ts`), and fakes: a webhook receiver (`webhook-sink.ts`), an OIDC provider (`fake-oidc.ts`), https hosts for GitLab and import sources (`https-fake.ts`), and a GitHub or GitLab for linked repos (`fake-forge.ts`) whose git and pull requests are repos on the server under test.
 - `tests/`: one file per area. Each file starts one server for its tests. Tests in a file run in order and make their own users, so they do not see each other's repositories or jobs.
 
 | File | Covers |
@@ -76,6 +76,9 @@ Other knobs:
 | `browser-workspaces.test.ts` | switcher, new workspace, members, settings, rename, delete only when empty |
 | `browser-settings.test.ts` | SSH keys, access tokens, theme saved to the account, dark mode contrast, runners page usage and project editor, registration token reset, MCP and CLI commands, account |
 | `browser-repo-settings.test.ts` | collaborators, webhooks with test delivery, default branch, visibility, rename, delete, admin only |
+| `linked-repos.test.ts` | link a GitHub repo through a connected account, someone else's account is refused, a fresh read fetches new commits, push through over HTTP and SSH, rejections (non-fast-forward, protected branch) with the original's message and no change, the token never on disk or in logs, pull requests: create, list, view, comment, line comments, close, reopen, squash and merge, delete source, readable provider errors, the viewer's own account acts, PlainGit permissions still apply |
+| `linked-repos-gitlab.test.ts` | link a GitLab repo, push through, a protected branch with GitLab's message, merge requests: create, list, comment, close, reopen, squash merge with source removal, cannot merge |
+| `browser-linked-repos.test.ts` | the Link, Copy once and Mirror choice in the import picker, the linked repo page, a pull request labeled GitHub PR #N: comment, approve, squash merge, GitHub refusing an approval, collaborators on GitHub with invitations, members on GitLab |
 | `browser-integrations.test.ts` | connect GitHub and GitLab against fakes, list and filter their repos, import through GitLab, a token never goes to another host, disconnect |
 
 ## Skipped, and why

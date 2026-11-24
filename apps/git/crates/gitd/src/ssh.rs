@@ -14,7 +14,7 @@ use russh::{Channel, ChannelId, MethodKind, MethodSet};
 use tokio::net::TcpListener;
 
 use crate::internal_api::{AuthorizeRequest, InternalApi, User};
-use crate::{gitcmd, push, refs, smart_http};
+use crate::{gitcmd, push, push_through, refs, smart_http};
 
 const MIRROR_OR_DENIED_FALLBACK: &str = "You do not have access to this repository";
 
@@ -205,6 +205,7 @@ impl Exec {
             key_fingerprint: Some(self.fingerprint.clone()),
             repo: Some(repo_path),
             service: Some(service.clone()),
+            fresh: true,
             ..Default::default()
         };
         let decision = match self.api.authorize(&req).await {
@@ -222,11 +223,19 @@ impl Exec {
             }
         };
 
-        let before = if service == "git-receive-pack" { Some(refs::snapshot(&repo.dir).await) } else { None };
-        let mut cmd = gitcmd::command(&repo.dir, &[&service["git-".len()..], "."]);
+        let receiving = service == "git-receive-pack";
+        let before = if receiving { Some(refs::snapshot(&repo.dir).await) } else { None };
+        let args: Vec<String> = if receiving {
+            push_through::receive_pack_args(&self.api, &repo, &["."])
+        } else {
+            vec!["upload-pack".into(), ".".into()]
+        };
+        let mut cmd = gitcmd::command(&repo.dir, &args.iter().map(String::as_str).collect::<Vec<_>>());
         if let Some(p) = &self.protocol {
             cmd.env("GIT_PROTOCOL", p);
         }
+        let push_id =
+            if receiving { push_through::configure(&mut cmd, &self.api, &repo, self.user.as_ref()) } else { None };
         cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = match cmd.spawn() {
             Ok(child) => child,
@@ -252,7 +261,7 @@ impl Exec {
         let status = child.wait().await;
         input.abort();
         if let Some(before) = before {
-            push::after_push(&self.api, &repo, self.user.as_ref(), &before).await;
+            push::after_push(&self.api, &repo, self.user.as_ref(), &before, push_id.as_deref()).await;
         }
         let code = status.ok().and_then(|s| s.code()).unwrap_or(1) as u32;
         let _ = write_half.exit_status(code).await;

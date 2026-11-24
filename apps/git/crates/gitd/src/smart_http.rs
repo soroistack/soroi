@@ -17,7 +17,7 @@ use tokio_util::io::{ReaderStream, StreamReader};
 
 use crate::http::{Body, text};
 use crate::internal_api::{AuthorizeRequest, InternalApi};
-use crate::{gitcmd, push, refs};
+use crate::{gitcmd, push, push_through, refs};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct GitPath {
@@ -80,6 +80,7 @@ pub async fn serve(req: Request<Incoming>, path: GitPath, api: &InternalApi) -> 
             password: credentials.as_ref().map(|c| c.1.clone()),
             repo: Some(format!("{}/{}", path.namespace, path.repo)),
             service: Some(service.clone()),
+            fresh: path.action == "info/refs",
             ..Default::default()
         })
         .await;
@@ -114,11 +115,18 @@ pub async fn serve(req: Request<Incoming>, path: GitPath, api: &InternalApi) -> 
     }
     let gzip = req.headers().get("content-encoding").and_then(|v| v.to_str().ok()) == Some("gzip");
 
-    let before = if service == "git-receive-pack" { Some(refs::snapshot(&repo.dir).await) } else { None };
-    let mut cmd = gitcmd::command(&repo.dir, &[&service["git-".len()..], "--stateless-rpc", "."]);
+    let receiving = service == "git-receive-pack";
+    let before = if receiving { Some(refs::snapshot(&repo.dir).await) } else { None };
+    let args: Vec<String> = if receiving {
+        push_through::receive_pack_args(api, &repo, &["--stateless-rpc", "."])
+    } else {
+        vec!["upload-pack".into(), "--stateless-rpc".into(), ".".into()]
+    };
+    let mut cmd = gitcmd::command(&repo.dir, &args.iter().map(String::as_str).collect::<Vec<_>>());
     if let Some(p) = &protocol {
         cmd.env("GIT_PROTOCOL", p);
     }
+    let push_id = if receiving { push_through::configure(&mut cmd, api, &repo, decision.user.as_ref()) } else { None };
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = match cmd.spawn() {
         Ok(c) => c,
@@ -158,7 +166,7 @@ pub async fn serve(req: Request<Incoming>, path: GitPath, api: &InternalApi) -> 
             eprintln!("gitd: git {service} failed: {}", errors.trim());
         }
         if let Some(before) = before {
-            push::after_push(&api, &repo, user.as_ref(), &before).await;
+            push::after_push(&api, &repo, user.as_ref(), &before, push_id.as_deref()).await;
         }
         None
     })

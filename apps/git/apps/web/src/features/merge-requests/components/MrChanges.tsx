@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useViewer } from "~/features/accounts/use-viewer";
 import { DiffFileView } from "~/features/browse/components/DiffFileView";
 import { DiffStat } from "~/features/browse/components/DiffStat";
+import { providerName } from "~/features/integrations/integrations";
 import { useMrRefresh } from "~/features/merge-requests/use-mr-refresh";
 import { useTRPC } from "~/platform/trpc-client";
 import { EmptyState } from "~/ui/EmptyState";
@@ -23,16 +24,16 @@ export function MrChanges({
   const remove = useMutation(
     trpc.mergeRequests.deleteComment.mutationOptions(),
   );
-  const { mergeRequest: mr, diff, comments, canComment, headSha } = data;
+  const { mergeRequest: mr, diff, comments, canLineComment, headSha } = data;
   if (!diff || diff.files.length === 0)
     return <EmptyState title="No changes" icon="file" />;
 
   const target = { ns: repo.namespace, name: repo.name, number: mr.number };
   const review: LineReview = {
     comments: comments.filter((c) => c.path),
-    canComment: canComment && mr.state === "open",
+    canComment: canLineComment && mr.state === "open",
     viewer: viewer?.username ?? null,
-    canModerate: repo.role === "admin",
+    canModerate: !mr.external && repo.role === "admin",
     onAdd: async (path, side, line, body) => {
       await add.mutateAsync({ ...target, body, path, side, line });
       await refresh();
@@ -54,6 +55,12 @@ export function MrChanges({
         {review.canComment && (
           <span className="text-fg-subtle">
             Hover a line number and press + to comment
+          </span>
+        )}
+        {mr.external && (
+          <span className="text-fg-subtle">
+            Line comments are read only here. Comment on lines in{" "}
+            {providerName(mr.external.provider)}.
           </span>
         )}
       </DiffStat>

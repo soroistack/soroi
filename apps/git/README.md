@@ -47,14 +47,14 @@ With Docker Compose, `PLAINGIT_DATABASE_URL=postgres://plaingit:plaingit@postgre
 | `--open-signup` | `PLAINGIT_OPEN_SIGNUP=1` | off | Let anyone sign up |
 | `--name` | `PLAINGIT_NAME` | `PlainGit` | Instance name in the title |
 | `--source-url` | `PLAINGIT_SOURCE_URL` | | Git URL of the source. The landing page then shows a Docker setup |
-| `--mirror-interval` | | `10m` | How often mirrors fetch from their source |
+| `--mirror-interval` | | `10m` | How often mirrors and linked repos fetch from their source |
 | `--google-client-id`, `--google-client-secret` | `PLAINGIT_GOOGLE_CLIENT_ID`, `..._SECRET` | off | Turns on Continue with Google |
 | `--proton-client-id`, `--proton-client-secret` | `PLAINGIT_PROTON_CLIENT_ID`, `..._SECRET` | off | Turns on Continue with Proton (through SimpleLogin) |
 | `--oidc-issuer` | `PLAINGIT_OIDC_ISSUER` | off | Your own OIDC provider URL. Turns on its login button |
 | `--oidc-client-id` | `PLAINGIT_OIDC_CLIENT_ID` | | OIDC client ID |
 | `--oidc-client-secret` | `PLAINGIT_OIDC_CLIENT_SECRET` | | OIDC client secret |
 | `--oidc-name` | `PLAINGIT_OIDC_NAME` | `SSO` | Provider name on the login button |
-| `--github-api-url` | `PLAINGIT_GITHUB_API_URL` | `https://api.github.com` | GitHub API address for the GitHub integration |
+| `--github-api-url` | `PLAINGIT_GITHUB_API_URL` | `https://api.github.com` | GitHub API address for the GitHub integration. With another address (GitHub Enterprise), git and web pages are on that address's host |
 | `--pgit-binary` | `PLAINGIT_PGIT_BINARY` | a `pgit` file next to the server | `pgit` binary offered at `/download/pgit` |
 | `--dev-web` | `PLAINGIT_DEV_WEB` | off | Development only: run the web app from this source folder with Vite and hot reload |
 
@@ -142,7 +142,18 @@ Google and Proton follow the sign-up setting: with closed sign-up, only people w
 
 ## GitHub and GitLab
 
-Settings, Integrations connects your GitHub account and any number of GitLab servers with a personal access token. New repository, Import then lists their repositories to pick from, and imports or mirrors the one you pick. You can still import any https Git URL with its own token.
+Settings, Integrations connects your GitHub account and any number of GitLab servers with a personal access token. New repository, Import then lists their repositories to pick from, and links, copies or mirrors the one you pick. You can still import any https Git URL with its own token.
+
+### Linked repositories
+
+A linked repository keeps its code on GitHub or GitLab, for example a client's repository that an agency works on. PlainGit keeps a copy for browsing (files, commits, graph, compare, blame, ⌘K) and passes the work through to the original:
+
+- **Reads.** Before git reads or pushes over HTTP or SSH, a copy older than 15 seconds fetches from the original first. All linked repos also fetch every `--mirror-interval`, and Sync now on the repo page fetches at once.
+- **Pushes.** A push to PlainGit goes to the original first, all refs at once. PlainGit takes the push only when the original did. When the original refuses (a protected branch, someone pushed there in between), the push fails with the original's message and nothing changes in PlainGit.
+- **Merge requests** are the original's pull requests (GitHub) or merge requests (GitLab), shown as "GitHub PR #12" or "GitLab !12" with a link to the original. You can open one from a pushed branch, comment, approve, close, reopen, and merge with a merge commit or squashed, and delete the source branch. Commits and Files changed come from PlainGit's copy. Line comments made on the original show in Files changed, but are read only here.
+- **Collaborators on GitHub** or **Members on GitLab** in the repo's Settings list the original's people by their GitHub or GitLab username, with their role, and let a repo admin add, change and remove them. They are accounts on the provider, separate from PlainGit's own Collaborators.
+
+PlainGit acts on the original with your own connected account for that server when you have one, so the provider shows you and applies your permissions. Otherwise it uses the account of the person who linked the repo; a comment then names you. PlainGit's own permissions still apply first: a read-only collaborator cannot push or merge. Tokens stay on the server. They never reach the browser, the repo's git config, its hooks, logs or URLs, and only go to the account's own host over https.
 
 ## Backup
 

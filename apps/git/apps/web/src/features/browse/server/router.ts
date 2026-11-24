@@ -23,6 +23,8 @@ import {
 } from "~/features/browse/server/tree";
 import { combine } from "~/features/checks/checks";
 import { statusesFor, summaries } from "~/features/checks/server/service";
+import { linkedOpen } from "~/features/linked/server/merge-requests";
+import { linkStatus } from "~/features/linked/server/sync";
 import { countOpen, listMrs } from "~/features/merge-requests/server/service";
 import { mirrorStatus } from "~/features/mirrors/server/service";
 import { roleAtLeast } from "~/features/repos/repos";
@@ -62,13 +64,15 @@ async function resolved(
 
 // Branches with a commit from the last hour and no open merge request, like GitHub's "had recent
 // pushes" banner. The commit date stands in for the push time.
-async function recentBranches(repo: Repo) {
+async function recentBranches(repo: Repo, viewer: Viewer | null) {
   const [list, open, head] = await Promise.all([
     branches(repo.dir),
-    listMrs(repo.id, "open"),
+    repo.linkProvider
+      ? linkedOpen(repo, viewer).then((o) => o.sources)
+      : listMrs(repo.id, "open").then((l) => l.map((m) => m.sourceBranch)),
     defaultBranch(repo.dir),
   ]);
-  const withMr = new Set(open.map((m) => m.sourceBranch));
+  const withMr = new Set(open);
   const cutoff = Date.now() / 1000 - 3600;
   return list
     .filter((b) => b.name !== head && !withMr.has(b.name) && b.date >= cutoff)
@@ -137,7 +141,9 @@ export const browseRouter = createTRPCRouter({
       defaultBranch(repo.dir),
       empty ? [] : branches(repo.dir),
       empty ? [] : tags(repo.dir),
-      countOpen(repo.id),
+      repo.linkProvider
+        ? linkedOpen(repo, ctx.viewer).then((o) => o.count)
+        : countOpen(repo.id),
     ]);
     const urls = cloneUrls(repo.namespace, repo.name);
     return {
@@ -156,6 +162,14 @@ export const browseRouter = createTRPCRouter({
       tags: tagList.map((t) => t.name),
       openMrs,
       mirror: repo.mirrorUrl ? await mirrorStatus(repo.id) : null,
+      linked: repo.linkProvider
+        ? {
+            provider: repo.linkProvider,
+            path: repo.linkPath,
+            webUrl: repo.linkWebUrl,
+            ...(await linkStatus(repo.id)),
+          }
+        : null,
     };
   }),
 
@@ -185,7 +199,9 @@ export const browseRouter = createTRPCRouter({
       lastCommit: last,
       readme,
       commitCount: count,
-      recentBranches: showRecent ? await recentBranches(r.repo) : [],
+      recentBranches: showRecent
+        ? await recentBranches(r.repo, ctx.viewer)
+        : [],
     };
   }),
 

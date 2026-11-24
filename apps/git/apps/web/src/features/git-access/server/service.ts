@@ -4,6 +4,8 @@ import { TOKEN_PREFIX } from "~/features/access-tokens/access-tokens";
 import { userByToken } from "~/features/access-tokens/server/service";
 import { checkPassword, userById } from "~/features/accounts/server/service";
 import { refsChanged } from "~/features/events/server/service";
+import { releasePush } from "~/features/linked/server/push";
+import { freshen } from "~/features/linked/server/sync";
 import { jobByToken } from "~/features/pipelines/server/runners";
 import { repoMessages, roleAtLeast } from "~/features/repos/repos";
 import {
@@ -21,13 +23,16 @@ export const authorizeInput = z.object({
   // "namespace/name". Without it the call only checks who the credentials belong to.
   repo: z.string().optional(),
   service: z.enum(["git-upload-pack", "git-receive-pack"]).optional(),
+  // Set before refs are advertised. A linked repo then fetches from its original when its copy is old.
+  fresh: z.boolean().optional(),
 });
 
 type Decision =
   | {
       allow: true;
       user: { id: string; username: string } | null;
-      repo: { id: number; dir: string } | null;
+      // linked: pushes go to the original first, through gitd's pre-receive hook.
+      repo: { id: number; dir: string; linked: boolean } | null;
     }
   | { allow: false; status: 401 | 403 | 404; message: string };
 
@@ -83,10 +88,12 @@ export async function authorize(
     }
     if (found.repo.mirrorUrl) return deny(403, repoMessages.mirrorPush);
   }
+  const linked = found.repo.linkProvider !== "";
+  if (linked && input.fresh) await freshen(found.repo);
   return {
     allow: true,
     user,
-    repo: { id: found.repo.id, dir: found.repo.dir },
+    repo: { id: found.repo.id, dir: found.repo.dir, linked },
   };
 }
 
@@ -108,12 +115,18 @@ async function authorizeJob(
     repo.namespace.toLowerCase() === namespace.toLowerCase() &&
     repo.name.toLowerCase() === name.toLowerCase();
   if (!repo || !same) return deny(404, "Repository not found");
-  return { allow: true, user: null, repo: { id: repo.id, dir: repo.dir } };
+  return {
+    allow: true,
+    user: null,
+    repo: { id: repo.id, dir: repo.dir, linked: false },
+  };
 }
 
 export const pushedInput = z.object({
   repoId: z.number().int(),
   userId: z.string().nullable().optional(),
+  // Set for a linked repo. It frees the lock that the push took when it went to the original.
+  pushId: z.string().optional(),
   changes: z.array(
     z.object({ ref: z.string(), before: z.string(), after: z.string() }),
   ),
@@ -122,6 +135,7 @@ export const pushedInput = z.object({
 // Runs what follows a push: push time, merge request updates, webhooks and pipelines. gitd waits for
 // the answer before it ends the client's push, so the next request sees the new state.
 export async function pushed(input: z.infer<typeof pushedInput>) {
+  releasePush(input.repoId, input.pushId);
   const repo = await repoById(input.repoId);
   if (!repo) return { ok: false as const };
   if (input.changes.length === 0) return { ok: true as const };

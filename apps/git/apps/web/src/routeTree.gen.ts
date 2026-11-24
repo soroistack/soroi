@@ -36,6 +36,7 @@ import { Route as NsNameTagsRouteImport } from './routes/$ns.$name.tags'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiV1SplatRouteImport } from './routes/api.v1.$'
 import { Route as InternalGitAuthorizeRouteImport } from './routes/internal.git.authorize'
+import { Route as InternalGitForwardRouteImport } from './routes/internal.git.forward'
 import { Route as InternalGitPushedRouteImport } from './routes/internal.git.pushed'
 import { Route as LoginOidcProviderRouteImport } from './routes/login_.oidc.$provider'
 import { Route as NsNameBlameSplatRouteImport } from './routes/$ns.$name.blame.$'
@@ -190,6 +191,11 @@ const InternalGitAuthorizeRoute = InternalGitAuthorizeRouteImport.update({
   path: '/internal/git/authorize',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InternalGitForwardRoute = InternalGitForwardRouteImport.update({
+  id: '/internal/git/forward',
+  path: '/internal/git/forward',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InternalGitPushedRoute = InternalGitPushedRouteImport.update({
   id: '/internal/git/pushed',
   path: '/internal/git/pushed',
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/internal/git/authorize': typeof InternalGitAuthorizeRoute
+  '/internal/git/forward': typeof InternalGitForwardRoute
   '/internal/git/pushed': typeof InternalGitPushedRoute
   '/login/oidc/$provider': typeof LoginOidcProviderRoute
   '/$ns/$name/': typeof NsNameIndexRoute
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/internal/git/authorize': typeof InternalGitAuthorizeRoute
+  '/internal/git/forward': typeof InternalGitForwardRoute
   '/internal/git/pushed': typeof InternalGitPushedRoute
   '/login/oidc/$provider': typeof LoginOidcProviderRoute
   '/$ns/$name': typeof NsNameIndexRoute
@@ -406,6 +414,7 @@ export interface FileRoutesById {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/internal/git/authorize': typeof InternalGitAuthorizeRoute
+  '/internal/git/forward': typeof InternalGitForwardRoute
   '/internal/git/pushed': typeof InternalGitPushedRoute
   '/login_/oidc/$provider': typeof LoginOidcProviderRoute
   '/$ns/$name/': typeof NsNameIndexRoute
@@ -455,6 +464,7 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/api/v1/$'
     | '/internal/git/authorize'
+    | '/internal/git/forward'
     | '/internal/git/pushed'
     | '/login/oidc/$provider'
     | '/$ns/$name/'
@@ -500,6 +510,7 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/api/v1/$'
     | '/internal/git/authorize'
+    | '/internal/git/forward'
     | '/internal/git/pushed'
     | '/login/oidc/$provider'
     | '/$ns/$name'
@@ -547,6 +558,7 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/api/v1/$'
     | '/internal/git/authorize'
+    | '/internal/git/forward'
     | '/internal/git/pushed'
     | '/login_/oidc/$provider'
     | '/$ns/$name/'
@@ -582,6 +594,7 @@ export interface RootRouteChildren {
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
   InternalGitAuthorizeRoute: typeof InternalGitAuthorizeRoute
+  InternalGitForwardRoute: typeof InternalGitForwardRoute
   InternalGitPushedRoute: typeof InternalGitPushedRoute
   LoginOidcProviderRoute: typeof LoginOidcProviderRoute
   NsNameRawSplatRoute: typeof NsNameRawSplatRoute
@@ -777,6 +790,13 @@ declare module '@tanstack/react-router' {
       path: '/internal/git/authorize'
       fullPath: '/internal/git/authorize'
       preLoaderRoute: typeof InternalGitAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/internal/git/forward': {
+      id: '/internal/git/forward'
+      path: '/internal/git/forward'
+      fullPath: '/internal/git/forward'
+      preLoaderRoute: typeof InternalGitForwardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/internal/git/pushed': {
@@ -999,6 +1019,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
   InternalGitAuthorizeRoute: InternalGitAuthorizeRoute,
+  InternalGitForwardRoute: InternalGitForwardRoute,
   InternalGitPushedRoute: InternalGitPushedRoute,
   LoginOidcProviderRoute: LoginOidcProviderRoute,
   NsNameRawSplatRoute: NsNameRawSplatRoute,

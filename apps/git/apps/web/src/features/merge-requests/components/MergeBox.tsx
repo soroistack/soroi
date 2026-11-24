@@ -3,6 +3,7 @@ import type { MrPageData } from "~/features/merge-requests/merge-requests";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { StatusIcon } from "~/features/checks/components/StatusIcon";
+import { mrNoun } from "~/features/linked/linked";
 import { ApprovalBar } from "~/features/merge-requests/components/ApprovalBar";
 import { mergeMessages } from "~/features/merge-requests/merge-requests";
 import { useMrRefresh } from "~/features/merge-requests/use-mr-refresh";
@@ -63,7 +64,7 @@ export function MergeBox({
           <span className="text-fg-muted flex-1">
             {mr.state === "merged"
               ? `Merged${mr.mergedBy ? ` by ${mr.mergedBy}` : ""}.`
-              : "This merge request is closed."}
+              : `This ${mrNoun(mr.external?.provider ?? null)} is closed.`}
           </span>
           {mr.state === "closed" && canEdit && (
             <Button
@@ -113,7 +114,8 @@ export function MergeBox({
         )}
         <div className="min-w-0 flex-1">
           <p className={ok ? "text-fg font-medium" : "text-fg-muted"}>
-            {mergeability && mergeMessages[mergeability.state]}
+            {mergeability &&
+              (mergeability.message || mergeMessages[mergeability.state])}
           </p>
           {mergeability && mergeability.conflicts.length > 0 && (
             <ul className="rounded-control border-danger/25 bg-danger/8 text-danger mt-2.5 space-y-0.5 border px-3 py-2 font-mono text-xs">

@@ -31,7 +31,13 @@ const fail = (status: Failure["status"], message: string): Failure => ({
   message,
 });
 
-function fetchFrom(dir: string, remote: string, token: string) {
+// Copies every branch and tag and drops the ones the remote no longer has. extra adds refspecs.
+export function fetchFrom(
+  dir: string,
+  remote: string,
+  token: string,
+  extra: string[] = [],
+) {
   return git(
     dir,
     [
@@ -43,6 +49,7 @@ function fetchFrom(dir: string, remote: string, token: string) {
       remote,
       "+refs/heads/*:refs/heads/*",
       "+refs/tags/*:refs/tags/*",
+      ...extra,
     ],
     { timeoutMs: fetchTimeoutMs, env: fetchEnv(token) },
   );
@@ -59,7 +66,11 @@ async function branchNames(dir: string) {
 
 // Makes the default branch match the remote's. Without an answer it keeps main, or takes the
 // first branch, like gitd does after a first push.
-async function setHeadFromRemote(dir: string, remote: string, token: string) {
+export async function setHeadFromRemote(
+  dir: string,
+  remote: string,
+  token: string,
+) {
   const res = await git(
     dir,
     ["ls-remote", "--symref", "--end-of-options", remote, "HEAD"],
@@ -82,7 +93,7 @@ async function setHeadFromRemote(dir: string, remote: string, token: string) {
   if (head) await git(dir, ["symbolic-ref", "HEAD", `refs/heads/${head}`]);
 }
 
-async function snapshotRefs(dir: string) {
+export async function snapshotRefs(dir: string) {
   const res = await git(dir, [
     "for-each-ref",
     "--format=%(objectname) %(refname)",
@@ -98,7 +109,10 @@ async function snapshotRefs(dir: string) {
   return refs;
 }
 
-function diffRefs(before: Map<string, string>, after: Map<string, string>) {
+export function diffRefs(
+  before: Map<string, string>,
+  after: Map<string, string>,
+) {
   const changes: RefChange[] = [];
   for (const [ref, sha] of after)
     if (before.get(ref) !== sha)

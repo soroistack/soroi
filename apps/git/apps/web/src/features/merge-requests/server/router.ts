@@ -1,4 +1,6 @@
 import type { Viewer } from "~/features/accounts/accounts";
+import type { Role } from "~/features/repos/repos";
+import type { Repo } from "~/features/repos/server/service";
 import { z } from "zod/v4";
 import { rangeDiff } from "~/features/browse/server/diff";
 import {
@@ -14,6 +16,16 @@ import {
   mergeRequestEvent,
   refsChanged,
 } from "~/features/events/server/service";
+import {
+  linkedApprove,
+  linkedComment,
+  linkedCore,
+  linkedCreate,
+  linkedList,
+  linkedMerge,
+  linkedOpenNumber,
+  linkedUpdate,
+} from "~/features/linked/server/merge-requests";
 import { MR_STATES } from "~/features/merge-requests/merge-requests";
 import {
   addComment,
@@ -50,6 +62,15 @@ async function readable(viewer: Viewer | null, ns: string, name: string) {
   return found;
 }
 
+// A linked repo's merge requests live on GitHub or GitLab, so its actions take another path.
+async function linkedRepo(
+  viewer: Viewer | null,
+  input: z.infer<typeof repoInput>,
+) {
+  const found = await readable(viewer, input.ns, input.name);
+  return found.repo.linkProvider ? found : null;
+}
+
 async function withMr(viewer: Viewer | null, input: z.infer<typeof mrInput>) {
   const found = await readable(viewer, input.ns, input.name);
   const mr = await getMr(found.repo.id, input.number);
@@ -57,15 +78,69 @@ async function withMr(viewer: Viewer | null, input: z.infer<typeof mrInput>) {
   return { ...found, mr };
 }
 
+// The parts of a merge request page that differ between PlainGit's own merge requests and the
+// pull requests of a linked repo.
+async function localCore(
+  repo: Repo,
+  role: Role,
+  viewer: Viewer | null,
+  number: number,
+) {
+  const mr = await getMr(repo.id, number);
+  if (!mr) throw trpcError("NOT_FOUND", "Not found");
+  const [comments, approvals, range] = await Promise.all([
+    listComments(mr.id),
+    listApprovals(mr.id),
+    mrRange(repo.dir, mr),
+  ]);
+  const mergeability =
+    mr.state === "open" ? await checkMerge(repo.dir, mr) : null;
+  const isAuthor = Boolean(viewer && mr.authorId === viewer.id);
+  const canWrite = roleAtLeast(role, "write");
+  return {
+    mergeRequest: { ...mr, external: null },
+    comments,
+    approvals,
+    base: range.base,
+    head: range.head,
+    mergeability: mergeability
+      ? {
+          state: mergeability.state,
+          conflicts: mergeability.conflicts,
+          message: "",
+        }
+      : null,
+    canEdit: canWrite || isAuthor,
+    canMerge: canWrite && !repo.mirrorUrl,
+    canApprove: canWrite && !isAuthor,
+    canComment: Boolean(viewer),
+    canLineComment: Boolean(viewer),
+    approvedByViewer:
+      Boolean(viewer) && approvals.some((a) => a.username === viewer?.username),
+    actingAs: null as { login: string; own: boolean } | null,
+  };
+}
+
 export const mergeRequestsRouter = createTRPCRouter({
   list: publicProcedure
     .input(repoInput.extend({ state: z.enum([...MR_STATES, "all"]) }))
     .query(async ({ ctx, input }) => {
       const { repo } = await readable(ctx.viewer, input.ns, input.name);
-      const [mergeRequests, counts] = await Promise.all([
-        listMrs(repo.id, input.state === "all" ? undefined : input.state),
-        countByState(repo.id),
-      ]);
+      const state = input.state === "all" ? undefined : input.state;
+      let mergeRequests;
+      let counts;
+      if (repo.linkProvider) {
+        const res = await linkedList(repo, ctx.viewer, state);
+        if (!res.ok) throw failure(res);
+        ({ mergeRequests, counts } = res);
+      } else {
+        const [list, byState] = await Promise.all([
+          listMrs(repo.id, state),
+          countByState(repo.id),
+        ]);
+        mergeRequests = list.map((m) => ({ ...m, external: null }));
+        counts = byState;
+      }
       const statuses = await summaries(
         repo.id,
         mergeRequests.map((m) => m.headSha),
@@ -109,7 +184,9 @@ export const mergeRequestsRouter = createTRPCRouter({
         commits.length > 0 && base
           ? await rangeDiff(repo.dir, base, head)
           : null;
-      const existing = await openMrNumber(repo.id, source, target);
+      const existing = repo.linkProvider
+        ? await linkedOpenNumber(repo, ctx.viewer, source, target)
+        : await openMrNumber(repo.id, source, target);
       return { ...empty, commits, diff, existing };
     }),
 
@@ -118,21 +195,20 @@ export const mergeRequestsRouter = createTRPCRouter({
       mrInput.extend({ tab: z.enum(["conversation", "commits", "changes"]) }),
     )
     .query(async ({ ctx, input }) => {
-      const { repo, role, mr } = await withMr(ctx.viewer, input);
-      const [comments, approvals, range] = await Promise.all([
-        listComments(mr.id),
-        listApprovals(mr.id),
-        mrRange(repo.dir, mr),
-      ]);
-      const { base, head } = range;
-      const [checks, commitCount, fileCount, mergeability] = await Promise.all([
+      const { repo, role } = await readable(ctx.viewer, input.ns, input.name);
+      let core;
+      if (repo.linkProvider) {
+        const res = await linkedCore(repo, role, ctx.viewer, input.number);
+        if (!res.ok) throw failure(res);
+        const { ok: _ok, ...rest } = res;
+        core = rest;
+      } else core = await localCore(repo, role, ctx.viewer, input.number);
+      const { base, head } = core;
+      const [checks, commitCount, fileCount] = await Promise.all([
         statusesFor(repo.id, head),
         rangeCount(repo.dir, base, head),
         rangeFileCount(repo.dir, base, head),
-        mr.state === "open" ? checkMerge(repo.dir, mr) : null,
       ]);
-      const isAuthor = Boolean(ctx.viewer && mr.authorId === ctx.viewer.id);
-      const canWrite = roleAtLeast(role, "write");
       let diff: Awaited<ReturnType<typeof rangeDiff>> | null = null;
       let commits: Awaited<ReturnType<typeof rangeLog>> = [];
       let statuses: Record<string, string> = {};
@@ -146,25 +222,16 @@ export const mergeRequestsRouter = createTRPCRouter({
         );
       }
       return {
-        mergeRequest: mr,
-        descriptionHtml: renderComment(mr.description),
+        ...core,
+        descriptionHtml: renderComment(core.mergeRequest.description),
         commitCount,
         fileCount,
-        comments,
-        approvals,
         checks,
         checkState: combine(checks.map((c) => c.state)),
         headSha: head,
-        mergeability: mergeability
-          ? { state: mergeability.state, conflicts: mergeability.conflicts }
-          : null,
         diff,
         commits,
         statuses,
-        canEdit: canWrite || isAuthor,
-        canMerge: canWrite && !repo.mirrorUrl,
-        canApprove: canWrite && !isAuthor,
-        canComment: Boolean(ctx.viewer),
       };
     }),
 
@@ -179,6 +246,11 @@ export const mergeRequestsRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const { repo, role } = await readable(ctx.viewer, input.ns, input.name);
+      if (repo.linkProvider) {
+        const linked = await linkedCreate(repo, role, ctx.viewer, input);
+        if (!linked.ok) throw failure(linked);
+        return { number: linked.mr.number };
+      }
       const res = await createMr(repo, role, ctx.viewer, input);
       if (!res.ok) throw failure(res);
       await mergeRequestEvent(repo, ctx.viewer, res.mr, "opened");
@@ -188,6 +260,18 @@ export const mergeRequestsRouter = createTRPCRouter({
   setState: protectedProcedure
     .input(mrInput.extend({ state: z.enum(["open", "closed"]) }))
     .mutation(async ({ ctx, input }) => {
+      const linked = await linkedRepo(ctx.viewer, input);
+      if (linked) {
+        const res = await linkedUpdate(
+          linked.repo,
+          linked.role,
+          ctx.viewer,
+          input.number,
+          { state: input.state },
+        );
+        if (!res.ok) throw failure(res);
+        return { ok: true };
+      }
       const { repo, role, mr } = await withMr(ctx.viewer, input);
       const res = await updateMr(repo, role, ctx.viewer, mr, {
         state: input.state,
@@ -202,6 +286,18 @@ export const mergeRequestsRouter = createTRPCRouter({
   merge: protectedProcedure
     .input(mrInput.extend({ deleteSource: z.boolean(), squash: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
+      const linked = await linkedRepo(ctx.viewer, input);
+      if (linked) {
+        const res = await linkedMerge(
+          linked.repo,
+          linked.role,
+          ctx.viewer,
+          input.number,
+          input,
+        );
+        if (!res.ok) throw failure(res);
+        return { ok: true };
+      }
       const { repo, role, mr } = await withMr(ctx.viewer, input);
       const res = await mergeMr(repo, role, ctx.viewer, mr, input);
       if (!res.ok) throw failure(res);
@@ -221,6 +317,18 @@ export const mergeRequestsRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      const linked = await linkedRepo(ctx.viewer, input);
+      if (linked) {
+        const res = await linkedComment(
+          linked.repo,
+          linked.role,
+          ctx.viewer,
+          input.number,
+          input,
+        );
+        if (!res.ok) throw failure(res);
+        return { ok: true };
+      }
       const { mr } = await withMr(ctx.viewer, input);
       const res = await addComment(ctx.viewer, mr, input);
       if (!res.ok) throw failure(res);
@@ -239,6 +347,18 @@ export const mergeRequestsRouter = createTRPCRouter({
   approve: protectedProcedure
     .input(mrInput.extend({ approve: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
+      const linked = await linkedRepo(ctx.viewer, input);
+      if (linked) {
+        const res = await linkedApprove(
+          linked.repo,
+          linked.role,
+          ctx.viewer,
+          input.number,
+          input.approve,
+        );
+        if (!res.ok) throw failure(res);
+        return { ok: true };
+      }
       const { role, mr } = await withMr(ctx.viewer, input);
       const res = await setApproval(ctx.viewer, role, mr, input.approve);
       if (!res.ok) throw failure(res);

@@ -42,6 +42,12 @@ const repoColumns = {
   createdAt: repos.createdAt,
   pushedAt: repos.pushedAt,
   mirrorUrl: repos.mirrorUrl,
+  linkIntegrationId: repos.linkIntegrationId,
+  linkProvider: repos.linkProvider,
+  linkPath: repos.linkPath,
+  linkProjectId: repos.linkProjectId,
+  linkUrl: repos.linkUrl,
+  linkWebUrl: repos.linkWebUrl,
 };
 
 type RepoRow = Awaited<ReturnType<typeof selectRepos>>[number];

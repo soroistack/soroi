@@ -5,7 +5,15 @@ export const MR_STATES = ["open", "merged", "closed"] as const;
 export type MrState = (typeof MR_STATES)[number];
 export type MrFilter = MrState | "all";
 
-export type MergeState = "ok" | "conflict" | "merged" | "noSource" | "noTarget";
+// blocked and checking come from GitHub or GitLab, for the pull requests of a linked repo.
+export type MergeState =
+  | "ok"
+  | "conflict"
+  | "merged"
+  | "noSource"
+  | "noTarget"
+  | "blocked"
+  | "checking";
 
 // Webhook actions of a merge_request event.
 export type MrAction = "opened" | "updated" | "closed" | "reopened" | "merged";
@@ -20,6 +28,8 @@ export const mergeMessages: Record<MergeState, string> = {
   merged: "The target branch already has every commit of this branch.",
   noSource: "The source branch is gone. Push it again to merge.",
   noTarget: "The target branch is gone.",
+  blocked: "The original repository does not allow the merge yet.",
+  checking: "Checking if this can merge. Reload in a moment.",
 };
 
 // The title for a new merge request: the commit subject of a one-commit branch, else the branch name in words.

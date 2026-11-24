@@ -1,4 +1,5 @@
 import type { Ref, RepoView } from "~/features/browse/browse";
+import { mrNoun } from "~/features/linked/linked";
 import { newMrUrl } from "~/features/merge-requests/urls";
 import { buttonClasses } from "~/ui/button-classes";
 import { Icon } from "~/ui/Icon";
@@ -31,7 +32,7 @@ export function RecentBranchBanner({
             href={newMrUrl(repo, b.name, repo.defaultBranch)}
             className={buttonClasses("primary", "sm")}
           >
-            Open a merge request
+            Open a {mrNoun(repo.linked?.provider ?? null)}
           </Link>
         </div>
       ))}
