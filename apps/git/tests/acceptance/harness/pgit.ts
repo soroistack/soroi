@@ -28,6 +28,10 @@ export function pgit(home: string, args: string[], opts: { cwd?: string; stdin?:
       clearTimeout(timer);
       resolve({ code: code ?? -1, stdout, stderr });
     });
+    // A command that does not read stdin can exit first. The write then fails with EPIPE, which is not a test failure.
+    proc.stdin.on("error", (e: NodeJS.ErrnoException) => {
+      if (e.code !== "EPIPE") reject(e);
+    });
     proc.stdin.end(opts.stdin ?? "");
   });
 }
