@@ -1,0 +1,11 @@
+.git
+.claude
+**/node_modules
+target
+data
+postgres
+apps/web/.output
+apps/web/.nitro
+apps/web/.tanstack
+apps/web/.cache
+apps/web/dist

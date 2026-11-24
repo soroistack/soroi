@@ -21,7 +21,7 @@ A repo object:
 ```
 
 - `GET /api/v1/repos` lists the repos you own or work on.
-- `POST /api/v1/repos` with `{ "namespace": "sunly", "name": "api", "description": "", "isPrivate": true }` creates one. `namespace` is optional and defaults to you. Returns the repo.
+- `POST /api/v1/repos` with `{ "namespace": "sunly", "name": "api", "description": "", "isPrivate": true }` creates one. `namespace` is optional and defaults to you. `isPrivate` defaults to `true`. Returns the repo.
 - `GET /api/v1/repos/{ns}/{name}` returns one repo.
 - `GET /api/v1/repos/{ns}/{name}/contents/{path}?ref=main` returns the file as `text/plain`. `ref` defaults to the default branch.
 - `PUT /api/v1/repos/{ns}/{name}/collaborators` with `{ "username": "mari", "role": "write" }` adds a collaborator or changes their role. `role` is `read` (clone), `write` (push, merge) or `admin` (settings). Repo admins only.

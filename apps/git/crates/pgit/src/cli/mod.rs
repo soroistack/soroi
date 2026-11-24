@@ -1,9 +1,9 @@
 mod auth;
-mod workspace;
 mod mr;
 pub mod output;
 mod pipeline;
 mod repo;
+mod workspace;
 
 use std::path::PathBuf;
 

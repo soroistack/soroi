@@ -14,19 +14,21 @@ declare module "vitest" {
   }
 }
 
-// Builds the server and the pgit CLI once, and makes one self-signed certificate for the fake https hosts.
+// Builds the server and the pgit CLI once (unless PLAINGIT_BIN and PGIT_BIN point at builds), and makes one self-signed certificate for the fake https hosts.
 export default function setup(project: TestProject) {
   const shared = mkdtempSync(join(tmpdir(), "plaingit-acc-shared-"));
 
   let plaingitBin = process.env.PLAINGIT_BIN ?? "";
   if (!plaingitBin) {
-    plaingitBin = join(shared, "plaingit");
-    execFileSync("go", ["build", "-o", plaingitBin, "./cmd/plaingit"], { cwd: repoRoot, stdio: "inherit" });
+    // Vitest sets NODE_ENV=test, which would make Vite build the development React.
+    execFileSync("pnpm", ["build"], { cwd: repoRoot, stdio: "inherit", env: { ...process.env, NODE_ENV: "production" } });
+    plaingitBin = join(repoRoot, "target", "release", "plaingit");
   }
+  if (!existsSync(plaingitBin)) throw new Error(`plaingit binary not found at ${plaingitBin}`);
 
   let pgitBin = process.env.PGIT_BIN ?? "";
   if (!pgitBin) {
-    execFileSync("cargo", ["build", "--release", "--quiet", "-p", "pgit"], { cwd: repoRoot, stdio: "inherit" });
+    execFileSync("cargo", ["build", "--release", "--quiet", "-j", "2", "-p", "pgit"], { cwd: repoRoot, stdio: "inherit" });
     pgitBin = join(repoRoot, "target", "release", "pgit");
   }
   if (!existsSync(pgitBin)) throw new Error(`pgit binary not found at ${pgitBin}`);

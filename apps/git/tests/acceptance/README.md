@@ -4,17 +4,17 @@ A black-box suite for PlainGit. It starts a real server and drives it only throu
 
 The internal page data (`/api/page`) and the UI's own `/api/...` endpoints are not a contract, so no test calls them. Browser tests find elements by role, label and visible text, not by CSS classes, so a new UI with another structure can pass.
 
-## Run against the Go server
+## Run
 
-Needs Node 22, pnpm, Go, Rust (cargo), git 2.40 or newer, `ssh` and `ssh-keygen`, `openssl`, and the Playwright Chromium headless shell in `~/.cache/ms-playwright`.
+Needs Node 22, pnpm, Bun, Rust (cargo), git 2.40 or newer, `ssh` and `ssh-keygen`, `openssl`, and the Playwright Chromium headless shell in `~/.cache/ms-playwright`.
 
 ```sh
+pnpm install          # at the repository root
 cd tests/acceptance
-pnpm install
 pnpm test
 ```
 
-The global setup builds `./cmd/plaingit` once into a temp folder with `go build`, runs `cargo build --release -p pgit` in the Cargo workspace (`crates/pgit`), and makes a self-signed certificate for the fake https hosts. A full run takes about a minute.
+The global setup runs `pnpm build` at the repository root (the web app, then gitd into `target/release/plaingit`), runs `cargo build --release -p pgit`, and makes a self-signed certificate for the fake https hosts. A full run takes about two minutes.
 
 Run one file with `pnpm vitest run tests/mirrors.test.ts`, one test with `-t "squash"`.
 
@@ -24,9 +24,11 @@ Run one file with `pnpm vitest run tests/mirrors.test.ts`, one test with `-t "sq
 PLAINGIT_BIN=/path/to/plaingit PGIT_BIN=/path/to/pgit pnpm test
 ```
 
+Either variable skips its build.
+
 The server binary must keep today's command line:
 
-- `plaingit serve --data <dir> --http 127.0.0.1:<port> --ssh 127.0.0.1:<port> --url http://127.0.0.1:<port>`, plus `--open-signup`, `--name`, `--source-url`, `--mirror-interval`, `--pgit-binary`, `--github-api-url` and `--oidc-issuer`, `--oidc-client-id`, `--oidc-client-secret`, `--oidc-name`, as each test needs.
+- `plaingit serve --data <dir> --http 127.0.0.1:<port> --ssh 127.0.0.1:<port> --url http://127.0.0.1:<port>`, plus `--open-signup`, `--name`, `--source-url`, `--mirror-interval`, `--pgit-binary`, `--github-api-url` and `--oidc-issuer`, `--oidc-client-id`, `--oidc-client-secret`, `--oidc-name`, and `--database-url` with Postgres, as each test needs.
 - `plaingit user create --username <u> --email <e> --password <p> --data <dir>`. The first user is the admin.
 - `plaingit token create --username <u> --name <n> --data <dir>`, which prints only a `pgt_` token.
 - `GET /health` answers 200 once the server is ready.
@@ -40,7 +42,8 @@ Other knobs:
 | `ACCEPTANCE_WORKERS` | `4` | Test files that run at once. Each file starts its own server. |
 | `ACCEPTANCE_BROWSERS` | `2` | Browsers that run at once, across all files. |
 | `ACCEPTANCE_CHROME` | the cached `chromium_headless_shell-1255` | Chromium binary. It always runs headless. |
-| `ACCEPTANCE_KEEP` | off | Keep each server's temp folder (data, work trees, `server.log`). |
+| `ACCEPTANCE_KEEP` | off | Keep each server's temp folder (data, work trees, `server.log`) and its Postgres database. |
+| `PLAINGIT_TEST_DATABASE_URL_BASE` | off | A Postgres server, like `postgres://postgres@127.0.0.1:5432`, whose user may create databases. Each test server then gets a new database there instead of SQLite, dropped when it stops. |
 
 ## Layout
 

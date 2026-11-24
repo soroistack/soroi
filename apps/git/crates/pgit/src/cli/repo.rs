@@ -67,9 +67,5 @@ pub fn run(cmd: RepoCmd) -> Result<()> {
 // clone_url prefers SSH. A server with SSH turned off sends no SSH URL, so HTTPS is used then.
 fn clone_url(repo: &serde_json::Value, https: bool) -> &str {
     let ssh = s(repo, "cloneSsh");
-    if https || ssh.is_empty() {
-        s(repo, "cloneHttp")
-    } else {
-        ssh
-    }
+    if https || ssh.is_empty() { s(repo, "cloneHttp") } else { ssh }
 }

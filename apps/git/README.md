@@ -4,34 +4,42 @@ Minimal Git hosting with a keyboard-first UI. One binary, one data folder.
 
 ## Run it
 
-Needs `git` 2.40 or newer on the host.
+PlainGit is one file, `plaingit`. It needs only `git` 2.40 or newer on the host. Download it from any running instance (its landing page shows the same steps), or build it from source (see Develop):
 
 ```sh
-make build
-./bin/plaingit serve --data ./data --url http://localhost:3000
+curl -fLo plaingit https://HOST/download/plaingit
+chmod +x plaingit
+./plaingit serve --data ./data --url http://localhost:3000
 ```
 
 Open http://localhost:3000. The first account you create becomes the admin. After that, signup is closed unless you start with `--open-signup`. An admin adds people from the command line:
 
 ```sh
-./bin/plaingit user create --data ./data --username mari --email mari@example.com --password 'a-long-password'
+./plaingit user create --data ./data --username mari --email mari@example.com --password 'a-long-password'
 ```
 
 Make an access token for a user the same way, for scripts and CI that start without a browser. It prints only the token:
 
 ```sh
-./bin/plaingit token create --data ./data --username mari --name ci
+./plaingit token create --data ./data --username mari --name ci
 ```
 
-Or download the binary from any running instance: `curl -fLo plaingit https://HOST/download/plaingit`. The landing page that logged-out visitors see shows these steps.
-
 With Docker: `docker compose up -d`. The data lives in `./data`, which the container user must be able to write.
+
+On its first start, `plaingit` unpacks the web app it carries to `<data>/web` and runs it on a local port, so the data folder must allow running programs (not `noexec`). The two processes use about 80 MB at idle.
+
+## Database
+
+SQLite in the data folder (`plaingit.sqlite`) is the default. To use Postgres, for the hosted version or a server that already runs one, create an empty database and start with `--database-url postgres://user:password@host:5432/plaingit`. PlainGit creates and updates its tables on start. Pass the same `--database-url` to `user create` and `token create`. Repositories, job logs and keys stay in the data folder with either database. Nothing moves data from one database to the other.
+
+With Docker Compose, `PLAINGIT_DATABASE_URL=postgres://plaingit:plaingit@postgres:5432/plaingit docker compose --profile postgres up -d` also starts a Postgres container, with its data in `./postgres`.
 
 ## Flags
 
 | Flag | Env | Default | |
 | --- | --- | --- | --- |
-| `--data` | `PLAINGIT_DATA` | `./data` | Database, repos and SSH host key |
+| `--data` | `PLAINGIT_DATA` | `./data` | Repos, job logs, SSH host key, the SQLite database and the unpacked web app |
+| `--database-url` | `PLAINGIT_DATABASE_URL` | SQLite in `--data` | `postgres://...` uses Postgres |
 | `--http` | `PLAINGIT_HTTP` | `:3000` | HTTP listen address |
 | `--ssh` | `PLAINGIT_SSH` | `:2222` | SSH listen address, empty turns SSH off |
 | `--url` | `PLAINGIT_URL` | `http://localhost:3000` | Public URL, used in clone URLs |
@@ -48,6 +56,7 @@ With Docker: `docker compose up -d`. The data lives in `./data`, which the conta
 | `--oidc-name` | `PLAINGIT_OIDC_NAME` | `SSO` | Provider name on the login button |
 | `--github-api-url` | `PLAINGIT_GITHUB_API_URL` | `https://api.github.com` | GitHub API address for the GitHub integration |
 | `--pgit-binary` | `PLAINGIT_PGIT_BINARY` | a `pgit` file next to the server | `pgit` binary offered at `/download/pgit` |
+| `--dev-web` | `PLAINGIT_DEV_WEB` | off | Development only: run the web app from this source folder with Vite and hot reload |
 
 Imports, mirrors, integrations and OIDC use the system CA certificates. For a server with a private CA, like an in-house GitLab, set `SSL_CERT_FILE` (read by the server) and `GIT_SSL_CAINFO` (passed on to git) to a PEM file.
 
@@ -125,9 +134,9 @@ New repository, then Import from URL, copies all branches and tags from any http
 
 ## Log in with Google, Proton or your own SSO
 
-- Google: create an OAuth client (Web application) in Google Cloud, with the redirect URL `https://YOUR-HOST/login/oidc/google/callback`, then start with `--google-client-id` and `--google-client-secret`.
-- Proton: Proton has no login for other apps yet, but its SimpleLogin service does, and SimpleLogin users sign in with their Proton account. Create an app at app.simplelogin.io (Developer), with the redirect URL `https://YOUR-HOST/login/oidc/proton/callback`, then start with `--proton-client-id` and `--proton-client-secret`.
-- Your own SSO (Keycloak, Authentik and so on): register `https://YOUR-HOST/login/oidc/sso/callback`, then start with `--oidc-issuer`, `--oidc-client-id` and `--oidc-client-secret`. Your SSO decides who may log in, so its users get an account on first login even with closed sign-up.
+- Google: create an OAuth client (Web application) in Google Cloud, with the redirect URL `https://YOUR-HOST/api/auth/oauth2/callback/google`, then start with `--google-client-id` and `--google-client-secret`.
+- Proton: Proton has no login for other apps yet, but its SimpleLogin service does, and SimpleLogin users sign in with their Proton account. Create an app at app.simplelogin.io (Developer), with the redirect URL `https://YOUR-HOST/api/auth/oauth2/callback/proton`, then start with `--proton-client-id` and `--proton-client-secret`.
+- Your own SSO (Keycloak, Authentik and so on): register `https://YOUR-HOST/api/auth/oauth2/callback/sso`, then start with `--oidc-issuer`, `--oidc-client-id` and `--oidc-client-secret`. Your SSO decides who may log in, so its users get an account on first login even with closed sign-up.
 
 Google and Proton follow the sign-up setting: with closed sign-up, only people who already have an account (matched by verified email) can use them. A user whose verified email matches an existing account logs in to that account.
 
@@ -137,32 +146,37 @@ Settings, Integrations connects your GitHub account and any number of GitLab ser
 
 ## Backup
 
-Stop the server and copy the data folder. That is all of it.
+Stop the server and copy the data folder. With Postgres, also dump the database (`pg_dump`).
 
 ## Develop
 
+Needs Node 22, pnpm 10, Bun 1.4, Rust (cargo) and git.
+
 ```sh
-make dev    # rebuilds the frontend on change, serves it from disk
-make test   # Go tests, including real git push and clone over HTTPS and SSH
+pnpm install
+pnpm build                       # the web app, then target/release/plaingit
+./target/release/plaingit serve --data ./data --open-signup
 ```
 
-`tests/acceptance` is a black-box suite that drives a running server through git, API v1, the runner protocol, MCP, webhooks, `pgit` and the browser: `cd tests/acceptance && pnpm install && pnpm test`. See [tests/acceptance/README.md](tests/acceptance/README.md).
+For work on the UI, run gitd with `--dev-web apps/web`: it runs Vite under Bun in that folder instead of the embedded build, on the same local port and env, so hot reload works behind the real git transport. `cargo run -p gitd -- serve --data ./data --dev-web apps/web` needs no web build first.
 
-Code is grouped by feature:
+Checks, all from the root:
 
-- `internal/accounts`: users, sessions, access tokens, SSH keys
-- `internal/repos`: repos, namespaces, roles, collaborators, ref changes after a push
-- `internal/mergerequests`: merge requests, line comments, approvals, merging
-- `internal/checks`: commit statuses from CI
-- `internal/webhooks`: hooks and signed deliveries
-- `internal/mirrors`: import and mirror from another Git host
-- `internal/events`: turns pushes and merges into merge request updates, webhooks and pipelines
-- `internal/pipelines`: the pipeline file, stages, jobs, logs and the runner protocol
-- `crates/pgit/`: the Rust CLI and runner
-- `internal/gittransport`: smart HTTP and the built-in SSH server
-- `internal/browse`: tree, blob, log, diff, blame and README, read through system `git`
-- `internal/web`: routes and page data. Each page's data is inlined into `index.html`, so the first paint needs no fetch.
-- `web/`: the React frontend, built into `internal/web/dist` and embedded in the binary
+```sh
+pnpm typecheck && pnpm lint && pnpm format && pnpm test
+cargo test --workspace && cargo clippy --workspace -- -D warnings
+pnpm test:acceptance             # builds the binary, then the black-box suite
+```
+
+`tests/acceptance` drives a running server through git, API v1, the runner protocol, MCP, webhooks, `pgit` and the browser. `PLAINGIT_TEST_DATABASE_URL_BASE=postgres://user@host:5432` runs it on Postgres, with a new database per server. See [tests/acceptance/README.md](tests/acceptance/README.md).
+
+Schema changes: edit a feature's `server/schema.ts`, then `pnpm --filter plaingit-web db:generate <name>` writes a migration for SQLite and one for Postgres. A unit test checks that both dialects have the same tables.
+
+The code has two parts, which [docs/rewrite-plan.md](docs/rewrite-plan.md) describes in detail:
+
+- `crates/gitd` (Rust) is the `plaingit` binary and the front door. It serves git over smart HTTP and SSH, streams packs from system `git`, serves the binary downloads, and proxies every other request to the web app, which it carries inside and runs on a local port. It never opens the database: it asks the web app at `/internal/git/*` with a secret made on each start.
+- `apps/web` (TypeScript, TanStack Start on Bun) is everything else: the UI, accounts, API v1, MCP, merge requests, pipelines and the runner protocol, webhooks, mirrors and integrations. It owns the database through Drizzle. Code is grouped by feature in `src/features/<feature>`, with `server/` for services, schema and the tRPC router, and `components/` for React.
+- `crates/pgit` (Rust) is the CLI and the CI runner.
 
 ## Keyboard
 

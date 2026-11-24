@@ -1,21 +1,30 @@
-FROM oven/bun:1 AS web
-WORKDIR /src/web
-COPY web/package.json web/bun.lock ./
-RUN bun install --frozen-lockfile
-COPY web ./
-RUN mkdir -p ../internal/web/dist && bun run build
+# The web app compiles to one Bun executable, gitd embeds it, and the runtime image needs only git.
 
-FROM golang:1.27-alpine AS go
+FROM node:22.21.1-bookworm-slim AS web
+COPY --from=oven/bun:1.4.4 /usr/local/bin/bun /usr/local/bin/bun
+RUN npm install -g pnpm@10.19.0
 WORKDIR /src
-COPY go.mod go.sum ./
-RUN go mod download
-COPY . .
-COPY --from=web /src/internal/web/dist ./internal/web/dist
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /plaingit ./cmd/plaingit
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/web/package.json apps/web/
+COPY tests/acceptance/package.json tests/acceptance/
+RUN pnpm install --frozen-lockfile --filter plaingit-web
+COPY apps/web apps/web
+RUN pnpm --filter plaingit-web build
 
-FROM alpine:3.22
-RUN apk add --no-cache git && adduser -D -h /data plaingit
-COPY --from=go /plaingit /usr/local/bin/plaingit
+FROM rust:1-bookworm AS rust
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY crates crates
+COPY --from=web /src/apps/web/dist/plaingit-web.zst apps/web/dist/plaingit-web.zst
+RUN cargo build --release -j 2 -p gitd -p pgit
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && useradd --create-home --home-dir /data plaingit
+# A pgit file next to plaingit is offered at /download/pgit.
+COPY --from=rust /src/target/release/plaingit /src/target/release/pgit /usr/local/bin/
 USER plaingit
 VOLUME /data
 EXPOSE 3000 2222

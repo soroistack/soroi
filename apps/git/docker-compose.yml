@@ -7,5 +7,28 @@ services:
       - "2222:2222"
     environment:
       PLAINGIT_URL: http://localhost:3000
+      # Empty uses SQLite in ./data. For the postgres service below:
+      # postgres://plaingit:plaingit@postgres:5432/plaingit
+      PLAINGIT_DATABASE_URL: ${PLAINGIT_DATABASE_URL:-}
     volumes:
       - ./data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+
+  # Optional. Starts only with `docker compose --profile postgres up -d`.
+  postgres:
+    image: postgres:18-alpine
+    profiles: [postgres]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plaingit
+      POSTGRES_PASSWORD: plaingit
+      POSTGRES_DB: plaingit
+    volumes:
+      - ./postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "plaingit"]
+      interval: 2s
+      retries: 30

@@ -3,7 +3,9 @@ import { mkdirSync, mkdtempSync, openSync, readFileSync, rmSync } from "node:fs"
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { randomBytes } from "node:crypto";
 import { promisify } from "node:util";
+import pg from "pg";
 import { afterAll, beforeAll, inject } from "vitest";
 import { client, type Client } from "./api";
 
@@ -24,6 +26,8 @@ export type ServerOptions = {
   admin?: boolean;
   flags?: string[];
   env?: Record<string, string>;
+  // Default true. Off keeps the server on SQLite even with PLAINGIT_TEST_DATABASE_URL_BASE.
+  postgres?: boolean;
 };
 
 export type Server = {
@@ -32,6 +36,8 @@ export type Server = {
   httpPort: number;
   sshPort: number;
   dataDir: string;
+  // The Postgres database of this server, or empty for SQLite in dataDir.
+  databaseUrl: string;
   // A scratch folder for clones and work trees. It goes away with the server.
   work: string;
   logFile: string;
@@ -70,6 +76,30 @@ function serverEnv(extra: Record<string, string> = {}) {
   return { ...env, ...extra };
 }
 
+// With PLAINGIT_TEST_DATABASE_URL_BASE (like postgres://postgres@127.0.0.1:5432), each server gets
+// its own new database there, dropped when the server stops.
+export async function newDatabase(): Promise<{ url: string; drop(): Promise<void> } | null> {
+  const base = process.env.PLAINGIT_TEST_DATABASE_URL_BASE;
+  if (!base) return null;
+  const name = `plaingit_acc_${randomBytes(6).toString("hex")}`;
+  const at = (db: string) => {
+    const u = new URL(base);
+    u.pathname = `/${db}`;
+    return u.toString();
+  };
+  const admin = async (sql: string) => {
+    const c = new pg.Client({ connectionString: at("postgres") });
+    await c.connect();
+    try {
+      await c.query(sql);
+    } finally {
+      await c.end();
+    }
+  };
+  await admin(`CREATE DATABASE ${name}`);
+  return { url: at(name), drop: () => admin(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`) };
+}
+
 async function waitHealthy(url: string, proc: ChildProcess, logFile: string) {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
@@ -87,6 +117,8 @@ async function waitHealthy(url: string, proc: ChildProcess, logFile: string) {
 
 export async function startServer(opts: ServerOptions = {}): Promise<Server> {
   const bin = inject("plaingitBin");
+  const database = opts.postgres === false ? null : await newDatabase();
+  const dbFlags = database ? ["--database-url", database.url] : [];
   const base = mkdtempSync(join(tmpdir(), "plaingit-acc-"));
   const dataDir = join(base, "data");
   const work = join(base, "work");
@@ -105,6 +137,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<Server> {
     url = `http://127.0.0.1:${httpPort}`;
     const args = ["serve", "--data", dataDir, "--http", `127.0.0.1:${httpPort}`, "--ssh", `127.0.0.1:${sshPort}`, "--url", url];
     if (opts.openSignup !== false) args.push("--open-signup");
+    args.push(...dbFlags);
     args.push(...(opts.flags ?? []));
     const log = openSync(logFile, "a");
     proc = spawn(bin, args, { env: serverEnv(opts.env), stdio: ["ignore", log, log] });
@@ -113,12 +146,15 @@ export async function startServer(opts: ServerOptions = {}): Promise<Server> {
       break;
     } catch (err) {
       proc.kill("SIGKILL");
-      if (attempt >= 2) throw err;
+      if (attempt >= 2) {
+        await database?.drop();
+        throw err;
+      }
     }
   }
 
   const cli = async (...args: string[]) => {
-    const { stdout } = await run(bin, [...args, "--data", dataDir], { env: serverEnv() });
+    const { stdout } = await run(bin, [...args, "--data", dataDir, ...dbFlags], { env: serverEnv() });
     return stdout.trim();
   };
 
@@ -139,6 +175,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<Server> {
     httpPort,
     sshPort,
     dataDir,
+    databaseUrl: database?.url ?? "",
     work,
     logFile,
     admin: undefined as unknown as User,
@@ -154,10 +191,20 @@ export async function startServer(opts: ServerOptions = {}): Promise<Server> {
         await exited;
         clearTimeout(timer);
       }
-      if (!process.env.ACCEPTANCE_KEEP) rmSync(base, { recursive: true, force: true });
+      if (!process.env.ACCEPTANCE_KEEP) {
+        rmSync(base, { recursive: true, force: true });
+        await database?.drop();
+      }
     },
   };
-  if (opts.admin !== false) server.admin = await newUser("admin");
+  if (opts.admin !== false) {
+    try {
+      server.admin = await newUser("admin");
+    } catch (err) {
+      await server.stop();
+      throw err;
+    }
+  }
   return server;
 }
 

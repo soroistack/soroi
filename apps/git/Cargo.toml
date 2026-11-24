@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/pgit"]
+members = ["crates/gitd", "crates/pgit"]
 resolver = "3"
 
 [profile.release]
