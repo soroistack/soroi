@@ -12,7 +12,7 @@ Never run `pnpm build` during normal work. Commits are allowed in this project: 
 
 ## Product
 
-- **This branch is Dokkr, the single-owner MVP, at dokkr.kaarel.dev for testing (dokkr.dev later)** (`docs/mvp.md`). One owner, their own Hetzner token, no billing, sign-up, MCP or assistant in the UI. The bullets below describe the hosted product Orbit was built as; its server code is still here. User-facing text says Dokkr; internal names (agent, Docker labels, network, volumes, env names) keep `orbit`.
+- **This branch is Dokkr, the single-owner MVP, at dokkr.kaarel.dev for testing (dokkr.dev later)** (`docs/mvp.md`). It runs on one of its own app servers, outside Docker, behind the agent's Caddy (`/etc/orbit/local-sites.json`, `agent/src/host/local-sites.ts`). One owner, their own Hetzner token, no billing, sign-up, MCP or assistant in the UI. The bullets below describe the hosted product Orbit was built as; its server code is still here. User-facing text says Dokkr; internal names (agent, Docker labels, network, volumes, env names) keep `orbit`.
 - Every app database gets a locked copy each night (`features/offsite-backups`): encrypted `pg_dump`s in an Object Lock (COMPLIANCE) bucket, uploaded through presigned URLs so app servers never hold the storage key. `planSharedDatabase` refuses a database while `OFFSITE_*` is not set. Never add a path that creates a database without it.
 - Orbit is mission control for cloud infrastructure on Hetzner, at orbit.kaarel.dev. It is also a remote MCP server.
 - **Orbit-hosted only.** Users never give Orbit a Hetzner token. All resources live in Orbit's own Hetzner projects (the project pool). Orbit charges the user's card at the Hetzner price plus a markup.
@@ -306,5 +306,5 @@ src/
 - Node 22.23.4 is in `.nvmrc`, `package.json` `engines` and `ops/server-setup.sh`. Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
 - The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.9) and `.env.example`.
 - The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.
-- Dokkr's port on the pm2 box, 3009, is in `ops/mvp/pm2.config.cjs`, `ops/mvp/deploy.sh`, `docs/mvp.md` and `docs/deploy-todo.md`. The box's other apps use 3001 to 3008 and 3010.
+- Dokkr's port on its app server, 3009, is in `ops/mvp/pm2.config.cjs`, `ops/mvp/deploy.sh` and `docs/mvp.md` (with `/etc/orbit/local-sites.json` on the server).
 - Caddy's fallback headers (`ops/caddy/Caddyfile`) are a subset of `SECURITY_HEADERS`. Change both.

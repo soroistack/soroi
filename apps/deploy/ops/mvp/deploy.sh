@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds and starts the checked-out commit on the existing pm2 box, as root, from /root/dokkr.
+# Builds and starts the checked-out commit on Dokkr's app server, as root, from /root/dokkr.
 # Run after `git fetch origin && git reset --hard origin/main` (the deploy workflow does both).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-# pm2 lives on the box's default PATH, next to the older Node that runs the other apps.
+# pm2 lives on the server's default PATH (/usr/local/bin).
 PM2="$(command -v pm2)"
 export NVM_DIR="$HOME/.nvm"
 # shellcheck disable=SC1091
@@ -14,7 +14,7 @@ nvm use >/dev/null
 export DOKKR_NODE
 DOKKR_NODE="$(nvm which current)"
 export PATH="$HOME/.bun/bin:$PATH" CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-# pnpm comes from package.json "packageManager" through corepack, so the box's own pnpm stays as it is.
+# pnpm comes from package.json "packageManager" through corepack.
 pnpm() { corepack pnpm "$@"; }
 
 echo "Deploying $(git rev-parse --short HEAD): $(git log -1 --format=%s)"
@@ -25,7 +25,7 @@ rm -rf .output-next
 ORBIT_BUILD_DIR=.output-next nice -n 10 corepack pnpm build
 git rev-parse HEAD >.output-next/COMMIT
 
-# The box's bun is older than the agent needs. bun x runs 1.4.4 for this build only.
+# bun x pins the bun version the agent build needs.
 BUN="bun x bun@1.4.4" bash ops/build-agent.sh
 pnpm db:migrate
 

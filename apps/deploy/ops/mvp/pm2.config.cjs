@@ -1,5 +1,5 @@
-// pm2 app for Dokkr on the existing pm2 box (root, nvm, nginx in front). ops/mvp/deploy.sh starts it.
-// DOKKR_NODE is the Node 22 binary from nvm: the box's default Node is older and runs the other apps.
+// pm2 app for Dokkr on its app server (root, nvm, the agent's Caddy in front). ops/mvp/deploy.sh starts it.
+// DOKKR_NODE is the Node 22 binary from nvm.
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
@@ -21,7 +21,7 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         PORT: "3009",
-        // Only nginx on the same host reaches the app.
+        // Only Caddy on the same host reaches the app.
         HOST: "127.0.0.1",
       },
     },

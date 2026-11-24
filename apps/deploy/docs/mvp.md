@@ -11,28 +11,25 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no MCP, no 
                               │
         ┌─────────────────────┴───────────────────────┐
         ▼                                             ▼
- Old box 157.180.94.129 (stays)               New app server (Dokkr makes it)
- nginx + certbot + pm2                         Caddy (automatic HTTPS) + Docker
-  ├─ dokkr.kaarel.dev → :3009 Dokkr ◄──polls── Dokkr agent
-  └─ the old apps, until each one moves        ├─ models, kaarel.dev, disc, home, planner …
+ Old pm2 box (nginx + certbot + pm2)          App server 135.181.27.165 (CX23)
+  └─ the old apps, until each one moves        Caddy (automatic HTTPS) + Docker + Dokkr agent
+                                               ├─ dokkr.kaarel.dev → Dokkr (pm2, host Postgres)
+                                               ├─ models, kaarel.dev, disc, home, planner …
                                                └─ orbit-postgres (one database per app)
-        ▲
+
  GitHub push ──webhook──► Dokkr ──► agent builds on the app server ──► zero-downtime swap
 ```
 
-- Dokkr itself runs on the old box like the other apps: a clone in `/root/dokkr`, pm2 app `dokkr` on port
-  3009, nginx and certbot in front. It needs Node 22. The deploy script installs it with nvm and leaves the
-  box's default Node for the other apps.
-- Dokkr creates the new app server through the Hetzner API. Apps move there one at a time. When the old box
-  runs only Dokkr, you can shrink it.
+- Dokkr runs on its own app server, outside Docker, behind the agent's Caddy (section 1).
+- Apps move from the old pm2 box to the app server one at a time. When the old box runs nothing, delete it.
 
 The product name is Dokkr. Internal names still say `orbit`: the agent binary, Docker labels (`orbit.app`),
 the `orbit` Docker network, `orbit-postgres`, `orbit-data-<app>` volumes and env names like `ORBIT_MARKUP_PCT`.
 App servers and the agent protocol depend on them, so they stay.
 
-Moving to `dokkr.dev` later (not bought yet): buy it, add its A record, then change `BASE_URL`, the nginx
-`server_name`, run certbot for it, and update the four GitHub App URLs. App servers keep the address they were
-set up with (`/etc/orbit/agent.json`), so keep `dokkr.kaarel.dev` in nginx's `server_name` as well.
+Moving to `dokkr.dev` later (not bought yet): buy it, add its A record, then change `BASE_URL`, add it to
+`/etc/orbit/local-sites.json` (1.5), and update the four GitHub App URLs. App servers keep the address they were
+set up with (`/etc/orbit/agent.json`), so keep `dokkr.kaarel.dev` in that file as well.
 
 ## What was cut
 
@@ -49,24 +46,24 @@ set up with (`/etc/orbit/agent.json`), so keep `dokkr.kaarel.dev` in nginx's `se
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.
 
-## 1. Dokkr on the old box
+## 1. Dokkr on its app server
+
+Dokkr runs on one of its own app servers, `ubuntu-4gb-hel1-1` (CX23, hel1, `135.181.27.165`), next to the
+apps. It runs outside Docker: a clone in `/root/dokkr`, pm2 app `dokkr` on 127.0.0.1:3009, and its own
+Postgres 16 on the host. It needs Node 22 (nvm), pm2 (`pm2 startup systemd`) and bun.
+
+Never delete this server from Dokkr: Dokkr runs on it.
 
 ### 1.1 DNS
 
-Dokkr starts on a kaarel.dev subdomain for testing. At the DNS host of kaarel.dev, add
-`dokkr A 157.180.94.129`. Wait until `dig +short dokkr.kaarel.dev` returns the
-IP.
+At the DNS host of kaarel.dev: `dokkr A 135.181.27.165`, no AAAA record.
 
 ### 1.2 Repository and deploy key
 
-The code lives in the private repository `kaareloun/dokkr` (`~/Code/dokkr` on your machine, `main` branch).
-
-On the box, make a deploy key and clone (same steps as home-dashboard):
+The code lives in the private repository `kaareloun/dokkr`. The server clones it with its own read-only
+deploy key, `~/.ssh/github-deploy-dokkr` ("dokkr cx23" in GitHub → Settings → Deploy keys):
 
 ```bash
-ssh root@157.180.94.129
-ssh-keygen -t ed25519 -f ~/.ssh/github-deploy-dokkr -N ""
-cat ~/.ssh/github-deploy-dokkr.pub     # GitHub → kaareloun/dokkr → Settings → Deploy keys (read-only)
 cd /root
 GIT_SSH_COMMAND="ssh -i ~/.ssh/github-deploy-dokkr -F /dev/null" git clone git@github.com:kaareloun/dokkr.git
 cd dokkr && git config core.sshCommand "ssh -i ~/.ssh/github-deploy-dokkr -F /dev/null"
@@ -74,14 +71,14 @@ cd dokkr && git config core.sshCommand "ssh -i ~/.ssh/github-deploy-dokkr -F /de
 
 ### 1.3 Database for Dokkr
 
-If Postgres runs on the box (`systemctl status postgresql`):
+`apt install -y postgresql gnupg unzip`, then:
 
 ```bash
 sudo -u postgres psql -c "CREATE ROLE dokkr LOGIN PASSWORD '$(openssl rand -hex 24)';"   # note the password
 sudo -u postgres psql -c "CREATE DATABASE dokkr OWNER dokkr;"
 ```
 
-If it does not, install it first: `apt install -y postgresql`.
+Postgres listens on localhost only. The nightly copy of Dokkr's database (1.9) uses this host's `pg_dump` and `gpg`.
 
 ### 1.4 `.env`
 
@@ -111,53 +108,29 @@ Keep `ENCRYPTION_KEYS` safe: it encrypts the Hetzner token and every app's env v
 Optional: `RESEND_API_KEY` for password-reset emails. Without it Dokkr logs only the email subject, and you
 reset the password with `pnpm owner:set` (1.7).
 
-### 1.5 First deploy by hand
+### 1.5 Caddy in front of Dokkr
+
+The agent owns Caddy on ports 80 and 443 and rewrites its whole config on every deploy. It adds every site in
+`/etc/orbit/local-sites.json` to that config, with HTTPS and compression. You write the file by hand. Dokkr
+never sends it, and an app cannot take its domain.
+
+```bash
+echo '[{ "domain": "dokkr.kaarel.dev", "upstream": "127.0.0.1:3009" }]' > /etc/orbit/local-sites.json
+systemctl restart orbit-agent    # loads Caddy at start
+```
+
+Caddy keeps no access log: URLs carry one-time tokens (password reset, GitHub setup).
+
+### 1.6 Deploy
 
 ```bash
 cd /root/dokkr
 bash ops/mvp/deploy.sh     # nvm Node 22, pnpm via corepack, build, agent, migrate, pm2 start, health check
 pm2 save
-```
-
-The first build takes a few minutes. It ends with `Dokkr is up: {"status":"ok",...}`.
-
-### 1.6 nginx and certificate
-
-`/etc/nginx/sites-available/dokkr.kaarel.dev`:
-
-```nginx
-server {
-    listen 80;
-    server_name dokkr.kaarel.dev;
-
-    # URLs carry one-time tokens (password reset, GitHub setup). Access logs would store them.
-    access_log off;
-    client_max_body_size 10m;
-
-    location / {
-        proxy_pass http://127.0.0.1:3009;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        # Dokkr trusts the first X-Forwarded-For entry for rate limits. Replace it; never append to it.
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header Connection "";
-        # Live deploy logs and metrics stream as server-sent events. The agent long-polls for 25 s.
-        proxy_buffering off;
-        proxy_read_timeout 1h;
-    }
-}
-```
-
-```bash
-ln -s /etc/nginx/sites-available/dokkr.kaarel.dev /etc/nginx/sites-enabled/
-nginx -t && systemctl reload nginx
-certbot --nginx -d dokkr.kaarel.dev
-nginx -t && systemctl reload nginx
 curl -s https://dokkr.kaarel.dev/api/health    # {"status":"ok",...}
 ```
 
-After certbot, check that the `listen 443` block still has `access_log off;` and `X-Forwarded-For $remote_addr`.
+If a deploy breaks Dokkr, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
 
 ### 1.7 Owner account and Hetzner token
 
@@ -170,27 +143,20 @@ corepack pnpm hetzner:add-project apps                 # asks for a Hetzner API 
 ```
 
 Make the token in the Hetzner Console → your project → Security → API tokens → Read & Write. Use a new,
-empty project (for example "apps"), so Dokkr never sees the old box. `owner:set` also resets a forgotten
+empty project (for example "apps"), so Dokkr sees only its own servers. `owner:set` also resets a forgotten
 password. Then sign in at https://dokkr.kaarel.dev/sign-in.
 
 ### 1.8 Automatic deploys of Dokkr
 
-```bash
-gh secret set HOST -R kaareloun/dokkr --body "157.180.94.129"
-gh secret set USER -R kaareloun/dokkr --body "root"
-gh secret set SSH_KEY -R kaareloun/dokkr < ~/.ssh/hetzner
-# Pins the box's host key. On the box: ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2
-gh secret set HOST_FINGERPRINT -R kaareloun/dokkr --body "SHA256:..."
-```
-
-From then on every push to `main` runs `.github/workflows/deploy.yml`, which runs `ops/mvp/deploy.sh`.
-If a deploy breaks Dokkr, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
+The GitHub secrets `HOST` (`135.181.27.165`), `USER` (`root`), `SSH_KEY` (`~/.ssh/hetzner`) and
+`HOST_FINGERPRINT` (the server's ECDSA key: `ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2`)
+are set. Every push to `main` runs `.github/workflows/deploy.yml`, which runs `ops/mvp/deploy.sh` on the server.
 
 ### 1.9 Locked backup bucket (before any database)
 
 Every night Dokkr copies each app database and its own database, encrypted with gpg, to a Hetzner Object
 Storage bucket with Object Lock in COMPLIANCE mode. Each copy is kept 30 days, and nobody can delete or change
-it sooner: not Dokkr, not someone who takes over the old box or an app server, not you. App servers never get
+it sooner: not Dokkr, not someone who takes over an app server, not you. App servers never get
 the storage key: Dokkr gives them one-time upload links. Dokkr refuses to add a database until this is set up.
 
 1. Hetzner Console → Object Storage → Create bucket: a location (e.g. fsn1), a name (e.g. `kaarel-dokkr-backups`),
@@ -211,7 +177,7 @@ aws --endpoint-url $E s3api get-object-lock-configuration --bucket $B   # must s
 
 COMPLIANCE cannot be shortened or turned off later. Every copy is billed for its 30 days.
 
-4. Add to `/root/dokkr/.env`, then deploy again (`bash ops/mvp/deploy.sh`):
+4. Add to `/root/dokkr/.env` on the Dokkr server, then deploy again (`bash ops/mvp/deploy.sh`):
 
 ```bash
 OFFSITE_S3_ENDPOINT=https://fsn1.your-objectstorage.com
@@ -253,12 +219,13 @@ In Dokkr: Apps → New app → Connect GitHub. Install the app on the repositori
 
 ## 3. The app server
 
+The app server is `ubuntu-4gb-hel1-1` (CX23, 2 vCPU, 4 GB), which also runs Dokkr. For another one:
 Dokkr → Servers → New server. Keep Ubuntu 24.04 and an x86 type: Dokkr then sets it up for apps (Docker,
 Caddy with automatic HTTPS, the Dokkr agent, ports 80 and 443 open). Add your SSH key (`~/.ssh/hetzner.pub`)
 so you can still log in as root.
 
-Size: the old box runs about 8 apps. Start with **CX33** (4 vCPU, 8 GB). The wizard shows Hetzner's price.
-Builds run on this server, and rehviekspress's turbo build is the heaviest. Resize later from the
+Size: builds run on the app server, and rehviekspress's turbo build is the heaviest. If 4 GB gets tight with
+Dokkr on the same server, move up to **CX33** (4 vCPU, 8 GB). Resize later from the
 server page; resizing needs the server off for a minute.
 
 Turn on **Daily backups** in the wizard (Hetzner keeps 7 daily images of the whole server, +20% of the
@@ -289,7 +256,7 @@ Do this per app. Start with a simple one (kaarel.dev or models.kaarel.dev), then
    reachable once it has a domain (step 7).
 6. **Files** (apps with a persistent folder): copy the data in, see section 6.
 7. **Domains** → add `models.kaarel.dev` (DNS stays where it is). Dokkr shows the A record. At
-   your DNS host, change the existing A record for that name from `157.180.94.129` to the new server's IP.
+   your DNS host, change the existing A record for that name from the old box's IP to the app server's IP.
    Delete any AAAA record for the name. Dokkr checks every 5 minutes and turns on HTTPS by itself. The Domains
    page lists every domain with its status and the record to set.
 8. When the domain shows _Active_, stop the old process: `pm2 delete <name> && pm2 save`. Remove its nginx
@@ -300,17 +267,17 @@ Tip: lower the TTL of the A record a day before the switch, so a mistake can be 
 
 ### Notes per app
 
-| App                | Old port | What to set in Dokkr                                                                                                                                                                                              |
-| ------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| models.kaarel.dev  | 3001     | Bun app. Start command `bun .output/server/index.mjs` if detection picks another one.                                                                                                                             |
-| disc.kaarel.dev    | 3002     | Check its `pm2.config.cjs` for the start command and copy it to Settings.                                                                                                                                         |
-| kaarel.dev         | 3005     | As above.                                                                                                                                                                                                         |
-| home.kaarel.dev    | 3008     | Bun, `server.mjs`. Persistent folder `/app/data` (holds `board.json`). Env `TZ=Europe/Tallinn`. Copy `data/board.json` in (section 6). Update the MCP URL only if the domain changes.                             |
-| planner.kaarel.dev | 3010     | Bun, `server.mjs`. Persistent folder `/app/data`. Copy `data/` in.                                                                                                                                                |
-| rehviekspress.ee   | 3003     | pnpm + turbo monorepo. Build command `pnpm build --filter=@acme/tanstack...`, start command `pnpm --filter @acme/tanstack start`, release command `pnpm db:migrate`. Memory 1024 MB or more. Database: section 5. |
-| rehvivordlus.ee    | 3006     | Second Dokkr app from the same repository: build `pnpm build --filter=@acme/listing...`, start `pnpm --filter @acme/listing start`.                                                                               |
-| leads.kaarel.dev   | 3007     | Has a `docker-compose.yaml` and firecrawl on 3004. Leave it on the old box for now.                                                                                                                               |
-| deals.kaarel.dev   | none     | A background worker with no web page and the `claude` CLI. Dokkr apps need an HTTP health check, so leave it on pm2 for now.                                                                                      |
+| App                | What to set in Dokkr                                                                                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| models.kaarel.dev  | Bun app. Start command `bun .output/server/index.mjs` if detection picks another one.                                                                                                                             |
+| disc.kaarel.dev    | Check its `pm2.config.cjs` for the start command and copy it to Settings.                                                                                                                                         |
+| kaarel.dev         | As above.                                                                                                                                                                                                         |
+| home.kaarel.dev    | Bun, `server.mjs`. Persistent folder `/app/data` (holds `board.json`). Env `TZ=Europe/Tallinn`. Copy `data/board.json` in (section 6). Update the MCP URL only if the domain changes.                             |
+| planner.kaarel.dev | Bun, `server.mjs`. Persistent folder `/app/data`. Copy `data/` in.                                                                                                                                                |
+| rehviekspress.ee   | pnpm + turbo monorepo. Build command `pnpm build --filter=@acme/tanstack...`, start command `pnpm --filter @acme/tanstack start`, release command `pnpm db:migrate`. Memory 1024 MB or more. Database: section 5. |
+| rehvivordlus.ee    | Second Dokkr app from the same repository: build `pnpm build --filter=@acme/listing...`, start `pnpm --filter @acme/listing start`.                                                                               |
+| leads.kaarel.dev   | Has a `docker-compose.yaml` and firecrawl. Leave it on the old box for now.                                                                                                                                       |
+| deals.kaarel.dev   | A background worker with no web page and the `claude` CLI. Dokkr apps need an HTTP health check, so leave it on pm2 for now.                                                                                      |
 
 ## 5. Move a Postgres database
 
@@ -319,7 +286,7 @@ Tip: lower the TTL of the A record a day before the switch, so a mistake can be 
 2. Dump on the old box and restore through the tunnel from your machine:
 
 ```bash
-ssh root@157.180.94.129 "pg_dump --no-owner --no-acl -Fc '<old DATABASE_URL>'" > app.dump
+ssh root@<old box IP> "pg_dump --no-owner --no-acl -Fc '<old DATABASE_URL>'" > app.dump
 # Open the tunnel exactly as the Database tab shows, then:
 pg_restore --no-owner --no-acl -d "postgres://<role>:<password>@localhost:<tunnel port>/<database>" app.dump
 ```
@@ -347,7 +314,7 @@ To restore for real, open the SSH tunnel from the app's Database tab and run
 The folder is a Docker volume named `orbit-data-<app slug>` on the app server. After the first deploy:
 
 ```bash
-scp root@157.180.94.129:/root/home-dashboard/data/board.json .
+scp root@<old box IP>:/root/home-dashboard/data/board.json .
 scp board.json root@<app server IP>:/tmp/
 ssh root@<app server IP> 'docker cp /tmp/board.json $(docker ps -qf label=orbit.app=<app slug>):/app/data/board.json'
 ```
@@ -362,9 +329,8 @@ Then restart the app from its page (the menu next to Deploy).
 - Env changes take effect with the next deploy.
 - Logs: the app's Deploys tab shows build and start logs. Runtime logs on the app server:
   `docker logs -f $(docker ps -qf label=orbit.app=<app slug>)`.
-- Dokkr itself: `pm2 logs dokkr` on the old box.
+- Dokkr itself: `pm2 logs dokkr` on the server it runs on (section 8).
 
 ## Not done in this MVP
 
 - Workers without a web page (deals.kaarel.dev).
-- Moving Dokkr itself off the old box.
