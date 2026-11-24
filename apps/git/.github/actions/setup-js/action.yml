@@ -1,0 +1,26 @@
+name: Set up Node, pnpm and Bun
+description: Installs the versions the repo pins and runs pnpm install.
+inputs:
+  filter:
+    description: pnpm --filter for the install. Empty installs the whole workspace.
+    default: ""
+  bun:
+    description: Install Bun too.
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+    # Same Bun as the Dockerfile.
+    - if: inputs.bun == 'true'
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: 1.4.4
+    - shell: bash
+      env:
+        FILTER: ${{ inputs.filter }}
+      run: pnpm install --frozen-lockfile ${FILTER:+--filter "$FILTER"}

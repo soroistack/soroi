@@ -3,8 +3,12 @@
 import { $ } from "bun";
 
 const out = "dist/plaingit-web";
+// PLAINGIT_WEB_TARGET picks the Bun runtime to embed, like bun-linux-arm64. The default is this machine's.
+const target = process.env.PLAINGIT_WEB_TARGET
+  ? [`--target=${process.env.PLAINGIT_WEB_TARGET}`]
+  : [];
 await $`rm -rf dist && mkdir -p dist`;
-await $`bun build .output/server/index.mjs --compile --minify --sourcemap=none --outfile ${out}`;
+await $`bun build .output/server/index.mjs --compile ${target} --minify --sourcemap=none --outfile ${out}`;
 const raw = await Bun.file(out).bytes();
 const packed = Bun.zstdCompressSync(raw, { level: 12 });
 await Bun.write(`${out}.zst`, packed);

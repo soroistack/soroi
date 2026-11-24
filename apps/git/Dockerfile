@@ -19,6 +19,8 @@ COPY --from=web /src/apps/web/dist/plaingit-web.zst apps/web/dist/plaingit-web.z
 RUN cargo build --release -j 2 -p gitd -p pgit
 
 FROM debian:bookworm-slim
+# Links the GHCR package to the repository.
+LABEL org.opencontainers.image.source=https://github.com/kaareloun/plaingit
 RUN apt-get update \
   && apt-get install -y --no-install-recommends git ca-certificates \
   && rm -rf /var/lib/apt/lists/* \

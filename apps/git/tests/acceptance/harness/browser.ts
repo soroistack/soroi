@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, expect as pwExpect, type Browser, type BrowserContext, type Locator, type Page } from "@playwright/test";
@@ -8,9 +8,10 @@ import type { Server, User } from "./server";
 export { pwExpect as expect };
 export type { Page };
 
-const executablePath =
-  process.env.ACCEPTANCE_CHROME ??
+const cachedChrome =
   "/home/kaarel/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell";
+// Without ACCEPTANCE_CHROME or the cached shell, Playwright uses the browser that `playwright install` put in place (CI does that).
+const executablePath = process.env.ACCEPTANCE_CHROME || (existsSync(cachedChrome) ? cachedChrome : undefined);
 
 // At most two browsers run at once across all test files, to keep memory low.
 const maxBrowsers = Number(process.env.ACCEPTANCE_BROWSERS ?? 2);

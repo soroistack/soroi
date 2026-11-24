@@ -1,0 +1,186 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/kaareloun/plaingit
+
+jobs:
+  # musl makes the Rust binaries static, so they do not need the runner's new glibc.
+  # The embedded web app is a Bun binary for the same CPU. It still needs glibc on the host.
+  plaingit:
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            bun_target: bun-linux-x64
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            bun_target: bun-linux-arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      TARGET: ${{ matrix.arch }}-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-js
+        with:
+          filter: plaingit-web
+      - run: pnpm --filter plaingit-web build
+        env:
+          PLAINGIT_WEB_TARGET: ${{ matrix.bun_target }}
+      # ring and zstd compile C. TARGET_CC applies to the musl target only, not to build scripts.
+      - run: |
+          sudo apt-get update && sudo apt-get install -y musl-tools
+          echo "TARGET_CC=musl-gcc" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ env.TARGET }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ env.TARGET }}
+      - run: cargo build --release --locked -p gitd --target "$TARGET"
+      - run: |
+          mkdir -p dist
+          cp "target/$TARGET/release/plaingit" "dist/plaingit-linux-${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-plaingit-linux-${{ matrix.arch }}
+          path: dist/*
+
+  # pgit is the CLI people run on laptops, so it also ships for macOS.
+  pgit:
+    strategy:
+      matrix:
+        include:
+          - asset: pgit-linux-x86_64
+            target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+          - asset: pgit-linux-aarch64
+            target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+          - asset: pgit-darwin-aarch64
+            target: aarch64-apple-darwin
+            runner: macos-15
+          # Cross-compiled on Apple silicon. Xcode builds for both CPUs.
+          - asset: pgit-darwin-x86_64
+            target: x86_64-apple-darwin
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y musl-tools
+          echo "TARGET_CC=musl-gcc" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - run: cargo build --release --locked -p pgit --target ${{ matrix.target }}
+      - run: |
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/pgit" "dist/${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-${{ matrix.asset }}
+          path: dist/*
+
+  github-release:
+    needs: [plaingit, pgit]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: bin-*
+          merge-multiple: true
+      # install.sh checks downloads against SHA256SUMS.
+      - working-directory: dist
+        run: |
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+      # A tag like v1.2.0-rc.1 makes a pre-release, which releases/latest skips.
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+
+  # Each platform builds on its own native runner and pushes by digest. docker-manifest joins them under the tags.
+  docker:
+    strategy:
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
+      - env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p digests
+          touch "digests/${DIGEST#sha256:}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ strategy.job-index }}
+          path: digests/*
+          retention-days: 1
+
+  docker-manifest:
+    needs: docker
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: digests
+          pattern: digest-*
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Pre-release tags do not move latest.
+      - working-directory: digests
+        run: |
+          args=(-t "$IMAGE:$GITHUB_REF_NAME")
+          [[ $GITHUB_REF_NAME == *-* ]] || args+=(-t "$IMAGE:latest")
+          args+=(--annotation "index:org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY")
+          for digest in *; do args+=("$IMAGE@sha256:$digest"); done
+          docker buildx imagetools create "${args[@]}"
+      - run: docker buildx imagetools inspect "$IMAGE:$GITHUB_REF_NAME"

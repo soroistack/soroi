@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-js
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm format
+      - run: pnpm test
+
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace -- -D warnings
+      - run: cargo test --workspace
+
+  # Builds the release binaries once for both acceptance runs.
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-js
+        with:
+          filter: plaingit-web
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm --filter plaingit-web build
+      - run: cargo build --release --locked -p gitd -p pgit
+      - uses: actions/upload-artifact@v7
+        with:
+          name: binaries
+          path: |
+            target/release/plaingit
+            target/release/pgit
+          retention-days: 3
+
+  acceptance:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - db: sqlite
+            postgres_image: ""
+            database_url_base: ""
+          - db: postgres
+            postgres_image: postgres:18-alpine
+            database_url_base: postgres://postgres@127.0.0.1:5432
+    name: acceptance (${{ matrix.db }})
+    services:
+      # An empty image skips the service, so only the postgres run starts it.
+      postgres:
+        image: ${{ matrix.postgres_image }}
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-retries 30
+    env:
+      PLAINGIT_BIN: ${{ github.workspace }}/bin/plaingit
+      PGIT_BIN: ${{ github.workspace }}/bin/pgit
+      PLAINGIT_TEST_DATABASE_URL_BASE: ${{ matrix.database_url_base }}
+      # Hosted runners for private repos have 2 CPUs. Each test file starts its own server.
+      ACCEPTANCE_WORKERS: 2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-js
+        with:
+          filter: plaingit-acceptance
+          bun: "false"
+      - uses: actions/download-artifact@v8
+        with:
+          name: binaries
+          path: bin
+      # Artifacts drop the executable bit.
+      - run: chmod +x bin/plaingit bin/pgit
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/acceptance/package.json') }}
+      - run: pnpm --filter plaingit-acceptance exec playwright install --with-deps chromium-headless-shell
+      - run: pnpm test:acceptance

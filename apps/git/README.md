@@ -2,31 +2,52 @@
 
 Minimal Git hosting with a keyboard-first UI. One binary, one data folder.
 
-## Run it
+## Install
 
-PlainGit is one file, `plaingit`. It needs only `git` 2.40 or newer on the host. Download it from any running instance (its landing page shows the same steps), or build it from source (see Develop):
+PlainGit is one file, `plaingit`, for Linux on x86_64 or arm64. It needs only `git` 2.40 or newer on the host. The install script picks the build for the machine from the latest GitHub release, checks its SHA-256 checksum and puts it in `/usr/local/bin` (or `~/.local/bin` when that is not writable):
 
 ```sh
-curl -fLo plaingit https://HOST/download/plaingit
-chmod +x plaingit
-./plaingit serve --data ./data --url http://localhost:3000
+curl -fsSL https://raw.githubusercontent.com/kaareloun/plaingit/main/install.sh | sh
+plaingit serve --data ./data --url http://localhost:3000
+```
+
+`sh -s pgit` installs the `pgit` CLI instead (Linux and macOS, x86_64 and arm64). `PLAINGIT_VERSION=v0.2.0` installs a given release, and `PLAINGIT_INSTALL_DIR` picks the folder. The release page also has every binary and `SHA256SUMS` for a manual download.
+
+The repository is private for now, so anonymous downloads fail. Until it is public, the script falls back to the GitHub CLI when `gh` is installed and logged in (`gh auth login`), and the script itself comes from the API:
+
+```sh
+gh api repos/kaareloun/plaingit/contents/install.sh -H "Accept: application/vnd.github.raw" | sh
+```
+
+A running instance also offers its own binary, and its landing page shows the same steps:
+
+```sh
+curl -fLo plaingit https://HOST/download/plaingit && chmod +x plaingit
 ```
 
 Open http://localhost:3000. The first account you create becomes the admin. After that, signup is closed unless you start with `--open-signup`. An admin adds people from the command line:
 
 ```sh
-./plaingit user create --data ./data --username mari --email mari@example.com --password 'a-long-password'
+plaingit user create --data ./data --username mari --email mari@example.com --password 'a-long-password'
 ```
 
 Make an access token for a user the same way, for scripts and CI that start without a browser. It prints only the token:
 
 ```sh
-./plaingit token create --data ./data --username mari --name ci
+plaingit token create --data ./data --username mari --name ci
 ```
 
-With Docker: `docker compose up -d`. The data lives in `./data`, which the container user must be able to write.
-
 On its first start, `plaingit` unpacks the web app it carries to `<data>/web` and runs it on a local port, so the data folder must allow running programs (not `noexec`). The two processes use about 80 MB at idle.
+
+### Docker
+
+Every release also pushes a multi-arch image (amd64 and arm64) to `ghcr.io/kaareloun/plaingit`, tagged with the version (`:v0.2.0`) and `:latest`. While the repository is private, run `docker login ghcr.io` first with a GitHub token that has `read:packages`.
+
+```sh
+docker run -d --name plaingit -p 3000:3000 -p 2222:2222 -v plaingit-data:/data ghcr.io/kaareloun/plaingit:latest
+```
+
+`docker compose up -d` in this repository runs the same image (`PLAINGIT_VERSION=v0.2.0` pins a tag), with the data in `./data`, which the container user must be able to write. `docker compose up -d --build` builds the image from the checkout instead. [deploy/](deploy/README.md) has a setup for a hosted instance with Postgres behind a reverse proxy.
 
 ## Database
 
@@ -180,6 +201,8 @@ pnpm test:acceptance             # builds the binary, then the black-box suite
 ```
 
 `tests/acceptance` drives a running server through git, API v1, the runner protocol, MCP, webhooks, `pgit` and the browser. `PLAINGIT_TEST_DATABASE_URL_BASE=postgres://user@host:5432` runs it on Postgres, with a new database per server. See [tests/acceptance/README.md](tests/acceptance/README.md).
+
+CI (`.github/workflows/ci.yml`) runs these checks on every pull request and push to `main`, and the acceptance suite on SQLite and on Postgres. To release, push a tag: `git tag v0.2.0 && git push origin v0.2.0`. `.github/workflows/release.yml` then builds `plaingit` for Linux x86_64 and arm64, `pgit` for Linux and macOS, attaches them with `SHA256SUMS` to a GitHub release, and pushes the Docker image. A tag with a `-` (like `v0.2.0-rc.1`) makes a pre-release and does not move `latest`.
 
 Schema changes: edit a feature's `server/schema.ts`, then `pnpm --filter plaingit-web db:generate <name>` writes a migration for SQLite and one for Postgres. A unit test checks that both dialects have the same tables.
 

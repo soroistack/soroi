@@ -6,7 +6,7 @@ The internal page data (`/api/page`) and the UI's own `/api/...` endpoints are n
 
 ## Run
 
-Needs Node 22, pnpm, Bun, Rust (cargo), git 2.40 or newer, `ssh` and `ssh-keygen`, `openssl`, and the Playwright Chromium headless shell in `~/.cache/ms-playwright`.
+Needs Node 22, pnpm, Bun, Rust (cargo), git 2.40 or newer, `ssh` and `ssh-keygen`, `openssl`, and the Playwright Chromium headless shell (`pnpm --filter plaingit-acceptance exec playwright install chromium-headless-shell`).
 
 ```sh
 pnpm install          # at the repository root
@@ -41,7 +41,7 @@ Other knobs:
 | --- | --- | --- |
 | `ACCEPTANCE_WORKERS` | `4` | Test files that run at once. Each file starts its own server. |
 | `ACCEPTANCE_BROWSERS` | `2` | Browsers that run at once, across all files. |
-| `ACCEPTANCE_CHROME` | the cached `chromium_headless_shell-1255` | Chromium binary. It always runs headless. |
+| `ACCEPTANCE_CHROME` | the cached `chromium_headless_shell-1255`, else the one `playwright install chromium-headless-shell` installs | Chromium binary. It always runs headless. |
 | `ACCEPTANCE_KEEP` | off | Keep each server's temp folder (data, work trees, `server.log`) and its Postgres database. |
 | `PLAINGIT_TEST_DATABASE_URL_BASE` | off | A Postgres server, like `postgres://postgres@127.0.0.1:5432`, whose user may create databases. Each test server then gets a new database there instead of SQLite, dropped when it stops. |
 
