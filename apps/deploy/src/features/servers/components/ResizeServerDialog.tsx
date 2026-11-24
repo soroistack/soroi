@@ -8,13 +8,13 @@ import { formatCents } from "~/features/billing/format-money";
 import { useNow } from "~/features/databases/components/use-now";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { DiskChoice } from "~/features/servers/components/DiskChoice";
 import { STOCK_CHECK_MINUTES } from "~/features/servers/stock-wait";
 import { lastInStockLabel } from "~/features/servers/stock-wait";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
-import { Checkbox } from "~/ui/Checkbox";
 import { Dialog } from "~/ui/Dialog";
 import { Select } from "~/ui/Select";
 import { Spinner } from "~/ui/Spinner";
@@ -38,7 +38,7 @@ export function ResizeServerDialog({
   const now = useNow();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<string | null>(initialTarget ?? null);
-  const [upgradeDisk, setUpgradeDisk] = useState(false);
+  const [upgradeDisk, setUpgradeDisk] = useState(true);
   // client-query: dialog data. The trigger prefetches it on intent, so the dialog opens
   // filled. It loads here only when the click comes first.
   const options = useQuery({
@@ -136,10 +136,12 @@ export function ResizeServerDialog({
               placeholder="Pick a server type"
             />
             {chosen && chosen.diskGb > server.primaryDiskGb ? (
-              <Checkbox
-                checked={upgradeDisk}
-                onCheckedChange={(checked) => setUpgradeDisk(checked)}
-                label={`Grow the disk to ${chosen.diskGb} GB. You cannot size down again.`}
+              <DiskChoice
+                currentType={server.serverType.name}
+                currentDiskGb={server.primaryDiskGb}
+                targetDiskGb={chosen.diskGb}
+                upgradeDisk={upgradeDisk}
+                onChange={setUpgradeDisk}
               />
             ) : null}
             {outOfStock ? (
