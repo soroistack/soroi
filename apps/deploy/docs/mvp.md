@@ -334,7 +334,7 @@ Then restart the app from its page (the menu next to Deploy).
 ## 8. Connect an AI agent (MCP)
 
 Dokkr is a remote MCP server at `https://dokkr.kaarel.dev/mcp`. Account menu → Agents shows the setup for
-Claude Code (`claude mcp add --transport http dokkr https://dokkr.kaarel.dev/mcp`), Claude Desktop and Cursor.
+Claude Code (`claude mcp add --scope user --transport http dokkr https://dokkr.kaarel.dev/mcp`), Claude Desktop and Cursor.
 The agent opens Dokkr in the browser; sign in and pick its access on the consent page:
 
 - Read only: servers, apps, plans and the audit log.

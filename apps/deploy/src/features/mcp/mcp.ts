@@ -28,7 +28,7 @@ export function agentSetupSnippets(baseUrl: string) {
   const url = `${baseUrl}${MCP_PATH}`;
   return {
     url,
-    claudeCode: `claude mcp add --transport http dokkr ${url}`,
+    claudeCode: `claude mcp add --scope user --transport http dokkr ${url}`,
     claudeDesktop: JSON.stringify(
       {
         mcpServers: {
