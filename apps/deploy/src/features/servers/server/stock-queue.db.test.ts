@@ -439,7 +439,7 @@ describe.skipIf(!databaseUrl)("server stock queue (database)", () => {
     expect(await statusOf(id)).toBe("cancelled");
   });
 
-  it("shows a finished wait until a day after the list first showed it", async () => {
+  it("shows a finished wait until 10 minutes after the list first showed it", async () => {
     const member = await createMember();
     const hour = 60 * 60 * 1000;
     const finishedAt = new Date(clock.now() - 30 * 24 * hour);
@@ -469,8 +469,8 @@ describe.skipIf(!databaseUrl)("server stock queue (database)", () => {
     expect(await listAt(0)).toMatchObject([
       { id: row.id, status: "failed", error: "Out of luck." },
     ]);
-    expect(await listAt(23 * hour)).toHaveLength(1);
-    expect(await listAt(25 * hour)).toEqual([]);
+    expect(await listAt(9 * 60 * 1000)).toHaveLength(1);
+    expect(await listAt(11 * 60 * 1000)).toEqual([]);
   });
 
   it("shuts a running server down, resizes it and starts it when stock appears", async () => {

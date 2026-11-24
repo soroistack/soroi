@@ -47,7 +47,7 @@ import {
 // Billing reads the server env. Load it on use, like the rest of the servers feature.
 const billing = () => import("~/features/billing/server/service");
 
-const FINISHED_SHOWN_MS = 24 * 60 * 60 * 1000;
+const FINISHED_SHOWN_MS = 10 * 60 * 1000;
 
 export interface StockQueueDeps {
   cloud?: ServerDeps;
@@ -244,7 +244,7 @@ export async function queueForStock(
   return { ok: true, id: row.id };
 }
 
-// Waits still in progress, and done or failed ones until a day after the list first showed them.
+// Waits still in progress, and done or failed ones until 10 minutes after the list first showed them.
 // Cancelled waits leave the list at once: the person cancelled them.
 export async function listStockWaits(
   db: DbOrTx,
