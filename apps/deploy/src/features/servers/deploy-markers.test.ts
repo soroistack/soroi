@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { deployMarkersOf } from "~/features/servers/deploy-markers";
+import {
+  deployMarkersOf,
+  dokkrDeployMarkersOf,
+} from "~/features/servers/deploy-markers";
 
 const at = (iso: string) => new Date(iso);
 const deploy = (
@@ -68,5 +71,22 @@ describe("deployMarkersOf", () => {
         onServer,
       ),
     ).toEqual([]);
+  });
+});
+
+describe("dokkrDeployMarkersOf", () => {
+  it("marks each deploy of Dokkr itself with its commit", () => {
+    expect(
+      dokkrDeployMarkersOf([
+        { at: new Date("2026-11-24T10:25:32Z"), commit: "5c2d941" },
+      ]),
+    ).toEqual([
+      {
+        id: `dokkr-${Date.parse("2026-11-24T10:25:32Z")}`,
+        t: Date.parse("2026-11-24T10:25:32Z"),
+        label: "Dokkr 5c2d941",
+        tone: "neutral",
+      },
+    ]);
   });
 });

@@ -242,6 +242,11 @@ export const METRIC_WINDOW_KEYS = Object.keys(METRIC_WINDOWS) as [
   ...MetricWindow[],
 ];
 
+export const deployMarksInput = z.object({
+  id: serverId,
+  window: z.enum(METRIC_WINDOW_KEYS).default("1h"),
+});
+
 export const serverMetricsInput = z.object({
   id: serverId,
   type: z.enum(["cpu", "disk", "network"]),

@@ -7,6 +7,8 @@ import { AppsEmptyState } from "~/features/apps/components/AppsEmptyState";
 import { GitConnections } from "~/features/apps/components/GitConnections";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { useNow } from "~/features/databases/components/use-now";
+import { DokkrAppCard } from "~/features/dokkr-host/components/DokkrAppCard";
+import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { listContainer } from "~/ui/motion-presets";
@@ -17,7 +19,13 @@ export function AppList() {
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
   const now = useNow();
   useLiveApps();
-  const servers = new Set(apps.flatMap((app) => app.server?.id ?? []));
+  const dokkr = useDokkrApp();
+  const dokkrShown = dokkr?.serverId ? dokkr : null;
+  const servers = new Set([
+    ...apps.flatMap((app) => app.server?.id ?? []),
+    ...(dokkrShown?.serverId ? [dokkrShown.serverId] : []),
+  ]);
+  const count = apps.length + (dokkrShown ? 1 : 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -25,8 +33,8 @@ export function AppList() {
         title="Apps"
         description="Your apps, the servers they share and every deploy. Push to your branch and Dokkr ships it."
         meta={
-          apps.length > 0
-            ? `${apps.length} ${apps.length === 1 ? "app" : "apps"} on ${servers.size} ${servers.size === 1 ? "server" : "servers"}`
+          count > 0
+            ? `${count} ${count === 1 ? "app" : "apps"} on ${servers.size} ${servers.size === 1 ? "server" : "servers"}`
             : undefined
         }
         actions={
@@ -40,7 +48,7 @@ export function AppList() {
         }
       />
       <GitConnections />
-      {apps.length === 0 ? (
+      {count === 0 ? (
         <AppsEmptyState />
       ) : (
         <motion.ul
@@ -49,6 +57,7 @@ export function AppList() {
           animate="visible"
           className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
         >
+          {dokkrShown ? <DokkrAppCard dokkr={dokkrShown} now={now} /> : null}
           {apps.map((app) => (
             <AppCard key={app.id} app={app} now={now} />
           ))}

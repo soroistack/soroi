@@ -18,6 +18,9 @@ export const Route = createFileRoute("/_app/apps/")({
         context.trpc.apps.list.queryOptions(),
       ),
       context.queryClient.ensureQueryData(
+        context.trpc.dokkrHost.app.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
         context.trpc.apps.git.connections.queryOptions(),
       ),
       context.queryClient.ensureQueryData(

@@ -21,10 +21,38 @@ function hostIpv4s() {
     .map((entry) => entry.address);
 }
 
+// ops/mvp/deploy.sh appends "<UTC time> <commit>" after each deploy that passed its health check.
+export function parseDeployHistory(text: string, keep = 100) {
+  return text
+    .split("\n")
+    .map((line) => line.trim().split(" "))
+    .flatMap(([at, commit]) => {
+      const time = at ? Date.parse(at) : Number.NaN;
+      return commit && !Number.isNaN(time)
+        ? [{ at: new Date(time), commit }]
+        : [];
+    })
+    .slice(-keep);
+}
+
+async function deployHistory(build: Awaited<ReturnType<typeof runningBuild>>) {
+  const text = await readFile(
+    path.join(process.cwd(), "deploy-history.log"),
+    "utf8",
+  ).catch(() => "");
+  const deploys = parseDeployHistory(text);
+  // The running build counts as a deploy until the history file has it.
+  return build && !deploys.some((deploy) => deploy.commit === build.commit)
+    ? [...deploys, { at: build.deployedAt, commit: build.commit }]
+    : deploys;
+}
+
 export async function readDokkrProcess() {
+  const build = await runningBuild();
   return {
     ipv4s: hostIpv4s(),
-    build: await runningBuild(),
+    build,
+    deploys: await deployHistory(build),
     memoryBytes: process.memoryUsage().rss,
   };
 }

@@ -1,6 +1,13 @@
 import { tracked, TRPCError } from "@trpc/server";
+import { isPlatformOwner } from "~/features/accounts/server/service";
+import { listServerDeployments } from "~/features/apps/server/service";
 import { getResource } from "~/features/cloud-resources/server/service";
+import { getDokkrApp } from "~/features/dokkr-host/server/service";
 import { createPlanProcedures } from "~/features/operations/server/plan-procedures";
+import {
+  deployMarkersOf,
+  dokkrDeployMarkersOf,
+} from "~/features/servers/deploy-markers";
 import { watchLiveMetrics } from "~/features/servers/server/metrics";
 import {
   getCreateOptions,
@@ -18,7 +25,9 @@ import {
   queueForStock,
 } from "~/features/servers/server/stock-queue";
 import {
+  deployMarksInput,
   LIVE_METRICS_INTERVAL_MS,
+  METRIC_WINDOWS,
   planServerInput,
   SERVER_OPERATIONS,
   serverIdInput,
@@ -69,6 +78,28 @@ export const serversRouter = createTRPCRouter({
       const metrics = await getServerMetrics(ctx.db, ctx.workspace.id, input);
       if (!metrics) throw NOT_FOUND();
       return metrics;
+    }),
+
+  // App deploys on the server inside a metrics window, and Dokkr's own when it runs there.
+  deployMarks: workspaceProcedure
+    .input(deployMarksInput)
+    .query(async ({ ctx, input }) => {
+      const since = new Date(Date.now() - METRIC_WINDOWS[input.window].ms);
+      const [deploys, dokkr] = await Promise.all([
+        listServerDeployments(ctx.db, ctx.workspace.id, input.id, since),
+        isPlatformOwner(ctx.user)
+          ? getDokkrApp(ctx.db, ctx.workspace.id)
+          : null,
+      ]);
+      return [
+        ...deployMarkersOf(
+          deploys,
+          new Set(deploys.map((deploy) => deploy.appId)),
+        ),
+        ...(dokkr?.serverId === input.id
+          ? dokkrDeployMarkersOf(dokkr.deploys)
+          : []),
+      ].filter((marker) => marker.t >= since.getTime());
     }),
 
   // Streams the last 5 minutes of CPU and network every 10 seconds.

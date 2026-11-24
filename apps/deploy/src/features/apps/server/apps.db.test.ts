@@ -1050,4 +1050,36 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     const other = await t.createMember();
     expect(await listRecentDeployments(db, other.workspace.id)).toEqual([]);
   });
+
+  it("lists a server's deploys inside a time window for chart markers", async () => {
+    const { db } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    await createWebApp(member, server.id, connection.id);
+    await claim(agentToken);
+    const { listServerDeployments } =
+      await import("~/features/apps/server/service");
+    const hourAgo = new Date(Date.now() - 3_600_000);
+    const listed = await listServerDeployments(
+      db,
+      member.workspace.id,
+      server.id,
+      hourAgo,
+    );
+    expect(listed).toEqual([
+      expect.objectContaining({
+        appName: "web",
+        number: 1,
+        status: "building",
+      }),
+    ]);
+    expect(listed[0]?.startedAt).toBeInstanceOf(Date);
+    const later = new Date(Date.now() + 3_600_000);
+    expect(
+      await listServerDeployments(db, member.workspace.id, server.id, later),
+    ).toEqual([]);
+    const other = await t.createMember();
+    expect(
+      await listServerDeployments(db, other.workspace.id, server.id, hourAgo),
+    ).toEqual([]);
+  });
 });

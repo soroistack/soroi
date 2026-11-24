@@ -17,6 +17,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  or,
 } from "drizzle-orm";
 import { z } from "zod/v4";
 import {
@@ -762,4 +763,35 @@ export async function getServerAppsSummary(
     },
     advice,
   };
+}
+
+// Deploys of the apps on one server that started or ended after `since`, for chart markers.
+export async function listServerDeployments(
+  db: DbOrTx,
+  workspaceId: string,
+  serverId: string,
+  since: Date,
+) {
+  return db
+    .select({
+      id: Deployment.id,
+      appId: Deployment.appId,
+      appName: App.name,
+      number: Deployment.number,
+      status: Deployment.status,
+      startedAt: Deployment.startedAt,
+      finishedAt: Deployment.finishedAt,
+    })
+    .from(Deployment)
+    .innerJoin(App, eq(App.id, Deployment.appId))
+    .where(
+      and(
+        eq(Deployment.workspaceId, workspaceId),
+        eq(App.serverResourceId, serverId),
+        isNull(App.deletedAt),
+        or(gte(Deployment.finishedAt, since), gte(Deployment.startedAt, since)),
+      ),
+    )
+    .orderBy(desc(Deployment.createdAt))
+    .limit(200);
 }

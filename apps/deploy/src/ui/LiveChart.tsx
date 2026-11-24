@@ -75,15 +75,19 @@ export function LiveChart({
   const last = coords.at(-1);
   const area =
     first && last ? `${line} L${last.x} ${HEIGHT} L${first.x} ${HEIGHT} Z` : "";
-  // Points come every intervalMs, so a moment's x is its distance from the latest point.
+  // A moment's x sits between the first and last point, in proportion to its time.
+  const oldest = visible[0];
   const placed =
-    first && latest
+    first && last && oldest && latest && latest.t > oldest.t
       ? markers
           .map((marker) => ({
             ...marker,
-            x: span - (latest.t - marker.t) / intervalMs,
+            x:
+              first.x +
+              ((marker.t - oldest.t) / (latest.t - oldest.t)) *
+                (last.x - first.x),
           }))
-          .filter((marker) => marker.x >= first.x && marker.x <= span)
+          .filter((marker) => marker.x >= first.x && marker.x <= last.x)
       : [];
 
   return (

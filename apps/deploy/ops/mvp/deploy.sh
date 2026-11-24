@@ -39,6 +39,8 @@ mv .output-next .output
 for _ in $(seq 1 45); do
   if curl -fsS --max-time 3 http://127.0.0.1:3009/api/health >/dev/null; then
     echo "Dokkr is up: $(curl -fsS http://127.0.0.1:3009/api/health)"
+    # Dokkr reads this file to mark its own deploys on its server's charts.
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $(git rev-parse --short=7 HEAD)" >>deploy-history.log
     exit 0
   fi
   sleep 2

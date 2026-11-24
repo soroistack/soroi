@@ -32,6 +32,9 @@ export function MetricsHistoryCharts({
       window: range,
     }),
   );
+  const { data: markers } = useSuspenseQuery(
+    trpc.servers.deployMarks.queryOptions({ id: serverId, window: range }),
+  );
   const points = (
     data: typeof cpu.data,
     key: string,
@@ -60,6 +63,7 @@ export function MetricsHistoryCharts({
         max={100}
         intervalMs={0}
         format={formatPercent}
+        markers={markers}
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <LiveChart
@@ -69,6 +73,7 @@ export function MetricsHistoryCharts({
           min={0}
           intervalMs={0}
           format={formatBytesPerSecond}
+          markers={markers}
         />
         <LiveChart
           label="Network out"
@@ -78,6 +83,7 @@ export function MetricsHistoryCharts({
           min={0}
           intervalMs={0}
           format={formatBytesPerSecond}
+          markers={markers}
         />
       </div>
     </div>

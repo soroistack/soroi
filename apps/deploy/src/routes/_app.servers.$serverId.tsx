@@ -22,6 +22,12 @@ export const Route = createFileRoute("/_app/servers/$serverId")({
       // Deploy markers on the live charts.
       queryClient.ensureQueryData(trpc.apps.list.queryOptions()),
       queryClient.ensureQueryData(trpc.apps.recentDeployments.queryOptions()),
+      queryClient.ensureQueryData(
+        trpc.servers.deployMarks.queryOptions({
+          id,
+          window: DEFAULT_METRIC_WINDOW,
+        }),
+      ),
       ...(["cpu", "network"] as const).map((type) =>
         queryClient.ensureQueryData(
           trpc.servers.metrics.queryOptions({

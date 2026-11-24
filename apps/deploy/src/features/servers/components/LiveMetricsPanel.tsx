@@ -2,7 +2,11 @@ import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
-import { deployMarkersOf } from "~/features/servers/deploy-markers";
+import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
+import {
+  deployMarkersOf,
+  dokkrDeployMarkersOf,
+} from "~/features/servers/deploy-markers";
 import {
   formatBytesPerSecond,
   formatPercent,
@@ -24,12 +28,18 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
   const { data: deploys } = useSuspenseQuery(
     trpc.apps.recentDeployments.queryOptions(),
   );
-  const markers = deployMarkersOf(
-    deploys,
-    new Set(
-      apps.filter((app) => app.server?.id === server.id).map((app) => app.id),
+  const dokkr = useDokkrApp();
+  const markers = [
+    ...deployMarkersOf(
+      deploys,
+      new Set(
+        apps.filter((app) => app.server?.id === server.id).map((app) => app.id),
+      ),
     ),
-  );
+    ...(dokkr?.serverId === server.id
+      ? dokkrDeployMarkersOf(dokkr.deploys)
+      : []),
+  ];
   const series = (key: "cpu" | "netIn" | "netOut") =>
     points.map((point) => ({ t: point.t, v: point[key] }));
 

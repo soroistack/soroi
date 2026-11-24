@@ -41,6 +41,18 @@ function markOf(deploy: DeployInput) {
   }
 }
 
+// Dokkr's own deploys, from its deploy history. Dokkr runs outside Docker, so they are not app deploys.
+export function dokkrDeployMarkersOf(
+  deploys: readonly { at: Date; commit: string }[],
+): DeployMarker[] {
+  return deploys.map((deploy) => ({
+    id: `dokkr-${deploy.at.getTime()}`,
+    t: deploy.at.getTime(),
+    label: `Dokkr ${deploy.commit}`,
+    tone: "neutral",
+  }));
+}
+
 // Deploys of apps on one server, as marks on its telemetry charts. A finished deploy is marked
 // when it ended, a running one when it started. Queued and cancelled deploys changed nothing.
 export function deployMarkersOf(

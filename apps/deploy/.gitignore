@@ -3,6 +3,7 @@ coverage
 .nitro/
 .output/
 .output-*/
+deploy-history.log
 .tanstack/
 .cache
 dist/

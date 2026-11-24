@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { setCommandPaletteOpen } from "~/features/command-palette/command-palette-store";
 import { prefetchPaletteLists } from "~/features/command-palette/palette-prefetch";
+import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { OrbitFocusPanel } from "~/features/home/components/OrbitFocusPanel";
 import { OrbitMap } from "~/features/home/components/OrbitMap";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
@@ -29,7 +30,8 @@ export function HomeHero({ selection }: { selection: OrbitSelection }) {
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
   useLiveApps();
   const servers = stack.servers.length;
-  const apps = stack.apps.length;
+  const dokkr = useDokkrApp();
+  const apps = stack.apps.length + (dokkr?.serverId ? 1 : 0);
   const showApps = apps > 0;
   const count = showApps ? apps : servers;
   const noun = showApps
