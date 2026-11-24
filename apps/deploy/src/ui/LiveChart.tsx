@@ -26,8 +26,20 @@ interface LiveChartProps {
   // Expected time between points. The slide lasts this long.
   intervalMs?: number;
   format?: (value: number) => string;
+  // Moments marked with a thin line and a short label, e.g. deploys. `t` is in ms, as in points.
+  markers?: readonly {
+    id: string;
+    t: number;
+    label: string;
+    tone: "neutral" | "danger";
+  }[];
   className?: string;
 }
+
+const MARKER_TONES = {
+  neutral: { line: "bg-fg-subtle/60", label: "text-fg-muted" },
+  danger: { line: "bg-danger/70", label: "text-danger" },
+} as const;
 
 export function LiveChart({
   points,
@@ -39,6 +51,7 @@ export function LiveChart({
   tone = "ion",
   intervalMs = 1000,
   format = (value) => value.toFixed(1),
+  markers = [],
   className,
 }: LiveChartProps) {
   const gradientId = useId();
@@ -62,6 +75,16 @@ export function LiveChart({
   const last = coords.at(-1);
   const area =
     first && last ? `${line} L${last.x} ${HEIGHT} L${first.x} ${HEIGHT} Z` : "";
+  // Points come every intervalMs, so a moment's x is its distance from the latest point.
+  const placed =
+    first && latest
+      ? markers
+          .map((marker) => ({
+            ...marker,
+            x: span - (latest.t - marker.t) / intervalMs,
+          }))
+          .filter((marker) => marker.x >= first.x && marker.x <= span)
+      : [];
 
   return (
     <figure className={cn("flex flex-col gap-3", className)}>
@@ -133,6 +156,29 @@ export function LiveChart({
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
+            {placed.map((marker) => (
+              <div
+                key={marker.id}
+                title={marker.label}
+                className="absolute inset-y-0"
+                style={{ left: `${(marker.x / span) * 100}%` }}
+              >
+                <span
+                  className={cn(
+                    "absolute inset-y-0 w-px",
+                    MARKER_TONES[marker.tone].line,
+                  )}
+                />
+                <span
+                  className={cn(
+                    "absolute top-6 left-1 font-mono text-xs whitespace-nowrap",
+                    MARKER_TONES[marker.tone].label,
+                  )}
+                >
+                  {marker.label}
+                </span>
+              </div>
+            ))}
           </motion.div>
         )}
         <span className="text-fg-subtle pointer-events-none absolute top-1.5 left-2 font-mono text-[0.6875rem]">

@@ -19,6 +19,9 @@ export const Route = createFileRoute("/_app/servers/$serverId")({
         trpc.apps.serverSummary.queryOptions({ serverId: id }),
       ),
       queryClient.ensureQueryData(trpc.dokkrHost.app.queryOptions()),
+      // Deploy markers on the live charts.
+      queryClient.ensureQueryData(trpc.apps.list.queryOptions()),
+      queryClient.ensureQueryData(trpc.apps.recentDeployments.queryOptions()),
       ...(["cpu", "network"] as const).map((type) =>
         queryClient.ensureQueryData(
           trpc.servers.metrics.queryOptions({

@@ -1,5 +1,8 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
+import { useLiveApps } from "~/features/apps/components/use-live-apps";
+import { deployMarkersOf } from "~/features/servers/deploy-markers";
 import {
   formatBytesPerSecond,
   formatPercent,
@@ -15,6 +18,18 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
     trpc.servers.liveMetrics.subscriptionOptions({ id: server.id }),
   );
   const points = subscription.data?.data ?? [];
+  // Keeps the app list and recent deploys fresh, so a new deploy shows up on the charts.
+  useLiveApps();
+  const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
+  const { data: deploys } = useSuspenseQuery(
+    trpc.apps.recentDeployments.queryOptions(),
+  );
+  const markers = deployMarkersOf(
+    deploys,
+    new Set(
+      apps.filter((app) => app.server?.id === server.id).map((app) => app.id),
+    ),
+  );
   const series = (key: "cpu" | "netIn" | "netOut") =>
     points.map((point) => ({ t: point.t, v: point[key] }));
 
@@ -41,6 +56,7 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
         max={100}
         intervalMs={LIVE_METRICS_INTERVAL_MS}
         format={formatPercent}
+        markers={markers}
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <LiveChart
@@ -49,6 +65,7 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
           min={0}
           intervalMs={LIVE_METRICS_INTERVAL_MS}
           format={formatBytesPerSecond}
+          markers={markers}
         />
         <LiveChart
           label="Network out"
@@ -57,6 +74,7 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
           min={0}
           intervalMs={LIVE_METRICS_INTERVAL_MS}
           format={formatBytesPerSecond}
+          markers={markers}
         />
       </div>
     </GlassPanel>
