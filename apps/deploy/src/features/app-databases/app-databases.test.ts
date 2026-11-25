@@ -8,6 +8,7 @@ import {
   postgresHeadroom,
   restoreCopyInput,
   restoredCopyName,
+  databaseAppSettings,
   tunnelSnippets,
 } from "~/features/app-databases/app-databases";
 
@@ -168,5 +169,24 @@ describe("backup schedule", () => {
         NOW,
       ),
     ).toBeNull();
+  });
+});
+
+describe("databaseAppSettings", () => {
+  it("connects over SSH to the loopback port the agent publishes", () => {
+    expect(
+      databaseAppSettings({
+        serverIp: "203.0.113.7",
+        database: "shop",
+        role: "shop",
+      }),
+    ).toEqual({
+      sshHost: "203.0.113.7",
+      sshUser: "root",
+      host: "127.0.0.1",
+      port: 15432,
+      database: "shop",
+      user: "shop",
+    });
   });
 });

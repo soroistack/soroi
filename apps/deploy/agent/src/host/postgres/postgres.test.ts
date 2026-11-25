@@ -171,9 +171,13 @@ describe("ensurePostgres", () => {
         "512m",
       ]),
     );
-    expect(run.args).not.toContain("--publish");
-    expect(run.args).not.toContain("-p");
-    expect(run.args.join(" ")).not.toMatch(/--publish|\s-p\s|:5432:/);
+    // Loopback only: the internet never reaches Postgres, SSH connections to the server do.
+    const published = run.args.flatMap((arg, index) =>
+      run.args[index - 1] === "--publish" || run.args[index - 1] === "-p"
+        ? [arg]
+        : [],
+    );
+    expect(published).toEqual(["127.0.0.1:15432:5432"]);
     expect(run.args.slice(-3)).toEqual([
       "postgres",
       "-c",

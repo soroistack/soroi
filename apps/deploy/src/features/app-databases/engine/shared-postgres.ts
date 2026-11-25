@@ -17,6 +17,9 @@ import { parseCidr } from "~/features/networks/ip-ranges";
 export const POSTGRES_CONTAINER = "orbit-postgres";
 export const RESTORE_CONTAINER = "orbit-postgres-restore";
 export const SHARED_POSTGRES_PORT = 5432;
+// Published on the server's loopback only, so database apps reach it over their own SSH connection.
+// Not 5432: servers that ran apps before Dokkr often have their own Postgres there.
+export const SHARED_POSTGRES_HOST_PORT = 15432;
 // The postgres user of the official Debian-based images. Host directories the containers write belong to it.
 export const POSTGRES_UID = 999;
 export const STANZA = DEFAULT_STANZA;

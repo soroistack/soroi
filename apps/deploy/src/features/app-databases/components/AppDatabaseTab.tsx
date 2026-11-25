@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Database, Plus, RotateCw, Trash2 } from "lucide-react";
 import { DATABASE_STATUS_VIEW } from "~/features/app-databases/app-database-status";
 import { AppDatabaseCredentials } from "~/features/app-databases/components/AppDatabaseCredentials";
+import { DatabaseAppSettings } from "~/features/app-databases/components/DatabaseAppSettings";
 import { DatabasePlanButton } from "~/features/app-databases/components/DatabasePlanButton";
 import { TunnelSnippets } from "~/features/app-databases/components/TunnelSnippets";
 import { useAppDatabase } from "~/features/app-databases/components/use-app-database-reveal";
@@ -163,12 +164,16 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
 
       <Card
         title="Connect from your computer"
-        description="Postgres is not open to the internet. An SSH tunnel with your server key brings it to localhost:15432 for psql, TablePlus or DBeaver."
+        description="Postgres is not open to the internet. You reach it over SSH with your server key."
       >
+        <DatabaseAppSettings settings={database.databaseApp} />
+        <span className="text-fg-muted text-sm">
+          Or open a tunnel for psql or dbee:
+        </span>
         <TunnelSnippets snippets={database.tunnel} />
         <p className="text-fg-subtle text-[0.8125rem]">
-          psql asks for the password: reveal it once above, or rotate it to get
-          a new one.
+          psql asks for the password. For dbee, put it in place of PASSWORD.
+          Reveal it once above, or rotate it to get a new one.
         </p>
       </Card>
 

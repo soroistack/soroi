@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import {
   POSTGRES_CONTAINER,
+  SHARED_POSTGRES_HOST_PORT,
   SHARED_POSTGRES_PORT,
   TUNNEL_SOCKET,
 } from "~/features/app-databases/engine/shared-postgres";
@@ -185,6 +186,22 @@ export function tunnelSnippets(input: {
     ssh: `ssh -N -L ${LOCAL_TUNNEL_PORT}:${TUNNEL_SOCKET} root@${host}`,
     psql: `psql "postgresql://${input.role}@localhost:${LOCAL_TUNNEL_PORT}/${input.database}"`,
     url: `postgresql://${input.role}:PASSWORD@localhost:${LOCAL_TUNNEL_PORT}/${input.database}`,
+  };
+}
+
+// The "over SSH" settings of TablePlus, DBeaver and DataGrip. They open the SSH connection themselves.
+export function databaseAppSettings(input: {
+  serverIp: string | null;
+  database: string;
+  role: string;
+}) {
+  return {
+    sshHost: input.serverIp ?? "<server-ip>",
+    sshUser: "root",
+    host: "127.0.0.1",
+    port: SHARED_POSTGRES_HOST_PORT,
+    database: input.database,
+    user: input.role,
   };
 }
 

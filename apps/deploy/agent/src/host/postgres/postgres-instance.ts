@@ -18,6 +18,8 @@ import {
   postgresImage,
   renderSharedPgHba,
   renderSharedPostgresConf,
+  SHARED_POSTGRES_HOST_PORT,
+  SHARED_POSTGRES_PORT,
   SPEC_LABEL,
   STANZA,
   USER_DATABASES_QUERY,
@@ -125,7 +127,7 @@ export function backupSecrets(backup: PostgresBackupRepo | null) {
   return backup ? [backup.password, backup.cipherPass] : [];
 }
 
-// No --publish: Postgres is reachable only on the "orbit" network and through the socket directory.
+// Published on 127.0.0.1 only: the internet never reaches it, SSH connections to the server do.
 export function postgresRunArgs(input: {
   image: string;
   memoryMb: number;
@@ -138,6 +140,8 @@ export function postgresRunArgs(input: {
     POSTGRES_CONTAINER,
     "--network",
     DOCKER_NETWORK,
+    "--publish",
+    `127.0.0.1:${SHARED_POSTGRES_HOST_PORT}:${SHARED_POSTGRES_PORT}`,
     "--restart",
     "unless-stopped",
     "--memory",

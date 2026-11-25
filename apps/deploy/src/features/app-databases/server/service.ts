@@ -7,6 +7,7 @@ import {
   DATABASE_ENV_KEYS,
   OPEN_RESTORE_STATUSES,
   postgresHeadroom,
+  databaseAppSettings,
   tunnelSnippets,
 } from "~/features/app-databases/app-databases";
 import {
@@ -460,6 +461,11 @@ export async function getAppDatabase(
           port: SHARED_POSTGRES_PORT,
           envKeys: [...DATABASE_ENV_KEYS],
           tunnel: tunnelSnippets({
+            serverIp: server?.data.ipv4 ?? null,
+            database: own.name,
+            role: own.role,
+          }),
+          databaseApp: databaseAppSettings({
             serverIp: server?.data.ipv4 ?? null,
             database: own.name,
             role: own.role,
