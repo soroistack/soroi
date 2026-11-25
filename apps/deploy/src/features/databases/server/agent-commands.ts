@@ -154,7 +154,11 @@ export async function failCommand(
     );
 }
 
-export async function hasPendingCommands(db: DbOrTx, target: CommandTarget) {
+export async function hasPendingCommands(
+  db: DbOrTx,
+  target: CommandTarget,
+  types?: (typeof AgentCommand.$inferSelect)["type"][],
+) {
   const [row] = await db
     .select({ id: AgentCommand.id })
     .from(AgentCommand)
@@ -162,6 +166,7 @@ export async function hasPendingCommands(db: DbOrTx, target: CommandTarget) {
       and(
         targetFilter(target),
         inArray(AgentCommand.status, ["pending", "sent"]),
+        types ? inArray(AgentCommand.type, types) : undefined,
       ),
     )
     .limit(1);

@@ -874,6 +874,60 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
   });
 
+  it("queues one image prune per server after a deploy goes live, and none after a failed one", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, profile, agentToken } = await appServerMember();
+    const { AgentCommand } = mods();
+    const prunes = () =>
+      db
+        .select({ payload: AgentCommand.payload, status: AgentCommand.status })
+        .from(AgentCommand)
+        .where(
+          drizzle.and(
+            drizzle.eq(AgentCommand.appServerId, profile.id),
+            drizzle.eq(AgentCommand.type, "pruneImages"),
+          ),
+        );
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "prune-app",
+      source: { kind: "image", image: "ghcr.io/acme/prune-app:1" },
+    });
+    const appId = String(created.id);
+    const deployOnce = async (ok: boolean, tag: string) => {
+      const deploy = (await claim(agentToken)).find(
+        (entry) => entry.command.type === "deployApp",
+      );
+      if (!deploy) throw new Error("No deploy command.");
+      await report(agentToken, deploy.id, ok, `orbit/prune-app:${tag}`);
+    };
+    await deployOnce(true, "1");
+    expect(await prunes()).toEqual([
+      { payload: { type: "pruneImages", keepPerApp: 2 }, status: "pending" },
+    ]);
+
+    await run(member, "app.deploy", { appId });
+    await deployOnce(true, "2");
+    expect(await prunes()).toHaveLength(1);
+
+    await db
+      .update(AgentCommand)
+      .set({ status: "done" })
+      .where(drizzle.eq(AgentCommand.type, "pruneImages"));
+    await run(member, "app.deploy", { appId });
+    await deployOnce(false, "3");
+    expect(await prunes()).toEqual([
+      expect.objectContaining({ status: "done" }),
+    ]);
+
+    await run(member, "app.deploy", { appId });
+    await deployOnce(true, "4");
+    expect((await prunes()).map((row) => row.status).sort()).toEqual([
+      "done",
+      "pending",
+    ]);
+  });
+
   it("stores env vars encrypted, returns only their names, and keeps values out of plans and audit", async () => {
     const { db, drizzle, operations } = t.get();
     const { member, server, agentToken } = await appServerMember();

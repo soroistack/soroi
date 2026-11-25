@@ -24,6 +24,7 @@ import {
   deploymentIdOf,
   needsCloneToken,
   openHostCommand,
+  sealHostCommand,
 } from "~/features/apps/server/host-commands";
 import {
   App,
@@ -38,6 +39,7 @@ import {
 } from "~/features/audit/server/service";
 import {
   claimCommandRows,
+  enqueueSealedCommand,
   failCommand,
   hasPendingCommands,
 } from "~/features/databases/server/agent-commands";
@@ -47,6 +49,8 @@ export type AppServerRow = typeof AppServer.$inferSelect;
 // One sample per server this often. 288 rows a day per server.
 export const SAMPLE_EVERY_MS = 5 * 60 * 1000;
 export const SAMPLE_RETENTION_MS = 8 * 24 * 60 * 60 * 1000;
+// Every deploy leaves an image behind. The previous one stays for a quick rollback.
+export const KEEP_IMAGES_PER_APP = 2;
 // Logs kept per deployment. Later chunks are dropped and the deployment is marked truncated.
 export const MAX_LOG_BYTES_PER_DEPLOYMENT = 2 * 1024 * 1024;
 
@@ -265,8 +269,29 @@ async function settleDeploy(
   now: Date,
 ) {
   const outcome = await finishDeployment(db, result, { box: loaded.box, now });
-  if (outcome)
-    await reportDeployments(db, outcome.app, outcome.changed, loaded);
+  if (!outcome) return;
+  const appServerId = outcome.app.appServerId;
+  if (appServerId && outcome.changed.some((row) => row.status === "live")) {
+    await queueImagePrune(db, appServerId, loaded);
+  }
+  await reportDeployments(db, outcome.app, outcome.changed, loaded);
+}
+
+// One queued prune per server is enough: it covers every app on it.
+export async function queueImagePrune(
+  db: DbOrTx,
+  appServerId: string,
+  loaded: Pick<LoadedAppDeps, "box">,
+) {
+  if (await hasPendingCommands(db, { appServerId }, ["pruneImages"])) return;
+  await enqueueSealedCommand(db, {
+    target: { appServerId },
+    type: "pruneImages",
+    payload: sealHostCommand(
+      { type: "pruneImages", keepPerApp: KEEP_IMAGES_PER_APP },
+      loaded.box,
+    ),
+  });
 }
 
 async function appBySlug(db: DbOrTx, appServerId: string, slug: unknown) {
