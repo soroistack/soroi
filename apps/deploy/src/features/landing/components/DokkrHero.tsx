@@ -17,9 +17,6 @@ export function DokkrHero() {
       className="relative flex flex-col gap-8 pt-16 pb-20 sm:pt-24 sm:pb-28"
     >
       <HeroOrbits />
-      <span className="border-line bg-raised/40 rounded-chip text-fg-muted w-fit border px-2.5 py-1 font-mono text-xs">
-        one server, many apps
-      </span>
       <h1
         id="hero-heading"
         className="font-display text-fg max-w-[16ch] text-[2.5rem] leading-[1.02] font-medium tracking-tight sm:text-[4rem]"
