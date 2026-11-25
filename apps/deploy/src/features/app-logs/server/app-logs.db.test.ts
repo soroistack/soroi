@@ -376,9 +376,32 @@ describe.skipIf(!databaseUrl)("app logs (database)", () => {
     await pruneAppLogs(db, new Date("2026-11-23T13:00:00Z"), {
       days: 7,
       linesPerApp: 3,
+      bytesPerApp: 1_000,
     });
     expect(await countAppLogs(db, app.id)).toBe(3);
     const page = await listAppLogs(db, member.workspace.id, { appId: app.id });
     expect(page.lines.map((entry) => entry.text)).toEqual(["d", "c", "b"]);
+  });
+
+  it("drops the oldest lines of an app above its byte cap", async () => {
+    const { db } = t.get();
+    const { pruneAppLogs, listAppLogs } = get();
+    const { member, server, app } = await createApp("bytes");
+    await post(server, [
+      {
+        appSlug: "bytes",
+        deploymentId: null,
+        lines: ["a", "b", "c", "d"].map((text, index) =>
+          line(text.repeat(400), `2026-11-23T12:00:0${index}Z`),
+        ),
+      },
+    ]);
+    await pruneAppLogs(db, new Date("2026-11-23T13:00:00Z"), {
+      days: 7,
+      linesPerApp: 100,
+      bytesPerApp: 1_000,
+    });
+    const page = await listAppLogs(db, member.workspace.id, { appId: app.id });
+    expect(page.lines.map((entry) => entry.text[0])).toEqual(["d", "c"]);
   });
 });

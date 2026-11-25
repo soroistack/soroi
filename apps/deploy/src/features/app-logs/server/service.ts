@@ -16,6 +16,7 @@ import {
 } from "drizzle-orm";
 import {
   LOGS_PAGE_SIZE,
+  MAX_BYTES_PER_APP,
   MAX_EXPORT_LINES,
   MAX_LINES_PER_APP,
   RETENTION_DAYS,
@@ -247,23 +248,33 @@ async function deleteInChunks(
   }
 }
 
-// Hourly: lines older than the retention, then the oldest lines of apps above their cap.
+// Hourly: lines older than the retention, then the oldest lines of apps above their line or byte cap.
 export async function pruneAppLogs(
   db: DbOrTx,
   now: Date,
-  limits = { days: RETENTION_DAYS, linesPerApp: MAX_LINES_PER_APP },
+  limits = {
+    days: RETENTION_DAYS,
+    linesPerApp: MAX_LINES_PER_APP,
+    bytesPerApp: MAX_BYTES_PER_APP,
+  },
 ) {
   const cutoff = new Date(now.getTime() - limits.days * DAY_MS);
   let deleted = await deleteInChunks(db, lt(AppLogLine.at, cutoff));
   await db
     .delete(AppLogBatch)
     .where(lt(AppLogBatch.receivedAt, new Date(cutoff.getTime() - DAY_MS)));
-  const over = await db
+  const deleteUpTo = (appId: string, edgeId: number) =>
+    deleteInChunks(
+      db,
+      and(eq(AppLogLine.appId, appId), lte(AppLogLine.id, edgeId)),
+    );
+
+  const overLines = await db
     .select({ appId: AppLogLine.appId })
     .from(AppLogLine)
     .groupBy(AppLogLine.appId)
     .having(sql`count(*) > ${limits.linesPerApp}`);
-  for (const { appId } of over) {
+  for (const { appId } of overLines) {
     const [edge] = await db
       .select({ id: AppLogLine.id })
       .from(AppLogLine)
@@ -271,11 +282,34 @@ export async function pruneAppLogs(
       .orderBy(desc(AppLogLine.id))
       .offset(limits.linesPerApp)
       .limit(1);
-    if (!edge) continue;
-    deleted += await deleteInChunks(
-      db,
-      and(eq(AppLogLine.appId, appId), lte(AppLogLine.id, edge.id)),
-    );
+    if (edge) deleted += await deleteUpTo(appId, edge.id);
+  }
+
+  const lineBytes = sql`octet_length(${AppLogLine.text})`;
+  const overBytes = await db
+    .select({ appId: AppLogLine.appId })
+    .from(AppLogLine)
+    .groupBy(AppLogLine.appId)
+    .having(sql`sum(${lineBytes}) > ${limits.bytesPerApp}`);
+  for (const { appId } of overBytes) {
+    const newestFirst = db
+      .select({
+        id: AppLogLine.id,
+        total:
+          sql<number>`sum(${lineBytes}) over (order by ${AppLogLine.id} desc)`.as(
+            "total",
+          ),
+      })
+      .from(AppLogLine)
+      .where(eq(AppLogLine.appId, appId))
+      .as("newest_first");
+    const [edge] = await db
+      .select({ id: newestFirst.id })
+      .from(newestFirst)
+      .where(sql`${newestFirst.total} > ${limits.bytesPerApp}`)
+      .orderBy(desc(newestFirst.id))
+      .limit(1);
+    if (edge) deleted += await deleteUpTo(appId, edge.id);
   }
   return { deleted };
 }

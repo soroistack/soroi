@@ -11,6 +11,8 @@ export type LevelFilter = (typeof LEVEL_FILTERS)[number];
 export const RETENTION_DAYS = 7;
 // The newest lines per app that Dokkr keeps, so one noisy app cannot fill Dokkr's database.
 export const MAX_LINES_PER_APP = 200_000;
+// Long lines (up to 4,000 characters) would let the line cap alone reach about 800 MB per app.
+export const MAX_BYTES_PER_APP = 50 * 1024 * 1024;
 export const LOGS_PAGE_SIZE = 200;
 export const MAX_EXPORT_LINES = 20_000;
 
