@@ -7,6 +7,7 @@ export const APP_TABS = [
   "domains",
   "ci",
   "metrics",
+  "ssh",
 ] as const;
 export type AppTab = (typeof APP_TABS)[number];
 

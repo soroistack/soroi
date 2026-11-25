@@ -21,6 +21,7 @@ import { EnvTab } from "~/features/apps/components/EnvTab";
 import { MetricsTab } from "~/features/apps/components/MetricsTab";
 import { MoveProgress } from "~/features/apps/components/MoveProgress";
 import { SettingsTab } from "~/features/apps/components/SettingsTab";
+import { SshTab } from "~/features/apps/components/SshTab";
 import { useTRPC } from "~/platform/trpc-client";
 import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
@@ -199,6 +200,7 @@ export function AppDetail({
             label: "Metrics",
             content: <MetricsTab app={app} />,
           },
+          { value: "ssh", label: "SSH", content: <SshTab app={app} /> },
         ]}
       />
     </div>

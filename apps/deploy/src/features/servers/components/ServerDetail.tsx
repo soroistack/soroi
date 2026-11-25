@@ -11,6 +11,7 @@ import { ServerBillingCard } from "~/features/servers/components/ServerBillingCa
 import { ServerNetworkCard } from "~/features/servers/components/ServerNetworkCard";
 import { ServerPlanProgress } from "~/features/servers/components/ServerPlanProgress";
 import { ServerSpecsCard } from "~/features/servers/components/ServerSpecsCard";
+import { ServerSshCard } from "~/features/servers/components/ServerSshCard";
 import {
   SERVER_STATUS_LABELS,
   serverDotStatus,
@@ -88,6 +89,7 @@ export function ServerDetail({
         </div>
         <div className="flex flex-col gap-4">
           <ServerSpecsCard server={server} onPlanStarted={onPlanChange} />
+          <ServerSshCard server={server} />
           <ServerNetworkCard server={server} />
           <ServerBillingCard server={server} />
         </div>
