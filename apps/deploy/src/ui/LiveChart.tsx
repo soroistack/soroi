@@ -1,8 +1,11 @@
+import type { ChartMarker } from "~/ui/chart-marker-layout";
 import { useId } from "react";
 import { motion } from "motion/react";
+import { layoutChartMarkers } from "~/ui/chart-marker-layout";
 import { cn } from "~/ui/class-names";
 import { NumberTicker } from "~/ui/NumberTicker";
 import { Skeleton } from "~/ui/Skeleton";
+import { Tooltip } from "~/ui/Tooltip";
 
 const TONE_COLORS = {
   ion: "var(--color-ion)",
@@ -27,12 +30,8 @@ interface LiveChartProps {
   intervalMs?: number;
   format?: (value: number) => string;
   // Moments marked with a thin line and a short label, e.g. deploys. `t` is in ms, as in points.
-  markers?: readonly {
-    id: string;
-    t: number;
-    label: string;
-    tone: "neutral" | "danger";
-  }[];
+  // Close ones merge into one line with a count. Hover or focus lists them.
+  markers?: readonly ChartMarker[];
   className?: string;
 }
 
@@ -75,19 +74,15 @@ export function LiveChart({
   const last = coords.at(-1);
   const area =
     first && last ? `${line} L${last.x} ${HEIGHT} L${first.x} ${HEIGHT} Z` : "";
-  // A moment's x sits between the first and last point, in proportion to its time.
   const oldest = visible[0];
-  const placed =
-    first && last && oldest && latest && latest.t > oldest.t
-      ? markers
-          .map((marker) => ({
-            ...marker,
-            x:
-              first.x +
-              ((marker.t - oldest.t) / (latest.t - oldest.t)) *
-                (last.x - first.x),
-          }))
-          .filter((marker) => marker.x >= first.x && marker.x <= last.x)
+  const groups =
+    first && last && oldest && latest
+      ? layoutChartMarkers(markers, {
+          x0: first.x,
+          x1: last.x,
+          t0: oldest.t,
+          t1: latest.t,
+        })
       : [];
 
   return (
@@ -160,29 +155,68 @@ export function LiveChart({
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
-            {placed.map((marker) => (
-              <div
-                key={marker.id}
-                title={marker.label}
-                className="absolute inset-y-0"
-                style={{ left: `${(marker.x / span) * 100}%` }}
-              >
-                <span
-                  className={cn(
-                    "absolute inset-y-0 w-px",
-                    MARKER_TONES[marker.tone].line,
-                  )}
-                />
-                <span
-                  className={cn(
-                    "absolute top-6 left-1 font-mono text-xs whitespace-nowrap",
-                    MARKER_TONES[marker.tone].label,
-                  )}
+            {groups.map((group) => {
+              const tones = MARKER_TONES[group.tone];
+              const left =
+                group.side === "right" ? group.x : group.x - group.room;
+              const list = (
+                <ul className="flex flex-col gap-0.5">
+                  {group.markers.map((marker) => (
+                    <li
+                      key={marker.id}
+                      className={cn(
+                        "font-mono",
+                        marker.tone === "danger" && "text-danger",
+                      )}
+                    >
+                      {marker.label}
+                    </li>
+                  ))}
+                </ul>
+              );
+              const name = group.markers
+                .map((marker) => marker.label)
+                .join(", ");
+              return (
+                <div
+                  key={group.id}
+                  className="pointer-events-none absolute inset-y-0"
+                  style={{
+                    left: `${(left / span) * 100}%`,
+                    width: `${(group.room / span) * 100}%`,
+                  }}
                 >
-                  {marker.label}
-                </span>
-              </div>
-            ))}
+                  <span
+                    className={cn(
+                      "absolute inset-y-0 w-px",
+                      group.side === "right" ? "left-0" : "right-0",
+                      tones.line,
+                    )}
+                  />
+                  <Tooltip content={list}>
+                    <button
+                      type="button"
+                      aria-label={name}
+                      className={cn(
+                        "rounded-chip focus-visible:outline-ion pointer-events-auto absolute cursor-default outline-none focus-visible:outline-2 focus-visible:-outline-offset-2",
+                        group.side === "right" ? "left-0" : "right-0",
+                        group.text === null
+                          ? cn(
+                              "inset-y-0 w-3",
+                              group.side === "right"
+                                ? "-translate-x-1/2"
+                                : "translate-x-1/2",
+                            )
+                          : "top-6 max-w-full truncate px-1 font-mono text-xs whitespace-nowrap",
+                        tones.label,
+                      )}
+                    >
+                      {group.text}
+                    </button>
+                  </Tooltip>
+                </div>
+              );
+            })}
           </motion.div>
         )}
         <span className="text-fg-subtle pointer-events-none absolute top-1.5 left-2 font-mono text-[0.6875rem]">
