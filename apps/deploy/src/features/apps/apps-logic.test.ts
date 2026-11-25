@@ -31,6 +31,7 @@ const APP = {
   id: "11111111-1111-4111-8111-111111111111",
   slug: "shop",
   port: 3000,
+  resourceMode: "reserved" as const,
   memoryMb: 512,
   cpus: 1,
   healthCheckPath: "/",

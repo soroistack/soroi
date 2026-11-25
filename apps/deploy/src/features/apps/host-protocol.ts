@@ -21,6 +21,8 @@ export const appRuntimeSchema = z.object({
   // Container, network and Caddy name. Lowercase letters, digits and hyphens.
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/),
   port,
+  // Missing from a Dokkr that predates auto mode: those apps ran with reserved limits.
+  resourceMode: z.enum(["auto", "reserved"]).default("reserved"),
   memoryMb: z.int().min(64).max(65_536),
   cpus: z.number().min(0.1).max(64),
   healthCheckPath: z.string().startsWith("/").max(255).default("/"),

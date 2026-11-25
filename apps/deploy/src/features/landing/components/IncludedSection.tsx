@@ -38,8 +38,8 @@ const ITEMS = [
   },
   {
     icon: Gauge,
-    title: "Per-app limits",
-    text: "Memory and CPU limits per app, so one app cannot slow down the rest.",
+    title: "Auto or reserved resources",
+    text: "Idle apps share memory and CPU. Apps that must stay fast get theirs reserved.",
   },
   {
     icon: Variable,

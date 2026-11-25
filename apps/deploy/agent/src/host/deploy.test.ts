@@ -140,6 +140,20 @@ describe("deployApp from git", () => {
     for (const line of runs) expect(line).toContain(mount);
   });
 
+  it("runs an auto app without a CPU cap, up to the server's memory minus the system's", async () => {
+    const host = dockerHost();
+    await deployApp(
+      host.runtime,
+      deployCommand({ app: { ...APP, resourceMode: "auto" } }),
+    );
+    const run = host.lines().find((line) => line.startsWith("docker run"));
+    expect(run).toContain(
+      "--memory 3584m --memory-swap 3584m --cpu-shares 256 --oom-score-adj 500 --pids-limit 1024",
+    );
+    expect(run).not.toContain("--cpus");
+    expect(run).not.toContain("--memory-reservation");
+  });
+
   it("mounts nothing without a data path", async () => {
     const host = dockerHost();
     await deployApp(host.runtime, deployCommand());
@@ -159,7 +173,7 @@ describe("deployApp from git", () => {
     });
     expect(output.kind === "deploy" && output.durationMs >= 0).toBe(true);
     const limits =
-      "--memory 512m --memory-swap 512m --cpus 0.5 --pids-limit 1024 --security-opt no-new-privileges";
+      "--memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges";
     const labels = `--label orbit.app=web --label orbit.deployment=${DEPLOYMENT_ID}`;
     expect(host.lines()).toEqual([
       `git init --quiet ${SRC}`,
@@ -526,7 +540,7 @@ describe("rollbackApp", () => {
       imageDigest: "sha256:feedface",
     });
     expect(host.lines()).toContain(
-      `docker run --detach --name ${NEW} --network orbit --restart unless-stopped --memory 512m --memory-swap 512m --cpus 0.5 --pids-limit 1024 --security-opt no-new-privileges --env-file ${ENV_FILE} --label orbit.app=web --label orbit.deployment=${DEPLOYMENT_ID} ${command.image}`,
+      `docker run --detach --name ${NEW} --network orbit --restart unless-stopped --memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --env-file ${ENV_FILE} --label orbit.app=web --label orbit.deployment=${DEPLOYMENT_ID} ${command.image}`,
     );
     expect(state(host.files).apps.web?.image).toBe(command.image);
     expect(host.lines()).toContain(`docker stop --time 30 ${OLD}`);

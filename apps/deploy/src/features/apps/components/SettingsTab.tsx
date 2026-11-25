@@ -1,3 +1,4 @@
+import type { AppResourceMode } from "~/features/apps/apps";
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import type {
   BuildMode,
@@ -34,6 +35,12 @@ const MODE_HINTS: Record<BuildMode, string> = {
   dockerfile: "Always builds the Dockerfile below.",
   railpack:
     "Detects Node, PHP, Python, Go or static files and builds without a Dockerfile.",
+};
+
+const RESOURCE_MODE_HINTS: Record<AppResourceMode, string> = {
+  auto: "Uses free memory and CPU when it needs them, e.g. for builds or spikes, and gives way to reserved apps. Best for apps that mostly idle.",
+  reserved:
+    "Keeps this memory and CPU free for the app. The app cannot use more. Best for apps that must always answer fast.",
 };
 
 export function SettingsTab({ app }: { app: AppDetailData }) {
@@ -248,18 +255,37 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         </Card>
 
         <Card
-          title="Limits"
+          title="Resources"
           description={
             server
-              ? `${server.name} has ${server.serverType.cores} vCPU and ${server.serverType.memoryGb} GB memory${memoryUsedGb !== null ? `, ${memoryUsedGb.toFixed(1)} GB in use now` : ""}. Limits stop one app from starving the others.`
-              : "Limits stop one app from starving the others on its server."
+              ? `${server.name} has ${server.serverType.cores} vCPU and ${server.serverType.memoryGb} GB memory${memoryUsedGb !== null ? `, ${memoryUsedGb.toFixed(1)} GB in use now` : ""}.`
+              : undefined
           }
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <ChoiceGroup
+              id="app-resource-mode"
+              label="Resources"
+              value={state.resourceMode}
+              onChange={(resourceMode) => set({ resourceMode })}
+              choices={[
+                { value: "auto", label: "Auto" },
+                { value: "reserved", label: "Reserved" },
+              ]}
+              className="max-w-md"
+            />
+            <p className="text-fg-subtle text-[0.8125rem]">
+              {RESOURCE_MODE_HINTS[state.resourceMode]}
+            </p>
+          </div>
+          <div
+            className="grid gap-4 sm:grid-cols-2"
+            hidden={state.resourceMode === "auto"}
+          >
             <LimitPicker
               key={`memory-${resets}`}
               id="app-memory-limit"
-              label="Memory"
+              label="Reserved memory"
               value={state.memoryMb}
               onChange={(memoryMb) => set({ memoryMb })}
               presets={MEMORY_PRESETS_MB}
@@ -271,7 +297,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             <LimitPicker
               key={`cpu-${resets}`}
               id="app-cpu-limit"
-              label="CPU"
+              label="Reserved CPU"
               value={state.cpus}
               onChange={(cpus) => set({ cpus })}
               presets={CPU_PRESETS}

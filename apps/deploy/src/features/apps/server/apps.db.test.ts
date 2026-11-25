@@ -716,6 +716,64 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).toEqual([["push", SECOND, "Lin"]]);
   });
 
+  it("runs new apps in auto mode and refuses a reservation the server cannot keep free", async () => {
+    const { db, drizzle, operations } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    expect(first?.command).toMatchObject({
+      type: "deployApp",
+      app: { resourceMode: "auto" },
+    });
+    if (!first) throw new Error("No command.");
+    await report(
+      agentToken,
+      first.id,
+      true,
+      `orbit/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
+    );
+
+    const planned = await operations.planOperation(
+      db,
+      {
+        workspace: member.workspace,
+        actor: member.actor,
+        operation: "app.update_settings",
+        input: { appId, resourceMode: "reserved", memoryMb: 1024, cpus: 2 },
+      },
+      mods().deps,
+    );
+    if (!planned.ok) throw new Error(planned.message);
+    expect(planned.plan.effects).toEqual([
+      "Change the resource mode from auto to reserved",
+      "Change the reserved memory (MB) from 512 to 1024",
+      "Change the reserved CPU from 1 to 2",
+      "Takes effect with the next deploy",
+    ]);
+    await expect(
+      run(member, "app.update_settings", {
+        appId,
+        resourceMode: "reserved",
+        memoryMb: 65_536,
+      }),
+    ).rejects.toThrow(/Reserved apps would hold 64 GB/);
+
+    // A server that is already over its memory may still shrink a reservation.
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({ resourceMode: "reserved", memoryMb: 65_536 })
+      .where(drizzle.eq(App.id, appId));
+    await run(member, "app.update_settings", { appId, memoryMb: 60_000 });
+    await run(member, "app.update_settings", { appId, resourceMode: "auto" });
+    const [stored] = await db
+      .select({ resourceMode: App.resourceMode, memoryMb: App.memoryMb })
+      .from(App)
+      .where(drizzle.eq(App.id, appId));
+    expect(stored).toEqual({ resourceMode: "auto", memoryMb: 60_000 });
+  });
+
   it("deploys by hand only while deploy on push is off", async () => {
     const { db, drizzle, operations } = t.get();
     const { member, server, agentToken, connection } = await appServerMember();
@@ -1206,6 +1264,15 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       })),
     );
     const { getLimitSuggestions } = mods().service;
+    // A new app is auto: it has no limit to tune.
+    expect(
+      (await getLimitSuggestions(db, member.workspace.id, now)).apps,
+    ).toEqual([]);
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({ resourceMode: "reserved" })
+      .where(drizzle.eq(App.workspaceId, member.workspace.id));
     const suggestions = await getLimitSuggestions(db, member.workspace.id, now);
     expect(suggestions.apps).toHaveLength(1);
     expect(suggestions.apps[0]?.memory).toMatchObject({

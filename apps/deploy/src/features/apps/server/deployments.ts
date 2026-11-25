@@ -80,6 +80,7 @@ function runtimeOf(app: AppRow): AppRuntime {
     id: app.id,
     slug: app.slug,
     port: app.port,
+    resourceMode: app.resourceMode,
     memoryMb: app.memoryMb,
     cpus: app.cpus,
     healthCheckPath: app.healthCheckPath,

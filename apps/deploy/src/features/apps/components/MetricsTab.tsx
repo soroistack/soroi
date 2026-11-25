@@ -69,7 +69,11 @@ export function MetricsTab({ app }: { app: AppDetailData }) {
           format={formatPercent}
         />
         <LiveChart
-          label={`Memory of its ${app.settings.memoryMb} MB limit`}
+          label={
+            app.settings.resourceMode === "auto"
+              ? "Memory of what the server can give it"
+              : `Memory of its ${app.settings.memoryMb} MB limit`
+          }
           unit="%"
           tone="flare"
           points={memory}

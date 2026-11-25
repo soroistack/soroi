@@ -10,7 +10,7 @@ import type { RunOptions } from "../run-process";
 import type { HostContext } from "./host-context";
 import { runChecked } from "../run-process";
 
-type Ctx = Pick<HostContext, "run" | "files">;
+type Ctx = Pick<HostContext, "run" | "files" | "resources">;
 
 // docker --env-file reads one KEY=VALUE per line, so a value cannot hold a line break.
 export function renderEnvFile(env: Record<string, string>, port: number) {
@@ -43,18 +43,54 @@ export async function withEnvFile<T>(
   }
 }
 
-export function limitArgs(app: AppRuntime) {
+// Same as Dokkr's SYSTEM_RESERVE_MB: the OS, Docker, Caddy and the agent need this much.
+export const AUTO_SYSTEM_RESERVE_MB = 512;
+// A quarter of Docker's default weight (1024). Under contention reserved apps get CPU first.
+export const AUTO_CPU_SHARES = 256;
+// The kernel kills an auto app before a reserved one when the server runs out of memory.
+export const AUTO_OOM_SCORE_ADJ = 500;
+
+// Reserved apps get their memory protected from reclaim (memory.low) and a CPU weight that
+// grows with their cores. Auto apps get no CPU cap and may use all memory but the system's.
+export function limitArgs(app: AppRuntime, hostMemoryBytes: number) {
+  const resourceArgs =
+    app.resourceMode === "auto"
+      ? autoLimitArgs(hostMemoryBytes)
+      : [
+          "--memory",
+          `${app.memoryMb}m`,
+          "--memory-swap",
+          `${app.memoryMb}m`,
+          "--memory-reservation",
+          `${app.memoryMb}m`,
+          "--cpus",
+          String(app.cpus),
+          "--cpu-shares",
+          String(Math.max(2, Math.round(app.cpus * 1024))),
+        ];
   return [
-    "--memory",
-    `${app.memoryMb}m`,
-    "--memory-swap",
-    `${app.memoryMb}m`,
-    "--cpus",
-    String(app.cpus),
+    ...resourceArgs,
     "--pids-limit",
     "1024",
     "--security-opt",
     "no-new-privileges",
+  ];
+}
+
+function autoLimitArgs(hostMemoryBytes: number) {
+  const capMb = Math.max(
+    256,
+    Math.floor(hostMemoryBytes / 2 ** 20) - AUTO_SYSTEM_RESERVE_MB,
+  );
+  return [
+    "--memory",
+    `${capMb}m`,
+    "--memory-swap",
+    `${capMb}m`,
+    "--cpu-shares",
+    String(AUTO_CPU_SHARES),
+    "--oom-score-adj",
+    String(AUTO_OOM_SCORE_ADJ),
   ];
 }
 
@@ -108,7 +144,7 @@ export async function startContainer(
           DOCKER_NETWORK,
           "--restart",
           "unless-stopped",
-          ...limitArgs(input.app),
+          ...limitArgs(input.app, ctx.resources().memoryBytes),
           ...dataArgs(input.app),
           "--env-file",
           envFile,
@@ -149,7 +185,7 @@ export async function runRelease(
             releaseName,
             "--network",
             DOCKER_NETWORK,
-            ...limitArgs(input.app),
+            ...limitArgs(input.app, ctx.resources().memoryBytes),
             ...dataArgs(input.app),
             "--env-file",
             envFile,

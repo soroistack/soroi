@@ -1,0 +1,1 @@
+ALTER TABLE "app" ADD COLUMN "resource_mode" text DEFAULT 'reserved' NOT NULL;

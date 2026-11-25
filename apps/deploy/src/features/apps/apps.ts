@@ -80,6 +80,11 @@ export const APP_PORT_SUGGESTIONS = [
 ] as const;
 export const DEFAULT_APP_MEMORY_MB = 512;
 export const DEFAULT_APP_CPUS = 1;
+// auto: the app takes free memory and CPU when it needs them and gives way to reserved apps.
+// reserved: memoryMb and cpus are kept free for the app and are also its limits.
+export const APP_RESOURCE_MODES = ["auto", "reserved"] as const;
+export type AppResourceMode = (typeof APP_RESOURCE_MODES)[number];
+export const DEFAULT_APP_RESOURCE_MODE: AppResourceMode = "auto";
 
 export const ENV_KEY_PATTERN = /^[A-Z_][A-Z0-9_]*$/;
 export const envKeySchema = z
@@ -147,12 +152,25 @@ const runtimeFields = {
     .startsWith("/")
     .max(255)
     .describe("Path that answers 2xx or 3xx when the app is healthy."),
+  resourceMode: z
+    .enum(APP_RESOURCE_MODES)
+    .describe(
+      "auto: the app uses free memory and CPU when it needs them, good for apps that idle and sometimes spike. reserved: memoryMb and cpus are guaranteed to the app and are also its limits.",
+    ),
   memoryMb: z
     .int()
     .min(64)
     .max(65_536)
-    .describe("Memory limit of the container in MB."),
-  cpus: z.number().min(0.1).max(64).describe("CPU limit in cores, e.g. 0.5."),
+    .describe(
+      "Memory in MB that a reserved app gets and may not exceed. Auto apps ignore it.",
+    ),
+  cpus: z
+    .number()
+    .min(0.1)
+    .max(64)
+    .describe(
+      "CPU cores a reserved app gets and may not exceed, e.g. 0.5. Auto apps ignore it.",
+    ),
   releaseCommand: z
     .string()
     .trim()
@@ -217,6 +235,7 @@ export const createAppInput = z.object({
   source: z.discriminatedUnion("kind", [gitSourceInput, imageSourceInput]),
   port: runtimeFields.port.default(DEFAULT_APP_PORT),
   healthCheckPath: runtimeFields.healthCheckPath.default("/"),
+  resourceMode: runtimeFields.resourceMode.default(DEFAULT_APP_RESOURCE_MODE),
   memoryMb: runtimeFields.memoryMb.default(DEFAULT_APP_MEMORY_MB),
   cpus: runtimeFields.cpus.default(DEFAULT_APP_CPUS),
   releaseCommand: runtimeFields.releaseCommand.default(null),
@@ -242,6 +261,7 @@ export const updateAppSettingsInput = z.object({
   branch: branchSchema.optional(),
   port: runtimeFields.port.optional(),
   healthCheckPath: runtimeFields.healthCheckPath.optional(),
+  resourceMode: runtimeFields.resourceMode.optional(),
   memoryMb: runtimeFields.memoryMb.optional(),
   cpus: runtimeFields.cpus.optional(),
   releaseCommand: runtimeFields.releaseCommand.optional(),

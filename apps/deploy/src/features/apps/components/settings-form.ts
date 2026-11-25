@@ -1,4 +1,5 @@
 import type { z } from "zod/v4";
+import type { AppResourceMode } from "~/features/apps/apps";
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import { updateAppSettingsInput } from "~/features/apps/apps";
 
@@ -18,6 +19,7 @@ export interface SettingsFormState {
   healthCheckPath: string;
   releaseCommand: string;
   dataPath: string;
+  resourceMode: AppResourceMode;
   memoryMb: string;
   cpus: string;
 }
@@ -36,6 +38,7 @@ export function settingsFormOf(app: AppDetailData): SettingsFormState {
     healthCheckPath: app.settings.healthCheckPath,
     releaseCommand: app.settings.releaseCommand ?? "",
     dataPath: app.settings.dataPath ?? "",
+    resourceMode: app.settings.resourceMode,
     memoryMb: String(app.settings.memoryMb),
     cpus: String(app.settings.cpus),
   };
@@ -75,11 +78,15 @@ export function validateSettings(state: SettingsFormState): SettingsErrors {
     errors.port = "Use a port from 1 to 65535.";
   }
   const memory = Number(state.memoryMb);
-  if (!Number.isInteger(memory) || memory < 64 || memory > 65_536) {
+  const reserved = state.resourceMode === "reserved";
+  if (
+    reserved &&
+    (!Number.isInteger(memory) || memory < 64 || memory > 65_536)
+  ) {
     errors.memoryMb = "Use 64 to 65536 MB.";
   }
   const cpus = Number(state.cpus);
-  if (!Number.isFinite(cpus) || cpus < 0.1 || cpus > 64) {
+  if (reserved && (!Number.isFinite(cpus) || cpus < 0.1 || cpus > 64)) {
     errors.cpus = "Use 0.1 to 64 CPUs.";
   }
   if (!state.healthCheckPath.startsWith("/")) {
@@ -105,8 +112,9 @@ export function settingsPatch(
   state: SettingsFormState,
 ): Omit<z.input<typeof updateAppSettingsInput>, "appId"> | null {
   const before = settingsFormOf(app);
-  const changed = (key: Exclude<keyof SettingsFormState, "deployOnPush">) =>
-    state[key].trim() !== before[key].trim();
+  const changed = (
+    key: Exclude<keyof SettingsFormState, "deployOnPush" | "resourceMode">,
+  ) => state[key].trim() !== before[key].trim();
   const patch: Omit<z.input<typeof updateAppSettingsInput>, "appId"> = {};
   if (app.git && changed("branch") && state.branch.trim()) {
     patch.branch = state.branch.trim();
@@ -118,8 +126,14 @@ export function settingsPatch(
   if (changed("healthCheckPath")) {
     patch.healthCheckPath = state.healthCheckPath.trim();
   }
-  if (changed("memoryMb")) patch.memoryMb = Number(state.memoryMb);
-  if (changed("cpus")) patch.cpus = Number(state.cpus);
+  if (state.resourceMode !== before.resourceMode) {
+    patch.resourceMode = state.resourceMode;
+  }
+  // Auto apps ignore these, so typed values wait until the app is reserved again.
+  if (state.resourceMode === "reserved") {
+    if (changed("memoryMb")) patch.memoryMb = Number(state.memoryMb);
+    if (changed("cpus")) patch.cpus = Number(state.cpus);
+  }
   if (changed("releaseCommand")) {
     patch.releaseCommand = state.releaseCommand.trim() || null;
   }

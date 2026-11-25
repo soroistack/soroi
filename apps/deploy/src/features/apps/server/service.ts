@@ -411,6 +411,7 @@ export async function getAppDetail(
     settings: {
       port: app.port,
       healthCheckPath: app.healthCheckPath,
+      resourceMode: app.resourceMode,
       memoryMb: app.memoryMb,
       cpus: app.cpus,
       releaseCommand: app.releaseCommand,
@@ -788,6 +789,7 @@ export async function getLimitSuggestions(
         id: App.id,
         slug: App.slug,
         name: App.name,
+        resourceMode: App.resourceMode,
         memoryMb: App.memoryMb,
         cpus: App.cpus,
         appServerId: App.appServerId,
@@ -832,7 +834,11 @@ export async function getLimitSuggestions(
       adviseAppLimits({
         samples: rows.filter((row) => row.appServerId === profile.id),
         now,
-        apps: apps.filter((app) => app.appServerId === profile.id),
+        // Auto apps have no limit to tune.
+        apps: apps.filter(
+          (app) =>
+            app.appServerId === profile.id && app.resourceMode === "reserved",
+        ),
       }),
     ),
     servers: profiles.flatMap((profile) => {

@@ -12,6 +12,7 @@ import { user } from "~/features/accounts/server/auth-schema";
 import { APP_MOVE_PHASES, APP_MOVE_STATUSES } from "~/features/apps/app-move";
 import {
   APP_DOMAIN_STATUSES,
+  APP_RESOURCE_MODES,
   APP_SERVER_STATUSES,
   APP_STATUSES,
   DEPLOYMENT_STATUSES,
@@ -162,6 +163,11 @@ export const App = pgTable(
     build: t.jsonb().$type<BuildSettings>().notNull(),
     port: t.integer().notNull(),
     healthCheckPath: t.text().notNull(),
+    // Apps from before auto mode keep the reserved limits they ran with.
+    resourceMode: t
+      .text({ enum: APP_RESOURCE_MODES })
+      .notNull()
+      .default("reserved"),
     memoryMb: t.integer().notNull(),
     cpus: t.doublePrecision().notNull(),
     releaseCommand: t.text(),

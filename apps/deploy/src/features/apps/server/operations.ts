@@ -1,4 +1,5 @@
 import type { z } from "zod/v4";
+import type { AppResourceMode } from "~/features/apps/apps";
 import type { AppDeps, LoadedAppDeps } from "~/features/apps/server/app-deps";
 import type { AppRow } from "~/features/apps/server/deployments";
 import type {
@@ -8,6 +9,7 @@ import type {
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import { formatMb } from "~/features/app-databases/app-databases";
 import { moveAppInput } from "~/features/apps/app-move";
 import {
   addDomainInput,
@@ -24,6 +26,7 @@ import {
   updateAppSettingsInput,
 } from "~/features/apps/apps";
 import { buildSettingsSchema } from "~/features/apps/host-protocol";
+import { reservedMemory } from "~/features/apps/reserved-memory";
 import { loadAppDeps } from "~/features/apps/server/app-deps";
 import { planMove, startMove } from "~/features/apps/server/app-move";
 import { requireAppServer } from "~/features/apps/server/app-servers";
@@ -142,8 +145,58 @@ function buildLine(build: z.output<typeof buildSettingsSchema>) {
   }
 }
 
-function limitsLine(input: { memoryMb: number; cpus: number; port: number }) {
-  return `Run it with at most ${input.memoryMb} MB memory and ${input.cpus} CPU, listening on port ${input.port}`;
+function limitsLine(input: {
+  resourceMode: AppResourceMode;
+  memoryMb: number;
+  cpus: number;
+  port: number;
+}) {
+  return input.resourceMode === "auto"
+    ? `Let it use free memory and CPU when it needs them (auto), listening on port ${input.port}`
+    : `Reserve ${input.memoryMb} MB memory and ${input.cpus} CPU for it, which are also its limits, listening on port ${input.port}`;
+}
+
+// Refuses a reservation the server cannot keep free. Auto apps never count.
+async function assertReservationFits(
+  db: DbOrTx,
+  workspaceId: string,
+  target: {
+    serverResourceId: string;
+    appServerId: string;
+    appId: string | null;
+    appName: string;
+    memoryMb: number;
+  },
+) {
+  const server = await getResource(
+    db,
+    workspaceId,
+    "server",
+    target.serverResourceId,
+  );
+  if (!server) throw refuse(`The server of app "${target.appName}" is gone.`);
+  const others = await db
+    .select({
+      id: App.id,
+      resourceMode: App.resourceMode,
+      memoryMb: App.memoryMb,
+    })
+    .from(App)
+    .where(and(eq(App.appServerId, target.appServerId), isNull(App.deletedAt)));
+  const { postgresMemoryOf } = await appDatabases();
+  const memory = reservedMemory({
+    serverMemoryMb: Math.round(server.data.serverType.memoryGb * 1024),
+    apps: [
+      ...others.filter((app) => app.id !== target.appId),
+      { resourceMode: "reserved", memoryMb: target.memoryMb },
+    ],
+    postgresMb: (await postgresMemoryOf(db, target.appServerId)) ?? 0,
+  });
+  if (!memory.fits) {
+    throw refuse(
+      `Server "${server.name}" has ${formatMb(memory.totalMb)} of memory. Reserved apps would hold ${formatMb(memory.appsMb)}, the system keeps ${formatMb(memory.systemMb)}${memory.postgresMb > 0 ? ` and its Postgres ${formatMb(memory.postgresMb)}` : ""}. Switch apps that mostly idle to auto, reserve less, or resize the server.`,
+    );
+  }
 }
 
 async function reportQueued(
@@ -238,6 +291,15 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     plan: async (ctx, input) => {
       const resolved = await resolveCreate(ctx, input);
       const git = resolved.git;
+      if (input.resourceMode === "reserved") {
+        await assertReservationFits(ctx.db, ctx.workspace.id, {
+          serverResourceId: resolved.server.id,
+          appServerId: resolved.appServer.id,
+          appId: null,
+          appName: input.name,
+          memoryMb: input.memoryMb,
+        });
+      }
       return {
         summary: `Create app "${input.name}" on server "${resolved.server.name}"`,
         effects: [
@@ -299,6 +361,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           build: resolved.build,
           port: input.port,
           healthCheckPath: input.healthCheckPath,
+          resourceMode: input.resourceMode,
           memoryMb: input.memoryMb,
           cpus: input.cpus,
           releaseCommand: input.releaseCommand,
@@ -384,7 +447,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const updateSettings = defineOperation({
     name: "app.update_settings",
     description:
-      "Changes an app's branch, port, health check path, memory and CPU limits, release command, persistent folder or build settings, or whether a push to the branch deploys (deployOnPush). Free. Takes effect with the next deploy; call deploy_app to apply it now.",
+      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder or build settings, or whether a push to the branch deploys (deployOnPush). Free. Takes effect with the next deploy; call deploy_app to apply it now.",
     input: updateAppSettingsInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
@@ -395,6 +458,25 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       }
       if (input.deployOnPush !== undefined && app.sourceMode !== "git") {
         throw refuse("Only apps that deploy from git deploy on push.");
+      }
+      const reservedBefore = app.resourceMode === "reserved" ? app.memoryMb : 0;
+      const reservedAfter =
+        (input.resourceMode ?? app.resourceMode) === "reserved"
+          ? (input.memoryMb ?? app.memoryMb)
+          : 0;
+      // Only a bigger reservation is checked, so a server that is already full can still shrink.
+      if (
+        reservedAfter > reservedBefore &&
+        app.serverResourceId &&
+        app.appServerId
+      ) {
+        await assertReservationFits(db, workspace.id, {
+          serverResourceId: app.serverResourceId,
+          appServerId: app.appServerId,
+          appId: app.id,
+          appName: app.name,
+          memoryMb: reservedAfter,
+        });
       }
       const runtimeChanged = changes.length > pushChanges(app, input).length;
       return {
@@ -424,6 +506,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           ...(input.port !== undefined ? { port: input.port } : {}),
           ...(input.healthCheckPath !== undefined
             ? { healthCheckPath: input.healthCheckPath }
+            : {}),
+          ...(input.resourceMode !== undefined
+            ? { resourceMode: input.resourceMode }
             : {}),
           ...(input.memoryMb !== undefined ? { memoryMb: input.memoryMb } : {}),
           ...(input.cpus !== undefined ? { cpus: input.cpus } : {}),
@@ -1184,8 +1269,9 @@ function settingChanges(
   change("the branch", app.branch, input.branch);
   change("the port", app.port, input.port);
   change("the health check path", app.healthCheckPath, input.healthCheckPath);
-  change("the memory limit (MB)", app.memoryMb, input.memoryMb);
-  change("the CPU limit", app.cpus, input.cpus);
+  change("the resource mode", app.resourceMode, input.resourceMode);
+  change("the reserved memory (MB)", app.memoryMb, input.memoryMb);
+  change("the reserved CPU", app.cpus, input.cpus);
   change("the release command", app.releaseCommand, input.releaseCommand);
   change("the persistent folder", app.dataPath, input.dataPath);
   if (input.build) {
