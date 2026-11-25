@@ -30,11 +30,9 @@ export function OrbitDatabasePlanet({
   const color = TONE_COLORS[database.tone];
   return (
     <g
-      role="button"
+      role="link"
       tabIndex={0}
       aria-label={label}
-      aria-expanded={selected}
-      aria-controls="orbit-focus-card"
       data-orbit-target={database.id}
       className="group/db cursor-pointer outline-none"
       onClick={onSelect}

@@ -29,11 +29,9 @@ export function OrbitPlanet({
   const color = TONE_COLORS[planet.tone];
   return (
     <g
-      role="button"
+      role="link"
       tabIndex={0}
       aria-label={label}
-      aria-expanded={selected}
-      aria-controls="orbit-focus-card"
       data-orbit-target={planet.id}
       className="group/planet cursor-pointer outline-none"
       onClick={onSelect}

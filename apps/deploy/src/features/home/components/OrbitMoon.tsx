@@ -27,10 +27,9 @@ export function OrbitMoon({ moon, label, selected, onSelect }: OrbitMoonProps) {
   return (
     <g transform={`translate(${at.x} ${at.y})`}>
       <g
-        role="button"
+        role="link"
         tabIndex={0}
         aria-label={label}
-        aria-controls="orbit-focus-card"
         data-orbit-target={moon.id}
         className="group/moon cursor-pointer outline-none"
         onClick={onSelect}
