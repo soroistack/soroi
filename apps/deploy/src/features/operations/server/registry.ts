@@ -11,6 +11,7 @@ import { ipOperations } from "~/features/ips/server/operations";
 import { loadBalancerOperations } from "~/features/load-balancers/server/operations";
 import { networkOperations } from "~/features/networks/server/operations";
 import { workspaceRename } from "~/features/operations/server/workspace-rename";
+import { patchOperations } from "~/features/patching/server/operations";
 import { placementGroupOperations } from "~/features/placement-groups/server/operations";
 import { projectOperations } from "~/features/projects/server/operations";
 import { serverOperations } from "~/features/servers/server/operations";
@@ -53,5 +54,6 @@ export const operationRegistry: OperationRegistry = createRegistry([
   ...Object.values(appOperations),
   ...Object.values(appDatabaseOperations),
   ...Object.values(bucketOperations),
+  ...Object.values(patchOperations),
   projectOperations.setup,
 ]);

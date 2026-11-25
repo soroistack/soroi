@@ -16,6 +16,7 @@ import {
 } from "~/features/databases/server/database-background-jobs";
 import { offsiteCopiesJob } from "~/features/offsite-backups/server/offsite-jobs";
 import { actionPollerJob } from "~/features/operations/server/action-poller-job";
+import { patchCheckJob } from "~/features/patching/server/patch-jobs";
 import { stockHistoryJob } from "~/features/servers/server/stock-history-job";
 import { stockQueueJob } from "~/features/servers/server/stock-queue-job";
 import { snapshotSyncJob } from "~/features/snapshots/server/snapshot-sync-job";
@@ -35,6 +36,7 @@ export const backgroundJobs: BackgroundJob[] = [
   databaseTestRestoreJob,
   mirrorSyncJob,
   offsiteCopiesJob,
+  patchCheckJob,
   sharedPostgresBackupJob,
   snapshotSyncJob,
   stockHistoryJob,

@@ -65,6 +65,10 @@ export {
   appDatabaseOperations,
   createAppDatabaseOperations,
 } from "~/features/app-databases/server/operations";
+export {
+  listPostgresForPatching,
+  queuePostgresPatch,
+} from "~/features/app-databases/server/postgres-patches";
 
 type InstanceRow = typeof AppPostgres.$inferSelect;
 

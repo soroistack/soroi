@@ -46,6 +46,8 @@ export const AUDIT_EVENT_TYPES = [
   "app.registry_credentials_changed",
   "app_server.install_command_created",
   "app.logs_cleared",
+  "patch.applied",
+  "patch.failed",
   "git.connected",
   "git.disconnected",
   "domain.contact_saved",

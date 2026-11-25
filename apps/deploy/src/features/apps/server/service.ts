@@ -70,6 +70,12 @@ export {
 } from "~/features/apps/server/env-vars";
 export { queueEnvRestart } from "~/features/apps/server/deployments";
 export { assertAppNotMoving } from "~/features/apps/server/move-gate";
+export {
+  deploymentStatuses,
+  listAppServersForPatching,
+  listAppsForPatching,
+  queuePatchDeployment,
+} from "~/features/apps/server/patch-deploys";
 export type { QueuedHostCommand } from "~/features/apps/server/host-commands";
 export { requireConnection as requireGitConnection } from "~/features/apps/server/git-access";
 

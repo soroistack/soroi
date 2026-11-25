@@ -19,6 +19,8 @@ const EVENT_LABELS: Partial<Record<AuditEventType, string>> = {
   "operation.rejected": "Rejected",
   "operation.executed": "Executed",
   "operation.failed": "Failed",
+  "patch.applied": "Patch applied",
+  "patch.failed": "Patch failed",
 };
 
 const SUBJECT_LABELS: Partial<Record<AuditSubjectType, string>> = {

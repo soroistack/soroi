@@ -330,6 +330,8 @@ async function applyCommandResult(
           error: result.error,
           image: output?.image ?? null,
           imageDigest: output?.imageDigest ?? null,
+          buildKind: output?.buildKind ?? null,
+          runtimes: output?.runtimes ?? null,
         },
         loaded,
         input.now,

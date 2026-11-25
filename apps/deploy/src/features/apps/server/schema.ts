@@ -1,6 +1,10 @@
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { MovePhase } from "~/features/apps/app-move";
-import type { BuildSettings, HostMetrics } from "~/features/apps/host-protocol";
+import type {
+  BuildSettings,
+  HostMetrics,
+  RuntimeFact,
+} from "~/features/apps/host-protocol";
 import type { Actor } from "~/features/operations/operations";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
@@ -16,7 +20,7 @@ import {
   GIT_PROVIDERS,
   SOURCE_MODES,
 } from "~/features/apps/apps";
-import { LOG_STREAMS } from "~/features/apps/host-protocol";
+import { BUILD_KINDS, LOG_STREAMS } from "~/features/apps/host-protocol";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
@@ -272,6 +276,9 @@ export const Deployment = pgTable(
     // Image deploys: the image CI pushed, e.g. ghcr.io/acme/web:3f9a1c2.
     sourceImage: t.text(),
     imageDigest: t.text(),
+    // How the image was made and the runtimes in it, e.g. Node 22.12.0. Patching compares them.
+    buildKind: t.text({ enum: BUILD_KINDS }),
+    runtimes: t.jsonb().$type<RuntimeFact[]>(),
     rollbackOfId: t.uuid(),
     // The webhook delivery that queued it. A replay of the same delivery does nothing.
     deliveryId: t.text(),

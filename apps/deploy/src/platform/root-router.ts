@@ -22,6 +22,7 @@ import { mcpRouter } from "~/features/mcp/server/router";
 import { networksRouter } from "~/features/networks/server/router";
 import { offsiteBackupsRouter } from "~/features/offsite-backups/server/router";
 import { operationsRouter } from "~/features/operations/server/router";
+import { patchingRouter } from "~/features/patching/server/router";
 import { placementGroupsRouter } from "~/features/placement-groups/server/router";
 import { projectsRouter } from "~/features/projects/server/router";
 import { serversRouter } from "~/features/servers/server/router";
@@ -59,6 +60,7 @@ export const appRouter = createTRPCRouter({
   mcp: mcpRouter,
   networks: networksRouter,
   operations: operationsRouter,
+  patching: patchingRouter,
   placementGroups: placementGroupsRouter,
   projects: projectsRouter,
   servers: serversRouter,

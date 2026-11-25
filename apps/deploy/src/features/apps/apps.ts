@@ -27,6 +27,8 @@ export const DEPLOYMENT_TRIGGERS = [
   "restart",
   // Builds or pulls the live version on the server the app moves to.
   "move",
+  // Dokkr builds the live commit again for a runtime patch, e.g. Node 22.12.1.
+  "patch",
 ] as const;
 export type DeploymentTrigger = (typeof DEPLOYMENT_TRIGGERS)[number];
 

@@ -337,6 +337,18 @@ async function recordVisit(db: DbOrTx, userId: string, now: Date) {
 }
 
 // Every critical patch of the last 30 days, one per product line. New ones (since the previous visit) first.
+// The critical patches with the fields the fix status needs, without recording a visit.
+export async function listPatchCards(db: DbOrTx, now: Date) {
+  return groupAlerts(await storedAlerts(db, now))
+    .filter(isCritical)
+    .map((p) => ({
+      id: p.lead.id,
+      watch: p.watch,
+      fix: p.fix,
+      distro: p.distro.map((d) => ({ name: d.watch, fix: d.fix })),
+    }));
+}
+
 export async function getVulnerabilityPage(
   db: DbOrTx,
   userId: string,

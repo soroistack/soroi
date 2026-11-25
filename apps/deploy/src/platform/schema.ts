@@ -15,6 +15,7 @@ import * as domainsSchema from "~/features/domains/server/schema";
 import * as mcpSchema from "~/features/mcp/server/schema";
 import * as offsiteBackupsSchema from "~/features/offsite-backups/server/schema";
 import * as operationsSchema from "~/features/operations/server/schema";
+import * as patchingSchema from "~/features/patching/server/schema";
 import * as projectPoolSchema from "~/features/project-pool/server/schema";
 import * as serversSchema from "~/features/servers/server/schema";
 import * as storageBoxesSchema from "~/features/storage-boxes/server/schema";
@@ -40,6 +41,7 @@ export const schema = {
   ...mcpSchema,
   ...offsiteBackupsSchema,
   ...operationsSchema,
+  ...patchingSchema,
   ...projectPoolSchema,
   ...serversSchema,
   ...storageBoxesSchema,

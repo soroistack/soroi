@@ -3,12 +3,26 @@ import type {
   DeploymentTrigger,
   SourceMode,
 } from "~/features/apps/apps";
-import type { AppRuntime } from "~/features/apps/host-protocol";
+import type {
+  AppRuntime,
+  BuildKind,
+  RuntimeFact,
+} from "~/features/apps/host-protocol";
 import type { LoadedAppDeps } from "~/features/apps/server/app-deps";
 import type { QueuedHostCommand } from "~/features/apps/server/host-commands";
 import type { SecretBox } from "~/features/databases/server/agent-commands";
 import type { DbOrTx } from "~/platform/db";
-import { and, desc, eq, inArray, isNull, lt, ne, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  sql,
+} from "drizzle-orm";
 import {
   ACTIVE_DEPLOYMENT_STATUSES,
   MAX_APP_DOMAINS,
@@ -44,6 +58,8 @@ export interface QueueRequest {
   deliveryId?: string | null;
   userId?: string | null;
   planId?: string;
+  // Patches queue nothing while a deploy waits or runs: the queue would cancel the newer one.
+  onlyWhenIdle?: boolean;
 }
 
 export interface QueueOutcome {
@@ -284,6 +300,22 @@ export async function queueDeployment(
   return db.transaction(async (tx) => {
     const app = await lockApp(tx, request.appId);
     if (!app) return { deployment: null, duplicate: false, changed: [] };
+    if (request.onlyWhenIdle) {
+      const [open] = await tx
+        .select({ id: Deployment.id })
+        .from(Deployment)
+        .where(
+          and(
+            eq(Deployment.appId, app.id),
+            inArray(Deployment.status, [
+              "queued",
+              ...ACTIVE_DEPLOYMENT_STATUSES,
+            ]),
+          ),
+        )
+        .limit(1);
+      if (open) return { deployment: null, duplicate: false, changed: [] };
+    }
     const duplicate = await findDuplicate(tx, request);
     if (duplicate)
       return { deployment: duplicate, duplicate: true, changed: [] };
@@ -382,6 +414,30 @@ export interface DeployResult {
   error: string | null;
   image: string | null;
   imageDigest: string | null;
+  // Missing on rollbacks and from older agents.
+  buildKind?: BuildKind | null;
+  runtimes?: RuntimeFact[] | null;
+}
+
+// A rollback or restart runs an image an earlier build made, so it has that build's runtimes.
+async function buildFactsOf(db: DbOrTx, appId: string, result: DeployResult) {
+  if (result.runtimes) {
+    return { buildKind: result.buildKind ?? null, runtimes: result.runtimes };
+  }
+  if (!result.image) return null;
+  const [earlier] = await db
+    .select({ buildKind: Deployment.buildKind, runtimes: Deployment.runtimes })
+    .from(Deployment)
+    .where(
+      and(
+        eq(Deployment.appId, appId),
+        eq(Deployment.image, result.image),
+        isNotNull(Deployment.runtimes),
+      ),
+    )
+    .orderBy(desc(Deployment.number))
+    .limit(1);
+  return earlier ?? null;
 }
 
 // The agent reported a deployApp or rollbackApp result. Moves the deployment to live or failed,
@@ -401,9 +457,11 @@ export async function finishDeployment(
     if (!app) return null;
     const changed: DeploymentRow[] = [];
     if (result.ok) {
+      const facts = await buildFactsOf(tx, app.id, result);
       const live = await setStatus(tx, target.id, "live", {
         finishedAt: deps.now,
         error: null,
+        ...(facts ?? {}),
         ...(result.image ? { image: result.image } : {}),
         ...(result.imageDigest ? { imageDigest: result.imageDigest } : {}),
       });
@@ -463,6 +521,8 @@ export async function reportDeployments(
 ) {
   if (app.sourceMode !== "git") return;
   for (const deployment of deployments) {
+    // A patch builds a commit that already has its status.
+    if (deployment.trigger === "patch") continue;
     await reportCommitStatus(db, { app, deployment }, loaded);
   }
 }

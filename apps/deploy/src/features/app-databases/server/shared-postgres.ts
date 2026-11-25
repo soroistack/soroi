@@ -283,8 +283,10 @@ export async function backupRepoFor(
 export async function queueEnsure(
   db: DbOrTx,
   instance: InstanceRow,
-  loaded: LoadedDatabaseDeps,
+  loaded: Pick<LoadedDatabaseDeps, "box">,
   planId?: string,
+  // Builds the image on the newest postgres:<version> and restarts on it: a minor update.
+  refreshImage = false,
 ) {
   await queueHostCommand(
     db,
@@ -296,6 +298,7 @@ export async function queueEnsure(
         version: instance.version as "16" | "17",
         memoryMb: instance.memoryMb,
         backup: await backupRepoFor(db, instance, loaded.box),
+        ...(refreshImage ? { refreshImage: true } : {}),
       },
       planId,
     },

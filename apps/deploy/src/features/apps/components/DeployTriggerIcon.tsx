@@ -4,6 +4,7 @@ import {
   GitCommitHorizontal,
   MousePointerClick,
   RotateCw,
+  ShieldCheck,
   Undo2,
   Workflow,
 } from "lucide-react";
@@ -17,6 +18,7 @@ const ICONS = {
   rollback: Undo2,
   restart: RotateCw,
   move: ArrowRightLeft,
+  patch: ShieldCheck,
 } as const;
 
 export function DeployTriggerIcon({
