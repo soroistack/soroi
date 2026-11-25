@@ -41,6 +41,26 @@ export function settingsFormOf(app: AppDetailData): SettingsFormState {
   };
 }
 
+export const MEMORY_PRESETS_MB = [256, 512, 768, 1024, 2048, 4096] as const;
+export const CPU_PRESETS = [0.25, 0.5, 1, 2, 4] as const;
+export const CUSTOM_LIMIT = "custom";
+
+// The preset a typed limit equals, or "custom". "1.0" counts as the 1 core preset.
+export function limitChoiceOf(value: string, presets: readonly number[]) {
+  const trimmed = value.trim();
+  const number = Number(trimmed);
+  if (trimmed === "" || !Number.isFinite(number)) return CUSTOM_LIMIT;
+  return presets.includes(number) ? String(number) : CUSTOM_LIMIT;
+}
+
+export function memoryPresetLabel(mb: number) {
+  return mb >= 1024 ? `${mb / 1024} GB` : `${mb} MB`;
+}
+
+export function cpuPresetLabel(cores: number) {
+  return cores === 1 ? "1 core" : `${cores} cores`;
+}
+
 export type SettingsErrors = Partial<
   Record<
     "port" | "memoryMb" | "cpus" | "healthCheckPath" | "branch" | "dataPath",

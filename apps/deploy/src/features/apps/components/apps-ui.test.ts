@@ -32,6 +32,11 @@ import {
   validateNewApp,
 } from "~/features/apps/components/new-app-form";
 import {
+  CPU_PRESETS,
+  cpuPresetLabel,
+  limitChoiceOf,
+  MEMORY_PRESETS_MB,
+  memoryPresetLabel,
   settingsFormOf,
   settingsPatch,
   validateSettings,
@@ -439,5 +444,39 @@ describe("deploy on push setting", () => {
     expect(
       settingsPatch(image, { ...settingsFormOf(image), deployOnPush: false }),
     ).toBeNull();
+  });
+});
+
+describe("limit presets", () => {
+  it("picks the preset a typed limit equals", () => {
+    expect(limitChoiceOf("512", MEMORY_PRESETS_MB)).toBe("512");
+    expect(limitChoiceOf(" 1024 ", MEMORY_PRESETS_MB)).toBe("1024");
+    expect(limitChoiceOf("1.0", CPU_PRESETS)).toBe("1");
+    expect(limitChoiceOf("0.25", CPU_PRESETS)).toBe("0.25");
+  });
+
+  it("shows other values and unfinished input as custom", () => {
+    expect(limitChoiceOf("640", MEMORY_PRESETS_MB)).toBe("custom");
+    expect(limitChoiceOf("", MEMORY_PRESETS_MB)).toBe("custom");
+    expect(limitChoiceOf("0.", CPU_PRESETS)).toBe("custom");
+    expect(limitChoiceOf("1.5", CPU_PRESETS)).toBe("custom");
+  });
+
+  it("names presets in MB below 1 GB and in GB above", () => {
+    expect(MEMORY_PRESETS_MB.map(memoryPresetLabel)).toEqual([
+      "256 MB",
+      "512 MB",
+      "768 MB",
+      "1 GB",
+      "2 GB",
+      "4 GB",
+    ]);
+    expect(CPU_PRESETS.map(cpuPresetLabel)).toEqual([
+      "0.25 cores",
+      "0.5 cores",
+      "1 core",
+      "2 cores",
+      "4 cores",
+    ]);
   });
 });

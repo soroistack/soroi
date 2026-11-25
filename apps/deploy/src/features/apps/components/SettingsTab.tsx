@@ -6,8 +6,13 @@ import type {
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { APP_PORT_SUGGESTIONS } from "~/features/apps/apps";
+import { LimitPicker } from "~/features/apps/components/LimitPicker";
 import { MoveAppCard } from "~/features/apps/components/MoveAppCard";
 import {
+  CPU_PRESETS,
+  cpuPresetLabel,
+  MEMORY_PRESETS_MB,
+  memoryPresetLabel,
   settingsFormOf,
   settingsPatch,
   validateSettings,
@@ -36,6 +41,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
   const queryClient = useQueryClient();
   const [state, setState] = useState(() => settingsFormOf(app));
   const [showErrors, setShowErrors] = useState(false);
+  const [resets, setResets] = useState(0);
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
   const server = stack.servers.find((entry) => entry.id === app.server?.id);
   const change = usePlannedChange(trpc.apps, {
@@ -250,22 +256,30 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
           }
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Memory (MB)" error={shown.memoryMb}>
-              <Input
-                mono
-                inputMode="numeric"
-                value={state.memoryMb}
-                onChange={(event) => set({ memoryMb: event.target.value })}
-              />
-            </Field>
-            <Field label="CPU" hint="Cores, e.g. 0.5." error={shown.cpus}>
-              <Input
-                mono
-                inputMode="decimal"
-                value={state.cpus}
-                onChange={(event) => set({ cpus: event.target.value })}
-              />
-            </Field>
+            <LimitPicker
+              key={`memory-${resets}`}
+              id="app-memory-limit"
+              label="Memory"
+              value={state.memoryMb}
+              onChange={(memoryMb) => set({ memoryMb })}
+              presets={MEMORY_PRESETS_MB}
+              presetLabel={memoryPresetLabel}
+              inputMode="numeric"
+              hint="In MB, from 64 to 65536."
+              error={shown.memoryMb}
+            />
+            <LimitPicker
+              key={`cpu-${resets}`}
+              id="app-cpu-limit"
+              label="CPU"
+              value={state.cpus}
+              onChange={(cpus) => set({ cpus })}
+              presets={CPU_PRESETS}
+              presetLabel={cpuPresetLabel}
+              inputMode="decimal"
+              hint="Cores, e.g. 0.5."
+              error={shown.cpus}
+            />
           </div>
         </Card>
 
@@ -279,7 +293,10 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             type="button"
             variant="ghost"
             disabled={!patch}
-            onClick={() => setState(settingsFormOf(app))}
+            onClick={() => {
+              setState(settingsFormOf(app));
+              setResets((count) => count + 1);
+            }}
           >
             Reset
           </Button>
