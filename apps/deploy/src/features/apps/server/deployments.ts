@@ -17,6 +17,7 @@ import { planQueue, sourcesFor } from "~/features/apps/server/deployment-state";
 import { readEnv } from "~/features/apps/server/env-vars";
 import { reportCommitStatus } from "~/features/apps/server/git-access";
 import { sealHostCommand } from "~/features/apps/server/host-commands";
+import { moveHoldsDeploys } from "~/features/apps/server/move-gate";
 import { App, AppDomain, Deployment } from "~/features/apps/server/schema";
 import { mergeBucketEnv } from "~/features/buckets/buckets";
 import {
@@ -230,8 +231,9 @@ async function advanceQueue(
         inArray(Deployment.status, ["queued", ...ACTIVE_DEPLOYMENT_STATUSES]),
       ),
     );
-  const decision = planQueue(open);
   const changed: DeploymentRow[] = [];
+  if (await moveHoldsDeploys(db, app.id)) return changed;
+  const decision = planQueue(open);
   for (const id of decision.cancel) {
     const row = await setStatus(db, id, "cancelled", {
       finishedAt: now,

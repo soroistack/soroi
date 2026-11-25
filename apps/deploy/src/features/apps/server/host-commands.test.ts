@@ -191,7 +191,7 @@ describe("shared Postgres host commands", () => {
       new Set([...POSTGRES_HOST_COMMANDS, ...protocol5]),
     );
     expect(heldBackTypes(1)).toContain("ensurePostgres");
-    expect(heldBackTypes(2)).toContain("removePostgres");
+    expect(heldBackTypes(2)).toContain("exportAppData");
     // Protocol 3 knows the Postgres commands but not the locked copies.
     expect(heldBackTypes(3)).toEqual(["uploadPostgresDumps", ...protocol5]);
     // Protocol 4 cannot remove a Postgres or move an app.

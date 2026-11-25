@@ -51,6 +51,17 @@ export type {
   LoadedDatabaseDeps,
 } from "~/features/app-databases/server/shared-postgres";
 export {
+  databaseNamesOf,
+  instanceEmptyWithout,
+  movableDatabaseOf,
+  planDatabaseMove,
+  prepareDatabaseOnTarget,
+  queueMovedDatabaseDrop,
+  revertAppDatabase,
+  switchAppDatabase,
+  targetDatabaseState,
+} from "~/features/app-databases/server/database-move";
+export {
   appDatabaseOperations,
   createAppDatabaseOperations,
 } from "~/features/app-databases/server/operations";

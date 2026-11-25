@@ -37,6 +37,7 @@ export const TRIGGER_LABELS: Record<DeploymentTrigger, string> = {
   ci: "From CI",
   rollback: "Rollback",
   restart: "Restart with new settings",
+  move: "Moved to another server",
 };
 
 export const DOMAIN_STATUS_VIEW: Record<

@@ -327,6 +327,71 @@ export async function createReveal(
   return row.id;
 }
 
+// The server's shared Postgres: a new one when it has none, started again when it failed.
+// The ensurePostgres command queues before anything that needs the instance.
+export async function ensureInstance(
+  db: DbOrTx,
+  input: {
+    workspaceId: string;
+    appServerId: string;
+    serverResourceId: string;
+    planned: Awaited<ReturnType<typeof planSharedDatabase>>;
+    planId?: string;
+  },
+  loaded: LoadedDatabaseDeps,
+) {
+  const { planned } = input;
+  const now = loaded.now();
+  let instance = planned.instance;
+  let created = false;
+  if (!instance) {
+    const account = planned.backups
+      ? await ensureBackupAccount(
+          db,
+          {
+            appServerId: input.appServerId,
+            workspaceId: input.workspaceId,
+            location: planned.server.data.location,
+          },
+          loaded.backups,
+        )
+      : null;
+    // A removed instance left its repository in the account, under its own cipher pass and
+    // cluster. The new instance takes the account back and starts a repository of its own.
+    const reused = account?.purgeAfter
+      ? await keepBackupAccount(db, account.id)
+      : null;
+    const [inserted] = await db
+      .insert(AppPostgres)
+      .values({
+        workspaceId: input.workspaceId,
+        appServerId: input.appServerId,
+        serverResourceId: input.serverResourceId,
+        version: SHARED_POSTGRES_VERSION,
+        memoryMb: planned.headroom.postgresMb,
+        status: "provisioning",
+        encryptedBackupCipherPass: loaded.box.encrypt(generatePassword()),
+        backupAccountId: account?.id ?? null,
+        backupRepoPath: reused ? freshRepoPath(now) : SHARED_REPO_PATH,
+        backupRetentionDays: SHARED_BACKUP_RETENTION_DAYS,
+      })
+      .returning();
+    if (!inserted) throw new Error("Postgres insert returned no row.");
+    instance = inserted;
+    created = true;
+    await queueEnsure(db, instance, loaded, input.planId);
+  } else if (instance.status === "failed") {
+    const [again] = await db
+      .update(AppPostgres)
+      .set({ status: "provisioning", statusMessage: null })
+      .where(eq(AppPostgres.id, instance.id))
+      .returning();
+    instance = again ?? instance;
+    await queueEnsure(db, instance, loaded, input.planId);
+  }
+  return { instance, created };
+}
+
 // Starts the shared Postgres when the server has none, creates the app's database and role,
 // and writes the connection env. The password exists in plain text only in this call.
 export async function attachSharedDatabase(
@@ -353,51 +418,17 @@ export async function attachSharedDatabase(
     live: app.currentDeploymentId !== null,
   });
   const now = loaded.now();
-  let instance = planned.instance;
-  if (!instance) {
-    const account = planned.backups
-      ? await ensureBackupAccount(
-          db,
-          {
-            appServerId: app.appServerId,
-            workspaceId: ctx.workspaceId,
-            location: planned.server.data.location,
-          },
-          loaded.backups,
-        )
-      : null;
-    // A removed instance left its repository in the account, under its own cipher pass and
-    // cluster. The new instance takes the account back and starts a repository of its own.
-    const reused = account?.purgeAfter
-      ? await keepBackupAccount(db, account.id)
-      : null;
-    const [inserted] = await db
-      .insert(AppPostgres)
-      .values({
-        workspaceId: ctx.workspaceId,
-        appServerId: app.appServerId,
-        serverResourceId: app.serverResourceId,
-        version: SHARED_POSTGRES_VERSION,
-        memoryMb: planned.headroom.postgresMb,
-        status: "provisioning",
-        encryptedBackupCipherPass: loaded.box.encrypt(generatePassword()),
-        backupAccountId: account?.id ?? null,
-        backupRepoPath: reused ? freshRepoPath(now) : SHARED_REPO_PATH,
-        backupRetentionDays: SHARED_BACKUP_RETENTION_DAYS,
-      })
-      .returning();
-    if (!inserted) throw new Error("Postgres insert returned no row.");
-    instance = inserted;
-    await queueEnsure(db, instance, loaded, ctx.planId);
-  } else if (instance.status === "failed") {
-    const [again] = await db
-      .update(AppPostgres)
-      .set({ status: "provisioning", statusMessage: null })
-      .where(eq(AppPostgres.id, instance.id))
-      .returning();
-    instance = again ?? instance;
-    await queueEnsure(db, instance, loaded, ctx.planId);
-  }
+  const { instance } = await ensureInstance(
+    db,
+    {
+      workspaceId: ctx.workspaceId,
+      appServerId: app.appServerId,
+      serverResourceId: app.serverResourceId,
+      planned,
+      planId: ctx.planId,
+    },
+    loaded,
+  );
 
   const password = generatePassword();
   const [database] = await db

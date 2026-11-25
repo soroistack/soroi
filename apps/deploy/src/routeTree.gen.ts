@@ -52,6 +52,7 @@ import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiWebhooksGithubRouteImport } from './routes/api.webhooks.github'
 import { Route as AppDatabasesSharedInstanceIdRouteImport } from './routes/_app.databases.shared.$instanceId'
 import { Route as ApiGitGithubSetupRouteImport } from './routes/api.git.github.setup'
+import { Route as ApiAgentMoveFileMoveIdKindRouteImport } from './routes/api.agent.move-file.$moveId.$kind'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -270,6 +271,12 @@ const ApiGitGithubSetupRoute = ApiGitGithubSetupRouteImport.update({
   path: '/api/git/github/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAgentMoveFileMoveIdKindRoute =
+  ApiAgentMoveFileMoveIdKindRouteImport.update({
+    id: '/api/agent/move-file/$moveId/$kind',
+    path: '/api/agent/move-file/$moveId/$kind',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -314,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/servers/': typeof AppServersIndexRoute
   '/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
+  '/api/agent/move-file/$moveId/$kind': typeof ApiAgentMoveFileMoveIdKindRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
@@ -358,6 +366,7 @@ export interface FileRoutesByTo {
   '/servers': typeof AppServersIndexRoute
   '/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
+  '/api/agent/move-file/$moveId/$kind': typeof ApiAgentMoveFileMoveIdKindRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -404,6 +413,7 @@ export interface FileRoutesById {
   '/_app/servers/': typeof AppServersIndexRoute
   '/_app/databases/shared/$instanceId': typeof AppDatabasesSharedInstanceIdRoute
   '/api/git/github/setup': typeof ApiGitGithubSetupRoute
+  '/api/agent/move-file/$moveId/$kind': typeof ApiAgentMoveFileMoveIdKindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -450,6 +460,7 @@ export interface FileRouteTypes {
     | '/servers/'
     | '/databases/shared/$instanceId'
     | '/api/git/github/setup'
+    | '/api/agent/move-file/$moveId/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
@@ -494,6 +505,7 @@ export interface FileRouteTypes {
     | '/servers'
     | '/databases/shared/$instanceId'
     | '/api/git/github/setup'
+    | '/api/agent/move-file/$moveId/$kind'
   id:
     | '__root__'
     | '/_app'
@@ -539,6 +551,7 @@ export interface FileRouteTypes {
     | '/_app/servers/'
     | '/_app/databases/shared/$instanceId'
     | '/api/git/github/setup'
+    | '/api/agent/move-file/$moveId/$kind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -564,6 +577,7 @@ export interface RootRouteChildren {
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiWebhooksGithubRoute: typeof ApiWebhooksGithubRoute
   ApiGitGithubSetupRoute: typeof ApiGitGithubSetupRoute
+  ApiAgentMoveFileMoveIdKindRoute: typeof ApiAgentMoveFileMoveIdKindRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -869,6 +883,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGitGithubSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/agent/move-file/$moveId/$kind': {
+      id: '/api/agent/move-file/$moveId/$kind'
+      path: '/api/agent/move-file/$moveId/$kind'
+      fullPath: '/api/agent/move-file/$moveId/$kind'
+      preLoaderRoute: typeof ApiAgentMoveFileMoveIdKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -947,6 +968,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiWebhooksGithubRoute: ApiWebhooksGithubRoute,
   ApiGitGithubSetupRoute: ApiGitGithubSetupRoute,
+  ApiAgentMoveFileMoveIdKindRoute: ApiAgentMoveFileMoveIdKindRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

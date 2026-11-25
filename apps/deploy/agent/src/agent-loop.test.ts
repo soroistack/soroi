@@ -31,6 +31,8 @@ function fakeClient(overrides: Partial<OrbitClient> = {}) {
     binary: vi.fn(() =>
       Promise.resolve({ bytes: new Uint8Array([1, 2, 3]), sha256: null }),
     ),
+    sendMoveFile: vi.fn(() => Promise.resolve({ status: 200, sizeBytes: 0 })),
+    fetchMoveFile: vi.fn(() => Promise.resolve({ status: 200, sizeBytes: 0 })),
     ...overrides,
   };
   return client;

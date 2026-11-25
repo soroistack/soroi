@@ -19,6 +19,7 @@ import { DeploysTab } from "~/features/apps/components/DeploysTab";
 import { DomainsTab } from "~/features/apps/components/DomainsTab";
 import { EnvTab } from "~/features/apps/components/EnvTab";
 import { MetricsTab } from "~/features/apps/components/MetricsTab";
+import { MoveProgress } from "~/features/apps/components/MoveProgress";
 import { SettingsTab } from "~/features/apps/components/SettingsTab";
 import { useTRPC } from "~/platform/trpc-client";
 import { PageHeader } from "~/ui/PageHeader";
@@ -137,6 +138,7 @@ export function AppDetail({
           />
         }
       />
+      <MoveProgress app={app} />
       {deploymentId ? (
         <DeploymentPanel
           deploymentId={deploymentId}

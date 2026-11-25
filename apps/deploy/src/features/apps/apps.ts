@@ -1,5 +1,6 @@
 import type { HostCommand } from "~/features/apps/host-protocol";
 import { z } from "zod/v4";
+import { moveAppInput } from "~/features/apps/app-move";
 import { buildSettingsSchema } from "~/features/apps/host-protocol";
 
 export const APP_STATUSES = [
@@ -24,6 +25,8 @@ export const DEPLOYMENT_TRIGGERS = [
   "rollback",
   // Runs the live image again with changed env, e.g. after a database password rotation.
   "restart",
+  // Builds or pulls the live version on the server the app moves to.
+  "move",
 ] as const;
 export type DeploymentTrigger = (typeof DEPLOYMENT_TRIGGERS)[number];
 
@@ -325,6 +328,7 @@ export const APP_OPERATIONS = [
   "app.restart",
   "app.stop",
   "app.delete",
+  "app.move",
 ] as const;
 
 export const planAppInput = z.discriminatedUnion("operation", [
@@ -344,6 +348,7 @@ export const planAppInput = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("app.restart"), input: appIdInput }),
   z.object({ operation: z.literal("app.stop"), input: appIdInput }),
   z.object({ operation: z.literal("app.delete"), input: appIdInput }),
+  z.object({ operation: z.literal("app.move"), input: moveAppInput }),
 ]);
 
 export const ciDeployRequest = z.object({
@@ -396,6 +401,9 @@ export const HOST_COMMAND_TYPES = [
   "dropPostgresRestore",
   "uploadPostgresDumps",
   "removePostgres",
+  "exportAppData",
+  "importAppData",
+  "removeAppData",
 ] as const satisfies readonly HostCommand["type"][];
 
 // GitLab's OAuth redirect URI is BASE_URL plus this path.

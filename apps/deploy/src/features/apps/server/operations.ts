@@ -8,6 +8,7 @@ import type {
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import { moveAppInput } from "~/features/apps/app-move";
 import {
   addDomainInput,
   appIdInput,
@@ -24,6 +25,7 @@ import {
 } from "~/features/apps/apps";
 import { buildSettingsSchema } from "~/features/apps/host-protocol";
 import { loadAppDeps } from "~/features/apps/server/app-deps";
+import { planMove, startMove } from "~/features/apps/server/app-move";
 import { requireAppServer } from "~/features/apps/server/app-servers";
 import {
   queueDeployment,
@@ -51,6 +53,7 @@ import {
   resolveRepo,
 } from "~/features/apps/server/git-access";
 import { sealHostCommand } from "~/features/apps/server/host-commands";
+import { assertAppNotMoving } from "~/features/apps/server/move-gate";
 import { queueRoutes } from "~/features/apps/server/routes";
 import {
   App,
@@ -98,6 +101,13 @@ async function ownedApp(db: DbOrTx, workspaceId: string, id: string) {
     );
   if (!app)
     throw new TRPCError({ code: "NOT_FOUND", message: "App not found." });
+  return app;
+}
+
+// An app that is not moving. A change during a move would act on the wrong server.
+async function idleApp(db: DbOrTx, workspaceId: string, id: string) {
+  const app = await ownedApp(db, workspaceId, id);
+  await assertAppNotMoving(db, app);
   return app;
 }
 
@@ -377,7 +387,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       "Changes an app's branch, port, health check path, memory and CPU limits, release command, persistent folder or build settings, or whether a push to the branch deploys (deployOnPush). Free. Takes effect with the next deploy; call deploy_app to apply it now.",
     input: updateAppSettingsInput,
     plan: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const changes = settingChanges(app, input);
       if (changes.length === 0) throw refuse("Nothing changes.");
       if (input.branch !== undefined && app.sourceMode !== "git") {
@@ -399,7 +409,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       };
     },
     execute: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const build =
         input.build === undefined
           ? undefined
@@ -436,7 +446,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     hiddenFromTools: true,
     input: setEnvInput,
     plan: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const existing = new Set(
         (await listEnvKeys(db, app.id)).map((row) => row.key),
       );
@@ -462,7 +472,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       };
     },
     execute: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const values = takeEnvValues(input.valuesRef);
       if (!values) {
         throw refuse("The values are no longer available. Send them again.");
@@ -485,7 +495,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       "Removes environment variables from an app. Free. Takes effect with the next deploy.",
     input: unsetEnvInput,
     plan: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const existing = new Set(
         (await listEnvKeys(db, app.id)).map((row) => row.key),
       );
@@ -509,7 +519,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       };
     },
     execute: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       await unsetEnvKeys(db, app.id, input.keys);
       return { appId: app.id, keys: input.keys };
     },
@@ -519,7 +529,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     ctx: OperationContext,
     input: z.output<typeof addDomainInput>,
   ) {
-    const app = await ownedApp(ctx.db, ctx.workspace.id, input.appId);
+    const app = await idleApp(ctx.db, ctx.workspace.id, input.appId);
     if (!app.serverResourceId || !app.appServerId) {
       throw refuse(`App "${app.name}" has no server.`);
     }
@@ -720,7 +730,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       "Stops routing a domain to an app and deletes the DNS records Dokkr made for it. The site stops answering on that domain. The zone stays.",
     input: removeDomainInput,
     plan: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const [domain] = await db
         .select()
         .from(AppDomain)
@@ -750,7 +760,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       };
     },
     execute: async (ctx, input) => {
-      const app = await ownedApp(ctx.db, ctx.workspace.id, input.appId);
+      const app = await idleApp(ctx.db, ctx.workspace.id, input.appId);
       const [domain] = await ctx.db
         .select()
         .from(AppDomain)
@@ -784,7 +794,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       "Deploys an app now: the head of its branch, or a given commit, for git apps; the current image again for image apps. Free. A newer deploy replaces a queued one; one deploy builds at a time. Follow it with list_deployments and get_deployment_logs.",
     input: deployAppInput,
     plan: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       if (app.sourceMode === "image") {
         if (input.commitSha)
           throw refuse("Image apps deploy images, not commits.");
@@ -813,7 +823,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     },
     execute: async (ctx, input) => {
       const { db, workspace } = ctx;
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const loaded = await load();
       let outcome;
       if (app.sourceMode === "git") {
@@ -896,7 +906,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       "Rolls an app back to an earlier deployment that went live: Dokkr runs that deployment's image again, with the app's current env vars. No build. Free. Get deployment IDs from list_deployments.",
     input: rollbackAppInput,
     plan: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const target = await rollbackTarget(db, app, input.deploymentId);
       return {
         summary: `Roll app "${app.name}" back to deployment #${target.number}`,
@@ -913,7 +923,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     },
     execute: async (ctx, input) => {
       const { db, workspace } = ctx;
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const target = await rollbackTarget(db, app, input.deploymentId);
       const loaded = await load();
       const outcome = await queueDeployment(
@@ -953,7 +963,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         : "Starts or restarts an app's container with its current version. Free.",
       input: appIdInput,
       plan: async ({ db, workspace }, input) => {
-        const app = await ownedApp(db, workspace.id, input.appId);
+        const app = await idleApp(db, workspace.id, input.appId);
         if (!app.currentDeploymentId) {
           throw refuse(`App "${app.name}" has not been deployed yet.`);
         }
@@ -973,7 +983,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         };
       },
       execute: async (ctx, input) => {
-        const app = await ownedApp(ctx.db, ctx.workspace.id, input.appId);
+        const app = await idleApp(ctx.db, ctx.workspace.id, input.appId);
         if (!app.appServerId) throw refuse(`App "${app.name}" has no server.`);
         const loaded = await load();
         await enqueueSealedCommand(ctx.db, {
@@ -996,7 +1006,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       "Deletes an app: stops and removes its container and images on the server, its routes, its env vars, and the DNS records Dokkr made for its domains. Deployment history stays. Cannot be undone.",
     input: appIdInput,
     plan: async ({ db, workspace }, input) => {
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       if (await (await appDatabases()).hasSharedDatabase(db, app.id)) {
         throw refuse(
           `App "${app.name}" has a database on the server's shared Postgres. Remove it first with remove_app_database (its data is deleted), then delete the app.`,
@@ -1040,7 +1050,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     },
     execute: async (ctx, input) => {
       const { db, workspace } = ctx;
-      const app = await ownedApp(db, workspace.id, input.appId);
+      const app = await idleApp(db, workspace.id, input.appId);
       const loaded = await load();
       const domains = await db
         .select()
@@ -1096,6 +1106,31 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     },
   });
 
+  const move = defineOperation({
+    name: "app.move",
+    toolName: "move_app",
+    description:
+      "Moves an app to another app server of the workspace: its shared Postgres database (dumped, encrypted and restored), its persistent folder, the same live version (git apps build again there, image apps pull the same image) and its domains. The app is down for a few minutes when it has data to copy. Dokkr updates the DNS records it manages; for domains with external DNS the user must point the A record at the new server's IP. If something fails before the domains move, the app runs on the old server again. Afterwards Dokkr removes the app from the old server, and that server's shared Postgres when it is left empty. Call it again with the same server to retry a move that stopped after its domains moved. Free.",
+    input: moveAppInput,
+    plan: async (ctx, input) => {
+      const planned = await planMove(ctx, input);
+      return {
+        ...planned,
+        destructive: true,
+        paid: false,
+        cost: FREE,
+      };
+    },
+    execute: async (ctx, input) => {
+      const loaded = await load();
+      const { loadDatabaseDeps } = await appDatabases();
+      return startMove(ctx, input, {
+        loaded: { ...loaded, registry: ctx.registry },
+        databases: await loadDatabaseDeps(deps),
+      });
+    },
+  });
+
   return {
     create,
     updateSettings,
@@ -1108,6 +1143,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     restart: lifecycle("app.restart", "restartApp"),
     stop: lifecycle("app.stop", "stopApp"),
     remove,
+    move,
   };
 }
 

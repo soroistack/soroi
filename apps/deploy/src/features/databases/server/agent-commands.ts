@@ -124,6 +124,9 @@ export async function enqueueSealedCommand(
       type: input.type,
       payload: input.payload,
       planId: input.planId ?? null,
+      // The agent runs a lane in this order. now() is the same for every command of one
+      // transaction, so a drop and the removal after it could swap places.
+      createdAt: sql`clock_timestamp()`,
     })
     .returning({ id: AgentCommand.id });
   if (!row) throw new Error("Agent command insert returned no row.");

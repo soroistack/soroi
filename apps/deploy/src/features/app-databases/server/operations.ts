@@ -51,6 +51,7 @@ import {
 } from "~/features/app-databases/server/shared-postgres";
 import {
   appServerMemory,
+  assertAppNotMoving,
   getOwnedApp,
   loadAppDeps,
   queueEnvRestart,
@@ -88,6 +89,7 @@ function serverSubject(instance: InstanceRow, label: string) {
 
 async function requireAppWithServer(ctx: OperationContext, appId: string) {
   const app = await getOwnedApp(ctx.db, ctx.workspace.id, appId);
+  await assertAppNotMoving(ctx.db, app);
   if (!app.appServerId || !app.serverResourceId) {
     throw refuse(`App "${app.name}" has no server.`);
   }
@@ -237,6 +239,7 @@ export function createAppDatabaseOperations(
     },
     execute: async (ctx, input) => {
       const app = await getOwnedApp(ctx.db, ctx.workspace.id, input.appId);
+      await assertAppNotMoving(ctx.db, app);
       return attachSharedDatabase(
         {
           db: ctx.db,

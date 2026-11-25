@@ -3,7 +3,7 @@
 import type { DeploymentLogRequest } from "~/features/apps/host-protocol";
 
 import type { ProcessResult, RunOptions } from "../run-process";
-import type { HostContext, HostRuntime } from "./host-context";
+import type { HostContext, HostRuntime, MoveFileRequest } from "./host-context";
 import { createLock } from "./host-state";
 
 export interface HostCall {
@@ -27,6 +27,8 @@ export function createHostTestContext(
     postLog?: (body: DeploymentLogRequest) => Promise<void>;
     // Status codes uploads get, in order. The last one repeats.
     uploads?: (number | null)[];
+    // Status codes of the move relay. Defaults to 200.
+    moveStatus?: { send?: number | null; fetch?: number | null };
   } = {},
 ) {
   const calls: HostCall[] = [];
@@ -39,6 +41,7 @@ export function createHostTestContext(
   const posted: DeploymentLogRequest[] = [];
   const healthUrls: string[] = [];
   const uploaded: { url: string; path: string }[] = [];
+  const moved: { direction: "send" | "fetch"; request: MoveFileRequest }[] = [];
   const uploadStatus = [...(options.uploads ?? [200])];
   const health = [...(options.health ?? [200])];
   let time = Date.parse("2026-10-30T12:00:00Z");
@@ -106,6 +109,24 @@ export function createHostTestContext(
         uploadStatus.length > 1 ? uploadStatus.shift() : uploadStatus[0];
       return Promise.resolve({ status: status ?? null, sizeBytes: 1234 });
     },
+    moveFiles: {
+      send: (request) => {
+        moved.push({ direction: "send", request });
+        const status = options.moveStatus?.send;
+        return Promise.resolve({
+          status: status === undefined ? 200 : status,
+          sizeBytes: 4321,
+        });
+      },
+      fetch: (request) => {
+        moved.push({ direction: "fetch", request });
+        const status = options.moveStatus?.fetch;
+        return Promise.resolve({
+          status: status === undefined ? 200 : status,
+          sizeBytes: 4321,
+        });
+      },
+    },
   };
   const runtime: HostRuntime = { ctx, lock: createLock() };
   const lines = () => calls.map((call) => call.line);
@@ -121,6 +142,7 @@ export function createHostTestContext(
     posted,
     healthUrls,
     uploaded,
+    moved,
     lines,
   };
 }

@@ -12,6 +12,57 @@ type UploadCommand = Extract<HostCommand, { type: "uploadPostgresDumps" }>;
 
 const DUMP_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
+const GPG_ARGS = [
+  "--batch",
+  "--yes",
+  "--quiet",
+  "--pinentry-mode",
+  "loopback",
+  "--passphrase-fd",
+  "0",
+];
+
+// AES256 with a passphrase. The passphrase goes through stdin, never argv.
+export async function encryptFile(
+  ctx: Pick<HostContext, "run">,
+  input: { plain: string; sealed: string; passphrase: string },
+) {
+  await runChecked(
+    ctx.run,
+    "gpg",
+    [
+      ...GPG_ARGS,
+      "--symmetric",
+      "--cipher-algo",
+      "AES256",
+      "--output",
+      input.sealed,
+      input.plain,
+    ],
+    {
+      input: `${input.passphrase}\n`,
+      redact: [input.passphrase],
+      timeoutMs: DUMP_TIMEOUT_MS,
+    },
+  );
+}
+
+export async function decryptFile(
+  ctx: Pick<HostContext, "run">,
+  input: { sealed: string; plain: string; passphrase: string },
+) {
+  await runChecked(
+    ctx.run,
+    "gpg",
+    [...GPG_ARGS, "--decrypt", "--output", input.plain, input.sealed],
+    {
+      input: `${input.passphrase}\n`,
+      redact: [input.passphrase],
+      timeoutMs: DUMP_TIMEOUT_MS,
+    },
+  );
+}
+
 // One database: pg_dump inside the container, copy it out, encrypt it with gpg, PUT it.
 // The plain dump never leaves the server, and every copy is deleted afterwards.
 async function dumpOne(
@@ -46,31 +97,7 @@ async function dumpOne(
       `${POSTGRES_CONTAINER}:${inner}`,
       plain,
     ]);
-    // The passphrase goes through stdin, never argv.
-    await runChecked(
-      ctx.run,
-      "gpg",
-      [
-        "--batch",
-        "--yes",
-        "--quiet",
-        "--pinentry-mode",
-        "loopback",
-        "--passphrase-fd",
-        "0",
-        "--symmetric",
-        "--cipher-algo",
-        "AES256",
-        "--output",
-        sealed,
-        plain,
-      ],
-      {
-        input: `${passphrase}\n`,
-        redact: [passphrase],
-        timeoutMs: DUMP_TIMEOUT_MS,
-      },
-    );
+    await encryptFile(ctx, { plain, sealed, passphrase });
     const uploaded = await ctx.putFile(dump.url, sealed);
     if (
       uploaded.status === null ||

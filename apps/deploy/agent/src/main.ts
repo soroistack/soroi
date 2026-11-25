@@ -35,6 +35,10 @@ async function runHost(raw: unknown) {
     (await nodeFiles.read(TOKEN_PATH))?.trim() ?? "";
   const hostCtx = createHostContext({
     postLog: async (body) => client.deploymentLog(await readToken(), body),
+    moveFiles: {
+      send: async (input) => client.sendMoveFile(await readToken(), input),
+      fetch: async (input) => client.fetchMoveFile(await readToken(), input),
+    },
   });
   const logs = createAppLogShipper({
     run: hostCtx.run,

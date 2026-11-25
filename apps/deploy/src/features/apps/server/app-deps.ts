@@ -1,5 +1,6 @@
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { SecretBox } from "~/features/databases/server/agent-commands";
+import type { OperationRegistry } from "~/features/operations/server/registry";
 import type { ServerDeps } from "~/features/servers/server/service";
 import { gitProvidersFromEnv } from "~/features/apps/server/git-providers";
 import { defaultSecretBox } from "~/features/databases/server/agent-commands";
@@ -18,6 +19,8 @@ export interface LoadedAppDeps {
   box: SecretBox;
   baseUrl: string;
   now: () => Date;
+  // The operations an app move runs after its switch (DNS). Tests pass their own.
+  registry?: OperationRegistry;
 }
 
 export async function loadAppDeps(deps: AppDeps): Promise<LoadedAppDeps> {

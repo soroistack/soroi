@@ -129,6 +129,7 @@ export async function heartbeatHost(
   const patch: Partial<typeof AppServer.$inferInsert> = {
     lastHeartbeatAt: now,
     agentVersion: request.agentVersion,
+    hostProtocol: request.hostProtocol ?? 1,
     agentSha256: request.binarySha256,
     setupState: `${request.setup.state}:${request.setup.step}`,
     ...(metrics ? { latestMetrics: metrics } : {}),
@@ -283,8 +284,30 @@ async function appBySlug(db: DbOrTx, appServerId: string, slug: unknown) {
   return app ?? null;
 }
 
-// Follow-ups once a host command finished.
+// Follow-ups once a host command finished. An app move that waited for it takes its next step.
+// A move error never fails the result: the moves job tries again.
 export async function applyHostResult(
+  db: DbOrTx,
+  input: Parameters<typeof applyCommandResult>[1],
+  loaded: LoadedAppDeps,
+) {
+  await applyCommandResult(db, input, loaded);
+  try {
+    const { advanceMovesAfter } =
+      await import("~/features/apps/server/app-move");
+    await advanceMovesAfter(
+      db,
+      { commandId: input.command.id, appServerId: input.server.id },
+      { loaded },
+    );
+  } catch (error) {
+    console.error(
+      `[dokkr] App move after command ${input.command.id}: ${error instanceof Error ? error.message : "error"}`,
+    );
+  }
+}
+
+async function applyCommandResult(
   db: DbOrTx,
   input: {
     server: AppServerRow;

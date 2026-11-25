@@ -69,6 +69,7 @@ export {
   unsetEnvKeys,
 } from "~/features/apps/server/env-vars";
 export { queueEnvRestart } from "~/features/apps/server/deployments";
+export { assertAppNotMoving } from "~/features/apps/server/move-gate";
 export type { QueuedHostCommand } from "~/features/apps/server/host-commands";
 export { requireConnection as requireGitConnection } from "~/features/apps/server/git-access";
 
@@ -385,8 +386,10 @@ export async function getAppDetail(
       : Promise.resolve([]),
   ]);
   const currentDeployment = current[0];
+  const { moveViewOf } = await import("~/features/apps/server/app-move");
   return {
     ...summary,
+    move: await moveViewOf(db, workspaceId, app.id),
     id: app.id,
     name: app.name,
     slug: app.slug,

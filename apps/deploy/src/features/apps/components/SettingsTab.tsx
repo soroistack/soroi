@@ -6,6 +6,7 @@ import type {
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { APP_PORT_SUGGESTIONS } from "~/features/apps/apps";
+import { MoveAppCard } from "~/features/apps/components/MoveAppCard";
 import {
   settingsFormOf,
   settingsPatch,
@@ -298,6 +299,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         appName={app.name}
         ownEnvKeys={app.env.map((entry) => entry.key)}
       />
+      <MoveAppCard app={app} />
     </div>
   );
 }

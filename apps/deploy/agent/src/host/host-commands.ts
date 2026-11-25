@@ -13,6 +13,7 @@ import {
   restartApp,
   stopApp,
 } from "./app-lifecycle";
+import { exportAppData, importAppData, removeAppData } from "./app-move";
 import { deployApp, rollbackApp } from "./deploy";
 import { createHostMetricsCollector } from "./host-metrics";
 import { createLock } from "./host-state";
@@ -35,9 +36,13 @@ export function isHostCommand(command: {
 
 // Builds and container swaps share one lane, so a small server runs one build at a time.
 // Route changes, restarts and stops use the other lane and never wait for a build.
+// The data copies of an app move take long and get a lane of their own.
 // Shared Postgres commands: see postgresLaneOf.
 export function hostLaneOf(command: { type: string }) {
   if (isPostgresCommandType(command.type)) return postgresLaneOf(command);
+  if (command.type === "exportAppData" || command.type === "importAppData") {
+    return "transfer";
+  }
   return command.type === "deployApp" ||
     command.type === "rollbackApp" ||
     command.type === "pruneImages"
@@ -93,6 +98,15 @@ export function createHostAgent(ctx: HostContext, logs?: HostRuntime["logs"]) {
           return NONE;
         case "pruneImages":
           await pruneImages(runtime, command.keepPerApp);
+          return NONE;
+        case "exportAppData":
+          slugOf(command.appSlug);
+          return exportAppData(ctx, command);
+        case "importAppData":
+          slugOf(command.appSlug);
+          return importAppData(ctx, command);
+        case "removeAppData":
+          await removeAppData(ctx, slugOf(command.appSlug));
           return NONE;
       }
     },

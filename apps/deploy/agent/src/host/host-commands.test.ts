@@ -34,6 +34,8 @@ function client(overrides: Partial<OrbitClient> = {}): OrbitClient {
     binary: vi.fn(() =>
       Promise.resolve({ bytes: new Uint8Array(), sha256: null }),
     ),
+    sendMoveFile: vi.fn(() => Promise.resolve({ status: 200, sizeBytes: 0 })),
+    fetchMoveFile: vi.fn(() => Promise.resolve({ status: 200, sizeBytes: 0 })),
     ...overrides,
   };
 }

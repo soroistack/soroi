@@ -176,6 +176,13 @@
       "when": 1795575561070,
       "tag": "0024_remove_own_servers",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795580610388,
+      "tag": "0025_app_move",
+      "breakpoints": true
     }
   ]
 }

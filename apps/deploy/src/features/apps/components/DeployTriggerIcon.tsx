@@ -1,5 +1,6 @@
 import type { DeploymentTrigger } from "~/features/apps/apps";
 import {
+  ArrowRightLeft,
   GitCommitHorizontal,
   MousePointerClick,
   RotateCw,
@@ -15,6 +16,7 @@ const ICONS = {
   ci: Workflow,
   rollback: Undo2,
   restart: RotateCw,
+  move: ArrowRightLeft,
 } as const;
 
 export function DeployTriggerIcon({

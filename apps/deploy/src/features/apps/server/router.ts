@@ -10,6 +10,7 @@ import {
   setEnvRequest,
 } from "~/features/apps/apps";
 import { loadAppDeps } from "~/features/apps/server/app-deps";
+import { watchMove } from "~/features/apps/server/app-move";
 import {
   dropEnvValues,
   stashEnvValues,
@@ -132,6 +133,23 @@ export const appsRouter = createTRPCRouter({
       yield tracked(event.key, event.overview);
     }
   }),
+
+  // The app's move as it advances. It ends when the move does.
+  watchMove: workspaceProcedure
+    .input(z.object({ appId: z.uuid() }))
+    .subscription(async function* ({ ctx, input, signal }) {
+      await getOwnedApp(ctx.db, ctx.workspace.id, input.appId);
+      for await (const view of watchMove(ctx.db, {
+        workspaceId: ctx.workspace.id,
+        appId: input.appId,
+        signal,
+      })) {
+        yield tracked(
+          view ? `${view.status}:${view.phase}:${view.error ?? ""}` : "none",
+          view,
+        );
+      }
+    }),
 
   serverSummary: workspaceProcedure
     .input(z.object({ serverId: z.string() }))

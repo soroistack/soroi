@@ -53,3 +53,14 @@ export const appMetricsPruneJob: BackgroundJob = {
     await pruneMetricSamples(db, new Date());
   },
 };
+
+// Continues app moves after a restart of Dokkr and fails phases that waited too long.
+export const appMovesJob: BackgroundJob = {
+  name: "app-moves",
+  intervalMs: 30_000,
+  run: async () => {
+    const { db, loaded } = await load();
+    const { sweepMoves } = await import("~/features/apps/server/app-move");
+    await sweepMoves(db, { loaded });
+  },
+};

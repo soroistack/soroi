@@ -183,8 +183,55 @@ const postgresCommandSchemas = [
 
 // Commands that agents before host protocol 4 cannot parse.
 export const PROTOCOL_4_HOST_COMMANDS = ["uploadPostgresDumps"] as const;
+// Moving an app to another server. Files pass through Dokkr's relay (/api/agent/move-file), never
+// through storage keys: the agent sends its own token and the move's transfer token, both secret.
+const transferToken = z.string().min(32).max(200);
+
+export const MOVE_FILE_KINDS = ["database", "volume"] as const;
+export type MoveFileKind = (typeof MOVE_FILE_KINDS)[number];
+export const TRANSFER_TOKEN_HEADER = "x-dokkr-transfer-token";
+
+// PUT by the old server, GET by the new one. Both send their agent token as Bearer.
+export function moveFilePath(moveId: string, kind: MoveFileKind) {
+  return `/api/agent/move-file/${moveId}/${kind}`;
+}
+const movePassphrase = z.string().min(16).max(512);
+const appSlug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/);
+
+const moveCommandSchemas = [
+  // Dumps the app's database and packs its persistent folder, encrypts each with gpg and sends it
+  // to Dokkr. The app is stopped first, so nothing writes while this runs.
+  z.object({
+    type: z.literal("exportAppData"),
+    moveId: id,
+    appSlug,
+    // The app's database on this server's shared Postgres. Null: none.
+    database: pgName.nullable(),
+    // True: the app has a persistent folder (its Docker volume).
+    volume: z.boolean(),
+    transferToken,
+    passphrase: movePassphrase,
+  }),
+  // Fetches what exportAppData sent, restores the database into the empty one Dokkr created and
+  // unpacks the folder into the app's volume. Safe to send again: it starts both from empty.
+  z.object({
+    type: z.literal("importAppData"),
+    moveId: id,
+    appSlug,
+    database: z.object({ name: pgName, owner: pgName }).nullable(),
+    volume: z.boolean(),
+    transferToken,
+    passphrase: movePassphrase,
+  }),
+  // Deletes the app's Docker volume after the app moved away.
+  z.object({ type: z.literal("removeAppData"), appSlug }),
+] as const;
+
 // Commands that agents before host protocol 5 cannot parse.
-export const PROTOCOL_5_HOST_COMMANDS = ["removePostgres"] as const;
+export const PROTOCOL_5_HOST_COMMANDS = [
+  "removePostgres",
+  ...moveCommandSchemas.map((schema) => schema.shape.type.value),
+] as const;
 
 // Host protocol 2. Dokkr holds these back from agents that report an older protocol.
 export const POSTGRES_HOST_COMMANDS = postgresCommandSchemas.map(
@@ -193,6 +240,7 @@ export const POSTGRES_HOST_COMMANDS = postgresCommandSchemas.map(
 
 export const hostCommandSchema = z.discriminatedUnion("type", [
   ...postgresCommandSchemas,
+  ...moveCommandSchemas,
   z.object({
     type: z.literal("deployApp"),
     deploymentId: id,
@@ -233,6 +281,7 @@ export const HOST_COMMAND_SECRET_PATHS = [
   "backup",
   "dumps",
   "passphrase",
+  "transferToken",
 ] as const;
 
 export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
@@ -260,6 +309,12 @@ export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("postgresCopy"),
     sizeBytes: z.number().min(0),
+  }),
+  // exportAppData and importAppData: the size of each encrypted file. Null: nothing of that kind.
+  z.object({
+    kind: z.literal("appData"),
+    databaseBytes: z.number().min(0).nullable(),
+    volumeBytes: z.number().min(0).nullable(),
   }),
   z.object({
     kind: z.literal("postgresDumps"),

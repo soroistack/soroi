@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { cpus, totalmem } from "node:os";
 import { join } from "node:path";
-import type { DeploymentLogRequest } from "~/features/apps/host-protocol";
+import type {
+  DeploymentLogRequest,
+  MoveFileKind,
+} from "~/features/apps/host-protocol";
 import { BUILDS_DIR } from "~/features/apps/engine/host-runtime";
 
 import type { AgentFiles } from "../agent-context";
@@ -34,6 +37,25 @@ export interface HostContext {
     url: string,
     path: string,
   ) => Promise<{ status: number | null; sizeBytes: number }>;
+  // Streams a file of an app move to Dokkr's relay, or from it. Null status when the connection fails.
+  moveFiles: MoveFileTransfer;
+}
+
+export interface MoveFileTransfer {
+  send: (input: MoveFileRequest) => Promise<MoveFileResult>;
+  fetch: (input: MoveFileRequest) => Promise<MoveFileResult>;
+}
+
+export interface MoveFileRequest {
+  moveId: string;
+  kind: MoveFileKind;
+  path: string;
+  transferToken: string;
+}
+
+export interface MoveFileResult {
+  status: number | null;
+  sizeBytes: number;
 }
 
 // One per agent. The lock serializes every change to the host state and Caddy.
@@ -77,6 +99,7 @@ async function putFile(url: string, path: string) {
 
 export function createHostContext(input: {
   postLog: HostContext["postLog"];
+  moveFiles: MoveFileTransfer;
 }): HostContext {
   return {
     run: runProcess,
@@ -97,5 +120,6 @@ export function createHostContext(input: {
     resources: () => ({ memoryBytes: totalmem(), cpus: cpus().length }),
     askpassPath: process.execPath,
     putFile,
+    moveFiles: input.moveFiles,
   };
 }
