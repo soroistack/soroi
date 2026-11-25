@@ -51,6 +51,7 @@ import { systemClock } from "~/providers/hetzner/clock";
 export {
   attachInstallScript,
   issueAttachToken,
+  markAppServerLinked,
   prepareAppServer,
   revokeAppServer,
   registerAppServer,

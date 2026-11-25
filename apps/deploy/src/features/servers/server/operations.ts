@@ -15,14 +15,17 @@ import type { Server } from "~/providers/hetzner/resources/servers";
 import { TRPCError } from "@trpc/server";
 import { formatCents } from "~/features/billing/format-money";
 import {
+  callHetzner,
   defaultCloudDeps,
   ensureSystemFirewall,
+  finishActions,
   getResource,
   getResourceProvider,
   listResources,
   markGone,
   recordResource,
   refreshServerLinks,
+  relinkResource,
   requireWorkspaceCloud,
   toHetznerName,
   updateResourceData,
@@ -44,6 +47,7 @@ import {
   defineOperation,
   FREE,
 } from "~/features/operations/server/define-operation";
+import { findAdoptionTarget } from "~/features/servers/server/adopt-server";
 import {
   defaultServerCatalog,
   findServerType,
@@ -484,6 +488,65 @@ function trackAll(
     projectId,
     actions.map((action) => ({ id: action.id, command: action.command })),
   );
+}
+
+// The own server, the cloud server Dokkr takes it over as, and what that changes. Plan and
+// execute both run it.
+async function resolveAdopt(
+  ctx: { db: DbOrTx; workspace: WorkspaceRow },
+  id: string,
+  deps: ServerDeps,
+) {
+  const { db, workspace } = ctx;
+  const own = await requireServer(db, workspace.id, id);
+  const target = await findAdoptionTarget(db, workspace, own, deps);
+  if (!target.ok) {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: target.message,
+    });
+  }
+  const appServer = await (
+    await apps()
+  ).findAppServer(db, workspace.id, own.id);
+  if (!appServer?.agentTokenHash) {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: `The Dokkr agent on "${own.name}" has not connected yet.`,
+    });
+  }
+  return {
+    own,
+    server: target.server,
+    projectId: target.projectId,
+    defaultFirewall: await findDefaultFirewall(db, workspace.id),
+    webFirewall: await findWebFirewall(db, workspace.id),
+    quote: await quoteOf(target.server, deps),
+  };
+}
+
+function adoptEffects(
+  workspaceId: string,
+  resolved: Awaited<ReturnType<typeof resolveAdopt>>,
+) {
+  const { own, server, defaultFirewall, webFirewall, quote } = resolved;
+  const rules = (count: number) => `${count} ${count === 1 ? "rule" : "rules"}`;
+  return [
+    `Take over cloud server "${server.name}" (${server.serverType.name.toUpperCase()}, ${specsOf(server.serverType)}, ${cityOf(server.location)}) as "${own.name}". Dokkr manages its firewalls, backups and size from now on.`,
+    "Apps keep running. The Dokkr agent, its token and its queued commands stay as they are.",
+    `Rename the cloud server to "${toHetznerName(workspaceId, own.name)}" and label it as Dokkr's. The hostname inside the server does not change.`,
+    defaultFirewall === null
+      ? `Create firewall "${DEFAULT_FIREWALL_NAME}" that allows SSH (22) and ping from anywhere, and apply it`
+      : hasDefaultRules(defaultFirewall)
+        ? `Apply firewall "${DEFAULT_FIREWALL_NAME}": SSH (22) and ping in`
+        : `Apply firewall "${DEFAULT_FIREWALL_NAME}" (${rules(defaultFirewall.data.rules.length)}). Check that it still allows SSH (22).`,
+    webFirewall === null
+      ? `Create firewall "${WEB_FIREWALL_NAME}" that opens HTTP (80) and HTTPS (443) to anyone, and apply it`
+      : `Apply firewall "${WEB_FIREWALL_NAME}" (${rules(webFirewall.data.rules.length)}) for HTTP (80) and HTTPS (443)`,
+    "Apply Dokkr's egress firewall, which blocks outbound mail on TCP 25 and 465",
+    "Then the cloud drops all other inbound traffic, also ports that the server's own firewall opens.",
+    `Costs ${perMonth(quote.monthlyCents)}`,
+  ];
 }
 
 const POWER_EFFECTS = {
@@ -1225,6 +1288,150 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     },
   });
 
+  // An own server that runs in the workspace's cloud project. Dokkr labels it, applies the
+  // firewalls of an app server launch and turns the own record into a normal server record.
+  // Run once per server with `pnpm server:adopt`.
+  const adopt = defineOperation({
+    name: "server.adopt",
+    description:
+      "Takes over an own server that runs in the workspace's cloud project with the same public IPv4, as if Dokkr had launched it. Applies the default, web and egress firewalls. Apps and the agent keep running.",
+    hiddenFromTools: true,
+    input: serverIdInput,
+    plan: async ({ db, workspace }, input) => {
+      const resolved = await resolveAdopt({ db, workspace }, input.id, deps);
+      return {
+        summary: `Take over cloud server "${resolved.server.name}" as "${resolved.own.name}"`,
+        effects: adoptEffects(workspace.id, resolved),
+        // Cloud firewalls make the cloud drop inbound traffic the server allowed before.
+        destructive: true,
+        paid: true,
+        cost: costOf(resolved.quote),
+        quota: {
+          servers: 1,
+          serverType: resolved.server.serverType.name,
+          primaryIpv4: resolved.server.ipv4 ? 1 : 0,
+        },
+        subject: subjectOf(resolved.own),
+      };
+    },
+    execute: async (ctx, input) => {
+      const { db, workspace } = ctx;
+      const resolved = await resolveAdopt(ctx, input.id, deps);
+      const { own, server } = resolved;
+      const cloud = await requireWorkspaceCloud(db, workspace, deps);
+      if (cloud.projectId !== resolved.projectId) {
+        throw new Error(`Workspace ${workspace.id} moved to another project.`);
+      }
+      const egress = await ensureSystemFirewall(db, cloud.projectId, deps);
+      const firewalls = [
+        await ensureDefaultFirewall(db, workspace.id, cloud),
+        await ensureWebFirewall(db, workspace.id, cloud),
+      ];
+      // The row moves before the labels go on, in one transaction. So the mirror sync never
+      // adopts the labelled server as a second row, and a failed label call changes nothing.
+      const labelled = await db.transaction(async (tx) => {
+        const row = await relinkResource(tx, {
+          id: own.id,
+          workspaceId: workspace.id,
+          kind: "server",
+          projectId: cloud.projectId,
+          data: server,
+        });
+        const appServer = await (
+          await apps()
+        ).markAppServerLinked(tx, {
+          workspaceId: workspace.id,
+          serverResourceId: own.id,
+        });
+        if (!row || !appServer) throw SERVER_NOT_FOUND();
+        return callHetzner("Dokkr could not label the cloud server.", () =>
+          cloud.provider.updateServer(server.id, {
+            name: cloud.toHetznerName(own.name),
+            labels: { ...server.labels, ...cloud.labels },
+          }),
+        );
+      });
+      await updateResourceData(db, {
+        id: own.id,
+        kind: "server",
+        data: labelled,
+      });
+
+      const { openUsage } = await billing();
+      const refs = serverUsageRefs(cloud.projectId, labelled);
+      for (const line of resolved.quote.lines) {
+        const resourceRef = refForQuoteLine(refs, line.kind);
+        if (!resourceRef) continue;
+        await openUsage(db, { workspaceId: workspace.id, resourceRef, line });
+      }
+
+      try {
+        // One at a time: the cloud locks the server while it applies a firewall.
+        for (const firewallId of [
+          egress.firewallId,
+          ...firewalls.map((firewall) => Number(firewall.hetznerId)),
+        ]) {
+          await finishActions(
+            ctx,
+            {
+              projectId: cloud.projectId,
+              provider: cloud.provider,
+              clock: deps.clock,
+            },
+            await cloud.provider.applyFirewallToServers(firewallId, [
+              server.id,
+            ]),
+          );
+        }
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: `"${own.name}" is a Dokkr server now, but its firewalls are not all applied. Apply "${DEFAULT_FIREWALL_NAME}" and "${WEB_FIREWALL_NAME}" in Firewalls.`,
+          cause: error,
+        });
+      }
+
+      // The server is Dokkr's and bills now. A failed read below must not fail the change.
+      try {
+        const fresh = (await cloud.provider.getServer(server.id)) ?? labelled;
+        await updateResourceData(db, {
+          id: own.id,
+          kind: "server",
+          data: fresh,
+        });
+        for (const family of ["ipv4", "ipv6"] as const) {
+          const ipId = primaryIpIdOf(fresh, family);
+          if (ipId === null) continue;
+          const ip = await cloud.provider.getPrimaryIp(ipId);
+          if (!ip) continue;
+          await recordResource(db, {
+            workspaceId: workspace.id,
+            projectId: cloud.projectId,
+            kind: "primary_ip",
+            data: ip,
+          });
+        }
+        await refreshServerLinks(db, cloud.provider, {
+          workspaceId: workspace.id,
+          projectId: cloud.projectId,
+          servers: [fresh],
+        });
+      } catch (error) {
+        console.error(
+          `Server ${own.id} is adopted. The mirror sync records its IPs and links later.`,
+          error,
+        );
+      }
+      return {
+        id: own.id,
+        name: own.name,
+        cloudServer: server.name,
+        hetznerName: labelled.name,
+        ipv4: server.ipv4,
+      };
+    },
+  });
+
   return {
     create,
     power,
@@ -1235,6 +1442,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     disableBackups,
     remove,
     addOwn,
+    adopt,
   };
 }
 

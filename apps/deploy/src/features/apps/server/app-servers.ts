@@ -1,6 +1,6 @@
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, gt, inArray, isNull } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull } from "drizzle-orm";
 import { AppServer } from "~/features/apps/server/schema";
 import { getResource } from "~/features/cloud-resources/server/service";
 import { generateToken, hashToken } from "~/platform/encryption";
@@ -177,6 +177,31 @@ export async function revokeAppServer(
         eq(AppServer.serverResourceId, input.serverResourceId),
       ),
     );
+}
+
+// An own server became a cloud server that Dokkr manages. The cloud API reports its size from
+// now on, not the agent. The agent token and the command queue stay, so the agent keeps polling.
+export async function markAppServerLinked(
+  db: DbOrTx,
+  input: { workspaceId: string; serverResourceId: string },
+) {
+  const [row] = await db
+    .update(AppServer)
+    .set({
+      attached: false,
+      bootstrapTokenHash: null,
+      bootstrapExpiresAt: null,
+    })
+    .where(
+      and(
+        eq(AppServer.workspaceId, input.workspaceId),
+        eq(AppServer.serverResourceId, input.serverResourceId),
+        eq(AppServer.attached, true),
+        isNotNull(AppServer.agentTokenHash),
+      ),
+    )
+    .returning({ id: AppServer.id });
+  return row ?? null;
 }
 
 export async function findAppServer(
