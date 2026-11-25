@@ -107,7 +107,7 @@ src/
 ## Cloud resources
 
 - Create every Hetzner resource with `toHetznerName` and `workspaceLabels`, then record it with `recordResource` in the same operation `execute` (`features/cloud-resources/server/service.ts`). Copy the pattern from `features/ssh-keys`.
-- Feature routers get `plan` and `confirm` from `createPlanProcedures(planInput, OPERATIONS)` (`features/operations/server/plan-procedures.ts`). Never copy refusal mapping or unwrap code. The UI uses `usePlannedChange(trpc.<feature>, …)` and `PlanConfirmDialog` from `features/operations/components`. Destructive plans ask the person to type `plan.subject.label`, so give every plan a meaningful subject label.
+- Feature routers get `plan` and `confirm` from `createPlanProcedures(planInput, OPERATIONS)` (`features/operations/server/plan-procedures.ts`). Never copy refusal mapping or unwrap code. The UI uses `usePlannedChange(trpc.<feature>, …)` and `PlanConfirmDialog` from `features/operations/components`. Destructive plans get a red confirm button and list their effects; nobody types a name to confirm. Give every plan a meaningful subject label.
 - Reads go through `getResource` / `listResources`. Never decide ownership from Hetzner labels or names.
 - Every server gets the system egress firewall from `ensureSystemFirewall`. Tenant firewall rules must pass `validateTenantOutboundRules` (no outbound TCP 25 or 465).
 - Live progress uses tRPC subscriptions (`async function*` with `tracked`) and `ActionProgress`. Do not poll with queries.

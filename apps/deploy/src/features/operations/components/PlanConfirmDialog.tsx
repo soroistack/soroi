@@ -14,7 +14,7 @@ interface PlanConfirmDialogProps {
 }
 
 // Shows the plan's exact effects and monthly cost before anything runs. A destructive
-// plan asks the person to type the subject's name. Progress streams while it runs.
+// plan gets a red confirm button. Progress streams while it runs.
 export function PlanConfirmDialog({
   change,
   confirmLabel,
@@ -33,9 +33,6 @@ export function PlanConfirmDialog({
       title={`${plan.summary}?`}
       description="This happens:"
       confirmLabel={label}
-      confirmText={
-        plan.destructive && plan.subject.label ? plan.subject.label : undefined
-      }
       tone={plan.destructive ? "danger" : "primary"}
       size={size}
       onConfirm={change.run}

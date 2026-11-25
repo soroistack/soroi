@@ -99,7 +99,6 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
         description="Dokkr runs the plan right after you approve it."
         tone={plan.destructive ? "danger" : "primary"}
         confirmLabel="Approve and run"
-        confirmText={plan.destructive ? plan.subject.label : undefined}
         onConfirm={approveAndRun}
       >
         <div className="border-line bg-raised/50 rounded-control flex flex-col gap-2 border p-3 text-sm">
