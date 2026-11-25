@@ -1184,6 +1184,48 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ]);
   });
 
+  it("suggests app limits from 7 days of samples, only to the app's workspace", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, connection } = await appServerMember();
+    await createWebApp(member, server.id, connection.id);
+    const { AppServer, AppServerMetricSample } = mods().schema;
+    const [profile] = await db
+      .select({ id: AppServer.id })
+      .from(AppServer)
+      .where(drizzle.eq(AppServer.serverResourceId, server.id));
+    if (!profile) throw new Error("No app server.");
+    const now = new Date();
+    await db.insert(AppServerMetricSample).values(
+      Array.from({ length: 48 * 12 }, (_, index) => ({
+        appServerId: profile.id,
+        at: new Date(now.getTime() - index * 5 * 60 * 1000),
+        cpuPercent: 90,
+        memoryUsedBytes: 3.6e9,
+        memoryTotalBytes: 4e9,
+        apps: [
+          { appSlug: "web", cpuPercent: 2, memoryBytes: 50 * 1024 * 1024 },
+        ],
+      })),
+    );
+    const { getLimitSuggestions } = mods().service;
+    const suggestions = await getLimitSuggestions(db, member.workspace.id, now);
+    expect(suggestions.apps).toHaveLength(1);
+    expect(suggestions.apps[0]?.memory).toMatchObject({
+      direction: "lower",
+      suggested: 256,
+    });
+    expect(suggestions.apps[0]?.cpu).toBeNull();
+    expect(suggestions.servers.map((entry) => entry.kind)).toEqual([
+      "cpu",
+      "memory",
+    ]);
+    const other = await t.createMember();
+    expect(await getLimitSuggestions(db, other.workspace.id, now)).toEqual({
+      apps: [],
+      servers: [],
+    });
+  });
+
   it("shows the workspace's stack and newest deploys for the orbit map", async () => {
     const { db } = t.get();
     const { member, server, agentToken, connection } = await appServerMember();

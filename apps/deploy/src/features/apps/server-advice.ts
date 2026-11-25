@@ -5,7 +5,13 @@ export interface MetricSample {
   cpuPercent: number;
   memoryUsedBytes: number;
   memoryTotalBytes: number;
-  apps: { appSlug: string; cpuPercent: number; memoryBytes: number }[];
+  // memoryLimitBytes is missing from samples taken before Dokkr recorded it.
+  apps: {
+    appSlug: string;
+    cpuPercent: number;
+    memoryBytes: number;
+    memoryLimitBytes?: number;
+  }[];
 }
 
 export interface PricedServerType {

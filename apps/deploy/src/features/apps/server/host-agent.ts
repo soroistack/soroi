@@ -112,6 +112,7 @@ function sampleOf(metrics: HostMetrics) {
       appSlug: app.appSlug,
       cpuPercent: app.cpuPercent,
       memoryBytes: app.memoryBytes,
+      memoryLimitBytes: app.memoryLimitBytes,
     })),
   };
 }

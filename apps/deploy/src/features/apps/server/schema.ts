@@ -66,7 +66,7 @@ export const AppServer = pgTable(
   ],
 );
 
-// Downsampled heartbeats for the per-server advice (24 h averages).
+// Downsampled heartbeats for the per-server advice (24 h averages) and app limit advice (7 days).
 export const AppServerMetricSample = pgTable(
   "app_server_metric_sample",
   (t) => ({
@@ -81,7 +81,14 @@ export const AppServerMetricSample = pgTable(
     memoryTotalBytes: t.bigint({ mode: "number" }).notNull(),
     apps: t
       .jsonb()
-      .$type<{ appSlug: string; cpuPercent: number; memoryBytes: number }[]>()
+      .$type<
+        {
+          appSlug: string;
+          cpuPercent: number;
+          memoryBytes: number;
+          memoryLimitBytes?: number;
+        }[]
+      >()
       .notNull(),
   }),
   (table) => [

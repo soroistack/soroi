@@ -30,6 +30,7 @@ import {
   getAppDetail,
   getCiSnippets,
   getOwnedApp,
+  getLimitSuggestions,
   getServerAppsSummary,
   listApps,
   listDeployments,
@@ -150,6 +151,10 @@ export const appsRouter = createTRPCRouter({
         );
       }
     }),
+
+  limitSuggestions: workspaceProcedure.query(({ ctx }) =>
+    getLimitSuggestions(ctx.db, ctx.workspace.id),
+  ),
 
   serverSummary: workspaceProcedure
     .input(z.object({ serverId: z.string() }))

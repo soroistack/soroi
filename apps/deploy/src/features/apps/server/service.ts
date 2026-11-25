@@ -24,6 +24,11 @@ import {
   postgresHeadroom,
 } from "~/features/app-databases/app-databases";
 import { ciSnippets } from "~/features/apps/ci-snippets";
+import {
+  adviseAppLimits,
+  adviseServerLimits,
+  LIMIT_WINDOW_MS,
+} from "~/features/apps/limit-advice";
 import { adviseServer } from "~/features/apps/server-advice";
 import { appServersByResource } from "~/features/apps/server/app-servers";
 import { listAppDomains } from "~/features/apps/server/domains";
@@ -768,6 +773,78 @@ export async function getServerAppsSummary(
       memoryAvgPercent: result.memoryAvgPercent,
     },
     advice,
+  };
+}
+
+// Apps that use far more or far less than their limits over 7 days, and app servers near their limits.
+export async function getLimitSuggestions(
+  db: DbOrTx,
+  workspaceId: string,
+  now = new Date(),
+) {
+  const [apps, profiles, servers] = await Promise.all([
+    db
+      .select({
+        id: App.id,
+        slug: App.slug,
+        name: App.name,
+        memoryMb: App.memoryMb,
+        cpus: App.cpus,
+        appServerId: App.appServerId,
+      })
+      .from(App)
+      .where(and(eq(App.workspaceId, workspaceId), isNull(App.deletedAt))),
+    db
+      .select({
+        id: AppServer.id,
+        serverResourceId: AppServer.serverResourceId,
+      })
+      .from(AppServer)
+      .where(eq(AppServer.workspaceId, workspaceId)),
+    listResources(db, workspaceId, "server"),
+  ]);
+  if (profiles.length === 0) return { apps: [], servers: [] };
+  const rows = await db
+    .select({
+      appServerId: AppServerMetricSample.appServerId,
+      at: AppServerMetricSample.at,
+      cpuPercent: AppServerMetricSample.cpuPercent,
+      memoryUsedBytes: AppServerMetricSample.memoryUsedBytes,
+      memoryTotalBytes: AppServerMetricSample.memoryTotalBytes,
+      apps: AppServerMetricSample.apps,
+    })
+    .from(AppServerMetricSample)
+    .where(
+      and(
+        inArray(
+          AppServerMetricSample.appServerId,
+          profiles.map((profile) => profile.id),
+        ),
+        gte(
+          AppServerMetricSample.at,
+          new Date(now.getTime() - LIMIT_WINDOW_MS),
+        ),
+      ),
+    );
+  const nameOf = new Map(servers.map((server) => [server.id, server.name]));
+  return {
+    apps: profiles.flatMap((profile) =>
+      adviseAppLimits({
+        samples: rows.filter((row) => row.appServerId === profile.id),
+        now,
+        apps: apps.filter((app) => app.appServerId === profile.id),
+      }),
+    ),
+    servers: profiles.flatMap((profile) => {
+      const name = nameOf.get(profile.serverResourceId);
+      if (name === undefined) return [];
+      return adviseServerLimits({
+        serverId: profile.serverResourceId,
+        serverName: name,
+        samples: rows.filter((row) => row.appServerId === profile.id),
+        now,
+      });
+    }),
   };
 }
 

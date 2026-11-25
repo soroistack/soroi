@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { LimitSuggestions } from "~/features/apps/components/LimitSuggestions";
 import { HomeHero } from "~/features/home/components/HomeHero";
 import { orbitSelectionSchema } from "~/features/home/components/orbit-selection";
 import { RecentDeploys } from "~/features/home/components/RecentDeploys";
@@ -24,6 +25,9 @@ export const Route = createFileRoute("/_app/")({
       context.queryClient.ensureQueryData(
         context.trpc.patching.overview.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.apps.limitSuggestions.queryOptions(),
+      ),
     ]);
     return { landing: false };
   },
@@ -38,6 +42,7 @@ function RouteComponent() {
   return (
     <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-4 py-6 sm:px-8 lg:py-8">
       <HomeHero selection={{ focus, app }} />
+      <LimitSuggestions />
       <StockWaitList />
       <RecentDeploys />
       <PatchActivityNote />

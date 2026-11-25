@@ -26,6 +26,9 @@ export const Route = createFileRoute("/_app/apps/")({
       context.queryClient.ensureQueryData(
         context.trpc.apps.git.providers.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.apps.limitSuggestions.queryOptions(),
+      ),
     ]);
   },
   component: RouteComponent,

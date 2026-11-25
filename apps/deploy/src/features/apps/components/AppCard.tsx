@@ -1,6 +1,7 @@
+import type { AppLimitAdvice } from "~/features/apps/limit-advice";
 import type { AppSummary } from "~/features/apps/server/service";
 import { Link } from "@tanstack/react-router";
-import { ExternalLink, Server } from "lucide-react";
+import { ExternalLink, Gauge, Server } from "lucide-react";
 import { motion } from "motion/react";
 import {
   APP_STATUS_VIEW,
@@ -17,7 +18,15 @@ import { listItem } from "~/ui/motion-presets";
 import { StatusDot } from "~/ui/StatusDot";
 
 // One app: where it runs, where it lives, what shipped last, and how hard it works.
-export function AppCard({ app, now }: { app: AppSummary; now: Date }) {
+export function AppCard({
+  app,
+  now,
+  suggestion,
+}: {
+  app: AppSummary;
+  now: Date;
+  suggestion?: AppLimitAdvice;
+}) {
   const deployment = app.lastDeployment;
   const deploying = deployment ? isDeploymentActive(deployment.status) : false;
   const urls = liveUrls(app.domains);
@@ -103,6 +112,23 @@ export function AppCard({ app, now }: { app: AppSummary; now: Date }) {
           )}
         </div>
         <UsageBars live={app.live} className="mt-auto" />
+        {suggestion ? (
+          <Link
+            to="/apps/$appId"
+            params={{ appId: app.id }}
+            search={{ tab: "settings" }}
+            title={suggestion.message}
+            className={`relative z-10 -mt-2 inline-flex items-center gap-1.5 text-xs underline-offset-4 hover:underline ${
+              suggestion.memory?.direction === "raise" ||
+              suggestion.cpu?.direction === "raise"
+                ? "text-flare"
+                : "text-fg-subtle hover:text-fg-muted"
+            }`}
+          >
+            <Gauge aria-hidden className="size-3.5 shrink-0" />
+            {suggestion.short}
+          </Link>
+        ) : null}
       </GlassPanel>
     </motion.li>
   );

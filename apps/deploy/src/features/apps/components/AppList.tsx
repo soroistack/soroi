@@ -17,6 +17,12 @@ import { PageHeader } from "~/ui/PageHeader";
 export function AppList() {
   const trpc = useTRPC();
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
+  const { data: suggestions } = useSuspenseQuery(
+    trpc.apps.limitSuggestions.queryOptions(),
+  );
+  const suggestionOf = new Map(
+    suggestions.apps.map((entry) => [entry.appId, entry]),
+  );
   const now = useNow();
   useLiveApps();
   const dokkr = useDokkrApp();
@@ -59,7 +65,12 @@ export function AppList() {
         >
           {dokkrShown ? <DokkrAppCard dokkr={dokkrShown} now={now} /> : null}
           {apps.map((app) => (
-            <AppCard key={app.id} app={app} now={now} />
+            <AppCard
+              key={app.id}
+              app={app}
+              now={now}
+              suggestion={suggestionOf.get(app.id)}
+            />
           ))}
         </motion.ul>
       )}
