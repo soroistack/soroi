@@ -62,6 +62,9 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
           <Link href="/sites/new" className={item} onClick={close}>
             Add app
           </Link>
+          <Link href="/settings" className={item} onClick={close}>
+            Settings
+          </Link>
           <div className="bg-line mx-1 my-1 h-px" />
           <button
             type="button"

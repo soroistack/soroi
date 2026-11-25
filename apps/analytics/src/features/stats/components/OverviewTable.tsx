@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { OverviewRow, totalsOf } from "~/features/stats/stats";
 import type { ChartTone } from "~/ui/Sparkline";
 import { Delta } from "~/ui/Delta";
@@ -23,10 +24,12 @@ export function OverviewTable({
   rows,
   totals,
   colorOf,
+  linked = true,
 }: {
   rows: OverviewRow[];
   totals: ReturnType<typeof totalsOf>;
   colorOf: (id: string) => string;
+  linked?: boolean;
 }) {
   return (
     <div className={`${panel} overflow-hidden`}>
@@ -47,7 +50,7 @@ export function OverviewTable({
             className="animate-rise-in"
             style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
           >
-            <AppRow row={row} color={colorOf(row.id)} />
+            <AppRow row={row} color={colorOf(row.id)} linked={linked} />
           </li>
         ))}
       </ul>
@@ -66,7 +69,15 @@ export function OverviewTable({
   );
 }
 
-function AppRow({ row, color }: { row: OverviewRow; color: string }) {
+function AppRow({
+  row,
+  color,
+  linked,
+}: {
+  row: OverviewRow;
+  color: string;
+  linked: boolean;
+}) {
   const quiet = row.current + row.previous === 0;
   const change = quiet ? (
     <span className="text-fg-subtle font-mono text-sm">—</span>
@@ -76,9 +87,9 @@ function AppRow({ row, color }: { row: OverviewRow; color: string }) {
   const moverLabel =
     row.mover === "up" ? "Big jump" : row.mover === "down" ? "Big drop" : "";
   return (
-    <Link
-      href={`/sites/${row.id}`}
-      className={`${grid} hover:bg-raised/50 flex flex-col gap-3 px-4 py-3.5 transition-colors focus-visible:-outline-offset-2 sm:px-5`}
+    <RowShell
+      href={linked ? `/sites/${row.id}` : null}
+      className={`${grid} flex flex-col gap-3 px-4 py-3.5 sm:px-5 ${linked ? "hover:bg-raised/50 transition-colors focus-visible:-outline-offset-2" : ""}`}
     >
       <div className="flex min-w-0 items-center gap-3">
         <LiveDot live={row.live > 0} />
@@ -136,6 +147,23 @@ function AppRow({ row, color }: { row: OverviewRow; color: string }) {
           <span className="text-fg font-mono">{formatCount(row.current)}</span>
         </span>
       </span>
+    </RowShell>
+  );
+}
+
+function RowShell({
+  href,
+  className,
+  children,
+}: {
+  href: string | null;
+  className: string;
+  children: ReactNode;
+}) {
+  if (!href) return <div className={className}>{children}</div>;
+  return (
+    <Link href={href} className={className}>
+      {children}
     </Link>
   );
 }

@@ -15,6 +15,13 @@
       "when": 1795625503713,
       "tag": "0001_drop_goals",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795626979689,
+      "tag": "0002_access_tokens",
+      "breakpoints": true
     }
   ]
 }

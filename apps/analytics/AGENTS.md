@@ -50,6 +50,17 @@ src/
 - `public/script.js` is hand-minified and must stay under 2 KB (a test checks it). It sends `text/plain` beacons, so browsers send no preflight.
 - The ingest endpoint answers 202 to dropped events too, so bots learn nothing. In development it also accepts pages on localhost.
 
+## MCP
+
+- `/mcp` is MCP over plain HTTP POST (JSON-RPC, no server push), like PlainGit. It takes only `glc_` access tokens from Settings, never the session cookie, so another site cannot post to it as the user.
+- Tokens are stored as SHA-256 hashes and shown once.
+- Tools live in `features/mcp/server/tools.ts`; each input schema is a zod schema turned into JSON Schema. Tools call feature services, never the database directly.
+- No MCP tool deletes apps or visits. Keep destructive actions in the UI.
+
+## Landing page
+
+- `/` shows the landing page to signed-out visitors and the overview to signed-in ones. The landing page uses the real chart and table with fixed sample data (`features/landing/landing-data.ts`).
+
 ## Dev
 
 - `pnpm dev` serves http://localhost:3014. Production runs from `Dockerfile` on Dokkr (glance.kaarel.dev): migrations run at container start (`scripts/migrate.mjs`), `DATABASE_URL` comes from Dokkr's shared Postgres. `pnpm db:seed` adds `demo@glance.test` / `glance-demo-2026` with 9 demo apps (development only).

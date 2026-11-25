@@ -28,6 +28,14 @@ export function TopBar({ viewer }: { viewer: Viewer | null }) {
                 <Icon name="plus" className="size-3.5" />
                 Add app
               </Link>
+              <Link
+                href="/settings"
+                className="rounded-control border-line bg-raised/40 text-fg-muted hover:border-accent/40 hover:text-fg flex size-9 items-center justify-center border transition-colors"
+                title="Settings"
+                aria-label="Settings"
+              >
+                <Icon name="gear" className="size-4" />
+              </Link>
               <AccountMenu viewer={viewer} />
             </>
           ) : (
