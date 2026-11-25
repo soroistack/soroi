@@ -2,6 +2,8 @@ import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { OrbitSelection } from "~/features/home/components/orbit-selection";
 import { formatCents } from "~/features/billing/format-money";
 import { setupDotStatus } from "~/features/home/home";
+import { DISK_TONE_TEXT } from "~/features/servers/components/DiskUsageBar";
+import { serverLoad } from "~/features/servers/server-load";
 import { StatusDot } from "~/ui/StatusDot";
 
 interface SystemsOverviewProps {
@@ -33,7 +35,7 @@ export function SystemsOverview({ stack, onSelect }: SystemsOverviewProps) {
           const apps = stack.apps.filter(
             (app) => app.server?.id === server.id,
           ).length;
-          const cpu = server.appServer?.cpuPercent;
+          const load = serverLoad(server.appServer, server.status);
           return (
             <li key={server.id}>
               <button
@@ -47,7 +49,18 @@ export function SystemsOverview({ stack, onSelect }: SystemsOverviewProps) {
                   </span>
                   <span className="text-fg-subtle font-mono text-xs tabular-nums">
                     {apps} {apps === 1 ? "app" : "apps"}
-                    {cpu == null ? "" : ` · ${Math.round(cpu)}% CPU`}
+                    {load ? ` · ${load.cpu.label} CPU` : null}
+                    {load?.memory
+                      ? ` · ${Math.round(load.memory.percent)}% memory`
+                      : null}
+                    {load?.disk ? (
+                      <>
+                        {" · "}
+                        <span className={DISK_TONE_TEXT[load.disk.tone]}>
+                          {Math.round(load.disk.percent)}% disk
+                        </span>
+                      </>
+                    ) : null}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-3">
