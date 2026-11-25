@@ -127,10 +127,21 @@ const PLAYBOOKS: Record<string, (p: Patch) => FixTab[]> = {
     {
       tab: "SSH",
       steps: [
+        "Dokkr app servers install Docker patch releases of their major version by themselves, with the daily security updates.",
         apt("docker-ce docker-ce-cli containerd.io"),
         "Docker from Ubuntu instead of docker.com: upgrade `docker.io containerd runc`.",
         cmd("sudo systemctl restart docker"),
         "The restart stops the app containers for a moment.",
+      ],
+    },
+  ],
+  Caddy: (p) => [
+    {
+      tab: "SSH",
+      steps: [
+        `Fixed in ${p.fix ?? "the next release"}. Dokkr app servers install Caddy patch releases by themselves, with the daily security updates.`,
+        apt("caddy"),
+        cmd("caddy version"),
       ],
     },
   ],

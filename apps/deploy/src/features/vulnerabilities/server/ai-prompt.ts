@@ -13,6 +13,9 @@ export const PROMPT_TOOLS = [
 
 // A prompt for an AI coding agent connected to Dokkr's MCP server. Dokkr's tools can find what is affected,
 // but cannot run commands on a server. So the agent patches app code itself and gives the person the server steps.
+// Libraries in the apps' own code. Dokkr never reads or changes app code.
+const APP_CODE_PRODUCTS = new Set(["React", "Vite", "TanStack", "Laravel"]);
+
 export function aiPromptFor(p: Patch, tabs: FixTab[]) {
   const steps = tabs.flatMap((t) => [
     `${t.tab}:`,
@@ -35,6 +38,15 @@ export function aiPromptFor(p: Patch, tabs: FixTab[]) {
       (d) => `${d.watch}: ${d.id} ships ${d.fix ?? "the fix"} (${d.url})`,
     ),
     "",
+    ...(APP_CODE_PRODUCTS.has(p.watch)
+      ? [
+          `${p.watch} is in the apps' own code. Dokkr cannot patch it: the fix is a dependency change in each app's repository.`,
+          "",
+        ]
+      : [
+          "Dokkr app servers install Ubuntu security updates and Docker and Caddy patch releases by themselves every day, and Dokkr rebuilds Railpack apps for runtime patches. Its Vulnerabilities page shows what is already patched. Only give me server commands for what is still open.",
+          "",
+        ]),
     "Use the Dokkr MCP tools:",
     `1. Find what is affected. \`list_servers\` and \`get_server\` show each server and its system. \`list_apps\` and \`get_app\` show each app, its repository and its server. Check which ones run ${p.watch}, and which version.`,
     `2. For an app: open its repository, upgrade ${p.watch} to the fixed version or newer (lockfile, Dockerfile base image or runtime version), commit and push. Dokkr deploys it again. Follow it with \`list_deployments\` and \`get_deployment_logs\` until it is live.`,

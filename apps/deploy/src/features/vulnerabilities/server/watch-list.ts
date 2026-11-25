@@ -77,6 +77,13 @@ export const WATCHED_PRODUCTS: WatchedProduct[] = [
       /^(docker .+|moby moby|opencontainers runc|containerd containerd)$/,
     release: { repo: "moby/moby", tag: (v) => `docker-v${v}` },
   },
+  // App servers run Caddy in front of every app. Dokkr installs its patch releases by itself.
+  {
+    name: "Caddy",
+    product: /^(caddyserver|caddy) caddy$/,
+    github: "caddyserver/caddy",
+    release: { repo: "caddyserver/caddy", tag: (v) => `v${v}` },
+  },
   {
     name: "Redis",
     product: /^redis (redis|debian-specific redis servers)$/,

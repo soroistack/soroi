@@ -52,7 +52,7 @@ export function VulnerabilitiesPage({
           title="No critical patches"
           description={
             data.checkedAt
-              ? "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days."
+              ? "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days."
               : "The first read of the feeds runs in the background and takes a few minutes."
           }
         />
