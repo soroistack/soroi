@@ -57,7 +57,7 @@ async function requireServer(
   const apps = (await listAppsForPatching(ctx.db, ctx.workspace.id)).filter(
     (app) => app.appServerId === server.id,
   );
-  return { server, appNames: apps.map((app) => app.name) };
+  return { server, apps, appNames: apps.map((app) => app.name) };
 }
 
 async function resolvePostgres(ctx: OperationContext, instanceId: string) {
@@ -65,7 +65,10 @@ async function resolvePostgres(ctx: OperationContext, instanceId: string) {
     (row) => row.id === instanceId,
   );
   if (!pg) throw notFound("Shared Postgres");
-  const { server, appNames } = await requireServer(ctx, pg.serverResourceId);
+  const { server, apps } = await requireServer(ctx, pg.serverResourceId);
+  const appNames = apps
+    .filter((app) => pg.appIds.includes(app.id))
+    .map((app) => app.name);
   if (!server.host) {
     throw refuse(
       `The Dokkr agent on ${server.name} updates itself first. Try again in a few minutes.`,

@@ -1,6 +1,6 @@
 import type { SecretBox } from "~/features/databases/server/agent-commands";
 import type { DbOrTx } from "~/platform/db";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import {
   AppDatabase,
   AppPostgres,
@@ -29,25 +29,29 @@ export async function listPostgresForPatching(
       ),
     );
   const ids = instances.map((instance) => instance.id);
-  const counts =
+  const databases =
     ids.length === 0
       ? []
       : await db
-          .select({ instanceId: AppDatabase.instanceId, apps: count() })
+          .select({
+            instanceId: AppDatabase.instanceId,
+            appId: AppDatabase.appId,
+          })
           .from(AppDatabase)
           .where(
             and(
               inArray(AppDatabase.instanceId, ids),
               eq(AppDatabase.kind, "app"),
               eq(AppDatabase.status, "ready"),
+              isNotNull(AppDatabase.appId),
             ),
-          )
-          .groupBy(AppDatabase.instanceId);
-  const appsOf = new Map(counts.map((row) => [row.instanceId, row.apps]));
-  return instances.map((instance) => ({
-    ...instance,
-    appCount: appsOf.get(instance.id) ?? 0,
-  }));
+          );
+  return instances.map((instance) => {
+    const appIds = databases.flatMap((row) =>
+      row.instanceId === instance.id && row.appId ? [row.appId] : [],
+    );
+    return { ...instance, appIds, appCount: appIds.length };
+  });
 }
 
 // Builds the image on the newest postgres:<major> and restarts Postgres on it. The apps on the

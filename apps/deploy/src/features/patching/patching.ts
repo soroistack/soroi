@@ -469,12 +469,19 @@ function postgresRows(card: FixCard, inventory: PatchInventory): FixRow[] {
         text: `Postgres restarts on the patched image`,
       };
     }
-    return postgresReady(pg, line.target);
+    return postgresReady(pg, null);
   });
 }
 
-export function postgresReady(pg: PatchPostgres, target: string): FixRow {
-  const apps = pg.appCount === 1 ? "1 app" : `${pg.appCount} apps`;
+// target: the newest release of the major. Null on a vulnerability card, which knows only the fixed version.
+export function postgresReady(
+  pg: PatchPostgres,
+  target: string | null,
+): FixRow {
+  const apps =
+    pg.appCount === 1
+      ? "1 app"
+      : `${pg.appCount === 0 ? "no" : pg.appCount} apps`;
   return {
     state: "ready",
     subject: {
@@ -482,18 +489,21 @@ export function postgresReady(pg: PatchPostgres, target: string): FixRow {
       id: pg.serverId ?? pg.appServerId,
       label: pg.serverName,
     },
-    text: `Postgres ${pg.version ?? ""} → ${target}. Restarts Postgres on ${pg.serverName}, about ${POSTGRES_RESTART_SECONDS} s of downtime for ${apps}`,
+    text: `${target ? `Postgres ${pg.version ?? ""} → ${target}` : `Runs Postgres ${pg.version ?? ""}. The update goes to the newest release of its major version`}. Restarts Postgres on ${pg.serverName}, about ${POSTGRES_RESTART_SECONDS} s of downtime for ${apps}`,
     action: { type: "postgres", instanceId: pg.instanceId },
   };
 }
 
 export function rebootReady(server: PatchServer): FixRow {
-  const apps =
-    server.appNames.length === 1 ? "1 app" : `${server.appNames.length} apps`;
+  const count = server.appNames.length;
+  const downtime =
+    count === 0
+      ? "about 1 min"
+      : `about 1 min of downtime for ${count === 1 ? "1 app" : `${count} apps`}`;
   return {
     state: "ready",
     subject: { type: "server", id: server.id, label: server.name },
-    text: `Installed updates need a restart. Restarts ${server.name}, about 1 min of downtime for ${apps}. Otherwise it restarts by itself at ${AUTOMATIC_REBOOT_TIME}`,
+    text: `Installed updates need a restart. Restarts ${server.name}, ${downtime}. Otherwise it restarts by itself at ${AUTOMATIC_REBOOT_TIME}`,
     action: { type: "reboot", serverId: server.id },
   };
 }
