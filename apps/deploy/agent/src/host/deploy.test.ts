@@ -372,6 +372,41 @@ describe("deployApp from git", () => {
     ).toBe(true);
   });
 
+  it("gives Railpack the app's RAILPACK_* settings and offers every name its plan lists", async () => {
+    const plan = "/var/lib/orbit-agent/builds/b-1/railpack-plan.json";
+    const env = { ...ENV, RAILPACK_INSTALL_CMD: "bun install" };
+    const host = dockerHost({
+      files: {
+        [`${SRC}/Dockerfile`]: "",
+        [plan]: JSON.stringify({
+          steps: [],
+          secrets: ["RAILPACK_INSTALL_CMD", "RAILPACK_START_CMD"],
+        }),
+      },
+    });
+    host.files.delete(`${SRC}/Dockerfile`);
+    await deployApp(
+      host.runtime,
+      deployCommand({ env, build: { startCommand: "bun run start" } }),
+    );
+    const prepare = host
+      .lines()
+      .find((line) => line.startsWith("railpack prepare"));
+    expect(prepare).toContain("--env RAILPACK_INSTALL_CMD=bun install");
+    expect(prepare).toContain("--env RAILPACK_START_CMD=bun run start");
+    expect(prepare).not.toContain(ENV.SESSION_SECRET);
+    const build = host
+      .lines()
+      .find((line) => line.startsWith("docker buildx build"));
+    for (const name of [
+      "RAILPACK_INSTALL_CMD",
+      "RAILPACK_START_CMD",
+      "SESSION_SECRET",
+    ]) {
+      expect(build).toMatch(new RegExp(`--secret id=${name},env=`));
+    }
+  });
+
   it("refuses paths that leave the repository and non-HTTPS repos", async () => {
     const host = dockerHost();
     await expect(

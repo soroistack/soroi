@@ -101,6 +101,17 @@ export async function chooseBuild(
 }
 
 // Builds the checkout in `dir` into `tag` and loads it into Docker. Returns the build kind.
+// Railpack reads its settings (RAILPACK_INSTALL_CMD, RAILPACK_PACKAGES …) from env at prepare.
+// The app's own RAILPACK_* vars come first. The build and start command settings win over them.
+function railpackConfig(input: { build: BuildSettings; env: Record<string, string> }) {
+  const config: Record<string, string> = Object.fromEntries(
+    Object.entries(input.env).filter(([key]) => key.startsWith("RAILPACK_")),
+  );
+  if (input.build.buildCommand) config.RAILPACK_BUILD_CMD = input.build.buildCommand;
+  if (input.build.startCommand) config.RAILPACK_START_CMD = input.build.startCommand;
+  return config;
+}
+
 export async function buildImage(
   ctx: Pick<HostContext, "run" | "files" | "resources">,
   input: {
@@ -115,7 +126,9 @@ export async function buildImage(
   const context = repoPath(input.dir, input.build.rootDirectory);
   const kind = await chooseBuild(ctx, context, input.build);
   await ensureBuilder(ctx);
-  const secrets = buildSecrets(input.env);
+  const railpackEnv = kind === "railpack" ? railpackConfig(input) : {};
+  // Railpack lists every --env name as a build secret, so the build must offer each one.
+  const secrets = buildSecrets({ ...railpackEnv, ...input.env });
   const common = [
     "buildx",
     "build",
@@ -158,15 +171,13 @@ export async function buildImage(
     "--info-out",
     `${input.workDir}/railpack-info.json`,
   ];
-  if (input.build.buildCommand) {
-    prepareArgs.push("--env", `RAILPACK_BUILD_CMD=${input.build.buildCommand}`);
-  }
-  if (input.build.startCommand) {
-    prepareArgs.push("--env", `RAILPACK_START_CMD=${input.build.startCommand}`);
+  for (const [key, value] of Object.entries(railpackEnv)) {
+    prepareArgs.push("--env", `${key}=${value}`);
   }
   await runChecked(ctx.run, "railpack", prepareArgs, {
     timeoutMs: 5 * 60_000,
     onLine: input.onLine,
+    redact: Object.values(input.env),
   });
   // Railpack stores secret names, never values, in the plan. The frontend mounts them as env vars.
   const planText = await ctx.files.read(planPath);
