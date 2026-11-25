@@ -3,6 +3,7 @@ import { DOCKER_NETWORK } from "~/features/apps/engine/host-runtime";
 
 import type { HostRuntime } from "./host-context";
 import { syncAddresses } from "./app-lifecycle";
+import { dataVolumeName } from "./containers";
 import { createHostFactsReader } from "./host-facts";
 import { readHostState } from "./host-state";
 
@@ -125,12 +126,71 @@ export function parseMeminfo(text: string) {
   return { total, used: Math.max(0, total - value("MemAvailable")) };
 }
 
+interface RawDiskUsage {
+  Images?: {
+    Repository?: string;
+    Tag?: string;
+    Size?: string;
+    UniqueSize?: string;
+  }[];
+  Volumes?: { Name?: string; Size?: string }[];
+}
+
+// `docker system df -v --format json`. An image counts only the layers no other image shares,
+// which is what removing the app frees.
+export function parseDockerDiskUsage(output: string) {
+  const images = new Map<string, number>();
+  const volumes = new Map<string, number>();
+  const text = output.trim();
+  if (!text.startsWith("{")) return { images, volumes };
+  const raw = JSON.parse(text) as RawDiskUsage;
+  for (const image of raw.Images ?? []) {
+    if (!image.Repository || !image.Tag || image.Tag === "<none>") continue;
+    images.set(
+      `${image.Repository}:${image.Tag}`,
+      parseSize(image.UniqueSize ?? image.Size ?? ""),
+    );
+  }
+  for (const volume of raw.Volumes ?? []) {
+    if (volume.Name) volumes.set(volume.Name, parseSize(volume.Size ?? ""));
+  }
+  return { images, volumes };
+}
+
+// Docker walks every volume to size it, which takes seconds on a busy server.
+export const APP_DISK_REFRESH_MS = 10 * 60 * 1000;
+
 // Collects the heartbeat metrics: the server, then each app's live container.
 // CPU is the average since the previous heartbeat.
 export function createHostMetricsCollector(runtime: HostRuntime) {
   const { ctx } = runtime;
   let previousCpu: { total: number; idle: number } | null = null;
   const hostFacts = createHostFactsReader(ctx);
+  let appDisk: ReturnType<typeof parseDockerDiskUsage> | null = null;
+  let appDiskAt: number | null = null;
+  let measuring = false;
+
+  // Runs beside the heartbeat. The heartbeat sends the last sizes and never waits for new ones.
+  function refreshAppDisk() {
+    const now = ctx.now().getTime();
+    if (measuring) return;
+    if (appDiskAt !== null && now - appDiskAt < APP_DISK_REFRESH_MS) return;
+    measuring = true;
+    appDiskAt = now;
+    ctx
+      .run("docker", ["system", "df", "-v", "--format", "json"])
+      .then((result) => {
+        if (result.code === 0) appDisk = parseDockerDiskUsage(result.stdout);
+      })
+      .catch((error: unknown) => {
+        ctx.log(
+          `Could not read app disk usage: ${error instanceof Error ? error.message : "error"}`,
+        );
+      })
+      .finally(() => {
+        measuring = false;
+      });
+  }
 
   async function cpuPercent() {
     const now = parseCpuTimes((await ctx.files.read("/proc/stat")) ?? "");
@@ -142,10 +202,21 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
   }
 
   async function disk() {
-    const result = await ctx.run("df", ["-B1", "--output=size,used", "/"]);
+    const result = await ctx.run("df", [
+      "-B1",
+      "--output=size,used,avail",
+      "/",
+    ]);
     const [, values] = result.stdout.trim().split("\n");
-    const [size = 0, used = 0] = (values ?? "").trim().split(/\s+/).map(Number);
-    return { total: size || 0, used: used || 0 };
+    const [size = 0, used = 0, avail] = (values ?? "")
+      .trim()
+      .split(/\s+/)
+      .map(Number);
+    return {
+      total: size || 0,
+      used: used || 0,
+      free: avail !== undefined && Number.isFinite(avail) ? avail : null,
+    };
   }
 
   async function apps(): Promise<AppMetrics[]> {
@@ -189,13 +260,18 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
       );
     });
 
-    return live.map(([slug, app]) => {
+    return live.map(([slug, app]): AppMetrics => {
       const row = byName.get(app.container);
       const usage = statsByName.get(app.container);
+      const image = row?.image ?? app.image;
+      const imageBytes = image ? appDisk?.images.get(image) : undefined;
+      const dataBytes = appDisk?.volumes.get(dataVolumeName(slug));
       return {
+        ...(imageBytes === undefined ? {} : { imageBytes }),
+        ...(dataBytes === undefined ? {} : { dataBytes }),
         appSlug: slug,
         state: row ? row.state : "missing",
-        image: row?.image ?? app.image,
+        image,
         cpuPercent: usage?.cpuPercent ?? 0,
         memoryBytes: usage?.memoryBytes ?? 0,
         // HostConfig.Memory is 0 when the container has no limit.
@@ -210,7 +286,8 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
 
   return async function collect(): Promise<HostMetrics> {
     const memory = parseMeminfo((await ctx.files.read("/proc/meminfo")) ?? "");
-    const space = await disk().catch(() => ({ total: 0, used: 0 }));
+    refreshAppDisk();
+    const space = await disk().catch(() => ({ total: 0, used: 0, free: null }));
     const host = await hostFacts();
     return {
       ...(host ? { host } : {}),
@@ -219,6 +296,7 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
       memoryTotalBytes: memory.total,
       diskUsedBytes: space.used,
       diskTotalBytes: space.total,
+      ...(space.free === null ? {} : { diskFreeBytes: space.free }),
       apps: await apps().catch((error: unknown) => {
         ctx.log(
           `Could not read app metrics: ${error instanceof Error ? error.message : "error"}`,

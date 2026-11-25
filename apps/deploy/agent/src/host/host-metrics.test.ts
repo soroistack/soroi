@@ -7,8 +7,10 @@ import { hostMetricsSchema } from "~/features/apps/host-protocol";
 
 import type { HostState } from "./host-state";
 import {
+  APP_DISK_REFRESH_MS,
   createHostMetricsCollector,
   parseCpuTimes,
+  parseDockerDiskUsage,
   parseDockerInspect,
   parseDockerStats,
   parseMeminfo,
@@ -43,6 +45,18 @@ function inspectRow(input: {
     NetworkSettings: { Networks: { orbit: { IPAddress: input.ip } } },
   };
 }
+
+// Part of `docker system df -v --format json` from Docker 29.
+const DISK_USAGE = JSON.stringify({
+  Images: [
+    { Repository: "orbit/web", Tag: "1", Size: "1.2GB", UniqueSize: "1.1GB" },
+    { Repository: "orbit/web", Tag: "<none>", Size: "900MB" },
+  ],
+  Volumes: [
+    { Name: "orbit-data-web", Size: "120MB" },
+    { Name: "buildx_buildkit_orbit-builder-v30_state", Size: "N/A" },
+  ],
+});
 
 const PROC_STAT_1 = "cpu  1000 0 500 8000 500 0 0 0 0 0\ncpu0 1 2 3\n";
 const PROC_STAT_2 = "cpu  1600 0 700 8600 600 0 0 0 0 0\ncpu0 1 2 3\n";
@@ -113,6 +127,16 @@ describe("host metrics parsing", () => {
       ["old-1", "exited", 2, null],
     ]);
     expect(parseDockerInspect("")).toEqual([]);
+  });
+
+  it("reads each image's own size and each volume's size from docker system df", () => {
+    const usage = parseDockerDiskUsage(DISK_USAGE);
+    expect([...usage.images]).toEqual([["orbit/web:1", 1_100_000_000]]);
+    expect([...usage.volumes]).toEqual([
+      ["orbit-data-web", 120_000_000],
+      ["buildx_buildkit_orbit-builder-v30_state", 0],
+    ]);
+    expect(parseDockerDiskUsage("").images.size).toBe(0);
   });
 
   it("reads CPU times and memory from /proc", () => {
@@ -215,5 +239,59 @@ describe("host metrics collector", () => {
     expect(host.files.get(CADDY_LAST_GOOD_PATH)).toContain(
       '"dial": "172.18.0.5:3000"',
     );
+  });
+
+  it("adds free disk space and app sizes, measured at most every 10 minutes", async () => {
+    const host = createHostTestContext({
+      files: {
+        [HOST_STATE_PATH]: JSON.stringify(state),
+        "/proc/stat": PROC_STAT_1,
+        "/proc/meminfo": MEMINFO,
+      },
+      respond: (call) => {
+        if (call.command === "df") {
+          return {
+            stdout:
+              "    1B-blocks        Used      Avail\n40000000000 30000000000 8000000000\n",
+          };
+        }
+        if (call.args[0] === "inspect") {
+          return {
+            stdout: JSON.stringify([
+              inspectRow({
+                name: "web-6f2b7a3e",
+                status: "running",
+                restarts: 0,
+                memory: 536870912,
+                ip: "172.18.0.2",
+              }),
+            ]),
+          };
+        }
+        if (call.args[0] === "stats") return { stdout: STATS };
+        if (call.args[0] === "system") return { stdout: DISK_USAGE };
+        return undefined;
+      },
+    });
+    const measured = () =>
+      host
+        .lines()
+        .filter((line) => line === "docker system df -v --format json").length;
+    const collect = createHostMetricsCollector(host.runtime);
+    await collect();
+    const metrics = await collect();
+    expect(hostMetricsSchema.safeParse(metrics).success).toBe(true);
+    expect(metrics.diskFreeBytes).toBe(8_000_000_000);
+    expect(metrics.apps[0]).toMatchObject({
+      appSlug: "web",
+      imageBytes: 1_100_000_000,
+      dataBytes: 120_000_000,
+    });
+    expect(metrics.apps[1]).not.toHaveProperty("imageBytes");
+    expect(measured()).toBe(1);
+
+    await host.runtime.ctx.sleep(APP_DISK_REFRESH_MS);
+    await collect();
+    expect(measured()).toBe(2);
   });
 });

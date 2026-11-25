@@ -493,6 +493,8 @@ export const hostMetricsSchema = z.object({
   memoryTotalBytes: z.int().min(0),
   diskUsedBytes: z.int().min(0),
   diskTotalBytes: z.int().min(0),
+  // Older agents send no free space and no app sizes.
+  diskFreeBytes: z.int().min(0).optional(),
   apps: z.array(
     z.object({
       appSlug: z.string(),
@@ -502,6 +504,8 @@ export const hostMetricsSchema = z.object({
       memoryBytes: z.int().min(0),
       memoryLimitBytes: z.int().min(0),
       restarts: z.int().min(0),
+      imageBytes: z.int().min(0).optional(),
+      dataBytes: z.int().min(0).optional(),
     }),
   ),
   postgres: postgresMetricsSchema.optional(),
