@@ -1139,7 +1139,12 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       await import("~/features/apps/server/stack-overview");
     const stack = await getStackOverview(db, member.workspace.id);
     expect(stack.servers.map((entry) => entry.id)).toEqual([server.id]);
-    expect(stack.servers[0]?.appServer?.cpuPercent).toBe(40);
+    expect(stack.servers[0]?.appServer).toMatchObject({
+      cpuPercent: 40,
+      memoryPercent: 25,
+      memoryUsedBytes: 1e9,
+      memoryTotalBytes: 4e9,
+    });
     expect(stack.servers[0]?.sharedPostgres).toBeNull();
     expect(stack.apps.map((app) => app.slug)).toEqual(["web"]);
     expect(stack.databases).toEqual([]);

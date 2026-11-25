@@ -24,3 +24,8 @@ export function formatTraffic(bytes: number | null) {
   if (bytes === null) return "—";
   return `${Number((bytes / 1024 ** 4).toFixed(1))} TB`;
 }
+
+// Memory in GB of 2^30 bytes, as server types state it.
+export function formatMemoryGb(bytes: number) {
+  return (bytes / 2 ** 30).toFixed(1);
+}

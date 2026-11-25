@@ -18,6 +18,10 @@ export const Route = createFileRoute("/_app/servers/")({
       context.queryClient.ensureQueryData(
         context.trpc.apps.list.queryOptions(),
       ),
+      // CPU and memory per server.
+      context.queryClient.ensureQueryData(
+        context.trpc.apps.stack.queryOptions(),
+      ),
     ]);
   },
   component: RouteComponent,

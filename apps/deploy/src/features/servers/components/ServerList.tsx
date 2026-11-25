@@ -2,11 +2,13 @@ import type { ServerListRow } from "~/features/servers/server-outputs";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
+import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { formatCents } from "~/features/billing/format-money";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { AddOwnServerDialog } from "~/features/servers/components/AddOwnServerDialog";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
 import { StockWaitList } from "~/features/servers/components/StockWaitList";
+import { serverLoad } from "~/features/servers/server-load";
 import { serverDotStatus } from "~/features/servers/servers";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
@@ -19,7 +21,10 @@ import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
 
-type ServerRow = ServerListRow & { appCount: number };
+type ServerRow = ServerListRow & {
+  appCount: number;
+  load: ReturnType<typeof serverLoad>;
+};
 
 const column = createDataTableColumns<ServerRow>();
 
@@ -71,6 +76,23 @@ const columns = column.columns([
       );
     },
   }),
+  column.accessor((row) => row.load?.cpu ?? null, {
+    id: "usage",
+    header: "Usage",
+    enableSorting: false,
+    cell: (info) => {
+      const load = info.row.original.load;
+      if (!load) return <span className="text-fg-subtle">—</span>;
+      return (
+        <span className="flex flex-col leading-tight">
+          <span className="text-sm">CPU {load.cpu}</span>
+          {load.memory ? (
+            <span className="text-fg-subtle text-xs">Memory {load.memory}</span>
+          ) : null}
+        </span>
+      );
+    },
+  }),
   column.accessor("city", {
     header: "Location",
     meta: { hideOnMobile: true },
@@ -109,9 +131,16 @@ export function ServerList() {
   const trpc = useTRPC();
   const { data: list } = useSuspenseQuery(trpc.servers.list.queryOptions());
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
+  // CPU and memory from the agents' heartbeats. The stack stream keeps them fresh.
+  const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
+  useLiveApps();
+  const agentOf = new Map(
+    stack.servers.map((server) => [server.id, server.appServer]),
+  );
   const dokkr = useDokkrApp();
   const servers = list.map((server) => ({
     ...server,
+    load: serverLoad(agentOf.get(server.id), server.status),
     appCount:
       apps.filter((app) => app.server?.id === server.id).length +
       (dokkr?.serverId === server.id ? 1 : 0),

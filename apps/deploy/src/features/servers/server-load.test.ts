@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { serverLoad } from "~/features/servers/server-load";
+
+const GIB = 2 ** 30;
+
+describe("server load", () => {
+  it("shows CPU and memory from the agent's last report", () => {
+    expect(
+      serverLoad(
+        {
+          cpuPercent: 12.4,
+          memoryUsedBytes: 2.5 * GIB,
+          memoryTotalBytes: 7.6 * GIB,
+        },
+        "running",
+      ),
+    ).toEqual({ cpu: "12%", memory: "2.5 / 7.6 GB" });
+  });
+
+  it("shows nothing without a report or while the server is not running", () => {
+    const report = {
+      cpuPercent: 50,
+      memoryUsedBytes: GIB,
+      memoryTotalBytes: 4 * GIB,
+    };
+    expect(serverLoad(null, "running")).toBeNull();
+    expect(serverLoad(report, "off")).toBeNull();
+    expect(
+      serverLoad(
+        { cpuPercent: null, memoryUsedBytes: null, memoryTotalBytes: null },
+        "running",
+      ),
+    ).toBeNull();
+  });
+
+  it("leaves memory out when the agent reports no total", () => {
+    expect(
+      serverLoad(
+        { cpuPercent: 3, memoryUsedBytes: 0, memoryTotalBytes: 0 },
+        "running",
+      ),
+    ).toEqual({ cpu: "3%", memory: null });
+  });
+});

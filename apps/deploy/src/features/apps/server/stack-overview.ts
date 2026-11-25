@@ -135,6 +135,8 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
                 metrics && metrics.memoryTotalBytes > 0
                   ? (metrics.memoryUsedBytes / metrics.memoryTotalBytes) * 100
                   : null,
+              memoryUsedBytes: metrics?.memoryUsedBytes ?? null,
+              memoryTotalBytes: metrics?.memoryTotalBytes ?? null,
             }
           : null,
         monthlyCents: prices[index] ?? null,
