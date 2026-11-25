@@ -1,0 +1,15 @@
+{
+  "name": "auth.kaarel.dev",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "test": "bun run --filter @kaarel/auth test",
+    "typecheck": "bun run --filter '*' typecheck",
+    "build": "bun run --filter '*' build"
+  }
+}

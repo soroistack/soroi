@@ -1,0 +1,3 @@
+twoFactor: true,                                     // or { issuer: "Acme" }
+workspaces: { roles: ["owner", "admin", "member"] }, // highest first; the first is the owner
+tokens: true,                                        // or { prefix: "acme" } → tokens look like acme_…

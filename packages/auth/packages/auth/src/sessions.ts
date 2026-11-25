@@ -1,0 +1,219 @@
+import { type Core, type RequestContext, type SessionWithUser, hit, safeNext } from "./core.js";
+import { verifyPassword } from "./password-hash.js";
+import { randomToken, sha256 } from "./crypto.js";
+import type { Db, Row } from "./db.js";
+import { AuthException } from "./errors.js";
+import type { Session, SignInMethod, User } from "./types.js";
+
+const DAY = 86_400;
+const CHALLENGE_SECONDS = 600;
+
+export const userColumns = (a: string) =>
+  `${a}.id::text as u_id, ${a}.email as u_email, ${a}.email_verified_at is not null as u_verified,
+   ${a}.name as u_name, ${a}.image as u_image, ${a}.password_hash is not null as u_has_password,
+   ${a}.created_at as u_created_at`;
+
+export const toUser = (row: Row): User => ({
+  id: String(row.u_id),
+  email: String(row.u_email),
+  emailVerified: Boolean(row.u_verified),
+  name: (row.u_name as string | null) ?? null,
+  image: (row.u_image as string | null) ?? null,
+  hasPassword: Boolean(row.u_has_password),
+  createdAt: new Date(row.u_created_at as string),
+});
+
+const sessionColumns = (a: string) =>
+  `${a}.id as s_id, ${a}.user_id::text as s_user_id, ${a}.method as s_method, ${a}.workspace_id::text as s_workspace_id,
+   ${a}.ip as s_ip, ${a}.user_agent as s_user_agent, ${a}.created_at as s_created_at,
+   ${a}.last_seen_at as s_last_seen_at, ${a}.expires_at as s_expires_at`;
+
+export const toSession = (row: Row): Session => ({
+  id: String(row.s_id),
+  userId: String(row.s_user_id),
+  method: row.s_method as SignInMethod,
+  workspaceId: (row.s_workspace_id as string | null) ?? null,
+  ip: (row.s_ip as string | null) ?? null,
+  userAgent: (row.s_user_agent as string | null) ?? null,
+  createdAt: new Date(row.s_created_at as string),
+  lastSeenAt: new Date(row.s_last_seen_at as string),
+  expiresAt: new Date(row.s_expires_at as string),
+});
+
+export async function getUser(core: Core, db: Db, where: "id" | "email", value: string): Promise<(User & { passwordHash: string | null }) | null> {
+  const [row] = await db.query(
+    `select ${userColumns("u")}, u.password_hash from ${core.s}.users u where ${where === "id" ? "u.id = $1::uuid" : "u.email = $1"}`,
+    [value],
+  );
+  return row ? { ...toUser(row), passwordHash: (row.password_hash as string | null) ?? null } : null;
+}
+
+export async function insertUser(
+  core: Core,
+  data: { email: string; name?: string | null; image?: string | null; passwordHash?: string | null; verified: boolean },
+  then?: (user: User, tx: Db) => Promise<void>,
+): Promise<User> {
+  return core.db.transaction(async (tx) => {
+    const [row] = await tx.query(
+      `insert into ${core.s}.users as u (email, name, image, password_hash, email_verified_at)
+       values ($1, $2, $3, $4, case when $5::boolean then now() end)
+       returning ${userColumns("u")}`,
+      [data.email, data.name ?? null, data.image ?? null, data.passwordHash ?? null, data.verified],
+    );
+    const user = toUser(row!);
+    await then?.(user, tx);
+    await core.config.onUserCreated?.(user, tx);
+    return user;
+  });
+}
+
+export async function createSession(core: Core, ctx: RequestContext, userId: string, method: SignInMethod): Promise<string> {
+  const token = randomToken();
+  await core.db.query(
+    `insert into ${core.s}.sessions (id, user_id, method, workspace_id, ip, user_agent, expires_at)
+     values ($1, $2::uuid, $3,
+       (select workspace_id from ${core.s}.members where user_id = $2::uuid order by created_at limit 1),
+       $4, $5, now() + make_interval(days => $6::int))`,
+    [sha256(token), userId, method, ctx.ip, ctx.userAgent?.slice(0, 500) ?? null, core.sessionDays],
+  );
+  ctx.setCookie(core.cookies.session, token, core.sessionDays * DAY);
+  ctx.cache.session = undefined;
+  return token;
+}
+
+async function loadCookieSession(core: Core, ctx: RequestContext): Promise<SessionWithUser | null> {
+  const token = ctx.cookie(core.cookies.session);
+  if (!token || token.length > 200) return null;
+  const [row] = await core.db.query(
+    `select ${sessionColumns("se")}, se.reauth_at as s_reauth_at, ${userColumns("u")}
+     from ${core.s}.sessions se join ${core.s}.users u on u.id = se.user_id
+     where se.id = $1 and se.expires_at > now()`,
+    [sha256(token)],
+  );
+  if (!row) {
+    ctx.clearCookie(core.cookies.session);
+    return null;
+  }
+  const session = toSession(row);
+  const user = toUser(row);
+  const now = Date.now();
+  // Sliding expiry: a session used in its second half gets a full new period.
+  // The database moves only when the cookie moves too; where cookies cannot be set
+  // (a Next.js server component), the next action or route handler does the refresh.
+  if (session.expiresAt.getTime() - now < (core.sessionDays * DAY * 1000) / 2) {
+    if (await ctx.setCookie(core.cookies.session, token, core.sessionDays * DAY)) {
+      const [updated] = await core.db.query<{ expires_at: string }>(
+        `update ${core.s}.sessions set expires_at = now() + make_interval(days => $2::int), last_seen_at = now()
+         where id = $1 returning expires_at`,
+        [session.id, core.sessionDays],
+      );
+      if (updated) session.expiresAt = new Date(updated.expires_at);
+    }
+  } else if (now - session.lastSeenAt.getTime() > 5 * 60_000) {
+    await core.db.query(`update ${core.s}.sessions set last_seen_at = now() where id = $1`, [session.id]);
+  }
+  return { user, session, reauthAt: new Date(row.s_reauth_at as string) };
+}
+
+export function readSession(core: Core, ctx: RequestContext): Promise<SessionWithUser | null> {
+  ctx.cache.session ??= (async () => (await loadCookieSession(core, ctx)) ?? (await core.bearer?.(core, ctx)) ?? null)();
+  return ctx.cache.session;
+}
+
+/** `browser: true` refuses API tokens, for account changes that only the person may make. */
+export async function requireSession(
+  core: Core,
+  ctx: RequestContext,
+  options: { browser?: boolean } = {},
+): Promise<SessionWithUser> {
+  const current = await readSession(core, ctx);
+  if (!current) throw new AuthException("not_signed_in");
+  if (options.browser && current.session.method === "token") throw new AuthException("forbidden");
+  return current;
+}
+
+export async function signOut(core: Core, ctx: RequestContext): Promise<void> {
+  const token = ctx.cookie(core.cookies.session);
+  if (token) await core.db.query(`delete from ${core.s}.sessions where id = $1`, [sha256(token)]);
+  ctx.clearCookie(core.cookies.session);
+  ctx.cache.session = Promise.resolve(null);
+}
+
+export async function deleteUserSessions(core: Core, db: Db, userId: string, exceptId?: string): Promise<void> {
+  await db.query(`delete from ${core.s}.sessions where user_id = $1::uuid and id <> $2`, [userId, exceptId ?? ""]);
+}
+
+/**
+ * Ends every way back in that a stolen session could have left: other sessions, API tokens,
+ * pending e-mail changes and two-factor steps. Used after a password reset or an admin password change.
+ */
+export async function revokeAccess(core: Core, db: Db, userId: string, exceptSessionId?: string): Promise<void> {
+  await deleteUserSessions(core, db, userId, exceptSessionId);
+  await db.query(`delete from ${core.s}.api_tokens where user_id = $1::uuid`, [userId]);
+  await db.query(`delete from ${core.s}.email_tokens where user_id = $1::uuid and kind = 'change_email'`, [userId]);
+  await db.query(`delete from ${core.s}.challenges where user_id = $1::uuid`, [userId]);
+}
+
+const RECENT_MS = 15 * 60_000;
+
+/**
+ * Sensitive changes need a recent sign-in, so a stolen session cookie alone cannot add a way back in.
+ * A user with a password can pass it instead; that also renews the window.
+ */
+export async function requireRecent(core: Core, current: SessionWithUser, password?: unknown): Promise<void> {
+  if (current.session.method === "token") throw new AuthException("forbidden");
+  const user = await getUser(core, core.db, "id", current.user.id);
+  if (user?.passwordHash && typeof password === "string") {
+    if (!(await hit(core, `confirm-password:${user.id}`, 10, 900))) throw new AuthException("rate_limited");
+    if (!(await verifyPassword(user.passwordHash, password))) throw new AuthException("invalid_credentials");
+    await core.db.query(`update ${core.s}.sessions set reauth_at = now() where id = $1`, [current.session.id]);
+    current.reauthAt = new Date();
+    return;
+  }
+  const at = current.reauthAt?.getTime() ?? 0;
+  if (Date.now() - at > RECENT_MS) throw new AuthException("reauth_required");
+}
+
+async function twoFactorEnabled(core: Core, userId: string): Promise<boolean> {
+  if (!core.modules.twoFactor) return false;
+  const [row] = await core.db.query(
+    `select 1 from ${core.s}.two_factor where user_id = $1::uuid and enabled_at is not null`,
+    [userId],
+  );
+  return !!row;
+}
+
+export type SignInStep = { next: "signed_in"; redirectTo: string } | { next: "two_factor"; redirectTo: string };
+
+/** Creates the session, or a two-factor challenge when the user has 2FA on. */
+export async function finishSignIn(
+  core: Core,
+  ctx: RequestContext,
+  userId: string,
+  method: SignInMethod,
+  next?: string | null,
+): Promise<SignInStep> {
+  const target = safeNext(core, next, core.pages.afterSignIn);
+  if (await twoFactorEnabled(core, userId)) {
+    const challenge = randomToken();
+    await core.db.query(
+      `insert into ${core.s}.challenges (id, user_id, method, next, expires_at)
+       values ($1, $2::uuid, $3, $4, now() + make_interval(secs => $5::int))`,
+      [sha256(challenge), userId, method, target, CHALLENGE_SECONDS],
+    );
+    ctx.setCookie(core.cookies.challenge, challenge, CHALLENGE_SECONDS);
+    return { next: "two_factor", redirectTo: core.pages.twoFactor };
+  }
+  await createSession(core, ctx, userId, method);
+  return { next: "signed_in", redirectTo: target };
+}
+
+export async function listSessions(core: Core, ctx: RequestContext): Promise<(Session & { current: boolean })[]> {
+  const { session, user } = await requireSession(core, ctx, { browser: true });
+  const rows = await core.db.query(
+    `select ${sessionColumns("se")} from ${core.s}.sessions se
+     where se.user_id = $1::uuid and se.expires_at > now() order by se.last_seen_at desc`,
+    [user.id],
+  );
+  return rows.map((row) => ({ ...toSession(row), current: row.s_id === session.id }));
+}
