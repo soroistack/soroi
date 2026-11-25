@@ -1,4 +1,5 @@
 import { formatCents } from "~/features/billing/format-money";
+import { DISK_WARNING_PERCENT } from "~/features/servers/disk-usage";
 
 export interface MetricSample {
   at: Date;
@@ -29,6 +30,8 @@ export interface AdviceInput {
   // Types the server can resize to: same location, architecture and group.
   candidates: readonly PricedServerType[];
   apps: readonly { slug: string; name: string }[];
+  // The root disk from the agent's last report, as `df` counts it. Null before the first report.
+  diskPercent?: number | null;
 }
 
 export type Advice =
@@ -154,6 +157,8 @@ export function adviseServer(input: AdviceInput) {
       advice.length === 0 &&
       cpuAvg < 20 &&
       memoryAvg < 40 &&
+      // Another app needs space for its image and builds, which a nearly full disk lacks.
+      (input.diskPercent ?? 0) < DISK_WARNING_PERCENT &&
       input.now.getTime() - first >= ROOM_MIN_SPAN_MS
     ) {
       advice.push({

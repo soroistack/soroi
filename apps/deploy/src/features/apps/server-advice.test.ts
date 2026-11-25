@@ -123,6 +123,20 @@ describe("per-server advice", () => {
     expect(result.advice).toEqual([expect.objectContaining({ kind: "room" })]);
   });
 
+  it("does not offer room for more apps when the disk is nearly full", () => {
+    const idle = {
+      samples: samples(24, { cpu: 5, memoryPercent: 20 }),
+      now,
+      current,
+      candidates,
+      apps,
+    };
+    expect(adviseServer({ ...idle, diskPercent: 85 }).advice).toEqual([]);
+    expect(adviseServer({ ...idle, diskPercent: 84 }).advice).toEqual([
+      expect.objectContaining({ kind: "room" }),
+    ]);
+  });
+
   it("says when there is no larger type", () => {
     const result = adviseServer({
       samples: samples(24, { cpu: 95, memoryPercent: 10 }),

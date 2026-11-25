@@ -51,6 +51,7 @@ import {
   listResources,
 } from "~/features/cloud-resources/server/service";
 import { enqueueSealedCommand } from "~/features/databases/server/agent-commands";
+import { diskUsage } from "~/features/servers/disk-usage";
 import { getCreateOptions } from "~/features/servers/server/service";
 import { systemClock } from "~/providers/hetzner/clock";
 
@@ -805,6 +806,7 @@ export async function getServerAppsSummary(
     },
     candidates,
     apps: apps.map((app) => ({ slug: app.slug, name: app.name })),
+    diskPercent: diskUsage(profile.latestMetrics)?.percent ?? null,
   });
   const { postgresMemoryOf, findSharedPostgresId } =
     await import("~/features/app-databases/server/service");
