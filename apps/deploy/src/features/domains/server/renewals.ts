@@ -221,7 +221,7 @@ export async function renewRegistration(
     });
     await alertOperators(deps, {
       subject: `Dokkr: renewing ${registration.name} failed`,
-      text: `Renewing ${registration.name} at ${registration.registrar} failed: ${result.message}\nOrbit refunded the card. The domain expires on ${registration.expiresAt.toISOString()}.`,
+      text: `Renewing ${registration.name} at ${registration.registrar} failed: ${result.message}\nDokkr refunded the card. The domain expires on ${registration.expiresAt.toISOString()}.`,
     });
     return {
       ok: false,

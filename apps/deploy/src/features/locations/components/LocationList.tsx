@@ -44,7 +44,9 @@ export function LocationList() {
             <span className="text-fg font-mono text-lg leading-none tabular-nums">
               {location.serverCount}
             </span>
-            <span className="text-fg-subtle text-[0.6875rem]">in orbit</span>
+            <span className="text-fg-subtle text-[0.6875rem]">
+              {location.serverCount === 1 ? "server" : "servers"}
+            </span>
           </span>
         </motion.li>
       ))}

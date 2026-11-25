@@ -12,7 +12,7 @@ export interface CiSnippet {
   registryNote: string;
 }
 
-const TOKEN_SECRET = "ORBIT_DEPLOY_TOKEN";
+const TOKEN_SECRET = "DOKKR_DEPLOY_TOKEN";
 
 function yamlString(value: string) {
   return JSON.stringify(value);
@@ -32,7 +32,7 @@ export function ciSnippets(
     {
       provider: "github",
       title: "GitHub Actions",
-      path: ".github/workflows/orbit-deploy.yml",
+      path: ".github/workflows/dokkr-deploy.yml",
       secrets: [tokenSecret],
       registryNote:
         "For a private GHCR package, add registry credentials in Dokkr: your GitHub username and a token with read:packages.",
@@ -64,12 +64,12 @@ jobs:
         env:
           IMAGE: \${{ steps.image.outputs.ref }}
           MESSAGE: \${{ github.event.head_commit.message }}
-          ORBIT_DEPLOY_TOKEN: \${{ secrets.${TOKEN_SECRET} }}
+          DOKKR_DEPLOY_TOKEN: \${{ secrets.${TOKEN_SECRET} }}
         run: |
           jq -n --arg image "$IMAGE" --arg sha "$GITHUB_SHA" --arg msg "$MESSAGE" \\
             '{image: $image, commitSha: $sha, message: $msg}' |
           curl --fail-with-body -sS -X POST ${yamlString(hook)} \\
-            -H "Authorization: Bearer $ORBIT_DEPLOY_TOKEN" \\
+            -H "Authorization: Bearer $DOKKR_DEPLOY_TOKEN" \\
             -H "Content-Type: application/json" --data @-
 `,
     },
@@ -85,7 +85,7 @@ jobs:
       ],
       registryNote:
         "For a private project, add registry credentials in Dokkr: a GitLab deploy token with read_registry (its username and token).",
-      content: `orbit-deploy:
+      content: `dokkr-deploy:
   stage: deploy
   image: docker:27
   services: [docker:27-dind]

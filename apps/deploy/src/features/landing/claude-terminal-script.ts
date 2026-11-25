@@ -24,7 +24,7 @@ export function terminalLines(baseUrl: string): TerminalLine[] {
     },
     {
       kind: "tool",
-      text: 'orbit - setup_project (MCP)(name: "combobulator", database: true, domain: "combobulator.app")',
+      text: 'dokkr - setup_project (MCP)(name: "combobulator", database: true, domain: "combobulator.app")',
     },
     {
       kind: "result",
@@ -37,7 +37,7 @@ export function terminalLines(baseUrl: string): TerminalLine[] {
     },
     {
       kind: "tool",
-      text: `orbit - execute_approved_plan (MCP)(planId: "${PLAN_ID}")`,
+      text: `dokkr - execute_approved_plan (MCP)(planId: "${PLAN_ID}")`,
     },
     {
       kind: "result",

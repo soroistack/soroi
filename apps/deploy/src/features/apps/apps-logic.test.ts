@@ -256,10 +256,11 @@ describe("CI snippets", () => {
       "https://orbit.test",
     );
     expect(github?.content).toContain('"https://orbit.test/api/deploy"');
-    expect(github?.content).toContain("${{ secrets.ORBIT_DEPLOY_TOKEN }}");
+    expect(github?.path).toBe(".github/workflows/dokkr-deploy.yml");
+    expect(github?.content).toContain("${{ secrets.DOKKR_DEPLOY_TOKEN }}");
     expect(github?.content).toContain("docker/build-push-action");
     expect(gitlab?.content).toContain("$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA");
-    expect(gitlab?.content).toContain("Bearer $ORBIT_DEPLOY_TOKEN");
+    expect(gitlab?.content).toContain("Bearer $DOKKR_DEPLOY_TOKEN");
     for (const snippet of [github, gitlab]) {
       expect(snippet?.content).not.toContain("undefined");
     }

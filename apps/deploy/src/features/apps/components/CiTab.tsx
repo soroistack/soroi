@@ -59,7 +59,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card
           title="Deploy token"
-          description="Your CI sends it to Dokkr's deploy hook. Store it as a CI secret named ORBIT_DEPLOY_TOKEN."
+          description="Your CI sends it to Dokkr's deploy hook. Store it as a CI secret named DOKKR_DEPLOY_TOKEN."
           actions={
             app.deployTokenSet ? <Badge tone="ion">set</Badge> : undefined
           }

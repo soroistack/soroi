@@ -10,7 +10,7 @@ import { GitConnection } from "~/features/apps/server/schema";
 
 export type GitConnectionRow = typeof GitConnection.$inferSelect;
 
-export const COMMIT_STATUS_CONTEXT = "orbit/deploy";
+export const COMMIT_STATUS_CONTEXT = "dokkr/deploy";
 
 function notConfigured(provider: GitProvider) {
   return new TRPCError({

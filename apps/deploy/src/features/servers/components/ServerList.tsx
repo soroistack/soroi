@@ -140,7 +140,7 @@ export function ServerList() {
         <GlassPanel>
           <EmptyState
             icon={Server}
-            title="Nothing in orbit yet"
+            title="No servers yet"
             description="Launch a server in any of six locations. It is ready in about a minute."
             action={launch}
           />

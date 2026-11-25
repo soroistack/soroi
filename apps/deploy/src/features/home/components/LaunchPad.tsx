@@ -64,7 +64,7 @@ export function LaunchPad() {
       </svg>
       <div className="flex flex-col items-center gap-3 text-center">
         <p className="text-fg-muted max-w-[34ch] text-sm">
-          Your servers show up here as planets, with your apps in orbit.
+          Your servers show up here as planets and your apps as their moons.
         </p>
         <Link
           to="/servers/new"

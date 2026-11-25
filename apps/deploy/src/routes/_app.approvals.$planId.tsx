@@ -3,7 +3,7 @@ import { TRPCClientError } from "@trpc/client";
 import { ApprovalDetail } from "~/features/approvals/components/ApprovalDetail";
 
 export const Route = createFileRoute("/_app/approvals/$planId")({
-  head: () => ({ meta: [{ title: "Approval · Orbit" }] }),
+  head: () => ({ meta: [{ title: "Approval · Dokkr" }] }),
   loader: async ({ context, params }) => {
     const plan = context.queryClient
       .ensureQueryData(context.trpc.operations.get.queryOptions(params))
