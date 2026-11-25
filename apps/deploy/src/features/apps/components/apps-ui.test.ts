@@ -5,7 +5,7 @@ import {
   formatMonthlyDelta,
 } from "~/features/apps/components/advice-view";
 import {
-  appStateLabel,
+  appStateView,
   canRollBackTo,
   commitUrl,
   firstLine,
@@ -128,18 +128,62 @@ describe("deploy log buffer", () => {
 
 describe("status wording", () => {
   it("names a running deploy before the app status", () => {
-    expect(appStateLabel({ status: "live", lastDeployment: null })).toBe(
+    const base = { domains: [], live: null, lastDeployment: null } as const;
+    expect(appStateView({ ...base, status: "live" })).toEqual({
+      dot: "running",
+      label: "Live",
+    });
+    expect(
+      appStateView({
+        ...base,
+        status: "live",
+        lastDeployment: { status: "building" },
+      }).label,
+    ).toBe("Building");
+    expect(
+      appStateView({
+        ...base,
+        status: "failed",
+        lastDeployment: { status: "failed" },
+      }).label,
+    ).toBe("Deploy failed");
+    expect(appStateView({ ...base, status: "new" }).label).toBe(
+      "Not deployed yet",
+    );
+  });
+
+  it("shows a live app as offline when no domain answers or its container is down", () => {
+    const live = {
+      status: "live",
+      lastDeployment: null,
+      live: { state: "running" },
+    } as const;
+    expect(
+      appStateView({ ...live, domains: [{ status: "pending_dns" }] }),
+    ).toEqual({ dot: "error", label: "Offline" });
+    expect(appStateView({ ...live, domains: [{ status: "error" }] }).label).toBe(
+      "Offline",
+    );
+    expect(
+      appStateView({
+        ...live,
+        domains: [{ status: "error" }, { status: "active" }],
+      }).label,
+    ).toBe("Live");
+    expect(
+      appStateView({ ...live, domains: [], live: { state: "restarting" } })
+        .label,
+    ).toBe("Offline");
+    expect(appStateView({ ...live, domains: [], live: null }).label).toBe(
       "Live",
     );
     expect(
-      appStateLabel({ status: "live", lastDeployment: { status: "building" } }),
-    ).toBe("Building");
-    expect(
-      appStateLabel({ status: "failed", lastDeployment: { status: "failed" } }),
-    ).toBe("Deploy failed");
-    expect(appStateLabel({ status: "new", lastDeployment: null })).toBe(
-      "Not deployed yet",
-    );
+      appStateView({
+        ...live,
+        status: "stopped",
+        domains: [{ status: "error" }],
+      }).label,
+    ).toBe("Stopped");
   });
 
   it("formats durations, commit lines and links", () => {

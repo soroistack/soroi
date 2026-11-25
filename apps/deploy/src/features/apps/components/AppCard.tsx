@@ -4,9 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { ExternalLink, Gauge, Server } from "lucide-react";
 import { motion } from "motion/react";
 import {
-  APP_STATUS_VIEW,
-  appStateLabel,
-  isDeploymentActive,
+  appStateView,
   liveUrls,
 } from "~/features/apps/components/app-status";
 import { DeployCommit } from "~/features/apps/components/DeployCommit";
@@ -28,7 +26,6 @@ export function AppCard({
   suggestion?: AppLimitAdvice;
 }) {
   const deployment = app.lastDeployment;
-  const deploying = deployment ? isDeploymentActive(deployment.status) : false;
   const urls = liveUrls(app.domains);
 
   return (
@@ -44,8 +41,8 @@ export function AppCard({
               {app.name}
             </Link>
             <StatusDot
-              status={deploying ? "starting" : APP_STATUS_VIEW[app.status].dot}
-              label={appStateLabel(app)}
+              status={appStateView(app).dot}
+              label={appStateView(app).label}
             />
           </div>
           {app.server ? (

@@ -51,16 +51,36 @@ export const DOMAIN_STATUS_VIEW: Record<
   error: { dot: "error", label: "Not reachable" },
 };
 
-// The app's state in one word for lists and the orbit map, deploys first.
-export function appStateLabel(app: {
+export interface AppStateInput {
   status: AppStatus;
   lastDeployment: { status: DeploymentStatus } | null;
-}) {
+  domains: readonly { status: AppDomainStatus }[];
+  live: { state: string } | null;
+}
+
+// A finished deploy does not mean visitors reach the app: DNS can point elsewhere or the app can crash.
+export function isAppOffline(app: AppStateInput) {
+  if (app.status !== "live") return false;
+  if (app.live && app.live.state !== "running" && app.live.state !== "starting") {
+    return true;
+  }
+  return (
+    app.domains.length > 0 &&
+    !app.domains.some((domain) => domain.status === "active")
+  );
+}
+
+// The app's state in one word for lists and the orbit map, deploys first.
+export function appStateView(app: AppStateInput): {
+  dot: ResourceStatus;
+  label: string;
+} {
   const last = app.lastDeployment?.status;
   if (last && isDeploymentActive(last)) {
-    return DEPLOYMENT_STATUS_VIEW[last].label;
+    return { dot: "starting", label: DEPLOYMENT_STATUS_VIEW[last].label };
   }
-  return APP_STATUS_VIEW[app.status].label;
+  if (isAppOffline(app)) return { dot: "error", label: "Offline" };
+  return APP_STATUS_VIEW[app.status];
 }
 
 export function isDeploymentActive(status: DeploymentStatus) {

@@ -6,6 +6,7 @@ import {
   appDomainCheckJob,
   appMetricsPruneJob,
   appMovesJob,
+  appUptimeCheckJob,
 } from "~/features/apps/server/app-background-jobs";
 import { backupAccountPurgeJob } from "~/features/backup-boxes/server/backup-box-jobs";
 import { mirrorSyncJob } from "~/features/cloud-resources/server/mirror-sync-job";
@@ -30,6 +31,7 @@ export const backgroundJobs: BackgroundJob[] = [
   appLogsPruneJob,
   appMetricsPruneJob,
   appMovesJob,
+  appUptimeCheckJob,
   backupAccountPurgeJob,
   databaseHealthJob,
   databaseReaperJob,

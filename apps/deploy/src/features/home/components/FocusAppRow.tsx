@@ -3,7 +3,7 @@ import type { ResourceStatus } from "~/ui/resource-status";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Rocket, ScrollText } from "lucide-react";
 import {
-  appStateLabel,
+  appStateView,
   DEPLOYMENT_STATUS_VIEW,
   DOMAIN_STATUS_VIEW,
 } from "~/features/apps/components/app-status";
@@ -60,9 +60,9 @@ export function FocusAppRow({
         <StatusDot
           status={STATE_DOTS[moonState(app)]}
           label={
-            moonState(app) === "failed" && app.status === "live"
+            app.status === "live" && app.lastDeployment?.status === "failed"
               ? "Last deploy failed"
-              : appStateLabel(app)
+              : appStateView(app).label
           }
           className="shrink-0"
         />

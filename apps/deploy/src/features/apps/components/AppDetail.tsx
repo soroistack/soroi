@@ -13,9 +13,7 @@ import { AppDatabaseTab } from "~/features/app-databases/components/AppDatabaseT
 import { LogsTab } from "~/features/app-logs/components/LogsTab";
 import {
   appDiskLine,
-  APP_STATUS_VIEW,
-  appStateLabel,
-  isDeploymentActive,
+  appStateView,
   liveUrls,
   repoUrl,
 } from "~/features/apps/components/app-status";
@@ -59,9 +57,6 @@ export function AppDetail({
   );
   const urls = liveUrls(app.domains);
   const disk = appDiskLine(app.live);
-  const deploying = app.lastDeployment
-    ? isDeploymentActive(app.lastDeployment.status)
-    : false;
   const repoHref = repoUrl(app.gitProvider, app.repo);
 
   return (
@@ -79,10 +74,8 @@ export function AppDetail({
           <span className="flex flex-col gap-2">
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <StatusDot
-                status={
-                  deploying ? "starting" : APP_STATUS_VIEW[app.status].dot
-                }
-                label={appStateLabel(app)}
+                status={appStateView(app).dot}
+                label={appStateView(app).label}
               />
               {app.server ? (
                 <Link

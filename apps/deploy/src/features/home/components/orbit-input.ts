@@ -1,21 +1,21 @@
-import type { DeploymentStatus } from "~/features/apps/apps";
+import type { AppStateInput } from "~/features/apps/components/app-status";
 import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type {
   MoonState,
   OrbitInput,
 } from "~/features/home/components/orbit-map-layout";
-import { isDeploymentActive } from "~/features/apps/components/app-status";
-
-type StackApp = StackOverview["apps"][number];
+import {
+  isAppOffline,
+  isDeploymentActive,
+} from "~/features/apps/components/app-status";
 
 // Deploys show first: a build in progress launches, a failed last deploy pulses red.
-export function moonState(app: {
-  status: StackApp["status"];
-  lastDeployment: { status: DeploymentStatus } | null;
-}): MoonState {
+export function moonState(app: AppStateInput): MoonState {
   const last = app.lastDeployment?.status;
   if (last && isDeploymentActive(last)) return "deploying";
-  if (last === "failed" || app.status === "failed") return "failed";
+  if (last === "failed" || app.status === "failed" || isAppOffline(app)) {
+    return "failed";
+  }
   if (app.status === "live") return "live";
   return "idle";
 }

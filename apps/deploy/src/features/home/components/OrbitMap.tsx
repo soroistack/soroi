@@ -1,7 +1,7 @@
 import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { OrbitSelection } from "~/features/home/components/orbit-selection";
 import { useMemo } from "react";
-import { appStateLabel } from "~/features/apps/components/app-status";
+import { appStateView } from "~/features/apps/components/app-status";
 import {
   DOKKR_APP_ID,
   useDokkrApp,
@@ -64,7 +64,7 @@ export function OrbitMap({ stack, selection, onSelect }: OrbitMapProps) {
     for (const app of stack.apps) {
       entries.push([
         app.id,
-        { label: `App ${app.name}, ${appStateLabel(app)}`, sublabel: "" },
+        { label: `App ${app.name}, ${appStateView(app).label}`, sublabel: "" },
       ]);
     }
     for (const database of stack.databases) {

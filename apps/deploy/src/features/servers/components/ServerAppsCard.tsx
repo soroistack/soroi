@@ -5,8 +5,7 @@ import { ArrowUpRight, Database, Plus, Truck } from "lucide-react";
 import { formatMb } from "~/features/app-databases/app-databases";
 import { adviceView } from "~/features/apps/components/advice-view";
 import {
-  APP_STATUS_VIEW,
-  appStateLabel,
+  appStateView,
 } from "~/features/apps/components/app-status";
 import { UsageBars } from "~/features/apps/components/UsageBars";
 import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
@@ -158,8 +157,8 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
                   </Link>
                   <span className="flex flex-wrap items-center gap-x-3 text-xs">
                     <StatusDot
-                      status={APP_STATUS_VIEW[app.status].dot}
-                      label={appStateLabel(app)}
+                      status={appStateView(app).dot}
+                      label={appStateView(app).label}
                     />
                     {average ? (
                       <span className="text-fg-subtle font-mono tabular-nums">

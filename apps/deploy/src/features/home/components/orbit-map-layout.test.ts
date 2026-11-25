@@ -335,13 +335,34 @@ describe("orbit map helpers", () => {
   });
 
   it("shows deploys first in the moon state", () => {
+    const base = { domains: [], live: null } as const;
     expect(
-      moonState({ status: "live", lastDeployment: { status: "building" } }),
+      moonState({
+        ...base,
+        status: "live",
+        lastDeployment: { status: "building" },
+      }),
     ).toBe("deploying");
     expect(
-      moonState({ status: "live", lastDeployment: { status: "failed" } }),
+      moonState({
+        ...base,
+        status: "live",
+        lastDeployment: { status: "failed" },
+      }),
     ).toBe("failed");
-    expect(moonState({ status: "live", lastDeployment: null })).toBe("live");
-    expect(moonState({ status: "new", lastDeployment: null })).toBe("idle");
+    expect(moonState({ ...base, status: "live", lastDeployment: null })).toBe(
+      "live",
+    );
+    expect(moonState({ ...base, status: "new", lastDeployment: null })).toBe(
+      "idle",
+    );
+    expect(
+      moonState({
+        ...base,
+        status: "live",
+        lastDeployment: null,
+        domains: [{ status: "error" }],
+      }),
+    ).toBe("failed");
   });
 });

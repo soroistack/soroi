@@ -43,6 +43,18 @@ export const appDomainCheckJob: BackgroundJob = {
   },
 };
 
+// Active domains turn to "Not reachable" when HTTPS stops answering, and back when it answers again.
+export const appUptimeCheckJob: BackgroundJob = {
+  name: "app-uptime-check",
+  intervalMs: 60_000,
+  run: async () => {
+    const { db } = await import("~/platform/db");
+    const { checkDomainUptime } =
+      await import("~/features/apps/server/domain-uptime");
+    await checkDomainUptime(db, { fetch, now: new Date() });
+  },
+};
+
 export const appMetricsPruneJob: BackgroundJob = {
   name: "app-metrics-prune",
   intervalMs: 60 * 60_000,
