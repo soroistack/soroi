@@ -47,6 +47,13 @@ describe("Caddy config", () => {
       expect.objectContaining({ handler: "encode" }),
       { handler: "reverse_proxy", upstreams: [{ dial: "172.18.0.3:8080" }] },
     ]);
+    expect(https.routes[3]?.handle).toEqual([
+      {
+        handler: "static_response",
+        status_code: 301,
+        headers: { Location: ["https://example.com{http.request.uri}"] },
+      },
+    ]);
     // blog has a route but no container yet: 503, and Caddy still gets its certificate.
     expect(https.routes[0]?.handle[0]).toMatchObject({
       handler: "static_response",
@@ -155,6 +162,46 @@ describe("local sites", () => {
     expect(
       config.apps.http.servers.orbit_http.routes[0]?.match[0]?.host,
     ).toContain("dokkr.example.com");
+  });
+
+  it("redirects www only to its own app's bare domain", () => {
+    const config = renderCaddyConfig({
+      ...STATE,
+      routes: [
+        { domain: "example.com", appSlug: "web", port: 3000 },
+        { domain: "www.example.com", appSlug: "shop", port: 8080 },
+        { domain: "www.shop.example.org", appSlug: "shop", port: 8080 },
+      ],
+    });
+    const handlers = config.apps.http.servers.orbit_https.routes.map((route) =>
+      route.handle.at(-1),
+    );
+    expect(handlers).toEqual([
+      { handler: "reverse_proxy", upstreams: [{ dial: "172.18.0.2:3000" }] },
+      { handler: "reverse_proxy", upstreams: [{ dial: "172.18.0.3:8080" }] },
+      { handler: "reverse_proxy", upstreams: [{ dial: "172.18.0.3:8080" }] },
+    ]);
+  });
+
+  it("redirects a local site's www to its bare domain on the same upstream", () => {
+    const config = renderCaddyConfig(
+      { routes: [], apps: {}, startCommands: {} },
+      [
+        { domain: "shop.ee", upstream: "127.0.0.1:3003" },
+        { domain: "www.shop.ee", upstream: "127.0.0.1:3003" },
+      ],
+    );
+    expect(config.apps.http.servers.orbit_https.routes[1]).toEqual({
+      match: [{ host: ["www.shop.ee"] }],
+      handle: [
+        {
+          handler: "static_response",
+          status_code: 301,
+          headers: { Location: ["https://shop.ee{http.request.uri}"] },
+        },
+      ],
+      terminal: true,
+    });
   });
 
   it("serves a local site on a server with no apps", () => {

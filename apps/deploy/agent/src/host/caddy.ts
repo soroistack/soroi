@@ -59,6 +59,28 @@ const COMPRESS = {
   },
 };
 
+// www.example.com answers with a permanent redirect to example.com when example.com goes to the
+// same place. Search engines then index one name, and old www links keep working.
+function wwwApex<T extends { domain: string }>(
+  domain: string,
+  all: T[],
+  samePlace: (other: T) => boolean,
+) {
+  if (!domain.startsWith("www.")) return null;
+  const apex = domain.slice(4);
+  return all.some((other) => other.domain === apex && samePlace(other))
+    ? apex
+    : null;
+}
+
+function wwwRedirect(apex: string) {
+  return {
+    handler: "static_response",
+    status_code: 301,
+    headers: { Location: [`https://${apex}{http.request.uri}`] },
+  };
+}
+
 // Caddy's JSON config. Caddy gets a certificate for every routed domain (automatic HTTPS).
 // Port 80 redirects to HTTPS. An app with no running container answers 503, so its certificate
 // is still issued before the first deploy finishes. Local sites come first and keep their domain:
@@ -78,15 +100,36 @@ export function renderCaddyConfig(
   const routes = [...state.routes].sort((a, b) =>
     a.domain.localeCompare(b.domain),
   );
-  const localRoutes = localSites.map((site) => ({
-    match: [{ host: [site.domain] }],
-    handle: [
-      COMPRESS,
-      { handler: "reverse_proxy", upstreams: [{ dial: site.upstream }] },
-    ],
-    terminal: true,
-  }));
+  const localRoutes = localSites.map((site) => {
+    const apex = wwwApex(
+      site.domain,
+      localSites,
+      (other) => other.upstream === site.upstream,
+    );
+    return {
+      match: [{ host: [site.domain] }],
+      handle: apex
+        ? [wwwRedirect(apex)]
+        : [
+            COMPRESS,
+            { handler: "reverse_proxy", upstreams: [{ dial: site.upstream }] },
+          ],
+      terminal: true,
+    };
+  });
   const appRoutes = routes.map((route) => {
+    const apex = wwwApex(
+      route.domain,
+      routes,
+      (other) => other.appSlug === route.appSlug,
+    );
+    if (apex) {
+      return {
+        match: [{ host: [route.domain] }],
+        handle: [wwwRedirect(apex)],
+        terminal: true,
+      };
+    }
     const address = state.apps[route.appSlug]?.address ?? null;
     return {
       match: [{ host: [route.domain] }],
