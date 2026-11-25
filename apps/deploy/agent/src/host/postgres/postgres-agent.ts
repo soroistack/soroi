@@ -12,7 +12,7 @@ import {
 } from "./app-database-commands";
 import { backupPostgres } from "./postgres-backups";
 import { uploadPostgresDumps } from "./postgres-dumps";
-import { ensurePostgres } from "./postgres-instance";
+import { ensurePostgres, removePostgres } from "./postgres-instance";
 import { createPostgresMetricsCollector } from "./postgres-metrics";
 import {
   copyDatabaseFromRestore,
@@ -96,6 +96,11 @@ export function createPostgresAgent(ctx: HostContext) {
           return dropPostgresRestore(ctx);
         case "uploadPostgresDumps":
           return uploadPostgresDumps(ctx, command);
+        case "removePostgres": {
+          const output = await removePostgres(ctx);
+          metrics.invalidate();
+          return output;
+        }
       }
     },
   };

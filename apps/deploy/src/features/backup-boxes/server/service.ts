@@ -488,6 +488,18 @@ export async function schedulePurges(
   }
 }
 
+// A server that needs its account again keeps it: the purge no longer deletes it.
+export async function keepBackupAccount(db: DbOrTx, accountId: string) {
+  const [row] = await db
+    .update(BackupAccount)
+    .set({ purgeAfter: null })
+    .where(
+      and(eq(BackupAccount.id, accountId), eq(BackupAccount.status, "active")),
+    )
+    .returning();
+  return row ?? null;
+}
+
 export async function activeAccountServers(db: DbOrTx) {
   const rows = await db
     .select({ appServerId: BackupAccount.appServerId })

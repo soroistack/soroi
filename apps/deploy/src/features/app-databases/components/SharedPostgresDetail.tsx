@@ -4,6 +4,7 @@ import { useSubscription } from "@trpc/tanstack-react-query";
 import { ArrowLeft } from "lucide-react";
 import { instanceView } from "~/features/app-databases/app-database-status";
 import { formatMb } from "~/features/app-databases/app-databases";
+import { RemoveSharedPostgresCard } from "~/features/app-databases/components/RemoveSharedPostgresCard";
 import { SharedDatabasesCard } from "~/features/app-databases/components/SharedDatabasesCard";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
@@ -149,6 +150,7 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
 
       <SharedDatabasesCard detail={detail} />
       <LockedCopiesCard instanceId={instanceId} />
+      <RemoveSharedPostgresCard detail={detail} />
     </div>
   );
 }

@@ -40,6 +40,7 @@ import {
   ensureBackupAccount,
   findBackupAccount,
   hasBackupCapacity,
+  keepBackupAccount,
 } from "~/features/backup-boxes/server/service";
 import { hetznerProjectProviders } from "~/features/cloud-resources/server/project-providers";
 import { getResource } from "~/features/cloud-resources/server/service";
@@ -84,6 +85,12 @@ export async function loadDatabaseDeps(
 }
 
 export const REVEAL_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+// e.g. /postgres-20261125T0930, for an instance that starts in an account used before.
+export function freshRepoPath(now: Date) {
+  const stamp = now.toISOString().slice(0, 16).replaceAll(/[-:]/g, "");
+  return `${SHARED_REPO_PATH}-${stamp}`;
+}
 
 export function refuse(message: string) {
   return new TRPCError({ code: "PRECONDITION_FAILED", message });
@@ -176,6 +183,11 @@ export async function planSharedDatabase(
 ) {
   const server = await serverOf(db, workspaceId, target.serverResourceId);
   const instance = await findInstance(db, target.appServerId);
+  if (instance?.status === "removing") {
+    throw refuse(
+      `The shared Postgres on server "${server.name}" is being removed. Try again in a few minutes.`,
+    );
+  }
   if (target.appId && (await ownDatabaseOf(db, target.appId))) {
     throw refuse(`App "${target.appName}" already has a database.`);
   }
@@ -354,6 +366,11 @@ export async function attachSharedDatabase(
           loaded.backups,
         )
       : null;
+    // A removed instance left its repository in the account, under its own cipher pass and
+    // cluster. The new instance takes the account back and starts a repository of its own.
+    const reused = account?.purgeAfter
+      ? await keepBackupAccount(db, account.id)
+      : null;
     const [inserted] = await db
       .insert(AppPostgres)
       .values({
@@ -365,7 +382,7 @@ export async function attachSharedDatabase(
         status: "provisioning",
         encryptedBackupCipherPass: loaded.box.encrypt(generatePassword()),
         backupAccountId: account?.id ?? null,
-        backupRepoPath: SHARED_REPO_PATH,
+        backupRepoPath: reused ? freshRepoPath(now) : SHARED_REPO_PATH,
         backupRetentionDays: SHARED_BACKUP_RETENTION_DAYS,
       })
       .returning();

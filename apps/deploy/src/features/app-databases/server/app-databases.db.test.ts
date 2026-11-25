@@ -807,6 +807,112 @@ describe.skipIf(!databaseUrl)(
       expect(profile.id).toBeTruthy();
     });
 
+    it("removes an empty shared Postgres only: refuses with a database, held back from old agents, row gone on the agent's word", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "shop", {
+        database: "shared",
+      });
+      await settle(agentToken);
+      const [instance] = await mods().service.listSharedPostgres(
+        db,
+        member.workspace.id,
+      );
+      const instanceId = instance?.id ?? "";
+      await expect(
+        plan(member, "postgres.remove_instance", { instanceId }),
+      ).rejects.toThrow(/still has database "shop". Remove it first/);
+
+      await run(member, "app.remove_database", { appId: app.id });
+      await expect(
+        plan(member, "postgres.remove_instance", { instanceId }),
+      ).rejects.toThrow(/still being deleted/);
+      await settle(agentToken);
+
+      const planned = await plan(member, "postgres.remove_instance", {
+        instanceId,
+      });
+      expect(planned.destructive).toBe(true);
+      const effects = planned.effects.join("\n");
+      expect(effects).toMatch(/delete its data directory/);
+      expect(effects).toMatch(/backups stay 14 days, then Dokkr deletes them/);
+      await run(member, "postgres.remove_instance", { instanceId });
+      const { AppPostgres } = mods().schema;
+      const [removing] = await db
+        .select()
+        .from(AppPostgres)
+        .where(drizzle.eq(AppPostgres.id, instanceId));
+      expect(removing?.status).toBe("removing");
+      await expect(
+        plan(member, "app.add_database", { appId: app.id }),
+      ).rejects.toThrow(/being removed/);
+
+      // A protocol 4 agent cannot parse the command, so it waits.
+      expect(await claim(agentToken, 4)).toEqual([]);
+      const [removal] = await claim(agentToken, 5);
+      expect(removal?.command).toEqual({ type: "removePostgres", instanceId });
+      await report(agentToken, removal?.id ?? "", true);
+      const left = await db
+        .select()
+        .from(AppPostgres)
+        .where(drizzle.eq(AppPostgres.id, instanceId));
+      expect(left).toEqual([]);
+      const { BackupAccount } =
+        await import("~/features/backup-boxes/server/schema");
+      const [account] = await db
+        .select()
+        .from(BackupAccount)
+        .where(drizzle.eq(BackupAccount.appServerId, profile.id));
+      expect(account?.purgeAfter?.getTime()).toBeGreaterThan(
+        Date.now() + 13 * 86_400_000,
+      );
+
+      // A new database starts a new instance that takes the account back with a repository of its own.
+      await run(member, "app.add_database", { appId: app.id });
+      const [again] = await db
+        .select()
+        .from(AppPostgres)
+        .where(drizzle.eq(AppPostgres.appServerId, profile.id));
+      expect(again?.backupAccountId).toBe(account?.id);
+      expect(again?.backupRepoPath).toMatch(/^\/postgres-\d{8}T\d{4}$/);
+      const [kept] = await db
+        .select()
+        .from(BackupAccount)
+        .where(drizzle.eq(BackupAccount.id, account?.id ?? ""));
+      expect(kept?.purgeAfter).toBeNull();
+    });
+
+    it("keeps an instance whose removal failed and shows why", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, agentToken } = await appServerMember();
+      const app = await imageApp(member, server.id, "blog", {
+        database: "shared",
+      });
+      await settle(agentToken);
+      await run(member, "app.remove_database", { appId: app.id });
+      await settle(agentToken);
+      const [instance] = await mods().service.listSharedPostgres(
+        db,
+        member.workspace.id,
+      );
+      const instanceId = instance?.id ?? "";
+      await run(member, "postgres.remove_instance", { instanceId });
+      const [removal] = await claim(agentToken, 5);
+      await report(agentToken, removal?.id ?? "", false);
+      const { AppPostgres } = mods().schema;
+      const [row] = await db
+        .select()
+        .from(AppPostgres)
+        .where(drizzle.eq(AppPostgres.id, instanceId));
+      expect(row).toMatchObject({
+        status: "failed",
+        statusMessage: "it broke",
+      });
+      await expect(
+        plan(member, "postgres.remove_instance", { instanceId }),
+      ).resolves.toBeTruthy();
+    });
+
     it("restores a copy, copies one database out and drops the copy", async () => {
       const { db, drizzle } = t.get();
       const { member, server, profile, agentToken } = await appServerMember();

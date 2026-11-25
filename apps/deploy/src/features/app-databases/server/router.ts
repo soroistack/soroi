@@ -1,4 +1,4 @@
-import { tracked } from "@trpc/server";
+import { TRPCError, tracked } from "@trpc/server";
 import { z } from "zod/v4";
 import {
   APP_DATABASE_OPERATIONS,
@@ -40,11 +40,18 @@ export const appDatabasesRouter = createTRPCRouter({
     .input(z.object({ id: z.string() }))
     .subscription(async function* ({ ctx, input, signal }) {
       while (!signal?.aborted) {
+        // A removed instance ends the stream.
         const detail = await getSharedPostgres(
           ctx.db,
           ctx.workspace.id,
           input.id,
-        );
+        ).catch((error: unknown) => {
+          if (error instanceof TRPCError && error.code === "NOT_FOUND") {
+            return null;
+          }
+          throw error;
+        });
+        if (!detail) return;
         yield tracked(String(Date.now()), detail);
         try {
           await systemClock.sleep(WATCH_INTERVAL_MS, signal);

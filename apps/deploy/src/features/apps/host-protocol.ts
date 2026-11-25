@@ -6,7 +6,8 @@ import { z } from "zod/v4";
 
 // 2 adds the shared Postgres commands (POSTGRES_HOST_COMMANDS) and the optional `postgres` metrics block.
 // 3 changes ensurePostgres: backups go to an SFTP repository (a Storage Box sub-account), not S3.
-export const HOST_PROTOCOL_VERSION = 4;
+// 4 adds uploadPostgresDumps. 5 adds removePostgres and the app move commands.
+export const HOST_PROTOCOL_VERSION = 5;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
@@ -175,10 +176,15 @@ const postgresCommandSchemas = [
       .max(500),
     passphrase: z.string().min(16).max(512),
   }),
+  // Host protocol 5. Stops and removes the shared Postgres and its data directory. The agent
+  // refuses while the instance still has a database of its own.
+  z.object({ type: z.literal("removePostgres"), instanceId: id }),
 ] as const;
 
 // Commands that agents before host protocol 4 cannot parse.
 export const PROTOCOL_4_HOST_COMMANDS = ["uploadPostgresDumps"] as const;
+// Commands that agents before host protocol 5 cannot parse.
+export const PROTOCOL_5_HOST_COMMANDS = ["removePostgres"] as const;
 
 // Host protocol 2. Dokkr holds these back from agents that report an older protocol.
 export const POSTGRES_HOST_COMMANDS = postgresCommandSchemas.map(

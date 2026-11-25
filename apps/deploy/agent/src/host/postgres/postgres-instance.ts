@@ -13,12 +13,14 @@ import {
   repoLoginFiles,
   parseNetworkSubnets,
   POSTGRES_CONTAINER,
+  RESTORE_CONTAINER,
   POSTGRES_UID,
   postgresImage,
   renderSharedPgHba,
   renderSharedPostgresConf,
   SPEC_LABEL,
   STANZA,
+  USER_DATABASES_QUERY,
 } from "~/features/app-databases/engine/shared-postgres";
 import { DOCKER_NETWORK } from "~/features/apps/engine/host-runtime";
 import {
@@ -308,4 +310,30 @@ export async function ensurePostgres(
   const version =
     (await containerPsqlValue(ctx, "SHOW server_version")) ?? command.version;
   return { kind: "postgres", version };
+}
+
+// Stops the shared Postgres and deletes its data, config and backup login. A running instance
+// that still holds a database refuses, so a stale command never deletes an app's data.
+// The image stays: a later instance starts faster with it.
+export async function removePostgres(ctx: PgCtx): Promise<HostCommandOutput> {
+  const state = await inspectContainer(ctx, POSTGRES_CONTAINER);
+  if (state?.running) {
+    const rows = await containerPsql(ctx, USER_DATABASES_QUERY);
+    const names = rows.flatMap(([name]) => (name ? [name] : []));
+    if (names.length > 0) {
+      throw new Error(
+        `The shared Postgres still holds ${names.length === 1 ? "database" : "databases"} ${names.join(", ")}. Nothing was removed.`,
+      );
+    }
+  }
+  await ctx.run("docker", ["rm", "--force", RESTORE_CONTAINER]);
+  await ctx.run("docker", ["rm", "--force", `${RESTORE_CONTAINER}-prep`]);
+  if (state) {
+    await ctx.run("docker", ["stop", "--time", "60", POSTGRES_CONTAINER], {
+      timeoutMs: 120_000,
+    });
+    await runChecked(ctx.run, "docker", ["rm", "--force", POSTGRES_CONTAINER]);
+  }
+  await ctx.files.remove(HOST_PATHS.root);
+  return { kind: "none" };
 }

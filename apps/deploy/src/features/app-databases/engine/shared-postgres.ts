@@ -241,6 +241,10 @@ export const POSTGRES_METRICS_QUERY = `SELECT json_build_object(
   'lastFailedArchiveAt', (SELECT ${utc("last_failed_time")} FROM pg_stat_archiver)
 )`.replaceAll("\n", " ");
 
+// The databases apps made. An instance without any may be removed.
+export const USER_DATABASES_QUERY =
+  "SELECT datname FROM pg_database WHERE NOT datistemplate AND datname <> 'postgres' ORDER BY datname";
+
 export const RESTORED_DATABASES_QUERY =
   "SELECT datname, pg_database_size(datname) FROM pg_database WHERE datallowconn AND datname NOT IN ('postgres', 'template1') ORDER BY datname";
 

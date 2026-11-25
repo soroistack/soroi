@@ -29,6 +29,10 @@ import {
   SHARED_REPO_PATH,
 } from "~/features/app-databases/engine/shared-postgres";
 import {
+  instanceRemovalBlocker,
+  queueInstanceRemoval,
+} from "~/features/app-databases/server/instance-removal";
+import {
   AppDatabase,
   AppPostgres,
   AppPostgresRestore,
@@ -64,6 +68,7 @@ import {
   getResource,
 } from "~/features/cloud-resources/server/service";
 import { generatePassword } from "~/features/databases/engines/postgres/scram";
+import { OFFSITE_RETENTION_DAYS } from "~/features/offsite-backups/offsite-backups";
 import {
   defineOperation,
   FREE,
@@ -140,7 +145,9 @@ function requireReady(instance: InstanceRow) {
     throw refuse(
       instance.status === "failed"
         ? `The shared Postgres failed: ${instance.statusMessage ?? "unknown error"}`
-        : "The shared Postgres is still starting. Try again in a few minutes.",
+        : instance.status === "removing"
+          ? "The shared Postgres is being removed."
+          : "The shared Postgres is still starting. Try again in a few minutes.",
     );
   }
 }
@@ -851,6 +858,53 @@ export function createAppDatabaseOperations(
     },
   });
 
+  const removeInstance = defineOperation({
+    name: "postgres.remove_instance",
+    toolName: "remove_shared_postgres",
+    description:
+      "Removes a server's shared Postgres once no database is left on it: stops its container and deletes its data directory, which frees its memory for apps. Refuses while any database or restored copy is still there. Its backups stay for their retention, then Dokkr deletes them; the nightly locked copies stay until they expire. A database added later starts a new shared Postgres. Free.",
+    input: instanceIdInput,
+    plan: async ({ db, workspace }, input) => {
+      const { instance, server, label } = await requireInstance(
+        db,
+        workspace.id,
+        input.instanceId,
+      );
+      const blocker = await instanceRemovalBlocker(db, instance);
+      if (blocker) throw refuse(`Dokkr cannot remove ${label}: ${blocker}`);
+      return {
+        summary: `Remove ${label}`,
+        effects: [
+          `Stop the shared Postgres on server "${server.name}" and delete its data directory. It has no databases`,
+          `Frees its ${formatMb(instance.memoryMb)} of memory for the apps on "${server.name}"`,
+          ...(instance.backupAccountId
+            ? [
+                `Its backups stay ${instance.backupRetentionDays} days, then Dokkr deletes them`,
+              ]
+            : []),
+          `Nightly locked copies of databases it held stay until they expire (${OFFSITE_RETENTION_DAYS} days)`,
+          "A database you add later on this server starts a new shared Postgres",
+        ],
+        destructive: true,
+        paid: false,
+        cost: FREE,
+        subject: serverSubject(instance, label),
+      };
+    },
+    execute: async ({ db, workspace, planId }, input) => {
+      const { instance, label } = await requireInstance(
+        db,
+        workspace.id,
+        input.instanceId,
+      );
+      const blocker = await instanceRemovalBlocker(db, instance);
+      if (blocker) throw refuse(`Dokkr cannot remove ${label}: ${blocker}`);
+      const loaded = await load();
+      await queueInstanceRemoval(db, instance, loaded.box, planId);
+      return { instanceId: instance.id, appServerId: instance.appServerId };
+    },
+  });
+
   return {
     addDatabase,
     removeDatabase,
@@ -860,6 +914,7 @@ export function createAppDatabaseOperations(
     copyFromRestore,
     dropRestore,
     resetBackupAccess,
+    removeInstance,
   };
 }
 

@@ -12,6 +12,7 @@ export const APP_POSTGRES_STATUSES = [
   "provisioning",
   "ready",
   "failed",
+  "removing",
 ] as const;
 export type AppPostgresStatus = (typeof APP_POSTGRES_STATUSES)[number];
 
@@ -279,6 +280,7 @@ export const APP_DATABASE_OPERATIONS = [
   "postgres.copy_database_from_restore",
   "postgres.drop_restore",
   "postgres.reset_backup_access",
+  "postgres.remove_instance",
 ] as const;
 
 export const planAppDatabaseInput = z.discriminatedUnion("operation", [
@@ -312,6 +314,10 @@ export const planAppDatabaseInput = z.discriminatedUnion("operation", [
   }),
   z.object({
     operation: z.literal("postgres.reset_backup_access"),
+    input: instanceIdInput,
+  }),
+  z.object({
+    operation: z.literal("postgres.remove_instance"),
     input: instanceIdInput,
   }),
 ]);

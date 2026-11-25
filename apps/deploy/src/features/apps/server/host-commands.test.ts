@@ -5,6 +5,7 @@ import {
   hostCommandSchema,
   hostMetricsSchema,
   POSTGRES_HOST_COMMANDS,
+  PROTOCOL_5_HOST_COMMANDS,
 } from "~/features/apps/host-protocol";
 import { heldBackTypes } from "~/features/apps/server/host-agent";
 import {
@@ -185,11 +186,17 @@ describe("shared Postgres host commands", () => {
   });
 
   it("holds commands back from agents that cannot parse them", () => {
-    expect(heldBackTypes(undefined)).toEqual([...POSTGRES_HOST_COMMANDS]);
+    const protocol5 = [...PROTOCOL_5_HOST_COMMANDS];
+    expect(new Set(heldBackTypes(undefined))).toEqual(
+      new Set([...POSTGRES_HOST_COMMANDS, ...protocol5]),
+    );
     expect(heldBackTypes(1)).toContain("ensurePostgres");
-    expect(heldBackTypes(2)).toEqual([...POSTGRES_HOST_COMMANDS]);
+    expect(heldBackTypes(2)).toContain("removePostgres");
     // Protocol 3 knows the Postgres commands but not the locked copies.
-    expect(heldBackTypes(3)).toEqual(["uploadPostgresDumps"]);
-    expect(heldBackTypes(4)).toEqual([]);
+    expect(heldBackTypes(3)).toEqual(["uploadPostgresDumps", ...protocol5]);
+    // Protocol 4 cannot remove a Postgres or move an app.
+    expect(heldBackTypes(4)).toEqual(protocol5);
+    expect(protocol5).toEqual(expect.arrayContaining(["removePostgres"]));
+    expect(heldBackTypes(5)).toEqual([]);
   });
 });

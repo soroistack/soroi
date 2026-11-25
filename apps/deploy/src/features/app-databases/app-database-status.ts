@@ -12,6 +12,7 @@ export const INSTANCE_STATUS_VIEW: Record<
   provisioning: { dot: "starting", label: "Starting" },
   ready: { dot: "running", label: "Running" },
   failed: { dot: "error", label: "Failed" },
+  removing: { dot: "stopping", label: "Removing" },
 };
 
 export const DATABASE_STATUS_VIEW: Record<

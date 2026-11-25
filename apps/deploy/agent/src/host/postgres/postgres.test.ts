@@ -12,7 +12,7 @@ import {
   dropAppDatabase,
   rotateAppDatabasePassword,
 } from "./app-database-commands";
-import { ensurePostgres } from "./postgres-instance";
+import { ensurePostgres, removePostgres } from "./postgres-instance";
 import { createPostgresMetricsCollector } from "./postgres-metrics";
 import { sshAskpassAnswer } from "./repo-login";
 import {
@@ -744,6 +744,40 @@ describe("restored copies", () => {
     await dropPostgresRestore(host.ctx);
     expect(host.lines()).toContain("docker rm --force orbit-postgres-restore");
     expect(host.removed).toContain("/var/lib/orbit/postgres/restore");
+  });
+});
+
+describe("removePostgres", () => {
+  it("refuses while the instance still holds a database and removes nothing", async () => {
+    const host = sceneOf({
+      container: { status: "running", spec: "x" },
+      fail: (call) =>
+        call.input?.includes("NOT datistemplate")
+          ? { stdout: "shop\n" }
+          : undefined,
+    });
+    await expect(removePostgres(host.ctx)).rejects.toThrow(
+      /still holds database shop/,
+    );
+    expect(host.lines().some((line) => line.includes(" rm "))).toBe(false);
+    expect(host.removed).toEqual([]);
+  });
+
+  it("stops the empty instance, removes its containers and deletes its data", async () => {
+    const host = sceneOf({ container: { status: "running", spec: "x" } });
+    await removePostgres(host.ctx);
+    const lines = host.lines();
+    expect(lines).toContain("docker rm --force orbit-postgres-restore");
+    expect(lines).toContain("docker stop --time 60 orbit-postgres");
+    expect(lines).toContain("docker rm --force orbit-postgres");
+    expect(host.removed).toEqual(["/var/lib/orbit/postgres"]);
+  });
+
+  it("removes the data of an instance whose container is gone", async () => {
+    const host = sceneOf({ container: null });
+    await removePostgres(host.ctx);
+    expect(host.lines()).not.toContain("docker stop --time 60 orbit-postgres");
+    expect(host.removed).toEqual(["/var/lib/orbit/postgres"]);
   });
 });
 

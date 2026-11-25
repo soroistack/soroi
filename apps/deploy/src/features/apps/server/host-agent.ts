@@ -11,6 +11,7 @@ import {
   deploymentLogRequestSchema,
   POSTGRES_HOST_COMMANDS,
   PROTOCOL_4_HOST_COMMANDS,
+  PROTOCOL_5_HOST_COMMANDS,
 } from "~/features/apps/host-protocol";
 import { statusForLogStream } from "~/features/apps/server/deployment-state";
 import {
@@ -173,9 +174,11 @@ export function heldBackTypes(hostProtocol: number | undefined) {
   // Protocol 2 agents know ensurePostgres only with an S3 repository. The other Postgres
   // commands wait with it, so none runs before the instance it needs.
   const version = hostProtocol ?? 1;
-  if (version >= 4) return [];
-  if (version >= 3) return [...PROTOCOL_4_HOST_COMMANDS];
-  return [...POSTGRES_HOST_COMMANDS];
+  if (version >= 5) return [];
+  if (version >= 4) return [...PROTOCOL_5_HOST_COMMANDS];
+  if (version >= 3)
+    return [...PROTOCOL_4_HOST_COMMANDS, ...PROTOCOL_5_HOST_COMMANDS];
+  return [...new Set([...POSTGRES_HOST_COMMANDS, ...PROTOCOL_5_HOST_COMMANDS])];
 }
 
 export async function claimHostCommands(

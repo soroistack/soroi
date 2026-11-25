@@ -222,6 +222,20 @@ export async function applyPostgresResult(
       );
       return true;
     }
+    case "removePostgres": {
+      const instanceId = text(payload.instanceId);
+      if (!instanceId) return true;
+      const { finishInstanceRemoval } =
+        await import("~/features/app-databases/server/instance-removal");
+      await finishInstanceRemoval(db, {
+        instanceId,
+        appServerId,
+        ok: input.ok,
+        error: input.error,
+        now: input.now,
+      });
+      return true;
+    }
     case "uploadPostgresDumps": {
       const instanceId = text(payload.instanceId);
       if (!instanceId) return true;
