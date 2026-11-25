@@ -36,10 +36,7 @@ import {
   readStockHistory,
 } from "~/features/servers/server/stock-history";
 import { serverUsageRefs } from "~/features/servers/server/usage-refs";
-import {
-  isOwnServer,
-  LIVE_METRICS_INTERVAL_MS,
-} from "~/features/servers/servers";
+import { LIVE_METRICS_INTERVAL_MS } from "~/features/servers/servers";
 import { listSshKeys } from "~/features/ssh-keys/server/service";
 import {
   isOrderableIn,
@@ -71,8 +68,6 @@ function cityOf(location: string) {
 }
 
 async function monthlyPrice(server: Server, deps: ServerDeps) {
-  // The person's provider bills an own server, not Dokkr.
-  if (isOwnServer(server)) return null;
   const { quoteServer, serverQuoteInput } = await billing();
   try {
     return await quoteServer(serverQuoteInput(server), deps.pricing);
@@ -106,9 +101,7 @@ function toSummary(
     name: row.name,
     status: data.status,
     location: data.location,
-    city: isOwnServer(data) ? "Your server" : cityOf(data.location),
-    // An own server runs at the person's provider. Dokkr has no cloud API for it.
-    own: isOwnServer(data),
+    city: cityOf(data.location),
     serverType: data.serverType,
     image: data.image
       ? { name: data.image.name, osFlavor: data.image.osFlavor }
@@ -257,8 +250,6 @@ export async function refreshServer(
 ) {
   const row = await getResource(db, workspaceId, "server", id);
   if (!row) return null;
-  // An own server has no cloud API to refresh from. Its agent reports instead.
-  if (isOwnServer(row.data)) return row;
   const { cloud } = await deps.providers(
     db,
     row.hetznerProjectId,
@@ -539,9 +530,6 @@ export async function getServerMetrics(
   const row = await getResource(db, workspaceId, "server", input.id);
   if (!row) return null;
   const stepSeconds = metricRange(input.window, 0).stepSeconds;
-  if (isOwnServer(row.data)) {
-    return { window: input.window, stepSeconds, series: [], unavailable: true };
-  }
   // The page renders these on the server. A failed Hetzner read shows a notice, not an error page.
   try {
     const series = await loadSeries(db, row, input, deps);
@@ -560,7 +548,7 @@ export async function getServerMetricsSummary(
   deps: ServerDeps = defaultCloudDeps,
 ) {
   const row = await getResource(db, workspaceId, "server", input.id);
-  if (!row || isOwnServer(row.data)) return null;
+  if (!row) return null;
   const [cpu, network] = await Promise.all([
     loadSeries(db, row, { type: "cpu", window: input.window }, deps),
     loadSeries(db, row, { type: "network", window: input.window }, deps),
@@ -585,7 +573,6 @@ export async function loadLiveMetrics(
   row: CloudResourceRow<"server">,
   deps: ServerDeps = defaultCloudDeps,
 ) {
-  if (isOwnServer(row.data)) return Promise.resolve([]);
   return liveCache.get(row.id, LIVE_METRICS_INTERVAL_MS - 1000, async () => {
     const provider = await metricsProvider(db, row, deps);
     const now = Date.now();
@@ -601,5 +588,3 @@ export async function loadLiveMetrics(
     ]);
   });
 }
-
-export { issueAttachCommand } from "~/features/servers/server/attach";

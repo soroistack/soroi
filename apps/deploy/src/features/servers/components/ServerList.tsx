@@ -5,7 +5,6 @@ import { Rocket, Server } from "lucide-react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { formatCents } from "~/features/billing/format-money";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
-import { AddOwnServerDialog } from "~/features/servers/components/AddOwnServerDialog";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
 import { StockWaitList } from "~/features/servers/components/StockWaitList";
 import { serverLoad } from "~/features/servers/server-load";
@@ -157,12 +156,7 @@ export function ServerList() {
       <PageHeader
         title="Servers"
         description="Cloud servers in your workspace, billed by the hour."
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <AddOwnServerDialog />
-            {servers.length > 0 ? launch : null}
-          </div>
-        }
+        actions={servers.length > 0 ? launch : undefined}
       />
       <StockWaitList />
       {servers.length === 0 ? (

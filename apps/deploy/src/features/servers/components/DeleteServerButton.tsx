@@ -22,8 +22,6 @@ export function DeleteServerButton({ server }: { server: ServerDetailData }) {
     },
   });
 
-  const label = server.own ? "Remove from Dokkr" : "Delete server";
-
   return (
     <>
       <Button
@@ -37,9 +35,9 @@ export function DeleteServerButton({ server }: { server: ServerDetailData }) {
         }
       >
         <Trash2 />
-        {label}
+        Delete server
       </Button>
-      <PlanConfirmDialog change={flow} confirmLabel={label} />
+      <PlanConfirmDialog change={flow} confirmLabel="Delete server" />
     </>
   );
 }

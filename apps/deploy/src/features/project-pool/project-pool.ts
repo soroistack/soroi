@@ -8,14 +8,6 @@ export const HETZNER_PROJECT_PURPOSES = [
 
 export type HetznerProjectPurpose = (typeof HETZNER_PROJECT_PURPOSES)[number];
 
-// Holds the servers people bring themselves. It has no token and no cloud API, and the
-// operator never adds it: Dokkr makes it on the first own server.
-export const OWN_SERVERS_PURPOSE = "own-servers";
-export const PROJECT_ROW_PURPOSES = [
-  ...HETZNER_PROJECT_PURPOSES,
-  OWN_SERVERS_PURPOSE,
-] as const;
-
 export const projectNameSchema = z
   .string()
   .trim()

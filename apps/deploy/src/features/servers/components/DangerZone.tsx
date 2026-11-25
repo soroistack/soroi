@@ -10,36 +10,27 @@ interface DangerZoneProps {
 }
 
 export function DangerZone({ server, onPlanStarted }: DangerZoneProps) {
-  const remove = {
-    title: server.own ? "Remove from Dokkr" : "Delete",
-    text: server.own
-      ? "Dokkr stops deploying to it. The server keeps running at your provider."
-      : "Delete the server, its disk and its auto-delete IPs. Volumes stay.",
-    action: <DeleteServerButton server={server} />,
-  };
-  // Dokkr has no cloud API for an own server, so it cannot resize or rebuild it.
-  const rows = server.own
-    ? [remove]
-    : [
-        {
-          title: "Resize",
-          text: "Change vCPU, memory and disk. The server must be shut down.",
-          action: (
-            <ResizeServerDialog server={server} onPlanStarted={onPlanStarted} />
-          ),
-        },
-        {
-          title: "Rebuild",
-          text: "Erase the disk and install a fresh operating system. IPs stay.",
-          action: (
-            <RebuildServerDialog
-              server={server}
-              onPlanStarted={onPlanStarted}
-            />
-          ),
-        },
-        remove,
-      ];
+  const rows = [
+    {
+      title: "Resize",
+      text: "Change vCPU, memory and disk. The server must be shut down.",
+      action: (
+        <ResizeServerDialog server={server} onPlanStarted={onPlanStarted} />
+      ),
+    },
+    {
+      title: "Rebuild",
+      text: "Erase the disk and install a fresh operating system. IPs stay.",
+      action: (
+        <RebuildServerDialog server={server} onPlanStarted={onPlanStarted} />
+      ),
+    },
+    {
+      title: "Delete",
+      text: "Delete the server, its disk and its auto-delete IPs. Volumes stay.",
+      action: <DeleteServerButton server={server} />,
+    },
+  ];
 
   return (
     <Card

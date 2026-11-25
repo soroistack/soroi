@@ -13,7 +13,6 @@ import {
   getCreateOptions,
   getServerDetail,
   getServerMetrics,
-  issueAttachCommand,
   listServers,
   loadLiveMetrics,
   refreshServer,
@@ -139,18 +138,6 @@ export const serversRouter = createTRPCRouter({
   stockHistory: workspaceProcedure
     .input(stockHistoryInput)
     .query(({ ctx, input }) => getStockHistory(ctx.db, input, new Date())),
-
-  attachCommand: activeWorkspaceProcedure
-    .input(serverIdInput)
-    .mutation(async ({ ctx, input }) => {
-      const result = await issueAttachCommand(ctx.db, {
-        workspaceId: ctx.workspace.id,
-        userId: ctx.user.id,
-        serverId: input.id,
-      });
-      if (!result) throw NOT_FOUND();
-      return result;
-    }),
 
   queueForStock: activeWorkspaceProcedure
     .input(queueForStockInput)

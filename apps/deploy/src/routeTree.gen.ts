@@ -45,7 +45,6 @@ import { Route as ApiAgentAppLogsRouteImport } from './routes/api.agent.app-logs
 import { Route as ApiAgentBinaryRouteImport } from './routes/api.agent.binary'
 import { Route as ApiAgentBootstrapRouteImport } from './routes/api.agent.bootstrap'
 import { Route as ApiAgentDeploymentLogRouteImport } from './routes/api.agent.deployment-log'
-import { Route as ApiAgentInstallRouteImport } from './routes/api.agent.install'
 import { Route as ApiAgentPollRouteImport } from './routes/api.agent.poll'
 import { Route as ApiAgentResultRouteImport } from './routes/api.agent.result'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
@@ -235,11 +234,6 @@ const ApiAgentDeploymentLogRoute = ApiAgentDeploymentLogRouteImport.update({
   path: '/api/agent/deployment-log',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAgentInstallRoute = ApiAgentInstallRouteImport.update({
-  id: '/api/agent/install',
-  path: '/api/agent/install',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAgentPollRoute = ApiAgentPollRouteImport.update({
   id: '/api/agent/poll',
   path: '/api/agent/poll',
@@ -307,7 +301,6 @@ export interface FileRoutesByFullPath {
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
-  '/api/agent/install': typeof ApiAgentInstallRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -352,7 +345,6 @@ export interface FileRoutesByTo {
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
-  '/api/agent/install': typeof ApiAgentInstallRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -399,7 +391,6 @@ export interface FileRoutesById {
   '/api/agent/binary': typeof ApiAgentBinaryRoute
   '/api/agent/bootstrap': typeof ApiAgentBootstrapRoute
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
-  '/api/agent/install': typeof ApiAgentInstallRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -446,7 +437,6 @@ export interface FileRouteTypes {
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
-    | '/api/agent/install'
     | '/api/agent/poll'
     | '/api/agent/result'
     | '/api/auth/$'
@@ -491,7 +481,6 @@ export interface FileRouteTypes {
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
-    | '/api/agent/install'
     | '/api/agent/poll'
     | '/api/agent/result'
     | '/api/auth/$'
@@ -537,7 +526,6 @@ export interface FileRouteTypes {
     | '/api/agent/binary'
     | '/api/agent/bootstrap'
     | '/api/agent/deployment-log'
-    | '/api/agent/install'
     | '/api/agent/poll'
     | '/api/agent/result'
     | '/api/auth/$'
@@ -570,7 +558,6 @@ export interface RootRouteChildren {
   ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
   ApiAgentBootstrapRoute: typeof ApiAgentBootstrapRoute
   ApiAgentDeploymentLogRoute: typeof ApiAgentDeploymentLogRoute
-  ApiAgentInstallRoute: typeof ApiAgentInstallRoute
   ApiAgentPollRoute: typeof ApiAgentPollRoute
   ApiAgentResultRoute: typeof ApiAgentResultRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -833,13 +820,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAgentDeploymentLogRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/agent/install': {
-      id: '/api/agent/install'
-      path: '/api/agent/install'
-      fullPath: '/api/agent/install'
-      preLoaderRoute: typeof ApiAgentInstallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/agent/poll': {
       id: '/api/agent/poll'
       path: '/api/agent/poll'
@@ -961,7 +941,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAgentBinaryRoute: ApiAgentBinaryRoute,
   ApiAgentBootstrapRoute: ApiAgentBootstrapRoute,
   ApiAgentDeploymentLogRoute: ApiAgentDeploymentLogRoute,
-  ApiAgentInstallRoute: ApiAgentInstallRoute,
   ApiAgentPollRoute: ApiAgentPollRoute,
   ApiAgentResultRoute: ApiAgentResultRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

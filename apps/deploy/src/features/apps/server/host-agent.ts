@@ -149,7 +149,6 @@ export async function heartbeatHost(
     await db
       .insert(AppServerMetricSample)
       .values({ appServerId: server.id, at: now, ...sampleOf(metrics) });
-    if (server.attached) await recordOwnServerSize(db, server, metrics);
   }
   if (reported?.postgres) {
     const { recordPostgresMetrics } =
@@ -160,38 +159,6 @@ export async function heartbeatHost(
       now,
     });
   }
-}
-
-// An own server has no cloud API that tells its size. Its agent's numbers keep the record
-// right, so memory checks for apps and the shared Postgres see the real server.
-async function recordOwnServerSize(
-  db: DbOrTx,
-  server: AppServerRow,
-  metrics: HostMetrics,
-) {
-  const { getResource, updateResourceData } =
-    await import("~/features/cloud-resources/server/service");
-  const row = await getResource(
-    db,
-    server.workspaceId,
-    "server",
-    server.serverResourceId,
-  );
-  if (!row) return;
-  const gib = 2 ** 30;
-  const memoryGb = Math.round((metrics.memoryTotalBytes / gib) * 10) / 10;
-  const diskGb = Math.round(metrics.diskTotalBytes / gib);
-  const current = row.data.serverType;
-  if (current.memoryGb === memoryGb && current.diskGb === diskGb) return;
-  await updateResourceData(db, {
-    id: row.id,
-    kind: "server",
-    data: {
-      ...row.data,
-      serverType: { ...current, memoryGb, diskGb },
-      primaryDiskGb: diskGb,
-    },
-  });
 }
 
 export function hasPendingHostCommands(db: DbOrTx, appServerId: string) {

@@ -14,7 +14,6 @@ import {
   gt,
   gte,
   inArray,
-  isNotNull,
   isNull,
   lt,
   or,
@@ -49,11 +48,7 @@ import { getCreateOptions } from "~/features/servers/server/service";
 import { systemClock } from "~/providers/hetzner/clock";
 
 export {
-  attachInstallScript,
-  issueAttachToken,
-  markAppServerLinked,
   prepareAppServer,
-  revokeAppServer,
   registerAppServer,
   findAppServer,
   requireAppServer,
@@ -639,8 +634,6 @@ export async function getServerAppsSummary(
       status: AppServer.status,
       lastHeartbeatAt: AppServer.lastHeartbeatAt,
       latestMetrics: AppServer.latestMetrics,
-      attached: AppServer.attached,
-      agentConnected: isNotNull(AppServer.agentTokenHash),
     })
     .from(AppServer)
     .where(
@@ -742,8 +735,6 @@ export async function getServerAppsSummary(
     agent: {
       status: profile.status,
       lastHeartbeatAt: profile.lastHeartbeatAt,
-      // An attached server waits for the owner to run its install command.
-      awaitingInstall: profile.attached && !profile.agentConnected,
     },
     live: profile.latestMetrics
       ? {

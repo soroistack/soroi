@@ -169,6 +169,13 @@
       "when": 1795569758580,
       "tag": "0023_classy_morph",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795575561070,
+      "tag": "0024_remove_own_servers",
+      "breakpoints": true
     }
   ]
 }

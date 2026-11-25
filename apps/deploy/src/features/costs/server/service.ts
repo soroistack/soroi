@@ -13,7 +13,6 @@ import {
   listResources,
   withoutManaged,
 } from "~/features/cloud-resources/server/service";
-import { isOwnServer } from "~/features/servers/servers";
 
 export interface CostDeps {
   // Tests pass a price list backed by the fake API.
@@ -54,10 +53,7 @@ export async function getCostOverview(
   ]);
   const prices = await priceCostOverview(
     {
-      // The person's provider bills an own server, not Dokkr.
-      servers: withoutManaged(servers).filter(
-        (server) => !isOwnServer(server.data),
-      ),
+      servers: withoutManaged(servers),
       volumes: withoutManaged(volumes),
       primaryIps: withoutManaged(primaryIps),
       floatingIps: withoutManaged(floatingIps),

@@ -15,17 +15,14 @@ import type { Server } from "~/providers/hetzner/resources/servers";
 import { TRPCError } from "@trpc/server";
 import { formatCents } from "~/features/billing/format-money";
 import {
-  callHetzner,
   defaultCloudDeps,
   ensureSystemFirewall,
-  finishActions,
   getResource,
   getResourceProvider,
   listResources,
   markGone,
   recordResource,
   refreshServerLinks,
-  relinkResource,
   requireWorkspaceCloud,
   toHetznerName,
   updateResourceData,
@@ -47,21 +44,17 @@ import {
   defineOperation,
   FREE,
 } from "~/features/operations/server/define-operation";
-import { findAdoptionTarget } from "~/features/servers/server/adopt-server";
 import {
   defaultServerCatalog,
   findServerType,
   findSystemImage,
 } from "~/features/servers/server/catalog";
-import { ownServerData } from "~/features/servers/server/own-server";
 import {
   primaryIpIdOf,
   refForQuoteLine,
   serverUsageRefs,
 } from "~/features/servers/server/usage-refs";
 import {
-  addOwnServerInput,
-  isOwnServer,
   createServerInput,
   DESTRUCTIVE_POWER_COMMANDS,
   POWER_COMMAND_LABELS,
@@ -71,7 +64,6 @@ import {
   resizeServerInput,
   serverIdInput,
 } from "~/features/servers/servers";
-import { generateToken, hashToken } from "~/platform/encryption";
 import { hasHetznerCode } from "~/providers/hetzner/errors";
 import { isOrderableIn } from "~/providers/hetzner/resources/server-types";
 
@@ -115,18 +107,6 @@ function subjectOf(server: { id: string; name: string }) {
 async function requireServer(db: DbOrTx, workspaceId: string, id: string) {
   const server = await getResource(db, workspaceId, "server", id);
   if (!server) throw SERVER_NOT_FOUND();
-  return server;
-}
-
-// A server Dokkr launched. Own servers have no cloud API for power, disks or backups.
-async function requireCloudServer(db: DbOrTx, workspaceId: string, id: string) {
-  const server = await requireServer(db, workspaceId, id);
-  if (isOwnServer(server.data)) {
-    throw new TRPCError({
-      code: "PRECONDITION_FAILED",
-      message: `Dokkr does not control the hardware of "${server.name}". Use your provider's console for that.`,
-    });
-  }
   return server;
 }
 
@@ -490,65 +470,6 @@ function trackAll(
   );
 }
 
-// The own server, the cloud server Dokkr takes it over as, and what that changes. Plan and
-// execute both run it.
-async function resolveAdopt(
-  ctx: { db: DbOrTx; workspace: WorkspaceRow },
-  id: string,
-  deps: ServerDeps,
-) {
-  const { db, workspace } = ctx;
-  const own = await requireServer(db, workspace.id, id);
-  const target = await findAdoptionTarget(db, workspace, own, deps);
-  if (!target.ok) {
-    throw new TRPCError({
-      code: "PRECONDITION_FAILED",
-      message: target.message,
-    });
-  }
-  const appServer = await (
-    await apps()
-  ).findAppServer(db, workspace.id, own.id);
-  if (!appServer?.agentTokenHash) {
-    throw new TRPCError({
-      code: "PRECONDITION_FAILED",
-      message: `The Dokkr agent on "${own.name}" has not connected yet.`,
-    });
-  }
-  return {
-    own,
-    server: target.server,
-    projectId: target.projectId,
-    defaultFirewall: await findDefaultFirewall(db, workspace.id),
-    webFirewall: await findWebFirewall(db, workspace.id),
-    quote: await quoteOf(target.server, deps),
-  };
-}
-
-function adoptEffects(
-  workspaceId: string,
-  resolved: Awaited<ReturnType<typeof resolveAdopt>>,
-) {
-  const { own, server, defaultFirewall, webFirewall, quote } = resolved;
-  const rules = (count: number) => `${count} ${count === 1 ? "rule" : "rules"}`;
-  return [
-    `Take over cloud server "${server.name}" (${server.serverType.name.toUpperCase()}, ${specsOf(server.serverType)}, ${cityOf(server.location)}) as "${own.name}". Dokkr manages its firewalls, backups and size from now on.`,
-    "Apps keep running. The Dokkr agent, its token and its queued commands stay as they are.",
-    `Rename the cloud server to "${toHetznerName(workspaceId, own.name)}" and label it as Dokkr's. The hostname inside the server does not change.`,
-    defaultFirewall === null
-      ? `Create firewall "${DEFAULT_FIREWALL_NAME}" that allows SSH (22) and ping from anywhere, and apply it`
-      : hasDefaultRules(defaultFirewall)
-        ? `Apply firewall "${DEFAULT_FIREWALL_NAME}": SSH (22) and ping in`
-        : `Apply firewall "${DEFAULT_FIREWALL_NAME}" (${rules(defaultFirewall.data.rules.length)}). Check that it still allows SSH (22).`,
-    webFirewall === null
-      ? `Create firewall "${WEB_FIREWALL_NAME}" that opens HTTP (80) and HTTPS (443) to anyone, and apply it`
-      : `Apply firewall "${WEB_FIREWALL_NAME}" (${rules(webFirewall.data.rules.length)}) for HTTP (80) and HTTPS (443)`,
-    "Apply Dokkr's egress firewall, which blocks outbound mail on TCP 25 and 465",
-    "Then the cloud drops all other inbound traffic, also ports that the server's own firewall opens.",
-    `Costs ${perMonth(quote.monthlyCents)}`,
-  ];
-}
-
 const POWER_EFFECTS = {
   poweron: (name: string) => [`Power on server "${name}"`],
   shutdown: (name: string) => [
@@ -758,7 +679,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       "Powers a server on, shuts it down or reboots it through the operating system, or cuts the power (poweroff) or resets it at once. poweroff and reset can lose unsaved data and need approval. A server that is off is still billed.",
     input: powerServerInput,
     plan: async ({ db, workspace }, input) => {
-      const server = await requireCloudServer(db, workspace.id, input.id);
+      const server = await requireServer(db, workspace.id, input.id);
       return {
         summary: `${POWER_COMMAND_LABELS[input.command]} server "${server.name}"`,
         effects: [...POWER_EFFECTS[input.command](server.name)],
@@ -769,11 +690,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       };
     },
     execute: async (ctx, input) => {
-      const server = await requireCloudServer(
-        ctx.db,
-        ctx.workspace.id,
-        input.id,
-      );
+      const server = await requireServer(ctx.db, ctx.workspace.id, input.id);
       const provider = await getResourceProvider(ctx.db, server, deps);
       const action = await provider.runPowerCommand(
         Number(server.hetznerId),
@@ -790,7 +707,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       "Erases a server's disk and installs a fresh system image. Every file on the server's disk is lost. Volumes keep their data. Needs approval.",
     input: rebuildServerInput,
     plan: async ({ db, workspace }, input) => {
-      const server = await requireCloudServer(db, workspace.id, input.id);
+      const server = await requireServer(db, workspace.id, input.id);
       const image = await requireImage({ db, workspace }, server, input.image);
       return {
         summary: `Rebuild server "${server.name}" with ${image.description}`,
@@ -806,11 +723,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       };
     },
     execute: async (ctx, input) => {
-      const server = await requireCloudServer(
-        ctx.db,
-        ctx.workspace.id,
-        input.id,
-      );
+      const server = await requireServer(ctx.db, ctx.workspace.id, input.id);
       const image = await requireImage(ctx, server, input.image);
       const provider = await getResourceProvider(ctx.db, server, deps);
       // A root password comes back only for servers without SSH keys. Dokkr drops it.
@@ -851,7 +764,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     ctx: OperationContext,
     input: z.output<typeof resizeServerInput>,
   ) {
-    const row = await requireCloudServer(ctx.db, ctx.workspace.id, input.id);
+    const row = await requireServer(ctx.db, ctx.workspace.id, input.id);
     const { provider, server } = await liveServer(ctx.db, row, deps);
     if (server.status !== "off") {
       throw new TRPCError({
@@ -974,14 +887,10 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     execute: async ({ db, workspace }, input) => {
       const server = await requireServer(db, workspace.id, input.id);
       await assertNameFree(db, workspace.id, input.name, server.id);
-      // An own server has no cloud name. Only Dokkr's record changes.
-      const updated = isOwnServer(server.data)
-        ? { ...server.data, name: input.name }
-        : await (
-            await getResourceProvider(db, server, deps)
-          ).updateServer(Number(server.hetznerId), {
-            name: toHetznerName(workspace.id, input.name),
-          });
+      const provider = await getResourceProvider(db, server, deps);
+      const updated = await provider.updateServer(Number(server.hetznerId), {
+        name: toHetznerName(workspace.id, input.name),
+      });
       await updateResourceData(db, {
         id: server.id,
         kind: "server",
@@ -1005,7 +914,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       "Turns on daily backups for a server. The last 7 are kept. Paid: a percentage of the server price, shown in the plan.",
     input: serverIdInput,
     plan: async ({ db, workspace }, input) => {
-      const server = await requireCloudServer(db, workspace.id, input.id);
+      const server = await requireServer(db, workspace.id, input.id);
       if (server.data.backupWindow !== null) {
         throw new TRPCError({
           code: "CONFLICT",
@@ -1026,11 +935,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       };
     },
     execute: async (ctx, input) => {
-      const server = await requireCloudServer(
-        ctx.db,
-        ctx.workspace.id,
-        input.id,
-      );
+      const server = await requireServer(ctx.db, ctx.workspace.id, input.id);
       const line = await backupQuote(server.data);
       const provider = await getResourceProvider(ctx.db, server, deps);
       const action = await provider.setBackups(Number(server.hetznerId), true);
@@ -1052,7 +957,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       "Turns off backups for a server and deletes all its existing backups. Needs approval.",
     input: serverIdInput,
     plan: async ({ db, workspace }, input) => {
-      const server = await requireCloudServer(db, workspace.id, input.id);
+      const server = await requireServer(db, workspace.id, input.id);
       return {
         summary: `Turn off backups for "${server.name}"`,
         effects: [
@@ -1066,11 +971,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       };
     },
     execute: async (ctx, input) => {
-      const server = await requireCloudServer(
-        ctx.db,
-        ctx.workspace.id,
-        input.id,
-      );
+      const server = await requireServer(ctx.db, ctx.workspace.id, input.id);
       const provider = await getResourceProvider(ctx.db, server, deps);
       const action = await provider.setBackups(Number(server.hetznerId), false);
       await trackAll(ctx, server.hetznerProjectId, [action]);
@@ -1114,20 +1015,6 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
       "Deletes a server and erases its disk. Its primary IPs that are set to auto-delete go with it. Attached volumes are detached and kept. Needs approval.",
     input: serverIdInput,
     plan: async ({ db, workspace }, input) => {
-      const own = await requireServer(db, workspace.id, input.id);
-      if (isOwnServer(own.data)) {
-        return {
-          summary: `Remove server "${own.name}" from Dokkr`,
-          effects: [
-            `Remove "${own.name}" from Dokkr. The server itself keeps running at your provider.`,
-            "Its Dokkr agent loses access, so Dokkr no longer deploys to it",
-          ],
-          destructive: true,
-          paid: false,
-          cost: FREE,
-          subject: subjectOf(own),
-        };
-      }
       const { server, releasedIps, keptIps, volumes } = await resolveDelete(
         db,
         workspace.id,
@@ -1172,17 +1059,6 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     },
     execute: async (ctx, input) => {
       const { db, workspace } = ctx;
-      const own = await requireServer(db, workspace.id, input.id);
-      if (isOwnServer(own.data)) {
-        await (
-          await apps()
-        ).revokeAppServer(db, {
-          workspaceId: workspace.id,
-          serverResourceId: own.id,
-        });
-        await markGone(db, own.id);
-        return { id: own.id, name: own.name };
-      }
       const { server, keptIps } = await resolveDelete(
         db,
         workspace.id,
@@ -1239,199 +1115,6 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     },
   });
 
-  // A server the person runs elsewhere. Dokkr records it with no cloud API behind it,
-  // registers an app server and shows the install command after this.
-  const addOwn = defineOperation({
-    name: "server.add_own",
-    description:
-      "Adds a server the person already runs, at any provider, as an app server. Free. Dokkr shows a one-time install command to run on it.",
-    hiddenFromTools: true,
-    input: addOwnServerInput,
-    plan: async ({ db, workspace }, input) => {
-      await assertNameFree(db, workspace.id, input.name);
-      return {
-        summary: `Add your server "${input.name}"`,
-        effects: [
-          `Add "${input.name}" (${input.ipv4}) as an app server`,
-          "Dokkr shows a one-time install command. Run it as root on a fresh Ubuntu 24.04 x86 server.",
-          "The install sets the server's firewall and SSH settings and installs Docker, Caddy and the Dokkr agent.",
-          "Dokkr does not bill this server. Your provider does.",
-        ],
-        destructive: false,
-        paid: false,
-        cost: FREE,
-        subject: { type: "server", id: null, label: input.name },
-      };
-    },
-    execute: async ({ db, workspace }, input) => {
-      await assertNameFree(db, workspace.id, input.name);
-      const { ownServersProjectId } =
-        await import("~/features/project-pool/server/service");
-      const row = await recordResource(db, {
-        workspaceId: workspace.id,
-        projectId: await ownServersProjectId(db),
-        kind: "server",
-        data: ownServerData({ ...input, now: new Date() }),
-        name: input.name,
-      });
-      // No token is shown yet. servers.attachCommand makes the one the person runs.
-      await (
-        await apps()
-      ).registerAppServer(db, {
-        workspaceId: workspace.id,
-        serverResourceId: row.id,
-        bootstrapTokenHash: hashToken(generateToken("oap")),
-        now: new Date(),
-        attached: true,
-      });
-      return { id: row.id, name: input.name };
-    },
-  });
-
-  // An own server that runs in the workspace's cloud project. Dokkr labels it, applies the
-  // firewalls of an app server launch and turns the own record into a normal server record.
-  // Run once per server with `pnpm server:adopt`.
-  const adopt = defineOperation({
-    name: "server.adopt",
-    description:
-      "Takes over an own server that runs in the workspace's cloud project with the same public IPv4, as if Dokkr had launched it. Applies the default, web and egress firewalls. Apps and the agent keep running.",
-    hiddenFromTools: true,
-    input: serverIdInput,
-    plan: async ({ db, workspace }, input) => {
-      const resolved = await resolveAdopt({ db, workspace }, input.id, deps);
-      return {
-        summary: `Take over cloud server "${resolved.server.name}" as "${resolved.own.name}"`,
-        effects: adoptEffects(workspace.id, resolved),
-        // Cloud firewalls make the cloud drop inbound traffic the server allowed before.
-        destructive: true,
-        paid: true,
-        cost: costOf(resolved.quote),
-        quota: {
-          servers: 1,
-          serverType: resolved.server.serverType.name,
-          primaryIpv4: resolved.server.ipv4 ? 1 : 0,
-        },
-        subject: subjectOf(resolved.own),
-      };
-    },
-    execute: async (ctx, input) => {
-      const { db, workspace } = ctx;
-      const resolved = await resolveAdopt(ctx, input.id, deps);
-      const { own, server } = resolved;
-      const cloud = await requireWorkspaceCloud(db, workspace, deps);
-      if (cloud.projectId !== resolved.projectId) {
-        throw new Error(`Workspace ${workspace.id} moved to another project.`);
-      }
-      const egress = await ensureSystemFirewall(db, cloud.projectId, deps);
-      const firewalls = [
-        await ensureDefaultFirewall(db, workspace.id, cloud),
-        await ensureWebFirewall(db, workspace.id, cloud),
-      ];
-      // The row moves before the labels go on, in one transaction. So the mirror sync never
-      // adopts the labelled server as a second row, and a failed label call changes nothing.
-      const labelled = await db.transaction(async (tx) => {
-        const row = await relinkResource(tx, {
-          id: own.id,
-          workspaceId: workspace.id,
-          kind: "server",
-          projectId: cloud.projectId,
-          data: server,
-        });
-        const appServer = await (
-          await apps()
-        ).markAppServerLinked(tx, {
-          workspaceId: workspace.id,
-          serverResourceId: own.id,
-        });
-        if (!row || !appServer) throw SERVER_NOT_FOUND();
-        return callHetzner("Dokkr could not label the cloud server.", () =>
-          cloud.provider.updateServer(server.id, {
-            name: cloud.toHetznerName(own.name),
-            labels: { ...server.labels, ...cloud.labels },
-          }),
-        );
-      });
-      await updateResourceData(db, {
-        id: own.id,
-        kind: "server",
-        data: labelled,
-      });
-
-      const { openUsage } = await billing();
-      const refs = serverUsageRefs(cloud.projectId, labelled);
-      for (const line of resolved.quote.lines) {
-        const resourceRef = refForQuoteLine(refs, line.kind);
-        if (!resourceRef) continue;
-        await openUsage(db, { workspaceId: workspace.id, resourceRef, line });
-      }
-
-      try {
-        // One at a time: the cloud locks the server while it applies a firewall.
-        for (const firewallId of [
-          egress.firewallId,
-          ...firewalls.map((firewall) => Number(firewall.hetznerId)),
-        ]) {
-          await finishActions(
-            ctx,
-            {
-              projectId: cloud.projectId,
-              provider: cloud.provider,
-              clock: deps.clock,
-            },
-            await cloud.provider.applyFirewallToServers(firewallId, [
-              server.id,
-            ]),
-          );
-        }
-      } catch (error) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: `"${own.name}" is a Dokkr server now, but its firewalls are not all applied. Apply "${DEFAULT_FIREWALL_NAME}" and "${WEB_FIREWALL_NAME}" in Firewalls.`,
-          cause: error,
-        });
-      }
-
-      // The server is Dokkr's and bills now. A failed read below must not fail the change.
-      try {
-        const fresh = (await cloud.provider.getServer(server.id)) ?? labelled;
-        await updateResourceData(db, {
-          id: own.id,
-          kind: "server",
-          data: fresh,
-        });
-        for (const family of ["ipv4", "ipv6"] as const) {
-          const ipId = primaryIpIdOf(fresh, family);
-          if (ipId === null) continue;
-          const ip = await cloud.provider.getPrimaryIp(ipId);
-          if (!ip) continue;
-          await recordResource(db, {
-            workspaceId: workspace.id,
-            projectId: cloud.projectId,
-            kind: "primary_ip",
-            data: ip,
-          });
-        }
-        await refreshServerLinks(db, cloud.provider, {
-          workspaceId: workspace.id,
-          projectId: cloud.projectId,
-          servers: [fresh],
-        });
-      } catch (error) {
-        console.error(
-          `Server ${own.id} is adopted. The mirror sync records its IPs and links later.`,
-          error,
-        );
-      }
-      return {
-        id: own.id,
-        name: own.name,
-        cloudServer: server.name,
-        hetznerName: labelled.name,
-        ipv4: server.ipv4,
-      };
-    },
-  });
-
   return {
     create,
     power,
@@ -1441,8 +1124,6 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
     enableBackups,
     disableBackups,
     remove,
-    addOwn,
-    adopt,
   };
 }
 

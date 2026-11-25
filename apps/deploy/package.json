@@ -32,8 +32,7 @@
     "secrets:reencrypt": "dotenv -o -- tsx scripts/ops/reencrypt-secrets.ts",
     "owner:set": "dotenv -o -- tsx scripts/ops/set-owner.ts",
     "vulnerabilities:scan": "dotenv -- tsx scripts/ops/scan-vulnerabilities.ts",
-    "hetzner:add-project": "dotenv -o -- tsx scripts/ops/add-hetzner-project.ts",
-    "server:adopt": "dotenv -o -- tsx scripts/ops/adopt-server.ts"
+    "hetzner:add-project": "dotenv -o -- tsx scripts/ops/add-hetzner-project.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",

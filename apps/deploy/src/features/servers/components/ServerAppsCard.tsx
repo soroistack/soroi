@@ -11,7 +11,6 @@ import {
 import { UsageBars } from "~/features/apps/components/UsageBars";
 import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
-import { InstallCommandPanel } from "~/features/servers/components/InstallCommandPanel";
 import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { useTRPC } from "~/platform/trpc-client";
@@ -69,9 +68,6 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
       }
       actions={data.appServer ? newApp : undefined}
     >
-      {data.appServer && data.agent.awaitingInstall ? (
-        <InstallCommandPanel serverId={server.id} />
-      ) : null}
       {advice.map((entry) => (
         <div
           key={entry.kind}

@@ -3,12 +3,9 @@ import type {
   ReplaceProjectTokenInput,
   UpdateProjectInput,
 } from "~/features/project-pool/project-pool";
-import type { HetznerProjectPurpose } from "~/features/project-pool/project-pool";
 import type { Db, DbOrTx } from "~/platform/db";
 import type { Secret } from "~/platform/encryption";
-import { TRPCError } from "@trpc/server";
 import { and, asc, count, eq, ne } from "drizzle-orm";
-import { OWN_SERVERS_PURPOSE } from "~/features/project-pool/project-pool";
 import { pickProjectForWorkspace } from "~/features/project-pool/server/project-placement";
 import { HetznerProject } from "~/features/project-pool/server/schema";
 import {
@@ -34,17 +31,11 @@ const projectColumns = {
   updatedAt: HetznerProject.updatedAt,
 };
 
-// The Hetzner projects. The own-servers project is left out: it has no cloud API.
 export async function listProjects(db: DbOrTx) {
-  const rows = await db
+  const projects = await db
     .select(projectColumns)
     .from(HetznerProject)
-    .where(ne(HetznerProject.purpose, OWN_SERVERS_PURPOSE))
     .orderBy(asc(HetznerProject.name));
-  const projects = rows.map((row) => ({
-    ...row,
-    purpose: row.purpose as HetznerProjectPurpose,
-  }));
   const counts = await countWorkspacesPerProject(
     db,
     projects.map((project) => project.id),
@@ -72,7 +63,6 @@ export async function countProjects(db: DbOrTx) {
       total: count(),
     })
     .from(HetznerProject)
-    .where(ne(HetznerProject.purpose, OWN_SERVERS_PURPOSE))
     .groupBy(HetznerProject.acceptsWorkspaces);
   return {
     total: rows.reduce((sum, row) => sum + row.total, 0),
@@ -140,48 +130,11 @@ export async function getProjectToken(
   projectId: string,
 ): Promise<Secret> {
   const [row] = await db
-    .select({
-      encryptedToken: HetznerProject.encryptedToken,
-      purpose: HetznerProject.purpose,
-    })
+    .select({ encryptedToken: HetznerProject.encryptedToken })
     .from(HetznerProject)
     .where(eq(HetznerProject.id, projectId));
   if (!row) throw new Error(`Hetzner project ${projectId} does not exist.`);
-  // Every cloud API call for an own server ends here.
-  if (row.purpose === OWN_SERVERS_PURPOSE) throw ownServerHasNoCloudApi();
   return secrets.decrypt(row.encryptedToken);
-}
-
-export function ownServerHasNoCloudApi() {
-  return new TRPCError({
-    code: "PRECONDITION_FAILED",
-    message:
-      "Dokkr does not control this server's hardware. Use your provider's console for that.",
-  });
-}
-
-// The project row that holds own servers. Made on first use.
-export async function ownServersProjectId(db: DbOrTx) {
-  await db
-    .insert(HetznerProject)
-    .values({
-      name: OWN_SERVERS_PURPOSE,
-      purpose: OWN_SERVERS_PURPOSE,
-      encryptedToken: "",
-      maxWorkspaces: 0,
-      acceptsWorkspaces: false,
-    })
-    .onConflictDoNothing({ target: HetznerProject.name });
-  const [row] = await db
-    .select({ id: HetznerProject.id, purpose: HetznerProject.purpose })
-    .from(HetznerProject)
-    .where(eq(HetznerProject.name, OWN_SERVERS_PURPOSE));
-  if (row?.purpose !== OWN_SERVERS_PURPOSE) {
-    throw new Error(
-      `A Hetzner project is named "${OWN_SERVERS_PURPOSE}". Rename it to add own servers.`,
-    );
-  }
-  return row.id;
 }
 
 // Places a workspace in the least-loaded "workspaces" project with free slots.
