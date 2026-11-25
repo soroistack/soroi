@@ -26,10 +26,17 @@ export function repoPath(dir: string, relative: string) {
 }
 
 // Builds run in a BuildKit container with fixed limits, so a build cannot starve the live apps.
-// The builder takes up to three quarters of the server's memory and all but half a core.
+// The builder takes half of the server's memory (at least 1 GB) and all but half a core.
+// A build that needs more fails with out of memory, and the apps keep the other half.
 // Its CPU shares are a quarter of the Docker default: when apps need the CPU, they win 4 to 1.
 // An idle server still gives the build all its cores.
 export const BUILDER_CPU_SHARES = 256;
+export const BUILDER_MIN_MEMORY_MB = 1024;
+
+// Fixed at creation: buildx keeps the limit in its container, so it cannot follow app limits.
+export function builderMemoryMb(memoryBytes: number) {
+  return Math.max(BUILDER_MIN_MEMORY_MB, Math.floor(memoryBytes / 2 / 2 ** 20));
+}
 
 export async function ensureBuilder(
   ctx: Pick<HostContext, "run" | "resources">,
@@ -41,7 +48,7 @@ export async function ensureBuilder(
     await ctx.run("docker", ["buildx", "rm", "--force", name]);
   }
   const { memoryBytes, cpus } = ctx.resources();
-  const memoryMb = Math.max(512, Math.floor((memoryBytes * 0.75) / 2 ** 20));
+  const memoryMb = builderMemoryMb(memoryBytes);
   const cpuQuota = Math.max(50_000, Math.floor((cpus - 0.5) * 100_000));
   await runChecked(ctx.run, "docker", [
     "buildx",
