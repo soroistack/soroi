@@ -1,3 +1,4 @@
+import type { CardFix } from "~/features/patching/patching";
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { useRef } from "react";
 import { useReducedMotion, useScroll, useTransform } from "motion/react";
@@ -6,12 +7,13 @@ import { DeckProgress } from "~/features/vulnerabilities/components/DeckProgress
 
 interface PatchDeckProps {
   patches: PatchView[];
+  fixes: Record<string, CardFix>;
   onOpen: (id: string) => void;
 }
 
 // A stack of cards, one per patch. Each screen of scrolling flings the top card away and the next one
 // rises to the front. The section is one screen tall per card; the stack sticks below the top bar.
-export function PatchDeck({ patches, onOpen }: PatchDeckProps) {
+export function PatchDeck({ patches, fixes, onOpen }: PatchDeckProps) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -26,13 +28,14 @@ export function PatchDeck({ patches, onOpen }: PatchDeckProps) {
 
   if (reduce)
     return (
-      <div className="flex flex-col gap-4">
+      <div className="isolate flex flex-col gap-4">
         {patches.map((patch, index) => (
           <DeckCard
             key={patch.id}
             patch={patch}
             index={index}
             position={null}
+            fix={fixes[patch.id]}
             onOpen={onOpen}
           />
         ))}
@@ -53,6 +56,7 @@ export function PatchDeck({ patches, onOpen }: PatchDeckProps) {
             patch={patch}
             index={index}
             position={position}
+            fix={fixes[patch.id]}
             onOpen={onOpen}
           />
         ))}

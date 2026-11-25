@@ -2,6 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
+import { PatchActivityNote } from "~/features/patching/components/PatchActivityNote";
+import { ReadyPatches } from "~/features/patching/components/ReadyPatches";
 import { PatchDeck } from "~/features/vulnerabilities/components/PatchDeck";
 import { PatchPanel } from "~/features/vulnerabilities/components/PatchPanel";
 import { useTRPC } from "~/platform/trpc-client";
@@ -19,6 +21,9 @@ export function VulnerabilitiesPage({
 }: VulnerabilitiesPageProps) {
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.vulnerabilities.page.queryOptions());
+  const { data: fixes } = useSuspenseQuery(
+    trpc.patching.cardFixes.queryOptions(),
+  );
   const now = useNow();
   const exploited = data.patches.filter((p) => p.tone !== "critical").length;
   const open = data.patches.find((p) => p.id === openId);
@@ -44,8 +49,14 @@ export function VulnerabilitiesPage({
             : "Feeds not read yet"
         }
       />
+      <PatchActivityNote readyHref={false} />
+      <ReadyPatches />
       {data.patches.length ? (
-        <PatchDeck patches={data.patches} onOpen={(id) => onOpen(id)} />
+        <PatchDeck
+          patches={data.patches}
+          fixes={fixes}
+          onOpen={(id) => onOpen(id)}
+        />
       ) : (
         <EmptyState
           icon={ShieldCheck}
@@ -57,7 +68,11 @@ export function VulnerabilitiesPage({
           }
         />
       )}
-      <PatchPanel patch={open} onClose={() => onOpen(undefined)} />
+      <PatchPanel
+        patch={open}
+        fixes={fixes}
+        onClose={() => onOpen(undefined)}
+      />
     </>
   );
 }

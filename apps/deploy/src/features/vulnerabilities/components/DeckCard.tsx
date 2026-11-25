@@ -1,6 +1,8 @@
 import type { MotionValue } from "motion/react";
+import type { CardFix } from "~/features/patching/patching";
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { motion, useMotionValue, useTransform } from "motion/react";
+import { CardFixLine } from "~/features/patching/components/CardFixLine";
 import {
   formatDay,
   toneLabel,
@@ -13,6 +15,8 @@ interface DeckCardProps {
   index: number;
   // The deck's scroll position in cards. Null shows a still card (reduced motion).
   position: MotionValue<number> | null;
+  // What it means for the workspace's servers and apps.
+  fix: CardFix | undefined;
   onOpen: (id: string) => void;
 }
 
@@ -110,7 +114,13 @@ function useDeckMotion(position: MotionValue<number> | null, index: number) {
   };
 }
 
-export function DeckCard({ patch, index, position, onOpen }: DeckCardProps) {
+export function DeckCard({
+  patch,
+  index,
+  position,
+  fix,
+  onOpen,
+}: DeckCardProps) {
   const m = useDeckMotion(position, index);
   const tone = TONE[patch.tone];
   const date = (label: string, value: string | undefined, fallback: string) => (
@@ -168,6 +178,7 @@ export function DeckCard({ patch, index, position, onOpen }: DeckCardProps) {
       <span className="text-fg max-w-[34ch] text-lg leading-snug font-medium sm:text-xl">
         {patch.title}
       </span>
+      {fix ? <CardFixLine fix={fix} /> : null}
       <span className="border-line mt-auto grid grid-cols-2 gap-x-8 gap-y-3 border-t pt-4 sm:grid-cols-3 sm:justify-start">
         {date("Reported", patch.reportedAt, "Not stated")}
         {date("Made public", patch.publishedAt, "Not stated")}

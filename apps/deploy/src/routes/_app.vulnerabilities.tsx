@@ -9,9 +9,17 @@ export const Route = createFileRoute("/_app/vulnerabilities")({
   }),
   head: () => ({ meta: [{ title: "Vulnerabilities · Dokkr" }] }),
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(
-      context.trpc.vulnerabilities.page.queryOptions(),
-    );
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.vulnerabilities.page.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.patching.cardFixes.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.patching.overview.queryOptions(),
+      ),
+    ]);
   },
   component: RouteComponent,
 });

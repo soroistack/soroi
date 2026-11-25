@@ -1,3 +1,4 @@
+import type { CardFix } from "~/features/patching/patching";
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
@@ -7,11 +8,12 @@ import { IconButton } from "~/ui/IconButton";
 
 interface PatchPanelProps {
   patch: PatchView | undefined;
+  fixes: Record<string, CardFix>;
   onClose: () => void;
 }
 
 // A panel that slides in from the right (a sheet from the bottom on phones). The page under it stays put.
-export function PatchPanel({ patch, onClose }: PatchPanelProps) {
+export function PatchPanel({ patch, fixes, onClose }: PatchPanelProps) {
   // Keep the last patch while the panel slides out, so its content does not vanish mid-animation.
   // Setting state during render is React's way to derive state from a changed prop.
   const [shown, setShown] = useState(patch);
@@ -29,7 +31,7 @@ export function PatchPanel({ patch, onClose }: PatchPanelProps) {
             onClick={onClose}
             className="float-right -mt-1 -mr-2"
           />
-          {shown ? <PatchDetails patch={shown} /> : null}
+          {shown ? <PatchDetails patch={shown} fix={fixes[shown.id]} /> : null}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

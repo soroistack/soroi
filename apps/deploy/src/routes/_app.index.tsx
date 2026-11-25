@@ -4,6 +4,7 @@ import { orbitSelectionSchema } from "~/features/home/components/orbit-selection
 import { RecentDeploys } from "~/features/home/components/RecentDeploys";
 import { LandingPage } from "~/features/landing/components/LandingPage";
 import { landingHead } from "~/features/landing/landing-head";
+import { PatchActivityNote } from "~/features/patching/components/PatchActivityNote";
 import { StockWaitList } from "~/features/servers/components/StockWaitList";
 
 export const Route = createFileRoute("/_app/")({
@@ -19,6 +20,9 @@ export const Route = createFileRoute("/_app/")({
       ),
       context.queryClient.ensureQueryData(
         context.trpc.servers.stockWaits.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.patching.overview.queryOptions(),
       ),
     ]);
     return { landing: false };
@@ -36,6 +40,7 @@ function RouteComponent() {
       <HomeHero selection={{ focus, app }} />
       <StockWaitList />
       <RecentDeploys />
+      <PatchActivityNote />
     </main>
   );
 }
