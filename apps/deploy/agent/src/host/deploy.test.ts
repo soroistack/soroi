@@ -282,6 +282,28 @@ describe("deployApp from git", () => {
     expect(lines.at(-1)).toMatch(/^Failed: /);
     expect(lines.join("\n")).not.toContain(ENV.SESSION_SECRET);
     expect(host.removed).toContain("/var/lib/orbit-agent/builds/b-1");
+    expect(host.lines().at(-1)).toBe(`docker image rm ${TAG}`);
+  });
+
+  it("keeps the image and its start command when a container still uses it", async () => {
+    const host = dockerHost({
+      fail: (call) =>
+        (call.args[0] === "buildx" && call.args[1] === "build") ||
+        (call.args[0] === "image" && call.args[1] === "rm"),
+      files: {
+        [HOST_STATE_PATH]: JSON.stringify({
+          ...OLD_STATE,
+          startCommands: { [TAG]: "node server.js" },
+        }),
+      },
+    });
+    await expect(deployApp(host.runtime, deployCommand())).rejects.toThrow(
+      /docker buildx exited with 1/,
+    );
+    expect(host.lines().at(-1)).toBe(`docker image rm ${TAG}`);
+    expect(state(host.files).startCommands).toEqual({
+      [TAG]: "node server.js",
+    });
   });
 
   it("stops the deploy when the release command fails", async () => {
@@ -298,6 +320,7 @@ describe("deployApp from git", () => {
       /release command exited with 1.*previous version stays live/,
     );
     expect(host.lines()).toContain(`docker rm --force ${NEW}-release`);
+    expect(host.lines().at(-1)).toBe(`docker image rm ${TAG}`);
     expect(
       host.lines().some((line) => line.startsWith("docker run --detach")),
     ).toBe(false);
@@ -313,7 +336,10 @@ describe("deployApp from git", () => {
     expect(host.healthUrls).toHaveLength(30);
     expect(host.lines().some((line) => line.startsWith("caddy"))).toBe(false);
     expect(host.lines()).toContain(`docker logs --tail 50 ${NEW}`);
-    expect(host.lines().at(-1)).toBe(`docker rm --force ${NEW}`);
+    expect(host.lines().slice(-2)).toEqual([
+      `docker rm --force ${NEW}`,
+      `docker image rm ${TAG}`,
+    ]);
     expect(host.lines()).not.toContain(`docker stop --time 30 ${OLD}`);
     expect(state(host.files)).toEqual(OLD_STATE);
   });
@@ -331,7 +357,10 @@ describe("deployApp from git", () => {
     expect(host.files.get(CADDY_LAST_GOOD_PATH)).toContain(
       '"dial": "172.18.0.3:3000"',
     );
-    expect(host.lines().at(-1)).toBe(`docker rm --force ${NEW}`);
+    expect(host.lines().slice(-2)).toEqual([
+      `docker rm --force ${NEW}`,
+      `docker image rm ${TAG}`,
+    ]);
     expect(host.lines()).not.toContain(`docker stop --time 30 ${OLD}`);
   });
 

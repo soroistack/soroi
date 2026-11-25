@@ -177,6 +177,14 @@ async function rememberStartCommand(
   });
 }
 
+// A failed deploy's image never went live, so nothing rolls back to it. Left behind, it
+// would count as one of the newest images a prune keeps. Docker refuses to remove an image
+// a container still uses, so a retried deploy that is already live keeps its image.
+async function discardImage(runtime: HostRuntime, image: string) {
+  const removed = await runtime.ctx.run("docker", ["image", "rm", image]);
+  if (removed.code === 0) await rememberStartCommand(runtime, image, undefined);
+}
+
 // Wraps a deploy in its log stream. Every error message is scrubbed before it leaves.
 async function withDeploymentLog<T>(
   runtime: HostRuntime,
@@ -212,6 +220,7 @@ export async function deployApp(
   );
   const tag = imageTag(app.slug, command.deploymentId);
   let workDir: string | null = null;
+  let tagMayExist = false;
   return withDeploymentLog(
     runtime,
     { deploymentId: command.deploymentId, scrub },
@@ -232,6 +241,7 @@ export async function deployApp(
             dir,
             onLine: log.stream("build"),
           });
+          tagMayExist = true;
           const kind = await buildImage(ctx, {
             dir,
             workDir,
@@ -249,6 +259,7 @@ export async function deployApp(
           log.line("build", `Built ${tag} with ${kind}`);
           digest = await imageId(runtime, tag);
         } else {
+          tagMayExist = true;
           digest = await pullImage(ctx, {
             source,
             tag,
@@ -297,6 +308,11 @@ export async function deployApp(
           buildKind,
           runtimes,
         };
+      } catch (error) {
+        if (tagMayExist) {
+          await discardImage(runtime, tag).catch(() => undefined);
+        }
+        throw error;
       } finally {
         if (workDir) await ctx.files.remove(workDir);
       }

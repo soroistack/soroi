@@ -11,6 +11,10 @@ import { applyCaddyConfig, checkRoutes } from "./caddy";
 import { appContainers, containerAddress } from "./containers";
 import { readHostState, writeHostState } from "./host-state";
 
+// The age filter never removes cache younger than 72 h, so a day of big builds could fill
+// the disk. The size cap then drops the least recently used cache.
+export const BUILD_CACHE_MAX_SPACE = "3gb";
+
 // Changes the state under the lock and loads Caddy before saving, so the saved state always
 // matches the config Caddy runs.
 async function changeState(
@@ -208,6 +212,15 @@ export async function pruneImages(runtime: HostRuntime, keep: number) {
     "--force",
     "--filter",
     "until=72h",
+  ]);
+  await ctx.run("docker", [
+    "buildx",
+    "prune",
+    "--builder",
+    BUILDER_NAME,
+    "--force",
+    "--max-used-space",
+    BUILD_CACHE_MAX_SPACE,
   ]);
   return remove;
 }

@@ -272,7 +272,12 @@ async function settleDeploy(
   const outcome = await finishDeployment(db, result, { box: loaded.box, now });
   if (!outcome) return;
   const appServerId = outcome.app.appServerId;
-  if (appServerId && outcome.changed.some((row) => row.status === "live")) {
+  // A failed build leaves dangling layers and build cache. The agent drops the failed image
+  // itself, so the prune never counts it among the images it keeps.
+  const finished = outcome.changed.some(
+    (row) => row.status === "live" || row.status === "failed",
+  );
+  if (appServerId && finished) {
     await queueImagePrune(db, appServerId, loaded);
   }
   await reportDeployments(db, outcome.app, outcome.changed, loaded);

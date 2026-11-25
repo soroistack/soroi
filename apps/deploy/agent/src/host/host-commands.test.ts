@@ -179,6 +179,7 @@ describe("pruneImages", () => {
       "docker image rm orbit/web:a",
       "docker image prune --force",
       "docker buildx prune --builder orbit-builder-v3 --force --filter until=72h",
+      "docker buildx prune --builder orbit-builder-v3 --force --max-used-space 3gb",
     ]);
     expect(parseDockerTime("2026-10-29 12:00:00 +0200 EET")).toBe(
       Date.parse("2026-10-29T10:00:00Z"),

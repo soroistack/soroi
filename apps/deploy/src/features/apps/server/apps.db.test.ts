@@ -874,7 +874,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
   });
 
-  it("queues one image prune per server after a deploy goes live, and none after a failed one", async () => {
+  it("queues one image prune per server after a deploy goes live or fails", async () => {
     const { db, drizzle } = t.get();
     const { member, server, profile, agentToken } = await appServerMember();
     const { AgentCommand } = mods();
@@ -916,16 +916,14 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       .where(drizzle.eq(AgentCommand.type, "pruneImages"));
     await run(member, "app.deploy", { appId });
     await deployOnce(false, "3");
-    expect(await prunes()).toEqual([
-      expect.objectContaining({ status: "done" }),
-    ]);
-
-    await run(member, "app.deploy", { appId });
-    await deployOnce(true, "4");
     expect((await prunes()).map((row) => row.status).sort()).toEqual([
       "done",
       "pending",
     ]);
+
+    await run(member, "app.deploy", { appId });
+    await deployOnce(true, "4");
+    expect(await prunes()).toHaveLength(2);
   });
 
   it("stores env vars encrypted, returns only their names, and keeps values out of plans and audit", async () => {

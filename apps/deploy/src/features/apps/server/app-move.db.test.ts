@@ -433,7 +433,7 @@ describe.skipIf(!databaseUrl)(
       return envelopes.map((envelope) => envelope.command.type);
     }
 
-    // A live deploy also queues an image prune for its server.
+    // A live or failed deploy also queues an image prune for its server.
     function withoutPrunes(envelopes: Envelope[]) {
       return envelopes.filter(
         (envelope) => envelope.command.type !== "pruneImages",
@@ -789,7 +789,7 @@ describe.skipIf(!databaseUrl)(
       expect(app2.appServerId).toBe(source.profile.id);
       expect(app2.currentDeploymentId).toBe(live);
       expect(await envOf(app.id)).toEqual(before);
-      expect(types(await answer(target.agentToken))).toEqual([
+      expect(types(withoutPrunes(await answer(target.agentToken)))).toEqual([
         "removeApp",
         "removeAppData",
         "dropAppDatabase",
