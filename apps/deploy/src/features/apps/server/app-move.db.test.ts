@@ -433,6 +433,13 @@ describe.skipIf(!databaseUrl)(
       return envelopes.map((envelope) => envelope.command.type);
     }
 
+    // A live deploy also queues an image prune for its server.
+    function withoutPrunes(envelopes: Envelope[]) {
+      return envelopes.filter(
+        (envelope) => envelope.command.type !== "pruneImages",
+      );
+    }
+
     async function moveOf(appId: string) {
       const { db, drizzle } = t.get();
       const { AppMove } = mods().appsSchema;
@@ -643,7 +650,7 @@ describe.skipIf(!databaseUrl)(
 
       expect((await moveOf(app.id)).phase).toBe("switch");
       const targetRoutes = await claim(target.agentToken);
-      expect(targetRoutes.map((row) => row.command)).toEqual([
+      expect(withoutPrunes(targetRoutes).map((row) => row.command)).toEqual([
         {
           type: "applyRoutes",
           routes: [{ domain, appSlug: "shop", port: 3000 }],
@@ -903,7 +910,7 @@ describe.skipIf(!databaseUrl)(
         { box, now: new Date() },
       );
       expect(held.deployment?.status).toBe("queued");
-      expect(types(await claim(source.agentToken))).toEqual([]);
+      expect(types(withoutPrunes(await claim(source.agentToken)))).toEqual([]);
     });
   },
 );
