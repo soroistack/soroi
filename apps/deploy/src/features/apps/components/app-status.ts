@@ -6,6 +6,7 @@ import type {
   GitProvider,
 } from "~/features/apps/apps";
 import type { ResourceStatus, StatusTone } from "~/ui/resource-status";
+import { formatBytes } from "~/features/servers/format-metrics";
 
 export const APP_STATUS_VIEW: Record<
   AppStatus,
@@ -153,6 +154,20 @@ export function usageBars(
         ? clampPercent((live.memoryBytes / live.memoryLimitBytes) * 100)
         : 0,
   };
+}
+
+// The app's share of the server disk. Null until the agent has measured it.
+export function appDiskLine(
+  live: { imageBytes?: number | null; dataBytes?: number | null } | null,
+) {
+  const image = live?.imageBytes ?? null;
+  const data = live?.dataBytes ?? null;
+  if (image === null && data === null) return null;
+  const parts = [
+    image === null ? null : `image ${formatBytes(image)}`,
+    data === null ? null : `data ${formatBytes(data)}`,
+  ].filter((part) => part !== null);
+  return `Disk ${formatBytes((image ?? 0) + (data ?? 0))} · ${parts.join(", ")}`;
 }
 
 export function clampPercent(value: number) {

@@ -13,6 +13,7 @@ import {
   liveUrls,
   serverFitHint,
   usageBars,
+  appDiskLine,
 } from "~/features/apps/components/app-status";
 import {
   appendChunk,
@@ -174,6 +175,14 @@ describe("status wording", () => {
       ["https://shop.example.com", true],
       ["https://new.example.com", false],
     ]);
+    expect(appDiskLine(null)).toBeNull();
+    expect(appDiskLine({ imageBytes: null, dataBytes: null })).toBeNull();
+    expect(
+      appDiskLine({ imageBytes: 1_100_000_000, dataBytes: 120_000_000 }),
+    ).toBe("Disk 1.2 GB · image 1.1 GB, data 120 MB");
+    expect(appDiskLine({ imageBytes: 352_000_000 })).toBe(
+      "Disk 352 MB · image 352 MB",
+    );
     expect(usageBars(null)).toBeNull();
     expect(
       usageBars({ cpuPercent: 140, memoryBytes: 256, memoryLimitBytes: 512 }),

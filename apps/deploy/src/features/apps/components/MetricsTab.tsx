@@ -100,6 +100,22 @@ export function MetricsTab({ app }: { app: AppDetailData }) {
             </dd>
           </div>
           <div className="flex justify-between gap-4">
+            <dt className="text-fg-subtle">Image on disk</dt>
+            <dd className="text-fg font-mono tabular-nums">
+              {app.live?.imageBytes != null
+                ? formatBytes(app.live.imageBytes)
+                : "—"}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-fg-subtle">Persistent data</dt>
+            <dd className="text-fg font-mono tabular-nums">
+              {app.live?.dataBytes != null
+                ? formatBytes(app.live.dataBytes)
+                : "—"}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
             <dt className="text-fg-subtle">Restarts</dt>
             <dd className="text-fg font-mono tabular-nums">
               {app.live?.restarts ?? "—"}

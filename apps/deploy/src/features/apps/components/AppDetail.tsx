@@ -2,10 +2,17 @@ import type { LogFilters } from "~/features/app-logs/app-logs";
 import type { AppTab } from "~/features/apps/components/app-tabs";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, GitBranch, Server } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  GitBranch,
+  HardDrive,
+  Server,
+} from "lucide-react";
 import { AppDatabaseTab } from "~/features/app-databases/components/AppDatabaseTab";
 import { LogsTab } from "~/features/app-logs/components/LogsTab";
 import {
+  appDiskLine,
   APP_STATUS_VIEW,
   appStateLabel,
   isDeploymentActive,
@@ -51,6 +58,7 @@ export function AppDetail({
     trpc.apps.get.queryOptions({ id: appId }),
   );
   const urls = liveUrls(app.domains);
+  const disk = appDiskLine(app.live);
   const deploying = app.lastDeployment
     ? isDeploymentActive(app.lastDeployment.status)
     : false;
@@ -85,6 +93,12 @@ export function AppDetail({
                   <Server aria-hidden className="size-3.5" />
                   {app.server.name}
                 </Link>
+              ) : null}
+              {disk ? (
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
+                  <HardDrive aria-hidden className="size-3.5" />
+                  {disk}
+                </span>
               ) : null}
               {app.repo ? (
                 <a
