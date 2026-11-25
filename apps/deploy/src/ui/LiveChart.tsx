@@ -1,11 +1,12 @@
 import type { ChartMarker } from "~/ui/chart-marker-layout";
 import { useId } from "react";
-import { motion } from "motion/react";
 import { layoutChartMarkers } from "~/ui/chart-marker-layout";
+import { MARKER_TONES } from "~/ui/chart-marker-tones";
+import { ChartMarkerLabel } from "~/ui/ChartMarkerLabel";
+import { ChartSlide } from "~/ui/ChartSlide";
 import { cn } from "~/ui/class-names";
 import { NumberTicker } from "~/ui/NumberTicker";
 import { Skeleton } from "~/ui/Skeleton";
-import { Tooltip } from "~/ui/Tooltip";
 
 const TONE_COLORS = {
   ion: "var(--color-ion)",
@@ -34,11 +35,6 @@ interface LiveChartProps {
   markers?: readonly ChartMarker[];
   className?: string;
 }
-
-const MARKER_TONES = {
-  neutral: { line: "bg-fg-subtle/60", label: "text-fg-muted" },
-  danger: { line: "bg-danger/70", label: "text-danger" },
-} as const;
 
 export function LiveChart({
   points,
@@ -102,6 +98,21 @@ export function LiveChart({
           ) : null}
         </span>
       </figcaption>
+      {groups.length > 0 && visible.length >= 2 ? (
+        // Deploy labels sit in their own lane above the plot, so they never cover the data.
+        <div className="relative -mb-3 h-5 overflow-hidden">
+          <ChartSlide
+            stamp={latest?.t}
+            span={span}
+            window={window}
+            intervalMs={intervalMs}
+          >
+            {groups.map((group) => (
+              <ChartMarkerLabel key={group.id} group={group} span={span} />
+            ))}
+          </ChartSlide>
+        </div>
+      ) : null}
       <div className="rounded-control border-line bg-raised/25 relative h-28 overflow-hidden border">
         <svg
           aria-hidden
@@ -124,13 +135,11 @@ export function LiveChart({
         {visible.length < 2 ? (
           <Skeleton className="absolute inset-3" />
         ) : (
-          <motion.div
-            key={latest?.t}
-            className="absolute inset-y-0 left-0"
-            style={{ width: `${(span / window) * 100}%` }}
-            initial={{ x: "0%" }}
-            animate={{ x: `-${100 / span}%` }}
-            transition={{ duration: intervalMs / 1000, ease: "linear" }}
+          <ChartSlide
+            stamp={latest?.t}
+            span={span}
+            window={window}
+            intervalMs={intervalMs}
           >
             <svg
               role="img"
@@ -155,69 +164,17 @@ export function LiveChart({
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
-            {groups.map((group) => {
-              const tones = MARKER_TONES[group.tone];
-              const left =
-                group.side === "right" ? group.x : group.x - group.room;
-              const list = (
-                <ul className="flex flex-col gap-0.5">
-                  {group.markers.map((marker) => (
-                    <li
-                      key={marker.id}
-                      className={cn(
-                        "font-mono",
-                        marker.tone === "danger" && "text-danger",
-                      )}
-                    >
-                      {marker.label}
-                    </li>
-                  ))}
-                </ul>
-              );
-              const name = group.markers
-                .map((marker) => marker.label)
-                .join(", ");
-              return (
-                <div
-                  key={group.id}
-                  className="pointer-events-none absolute inset-y-0"
-                  style={{
-                    left: `${(left / span) * 100}%`,
-                    width: `${(group.room / span) * 100}%`,
-                  }}
-                >
-                  <span
-                    className={cn(
-                      "absolute inset-y-0 w-px",
-                      group.side === "right" ? "left-0" : "right-0",
-                      tones.line,
-                    )}
-                  />
-                  <Tooltip content={list}>
-                    <button
-                      type="button"
-                      aria-label={name}
-                      className={cn(
-                        "rounded-chip focus-visible:outline-ion pointer-events-auto absolute cursor-default outline-none focus-visible:outline-2 focus-visible:-outline-offset-2",
-                        group.side === "right" ? "left-0" : "right-0",
-                        group.text === null
-                          ? cn(
-                              "inset-y-0 w-3",
-                              group.side === "right"
-                                ? "-translate-x-1/2"
-                                : "translate-x-1/2",
-                            )
-                          : "top-6 max-w-full truncate px-1 font-mono text-xs whitespace-nowrap",
-                        tones.label,
-                      )}
-                    >
-                      {group.text}
-                    </button>
-                  </Tooltip>
-                </div>
-              );
-            })}
-          </motion.div>
+            {groups.map((group) => (
+              <span
+                key={group.id}
+                className={cn(
+                  "pointer-events-none absolute inset-y-0 w-px",
+                  MARKER_TONES[group.tone].line,
+                )}
+                style={{ left: `${(group.x / span) * 100}%` }}
+              />
+            ))}
+          </ChartSlide>
         )}
         <span className="text-fg-subtle pointer-events-none absolute top-1.5 left-2 font-mono text-[0.6875rem]">
           {format(high)}
