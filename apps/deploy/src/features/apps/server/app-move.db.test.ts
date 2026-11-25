@@ -509,17 +509,13 @@ describe.skipIf(!databaseUrl)(
       expect(effects).toContain(
         `from server "${source.server.name}" (${source.server.data.ipv4}) to server "${target.server.name}" (${target.server.data.ipv4})`,
       );
-      expect(effects).toMatch(/Start a shared Postgres on/);
-      expect(effects).toMatch(/It is down from here until it runs on/);
-      expect(effects).toMatch(/Copy database "shop"/);
-      expect(effects).toMatch(/Copy the persistent folder \/app\/data/);
-      expect(effects).toContain(`Pull ghcr.io/acme/shop:1 on`);
+      expect(effects).toMatch(/It is down for a few minutes, until it runs on/);
+      expect(effects).toMatch(/Copy database "shop" and the folder \/app\/data/);
+      expect(effects).toMatch(/new password in DATABASE_URL/);
       expect(effects).toContain(
-        `${domain} uses your own DNS: change its A record from ${source.server.data.ipv4} to ${target.server.data.ipv4}`,
+        `${domain} uses your own DNS: point its A record at ${target.server.data.ipv4}`,
       );
-      expect(effects).toMatch(
-        /Remove the shared Postgres on .*no other database/,
-      );
+      expect(effects).toMatch(/its shared Postgres, which nothing else uses/);
       expect(effects).not.toMatch(/Hetzner/i);
 
       await run(member, "app.move", {
@@ -824,7 +820,7 @@ describe.skipIf(!databaseUrl)(
       const effects = planned.effects.join("\n");
       expect(effects).toMatch(/keeps running on .* until .* serves it/);
       expect(effects).toContain(
-        `Point the DNS records Dokkr made for ${domain} at the new server: ${target.server.data.ipv4}`,
+        `Dokkr points ${domain} at "${target.server.name}"`,
       );
       expect(effects).not.toMatch(/Stop the app/);
 

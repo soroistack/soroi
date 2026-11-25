@@ -87,7 +87,11 @@ export function MoveAppCard({ app }: { app: AppDetailData }) {
           </Button>
         </div>
       )}
-      <PlanConfirmDialog change={change} confirmLabel="Move the app" />
+      <PlanConfirmDialog
+        change={change}
+        confirmLabel="Move the app"
+        size="md"
+      />
     </Card>
   );
 }

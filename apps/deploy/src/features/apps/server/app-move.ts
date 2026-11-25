@@ -30,7 +30,7 @@ import {
   movePhases,
   OPEN_MOVE_STATUSES,
 } from "~/features/apps/app-move";
-import { ACTIVE_DEPLOYMENT_STATUSES, shortSha } from "~/features/apps/apps";
+import { ACTIVE_DEPLOYMENT_STATUSES } from "~/features/apps/apps";
 import { requireAppServer } from "~/features/apps/server/app-servers";
 import { queueDeployment } from "~/features/apps/server/deployments";
 import { addressesOf } from "~/features/apps/server/domains";
@@ -298,76 +298,35 @@ type NewMove = Extract<
 
 function dnsLines(found: NewMove) {
   const target = addressesOf(found.target);
-  const source = addressesOf(found.source);
-  const lines: string[] = [];
-  for (const domain of found.domains) {
-    if (domain.dnsMode === "orbit" && domain.managedRecords.length > 0) {
-      lines.push(
-        `Point the DNS records Dokkr made for ${domain.domain} at the new server: ${[target.ipv4, target.ipv6].filter(Boolean).join(" and ")}`,
-      );
-    } else {
-      lines.push(
-        `${domain.domain} uses your own DNS: change its A record from ${source.ipv4 ?? "the old server"} to ${target.ipv4 ?? "the new server's IP"}${source.ipv6 && target.ipv6 ? `, and its AAAA record, if it has one, from ${source.ipv6} to ${target.ipv6}` : ""}. Until you do, visitors reach the old server, which no longer serves the app`,
-      );
-    }
-  }
-  return lines;
+  return found.domains.map((domain) =>
+    domain.dnsMode === "orbit" && domain.managedRecords.length > 0
+      ? `Dokkr points ${domain.domain} at "${found.target.name}"`
+      : `${domain.domain} uses your own DNS: point its A record at ${target.ipv4 ?? "the new server"}${target.ipv6 ? ` and its AAAA record at ${target.ipv6}` : ""}. Until then it does not work`,
+  );
 }
 
 function moveEffects(found: NewMove) {
-  const { app, source, target, database, own, live } = found;
-  const data = own !== null || app.dataPath !== null;
-  const from = `"${source.name}"${ipLine(source)}`;
-  const to = `"${target.name}"${ipLine(target)}`;
-  const deployLine = !live
+  const { app, source, target, own, live } = found;
+  const copied = [
+    own ? `database "${own.name}"` : null,
+    app.dataPath ? `the folder ${app.dataPath}` : null,
+  ].filter((part) => part !== null);
+  const uptime = !live
     ? "The app has no deploy yet, so nothing starts on the new server"
-    : live.kind === "git"
-      ? `Build commit ${shortSha(live.commitSha)} on ${to} and start it. It must pass its health check on ${app.healthCheckPath}`
-      : `Pull ${live.image} on ${to} and start it. It must pass its health check on ${app.healthCheckPath}`;
+    : copied.length > 0
+      ? `Stop the app. It is down for a few minutes, until it runs on "${target.name}"`
+      : `The app keeps running on "${source.name}" until "${target.name}" serves it`;
   return [
-    `Move app "${app.name}" from server ${from} to server ${to}`,
-    ...(database && own
+    `Move app "${app.name}" from server "${source.name}"${ipLine(source)} to server "${target.name}"${ipLine(target)}`,
+    uptime,
+    ...(copied.length > 0
       ? [
-          database.instance
-            ? `Use the shared Postgres ${database.instance.version} on "${target.name}"`
-            : `Start a shared Postgres on "${target.name}" with at most ${formatMb(database.postgresMb)} of memory`,
-          `Create database "${database.name}" and role "${database.name}" there with a new password. Dokkr updates DATABASE_URL and the PG* variables and shows the new password once on the app page`,
+          `Copy ${copied.join(" and ")}, encrypted${own ? `. The database gets a new password in DATABASE_URL` : ""}`,
         ]
       : []),
-    ...(data && live
-      ? [
-          `Stop the app on "${source.name}". It is down from here until it runs on "${target.name}"${live.kind === "git" ? ", including the build there" : ""}, usually a few minutes`,
-        ]
-      : data
-        ? []
-        : [
-            `The app keeps running on "${source.name}" until "${target.name}" serves it`,
-          ]),
-    ...(own
-      ? [
-          `Copy database "${own.name}": "${source.name}" dumps it, encrypts it and sends it through Dokkr; "${target.name}" restores it. Dokkr deletes the encrypted file after the move`,
-        ]
-      : []),
-    ...(app.dataPath
-      ? [
-          `Copy the persistent folder ${app.dataPath} the same way, encrypted through Dokkr`,
-        ]
-      : []),
-    deployLine,
-    ...(found.domains.length > 0
-      ? [
-          `Then serve ${found.domains.map((domain) => domain.domain).join(", ")} from "${target.name}" with automatic certificates, and stop serving ${found.domains.length === 1 ? "it" : "them"} on "${source.name}"`,
-          ...dnsLines(found),
-        ]
-      : []),
-    `Remove the app from "${source.name}": its container and images${app.dataPath ? ", its persistent folder" : ""}${own ? ` and database "${own.name}" with its role` : ""}`,
-    ...(found.sourceEmptyAfter
-      ? [
-          `Remove the shared Postgres on "${source.name}": no other database is on it. Its backups stay for their retention, then Dokkr deletes them`,
-        ]
-      : []),
-    `If anything fails before the domains move, Dokkr starts the app on "${source.name}" again and removes what it made on "${target.name}"`,
-    "A deploy that arrives during the move waits and is then replaced by the move's own deploy. Deploy again afterwards to get it",
+    ...dnsLines(found),
+    `Remove the app from "${source.name}"${found.sourceEmptyAfter ? `, and its shared Postgres, which nothing else uses` : ""}`,
+    `If the move fails, the app runs on "${source.name}" again`,
     "Free.",
   ];
 }
