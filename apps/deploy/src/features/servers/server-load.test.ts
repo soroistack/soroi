@@ -14,7 +14,11 @@ describe("server load", () => {
         },
         "running",
       ),
-    ).toEqual({ cpu: "12%", memory: "2.5 / 7.6 GB", disk: null });
+    ).toEqual({
+      cpu: { percent: 12.4, label: "12%" },
+      memory: { percent: (2.5 / 7.6) * 100, label: "2.5 / 7.6 GB" },
+      disk: null,
+    });
   });
 
   it("shows nothing without a report or while the server is not running", () => {
@@ -39,7 +43,7 @@ describe("server load", () => {
         { cpuPercent: 3, memoryUsedBytes: 0, memoryTotalBytes: 0 },
         "running",
       ),
-    ).toEqual({ cpu: "3%", memory: null, disk: null });
+    ).toEqual({ cpu: { percent: 3, label: "3%" }, memory: null, disk: null });
   });
 
   it("adds the disk with its warning level", () => {

@@ -10,7 +10,7 @@ interface AgentLoad {
   diskFreeBytes?: number | null;
 }
 
-// The Servers list's usage line, from the app server agent's last report.
+// The Servers list's usage bars, from the app server agent's last report.
 // Null for a server without the agent, before its first report, or while it is not running.
 export function serverLoad(
   agent: AgentLoad | null | undefined,
@@ -21,10 +21,16 @@ export function serverLoad(
     agent.memoryUsedBytes !== null &&
     agent.memoryTotalBytes !== null &&
     agent.memoryTotalBytes > 0
-      ? `${formatMemoryGb(agent.memoryUsedBytes)} / ${formatMemoryGb(agent.memoryTotalBytes)} GB`
+      ? {
+          percent: (agent.memoryUsedBytes / agent.memoryTotalBytes) * 100,
+          label: `${formatMemoryGb(agent.memoryUsedBytes)} / ${formatMemoryGb(agent.memoryTotalBytes)} GB`,
+        }
       : null;
   return {
-    cpu: `${Math.round(agent.cpuPercent)}%`,
+    cpu: {
+      percent: agent.cpuPercent,
+      label: `${Math.round(agent.cpuPercent)}%`,
+    },
     memory,
     disk: diskUsage(agent),
   };
