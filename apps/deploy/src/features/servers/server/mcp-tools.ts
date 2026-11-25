@@ -13,6 +13,28 @@ const serverId = z
   .uuid()
   .describe("The Dokkr ID of the server, from list_servers.");
 
+// The agent on app servers measures the root disk. Other servers report none.
+async function diskOf(
+  db: Parameters<typeof listServers>[0],
+  workspaceId: string,
+  serverIds: string[],
+) {
+  const { appServerDiskByResource } =
+    await import("~/features/apps/server/service");
+  const disks = await appServerDiskByResource(db, workspaceId, serverIds);
+  return (id: string) => {
+    const usage = disks.get(id);
+    return usage
+      ? {
+          usedBytes: usage.usedBytes,
+          totalBytes: usage.totalBytes,
+          freeBytes: usage.freeBytes,
+          percent: Math.round(usage.percent),
+        }
+      : null;
+  };
+}
+
 const NOT_FOUND = () =>
   new TRPCError({ code: "NOT_FOUND", message: "Server not found." });
 
@@ -20,11 +42,16 @@ export const listServersTool = defineMcpTool({
   name: "list_servers",
   title: "List servers",
   description:
-    "Lists the workspace's cloud servers with their Dokkr ID, status, type, location, public IPs and monthly price in euro cents (excluding VAT).",
+    "Lists the workspace's cloud servers with their Dokkr ID, status, type, location, public IPs, monthly price in euro cents (excluding VAT) and, for app servers, root disk usage (disk: used, total and free bytes, percent full; null when not measured).",
   access: "read",
   input: z.object({}),
   run: async ({ db, workspace }) => {
     const servers = await listServers(db, workspace.id);
+    const disk = await diskOf(
+      db,
+      workspace.id,
+      servers.map((server) => server.id),
+    );
     return {
       text: `${servers.length} ${servers.length === 1 ? "server" : "servers"}.`,
       data: servers.map((server) => ({
@@ -37,6 +64,7 @@ export const listServersTool = defineMcpTool({
         ipv6: server.ipv6,
         backups: server.backups,
         monthlyCents: server.monthlyCents,
+        disk: disk(server.id),
       })),
     };
   },
@@ -46,12 +74,13 @@ export const getServerTool = defineMcpTool({
   name: "get_server",
   title: "Get server",
   description:
-    "Shows one server: specs, image, IPs with reverse DNS, private networks, firewalls, volumes, backups and its cost this month in euro cents.",
+    "Shows one server: specs, image, IPs with reverse DNS, private networks, firewalls, volumes, backups, its cost this month in euro cents and, for app servers, root disk usage (disk: used, total and free bytes, percent full).",
   access: "read",
   input: z.object({ id: serverId }),
   run: async ({ db, workspace }, input) => {
     const server = await getServerDetail(db, workspace.id, input.id);
     if (!server) throw NOT_FOUND();
+    const disk = await diskOf(db, workspace.id, [server.id]);
     return {
       text: `Server "${server.name}" is ${server.status}.`,
       data: {
@@ -62,6 +91,7 @@ export const getServerTool = defineMcpTool({
         serverType: server.serverType,
         image: server.image,
         diskGb: server.primaryDiskGb,
+        disk: disk(server.id),
         addresses: server.addresses,
         privateNetworks: server.privateNetworks,
         firewalls: server.firewalls.map((firewall) => firewall.name),

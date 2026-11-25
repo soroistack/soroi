@@ -12,6 +12,9 @@ import {
 import { FocusAppRow } from "~/features/home/components/FocusAppRow";
 import { FocusSection } from "~/features/home/components/FocusSection";
 import { setupDotStatus } from "~/features/home/home";
+import { DISK_TONE_TEXT } from "~/features/servers/components/DiskUsageBar";
+import { diskUsage } from "~/features/servers/disk-usage";
+import { formatMemoryGb } from "~/features/servers/format-metrics";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { buttonVariants } from "~/ui/button-variants";
@@ -55,6 +58,7 @@ export function ServerFocusCard({
   const dokkrHere = dokkr?.serverId === server.id ? dokkr : null;
   const appCount = apps.length + (dokkrHere ? 1 : 0);
   const disks = stack.volumes.filter((volume) => volume.serverId === server.id);
+  const disk = diskUsage(server.appServer);
   const zones = stack.zones.filter((zone) =>
     zone.serverIds.includes(server.id),
   );
@@ -92,7 +96,7 @@ export function ServerFocusCard({
         <IconButton label="Close details" icon={<X />} onClick={onClose} />
       </div>
 
-      <dl className="border-line grid grid-cols-3 gap-3 border-y py-3">
+      <dl className="border-line grid grid-cols-4 gap-3 border-y py-3">
         <div className="flex flex-col gap-0.5">
           <dt className="text-fg-subtle text-xs">CPU</dt>
           <dd className="text-fg font-mono text-lg tabular-nums">
@@ -109,6 +113,22 @@ export function ServerFocusCard({
           </dd>
           <dd className="text-fg-subtle font-mono text-xs">
             of {server.serverType.memoryGb} GB
+          </dd>
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-fg-subtle text-xs">Disk</dt>
+          <dd
+            className={cn(
+              "font-mono text-lg tabular-nums",
+              disk && disk.tone !== "ok"
+                ? DISK_TONE_TEXT[disk.tone]
+                : "text-fg",
+            )}
+          >
+            {percent(disk?.percent)}
+          </dd>
+          <dd className="text-fg-subtle font-mono text-xs">
+            {disk ? `${formatMemoryGb(disk.freeBytes)} GB free` : "–"}
           </dd>
         </div>
         <div className="flex flex-col gap-0.5">

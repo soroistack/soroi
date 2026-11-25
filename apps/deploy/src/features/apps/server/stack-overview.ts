@@ -137,6 +137,9 @@ export async function getStackOverview(db: DbOrTx, workspaceId: string) {
                   : null,
               memoryUsedBytes: metrics?.memoryUsedBytes ?? null,
               memoryTotalBytes: metrics?.memoryTotalBytes ?? null,
+              diskUsedBytes: metrics?.diskUsedBytes ?? null,
+              diskTotalBytes: metrics?.diskTotalBytes ?? null,
+              diskFreeBytes: metrics?.diskFreeBytes ?? null,
             }
           : null,
         monthlyCents: prices[index] ?? null,

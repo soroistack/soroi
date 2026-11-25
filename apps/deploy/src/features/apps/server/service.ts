@@ -48,6 +48,7 @@ import { getCreateOptions } from "~/features/servers/server/service";
 import { systemClock } from "~/providers/hetzner/clock";
 
 export {
+  appServerDiskByResource,
   prepareAppServer,
   registerAppServer,
   findAppServer,
@@ -239,6 +240,8 @@ function liveOf(metrics: HostMetrics | null | undefined, slug: string) {
         memoryBytes: found.memoryBytes,
         memoryLimitBytes: found.memoryLimitBytes,
         restarts: found.restarts,
+        imageBytes: found.imageBytes ?? null,
+        dataBytes: found.dataBytes ?? null,
       }
     : null;
 }
@@ -752,6 +755,7 @@ export async function getServerAppsSummary(
           memoryTotalBytes: profile.latestMetrics.memoryTotalBytes,
           diskUsedBytes: profile.latestMetrics.diskUsedBytes,
           diskTotalBytes: profile.latestMetrics.diskTotalBytes,
+          diskFreeBytes: profile.latestMetrics.diskFreeBytes ?? null,
         }
       : null,
     apps: apps.map((app) => ({

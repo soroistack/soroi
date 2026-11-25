@@ -1,5 +1,9 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { BackupsToggle } from "~/features/servers/components/BackupsToggle";
+import { DiskUsageBar } from "~/features/servers/components/DiskUsageBar";
+import { diskUsage } from "~/features/servers/disk-usage";
+import { useTRPC } from "~/platform/trpc-client";
 import { Card } from "~/ui/Card";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
@@ -17,6 +21,12 @@ export function ServerSpecsCard({
   server,
   onPlanStarted,
 }: ServerSpecsCardProps) {
+  const trpc = useTRPC();
+  const { data: summary } = useSuspenseQuery(
+    trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
+  );
+  // Only app servers run the agent that measures the disk.
+  const disk = summary.appServer ? diskUsage(summary.live) : null;
   const type = server.serverType;
   const rows = [
     { label: "Type", value: type.name.toUpperCase(), mono: true },
@@ -55,6 +65,7 @@ export function ServerSpecsCard({
             </dd>
           </div>
         ))}
+        {disk ? <DiskUsageBar usage={disk} className="mt-1" /> : null}
         <div className="border-line mt-1 flex items-center justify-between gap-4 border-t pt-3">
           <dt className="flex flex-col">
             <span className="text-fg">Daily backups</span>

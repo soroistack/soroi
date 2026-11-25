@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { AppServer } from "~/features/apps/server/schema";
 import { getResource } from "~/features/cloud-resources/server/service";
+import { diskUsage } from "~/features/servers/disk-usage";
 import { generateToken, hashToken } from "~/platform/encryption";
 
 export const APP_SERVER_BOOTSTRAP_TTL_MS = 6 * 60 * 60 * 1000;
@@ -125,6 +126,25 @@ export async function appServersByResource(
       ),
     );
   return new Map(rows.map((row) => [row.serverResourceId, row]));
+}
+
+// The root disk of each app server, by server ID, from the agent's last report.
+export async function appServerDiskByResource(
+  db: DbOrTx,
+  workspaceId: string,
+  serverResourceIds: string[],
+) {
+  const profiles = await appServersByResource(
+    db,
+    workspaceId,
+    serverResourceIds,
+  );
+  return new Map(
+    [...profiles].map(([id, profile]) => [
+      id,
+      diskUsage(profile.latestMetrics),
+    ]),
+  );
 }
 
 export interface AppServerProfile {

@@ -14,7 +14,7 @@ describe("server load", () => {
         },
         "running",
       ),
-    ).toEqual({ cpu: "12%", memory: "2.5 / 7.6 GB" });
+    ).toEqual({ cpu: "12%", memory: "2.5 / 7.6 GB", disk: null });
   });
 
   it("shows nothing without a report or while the server is not running", () => {
@@ -39,6 +39,24 @@ describe("server load", () => {
         { cpuPercent: 3, memoryUsedBytes: 0, memoryTotalBytes: 0 },
         "running",
       ),
-    ).toEqual({ cpu: "3%", memory: null });
+    ).toEqual({ cpu: "3%", memory: null, disk: null });
+  });
+
+  it("adds the disk with its warning level", () => {
+    const load = serverLoad(
+      {
+        cpuPercent: 3,
+        memoryUsedBytes: GIB,
+        memoryTotalBytes: 4 * GIB,
+        diskUsedBytes: 35 * GIB,
+        diskTotalBytes: 38 * GIB,
+        diskFreeBytes: 1.5 * GIB,
+      },
+      "running",
+    );
+    expect(load?.disk).toMatchObject({
+      label: "35.0 / 38.0 GB",
+      tone: "danger",
+    });
   });
 });
