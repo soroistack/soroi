@@ -264,12 +264,21 @@ src/
 
 ## Vulnerabilities
 
-- `features/vulnerabilities` watches public feeds (CVE.org, GitHub and OSV advisories, Ubuntu and Arch notices, CISA's exploited list) for the products in `server/watch-list.ts`. It never scans a server or an app. The feeds live in `providers/vulnerability-feeds`; tests pass a fake `fetch`.
+- `features/vulnerabilities` watches public feeds (CVE.org, GitHub and OSV advisories, Ubuntu and Arch notices, CISA's exploited list) for the products in `server/watch-list.ts`. It never scans app code. The feeds live in `providers/vulnerability-feeds`; tests pass a fake `fetch`.
 - Products are matched by vendor and product name only, never by the description.
 - The page and Telegram show only critical patches: a critical CVE, exploited in the wild, or a malicious release. One patch per product line: the newest release folds older patches of the same major version into it (`groupAlerts`).
 - The data is the same for every user (`protectedProcedure`). Reading the page records the visit; patches added after the previous visit (more than 30 minutes ago) are marked new.
 - The first scan of a feed records it and sends no Telegram message. The job is `vulnerabilities.scan`, every 30 minutes; `pnpm vulnerabilities:scan` runs one now.
 - The copy-for-AI prompt names only tools in the MCP registry (`PROMPT_TOOLS`, checked by a test). No tool runs commands on a server, so the prompt asks the agent for server commands instead.
+
+## Patching
+
+- `features/patching` decides per vulnerability card and per server or app how a fix happens (`cardFix`, `planRuntimePatch`, `readyPatches` in `patching.ts`, pure and unit-tested). Keep the decisions there.
+- Automatic, no downtime or a zero-downtime redeploy: Ubuntu security updates, and Docker and Caddy releases within their pinned major (unattended-upgrades, `apps/engine/host-patching.ts`; the agent writes these files at every start, pins first). Railpack runtimes whose request is the release line itself (`requestScope`, e.g. Node "22") get a `patch` deploy of the live commit from the hourly `patching.check` job, one try per app and target, at most `MAX_PATCH_BUILDS_PER_SERVER` per server per run.
+- Ready, needs a confirm: a shared Postgres minor update (`patch.postgres`, `ensurePostgres` with `refreshImage`, restarts Postgres) and a restart for installed updates (`patch.reboot`). Both plans are destructive, so a person confirms in the UI and MCP plans wait for approval. Servers still restart by themselves at 04:00 when updates need it.
+- Your app: libraries in app code (React, Vite, TanStack, Laravel), runtimes a repo pins exactly, Dockerfile base images and pushed images. Dokkr never reads or changes app code; the card says so and keeps the copy-for-AI prompt.
+- Dokkr reads only what it runs: the agent's host facts (`hostFactsSchema`: watched source packages, kernel, reboot flag, unattended-upgrades runs from apt's history log, about once an hour) and the runtimes of the images it built (`runtimeFactSchema`, from Railpack's info file and the image env). Only agents that send host facts know `refreshImage`, so `patch.postgres` refuses servers without them.
+- `patch_event` records every patch (`os`, `runtime`, `postgres`, `reboot`); automatic ones also record a `patch.applied` audit event, which the "applied automatically this week" note links to. Release lines come from endoflife.date (`providers/endoflife`, table `release_line`); tests pass a fake.
 
 ## Hetzner
 
