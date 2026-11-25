@@ -27,6 +27,7 @@ import {
   POSTGRES_RESTART_SECONDS,
   postgresPatchInput,
   rebootPatchInput,
+  rebootUpdates,
   releaseLineOf,
 } from "~/features/patching/patching";
 import { PatchEvent } from "~/features/patching/server/schema";
@@ -164,13 +165,13 @@ export function createPatchOperations(deps: AppDeps = defaultCloudDeps) {
       if (!server.host?.rebootRequired) {
         throw refuse(`${server.name} does not need a restart.`);
       }
-      const packages = server.host.rebootPackages;
+      const what = rebootUpdates(server.host);
       return {
         summary: `Restart ${server.name} to load installed updates`,
         effects: [
-          `Restart ${server.name} through its operating system${packages.length ? ` to load ${appList(packages)}` : ""}`,
+          `Restart ${server.name} through its operating system${what ? ` to load ${what}` : ""}`,
           `About 1 min of downtime for ${appList(appNames)}. Apps and Postgres start again by themselves`,
-          `Without this, ${server.name} restarts by itself at ${AUTOMATIC_REBOOT_TIME}`,
+          `Without this, ${server.name} restarts by itself at ${AUTOMATIC_REBOOT_TIME} UTC`,
         ],
         destructive: true,
         paid: false,

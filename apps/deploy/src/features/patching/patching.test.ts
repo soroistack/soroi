@@ -9,6 +9,7 @@ import {
   cardFix,
   planRuntimePatch,
   readyPatches,
+  rebootUpdates,
   requestScope,
   ubuntuPackagesOf,
 } from "~/features/patching/patching";
@@ -394,5 +395,41 @@ describe("readyPatches", () => {
     );
     expect(rows.map((row) => row.action?.type)).toEqual(["postgres", "reboot"]);
     expect(rows[1]?.text).toContain("restarts by itself at 04:00");
+  });
+});
+
+describe("rebootUpdates", () => {
+  it("names the new kernel next to the running one and each other package once", () => {
+    expect(
+      rebootUpdates({
+        kernel: "6.8.0-147-generic",
+        rebootPackages: [
+          "linux-image-6.8.0-149-generic",
+          "linux-base",
+          "libc6",
+          "libc6",
+        ],
+      }),
+    ).toBe(
+      "the new Linux kernel 6.8.0-149 (runs 6.8.0-147 now) and the updated libc6",
+    );
+  });
+
+  it("picks the newest of several kernels by number, not by text", () => {
+    expect(
+      rebootUpdates({
+        kernel: "6.8.0-49-generic",
+        rebootPackages: [
+          "linux-image-6.8.0-149-generic",
+          "linux-image-6.8.0-50-generic",
+        ],
+      }),
+    ).toBe("the new Linux kernel 6.8.0-149 (runs 6.8.0-49 now)");
+  });
+
+  it("says nothing when the server named no packages", () => {
+    expect(
+      rebootUpdates({ kernel: "6.8.0-147-generic", rebootPackages: [] }),
+    ).toBeNull();
   });
 });

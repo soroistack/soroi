@@ -494,8 +494,34 @@ export function postgresReady(
   };
 }
 
+// What a restart loads, in plain words: the newest installed kernel next to the running one,
+// then the other packages once each. Null when the server named none.
+export function rebootUpdates(
+  host: Pick<HostFacts, "kernel" | "rebootPackages">,
+): string | null {
+  const names = [...new Set(host.rebootPackages)];
+  const kernel = names
+    .map((name) => /^linux-image-(.+?)(?:-generic)?$/.exec(name)?.[1])
+    .filter((version): version is string => version !== undefined)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .at(-1);
+  const others = names.filter(
+    (name) => !name.startsWith("linux-image-") && name !== "linux-base",
+  );
+  const parts: string[] = [];
+  if (kernel) {
+    const running = host.kernel.replace(/-generic$/, "");
+    parts.push(
+      `the new Linux kernel ${kernel}${running && running !== kernel ? ` (runs ${running} now)` : ""}`,
+    );
+  }
+  if (others.length > 0) parts.push(`the updated ${others.join(", ")}`);
+  return parts.length > 0 ? parts.join(" and ") : null;
+}
+
 export function rebootReady(server: PatchServer): FixRow {
   const count = server.appNames.length;
+  const what = server.host ? rebootUpdates(server.host) : null;
   const downtime =
     count === 0
       ? "about 1 min"
@@ -503,7 +529,7 @@ export function rebootReady(server: PatchServer): FixRow {
   return {
     state: "ready",
     subject: { type: "server", id: server.id, label: server.name },
-    text: `Installed updates need a restart. Restarts ${server.name}, ${downtime}. Otherwise it restarts by itself at ${AUTOMATIC_REBOOT_TIME}`,
+    text: `${what ? `Loads ${what}` : "Installed updates need a restart"}. Restarts ${server.name}, ${downtime}. Otherwise it restarts by itself at ${AUTOMATIC_REBOOT_TIME} UTC`,
     action: { type: "reboot", serverId: server.id },
   };
 }
