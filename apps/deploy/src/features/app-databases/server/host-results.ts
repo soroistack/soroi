@@ -266,17 +266,21 @@ export async function recordPostgresMetrics(
     input.metrics.backupInfo === undefined
       ? null
       : parsePgbackrestInfo(input.metrics.backupInfo, STANZA);
-  await db
-    .update(AppPostgres)
-    .set({
-      ...(input.metrics.lastArchivedAt
-        ? { lastArchivedAt: new Date(input.metrics.lastArchivedAt) }
-        : {}),
-      ...(timeline
-        ? { backups: timeline.backups, backupsSyncedAt: input.now }
-        : {}),
-    })
-    .where(eq(AppPostgres.id, instance.id));
+  const values = {
+    ...(input.metrics.lastArchivedAt
+      ? { lastArchivedAt: new Date(input.metrics.lastArchivedAt) }
+      : {}),
+    ...(timeline
+      ? { backups: timeline.backups, backupsSyncedAt: input.now }
+      : {}),
+  };
+  // A new instance reports neither yet. An empty update throws, and the heartbeat would fail.
+  if (Object.keys(values).length > 0) {
+    await db
+      .update(AppPostgres)
+      .set(values)
+      .where(eq(AppPostgres.id, instance.id));
+  }
   if (!timeline) return;
   for (const database of input.metrics.databases) {
     await db

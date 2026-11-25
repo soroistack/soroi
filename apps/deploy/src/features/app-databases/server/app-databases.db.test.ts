@@ -833,6 +833,21 @@ describe.skipIf(!databaseUrl)(
         plan(member, "postgres.restore_copy", { instanceId }),
       ).rejects.toThrow(/no backup yet/);
 
+      // A new instance has archived nothing and has no backup list yet. Its heartbeat still works.
+      await poll(agentToken, 2, {
+        up: true,
+        version: "17.2",
+        memoryBytes: 1e8,
+        memoryLimitBytes: 512 * 2 ** 20,
+        connections: 0,
+        maxConnections: 100,
+        databases: [],
+        lastArchivedAt: null,
+        lastFailedArchiveAt: null,
+        lastBackup: null,
+        restoreRunning: false,
+      });
+
       // A heartbeat brings the backup list.
       const now = Date.now();
       const info = [
