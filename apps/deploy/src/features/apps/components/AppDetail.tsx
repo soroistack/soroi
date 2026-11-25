@@ -100,6 +100,9 @@ export function AppDetail({
               ) : (
                 <span className="text-sm">Deploys images from CI</span>
               )}
+              {app.repo && !app.deployOnPush ? (
+                <span className="text-sm">Deploys by hand</span>
+              ) : null}
             </span>
             {urls.length > 0 ? (
               <span className="flex flex-wrap items-center gap-x-4 gap-y-1">

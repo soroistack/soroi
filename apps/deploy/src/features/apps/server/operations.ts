@@ -234,7 +234,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           `Create app "${input.name}" on app server "${resolved.server.name}"`,
           ...(git
             ? [
-                `Deploy ${git.repo} (branch ${git.branch}) on every push`,
+                input.deployOnPush
+                  ? `Deploy ${git.repo} (branch ${git.branch}) on every push`
+                  : `Deploy ${git.repo} (branch ${git.branch}) by hand only, not on push`,
                 buildLine(resolved.build),
                 ...(git.connection.provider === "gitlab"
                   ? [`Add a push webhook to the GitLab project ${git.repo}`]
@@ -283,6 +285,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           repoId: repo?.id ?? null,
           repoCloneUrl: repo?.cloneUrl ?? null,
           branch: git?.branch ?? null,
+          deployOnPush: input.deployOnPush,
           build: resolved.build,
           port: input.port,
           healthCheckPath: input.healthCheckPath,
@@ -371,7 +374,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const updateSettings = defineOperation({
     name: "app.update_settings",
     description:
-      "Changes an app's branch, port, health check path, memory and CPU limits, release command, persistent folder or build settings. Free. Takes effect with the next deploy; call deploy_app to apply it now.",
+      "Changes an app's branch, port, health check path, memory and CPU limits, release command, persistent folder or build settings, or whether a push to the branch deploys (deployOnPush). Free. Takes effect with the next deploy; call deploy_app to apply it now.",
     input: updateAppSettingsInput,
     plan: async ({ db, workspace }, input) => {
       const app = await ownedApp(db, workspace.id, input.appId);
@@ -380,9 +383,15 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       if (input.branch !== undefined && app.sourceMode !== "git") {
         throw refuse("Only apps that deploy from git have a branch.");
       }
+      if (input.deployOnPush !== undefined && app.sourceMode !== "git") {
+        throw refuse("Only apps that deploy from git deploy on push.");
+      }
+      const runtimeChanged = changes.length > pushChanges(app, input).length;
       return {
         summary: `Change settings of app "${app.name}"`,
-        effects: [...changes, "Takes effect with the next deploy"],
+        effects: runtimeChanged
+          ? [...changes, "Takes effect with the next deploy"]
+          : changes,
         destructive: false,
         paid: false,
         cost: FREE,
@@ -399,6 +408,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         .update(App)
         .set({
           ...(input.branch !== undefined ? { branch: input.branch } : {}),
+          ...(input.deployOnPush !== undefined
+            ? { deployOnPush: input.deployOnPush }
+            : {}),
           ...(input.port !== undefined ? { port: input.port } : {}),
           ...(input.healthCheckPath !== undefined
             ? { healthCheckPath: input.healthCheckPath }
@@ -1145,7 +1157,24 @@ function settingChanges(
       change(`build ${key}`, app.build[key as keyof typeof app.build], value);
     }
   }
-  return lines;
+  return [...lines, ...pushChanges(app, input)];
+}
+
+function pushChanges(
+  app: AppRow,
+  input: z.output<typeof updateAppSettingsInput>,
+) {
+  if (
+    input.deployOnPush === undefined ||
+    input.deployOnPush === app.deployOnPush
+  )
+    return [];
+  const branch = input.branch ?? app.branch ?? "the branch";
+  return [
+    input.deployOnPush
+      ? `Deploy on every push to ${branch}`
+      : `Stop deploying on every push to ${branch}; deploy by hand only`,
+  ];
 }
 
 // GitLab sends pushes to Dokkr with a per-app secret token. Dokkr keeps only its hash.

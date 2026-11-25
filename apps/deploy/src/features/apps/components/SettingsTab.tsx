@@ -21,6 +21,7 @@ import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
+import { Switch } from "~/ui/Switch";
 
 const MODE_HINTS: Record<BuildMode, string> = {
   auto: "Uses your Dockerfile when the repo has one, else detects the language.",
@@ -79,7 +80,11 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
                 label="Branch"
-                hint="Pushes to it deploy."
+                hint={
+                  state.deployOnPush
+                    ? "Pushes to it deploy."
+                    : "Deploys only when you press Deploy."
+                }
                 error={shown.branch}
               >
                 <Input
@@ -101,6 +106,11 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
                 />
               </Field>
             </div>
+            <Switch
+              checked={state.deployOnPush}
+              onCheckedChange={(deployOnPush) => set({ deployOnPush })}
+              label={`Deploy on every push to ${state.branch.trim() || "the branch"}`}
+            />
             <div className="flex flex-col gap-1.5">
               <span className="text-fg text-sm font-medium">Build mode</span>
               <ChoiceGroup

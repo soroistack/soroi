@@ -8,6 +8,7 @@ export type BuildMode = (typeof BUILD_MODES)[number];
 // Text fields as typed. Empty overrides mean "none".
 export interface SettingsFormState {
   branch: string;
+  deployOnPush: boolean;
   rootDirectory: string;
   mode: BuildMode;
   dockerfilePath: string;
@@ -25,6 +26,7 @@ export function settingsFormOf(app: AppDetailData): SettingsFormState {
   const build = app.settings.build;
   return {
     branch: app.git?.branch ?? "",
+    deployOnPush: app.deployOnPush,
     rootDirectory: build.rootDirectory,
     mode: build.mode,
     dockerfilePath: build.dockerfilePath,
@@ -83,11 +85,14 @@ export function settingsPatch(
   state: SettingsFormState,
 ): Omit<z.input<typeof updateAppSettingsInput>, "appId"> | null {
   const before = settingsFormOf(app);
-  const changed = (key: keyof SettingsFormState) =>
+  const changed = (key: Exclude<keyof SettingsFormState, "deployOnPush">) =>
     state[key].trim() !== before[key].trim();
   const patch: Omit<z.input<typeof updateAppSettingsInput>, "appId"> = {};
   if (app.git && changed("branch") && state.branch.trim()) {
     patch.branch = state.branch.trim();
+  }
+  if (app.git && state.deployOnPush !== before.deployOnPush) {
+    patch.deployOnPush = state.deployOnPush;
   }
   if (changed("port")) patch.port = Number(state.port);
   if (changed("healthCheckPath")) {

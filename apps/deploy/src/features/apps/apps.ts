@@ -196,6 +196,12 @@ export const imageSourceInput = z.object({
     ),
 });
 
+const deployOnPushSchema = z
+  .boolean()
+  .describe(
+    "Git apps: true deploys every push to the branch. false deploys only by hand (deploy_app, the UI or the CI deploy hook).",
+  );
+
 export const createAppInput = z.object({
   serverId: z
     .uuid()
@@ -217,6 +223,7 @@ export const createAppInput = z.object({
     .describe(
       "Deploy the branch head (or the given image) right after creating the app.",
     ),
+  deployOnPush: deployOnPushSchema.default(true),
   database: z
     .enum(["none", "shared"])
     .default("none")
@@ -235,6 +242,7 @@ export const updateAppSettingsInput = z.object({
   releaseCommand: runtimeFields.releaseCommand.optional(),
   dataPath: runtimeFields.dataPath.optional(),
   build: runtimeFields.build.optional(),
+  deployOnPush: deployOnPushSchema.optional(),
 });
 
 // The operation input. The values wait in the in-request stash under valuesRef.

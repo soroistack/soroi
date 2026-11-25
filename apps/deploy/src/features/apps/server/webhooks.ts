@@ -131,8 +131,8 @@ async function queuePushes(
   return { queued, after };
 }
 
-// GitHub App webhook. One secret for the whole app. A push to an app's branch queues a deploy;
-// a redelivery of the same delivery ID or commit does nothing.
+// GitHub App webhook. One secret for the whole app. A push to an app's branch queues a deploy,
+// unless the app has deploy on push off. A redelivery of the same delivery ID or commit does nothing.
 export async function handleGithubWebhook(
   db: DbOrTx,
   input: {
@@ -207,10 +207,13 @@ export async function handleGithubWebhook(
     );
   if (apps.length === 0)
     return respond(202, { ignored: "no app on this branch" });
+  const pushApps = apps.filter((app) => app.deployOnPush);
+  if (pushApps.length === 0)
+    return respond(202, { ignored: "deploy on push is off" });
   const head = push.head_commit;
   const { queued, after } = await queuePushes(
     db,
-    apps,
+    pushApps,
     {
       branch,
       sha: push.after,
@@ -299,6 +302,9 @@ export async function handleGitlabWebhook(
     branch !== app.branch
   ) {
     return respond(202, { ignored: "not this app's branch" });
+  }
+  if (!app.deployOnPush) {
+    return respond(202, { ignored: "deploy on push is off" });
   }
   const head = push.commits.find((commit) => commit.id === sha);
   const { queued, after } = await queuePushes(

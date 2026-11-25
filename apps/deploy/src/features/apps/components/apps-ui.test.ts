@@ -395,3 +395,40 @@ describe("persistent folder setting", () => {
     ).toEqual({ dataPath: null });
   });
 });
+
+describe("deploy on push setting", () => {
+  const app = {
+    git: { connectionId: "c1", repo: "acme/shop", branch: "main" },
+    deployOnPush: true,
+    settings: {
+      port: 3000,
+      healthCheckPath: "/",
+      memoryMb: 512,
+      cpus: 0.5,
+      releaseCommand: null,
+      dataPath: null,
+      build: {
+        mode: "auto",
+        rootDirectory: ".",
+        dockerfilePath: "Dockerfile",
+        buildCommand: null,
+        startCommand: null,
+      },
+    },
+  } as unknown as AppDetailData;
+
+  it("sends deployOnPush only when the switch changed", () => {
+    const state = settingsFormOf(app);
+    expect(settingsPatch(app, state)).toBeNull();
+    expect(settingsPatch(app, { ...state, deployOnPush: false })).toEqual({
+      deployOnPush: false,
+    });
+  });
+
+  it("never sends it for an image app", () => {
+    const image = { ...app, git: null } as AppDetailData;
+    expect(
+      settingsPatch(image, { ...settingsFormOf(image), deployOnPush: false }),
+    ).toBeNull();
+  });
+});

@@ -143,6 +143,8 @@ export const App = pgTable(
     repoId: t.text(),
     repoCloneUrl: t.text(),
     branch: t.text(),
+    // Off: a push to the branch queues nothing. Deploys come only from the UI, MCP or the CI hook.
+    deployOnPush: t.boolean().notNull().default(true),
     build: t.jsonb().$type<BuildSettings>().notNull(),
     port: t.integer().notNull(),
     healthCheckPath: t.text().notNull(),

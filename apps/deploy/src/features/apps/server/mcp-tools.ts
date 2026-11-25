@@ -39,7 +39,7 @@ export const getAppTool = defineMcpTool({
   name: "get_app",
   title: "Get app",
   description:
-    "Shows one app: settings (port, health check, limits, build, release command), git source, env var names (never values), domains with DNS status, the live deployment and whether a deploy token exists.",
+    "Shows one app: settings (port, health check, limits, build, release command), git source and whether a push deploys (deployOnPush), env var names (never values), domains with DNS status, the live deployment and whether a deploy token exists.",
   access: "read",
   input: appIdInput,
   run: async ({ db, workspace }, input) => {

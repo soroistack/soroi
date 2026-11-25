@@ -103,12 +103,17 @@ export async function chooseBuild(
 // Builds the checkout in `dir` into `tag` and loads it into Docker. Returns the build kind.
 // Railpack reads its settings (RAILPACK_INSTALL_CMD, RAILPACK_PACKAGES …) from env at prepare.
 // The app's own RAILPACK_* vars come first. The build and start command settings win over them.
-function railpackConfig(input: { build: BuildSettings; env: Record<string, string> }) {
+function railpackConfig(input: {
+  build: BuildSettings;
+  env: Record<string, string>;
+}) {
   const config: Record<string, string> = Object.fromEntries(
     Object.entries(input.env).filter(([key]) => key.startsWith("RAILPACK_")),
   );
-  if (input.build.buildCommand) config.RAILPACK_BUILD_CMD = input.build.buildCommand;
-  if (input.build.startCommand) config.RAILPACK_START_CMD = input.build.startCommand;
+  if (input.build.buildCommand)
+    config.RAILPACK_BUILD_CMD = input.build.buildCommand;
+  if (input.build.startCommand)
+    config.RAILPACK_START_CMD = input.build.startCommand;
   return config;
 }
 

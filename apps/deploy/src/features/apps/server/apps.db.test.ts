@@ -716,6 +716,109 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).toEqual([["push", SECOND, "Lin"]]);
   });
 
+  it("deploys by hand only while deploy on push is off", async () => {
+    const { db, drizzle, operations } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(
+      agentToken,
+      first.id,
+      true,
+      `orbit/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
+    );
+
+    const planned = await operations.planOperation(
+      db,
+      {
+        workspace: member.workspace,
+        actor: member.actor,
+        operation: "app.update_settings",
+        input: { appId, deployOnPush: false },
+      },
+      mods().deps,
+    );
+    if (!planned.ok) throw new Error(planned.message);
+    expect(planned.plan.effects).toEqual([
+      "Stop deploying on every push to main; deploy by hand only",
+    ]);
+    await run(member, "app.update_settings", { appId, deployOnPush: false });
+    const { App } = mods().schema;
+    const [stored] = await db
+      .select()
+      .from(App)
+      .where(drizzle.eq(App.id, appId));
+    expect(stored?.deployOnPush).toBe(false);
+    await expect(
+      run(member, "app.update_settings", { appId, deployOnPush: false }),
+    ).rejects.toThrow(/Nothing changes/);
+
+    expect((await push(pushBody(SECOND))).body).toEqual({
+      ignored: "deploy on push is off",
+    });
+    const manual = await run(member, "app.deploy", {
+      appId,
+      commitSha: SECOND,
+    });
+    expect(manual).toMatchObject({ status: "building" });
+
+    await run(member, "app.update_settings", { appId, deployOnPush: true });
+    expect((await push(pushBody(THIRD))).body).toEqual({ queued: 1 });
+    const rows = await deploymentsOf(appId);
+    expect(rows.map((row) => [row.trigger, row.commitSha])).toEqual([
+      ["manual", HEAD],
+      ["manual", SECOND],
+      ["push", THIRD],
+    ]);
+  });
+
+  it("skips GitLab pushes while deploy on push is off", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "lab",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const token = generateToken("ogl");
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({
+        sourceMode: "git",
+        gitProvider: "gitlab",
+        repoId: "77",
+        repoFullName: "acme/lab",
+        repoCloneUrl: "https://gitlab.test/acme/lab.git",
+        branch: "main",
+        deployOnPush: false,
+        webhookTokenHash: hashToken(token),
+      })
+      .where(drizzle.eq(App.id, appId));
+    const hooked = await mods().webhooks.handleGitlabWebhook(
+      db,
+      {
+        rawBody: JSON.stringify({
+          object_kind: "push",
+          ref: "refs/heads/main",
+          after: SECOND,
+          checkout_sha: SECOND,
+          project: { id: 77 },
+          commits: [],
+        }),
+        token,
+        event: "Push Hook",
+        deliveryId: "gl-off",
+      },
+      mods().loaded,
+    );
+    expect(hooked.body).toEqual({ ignored: "deploy on push is off" });
+    expect(await deploymentsOf(appId)).toEqual([]);
+  });
+
   it("accepts CI deploys only with the app's deploy token", async () => {
     const { db, drizzle } = t.get();
     const { member, server, agentToken } = await appServerMember();

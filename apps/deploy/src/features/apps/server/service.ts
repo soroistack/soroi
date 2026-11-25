@@ -333,6 +333,7 @@ export async function listApps(
       gitProvider: app.gitProvider,
       repo: app.repoFullName,
       branch: app.branch,
+      deployOnPush: app.deployOnPush,
       server: server
         ? {
             id: server.id,
