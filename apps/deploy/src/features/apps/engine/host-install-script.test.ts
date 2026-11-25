@@ -61,6 +61,19 @@ describe("host install script", () => {
     expect(script.trimEnd().split("\n").at(-1)).toBe("main");
   });
 
+  it("runs the setup with a umask that leaves apt keys readable", () => {
+    const lines = renderHostInstallScript(INPUT)
+      .split("\n")
+      .map((line) => line.trim());
+    const setup = lines.findIndex((line) =>
+      line.startsWith("if /usr/local/sbin/orbit-setup"),
+    );
+
+    expect(lines.lastIndexOf("umask 022", setup)).toBeGreaterThan(
+      lines.indexOf("umask 077"),
+    );
+  });
+
   it.skipIf(process.getuid?.() === 0)(
     "stops without changes when it does not run as root",
     () => {

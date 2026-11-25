@@ -391,6 +391,8 @@ main() {
   umask 077
 ${writes.map((line) => `  ${line}`).join("\n")}
 
+  # The setup runs with cloud-init's umask. Under 077 apt's sandbox user cannot read the repository keys.
+  umask 022
   echo "Dokkr: installing Docker, Caddy and the agent. This takes a few minutes."
   if ${SETUP_SCRIPT_PATH} </dev/null; then
     echo "Dokkr: done. The server shows as connected in Dokkr within a minute."
