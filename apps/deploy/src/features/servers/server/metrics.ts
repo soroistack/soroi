@@ -194,10 +194,10 @@ export function toLivePoints(series: MetricSeries[]): LivePoint[] {
 }
 
 // Yields the recent points at once, then again every interval. A failed load skips one beat.
-export async function* watchLiveMetrics(
-  load: () => Promise<LivePoint[]>,
+export async function* watchLiveMetrics<T>(
+  load: () => Promise<T>,
   options: { intervalMs: number; signal?: AbortSignal; clock?: Clock },
-): AsyncGenerator<LivePoint[]> {
+): AsyncGenerator<T> {
   const clock = options.clock ?? systemClock;
   while (!options.signal?.aborted) {
     try {

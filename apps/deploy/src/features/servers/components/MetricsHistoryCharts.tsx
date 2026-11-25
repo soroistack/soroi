@@ -1,5 +1,6 @@
 import type { MetricWindow } from "~/features/servers/servers";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { DiskHistoryChart } from "~/features/servers/components/DiskHistoryChart";
 import {
   formatBytesPerSecond,
   formatPercent,
@@ -35,6 +36,9 @@ export function MetricsHistoryCharts({
   const { data: markers } = useSuspenseQuery(
     trpc.servers.deployMarks.queryOptions({ id: serverId, window: range }),
   );
+  const { data: disk } = useSuspenseQuery(
+    trpc.servers.diskHistory.queryOptions({ id: serverId, window: range }),
+  );
   const points = (
     data: typeof cpu.data,
     key: string,
@@ -44,48 +48,53 @@ export function MetricsHistoryCharts({
   const inPoints = points(network.data, "netIn");
   const outPoints = points(network.data, "netOut");
 
-  if (cpu.data.unavailable || network.data.unavailable) {
-    return (
-      <p className="text-danger text-sm" role="alert">
-        Metrics are unavailable right now. Try again in a minute.
-      </p>
-    );
-  }
+  const unavailable = cpu.data.unavailable || network.data.unavailable;
 
   return (
     <div className="flex flex-col gap-5">
-      <LiveChart
-        label="CPU, all cores"
-        unit="%"
-        points={cpuPoints}
-        window={Math.max(2, cpuPoints.length - 2)}
-        min={0}
-        max={100}
-        intervalMs={0}
-        format={formatPercent}
-        markers={markers}
-      />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <LiveChart
-          label="Network in"
-          points={inPoints}
-          window={Math.max(2, inPoints.length - 2)}
-          min={0}
-          intervalMs={0}
-          format={formatBytesPerSecond}
-          markers={markers}
-        />
-        <LiveChart
-          label="Network out"
-          tone="flare"
-          points={outPoints}
-          window={Math.max(2, outPoints.length - 2)}
-          min={0}
-          intervalMs={0}
-          format={formatBytesPerSecond}
-          markers={markers}
-        />
-      </div>
+      {unavailable ? (
+        <p className="text-danger text-sm" role="alert">
+          Metrics are unavailable right now. Try again in a minute.
+        </p>
+      ) : (
+        <>
+          <LiveChart
+            label="CPU, all cores"
+            unit="%"
+            points={cpuPoints}
+            window={Math.max(2, cpuPoints.length - 2)}
+            min={0}
+            max={100}
+            intervalMs={0}
+            format={formatPercent}
+            markers={markers}
+          />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <LiveChart
+              label="Network in"
+              points={inPoints}
+              window={Math.max(2, inPoints.length - 2)}
+              min={0}
+              intervalMs={0}
+              format={formatBytesPerSecond}
+              markers={markers}
+            />
+            <LiveChart
+              label="Network out"
+              tone="flare"
+              points={outPoints}
+              window={Math.max(2, outPoints.length - 2)}
+              min={0}
+              intervalMs={0}
+              format={formatBytesPerSecond}
+              markers={markers}
+            />
+          </div>
+        </>
+      )}
+      {disk && disk.length > 0 ? (
+        <DiskHistoryChart readings={disk} label="Disk used" markers={markers} />
+      ) : null}
     </div>
   );
 }

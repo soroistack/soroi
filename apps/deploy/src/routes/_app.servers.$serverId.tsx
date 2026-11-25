@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { ServerDetail } from "~/features/servers/components/ServerDetail";
-import { DEFAULT_METRIC_WINDOW } from "~/features/servers/servers";
+import {
+  DEFAULT_METRIC_WINDOW,
+  LIVE_DISK_WINDOW,
+} from "~/features/servers/servers";
 import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/servers/$serverId")({
@@ -27,6 +30,11 @@ export const Route = createFileRoute("/_app/servers/$serverId")({
           id,
           window: DEFAULT_METRIC_WINDOW,
         }),
+      ),
+      ...[...new Set([DEFAULT_METRIC_WINDOW, LIVE_DISK_WINDOW])].map((window) =>
+        queryClient.ensureQueryData(
+          trpc.servers.diskHistory.queryOptions({ id, window }),
+        ),
       ),
       ...(["cpu", "network"] as const).map((type) =>
         queryClient.ensureQueryData(

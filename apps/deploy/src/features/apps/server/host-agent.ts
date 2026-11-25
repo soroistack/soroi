@@ -108,6 +108,9 @@ function sampleOf(metrics: HostMetrics) {
     cpuPercent: metrics.cpuPercent,
     memoryUsedBytes: metrics.memoryUsedBytes,
     memoryTotalBytes: metrics.memoryTotalBytes,
+    diskUsedBytes: metrics.diskUsedBytes,
+    diskTotalBytes: metrics.diskTotalBytes,
+    diskFreeBytes: metrics.diskFreeBytes ?? null,
     apps: metrics.apps.map((app) => ({
       appSlug: app.appSlug,
       cpuPercent: app.cpuPercent,

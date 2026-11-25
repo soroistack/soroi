@@ -1291,6 +1291,83 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
   });
 
+  it("keeps the disk in metrics samples and returns its history with the last report", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, profile, agentToken } = await appServerMember();
+    const { AppServerMetricSample } = mods().schema;
+    const { getLatestDiskReading, getServerDiskHistory } = mods().service;
+    const now = Date.now();
+    await db.insert(AppServerMetricSample).values([
+      {
+        appServerId: profile.id,
+        at: new Date(now - 3 * 60 * 60 * 1000),
+        cpuPercent: 1,
+        memoryUsedBytes: 1e9,
+        memoryTotalBytes: 4e9,
+        apps: [],
+      },
+      {
+        appServerId: profile.id,
+        at: new Date(now - 2 * 60 * 60 * 1000),
+        cpuPercent: 1,
+        memoryUsedBytes: 1e9,
+        memoryTotalBytes: 4e9,
+        diskUsedBytes: 5e8,
+        diskTotalBytes: 4e10,
+        diskFreeBytes: 3e10,
+        apps: [],
+      },
+    ]);
+    await poll(agentToken);
+    const [sampled] = await db
+      .select({
+        usedBytes: AppServerMetricSample.diskUsedBytes,
+        totalBytes: AppServerMetricSample.diskTotalBytes,
+        freeBytes: AppServerMetricSample.diskFreeBytes,
+      })
+      .from(AppServerMetricSample)
+      .where(drizzle.eq(AppServerMetricSample.appServerId, profile.id))
+      .orderBy(drizzle.desc(AppServerMetricSample.at))
+      .limit(1);
+    expect(sampled).toEqual({
+      usedBytes: 1e9,
+      totalBytes: 4e10,
+      freeBytes: null,
+    });
+
+    const day = await getServerDiskHistory(
+      db,
+      member.workspace.id,
+      server.id,
+      new Date(now - 24 * 60 * 60 * 1000),
+    );
+    expect(day?.map((reading) => reading.usedBytes)).toEqual([5e8, 1e9]);
+    expect(day?.[0]).toMatchObject({ totalBytes: 4e10, freeBytes: 3e10 });
+    const hour = await getServerDiskHistory(
+      db,
+      member.workspace.id,
+      server.id,
+      new Date(now - 60 * 60 * 1000),
+    );
+    expect(hour?.map((reading) => reading.usedBytes)).toEqual([1e9]);
+    expect(
+      await getLatestDiskReading(db, member.workspace.id, server.id),
+    ).toMatchObject({ usedBytes: 1e9, totalBytes: 4e10, freeBytes: null });
+
+    const other = await t.createMember();
+    expect(
+      await getServerDiskHistory(
+        db,
+        other.workspace.id,
+        server.id,
+        new Date(0),
+      ),
+    ).toBeNull();
+    expect(
+      await getLatestDiskReading(db, other.workspace.id, server.id),
+    ).toBeNull();
+  });
+
   it("shows the workspace's stack and newest deploys for the orbit map", async () => {
     const { db } = t.get();
     const { member, server, agentToken, connection } = await appServerMember();

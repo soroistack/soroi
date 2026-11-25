@@ -67,7 +67,8 @@ export const AppServer = pgTable(
   ],
 );
 
-// Downsampled heartbeats for the per-server advice (24 h averages) and app limit advice (7 days).
+// Downsampled heartbeats for the per-server advice (24 h averages), app limit advice (7 days)
+// and the disk history.
 export const AppServerMetricSample = pgTable(
   "app_server_metric_sample",
   (t) => ({
@@ -80,6 +81,10 @@ export const AppServerMetricSample = pgTable(
     cpuPercent: t.doublePrecision().notNull(),
     memoryUsedBytes: t.bigint({ mode: "number" }).notNull(),
     memoryTotalBytes: t.bigint({ mode: "number" }).notNull(),
+    // Null in samples taken before Dokkr kept the disk.
+    diskUsedBytes: t.bigint({ mode: "number" }),
+    diskTotalBytes: t.bigint({ mode: "number" }),
+    diskFreeBytes: t.bigint({ mode: "number" }),
     apps: t
       .jsonb()
       .$type<

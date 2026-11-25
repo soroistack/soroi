@@ -1,27 +1,54 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
+import { DiskHistoryChart } from "~/features/servers/components/DiskHistoryChart";
 import {
   deployMarkersOf,
   dokkrDeployMarkersOf,
 } from "~/features/servers/deploy-markers";
+import { appendDiskReading } from "~/features/servers/disk-history";
 import {
   formatBytesPerSecond,
   formatPercent,
 } from "~/features/servers/format-metrics";
-import { LIVE_METRICS_INTERVAL_MS } from "~/features/servers/servers";
+import {
+  LIVE_DISK_WINDOW,
+  LIVE_METRICS_INTERVAL_MS,
+  METRIC_WINDOWS,
+} from "~/features/servers/servers";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { LiveChart } from "~/ui/LiveChart";
 
 export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const diskQuery = trpc.servers.diskHistory.queryOptions({
+    id: server.id,
+    window: LIVE_DISK_WINDOW,
+  });
+  const { data: disk } = useSuspenseQuery(diskQuery);
   const subscription = useSubscription(
-    trpc.servers.liveMetrics.subscriptionOptions({ id: server.id }),
+    trpc.servers.liveMetrics.subscriptionOptions(
+      { id: server.id },
+      {
+        onData: (event) => {
+          queryClient.setQueryData(diskQuery.queryKey, (readings) =>
+            readings
+              ? appendDiskReading(
+                  readings,
+                  event.data.disk,
+                  METRIC_WINDOWS[LIVE_DISK_WINDOW].ms,
+                )
+              : readings,
+          );
+        },
+      },
+    ),
   );
-  const points = subscription.data?.data ?? [];
+  const points = subscription.data?.data.points ?? [];
   // Keeps the app list and recent deploys fresh, so a new deploy shows up on the charts.
   useLiveApps();
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
@@ -87,6 +114,13 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
           markers={markers}
         />
       </div>
+      {disk && disk.length > 0 ? (
+        <DiskHistoryChart
+          readings={disk}
+          label="Disk used, last 24 hours"
+          markers={markers}
+        />
+      ) : null}
     </GlassPanel>
   );
 }

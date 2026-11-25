@@ -3,6 +3,7 @@ import type { AppDeps } from "~/features/apps/server/app-deps";
 import type { QueuedHostCommand } from "~/features/apps/server/host-commands";
 import type { SecretBox } from "~/features/databases/server/agent-commands";
 import type { WorkspaceRow } from "~/features/operations/server/define-operation";
+import type { DiskReading } from "~/features/servers/disk-history";
 import type { DbOrTx } from "~/platform/db";
 import type { Clock } from "~/providers/hetzner/clock";
 import { TRPCError } from "@trpc/server";
@@ -14,6 +15,7 @@ import {
   gt,
   gte,
   inArray,
+  isNotNull,
   isNull,
   lt,
   or,
@@ -632,6 +634,91 @@ export async function getCiSnippets(
     deployTokenSet: app.deployTokenHash !== null,
     snippets: ciSnippets({ name: app.name, branch: app.branch }, baseUrl),
   };
+}
+
+async function appServerOf(db: DbOrTx, workspaceId: string, serverId: string) {
+  const [profile] = await db
+    .select({
+      id: AppServer.id,
+      lastHeartbeatAt: AppServer.lastHeartbeatAt,
+      latestMetrics: AppServer.latestMetrics,
+    })
+    .from(AppServer)
+    .where(
+      and(
+        eq(AppServer.workspaceId, workspaceId),
+        eq(AppServer.serverResourceId, serverId),
+      ),
+    );
+  return profile ?? null;
+}
+
+function lastDiskReading(
+  profile: NonNullable<Awaited<ReturnType<typeof appServerOf>>>,
+): DiskReading | null {
+  const metrics = profile.latestMetrics;
+  if (!metrics || !profile.lastHeartbeatAt) return null;
+  return {
+    t: profile.lastHeartbeatAt.getTime(),
+    usedBytes: metrics.diskUsedBytes,
+    totalBytes: metrics.diskTotalBytes,
+    freeBytes: metrics.diskFreeBytes ?? null,
+  };
+}
+
+// Null when the server runs no agent or the agent has not reported yet.
+export async function getLatestDiskReading(
+  db: DbOrTx,
+  workspaceId: string,
+  serverId: string,
+) {
+  const profile = await appServerOf(db, workspaceId, serverId);
+  return profile ? lastDiskReading(profile) : null;
+}
+
+// One reading per metrics sample, then the agent's last report, which is newer.
+// Null when the server runs no agent, so the page shows no disk chart.
+export async function getServerDiskHistory(
+  db: DbOrTx,
+  workspaceId: string,
+  serverId: string,
+  since: Date,
+): Promise<DiskReading[] | null> {
+  const profile = await appServerOf(db, workspaceId, serverId);
+  if (!profile) return null;
+  const rows = await db
+    .select({
+      at: AppServerMetricSample.at,
+      usedBytes: AppServerMetricSample.diskUsedBytes,
+      totalBytes: AppServerMetricSample.diskTotalBytes,
+      freeBytes: AppServerMetricSample.diskFreeBytes,
+    })
+    .from(AppServerMetricSample)
+    .where(
+      and(
+        eq(AppServerMetricSample.appServerId, profile.id),
+        gte(AppServerMetricSample.at, since),
+        isNotNull(AppServerMetricSample.diskUsedBytes),
+      ),
+    )
+    .orderBy(asc(AppServerMetricSample.at));
+  const readings = rows.flatMap((row) =>
+    row.usedBytes === null || row.totalBytes === null
+      ? []
+      : [
+          {
+            t: row.at.getTime(),
+            usedBytes: row.usedBytes,
+            totalBytes: row.totalBytes,
+            freeBytes: row.freeBytes,
+          },
+        ],
+  );
+  const last = lastDiskReading(profile);
+  if (last && last.t >= since.getTime() && last.t > (readings.at(-1)?.t ?? 0)) {
+    readings.push(last);
+  }
+  return readings;
 }
 
 // The apps on one server with their CPU and memory, and advice from 24 h of samples.

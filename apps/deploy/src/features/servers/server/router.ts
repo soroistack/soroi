@@ -1,6 +1,10 @@
 import { tracked, TRPCError } from "@trpc/server";
 import { isPlatformOwner } from "~/features/accounts/server/service";
-import { listServerDeployments } from "~/features/apps/server/service";
+import {
+  getLatestDiskReading,
+  getServerDiskHistory,
+  listServerDeployments,
+} from "~/features/apps/server/service";
 import { getResource } from "~/features/cloud-resources/server/service";
 import { getDokkrApp } from "~/features/dokkr-host/server/service";
 import { createPlanProcedures } from "~/features/operations/server/plan-procedures";
@@ -25,6 +29,7 @@ import {
 } from "~/features/servers/server/stock-queue";
 import {
   deployMarksInput,
+  diskHistoryInput,
   LIVE_METRICS_INTERVAL_MS,
   METRIC_WINDOWS,
   planServerInput,
@@ -101,7 +106,23 @@ export const serversRouter = createTRPCRouter({
       ].filter((marker) => marker.t >= since.getTime());
     }),
 
-  // Streams the last 5 minutes of CPU and network every 10 seconds.
+  // The root disk of an app server, from the agent's reports. Null for other servers.
+  diskHistory: workspaceProcedure
+    .input(diskHistoryInput)
+    .query(async ({ ctx, input }) => {
+      const row = await getResource(
+        ctx.db,
+        ctx.workspace.id,
+        "server",
+        input.id,
+      );
+      if (!row) throw NOT_FOUND();
+      const since = new Date(Date.now() - METRIC_WINDOWS[input.window].ms);
+      return getServerDiskHistory(ctx.db, ctx.workspace.id, row.id, since);
+    }),
+
+  // Streams the last 5 minutes of CPU and network every 10 seconds, with the agent's last
+  // disk report.
   liveMetrics: workspaceProcedure
     .input(serverIdInput)
     .subscription(async function* ({ ctx, input, signal }) {
@@ -112,11 +133,17 @@ export const serversRouter = createTRPCRouter({
         input.id,
       );
       if (!row) throw NOT_FOUND();
-      for await (const points of watchLiveMetrics(
-        () => loadLiveMetrics(ctx.db, row),
+      for await (const live of watchLiveMetrics(
+        async () => ({
+          points: await loadLiveMetrics(ctx.db, row),
+          disk: await getLatestDiskReading(ctx.db, ctx.workspace.id, row.id),
+        }),
         { intervalMs: LIVE_METRICS_INTERVAL_MS, signal },
       )) {
-        yield tracked(String(points.at(-1)?.t ?? 0), points);
+        yield tracked(
+          `${live.points.at(-1)?.t ?? 0}:${live.disk?.t ?? 0}`,
+          live,
+        );
       }
     }),
 
