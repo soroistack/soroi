@@ -108,7 +108,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
 
         <Card
           title="Registry login"
-          description="Only for private images. Dokkr stores the password encrypted and never shows it."
+          description="The server pulls your image from its registry. A private repository's image is private too, so the server needs a login to pull it. For GitHub (ghcr.io): your GitHub username and a classic token with only the read:packages permission. Public images need no login. Dokkr stores the password encrypted and never shows it."
           actions={
             app.registry.passwordSet ? <Badge tone="ion">set</Badge> : undefined
           }
