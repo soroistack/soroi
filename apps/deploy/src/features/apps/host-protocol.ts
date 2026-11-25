@@ -121,6 +121,9 @@ const postgresCommandSchemas = [
     memoryMb: postgresMemoryMb,
     // Null: Dokkr has no backup storage for this server. WAL is not archived.
     backup: postgresBackupRepoSchema.nullable(),
+    // Builds the image again on the newest postgres:<version>, e.g. for a minor release, and restarts
+    // Postgres when the image changed. Agents that send host facts know it; older ones ignore it.
+    refreshImage: z.boolean().optional(),
   }),
   z.object({
     type: z.literal("createAppDatabase"),
@@ -284,6 +287,19 @@ export const HOST_COMMAND_SECRET_PATHS = [
   "transferToken",
 ] as const;
 
+// A runtime in a built or pulled image, e.g. { tool: "node", version: "22.12.0" }. source says where
+// Railpack read the version, e.g. "package.json > engines > node". requested is what it asked for, e.g. "22".
+export const runtimeFactSchema = z.object({
+  tool: z.string().regex(/^[a-z0-9-]{1,32}$/),
+  version: z.string().regex(/^\d+(\.\d+){0,3}$/),
+  source: z.string().max(200).nullable(),
+  requested: z.string().max(100).nullable().default(null),
+});
+export type RuntimeFact = z.infer<typeof runtimeFactSchema>;
+
+export const BUILD_KINDS = ["dockerfile", "railpack", "image"] as const;
+export type BuildKind = (typeof BUILD_KINDS)[number];
+
 export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("none") }),
   z.object({
@@ -291,6 +307,9 @@ export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
     image: z.string(),
     imageDigest: z.string().optional(),
     durationMs: z.int().min(0),
+    // Missing on rollbacks and from older agents.
+    buildKind: z.enum(BUILD_KINDS).optional(),
+    runtimes: z.array(runtimeFactSchema).max(20).optional(),
   }),
   z.object({ kind: z.literal("postgres"), version: z.string().max(200) }),
   z.object({
@@ -415,6 +434,58 @@ export const postgresMetricsSchema = z.object({
 });
 export type PostgresMetrics = z.infer<typeof postgresMetricsSchema>;
 
+// Source packages whose installed version the agent reports. The vulnerabilities page compares them
+// with the fixed versions in Ubuntu's notices. "linux" is the kernel. Docker and Caddy come from their own repositories.
+export const HOST_WATCHED_PACKAGES = [
+  "linux",
+  "openssl",
+  "openssh",
+  "sudo",
+  "systemd",
+  "glibc",
+  "curl",
+  "nginx",
+  "redis",
+  "docker-ce",
+  "containerd.io",
+  "caddy",
+] as const;
+
+const debVersion = z.string().max(100);
+
+// The server's own system. The agent reads it about once an hour.
+export const hostFactsSchema = z.object({
+  osId: z.string().max(50),
+  osVersion: z.string().max(50),
+  // uname -r, e.g. "6.8.0-48-generic".
+  kernel: z.string().max(100),
+  pendingSecurityUpdates: z.int().min(0),
+  rebootRequired: z.boolean(),
+  // From /var/run/reboot-required.pkgs, e.g. "linux-image-6.8.0-49-generic".
+  rebootPackages: z.array(z.string().max(100)).max(50),
+  // Source package → installed version, only HOST_WATCHED_PACKAGES.
+  packages: z.record(z.string().max(64), debVersion),
+  // The newest unattended-upgrades runs from the apt history, newest first.
+  upgrades: z
+    .array(
+      z.object({
+        at: isoTime,
+        packages: z
+          .array(
+            z.object({
+              name: z.string().max(100),
+              from: debVersion.nullable(),
+              to: debVersion,
+            }),
+          )
+          .max(40),
+      }),
+    )
+    .max(10),
+  readAt: isoTime,
+});
+export type HostFacts = z.infer<typeof hostFactsSchema>;
+
 // Sent with every heartbeat from a host agent.
 export const hostMetricsSchema = z.object({
   cpuPercent: z.number().min(0),
@@ -434,5 +505,7 @@ export const hostMetricsSchema = z.object({
     }),
   ),
   postgres: postgresMetricsSchema.optional(),
+  // Absent from agents before automatic patching, and until the first read.
+  host: hostFactsSchema.optional(),
 });
 export type HostMetrics = z.infer<typeof hostMetricsSchema>;

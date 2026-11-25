@@ -3,6 +3,7 @@ import { DOCKER_NETWORK } from "~/features/apps/engine/host-runtime";
 
 import type { HostRuntime } from "./host-context";
 import { syncAddresses } from "./app-lifecycle";
+import { createHostFactsReader } from "./host-facts";
 import { readHostState } from "./host-state";
 
 type AppMetrics = HostMetrics["apps"][number];
@@ -129,6 +130,7 @@ export function parseMeminfo(text: string) {
 export function createHostMetricsCollector(runtime: HostRuntime) {
   const { ctx } = runtime;
   let previousCpu: { total: number; idle: number } | null = null;
+  const hostFacts = createHostFactsReader(ctx);
 
   async function cpuPercent() {
     const now = parseCpuTimes((await ctx.files.read("/proc/stat")) ?? "");
@@ -209,7 +211,9 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
   return async function collect(): Promise<HostMetrics> {
     const memory = parseMeminfo((await ctx.files.read("/proc/meminfo")) ?? "");
     const space = await disk().catch(() => ({ total: 0, used: 0 }));
+    const host = await hostFacts();
     return {
+      ...(host ? { host } : {}),
       cpuPercent: await cpuPercent(),
       memoryUsedBytes: memory.used,
       memoryTotalBytes: memory.total,

@@ -19,6 +19,7 @@ import {
   isHostCommand,
 } from "./host/host-commands";
 import { createHostContext } from "./host/host-context";
+import { ensureHostPatching } from "./host/host-patching";
 import { sshAskpassAnswer } from "./host/postgres/repo-login";
 import { createMetricsCollector } from "./metrics";
 import { createOrbitClient } from "./orbit-client";
@@ -59,6 +60,7 @@ async function runHost(raw: unknown) {
   // Left over when the agent stopped mid-deploy. Env files hold app secrets.
   await hostCtx.files.remove(ENV_FILES_DIR);
   await hostCtx.files.remove(BUILDS_DIR);
+  await ensureHostPatching(hostCtx);
   // Runs beside the poll loop for the life of the agent. It catches its own errors.
   void logs.run();
   await runAgentLoop({

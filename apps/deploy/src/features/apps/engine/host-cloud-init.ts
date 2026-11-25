@@ -8,9 +8,9 @@ import {
   SETUP_STATE_PATH,
 } from "~/features/databases/engines/postgres/cloud-init";
 
+import { HOST_PATCHING_FILES } from "./host-patching";
 import {
   CADDY_ADMIN_ADDRESS,
-  DOCKER_MAJOR,
   DOCKER_NETWORK,
   RAILPACK_SHA256,
   RAILPACK_VERSION,
@@ -50,15 +50,6 @@ PermitRootLogin prohibit-password
 PubkeyAuthentication yes
 MaxAuthTries 3
 `,
-  unattended: `Unattended-Upgrade::Allowed-Origins {
-  "\${distro_id}:\${distro_codename}-security";
-  "\${distro_id}ESMApps:\${distro_codename}-apps-security";
-  "\${distro_id}ESM:\${distro_codename}-infra-security";
-};
-Unattended-Upgrade::Remove-Unused-Dependencies "true";
-Unattended-Upgrade::Automatic-Reboot "true";
-Unattended-Upgrade::Automatic-Reboot-Time "04:00";
-`,
   autoUpgrades: `APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 APT::Periodic::AutocleanInterval "7";
@@ -74,11 +65,6 @@ bantime = 1h
 SystemMaxUse=500M
 SystemMaxFileSize=50M
 MaxRetentionSec=1month
-`,
-  // Keeps Docker on one major version. Security updates within it still install.
-  dockerPin: `Package: docker-ce docker-ce-cli docker-ce-rootless-extras
-Pin: version 5:${DOCKER_MAJOR}.*
-Pin-Priority: 1001
 `,
   // live-restore keeps apps running while unattended upgrades restart the Docker daemon.
   dockerDaemon: `${JSON.stringify(
@@ -272,20 +258,11 @@ function hostFiles(input: HostCloudInitInput): UserDataFile[] {
       permissions: "0644",
       content: FILES.sshd,
     },
-    {
-      path: "/etc/apt/apt.conf.d/52orbit-unattended-upgrades",
-      permissions: "0644",
-      content: FILES.unattended,
-    },
+    ...HOST_PATCHING_FILES.map((file) => ({ ...file, permissions: "0644" })),
     {
       path: "/etc/apt/apt.conf.d/20auto-upgrades",
       permissions: "0644",
       content: FILES.autoUpgrades,
-    },
-    {
-      path: "/etc/apt/preferences.d/docker",
-      permissions: "0644",
-      content: FILES.dockerPin,
     },
     {
       path: "/etc/docker/daemon.json",

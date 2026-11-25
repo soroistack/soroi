@@ -65,6 +65,16 @@ describe("host cloud-init", () => {
     expect(
       content("/etc/apt/apt.conf.d/52orbit-unattended-upgrades"),
     ).toContain('Unattended-Upgrade::Automatic-Reboot "true";');
+    // Docker and Caddy patches come from their own repositories, kept on one major version.
+    expect(
+      content("/etc/apt/apt.conf.d/52orbit-unattended-upgrades"),
+    ).toContain('"site=download.docker.com";\n  "site=dl.cloudsmith.io";');
+    expect(content("/etc/apt/preferences.d/caddy")).toContain(
+      "Pin: version 2.*",
+    );
+    expect(content("/etc/needrestart/conf.d/90-orbit.conf")).toContain(
+      "$nrconf{restart} = 'a';",
+    );
     expect(content("/etc/fail2ban/jail.d/orbit.local")).toContain(
       "[sshd]\nenabled = true",
     );

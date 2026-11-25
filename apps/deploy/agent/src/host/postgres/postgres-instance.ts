@@ -54,9 +54,25 @@ function shortHash(text: string) {
   return createHash("sha256").update(text).digest("hex").slice(0, 16);
 }
 
-// Builds orbit/postgres:<version> when it is missing or its recipe changed. The Dockerfile goes
-// through stdin, so the build has no context directory.
-export async function ensureImage(ctx: PgCtx, version: string) {
+async function imageIdOf(ctx: PgCtx, image: string) {
+  const result = await ctx.run("docker", [
+    "image",
+    "inspect",
+    "--format",
+    "{{.Id}}",
+    image,
+  ]);
+  return result.code === 0 ? result.stdout.trim() : null;
+}
+
+// Builds orbit/postgres:<version> when it is missing or its recipe changed, and on refresh, so a
+// new postgres:<version> minor release comes in. The Dockerfile goes through stdin, so the build
+// has no context directory.
+export async function ensureImage(
+  ctx: PgCtx,
+  version: string,
+  refresh = false,
+) {
   const image = postgresImage(version);
   const recipe = imageRecipe(version);
   const hash = shortHash(recipe);
@@ -67,7 +83,9 @@ export async function ensureImage(ctx: PgCtx, version: string) {
     `{{index .Config.Labels "${RECIPE_LABEL}"}}`,
     image,
   ]);
-  if (current.code === 0 && current.stdout.trim() === hash) return image;
+  if (!refresh && current.code === 0 && current.stdout.trim() === hash) {
+    return image;
+  }
   ctx.log(`Building ${image}`);
   await runChecked(
     ctx.run,
@@ -217,7 +235,12 @@ export async function ensurePostgres(
       `The data directory holds Postgres ${existing}. Dokkr does not change the major version in place.`,
     );
   }
-  const image = await ensureImage(ctx, command.version);
+  const refresh = command.refreshImage === true;
+  const imageBefore = refresh
+    ? await imageIdOf(ctx, postgresImage(command.version))
+    : null;
+  const image = await ensureImage(ctx, command.version, refresh);
+  const imageChanged = refresh && imageBefore !== (await imageIdOf(ctx, image));
 
   const network = await runChecked(ctx.run, "docker", [
     "network",
@@ -272,10 +295,13 @@ export async function ensurePostgres(
     JSON.stringify([imageRecipe(command.version), runArgsWithoutSpec]),
   );
   const state = await inspectContainer(ctx, POSTGRES_CONTAINER);
-  if (state?.running && state.spec === spec) {
+  if (state?.running && state.spec === spec && !imageChanged) {
     await containerPsql(ctx, "SELECT pg_reload_conf()");
   } else {
     if (state) {
+      if (imageChanged) {
+        ctx.log(`Restarting ${POSTGRES_CONTAINER} on the patched image`);
+      }
       await ctx.run("docker", ["stop", "--time", "60", POSTGRES_CONTAINER], {
         timeoutMs: 120_000,
       });

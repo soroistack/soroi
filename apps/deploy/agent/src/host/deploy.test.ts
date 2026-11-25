@@ -169,6 +169,7 @@ describe("deployApp from git", () => {
       "docker buildx inspect orbit-builder-v3",
       `docker buildx build --builder orbit-builder-v3 --load --progress plain --tag ${TAG} --secret id=DATABASE_URL,env=ORBIT_BUILD_SECRET_0 --secret id=NODE_ENV,env=ORBIT_BUILD_SECRET_1 --secret id=SESSION_SECRET,env=ORBIT_BUILD_SECRET_2 --file ${SRC}/Dockerfile ${SRC}`,
       `docker image inspect --format {{.Id}} ${TAG}`,
+      `docker image inspect --format {{json .Config.Env}} ${TAG}`,
       `docker run --rm --name ${NEW}-release --network orbit ${limits} --env-file /var/lib/orbit-agent/env/${NEW}-release.env ${labels} ${TAG} sh -c npm run migrate`,
       `docker rm --force ${NEW}-release`,
       `docker rm --force ${NEW}`,

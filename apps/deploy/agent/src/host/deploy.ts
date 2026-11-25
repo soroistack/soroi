@@ -1,5 +1,6 @@
 import type {
   AppRuntime,
+  BuildKind,
   HostCommand,
   HostCommandOutput,
 } from "~/features/apps/host-protocol";
@@ -23,6 +24,7 @@ import { cloneAtCommit } from "./git-source";
 import { waitHealthy } from "./health-check";
 import { readHostState, writeHostState } from "./host-state";
 import { pullImage } from "./image-source";
+import { detectRuntimes } from "./runtime-versions";
 import { createScrubber, secretValues } from "./scrub";
 
 // In-flight requests on the old container finish within this time after Caddy switches.
@@ -217,6 +219,8 @@ export async function deployApp(
       try {
         let digest: string | null;
         let startCommand = command.build.startCommand;
+        let buildKind: BuildKind = "image";
+        let railpackInfoPath: string | null = null;
         if (source.kind === "git") {
           workDir = await ctx.makeTempDir();
           const dir = `${workDir}/src`;
@@ -236,8 +240,12 @@ export async function deployApp(
             env: command.env,
             onLine: log.stream("build"),
           });
-          // Railpack bakes the start command into the image.
-          if (kind === "railpack") startCommand = undefined;
+          buildKind = kind;
+          // Railpack bakes the start command into the image. buildImage writes its info file here.
+          if (kind === "railpack") {
+            startCommand = undefined;
+            railpackInfoPath = `${workDir}/railpack-info.json`;
+          }
           log.line("build", `Built ${tag} with ${kind}`);
           digest = await imageId(runtime, tag);
         } else {
@@ -248,6 +256,11 @@ export async function deployApp(
           });
         }
         await rememberStartCommand(runtime, tag, startCommand);
+        // Dokkr compares these with the newest patch releases. A failed read only loses that check.
+        const runtimes = await detectRuntimes(ctx, {
+          image: tag,
+          railpackInfoPath,
+        }).catch(() => []);
 
         if (command.releaseCommand) {
           log.line("release", "Running the release command");
@@ -281,6 +294,8 @@ export async function deployApp(
           image: tag,
           ...(digest ? { imageDigest: digest } : {}),
           durationMs,
+          buildKind,
+          runtimes,
         };
       } finally {
         if (workDir) await ctx.files.remove(workDir);

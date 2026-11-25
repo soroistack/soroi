@@ -262,6 +262,41 @@ describe("ensurePostgres", () => {
     ).toBe(true);
   });
 
+  it("pulls a new base image on refresh and restarts only when the image changed", async () => {
+    const first = sceneOf({ container: null });
+    await ensurePostgres(first.ctx, ENSURE);
+    const spec = dockerRun(first, "orbit-postgres")
+      ?.args.find((arg) => arg.startsWith("orbit.postgres-spec="))
+      ?.split("=")[1];
+    if (!spec) throw new Error("No spec label.");
+    const refreshScene = (ids: string[]) =>
+      sceneOf({
+        container: { status: "running", spec },
+        dataVersion: "17",
+        backups: [{ name: "main", backup: [{ label: "20261030-020000F" }] }],
+        fail: (call) =>
+          call.line ===
+          "docker image inspect --format {{.Id}} orbit/postgres:17"
+            ? { stdout: `${ids.shift() ?? ""}\n` }
+            : undefined,
+      });
+
+    const patched = refreshScene(["sha256:old", "sha256:new"]);
+    await ensurePostgres(patched.ctx, { ...ENSURE, refreshImage: true });
+    expect(
+      patched.lines().some((line) => line.startsWith("docker build --pull")),
+    ).toBe(true);
+    expect(patched.lines()).toContain("docker stop --time 60 orbit-postgres");
+    expect(dockerRun(patched, "orbit-postgres")).toBeDefined();
+
+    const unchanged = refreshScene(["sha256:same", "sha256:same"]);
+    await ensurePostgres(unchanged.ctx, { ...ENSURE, refreshImage: true });
+    expect(
+      unchanged.lines().some((line) => line.startsWith("docker build --pull")),
+    ).toBe(true);
+    expect(dockerRun(unchanged, "orbit-postgres")).toBeUndefined();
+  });
+
   it("recreates the container when the memory limit changes", async () => {
     const host = sceneOf({
       container: { status: "running", spec: "old" },
