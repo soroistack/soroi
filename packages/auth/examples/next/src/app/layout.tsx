@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Hydrated } from "@/components/forms";
 
-export const metadata = { title: "@kaarel/auth Next.js example" };
+export const metadata = { title: "@kaaarel/auth Next.js example" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

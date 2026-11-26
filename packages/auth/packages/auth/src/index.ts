@@ -34,8 +34,8 @@ export type * from "./types.js";
 export type { ApiToken } from "./modules/tokens.js";
 export type { Invite, Member, Membership, Workspace } from "./modules/workspaces.js";
 
-/** Marks objects made by `createAuth`. Used by `@kaarel/auth/testing` and the CLI. */
-export const CORE = Symbol.for("@kaarel/auth/core");
+/** Marks objects made by `createAuth`. Used by `@kaaarel/auth/testing` and the CLI. */
+export const CORE = Symbol.for("@kaaarel/auth/core");
 
 type Fn = (core: Core, ctx: RequestContext, input: any) => Promise<any>;
 type Change<F extends Fn> = undefined extends Parameters<F>[2]

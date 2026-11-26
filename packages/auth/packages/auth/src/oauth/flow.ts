@@ -90,7 +90,7 @@ export async function oauthCallback(core: Core, ctx: RequestContext, provider: O
   } catch (error) {
     if (error instanceof AuthException) return errorRedirect(core, error.code, flow);
     if (!(error instanceof OAuthError)) throw error;
-    console.warn(`[@kaarel/auth] ${provider} sign-in failed: ${error.message}`);
+    console.warn(`[@kaaarel/auth] ${provider} sign-in failed: ${error.message}`);
     return errorRedirect(core, "oauth_failed", flow);
   }
 

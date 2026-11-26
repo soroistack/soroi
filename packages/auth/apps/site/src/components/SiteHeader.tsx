@@ -10,7 +10,7 @@ export function SiteHeader({ wide = false }: { wide?: boolean }) {
       <div className={`mx-auto flex h-14 items-center justify-between gap-4 px-4 sm:px-6 ${wide ? "max-w-7xl" : "max-w-6xl"}`}>
         <Link to="/" className="flex items-center gap-2.5 font-mono text-sm font-medium">
           <Logo />
-          @kaarel/auth
+          @kaaarel/auth
         </Link>
         <nav aria-label="Main" className="flex items-center gap-5 text-sm">
           <Link

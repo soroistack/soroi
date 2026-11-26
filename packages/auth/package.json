@@ -8,7 +8,7 @@
     "examples/*"
   ],
   "scripts": {
-    "test": "bun run --filter @kaarel/auth test",
+    "test": "bun run --filter @kaaarel/auth test",
     "typecheck": "bun run --filter '*' typecheck",
     "build": "bun run --filter '*' build"
   }

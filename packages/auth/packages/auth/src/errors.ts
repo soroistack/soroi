@@ -49,7 +49,7 @@ export class AuthException extends Error {
 /** A mistake in the app's auth config. Not shown to end users. */
 export class AuthConfigError extends Error {
   constructor(message: string) {
-    super(`@kaarel/auth: ${message}`);
+    super(`@kaaarel/auth: ${message}`);
     this.name = "AuthConfigError";
   }
 }

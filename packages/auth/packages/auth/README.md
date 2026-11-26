@@ -1,4 +1,4 @@
-# @kaarel/auth
+# @kaaarel/auth
 
 Framework-agnostic, server-only auth for TypeScript apps. No UI, no client SDK, no runtime dependencies.
 
@@ -9,7 +9,7 @@ Framework-agnostic, server-only auth for TypeScript apps. No UI, no client SDK, 
 - Bun 1.2+ or Node 24.7+, PostgreSQL 13+
 
 ```ts
-import { createAuth, google, password } from "@kaarel/auth";
+import { createAuth, google, password } from "@kaaarel/auth";
 
 export const auth = createAuth({
   url: process.env.BASE_URL!,

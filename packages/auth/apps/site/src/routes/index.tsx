@@ -109,10 +109,10 @@ function Landing() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-rule bg-raised py-1.5 pr-1.5 pl-4 font-mono text-sm">
                 <code className="truncate">
-                  <span className="text-muted select-none">$ </span>bun add @kaarel/auth
+                  <span className="text-muted select-none">$ </span>bun add @kaaarel/auth
                 </code>
                 <CopyButton
-                  text="bun add @kaarel/auth"
+                  text="bun add @kaaarel/auth"
                   label="Copy"
                   className="shrink-0 rounded-md px-2.5 py-1.5 font-sans text-xs font-medium text-muted hover:bg-surface hover:text-ink"
                 />

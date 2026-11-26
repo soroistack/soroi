@@ -1,8 +1,17 @@
 {
-  "name": "@kaarel/auth",
+  "name": "@kaaarel/auth",
   "version": "0.1.0",
   "description": "Framework-agnostic, server-only auth for TypeScript apps. No UI, no client SDK, no runtime dependencies.",
   "license": "MIT",
+  "homepage": "https://auth.kaarel.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaareloun/auth.kaarel.dev.git",
+    "directory": "packages/auth"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": ">=24.7",
@@ -41,7 +50,8 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "prepublishOnly": "bun run typecheck && bun test && bun run build"
   },
   "peerDependencies": {
     "@tanstack/react-router": ">=1.131",

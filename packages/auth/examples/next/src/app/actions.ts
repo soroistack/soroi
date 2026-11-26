@@ -1,6 +1,6 @@
 "use server";
 
-import type { AuthError } from "@kaarel/auth/errors";
+import type { AuthError } from "@kaaarel/auth/errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";

@@ -1,10 +1,10 @@
-# @kaarel/auth — notes for coding agents
+# @kaaarel/auth — notes for coding agents
 
 Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependencies. Full docs: https://auth.kaarel.dev/llms-full.txt
 
 ## Rules
 
-- Call the package only from server code: server functions, server actions, route handlers, server loaders. Never import `~/auth` or `@kaarel/auth` into browser code. Pages import `AuthError` and `messages` from `@kaarel/auth/errors` (no server code).
+- Call the package only from server code: server functions, server actions, route handlers, server loaders. Never import `~/auth` or `@kaaarel/auth` into browser code. Pages import `AuthError` and `messages` from `@kaaarel/auth/errors` (no server code).
 - Everything that changes something must run in a POST request (TanStack `createServerFn({ method: "POST" })`, a Next.js server action, a POST route). The package refuses changes over GET (`forbidden_origin`).
 - Follow the app's own file layout. The config can live in any server-only module (`src/auth.ts`, `lib/auth.ts`, …); page paths go in `pages`; `basePath` (default `/auth`) is where the routes mount.
 - Handle `reauth_required`: sensitive changes (e-mail change, first password, unlink, delete, provider link, `tokens.create`, `twoFactor.setup`) need a sign-in in the last 15 minutes. Ask for the password and call `auth.account.reauthenticate({ password })` or pass `password` to the call; users without a password sign in again.
@@ -23,7 +23,7 @@ Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependenc
 
 ```ts
 // a server-only module, e.g. src/auth.ts or lib/auth.ts
-import { createAuth, google, github, password, allowlist, resend, pg } from "@kaarel/auth";
+import { createAuth, google, github, password, allowlist, resend, pg } from "@kaaarel/auth";
 
 export const auth = createAuth({
   url: process.env.BASE_URL!,            // public URL; https in production
@@ -50,8 +50,8 @@ Connect the framework. Mount the routes on `<basePath>/*` and call the API from 
 
 | Framework | Adapter | Mount `/auth/*` | Changes run in | Guard |
 | --- | --- | --- | --- | --- |
-| TanStack Start | `tanstackStart()` from `@kaarel/auth/tanstack` | `createFileRoute("/auth/$")({ server: { handlers: auth.routes } })` (1.131: `createServerFileRoute("/auth/$").methods(auth.routes)`) | `createServerFn({ method: "POST" })` | `beforeLoad` → server fn → `auth.user()` |
-| Next.js 15+ | `nextjs()` from `@kaarel/auth/next` | `app/auth/[...auth]/route.ts`: `export const GET = auth.handler; export const POST = auth.handler;` | server actions | server component: `await auth.requireUser({ next: "/page" })` |
+| TanStack Start | `tanstackStart()` from `@kaaarel/auth/tanstack` | `createFileRoute("/auth/$")({ server: { handlers: auth.routes } })` (1.131: `createServerFileRoute("/auth/$").methods(auth.routes)`) | `createServerFn({ method: "POST" })` | `beforeLoad` → server fn → `auth.user()` |
+| Next.js 15+ | `nextjs()` from `@kaaarel/auth/next` | `app/auth/[...auth]/route.ts`: `export const GET = auth.handler; export const POST = auth.handler;` | server actions | server component: `await auth.requireUser({ next: "/page" })` |
 | Hono | none | `app.all("/auth/*", (c) => auth.handler(c.req.raw))` | POST route: `const api = auth.withRequest(c.req.raw)`; return `api.headers` | middleware: `auth.withRequest(c.req.raw).user()` |
 | Any (web Request) | none | send `/auth/*` to `auth.handler(request)` | POST handler with `auth.withRequest(request)`; copy `api.headers` (Set-Cookie) to the response | `auth.withRequest(request).user()` |
 
@@ -125,7 +125,7 @@ Workspace functions act on the session's active workspace unless `workspaceId` i
 
 `invalid_input invalid_email weak_password password_too_long invalid_credentials email_not_verified email_taken signup_closed access_denied rate_limited forbidden_origin not_signed_in reauth_required invalid_token link_expired oauth_failed oauth_denied oauth_email_unverified account_linked_elsewhere last_sign_in_method method_disabled invalid_code two_factor_not_enabled two_factor_already_enabled challenge_expired not_found forbidden already_member invite_email_mismatch owner_cannot_leave transfer_ownership_first`
 
-English defaults: `import { messages } from "@kaarel/auth/errors"; messages.en[code]`. A thrown `AuthException` that crosses a server function boundary arrives as a plain `Error` whose `message` is the code. For full coverage type the app's map as `Record<AuthError, string>`.
+English defaults: `import { messages } from "@kaaarel/auth/errors"; messages.en[code]`. A thrown `AuthException` that crosses a server function boundary arrives as a plain `Error` whose `message` is the code. For full coverage type the app's map as `Record<AuthError, string>`.
 
 ## Patterns (TanStack Start example)
 
@@ -146,4 +146,4 @@ beforeLoad: async ({ location }) => {
 
 App tables reference `auth.users(id)` / `auth.workspaces(id)` (uuid) with `on delete cascade`.
 
-Tests: `import { signInAs } from "@kaarel/auth/testing"; const { request } = await signInAs(auth, "a@b.dev");`
+Tests: `import { signInAs } from "@kaaarel/auth/testing"; const { request } = await signInAs(auth, "a@b.dev");`

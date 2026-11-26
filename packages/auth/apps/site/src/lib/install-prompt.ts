@@ -43,7 +43,7 @@ export const accessLabels: Record<AccessMode, string> = {
 
 const frameworkSetup: Record<Framework, { adapter: string; mount: string; calls: string; guard: string }> = {
   "tanstack-start": {
-    adapter: 'Set `framework: tanstackStart()` (import from "@kaarel/auth/tanstack").',
+    adapter: 'Set `framework: tanstackStart()` (import from "@kaaarel/auth/tanstack").',
     mount:
       'Mount `auth.routes` on a catch-all server route for `/auth/$`: `createFileRoute("/auth/$")({ server: { handlers: auth.routes } })`. On TanStack Start 1.131 use `createServerFileRoute("/auth/$").methods(auth.routes)`.',
     calls:
@@ -52,7 +52,7 @@ const frameworkSetup: Record<Framework, { adapter: string; mount: string; calls:
       "Protect signed-in routes with `beforeLoad` that calls a server function returning `auth.user()`, and redirects to the login page with `next` when it is null.",
   },
   nextjs: {
-    adapter: 'Set `framework: nextjs()` (import from "@kaarel/auth/next").',
+    adapter: 'Set `framework: nextjs()` (import from "@kaaarel/auth/next").',
     mount:
       "Create the route handler `app/auth/[...auth]/route.ts` with `export const GET = auth.handler; export const POST = auth.handler;` (adjust the folder if the app uses `src/app`).",
     calls:
@@ -81,8 +81,8 @@ const frameworkSetup: Record<Framework, { adapter: string; mount: string; calls:
 
 const driverSetup: Record<Driver, string> = {
   bun: "`db: process.env.DATABASE_URL` (this works on the Bun runtime only).",
-  pg: "`db: pg(pool)` with the app's `new Pool({ connectionString: process.env.DATABASE_URL })` (import `pg` from @kaarel/auth). Install the `pg` driver only if the app does not have it.",
-  "postgres-js": "`db: postgresJs(sql)` with the app's `postgres(process.env.DATABASE_URL)` client (import `postgresJs` from @kaarel/auth).",
+  pg: "`db: pg(pool)` with the app's `new Pool({ connectionString: process.env.DATABASE_URL })` (import `pg` from @kaaarel/auth). Install the `pg` driver only if the app does not have it.",
+  "postgres-js": "`db: postgresJs(sql)` with the app's `postgres(process.env.DATABASE_URL)` client (import `postgresJs` from @kaaarel/auth).",
 };
 
 const accessSetup: Record<AccessMode, string | null> = {
@@ -151,7 +151,7 @@ export function buildInstallPrompt(options: InstallOptions): string {
     fw.adapter,
   ];
   const steps = [
-    "Install `@kaarel/auth`.",
+    "Install `@kaaarel/auth`.",
     `Create the auth config in a server-only module that fits this app's layout (for example \`src/auth.ts\` or \`lib/auth.ts\`). Call \`createAuth({ ... })\` with:\n${config.map((c) => `   - ${c}`).join("\n")}`,
     fw.mount,
     fw.calls,
@@ -161,15 +161,15 @@ export function buildInstallPrompt(options: InstallOptions): string {
     ...(modules.tokens
       ? ["In API routes, read bearer tokens with `auth.withRequest(request).session()`. Answer 401 when it is null, and check `scopes` yourself."]
       : []),
-    ...(extras.tests ? ["Add tests that sign in with `signInAs(auth, email)` from `@kaarel/auth/testing`. `await auth.settled()` before reading e-mails."] : []),
+    ...(extras.tests ? ["Add tests that sign in with `signInAs(auth, email)` from `@kaaarel/auth/testing`. `await auth.settled()` before reading e-mails."] : []),
     `Add ${env.map((e) => `\`${e}\``).join(", ")} to the env example file.`,
     "Run `bunx --bun kaarel-auth doctor` and fix what it reports. Tell me the redirect URIs it prints.",
   ];
 
   const lines: string[] = [
-    "# Add login to this app with @kaarel/auth",
+    "# Add login to this app with @kaaarel/auth",
     "",
-    `Read ${SITE_URL}/llms-full.txt first. It has the whole API. After install, also read node_modules/@kaarel/auth/AGENTS.md.`,
+    `Read ${SITE_URL}/llms-full.txt first. It has the whole API. After install, also read node_modules/@kaaarel/auth/AGENTS.md.`,
     "",
     `Framework: ${frameworkLabels[options.framework]}. Database: PostgreSQL, ${driverLabels[options.driver]}.`,
     "",
@@ -179,7 +179,7 @@ export function buildInstallPrompt(options: InstallOptions): string {
     "",
     "## Rules",
     "",
-    "- Show every `AuthError` a call can return, in the app's own words. Pages import `AuthError` and `messages` from `@kaarel/auth/errors`; never import `@kaarel/auth` into browser code.",
+    "- Show every `AuthError` a call can return, in the app's own words. Pages import `AuthError` and `messages` from `@kaaarel/auth/errors`; never import `@kaaarel/auth` into browser code.",
     "- Handle `reauth_required`: ask for the password and call `auth.account.reauthenticate({ password })`, then retry.",
     "- Use `result.redirectTo` after sign-in and after the two-factor step.",
     "- Do not add a client SDK or any other auth package. Do not write session or cookie code by hand. Do not render pages from the auth package.",

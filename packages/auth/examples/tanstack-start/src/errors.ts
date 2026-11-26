@@ -1,4 +1,4 @@
-import type { AuthError } from "@kaarel/auth/errors";
+import type { AuthError } from "@kaaarel/auth/errors";
 
 const text: Partial<Record<AuthError, string>> = {
   invalid_credentials: "Wrong e-mail or password.",

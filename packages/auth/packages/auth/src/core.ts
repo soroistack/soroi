@@ -166,7 +166,7 @@ export function createCore(config: AuthConfig): Core {
     background(work) {
       const promise = Promise.resolve()
         .then(work)
-        .catch((error) => console.error("[@kaarel/auth] background task failed:", error))
+        .catch((error) => console.error("[@kaaarel/auth] background task failed:", error))
         .finally(() => pending.delete(promise));
       pending.add(promise);
     },
@@ -234,7 +234,7 @@ export function createContext(
   const ip = core.config.ip ? core.config.ip(request) : (forwardedIp(request) ?? socketIp?.() ?? null);
   if (!ip && !warnedNoIp && production()) {
     warnedNoIp = true;
-    console.warn("[@kaarel/auth] no client IP on a request, so per-IP rate limits are off. Set `ip` in the config.");
+    console.warn("[@kaaarel/auth] no client IP on a request, so per-IP rate limits are off. Set `ip` in the config.");
   }
   return {
     request,

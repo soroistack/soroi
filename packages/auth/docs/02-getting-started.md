@@ -10,7 +10,7 @@ The package works with any framework that gives you a web `Request`. Steps 1–3
 ## 1. Install
 
 ```sh
-bun add @kaarel/auth
+bun add @kaaarel/auth
 ```
 
 ## 2. Add the env vars
@@ -29,7 +29,7 @@ RESEND_API_KEY=
 Put it in a server-only module. The name and folder are up to you: `src/auth.ts`, `lib/auth.ts`, `server/auth.ts`.
 
 ```ts
-import { createAuth, google, password, resend } from "@kaarel/auth";
+import { createAuth, google, password, resend } from "@kaaarel/auth";
 
 export const auth = createAuth({
   url: process.env.BASE_URL!,
@@ -55,7 +55,7 @@ Each framework needs three things: the `/auth/*` routes, a place to call the API
 ### TanStack Start
 
 ```ts
-// in createAuth: framework: tanstackStart()   (import from "@kaarel/auth/tanstack")
+// in createAuth: framework: tanstackStart()   (import from "@kaaarel/auth/tanstack")
 
 // routes/auth.$.ts — the /auth/* routes
 export const Route = createFileRoute("/auth/$")({ server: { handlers: auth.routes } });
@@ -81,7 +81,7 @@ Never name a file `src/server.ts`: TanStack Start uses that name for its server 
 ### Next.js (App Router)
 
 ```ts
-// in createAuth: framework: nextjs()   (import from "@kaarel/auth/next")
+// in createAuth: framework: nextjs()   (import from "@kaaarel/auth/next")
 
 // app/auth/[...auth]/route.ts — the /auth/* routes
 export const GET = auth.handler;
@@ -133,7 +133,7 @@ See [Frameworks](/docs/frameworks) for more, and how to write an adapter.
 The page is yours. It posts e-mail and password to your POST handler from step 4 and shows the result:
 
 ```tsx
-import type { AuthError } from "@kaarel/auth/errors";
+import type { AuthError } from "@kaaarel/auth/errors";
 
 const text: Partial<Record<AuthError, string>> = {
   invalid_credentials: "Wrong e-mail or password.",
@@ -151,7 +151,7 @@ else showError(text[result.error] ?? "Something went wrong.");
 - Redirect flows send errors back as `?error=<code>`, so read `error` from the query string too.
 - A verification link opened in another browser lands on `/login?verified=1`: show "E-mail confirmed, sign in".
 - Sign-out is a form: `<form method="post" action="/auth/sign-out"><button>Sign out</button></form>`.
-- Pages import from `@kaarel/auth/errors` only. `@kaarel/auth` is server code.
+- Pages import from `@kaaarel/auth/errors` only. `@kaaarel/auth` is server code.
 
 ## 6. Check the setup
 

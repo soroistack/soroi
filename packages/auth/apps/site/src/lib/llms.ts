@@ -10,7 +10,7 @@ function absoluteLinks(markdown: string) {
 export function llmsTxt() {
   const list = pages.map((page) => `- [${page.title}](${SITE_URL}/docs/${page.slug}.md): ${page.description}`);
   return [
-    "# @kaarel/auth",
+    "# @kaaarel/auth",
     "",
     `> ${SUMMARY}`,
     "",
@@ -27,7 +27,7 @@ export function llmsFullTxt() {
   const sections = pages.map((page) =>
     [`<!-- ${SITE_URL}/docs/${page.slug} -->`, "", absoluteLinks(page.body).trimEnd()].join("\n"),
   );
-  return [`# @kaarel/auth documentation`, "", `> ${SUMMARY}`, "", ...sections.map((s) => `---\n\n${s}\n`)].join("\n");
+  return [`# @kaaarel/auth documentation`, "", `> ${SUMMARY}`, "", ...sections.map((s) => `---\n\n${s}\n`)].join("\n");
 }
 
 export function markdownPage(slug: string) {

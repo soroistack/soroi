@@ -8,7 +8,7 @@ description: Sign in as a user in tests and in local development.
 ## In tests
 
 ```ts
-import { signInAs } from "@kaarel/auth/testing";
+import { signInAs } from "@kaaarel/auth/testing";
 import { auth } from "~/auth";
 
 test("the deals page needs a session", async () => {
