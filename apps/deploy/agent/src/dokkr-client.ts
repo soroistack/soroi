@@ -23,7 +23,7 @@ import {
 
 export type FetchFn = typeof fetch;
 
-export interface OrbitClient {
+export interface DokkrClient {
   bootstrap: (input: {
     bootstrapToken: string;
     agentVersion: string;
@@ -70,10 +70,10 @@ export function isUnauthorized(error: unknown) {
 }
 
 // Talks to Dokkr over HTTPS. The agent never listens on a port; every exchange starts here.
-export function createOrbitClient(
+export function createDokkrClient(
   baseUrl: string,
   fetchFn: FetchFn = fetch,
-): OrbitClient {
+): DokkrClient {
   async function post(
     path: string,
     body: unknown,
@@ -176,7 +176,7 @@ export function createOrbitClient(
       if (!response.ok) throw new Error(`${response.status} ${path}`);
       return {
         bytes: new Uint8Array(await response.arrayBuffer()),
-        sha256: response.headers.get("x-orbit-agent-sha256"),
+        sha256: response.headers.get("x-dokkr-agent-sha256"),
       };
     },
   };

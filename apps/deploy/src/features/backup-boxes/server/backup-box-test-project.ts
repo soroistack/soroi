@@ -6,7 +6,7 @@ import type { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge
 import { afterAll, beforeAll } from "vitest";
 
 export const TEST_HOST_KEY =
-  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitTestHostKey0123456789abcdefghijk";
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDokkrTestHostKey0123456789abcdefghijk";
 
 // For database tests: a Dokkr "backups" project whose Storage Boxes live in the edge workspace's
 // fake Hetzner. Call after useEdgeTestWorkspace. Deletes its boxes and accounts afterwards.

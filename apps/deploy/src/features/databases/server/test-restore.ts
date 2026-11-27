@@ -326,7 +326,7 @@ export async function startTestRestore(
     });
     // The egress firewall has no inbound rules, so it also blocks every inbound connection.
     const created = await providers.cloud.createServer({
-      name: `orbit-test-restore-${row.id.slice(0, 8)}`,
+      name: `dokkr-test-restore-${row.id.slice(0, 8)}`,
       serverType: workerType.name,
       image: DATABASE_IMAGE,
       location: database.location,

@@ -175,8 +175,8 @@ describe.skipIf(!databaseUrl)("SSH key operations (database)", () => {
       name: `${tag}-laptop`,
       public_key: publicKey,
       labels: {
-        "orbit.workspace": member.workspace.id,
-        "orbit.managed": "true",
+        "dokkr.workspace": member.workspace.id,
+        "dokkr.managed": "true",
       },
     });
     const [mirrored] = await cloud.listResources(

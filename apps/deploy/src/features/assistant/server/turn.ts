@@ -292,7 +292,7 @@ export async function runTurn(
         ? [
             {
               type: "text" as const,
-              text: `<orbit_plan_updates>\n${updates.lines.join("\n")}\n</orbit_plan_updates>`,
+              text: `<dokkr_plan_updates>\n${updates.lines.join("\n")}\n</dokkr_plan_updates>`,
             },
           ]
         : []),

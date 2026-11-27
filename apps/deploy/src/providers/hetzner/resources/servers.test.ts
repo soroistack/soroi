@@ -36,7 +36,7 @@ describe("servers against the fake API", () => {
       image: "ubuntu-24.04",
       location: "fsn1",
       sshKeys: ["ops"],
-      labels: { "orbit.workspace": "ws-1" },
+      labels: { "dokkr.workspace": "ws-1" },
     });
     expect(created.server).toMatchObject({
       name: "web-1",
@@ -72,7 +72,7 @@ describe("servers against the fake API", () => {
     expect((await provider.getServer(created.server.id))?.status).toBe("off");
 
     const listed = await provider.listServers({
-      labelSelector: "orbit.workspace=ws-1",
+      labelSelector: "dokkr.workspace=ws-1",
     });
     expect(listed.map((server) => server.name)).toEqual(["web-1"]);
 
@@ -210,12 +210,12 @@ describe("servers against the fake API", () => {
     });
     expect((await provider.listNetworks())[0]?.ipRange).toBe("10.0.0.0/16");
 
-    const zone = await provider.getZone("orbit.test");
+    const zone = await provider.getZone("dokkr.test");
     expect(zone?.recordCount).toBe(2);
-    const target = { zone: "orbit.test", name: "api", type: "A" as const };
+    const target = { zone: "dokkr.test", name: "api", type: "A" as const };
     await provider.addRecords(target, [{ value: "192.0.2.20" }], 300);
     await provider.setRecords(target, [{ value: "192.0.2.21" }]);
-    const records = await provider.listRecordSets("orbit.test", {
+    const records = await provider.listRecordSets("dokkr.test", {
       types: ["A"],
     });
     expect(records.find((rrset) => rrset.name === "api")?.records).toEqual([
@@ -223,7 +223,7 @@ describe("servers against the fake API", () => {
     ]);
     await provider.removeRecords(target, [{ value: "192.0.2.21" }]);
     expect(
-      (await provider.listRecordSets("orbit.test")).some(
+      (await provider.listRecordSets("dokkr.test")).some(
         (rrset) => rrset.name === "api",
       ),
     ).toBe(false);

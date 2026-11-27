@@ -322,7 +322,7 @@ export interface DomainQuote {
   renewalCents: number;
 }
 
-export type SearchStatus = AvailabilityStatus | "not_sold" | "in_orbit";
+export type SearchStatus = AvailabilityStatus | "not_sold" | "in_dokkr";
 
 export interface SearchResult {
   domain: string;
@@ -415,7 +415,7 @@ export async function searchDomains(
       hosted &&
       (hosted.workspaceId !== workspaceId || hosted.name !== result.domain)
     ) {
-      result.status = "in_orbit";
+      result.status = "in_dokkr";
       result.priceCents = null;
       result.renewalCents = null;
     }

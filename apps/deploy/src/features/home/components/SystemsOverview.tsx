@@ -1,5 +1,5 @@
 import type { StackOverview } from "~/features/apps/server/stack-overview";
-import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import type { StackSelection } from "~/features/home/components/stack-selection";
 import { formatCents } from "~/features/billing/format-money";
 import { setupDotStatus } from "~/features/home/home";
 import { DISK_TONE_TEXT } from "~/features/servers/components/DiskUsageBar";
@@ -8,7 +8,7 @@ import { StatusDot } from "~/ui/StatusDot";
 
 interface SystemsOverviewProps {
   stack: StackOverview;
-  onSelect: (next: OrbitSelection) => void;
+  onSelect: (next: StackSelection) => void;
 }
 
 const ROW =
@@ -21,7 +21,7 @@ export function SystemsOverview({ stack, onSelect }: SystemsOverviewProps) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <h2
-          id="orbit-focus-title"
+          id="stack-focus-title"
           className="font-display text-fg text-lg font-medium tracking-tight"
         >
           Your systems

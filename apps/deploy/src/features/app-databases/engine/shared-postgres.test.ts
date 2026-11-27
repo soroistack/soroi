@@ -25,7 +25,7 @@ describe("shared Postgres config", () => {
     expect(conf).toContain(
       "archive_command = 'pgbackrest --config=/etc/pgbackrest/pgbackrest.conf --stanza=main archive-push %p'",
     );
-    expect(conf).toContain("hba_file = '/etc/orbit-postgres/pg_hba.conf'");
+    expect(conf).toContain("hba_file = '/etc/dokkr-postgres/pg_hba.conf'");
     expect(conf.trim().endsWith("listen_addresses = '*'")).toBe(true);
     expect(conf).toContain("max_wal_size = 1GB");
   });
@@ -47,7 +47,7 @@ describe("shared Postgres config", () => {
     expect(renderRestorePgHba()).toMatch(/host\s+all\s+all\s+all\s+reject/);
   });
 
-  it("allows only the orbit network with a password, and the superuser only over the socket", () => {
+  it("allows only the dokkr network with a password, and the superuser only over the socket", () => {
     const hba = renderSharedPgHba(["172.18.0.0/16", "fd00:1::/64"]);
     const lines = hba
       .split("\n")
@@ -65,7 +65,7 @@ describe("shared Postgres config", () => {
     expect(() => renderSharedPgHba(["0.0.0.0/0 trust\nhost"])).toThrow();
   });
 
-  it("parses the orbit network's subnets", () => {
+  it("parses the dokkr network's subnets", () => {
     expect(
       parseNetworkSubnets(
         '[{"Subnet":"172.18.0.0/16","Gateway":"172.18.0.1"},{"Subnet":"bad"}]\n',
@@ -75,7 +75,7 @@ describe("shared Postgres config", () => {
   });
 
   it("builds pgBackRest into the official image of the version", () => {
-    expect(postgresImage("17")).toBe("orbit/postgres:17");
+    expect(postgresImage("17")).toBe("dokkr/postgres:17");
     expect(imageRecipe("16")).toMatch(/^FROM postgres:16-bookworm\n/);
     expect(imageRecipe("17")).toContain(
       "apt-get install -y --no-install-recommends pgbackrest",

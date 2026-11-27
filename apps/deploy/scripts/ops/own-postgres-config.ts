@@ -3,7 +3,7 @@ import { parseS3Endpoint } from "../../src/features/databases/engines/postgres/p
 import { renderPostgresConf } from "../../src/features/databases/engines/postgres/postgres-config";
 
 // Dokkr's own database uses the same renderers as managed databases (dogfood). Only the inputs differ.
-export const OWN_STANZA = "orbit";
+export const OWN_STANZA = "dokkr";
 export const OWN_PGBACKREST_CONFIG = "/etc/pgbackrest/pgbackrest.conf";
 // Postgres shares the server with the Dokkr app, so it gets half of the RAM.
 const POSTGRES_SHARE_OF_RAM = 0.5;
@@ -29,7 +29,7 @@ export function renderOwnPgbackrest(input: OwnBackupInput) {
       endpoint: parseS3Endpoint(input.endpoint),
       region: input.region,
       bucket: input.bucket,
-      path: "/orbit-control-plane",
+      path: "/dokkr-control-plane",
       accessKey: input.accessKey,
       secretKey: input.secretKey,
       cipherPass: input.cipherPass,

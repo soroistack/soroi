@@ -1,5 +1,5 @@
-import type { Planet } from "~/features/home/components/orbit-map-layout";
-import { selectOnKey } from "~/features/home/components/orbit-keys";
+import type { Planet } from "~/features/home/components/stack-map-layout";
+import { selectOnKey } from "~/features/home/components/stack-keys";
 
 const TONE_COLORS = {
   ion: "var(--color-ion)",
@@ -8,7 +8,7 @@ const TONE_COLORS = {
   off: "var(--color-fg-subtle)",
 } as const;
 
-interface OrbitPlanetProps {
+interface StackPlanetProps {
   planet: Planet;
   sublabel: string;
   label: string;
@@ -18,21 +18,21 @@ interface OrbitPlanetProps {
 }
 
 // A server: its glow follows live CPU, its rings carry the apps. The whole system is the target.
-export function OrbitPlanet({
+export function StackPlanet({
   planet,
   sublabel,
   label,
   selected,
   gradientPrefix,
   onSelect,
-}: OrbitPlanetProps) {
+}: StackPlanetProps) {
   const color = TONE_COLORS[planet.tone];
   return (
     <g
       role="link"
       tabIndex={0}
       aria-label={label}
-      data-orbit-target={planet.id}
+      data-stack-target={planet.id}
       className="group/planet cursor-pointer outline-none"
       onClick={onSelect}
       onKeyDown={selectOnKey(onSelect)}

@@ -73,7 +73,7 @@ export const serverEnvSchema = z.object({
     .string()
     .regex(/^[a-z0-9-]*$/)
     .default(""),
-  ORBIT_MARKUP_PCT: optionalNumber.pipe(
+  DOKKR_MARKUP_PCT: optionalNumber.pipe(
     z.number().min(0).max(1000).default(20),
   ),
   DEFAULT_SPEND_CAP_CENTS: optionalNumber.pipe(
@@ -92,7 +92,7 @@ export const serverEnvSchema = z.object({
   // The keys cover the whole backups project. Each database also gets its own repository cipher pass.
   BACKUP_S3_ACCESS_KEY: z.string().default(""),
   BACKUP_S3_SECRET_KEY: z.string().default(""),
-  // JSON map of location to bucket, e.g. {"fsn1":"orbit-backups-fsn1"}. Databases are offered only there.
+  // JSON map of location to bucket, e.g. {"fsn1":"dokkr-backups-fsn1"}. Databases are offered only there.
   BACKUP_S3_BUCKETS: z
     .string()
     .default("{}")
@@ -114,7 +114,7 @@ export const serverEnvSchema = z.object({
   // "path" for MinIO in development. Hetzner Object Storage uses "host".
   BACKUP_S3_URI_STYLE: z.enum(["host", "path"]).default("host"),
   // Path of the compiled database agent that /api/agent/binary serves.
-  AGENT_BINARY_PATH: z.string().default("agent/dist/orbit-agent"),
+  AGENT_BINARY_PATH: z.string().default("agent/dist/dokkr-agent"),
   // The Dokkr GitHub App for app deploys. Empty disables GitHub: the UI shows "GitHub not configured".
   GITHUB_APP_ID: z.string().default(""),
   // PEM. Literal "\n" sequences are allowed.

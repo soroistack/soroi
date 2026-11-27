@@ -2,7 +2,7 @@ import type { PollResponse } from "~/features/databases/agent-protocol";
 import { describe, expect, it, vi } from "vitest";
 import { SETUP_STATE_PATH } from "~/features/databases/engines/postgres/cloud-init";
 
-import type { OrbitClient } from "./orbit-client";
+import type { DokkrClient } from "./dokkr-client";
 import {
   createCommandQueue,
   ensureToken,
@@ -14,8 +14,8 @@ import { createTestContext } from "./test-context";
 
 const COMMAND_ID = "6f2b7a3e-1111-4222-8333-444455556666";
 
-function fakeClient(overrides: Partial<OrbitClient> = {}) {
-  const client: OrbitClient = {
+function fakeClient(overrides: Partial<DokkrClient> = {}) {
+  const client: DokkrClient = {
     bootstrap: vi.fn(() =>
       Promise.resolve({
         agentToken: "oat_long-lived-token-0123456789",
@@ -45,13 +45,13 @@ describe("bootstrap", () => {
     const deps = {
       ctx,
       client,
-      tokenPath: "/var/lib/orbit-agent/token",
-      configPath: "/etc/orbit/agent.json",
+      tokenPath: "/var/lib/dokkr-agent/token",
+      configPath: "/etc/dokkr/agent.json",
     };
     expect(await ensureToken(deps)).toBe("oat_long-lived-token-0123456789");
-    expect(modes.get("/var/lib/orbit-agent/token")).toBe(0o600);
+    expect(modes.get("/var/lib/dokkr-agent/token")).toBe(0o600);
     expect(
-      JSON.parse(files.get("/etc/orbit/agent.json") ?? "{}"),
+      JSON.parse(files.get("/etc/dokkr/agent.json") ?? "{}"),
     ).toMatchObject({ bootstrapToken: null });
     // The second start reads the stored token and never calls bootstrap again.
     expect(await ensureToken(deps)).toBe("oat_long-lived-token-0123456789");

@@ -24,6 +24,7 @@ import { cloneAtCommit } from "./git-source";
 import { waitHealthy } from "./health-check";
 import { readHostState, writeHostState } from "./host-state";
 import { pullImage } from "./image-source";
+import { finishOldNetwork, withDataVolumeMove } from "./rename-migration";
 import { detectRuntimes } from "./runtime-versions";
 import { createScrubber, secretValues } from "./scrub";
 
@@ -273,31 +274,38 @@ export async function deployApp(
           railpackInfoPath,
         }).catch(() => []);
 
-        if (command.releaseCommand) {
-          log.line("release", "Running the release command");
-          await runRelease(ctx, {
-            name: containerName(app.slug, command.deploymentId),
-            image: tag,
-            app,
-            deploymentId: command.deploymentId,
-            env: command.env,
-            command: command.releaseCommand,
-            onLine: log.stream("release"),
-          }).catch((error: unknown) => {
-            throw new Error(
-              `${message(error)} The deploy stopped. The previous version stays live.`,
-            );
-          });
-        }
+        await withDataVolumeMove(
+          runtime,
+          { app, say: (text) => log.line("deploy", text) },
+          async () => {
+            if (command.releaseCommand) {
+              log.line("release", "Running the release command");
+              await runRelease(ctx, {
+                name: containerName(app.slug, command.deploymentId),
+                image: tag,
+                app,
+                deploymentId: command.deploymentId,
+                env: command.env,
+                command: command.releaseCommand,
+                onLine: log.stream("release"),
+              }).catch((error: unknown) => {
+                throw new Error(
+                  `${message(error)} The deploy stopped. The previous version stays live.`,
+                );
+              });
+            }
 
-        await startAndSwitch(runtime, {
-          deploymentId: command.deploymentId,
-          app,
-          image: tag,
-          env: command.env,
-          log,
-          scrub,
-        });
+            await startAndSwitch(runtime, {
+              deploymentId: command.deploymentId,
+              app,
+              image: tag,
+              env: command.env,
+              log,
+              scrub,
+            });
+          },
+        );
+        await finishOldNetwork(ctx);
         const durationMs = Math.max(0, ctx.now().getTime() - started);
         log.line("deploy", `Live in ${Math.round(durationMs / 1000)} s`);
         return {
@@ -336,14 +344,20 @@ export async function rollbackApp(
         throw new Error(`${command.image} is no longer on this server.`);
       }
       log.line("deploy", `Rolling back to ${command.image}`);
-      await startAndSwitch(runtime, {
-        deploymentId: command.deploymentId,
-        app: command.app,
-        image: command.image,
-        env: command.env,
-        log,
-        scrub,
-      });
+      await withDataVolumeMove(
+        runtime,
+        { app: command.app, say: (text) => log.line("deploy", text) },
+        () =>
+          startAndSwitch(runtime, {
+            deploymentId: command.deploymentId,
+            app: command.app,
+            image: command.image,
+            env: command.env,
+            log,
+            scrub,
+          }),
+      );
+      await finishOldNetwork(ctx);
       return {
         kind: "deploy" as const,
         image: command.image,

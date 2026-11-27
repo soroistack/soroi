@@ -282,12 +282,12 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
       month: "2026-09",
       status: "open",
       totalCents: 197,
-      stripeInvoiceId: `in_orbit-period-${period?.id}`,
+      stripeInvoiceId: `in_dokkr-period-${period?.id}`,
     });
     expect(mine()[0]).toMatchObject({
       currency: "eur",
       lines: [{ description: "CX23 server in Falkenstein", amountCents: 197 }],
-      idempotencyKey: `orbit-period-${period?.id}`,
+      idempotencyKey: `dokkr-period-${period?.id}`,
     });
 
     const overview = await m.service.getBillingOverview(db, workspace.id, now);
@@ -798,7 +798,7 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
     ) =>
       m.service.chargeOneOffInvoice(db, fake.gateway, {
         workspaceId: workspace.id,
-        description: "launchorbit.dev — registration, 1 year",
+        description: "launchdokkr.dev — registration, 1 year",
         amountCents: 1000,
         metadata: { orderId: key },
         idempotencyKey: key,
@@ -879,7 +879,7 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
       "refunded",
     ]);
     expect(oneOff[0]).toMatchObject({
-      description: "launchorbit.dev — registration, 1 year",
+      description: "launchdokkr.dev — registration, 1 year",
       totalCents: 1000,
     });
   });

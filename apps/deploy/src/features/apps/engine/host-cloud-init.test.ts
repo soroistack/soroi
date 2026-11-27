@@ -17,7 +17,7 @@ function render(
   overrides: Partial<Parameters<typeof renderHostCloudInit>[0]> = {},
 ) {
   return renderHostCloudInit({
-    orbitBaseUrl: "https://dokkr.dev",
+    dokkrBaseUrl: "https://dokkr.dev",
     bootstrapToken: BOOTSTRAP,
     agentBinaryUrl: "https://dokkr.dev/api/agent/binary",
     agentSha256: SHA,
@@ -32,7 +32,7 @@ describe("host cloud-init", () => {
     const userData = render();
     expect(Buffer.byteLength(userData)).toBeLessThan(MAX_USER_DATA_BYTES / 2);
     const files = decodeCloudInitFiles(userData);
-    const config = files.get("/etc/orbit/agent.json");
+    const config = files.get("/etc/dokkr/agent.json");
     expect(config?.permissions).toBe("0600");
     expect(
       hostAgentConfigSchema.parse(JSON.parse(config?.content ?? "{}")),
@@ -42,7 +42,7 @@ describe("host cloud-init", () => {
       mode: "host",
     });
     for (const [path, file] of files) {
-      if (path !== "/etc/orbit/agent.json")
+      if (path !== "/etc/dokkr/agent.json")
         expect(file.content).not.toContain(BOOTSTRAP);
     }
     expect(userData).not.toContain(BOOTSTRAP);
@@ -56,29 +56,29 @@ describe("host cloud-init", () => {
     );
     const files = decodeCloudInitFiles(userData);
     const content = (path: string) => files.get(path)?.content ?? "";
-    expect(content("/etc/ssh/sshd_config.d/10-orbit.conf")).toContain(
+    expect(content("/etc/ssh/sshd_config.d/10-dokkr.conf")).toContain(
       "PasswordAuthentication no",
     );
-    expect(content("/etc/ssh/sshd_config.d/10-orbit.conf")).toContain(
+    expect(content("/etc/ssh/sshd_config.d/10-dokkr.conf")).toContain(
       "PermitRootLogin prohibit-password",
     );
     expect(
-      content("/etc/apt/apt.conf.d/52orbit-unattended-upgrades"),
+      content("/etc/apt/apt.conf.d/52dokkr-unattended-upgrades"),
     ).toContain('Unattended-Upgrade::Automatic-Reboot "true";');
     // Docker and Caddy patches come from their own repositories, kept on one major version.
     expect(
-      content("/etc/apt/apt.conf.d/52orbit-unattended-upgrades"),
+      content("/etc/apt/apt.conf.d/52dokkr-unattended-upgrades"),
     ).toContain('"site=download.docker.com";\n  "site=dl.cloudsmith.io";');
     expect(content("/etc/apt/preferences.d/caddy")).toContain(
       "Pin: version 2.*",
     );
-    expect(content("/etc/needrestart/conf.d/90-orbit.conf")).toContain(
+    expect(content("/etc/needrestart/conf.d/90-dokkr.conf")).toContain(
       "$nrconf{restart} = 'a';",
     );
-    expect(content("/etc/fail2ban/jail.d/orbit.local")).toContain(
+    expect(content("/etc/fail2ban/jail.d/dokkr.local")).toContain(
       "[sshd]\nenabled = true",
     );
-    expect(content("/etc/systemd/journald.conf.d/orbit.conf")).toContain(
+    expect(content("/etc/systemd/journald.conf.d/dokkr.conf")).toContain(
       "SystemMaxUse=500M",
     );
     expect(content("/etc/apt/preferences.d/docker")).toContain(
@@ -88,19 +88,19 @@ describe("host cloud-init", () => {
       "log-driver": "local",
       "log-opts": { "max-size": "10m", "max-file": "3" },
     });
-    expect(content("/etc/orbit/Caddyfile")).toContain("admin localhost:2019");
-    expect(content("/etc/systemd/system/caddy.service.d/orbit.conf")).toContain(
+    expect(content("/etc/dokkr/Caddyfile")).toContain("admin localhost:2019");
+    expect(content("/etc/systemd/system/caddy.service.d/dokkr.conf")).toContain(
       "--resume",
     );
-    expect(content("/etc/systemd/system/orbit-agent.service")).toContain(
-      "ExecStart=/usr/local/bin/orbit-agent run",
+    expect(content("/etc/systemd/system/dokkr-agent.service")).toContain(
+      "ExecStart=/usr/local/bin/dokkr-agent run",
     );
     expect(
-      content("/etc/systemd/system/orbit-metadata-guard.service"),
+      content("/etc/systemd/system/dokkr-metadata-guard.service"),
     ).toContain("-I DOCKER-USER -d 169.254.169.254 -j REJECT");
 
-    const script = content("/usr/local/sbin/orbit-setup");
-    expect(files.get("/usr/local/sbin/orbit-setup")?.permissions).toBe("0700");
+    const script = content("/usr/local/sbin/dokkr-setup");
+    expect(files.get("/usr/local/sbin/dokkr-setup")?.permissions).toBe("0700");
     for (const line of [
       "ufw default deny incoming",
       "ufw allow 22/tcp",
@@ -113,11 +113,11 @@ describe("host cloud-init", () => {
       "apt-get install -y -q docker-ce docker-ce-cli containerd.io docker-buildx-plugin caddy",
       "https://download.docker.com/linux/ubuntu",
       "https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main",
-      "docker network inspect orbit >/dev/null 2>&1 || docker network create --driver bridge orbit",
+      "docker network inspect dokkr >/dev/null 2>&1 || docker network create --driver bridge dokkr",
       `railpack-v${RAILPACK_VERSION}-x86_64-unknown-linux-musl.tar.gz`,
       `echo '${RAILPACK_SHA256}  /tmp/railpack.tgz' | sha256sum -c -`,
-      `echo '${SHA}  /usr/local/bin/orbit-agent.new' | sha256sum -c -`,
-      "systemctl enable --now orbit-agent.service",
+      `echo '${SHA}  /usr/local/bin/dokkr-agent.new' | sha256sum -c -`,
+      "systemctl enable --now dokkr-agent.service",
       'echo "done setup',
     ]) {
       expect(script).toContain(line);
@@ -129,7 +129,7 @@ describe("host cloud-init", () => {
     const script =
       decodeCloudInitFiles(
         render({ swapMb: 0, timezone: "Europe/Tallinn" }),
-      ).get("/usr/local/sbin/orbit-setup")?.content ?? "";
+      ).get("/usr/local/sbin/dokkr-setup")?.content ?? "";
     expect(script).not.toContain("swapfile");
     expect(script).toContain("timedatectl set-timezone 'Europe/Tallinn'");
   });

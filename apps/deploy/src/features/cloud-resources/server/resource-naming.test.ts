@@ -40,8 +40,8 @@ describe("resource naming", () => {
 
   it("labels resources with the workspace and the managed flag", () => {
     expect(workspaceLabels(workspaceA)).toEqual({
-      "orbit.workspace": workspaceA,
-      "orbit.managed": "true",
+      "dokkr.workspace": workspaceA,
+      "dokkr.managed": "true",
     });
   });
 });

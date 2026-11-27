@@ -1,5 +1,5 @@
-import type { DatabasePlanet } from "~/features/home/components/orbit-map-layout";
-import { selectOnKey } from "~/features/home/components/orbit-keys";
+import type { DatabasePlanet } from "~/features/home/components/stack-map-layout";
+import { selectOnKey } from "~/features/home/components/stack-keys";
 
 const TONE_COLORS = {
   ion: "var(--color-ion)",
@@ -8,7 +8,7 @@ const TONE_COLORS = {
   off: "var(--color-fg-subtle)",
 } as const;
 
-interface OrbitDatabasePlanetProps {
+interface StackDatabasePlanetProps {
   database: DatabasePlanet;
   sublabel: string;
   label: string;
@@ -18,14 +18,14 @@ interface OrbitDatabasePlanetProps {
 }
 
 // A managed database: a small planet with a disk stack on its face.
-export function OrbitDatabasePlanet({
+export function StackDatabasePlanet({
   database,
   sublabel,
   label,
   selected,
   gradientPrefix,
   onSelect,
-}: OrbitDatabasePlanetProps) {
+}: StackDatabasePlanetProps) {
   const { x, y, r } = database;
   const color = TONE_COLORS[database.tone];
   return (
@@ -33,7 +33,7 @@ export function OrbitDatabasePlanet({
       role="link"
       tabIndex={0}
       aria-label={label}
-      data-orbit-target={database.id}
+      data-stack-target={database.id}
       className="group/db cursor-pointer outline-none"
       onClick={onSelect}
       onKeyDown={selectOnKey(onSelect)}

@@ -91,7 +91,7 @@ describe("agent protocol", () => {
   it("keeps host agents apart from database commands and configs", () => {
     expect(COMMANDS_BY_MODE.host).toEqual([]);
     const config = {
-      baseUrl: "https://orbit.test",
+      baseUrl: "https://dokkr.test",
       bootstrapToken: null,
       mode: "host",
     };
@@ -102,7 +102,7 @@ describe("agent protocol", () => {
         commandId: "6f2b7a3e-1111-4222-8333-444455556666",
         ok: true,
         error: null,
-        output: { kind: "deploy", image: "orbit/web:1", durationMs: 5 },
+        output: { kind: "deploy", image: "dokkr/web:1", durationMs: 5 },
       }).success,
     ).toBe(true);
   });

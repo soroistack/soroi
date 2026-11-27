@@ -155,7 +155,7 @@ export async function pruneImages(runtime: HostRuntime, keep: number) {
     "image",
     "ls",
     "--filter",
-    "reference=orbit/*",
+    "reference=dokkr/*",
     "--format",
     "{{.Repository}}\t{{.Tag}}\t{{.CreatedAt}}",
   ]);

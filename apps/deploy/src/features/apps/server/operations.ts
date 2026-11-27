@@ -684,7 +684,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const addDomain = defineOperation({
     name: "app.add_domain",
     description:
-      'Routes a domain to an app with automatic HTTPS. With dns "orbit" (default) Dokkr hosts the DNS zone, makes it if needed, and points A/AAAA records at the app\'s server; the user then sets the nameservers at the registrar if the zone is new. With dns "external" the user points the domain at the server IP at their own DNS host. Free.',
+      'Routes a domain to an app with automatic HTTPS. With dns "dokkr" (default) Dokkr hosts the DNS zone, makes it if needed, and points A/AAAA records at the app\'s server; the user then sets the nameservers at the registrar if the zone is new. With dns "external" the user points the domain at the server IP at their own DNS host. Free.',
     input: addDomainInput,
     plan: async (ctx, input) => {
       const found = await domainContext(ctx, input);

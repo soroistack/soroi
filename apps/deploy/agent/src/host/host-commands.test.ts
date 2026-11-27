@@ -10,7 +10,7 @@ import {
 } from "~/features/databases/agent-protocol";
 import { SETUP_STATE_PATH } from "~/features/databases/engines/postgres/cloud-init";
 
-import type { OrbitClient } from "../orbit-client";
+import type { DokkrClient } from "../dokkr-client";
 import { createCommandQueue, pollOnce } from "../agent-loop";
 import { createTestContext } from "../test-context";
 import { parseDockerTime, pruneImages } from "./app-lifecycle";
@@ -20,7 +20,7 @@ import { createHostTestContext } from "./host-test-context";
 const ID_A = "6f2b7a3e-1111-4222-8333-444455556666";
 const ID_B = "7f2b7a3e-1111-4222-8333-444455556666";
 
-function client(overrides: Partial<OrbitClient> = {}): OrbitClient {
+function client(overrides: Partial<DokkrClient> = {}): DokkrClient {
   return {
     bootstrap: vi.fn(() =>
       Promise.resolve({ agentToken: "t".repeat(30), pollIntervalMs: 1000 }),
@@ -115,7 +115,7 @@ describe("host commands in the agent loop", () => {
       files: { [SETUP_STATE_PATH]: "done setup" },
     });
     const polls: PollRequest[] = [];
-    const orbit = client({
+    const dokkr = client({
       poll: (_token, body) => {
         polls.push(body);
         return Promise.resolve({ commands: [], update: null });
@@ -131,7 +131,7 @@ describe("host commands in the agent loop", () => {
     };
     const deps = {
       ctx,
-      client: orbit,
+      client: dokkr,
       tokenPath: "t",
       configPath: "c",
       binarySha256: null,
@@ -158,28 +158,28 @@ describe("pruneImages", () => {
         if (call.args[0] === "image" && call.args[1] === "ls") {
           return {
             stdout: [
-              "orbit/web\tc\t2026-10-29 12:00:00 +0000 UTC",
-              "orbit/web\ta\t2026-10-27 12:00:00 +0000 UTC",
-              "orbit/web\tb\t2026-10-28 12:00:00 +0000 UTC",
-              "orbit/web\told\t2026-10-01 12:00:00 +0000 UTC",
-              "orbit/api\tx\t2026-10-20 12:00:00 +0000 UTC",
-              "orbit/web\t<none>\t2026-10-01 12:00:00 +0000 UTC",
+              "dokkr/web\tc\t2026-10-29 12:00:00 +0000 UTC",
+              "dokkr/web\ta\t2026-10-27 12:00:00 +0000 UTC",
+              "dokkr/web\tb\t2026-10-28 12:00:00 +0000 UTC",
+              "dokkr/web\told\t2026-10-01 12:00:00 +0000 UTC",
+              "dokkr/api\tx\t2026-10-20 12:00:00 +0000 UTC",
+              "dokkr/web\t<none>\t2026-10-01 12:00:00 +0000 UTC",
             ].join("\n"),
           };
         }
-        if (call.args[0] === "ps") return { stdout: "orbit/web:old\n" };
+        if (call.args[0] === "ps") return { stdout: "dokkr/web:old\n" };
         return undefined;
       },
     });
     const removed = await pruneImages(host.runtime, 2);
-    expect(removed).toEqual(["orbit/web:a"]);
+    expect(removed).toEqual(["dokkr/web:a"]);
     expect(host.lines()).toEqual([
-      "docker image ls --filter reference=orbit/* --format {{.Repository}}\t{{.Tag}}\t{{.CreatedAt}}",
+      "docker image ls --filter reference=dokkr/* --format {{.Repository}}\t{{.Tag}}\t{{.CreatedAt}}",
       "docker ps --all --format {{.Image}}",
-      "docker image rm orbit/web:a",
+      "docker image rm dokkr/web:a",
       "docker image prune --force",
-      "docker buildx prune --builder orbit-builder-v3 --force --filter until=72h",
-      "docker buildx prune --builder orbit-builder-v3 --force --max-used-space 3gb",
+      "docker buildx prune --builder dokkr-builder --force --filter until=72h",
+      "docker buildx prune --builder dokkr-builder --force --max-used-space 3gb",
     ]);
     expect(parseDockerTime("2026-10-29 12:00:00 +0200 EET")).toBe(
       Date.parse("2026-10-29T10:00:00Z"),

@@ -82,7 +82,7 @@ describe.skipIf(!databaseUrl)(
         config: {
           appId: "1",
           privateKey,
-          slug: "orbit-test",
+          slug: "dokkr-test",
           clientId: "",
           clientSecret: "",
         },
@@ -139,7 +139,7 @@ describe.skipIf(!databaseUrl)(
         ...serverDeps,
         git: () => Promise.resolve(git),
         secretBox: () => Promise.resolve(box),
-        baseUrl: () => Promise.resolve("https://orbit.test"),
+        baseUrl: () => Promise.resolve("https://dokkr.test"),
         // Reaches the backup boxes in the backups project, which share the edge fake.
         providers: backups.providers,
       };
@@ -156,7 +156,7 @@ describe.skipIf(!databaseUrl)(
       const loaded = {
         git,
         box,
-        baseUrl: "https://orbit.test",
+        baseUrl: "https://dokkr.test",
         now: () => new Date(),
       };
       const agentApi = createAgentApi({
@@ -338,7 +338,7 @@ describe.skipIf(!databaseUrl)(
       command: Record<string, unknown> & { type: string };
     }
 
-    async function claim(agentToken: string, hostProtocol = 3) {
+    async function claim(agentToken: string, hostProtocol = 6) {
       const response = await poll(agentToken, hostProtocol);
       expect(response.status).toBe(200);
       return (response.body as { commands: Envelope[] }).commands;
@@ -435,7 +435,7 @@ describe.skipIf(!databaseUrl)(
       expect(result).toMatchObject({
         database: "shop",
         user: "shop",
-        host: "orbit-postgres",
+        host: "dokkr-postgres",
         port: 5432,
       });
       expect(JSON.stringify(result)).not.toMatch(/postgresql:\/\//);
@@ -445,10 +445,10 @@ describe.skipIf(!databaseUrl)(
       expect(password.length).toBeGreaterThan(30);
       expect(JSON.stringify(result)).not.toContain(password);
       expect(env.DATABASE_URL).toBe(
-        `postgresql://shop:${encodeURIComponent(password)}@orbit-postgres:5432/shop`,
+        `postgresql://shop:${encodeURIComponent(password)}@dokkr-postgres:5432/shop`,
       );
       expect(env).toMatchObject({
-        PGHOST: "orbit-postgres",
+        PGHOST: "dokkr-postgres",
         PGPORT: "5432",
         PGDATABASE: "shop",
         PGUSER: "shop",
@@ -469,7 +469,7 @@ describe.skipIf(!databaseUrl)(
       // The server got its own SSH-only sub-account in a backup box.
       const { account, target } = await backupAccountOf(profile.id);
       expect(cipher[0]?.backupAccountId).toBe(account.id);
-      expect(account.homeDirectory).toBe(`orbit-pg/${profile.id}`);
+      expect(account.homeDirectory).toBe(`dokkr-pg/${profile.id}`);
       expect(target.password).toBe(
         t.state.fake.state.storageBoxSubaccountPasswords[
           account.hetznerSubaccountId
@@ -481,10 +481,10 @@ describe.skipIf(!databaseUrl)(
         cipherPass,
       ]);
 
-      // Agents before protocol 3 get nothing; a protocol 3 agent gets both, opened.
+      // Agents before the rename migration get nothing; a migrated agent gets both, opened.
       expect(await claim(agentToken, 1)).toEqual([]);
-      expect(await claim(agentToken, 2)).toEqual([]);
-      const claimed = await claim(agentToken, 3);
+      expect(await claim(agentToken, 5)).toEqual([]);
+      const claimed = await claim(agentToken, 6);
       expect(claimed.map((row) => row.command.type)).toEqual([
         "ensurePostgres",
         "createAppDatabase",
@@ -563,7 +563,7 @@ describe.skipIf(!databaseUrl)(
       expect(view.database).toMatchObject({ name: "shop", status: "ready" });
       expect(JSON.stringify(view)).not.toContain(password);
       expect(view.database?.tunnel.ssh).toMatch(
-        /^ssh -N -L 15432:\/var\/lib\/orbit\/postgres\/run\/\.s\.PGSQL\.5432 root@/,
+        /^ssh -N -L 15432:\/var\/lib\/dokkr\/postgres\/run\/\.s\.PGSQL\.5432 root@/,
       );
       expect(view.pendingReveals).toHaveLength(1);
 
@@ -653,7 +653,7 @@ describe.skipIf(!databaseUrl)(
       );
       const env = deploy?.command.env as Record<string, string>;
       expect(env.DATABASE_URL).toMatch(
-        /^postgresql:\/\/blog:.+@orbit-postgres:5432\/blog$/,
+        /^postgresql:\/\/blog:.+@dokkr-postgres:5432\/blog$/,
       );
       expect(env.PGPASSWORD).toBe((await envOf(app.id)).PGPASSWORD);
     });
@@ -704,7 +704,7 @@ describe.skipIf(!databaseUrl)(
           trigger: "ci",
           sourceKind: "image",
           sourceImage: "ghcr.io/acme/shop:1",
-          image: "orbit/shop:1",
+          image: "dokkr/shop:1",
           status: "live",
         })
         .returning();
@@ -752,7 +752,7 @@ describe.skipIf(!databaseUrl)(
         .orderBy(Deployment.number);
       expect(deployments.at(-1)).toMatchObject({
         trigger: "restart",
-        image: "orbit/shop:1",
+        image: "dokkr/shop:1",
         sourceImage: "ghcr.io/acme/shop:1",
       });
     });
@@ -849,7 +849,7 @@ describe.skipIf(!databaseUrl)(
 
       // A protocol 4 agent cannot parse the command, so it waits.
       expect(await claim(agentToken, 4)).toEqual([]);
-      const [removal] = await claim(agentToken, 5);
+      const [removal] = await claim(agentToken, 6);
       expect(removal?.command).toEqual({ type: "removePostgres", instanceId });
       await report(agentToken, removal?.id ?? "", true);
       const left = await db
@@ -897,7 +897,7 @@ describe.skipIf(!databaseUrl)(
       );
       const instanceId = instance?.id ?? "";
       await run(member, "postgres.remove_instance", { instanceId });
-      const [removal] = await claim(agentToken, 5);
+      const [removal] = await claim(agentToken, 6);
       await report(agentToken, removal?.id ?? "", false);
       const { AppPostgres } = mods().schema;
       const [row] = await db
@@ -1310,11 +1310,11 @@ describe.skipIf(!databaseUrl)(
           config.s3.secretKey,
         ]);
 
-        // An agent before host protocol 4 cannot parse it, so it waits.
+        // An agent before the rename migration gets nothing, so it waits.
         expect(
-          (await claim(agentToken, 3)).map((envelope) => envelope.command.type),
+          (await claim(agentToken, 5)).map((envelope) => envelope.command.type),
         ).not.toContain("uploadPostgresDumps");
-        const [envelope] = (await claim(agentToken, 4)).filter(
+        const [envelope] = (await claim(agentToken, 6)).filter(
           (entry) => entry.command.type === "uploadPostgresDumps",
         );
         if (!envelope) throw new Error("No upload command.");
@@ -1505,7 +1505,7 @@ describe.skipIf(!databaseUrl)(
         box.decrypt(String(deploy?.payload["encrypted:env"])),
       ) as Record<string, string>;
       expect(env.DATABASE_URL).toMatch(
-        /^postgresql:\/\/pilot_shop:.+@orbit-postgres:5432\/pilot_shop$/,
+        /^postgresql:\/\/pilot_shop:.+@dokkr-postgres:5432\/pilot_shop$/,
       );
       const steps = (
         executed.result as { steps: { key: string; result: unknown }[] }

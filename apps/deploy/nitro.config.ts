@@ -12,7 +12,7 @@ export default defineConfig({
   ],
   scanDirs: ["."],
   // ops/deploy.sh builds into a second folder and swaps it in, so the live build stays whole.
-  output: { dir: process.env.ORBIT_BUILD_DIR || ".output" },
+  output: { dir: process.env.DOKKR_BUILD_DIR || ".output" },
   scheduledTasks: {},
   routeRules: {
     "/**": { headers: SECURITY_HEADERS },

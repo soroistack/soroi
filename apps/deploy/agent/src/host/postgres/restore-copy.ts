@@ -47,7 +47,7 @@ async function removeRestore(ctx: PgCtx) {
 }
 
 // Restore the copy runs on the default bridge network: it fetches WAL from object storage,
-// and apps on the "orbit" network cannot reach it.
+// and apps on the "dokkr" network cannot reach it.
 export function restoreRunArgs(input: { image: string; memoryMb: number }) {
   return [
     "run",

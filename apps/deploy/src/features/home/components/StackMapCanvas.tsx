@@ -1,38 +1,38 @@
 import type { CSSProperties } from "react";
-import type { OrbitLayout } from "~/features/home/components/orbit-map-layout";
-import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import type { StackLayout } from "~/features/home/components/stack-map-layout";
+import type { StackSelection } from "~/features/home/components/stack-selection";
 import {
   LAUNCH_SECONDS,
-  orbitPosition,
+  ringPosition,
   shortLabel,
-} from "~/features/home/components/orbit-map-layout";
-import { OrbitCube } from "~/features/home/components/OrbitCube";
-import { OrbitDatabasePlanet } from "~/features/home/components/OrbitDatabasePlanet";
-import { OrbitMoon } from "~/features/home/components/OrbitMoon";
-import { OrbitPlanet } from "~/features/home/components/OrbitPlanet";
+} from "~/features/home/components/stack-map-layout";
+import { StackCube } from "~/features/home/components/StackCube";
+import { StackDatabasePlanet } from "~/features/home/components/StackDatabasePlanet";
+import { StackMoon } from "~/features/home/components/StackMoon";
+import { StackPlanet } from "~/features/home/components/StackPlanet";
 import { cn } from "~/ui/class-names";
 
 const TONES = ["ion", "flare", "danger", "off"] as const;
 
-interface OrbitMapCanvasProps {
-  layout: OrbitLayout;
+interface StackMapCanvasProps {
+  layout: StackLayout;
   // Accessible names and the small line under each body, by ID.
   labels: Record<string, { label: string; sublabel: string }>;
-  selection: OrbitSelection;
-  onSelect: (next: OrbitSelection) => void;
+  selection: StackSelection;
+  onSelect: (next: StackSelection) => void;
   className?: string;
 }
 
 // One drawing of the map. CSS scales the fixed viewBox to the container, so the server render
 // is the final size. Rings turn with CSS animations; nothing here runs on a timer.
-export function OrbitMapCanvas({
+export function StackMapCanvas({
   layout,
   labels,
   selection,
   onSelect,
   className,
-}: OrbitMapCanvasProps) {
-  const prefix = `orbit-${layout.variant}`;
+}: StackMapCanvasProps) {
+  const prefix = `ring-${layout.variant}`;
   const focused = selection.focus;
   const toggle = (id: string) =>
     onSelect(focused === id && !selection.app ? {} : { focus: id });
@@ -109,7 +109,7 @@ export function OrbitMapCanvas({
         const moons = layout.moons.filter(
           (moon) => moon.serverId === planet.id,
         );
-        const rings = [...new Set(moons.map((moon) => moon.orbit))];
+        const rings = [...new Set(moons.map((moon) => moon.ring))];
         const cube = layout.cubes.find((entry) => entry.serverId === planet.id);
         const arcs = layout.diskArcs.filter(
           (arc) => arc.serverId === planet.id,
@@ -117,10 +117,10 @@ export function OrbitMapCanvas({
         return (
           <g
             key={planet.id}
-            data-orbit-system
+            data-stack-system
             className={systemClass(planet.id)}
           >
-            <OrbitPlanet
+            <StackPlanet
               planet={{ ...planet, name: shortLabel(planet.name) }}
               label={labels[planet.id]?.label ?? planet.name}
               sublabel={labels[planet.id]?.sublabel ?? ""}
@@ -144,7 +144,7 @@ export function OrbitMapCanvas({
             {cube ? (
               <g
                 aria-hidden
-                className="orbit-ring pointer-events-none"
+                className="stack-ring pointer-events-none"
                 style={
                   {
                     "--spin": `${cube.period}s`,
@@ -155,22 +155,22 @@ export function OrbitMapCanvas({
                 <circle
                   cx={cube.cx}
                   cy={cube.cy}
-                  r={cube.orbit}
+                  r={cube.ring}
                   fill="none"
                   stroke="var(--color-flare)"
                   strokeOpacity="0.28"
                   strokeDasharray="1 4"
                 />
-                <OrbitCube {...orbitPosition(cube)} size={cube.size} />
+                <StackCube {...ringPosition(cube)} size={cube.size} />
               </g>
             ) : null}
-            {rings.map((orbit) => {
-              const onRing = moons.filter((moon) => moon.orbit === orbit);
+            {rings.map((ring) => {
+              const onRing = moons.filter((moon) => moon.ring === ring);
               const period = onRing[0]?.period ?? 60;
               return (
                 <g
-                  key={orbit}
-                  className="orbit-ring"
+                  key={ring}
+                  className="stack-ring"
                   style={
                     {
                       "--spin": `${period}s`,
@@ -233,7 +233,7 @@ export function OrbitMapCanvas({
                     ) : null,
                   )}
                   {onRing.map((moon) => (
-                    <OrbitMoon
+                    <StackMoon
                       key={moon.id}
                       moon={moon}
                       label={labels[moon.id]?.label ?? moon.name}
@@ -257,10 +257,10 @@ export function OrbitMapCanvas({
       {layout.databases.map((database) => (
         <g
           key={database.id}
-          data-orbit-system
+          data-stack-system
           className={systemClass(database.id)}
         >
-          <OrbitDatabasePlanet
+          <StackDatabasePlanet
             database={{ ...database, name: shortLabel(database.name) }}
             label={labels[database.id]?.label ?? database.name}
             sublabel={labels[database.id]?.sublabel ?? ""}

@@ -11,7 +11,7 @@ import {
 } from "~/providers/registrar/fake-registrar";
 
 const store = globalThis as {
-  orbitDevRegistrars?: { porkbun: FakeRegistrar; inwx: FakeRegistrar };
+  dokkrDevRegistrars?: { porkbun: FakeRegistrar; inwx: FakeRegistrar };
 };
 let cached: Registrars | null = null;
 
@@ -21,7 +21,7 @@ export function registrarsFromEnv(): Registrars {
   if (cached) return cached;
   const dev = env.APP_ENV === "development";
   if (dev) {
-    store.orbitDevRegistrars ??= {
+    store.dokkrDevRegistrars ??= {
       porkbun: createFakePorkbun(),
       inwx: createFakeInwx(),
     };
@@ -35,7 +35,7 @@ export function registrarsFromEnv(): Registrars {
             baseUrl: env.PORKBUN_BASE_URL,
           }),
         )
-      : (store.orbitDevRegistrars?.porkbun.registrar ?? null);
+      : (store.dokkrDevRegistrars?.porkbun.registrar ?? null);
   const inwx =
     env.INWX_USERNAME && env.INWX_PASSWORD
       ? createInwxRegistrar(
@@ -45,7 +45,7 @@ export function registrarsFromEnv(): Registrars {
             ote: env.INWX_OTE,
           }),
         )
-      : (store.orbitDevRegistrars?.inwx.registrar ?? null);
+      : (store.dokkrDevRegistrars?.inwx.registrar ?? null);
   cached = { porkbun, inwx };
   return cached;
 }

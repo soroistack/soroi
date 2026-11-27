@@ -15,7 +15,7 @@ import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 import { SETUP_STATE_PATH } from "~/features/databases/engines/postgres/cloud-init";
 
 import type { AgentContext } from "./agent-context";
-import type { OrbitClient } from "./orbit-client";
+import type { DokkrClient } from "./dokkr-client";
 import { postgresSecrets } from "./host/postgres/postgres-agent";
 import { redactText } from "./run-process";
 import { AGENT_VERSION } from "./version";
@@ -30,13 +30,15 @@ export type LoopContext = Pick<AgentContext, "files" | "sleep" | "log"> & {
 
 export interface AgentLoopDeps {
   ctx: LoopContext;
-  client: OrbitClient;
+  client: DokkrClient;
   tokenPath: string;
   configPath: string;
   binarySha256: string | null;
   collect: (() => Promise<AgentMetrics>) | null;
   // Host agents only. Sent as `hostMetrics`.
   collectHost?: () => Promise<HostMetrics>;
+  // Host agents only. Lower than HOST_PROTOCOL_VERSION while a host migration is unfinished.
+  hostProtocol?: () => number;
   execute: (command: AnyCommand) => Promise<CommandOutput | HostCommandOutput>;
   // Commands in different lanes run side by side. Each lane runs one command at a time.
   laneOf?: (command: AnyCommand) => string;
@@ -116,7 +118,7 @@ export function createCommandQueue(
 
   async function report(
     id: string,
-    body: Omit<Parameters<OrbitClient["result"]>[1], "commandId">,
+    body: Omit<Parameters<DokkrClient["result"]>[1], "commandId">,
   ) {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       try {
@@ -191,7 +193,7 @@ export async function pollOnce(
     ...(deps.collectHost
       ? {
           hostMetrics: done ? await deps.collectHost().catch(() => null) : null,
-          hostProtocol: HOST_PROTOCOL_VERSION,
+          hostProtocol: deps.hostProtocol?.() ?? HOST_PROTOCOL_VERSION,
         }
       : {}),
     running: state.queue.running(),

@@ -308,7 +308,7 @@ export async function executePurchase(
       });
       const paid = await payOrder(db, charges, order, {
         session: "off_session",
-        idempotencyKey: `orbit-domain-${order.id}`,
+        idempotencyKey: `dokkr-domain-${order.id}`,
         actor,
       });
       if (!paid.ok) throw failed(`${paid.message} Nothing was charged.`);
@@ -360,7 +360,7 @@ export async function executePurchase(
     cost: order.registrarCost,
     contact: toRegistrantContact(contact),
     nameservers,
-    idempotencyKey: `orbit-domain-${order.id}`,
+    idempotencyKey: `dokkr-domain-${order.id}`,
   };
   let result: Awaited<ReturnType<typeof registrar.register>>;
   try {

@@ -2,8 +2,8 @@ import type { AppStateInput } from "~/features/apps/components/app-status";
 import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type {
   MoonState,
-  OrbitInput,
-} from "~/features/home/components/orbit-map-layout";
+  StackInput,
+} from "~/features/home/components/stack-map-layout";
 import {
   isAppOffline,
   isDeploymentActive,
@@ -21,14 +21,14 @@ export function moonState(app: AppStateInput): MoonState {
 }
 
 // Dokkr itself joins its server as a live moon. It serves its own domain, so it counts as online.
-export function orbitInputOf(
+export function stackInputOf(
   stack: StackOverview,
   dokkr: {
     id: string;
     serverId: string | null;
     memoryBytes: number;
   } | null = null,
-): OrbitInput {
+): StackInput {
   const dokkrMoon =
     dokkr?.serverId != null
       ? [

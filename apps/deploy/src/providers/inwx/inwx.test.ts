@@ -86,7 +86,7 @@ describe("INWX", () => {
     });
     const registrar = createInwxRegistrar(
       createInwxClient({
-        username: "orbit",
+        username: "dokkr",
         password: "pw",
         ote: true,
         fetch: robot.fetch,
@@ -132,7 +132,7 @@ describe("INWX", () => {
     });
     const registrar = createInwxRegistrar(
       createInwxClient({
-        username: "orbit",
+        username: "dokkr",
         password: "pw",
         ote: true,
         fetch: robot.fetch,
@@ -189,7 +189,7 @@ describe("INWX", () => {
     });
     const registrar = createInwxRegistrar(
       createInwxClient({
-        username: "orbit",
+        username: "dokkr",
         password: "pw",
         ote: false,
         fetch: robot.fetch,
@@ -244,7 +244,7 @@ describe("INWX", () => {
     });
     const registrar = createInwxRegistrar(
       createInwxClient({
-        username: "orbit",
+        username: "dokkr",
         password: "pw",
         ote: true,
         fetch: robot.fetch,

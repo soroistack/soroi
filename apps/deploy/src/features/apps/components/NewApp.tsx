@@ -91,7 +91,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
       if (domain) {
         await domainChange.start({
           operation: "app.add_domain",
-          input: { appId: app.id, domain, dns: "orbit" },
+          input: { appId: app.id, domain, dns: "dokkr" },
         });
       }
       await openApp(app.id, app.deploymentId);

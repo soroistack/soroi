@@ -13,9 +13,9 @@ import {
 // Hetzner refuses user data over 32 KiB.
 export const MAX_USER_DATA_BYTES = 32 * 1024;
 
-export const AGENT_CONFIG_PATH = "/etc/orbit/agent.json";
-export const AGENT_BINARY_PATH = "/usr/local/bin/orbit-agent";
-export const SETUP_STATE_PATH = "/var/lib/orbit-agent/setup-state";
+export const AGENT_CONFIG_PATH = "/etc/dokkr/agent.json";
+export const AGENT_BINARY_PATH = "/usr/local/bin/dokkr-agent";
+export const SETUP_STATE_PATH = "/var/lib/dokkr-agent/setup-state";
 export const PGDATA_ROOT = "/var/lib/postgresql";
 
 export function volumeDevice(volumeId: number) {
@@ -83,7 +83,7 @@ Description=Weekly full pgBackRest backup
 OnCalendar=Sun *-*-* 01:00:00
 RandomizedDelaySec=2h
 Persistent=true
-Unit=orbit-backup@full.service
+Unit=dokkr-backup@full.service
 
 [Install]
 WantedBy=timers.target
@@ -95,7 +95,7 @@ Description=Daily differential pgBackRest backup
 OnCalendar=Mon..Sat *-*-* 01:00:00
 RandomizedDelaySec=2h
 Persistent=true
-Unit=orbit-backup@diff.service
+Unit=dokkr-backup@diff.service
 
 [Install]
 WantedBy=timers.target
@@ -149,8 +149,8 @@ step cluster
 if [ ! -d ${PGDATA_ROOT}/${version}/main ]; then
   pg_createcluster ${version} main -- --data-checksums --auth-local=peer --auth-host=scram-sha-256
 fi
-install -o postgres -g postgres -m 0644 /etc/orbit/postgresql.conf ${confDir}/conf.d/90-orbit.conf
-install -o postgres -g postgres -m 0640 /etc/orbit/pg_hba.conf ${confDir}/pg_hba.conf
+install -o postgres -g postgres -m 0644 /etc/dokkr/postgresql.conf ${confDir}/conf.d/90-dokkr.conf
+install -o postgres -g postgres -m 0640 /etc/dokkr/pg_hba.conf ${confDir}/pg_hba.conf
 [ -f ${confDir}/conf.d/95-listen.conf ] || echo "listen_addresses = 'localhost'" > ${confDir}/conf.d/95-listen.conf
 mkdir -p /etc/postgresql-tls
 if [ ! -f ${TLS_KEY_FILE} ]; then
@@ -162,10 +162,10 @@ chmod 0600 ${TLS_KEY_FILE}
 step pgbackrest
 rm -f /etc/pgbackrest.conf
 mkdir -p /etc/pgbackrest /var/spool/pgbackrest /var/log/pgbackrest
-install -o postgres -g postgres -m 0640 /etc/orbit/pgbackrest.conf /etc/pgbackrest/pgbackrest.conf
-rm -f /etc/orbit/pgbackrest.conf
+install -o postgres -g postgres -m 0640 /etc/dokkr/pgbackrest.conf /etc/pgbackrest/pgbackrest.conf
+rm -f /etc/dokkr/pgbackrest.conf
 chown postgres:postgres /var/spool/pgbackrest /var/log/pgbackrest
-sed -i "s/STANZA/${input.stanza}/" /etc/systemd/system/orbit-backup@.service
+sed -i "s/STANZA/${input.stanza}/" /etc/systemd/system/dokkr-backup@.service
 systemctl daemon-reload
 systemctl enable postgresql@${version}-main
 systemctl restart postgresql@${version}-main
@@ -174,7 +174,7 @@ ${
     ? `runuser -u postgres -- pgbackrest --stanza=${input.stanza} stanza-create`
     : "# A restore server creates its stanza after the restore."
 }
-systemctl enable --now orbit-backup-full.timer orbit-backup-diff.timer
+systemctl enable --now dokkr-backup-full.timer dokkr-backup-diff.timer
 
 step firewall
 ufw --force reset
@@ -187,9 +187,9 @@ ufw --force enable
   return `#!/bin/bash
 # Dokkr database server setup. Runs once from cloud-init.
 set -euo pipefail
-exec >>/var/log/orbit-setup.log 2>&1
+exec >>/var/log/dokkr-setup.log 2>&1
 export DEBIAN_FRONTEND=noninteractive
-mkdir -p /var/lib/orbit-agent
+mkdir -p /var/lib/dokkr-agent
 STEP=start
 step() { STEP="$1"; echo "running $1 $(date -u +%FT%TZ)" > ${SETUP_STATE_PATH}; }
 trap 'echo "failed $STEP $(date -u +%FT%TZ)" > ${SETUP_STATE_PATH}' ERR
@@ -197,7 +197,7 @@ trap 'echo "failed $STEP $(date -u +%FT%TZ)" > ${SETUP_STATE_PATH}' ERR
 step hardening
 systemctl disable --now ssh.socket ssh.service || true
 systemctl mask ssh.socket ssh.service || true
-systemctl enable --now orbit-metadata-guard.service
+systemctl enable --now dokkr-metadata-guard.service
 
 step agent
 curl -fsSL --retry 10 --retry-delay 5 ${shellQuote(`${input.baseUrl}/api/agent/binary`)} -o ${AGENT_BINARY_PATH}.new
@@ -205,14 +205,14 @@ echo ${shellQuote(`${input.agentSha256}  ${AGENT_BINARY_PATH}.new`)} | sha256sum
 chmod 0755 ${AGENT_BINARY_PATH}.new
 mv ${AGENT_BINARY_PATH}.new ${AGENT_BINARY_PATH}
 systemctl daemon-reload
-systemctl enable --now orbit-agent.service
+systemctl enable --now dokkr-agent.service
 ${volumeSteps}
 step packages
 apt-get update -q
 apt-get install -y -q postgresql-common ca-certificates curl ufw unattended-upgrades
 /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
 mkdir -p /etc/postgresql-common/createcluster.d
-echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.d/orbit.conf
+echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.d/dokkr.conf
 apt-get install -y -q postgresql-${version} pgbackrest
 printf 'APT::Periodic::Update-Package-Lists "1";\\nAPT::Periodic::Unattended-Upgrade "1";\\n' > /etc/apt/apt.conf.d/20auto-upgrades
 ${serverSteps}
@@ -255,17 +255,17 @@ export function renderCloudInit(input: CloudInitInput) {
       content: `${JSON.stringify(agentConfig, null, 2)}\n`,
     },
     {
-      path: "/etc/systemd/system/orbit-agent.service",
+      path: "/etc/systemd/system/dokkr-agent.service",
       permissions: "0644",
       content: UNITS.agent,
     },
     {
-      path: "/etc/systemd/system/orbit-metadata-guard.service",
+      path: "/etc/systemd/system/dokkr-metadata-guard.service",
       permissions: "0644",
       content: UNITS.metadataGuard,
     },
     {
-      path: "/usr/local/sbin/orbit-setup",
+      path: "/usr/local/sbin/dokkr-setup",
       permissions: "0700",
       content: setupScript(input),
     },
@@ -273,7 +273,7 @@ export function renderCloudInit(input: CloudInitInput) {
   if (isServer && input.pgbackrestConfig !== null) {
     files.push(
       {
-        path: "/etc/orbit/postgresql.conf",
+        path: "/etc/dokkr/postgresql.conf",
         permissions: "0644",
         content: renderPostgresConf({
           memoryGb: input.server.memoryGb,
@@ -283,7 +283,7 @@ export function renderCloudInit(input: CloudInitInput) {
         }),
       },
       {
-        path: "/etc/orbit/pg_hba.conf",
+        path: "/etc/dokkr/pg_hba.conf",
         permissions: "0644",
         content: renderPgHba({
           privateNetworkCidr: input.privateNetworkCidr,
@@ -292,22 +292,22 @@ export function renderCloudInit(input: CloudInitInput) {
         }),
       },
       {
-        path: "/etc/orbit/pgbackrest.conf",
+        path: "/etc/dokkr/pgbackrest.conf",
         permissions: "0600",
         content: input.pgbackrestConfig,
       },
       {
-        path: "/etc/systemd/system/orbit-backup@.service",
+        path: "/etc/systemd/system/dokkr-backup@.service",
         permissions: "0644",
         content: UNITS.backup,
       },
       {
-        path: "/etc/systemd/system/orbit-backup-full.timer",
+        path: "/etc/systemd/system/dokkr-backup-full.timer",
         permissions: "0644",
         content: UNITS.fullTimer,
       },
       {
-        path: "/etc/systemd/system/orbit-backup-diff.timer",
+        path: "/etc/systemd/system/dokkr-backup-diff.timer",
         permissions: "0644",
         content: UNITS.diffTimer,
       },
@@ -325,7 +325,7 @@ export function renderCloudInit(input: CloudInitInput) {
       `    content: ${b64(file.content)}`,
     ]),
     "runcmd:",
-    "  - [/usr/local/sbin/orbit-setup]",
+    "  - [/usr/local/sbin/dokkr-setup]",
     "",
   ].join("\n");
   if (Buffer.byteLength(yaml) > MAX_USER_DATA_BYTES) {

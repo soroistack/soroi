@@ -24,7 +24,7 @@ import {
 const ID = "11111111-1111-4111-8111-111111111111";
 const PASSWORD = "S3cretAppPassw0rd-abcdefghijklmnop";
 const HOST_KEY =
-  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitTestHostKey0123456789abcdefghijk";
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDokkrTestHostKey0123456789abcdefghijk";
 const BACKUP = {
   type: "sftp" as const,
   host: "u123456-sub3.your-storagebox.de",
@@ -38,7 +38,7 @@ const BACKUP = {
   retentionDays: 14,
 };
 const SECRETS = [PASSWORD, BACKUP.password, BACKUP.cipherPass];
-const REPO_DIR = "/var/lib/orbit/postgres/pgbackrest";
+const REPO_DIR = "/var/lib/dokkr/postgres/pgbackrest";
 
 function parse<T extends HostCommand["type"]>(
   command: { type: T } & Record<string, unknown>,
@@ -67,7 +67,7 @@ function sceneOf(scene: Scene = {}) {
   const recovery = [...(scene.inRecovery ?? ["f"])];
   const files: Record<string, string> = {};
   if (scene.dataVersion) {
-    files["/var/lib/orbit/postgres/data/PG_VERSION"] = `${scene.dataVersion}\n`;
+    files["/var/lib/dokkr/postgres/data/PG_VERSION"] = `${scene.dataVersion}\n`;
   }
   const host = createHostTestContext({
     files,
@@ -84,17 +84,17 @@ function sceneOf(scene: Scene = {}) {
       }
       if (line.startsWith("docker inspect --type container")) {
         const state =
-          last === "orbit-postgres" ? scene.container : scene.restore;
+          last === "dokkr-postgres" ? scene.container : scene.restore;
         if (!state) return { code: 1, stderr: "No such container" };
         const spec = "spec" in state ? state.spec : "";
         return {
-          stdout: `${JSON.stringify({ Status: state.status })}|${JSON.stringify({ "orbit.postgres-spec": spec })}\n`,
+          stdout: `${JSON.stringify({ Status: state.status })}|${JSON.stringify({ "dokkr.postgres-spec": spec })}\n`,
         };
       }
       if (line.includes(" pgbackrest ") && line.endsWith(" info")) {
         return { stdout: JSON.stringify(scene.backups ?? []) };
       }
-      if (line.includes("orbit-postgres-restore psql")) {
+      if (line.includes("dokkr-postgres-restore psql")) {
         if (input.includes("pg_is_in_recovery")) {
           return {
             stdout: `${recovery.length > 1 ? recovery.shift() : recovery[0]}\n`,
@@ -149,22 +149,22 @@ describe("ensurePostgres", () => {
     const index = (prefix: string) =>
       lines.findIndex((line) => line.startsWith(prefix));
     expect(
-      index("docker build --pull --tag orbit/postgres:17"),
+      index("docker build --pull --tag dokkr/postgres:17"),
     ).toBeGreaterThan(-1);
     const build = host.calls.find((call) => call.args[0] === "build");
     expect(build?.input).toMatch(/^FROM postgres:17-bookworm/);
     expect(build?.args.at(-1)).toBe("-");
     expect(lines.some((line) => line.includes(" initdb "))).toBe(true);
     expect(lines).toContain(
-      "install -d -m 0700 -o 999 -g 999 /var/lib/orbit/postgres/data",
+      "install -d -m 0700 -o 999 -g 999 /var/lib/dokkr/postgres/data",
     );
 
-    const run = dockerRun(host, "orbit-postgres");
+    const run = dockerRun(host, "dokkr-postgres");
     if (!run) throw new Error("No docker run.");
     expect(run.args).toEqual(
       expect.arrayContaining([
         "--network",
-        "orbit",
+        "dokkr",
         "--memory",
         "512m",
         "--memory-swap",
@@ -181,17 +181,17 @@ describe("ensurePostgres", () => {
     expect(run.args.slice(-3)).toEqual([
       "postgres",
       "-c",
-      "config_file=/etc/orbit-postgres/postgresql.conf",
+      "config_file=/etc/dokkr-postgres/postgresql.conf",
     ]);
 
     // Ready, locked down, stanza made, first full backup, in that order.
-    const ready = index("docker exec orbit-postgres pg_isready");
+    const ready = index("docker exec dokkr-postgres pg_isready");
     const stanza = lines.findIndex((line) => line.endsWith("stanza-create"));
     const backup = lines.findIndex((line) =>
       line.endsWith("--type=full backup"),
     );
     expect(ready).toBeGreaterThan(
-      index("docker run --detach --name orbit-postgres"),
+      index("docker run --detach --name dokkr-postgres"),
     );
     expect(stanza).toBeGreaterThan(ready);
     expect(backup).toBeGreaterThan(stanza);
@@ -201,13 +201,13 @@ describe("ensurePostgres", () => {
       ),
     ).toBe(true);
 
-    const hba = host.files.get("/var/lib/orbit/postgres/conf/pg_hba.conf");
+    const hba = host.files.get("/var/lib/dokkr/postgres/conf/pg_hba.conf");
     expect(hba).toContain("172.18.0.0/16  scram-sha-256");
-    const conf = host.files.get("/var/lib/orbit/postgres/conf/postgresql.conf");
+    const conf = host.files.get("/var/lib/dokkr/postgres/conf/postgresql.conf");
     expect(conf).toContain("password_encryption = 'scram-sha-256'");
     expect(conf).toContain("archive_mode = on");
     const repo = host.files.get(
-      "/var/lib/orbit/postgres/pgbackrest/pgbackrest.conf",
+      "/var/lib/dokkr/postgres/pgbackrest/pgbackrest.conf",
     );
     expect(repo).toContain("repo1-type=sftp");
     expect(repo).toContain("repo1-path=/postgres");
@@ -224,10 +224,10 @@ describe("ensurePostgres", () => {
       lines.findIndex((line) => line.startsWith("sftp -b -")),
     ).toBeLessThan(stanza);
     expect(
-      host.modes.get("/var/lib/orbit/postgres/pgbackrest/pgbackrest.conf"),
+      host.modes.get("/var/lib/dokkr/postgres/pgbackrest/pgbackrest.conf"),
     ).toBe(0o600);
     expect(lines).toContain(
-      "chown 999:999 /var/lib/orbit/postgres/pgbackrest/pgbackrest.conf",
+      "chown 999:999 /var/lib/dokkr/postgres/pgbackrest/pgbackrest.conf",
     );
     argvHasNoSecret(host);
   });
@@ -235,8 +235,8 @@ describe("ensurePostgres", () => {
   it("only reloads a running container with the same settings", async () => {
     const first = sceneOf({ container: null });
     await ensurePostgres(first.ctx, ENSURE);
-    const spec = dockerRun(first, "orbit-postgres")
-      ?.args.find((arg) => arg.startsWith("orbit.postgres-spec="))
+    const spec = dockerRun(first, "dokkr-postgres")
+      ?.args.find((arg) => arg.startsWith("dokkr.postgres-spec="))
       ?.split("=")[1];
     if (!spec) throw new Error("No spec label.");
 
@@ -258,7 +258,7 @@ describe("ensurePostgres", () => {
       ],
     });
     await ensurePostgres(again.ctx, ENSURE);
-    expect(dockerRun(again, "orbit-postgres")).toBeUndefined();
+    expect(dockerRun(again, "dokkr-postgres")).toBeUndefined();
     expect(again.lines().some((line) => line.includes(" initdb "))).toBe(false);
     expect(again.lines().some((line) => line.endsWith("backup"))).toBe(false);
     expect(
@@ -269,8 +269,8 @@ describe("ensurePostgres", () => {
   it("pulls a new base image on refresh and restarts only when the image changed", async () => {
     const first = sceneOf({ container: null });
     await ensurePostgres(first.ctx, ENSURE);
-    const spec = dockerRun(first, "orbit-postgres")
-      ?.args.find((arg) => arg.startsWith("orbit.postgres-spec="))
+    const spec = dockerRun(first, "dokkr-postgres")
+      ?.args.find((arg) => arg.startsWith("dokkr.postgres-spec="))
       ?.split("=")[1];
     if (!spec) throw new Error("No spec label.");
     const refreshScene = (ids: string[]) =>
@@ -280,7 +280,7 @@ describe("ensurePostgres", () => {
         backups: [{ name: "main", backup: [{ label: "20261030-020000F" }] }],
         fail: (call) =>
           call.line ===
-          "docker image inspect --format {{.Id}} orbit/postgres:17"
+          "docker image inspect --format {{.Id}} dokkr/postgres:17"
             ? { stdout: `${ids.shift() ?? ""}\n` }
             : undefined,
       });
@@ -290,15 +290,15 @@ describe("ensurePostgres", () => {
     expect(
       patched.lines().some((line) => line.startsWith("docker build --pull")),
     ).toBe(true);
-    expect(patched.lines()).toContain("docker stop --time 60 orbit-postgres");
-    expect(dockerRun(patched, "orbit-postgres")).toBeDefined();
+    expect(patched.lines()).toContain("docker stop --time 60 dokkr-postgres");
+    expect(dockerRun(patched, "dokkr-postgres")).toBeDefined();
 
     const unchanged = refreshScene(["sha256:same", "sha256:same"]);
     await ensurePostgres(unchanged.ctx, { ...ENSURE, refreshImage: true });
     expect(
       unchanged.lines().some((line) => line.startsWith("docker build --pull")),
     ).toBe(true);
-    expect(dockerRun(unchanged, "orbit-postgres")).toBeUndefined();
+    expect(dockerRun(unchanged, "dokkr-postgres")).toBeUndefined();
   });
 
   it("recreates the container when the memory limit changes", async () => {
@@ -307,8 +307,8 @@ describe("ensurePostgres", () => {
       dataVersion: "17",
     });
     await ensurePostgres(host.ctx, { ...ENSURE, memoryMb: 1024 });
-    expect(host.lines()).toContain("docker stop --time 60 orbit-postgres");
-    expect(dockerRun(host, "orbit-postgres")?.args).toContain("1024m");
+    expect(host.lines()).toContain("docker stop --time 60 dokkr-postgres");
+    expect(dockerRun(host, "dokkr-postgres")?.args).toContain("1024m");
   });
 
   it("refuses to start a different major version on existing data", async () => {
@@ -316,7 +316,7 @@ describe("ensurePostgres", () => {
     await expect(ensurePostgres(host.ctx, ENSURE)).rejects.toThrow(
       /holds Postgres 16/,
     );
-    expect(dockerRun(host, "orbit-postgres")).toBeUndefined();
+    expect(dockerRun(host, "dokkr-postgres")).toBeUndefined();
   });
 
   describe("backup repository login", () => {
@@ -355,19 +355,19 @@ describe("ensurePostgres", () => {
       }
       // The password comes from a root-only file through the agent as askpass.
       expect(install?.env).toEqual({
-        SSH_ASKPASS: "/usr/local/bin/orbit-agent",
+        SSH_ASKPASS: "/usr/local/bin/dokkr-agent",
         SSH_ASKPASS_REQUIRE: "force",
-        ORBIT_SSH_ASKPASS_FILE: "/var/lib/orbit/postgres/repo-password",
+        DOKKR_SSH_ASKPASS_FILE: "/var/lib/dokkr/postgres/repo-password",
       });
       expect(install?.input).toContain(
         `put ${REPO_DIR}/repo-key.pub .ssh/authorized_keys`,
       );
       const passwordFile = host.written.find(
-        (file) => file.path === "/var/lib/orbit/postgres/repo-password",
+        (file) => file.path === "/var/lib/dokkr/postgres/repo-password",
       );
       expect(passwordFile?.mode).toBe(0o600);
-      expect(host.removed).toContain("/var/lib/orbit/postgres/repo-password");
-      expect(host.files.has("/var/lib/orbit/postgres/repo-password")).toBe(
+      expect(host.removed).toContain("/var/lib/dokkr/postgres/repo-password");
+      expect(host.files.has("/var/lib/dokkr/postgres/repo-password")).toBe(
         false,
       );
       // The check logs in with the key only.
@@ -435,7 +435,7 @@ describe("ensurePostgres", () => {
         /did not accept the new key/,
       );
       expect(host.files.has(`${REPO_DIR}/repo-key.state`)).toBe(false);
-      expect(host.files.has("/var/lib/orbit/postgres/repo-password")).toBe(
+      expect(host.files.has("/var/lib/dokkr/postgres/repo-password")).toBe(
         false,
       );
       expect(host.lines().some((line) => line.endsWith("stanza-create"))).toBe(
@@ -458,7 +458,7 @@ describe("ensurePostgres", () => {
       if (!(error instanceof Error)) throw new Error("It did not fail.");
       expect(error.message).toMatch(/sftp/);
       expect(error.message).not.toContain(BACKUP.password);
-      expect(host.files.has("/var/lib/orbit/postgres/repo-password")).toBe(
+      expect(host.files.has("/var/lib/dokkr/postgres/repo-password")).toBe(
         false,
       );
     });
@@ -491,10 +491,10 @@ describe("ensurePostgres", () => {
   it("answers ssh's password prompt only from the agent's own password file", async () => {
     const read = (path: string) => Promise.resolve(`pw-from ${path}\n`);
     const env = {
-      ORBIT_SSH_ASKPASS_FILE: "/var/lib/orbit/postgres/repo-password",
+      DOKKR_SSH_ASKPASS_FILE: "/var/lib/dokkr/postgres/repo-password",
     };
     expect(await sshAskpassAnswer("u1@host's password: ", env, read)).toBe(
-      "pw-from /var/lib/orbit/postgres/repo-password",
+      "pw-from /var/lib/dokkr/postgres/repo-password",
     );
     expect(await sshAskpassAnswer("Are you sure (yes/no)?", env, read)).toBe(
       "",
@@ -502,7 +502,7 @@ describe("ensurePostgres", () => {
     expect(
       await sshAskpassAnswer(
         "Password: ",
-        { ORBIT_SSH_ASKPASS_FILE: "/etc/shadow" },
+        { DOKKR_SSH_ASKPASS_FILE: "/etc/shadow" },
         read,
       ),
     ).toBeNull();
@@ -513,13 +513,13 @@ describe("ensurePostgres", () => {
     const host = sceneOf({ container: null });
     await ensurePostgres(host.ctx, { ...ENSURE, backup: null });
     expect(
-      host.files.get("/var/lib/orbit/postgres/conf/postgresql.conf"),
+      host.files.get("/var/lib/dokkr/postgres/conf/postgresql.conf"),
     ).toContain("archive_mode = off");
     expect(host.calls.some((call) => call.args.includes("pgbackrest"))).toBe(
       false,
     );
     expect(host.removed).toContain(
-      "/var/lib/orbit/postgres/pgbackrest/pgbackrest.conf",
+      "/var/lib/dokkr/postgres/pgbackrest/pgbackrest.conf",
     );
     expect(host.removed).toContain(`${REPO_DIR}/repo-key`);
     expect(host.calls.some((call) => call.command === "sftp")).toBe(false);
@@ -551,7 +551,7 @@ describe("app databases", () => {
         "--interactive",
         "--user",
         "postgres",
-        "orbit-postgres",
+        "dokkr-postgres",
       ]);
     }
     argvHasNoSecret(host);
@@ -630,7 +630,7 @@ describe("app databases", () => {
 
 describe("restored copies", () => {
   const files = {
-    "/var/lib/orbit/postgres/pgbackrest/pgbackrest.conf": "[global]\n",
+    "/var/lib/dokkr/postgres/pgbackrest/pgbackrest.conf": "[global]\n",
   };
 
   function restoreScene(scene: Scene = {}) {
@@ -641,7 +641,7 @@ describe("restored copies", () => {
     return host;
   }
 
-  it("restores into the side container off the orbit network, then lists its databases", async () => {
+  it("restores into the side container off the dokkr network, then lists its databases", async () => {
     const host = restoreScene({ inRecovery: ["t", "t", "f"] });
     const output = await restorePostgresCopy(
       host.ctx,
@@ -662,8 +662,8 @@ describe("restored copies", () => {
       ],
     });
     const lines = host.lines();
-    expect(lines[0]).toBe("docker rm --force orbit-postgres-restore");
-    const prep = dockerRun(host, "orbit-postgres-restore-prep");
+    expect(lines[0]).toBe("docker rm --force dokkr-postgres-restore");
+    const prep = dockerRun(host, "dokkr-postgres-restore-prep");
     expect(prep?.args).toEqual(
       expect.arrayContaining([
         "--rm",
@@ -676,23 +676,23 @@ describe("restored copies", () => {
         "restore",
       ]),
     );
-    const side = dockerRun(host, "orbit-postgres-restore");
+    const side = dockerRun(host, "dokkr-postgres-restore");
     expect(side?.args).toEqual(
       expect.arrayContaining(["--network", "bridge", "--memory", "256m"]),
     );
-    expect(side?.args).not.toContain("orbit");
+    expect(side?.args).not.toContain("dokkr");
     expect(side?.args.join(" ")).not.toMatch(/--publish|\s-p\s/);
     const conf = host.files.get(
-      "/var/lib/orbit/postgres/restore/conf/postgresql.conf",
+      "/var/lib/dokkr/postgres/restore/conf/postgresql.conf",
     );
     expect(conf).toContain("archive_mode = off");
     expect(
       lines.findIndex((line) =>
-        line.startsWith("docker run --rm --name orbit-postgres-restore-prep"),
+        line.startsWith("docker run --rm --name dokkr-postgres-restore-prep"),
       ),
     ).toBeLessThan(
       lines.findIndex((line) =>
-        line.startsWith("docker run --detach --name orbit-postgres-restore"),
+        line.startsWith("docker run --detach --name dokkr-postgres-restore"),
       ),
     );
   });
@@ -729,11 +729,11 @@ describe("restored copies", () => {
     const lines = host.lines();
     const dump = lines.findIndex((line) =>
       line.startsWith(
-        "docker exec --user postgres orbit-postgres-restore pg_dump",
+        "docker exec --user postgres dokkr-postgres-restore pg_dump",
       ),
     );
     const restore = lines.findIndex((line) =>
-      line.startsWith("docker exec --user postgres orbit-postgres pg_restore"),
+      line.startsWith("docker exec --user postgres dokkr-postgres pg_restore"),
     );
     expect(dump).toBeGreaterThan(-1);
     expect(restore).toBeGreaterThan(dump);
@@ -747,7 +747,7 @@ describe("restored copies", () => {
       ),
     ).toBe(true);
     expect(host.removed).toContain(
-      "/var/lib/orbit/postgres/transfer/shop_restored_20261030.dump",
+      "/var/lib/dokkr/postgres/transfer/shop_restored_20261030.dump",
     );
   });
 
@@ -767,7 +767,7 @@ describe("restored copies", () => {
       ),
     ).toBe(true);
     expect(host.removed).toContain(
-      "/var/lib/orbit/postgres/transfer/shop_restored_20261030.dump",
+      "/var/lib/dokkr/postgres/transfer/shop_restored_20261030.dump",
     );
   });
 
@@ -781,8 +781,8 @@ describe("restored copies", () => {
   it("drops the side container and its files", async () => {
     const host = restoreScene();
     await dropPostgresRestore(host.ctx);
-    expect(host.lines()).toContain("docker rm --force orbit-postgres-restore");
-    expect(host.removed).toContain("/var/lib/orbit/postgres/restore");
+    expect(host.lines()).toContain("docker rm --force dokkr-postgres-restore");
+    expect(host.removed).toContain("/var/lib/dokkr/postgres/restore");
   });
 });
 
@@ -806,17 +806,17 @@ describe("removePostgres", () => {
     const host = sceneOf({ container: { status: "running", spec: "x" } });
     await removePostgres(host.ctx);
     const lines = host.lines();
-    expect(lines).toContain("docker rm --force orbit-postgres-restore");
-    expect(lines).toContain("docker stop --time 60 orbit-postgres");
-    expect(lines).toContain("docker rm --force orbit-postgres");
-    expect(host.removed).toEqual(["/var/lib/orbit/postgres"]);
+    expect(lines).toContain("docker rm --force dokkr-postgres-restore");
+    expect(lines).toContain("docker stop --time 60 dokkr-postgres");
+    expect(lines).toContain("docker rm --force dokkr-postgres");
+    expect(host.removed).toEqual(["/var/lib/dokkr/postgres"]);
   });
 
   it("removes the data of an instance whose container is gone", async () => {
     const host = sceneOf({ container: null });
     await removePostgres(host.ctx);
-    expect(host.lines()).not.toContain("docker stop --time 60 orbit-postgres");
-    expect(host.removed).toEqual(["/var/lib/orbit/postgres"]);
+    expect(host.lines()).not.toContain("docker stop --time 60 dokkr-postgres");
+    expect(host.removed).toEqual(["/var/lib/dokkr/postgres"]);
   });
 });
 
@@ -853,11 +853,11 @@ describe("Postgres metrics", () => {
           : call.line.startsWith("docker stats")
             ? {
                 stdout:
-                  '{"Name":"orbit-postgres","CPUPerc":"1.5%","MemUsage":"96MiB / 512MiB"}\n',
+                  '{"Name":"dokkr-postgres","CPUPerc":"1.5%","MemUsage":"96MiB / 512MiB"}\n',
               }
             : undefined,
     });
-    host.files.set("/var/lib/orbit/postgres/pgbackrest/pgbackrest.conf", "x");
+    host.files.set("/var/lib/dokkr/postgres/pgbackrest/pgbackrest.conf", "x");
     return host;
   }
 

@@ -51,7 +51,7 @@ function readOnlyActor(actor: AssistantActor): McpActor {
   return {
     type: "mcp",
     userId: actor.userId,
-    tokenId: "orbit-assistant",
+    tokenId: "dokkr-assistant",
     scope: "read",
     spendCapCents: 0,
   };

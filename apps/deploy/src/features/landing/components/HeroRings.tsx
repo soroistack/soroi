@@ -1,9 +1,9 @@
-import { OrbitGuide } from "~/features/landing/components/OrbitGuide";
+import { RingGuide } from "~/features/landing/components/RingGuide";
 import { cssVars } from "~/features/landing/css-vars";
 
-// Two slow orbits behind the headline. Each ring rotates as one composited layer.
+// Two slow rings behind the headline. Each ring rotates as one composited layer.
 // Quiet labels name the parts on wide screens: the server, its apps and a database.
-export function HeroOrbits() {
+export function HeroRings() {
   return (
     <div
       aria-hidden
@@ -16,40 +16,40 @@ export function HeroOrbits() {
         </span>
       </div>
       <div
-        className="orbit-spin absolute inset-[24%]"
+        className="ring-spin absolute inset-[24%]"
         style={cssVars({ "--spin": "48s" })}
       >
         <div className="border-line-strong absolute inset-0 rounded-full border" />
-        <OrbitGuide
+        <RingGuide
           className="top-1/2 left-0"
           spin="48s"
-          counter="orbit-spin-reverse"
+          counter="ring-spin-reverse"
           label="app · deploying"
         >
           <span className="bg-flare size-2 rounded-full shadow-[0_0_10px_var(--color-flare)]" />
-        </OrbitGuide>
+        </RingGuide>
       </div>
       <div
-        className="orbit-spin-reverse absolute inset-[6%]"
+        className="ring-spin-reverse absolute inset-[6%]"
         style={cssVars({ "--spin": "90s" })}
       >
         <div className="border-line absolute inset-0 rounded-full border border-dashed" />
-        <OrbitGuide
+        <RingGuide
           className="top-0 left-1/3"
           spin="90s"
-          counter="orbit-spin"
+          counter="ring-spin"
           label="app"
         >
           <span className="bg-ion size-1.5 rounded-full shadow-[0_0_8px_var(--color-ion)]" />
-        </OrbitGuide>
-        <OrbitGuide
+        </RingGuide>
+        <RingGuide
           className="right-[12%] bottom-[10%]"
           spin="90s"
-          counter="orbit-spin"
+          counter="ring-spin"
           label="postgres"
         >
           <span className="bg-fg/70 size-1 rounded-full" />
-        </OrbitGuide>
+        </RingGuide>
       </div>
     </div>
   );

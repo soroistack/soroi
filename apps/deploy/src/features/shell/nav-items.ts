@@ -6,7 +6,7 @@ import {
   Database,
   Globe,
   KeyRound,
-  Orbit,
+  Orbit as StackMapIcon,
   Receipt,
   ScrollText,
   Server,
@@ -37,10 +37,10 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Home",
     to: "/",
-    icon: Orbit,
+    icon: StackMapIcon,
     group: "main",
     mobilePrimary: true,
-    keywords: ["overview", "dashboard", "orbit map", "quick launch"],
+    keywords: ["overview", "dashboard", "stack map", "quick launch"],
   },
   {
     label: "Apps",

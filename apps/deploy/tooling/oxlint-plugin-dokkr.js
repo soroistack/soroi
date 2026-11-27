@@ -95,7 +95,7 @@ const explainedHooks = {
 };
 
 export default {
-  meta: { name: "orbit" },
+  meta: { name: "dokkr" },
   rules: {
     "no-classes": noClasses,
     "no-decorators": noDecorators,

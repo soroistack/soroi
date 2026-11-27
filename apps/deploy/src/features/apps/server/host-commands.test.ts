@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod/v4";
+import { HOST_COMMAND_TYPES } from "~/features/apps/apps";
 import {
   hostCommandOutputSchema,
   hostCommandSchema,
   hostMetricsSchema,
-  POSTGRES_HOST_COMMANDS,
-  PROTOCOL_5_HOST_COMMANDS,
 } from "~/features/apps/host-protocol";
 import { heldBackTypes } from "~/features/apps/server/host-agent";
 import {
@@ -24,7 +23,7 @@ const BACKUP = {
   user: "u123456-sub3",
   password: "SubAccount-Passw0rd-abcdefgh",
   hostKeys: [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitTestHostKey0123456789abcdefghijk",
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDokkrTestHostKey0123456789abcdefghijk",
   ],
   credentialVersion: 1,
   path: "/postgres",
@@ -185,18 +184,12 @@ describe("shared Postgres host commands", () => {
     expect(hostCommandSchema.safeParse(withS3).success).toBe(false);
   });
 
-  it("holds commands back from agents that cannot parse them", () => {
-    const protocol5 = [...PROTOCOL_5_HOST_COMMANDS];
+  it("holds every command back until the agent finished the rename migration", () => {
     expect(new Set(heldBackTypes(undefined))).toEqual(
-      new Set([...POSTGRES_HOST_COMMANDS, ...protocol5]),
+      new Set(HOST_COMMAND_TYPES),
     );
-    expect(heldBackTypes(1)).toContain("ensurePostgres");
-    expect(heldBackTypes(2)).toContain("exportAppData");
-    // Protocol 3 knows the Postgres commands but not the locked copies.
-    expect(heldBackTypes(3)).toEqual(["uploadPostgresDumps", ...protocol5]);
-    // Protocol 4 cannot remove a Postgres or move an app.
-    expect(heldBackTypes(4)).toEqual(protocol5);
-    expect(protocol5).toEqual(expect.arrayContaining(["removePostgres"]));
-    expect(heldBackTypes(5)).toEqual([]);
+    expect(heldBackTypes(5)).toContain("deployApp");
+    expect(heldBackTypes(5)).toContain("ensurePostgres");
+    expect(heldBackTypes(6)).toEqual([]);
   });
 });

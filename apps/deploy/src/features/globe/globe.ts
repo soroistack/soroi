@@ -6,7 +6,7 @@ export interface GlobeLocation {
   country: string;
   lat: number;
   lng: number;
-  // Servers plus databases in this location. Each one orbits the marker.
+  // Servers plus databases in this location. Each one rings the marker.
   satellites: number;
 }
 

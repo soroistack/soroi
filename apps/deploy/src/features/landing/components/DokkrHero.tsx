@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { HeroOrbits } from "~/features/landing/components/HeroOrbits";
+import { HeroRings } from "~/features/landing/components/HeroRings";
 import { buttonVariants } from "~/ui/button-variants";
 
 const FACTS = [
@@ -16,7 +16,7 @@ export function DokkrHero() {
       aria-labelledby="hero-heading"
       className="relative flex flex-col gap-8 pt-16 pb-20 sm:pt-24 sm:pb-28"
     >
-      <HeroOrbits />
+      <HeroRings />
       <h1
         id="hero-heading"
         className="font-display text-fg max-w-[16ch] text-[2.5rem] leading-[1.02] font-medium tracking-tight sm:text-[4rem]"

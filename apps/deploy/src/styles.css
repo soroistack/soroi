@@ -294,36 +294,36 @@
   will-change: opacity;
 }
 
-@utility orbit-spin {
-  animation: orbit-spin var(--spin, 60s) linear infinite;
+@utility ring-spin {
+  animation: ring-spin var(--spin, 60s) linear infinite;
   will-change: transform;
 }
 
-@utility orbit-spin-reverse {
-  animation: orbit-spin var(--spin, 60s) linear infinite reverse;
+@utility ring-spin-reverse {
+  animation: ring-spin var(--spin, 60s) linear infinite reverse;
   will-change: transform;
 }
 
-/* Home orbit map. Each ring of moons turns as one group around its planet. A label inside a
+/* Home stack map. Each ring of moons turns as one group around its planet. A label inside a
    ring turns back at the same speed, so it stays upright. Hover or focus on a system holds it
    still, so its moons are easy to hit. */
-@utility orbit-ring {
-  animation: orbit-spin var(--spin, 60s) linear infinite;
+@utility stack-ring {
+  animation: ring-spin var(--spin, 60s) linear infinite;
   transform-box: view-box;
 
-  [data-orbit-system]:hover &,
-  [data-orbit-system]:focus-within & {
+  [data-stack-system]:hover &,
+  [data-stack-system]:focus-within & {
     animation-play-state: paused;
   }
 }
 
-@utility orbit-upright {
-  animation: orbit-spin var(--spin, 60s) linear infinite reverse;
+@utility ring-upright {
+  animation: ring-spin var(--spin, 60s) linear infinite reverse;
   transform-box: view-box;
   transform-origin: 0 0;
 
-  [data-orbit-system]:hover &,
-  [data-orbit-system]:focus-within & {
+  [data-stack-system]:hover &,
+  [data-stack-system]:focus-within & {
     animation-play-state: paused;
   }
 }
@@ -389,14 +389,14 @@
   }
 }
 
-/* The orbit map's detail card rises as a bottom sheet on small screens. */
+/* The stack map's detail card rises as a bottom sheet on small screens. */
 @keyframes sheet-up {
   from {
     transform: translateY(100%);
   }
 }
 
-@keyframes orbit-spin {
+@keyframes ring-spin {
   to {
     transform: rotate(360deg);
   }

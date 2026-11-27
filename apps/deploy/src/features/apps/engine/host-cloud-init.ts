@@ -17,7 +17,7 @@ import {
 } from "./host-runtime";
 
 export interface HostCloudInitInput {
-  orbitBaseUrl: string;
+  dokkrBaseUrl: string;
   // One-time. The agent swaps it for its own token on first start.
   bootstrapToken: string;
   agentBinaryUrl: string;
@@ -39,7 +39,7 @@ function b64(text: string) {
   return Buffer.from(text, "utf8").toString("base64");
 }
 
-const SETUP_SCRIPT_PATH = "/usr/local/sbin/orbit-setup";
+const SETUP_SCRIPT_PATH = "/usr/local/sbin/dokkr-setup";
 
 const RAILPACK_URL = `https://github.com/railwayapp/railpack/releases/download/v${RAILPACK_VERSION}/railpack-v${RAILPACK_VERSION}-x86_64-unknown-linux-musl.tar.gz`;
 
@@ -83,7 +83,7 @@ MaxRetentionSec=1month
 `,
   caddyUnit: `[Service]
 ExecStart=
-ExecStart=/usr/bin/caddy run --environ --resume --config /etc/orbit/Caddyfile
+ExecStart=/usr/bin/caddy run --environ --resume --config /etc/dokkr/Caddyfile
 ExecReload=
 ExecReload=/bin/true
 `,
@@ -131,17 +131,17 @@ if [ ! -f /swapfile ]; then
   echo "/swapfile none swap sw 0 0" >> /etc/fstab
 fi
 swapon /swapfile || true
-echo "vm.swappiness=10" > /etc/sysctl.d/90-orbit-swap.conf
-sysctl -q -p /etc/sysctl.d/90-orbit-swap.conf
+echo "vm.swappiness=10" > /etc/sysctl.d/90-dokkr-swap.conf
+sysctl -q -p /etc/sysctl.d/90-dokkr-swap.conf
 `
       : "";
   return `#!/bin/bash
 # Dokkr app server setup. Runs once from cloud-init.
 set -euo pipefail
-exec >>/var/log/orbit-setup.log 2>&1
+exec >>/var/log/dokkr-setup.log 2>&1
 export DEBIAN_FRONTEND=noninteractive
-mkdir -p /var/lib/orbit-agent
-chmod 0700 /var/lib/orbit-agent
+mkdir -p /var/lib/dokkr-agent
+chmod 0700 /var/lib/dokkr-agent
 STEP=start
 step() { STEP="$1"; echo "running $1 $(date -u +%FT%TZ)" > ${SETUP_STATE_PATH}; }
 trap 'echo "failed $STEP $(date -u +%FT%TZ)" > ${SETUP_STATE_PATH}' ERR
@@ -152,7 +152,7 @@ echo ${shellQuote(`${input.agentSha256}  ${AGENT_BINARY_PATH}.new`)} | sha256sum
 chmod 0755 ${AGENT_BINARY_PATH}.new
 mv ${AGENT_BINARY_PATH}.new ${AGENT_BINARY_PATH}
 systemctl daemon-reload
-systemctl enable --now orbit-agent.service
+systemctl enable --now dokkr-agent.service
 
 step ssh
 passwd -l root
@@ -190,7 +190,7 @@ step docker
 systemctl enable --now docker
 systemctl restart docker
 docker network inspect ${DOCKER_NETWORK} >/dev/null 2>&1 || docker network create --driver bridge ${DOCKER_NETWORK}
-systemctl enable --now orbit-metadata-guard.service
+systemctl enable --now dokkr-metadata-guard.service
 
 step caddy
 systemctl daemon-reload
@@ -208,7 +208,7 @@ echo "done setup $(date -u +%FT%TZ)" > ${SETUP_STATE_PATH}
 `;
 }
 
-interface UserDataFile {
+export interface UserDataFile {
   path: string;
   permissions: string;
   content: string;
@@ -218,7 +218,7 @@ function checkInput(input: HostCloudInitInput) {
   if (!/^[0-9a-f]{64}$/.test(input.agentSha256)) {
     throw new Error("The agent sha256 must be 64 hex characters.");
   }
-  for (const url of [input.orbitBaseUrl, input.agentBinaryUrl]) {
+  for (const url of [input.dokkrBaseUrl, input.agentBinaryUrl]) {
     if (!url.startsWith("https://") && !url.startsWith("http://")) {
       throw new Error("Dokkr URLs must be http(s).");
     }
@@ -240,21 +240,11 @@ function checkInput(input: HostCloudInitInput) {
   return { sshKeys };
 }
 
-// Every file an app server needs, the agent config with its bootstrap token included.
-function hostFiles(input: HostCloudInitInput): UserDataFile[] {
-  const agentConfig: HostAgentConfigFile = {
-    baseUrl: input.orbitBaseUrl,
-    bootstrapToken: input.bootstrapToken,
-    mode: "host",
-  };
+// The fixed system files of an app server. Servers set up before a rename get them again from the agent.
+export function hostSystemFiles(): UserDataFile[] {
   return [
     {
-      path: AGENT_CONFIG_PATH,
-      permissions: "0600",
-      content: `${JSON.stringify(agentConfig, null, 2)}\n`,
-    },
-    {
-      path: "/etc/ssh/sshd_config.d/10-orbit.conf",
+      path: "/etc/ssh/sshd_config.d/10-dokkr.conf",
       permissions: "0644",
       content: FILES.sshd,
     },
@@ -270,35 +260,52 @@ function hostFiles(input: HostCloudInitInput): UserDataFile[] {
       content: FILES.dockerDaemon,
     },
     {
-      path: "/etc/fail2ban/jail.d/orbit.local",
+      path: "/etc/fail2ban/jail.d/dokkr.local",
       permissions: "0644",
       content: FILES.fail2ban,
     },
     {
-      path: "/etc/systemd/journald.conf.d/orbit.conf",
+      path: "/etc/systemd/journald.conf.d/dokkr.conf",
       permissions: "0644",
       content: FILES.journald,
     },
     {
-      path: "/etc/orbit/Caddyfile",
+      path: "/etc/dokkr/Caddyfile",
       permissions: "0644",
       content: FILES.caddyfile,
     },
     {
-      path: "/etc/systemd/system/caddy.service.d/orbit.conf",
+      path: "/etc/systemd/system/caddy.service.d/dokkr.conf",
       permissions: "0644",
       content: FILES.caddyUnit,
     },
     {
-      path: "/etc/systemd/system/orbit-agent.service",
+      path: "/etc/systemd/system/dokkr-agent.service",
       permissions: "0644",
       content: FILES.agentUnit,
     },
     {
-      path: "/etc/systemd/system/orbit-metadata-guard.service",
+      path: "/etc/systemd/system/dokkr-metadata-guard.service",
       permissions: "0644",
       content: FILES.metadataGuard,
     },
+  ];
+}
+
+// Every file an app server needs, the agent config with its bootstrap token included.
+function hostFiles(input: HostCloudInitInput): UserDataFile[] {
+  const agentConfig: HostAgentConfigFile = {
+    baseUrl: input.dokkrBaseUrl,
+    bootstrapToken: input.bootstrapToken,
+    mode: "host",
+  };
+  return [
+    {
+      path: AGENT_CONFIG_PATH,
+      permissions: "0600",
+      content: `${JSON.stringify(agentConfig, null, 2)}\n`,
+    },
+    ...hostSystemFiles(),
     {
       path: SETUP_SCRIPT_PATH,
       permissions: "0700",

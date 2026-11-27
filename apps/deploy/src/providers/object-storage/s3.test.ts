@@ -19,12 +19,12 @@ describe("signRequest", () => {
   it("builds host-style and path-style URLs with sorted, encoded queries", () => {
     const host = signRequest(config, {
       method: "GET",
-      bucket: "orbit-backups",
+      bucket: "dokkr-backups",
       query: { prefix: "db/a b", "list-type": "2" },
       now,
     });
     expect(host.url).toBe(
-      "https://orbit-backups.fsn1.your-objectstorage.com/?list-type=2&prefix=db%2Fa%20b",
+      "https://dokkr-backups.fsn1.your-objectstorage.com/?list-type=2&prefix=db%2Fa%20b",
     );
     const path = signRequest(
       { ...config, endpoint: "https://minio:9000", uriStyle: "path" },

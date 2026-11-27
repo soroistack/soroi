@@ -1,5 +1,5 @@
 import type { StackOverview } from "~/features/apps/server/stack-overview";
-import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import type { StackSelection } from "~/features/home/components/stack-selection";
 import { X } from "lucide-react";
 import { databaseKindLabel } from "~/features/databases/database-status";
 import { FocusSection } from "~/features/home/components/FocusSection";
@@ -10,7 +10,7 @@ import { StatusDot } from "~/ui/StatusDot";
 interface DatabaseFocusCardProps {
   database: StackOverview["databases"][number];
   stack: StackOverview;
-  onSelect: (next: OrbitSelection) => void;
+  onSelect: (next: StackSelection) => void;
   onClose: () => void;
 }
 
@@ -29,7 +29,7 @@ export function DatabaseFocusCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h2
-            id="orbit-focus-title"
+            id="stack-focus-title"
             className="font-display text-fg truncate text-xl font-medium tracking-tight"
           >
             {database.name}

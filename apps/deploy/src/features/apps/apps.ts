@@ -59,8 +59,8 @@ export const FINAL_DEPLOYMENT_STATUSES = [
 export const APP_DOMAIN_STATUSES = ["pending_dns", "active", "error"] as const;
 export type AppDomainStatus = (typeof APP_DOMAIN_STATUSES)[number];
 
-// orbit: Dokkr hosts the zone and writes the records. external: the user points the domain at the server.
-export const DOMAIN_DNS_MODES = ["orbit", "external"] as const;
+// dokkr: Dokkr hosts the zone and writes the records. external: the user points the domain at the server.
+export const DOMAIN_DNS_MODES = ["dokkr", "external"] as const;
 
 export const APP_SERVER_STATUSES = ["provisioning", "ready", "failed"] as const;
 export type AppServerStatus = (typeof APP_SERVER_STATUSES)[number];
@@ -312,7 +312,7 @@ export const addDomainInput = z.object({
     .enum(DOMAIN_DNS_MODES)
     .default("external")
     .describe(
-      "orbit: Dokkr hosts the DNS zone (made if missing) and points the domain at the server. external: the user points the domain at the server's IP at their own DNS host.",
+      "dokkr: Dokkr hosts the DNS zone (made if missing) and points the domain at the server. external: the user points the domain at the server's IP at their own DNS host.",
     ),
 });
 

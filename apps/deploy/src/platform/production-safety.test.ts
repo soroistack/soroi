@@ -5,10 +5,10 @@ const PRODUCTION_ENV = {
   APP_ENV: "production",
   VITE_APP_ENV: "production",
   BASE_URL: "https://dokkr.dev",
-  POSTGRES_URL: "postgres://orbit:pw@localhost:5432/orbit_never_used",
+  POSTGRES_URL: "postgres://dokkr:pw@localhost:5432/dokkr_never_used",
   AUTH_SECRET: "p".repeat(44),
   ENCRYPTION_KEYS: `v1:${Buffer.alloc(32, 3).toString("base64")}`,
-  OPERATOR_EMAILS: "ops@orbit.test",
+  OPERATOR_EMAILS: "ops@dokkr.test",
   STRIPE_SECRET_KEY: "sk_live_not_a_real_key",
   STRIPE_WEBHOOK_SECRET: "whsec_not_real",
   VITE_STRIPE_PUBLISHABLE_KEY: "pk_live_not_real",
@@ -23,7 +23,7 @@ const PRODUCTION_ENV = {
   ANTHROPIC_API_KEY: "",
   ASSISTANT_FAKE_MODEL: "",
   HETZNER_API_BASE: "",
-  AGENT_BINARY_PATH: "/nonexistent/orbit-agent",
+  AGENT_BINARY_PATH: "/nonexistent/dokkr-agent",
 };
 
 describe("production has no reachable fake", () => {
@@ -136,7 +136,7 @@ describe("production has no reachable fake", () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const { sendEmail } = await import("~/features/email/server/send-email");
     await sendEmail({
-      to: "owner@orbit.test",
+      to: "owner@dokkr.test",
       subject: "Reset your Dokkr password",
       text: "https://dokkr.dev/reset-password?token=secret-link",
     });

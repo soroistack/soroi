@@ -43,7 +43,7 @@ export function createTestContext(
       },
     },
     config: {
-      baseUrl: "https://orbit.test",
+      baseUrl: "https://dokkr.test",
       bootstrapToken: "odb_bootstrap-token-0123456789",
       mode: "database",
       pgVersion: "17",

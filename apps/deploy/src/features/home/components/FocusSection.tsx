@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// A titled group of rows in the orbit map's detail card.
+// A titled group of rows in the stack map's detail card.
 export function FocusSection({
   title,
   children,

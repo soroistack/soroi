@@ -18,7 +18,7 @@ export function registryOf(image: string) {
   return "docker.io";
 }
 
-// Pulls a pushed image and tags it as orbit/<slug>:<deploymentId>, like a build. Returns the
+// Pulls a pushed image and tags it as dokkr/<slug>:<deploymentId>, like a build. Returns the
 // repo digest. Registry credentials go to a throwaway DOCKER_CONFIG through stdin, so they are
 // never in argv and never stay on disk.
 export async function pullImage(
@@ -64,7 +64,7 @@ export async function pullImage(
     "{{json .RepoDigests}}",
     input.tag,
   ]);
-  // Only the orbit/ tag stays, so pruning frees the image later.
+  // Only the dokkr/ tag stays, so pruning frees the image later.
   if (source.image !== input.tag) {
     await ctx.run("docker", ["image", "rm", source.image]);
   }

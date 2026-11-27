@@ -63,7 +63,7 @@ export interface DatabaseDeps extends ServerDeps {
 
 export const DATABASE_IMAGE = "ubuntu-24.04";
 export const BOOTSTRAP_TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
-export const DATABASE_LABEL = "orbit.database";
+export const DATABASE_LABEL = "dokkr.database";
 
 // Placeholder sha256 when the agent is not built. Production refuses it: a real server would refuse the download.
 const UNBUILT_AGENT_SHA = "0".repeat(64);

@@ -86,6 +86,6 @@ export function createSystemContext(config: AgentConfigFile): AgentContext {
     now: () => new Date(),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     addresses: systemAddresses,
-    log: (message) => console.log(`[orbit-agent] ${message}`),
+    log: (message) => console.log(`[dokkr-agent] ${message}`),
   };
 }

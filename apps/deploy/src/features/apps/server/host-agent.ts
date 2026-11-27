@@ -7,11 +7,10 @@ import type {
 } from "~/features/databases/agent-protocol";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
+import { HOST_COMMAND_TYPES } from "~/features/apps/apps";
 import {
   deploymentLogRequestSchema,
-  POSTGRES_HOST_COMMANDS,
-  PROTOCOL_4_HOST_COMMANDS,
-  PROTOCOL_5_HOST_COMMANDS,
+  RENAMED_HOST_PROTOCOL,
 } from "~/features/apps/host-protocol";
 import { statusForLogStream } from "~/features/apps/server/deployment-state";
 import {
@@ -175,21 +174,17 @@ export function hasPendingHostCommands(db: DbOrTx, appServerId: string) {
   return hasPendingCommands(db, { appServerId });
 }
 
-// Hands commands to the host agent. Git deploys get a fresh clone token here, so the token
-// exists only in this response. A deploy whose token cannot be minted fails at once.
-// Agents before host protocol 2 cannot parse the shared Postgres commands, and one unknown
-// command fails their whole poll. Dokkr keeps those commands queued until the agent updates.
+// One unknown command fails an old agent's whole poll, and a host with the names from before
+// the rename would miss its containers. Dokkr keeps every command queued until the agent
+// updated and finished its migration.
 export function heldBackTypes(hostProtocol: number | undefined) {
-  // Protocol 2 agents know ensurePostgres only with an S3 repository. The other Postgres
-  // commands wait with it, so none runs before the instance it needs.
-  const version = hostProtocol ?? 1;
-  if (version >= 5) return [];
-  if (version >= 4) return [...PROTOCOL_5_HOST_COMMANDS];
-  if (version >= 3)
-    return [...PROTOCOL_4_HOST_COMMANDS, ...PROTOCOL_5_HOST_COMMANDS];
-  return [...new Set([...POSTGRES_HOST_COMMANDS, ...PROTOCOL_5_HOST_COMMANDS])];
+  return (hostProtocol ?? 1) < RENAMED_HOST_PROTOCOL
+    ? [...HOST_COMMAND_TYPES]
+    : [];
 }
 
+// Hands commands to the host agent. Git deploys get a fresh clone token here, so the token
+// exists only in this response. A deploy whose token cannot be minted fails at once.
 export async function claimHostCommands(
   db: DbOrTx,
   input: {

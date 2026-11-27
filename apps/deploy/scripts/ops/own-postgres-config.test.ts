@@ -9,11 +9,11 @@ import {
 const input = {
   endpoint: "https://fsn1.your-objectstorage.com",
   region: "fsn1",
-  bucket: "orbit-control-plane-backups",
+  bucket: "dokkr-control-plane-backups",
   accessKey: "AK",
   secretKey: "SK",
   cipherPass: "cipher-pass",
-  pgDataPath: "/mnt/orbit-data/postgresql/17/main",
+  pgDataPath: "/mnt/dokkr-data/postgresql/17/main",
   memoryGb: 8,
   cores: 4,
 };
@@ -23,13 +23,13 @@ describe("Dokkr's own Postgres config", () => {
     const config = renderOwnPgbackrest(input);
     expect(config).toContain("repo1-type=s3");
     expect(config).toContain("repo1-s3-endpoint=fsn1.your-objectstorage.com");
-    expect(config).toContain("repo1-s3-bucket=orbit-control-plane-backups");
+    expect(config).toContain("repo1-s3-bucket=dokkr-control-plane-backups");
     expect(config).toContain("repo1-cipher-type=aes-256-cbc");
     expect(config).toContain("repo1-retention-full-type=count");
     expect(config).toContain("repo1-retention-full=4");
     expect(config).toContain("archive-async=y");
     expect(config).toContain(
-      "[orbit]\npg1-path=/mnt/orbit-data/postgresql/17/main",
+      "[dokkr]\npg1-path=/mnt/dokkr-data/postgresql/17/main",
     );
   });
 
@@ -37,7 +37,7 @@ describe("Dokkr's own Postgres config", () => {
     const conf = renderOwnPostgresConf({ ...input, archive: true });
     expect(conf).toContain("archive_mode = on");
     expect(conf).toContain(
-      `archive_command = 'pgbackrest --config=${OWN_PGBACKREST_CONFIG} --stanza=orbit archive-push %p'`,
+      `archive_command = 'pgbackrest --config=${OWN_PGBACKREST_CONFIG} --stanza=dokkr archive-push %p'`,
     );
     expect(conf).toContain("ssl = off");
     expect(conf.trimEnd().endsWith("listen_addresses = 'localhost'")).toBe(

@@ -82,7 +82,7 @@ describe("runtime versions", () => {
     });
     expect(
       await detectRuntimes(host.ctx, {
-        image: "orbit/web:1",
+        image: "dokkr/web:1",
         railpackInfoPath: "/w/railpack-info.json",
       }),
     ).toEqual([

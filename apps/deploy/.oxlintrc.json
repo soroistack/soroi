@@ -265,9 +265,9 @@
     "typescript/unbound-method": "error",
     "use-isnan": "error",
     "valid-typeof": "error",
-    "orbit/no-classes": "error",
-    "orbit/no-decorators": "error",
-    "orbit/explained-hooks": "error"
+    "dokkr/no-classes": "error",
+    "dokkr/no-decorators": "error",
+    "dokkr/explained-hooks": "error"
   },
-  "jsPlugins": ["./tooling/oxlint-plugin-orbit.js"]
+  "jsPlugins": ["./tooling/oxlint-plugin-dokkr.js"]
 }

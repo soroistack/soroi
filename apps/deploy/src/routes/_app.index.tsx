@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LimitSuggestions } from "~/features/apps/components/LimitSuggestions";
 import { HomeHero } from "~/features/home/components/HomeHero";
-import { orbitSelectionSchema } from "~/features/home/components/orbit-selection";
 import { RecentDeploys } from "~/features/home/components/RecentDeploys";
+import { stackSelectionSchema } from "~/features/home/components/stack-selection";
 import { LandingPage } from "~/features/landing/components/LandingPage";
 import { landingHead } from "~/features/landing/landing-head";
 import { PatchActivityNote } from "~/features/patching/components/PatchActivityNote";
 import { StockWaitList } from "~/features/servers/components/StockWaitList";
 
 export const Route = createFileRoute("/_app/")({
-  validateSearch: orbitSelectionSchema,
+  validateSearch: stackSelectionSchema,
   loader: async ({ context }) => {
     if (!context.user) return { landing: true };
     await Promise.all([

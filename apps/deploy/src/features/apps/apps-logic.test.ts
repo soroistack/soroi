@@ -108,7 +108,7 @@ describe("host command sealing", () => {
         type: "rollbackApp",
         deploymentId: DEPLOYMENT_ID,
         app: APP,
-        image: "orbit/shop:x",
+        image: "dokkr/shop:x",
         env: { A: "1" },
       },
       box,
@@ -254,9 +254,9 @@ describe("CI snippets", () => {
   it("build, push and call the deploy hook with the token from a CI secret", () => {
     const [github, gitlab] = ciSnippets(
       { name: "shop", branch: "main" },
-      "https://orbit.test",
+      "https://dokkr.test",
     );
-    expect(github?.content).toContain('"https://orbit.test/api/deploy"');
+    expect(github?.content).toContain('"https://dokkr.test/api/deploy"');
     expect(github?.path).toBe(".github/workflows/dokkr-deploy.yml");
     expect(github?.content).toContain("${{ secrets.DOKKR_DEPLOY_TOKEN }}");
     expect(github?.content).toContain("docker/build-push-action");

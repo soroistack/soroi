@@ -443,7 +443,7 @@ export async function getAppDetail(
       status: domain.status,
       statusMessage: domain.statusMessage,
       checkedAt: domain.checkedAt,
-      orbitRecords: domain.managedRecords.map((record) => record.type),
+      dokkrRecords: domain.managedRecords.map((record) => record.type),
     })),
     deployTokenSet: app.deployTokenHash !== null,
     registry: {

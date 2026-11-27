@@ -84,7 +84,7 @@ describe("launch outcome", () => {
       {
         key: "app_database",
         status: "done",
-        result: { databaseId: "db1", database: "shop", host: "orbit-postgres" },
+        result: { databaseId: "db1", database: "shop", host: "dokkr-postgres" },
       },
       {
         key: "deploy",
@@ -99,7 +99,7 @@ describe("launch outcome", () => {
     });
     expect(outcome.sharedDatabase).toEqual({
       name: "shop",
-      host: "orbit-postgres",
+      host: "dokkr-postgres",
     });
     expect(outcome.database).toBeNull();
   });

@@ -16,7 +16,7 @@ const box = createEncryption([`v1:${Buffer.alloc(32, 9).toString("base64")}`]);
 const storage = {
   accessKey: "AKTEST",
   secretKey: "s3-secret-key-value",
-  buckets: { fsn1: "orbit-backups-fsn1" },
+  buckets: { fsn1: "dokkr-backups-fsn1" },
   endpointTemplate: "https://{location}.your-objectstorage.com",
   uriStyle: "host" as const,
 };
@@ -158,7 +158,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       backupStorage: () => Promise.resolve(storage),
       secretBox: () => Promise.resolve(box),
       agentBinary: () => Promise.resolve({ sha256: AGENT_SHA }),
-      baseUrl: () => Promise.resolve("https://orbit.test"),
+      baseUrl: () => Promise.resolve("https://dokkr.test"),
       appEnv: () => Promise.resolve("test"),
     };
     const databaseOps = ops.createDatabaseOperations(deps);
@@ -340,7 +340,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
     )?.[1];
     if (!userData) return null;
     const match =
-      /path: \/etc\/orbit\/agent\.json\n.*\n.*\n {4}content: (\S+)/.exec(
+      /path: \/etc\/dokkr\/agent\.json\n.*\n.*\n {4}content: (\S+)/.exec(
         userData,
       );
     const config = JSON.parse(
@@ -507,7 +507,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         serverType: "cx23",
         volumeGb: 20,
         backupRepoPath: `/${databaseId}`,
-        backupBucket: "orbit-backups-fsn1",
+        backupBucket: "dokkr-backups-fsn1",
       });
       expect(
         row.serverResourceId &&
@@ -1030,7 +1030,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
 
       const token =
         bootstrapTokenOf(
-          `orbit-test-restore-${started.testRestoreId.slice(0, 8)}`,
+          `dokkr-test-restore-${started.testRestoreId.slice(0, 8)}`,
         ) ?? "";
       expect(
         (
@@ -1167,7 +1167,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       expect(gone?.goneAt).not.toBeNull();
       expect(
         fake.state.servers.some((entry) =>
-          entry.name.startsWith("orbit-test-restore-"),
+          entry.name.startsWith("dokkr-test-restore-"),
         ),
       ).toBe(false);
     });
@@ -1330,7 +1330,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
           return Promise.resolve(3);
         },
       );
-      expect(purged).toContain(`orbit-backups-fsn1/${databaseId}/`);
+      expect(purged).toContain(`dokkr-backups-fsn1/${databaseId}/`);
       expect((await databaseRow(databaseId)).backupsPurgedAt).not.toBeNull();
     });
   });

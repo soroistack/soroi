@@ -109,7 +109,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       config: {
         appId: "1",
         privateKey,
-        slug: "orbit-test",
+        slug: "dokkr-test",
         clientId: "",
         clientSecret: "",
       },
@@ -155,7 +155,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     const loaded = {
       git,
       box,
-      baseUrl: "https://orbit.test",
+      baseUrl: "https://dokkr.test",
       now: () => new Date(),
     };
     const serverDeps = {
@@ -171,7 +171,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       ...serverDeps,
       git: () => Promise.resolve(git),
       secretBox: () => Promise.resolve(box),
-      baseUrl: () => Promise.resolve("https://orbit.test"),
+      baseUrl: () => Promise.resolve("https://dokkr.test"),
     };
     const deps: OperationsDeps = {
       registry: createRegistry([
@@ -324,6 +324,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
             },
           ],
         },
+        hostProtocol: 6,
         running,
         setup: { state: "done", step: "done" },
       },
@@ -555,7 +556,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       agentToken,
       first.id,
       true,
-      `orbit/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
+      `dokkr/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
     );
 
     const body = pushBody(SECOND);
@@ -602,7 +603,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ]);
     expect(await claim(agentToken)).toEqual([]);
 
-    await report(agentToken, first.id, true, `orbit/web:${firstId}`);
+    await report(agentToken, first.id, true, `dokkr/web:${firstId}`);
     rows = await deploymentsOf(appId);
     expect(rows.map((row) => row.status)).toEqual([
       "live",
@@ -615,7 +616,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       THIRD,
     );
     const thirdId = rows[2]?.id ?? "";
-    await report(agentToken, third.id, true, `orbit/web:${thirdId}`);
+    await report(agentToken, third.id, true, `dokkr/web:${thirdId}`);
     rows = await deploymentsOf(appId);
     expect(rows.map((row) => row.status)).toEqual([
       "superseded",
@@ -651,7 +652,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     const [rollback] = await claim(agentToken);
     expect(rollback?.command).toMatchObject({
       type: "rollbackApp",
-      image: `orbit/web:${firstId}`,
+      image: `dokkr/web:${firstId}`,
     });
   });
 
@@ -731,7 +732,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       agentToken,
       first.id,
       true,
-      `orbit/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
+      `dokkr/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
     );
 
     const planned = await operations.planOperation(
@@ -785,7 +786,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       agentToken,
       first.id,
       true,
-      `orbit/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
+      `dokkr/web:${(created.deployment as { deploymentId: string }).deploymentId}`,
     );
 
     const planned = await operations.planOperation(
@@ -901,7 +902,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       mods().ciDeploy.handleCiDeploy(
         db,
         { authorization, body, limit },
-        { box, now: new Date(), baseUrl: "https://orbit.test" },
+        { box, now: new Date(), baseUrl: "https://dokkr.test" },
       );
     const body = {
       image: "ghcr.io/acme/ci-app:abc",
@@ -932,6 +933,83 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
   });
 
+  it("finishes a host's rename once its agent migrated: images, database env, one restart", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, profile, agentToken } = await appServerMember();
+    const { AppServer } = mods().schema;
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "rename-app",
+      source: { kind: "image", image: "ghcr.io/acme/rename-app:1" },
+    });
+    const appId = String(created.id);
+    const [deploy] = await claim(agentToken);
+    if (!deploy) throw new Error("No deploy command.");
+    // An agent from before the rename tagged its images orbit/<slug>.
+    await report(agentToken, deploy.id, true, "orbit/rename-app:1");
+    const envVars = await import("~/features/apps/server/env-vars");
+    await envVars.setEnvValues(
+      db,
+      appId,
+      {
+        DATABASE_URL: "postgres://app:pw@orbit-postgres:5432/app",
+        PGHOST: "orbit-postgres",
+        OTHER: "orbit-postgres stays",
+      },
+      box,
+    );
+    // A server from before the rename.
+    await db
+      .update(AppServer)
+      .set({ renamedAt: null })
+      .where(drizzle.eq(AppServer.id, profile.id));
+
+    const poll5 = await mods().agentApi.poll(db, {
+      authorization: `Bearer ${agentToken}`,
+      body: {
+        agentVersion: "test",
+        binarySha256: null,
+        metrics: null,
+        hostProtocol: 5,
+        running: [],
+        setup: { state: "done", step: "done" },
+      },
+    });
+    expect((poll5.body as { commands: unknown[] }).commands).toEqual([]);
+    const [before] = await db
+      .select({ renamedAt: AppServer.renamedAt })
+      .from(AppServer)
+      .where(drizzle.eq(AppServer.id, profile.id));
+    expect(before?.renamedAt).toBeNull();
+
+    const restart = (await claim(agentToken)).find(
+      (entry) => entry.command.type === "rollbackApp",
+    );
+    expect(restart?.command).toMatchObject({
+      type: "rollbackApp",
+      image: "dokkr/rename-app:1",
+    });
+    const env = await envVars.readEnv(db, appId, box);
+    expect(env).toEqual({
+      DATABASE_URL: "postgres://app:pw@dokkr-postgres:5432/app",
+      PGHOST: "dokkr-postgres",
+      OTHER: "orbit-postgres stays",
+    });
+    const rows = await deploymentsOf(appId);
+    expect(rows.map((row) => [row.trigger, row.image])).toEqual([
+      ["manual", "dokkr/rename-app:1"],
+      ["restart", "dokkr/rename-app:1"],
+    ]);
+    // Later polls do nothing more.
+    await claim(agentToken);
+    expect(await deploymentsOf(appId)).toHaveLength(2);
+    const [after] = await db
+      .select({ renamedAt: AppServer.renamedAt })
+      .from(AppServer)
+      .where(drizzle.eq(AppServer.id, profile.id));
+    expect(after?.renamedAt).not.toBeNull();
+  });
+
   it("queues one image prune per server after a deploy goes live or fails", async () => {
     const { db, drizzle } = t.get();
     const { member, server, profile, agentToken } = await appServerMember();
@@ -957,7 +1035,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
         (entry) => entry.command.type === "deployApp",
       );
       if (!deploy) throw new Error("No deploy command.");
-      await report(agentToken, deploy.id, ok, `orbit/prune-app:${tag}`);
+      await report(agentToken, deploy.id, ok, `dokkr/prune-app:${tag}`);
     };
     await deployOnce(true, "1");
     expect(await prunes()).toEqual([
@@ -995,7 +1073,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     const appId = String(created.id);
     const [first] = await claim(agentToken);
     if (!first) throw new Error("No command.");
-    await report(agentToken, first.id, true, `orbit/env-app:${appId}`);
+    await report(agentToken, first.id, true, `dokkr/env-app:${appId}`);
     const secret = `sk_live_${randomUUID()}`;
     const ref = randomUUID();
     mods().stash.stashEnvValues(ref, { STRIPE_KEY: secret, MODE: "prod" });
@@ -1077,7 +1155,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     const added = await run(member, "app.add_domain", {
       appId,
       domain,
-      dns: "orbit",
+      dns: "dokkr",
     });
     expect(added).toMatchObject({ domain, status: "pending_dns" });
 
@@ -1368,7 +1446,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).toBeNull();
   });
 
-  it("shows the workspace's stack and newest deploys for the orbit map", async () => {
+  it("shows the workspace's stack and newest deploys for the stack map", async () => {
     const { db } = t.get();
     const { member, server, agentToken, connection } = await appServerMember();
     await createWebApp(member, server.id, connection.id);

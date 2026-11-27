@@ -87,8 +87,8 @@ const RESERVED_ROLE_NAMES = new Set([
   "public",
   "template0",
   "template1",
-  "orbit",
-  "orbit_agent",
+  "dokkr",
+  "dokkr_agent",
 ]);
 
 // Postgres identifiers that Dokkr creates. Lowercase only, so they never need case-sensitive quoting.

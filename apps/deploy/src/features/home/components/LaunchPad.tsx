@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { buttonVariants } from "~/ui/button-variants";
 
-// The empty orbit map: a pad, a rocket and the orbit it will take.
+// The empty stack map: a pad, a rocket and the ring it will take.
 export function LaunchPad() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 py-4">

@@ -101,7 +101,7 @@ export const AppDatabase = pgTable(
   ],
 );
 
-// A restored copy of a server's backups in the side container orbit-postgres-restore.
+// A restored copy of a server's backups in the side container dokkr-postgres-restore.
 export const AppPostgresRestore = pgTable(
   "app_postgres_restore",
   (t) => ({

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const STORAGE_KEY = "orbit:recent-commands";
+const STORAGE_KEY = "dokkr:recent-commands";
 const MAX_RECENT = 5;
 
 const recentSchema = z.array(z.string()).catch([]);

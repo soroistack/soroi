@@ -9,7 +9,7 @@ import {
 
 const TB = 1024 ** 4;
 const ED25519 =
-  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitTestHostKey0123456789abcdefghijk";
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDokkrTestHostKey0123456789abcdefghijk";
 const RSA = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC0rbit+Test/Key==";
 
 function box(
@@ -116,7 +116,7 @@ describe("parseHostKeys", () => {
 describe("backupHomeDirectory", () => {
   it("puts each server in its own folder and refuses anything but an ID", () => {
     expect(backupHomeDirectory("0b5c6f1e-1111-4222-8333-444455556666")).toBe(
-      "orbit-pg/0b5c6f1e-1111-4222-8333-444455556666",
+      "dokkr-pg/0b5c6f1e-1111-4222-8333-444455556666",
     );
     expect(() => backupHomeDirectory("../other")).toThrow();
   });

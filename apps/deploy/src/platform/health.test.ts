@@ -17,7 +17,7 @@ describe("checkHealth", () => {
     const result = await checkHealth({
       pingDatabase: () =>
         Promise.reject(
-          new Error('password authentication failed for user "orbit"'),
+          new Error('password authentication failed for user "dokkr"'),
         ),
       agentBuilt: () => Promise.resolve(true),
     });

@@ -106,7 +106,7 @@ export function createHostContext(input: {
     files: nodeFiles,
     now: () => new Date(),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-    log: (message) => console.log(`[orbit-agent] ${message}`),
+    log: (message) => console.log(`[dokkr-agent] ${message}`),
     makeTempDir: async () => {
       await mkdir(BUILDS_DIR, { recursive: true, mode: 0o700 });
       return mkdtemp(join(BUILDS_DIR, "b-"));

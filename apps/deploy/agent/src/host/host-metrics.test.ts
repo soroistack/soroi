@@ -40,21 +40,21 @@ function inspectRow(input: {
       Running: input.status === "running",
       ...(input.health ? { Health: { Status: input.health } } : {}),
     },
-    Config: { Image: `orbit/${input.name.split("-")[0]}:1`, Labels: {} },
+    Config: { Image: `dokkr/${input.name.split("-")[0]}:1`, Labels: {} },
     HostConfig: { Memory: input.memory, NanoCpus: 500_000_000 },
-    NetworkSettings: { Networks: { orbit: { IPAddress: input.ip } } },
+    NetworkSettings: { Networks: { dokkr: { IPAddress: input.ip } } },
   };
 }
 
 // Part of `docker system df -v --format json` from Docker 29.
 const DISK_USAGE = JSON.stringify({
   Images: [
-    { Repository: "orbit/web", Tag: "1", Size: "1.2GB", UniqueSize: "1.1GB" },
-    { Repository: "orbit/web", Tag: "<none>", Size: "900MB" },
+    { Repository: "dokkr/web", Tag: "1", Size: "1.2GB", UniqueSize: "1.1GB" },
+    { Repository: "dokkr/web", Tag: "<none>", Size: "900MB" },
   ],
   Volumes: [
-    { Name: "orbit-data-web", Size: "120MB" },
-    { Name: "buildx_buildkit_orbit-builder-v30_state", Size: "N/A" },
+    { Name: "dokkr-data-web", Size: "120MB" },
+    { Name: "buildx_buildkit_dokkr-builder0_state", Size: "N/A" },
   ],
 });
 
@@ -131,10 +131,10 @@ describe("host metrics parsing", () => {
 
   it("reads each image's own size and each volume's size from docker system df", () => {
     const usage = parseDockerDiskUsage(DISK_USAGE);
-    expect([...usage.images]).toEqual([["orbit/web:1", 1_100_000_000]]);
+    expect([...usage.images]).toEqual([["dokkr/web:1", 1_100_000_000]]);
     expect([...usage.volumes]).toEqual([
-      ["orbit-data-web", 120_000_000],
-      ["buildx_buildkit_orbit-builder-v30_state", 0],
+      ["dokkr-data-web", 120_000_000],
+      ["buildx_buildkit_dokkr-builder0_state", 0],
     ]);
     expect(parseDockerDiskUsage("").images.size).toBe(0);
   });
@@ -154,12 +154,12 @@ describe("host metrics collector", () => {
     apps: {
       web: {
         container: "web-6f2b7a3e",
-        image: "orbit/web:1",
+        image: "dokkr/web:1",
         address: "172.18.0.2",
       },
       gone: {
         container: "gone-12345678",
-        image: "orbit/gone:1",
+        image: "dokkr/gone:1",
         address: "172.18.0.9",
       },
     },
@@ -216,7 +216,7 @@ describe("host metrics collector", () => {
       {
         appSlug: "web",
         state: "running",
-        image: "orbit/web:1",
+        image: "dokkr/web:1",
         cpuPercent: 12.37,
         memoryBytes: Math.round(33.43 * 2 ** 20),
         memoryLimitBytes: 536870912,
@@ -225,7 +225,7 @@ describe("host metrics collector", () => {
       {
         appSlug: "gone",
         state: "missing",
-        image: "orbit/gone:1",
+        image: "dokkr/gone:1",
         cpuPercent: 0,
         memoryBytes: 0,
         memoryLimitBytes: 0,

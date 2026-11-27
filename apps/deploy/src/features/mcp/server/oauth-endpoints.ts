@@ -6,7 +6,7 @@ import { env } from "~/platform/env";
 const AUTH_BASE_PATH = "/api/auth";
 
 // Dokkr's own authorize step. It always asks for consent, so the user picks workspace, scope and spend cap.
-export const ORBIT_AUTHORIZE_PATH = "/oauth/authorize";
+export const DOKKR_AUTHORIZE_PATH = "/oauth/authorize";
 
 function json(body: unknown) {
   return Response.json(body, {
@@ -34,7 +34,7 @@ export async function authorizationServerMetadata() {
   const metadata = await auth.api.getMcpOAuthConfig();
   return json({
     ...metadata,
-    authorization_endpoint: `${env.BASE_URL}${ORBIT_AUTHORIZE_PATH}`,
+    authorization_endpoint: `${env.BASE_URL}${DOKKR_AUTHORIZE_PATH}`,
   });
 }
 
@@ -44,7 +44,7 @@ export async function authorize(request: Request) {
   const url = new URL(request.url);
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session) {
-    const back = `${ORBIT_AUTHORIZE_PATH}${url.search}`;
+    const back = `${DOKKR_AUTHORIZE_PATH}${url.search}`;
     return redirect(`/sign-in?redirect=${encodeURIComponent(back)}`);
   }
   const params = new URLSearchParams(url.search);

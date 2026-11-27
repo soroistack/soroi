@@ -160,7 +160,7 @@ function demoStep(request: ModelRequest): FakeReply {
   );
   // The typed prompt is the last text block. Dokkr's plan updates come before it.
   const question = (texts.at(-1) ?? "").toLowerCase();
-  const update = texts.find((text) => text.startsWith("<orbit_plan_updates>"));
+  const update = texts.find((text) => text.startsWith("<dokkr_plan_updates>"));
   if (update) {
     const lines = update.split("\n").slice(1, -1);
     return {

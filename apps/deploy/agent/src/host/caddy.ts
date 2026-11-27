@@ -178,11 +178,11 @@ export function renderCaddyConfig(
     apps: {
       http: {
         servers: {
-          orbit_https: {
+          dokkr_https: {
             listen: [":443"],
             routes: [...localRoutes, ...appRoutes],
           },
-          orbit_http: { listen: [":80"], routes: redirect },
+          dokkr_http: { listen: [":80"], routes: redirect },
         },
       },
     },

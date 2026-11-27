@@ -64,7 +64,7 @@ export async function setBusinessDetails(
       name: input.companyName ?? input.workspace.name,
       vatId: input.vatId,
       // A new key per change: the same VAT ID added again later must create a new tax ID.
-      idempotencyKey: `orbit-tax-id-${input.workspace.id}-${randomUUID()}`,
+      idempotencyKey: `dokkr-tax-id-${input.workspace.id}-${randomUUID()}`,
     });
     if (!result.ok) return result;
     vatIdStatus = result.verification;
@@ -103,7 +103,7 @@ export async function pushStoredBusinessDetails(
   const result = await gateway.setBusinessDetails(input.customerId, {
     name: billing.companyName ?? input.workspace.name,
     vatId: billing.vatId,
-    idempotencyKey: `orbit-tax-id-${input.customerId}-${billing.vatId ?? "none"}`,
+    idempotencyKey: `dokkr-tax-id-${input.customerId}-${billing.vatId ?? "none"}`,
   });
   if (result.ok) {
     await updateWorkspaceBilling(db, input.workspace.id, {

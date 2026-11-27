@@ -135,14 +135,14 @@ describe("domain orders", () => {
   });
 
   it("names the invoice line after the domain and what was bought", () => {
-    expect(invoiceLine({ kind: "register", domain: "launchorbit.dev" })).toBe(
-      "launchorbit.dev — registration, 1 year",
+    expect(invoiceLine({ kind: "register", domain: "launchdokkr.dev" })).toBe(
+      "launchdokkr.dev — registration, 1 year",
     );
-    expect(invoiceLine({ kind: "renew", domain: "launchorbit.dev" })).toBe(
-      "launchorbit.dev — renewal, 1 year",
+    expect(invoiceLine({ kind: "renew", domain: "launchdokkr.dev" })).toBe(
+      "launchdokkr.dev — renewal, 1 year",
     );
-    expect(invoiceLine({ kind: "transfer", domain: "launchorbit.dev" })).toBe(
-      "launchorbit.dev — transfer to Dokkr, incl. 1 more year",
+    expect(invoiceLine({ kind: "transfer", domain: "launchdokkr.dev" })).toBe(
+      "launchdokkr.dev — transfer to Dokkr, incl. 1 more year",
     );
   });
 

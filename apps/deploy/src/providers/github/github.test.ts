@@ -147,7 +147,7 @@ describe("GitHub client", () => {
   const config = {
     appId: "123",
     privateKey,
-    slug: "orbit-dev",
+    slug: "dokkr-dev",
     clientId: "",
     clientSecret: "",
   };
@@ -176,14 +176,14 @@ describe("GitHub client", () => {
       sha: "a".repeat(40),
       state: "success",
       description: "Live",
-      targetUrl: "https://orbit.test/apps/1",
-      context: "orbit/deploy",
+      targetUrl: "https://dokkr.test/apps/1",
+      context: "dokkr/deploy",
     });
     expect(fake.calls[0]).toMatchObject({
       method: "POST",
       url: `https://api.github.com/repos/acme/web/statuses/${"a".repeat(40)}`,
       auth: "Bearer ghs_minted",
-      body: { state: "success", context: "orbit/deploy" },
+      body: { state: "success", context: "dokkr/deploy" },
     });
   });
 
@@ -198,7 +198,7 @@ describe("GitHub client", () => {
   it("builds the install URL with the state", () => {
     const client = createGithubClient({ config, fetch: fakeFetch().fetch });
     expect(client.installUrl("abc.def")).toBe(
-      "https://github.com/apps/orbit-dev/installations/new?state=abc.def",
+      "https://github.com/apps/dokkr-dev/installations/new?state=abc.def",
     );
   });
 });

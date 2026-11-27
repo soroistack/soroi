@@ -86,7 +86,7 @@ export function createHostTestContext(
     log: (message) => logs.push(message),
     makeTempDir: () => {
       tempDirs += 1;
-      return Promise.resolve(`/var/lib/orbit-agent/builds/b-${tempDirs}`);
+      return Promise.resolve(`/var/lib/dokkr-agent/builds/b-${tempDirs}`);
     },
     httpStatus: (url) => {
       healthUrls.push(url);
@@ -102,7 +102,7 @@ export function createHostTestContext(
     // Timers never fire on their own. Tests flush the log explicitly.
     schedule: () => () => undefined,
     resources: () => ({ memoryBytes: 4 * 2 ** 30, cpus: 2 }),
-    askpassPath: "/usr/local/bin/orbit-agent",
+    askpassPath: "/usr/local/bin/dokkr-agent",
     putFile: (url, path) => {
       uploaded.push({ url, path });
       const status =

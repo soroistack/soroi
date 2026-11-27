@@ -54,7 +54,7 @@ export async function listRecentDeployments(
   }));
 }
 
-// Everything the Home orbit map and its detail card show: servers with live load and their
+// Everything the Home stack map and its detail card show: servers with live load and their
 // shared Postgres, their apps, managed databases with the private networks they share with
 // servers, domains, extra disks and file storage.
 export async function getStackOverview(db: DbOrTx, workspaceId: string) {

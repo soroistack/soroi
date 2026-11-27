@@ -95,7 +95,7 @@ export async function invoiceWorkspaceMonth(
       month: input.month,
       billingPeriodId: period.id,
     },
-    idempotencyKey: `orbit-period-${period.id}`,
+    idempotencyKey: `dokkr-period-${period.id}`,
   });
   const [updated] = await db
     .update(BillingPeriod)

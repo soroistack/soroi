@@ -169,7 +169,7 @@ export async function renewRegistration(
       // next try gets a new invoice under a new key.
       const paid = await payOrder(db, charges, order, {
         session: "off_session",
-        idempotencyKey: `orbit-domain-${order.id}-attempt-${options.attempt}`,
+        idempotencyKey: `dokkr-domain-${order.id}-attempt-${options.attempt}`,
         actor: options.actor,
       });
       if (!paid.ok)
@@ -192,7 +192,7 @@ export async function renewRegistration(
     domain: registration.name,
     cost: order.registrarCost,
     currentExpiry: registration.expiresAt,
-    idempotencyKey: `orbit-domain-${order.id}`,
+    idempotencyKey: `dokkr-domain-${order.id}`,
   };
   let result: Awaited<ReturnType<typeof registrar.renew>>;
   try {

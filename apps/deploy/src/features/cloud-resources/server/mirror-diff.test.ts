@@ -40,8 +40,8 @@ function known(id: number, overrides: Partial<KnownRow> = {}): KnownRow {
 
 const placed = new Set([workspaceA, workspaceB]);
 const managed = (workspaceId: string) => ({
-  "orbit.workspace": workspaceId,
-  "orbit.managed": "true",
+  "dokkr.workspace": workspaceId,
+  "dokkr.managed": "true",
 });
 
 describe("diffMirror", () => {
@@ -138,7 +138,7 @@ describe("diffMirror", () => {
     const diff = diffMirror({
       known: [],
       fetched: [
-        fetched(20, { "orbit.system": "egress", "orbit.managed": "true" }),
+        fetched(20, { "dokkr.system": "egress", "dokkr.managed": "true" }),
       ],
       placedWorkspaceIds: placed,
       listedAt,
@@ -153,9 +153,9 @@ describe("diffMirror", () => {
       fetched: [
         fetched(30),
         fetched(31, managed(stranger)),
-        fetched(32, { "orbit.workspace": workspaceA }),
-        fetched(33, { "orbit.managed": "true" }),
-        fetched(34, { "orbit.managed": "false", "orbit.system": "egress" }),
+        fetched(32, { "dokkr.workspace": workspaceA }),
+        fetched(33, { "dokkr.managed": "true" }),
+        fetched(34, { "dokkr.managed": "false", "dokkr.system": "egress" }),
       ],
       placedWorkspaceIds: placed,
       listedAt,

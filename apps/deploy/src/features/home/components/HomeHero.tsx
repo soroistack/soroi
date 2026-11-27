@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import type { StackSelection } from "~/features/home/components/stack-selection";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
@@ -10,8 +10,8 @@ import {
   DOKKR_APP_ID,
   useDokkrApp,
 } from "~/features/dokkr-host/components/use-dokkr-app";
-import { OrbitFocusPanel } from "~/features/home/components/OrbitFocusPanel";
-import { OrbitMap } from "~/features/home/components/OrbitMap";
+import { StackFocusPanel } from "~/features/home/components/StackFocusPanel";
+import { StackMap } from "~/features/home/components/StackMap";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
@@ -21,12 +21,12 @@ import { NumberTicker } from "~/ui/NumberTicker";
 // The visible copy of a map target. Both drawings are in the page; CSS hides one.
 function visibleTarget(id: string) {
   return [
-    ...document.querySelectorAll<SVGGElement>(`[data-orbit-target="${id}"]`),
+    ...document.querySelectorAll<SVGGElement>(`[data-stack-target="${id}"]`),
   ].find((node) => node.checkVisibility());
 }
 
-// A short welcome above the orbit map of the user's stack and its detail card.
-export function HomeHero({ selection }: { selection: OrbitSelection }) {
+// A short welcome above the stack map of the user's stack and its detail card.
+export function HomeHero({ selection }: { selection: StackSelection }) {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -46,14 +46,14 @@ export function HomeHero({ selection }: { selection: OrbitSelection }) {
       : "servers";
   const empty = servers === 0 && stack.databases.length === 0;
 
-  const select = (next: OrbitSelection) =>
+  const select = (next: StackSelection) =>
     void navigate({
       to: "/",
       search: (prev) => ({ ...prev, focus: next.focus, app: next.app }),
       resetScroll: false,
     });
   // A click on the map or the systems list opens that thing's page. The side panel stays the overview.
-  const open = (next: OrbitSelection) => {
+  const open = (next: StackSelection) => {
     if (next.app && next.app !== DOKKR_APP_ID) {
       void navigate({ to: "/apps/$appId", params: { appId: next.app } });
       return;
@@ -131,15 +131,15 @@ export function HomeHero({ selection }: { selection: OrbitSelection }) {
       </div>
       {empty ? (
         <div className="max-lg:order-1">
-          <OrbitMap stack={stack} selection={selection} onSelect={open} />
+          <StackMap stack={stack} selection={selection} onSelect={open} />
         </div>
       ) : (
         <div
           className="grid items-start gap-4 max-lg:order-1 lg:grid-cols-[minmax(0,1fr)_22rem]"
           onKeyDown={onKeyDown}
         >
-          <OrbitMap stack={stack} selection={selection} onSelect={open} />
-          <OrbitFocusPanel
+          <StackMap stack={stack} selection={selection} onSelect={open} />
+          <StackFocusPanel
             stack={stack}
             selection={selection}
             onSelect={open}

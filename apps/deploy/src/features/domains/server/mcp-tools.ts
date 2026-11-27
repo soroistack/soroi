@@ -19,7 +19,7 @@ import { defineMcpTool } from "~/features/mcp/server/define-mcp-tool";
 export const searchDomainsTool = defineMcpTool({
   name: "search_domains",
   title: "Search domains",
-  description: `Checks which domains are free to buy and their prices in euro cents: the first year (priceCents) and each renewal (renewalCents). A bare name like "combobulator" tries .com .dev .app .io .ai .co .net .org .eu .ee .fi; a full domain checks it too. Status "premium" names cannot be bought; "in_orbit" means another Dokkr workspace hosts it; "unknown" means the registry did not answer (try again). Buy with buy_domain. ${NON_REFUNDABLE_NOTICE}`,
+  description: `Checks which domains are free to buy and their prices in euro cents: the first year (priceCents) and each renewal (renewalCents). A bare name like "combobulator" tries .com .dev .app .io .ai .co .net .org .eu .ee .fi; a full domain checks it too. Status "premium" names cannot be bought; "in_dokkr" means another Dokkr workspace hosts it; "unknown" means the registry did not answer (try again). Buy with buy_domain. ${NON_REFUNDABLE_NOTICE}`,
   access: "read",
   input: searchDomainsInput,
   run: async ({ db, workspace }, input) => {

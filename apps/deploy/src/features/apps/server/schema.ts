@@ -48,6 +48,9 @@ export const AppServer = pgTable(
     agentVersion: t.text(),
     // HOST_PROTOCOL_VERSION the agent reported last. Null before its first heartbeat.
     hostProtocol: t.integer(),
+    // When Dokkr finished this server's move to the names after the rename. Servers set up
+    // after the rename start with it set. Null on older servers until their agent migrated.
+    renamedAt: t.timestamp({ withTimezone: true }).defaultNow(),
     agentSha256: t.text(),
     setupState: t.text(),
     lastHeartbeatAt: t.timestamp({ withTimezone: true }),
@@ -289,7 +292,7 @@ export const Deployment = pgTable(
     commitSha: t.text(),
     commitMessage: t.text(),
     commitAuthor: t.text(),
-    // The image the agent built or pulled and runs, "orbit/<slug>:<deploymentId>". Rollbacks run it again.
+    // The image the agent built or pulled and runs, "dokkr/<slug>:<deploymentId>". Rollbacks run it again.
     image: t.text(),
     // Image deploys: the image CI pushed, e.g. ghcr.io/acme/web:3f9a1c2.
     sourceImage: t.text(),

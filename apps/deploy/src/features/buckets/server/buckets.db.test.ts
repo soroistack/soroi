@@ -52,7 +52,7 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
       config: {
         appId: "1",
         privateKey,
-        slug: "orbit-test",
+        slug: "dokkr-test",
         clientId: "",
         clientSecret: "",
       },
@@ -120,7 +120,7 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
       ...serverDeps,
       git: () => Promise.resolve(git),
       secretBox: () => Promise.resolve(box),
-      baseUrl: () => Promise.resolve("https://orbit.test"),
+      baseUrl: () => Promise.resolve("https://dokkr.test"),
     };
     const deps: OperationsDeps = {
       registry: createRegistry([
@@ -270,7 +270,7 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
         trigger: "ci",
         sourceKind: "image",
         sourceImage: `ghcr.io/acme/${name}:1`,
-        image: `orbit/${name}:1`,
+        image: `dokkr/${name}:1`,
         status: "live",
       })
       .returning();

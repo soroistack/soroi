@@ -21,7 +21,7 @@
     "test": "vitest run --project unit --project db",
     "test:watch": "vitest --project unit --project db",
     "test:integration": "vitest run --project integration",
-    "agent:build": "bun build agent/src/main.ts --compile --target=bun-linux-x64 --outfile agent/dist/orbit-agent",
+    "agent:build": "bun build agent/src/main.ts --compile --target=bun-linux-x64 --outfile agent/dist/dokkr-agent",
     "db:generate": "dotenv -- drizzle-kit generate",
     "db:migrate": "dotenv -- drizzle-kit migrate",
     "db:studio": "dotenv -- drizzle-kit studio",

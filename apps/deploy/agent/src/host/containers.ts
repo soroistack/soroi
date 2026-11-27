@@ -96,7 +96,7 @@ function autoLimitArgs(hostMemoryBytes: number) {
 
 // One Docker volume per app, named after its slug. During a deploy the old and new containers share it.
 export function dataVolumeName(slug: string) {
-  return `orbit-data-${slug}`;
+  return `dokkr-data-${slug}`;
 }
 
 export function dataArgs(app: AppRuntime) {
@@ -208,7 +208,7 @@ export async function runRelease(
   }
 }
 
-// The host reaches containers by their address on the "orbit" network. Docker's DNS works
+// The host reaches containers by their address on the "dokkr" network. Docker's DNS works
 // only inside containers, and Caddy runs on the host.
 export async function containerAddress(ctx: Ctx, name: string) {
   const result = await runChecked(ctx.run, "docker", [

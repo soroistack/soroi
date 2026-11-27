@@ -16,7 +16,7 @@ import { parseLaunchPrompt } from "~/features/landing/launch-prompt";
 import { fakePricing } from "~/providers/hetzner/fake/catalog";
 import { toPricing } from "~/providers/hetzner/resources/pricing";
 
-// The default markup (ORBIT_MARKUP_PCT=20) on the fake Hetzner catalog.
+// The default markup (DOKKR_MARKUP_PCT=20) on the fake Hetzner catalog.
 const catalog = { pricing: toPricing(fakePricing()), markupBasisPoints: 2000 };
 
 describe("example prices", () => {

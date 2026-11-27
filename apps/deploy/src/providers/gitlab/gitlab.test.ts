@@ -72,7 +72,7 @@ describe("GitLab client", () => {
     const client = createGitlabClient({ config, fetch: fake.fetch });
     const hook = await client.createProjectHook("glat", {
       projectId: "12",
-      url: "https://orbit.test/api/webhooks/gitlab",
+      url: "https://dokkr.test/api/webhooks/gitlab",
       token: "ogl_secret",
     });
     expect(hook).toEqual({ id: "31" });
@@ -90,7 +90,7 @@ describe("GitLab client", () => {
   it("asks for the api and read_user scopes", () => {
     const client = createGitlabClient({ config, fetch: fakeFetch().fetch });
     const url = new URL(
-      client.authorizeUrl({ redirectUri: "https://orbit.test/cb", state: "s" }),
+      client.authorizeUrl({ redirectUri: "https://dokkr.test/cb", state: "s" }),
     );
     expect(url.origin + url.pathname).toBe(
       "https://gitlab.example/oauth/authorize",

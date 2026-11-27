@@ -20,7 +20,7 @@ const pgbackrestConfig = renderPgbackrestConfig({
   repo: {
     endpoint: parseS3Endpoint("https://fsn1.your-objectstorage.com"),
     region: "fsn1",
-    bucket: "orbit-backups-fsn1",
+    bucket: "dokkr-backups-fsn1",
     path: "/db-1",
     accessKey: "AK",
     secretKey: SECRETS.s3,
@@ -56,7 +56,7 @@ function render(
 describe("renderCloudInit", () => {
   const userData = render();
   const files = decodeCloudInitFiles(userData);
-  const setup = files.get("/usr/local/sbin/orbit-setup")?.content ?? "";
+  const setup = files.get("/usr/local/sbin/dokkr-setup")?.content ?? "";
 
   it("is cloud-config under 32 KiB with every file in base64", () => {
     expect(userData.startsWith("#cloud-config\n")).toBe(true);
@@ -88,7 +88,7 @@ describe("renderCloudInit", () => {
       "runuser -u postgres -- pgbackrest --stanza=main stanza-create",
     );
     expect(setup).toContain(
-      "systemctl enable --now orbit-backup-full.timer orbit-backup-diff.timer",
+      "systemctl enable --now dokkr-backup-full.timer dokkr-backup-diff.timer",
     );
   });
 
@@ -100,9 +100,9 @@ describe("renderCloudInit", () => {
     );
     expect(setup).not.toMatch(/ufw allow .*\b22\b/);
     expect(
-      files.get("/etc/systemd/system/orbit-metadata-guard.service")?.content,
+      files.get("/etc/systemd/system/dokkr-metadata-guard.service")?.content,
     ).toContain("--uid-owner 0 -j REJECT");
-    expect(files.get("/etc/orbit/pg_hba.conf")?.content).toContain(
+    expect(files.get("/etc/dokkr/pg_hba.conf")?.content).toContain(
       "hostssl   all       all       10.0.0.0/16  scram-sha-256",
     );
   });
@@ -110,10 +110,10 @@ describe("renderCloudInit", () => {
   it("installs the agent from Dokkr with a sha256 check and a one-time token", () => {
     expect(setup).toContain("'https://dokkr.dev/api/agent/binary'");
     expect(setup).toContain(
-      `echo '${SHA}  /usr/local/bin/orbit-agent.new' | sha256sum -c -`,
+      `echo '${SHA}  /usr/local/bin/dokkr-agent.new' | sha256sum -c -`,
     );
     const agent = JSON.parse(
-      files.get("/etc/orbit/agent.json")?.content ?? "{}",
+      files.get("/etc/dokkr/agent.json")?.content ?? "{}",
     ) as Record<string, unknown>;
     expect(agent).toMatchObject({
       bootstrapToken: SECRETS.token,
@@ -121,8 +121,8 @@ describe("renderCloudInit", () => {
       pgVersion: "17",
       volumeDevice: "/dev/disk/by-id/scsi-0HC_Volume_4242",
     });
-    expect(files.get("/etc/orbit/agent.json")?.permissions).toBe("0600");
-    expect(files.get("/etc/orbit/pgbackrest.conf")?.permissions).toBe("0600");
+    expect(files.get("/etc/dokkr/agent.json")?.permissions).toBe("0600");
+    expect(files.get("/etc/dokkr/pgbackrest.conf")?.permissions).toBe("0600");
     expect(setup.indexOf("step agent")).toBeLessThan(
       setup.indexOf("step packages"),
     );
@@ -130,20 +130,20 @@ describe("renderCloudInit", () => {
 
   it("schedules weekly full and daily differential backups", () => {
     expect(
-      files.get("/etc/systemd/system/orbit-backup-full.timer")?.content,
+      files.get("/etc/systemd/system/dokkr-backup-full.timer")?.content,
     ).toContain("OnCalendar=Sun");
     expect(
-      files.get("/etc/systemd/system/orbit-backup-diff.timer")?.content,
+      files.get("/etc/systemd/system/dokkr-backup-diff.timer")?.content,
     ).toContain("OnCalendar=Mon..Sat");
     expect(
-      files.get("/etc/systemd/system/orbit-backup@.service")?.content,
+      files.get("/etc/systemd/system/dokkr-backup@.service")?.content,
     ).toContain("--type=%i backup");
   });
 
   it("restore servers create their stanza only after the restore", () => {
     const restore =
       decodeCloudInitFiles(render({ role: "restore" })).get(
-        "/usr/local/sbin/orbit-setup",
+        "/usr/local/sbin/dokkr-setup",
       )?.content ?? "";
     expect(restore).not.toContain("stanza-create");
     expect(restore).toContain("pg_createcluster");
@@ -157,13 +157,13 @@ describe("renderCloudInit", () => {
       privateNetworkCidr: null,
     });
     const workerFiles = decodeCloudInitFiles(worker);
-    expect(workerFiles.has("/etc/orbit/pgbackrest.conf")).toBe(false);
+    expect(workerFiles.has("/etc/dokkr/pgbackrest.conf")).toBe(false);
     const workerSetup =
-      workerFiles.get("/usr/local/sbin/orbit-setup")?.content ?? "";
+      workerFiles.get("/usr/local/sbin/dokkr-setup")?.content ?? "";
     expect(workerSetup).not.toContain("pg_createcluster");
     expect(workerSetup).not.toContain("scsi-0HC_Volume");
     expect(
-      JSON.parse(workerFiles.get("/etc/orbit/agent.json")?.content ?? "{}"),
+      JSON.parse(workerFiles.get("/etc/dokkr/agent.json")?.content ?? "{}"),
     ).toMatchObject({ mode: "test-restore" });
   });
 
@@ -173,7 +173,7 @@ describe("renderCloudInit", () => {
     expect(() => render({ pgbackrestConfig: null })).toThrow();
     const quoted = decodeCloudInitFiles(
       render({ baseUrl: "https://x.test/'$(reboot)'" }),
-    ).get("/usr/local/sbin/orbit-setup")?.content;
+    ).get("/usr/local/sbin/dokkr-setup")?.content;
     expect(quoted).toContain(
       "curl -fsSL --retry 10 --retry-delay 5 'https://x.test/'\\''$(reboot)'\\''/api/agent/binary'",
     );

@@ -47,13 +47,43 @@ import { ensureRepoLogin, removeRepoLogin } from "./repo-login";
 
 type EnsurePostgres = Extract<HostCommand, { type: "ensurePostgres" }>;
 
-export const RECIPE_LABEL = "orbit.recipe";
+export const RECIPE_LABEL = "dokkr.recipe";
 const START_TIMEOUT_MS = 5 * 60 * 1000;
 const BUILD_TIMEOUT_MS = 20 * 60 * 1000;
 const BACKUP_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
 function shortHash(text: string) {
   return createHash("sha256").update(text).digest("hex").slice(0, 16);
+}
+
+export function recipeHash(version: string) {
+  return shortHash(imageRecipe(version));
+}
+
+// The run arguments with their spec label. The container is recreated when the spec changes.
+export function specifiedRunArgs(input: {
+  version: string;
+  image: string;
+  memoryMb: number;
+}) {
+  const spec = shortHash(
+    JSON.stringify([
+      imageRecipe(input.version),
+      postgresRunArgs({
+        image: input.image,
+        memoryMb: input.memoryMb,
+        spec: "",
+      }),
+    ]),
+  );
+  return {
+    spec,
+    args: postgresRunArgs({
+      image: input.image,
+      memoryMb: input.memoryMb,
+      spec,
+    }),
+  };
 }
 
 async function imageIdOf(ctx: PgCtx, image: string) {
@@ -67,7 +97,7 @@ async function imageIdOf(ctx: PgCtx, image: string) {
   return result.code === 0 ? result.stdout.trim() : null;
 }
 
-// Builds orbit/postgres:<version> when it is missing or its recipe changed, and on refresh, so a
+// Builds dokkr/postgres:<version> when it is missing or its recipe changed, and on refresh, so a
 // new postgres:<version> minor release comes in. The Dockerfile goes through stdin, so the build
 // has no context directory.
 export async function ensureImage(
@@ -77,7 +107,7 @@ export async function ensureImage(
 ) {
   const image = postgresImage(version);
   const recipe = imageRecipe(version);
-  const hash = shortHash(recipe);
+  const hash = recipeHash(version);
   const current = await ctx.run("docker", [
     "image",
     "inspect",
@@ -290,14 +320,11 @@ export async function ensurePostgres(
 
   if (!existing) await initCluster(ctx, image);
 
-  const runArgsWithoutSpec = postgresRunArgs({
+  const { spec, args } = specifiedRunArgs({
+    version: command.version,
     image,
     memoryMb: command.memoryMb,
-    spec: "",
   });
-  const spec = shortHash(
-    JSON.stringify([imageRecipe(command.version), runArgsWithoutSpec]),
-  );
   const state = await inspectContainer(ctx, POSTGRES_CONTAINER);
   if (state?.running && state.spec === spec && !imageChanged) {
     await containerPsql(ctx, "SELECT pg_reload_conf()");
@@ -311,12 +338,7 @@ export async function ensurePostgres(
       });
       await ctx.run("docker", ["rm", "--force", POSTGRES_CONTAINER]);
     }
-    await runChecked(
-      ctx.run,
-      "docker",
-      postgresRunArgs({ image, memoryMb: command.memoryMb, spec }),
-      { timeoutMs: START_TIMEOUT_MS },
-    );
+    await runChecked(ctx.run, "docker", args, { timeoutMs: START_TIMEOUT_MS });
   }
   await waitUntilReady(ctx, POSTGRES_CONTAINER, START_TIMEOUT_MS);
   await containerPsql(ctx, LOCK_DOWN_STATEMENTS.join(";\n"));

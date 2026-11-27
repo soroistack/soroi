@@ -3,7 +3,6 @@ import { posix } from "node:path";
 import type { BuildSettings } from "~/features/apps/host-protocol";
 import {
   BUILDER_NAME,
-  OLD_BUILDER_NAMES,
   RAILPACK_FRONTEND,
 } from "~/features/apps/engine/host-runtime";
 
@@ -43,10 +42,6 @@ export async function ensureBuilder(
 ) {
   const existing = await ctx.run("docker", ["buildx", "inspect", BUILDER_NAME]);
   if (existing.code === 0) return;
-  // Best effort: an old builder holds memory and build cache that nothing uses any more.
-  for (const name of OLD_BUILDER_NAMES) {
-    await ctx.run("docker", ["buildx", "rm", "--force", name]);
-  }
   const { memoryBytes, cpus } = ctx.resources();
   const memoryMb = builderMemoryMb(memoryBytes);
   const cpuQuota = Math.max(50_000, Math.floor((cpus - 0.5) * 100_000));
@@ -85,10 +80,10 @@ export function buildSecrets(env: Record<string, string>) {
   return {
     args: keys.flatMap((key, index) => [
       "--secret",
-      `id=${key},env=ORBIT_BUILD_SECRET_${index}`,
+      `id=${key},env=DOKKR_BUILD_SECRET_${index}`,
     ]),
     env: Object.fromEntries(
-      keys.map((key, index) => [`ORBIT_BUILD_SECRET_${index}`, env[key] ?? ""]),
+      keys.map((key, index) => [`DOKKR_BUILD_SECRET_${index}`, env[key] ?? ""]),
     ),
   };
 }

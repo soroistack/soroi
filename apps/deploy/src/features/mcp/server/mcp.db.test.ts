@@ -39,7 +39,7 @@ import { hashToken } from "~/platform/encryption";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
-const BASE_URL = "https://orbit.test";
+const BASE_URL = "https://dokkr.test";
 
 const subject = { type: "workspace", id: null, label: "test" } as const;
 

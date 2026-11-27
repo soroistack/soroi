@@ -15,7 +15,7 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no assistan
   └─ the old apps, until each one moves        Caddy (automatic HTTPS) + Docker + Dokkr agent
                                                ├─ dokkr.kaarel.dev → Dokkr (pm2, host Postgres)
                                                ├─ models, kaarel.dev, disc, home, planner …
-                                               └─ orbit-postgres (one database per app)
+                                               └─ dokkr-postgres (one database per app)
 
  GitHub push ──webhook──► Dokkr ──► agent builds on the app server ──► zero-downtime swap
 ```
@@ -23,19 +23,19 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no assistan
 - Dokkr runs on its own app server, outside Docker, behind the agent's Caddy (section 1).
 - Apps move from the old pm2 box to the app server one at a time. When the old box runs nothing, delete it.
 
-The product name is Dokkr. Internal names still say `orbit`: the agent binary, Docker labels (`orbit.app`),
-the `orbit` Docker network, `orbit-postgres`, `orbit-data-<app>` volumes and env names like `ORBIT_MARKUP_PCT`.
-App servers and the agent protocol depend on them, so they stay.
+Servers that ran an agent from before the rename to Dokkr migrate themselves once after the agent updates
+(`agent/src/host/rename-migration.ts`). Each app is down for a few seconds while its data volume is copied,
+and the shared Postgres for a few seconds while its data folder moves.
 
 Moving to `dokkr.dev` later (not bought yet): buy it, add its A record, then change `BASE_URL`, add it to
-`/etc/orbit/local-sites.json` (1.5), and update the four GitHub App URLs. App servers keep the address they were
-set up with (`/etc/orbit/agent.json`), so keep `dokkr.kaarel.dev` in that file as well.
+`/etc/dokkr/local-sites.json` (1.5), and update the four GitHub App URLs. App servers keep the address they were
+set up with (`/etc/dokkr/agent.json`), so keep `dokkr.kaarel.dev` in that file as well.
 
 ## What was cut
 
 | Kept                                                                              | Cut                                                                 |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Home (orbit map, recent deploys), Apps, Servers, Databases, Domains               | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
+| Home (stack map, recent deploys), Apps, Servers, Databases, Domains               | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
 | SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Agents, Approvals | Sign-up, AI assistant, superadmin UI                                |
 | GitHub App deploys, env vars, release command, rollbacks, deploy logs             | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
 | Shared Postgres per app server, one database and `DATABASE_URL` per app           | Managed database servers, load balancers, certificates, volumes UI, |
@@ -92,7 +92,7 @@ POSTGRES_URL=postgres://dokkr:<password>@localhost:5432/dokkr
 AUTH_SECRET=<openssl rand -base64 48>
 ENCRYPTION_KEYS=v1:<openssl rand -base64 32>
 # Prices in the UI are Hetzner's own. Hetzner bills you directly.
-ORBIT_MARKUP_PCT=0
+DOKKR_MARKUP_PCT=0
 
 # GitHub App (section 2)
 GITHUB_APP_ID=
@@ -111,12 +111,12 @@ reset the password with `pnpm owner:set` (1.7).
 ### 1.5 Caddy in front of Dokkr
 
 The agent owns Caddy on ports 80 and 443 and rewrites its whole config on every deploy. It adds every site in
-`/etc/orbit/local-sites.json` to that config, with HTTPS and compression. You write the file by hand. Dokkr
+`/etc/dokkr/local-sites.json` to that config, with HTTPS and compression. You write the file by hand. Dokkr
 never sends it, and an app cannot take its domain.
 
 ```bash
-echo '[{ "domain": "dokkr.kaarel.dev", "upstream": "127.0.0.1:3009" }]' > /etc/orbit/local-sites.json
-systemctl restart orbit-agent    # loads Caddy at start
+echo '[{ "domain": "dokkr.kaarel.dev", "upstream": "127.0.0.1:3009" }]' > /etc/dokkr/local-sites.json
+systemctl restart dokkr-agent    # loads Caddy at start
 ```
 
 Caddy keeps no access log: URLs carry one-time tokens (password reset, GitHub setup).
@@ -311,12 +311,12 @@ To restore for real, open the SSH tunnel from the app's Database tab and run
 
 ## 6. Copy files into a persistent folder
 
-The folder is a Docker volume named `orbit-data-<app slug>` on the app server. After the first deploy:
+The folder is a Docker volume named `dokkr-data-<app slug>` on the app server. After the first deploy:
 
 ```bash
 scp root@<old box IP>:/root/home-dashboard/data/board.json .
 scp board.json root@<app server IP>:/tmp/
-ssh root@<app server IP> 'docker cp /tmp/board.json $(docker ps -qf label=orbit.app=<app slug>):/app/data/board.json'
+ssh root@<app server IP> 'docker cp /tmp/board.json $(docker ps -qf label=dokkr.app=<app slug>):/app/data/board.json'
 ```
 
 Then restart the app from its page (the menu next to Deploy).
@@ -328,7 +328,7 @@ Then restart the app from its page (the menu next to Deploy).
 - Roll back from the app's Deploys tab.
 - Env changes take effect with the next deploy.
 - Logs: the app's Deploys tab shows build and start logs. Runtime logs on the app server:
-  `docker logs -f $(docker ps -qf label=orbit.app=<app slug>)`.
+  `docker logs -f $(docker ps -qf label=dokkr.app=<app slug>)`.
 - Dokkr itself: `pm2 logs dokkr` on the server it runs on (section 8).
 
 ## 8. Connect an AI agent (MCP)

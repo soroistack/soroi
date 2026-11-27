@@ -13,7 +13,7 @@ import { createHostTestContext } from "./host-test-context";
 const MOVE = "22222222-2222-4222-8222-222222222222";
 const TOKEN = "omv_transfer-token-0123456789abcdefghijklmnop";
 const PASSPHRASE = "MovePassphrase-0123456789abcdef";
-const MOUNT = "/var/lib/docker/volumes/orbit-data-shop/_data";
+const MOUNT = "/var/lib/docker/volumes/dokkr-data-shop/_data";
 
 function parse<T extends HostCommand["type"]>(
   command: { type: T } & Record<string, unknown>,
@@ -96,10 +96,10 @@ describe("app move commands", () => {
     });
     const lines = host.lines();
     expect(lines).toContain(
-      `docker exec --user postgres orbit-postgres pg_dump --format=custom --no-owner --no-privileges --file /tmp/dokkr-move-${MOVE}.dump --dbname shop`,
+      `docker exec --user postgres dokkr-postgres pg_dump --format=custom --no-owner --no-privileges --file /tmp/dokkr-move-${MOVE}.dump --dbname shop`,
     );
     expect(lines).toContain(
-      `tar --create --file /var/lib/orbit-agent/builds/b-1/volume.tar --numeric-owner --directory ${MOUNT} .`,
+      `tar --create --file /var/lib/dokkr-agent/builds/b-1/volume.tar --numeric-owner --directory ${MOUNT} .`,
     );
     const gpg = host.calls.filter((call) => call.command === "gpg");
     expect(gpg).toHaveLength(2);
@@ -113,7 +113,7 @@ describe("app move commands", () => {
         request: {
           moveId: MOVE,
           kind: "database",
-          path: "/var/lib/orbit-agent/builds/b-1/database.dump.gpg",
+          path: "/var/lib/dokkr-agent/builds/b-1/database.dump.gpg",
           transferToken: TOKEN,
         },
       },
@@ -122,15 +122,15 @@ describe("app move commands", () => {
         request: {
           moveId: MOVE,
           kind: "volume",
-          path: "/var/lib/orbit-agent/builds/b-1/volume.tar.gpg",
+          path: "/var/lib/dokkr-agent/builds/b-1/volume.tar.gpg",
           transferToken: TOKEN,
         },
       },
     ]);
     expect(lines).toContain(
-      `docker exec orbit-postgres rm -f /tmp/dokkr-move-${MOVE}.dump`,
+      `docker exec dokkr-postgres rm -f /tmp/dokkr-move-${MOVE}.dump`,
     );
-    expect(host.removed).toContain("/var/lib/orbit-agent/builds/b-1");
+    expect(host.removed).toContain("/var/lib/dokkr-agent/builds/b-1");
     noSecretsIn(host);
   });
 
@@ -138,7 +138,7 @@ describe("app move commands", () => {
     const host = scene({ volume: false });
     await exportAppData(host.ctx, { ...EXPORT, database: null });
     expect(host.lines()).toContain(
-      "tar --create --file /var/lib/orbit-agent/builds/b-1/volume.tar --files-from /dev/null",
+      "tar --create --file /var/lib/dokkr-agent/builds/b-1/volume.tar --files-from /dev/null",
     );
     expect(host.moved.map((entry) => entry.request.kind)).toEqual(["volume"]);
   });
@@ -153,7 +153,7 @@ describe("app move commands", () => {
     const text = error instanceof Error ? error.message : "";
     expect(text).toMatch(/Dokkr answered 507/);
     expect(text).not.toContain(TOKEN);
-    expect(host.removed).toContain("/var/lib/orbit-agent/builds/b-1");
+    expect(host.removed).toContain("/var/lib/dokkr-agent/builds/b-1");
   });
 
   it("restores into an empty database owned by the app's role and unpacks into an empty volume", async () => {
@@ -173,23 +173,23 @@ describe("app move commands", () => {
     expect(drop).toBeGreaterThanOrEqual(0);
     expect(create).toBeGreaterThan(drop);
     const lines = host.lines();
-    const dump = `/var/lib/orbit/postgres/transfer/move-${MOVE}.dump`;
+    const dump = `/var/lib/dokkr/postgres/transfer/move-${MOVE}.dump`;
     expect(lines).toContain(
-      `gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 --decrypt --output ${dump} /var/lib/orbit-agent/builds/b-1/database.dump.gpg`,
+      `gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 --decrypt --output ${dump} /var/lib/dokkr-agent/builds/b-1/database.dump.gpg`,
     );
     expect(lines).toContain(`chown 999:999 ${dump}`);
     expect(lines).toContain(
-      `docker exec --user postgres orbit-postgres pg_restore --no-owner --no-privileges --exit-on-error --role=shop --dbname=shop /var/lib/orbit-transfer/move-${MOVE}.dump`,
+      `docker exec --user postgres dokkr-postgres pg_restore --no-owner --no-privileges --exit-on-error --role=shop --dbname=shop /var/lib/dokkr-transfer/move-${MOVE}.dump`,
     );
-    expect(lines).toContain("docker volume create orbit-data-shop");
+    expect(lines).toContain("docker volume create dokkr-data-shop");
     const clear = lines.indexOf(`find ${MOUNT} -mindepth 1 -delete`);
     const unpack = lines.indexOf(
-      `tar --extract --file /var/lib/orbit-agent/builds/b-1/volume.tar --numeric-owner --same-permissions --directory ${MOUNT}`,
+      `tar --extract --file /var/lib/dokkr-agent/builds/b-1/volume.tar --numeric-owner --same-permissions --directory ${MOUNT}`,
     );
     expect(clear).toBeGreaterThan(0);
     expect(unpack).toBeGreaterThan(clear);
     expect(host.removed).toEqual(
-      expect.arrayContaining([dump, "/var/lib/orbit-agent/builds/b-1"]),
+      expect.arrayContaining([dump, "/var/lib/dokkr-agent/builds/b-1"]),
     );
     noSecretsIn(host);
   });
@@ -207,12 +207,12 @@ describe("app move commands", () => {
   it("removes the app's volume and accepts one that is already gone", async () => {
     const host = scene();
     await removeAppData(host.ctx, "shop");
-    expect(host.lines()).toEqual(["docker volume rm orbit-data-shop"]);
+    expect(host.lines()).toEqual(["docker volume rm dokkr-data-shop"]);
 
     const gone = scene({
       fail: (call) =>
         call.line.startsWith("docker volume rm")
-          ? { code: 1, stderr: "Error: No such volume: orbit-data-shop" }
+          ? { code: 1, stderr: "Error: No such volume: dokkr-data-shop" }
           : undefined,
     });
     await expect(removeAppData(gone.ctx, "shop")).resolves.toBeUndefined();

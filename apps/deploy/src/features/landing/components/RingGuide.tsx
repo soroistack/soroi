@@ -3,7 +3,7 @@ import { cssVars } from "~/features/landing/css-vars";
 
 // A dot on a spinning ring with a small label. The zero-size box sits on the dot and turns back
 // at the ring's speed around that point, so the label stays upright and follows the dot.
-export function OrbitGuide({
+export function RingGuide({
   className,
   spin,
   counter,
@@ -12,7 +12,7 @@ export function OrbitGuide({
 }: {
   className: string;
   spin: string;
-  counter: "orbit-spin" | "orbit-spin-reverse";
+  counter: "ring-spin" | "ring-spin-reverse";
   label: string;
   children: ReactNode;
 }) {

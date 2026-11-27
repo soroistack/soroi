@@ -1,5 +1,5 @@
-// A small isometric cube: the shared Postgres on its orbit.
-export function OrbitCube({
+// A small isometric cube: the shared Postgres on its ring.
+export function StackCube({
   x,
   y,
   size,

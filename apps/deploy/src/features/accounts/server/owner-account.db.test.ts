@@ -5,7 +5,7 @@ const databaseUrl = process.env.TEST_DATABASE_URL;
 
 describe.skipIf(!databaseUrl)("owner account (database)", () => {
   let m: Awaited<ReturnType<typeof loadModules>>;
-  const email = `owner-${randomUUID()}@orbit.test`;
+  const email = `owner-${randomUUID()}@dokkr.test`;
   const hash = (password: string) => Promise.resolve(`hashed:${password}`);
 
   async function loadModules() {
@@ -107,7 +107,7 @@ describe.skipIf(!databaseUrl)("owner account (database)", () => {
 
   it("refuses sign-up: the owner script is the only way in", async () => {
     const { auth } = await import("~/features/accounts/server/auth");
-    const stranger = `stranger-${randomUUID()}@orbit.test`;
+    const stranger = `stranger-${randomUUID()}@dokkr.test`;
     await expect(
       auth.api.signUpEmail({
         body: {

@@ -108,15 +108,15 @@ describe("names", () => {
 });
 
 describe("connection details", () => {
-  it("points apps at the container on the orbit network", () => {
+  it("points apps at the container on the dokkr network", () => {
     const env = databaseEnv({
       database: "shop",
       role: "shop",
       password: "p@ss/word",
     });
     expect(env).toEqual({
-      DATABASE_URL: "postgresql://shop:p%40ss%2Fword@orbit-postgres:5432/shop",
-      PGHOST: "orbit-postgres",
+      DATABASE_URL: "postgresql://shop:p%40ss%2Fword@dokkr-postgres:5432/shop",
+      PGHOST: "dokkr-postgres",
       PGPORT: "5432",
       PGDATABASE: "shop",
       PGUSER: "shop",
@@ -131,7 +131,7 @@ describe("connection details", () => {
       role: "shop",
     });
     expect(snippets.ssh).toBe(
-      "ssh -N -L 15432:/var/lib/orbit/postgres/run/.s.PGSQL.5432 root@203.0.113.7",
+      "ssh -N -L 15432:/var/lib/dokkr/postgres/run/.s.PGSQL.5432 root@203.0.113.7",
     );
     expect(snippets.psql).toBe('psql "postgresql://shop@localhost:15432/shop"');
     expect(snippets.url).toContain("PASSWORD");

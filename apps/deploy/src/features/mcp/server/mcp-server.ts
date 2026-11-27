@@ -38,7 +38,7 @@ function toCallToolResult(output: McpToolOutput) {
 }
 
 // One server per request: the tool list depends on the connection's scope.
-export function createOrbitMcpServer(ctx: McpToolContext, tools: McpTool[]) {
+export function createDokkrMcpServer(ctx: McpToolContext, tools: McpTool[]) {
   const server = new McpServer(
     { name: "dokkr", title: "Dokkr", version: "1.0.0" },
     { instructions: INSTRUCTIONS },
@@ -120,7 +120,7 @@ export async function handleMcpRequest(request: Request, deps: McpRequestDeps) {
   }
 
   const operations = deps.operations ?? defaultOperationsDeps;
-  const server = createOrbitMcpServer(
+  const server = createDokkrMcpServer(
     {
       db: deps.db,
       workspace: authenticated.workspace,

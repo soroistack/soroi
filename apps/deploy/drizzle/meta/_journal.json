@@ -204,6 +204,13 @@
       "when": 1795645929565,
       "tag": "0028_cultured_greymalkin",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795649752072,
+      "tag": "0029_giant_blackheart",
+      "breakpoints": true
     }
   ]
 }

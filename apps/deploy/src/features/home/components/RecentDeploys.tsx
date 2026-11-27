@@ -11,7 +11,7 @@ import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 
-// The last deploys across all apps. The orbit map's stream keeps their status live.
+// The last deploys across all apps. The stack map's stream keeps their status live.
 export function RecentDeploys() {
   const trpc = useTRPC();
   const now = useNow();

@@ -44,7 +44,7 @@ describe("scrubSentryEvent", () => {
   it("filters secrets inside messages", () => {
     const token = generateToken("oap");
     const text = scrubText(
-      `failed with Bearer abc.def ${token} sk_live_123abc whsec_9 postgres://orbit:pa55@db:5432/orbit ghs_${"a".repeat(30)}`,
+      `failed with Bearer abc.def ${token} sk_live_123abc whsec_9 postgres://dokkr:pa55@db:5432/dokkr ghs_${"a".repeat(30)}`,
     );
     expect(text).not.toContain(token);
     expect(text).not.toContain("abc.def");
@@ -52,7 +52,7 @@ describe("scrubSentryEvent", () => {
     expect(text).not.toContain("whsec_9");
     expect(text).not.toContain("pa55");
     expect(text).not.toContain("ghs_");
-    expect(text).toContain("postgres://orbit:[Filtered]@db:5432/orbit");
+    expect(text).toContain("postgres://dokkr:[Filtered]@db:5432/dokkr");
   });
 
   it("filters exception values", () => {

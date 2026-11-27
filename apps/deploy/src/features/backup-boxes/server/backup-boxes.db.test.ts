@@ -116,12 +116,12 @@ describe.skipIf(!databaseUrl)("backup boxes (database)", () => {
     );
     if (!account) throw new Error("No account.");
     expect(account.boxId).toBe(quiet.id);
-    expect(account.homeDirectory).toBe(`orbit-pg/${appServerId}`);
+    expect(account.homeDirectory).toBe(`dokkr-pg/${appServerId}`);
     expect((await boxRow(quiet.id))?.subaccountCount).toBe(1);
 
     const sub = fakeSubaccount(account.hetznerSubaccountId);
     expect(sub).toMatchObject({
-      home_directory: `orbit-pg/${appServerId}`,
+      home_directory: `dokkr-pg/${appServerId}`,
       username: account.username,
       server: account.host,
       access_settings: {
@@ -201,7 +201,7 @@ describe.skipIf(!databaseUrl)("backup boxes (database)", () => {
     const appServerId = randomUUID();
     const { boxes } = t.get();
     const left = await boxes.createSubaccount(row.hetznerId, {
-      homeDirectory: `orbit-pg/${appServerId}`,
+      homeDirectory: `dokkr-pg/${appServerId}`,
       password: "Leftover-Passw0rd-123",
       access: {
         reachableExternally: false,
@@ -317,7 +317,7 @@ describe.skipIf(!databaseUrl)("backup boxes (database)", () => {
     });
     expect((await boxRow(row.id))?.subaccountCount).toBe(0);
     expect(await foldersToClean(db, [row.id])).toEqual([
-      expect.objectContaining({ homeDirectory: `orbit-pg/${profile.id}` }),
+      expect.objectContaining({ homeDirectory: `dokkr-pg/${profile.id}` }),
     ]);
     const events = await db
       .select()

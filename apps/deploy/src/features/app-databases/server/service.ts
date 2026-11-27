@@ -121,7 +121,7 @@ export async function findSharedPostgresId(db: DbOrTx, appServerId: string) {
   return row?.id ?? null;
 }
 
-// Each shared Postgres with its database names, keyed by server, for the Home orbit map.
+// Each shared Postgres with its database names, keyed by server, for the Home stack map.
 // It reads no live numbers, because the map stream calls it every few seconds.
 export async function listSharedPostgresByServer(
   db: DbOrTx,

@@ -6,7 +6,7 @@ import { routeSchema } from "~/features/apps/host-protocol";
 import type { HostContext } from "./host-context";
 
 // What the agent remembers between commands: the routes Dokkr sent last, and the live container of
-// each app. Caddy sends traffic to the live container's address on the "orbit" network.
+// each app. Caddy sends traffic to the live container's address on the "dokkr" network.
 const liveAppSchema = z.object({
   container: z.string(),
   image: z.string(),
@@ -19,6 +19,8 @@ const hostStateSchema = z.object({
   apps: z.record(z.string(), liveAppSchema),
   // Start command overrides by image tag, so a rollback starts the image the same way.
   startCommands: z.record(z.string(), z.string()).default({}),
+  // One-time host migrations that finished, e.g. "rename-to-dokkr".
+  migrations: z.array(z.string()).optional(),
 });
 
 export type HostState = z.infer<typeof hostStateSchema>;

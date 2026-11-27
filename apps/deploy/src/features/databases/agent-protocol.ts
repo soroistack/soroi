@@ -12,7 +12,7 @@ export const AGENT_PROTOCOL_VERSION = 1;
 export const AGENT_MODES = ["database", "test-restore", "host"] as const;
 export type AgentMode = (typeof AGENT_MODES)[number];
 
-// /etc/orbit/agent.json. Dokkr writes it through cloud-init. The bootstrap token is removed once the agent has its long-lived token.
+// /etc/dokkr/agent.json. Dokkr writes it through cloud-init. The bootstrap token is removed once the agent has its long-lived token.
 export const agentConfigSchema = z.object({
   baseUrl: z.url(),
   bootstrapToken: z.string().nullable(),
@@ -317,7 +317,7 @@ export const resultRequestSchema = z.object({
 export type ResultRequest = z.infer<typeof resultRequestSchema>;
 
 // The sentinel table the agent writes in the "postgres" database. Test restores check it.
-export const SENTINEL_SCHEMA = "orbit";
+export const SENTINEL_SCHEMA = "dokkr";
 export const SENTINEL_TABLE = "restore_sentinel";
 // Postgres archives a WAL segment at least this often, so point-in-time restores stay current.
 export const ARCHIVE_TIMEOUT_SECONDS = 300;

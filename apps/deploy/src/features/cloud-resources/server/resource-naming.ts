@@ -1,8 +1,8 @@
 // Labels on every Hetzner resource Dokkr creates. Ownership lives in cloud_resource.
 // The labels serve debugging and let the mirror sync adopt resources after a lost write.
-export const LABEL_WORKSPACE = "orbit.workspace";
-export const LABEL_MANAGED = "orbit.managed";
-export const LABEL_SYSTEM = "orbit.system";
+export const LABEL_WORKSPACE = "dokkr.workspace";
+export const LABEL_MANAGED = "dokkr.managed";
+export const LABEL_SYSTEM = "dokkr.system";
 
 // A short, stable tag per workspace, e.g. "w3f9a1c". Hetzner names are unique per project,
 // and many workspaces share one project, so every tenant name starts with this tag.

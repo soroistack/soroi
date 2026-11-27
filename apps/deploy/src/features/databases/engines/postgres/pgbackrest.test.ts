@@ -14,7 +14,7 @@ import {
 const repo = {
   endpoint: parseS3Endpoint("https://fsn1.your-objectstorage.com"),
   region: "fsn1",
-  bucket: "orbit-backups-fsn1",
+  bucket: "dokkr-backups-fsn1",
   path: "/0b5c6f1e-1111-4222-8333-444455556666",
   accessKey: "AKIATEST",
   secretKey: "s3-secret-value",
@@ -36,7 +36,7 @@ describe("renderPgbackrestConfig", () => {
     expect(lines).toContain("repo1-type=s3");
     expect(lines).toContain("repo1-s3-endpoint=fsn1.your-objectstorage.com");
     expect(lines).toContain("repo1-s3-region=fsn1");
-    expect(lines).toContain("repo1-s3-bucket=orbit-backups-fsn1");
+    expect(lines).toContain("repo1-s3-bucket=dokkr-backups-fsn1");
     expect(lines).toContain("repo1-s3-uri-style=host");
     expect(lines).toContain(`repo1-path=${repo.path}`);
     expect(lines).toContain("repo1-cipher-type=aes-256-cbc");

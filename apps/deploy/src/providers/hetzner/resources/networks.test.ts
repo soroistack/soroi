@@ -37,7 +37,7 @@ describe("networking against the fake API", () => {
     const network = await provider.createNetwork({
       name: "w1-backend",
       ipRange: "10.0.0.0/16",
-      labels: { "orbit.managed": "true" },
+      labels: { "dokkr.managed": "true" },
       subnets: [{ ipRange: "10.0.1.0/24", networkZone: "eu-central" }],
     });
     expect(network.subnets).toEqual([

@@ -16,6 +16,7 @@ import type { DatabaseRow } from "~/features/databases/server/database-records";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, gt, ne } from "drizzle-orm";
 import { ingestAppLogs } from "~/features/app-logs/server/ingest";
+import { RENAMED_HOST_PROTOCOL } from "~/features/apps/host-protocol";
 import {
   applyHostResult,
   authenticateHost,
@@ -24,6 +25,7 @@ import {
   heartbeatHost,
   ingestDeploymentLog,
 } from "~/features/apps/server/host-agent";
+import { finishHostRename } from "~/features/apps/server/rename-migration";
 import {
   recordEvent,
   SYSTEM_AUDIT_ACTOR,
@@ -361,9 +363,15 @@ export function createAgentApi(deps: AgentApiDeps) {
     const request = parsed.data;
     if (identity.kind === "database")
       await heartbeatDatabase(db, identity.database, request);
-    else if (identity.kind === "host")
+    else if (identity.kind === "host") {
       await heartbeatHost(db, identity.server, request, deps.now());
-    else await heartbeatWorker(db, identity.testRestore, request);
+      if (
+        (request.hostProtocol ?? 1) >= RENAMED_HOST_PROTOCOL &&
+        identity.server.renamedAt === null
+      ) {
+        await finishHostRename(db, identity.server.id, await deps.appDeps());
+      }
+    } else await heartbeatWorker(db, identity.testRestore, request);
 
     const binary = await deps.agentBinary();
     const update =

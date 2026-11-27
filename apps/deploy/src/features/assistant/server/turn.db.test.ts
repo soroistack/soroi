@@ -130,7 +130,7 @@ describe.skipIf(!databaseUrl)("assistant turns (database)", () => {
       model,
       tools,
       operations,
-      baseUrl: "https://orbit.test",
+      baseUrl: "https://dokkr.test",
       budgetCents: 500,
       workspaceCounts: () => Promise.resolve({ servers: 0 }),
       ...extra,
@@ -292,7 +292,7 @@ describe.skipIf(!databaseUrl)("assistant turns (database)", () => {
       ignore,
     );
     const prompt = lastUserText(next);
-    expect(prompt).toContain("<orbit_plan_updates>");
+    expect(prompt).toContain("<dokkr_plan_updates>");
     expect(prompt).toContain(`Plan ${planId}`);
     expect(prompt).toContain("approved it and it executed");
 
@@ -303,7 +303,7 @@ describe.skipIf(!databaseUrl)("assistant turns (database)", () => {
       { ...member, conversationId: result.conversationId, message: "Sure?" },
       ignore,
     );
-    expect(lastUserText(again)).not.toContain("orbit_plan_updates");
+    expect(lastUserText(again)).not.toContain("dokkr_plan_updates");
   });
 
   it("waits for approval on destructive changes and reports rejections", async () => {

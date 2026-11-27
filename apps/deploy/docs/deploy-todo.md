@@ -21,7 +21,7 @@ Done already: Dokkr runs at https://dokkr.kaarel.dev on the app server `ubuntu-4
 ```bash
 APP_SERVER=135.181.27.165
 OLD_BOX=kaarel-hetzner
-ssh root@$APP_SERVER 'systemctl is-active orbit-agent caddy docker'
+ssh root@$APP_SERVER 'systemctl is-active dokkr-agent caddy docker'
 ```
 
 Must print `active` three times.
@@ -109,7 +109,7 @@ Environment → Paste a .env file (the output above). Deploy until _Live_.
 ```bash
 ssh $OLD_BOX "tar -C $DIR -czf - data" > /tmp/app-data.tgz
 scp /tmp/app-data.tgz root@$APP_SERVER:/tmp/app-data.tgz && rm /tmp/app-data.tgz
-ssh root@$APP_SERVER "C=\$(docker ps -q --filter label=orbit.app=$SLUG | head -1) && \
+ssh root@$APP_SERVER "C=\$(docker ps -q --filter label=dokkr.app=$SLUG | head -1) && \
   docker cp /tmp/app-data.tgz \$C:/tmp/ && docker exec \$C tar -C /app -xzf /tmp/app-data.tgz && rm /tmp/app-data.tgz"
 ```
 

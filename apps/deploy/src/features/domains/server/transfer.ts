@@ -191,7 +191,7 @@ export async function executeTransfer(
       });
       const paid = await payOrder(db, charges, order, {
         session: "off_session",
-        idempotencyKey: `orbit-domain-${order.id}`,
+        idempotencyKey: `dokkr-domain-${order.id}`,
         actor,
       });
       if (!paid.ok) throw failed(`${paid.message} Nothing was charged.`);
@@ -231,7 +231,7 @@ export async function executeTransfer(
       authCode,
       cost: order.registrarCost,
       contact: toRegistrantContact(contact),
-      idempotencyKey: `orbit-domain-${order.id}`,
+      idempotencyKey: `dokkr-domain-${order.id}`,
     };
   } catch (error) {
     const reason =

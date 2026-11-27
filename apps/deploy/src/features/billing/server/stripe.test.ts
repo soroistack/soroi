@@ -104,7 +104,7 @@ describe("stripe webhook", () => {
         object: "invoice",
         customer: "cus_3",
         hosted_invoice_url: "https://invoice.stripe.test/in_3",
-        metadata: { orbitInvoice: "one_off", orderId: "o1" },
+        metadata: { dokkrInvoice: "one_off", orderId: "o1" },
       }),
     ).toMatchObject({ type: "invoice_paid", invoiceId: "in_3", oneOff: true });
     expect(

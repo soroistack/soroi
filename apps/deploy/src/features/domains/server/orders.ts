@@ -130,7 +130,7 @@ export async function refundOrder(
       await import("~/features/billing/server/service");
     const credited = await refundOneOffInvoice(db, charges, {
       invoiceId: order.invoiceId,
-      idempotencyKey: `orbit-domain-refund-${order.id}`,
+      idempotencyKey: `dokkr-domain-refund-${order.id}`,
       metadata: { orderId: order.id, workspaceId: order.workspaceId },
     });
     const refunded = await moveOrder(db, order, to, {

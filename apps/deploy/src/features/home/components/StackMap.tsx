@@ -1,5 +1,5 @@
 import type { StackOverview } from "~/features/apps/server/stack-overview";
-import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import type { StackSelection } from "~/features/home/components/stack-selection";
 import { useMemo } from "react";
 import { appStateView } from "~/features/apps/components/app-status";
 import {
@@ -7,17 +7,17 @@ import {
   useDokkrApp,
 } from "~/features/dokkr-host/components/use-dokkr-app";
 import { LaunchPad } from "~/features/home/components/LaunchPad";
-import { orbitInputOf } from "~/features/home/components/orbit-input";
-import { layoutOrbitMap } from "~/features/home/components/orbit-map-layout";
-import { OrbitMapCanvas } from "~/features/home/components/OrbitMapCanvas";
+import { stackInputOf } from "~/features/home/components/stack-input";
+import { layoutStackMap } from "~/features/home/components/stack-map-layout";
+import { StackMapCanvas } from "~/features/home/components/StackMapCanvas";
 import { SETUP_STATUS_LABELS, setupDotStatus } from "~/features/home/home";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { RESOURCE_STATUSES } from "~/ui/resource-status";
 
-interface OrbitMapProps {
+interface StackMapProps {
   stack: StackOverview;
-  selection: OrbitSelection;
-  onSelect: (next: OrbitSelection) => void;
+  selection: StackSelection;
+  onSelect: (next: StackSelection) => void;
 }
 
 function plural(count: number, noun: string) {
@@ -25,13 +25,13 @@ function plural(count: number, noun: string) {
 }
 
 // The user's stack as a small solar system. Servers are planets sized by memory and lit by
-// CPU, apps orbit them as moons, a shared Postgres is a cube on the outer orbit, and a managed
+// CPU, apps ring them as moons, a shared Postgres is a cube on the outer ring, and a managed
 // database is a small planet tied to the servers on its private network.
 // Both drawings render on the server; a container query shows the one that fits.
-export function OrbitMap({ stack, selection, onSelect }: OrbitMapProps) {
+export function StackMap({ stack, selection, onSelect }: StackMapProps) {
   const dokkr = useDokkrApp();
   const { wide, narrow, labels } = useMemo(() => {
-    const input = orbitInputOf(
+    const input = stackInputOf(
       stack,
       dokkr ? { id: DOKKR_APP_ID, ...dokkr } : null,
     );
@@ -80,8 +80,8 @@ export function OrbitMap({ stack, selection, onSelect }: OrbitMapProps) {
       ]);
     }
     return {
-      wide: layoutOrbitMap(input, "wide"),
-      narrow: layoutOrbitMap(input, "narrow"),
+      wide: layoutStackMap(input, "wide"),
+      narrow: layoutStackMap(input, "narrow"),
       labels: Object.fromEntries(entries),
     };
   }, [stack, dokkr]);
@@ -92,14 +92,14 @@ export function OrbitMap({ stack, selection, onSelect }: OrbitMapProps) {
 
   return (
     <div className="@container w-full">
-      <OrbitMapCanvas
+      <StackMapCanvas
         layout={wide}
         labels={labels}
         selection={selection}
         onSelect={onSelect}
         className="hidden @min-[34rem]:block"
       />
-      <OrbitMapCanvas
+      <StackMapCanvas
         layout={narrow}
         labels={labels}
         selection={selection}

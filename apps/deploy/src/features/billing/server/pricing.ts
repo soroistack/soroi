@@ -70,7 +70,7 @@ export async function loadStorageBoxCatalog(
 ): Promise<StorageBoxCatalog> {
   return {
     storageBoxTypes: await cache.get(),
-    markupBasisPoints: markupToBasisPoints(env.ORBIT_MARKUP_PCT),
+    markupBasisPoints: markupToBasisPoints(env.DOKKR_MARKUP_PCT),
   };
 }
 
@@ -79,6 +79,6 @@ export async function loadQuoteCatalog(
 ): Promise<QuoteCatalog> {
   return {
     pricing: await cache.get(),
-    markupBasisPoints: markupToBasisPoints(env.ORBIT_MARKUP_PCT),
+    markupBasisPoints: markupToBasisPoints(env.DOKKR_MARKUP_PCT),
   };
 }

@@ -21,8 +21,8 @@ const STATE: HostState = {
     { domain: "blog.example.org", appSlug: "blog", port: 80 },
   ],
   apps: {
-    web: { container: "web-1", image: "orbit/web:1", address: "172.18.0.2" },
-    shop: { container: "shop-1", image: "orbit/shop:1", address: "172.18.0.3" },
+    web: { container: "web-1", image: "dokkr/web:1", address: "172.18.0.2" },
+    shop: { container: "shop-1", image: "dokkr/shop:1", address: "172.18.0.3" },
   },
   startCommands: {},
 };
@@ -31,7 +31,7 @@ describe("Caddy config", () => {
   it("routes many apps and domains on one host, with HTTPS and a redirect from HTTP", () => {
     const config = renderCaddyConfig(STATE);
     expect(config.admin).toEqual({ listen: "localhost:2019" });
-    const https = config.apps.http.servers.orbit_https;
+    const https = config.apps.http.servers.dokkr_https;
     expect(https.listen).toEqual([":443"]);
     expect(https.routes.map((route) => route.match[0]?.host)).toEqual([
       ["blog.example.org"],
@@ -59,7 +59,7 @@ describe("Caddy config", () => {
       handler: "static_response",
       status_code: 503,
     });
-    const http = config.apps.http.servers.orbit_http;
+    const http = config.apps.http.servers.dokkr_http;
     expect(http.listen).toEqual([":80"]);
     expect(http.routes).toEqual([
       {
@@ -149,7 +149,7 @@ describe("local sites", () => {
 
   it("serves a local site before the apps, compressed and behind the HTTP redirect", () => {
     const config = renderCaddyConfig(STATE, [DOKKR]);
-    const https = config.apps.http.servers.orbit_https;
+    const https = config.apps.http.servers.dokkr_https;
     expect(https.routes[0]).toEqual({
       match: [{ host: ["dokkr.example.com"] }],
       handle: [
@@ -160,7 +160,7 @@ describe("local sites", () => {
     });
     expect(https.routes).toHaveLength(STATE.routes.length + 1);
     expect(
-      config.apps.http.servers.orbit_http.routes[0]?.match[0]?.host,
+      config.apps.http.servers.dokkr_http.routes[0]?.match[0]?.host,
     ).toContain("dokkr.example.com");
   });
 
@@ -173,7 +173,7 @@ describe("local sites", () => {
         { domain: "www.shop.example.org", appSlug: "shop", port: 8080 },
       ],
     });
-    const handlers = config.apps.http.servers.orbit_https.routes.map((route) =>
+    const handlers = config.apps.http.servers.dokkr_https.routes.map((route) =>
       route.handle.at(-1),
     );
     expect(handlers).toEqual([
@@ -191,7 +191,7 @@ describe("local sites", () => {
         { domain: "www.shop.ee", upstream: "127.0.0.1:3003" },
       ],
     );
-    expect(config.apps.http.servers.orbit_https.routes[1]).toEqual({
+    expect(config.apps.http.servers.dokkr_https.routes[1]).toEqual({
       match: [{ host: ["www.shop.ee"] }],
       handle: [
         {
@@ -209,8 +209,8 @@ describe("local sites", () => {
       { routes: [], apps: {}, startCommands: {} },
       [DOKKR],
     );
-    expect(config.apps.http.servers.orbit_https.routes).toHaveLength(1);
-    expect(config.apps.http.servers.orbit_http.routes).toHaveLength(1);
+    expect(config.apps.http.servers.dokkr_https.routes).toHaveLength(1);
+    expect(config.apps.http.servers.dokkr_http.routes).toHaveLength(1);
   });
 
   it("refuses an app route that takes a local site's domain", () => {
@@ -262,7 +262,7 @@ describe("route and app commands", () => {
       respond: (call) => {
         if (call.args[0] === "ps") return { stdout: "web-1\nweb-old\n" };
         if (call.args[0] === "image" && call.args[1] === "ls") {
-          return { stdout: "orbit/web:1\norbit/web:0\n" };
+          return { stdout: "dokkr/web:1\ndokkr/web:0\n" };
         }
         return undefined;
       },
@@ -305,11 +305,11 @@ describe("route and app commands", () => {
     ]);
     expect(saved.apps.web).toBeUndefined();
     expect(host.lines().slice(2)).toEqual([
-      "docker ps --all --filter label=orbit.app=web --format {{.Names}}",
+      "docker ps --all --filter label=dokkr.app=web --format {{.Names}}",
       "docker rm --force web-1",
       "docker rm --force web-old",
-      "docker image ls --filter reference=orbit/web --format {{.Repository}}:{{.Tag}}",
-      "docker image rm --force orbit/web:1 orbit/web:0",
+      "docker image ls --filter reference=dokkr/web --format {{.Repository}}:{{.Tag}}",
+      "docker image rm --force dokkr/web:1 dokkr/web:0",
     ]);
   });
 
@@ -326,13 +326,13 @@ describe("route and app commands", () => {
       apps: {
         app: {
           container: "app-1",
-          image: "orbit/app:1",
+          image: "dokkr/app:1",
           address: "172.18.0.2",
         },
       },
       startCommands: {},
     });
-    const https = config.apps.http.servers.orbit_https;
+    const https = config.apps.http.servers.dokkr_https;
     const encode = https.routes[0]?.handle[0] as {
       handler: string;
       encodings: Record<string, unknown>;

@@ -31,7 +31,7 @@ const plan: Plan = {
   steps: null,
 };
 
-const BASE = "https://orbit.test";
+const BASE = "https://dokkr.test";
 
 describe("operation tool output", () => {
   it("returns the result of an executed plan", () => {

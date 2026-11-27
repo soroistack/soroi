@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { AGENT_BINARY_PATH } from "~/features/databases/engines/postgres/cloud-init";
 
-import type { OrbitClient } from "./orbit-client";
+import type { DokkrClient } from "./dokkr-client";
 
 export function sha256Hex(bytes: Uint8Array) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -28,7 +28,7 @@ export async function installBinary(
 // Downloads the binary Dokkr serves, checks it against the sha256 from the poll answer, and swaps it in.
 // The caller exits afterwards, and systemd starts the new binary.
 export async function selfUpdate(
-  client: Pick<OrbitClient, "binary">,
+  client: Pick<DokkrClient, "binary">,
   update: { sha256: string; path: string },
   install: (bytes: Uint8Array) => Promise<void> = installBinary,
 ) {

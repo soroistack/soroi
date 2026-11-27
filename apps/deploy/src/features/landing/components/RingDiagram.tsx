@@ -10,17 +10,17 @@ const OUTER = EXAMPLE_APPS.slice(4);
 const INNER_AT = ringPositions(INNER.length, 20);
 const OUTER_AT = ringPositions(OUTER.length, -10);
 
-// One server with ten apps in orbit. Each ring turns as one layer; the dots ride along.
-export function OrbitDiagram() {
+// One server with ten apps in ring. Each ring turns as one layer; the dots ride along.
+export function RingDiagram() {
   return (
     <div
       role="img"
-      aria-label="One small server in the middle with ten apps orbiting it."
+      aria-label="One small server in the middle with ten apps circling it."
       className="relative mx-auto aspect-square w-full max-w-[26rem]"
     >
       <div className="border-line absolute inset-[2%] rounded-full border border-dashed" />
       <div
-        className="orbit-spin absolute inset-[8%]"
+        className="ring-spin absolute inset-[8%]"
         style={cssVars({ "--spin": "120s" })}
       >
         <div className="border-line-strong absolute inset-0 rounded-full border" />
@@ -38,7 +38,7 @@ export function OrbitDiagram() {
         ))}
       </div>
       <div
-        className="orbit-spin-reverse absolute inset-[27%]"
+        className="ring-spin-reverse absolute inset-[27%]"
         style={cssVars({ "--spin": "70s" })}
       >
         <div className="border-line-strong absolute inset-0 rounded-full border" />

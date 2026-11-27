@@ -36,12 +36,12 @@ describe("uploadPostgresDumps", () => {
         { database: "blog", ok: true, sizeBytes: 1234, error: null },
       ],
     });
-    const dir = "/var/lib/orbit-agent/builds/b-1";
+    const dir = "/var/lib/dokkr-agent/builds/b-1";
     expect(host.lines().slice(0, 4)).toEqual([
-      "docker exec --user postgres orbit-postgres pg_dump --format=custom --file /tmp/dokkr-dump-shop.dump --dbname shop",
-      `docker cp orbit-postgres:/tmp/dokkr-dump-shop.dump ${dir}/shop.dump`,
+      "docker exec --user postgres dokkr-postgres pg_dump --format=custom --file /tmp/dokkr-dump-shop.dump --dbname shop",
+      `docker cp dokkr-postgres:/tmp/dokkr-dump-shop.dump ${dir}/shop.dump`,
       `gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --output ${dir}/shop.dump.gpg ${dir}/shop.dump`,
-      "docker exec orbit-postgres rm -f /tmp/dokkr-dump-shop.dump",
+      "docker exec dokkr-postgres rm -f /tmp/dokkr-dump-shop.dump",
     ]);
     expect(host.uploaded).toEqual([
       { url: SHOP_URL, path: `${dir}/shop.dump.gpg` },

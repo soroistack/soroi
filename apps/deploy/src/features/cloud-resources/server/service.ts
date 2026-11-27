@@ -24,6 +24,10 @@ import { systemEgressRules } from "~/features/cloud-resources/egress-rules";
 import { diffMirror } from "~/features/cloud-resources/server/mirror-diff";
 import { defaultCloudDeps } from "~/features/cloud-resources/server/project-providers";
 import {
+  renameOldLabels,
+  renameOldSystemFirewall,
+} from "~/features/cloud-resources/server/rename-labels";
+import {
   describeResource,
   listResourcesOfKind,
 } from "~/features/cloud-resources/server/resource-fields";
@@ -288,7 +292,7 @@ export async function listResources<K extends CloudResourceKind>(
 }
 
 // Rows another Dokkr feature runs for the tenant, such as a managed database's server.
-export function isOrbitManaged(row: { managedBy: string | null }) {
+export function isDokkrManaged(row: { managedBy: string | null }) {
   return row.managedBy !== null;
 }
 
@@ -296,7 +300,7 @@ export function isOrbitManaged(row: { managedBy: string | null }) {
 export function withoutManaged<T extends { managedBy: string | null }>(
   rows: T[],
 ) {
-  return rows.filter((row) => !isOrbitManaged(row));
+  return rows.filter((row) => !isDokkrManaged(row));
 }
 
 // The refusal for tenant operations on a managed row. The owner's name comes from its feature.
@@ -398,7 +402,7 @@ export async function countByLocation(
   return counts;
 }
 
-export const SYSTEM_EGRESS_FIREWALL_NAME = "orbit-system-egress";
+export const SYSTEM_EGRESS_FIREWALL_NAME = "dokkr-system-egress";
 const SYSTEM_EGRESS_LABELS = {
   [LABEL_SYSTEM]: "egress",
   [LABEL_MANAGED]: "true",
@@ -411,6 +415,13 @@ export async function ensureSystemFirewall(
   projectId: string,
   deps: CloudDeps = defaultCloudDeps,
 ): Promise<{ firewallId: number; resourceId: string }> {
+  await renameOldSystemFirewall(
+    db,
+    projectId,
+    () => deps.providers(db, projectId, "interactive"),
+    SYSTEM_EGRESS_FIREWALL_NAME,
+    SYSTEM_EGRESS_LABELS,
+  );
   const [existing] = await db
     .select({ id: CloudResource.id, hetznerId: CloudResource.hetznerId })
     .from(CloudResource)
@@ -497,6 +508,12 @@ export async function syncProjectMirror(
         fields: describeResource(kind, data),
         data,
       }));
+      await renameOldLabels(
+        kind,
+        fetched,
+        providers,
+        SYSTEM_EGRESS_FIREWALL_NAME,
+      );
     } catch (error) {
       console.error(
         `Mirror sync could not list ${kind} in project ${input.projectId}`,

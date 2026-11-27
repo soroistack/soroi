@@ -1,4 +1,4 @@
-// Seeds apps for the pilot user, so the Apps pages, the server page and the Home orbit map
+// Seeds apps for the pilot user, so the Apps pages, the server page and the Home stack map
 // have data in development. No agent connects in dev, so these rows stand in for heartbeats.
 // It also seeds an extra disk on apps-fsn-1, a file storage box and two DNS zones: one points
 // at apps-fsn-1, one points nowhere. The rows stand in for the mirror; Hetzner has none of them.
@@ -151,7 +151,7 @@ function hostMetrics(input: {
     apps: input.apps.map((app) => ({
       appSlug: app.slug,
       state: app.state ?? "running",
-      image: `orbit/${app.slug}:current`,
+      image: `dokkr/${app.slug}:current`,
       cpuPercent: app.cpu,
       memoryBytes: app.memoryMb * MB,
       memoryLimitBytes: app.limitMb * MB,
@@ -253,7 +253,7 @@ function postgresMetrics(now: Date, backups: BackupEntry[]) {
   };
 }
 
-// The extra disk, file storage and zones for the orbit map. main() deletes the rows first.
+// The extra disk, file storage and zones for the stack map. main() deletes the rows first.
 async function seedStorageAndDomains(input: {
   workspaceId: string;
   projectId: string;
@@ -351,8 +351,8 @@ async function seedStorageAndDomains(input: {
       records: set.values.map((value) => ({ value })),
       labels: {},
     }));
-  const pointed = zone(HETZNER_IDS.zone, "orbit-pilot.app", true);
-  const loose = zone(HETZNER_IDS.looseZone, "orbit-pilot.net", false);
+  const pointed = zone(HETZNER_IDS.zone, "dokkr-pilot.app", true);
+  const loose = zone(HETZNER_IDS.looseZone, "dokkr-pilot.net", false);
 
   // Zone names are unique across Dokkr. A zone someone made by hand keeps its name.
   const taken = new Set(
@@ -398,7 +398,7 @@ async function seedStorageAndDomains(input: {
         { name: "@", type: "A", values: ["203.0.113.21"] },
         { name: "@", type: "AAAA", values: ["2001:db8:21::1"] },
         { name: "www", type: "A", values: ["203.0.113.21"] },
-        { name: "@", type: "MX", values: ["10 mail.orbit-pilot.app."] },
+        { name: "@", type: "MX", values: ["10 mail.dokkr-pilot.app."] },
       ]),
     },
     {
@@ -416,7 +416,7 @@ async function seedStorageAndDomains(input: {
 
 async function main() {
   requireDevelopment(env.APP_ENV);
-  const email = process.argv[2] ?? "pilot@orbit.test";
+  const email = process.argv[2] ?? "pilot@dokkr.test";
   const [person] = await db
     .select({ id: user.id })
     .from(user)
@@ -556,7 +556,7 @@ async function main() {
     encryptedBackupCipherPass: secrets.encrypt(
       randomBytes(32).toString("base64url"),
     ),
-    backupBucket: "orbit-dev-fsn1",
+    backupBucket: "dokkr-dev-fsn1",
     backupRepoPath: `/${DATABASE}`,
     backupRetentionDays: 14,
     lastHeartbeatAt: null,
@@ -764,7 +764,7 @@ async function main() {
       commitAuthor: input.author,
       image:
         input.status === "live" || input.status === "superseded"
-          ? `orbit/${input.slug}:${id}`
+          ? `dokkr/${input.slug}:${id}`
           : null,
       rollbackOfId: input.rollbackOf ?? null,
       status: input.status,
@@ -959,7 +959,7 @@ async function main() {
         ]),
       ),
       log(DEPLOY("1", 6), 0, "deploy", [
-        "Rolling back to deploy #4 (image orbit/shop:" + DEPLOY("1", 4) + ")",
+        "Rolling back to deploy #4 (image dokkr/shop:" + DEPLOY("1", 4) + ")",
         "Starting container shop-6 with 512 MB and 1 CPU",
         "Waiting for http://shop-6:3000/ to answer",
         `${GREEN}Health check passed in 2.1 s${RESET}`,
@@ -975,7 +975,7 @@ async function main() {
         "Detected PHP 8.3 (composer.json)",
         "Installing composer dependencies",
         "Generating optimized autoload files",
-        "Image orbit/guestbook built in 58 s",
+        "Image dokkr/guestbook built in 58 s",
       ]),
       log(DEPLOY("2", 1), 1, "deploy", [
         "Starting container guestbook-1 with 256 MB and 1 CPU",
@@ -993,7 +993,7 @@ async function main() {
         "Detected Python 3.12 (pyproject.toml)",
         "Installing dependencies with uv",
         "Resolved 38 packages in 412ms",
-        "Building image orbit/api ...",
+        "Building image dokkr/api ...",
       ]),
     ]);
 
@@ -1010,7 +1010,7 @@ async function main() {
       id: BACKUP_BOX,
       hetznerProjectId: projectId,
       hetznerId: 9_999_001,
-      name: "orbit-pg-backups-dev",
+      name: "dokkr-pg-backups-dev",
       location: "fsn1",
       host: "u900001.your-storagebox.de",
       capacityBytes: 1024 ** 4,
@@ -1018,7 +1018,7 @@ async function main() {
       subaccountLimit: 100,
       subaccountCount: 1,
       hostKeys: [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrbitDevStandInHostKey000000000000000000",
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDokkrDevStandInHostKey000000000000000000",
       ],
       snapshotPlanEnabled: true,
     })
@@ -1031,7 +1031,7 @@ async function main() {
     hetznerSubaccountId: 9_999_101,
     username: "u900001-sub1",
     host: "u900001-sub1.your-storagebox.de",
-    homeDirectory: `orbit-pg/${APP_SERVER_1}`,
+    homeDirectory: `dokkr-pg/${APP_SERVER_1}`,
     encryptedPassword: secrets.encrypt(randomBytes(24).toString("base64url")),
     status: "active",
   });

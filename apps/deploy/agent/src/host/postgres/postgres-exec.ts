@@ -134,7 +134,7 @@ export async function inspectContainer(
   return {
     running: status === "running",
     status,
-    spec: parsedLabels?.["orbit.postgres-spec"] ?? null,
+    spec: parsedLabels?.["dokkr.postgres-spec"] ?? null,
   };
 }
 

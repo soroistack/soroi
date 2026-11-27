@@ -19,5 +19,5 @@ mv .output .output-failed
 mv .output-prev .output
 # Keep the clone on the commit that runs, so a later migrate or agent build matches it.
 git reset --hard "$previous"
-pm2 startOrReload ops/pm2.config.cjs --only orbit
+pm2 startOrReload ops/pm2.config.cjs --only dokkr
 echo "Rolled back to $(git rev-parse --short HEAD). The failed build is in .output-failed."

@@ -1,6 +1,6 @@
-# Orbit at https://orbit.kaarel.dev. Install as /etc/caddy/Caddyfile (ops/server-setup.sh does it).
+# Dokkr at https://dokkr.kaarel.dev. Install as /etc/caddy/Caddyfile (ops/server-setup.sh does it).
 # Caddy gets and renews the certificate itself (HTTP-01/TLS-ALPN-01): DNS must point here and ports 80/443 be open.
-orbit.kaarel.dev {
+dokkr.kaarel.dev {
 	encode zstd gzip
 
 	# The app sends the full set (src/platform/security-headers.ts). "?" adds a header only when the
@@ -18,6 +18,6 @@ orbit.kaarel.dev {
 		flush_interval -1
 	}
 
-	# No access log on purpose: URLs carry the landing prompt (/?prompt=…) and OAuth codes, which Orbit
+	# No access log on purpose: URLs carry the landing prompt (/?prompt=…) and OAuth codes, which Dokkr
 	# never stores. Caddy's own errors still go to journald (journalctl -u caddy).
 }

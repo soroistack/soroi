@@ -25,7 +25,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
   // .ee: whether the zone existed when the registrar was asked to register.
   const zoneAtRegister: boolean[] = [];
   let counter = 0;
-  const label = () => `orbit${Date.now().toString(36)}${(counter += 1)}`;
+  const label = () => `dokkr${Date.now().toString(36)}${(counter += 1)}`;
 
   let deps: DomainDeps | null = null;
   let operationsDeps: OperationsDeps | null = null;
@@ -78,9 +78,9 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
           pricing: { usdEurRate: 0.93, markupPct: 15, fixedCents: 200 },
           yearlyCapCents: 30_000,
           lowBalanceEurCents: 10_000,
-          operatorEmails: ["ops@orbit.test"],
+          operatorEmails: ["ops@dokkr.test"],
           porkbunWebhookSecret: "whsec_test",
-          baseUrl: "http://orbit.test",
+          baseUrl: "http://dokkr.test",
         }),
       sendEmail: (email) => {
         emails.push(email);
@@ -548,7 +548,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       {
         workspace: member.workspace,
         yearlyCapCents: 1000,
-        actor: { type: "operator", id: "op", label: "ops@orbit.test" },
+        actor: { type: "operator", id: "op", label: "ops@dokkr.test" },
       },
       need(deps),
     );
@@ -730,7 +730,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       .slice(before)
       .filter((email) => email.subject.includes("porkbun balance is low"));
     expect(alerts).toHaveLength(1);
-    expect(alerts[0]?.to).toBe("ops@orbit.test");
+    expect(alerts[0]?.to).toBe("ops@dokkr.test");
     porkbun.setBalance(100_000);
     await balance.checkRegistrarBalances(db, need(deps));
     const [row] = await db
@@ -898,7 +898,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       await transfer.pollTransfers(t.get().db, need(deps));
       await transfer.pollTransfers(t.get().db, need(deps));
       expect(stuckAlerts()).toEqual([
-        expect.objectContaining({ to: "ops@orbit.test" }),
+        expect.objectContaining({ to: "ops@dokkr.test" }),
       ]);
     } finally {
       clock.now = saved;

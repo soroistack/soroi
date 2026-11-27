@@ -230,7 +230,7 @@ export async function createBackupBox(
       webdav: false,
       zfs: false,
     },
-    labels: { "orbit/purpose": "shared-postgres-backups" },
+    labels: { "dokkr/purpose": "shared-postgres-backups" },
   });
   await finish(provider, created.action, deps.clock);
   const box =
@@ -390,8 +390,8 @@ export async function ensureBackupAccount(
         access: SUBACCOUNT_ACCESS,
         description: `Dokkr shared Postgres backups of app server ${input.appServerId}`,
         labels: {
-          "orbit/purpose": "shared-postgres-backups",
-          "orbit/app-server": input.appServerId,
+          "dokkr/purpose": "shared-postgres-backups",
+          "dokkr/app-server": input.appServerId,
         },
       });
       subaccountId = created.subaccountId;

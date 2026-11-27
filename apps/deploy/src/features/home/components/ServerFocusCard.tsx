@@ -1,5 +1,5 @@
 import type { StackOverview } from "~/features/apps/server/stack-overview";
-import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import type { StackSelection } from "~/features/home/components/stack-selection";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, X } from "lucide-react";
 import { formatCents } from "~/features/billing/format-money";
@@ -27,11 +27,11 @@ type StackServer = StackOverview["servers"][number];
 interface ServerFocusCardProps {
   server: StackServer;
   stack: StackOverview;
-  selection: OrbitSelection;
+  selection: StackSelection;
   now: Date;
   deployingAppId: string | null;
   onDeploy: (appId: string) => void;
-  onSelect: (next: OrbitSelection) => void;
+  onSelect: (next: StackSelection) => void;
   onClose: () => void;
 }
 
@@ -73,7 +73,7 @@ export function ServerFocusCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h2
-            id="orbit-focus-title"
+            id="stack-focus-title"
             className="font-display text-fg truncate text-xl font-medium tracking-tight"
           >
             {server.name}

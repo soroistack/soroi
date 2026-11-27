@@ -183,7 +183,7 @@ function seedState(now: number): FakeState {
     networks: [
       {
         id: 10,
-        name: "orbit-private",
+        name: "dokkr-private",
         ip_range: "10.0.0.0/16",
         subnets: [
           {
@@ -205,7 +205,7 @@ function seedState(now: number): FakeState {
     firewalls: [
       {
         id: 20,
-        name: "orbit-default",
+        name: "dokkr-default",
         labels: {},
         created,
         rules: [
@@ -233,7 +233,7 @@ function seedState(now: number): FakeState {
       {
         id: 30,
         created,
-        name: "orbit-data",
+        name: "dokkr-data",
         server: null,
         assignee: null,
         location: fsn1,
@@ -248,7 +248,7 @@ function seedState(now: number): FakeState {
     zones: [
       {
         id: 40,
-        name: "orbit.test",
+        name: "dokkr.test",
         mode: "primary",
         created,
         labels: {},
@@ -293,7 +293,7 @@ function seedState(now: number): FakeState {
     storageBoxes: [
       {
         id: 50,
-        name: "orbit-backups",
+        name: "dokkr-backups",
         storage_box_type: {
           id: 1,
           name: "bx11",

@@ -8,8 +8,8 @@ Hetzner token, no billing. Test install: https://dokkr.kaarel.dev
 Go live: [docs/deploy-todo.md](./docs/deploy-todo.md) (copy-paste steps). Background: [docs/mvp.md](./docs/mvp.md).
 Rules for contributors and AI agents: [AGENTS.md](./AGENTS.md). Visual design: [DESIGN.md](./DESIGN.md).
 
-Dokkr started as Orbit, a hosted multi-tenant console. That version is on the `orbit-hosted` branch. Internal
-names (the agent, Docker labels, env names) still say `orbit`.
+Dokkr started as Dokkr, a hosted multi-tenant console. That version is on the `dokkr-hosted` branch. Internal
+names (the agent, Docker labels, env names) still say `dokkr`.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ Needs Node 22.23.4 (`.nvmrc`), pnpm 10, Bun ≥ 1.4.3 (for `pnpm typecheck`), Po
 ```sh
 pnpm install
 cp .env.example .env        # fill AUTH_SECRET and ENCRYPTION_KEYS (openssl rand -base64 32)
-createdb orbit
+createdb dokkr
 pnpm db:migrate
 pnpm dev                    # http://localhost:3010
 ```

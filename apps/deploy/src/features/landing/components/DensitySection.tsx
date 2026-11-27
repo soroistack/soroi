@@ -1,7 +1,7 @@
 import { formatCents } from "~/features/billing/format-money";
 import { AppMemoryList } from "~/features/landing/components/AppMemoryList";
-import { OrbitDiagram } from "~/features/landing/components/OrbitDiagram";
 import { Reveal } from "~/features/landing/components/Reveal";
+import { RingDiagram } from "~/features/landing/components/RingDiagram";
 import { SectionIntro } from "~/features/landing/components/SectionIntro";
 import { EXAMPLE_PRICES } from "~/features/landing/demo-plan";
 
@@ -20,7 +20,7 @@ export function DensitySection() {
         </p>
       </SectionIntro>
       <Reveal className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <OrbitDiagram />
+        <RingDiagram />
         <div className="flex flex-col gap-5">
           <AppMemoryList />
           <p className="text-fg-subtle text-sm">

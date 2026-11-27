@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import type { Moon } from "~/features/home/components/orbit-map-layout";
-import { selectOnKey } from "~/features/home/components/orbit-keys";
-import { orbitPosition } from "~/features/home/components/orbit-map-layout";
+import type { Moon } from "~/features/home/components/stack-map-layout";
+import { selectOnKey } from "~/features/home/components/stack-keys";
+import { ringPosition } from "~/features/home/components/stack-map-layout";
 
 const MOON_COLORS = {
   live: "var(--color-ion)",
@@ -13,7 +13,7 @@ const MOON_COLORS = {
 // Mono digits are 0.6em wide, so the name's pill fits without measuring.
 const CHAR_WIDTH = 6;
 
-interface OrbitMoonProps {
+interface StackMoonProps {
   moon: Moon;
   label: string;
   selected: boolean;
@@ -21,8 +21,8 @@ interface OrbitMoonProps {
 }
 
 // An app on its ring. The ring group turns it; its name pill turns back to stay upright.
-export function OrbitMoon({ moon, label, selected, onSelect }: OrbitMoonProps) {
-  const at = orbitPosition(moon);
+export function StackMoon({ moon, label, selected, onSelect }: StackMoonProps) {
+  const at = ringPosition(moon);
   const pillWidth = moon.name.length * CHAR_WIDTH + 12;
   return (
     <g transform={`translate(${at.x} ${at.y})`}>
@@ -30,7 +30,7 @@ export function OrbitMoon({ moon, label, selected, onSelect }: OrbitMoonProps) {
         role="link"
         tabIndex={0}
         aria-label={label}
-        data-orbit-target={moon.id}
+        data-stack-target={moon.id}
         className="group/moon cursor-pointer outline-none"
         onClick={onSelect}
         onKeyDown={selectOnKey(onSelect)}
@@ -75,7 +75,7 @@ export function OrbitMoon({ moon, label, selected, onSelect }: OrbitMoonProps) {
         />
         <g
           aria-hidden
-          className="orbit-upright pointer-events-none opacity-0 transition-opacity duration-150 group-hover/moon:opacity-100 group-focus-visible/moon:opacity-100"
+          className="ring-upright pointer-events-none opacity-0 transition-opacity duration-150 group-hover/moon:opacity-100 group-focus-visible/moon:opacity-100"
           style={{ "--spin": `${moon.period}s` } as CSSProperties}
         >
           <rect

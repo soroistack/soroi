@@ -73,7 +73,7 @@ export async function listVolumes(
   );
 }
 
-// Volumes without prices, for the orbit map. It refreshes every few seconds.
+// Volumes without prices, for the stack map. It refreshes every few seconds.
 export async function listVolumeSummaries(db: DbOrTx, workspaceId: string) {
   const [volumes, servers] = await Promise.all([
     listResources(db, workspaceId, "volume").then(withoutManaged),

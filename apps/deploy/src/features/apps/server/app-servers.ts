@@ -50,7 +50,7 @@ async function hostSetupInput(input: {
     });
   }
   return {
-    orbitBaseUrl: baseUrl,
+    dokkrBaseUrl: baseUrl,
     bootstrapToken: input.bootstrapToken,
     agentBinaryUrl: `${baseUrl}/api/agent/binary`,
     agentSha256: builtSha256 ?? UNBUILT_AGENT_SHA,

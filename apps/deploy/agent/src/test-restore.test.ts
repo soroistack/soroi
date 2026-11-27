@@ -90,12 +90,12 @@ describe("testRestore handler", () => {
     expect(
       all.some(
         (line) =>
-          line.includes("--pg1-path=/var/lib/orbit-restore/1") &&
+          line.includes("--pg1-path=/var/lib/dokkr-restore/1") &&
           line.includes("--type=time"),
       ),
     ).toBe(true);
     expect(all).toContain(
-      "runuser -u postgres -- /usr/lib/postgresql/17/bin/pg_amcheck -h /var/lib/orbit-restore/0-socket -p 5433 --all --install-missing",
+      "runuser -u postgres -- /usr/lib/postgresql/17/bin/pg_amcheck -h /var/lib/dokkr-restore/0-socket -p 5433 --all --install-missing",
     );
     expect(
       all.filter((line) => line.includes("-m immediate stop")),
@@ -108,7 +108,7 @@ describe("testRestore handler", () => {
       "listen_addresses = ''",
     );
     expect(files.has(TEST_SOURCE_CONFIG_PATH)).toBe(false);
-    expect(files.has("/var/lib/orbit-restore/0")).toBe(false);
+    expect(files.has("/var/lib/dokkr-restore/0")).toBe(false);
     for (const call of calls)
       expect(call.args.join(" ")).not.toContain("source-cipher");
   });

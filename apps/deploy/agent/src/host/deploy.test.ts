@@ -15,7 +15,7 @@ import { createHostTestContext } from "./host-test-context";
 const DEPLOYMENT_ID = "6f2b7a3e-1111-4222-8333-444455556666";
 const NEW = "web-6f2b7a3e";
 const OLD = "web-0ld00000";
-const TAG = `orbit/web:${DEPLOYMENT_ID}`;
+const TAG = `dokkr/web:${DEPLOYMENT_ID}`;
 const SHA = "3f9a1c2b3f9a1c2b3f9a1c2b3f9a1c2b3f9a1c2b";
 const TOKEN = "ghs_CloneToken0123456789abcdefABCDEF";
 const REGISTRY_PASSWORD = "registry-password-0123456789";
@@ -24,8 +24,8 @@ const ENV = {
   SESSION_SECRET: "s3ss10n-s3cret-value",
   NODE_ENV: "production",
 };
-const SRC = "/var/lib/orbit-agent/builds/b-1/src";
-const ENV_FILE = `/var/lib/orbit-agent/env/${NEW}.env`;
+const SRC = "/var/lib/dokkr-agent/builds/b-1/src";
+const ENV_FILE = `/var/lib/dokkr-agent/env/${NEW}.env`;
 
 const APP = {
   id: "0b6c8f4e-2222-4333-8444-555566667777",
@@ -39,7 +39,7 @@ const APP = {
 const OLD_STATE: HostState = {
   routes: [{ domain: "web.example.com", appSlug: "web", port: 3000 }],
   apps: {
-    web: { container: OLD, image: "orbit/web:old", address: "172.18.0.3" },
+    web: { container: OLD, image: "dokkr/web:old", address: "172.18.0.3" },
   },
   startCommands: {},
 };
@@ -98,10 +98,10 @@ function dockerHost(
       ) {
         emit("#1 [internal] load build definition from Dockerfile");
         emit(`#7 RUN echo ${ENV.SESSION_SECRET}`);
-        emit("#9 naming to docker.io/orbit/web done");
+        emit("#9 naming to docker.io/dokkr/web done");
       }
       if (call.command === "docker" && first === "inspect") {
-        return { stdout: '{"orbit":{"IPAddress":"172.18.0.7"}}\n' };
+        return { stdout: '{"dokkr":{"IPAddress":"172.18.0.7"}}\n' };
       }
       if (
         call.command === "docker" &&
@@ -134,7 +134,7 @@ describe("deployApp from git", () => {
         releaseCommand: "npm run migrate",
       }),
     );
-    const mount = "--mount type=volume,source=orbit-data-web,target=/app/data";
+    const mount = "--mount type=volume,source=dokkr-data-web,target=/app/data";
     const runs = host.lines().filter((line) => line.startsWith("docker run "));
     expect(runs).toHaveLength(2);
     for (const line of runs) expect(line).toContain(mount);
@@ -174,28 +174,32 @@ describe("deployApp from git", () => {
     expect(output.kind === "deploy" && output.durationMs >= 0).toBe(true);
     const limits =
       "--memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges";
-    const labels = `--label orbit.app=web --label orbit.deployment=${DEPLOYMENT_ID}`;
+    const labels = `--label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID}`;
     expect(host.lines()).toEqual([
       `git init --quiet ${SRC}`,
       `git -C ${SRC} remote add origin https://github.com/acme/web.git`,
       `git -C ${SRC} -c credential.helper= fetch --depth 1 --no-tags origin ${SHA}`,
       `git -C ${SRC} checkout --quiet --detach FETCH_HEAD`,
-      "docker buildx inspect orbit-builder-v3",
-      `docker buildx build --builder orbit-builder-v3 --load --progress plain --tag ${TAG} --secret id=DATABASE_URL,env=ORBIT_BUILD_SECRET_0 --secret id=NODE_ENV,env=ORBIT_BUILD_SECRET_1 --secret id=SESSION_SECRET,env=ORBIT_BUILD_SECRET_2 --file ${SRC}/Dockerfile ${SRC}`,
+      "docker buildx inspect dokkr-builder",
+      `docker buildx build --builder dokkr-builder --load --progress plain --tag ${TAG} --secret id=DATABASE_URL,env=DOKKR_BUILD_SECRET_0 --secret id=NODE_ENV,env=DOKKR_BUILD_SECRET_1 --secret id=SESSION_SECRET,env=DOKKR_BUILD_SECRET_2 --file ${SRC}/Dockerfile ${SRC}`,
       `docker image inspect --format {{.Id}} ${TAG}`,
       `docker image inspect --format {{json .Config.Env}} ${TAG}`,
-      `docker run --rm --name ${NEW}-release --network orbit ${limits} --env-file /var/lib/orbit-agent/env/${NEW}-release.env ${labels} ${TAG} sh -c npm run migrate`,
+      `docker run --rm --name ${NEW}-release --network dokkr ${limits} --env-file /var/lib/dokkr-agent/env/${NEW}-release.env ${labels} ${TAG} sh -c npm run migrate`,
       `docker rm --force ${NEW}-release`,
       `docker rm --force ${NEW}`,
-      `docker run --detach --name ${NEW} --network orbit --restart unless-stopped ${limits} --env-file ${ENV_FILE} ${labels} ${TAG}`,
+      `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped ${limits} --env-file ${ENV_FILE} ${labels} ${TAG}`,
       `docker inspect --type container --format {{json .NetworkSettings.Networks}} ${NEW}`,
-      "caddy validate --config /var/lib/orbit-agent/caddy/next.json",
-      "caddy reload --config /var/lib/orbit-agent/caddy/next.json --address localhost:2019 --force",
+      "caddy validate --config /var/lib/dokkr-agent/caddy/next.json",
+      "caddy reload --config /var/lib/dokkr-agent/caddy/next.json --address localhost:2019 --force",
       `docker stop --time 30 ${OLD}`,
       `docker rm --force ${OLD}`,
-      "docker ps --all --filter label=orbit.app=web --format {{.Names}}",
+      "docker ps --all --filter label=dokkr.app=web --format {{.Names}}",
       `docker rm --force ${OLD}`,
       "docker rm --force web-stale000",
+      // The test host still has the pre-rename network, with nothing left on it.
+      "docker network inspect orbit --format {{.Name}}",
+      "docker network inspect orbit --format {{range .Containers}}{{.Name}}\n{{end}}",
+      "docker network rm orbit",
     ]);
     expect(host.healthUrls[0]).toBe("http://172.18.0.7:3000/health");
     expect(state(host.files).apps.web).toEqual({
@@ -210,7 +214,7 @@ describe("deployApp from git", () => {
       expect.arrayContaining([
         `${SRC}/.git`,
         ENV_FILE,
-        "/var/lib/orbit-agent/builds/b-1",
+        "/var/lib/dokkr-agent/builds/b-1",
       ]),
     );
     expect(host.files.has(ENV_FILE)).toBe(false);
@@ -257,8 +261,8 @@ describe("deployApp from git", () => {
     // git gets the token from the environment, through the agent as askpass.
     const fetch = host.calls.find((call) => call.args.includes("fetch"));
     expect(fetch?.env).toMatchObject({
-      GIT_ASKPASS: "/usr/local/bin/orbit-agent",
-      ORBIT_GIT_TOKEN: TOKEN,
+      GIT_ASKPASS: "/usr/local/bin/dokkr-agent",
+      DOKKR_GIT_TOKEN: TOKEN,
       GIT_TERMINAL_PROMPT: "0",
       GIT_ALLOW_PROTOCOL: "https",
     });
@@ -267,15 +271,15 @@ describe("deployApp from git", () => {
         ...fetch?.env,
       }),
     ).toBe(TOKEN);
-    expect(askpassAnswer("Password for x", { ORBIT_GIT_TOKEN: TOKEN })).toBe(
+    expect(askpassAnswer("Password for x", { DOKKR_GIT_TOKEN: TOKEN })).toBe(
       null,
     );
     // Build secrets reach docker under fixed names, never under the user's own names.
     const build = host.calls.find((call) => call.args[1] === "build");
     expect(Object.keys(build?.env ?? {})).toEqual([
-      "ORBIT_BUILD_SECRET_0",
-      "ORBIT_BUILD_SECRET_1",
-      "ORBIT_BUILD_SECRET_2",
+      "DOKKR_BUILD_SECRET_0",
+      "DOKKR_BUILD_SECRET_1",
+      "DOKKR_BUILD_SECRET_2",
     ]);
   });
 
@@ -295,7 +299,7 @@ describe("deployApp from git", () => {
     const lines = host.posted.flatMap((batch) => batch.lines);
     expect(lines.at(-1)).toMatch(/^Failed: /);
     expect(lines.join("\n")).not.toContain(ENV.SESSION_SECRET);
-    expect(host.removed).toContain("/var/lib/orbit-agent/builds/b-1");
+    expect(host.removed).toContain("/var/lib/dokkr-agent/builds/b-1");
     expect(host.lines().at(-1)).toBe(`docker image rm ${TAG}`);
   });
 
@@ -379,7 +383,7 @@ describe("deployApp from git", () => {
   });
 
   it("builds with Railpack when the repo has no Dockerfile, with secret names only", async () => {
-    const plan = "/var/lib/orbit-agent/builds/b-1/railpack-plan.json";
+    const plan = "/var/lib/dokkr-agent/builds/b-1/railpack-plan.json";
     const host = dockerHost({
       files: {
         [`${SRC}/Dockerfile`]: "",
@@ -392,7 +396,7 @@ describe("deployApp from git", () => {
       deployCommand({ build: { startCommand: "node server.js" } }),
     );
     expect(host.lines()).toContain(
-      `railpack prepare ${SRC} --plan-out ${plan} --info-out /var/lib/orbit-agent/builds/b-1/railpack-info.json --env RAILPACK_START_CMD=node server.js`,
+      `railpack prepare ${SRC} --plan-out ${plan} --info-out /var/lib/dokkr-agent/builds/b-1/railpack-info.json --env RAILPACK_START_CMD=node server.js`,
     );
     const build = host
       .lines()
@@ -417,7 +421,7 @@ describe("deployApp from git", () => {
   });
 
   it("gives Railpack the app's RAILPACK_* settings and offers every name its plan lists", async () => {
-    const plan = "/var/lib/orbit-agent/builds/b-1/railpack-plan.json";
+    const plan = "/var/lib/dokkr-agent/builds/b-1/railpack-plan.json";
     const env = { ...ENV, RAILPACK_INSTALL_CMD: "bun install" };
     const host = dockerHost({
       files: {
@@ -503,7 +507,7 @@ describe("deployApp from an image", () => {
     ]);
     expect(login?.input).toBe(REGISTRY_PASSWORD);
     expect(login?.env).toEqual({
-      DOCKER_CONFIG: "/var/lib/orbit-agent/builds/b-1",
+      DOCKER_CONFIG: "/var/lib/dokkr-agent/builds/b-1",
     });
     const pull = host.calls.find((call) => call.args[0] === "pull");
     expect(pull?.env).toEqual(login?.env);
@@ -514,7 +518,7 @@ describe("deployApp from an image", () => {
       `docker image inspect --format {{json .RepoDigests}} ${TAG}`,
       "docker image rm ghcr.io/acme/web:3f9a1c2",
     ]);
-    expect(host.removed).toContain("/var/lib/orbit-agent/builds/b-1");
+    expect(host.removed).toContain("/var/lib/dokkr-agent/builds/b-1");
     for (const call of host.calls) {
       expect(call.line).not.toContain(REGISTRY_PASSWORD);
     }
@@ -529,7 +533,7 @@ describe("rollbackApp", () => {
       type: "rollbackApp",
       deploymentId: DEPLOYMENT_ID,
       app: APP,
-      image: "orbit/web:11111111-2222-4333-8444-555555555555",
+      image: "dokkr/web:11111111-2222-4333-8444-555555555555",
       env: ENV,
     });
     if (command.type !== "rollbackApp") throw new Error("Not a rollback.");
@@ -540,7 +544,7 @@ describe("rollbackApp", () => {
       imageDigest: "sha256:feedface",
     });
     expect(host.lines()).toContain(
-      `docker run --detach --name ${NEW} --network orbit --restart unless-stopped --memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --env-file ${ENV_FILE} --label orbit.app=web --label orbit.deployment=${DEPLOYMENT_ID} ${command.image}`,
+      `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped --memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --env-file ${ENV_FILE} --label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID} ${command.image}`,
     );
     expect(state(host.files).apps.web?.image).toBe(command.image);
     expect(host.lines()).toContain(`docker stop --time 30 ${OLD}`);
@@ -552,7 +556,7 @@ describe("rollbackApp", () => {
       type: "rollbackApp",
       deploymentId: DEPLOYMENT_ID,
       app: APP,
-      image: "orbit/web:gone",
+      image: "dokkr/web:gone",
       env: {},
     });
     if (command.type !== "rollbackApp") throw new Error("Not a rollback.");

@@ -255,7 +255,7 @@ export function buildSetupSteps(
           key: index === 0 ? "app_domain" : "app_www",
           title: index === 0 ? "App domain" : "www address",
           operation: "app.add_domain",
-          input: { appId: stepRef("app", "id"), domain: host, dns: "orbit" },
+          input: { appId: stepRef("app", "id"), domain: host, dns: "dokkr" },
           placeholder: {
             summary: `Serve the app on https://${host}`,
             effects: [

@@ -220,7 +220,7 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
     );
-    vi.stubEnv("ORBIT_MARKUP_PCT", "20");
+    vi.stubEnv("DOKKR_MARKUP_PCT", "20");
     modules = await loadModules();
     const [project] = await modules.db
       .insert(modules.HetznerProject)
@@ -306,11 +306,11 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
     );
     if (!hetznerServer) throw new Error("No server in the fake.");
     expect(hetznerServer.labels).toMatchObject({
-      "orbit.workspace": member.workspace.id,
-      "orbit.managed": "true",
+      "dokkr.workspace": member.workspace.id,
+      "dokkr.managed": "true",
     });
     const egress = fake.state.firewalls.find(
-      (firewall) => firewall.name === "orbit-system-egress",
+      (firewall) => firewall.name === "dokkr-system-egress",
     );
     const defaults = await cloud.listResources(
       db,

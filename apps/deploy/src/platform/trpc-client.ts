@@ -54,7 +54,7 @@ export const trpcClient = createTRPCClient<AppRouter>({
         url: `${getBaseUrl()}/api/trpc`,
         headers() {
           const headers = new Headers();
-          headers.set("x-trpc-source", "orbit-web");
+          headers.set("x-trpc-source", "dokkr-web");
           const cookie = getIncomingHeaders().get("cookie");
           if (cookie) headers.set("cookie", cookie);
           if (requestWorkspaceId) {

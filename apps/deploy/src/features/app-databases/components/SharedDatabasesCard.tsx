@@ -14,7 +14,7 @@ export function SharedDatabasesCard({
   return (
     <Card
       title="Databases"
-      description="Each app has its own database and a user that can open only it. Apps reach Postgres as orbit-postgres:5432."
+      description="Each app has its own database and a user that can open only it. Apps reach Postgres as dokkr-postgres:5432."
     >
       {detail.databases.length === 0 ? (
         <p className="text-fg-muted text-sm">No databases yet.</p>

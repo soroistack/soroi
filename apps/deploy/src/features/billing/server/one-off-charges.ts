@@ -85,7 +85,7 @@ export async function chargeOneOffInvoice(
   gateway: ChargeGateway,
   input: {
     workspaceId: string;
-    // The invoice line, e.g. "launchorbit.dev — registration, 1 year".
+    // The invoice line, e.g. "launchdokkr.dev — registration, 1 year".
     description: string;
     // Excl. VAT.
     amountCents: number;

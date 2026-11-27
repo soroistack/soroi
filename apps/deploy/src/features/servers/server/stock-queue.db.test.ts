@@ -261,7 +261,7 @@ describe.skipIf(!databaseUrl)("server stock queue (database)", () => {
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
     );
-    vi.stubEnv("ORBIT_MARKUP_PCT", "20");
+    vi.stubEnv("DOKKR_MARKUP_PCT", "20");
     modules = await loadModules();
     const [project] = await modules.db
       .insert(modules.HetznerProject)

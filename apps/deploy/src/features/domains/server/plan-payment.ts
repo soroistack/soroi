@@ -181,7 +181,7 @@ export async function payPlanDomains(
     if (!cap.ok) throw refused(cap.reason);
     const paid = await payOrder(db, charges, order, {
       session: "on_session",
-      idempotencyKey: `orbit-domain-${order.id}`,
+      idempotencyKey: `dokkr-domain-${order.id}`,
       actor: input.actor,
     });
     if (paid.ok) continue;

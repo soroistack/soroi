@@ -17,7 +17,7 @@ import { psql } from "./psql";
 import { restoredBackupLabel, waitForPromotion } from "./restore";
 import { redactText, runChecked, tail } from "./run-process";
 
-export const TEST_RESTORE_ROOT = "/var/lib/orbit-restore";
+export const TEST_RESTORE_ROOT = "/var/lib/dokkr-restore";
 export const TEST_SOURCE_CONFIG_PATH = "/etc/pgbackrest/test-source.conf";
 const MAX_TABLE_COUNTS = 2000;
 
@@ -177,7 +177,7 @@ async function checkTarget(
       "-D",
       dir,
       "-l",
-      `${dir}/orbit-startup.log`,
+      `${dir}/dokkr-startup.log`,
       "-W",
       "start",
     ]);

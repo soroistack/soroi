@@ -8,7 +8,7 @@ import { z } from "zod/v4";
 import { coreTools, getWorkspaceTool } from "~/features/mcp/server/core-tools";
 import { defineMcpTool } from "~/features/mcp/server/define-mcp-tool";
 import { actorFromGrant } from "~/features/mcp/server/grant-actor";
-import { createOrbitMcpServer } from "~/features/mcp/server/mcp-server";
+import { createDokkrMcpServer } from "~/features/mcp/server/mcp-server";
 import {
   buildTools,
   operationToolName,
@@ -69,13 +69,13 @@ function context(scope: "read" | "write"): McpToolContext {
       scope,
       spendCapCents: 0,
     }),
-    baseUrl: "https://orbit.test",
+    baseUrl: "https://dokkr.test",
     operations: { registry, guards: defaultGuards },
   };
 }
 
 async function connect(scope: "read" | "write") {
-  const server = createOrbitMcpServer(context(scope), [echo, explode]);
+  const server = createDokkrMcpServer(context(scope), [echo, explode]);
   const client = new Client({ name: "test", version: "1.0.0" });
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();

@@ -3,8 +3,8 @@
 import { DOCKER_MAJOR } from "./host-runtime";
 
 export const UNATTENDED_UPGRADES_PATH =
-  "/etc/apt/apt.conf.d/52orbit-unattended-upgrades";
-export const NEEDRESTART_PATH = "/etc/needrestart/conf.d/90-orbit.conf";
+  "/etc/apt/apt.conf.d/52dokkr-unattended-upgrades";
+export const NEEDRESTART_PATH = "/etc/needrestart/conf.d/90-dokkr.conf";
 export const DOCKER_PIN_PATH = "/etc/apt/preferences.d/docker";
 export const CADDY_PIN_PATH = "/etc/apt/preferences.d/caddy";
 
@@ -38,7 +38,7 @@ Pin-Priority: 1001
 // Restarts services that still run an old library after an update, without asking. The agent is
 // left out: a restart would cut a running build, and it updates itself.
 export const NEEDRESTART = `$nrconf{restart} = 'a';
-$nrconf{override_rc}{qr(^orbit-agent)} = 0;
+$nrconf{override_rc}{qr(^dokkr-agent)} = 0;
 `;
 
 // The pins come first: the agent writes the files in this order, so the new origins never apply without them.

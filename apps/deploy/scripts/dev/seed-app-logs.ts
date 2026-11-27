@@ -143,7 +143,7 @@ function guestbookLines(start: number) {
 
 async function main() {
   requireDevelopment(env.APP_ENV);
-  const email = process.argv[2] ?? "pilot@orbit.test";
+  const email = process.argv[2] ?? "pilot@dokkr.test";
   const [owner] = await db
     .select({ id: user.id })
     .from(user)

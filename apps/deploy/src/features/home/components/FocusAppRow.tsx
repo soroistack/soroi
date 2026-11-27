@@ -8,7 +8,7 @@ import {
   DOMAIN_STATUS_VIEW,
 } from "~/features/apps/components/app-status";
 import { timeAgo } from "~/features/databases/database-status";
-import { moonState } from "~/features/home/components/orbit-input";
+import { moonState } from "~/features/home/components/stack-input";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
 import { cn } from "~/ui/class-names";

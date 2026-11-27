@@ -10,7 +10,7 @@ import {
 import { createFakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { getServer } from "~/providers/hetzner/resources/servers";
 
-const SECRET = "orbit-test-token-7c1f0a";
+const SECRET = "dokkr-test-token-7c1f0a";
 
 describe("error mapping", () => {
   it("maps a Hetzner error body to a typed failure with field errors", () => {

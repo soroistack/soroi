@@ -1,5 +1,5 @@
-// Pure geometry for the Home orbit map, in a fixed viewBox that CSS scales. Servers are planets
-// with their apps as moons. A shared Postgres is a cube satellite on its own orbit. A managed
+// Pure geometry for the Home stack map, in a fixed viewBox that CSS scales. Servers are planets
+// with their apps as moons. A shared Postgres is a cube satellite on its own ring. A managed
 // database is a small planet next to the servers on its private network, tied to them.
 // The same input and variant always give the same picture. CSS turns the rings; nothing here
 // depends on time, so the server render is final.
@@ -8,7 +8,7 @@ export type MapVariant = "wide" | "narrow";
 export type PlanetTone = "ion" | "flare" | "danger" | "off";
 export type MoonState = "live" | "deploying" | "failed" | "idle";
 
-export interface OrbitInput {
+export interface StackInput {
   servers: readonly {
     id: string;
     name: string;
@@ -64,7 +64,7 @@ export interface Moon {
   serverId: string;
   cx: number;
   cy: number;
-  orbit: number;
+  ring: number;
   // Radians before the ring turns.
   angle0: number;
   r: number;
@@ -82,7 +82,7 @@ export interface Cube {
   serverId: string;
   cx: number;
   cy: number;
-  orbit: number;
+  ring: number;
   angle0: number;
   period: number;
   size: number;
@@ -121,7 +121,7 @@ export interface NetworkSpan {
   height: number;
 }
 
-export interface OrbitLayout {
+export interface StackLayout {
   variant: MapVariant;
   width: number;
   height: number;
@@ -151,7 +151,7 @@ const DISK_GAP = 0.18;
 const VISIBLE_DISKS = 3;
 // Labels longer than this end in an ellipsis.
 export const LABEL_CHARS = 18;
-// The inner ring turns once a minute. Outer rings are slower, as real orbits are.
+// The inner ring turns once a minute. Outer rings are slower, as real rings are.
 const BASE_SPEED = (2 * Math.PI) / 60;
 
 const clamp = (value: number, low: number, high: number) =>
@@ -241,15 +241,15 @@ export function ringSizes(
 }
 
 // Where a moon or cube sits before its ring turns. The server render draws this.
-export function orbitPosition(body: {
+export function ringPosition(body: {
   cx: number;
   cy: number;
-  orbit: number;
+  ring: number;
   angle0: number;
 }) {
   return {
-    x: round(body.cx + Math.cos(body.angle0) * body.orbit),
-    y: round(body.cy + Math.sin(body.angle0) * body.orbit),
+    x: round(body.cx + Math.cos(body.angle0) * body.ring),
+    y: round(body.cy + Math.sin(body.angle0) * body.ring),
   };
 }
 
@@ -258,12 +258,12 @@ export function orbitPosition(body: {
 export const LAUNCH_SECONDS = 2.4;
 
 export function launchPoint(
-  moon: Pick<Moon, "cx" | "cy" | "orbit" | "angle0">,
+  moon: Pick<Moon, "cx" | "cy" | "ring" | "angle0">,
   planetR: number,
   progress: number,
 ) {
   const angle = moon.angle0 - (1 - progress) * 1.2;
-  const radius = planetR + (moon.orbit - planetR) * progress;
+  const radius = planetR + (moon.ring - planetR) * progress;
   return {
     x: round(moon.cx + Math.cos(angle) * radius),
     y: round(moon.cy + Math.sin(angle) * radius),
@@ -271,7 +271,7 @@ export function launchPoint(
 }
 
 export function launchPath(
-  moon: Pick<Moon, "cx" | "cy" | "orbit" | "angle0">,
+  moon: Pick<Moon, "cx" | "cy" | "ring" | "angle0">,
   planetR: number,
 ) {
   return Array.from({ length: 13 }, (_, index) => {
@@ -287,9 +287,9 @@ export function diskSpan(sizeGb: number) {
   );
 }
 
-type ServerInput = OrbitInput["servers"][number];
-type AppInput = OrbitInput["apps"][number];
-type DatabaseInput = OrbitInput["databases"][number];
+type ServerInput = StackInput["servers"][number];
+type AppInput = StackInput["apps"][number];
+type DatabaseInput = StackInput["databases"][number];
 
 interface ServerShape {
   kind: "server";
@@ -298,7 +298,7 @@ interface ServerShape {
   apps: AppInput[];
   rings: number[];
   sizes: number[];
-  cubeOrbit: number | null;
+  cubeRing: number | null;
   extent: number;
 }
 
@@ -322,20 +322,20 @@ function serverShape(server: ServerInput, apps: AppInput[]): ServerShape {
   const sizes = ringSizes(apps.length, capacities);
   const rings = radii.slice(0, Math.max(1, sizes.length)).map(round);
   const outer = rings.at(-1) ?? r;
-  const cubeOrbit = server.sharedPostgres ? round(outer + 12) : null;
+  const cubeRing = server.sharedPostgres ? round(outer + 12) : null;
   const extent = round(
     Math.max(
       outer + MOON_MAX_R + 3,
-      (cubeOrbit ?? 0) + CUBE_SIZE + 3,
+      (cubeRing ?? 0) + CUBE_SIZE + 3,
       labelHalfWidth(server.name),
     ),
   );
-  return { kind: "server", server, r, apps, rings, sizes, cubeOrbit, extent };
+  return { kind: "server", server, r, apps, rings, sizes, cubeRing, extent };
 }
 
 // Servers and databases that share a private network form one group. Others stand alone.
 export function groupByNetwork(
-  input: Pick<OrbitInput, "servers" | "databases">,
+  input: Pick<StackInput, "servers" | "databases">,
 ) {
   const nodes = [
     ...[...input.servers].sort(byName).map((server) => ({
@@ -372,12 +372,12 @@ export function groupByNetwork(
   return [...groups.values()];
 }
 
-export function layoutOrbitMap(
-  input: OrbitInput,
+export function layoutStackMap(
+  input: StackInput,
   variant: MapVariant,
-): OrbitLayout {
+): StackLayout {
   const width = MAP_WIDTH[variant];
-  const empty: OrbitLayout = {
+  const empty: StackLayout = {
     variant,
     width,
     height: 0,
@@ -486,8 +486,8 @@ export function layoutOrbitMap(
         groupOf.set(database.id, groupId);
         continue;
       }
-      const { server, r, rings, sizes, apps, cubeOrbit } = shape;
-      const outer = cubeOrbit ?? rings.at(-1) ?? r;
+      const { server, r, rings, sizes, apps, cubeRing } = shape;
+      const outer = cubeRing ?? rings.at(-1) ?? r;
       planets.push({
         id: server.id,
         name: server.name,
@@ -506,8 +506,9 @@ export function layoutOrbitMap(
       const phase = phaseOf(server.id) * 2 * Math.PI;
       let next = 0;
       sizes.forEach((count, ring) => {
-        const orbit = rings[ring] ?? outer;
-        const speed = BASE_SPEED * ((rings[0] ?? orbit) / orbit) ** 1.5;
+        const ringRadius = rings[ring] ?? outer;
+        const speed =
+          BASE_SPEED * ((rings[0] ?? ringRadius) / ringRadius) ** 1.5;
         for (let slot = 0; slot < count; slot += 1) {
           const app = apps[next];
           next += 1;
@@ -522,12 +523,12 @@ export function layoutOrbitMap(
             serverId: server.id,
             cx: x,
             cy: y,
-            orbit,
+            ring: ringRadius,
             angle0,
             period: round((2 * Math.PI) / speed),
             launch:
               app.state === "deploying"
-                ? launchPath({ cx: x, cy: y, orbit, angle0 }, r)
+                ? launchPath({ cx: x, cy: y, ring: ringRadius, angle0 }, r)
                 : null,
             r: moonR,
             hitR: round(Math.max(moonR + 5, 10)),
@@ -537,12 +538,12 @@ export function layoutOrbitMap(
           });
         }
       });
-      if (cubeOrbit !== null) {
+      if (cubeRing !== null) {
         cubes.push({
           serverId: server.id,
           cx: x,
           cy: y,
-          orbit: cubeOrbit,
+          ring: cubeRing,
           angle0: round(phase + Math.PI * 0.85),
           period: round((2 * Math.PI) / (BASE_SPEED * 0.45)),
           size: CUBE_SIZE,
@@ -594,7 +595,7 @@ export function layoutOrbitMap(
 
 // A faint line from each managed database to every server on its private network.
 function tethersOf(
-  input: OrbitInput,
+  input: StackInput,
   centers: Map<string, { x: number; y: number; r: number }>,
   groupOf: Map<string, string>,
 ): Tether[] {
@@ -638,11 +639,11 @@ function tethersOf(
 
 // Extra disks hug their planet as short arcs, at most three per planet.
 function diskArcsOf(
-  input: OrbitInput,
+  input: StackInput,
   centers: Map<string, { x: number; y: number; r: number }>,
 ): DiskArc[] {
   const arcs: DiskArc[] = [];
-  const byServer = new Map<string, OrbitInput["volumes"][number][]>();
+  const byServer = new Map<string, StackInput["volumes"][number][]>();
   for (const volume of input.volumes) {
     if (!volume.serverId) continue;
     byServer.set(volume.serverId, [

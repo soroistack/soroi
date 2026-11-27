@@ -24,7 +24,7 @@ describe.skipIf(!databaseUrl)("network operations (database)", () => {
       (entry) => entry.name === `${tag}-backend`,
     );
     expect(hetzner?.labels).toMatchObject({
-      "orbit.workspace": member.workspace.id,
+      "dokkr.workspace": member.workspace.id,
     });
     const [network] = await cloud.listResources(
       db,

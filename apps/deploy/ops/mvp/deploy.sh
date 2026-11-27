@@ -22,7 +22,7 @@ pnpm install --frozen-lockfile
 
 # Build next to the live build, then swap. The running process keeps loading lazy chunks from .output.
 rm -rf .output-next
-ORBIT_BUILD_DIR=.output-next nice -n 10 corepack pnpm build
+DOKKR_BUILD_DIR=.output-next nice -n 10 corepack pnpm build
 git rev-parse HEAD >.output-next/COMMIT
 
 # bun x pins the bun version the agent build needs.

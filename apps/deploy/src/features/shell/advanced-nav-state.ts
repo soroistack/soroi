@@ -1,7 +1,7 @@
 // The open state of the sidebar's "Advanced" group, per signed-in user.
 // Storage can be missing or blocked (private mode, quota), so every access is guarded.
 
-const KEY_PREFIX = "orbit:nav-advanced:";
+const KEY_PREFIX = "dokkr:nav-advanced:";
 const listeners = new Set<() => void>();
 
 function keyOf(viewerId: string | null) {

@@ -126,7 +126,7 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
     vi.stubEnv("APP_ENV", "test");
     vi.stubEnv("GOOGLE_CLIENT_ID", "123.apps.googleusercontent.com");
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "GOCSPX-test");
-    vi.stubEnv("ORBIT_MARKUP_PCT", "20");
+    vi.stubEnv("DOKKR_MARKUP_PCT", "20");
     m = await loadModules();
   });
 
@@ -202,7 +202,7 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
 
     it("stores the login method on a real password sign-in, and that session gets a 404", async () => {
       const email = `${randomUUID()}@example.test`;
-      const password = "orbit-test-password-1";
+      const password = "dokkr-test-password-1";
       // Sign-up is off: accounts come from setOwnerAccount, as `pnpm owner:set` makes them.
       const { setOwnerAccount } =
         await import("~/features/accounts/server/owner-account");
@@ -390,10 +390,10 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
           serverType: "cx22",
           volumeGb: 10,
           port: 5432,
-          adminRole: "orbit_admin",
+          adminRole: "dokkr_admin",
           defaultDatabase: "app",
           encryptedBackupCipherPass: CIPHER_MARKER,
-          backupBucket: "orbit-backups",
+          backupBucket: "dokkr-backups",
           backupRepoPath: "/repo",
           backupRetentionDays: 7,
           lastHeartbeatAt: new Date(now.getTime() - HOUR_MS),

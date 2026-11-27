@@ -205,7 +205,7 @@ describe("status wording", () => {
   });
 
   it("offers roll back only to earlier deploys that ran", () => {
-    const base = { id: "d1", image: "orbit/shop:d1" };
+    const base = { id: "d1", image: "dokkr/shop:d1" };
     expect(canRollBackTo({ ...base, status: "superseded" }, "d2")).toBe(true);
     expect(canRollBackTo({ ...base, status: "superseded" }, "d1")).toBe(false);
     expect(canRollBackTo({ ...base, status: "failed" }, "d2")).toBe(false);

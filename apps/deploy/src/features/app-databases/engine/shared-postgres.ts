@@ -13,9 +13,9 @@ import {
 } from "~/features/databases/engines/postgres/sql";
 import { parseCidr } from "~/features/networks/ip-ranges";
 
-// Apps on the server reach Postgres by this container name on the "orbit" Docker network.
-export const POSTGRES_CONTAINER = "orbit-postgres";
-export const RESTORE_CONTAINER = "orbit-postgres-restore";
+// Apps on the server reach Postgres by this container name on the "dokkr" Docker network.
+export const POSTGRES_CONTAINER = "dokkr-postgres";
+export const RESTORE_CONTAINER = "dokkr-postgres-restore";
 export const SHARED_POSTGRES_PORT = 5432;
 // Published on the server's loopback only, so database apps reach it over their own SSH connection.
 // Not 5432: servers that ran apps before Dokkr often have their own Postgres there.
@@ -26,7 +26,7 @@ export const STANZA = DEFAULT_STANZA;
 // The side container gets this much memory while a restored copy exists.
 export const RESTORE_MEMORY_MB = 256;
 
-export const POSTGRES_ROOT = "/var/lib/orbit/postgres";
+export const POSTGRES_ROOT = "/var/lib/dokkr/postgres";
 export const HOST_PATHS = {
   root: POSTGRES_ROOT,
   data: `${POSTGRES_ROOT}/data`,
@@ -42,10 +42,10 @@ export const HOST_PATHS = {
 
 export const CONTAINER_PATHS = {
   data: "/var/lib/postgresql/data",
-  conf: "/etc/orbit-postgres",
+  conf: "/etc/dokkr-postgres",
   pgbackrest: "/etc/pgbackrest",
   socket: "/var/run/postgresql",
-  transfer: "/var/lib/orbit-transfer",
+  transfer: "/var/lib/dokkr-transfer",
 } as const;
 
 export const PGBACKREST_CONFIG = `${CONTAINER_PATHS.pgbackrest}/pgbackrest.conf`;
@@ -92,13 +92,13 @@ export function renderKnownHosts(
     .join("\n")}\n`;
 }
 export const TUNNEL_SOCKET = `${HOST_PATHS.socket}/.s.PGSQL.${SHARED_POSTGRES_PORT}`;
-export const CONTAINER_LABEL = "orbit.postgres";
+export const CONTAINER_LABEL = "dokkr.postgres";
 // Changes to the image recipe or the run settings recreate the container. The data stays.
-export const SPEC_LABEL = "orbit.postgres-spec";
+export const SPEC_LABEL = "dokkr.postgres-spec";
 
 export function postgresImage(version: string) {
   if (!/^\d{2}$/.test(version)) throw new Error("Invalid Postgres version.");
-  return `orbit/postgres:${version}`;
+  return `dokkr/postgres:${version}`;
 }
 
 // The official image plus pgBackRest from the PGDG apt repository the image already trusts.
@@ -154,9 +154,9 @@ function assertSubnet(cidr: string) {
 }
 
 // First match wins. The superuser logs in only over the socket, as the postgres OS user.
-// Apps on the "orbit" network log in with a password. SSH tunnels use the socket with a password.
+// Apps on the "dokkr" network log in with a password. SSH tunnels use the socket with a password.
 export function renderSharedPgHba(subnets: readonly string[]) {
-  if (subnets.length === 0) throw new Error("The orbit network has no subnet.");
+  if (subnets.length === 0) throw new Error("The dokkr network has no subnet.");
   const lines = [
     "# Managed by the Dokkr agent. Changes here are overwritten.",
     "# TYPE  DATABASE  USER      ADDRESS          METHOD",
@@ -180,7 +180,7 @@ host    all       all       all              reject
 `;
 }
 
-// `docker network inspect orbit --format '{{json .IPAM.Config}}'`.
+// `docker network inspect dokkr --format '{{json .IPAM.Config}}'`.
 export function parseNetworkSubnets(output: string) {
   const parsed = z
     .array(z.object({ Subnet: z.string().optional() }))

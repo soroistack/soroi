@@ -7,7 +7,10 @@ import { z } from "zod/v4";
 // 2 adds the shared Postgres commands (POSTGRES_HOST_COMMANDS) and the optional `postgres` metrics block.
 // 3 changes ensurePostgres: backups go to an SFTP repository (a Storage Box sub-account), not S3.
 // 4 adds uploadPostgresDumps. 5 adds removePostgres and the app move commands.
-export const HOST_PROTOCOL_VERSION = 5;
+// 6: the host uses the names after the rename to Dokkr. An agent that has not finished that
+// migration reports 5.
+export const HOST_PROTOCOL_VERSION = 6;
+export const RENAMED_HOST_PROTOCOL = 6;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
@@ -153,7 +156,7 @@ const postgresCommandSchemas = [
     instanceId: id,
     backupType: z.enum(["full", "diff"]),
   }),
-  // Restores the backups into the side container orbit-postgres-restore. The live instance is not touched.
+  // Restores the backups into the side container dokkr-postgres-restore. The live instance is not touched.
   z.object({
     type: z.literal("restorePostgresCopy"),
     restoreId: id,
@@ -376,7 +379,7 @@ export const appLogRequestSchema = z.object({
       z.object({
         batchId: id,
         appSlug: appRuntimeSchema.shape.slug,
-        // The container's orbit.deployment label. Null for a container without one.
+        // The container's dokkr.deployment label. Null for a container without one.
         deploymentId: id.nullable(),
         lines: z
           .array(

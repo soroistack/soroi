@@ -6,7 +6,7 @@ const databaseUrl = process.env.TEST_DATABASE_URL;
 describe.skipIf(!databaseUrl)("DNS operations (database)", () => {
   const t = useEdgeTestWorkspace(databaseUrl);
   let counter = 0;
-  const domain = () => `orbit-${Date.now().toString(36)}-${(counter += 1)}.com`;
+  const domain = () => `dokkr-${Date.now().toString(36)}-${(counter += 1)}.com`;
 
   async function zoneRow(workspaceId: string, name: string) {
     const { db, cloud } = t.get();

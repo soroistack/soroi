@@ -58,7 +58,7 @@ export interface OneOffInvoice {
 export interface OneOffInvoiceRequest {
   customerId: string;
   currency: "eur";
-  // The invoice line, e.g. "launchorbit.dev — registration, 1 year".
+  // The invoice line, e.g. "launchdokkr.dev — registration, 1 year".
   description: string;
   // Excl. VAT.
   amountCents: number;
@@ -239,7 +239,7 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
           auto_advance: false,
           automatic_tax: { enabled: true },
           pending_invoice_items_behavior: "exclude",
-          metadata: { ...request.metadata, orbitInvoice: "one_off" },
+          metadata: { ...request.metadata, dokkrInvoice: "one_off" },
         },
         { idempotencyKey: `${key}-invoice` },
       );
@@ -358,7 +358,7 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
     createCustomer: async ({ workspaceId, name, email }) => {
       const customer = await stripe.customers.create(
         { name, email, metadata: { workspaceId } },
-        { idempotencyKey: `orbit-customer-${workspaceId}` },
+        { idempotencyKey: `dokkr-customer-${workspaceId}` },
       );
       return { id: customer.id };
     },
@@ -528,7 +528,7 @@ export function toBillingEvent(event: Stripe.Event): BillingEvent | null {
         billingPeriodId: invoice.metadata?.billingPeriodId ?? null,
         customerId: idOf(invoice.customer),
         hostedInvoiceUrl: invoice.hosted_invoice_url ?? null,
-        oneOff: invoice.metadata?.orbitInvoice === "one_off",
+        oneOff: invoice.metadata?.dokkrInvoice === "one_off",
       };
     }
     case "invoice.payment_failed": {
@@ -539,7 +539,7 @@ export function toBillingEvent(event: Stripe.Event): BillingEvent | null {
         invoiceId: invoice.id,
         billingPeriodId: invoice.metadata?.billingPeriodId ?? null,
         customerId: idOf(invoice.customer),
-        oneOff: invoice.metadata?.orbitInvoice === "one_off",
+        oneOff: invoice.metadata?.dokkrInvoice === "one_off",
       };
     }
     case "customer.tax_id.updated": {

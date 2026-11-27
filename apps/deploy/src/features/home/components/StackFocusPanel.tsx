@@ -1,5 +1,5 @@
 import type { StackOverview } from "~/features/apps/server/stack-overview";
-import type { OrbitSelection } from "~/features/home/components/orbit-selection";
+import type { StackSelection } from "~/features/home/components/stack-selection";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -12,10 +12,10 @@ import { usePlannedChange } from "~/features/operations/components/use-planned-c
 import { useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 
-interface OrbitFocusPanelProps {
+interface StackFocusPanelProps {
   stack: StackOverview;
-  selection: OrbitSelection;
-  onSelect: (next: OrbitSelection) => void;
+  selection: StackSelection;
+  onSelect: (next: StackSelection) => void;
   onClose: () => void;
 }
 
@@ -28,12 +28,12 @@ function deploymentIdOf(result: unknown) {
 // The detail card of the selected planet. On large screens it is a column beside the map and
 // lists all systems while nothing is selected. On small screens it is a bottom sheet over the
 // page, so the map never moves.
-export function OrbitFocusPanel({
+export function StackFocusPanel({
   stack,
   selection,
   onSelect,
   onClose,
-}: OrbitFocusPanelProps) {
+}: StackFocusPanelProps) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -61,8 +61,8 @@ export function OrbitFocusPanel({
 
   return (
     <aside
-      id="orbit-focus-card"
-      aria-labelledby="orbit-focus-title"
+      id="stack-focus-card"
+      aria-labelledby="stack-focus-title"
       className={cn(
         "glass rounded-panel p-5 max-lg:p-4 lg:sticky lg:top-20",
         open

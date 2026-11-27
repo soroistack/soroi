@@ -79,7 +79,7 @@ describe.skipIf(!databaseUrl)(
         config: {
           appId: "1",
           privateKey,
-          slug: "orbit-test",
+          slug: "dokkr-test",
           clientId: "",
           clientSecret: "",
         },
@@ -138,7 +138,7 @@ describe.skipIf(!databaseUrl)(
         ...serverDeps,
         git: () => Promise.resolve(git),
         secretBox: () => Promise.resolve(box),
-        baseUrl: () => Promise.resolve("https://orbit.test"),
+        baseUrl: () => Promise.resolve("https://dokkr.test"),
         // Reaches the backup boxes in the backups project, which share the edge fake.
         providers: backups.providers,
       };
@@ -155,7 +155,7 @@ describe.skipIf(!databaseUrl)(
       const loaded = {
         git,
         box,
-        baseUrl: "https://orbit.test",
+        baseUrl: "https://dokkr.test",
         now: () => new Date(),
         registry: deps.registry,
       };
@@ -304,7 +304,7 @@ describe.skipIf(!databaseUrl)(
       command: Record<string, unknown> & { type: string };
     }
 
-    async function claim(agentToken: string, hostProtocol = 5) {
+    async function claim(agentToken: string, hostProtocol = 6) {
       const response = await poll(agentToken, hostProtocol);
       expect(response.status).toBe(200);
       return (response.body as { commands: Envelope[] }).commands;
@@ -396,7 +396,7 @@ describe.skipIf(!databaseUrl)(
       });
       const agentToken = (booted.body as { agentToken: string }).agentToken;
       // The first heartbeat marks the server ready.
-      await poll(agentToken, 5);
+      await poll(agentToken, 6);
       return { server, profile, agentToken };
     }
 
@@ -408,7 +408,7 @@ describe.skipIf(!databaseUrl)(
         case "importAppData":
           return { kind: "appData", databaseBytes: 10, volumeBytes: 20 };
         case "deployApp":
-          return { kind: "deploy", image: "orbit/app:built", durationMs: 1 };
+          return { kind: "deploy", image: "dokkr/app:built", durationMs: 1 };
         default:
           return { kind: "none" };
       }
@@ -809,7 +809,7 @@ describe.skipIf(!databaseUrl)(
       await run(member, "app.add_domain", {
         appId: app.id,
         domain,
-        dns: "orbit",
+        dns: "dokkr",
       });
       await answer(source.agentToken);
 
@@ -881,7 +881,7 @@ describe.skipIf(!databaseUrl)(
       await expect(
         plan(member, "app.move", { appId: app.id, serverId: target.server.id }),
       ).rejects.toThrow(/agent on server ".*" is too old to move apps/);
-      await poll(target.agentToken, 5);
+      await poll(target.agentToken, 6);
 
       await run(member, "app.deploy", { appId: app.id });
       await expect(

@@ -106,7 +106,7 @@ interface WorkspaceRef {
 }
 
 function currentMarkupBasisPoints() {
-  return markupToBasisPoints(env.ORBIT_MARKUP_PCT);
+  return markupToBasisPoints(env.DOKKR_MARKUP_PCT);
 }
 
 // Starts billing a resource. The interval also keeps Hetzner's net price for the operator margin.

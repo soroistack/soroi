@@ -115,7 +115,7 @@ function backupsFor(databaseId: string, now: Date) {
 
 async function main() {
   requireDevelopment(env.APP_ENV);
-  const email = process.argv[2] ?? "pilot@orbit.test";
+  const email = process.argv[2] ?? "pilot@dokkr.test";
   const [person] = await db
     .select({ id: user.id })
     .from(user)
@@ -159,7 +159,7 @@ async function main() {
     encryptedBackupCipherPass: secrets.encrypt(
       randomBytes(32).toString("base64url"),
     ),
-    backupBucket: "orbit-dev-fsn1",
+    backupBucket: "dokkr-dev-fsn1",
     backupRetentionDays: 14,
     // Null keeps the stale-agent job from marking these rows degraded. Metrics carry the times.
     lastHeartbeatAt: null,

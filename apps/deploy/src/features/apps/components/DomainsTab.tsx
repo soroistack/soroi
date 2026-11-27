@@ -53,8 +53,8 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
               const view = DOMAIN_STATUS_VIEW[entry.status];
               const needsRecords =
                 entry.status !== "active" && entry.dnsMode === "external";
-              const orbitPending =
-                entry.status === "pending_dns" && entry.dnsMode === "orbit";
+              const dokkrPending =
+                entry.status === "pending_dns" && entry.dnsMode === "dokkr";
               return (
                 <li
                   key={entry.id}
@@ -74,7 +74,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                       <span className="flex flex-wrap items-center gap-3 text-xs">
                         <StatusDot status={view.dot} label={view.label} />
                         <span className="text-fg-subtle">
-                          {entry.dnsMode === "orbit"
+                          {entry.dnsMode === "dokkr"
                             ? "DNS hosted by Dokkr"
                             : "DNS at your provider"}
                         </span>
@@ -89,7 +89,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                       }
                       title={`Remove ${entry.domain}?`}
                       description={
-                        entry.dnsMode === "orbit"
+                        entry.dnsMode === "dokkr"
                           ? "The app stops answering on it. Dokkr deletes the records it made for it."
                           : "The app stops answering on it. Remove the record at your DNS host too."
                       }
@@ -108,7 +108,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                       {entry.statusMessage}
                     </p>
                   ) : null}
-                  {(needsRecords || orbitPending) && ipv4 ? (
+                  {(needsRecords || dokkrPending) && ipv4 ? (
                     <DnsInstructions domain={entry.domain} ipv4={ipv4} />
                   ) : null}
                 </li>

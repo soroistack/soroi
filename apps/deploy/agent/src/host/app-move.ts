@@ -19,6 +19,7 @@ import { redactText, runChecked } from "../run-process";
 import { dataVolumeName } from "./containers";
 import { decryptFile, encryptFile } from "./postgres/postgres-dumps";
 import { containerPsql, containerPsqlValue } from "./postgres/postgres-exec";
+import { hasOldDataVolume } from "./rename-migration";
 
 type MoveCtx = Pick<
   HostContext,
@@ -43,6 +44,11 @@ function relayError(status: number | null, what: string) {
 
 // Where Docker keeps the app's volume on this server. Null when the volume does not exist.
 async function volumeMountpoint(ctx: MoveCtx, slug: string) {
+  if (await hasOldDataVolume(ctx, slug)) {
+    throw new Error(
+      "The app's files are still in the volume from before the rename. Deploy the app once, then move it.",
+    );
+  }
   const result = await ctx.run("docker", [
     "volume",
     "inspect",

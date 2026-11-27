@@ -26,7 +26,7 @@ export function backupHomeDirectory(appServerId: string) {
   if (!/^[0-9a-f-]{36}$/.test(appServerId)) {
     throw new Error("Invalid app server ID.");
   }
-  return `orbit-pg/${appServerId}`;
+  return `dokkr-pg/${appServerId}`;
 }
 
 // Accepts `ssh-keyscan -p 23 <host>` output or bare key lines. Comments and blank lines are skipped.

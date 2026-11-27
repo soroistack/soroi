@@ -299,7 +299,7 @@ type NewMove = Extract<
 function dnsLines(found: NewMove) {
   const target = addressesOf(found.target);
   return found.domains.map((domain) =>
-    domain.dnsMode === "orbit" && domain.managedRecords.length > 0
+    domain.dnsMode === "dokkr" && domain.managedRecords.length > 0
       ? `Dokkr points ${domain.domain} at "${found.target.name}"`
       : `${domain.domain} uses your own DNS: point its A record at ${target.ipv4 ?? "the new server"}${target.ipv6 ? ` and its AAAA record at ${target.ipv6}` : ""}. Until then it does not work`,
   );

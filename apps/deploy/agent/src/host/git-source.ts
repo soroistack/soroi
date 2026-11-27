@@ -3,15 +3,15 @@ import { runChecked } from "../run-process";
 
 // The agent binary doubles as git's askpass program. git runs it with a prompt as the only argument,
 // and the token reaches it through the environment. The token is never in argv, a file or .git/config.
-export const ASKPASS_ENV = "ORBIT_GIT_ASKPASS";
+export const ASKPASS_ENV = "DOKKR_GIT_ASKPASS";
 
 export function askpassAnswer(
   prompt: string,
   env: Record<string, string | undefined>,
 ) {
   if (env[ASKPASS_ENV] !== "1") return null;
-  if (prompt.startsWith("Username")) return env.ORBIT_GIT_USERNAME ?? "";
-  if (prompt.startsWith("Password")) return env.ORBIT_GIT_TOKEN ?? "";
+  if (prompt.startsWith("Username")) return env.DOKKR_GIT_USERNAME ?? "";
+  if (prompt.startsWith("Password")) return env.DOKKR_GIT_TOKEN ?? "";
   return "";
 }
 
@@ -47,8 +47,8 @@ export async function cloneAtCommit(
   const env = {
     GIT_ASKPASS: ctx.askpassPath,
     [ASKPASS_ENV]: "1",
-    ORBIT_GIT_USERNAME: tokenUser(url),
-    ORBIT_GIT_TOKEN: input.token,
+    DOKKR_GIT_USERNAME: tokenUser(url),
+    DOKKR_GIT_TOKEN: input.token,
     GIT_TERMINAL_PROMPT: "0",
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_CONFIG_GLOBAL: "/dev/null",

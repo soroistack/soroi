@@ -13,7 +13,7 @@ import { writeOwned } from "./postgres-exec";
 
 // ssh runs this agent binary as SSH_ASKPASS. The password reaches it through a root-only file,
 // so it is never in argv or the environment.
-export const SSH_ASKPASS_FILE_ENV = "ORBIT_SSH_ASKPASS_FILE";
+export const SSH_ASKPASS_FILE_ENV = "DOKKR_SSH_ASKPASS_FILE";
 const PASSWORD_FILE = `${HOST_PATHS.root}/repo-password`;
 const SFTP_TIMEOUT_MS = 2 * 60 * 1000;
 
@@ -83,7 +83,7 @@ export async function ensureRepoLogin(
     "-N",
     "",
     "-C",
-    `orbit-postgres ${backup.user}`,
+    `dokkr-postgres ${backup.user}`,
     "-f",
     files.privateKey,
   ]);

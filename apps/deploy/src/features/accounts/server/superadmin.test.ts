@@ -107,7 +107,7 @@ describe("superadminAccess", () => {
     it("never lets another user in", () => {
       expect(
         superadminAccess({
-          user: { email: "operator@orbit.test", emailVerified: true },
+          user: { email: "operator@dokkr.test", emailVerified: true },
           session: password,
           appEnv: "development",
           googleConfigured: false,

@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-// Backup and restore against real pgBackRest, Postgres 17 and MinIO, with the configs Orbit renders.
+// Backup and restore against real pgBackRest, Postgres 17 and MinIO, with the configs Dokkr renders.
 // Needs Docker. Without it the suite is skipped with a message.
 import type { StartedNetwork, StartedTestContainer } from "testcontainers";
 import { GenericContainer, Network, Wait } from "testcontainers";
@@ -26,13 +26,13 @@ import { createS3Client } from "~/providers/object-storage/s3";
 import type { AgentContext } from "../../agent/src/agent-context";
 import { runCommand } from "../../agent/src/commands";
 
-const IMAGE = "orbit-pgbackrest-test:17";
+const IMAGE = "dokkr-pgbackrest-test:17";
 const MINIO_IMAGE = "minio/minio:RELEASE.2025-04-22T22-12-26Z";
-const MINIO_USER = "orbit-test";
-const MINIO_PASSWORD = "orbit-test-password";
-const BUCKET = "orbit-backups";
+const MINIO_USER = "dokkr-test";
+const MINIO_PASSWORD = "dokkr-test-password";
+const BUCKET = "dokkr-backups";
 const REGION = "fsn1";
-const MARKER = "orbit-plaintext-marker";
+const MARKER = "dokkr-plaintext-marker";
 
 function dockerAvailable() {
   return (
@@ -85,7 +85,7 @@ function containerContext(
       let argv = [command, ...args];
       if (options.input !== undefined) {
         counter += 1;
-        const path = `/tmp/orbit-stdin-${counter}`;
+        const path = `/tmp/dokkr-stdin-${counter}`;
         await files.write(path, options.input, 0o644);
         argv = ["sh", "-c", `${argv.map(shellQuote).join(" ")} < ${path}`];
       }
@@ -200,7 +200,7 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
   }
 
   beforeAll(async () => {
-    const certDir = mkdtempSync(join(tmpdir(), "orbit-minio-"));
+    const certDir = mkdtempSync(join(tmpdir(), "dokkr-minio-"));
     execFileSync(
       "openssl",
       [
@@ -272,7 +272,7 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
     await network?.stop();
   });
 
-  it("backs up a primary with Orbit's configs: stanza, full, WAL archive, diff", async () => {
+  it("backs up a primary with Dokkr's configs: stanza, full, WAL archive, diff", async () => {
     const primary = await new GenericContainer(IMAGE)
       .withNetwork(requireNetwork())
       .withEnvironment({ POSTGRES_PASSWORD: "test" })
@@ -284,7 +284,7 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
             stanza: "main",
             archive: true,
           }),
-          target: "/etc/orbit/orbit.conf",
+          target: "/etc/dokkr/dokkr.conf",
           mode: 0o644,
         },
         {
@@ -431,7 +431,7 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
       .withResourcesQuota({ memory: 0.5 })
       .start();
     const ctx = containerContext(worker, {
-      baseUrl: "https://orbit.test",
+      baseUrl: "https://dokkr.test",
       bootstrapToken: null,
       mode: "test-restore",
       pgVersion: "17",
@@ -507,7 +507,7 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
       Buffer.from("this is not an encrypted WAL segment"),
     );
     const ctx = containerContext(worker, {
-      baseUrl: "https://orbit.test",
+      baseUrl: "https://dokkr.test",
       bootstrapToken: null,
       mode: "test-restore",
       pgVersion: "17",

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the on-server agent that /api/agent/binary serves (AGENT_BINARY_PATH, default agent/dist/orbit-agent).
+# Builds the on-server agent that /api/agent/binary serves (AGENT_BINARY_PATH, default agent/dist/dokkr-agent).
 # New servers check the binary's sha256 during bootstrap, so the file changes only when the agent's code does.
 # The flags repeat package.json "agent:build". Keep them in sync.
 set -euo pipefail
@@ -7,8 +7,8 @@ cd "$(dirname "$0")/.."
 # BUN may name another bun, e.g. BUN="bun x bun@1.4.4" on a box with an older bun.
 read -ra bun <<<"${BUN:-bun}"
 
-out=agent/dist/orbit-agent
-stamp=agent/dist/orbit-agent.inputs
+out=agent/dist/dokkr-agent
+stamp=agent/dist/dokkr-agent.inputs
 mkdir -p agent/dist
 work="$(mktemp -d agent/dist/.build-XXXXXX)"
 trap 'rm -rf "$work"' EXIT
@@ -21,9 +21,9 @@ if [ -f "$out" ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$inputs" ]; then
   exit 0
 fi
 
-"${bun[@]}" build agent/src/main.ts --compile --target=bun-linux-x64 --outfile "$work/orbit-agent"
-chmod 0755 "$work/orbit-agent"
+"${bun[@]}" build agent/src/main.ts --compile --target=bun-linux-x64 --outfile "$work/dokkr-agent"
+chmod 0755 "$work/dokkr-agent"
 # Rename on the same filesystem: a download never sees a half-written file.
-mv -f "$work/orbit-agent" "$out"
+mv -f "$work/dokkr-agent" "$out"
 echo "$inputs" >"$stamp"
 echo "Agent built: $(sha256sum "$out" | cut -c1-16)…"
