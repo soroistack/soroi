@@ -1,0 +1,1 @@
+ALTER TABLE "app_server" DROP COLUMN "renamed_at";

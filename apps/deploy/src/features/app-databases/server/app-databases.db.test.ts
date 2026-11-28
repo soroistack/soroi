@@ -481,7 +481,7 @@ describe.skipIf(!databaseUrl)(
         cipherPass,
       ]);
 
-      // Agents before the rename migration get nothing; a migrated agent gets both, opened.
+      // Agents on an older host protocol get nothing; a current agent gets both, opened.
       expect(await claim(agentToken, 1)).toEqual([]);
       expect(await claim(agentToken, 5)).toEqual([]);
       const claimed = await claim(agentToken, 6);
@@ -1310,7 +1310,7 @@ describe.skipIf(!databaseUrl)(
           config.s3.secretKey,
         ]);
 
-        // An agent before the rename migration gets nothing, so it waits.
+        // An agent on an older host protocol gets nothing, so it waits.
         expect(
           (await claim(agentToken, 5)).map((envelope) => envelope.command.type),
         ).not.toContain("uploadPostgresDumps");

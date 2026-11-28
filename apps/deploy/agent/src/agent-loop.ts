@@ -37,8 +37,6 @@ export interface AgentLoopDeps {
   collect: (() => Promise<AgentMetrics>) | null;
   // Host agents only. Sent as `hostMetrics`.
   collectHost?: () => Promise<HostMetrics>;
-  // Host agents only. Lower than HOST_PROTOCOL_VERSION while a host migration is unfinished.
-  hostProtocol?: () => number;
   execute: (command: AnyCommand) => Promise<CommandOutput | HostCommandOutput>;
   // Commands in different lanes run side by side. Each lane runs one command at a time.
   laneOf?: (command: AnyCommand) => string;
@@ -193,7 +191,7 @@ export async function pollOnce(
     ...(deps.collectHost
       ? {
           hostMetrics: done ? await deps.collectHost().catch(() => null) : null,
-          hostProtocol: deps.hostProtocol?.() ?? HOST_PROTOCOL_VERSION,
+          hostProtocol: HOST_PROTOCOL_VERSION,
         }
       : {}),
     running: state.queue.running(),

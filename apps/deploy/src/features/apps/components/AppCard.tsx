@@ -3,10 +3,7 @@ import type { AppSummary } from "~/features/apps/server/service";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Gauge, Server } from "lucide-react";
 import { motion } from "motion/react";
-import {
-  appStateView,
-  liveUrls,
-} from "~/features/apps/components/app-status";
+import { appStateView, liveUrls } from "~/features/apps/components/app-status";
 import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { UsageBars } from "~/features/apps/components/UsageBars";

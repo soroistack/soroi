@@ -4,9 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Database, Plus, Truck } from "lucide-react";
 import { formatMb } from "~/features/app-databases/app-databases";
 import { adviceView } from "~/features/apps/components/advice-view";
-import {
-  appStateView,
-} from "~/features/apps/components/app-status";
+import { appStateView } from "~/features/apps/components/app-status";
 import { UsageBars } from "~/features/apps/components/UsageBars";
 import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";

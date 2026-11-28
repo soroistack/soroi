@@ -19,8 +19,6 @@ const hostStateSchema = z.object({
   apps: z.record(z.string(), liveAppSchema),
   // Start command overrides by image tag, so a rollback starts the image the same way.
   startCommands: z.record(z.string(), z.string()).default({}),
-  // One-time host migrations that finished, e.g. "rename-to-dokkr".
-  migrations: z.array(z.string()).optional(),
 });
 
 export type HostState = z.infer<typeof hostStateSchema>;

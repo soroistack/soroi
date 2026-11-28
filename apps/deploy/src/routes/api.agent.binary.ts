@@ -1,7 +1,6 @@
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import { createFileRoute } from "@tanstack/react-router";
-import { OLD_AGENT_SHA256_HEADER } from "~/features/apps/server/rename-migration";
 import { clientIp } from "~/features/databases/server/agent-api";
 import { agentBinaryFromEnv } from "~/features/databases/server/agent-binary";
 import { createRateLimiter } from "~/features/databases/server/agent-rate-limit";
@@ -31,7 +30,6 @@ export const Route = createFileRoute("/api/agent/binary")({
             "content-type": "application/octet-stream",
             "content-length": String(binary.size),
             "x-dokkr-agent-sha256": binary.sha256,
-            [OLD_AGENT_SHA256_HEADER]: binary.sha256,
             "cache-control": "no-store",
           },
         });

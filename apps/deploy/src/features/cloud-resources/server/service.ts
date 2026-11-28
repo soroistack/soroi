@@ -24,10 +24,6 @@ import { systemEgressRules } from "~/features/cloud-resources/egress-rules";
 import { diffMirror } from "~/features/cloud-resources/server/mirror-diff";
 import { defaultCloudDeps } from "~/features/cloud-resources/server/project-providers";
 import {
-  renameOldLabels,
-  renameOldSystemFirewall,
-} from "~/features/cloud-resources/server/rename-labels";
-import {
   describeResource,
   listResourcesOfKind,
 } from "~/features/cloud-resources/server/resource-fields";
@@ -415,13 +411,6 @@ export async function ensureSystemFirewall(
   projectId: string,
   deps: CloudDeps = defaultCloudDeps,
 ): Promise<{ firewallId: number; resourceId: string }> {
-  await renameOldSystemFirewall(
-    db,
-    projectId,
-    () => deps.providers(db, projectId, "interactive"),
-    SYSTEM_EGRESS_FIREWALL_NAME,
-    SYSTEM_EGRESS_LABELS,
-  );
   const [existing] = await db
     .select({ id: CloudResource.id, hetznerId: CloudResource.hetznerId })
     .from(CloudResource)
@@ -508,12 +497,6 @@ export async function syncProjectMirror(
         fields: describeResource(kind, data),
         data,
       }));
-      await renameOldLabels(
-        kind,
-        fetched,
-        providers,
-        SYSTEM_EGRESS_FIREWALL_NAME,
-      );
     } catch (error) {
       console.error(
         `Mirror sync could not list ${kind} in project ${input.projectId}`,

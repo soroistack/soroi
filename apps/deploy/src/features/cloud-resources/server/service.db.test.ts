@@ -216,61 +216,6 @@ describe.skipIf(!databaseUrl)("cloud resources (database)", () => {
     );
   });
 
-  it("renames the egress firewall and orbit labels from before the rename", async () => {
-    const { db, service, CloudResource, drizzle } = modules;
-    const fake = fakes.get(projectId);
-    if (!fake) throw new Error("No fake.");
-    const created = await service.ensureSystemFirewall(db, projectId, deps);
-    const raw = fake.state.firewalls.find(
-      (item) => item.id === created.firewallId,
-    );
-    if (!raw) throw new Error("No firewall.");
-    raw.name = "orbit-system-egress";
-    raw.labels = { "orbit.system": "egress", "orbit.managed": "true" };
-    await db
-      .update(CloudResource)
-      .set({ hetznerName: "orbit-system-egress" })
-      .where(drizzle.eq(CloudResource.id, created.resourceId));
-
-    // A server created before the first sync must not get a second firewall.
-    const again = await service.ensureSystemFirewall(db, projectId, deps);
-    expect(again).toEqual(created);
-    expect(raw.name).toBe(service.SYSTEM_EGRESS_FIREWALL_NAME);
-    expect(fake.state.firewalls).toHaveLength(1);
-
-    raw.labels = {
-      "orbit.system": "egress",
-      "orbit.managed": "true",
-      team: "ops",
-    };
-    await db
-      .update(CloudResource)
-      .set({ syncedAt: new Date(Date.now() - 60_000) })
-      .where(drizzle.eq(CloudResource.id, created.resourceId));
-    await service.syncProjectMirror(
-      db,
-      { projectId, placedWorkspaceIds: new Set(), kinds: ["firewall"] },
-      deps,
-    );
-    expect(raw.labels).toEqual({
-      "dokkr.system": "egress",
-      "dokkr.managed": "true",
-      team: "ops",
-    });
-    const [row] = await db
-      .select({
-        hetznerName: CloudResource.hetznerName,
-        data: CloudResource.data,
-      })
-      .from(CloudResource)
-      .where(drizzle.eq(CloudResource.id, created.resourceId));
-    if (!row) throw new Error("No row.");
-    expect(row.hetznerName).toBe(service.SYSTEM_EGRESS_FIREWALL_NAME);
-    expect((row.data as { labels: Record<string, string> }).labels).toEqual(
-      raw.labels,
-    );
-  });
-
   it("finds the system firewall again after a lost write", async () => {
     const { db, service, CloudResource, drizzle } = modules;
     const before = await service.ensureSystemFirewall(db, projectId, deps);

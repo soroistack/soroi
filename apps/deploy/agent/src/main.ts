@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { BUILDS_DIR, ENV_FILES_DIR } from "~/features/apps/engine/host-runtime";
-import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 // Entry point of the compiled agent: `dokkr-agent run`.
 import {
   agentConfigSchema,
@@ -23,9 +22,8 @@ import {
 import { createHostContext } from "./host/host-context";
 import { ensureHostPatching } from "./host/host-patching";
 import { sshAskpassAnswer } from "./host/postgres/repo-login";
-import { migrateHostDocker, migrateHostFiles } from "./host/rename-migration";
 import { createMetricsCollector } from "./metrics";
-import { followProcess, runProcess } from "./run-process";
+import { followProcess } from "./run-process";
 import { fileSha256, selfUpdate } from "./self-update";
 import { AGENT_VERSION } from "./version";
 
@@ -54,17 +52,6 @@ async function runHost(raw: unknown) {
     log: hostCtx.log,
   });
   const host = createHostAgent(hostCtx, logs);
-  // Until the rename migration finishes, the agent reports the protocol before it, and Dokkr
-  // sends no commands that expect the new names. It tries again at the next start, never in a
-  // loop, because a failed Postgres move stops the database each time.
-  const migrated = await migrateHostDocker(host.runtime).catch(
-    (error: unknown) => {
-      hostCtx.log(
-        `The rename migration stopped: ${error instanceof Error ? error.message : "error"}`,
-      );
-      return false;
-    },
-  );
   await host.reloadCaddy().catch((error: unknown) => {
     hostCtx.log(
       `Could not load Caddy at start: ${error instanceof Error ? error.message : "error"}`,
@@ -89,8 +76,6 @@ async function runHost(raw: unknown) {
     binarySha256: await fileSha256(process.execPath),
     collect: null,
     collectHost: () => host.collect(),
-    hostProtocol: () =>
-      migrated ? HOST_PROTOCOL_VERSION : HOST_PROTOCOL_VERSION - 1,
     execute: (command) => {
       if (!isHostCommand(command)) {
         throw new Error(`Command ${command.type} is not allowed in host mode.`);
@@ -129,16 +114,6 @@ async function main() {
     console.error("Usage: dokkr-agent run | version");
     process.exit(2);
   }
-  const files = await migrateHostFiles(
-    {
-      run: runProcess,
-      files: nodeFiles,
-      log: (message) => console.log(`[dokkr-agent] ${message}`),
-    },
-    process.execPath,
-  );
-  // The new unit took over. systemd stops this process in a moment.
-  if (files === "handed-over") await new Promise(() => undefined);
   const raw = JSON.parse(await readFile(AGENT_CONFIG_PATH, "utf8")) as unknown;
   if ((raw as { mode?: unknown } | null)?.mode === "host") {
     await runHost(raw);

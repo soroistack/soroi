@@ -161,9 +161,9 @@ describe("status wording", () => {
     expect(
       appStateView({ ...live, domains: [{ status: "pending_dns" }] }),
     ).toEqual({ dot: "error", label: "Offline" });
-    expect(appStateView({ ...live, domains: [{ status: "error" }] }).label).toBe(
-      "Offline",
-    );
+    expect(
+      appStateView({ ...live, domains: [{ status: "error" }] }).label,
+    ).toBe("Offline");
     expect(
       appStateView({
         ...live,

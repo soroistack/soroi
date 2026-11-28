@@ -196,10 +196,6 @@ describe("deployApp from git", () => {
       "docker ps --all --filter label=dokkr.app=web --format {{.Names}}",
       `docker rm --force ${OLD}`,
       "docker rm --force web-stale000",
-      // The test host still has the pre-rename network, with nothing left on it.
-      "docker network inspect orbit --format {{.Name}}",
-      "docker network inspect orbit --format {{range .Containers}}{{.Name}}\n{{end}}",
-      "docker network rm orbit",
     ]);
     expect(host.healthUrls[0]).toBe("http://172.18.0.7:3000/health");
     expect(state(host.files).apps.web).toEqual({

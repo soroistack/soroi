@@ -208,7 +208,7 @@ echo "done setup $(date -u +%FT%TZ)" > ${SETUP_STATE_PATH}
 `;
 }
 
-export interface UserDataFile {
+interface UserDataFile {
   path: string;
   permissions: string;
   content: string;
@@ -240,8 +240,7 @@ function checkInput(input: HostCloudInitInput) {
   return { sshKeys };
 }
 
-// The fixed system files of an app server. Servers set up before a rename get them again from the agent.
-export function hostSystemFiles(): UserDataFile[] {
+function hostSystemFiles(): UserDataFile[] {
   return [
     {
       path: "/etc/ssh/sshd_config.d/10-dokkr.conf",

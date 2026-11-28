@@ -56,12 +56,12 @@ function shortHash(text: string) {
   return createHash("sha256").update(text).digest("hex").slice(0, 16);
 }
 
-export function recipeHash(version: string) {
+function recipeHash(version: string) {
   return shortHash(imageRecipe(version));
 }
 
 // The run arguments with their spec label. The container is recreated when the spec changes.
-export function specifiedRunArgs(input: {
+function specifiedRunArgs(input: {
   version: string;
   image: string;
   memoryMb: number;

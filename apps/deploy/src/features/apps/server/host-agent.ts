@@ -10,7 +10,7 @@ import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { HOST_COMMAND_TYPES } from "~/features/apps/apps";
 import {
   deploymentLogRequestSchema,
-  RENAMED_HOST_PROTOCOL,
+  HOST_PROTOCOL_VERSION,
 } from "~/features/apps/host-protocol";
 import { statusForLogStream } from "~/features/apps/server/deployment-state";
 import {
@@ -174,11 +174,10 @@ export function hasPendingHostCommands(db: DbOrTx, appServerId: string) {
   return hasPendingCommands(db, { appServerId });
 }
 
-// One unknown command fails an old agent's whole poll, and a host with the names from before
-// the rename would miss its containers. Dokkr keeps every command queued until the agent
-// updated and finished its migration.
+// One unknown command fails an old agent's whole poll. Dokkr keeps every command queued until
+// the agent updated itself to this Dokkr's host protocol.
 export function heldBackTypes(hostProtocol: number | undefined) {
-  return (hostProtocol ?? 1) < RENAMED_HOST_PROTOCOL
+  return (hostProtocol ?? 1) < HOST_PROTOCOL_VERSION
     ? [...HOST_COMMAND_TYPES]
     : [];
 }

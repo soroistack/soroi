@@ -61,7 +61,11 @@ export interface AppStateInput {
 // A finished deploy does not mean visitors reach the app: DNS can point elsewhere or the app can crash.
 export function isAppOffline(app: AppStateInput) {
   if (app.status !== "live") return false;
-  if (app.live && app.live.state !== "running" && app.live.state !== "starting") {
+  if (
+    app.live &&
+    app.live.state !== "running" &&
+    app.live.state !== "starting"
+  ) {
     return true;
   }
   return (

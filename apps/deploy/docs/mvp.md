@@ -23,10 +23,6 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no assistan
 - Dokkr runs on its own app server, outside Docker, behind the agent's Caddy (section 1).
 - Apps move from the old pm2 box to the app server one at a time. When the old box runs nothing, delete it.
 
-Servers that ran an agent from before the rename to Dokkr migrate themselves once after the agent updates
-(`agent/src/host/rename-migration.ts`). Each app is down for a few seconds while its data volume is copied,
-and the shared Postgres for a few seconds while its data folder moves.
-
 Moving to `dokkr.dev` later (not bought yet): buy it, add its A record, then change `BASE_URL`, add it to
 `/etc/dokkr/local-sites.json` (1.5), and update the four GitHub App URLs. App servers keep the address they were
 set up with (`/etc/dokkr/agent.json`), so keep `dokkr.kaarel.dev` in that file as well.

@@ -48,9 +48,6 @@ export const AppServer = pgTable(
     agentVersion: t.text(),
     // HOST_PROTOCOL_VERSION the agent reported last. Null before its first heartbeat.
     hostProtocol: t.integer(),
-    // When Dokkr finished this server's move to the names after the rename. Servers set up
-    // after the rename start with it set. Null on older servers until their agent migrated.
-    renamedAt: t.timestamp({ withTimezone: true }).defaultNow(),
     agentSha256: t.text(),
     setupState: t.text(),
     lastHeartbeatAt: t.timestamp({ withTimezone: true }),

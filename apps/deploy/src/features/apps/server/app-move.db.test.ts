@@ -510,7 +510,9 @@ describe.skipIf(!databaseUrl)(
         `from server "${source.server.name}" (${source.server.data.ipv4}) to server "${target.server.name}" (${target.server.data.ipv4})`,
       );
       expect(effects).toMatch(/It is down for a few minutes, until it runs on/);
-      expect(effects).toMatch(/Copy database "shop" and the folder \/app\/data/);
+      expect(effects).toMatch(
+        /Copy database "shop" and the folder \/app\/data/,
+      );
       expect(effects).toMatch(/new password in DATABASE_URL/);
       expect(effects).toContain(
         `${domain} uses your own DNS: point its A record at ${target.server.data.ipv4}`,

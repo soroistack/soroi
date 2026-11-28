@@ -184,7 +184,7 @@ describe("shared Postgres host commands", () => {
     expect(hostCommandSchema.safeParse(withS3).success).toBe(false);
   });
 
-  it("holds every command back until the agent finished the rename migration", () => {
+  it("holds every command back from agents on an older host protocol", () => {
     expect(new Set(heldBackTypes(undefined))).toEqual(
       new Set(HOST_COMMAND_TYPES),
     );

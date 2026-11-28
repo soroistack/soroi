@@ -7,10 +7,8 @@ import { z } from "zod/v4";
 // 2 adds the shared Postgres commands (POSTGRES_HOST_COMMANDS) and the optional `postgres` metrics block.
 // 3 changes ensurePostgres: backups go to an SFTP repository (a Storage Box sub-account), not S3.
 // 4 adds uploadPostgresDumps. 5 adds removePostgres and the app move commands.
-// 6: the host uses the names after the rename to Dokkr. An agent that has not finished that
-// migration reports 5.
+// 6: Dokkr sends commands only to agents that report the current version.
 export const HOST_PROTOCOL_VERSION = 6;
-export const RENAMED_HOST_PROTOCOL = 6;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
