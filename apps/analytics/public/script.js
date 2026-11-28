@@ -1,0 +1,3 @@
+(function(){var s=document.currentScript;if(!s)return;var site=s.getAttribute("data-site"),api=s.getAttribute("data-api")||new URL(s.src).origin+"/api/event",last,first=1;
+function pv(){if(last===location.pathname)return;last=location.pathname;if(navigator.webdriver||(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&!s.hasAttribute("data-local")))return;var b=JSON.stringify({s:site,n:"pageview",u:location.href,r:first?document.referrer||null:null,e:!!first});first=0;if(!(navigator.sendBeacon&&navigator.sendBeacon(api,b)))fetch(api,{method:"POST",body:b,keepalive:true}).catch(function(){})}
+var push=history.pushState;history.pushState=function(){push.apply(this,arguments);pv()};addEventListener("popstate",pv);pv()})();

@@ -1,0 +1,95 @@
+/// <reference types="vite/client" />
+import type { QueryClient } from "@tanstack/react-query";
+import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
+import type { ReactNode } from "react";
+import type { Viewer } from "~/features/accounts/accounts";
+import type { AppRouter } from "~/platform/root-router";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  Scripts,
+} from "@tanstack/react-router";
+import { getShell } from "~/features/accounts/session";
+import { ErrorPage } from "~/features/shell/components/ErrorPage";
+import { TopBar } from "~/features/shell/components/TopBar";
+import { NowContext } from "~/ui/now-context";
+
+import appCss from "~/styles.css?url";
+
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+  trpc: TRPCOptionsProxy<AppRouter>;
+  viewer: Viewer | null;
+  baseUrl: string;
+}>()({
+  beforeLoad: () => getShell(),
+  loader: () => ({ renderedAt: Date.now() }),
+  head: () => ({
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "Glance" },
+      {
+        name: "description",
+        content:
+          "All your apps in one simple view. Cookieless analytics with no consent banner.",
+      },
+    ],
+  }),
+  errorComponent: ({ error }) => (
+    <RootDocument>
+      <main className="px-4 sm:px-8">
+        <ErrorPage
+          status={500}
+          message={error instanceof Error ? error.message : "Something broke"}
+        />
+      </main>
+    </RootDocument>
+  ),
+  component: RootComponent,
+});
+
+function RootComponent() {
+  const { viewer } = Route.useRouteContext();
+  const { renderedAt } = Route.useLoaderData();
+  return (
+    <RootDocument>
+      <NowContext value={renderedAt}>
+        <div className="flex min-h-dvh flex-col">
+          <a
+            href="#main"
+            className="rounded-control bg-accent text-accent-ink fixed top-2 left-2 z-50 -translate-y-16 px-3 py-2 text-sm transition-transform focus:translate-y-0"
+          >
+            Skip to content
+          </a>
+          <TopBar viewer={viewer} />
+          <main
+            id="main"
+            className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8 sm:py-8"
+          >
+            <Outlet />
+          </main>
+        </div>
+      </NowContext>
+    </RootDocument>
+  );
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
