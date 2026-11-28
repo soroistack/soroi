@@ -2,6 +2,7 @@ import type { DeploymentTrigger, GitProvider } from "~/features/apps/apps";
 import { shortSha } from "~/features/apps/apps";
 import { commitUrl, firstLine } from "~/features/apps/components/app-status";
 import { DeployTriggerIcon } from "~/features/apps/components/DeployTriggerIcon";
+import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
 
 interface DeployCommitProps {
@@ -11,6 +12,7 @@ interface DeployCommitProps {
     commitMessage: string | null;
     commitAuthor: string | null;
     sourceImage: string | null;
+    rollbackOfNumber?: number | null;
   };
   provider: GitProvider | null;
   repo: string | null;
@@ -30,15 +32,21 @@ export function DeployCommit({
   const sha = shortSha(deployment.commitSha);
   const href = commitUrl(provider, repo, deployment.commitSha);
   const title =
-    firstLine(deployment.commitMessage) ||
-    (deployment.trigger === "rollback"
-      ? "Rolled back"
-      : (deployment.sourceImage ?? "Deploy"));
+    firstLine(deployment.commitMessage) || (deployment.sourceImage ?? "Deploy");
   return (
     <div className={cn("flex min-w-0 items-start gap-2", className)}>
       <DeployTriggerIcon trigger={deployment.trigger} className="mt-0.5" />
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-fg truncate text-sm">{title}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="text-fg truncate text-sm">{title}</span>
+          {deployment.trigger === "rollback" ? (
+            <Badge tone="flare" className="h-5 shrink-0 px-1.5">
+              {deployment.rollbackOfNumber
+                ? `Rollback to #${deployment.rollbackOfNumber}`
+                : "Rollback"}
+            </Badge>
+          ) : null}
+        </span>
         <span className="text-fg-subtle flex flex-wrap items-center gap-x-2 text-xs">
           {sha ? (
             href ? (

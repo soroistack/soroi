@@ -19,6 +19,7 @@ import {
   isNull,
   lt,
   or,
+  sql,
 } from "drizzle-orm";
 import { z } from "zod/v4";
 import {
@@ -254,6 +255,12 @@ function liveOf(metrics: HostMetrics | null | undefined, slug: string) {
     : null;
 }
 
+// The number of the deploy that a rollback runs again, so lists can show "Rollback to #12".
+// Qualified by hand: Drizzle leaves columns unqualified in single-table selects.
+export const rollbackOfNumber = sql<
+  number | null
+>`(select rollback_target.number from ${Deployment} rollback_target where rollback_target.id = "deployment"."rollback_of_id")`;
+
 const deploymentSummary = {
   id: Deployment.id,
   appId: Deployment.appId,
@@ -267,6 +274,7 @@ const deploymentSummary = {
   image: Deployment.image,
   sourceImage: Deployment.sourceImage,
   rollbackOfId: Deployment.rollbackOfId,
+  rollbackOfNumber,
   error: Deployment.error,
   logTruncated: Deployment.logTruncated,
   createdAt: Deployment.createdAt,
@@ -275,8 +283,11 @@ const deploymentSummary = {
 };
 
 type DeploymentSummaryRow = {
-  [K in keyof typeof deploymentSummary]: (typeof Deployment.$inferSelect)[K];
-};
+  [K in Exclude<
+    keyof typeof deploymentSummary,
+    "rollbackOfNumber"
+  >]: (typeof Deployment.$inferSelect)[K];
+} & { rollbackOfNumber: number | null };
 
 function withDuration(row: DeploymentSummaryRow) {
   return {

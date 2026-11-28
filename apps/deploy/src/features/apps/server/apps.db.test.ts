@@ -654,6 +654,21 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       type: "rollbackApp",
       image: `dokkr/web:${firstId}`,
     });
+
+    const { listDeployments } = await import("~/features/apps/server/service");
+    const { listRecentDeployments } =
+      await import("~/features/apps/server/stack-overview");
+    const page = await listDeployments(db, member.workspace.id, {
+      appId,
+      limit: 10,
+    });
+    expect(page.items[0]).toMatchObject({
+      trigger: "rollback",
+      rollbackOfNumber: 1,
+    });
+    expect(page.items.at(-1)).toMatchObject({ rollbackOfNumber: null });
+    const [newest] = await listRecentDeployments(db, member.workspace.id);
+    expect(newest).toMatchObject({ trigger: "rollback", rollbackOfNumber: 1 });
   });
 
   it("checks the GitLab hook token per app and deploys only its branch", async () => {

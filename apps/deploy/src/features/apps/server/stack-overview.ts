@@ -3,7 +3,7 @@ import type { Clock } from "~/providers/hetzner/clock";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { listSharedPostgresByServer } from "~/features/app-databases/server/service";
 import { AppServer, App, Deployment } from "~/features/apps/server/schema";
-import { listApps } from "~/features/apps/server/service";
+import { listApps, rollbackOfNumber } from "~/features/apps/server/service";
 import {
   listResources,
   withoutManaged,
@@ -36,6 +36,7 @@ export async function listRecentDeployments(
       commitMessage: Deployment.commitMessage,
       commitAuthor: Deployment.commitAuthor,
       sourceImage: Deployment.sourceImage,
+      rollbackOfNumber,
       createdAt: Deployment.createdAt,
       startedAt: Deployment.startedAt,
       finishedAt: Deployment.finishedAt,
