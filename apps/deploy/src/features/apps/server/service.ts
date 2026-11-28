@@ -283,10 +283,9 @@ const deploymentSummary = {
 };
 
 type DeploymentSummaryRow = {
-  [K in Exclude<
-    keyof typeof deploymentSummary,
-    "rollbackOfNumber"
-  >]: (typeof Deployment.$inferSelect)[K];
+  [
+    K in Exclude<keyof typeof deploymentSummary, "rollbackOfNumber">
+  ]: (typeof Deployment.$inferSelect)[K];
 } & { rollbackOfNumber: number | null };
 
 function withDuration(row: DeploymentSummaryRow) {
