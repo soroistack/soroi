@@ -1,0 +1,51 @@
+import type { CreateOptionsData } from "~/features/servers/server-outputs";
+import { OptionTile } from "~/features/servers/components/OptionTile";
+
+interface LocationPickerProps {
+  locations: CreateOptionsData["locations"];
+  value: string;
+  onChange: (code: string) => void;
+}
+
+export function LocationPicker({
+  locations,
+  value,
+  onChange,
+}: LocationPickerProps) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Location"
+      className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
+    >
+      {locations.map((location) => {
+        const empty = location.availableTypes === 0;
+        return (
+          <OptionTile
+            key={location.code}
+            selected={location.code === value}
+            disabled={empty}
+            disabledReason="No server types are available here right now."
+            onSelect={() => onChange(location.code)}
+            className="flex-row items-center gap-3"
+          >
+            <span className="rounded-chip border-line text-ion grid h-9 w-12 shrink-0 place-items-center border font-mono text-sm">
+              {location.code}
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-fg truncate text-sm">
+                {location.city}
+                <span className="text-fg-subtle">, {location.country}</span>
+              </span>
+              <span className="text-fg-subtle truncate font-mono text-xs">
+                {empty
+                  ? "sold out"
+                  : `${location.availableTypes} types · ${location.networkZone}`}
+              </span>
+            </span>
+          </OptionTile>
+        );
+      })}
+    </div>
+  );
+}

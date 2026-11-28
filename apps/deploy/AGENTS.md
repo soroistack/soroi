@@ -1,0 +1,324 @@
+# AGENTS.md
+
+Instructions for AI coding agents in this repository. Read the code to learn how things work. This file holds only decisions and rules that the code does not show.
+
+## Before you finish a task
+
+1. Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
+2. Add or update tests for every service, provider and safety rule you change.
+3. Update every hand-made copy of what you changed (see "Keep in sync").
+
+Never run `pnpm build` during normal work. Commits are allowed in this project: commit each finished step as a small, focused commit. Do not push.
+
+## Product
+
+- **This branch is Dokkr, the single-owner MVP, at dokkr.kaarel.dev for testing (dokkr.dev later)** (`docs/mvp.md`). It runs on one of its own app servers, outside Docker, behind the agent's Caddy (`/etc/dokkr/local-sites.json`, `agent/src/host/local-sites.ts`). One owner, their own Hetzner token, no billing, sign-up or assistant in the UI. MCP is on: `/mcp`, OAuth consent at `/oauth/consent`, the Agents page and Approvals. The bullets below describe the hosted product Dokkr was built as; its server code is still here.
+- Every app database gets a locked copy each night (`features/offsite-backups`): encrypted `pg_dump`s in an Object Lock (COMPLIANCE) bucket, uploaded through presigned URLs so app servers never hold the storage key. `planSharedDatabase` refuses a database while `OFFSITE_*` is not set. Never add a path that creates a database without it.
+- Dokkr is mission control for cloud infrastructure on Hetzner, at dokkr.kaarel.dev. It is also a remote MCP server.
+- **Dokkr-hosted only.** Users never give Dokkr a Hetzner token. All resources live in Dokkr's own Hetzner projects (the project pool). Dokkr charges the user's card at the Hetzner price plus a markup.
+- The tenant is a **workspace**. A user gets a personal workspace at sign-up. (`account` is better-auth's table for login methods. It is not the tenant.)
+- The superadmin runs the platform: the project pool, workspaces, quotas and abuse. It is one person, `SUPERADMIN_EMAIL` (`kaareloun@gmail.com`) in `features/accounts/server/superadmin.ts`, a constant on purpose: no env variable or UI adds another. `OPERATOR_EMAILS` only lists who gets operator alert emails; it gives no access.
+- Never mention Hetzner in user-facing text: UI, plans, errors, emails, landing page. People pick locations and server sizes; the provider behind them stays unnamed. Code names, the owner setup CLI and ops docs may say Hetzner.
+- English only. Write strings in the JSX. There is no `t()`.
+
+## Code structure
+
+Code is grouped by feature. Find a thing by its feature name.
+
+```
+src/
+  routes/          thin route files: path, loader, compose feature components
+  features/<name>/
+    components/    UI, one component per .tsx file
+    server/        router.ts (tRPC), service.ts (use cases), schema.ts (Drizzle), other server-only files
+    <name>.ts      shared constants, zod schemas and types for UI and server
+    *.test.ts      tests next to the code
+  providers/       integrations with outside APIs (hetzner/, later cloudflare/ …). Server-only.
+  ui/              design system primitives
+  platform/        app-wide wiring: env, db, trpc, root router, encryption, background jobs
+```
+
+- Do not create `lib/`, `utils`, `helpers`, `common` or `misc` files or folders. Name each file for the one thing it holds.
+- A feature owns its UI, router, service, tables and tests.
+- A feature calls another feature only through that feature's `server/service.ts`. The exception: a Drizzle schema may import another feature's table for a foreign key.
+- `features/*/server/**` and `providers/**` are server-only. lint stops UI code from importing them. `import type` is allowed.
+- `platform/root-router.ts` only merges feature routers. `platform/schema.ts` only collects feature tables. `platform/jobs.ts` only lists background jobs.
+- Feature services depend on provider capability interfaces (`providers/hetzner/capabilities.ts`). Hetzner response shapes never leave `providers/hetzner`.
+- Route guards are `createServerFn` files outside `server/` (for example `features/accounts/session-guards.ts`, `features/admin/operator-guard.ts`), because route files import them. Call them from `beforeLoad`.
+- File names: components are PascalCase `.tsx`. Everything else is kebab-case `.ts`.
+
+## Code style
+
+- Plain functions, objects and closures. **No classes. No decorators.** No DI containers, no inheritance. lint enforces the first two (`tooling/oxlint-plugin-dokkr.js`).
+- Create library classes (`Error`, `TRPCError`, `Resend`) only where the library needs them.
+- Expected failures return a discriminated union (`{ ok: false, reason }`). Unexpected failures throw an `Error` with a `cause`.
+- No non-null assertions (`!`). Narrow the value or throw.
+- Infer types from existing values. Do not restate a shape.
+- Use `createIsomorphicFn` instead of `typeof window` checks.
+- Read env only through `~/platform/env`. Never read `process.env` elsewhere.
+- Store money in cents (integers). Prices come from Hetzner `/pricing` at run time. Never hardcode a Hetzner price.
+- Comments: only where a reviewer would ask "why". Write them in short, plain sentences.
+
+## Data flow
+
+- Subscriptions get the workspace from tRPC `connectionParams.workspaceId`, because EventSource cannot send headers. Queries and mutations use the `x-dokkr-workspace` header. `setRequestWorkspace()` sets both.
+
+- tRPC v11 inside TanStack Start. A route `loader` calls `ensureQueryData`. The component reads with `useSuspenseQuery`.
+- Everything on screen at first paint comes from a loader and renders on the server: the shell's data (`_app` loader: `workspaces.me`, `operations.listPending`), the open tab (`loaderDeps` on `tab`), a search in the URL (`?q=`). Subscriptions only update data after that.
+- Data for dialogs, pickers and the command palette: prefetch it in the page loader when it is cheap. Otherwise spread `prefetchOnIntent(...)` (`platform/prefetch-on-intent.ts`) on the trigger, so the dialog opens filled.
+- `useQuery` is for data the person types (domain search, repo lists), for Hetzner data that may fail (prices, options: the loader prefetches with `.catch`, the component shows a notice) and for dialog data prefetched on intent. Every `useQuery(` call needs a `// client-query: <reason>` comment right above it. Lint enforces it (`dokkr/explained-hooks`).
+- `useEffect` and `useLayoutEffect` are a last resort: window or browser APIs with no React event (⌘K, IntersectionObserver), timers, imperative widgets (motion values, Stripe Elements). Use derived state, event handlers, subscription `onData`, keys, CSS or `useSyncExternalStore` first. Every call needs a `// effect: <reason>` comment right above it. Lint enforces it.
+- The first paint must be final: no JS measuring for layout (use SVG `viewBox`, percentages, container queries), no layout shift after hydration. Server and hydration render the same text: relative times use `useNow` (the `_app` loader's `renderedAt`), dates format with `timeZone: "UTC"`, browser-only values come from `useSyncExternalStore` with a server snapshot.
+- No loading placeholders for page data. Shimmer is allowed only for client-only live data (metrics streams, action progress).
+- Procedures: `publicProcedure` → `protectedProcedure` → `workspaceProcedure` (tenant reads) or `operatorCan("<resource>.<ability>")` (operator console, `features/admin/server/operator-procedure.ts`). Every tenant query filters by `ctx.workspace.id`.
+- Tenant mutations use `activeWorkspaceProcedure` (`features/workspaces/server/active-workspace-procedure.ts`). A suspended workspace can read but not change anything.
+- App pages use `requireUser` in `beforeLoad`. Operator pages use `requireOperatorPage`, which returns 404 to everyone else. The client gets only the boolean `can` map, never a role.
+- Superadmin access (`superadminAccess`, `operatorAccessOf`): the owner email, verified, in a session with `loginMethod = "google"` and `loginEmail` = the owner. better-auth's session create hook (`auth.ts`, `login-method.ts`) sets both fields from the endpoint path (`/callback/:id`) and the verified email in the Google ID token it just stored; they are `input: false`, so no client sets them. Do not use the `lastLoginMethod` plugin for this: it stores the method per user and in a cookie the browser can change.
+- Everyone else gets 404 on every `/admin*` page and NOT_FOUND from every `operatorCan` procedure, signed in or not. `_app` lets signed-out visitors reach `/admin*` only to show that 404. `/admin/sign-in` (Google only, no shell, linked from nowhere) is the one public admin page.
+- Dev bypass: with empty Google keys and `APP_ENV=development`, the owner gets in after any sign-in and the panel shows a banner. Production requires the Google keys.
+- Platform-wide reads (`getPlatformOverview`, `listPlatformAuditEvents`, `searchAllWorkspaces`, net costs) are for operator procedures only. MCP and the assistant never import admin code (`features/mcp/server/admin-isolation.test.ts`).
+- A resource that belongs to another workspace returns NOT_FOUND, never FORBIDDEN.
+
+## Database
+
+- Drizzle with `casing: "snake_case"`. Tables use `pgTable("name", (t) => ({ … }))`, uuid primary keys with `defaultRandom()`, and `createdAt` with `defaultNow()`.
+- Every timestamp column uses `t.timestamp({ withTimezone: true })`. Database sessions run in UTC (`platform/db.ts`).
+- A feature's tables live in `features/<name>/server/schema.ts`. Add new schema files to `platform/schema.ts`.
+- Every schema change ships with a migration from `pnpm db:generate` in the same commit. Never use `drizzle-kit push`. Never apply SQL by hand.
+- **Parallel agents in worktrees:** do not commit files in `drizzle/`. The merging agent generates one migration after the merge. You may generate migrations locally to test, against your own database.
+- Regenerate `features/accounts/server/auth-schema.ts` with `pnpm auth:generate` after changing better-auth options. Do not edit it by hand.
+
+## Secrets and safety
+
+- Encrypt Hetzner tokens, S3 credentials, database passwords and backup cipher passes with `secrets.encrypt` (`platform/secrets.ts`). Decrypt them only inside `providers/` and database engine code.
+- Hash tokens that only need comparing (MCP tokens, agent tokens) with `hashToken`. Show them once.
+  - The better-auth MCP plugin's OAuth access and refresh tokens are hashed by the adapter wrapper `withHashedOAuthTokens` (`accounts/server/hashed-oauth-tokens.ts`). Look them up with `hashToken(token)`, never the plain value.
+- Store ciphertext only in `text` or `jsonb` columns of a table with a single-column primary key. `pnpm secrets:reencrypt` (`platform/reencrypt-secrets.ts`) finds it there when a key is rotated. Rotation steps: `docs/deploy.md` section 11.
+- Never log, return or put a secret or token into an audit event or error message.
+- Every mutation that changes infrastructure or billing goes through the operations engine (plan → approve → execute). That engine records the audit event.
+  - Define an operation with `defineOperation` in `features/<name>/server/operations.ts` and add it to `features/operations/server/registry.ts`.
+  - Operation input must be JSON-safe (no `Date`) and contain no secrets. It is stored as-is. Generate secrets inside `execute` and store them encrypted in the feature's own table.
+  - Only a person approves or rejects a plan, in the Dokkr UI. Never expose approve or reject to MCP or the assistant.
+- Other changes made by operators or users record an event with `recordEvent` (`features/audit/server/service.ts`). Secret fields are removed by key name (`*token`, `*password`, `*secret`, `*apiKey`, `encrypted*`). Never put a secret under another key name.
+- Only `getProjectToken` reads `hetzner_project.encrypted_token`. Every other query selects explicit columns.
+- Destructive and paid operations need explicit approval. The plan shows exactly what happens and the monthly price.
+- Tests never use a real Hetzner token. Use the fake Hetzner API (`providers/hetzner/fake`) or MSW.
+
+## Cloud resources
+
+- Create every Hetzner resource with `toHetznerName` and `workspaceLabels`, then record it with `recordResource` in the same operation `execute` (`features/cloud-resources/server/service.ts`). Copy the pattern from `features/ssh-keys`.
+- Feature routers get `plan` and `confirm` from `createPlanProcedures(planInput, OPERATIONS)` (`features/operations/server/plan-procedures.ts`). Never copy refusal mapping or unwrap code. The UI uses `usePlannedChange(trpc.<feature>, …)` and `PlanConfirmDialog` from `features/operations/components`. Destructive plans get a red confirm button and list their effects; nobody types a name to confirm. Give every plan a meaningful subject label.
+- Reads go through `getResource` / `listResources`. Never decide ownership from Hetzner labels or names.
+- Every server gets the system egress firewall from `ensureSystemFirewall`. Tenant firewall rules must pass `validateTenantOutboundRules` (no outbound TCP 25 or 465).
+- Live progress uses tRPC subscriptions (`async function*` with `tracked`) and `ActionProgress`. Do not poll with queries.
+- The mirror sync never marks rows gone after a failed list, and skips rows written after its list started.
+- Modules that the operations registry imports must not import env-reading modules (`project-pool` service, `project-clients`, `secrets`, `platform/env`) statically. Load them with a dynamic `import()`, as `cloud-resources/server/project-providers.ts` does. Unit tests import the registry.
+
+- Operations whose Hetzner actions take seconds (volumes, networks, firewalls, IPs) call `finishActions` (track, wait, fail on error), then refresh the mirror rows of every resource the action touched, the server included. Operations whose actions take minutes (snapshots, rebuild) track the action and let the mirror catch up.
+- A tenant operation that takes a `serverId` loads it with `getOwnedServer`: same workspace and same Hetzner project, else NOT_FOUND.
+- `finishActions`, `callHetzner`, `getOwnedServer`, `refreshServer` and `refreshServerLinks` live in `cloud-resources/server/hetzner-actions.ts`. Import them through the cloud-resources service. After a server is created, deleted or refreshed, call `refreshServerLinks`.
+- Once a resource exists in Hetzner, open its billing first. Mirror reads after that are best effort and only logged, so a failed read never loses usage.
+- A server created without firewalls gets the workspace's "default" firewall (SSH 22 and ICMP in) from `ensureDefaultFirewall`. Any applied firewall makes Hetzner drop other inbound traffic. Tenants get at most 4 firewalls per server, because the egress guard takes the fifth.
+- Server type changes require the server to be off. Dokkr never cuts power implicitly. Never store or return a root password: `server.create` requires an SSH key.
+- The stock queue (`servers/server/stock-queue.ts`, job `servers.stock-queue`) holds launches and resizes of out-of-stock types and runs them when stock returns. It always goes through the operations engine (plan, approve, execute) as the person who queued it: queuing is their approval. A queued resize is the only place Dokkr shuts a server down by itself, with an OS shutdown, never a power cut. It starts the server again only when it ran before. Keep the step decisions in the pure `nextStockStep`.
+- After a plan's Hetzner actions settle, the UI calls `servers.refresh`. Server metrics go through the servers service caches only.
+- Backups belong to the workspace that owns their `bound_to` server. The snapshot sync job records them.
+
+## Billing
+
+- Paid operations set `cost` from billing's `quote*` functions and set `PlanDraft.quota` when they add servers, volumes, IPv4s, load balancers or databases. Never price by hand.
+- In `execute`, call `openUsage` when the resource exists, `closeUsage` when it is deleted and `changeUsage` on resize. Use one `resourceRef` `"<projectId>:<kind>:<hetznerId>"` per billed line.
+- Hourly prices are stored in millicents. Each resource is capped at its monthly price per calendar month. Totals round up to whole cents.
+- Prices shown to users exclude VAT. Never send Hetzner net prices or the markup to the client. The superadmin overview is the one exception.
+- `openUsage` and `changeUsage` in the billing service also store `netHourlyMillicents` and `netMonthlyCents`: the selling price turned back into Hetzner's net price with the markup in effect (`netOfSelling`). The superadmin margin (`marginByKind`) uses them and estimates older intervals with the current markup. Never put net prices into a `QuoteLine` or plan: plans reach the client.
+- Usage refs: `<projectId>:server|server_backup|primary_ip|floating_ip|volume|image:<hetznerId>`. The IPs feature reuses the `primary_ip` refs the servers feature opens.
+- Snapshot usage opens only when Hetzner reports `image_size`, backdated to creation. Never bill the disk-size estimate.
+- When the mirror sync marks resources gone, billing closes their usage (`closeUsageForGoneResources`).
+- Stripe is reached only through `StripeGateway` (`features/billing/server/stripe.ts`). Tests inject a fake and never call Stripe.
+- The test card exists only when `APP_ENV=development` and `STRIPE_SECRET_KEY` is empty. The server enforces this.
+- Business details (`setBusinessDetails`, `business-details.ts`): the company name and one EU VAT ID go on the Stripe customer as an `eu_vat` tax ID. Stripe Tax then applies the reverse charge itself; Dokkr never sets tax rates. An Estonian (EE) VAT ID still gets Estonian VAT. Without a Stripe customer the values wait in `workspace_billing` and go to Stripe when the customer is created. `vatIdStatus` mirrors the VIES check (`customer.tax_id.updated` webhook).
+
+## MCP
+
+- Every operation becomes an MCP write tool automatically. Its `description` is what agents read, so write it for them. The exception is an operation with `hiddenFromTools`, which a hand-written write tool wraps (e.g. `set_app_env` stashes secret values, then runs `app.set_env`).
+- Add read tools with `defineMcpTool` in `features/<name>/server/mcp-tools.ts` and register them in `registeredTools` (`features/mcp/server/tool-registry.ts`). A tool filters by `ctx.workspace.id` and never returns secrets. A `TRPCError` message reaches the agent. Other errors are hidden.
+- The MCP actor's `tokenId` is `mcp_grant.id`. There is one active grant per user and OAuth client. Revoking a grant deletes the plugin's tokens.
+- `/mcp` accepts Bearer tokens only, never cookies. A token is valid only with an active grant and current workspace membership.
+- MCP runs only plans that its own grant created and a person approved (`execute_approved_plan`). Approve and reject stay in the UI.
+- OAuth clients start at `/oauth/authorize`, which forces the consent page. Do not send clients to the plugin's authorize endpoint directly.
+
+## Simple mode
+
+- Serve the 90% user first: every feature gets a defaults-first path (Small/Medium/Large, nearest location, one plan, one price) before power-user controls. Plain words on simple-mode screens ("Extra disk", "File storage", "Domain"), no Hetzner jargon.
+- Only main items sit in the sidebar (Home, Apps, Servers, Databases, Domains, Storage, Billing, Approvals). New building-block pages go in the `advanced` nav group. Every page stays reachable through ⌘K.
+- Multi-step changes use a plan bundle: `defineBundleOperation` in the feature's `server/operations.ts`, steps built with `bundleStep`. A bundle cannot be a step of another bundle.
+- Refer to an earlier step's result only with `stepRef(...)`. A step that waits on references needs a `placeholder` (a stand-in input or plain effect lines). Without a stand-in input the step must be free and safe.
+- Bundles never roll back. Each step opens its own billing, so only what exists is billed. Give steps plain `summary` lines.
+
+## Landing page
+
+- `/` is public: the `_app` guard lets signed-out visitors through only at `/` (route context `user: null`), and `_app.index.tsx` renders the landing page or Home. Every other `_app` page may assume a user.
+- The landing page has no backend and makes no AI calls. Its example prices live in `features/landing/demo-plan.ts`, and a test ties them to billing quotes. Label them "Example prices".
+- A visitor's prompt travels only in the URL (`/?prompt=…`) through sign-up and email verification. It is never stored server-side.
+
+## Edge services
+
+- Zone names are unique across Dokkr (`dns_zone.name`). Never host Dokkr's own domains (`RESERVED_DOMAINS` in `features/dns/dns.ts`).
+- Load balancer targets are servers only. Label-selector and IP targets would reach other workspaces.
+- An uploaded certificate's private key passes only through the in-request stash (`features/certificates/server/private-key-stash.ts`). Dokkr never stores it, not even encrypted.
+- Generated passwords (Storage Boxes, database credentials) are stored encrypted and revealed once, then deleted. They never appear in operation input, results or audit events. The reveal is the only decrypt outside `providers/`.
+- Storage Box actions are waited on directly. The action poller follows Cloud actions only.
+- Backup boxes (`features/backup-boxes`) are Dokkr-owned Storage Boxes in "backups" projects, managed on the operator project page: register an existing box or order one (Dokkr pays; tenants are not billed). Dokkr turns on a daily snapshot plan, and does not keep the main password. A box takes sub-accounts only with pinned host keys (`ssh-keyscan -p 23 uXXXXX.your-storagebox.de` from a Hetzner server). New servers go to the least-full box with a free slot (`pickBackupBox`; at most `MAX_SUBACCOUNTS_PER_BOX` = 100, at most 85 % disk).
+
+## Domain buying
+
+- Registrars sit behind the `Registrar` capability (`providers/registrar/capabilities.ts`). Porkbun and INWX response shapes never leave their provider folders. `registrarFor(tld)` routes: .ee, .fi and TLDs only INWX sells go to INWX; everything else, including TLDs both sell, goes to Porkbun.
+- Without registrar keys, development uses the in-memory fakes (`providers/registrar/fake-registrar.ts`). Production refuses with "Domain buying is not configured". Tests inject fakes through `DomainDeps` and never call a registrar.
+- Selling price = registrar cost in EUR (`USD_EUR_RATE`, or the operator override in `domain_setting`) + `DOMAIN_MARKUP_PCT` + `DOMAIN_MARKUP_FIXED_CENTS`, rounded up (`sellingCents`, integer maths). Never send registrar costs to the client. Premium names are never sold.
+- Domain money is a one-off Stripe invoice, not the hourly ledger: `PlanCost.oneOffCents` (excl. VAT), one invoice line per order (`invoiceLine`) with `automatic_tax` so Stripe Tax adds VAT, billing's `one_off_invoice` row (the Billing page lists it) and a `domain_order` row with the invoice ID and hosted URL. Plans and the UI show prices excl. VAT plus `VAT_NOTICE`. Order status moves only along `canMoveOrder`. Every order has an `orderKey`, so a second execute continues the first or returns its result: one charge, one registration.
+- One-off invoices are finalized with `auto_advance: false`: only Dokkr pays them (`chargeOneOffInvoice`), Stripe never charges them later. Their webhooks never touch the monthly payment state (`dokkrInvoice: "one_off"` metadata or a `one_off_invoice` row).
+- Charge first. Invoices cannot be authorized and captured later, so in the UI the browser pays the invoice right before confirm (`domains.payForPlan`, 3-D Secure with the invoice's client secret via Stripe.js `handleNextAction`; `usePlannedChange`'s `beforeConfirm`). Execute then finds the order `charged`. Without the browser (MCP, renewals) Dokkr pays off session; a payment that does not go through voids the invoice, so nothing is charged and nothing stays open. A declined renewal gets a new invoice on the next try.
+- A browser payment whose plan never runs (closed, rejected, expired, failed early) is refunded, and an invoice left at 3-D Secure is voided, by `settleAbandonedOrders` in the hourly domain job.
+- Then the DNS zone (.ee needs answering nameservers), then the registration with an idempotency key, then Hetzner's nameservers. A registrar refusal refunds automatically (`failed_refunded`) with a credit note for the whole invoice (`refund_amount`), never a plain refund, so the VAT records net out. A failed refund becomes `refund_failed` and emails operators.
+- Transfers in (`domain.transfer_in`, hidden from tools): the auth code reaches execute only through `domains.confirmTransfer`, which keeps it in memory for that one request (`auth-code-stash.ts`, keyed by plan ID). It is never in the operation input, plan, result, audit log, a table or a log. The `transfer_domain` MCP tool only checks the price and returns a link to the UI; agents never take auth codes. The shared `confirm` procedure does not run transfers.
+- A transfer charges first, makes or reuses the zone, then starts the transfer: `quoted → charged → registering → transfer_pending → active | transfer_failed_refunded`. The `domains.transfers` job polls `getTransferStatus` every 30 minutes; Porkbun's `domain.transfer.completed` webhook finishes it sooner. On completion Dokkr records the registration, turns the registrar's auto-renew off and sets Hetzner's nameservers. A failed transfer refunds with a credit note and emails the owners.
+- Domains are registered in the owner's own name from `domain_contact`. Dokkr is the GDPR controller. Owner details never go into operation input, results or audit events. Transfer codes are shown once, never stored.
+- Dokkr renews by itself 30 days before expiry and keeps the registrar's own auto-renew off. A declined renewal emails owners and retries daily. Reminders go out at 30, 7 and 1 days. A per-workspace cap (`DOMAIN_YEARLY_CAP_CENTS`, operator override in `domain_spend_cap`) limits domain spending over 365 days.
+- Porkbun webhooks verify the HMAC of `"{timestamp}.{raw body}"` before parsing and dedupe on the event ID (`registrar_webhook_event`).
+- Abuse: operators suspend a domain through the hidden `domain.suspend` operation with a system actor. It deletes the zone's records and keeps the registration.
+
+## Managed databases
+
+- Resources that make up a managed database (server, firewall, volume, primary IPs) carry `cloud_resource.managed_by = "database:<id>"`. Tenant lists hide them (`withoutManaged`), and `getResource` refuses them unless the caller passes `includeManaged: true`. Only `features/databases` passes it.
+- The on-server agent dials out to Dokkr only. It runs an allowlist of typed commands from `features/databases/agent-protocol.ts` with argument arrays, never a shell string. Keep the protocol file free of server-only imports: the agent imports it.
+- Restores always create a new database server. Never restore in place.
+- Integration tests (`pnpm test:integration`) need Docker. They use Dokkr's own config renderers, never hand-written config.
+
+## Apps & deploys
+
+- Apps run only on app servers: servers launched with `appServer: true` (Docker, Caddy, the Dokkr agent in host mode). The profile lives in `app_server`, not in `cloud_resource.data`. `requireAppServer` refuses other servers.
+- Host commands go through the shared agent command queue (`agent_command.app_server_id`). Seal them with `sealHostCommand`: every path in `HOST_COMMAND_SECRET_PATHS` is stored under an `encrypted:<path>` key, which the result wipes.
+- Git clone tokens are minted when the agent claims a `deployApp` (`claimHostCommands`) and exist only in that poll response. Never put a clone token, GitHub installation token or GitLab access token in a table, an operation input or result, an audit event or a log. GitLab keeps only its rotating refresh token, encrypted.
+- Env var values reach an operation only through the in-request stash (`apps/server/env-stash.ts`): `apps.setEnv` and the `set_app_env` tool. The UI and agents get key names only. There is no reveal.
+- One deployment per app builds at a time. `queueDeployment` locks the app row, cancels older queued ones and dispatches the newest. Status moves only forward (`deployment-state.ts`); live → superseded when a newer one goes live.
+- Webhooks verify before they parse: GitHub with the HMAC of the raw body, GitLab with the app's own hook token (stored hashed). Duplicate deliveries and repeated commits queue nothing. Commit statuses are posted after the response and are best effort.
+- CI deploy tokens and GitLab hook tokens are stored as `hashToken` hashes and shown once.
+- Domains with `dns: "dokkr"` run the DNS operations inside `app.add_domain`. Dokkr deletes only the records it made (`app_domain.managed_records`) and only while they still point at the app's server. Every domain change re-sends the server's full route table (`applyRoutes`).
+- Tests never call GitHub, GitLab or Hetzner: inject `fetch` into the provider clients and use the fake Hetzner.
+- `enqueueSealedCommand` stamps each command with `clock_timestamp()`, so commands queued in one transaction keep their order in an agent lane.
+- Moving an app (`app.move`, tool `move_app`, `apps/server/app-move.ts`): an `app_move` row that a driver advances phase by phase after each host result and in the `app-moves` job. The phases come from `movePhases` and the next step from the pure `decideMove` (`apps/app-move.ts`). Before the cleanup phase every failure rolls back: the app runs on the old server again and what the move made on the new server goes. After it, a failure waits for a retry (`move_app` again with the same server).
+- A move's files (pg_dump, tar of the volume) travel gpg-encrypted with a per-move passphrase through Dokkr's relay `/api/agent/move-file/:moveId/:kind` (`apps/server/move-files.ts`): agent token plus a per-move transfer token, the right server and phase only. Never through Object Storage: the offsite bucket is Object Lock (COMPLIANCE), so a transfer object could not be deleted, and no other key may reach an app server. Dokkr deletes the files when the domains move or the move rolls back.
+- While an app moves, its deploys wait (`moveHoldsDeploys` in `advanceQueue`) and app and database changes refuse (`assertAppNotMoving`). Host protocol 5 adds the move commands and `removePostgres`; Dokkr stores each agent's `hostProtocol`, and `app.move` refuses servers below 5.
+- Live app data in the UI (CPU, memory, deploy status, the recent deploys feed) comes from the `apps.watchStack` subscription, which writes into the `apps.stack`, `apps.list` and `apps.recentDeployments` caches (`use-live-apps.ts`). Do not poll apps queries. A deploy log comes from `apps.logs`; its status changes invalidate the apps queries.
+- The Home stack map draws from `layoutStackMap(input, "wide" | "narrow")` (`home/components/stack-map-layout.ts`), a pure function in a fixed `viewBox` (560 or 360 units wide) that CSS scales. Both drawings render on the server and a container query shows one, so the first paint is final. No JS measures the map.
+- Only planets (servers), managed-database planets and app moons are targets: hover or focus shows a label; click, Enter or Space opens that thing's page (server, app, or the Databases list; Dokkr's own moon opens its server). The side column always lists all systems. An old `/?focus=<id>&app=<appId>` link still opens the detail card there (rendered on the server), and Esc closes it. The column sits beside the map on large screens and is a bottom sheet on small screens.
+- Servers and managed databases on one private network form a group, drawn side by side inside a faint outline, with a tether from each database to its servers. A shared Postgres is a cube on its own ring around its server. An app moon with an active domain gets a faint ring; the URLs are in the card. Extra disks are decorative arcs on their planet (at most 3). File storage shows only in the card.
+- Rings turn with CSS animations (`stack-ring`, `ring-upright` in `styles.css`), deploys fly with SVG `<animateMotion>`. No JS timer runs. Hover or focus on a system holds it still. Reduced motion draws the static layout.
+- `scripts/dev/seed-apps.ts` seeds two app servers, four apps with domains and their deploys, an extra disk on apps-fsn-1, a Storage Box, two zones (one points at apps-fsn-1) and a shared Postgres on apps-fsn-1 with databases for shop and guestbook, for the pilot user. It runs only with `APP_ENV=development` and skips a zone name that already exists.
+
+## Shared Postgres on app servers
+
+- `features/app-databases` owns it: one `dokkr-postgres` container per app server (`app_postgres`), one database and role per app (`app_database`), and restored copies (`app_postgres_restore`). Its host commands live in `apps/host-protocol.ts` (protocol 3: SFTP backups, 4: locked copies, 5: `removePostgres`). Dokkr holds them back from agents that report an older `hostProtocol` (`heldBackTypes`), because an unknown command or shape breaks an old agent's poll.
+- Postgres publishes only on the server's `127.0.0.1:15432` (`SHARED_POSTGRES_HOST_PORT`), never on a public address. Apps reach `dokkr-postgres:5432` on the `dokkr` network. People reach it over SSH: database apps through the loopback port, psql through a tunnel to the socket in `/var/lib/dokkr/postgres/run`. Loopback connections arrive from the dokkr network's gateway, so pg_hba allows the dokkr subnets and the socket with scram only. The superuser logs in only over the socket, as peer.
+- App roles are NOSUPERUSER, NOCREATEDB and NOCREATEROLE and own only their database. `CONNECT` is revoked from PUBLIC on every database, `postgres` and `template1` included.
+- Database passwords, the backup sub-account password and the cipher pass go only into the sealed host-command paths (`password`, `backup`), the app's encrypted env and the one-time reveal (`app_database_reveal`). Never into an operation input or result.
+- The agent runs setup and role commands in its build lane, so they finish before a deploy queued after them. Backups and restores have their own lane. A new app with a shared database gets its env before its first deploy is queued (`app.create` with `database: "shared"`, or the bundle steps app → `app.add_database` → `app.deploy`).
+- The image `dokkr/postgres:<version>` is the official image plus pgBackRest from the PGDG apt repository, built once on the server. One cipher pass per server. The `shared-postgres-backups` job queues a weekly full and a daily diff. Postgres archives WAL continuously.
+- **Backups go to the server's own Storage Box sub-account, never to Object Storage.** Threat model: tenants have root on app servers, so anything delivered there is theirs to read. Object Storage keys are project-wide and cannot be scoped, so one leaked key would open every tenant's backups. Managed database servers have no tenant shell and stay on Object Storage. Never send `BACKUP_S3_*` or any project-wide credential to an app server; `postgresBackupRepoSchema` is strict and a test checks that no host command has a field for it.
+- Each app server gets one sub-account (`backup_account`, feature `backup-boxes`) in a Dokkr-owned backup box: home folder `dokkr-pg/<appServerId>`, SSH only, not reachable from outside Hetzner, its own generated password stored encrypted. pgBackRest writes over SFTP (port 23) to `/postgres` in that folder. So root on one server reaches only that server's backups.
+- pgBackRest logs in with a key only, and the Storage Box API cannot install keys on sub-accounts. So the agent makes an RSA key pair on the server and uploads the public key once with the sub-account password (ssh runs the agent binary as `SSH_ASKPASS`; the password sits in a root-only file only during the upload). Host keys are pinned: the agent writes `known_hosts` from the box's `hostKeys` and pgBackRest runs with `repo1-sftp-host-key-check-type=strict`.
+- `postgres.reset_backup_access` resets the sub-account password and bumps `credentialVersion`, so the agent makes a new key and replaces `authorized_keys`. On an instance without a sub-account (no backups, or the old Object Storage repository) it creates one: the agent runs `stanza-create` on the new repository and takes a fresh full backup. Old Object Storage backups are not reachable after the move.
+- The `backup-account-purge` job finds sub-accounts whose server is gone, sets `purgeAfter` to the backup retention, then deletes the sub-account. Hetzner keeps a deleted sub-account's files, so the operator console lists those folders for cleanup.
+- Restores never touch the live instance: they go into the side container `dokkr-postgres-restore` (default bridge network, no archiving). A database leaves it only as a new database owned by the app's role (`postgres.copy_database_from_restore`).
+- `postgres.remove_instance` removes an instance only while it has no database and no restored copy (`instanceRemovalBlocker`); the agent checks again before it deletes `/var/lib/dokkr/postgres`. The `app_postgres` row goes when the agent reports. The server's backup sub-account then gets `purgeAfter` = the retention, like a gone server's. A later instance on that server takes the account back (`keepBackupAccount`) with a fresh repository path, because the old repository has another cluster and cipher pass.
+- A new instance must fit in memory: `defaultPostgresMemoryMb` (an eighth of RAM, 256 MB to 2 GB) plus the apps (measured use, else their limit) plus `SYSTEM_RESERVE_MB`. `app.delete` refuses while the app has a shared database.
+- `project.setup` takes `database: "none" | "shared" | "dedicated"`. The old booleans still parse: true is dedicated. A shared database needs an app.
+
+## App buckets
+
+- `features/buckets`: Object Storage buckets (`bucket.create`, `bucket.delete`) and one bucket per app (`app.bucket_attach`, `app.bucket_detach`). Hetzner has no Cloud API for buckets; Dokkr calls S3 itself (`providers/object-storage/app-storage.ts`), one endpoint per location (fsn1, nbg1, hel1).
+- The keys are the global `APP_BUCKETS_S3_*` setting, from a separate Hetzner project that holds only app buckets. Never the `OFFSITE_*` or `BACKUP_S3_*` keys. Read them only through `appBucketCredentials()`, so a per-server source can replace it.
+- These keys open every bucket in their project and app servers receive them. This is the one project-wide credential that may reach an app server, so every bucket procedure, operation and the deploy env serve only workspaces with the platform owner (`bucketsAllowedForUser`, `bucketsAllowedForWorkspace`). Everyone else gets NOT_FOUND and no keys.
+- The `bucket` table decides which workspace owns a bucket, never the S3 listing.
+- The deploy builds the S3 env from the attachment at dispatch (`appBucketEnv` in `buildCommand`), so new keys apply on the next deploy. The app's own env vars with the same names win.
+- `pnpm s3:fake` serves a fake Object Storage on port 4020 for development (`APP_BUCKETS_S3_DEV_ENDPOINT`). Production refuses that variable.
+
+## App logs
+
+- `features/app-logs` stores what app containers print. The host agent (`agent/src/host/app-log-shipper.ts`) follows each running container with `docker logs --follow --timestamps` and posts batches to `/api/agent/app-logs` about once a second. Dokkr never pulls logs from a server.
+- The agent keeps a cursor per container in `/var/lib/dokkr-agent/app-log-cursors.json` and sends a failed request again with the same batch IDs. `app_log_batch` drops a repeat. So a retry or an agent restart neither loses nor repeats lines.
+- The agent scrubs lines before they leave the app server: values of the container's secret-looking env vars (`runtimeSecretValues`) and URL passwords. Never send app env values to Dokkr for this.
+- Only apps on the calling server take lines. A deployment ID from another app is dropped.
+- Levels come from the text (`detectLevel`: JSON loggers, logfmt, level words, stack traces). Indented lines under an error stay errors. The stream never sets the level. "dokkr" lines (exits, out of memory, skipped lines, stops by Dokkr) carry their own level.
+- Retention: `RETENTION_DAYS` (7) and `MAX_LINES_PER_APP`, pruned hourly by `app-logs-prune` in chunks. An app that prints faster than the agent keeps loses its oldest buffered lines, with a "skipped" line.
+- `app_log_line` uses a bigint identity key on purpose: it orders lines with the same timestamp and is the page and tail cursor.
+- The Logs tab reads filters from the URL (`q`, `level`, `stream`). The route loader prefetches the first page; `appLogs.tail` adds new lines. The scroller is `flex-col-reverse`, so the first paint already shows the newest line and no script scrolls it.
+- `scripts/dev/seed-app-logs.ts` seeds a day of logs for the pilot user's apps through the real ingest.
+
+## Assistant
+
+- The assistant uses the MCP tool registry with an `assistant` actor. It never approves: plans that need approval become approval cards the person clicks.
+- An operation may set `toolName` to choose its MCP and assistant tool name. Otherwise the name is the operation name with dots as underscores.
+- Tool output is untrusted data: it is wrapped and cut before the model sees it. Never log prompt or reply content.
+- The fake model works only with `APP_ENV=development` and `ASSISTANT_FAKE_MODEL=1`. Production refuses to start with the flag set.
+
+## Vulnerabilities
+
+- `features/vulnerabilities` watches public feeds (CVE.org, GitHub and OSV advisories, Ubuntu and Arch notices, CISA's exploited list) for the products in `server/watch-list.ts`. It never scans app code. The feeds live in `providers/vulnerability-feeds`; tests pass a fake `fetch`.
+- Products are matched by vendor and product name only, never by the description.
+- The page and Telegram show only critical patches: a critical CVE, exploited in the wild, or a malicious release. One patch per product line: the newest release folds older patches of the same major version into it (`groupAlerts`).
+- The data is the same for every user (`protectedProcedure`). Reading the page records the visit; patches added after the previous visit (more than 30 minutes ago) are marked new.
+- The first scan of a feed records it and sends no Telegram message. The job is `vulnerabilities.scan`, every 30 minutes; `pnpm vulnerabilities:scan` runs one now.
+- The copy-for-AI prompt names only tools in the MCP registry (`PROMPT_TOOLS`, checked by a test). No tool runs commands on a server, so the prompt asks the agent for server commands instead.
+
+## Patching
+
+- `features/patching` decides per vulnerability card and per server or app how a fix happens (`cardFix`, `planRuntimePatch`, `readyPatches` in `patching.ts`, pure and unit-tested). Keep the decisions there.
+- Automatic, no downtime or a zero-downtime redeploy: Ubuntu security updates, and Docker and Caddy releases within their pinned major (unattended-upgrades, `apps/engine/host-patching.ts`; the agent writes these files at every start, pins first). Railpack runtimes whose request is the release line itself (`requestScope`, e.g. Node "22") get a `patch` deploy of the live commit from the hourly `patching.check` job, one try per app and target, at most `MAX_PATCH_BUILDS_PER_SERVER` per server per run.
+- Ready, needs a confirm: a shared Postgres minor update (`patch.postgres`, `ensurePostgres` with `refreshImage`, restarts Postgres) and a restart for installed updates (`patch.reboot`). Both plans are destructive, so a person confirms in the UI and MCP plans wait for approval. Servers still restart by themselves at 04:00 when updates need it.
+- Your app: libraries in app code (React, Vite, TanStack, Laravel), runtimes a repo pins exactly, Dockerfile base images and pushed images. Dokkr never reads or changes app code; the card says so and keeps the copy-for-AI prompt.
+- Dokkr reads only what it runs: the agent's host facts (`hostFactsSchema`: watched source packages, kernel, reboot flag, unattended-upgrades runs from apt's history log, about once an hour) and the runtimes of the images it built (`runtimeFactSchema`, from Railpack's info file and the image env). Only agents that send host facts know `refreshImage`, so `patch.postgres` refuses servers without them.
+- `patch_event` records every patch (`os`, `runtime`, `postgres`, `reboot`); automatic ones also record a `patch.applied` audit event, which the "applied automatically this week" note links to. Release lines come from endoflife.date (`providers/endoflife`, table `release_line`); tests pass a fake.
+
+## Hetzner
+
+- Cloud API: `https://api.hetzner.cloud/v1`. Storage Box API: `https://api.hetzner.com/v1`. Both use project Bearer tokens.
+- Rate limit: 3600 requests per hour per project. Get clients only from `createProjectClients` (one rate limiter per project). Never call `fetch` on Hetzner directly. Background work uses `client.withPriority("background")`.
+- Poll actions with `getActions` (batched `GET /actions?id=`). Do not use the per-resource action endpoints or list-all-actions.
+- Pagination follows `meta.pagination.next_page` with `per_page=50`. Never read the `Link` header.
+- Billing maths uses the exact price strings with `decimalToCents(value, quantity)`. The rounded `*Cents` fields are for display only.
+- After `pnpm hetzner:types`, run `pnpm typecheck`. The resource mappers fail to compile when Hetzner changes a shape. That is intended.
+- Lists and details read from the mirror tables. Write through to Hetzner, then update the mirror.
+- Use `location`, not `datacenter` (`/datacenters` returns 410). Use `deprecation`, not `deprecated`. Server type availability comes from `server_types[].locations[]`.
+- Robot (dedicated servers) is out of scope.
+
+## Production
+
+- `platform/env-schema.ts` holds the env schema and `productionEnvProblems`: with `APP_ENV=production` Dokkr refuses to start on a fake, a test key, a sandbox registrar, a weak secret or a half-set integration. Messages name the variable, never the value. `env.ts` only passes `process.env` in.
+- Every fake or dev-only fallback works only with `APP_ENV=development`. When you add one, add its production refusal to `env-schema.ts` or a check in code, and a test in `platform/production-safety.test.ts`.
+- App servers and managed databases refuse to launch in production while the agent binary is not built.
+- Dev seeds (`scripts/dev/*`) call `requireDevelopment(env.APP_ENV)` before they touch the database.
+- Security headers live in `platform/security-headers.ts` (nitro `routeRules`, plus `server-plugins/security-headers.ts` for error responses). A new outside origin for scripts, frames or `fetch` goes into the CSP and its test. No CDNs: fonts are bundled.
+- Sentry reports only in production (`SENTRY_DSN`, `VITE_SENTRY_DSN`). Every event passes `scrubSentryEvent` (`platform/sentry-scrub.ts`). Never attach tRPC input or request bodies: they carry env values and passwords.
+- `/api/health` returns only up/down facts (database, agent). Never versions, hosts or error text. `platform/live-health.ts` builds it for the route and the superadmin overview.
+- Background jobs report each run to `onRun`. The nitro plugin writes it to `background_job_run` (at most once a minute per job unless it failed) for the superadmin health view.
+- Deploys: GitHub Actions "Deploy" runs `ops/deploy.sh` on the server as user `dokkr` (build next to the live one, agent, migrate, swap, pm2 reload, health check). Runbook: `docs/deploy.md`. Caddy keeps no access log, because URLs carry the landing prompt and OAuth codes.
+- Dokkr's own database is backed up with the same renderers as managed databases (`scripts/ops/own-postgres-config.ts`). Monthly restore check: `ops/backup-check.md`.
+
+## Tests
+
+- Unit tests sit next to the code as `*.test.ts`. `scripts/**/*.test.ts` run as unit tests too. Tests against the fake Hetzner drive time with `createManualClock()`. They never use real timers.
+- Database tests are `*.db.test.ts`. They run in the `db` Vitest project, one file at a time, and skip when `TEST_DATABASE_URL` is unset. Build the test database with `drizzle-kit migrate`, never `push`. A test deletes only the rows it created and does not assume it owns the database.
+- `pnpm hetzner:fake` serves the fake Hetzner API on port 4010. Set `HETZNER_API_BASE=http://localhost:4010/v1` to use it in dev.
+
+## Keep in sync
+
+- `src/features/locations/locations.ts` lists the Hetzner locations. Update it when Hetzner adds or removes one.
+- `PASSWORD_MIN_LENGTH` in `features/accounts/accounts.ts` equals `minPasswordLength` in `auth-config.ts`. A test checks this.
+- `scripts/auth-cli.ts` and `features/accounts/server/auth.ts` share `auth-config.ts`. Options that change tables go in `auth-config.ts`.
+- `ops/build-agent.sh` repeats the `bun build` flags of the `agent:build` script.
+- Node 22.23.4 is in `.nvmrc`, `package.json` `engines` and `ops/server-setup.sh`. Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
+- The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.9) and `.env.example`.
+- The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.
+- Dokkr's port on its app server, 3009, is in `ops/mvp/pm2.config.cjs`, `ops/mvp/deploy.sh` and `docs/mvp.md` (with `/etc/dokkr/local-sites.json` on the server).
+- Caddy's fallback headers (`ops/caddy/Caddyfile`) are a subset of `SECURITY_HEADERS`. Change both.

@@ -1,0 +1,1 @@
+ALTER TABLE "domain_order" ADD COLUMN "transfer_stuck_alerted_at" timestamp with time zone;

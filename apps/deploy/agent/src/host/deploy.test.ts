@@ -1,0 +1,584 @@
+import type { HostCommand } from "~/features/apps/host-protocol";
+import { describe, expect, it } from "vitest";
+import {
+  CADDY_LAST_GOOD_PATH,
+  HOST_STATE_PATH,
+} from "~/features/apps/engine/host-runtime";
+import { hostCommandSchema } from "~/features/apps/host-protocol";
+
+import type { HostState } from "./host-state";
+import type { HostCall } from "./host-test-context";
+import { deployApp, rollbackApp } from "./deploy";
+import { askpassAnswer } from "./git-source";
+import { createHostTestContext } from "./host-test-context";
+
+const DEPLOYMENT_ID = "6f2b7a3e-1111-4222-8333-444455556666";
+const NEW = "web-6f2b7a3e";
+const OLD = "web-0ld00000";
+const TAG = `dokkr/web:${DEPLOYMENT_ID}`;
+const SHA = "3f9a1c2b3f9a1c2b3f9a1c2b3f9a1c2b3f9a1c2b";
+const TOKEN = "ghs_CloneToken0123456789abcdefABCDEF";
+const REGISTRY_PASSWORD = "registry-password-0123456789";
+const ENV = {
+  DATABASE_URL: "postgres://app:Sup3rS3cretPw@db:5432/app",
+  SESSION_SECRET: "s3ss10n-s3cret-value",
+  NODE_ENV: "production",
+};
+const SRC = "/var/lib/dokkr-agent/builds/b-1/src";
+const ENV_FILE = `/var/lib/dokkr-agent/env/${NEW}.env`;
+
+const APP = {
+  id: "0b6c8f4e-2222-4333-8444-555566667777",
+  slug: "web",
+  port: 3000,
+  memoryMb: 512,
+  cpus: 0.5,
+  healthCheckPath: "/health",
+};
+
+const OLD_STATE: HostState = {
+  routes: [{ domain: "web.example.com", appSlug: "web", port: 3000 }],
+  apps: {
+    web: { container: OLD, image: "dokkr/web:old", address: "172.18.0.3" },
+  },
+  startCommands: {},
+};
+
+function deployCommand(
+  overrides: Record<string, unknown> = {},
+): Extract<HostCommand, { type: "deployApp" }> {
+  const command = hostCommandSchema.parse({
+    type: "deployApp",
+    deploymentId: DEPLOYMENT_ID,
+    app: APP,
+    source: {
+      kind: "git",
+      repoUrl: "https://github.com/acme/web.git",
+      ref: "main",
+      commitSha: SHA,
+      cloneToken: TOKEN,
+    },
+    build: {},
+    env: ENV,
+    domains: ["web.example.com"],
+    ...overrides,
+  });
+  if (command.type !== "deployApp") throw new Error("Not a deploy.");
+  return command;
+}
+
+// A Docker host where every program succeeds. `fail` picks calls that exit 1.
+function dockerHost(
+  options: {
+    fail?: (call: HostCall) => boolean;
+    health?: (number | null)[];
+    files?: Record<string, string>;
+  } = {},
+) {
+  return createHostTestContext({
+    health: options.health,
+    files: {
+      [HOST_STATE_PATH]: JSON.stringify(OLD_STATE),
+      [`${SRC}/Dockerfile`]: "FROM node:22\n",
+      [CADDY_LAST_GOOD_PATH]: "{}",
+      ...options.files,
+    },
+    respond: (call, emit) => {
+      if (options.fail?.(call)) {
+        return { code: 1, stderr: `failed near ${ENV.SESSION_SECRET}` };
+      }
+      const [first, second] = call.args;
+      if (call.command === "git" && call.args.includes("fetch")) {
+        emit("remote: Enumerating objects: 42, done.");
+      }
+      if (
+        call.command === "docker" &&
+        first === "buildx" &&
+        second === "build"
+      ) {
+        emit("#1 [internal] load build definition from Dockerfile");
+        emit(`#7 RUN echo ${ENV.SESSION_SECRET}`);
+        emit("#9 naming to docker.io/dokkr/web done");
+      }
+      if (call.command === "docker" && first === "inspect") {
+        return { stdout: '{"dokkr":{"IPAddress":"172.18.0.7"}}\n' };
+      }
+      if (
+        call.command === "docker" &&
+        first === "image" &&
+        second === "inspect"
+      ) {
+        return call.args.includes("{{json .RepoDigests}}")
+          ? { stdout: '["ghcr.io/acme/web@sha256:abc123"]\n' }
+          : { stdout: "sha256:feedface\n" };
+      }
+      if (call.command === "docker" && first === "ps") {
+        return { stdout: `${NEW}\n${OLD}\nweb-stale000\n` };
+      }
+      return undefined;
+    },
+  });
+}
+
+function state(files: Map<string, string>) {
+  return JSON.parse(files.get(HOST_STATE_PATH) ?? "{}") as HostState;
+}
+
+describe("deployApp from git", () => {
+  it("mounts the app's data volume in the release and app containers", async () => {
+    const host = dockerHost();
+    await deployApp(
+      host.runtime,
+      deployCommand({
+        app: { ...APP, dataPath: "/app/data" },
+        releaseCommand: "npm run migrate",
+      }),
+    );
+    const mount = "--mount type=volume,source=dokkr-data-web,target=/app/data";
+    const runs = host.lines().filter((line) => line.startsWith("docker run "));
+    expect(runs).toHaveLength(2);
+    for (const line of runs) expect(line).toContain(mount);
+  });
+
+  it("runs the release command through sh, past the image's own entrypoint", async () => {
+    const host = dockerHost();
+    await deployApp(
+      host.runtime,
+      deployCommand({ releaseCommand: "pnpm db:migrate" }),
+    );
+    const release = host.calls.find(
+      (call) => call.args[0] === "run" && call.args.includes(`${NEW}-release`),
+    );
+    if (!release) throw new Error("No release container ran.");
+    const image = release.args.indexOf(TAG);
+    expect(release.args.slice(image - 2)).toEqual([
+      "--entrypoint",
+      "sh",
+      TAG,
+      "-c",
+      "pnpm db:migrate",
+    ]);
+  });
+
+  it("runs an auto app without a CPU cap, up to the server's memory minus the system's", async () => {
+    const host = dockerHost();
+    await deployApp(
+      host.runtime,
+      deployCommand({ app: { ...APP, resourceMode: "auto" } }),
+    );
+    const run = host.lines().find((line) => line.startsWith("docker run"));
+    expect(run).toContain(
+      "--memory 3584m --memory-swap 3584m --cpu-shares 256 --oom-score-adj 500 --pids-limit 1024",
+    );
+    expect(run).not.toContain("--cpus");
+    expect(run).not.toContain("--memory-reservation");
+  });
+
+  it("mounts nothing without a data path", async () => {
+    const host = dockerHost();
+    await deployApp(host.runtime, deployCommand());
+    expect(host.lines().join("\n")).not.toContain("--mount");
+  });
+
+  it("clones, builds, releases, starts, checks health, switches Caddy and retires the old container", async () => {
+    const host = dockerHost();
+    const output = await deployApp(
+      host.runtime,
+      deployCommand({ releaseCommand: "npm run migrate" }),
+    );
+    expect(output).toMatchObject({
+      kind: "deploy",
+      image: TAG,
+      imageDigest: "sha256:feedface",
+    });
+    expect(output.kind === "deploy" && output.durationMs >= 0).toBe(true);
+    const limits =
+      "--memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges";
+    const labels = `--label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID}`;
+    expect(host.lines()).toEqual([
+      `git init --quiet ${SRC}`,
+      `git -C ${SRC} remote add origin https://github.com/acme/web.git`,
+      `git -C ${SRC} -c credential.helper= fetch --depth 1 --no-tags origin ${SHA}`,
+      `git -C ${SRC} checkout --quiet --detach FETCH_HEAD`,
+      "docker buildx inspect dokkr-builder",
+      `docker buildx build --builder dokkr-builder --load --progress plain --tag ${TAG} --secret id=DATABASE_URL,env=DOKKR_BUILD_SECRET_0 --secret id=NODE_ENV,env=DOKKR_BUILD_SECRET_1 --secret id=SESSION_SECRET,env=DOKKR_BUILD_SECRET_2 --file ${SRC}/Dockerfile ${SRC}`,
+      `docker image inspect --format {{.Id}} ${TAG}`,
+      `docker image inspect --format {{json .Config.Env}} ${TAG}`,
+      `docker run --rm --name ${NEW}-release --network dokkr ${limits} --env-file /var/lib/dokkr-agent/env/${NEW}-release.env ${labels} --entrypoint sh ${TAG} -c npm run migrate`,
+      `docker rm --force ${NEW}-release`,
+      `docker rm --force ${NEW}`,
+      `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped ${limits} --env-file ${ENV_FILE} ${labels} ${TAG}`,
+      `docker inspect --type container --format {{json .NetworkSettings.Networks}} ${NEW}`,
+      "caddy validate --config /var/lib/dokkr-agent/caddy/next.json",
+      "caddy reload --config /var/lib/dokkr-agent/caddy/next.json --address localhost:2019 --force",
+      `docker stop --time 30 ${OLD}`,
+      `docker rm --force ${OLD}`,
+      "docker ps --all --filter label=dokkr.app=web --format {{.Names}}",
+      `docker rm --force ${OLD}`,
+      "docker rm --force web-stale000",
+    ]);
+    expect(host.healthUrls[0]).toBe("http://172.18.0.7:3000/health");
+    expect(state(host.files).apps.web).toEqual({
+      container: NEW,
+      image: TAG,
+      address: "172.18.0.7",
+    });
+    const caddy = host.files.get(CADDY_LAST_GOOD_PATH) ?? "";
+    expect(caddy).toContain('"dial": "172.18.0.7:3000"');
+    // The build directory and the env files are gone.
+    expect(host.removed).toEqual(
+      expect.arrayContaining([
+        `${SRC}/.git`,
+        ENV_FILE,
+        "/var/lib/dokkr-agent/builds/b-1",
+      ]),
+    );
+    expect(host.files.has(ENV_FILE)).toBe(false);
+    expect(host.modes.get(ENV_FILE)).toBe(0o600);
+  });
+
+  it("streams build, release and deploy lines in order with increasing seq", async () => {
+    const host = dockerHost();
+    await deployApp(host.runtime, deployCommand({ releaseCommand: "true" }));
+    expect(host.posted.map((batch) => batch.seq)).toEqual(
+      host.posted.map((_, index) => index),
+    );
+    expect(host.posted.map((batch) => batch.stream)).toEqual([
+      "build",
+      "release",
+      "deploy",
+    ]);
+    const lines = host.posted.flatMap((batch) => batch.lines);
+    expect(lines).toContain("remote: Enumerating objects: 42, done.");
+    expect(lines).toContain("#7 RUN echo [redacted]");
+    expect(lines.at(-1)).toMatch(/^Live in \d+ s$/);
+  });
+
+  it("never puts the clone token or env values in argv, logs or files", async () => {
+    const host = dockerHost();
+    await deployApp(host.runtime, deployCommand({ releaseCommand: "true" }));
+    const secrets = [TOKEN, ...Object.values(ENV).filter((v) => v.length > 10)];
+    for (const call of host.calls) {
+      for (const secret of secrets) expect(call.line).not.toContain(secret);
+      expect(call.command).not.toMatch(/^(sh|bash)$/);
+    }
+    const published = [
+      ...host.posted.flatMap((batch) => batch.lines),
+      ...host.logs,
+    ].join("\n");
+    for (const secret of secrets) expect(published).not.toContain(secret);
+    // Only the env files hold env values, and never the token.
+    for (const file of host.written) {
+      expect(file.content).not.toContain(TOKEN);
+      if (!file.path.endsWith(".env")) {
+        expect(file.content).not.toContain(ENV.SESSION_SECRET);
+      }
+    }
+    // git gets the token from the environment, through the agent as askpass.
+    const fetch = host.calls.find((call) => call.args.includes("fetch"));
+    expect(fetch?.env).toMatchObject({
+      GIT_ASKPASS: "/usr/local/bin/dokkr-agent",
+      DOKKR_GIT_TOKEN: TOKEN,
+      GIT_TERMINAL_PROMPT: "0",
+      GIT_ALLOW_PROTOCOL: "https",
+    });
+    expect(
+      askpassAnswer("Password for 'https://x-access-token@github.com': ", {
+        ...fetch?.env,
+      }),
+    ).toBe(TOKEN);
+    expect(askpassAnswer("Password for x", { DOKKR_GIT_TOKEN: TOKEN })).toBe(
+      null,
+    );
+    // Build secrets reach docker under fixed names, never under the user's own names.
+    const build = host.calls.find((call) => call.args[1] === "build");
+    expect(Object.keys(build?.env ?? {})).toEqual([
+      "DOKKR_BUILD_SECRET_0",
+      "DOKKR_BUILD_SECRET_1",
+      "DOKKR_BUILD_SECRET_2",
+    ]);
+  });
+
+  it("keeps the old container live when the build fails", async () => {
+    const host = dockerHost({
+      fail: (call) => call.args[0] === "buildx" && call.args[1] === "build",
+    });
+    await expect(deployApp(host.runtime, deployCommand())).rejects.toThrow(
+      /docker buildx exited with 1/,
+    );
+    expect(host.lines().some((line) => line.startsWith("docker run"))).toBe(
+      false,
+    );
+    expect(host.lines().some((line) => line.startsWith("caddy"))).toBe(false);
+    expect(host.lines().some((line) => line.includes(OLD))).toBe(false);
+    expect(state(host.files)).toEqual(OLD_STATE);
+    const lines = host.posted.flatMap((batch) => batch.lines);
+    expect(lines.at(-1)).toMatch(/^Failed: /);
+    expect(lines.join("\n")).not.toContain(ENV.SESSION_SECRET);
+    expect(host.removed).toContain("/var/lib/dokkr-agent/builds/b-1");
+    expect(host.lines().at(-1)).toBe(`docker image rm ${TAG}`);
+  });
+
+  it("keeps the image and its start command when a container still uses it", async () => {
+    const host = dockerHost({
+      fail: (call) =>
+        (call.args[0] === "buildx" && call.args[1] === "build") ||
+        (call.args[0] === "image" && call.args[1] === "rm"),
+      files: {
+        [HOST_STATE_PATH]: JSON.stringify({
+          ...OLD_STATE,
+          startCommands: { [TAG]: "node server.js" },
+        }),
+      },
+    });
+    await expect(deployApp(host.runtime, deployCommand())).rejects.toThrow(
+      /docker buildx exited with 1/,
+    );
+    expect(host.lines().at(-1)).toBe(`docker image rm ${TAG}`);
+    expect(state(host.files).startCommands).toEqual({
+      [TAG]: "node server.js",
+    });
+  });
+
+  it("stops the deploy when the release command fails", async () => {
+    const host = dockerHost({
+      fail: (call) =>
+        call.args.includes(`${NEW}-release`) && call.args[0] === "run",
+    });
+    await expect(
+      deployApp(
+        host.runtime,
+        deployCommand({ releaseCommand: "npm run migrate" }),
+      ),
+    ).rejects.toThrow(
+      /release command exited with 1.*previous version stays live/,
+    );
+    expect(host.lines()).toContain(`docker rm --force ${NEW}-release`);
+    expect(host.lines().at(-1)).toBe(`docker image rm ${TAG}`);
+    expect(
+      host.lines().some((line) => line.startsWith("docker run --detach")),
+    ).toBe(false);
+    expect(host.lines().some((line) => line.startsWith("caddy"))).toBe(false);
+    expect(state(host.files)).toEqual(OLD_STATE);
+  });
+
+  it("removes the new container and never switches when the health check fails", async () => {
+    const host = dockerHost({ health: [503] });
+    await expect(deployApp(host.runtime, deployCommand())).rejects.toThrow(
+      /health check on \/health failed/,
+    );
+    expect(host.healthUrls).toHaveLength(30);
+    expect(host.lines().some((line) => line.startsWith("caddy"))).toBe(false);
+    expect(host.lines()).toContain(`docker logs --tail 50 ${NEW}`);
+    expect(host.lines().slice(-2)).toEqual([
+      `docker rm --force ${NEW}`,
+      `docker image rm ${TAG}`,
+    ]);
+    expect(host.lines()).not.toContain(`docker stop --time 30 ${OLD}`);
+    expect(state(host.files)).toEqual(OLD_STATE);
+  });
+
+  it("moves traffic back when the new version fails right after the switch", async () => {
+    const host = dockerHost({ health: [200, 500, 500, 500] });
+    await expect(deployApp(host.runtime, deployCommand())).rejects.toThrow(
+      /failed its health check after the switch/,
+    );
+    const reloads = host
+      .lines()
+      .filter((line) => line.startsWith("caddy reload"));
+    expect(reloads).toHaveLength(2);
+    expect(state(host.files).apps.web).toEqual(OLD_STATE.apps.web);
+    expect(host.files.get(CADDY_LAST_GOOD_PATH)).toContain(
+      '"dial": "172.18.0.3:3000"',
+    );
+    expect(host.lines().slice(-2)).toEqual([
+      `docker rm --force ${NEW}`,
+      `docker image rm ${TAG}`,
+    ]);
+    expect(host.lines()).not.toContain(`docker stop --time 30 ${OLD}`);
+  });
+
+  it("builds with Railpack when the repo has no Dockerfile, with secret names only", async () => {
+    const plan = "/var/lib/dokkr-agent/builds/b-1/railpack-plan.json";
+    const host = dockerHost({
+      files: {
+        [`${SRC}/Dockerfile`]: "",
+        [plan]: JSON.stringify({ steps: [], secrets: ["RAILPACK_X"] }),
+      },
+    });
+    host.files.delete(`${SRC}/Dockerfile`);
+    await deployApp(
+      host.runtime,
+      deployCommand({ build: { startCommand: "node server.js" } }),
+    );
+    expect(host.lines()).toContain(
+      `railpack prepare ${SRC} --plan-out ${plan} --info-out /var/lib/dokkr-agent/builds/b-1/railpack-info.json --env RAILPACK_START_CMD=node server.js`,
+    );
+    const build = host
+      .lines()
+      .find((line) => line.startsWith("docker buildx build"));
+    expect(build).toContain(
+      "--build-arg BUILDKIT_SYNTAX=ghcr.io/railwayapp/railpack-frontend:v0.43.0",
+    );
+    expect(build).toMatch(/--build-arg secrets-hash=[0-9a-f]{64}/);
+    expect(build).toContain(`--file ${plan}`);
+    const written = host.written.filter((file) => file.path === plan).at(-1);
+    expect(JSON.parse(written?.content ?? "{}")).toMatchObject({
+      secrets: ["DATABASE_URL", "NODE_ENV", "RAILPACK_X", "SESSION_SECRET"],
+    });
+    expect(written?.content).not.toContain(ENV.SESSION_SECRET);
+    // Railpack bakes the start command into the image, so the container runs the image default.
+    expect(
+      host
+        .lines()
+        .find((line) => line.startsWith("docker run --detach"))
+        ?.endsWith(TAG),
+    ).toBe(true);
+  });
+
+  it("gives Railpack the app's RAILPACK_* settings and offers every name its plan lists", async () => {
+    const plan = "/var/lib/dokkr-agent/builds/b-1/railpack-plan.json";
+    const env = { ...ENV, RAILPACK_INSTALL_CMD: "bun install" };
+    const host = dockerHost({
+      files: {
+        [`${SRC}/Dockerfile`]: "",
+        [plan]: JSON.stringify({
+          steps: [],
+          secrets: ["RAILPACK_INSTALL_CMD", "RAILPACK_START_CMD"],
+        }),
+      },
+    });
+    host.files.delete(`${SRC}/Dockerfile`);
+    await deployApp(
+      host.runtime,
+      deployCommand({ env, build: { startCommand: "bun run start" } }),
+    );
+    const prepare = host
+      .lines()
+      .find((line) => line.startsWith("railpack prepare"));
+    expect(prepare).toContain("--env RAILPACK_INSTALL_CMD=bun install");
+    expect(prepare).toContain("--env RAILPACK_START_CMD=bun run start");
+    expect(prepare).not.toContain(ENV.SESSION_SECRET);
+    const build = host
+      .lines()
+      .find((line) => line.startsWith("docker buildx build"));
+    for (const name of [
+      "RAILPACK_INSTALL_CMD",
+      "RAILPACK_START_CMD",
+      "SESSION_SECRET",
+    ]) {
+      expect(build).toMatch(new RegExp(`--secret id=${name},env=`));
+    }
+  });
+
+  it("refuses paths that leave the repository and non-HTTPS repos", async () => {
+    const host = dockerHost();
+    await expect(
+      deployApp(
+        host.runtime,
+        deployCommand({ build: { rootDirectory: "../../etc" } }),
+      ),
+    ).rejects.toThrow(/leaves the repository/);
+    const other = dockerHost();
+    await expect(
+      deployApp(
+        other.runtime,
+        deployCommand({
+          source: {
+            kind: "git",
+            repoUrl: "http://github.com/acme/web.git",
+            ref: "main",
+            commitSha: SHA,
+            cloneToken: TOKEN,
+          },
+        }),
+      ),
+    ).rejects.toThrow(/must use HTTPS/);
+    expect(other.calls).toHaveLength(0);
+  });
+});
+
+describe("deployApp from an image", () => {
+  it("logs in through stdin with a throwaway config, pulls and tags the image", async () => {
+    const host = dockerHost();
+    const output = await deployApp(
+      host.runtime,
+      deployCommand({
+        source: {
+          kind: "image",
+          image: "ghcr.io/acme/web:3f9a1c2",
+          registryUser: "acme-bot",
+          registryPassword: REGISTRY_PASSWORD,
+        },
+      }),
+    );
+    expect(output).toMatchObject({ image: TAG, imageDigest: "sha256:abc123" });
+    const login = host.calls.find((call) => call.args[0] === "login");
+    expect(login?.args).toEqual([
+      "login",
+      "--username",
+      "acme-bot",
+      "--password-stdin",
+      "ghcr.io",
+    ]);
+    expect(login?.input).toBe(REGISTRY_PASSWORD);
+    expect(login?.env).toEqual({
+      DOCKER_CONFIG: "/var/lib/dokkr-agent/builds/b-1",
+    });
+    const pull = host.calls.find((call) => call.args[0] === "pull");
+    expect(pull?.env).toEqual(login?.env);
+    expect(host.lines().slice(0, 5)).toEqual([
+      "docker login --username acme-bot --password-stdin ghcr.io",
+      "docker pull ghcr.io/acme/web:3f9a1c2",
+      `docker tag ghcr.io/acme/web:3f9a1c2 ${TAG}`,
+      `docker image inspect --format {{json .RepoDigests}} ${TAG}`,
+      "docker image rm ghcr.io/acme/web:3f9a1c2",
+    ]);
+    expect(host.removed).toContain("/var/lib/dokkr-agent/builds/b-1");
+    for (const call of host.calls) {
+      expect(call.line).not.toContain(REGISTRY_PASSWORD);
+    }
+    expect(host.lines()).toContain(`docker stop --time 30 ${OLD}`);
+  });
+});
+
+describe("rollbackApp", () => {
+  it("starts the earlier image with env, checks health and switches", async () => {
+    const host = dockerHost();
+    const command = hostCommandSchema.parse({
+      type: "rollbackApp",
+      deploymentId: DEPLOYMENT_ID,
+      app: APP,
+      image: "dokkr/web:11111111-2222-4333-8444-555555555555",
+      env: ENV,
+    });
+    if (command.type !== "rollbackApp") throw new Error("Not a rollback.");
+    const output = await rollbackApp(host.runtime, command);
+    expect(output).toMatchObject({
+      kind: "deploy",
+      image: command.image,
+      imageDigest: "sha256:feedface",
+    });
+    expect(host.lines()).toContain(
+      `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped --memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --env-file ${ENV_FILE} --label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID} ${command.image}`,
+    );
+    expect(state(host.files).apps.web?.image).toBe(command.image);
+    expect(host.lines()).toContain(`docker stop --time 30 ${OLD}`);
+  });
+
+  it("fails without touching anything when the image was pruned", async () => {
+    const host = dockerHost({ fail: (call) => call.args[1] === "inspect" });
+    const command = hostCommandSchema.parse({
+      type: "rollbackApp",
+      deploymentId: DEPLOYMENT_ID,
+      app: APP,
+      image: "dokkr/web:gone",
+      env: {},
+    });
+    if (command.type !== "rollbackApp") throw new Error("Not a rollback.");
+    await expect(rollbackApp(host.runtime, command)).rejects.toThrow(
+      /no longer on this server/,
+    );
+    expect(state(host.files)).toEqual(OLD_STATE);
+  });
+});

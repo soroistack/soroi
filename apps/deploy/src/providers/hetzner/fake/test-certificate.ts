@@ -1,0 +1,27 @@
+// A self-signed test certificate for shop.example.com and www.shop.example.com, valid for 100 years.
+// The keys are test data only. They protect nothing.
+export const TEST_CERTIFICATE = `-----BEGIN CERTIFICATE-----
+MIIBwjCCAWigAwIBAgIUPG0wROLuZqMTRYfxsJWW/xR/QDwwCgYIKoZIzj0EAwIw
+GzEZMBcGA1UEAwwQc2hvcC5leGFtcGxlLmNvbTAgFw0yNjEwMjkyMTE3NTdaGA8y
+MTI2MTAwNTIxMTc1N1owGzEZMBcGA1UEAwwQc2hvcC5leGFtcGxlLmNvbTBZMBMG
+ByqGSM49AgEGCCqGSM49AwEHA0IABNRtpCI0EA+BZrx9yWSy0OXVMlB32NWZHCff
+0IVXmJcP6LOV60gWxYc+reitYGFUD6bf4p71BqH2yj00OjjwfwyjgYcwgYQwHQYD
+VR0OBBYEFJHkpV/GF6rNc4w9k+pcP7kjzZo7MB8GA1UdIwQYMBaAFJHkpV/GF6rN
+c4w9k+pcP7kjzZo7MA8GA1UdEwEB/wQFMAMBAf8wMQYDVR0RBCowKIIQc2hvcC5l
+eGFtcGxlLmNvbYIUd3d3LnNob3AuZXhhbXBsZS5jb20wCgYIKoZIzj0EAwIDSAAw
+RQIhAIxwDVzwm5Oz9gaqbvK7JawAoYvmA5GmeZyeB95mcPHrAiAI+CFPwZ9fcZnK
+bLrs9SvzMGPEyKHsolMagZO5j4rQ/g==
+-----END CERTIFICATE-----`;
+
+export const TEST_PRIVATE_KEY = `-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgwvZBkNiPpzoPon+t
+y14bCCm5ldx/PcDVx6dImrkMN4GhRANCAATUbaQiNBAPgWa8fclkstDl1TJQd9jV
+mRwn39CFV5iXD+izletIFsWHPq3orWBhVA+m3+Ke9Qah9so9NDo48H8M
+-----END PRIVATE KEY-----`;
+
+// A valid key that does not belong to TEST_CERTIFICATE.
+export const OTHER_PRIVATE_KEY = `-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgexDhZffzMxX5UjMN
+as85o5T8r0r4lNQjtxreAebnWaWhRANCAATiBvDTq48yc2y6sYXLl8NBEA3ccTk2
++yrpertZUGDNOI0tIX1icESNGYqdFqb5gf4nTzcrKFw9Nsdu5f7WgmNU
+-----END PRIVATE KEY-----`;

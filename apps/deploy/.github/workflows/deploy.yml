@@ -1,0 +1,41 @@
+name: Deploy dokkr.kaarel.dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time. A second one waits instead of cancelling a half-done deploy.
+concurrency:
+  group: deploy-dokkr
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.HOST }}
+    steps:
+      # Until the HOST secret exists (docs/deploy-todo.md step 4), pushes skip the deploy and the run stays green.
+      - name: Skip until the server is set up
+        if: env.HOST == ''
+        run: echo "::notice::HOST secret is not set. Deploy skipped. See docs/deploy-todo.md."
+
+      - name: Build & Deploy
+        if: env.HOST != ''
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          # Pins the server's ECDSA host key, the type the action's Go SSH client asks for first:
+          # ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2
+          fingerprint: ${{ secrets.HOST_FINGERPRINT }}
+          command_timeout: 30m
+          # ops/mvp/deploy.sh: install, build next to the live build, agent, migrate, swap, pm2 reload, health check.
+          script: |
+            set -e
+            cd /root/dokkr
+            git fetch origin main
+            git reset --hard origin/main
+            bash ops/mvp/deploy.sh

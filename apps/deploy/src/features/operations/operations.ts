@@ -1,0 +1,112 @@
+import type { PlanStep } from "~/features/operations/bundle";
+import { z } from "zod/v4";
+
+export const PLAN_STATUSES = [
+  "pending",
+  "approved",
+  "executing",
+  "rejected",
+  "executed",
+  "failed",
+  "expired",
+] as const;
+
+export const MCP_SCOPES = ["read", "write"] as const;
+
+export const ACTION_STATUSES = ["running", "success", "error"] as const;
+
+export const PLAN_TTL_MS = 15 * 60 * 1000;
+
+export type PlanStatus = (typeof PLAN_STATUSES)[number];
+export type McpScope = (typeof MCP_SCOPES)[number];
+export type ActionStatus = (typeof ACTION_STATUSES)[number];
+
+// Who asks for an operation. MCP tokens carry their scope and per-token monthly spend cap.
+export type Actor =
+  | { type: "user"; userId: string }
+  | {
+      type: "mcp";
+      userId: string;
+      tokenId: string;
+      scope: McpScope;
+      spendCapCents: number;
+    }
+  | { type: "assistant"; userId: string }
+  | { type: "system" };
+
+export type CheckResult = { ok: true } | { ok: false; reason: string };
+
+export interface PlanChecks {
+  quota: CheckResult;
+  spendCap: CheckResult;
+}
+
+// What a plan adds to the workspace's quota counters. Negative numbers free quota.
+// Example for a new server: { servers: 1, serverType: "cx23", primaryIpv4: 1 }.
+export interface QuotaDelta {
+  servers?: number;
+  // The server type the plan creates or resizes to. Dedicated vCPU types need the quota for them.
+  serverType?: string;
+  volumeGb?: number;
+  managedDatabases?: number;
+  primaryIpv4?: number;
+  loadBalancers?: number;
+}
+
+// One-off amounts (e.g. a domain's first year) are charged once when the plan runs.
+export interface PlanCost {
+  lines: { label: string; monthlyCents: number; oneOffCents?: number }[];
+  monthlyCents: number;
+  oneOffCents?: number;
+}
+
+// What an MCP token's auto-approve cap counts: the monthly price plus any one-off charge.
+export function capCentsOf(
+  cost: Pick<PlanCost, "monthlyCents" | "oneOffCents">,
+) {
+  return cost.monthlyCents + (cost.oneOffCents ?? 0);
+}
+
+// What a plan acts on, e.g. { type: "server", id: "…", label: "web-1" }.
+export interface PlanSubject {
+  type: string;
+  id: string | null;
+  label: string;
+}
+
+export interface Plan {
+  id: string;
+  operation: string;
+  workspaceId: string;
+  subject: PlanSubject;
+  summary: string;
+  effects: string[];
+  destructive: boolean;
+  paid: boolean;
+  cost: PlanCost;
+  checks: PlanChecks;
+  status: PlanStatus;
+  actor: Actor;
+  expiresAt: Date;
+  createdAt: Date;
+  executedAt: Date | null;
+  error: string | null;
+  // The steps of a plan bundle, in run order. Null for a single operation.
+  steps: PlanStep[] | null;
+}
+
+// What happens after planning.
+// auto: execute now. confirm: the UI user confirms in a dialog.
+// await_approval: a person approves the plan in the Dokkr UI. reject: the plan cannot run.
+export type ApprovalDecision =
+  | { outcome: "auto" }
+  | { outcome: "confirm" }
+  | { outcome: "await_approval"; reason: string }
+  | { outcome: "reject"; reason: string };
+
+export const planIdInput = z.object({ planId: z.uuid() });
+
+export const planOperationInput = z.object({
+  operation: z.string().min(1).max(100),
+  input: z.unknown(),
+});

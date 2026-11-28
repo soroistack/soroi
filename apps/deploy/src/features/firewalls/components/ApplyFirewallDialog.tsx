@@ -1,0 +1,92 @@
+import type { FirewallDetailData } from "~/features/firewalls/firewall-types";
+import { useState } from "react";
+import { ShieldPlus } from "lucide-react";
+import { MAX_FIREWALLS_PER_SERVER } from "~/features/firewalls/firewalls";
+import { Button } from "~/ui/Button";
+import { Checkbox } from "~/ui/Checkbox";
+import { Dialog } from "~/ui/Dialog";
+
+interface ApplyFirewallDialogProps {
+  candidates: FirewallDetailData["candidates"];
+  // Resolves true when the firewall was applied.
+  onApply: (serverIds: string[]) => Promise<boolean>;
+}
+
+export function ApplyFirewallDialog({
+  candidates,
+  onApply,
+}: ApplyFirewallDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [pending, setPending] = useState(false);
+
+  async function submit() {
+    setPending(true);
+    try {
+      if (await onApply(selected)) setOpen(false);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setSelected([]);
+      }}
+      trigger={
+        <Button size="sm" disabled={candidates.length === 0}>
+          <ShieldPlus />
+          Apply to servers
+        </Button>
+      }
+      title="Apply to servers"
+      description={`A server can have ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Dokkr egress guard. Free.`}
+    >
+      <div className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-2">
+          {candidates.map((server) => {
+            const full = server.firewallCount >= MAX_FIREWALLS_PER_SERVER;
+            return (
+              <li
+                key={server.id}
+                className="flex items-center justify-between gap-4"
+              >
+                <Checkbox
+                  label={server.name}
+                  disabled={full}
+                  checked={selected.includes(server.id)}
+                  onCheckedChange={(checked) =>
+                    setSelected((current) =>
+                      checked
+                        ? [...current, server.id]
+                        : current.filter((id) => id !== server.id),
+                    )
+                  }
+                />
+                <span className="text-fg-subtle font-mono text-xs">
+                  {full ? "firewall limit reached" : server.location}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            loading={pending}
+            disabled={selected.length === 0}
+            onClick={() => void submit()}
+          >
+            Apply firewall
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}

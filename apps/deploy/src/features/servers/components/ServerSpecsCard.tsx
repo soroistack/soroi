@@ -1,0 +1,85 @@
+import type { ServerDetailData } from "~/features/servers/server-outputs";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { BackupsToggle } from "~/features/servers/components/BackupsToggle";
+import { DiskUsageBar } from "~/features/servers/components/DiskUsageBar";
+import { diskUsage } from "~/features/servers/disk-usage";
+import { useTRPC } from "~/platform/trpc-client";
+import { Card } from "~/ui/Card";
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+interface ServerSpecsCardProps {
+  server: ServerDetailData;
+  onPlanStarted: (planId: string) => void;
+}
+
+export function ServerSpecsCard({
+  server,
+  onPlanStarted,
+}: ServerSpecsCardProps) {
+  const trpc = useTRPC();
+  const { data: summary } = useSuspenseQuery(
+    trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
+  );
+  // Only app servers run the agent that measures the disk.
+  const disk = summary.appServer ? diskUsage(summary.live) : null;
+  const type = server.serverType;
+  const rows = [
+    { label: "Type", value: type.name.toUpperCase(), mono: true },
+    { label: "vCPU", value: String(type.cores), mono: true },
+    { label: "Memory", value: `${type.memoryGb} GB`, mono: true },
+    { label: "Disk", value: `${server.primaryDiskGb} GB`, mono: true },
+    {
+      label: "Architecture",
+      value: type.architecture === "arm" ? "Arm64" : "x86",
+      mono: false,
+    },
+    {
+      label: "Image",
+      value: server.image?.name ?? "Custom image",
+      mono: true,
+    },
+    {
+      label: "Created",
+      value: `${dateFormat.format(server.createdAt)} UTC`,
+      mono: true,
+    },
+  ];
+
+  return (
+    <Card title="Specs">
+      <dl className="flex flex-col gap-2 text-sm">
+        {rows.map((row) => (
+          <div key={row.label} className="flex justify-between gap-4">
+            <dt className="text-fg-subtle">{row.label}</dt>
+            <dd
+              className={
+                row.mono ? "text-fg font-mono tabular-nums" : "text-fg"
+              }
+            >
+              {row.value}
+            </dd>
+          </div>
+        ))}
+        {disk ? <DiskUsageBar usage={disk} className="mt-1" /> : null}
+        <div className="border-line mt-1 flex items-center justify-between gap-4 border-t pt-3">
+          <dt className="flex flex-col">
+            <span className="text-fg">Daily backups</span>
+            <span className="text-fg-subtle text-xs">
+              {server.backupWindow
+                ? `Window ${server.backupWindow} UTC`
+                : "Off"}
+            </span>
+          </dt>
+          <dd>
+            <BackupsToggle server={server} onPlanStarted={onPlanStarted} />
+          </dd>
+        </div>
+      </dl>
+    </Card>
+  );
+}

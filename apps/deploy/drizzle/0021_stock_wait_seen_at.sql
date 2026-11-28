@@ -1,0 +1,1 @@
+ALTER TABLE "server_stock_wait" ADD COLUMN "seen_at" timestamp with time zone;

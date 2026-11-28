@@ -1,0 +1,148 @@
+// A fake app server for host agent tests: records every program call, serves scripted output,
+// keeps files in memory and never runs Docker.
+import type { DeploymentLogRequest } from "~/features/apps/host-protocol";
+
+import type { ProcessResult, RunOptions } from "../run-process";
+import type { HostContext, HostRuntime, MoveFileRequest } from "./host-context";
+import { createLock } from "./host-state";
+
+export interface HostCall {
+  command: string;
+  args: string[];
+  input: string | undefined;
+  env: Record<string, string> | undefined;
+  line: string;
+}
+
+export function createHostTestContext(
+  options: {
+    // Output for a call, or undefined for an empty success. `emit` streams lines to onLine.
+    respond?: (
+      call: HostCall,
+      emit: (line: string) => void,
+    ) => Partial<ProcessResult> | undefined;
+    files?: Record<string, string>;
+    // Status codes the health check gets, in order. The last one repeats.
+    health?: (number | null)[];
+    postLog?: (body: DeploymentLogRequest) => Promise<void>;
+    // Status codes uploads get, in order. The last one repeats.
+    uploads?: (number | null)[];
+    // Status codes of the move relay. Defaults to 200.
+    moveStatus?: { send?: number | null; fetch?: number | null };
+  } = {},
+) {
+  const calls: HostCall[] = [];
+  const files = new Map(Object.entries(options.files ?? {}));
+  const modes = new Map<string, number>();
+  // Every file content ever written, so tests can check nothing secret was on disk.
+  const written: { path: string; content: string; mode: number }[] = [];
+  const removed: string[] = [];
+  const logs: string[] = [];
+  const posted: DeploymentLogRequest[] = [];
+  const healthUrls: string[] = [];
+  const uploaded: { url: string; path: string }[] = [];
+  const moved: { direction: "send" | "fetch"; request: MoveFileRequest }[] = [];
+  const uploadStatus = [...(options.uploads ?? [200])];
+  const health = [...(options.health ?? [200])];
+  let time = Date.parse("2026-10-30T12:00:00Z");
+  let tempDirs = 0;
+
+  const ctx: HostContext = {
+    run: (command: string, args: string[], runOptions: RunOptions = {}) => {
+      const call = {
+        command,
+        args,
+        input: runOptions.input,
+        env: runOptions.env,
+        line: [command, ...args].join(" "),
+      };
+      calls.push(call);
+      const response = options.respond?.(call, (line) =>
+        runOptions.onLine?.(line),
+      );
+      return Promise.resolve({ code: 0, stdout: "", stderr: "", ...response });
+    },
+    files: {
+      read: (path) => Promise.resolve(files.get(path) ?? null),
+      write: (path, content, mode) => {
+        files.set(path, content);
+        modes.set(path, mode);
+        written.push({ path, content, mode });
+        return Promise.resolve();
+      },
+      remove: (path) => {
+        removed.push(path);
+        for (const key of [...files.keys()]) {
+          if (key === path || key.startsWith(`${path}/`)) files.delete(key);
+        }
+        return Promise.resolve();
+      },
+    },
+    now: () => new Date(time),
+    sleep: (ms) => {
+      time += ms;
+      return Promise.resolve();
+    },
+    log: (message) => logs.push(message),
+    makeTempDir: () => {
+      tempDirs += 1;
+      return Promise.resolve(`/var/lib/dokkr-agent/builds/b-${tempDirs}`);
+    },
+    httpStatus: (url) => {
+      healthUrls.push(url);
+      const status = health.length > 1 ? health.shift() : health[0];
+      return Promise.resolve(status ?? null);
+    },
+    postLog:
+      options.postLog ??
+      ((body) => {
+        posted.push(body);
+        return Promise.resolve();
+      }),
+    // Timers never fire on their own. Tests flush the log explicitly.
+    schedule: () => () => undefined,
+    resources: () => ({ memoryBytes: 4 * 2 ** 30, cpus: 2 }),
+    askpassPath: "/usr/local/bin/dokkr-agent",
+    putFile: (url, path) => {
+      uploaded.push({ url, path });
+      const status =
+        uploadStatus.length > 1 ? uploadStatus.shift() : uploadStatus[0];
+      return Promise.resolve({ status: status ?? null, sizeBytes: 1234 });
+    },
+    moveFiles: {
+      send: (request) => {
+        moved.push({ direction: "send", request });
+        const status = options.moveStatus?.send;
+        return Promise.resolve({
+          status: status === undefined ? 200 : status,
+          sizeBytes: 4321,
+        });
+      },
+      fetch: (request) => {
+        moved.push({ direction: "fetch", request });
+        const status = options.moveStatus?.fetch;
+        return Promise.resolve({
+          status: status === undefined ? 200 : status,
+          sizeBytes: 4321,
+        });
+      },
+    },
+  };
+  const runtime: HostRuntime = { ctx, lock: createLock() };
+  const lines = () => calls.map((call) => call.line);
+  return {
+    ctx,
+    runtime,
+    calls,
+    files,
+    modes,
+    written,
+    removed,
+    logs,
+    posted,
+    healthUrls,
+    uploaded,
+    moved,
+    lines,
+  };
+}
