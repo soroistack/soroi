@@ -1,0 +1,46 @@
+import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+// Append-only. No foreign keys, so the log outlives deleted projects, secrets and people.
+export const activity = pgTable(
+  "activity",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    workspaceId: uuid().notNull(),
+    projectId: uuid(),
+    secretId: uuid(),
+    // Null when a share link is opened by someone without an account.
+    actorId: uuid(),
+    // The person a grant or revoke is about.
+    subjectId: uuid(),
+    action: text({
+      enum: [
+        "project.create",
+        "project.rename",
+        "project.delete",
+        "secret.create",
+        "secret.update",
+        "secret.delete",
+        "secret.reveal",
+        "secret.copy",
+        "secret.export",
+        "access.grant",
+        "access.change",
+        "access.revoke",
+        "person.revoke",
+        "rotation.dismiss",
+        "share.create",
+        "share.open",
+        "share.delete",
+      ],
+    }).notNull(),
+    // Names at the time of the event, for rows whose project or secret is gone.
+    label: text(),
+    ip: text(),
+    at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index().on(t.workspaceId, t.at),
+    index().on(t.secretId),
+    index().on(t.actorId),
+  ],
+);
