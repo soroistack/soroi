@@ -1,0 +1,21 @@
+# AGENTS.md
+
+Rules the code does not show. The stack and structure follow Dokkr and Copydeck: TanStack Start, tRPC, Drizzle, oxlint/oxfmt, vitest. SQLite (better-sqlite3) in `.data/`, migrated on start.
+
+## Before you finish
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass. Ask before every commit.
+
+## Structure
+
+- Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
+- One React component per `.tsx` file. Plain functions, no classes.
+- UI code imports types from `issue-types.ts`, never from `server/`.
+
+## Data rules
+
+- Every event goes through `ingestEvent` (`features/events/server/ingest.ts`). It owns grouping and regressions.
+- Every SDK sends the protocol in `features/events/protocol.ts`. Change the SDKs (`sdk/js`, `sdk/php`, `sdk/python`) together with it.
+- SDK code runs inside other people's apps: no dependencies, rate limited, never throws, never sends secret headers.
+- Each guide in `features/docs/guides/` must be tried in a real app of that framework before it changes. Note in the PR which ones were tried.
+- `pnpm seed` must keep working: it is the demo. It reads the demo files, so seeded frames match the real source.

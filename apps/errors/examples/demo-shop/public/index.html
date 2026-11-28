@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo Shop</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script
+      src="http://localhost:3060/hibi.js"
+      data-dsn="http://shopweb_pk_demo@localhost:3060/shop-web"
+      data-release="web@8c41d2e"
+    ></script>
+  </head>
+  <body>
+    <header>
+      <h1>Demo Shop</h1>
+      <p>
+        A shop with bugs on purpose. Click a button, then open the
+        <a href="http://localhost:3060/p/shop-web">Hibi inbox</a>.
+      </p>
+    </header>
+
+    <section>
+      <h2>Browser errors</h2>
+      <p class="hint">
+        The page loads Hibi with one script tag. Project: shop-web.
+      </p>
+      <div class="row">
+        <button data-action="add-mug">Add mug to cart</button>
+        <button data-action="add-socks">Add socks to cart</button>
+        <span>TypeError in linePrice: socks have no discount</span>
+      </div>
+      <ul id="cart"></ul>
+      <p id="cart-empty" class="hint">The cart is empty.</p>
+      <div class="row">
+        <button data-action="delivery">Show delivery date</button>
+        <span id="delivery">RangeError: "tomorrow" is not a date</span>
+      </div>
+      <div class="row">
+        <button data-action="coupon">Apply coupon</button>
+        <span id="coupon">Unhandled rejection: the coupon is null</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Server errors</h2>
+      <p class="hint">The Node server uses @hibi/js. Project: shop-api.</p>
+      <div class="row">
+        <button data-action="checkout">Checkout (pickup)</button>
+        <span id="checkout-result">TypeError in shippingZone</span>
+      </div>
+      <div class="row">
+        <button data-action="track">Track order #9999</button>
+        <span id="track-result">TypeError in getOrder</span>
+      </div>
+      <div class="row">
+        <button data-action="crash">Run monthly report</button>
+        <span id="crash-result">An uncaught error stops the server</span>
+      </div>
+    </section>
+
+    <script src="/shop.js"></script>
+  </body>
+</html>

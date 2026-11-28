@@ -1,0 +1,30 @@
+{
+  "name": "@hibi/js",
+  "version": "0.1.0",
+  "description": "Hibi error tracking for browsers, Node, Bun and every JS framework.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/browser.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/browser.d.ts",
+      "node": "./dist/node.js",
+      "bun": "./dist/node.js",
+      "deno": "./dist/node.js",
+      "browser": "./dist/browser.js",
+      "default": "./dist/browser.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "default": "./dist/browser.js"
+    }
+  }
+}

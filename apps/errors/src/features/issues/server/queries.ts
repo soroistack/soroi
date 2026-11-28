@@ -1,0 +1,252 @@
+import type { IssueTab } from "~/features/issues/issue-tabs";
+import type { Db } from "~/platform/db";
+import type { IssueStatus } from "~/platform/schema";
+import { and, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
+import { event, issue } from "~/platform/schema";
+
+const HOUR = 3_600_000;
+
+const TAB_STATUSES: Record<IssueTab, IssueStatus[]> = {
+  inbox: ["new", "regressed"],
+  resolved: ["resolved"],
+  ignored: ["ignored"],
+};
+
+export function hourlyCounts(
+  db: Db,
+  issueIds: number[],
+  hours: number,
+  now: Date,
+) {
+  const result = new Map<number, number[]>();
+  if (issueIds.length === 0) return result;
+  const currentHour = Math.floor(now.getTime() / HOUR);
+  const rows = db
+    .select({
+      issueId: event.issueId,
+      hour: sql<number>`${event.timestamp} / ${HOUR}`.as("hour"),
+      count: sql<number>`count(*)`,
+    })
+    .from(event)
+    .where(
+      and(
+        inArray(event.issueId, issueIds),
+        gt(event.timestamp, new Date((currentHour - hours + 1) * HOUR)),
+      ),
+    )
+    .groupBy(event.issueId, sql`hour`)
+    .all();
+  for (const id of issueIds) {
+    result.set(
+      id,
+      Array.from({ length: hours }, () => 0),
+    );
+  }
+  for (const row of rows) {
+    const buckets = result.get(row.issueId);
+    const index = hours - 1 - (currentHour - Math.floor(row.hour));
+    if (buckets && index >= 0 && index < hours) buckets[index] = row.count;
+  }
+  return result;
+}
+
+const userKey = sql`coalesce(json_extract(${event.user}, '$.id'), json_extract(${event.user}, '$.email'), json_extract(${event.user}, '$.ipAddress'))`;
+
+export function userCounts(db: Db, issueIds: number[]) {
+  if (issueIds.length === 0) return new Map<number, number>();
+  const rows = db
+    .select({
+      issueId: event.issueId,
+      users: sql<number>`count(distinct ${userKey})`,
+    })
+    .from(event)
+    .where(inArray(event.issueId, issueIds))
+    .groupBy(event.issueId)
+    .all();
+  return new Map(rows.map((row) => [row.issueId, row.users]));
+}
+
+export function listIssues(
+  db: Db,
+  projectId: string,
+  filter: { tab: IssueTab; query?: string },
+  now: Date,
+) {
+  const conditions = [
+    eq(issue.projectId, projectId),
+    inArray(issue.status, TAB_STATUSES[filter.tab]),
+  ];
+  if (filter.query) {
+    const like = `%${filter.query.toLowerCase()}%`;
+    conditions.push(
+      sql`lower(${issue.title} || ' ' || ${issue.subtitle} || ' ' || coalesce(${issue.culprit}, '')) like ${like}`,
+    );
+  }
+  const rows = db
+    .select()
+    .from(issue)
+    .where(and(...conditions))
+    .orderBy(
+      // Regressions first: someone thought they were fixed.
+      sql`case ${issue.status} when 'regressed' then 0 else 1 end`,
+      desc(issue.lastSeen),
+    )
+    .limit(200)
+    .all();
+  const ids = rows.map((row) => row.id);
+  const counts = hourlyCounts(db, ids, 24, now);
+  const users = userCounts(db, ids);
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    subtitle: row.subtitle,
+    culprit: row.culprit,
+    level: row.level,
+    status: row.status,
+    eventCount: row.eventCount,
+    userCount: users.get(row.id) ?? 0,
+    firstSeen: row.firstSeen,
+    lastSeen: row.lastSeen,
+    firstRelease: row.firstRelease,
+    hourly: counts.get(row.id) ?? [],
+  }));
+}
+
+export function issueCounts(db: Db, projectId: string) {
+  const rows = db
+    .select({ status: issue.status, count: sql<number>`count(*)` })
+    .from(issue)
+    .where(eq(issue.projectId, projectId))
+    .groupBy(issue.status)
+    .all();
+  const byStatus = Object.fromEntries(
+    rows.map((row) => [row.status, row.count]),
+  );
+  return {
+    new: byStatus.new ?? 0,
+    regressed: byStatus.regressed ?? 0,
+    resolved: byStatus.resolved ?? 0,
+    ignored: byStatus.ignored ?? 0,
+  };
+}
+
+function tagSummary(db: Db, issueId: number) {
+  const rows = db
+    .select({
+      tags: event.tags,
+      release: event.release,
+      environment: event.environment,
+    })
+    .from(event)
+    .where(eq(event.issueId, issueId))
+    .orderBy(desc(event.timestamp))
+    .limit(500)
+    .all();
+  const counts = new Map<string, Map<string, number>>();
+  function add(key: string, value: string | null | undefined) {
+    if (!value) return;
+    const values = counts.get(key) ?? new Map<string, number>();
+    values.set(value, (values.get(value) ?? 0) + 1);
+    counts.set(key, values);
+  }
+  for (const row of rows) {
+    add("release", row.release);
+    add("environment", row.environment);
+    for (const [key, value] of Object.entries(row.tags)) add(key, value);
+  }
+  return [...counts.entries()].slice(0, 10).map(([key, values]) => ({
+    key,
+    total: [...values.values()].reduce((sum, value) => sum + value, 0),
+    top: [...values.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([value, count]) => ({ value, count })),
+  }));
+}
+
+export function getIssue(
+  db: Db,
+  projectId: string,
+  issueId: number,
+  eventId: string | undefined,
+  now: Date,
+) {
+  const row = db
+    .select()
+    .from(issue)
+    .where(and(eq(issue.projectId, projectId), eq(issue.id, issueId)))
+    .get();
+  if (!row) return null;
+
+  const latest = db
+    .select()
+    .from(event)
+    .where(eq(event.issueId, issueId))
+    .orderBy(desc(event.timestamp))
+    .limit(1)
+    .get();
+  const current =
+    (eventId
+      ? db
+          .select()
+          .from(event)
+          .where(and(eq(event.issueId, issueId), eq(event.id, eventId)))
+          .get()
+      : undefined) ?? latest;
+  if (!current) return null;
+
+  const older = db
+    .select({ id: event.id })
+    .from(event)
+    .where(
+      and(eq(event.issueId, issueId), lt(event.timestamp, current.timestamp)),
+    )
+    .orderBy(desc(event.timestamp))
+    .limit(1)
+    .get();
+  const newer = db
+    .select({ id: event.id })
+    .from(event)
+    .where(
+      and(eq(event.issueId, issueId), gt(event.timestamp, current.timestamp)),
+    )
+    .orderBy(event.timestamp)
+    .limit(1)
+    .get();
+  const position = db
+    .select({ count: sql<number>`count(*)` })
+    .from(event)
+    .where(
+      and(eq(event.issueId, issueId), gt(event.timestamp, current.timestamp)),
+    )
+    .get();
+
+  return {
+    issue: {
+      id: row.id,
+      title: row.title,
+      subtitle: row.subtitle,
+      culprit: row.culprit,
+      level: row.level,
+      status: row.status,
+      eventCount: row.eventCount,
+      userCount: userCounts(db, [row.id]).get(row.id) ?? 0,
+      firstSeen: row.firstSeen,
+      lastSeen: row.lastSeen,
+      firstRelease: row.firstRelease,
+      lastRelease: row.lastRelease,
+      regressedAt: row.regressedAt,
+      resolvedAt: row.resolvedAt,
+      hourly: hourlyCounts(db, [row.id], 72, now).get(row.id) ?? [],
+      tags: tagSummary(db, row.id),
+    },
+    event: {
+      ...current,
+      position: (position?.count ?? 0) + 1,
+      olderId: older?.id ?? null,
+      newerId: newer?.id ?? null,
+    },
+  };
+}
+
+export type IssueDetail = NonNullable<ReturnType<typeof getIssue>>;

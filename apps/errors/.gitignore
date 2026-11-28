@@ -1,0 +1,14 @@
+node_modules
+.nitro/
+.output/
+.tanstack/
+.cache
+dist/
+.env
+.env*.local
+.data/
+public/hibi.js
+public/sdk/
+sdk/js/dist/
+.claude/settings.local.json
+.claude/worktrees/

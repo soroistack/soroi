@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Token names and values follow Dokkr, PlainGit and Copydeck. Hibi's lead color is accent: the gold of kintsugi, which repairs a crack.
+   Danger marks errors. Plasma marks regressions, because they need a person again. */
+:root {
+  --canvas: oklch(0.975 0.008 240);
+  --surface: oklch(1 0 0);
+  --raised: oklch(0.95 0.011 245);
+  --line: oklch(0.35 0.04 260 / 0.12);
+  --line-strong: oklch(0.35 0.04 260 / 0.24);
+  --fg: oklch(0.22 0.035 262);
+  --fg-muted: oklch(0.45 0.03 258);
+  --fg-subtle: oklch(0.6 0.025 255);
+  --accent: oklch(0.55 0.12 65);
+  --accent-ink: oklch(0.99 0.02 85);
+  --plasma: oklch(0.54 0.2 345);
+  --danger: oklch(0.55 0.2 27);
+  --add: oklch(0.5 0.13 150);
+  --add-bg: oklch(0.7 0.15 150 / 0.14);
+  --del: oklch(0.53 0.19 27);
+  --del-bg: oklch(0.68 0.19 25 / 0.12);
+  --grid-line: oklch(0.35 0.04 260 / 0.07);
+  --menu-shadow: oklch(0.3 0.04 262 / 0.18);
+  --scrim: oklch(0.2 0.03 262 / 0.35);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: oklch(0.14 0.03 262);
+    --surface: oklch(0.18 0.032 262);
+    --raised: oklch(0.235 0.035 262);
+    --line: oklch(0.82 0.04 240 / 0.11);
+    --line-strong: oklch(0.82 0.04 240 / 0.22);
+    --fg: oklch(0.95 0.012 235);
+    --fg-muted: oklch(0.74 0.03 245);
+    --fg-subtle: oklch(0.56 0.03 250);
+    --accent: oklch(0.83 0.13 82);
+    --accent-ink: oklch(0.22 0.05 70);
+    --plasma: oklch(0.72 0.21 345);
+    --danger: oklch(0.68 0.21 25);
+    --add: oklch(0.82 0.15 150);
+    --add-bg: oklch(0.75 0.16 150 / 0.12);
+    --del: oklch(0.74 0.17 25);
+    --del-bg: oklch(0.68 0.2 25 / 0.14);
+    --grid-line: oklch(0.82 0.04 240 / 0.05);
+    --menu-shadow: oklch(0.05 0.03 262 / 0.7);
+    --scrim: oklch(0.08 0.03 262 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-display: "Unbounded Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-mono--font-feature-settings: "liga" 0, "calt" 0;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --text-title: 1.625rem;
+  --text-title--line-height: 1.2;
+
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --radius-chip: 6px;
+
+  --shadow-highlight: inset 0 1px 0 oklch(1 0 0 / 0.04);
+  --shadow-menu:
+    0 16px 48px -12px var(--menu-shadow), inset 0 1px 0 oklch(1 0 0 / 0.05);
+  --shadow-button: inset 0 1px 0 oklch(1 0 0 / 0.3);
+  --shadow-button-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.3), 0 0 24px -4px var(--accent);
+  --shadow-focus: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
+  --shadow-kbd: inset 0 -1px 0 var(--line-strong);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-plasma: var(--plasma);
+  --color-danger: var(--danger);
+  --color-add: var(--add);
+  --color-add-bg: var(--add-bg);
+  --color-del: var(--del);
+  --color-del-bg: var(--del-bg);
+  --color-scrim: var(--scrim);
+}
+
+@theme {
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Dokkr's instrument grid. It fades out below the top of the page, so lists sit on a plain canvas. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(
+      ellipse 90% 60% at 50% 0%,
+      black 30%,
+      transparent 85%
+    );
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--accent) 30%, transparent);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
