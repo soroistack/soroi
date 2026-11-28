@@ -1,0 +1,11 @@
+{
+  "name": "admin-ui-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.19.0",
+  "scripts": {
+    "dev": "pnpm --filter playground dev",
+    "build": "pnpm --filter playground build",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

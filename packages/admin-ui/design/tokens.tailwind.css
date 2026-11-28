@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Theme · Light */
+@theme static {
+  --color-canvas: #F6F5F2;
+  --color-surface: #FFFFFF;
+  --color-bg-muted: #F3F2EE;
+  --color-hover: #FAF9F7;
+  --color-border-default: #E7E5E0;
+  --color-strong: #D6D3CC;
+  --color-text-default: #1C1B19;
+  --color-text-muted: #6B6862;
+  --color-subtle: #9A968E;
+  --color-bg: #1E1D1B;
+  --color-sidebar-fg: #EDEBE7;
+  --color-sidebar-muted: #8C8981;
+  --color-active: #2F2D2A;
+  --color-field: #2A2826;
+  --color-success: #2F7D4F;
+  --color-success-soft: #E7F2EA;
+  --color-warning: #9A5A06;
+  --color-warning-soft: #FBF0DC;
+  --color-danger: #C2362B;
+  --color-danger-soft: #FBE7E4;
+  --color-info: #2B6CB0;
+  --color-info-soft: #E5EEF8;
+}
+/* Theme · Dark */
+[data-theme="Dark"] {
+  --color-canvas: #121211;
+  --color-surface: #1B1A19;
+  --color-bg-muted: #232220;
+  --color-hover: #201F1D;
+  --color-border-default: #2E2C2A;
+  --color-strong: #3C3A37;
+  --color-text-default: #EDEBE7;
+  --color-text-muted: #A29F98;
+  --color-subtle: #75726C;
+  --color-bg: #0B0B0A;
+  --color-sidebar-fg: #EDEBE7;
+  --color-sidebar-muted: #7C7972;
+  --color-active: #1E1D1B;
+  --color-field: #171615;
+  --color-success: #5DBB83;
+  --color-success-soft: #1C2E22;
+  --color-warning: #E0A54B;
+  --color-warning-soft: #33281A;
+  --color-danger: #F07A6E;
+  --color-danger-soft: #3A1F1C;
+  --color-info: #6FA8E8;
+  --color-info-soft: #1A2738;
+}
+/* Brand · Ember */
+@theme static {
+  --color-accent-default: #EE5A1B;
+  --color-accent-fg: #FFFFFF;
+  --color-soft: rgba(238, 90, 27, 0.12);
+}
+/* Brand · Indigo */
+[data-brand="Indigo"] {
+  --color-accent-default: #5B54E8;
+  --color-accent-fg: #FFFFFF;
+  --color-soft: rgba(91, 84, 232, 0.12);
+}
+/* Brand · Forest */
+[data-brand="Forest"] {
+  --color-accent-default: #1F7A55;
+  --color-accent-fg: #FFFFFF;
+  --color-soft: rgba(31, 122, 85, 0.12);
+}
+/* Shape · Mode 1 */
+@theme static {
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: "DM Sans";
+  --font-mono: "JetBrains Mono";
+}
