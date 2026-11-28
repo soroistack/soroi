@@ -1,0 +1,212 @@
+import type { OverlayActor } from "~/features/overlay/server/service";
+import type { SyncCell } from "~/features/translations/translations";
+import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
+import { z } from "zod/v4";
+import {
+  guidesForOrigin,
+  recordSeen,
+} from "~/features/locations/server/service";
+import { authenticateOverlay } from "~/features/overlay/server/service";
+import { getProjectById } from "~/features/projects/server/service";
+import { applyChanges } from "~/features/translations/server/apply-changes";
+import { failureMessage } from "~/features/translations/server/failure-message";
+import {
+  revision,
+  translation,
+  translationKey,
+} from "~/features/translations/server/schema";
+import {
+  draftGroupSchema,
+  findStaleLocales,
+  keySchema,
+  localeCodeSchema,
+} from "~/features/translations/translations";
+import { db } from "~/platform/db";
+
+// The browser sends the preflight without the token, so it gets an answer for any origin.
+// The real request then passes only from the origin its grant was made for.
+function corsHeaders(origin: string | null): Record<string, string> {
+  if (!origin) return {};
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "600",
+    Vary: "Origin",
+  };
+}
+
+function json(request: Request, body: unknown, status = 200) {
+  return Response.json(body, {
+    status,
+    headers: corsHeaders(request.headers.get("origin")),
+  });
+}
+
+export function handleOverlayPreflight(request: Request) {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(request.headers.get("origin")),
+  });
+}
+
+async function withGrant(
+  request: Request,
+  run: (grant: OverlayActor) => Promise<Response>,
+) {
+  const grant = await authenticateOverlay(db, request);
+  if (!grant) {
+    return json(
+      request,
+      { error: "Sign in to Copydeck again from this page." },
+      401,
+    );
+  }
+  return run(grant);
+}
+
+export function handleOverlayTexts(request: Request) {
+  return withGrant(request, async (grant) => {
+    const found = await getProjectById(db, grant.projectId);
+    if (!found) return json(request, { error: "Project not found." }, 404);
+    const rows = await db
+      .select({
+        key: translationKey.key,
+        description: translationKey.description,
+        locale: translation.locale,
+        value: translation.value,
+        draftValue: translation.draftValue,
+        syncedAt: translation.syncedAt,
+        contentChangedAt: translation.contentChangedAt,
+      })
+      .from(translationKey)
+      .leftJoin(translation, eq(translation.keyId, translationKey.id))
+      .where(eq(translationKey.projectId, found.id))
+      .orderBy(asc(translationKey.key));
+    const keys = new Map<
+      string,
+      {
+        key: string;
+        description: string;
+        values: Record<string, string>;
+        drafts: Record<string, string>;
+        earlier: Record<string, string[]>;
+        stale: Record<string, string[]>;
+      }
+    >();
+    const sync = new Map<string, Record<string, SyncCell>>();
+    for (const row of rows) {
+      const entry = keys.get(row.key) ?? {
+        key: row.key,
+        description: row.description,
+        values: {},
+        drafts: {},
+        earlier: {},
+        stale: {},
+      };
+      keys.set(row.key, entry);
+      if (!row.locale) continue;
+      const cells = sync.get(row.key) ?? {};
+      cells[row.locale] = row;
+      sync.set(row.key, cells);
+      if (row.value !== null) entry.values[row.locale] = row.value;
+      if (row.draftValue !== null) entry.drafts[row.locale] = row.draftValue;
+    }
+    for (const [key, cells] of sync) {
+      const entry = keys.get(key);
+      if (entry) entry.stale = findStaleLocales(cells);
+    }
+    // A dev or staging site often runs texts from before the last pull, so earlier texts must match too.
+    const earlier = await db
+      .selectDistinct({
+        key: revision.keyName,
+        locale: revision.locale,
+        text: revision.before,
+      })
+      .from(revision)
+      .where(
+        and(
+          eq(revision.projectId, found.id),
+          inArray(revision.kind, ["value", "draft_published"]),
+          isNotNull(revision.before),
+        ),
+      );
+    for (const row of earlier) {
+      const entry = keys.get(row.key);
+      if (!entry || !row.locale || !row.text) continue;
+      if (row.text === entry.values[row.locale]) continue;
+      (entry.earlier[row.locale] ??= []).push(row.text);
+    }
+    return json(request, {
+      project: {
+        slug: found.slug,
+        name: found.name,
+        sourceLocale: found.sourceLocale,
+      },
+      locales: found.locales,
+      user: { name: grant.userName },
+      keys: [...keys.values()],
+      guides: await guidesForOrigin(db, found.id, grant.origin),
+    });
+  });
+}
+
+const saveSchema = z.object({
+  message: z.string(),
+  edits: z
+    .array(
+      z.object({
+        key: keySchema,
+        locale: localeCodeSchema,
+        value: z.string().max(20_000),
+        draft: z.boolean().default(false),
+        draftGroup: draftGroupSchema.optional(),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+
+export function handleOverlaySave(request: Request) {
+  return withGrant(request, async (grant) => {
+    const parsed = saveSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success)
+      return json(request, { error: "Invalid request." }, 400);
+    const result = await applyChanges(db, {
+      projectId: grant.projectId,
+      actor: { userId: grant.userId, source: "overlay" },
+      message: parsed.data.message,
+      edits: parsed.data.edits.map((edit) => ({
+        type: "set" as const,
+        ...edit,
+      })),
+    });
+    if (!result.ok)
+      return json(request, { error: failureMessage(result) }, 400);
+    return json(request, { changeNumber: result.changeSet?.number ?? null });
+  });
+}
+
+const seenSchema = z.object({
+  url: z.string().max(2000),
+  title: z.string().max(500).default(""),
+  keys: z.array(keySchema).max(500),
+});
+
+// The editor reports the keys it found on a page, so every key can link to the pages that show it.
+export function handleOverlaySeen(request: Request) {
+  return withGrant(request, async (grant) => {
+    const parsed = seenSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success)
+      return json(request, { error: "Invalid request." }, 400);
+    const result = await recordSeen(db, {
+      projectId: grant.projectId,
+      origin: grant.origin,
+      url: parsed.data.url,
+      title: parsed.data.title,
+      keys: parsed.data.keys,
+      userId: grant.userId,
+    });
+    return json(request, result);
+  });
+}

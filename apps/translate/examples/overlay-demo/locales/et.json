@@ -1,0 +1,29 @@
+{
+  "account": {
+    "logout": "Logi välja",
+    "title": "Minu konto"
+  },
+  "checkout": {
+    "pay_button": "Maksa ja kinnita tellimus",
+    "terms": "Nõustun tingimustega",
+    "title": "Vormista tellimus 2"
+  },
+  "delivery": {
+    "courier": "2 Kuller",
+    "parcel_machine": "Pakiautomaat",
+    "title": "Tarneviis",
+    "track": "Jälgi oma pakki"
+  },
+  "footer": {
+    "contact": "Kontakt",
+    "copyright": "© Demopood"
+  },
+  "nav": {
+    "cart": "Ostukorv",
+    "home": "Avaleht"
+  },
+  "product": {
+    "add_to_cart": "Lisa korvi",
+    "out_of_stock": "Otsas"
+  }
+}

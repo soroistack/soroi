@@ -1,0 +1,12 @@
+node_modules
+.nitro/
+.output/
+.tanstack/
+.cache
+dist/
+.env
+.env*.local
+public/cli/
+.claude/settings.local.json
+.claude/worktrees/
+public/overlay.js

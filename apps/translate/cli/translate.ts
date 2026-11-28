@@ -1,0 +1,414 @@
+import { existsSync } from "node:fs";
+import { glob, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, relative, resolve } from "node:path";
+import { parseArgs } from "node:util";
+
+// The translate CLI. Runs on Node 22+ or Bun, with no dependencies.
+// Copydeck serves the built file at /cli/translate.mjs.
+import type {
+  ExportResponse,
+  FileFormat,
+  LocaleDiff,
+  UpsertKey,
+  UpsertResponse,
+} from "../src/features/sync/sync-format";
+import {
+  diffValues,
+  flatten,
+  isEmptyDiff,
+  localeFilePath,
+  stringifyLocaleFile,
+  valuesForLocale,
+} from "../src/features/sync/sync-format";
+
+const CONFIG_FILE = "translate.config.json";
+
+interface Config {
+  url: string;
+  project: string;
+  // Path of each language file, with {locale} in it, e.g. src/locales/{locale}.json
+  files: string;
+  format: FileFormat;
+  // Optional: find keys used in the code, so `check` fails on keys the app does not have.
+  scan?: { include: string[]; pattern: string };
+}
+
+const HELP = `translate: sync this repo's language files with Copydeck
+
+  translate init --url <copydeck url> --project <slug> [--files src/locales/{locale}.json] [--flat]
+  translate pull [--drafts] [--group <name>]   write the language files from Copydeck
+  translate push -m "<why>" [--overwrite]      send new keys and texts from the files to Copydeck
+  translate check [--drafts] [--allow-missing] fail when the files are behind Copydeck or texts are missing
+  translate publish-drafts [--group <name>] [-m "<why>"]
+  translate changes                            show the latest changes
+
+The token comes from TRANSLATE_TOKEN, or from a TRANSLATE_TOKEN line in .env or .env.local.
+Add --dry-run to pull and push to see what would change.`;
+
+// A failure the person can fix. main() prints only its message, without a stack trace.
+function fail(message: string): never {
+  throw Object.assign(new Error(message), { expected: true });
+}
+
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+function findConfigDir(start: string) {
+  let dir = resolve(start);
+  for (;;) {
+    if (existsSync(join(dir, CONFIG_FILE))) return dir;
+    const parent = dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+}
+
+async function loadConfig() {
+  const dir = findConfigDir(process.cwd());
+  if (!dir)
+    fail(
+      `No ${CONFIG_FILE} found. Run: translate init --url <copydeck url> --project <slug>`,
+    );
+  const config = JSON.parse(
+    await readFile(join(dir, CONFIG_FILE), "utf8"),
+  ) as Config;
+  if (!config.url || !config.project || !config.files)
+    fail(`${CONFIG_FILE} needs url, project and files.`);
+  return { dir, config: { ...config, format: config.format ?? "nested" } };
+}
+
+async function readToken(dir: string) {
+  const fromEnv = process.env.TRANSLATE_TOKEN;
+  if (fromEnv) return fromEnv;
+  for (const name of [".env.local", ".env"]) {
+    const path = join(dir, name);
+    if (!existsSync(path)) continue;
+    const match = /^TRANSLATE_TOKEN\s*=\s*["']?([^"'\s]+)/m.exec(
+      await readFile(path, "utf8"),
+    );
+    if (match?.[1]) return match[1];
+  }
+  fail(
+    "No token. Create one in Copydeck (project settings) and set TRANSLATE_TOKEN.",
+  );
+}
+
+async function api<T>(
+  config: Config,
+  token: string,
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const response = await fetch(
+    `${config.url.replace(/\/$/, "")}/api/v1/${path}`,
+    {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    },
+  );
+  const data = (await response.json().catch(() => ({}))) as T & {
+    error?: string;
+  };
+  if (!response.ok)
+    fail(
+      `Copydeck said ${response.status}: ${data.error ?? response.statusText}`,
+    );
+  return data;
+}
+
+async function readLocaleFile(dir: string, config: Config, locale: string) {
+  const path = join(dir, localeFilePath(config.files, locale));
+  if (!existsSync(path))
+    return { path, values: {} as Record<string, string>, exists: false };
+  const { values, skipped } = flatten(JSON.parse(await readFile(path, "utf8")));
+  if (skipped.length > 0) {
+    console.warn(
+      `${relative(process.cwd(), path)}: skipped ${skipped.length} non-text values (${skipped.slice(0, 3).join(", ")})`,
+    );
+  }
+  return { path, values, exists: true };
+}
+
+function describeDiff(diff: LocaleDiff) {
+  const parts = [
+    diff.added.length && `${diff.added.length} added`,
+    diff.changed.length && `${diff.changed.length} changed`,
+    diff.removed.length && `${diff.removed.length} removed`,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(", ") : "up to date";
+}
+
+async function exportFrom(
+  config: Config,
+  token: string,
+  drafts: boolean,
+  group?: string,
+) {
+  const params = new URLSearchParams();
+  if (drafts) params.set("drafts", "1");
+  if (group) params.set("group", group);
+  const query = params.size > 0 ? `?${params}` : "";
+  return api<ExportResponse>(config, token, `export${query}`);
+}
+
+async function init(flags: Record<string, string | boolean | undefined>) {
+  const url =
+    typeof flags.url === "string"
+      ? flags.url
+      : fail("Give --url, e.g. https://copydeck.example.com");
+  const project =
+    typeof flags.project === "string"
+      ? flags.project
+      : fail("Give --project <slug>.");
+  const files =
+    typeof flags.files === "string" ? flags.files : "src/locales/{locale}.json";
+  if (!files.includes("{locale}"))
+    fail("--files must contain {locale}, e.g. src/locales/{locale}.json");
+  const config: Config = {
+    url: url.replace(/\/$/, ""),
+    project,
+    files,
+    format: flags.flat ? "flat" : "nested",
+  };
+  await writeFile(CONFIG_FILE, `${JSON.stringify(config, null, 2)}\n`);
+  console.log(
+    `Wrote ${CONFIG_FILE}. Next: set TRANSLATE_TOKEN, then run translate pull.`,
+  );
+}
+
+async function pull(flags: Record<string, string | boolean | undefined>) {
+  const { dir, config } = await loadConfig();
+  const token = await readToken(dir);
+  const group = typeof flags.group === "string" ? flags.group : undefined;
+  const remote = await exportFrom(
+    config,
+    token,
+    Boolean(flags.drafts) || Boolean(group),
+    group,
+  );
+  for (const locale of remote.locales) {
+    const local = await readLocaleFile(dir, config, locale);
+    const values = valuesForLocale(remote.keys, locale);
+    const diff = diffValues(local.values, values);
+    const label = relative(process.cwd(), local.path);
+    if (isEmptyDiff(diff) && local.exists) {
+      console.log(`${label}: up to date`);
+      continue;
+    }
+    if (!flags["dry-run"]) {
+      await mkdir(dirname(local.path), { recursive: true });
+      await writeFile(local.path, stringifyLocaleFile(values, config.format));
+    }
+    console.log(`${label}: ${describeDiff(diff)}`);
+  }
+  const latest = remote.latestChange
+    ? ` (latest change #${remote.latestChange.number})`
+    : "";
+  console.log(
+    `${flags["dry-run"] ? "Dry run, nothing written. Compared with" : "Pulled"} ${remote.project.name}${remote.drafts ? " with drafts" : ""}${latest}.`,
+  );
+}
+
+async function push(flags: Record<string, string | boolean | undefined>) {
+  const { dir, config } = await loadConfig();
+  const token = await readToken(dir);
+  const remote = await exportFrom(config, token, false);
+  const remoteByKey = new Map(remote.keys.map((key) => [key.key, key.values]));
+
+  const keys = new Map<string, UpsertKey>();
+  for (const locale of remote.locales) {
+    const local = await readLocaleFile(dir, config, locale);
+    for (const [key, value] of Object.entries(local.values)) {
+      if (value === "" || remoteByKey.get(key)?.[locale] === value) continue;
+      const entry = keys.get(key) ?? { key, values: {} };
+      entry.values = { ...entry.values, [locale]: value };
+      keys.set(key, entry);
+    }
+  }
+  if (keys.size === 0) {
+    console.log(
+      "Nothing to push. The files hold nothing Copydeck does not have.",
+    );
+    return;
+  }
+  if (flags["dry-run"]) {
+    const added = [...keys.keys()].filter((key) => !remoteByKey.has(key));
+    console.log(
+      `Would send ${plural(keys.size, "key")} (${added.length} new): ${[...keys.keys()].slice(0, 10).join(", ")}`,
+    );
+    return;
+  }
+  const message =
+    typeof flags.message === "string"
+      ? flags.message
+      : fail('Say why with -m, e.g. -m "Checkout texts, task ABC-42"');
+  const result = await api<UpsertResponse>(config, token, "keys", {
+    message,
+    overwrite: Boolean(flags.overwrite),
+    keys: [...keys.values()],
+  });
+  console.log(
+    result.changeNumber === null
+      ? "Nothing changed in Copydeck."
+      : `Change #${result.changeNumber}: ${plural(result.keysCreated, "new key")}, ${plural(result.valuesChanged, "text")}.`,
+  );
+  if (result.conflicts.length > 0) {
+    console.log(
+      `\n${plural(result.conflicts.length, "text")} in the files ${result.conflicts.length === 1 ? "differs" : "differ"} from Copydeck and stayed as they are in Copydeck:`,
+    );
+    for (const conflict of result.conflicts.slice(0, 20)) {
+      console.log(
+        `  ${conflict.key} [${conflict.locale}]\n    file:     ${conflict.local}\n    copydeck: ${conflict.remote}`,
+      );
+    }
+    console.log(
+      "\nRun translate pull to take Copydeck's texts, or push with --overwrite to replace them.",
+    );
+  }
+}
+
+async function scanKeys(dir: string, scan: NonNullable<Config["scan"]>) {
+  const pattern = new RegExp(scan.pattern, "g");
+  const found = new Map<string, string>();
+  for (const include of scan.include) {
+    for await (const file of glob(include, { cwd: dir })) {
+      const source = await readFile(join(dir, file), "utf8");
+      for (const match of source.matchAll(pattern)) {
+        const key = match[1];
+        if (key && !found.has(key)) found.set(key, file);
+      }
+    }
+  }
+  return found;
+}
+
+async function check(flags: Record<string, string | boolean | undefined>) {
+  const { dir, config } = await loadConfig();
+  const token = await readToken(dir);
+  const remote = await exportFrom(config, token, Boolean(flags.drafts));
+  const problems: string[] = [];
+
+  for (const locale of remote.locales) {
+    const local = await readLocaleFile(dir, config, locale);
+    const diff = diffValues(local.values, valuesForLocale(remote.keys, locale));
+    if (!isEmptyDiff(diff)) {
+      problems.push(
+        `${relative(process.cwd(), local.path)} is behind Copydeck: ${describeDiff(diff)}. Run translate pull.`,
+      );
+    }
+  }
+
+  if (!flags["allow-missing"]) {
+    for (const locale of remote.locales) {
+      const missing = remote.keys
+        .filter((key) => key.values[locale] === undefined)
+        .map((key) => key.key);
+      if (missing.length > 0) {
+        problems.push(
+          `${plural(missing.length, "key")} with no ${locale} text: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? ", …" : ""}`,
+        );
+      }
+    }
+  }
+
+  if (config.scan) {
+    const known = new Set(remote.keys.map((key) => key.key));
+    const used = await scanKeys(dir, config.scan);
+    const unknown = [...used].filter(([key]) => !known.has(key));
+    for (const [key, file] of unknown.slice(0, 20))
+      problems.push(`${file} uses "${key}", which Copydeck does not have.`);
+  }
+
+  if (problems.length > 0) {
+    for (const problem of problems) console.error(`✗ ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(
+    `✓ ${remote.keys.length} keys in ${remote.locales.length} languages match Copydeck.`,
+  );
+}
+
+async function publish(flags: Record<string, string | boolean | undefined>) {
+  const { dir, config } = await loadConfig();
+  const token = await readToken(dir);
+  const result = await api<{ published: number; changeNumber: number | null }>(
+    config,
+    token,
+    "publish-drafts",
+    {
+      group: typeof flags.group === "string" ? flags.group : null,
+      message: typeof flags.message === "string" ? flags.message : undefined,
+    },
+  );
+  console.log(
+    result.published === 0
+      ? "No drafts to publish."
+      : `Published ${result.published} drafts as change #${result.changeNumber}. Run translate pull to get them.`,
+  );
+}
+
+async function changes() {
+  const { dir, config } = await loadConfig();
+  const token = await readToken(dir);
+  const result = await api<{
+    changes: {
+      number: number;
+      message: string;
+      authorName: string | null;
+      source: string;
+      createdAt: string;
+      keys: string[];
+    }[];
+  }>(config, token, "changes");
+  for (const change of result.changes) {
+    const when = `${change.createdAt.slice(0, 16).replace("T", " ")} UTC`;
+    console.log(
+      `#${change.number}  ${when}  ${change.authorName ?? "unknown"} via ${change.source}\n     ${change.message}`,
+    );
+  }
+}
+
+async function main() {
+  const { positionals, values: flags } = parseArgs({
+    allowPositionals: true,
+    options: {
+      url: { type: "string" },
+      project: { type: "string" },
+      files: { type: "string" },
+      flat: { type: "boolean" },
+      drafts: { type: "boolean" },
+      group: { type: "string" },
+      message: { type: "string", short: "m" },
+      overwrite: { type: "boolean" },
+      "allow-missing": { type: "boolean" },
+      "dry-run": { type: "boolean" },
+      help: { type: "boolean", short: "h" },
+    },
+  });
+  const command = positionals[0];
+  if (!command || command === "help" || flags.help) return console.log(HELP);
+  const commands: Record<string, (f: typeof flags) => Promise<void>> = {
+    init,
+    pull,
+    push,
+    check,
+    "publish-drafts": publish,
+    changes,
+  };
+  const run =
+    commands[command] ?? fail(`Unknown command "${command}".\n\n${HELP}`);
+  await run(flags);
+}
+
+main().catch((error: unknown) => {
+  if (error instanceof Error && "expected" in error)
+    console.error(error.message);
+  else console.error(error);
+  process.exitCode = 1;
+});

@@ -1,0 +1,29 @@
+{
+  "account": {
+    "logout": "Log out",
+    "title": "My account"
+  },
+  "checkout": {
+    "pay_button": "Pay and place order",
+    "terms": "I accept the terms",
+    "title": "Checkout"
+  },
+  "delivery": {
+    "courier": "Courier",
+    "parcel_machine": "Parcel machine",
+    "title": "Delivery",
+    "track": "Track your parcel"
+  },
+  "footer": {
+    "contact": "Contact",
+    "copyright": "© Demo shop"
+  },
+  "nav": {
+    "cart": "Cart",
+    "home": "Home"
+  },
+  "product": {
+    "add_to_cart": "Add to bag",
+    "out_of_stock": "Sold out"
+  }
+}

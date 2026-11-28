@@ -1,0 +1,60 @@
+import { SettingsSection } from "~/features/projects/components/SettingsSection";
+import { CodeBlock } from "~/ui/CodeBlock";
+
+export function SetupGuide({
+  baseUrl,
+  slug,
+  sourceLocale,
+}: {
+  baseUrl: string;
+  slug: string;
+  sourceLocale: string;
+}) {
+  const install = `curl -fsSL ${baseUrl}/cli/translate.mjs -o scripts/translate.mjs
+node scripts/translate.mjs init --url ${baseUrl} --project ${slug} --files src/locales/{locale}.json`;
+  const script = `"scripts": { "translate": "node scripts/translate.mjs" }`;
+  const daily = `echo "TRANSLATE_TOKEN=<token>" >> .env.local
+bun translate pull                 # write ${sourceLocale}.json and the others
+bun translate push -m "Why"        # send new keys from the files
+bun translate pull --drafts        # preview drafts on a release branch`;
+  const ci = `- run: node scripts/translate.mjs check
+  env:
+    TRANSLATE_TOKEN: \${{ secrets.TRANSLATE_TOKEN }}`;
+  const mcp = `claude mcp add --transport http copydeck ${baseUrl}/mcp --header "Authorization: Bearer <token>"`;
+
+  return (
+    <SettingsSection
+      title="Connect the repo"
+      description="The translate CLI is one file with no dependencies. It runs on Node 22 and Bun."
+    >
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-medium">1. Install</h3>
+        <CodeBlock code={install} label="install commands" />
+        <p className="text-caption text-fg-subtle">
+          Add this to package.json, so bun translate and npm run translate work:
+        </p>
+        <CodeBlock code={script} label="package.json script" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-medium">2. Every day</h3>
+        <CodeBlock code={daily} label="commands" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-medium">3. CI</h3>
+        <p className="text-caption text-fg-subtle">
+          Fails when the files are behind Copydeck or a language has missing
+          texts. Add --allow-missing to allow gaps.
+        </p>
+        <CodeBlock code={ci} label="CI step" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-medium">4. AI agents (MCP)</h3>
+        <p className="text-caption text-fg-subtle">
+          Agents add texts with a reason, like "Added 10 translations, task
+          ABC-42", and the change log shows it.
+        </p>
+        <CodeBlock code={mcp} label="MCP command" />
+      </div>
+    </SettingsSection>
+  );
+}

@@ -1,0 +1,209 @@
+<!doctype html>
+<!-- Source of public/og.png. Render at 1200x630, see brand/README.md. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: Display;
+        src: url(../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2);
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: Sans;
+        src: url(../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2);
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: Mono;
+        src: url(../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2);
+        font-weight: 100 900;
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #040915;
+        color: #e7f0f5;
+        font-family: Sans;
+        padding: 64px 72px;
+        position: relative;
+        background-image:
+          linear-gradient(rgba(156, 173, 189, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(156, 173, 189, 0.06) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-family: Display;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .brand svg {
+        width: 48px;
+        height: 48px;
+      }
+      h1 {
+        margin-top: 56px;
+        font-family: Display;
+        font-weight: 500;
+        font-size: 50px;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        max-width: 500px;
+      }
+      h1 b {
+        font-weight: 500;
+        color: #85d8f5;
+      }
+      .sheet {
+        position: absolute;
+        right: 64px;
+        top: 128px;
+        width: 500px;
+        background: #0a1120;
+        border: 1px solid rgba(156, 173, 189, 0.22);
+        border-radius: 18px;
+        overflow: hidden;
+        font-size: 20px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 180px 1fr 1fr;
+        gap: 16px;
+        padding: 16px 22px;
+        border-top: 1px solid rgba(156, 173, 189, 0.12);
+        align-items: start;
+      }
+      .row:first-child {
+        border-top: 0;
+        color: #687686;
+        font-size: 16px;
+        padding: 14px 22px;
+      }
+      .key {
+        font-family: Mono;
+        font-size: 16px;
+        color: #9cadbd;
+        padding-top: 3px;
+      }
+      .draft {
+        margin-top: 8px;
+        border: 1.5px dashed rgba(251, 99, 194, 0.7);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 18px;
+      }
+      .draft small {
+        display: block;
+        font-size: 13px;
+        color: #fb63c2;
+        margin-bottom: 2px;
+      }
+      .missing {
+        color: #687686;
+      }
+      .log {
+        position: absolute;
+        left: 72px;
+        right: 64px;
+        bottom: 60px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 22px;
+        color: #9cadbd;
+      }
+      .log .n {
+        font-family: Mono;
+        color: #687686;
+      }
+      .log .msg {
+        color: #e7f0f5;
+      }
+      .chip {
+        font-size: 16px;
+        border: 1px solid rgba(133, 216, 245, 0.45);
+        color: #85d8f5;
+        border-radius: 6px;
+        padding: 2px 9px;
+      }
+      .del {
+        color: #ff7a73;
+        text-decoration: line-through;
+      }
+      .add {
+        color: #75df8f;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <svg viewBox="0 0 32 32">
+        <rect width="32" height="32" rx="7" fill="#e7f0f5" />
+        <rect
+          x="11"
+          y="5"
+          width="15"
+          height="18"
+          rx="2.5"
+          fill="none"
+          stroke="#040915"
+          stroke-opacity=".45"
+          stroke-width="1.5"
+        />
+        <rect x="6" y="9" width="15" height="18" rx="2.5" fill="#040915" />
+        <path
+          d="M9.5 14h8M9.5 22h5"
+          stroke="#687686"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+        <path
+          d="M9.5 18h8"
+          stroke="#85d8f5"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </svg>
+      Copydeck
+    </div>
+    <h1>Your app's texts, and <b>why</b> each one changed.</h1>
+
+    <div class="sheet">
+      <div class="row"><span>Key</span><span>ET</span><span>EN</span></div>
+      <div class="row">
+        <span class="key">checkout.pay</span><span>Maksa</span
+        ><span
+          ><span class="del">Pay</span> <span class="add">Pay now</span></span
+        >
+      </div>
+      <div class="row">
+        <span class="key">nav.cart</span><span>Ostukorv</span
+        ><span
+          >Cart
+          <div class="draft"><small>Draft · Spring</small>Your bag</div></span
+        >
+      </div>
+      <div class="row">
+        <span class="key">delivery.track</span><span>Jälgi pakki</span
+        ><span class="missing">Missing</span>
+      </div>
+    </div>
+
+    <div class="log">
+      <span class="n">#42</span>
+      <span class="msg">Added 10 translations, task ABC-42</span>
+      <span class="chip">MCP</span>
+      <span>then</span>
+      <span style="font-family: Mono; color: #e7f0f5">$ translate pull</span>
+    </div>
+  </body>
+</html>
