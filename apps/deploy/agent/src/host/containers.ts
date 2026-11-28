@@ -190,9 +190,12 @@ export async function runRelease(
             "--env-file",
             envFile,
             ...labelArgs(input.app.slug, input.deploymentId),
+            // Railpack images have the entrypoint `bash -c`. It runs only the first
+            // argument, so `sh -c <command>` after the image ran a bare `sh` and exited 0.
+            "--entrypoint",
+            "sh",
             input.image,
             // The command runs inside the app's own container, not on the server.
-            "sh",
             "-c",
             input.command,
           ],

@@ -140,6 +140,26 @@ describe("deployApp from git", () => {
     for (const line of runs) expect(line).toContain(mount);
   });
 
+  it("runs the release command through sh, past the image's own entrypoint", async () => {
+    const host = dockerHost();
+    await deployApp(
+      host.runtime,
+      deployCommand({ releaseCommand: "pnpm db:migrate" }),
+    );
+    const release = host.calls.find(
+      (call) => call.args[0] === "run" && call.args.includes(`${NEW}-release`),
+    );
+    if (!release) throw new Error("No release container ran.");
+    const image = release.args.indexOf(TAG);
+    expect(release.args.slice(image - 2)).toEqual([
+      "--entrypoint",
+      "sh",
+      TAG,
+      "-c",
+      "pnpm db:migrate",
+    ]);
+  });
+
   it("runs an auto app without a CPU cap, up to the server's memory minus the system's", async () => {
     const host = dockerHost();
     await deployApp(
@@ -184,7 +204,7 @@ describe("deployApp from git", () => {
       `docker buildx build --builder dokkr-builder --load --progress plain --tag ${TAG} --secret id=DATABASE_URL,env=DOKKR_BUILD_SECRET_0 --secret id=NODE_ENV,env=DOKKR_BUILD_SECRET_1 --secret id=SESSION_SECRET,env=DOKKR_BUILD_SECRET_2 --file ${SRC}/Dockerfile ${SRC}`,
       `docker image inspect --format {{.Id}} ${TAG}`,
       `docker image inspect --format {{json .Config.Env}} ${TAG}`,
-      `docker run --rm --name ${NEW}-release --network dokkr ${limits} --env-file /var/lib/dokkr-agent/env/${NEW}-release.env ${labels} ${TAG} sh -c npm run migrate`,
+      `docker run --rm --name ${NEW}-release --network dokkr ${limits} --env-file /var/lib/dokkr-agent/env/${NEW}-release.env ${labels} --entrypoint sh ${TAG} -c npm run migrate`,
       `docker rm --force ${NEW}-release`,
       `docker rm --force ${NEW}`,
       `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped ${limits} --env-file ${ENV_FILE} ${labels} ${TAG}`,
