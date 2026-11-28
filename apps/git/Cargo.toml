@@ -1,0 +1,13 @@
+[workspace]
+members = ["crates/gitd", "crates/pgit"]
+resolver = "3"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+opt-level = 3
+
+# pgit ships to runner machines, so it stays small. gitd streams packs and keeps the default speed.
+[profile.release.package.pgit]
+opt-level = "z"

@@ -1,0 +1,6 @@
+/data/
+/.claude/worktrees/
+/target/
+node_modules/
+/postgres/
+/deploy/.env

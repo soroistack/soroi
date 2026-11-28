@@ -1,0 +1,19 @@
+{
+  "name": "plaingit",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.21.1",
+    "pnpm": "^10.19.0"
+  },
+  "packageManager": "pnpm@10.19.0",
+  "scripts": {
+    "dev": "pnpm --filter plaingit-web dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm --filter plaingit-web lint",
+    "format": "pnpm --filter plaingit-web format",
+    "test": "pnpm --filter plaingit-web test",
+    "test:acceptance": "pnpm --filter plaingit-acceptance test",
+    "build": "pnpm --filter plaingit-web build && cargo build --release -j 2 -p gitd"
+  }
+}

@@ -1,0 +1,5 @@
+.nitro/
+.output/
+.tanstack/
+.cache
+dist/
