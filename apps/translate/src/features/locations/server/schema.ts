@@ -1,10 +1,10 @@
-import { index, pgTable, unique } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
+import { index, unique } from "drizzle-orm/pg-core";
 import { project } from "~/features/projects/server/schema";
 import { translationKey } from "~/features/translations/server/schema";
+import { translateSchema } from "~/platform/db-schema";
 
 // A page where a key's text shows. The in-page editor records them, people add steps for pages behind a login or a flow.
-export const keyLocation = pgTable(
+export const keyLocation = translateSchema.table(
   "key_location",
   (t) => ({
     id: t.uuid().primaryKey().defaultRandom(),
@@ -21,7 +21,7 @@ export const keyLocation = pgTable(
     steps: t.text().notNull().default(""),
     // Null for a place a person added by hand that the editor has not seen yet.
     seenAt: t.timestamp({ withTimezone: true }),
-    seenById: t.text().references(() => user.id, { onDelete: "set null" }),
+    seenById: t.uuid(),
     createdAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
   }),
   (table) => [unique().on(table.keyId, table.url), index().on(table.projectId)],

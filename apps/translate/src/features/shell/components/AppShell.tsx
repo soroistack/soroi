@@ -2,6 +2,7 @@ import { SuiteButton } from "@soroi/suite";
 import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
 import { AccountMenu } from "~/features/shell/components/AccountMenu";
 import { Logo } from "~/features/shell/components/Logo";
+import { accountUrl } from "~/platform/account-links";
 
 export function AppShell() {
   const { user } = useRouteContext({ from: "/_app" });
@@ -19,6 +20,14 @@ export function AppShell() {
               Soroi Translate
             </span>
           </Link>
+          {user.workspaceName ? (
+            <a
+              href={accountUrl("/")}
+              className="text-fg-muted hover:text-fg truncate text-sm"
+            >
+              {user.workspaceName}
+            </a>
+          ) : null}
           <div className="ml-auto">
             <AccountMenu name={user.name} email={user.email} />
           </div>

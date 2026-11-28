@@ -1,7 +1,7 @@
-import { pgTable, primaryKey } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
+import { primaryKey } from "drizzle-orm/pg-core";
+import { translateSchema } from "~/platform/db-schema";
 
-export const project = pgTable("project", (t) => ({
+export const project = translateSchema.table("project", (t) => ({
   id: t.uuid().primaryKey().defaultRandom(),
   slug: t.text().notNull().unique(),
   name: t.text().notNull(),
@@ -9,11 +9,13 @@ export const project = pgTable("project", (t) => ({
   sourceLocale: t.text().notNull(),
   // Counts change sets, so each one gets a short number like #42.
   changeCount: t.integer().notNull().default(0),
-  createdById: t.text().references(() => user.id, { onDelete: "set null" }),
+  // Soroi ids. Users and workspaces live in the "auth" schema, so these have no foreign keys.
+  workspaceId: t.uuid().notNull(),
+  createdById: t.uuid(),
   createdAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
 }));
 
-export const projectLocale = pgTable(
+export const projectLocale = translateSchema.table(
   "project_locale",
   (t) => ({
     projectId: t
@@ -26,3 +28,6 @@ export const projectLocale = pgTable(
   }),
   (table) => [primaryKey({ columns: [table.projectId, table.code] })],
 );
+
+// drizzle-kit creates the schema only when a schema file exports it.
+export { translateSchema } from "~/platform/db-schema";

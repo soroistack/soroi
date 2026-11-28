@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import { auth } from "~/features/accounts/server/auth";
 import { asset } from "~/features/assets/server/schema";
 import { getProjectBySlug } from "~/features/projects/server/service";
+import { viewerFromHeaders } from "~/platform/auth";
 import { db } from "~/platform/db";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -16,11 +16,11 @@ const TYPES = new Set([
 
 // POST /api/assets?project=<slug> with the image as the body. Returns the URL to use as `src`.
 export async function uploadAsset(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers });
-  if (!session)
+  const viewer = await viewerFromHeaders(request.headers);
+  if (!viewer?.workspaceId)
     return Response.json({ error: "Sign in to continue." }, { status: 401 });
   const slug = new URL(request.url).searchParams.get("project") ?? "";
-  const found = await getProjectBySlug(db, slug);
+  const found = await getProjectBySlug(db, slug, viewer.workspaceId);
   if (!found)
     return Response.json({ error: "Project not found." }, { status: 404 });
   const contentType = (request.headers.get("content-type") ?? "")

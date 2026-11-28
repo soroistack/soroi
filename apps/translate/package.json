@@ -18,9 +18,8 @@
     "test": "dotenv -e .env.test -- vitest run",
     "db:local": "pg_ctl -D .pgdata -l .pgdata/server.log -w start",
     "db:generate": "dotenv -- drizzle-kit generate",
-    "db:migrate": "dotenv -- drizzle-kit migrate",
-    "db:migrate:test": "dotenv -e .env.test -- drizzle-kit migrate",
-    "auth:generate": "dotenv -- pnpm dlx @better-auth/cli@1.4.22 generate --config scripts/auth-cli.ts --output src/features/accounts/server/auth-schema.ts -y",
+    "db:migrate": "dotenv -- tsx scripts/migrate.ts",
+    "db:migrate:test": "dotenv -e .env.test -- tsx scripts/migrate.ts",
     "seed": "dotenv -- tsx scripts/seed.ts"
   },
   "dependencies": {
@@ -29,6 +28,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/unbounded": "^5.3.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@soroi/auth": "link:../../packages/auth/packages/auth",
     "@soroi/suite": "link:../../packages/suite",
     "@tanstack/react-query": "^5.105.0",
     "@tanstack/react-router": "1.170.42",
@@ -37,7 +37,6 @@
     "@trpc/client": "^11.22.1",
     "@trpc/server": "^11.22.1",
     "@trpc/tanstack-react-query": "^11.22.1",
-    "better-auth": "1.4.22",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
@@ -68,5 +67,8 @@
     "vite": "7.1.12",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=24.7"
   }
 }

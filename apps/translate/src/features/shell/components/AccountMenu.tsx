@@ -1,10 +1,11 @@
 import { Menu } from "@base-ui/react/menu";
 import { LogOut } from "lucide-react";
-import { authClient } from "~/features/accounts/auth-client";
+import { signOut as signOutEverywhere } from "~/features/accounts/session-guards";
+import { accountUrl } from "~/platform/account-links";
 
 async function signOut() {
-  await authClient.signOut();
-  window.location.assign("/sign-in");
+  await signOutEverywhere();
+  window.location.assign(accountUrl("/login"));
 }
 
 export function AccountMenu({ name, email }: { name: string; email: string }) {

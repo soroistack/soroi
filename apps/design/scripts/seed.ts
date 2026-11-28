@@ -1,30 +1,39 @@
-// Dev seed: one designer and the Kalda Bakery project with tokens, components and screens. Run: pnpm seed
+// Dev seed: the Kalda Bakery project with tokens, components and screens in the Acme workspace. Run: pnpm seed
+// The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
 import type { Op } from "~/features/design/design";
 import type { NodeInput } from "~/features/design/tree";
-import { eq } from "drizzle-orm";
-import { auth } from "~/features/accounts/server/auth";
-import { user } from "~/features/accounts/server/auth-schema";
+import { eq, sql } from "drizzle-orm";
 import { applyOps } from "~/features/design/server/apply-ops";
 import { inputToOps } from "~/features/design/tree";
 import { project } from "~/features/projects/server/schema";
 import { createProject } from "~/features/projects/server/service";
+import { auth } from "~/platform/auth";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
-const PASSWORD = "kata-demo-2026";
 // `pnpm seed other-slug` makes a separate copy, for trying things without touching the demo.
 const SLUG = process.argv[2] ?? "kalda-bakery";
 
-async function ensureUser(name: string, email: string) {
-  const [found] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, email));
-  if (found) return found.id;
-  const created = await auth.api.signUpEmail({
-    body: { name, email, password: PASSWORD },
-  });
-  return created.user.id;
+async function userId(email: string) {
+  const found = await auth.users.byEmail(email);
+  if (!found)
+    throw new Error(
+      `${email} is missing. Run \`pnpm seed\` in apps/account first.`,
+    );
+  return found.id;
+}
+
+async function acmeWorkspaceId() {
+  const [row] = (
+    await db.execute<{ id: string }>(
+      sql`select id from auth.workspaces where name = 'Acme'`,
+    )
+  ).rows;
+  if (!row)
+    throw new Error(
+      "No Acme workspace. Run `pnpm seed` in apps/account first.",
+    );
+  return row.id;
 }
 
 const column = (gap: number, padding: [number, number, number, number]) => ({
@@ -98,7 +107,8 @@ function productRow(name: string, note: string, price: string): NodeInput {
 async function main() {
   if (env.APP_ENV !== "development")
     throw new Error("The seed runs only with APP_ENV=development.");
-  const designerId = await ensureUser("Liis Tamm", "liis@kata.test");
+  const designerId = await userId("liis@soroi.test");
+  const workspaceId = await acmeWorkspaceId();
 
   await db.delete(project).where(eq(project.slug, SLUG));
   const created = await createProject(
@@ -108,6 +118,7 @@ async function main() {
       slug: SLUG,
     },
     designerId,
+    workspaceId,
   );
   if (!created.ok) throw new Error("Seed project failed");
   const { pageId } = created;
@@ -428,7 +439,7 @@ async function main() {
     message: "Shop and checkout screens",
   });
   console.log(
-    `Seeded http://localhost:3090/p/${SLUG}. Sign in as liis@kata.test / ${PASSWORD}`,
+    `Seeded http://design.soroi.localhost:3095/p/${SLUG} in Acme. Sign in as liis@soroi.test / soroi-demo-2026`,
   );
 }
 

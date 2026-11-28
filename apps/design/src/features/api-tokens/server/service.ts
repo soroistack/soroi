@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { DbOrTx } from "~/platform/db";
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { user } from "~/features/accounts/server/auth-schema";
 import { apiToken } from "~/features/api-tokens/server/schema";
+import { authUser as user } from "~/platform/auth-tables";
 
 const TOKEN_PREFIX = "kata_";
 
@@ -13,13 +13,19 @@ export function hashToken(token: string) {
 // Returns the plain token once. Only its hash is stored.
 export async function createApiToken(
   db: DbOrTx,
-  input: { userId: string; name: string; canWrite: boolean },
+  input: {
+    userId: string;
+    workspaceId: string;
+    name: string;
+    canWrite: boolean;
+  },
 ) {
   const token = `${TOKEN_PREFIX}${randomBytes(24).toString("base64url")}`;
   const [row] = await db
     .insert(apiToken)
     .values({
       userId: input.userId,
+      workspaceId: input.workspaceId,
       name: input.name,
       canWrite: input.canWrite,
       tokenHash: hashToken(token),
@@ -30,7 +36,11 @@ export async function createApiToken(
   return { id: row.id, token };
 }
 
-export async function listApiTokens(db: DbOrTx, userId: string) {
+export async function listApiTokens(
+  db: DbOrTx,
+  userId: string,
+  workspaceId: string,
+) {
   return db
     .select({
       id: apiToken.id,
@@ -41,7 +51,13 @@ export async function listApiTokens(db: DbOrTx, userId: string) {
       lastUsedAt: apiToken.lastUsedAt,
     })
     .from(apiToken)
-    .where(and(eq(apiToken.userId, userId), isNull(apiToken.revokedAt)))
+    .where(
+      and(
+        eq(apiToken.userId, userId),
+        eq(apiToken.workspaceId, workspaceId),
+        isNull(apiToken.revokedAt),
+      ),
+    )
     .orderBy(desc(apiToken.createdAt));
 }
 
@@ -72,6 +88,7 @@ export async function authenticateToken(db: DbOrTx, headers: Headers) {
       name: apiToken.name,
       canWrite: apiToken.canWrite,
       userId: apiToken.userId,
+      workspaceId: apiToken.workspaceId,
       userName: user.name,
       lastUsedAt: apiToken.lastUsedAt,
     })

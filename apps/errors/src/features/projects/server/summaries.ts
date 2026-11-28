@@ -5,8 +5,13 @@ import { event, project } from "~/platform/schema";
 
 const HOUR = 3_600_000;
 
-export function projectSummaries(db: Db, now: Date) {
-  const projects = db.select().from(project).orderBy(project.name).all();
+export function projectSummaries(db: Db, workspaceId: string, now: Date) {
+  const projects = db
+    .select()
+    .from(project)
+    .where(eq(project.workspaceId, workspaceId))
+    .orderBy(project.name)
+    .all();
   const currentHour = Math.floor(now.getTime() / HOUR);
   return projects.map((item) => {
     const rows = db

@@ -8,6 +8,13 @@
       "when": 1795863171428,
       "tag": "0000_left_newton_destine",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795893279518,
+      "tag": "0001_soroi_workspaces",
+      "breakpoints": true
     }
   ]
 }

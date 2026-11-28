@@ -16,11 +16,11 @@ One place for an app's texts in every language, with the reason for every change
 
 ```sh
 pnpm install
-cp .env.example .env          # and .env.test with the copydeck_test database
-pnpm db:local                 # starts the private Postgres in ~/Code/copydeck/.pgdata on port 5440
+cp .env.example .env          # the shared suite database on localhost:5432 (soroi); .env.test uses soroi_translate_test
+# Node 24 (fnm use 24). Run `pnpm db:migrate && pnpm seed` in apps/account first: it makes the people and the Acme workspace.
 pnpm db:migrate && pnpm db:migrate:test
-pnpm seed                     # demo-shop, mari@copydeck.test and dev@copydeck.test, password copydeck-demo-2026
-pnpm dev                      # http://localhost:3050
+pnpm seed                     # demo-shop in Acme; sign in as mari@soroi.test, password soroi-demo-2026
+pnpm dev                      # http://translate.soroi.localhost:3055
 ```
 
 `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test` must pass.

@@ -1,14 +1,8 @@
-import {
-  index,
-  pgEnum,
-  pgTable,
-  primaryKey,
-  unique,
-} from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
+import { index, primaryKey, unique } from "drizzle-orm/pg-core";
 import { project } from "~/features/projects/server/schema";
+import { translateSchema } from "~/platform/db-schema";
 
-export const translationKey = pgTable(
+export const translationKey = translateSchema.table(
   "translation_key",
   (t) => ({
     id: t.uuid().primaryKey().defaultRandom(),
@@ -26,7 +20,7 @@ export const translationKey = pgTable(
 );
 
 // One cell of the sheet. `value` is what `translate pull` writes. `draftValue` waits for "Publish drafts".
-export const translation = pgTable(
+export const translation = translateSchema.table(
   "translation",
   (t) => ({
     keyId: t
@@ -38,7 +32,7 @@ export const translation = pgTable(
     draftValue: t.text(),
     draftGroup: t.text(),
     updatedAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedById: t.text().references(() => user.id, { onDelete: "set null" }),
+    updatedById: t.uuid(),
     // When this text was last written or checked against the key's other languages.
     syncedAt: t.timestamp({ withTimezone: true }),
     // When an existing live text was replaced. Other languages saved earlier may now say something else.
@@ -47,7 +41,7 @@ export const translation = pgTable(
   (table) => [primaryKey({ columns: [table.keyId, table.locale] })],
 );
 
-export const changeSource = pgEnum("change_source", [
+export const changeSource = translateSchema.enum("change_source", [
   "web",
   "cli",
   "mcp",
@@ -55,7 +49,7 @@ export const changeSource = pgEnum("change_source", [
 ]);
 
 // Every write is one change set with a message, so the history says why texts changed.
-export const changeSet = pgTable(
+export const changeSet = translateSchema.table(
   "change_set",
   (t) => ({
     id: t.uuid().primaryKey().defaultRandom(),
@@ -66,7 +60,7 @@ export const changeSet = pgTable(
     number: t.integer().notNull(),
     message: t.text().notNull(),
     source: changeSource().notNull(),
-    authorId: t.text().references(() => user.id, { onDelete: "set null" }),
+    authorId: t.uuid(),
     // The API token that made the change, for CLI and MCP writes. Kept as a name so it survives revoking.
     tokenName: t.text(),
     createdAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -77,7 +71,7 @@ export const changeSet = pgTable(
   ],
 );
 
-export const revisionKind = pgEnum("revision_kind", [
+export const revisionKind = translateSchema.enum("revision_kind", [
   "value",
   "draft",
   "draft_published",
@@ -89,7 +83,7 @@ export const revisionKind = pgEnum("revision_kind", [
 ]);
 
 // One changed cell or key. `keyName` stays readable after the key is deleted.
-export const revision = pgTable(
+export const revision = translateSchema.table(
   "revision",
   (t) => ({
     id: t.uuid().primaryKey().defaultRandom(),

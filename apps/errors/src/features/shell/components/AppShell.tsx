@@ -1,8 +1,10 @@
 import { SuiteButton } from "@soroi/suite";
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
 import { Logo } from "~/features/shell/components/Logo";
+import { accountUrl } from "~/platform/account-links";
 
 export function AppShell() {
+  const { viewer } = useRouteContext({ from: "/_app" });
   return (
     <div className="flex h-dvh flex-col">
       <header className="border-line bg-canvas/80 z-40 shrink-0 border-b backdrop-blur-xl">
@@ -17,6 +19,14 @@ export function AppShell() {
               Soroi Errors
             </span>
           </Link>
+          {viewer?.workspaceName ? (
+            <a
+              href={accountUrl("/")}
+              className="text-fg-muted hover:text-fg truncate text-sm"
+            >
+              {viewer.workspaceName}
+            </a>
+          ) : null}
           <nav className="ml-auto flex items-center gap-1">
             <Link
               to="/"
@@ -31,6 +41,14 @@ export function AppShell() {
             >
               Docs
             </Link>
+            {viewer ? null : (
+              <a
+                href={accountUrl("/login")}
+                className="rounded-control text-fg-muted hover:text-fg px-3 py-1.5 text-sm transition-colors"
+              >
+                Log in
+              </a>
+            )}
           </nav>
         </div>
       </header>

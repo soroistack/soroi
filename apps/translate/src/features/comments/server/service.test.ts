@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   addComment,
@@ -69,7 +70,11 @@ describe("comments", () => {
     });
     if (!result.ok) throw new Error("comment failed");
     expect(
-      await deleteComment(db, { projectId, id: result.id, userId: "someone" }),
+      await deleteComment(db, {
+        projectId,
+        id: result.id,
+        userId: randomUUID(),
+      }),
     ).toBe(false);
     expect(await deleteComment(db, { projectId, id: result.id, userId })).toBe(
       true,

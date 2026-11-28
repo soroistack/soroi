@@ -17,7 +17,6 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppNewRouteImport } from './routes/_app.new'
 import { Route as OverlayConnectRouteImport } from './routes/overlay.connect'
 import { Route as AppPProjectRouteImport } from './routes/_app.p.$project'
-import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiOverlaySaveRouteImport } from './routes/api.overlay.save'
 import { Route as ApiOverlaySeenRouteImport } from './routes/api.overlay.seen'
 import { Route as ApiOverlayTextsRouteImport } from './routes/api.overlay.texts'
@@ -70,11 +69,6 @@ const AppPProjectRoute = AppPProjectRouteImport.update({
   id: '/p/$project',
   path: '/p/$project',
   getParentRoute: () => AppRoute,
-} as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOverlaySaveRoute = ApiOverlaySaveRouteImport.update({
   id: '/api/overlay/save',
@@ -151,7 +145,6 @@ export interface FileRoutesByFullPath {
   '/new': typeof AppNewRoute
   '/overlay/connect': typeof OverlayConnectRoute
   '/p/$project': typeof AppPProjectRouteWithChildren
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/overlay/save': typeof ApiOverlaySaveRoute
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
@@ -173,7 +166,6 @@ export interface FileRoutesByTo {
   '/new': typeof AppNewRoute
   '/overlay/connect': typeof OverlayConnectRoute
   '/': typeof AppIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/overlay/save': typeof ApiOverlaySaveRoute
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
@@ -198,7 +190,6 @@ export interface FileRoutesById {
   '/overlay/connect': typeof OverlayConnectRoute
   '/_app/': typeof AppIndexRoute
   '/_app/p/$project': typeof AppPProjectRouteWithChildren
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/overlay/save': typeof ApiOverlaySaveRoute
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
@@ -223,7 +214,6 @@ export interface FileRouteTypes {
     | '/new'
     | '/overlay/connect'
     | '/p/$project'
-    | '/api/auth/$'
     | '/api/overlay/save'
     | '/api/overlay/seen'
     | '/api/overlay/texts'
@@ -245,7 +235,6 @@ export interface FileRouteTypes {
     | '/new'
     | '/overlay/connect'
     | '/'
-    | '/api/auth/$'
     | '/api/overlay/save'
     | '/api/overlay/seen'
     | '/api/overlay/texts'
@@ -269,7 +258,6 @@ export interface FileRouteTypes {
     | '/overlay/connect'
     | '/_app/'
     | '/_app/p/$project'
-    | '/api/auth/$'
     | '/api/overlay/save'
     | '/api/overlay/seen'
     | '/api/overlay/texts'
@@ -291,7 +279,6 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   OverlayConnectRoute: typeof OverlayConnectRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOverlaySaveRoute: typeof ApiOverlaySaveRoute
   ApiOverlaySeenRoute: typeof ApiOverlaySeenRoute
   ApiOverlayTextsRoute: typeof ApiOverlayTextsRoute
@@ -359,13 +346,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/p/$project'
       preLoaderRoute: typeof AppPProjectRouteImport
       parentRoute: typeof AppRoute
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/api/overlay/save': {
       id: '/api/overlay/save'
@@ -501,7 +481,6 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   OverlayConnectRoute: OverlayConnectRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOverlaySaveRoute: ApiOverlaySaveRoute,
   ApiOverlaySeenRoute: ApiOverlaySeenRoute,
   ApiOverlayTextsRoute: ApiOverlayTextsRoute,

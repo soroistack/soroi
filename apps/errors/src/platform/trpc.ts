@@ -1,17 +1,18 @@
 import { initTRPC, TRPCError } from "@trpc/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
+import { viewerFromHeaders } from "~/platform/auth";
 import { db } from "~/platform/db";
 import { project } from "~/platform/schema";
 
-// The demo has no accounts yet. Every visitor sees every project.
-export const createTRPCContext = ({ headers }: { headers: Headers }) => ({
+export const createTRPCContext = async ({ headers }: { headers: Headers }) => ({
   db,
   headers,
+  viewer: await viewerFromHeaders(headers),
 });
 
-export type TRPCContext = ReturnType<typeof createTRPCContext>;
+export type TRPCContext = Awaited<ReturnType<typeof createTRPCContext>>;
 
 const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
@@ -34,13 +35,30 @@ const t = initTRPC.context<TRPCContext>().create({
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure;
 
-export const projectProcedure = publicProcedure
+// Projects belong to the active Soroi workspace, so every member of it sees them.
+export const memberProcedure = publicProcedure.use(({ ctx, next }) => {
+  if (!ctx.viewer)
+    throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in first." });
+  if (!ctx.viewer.workspaceId)
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Pick a workspace first.",
+    });
+  return next({ ctx: { workspaceId: ctx.viewer.workspaceId } });
+});
+
+export const projectProcedure = memberProcedure
   .input(z.object({ project: z.string() }))
   .use(({ ctx, input, next }) => {
     const found = ctx.db
       .select()
       .from(project)
-      .where(eq(project.id, input.project))
+      .where(
+        and(
+          eq(project.id, input.project),
+          eq(project.workspaceId, ctx.workspaceId),
+        ),
+      )
       .get();
     if (!found)
       throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });

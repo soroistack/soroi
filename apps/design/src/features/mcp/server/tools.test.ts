@@ -10,9 +10,10 @@ import { db } from "~/platform/db";
 import { resetDatabase, seedProject } from "~/platform/test-database";
 
 async function context(): Promise<ToolContext & { projectId: string }> {
-  const { projectId, userId } = await seedProject();
+  const { projectId, userId, workspaceId } = await seedProject();
   const { token } = await createApiToken(db, {
     userId,
+    workspaceId,
     name: "Claude Code",
     canWrite: true,
   });
@@ -105,7 +106,7 @@ describe("MCP tools", () => {
 
   it("lets a project turn god mode off, but still stops unknown tokens", async () => {
     const ctx = await context();
-    await db.execute(`update project set god_mode = false`);
+    await db.execute(`update design.project set god_mode = false`);
     const loose = await run("create_nodes", ctx, {
       project: "bakery",
       message: "Loose sketch",
@@ -123,7 +124,7 @@ describe("MCP tools", () => {
   it("serves the house rules, the skill and the team rules in that order", async () => {
     const ctx = await context();
     await db.execute(
-      `update project set design_rules = 'Prices show two decimals.'`,
+      `update design.project set design_rules = 'Prices show two decimals.'`,
     );
     const rules = await run("get_design_rules", ctx, { project: "bakery" });
     const house = rules.text.indexOf("# Kata house rules");

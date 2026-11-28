@@ -1,14 +1,15 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
-import { auth } from "~/features/accounts/server/auth";
 import { getProjectBySlug } from "~/features/projects/server/service";
+import { viewerFromHeaders } from "~/platform/auth";
 import { db } from "~/platform/db";
 
-export const createTRPCContext = async ({ headers }: { headers: Headers }) => {
-  const session = await auth.api.getSession({ headers });
-  return { db, session, headers };
-};
+export const createTRPCContext = async ({ headers }: { headers: Headers }) => ({
+  db,
+  headers,
+  viewer: await viewerFromHeaders(headers),
+});
 
 export type TRPCContext = Awaited<ReturnType<typeof createTRPCContext>>;
 
@@ -35,20 +36,32 @@ export const createCallerFactory = t.createCallerFactory;
 export const publicProcedure = t.procedure;
 
 export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
-  if (!ctx.session?.user) {
+  if (!ctx.viewer) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "Sign in to continue.",
     });
   }
-  return next({ ctx: { session: ctx.session, user: ctx.session.user } });
+  if (!ctx.viewer.workspaceId) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Pick a workspace first.",
+    });
+  }
+  return next({
+    ctx: { user: ctx.viewer, workspaceId: ctx.viewer.workspaceId },
+  });
 });
 
-// Every signed-in person can read and edit every project, until workspaces arrive with the shared dev-apps login.
+// Every member of the active Soroi workspace can read and edit its projects.
 export const projectProcedure = protectedProcedure
   .input(z.object({ project: z.string() }))
   .use(async ({ ctx, input, next }) => {
-    const found = await getProjectBySlug(ctx.db, input.project);
+    const found = await getProjectBySlug(
+      ctx.db,
+      input.project,
+      ctx.workspaceId,
+    );
     if (!found)
       throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });
     return next({ ctx: { project: found } });

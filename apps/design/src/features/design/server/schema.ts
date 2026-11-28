@@ -1,8 +1,9 @@
 import type { NodeProps, NodeType } from "~/features/design/design";
-import { index, pgTable, unique } from "drizzle-orm/pg-core";
+import { index, unique } from "drizzle-orm/pg-core";
 import { project } from "~/features/projects/server/schema";
+import { designSchema } from "~/platform/db-schema";
 
-export const page = pgTable("page", (t) => ({
+export const page = designSchema.table("page", (t) => ({
   id: t.uuid().primaryKey(),
   projectId: t
     .uuid()
@@ -13,7 +14,7 @@ export const page = pgTable("page", (t) => ({
 }));
 
 // One row per layer. Ids come from the client, so the editor can draw a node before the save returns.
-export const node = pgTable(
+export const node = designSchema.table(
   "node",
   (t) => ({
     id: t.text().primaryKey(),
@@ -39,7 +40,7 @@ export const node = pgTable(
   (table) => [index("node_project_idx").on(table.projectId)],
 );
 
-export const designToken = pgTable(
+export const designToken = designSchema.table(
   "design_token",
   (t) => ({
     id: t.uuid().primaryKey().defaultRandom(),
@@ -56,7 +57,7 @@ export const designToken = pgTable(
 );
 
 // One row per save. Shows who changed the design, and why when the change came through MCP.
-export const designChange = pgTable(
+export const designChange = designSchema.table(
   "design_change",
   (t) => ({
     id: t.uuid().primaryKey().defaultRandom(),

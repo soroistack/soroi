@@ -74,7 +74,7 @@ const messageField = z
   );
 
 async function loadProject(ctx: ToolContext, slug: string) {
-  return getProjectBySlug(ctx.db, slug);
+  return getProjectBySlug(ctx.db, slug, ctx.token.workspaceId);
 }
 
 const notFound = (slug: string): ToolOutput => ({
@@ -223,7 +223,7 @@ export const tools: McpTool[] = [
     write: false,
     input: z.object({}),
     async run(ctx) {
-      const projects = await listProjects(ctx.db);
+      const projects = await listProjects(ctx.db, ctx.token.workspaceId);
       return {
         text: `${projects.length} projects.`,
         data: projects.map(({ slug, name, screens, components }) => ({
@@ -255,7 +255,12 @@ export const tools: McpTool[] = [
           isError: true,
           text: parsed.error.issues[0]?.message ?? "Invalid name.",
         };
-      const result = await createProject(ctx.db, parsed.data, ctx.token.userId);
+      const result = await createProject(
+        ctx.db,
+        parsed.data,
+        ctx.token.userId,
+        ctx.token.workspaceId,
+      );
       if (!result.ok)
         return {
           isError: true,

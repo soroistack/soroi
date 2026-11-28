@@ -43,8 +43,12 @@ export async function getProjectById(
   return { ...row, locales: await localesOf(db, row.id) };
 }
 
-export async function listProjects(db: DbOrTx) {
-  const rows = await db.select().from(project).orderBy(asc(project.name));
+export async function listProjects(db: DbOrTx, workspaceId: string) {
+  const rows = await db
+    .select()
+    .from(project)
+    .where(eq(project.workspaceId, workspaceId))
+    .orderBy(asc(project.name));
   const locales = await db
     .select()
     .from(projectLocale)
@@ -75,6 +79,7 @@ export async function createProject(
   db: DbOrTx,
   input: z.output<typeof createProjectSchema>,
   userId: string,
+  workspaceId: string,
 ) {
   return db.transaction(async (tx) => {
     const [taken] = await tx
@@ -88,6 +93,7 @@ export async function createProject(
         name: input.name,
         slug: input.slug,
         sourceLocale: input.sourceLocale,
+        workspaceId,
         createdById: userId,
       })
       .returning();

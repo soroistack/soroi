@@ -1,12 +1,12 @@
 import type { DbOrTx } from "~/platform/db";
 import { and, desc, eq, inArray, like, ne, sql } from "drizzle-orm";
-import { user } from "~/features/accounts/server/auth-schema";
 import {
   MAX_PLACES_PER_KEY,
   normalizePlaceUrl,
 } from "~/features/locations/locations";
 import { keyLocation } from "~/features/locations/server/schema";
 import { translationKey } from "~/features/translations/server/schema";
+import { authUser as user } from "~/platform/auth-tables";
 
 export async function listLocations(db: DbOrTx, keyId: string) {
   return db

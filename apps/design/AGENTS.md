@@ -23,7 +23,8 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 - Live updates are in-process (`live-bus.ts`). Running more than one server process needs Postgres LISTEN/NOTIFY first.
 - Dev mode never edits. Gestures, shortcuts and the context menu check `mode` before any write.
 - Keep the frontend god mode name out of the UI. Users see "team design rules" and "quality checks"; `project.god_mode` has no UI on purpose.
-- Every signed-in person may edit every project until workspaces arrive with the shared dev-apps login (TSC-321).
+- Soroi Account signs people in (`@soroi/auth`, read-only here). Projects and MCP tokens belong to the active Soroi workspace: every member may edit its projects, nobody sees another workspace. `getProjectBySlug` takes the workspace id, so every lookup is scoped.
+- Tables live in the `design` Postgres schema of the shared suite database, next to `auth`. User ids are Soroi uuids without foreign keys.
 
 ## Data loading
 

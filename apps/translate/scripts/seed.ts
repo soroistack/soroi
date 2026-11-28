@@ -1,34 +1,43 @@
-// Dev seed: two people and a demo shop with history, a missing text and drafts. Run: pnpm seed
-import { eq } from "drizzle-orm";
-import { auth } from "~/features/accounts/server/auth";
-import { user } from "~/features/accounts/server/auth-schema";
+// Dev seed: a demo shop with history, a missing text and drafts, in the Acme workspace. Run: pnpm seed
+// The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
+import { eq, sql } from "drizzle-orm";
 import { createApiToken } from "~/features/api-tokens/server/service";
 import { project } from "~/features/projects/server/schema";
 import { createProject } from "~/features/projects/server/service";
 import { upsertTexts } from "~/features/sync/server/upsert-texts";
 import { applyChanges } from "~/features/translations/server/apply-changes";
+import { auth } from "~/platform/auth";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
-const PASSWORD = "copydeck-demo-2026";
+async function userId(email: string) {
+  const found = await auth.users.byEmail(email);
+  if (!found)
+    throw new Error(
+      `${email} is missing. Run \`pnpm seed\` in apps/account first.`,
+    );
+  return found.id;
+}
 
-async function ensureUser(name: string, email: string) {
-  const [found] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, email));
-  if (found) return found.id;
-  const created = await auth.api.signUpEmail({
-    body: { name, email, password: PASSWORD },
-  });
-  return created.user.id;
+async function acmeWorkspaceId() {
+  const [row] = (
+    await db.execute<{ id: string }>(
+      sql`select id from auth.workspaces where name = 'Acme'`,
+    )
+  ).rows;
+  if (!row)
+    throw new Error(
+      "No Acme workspace. Run `pnpm seed` in apps/account first.",
+    );
+  return row.id;
 }
 
 async function main() {
   if (env.APP_ENV !== "development")
     throw new Error("The seed runs only with APP_ENV=development.");
-  const mari = await ensureUser("Mari Maasikas", "mari@copydeck.test");
-  const kaarel = await ensureUser("Kaarel Dev", "dev@copydeck.test");
+  const mari = await userId("mari@soroi.test");
+  const kaarel = await userId("dev@soroi.test");
+  const workspaceId = await acmeWorkspaceId();
 
   await db.delete(project).where(eq(project.slug, "demo-shop"));
   const created = await createProject(
@@ -44,6 +53,7 @@ async function main() {
       ],
     },
     kaarel,
+    workspaceId,
   );
   if (!created.ok) throw new Error("Seed project exists");
   const projectId = created.project.id;
@@ -181,7 +191,7 @@ async function main() {
     userId: kaarel,
   });
   console.log(
-    `Seeded demo-shop. Log in as mari@copydeck.test or dev@copydeck.test, password ${PASSWORD}`,
+    "Seeded demo-shop in Acme. Log in as mari@soroi.test or dev@soroi.test, password soroi-demo-2026",
   );
   console.log(`TRANSLATE_TOKEN=${token.token}`);
 }

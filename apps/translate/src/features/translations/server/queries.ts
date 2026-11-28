@@ -12,7 +12,6 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { user } from "~/features/accounts/server/auth-schema";
 import { listComments } from "~/features/comments/server/service";
 import { listLocations } from "~/features/locations/server/service";
 import {
@@ -22,6 +21,7 @@ import {
   translationKey,
 } from "~/features/translations/server/schema";
 import { findStaleLocales } from "~/features/translations/translations";
+import { authUser as user } from "~/platform/auth-tables";
 
 export interface CellView {
   value: string | null;

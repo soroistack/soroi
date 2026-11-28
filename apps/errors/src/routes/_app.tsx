@@ -1,6 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { getViewer } from "~/features/session/get-viewer";
 import { AppShell } from "~/features/shell/components/AppShell";
+import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 
 export const Route = createFileRoute("/_app")({
+  beforeLoad: async ({ location }) => {
+    const viewer = await getViewer();
+    // The setup guides are public, so people can read them before they sign up.
+    if (location.pathname.startsWith("/docs")) return { viewer };
+    if (!viewer) throw redirect({ href: accountLoginUrl(location.href) });
+    if (!viewer.workspaceId) throw redirect({ href: accountUrl("/welcome") });
+    return { viewer };
+  },
   component: AppShell,
 });

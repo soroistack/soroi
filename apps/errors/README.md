@@ -9,7 +9,7 @@ Simple error tracking. Errors come in from an SDK, Hibi groups them into issues,
 ```sh
 pnpm install
 pnpm seed   # wipes .data/hibi.db, then adds 4 projects and a week of errors
-pnpm dev    # Hibi on http://localhost:3060 (also builds the SDKs)
+pnpm dev    # Soroi Errors on http://errors.soroi.localhost:3060 (also builds the SDKs). Run `pnpm seed` in apps/account first.
 pnpm demo   # Demo Shop on http://localhost:3061
 ```
 

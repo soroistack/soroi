@@ -10,16 +10,6 @@ export const clientEnvSchema = z.object({
   VITE_APP_ENV: appEnv,
 });
 
-const commaList = z
-  .string()
-  .default("")
-  .transform((value) =>
-    value
-      .split(",")
-      .map((item) => item.trim().toLowerCase())
-      .filter(Boolean),
-  );
-
 export const serverEnvSchema = z.object({
   ...clientEnvSchema.shape,
   APP_ENV: appEnv,
@@ -30,9 +20,10 @@ export const serverEnvSchema = z.object({
       message: "BASE_URL cannot end with a slash",
     }),
   POSTGRES_URL: z.url(),
-  AUTH_SECRET: z.string().min(16),
+  AUTH_SECRET: z.string().min(32),
   // E-mail domains that may sign up, e.g. "versioon.ee". Empty lets anyone sign up.
-  SIGNUP_EMAIL_DOMAINS: commaList,
+  // Every app runs on a subdomain of this domain and shares the session cookie.
+  SOROI_DOMAIN: z.string().default("soroi.localhost"),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

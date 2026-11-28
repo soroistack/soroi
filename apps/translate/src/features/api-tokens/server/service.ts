@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { DbOrTx } from "~/platform/db";
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { user } from "~/features/accounts/server/auth-schema";
 import { apiToken } from "~/features/api-tokens/server/schema";
 import { project } from "~/features/projects/server/schema";
+import { authUser as user } from "~/platform/auth-tables";
 
 const TOKEN_PREFIX = "cdk_";
 

@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1795870405510,
-      "tag": "0000_white_smasher",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1795877182890,
-      "tag": "0001_lush_dragon_lord",
+      "when": 1795893766859,
+      "tag": "0000_init",
       "breakpoints": true
     }
   ]

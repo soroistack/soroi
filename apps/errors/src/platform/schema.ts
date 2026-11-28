@@ -18,6 +18,8 @@ export const project = sqliteTable("project", {
   name: text().notNull(),
   // A docs platform id, e.g. "laravel". The setup page opens its guide.
   platform: text().notNull(),
+  // The Soroi workspace that owns the project. It lives in the identity database, so there is no foreign key.
+  workspaceId: text().notNull().default(""),
   // The key in the DSN. It is public by design: browsers send it.
   publicKey: text().notNull().unique(),
   createdAt: integer({ mode: "timestamp_ms" })

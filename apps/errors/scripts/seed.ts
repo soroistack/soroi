@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-// Demo seed: four projects with a week of errors. Run: pnpm seed (it wipes the database first).
+// Demo seed: four projects with a week of errors in the Acme workspace. Run: pnpm seed (it wipes the
+// database first). The workspace comes from the account seed: run `pnpm seed` in apps/account first.
 // Every event goes through the real protocol parser and ingest, like an SDK sent it.
 import type { IncomingEvent } from "~/features/events/protocol";
 import { eq } from "drizzle-orm";
+import pg from "pg";
 import { eventSchema, toNormalizedEvent } from "~/features/events/protocol";
 import { ingestEvent } from "~/features/events/server/ingest";
 import { db, sqlite } from "~/platform/db";
@@ -511,7 +513,23 @@ function seedReports() {
   }));
 }
 
-function main() {
+async function acmeWorkspaceId() {
+  const identity = new pg.Pool({
+    connectionString: process.env.IDENTITY_DATABASE_URL,
+  });
+  const { rows } = await identity.query<{ id: string }>(
+    "select id from auth.workspaces where name = 'Acme'",
+  );
+  await identity.end();
+  if (!rows[0])
+    throw new Error(
+      "No Acme workspace. Run `pnpm seed` in apps/account first.",
+    );
+  return rows[0].id;
+}
+
+async function main() {
+  const workspaceId = await acmeWorkspaceId();
   db.delete(event).run();
   db.delete(issue).run();
   db.delete(project).run();
@@ -545,6 +563,7 @@ function main() {
       },
     ])
     .run();
+  db.update(project).set({ workspaceId }).run();
 
   seedShopWeb();
   seedShopApi();
@@ -558,4 +577,4 @@ function main() {
   console.log(`Seeded 4 projects and ${count} events.`);
 }
 
-main();
+await main();

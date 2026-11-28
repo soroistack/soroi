@@ -8,7 +8,7 @@ import { createTRPCRouter, protectedProcedure } from "~/platform/trpc";
 
 export const apiTokensRouter = createTRPCRouter({
   list: protectedProcedure.query(({ ctx }) =>
-    listApiTokens(ctx.db, ctx.user.id),
+    listApiTokens(ctx.db, ctx.user.id, ctx.workspaceId),
   ),
 
   create: protectedProcedure
@@ -21,6 +21,7 @@ export const apiTokensRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       createApiToken(ctx.db, {
         userId: ctx.user.id,
+        workspaceId: ctx.workspaceId,
         name: input.name,
         canWrite: input.canWrite,
       }),

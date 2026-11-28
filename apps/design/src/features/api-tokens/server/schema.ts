@@ -1,13 +1,11 @@
-import { pgTable } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
-
-// Personal tokens for MCP clients. A token acts as its owner in every project. Only the SHA-256 hash is stored.
-export const apiToken = pgTable("api_token", (t) => ({
+import { designSchema } from "~/platform/db-schema";
+// Personal tokens for MCP clients. A token acts as its owner in every project of its workspace.
+// Only the SHA-256 hash is stored.
+export const apiToken = designSchema.table("api_token", (t) => ({
   id: t.uuid().primaryKey().defaultRandom(),
-  userId: t
-    .text()
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
+  // Soroi ids. They live in the "auth" schema, so there are no foreign keys.
+  userId: t.uuid().notNull(),
+  workspaceId: t.uuid().notNull(),
   name: t.text().notNull(),
   tokenHash: t.text().notNull().unique(),
   // The first characters of the token, so people can tell tokens apart.

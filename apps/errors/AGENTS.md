@@ -19,3 +19,5 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 - SDK code runs inside other people's apps: no dependencies, rate limited, never throws, never sends secret headers.
 - Each guide in `features/docs/guides/` must be tried in a real app of that framework before it changes. Note in the PR which ones were tried.
 - `pnpm seed` must keep working: it is the demo. It reads the demo files, so seeded frames match the real source.
+- Soroi Account signs people in (`@soroi/auth`, read-only here; identity in Postgres through `IDENTITY_DATABASE_URL`). Projects belong to the active Soroi workspace: every member sees them, nobody sees another workspace's. `/docs` and the SDK endpoint `/api/<project>/events` stay public; the endpoint checks the project key.
+- Node 24 (`.node-version`): `@soroi/auth` needs it. Rebuild better-sqlite3 after switching Node (`pnpm rebuild better-sqlite3`).

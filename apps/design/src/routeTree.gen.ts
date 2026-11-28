@@ -17,7 +17,6 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppConnectRouteImport } from './routes/_app.connect'
 import { Route as AppNewRouteImport } from './routes/_app.new'
 import { Route as ApiAssetsRouteImport } from './routes/api.assets'
-import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiLiveProjectRouteImport } from './routes/api.live.$project'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as PProjectIndexRouteImport } from './routes/p.$project.index'
@@ -63,11 +62,6 @@ const ApiAssetsRoute = ApiAssetsRouteImport.update({
   path: '/api/assets',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiLiveProjectRoute = ApiLiveProjectRouteImport.update({
   id: '/api/live/$project',
   path: '/api/live/$project',
@@ -102,7 +96,6 @@ export interface FileRoutesByFullPath {
   '/connect': typeof AppConnectRoute
   '/new': typeof AppNewRoute
   '/api/assets': typeof ApiAssetsRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/live/$project': typeof ApiLiveProjectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/p/$project/': typeof PProjectIndexRoute
@@ -117,7 +110,6 @@ export interface FileRoutesByTo {
   '/new': typeof AppNewRoute
   '/api/assets': typeof ApiAssetsRoute
   '/': typeof AppIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/live/$project': typeof ApiLiveProjectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/p/$project': typeof PProjectIndexRoute
@@ -134,7 +126,6 @@ export interface FileRoutesById {
   '/_app/new': typeof AppNewRoute
   '/api/assets': typeof ApiAssetsRoute
   '/_app/': typeof AppIndexRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/live/$project': typeof ApiLiveProjectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/p/$project/': typeof PProjectIndexRoute
@@ -151,7 +142,6 @@ export interface FileRouteTypes {
     | '/connect'
     | '/new'
     | '/api/assets'
-    | '/api/auth/$'
     | '/api/live/$project'
     | '/api/trpc/$'
     | '/p/$project/'
@@ -166,7 +156,6 @@ export interface FileRouteTypes {
     | '/new'
     | '/api/assets'
     | '/'
-    | '/api/auth/$'
     | '/api/live/$project'
     | '/api/trpc/$'
     | '/p/$project'
@@ -182,7 +171,6 @@ export interface FileRouteTypes {
     | '/_app/new'
     | '/api/assets'
     | '/_app/'
-    | '/api/auth/$'
     | '/api/live/$project'
     | '/api/trpc/$'
     | '/p/$project/'
@@ -196,7 +184,6 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   ApiAssetsRoute: typeof ApiAssetsRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiLiveProjectRoute: typeof ApiLiveProjectRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   PProjectIndexRoute: typeof PProjectIndexRoute
@@ -258,13 +245,6 @@ declare module '@tanstack/react-router' {
       path: '/api/assets'
       fullPath: '/api/assets'
       preLoaderRoute: typeof ApiAssetsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/live/$project': {
@@ -329,7 +309,6 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   ApiAssetsRoute: ApiAssetsRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiLiveProjectRoute: ApiLiveProjectRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   PProjectIndexRoute: PProjectIndexRoute,

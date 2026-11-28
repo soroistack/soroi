@@ -23,3 +23,25 @@ Dev tools behind one login: one account, one set of workspaces, and ⌘K to swit
 | `packages/admin-ui` | `@kaarel/admin-ui` and its playground |
 
 Each app keeps its own `package.json`, lockfile and README for now. Run commands inside the app folder, for example `cd apps/deploy && pnpm dev`. The old names still appear inside the apps until the rebrand.
+
+## Local dev
+
+Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie on `soroi.localhost`. Use Node 24 (`fnm use 24`).
+
+1. Create the suite database on the local Postgres: `createdb soroi`. Secrets, Translate and Design keep their tables there too (Translate and Design in their own schema). Analytics uses `soroi_analytics`, Errors uses SQLite.
+2. In `apps/account`: `cp .env.example .env`, set `AUTH_SECRET`, then `pnpm db:migrate && pnpm seed`. It makes the demo people (`mari@soroi.test`, `dev@`, `jaan@`, `liis@`, password `soroi-demo-2026`) and the workspaces Acme and Side projects.
+3. In each other app: `cp .env.example .env`, set `AUTH_SECRET`, run its migrations and seed, then `pnpm dev`.
+
+| App | Local URL |
+| --- | --- |
+| Site | http://soroi.localhost:3080 |
+| Account | http://account.soroi.localhost:3075 |
+| Git | http://git.soroi.localhost:3005 (own login for now) |
+| Deploy | http://deploy.soroi.localhost:3010 (own login for now) |
+| Errors | http://errors.soroi.localhost:3060 |
+| Analytics | http://analytics.soroi.localhost:3014 |
+| Translate | http://translate.soroi.localhost:3055 |
+| Secrets | http://secrets.soroi.localhost:3086 |
+| Design | http://design.soroi.localhost:3095 |
+
+Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here deploys yet.

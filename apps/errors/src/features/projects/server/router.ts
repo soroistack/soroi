@@ -8,8 +8,8 @@ import { getBaseUrl } from "~/platform/base-url";
 import { event, project } from "~/platform/schema";
 import {
   createTRPCRouter,
+  memberProcedure,
   projectProcedure,
-  publicProcedure,
 } from "~/platform/trpc";
 
 function slugify(name: string) {
@@ -24,8 +24,8 @@ function slugify(name: string) {
 }
 
 export const projectsRouter = createTRPCRouter({
-  list: publicProcedure.query(({ ctx }) =>
-    projectSummaries(ctx.db, new Date()),
+  list: memberProcedure.query(({ ctx }) =>
+    projectSummaries(ctx.db, ctx.workspaceId, new Date()),
   ),
 
   get: projectProcedure.query(({ ctx }) => {
@@ -50,7 +50,7 @@ export const projectsRouter = createTRPCRouter({
     };
   }),
 
-  create: publicProcedure
+  create: memberProcedure
     .input(
       z.object({
         name: z.string().trim().min(1, "Give the project a name.").max(60),
@@ -71,6 +71,7 @@ export const projectsRouter = createTRPCRouter({
         .insert(project)
         .values({
           id,
+          workspaceId: ctx.workspaceId,
           name: input.name,
           platform: input.platform,
           publicKey: randomBytes(16).toString("hex"),

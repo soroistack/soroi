@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { AuthCard } from "~/features/accounts/components/AuthCard";
 import {
   normalizeOrigin,
   OVERLAY_GRANT_HOURS,
 } from "~/features/overlay/overlay";
+import { AuthCard } from "~/features/shell/components/AuthCard";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 

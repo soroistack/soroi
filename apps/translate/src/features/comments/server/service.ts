@@ -1,9 +1,9 @@
 import type { ChangeActor } from "~/features/translations/server/apply-changes";
 import type { DbOrTx } from "~/platform/db";
 import { and, asc, eq } from "drizzle-orm";
-import { user } from "~/features/accounts/server/auth-schema";
 import { keyComment } from "~/features/comments/server/schema";
 import { translationKey } from "~/features/translations/server/schema";
+import { authUser as user } from "~/platform/auth-tables";
 
 export async function listComments(db: DbOrTx, keyId: string) {
   return db

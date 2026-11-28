@@ -1,10 +1,10 @@
 import { randomBytes } from "node:crypto";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, gt } from "drizzle-orm";
-import { user } from "~/features/accounts/server/auth-schema";
 import { hashToken } from "~/features/api-tokens/server/service";
 import { OVERLAY_GRANT_HOURS } from "~/features/overlay/overlay";
 import { overlayGrant } from "~/features/overlay/server/schema";
+import { authUser as user } from "~/platform/auth-tables";
 
 const TOKEN_PREFIX = "cdo_";
 

@@ -4,7 +4,7 @@ import type {
   projectSettingsSchema,
 } from "~/features/projects/projects";
 import type { DbOrTx } from "~/platform/db";
-import { asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, sql } from "drizzle-orm";
 import { getDocument } from "~/features/design/server/queries";
 import { node, page } from "~/features/design/server/schema";
 import { previewOf } from "~/features/projects/preview";
@@ -12,13 +12,25 @@ import { project } from "~/features/projects/server/schema";
 
 export type ProjectRecord = typeof project.$inferSelect;
 
-export async function getProjectBySlug(db: DbOrTx, slug: string) {
-  const [row] = await db.select().from(project).where(eq(project.slug, slug));
+// Only finds projects of the given Soroi workspace, so nobody reaches another team's design.
+export async function getProjectBySlug(
+  db: DbOrTx,
+  slug: string,
+  workspaceId: string,
+) {
+  const [row] = await db
+    .select()
+    .from(project)
+    .where(and(eq(project.slug, slug), eq(project.workspaceId, workspaceId)));
   return row ?? null;
 }
 
-export async function listProjects(db: DbOrTx) {
-  const rows = await db.select().from(project).orderBy(asc(project.name));
+export async function listProjects(db: DbOrTx, workspaceId: string) {
+  const rows = await db
+    .select()
+    .from(project)
+    .where(eq(project.workspaceId, workspaceId))
+    .orderBy(asc(project.name));
   const screens = await db
     .select({ projectId: node.projectId, count: count() })
     .from(node)
@@ -51,6 +63,7 @@ export async function createProject(
   db: DbOrTx,
   input: z.output<typeof createProjectSchema>,
   userId: string | null,
+  workspaceId: string,
 ) {
   return db.transaction(async (tx) => {
     const [taken] = await tx
@@ -60,7 +73,12 @@ export async function createProject(
     if (taken) return { ok: false as const, reason: "slug_taken" as const };
     const [created] = await tx
       .insert(project)
-      .values({ name: input.name, slug: input.slug, createdById: userId })
+      .values({
+        name: input.name,
+        slug: input.slug,
+        workspaceId,
+        createdById: userId,
+      })
       .returning();
     if (!created) throw new Error("Project insert returned nothing");
     const pageId = crypto.randomUUID();

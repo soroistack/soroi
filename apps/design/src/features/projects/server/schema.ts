@@ -1,7 +1,9 @@
-import { pgTable } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
+import { designSchema } from "~/platform/db-schema";
 
-export const project = pgTable("project", (t) => ({
+// drizzle-kit creates the schema only when a schema file exports it.
+export { designSchema } from "~/platform/db-schema";
+
+export const project = designSchema.table("project", (t) => ({
   id: t.uuid().primaryKey().defaultRandom(),
   slug: t.text().notNull().unique(),
   name: t.text().notNull(),
@@ -11,7 +13,9 @@ export const project = pgTable("project", (t) => ({
   godMode: t.boolean().notNull().default(true),
   // Goes up by one on every write, so open editors know when to reload.
   version: t.integer().notNull().default(0),
-  createdById: t.text().references(() => user.id, { onDelete: "set null" }),
+  // Soroi ids. Users and workspaces live in the "auth" schema, so these have no foreign keys.
+  workspaceId: t.uuid().notNull(),
+  createdById: t.uuid(),
   createdAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
 }));
