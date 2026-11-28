@@ -6,6 +6,6 @@ export const Route = createFileRoute("/_app/people/")({
     context.queryClient.ensureQueryData(
       context.trpc.people.list.queryOptions(),
     ),
-  head: () => ({ meta: [{ title: "People · Kura" }] }),
+  head: () => ({ meta: [{ title: "People · Soroi Secrets" }] }),
   component: PeoplePage,
 });

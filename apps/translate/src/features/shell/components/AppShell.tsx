@@ -1,3 +1,4 @@
+import { SuiteButton } from "@soroi/suite";
 import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
 import { AccountMenu } from "~/features/shell/components/AccountMenu";
 import { Logo } from "~/features/shell/components/Logo";
@@ -8,13 +9,14 @@ export function AppShell() {
     <div className="flex h-dvh flex-col">
       <header className="border-line bg-canvas/80 z-40 shrink-0 border-b backdrop-blur-xl">
         <div className="flex h-14 items-center gap-3 px-4 sm:px-8">
+          <SuiteButton />
           <Link
             to="/"
             className="rounded-control flex shrink-0 items-center gap-2.5"
           >
             <Logo />
             <span className="font-display text-base font-medium tracking-tight">
-              Copydeck
+              Soroi Translate
             </span>
           </Link>
           <div className="ml-auto">

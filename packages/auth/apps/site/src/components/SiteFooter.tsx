@@ -5,7 +5,7 @@ export function SiteFooter() {
     <footer className="border-t border-rule">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
-          @kaaarel/auth is MIT licensed. Made by{" "}
+          @soroi/auth is MIT licensed. Made by{" "}
           <a href="https://kaarel.dev" className="link text-ink">
             Kaarel
           </a>

@@ -47,7 +47,7 @@ const SERVE_FLAGS: &[Flag] = &[
         "let anyone sign up (the first user can always sign up)",
         Kind::Bool,
     ),
-    flag("name", Some("PLAINGIT_NAME"), "PlainGit", "instance name in the page title", Kind::Text),
+    flag("name", Some("PLAINGIT_NAME"), "Soroi Git", "instance name in the page title", Kind::Text),
     flag(
         "dev-web",
         Some("PLAINGIT_DEV_WEB"),

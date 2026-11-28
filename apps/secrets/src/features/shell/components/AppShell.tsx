@@ -18,7 +18,7 @@ export function AppShell() {
           >
             <Logo />
             <span className="font-display text-base font-medium tracking-tight">
-              Kura
+              Soroi Secrets
             </span>
           </Link>
           <span className="text-line-strong" aria-hidden>

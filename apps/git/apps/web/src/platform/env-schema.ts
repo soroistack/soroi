@@ -29,7 +29,7 @@ export const serverEnvSchema = z.object({
   PLAINGIT_SSH_HOST: z.string().default("localhost"),
   PLAINGIT_SSH_PORT: optionalNumber,
   PLAINGIT_OPEN_SIGNUP: flag,
-  PLAINGIT_NAME: z.string().default("PlainGit"),
+  PLAINGIT_NAME: z.string().default("Soroi Git"),
   PLAINGIT_SOURCE_URL: z.string().default(""),
   PLAINGIT_PGIT_BINARY: z.string().default(""),
   PLAINGIT_BINARY_SIZE: optionalNumber,

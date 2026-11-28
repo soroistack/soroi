@@ -6,6 +6,7 @@ import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
+  resolve: { dedupe: ["react", "react-dom"] },
   server: {
     port: Number(process.env.PORT ?? 3005),
     // gitd picks the port and proxies to it, so Vite must not move to another one.

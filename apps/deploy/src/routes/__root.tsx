@@ -45,7 +45,7 @@ export const Route = createRootRouteWithContext<{
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "color-scheme", content: "dark" },
       { name: "theme-color", content: "#0b1020" },
-      { title: "Dokkr" },
+      { title: "Soroi Deploy" },
       {
         name: "description",
         content: "Your apps on your own server.",

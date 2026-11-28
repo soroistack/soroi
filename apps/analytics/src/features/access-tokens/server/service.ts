@@ -5,15 +5,20 @@ import { db } from "~/platform/db";
 import { hashSecret, newSecret } from "~/platform/secret-token";
 
 // Returns the plain token. It is shown once and cannot be read again.
-export async function createToken(userId: string, name: string) {
+export async function createToken(
+  userId: string,
+  workspaceId: string,
+  name: string,
+) {
   const token = newSecret(TOKEN_PREFIX);
   await db
     .insert(accessToken)
-    .values({ userId, name, tokenHash: hashSecret(token) });
+    .values({ userId, workspaceId, name, tokenHash: hashSecret(token) });
   return token;
 }
 
-export function listTokens(userId: string) {
+// A person's tokens in the active workspace.
+export function listTokens(userId: string, workspaceId: string) {
   return db
     .select({
       id: accessToken.id,
@@ -22,7 +27,12 @@ export function listTokens(userId: string) {
       createdAt: accessToken.createdAt,
     })
     .from(accessToken)
-    .where(eq(accessToken.userId, userId))
+    .where(
+      and(
+        eq(accessToken.userId, userId),
+        eq(accessToken.workspaceId, workspaceId),
+      ),
+    )
     .orderBy(desc(accessToken.createdAt));
 }
 
@@ -34,12 +44,13 @@ export async function deleteToken(userId: string, id: string) {
   return rows.length > 0;
 }
 
-export async function userIdByToken(token: string) {
+// MCP calls act on the workspace the token was made in.
+export async function workspaceIdByToken(token: string) {
   if (!token.startsWith(TOKEN_PREFIX)) return null;
   const [row] = await db
     .update(accessToken)
     .set({ lastUsedAt: new Date() })
     .where(eq(accessToken.tokenHash, hashSecret(token)))
-    .returning({ userId: accessToken.userId });
-  return row?.userId ?? null;
+    .returning({ workspaceId: accessToken.workspaceId });
+  return row?.workspaceId ?? null;
 }

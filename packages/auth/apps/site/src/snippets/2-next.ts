@@ -1,4 +1,4 @@
-// in createAuth: framework: nextjs()   (import from "@kaaarel/auth/next")
+// in createAuth: framework: nextjs()   (import from "@soroi/auth/next")
 
 // app/auth/[...auth]/route.ts — the /auth/* routes
 export const GET = auth.handler;

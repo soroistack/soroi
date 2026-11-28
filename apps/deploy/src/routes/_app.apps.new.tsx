@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_app/apps/new")({
     from: z.uuid().optional().catch(undefined),
   }),
   loaderDeps: ({ search }) => ({ from: search.from }),
-  head: () => ({ meta: [{ title: "New app · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "New app · Soroi Deploy" }] }),
   loader: async ({ context, deps }) => {
     const { queryClient, trpc } = context;
     await Promise.all([

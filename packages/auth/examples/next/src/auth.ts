@@ -1,5 +1,5 @@
-import { createAuth, google, password } from "@kaaarel/auth";
-import { nextjs } from "@kaaarel/auth/next";
+import { createAuth, google, password } from "@soroi/auth";
+import { nextjs } from "@soroi/auth/next";
 
 export const auth = createAuth({
   url: process.env.BASE_URL ?? "http://localhost:3470",

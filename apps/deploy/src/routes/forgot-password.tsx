@@ -4,7 +4,7 @@ import { ForgotPasswordForm } from "~/features/accounts/components/ForgotPasswor
 
 export const Route = createFileRoute("/forgot-password")({
   staticData: { shell: false },
-  head: () => ({ meta: [{ title: "Reset password · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Reset password · Soroi Deploy" }] }),
   component: RouteComponent,
 });
 

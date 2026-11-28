@@ -1,0 +1,31 @@
+import type { SuiteAppId } from "./apps";
+import { suiteApp } from "./apps";
+
+export const SITE_DEV_PORT = 3080;
+
+function isLocal(domain: string) {
+  return domain === "localhost" || domain.endsWith(".localhost");
+}
+
+// Local dev runs each app on its own port under <app>.soroi.localhost. Production uses https://<app>.soroi.dev.
+export function appUrl(id: SuiteAppId, domain: string, path = "/"): string {
+  const app = suiteApp(id);
+  const origin = isLocal(domain)
+    ? `http://${app.subdomain}.${domain}:${app.devPort}`
+    : `https://${app.subdomain}.${domain}`;
+  return `${origin}${path}`;
+}
+
+export function siteUrl(domain: string, path = "/"): string {
+  return `${isLocal(domain) ? `http://${domain}:${SITE_DEV_PORT}` : `https://${domain}`}${path}`;
+}
+
+/** The origins of every app, for trusted origins and cross-app redirects. */
+export function suiteOrigins(domain: string): string[] {
+  return [
+    new URL(siteUrl(domain)).origin,
+    ...(["account", "git", "deploy", "errors", "analytics", "translate", "secrets", "design"] as const).map(
+      (id) => new URL(appUrl(id, domain)).origin,
+    ),
+  ];
+}

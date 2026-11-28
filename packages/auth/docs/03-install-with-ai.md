@@ -20,6 +20,6 @@ Give the prompt to Claude Code, Cursor or any agent that can read URLs and edit 
 | --- | --- |
 | [`/llms.txt`](/llms.txt) | A short index of the docs with links |
 | [`/llms-full.txt`](/llms-full.txt) | Every docs page in one plain-text file |
-| `node_modules/@kaaarel/auth/AGENTS.md` | The API reference and the rules, shipped with the package |
+| `node_modules/@soroi/auth/AGENTS.md` | The API reference and the rules, shipped with the package |
 
 Every docs page also has a Markdown version: add `.md` to its URL.

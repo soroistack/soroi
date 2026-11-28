@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ApprovalList } from "~/features/approvals/components/ApprovalList";
 
 export const Route = createFileRoute("/_app/approvals/")({
-  head: () => ({ meta: [{ title: "Approvals · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Approvals · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

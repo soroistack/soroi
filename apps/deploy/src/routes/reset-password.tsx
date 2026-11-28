@@ -8,7 +8,7 @@ export const Route = createFileRoute("/reset-password")({
   validateSearch: z.object({
     token: z.string().optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "New password · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "New password · Soroi Deploy" }] }),
   component: RouteComponent,
 });
 

@@ -1,5 +1,5 @@
 {
-  "name": "@kaaarel/auth",
+  "name": "@soroi/auth",
   "short_name": "auth",
   "description": "Simple auth for any TypeScript server.",
   "start_url": "/",

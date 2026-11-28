@@ -129,7 +129,7 @@ export async function appliedMigration(db: Db, s: string): Promise<number> {
 /** Applies pending migrations in one transaction. The advisory lock lets several app instances start at once. */
 export async function migrate(db: Db, s: string): Promise<number[]> {
   return db.transaction(async (tx) => {
-    await tx.query("select pg_advisory_xact_lock(hashtext($1))", [`kaarel-auth:${s}`]);
+    await tx.query("select pg_advisory_xact_lock(hashtext($1))", [`soroi-auth:${s}`]);
     await tx.query(`create schema if not exists ${s}`);
     await tx.query(
       `create table if not exists ${s}.migrations (id int primary key, applied_at timestamptz not null default now())`,

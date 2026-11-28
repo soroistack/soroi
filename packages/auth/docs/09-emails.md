@@ -6,7 +6,7 @@ description: Sending, templates and the default texts.
 # E-mails
 
 ```ts
-import { resend } from "@kaaarel/auth";
+import { resend } from "@soroi/auth";
 
 email: {
   from: "Leads <no-reply@leads.example>",

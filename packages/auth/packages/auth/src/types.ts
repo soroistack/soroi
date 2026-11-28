@@ -30,6 +30,7 @@ export type CookieOptions = {
   sameSite: "lax" | "strict";
   path: string;
   maxAge: number;
+  domain?: string;
 };
 
 /** Connects the package to a framework, so calls do not need the request passed in. */
@@ -143,8 +144,12 @@ export type AuthConfig = {
   /** Mount path of `auth.routes`. Default "/auth". */
   basePath?: string;
   session?: { days?: number };
-  cookie?: { name?: string };
-  /** Extra origins allowed to call sign-in and other changes (besides `url`). */
+  /**
+   * `domain` shares the session with subdomains, e.g. "soroi.dev" for every app on *.soroi.dev.
+   * Apps that share it must also share `db`, `schema` and `cookie.name`.
+   */
+  cookie?: { name?: string; domain?: string };
+  /** Extra origins allowed to call sign-in and other changes (besides `url`). `?next=` may also point to them. */
   trustedOrigins?: string[];
   /** The client IP for rate limits. Default: the last `x-forwarded-for` entry, then `x-real-ip`. */
   ip?: (request: Request) => string | null;

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { OG_IMAGE, SITE_URL, SUMMARY } from "~/lib/site";
 import appCss from "~/styles.css?url";
 
-const TITLE = "@kaaarel/auth: simple auth for any TypeScript server";
+const TITLE = "@soroi/auth: simple auth for any TypeScript server";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -15,14 +15,14 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#f7f8f9", media: "(prefers-color-scheme: light)" },
       { name: "theme-color", content: "#181b20", media: "(prefers-color-scheme: dark)" },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "@kaaarel/auth" },
+      { property: "og:site_name", content: "@soroi/auth" },
       { property: "og:url", content: SITE_URL },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: SUMMARY },
       { property: "og:image", content: OG_IMAGE },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "@kaaarel/auth: Simple auth for any TypeScript server." },
+      { property: "og:image:alt", content: "@soroi/auth: Simple auth for any TypeScript server." },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

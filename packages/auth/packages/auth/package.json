@@ -1,13 +1,13 @@
 {
-  "name": "@kaaarel/auth",
+  "name": "@soroi/auth",
   "version": "0.1.0",
   "description": "Framework-agnostic, server-only auth for TypeScript apps. No UI, no client SDK, no runtime dependencies.",
   "license": "MIT",
   "homepage": "https://auth.kaarel.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kaareloun/auth.kaarel.dev.git",
-    "directory": "packages/auth"
+    "url": "git+https://github.com/soroistack/soroi.git",
+    "directory": "packages/auth/packages/auth"
   },
   "publishConfig": {
     "access": "public"
@@ -40,7 +40,7 @@
     }
   },
   "bin": {
-    "kaarel-auth": "./dist/cli.js"
+    "soroi-auth": "./dist/cli.js"
   },
   "files": [
     "dist",

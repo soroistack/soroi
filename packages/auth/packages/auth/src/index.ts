@@ -10,6 +10,7 @@ import {
   normalizeEmail,
   pageUrl,
   safeNext,
+  signInLink,
   serializeCookie,
   validEmail,
 } from "./core.js";
@@ -34,8 +35,8 @@ export type * from "./types.js";
 export type { ApiToken } from "./modules/tokens.js";
 export type { Invite, Member, Membership, Workspace } from "./modules/workspaces.js";
 
-/** Marks objects made by `createAuth`. Used by `@kaaarel/auth/testing` and the CLI. */
-export const CORE = Symbol.for("@kaaarel/auth/core");
+/** Marks objects made by `createAuth`. Used by `@soroi/auth/testing` and the CLI. */
+export const CORE = Symbol.for("@soroi/auth/core");
 
 type Fn = (core: Core, ctx: RequestContext, input: any) => Promise<any>;
 type Change<F extends Fn> = undefined extends Parameters<F>[2]
@@ -199,7 +200,7 @@ function publicSession(current: SessionWithUser | null) {
 function buildApi(core: Core, getCtx: GetCtx, redirect: (to: string) => never): RequestApi {
   const signInRedirect = (ctx: RequestContext, given?: string): never => {
     const next = given ? safeNext(core, given, "") || null : pageUrl(core, ctx);
-    return redirect(link(core, core.pages.signIn, next ? { next } : {}));
+    return redirect(signInLink(core, next ? { next } : {}));
   };
   const api: Record<string, unknown> = {
     user: () => withCtx(getCtx, async (ctx) => (await sessions.readSession(core, ctx))?.user ?? null),
@@ -317,7 +318,7 @@ async function doctor(core: Core): Promise<DoctorCheck[]> {
   }
   try {
     const applied = await appliedMigration(core.db, core.s);
-    add(applied >= latestMigration ? "ok" : "warn", `database reachable, migration ${applied}/${latestMigration}${core.config.migrate === "manual" && applied < latestMigration ? " — run `kaarel-auth migrate`" : ""}`);
+    add(applied >= latestMigration ? "ok" : "warn", `database reachable, migration ${applied}/${latestMigration}${core.config.migrate === "manual" && applied < latestMigration ? " — run `soroi-auth migrate`" : ""}`);
   } catch (error) {
     add("error", `database: ${(error as Error).message}`);
   }

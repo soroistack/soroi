@@ -1,4 +1,4 @@
-import { createAuth, google, password, resend } from "@kaaarel/auth";
+import { createAuth, google, password, resend } from "@soroi/auth";
 
 export const auth = createAuth({
   url: process.env.BASE_URL!,

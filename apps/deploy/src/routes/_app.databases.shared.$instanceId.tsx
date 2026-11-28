@@ -3,7 +3,7 @@ import { SharedPostgresDetail } from "~/features/app-databases/components/Shared
 import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/databases/shared/$instanceId")({
-  head: () => ({ meta: [{ title: "Postgres on app server · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Postgres on app server · Soroi Deploy" }] }),
   loader: async ({ context, params }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

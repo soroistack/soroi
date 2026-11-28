@@ -7,6 +7,7 @@ import {
   limit,
   link,
   peekEmailToken,
+  signInLink,
 } from "./core.js";
 import { safeEqual } from "./crypto.js";
 import { AuthException } from "./errors.js";
@@ -80,7 +81,7 @@ export async function verifyEmailLink(core: Core, ctx: RequestContext, token: st
     // A stranger who opens the link cannot complete the change.
     const current = await readSession(core, ctx);
     if (!current || current.user.id !== peeked.userId || current.session.method === "token") {
-      return link(core, core.pages.signIn, { next: `${ctx.url.pathname}${ctx.url.search}` });
+      return signInLink(core, { next: `${ctx.url.pathname}${ctx.url.search}` });
     }
   }
   const result = await core.db.transaction(async (tx) => {

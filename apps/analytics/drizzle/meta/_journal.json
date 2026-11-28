@@ -22,6 +22,13 @@
       "when": 1795626979689,
       "tag": "0002_access_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795890484338,
+      "tag": "0003_soroi_accounts",
+      "breakpoints": true
     }
   ]
 }

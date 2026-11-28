@@ -22,7 +22,7 @@ export const Route = createFileRoute("/p/$project/")({
     return { name: project.name, fonts: fontFamiliesOf(doc.nodes, doc.tokens) };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.name ?? "Design"} · Kata` }],
+    meta: [{ title: `${loaderData?.name ?? "Design"} · Soroi Design` }],
     links: googleFontsHrefs(loaderData?.fonts ?? []).map((href) => ({
       rel: "stylesheet",
       href,

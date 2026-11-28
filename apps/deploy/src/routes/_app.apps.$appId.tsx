@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_app/apps/$appId")({
     level: z.enum(LEVEL_FILTERS).exclude(["all"]).optional().catch(undefined),
     stream: logFiltersSchema.shape.stream.catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "App · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "App · Soroi Deploy" }] }),
   // The open tab and deploy decide what else the page shows first.
   loaderDeps: ({ search }) => ({
     tab: search.tab,

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { ChartMode } from "~/features/stats/stats";
+import { accountUrl } from "~/features/accounts/account-links";
 import { landingRows } from "~/features/landing/landing-data";
 import {
   CompareChart,
@@ -45,11 +46,9 @@ function Point({
 
 export function LandingPage({
   chart,
-  signupAllowed,
   baseUrl,
 }: {
   chart: ChartMode;
-  signupAllowed: boolean;
   baseUrl: string;
 }) {
   const now = useNow();
@@ -68,10 +67,10 @@ export function LandingPage({
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              href={signupAllowed ? "/signup" : "/login"}
+              href={accountUrl("/signup")}
               className={buttonClasses("primary", "lg")}
             >
-              {signupAllowed ? "Start for free" : "Log in"}
+              Start for free
               <Icon name="arrow" className="size-4" />
             </Link>
             <a href="#how" className={buttonClasses("secondary", "lg")}>
@@ -160,7 +159,7 @@ export function LandingPage({
 
       <footer className="border-line text-fg-subtle flex flex-wrap justify-between gap-3 border-t pt-6 text-sm">
         <span>Glance. Cookieless analytics, hosted in the EU.</span>
-        <Link href="/login" className="hover:text-fg">
+        <Link href={accountUrl("/login")} className="hover:text-fg">
           Log in
         </Link>
       </footer>

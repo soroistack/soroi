@@ -1,5 +1,5 @@
-import { createAuth, google, password } from "@kaaarel/auth";
-import { tanstackStart } from "@kaaarel/auth/tanstack";
+import { createAuth, google, password } from "@soroi/auth";
+import { tanstackStart } from "@soroi/auth/tanstack";
 
 export const auth = createAuth({
   url: process.env.BASE_URL ?? "http://localhost:3460",

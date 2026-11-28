@@ -31,7 +31,7 @@ The flow:
 1. Open [Google Cloud console → Google Auth Platform](https://console.cloud.google.com/auth/overview). Make one project per app, so the consent screen shows that app's name and logo.
 2. Under **Branding**, set the app name, logo and support e-mail.
 3. Under **Clients**, create a **Web application** client.
-4. Add the redirect URI that `bunx kaarel-auth doctor` prints: `https://<your host>/auth/google/callback`. For local development also add `http://localhost:3000/auth/google/callback`.
+4. Add the redirect URI that `bunx soroi-auth doctor` prints: `https://<your host>/auth/google/callback`. For local development also add `http://localhost:3000/auth/google/callback`.
 5. Under **Audience**, publish the app ("In production"). In "Testing", only the listed test users can sign in.
 6. Put the client ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 

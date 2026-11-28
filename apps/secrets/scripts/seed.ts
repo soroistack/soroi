@@ -8,24 +8,37 @@ import { auth } from "~/platform/auth";
 import { db, pool } from "~/platform/db";
 import { activity, project, projectAccess, secret } from "~/platform/schema";
 
-// Wipes the demo workspace and builds it again. Story: Peeter, a contractor, left two days ago.
+// Adds Secrets data to the shared demo workspace. Story: Peeter, a contractor, left two days ago.
 // Some of the Shop secrets he opened are still unchanged, so they wait on the Rotation page.
-const PASSWORD = "kura-demo-2026";
+// The people and the Acme workspace come from the account seed: run `pnpm seed` in apps/account first.
+const PASSWORD = "soroi-demo-2026";
 const WORKSPACE = "Acme";
 const ago = (days: number, hours = 0) =>
   new Date(Date.now() - (days * 24 + hours) * 3_600_000);
 
 const people = {
-  mari: { email: "mari@kura.test", name: "Mari Tamm", role: "owner" },
-  dev: { email: "dev@kura.test", name: "Dev Login", role: "admin" },
-  jaan: { email: "jaan@kura.test", name: "Jaan Kask", role: "member" },
-  liis: { email: "liis@kura.test", name: "Liis Mets", role: "member" },
-  peeter: { email: "peeter@kura.test", name: "Peeter Saar", role: null },
+  mari: { email: "mari@soroi.test", name: "Mari Tamm", member: true },
+  dev: { email: "dev@soroi.test", name: "Dev Login", member: true },
+  jaan: { email: "jaan@soroi.test", name: "Jaan Kask", member: true },
+  liis: { email: "liis@soroi.test", name: "Liis Mets", member: true },
+  peeter: { email: "peeter@soroi.test", name: "Peeter Saar", member: false },
 } as const;
 type Person = keyof typeof people;
 
 await auth.migrate();
-await db.execute(sql`delete from auth.workspaces where name = ${WORKSPACE}`);
+const workspace = await db
+  .execute<{ id: string }>(
+    sql`select id from auth.workspaces where name = ${WORKSPACE}`,
+  )
+  .then((result) => result.rows[0]);
+if (!workspace) {
+  throw new Error("No Acme workspace. Run `pnpm seed` in apps/account first.");
+}
+await db.execute(sql`delete from project where workspace_id = ${workspace.id}`);
+await db.execute(
+  sql`delete from activity where workspace_id = ${workspace.id}`,
+);
+await db.execute(sql`delete from share where workspace_id = ${workspace.id}`);
 
 const ids = {} as Record<Person, string>;
 for (const [key, person] of Object.entries(people) as [
@@ -33,7 +46,16 @@ for (const [key, person] of Object.entries(people) as [
   (typeof people)[Person],
 ][]) {
   const existing = await auth.users.byEmail(person.email);
-  if (existing) await auth.users.delete(existing.id);
+  if (existing) {
+    ids[key] = existing.id;
+    continue;
+  }
+  if (person.member) {
+    throw new Error(
+      `${person.email} is missing. Run \`pnpm seed\` in apps/account first.`,
+    );
+  }
+  // Peeter already left the workspace, so only the Secrets history knows him.
   const user = await auth.users.create({
     email: person.email,
     password: PASSWORD,
@@ -41,21 +63,6 @@ for (const [key, person] of Object.entries(people) as [
     emailVerified: true,
   });
   ids[key] = user.id;
-}
-
-const workspace = await db
-  .execute<{ id: string }>(
-    sql`insert into auth.workspaces (name) values (${WORKSPACE}) returning id`,
-  )
-  .then((result) => result.rows[0]!);
-for (const [key, person] of Object.entries(people) as [
-  Person,
-  (typeof people)[Person],
-][]) {
-  if (!person.role) continue;
-  await db.execute(
-    sql`insert into auth.members (workspace_id, user_id, role, created_at) values (${workspace.id}, ${ids[key]}, ${person.role}, ${ago(30)})`,
-  );
 }
 
 type SeedSecret = Omit<SecretInput, "fields"> & {
@@ -264,4 +271,6 @@ console.info(
   `Seeded workspace ${WORKSPACE}. Password for every user: ${PASSWORD}`,
 );
 for (const person of Object.values(people))
-  console.info(`  ${person.email} (${person.role ?? "left"})`);
+  console.info(
+    `  ${person.email}${person.member ? "" : " (left the workspace)"}`,
+  );

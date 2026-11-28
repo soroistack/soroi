@@ -20,7 +20,7 @@ const auth = createAuth({
 | Option | Type | Notes |
 | --- | --- | --- |
 | `url` | `string` | The app's public URL. Cookies are `Secure` and `__Host-` when it is https. |
-| `secret` | `string` | At least 32 characters. Encrypts the OAuth flow cookie and TOTP secrets. `bunx kaarel-auth secret` makes one. |
+| `secret` | `string` | At least 32 characters. Encrypts the OAuth flow cookie and TOTP secrets. `bunx soroi-auth secret` makes one. |
 | `db` | `string \| Db` | A Postgres URL (Bun only), or an adapter. See [Database](/docs/database). |
 | `methods` | `Method[]` | Any of `password()`, `google()`, `github()`. |
 
@@ -76,7 +76,7 @@ The package links and redirects to your pages. It never renders them.
 | `trustedOrigins` | `[]` | Extra origins allowed to call sign-in and other changes |
 | `ip` | last `x-forwarded-for`, then `x-real-ip`, then the socket address from the adapter | Client IP for rate limits. Per-IP limits are skipped when no IP is known. Set it when your proxy chain is longer than one hop (for example Cloudflare in front of Caddy). |
 | `rateLimit` | `true` | Turn off only in tests |
-| `migrate` | `"auto"` | `"manual"` to run `kaarel-auth migrate` yourself |
+| `migrate` | `"auto"` | `"manual"` to run `soroi-auth migrate` yourself |
 | `devLogin` | none | An e-mail. `/auth/dev` signs in as it, only outside production on `localhost`, `*.localhost` or `*.test`. |
 | `onUserCreated` | none | `(user, tx) => Promise<void>`. Runs in the same transaction as the user insert. Throw to cancel the sign-up. |
 

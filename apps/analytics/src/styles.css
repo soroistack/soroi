@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../../packages/suite/src";
 @import "@fontsource-variable/unbounded";
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";

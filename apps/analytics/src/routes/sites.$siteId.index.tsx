@@ -19,7 +19,7 @@ export const Route = createFileRoute("/sites/$siteId/")({
     return { name: data.site.name };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.name ?? "App"} · Glance` }],
+    meta: [{ title: `${loaderData?.name ?? "App"} · Soroi Analytics` }],
   }),
   component: RouteComponent,
 });

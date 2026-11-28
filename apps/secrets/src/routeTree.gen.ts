@@ -10,10 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as InviteRouteImport } from './routes/invite'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppRotateRouteImport } from './routes/_app.rotate'
@@ -29,26 +25,6 @@ import { Route as AppPProjectIdActivityRouteImport } from './routes/_app.p.$proj
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InviteRoute = InviteRouteImport.update({
-  id: '/invite',
-  path: '/invite',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WelcomeRoute = WelcomeRouteImport.update({
-  id: '/welcome',
-  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -114,10 +90,6 @@ const AppPProjectIdActivityRoute = AppPProjectIdActivityRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
-  '/invite': typeof InviteRoute
-  '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
-  '/welcome': typeof WelcomeRoute
   '/activity': typeof AppActivityRoute
   '/rotate': typeof AppRotateRoute
   '/auth/$': typeof AuthSplatRoute
@@ -131,10 +103,6 @@ export interface FileRoutesByFullPath {
   '/p/$projectId/': typeof AppPProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/invite': typeof InviteRoute
-  '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
-  '/welcome': typeof WelcomeRoute
   '/activity': typeof AppActivityRoute
   '/rotate': typeof AppRotateRoute
   '/auth/$': typeof AuthSplatRoute
@@ -150,10 +118,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
-  '/invite': typeof InviteRoute
-  '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
-  '/welcome': typeof WelcomeRoute
   '/_app/activity': typeof AppActivityRoute
   '/_app/rotate': typeof AppRotateRoute
   '/auth/$': typeof AuthSplatRoute
@@ -171,10 +135,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/invite'
-    | '/login'
-    | '/signup'
-    | '/welcome'
     | '/activity'
     | '/rotate'
     | '/auth/$'
@@ -188,10 +148,6 @@ export interface FileRouteTypes {
     | '/p/$projectId/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/invite'
-    | '/login'
-    | '/signup'
-    | '/welcome'
     | '/activity'
     | '/rotate'
     | '/auth/$'
@@ -206,10 +162,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
-    | '/invite'
-    | '/login'
-    | '/signup'
-    | '/welcome'
     | '/_app/activity'
     | '/_app/rotate'
     | '/auth/$'
@@ -226,10 +178,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
-  InviteRoute: typeof InviteRoute
-  LoginRoute: typeof LoginRoute
-  SignupRoute: typeof SignupRoute
-  WelcomeRoute: typeof WelcomeRoute
   AuthSplatRoute: typeof AuthSplatRoute
   SShareIdRoute: typeof SShareIdRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
@@ -242,34 +190,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/invite': {
-      id: '/invite'
-      path: '/invite'
-      fullPath: '/invite'
-      preLoaderRoute: typeof InviteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/welcome': {
-      id: '/welcome'
-      path: '/welcome'
-      fullPath: '/welcome'
-      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -397,10 +317,6 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
-  InviteRoute: InviteRoute,
-  LoginRoute: LoginRoute,
-  SignupRoute: SignupRoute,
-  WelcomeRoute: WelcomeRoute,
   AuthSplatRoute: AuthSplatRoute,
   SShareIdRoute: SShareIdRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,

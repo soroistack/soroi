@@ -8,7 +8,7 @@ import {
 import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/servers/$serverId")({
-  head: () => ({ meta: [{ title: "Server · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Server · Soroi Deploy" }] }),
   // The plan whose progress the page shows, e.g. right after a launch.
   validateSearch: z.object({
     plan: z.uuid().optional().catch(undefined),

@@ -23,7 +23,7 @@ export function safeEqual(a: string, b: string): boolean {
 
 /** One key per purpose, so a leak of one derived key does not expose the others. */
 export function deriveKey(secret: string, purpose: string): Buffer {
-  return Buffer.from(hkdfSync("sha256", secret, "", `kaarel-auth:${purpose}`, 32));
+  return Buffer.from(hkdfSync("sha256", secret, "", `soroi-auth:${purpose}`, 32));
 }
 
 export const hmac = (key: Buffer, data: string): string =>

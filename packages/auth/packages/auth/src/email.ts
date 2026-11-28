@@ -3,20 +3,20 @@ import type { EmailConfig, EmailContent, EmailMessage, TemplateData, Templates }
 /** Sends through Resend's HTTP API. */
 export function resend(apiKey: string | undefined): EmailConfig["send"] {
   return async (message: EmailMessage) => {
-    if (!apiKey) throw new Error("@kaaarel/auth: RESEND_API_KEY is not set");
+    if (!apiKey) throw new Error("@soroi/auth: RESEND_API_KEY is not set");
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
       body: JSON.stringify(message),
     });
-    if (!response.ok) throw new Error(`@kaaarel/auth: Resend answered ${response.status}: ${await response.text()}`);
+    if (!response.ok) throw new Error(`@soroi/auth: Resend answered ${response.status}: ${await response.text()}`);
   };
 }
 
 /** Prints e-mails to the console. The default outside production when no `email` is set. */
 export function consoleEmail(): EmailConfig["send"] {
   return async (message) => {
-    console.info(`\n[@kaaarel/auth] e-mail to ${message.to}: ${message.subject}\n${message.text}\n`);
+    console.info(`\n[@soroi/auth] e-mail to ${message.to}: ${message.subject}\n${message.text}\n`);
   };
 }
 

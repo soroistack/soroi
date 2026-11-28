@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_app/")({
     return { fonts: [...families] };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: "Projects · Kata" }],
+    meta: [{ title: "Projects · Soroi Design" }],
     links: googleFontsHrefs(loaderData?.fonts ?? []).map((href) => ({
       rel: "stylesheet",
       href,

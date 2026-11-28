@@ -19,7 +19,7 @@ In every framework, mount `auth.handler` (or `auth.routes`) on `<basePath>/*`, d
 ## TanStack Start
 
 ```ts
-import { tanstackStart } from "@kaaarel/auth/tanstack";
+import { tanstackStart } from "@soroi/auth/tanstack";
 
 createAuth({ /* … */ framework: tanstackStart() });
 ```
@@ -42,7 +42,7 @@ export const ServerRoute = createServerFileRoute("/auth/$").methods(auth.routes)
 ## Next.js (App Router)
 
 ```ts
-import { nextjs } from "@kaaarel/auth/next";
+import { nextjs } from "@soroi/auth/next";
 
 createAuth({ /* … */ framework: nextjs() });
 ```
@@ -98,7 +98,7 @@ Without an adapter, `requireUser()` throws `AuthException("not_signed_in")` inst
 ## Rules for every framework
 
 - Changes over GET are refused (`forbidden_origin`). Use POST handlers, actions or server functions for them.
-- Browser code imports only `@kaaarel/auth/errors` (types and messages). `@kaaarel/auth` is server code.
+- Browser code imports only `@soroi/auth/errors` (types and messages). `@soroi/auth` is server code.
 - The paths are yours: the config file can live anywhere, `pages` holds your page paths, and `basePath` moves `/auth/*`.
 
 ## Write an adapter
@@ -106,7 +106,7 @@ Without an adapter, `requireUser()` throws `AuthException("not_signed_in")` inst
 An adapter has three functions and one optional one:
 
 ```ts
-import type { FrameworkAdapter } from "@kaaarel/auth";
+import type { FrameworkAdapter } from "@soroi/auth";
 
 const adapter: FrameworkAdapter = {
   getRequest: () => currentRequest(),                // may be async; return the same object within one request

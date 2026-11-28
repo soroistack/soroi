@@ -1,4 +1,4 @@
-import type { AuthError } from "@kaaarel/auth/errors";
+import type { AuthError } from "@soroi/auth/errors";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";

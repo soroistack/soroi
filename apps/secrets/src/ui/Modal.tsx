@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 
 // Rendered only while open, so it needs no effect. Escape and a click on the scrim close it.
+// A portal to <body>: a parent with backdrop-filter (the blurred header) would clip a fixed overlay.
 export function Modal({
   title,
   onClose,
@@ -13,7 +15,7 @@ export function Modal({
   children: ReactNode;
   wide?: boolean;
 }) {
-  return (
+  return createPortal(
     <div
       className="bg-scrim fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 py-16 backdrop-blur-sm"
       onMouseDown={(event) => {
@@ -44,6 +46,7 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

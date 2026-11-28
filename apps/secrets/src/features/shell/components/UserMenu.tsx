@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { signOut } from "~/features/session/functions";
+import { accountUrl } from "~/platform/account-links";
 import { Avatar } from "~/ui/Avatar";
 
 export function UserMenu({
@@ -9,7 +9,6 @@ export function UserMenu({
 }: {
   user: { email: string; name: string | null };
 }) {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   return (
     <div className="flex items-center gap-2">
@@ -24,7 +23,7 @@ export function UserMenu({
         onClick={async () => {
           await signOut();
           queryClient.clear();
-          await navigate({ to: "/login" });
+          window.location.assign(accountUrl("/login"));
         }}
         className="rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-8 cursor-pointer place-items-center"
       >

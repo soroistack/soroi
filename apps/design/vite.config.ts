@@ -6,7 +6,8 @@ import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
-  server: { port: 3090 },
+  resolve: { dedupe: ["react", "react-dom"] },
+  server: { port: 3095 },
   plugins: [
     tsConfigPaths({ projects: ["./tsconfig.json"] }),
     nitro(),

@@ -5,6 +5,6 @@ import { NewSiteForm } from "~/features/sites/components/NewSiteForm";
 export const Route = createFileRoute("/sites/new")({
   beforeLoad: ({ location }) =>
     requireViewer({ data: { next: location.href } }),
-  head: () => ({ meta: [{ title: "Add an app · Glance" }] }),
+  head: () => ({ meta: [{ title: "Add an app · Soroi Analytics" }] }),
   component: NewSiteForm,
 });

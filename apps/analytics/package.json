@@ -4,7 +4,7 @@
   "type": "module",
   "sideEffects": false,
   "engines": {
-    "node": "^22.21.1",
+    "node": ">=24.7",
     "pnpm": "^10.19.0"
   },
   "packageManager": "pnpm@10.19.0",
@@ -21,13 +21,14 @@
     "test:watch": "vitest",
     "db:generate": "dotenv -- drizzle-kit generate",
     "db:migrate": "dotenv -- drizzle-kit migrate",
-    "db:seed": "dotenv -o -- tsx scripts/seed-demo.ts",
-    "auth:generate": "pnpm dlx @better-auth/cli@1.4.22 generate --config scripts/auth-cli.ts --output src/features/accounts/server/auth-schema.ts -y"
+    "db:seed": "dotenv -o -- tsx scripts/seed-demo.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/unbounded": "5.3.0",
+    "@soroi/auth": "link:../../packages/auth/packages/auth",
+    "@soroi/suite": "link:../../packages/suite",
     "@tanstack/react-query": "5.105.0",
     "@tanstack/react-router": "1.170.42",
     "@tanstack/react-router-ssr-query": "1.167.3",
@@ -35,7 +36,6 @@
     "@trpc/client": "11.22.1",
     "@trpc/server": "11.22.1",
     "@trpc/tanstack-react-query": "11.22.1",
-    "better-auth": "1.4.22",
     "drizzle-orm": "0.45.4",
     "nitro": "npm:nitro-nightly@3.0.1-20260622-083727-6de81eef",
     "pg": "8.23.1",

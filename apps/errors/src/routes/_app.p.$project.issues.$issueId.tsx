@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_app/p/$project/issues/$issueId")({
     return { title: detail.issue.title };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.title ?? "Issue"} · Hibi` }],
+    meta: [{ title: `${loaderData?.title ?? "Issue"} · Soroi Errors` }],
   }),
   component: IssuePage,
 });

@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_app/vulnerabilities")({
   validateSearch: z.object({
     patch: z.string().max(100).optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "Vulnerabilities · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Vulnerabilities · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

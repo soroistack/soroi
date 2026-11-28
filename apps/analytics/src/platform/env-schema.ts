@@ -1,19 +1,17 @@
 import { z } from "zod/v4";
 
-const flag = z
-  .string()
-  .default("")
-  .transform((value) => value === "1" || value === "true");
-
 export const serverEnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   PORT: z.string().default("3014"),
   GLANCE_URL: z
     .string()
-    .default("http://localhost:3014")
+    .default("http://analytics.soroi.localhost:3014")
     .transform((value) => value.replace(/\/+$/, "")),
-  BETTER_AUTH_SECRET: z.string().min(32),
-  GLANCE_OPEN_SIGNUP: flag,
+  // The suite's identity database (the "auth" schema that Soroi Account owns).
+  IDENTITY_DATABASE_URL: z.string().min(1),
+  AUTH_SECRET: z.string().min(32),
+  // Every app runs on a subdomain of this domain and shares the session cookie.
+  SOROI_DOMAIN: z.string().default("soroi.localhost"),
   APP_ENV: z.enum(["development", "production"]).default("development"),
 });
 

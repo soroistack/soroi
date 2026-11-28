@@ -13,7 +13,7 @@ import {
 
 export const accessTokensRouter = createTRPCRouter({
   list: protectedProcedure.query(async ({ ctx }) => ({
-    tokens: await listTokens(ctx.viewer.id),
+    tokens: await listTokens(ctx.viewer.id, ctx.ownerId),
     mcpUrl: `${env.GLANCE_URL}/mcp`,
   })),
 
@@ -24,7 +24,7 @@ export const accessTokensRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => ({
-      token: await createToken(ctx.viewer.id, input.name),
+      token: await createToken(ctx.viewer.id, ctx.ownerId, input.name),
     })),
 
   delete: protectedProcedure

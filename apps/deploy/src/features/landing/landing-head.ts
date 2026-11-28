@@ -15,7 +15,7 @@ export function landingHead() {
       { title: LANDING_TITLE },
       { name: "description", content: LANDING_DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Dokkr" },
+      { property: "og:site_name", content: "Soroi Deploy" },
       { property: "og:url", content: `${base}/` },
       { property: "og:title", content: LANDING_TITLE },
       { property: "og:description", content: LANDING_DESCRIPTION },

@@ -1,16 +1,10 @@
+import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
-import {
-  KeyRound,
-  ListTodo,
-  Mail,
-  PenTool,
-  Plug,
-  ReceiptText,
-  Timer,
-} from "lucide-react";
+import { appLogos } from "@soroi/suite";
+import { ListTodo, Mail, Plug, ReceiptText, Timer } from "lucide-react";
 
 type ReadyApp = {
-  id: string;
+  id: SuiteAppId;
   status: "ready";
   name: string;
   job: string;
@@ -33,60 +27,80 @@ export type SuiteApp = ReadyApp | SoonApp;
 
 export const apps: SuiteApp[] = [
   {
-    id: "plaingit",
+    id: "git",
     status: "ready",
-    name: "PlainGit",
+    name: "Soroi Git",
     job: "Git hosting",
     summary:
       "Repositories, merge requests and CI runs. Linked GitHub and GitLab repos work too.",
-    logo: "/apps/plaingit.svg",
+    logo: appLogos.git,
     accent: "oklch(0.7 0.16 52)",
   },
   {
-    id: "dokkr",
+    id: "deploy",
     status: "ready",
-    name: "Dokkr",
+    name: "Soroi Deploy",
     job: "Servers and deploys",
     summary:
       "Push a repo and it runs on your server, with a database, a domain and backups.",
-    logo: "/apps/dokkr.svg",
+    logo: appLogos.deploy,
     accent: "oklch(0.72 0.14 180)",
   },
   {
-    id: "hibi",
+    id: "errors",
     status: "ready",
-    name: "Hibi",
+    name: "Soroi Errors",
     job: "Error tracking",
     summary:
       "Errors from all your apps in one inbox. Setup guides for Laravel, Next.js, Django and more.",
-    logo: "/apps/hibi.svg",
+    logo: appLogos.errors,
     accent: "oklch(0.72 0.13 75)",
   },
   {
-    id: "glance",
+    id: "analytics",
     status: "ready",
-    name: "Glance",
-    job: "Analytics",
+    name: "Soroi Analytics",
+    job: "Website analytics",
     summary:
       "The traffic of every app side by side. No cookies, so no consent banner.",
-    logo: "/apps/glance.svg",
+    logo: appLogos.analytics,
     accent: "oklch(0.66 0.17 290)",
   },
   {
-    id: "copydeck",
+    id: "translate",
     status: "ready",
-    name: "Copydeck",
+    name: "Soroi Translate",
     job: "Translations",
     summary:
       "Your app's texts in every language, with the reason for every change.",
-    logo: "/apps/copydeck.svg",
+    logo: appLogos.translate,
     accent: "oklch(0.68 0.12 232)",
   },
   {
-    id: "tracker",
+    id: "secrets",
+    status: "ready",
+    name: "Soroi Secrets",
+    job: "Team secrets",
+    summary:
+      "Shared secrets per project. Each person has their own access, and one click takes it away.",
+    logo: appLogos.secrets,
+    accent: "oklch(0.66 0.13 274)",
+  },
+  {
+    id: "design",
+    status: "ready",
+    name: "Soroi Design",
+    job: "Screen design",
+    summary:
+      "Design screens in React and Tailwind, and let Claude edit them over MCP.",
+    logo: appLogos.design,
+    accent: "oklch(0.66 0.17 38)",
+  },
+  {
+    id: "issues",
     status: "soon",
-    name: "Tracker",
-    job: "Issues",
+    name: "Soroi Issues",
+    job: "Issue tracking",
     summary:
       "Issues and projects for small teams. Fast, plain, keyboard first.",
     icon: ListTodo,
@@ -94,33 +108,24 @@ export const apps: SuiteApp[] = [
   {
     id: "time",
     status: "soon",
-    name: "Time",
+    name: "Soroi Time",
     job: "Time tracking",
     summary:
       "Track hours from the web, a Chrome extension or the terminal. Reports per client.",
     icon: Timer,
   },
   {
-    id: "comms",
+    id: "mail",
     status: "soon",
-    name: "Comms",
+    name: "Soroi Mail",
     job: "E-mail and SMS",
     summary: "One API to send e-mail and SMS from all your apps.",
     icon: Mail,
   },
   {
-    id: "secrets",
-    status: "soon",
-    name: "Secrets",
-    job: "Team secrets",
-    summary:
-      "Shared secrets per project. Each person has their own access, and one click takes it away.",
-    icon: KeyRound,
-  },
-  {
     id: "split",
     status: "soon",
-    name: "Split",
+    name: "Soroi Split",
     job: "Shared expenses",
     summary: "Split bills with friends and see who owes whom.",
     icon: ReceiptText,
@@ -128,20 +133,11 @@ export const apps: SuiteApp[] = [
   {
     id: "ai",
     status: "soon",
-    name: "AI connector",
+    name: "Soroi AI",
     job: "One AI key",
     summary:
       "Connect one Claude subscription or API key, and every app can use it.",
     icon: Plug,
-  },
-  {
-    id: "design",
-    status: "soon",
-    name: "Design",
-    job: "Screen design",
-    summary:
-      "Design screens in React and Tailwind, and let Claude edit them over MCP.",
-    icon: PenTool,
   },
 ];
 

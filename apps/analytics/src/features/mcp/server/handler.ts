@@ -1,5 +1,5 @@
 import { bearerToken } from "~/features/access-tokens/access-tokens";
-import { userIdByToken } from "~/features/access-tokens/server/service";
+import { workspaceIdByToken } from "~/features/access-tokens/server/service";
 import { toolList, tools } from "~/features/mcp/server/tools";
 
 // MCP over plain HTTP POST: the streamable HTTP transport without server push, as in PlainGit.
@@ -18,7 +18,7 @@ function toolResult(value: unknown, isError: boolean) {
   return { content: [{ type: "text", text }], isError };
 }
 
-async function callTool(userId: string, params: unknown) {
+async function callTool(ownerId: string, params: unknown) {
   const p = (params ?? {}) as { name?: unknown; arguments?: unknown };
   const tool = tools.find((t) => t.name === p.name);
   if (!tool) return toolResult(`Unknown tool: ${String(p.name)}`, true);
@@ -28,7 +28,7 @@ async function callTool(userId: string, params: unknown) {
     // Each tool narrows its own arguments; the union of tools hides that from TypeScript.
     const value = await (
       tool.run as (u: string, a: unknown) => Promise<unknown>
-    )(userId, args.data);
+    )(ownerId, args.data);
     if (value && typeof value === "object" && "toolError" in value) {
       return toolResult(value.toolError, true);
     }
@@ -48,8 +48,8 @@ export async function handleMcp(request: Request) {
     });
   }
   const token = bearerToken(request.headers);
-  const userId = token ? await userIdByToken(token) : null;
-  if (!userId) {
+  const ownerId = token ? await workspaceIdByToken(token) : null;
+  if (!ownerId) {
     return reply(
       401,
       { error: "Send a Glance token: Authorization: Bearer glc_..." },
@@ -98,7 +98,7 @@ export async function handleMcp(request: Request) {
     case "tools/list":
       return answer({ tools: toolList });
     case "tools/call":
-      return answer(await callTool(userId, message.params));
+      return answer(await callTool(ownerId, message.params));
     default:
       return reply(200, {
         jsonrpc: "2.0",

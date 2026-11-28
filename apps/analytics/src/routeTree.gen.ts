@@ -17,7 +17,6 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ApiEventRouteImport } from './routes/api.event'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as SitesNewRouteImport } from './routes/sites.new'
-import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as SitesSiteIdIndexRouteImport } from './routes/sites.$siteId.index'
 import { Route as SitesSiteIdSettingsRouteImport } from './routes/sites.$siteId.settings'
@@ -62,11 +61,6 @@ const SitesNewRoute = SitesNewRouteImport.update({
   path: '/sites/new',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -92,7 +86,6 @@ export interface FileRoutesByFullPath {
   '/api/event': typeof ApiEventRoute
   '/api/health': typeof ApiHealthRoute
   '/sites/new': typeof SitesNewRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/sites/$siteId/settings': typeof SitesSiteIdSettingsRoute
   '/sites/$siteId/': typeof SitesSiteIdIndexRoute
@@ -106,7 +99,6 @@ export interface FileRoutesByTo {
   '/api/event': typeof ApiEventRoute
   '/api/health': typeof ApiHealthRoute
   '/sites/new': typeof SitesNewRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/sites/$siteId/settings': typeof SitesSiteIdSettingsRoute
   '/sites/$siteId': typeof SitesSiteIdIndexRoute
@@ -121,7 +113,6 @@ export interface FileRoutesById {
   '/api/event': typeof ApiEventRoute
   '/api/health': typeof ApiHealthRoute
   '/sites/new': typeof SitesNewRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/sites/$siteId/settings': typeof SitesSiteIdSettingsRoute
   '/sites/$siteId/': typeof SitesSiteIdIndexRoute
@@ -137,7 +128,6 @@ export interface FileRouteTypes {
     | '/api/event'
     | '/api/health'
     | '/sites/new'
-    | '/api/auth/$'
     | '/api/trpc/$'
     | '/sites/$siteId/settings'
     | '/sites/$siteId/'
@@ -151,7 +141,6 @@ export interface FileRouteTypes {
     | '/api/event'
     | '/api/health'
     | '/sites/new'
-    | '/api/auth/$'
     | '/api/trpc/$'
     | '/sites/$siteId/settings'
     | '/sites/$siteId'
@@ -165,7 +154,6 @@ export interface FileRouteTypes {
     | '/api/event'
     | '/api/health'
     | '/sites/new'
-    | '/api/auth/$'
     | '/api/trpc/$'
     | '/sites/$siteId/settings'
     | '/sites/$siteId/'
@@ -180,7 +168,6 @@ export interface RootRouteChildren {
   ApiEventRoute: typeof ApiEventRoute
   ApiHealthRoute: typeof ApiHealthRoute
   SitesNewRoute: typeof SitesNewRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   SitesSiteIdSettingsRoute: typeof SitesSiteIdSettingsRoute
   SitesSiteIdIndexRoute: typeof SitesSiteIdIndexRoute
@@ -244,13 +231,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -284,7 +264,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiEventRoute: ApiEventRoute,
   ApiHealthRoute: ApiHealthRoute,
   SitesNewRoute: SitesNewRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   SitesSiteIdSettingsRoute: SitesSiteIdSettingsRoute,
   SitesSiteIdIndexRoute: SitesSiteIdIndexRoute,

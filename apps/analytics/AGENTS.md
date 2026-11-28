@@ -57,10 +57,16 @@ src/
 - Tools live in `features/mcp/server/tools.ts`; each input schema is a zod schema turned into JSON Schema. Tools call feature services, never the database directly.
 - No MCP tool deletes apps or visits. Keep destructive actions in the UI.
 
+## Accounts
+
+- Soroi Account (`apps/account`) signs people in. Analytics reads the shared `soroi` session cookie and the user and active workspace from the identity database (`IDENTITY_DATABASE_URL`) through `@soroi/auth`. It has no login pages of its own: `/login` and `/signup` redirect there.
+- Sites and API tokens belong to the active Soroi workspace (`site.owner_id`, `access_token.workspace_id`). Every member of the workspace sees its sites.
+- Migration `0003_soroi_accounts` drops the old better-auth tables and deletes API tokens. Production (glance.kaarel.dev) still runs from the old repo. Before it moves to this code, map its users' sites to Soroi workspaces.
+
 ## Landing page
 
 - `/` shows the landing page to signed-out visitors and the overview to signed-in ones. The landing page uses the real chart and table with fixed sample data (`features/landing/landing-data.ts`).
 
 ## Dev
 
-- `pnpm dev` serves http://localhost:3014. Production runs from `Dockerfile` on Dokkr (glance.kaarel.dev): migrations run at container start (`scripts/migrate.mjs`), `DATABASE_URL` comes from Dokkr's shared Postgres. `pnpm db:seed` adds `demo@glance.test` / `glance-demo-2026` with 9 demo apps (development only).
+- `pnpm dev` serves http://analytics.soroi.localhost:3014 (Node 24). Production runs from `Dockerfile` on Dokkr (glance.kaarel.dev, still from the old repo): migrations run at container start (`scripts/migrate.mjs`), `DATABASE_URL` comes from Dokkr's shared Postgres. Run `pnpm seed` in `apps/account` first, then `pnpm db:seed` adds 9 demo apps to the Acme workspace (development only).

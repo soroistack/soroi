@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod/v4";
-import { getSignupState } from "~/features/accounts/session";
+import { accountUrl } from "~/features/accounts/account-links";
 import { LandingPage } from "~/features/landing/components/LandingPage";
 import { OverviewPage } from "~/features/stats/components/OverviewPage";
 import { chartModeSchema, sortSchema } from "~/features/stats/stats";
@@ -13,19 +13,19 @@ export const Route = createFileRoute("/")({
     chart: chartModeSchema.optional(),
   }),
   loader: async ({ context }) => {
-    if (!context.viewer)
-      return { signupAllowed: (await getSignupState()).allowed };
+    if (!context.viewer) return;
+    if (!context.viewer.workspaceId)
+      throw redirect({ href: accountUrl("/welcome") });
     await context.queryClient.ensureQueryData(
       context.trpc.stats.overview.queryOptions(),
     );
-    return { signupAllowed: false };
   },
   head: ({ match }) => ({
     meta: [
       {
         title: match.context.viewer
-          ? "All apps · Glance"
-          : "Glance · All your apps at a glance",
+          ? "All apps · Soroi Analytics"
+          : "Soroi Analytics · All your apps at a glance",
       },
     ],
   }),
@@ -34,16 +34,9 @@ export const Route = createFileRoute("/")({
 
 function RouteComponent() {
   const { viewer, baseUrl } = Route.useRouteContext();
-  const { signupAllowed } = Route.useLoaderData();
   const { sort, tag, chart } = Route.useSearch();
   if (!viewer) {
-    return (
-      <LandingPage
-        chart={chart ?? "visitors"}
-        signupAllowed={signupAllowed}
-        baseUrl={baseUrl}
-      />
-    );
+    return <LandingPage chart={chart ?? "visitors"} baseUrl={baseUrl} />;
   }
   return (
     <OverviewPage

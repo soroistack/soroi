@@ -40,7 +40,7 @@ function toCallToolResult(output: McpToolOutput) {
 // One server per request: the tool list depends on the connection's scope.
 export function createDokkrMcpServer(ctx: McpToolContext, tools: McpTool[]) {
   const server = new McpServer(
-    { name: "dokkr", title: "Dokkr", version: "1.0.0" },
+    { name: "dokkr", title: "Soroi Deploy", version: "1.0.0" },
     { instructions: INSTRUCTIONS },
   );
   for (const tool of toolsForScope(tools, ctx.actor.scope)) {

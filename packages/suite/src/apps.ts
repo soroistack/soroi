@@ -1,0 +1,33 @@
+export type SuiteAppId =
+  | "account"
+  | "git"
+  | "deploy"
+  | "errors"
+  | "analytics"
+  | "translate"
+  | "secrets"
+  | "design";
+
+export type SuiteApp = {
+  id: SuiteAppId;
+  name: string;
+  job: string;
+  subdomain: string;
+  // Local dev server port. Production serves every app on 443.
+  devPort: number;
+};
+
+export const suiteApps: SuiteApp[] = [
+  { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005 },
+  { id: "deploy", name: "Deploy", job: "Servers and deploys", subdomain: "deploy", devPort: 3010 },
+  { id: "errors", name: "Errors", job: "Error tracking", subdomain: "errors", devPort: 3060 },
+  { id: "analytics", name: "Analytics", job: "Website traffic", subdomain: "analytics", devPort: 3014 },
+  { id: "translate", name: "Translate", job: "App texts in every language", subdomain: "translate", devPort: 3055 },
+  { id: "secrets", name: "Secrets", job: "Team secrets", subdomain: "secrets", devPort: 3086 },
+  { id: "design", name: "Design", job: "Screen design", subdomain: "design", devPort: 3095 },
+  { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
+];
+
+export function suiteApp(id: SuiteAppId): SuiteApp {
+  return suiteApps.find((app) => app.id === id)!;
+}

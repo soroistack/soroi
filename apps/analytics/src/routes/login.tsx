@@ -1,21 +1,15 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod/v4";
-import { safeNextPath } from "~/features/accounts/accounts";
-import { LoginForm } from "~/features/accounts/components/LoginForm";
-import { getSignupState } from "~/features/accounts/session";
+import { accountLoginUrl } from "~/features/accounts/account-links";
 
+// Old links keep working: sign-in happens in Soroi Account.
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({ next: z.string().optional().catch(undefined) }),
-  beforeLoad: ({ context, search }) => {
-    if (context.viewer) throw redirect({ href: safeNextPath(search.next) });
+  beforeLoad: ({ search }) => {
+    const next =
+      search.next?.startsWith("/") && !search.next.startsWith("//")
+        ? search.next
+        : "/";
+    throw redirect({ href: accountLoginUrl(next) });
   },
-  loader: () => getSignupState(),
-  head: () => ({ meta: [{ title: "Log in · Glance" }] }),
-  component: RouteComponent,
 });
-
-function RouteComponent() {
-  const { allowed } = Route.useLoaderData();
-  const { next } = Route.useSearch();
-  return <LoginForm signupAllowed={allowed} next={next} />;
-}

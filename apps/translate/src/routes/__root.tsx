@@ -38,9 +38,9 @@ export const Route = createRootRouteWithContext<{
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "color-scheme", content: "light dark" },
-      { title: "Copydeck" },
+      { title: "Soroi Translate" },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Copydeck" },
+      { property: "og:title", content: "Soroi Translate" },
       { property: "og:description", content: DESCRIPTION },
       // Link previews need an absolute image URL.
       { property: "og:image", content: `${getBaseUrl()}/og.png` },

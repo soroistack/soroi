@@ -4,7 +4,7 @@ import { ConnectAgentPanel } from "~/features/mcp/components/ConnectAgentPanel";
 import { PageHeader } from "~/ui/PageHeader";
 
 export const Route = createFileRoute("/_app/agents")({
-  head: () => ({ meta: [{ title: "Agents · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Agents · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(
       context.trpc.mcp.grants.queryOptions(),

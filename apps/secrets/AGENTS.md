@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules the code does not show. The stack and structure follow Dokkr, Copydeck and Hibi: TanStack Start, tRPC, Drizzle on Postgres, oxlint/oxfmt, vitest. Login, workspaces and members come from `@kaaarel/auth` (TSC-312).
+Rules the code does not show. The stack and structure follow Dokkr, Copydeck and Hibi: TanStack Start, tRPC, Drizzle on Postgres, oxlint/oxfmt, vitest. Login, workspaces and members come from `@soroi/auth` (TSC-312).
 
 ## Before you finish
 

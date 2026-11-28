@@ -1,9 +1,10 @@
-/// <reference types="vite/client" />
 import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
 import type { Viewer } from "~/features/accounts/accounts";
 import type { AppRouter } from "~/platform/root-router";
+/// <reference types="vite/client" />
+import { SuiteSwitcher } from "@soroi/suite";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -13,6 +14,7 @@ import {
 import { getShell } from "~/features/accounts/session";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { NowContext } from "~/ui/now-context";
 
 import appCss from "~/styles.css?url";
@@ -33,7 +35,7 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Glance" },
+      { title: "Soroi Analytics" },
       {
         name: "description",
         content:
@@ -75,6 +77,7 @@ function RootComponent() {
             <Outlet />
           </main>
         </div>
+        <SuiteSwitcher current="analytics" domain={SOROI_DOMAIN} />
       </NowContext>
     </RootDocument>
   );

@@ -38,7 +38,14 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
       message: "Log in to continue",
     });
   }
-  return next({ ctx: { viewer: ctx.viewer } });
+  if (!ctx.viewer.workspaceId) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Pick a workspace first",
+    });
+  }
+  // Sites and stats belong to the active Soroi workspace, so every member sees them.
+  return next({ ctx: { viewer: ctx.viewer, ownerId: ctx.viewer.workspaceId } });
 });
 
 export function notFound(message = "Not found") {

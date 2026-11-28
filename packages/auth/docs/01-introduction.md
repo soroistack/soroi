@@ -1,11 +1,11 @@
 ---
 title: Introduction
-description: What @kaaarel/auth is, and what it does not do.
+description: What @soroi/auth is, and what it does not do.
 ---
 
 # Introduction
 
-`@kaaarel/auth` is server-only auth for TypeScript apps. It runs inside your app, on any framework, and stores its data in your Postgres database.
+`@soroi/auth` is server-only auth for TypeScript apps. It runs inside your app, on any framework, and stores its data in your Postgres database.
 
 - **No UI.** Your app keeps its own login, sign-up and settings pages. The package gives you functions and error codes.
 - **No client SDK.** You call the package from server code: server functions, loaders, API routes.

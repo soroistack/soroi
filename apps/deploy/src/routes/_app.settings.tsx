@@ -7,7 +7,7 @@ import { WorkspaceSettings } from "~/features/workspaces/components/WorkspaceSet
 import { PageHeader } from "~/ui/PageHeader";
 
 export const Route = createFileRoute("/_app/settings")({
-  head: () => ({ meta: [{ title: "Settings · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Settings · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(
       context.trpc.workspaces.me.queryOptions(),

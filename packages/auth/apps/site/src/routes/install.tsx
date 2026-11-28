@@ -5,7 +5,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { optionsFromSearch, searchFromOptions, validateInstallSearch } from "~/lib/install-search";
 import { SITE_URL } from "~/lib/site";
 
-const TITLE = "Install with AI | @kaaarel/auth";
+const TITLE = "Install with AI | @soroi/auth";
 const DESCRIPTION = "Pick your framework, database and sign-in methods. Get a prompt that a coding agent can follow.";
 
 export const Route = createFileRoute("/install")({

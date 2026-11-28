@@ -48,6 +48,7 @@ export type Core = {
   oauth: Map<OAuthProviderId, OAuthMethod>;
   keys: { state: Buffer; totp: Buffer; recovery: Buffer; browser: Buffer };
   cookies: { session: string; oauth: string; challenge: string; pending: string };
+  cookieDomain: string | undefined;
   trustedOrigins: Set<string>;
   roles: readonly string[];
   /** Lowest role that may invite, rename and manage members. */
@@ -97,8 +98,13 @@ export function createCore(config: AuthConfig): Core {
   for (const method of config.methods) {
     if (method.kind === "oauth" && method.clientId && method.clientSecret) oauth.set(method.id, method);
   }
+  const cookieDomain = config.cookie?.domain?.replace(/^\./, "") || undefined;
+  if (cookieDomain && url.hostname !== cookieDomain && !url.hostname.endsWith(`.${cookieDomain}`)) {
+    throw new AuthConfigError(`\`cookie.domain\` "${cookieDomain}" does not contain the host of \`url\` (${url.hostname}).`);
+  }
   // `__Host-` cookies are bound to this exact host and cannot be set by subdomains.
-  const prefix = secure ? "__Host-" : "";
+  // A shared cookie needs a Domain attribute, which `__Host-` forbids, so it uses `__Secure-`.
+  const prefix = secure ? (cookieDomain ? "__Secure-" : "__Host-") : "";
   const name = config.cookie?.name ?? "auth";
   const appName = config.appName ?? url.hostname;
   const roles = config.workspaces?.roles ?? ["owner", "admin", "member"];
@@ -151,6 +157,7 @@ export function createCore(config: AuthConfig): Core {
       challenge: `${prefix}${name}_challenge`,
       pending: `${prefix}${name}_pending`,
     },
+    cookieDomain,
     trustedOrigins: new Set([url.origin, ...(config.trustedOrigins ?? []).map((o) => new URL(o).origin)]),
     roles,
     manageRole: config.workspaces?.manage ?? (roles.length > 2 ? roles[1]! : roles[0]!),
@@ -166,7 +173,7 @@ export function createCore(config: AuthConfig): Core {
     background(work) {
       const promise = Promise.resolve()
         .then(work)
-        .catch((error) => console.error("[@kaaarel/auth] background task failed:", error))
+        .catch((error) => console.error("[@soroi/auth] background task failed:", error))
         .finally(() => pending.delete(promise));
       pending.add(promise);
     },
@@ -177,13 +184,14 @@ export function createCore(config: AuthConfig): Core {
 }
 
 export function cookieOptions(core: Core, maxAge: number): CookieOptions {
-  return { httpOnly: true, secure: core.secure, sameSite: "lax", path: "/", maxAge };
+  return { httpOnly: true, secure: core.secure, sameSite: "lax", path: "/", maxAge, domain: core.cookieDomain };
 }
 
 export function serializeCookie(name: string, value: string, options: CookieOptions): string {
   return [
     `${name}=${encodeURIComponent(value)}`,
     `Path=${options.path}`,
+    options.domain ? `Domain=${options.domain}` : "",
     `Max-Age=${options.maxAge}`,
     options.httpOnly ? "HttpOnly" : "",
     options.secure ? "Secure" : "",
@@ -234,7 +242,7 @@ export function createContext(
   const ip = core.config.ip ? core.config.ip(request) : (forwardedIp(request) ?? socketIp?.() ?? null);
   if (!ip && !warnedNoIp && production()) {
     warnedNoIp = true;
-    console.warn("[@kaaarel/auth] no client IP on a request, so per-IP rate limits are off. Set `ip` in the config.");
+    console.warn("[@soroi/auth] no client IP on a request, so per-IP rate limits are off. Set `ip` in the config.");
   }
   return {
     request,
@@ -385,7 +393,7 @@ function relativePath(next: string): string | null {
   return next;
 }
 
-/** Accepts only paths on this site, so `?next=` cannot send users to another domain. */
+/** Accepts only paths on this site and URLs on `trustedOrigins`, so `?next=` cannot send users to other domains. */
 export function safeNext(core: Core, next: string | null | undefined, fallback: string): string {
   if (!next || next.length > 2000) return fallback;
   const direct = relativePath(next);
@@ -393,7 +401,10 @@ export function safeNext(core: Core, next: string | null | undefined, fallback: 
   try {
     const parsed = new URL(next);
     // "https://app//evil.com/x" has the right origin but the path "//evil.com/x".
-    if (parsed.origin === core.origin) return relativePath(`${parsed.pathname}${parsed.search}${parsed.hash}`) ?? fallback;
+    const path = relativePath(`${parsed.pathname}${parsed.search}${parsed.hash}`);
+    if (parsed.origin === core.origin) return path ?? fallback;
+    // Another app of the same suite, e.g. the login service sending the user back to the app they came from.
+    if (path && core.trustedOrigins.has(parsed.origin)) return `${parsed.origin}${path}`;
   } catch {
     // Not a URL.
   }
@@ -411,6 +422,13 @@ export function pageUrl(core: Core, ctx: RequestContext): string | null {
   if (!isServerFn) return safeNext(core, `${ctx.url.pathname}${ctx.url.search}`, "") || null;
   const referer = ctx.request.headers.get("referer");
   return referer ? safeNext(core, referer, "") || null : null;
+}
+
+/** The sign-in page link. A sign-in page on another origin (a central login service) gets a full `next` URL back here. */
+export function signInLink(core: Core, params: Record<string, string> = {}): string {
+  const external = new URL(core.pages.signIn, core.url).origin !== core.origin;
+  const next = params.next && external && params.next.startsWith("/") ? `${core.origin}${params.next}` : params.next;
+  return link(core, core.pages.signIn, next ? { ...params, next } : params);
 }
 
 export function link(core: Core, path: string, params: Record<string, string> = {}): string {

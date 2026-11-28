@@ -9,6 +9,6 @@ export const Route = createFileRoute("/settings")({
     context.queryClient.ensureQueryData(
       context.trpc.accessTokens.list.queryOptions(),
     ),
-  head: () => ({ meta: [{ title: "Settings · Glance" }] }),
+  head: () => ({ meta: [{ title: "Settings · Soroi Analytics" }] }),
   component: SettingsPage,
 });

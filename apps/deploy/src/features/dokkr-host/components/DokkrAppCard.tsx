@@ -19,7 +19,7 @@ export function DokkrAppCard({ dokkr, now }: { dokkr: DokkrApp; now: Date }) {
         <header className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <span className="text-fg truncate text-base font-semibold">
-              Dokkr
+              Soroi Deploy
             </span>
             <StatusDot status="running" label="Running" />
           </div>

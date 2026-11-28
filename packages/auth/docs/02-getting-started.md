@@ -10,13 +10,13 @@ The package works with any framework that gives you a web `Request`. Steps 1–3
 ## 1. Install
 
 ```sh
-bun add @kaaarel/auth
+bun add @soroi/auth
 ```
 
 ## 2. Add the env vars
 
 ```sh
-AUTH_SECRET=        # bunx kaarel-auth secret
+AUTH_SECRET=        # bunx soroi-auth secret
 BASE_URL=http://localhost:3000
 DATABASE_URL=postgres://localhost/myapp
 GOOGLE_CLIENT_ID=
@@ -29,7 +29,7 @@ RESEND_API_KEY=
 Put it in a server-only module. The name and folder are up to you: `src/auth.ts`, `lib/auth.ts`, `server/auth.ts`.
 
 ```ts
-import { createAuth, google, password, resend } from "@kaaarel/auth";
+import { createAuth, google, password, resend } from "@soroi/auth";
 
 export const auth = createAuth({
   url: process.env.BASE_URL!,
@@ -55,7 +55,7 @@ Each framework needs three things: the `/auth/*` routes, a place to call the API
 ### TanStack Start
 
 ```ts
-// in createAuth: framework: tanstackStart()   (import from "@kaaarel/auth/tanstack")
+// in createAuth: framework: tanstackStart()   (import from "@soroi/auth/tanstack")
 
 // routes/auth.$.ts — the /auth/* routes
 export const Route = createFileRoute("/auth/$")({ server: { handlers: auth.routes } });
@@ -81,7 +81,7 @@ Never name a file `src/server.ts`: TanStack Start uses that name for its server 
 ### Next.js (App Router)
 
 ```ts
-// in createAuth: framework: nextjs()   (import from "@kaaarel/auth/next")
+// in createAuth: framework: nextjs()   (import from "@soroi/auth/next")
 
 // app/auth/[...auth]/route.ts — the /auth/* routes
 export const GET = auth.handler;
@@ -133,7 +133,7 @@ See [Frameworks](/docs/frameworks) for more, and how to write an adapter.
 The page is yours. It posts e-mail and password to your POST handler from step 4 and shows the result:
 
 ```tsx
-import type { AuthError } from "@kaaarel/auth/errors";
+import type { AuthError } from "@soroi/auth/errors";
 
 const text: Partial<Record<AuthError, string>> = {
   invalid_credentials: "Wrong e-mail or password.",
@@ -151,12 +151,12 @@ else showError(text[result.error] ?? "Something went wrong.");
 - Redirect flows send errors back as `?error=<code>`, so read `error` from the query string too.
 - A verification link opened in another browser lands on `/login?verified=1`: show "E-mail confirmed, sign in".
 - Sign-out is a form: `<form method="post" action="/auth/sign-out"><button>Sign out</button></form>`.
-- Pages import from `@kaaarel/auth/errors` only. `@kaaarel/auth` is server code.
+- Pages import from `@soroi/auth/errors` only. `@soroi/auth` is server code.
 
 ## 6. Check the setup
 
 ```sh
-bunx --bun kaarel-auth doctor
+bunx --bun soroi-auth doctor
 ```
 
 It finds the config file, checks the secret, the URL and the database, and prints the exact Google redirect URI to paste into the Google Cloud console: `https://<your host>/auth/google/callback`.

@@ -43,6 +43,6 @@ Only built-in primitives: `node:crypto` (randomBytes, SHA-256, HMAC, HKDF, AES-G
 
 ## What you do
 
-- Keep `secret` secret and long (`bunx kaarel-auth secret`). Changing it ends running OAuth flows and makes saved TOTP secrets unreadable.
+- Keep `secret` secret and long (`bunx soroi-auth secret`). Changing it ends running OAuth flows and makes saved TOTP secrets unreadable.
 - Serve the app over https.
 - Set `trustedOrigins` only for origins you control.

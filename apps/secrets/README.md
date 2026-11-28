@@ -6,7 +6,7 @@ Shared secrets for a team, grouped by project. Each person has their own access,
 
 ## Run it
 
-Needs Node 24.7+ (`fnm use`), because `@kaaarel/auth` uses the built-in argon2id.
+Needs Node 24.7+ (`fnm use`), because `@soroi/auth` uses the built-in argon2id.
 
 ```sh
 pnpm install
@@ -31,7 +31,7 @@ Every seeded user has the password `kura-demo-2026`:
 
 ## How it works
 
-- **Projects and grants.** A workspace (from `@kaaarel/auth`) holds projects. Each project grants access per person: read or edit. Joining the workspace gives no secrets. Owners and admins manage grants, but they read a project's secrets only with their own grant.
+- **Projects and grants.** A workspace (from `@soroi/auth`) holds projects. Each project grants access per person: read or edit. Joining the workspace gives no secrets. Owners and admins manage grants, but they read a project's secrets only with their own grant.
 - **Secrets.** Four kinds: login, API key, env file, note. Name, URL and username show in lists. The other fields are sealed and need a reveal. Every reveal, copy and export goes to the activity log.
 - **Encryption.** AES-256-GCM. Each project has its own data key, sealed with `VAULT_KEY`. Each sealed value is bound to its row, so a ciphertext copied to another row does not open. The server can read secrets: this is not end-to-end encryption yet.
 - **Revoke.** Per project (Access tab), or all at once on a person's page. "Revoke all access" ends every grant, removes the person from the workspace (auth also deletes their API tokens there) and ends the share links they made.

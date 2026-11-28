@@ -5,7 +5,7 @@ import { AUDIT_PAGE_SIZE } from "~/features/audit/components/audit-display";
 import { AuditTimeline } from "~/features/audit/components/AuditTimeline";
 
 export const Route = createFileRoute("/_app/audit")({
-  head: () => ({ meta: [{ title: "Audit log · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Audit log · Soroi Deploy" }] }),
   validateSearch: z.object({
     type: z.enum(AUDIT_EVENT_TYPES).optional().catch(undefined),
     subjectType: z.enum(AUDIT_SUBJECT_TYPES).optional().catch(undefined),

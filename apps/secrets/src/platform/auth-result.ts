@@ -1,5 +1,5 @@
-import type { AuthError, Fail } from "@kaaarel/auth";
-import { AuthException, messages } from "@kaaarel/auth";
+import type { AuthError, Fail } from "@soroi/auth";
+import { AuthException, messages } from "@soroi/auth";
 import { TRPCError } from "@trpc/server";
 
 function toTrpc(code: AuthError) {

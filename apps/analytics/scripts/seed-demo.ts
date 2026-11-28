@@ -1,12 +1,11 @@
-// Seeds a demo account with apps and 30 days of visits, so the overview has something to show.
-// Development only. Run again to replace the demo apps: `pnpm db:seed [email]`.
+// Seeds demo apps with 30 days of visits into a Soroi workspace, so the overview has something to show.
+// Development only. Run `pnpm seed` in apps/account first. Run again to replace the demo apps:
+// `pnpm db:seed [workspace name]` (default Acme).
 import { randomUUID } from "node:crypto";
-import { hashPassword } from "better-auth/crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 
-import { account, user } from "../src/features/accounts/server/auth-schema";
 import { event } from "../src/features/ingest/server/schema";
 import { site } from "../src/features/sites/server/schema";
 
@@ -14,8 +13,7 @@ if ((process.env.APP_ENV ?? "development") !== "development") {
   throw new Error("The demo seed runs only with APP_ENV=development.");
 }
 
-const email = process.argv[2] ?? "demo@glance.test";
-const password = "glance-demo-2026";
+const workspaceName = process.argv[2] ?? "Acme";
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
@@ -256,32 +254,26 @@ function visitsFor(siteId: string, app: DemoApp, now: Date): EventRow[] {
   return rows;
 }
 
-async function ensureUser() {
-  const [existing] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, email));
-  if (existing) return existing.id;
-  const id = randomUUID();
-  await db.insert(user).values({
-    id,
-    email,
-    name: email.split("@")[0] ?? "demo",
-    emailVerified: true,
+// The workspace lives in the suite's identity database, which Soroi Account seeds.
+async function workspaceId() {
+  const identity = new pg.Pool({
+    connectionString: process.env.IDENTITY_DATABASE_URL,
   });
-  await db.insert(account).values({
-    id: randomUUID(),
-    userId: id,
-    accountId: id,
-    providerId: "credential",
-    password: await hashPassword(password),
-  });
-  console.log(`Created ${email} with password ${password}`);
-  return id;
+  const { rows } = await identity.query<{ id: string }>(
+    "select id from auth.workspaces where name = $1",
+    [workspaceName],
+  );
+  await identity.end();
+  if (!rows[0]) {
+    throw new Error(
+      `No workspace "${workspaceName}". Run \`pnpm seed\` in apps/account first.`,
+    );
+  }
+  return rows[0].id;
 }
 
 async function main() {
-  const ownerId = await ensureUser();
+  const ownerId = await workspaceId();
   const domains = apps.map((a) => a.domain);
   await db
     .delete(site)
@@ -301,7 +293,9 @@ async function main() {
     total += rows.length;
     console.log(`${app.name.padEnd(20)} ${rows.length} events`);
   }
-  console.log(`Seeded ${apps.length} apps and ${total} events for ${email}.`);
+  console.log(
+    `Seeded ${apps.length} apps and ${total} events in ${workspaceName}.`,
+  );
   await pool.end();
 }
 

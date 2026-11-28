@@ -8,7 +8,7 @@ export const Route = createFileRoute("/s/$shareId")({
     ),
   head: () => ({
     meta: [
-      { title: "A shared secret · Kura" },
+      { title: "A shared secret · Soroi Secrets" },
       { name: "robots", content: "noindex" },
       { name: "referrer", content: "no-referrer" },
     ],

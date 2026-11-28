@@ -66,7 +66,7 @@ With Docker Compose, `PLAINGIT_DATABASE_URL=postgres://plaingit:plaingit@postgre
 | `--url` | `PLAINGIT_URL` | `http://localhost:3000` | Public URL, used in clone URLs |
 | `--ssh-port` | | listen port | SSH port in clone URLs, when a proxy maps it |
 | `--open-signup` | `PLAINGIT_OPEN_SIGNUP=1` | off | Let anyone sign up |
-| `--name` | `PLAINGIT_NAME` | `PlainGit` | Instance name in the title |
+| `--name` | `PLAINGIT_NAME` | `Soroi Git` | Instance name in the title |
 | `--source-url` | `PLAINGIT_SOURCE_URL` | | Git URL of the source. The landing page then shows a Docker setup |
 | `--mirror-interval` | | `10m` | How often mirrors and linked repos fetch from their source |
 | `--google-client-id`, `--google-client-secret` | `PLAINGIT_GOOGLE_CLIENT_ID`, `..._SECRET` | off | Turns on Continue with Google |

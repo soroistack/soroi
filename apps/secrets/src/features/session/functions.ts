@@ -4,8 +4,6 @@ import { visibleRotation } from "~/features/rotation/server/visible-rotation";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
-type Credentials = { email: string; password: string; next?: string };
-
 // The guard of every signed-in page. Null means signed out.
 export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
@@ -32,30 +30,10 @@ export const getSession = createServerFn().handler(async () => {
 
 export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
-export const signIn = createServerFn({ method: "POST" })
-  .validator((data: Credentials) => data)
-  .handler(({ data }) => auth.password.signIn(data));
-
-export const signUp = createServerFn({ method: "POST" })
-  .validator((data: Credentials & { name?: string }) => data)
-  .handler(({ data }) => auth.password.signUp(data));
-
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
 );
 
-export const createWorkspace = createServerFn({ method: "POST" })
-  .validator((data: { name: string }) => data)
-  .handler(({ data }) => auth.workspaces.create({ name: data.name.trim() }));
-
 export const switchWorkspace = createServerFn({ method: "POST" })
   .validator((data: { workspaceId: string }) => data)
   .handler(({ data }) => auth.workspaces.switch(data));
-
-export const inviteInfo = createServerFn()
-  .validator((data: { token: string }) => data)
-  .handler(({ data }) => auth.workspaces.inviteInfo(data));
-
-export const acceptInvite = createServerFn({ method: "POST" })
-  .validator((data: { token: string }) => data)
-  .handler(({ data }) => auth.workspaces.acceptInvite(data));

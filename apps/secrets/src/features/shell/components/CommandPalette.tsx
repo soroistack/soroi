@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { suiteLinks } from "@soroi/suite";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CornerDownLeft, Search } from "lucide-react";
 import { toast } from "sonner";
 import { KindIcon } from "~/features/secrets/components/KindIcon";
 import { primaryField } from "~/features/secrets/secret-kinds";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { trpcClient, useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 import { copyLater } from "~/ui/copy-later";
@@ -12,6 +14,7 @@ import { Kbd } from "~/ui/Kbd";
 import { Modal } from "~/ui/Modal";
 
 // ⌘K: find a secret in any project you can open. Enter copies its value, Shift+Enter opens it.
+// The other Soroi apps follow the secrets, so ⌘K also switches apps.
 export function CommandPalette() {
   const trpc = useTRPC();
   const navigate = useNavigate();
@@ -26,7 +29,12 @@ export function CommandPalette() {
   // A global shortcut needs a window listener.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === "k"
+      ) {
         event.preventDefault();
         setOpen((value) => !value);
       }
@@ -43,7 +51,18 @@ export function CommandPalette() {
       return words.every((word) => haystack.includes(word));
     })
     .slice(0, 50);
-  const selected = results[Math.min(index, results.length - 1)];
+  const apps = suiteLinks("secrets", SOROI_DOMAIN).filter(
+    (link) =>
+      !link.current &&
+      words.every((word) =>
+        `${link.name} ${link.job}`.toLowerCase().includes(word),
+      ),
+  );
+  const total = results.length + apps.length;
+  const at = Math.min(index, total - 1);
+  const selected = at < results.length ? results[at] : undefined;
+  const selectedApp =
+    at >= results.length ? apps[at - results.length] : undefined;
 
   function close() {
     setOpen(false);
@@ -94,24 +113,27 @@ export function CommandPalette() {
             onKeyDown={(event) => {
               if (event.key === "ArrowDown") {
                 event.preventDefault();
-                setIndex((value) => Math.min(value + 1, results.length - 1));
+                setIndex((value) => Math.min(value + 1, total - 1));
               } else if (event.key === "ArrowUp") {
                 event.preventDefault();
                 setIndex((value) => Math.max(value - 1, 0));
+              } else if (event.key === "Enter" && selectedApp) {
+                event.preventDefault();
+                window.location.assign(selectedApp.href);
               } else if (event.key === "Enter" && selected) {
                 event.preventDefault();
                 if (event.shiftKey) openRow(selected);
                 else copy(selected);
               }
             }}
-            placeholder="Name, username or project"
+            placeholder="Secret, project or app"
             aria-label="Search secrets"
             className="border-line-strong focus-visible:border-accent/70 h-11 w-full rounded-none border-0 border-b bg-transparent px-1 text-base outline-none"
           />
           <ul className="-mx-2 flex max-h-96 flex-col overflow-y-auto">
             {search.isPending ? (
               <li className="text-fg-subtle px-3 py-2 text-sm">Loading…</li>
-            ) : results.length === 0 ? (
+            ) : results.length === 0 && words.length > 0 ? (
               <li className="text-fg-subtle px-3 py-2 text-sm">
                 No secrets match.
               </li>
@@ -146,6 +168,31 @@ export function CommandPalette() {
                 </li>
               ))
             )}
+            {apps.length > 0 ? (
+              <li className="text-fg-subtle text-caption px-3 pt-3 pb-1">
+                Soroi apps
+              </li>
+            ) : null}
+            {apps.map((link, i) => (
+              <li key={link.id}>
+                <a
+                  href={link.href}
+                  onMouseEnter={() => setIndex(results.length + i)}
+                  className={cn(
+                    "rounded-control flex w-full items-center gap-3 px-3 py-2",
+                    link === selectedApp && "bg-raised",
+                  )}
+                >
+                  <img src={link.logo} alt="" className="size-5 rounded-md" />
+                  <span className="truncate text-sm font-medium">
+                    {link.name}
+                  </span>
+                  <span className="text-fg-subtle text-caption truncate">
+                    {link.job}
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
           <p className="text-fg-subtle text-caption flex flex-wrap gap-x-4 gap-y-1">
             <span>

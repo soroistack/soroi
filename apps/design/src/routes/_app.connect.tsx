@@ -6,6 +6,6 @@ export const Route = createFileRoute("/_app/connect")({
     context.queryClient.ensureQueryData(
       context.trpc.apiTokens.list.queryOptions(),
     ),
-  head: () => ({ meta: [{ title: "Connect AI · Kata" }] }),
+  head: () => ({ meta: [{ title: "Connect AI · Soroi Design" }] }),
   component: ConnectPage,
 });

@@ -1,4 +1,4 @@
-// in createAuth: framework: tanstackStart()   (import from "@kaaarel/auth/tanstack")
+// in createAuth: framework: tanstackStart()   (import from "@soroi/auth/tanstack")
 
 // routes/auth.$.ts — the /auth/* routes
 export const Route = createFileRoute("/auth/$")({ server: { handlers: auth.routes } });

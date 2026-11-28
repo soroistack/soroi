@@ -3,7 +3,7 @@ import { FirewallDetail } from "~/features/firewalls/components/FirewallDetail";
 import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/firewalls/$firewallId")({
-  head: () => ({ meta: [{ title: "Firewall · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Firewall · Soroi Deploy" }] }),
   loader: async ({ context, params }) => {
     await context.queryClient
       .ensureQueryData(

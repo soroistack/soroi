@@ -49,8 +49,8 @@ With `migrate: "auto"` (the default), the package applies its migrations on firs
 With `migrate: "manual"`, run them in your deploy step:
 
 ```sh
-bunx kaarel-auth migrate          # loads src/auth.ts
-bunx kaarel-auth migrate server/auth.ts
+bunx soroi-auth migrate          # loads src/auth.ts
+bunx soroi-auth migrate server/auth.ts
 ```
 
 or from code: `await auth.migrate()`.

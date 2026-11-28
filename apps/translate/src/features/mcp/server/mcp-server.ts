@@ -29,7 +29,7 @@ function toCallToolResult(output: ToolOutput) {
 
 function createServer(ctx: ToolContext) {
   const server = new McpServer(
-    { name: "copydeck", title: "Copydeck", version: "1.0.0" },
+    { name: "copydeck", title: "Soroi Translate", version: "1.0.0" },
     { instructions: INSTRUCTIONS },
   );
   // A read-only token does not see the write tools at all.

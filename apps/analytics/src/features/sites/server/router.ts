@@ -18,10 +18,10 @@ import {
 const siteId = z.object({ siteId: z.uuid() });
 
 export const sitesRouter = createTRPCRouter({
-  list: protectedProcedure.query(({ ctx }) => listSites(ctx.viewer.id)),
+  list: protectedProcedure.query(({ ctx }) => listSites(ctx.ownerId)),
 
   get: protectedProcedure.input(siteId).query(async ({ ctx, input }) => {
-    const row = await getOwnedSite(ctx.viewer.id, input.siteId);
+    const row = await getOwnedSite(ctx.ownerId, input.siteId);
     if (!row) throw notFound("No such app");
     return { ...row, baseUrl: env.GLANCE_URL };
   }),
@@ -29,7 +29,7 @@ export const sitesRouter = createTRPCRouter({
   create: protectedProcedure
     .input(siteInput)
     .mutation(async ({ ctx, input }) => {
-      const res = await createSite(ctx.viewer.id, input);
+      const res = await createSite(ctx.ownerId, input);
       if (!res.ok) throw badRequest(res.message);
       return res.site;
     }),
@@ -37,13 +37,13 @@ export const sitesRouter = createTRPCRouter({
   update: protectedProcedure
     .input(siteInput.extend(siteId.shape))
     .mutation(async ({ ctx, input: { siteId: id, ...rest } }) => {
-      const res = await updateSite(ctx.viewer.id, id, rest);
+      const res = await updateSite(ctx.ownerId, id, rest);
       if (!res.ok) throw badRequest(res.message);
       return res.site;
     }),
 
   delete: protectedProcedure.input(siteId).mutation(async ({ ctx, input }) => {
-    if (!(await deleteSite(ctx.viewer.id, input.siteId))) throw notFound();
+    if (!(await deleteSite(ctx.ownerId, input.siteId))) throw notFound();
     return { ok: true };
   }),
 });

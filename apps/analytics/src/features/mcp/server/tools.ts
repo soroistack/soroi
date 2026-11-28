@@ -19,7 +19,7 @@ interface Tool<S extends z.ZodType> {
   name: string;
   description: string;
   input: S;
-  run: (userId: string, args: z.infer<S>) => Promise<unknown>;
+  run: (ownerId: string, args: z.infer<S>) => Promise<unknown>;
 }
 
 function tool<S extends z.ZodType>(t: Tool<S>) {
@@ -34,8 +34,8 @@ const siteArg = z
 const installHint =
   "Put the snippet in the <head> of every page of the app, for example in the root layout. Single-page app navigation counts by itself. The script skips localhost unless the tag has data-local.";
 
-async function requireSite(userId: string, ref: string) {
-  const site = findSite(await listSites(userId), ref);
+async function requireSite(ownerId: string, ref: string) {
+  const site = findSite(await listSites(ownerId), ref);
   if (!site)
     throw new Error(`No app matches "${ref}". Call list_apps to see them.`);
   return site;
@@ -50,8 +50,8 @@ export const tools = [
     description:
       "List the apps tracked in Glance with their domain, tag and visitors in the last 7 days.",
     input: z.object({}),
-    run: async (userId) => {
-      const { rows } = await overview(userId);
+    run: async (ownerId) => {
+      const { rows } = await overview(ownerId);
       return sortRows(rows, "visitors").map((r) => ({
         id: r.id,
         name: r.name,
@@ -79,9 +79,9 @@ export const tools = [
         .optional()
         .describe("A group for the overview, like a client or 'Side projects'"),
     }),
-    run: async (userId, args) => {
+    run: async (ownerId, args) => {
       const domain = normalizeDomain(args.domain);
-      const existing = findSite(await listSites(userId), domain);
+      const existing = findSite(await listSites(ownerId), domain);
       if (existing) {
         return {
           status: "already linked",
@@ -96,7 +96,7 @@ export const tools = [
         tag: args.tag ?? "",
       });
       if (!input.success) return toolError(z.prettifyError(input.error));
-      const res = await createSite(userId, input.data);
+      const res = await createSite(ownerId, input.data);
       if (!res.ok) return toolError(res.message);
       return {
         status: "linked",
@@ -111,8 +111,8 @@ export const tools = [
     name: "get_snippet",
     description: "Get the script tag of an app that is already linked.",
     input: z.object({ app: siteArg }),
-    run: async (userId, args) => {
-      const site = await requireSite(userId, args.app);
+    run: async (ownerId, args) => {
+      const site = await requireSite(ownerId, args.app);
       return {
         app: site,
         snippet: snippet(env.GLANCE_URL, site.id),
@@ -129,15 +129,15 @@ export const tools = [
       domain: z.string().optional(),
       tag: z.string().optional(),
     }),
-    run: async (userId, args) => {
-      const site = await requireSite(userId, args.app);
+    run: async (ownerId, args) => {
+      const site = await requireSite(ownerId, args.app);
       const input = siteInput.safeParse({
         name: args.name ?? site.name,
         domain: args.domain ?? site.domain,
         tag: args.tag ?? site.tag,
       });
       if (!input.success) return toolError(z.prettifyError(input.error));
-      const res = await updateSite(userId, site.id, input.data);
+      const res = await updateSite(ownerId, site.id, input.data);
       return res.ok ? res.site : toolError(res.message);
     },
   }),
@@ -146,8 +146,8 @@ export const tools = [
     description:
       "All apps side by side: visitors today, in the last 7 days, the change against the week before, people online now and the daily visitors of the last 14 days (oldest first).",
     input: z.object({}),
-    run: async (userId) => {
-      const { rows, days } = await overview(userId);
+    run: async (ownerId) => {
+      const { rows, days } = await overview(ownerId);
       return {
         days,
         apps: sortRows(rows, "visitors").map((r) => ({
@@ -172,8 +172,8 @@ export const tools = [
       app: siteArg,
       range: z.enum(["7d", "30d"]).default("7d"),
     }),
-    run: async (userId, args) => {
-      const site = await requireSite(userId, args.app);
+    run: async (ownerId, args) => {
+      const site = await requireSite(ownerId, args.app);
       const stats = await siteStats(site, args.range);
       return { app: site, ...stats };
     },

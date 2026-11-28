@@ -16,14 +16,14 @@ const CANDIDATES = [
   "lib/auth.js",
 ];
 
-const usage = `Usage: kaarel-auth <doctor|migrate|secret> [path to the file that exports auth]
+const usage = `Usage: soroi-auth <doctor|migrate|secret> [path to the file that exports auth]
 
   doctor   Checks the config and prints the redirect URIs to register.
   migrate  Applies pending migrations (for migrate: "manual").
   secret   Prints a new random AUTH_SECRET.
 
 Without a path it looks in: ${CANDIDATES.join(", ")}.
-Run it with Bun: bunx --bun kaarel-auth doctor`;
+Run it with Bun: bunx --bun soroi-auth doctor`;
 
 async function loadAuth(file: string): Promise<Auth> {
   const module = (await import(pathToFileURL(resolve(file)).href)) as Record<string, unknown>;

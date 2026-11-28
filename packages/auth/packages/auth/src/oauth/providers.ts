@@ -90,7 +90,7 @@ async function githubApi<T>(path: string, accessToken: string): Promise<T> {
     headers: {
       authorization: `Bearer ${accessToken}`,
       accept: "application/vnd.github+json",
-      "user-agent": "kaarel-auth",
+      "user-agent": "soroi-auth",
       "x-github-api-version": "2022-11-28",
     },
   });

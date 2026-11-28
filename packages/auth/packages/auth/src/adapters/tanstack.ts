@@ -16,7 +16,7 @@ type ServerModule = {
 export function tanstackStart(): FrameworkAdapter {
   const module = server as unknown as ServerModule;
   const getRequest = module.getRequest ?? module.getWebRequest;
-  if (!getRequest) throw new Error("@kaaarel/auth: this TanStack Start version has no getRequest or getWebRequest.");
+  if (!getRequest) throw new Error("@soroi/auth: this TanStack Start version has no getRequest or getWebRequest.");
   return {
     getRequest: () => getRequest(),
     setCookie: (name, value, options) => module.setCookie(name, value, { ...options }),

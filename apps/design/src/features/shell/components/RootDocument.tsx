@@ -1,4 +1,6 @@
+import { SuiteSwitcher } from "@soroi/suite";
 import { HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { Toaster } from "~/ui/Toaster";
 
 export function RootDocument() {
@@ -9,6 +11,7 @@ export function RootDocument() {
       </head>
       <body>
         <Outlet />
+        <SuiteSwitcher current="design" domain={SOROI_DOMAIN} />
         <Toaster />
         <Scripts />
       </body>

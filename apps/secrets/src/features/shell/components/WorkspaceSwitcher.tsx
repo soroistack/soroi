@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { ChevronsUpDown } from "lucide-react";
 import { switchWorkspace } from "~/features/session/functions";
+import { accountUrl } from "~/platform/account-links";
 
 const NEW_WORKSPACE = "new";
 
@@ -12,7 +13,8 @@ export function WorkspaceSwitcher({ session }: { session: SessionData }) {
   const queryClient = useQueryClient();
 
   async function choose(value: string) {
-    if (value === NEW_WORKSPACE) return navigate({ to: "/welcome" });
+    if (value === NEW_WORKSPACE)
+      return window.location.assign(accountUrl("/welcome"));
     await switchWorkspace({ data: { workspaceId: value } });
     queryClient.clear();
     await router.invalidate();

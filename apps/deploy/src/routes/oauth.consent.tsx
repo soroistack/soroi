@@ -12,7 +12,7 @@ export const Route = createFileRoute("/oauth/consent")({
   validateSearch: z.object({
     consent_code: z.string().catch(""),
   }),
-  head: () => ({ meta: [{ title: "Connect an agent · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "Connect an agent · Soroi Deploy" }] }),
   beforeLoad: ({ location }) =>
     requireUser({ data: { redirect: location.href } }),
   loaderDeps: ({ search }) => ({ consentCode: search.consent_code }),

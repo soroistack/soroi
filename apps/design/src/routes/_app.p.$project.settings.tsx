@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_app/p/$project/settings")({
     context.queryClient.ensureQueryData(
       context.trpc.projects.get.queryOptions({ project: params.project }),
     ),
-  head: () => ({ meta: [{ title: "Settings · Kata" }] }),
+  head: () => ({ meta: [{ title: "Settings · Soroi Design" }] }),
   component: SettingsRoute,
 });
 

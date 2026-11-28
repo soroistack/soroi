@@ -14,6 +14,7 @@ import {
 import { PALETTE_COMMANDS } from "~/features/command-palette/commands";
 import { CommandPaletteItem } from "~/features/command-palette/components/CommandPaletteItem";
 import { ResourceCommands } from "~/features/command-palette/components/ResourceCommands";
+import { SuiteAppCommands } from "~/features/command-palette/components/SuiteAppCommands";
 import { prefetchPaletteLists } from "~/features/command-palette/palette-prefetch";
 import {
   readRecentCommandIds,
@@ -196,6 +197,7 @@ export function CommandPalette() {
                     onLogs={openLogs}
                   />
                 ) : null}
+                <SuiteAppCommands groupClassName={groupClasses} />
               </Command.List>
               <div className="border-line text-fg-subtle flex items-center gap-4 border-t px-4 py-2.5 text-xs">
                 <span className="flex items-center gap-1.5">

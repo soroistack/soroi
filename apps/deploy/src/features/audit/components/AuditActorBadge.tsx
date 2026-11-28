@@ -42,7 +42,7 @@ export function AuditActorBadge({
       return (
         <Badge>
           <Cpu aria-hidden className="size-3.5" />
-          Dokkr
+          Soroi Deploy
         </Badge>
       );
     case "user":

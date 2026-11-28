@@ -25,7 +25,7 @@ export function getRouter() {
       trpc,
       viewer: null,
       workspaces: [],
-      instanceName: "PlainGit",
+      instanceName: "Soroi Git",
       baseUrl: "",
     },
     defaultPreload: "intent",

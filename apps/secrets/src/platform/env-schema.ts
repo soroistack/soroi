@@ -26,6 +26,8 @@ export const serverEnvSchema = z.object({
     .refine((value) => Buffer.from(value, "base64").length === 32, {
       message: "VAULT_KEY must be 32 bytes in base64",
     }),
+  // Every app runs on a subdomain of this domain and shares the session cookie.
+  SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),
 });
 

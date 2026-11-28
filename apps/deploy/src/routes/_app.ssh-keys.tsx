@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SshKeyList } from "~/features/ssh-keys/components/SshKeyList";
 
 export const Route = createFileRoute("/_app/ssh-keys")({
-  head: () => ({ meta: [{ title: "SSH keys · Dokkr" }] }),
+  head: () => ({ meta: [{ title: "SSH keys · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(
       context.trpc.sshKeys.list.queryOptions(),

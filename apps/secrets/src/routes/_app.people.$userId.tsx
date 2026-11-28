@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_app/people/$userId")({
     return { name: person.user.name ?? person.user.email };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.name ?? "Person"} · Kura` }],
+    meta: [{ title: `${loaderData?.name ?? "Person"} · Soroi Secrets` }],
   }),
   component: PersonPage,
 });

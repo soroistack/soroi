@@ -6,6 +6,6 @@ export const Route = createFileRoute("/_app/")({
     context.queryClient.ensureQueryData(
       context.trpc.projects.list.queryOptions(),
     ),
-  head: () => ({ meta: [{ title: "Projects · Hibi" }] }),
+  head: () => ({ meta: [{ title: "Projects · Soroi Errors" }] }),
   component: ProjectList,
 });

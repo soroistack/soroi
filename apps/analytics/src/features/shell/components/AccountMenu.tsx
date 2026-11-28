@@ -1,6 +1,6 @@
 import type { Viewer } from "~/features/accounts/accounts";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "@tanstack/react-router";
+import { accountUrl } from "~/features/accounts/account-links";
 import { logOut } from "~/features/accounts/auth-actions";
 import { Link } from "~/ui/Link";
 
@@ -10,7 +10,6 @@ const item =
 export function AccountMenu({ viewer }: { viewer: Viewer }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   // effect: the menu closes on a click outside or on Escape, which needs listeners on the document.
   useEffect(() => {
@@ -72,8 +71,7 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
             onClick={async () => {
               await logOut();
               close();
-              await router.invalidate();
-              await router.navigate({ to: "/login" });
+              window.location.assign(accountUrl("/login"));
             }}
           >
             Log out

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/sign-up")({
   validateSearch: z.object({ redirect: z.string().optional() }),
   beforeLoad: ({ search }) =>
     redirectSignedIn({ data: { redirect: search.redirect } }),
-  head: () => ({ meta: [{ title: "Create account · Copydeck" }] }),
+  head: () => ({ meta: [{ title: "Create account · Soroi Translate" }] }),
   component: SignUpPage,
 });
 

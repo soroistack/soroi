@@ -6,6 +6,6 @@ export const Route = createFileRoute("/_app/rotate")({
     context.queryClient.ensureQueryData(
       context.trpc.rotation.queue.queryOptions(),
     ),
-  head: () => ({ meta: [{ title: "Rotation · Kura" }] }),
+  head: () => ({ meta: [{ title: "Rotation · Soroi Secrets" }] }),
   component: RotationPage,
 });

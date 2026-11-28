@@ -10,9 +10,9 @@ export const Route = createFileRoute("/docs/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.title} | @kaaarel/auth` },
+          { title: `${loaderData.title} | @soroi/auth` },
           { name: "description", content: loaderData.description },
-          { property: "og:title", content: `${loaderData.title} | @kaaarel/auth` },
+          { property: "og:title", content: `${loaderData.title} | @soroi/auth` },
           { property: "og:description", content: loaderData.description },
           { property: "og:url", content: `${SITE_URL}/docs/${loaderData.slug}` },
           { property: "og:type", content: "article" },

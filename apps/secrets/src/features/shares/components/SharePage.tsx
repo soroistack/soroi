@@ -43,7 +43,7 @@ export function SharePage() {
       <div className="flex items-center gap-2.5">
         <Logo />
         <span className="font-display text-base font-medium tracking-tight">
-          Kura
+          Soroi Secrets
         </span>
       </div>
       {secret ? (

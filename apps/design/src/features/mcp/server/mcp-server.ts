@@ -29,7 +29,7 @@ function toCallToolResult(output: ToolOutput) {
 
 function createServer(ctx: ToolContext) {
   const server = new McpServer(
-    { name: "kata", title: "Kata", version: "0.1.0" },
+    { name: "kata", title: "Soroi Design", version: "0.1.0" },
     { instructions: INSTRUCTIONS },
   );
   // A read-only token does not see the write tools at all.

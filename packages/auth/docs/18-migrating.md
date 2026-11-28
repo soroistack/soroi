@@ -58,7 +58,7 @@ Old sessions do not carry over. Users sign in once after the switch.
 
 ## From better-auth
 
-| better-auth | @kaaarel/auth |
+| better-auth | @soroi/auth |
 | --- | --- |
 | `authClient.signIn.email()` in the browser | your server function calls `auth.password.signIn()` |
 | `authClient.signIn.social({ provider })` | a link to `/auth/google` |

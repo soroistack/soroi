@@ -1,0 +1,26 @@
+// Copies each logo to its app's public/favicon.svg.
+import { copyFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const targets = {
+  soroi: "apps/site/public/favicon.svg",
+  account: "apps/account/public/favicon.svg",
+  git: "apps/git/apps/web/public/favicon.svg",
+  deploy: "apps/deploy/public/favicon.svg",
+  errors: "apps/errors/public/favicon.svg",
+  analytics: "apps/analytics/public/favicon.svg",
+  translate: "apps/translate/public/favicon.svg",
+  secrets: "apps/secrets/public/favicon.svg",
+  design: "apps/design/public/favicon.svg",
+};
+
+for (const [logo, target] of Object.entries(targets)) {
+  try {
+    copyFileSync(join(root, "packages/suite/src/logos", `${logo}.svg`), join(root, target));
+    console.log(`${logo} -> ${target}`);
+  } catch (error) {
+    console.log(`skip ${target}: ${error.code}`);
+  }
+}

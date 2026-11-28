@@ -9,7 +9,7 @@ export const Route = createFileRoute("/sign-in")({
   validateSearch: z.object({ redirect: z.string().optional() }),
   beforeLoad: ({ search }) =>
     redirectSignedIn({ data: { redirect: search.redirect } }),
-  head: () => ({ meta: [{ title: "Sign in · Kata" }] }),
+  head: () => ({ meta: [{ title: "Sign in · Soroi Design" }] }),
   component: SignInPage,
 });
 

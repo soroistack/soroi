@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_app/p/$project")({
     return { name: project.name };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.name ?? "Project"} · Copydeck` }],
+    meta: [{ title: `${loaderData?.name ?? "Project"} · Soroi Translate` }],
   }),
   component: ProjectLayout,
 });

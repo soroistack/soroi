@@ -4,9 +4,11 @@ import type {
   PaletteContext,
   PaletteItem,
 } from "~/features/palette/palette";
+import { appUrl, suiteApps } from "@soroi/suite/urls";
 import { escapePath } from "~/features/browse/browse";
 import { blobUrl } from "~/features/browse/urls";
 import { workspaceLabel } from "~/features/workspaces/workspaces";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 function go(
   a: PaletteActions,
@@ -243,5 +245,15 @@ export function commandItems(
       run: a.logOut,
     });
   else items.push(go(a, "login", "Log in", "Account", "/login"));
+  // The other Soroi apps. Leaving this app is a full page load, not a router navigation.
+  for (const app of suiteApps.filter((app) => app.id !== "git")) {
+    items.push({
+      id: `soroi:${app.id}`,
+      label: `Soroi ${app.name}`,
+      group: "Soroi apps",
+      hint: app.job,
+      run: () => window.location.assign(appUrl(app.id, SOROI_DOMAIN)),
+    });
+  }
   return items;
 }

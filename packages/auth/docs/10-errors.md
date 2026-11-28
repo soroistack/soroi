@@ -18,17 +18,17 @@ Redirect flows (Google, GitHub, e-mail links) send the code to `pages.error` as 
 ## Show them in your app's words
 
 ```ts
-import type { AuthError } from "@kaaarel/auth/errors";
+import type { AuthError } from "@soroi/auth/errors";
 
 const text: Record<AuthError, string> = { /* … your app's language … */ };
 ```
 
-Import from `@kaaarel/auth/errors` in pages. It has no server code. `@kaaarel/auth` itself pulls `node:crypto` into the browser bundle and breaks the page.
+Import from `@soroi/auth/errors` in pages. It has no server code. `@soroi/auth` itself pulls `node:crypto` into the browser bundle and breaks the page.
 
 A full `Record<AuthError, string>` makes TypeScript list every missing code. English defaults are in `messages.en`:
 
 ```ts
-import { messages } from "@kaaarel/auth/errors";
+import { messages } from "@soroi/auth/errors";
 messages.en.invalid_credentials; // "Wrong e-mail or password."
 ```
 

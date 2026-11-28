@@ -16,7 +16,7 @@ export function AuthCard({
         <div className="flex items-center gap-2.5">
           <Logo className="size-8" />
           <span className="font-display text-lg font-medium tracking-tight">
-            Kata
+            Soroi Design
           </span>
         </div>
         <div className="rounded-panel border-line bg-surface shadow-highlight flex flex-col gap-5 border p-6">

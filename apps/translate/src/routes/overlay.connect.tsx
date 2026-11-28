@@ -12,6 +12,8 @@ export const Route = createFileRoute("/overlay/connect")({
     context.queryClient.ensureQueryData(
       context.trpc.projects.get.queryOptions({ project: deps.project }),
     ),
-  head: () => ({ meta: [{ title: "Edit texts in your app · Copydeck" }] }),
+  head: () => ({
+    meta: [{ title: "Edit texts in your app · Soroi Translate" }],
+  }),
   component: OverlayConnectPage,
 });

@@ -1,17 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { SignupForm } from "~/features/accounts/components/SignupForm";
-import { getSignupState } from "~/features/accounts/session";
+import { accountUrl } from "~/features/accounts/account-links";
 
+// Old links keep working: sign-up happens in Soroi Account.
 export const Route = createFileRoute("/signup")({
-  beforeLoad: ({ context }) => {
-    if (context.viewer) throw redirect({ to: "/" });
+  beforeLoad: () => {
+    throw redirect({ href: accountUrl("/signup") });
   },
-  loader: () => getSignupState(),
-  head: () => ({ meta: [{ title: "Sign up · Glance" }] }),
-  component: RouteComponent,
 });
-
-function RouteComponent() {
-  const { allowed } = Route.useLoaderData();
-  return <SignupForm allowed={allowed} />;
-}

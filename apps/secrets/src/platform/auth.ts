@@ -1,27 +1,32 @@
-import { consoleEmail, createAuth, password, pg } from "@kaaarel/auth";
-import { tanstackStart } from "@kaaarel/auth/tanstack";
+import { consoleEmail, createAuth, password, pg } from "@soroi/auth";
+import { tanstackStart } from "@soroi/auth/tanstack";
+import { suiteOrigins } from "@soroi/suite/urls";
+import { accountUrl } from "~/platform/account-links";
 import { pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
 export const ROLES = ["owner", "admin", "member"] as const;
 export type Role = (typeof ROLES)[number];
 
-// Login moves to the suite's central login service later. Until then each app signs people in itself.
+// Soroi Account signs people in. Secrets reads the shared session cookie and the same
+// users and workspaces from the suite's identity database.
 export const auth = createAuth({
   url: env.BASE_URL,
   secret: env.AUTH_SECRET,
   db: pg(pool),
   framework: tanstackStart(),
-  appName: "Kura",
+  appName: "Soroi Secrets",
   methods: [password({ verifyEmail: true })],
-  email: { from: "Kura <no-reply@kura.test>", send: consoleEmail() },
+  email: { from: "Soroi <no-reply@soroi.dev>", send: consoleEmail() },
+  cookie: { name: "soroi", domain: env.SOROI_DOMAIN },
+  trustedOrigins: suiteOrigins(env.SOROI_DOMAIN),
   pages: {
-    signIn: "/login",
+    signIn: accountUrl("/login"),
     afterSignIn: "/",
-    afterSignOut: "/login",
-    error: "/login",
+    afterSignOut: accountUrl("/login"),
+    error: accountUrl("/login"),
     verified: "/",
-    acceptInvite: "/invite",
+    acceptInvite: accountUrl("/invite"),
   },
   workspaces: { roles: ROLES },
   rateLimit: env.APP_ENV !== "test",
