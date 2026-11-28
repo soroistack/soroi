@@ -1,0 +1,14 @@
+node_modules
+.output
+.nitro
+.tanstack
+.cache
+dist
+target
+.data
+.pgdata
+.env
+.env*.local
+.DS_Store
+.claude/settings.local.json
+.claude/worktrees/
