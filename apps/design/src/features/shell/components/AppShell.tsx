@@ -1,0 +1,33 @@
+import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
+import { AccountMenu } from "~/features/shell/components/AccountMenu";
+import { Logo } from "~/features/shell/components/Logo";
+
+export function AppShell() {
+  const { user } = useRouteContext({ from: "/_app" });
+  return (
+    <div className="flex h-dvh flex-col">
+      <header className="border-line bg-canvas/80 z-40 shrink-0 border-b backdrop-blur-xl">
+        <div className="flex h-14 items-center gap-3 px-4 sm:px-8">
+          <Link
+            to="/"
+            className="rounded-control flex shrink-0 items-center gap-2.5"
+          >
+            <Logo />
+            <span className="font-display text-base font-medium tracking-tight">
+              Kata
+            </span>
+          </Link>
+          <div className="ml-auto flex items-center gap-4">
+            <Link to="/connect" className="text-fg-muted hover:text-fg text-sm">
+              Connect AI
+            </Link>
+            <AccountMenu name={user.name} email={user.email} />
+          </div>
+        </div>
+      </header>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <Outlet />
+      </div>
+    </div>
+  );
+}
