@@ -16,7 +16,7 @@
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
     "test": "dotenv -e .env.test -- vitest run",
-    "db:local": "pg_ctl -D ../../../.pgdata -l ../../../.pgdata/server.log -w start",
+    "db:local": "pg_ctl -D .pgdata -l .pgdata/server.log -w start",
     "db:generate": "dotenv -- drizzle-kit generate",
     "db:migrate": "dotenv -- drizzle-kit migrate",
     "db:migrate:test": "dotenv -e .env.test -- drizzle-kit migrate",

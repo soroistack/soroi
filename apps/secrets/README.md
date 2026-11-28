@@ -10,7 +10,7 @@ Needs Node 24.7+ (`fnm use`), because `@kaaarel/auth` uses the built-in argon2id
 
 ```sh
 pnpm install
-pnpm db:local          # Postgres 18 on port 5441, data in ../../../.pgdata
+pnpm db:local          # Postgres 18 on port 5441, data in .pgdata
 pnpm db:migrate        # auth tables first, then Kura's
 pnpm db:migrate:test
 pnpm seed              # wipes the Acme workspace, then adds 5 people and 3 projects
