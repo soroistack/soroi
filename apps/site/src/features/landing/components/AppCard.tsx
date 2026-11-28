@@ -1,0 +1,51 @@
+import type { CSSProperties } from "react";
+import type { SuiteApp } from "~/features/catalog/apps";
+import clsx from "clsx";
+import { AppMark } from "~/ui/AppMark";
+
+export function AppCard({
+  app,
+  className,
+}: {
+  app: SuiteApp;
+  className?: string;
+}) {
+  const ready = app.status === "ready";
+  return (
+    <article
+      id={`app-${app.id}`}
+      style={ready ? ({ "--app": app.accent } as CSSProperties) : undefined}
+      className={clsx(
+        "rounded-panel flex scroll-mt-24 flex-col gap-4 border",
+        ready
+          ? "border-line bg-surface shadow-highlight hover:border-app/50 p-5 transition-colors"
+          : "border-line border-dashed p-4 sm:p-5",
+        className,
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <AppMark app={app} className={ready ? "size-10" : "size-9"} />
+        <div className="min-w-0 flex-1">
+          <h3 className={clsx("font-medium", !ready && "text-fg-muted")}>
+            {app.name}
+          </h3>
+          <p className="text-fg-subtle text-sm">{app.job}</p>
+        </div>
+        {ready && (
+          <span className="text-fg-muted flex items-center gap-1.5 text-xs">
+            <span className="bg-app size-1.5 rounded-full" />
+            Ready
+          </span>
+        )}
+      </div>
+      <p
+        className={clsx(
+          "text-sm leading-6",
+          ready ? "text-fg-muted" : "text-fg-subtle hidden sm:block",
+        )}
+      >
+        {app.summary}
+      </p>
+    </article>
+  );
+}
