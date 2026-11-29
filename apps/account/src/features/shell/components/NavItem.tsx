@@ -1,27 +1,24 @@
-import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import type { NavPath } from "~/features/shell/nav-items";
 import { Link } from "@tanstack/react-router";
 
 export function NavItem({
   to,
-  count = 0,
-  children,
+  label,
+  icon: Icon,
 }: {
-  to: "/" | "/people" | "/security";
-  count?: number;
-  children: ReactNode;
+  to: NavPath;
+  label: string;
+  icon: LucideIcon;
 }) {
   return (
     <Link
       to={to}
       activeOptions={{ exact: to === "/" }}
-      className="rounded-control text-fg-muted hover:text-fg data-[status=active]:text-fg data-[status=active]:bg-raised/70 flex items-center gap-1.5 px-3 py-1.5 text-sm whitespace-nowrap transition-colors"
+      className="group rounded-control text-fg-muted hover:bg-raised/50 hover:text-fg data-[status=active]:bg-raised data-[status=active]:text-fg flex h-9 items-center gap-3 px-3 text-sm transition-colors"
     >
-      {children}
-      {count > 0 ? (
-        <span className="bg-plasma/15 text-plasma text-2xs rounded-chip px-1.5 font-mono font-medium">
-          {count}
-        </span>
-      ) : null}
+      <Icon className="text-fg-subtle group-hover:text-fg-muted group-data-[status=active]:text-fg size-4 shrink-0 transition-colors" />
+      {label}
     </Link>
   );
 }

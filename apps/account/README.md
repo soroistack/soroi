@@ -1,8 +1,6 @@
-# Kura
+# Soroi Account
 
-Shared secrets for a team, grouped by project. Each person has their own access, and one click takes all of it away. After a revoke, Kura lists the secrets that person could see, so you know what to rotate. Linear: TSC-323.
-
-"Kura" (蔵, a storehouse for valuables) is a working name. Kura is not a personal password manager (that is TSC-309). People keep their own manager and copy secrets into it.
+The suite's login service at account.soroi.dev. People sign in here once and are signed in to every Soroi app. It owns users, sessions and workspaces, through `@soroi/auth`. Linear: TSC-321.
 
 ## Run it
 
@@ -10,38 +8,40 @@ Needs Node 24.7+ (`fnm use`), because `@soroi/auth` uses the built-in argon2id.
 
 ```sh
 pnpm install
-pnpm db:local          # Postgres 18 on port 5441, data in .pgdata
-pnpm db:migrate        # auth tables first, then Kura's
-pnpm db:migrate:test
-pnpm seed              # wipes the Acme workspace, then adds 5 people and 3 projects
-pnpm dev               # http://localhost:3085
+cp .env.example .env   # then set AUTH_SECRET: bunx soroi-auth secret
+pnpm db:migrate        # the auth tables in the shared "soroi" database
+pnpm seed              # Mari, Dev, Jaan and Liis in Acme, and Mari's Side projects
+pnpm dev               # http://account.soroi.localhost:3075
 ```
 
-Every seeded user has the password `kura-demo-2026`:
+Every seeded user has the password `soroi-demo-2026`. Mari (`mari@soroi.test`) owns both workspaces. `/auth/dev` signs in as `DEV_LOGIN` without a password. E-mails (sign-up and e-mail change links) print to the dev server console.
 
-| E-mail             | Role   | Access                                                                      |
-| ------------------ | ------ | --------------------------------------------------------------------------- |
-| `mari@kura.test`   | owner  | edits every project                                                         |
-| `dev@kura.test`    | admin  | edits Shop backend and Marketing site, no access to Mobile app              |
-| `jaan@kura.test`   | member | edits Shop backend                                                          |
-| `liis@kura.test`   | member | reads Marketing site                                                        |
-| `peeter@kura.test` | left   | read Shop backend until 2 days ago. His unchanged secrets wait on `/rotate` |
+## Pages
 
-`/auth/dev` signs in as `DEV_LOGIN` without a password.
+| Page                                                            | What it does                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `/`                                                             | Greeting, the active workspace, two-factor status, signed-in devices and the suite's apps  |
+| `/profile`                                                      | Name, e-mail change (link to the new address), password, Google link and unlink, delete    |
+| `/security`                                                     | Two-factor sign-in (authenticator app, recovery codes) and signed-in devices with sign-out |
+| `/workspace`                                                    | Rename, members summary, transfer ownership, leave (members) or delete (owner)             |
+| `/people`                                                       | Members, roles, invites                                                                    |
+| `/login`, `/signup`, `/invite`, `/welcome`, `/login/two-factor` | Sign-in flows                                                                              |
 
-## How it works
+The workspace switcher in the header is the shared one from `@soroi/suite`. Switching changes the session's active workspace, so every app follows.
 
-- **Projects and grants.** A workspace (from `@soroi/auth`) holds projects. Each project grants access per person: read or edit. Joining the workspace gives no secrets. Owners and admins manage grants, but they read a project's secrets only with their own grant.
-- **Secrets.** Four kinds: login, API key, env file, note. Name, URL and username show in lists. The other fields are sealed and need a reveal. Every reveal, copy and export goes to the activity log.
-- **Encryption.** AES-256-GCM. Each project has its own data key, sealed with `VAULT_KEY`. Each sealed value is bound to its row, so a ciphertext copied to another row does not open. The server can read secrets: this is not end-to-end encryption yet.
-- **Revoke.** Per project (Access tab), or all at once on a person's page. "Revoke all access" ends every grant, removes the person from the workspace (auth also deletes their API tokens there) and ends the share links they made.
-- **Rotation.** A secret is on the rotation list when it existed before a revoke and its hidden value has not changed since. Saving a new value clears it. "No rotation needed" dismisses it for that revoke. Secrets the person opened come first.
-- **Copy into your own manager.** Copy buttons, ⌘K (Enter copies, Shift+Enter opens), and a CSV export in the 1Password or Bitwarden import format.
-- **Share links.** For someone outside the project. The server seals a copy with a new key and puts the key in the link's `#fragment`, which browsers do not send. The recipient's browser opens it with WebCrypto. Links expire after 1 hour to 7 days, or after 1 to 5 views.
+## Google sign-in
 
-## Not done yet
+"Continue with Google" shows on `/login` and `/signup` only when both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Without them, `/profile` hides the Google row too.
 
-- Login through the suite's central login service (TSC-321). Kura signs people in itself for now.
-- End-to-end encryption, so the server cannot read secrets.
-- A CLI and API tokens (`kura run -- pnpm dev` to inject an env file).
-- Real e-mail. Invites and verification links print to the dev server console.
+1. Google Cloud console > APIs & Services > Credentials > Create credentials > OAuth client ID, type "Web application".
+2. Authorized redirect URIs:
+   - `http://account.soroi.localhost:3075/auth/google/callback`
+   - `https://account.soroi.dev/auth/google/callback`
+3. Put the client ID and secret in `.env` (and in the production app's env), then restart the server.
+
+The button links to `/auth/google?next=<page>`. After the Google round trip, the person lands on `next`: a page here or on another Soroi app. `/profile` links an existing account with `/auth/google?link=1&next=/profile`. Failed sign-ins come back to `/login?error=<code>`, failed links to `/profile?error=<code>`.
+
+## Notes
+
+- The account app has no tables of its own. One exception writes to `auth.users` directly: the name change on `/profile`, because `@soroi/auth` has no call for it.
+- Leaving or deleting the active workspace moves the session to the person's next workspace, or to `/welcome` when there is none.

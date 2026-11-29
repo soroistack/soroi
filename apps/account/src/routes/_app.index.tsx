@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppsPage } from "~/features/apps/components/AppsPage";
-import { getTwoFactorStatus } from "~/features/security/functions";
+import { HomePage } from "~/features/home/components/HomePage";
+import { getHome } from "~/features/home/functions";
 
 export const Route = createFileRoute("/_app/")({
-  loader: () => getTwoFactorStatus(),
-  head: () => ({ meta: [{ title: "Your apps · Soroi Account" }] }),
-  component: AppsPage,
+  loader: () => getHome(),
+  head: () => ({ meta: [{ title: "Home · Soroi Account" }] }),
+  component: HomePage,
 });

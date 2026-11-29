@@ -1,6 +1,6 @@
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
-import { auth } from "~/platform/auth";
+import { auth, googleEnabled } from "~/platform/auth";
 
 type Credentials = { email: string; password: string; next?: string };
 
@@ -21,6 +21,11 @@ export const getSession = createServerFn().handler(async () => {
 });
 
 export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
+
+// The login and sign-up pages show "Continue with Google" only when the server has its keys.
+export const getSignInOptions = createServerFn().handler(() => ({
+  google: googleEnabled,
+}));
 
 export const signIn = createServerFn({ method: "POST" })
   .validator((data: Credentials) => data)

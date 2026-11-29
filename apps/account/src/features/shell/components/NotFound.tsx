@@ -10,7 +10,7 @@ export function NotFound() {
       </h1>
       <p className="text-fg-muted">The link may be old.</p>
       <Link to="/" className={buttonVariants({ variant: "secondary" })}>
-        Your apps
+        Back to home
       </Link>
     </div>
   );

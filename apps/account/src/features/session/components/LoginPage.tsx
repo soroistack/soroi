@@ -1,15 +1,22 @@
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { AuthLayout } from "~/features/session/components/AuthLayout";
+import { GoogleButton } from "~/features/session/components/GoogleButton";
+import { OrDivider } from "~/features/session/components/OrDivider";
 import { signIn } from "~/features/session/functions";
 import { Button } from "~/ui/Button";
 import { TextField } from "~/ui/TextField";
 
+const route = getRouteApi("/login");
+
 export function LoginPage() {
-  const { next } = useSearch({ from: "/login" });
+  const { next, error: linkError, verified } = route.useSearch();
+  const options = route.useLoaderData();
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    linkError ? messages.en[linkError] : null,
+  );
   const [pending, setPending] = useState(false);
 
   return (
@@ -17,6 +24,17 @@ export function LoginPage() {
       title="Sign in to Soroi"
       description="One account for every Soroi app."
     >
+      {verified ? (
+        <p className="rounded-control bg-add-bg text-add px-3 py-2.5 text-sm">
+          E-mail confirmed. Sign in to continue.
+        </p>
+      ) : null}
+      {options.google ? (
+        <div className="flex flex-col gap-6">
+          <GoogleButton next={next} />
+          <OrDivider />
+        </div>
+      ) : null}
       <form
         method="post"
         className="flex flex-col gap-4"

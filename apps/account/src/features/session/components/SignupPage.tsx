@@ -1,13 +1,18 @@
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
-import { Link, useSearch } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { AuthLayout } from "~/features/session/components/AuthLayout";
+import { GoogleButton } from "~/features/session/components/GoogleButton";
+import { OrDivider } from "~/features/session/components/OrDivider";
 import { signUp } from "~/features/session/functions";
 import { Button } from "~/ui/Button";
 import { TextField } from "~/ui/TextField";
 
+const route = getRouteApi("/signup");
+
 export function SignupPage() {
-  const { next } = useSearch({ from: "/signup" });
+  const { next } = route.useSearch();
+  const options = route.useLoaderData();
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -34,6 +39,12 @@ export function SignupPage() {
       title="Sign up"
       description="You need a verified e-mail before a teammate can invite you."
     >
+      {options.google ? (
+        <div className="flex flex-col gap-6">
+          <GoogleButton next={next} />
+          <OrDivider />
+        </div>
+      ) : null}
       <form
         method="post"
         className="flex flex-col gap-4"

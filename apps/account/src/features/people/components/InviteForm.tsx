@@ -35,7 +35,7 @@ export function InviteForm() {
         required
         placeholder="teammate@company.com"
         aria-label="E-mail"
-        className={cn(inputClasses, "h-10 max-w-sm flex-1")}
+        className={cn(inputClasses, "h-10 flex-1 basis-56")}
       />
       <select
         name="role"

@@ -3,17 +3,22 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { useRouteContext } from "@tanstack/react-router";
+import { MailPlus } from "lucide-react";
 import { toast } from "sonner";
 import { InviteForm } from "~/features/people/components/InviteForm";
 import { MemberRow } from "~/features/people/components/MemberRow";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { formatTime } from "~/ui/format-time";
+import { Page } from "~/ui/Page";
 import { PageHeader } from "~/ui/PageHeader";
+import { Section } from "~/ui/Section";
 
 export function PeoplePage() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { session } = useRouteContext({ from: "/_app" });
   const { data } = useSuspenseQuery(trpc.people.list.queryOptions());
   const revokeInvite = useMutation(
     trpc.people.revokeInvite.mutationOptions({
@@ -23,40 +28,65 @@ export function PeoplePage() {
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-8">
+    <Page>
       <PageHeader
         title="People"
-        description="Members of this workspace. Every Soroi app sees the same people."
+        description={`Everyone in ${session.workspace?.name ?? "this workspace"}. A change here applies in every Soroi app at once.`}
       />
-      {data.isAdmin ? <InviteForm /> : null}
-      <ul className="rounded-panel border-line bg-surface shadow-highlight flex flex-col border">
-        {data.members.map((member) => (
-          <MemberRow
-            key={member.user.id}
-            member={member}
-            isMe={member.user.id === data.meId}
-            canManage={data.isAdmin}
-          />
-        ))}
-      </ul>
+      {data.isAdmin ? (
+        <Section
+          title="Invite someone"
+          description="They get an e-mail with a link. Admins can invite and remove people."
+        >
+          <div className="px-4 py-4 sm:px-5">
+            <InviteForm />
+          </div>
+        </Section>
+      ) : null}
+      <Section
+        title={`${data.members.length} ${data.members.length === 1 ? "member" : "members"}`}
+      >
+        <ul className="divide-line flex flex-col divide-y">
+          {data.members.map((member) => (
+            <MemberRow
+              key={member.user.id}
+              member={member}
+              isMe={member.user.id === data.meId}
+              canManage={data.isAdmin}
+            />
+          ))}
+        </ul>
+      </Section>
       {data.invites.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-base font-medium tracking-tight">
-            Pending invites
-          </h2>
-          <ul className="rounded-panel border-line flex flex-col border">
+        <Section
+          title="Waiting to join"
+          description="Invites expire after 7 days."
+        >
+          <ul className="divide-line flex flex-col divide-y">
             {data.invites.map((invite) => (
               <li
                 key={invite.email}
-                className="border-line flex flex-wrap items-center gap-3 border-b px-4 py-2.5 text-sm last:border-b-0"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5"
               >
-                <span className="min-w-0 flex-1 truncate">{invite.email}</span>
-                <span className="text-fg-subtle text-caption">
-                  {invite.role}, until {formatTime(invite.expiresAt)}
+                <span className="bg-raised text-fg-subtle grid size-8 shrink-0 place-items-center rounded-full">
+                  <MailPlus className="size-4" />
                 </span>
+                <div className="flex min-w-0 flex-1 basis-40 flex-col">
+                  <span className="truncate text-sm font-medium">
+                    {invite.email}
+                  </span>
+                  <span className="text-fg-subtle text-caption">
+                    Invited as {invite.role}, until{" "}
+                    {formatTime(invite.expiresAt)}
+                  </span>
+                </div>
                 <Button
                   size="sm"
                   variant="ghost"
+                  loading={
+                    revokeInvite.isPending &&
+                    revokeInvite.variables.email === invite.email
+                  }
                   onClick={() => revokeInvite.mutate({ email: invite.email })}
                 >
                   Cancel invite
@@ -64,8 +94,8 @@ export function PeoplePage() {
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
       ) : null}
-    </main>
+    </Page>
   );
 }

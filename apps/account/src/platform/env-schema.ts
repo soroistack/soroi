@@ -24,6 +24,9 @@ export const serverEnvSchema = z.object({
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),
+  // Google sign-in turns on only when both are set.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

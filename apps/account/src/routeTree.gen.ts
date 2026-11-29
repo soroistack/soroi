@@ -18,7 +18,9 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as LoginTwoFactorRouteImport } from './routes/login_.two-factor'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
+import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
+import { Route as AppWorkspaceIndexRouteImport } from './routes/_app.workspace.index'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
@@ -65,9 +67,19 @@ const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
   path: '/people/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSecurityIndexRoute = AppSecurityIndexRouteImport.update({
   id: '/security/',
   path: '/security/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkspaceIndexRoute = AppWorkspaceIndexRouteImport.update({
+  id: '/workspace/',
+  path: '/workspace/',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
@@ -86,7 +98,9 @@ export interface FileRoutesByFullPath {
   '/login/two-factor': typeof LoginTwoFactorRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/people/': typeof AppPeopleIndexRoute
+  '/profile/': typeof AppProfileIndexRoute
   '/security/': typeof AppSecurityIndexRoute
+  '/workspace/': typeof AppWorkspaceIndexRoute
 }
 export interface FileRoutesByTo {
   '/invite': typeof InviteRoute
@@ -98,7 +112,9 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/people': typeof AppPeopleIndexRoute
+  '/profile': typeof AppProfileIndexRoute
   '/security': typeof AppSecurityIndexRoute
+  '/workspace': typeof AppWorkspaceIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,7 +128,9 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/people/': typeof AppPeopleIndexRoute
+  '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/security/': typeof AppSecurityIndexRoute
+  '/_app/workspace/': typeof AppWorkspaceIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -126,7 +144,9 @@ export interface FileRouteTypes {
     | '/login/two-factor'
     | '/api/trpc/$'
     | '/people/'
+    | '/profile/'
     | '/security/'
+    | '/workspace/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/invite'
@@ -138,7 +158,9 @@ export interface FileRouteTypes {
     | '/'
     | '/api/trpc/$'
     | '/people'
+    | '/profile'
     | '/security'
+    | '/workspace'
   id:
     | '__root__'
     | '/_app'
@@ -151,7 +173,9 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/api/trpc/$'
     | '/_app/people/'
+    | '/_app/profile/'
     | '/_app/security/'
+    | '/_app/workspace/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -230,11 +254,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPeopleIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/profile/': {
+      id: '/_app/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof AppProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/security/': {
       id: '/_app/security/'
       path: '/security'
       fullPath: '/security/'
       preLoaderRoute: typeof AppSecurityIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/workspace/': {
+      id: '/_app/workspace/'
+      path: '/workspace'
+      fullPath: '/workspace/'
+      preLoaderRoute: typeof AppWorkspaceIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/trpc/$': {
@@ -250,13 +288,17 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
+  AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSecurityIndexRoute: typeof AppSecurityIndexRoute
+  AppWorkspaceIndexRoute: typeof AppWorkspaceIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
+  AppProfileIndexRoute: AppProfileIndexRoute,
   AppSecurityIndexRoute: AppSecurityIndexRoute,
+  AppWorkspaceIndexRoute: AppWorkspaceIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { SignupPage } from "~/features/session/components/SignupPage";
-import { getSession } from "~/features/session/functions";
+import { getSession, getSignInOptions } from "~/features/session/functions";
 import { safeNext } from "~/features/session/safe-next";
 
 export const Route = createFileRoute("/signup")({
@@ -11,6 +11,7 @@ export const Route = createFileRoute("/signup")({
   beforeLoad: async ({ search }) => {
     if (await getSession()) throw redirect({ href: search.next ?? "/" });
   },
+  loader: () => getSignInOptions(),
   head: () => ({ meta: [{ title: "Sign up · Soroi Account" }] }),
   component: SignupPage,
 });

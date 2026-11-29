@@ -41,9 +41,13 @@ export function MemberRow({
     </span>
   );
   return (
-    <li className="border-line flex flex-wrap items-center gap-3 border-b px-4 py-2.5 last:border-b-0">
-      <Avatar name={member.user.name} email={member.user.email} />
-      <div className="flex min-w-0 flex-1 flex-col">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5">
+      <Avatar
+        name={member.user.name}
+        email={member.user.email}
+        className="size-8"
+      />
+      <div className="flex min-w-0 flex-1 basis-40 flex-col">
         {name}
         {member.user.name ? (
           <span className="text-fg-subtle text-caption truncate">
@@ -68,7 +72,10 @@ export function MemberRow({
           <option value="admin">Admin</option>
         </select>
       ) : (
-        <Badge tone={member.role === "owner" ? "accent" : "neutral"}>
+        <Badge
+          tone={member.role === "owner" ? "accent" : "neutral"}
+          className="capitalize"
+        >
           {member.role}
         </Badge>
       )}
