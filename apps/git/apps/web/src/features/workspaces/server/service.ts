@@ -6,6 +6,7 @@ import { user } from "~/features/accounts/server/auth-schema";
 import { namespaces, orgMembers, repos } from "~/features/repos/server/schema";
 import { listInNamespace } from "~/features/repos/server/service";
 import { db, first, run, withTransaction } from "~/platform/db";
+import { suiteMode } from "~/platform/env";
 
 // A team workspace is a namespace of kind "org". Members create repos in it and push to all its repos.
 // Owners also manage members, and get admin access to its repos. A user's personal workspace is their
@@ -17,7 +18,11 @@ const fail = (status: Failure["status"], message: string): Failure => ({
   message,
 });
 
-// The personal workspace first, then the team workspaces the viewer belongs to.
+const inSoroiAccount = () =>
+  fail(403, "Manage this workspace in Soroi Account");
+
+// The personal workspace first, then the team workspaces the viewer belongs to. Suite mode has no
+// personal workspaces: every repo belongs to a Soroi workspace.
 export async function listWorkspaces(viewer: Viewer) {
   const groups = await db
     .select({
@@ -29,6 +34,7 @@ export async function listWorkspaces(viewer: Viewer) {
     .innerJoin(namespaces, eq(namespaces.id, orgMembers.namespaceId))
     .where(eq(orgMembers.userId, viewer.id))
     .orderBy(asc(namespaces.slug));
+  if (suiteMode) return groups.map((g) => ({ ...g, personal: undefined }));
   return [
     {
       slug: viewer.username,
@@ -44,6 +50,7 @@ export async function createWorkspace(
   viewer: Viewer,
   input: { slug?: string; name?: string },
 ) {
+  if (suiteMode) return inSoroiAccount();
   const slug = (input.slug ?? "").trim().toLowerCase();
   if (!validUsername(slug))
     return fail(
@@ -101,11 +108,16 @@ export async function setMember(
   role: string,
 ) {
   const [ns] = await db
-    .select({ id: namespaces.id, kind: namespaces.kind })
+    .select({
+      id: namespaces.id,
+      kind: namespaces.kind,
+      soroiWorkspaceId: namespaces.soroiWorkspaceId,
+    })
     .from(namespaces)
     .where(eq(sql`lower(${namespaces.slug})`, slug.toLowerCase()))
     .limit(1);
   if (ns?.kind !== "org") return fail(404, "Not found");
+  if (ns.soroiWorkspaceId) return inSoroiAccount();
   const [mine] = await db
     .select({ role: orgMembers.role })
     .from(orgMembers)
@@ -205,7 +217,8 @@ export async function workspacePage(
   let tab: WorkspaceTab = "repos";
   if (ns.kind === "org" && role) {
     if (wanted === "members") tab = "members";
-    if (wanted === "settings" && role === "owner") tab = "settings";
+    if (wanted === "settings" && role === "owner" && !ns.soroiWorkspaceId)
+      tab = "settings";
   }
   return {
     namespace: {
@@ -216,6 +229,8 @@ export async function workspacePage(
     repos: list,
     role,
     personal,
+    // Soroi Account manages this workspace's members, name and deletion.
+    managed: ns.soroiWorkspaceId !== null,
     tab,
     members: ns.kind === "org" && role ? await listMembers(ns.id) : [],
   };
@@ -225,6 +240,7 @@ export async function workspacePage(
 async function ownedWorkspace(viewer: Viewer, slug: string) {
   const ns = await namespaceBySlug(slug);
   if (ns?.kind !== "org") return fail(404, "Not found");
+  if (ns.soroiWorkspaceId) return inSoroiAccount();
   if (!viewer.isAdmin && (await memberRole(ns.id, viewer.id)) !== "owner")
     return fail(403, "You do not have access");
   return { ok: true as const, ns };

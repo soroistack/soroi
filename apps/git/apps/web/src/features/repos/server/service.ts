@@ -16,6 +16,7 @@ import {
   repos,
 } from "~/features/repos/server/schema";
 import { db } from "~/platform/db";
+import { suiteMode } from "~/platform/env";
 import { git, initBare, repoDir } from "~/platform/git";
 
 export interface Failure {
@@ -158,7 +159,7 @@ export async function createRepo(viewer: Viewer, input: CreateRepoInput) {
   if (!validRepoName(name)) return fail(400, repoMessages.badName);
   const requested = input.namespace?.trim() ?? "";
   const ns = await namespaceBySlug(
-    requested === "" ? viewer.username : requested,
+    requested === "" ? await defaultNamespace(viewer) : requested,
   );
   if (!ns) return fail(404, repoMessages.notFound);
   if (!(await canCreateIn(viewer, ns)))
@@ -424,6 +425,12 @@ export async function removeCollaborator(
   return { ok: true as const };
 }
 
+// The personal namespace. Suite mode has none, so it takes the viewer's first workspace.
+async function defaultNamespace(viewer: Viewer) {
+  if (!suiteMode) return viewer.username;
+  return (await creatableNamespaces(viewer))[0] ?? "";
+}
+
 export async function creatableNamespaces(viewer: Viewer) {
   const rows = await db
     .select({ slug: namespaces.slug })
@@ -439,6 +446,7 @@ export async function creatableNamespaces(viewer: Viewer) {
       or(eq(namespaces.userId, viewer.id), eq(orgMembers.userId, viewer.id)),
     )
     .orderBy(namespaces.slug);
+  if (suiteMode) return rows.map((r) => r.slug);
   return [
     viewer.username,
     ...rows.map((r) => r.slug).filter((s) => s !== viewer.username),

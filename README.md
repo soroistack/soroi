@@ -36,7 +36,7 @@ Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie o
 | --- | --- |
 | Site | http://soroi.localhost:3080 |
 | Account | http://account.soroi.localhost:3075 |
-| Git | http://git.soroi.localhost:3005 (own login for now) |
+| Git | http://git.soroi.localhost:3005 (suite mode: see `apps/git/AGENTS.md`) |
 | Deploy | http://deploy.soroi.localhost:3010 (own login for now) |
 | Errors | http://errors.soroi.localhost:3060 |
 | Analytics | http://analytics.soroi.localhost:3014 |

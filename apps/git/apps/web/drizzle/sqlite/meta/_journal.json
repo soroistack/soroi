@@ -36,6 +36,13 @@
       "when": 1795518818369,
       "tag": "0004_linked_repos",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795895101295,
+      "tag": "0005_soroi_workspaces",
+      "breakpoints": true
     }
   ]
 }

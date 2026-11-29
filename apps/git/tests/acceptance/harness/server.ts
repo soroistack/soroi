@@ -28,6 +28,8 @@ export type ServerOptions = {
   env?: Record<string, string>;
   // Default true. Off keeps the server on SQLite even with PLAINGIT_TEST_DATABASE_URL_BASE.
   postgres?: boolean;
+  // The host of the public URL. Default 127.0.0.1. Suite mode needs a name its cookie domain contains.
+  urlHost?: string;
 };
 
 export type Server = {
@@ -66,7 +68,8 @@ function serverEnv(extra: Record<string, string> = {}) {
   const env: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) {
     // A PLAINGIT_* variable from the shell would change the server, like PLAINGIT_OPEN_SIGNUP.
-    if (v !== undefined && !k.startsWith("PLAINGIT_")) env[k] = v;
+    // SOROI_* would turn on suite mode. Tests pass both in opts.env.
+    if (v !== undefined && !k.startsWith("PLAINGIT_") && !k.startsWith("SOROI_")) env[k] = v;
   }
   // The fake https hosts use a self-signed certificate. These standard variables make Go, git and Node trust it.
   const cert = inject("tlsCert");
@@ -134,7 +137,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<Server> {
   for (let attempt = 0; ; attempt++) {
     httpPort = await freePort();
     sshPort = await freePort();
-    url = `http://127.0.0.1:${httpPort}`;
+    url = `http://${opts.urlHost ?? "127.0.0.1"}:${httpPort}`;
     const args = ["serve", "--data", dataDir, "--http", `127.0.0.1:${httpPort}`, "--ssh", `127.0.0.1:${sshPort}`, "--url", url];
     if (opts.openSignup !== false) args.push("--open-signup");
     args.push(...dbFlags);

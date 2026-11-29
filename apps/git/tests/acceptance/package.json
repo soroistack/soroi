@@ -8,6 +8,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "@soroi/auth": "link:../../../../packages/auth/packages/auth",
     "@types/node": "22.19.1",
     "@types/pg": "8.23.1",
     "pg": "8.23.1",

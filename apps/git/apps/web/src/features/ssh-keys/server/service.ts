@@ -1,5 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
-import { userById } from "~/features/accounts/server/service";
+import { credentialUser } from "~/features/accounts/server/service";
 import { parsePublicKey } from "~/features/ssh-keys/public-key";
 import { sshKeys } from "~/features/ssh-keys/server/schema";
 import { db } from "~/platform/db";
@@ -86,5 +86,5 @@ export async function userByFingerprint(fingerprint: string) {
     .update(sshKeys)
     .set({ lastUsedAt: new Date() })
     .where(eq(sshKeys.id, row.id));
-  return userById(row.userId);
+  return credentialUser(row.userId);
 }

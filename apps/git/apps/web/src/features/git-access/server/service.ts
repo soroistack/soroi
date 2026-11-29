@@ -2,6 +2,7 @@ import type { Viewer } from "~/features/accounts/accounts";
 import { z } from "zod/v4";
 import { TOKEN_PREFIX } from "~/features/access-tokens/access-tokens";
 import { userByToken } from "~/features/access-tokens/server/service";
+import { messages } from "~/features/accounts/accounts";
 import { checkPassword, userById } from "~/features/accounts/server/service";
 import { refsChanged } from "~/features/events/server/service";
 import { releasePush } from "~/features/linked/server/push";
@@ -14,6 +15,7 @@ import {
   repoById,
 } from "~/features/repos/server/service";
 import { userByFingerprint } from "~/features/ssh-keys/server/service";
+import { suiteMode } from "~/platform/env";
 
 export const authorizeInput = z.object({
   protocol: z.enum(["http", "ssh"]),
@@ -64,6 +66,14 @@ export async function authorize(
 ): Promise<Decision> {
   if (input.protocol === "http" && input.password?.startsWith("pgj_"))
     return authorizeJob(input, input.password);
+  // Soroi users have no Git password. A 403 shows the reason, where a 401 makes git ask again.
+  if (
+    suiteMode &&
+    input.protocol === "http" &&
+    input.password !== undefined &&
+    !input.password.startsWith(TOKEN_PREFIX)
+  )
+    return deny(403, messages.suitePassword);
   const viewer = await credentialsUser(input);
   if (viewer === null) return deny(401, "Authentication required");
   const user = viewer ? { id: viewer.id, username: viewer.username } : null;

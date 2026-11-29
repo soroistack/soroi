@@ -12,6 +12,8 @@ import {
   emailForLogin,
   signupAllowed,
 } from "~/features/accounts/server/service";
+import { soroi } from "~/features/accounts/server/soroi";
+import { suiteMode } from "~/platform/env";
 
 // The login, sign-up and logout forms. better-auth sets and clears the session cookie
 // (through its TanStack Start plugin).
@@ -49,7 +51,12 @@ export const signUp = createServerFn({ method: "POST" })
     return { ok: true, next: "/settings/keys" };
   });
 
+// Suite mode ends the shared Soroi session, so every suite app logs out.
 export const logOut = createServerFn({ method: "POST" }).handler(async () => {
+  if (suiteMode) {
+    await soroi().auth.signOut();
+    return { ok: true };
+  }
   await auth.api.signOut({ headers: getRequestHeaders() });
   return { ok: true };
 });

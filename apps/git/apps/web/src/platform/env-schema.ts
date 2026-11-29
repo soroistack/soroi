@@ -60,6 +60,21 @@ export const serverEnvSchema = z.object({
   // https calls.
   GIT_SSL_CAINFO: z.string().default(""),
   SSL_CERT_FILE: z.string().default(""),
+  // Suite mode for the hosted Soroi Git. A Soroi auth database turns it on: Soroi Account signs
+  // people in, and its workspaces own the repositories. gitd passes these through and does not list them.
+  SOROI_AUTH_DATABASE_URL: z.string().default(""),
+  SOROI_AUTH_SECRET: z.string().default(""),
+  SOROI_DOMAIN: z.string().default("soroi.localhost"),
+  // Comma-separated e-mails of the instance admins.
+  SOROI_GIT_ADMINS: z
+    .string()
+    .default("")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((email) => email.trim().toLowerCase())
+        .filter(Boolean),
+    ),
   NODE_ENV: z.string().default("production"),
   // git runs from the PATH of the server.
   PATH: z.string().default("/usr/local/bin:/usr/bin:/bin"),

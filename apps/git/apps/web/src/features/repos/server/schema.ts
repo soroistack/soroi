@@ -16,6 +16,8 @@ export const namespaces = table(
       .text()
       .unique()
       .references(() => user.id, { onDelete: "cascade" }),
+    // Suite mode: the Soroi workspace (auth.workspaces.id) that owns this org namespace.
+    soroiWorkspaceId: t.text().unique(),
     createdAt: t
       .timestamp()
       .$defaultFn(() => new Date())

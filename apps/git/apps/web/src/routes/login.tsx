@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 import { loginErrors, safeNextPath } from "~/features/accounts/accounts";
 import { LoginForm } from "~/features/accounts/components/LoginForm";
 import { getSignupState } from "~/features/accounts/session";
+import { accountLoginHref } from "~/features/accounts/suite-links";
 
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({
@@ -11,6 +12,10 @@ export const Route = createFileRoute("/login")({
   }),
   beforeLoad: ({ context, search }) => {
     if (context.viewer) throw redirect({ href: safeNextPath(search.next) });
+    if (context.suite)
+      throw redirect({
+        href: accountLoginHref(context.suite, safeNextPath(search.next)),
+      });
   },
   loader: () => getSignupState(),
   head: ({ match }) => ({

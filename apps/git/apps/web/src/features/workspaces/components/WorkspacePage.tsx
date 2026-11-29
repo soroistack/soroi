@@ -1,6 +1,7 @@
 import type { Tab } from "~/ui/TabBar";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { RepoList } from "~/features/repos/components/RepoList";
+import { SoroiManagedNote } from "~/features/workspaces/components/SoroiManagedNote";
 import { WorkspaceMembersSection } from "~/features/workspaces/components/WorkspaceMembersSection";
 import { WorkspaceSettingsSection } from "~/features/workspaces/components/WorkspaceSettingsSection";
 import { useTRPC } from "~/platform/trpc-client";
@@ -22,7 +23,7 @@ export function WorkspacePage({
   const { data } = useSuspenseQuery(
     trpc.workspaces.page.queryOptions({ slug, tab: wanted }),
   );
-  const { namespace, repos, tab, role, members, personal } = data;
+  const { namespace, repos, tab, role, members, personal, managed } = data;
   const isTeam = namespace.kind === "org";
   const base = `/${namespace.slug}`;
   const tabs: Tab[] = [
@@ -40,7 +41,7 @@ export function WorkspacePage({
       href: `${base}?tab=members`,
       active: tab === "members",
     });
-  if (isTeam && role === "owner")
+  if (isTeam && role === "owner" && !managed)
     tabs.push({
       label: "Settings",
       href: `${base}?tab=settings`,
@@ -90,11 +91,14 @@ export function WorkspacePage({
             <EmptyState title="No repositories you can see" icon="book" />
           ))}
         {tab === "members" && (
-          <WorkspaceMembersSection
-            slug={namespace.slug}
-            members={members}
-            canManage={role === "owner"}
-          />
+          <>
+            <WorkspaceMembersSection
+              slug={namespace.slug}
+              members={members}
+              canManage={role === "owner" && !managed}
+            />
+            {managed && <SoroiManagedNote />}
+          </>
         )}
         {tab === "settings" && (
           <WorkspaceSettingsSection

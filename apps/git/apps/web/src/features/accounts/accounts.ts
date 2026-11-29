@@ -37,6 +37,9 @@ export const messages = {
   emailTaken: "That email already has an account",
   wrongLogin: "Wrong username or password",
   signupClosed: "Sign up is closed",
+  suiteAccounts: "Soroi Account makes accounts on this server",
+  suitePassword:
+    "Git over HTTPS takes an access token here, not a password. Make one in Settings, Access tokens.",
 };
 
 export const signupInput = z.object({

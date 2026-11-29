@@ -8,7 +8,7 @@ import {
 import { user } from "~/features/accounts/server/auth-schema";
 import { namespaces } from "~/features/repos/server/schema";
 import { db } from "~/platform/db";
-import { env } from "~/platform/env";
+import { env, suiteMode } from "~/platform/env";
 import { outboundFetch } from "~/platform/outbound-fetch";
 
 // Logins with OpenID Connect through better-auth's generic OAuth plugin. Provider IDs match the Go
@@ -25,8 +25,10 @@ export interface LoginProvider {
   ownSignups: boolean;
 }
 
+// Suite mode has no own logins: Soroi Account signs people in.
 function configured(): LoginProvider[] {
   const out: LoginProvider[] = [];
+  if (suiteMode) return out;
   if (env.PLAINGIT_GOOGLE_CLIENT_ID)
     out.push({
       id: "google",

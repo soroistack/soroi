@@ -8,3 +8,6 @@ export const getEnv = createIsomorphicFn()
   .server(() => parseServerEnv(process.env));
 
 export const env = getEnv();
+
+// Hidden suite mode (see env-schema.ts). Server only: the browser reads it from the shell loader.
+export const suiteMode = env.SOROI_AUTH_DATABASE_URL !== "";

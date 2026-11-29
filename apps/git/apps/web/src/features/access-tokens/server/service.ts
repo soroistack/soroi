@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { TOKEN_PREFIX } from "~/features/access-tokens/access-tokens";
 import { accessTokens } from "~/features/access-tokens/server/schema";
-import { userById } from "~/features/accounts/server/service";
+import { credentialUser } from "~/features/accounts/server/service";
 import { db } from "~/platform/db";
 import { hashSecret, newSecret } from "~/platform/secret-token";
 
@@ -54,5 +54,5 @@ export async function userByToken(token: string) {
     .update(accessTokens)
     .set({ lastUsedAt: new Date() })
     .where(eq(accessTokens.id, row.id));
-  return userById(row.userId);
+  return credentialUser(row.userId);
 }

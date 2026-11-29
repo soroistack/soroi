@@ -2,6 +2,17 @@
 
 Recommended: a hidden **suite mode**. Self-hosting keeps PlainGit's own login unchanged.
 
+## Status (2026-11-28)
+Option A is built in `apps/git` (uncommitted, branch `suite-first-pass`). Steps 1–7 are done; step 8 (cloud deploy) is not. `apps/git/AGENTS.md` describes the env, the rules and the local setup.
+
+Decided:
+- No personal namespaces in the cloud. Every repo belongs to a Soroi workspace; the switcher shows only Soroi workspaces, and new repos without a namespace go to the first one.
+- Memberships come from raw SQL on `auth.members` / `auth.workspaces` / `auth.users` (read only). `@soroi/auth` is unchanged.
+- The sync copies all members of the person's workspaces, not only the person, so member lists are complete. Tokens and SSH keys sync on every call; page loads every 30 s.
+- Soroi admins and owners are Git owners. `SOROI_GIT_ADMINS` (e-mails) gives instance admin.
+
+Still open: hosted PlainGit data migration (no hosted data is touched yet), and moving the membership SQL into `@soroi/auth`.
+
 ## How it works
 - Suite mode turns on when `SOROI_AUTH_DATABASE_URL` is set. `SOROI_*` variables pass through gitd untouched, so Rust needs no change and `--help` does not show them.
 - Sessions come from `@soroi/auth` (read-only, cookie `soroi`, like `apps/errors/src/platform/auth.ts`).

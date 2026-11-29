@@ -7,9 +7,13 @@ import {
 } from "~/features/accounts/accounts";
 import { auth } from "~/features/accounts/server/auth";
 import { account, user } from "~/features/accounts/server/auth-schema";
+import {
+  soroiSessionUserId,
+  syncSoroiUser,
+} from "~/features/accounts/server/soroi";
 import { namespaces } from "~/features/repos/server/schema";
 import { db } from "~/platform/db";
-import { env } from "~/platform/env";
+import { env, suiteMode } from "~/platform/env";
 
 type Result<T> =
   | { ok: true; value: T }
@@ -40,11 +44,14 @@ export async function countUsers() {
 
 // The first person can always sign up. Later people only with --open-signup.
 export async function signupAllowed() {
+  if (suiteMode) return false;
   return env.PLAINGIT_OPEN_SIGNUP || (await countUsers()) === 0;
 }
 
 // Makes the account and its namespace. The first account becomes the instance admin (see auth.ts).
 export async function createUser(input: SignupInput): Promise<Result<Viewer>> {
+  if (suiteMode)
+    return { ok: false, status: 403, message: messages.suiteAccounts };
   const { username, email, password } = input;
   if (!validUsername(username))
     return { ok: false, status: 400, message: messages.badUsername };
@@ -143,9 +150,22 @@ export async function checkPassword(login: string, password: string) {
 }
 
 export async function viewerFromHeaders(headers: Headers) {
+  if (suiteMode) {
+    const id = await soroiSessionUserId(headers);
+    if (!id) return null;
+    await syncSoroiUser(id, 30_000);
+    return userById(id);
+  }
   const session = await auth.api.getSession({ headers });
   if (!session) return null;
   return userById(session.user.id);
+}
+
+// The owner of an access token or SSH key. Suite mode first copies their workspaces from Soroi
+// again, and refuses a person whose Soroi account is gone.
+export async function credentialUser(userId: string) {
+  if (suiteMode && !(await syncSoroiUser(userId, 0))) return null;
+  return userById(userId);
 }
 
 export async function setTheme(userId: string, theme: Theme) {

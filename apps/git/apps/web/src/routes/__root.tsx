@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
 import type { Viewer } from "~/features/accounts/accounts";
+import type { SuiteLinks } from "~/features/accounts/suite-links";
 import type { Workspace } from "~/features/workspaces/workspaces";
 import type { AppRouter } from "~/platform/root-router";
 import {
@@ -32,6 +33,7 @@ export const Route = createRootRouteWithContext<{
   workspaces: Workspace[];
   instanceName: string;
   baseUrl: string;
+  suite: SuiteLinks | null;
 }>()({
   beforeLoad: () => getShell(),
   // "2 min ago" labels render from this time on the server and in hydration.

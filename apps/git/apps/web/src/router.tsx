@@ -27,6 +27,7 @@ export function getRouter() {
       workspaces: [],
       instanceName: "Soroi Git",
       baseUrl: "",
+      suite: null,
     },
     defaultPreload: "intent",
     defaultNotFoundComponent: NotFound,
