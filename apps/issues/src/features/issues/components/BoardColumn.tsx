@@ -1,7 +1,6 @@
 import type { DragEvent } from "react";
 import type { Card, Lookups, State } from "~/features/issues/use-board-data";
 import { useState } from "react";
-import { startDragGhost } from "~/features/issues/components/drag-ghost";
 import { IssueCard } from "~/features/issues/components/IssueCard";
 import { StateIcon } from "~/features/issues/components/StateIcon";
 import { Icon } from "~/ui/Icon";
@@ -103,7 +102,6 @@ export function BoardColumn({
                 onDragStart={(e) => {
                   e.dataTransfer.effectAllowed = "move";
                   e.dataTransfer.setData("text/plain", card.identifier);
-                  startDragGhost(e);
                   onDragStart(card);
                 }}
                 onDragEnd={() => {
