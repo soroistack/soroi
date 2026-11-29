@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { cn } from "~/ui/class-names";
+import { cn } from "@soroi/ui";
 
 // A page of paper with a folded corner, like the logo. The outer div carries the shadow,
 // because the clip-path that cuts the corner would also cut a shadow on the sheet itself.

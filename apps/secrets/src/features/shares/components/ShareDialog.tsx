@@ -1,15 +1,12 @@
 import { useState } from "react";
+import { Button, Modal, cn, inputClasses } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   SHARE_HOUR_LABELS,
   SHARE_HOURS,
 } from "~/features/shares/share-options";
 import { useTRPC } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
-import { cn } from "~/ui/class-names";
 import { CodeBlock } from "~/ui/CodeBlock";
-import { inputClasses } from "~/ui/input-classes";
-import { Modal } from "~/ui/Modal";
 
 const VIEWS = [1, 3, 5] as const;
 

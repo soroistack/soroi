@@ -1,12 +1,11 @@
 import type { SharedSecret } from "~/features/shares/share-options";
 import { useState } from "react";
+import { Button, cn } from "@soroi/ui";
 import { useLoaderData, useParams } from "@tanstack/react-router";
 import { KINDS } from "~/features/secrets/secret-kinds";
 import { openShare } from "~/features/shares/open-share";
 import { Logo } from "~/features/shell/components/Logo";
 import { trpcClient } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
-import { cn } from "~/ui/class-names";
 import { CopyButton } from "~/ui/CopyButton";
 import { formatTime } from "~/ui/format-time";
 

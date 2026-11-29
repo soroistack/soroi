@@ -47,6 +47,7 @@
     "@sentry/react": "^11.9.0",
     "@soroi/auth": "link:../../packages/auth/packages/auth",
     "@soroi/suite": "link:../../packages/suite",
+    "@soroi/ui": "link:../../packages/ui",
     "@stripe/react-stripe-js": "^7.0.1",
     "@stripe/stripe-js": "^10.2.0",
     "@tanstack/react-form": "^1.33.5",

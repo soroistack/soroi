@@ -1,10 +1,7 @@
+import { Avatar, ConfirmButton, cn, inputClasses } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
-import { Avatar } from "~/ui/Avatar";
-import { cn } from "~/ui/class-names";
-import { ConfirmButton } from "~/ui/ConfirmButton";
-import { inputClasses } from "~/ui/input-classes";
 import { personName } from "~/ui/person-name";
 
 export function AccessRow({

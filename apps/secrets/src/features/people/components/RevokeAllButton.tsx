@@ -1,9 +1,9 @@
+import { ConfirmButton } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
-import { ConfirmButton } from "~/ui/ConfirmButton";
 
 // One click (plus a confirm): ends every grant and removes the person from the workspace.
 export function RevokeAllButton({

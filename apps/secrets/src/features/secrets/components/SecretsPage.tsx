@@ -1,8 +1,8 @@
+import { buttonVariants } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { SecretList } from "~/features/secrets/components/SecretList";
 import { useTRPC } from "~/platform/trpc-client";
-import { buttonVariants } from "~/ui/button-variants";
 
 export function SecretsPage() {
   const trpc = useTRPC();

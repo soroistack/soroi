@@ -1,5 +1,5 @@
+import { buttonVariants } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
-import { buttonVariants } from "~/ui/button-variants";
 
 export function NotFound() {
   return (

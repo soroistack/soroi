@@ -1,17 +1,7 @@
 # @soroi/suite
 
-Shared pieces of the Soroi suite: the app list, the logo family and the ⌘K app switcher.
+Data shared by the Soroi apps: the app list, URLs, the logo family and the workspace type. The switchers and the header live in `@soroi/ui`.
 
-Apps link it with `"@soroi/suite": "link:../../packages/suite"` and add to their Vite config:
-
-```ts
-resolve: { dedupe: ["react", "react-dom"] }
-```
-
-and to their `styles.css`, so Tailwind sees the classes:
-
-```css
-@source "../../../packages/suite/src";
-```
+Apps link it with `"@soroi/suite": "link:../../packages/suite"`. It has no React code. Plain Node scripts import `@soroi/suite/urls`, which also skips the logo files.
 
 The logos in `src/logos` are the source. `pnpm sync:logos` copies each one to its app as `public/favicon.svg`.

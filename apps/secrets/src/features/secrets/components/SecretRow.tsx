@@ -1,6 +1,7 @@
 import type { SecretFormValues } from "~/features/secrets/components/SecretForm";
 import type { SecretKind } from "~/features/secrets/secret-kinds";
 import { useRef, useState } from "react";
+import { ConfirmButton, cn } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Copy,
@@ -17,8 +18,6 @@ import { SecretForm } from "~/features/secrets/components/SecretForm";
 import { KINDS, primaryField } from "~/features/secrets/secret-kinds";
 import { ShareDialog } from "~/features/shares/components/ShareDialog";
 import { trpcClient, useTRPC } from "~/platform/trpc-client";
-import { cn } from "~/ui/class-names";
-import { ConfirmButton } from "~/ui/ConfirmButton";
 import { copyLater } from "~/ui/copy-later";
 import { CopyButton } from "~/ui/CopyButton";
 import { downloadText } from "~/ui/download-text";

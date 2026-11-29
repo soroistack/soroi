@@ -1,10 +1,10 @@
+import { Button } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { putInList } from "~/features/pages/page-cache";
 import { useTRPC } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
 
 export function NewPageButton({
   className,

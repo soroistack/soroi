@@ -1,11 +1,9 @@
+import { Avatar, cn, inputClasses } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
-import { Avatar } from "~/ui/Avatar";
 import { Badge } from "~/ui/Badge";
-import { cn } from "~/ui/class-names";
-import { inputClasses } from "~/ui/input-classes";
 import { personName } from "~/ui/person-name";
 
 export function MemberRow({

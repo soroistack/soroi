@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { Button } from "@soroi/ui";
 import { Globe, Share } from "lucide-react";
 import { ShareDialog } from "~/features/shares/components/ShareDialog";
-import { Button } from "~/ui/Button";
 
 export function ShareButton({
   pageId,

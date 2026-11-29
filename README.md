@@ -21,7 +21,8 @@ Dev tools behind one login: one account, one set of workspaces, and ⌘K to swit
 | Folder | Package |
 | --- | --- |
 | `packages/auth` | `@kaaarel/auth`, login and sign-up for all apps |
-| `packages/suite` | `@soroi/suite`, the app list, URLs, logos, app and workspace switchers |
+| `packages/suite` | `@soroi/suite`, the app list, URLs and logos |
+| `packages/ui` | `@soroi/ui`, the shared theme, primitives and app header |
 
 Each app keeps its own `package.json`, lockfile and README for now. Run commands inside the app folder, for example `cd apps/deploy && pnpm dev`. The old names still appear inside the apps until the rebrand.
 

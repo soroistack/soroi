@@ -1,4 +1,4 @@
-import { cn } from "~/ui/class-names";
+import { cn } from "@soroi/ui";
 
 // A page with a folded corner. The dot at the end of the last line is a link to another page.
 export function Logo({ className }: { className?: string }) {

@@ -1,7 +1,7 @@
 import type { LinkCandidate } from "~/features/pages/link-candidates";
+import { cn } from "@soroi/ui";
 import { FileText, Plus } from "lucide-react";
 import { pageTitle } from "~/features/pages/page-cache";
-import { cn } from "~/ui/class-names";
 
 export function LinkMenu({
   items,

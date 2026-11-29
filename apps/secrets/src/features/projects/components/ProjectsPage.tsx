@@ -1,9 +1,9 @@
+import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { FolderLock } from "lucide-react";
 import { NewProjectForm } from "~/features/projects/components/NewProjectForm";
 import { ProjectCard } from "~/features/projects/components/ProjectCard";
 import { useTRPC } from "~/platform/trpc-client";
-import { PageHeader } from "~/ui/PageHeader";
 
 export function ProjectsPage() {
   const trpc = useTRPC();

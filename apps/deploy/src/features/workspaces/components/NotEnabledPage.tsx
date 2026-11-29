@@ -1,5 +1,5 @@
 import type { SuiteWorkspace } from "@soroi/suite";
-import { WorkspaceSwitcher } from "@soroi/suite";
+import { WorkspaceSwitcher } from "@soroi/ui";
 import { openWorkspace } from "~/features/accounts/session-guards";
 import { ShellMessage } from "~/features/shell/components/ShellMessage";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";

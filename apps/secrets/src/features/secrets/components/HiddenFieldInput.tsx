@@ -1,9 +1,8 @@
 import type { HiddenField } from "~/features/secrets/secret-kinds";
 import { useState } from "react";
+import { cn, inputClasses } from "@soroi/ui";
 import { Eye, EyeOff, Wand2 } from "lucide-react";
 import { generatePassword } from "~/features/secrets/components/generate-password";
-import { cn } from "~/ui/class-names";
-import { inputClasses } from "~/ui/input-classes";
 
 export function HiddenFieldInput({
   field,

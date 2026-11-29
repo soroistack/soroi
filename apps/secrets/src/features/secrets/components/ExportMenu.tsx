@@ -1,8 +1,8 @@
+import { buttonVariants } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
 import { ChevronDown, Download } from "lucide-react";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
-import { buttonVariants } from "~/ui/button-variants";
 import { downloadText } from "~/ui/download-text";
 
 const FORMATS = [

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { Viewer } from "~/features/accounts/accounts";
 import type { AppRouter } from "~/platform/root-router";
 /// <reference types="vite/client" />
-import { SuiteSwitcher } from "@soroi/suite";
+import { SuiteSwitcher } from "@soroi/ui";
 import {
   createRootRouteWithContext,
   HeadContent,

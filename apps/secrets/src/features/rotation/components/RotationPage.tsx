@@ -1,7 +1,7 @@
+import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { RotationList } from "~/features/access/components/RotationList";
 import { useTRPC } from "~/platform/trpc-client";
-import { PageHeader } from "~/ui/PageHeader";
 
 export function RotationPage() {
   const trpc = useTRPC();

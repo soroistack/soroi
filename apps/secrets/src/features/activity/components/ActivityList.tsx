@@ -1,6 +1,6 @@
 import type { ActivityEntry } from "~/features/activity/activity-types";
+import { Avatar } from "@soroi/ui";
 import { describeActivity } from "~/features/activity/describe-activity";
-import { Avatar } from "~/ui/Avatar";
 import { formatRelative } from "~/ui/format-relative";
 import { formatTime } from "~/ui/format-time";
 import { personName } from "~/ui/person-name";

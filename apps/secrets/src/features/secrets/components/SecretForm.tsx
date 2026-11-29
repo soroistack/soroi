@@ -1,14 +1,11 @@
 import type { SecretKind } from "~/features/secrets/secret-kinds";
 import { useState } from "react";
+import { Button, Modal, TextField, cn } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { HiddenFieldInput } from "~/features/secrets/components/HiddenFieldInput";
 import { KINDS, SECRET_KINDS } from "~/features/secrets/secret-kinds";
 import { useTRPC } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
-import { cn } from "~/ui/class-names";
-import { Modal } from "~/ui/Modal";
-import { TextField } from "~/ui/TextField";
 
 export type SecretFormValues = {
   id: string;

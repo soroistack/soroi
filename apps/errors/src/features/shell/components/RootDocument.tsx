@@ -1,4 +1,4 @@
-import { SuiteSwitcher } from "@soroi/suite";
+import { SuiteSwitcher } from "@soroi/ui";
 import { HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { Toaster } from "~/ui/Toaster";

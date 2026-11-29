@@ -1,3 +1,4 @@
+import { Button, PageHeader } from "@soroi/ui";
 import {
   useMutation,
   useQueryClient,
@@ -7,9 +8,7 @@ import { toast } from "sonner";
 import { InviteForm } from "~/features/people/components/InviteForm";
 import { MemberRow } from "~/features/people/components/MemberRow";
 import { useTRPC } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
 import { formatTime } from "~/ui/format-time";
-import { PageHeader } from "~/ui/PageHeader";
 
 export function PeoplePage() {
   const trpc = useTRPC();

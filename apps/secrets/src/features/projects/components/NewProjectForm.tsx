@@ -1,10 +1,8 @@
+import { Button, cn, inputClasses } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useTRPC } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
-import { cn } from "~/ui/class-names";
-import { inputClasses } from "~/ui/input-classes";
 
 export function NewProjectForm() {
   const trpc = useTRPC();

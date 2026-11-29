@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../../../packages/suite/src";
+@source "../../../packages/ui/src";
 @import "@fontsource-variable/unbounded";
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
@@ -39,6 +40,28 @@
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-expo: cubic-bezier(0.7, 0, 0.84, 0);
+
+  /* Tokens that the shared @soroi/ui header and menus use. Accent is Deploy's ion. */
+  --color-accent: var(--color-ion);
+  --color-accent-ink: var(--color-ion-ink);
+  --color-scrim: oklch(0.08 0.03 262 / 0.6);
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --shadow-menu:
+    0 16px 48px -12px oklch(0.05 0.03 262 / 0.7),
+    inset 0 1px 0 oklch(1 0 0 / 0.05);
+  --shadow-kbd: inset 0 -1px 0 var(--color-line-strong);
+  --shadow-button: inset 0 1px 0 oklch(1 0 0 / 0.3);
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
 }
 
 .light {
@@ -57,6 +80,7 @@
   --color-flare: oklch(0.64 0.15 60);
   --color-plasma: oklch(0.56 0.2 345);
   --color-danger: oklch(0.55 0.2 27);
+  --color-scrim: oklch(0.2 0.03 262 / 0.35);
 }
 
 @property --reticle-tick {

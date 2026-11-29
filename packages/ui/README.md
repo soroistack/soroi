@@ -1,0 +1,70 @@
+# @soroi/ui
+
+The shared look of the Soroi apps: theme tokens, small primitives and the app shell.
+
+- `theme.css`: colors, fonts, radius, shadows and base styles. Apps set only their own `--accent` and `--accent-ink`.
+- Primitives: `Button`, `buttonVariants`, `ConfirmButton`, `Modal`, `Kbd`, `Avatar`, `Toaster`, `TextField`, `inputClasses`, `PageHeader`, `cn`.
+- Shell: `AppHeader` (app switcher, app name, workspace, pages, person), `NavLink`, `NavTab`, `UserMenu`, `WorkspaceSwitcher`, `SuiteSwitcher`, `SuiteButton`.
+
+App-specific UI stays in the app. Move a component here only when two apps need the same thing.
+
+## Use it in an app
+
+`package.json`:
+
+```json
+"@soroi/ui": "link:../../packages/ui"
+```
+
+`vite.config.ts`, so the app and the package share one React and one router:
+
+```ts
+resolve: { dedupe: ["react", "react-dom", "@tanstack/react-router"] }
+```
+
+Add `"lucide-react"` and `"sonner"` to that list when the app depends on them too.
+
+`tsconfig.json`, so both sides use the app's React types:
+
+```json
+"paths": {
+  "~/*": ["./src/*"],
+  "react": ["./node_modules/@types/react"],
+  "react/*": ["./node_modules/@types/react/*"],
+  "react-dom": ["./node_modules/@types/react-dom"],
+  "react-dom/*": ["./node_modules/@types/react-dom/*"]
+}
+```
+
+`styles.css`:
+
+```css
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --accent: oklch(0.5 0.11 155);
+  --accent-ink: oklch(0.98 0.01 155);
+}
+```
+
+Apps that still define the whole theme themselves add `@source "../../../packages/ui/src";` instead of the theme import.
+
+The header:
+
+```tsx
+<AppHeader
+  app="notes"
+  domain={SOROI_DOMAIN}
+  workspaces={{ workspaces, currentId, onSwitch: openWorkspace, reloadTo: "/" }}
+  nav={<NavLink to="/" exact>Pages</NavLink>}
+  actions={<CommandPalette />}
+  user={session.user}
+  onSignOut={signOut}
+/>
+```
+
+Mount `<SuiteSwitcher current="notes" domain={SOROI_DOMAIN} />` once, unless the app has its own ⌘K palette. Then that palette opens on `onOpenSuiteSwitcher` and lists the apps itself.

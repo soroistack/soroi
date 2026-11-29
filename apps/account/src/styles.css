@@ -4,6 +4,7 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 @source "../../../packages/suite/src";
+@source "../../../packages/ui/src";
 
 /* Token names and values follow the other Soroi apps. The account app has no color of its own:
    its accent is ink, so the app logos stay the only color on the apps page. */

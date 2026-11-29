@@ -1,4 +1,4 @@
-import { cn } from "~/ui/class-names";
+import { cn } from "@soroi/ui";
 
 // A kura: a storehouse with a heavy roof and one locked door.
 export function Logo({ className }: { className?: string }) {

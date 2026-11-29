@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { KeyRound, Plus } from "lucide-react";
 import { ExportMenu } from "~/features/secrets/components/ExportMenu";
@@ -6,7 +7,6 @@ import { SecretForm } from "~/features/secrets/components/SecretForm";
 import { SecretRow } from "~/features/secrets/components/SecretRow";
 import { SharesList } from "~/features/shares/components/SharesList";
 import { useTRPC } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
 
 export function SecretList({ projectId }: { projectId: string }) {
   const trpc = useTRPC();

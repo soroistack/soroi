@@ -1,5 +1,5 @@
 import type { SaveState } from "~/features/pages/components/use-autosave";
-import { cn } from "~/ui/class-names";
+import { cn } from "@soroi/ui";
 import { formatRelative } from "~/ui/format-relative";
 
 export function SaveStatus({

@@ -1,10 +1,10 @@
 import type { Editor } from "@tiptap/react";
 import { useRef } from "react";
+import { Button } from "@soroi/ui";
 import { ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { IMAGE_TYPES } from "~/features/files/file-limits";
 import { uploadImage } from "~/features/files/upload-image";
-import { Button } from "~/ui/Button";
 
 export function ImageButton({ editor }: { editor: Editor | null }) {
   const input = useRef<HTMLInputElement>(null);

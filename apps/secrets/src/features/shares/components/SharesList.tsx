@@ -1,3 +1,4 @@
+import { Button } from "@soroi/ui";
 import {
   useMutation,
   useQueryClient,
@@ -5,7 +6,6 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
 import { formatTime } from "~/ui/format-time";
 
 export function SharesList({ projectId }: { projectId: string }) {

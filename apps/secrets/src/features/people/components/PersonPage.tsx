@@ -1,3 +1,4 @@
+import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { RotationList } from "~/features/access/components/RotationList";
@@ -6,7 +7,6 @@ import { RevokeAllButton } from "~/features/people/components/RevokeAllButton";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { formatTime } from "~/ui/format-time";
-import { PageHeader } from "~/ui/PageHeader";
 import { personName } from "~/ui/person-name";
 
 export function PersonPage() {

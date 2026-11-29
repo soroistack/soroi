@@ -1,7 +1,7 @@
+import { Avatar } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useParams } from "@tanstack/react-router";
 import { useTRPC } from "~/platform/trpc-client";
-import { Avatar } from "~/ui/Avatar";
 import { personName } from "~/ui/person-name";
 
 const TAB =

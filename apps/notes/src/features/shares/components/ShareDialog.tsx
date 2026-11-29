@@ -1,10 +1,8 @@
+import { Button, Modal, inputClasses } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
-import { Button } from "~/ui/Button";
-import { inputClasses } from "~/ui/input-classes";
-import { Modal } from "~/ui/Modal";
 
 export function ShareDialog({
   pageId,

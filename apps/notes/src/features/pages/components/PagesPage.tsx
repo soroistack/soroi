@@ -1,3 +1,4 @@
+import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Globe } from "lucide-react";
@@ -5,7 +6,6 @@ import { NewPageButton } from "~/features/pages/components/NewPageButton";
 import { pageTitle } from "~/features/pages/page-cache";
 import { useTRPC } from "~/platform/trpc-client";
 import { formatRelative } from "~/ui/format-relative";
-import { PageHeader } from "~/ui/PageHeader";
 
 export function PagesPage() {
   const trpc = useTRPC();

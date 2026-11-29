@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
+import { onOpenSuiteSwitcher } from "@soroi/ui";
+import { Kbd, Modal, cn } from "@soroi/ui";
 import {
   keepPreviousData,
   useMutation,
@@ -12,9 +14,6 @@ import { toast } from "sonner";
 import { pageTitle, putInList } from "~/features/pages/page-cache";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
-import { cn } from "~/ui/class-names";
-import { Kbd } from "~/ui/Kbd";
-import { Modal } from "~/ui/Modal";
 
 type Row =
   | { kind: "page"; id: string; title: string; snippet: string | null }
@@ -69,7 +68,12 @@ export function CommandPalette() {
       }
     }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // The suite button in the header opens this palette, which lists the apps too.
+    const stop = onOpenSuiteSwitcher(() => setOpen(true));
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      stop();
+    };
   }, []);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);

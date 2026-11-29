@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
+import { onOpenSuiteSwitcher } from "@soroi/ui";
+import { Kbd, Modal, cn } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CornerDownLeft, Search } from "lucide-react";
@@ -8,10 +10,7 @@ import { KindIcon } from "~/features/secrets/components/KindIcon";
 import { primaryField } from "~/features/secrets/secret-kinds";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { trpcClient, useTRPC } from "~/platform/trpc-client";
-import { cn } from "~/ui/class-names";
 import { copyLater } from "~/ui/copy-later";
-import { Kbd } from "~/ui/Kbd";
-import { Modal } from "~/ui/Modal";
 
 // ⌘K: find a secret in any project you can open. Enter copies its value, Shift+Enter opens it.
 // The other Soroi apps follow the secrets, so ⌘K also switches apps.
@@ -40,7 +39,12 @@ export function CommandPalette() {
       }
     }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // The suite button in the header opens this palette, which lists the apps too.
+    const stop = onOpenSuiteSwitcher(() => setOpen(true));
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      stop();
+    };
   }, []);
 
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);

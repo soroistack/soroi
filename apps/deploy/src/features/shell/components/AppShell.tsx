@@ -22,19 +22,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (bare || !signedIn) return <RouteTransition>{children}</RouteTransition>;
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
         className="rounded-control bg-ion text-ion-ink fixed top-2 left-2 z-[60] -translate-y-16 px-3 py-2 text-sm transition-transform focus:translate-y-0"
       >
         Skip to content
       </a>
-      <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
+      <TopBar />
+      <div className="flex min-w-0 flex-1">
+        <Sidebar />
         <div
           id="main"
-          className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0"
+          className="flex min-w-0 flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0"
         >
           <RouteTransition>{children}</RouteTransition>
         </div>

@@ -1,41 +1,29 @@
-import { SuiteButton, WorkspaceSwitcher } from "@soroi/suite";
+import { AppHeader } from "@soroi/ui";
 import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
-import { openWorkspace } from "~/features/accounts/session-guards";
-import { AccountMenu } from "~/features/shell/components/AccountMenu";
-import { Logo } from "~/features/shell/components/Logo";
+import { openWorkspace, signOut } from "~/features/accounts/session-guards";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
   const { user, workspaces } = useRouteContext({ from: "/_app" });
   return (
     <div className="flex h-dvh flex-col">
-      <header className="border-line bg-canvas/80 z-40 shrink-0 border-b backdrop-blur-xl">
-        <div className="flex h-14 items-center gap-3 px-4 sm:px-8">
-          <SuiteButton />
-          <Link
-            to="/"
-            className="rounded-control flex shrink-0 items-center gap-2.5"
-          >
-            <Logo />
-            <span className="font-display text-base font-medium tracking-tight">
-              Soroi Design
-            </span>
+      <AppHeader
+        app="design"
+        domain={SOROI_DOMAIN}
+        workspaces={{
+          workspaces,
+          currentId: user.workspaceId,
+          onSwitch: openWorkspace,
+          reloadTo: "/",
+        }}
+        actions={
+          <Link to="/connect" className="text-fg-muted hover:text-fg text-sm">
+            Connect AI
           </Link>
-          <WorkspaceSwitcher
-            workspaces={workspaces}
-            currentId={user.workspaceId}
-            domain={SOROI_DOMAIN}
-            onSwitch={openWorkspace}
-            reloadTo="/"
-          />
-          <div className="ml-auto flex items-center gap-4">
-            <Link to="/connect" className="text-fg-muted hover:text-fg text-sm">
-              Connect AI
-            </Link>
-            <AccountMenu name={user.name} email={user.email} />
-          </div>
-        </div>
-      </header>
+        }
+        user={user}
+        onSignOut={signOut}
+      />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Outlet />
       </div>

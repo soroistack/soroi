@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
+import { cn } from "@soroi/ui";
 import { Check, Copy } from "lucide-react";
-import { cn } from "~/ui/class-names";
 
 export function CopyButton({
   value,

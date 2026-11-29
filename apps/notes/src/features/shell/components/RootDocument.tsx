@@ -1,5 +1,5 @@
+import { Toaster } from "@soroi/ui";
 import { HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { Toaster } from "~/ui/Toaster";
 
 export function RootDocument() {
   return (

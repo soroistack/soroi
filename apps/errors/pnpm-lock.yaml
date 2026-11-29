@@ -30,6 +30,9 @@ importers:
       '@soroi/suite':
         specifier: link:../../packages/suite
         version: link:../../packages/suite
+      '@soroi/ui':
+        specifier: link:../../packages/ui
+        version: link:../../packages/ui
       '@tanstack/react-query':
         specifier: ^5.105.0
         version: 5.105.0(@types/react@19.3.0)(react@19.3.1)

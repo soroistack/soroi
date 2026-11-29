@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../../../packages/suite/src";
+@source "../../../packages/ui/src";
 @import "@fontsource-variable/unbounded";
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
@@ -139,6 +140,11 @@
   --color-rise: var(--rise);
   --color-fall: var(--fall);
   --color-danger: var(--danger);
+
+  /* Tokens that the shared @soroi/ui header and menus use. */
+  --color-scrim: oklch(0.12 0.03 285 / 0.45);
+  --color-plasma: oklch(0.6 0.2 345);
+  --shadow-kbd: inset 0 -1px 0 var(--line-strong);
 }
 
 @theme {

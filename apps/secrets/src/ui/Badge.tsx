@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { cn } from "~/ui/class-names";
+import { cn } from "@soroi/ui";
 
 const TONES = {
   neutral: "border-line-strong bg-raised/60 text-fg-muted",

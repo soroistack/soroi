@@ -1,7 +1,7 @@
+import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ActivityList } from "~/features/activity/components/ActivityList";
 import { useTRPC } from "~/platform/trpc-client";
-import { PageHeader } from "~/ui/PageHeader";
 
 export function ActivityPage() {
   const trpc = useTRPC();

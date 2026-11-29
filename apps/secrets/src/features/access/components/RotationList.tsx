@@ -1,4 +1,5 @@
 import type { RotationRow } from "~/features/access/rotation-types";
+import { Button } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
@@ -6,7 +7,6 @@ import { toast } from "sonner";
 import { KindIcon } from "~/features/secrets/components/KindIcon";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
-import { Button } from "~/ui/Button";
 import { formatRelative } from "~/ui/format-relative";
 import { formatTime } from "~/ui/format-time";
 import { personName } from "~/ui/person-name";

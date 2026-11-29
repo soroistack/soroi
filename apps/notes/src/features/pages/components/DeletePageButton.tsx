@@ -1,10 +1,10 @@
+import { ConfirmButton } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { dropFromList } from "~/features/pages/page-cache";
 import { useTRPC } from "~/platform/trpc-client";
-import { ConfirmButton } from "~/ui/ConfirmButton";
 
 export function DeletePageButton({ pageId }: { pageId: string }) {
   const trpc = useTRPC();
