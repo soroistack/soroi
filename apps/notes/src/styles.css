@@ -1,0 +1,375 @@
+@import "tailwindcss";
+@source "../../../packages/suite/src";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Token names and values follow the other Soroi apps. The lead color of Notes is accent: a quiet moss green. */
+:root {
+  --canvas: oklch(0.975 0.008 240);
+  --surface: oklch(1 0 0);
+  --raised: oklch(0.95 0.011 245);
+  --line: oklch(0.35 0.04 260 / 0.12);
+  --line-strong: oklch(0.35 0.04 260 / 0.24);
+  --fg: oklch(0.22 0.035 262);
+  --fg-muted: oklch(0.45 0.03 258);
+  --fg-subtle: oklch(0.6 0.025 255);
+  --accent: oklch(0.5 0.11 155);
+  --accent-ink: oklch(0.98 0.01 155);
+  --plasma: oklch(0.54 0.2 345);
+  --danger: oklch(0.55 0.2 27);
+  --add: oklch(0.5 0.13 150);
+  --add-bg: oklch(0.7 0.15 150 / 0.14);
+  --del: oklch(0.53 0.19 27);
+  --del-bg: oklch(0.68 0.19 25 / 0.12);
+  --grid-line: oklch(0.35 0.04 260 / 0.07);
+  --menu-shadow: oklch(0.3 0.04 262 / 0.18);
+  --scrim: oklch(0.2 0.03 262 / 0.35);
+  --tile: oklch(0.22 0.035 262);
+  --sheet-shadow: oklch(0.3 0.04 262 / 0.12);
+  --tile-ink: oklch(0.92 0.02 240);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: oklch(0.14 0.03 262);
+    --surface: oklch(0.18 0.032 262);
+    --raised: oklch(0.235 0.035 262);
+    --line: oklch(0.82 0.04 240 / 0.11);
+    --line-strong: oklch(0.82 0.04 240 / 0.22);
+    --fg: oklch(0.95 0.012 235);
+    --fg-muted: oklch(0.74 0.03 245);
+    --fg-subtle: oklch(0.56 0.03 250);
+    --accent: oklch(0.8 0.11 155);
+    --accent-ink: oklch(0.2 0.05 160);
+    --plasma: oklch(0.72 0.21 345);
+    --danger: oklch(0.68 0.21 25);
+    --add: oklch(0.82 0.15 150);
+    --add-bg: oklch(0.75 0.16 150 / 0.12);
+    --del: oklch(0.74 0.17 25);
+    --del-bg: oklch(0.68 0.2 25 / 0.14);
+    --grid-line: oklch(0.82 0.04 240 / 0.05);
+    --menu-shadow: oklch(0.05 0.03 262 / 0.7);
+    --scrim: oklch(0.08 0.03 262 / 0.6);
+    --tile: oklch(0.11 0.03 262);
+    --sheet-shadow: oklch(0.02 0.02 262 / 0.55);
+    --tile-ink: oklch(0.9 0.02 240);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-display: "Unbounded Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-mono--font-feature-settings: "liga" 0, "calt" 0;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.25rem;
+  --text-title: 1.625rem;
+  --text-title--line-height: 1.2;
+
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --radius-chip: 6px;
+
+  --shadow-highlight: inset 0 1px 0 oklch(1 0 0 / 0.04);
+  --shadow-menu:
+    0 16px 48px -12px var(--menu-shadow), inset 0 1px 0 oklch(1 0 0 / 0.05);
+  --shadow-button: inset 0 1px 0 oklch(1 0 0 / 0.3);
+  --shadow-button-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.3), 0 0 24px -4px var(--accent);
+  --shadow-focus: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
+  --shadow-kbd: inset 0 -1px 0 var(--line-strong);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-plasma: var(--plasma);
+  --color-danger: var(--danger);
+  --color-add: var(--add);
+  --color-add-bg: var(--add-bg);
+  --color-del: var(--del);
+  --color-del-bg: var(--del-bg);
+  --color-scrim: var(--scrim);
+}
+
+@theme {
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Dokkr's instrument grid. It fades out below the top of the page, so lists sit on a plain canvas. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(
+      ellipse 90% 60% at 50% 0%,
+      black 30%,
+      transparent 85%
+    );
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--accent) 30%, transparent);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* The sheet: a page of paper on the grid, with the folded corner of the logo. */
+@layer components {
+  .sheet-shadow {
+    filter: drop-shadow(0 1px 0 var(--line))
+      drop-shadow(0 18px 32px var(--sheet-shadow));
+  }
+
+  .sheet {
+    --fold: 1.5rem;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--fold)) 0,
+      100% var(--fold),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  .sheet::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: calc(var(--fold) + 1px);
+    height: calc(var(--fold) + 1px);
+    border-bottom: 1px solid var(--line-strong);
+    border-left: 1px solid var(--line-strong);
+    border-bottom-left-radius: 6px;
+    background: linear-gradient(
+      225deg,
+      transparent 50%,
+      color-mix(in oklch, var(--raised) 75%, var(--line-strong)) 50%
+    );
+    box-shadow: -3px 3px 6px -3px var(--sheet-shadow);
+  }
+
+  @media (width >= 40rem) {
+    .sheet {
+      --fold: 2.25rem;
+    }
+  }
+}
+
+/* One look for the editor and the read-only view, so the swap after hydration does not move the text. */
+@layer components {
+  .doc {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    caret-color: var(--accent);
+  }
+
+  .doc > * + * {
+    margin-top: 0.8em;
+  }
+
+  .doc h1,
+  .doc h2,
+  .doc h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  .doc h1 {
+    font-size: 1.5rem;
+  }
+
+  .doc h2 {
+    font-size: 1.1875rem;
+  }
+
+  .doc h3 {
+    font-size: 1rem;
+  }
+
+  .doc > :is(h1, h2, h3):not(:first-child) {
+    margin-top: 1.75em;
+  }
+
+  .doc ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+
+  .doc ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+
+  .doc li + li {
+    margin-top: 0.25em;
+  }
+
+  .doc li::marker {
+    color: var(--accent);
+  }
+
+  .doc ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  .doc blockquote {
+    border-left: 3px solid color-mix(in oklch, var(--accent) 55%, transparent);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: color-mix(in oklch, var(--accent) 6%, transparent);
+    padding: 0.6em 1em;
+    color: var(--fg-muted);
+  }
+
+  .doc pre {
+    overflow-x: auto;
+    border-radius: var(--radius-control);
+    background: var(--tile);
+    padding: 0.9em 1.1em;
+    color: var(--tile-ink);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+
+  .doc :not(pre) > code {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-chip);
+    background: var(--raised);
+    padding: 0.05em 0.35em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  .doc a:not(.page-link) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .doc hr {
+    margin-block: 1.75em;
+    border-top: 1px dashed var(--line-strong);
+  }
+
+  .doc img {
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    box-shadow: 0 12px 28px -18px var(--sheet-shadow);
+  }
+
+  .doc img.ProseMirror-selectednode {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .doc .page-link {
+    border-bottom: 1.5px solid
+      color-mix(in oklch, var(--accent) 45%, transparent);
+    border-radius: var(--radius-chip) var(--radius-chip) 2px 2px;
+    background: color-mix(in oklch, var(--accent) 11%, transparent);
+    padding: 0.05em 0.35em;
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+    box-decoration-break: clone;
+    transition: background-color 120ms ease-out;
+  }
+
+  .doc .page-link:hover {
+    background: color-mix(in oklch, var(--accent) 20%, transparent);
+  }
+
+  .doc .page-link[data-missing] {
+    border-bottom-color: var(--line-strong);
+    background: var(--raised);
+    color: var(--fg-subtle);
+  }
+
+  .doc p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--fg-subtle);
+    pointer-events: none;
+  }
+}

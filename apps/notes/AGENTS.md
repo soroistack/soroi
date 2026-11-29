@@ -1,0 +1,29 @@
+# AGENTS.md
+
+Rules the code does not show. The stack follows the other Soroi apps: TanStack Start, tRPC, Drizzle on Postgres, oxlint/oxfmt, vitest, TipTap for the editor. Login and workspaces come from `@soroi/auth`.
+
+## Before you finish
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass. Ask before every commit.
+
+## Scope
+
+Notes is lean on purpose: pages, links between pages, images, public share links and ⌘K. Do not add issues, cycles, comments, reactions or real-time co-editing without a decision in TSC-327.
+
+## Structure
+
+- Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
+- One React component per `.tsx` file, routes included. Plain functions, no classes.
+- UI code never imports from `server/`. `features/pages/doc.ts` is shared by the editor, the server and `DocView`.
+- Page data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects.
+
+## Data rules
+
+- Tables live in the Postgres schema `notes` of the shared `soroi` database. Migrations go to `drizzle.__notes_migrations`.
+- Pages belong to the workspace. Every member reads and edits every page.
+- `page.text` and `page_link` are derived from `page.doc` on every save. Never write them apart from the doc.
+- A page link stores only the target id. Titles come from the `pages.list` cache, so renames show everywhere.
+- Images are rows in `notes.file` (bytea, 10 MB, no SVG). `/files/:id` is a plain Nitro route, because in dev Nitro hands `<img>` requests to Vite unless an explicit Nitro route matches.
+- A file is served to members of its workspace, or with `?s=<shareId>` when that shared page contains the file.
+- Turning sharing off clears `shareId`. Turning it on again makes a new one, so an old link never comes back.
+- The public view shows titles only for linked pages that are shared too.

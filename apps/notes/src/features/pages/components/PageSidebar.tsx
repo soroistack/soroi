@@ -1,0 +1,48 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { FileText, Globe } from "lucide-react";
+import { NewPageButton } from "~/features/pages/components/NewPageButton";
+import { pageTitle } from "~/features/pages/page-cache";
+import { useTRPC } from "~/platform/trpc-client";
+
+export function PageSidebar() {
+  const trpc = useTRPC();
+  const { data } = useSuspenseQuery(trpc.pages.list.queryOptions());
+  return (
+    <aside className="border-line bg-surface/50 hidden w-64 shrink-0 flex-col gap-2 overflow-y-auto border-r px-3 py-4 md:flex">
+      <div className="flex items-center justify-between pl-2.5">
+        <Link
+          to="/"
+          className="hover:text-accent flex items-baseline gap-2 text-sm font-medium"
+        >
+          Pages
+          <span className="text-fg-subtle text-caption tabular-nums">
+            {data.pages.length}
+          </span>
+        </Link>
+        <NewPageButton compact />
+      </div>
+      <nav className="flex flex-col gap-px">
+        {data.pages.map((row) => (
+          <Link
+            key={row.id}
+            to="/p/$pageId"
+            params={{ pageId: row.id }}
+            className="group rounded-control text-fg-muted hover:bg-raised/70 hover:text-fg data-[status=active]:bg-raised data-[status=active]:text-fg flex items-center gap-2 px-2.5 py-1.5 text-sm"
+          >
+            <FileText className="text-fg-subtle group-data-[status=active]:text-accent size-3.5 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">
+              {pageTitle(row.title)}
+            </span>
+            {row.shared ? (
+              <Globe
+                aria-label="Shared"
+                className="text-accent/80 size-3 shrink-0"
+              />
+            ) : null}
+          </Link>
+        ))}
+      </nav>
+    </aside>
+  );
+}

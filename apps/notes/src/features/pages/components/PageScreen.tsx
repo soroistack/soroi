@@ -1,0 +1,91 @@
+import type { DocNode } from "~/features/pages/doc";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ChevronRight } from "lucide-react";
+import { Backlinks } from "~/features/pages/components/Backlinks";
+import { DeletePageButton } from "~/features/pages/components/DeletePageButton";
+import { ImageButton } from "~/features/pages/components/ImageButton";
+import { PageBody } from "~/features/pages/components/PageBody";
+import { SaveStatus } from "~/features/pages/components/SaveStatus";
+import { useAutosave } from "~/features/pages/components/use-autosave";
+import { usePageEditor } from "~/features/pages/components/use-page-editor";
+import { pageTitle, putInList } from "~/features/pages/page-cache";
+import { ShareButton } from "~/features/shares/components/ShareButton";
+import { useTRPC } from "~/platform/trpc-client";
+import { Sheet } from "~/ui/Sheet";
+
+type PageData = {
+  page: {
+    id: string;
+    title: string;
+    doc: DocNode;
+    shareId: string | null;
+    updatedAt: Date;
+  };
+  backlinks: { id: string; title: string }[];
+  now: Date;
+};
+
+export function PageScreen({ data }: { data: PageData }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { page } = data;
+  const [title, setTitle] = useState(page.title);
+  const autosave = useAutosave(page.id);
+  const editor = usePageEditor(page, (doc) => autosave.save({ doc }));
+
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-3 py-4 sm:px-10 sm:py-8">
+      <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 px-1">
+        <nav className="flex min-w-0 items-center gap-1.5 text-sm">
+          <Link to="/" className="text-fg-subtle hover:text-fg shrink-0">
+            Pages
+          </Link>
+          <ChevronRight className="text-fg-subtle size-3.5 shrink-0" />
+          <span className="max-w-64 truncate font-medium">
+            {pageTitle(title)}
+          </span>
+        </nav>
+        <SaveStatus
+          state={autosave.state}
+          updatedAt={page.updatedAt}
+          now={data.now}
+        />
+        <div className="ml-auto flex items-center gap-0.5">
+          <ImageButton editor={editor} />
+          <ShareButton pageId={page.id} shareId={page.shareId} />
+          <DeletePageButton pageId={page.id} />
+        </div>
+      </div>
+      <Sheet className="flex flex-col gap-7 px-5 py-8 sm:px-16 sm:py-14">
+        <textarea
+          value={title}
+          rows={1}
+          placeholder="Untitled"
+          aria-label="Page title"
+          autoFocus={page.title === ""}
+          onChange={(event) => {
+            const next = event.target.value.replace(/\n/g, " ");
+            setTitle(next);
+            autosave.save({ title: next });
+            putInList(queryClient, trpc, {
+              id: page.id,
+              title: next,
+              updatedAt: new Date(),
+            });
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === "ArrowDown") {
+              event.preventDefault();
+              editor?.commands.focus("start");
+            }
+          }}
+          className="font-display placeholder:text-fg-subtle/70 field-sizing-content w-full resize-none bg-transparent pr-8 text-3xl leading-tight font-medium tracking-tight outline-none sm:text-4xl"
+        />
+        <PageBody editor={editor} doc={page.doc} />
+        <Backlinks pages={data.backlinks} />
+      </Sheet>
+    </div>
+  );
+}

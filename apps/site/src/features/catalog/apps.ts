@@ -97,6 +97,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.66 0.17 38)",
   },
   {
+    id: "notes",
+    status: "ready",
+    name: "Soroi Notes",
+    job: "Notes",
+    summary:
+      "Pages for your notes, linked to each other. Share one with a public link.",
+    logo: appLogos.notes,
+    accent: "oklch(0.68 0.12 155)",
+  },
+  {
     id: "issues",
     status: "soon",
     name: "Soroi Issues",
