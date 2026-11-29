@@ -32,7 +32,7 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     return { ...person, workspaceId: workspace.id };
   }
 
-  // The Soroi session's active workspace comes from Account's switcher. The header names another one.
+  // The Soroi session's active workspace comes from the suite's workspace switcher. The header names another one.
   function contextFor(
     account: { id: string; name: string; email: string },
     options: {
@@ -136,6 +136,10 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
       .me();
     expect(me.workspaces.map((workspace) => workspace.id)).toEqual([
       cleo.workspaceId,
+    ]);
+    expect(me.soroiWorkspaces).toEqual([
+      { id: cleo.workspaceId, name: "Cleo's workspace", role: "owner" },
+      { id: side.id, name: "Side projects", role: "owner" },
     ]);
   });
 

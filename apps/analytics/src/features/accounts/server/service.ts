@@ -17,3 +17,14 @@ export async function viewerFromHeaders(
     workspaceName: current?.workspace.name ?? null,
   };
 }
+
+/** The person's workspaces with their role, for the workspace switcher. */
+export async function workspacesFromHeaders(headers: Headers) {
+  const api = auth.withRequest(new Request(env.GLANCE_URL, { headers }));
+  const rows = await api.workspaces.list();
+  return rows.map((row) => ({
+    id: row.workspace.id,
+    name: row.workspace.name,
+    role: row.role,
+  }));
+}

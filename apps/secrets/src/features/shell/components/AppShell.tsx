@@ -1,9 +1,11 @@
+import { WorkspaceSwitcher } from "@soroi/suite";
 import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
+import { openWorkspace } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { Logo } from "~/features/shell/components/Logo";
 import { NavItem } from "~/features/shell/components/NavItem";
 import { UserMenu } from "~/features/shell/components/UserMenu";
-import { WorkspaceSwitcher } from "~/features/shell/components/WorkspaceSwitcher";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
   const { session } = useRouteContext({ from: "/_app" });
@@ -24,7 +26,13 @@ export function AppShell() {
           <span className="text-line-strong" aria-hidden>
             /
           </span>
-          <WorkspaceSwitcher session={session} />
+          <WorkspaceSwitcher
+            workspaces={session.workspaces}
+            currentId={session.workspace?.id ?? null}
+            domain={SOROI_DOMAIN}
+            onSwitch={openWorkspace}
+            reloadTo="/"
+          />
           <nav className="ml-4 hidden items-center gap-1 md:flex">
             <NavItem to="/">Projects</NavItem>
             <NavItem to="/people">People</NavItem>

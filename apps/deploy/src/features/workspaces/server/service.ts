@@ -64,6 +64,16 @@ export async function resolveWorkspace(
   return access.ok ? { workspace: access.workspace, role: access.role } : null;
 }
 
+// All the person's Soroi workspaces, with or without Deploy, for the workspace switcher.
+export async function listSoroiWorkspaces(userId: string) {
+  const memberships = await membershipsOf(userId);
+  return memberships.map((membership) => ({
+    id: membership.workspaceId,
+    name: membership.workspaceName,
+    role: toWorkspaceRole(membership.role),
+  }));
+}
+
 // The person's Soroi workspaces that have Deploy enabled, oldest membership first.
 export async function listWorkspacesForUser(db: DbOrTx, userId: string) {
   const memberships = await membershipsOf(userId);

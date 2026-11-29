@@ -42,3 +42,14 @@ export async function viewerFromHeaders(headers: Headers) {
 }
 
 export type Viewer = NonNullable<Awaited<ReturnType<typeof viewerFromHeaders>>>;
+
+/** The person's workspaces with their role, for the workspace switcher. */
+export async function workspacesFromHeaders(headers: Headers) {
+  const api = auth.withRequest(new Request(env.BASE_URL, { headers }));
+  const rows = await api.workspaces.list();
+  return rows.map((row) => ({
+    id: row.workspace.id,
+    name: row.workspace.name,
+    role: row.role,
+  }));
+}

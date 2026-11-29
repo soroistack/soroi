@@ -20,7 +20,7 @@ export function getRouter() {
 
   const router = createRouter({
     routeTree,
-    context: { queryClient, trpc, viewer: null, baseUrl: "" },
+    context: { queryClient, trpc, viewer: null, workspaces: [], baseUrl: "" },
     defaultPreload: "intent",
     defaultNotFoundComponent: NotFound,
     scrollRestoration: true,

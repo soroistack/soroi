@@ -38,7 +38,7 @@ export function soroiAuth() {
 
 export interface Viewer {
   user: { id: string; email: string; name: string; emailVerified: boolean };
-  // `workspaceId` is the active workspace that Soroi Account's switcher sets.
+  // `workspaceId` is the active workspace that the suite's workspace switcher sets.
   session: { id: string; method: string; workspaceId: string | null };
 }
 

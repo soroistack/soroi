@@ -7,3 +7,5 @@ export { suiteLinks } from "./links";
 export { openSuiteSwitcher } from "./open-switcher";
 export { SuiteSwitcher } from "./components/SuiteSwitcher";
 export { SuiteButton } from "./components/SuiteButton";
+export type { SuiteWorkspace } from "./workspaces";
+export { WorkspaceSwitcher } from "./components/WorkspaceSwitcher";

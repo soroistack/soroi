@@ -3,14 +3,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod/v4";
 import { accountLoginUrl, accountUrl } from "~/features/accounts/account-links";
-import { viewerFromHeaders } from "~/features/accounts/server/service";
+import {
+  viewerFromHeaders,
+  workspacesFromHeaders,
+} from "~/features/accounts/server/service";
 import { env } from "~/platform/env";
 
 // Server functions for route beforeLoad. They live outside server/ because route files import them.
 
 export const getShell = createServerFn({ method: "GET" }).handler(async () => {
-  const viewer = await viewerFromHeaders(getRequestHeaders());
-  return { viewer, baseUrl: env.GLANCE_URL };
+  const headers = getRequestHeaders();
+  const viewer = await viewerFromHeaders(headers);
+  const workspaces = viewer ? await workspacesFromHeaders(headers) : [];
+  return { viewer, workspaces, baseUrl: env.GLANCE_URL };
 });
 
 export const requireViewer = createServerFn({ method: "GET" })

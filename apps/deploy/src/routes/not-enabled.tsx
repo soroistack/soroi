@@ -11,6 +11,6 @@ export const Route = createFileRoute("/not-enabled")({
 });
 
 function RouteComponent() {
-  const { workspaceName, email } = Route.useLoaderData();
-  return <NotEnabledPage workspaceName={workspaceName} email={email} />;
+  const data = Route.useLoaderData();
+  return <NotEnabledPage {...data} />;
 }

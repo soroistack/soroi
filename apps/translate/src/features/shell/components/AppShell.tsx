@@ -1,11 +1,12 @@
-import { SuiteButton } from "@soroi/suite";
+import { SuiteButton, WorkspaceSwitcher } from "@soroi/suite";
 import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
+import { openWorkspace } from "~/features/accounts/session-guards";
 import { AccountMenu } from "~/features/shell/components/AccountMenu";
 import { Logo } from "~/features/shell/components/Logo";
-import { accountUrl } from "~/platform/account-links";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
-  const { user } = useRouteContext({ from: "/_app" });
+  const { user, workspaces } = useRouteContext({ from: "/_app" });
   return (
     <div className="flex h-dvh flex-col">
       <header className="border-line bg-canvas/80 z-40 shrink-0 border-b backdrop-blur-xl">
@@ -20,14 +21,13 @@ export function AppShell() {
               Soroi Translate
             </span>
           </Link>
-          {user.workspaceName ? (
-            <a
-              href={accountUrl("/")}
-              className="text-fg-muted hover:text-fg truncate text-sm"
-            >
-              {user.workspaceName}
-            </a>
-          ) : null}
+          <WorkspaceSwitcher
+            workspaces={workspaces}
+            currentId={user.workspaceId}
+            domain={SOROI_DOMAIN}
+            onSwitch={openWorkspace}
+            reloadTo="/"
+          />
           <div className="ml-auto">
             <AccountMenu name={user.name} email={user.email} />
           </div>

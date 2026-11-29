@@ -1,3 +1,4 @@
+import type { SuiteWorkspace } from "@soroi/suite";
 import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
@@ -23,6 +24,7 @@ export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   trpc: TRPCOptionsProxy<AppRouter>;
   viewer: Viewer | null;
+  workspaces: SuiteWorkspace[];
   baseUrl: string;
 }>()({
   beforeLoad: () => getShell(),
@@ -57,7 +59,7 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootComponent() {
-  const { viewer } = Route.useRouteContext();
+  const { viewer, workspaces } = Route.useRouteContext();
   const { renderedAt } = Route.useLoaderData();
   return (
     <RootDocument>
@@ -69,7 +71,7 @@ function RootComponent() {
           >
             Skip to content
           </a>
-          <TopBar viewer={viewer} />
+          <TopBar viewer={viewer} workspaces={workspaces} />
           <main
             id="main"
             className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8 sm:py-8"

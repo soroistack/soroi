@@ -5,7 +5,10 @@ import { z } from "zod/v4";
 import { accountLoginUrl, accountUrl } from "~/features/accounts/accounts";
 import { soroiAuth, viewerFromHeaders } from "~/features/accounts/server/auth";
 import { getIdentityWorkspace } from "~/features/accounts/server/service";
-import { workspaceAccess } from "~/features/workspaces/server/service";
+import {
+  listSoroiWorkspaces,
+  workspaceAccess,
+} from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
 
 // Server functions for route beforeLoad. They live outside server/ because route files import them.
@@ -49,10 +52,15 @@ export const getNotEnabledWorkspace = createServerFn({ method: "GET" }).handler(
     if (access.reason !== "not_enabled" || !workspaceId) {
       throw redirect({ href: accountUrl("/welcome") });
     }
-    const workspace = await getIdentityWorkspace(workspaceId);
+    const [workspace, workspaces] = await Promise.all([
+      getIdentityWorkspace(workspaceId),
+      listSoroiWorkspaces(viewer.user.id),
+    ]);
     return {
       email: viewer.user.email,
+      workspaceId,
       workspaceName: workspace?.name ?? "This workspace",
+      workspaces,
     };
   },
 );
@@ -63,3 +71,17 @@ export const signOut = createServerFn({ method: "POST" }).handler(async () => {
   await auth.signOut();
   return { redirectTo: accountUrl("/login") };
 });
+
+// Sets the active workspace of the shared session, so every Soroi app follows.
+// The auth package accepts this change only over POST.
+export const switchWorkspace = createServerFn({ method: "POST" })
+  .validator(z.object({ workspaceId: z.string() }))
+  .handler(async ({ data }) => {
+    const auth = await soroiAuth();
+    return auth.workspaces.switch(data);
+  });
+
+// The switcher opens the home page afterwards: pages of the old workspace may not exist in the new one.
+export function openWorkspace(workspaceId: string) {
+  return switchWorkspace({ data: { workspaceId } });
+}

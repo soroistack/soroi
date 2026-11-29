@@ -1,10 +1,12 @@
-import { SuiteButton } from "@soroi/suite";
+import { SuiteButton, WorkspaceSwitcher } from "@soroi/suite";
 import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
+import { openWorkspace } from "~/features/accounts/session-guards";
 import { AccountMenu } from "~/features/shell/components/AccountMenu";
 import { Logo } from "~/features/shell/components/Logo";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
-  const { user } = useRouteContext({ from: "/_app" });
+  const { user, workspaces } = useRouteContext({ from: "/_app" });
   return (
     <div className="flex h-dvh flex-col">
       <header className="border-line bg-canvas/80 z-40 shrink-0 border-b backdrop-blur-xl">
@@ -19,6 +21,13 @@ export function AppShell() {
               Soroi Design
             </span>
           </Link>
+          <WorkspaceSwitcher
+            workspaces={workspaces}
+            currentId={user.workspaceId}
+            domain={SOROI_DOMAIN}
+            onSwitch={openWorkspace}
+            reloadTo="/"
+          />
           <div className="ml-auto flex items-center gap-4">
             <Link to="/connect" className="text-fg-muted hover:text-fg text-sm">
               Connect AI

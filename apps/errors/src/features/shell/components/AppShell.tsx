@@ -1,7 +1,9 @@
-import { SuiteButton } from "@soroi/suite";
+import { SuiteButton, WorkspaceSwitcher } from "@soroi/suite";
 import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
+import { openWorkspace } from "~/features/session/switch-workspace";
 import { Logo } from "~/features/shell/components/Logo";
 import { accountUrl } from "~/platform/account-links";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
   const { viewer } = useRouteContext({ from: "/_app" });
@@ -19,13 +21,14 @@ export function AppShell() {
               Soroi Errors
             </span>
           </Link>
-          {viewer?.workspaceName ? (
-            <a
-              href={accountUrl("/")}
-              className="text-fg-muted hover:text-fg truncate text-sm"
-            >
-              {viewer.workspaceName}
-            </a>
+          {viewer ? (
+            <WorkspaceSwitcher
+              workspaces={viewer.workspaces}
+              currentId={viewer.workspaceId}
+              domain={SOROI_DOMAIN}
+              onSwitch={openWorkspace}
+              reloadTo="/"
+            />
           ) : null}
           <nav className="ml-auto flex items-center gap-1">
             <Link
