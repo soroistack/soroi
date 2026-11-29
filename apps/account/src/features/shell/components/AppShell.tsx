@@ -28,6 +28,7 @@ export function AppShell() {
           <nav className="ml-4 hidden items-center gap-1 md:flex">
             <NavItem to="/">Apps</NavItem>
             <NavItem to="/people">People</NavItem>
+            <NavItem to="/security">Security</NavItem>
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <UserMenu user={session.user} />
@@ -36,6 +37,7 @@ export function AppShell() {
         <nav className="flex items-center gap-1 overflow-x-auto px-3 pb-2 md:hidden">
           <NavItem to="/">Apps</NavItem>
           <NavItem to="/people">People</NavItem>
+          <NavItem to="/security">Security</NavItem>
         </nav>
       </header>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">

@@ -26,6 +26,11 @@ export const signIn = createServerFn({ method: "POST" })
   .validator((data: Credentials) => data)
   .handler(({ data }) => auth.password.signIn(data));
 
+// The second sign-in step. The challenge cookie from signIn says who signs in and where to go next.
+export const verifyTwoFactor = createServerFn({ method: "POST" })
+  .validator((data: { code: string }) => data)
+  .handler(({ data }) => auth.twoFactor.verify({ code: data.code }));
+
 export const signUp = createServerFn({ method: "POST" })
   .validator((data: Credentials & { name?: string }) => data)
   .handler(({ data }) => auth.password.signUp(data));

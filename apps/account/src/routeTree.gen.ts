@@ -16,7 +16,9 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as LoginTwoFactorRouteImport } from './routes/login_.two-factor'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
+import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
@@ -53,9 +55,19 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginTwoFactorRoute = LoginTwoFactorRouteImport.update({
+  id: '/login_/two-factor',
+  path: '/login/two-factor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
   id: '/people/',
   path: '/people/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSecurityIndexRoute = AppSecurityIndexRouteImport.update({
+  id: '/security/',
+  path: '/security/',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
@@ -71,8 +83,10 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
   '/auth/$': typeof AuthSplatRoute
+  '/login/two-factor': typeof LoginTwoFactorRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/people/': typeof AppPeopleIndexRoute
+  '/security/': typeof AppSecurityIndexRoute
 }
 export interface FileRoutesByTo {
   '/invite': typeof InviteRoute
@@ -80,9 +94,11 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
   '/auth/$': typeof AuthSplatRoute
+  '/login/two-factor': typeof LoginTwoFactorRoute
   '/': typeof AppIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/people': typeof AppPeopleIndexRoute
+  '/security': typeof AppSecurityIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -92,9 +108,11 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/welcome': typeof WelcomeRoute
   '/auth/$': typeof AuthSplatRoute
+  '/login_/two-factor': typeof LoginTwoFactorRoute
   '/_app/': typeof AppIndexRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/people/': typeof AppPeopleIndexRoute
+  '/_app/security/': typeof AppSecurityIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,8 +123,10 @@ export interface FileRouteTypes {
     | '/signup'
     | '/welcome'
     | '/auth/$'
+    | '/login/two-factor'
     | '/api/trpc/$'
     | '/people/'
+    | '/security/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/invite'
@@ -114,9 +134,11 @@ export interface FileRouteTypes {
     | '/signup'
     | '/welcome'
     | '/auth/$'
+    | '/login/two-factor'
     | '/'
     | '/api/trpc/$'
     | '/people'
+    | '/security'
   id:
     | '__root__'
     | '/_app'
@@ -125,9 +147,11 @@ export interface FileRouteTypes {
     | '/signup'
     | '/welcome'
     | '/auth/$'
+    | '/login_/two-factor'
     | '/_app/'
     | '/api/trpc/$'
     | '/_app/people/'
+    | '/_app/security/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -137,6 +161,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   WelcomeRoute: typeof WelcomeRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  LoginTwoFactorRoute: typeof LoginTwoFactorRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -191,11 +216,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login_/two-factor': {
+      id: '/login_/two-factor'
+      path: '/login/two-factor'
+      fullPath: '/login/two-factor'
+      preLoaderRoute: typeof LoginTwoFactorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/people/': {
       id: '/_app/people/'
       path: '/people'
       fullPath: '/people/'
       preLoaderRoute: typeof AppPeopleIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/security/': {
+      id: '/_app/security/'
+      path: '/security'
+      fullPath: '/security/'
+      preLoaderRoute: typeof AppSecurityIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/trpc/$': {
@@ -211,11 +250,13 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
+  AppSecurityIndexRoute: typeof AppSecurityIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
+  AppSecurityIndexRoute: AppSecurityIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -227,6 +268,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   WelcomeRoute: WelcomeRoute,
   AuthSplatRoute: AuthSplatRoute,
+  LoginTwoFactorRoute: LoginTwoFactorRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

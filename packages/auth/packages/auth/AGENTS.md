@@ -13,7 +13,7 @@ Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependenc
 - Functions that change something return `{ ok: true, ... } | { ok: false, error: AuthError }`. Show `error` in the app's own words. Do not show raw codes to users.
 - Read functions (`user`, `session`, `sessions.list`, `workspaces.members`, …) return data and throw `AuthException` (`code: "not_signed_in"`) without a session.
 - Redirect flows (Google, GitHub, e-mail links) send errors to `pages.error` as `?error=<code>`. The page that `pages.error` points to must read `error` from the query string.
-- Use `result.redirectTo` after `password.signIn` and `twoFactor.verify`. It is safe: always a path on this site.
+- Use `result.redirectTo` after `password.signIn` and `twoFactor.verify`. It is safe: a path on this site, or a full URL on one of `trustedOrigins`. Open full URLs with a page load (`window.location.assign`), not the router.
 - Do not add better-auth, lucia, next-auth, arctic, oslo, jose, bcrypt or a client auth SDK. Do not write session or cookie code by hand.
 - Do not loosen security: keep `rateLimit` on outside tests, keep `verifyEmail` on unless the user asks, never set `trustedOrigins` to origins the app does not control, never put `devLogin` in production config.
 - Run `bunx --bun soroi-auth doctor` after setup and report the redirect URIs it prints.

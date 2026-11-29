@@ -6,7 +6,7 @@ export function NavItem({
   count = 0,
   children,
 }: {
-  to: "/" | "/people";
+  to: "/" | "/people" | "/security";
   count?: number;
   children: ReactNode;
 }) {
