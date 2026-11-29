@@ -20,7 +20,7 @@ import {
 } from "~/features/operations/server/define-operation";
 import { defaultGuards } from "~/features/operations/server/guards";
 import { createRegistry } from "~/features/operations/server/registry";
-import { workspaceRename } from "~/features/operations/server/workspace-rename";
+import { testRenameWorkspace } from "~/features/operations/server/test-operations";
 
 const deleteServer = defineOperation({
   name: "server.delete",
@@ -38,7 +38,7 @@ const deleteServer = defineOperation({
   execute: () => Promise.resolve({ deleted: true }),
 });
 
-const registry = createRegistry([workspaceRename, deleteServer]);
+const registry = createRegistry([testRenameWorkspace, deleteServer]);
 const tools = buildTools(registry, coreTools);
 
 const echo = defineMcpTool({
@@ -88,16 +88,18 @@ async function connect(scope: "read" | "write") {
 
 describe("MCP tool registry", () => {
   it("names operation tools in snake_case", () => {
-    expect(operationToolName("workspace.rename")).toBe("workspace_rename");
+    expect(operationToolName("test.rename_workspace")).toBe(
+      "test_rename_workspace",
+    );
     expect(operationToolName("sshKey.create")).toBe("ssh_key_create");
     expect(operationToolName("floating-ip.assign")).toBe("floating_ip_assign");
   });
 
   it("turns every operation into a write tool with its input schema", () => {
-    const rename = tools.find((tool) => tool.name === "workspace_rename");
+    const rename = tools.find((tool) => tool.name === "test_rename_workspace");
     expect(rename?.access).toBe("write");
-    expect(rename?.input).toBe(workspaceRename.input);
-    expect(rename?.description).toContain(workspaceRename.description);
+    expect(rename?.input).toBe(testRenameWorkspace.input);
+    expect(rename?.description).toContain(testRenameWorkspace.description);
     expect(tools.find((tool) => tool.name === "server_delete")?.access).toBe(
       "write",
     );
@@ -113,21 +115,21 @@ describe("MCP tool registry", () => {
       "get_plan_status",
     ]);
     const write = toolsForScope(tools, "write").map((tool) => tool.name);
-    expect(write).toContain("workspace_rename");
+    expect(write).toContain("test_rename_workspace");
     expect(write).toContain("execute_approved_plan");
   });
 
   it("hides operations that a hand-written tool wraps", () => {
     const wrapped = defineOperation({
-      ...workspaceRename,
+      ...testRenameWorkspace,
       name: "app.set_env",
       hiddenFromTools: true,
     });
     const names = buildTools(
-      createRegistry([workspaceRename, wrapped]),
+      createRegistry([testRenameWorkspace, wrapped]),
       [],
     ).map((tool) => tool.name);
-    expect(names).toContain("workspace_rename");
+    expect(names).toContain("test_rename_workspace");
     expect(names).not.toContain("app_set_env");
   });
 

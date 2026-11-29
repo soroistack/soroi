@@ -1,7 +1,6 @@
 import type { ToolResultView } from "~/features/assistant/assistant";
 import type { PlanStatus } from "~/features/operations/operations";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
 // One chat thread of one user in one workspace.
@@ -13,10 +12,7 @@ export const AssistantConversation = pgTable(
       .uuid()
       .notNull()
       .references(() => Workspace.id, { onDelete: "cascade" }),
-    userId: t
-      .text()
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    userId: t.text().notNull(),
     title: t.text().notNull(),
     // Last plan status the model was told about, by plan ID. Dokkr reports changes on the next turn.
     reportedPlans: t
@@ -74,7 +70,7 @@ export const AssistantUsage = pgTable(
       .uuid()
       .notNull()
       .references(() => Workspace.id, { onDelete: "cascade" }),
-    userId: t.text().references(() => user.id, { onDelete: "set null" }),
+    userId: t.text(),
     conversationId: t
       .uuid()
       .references(() => AssistantConversation.id, { onDelete: "set null" }),

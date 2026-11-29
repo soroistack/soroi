@@ -9,7 +9,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { afterAll, describe, expect, it } from "vitest";
 import { z } from "zod/v4";
-import { user } from "~/features/accounts/server/auth-schema";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { createScriptedModel } from "~/features/assistant/server/fake-model";
 import { toChatItems } from "~/features/assistant/server/history";
 import {
@@ -35,9 +35,8 @@ import {
   getPlan,
   runOperation,
 } from "~/features/operations/server/service";
-import { workspaceRename } from "~/features/operations/server/workspace-rename";
+import { testRenameWorkspace } from "~/features/operations/server/test-operations";
 import { Workspace } from "~/features/workspaces/server/schema";
-import { createPersonalWorkspace } from "~/features/workspaces/server/service";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -92,7 +91,7 @@ const allowAll: Guards = {
   checkSpendCap: () => Promise.resolve({ ok: true }),
 };
 const operations = {
-  registry: createRegistry([workspaceRename, buyServer, deleteServer]),
+  registry: createRegistry([testRenameWorkspace, buyServer, deleteServer]),
   guards: allowAll,
 };
 const tools = buildAssistantTools(operations.registry, []);
@@ -108,7 +107,7 @@ describe.skipIf(!databaseUrl)("assistant turns (database)", () => {
       await db.delete(Workspace).where(inArray(Workspace.id, workspaceIds));
     }
     if (userIds.length > 0) {
-      await db.delete(user).where(inArray(user.id, userIds));
+      await identityPeople.deleteTestIdentity({ userIds: userIds });
     }
     await pool.end();
   });
@@ -116,10 +115,15 @@ describe.skipIf(!databaseUrl)("assistant turns (database)", () => {
   async function createMember() {
     const id = randomUUID();
     userIds.push(id);
-    await db
-      .insert(user)
-      .values({ id, name: "Pilot", email: `${id}@example.test` });
-    const workspace = await createPersonalWorkspace(db, { id, name: "Pilot" });
+    await identityPeople.createTestPerson({
+      id,
+      name: "Pilot",
+      email: `${id}@example.test`,
+    });
+    const workspace = await identityPeople.createTestWorkspace(db, {
+      id,
+      name: "Pilot",
+    });
     workspaceIds.push(workspace.id);
     return { user: { id, name: "Pilot" }, workspace };
   }

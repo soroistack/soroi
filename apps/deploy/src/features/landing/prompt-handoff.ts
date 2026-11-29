@@ -1,8 +1,8 @@
 import { encodeCallbackParam } from "~/features/accounts/accounts";
 import { parseLaunchPrompt } from "~/features/landing/launch-prompt";
 
-// The landing prompt travels to the signed-in app as `/?prompt=…`, kept in the sign-up and
-// sign-in `redirect` and in the email confirmation link. No storage is needed.
+// The landing prompt travels to the signed-in app as `/?prompt=…`, kept in the
+// Soroi Account login's `next` link. No storage is needed.
 
 export const MAX_LAUNCH_PROMPT_LENGTH = 500;
 

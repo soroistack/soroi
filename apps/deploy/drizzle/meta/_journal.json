@@ -218,6 +218,13 @@
       "when": 1795819202196,
       "tag": "0030_natural_miracleman",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795953732869,
+      "tag": "0031_soroi_identity",
+      "breakpoints": true
     }
   ]
 }

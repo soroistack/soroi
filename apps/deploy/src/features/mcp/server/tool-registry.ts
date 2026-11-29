@@ -41,7 +41,7 @@ export const registeredTools: McpTool[] = [
   ...appDatabaseTools,
 ];
 
-// "workspace.rename" becomes "workspace_rename".
+// "sshKey.create" becomes "ssh_key_create".
 export function operationToolName(operationName: string) {
   return operationName
     .replace(/([a-z0-9])([A-Z])/g, "$1_$2")

@@ -40,19 +40,19 @@ export const serverEnvSchema = z.object({
       message: "URL cannot end with a slash",
     }),
   POSTGRES_URL: z.url(),
-  AUTH_SECRET: z.string().min(16),
+  // Soroi Account's database (schema "auth"): users, workspaces, members and the shared sessions.
+  // Empty outside production uses POSTGRES_URL, so tests keep both in one database.
+  IDENTITY_DATABASE_URL: z.string().default(""),
+  // The suite's cookie domain, e.g. soroi.dev. The "soroi" session cookie is shared with every app on it.
+  SOROI_DOMAIN: z.string().min(1).default("soroi.localhost"),
+  // Signs GitHub install state. @soroi/auth needs at least 32 characters.
+  AUTH_SECRET: z.string().min(32),
   ENCRYPTION_KEYS: commaList.pipe(
     z.array(z.string().regex(/^v\d+:.+$/)).min(1),
   ),
   // Who gets operator alert emails (low registrar balance, failed refunds). It gives no console access:
   // only the hard-coded superadmin (features/accounts/server/superadmin.ts) opens /admin.
   OPERATOR_EMAILS: commaList,
-  GITHUB_CLIENT_ID: z.string().default(""),
-  GITHUB_CLIENT_SECRET: z.string().default(""),
-  // Google sign-in. Production requires it: the superadmin panel accepts only Google sessions.
-  // Empty in development turns on the superadmin dev bypass.
-  GOOGLE_CLIENT_ID: z.string().default(""),
-  GOOGLE_CLIENT_SECRET: z.string().default(""),
   RESEND_API_KEY: z.string().default(""),
   EMAIL_FROM: z.string().default("Dokkr <hello@dokkr.dev>"),
   HETZNER_API_BASE: z.string().default(""),
@@ -251,6 +251,15 @@ export function productionEnvProblems(env: ServerEnv) {
     "AUTH_SECRET must be at least 32 characters (openssl rand -base64 32).",
   );
   problems.push(...encryptionKeyProblems(env.ENCRYPTION_KEYS));
+  need(
+    env.IDENTITY_DATABASE_URL !== "",
+    "IDENTITY_DATABASE_URL must be set: Soroi Account's database signs people in.",
+  );
+  need(
+    env.SOROI_DOMAIN !== "localhost" &&
+      !env.SOROI_DOMAIN.endsWith(".localhost"),
+    "SOROI_DOMAIN must be the public suite domain, e.g. soroi.dev.",
+  );
 
   // Fakes and dev-only switches.
   need(
@@ -303,16 +312,6 @@ export function productionEnvProblems(env: ServerEnv) {
 
   // Half-configured integrations fail later at run time. Refuse them at start.
   problems.push(
-    ...pairProblem(
-      "GITHUB_CLIENT_ID/GITHUB_CLIENT_SECRET",
-      env.GITHUB_CLIENT_ID,
-      env.GITHUB_CLIENT_SECRET,
-    ),
-    ...pairProblem(
-      "GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET",
-      env.GOOGLE_CLIENT_ID,
-      env.GOOGLE_CLIENT_SECRET,
-    ),
     ...pairProblem(
       "GITHUB_APP_CLIENT_ID/GITHUB_APP_CLIENT_SECRET",
       env.GITHUB_APP_CLIENT_ID,

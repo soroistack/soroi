@@ -3,6 +3,7 @@ import type { Actor } from "~/features/operations/operations";
 import type { Guards } from "~/features/operations/server/guards";
 import type { FakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { afterAll, beforeAll, vi } from "vitest";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { fakeProjectProviders } from "~/features/cloud-resources/server/fake-project-providers";
 import { createFakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { createManualClock } from "~/providers/hetzner/fake/manual-clock";
@@ -49,7 +50,6 @@ export function useEdgeTestWorkspace(databaseUrl: string | undefined) {
       await import("~/features/project-pool/server/schema");
     const { Workspace } = await import("~/features/workspaces/server/schema");
     const workspaces = await import("~/features/workspaces/server/service");
-    const { user } = await import("~/features/accounts/server/auth-schema");
     const { createHetznerProvider, createHetznerStorageBoxProvider } =
       await import("~/providers/hetzner/capabilities");
     const { createHetznerClient, createStorageBoxClient } =
@@ -98,7 +98,6 @@ export function useEdgeTestWorkspace(databaseUrl: string | undefined) {
       HetznerProject,
       Workspace,
       workspaces,
-      user,
       drizzle,
       ops,
       // The provider deps the operations use, for service calls in tests.
@@ -126,13 +125,15 @@ export function useEdgeTestWorkspace(databaseUrl: string | undefined) {
   }
 
   async function createMember() {
-    const { db, user, Workspace, workspaces, drizzle } = get();
+    const { db, Workspace, drizzle } = get();
     const id = randomUUID();
-    await db
-      .insert(user)
-      .values({ id, name: "Edge tester", email: `${id}@example.test` });
+    await identityPeople.createTestPerson({
+      id,
+      name: "Edge tester",
+      email: `${id}@example.test`,
+    });
     userIds.push(id);
-    const created = await workspaces.createPersonalWorkspace(db, {
+    const created = await identityPeople.createTestWorkspace(db, {
       id,
       name: "Edge tester",
     });
@@ -260,7 +261,7 @@ export function useEdgeTestWorkspace(databaseUrl: string | undefined) {
   beforeAll(async () => {
     vi.stubEnv("POSTGRES_URL", databaseUrl ?? "");
     vi.stubEnv("BASE_URL", "http://localhost:3000");
-    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret");
+    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret");
     vi.stubEnv(
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
@@ -287,15 +288,8 @@ export function useEdgeTestWorkspace(databaseUrl: string | undefined) {
   });
 
   afterAll(async () => {
-    const {
-      db,
-      drizzle,
-      pool,
-      CloudResource,
-      Workspace,
-      HetznerProject,
-      user,
-    } = get();
+    const { db, drizzle, pool, CloudResource, Workspace, HetznerProject } =
+      get();
     await db
       .delete(CloudResource)
       .where(drizzle.eq(CloudResource.hetznerProjectId, state.projectId));
@@ -305,7 +299,7 @@ export function useEdgeTestWorkspace(databaseUrl: string | undefined) {
         .where(drizzle.inArray(Workspace.id, workspaceIds));
     }
     if (userIds.length > 0) {
-      await db.delete(user).where(drizzle.inArray(user.id, userIds));
+      await identityPeople.deleteTestIdentity({ userIds: userIds });
     }
     await db
       .delete(HetznerProject)

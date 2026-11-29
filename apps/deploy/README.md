@@ -13,18 +13,20 @@ names (the agent, Docker labels, env names) still say `dokkr`.
 
 ## Run locally
 
-Needs Node 22.23.4 (`.nvmrc`), pnpm 10, Bun ≥ 1.4.3 (for `pnpm typecheck`), Postgres and Docker (integration tests).
+Needs Node 24.22.3 (`.nvmrc`), pnpm 10, Bun ≥ 1.4.3 (for `pnpm typecheck`), Postgres and Docker (integration tests).
 
 ```sh
 pnpm install
 cp .env.example .env        # fill AUTH_SECRET and ENCRYPTION_KEYS (openssl rand -base64 32)
-createdb dokkr
+createdb soroi_deploy
 pnpm db:migrate
-pnpm dev                    # http://localhost:3010
+pnpm workspace:enable Acme  # a Soroi workspace from Account's dev seed
+pnpm dev                    # http://deploy.soroi.localhost:3010
 ```
 
-Sign-up is off. Make your account with `pnpm owner:set you@example.com "Name"`. Without `RESEND_API_KEY`,
-emails (password reset) print to the dev server log.
+People sign in through Soroi Account (`apps/account`, http://account.soroi.localhost:3075), which must run
+too. Deploy reads users, workspaces and roles from its database (`IDENTITY_DATABASE_URL`). Only workspaces
+enabled with `pnpm workspace:enable` can use Deploy.
 
 ## Scripts
 
@@ -35,6 +37,7 @@ emails (password reset) print to the dev server log.
 | `pnpm test`                                     | Unit and service tests (Vitest)                      |
 | `pnpm test:integration`                         | Docker-based tests (Postgres + MinIO backup/restore) |
 | `pnpm db:generate` / `db:migrate` / `db:studio` | Drizzle migrations                                   |
-| `pnpm auth:generate`                            | Regenerate the better-auth tables                    |
+| `pnpm workspace:enable <email\|name\|id>`       | Turn Deploy on for a Soroi workspace                 |
+| `pnpm identity:import [--owner e] [--apply]`    | One-time move of better-auth people to Soroi Account |
 | `pnpm build` / `pnpm start`                     | Production build in `.output/`, then run it          |
 | `pnpm agent:build`                              | Compile the on-server agent (`agent/dist/`)          |

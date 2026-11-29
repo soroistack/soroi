@@ -1,7 +1,6 @@
 import type { AccruedLine } from "~/features/billing/server/accrual";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 import {
   BILLING_PERIOD_STATUSES,
   CARD_STATUSES,
@@ -97,7 +96,7 @@ export const WorkspaceQuotaOverride = pgTable(
     managedDatabases: t.integer(),
     primaryIpv4: t.integer(),
     loadBalancers: t.integer(),
-    updatedBy: t.text().references(() => user.id, { onDelete: "set null" }),
+    updatedBy: t.text(),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: t
       .timestamp({ withTimezone: true })

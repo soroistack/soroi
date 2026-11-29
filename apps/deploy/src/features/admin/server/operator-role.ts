@@ -12,14 +12,13 @@ export interface OperatorAccess {
 export function operatorAccessOf(
   session: {
     user: { email: string; emailVerified: boolean };
-    session: { loginMethod?: string | null; loginEmail?: string | null };
+    session: { method: string };
   } | null,
 ): OperatorAccess {
   const access = superadminAccess({
     user: session?.user ?? null,
     session: session?.session ?? null,
     appEnv: env.APP_ENV,
-    googleConfigured: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
   });
   return access.ok
     ? { role: "operator", devBypass: access.devBypass }

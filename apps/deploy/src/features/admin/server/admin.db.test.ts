@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { TRPCContext } from "~/platform/trpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
@@ -28,8 +29,7 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
     const { adminRouter } = await import("~/features/admin/server/router");
     const { getPlatformOverview } =
       await import("~/features/admin/server/platform-overview");
-    const authSchema = await import("~/features/accounts/server/auth-schema");
-    const { auth } = await import("~/features/accounts/server/auth");
+    const { soroiAuth } = await import("~/features/accounts/server/auth");
     const workspaces = await import("~/features/workspaces/server/schema");
     const workspaceService =
       await import("~/features/workspaces/server/service");
@@ -50,8 +50,7 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
       trpc,
       createCaller: trpc.createCallerFactory(adminRouter),
       getPlatformOverview,
-      authSchema,
-      auth,
+      soroiAuth,
       workspaces,
       workspaceService,
       billing,
@@ -66,14 +65,10 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
   }
 
   function sessionContext(
-    session: {
-      email: string;
-      loginMethod: string | null;
-      loginEmail: string | null;
-    } | null,
+    session: { email: string; method: string } | null,
   ): TRPCContext {
     const value = session
-      ? ({
+      ? {
           user: {
             id: randomUUID(),
             name: "Someone",
@@ -82,11 +77,10 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
           },
           session: {
             id: randomUUID(),
-            userId: "x",
-            loginMethod: session.loginMethod,
-            loginEmail: session.loginEmail,
+            method: session.method,
+            workspaceId: null,
           },
-        } as unknown as TRPCContext["session"])
+        }
       : null;
     return {
       db: m.db,
@@ -96,19 +90,14 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
     };
   }
 
-  const googleOwner = {
-    email: OWNER,
-    loginMethod: "google",
-    loginEmail: OWNER,
-  };
+  const googleOwner = { email: OWNER, method: "google" };
 
   async function createUser(email: string) {
     const id = randomUUID();
-    await m.db.insert(m.authSchema.user).values({
+    await identityPeople.createTestPerson({
       id,
       name: "Seeded",
       email,
-      emailVerified: true,
     });
     created.users.push(id);
     return id;
@@ -117,15 +106,14 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
   beforeAll(async () => {
     vi.stubEnv("POSTGRES_URL", databaseUrl ?? "");
     vi.stubEnv("BASE_URL", "http://localhost:3000");
-    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret");
+    vi.stubEnv("SOROI_DOMAIN", "localhost");
+    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret");
     vi.stubEnv(
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
     );
     // "test" never gets the development bypass, so only Google sessions pass.
     vi.stubEnv("APP_ENV", "test");
-    vi.stubEnv("GOOGLE_CLIENT_ID", "123.apps.googleusercontent.com");
-    vi.stubEnv("GOOGLE_CLIENT_SECRET", "GOCSPX-test");
     vi.stubEnv("DOKKR_MARKUP_PCT", "20");
     m = await loadModules();
   });
@@ -153,10 +141,11 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
       await db
         .delete(m.HetznerProject)
         .where(inArray(m.HetznerProject.id, created.projects));
-    if (created.users.length > 0)
-      await db
-        .delete(m.authSchema.user)
-        .where(inArray(m.authSchema.user.id, created.users));
+    await identityPeople.deleteTestIdentity({
+      userIds: created.users,
+      workspaceIds: created.workspaces,
+    });
+    await identityPeople.closeTestIdentity();
     await m.pool.end();
     vi.unstubAllEnvs();
   });
@@ -172,20 +161,10 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
     it.each([
       [
         "the owner with a password session",
-        { email: OWNER, loginMethod: "email", loginEmail: null },
+        { email: OWNER, method: "password" },
       ],
-      [
-        "the owner with a GitHub session",
-        { email: OWNER, loginMethod: "github", loginEmail: null },
-      ],
-      [
-        "another Google user",
-        {
-          email: "someone@gmail.com",
-          loginMethod: "google",
-          loginEmail: "someone@gmail.com",
-        },
-      ],
+      ["the owner with a GitHub session", { email: OWNER, method: "github" }],
+      ["another Google user", { email: "someone@gmail.com", method: "google" }],
       ["a signed-out visitor", null],
     ])("is a 404 for %s", async (_, session) => {
       const caller = m.createCaller(sessionContext(session));
@@ -200,46 +179,17 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
       });
     });
 
-    it("stores the login method on a real password sign-in, and that session gets a 404", async () => {
+    it("reads a real Soroi session cookie, and a non-Google session gets a 404", async () => {
+      const { signInAs } = await import("@soroi/auth/testing");
       const email = `${randomUUID()}@example.test`;
-      const password = "dokkr-test-password-1";
-      // Sign-up is off: accounts come from setOwnerAccount, as `pnpm owner:set` makes them.
-      const { setOwnerAccount } =
-        await import("~/features/accounts/server/owner-account");
-      const { hashPassword } = await import("better-auth/crypto");
-      await setOwnerAccount(
-        m.db,
-        { name: "Password user", email, password },
-        hashPassword,
-      );
-      const [row] = await m.db
-        .select({ id: m.authSchema.user.id })
-        .from(m.authSchema.user)
-        .where(m.drizzle.eq(m.authSchema.user.email, email));
-      if (!row) throw new Error("sign-up made no user");
-      created.users.push(row.id);
-      const memberships = await m.db
-        .select({ workspaceId: m.workspaces.WorkspaceMember.workspaceId })
-        .from(m.workspaces.WorkspaceMember)
-        .where(m.drizzle.eq(m.workspaces.WorkspaceMember.userId, row.id));
-      created.workspaces.push(...memberships.map((entry) => entry.workspaceId));
-      await m.db
-        .update(m.authSchema.user)
-        .set({ emailVerified: true })
-        .where(m.drizzle.eq(m.authSchema.user.id, row.id));
-
-      const { headers } = await m.auth.api.signInEmail({
-        body: { email, password },
-        returnHeaders: true,
-      });
-      const cookie = (headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+      const person = await identityPeople.createTestPerson({ email });
+      created.users.push(person.id);
+      const { cookie } = await signInAs(await m.soroiAuth(), email);
       const context = await m.trpc.createTRPCContext({
         headers: new Headers({ cookie }),
       });
-      expect(context.session?.session).toMatchObject({
-        loginMethod: "email",
-        loginEmail: null,
-      });
+      expect(context.session?.user.email).toBe(email);
+      expect(context.session?.session.method).toBe("dev");
       await expect(m.createCaller(context).overview()).rejects.toMatchObject({
         code: "NOT_FOUND",
       });
@@ -273,7 +223,7 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
 
       const ownerId = await createUser(`${tag}-owner@example.test`);
       await createUser(`${tag}-second@example.test`);
-      const paying = await m.workspaceService.createPersonalWorkspace(db, {
+      const paying = await identityPeople.createTestWorkspace(db, {
         id: ownerId,
         name: `Paying ${tag}`,
       });

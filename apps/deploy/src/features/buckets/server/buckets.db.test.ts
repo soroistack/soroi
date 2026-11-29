@@ -5,6 +5,7 @@ import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { Actor } from "~/features/operations/operations";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { SUPERADMIN_EMAIL } from "~/features/accounts/server/superadmin";
 import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
 import {
@@ -105,8 +106,6 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
     const appServers = await import("~/features/apps/server/app-servers");
     const hostCommands = await import("~/features/apps/server/host-commands");
     const { AgentCommand } = await import("~/features/databases/server/schema");
-    const { WorkspaceMember } =
-      await import("~/features/workspaces/server/schema");
     const serverDeps = {
       ...cloudDeps,
       catalog: createServerCatalog({ providers: cloudDeps.providers }),
@@ -137,7 +136,6 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
       appServers,
       hostCommands,
       AgentCommand,
-      WorkspaceMember,
     };
   }
 
@@ -148,21 +146,17 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
 
   beforeAll(async () => {
     m = await load();
-    const { db, user, drizzle } = t.get();
-    const [existing] = await db
-      .select({ id: user.id })
-      .from(user)
-      .where(drizzle.eq(user.email, SUPERADMIN_EMAIL));
+    const existing =
+      await identityPeople.findTestPersonByEmail(SUPERADMIN_EMAIL);
     if (existing) {
       ownerId = existing.id;
     } else {
       ownerId = randomUUID();
       ownerCreated = true;
-      await db.insert(user).values({
+      await identityPeople.createTestPerson({
         id: ownerId,
         name: "Owner",
         email: SUPERADMIN_EMAIL,
-        emailVerified: true,
       });
     }
   });
@@ -170,8 +164,7 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
   afterAll(async () => {
     await new Promise((resolve) => s3Server.close(resolve));
     if (ownerCreated) {
-      const { db, user, drizzle } = t.get();
-      await db.delete(user).where(drizzle.eq(user.id, ownerId));
+      await identityPeople.deleteTestIdentity({ userIds: [ownerId] });
     }
   });
 
@@ -184,13 +177,8 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
 
   // A workspace the platform owner belongs to, acting as the owner.
   async function ownerMember(): Promise<Acting & { member: Member }> {
-    const { db } = t.get();
     const member = await t.createMember();
-    await db.insert(mods().WorkspaceMember).values({
-      workspaceId: member.workspace.id,
-      userId: ownerId,
-      role: "owner",
-    });
+    await identityPeople.addTestMember(member.workspace.id, ownerId, "owner");
     return {
       workspace: member.workspace,
       actor: { type: "user", userId: ownerId },
@@ -442,10 +430,10 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
         location: "fsn1",
       }),
     ).rejects.toThrow(/not available/);
-    expect(
-      await mods().service.bucketsAllowedForUser(db, stranger.user.id),
-    ).toBe(false);
-    expect(await mods().service.bucketsAllowedForUser(db, ownerId)).toBe(true);
+    expect(await mods().service.bucketsAllowedForUser(stranger.user.id)).toBe(
+      false,
+    );
+    expect(await mods().service.bucketsAllowedForUser(ownerId)).toBe(true);
 
     // Rows written past the guards still give the stranger's app nothing.
     const { appId } = await liveApp(

@@ -25,7 +25,13 @@ describe("zone names", () => {
   });
 
   it("refuses Dokkr's own domain and its subdomains", () => {
-    for (const name of ["kaarel.dev", "dokkr.dev", "KAAREL.DEV."]) {
+    for (const name of [
+      "kaarel.dev",
+      "dokkr.dev",
+      "KAAREL.DEV.",
+      "soroi.dev",
+      "app.soroi.dev",
+    ]) {
       const parsed = createZoneInput.safeParse({ name });
       expect(parsed.success).toBe(false);
       expect(parsed.error?.issues[0]?.message).toMatch(/cannot host/);

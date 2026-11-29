@@ -1,19 +1,18 @@
 import type { McpScope } from "~/features/operations/operations";
 import type { DbOrTx } from "~/platform/db";
 import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
-import { z } from "zod/v4";
-import {
-  oauthAccessToken,
-  oauthApplication,
-  oauthConsent,
-  verification,
-} from "~/features/accounts/server/auth-schema";
 import { recordEvent } from "~/features/audit/server/service";
 import { actorFromGrant } from "~/features/mcp/server/grant-actor";
-import { McpGrant } from "~/features/mcp/server/schema";
+import {
+  denyAuthorization,
+  findAccessToken,
+  findPendingAuthorization,
+  issueAuthorizationCode,
+  revokeClientTokens,
+} from "~/features/mcp/server/oauth";
+import { McpGrant, OauthClient } from "~/features/mcp/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 import { resolveWorkspace } from "~/features/workspaces/server/service";
-import { hashToken } from "~/platform/encryption";
 
 export interface McpRefusal {
   ok: false;
@@ -22,21 +21,6 @@ export interface McpRefusal {
 }
 
 const UNNAMED_CLIENT = "Unnamed agent";
-
-// The part of the plugin's consent code record that Dokkr reads.
-const consentCodeValue = z.object({
-  clientId: z.string(),
-  userId: z.string(),
-  requireConsent: z.boolean(),
-});
-
-function parseJson(value: string): unknown {
-  try {
-    return JSON.parse(value);
-  } catch {
-    return null;
-  }
-}
 
 const CONSENT_NOT_FOUND: McpRefusal = {
   ok: false,
@@ -50,38 +34,20 @@ export async function readConsentRequest(
   args: { consentCode: string; userId: string },
   now = new Date(),
 ) {
-  const [code] = await db
-    .select({ value: verification.value, expiresAt: verification.expiresAt })
-    .from(verification)
-    .where(eq(verification.identifier, args.consentCode));
-  if (!code) return CONSENT_NOT_FOUND;
-  if (code.expiresAt.getTime() <= now.getTime()) {
+  const pending = await findPendingAuthorization(db, args, now);
+  if (!pending) return CONSENT_NOT_FOUND;
+  if (pending.expired) {
     return {
       ok: false,
       reason: "expired",
       message: "This connection request expired. Connect the agent again.",
     } satisfies McpRefusal;
   }
-  const parsed = consentCodeValue.safeParse(parseJson(code.value));
-  if (
-    !parsed.success ||
-    !parsed.data.requireConsent ||
-    parsed.data.userId !== args.userId
-  ) {
-    return CONSENT_NOT_FOUND;
-  }
-  const [client] = await db
-    .select({
-      name: oauthApplication.name,
-      disabled: oauthApplication.disabled,
-    })
-    .from(oauthApplication)
-    .where(eq(oauthApplication.clientId, parsed.data.clientId));
-  if (!client || client.disabled) return CONSENT_NOT_FOUND;
   return {
     ok: true as const,
-    clientId: parsed.data.clientId,
-    clientName: client.name ?? UNNAMED_CLIENT,
+    authorizationId: pending.authorization.id,
+    clientId: pending.authorization.clientId,
+    clientName: pending.clientName ?? UNNAMED_CLIENT,
   };
 }
 
@@ -107,9 +73,9 @@ export async function findActiveGrant(
   return grant ?? null;
 }
 
-// Stores the user's choices for the client, replacing an earlier grant.
-// `issueCode` asks the OAuth plugin for the authorization code. If it fails, no grant is stored.
-export async function grantConsent<T>(
+// Stores the user's choices for the client, replacing an earlier grant, and issues the
+// authorization code. Returns the client's redirect with the code.
+export async function grantConsent(
   db: DbOrTx,
   args: {
     consentCode: string;
@@ -118,9 +84,9 @@ export async function grantConsent<T>(
     scope: McpScope;
     spendCapCents: number;
   },
-  issueCode: () => Promise<T>,
+  now = new Date(),
 ) {
-  const request = await readConsentRequest(db, args);
+  const request = await readConsentRequest(db, args, now);
   if (!request.ok) return request;
   const membership = await resolveWorkspace(db, args.userId, args.workspaceId);
   if (!membership) return CONSENT_NOT_FOUND;
@@ -128,7 +94,7 @@ export async function grantConsent<T>(
   return db.transaction(async (tx) => {
     await tx
       .update(McpGrant)
-      .set({ revokedAt: new Date() })
+      .set({ revokedAt: now })
       .where(
         and(
           eq(McpGrant.userId, args.userId),
@@ -154,9 +120,22 @@ export async function grantConsent<T>(
       subject: { type: "agent", id: grant.id, label: request.clientName },
       details: { scope: args.scope, spendCapCents: args.spendCapCents },
     });
-    const issued = await issueCode();
-    return { ok: true as const, grantId: grant.id, issued };
+    const redirectUri = await issueAuthorizationCode(
+      tx,
+      { authorizationId: request.authorizationId, grantId: grant.id },
+      now,
+    );
+    return { ok: true as const, grantId: grant.id, redirectUri };
   });
+}
+
+// The person refused the agent. Returns the client's redirect with access_denied.
+export async function denyConsent(
+  db: DbOrTx,
+  args: { consentCode: string; userId: string },
+) {
+  const redirectUri = await denyAuthorization(db, args);
+  return redirectUri ? { ok: true as const, redirectUri } : CONSENT_NOT_FOUND;
 }
 
 export interface McpAuthFailure {
@@ -170,8 +149,7 @@ function bearerToken(headers: Headers) {
 }
 
 // Maps an OAuth access token to the user's grant, workspace and MCP actor.
-// Reads the plugin's token table directly, like the plugin's getMcpSession, and also checks expiry.
-// The table holds sha256 hashes of the tokens (see hashed-oauth-tokens.ts).
+// The token table holds sha256 hashes. Membership comes from Soroi Account on every request.
 export async function authenticateMcpRequest(
   db: DbOrTx,
   headers: Headers,
@@ -180,22 +158,8 @@ export async function authenticateMcpRequest(
   const token = bearerToken(headers);
   if (!token) return { ok: false, reason: "missing_token" } as McpAuthFailure;
 
-  const [access] = await db
-    .select({
-      clientId: oauthAccessToken.clientId,
-      userId: oauthAccessToken.userId,
-      expiresAt: oauthAccessToken.accessTokenExpiresAt,
-    })
-    .from(oauthAccessToken)
-    .where(eq(oauthAccessToken.accessToken, hashToken(token)));
-  if (
-    !access?.clientId ||
-    !access.userId ||
-    !access.expiresAt ||
-    access.expiresAt.getTime() <= now.getTime()
-  ) {
-    return { ok: false, reason: "invalid_token" } as McpAuthFailure;
-  }
+  const access = await findAccessToken(db, token, now);
+  if (!access) return { ok: false, reason: "invalid_token" } as McpAuthFailure;
 
   const [grant] = await db
     .select()
@@ -243,7 +207,7 @@ async function touchGrant(db: DbOrTx, grantId: string, now: Date) {
 
 const grantColumns = {
   id: McpGrant.id,
-  clientName: oauthApplication.name,
+  clientName: OauthClient.name,
   workspaceId: McpGrant.workspaceId,
   workspaceName: Workspace.name,
   scope: McpGrant.scope,
@@ -257,10 +221,7 @@ export async function listGrantsForUser(db: DbOrTx, userId: string) {
   const rows = await db
     .select(grantColumns)
     .from(McpGrant)
-    .innerJoin(
-      oauthApplication,
-      eq(oauthApplication.clientId, McpGrant.oauthClientId),
-    )
+    .leftJoin(OauthClient, eq(OauthClient.clientId, McpGrant.oauthClientId))
     .innerJoin(Workspace, eq(Workspace.id, McpGrant.workspaceId))
     .where(and(eq(McpGrant.userId, userId), isNull(McpGrant.revokedAt)))
     .orderBy(desc(McpGrant.createdAt));
@@ -273,19 +234,16 @@ export async function listGrantsForUser(db: DbOrTx, userId: string) {
 // Client names of every grant in the workspace, revoked ones included, so old plans keep their label.
 export async function listAgentNames(db: DbOrTx, workspaceId: string) {
   const rows = await db
-    .select({ id: McpGrant.id, clientName: oauthApplication.name })
+    .select({ id: McpGrant.id, clientName: OauthClient.name })
     .from(McpGrant)
-    .innerJoin(
-      oauthApplication,
-      eq(oauthApplication.clientId, McpGrant.oauthClientId),
-    )
+    .leftJoin(OauthClient, eq(OauthClient.clientId, McpGrant.oauthClientId))
     .where(eq(McpGrant.workspaceId, workspaceId));
   return Object.fromEntries(
     rows.map((row) => [row.id, row.clientName ?? UNNAMED_CLIENT]),
   );
 }
 
-// Revokes the grant and deletes the client's OAuth tokens and consent for this user.
+// Revokes the grant and deletes the client's OAuth tokens and pending codes for this user.
 // The agent must go through consent again to reconnect.
 export async function revokeGrant(
   db: DbOrTx,
@@ -308,9 +266,9 @@ export async function revokeGrant(
       });
     if (!grant) return { ok: false as const, reason: "not_found" as const };
     const [client] = await tx
-      .select({ name: oauthApplication.name })
-      .from(oauthApplication)
-      .where(eq(oauthApplication.clientId, grant.oauthClientId));
+      .select({ name: OauthClient.name })
+      .from(OauthClient)
+      .where(eq(OauthClient.clientId, grant.oauthClientId));
     await recordEvent(tx, {
       workspaceId: grant.workspaceId,
       actor: { type: "user", id: args.userId, label: null },
@@ -321,13 +279,10 @@ export async function revokeGrant(
         label: client?.name ?? UNNAMED_CLIENT,
       },
     });
-    const sameClient = (table: typeof oauthAccessToken | typeof oauthConsent) =>
-      and(
-        eq(table.clientId, grant.oauthClientId),
-        eq(table.userId, args.userId),
-      );
-    await tx.delete(oauthAccessToken).where(sameClient(oauthAccessToken));
-    await tx.delete(oauthConsent).where(sameClient(oauthConsent));
+    await revokeClientTokens(tx, {
+      clientId: grant.oauthClientId,
+      userId: args.userId,
+    });
     return { ok: true as const };
   });
 }

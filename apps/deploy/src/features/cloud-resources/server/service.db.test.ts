@@ -51,7 +51,7 @@ describe.skipIf(!databaseUrl)("cloud resources (database)", () => {
   beforeAll(async () => {
     vi.stubEnv("POSTGRES_URL", databaseUrl ?? "");
     vi.stubEnv("BASE_URL", "http://localhost:3000");
-    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret");
+    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret");
     vi.stubEnv(
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,

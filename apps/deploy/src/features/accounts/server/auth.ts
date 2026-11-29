@@ -1,129 +1,71 @@
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { and, desc, eq } from "drizzle-orm";
-import { authOptions } from "~/features/accounts/server/auth-config";
-import * as authSchema from "~/features/accounts/server/auth-schema";
-import { withHashedOAuthTokens } from "~/features/accounts/server/hashed-oauth-tokens";
-import { sessionLoginFields } from "~/features/accounts/server/login-method";
-import { sendEmail } from "~/features/email/server/send-email";
-import { createPersonalWorkspace } from "~/features/workspaces/server/service";
-import { db } from "~/platform/db";
+import { createAuth, password, pg } from "@soroi/auth";
+import { tanstackStart } from "@soroi/auth/tanstack";
+import { appUrl, suiteOrigins } from "@soroi/suite/urls";
+import { identityConnection } from "~/features/accounts/server/identity-db";
 import { env } from "~/platform/env";
 
-async function latestGoogleAccount(userId: string) {
-  const [row] = await db
-    .select({
-      accountId: authSchema.account.accountId,
-      idToken: authSchema.account.idToken,
-    })
-    .from(authSchema.account)
-    .where(
-      and(
-        eq(authSchema.account.userId, userId),
-        eq(authSchema.account.providerId, "google"),
-      ),
-    )
-    .orderBy(desc(authSchema.account.updatedAt))
-    .limit(1);
-  return row ?? null;
+function buildAuth(identityPool: Parameters<typeof pg>[0]) {
+  const account = (path: string) => appUrl("account", env.SOROI_DOMAIN, path);
+  // Soroi Account signs people in and owns the "auth" schema. Deploy only reads the shared
+  // session cookie, the user and the active workspace.
+  return createAuth({
+    url: env.BASE_URL,
+    secret: env.AUTH_SECRET,
+    db: pg(identityPool),
+    framework: tanstackStart(),
+    appName: "Soroi Deploy",
+    methods: [password()],
+    cookie: { name: "soroi", domain: env.SOROI_DOMAIN },
+    trustedOrigins: suiteOrigins(env.SOROI_DOMAIN),
+    pages: {
+      signIn: account("/login"),
+      afterSignOut: account("/login"),
+      error: account("/login"),
+      acceptInvite: account("/invite"),
+    },
+    workspaces: { roles: ["owner", "admin", "member"] },
+    migrate: "manual",
+  });
 }
 
-const socialProviders = {
-  ...(env.GITHUB_CLIENT_ID && {
-    github: {
-      clientId: env.GITHUB_CLIENT_ID,
-      clientSecret: env.GITHUB_CLIENT_SECRET,
-      disableImplicitSignUp: true,
-    },
-  }),
-  ...(env.GOOGLE_CLIENT_ID && {
-    google: {
-      clientId: env.GOOGLE_CLIENT_ID,
-      clientSecret: env.GOOGLE_CLIENT_SECRET,
-      disableImplicitSignUp: true,
-    },
-  }),
-};
+let instance: Promise<ReturnType<typeof buildAuth>> | null = null;
 
-export const auth = betterAuth({
-  ...authOptions,
-  baseURL: env.BASE_URL,
-  secret: env.AUTH_SECRET,
-  trustedOrigins: [env.BASE_URL],
-  advanced: {
-    // Secure, __Secure- prefixed cookies whenever Dokkr runs on HTTPS. Production requires HTTPS.
-    useSecureCookies: env.BASE_URL.startsWith("https://"),
-    // Caddy replaces X-Forwarded-For with the real client IP, so the rate limits count per client.
-    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
-  },
-  database: withHashedOAuthTokens(
-    drizzleAdapter(db, { provider: "pg", schema: authSchema }),
-  ),
-  // Per IP. Memory storage is enough while Dokkr runs as one process.
-  rateLimit: {
-    enabled: true,
-    storage: "memory",
-    window: 60,
-    max: 100,
-    customRules: {
-      "/sign-in/email": { window: 60, max: 5 },
-      "/sign-up/email": { window: 3600, max: 5 },
-      "/request-password-reset": { window: 900, max: 3 },
-      "/send-verification-email": { window: 900, max: 3 },
-      "/change-password": { window: 60, max: 5 },
-      // MCP dynamic client registration needs no sign-in, so it gets a tight limit.
-      "/mcp/register": { window: 3600, max: 20 },
-    },
-  },
-  emailAndPassword: {
-    ...authOptions.emailAndPassword,
-    sendResetPassword: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Reset your Dokkr password",
-        text: `Open this link to set a new password:\n${url}\n\nIf you did not ask for this, ignore this email.`,
-      });
-    },
-  },
-  emailVerification: {
-    sendOnSignUp: true,
-    sendOnSignIn: true,
-    autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Confirm your email for Dokkr",
-        text: `Open this link to confirm your email:\n${url}`,
-      });
-    },
-  },
-  socialProviders,
-  databaseHooks: {
-    // Records how the session signed in. The superadmin panel accepts only Google sessions.
-    session: {
-      create: {
-        before: async (session, context) => ({
-          data: {
-            ...session,
-            ...(await sessionLoginFields(session.userId, context, {
-              googleClientId: env.GOOGLE_CLIENT_ID,
-              latestGoogleAccount,
-            })),
-          },
-        }),
-      },
-    },
+// Built on first use, so scripts and the agent API never need the identity settings.
+export function soroiAuth() {
+  instance ??= identityConnection().then(({ pool }) => buildAuth(pool));
+  return instance;
+}
+
+export interface Viewer {
+  user: { id: string; email: string; name: string; emailVerified: boolean };
+  // `workspaceId` is the active workspace that Soroi Account's switcher sets.
+  session: { id: string; method: string; workspaceId: string | null };
+}
+
+// The person behind a browser request, or null. Only the cookie is passed on:
+// a bearer token never acts as a person in Deploy's UI API. Agents use /mcp.
+export async function viewerFromHeaders(
+  headers: Headers,
+): Promise<Viewer | null> {
+  const cookie = headers.get("cookie");
+  if (!cookie) return null;
+  const auth = await soroiAuth();
+  const api = auth.withRequest(
+    new Request(env.BASE_URL, { headers: { cookie } }),
+  );
+  const current = await api.session();
+  if (!current || current.session.method === "token") return null;
+  return {
     user: {
-      create: {
-        after: async (user) => {
-          await createPersonalWorkspace(db, user);
-        },
-      },
+      id: current.user.id,
+      email: current.user.email,
+      name: current.user.name ?? current.user.email,
+      emailVerified: current.user.emailVerified,
     },
-  },
-  // tanstackStartCookies must stay last.
-  plugins: [...authOptions.plugins, tanstackStartCookies()],
-});
-
-export type Session = typeof auth.$Infer.Session;
+    session: {
+      id: current.session.id,
+      method: current.session.method,
+      workspaceId: current.session.workspaceId,
+    },
+  };
+}

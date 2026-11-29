@@ -130,7 +130,7 @@ async function health(db: DbOrTx, now: Date) {
 export async function getPlatformOverview(db: DbOrTx, now = new Date()) {
   const [users, workspaces, money, infra, healthView, operatorActions, events] =
     await Promise.all([
-      signupStats(db, now),
+      signupStats(now),
       countWorkspaces(db),
       getPlatformBillingOverview(db, now),
       infrastructure(db, now),

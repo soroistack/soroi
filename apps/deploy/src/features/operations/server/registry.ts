@@ -10,7 +10,6 @@ import { firewallOperations } from "~/features/firewalls/server/operations";
 import { ipOperations } from "~/features/ips/server/operations";
 import { loadBalancerOperations } from "~/features/load-balancers/server/operations";
 import { networkOperations } from "~/features/networks/server/operations";
-import { workspaceRename } from "~/features/operations/server/workspace-rename";
 import { patchOperations } from "~/features/patching/server/operations";
 import { placementGroupOperations } from "~/features/placement-groups/server/operations";
 import { projectOperations } from "~/features/projects/server/operations";
@@ -35,7 +34,6 @@ export function createRegistry(operations: OperationDefinition[]) {
 
 // Every operation the UI, MCP and the assistant can run. Each feature adds its operations here.
 export const operationRegistry: OperationRegistry = createRegistry([
-  workspaceRename,
   sshKeyOperations.create,
   sshKeyOperations.remove,
   ...Object.values(serverOperations),

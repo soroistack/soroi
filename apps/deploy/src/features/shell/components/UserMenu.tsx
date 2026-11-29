@@ -1,6 +1,6 @@
-import { useMatch, useNavigate, useRouter } from "@tanstack/react-router";
+import { useMatch, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
-import { authClient } from "~/features/accounts/auth-client";
+import { signOut as signOutEverywhere } from "~/features/accounts/session-guards";
 import { navItemsIn } from "~/features/shell/nav-items";
 import { DropdownMenu } from "~/ui/DropdownMenu";
 
@@ -18,17 +18,16 @@ function initialsOf(name: string) {
 
 export function UserMenu() {
   const navigate = useNavigate();
-  const router = useRouter();
   const user = useMatch({
     from: "/_app",
     shouldThrow: false,
     select: (match) => match.context.user,
   });
 
+  // Signs out of every Soroi app, then shows the Account login.
   const signOut = async () => {
-    await authClient.signOut();
-    await router.invalidate();
-    await navigate({ to: "/sign-in" });
+    const { redirectTo } = await signOutEverywhere();
+    window.location.assign(redirectTo);
   };
 
   return (

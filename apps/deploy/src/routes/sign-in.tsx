@@ -1,46 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod/v4";
-import { safeRedirectPath } from "~/features/accounts/accounts";
-import { AuthPanel } from "~/features/accounts/components/AuthPanel";
-import { SignInForm } from "~/features/accounts/components/SignInForm";
-import { SocialSignInButtons } from "~/features/accounts/components/SocialSignInButtons";
 import {
-  getSignInMethods,
-  redirectSignedIn,
-} from "~/features/accounts/session-guards";
-import { Alert } from "~/ui/Alert";
+  accountLoginUrl,
+  safeRedirectPath,
+} from "~/features/accounts/accounts";
 
+// Sign-in lives in Soroi Account. Old links and the landing page still point here.
 export const Route = createFileRoute("/sign-in")({
-  staticData: { shell: false },
   validateSearch: z.object({
     redirect: z.string().optional().catch(undefined),
-    reset: z.boolean().optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "Sign in · Soroi Deploy" }] }),
-  beforeLoad: async ({ search }) => {
-    await redirectSignedIn({ data: { redirect: search.redirect } });
+  beforeLoad: ({ search }) => {
+    throw redirect({
+      href: accountLoginUrl(safeRedirectPath(search.redirect)),
+    });
   },
-  loader: () => getSignInMethods(),
-  component: RouteComponent,
 });
-
-function RouteComponent() {
-  const methods = Route.useLoaderData();
-  const search = Route.useSearch();
-  const redirect = safeRedirectPath(search.redirect);
-
-  return (
-    <AuthPanel
-      title="Welcome back"
-      description="Sign in to reach mission control."
-    >
-      {search.reset ? (
-        <Alert tone="info">
-          Your password is changed. Sign in with the new one.
-        </Alert>
-      ) : null}
-      <SocialSignInButtons methods={methods} redirect={redirect} />
-      <SignInForm redirect={redirect} />
-    </AuthPanel>
-  );
-}

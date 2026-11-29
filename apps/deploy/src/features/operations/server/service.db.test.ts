@@ -8,7 +8,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod/v4";
-import { user } from "~/features/accounts/server/auth-schema";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { AuditEvent } from "~/features/audit/server/schema";
 import { pollPendingActions } from "~/features/operations/server/action-tracker";
 import {
@@ -29,10 +29,9 @@ import {
   rejectPlan,
   runOperation,
 } from "~/features/operations/server/service";
-import { workspaceRename } from "~/features/operations/server/workspace-rename";
+import { testRenameWorkspace } from "~/features/operations/server/test-operations";
 import { HetznerProject } from "~/features/project-pool/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
-import { createPersonalWorkspace } from "~/features/workspaces/server/service";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -152,7 +151,7 @@ const passingGuards: Guards = {
 
 const deps: OperationsDeps = {
   registry: createRegistry([
-    workspaceRename,
+    testRenameWorkspace,
     slowOp,
     deleteOp,
     buyOp,
@@ -193,10 +192,15 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
 
   async function createMember() {
     const id = randomUUID();
-    await db
-      .insert(user)
-      .values({ id, name: "Test", email: `${id}@example.test` });
-    const workspace = await createPersonalWorkspace(db, { id, name: "Test" });
+    await identityPeople.createTestPerson({
+      id,
+      name: "Test",
+      email: `${id}@example.test`,
+    });
+    const workspace = await identityPeople.createTestWorkspace(db, {
+      id,
+      name: "Test",
+    });
     return {
       user: { id },
       workspace,
@@ -224,14 +228,18 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
     return result;
   }
 
-  it("plans, auto-approves and executes the built-in rename", async () => {
+  it("plans, auto-approves and executes a free rename", async () => {
     const { workspace, actor } = await createMember();
-    const result = await runOperation(db, {
-      workspace,
-      actor,
-      operation: "workspace.rename",
-      input: { name: "  Dokkr HQ " },
-    });
+    const result = await runOperation(
+      db,
+      {
+        workspace,
+        actor,
+        operation: "test.rename_workspace",
+        input: { name: "  Dokkr HQ " },
+      },
+      deps,
+    );
     if (!result.ok || !("execution" in result)) {
       throw new Error("Expected an executed plan.");
     }
@@ -275,7 +283,7 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
         {
           workspace,
           actor,
-          operation: "workspace.rename",
+          operation: "test.rename_workspace",
           input: { name: "" },
         },
         deps,

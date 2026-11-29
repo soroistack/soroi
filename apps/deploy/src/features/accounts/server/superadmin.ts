@@ -5,24 +5,19 @@ export const SUPERADMIN_EMAIL = "kaareloun@gmail.com";
 export type SuperadminAccess = { ok: true; devBypass: boolean } | { ok: false };
 
 // Pure, so tests can check every case. operator-role.ts passes the env in.
+// `method` is how the Soroi session signed in ("google", "password", "github", "token", …).
 export function superadminAccess(input: {
   user: { email: string; emailVerified: boolean } | null;
-  session: { loginMethod?: string | null; loginEmail?: string | null } | null;
+  session: { method: string } | null;
   appEnv: string;
-  googleConfigured: boolean;
 }): SuperadminAccess {
   const { user, session } = input;
   if (!user || !session || !user.emailVerified) return { ok: false };
   if (user.email.toLowerCase() !== SUPERADMIN_EMAIL) return { ok: false };
-  if (input.googleConfigured) {
-    // A password or GitHub session for the same email does not count. Google must vouch for the email.
-    const google =
-      session.loginMethod === "google" &&
-      session.loginEmail === SUPERADMIN_EMAIL;
-    return google ? { ok: true, devBypass: false } : { ok: false };
-  }
-  // Without Google keys, development lets the owner in after any sign-in. Production requires the keys.
-  return input.appEnv === "development"
+  // A password, GitHub or API token session for the same email does not count. Google must vouch for it.
+  if (session.method === "google") return { ok: true, devBypass: false };
+  // Local Account setups often have no Google keys, so development accepts any browser sign-in.
+  return input.appEnv === "development" && session.method !== "token"
     ? { ok: true, devBypass: true }
     : { ok: false };
 }

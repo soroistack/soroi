@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  accountLoginUrl,
   safeRedirectPath,
-  verifyEmailCallback,
 } from "~/features/accounts/accounts";
 import {
   cleanLaunchPrompt,
@@ -9,10 +9,6 @@ import {
   launchPromptPath,
   MAX_LAUNCH_PROMPT_LENGTH,
 } from "~/features/landing/prompt-handoff";
-
-// better-auth's rule for relative callback URLs (auth/trusted-origins).
-const BETTER_AUTH_RELATIVE =
-  /^\/(?!\/|\\|%2f|%5c)[\w\-.+/@]*(?:\?[\w\-.+/=&%@]*)?$/;
 
 const PROMPT =
   "I have an app called combobulator (it's on GitHub!). Uses Postgres* & ~cron. Put it online at combobulator.app.";
@@ -34,7 +30,7 @@ describe("cleanLaunchPrompt", () => {
   });
 });
 
-describe("prompt hand-off through sign-up", () => {
+describe("prompt hand-off through sign-in", () => {
   it("builds a same-site path that round-trips the prompt", () => {
     const path = launchPromptPath(PROMPT);
     expect(safeRedirectPath(path)).toBe(path);
@@ -43,26 +39,11 @@ describe("prompt hand-off through sign-up", () => {
     expect(url.searchParams.get("prompt")).toBe(PROMPT);
   });
 
-  it("passes better-auth's callback check for social sign-in", () => {
-    expect(launchPromptPath(PROMPT)).toMatch(BETTER_AUTH_RELATIVE);
-  });
-
-  it("keeps the prompt through the email confirmation link", () => {
-    const callback = verifyEmailCallback(launchPromptPath(PROMPT));
-    expect(callback).toMatch(BETTER_AUTH_RELATIVE);
-    const redirect = new URL(callback, "https://dokkr.dev").searchParams.get(
-      "redirect",
-    );
-    expect(redirect).toBe(launchPromptPath(PROMPT));
-    expect(
-      new URL(redirect ?? "", "https://dokkr.dev").searchParams.get("prompt"),
-    ).toBe(PROMPT);
-  });
-
-  it("drops unsafe redirects from the confirmation link", () => {
-    expect(verifyEmailCallback(undefined)).toBe("/verify-email");
-    expect(verifyEmailCallback("https://evil.example")).toBe("/verify-email");
-    expect(verifyEmailCallback("//evil.example")).toBe("/verify-email");
+  it("keeps the prompt through the Soroi Account login", () => {
+    const login = new URL(accountLoginUrl(launchPromptPath(PROMPT)));
+    const next = new URL(login.searchParams.get("next") ?? "");
+    expect(next.pathname).toBe("/");
+    expect(next.searchParams.get("prompt")).toBe(PROMPT);
   });
 
   it("returns home for an empty prompt", () => {

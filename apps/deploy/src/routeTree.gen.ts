@@ -10,11 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as McpRouteImport } from './routes/mcp'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as NotEnabledRouteImport } from './routes/not-enabled'
 import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known.oauth-authorization-server'
 import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known.oauth-protected-resource'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
@@ -29,6 +27,9 @@ import { Route as ApiDeployRouteImport } from './routes/api.deploy'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
+import { Route as OauthRegisterRouteImport } from './routes/oauth.register'
+import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
+import { Route as OauthTokenRouteImport } from './routes/oauth.token'
 import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
 import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
 import { Route as AppAppsIndexRouteImport } from './routes/_app.apps.index'
@@ -58,29 +59,19 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const NotEnabledRoute = NotEnabledRouteImport.update({
+  id: '/not-enabled',
+  path: '/not-enabled',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const VerifyEmailRoute = VerifyEmailRouteImport.update({
-  id: '/verify-email',
-  path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownOauthAuthorizationServerRoute =
@@ -153,6 +144,21 @@ const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
 const OauthConsentRoute = OauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthRegisterRoute = OauthRegisterRouteImport.update({
+  id: '/oauth/register',
+  path: '/oauth/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthRevokeRoute = OauthRevokeRouteImport.update({
+  id: '/oauth/revoke',
+  path: '/oauth/revoke',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthTokenRoute = OauthTokenRouteImport.update({
+  id: '/oauth/token',
+  path: '/oauth/token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppApprovalsIndexRoute = AppApprovalsIndexRouteImport.update({
@@ -280,11 +286,9 @@ const ApiAgentMoveFileMoveIdKindRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
-  '/forgot-password': typeof ForgotPasswordRoute
   '/mcp': typeof McpRoute
-  '/reset-password': typeof ResetPasswordRoute
+  '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
-  '/verify-email': typeof VerifyEmailRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
   '/agents': typeof AppAgentsRoute
@@ -298,6 +302,9 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/register': typeof OauthRegisterRoute
+  '/oauth/revoke': typeof OauthRevokeRoute
+  '/oauth/token': typeof OauthTokenRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
@@ -324,11 +331,9 @@ export interface FileRoutesByFullPath {
   '/api/agent/move-file/$moveId/$kind': typeof ApiAgentMoveFileMoveIdKindRoute
 }
 export interface FileRoutesByTo {
-  '/forgot-password': typeof ForgotPasswordRoute
   '/mcp': typeof McpRoute
-  '/reset-password': typeof ResetPasswordRoute
+  '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
-  '/verify-email': typeof VerifyEmailRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
   '/agents': typeof AppAgentsRoute
@@ -342,6 +347,9 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/register': typeof OauthRegisterRoute
+  '/oauth/revoke': typeof OauthRevokeRoute
+  '/oauth/token': typeof OauthTokenRoute
   '/': typeof AppIndexRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
@@ -371,11 +379,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
-  '/forgot-password': typeof ForgotPasswordRoute
   '/mcp': typeof McpRoute
-  '/reset-password': typeof ResetPasswordRoute
+  '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
-  '/verify-email': typeof VerifyEmailRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
   '/_app/agents': typeof AppAgentsRoute
@@ -389,6 +395,9 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/register': typeof OauthRegisterRoute
+  '/oauth/revoke': typeof OauthRevokeRoute
+  '/oauth/token': typeof OauthTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/_app/apps/$appId': typeof AppAppsAppIdRoute
@@ -419,11 +428,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/forgot-password'
     | '/mcp'
-    | '/reset-password'
+    | '/not-enabled'
     | '/sign-in'
-    | '/verify-email'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
     | '/agents'
@@ -437,6 +444,9 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
+    | '/oauth/register'
+    | '/oauth/revoke'
+    | '/oauth/token'
     | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
@@ -463,11 +473,9 @@ export interface FileRouteTypes {
     | '/api/agent/move-file/$moveId/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/forgot-password'
     | '/mcp'
-    | '/reset-password'
+    | '/not-enabled'
     | '/sign-in'
-    | '/verify-email'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
     | '/agents'
@@ -481,6 +489,9 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
+    | '/oauth/register'
+    | '/oauth/revoke'
+    | '/oauth/token'
     | '/'
     | '/approvals/$planId'
     | '/apps/$appId'
@@ -509,11 +520,9 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
-    | '/forgot-password'
     | '/mcp'
-    | '/reset-password'
+    | '/not-enabled'
     | '/sign-in'
-    | '/verify-email'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
     | '/_app/agents'
@@ -527,6 +536,9 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/oauth/authorize'
     | '/oauth/consent'
+    | '/oauth/register'
+    | '/oauth/revoke'
+    | '/oauth/token'
     | '/_app/'
     | '/_app/approvals/$planId'
     | '/_app/apps/$appId'
@@ -556,17 +568,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
-  ForgotPasswordRoute: typeof ForgotPasswordRoute
   McpRoute: typeof McpRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
+  NotEnabledRoute: typeof NotEnabledRoute
   SignInRoute: typeof SignInRoute
-  VerifyEmailRoute: typeof VerifyEmailRoute
   DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   OauthConsentRoute: typeof OauthConsentRoute
+  OauthRegisterRoute: typeof OauthRegisterRoute
+  OauthRevokeRoute: typeof OauthRevokeRoute
+  OauthTokenRoute: typeof OauthTokenRoute
   ApiAgentAppLogsRoute: typeof ApiAgentAppLogsRoute
   ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
   ApiAgentBootstrapRoute: typeof ApiAgentBootstrapRoute
@@ -589,13 +602,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/mcp': {
       id: '/mcp'
       path: '/mcp'
@@ -603,11 +609,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
+    '/not-enabled': {
+      id: '/not-enabled'
+      path: '/not-enabled'
+      fullPath: '/not-enabled'
+      preLoaderRoute: typeof NotEnabledRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -615,13 +621,6 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/verify-email': {
-      id: '/verify-email'
-      path: '/verify-email'
-      fullPath: '/verify-email'
-      preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-authorization-server': {
@@ -720,6 +719,27 @@ declare module '@tanstack/react-router' {
       path: '/oauth/consent'
       fullPath: '/oauth/consent'
       preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/register': {
+      id: '/oauth/register'
+      path: '/oauth/register'
+      fullPath: '/oauth/register'
+      preLoaderRoute: typeof OauthRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/revoke': {
+      id: '/oauth/revoke'
+      path: '/oauth/revoke'
+      fullPath: '/oauth/revoke'
+      preLoaderRoute: typeof OauthRevokeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/token': {
+      id: '/oauth/token'
+      path: '/oauth/token'
+      fullPath: '/oauth/token'
+      preLoaderRoute: typeof OauthTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/approvals/': {
@@ -945,11 +965,9 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
-  ForgotPasswordRoute: ForgotPasswordRoute,
   McpRoute: McpRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
+  NotEnabledRoute: NotEnabledRoute,
   SignInRoute: SignInRoute,
-  VerifyEmailRoute: VerifyEmailRoute,
   DotwellKnownOauthAuthorizationServerRoute:
     DotwellKnownOauthAuthorizationServerRoute,
   DotwellKnownOauthProtectedResourceRoute:
@@ -958,6 +976,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   OauthConsentRoute: OauthConsentRoute,
+  OauthRegisterRoute: OauthRegisterRoute,
+  OauthRevokeRoute: OauthRevokeRoute,
+  OauthTokenRoute: OauthTokenRoute,
   ApiAgentAppLogsRoute: ApiAgentAppLogsRoute,
   ApiAgentBinaryRoute: ApiAgentBinaryRoute,
   ApiAgentBootstrapRoute: ApiAgentBootstrapRoute,

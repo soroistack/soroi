@@ -1,15 +1,7 @@
-import { TRPCError } from "@trpc/server";
-import { activeWorkspaceProcedure } from "~/features/workspaces/server/active-workspace-procedure";
-import {
-  listWorkspacesForUser,
-  renameWorkspace,
-} from "~/features/workspaces/server/service";
-import {
-  canManageWorkspace,
-  renameWorkspaceSchema,
-} from "~/features/workspaces/workspaces";
+import { listWorkspacesForUser } from "~/features/workspaces/server/service";
 import { createTRPCRouter, workspaceProcedure } from "~/platform/trpc";
 
+// Renaming, members and invites live in Soroi Account. Deploy only shows them.
 export const workspacesRouter = createTRPCRouter({
   me: workspaceProcedure.query(async ({ ctx }) => ({
     current: {
@@ -20,22 +12,4 @@ export const workspacesRouter = createTRPCRouter({
     },
     workspaces: await listWorkspacesForUser(ctx.db, ctx.user.id),
   })),
-
-  rename: activeWorkspaceProcedure
-    .input(renameWorkspaceSchema)
-    .mutation(async ({ ctx, input }) => {
-      if (!canManageWorkspace(ctx.workspaceRole)) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Only owners and admins can rename the workspace.",
-        });
-      }
-      const workspace = await renameWorkspace(
-        ctx.db,
-        ctx.workspace.id,
-        input.name,
-      );
-      if (!workspace) throw new TRPCError({ code: "NOT_FOUND" });
-      return workspace;
-    }),
 });

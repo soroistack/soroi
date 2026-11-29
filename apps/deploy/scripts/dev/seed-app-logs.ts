@@ -1,4 +1,4 @@
-// Seeds about a day of runtime logs for every app of the pilot user, so the Logs tab has data in
+// Seeds about a day of runtime logs for every app of the dev user, so the Logs tab has data in
 // development. Lines go through the same ingest as the agent's, so levels are detected the same way.
 // shop crashes once, runs out of memory once and gets a new version. api prints a Python traceback.
 // Run: node_modules/.bin/dotenv -- node_modules/.bin/tsx scripts/dev/seed-app-logs.ts [email]
@@ -6,14 +6,14 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq, isNull } from "drizzle-orm";
 
 import type { AppLogRequest } from "../../src/features/apps/host-protocol";
-import { user } from "../../src/features/accounts/server/auth-schema";
+import { closeIdentityConnection } from "../../src/features/accounts/server/identity-db";
 import { ingestAppLogs } from "../../src/features/app-logs/server/ingest";
 import {
   App,
   AppServer,
   Deployment,
 } from "../../src/features/apps/server/schema";
-import { WorkspaceMember } from "../../src/features/workspaces/server/schema";
+import { findDeployWorkspaceForEmail } from "../../src/features/workspaces/server/service";
 import { db, pool } from "../../src/platform/db";
 import { env } from "../../src/platform/env";
 import { requireDevelopment } from "./require-development";
@@ -143,16 +143,14 @@ function guestbookLines(start: number) {
 
 async function main() {
   requireDevelopment(env.APP_ENV);
-  const email = process.argv[2] ?? "pilot@dokkr.test";
-  const [owner] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, email));
-  if (!owner) throw new Error(`No user ${email}. Run seed-apps.ts first.`);
-  const memberships = await db
-    .select({ workspaceId: WorkspaceMember.workspaceId })
-    .from(WorkspaceMember)
-    .where(eq(WorkspaceMember.userId, owner.id));
+  const email = process.argv[2] ?? "mari@soroi.test";
+  const found = await findDeployWorkspaceForEmail(db, email);
+  if (!found) {
+    throw new Error(
+      `${email} has no Soroi workspace with Deploy. Run pnpm workspace:enable ${email} first.`,
+    );
+  }
+  const memberships = [{ workspaceId: found.workspaceId }];
   const end = Date.now();
   const start = end - 26 * HOUR;
   let stored = 0;
@@ -218,5 +216,6 @@ async function main() {
 try {
   await main();
 } finally {
+  await closeIdentityConnection();
   await pool.end();
 }

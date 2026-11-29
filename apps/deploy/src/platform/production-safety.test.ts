@@ -13,8 +13,8 @@ const PRODUCTION_ENV = {
   STRIPE_WEBHOOK_SECRET: "whsec_not_real",
   VITE_STRIPE_PUBLISHABLE_KEY: "pk_live_not_real",
   RESEND_API_KEY: "re_not_real",
-  GOOGLE_CLIENT_ID: "123.apps.googleusercontent.com",
-  GOOGLE_CLIENT_SECRET: "GOCSPX-not-real",
+  IDENTITY_DATABASE_URL: "postgres://deploy:pw@localhost:5432/soroi_never_used",
+  SOROI_DOMAIN: "soroi.dev",
   // Empty registrar and assistant keys: production must not fill them with fakes.
   PORKBUN_API_KEY: "",
   PORKBUN_SECRET_KEY: "",
@@ -103,29 +103,26 @@ describe("production has no reachable fake", () => {
     expect(
       operatorAccessOf({
         user,
-        session: { loginMethod: "email", loginEmail: null },
+        session: { method: "password" },
       }),
     ).toEqual({ role: null, devBypass: false });
     expect(
       operatorAccessOf({
         user,
-        session: { loginMethod: "google", loginEmail: "kaareloun@gmail.com" },
+        session: { method: "google" },
       }),
     ).toEqual({ role: "operator", devBypass: false });
   });
 
-  it("starts without Google keys, and the superadmin dev bypass stays off", async () => {
-    vi.stubEnv("GOOGLE_CLIENT_ID", "");
-    vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
+  it("keeps the superadmin dev bypass off", async () => {
     const { env } = await import("~/platform/env");
     const { superadminAccess } =
       await import("~/features/accounts/server/superadmin");
     expect(
       superadminAccess({
         user: { email: "kaareloun@gmail.com", emailVerified: true },
-        session: { loginMethod: "email", loginEmail: null },
+        session: { method: "password" },
         appEnv: env.APP_ENV,
-        googleConfigured: false,
       }),
     ).toEqual({ ok: false });
   });

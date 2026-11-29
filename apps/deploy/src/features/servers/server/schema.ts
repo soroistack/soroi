@@ -1,6 +1,5 @@
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { OperationPlan } from "~/features/operations/server/schema";
 import {
@@ -19,10 +18,7 @@ export const ServerStockWait = pgTable(
       .uuid()
       .notNull()
       .references(() => Workspace.id, { onDelete: "cascade" }),
-    userId: t
-      .text()
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    userId: t.text().notNull(),
     operation: t.text({ enum: STOCK_WAIT_OPERATIONS }).notNull(),
     // The operation input, exactly as the job plans it.
     input: t.jsonb().$type<unknown>().notNull(),

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Actor } from "~/features/operations/operations";
 import type { FakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { createPricingCache } from "~/features/billing/server/pricing-cache";
 import { fakeProjectProviders } from "~/features/cloud-resources/server/fake-project-providers";
 import { createHetznerProvider } from "~/providers/hetzner/capabilities";
@@ -57,7 +58,6 @@ describe.skipIf(!databaseUrl)("snapshot operations (database)", () => {
       await import("~/features/project-pool/server/schema");
     const { Workspace } = await import("~/features/workspaces/server/schema");
     const workspaces = await import("~/features/workspaces/server/service");
-    const { user } = await import("~/features/accounts/server/auth-schema");
     const { OperationPlan } =
       await import("~/features/operations/server/schema");
     const drizzle = await import("drizzle-orm");
@@ -76,7 +76,6 @@ describe.skipIf(!databaseUrl)("snapshot operations (database)", () => {
       HetznerProject,
       Workspace,
       workspaces,
-      user,
       OperationPlan,
       drizzle,
       deps: {
@@ -90,13 +89,15 @@ describe.skipIf(!databaseUrl)("snapshot operations (database)", () => {
   }
 
   async function createMember() {
-    const { db, user, Workspace, workspaces, drizzle } = modules;
+    const { db, Workspace, drizzle } = modules;
     const id = randomUUID();
-    await db
-      .insert(user)
-      .values({ id, name: "Snapshot tester", email: `${id}@example.test` });
+    await identityPeople.createTestPerson({
+      id,
+      name: "Snapshot tester",
+      email: `${id}@example.test`,
+    });
     userIds.push(id);
-    const created = await workspaces.createPersonalWorkspace(db, {
+    const created = await identityPeople.createTestWorkspace(db, {
       id,
       name: "Snapshot tester",
     });
@@ -218,7 +219,7 @@ describe.skipIf(!databaseUrl)("snapshot operations (database)", () => {
   beforeAll(async () => {
     vi.stubEnv("POSTGRES_URL", databaseUrl ?? "");
     vi.stubEnv("BASE_URL", "http://localhost:3000");
-    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret");
+    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret");
     vi.stubEnv(
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
@@ -239,8 +240,7 @@ describe.skipIf(!databaseUrl)("snapshot operations (database)", () => {
 
   afterAll(async () => {
     const { db, drizzle, pool } = modules;
-    const { CloudResource, OperationPlan, Workspace, HetznerProject, user } =
-      modules;
+    const { CloudResource, OperationPlan, Workspace, HetznerProject } = modules;
     await db
       .delete(CloudResource)
       .where(drizzle.eq(CloudResource.hetznerProjectId, projectId));
@@ -253,7 +253,7 @@ describe.skipIf(!databaseUrl)("snapshot operations (database)", () => {
         .where(drizzle.inArray(Workspace.id, workspaceIds));
     }
     if (userIds.length > 0) {
-      await db.delete(user).where(drizzle.inArray(user.id, userIds));
+      await identityPeople.deleteTestIdentity({ userIds: userIds });
     }
     await db
       .delete(HetznerProject)

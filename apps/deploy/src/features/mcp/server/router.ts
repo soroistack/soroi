@@ -1,11 +1,11 @@
 import type { McpRefusal } from "~/features/mcp/server/service";
-import { auth } from "~/features/accounts/server/auth";
 import {
   consentInput,
   consentRequestInput,
   revokeGrantInput,
 } from "~/features/mcp/mcp";
 import {
+  denyConsent,
   findActiveGrant,
   grantConsent,
   listAgentNames,
@@ -47,36 +47,27 @@ export const mcpRouter = createTRPCRouter({
       };
     }),
 
-  // Stores the grant, then lets the plugin issue the authorization code. Returns where the browser goes next.
+  // Stores the grant and issues the authorization code. Returns where the browser goes next.
   consent: protectedProcedure
     .input(consentInput)
     .mutation(async ({ ctx, input }) => {
-      const result = await grantConsent(
-        ctx.db,
-        { ...input, userId: ctx.user.id },
-        () =>
-          auth.api.oAuthConsent({
-            body: { accept: true, consent_code: input.consentCode },
-            headers: ctx.headers,
-          }),
-      );
+      const result = await grantConsent(ctx.db, {
+        ...input,
+        userId: ctx.user.id,
+      });
       if (!result.ok) throw consentError(result);
-      return { redirectUri: result.issued.redirectURI };
+      return { redirectUri: result.redirectUri };
     }),
 
   deny: protectedProcedure
     .input(consentRequestInput)
     .mutation(async ({ ctx, input }) => {
-      const request = await readConsentRequest(ctx.db, {
+      const denied = await denyConsent(ctx.db, {
         consentCode: input.consentCode,
         userId: ctx.user.id,
       });
-      if (!request.ok) throw consentError(request);
-      const denied = await auth.api.oAuthConsent({
-        body: { accept: false, consent_code: input.consentCode },
-        headers: ctx.headers,
-      });
-      return { redirectUri: denied.redirectURI };
+      if (!denied.ok) throw consentError(denied);
+      return { redirectUri: denied.redirectUri };
     }),
 
   grants: protectedProcedure.query(({ ctx }) =>

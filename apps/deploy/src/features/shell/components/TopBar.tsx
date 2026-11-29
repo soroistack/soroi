@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronsUpDown } from "lucide-react";
+import { accountUrl } from "~/features/accounts/accounts";
 import { CommandButton } from "~/features/shell/components/CommandButton";
 import { UserMenu } from "~/features/shell/components/UserMenu";
 import { UtcClock } from "~/features/shell/components/UtcClock";
@@ -16,8 +17,9 @@ export function TopBar() {
       <div className="lg:hidden">
         <Wordmark />
       </div>
-      <button
-        type="button"
+      <a
+        href={accountUrl("/")}
+        title="Switch workspace in Soroi Account"
         className="rounded-control text-fg hover:bg-raised/60 hidden h-9 cursor-pointer items-center gap-2 px-2.5 text-sm transition-colors sm:flex"
       >
         <span
@@ -28,7 +30,7 @@ export function TopBar() {
         </span>
         <span className="max-w-48 truncate">{workspaceName}</span>
         <ChevronsUpDown className="text-fg-subtle size-3.5" />
-      </button>
+      </a>
       <div className="ml-auto flex items-center gap-3">
         <UtcClock />
         <CommandButton />

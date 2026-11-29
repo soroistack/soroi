@@ -4,7 +4,7 @@ import type {
 } from "~/features/audit/audit";
 import type { DbOrTx } from "~/platform/db";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { user } from "~/features/accounts/server/auth-schema";
+import { getUsers } from "~/features/accounts/server/service";
 import { auditListInput, platformAuditListInput } from "~/features/audit/audit";
 import { AuditEvent } from "~/features/audit/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
@@ -35,7 +35,6 @@ export async function listAuditEvents(
       actorType: AuditEvent.actorType,
       actorId: AuditEvent.actorId,
       actorLabel: AuditEvent.actorLabel,
-      actorName: user.name,
       type: AuditEvent.type,
       subjectType: AuditEvent.subjectType,
       subjectId: AuditEvent.subjectId,
@@ -45,7 +44,6 @@ export async function listAuditEvents(
       createdAt: AuditEvent.createdAt,
     })
     .from(AuditEvent)
-    .leftJoin(user, eq(user.id, AuditEvent.actorId))
     .where(
       and(
         eq(AuditEvent.workspaceId, workspaceId),
@@ -59,7 +57,15 @@ export async function listAuditEvents(
     )
     .orderBy(desc(AuditEvent.createdAt), desc(AuditEvent.id))
     .limit(limit + 1);
-  const items = rows.slice(0, limit);
+  const page = rows.slice(0, limit);
+  // Names come from Soroi Account, so a renamed person shows their current name.
+  const people = await getUsers(
+    page.flatMap((row) => (row.actorId ? [row.actorId] : [])),
+  );
+  const items = page.map((row) => ({
+    ...row,
+    actorName: row.actorId ? (people.get(row.actorId)?.name ?? null) : null,
+  }));
   return {
     items,
     nextCursor: rows.length > limit ? (items.at(-1)?.id ?? null) : null,

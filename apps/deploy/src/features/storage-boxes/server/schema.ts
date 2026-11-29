@@ -3,7 +3,6 @@ import type {
   StorageBoxSubaccount,
 } from "~/providers/hetzner/resources/storage-boxes";
 import { index, pgTable } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
@@ -17,10 +16,7 @@ export const StorageBoxSecret = pgTable(
       .uuid()
       .notNull()
       .references(() => Workspace.id, { onDelete: "cascade" }),
-    userId: t
-      .text()
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    userId: t.text().notNull(),
     resourceId: t
       .uuid()
       .notNull()

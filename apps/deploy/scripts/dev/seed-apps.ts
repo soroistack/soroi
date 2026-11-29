@@ -1,4 +1,4 @@
-// Seeds apps for the pilot user, so the Apps pages, the server page and the Home stack map
+// Seeds apps for the dev user, so the Apps pages, the server page and the Home stack map
 // have data in development. No agent connects in dev, so these rows stand in for heartbeats.
 // It also seeds an extra disk on apps-fsn-1, a file storage box and two DNS zones: one points
 // at apps-fsn-1, one points nowhere. The rows stand in for the mirror; Hetzner has none of them.
@@ -16,7 +16,7 @@ import type {
   DnsRecordSet,
   DnsZone as Zone,
 } from "../../src/providers/hetzner/resources/zones";
-import { user } from "../../src/features/accounts/server/auth-schema";
+import { closeIdentityConnection } from "../../src/features/accounts/server/identity-db";
 import { databaseEnv } from "../../src/features/app-databases/app-databases";
 import {
   AppDatabase,
@@ -40,10 +40,8 @@ import {
 import { CloudResource } from "../../src/features/cloud-resources/server/schema";
 import { ManagedDatabase } from "../../src/features/databases/server/schema";
 import { DnsZone } from "../../src/features/dns/server/schema";
-import {
-  Workspace,
-  WorkspaceMember,
-} from "../../src/features/workspaces/server/schema";
+import { Workspace } from "../../src/features/workspaces/server/schema";
+import { findDeployWorkspaceForEmail } from "../../src/features/workspaces/server/service";
 import { db, pool } from "../../src/platform/db";
 import { env } from "../../src/platform/env";
 import { secrets } from "../../src/platform/secrets";
@@ -416,17 +414,15 @@ async function seedStorageAndDomains(input: {
 
 async function main() {
   requireDevelopment(env.APP_ENV);
-  const email = process.argv[2] ?? "pilot@dokkr.test";
-  const [person] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, email));
-  if (!person) throw new Error(`No user ${email}. Sign up first.`);
-  const [membership] = await db
-    .select({ workspaceId: WorkspaceMember.workspaceId })
-    .from(WorkspaceMember)
-    .where(eq(WorkspaceMember.userId, person.id));
-  if (!membership) throw new Error(`${email} has no workspace.`);
+  const email = process.argv[2] ?? "mari@soroi.test";
+  const found = await findDeployWorkspaceForEmail(db, email);
+  if (!found) {
+    throw new Error(
+      `${email} has no Soroi workspace with Deploy. Run pnpm workspace:enable ${email} first.`,
+    );
+  }
+  const person = { id: found.userId };
+  const membership = { workspaceId: found.workspaceId };
   const workspaceId = membership.workspaceId;
   const [workspace] = await db
     .select({ projectId: Workspace.hetznerProjectId })
@@ -1164,6 +1160,7 @@ async function main() {
   console.log(
     `  postgres  /databases/shared/${POSTGRES} (on apps-fsn-1, shop and guestbook)`,
   );
+  await closeIdentityConnection();
   await pool.end();
 }
 

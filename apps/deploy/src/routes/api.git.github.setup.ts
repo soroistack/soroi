@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { auth } from "~/features/accounts/server/auth";
+import { viewerFromHeaders } from "~/features/accounts/server/auth";
 import { loadAppDeps } from "~/features/apps/server/app-deps";
 import { completeGithubInstall } from "~/features/apps/server/git-connect";
 import { defaultCloudDeps } from "~/features/cloud-resources/server/service";
@@ -12,12 +12,12 @@ export const Route = createFileRoute("/api/git/github/setup")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
-        const session = await auth.api.getSession({ headers: request.headers });
+        const session = await viewerFromHeaders(request.headers);
         const back = new URL("/apps", env.BASE_URL);
-        if (!session?.user) {
+        if (!session) {
           back.searchParams.set(
             "gitError",
-            "Sign in to Dokkr, then connect GitHub again.",
+            "Sign in to Soroi, then connect GitHub again.",
           );
           return Response.redirect(back.toString(), 302);
         }

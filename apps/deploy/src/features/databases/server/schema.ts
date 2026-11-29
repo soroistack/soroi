@@ -4,7 +4,6 @@ import type {
 } from "~/features/databases/agent-protocol";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 import { HOST_COMMAND_TYPES } from "~/features/apps/apps";
 import { AppServer } from "~/features/apps/server/schema";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
@@ -273,7 +272,7 @@ export const DatabaseCredentialReveal = pgTable(
       .notNull()
       .references(() => Workspace.id, { onDelete: "cascade" }),
     // The person who may reveal it. MCP and assistant plans reveal to the user behind them.
-    userId: t.text().references(() => user.id, { onDelete: "cascade" }),
+    userId: t.text(),
     role: t.text().notNull(),
     database: t.text().notNull(),
     // Cleared when revealed or expired.

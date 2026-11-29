@@ -1,6 +1,5 @@
 import type { VulnerabilityAlert } from "~/features/vulnerabilities/vulnerabilities";
 import { pgTable, uniqueIndex } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 
 // Every feed item already read, per feed. A feed with no rows has not run yet: its first scan only records.
 export const VulnerabilityFeedItem = pgTable(
@@ -51,11 +50,7 @@ export const VulnerabilityScan = pgTable("vulnerability_scan", (t) => ({
 // The visitor's previous visit, so the page can mark what arrived since. Visits less than 30 minutes apart are one.
 export const VulnerabilityVisit = pgTable("vulnerability_visit", (t) => ({
   id: t.uuid().defaultRandom().primaryKey(),
-  userId: t
-    .text()
-    .notNull()
-    .unique()
-    .references(() => user.id, { onDelete: "cascade" }),
+  userId: t.text().notNull().unique(),
   lastSeenAt: t.timestamp({ withTimezone: true }).notNull(),
   previousVisitAt: t.timestamp({ withTimezone: true }),
 }));

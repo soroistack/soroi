@@ -11,7 +11,7 @@ import { createPlanProcedures } from "~/features/operations/server/plan-procedur
 import { createTRPCRouter, workspaceProcedure } from "~/platform/trpc";
 
 const bucketsProcedure = workspaceProcedure.use(async ({ ctx, next }) => {
-  if (!(await bucketsAllowedForUser(ctx.db, ctx.user.id))) {
+  if (!(await bucketsAllowedForUser(ctx.user.id))) {
     throw bucketsNotAvailable();
   }
   return next();
@@ -20,7 +20,7 @@ const bucketsProcedure = workspaceProcedure.use(async ({ ctx, next }) => {
 export const bucketsRouter = createTRPCRouter({
   // The shell and pages read it to hide buckets from everyone but the platform owner.
   access: workspaceProcedure.query(async ({ ctx }) => ({
-    allowed: await bucketsAllowedForUser(ctx.db, ctx.user.id),
+    allowed: await bucketsAllowedForUser(ctx.user.id),
   })),
 
   list: bucketsProcedure.query(({ ctx }) =>

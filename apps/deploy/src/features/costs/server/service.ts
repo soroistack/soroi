@@ -23,7 +23,7 @@ export interface CostDeps {
 
 // Buckets are owner-only, so everyone else gets no bucket count at all.
 async function bucketCount(db: DbOrTx, workspaceId: string, userId: string) {
-  if (!(await bucketsAllowedForUser(db, userId))) return null;
+  if (!(await bucketsAllowedForUser(userId))) return null;
   return countWorkspaceBuckets(db, workspaceId);
 }
 
@@ -81,7 +81,7 @@ async function dokkrServerCost(db: DbOrTx, userId: string, deps: CostDeps) {
       : deps.dokkrServer;
   if (!setting) return null;
   const { serverType, location } = setting;
-  if (!(await includesPlatformOwner(db, [userId]))) return null;
+  if (!(await includesPlatformOwner([userId]))) return null;
   const monthlyCents = await priceServerType(
     { serverType, location },
     deps.pricing,

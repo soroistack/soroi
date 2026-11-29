@@ -1,21 +1,20 @@
-import type { WorkspaceStatus } from "~/features/workspaces/workspaces";
+import type {
+  WorkspaceRefusal,
+  WorkspaceRole,
+  WorkspaceStatus,
+} from "~/features/workspaces/workspaces";
 import type { DbOrTx } from "~/platform/db";
+import { count, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
 import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  ilike,
-  inArray,
-  isNull,
-  or,
-  sql,
-} from "drizzle-orm";
-import {
-  Workspace,
-  WorkspaceMember,
-} from "~/features/workspaces/server/schema";
+  findUserByEmail,
+  membersOf,
+  membershipOf,
+  membershipsOf,
+  ownersOf,
+  workspacesOwnedByEmail,
+} from "~/features/accounts/server/service";
+import { Workspace } from "~/features/workspaces/server/schema";
+import { toWorkspaceRole } from "~/features/workspaces/workspaces";
 
 const workspaceColumns = {
   id: Workspace.id,
@@ -25,75 +24,94 @@ const workspaceColumns = {
   createdAt: Workspace.createdAt,
 };
 
-export async function createPersonalWorkspace(
+export type WorkspaceRow = typeof Workspace.$inferSelect;
+
+export type WorkspaceAccess =
+  | { ok: true; workspace: WorkspaceRow; role: WorkspaceRole }
+  | { ok: false; reason: WorkspaceRefusal };
+
+// Whether the person may act on the workspace in Deploy: a member in Soroi Account, and Deploy enabled for it.
+// Refreshes the cached workspace name when Account renamed it.
+export async function workspaceAccess(
   db: DbOrTx,
-  owner: { id: string; name: string },
-) {
-  const [workspace] = await db
-    .insert(Workspace)
-    .values({ name: owner.name ? `${owner.name}'s workspace` : "My workspace" })
+  userId: string,
+  workspaceId: string | null,
+): Promise<WorkspaceAccess> {
+  if (!workspaceId) return { ok: false, reason: "no_workspace" };
+  const membership = await membershipOf(userId, workspaceId);
+  if (!membership) return { ok: false, reason: "not_member" };
+  const row = await getWorkspaceRow(db, workspaceId);
+  if (!row) return { ok: false, reason: "not_enabled" };
+  const role = toWorkspaceRole(membership.role);
+  if (row.name === membership.workspaceName) {
+    return { ok: true, workspace: row, role };
+  }
+  const [renamed] = await db
+    .update(Workspace)
+    .set({ name: membership.workspaceName })
+    .where(eq(Workspace.id, row.id))
     .returning();
-  if (!workspace) throw new Error("Workspace insert returned no row.");
-  await db
-    .insert(WorkspaceMember)
-    .values({ workspaceId: workspace.id, userId: owner.id, role: "owner" });
-  return workspace;
+  return { ok: true, workspace: renamed ?? row, role };
 }
 
-// The workspace a request acts on. Uses the requested ID when the user is a member, else the oldest membership.
+// The workspace and role, or null when the person may not act on it in Deploy.
 export async function resolveWorkspace(
   db: DbOrTx,
   userId: string,
-  requestedId: string | null,
+  workspaceId: string | null,
 ) {
+  const access = await workspaceAccess(db, userId, workspaceId);
+  return access.ok ? { workspace: access.workspace, role: access.role } : null;
+}
+
+// The person's Soroi workspaces that have Deploy enabled, oldest membership first.
+export async function listWorkspacesForUser(db: DbOrTx, userId: string) {
+  const memberships = await membershipsOf(userId);
+  if (memberships.length === 0) return [];
   const rows = await db
-    .select({ workspace: Workspace, role: WorkspaceMember.role })
-    .from(WorkspaceMember)
-    .innerJoin(Workspace, eq(Workspace.id, WorkspaceMember.workspaceId))
+    .select({ id: Workspace.id, status: Workspace.status })
+    .from(Workspace)
     .where(
-      and(
-        eq(WorkspaceMember.userId, userId),
-        requestedId ? eq(Workspace.id, requestedId) : undefined,
+      inArray(
+        Workspace.id,
+        memberships.map((membership) => membership.workspaceId),
       ),
-    )
-    .orderBy(asc(WorkspaceMember.createdAt))
-    .limit(1);
-  return rows[0] ?? null;
+    );
+  const status = new Map(rows.map((row) => [row.id, row.status]));
+  return memberships.flatMap((membership) => {
+    const workspaceStatus = status.get(membership.workspaceId);
+    return workspaceStatus
+      ? [
+          {
+            id: membership.workspaceId,
+            name: membership.workspaceName,
+            status: workspaceStatus,
+            role: toWorkspaceRole(membership.role),
+          },
+        ]
+      : [];
+  });
 }
 
-export function listWorkspacesForUser(db: DbOrTx, userId: string) {
-  return db
-    .select({
-      id: Workspace.id,
-      name: Workspace.name,
-      status: Workspace.status,
-      role: WorkspaceMember.role,
-    })
-    .from(WorkspaceMember)
-    .innerJoin(Workspace, eq(Workspace.id, WorkspaceMember.workspaceId))
-    .where(eq(WorkspaceMember.userId, userId))
-    .orderBy(asc(WorkspaceMember.createdAt));
+export async function listMemberUserIds(workspaceId: string) {
+  const members = await membersOf(workspaceId);
+  return members.map((member) => member.userId);
 }
 
-export async function listMemberUserIds(db: DbOrTx, workspaceId: string) {
-  const rows = await db
-    .select({ userId: WorkspaceMember.userId })
-    .from(WorkspaceMember)
-    .where(eq(WorkspaceMember.workspaceId, workspaceId));
-  return rows.map((row) => row.userId);
-}
-
-export async function renameWorkspace(
+// Turns Deploy on for a Soroi workspace: its settings row gets the same id. Running it again changes nothing.
+export async function enableWorkspace(
   db: DbOrTx,
-  workspaceId: string,
-  name: string,
+  workspace: { id: string; name: string },
 ) {
-  const [row] = await db
-    .update(Workspace)
-    .set({ name })
-    .where(eq(Workspace.id, workspaceId))
-    .returning({ id: Workspace.id, name: Workspace.name });
-  return row ?? null;
+  const [created] = await db
+    .insert(Workspace)
+    .values({ id: workspace.id, name: workspace.name })
+    .onConflictDoNothing({ target: Workspace.id })
+    .returning();
+  if (created) return { created: true as const, workspace: created };
+  const existing = await getWorkspaceRow(db, workspace.id);
+  if (!existing) throw new Error("Enabled workspace row is missing.");
+  return { created: false as const, workspace: existing };
 }
 
 export async function setWorkspaceStatus(
@@ -115,22 +133,10 @@ export async function listAllWorkspaces(db: DbOrTx) {
     .select(workspaceColumns)
     .from(Workspace)
     .orderBy(desc(Workspace.createdAt));
-  const owners = await db
-    .select({
-      workspaceId: WorkspaceMember.workspaceId,
-      userId: WorkspaceMember.userId,
-    })
-    .from(WorkspaceMember)
-    .where(eq(WorkspaceMember.role, "owner"))
-    .orderBy(asc(WorkspaceMember.createdAt));
-  const ownerByWorkspace = new Map<string, string>();
-  for (const owner of owners) {
-    if (!ownerByWorkspace.has(owner.workspaceId))
-      ownerByWorkspace.set(owner.workspaceId, owner.userId);
-  }
+  const owners = await ownersOf(workspaces.map((workspace) => workspace.id));
   return workspaces.map((workspace) => ({
     ...workspace,
-    ownerId: ownerByWorkspace.get(workspace.id) ?? null,
+    ownerId: owners.get(workspace.id)?.userId ?? null,
   }));
 }
 
@@ -149,15 +155,10 @@ export async function getWorkspace(db: DbOrTx, workspaceId: string) {
     .from(Workspace)
     .where(eq(Workspace.id, workspaceId));
   if (!workspace) return null;
-  const members = await db
-    .select({
-      userId: WorkspaceMember.userId,
-      role: WorkspaceMember.role,
-      createdAt: WorkspaceMember.createdAt,
-    })
-    .from(WorkspaceMember)
-    .where(eq(WorkspaceMember.workspaceId, workspaceId))
-    .orderBy(asc(WorkspaceMember.createdAt));
+  const members = (await membersOf(workspaceId)).map((member) => ({
+    ...member,
+    role: toWorkspaceRole(member.role),
+  }));
   return { ...workspace, members };
 }
 
@@ -183,27 +184,27 @@ export async function searchAllWorkspaces(
   db: DbOrTx,
   input: { q?: string; limit: number },
 ) {
-  // Plain SQL names: Drizzle prints select-list columns without their table, which a correlated subquery needs.
-  const ownerEmail = sql<string | null>`(
-    select u.email from workspace_member m join "user" u on u.id = m.user_id
-    where m.workspace_id = "workspace"."id" and m.role = 'owner'
-    order by m.created_at limit 1
-  )`;
   const q = input.q?.trim();
   const pattern = q ? `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%` : null;
-  return db
-    .select({ ...workspaceColumns, ownerEmail })
+  const ownedIds = pattern ? await workspacesOwnedByEmail(pattern) : [];
+  const rows = await db
+    .select(workspaceColumns)
     .from(Workspace)
     .where(
       pattern
         ? or(
             ilike(Workspace.name, pattern),
-            sql`${ownerEmail} ilike ${pattern}`,
+            ownedIds.length > 0 ? inArray(Workspace.id, ownedIds) : undefined,
           )
         : undefined,
     )
     .orderBy(desc(Workspace.createdAt))
     .limit(input.limit);
+  const owners = await ownersOf(rows.map((row) => row.id));
+  return rows.map((row) => ({
+    ...row,
+    ownerEmail: owners.get(row.id)?.email ?? null,
+  }));
 }
 
 export async function countWorkspacesPerProject(
@@ -248,4 +249,12 @@ export async function setWorkspaceProject(
     .update(Workspace)
     .set({ hetznerProjectId: projectId })
     .where(eq(Workspace.id, workspaceId));
+}
+
+// Dev seeds: the person with this e-mail and their first workspace that has Deploy enabled.
+export async function findDeployWorkspaceForEmail(db: DbOrTx, email: string) {
+  const person = await findUserByEmail(email);
+  if (!person) return null;
+  const [workspace] = await listWorkspacesForUser(db, person.id);
+  return workspace ? { userId: person.id, workspaceId: workspace.id } : null;
 }

@@ -4,10 +4,9 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { afterAll, describe, expect, it } from "vitest";
-import { user } from "~/features/accounts/server/auth-schema";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { AuditEvent } from "~/features/audit/server/schema";
 import { listAuditEvents, recordEvents } from "~/features/audit/server/service";
-import { createPersonalWorkspace } from "~/features/workspaces/server/service";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -22,12 +21,17 @@ describe.skipIf(!databaseUrl)("audit events (database)", () => {
 
   async function createWorkspace() {
     const id = randomUUID();
-    await db
-      .insert(user)
-      .values({ id, name: "Ada", email: `${id}@example.test` });
+    await identityPeople.createTestPerson({
+      id,
+      name: "Ada",
+      email: `${id}@example.test`,
+    });
     return {
       userId: id,
-      workspace: await createPersonalWorkspace(db, { id, name: "Ada" }),
+      workspace: await identityPeople.createTestWorkspace(db, {
+        id,
+        name: "Ada",
+      }),
     };
   }
 

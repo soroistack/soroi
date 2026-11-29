@@ -18,8 +18,8 @@ function productionEnv(overrides: Record<string, string | undefined> = {}) {
     STRIPE_WEBHOOK_SECRET: "whsec_abc",
     VITE_STRIPE_PUBLISHABLE_KEY: "pk_live_abc",
     RESEND_API_KEY: "re_abc",
-    GOOGLE_CLIENT_ID: "123.apps.googleusercontent.com",
-    GOOGLE_CLIENT_SECRET: "GOCSPX-abc",
+    IDENTITY_DATABASE_URL: "postgres://deploy:pw@localhost:5432/soroi",
+    SOROI_DOMAIN: "soroi.dev",
     ...overrides,
   };
 }
@@ -67,7 +67,7 @@ describe("parseServerEnv in production", () => {
     expect(() => parseServerEnv(productionEnv(overrides))).toThrow(pattern);
   });
 
-  it("starts without Stripe, Google, Resend or operator emails", () => {
+  it("starts without Stripe, Resend or operator emails", () => {
     const env = parseServerEnv(
       productionEnv({
         OPERATOR_EMAILS: "",
@@ -75,8 +75,6 @@ describe("parseServerEnv in production", () => {
         STRIPE_WEBHOOK_SECRET: "",
         VITE_STRIPE_PUBLISHABLE_KEY: "",
         RESEND_API_KEY: "",
-        GOOGLE_CLIENT_ID: "",
-        GOOGLE_CLIENT_SECRET: "",
       }),
     );
     expect(env.APP_ENV).toBe("production");
@@ -95,7 +93,8 @@ describe("parseServerEnv in production", () => {
     [{ AUTH_SECRET: "short-but-16-chars" }, /AUTH_SECRET/],
     [{ ENCRYPTION_KEYS: "v1:not-a-key" }, /ENCRYPTION_KEYS/],
     [{ ENCRYPTION_KEYS: `v1:${key(1)},v1:${key(2)}` }, /appears twice/],
-    [{ GOOGLE_CLIENT_SECRET: "" }, /GOOGLE_CLIENT_ID/],
+    [{ IDENTITY_DATABASE_URL: "" }, /IDENTITY_DATABASE_URL/],
+    [{ SOROI_DOMAIN: "soroi.localhost" }, /SOROI_DOMAIN/],
     [
       { PORKBUN_API_KEY: "pk1_sb_x", PORKBUN_SECRET_KEY: "sk1_sb_x" },
       /sandbox/,
@@ -127,11 +126,16 @@ describe("parseServerEnv in production", () => {
   it("lists every problem at once and never prints a value", () => {
     const message = problemsOf({
       HETZNER_API_BASE: "http://fake-hetzner.internal/v1",
-      AUTH_SECRET: "short-secretvalue",
+      IDENTITY_DATABASE_URL: "",
     });
     expect(message).toMatch(/HETZNER_API_BASE/);
-    expect(message).toMatch(/AUTH_SECRET/);
+    expect(message).toMatch(/IDENTITY_DATABASE_URL/);
     expect(message).not.toContain("fake-hetzner.internal");
+  });
+
+  it("never prints a short AUTH_SECRET", () => {
+    const message = problemsOf({ AUTH_SECRET: "short-secretvalue" });
+    expect(message).toMatch(/AUTH_SECRET/);
     expect(message).not.toContain("secretvalue");
   });
 
@@ -170,7 +174,7 @@ describe("parseServerEnv outside production", () => {
       APP_ENV: "development",
       BASE_URL: "http://localhost:3010",
       POSTGRES_URL: "postgres://localhost/dokkr",
-      AUTH_SECRET: "dev-secret-dev-secret",
+      AUTH_SECRET: "dev-secret-dev-secret-dev-secret-dev",
       ENCRYPTION_KEYS: `v1:${key(1)}`,
       HETZNER_API_BASE: "http://localhost:4010/v1",
       ASSISTANT_FAKE_MODEL: "1",

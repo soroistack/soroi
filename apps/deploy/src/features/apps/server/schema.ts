@@ -8,7 +8,6 @@ import type {
 import type { Actor } from "~/features/operations/operations";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 import { APP_MOVE_PHASES, APP_MOVE_STATUSES } from "~/features/apps/app-move";
 import {
   APP_DOMAIN_STATUSES,
@@ -118,9 +117,7 @@ export const GitConnection = pgTable(
     accountLogin: t.text().notNull(),
     // GitLab refresh token. GitLab rotates it on every refresh.
     encryptedRefreshToken: t.text(),
-    createdByUserId: t
-      .text()
-      .references(() => user.id, { onDelete: "set null" }),
+    createdByUserId: t.text(),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   }),
   (table) => [
@@ -305,9 +302,7 @@ export const Deployment = pgTable(
     error: t.text(),
     logBytes: t.integer().notNull().default(0),
     logTruncated: t.boolean().notNull().default(false),
-    createdByUserId: t
-      .text()
-      .references(() => user.id, { onDelete: "set null" }),
+    createdByUserId: t.text(),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     startedAt: t.timestamp({ withTimezone: true }),
     finishedAt: t.timestamp({ withTimezone: true }),

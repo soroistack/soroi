@@ -234,7 +234,6 @@ export function createAdminRouter(deps: {
       list: operatorCan("workspaces.view").query(async ({ ctx }) => {
         const workspaces = await listAllWorkspaces(ctx.db);
         const emails = await getUserEmails(
-          ctx.db,
           workspaces.flatMap((workspace) =>
             workspace.ownerId ? [workspace.ownerId] : [],
           ),
@@ -261,7 +260,6 @@ export function createAdminRouter(deps: {
           const workspace = await getWorkspace(ctx.db, input.workspaceId);
           if (!workspace) throw new TRPCError({ code: "NOT_FOUND" });
           const emails = await getUserEmails(
-            ctx.db,
             workspace.members.map((member) => member.userId),
           );
           const project = workspace.hetznerProjectId

@@ -94,7 +94,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
       "Creates a private Object Storage bucket (S3-compatible) in fsn1, nbg1 or hel1. Attach it to apps with app_bucket_attach. Object Storage is billed separately.",
     input: createBucketInput,
     plan: async ({ db, actor }, input) => {
-      await assertBucketsAllowed(db, actor);
+      await assertBucketsAllowed(actor);
       await requireStorage(deps);
       await assertNameFree(db, input.name);
       return {
@@ -111,7 +111,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
       };
     },
     execute: async ({ db, actor, workspace }, input) => {
-      await assertBucketsAllowed(db, actor);
+      await assertBucketsAllowed(actor);
       const { storage } = await requireStorage(deps);
       await assertNameFree(db, input.name);
       const created = await storage.createBucket(input.name, input.location);
@@ -158,7 +158,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
       "Deletes an empty Object Storage bucket. Refused while the bucket has files or is attached to an app.",
     input: deleteBucketInput,
     plan: async ({ db, actor, workspace }, input) => {
-      await assertBucketsAllowed(db, actor);
+      await assertBucketsAllowed(actor);
       const { bucket, gone } = await deleteChecks(db, workspace.id, input.id);
       return {
         summary: `Delete bucket "${bucket.name}"`,
@@ -177,7 +177,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
       };
     },
     execute: async ({ db, actor, workspace }, input) => {
-      await assertBucketsAllowed(db, actor);
+      await assertBucketsAllowed(actor);
       const { bucket, storage } = await deleteChecks(
         db,
         workspace.id,
@@ -218,7 +218,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
       "Gives an app an Object Storage bucket: at each deploy Dokkr sets S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_PREFIX (with ownFolder, the default: apps/<app>/), S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY and the matching AWS_* variables. The app's own variables with the same names win. One bucket per app; many apps may share a bucket. A live app restarts to get it. Free.",
     input: attachBucketInput,
     plan: async ({ db, actor, workspace }, input) => {
-      await assertBucketsAllowed(db, actor);
+      await assertBucketsAllowed(actor);
       const { app, bucket, prefix } = await attachChecks(
         db,
         workspace.id,
@@ -242,7 +242,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
     },
     execute: async (ctx, input) => {
       const { db, actor, workspace } = ctx;
-      await assertBucketsAllowed(db, actor);
+      await assertBucketsAllowed(actor);
       const { app, bucket, prefix } = await attachChecks(
         db,
         workspace.id,
@@ -272,7 +272,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
       "Takes an app's Object Storage bucket away: its S3_* and AWS_* bucket variables go away with the next deploy. Files in the bucket stay. A live app restarts. Free.",
     input: detachBucketInput,
     plan: async ({ db, actor, workspace }, input) => {
-      await assertBucketsAllowed(db, actor);
+      await assertBucketsAllowed(actor);
       const app = await getOwnedApp(db, workspace.id, input.appId);
       const current = await findAppBucket(db, app.id);
       if (!current) throw refuse(`App "${app.name}" has no bucket.`);
@@ -291,7 +291,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
     },
     execute: async (ctx, input) => {
       const { db, actor, workspace } = ctx;
-      await assertBucketsAllowed(db, actor);
+      await assertBucketsAllowed(actor);
       const app = await getOwnedApp(db, workspace.id, input.appId);
       const current = await findAppBucket(db, app.id);
       if (!current) throw refuse(`App "${app.name}" has no bucket.`);

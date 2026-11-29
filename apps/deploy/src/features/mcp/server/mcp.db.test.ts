@@ -3,20 +3,22 @@ import type { McpScope } from "~/features/operations/operations";
 import type { Guards } from "~/features/operations/server/guards";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import type { Db } from "~/platform/db";
-import { and, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { afterAll, describe, expect, it } from "vitest";
 import { z } from "zod/v4";
-import {
-  oauthAccessToken,
-  oauthApplication,
-  user,
-  verification,
-} from "~/features/accounts/server/auth-schema";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { coreTools } from "~/features/mcp/server/core-tools";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
-import { McpGrant } from "~/features/mcp/server/schema";
+import {
+  checkAuthorizeRequest,
+  createAuthorization,
+  exchangeToken,
+  pkceChallengeOf,
+  registerClient as registerOAuthClient,
+} from "~/features/mcp/server/oauth";
+import { McpGrant, OauthToken } from "~/features/mcp/server/schema";
 import {
   grantConsent,
   listGrantsForUser,
@@ -29,13 +31,8 @@ import {
 } from "~/features/operations/server/define-operation";
 import { createRegistry } from "~/features/operations/server/registry";
 import { approvePlan } from "~/features/operations/server/service";
-import { workspaceRename } from "~/features/operations/server/workspace-rename";
-import {
-  Workspace,
-  WorkspaceMember,
-} from "~/features/workspaces/server/schema";
-import { createPersonalWorkspace } from "~/features/workspaces/server/service";
-import { hashToken } from "~/platform/encryption";
+import { testRenameWorkspace } from "~/features/operations/server/test-operations";
+import { Workspace } from "~/features/workspaces/server/schema";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -84,7 +81,7 @@ const allowAll: Guards = {
 };
 
 const operations: OperationsDeps = {
-  registry: createRegistry([workspaceRename, buyServer, deleteServer]),
+  registry: createRegistry([testRenameWorkspace, buyServer, deleteServer]),
   guards: allowAll,
 };
 const tools = buildTools(operations.registry, coreTools);
@@ -109,7 +106,7 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
       await db.delete(Workspace).where(inArray(Workspace.id, workspaceIds));
     }
     if (userIds.length > 0) {
-      await db.delete(user).where(inArray(user.id, userIds));
+      await identityPeople.deleteTestIdentity({ userIds: userIds });
     }
     await pool.end();
   });
@@ -117,10 +114,12 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
   async function createMember() {
     const id = randomUUID();
     userIds.push(id);
-    await db
-      .insert(user)
-      .values({ id, name: "Agent Owner", email: `${id}@example.test` });
-    const workspace = await createPersonalWorkspace(db, {
+    await identityPeople.createTestPerson({
+      id,
+      name: "Agent Owner",
+      email: `${id}@example.test`,
+    });
+    const workspace = await identityPeople.createTestWorkspace(db, {
       id,
       name: "Agent Owner",
     });
@@ -128,57 +127,55 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     return { userId: id, workspace };
   }
 
+  const REDIRECT = "http://localhost:33418/callback";
+  const VERIFIER = "v".repeat(43);
+
   // A dynamically registered client, like Claude Code creates on first connect.
-  async function registerClient(userId: string, name = "Claude Code") {
-    const clientId = randomUUID();
-    const now = new Date();
-    await db.insert(oauthApplication).values({
-      id: randomUUID(),
-      name,
-      clientId,
-      redirectUrls: "http://localhost:33418/callback",
-      type: "public",
-      userId,
-      createdAt: now,
-      updatedAt: now,
+  async function registerClient(name = "Claude Code") {
+    const registered = await registerOAuthClient(db, {
+      client_name: name,
+      redirect_uris: [REDIRECT],
     });
-    return clientId;
+    if (!registered.ok) throw new Error(registered.description);
+    return registered.client.client_id;
   }
 
+  // The checked /oauth/authorize request of a signed-in person. Returns the consent code.
   async function startConsent(userId: string, clientId: string) {
-    const consentCode = randomUUID();
-    const now = new Date();
-    await db.insert(verification).values({
-      id: randomUUID(),
-      identifier: consentCode,
-      value: JSON.stringify({ clientId, userId, requireConsent: true }),
-      expiresAt: new Date(now.getTime() + 600_000),
-      createdAt: now,
-      updatedAt: now,
-    });
-    return consentCode;
+    const check = await checkAuthorizeRequest(
+      db,
+      new URLSearchParams({
+        response_type: "code",
+        client_id: clientId,
+        redirect_uri: REDIRECT,
+        code_challenge: pkceChallengeOf(VERIFIER),
+        code_challenge_method: "S256",
+        state: "state-1",
+      }),
+    );
+    if (!check.ok) throw new Error("Authorize request refused.");
+    return createAuthorization(db, check.request, userId);
   }
 
-  async function issueToken(
-    userId: string,
-    clientId: string,
-    ttlMs = 3_600_000,
-  ) {
-    const accessToken = `test-${randomUUID()}`;
-    const now = new Date();
-    await db.insert(oauthAccessToken).values({
-      id: randomUUID(),
-      accessToken: hashToken(accessToken),
-      refreshToken: hashToken(`refresh-${randomUUID()}`),
-      accessTokenExpiresAt: new Date(now.getTime() + ttlMs),
-      refreshTokenExpiresAt: new Date(now.getTime() + 86_400_000),
-      clientId,
-      userId,
-      scopes: "openid offline_access",
-      createdAt: now,
-      updatedAt: now,
+  async function token(body: Record<string, string>) {
+    return exchangeToken(db, {
+      headers: new Headers(),
+      body: new URLSearchParams(body),
     });
-    return accessToken;
+  }
+
+  // Swaps the code in the consent redirect for tokens, as the agent does.
+  async function redeem(clientId: string, redirectUri: string) {
+    const code = new URL(redirectUri).searchParams.get("code") ?? "";
+    const result = await token({
+      grant_type: "authorization_code",
+      client_id: clientId,
+      code,
+      redirect_uri: REDIRECT,
+      code_verifier: VERIFIER,
+    });
+    if (!result.ok) throw new Error(result.description);
+    return result.tokens;
   }
 
   async function connect(args: {
@@ -188,22 +185,24 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     clientName?: string;
   }) {
     const member = args.member ?? (await createMember());
-    const clientId = await registerClient(member.userId, args.clientName);
+    const clientId = await registerClient(args.clientName);
     const consentCode = await startConsent(member.userId, clientId);
-    const granted = await grantConsent(
-      db,
-      {
-        consentCode,
-        userId: member.userId,
-        workspaceId: member.workspace.id,
-        scope: args.scope,
-        spendCapCents: args.spendCapCents ?? 0,
-      },
-      () => Promise.resolve("code-issued"),
-    );
+    const granted = await grantConsent(db, {
+      consentCode,
+      userId: member.userId,
+      workspaceId: member.workspace.id,
+      scope: args.scope,
+      spendCapCents: args.spendCapCents ?? 0,
+    });
     if (!granted.ok) throw new Error(granted.message);
-    const token = await issueToken(member.userId, clientId);
-    return { ...member, clientId, grantId: granted.grantId, token };
+    const tokens = await redeem(clientId, granted.redirectUri);
+    return {
+      ...member,
+      clientId,
+      grantId: granted.grantId,
+      token: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+    };
   }
 
   function post(token: string | null, body: unknown) {
@@ -251,13 +250,13 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     const readTools = await rpc(reader.token, "tools/list");
     const readNames = readTools.result?.tools?.map((tool) => tool.name);
     expect(readNames).toContain("get_workspace");
-    expect(readNames).not.toContain("workspace_rename");
+    expect(readNames).not.toContain("test_rename_workspace");
     expect(readNames).not.toContain("execute_approved_plan");
 
     const writer = await connect({ scope: "write" });
     const writeTools = await rpc(writer.token, "tools/list");
     const writeNames = writeTools.result?.tools?.map((tool) => tool.name);
-    expect(writeNames).toContain("workspace_rename");
+    expect(writeNames).toContain("test_rename_workspace");
     expect(writeNames).toContain("test_buy_server");
     expect(writeNames).toContain("execute_approved_plan");
   });
@@ -266,7 +265,7 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     const reader = await connect({ scope: "read" });
     const { response, isError } = await callTool(
       reader.token,
-      "workspace_rename",
+      "test_rename_workspace",
       { name: "Hacked" },
     );
     expect(response.error ?? isError).toBeTruthy();
@@ -279,7 +278,7 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
 
   it("runs free changes at once and records the MCP actor", async () => {
     const writer = await connect({ scope: "write" });
-    const renamed = await callTool(writer.token, "workspace_rename", {
+    const renamed = await callTool(writer.token, "test_rename_workspace", {
       name: "Agent HQ",
     });
     expect(renamed.isError).toBe(false);
@@ -379,8 +378,15 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     );
 
     const writer = await connect({ scope: "write" });
-    const expired = await issueToken(writer.userId, writer.clientId, -1000);
-    expect((await post(expired, body)).status).toBe(401);
+    await db
+      .update(OauthToken)
+      .set({ accessExpiresAt: new Date(Date.now() - 1000) })
+      .where(eq(OauthToken.clientId, writer.clientId));
+    expect((await post(writer.token, body)).status).toBe(401);
+    await db
+      .update(OauthToken)
+      .set({ accessExpiresAt: new Date(Date.now() + 3_600_000) })
+      .where(eq(OauthToken.clientId, writer.clientId));
 
     expect((await post(writer.token, body)).status).toBe(200);
     expect(
@@ -389,21 +395,14 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     expect((await post(writer.token, body)).status).toBe(401);
     const tokens = await db
       .select()
-      .from(oauthAccessToken)
-      .where(eq(oauthAccessToken.clientId, writer.clientId));
+      .from(OauthToken)
+      .where(eq(OauthToken.clientId, writer.clientId));
     expect(tokens).toEqual([]);
   });
 
   it("answers 401 when the user left the workspace", async () => {
     const writer = await connect({ scope: "write" });
-    await db
-      .delete(WorkspaceMember)
-      .where(
-        and(
-          eq(WorkspaceMember.workspaceId, writer.workspace.id),
-          eq(WorkspaceMember.userId, writer.userId),
-        ),
-      );
+    await identityPeople.removeTestMember(writer.workspace.id, writer.userId);
     const response = await post(writer.token, {
       jsonrpc: "2.0",
       id: 1,
@@ -415,7 +414,7 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
   it("stores one active grant per client and refuses another user's consent code", async () => {
     const member = await createMember();
     const stranger = await createMember();
-    const clientId = await registerClient(member.userId);
+    const clientId = await registerClient();
     const args = {
       userId: member.userId,
       workspaceId: member.workspace.id,
@@ -423,44 +422,31 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
       spendCapCents: 0,
     };
 
-    const stolen = await grantConsent(
-      db,
-      {
-        ...args,
-        userId: stranger.userId,
-        workspaceId: stranger.workspace.id,
-        consentCode: await startConsent(member.userId, clientId),
-      },
-      () => Promise.resolve("issued"),
-    );
+    const stolen = await grantConsent(db, {
+      ...args,
+      userId: stranger.userId,
+      workspaceId: stranger.workspace.id,
+      consentCode: await startConsent(member.userId, clientId),
+    });
     expect(stolen).toMatchObject({ ok: false, reason: "not_found" });
 
-    const otherWorkspace = await grantConsent(
-      db,
-      {
-        ...args,
-        workspaceId: stranger.workspace.id,
-        consentCode: await startConsent(member.userId, clientId),
-      },
-      () => Promise.resolve("issued"),
-    );
+    const otherWorkspace = await grantConsent(db, {
+      ...args,
+      workspaceId: stranger.workspace.id,
+      consentCode: await startConsent(member.userId, clientId),
+    });
     expect(otherWorkspace).toMatchObject({ ok: false, reason: "not_found" });
 
-    const first = await grantConsent(
-      db,
-      { ...args, consentCode: await startConsent(member.userId, clientId) },
-      () => Promise.resolve("issued"),
-    );
-    const second = await grantConsent(
-      db,
-      {
-        ...args,
-        scope: "write",
-        spendCapCents: 500,
-        consentCode: await startConsent(member.userId, clientId),
-      },
-      () => Promise.resolve("issued"),
-    );
+    const first = await grantConsent(db, {
+      ...args,
+      consentCode: await startConsent(member.userId, clientId),
+    });
+    const second = await grantConsent(db, {
+      ...args,
+      scope: "write",
+      spendCapCents: 500,
+      consentCode: await startConsent(member.userId, clientId),
+    });
     if (!first.ok || !second.ok) throw new Error("Expected grants.");
 
     const grants = await listGrantsForUser(db, member.userId);
@@ -478,14 +464,12 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
       .where(eq(McpGrant.id, first.grantId));
     expect(old?.revokedAt).toBeInstanceOf(Date);
 
-    const failed = grantConsent(
-      db,
-      { ...args, consentCode: await startConsent(member.userId, clientId) },
-      () => Promise.reject(new Error("plugin failed")),
-    );
-    await expect(failed).rejects.toThrow("plugin failed");
+    const answered = await startConsent(member.userId, clientId);
     expect(
-      (await listGrantsForUser(db, member.userId)).map((grant) => grant.id),
-    ).toEqual([second.grantId]);
+      await grantConsent(db, { ...args, consentCode: answered }),
+    ).toMatchObject({ ok: true });
+    expect(
+      await grantConsent(db, { ...args, consentCode: answered }),
+    ).toMatchObject({ ok: false, reason: "not_found" });
   });
 });

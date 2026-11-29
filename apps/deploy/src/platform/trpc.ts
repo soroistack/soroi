@@ -1,9 +1,10 @@
+import type { WorkspaceRefusal } from "~/features/workspaces/workspaces";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
-import { auth } from "~/features/accounts/server/auth";
+import { viewerFromHeaders } from "~/features/accounts/server/auth";
 import { operatorAccessOf } from "~/features/admin/server/operator-role";
-import { resolveWorkspace } from "~/features/workspaces/server/service";
+import { workspaceAccess } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
 import {
   WORKSPACE_CONNECTION_PARAM,
@@ -22,7 +23,8 @@ export const createTRPCContext = async ({
   headers: Headers;
   connectionParams?: Record<string, string | undefined> | null;
 }) => {
-  const session = await auth.api.getSession({ headers });
+  // The Soroi session from the shared cookie. Bearer tokens never sign in here.
+  const session = await viewerFromHeaders(headers);
   return { db, session, headers, connectionParams };
 };
 
@@ -61,7 +63,14 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   return next({ ctx: { session: ctx.session, user: ctx.session.user } });
 });
 
-// Resolves the workspace the request acts on. Every tenant query must go through this procedure.
+const REFUSAL_MESSAGES: Record<WorkspaceRefusal, string> = {
+  no_workspace: "Pick a workspace in Soroi Account first.",
+  not_member: "You are not a member of this workspace.",
+  not_enabled: "Deploy is not enabled for this workspace.",
+};
+
+// Resolves the workspace the request acts on: the one the request names, else the session's
+// active Soroi workspace. Every tenant query must go through this procedure.
 export const workspaceProcedure = protectedProcedure.use(
   async ({ ctx, type, next }) => {
     const requested =
@@ -69,15 +78,19 @@ export const workspaceProcedure = protectedProcedure.use(
       (type === "subscription"
         ? (ctx.connectionParams?.[WORKSPACE_CONNECTION_PARAM] ?? null)
         : null);
-    const membership = await resolveWorkspace(ctx.db, ctx.user.id, requested);
-    if (!membership) {
+    const access = await workspaceAccess(
+      ctx.db,
+      ctx.user.id,
+      requested ?? ctx.session.session.workspaceId,
+    );
+    if (!access.ok) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: "You are not a member of this workspace.",
+        message: REFUSAL_MESSAGES[access.reason],
       });
     }
     return next({
-      ctx: { workspace: membership.workspace, workspaceRole: membership.role },
+      ctx: { workspace: access.workspace, workspaceRole: access.role },
     });
   },
 );

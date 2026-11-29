@@ -43,22 +43,16 @@ export function bucketsNotAvailable() {
 }
 
 // The APP_BUCKETS_S3_* keys open every bucket in their project, so they may serve only one tenant.
-export function bucketsAllowedForUser(db: DbOrTx, userId: string) {
-  return includesPlatformOwner(db, [userId]);
+export function bucketsAllowedForUser(userId: string) {
+  return includesPlatformOwner([userId]);
 }
 
-export async function bucketsAllowedForWorkspace(
-  db: DbOrTx,
-  workspaceId: string,
-) {
-  return includesPlatformOwner(db, await listMemberUserIds(db, workspaceId));
+export async function bucketsAllowedForWorkspace(workspaceId: string) {
+  return includesPlatformOwner(await listMemberUserIds(workspaceId));
 }
 
-export async function assertBucketsAllowed(db: DbOrTx, actor: Actor) {
-  if (
-    actor.type === "system" ||
-    !(await bucketsAllowedForUser(db, actor.userId))
-  ) {
+export async function assertBucketsAllowed(actor: Actor) {
+  if (actor.type === "system" || !(await bucketsAllowedForUser(actor.userId))) {
     throw bucketsNotAvailable();
   }
 }
@@ -257,7 +251,7 @@ export async function appBucketEnv(
 ): Promise<Record<string, string>> {
   const attachment = await findAppBucket(db, app.id);
   if (!attachment || attachment.workspaceId !== app.workspaceId) return {};
-  if (!(await bucketsAllowedForWorkspace(db, app.workspaceId))) return {};
+  if (!(await bucketsAllowedForWorkspace(app.workspaceId))) return {};
   const keys = await (deps.credentials ?? appBucketCredentials)();
   if (!keys) return {};
   return bucketEnv({

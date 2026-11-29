@@ -4,7 +4,7 @@ import { createFakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 beforeAll(() => {
   vi.stubEnv("BASE_URL", "http://localhost:3010");
   vi.stubEnv("POSTGRES_URL", "postgres://localhost:5432/unused");
-  vi.stubEnv("AUTH_SECRET", "test-secret-test-secret");
+  vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret");
   vi.stubEnv("ENCRYPTION_KEYS", `v1:${Buffer.alloc(32).toString("base64")}`);
   vi.stubEnv("HETZNER_API_BASE", "http://fake.test/v1");
 });

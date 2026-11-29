@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { TRPCContext } from "~/platform/trpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod/v4";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
@@ -20,11 +21,10 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
       await import("~/features/operations/server/define-operation");
     const { createRegistry } =
       await import("~/features/operations/server/registry");
-    const { workspaceRename } =
-      await import("~/features/operations/server/workspace-rename");
+    const { testRenameWorkspace } =
+      await import("~/features/operations/server/test-operations");
     const workspaces = await import("~/features/workspaces/server/service");
     const { Workspace } = await import("~/features/workspaces/server/schema");
-    const { user } = await import("~/features/accounts/server/auth-schema");
     const drizzle = await import("drizzle-orm");
 
     const wipe = defineOperation({
@@ -46,7 +46,7 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
       },
     });
     const deps = {
-      registry: createRegistry([workspaceRename, wipe]),
+      registry: createRegistry([testRenameWorkspace, wipe]),
       guards: {
         checkQuota: () => Promise.resolve({ ok: true as const }),
         checkSpendCap: () => Promise.resolve({ ok: true as const }),
@@ -58,7 +58,7 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
         input: z.object({ target: z.string() }),
       }),
       z.object({
-        operation: z.literal("workspace.rename"),
+        operation: z.literal("test.rename_workspace"),
         input: z.object({ name: z.string() }),
       }),
     ]);
@@ -67,27 +67,27 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
         createPlanProcedures(planInput, ["test.wipe"], deps),
       ),
       renames: trpc.createTRPCRouter(
-        createPlanProcedures(planInput, ["workspace.rename"], deps),
+        createPlanProcedures(planInput, ["test.rename_workspace"], deps),
       ),
     });
     const createCaller = trpc.createCallerFactory(router);
-    return { db, pool, createCaller, workspaces, Workspace, user, drizzle };
+    return { db, pool, createCaller, workspaces, Workspace, drizzle };
   }
 
   async function createUser() {
     const id = randomUUID();
     const account = { id, name: "Planner", email: `${id}@example.test` };
-    await modules.db.insert(modules.user).values(account);
+    await identityPeople.createTestPerson(account);
     userIds.push(id);
-    const workspace = await modules.workspaces.createPersonalWorkspace(
+    const workspace = await identityPeople.createTestWorkspace(
       modules.db,
       account,
     );
     workspaceIds.push(workspace.id);
-    const session = {
+    const session: TRPCContext["session"] = {
       user: { ...account, emailVerified: true },
-      session: { userId: id },
-    } as unknown as TRPCContext["session"];
+      session: { id, method: "password", workspaceId: workspace.id },
+    };
     const context: TRPCContext = {
       db: modules.db,
       headers: new Headers(),
@@ -100,7 +100,7 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
   beforeAll(async () => {
     vi.stubEnv("POSTGRES_URL", databaseUrl ?? "");
     vi.stubEnv("BASE_URL", "http://localhost:3000");
-    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret");
+    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret");
     vi.stubEnv(
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
@@ -109,13 +109,13 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
   });
 
   afterAll(async () => {
-    const { db, user, Workspace, drizzle, pool } = modules;
+    const { db, Workspace, drizzle, pool } = modules;
     if (workspaceIds.length > 0)
       await db
         .delete(Workspace)
         .where(drizzle.inArray(Workspace.id, workspaceIds));
     if (userIds.length > 0)
-      await db.delete(user).where(drizzle.inArray(user.id, userIds));
+      await identityPeople.deleteTestIdentity({ userIds: userIds });
     await pool.end();
     vi.unstubAllEnvs();
   });
@@ -123,7 +123,7 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
   it("runs free, safe plans at once", async () => {
     const { caller } = await createUser();
     const response = await caller.renames.plan({
-      operation: "workspace.rename",
+      operation: "test.rename_workspace",
       input: { name: "Apollo" },
     });
     expect(response.decision).toEqual({ outcome: "auto" });

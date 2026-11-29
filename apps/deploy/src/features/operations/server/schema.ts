@@ -2,7 +2,6 @@ import type { Actor, PlanChecks } from "~/features/operations/operations";
 import type { PlanDraft } from "~/features/operations/server/define-operation";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 import { BUNDLE_STEP_STATUSES } from "~/features/operations/bundle";
 import {
   ACTION_STATUSES,
@@ -30,9 +29,9 @@ export const OperationPlan = pgTable(
     status: t.text({ enum: PLAN_STATUSES }).notNull().default("pending"),
     // True when the approval policy approved the plan without a person. Counts toward the MCP token's spend cap.
     autoApproved: t.boolean().notNull().default(false),
-    approvedBy: t.text().references(() => user.id, { onDelete: "set null" }),
+    approvedBy: t.text(),
     approvedAt: t.timestamp({ withTimezone: true }),
-    rejectedBy: t.text().references(() => user.id, { onDelete: "set null" }),
+    rejectedBy: t.text(),
     rejectedAt: t.timestamp({ withTimezone: true }),
     // The service always sets this. The default is a fallback.
     expiresAt: t

@@ -1,11 +1,11 @@
-// Seeds managed databases for the pilot user, so the Databases pages have data in development.
+// Seeds managed databases for the dev user, so the Databases pages have data in development.
 // No agent ever connects in dev, so these rows stand in for what heartbeats would write.
 // Run: node_modules/.bin/dotenv -- node_modules/.bin/tsx scripts/dev/seed-databases.ts [email]
 import { randomBytes } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 
 import type { AgentMetrics } from "../../src/features/databases/agent-protocol";
-import { user } from "../../src/features/accounts/server/auth-schema";
+import { closeIdentityConnection } from "../../src/features/accounts/server/identity-db";
 import { CloudResource } from "../../src/features/cloud-resources/server/schema";
 import {
   DatabaseBackup,
@@ -14,7 +14,7 @@ import {
   DatabaseTestRestore,
   ManagedDatabase,
 } from "../../src/features/databases/server/schema";
-import { WorkspaceMember } from "../../src/features/workspaces/server/schema";
+import { findDeployWorkspaceForEmail } from "../../src/features/workspaces/server/service";
 import { db, pool } from "../../src/platform/db";
 import { env } from "../../src/platform/env";
 import { secrets } from "../../src/platform/secrets";
@@ -115,17 +115,15 @@ function backupsFor(databaseId: string, now: Date) {
 
 async function main() {
   requireDevelopment(env.APP_ENV);
-  const email = process.argv[2] ?? "pilot@dokkr.test";
-  const [person] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(eq(user.email, email));
-  if (!person) throw new Error(`No user ${email}. Sign up first.`);
-  const [membership] = await db
-    .select({ workspaceId: WorkspaceMember.workspaceId })
-    .from(WorkspaceMember)
-    .where(eq(WorkspaceMember.userId, person.id));
-  if (!membership) throw new Error(`${email} has no workspace.`);
+  const email = process.argv[2] ?? "mari@soroi.test";
+  const found = await findDeployWorkspaceForEmail(db, email);
+  if (!found) {
+    throw new Error(
+      `${email} has no Soroi workspace with Deploy. Run pnpm workspace:enable ${email} first.`,
+    );
+  }
+  const person = { id: found.userId };
+  const membership = { workspaceId: found.workspaceId };
   const workspaceId = membership.workspaceId;
   const [resource] = await db
     .select({ projectId: CloudResource.hetznerProjectId })
@@ -268,5 +266,6 @@ async function main() {
 try {
   await main();
 } finally {
+  await closeIdentityConnection();
   await pool.end();
 }

@@ -1,7 +1,6 @@
 import type { BackupEntry } from "~/features/databases/engines/postgres/pgbackrest";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
-import { user } from "~/features/accounts/server/auth-schema";
 import {
   APP_DATABASE_KINDS,
   APP_DATABASE_STATUSES,
@@ -153,7 +152,7 @@ export const AppDatabaseReveal = pgTable("app_database_reveal", (t) => ({
     .notNull()
     .references(() => Workspace.id, { onDelete: "cascade" }),
   // MCP and assistant plans reveal to the user behind them.
-  userId: t.text().references(() => user.id, { onDelete: "cascade" }),
+  userId: t.text(),
   // Cleared when revealed.
   encryptedPassword: t.text(),
   createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),

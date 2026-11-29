@@ -8,7 +8,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod/v4";
-import { user } from "~/features/accounts/server/auth-schema";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { AuditEvent } from "~/features/audit/server/schema";
 import { stepRef } from "~/features/operations/bundle";
 import {
@@ -32,7 +32,6 @@ import {
   runOperation,
 } from "~/features/operations/server/service";
 import { HetznerProject } from "~/features/project-pool/server/schema";
-import { createPersonalWorkspace } from "~/features/workspaces/server/service";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -191,10 +190,15 @@ describe.skipIf(!databaseUrl)("plan bundles (database)", () => {
 
   async function createMember() {
     const id = randomUUID();
-    await db
-      .insert(user)
-      .values({ id, name: "Test", email: `${id}@example.test` });
-    const workspace = await createPersonalWorkspace(db, { id, name: "Test" });
+    await identityPeople.createTestPerson({
+      id,
+      name: "Test",
+      email: `${id}@example.test`,
+    });
+    const workspace = await identityPeople.createTestWorkspace(db, {
+      id,
+      name: "Test",
+    });
     return { userId: id, workspace };
   }
 

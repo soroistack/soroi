@@ -5,8 +5,8 @@ import {
 } from "~/features/accounts/server/superadmin";
 
 const owner = { email: SUPERADMIN_EMAIL, emailVerified: true };
-const googleSession = { loginMethod: "google", loginEmail: SUPERADMIN_EMAIL };
-const production = { appEnv: "production", googleConfigured: true };
+const googleSession = { method: "google" };
+const production = { appEnv: "production" };
 
 describe("superadminAccess", () => {
   it("lets the owner in with a Google session", () => {
@@ -26,18 +26,11 @@ describe("superadminAccess", () => {
   });
 
   it.each([
-    ["a password session", { loginMethod: "email", loginEmail: null }],
-    ["a GitHub session", { loginMethod: "github", loginEmail: null }],
-    ["a session from before the login method was stored", {}],
-    [
-      "a Google session whose token named another email",
-      { loginMethod: "google", loginEmail: "someone@gmail.com" },
-    ],
-    [
-      "a Google session without a verified email",
-      { loginMethod: "google", loginEmail: null },
-    ],
-  ])("refuses the owner with %s", (_, session) => {
+    ["a password session", { method: "password" }],
+    ["a GitHub session", { method: "github" }],
+    ["an e-mail link session", { method: "email_link" }],
+    ["an API token", { method: "token" }],
+  ])("refuses the owner in production with %s", (_, session) => {
     expect(superadminAccess({ user: owner, session, ...production })).toEqual({
       ok: false,
     });
@@ -47,72 +40,46 @@ describe("superadminAccess", () => {
     expect(
       superadminAccess({
         user: { email: "someone@gmail.com", emailVerified: true },
-        session: { loginMethod: "google", loginEmail: "someone@gmail.com" },
+        session: googleSession,
         ...production,
       }),
     ).toEqual({ ok: false });
   });
 
-  it("refuses an unverified owner email and a signed-out visitor", () => {
+  it("refuses an unverified owner email and a missing session", () => {
     expect(
       superadminAccess({
         user: { ...owner, emailVerified: false },
         session: googleSession,
         ...production,
-      }).ok,
-    ).toBe(false);
+      }),
+    ).toEqual({ ok: false });
     expect(
-      superadminAccess({ user: null, session: null, ...production }).ok,
-    ).toBe(false);
+      superadminAccess({ user: owner, session: null, ...production }),
+    ).toEqual({ ok: false });
   });
 
-  describe("development bypass", () => {
-    const password = { loginMethod: "email", loginEmail: null };
-
-    it("lets the owner in after a password sign-in when Google is not configured", () => {
-      expect(
-        superadminAccess({
-          user: owner,
-          session: password,
-          appEnv: "development",
-          googleConfigured: false,
-        }),
-      ).toEqual({ ok: true, devBypass: true });
-    });
-
-    it("never applies outside development", () => {
-      for (const appEnv of ["production", "test"]) {
-        expect(
-          superadminAccess({
-            user: owner,
-            session: password,
-            appEnv,
-            googleConfigured: false,
-          }),
-        ).toEqual({ ok: false });
-      }
-    });
-
-    it("does not apply once Google is configured", () => {
-      expect(
-        superadminAccess({
-          user: owner,
-          session: password,
-          appEnv: "development",
-          googleConfigured: true,
-        }),
-      ).toEqual({ ok: false });
-    });
-
-    it("never lets another user in", () => {
-      expect(
-        superadminAccess({
-          user: { email: "operator@dokkr.test", emailVerified: true },
-          session: password,
-          appEnv: "development",
-          googleConfigured: false,
-        }),
-      ).toEqual({ ok: false });
-    });
+  it("lets the owner in after a password sign-in in development only", () => {
+    expect(
+      superadminAccess({
+        user: owner,
+        session: { method: "password" },
+        appEnv: "development",
+      }),
+    ).toEqual({ ok: true, devBypass: true });
+    expect(
+      superadminAccess({
+        user: owner,
+        session: { method: "token" },
+        appEnv: "development",
+      }),
+    ).toEqual({ ok: false });
+    expect(
+      superadminAccess({
+        user: owner,
+        session: { method: "password" },
+        appEnv: "test",
+      }),
+    ).toEqual({ ok: false });
   });
 });

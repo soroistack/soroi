@@ -264,7 +264,7 @@ export async function workspaceManagerEmails(db: DbOrTx, workspaceId: string) {
   const managers = workspace.members
     .filter((member) => member.role === "owner" || member.role === "admin")
     .map((member) => member.userId);
-  return [...(await getUserEmails(db, managers)).values()];
+  return [...(await getUserEmails(managers)).values()];
 }
 
 export async function emailManagers(

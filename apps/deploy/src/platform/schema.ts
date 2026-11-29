@@ -1,4 +1,3 @@
-import * as authSchema from "~/features/accounts/server/auth-schema";
 import * as adminSchema from "~/features/admin/server/schema";
 import * as appDatabasesSchema from "~/features/app-databases/server/schema";
 import * as appLogsSchema from "~/features/app-logs/server/schema";
@@ -24,7 +23,6 @@ import * as workspacesSchema from "~/features/workspaces/server/schema";
 
 // Every feature's Drizzle tables. Add a feature's schema here so relational queries can see it.
 export const schema = {
-  ...authSchema,
   ...adminSchema,
   ...appDatabasesSchema,
   ...appLogsSchema,

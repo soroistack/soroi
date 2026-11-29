@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { SUPERADMIN_EMAIL } from "~/features/accounts/server/superadmin";
 import { useNetworkingTestWorkspace } from "~/features/networks/server/networking-test-workspace";
 
@@ -62,20 +63,15 @@ describe.skipIf(!databaseUrl)("costs overview (database)", () => {
   it("adds Dokkr's own server for the platform owner only", async () => {
     const { db, pricing } = t.get();
     const { getCostOverview } = await import("~/features/costs/server/service");
-    const { user } = await import("~/features/accounts/server/auth-schema");
-    const { eq } = await import("drizzle-orm");
     const member = await t.createMember();
-    const [existing] = await db
-      .select({ id: user.id })
-      .from(user)
-      .where(eq(user.email, SUPERADMIN_EMAIL));
+    const existing =
+      await identityPeople.findTestPersonByEmail(SUPERADMIN_EMAIL);
     const ownerId = existing?.id ?? randomUUID();
     if (!existing) {
-      await db.insert(user).values({
+      await identityPeople.createTestPerson({
         id: ownerId,
         name: "Owner",
         email: SUPERADMIN_EMAIL,
-        emailVerified: true,
       });
     }
     const dokkrServer = { serverType: "cx23", location: "fsn1" };
@@ -102,7 +98,8 @@ describe.skipIf(!databaseUrl)("costs overview (database)", () => {
       expect(stranger.dokkrServer).toBeNull();
       expect(unset.dokkrServer).toBeNull();
     } finally {
-      if (!existing) await db.delete(user).where(eq(user.id, ownerId));
+      if (!existing)
+        await identityPeople.deleteTestIdentity({ userIds: [ownerId] });
     }
   });
 });

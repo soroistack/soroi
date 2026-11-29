@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ServerCatalogData } from "~/features/servers/server/catalog";
 import type { TRPCContext } from "~/platform/trpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
@@ -27,7 +28,6 @@ describe.skipIf(!databaseUrl)("server stock history (database)", () => {
       await import("~/features/servers/server/schema");
     const workspaces = await import("~/features/workspaces/server/service");
     const { Workspace } = await import("~/features/workspaces/server/schema");
-    const { user } = await import("~/features/accounts/server/auth-schema");
     const drizzle = await import("drizzle-orm");
     return {
       db,
@@ -39,7 +39,6 @@ describe.skipIf(!databaseUrl)("server stock history (database)", () => {
       ServerTypeStockSpell,
       workspaces,
       Workspace,
-      user,
       drizzle,
     };
   }
@@ -91,7 +90,7 @@ describe.skipIf(!databaseUrl)("server stock history (database)", () => {
   beforeAll(async () => {
     vi.stubEnv("POSTGRES_URL", databaseUrl ?? "");
     vi.stubEnv("BASE_URL", "http://localhost:3000");
-    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret");
+    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret");
     vi.stubEnv(
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
@@ -114,9 +113,7 @@ describe.skipIf(!databaseUrl)("server stock history (database)", () => {
         .delete(modules.Workspace)
         .where(drizzle.inArray(modules.Workspace.id, workspaceIds));
     if (userIds.length > 0)
-      await db
-        .delete(modules.user)
-        .where(drizzle.inArray(modules.user.id, userIds));
+      await identityPeople.deleteTestIdentity({ userIds: userIds });
     await pool.end();
     vi.unstubAllEnvs();
   });
@@ -234,12 +231,9 @@ describe.skipIf(!databaseUrl)("server stock history (database)", () => {
 
     const id = randomUUID();
     const account = { id, name: "Stock", email: `${id}@example.test` };
-    await db.insert(modules.user).values(account);
+    await identityPeople.createTestPerson(account);
     userIds.push(id);
-    const workspace = await modules.workspaces.createPersonalWorkspace(
-      db,
-      account,
-    );
+    const workspace = await identityPeople.createTestWorkspace(db, account);
     workspaceIds.push(workspace.id);
     const headers = new Headers();
     headers.set(modules.trpc.WORKSPACE_HEADER, workspace.id);

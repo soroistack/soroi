@@ -9,7 +9,7 @@ import pg from "pg";
 import Stripe from "stripe";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod/v4";
-import { user } from "~/features/accounts/server/auth-schema";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { AuditEvent } from "~/features/audit/server/schema";
 import { createFakeChargeGateway } from "~/features/billing/server/fake-charges";
 import {
@@ -17,10 +17,7 @@ import {
   UsageInterval,
   WorkspaceBilling,
 } from "~/features/billing/server/schema";
-import {
-  Workspace,
-  WorkspaceMember,
-} from "~/features/workspaces/server/schema";
+import { Workspace } from "~/features/workspaces/server/schema";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -32,7 +29,7 @@ function setTestEnv(url: string) {
   if (!process.env.BASE_URL?.startsWith("http")) {
     process.env.BASE_URL = "http://localhost:3000";
   }
-  process.env.AUTH_SECRET ??= "test-auth-secret-0123456789";
+  process.env.AUTH_SECRET ??= "test-auth-secret-0123456789-0123456789";
   process.env.ENCRYPTION_KEYS ??=
     "v1:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
 }
@@ -150,18 +147,20 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
       await db.delete(Workspace).where(inArray(Workspace.id, workspaceIds));
     }
     if (userIds.length > 0) {
-      await db.delete(user).where(inArray(user.id, userIds));
+      await identityPeople.deleteTestIdentity({ userIds: userIds });
     }
     await pool.end();
   });
 
   async function createMember() {
     const id = randomUUID();
-    await db
-      .insert(user)
-      .values({ id, name: "Billing test", email: `${id}@example.test` });
+    await identityPeople.createTestPerson({
+      id,
+      name: "Billing test",
+      email: `${id}@example.test`,
+    });
     userIds.push(id);
-    const workspace = await m.workspaces.createPersonalWorkspace(db, {
+    const workspace = await identityPeople.createTestWorkspace(db, {
       id,
       name: "Billing test",
     });
@@ -734,11 +733,11 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
   it("lets only owners and admins change business details", async () => {
     const owner = await createMember();
     const member = await createMember();
-    await db.insert(WorkspaceMember).values({
-      workspaceId: owner.workspace.id,
-      userId: member.userId,
-      role: "member",
-    });
+    await identityPeople.addTestMember(
+      owner.workspace.id,
+      member.userId,
+      "member",
+    );
     const fake = fakeGateway();
     const createCaller = m.trpc.createCallerFactory(
       m.router.createBillingRouter({ getGateway: () => fake.gateway }),

@@ -1,6 +1,6 @@
-import { randomUUID } from "node:crypto";
 import type { TRPCContext } from "~/platform/trpc";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import * as identityPeople from "~/features/accounts/server/identity-test-people";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
@@ -15,51 +15,54 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     const { workspacesRouter } =
       await import("~/features/workspaces/server/router");
     const service = await import("~/features/workspaces/server/service");
-    const { user } = await import("~/features/accounts/server/auth-schema");
     const { Workspace } = await import("~/features/workspaces/server/schema");
     const drizzle = await import("drizzle-orm");
     const createCaller = trpc.createCallerFactory(workspacesRouter);
-    return { db, pool, trpc, createCaller, service, user, Workspace, drizzle };
+    return { db, pool, trpc, createCaller, service, Workspace, drizzle };
   }
 
   async function createUser(name: string) {
-    const id = randomUUID();
-    const email = `${id}@example.test`;
-    await modules.db.insert(modules.user).values({ id, name, email });
-    userIds.push(id);
-    const workspace = await modules.service.createPersonalWorkspace(
+    const person = await identityPeople.createTestPerson({ name });
+    userIds.push(person.id);
+    const workspace = await identityPeople.createTestWorkspace(
       modules.db,
-      { id, name },
+      person,
     );
     workspaceIds.push(workspace.id);
-    return { id, name, email, workspaceId: workspace.id };
+    return { ...person, workspaceId: workspace.id };
   }
 
+  // The Soroi session's active workspace comes from Account's switcher. The header names another one.
   function contextFor(
     account: { id: string; name: string; email: string },
-    workspaceId?: string,
-    connectionParams: TRPCContext["connectionParams"] = null,
+    options: {
+      active?: string | null;
+      header?: string;
+      connectionParams?: TRPCContext["connectionParams"];
+    } = {},
   ): TRPCContext {
     const headers = new Headers();
-    if (workspaceId) headers.set(modules.trpc.WORKSPACE_HEADER, workspaceId);
-    const session = {
-      user: { ...account, emailVerified: true },
-      session: { userId: account.id },
-    } as unknown as TRPCContext["session"];
-    return { db: modules.db, headers, session, connectionParams };
-  }
-
-  function callerFor(
-    account: { id: string; name: string; email: string },
-    workspaceId?: string,
-  ) {
-    return modules.createCaller(contextFor(account, workspaceId));
+    if (options.header)
+      headers.set(modules.trpc.WORKSPACE_HEADER, options.header);
+    return {
+      db: modules.db,
+      headers,
+      session: {
+        user: { ...account, emailVerified: true },
+        session: {
+          id: "session",
+          method: "password",
+          workspaceId: options.active ?? null,
+        },
+      },
+      connectionParams: options.connectionParams ?? null,
+    };
   }
 
   beforeAll(async () => {
     vi.stubEnv("POSTGRES_URL", databaseUrl ?? "");
     vi.stubEnv("BASE_URL", "http://localhost:3000");
-    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret");
+    vi.stubEnv("AUTH_SECRET", "test-secret-test-secret-test-secret");
     vi.stubEnv(
       "ENCRYPTION_KEYS",
       `v1:${Buffer.alloc(32, 7).toString("base64")}`,
@@ -68,22 +71,24 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
   });
 
   afterAll(async () => {
-    const { db, user, Workspace, drizzle, pool } = modules;
+    const { db, Workspace, drizzle, pool } = modules;
     if (workspaceIds.length > 0)
       await db
         .delete(Workspace)
         .where(drizzle.inArray(Workspace.id, workspaceIds));
-    if (userIds.length > 0)
-      await db.delete(user).where(drizzle.inArray(user.id, userIds));
+    await identityPeople.deleteTestIdentity({ userIds, workspaceIds });
+    await identityPeople.closeTestIdentity();
     await pool.end();
     vi.unstubAllEnvs();
   });
 
-  it("shows only the caller's own workspaces", async () => {
+  it("acts on the session's active workspace and shows only the caller's workspaces", async () => {
     const ada = await createUser("Ada");
     const bob = await createUser("Bob");
 
-    const me = await callerFor(ada).me();
+    const me = await modules
+      .createCaller(contextFor(ada, { active: ada.workspaceId }))
+      .me();
     expect(me.current).toMatchObject({
       id: ada.workspaceId,
       name: "Ada's workspace",
@@ -94,52 +99,89 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
       ada.workspaceId,
     ]);
 
-    await expect(callerFor(ada, bob.workspaceId).me()).rejects.toMatchObject({
+    await expect(
+      modules.createCaller(contextFor(ada, { active: bob.workspaceId })).me(),
+    ).rejects.toMatchObject({
       code: "FORBIDDEN",
+      message: "You are not a member of this workspace.",
     });
+    await expect(
+      modules
+        .createCaller(
+          contextFor(ada, { active: ada.workspaceId, header: bob.workspaceId }),
+        )
+        .me(),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      modules.createCaller(contextFor(ada)).me(),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("lets owners rename and blocks members and suspended workspaces", async () => {
-    const owner = await createUser("Cleo");
-    const member = await createUser("Dan");
-    const { WorkspaceMember } =
-      await import("~/features/workspaces/server/schema");
-    await modules.db.insert(WorkspaceMember).values({
-      workspaceId: owner.workspaceId,
-      userId: member.id,
-      role: "member",
-    });
-
-    expect(
-      await callerFor(owner).rename({ name: "Mission one" }),
-    ).toMatchObject({ name: "Mission one" });
+  it("refuses a Soroi workspace without Deploy", async () => {
+    const cleo = await createUser("Cleo");
+    const side = await identityPeople.createSoroiWorkspace(
+      cleo,
+      "Side projects",
+    );
+    workspaceIds.push(side.id);
 
     await expect(
-      callerFor(member, owner.workspaceId).rename({ name: "Taken over" }),
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      modules.createCaller(contextFor(cleo, { active: side.id })).me(),
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "Deploy is not enabled for this workspace.",
+    });
+    const me = await modules
+      .createCaller(contextFor(cleo, { active: cleo.workspaceId }))
+      .me();
+    expect(me.workspaces.map((workspace) => workspace.id)).toEqual([
+      cleo.workspaceId,
+    ]);
+  });
 
-    await modules.service.setWorkspaceStatus(
+  it("takes roles from Soroi members and refreshes the cached name", async () => {
+    const owner = await createUser("Dana");
+    const member = await identityPeople.createTestPerson({ name: "Eli" });
+    userIds.push(member.id);
+    await identityPeople.addTestMember(owner.workspaceId, member.id, "member");
+
+    const asMember = await modules
+      .createCaller(contextFor(member, { active: owner.workspaceId }))
+      .me();
+    expect(asMember.current.role).toBe("member");
+
+    const { identityDb } =
+      await import("~/features/accounts/server/identity-db");
+    const { IdentityWorkspace } =
+      await import("~/features/accounts/server/identity-tables");
+    await (
+      await identityDb()
+    )
+      .update(IdentityWorkspace)
+      .set({ name: "Mission one" })
+      .where(modules.drizzle.eq(IdentityWorkspace.id, owner.workspaceId));
+    const renamed = await modules
+      .createCaller(contextFor(owner, { active: owner.workspaceId }))
+      .me();
+    expect(renamed.current.name).toBe("Mission one");
+    const row = await modules.service.getWorkspaceRow(
       modules.db,
       owner.workspaceId,
-      "suspended",
     );
-    const me = await callerFor(owner).me();
-    expect(me.current.status).toBe("suspended");
+    expect(row?.name).toBe("Mission one");
+
+    await identityPeople.removeTestMember(owner.workspaceId, member.id);
     await expect(
-      callerFor(owner).rename({ name: "Escape" }),
+      modules
+        .createCaller(contextFor(member, { active: owner.workspaceId }))
+        .me(),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
   it("scopes subscriptions to the workspace in connectionParams", async () => {
     const owner = await createUser("Eve");
     const member = await createUser("Finn");
-    const { WorkspaceMember } =
-      await import("~/features/workspaces/server/schema");
-    await modules.db.insert(WorkspaceMember).values({
-      workspaceId: owner.workspaceId,
-      userId: member.id,
-      role: "member",
-    });
+    await identityPeople.addTestMember(owner.workspaceId, member.id, "member");
     const { createTRPCRouter, workspaceProcedure, WORKSPACE_CONNECTION_PARAM } =
       modules.trpc;
     const probe = createTRPCRouter({
@@ -158,19 +200,34 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     }
 
     const scoped = createProbe(
-      contextFor(member, undefined, params(owner.workspaceId)),
+      contextFor(member, {
+        active: member.workspaceId,
+        connectionParams: params(owner.workspaceId),
+      }),
     );
     expect(await first(await scoped.watch())).toBe(owner.workspaceId);
     // Queries and mutations read only the header.
     expect(await scoped.read()).toBe(member.workspaceId);
 
-    const unscoped = createProbe(contextFor(member));
+    const unscoped = createProbe(
+      contextFor(member, { active: member.workspaceId }),
+    );
     expect(await first(await unscoped.watch())).toBe(member.workspaceId);
 
     const stranger = await createUser("Gus");
     const foreign = createProbe(
-      contextFor(stranger, undefined, params(owner.workspaceId)),
+      contextFor(stranger, {
+        active: stranger.workspaceId,
+        connectionParams: params(owner.workspaceId),
+      }),
     );
     await expect(foreign.watch()).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("ignores bearer tokens: only the Soroi cookie signs in", async () => {
+    const context = await modules.trpc.createTRPCContext({
+      headers: new Headers({ authorization: "Bearer soroi_not_a_cookie" }),
+    });
+    expect(context.session).toBeNull();
   });
 });

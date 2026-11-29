@@ -1,8 +1,13 @@
 import { z } from "zod/v4";
 import { parseIpv4, parseIpv6 } from "~/features/networks/ip-ranges";
 
-// Domains Dokkr runs on. Nobody may host a zone for them or their subdomains.
-export const RESERVED_DOMAINS = ["kaarel.dev", "dokkr.dev"] as const;
+// Domains Dokkr and the Soroi suite run on. Nobody may host a zone for them or their subdomains.
+// The "soroi" session cookie reaches every subdomain of soroi.dev, so no tenant app may run there.
+export const RESERVED_DOMAINS = [
+  "kaarel.dev",
+  "dokkr.dev",
+  "soroi.dev",
+] as const;
 
 export const DNS_RECORD_TYPES = [
   "A",

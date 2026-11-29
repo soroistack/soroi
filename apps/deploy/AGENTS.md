@@ -12,14 +12,26 @@ Never run `pnpm build` during normal work. Commits are allowed in this project: 
 
 ## Product
 
-- **This branch is Dokkr, the single-owner MVP, at dokkr.kaarel.dev for testing (dokkr.dev later)** (`docs/mvp.md`). It runs on one of its own app servers, outside Docker, behind the agent's Caddy (`/etc/dokkr/local-sites.json`, `agent/src/host/local-sites.ts`). One owner, their own Hetzner token, no billing, sign-up or assistant in the UI. MCP is on: `/mcp`, OAuth consent at `/oauth/consent`, the Agents page and Approvals. The bullets below describe the hosted product Dokkr was built as; its server code is still here.
+- **This is Soroi Deploy (was Dokkr), the single-owner MVP** (`docs/mvp.md`). Production still runs the old better-auth build at dokkr.kaarel.dev from its old repo until the switch in `docs/plans/deploy-central-login.md` (repo root); after it, deploy.soroi.dev. It runs on one of its own app servers, outside Docker, behind the agent's Caddy (`/etc/dokkr/local-sites.json`, `agent/src/host/local-sites.ts`). One owner, their own Hetzner token, no billing, sign-up or assistant in the UI. MCP is on: `/mcp`, OAuth consent at `/oauth/consent`, the Agents page and Approvals. The bullets below describe the hosted product Dokkr was built as; its server code is still here.
 - Every app database gets a locked copy each night (`features/offsite-backups`): encrypted `pg_dump`s in an Object Lock (COMPLIANCE) bucket, uploaded through presigned URLs so app servers never hold the storage key. `planSharedDatabase` refuses a database while `OFFSITE_*` is not set. Never add a path that creates a database without it.
 - Dokkr is mission control for cloud infrastructure on Hetzner, at dokkr.kaarel.dev. It is also a remote MCP server.
 - **Dokkr-hosted only.** Users never give Dokkr a Hetzner token. All resources live in Dokkr's own Hetzner projects (the project pool). Dokkr charges the user's card at the Hetzner price plus a markup.
-- The tenant is a **workspace**. A user gets a personal workspace at sign-up. (`account` is better-auth's table for login methods. It is not the tenant.)
+- The tenant is a **workspace**: a Soroi Account workspace with the same uuid as Deploy's `workspace` row. See "Identity (Soroi Account)".
 - The superadmin runs the platform: the project pool, workspaces, quotas and abuse. It is one person, `SUPERADMIN_EMAIL` (`kaareloun@gmail.com`) in `features/accounts/server/superadmin.ts`, a constant on purpose: no env variable or UI adds another. `OPERATOR_EMAILS` only lists who gets operator alert emails; it gives no access.
 - Never mention Hetzner in user-facing text: UI, plans, errors, emails, landing page. People pick locations and server sizes; the provider behind them stays unnamed. Code names, the owner setup CLI and ops docs may say Hetzner.
 - English only. Write strings in the JSX. There is no `t()`.
+
+## Identity (Soroi Account)
+
+- People sign in only through Soroi Account (`apps/account`): cookie `soroi` on `SOROI_DOMAIN`, read with `@soroi/auth` (`features/accounts/server/auth.ts`, `migrate: "manual"`). Deploy has no login, sign-up, password, session or 2FA pages; settings link to Account.
+- Account's database is `IDENTITY_DATABASE_URL` (schema `auth`), a second pool (`identity-db.ts`) that connects lazily: Deploy starts and `/api/health` stays ok without it. Deploy never migrates it. Read people, workspaces and roles only through `features/accounts/server/service.ts`; the read-only table views are in `identity-tables.ts`, which is not a `*schema.ts` on purpose, so drizzle-kit never sees it. Deploy writes nothing there except what `@soroi/auth` does on a session read (`auth.sessions` last seen).
+- One Soroi workspace = one Deploy workspace, same id. Deploy's `workspace` row holds only Deploy settings (Hetzner project, status, a cached name that `workspaceAccess` refreshes). Roles come from `auth.members` (owner, admin, member). Rename, members and invites live in Account.
+- Deploy works only in workspaces enabled with `pnpm workspace:enable <owner e-mail | name | id>` (`workspaces/server/enable-deploy.ts`, also sets `OWNER_QUOTA`). Every other workspace gets `/not-enabled` and FORBIDDEN from tRPC, so a sign-up cannot spend the owner's Hetzner token. Never create a `workspace` row anywhere else.
+- The active workspace is the Soroi session's (`session.workspaceId`, set by Account's switcher). The `x-dokkr-workspace` header or subscription param may name another workspace the person belongs to.
+- tRPC and pages read only the cookie (`viewerFromHeaders`). Bearer tokens, Soroi API tokens included, never act as a person there; agents use `/mcp`. So approve and reject always come from a browser session. Any member of the workspace may approve or reject.
+- User id columns hold Soroi user ids (uuids) as text, without foreign keys. Names and e-mails come from Account at read time (`getUsers`, `getUserEmails`).
+- `legacy-auth-schema.ts` keeps the better-auth tables until the production switch is done: nothing reads them except `pnpm identity:import` (`accounts/server/identity-import.ts`, dry run unless `--apply`). The migration that drops them removes the file.
+- Never host tenant apps or zones under soroi.dev (`RESERVED_DOMAINS`): the `soroi` cookie reaches every subdomain.
 
 ## Code structure
 
@@ -61,7 +73,7 @@ src/
 
 ## Data flow
 
-- Subscriptions get the workspace from tRPC `connectionParams.workspaceId`, because EventSource cannot send headers. Queries and mutations use the `x-dokkr-workspace` header. `setRequestWorkspace()` sets both.
+- Without a header the workspace is the Soroi session's active one. Subscriptions may name it in tRPC `connectionParams.workspaceId`, because EventSource cannot send headers. Queries and mutations use the `x-dokkr-workspace` header. `setRequestWorkspace()` sets both.
 
 - tRPC v11 inside TanStack Start. A route `loader` calls `ensureQueryData`. The component reads with `useSuspenseQuery`.
 - Everything on screen at first paint comes from a loader and renders on the server: the shell's data (`_app` loader: `workspaces.me`, `operations.listPending`), the open tab (`loaderDeps` on `tab`), a search in the URL (`?q=`). Subscriptions only update data after that.
@@ -72,10 +84,10 @@ src/
 - No loading placeholders for page data. Shimmer is allowed only for client-only live data (metrics streams, action progress).
 - Procedures: `publicProcedure` → `protectedProcedure` → `workspaceProcedure` (tenant reads) or `operatorCan("<resource>.<ability>")` (operator console, `features/admin/server/operator-procedure.ts`). Every tenant query filters by `ctx.workspace.id`.
 - Tenant mutations use `activeWorkspaceProcedure` (`features/workspaces/server/active-workspace-procedure.ts`). A suspended workspace can read but not change anything.
-- App pages use `requireUser` in `beforeLoad`. Operator pages use `requireOperatorPage`, which returns 404 to everyone else. The client gets only the boolean `can` map, never a role.
-- Superadmin access (`superadminAccess`, `operatorAccessOf`): the owner email, verified, in a session with `loginMethod = "google"` and `loginEmail` = the owner. better-auth's session create hook (`auth.ts`, `login-method.ts`) sets both fields from the endpoint path (`/callback/:id`) and the verified email in the Google ID token it just stored; they are `input: false`, so no client sets them. Do not use the `lastLoginMethod` plugin for this: it stores the method per user and in a cookie the browser can change.
-- Everyone else gets 404 on every `/admin*` page and NOT_FOUND from every `operatorCan` procedure, signed in or not. `_app` lets signed-out visitors reach `/admin*` only to show that 404. `/admin/sign-in` (Google only, no shell, linked from nowhere) is the one public admin page.
-- Dev bypass: with empty Google keys and `APP_ENV=development`, the owner gets in after any sign-in and the panel shows a banner. Production requires the Google keys.
+- App pages use `requireUser` in `beforeLoad`: signed-out visitors go to the Account login with `next` back to the page, a workspace without Deploy to `/not-enabled`, a person without a workspace to Account's `/welcome`. Operator pages use `requireOperatorPage`, which returns 404 to everyone else. The client gets only the boolean `can` map, never a role.
+- Superadmin access (`superadminAccess`, `operatorAccessOf`): the owner email, verified, in a Soroi session whose sign-in `method` is `"google"`. Account sets the method when it creates the session; no client sets it.
+- Everyone else gets 404 on every `/admin*` page and NOT_FOUND from every `operatorCan` procedure, signed in or not.
+- Dev bypass: with `APP_ENV=development` the owner gets in after any browser sign-in (not an API token) and the panel shows a banner. Production requires Google.
 - Platform-wide reads (`getPlatformOverview`, `listPlatformAuditEvents`, `searchAllWorkspaces`, net costs) are for operator procedures only. MCP and the assistant never import admin code (`features/mcp/server/admin-isolation.test.ts`).
 - A resource that belongs to another workspace returns NOT_FOUND, never FORBIDDEN.
 
@@ -86,19 +98,18 @@ src/
 - A feature's tables live in `features/<name>/server/schema.ts`. Add new schema files to `platform/schema.ts`.
 - Every schema change ships with a migration from `pnpm db:generate` in the same commit. Never use `drizzle-kit push`. Never apply SQL by hand.
 - **Parallel agents in worktrees:** do not commit files in `drizzle/`. The merging agent generates one migration after the merge. You may generate migrations locally to test, against your own database.
-- Regenerate `features/accounts/server/auth-schema.ts` with `pnpm auth:generate` after changing better-auth options. Do not edit it by hand.
 
 ## Secrets and safety
 
 - Encrypt Hetzner tokens, S3 credentials, database passwords and backup cipher passes with `secrets.encrypt` (`platform/secrets.ts`). Decrypt them only inside `providers/` and database engine code.
 - Hash tokens that only need comparing (MCP tokens, agent tokens) with `hashToken`. Show them once.
-  - The better-auth MCP plugin's OAuth access and refresh tokens are hashed by the adapter wrapper `withHashedOAuthTokens` (`accounts/server/hashed-oauth-tokens.ts`). Look them up with `hashToken(token)`, never the plain value.
+  - OAuth access tokens, refresh tokens, codes and client secrets (`features/mcp/server/oauth.ts`) are stored as `hashToken` hashes. Look them up with `hashToken(token)`, never the plain value.
 - Store ciphertext only in `text` or `jsonb` columns of a table with a single-column primary key. `pnpm secrets:reencrypt` (`platform/reencrypt-secrets.ts`) finds it there when a key is rotated. Rotation steps: `docs/deploy.md` section 11.
 - Never log, return or put a secret or token into an audit event or error message.
 - Every mutation that changes infrastructure or billing goes through the operations engine (plan → approve → execute). That engine records the audit event.
   - Define an operation with `defineOperation` in `features/<name>/server/operations.ts` and add it to `features/operations/server/registry.ts`.
   - Operation input must be JSON-safe (no `Date`) and contain no secrets. It is stored as-is. Generate secrets inside `execute` and store them encrypted in the feature's own table.
-  - Only a person approves or rejects a plan, in the Dokkr UI. Never expose approve or reject to MCP or the assistant.
+  - Only a person approves or rejects a plan, in the Deploy UI with a browser session. Never expose approve or reject to MCP, the assistant or a bearer token.
 - Other changes made by operators or users record an event with `recordEvent` (`features/audit/server/service.ts`). Secret fields are removed by key name (`*token`, `*password`, `*secret`, `*apiKey`, `encrypted*`). Never put a secret under another key name.
 - Only `getProjectToken` reads `hetzner_project.encrypted_token`. Every other query selects explicit columns.
 - Destructive and paid operations need explicit approval. The plan shows exactly what happens and the monthly price.
@@ -142,10 +153,10 @@ src/
 
 - Every operation becomes an MCP write tool automatically. Its `description` is what agents read, so write it for them. The exception is an operation with `hiddenFromTools`, which a hand-written write tool wraps (e.g. `set_app_env` stashes secret values, then runs `app.set_env`).
 - Add read tools with `defineMcpTool` in `features/<name>/server/mcp-tools.ts` and register them in `registeredTools` (`features/mcp/server/tool-registry.ts`). A tool filters by `ctx.workspace.id` and never returns secrets. A `TRPCError` message reaches the agent. Other errors are hidden.
-- The MCP actor's `tokenId` is `mcp_grant.id`. There is one active grant per user and OAuth client. Revoking a grant deletes the plugin's tokens.
-- `/mcp` accepts Bearer tokens only, never cookies. A token is valid only with an active grant and current workspace membership.
+- Deploy is its own OAuth 2.1 server for MCP clients (`features/mcp/server/oauth.ts`, HTTP in `oauth-endpoints.ts`): dynamic client registration `/oauth/register` (20 per IP per hour), `/oauth/authorize` (needs a Soroi session, always shows `/oauth/consent`), `/oauth/token` (authorization code with PKCE S256 only, refresh tokens rotate; a reused refresh token ends all tokens of that client and person), `/oauth/revoke`, RFC 8414 and 9728 metadata. Redirect URIs: https, http on loopback, or a native app scheme; never redirect to an unregistered one. `/api/auth/mcp/token` stays as an alias for agents from the better-auth days.
+- The MCP actor's `tokenId` is `mcp_grant.id`. There is one active grant per user and OAuth client. Revoking a grant deletes the client's tokens and pending codes for that person.
+- `/mcp` accepts Bearer tokens only, never cookies. A token is valid only with an active grant, current membership in Soroi Account and Deploy enabled for the workspace.
 - MCP runs only plans that its own grant created and a person approved (`execute_approved_plan`). Approve and reject stay in the UI.
-- OAuth clients start at `/oauth/authorize`, which forces the consent page. Do not send clients to the plugin's authorize endpoint directly.
 
 ## Simple mode
 
@@ -157,9 +168,9 @@ src/
 
 ## Landing page
 
-- `/` is public: the `_app` guard lets signed-out visitors through only at `/` (route context `user: null`), and `_app.index.tsx` renders the landing page or Home. Every other `_app` page may assume a user.
+- `/` is public: the `_app` guard lets signed-out visitors through only at `/` (route context `user: null`), and `_app.index.tsx` renders the landing page or Home. Every other `_app` page may assume a user. The landing page's sign-in links go to `/sign-in`, which only redirects to the Account login.
 - The landing page has no backend and makes no AI calls. Its example prices live in `features/landing/demo-plan.ts`, and a test ties them to billing quotes. Label them "Example prices".
-- A visitor's prompt travels only in the URL (`/?prompt=…`) through sign-up and email verification. It is never stored server-side.
+- A visitor's prompt travels only in the URL (`/?prompt=…`) through the Account login's `next`. It is never stored server-side.
 
 ## Edge services
 
@@ -309,15 +320,16 @@ src/
 
 - Unit tests sit next to the code as `*.test.ts`. `scripts/**/*.test.ts` run as unit tests too. Tests against the fake Hetzner drive time with `createManualClock()`. They never use real timers.
 - Database tests are `*.db.test.ts`. They run in the `db` Vitest project, one file at a time, and skip when `TEST_DATABASE_URL` is unset. Build the test database with `drizzle-kit migrate`, never `push`. A test deletes only the rows it created and does not assume it owns the database.
+- The test database also holds Account's `auth` schema. Make people and workspaces only with `features/accounts/server/identity-test-people.ts` (`createTestMember`, `createTestWorkspace`, `addTestMember`, …): it runs `@soroi/auth`'s migrations once per file. Delete them with `deleteTestIdentity` and end with `closeTestIdentity`.
 - `pnpm hetzner:fake` serves the fake Hetzner API on port 4010. Set `HETZNER_API_BASE=http://localhost:4010/v1` to use it in dev.
 
 ## Keep in sync
 
 - `src/features/locations/locations.ts` lists the Hetzner locations. Update it when Hetzner adds or removes one.
-- `PASSWORD_MIN_LENGTH` in `features/accounts/accounts.ts` equals `minPasswordLength` in `auth-config.ts`. A test checks this.
-- `scripts/auth-cli.ts` and `features/accounts/server/auth.ts` share `auth-config.ts`. Options that change tables go in `auth-config.ts`.
+- The `@soroi/auth` options in `features/accounts/server/auth.ts` (cookie name and domain, roles, pages) match the other suite apps (`apps/analytics`, `apps/translate`).
+- `USER_ID_COLUMNS` and `ACTOR_COLUMNS` in `accounts/server/identity-import.ts` list every column with a user id. Add a new one there until the import has run in production.
 - `ops/build-agent.sh` repeats the `bun build` flags of the `agent:build` script.
-- Node 22.23.4 is in `.nvmrc`, `package.json` `engines` and `ops/server-setup.sh`. Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
+- Node 24.22.3 is in `.nvmrc`, `package.json` `engines` and `ops/server-setup.sh` (`@soroi/auth` needs Node 24.7+). Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
 - The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.9) and `.env.example`.
 - The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.
 - Dokkr's port on its app server, 3009, is in `ops/mvp/pm2.config.cjs`, `ops/mvp/deploy.sh` and `docs/mvp.md` (with `/etc/dokkr/local-sites.json` on the server).

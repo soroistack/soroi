@@ -179,8 +179,7 @@ The setup script writes it from `.env.example` with `APP_ENV`, `VITE_APP_ENV`, `
 | `BASE_URL`                                                                  | `https://dokkr.kaarel.dev`                                                                                                   |
 | `OPERATOR_EMAILS`                                                           | who gets operator alert emails (low registrar balance, failed refunds), comma-separated. It gives **no** access to `/admin`. |
 | `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Dokkr <dokkr@kaarel.dev>`                                                                                      |
-| `GITHUB_CLIENT_ID/SECRET`                                                   | GitHub sign-in (optional, set both or neither). Callback URL: `https://dokkr.kaarel.dev/api/auth/callback/github`            |
-| `GOOGLE_CLIENT_ID/SECRET`                                                   | **required**: Google sign-in, and the only way into the superadmin panel. Section 7.9                                        |
+| `IDENTITY_DATABASE_URL`, `SOROI_DOMAIN`, `VITE_SOROI_DOMAIN`                | **required**: Soroi Account's database and the suite domain. Sign-in (Google, GitHub, password) lives in Soroi Account       |
 | `HETZNER_API_BASE`                                                          | **empty**                                                                                                                    |
 | `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                                 |
 | `DOKKR_MARKUP_PCT`, `DEFAULT_SPEND_CAP_CENTS`                               | `20`, `5000` (or your choice)                                                                                                |
@@ -205,8 +204,8 @@ cd ~/dokkr && node --experimental-strip-types --env-file=.env -e 'import("./src/
 Production refuses to start when (full list in `src/platform/env-schema.ts`, tests in `env-schema.test.ts`):
 `HETZNER_API_BASE` is set (fake Hetzner); `ASSISTANT_FAKE_MODEL` is set; `VITE_APP_ENV` is not production; `BASE_URL` is
 not https; `AUTH_SECRET` is shorter than 32; an encryption key is not 32 base64 bytes or a version repeats;
-`OPERATOR_EMAILS` is empty; `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are missing; Stripe keys are missing or not live, or the webhook secret is missing; `RESEND_API_KEY` is
-missing; Porkbun sandbox keys, a Porkbun key without its webhook secret, INWX OT&E; half-set pairs (social logins, GitLab,
+`OPERATOR_EMAILS` is empty; `IDENTITY_DATABASE_URL` is empty or `SOROI_DOMAIN` is a localhost domain; Stripe keys are missing or not live, or the webhook secret is missing; `RESEND_API_KEY` is
+missing; Porkbun sandbox keys, a Porkbun key without its webhook secret, INWX OT&E; half-set pairs (GitLab,
 S3 keys, GitHub App without key/slug/webhook secret or without user authorization); an http S3 endpoint; a bad Sentry DSN;
 and `NODE_ENV=production` without `APP_ENV`. Separately, the fake registrars, the test card and the fake charge gateway
 exist only when `APP_ENV=development`, app servers and managed databases refuse to launch without a built agent, and
@@ -318,6 +317,8 @@ tokens, passwords, cookies, request bodies, query strings). In the project setti
 after 2 failures).
 
 ### 7.9 Google OAuth client (sign-in and the superadmin panel)
+
+Since Deploy moved to the Soroi central login, the Google client belongs to Soroi Account (`apps/account`), not to Deploy. The superadmin panel still needs a session that signed in with Google there. The steps below are the old better-auth setup.
 
 The superadmin panel (`/admin`) opens only for `kaareloun@gmail.com` (hard-coded in
 `src/features/accounts/server/superadmin.ts`) and only in a session that signed in with Google, where Google's ID token

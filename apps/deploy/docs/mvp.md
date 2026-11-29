@@ -4,6 +4,12 @@ This branch strips Dokkr down to what replaces the current hosting: one owner, y
 servers, apps from GitHub with env vars and a persistent folder, a Postgres database per app, and domains that
 stay at your registrar (veebimajutus today). No billing, no sign-up, no assistant, no domain buying. AI agents connect over MCP (section 8).
 
+People sign in through Soroi Account (the suite's central login, cookie `soroi` on the suite domain). Deploy
+has no login pages of its own and reads users, workspaces and roles from Account's database
+(`IDENTITY_DATABASE_URL`). Deploy works only in workspaces enabled with `pnpm workspace:enable` (1.7).
+Production still runs the old better-auth build from `/root/dokkr` until the switch in
+`docs/plans/deploy-central-login.md` (repo root); the steps below describe this code.
+
 ## How it fits together
 
 ```
@@ -46,7 +52,7 @@ are gone, so they are easy to bring back.
 
 Dokkr runs on one of its own app servers, `ubuntu-4gb-hel1-1` (CX23, hel1, `135.181.27.165`), next to the
 apps. It runs outside Docker: a clone in `/root/dokkr`, pm2 app `dokkr` on 127.0.0.1:3009, and its own
-Postgres 16 on the host. It needs Node 22 (nvm), pm2 (`pm2 startup systemd`) and bun.
+Postgres 16 on the host. It needs Node 24 (nvm), pm2 (`pm2 startup systemd`) and bun.
 
 Never delete this server from Dokkr: Dokkr runs on it.
 
@@ -83,8 +89,14 @@ Create `/root/dokkr/.env` (mode 600, never commit it):
 ```bash
 APP_ENV=production
 VITE_APP_ENV=production
-BASE_URL=https://dokkr.kaarel.dev
+BASE_URL=https://deploy.soroi.dev
 POSTGRES_URL=postgres://dokkr:<password>@localhost:5432/dokkr
+# Soroi Account's database (schema "auth"). Deploy reads it and only updates auth.sessions (last seen,
+# sliding expiry). Deploy starts and /api/health stays ok without it; sign-in then fails.
+IDENTITY_DATABASE_URL=postgres://deploy_reader:<password>@<identity host>:5432/soroi
+# The suite domain: the "soroi" session cookie is shared with every app on it.
+SOROI_DOMAIN=soroi.dev
+VITE_SOROI_DOMAIN=soroi.dev
 AUTH_SECRET=<openssl rand -base64 48>
 ENCRYPTION_KEYS=v1:<openssl rand -base64 32>
 # Prices in the UI are Hetzner's own. Hetzner bills you directly.
@@ -101,8 +113,8 @@ GITHUB_APP_CLIENT_SECRET=
 
 Keep `ENCRYPTION_KEYS` safe: it encrypts the Hetzner token and every app's env values. Without it they are lost.
 
-Optional: `RESEND_API_KEY` for password-reset emails. Without it Dokkr logs only the email subject, and you
-reset the password with `pnpm owner:set` (1.7).
+Optional: `RESEND_API_KEY` for Deploy's own emails (domain renewals, operator alerts). Password resets and
+sign-in emails come from Soroi Account.
 
 ### 1.5 Caddy in front of Dokkr
 
@@ -115,32 +127,36 @@ echo '[{ "domain": "dokkr.kaarel.dev", "upstream": "127.0.0.1:3009" }]' > /etc/d
 systemctl restart dokkr-agent    # loads Caddy at start
 ```
 
-Caddy keeps no access log: URLs carry one-time tokens (password reset, GitHub setup).
+Caddy keeps no access log: URLs carry one-time tokens (OAuth codes, GitHub setup).
 
 ### 1.6 Deploy
 
 ```bash
 cd /root/dokkr
-bash ops/mvp/deploy.sh     # nvm Node 22, pnpm via corepack, build, agent, migrate, pm2 start, health check
+bash ops/mvp/deploy.sh     # nvm Node 24, pnpm via corepack, build, agent, migrate, pm2 start, health check
 pm2 save
 curl -s https://dokkr.kaarel.dev/api/health    # {"status":"ok",...}
 ```
 
 If a deploy breaks Dokkr, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
 
-### 1.7 Owner account and Hetzner token
+### 1.7 Owner workspace and Hetzner token
 
-Sign-up is off. These two scripts are the way in:
+Sign up in Soroi Account and make a workspace there. Then enable Deploy for it and give Deploy the token:
 
 ```bash
 cd /root/dokkr
-corepack pnpm owner:set kaareloun@gmail.com "Kaarel"   # asks for a password (10+ characters)
+corepack pnpm workspace:enable kaareloun@gmail.com    # or the exact workspace name, or its id
 corepack pnpm hetzner:add-project apps                 # asks for a Hetzner API token
 ```
 
+`workspace:enable` gives the Soroi workspace a Deploy settings row with the same id and the owner quota.
+Every other Soroi workspace sees "Deploy is not enabled", so a new sign-up cannot spend your Hetzner token.
+Every member of an enabled workspace may approve plans. Names, members and invites are managed in Account.
+
 Make the token in the Hetzner Console → your project → Security → API tokens → Read & Write. Use a new,
-empty project (for example "apps"), so Dokkr sees only its own servers. `owner:set` also resets a forgotten
-password. Then sign in at https://dokkr.kaarel.dev/sign-in.
+empty project (for example "apps"), so Dokkr sees only its own servers. Then open https://deploy.soroi.dev:
+it sends you to the Account login and back.
 
 ### 1.8 Automatic deploys of Dokkr
 
@@ -331,7 +347,9 @@ Then restart the app from its page (the menu next to Deploy).
 
 Dokkr is a remote MCP server at `https://dokkr.kaarel.dev/mcp`. Account menu → Agents shows the setup for
 Claude Code (`claude mcp add --scope user --transport http dokkr https://dokkr.kaarel.dev/mcp`), Claude Desktop and Cursor.
-The agent opens Dokkr in the browser; sign in and pick its access on the consent page:
+The agent registers itself (`/oauth/register`) and opens `/oauth/authorize` in the browser. Sign in through
+Soroi Account and pick its access on the consent page. Deploy is its own OAuth 2.1 server (PKCE S256 only,
+refresh tokens rotate):
 
 - Read only: servers, apps, plans and the audit log.
 - Read & write: free changes run at once, paid ones wait in Approvals unless they fit the monthly
