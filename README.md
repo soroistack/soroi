@@ -14,13 +14,14 @@ Dev tools behind one login: one account, one set of workspaces, and ⌘K to swit
 | `apps/translate` | Soroi Translate (was Copydeck) | v1 |
 | `apps/secrets` | Soroi Secrets (was Kura) | first pass |
 | `apps/design` | Soroi Design (was Kata) | first pass |
+| `apps/notes` | Soroi Notes | MVP |
 
 ## Packages
 
 | Folder | Package |
 | --- | --- |
 | `packages/auth` | `@kaaarel/auth`, login and sign-up for all apps |
-| `packages/admin-ui` | `@kaarel/admin-ui` and its playground |
+| `packages/suite` | `@soroi/suite`, the app list, URLs, logos, app and workspace switchers |
 
 Each app keeps its own `package.json`, lockfile and README for now. Run commands inside the app folder, for example `cd apps/deploy && pnpm dev`. The old names still appear inside the apps until the rebrand.
 
@@ -43,5 +44,6 @@ Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie o
 | Translate | http://translate.soroi.localhost:3055 |
 | Secrets | http://secrets.soroi.localhost:3086 |
 | Design | http://design.soroi.localhost:3095 |
+| Notes | http://notes.soroi.localhost:3070 |
 
 Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here deploys yet.
