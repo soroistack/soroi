@@ -1,9 +1,9 @@
 import type { DragEvent } from "react";
 import type { Card, Lookups, State } from "~/features/issues/use-board-data";
 import { useState } from "react";
+import { startDragGhost } from "~/features/issues/components/drag-ghost";
 import { IssueCard } from "~/features/issues/components/IssueCard";
 import { StateIcon } from "~/features/issues/components/StateIcon";
-import { setTiltedDragImage } from "~/features/issues/components/tilted-drag-image";
 import { Icon } from "~/ui/Icon";
 import { toneBar } from "~/ui/tone-classes";
 
@@ -103,7 +103,7 @@ export function BoardColumn({
                 onDragStart={(e) => {
                   e.dataTransfer.effectAllowed = "move";
                   e.dataTransfer.setData("text/plain", card.identifier);
-                  setTiltedDragImage(e);
+                  startDragGhost(e);
                   onDragStart(card);
                 }}
                 onDragEnd={() => {
