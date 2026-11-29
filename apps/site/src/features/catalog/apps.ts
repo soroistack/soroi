@@ -1,7 +1,7 @@
 import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { appLogos } from "@soroi/suite";
-import { ListTodo, Mail, Plug, ReceiptText, Timer } from "lucide-react";
+import { Mail, Plug, ReceiptText, Timer } from "lucide-react";
 
 type ReadyApp = {
   id: SuiteAppId;
@@ -97,6 +97,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.66 0.17 38)",
   },
   {
+    id: "issues",
+    status: "ready",
+    name: "Soroi Issues",
+    job: "Issue tracking",
+    summary:
+      "Issues on boards for small teams. Fast, plain, keyboard first.",
+    logo: appLogos.issues,
+    accent: "oklch(0.8 0.13 75)",
+  },
+  {
     id: "notes",
     status: "ready",
     name: "Soroi Notes",
@@ -105,15 +115,6 @@ export const apps: SuiteApp[] = [
       "Pages for your notes, linked to each other. Share one with a public link.",
     logo: appLogos.notes,
     accent: "oklch(0.68 0.12 155)",
-  },
-  {
-    id: "issues",
-    status: "soon",
-    name: "Soroi Issues",
-    job: "Issue tracking",
-    summary:
-      "Issues and projects for small teams. Fast, plain, keyboard first.",
-    icon: ListTodo,
   },
   {
     id: "time",

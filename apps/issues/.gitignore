@@ -1,0 +1,15 @@
+node_modules
+.nitro/
+.output/
+.tanstack/
+.cache
+dist/
+.env
+.env*.local
+.DS_Store
+.claude/settings.local.json
+.claude/worktrees/
+
+# Left over from the old Rust desktop app in older checkouts.
+/target
+NOTES.private.md

@@ -1,0 +1,42 @@
+import { initials } from "~/features/accounts/accounts";
+
+const sizes = {
+  sm: "size-5 text-2xs",
+  md: "size-7 text-xs",
+  lg: "size-9 text-xs",
+};
+
+export function Avatar({
+  user,
+  size = "sm",
+}: {
+  user: { name: string | null; email: string; image: string | null } | null;
+  size?: keyof typeof sizes;
+}) {
+  if (!user) {
+    return (
+      <span
+        aria-hidden
+        className={`border-fg-subtle/60 inline-block shrink-0 rounded-full border border-dashed ${sizes[size]}`}
+      />
+    );
+  }
+  if (user.image) {
+    return (
+      <img
+        src={user.image}
+        alt=""
+        referrerPolicy="no-referrer"
+        className={`bg-raised shrink-0 rounded-full object-cover ${sizes[size]}`}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className={`bg-raised text-fg-muted ring-line-strong grid shrink-0 place-items-center rounded-full font-mono ring-1 ${sizes[size]}`}
+    >
+      {initials(user)}
+    </span>
+  );
+}

@@ -15,6 +15,7 @@ Dev tools behind one login: one account, one set of workspaces, and ⌘K to swit
 | `apps/secrets` | Soroi Secrets (was Kura) | first pass |
 | `apps/design` | Soroi Design (was Kata) | first pass |
 | `apps/notes` | Soroi Notes | MVP |
+| `apps/issues` | Soroi Issues (was Kanbanana) | first pass |
 
 ## Packages
 
@@ -46,5 +47,6 @@ Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie o
 | Secrets | http://secrets.soroi.localhost:3086 |
 | Design | http://design.soroi.localhost:3095 |
 | Notes | http://notes.soroi.localhost:3070 |
+| Issues | http://issues.soroi.localhost:3017 |
 
 Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here deploys yet.

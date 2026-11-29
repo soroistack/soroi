@@ -1,0 +1,156 @@
+import { and, asc, eq, sql } from "drizzle-orm";
+import { auth } from "~/features/accounts/server/auth";
+import {
+  label,
+  team,
+  workflowState,
+} from "~/features/workspaces/server/schema";
+import {
+  defaultLabels,
+  defaultStates,
+  teamKeyFromName,
+} from "~/features/workspaces/workspaces";
+import { db } from "~/platform/db";
+import { badRequest } from "~/platform/trpc";
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export async function seedWorkspace(
+  tx: Tx,
+  workspaceId: string,
+  teamName: string,
+) {
+  await tx.insert(team).values({
+    workspaceId,
+    name: teamName,
+    key: teamKeyFromName(teamName),
+  });
+  await tx
+    .insert(workflowState)
+    .values(
+      defaultStates.map((s, position) => ({ ...s, workspaceId, position })),
+    );
+  await tx
+    .insert(label)
+    .values(defaultLabels.map((l) => ({ ...l, workspaceId })));
+}
+
+// Soroi Account creates workspaces, so Issues adds the default team, states and labels on first use.
+export async function ensureWorkspaceSetup(workspaceId: string, name: string) {
+  const ready = () =>
+    db
+      .select({ id: workflowState.id })
+      .from(workflowState)
+      .where(eq(workflowState.workspaceId, workspaceId))
+      .limit(1);
+  if ((await ready()).length > 0) return;
+  await db.transaction(async (tx) => {
+    // Two first requests at once must not add the defaults twice.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${workspaceId}))`,
+    );
+    const [again] = await tx
+      .select({ id: workflowState.id })
+      .from(workflowState)
+      .where(eq(workflowState.workspaceId, workspaceId))
+      .limit(1);
+    if (!again) await seedWorkspace(tx, workspaceId, name);
+  });
+}
+
+export async function workspaceOverview(workspaceId: string) {
+  const [teams, states, labels, members] = await Promise.all([
+    db
+      .select()
+      .from(team)
+      .where(eq(team.workspaceId, workspaceId))
+      .orderBy(asc(team.createdAt)),
+    db
+      .select()
+      .from(workflowState)
+      .where(eq(workflowState.workspaceId, workspaceId))
+      .orderBy(asc(workflowState.position)),
+    db
+      .select()
+      .from(label)
+      .where(eq(label.workspaceId, workspaceId))
+      .orderBy(asc(label.name)),
+    auth.workspaces.members({ workspaceId }),
+  ]);
+  return {
+    teams: teams.map((t) => ({ id: t.id, key: t.key, name: t.name })),
+    states: states.map((s) => ({
+      id: s.id,
+      name: s.name,
+      kind: s.kind,
+      tone: s.tone,
+    })),
+    labels: labels.map((l) => ({ id: l.id, name: l.name, tone: l.tone })),
+    members: members.map((m) => ({
+      id: m.user.id,
+      email: m.user.email,
+      name: m.user.name,
+      image: m.user.image,
+      role: m.role,
+    })),
+  };
+}
+
+export async function createTeam(
+  workspaceId: string,
+  input: { name: string; key: string },
+) {
+  const [existing] = await db
+    .select({ id: team.id })
+    .from(team)
+    .where(and(eq(team.workspaceId, workspaceId), eq(team.key, input.key)));
+  if (existing) throw badRequest(`Another team already uses ${input.key}`);
+  const [created] = await db
+    .insert(team)
+    .values({ workspaceId, name: input.name, key: input.key })
+    .returning({ id: team.id });
+  return created;
+}
+
+export async function renameTeam(
+  workspaceId: string,
+  input: { id: string; name: string },
+) {
+  await db
+    .update(team)
+    .set({ name: input.name })
+    .where(and(eq(team.id, input.id), eq(team.workspaceId, workspaceId)));
+}
+
+export async function deleteTeam(workspaceId: string, teamId: string) {
+  const teams = await db
+    .select({ id: team.id })
+    .from(team)
+    .where(eq(team.workspaceId, workspaceId));
+  if (teams.length <= 1) throw badRequest("A workspace needs one team");
+  await db
+    .delete(team)
+    .where(and(eq(team.id, teamId), eq(team.workspaceId, workspaceId)));
+}
+
+export async function createLabel(
+  workspaceId: string,
+  input: { name: string; tone: (typeof label.$inferInsert)["tone"] },
+) {
+  const [existing] = await db
+    .select({ id: label.id })
+    .from(label)
+    .where(and(eq(label.workspaceId, workspaceId), eq(label.name, input.name)));
+  if (existing) throw badRequest(`There is already a ${input.name} label`);
+  const [created] = await db
+    .insert(label)
+    .values({ workspaceId, ...input })
+    .returning({ id: label.id });
+  return created;
+}
+
+export async function deleteLabel(workspaceId: string, labelId: string) {
+  await db
+    .delete(label)
+    .where(and(eq(label.id, labelId), eq(label.workspaceId, workspaceId)));
+}

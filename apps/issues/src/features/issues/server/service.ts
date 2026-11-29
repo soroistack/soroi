@@ -1,0 +1,399 @@
+import type { z } from "zod/v4";
+import type {
+  createIssueInput,
+  moveIssueInput,
+  updateIssueInput,
+} from "~/features/issues/issues";
+import {
+  and,
+  asc,
+  count,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  min,
+  or,
+  sql,
+} from "drizzle-orm";
+import { auth } from "~/features/accounts/server/auth";
+import {
+  identifier,
+  parseIdentifier,
+  sortOrderBetween,
+} from "~/features/issues/issues";
+import { comment, issue, issueLabel } from "~/features/issues/server/schema";
+import {
+  label,
+  team,
+  workflowState,
+} from "~/features/workspaces/server/schema";
+import { db } from "~/platform/db";
+import { badRequest, notFound } from "~/platform/trpc";
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+// Done and canceled issues leave the board after two weeks. They stay reachable by id.
+const CLOSED_DAYS_ON_BOARD = 14;
+
+const cardColumns = {
+  id: issue.id,
+  number: issue.number,
+  teamId: issue.teamId,
+  teamKey: team.key,
+  title: issue.title,
+  stateId: issue.stateId,
+  priority: issue.priority,
+  assigneeId: issue.assigneeId,
+  sortOrder: issue.sortOrder,
+  createdAt: issue.createdAt,
+  updatedAt: issue.updatedAt,
+};
+
+async function labelIdsOf(issueIds: string[]) {
+  if (issueIds.length === 0) return new Map<string, string[]>();
+  const rows = await db
+    .select()
+    .from(issueLabel)
+    .where(inArray(issueLabel.issueId, issueIds));
+  const map = new Map<string, string[]>();
+  for (const row of rows) {
+    map.set(row.issueId, [...(map.get(row.issueId) ?? []), row.labelId]);
+  }
+  return map;
+}
+
+export async function boardIssues(workspaceId: string) {
+  const rows = await db
+    .select({
+      ...cardColumns,
+      commentCount: sql<number>`(select count(*)::int from ${comment} where ${comment.issueId} = ${issue.id})`,
+    })
+    .from(issue)
+    .innerJoin(team, eq(team.id, issue.teamId))
+    .where(
+      and(
+        eq(issue.workspaceId, workspaceId),
+        or(
+          isNull(issue.completedAt),
+          gt(
+            issue.completedAt,
+            sql`now() - make_interval(days => ${CLOSED_DAYS_ON_BOARD})`,
+          ),
+        ),
+      ),
+    )
+    .orderBy(asc(issue.sortOrder));
+  const labels = await labelIdsOf(rows.map((r) => r.id));
+  return rows.map(({ teamKey, number, ...row }) => ({
+    ...row,
+    identifier: identifier(teamKey, number),
+    labelIds: labels.get(row.id) ?? [],
+  }));
+}
+
+export type BoardIssue = Awaited<ReturnType<typeof boardIssues>>[number];
+
+export async function issueByRef(workspaceId: string, ref: string) {
+  const parsed = parseIdentifier(ref);
+  if (!parsed) throw notFound("No such issue");
+  const [row] = await db
+    .select({
+      ...cardColumns,
+      description: issue.description,
+      creatorId: issue.creatorId,
+      completedAt: issue.completedAt,
+    })
+    .from(issue)
+    .innerJoin(team, eq(team.id, issue.teamId))
+    .where(
+      and(
+        eq(issue.workspaceId, workspaceId),
+        eq(team.key, parsed.key),
+        eq(issue.number, parsed.number),
+      ),
+    );
+  if (!row) throw notFound("No such issue");
+  const [labels, comments] = await Promise.all([
+    labelIdsOf([row.id]),
+    db
+      .select()
+      .from(comment)
+      .where(eq(comment.issueId, row.id))
+      .orderBy(asc(comment.createdAt)),
+  ]);
+  const { teamKey, number, ...rest } = row;
+  return {
+    ...rest,
+    identifier: identifier(teamKey, number),
+    labelIds: labels.get(row.id) ?? [],
+    comments: comments.map((c) => ({
+      id: c.id,
+      authorId: c.authorId,
+      body: c.body,
+      createdAt: c.createdAt,
+      edited: c.updatedAt.getTime() - c.createdAt.getTime() > 1000,
+    })),
+  };
+}
+
+async function stateIn(workspaceId: string, stateId: string) {
+  const [state] = await db
+    .select()
+    .from(workflowState)
+    .where(
+      and(
+        eq(workflowState.id, stateId),
+        eq(workflowState.workspaceId, workspaceId),
+      ),
+    );
+  if (!state) throw badRequest("Unknown status");
+  return state;
+}
+
+async function checkLabels(workspaceId: string, labelIds: string[]) {
+  if (labelIds.length === 0) return;
+  const [found] = await db
+    .select({ n: count() })
+    .from(label)
+    .where(
+      and(eq(label.workspaceId, workspaceId), inArray(label.id, labelIds)),
+    );
+  if ((found?.n ?? 0) !== new Set(labelIds).size)
+    throw badRequest("Unknown label");
+}
+
+async function checkAssignee(
+  workspaceId: string,
+  assigneeId: string | null | undefined,
+) {
+  if (!assigneeId) return;
+  const members = await auth.workspaces.members({ workspaceId });
+  if (!members.some((m) => m.user.id === assigneeId)) {
+    throw badRequest("The assignee is not in this workspace");
+  }
+}
+
+async function topOfColumn(tx: Tx, workspaceId: string, stateId: string) {
+  const [row] = await tx
+    .select({ first: min(issue.sortOrder) })
+    .from(issue)
+    .where(and(eq(issue.workspaceId, workspaceId), eq(issue.stateId, stateId)));
+  return sortOrderBetween(undefined, row?.first ?? undefined);
+}
+
+const closedAt = (kind: string) =>
+  kind === "completed" || kind === "canceled" ? new Date() : null;
+
+export async function createIssue(
+  workspaceId: string,
+  creatorId: string,
+  input: z.infer<typeof createIssueInput>,
+) {
+  const state = input.stateId
+    ? await stateIn(workspaceId, input.stateId)
+    : await defaultState(workspaceId);
+  await Promise.all([
+    checkLabels(workspaceId, input.labelIds),
+    checkAssignee(workspaceId, input.assigneeId),
+  ]);
+  return db.transaction(async (tx) => {
+    // Taking the number and bumping it in one statement keeps numbers unique under parallel creates.
+    const [counter] = await tx
+      .update(team)
+      .set({ nextNumber: sql`${team.nextNumber} + 1` })
+      .where(and(eq(team.id, input.teamId), eq(team.workspaceId, workspaceId)))
+      .returning({
+        number: sql<number>`${team.nextNumber} - 1`,
+        key: team.key,
+      });
+    if (!counter) throw badRequest("Unknown team");
+    const [created] = await tx
+      .insert(issue)
+      .values({
+        workspaceId,
+        teamId: input.teamId,
+        number: counter.number,
+        title: input.title,
+        description: input.description,
+        stateId: state.id,
+        priority: input.priority,
+        assigneeId: input.assigneeId,
+        creatorId,
+        sortOrder: await topOfColumn(tx, workspaceId, state.id),
+        completedAt: closedAt(state.kind),
+      })
+      .returning({ id: issue.id });
+    if (!created) throw new Error("Insert returned no row");
+    if (input.labelIds.length > 0) {
+      await tx
+        .insert(issueLabel)
+        .values(
+          input.labelIds.map((labelId) => ({ issueId: created.id, labelId })),
+        );
+    }
+    return {
+      id: created.id,
+      identifier: identifier(counter.key, counter.number),
+    };
+  });
+}
+
+async function defaultState(workspaceId: string) {
+  const states = await db
+    .select()
+    .from(workflowState)
+    .where(eq(workflowState.workspaceId, workspaceId))
+    .orderBy(asc(workflowState.position));
+  const state = states.find((s) => s.kind === "unstarted") ?? states[0];
+  if (!state) throw badRequest("The workspace has no statuses");
+  return state;
+}
+
+async function ownIssue(workspaceId: string, id: string) {
+  const [row] = await db
+    .select({ id: issue.id, stateId: issue.stateId })
+    .from(issue)
+    .where(and(eq(issue.id, id), eq(issue.workspaceId, workspaceId)));
+  if (!row) throw notFound("No such issue");
+  return row;
+}
+
+export async function updateIssue(
+  workspaceId: string,
+  input: z.infer<typeof updateIssueInput>,
+) {
+  const current = await ownIssue(workspaceId, input.id);
+  const { id, labelIds, stateId, ...fields } = input;
+  const state =
+    stateId && stateId !== current.stateId
+      ? await stateIn(workspaceId, stateId)
+      : null;
+  await Promise.all([
+    labelIds ? checkLabels(workspaceId, labelIds) : null,
+    checkAssignee(workspaceId, fields.assigneeId),
+  ]);
+  await db.transaction(async (tx) => {
+    await tx
+      .update(issue)
+      .set({
+        ...fields,
+        updatedAt: new Date(),
+        ...(state
+          ? {
+              stateId: state.id,
+              completedAt: closedAt(state.kind),
+              sortOrder: await topOfColumn(tx, workspaceId, state.id),
+            }
+          : {}),
+      })
+      .where(eq(issue.id, id));
+    if (labelIds) {
+      await tx.delete(issueLabel).where(eq(issueLabel.issueId, id));
+      if (labelIds.length > 0) {
+        await tx
+          .insert(issueLabel)
+          .values(
+            [...new Set(labelIds)].map((labelId) => ({ issueId: id, labelId })),
+          );
+      }
+    }
+  });
+}
+
+export async function moveIssue(
+  workspaceId: string,
+  input: z.infer<typeof moveIssueInput>,
+) {
+  const current = await ownIssue(workspaceId, input.id);
+  const state = await stateIn(workspaceId, input.stateId);
+  const neighbourIds = [input.beforeId, input.afterId].filter(
+    (v): v is string => v !== null,
+  );
+  const neighbours =
+    neighbourIds.length > 0
+      ? await db
+          .select({ id: issue.id, sortOrder: issue.sortOrder })
+          .from(issue)
+          .where(
+            and(
+              eq(issue.workspaceId, workspaceId),
+              inArray(issue.id, neighbourIds),
+            ),
+          )
+      : [];
+  const orderOf = (id: string | null) =>
+    neighbours.find((n) => n.id === id)?.sortOrder;
+  const changedState = state.id !== current.stateId;
+  await db
+    .update(issue)
+    .set({
+      stateId: state.id,
+      sortOrder: sortOrderBetween(
+        orderOf(input.beforeId),
+        orderOf(input.afterId),
+      ),
+      updatedAt: new Date(),
+      ...(changedState ? { completedAt: closedAt(state.kind) } : {}),
+    })
+    .where(eq(issue.id, input.id));
+}
+
+export async function deleteIssue(workspaceId: string, id: string) {
+  await ownIssue(workspaceId, id);
+  await db.delete(issue).where(eq(issue.id, id));
+}
+
+export async function addComment(
+  workspaceId: string,
+  authorId: string,
+  input: { issueId: string; body: string },
+) {
+  await ownIssue(workspaceId, input.issueId);
+  const [created] = await db
+    .insert(comment)
+    .values({ issueId: input.issueId, authorId, body: input.body })
+    .returning({ id: comment.id });
+  await db
+    .update(issue)
+    .set({ updatedAt: new Date() })
+    .where(eq(issue.id, input.issueId));
+  return created;
+}
+
+async function ownComment(workspaceId: string, id: string) {
+  const [row] = await db
+    .select({ id: comment.id, authorId: comment.authorId })
+    .from(comment)
+    .innerJoin(issue, eq(issue.id, comment.issueId))
+    .where(and(eq(comment.id, id), eq(issue.workspaceId, workspaceId)));
+  if (!row) throw notFound("No such comment");
+  return row;
+}
+
+export async function editComment(
+  workspaceId: string,
+  viewerId: string,
+  input: { id: string; body: string },
+) {
+  const row = await ownComment(workspaceId, input.id);
+  if (row.authorId !== viewerId)
+    throw badRequest("You can edit only your own comments");
+  await db
+    .update(comment)
+    .set({ body: input.body, updatedAt: new Date() })
+    .where(eq(comment.id, input.id));
+}
+
+export async function deleteComment(
+  workspaceId: string,
+  viewerId: string,
+  canManage: boolean,
+  id: string,
+) {
+  const row = await ownComment(workspaceId, id);
+  if (row.authorId !== viewerId && !canManage) {
+    throw badRequest("You can delete only your own comments");
+  }
+  await db.delete(comment).where(eq(comment.id, id));
+}

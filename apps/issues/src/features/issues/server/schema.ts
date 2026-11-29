@@ -1,0 +1,74 @@
+import {
+  doublePrecision,
+  index,
+  integer,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import {
+  label,
+  team,
+  workflowState,
+} from "~/features/workspaces/server/schema";
+import { issuesSchema } from "~/platform/db-schema";
+
+// User ids point at auth.users(id), which the auth package owns. See workspaces/server/schema.ts.
+
+export const issue = issuesSchema.table(
+  "issue",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    workspaceId: uuid().notNull(),
+    teamId: uuid()
+      .notNull()
+      .references(() => team.id, { onDelete: "cascade" }),
+    number: integer().notNull(),
+    title: text().notNull(),
+    description: text().notNull().default(""),
+    stateId: uuid()
+      .notNull()
+      .references(() => workflowState.id),
+    priority: integer().notNull().default(0),
+    assigneeId: uuid(),
+    creatorId: uuid().notNull(),
+    sortOrder: doublePrecision().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("issue_team_number").on(t.teamId, t.number),
+    index("issue_workspace_state").on(t.workspaceId, t.stateId),
+  ],
+);
+
+export const issueLabel = issuesSchema.table(
+  "issue_label",
+  {
+    issueId: uuid()
+      .notNull()
+      .references(() => issue.id, { onDelete: "cascade" }),
+    labelId: uuid()
+      .notNull()
+      .references(() => label.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.issueId, t.labelId] })],
+);
+
+export const comment = issuesSchema.table(
+  "comment",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    issueId: uuid()
+      .notNull()
+      .references(() => issue.id, { onDelete: "cascade" }),
+    authorId: uuid().notNull(),
+    body: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("comment_issue").on(t.issueId)],
+);

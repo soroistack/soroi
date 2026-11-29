@@ -1,0 +1,119 @@
+import { z } from "zod/v4";
+
+// Linear's order and numbers: 0 is "no priority", 1 is the most urgent.
+export const priorities = [
+  { value: 0, name: "No priority" },
+  { value: 1, name: "Urgent" },
+  { value: 2, name: "High" },
+  { value: 3, name: "Medium" },
+  { value: 4, name: "Low" },
+] as const;
+
+export type Priority = (typeof priorities)[number]["value"];
+
+export const prioritySchema = z.union([
+  z.literal(0),
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+]);
+
+export function priorityName(value: number) {
+  return priorities.find((p) => p.value === value)?.name ?? "No priority";
+}
+
+export const identifier = (teamKey: string, number: number) =>
+  `${teamKey}-${number}`;
+
+// "web-12" -> { key: "WEB", number: 12 }. Returns null for anything else.
+export function parseIdentifier(ref: string) {
+  const match = /^([A-Za-z][A-Za-z0-9]{0,4})-(\d{1,9})$/.exec(ref.trim());
+  if (!match?.[1] || !match[2]) return null;
+  return { key: match[1].toUpperCase(), number: Number(match[2]) };
+}
+
+export const SORT_STEP = 1024;
+
+// The sort order for a card dropped between two neighbours. Cards sort ascending.
+// A new card at the top of a column gets less than the first one.
+export function sortOrderBetween(
+  before: number | undefined,
+  after: number | undefined,
+) {
+  if (before === undefined && after === undefined) return 0;
+  if (before === undefined) return (after ?? 0) - SORT_STEP;
+  if (after === undefined) return before + SORT_STEP;
+  return (before + after) / 2;
+}
+
+export const titleSchema = z
+  .string()
+  .trim()
+  .min(1, "Give the issue a title")
+  .max(240, "Use at most 240 characters");
+
+export const descriptionSchema = z.string().max(50_000);
+
+export const createIssueInput = z.object({
+  teamId: z.uuid(),
+  title: titleSchema,
+  description: descriptionSchema.default(""),
+  stateId: z.uuid().optional(),
+  priority: prioritySchema.default(0),
+  assigneeId: z.uuid().nullable().default(null),
+  labelIds: z.array(z.uuid()).max(20).default([]),
+});
+
+export const updateIssueInput = z.object({
+  id: z.uuid(),
+  title: titleSchema.optional(),
+  description: descriptionSchema.optional(),
+  stateId: z.uuid().optional(),
+  priority: prioritySchema.optional(),
+  assigneeId: z.uuid().nullable().optional(),
+  labelIds: z.array(z.uuid()).max(20).optional(),
+});
+
+export const moveIssueInput = z.object({
+  id: z.uuid(),
+  stateId: z.uuid(),
+  beforeId: z.uuid().nullable(),
+  afterId: z.uuid().nullable(),
+});
+
+export const commentInput = z.object({
+  issueId: z.uuid(),
+  body: z.string().trim().min(1, "Write something first").max(20_000),
+});
+
+// Filters that the board reads from the URL.
+export const boardSearchSchema = z.object({
+  team: z.string().optional().catch(undefined),
+  mine: z.boolean().optional().catch(undefined),
+  q: z.string().optional().catch(undefined),
+  issue: z.string().optional().catch(undefined),
+});
+
+export type BoardSearch = z.infer<typeof boardSearchSchema>;
+
+export interface BoardCard {
+  id: string;
+  title: string;
+  assigneeId: string | null;
+  labelIds: string[];
+  teamId: string;
+  identifier: string;
+}
+
+// Matches a card against the search box: the id ("web-12"), or every word in the title.
+export function matchesQuery(
+  card: Pick<BoardCard, "title" | "identifier">,
+  q: string,
+) {
+  const query = q.trim().toLowerCase();
+  if (!query) return true;
+  if (card.identifier.toLowerCase() === query) return true;
+  const title = card.title.toLowerCase();
+  return query.split(/\s+/).every((word) => title.includes(word));
+}

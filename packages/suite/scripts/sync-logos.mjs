@@ -15,6 +15,7 @@ const targets = {
   secrets: "apps/secrets/public/favicon.svg",
   design: "apps/design/public/favicon.svg",
   notes: "apps/notes/public/favicon.svg",
+  issues: "apps/issues/public/favicon.svg",
 };
 
 for (const [logo, target] of Object.entries(targets)) {

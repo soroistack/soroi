@@ -1,0 +1,59 @@
+# AGENTS.md
+
+Rules for AI coding agents in this repository. Read the code to learn how things work. This file holds only decisions and rules that the code does not show.
+
+## Before you finish a task
+
+1. Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
+2. Add or update tests for every pure function and rule you change.
+
+Never run `pnpm build` during normal work. Ask before every commit.
+
+## Product
+
+- Soroi Issues is a simple Linear alternative for small teams, part of the Soroi suite. It started as Kanbanana (desktop app, then web app); that repo, its AUR and Homebrew packages are closed. Browser only: do not bring back a desktop client, CLI or packaging without a product decision.
+- Simple on purpose. Workspaces, teams with keys (`WEB-12`), workflow states, priorities, assignees, labels, comments. No cycles, projects, roadmaps, custom fields, triage or integrations without a product decision.
+- Soroi Account signs people in, creates workspaces and handles people, invites and roles. Issues reads the shared `soroi` session cookie through `@soroi/auth`. Do not add sign-in pages, invites or workspace creation here.
+- A workspace is a Soroi workspace. The first request of a workspace adds its default team, states and labels (`ensureWorkspaceSetup`). Admins and owners manage teams and labels; members do everything else.
+- The header, workspace switcher, apps menu and avatar menu come from `@soroi/ui` (`AppHeader`).
+- English only. Write strings in the JSX. Sentence case, no em dashes.
+
+## Code structure
+
+Same as Glance, Dokkr and PlainGit:
+
+```
+src/
+  routes/          thin route files: path, loader, compose feature components
+  features/<name>/
+    components/    UI, one component per .tsx file
+    server/        router.ts (tRPC), service.ts, schema.ts (Drizzle)
+    <name>.ts      shared constants, zod schemas, pure functions
+    *.test.ts      tests next to the code
+  ui/              design system primitives
+  platform/        env, db, tRPC wiring, root router, schema list
+```
+
+- No `lib/`, `utils`, `helpers`, `common` or `misc`. Name each file for the one thing it holds.
+- `features/*/server/**` is server-only. Lint stops UI code from importing it; `import type` is allowed.
+- Plain functions and objects. No classes, no decorators (lint enforces it).
+- `useEffect` and `useQuery` need a `// effect:` or `// client-query:` reason comment (lint enforces it). Page data comes from route loaders with `ensureQueryData` and `useSuspenseQuery`.
+- Read env only through `~/platform/env`.
+- Call `@soroi/auth` only on the server. Changes must run in POST requests (tRPC mutations, `createServerFn({ method: "POST" })`).
+
+## Data
+
+- Postgres, Drizzle with `casing: "snake_case"`. Every schema change ships with a migration from `pnpm db:generate`. Never `drizzle-kit push`.
+- Tables and enums live in the Postgres schema `issues` of the shared `soroi` database. Migrations go to `drizzle.__issues_migrations` (`pnpm db:migrate`, `pnpm db:generate`).
+- Soroi Account owns the `auth` schema. App tables store `workspace_id` and user ids without foreign keys into it.
+- Every board query and change runs through `workspaceProcedure`, scoped to the session's active workspace. A row of another workspace answers NOT_FOUND.
+- Issue numbers come from `team.next_number`, taken and bumped in one UPDATE. Numbers are never reused.
+- Cards sort by `sort_order` (float). A drop takes the middle between its neighbours (`sortOrderBetween`).
+- Done and canceled issues leave the board 14 days after they close. Canceled issues never show as a column.
+- The board polls every 15 seconds and on focus. There is no live push.
+
+## Dev
+
+- `pnpm dev` serves http://issues.soroi.localhost:3017. Needs Node 24.7+ (`.nvmrc`), the suite Postgres and Soroi Account on :3075 for sign-in.
+- `pnpm db:seed` fills the Acme workspace of the account seed with two teams and sample issues. Run `pnpm seed` in `apps/account` first.
+- Tests use `.env.test` and the database `soroi_issues_test` (`pnpm db:migrate:test`).

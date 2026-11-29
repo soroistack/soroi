@@ -1,0 +1,59 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod/v4";
+import { auth } from "~/features/accounts/server/auth";
+import { env } from "~/platform/env";
+
+// Server functions for route beforeLoad and the shell. They live outside server/ because routes and
+// components import them; their bodies run on the server only.
+
+export const getShell = createServerFn({ method: "GET" }).handler(async () => {
+  const user = await auth.user();
+  if (!user) {
+    return {
+      viewer: null,
+      workspace: null,
+      workspaces: [],
+      baseUrl: env.BASE_URL,
+    };
+  }
+  const [current, all] = await Promise.all([
+    auth.workspaces.current(),
+    auth.workspaces.list(),
+  ]);
+  return {
+    viewer: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      image: user.image,
+    },
+    workspace: current
+      ? {
+          id: current.workspace.id,
+          name: current.workspace.name,
+          role: current.role,
+        }
+      : null,
+    workspaces: all.map((w) => ({
+      id: w.workspace.id,
+      name: w.workspace.name,
+      role: w.role,
+    })),
+    baseUrl: env.BASE_URL,
+  };
+});
+
+export const switchWorkspace = createServerFn({ method: "POST" })
+  .validator(z.object({ workspaceId: z.uuid() }))
+  .handler(({ data }) =>
+    auth.workspaces.switch({ workspaceId: data.workspaceId }),
+  );
+
+// The switcher opens the board afterwards: issues of the old workspace are not in the new one.
+export function openWorkspace(workspaceId: string) {
+  return switchWorkspace({ data: { workspaceId } });
+}
+
+export const signOut = createServerFn({ method: "POST" }).handler(() =>
+  auth.signOut(),
+);
