@@ -13,6 +13,7 @@ export { Modal } from "./overlays/Modal";
 export { PageHeader } from "./page/PageHeader";
 export type { HeaderWorkspaces } from "./shell/AppHeader";
 export { AppHeader } from "./shell/AppHeader";
+export { AppsMenu } from "./shell/AppsMenu";
 export { NavLink } from "./shell/NavLink";
 export { NavTab } from "./shell/NavTab";
 export { onOpenSuiteSwitcher, openSuiteSwitcher } from "./shell/open-switcher";

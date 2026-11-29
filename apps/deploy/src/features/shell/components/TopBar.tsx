@@ -28,9 +28,9 @@ export function TopBar() {
         <>
           <UtcClock />
           <CommandButton />
-          <UserMenu />
         </>
       }
+      userMenu={<UserMenu />}
     />
   );
 }

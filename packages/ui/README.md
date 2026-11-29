@@ -4,7 +4,7 @@ The shared look of the Soroi apps: theme tokens, small primitives and the app sh
 
 - `theme.css`: colors, fonts, radius, shadows and base styles. Apps set only their own `--accent` and `--accent-ink`.
 - Primitives: `Button`, `buttonVariants`, `ConfirmButton`, `Modal`, `Kbd`, `Avatar`, `Toaster`, `TextField`, `inputClasses`, `PageHeader`, `cn`.
-- Shell: `AppHeader` (app switcher, app name, workspace, pages, person), `NavLink`, `NavTab`, `UserMenu`, `WorkspaceSwitcher`, `SuiteSwitcher`, `SuiteButton`.
+- Shell: `AppHeader` (app switcher, app name, workspace, pages, apps menu, person), `AppsMenu`, `NavLink`, `NavTab`, `UserMenu`, `WorkspaceSwitcher`, `SuiteSwitcher`, `SuiteButton`.
 
 App-specific UI stays in the app. Move a component here only when two apps need the same thing.
 
@@ -66,5 +66,7 @@ The header:
   onSignOut={signOut}
 />
 ```
+
+The header always shows the apps menu, a 3×3 grid of every Soroi app, next to the person. An app with its own user menu passes it as `userMenu`, so the grid stays next to it.
 
 Mount `<SuiteSwitcher current="notes" domain={SOROI_DOMAIN} />` once, unless the app has its own ⌘K palette. Then that palette opens on `onOpenSuiteSwitcher` and lists the apps itself.
