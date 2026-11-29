@@ -1,9 +1,10 @@
 import type { SuiteAppId } from "@soroi/suite";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
 
 import { cn } from "../class-names";
 import { AppTile } from "./AppTile";
+import { useDismiss } from "./use-dismiss";
 
 const DOTS = [4, 10, 16];
 
@@ -17,25 +18,10 @@ export function AppsMenu({
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
   const links = suiteLinks(current, domain);
 
-  // effect: a click outside or Escape closes the menu, which needs listeners on the document.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: MouseEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target))
-        setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  useDismiss(open, root, close);
 
   return (
     <div ref={root} className="relative">

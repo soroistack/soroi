@@ -5,9 +5,10 @@ import { appUrl } from "./urls";
 
 export type SuiteLink = { id: SuiteAppId; name: string; job: string; href: string; logo: string; current: boolean };
 
-/** Every app as a link, for apps that add an "Apps" group to their own command palette. */
+/** Every app as a link, for the apps menu and the app groups in command palettes. */
+// Account is settings, not an app: the avatar menu links to it, so app lists leave it out.
 export function suiteLinks(current: SuiteAppId, domain: string): SuiteLink[] {
-  return suiteApps.map((app) => ({
+  return suiteApps.filter((app) => app.id !== "account").map((app) => ({
     id: app.id,
     name: `Soroi ${app.name}`,
     job: app.job,

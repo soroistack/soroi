@@ -23,10 +23,23 @@ export function WorkspaceOption({
         </span>
         <span className="min-w-0 flex-1 truncate">{workspace.name}</span>
         {workspace.role ? (
-          <span className="text-fg-subtle text-xs capitalize">{workspace.role}</span>
+          <span className="text-fg-subtle text-xs capitalize">
+            {workspace.role}
+          </span>
         ) : null}
-        <svg viewBox="0 0 16 16" aria-hidden className={`size-4 shrink-0 ${current ? "text-fg" : "invisible"}`}>
-          <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <svg
+          viewBox="0 0 16 16"
+          aria-hidden
+          className={`size-4 shrink-0 ${current ? "text-fg" : "invisible"}`}
+        >
+          <path
+            d="m3.5 8.5 3 3 6-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
     </li>

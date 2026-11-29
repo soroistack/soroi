@@ -20,4 +20,5 @@ export { onOpenSuiteSwitcher, openSuiteSwitcher } from "./shell/open-switcher";
 export { SuiteButton } from "./shell/SuiteButton";
 export { SuiteSwitcher } from "./shell/SuiteSwitcher";
 export { UserMenu } from "./shell/UserMenu";
+export type { UserMenuItem } from "./shell/user-menu-item";
 export { WorkspaceSwitcher } from "./shell/WorkspaceSwitcher";

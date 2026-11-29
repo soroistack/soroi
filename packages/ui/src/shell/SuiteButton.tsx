@@ -1,4 +1,5 @@
 import { soroiLogo } from "@soroi/suite";
+
 import { openSuiteSwitcher } from "./open-switcher";
 
 export function SuiteButton({ className = "" }: { className?: string }) {

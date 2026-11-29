@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { appLogos, suiteApp } from "@soroi/suite";
 import { Link } from "@tanstack/react-router";
 
+import type { UserMenuItem } from "./user-menu-item";
 import { cn } from "../class-names";
 import { AppsMenu } from "./AppsMenu";
 import { SuiteButton } from "./SuiteButton";
@@ -18,7 +19,7 @@ export type HeaderWorkspaces = {
 
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
 // `nav` holds NavLinks for wide screens, `mobileNav` holds NavTabs for a second row on small ones.
-// `userMenu` replaces the shared UserMenu for apps whose menu holds more items.
+// `userMenuItems` adds the app's own entries to the avatar menu.
 export function AppHeader({
   app,
   domain,
@@ -28,7 +29,7 @@ export function AppHeader({
   actions,
   user,
   onSignOut,
-  userMenu,
+  userMenuItems,
   sticky = false,
   className,
 }: {
@@ -40,7 +41,7 @@ export function AppHeader({
   actions?: ReactNode;
   user?: { email: string; name: string | null } | null;
   onSignOut?: () => Promise<unknown>;
-  userMenu?: ReactNode;
+  userMenuItems?: UserMenuItem[];
   sticky?: boolean;
   className?: string;
 }) {
@@ -83,10 +84,14 @@ export function AppHeader({
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {actions}
           <AppsMenu current={app} domain={domain} />
-          {userMenu ??
-            (user && onSignOut ? (
-              <UserMenu user={user} domain={domain} onSignOut={onSignOut} />
-            ) : null)}
+          {user && onSignOut ? (
+            <UserMenu
+              user={user}
+              domain={domain}
+              onSignOut={onSignOut}
+              items={userMenuItems}
+            />
+          ) : null}
         </div>
       </div>
       {mobileNav ? (

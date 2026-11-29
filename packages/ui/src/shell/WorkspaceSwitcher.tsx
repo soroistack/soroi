@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
 import type { SuiteWorkspace } from "@soroi/suite";
+import { useCallback, useRef, useState } from "react";
 import { appUrl } from "@soroi/suite";
+
+import { useDismiss } from "./use-dismiss";
 import { WorkspaceOption } from "./WorkspaceOption";
 
 // The same workspace menu in every Soroi app. Switching changes the active workspace of the
@@ -23,24 +25,10 @@ export function WorkspaceSwitcher({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
   const current = workspaces.find((workspace) => workspace.id === currentId);
 
-  // effect: a click outside or Escape closes the menu, which needs listeners on the document.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: MouseEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  useDismiss(open, root, close);
 
   async function pick(workspaceId: string) {
     setOpen(false);
@@ -49,7 +37,12 @@ export function WorkspaceSwitcher({
     setFailed(false);
     const result = await onSwitch(workspaceId).catch(() => ({ ok: false }));
     // @soroi/auth returns { ok: false } instead of throwing when the switch is refused.
-    if (typeof result === "object" && result !== null && "ok" in result && result.ok === false) {
+    if (
+      typeof result === "object" &&
+      result !== null &&
+      "ok" in result &&
+      result.ok === false
+    ) {
       setBusy(false);
       setFailed(true);
       return;
@@ -66,11 +59,24 @@ export function WorkspaceSwitcher({
         aria-expanded={open}
         disabled={busy}
         onClick={() => setOpen((value) => !value)}
-        className="text-fg hover:bg-raised/70 rounded-control flex max-w-52 cursor-pointer items-center gap-1.5 px-2 py-1 text-sm font-medium disabled:opacity-60 aria-expanded:bg-raised"
+        className="text-fg hover:bg-raised/70 rounded-control aria-expanded:bg-raised flex max-w-52 cursor-pointer items-center gap-1.5 px-2 py-1 text-sm font-medium disabled:opacity-60"
       >
-        <span className="truncate">{failed ? "Could not switch" : (current?.name ?? "Workspace")}</span>
-        <svg viewBox="0 0 16 16" aria-hidden className="text-fg-subtle size-3.5 shrink-0">
-          <path d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <span className="truncate">
+          {failed ? "Could not switch" : (current?.name ?? "Workspace")}
+        </span>
+        <svg
+          viewBox="0 0 16 16"
+          aria-hidden
+          className="text-fg-subtle size-3.5 shrink-0"
+        >
+          <path
+            d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
       {open ? (
@@ -78,7 +84,9 @@ export function WorkspaceSwitcher({
           role="menu"
           className="border-line-strong bg-surface shadow-menu animate-pop-in rounded-panel absolute top-full left-0 z-50 mt-1.5 w-64 origin-top-left border p-1.5"
         >
-          <p className="text-fg-subtle px-2.5 pt-1 pb-1.5 text-xs">Workspaces</p>
+          <p className="text-fg-subtle px-2.5 pt-1 pb-1.5 text-xs">
+            Workspaces
+          </p>
           <ul className="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
             {workspaces.map((workspace) => (
               <WorkspaceOption

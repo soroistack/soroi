@@ -246,7 +246,10 @@ export function commandItems(
     });
   else items.push(go(a, "login", "Log in", "Account", "/login"));
   // The other Soroi apps. Leaving this app is a full page load, not a router navigation.
-  for (const app of suiteApps.filter((app) => app.id !== "git")) {
+  // Account is settings, not an app, so it is not listed.
+  for (const app of suiteApps.filter(
+    (app) => app.id !== "git" && app.id !== "account",
+  )) {
     items.push({
       id: `soroi:${app.id}`,
       label: `Soroi ${app.name}`,

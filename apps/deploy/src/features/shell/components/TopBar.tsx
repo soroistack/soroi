@@ -1,16 +1,31 @@
+import type { UserMenuItem } from "@soroi/ui";
 import { AppHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { openWorkspace } from "~/features/accounts/session-guards";
+import { useMatch, useNavigate } from "@tanstack/react-router";
+import { openWorkspace, signOut } from "~/features/accounts/session-guards";
 import { CommandButton } from "~/features/shell/components/CommandButton";
-import { UserMenu } from "~/features/shell/components/UserMenu";
 import { UtcClock } from "~/features/shell/components/UtcClock";
+import { navItemsIn } from "~/features/shell/nav-items";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
-// Deploy keeps its own user menu: it also holds Audit log, Agents and Settings.
+// Audit log, Agents and Settings live in the avatar menu instead of the sidebar.
+const ACCOUNT_ITEMS = navItemsIn("account");
+
 export function TopBar() {
   const trpc = useTRPC();
+  const navigate = useNavigate();
   const { data } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
+  const user = useMatch({
+    from: "/_app",
+    shouldThrow: false,
+    select: (match) => match.context.user,
+  });
+  const items: UserMenuItem[] = ACCOUNT_ITEMS.map((item) => ({
+    label: item.label,
+    icon: item.icon,
+    onSelect: () => void navigate({ to: item.to }),
+  }));
 
   return (
     <AppHeader
@@ -30,7 +45,9 @@ export function TopBar() {
           <CommandButton />
         </>
       }
-      userMenu={<UserMenu />}
+      user={user ? { email: user.email, name: user.name } : null}
+      onSignOut={signOut}
+      userMenuItems={items}
     />
   );
 }
