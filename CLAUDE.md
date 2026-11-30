@@ -1,0 +1,20 @@
+# Claude rules for the Soroi monorepo
+
+## Commits and pushes
+
+You may commit and push to `origin` (GitHub `soroistack/soroi`) without asking first. This rule replaces "ask before every commit and push" for this repo. It covers the main checkout and every worktree in `.claude/worktrees/`.
+
+- Push the branch you work on. Before you push, rebase on its remote branch. Never force-push.
+- Commit only files that belong to your task. Never commit `.env` files or secrets.
+- A push deploys nothing. No Dokkr app builds from this repo, and the `apps/*/.github` workflows do not run.
+
+## No deploys
+
+Do not deploy. Production stays on the old repos until the owner switches it.
+
+- Do not call Dokkr `deploy_app`, `create_app`, `set_app_env` or any other Dokkr tool that changes production.
+- Do not connect a Dokkr app or a CI deploy to this repo.
+- Do not run the prod switch steps (`pnpm identity:import`, `pnpm workspace:enable` on prod, DNS changes).
+- Do not publish packages (npm, AUR, Homebrew, crates.io).
+
+Ask the owner before any deploy or publish.
