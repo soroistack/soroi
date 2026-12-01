@@ -1393,18 +1393,18 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
   });
 
-  it("keeps the disk in metrics samples and returns its history with the last report", async () => {
+  it("keeps the disk in metrics samples and returns disk and memory history with the last report", async () => {
     const { db, drizzle } = t.get();
     const { member, server, profile, agentToken } = await appServerMember();
     const { AppServerMetricSample } = mods().schema;
-    const { getLatestDiskReading, getServerDiskHistory } = mods().service;
+    const { getLatestHostReadings, getServerHostHistory } = mods().service;
     const now = Date.now();
     await db.insert(AppServerMetricSample).values([
       {
         appServerId: profile.id,
         at: new Date(now - 3 * 60 * 60 * 1000),
         cpuPercent: 1,
-        memoryUsedBytes: 1e9,
+        memoryUsedBytes: 1.5e9,
         memoryTotalBytes: 4e9,
         apps: [],
       },
@@ -1412,7 +1412,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
         appServerId: profile.id,
         at: new Date(now - 2 * 60 * 60 * 1000),
         cpuPercent: 1,
-        memoryUsedBytes: 1e9,
+        memoryUsedBytes: 2e9,
         memoryTotalBytes: 4e9,
         diskUsedBytes: 5e8,
         diskTotalBytes: 4e10,
@@ -1437,28 +1437,42 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       freeBytes: null,
     });
 
-    const day = await getServerDiskHistory(
+    const day = await getServerHostHistory(
       db,
       member.workspace.id,
       server.id,
       new Date(now - 24 * 60 * 60 * 1000),
     );
-    expect(day?.map((reading) => reading.usedBytes)).toEqual([5e8, 1e9]);
-    expect(day?.[0]).toMatchObject({ totalBytes: 4e10, freeBytes: 3e10 });
-    const hour = await getServerDiskHistory(
+    expect(day?.disk.map((reading) => reading.usedBytes)).toEqual([5e8, 1e9]);
+    expect(day?.disk[0]).toMatchObject({ totalBytes: 4e10, freeBytes: 3e10 });
+    // Samples from before Dokkr kept the disk still have memory.
+    expect(day?.memory.map((reading) => reading.usedBytes)).toEqual([
+      1.5e9, 2e9, 1e9,
+    ]);
+    expect(day?.memory[0]?.totalBytes).toBe(4e9);
+    const hour = await getServerHostHistory(
       db,
       member.workspace.id,
       server.id,
       new Date(now - 60 * 60 * 1000),
     );
-    expect(hour?.map((reading) => reading.usedBytes)).toEqual([1e9]);
-    expect(
-      await getLatestDiskReading(db, member.workspace.id, server.id),
-    ).toMatchObject({ usedBytes: 1e9, totalBytes: 4e10, freeBytes: null });
+    expect(hour?.disk.map((reading) => reading.usedBytes)).toEqual([1e9]);
+    expect(hour?.memory.map((reading) => reading.usedBytes)).toEqual([1e9]);
+    const latest = await getLatestHostReadings(
+      db,
+      member.workspace.id,
+      server.id,
+    );
+    expect(latest.disk).toMatchObject({
+      usedBytes: 1e9,
+      totalBytes: 4e10,
+      freeBytes: null,
+    });
+    expect(latest.memory).toMatchObject({ usedBytes: 1e9, totalBytes: 4e9 });
 
     const other = await t.createMember();
     expect(
-      await getServerDiskHistory(
+      await getServerHostHistory(
         db,
         other.workspace.id,
         server.id,
@@ -1466,8 +1480,8 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       ),
     ).toBeNull();
     expect(
-      await getLatestDiskReading(db, other.workspace.id, server.id),
-    ).toBeNull();
+      await getLatestHostReadings(db, other.workspace.id, server.id),
+    ).toEqual({ disk: null, memory: null });
   });
 
   it("shows the workspace's stack and newest deploys for the stack map", async () => {

@@ -3,7 +3,11 @@ import type { AppDeps } from "~/features/apps/server/app-deps";
 import type { QueuedHostCommand } from "~/features/apps/server/host-commands";
 import type { SecretBox } from "~/features/databases/server/agent-commands";
 import type { WorkspaceRow } from "~/features/operations/server/define-operation";
-import type { DiskReading } from "~/features/servers/disk-history";
+import type {
+  DiskReading,
+  HostHistory,
+  MemoryReading,
+} from "~/features/servers/host-history";
 import type { DbOrTx } from "~/platform/db";
 import type { Clock } from "~/providers/hetzner/clock";
 import { TRPCError } from "@trpc/server";
@@ -15,7 +19,6 @@ import {
   gt,
   gte,
   inArray,
-  isNotNull,
   isNull,
   lt,
   or,
@@ -665,72 +668,87 @@ async function appServerOf(db: DbOrTx, workspaceId: string, serverId: string) {
   return profile ?? null;
 }
 
-function lastDiskReading(
+function lastHostReadings(
   profile: NonNullable<Awaited<ReturnType<typeof appServerOf>>>,
-): DiskReading | null {
+): { disk: DiskReading | null; memory: MemoryReading | null } {
   const metrics = profile.latestMetrics;
-  if (!metrics || !profile.lastHeartbeatAt) return null;
+  if (!metrics || !profile.lastHeartbeatAt) return { disk: null, memory: null };
+  const t = profile.lastHeartbeatAt.getTime();
   return {
-    t: profile.lastHeartbeatAt.getTime(),
-    usedBytes: metrics.diskUsedBytes,
-    totalBytes: metrics.diskTotalBytes,
-    freeBytes: metrics.diskFreeBytes ?? null,
+    disk: {
+      t,
+      usedBytes: metrics.diskUsedBytes,
+      totalBytes: metrics.diskTotalBytes,
+      freeBytes: metrics.diskFreeBytes ?? null,
+    },
+    memory: {
+      t,
+      usedBytes: metrics.memoryUsedBytes,
+      totalBytes: metrics.memoryTotalBytes,
+    },
   };
 }
 
-// Null when the server runs no agent or the agent has not reported yet.
-export async function getLatestDiskReading(
+// Nulls when the server runs no agent or the agent has not reported yet.
+export async function getLatestHostReadings(
   db: DbOrTx,
   workspaceId: string,
   serverId: string,
 ) {
   const profile = await appServerOf(db, workspaceId, serverId);
-  return profile ? lastDiskReading(profile) : null;
+  return profile ? lastHostReadings(profile) : { disk: null, memory: null };
 }
 
 // One reading per metrics sample, then the agent's last report, which is newer.
-// Null when the server runs no agent, so the page shows no disk chart.
-export async function getServerDiskHistory(
+// Null when the server runs no agent, so the page shows no disk or memory chart.
+export async function getServerHostHistory(
   db: DbOrTx,
   workspaceId: string,
   serverId: string,
   since: Date,
-): Promise<DiskReading[] | null> {
+): Promise<HostHistory | null> {
   const profile = await appServerOf(db, workspaceId, serverId);
   if (!profile) return null;
   const rows = await db
     .select({
       at: AppServerMetricSample.at,
-      usedBytes: AppServerMetricSample.diskUsedBytes,
-      totalBytes: AppServerMetricSample.diskTotalBytes,
-      freeBytes: AppServerMetricSample.diskFreeBytes,
+      memoryUsedBytes: AppServerMetricSample.memoryUsedBytes,
+      memoryTotalBytes: AppServerMetricSample.memoryTotalBytes,
+      diskUsedBytes: AppServerMetricSample.diskUsedBytes,
+      diskTotalBytes: AppServerMetricSample.diskTotalBytes,
+      diskFreeBytes: AppServerMetricSample.diskFreeBytes,
     })
     .from(AppServerMetricSample)
     .where(
       and(
         eq(AppServerMetricSample.appServerId, profile.id),
         gte(AppServerMetricSample.at, since),
-        isNotNull(AppServerMetricSample.diskUsedBytes),
       ),
     )
     .orderBy(asc(AppServerMetricSample.at));
-  const readings = rows.flatMap((row) =>
-    row.usedBytes === null || row.totalBytes === null
+  const disk = rows.flatMap((row) =>
+    row.diskUsedBytes === null || row.diskTotalBytes === null
       ? []
       : [
           {
             t: row.at.getTime(),
-            usedBytes: row.usedBytes,
-            totalBytes: row.totalBytes,
-            freeBytes: row.freeBytes,
+            usedBytes: row.diskUsedBytes,
+            totalBytes: row.diskTotalBytes,
+            freeBytes: row.diskFreeBytes,
           },
         ],
   );
-  const last = lastDiskReading(profile);
-  if (last && last.t >= since.getTime() && last.t > (readings.at(-1)?.t ?? 0)) {
-    readings.push(last);
-  }
-  return readings;
+  const memory = rows.map((row) => ({
+    t: row.at.getTime(),
+    usedBytes: row.memoryUsedBytes,
+    totalBytes: row.memoryTotalBytes,
+  }));
+  const last = lastHostReadings(profile);
+  const isNewer = (reading: { t: number }, after: { t: number }[]) =>
+    reading.t >= since.getTime() && reading.t > (after.at(-1)?.t ?? 0);
+  if (last.disk && isNewer(last.disk, disk)) disk.push(last.disk);
+  if (last.memory && isNewer(last.memory, memory)) memory.push(last.memory);
+  return { disk, memory };
 }
 
 // The apps on one server with their CPU and memory, and advice from 24 h of samples.

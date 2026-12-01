@@ -223,13 +223,13 @@ export const deployMarksInput = z.object({
   window: z.enum(METRIC_WINDOW_KEYS).default("1h"),
 });
 
-export const diskHistoryInput = z.object({
+export const hostHistoryInput = z.object({
   id: serverId,
   window: z.enum(METRIC_WINDOW_KEYS).default("1h"),
 });
 
-// The live panel shows the disk over this window. Samples come only every 5 minutes.
-export const LIVE_DISK_WINDOW: MetricWindow = "24h";
+// The live panel shows disk and memory over this window. Samples come only every 5 minutes.
+export const LIVE_HOST_WINDOW: MetricWindow = "24h";
 
 export const serverMetricsInput = z.object({
   id: serverId,

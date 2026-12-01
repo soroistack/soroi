@@ -1,7 +1,7 @@
-import type { DiskReading } from "~/features/servers/disk-history";
+import type { DiskReading } from "~/features/servers/host-history";
 import type { ChartMarker } from "~/ui/chart-marker-layout";
-import { diskChartOf } from "~/features/servers/disk-history";
 import { formatMemoryGb } from "~/features/servers/format-metrics";
+import { diskChartOf } from "~/features/servers/host-history";
 import { LiveChart } from "~/ui/LiveChart";
 
 interface DiskHistoryChartProps {

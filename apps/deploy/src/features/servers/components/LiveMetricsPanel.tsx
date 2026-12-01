@@ -4,17 +4,18 @@ import { useSubscription } from "@trpc/tanstack-react-query";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { DiskHistoryChart } from "~/features/servers/components/DiskHistoryChart";
+import { MemoryHistoryChart } from "~/features/servers/components/MemoryHistoryChart";
 import {
   deployMarkersOf,
   dokkrDeployMarkersOf,
 } from "~/features/servers/deploy-markers";
-import { appendDiskReading } from "~/features/servers/disk-history";
 import {
   formatBytesPerSecond,
   formatPercent,
 } from "~/features/servers/format-metrics";
+import { appendHostReadings } from "~/features/servers/host-history";
 import {
-  LIVE_DISK_WINDOW,
+  LIVE_HOST_WINDOW,
   LIVE_METRICS_INTERVAL_MS,
   METRIC_WINDOWS,
 } from "~/features/servers/servers";
@@ -25,24 +26,24 @@ import { LiveChart } from "~/ui/LiveChart";
 export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const diskQuery = trpc.servers.diskHistory.queryOptions({
+  const hostQuery = trpc.servers.hostHistory.queryOptions({
     id: server.id,
-    window: LIVE_DISK_WINDOW,
+    window: LIVE_HOST_WINDOW,
   });
-  const { data: disk } = useSuspenseQuery(diskQuery);
+  const { data: host } = useSuspenseQuery(hostQuery);
   const subscription = useSubscription(
     trpc.servers.liveMetrics.subscriptionOptions(
       { id: server.id },
       {
         onData: (event) => {
-          queryClient.setQueryData(diskQuery.queryKey, (readings) =>
-            readings
-              ? appendDiskReading(
-                  readings,
-                  event.data.disk,
-                  METRIC_WINDOWS[LIVE_DISK_WINDOW].ms,
+          queryClient.setQueryData(hostQuery.queryKey, (history) =>
+            history
+              ? appendHostReadings(
+                  history,
+                  event.data,
+                  METRIC_WINDOWS[LIVE_HOST_WINDOW].ms,
                 )
-              : readings,
+              : history,
           );
         },
       },
@@ -114,12 +115,23 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
           markers={markers}
         />
       </div>
-      {disk && disk.length > 0 ? (
-        <DiskHistoryChart
-          readings={disk}
-          label="Disk used, last 24 hours"
-          markers={markers}
-        />
+      {host && (host.memory.length > 0 || host.disk.length > 0) ? (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {host.memory.length > 0 ? (
+            <MemoryHistoryChart
+              readings={host.memory}
+              label="Memory used, last 24 hours"
+              markers={markers}
+            />
+          ) : null}
+          {host.disk.length > 0 ? (
+            <DiskHistoryChart
+              readings={host.disk}
+              label="Disk used, last 24 hours"
+              markers={markers}
+            />
+          ) : null}
+        </div>
       ) : null}
     </GlassPanel>
   );

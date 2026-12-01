@@ -1,8 +1,8 @@
 import { tracked, TRPCError } from "@trpc/server";
 import { isPlatformOwner } from "~/features/accounts/server/service";
 import {
-  getLatestDiskReading,
-  getServerDiskHistory,
+  getLatestHostReadings,
+  getServerHostHistory,
   listServerDeployments,
 } from "~/features/apps/server/service";
 import { getResource } from "~/features/cloud-resources/server/service";
@@ -29,7 +29,7 @@ import {
 } from "~/features/servers/server/stock-queue";
 import {
   deployMarksInput,
-  diskHistoryInput,
+  hostHistoryInput,
   LIVE_METRICS_INTERVAL_MS,
   METRIC_WINDOWS,
   planServerInput,
@@ -106,9 +106,9 @@ export const serversRouter = createTRPCRouter({
       ].filter((marker) => marker.t >= since.getTime());
     }),
 
-  // The root disk of an app server, from the agent's reports. Null for other servers.
-  diskHistory: workspaceProcedure
-    .input(diskHistoryInput)
+  // The memory and root disk of an app server, from the agent's reports. Null for other servers.
+  hostHistory: workspaceProcedure
+    .input(hostHistoryInput)
     .query(async ({ ctx, input }) => {
       const row = await getResource(
         ctx.db,
@@ -118,11 +118,11 @@ export const serversRouter = createTRPCRouter({
       );
       if (!row) throw NOT_FOUND();
       const since = new Date(Date.now() - METRIC_WINDOWS[input.window].ms);
-      return getServerDiskHistory(ctx.db, ctx.workspace.id, row.id, since);
+      return getServerHostHistory(ctx.db, ctx.workspace.id, row.id, since);
     }),
 
   // Streams the last 5 minutes of CPU and network every 10 seconds, with the agent's last
-  // disk report.
+  // disk and memory report.
   liveMetrics: workspaceProcedure
     .input(serverIdInput)
     .subscription(async function* ({ ctx, input, signal }) {
@@ -136,7 +136,7 @@ export const serversRouter = createTRPCRouter({
       for await (const live of watchLiveMetrics(
         async () => ({
           points: await loadLiveMetrics(ctx.db, row),
-          disk: await getLatestDiskReading(ctx.db, ctx.workspace.id, row.id),
+          ...(await getLatestHostReadings(ctx.db, ctx.workspace.id, row.id)),
         }),
         { intervalMs: LIVE_METRICS_INTERVAL_MS, signal },
       )) {
