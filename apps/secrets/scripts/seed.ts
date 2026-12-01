@@ -34,11 +34,11 @@ const workspace = await db
 if (!workspace) {
   throw new Error("No Acme workspace. Run `pnpm seed` in apps/account first.");
 }
-await db.execute(sql`delete from project where workspace_id = ${workspace.id}`);
+await db.execute(sql`delete from secrets.project where workspace_id = ${workspace.id}`);
 await db.execute(
-  sql`delete from activity where workspace_id = ${workspace.id}`,
+  sql`delete from secrets.activity where workspace_id = ${workspace.id}`,
 );
-await db.execute(sql`delete from share where workspace_id = ${workspace.id}`);
+await db.execute(sql`delete from secrets.share where workspace_id = ${workspace.id}`);
 
 const ids = {} as Record<Person, string>;
 for (const [key, person] of Object.entries(people) as [

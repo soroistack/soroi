@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppRotateRouteImport } from './routes/_app.rotate'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as SShareIdRouteImport } from './routes/s.$shareId'
 import { Route as AppPProjectIdRouteImport } from './routes/_app.p.$projectId'
@@ -41,6 +42,11 @@ const AppRotateRoute = AppRotateRouteImport.update({
   id: '/rotate',
   path: '/rotate',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthSplatRoute = AuthSplatRouteImport.update({
   id: '/auth/$',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/activity': typeof AppActivityRoute
   '/rotate': typeof AppRotateRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
   '/p/$projectId': typeof AppPProjectIdRouteWithChildren
@@ -105,6 +112,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/activity': typeof AppActivityRoute
   '/rotate': typeof AppRotateRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
   '/': typeof AppIndexRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_app/activity': typeof AppActivityRoute
   '/_app/rotate': typeof AppRotateRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
   '/_app/': typeof AppIndexRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activity'
     | '/rotate'
+    | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
     | '/p/$projectId'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
   to:
     | '/activity'
     | '/rotate'
+    | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
     | '/'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_app/activity'
     | '/_app/rotate'
+    | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
     | '/_app/'
@@ -178,6 +190,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   SShareIdRoute: typeof SShareIdRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rotate'
       preLoaderRoute: typeof AppRotateRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/auth/$': {
       id: '/auth/$'
@@ -317,6 +337,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   SShareIdRoute: SShareIdRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,

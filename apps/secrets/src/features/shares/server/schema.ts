@@ -1,9 +1,10 @@
-import { integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { integer, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { secret } from "~/features/secrets/server/schema";
+import { secretsSchema } from "~/platform/pg-schema";
 
 // A link for someone outside the project. The key is in the link's #fragment and is never stored,
 // so the database alone cannot open a share.
-export const share = pgTable("share", {
+export const share = secretsSchema.table("share", {
   id: text().primaryKey(),
   workspaceId: uuid().notNull(),
   projectId: uuid().notNull(),

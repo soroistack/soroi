@@ -1,4 +1,4 @@
-# Launch runbook: Account, Notes, Issues and soroi.dev
+# Launch runbook
 
 Nothing here is automatic. Every step that changes production needs the owner's yes.
 
@@ -23,6 +23,19 @@ Repo `soroistack/soroi`, branch `main`, root folder `.`, build mode `dockerfile`
 | `issues` | `apps/issues/Dockerfile` | `/api/health` | `node .output/release.cjs` | issues.soroi.dev |
 | `soroi-site` | `apps/site/Dockerfile` | `/` | none | soroi.dev, www.soroi.dev |
 
+Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
+
+| App | Dockerfile | Health check | Release command | Domain | Database |
+| --- | --- | --- | --- | --- | --- |
+| `translate` | `apps/translate/Dockerfile` | `/api/health` | `node .output/release.cjs` | translate.soroi.dev | Account's, role `soroi_translate` |
+| `design` | `apps/design/Dockerfile` | `/api/health` | `node .output/release.cjs` | design.soroi.dev | Account's, role `soroi_design` |
+| `secrets` | `apps/secrets/Dockerfile` | `/api/health` | `node .output/release.cjs` | secrets.soroi.dev | Account's, role `soroi_secrets` |
+| `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
+| `errors` | `apps/errors/Dockerfile` | `/api/health` | none | errors.soroi.dev | SQLite in `/data`, plus role `soroi_errors` |
+| `git` | `apps/git/suite.Dockerfile` | `/health` | none | git.soroi.dev | its own, repos in `/data`, plus role `soroi_git` |
+
+`/data` of Errors and Git is not in the nightly copies. Deploy moves last (`docs/plans/deploy-central-login.md`).
+
 ## Env
 
 | Variable | account | notes | issues |
@@ -32,6 +45,13 @@ Repo `soroistack/soroi`, branch `main`, root folder `.`, build mode `dockerfile`
 | `AUTH_SECRET` | same in all three | same | same |
 | Database | `DATABASE_URL` (set by Dokkr) | `POSTGRES_URL` (`soroi_notes`) | `DATABASE_URL` (`soroi_issues`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | yes | no | no |
+
+Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
+
+- translate, design, secrets: `BASE_URL`, `POSTGRES_URL` with their role. Secrets also needs `VAULT_KEY` (`openssl rand -base64 32`). It opens every secret, so it goes into the password manager first.
+- analytics: `GLANCE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
+- errors: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Persistent folder `/data`.
+- git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.
 
 The image sets `APP_ENV`, `NODE_ENV` and `PORT`. The domain is baked in at build time (`VITE_SOROI_DOMAIN`, default soroi.dev). Never set `DEV_LOGIN`.
 
@@ -55,7 +75,7 @@ A nightly copy is a full dump of Account's database, with all schemas. Roles are
 
 Add its role to `roles.sql`, its checks to `test-roles.sh`, a Dockerfile, `migrate: "manual"` in production, a server-side base URL on its own port, and its id to `liveApps` in `packages/suite/src/apps.ts`. Deploy every live app again, because the app switcher is built in.
 
-Translate, Design, Secrets, Errors and Deploy still call their public URL from the server (`platform/base-url.ts`).
+Deploy still calls its public URL from the server (`platform/base-url.ts`).
 
 ## Back out
 

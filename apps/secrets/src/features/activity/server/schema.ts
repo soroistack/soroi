@@ -1,7 +1,8 @@
-import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { secretsSchema } from "~/platform/pg-schema";
 
 // Append-only. No foreign keys, so the log outlives deleted projects, secrets and people.
-export const activity = pgTable(
+export const activity = secretsSchema.table(
   "activity",
   {
     id: uuid().primaryKey().defaultRandom(),

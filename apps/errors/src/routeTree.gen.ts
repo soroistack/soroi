@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppNewRouteImport } from './routes/_app.new'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AppDocsIndexRouteImport } from './routes/_app.docs.index'
 import { Route as AppDocsGuideRouteImport } from './routes/_app.docs.$guide'
 import { Route as AppPProjectRouteImport } from './routes/_app.p.$project'
@@ -34,6 +35,11 @@ const AppNewRoute = AppNewRouteImport.update({
   id: '/new',
   path: '/new',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppDocsIndexRoute = AppDocsIndexRouteImport.update({
   id: '/docs/',
@@ -80,6 +86,7 @@ const AppPProjectIssuesIssueIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/new': typeof AppNewRoute
+  '/api/health': typeof ApiHealthRoute
   '/docs/$guide': typeof AppDocsGuideRoute
   '/p/$project': typeof AppPProjectRouteWithChildren
   '/api/$project/events': typeof ApiProjectEventsRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/new': typeof AppNewRoute
+  '/api/health': typeof ApiHealthRoute
   '/': typeof AppIndexRoute
   '/docs/$guide': typeof AppDocsGuideRoute
   '/api/$project/events': typeof ApiProjectEventsRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_app/new': typeof AppNewRoute
+  '/api/health': typeof ApiHealthRoute
   '/_app/': typeof AppIndexRoute
   '/_app/docs/$guide': typeof AppDocsGuideRoute
   '/_app/p/$project': typeof AppPProjectRouteWithChildren
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/new'
+    | '/api/health'
     | '/docs/$guide'
     | '/p/$project'
     | '/api/$project/events'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/new'
+    | '/api/health'
     | '/'
     | '/docs/$guide'
     | '/api/$project/events'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/_app/new'
+    | '/api/health'
     | '/_app/'
     | '/_app/docs/$guide'
     | '/_app/p/$project'
@@ -155,6 +167,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiProjectEventsRoute: typeof ApiProjectEventsRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/new'
       preLoaderRoute: typeof AppNewRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/docs/': {
       id: '/_app/docs/'
@@ -277,6 +297,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  ApiHealthRoute: ApiHealthRoute,
   ApiProjectEventsRoute: ApiProjectEventsRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

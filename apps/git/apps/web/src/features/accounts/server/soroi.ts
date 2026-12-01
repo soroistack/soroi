@@ -28,6 +28,8 @@ function connect() {
     framework: tanstackStart(),
     appName: env.PLAINGIT_NAME,
     methods: [password()],
+    // Account sends the auth e-mails.
+    email: false,
     cookie: { name: "soroi", domain: env.SOROI_DOMAIN },
     trustedOrigins: suiteOrigins(env.SOROI_DOMAIN),
     pages: {

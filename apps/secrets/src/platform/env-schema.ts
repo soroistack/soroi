@@ -19,6 +19,7 @@ export const serverEnvSchema = z.object({
     .refine((value) => !value.endsWith("/"), {
       message: "BASE_URL cannot end with a slash",
     }),
+  PORT: z.string().optional(),
   POSTGRES_URL: z.string().startsWith("postgres"),
   AUTH_SECRET: z.string().min(32),
   VAULT_KEY: z

@@ -5,7 +5,7 @@ import { ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
 
-// One click (plus a confirm): ends every grant and removes the person from the workspace.
+// One click (plus a confirm): ends every grant.
 export function RevokeAllButton({
   userId,
   name,
@@ -18,9 +18,9 @@ export function RevokeAllButton({
   const queryClient = useQueryClient();
   const revokeAll = useMutation(
     trpc.people.revokeAll.mutationOptions({
-      onSuccess: async ({ projects, toRotate }) => {
+      onSuccess: async ({ projects, toRotate, stillMember }) => {
         toast.success(`${name} has no access now`, {
-          description: `Ended access to ${projects} ${projects === 1 ? "project" : "projects"}. ${toRotate} secrets to rotate.`,
+          description: `Ended access to ${projects} ${projects === 1 ? "project" : "projects"}. ${toRotate} secrets to rotate.${stillMember ? " Remove them from the workspace in Soroi Account." : ""}`,
         });
         await queryClient.invalidateQueries();
         await router.invalidate();

@@ -7,6 +7,8 @@ const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   options: "-c timezone=UTC",
 });
-await migrate(drizzle({ client: pool }), { migrationsFolder: "./drizzle" });
+await migrate(drizzle({ client: pool }), {
+  migrationsFolder: "./drizzle",
+});
 await pool.end();
 console.log("glance: migrations applied");

@@ -19,6 +19,7 @@ export const serverEnvSchema = z.object({
     .refine((value) => !value.endsWith("/"), {
       message: "BASE_URL cannot end with a slash",
     }),
+  PORT: z.string().optional(),
   DATABASE_PATH: z.string().default(".data/hibi.db"),
   // The suite's identity database (the "auth" schema that Soroi Account owns).
   IDENTITY_DATABASE_URL: z.string().startsWith("postgres"),

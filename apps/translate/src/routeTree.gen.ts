@@ -15,6 +15,7 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppNewRouteImport } from './routes/_app.new'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as OverlayConnectRouteImport } from './routes/overlay.connect'
 import { Route as AppPProjectRouteImport } from './routes/_app.p.$project'
 import { Route as ApiOverlaySaveRouteImport } from './routes/api.overlay.save'
@@ -59,6 +60,11 @@ const AppNewRoute = AppNewRouteImport.update({
   id: '/new',
   path: '/new',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const OverlayConnectRoute = OverlayConnectRouteImport.update({
   id: '/overlay/connect',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/new': typeof AppNewRoute
+  '/api/health': typeof ApiHealthRoute
   '/overlay/connect': typeof OverlayConnectRoute
   '/p/$project': typeof AppPProjectRouteWithChildren
   '/api/overlay/save': typeof ApiOverlaySaveRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/new': typeof AppNewRoute
+  '/api/health': typeof ApiHealthRoute
   '/overlay/connect': typeof OverlayConnectRoute
   '/': typeof AppIndexRoute
   '/api/overlay/save': typeof ApiOverlaySaveRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/_app/new': typeof AppNewRoute
+  '/api/health': typeof ApiHealthRoute
   '/overlay/connect': typeof OverlayConnectRoute
   '/_app/': typeof AppIndexRoute
   '/_app/p/$project': typeof AppPProjectRouteWithChildren
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/new'
+    | '/api/health'
     | '/overlay/connect'
     | '/p/$project'
     | '/api/overlay/save'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/new'
+    | '/api/health'
     | '/overlay/connect'
     | '/'
     | '/api/overlay/save'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/_app/new'
+    | '/api/health'
     | '/overlay/connect'
     | '/_app/'
     | '/_app/p/$project'
@@ -278,6 +290,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   OverlayConnectRoute: typeof OverlayConnectRoute
   ApiOverlaySaveRoute: typeof ApiOverlaySaveRoute
   ApiOverlaySeenRoute: typeof ApiOverlaySeenRoute
@@ -332,6 +345,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/new'
       preLoaderRoute: typeof AppNewRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/overlay/connect': {
       id: '/overlay/connect'
@@ -480,6 +500,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
+  ApiHealthRoute: ApiHealthRoute,
   OverlayConnectRoute: OverlayConnectRoute,
   ApiOverlaySaveRoute: ApiOverlaySaveRoute,
   ApiOverlaySeenRoute: ApiOverlaySeenRoute,

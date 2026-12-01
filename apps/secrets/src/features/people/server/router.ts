@@ -7,8 +7,7 @@ import {
   rotationItems,
 } from "~/features/access/server/rotation";
 import { logActivity } from "~/features/activity/server/log";
-import { auth, ROLES } from "~/platform/auth";
-import { unwrapAuth } from "~/platform/auth-result";
+import { auth } from "~/platform/auth";
 import { authUser } from "~/platform/auth-tables";
 import { project, projectAccess } from "~/platform/schema";
 import {
@@ -43,29 +42,8 @@ export const peopleRouter = createTRPCRouter({
         ...member,
         projects: projectsOf.get(member.user.id) ?? 0,
       })),
-      invites: isAdmin ? await auth.workspaces.invites() : [],
-      now: new Date(),
     };
   }),
-
-  invite: adminProcedure
-    .input(
-      z.object({
-        email: z.email("Enter a valid e-mail address."),
-        role: z.enum(ROLES),
-      }),
-    )
-    .mutation(({ input }) => unwrapAuth(() => auth.workspaces.invite(input))),
-
-  revokeInvite: adminProcedure
-    .input(z.object({ email: z.string() }))
-    .mutation(({ input }) =>
-      unwrapAuth(() => auth.workspaces.revokeInvite(input)),
-    ),
-
-  setRole: adminProcedure
-    .input(person.extend({ role: z.enum(ROLES) }))
-    .mutation(({ input }) => unwrapAuth(() => auth.workspaces.setRole(input))),
 
   // Also works for people who already left, to show what they could see.
   get: adminProcedure.input(person).query(async ({ ctx, input }) => {
@@ -96,8 +74,8 @@ export const peopleRouter = createTRPCRouter({
     };
   }),
 
-  // The one-click revoke: ends every grant, removes the person from the workspace
-  // (auth also deletes their API tokens there), and returns how many secrets to rotate.
+  // The one-click revoke: ends every grant and returns how many secrets to rotate.
+  // Only Soroi Account changes members, so it does not remove the person from the workspace.
   revokeAll: adminProcedure.input(person).mutation(async ({ ctx, input }) => {
     if (input.userId === ctx.user.id) {
       throw new TRPCError({
@@ -107,11 +85,6 @@ export const peopleRouter = createTRPCRouter({
     }
     const members = await auth.workspaces.members();
     const member = members.find((row) => row.user.id === input.userId);
-    if (member) {
-      await unwrapAuth(() =>
-        auth.workspaces.removeMember({ userId: input.userId }),
-      );
-    }
     const ended = await ctx.db.transaction(async (tx) => {
       const rows = await endGrants(tx, {
         workspaceId: ctx.workspace.id,
@@ -135,7 +108,7 @@ export const peopleRouter = createTRPCRouter({
     });
     return {
       projects: ended.length,
-      removedFromWorkspace: Boolean(member),
+      stillMember: Boolean(member),
       toRotate: toRotate.length,
     };
   }),

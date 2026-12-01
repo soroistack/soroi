@@ -20,6 +20,8 @@ export const auth = createAuth({
   framework: tanstackStart(),
   appName: "Soroi Analytics",
   methods: [password()],
+  // Account sends the auth e-mails.
+  email: false,
   cookie: { name: "soroi", domain: env.SOROI_DOMAIN },
   trustedOrigins: suiteOrigins(env.SOROI_DOMAIN),
   pages: {

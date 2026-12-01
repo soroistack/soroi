@@ -13,7 +13,13 @@ import {
   sql,
 } from "drizzle-orm";
 import { authUser } from "~/platform/auth-tables";
-import { activity, project, projectAccess, secret } from "~/platform/schema";
+import {
+  rotationDismissal,
+  activity,
+  project,
+  projectAccess,
+  secret,
+} from "~/platform/schema";
 
 export type RotationFilter = {
   workspaceId: string;
@@ -54,15 +60,15 @@ export async function rotationItems(
         lt(secret.createdAt, projectAccess.revokedAt),
         lt(secret.valueChangedAt, projectAccess.revokedAt),
         sql`not exists (
-          select 1 from rotation_dismissal d
-          join project_access a on a.id = d.access_id
+          select 1 from ${rotationDismissal} d
+          join ${projectAccess} a on a.id = d.access_id
           where d.secret_id = ${secret.id}
             and a.user_id = ${projectAccess.userId}
             and a.project_id = ${projectAccess.projectId}
             and a.revoked_at >= ${projectAccess.revokedAt}
         )`,
         sql`not exists (
-          select 1 from project_access again
+          select 1 from ${projectAccess} again
           where again.project_id = ${projectAccess.projectId}
             and again.user_id = ${projectAccess.userId}
             and again.revoked_at is null

@@ -2,7 +2,6 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
-  pgTable,
   primaryKey,
   timestamp,
   uniqueIndex,
@@ -10,10 +9,11 @@ import {
 } from "drizzle-orm/pg-core";
 import { project } from "~/features/projects/server/schema";
 import { secret } from "~/features/secrets/server/schema";
+import { secretsSchema } from "~/platform/pg-schema";
 
 // One row per period of access. A revoke sets revokedAt and keeps the row,
 // so the app can list what a person could see after they leave.
-export const projectAccess = pgTable(
+export const projectAccess = secretsSchema.table(
   "project_access",
   {
     id: uuid().primaryKey().defaultRandom(),
@@ -36,7 +36,7 @@ export const projectAccess = pgTable(
 );
 
 // A person said a secret needs no rotation after this revoke.
-export const rotationDismissal = pgTable(
+export const rotationDismissal = secretsSchema.table(
   "rotation_dismissal",
   {
     accessId: uuid()

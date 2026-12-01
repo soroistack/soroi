@@ -1,8 +1,5 @@
-import { Avatar, cn, inputClasses } from "@soroi/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Avatar } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
-import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { personName } from "~/ui/person-name";
 
@@ -19,14 +16,6 @@ export function MemberRow({
   isMe: boolean;
   canManage: boolean;
 }) {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const setRole = useMutation(
-    trpc.people.setRole.mutationOptions({
-      onSuccess: () => queryClient.invalidateQueries(),
-      onError: (error) => toast.error(error.message),
-    }),
-  );
   const name = (
     <span className="truncate text-sm font-medium">
       {personName(member.user)}
@@ -57,27 +46,9 @@ export function MemberRow({
       <span className="text-fg-subtle text-caption">
         {member.projects} {member.projects === 1 ? "project" : "projects"}
       </span>
-      {canManage && member.role !== "owner" && !isMe ? (
-        <select
-          aria-label="Role"
-          value={member.role}
-          disabled={setRole.isPending}
-          onChange={(event) =>
-            setRole.mutate({
-              userId: member.user.id,
-              role: event.target.value === "admin" ? "admin" : "member",
-            })
-          }
-          className={cn(inputClasses, "h-8 w-28")}
-        >
-          <option value="member">Member</option>
-          <option value="admin">Admin</option>
-        </select>
-      ) : (
-        <Badge tone={member.role === "owner" ? "accent" : "neutral"}>
-          {member.role}
-        </Badge>
-      )}
+      <Badge tone={member.role === "owner" ? "accent" : "neutral"}>
+        {member.role}
+      </Badge>
     </li>
   );
 }

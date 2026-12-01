@@ -1,7 +1,8 @@
-import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { project } from "~/features/projects/server/schema";
+import { secretsSchema } from "~/platform/pg-schema";
 
-export const secret = pgTable(
+export const secret = secretsSchema.table(
   "secret",
   {
     id: uuid().primaryKey(),

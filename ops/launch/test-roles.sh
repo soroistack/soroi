@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Account, Notes and Issues like their Dockerfiles, then runs them on a throwaway local
+# Builds the apps like their Dockerfiles, then runs them on a throwaway local
 # database with the roles of roles.sql. Needs local Postgres with trust login, Node 24 and bun.
 # It drops the database and the roles at the end.
 set -euo pipefail
@@ -7,17 +7,20 @@ cd "$(dirname "$0")/../.."
 src=$PWD
 work=$(mktemp -d)
 db=soroi_launch_test
+own=soroi_launch_own
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_analytics soroi_errors soroi_git soroi_owner_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
   sleep 1
   dropdb --if-exists --force "$db"
-  for role in soroi_notes soroi_issues soroi_owner_test; do dropuser --if-exists "$role"; done
+  dropdb --if-exists --force "$own"
+  for role in $roles; do dropuser --if-exists "$role"; done
   rm -rf "$work"
 }
 trap cleanup EXIT
 
-for role in soroi_notes soroi_issues soroi_owner_test; do
+for role in $roles; do
   if [ -n "$(psql -d postgres -qAtc "select 1 from pg_roles where rolname = '$role'")" ]; then
     trap - EXIT
     echo "Role $role exists already in the local Postgres. Remove it first." >&2
@@ -28,18 +31,27 @@ done
 echo "Building in $work"
 tar -C "$src" --exclude=.git --exclude=.claude --exclude=node_modules --exclude=.output --exclude=dist \
   --exclude=target --exclude='.env*' --exclude=.data --exclude=.pgdata --exclude=.nitro --exclude=.tanstack \
-  -cf - packages apps/account apps/notes apps/issues apps/site | tar -C "$work" -xf -
+  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,analytics,errors} | tar -C "$work" -xf -
 export CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev
 (cd "$work/packages/auth" && bun install --frozen-lockfile >/dev/null && bun run --filter @soroi/auth build >/dev/null)
 for p in suite ui; do (cd "$work/packages/$p" && pnpm install --frozen-lockfile --prefer-offline >/dev/null); done
-for app in account notes issues site; do
+for app in account notes issues site translate design secrets analytics errors; do
   (
     cd "$work/apps/$app"
     pnpm install --frozen-lockfile --prefer-offline >/dev/null
+    case $app in
+      translate) pnpm cli:build >/dev/null 2>&1 && pnpm overlay:build >/dev/null 2>&1 ;;
+      errors) pnpm sdk:build >/dev/null 2>&1 ;;
+    esac
     pnpm exec vite build >"$work/$app.log" 2>&1 || { tail -20 "$work/$app.log"; exit 1; }
     if [ -f scripts/release.ts ]; then
       pnpm exec esbuild scripts/release.ts --bundle --platform=node --format=cjs --external:pg-native \
         --outfile=.output/release.cjs --log-level=warning
+    fi
+    if [ "$app" = analytics ]; then
+      pnpm exec esbuild scripts/migrate.mjs --bundle --platform=node --format=esm --external:pg-native \
+        --banner:js="import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" \
+        --outfile=.output/release.mjs --log-level=warning
     fi
     mkdir -p "$work/run/$app"
     cp -r .output "$work/run/$app/"
@@ -52,12 +64,13 @@ rm -rf "$work/apps" "$work/packages"
 
 createuser soroi_owner_test
 createdb -O soroi_owner_test "$db"
+createdb -O soroi_owner_test "$own"
 psql -d "$db" -qc "revoke all on database $db from public"
 secret=launch-test-secret-that-is-at-least-32-chars
-start() { # app port role url-variable
+start() { # app port role url-variable [more env]
   (
     cd "$work/run/$1"
-    env NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT="$2" AUTH_SECRET=$secret \
+    env "${@:5}" NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT="$2" AUTH_SECRET=$secret \
       BASE_URL="https://$1.soroi.dev" SOROI_DOMAIN=soroi.dev "$4=postgres://$3@localhost:5432/$db" \
       node .output/server/index.mjs >"$work/$1.run.log" 2>&1 &
     echo $! >"$work/$1.pid"
@@ -82,12 +95,24 @@ code() { curl -s -o /dev/null -w '%{http_code}' -H "cookie: ${2:-}" "$1"; }
 start account 4175 soroi_owner_test DATABASE_URL
 check "account made the auth tables" 1 "$(psql -d $db -qAtc "select count(*) from information_schema.tables where table_schema='auth' and table_name='sessions'")"
 psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
-psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
+# A second run with only the new passwords, like on the live database.
+psql -d "$db" -q -v translate_password=t -v design_password=d -v secrets_password=s -v analytics_password=a \
+  -v errors_password=e -v git_password=g -f ops/launch/roles.sql
 
 (cd "$work/run/notes" && POSTGRES_URL=postgres://soroi_notes@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/issues" && DATABASE_URL=postgres://soroi_issues@localhost:5432/$db node .output/release.cjs)
+for app in translate design secrets; do
+  (cd "$work/run/$app" && POSTGRES_URL=postgres://soroi_$app@localhost:5432/$db node .output/release.cjs)
+done
+(cd "$work/run/analytics" && DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own node .output/release.mjs)
 start notes 4170 soroi_notes POSTGRES_URL
 start issues 4117 soroi_issues DATABASE_URL
+start translate 4155 soroi_translate POSTGRES_URL
+start design 4195 soroi_design POSTGRES_URL
+start secrets 4186 soroi_secrets POSTGRES_URL VAULT_KEY="$(openssl rand -base64 32)"
+start analytics 4114 soroi_analytics IDENTITY_DATABASE_URL GLANCE_URL=https://analytics.soroi.dev \
+  DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own
+start errors 4160 soroi_errors IDENTITY_DATABASE_URL DATABASE_PATH="$work/run/errors/data/errors.db"
 
 # A signed-in person with one workspace. The cookie holds the token, the table its SHA-256.
 token=launch-test-token-0123456789012345678901234567
@@ -108,6 +133,12 @@ check "notes signed in" 200 "$(curl -sL -o "$work/notes.html" -w '%{http_code}' 
 check "issues signed in" 200 "$(curl -sL -o "$work/issues.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4117/)"
 check "notes shows the workspace" yes "$(grep -q Acme "$work/notes.html" && echo yes || echo no)"
 check "issues shows the workspace" yes "$(grep -q Acme "$work/issues.html" && echo yes || echo no)"
+for app in translate:4155 design:4195 secrets:4186 analytics:4114 errors:4160; do
+  name=${app%%:*}
+  check "$name signed in" 200 "$(curl -sL -o "$work/$name.html" -w '%{http_code}' -H "cookie: $jar" "http://127.0.0.1:${app##*:}/")"
+  check "$name shows the workspace" yes "$(grep -q Acme "$work/$name.html" && echo yes || echo no)"
+done
+check "secrets people page" 200 "$(code http://127.0.0.1:4186/people "$jar")"
 check "session renewed by an app" yes "$(psql -d $db -qAtc "select case when bool_or(expires_at > now() + interval '300 days') then 'yes' else 'no' end from auth.sessions")"
 
 allowed() { # name role sql
@@ -131,10 +162,16 @@ denied "issues reading notes" soroi_issues "select * from notes.page"
 denied "issues dropping notes" soroi_issues "drop schema notes cascade"
 denied "issues reading the notes journal" soroi_issues "select * from drizzle.__notes_migrations"
 denied "notes changing a user" soroi_notes "update auth.users set name = 'x'"
+denied "design reading secrets" soroi_design "select * from secrets.secret"
+denied "secrets changing a role" soroi_secrets "update auth.members set role = 'owner'"
+denied "secrets reading invites" soroi_secrets "select * from auth.invites"
+denied "errors making a schema" soroi_errors "create schema x"
+denied "git reading password hashes" soroi_git "select password_hash from auth.users"
+denied "analytics reading notes" soroi_analytics "select * from notes.page"
 denied "notes opening another database" soroi_notes "create database x"
-if grep -iE "permission denied|error:" "$work"/{account,notes,issues}.run.log | grep -v "^$" | head -5; then failed=1; fi
+if grep -iE "permission denied|error:" "$work"/*.run.log | grep -v "^$" | head -5; then failed=1; fi
 if [ "$failed" != 0 ]; then
-  tail -n 30 "$work"/{account,notes,issues}.run.log >&2
+  tail -n 30 "$work"/*.run.log >&2
   echo "Some checks failed." >&2
   exit 1
 fi
