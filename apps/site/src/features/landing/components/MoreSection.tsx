@@ -1,3 +1,4 @@
+import { DESKTOP_URL } from "@soroi/suite";
 import { ArrowRight } from "lucide-react";
 
 const MORE = [
@@ -7,7 +8,7 @@ const MORE = [
     summary:
       "A launcher, file browser, status bar, lock screen and more. Free, open source, no account.",
     command: "yay -S soroi-setup-bin && soroi-setup",
-    href: "https://desktop.soroi.dev",
+    href: DESKTOP_URL,
     link: "desktop.soroi.dev",
   },
   {

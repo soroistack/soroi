@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import type { SuiteApp } from "~/features/catalog/apps";
+import { appUrl } from "@soroi/suite";
 import clsx from "clsx";
+import { SOROI_DOMAIN } from "~/features/brand/brand";
 import { AppMark } from "~/ui/AppMark";
 
 export function AppCard({
@@ -16,7 +18,7 @@ export function AppCard({
       id={`app-${app.id}`}
       style={ready ? ({ "--app": app.accent } as CSSProperties) : undefined}
       className={clsx(
-        "rounded-panel flex scroll-mt-24 flex-col gap-4 border",
+        "rounded-panel relative flex scroll-mt-24 flex-col gap-4 border",
         ready
           ? "border-line bg-surface shadow-highlight hover:border-app/50 p-5 transition-colors"
           : "border-line border-dashed p-4 sm:p-5",
@@ -27,7 +29,16 @@ export function AppCard({
         <AppMark app={app} className={ready ? "size-10" : "size-9"} />
         <div className="min-w-0 flex-1">
           <h3 className={clsx("font-medium", !ready && "text-fg-muted")}>
-            {app.name}
+            {ready ? (
+              <a
+                href={appUrl(app.id, SOROI_DOMAIN)}
+                className="after:absolute after:inset-0"
+              >
+                {app.name}
+              </a>
+            ) : (
+              app.name
+            )}
           </h3>
           <p className="text-fg-subtle text-sm">{app.job}</p>
         </div>

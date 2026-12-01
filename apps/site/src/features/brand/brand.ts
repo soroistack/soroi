@@ -5,9 +5,10 @@ export const SOROI_DOMAIN: string =
   import.meta.env.VITE_SOROI_DOMAIN ?? "soroi.localhost";
 
 export const brand = {
+  title: "Soroi: all your dev tools, in one place",
   name: "Soroi",
   description:
-    "Notes and issues today, with git, deploys, errors and analytics on the way. One login and one set of workspaces.",
+    "All your dev tools, in one place. Notes and issues today, with git, deploys, errors and analytics on the way.",
   domain: "soroi.dev",
   signInHref: appUrl("account", SOROI_DOMAIN, "/login"),
 };

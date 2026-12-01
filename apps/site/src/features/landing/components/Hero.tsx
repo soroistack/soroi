@@ -10,11 +10,11 @@ export function Hero() {
     <section className="grid items-center gap-12 pt-8 sm:pt-16 lg:grid-cols-[1fr_minmax(0,28rem)] lg:gap-16">
       <div className="flex max-w-2xl flex-col gap-6">
         <h1 className="font-display text-4xl leading-tight font-medium tracking-tight sm:text-6xl">
-          All your dev tools, one login
+          All your dev tools, in one place
         </h1>
         <p className="text-fg-muted text-lg leading-8">
           Notes and issues today. Git hosting, deploys, error tracking and
-          analytics are on the way. Every app has the same account and the same
+          analytics are on the way. Every app has the same people and the same
           workspaces, and{" "}
           <span className="inline-flex translate-y-0.5 gap-1">
             <Kbd>⌘</Kbd>
