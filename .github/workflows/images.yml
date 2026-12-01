@@ -59,3 +59,20 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,scope=${{ matrix.image }},mode=max
+
+      # Soroi apps hold CI images (deploy on push is off), so Dokkr deploys one only when the owner does.
+      - name: Send the image to Dokkr
+        env:
+          DOKKR_DEPLOY_TOKEN: ${{ secrets[format('DOKKR_DEPLOY_TOKEN_{0}', matrix.image)] }}
+          IMAGE: ghcr.io/soroistack/${{ matrix.image }}:${{ github.sha }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$DOKKR_DEPLOY_TOKEN" ]; then
+            echo "::notice::No DOKKR_DEPLOY_TOKEN_${{ matrix.image }} secret, so Dokkr does not get this image."
+            exit 0
+          fi
+          jq -n --arg image "$IMAGE" --arg sha "$GITHUB_SHA" --arg msg "${MESSAGE%%$'\n'*}" \
+            '{image: $image, commitSha: $sha, message: $msg}' |
+            curl --fail-with-body -sS -X POST https://dokkr.kaarel.dev/api/deploy \
+              -H "Authorization: Bearer $DOKKR_DEPLOY_TOKEN" \
+              -H "Content-Type: application/json" --data @-
