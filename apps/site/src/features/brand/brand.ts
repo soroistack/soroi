@@ -8,7 +8,7 @@ export const brand = {
   title: "Soroi: all your dev tools, in one place",
   name: "Soroi",
   description:
-    "All your dev tools, in one place. Notes, issues, translations, secrets, analytics, error tracking and design today, with git hosting and deploys on the way.",
+    "All your dev tools, in one place. Notes, issues, git hosting, translations, secrets, analytics, error tracking and design today, with deploys on the way.",
   domain: "soroi.dev",
   signInHref: appUrl("account", SOROI_DOMAIN, "/login"),
 };

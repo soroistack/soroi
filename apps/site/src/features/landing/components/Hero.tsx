@@ -13,8 +13,8 @@ export function Hero() {
           All your dev tools, in one place
         </h1>
         <p className="text-fg-muted text-lg leading-8">
-          Notes, issues, translations, team secrets, analytics, error tracking
-          and screen design today. Git hosting and deploys are on the way. Every
+          Notes, issues, git hosting, translations, team secrets, analytics,
+          error tracking and screen design today. Deploys are on the way. Every
           app has the same people and the same workspaces, and{" "}
           <span className="inline-flex translate-y-0.5 gap-1">
             <Kbd>⌘</Kbd>
