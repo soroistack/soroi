@@ -1,6 +1,6 @@
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
-import { auth, googleEnabled } from "~/platform/auth";
+import { auth, emailEnabled, googleEnabled } from "~/platform/auth";
 
 type Credentials = { email: string; password: string; next?: string };
 
@@ -17,14 +17,16 @@ export const getSession = createServerFn().handler(async () => {
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
     workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
+    emailEnabled,
   };
 });
 
 export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
-// The login and sign-up pages show "Continue with Google" only when the server has its keys.
+// What the login and sign-up pages offer: Google needs its keys, sign-up and password reset need e-mail.
 export const getSignInOptions = createServerFn().handler(() => ({
   google: googleEnabled,
+  email: emailEnabled,
 }));
 
 export const signIn = createServerFn({ method: "POST" })
@@ -39,6 +41,33 @@ export const verifyTwoFactor = createServerFn({ method: "POST" })
 export const signUp = createServerFn({ method: "POST" })
   .validator((data: Credentials & { name?: string }) => data)
   .handler(({ data }) => auth.password.signUp(data));
+
+export const requestPasswordReset = createServerFn({ method: "POST" })
+  .validator((data: { email: string }) => data)
+  .handler(({ data }) => auth.password.requestReset(data));
+
+export const resetPassword = createServerFn({ method: "POST" })
+  .validator((data: { token: string; password: string }) => data)
+  .handler(({ data }) => auth.password.reset(data));
+
+// How the signed-in person can prove it is them. Null means signed out.
+export const getReauthOptions = createServerFn().handler(async () => {
+  const user = await auth.user();
+  if (!user) return null;
+  const { enabled } = await auth.twoFactor.status();
+  return {
+    method: enabled
+      ? ("code" as const)
+      : user.hasPassword
+        ? ("password" as const)
+        : ("sign_in" as const),
+    google: googleEnabled,
+  };
+});
+
+export const reauthenticate = createServerFn({ method: "POST" })
+  .validator((data: { password?: string; code?: string }) => data)
+  .handler(({ data }) => auth.account.reauthenticate(data));
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),

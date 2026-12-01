@@ -35,6 +35,7 @@ export function ProfilePage() {
         <EmailRow
           email={profile.user.email}
           hasPassword={profile.hasPassword}
+          canChange={profile.emailEnabled}
         />
         <SettingRow
           label="Member since"

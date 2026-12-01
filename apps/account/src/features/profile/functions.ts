@@ -1,7 +1,7 @@
 // Server functions for the Profile page.
 import type { OAuthProviderId } from "@soroi/auth";
 import { createServerFn } from "@tanstack/react-start";
-import { auth, googleEnabled } from "~/platform/auth";
+import { auth, emailEnabled, googleEnabled } from "~/platform/auth";
 import { pool } from "~/platform/db";
 import { isSameOrigin } from "~/platform/same-origin";
 
@@ -22,6 +22,7 @@ export const getProfile = createServerFn().handler(async () => {
     hasPassword: linked.hasPassword,
     accounts: linked.accounts,
     googleEnabled,
+    emailEnabled,
   };
 });
 

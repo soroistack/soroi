@@ -9,9 +9,11 @@ import { TextField } from "~/ui/TextField";
 export function EmailRow({
   email,
   hasPassword,
+  canChange,
 }: {
   email: string;
   hasPassword: boolean;
+  canChange: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export function EmailRow({
       label="E-mail"
       value={email}
       action={
-        editing ? null : (
+        editing || !canChange ? null : (
           <Button
             size="sm"
             onClick={() => {

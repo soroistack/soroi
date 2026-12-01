@@ -17,6 +17,23 @@ export function SignupPage() {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
+  if (!options.email) {
+    return (
+      <AuthLayout
+        title="Sign-up is not open yet"
+        description="Ask the owner of your workspace to make you an account."
+      >
+        <Link
+          to="/login"
+          search={{ next }}
+          className="text-accent text-sm hover:underline"
+        >
+          Back to sign in
+        </Link>
+      </AuthLayout>
+    );
+  }
+
   if (sentTo) {
     return (
       <AuthLayout

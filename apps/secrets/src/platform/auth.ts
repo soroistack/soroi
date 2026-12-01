@@ -1,4 +1,4 @@
-import { consoleEmail, createAuth, password, pg } from "@soroi/auth";
+import { createAuth, password, pg } from "@soroi/auth";
 import { tanstackStart } from "@soroi/auth/tanstack";
 import { suiteOrigins } from "@soroi/suite/urls";
 import { accountUrl } from "~/platform/account-links";
@@ -17,7 +17,8 @@ export const auth = createAuth({
   framework: tanstackStart(),
   appName: "Soroi Secrets",
   methods: [password({ verifyEmail: true })],
-  email: { from: "Soroi <no-reply@soroi.dev>", send: consoleEmail() },
+  // Account sends the auth e-mails.
+  email: false,
   cookie: { name: "soroi", domain: env.SOROI_DOMAIN },
   trustedOrigins: suiteOrigins(env.SOROI_DOMAIN),
   pages: {

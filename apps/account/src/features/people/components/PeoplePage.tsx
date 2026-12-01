@@ -36,11 +36,17 @@ export function PeoplePage() {
       {data.isAdmin ? (
         <Section
           title="Invite someone"
-          description="They get an e-mail with a link. Admins can invite and remove people."
+          description={
+            session.emailEnabled
+              ? "They get an e-mail with a link. Admins can invite and remove people."
+              : "Invites are not open yet, because e-mail is not set up here."
+          }
         >
-          <div className="px-4 py-4 sm:px-5">
-            <InviteForm />
-          </div>
+          {session.emailEnabled ? (
+            <div className="px-4 py-4 sm:px-5">
+              <InviteForm />
+            </div>
+          ) : null}
         </Section>
       ) : null}
       <Section

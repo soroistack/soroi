@@ -26,7 +26,17 @@ export function LoginPage() {
     >
       {verified ? (
         <p className="rounded-control bg-add-bg text-add px-3 py-2.5 text-sm">
-          E-mail confirmed. Sign in to continue.
+          {verified === "reset" ? (
+            <>
+              E-mail confirmed. Choose a password with{" "}
+              <Link to="/forgot-password" className="underline">
+                a new link
+              </Link>
+              , because you opened this one in another browser.
+            </>
+          ) : (
+            "E-mail confirmed. Sign in to continue."
+          )}
         </p>
       ) : null}
       {options.google ? (
@@ -79,16 +89,30 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
-      <p className="text-fg-muted text-sm">
-        No account yet?{" "}
-        <Link
-          to="/signup"
-          search={{ next }}
-          className="text-accent hover:underline"
-        >
-          Sign up
-        </Link>
-      </p>
+      {options.email ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-fg-muted text-sm">
+            No account yet?{" "}
+            <Link
+              to="/signup"
+              search={{ next }}
+              className="text-accent hover:underline"
+            >
+              Sign up
+            </Link>
+          </p>
+          <Link
+            to="/forgot-password"
+            className="text-accent self-start text-sm hover:underline"
+          >
+            Forgot your password?
+          </Link>
+        </div>
+      ) : (
+        <p className="text-fg-muted text-sm">
+          Sign-up and password reset are not open yet.
+        </p>
+      )}
     </AuthLayout>
   );
 }
