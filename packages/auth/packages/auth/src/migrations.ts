@@ -121,6 +121,13 @@ const migrations: Migration[] = [
     ],
   },
   { id: 3, statements: oauthServerTables },
+  {
+    // Apps that share the users table can tell who has a password without access to the hashes.
+    id: 4,
+    statements: (s) => [
+      `alter table ${s}.users add column has_password boolean not null generated always as (password_hash is not null) stored`,
+    ],
+  },
 ];
 
 export const latestMigration = migrations.at(-1)!.id;

@@ -19,6 +19,9 @@ export type SuiteApp = {
   devPort: number;
 };
 
+// The apps that run on soroi.dev. Local dev shows every app.
+export const liveApps: ReadonlySet<SuiteAppId> = new Set(["notes", "issues"]);
+
 export const suiteApps: SuiteApp[] = [
   { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005 },
   { id: "deploy", name: "Deploy", job: "Servers and deploys", subdomain: "deploy", devPort: 3010 },

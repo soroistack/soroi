@@ -10,7 +10,7 @@ const CHALLENGE_SECONDS = 600;
 
 export const userColumns = (a: string) =>
   `${a}.id::text as u_id, ${a}.email as u_email, ${a}.email_verified_at is not null as u_verified,
-   ${a}.name as u_name, ${a}.image as u_image, ${a}.password_hash is not null as u_has_password,
+   ${a}.name as u_name, ${a}.image as u_image, ${a}.has_password as u_has_password,
    ${a}.created_at as u_created_at`;
 
 export const toUser = (row: Row): User => ({

@@ -188,7 +188,7 @@ test("migrations run once and are safe to run in parallel", async () => {
   try {
     const make = () => createAuth({ url: "https://a.test", secret: "x".repeat(32), db: bunSql(sql), schema, methods: [password()], migrate: "manual" });
     const results = await Promise.all([make().migrate(), make().migrate(), make().migrate()]);
-    expect(results.flat()).toEqual([1, 2, 3]);
+    expect(results.flat()).toEqual([1, 2, 3, 4]);
     expect(await make().migrate()).toEqual([]);
     const checks = await make().doctor();
     expect(checks.find((c) => c.message.startsWith("database"))?.level).toBe("ok");

@@ -3,7 +3,7 @@ import { suiteApp } from "./apps";
 
 export const SITE_DEV_PORT = 3080;
 
-function isLocal(domain: string) {
+export function isLocal(domain: string) {
   return domain === "localhost" || domain.endsWith(".localhost");
 }
 
