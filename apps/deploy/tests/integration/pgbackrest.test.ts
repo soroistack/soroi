@@ -60,6 +60,8 @@ function containerContext(
 ): AgentContext {
   let counter = 0;
   const files: AgentContext["files"] = {
+    realPath: (path) => Promise.resolve(path),
+    symlinks: () => Promise.resolve([]),
     read: async (path) => {
       const result = await container.exec(["cat", path]);
       return result.exitCode === 0 ? result.stdout : null;

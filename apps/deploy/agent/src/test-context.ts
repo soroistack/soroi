@@ -41,6 +41,8 @@ export function createTestContext(
         files.delete(path);
         return Promise.resolve();
       },
+      realPath: (path) => Promise.resolve(path),
+      symlinks: () => Promise.resolve([]),
     },
     config: {
       baseUrl: "https://dokkr.test",

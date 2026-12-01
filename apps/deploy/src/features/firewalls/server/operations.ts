@@ -298,6 +298,8 @@ export function createFirewallOperations(
           EGRESS_GUARD_NOTE,
         ],
         destructive: false,
+        sensitive:
+          "Changing the firewalls of a server needs approval in Dokkr.",
         paid: false,
         cost: FREE,
         subject: subject(firewall),

@@ -80,6 +80,25 @@ export async function cloneAtCommit(
     10 * 60_000,
   );
   await git(["-C", input.dir, "checkout", "--quiet", "--detach", "FETCH_HEAD"]);
+  await assertNoEscapingSymlinks(ctx, input.dir);
   // The build context needs no history, and a Dockerfile COPY . . must not copy .git.
   await ctx.files.remove(`${input.dir}/.git`);
+}
+
+// The build reads the checkout as root. A symlink that leads out of it would put host files,
+// e.g. other apps' data or the agent token, into the image. Broken links are harmless.
+export async function assertNoEscapingSymlinks(
+  ctx: Pick<HostContext, "files">,
+  dir: string,
+) {
+  const root = await ctx.files.realPath(dir);
+  if (root === null) throw new Error("The checkout is missing.");
+  for (const link of await ctx.files.symlinks(dir)) {
+    const target = await ctx.files.realPath(link);
+    if (target !== null && target !== root && !target.startsWith(`${root}/`)) {
+      throw new Error(
+        `The symlink "${link.slice(dir.length + 1, dir.length + 121)}" leaves the repository.`,
+      );
+    }
+  }
 }

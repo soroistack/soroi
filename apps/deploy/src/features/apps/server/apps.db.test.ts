@@ -671,6 +671,92 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(newest).toMatchObject({ trigger: "rollback", rollbackOfNumber: 1 });
   });
 
+  it("asks a person when an agent changes what an app runs", async () => {
+    const { db, operations } = t.get();
+    const { member, server, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const statusOf = async (
+      operation: string,
+      input: Record<string, unknown>,
+    ) => {
+      const planned = await operations.planOperation(
+        db,
+        {
+          workspace: member.workspace,
+          actor: {
+            type: "mcp",
+            userId: member.user.id,
+            tokenId: randomUUID(),
+            scope: "write",
+            spendCapCents: 0,
+          },
+          operation,
+          input: { appId, ...input },
+        },
+        mods().deps,
+      );
+      if (!planned.ok) throw new Error(planned.message);
+      return planned.plan.status;
+    };
+    const update = (input: Record<string, unknown>) =>
+      statusOf("app.update_settings", input);
+    expect(await update({ memoryMb: 1024 })).toBe("approved");
+    expect(await update({ releaseCommand: "env" })).toBe("pending");
+    expect(await update({ branch: "other" })).toBe("pending");
+    expect(await update({ build: { rootDirectory: "x" } })).toBe("pending");
+    expect(await statusOf("app.deploy", { commitSha: SECOND })).toBe("pending");
+    expect(await statusOf("app.deploy", {})).toBe("approved");
+  });
+
+  it("sends registry credentials only to their own registry", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken } = await appServerMember();
+    const { App } = mods().schema;
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "img",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const token = generateToken("odp");
+    await db
+      .update(App)
+      .set({
+        deployTokenHash: hashToken(token),
+        registryHost: "ghcr.io",
+        registryUser: "acme",
+        encryptedRegistryPassword: box.encrypt("secret"),
+      })
+      .where(drizzle.eq(App.id, appId));
+    const sourceOf = async (image: string) => {
+      await mods().ciDeploy.handleCiDeploy(
+        db,
+        {
+          authorization: `Bearer ${token}`,
+          body: { image },
+          limit: () => true,
+        },
+        { box, now: new Date(), baseUrl: "https://dokkr.test" },
+      );
+      const envelope = (await claim(agentToken)).find(
+        (entry) => entry.command.type === "deployApp",
+      );
+      if (!envelope) throw new Error("No deploy command.");
+      await report(agentToken, envelope.id, false);
+      return (envelope.command as { source: Record<string, unknown> }).source;
+    };
+    expect(await sourceOf("evil.test/x:1")).not.toHaveProperty(
+      "registryPassword",
+    );
+    expect(await sourceOf("ghcr.io.evil.test/x:1")).not.toHaveProperty(
+      "registryPassword",
+    );
+    expect(await sourceOf("ghcr.io/acme/x:1")).toMatchObject({
+      registryPassword: "secret",
+    });
+  });
+
   it("checks the GitLab hook token per app and deploys only its branch", async () => {
     const { db, drizzle } = t.get();
     const { member, server } = await appServerMember();

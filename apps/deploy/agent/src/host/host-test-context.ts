@@ -77,6 +77,8 @@ export function createHostTestContext(
         }
         return Promise.resolve();
       },
+      realPath: (path) => Promise.resolve(path),
+      symlinks: () => Promise.resolve([]),
     },
     now: () => new Date(time),
     sleep: (ms) => {

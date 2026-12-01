@@ -922,6 +922,8 @@ describe("lanes and error reports", () => {
             read: () => Promise.resolve(null),
             write: () => Promise.resolve(),
             remove: () => Promise.resolve(),
+            realPath: (path) => Promise.resolve(path),
+            symlinks: () => Promise.resolve([]),
           },
           sleep: () => Promise.resolve(),
           log: () => undefined,

@@ -457,6 +457,7 @@ export async function getAppDetail(
     })),
     deployTokenSet: app.deployTokenHash !== null,
     registry: {
+      host: app.registryHost,
       user: app.registryUser,
       passwordSet: app.encryptedRegistryPassword !== null,
     },
