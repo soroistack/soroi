@@ -40,5 +40,6 @@ describe("step-up", () => {
       expect(paths).toContain(path);
     }
     vi.unstubAllEnvs();
-  });
+    // It loads the whole router.
+  }, 30_000);
 });

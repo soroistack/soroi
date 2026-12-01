@@ -1,6 +1,6 @@
 {
-  "id": "4538754e-2a7a-4e77-84e5-ee107d046049",
-  "prevId": "3c408ef5-edd4-428a-a4e2-e0600fbdd90a",
+  "id": "9ed09b4f-36cc-4ebf-814f-94101d79f524",
+  "prevId": "ef0ab7d6-ec17-4ff5-b44a-998db594c8ee",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1835,6 +1835,12 @@
         },
         "encrypted_registry_password": {
           "name": "encrypted_registry_password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "registry_host": {
+          "name": "registry_host",
           "type": "text",
           "primaryKey": false,
           "notNull": false

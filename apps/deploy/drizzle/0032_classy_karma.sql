@@ -1,1 +1,0 @@
-ALTER TABLE "oauth_authorization" DROP COLUMN "grant_id";
