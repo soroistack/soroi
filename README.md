@@ -21,7 +21,7 @@ Dev tools behind one login: one account, one set of workspaces, and ⌘K to swit
 
 | Folder | Package |
 | --- | --- |
-| `packages/auth` | `@kaaarel/auth`, login and sign-up for all apps |
+| `packages/auth` | `@soroi/auth`, login and sign-up for all apps |
 | `packages/suite` | `@soroi/suite`, the app list, URLs and logos |
 | `packages/ui` | `@soroi/ui`, the shared theme, primitives and app header |
 
