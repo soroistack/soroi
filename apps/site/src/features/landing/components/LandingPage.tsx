@@ -1,6 +1,7 @@
 import { AccountSection } from "~/features/landing/components/AccountSection";
 import { AppsSection } from "~/features/landing/components/AppsSection";
 import { Hero } from "~/features/landing/components/Hero";
+import { MoreSection } from "~/features/landing/components/MoreSection";
 import { PlansSection } from "~/features/landing/components/PlansSection";
 import { SiteFooter } from "~/features/landing/components/SiteFooter";
 import { SiteHeader } from "~/features/landing/components/SiteHeader";
@@ -13,6 +14,7 @@ export function LandingPage() {
         <Hero />
         <AppsSection />
         <AccountSection />
+        <MoreSection />
         <PlansSection />
         <SiteFooter />
       </main>

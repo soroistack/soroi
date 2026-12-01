@@ -19,6 +19,9 @@ export function SiteHeader() {
           <a href="#account" className="hover:text-fg">
             One account
           </a>
+          <a href="#open-source" className="hover:text-fg">
+            Open source
+          </a>
           <a href="#plans" className="hover:text-fg">
             Plans
           </a>
