@@ -60,7 +60,11 @@ const PARTS = [
   },
   { name: "twoFactor", code: true, body: "TOTP codes from any authenticator app, and recovery codes." },
   { name: "workspaces", code: true, body: "Members, roles and invites by e-mail." },
-  { name: "tokens", code: true, body: "API tokens for scripts, CLIs and MCP clients." },
+  { name: "tokens", code: true, body: "API tokens for scripts and CLIs." },
+  {
+    name: "MCP sign-in",
+    body: "An OAuth server, so Claude Code, Cursor and other MCP clients connect through the browser.",
+  },
   {
     name: "Runs on",
     body: "Bun 1.2+ or Node 24.7+, and PostgreSQL 13+. Adapters for TanStack Start and Next.js. Other frameworks use the web Request.",

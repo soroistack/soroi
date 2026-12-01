@@ -20,7 +20,8 @@ description: What @soroi/auth is, and what it does not do.
 | Core | Cookie sessions, Google, GitHub, e-mail and password, e-mail verification, password reset, access rules, rate limits, account settings |
 | `twoFactor` | TOTP codes (any authenticator app) and recovery codes |
 | `workspaces` | Workspaces, members, roles, invites by e-mail |
-| `tokens` | API tokens for scripts, CLIs and MCP clients |
+| `tokens` | API tokens for scripts and CLIs |
+| `createOAuthServer` | [MCP sign-in](/docs/mcp-sign-in): MCP clients like Claude Code connect through the browser |
 
 ## How it works
 

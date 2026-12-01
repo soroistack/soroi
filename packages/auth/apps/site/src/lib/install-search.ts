@@ -14,7 +14,7 @@ export type InstallSearch = { fw?: string; db?: string; m?: string; acc?: string
 type Flags<K extends string> = Record<K, boolean>;
 
 const methodKeys = { password: "password", google: "google", github: "github" } as const;
-const moduleKeys = { twoFactor: "two-factor", workspaces: "workspaces", tokens: "tokens" } as const;
+const moduleKeys = { twoFactor: "two-factor", workspaces: "workspaces", tokens: "tokens", mcp: "mcp" } as const;
 const extraKeys = { settings: "settings", devLogin: "dev-login", tests: "tests" } as const;
 
 const SEARCH_KEYS = ["fw", "db", "m", "acc", "mod", "x"] as const;

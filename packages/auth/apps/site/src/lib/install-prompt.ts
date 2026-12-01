@@ -9,7 +9,7 @@ export type InstallOptions = {
   driver: Driver;
   methods: { password: boolean; google: boolean; github: boolean };
   access: AccessMode;
-  modules: { twoFactor: boolean; workspaces: boolean; tokens: boolean };
+  modules: { twoFactor: boolean; workspaces: boolean; tokens: boolean; mcp: boolean };
   extras: { settings: boolean; devLogin: boolean; tests: boolean };
 };
 
@@ -18,7 +18,7 @@ export const defaultInstallOptions: InstallOptions = {
   driver: "bun",
   methods: { password: true, google: true, github: false },
   access: "open",
-  modules: { twoFactor: false, workspaces: false, tokens: false },
+  modules: { twoFactor: false, workspaces: false, tokens: false, mcp: false },
   extras: { settings: true, devLogin: false, tests: false },
 };
 
@@ -127,6 +127,9 @@ export function buildInstallPrompt(options: InstallOptions): string {
     methods.password ? "forgot password (`auth.password.requestReset`)" : null,
     methods.password ? "new password at `pages.resetPassword` (`auth.password.reset` with `?token=`)" : null,
     modules.twoFactor ? "two-factor code page at `pages.twoFactor` (`auth.twoFactor.verify`)" : null,
+    modules.mcp
+      ? "MCP consent page at `consentPage` (`oauth.pending`, then `oauth.approve` or `oauth.deny`): show `redirect.label`, say when `justRegistered`, warn when `redirect.kind` is `web`"
+      : null,
     modules.workspaces ? "invite page at `pages.acceptInvite` (`auth.workspaces.inviteInfo`, then `acceptInvite` after sign-in)" : null,
   ].filter(Boolean);
 
@@ -136,6 +139,7 @@ export function buildInstallPrompt(options: InstallOptions): string {
     extras.settings && (methods.google || methods.github) ? "connected accounts (links to `/auth/<provider>?link=1&next=<settings path>`, `auth.account.unlink`)" : null,
     modules.twoFactor ? "two-factor setup: `setup()` → show the `uri` as a QR code and the `secret` as text → `enable({ code })` → show the recovery codes once; also `disable`" : null,
     modules.workspaces ? "workspace: create, members with roles, invite by e-mail, pending invites" : null,
+    modules.mcp ? "connected MCP clients, with a button that removes the app's grant and calls `oauth.revokeConnection({ clientId, userId })`" : null,
     modules.tokens ? "API tokens: create (show the token once), list, revoke" : null,
   ].filter(Boolean);
 
@@ -160,6 +164,13 @@ export function buildInstallPrompt(options: InstallOptions): string {
     ...(settings.length ? [`Add a settings page with: ${settings.join("; ")}.`] : []),
     ...(modules.tokens
       ? ["In API routes, read bearer tokens with `auth.withRequest(request).session()`. Answer 401 when it is null, and check `scopes` yourself."]
+      : []),
+    ...(modules.mcp
+      ? [
+          "Add MCP sign-in with `createOAuthServer` from `@soroi/auth`, as the MCP sign-in docs show: `url`, `resource` (the app's MCP endpoint), the same `db` as `createAuth`, `consentPage`, `viewer`, `signIn` and `isConnected`. `viewer` returns null for API token sessions.",
+          "Mount `oauth.handlers` on `/oauth/register`, `/oauth/authorize`, `/oauth/token`, `/oauth/revoke` and the two `/.well-known/oauth-*` URLs. Store the app's own grant (who connected which client, with what access) in the same transaction as `oauth.approve`.",
+          "On the MCP endpoint, read the bearer token with `oauth.verifyAccessToken(bearer)`. Answer 401 with a `WWW-Authenticate` header that names the protected-resource metadata when it is null.",
+        ]
       : []),
     ...(extras.tests ? ["Add tests that sign in with `signInAs(auth, email)` from `@soroi/auth/testing`. `await auth.settled()` before reading e-mails."] : []),
     `Add ${env.map((e) => `\`${e}\``).join(", ")} to the env example file.`,

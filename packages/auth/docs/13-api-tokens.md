@@ -1,9 +1,11 @@
 ---
 title: API tokens
-description: Bearer tokens for scripts, CLIs and MCP clients.
+description: Bearer tokens for scripts and CLIs.
 ---
 
 # API tokens
+
+A person creates a token and pastes it into a script or CLI. MCP clients connect through the browser instead: see [MCP sign-in](/docs/mcp-sign-in).
 
 ```ts
 createAuth({ /* … */ tokens: { prefix: "leads" } }); // tokens look like leads_…

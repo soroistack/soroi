@@ -3,7 +3,7 @@
 Framework-agnostic, server-only auth for TypeScript apps. No UI, no client SDK, no runtime dependencies.
 
 - Cookie sessions, Google, GitHub, e-mail and password, verification and reset e-mails
-- Optional modules: two-factor (TOTP), workspaces with roles and invites, API tokens
+- Optional modules: two-factor (TOTP), workspaces with roles and invites, API tokens, MCP sign-in (OAuth server)
 - Your app keeps its own pages. Functions return `{ ok, error }` with typed error codes.
 - Any framework with a web `Request`; adapters for TanStack Start and Next.js
 - Bun 1.2+ or Node 24.7+, PostgreSQL 13+

@@ -40,6 +40,7 @@ const modules: Choice<keyof InstallOptions["modules"]>[] = [
   { key: "twoFactor", label: "Two-factor", hint: "Authenticator codes." },
   { key: "workspaces", label: "Workspaces", hint: "Members, roles, invites." },
   { key: "tokens", label: "API tokens", hint: "For scripts and CLIs." },
+  { key: "mcp", label: "MCP sign-in", hint: "Claude Code, Cursor." },
 ];
 
 const extras: Choice<keyof InstallOptions["extras"]>[] = [
@@ -150,7 +151,7 @@ export function InstallBuilder({ options, onChange }: Props) {
           {checkboxes("methods", methods)}
         </Group>
         <Group legend="Who can sign up">{radios("access", accessModes)}</Group>
-        <Group legend="Modules">{checkboxes("modules", modules)}</Group>
+        <Group legend="Modules" four>{checkboxes("modules", modules)}</Group>
         <Group legend="Extras">{checkboxes("extras", extras)}</Group>
       </form>
 
