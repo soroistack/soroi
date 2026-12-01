@@ -8,8 +8,8 @@ import {
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { DEFAULT_REGISTRY_HOST } from "~/features/apps/apps";
+import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
 import { useTRPC } from "~/platform/trpc-client";
-import { Alert } from "~/ui/Alert";
 import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
@@ -66,19 +66,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
             app.deployTokenSet ? <Badge tone="ion">set</Badge> : undefined
           }
         >
-          {token ? (
-            <div className="flex flex-col gap-2">
-              <Alert tone="info">
-                Copy it now. Dokkr keeps only a hash and cannot show it again.
-              </Alert>
-              <div className="bg-canvas/60 border-line rounded-control flex items-center gap-2 border px-3 py-2">
-                <code className="text-fg min-w-0 flex-1 font-mono text-xs break-all">
-                  {token}
-                </code>
-                <CopyButton value={token} label="deploy token" />
-              </div>
-            </div>
-          ) : null}
+          {token ? <DeployTokenReveal token={token} /> : null}
           {app.deployTokenSet ? (
             <ConfirmDialog
               trigger={
@@ -211,7 +199,9 @@ export function CiTab({ app }: { app: AppDetailData }) {
                       {secret.description}
                     </li>
                   ))}
-                  <li>{snippet.registryNote}</li>
+                  {snippet.notes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
                 </ul>
               </div>
             ),
