@@ -1,7 +1,8 @@
 import type { IconName } from "lucide-react/dynamic";
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { DynamicIcon, iconNames } from "lucide-react/dynamic";
+import { LucideIcon } from "~/features/design/components/LucideIcon";
+import { useLucideIcons } from "~/features/design/lucide-icons";
 import { insertIcon } from "~/features/editor/insert-layers";
 import { useEditorStore } from "~/features/editor/use-editor";
 
@@ -36,11 +37,12 @@ const FIRST: IconName[] = [
 export function IconPicker({ onDone }: { onDone: () => void }) {
   const store = useEditorStore();
   const [query, setQuery] = useState("");
+  const icons = useLucideIcons();
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const names =
     words.length === 0
       ? FIRST
-      : iconNames
+      : Object.keys(icons ?? {})
           .filter((name) => words.every((word) => name.includes(word)))
           .slice(0, 96);
 
@@ -84,7 +86,7 @@ export function IconPicker({ onDone }: { onDone: () => void }) {
                   onDone();
                 }}
               >
-                <DynamicIcon name={name} className="size-4.5" />
+                <LucideIcon name={name} className="size-4.5" />
               </button>
             </li>
           ))}

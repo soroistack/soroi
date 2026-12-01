@@ -5,6 +5,8 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
+import { lucideIcons } from "./scripts/lucide-icons-plugin";
+
 export default defineConfig({
   resolve: {
     dedupe: [
@@ -22,5 +24,6 @@ export default defineConfig({
     tanstackStart(),
     viteReact(),
     tailwindcss(),
+    lucideIcons(),
   ],
 });
