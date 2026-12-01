@@ -4,6 +4,7 @@ import type {
   StoredAlert,
 } from "~/features/vulnerabilities/server/patches";
 import type {
+  RecentVulnerabilities,
   VulnerabilityAlert,
   VulnerabilityPage,
 } from "~/features/vulnerabilities/vulnerabilities";
@@ -13,6 +14,7 @@ import { and, desc, eq, gte, lt } from "drizzle-orm";
 import { feedSources } from "~/features/vulnerabilities/server/feed-sources";
 import {
   fixReleasedAt,
+  patchTone,
   toPatchView,
 } from "~/features/vulnerabilities/server/patch-view";
 import {
@@ -37,6 +39,9 @@ import { severityRank } from "~/features/vulnerabilities/vulnerabilities";
 const DAY_MS = 24 * 60 * 60_000;
 // The page and the first scan cover this many days.
 export const WINDOW_DAYS = 30;
+// Home shows the critical patches of this many days, at most this many of them.
+const RECENT_DAYS = 7;
+const RECENT_LIMIT = 3;
 // Visits less than this far apart are one visit, so a reload keeps the same patches marked new.
 const VISIT_GAP_MS = 30 * 60_000;
 // A release tag that does not exist yet is checked again after this long.
@@ -347,6 +352,33 @@ export async function listPatchCards(db: DbOrTx, now: Date) {
       fix: p.fix,
       distro: p.distro.map((d) => ({ name: d.watch, fix: d.fix })),
     }));
+}
+
+// For Home. Does not record a visit: only opening the vulnerabilities page marks patches as seen.
+export async function getRecentVulnerabilities(
+  db: DbOrTx,
+  now: Date,
+): Promise<RecentVulnerabilities> {
+  const since = now.getTime() - RECENT_DAYS * DAY_MS;
+  const patches = groupAlerts(await storedAlerts(db, now))
+    .filter(isCritical)
+    .filter((p) => Date.parse(p.date) >= since)
+    .sort(
+      (a, b) =>
+        Number(b.exploited || b.malware) - Number(a.exploited || a.malware) ||
+        b.date.localeCompare(a.date),
+    );
+  return {
+    patches: patches.slice(0, RECENT_LIMIT).map((p) => ({
+      id: p.lead.id,
+      watch: p.watch,
+      tone: patchTone(p),
+      title: p.lead.title,
+      fix: p.fix,
+      publishedAt: p.published,
+    })),
+    more: Math.max(0, patches.length - RECENT_LIMIT),
+  };
 }
 
 export async function getVulnerabilityPage(
