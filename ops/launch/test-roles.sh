@@ -8,6 +8,7 @@ src=$PWD
 work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
+gitdb=soroi_launch_git
 roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_analytics soroi_errors soroi_git soroi_owner_test"
 pids=()
 cleanup() {
@@ -15,6 +16,7 @@ cleanup() {
   sleep 1
   dropdb --if-exists --force "$db"
   dropdb --if-exists --force "$own"
+  dropdb --if-exists --force "$gitdb"
   for role in $roles; do dropuser --if-exists "$role"; done
   rm -rf "$work"
 }
@@ -31,7 +33,7 @@ done
 echo "Building in $work"
 tar -C "$src" --exclude=.git --exclude=.claude --exclude=node_modules --exclude=.output --exclude=dist \
   --exclude=target --exclude='.env*' --exclude=.data --exclude=.pgdata --exclude=.nitro --exclude=.tanstack \
-  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,analytics,errors} | tar -C "$work" -xf -
+  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,analytics,errors,git} | tar -C "$work" -xf -
 export CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev
 (cd "$work/packages/auth" && bun install --frozen-lockfile >/dev/null && bun run --filter @soroi/auth build >/dev/null)
 for p in suite ui; do (cd "$work/packages/$p" && pnpm install --frozen-lockfile --prefer-offline >/dev/null); done
@@ -59,12 +61,22 @@ for app in account notes issues site translate design secrets analytics errors; 
     echo "built $app"
   )
 done
+# Git's image runs the web app as one Bun binary (inside gitd). It runs here without gitd.
+(
+  cd "$work/apps/git"
+  pnpm install --frozen-lockfile --prefer-offline --filter plaingit-web >/dev/null
+  pnpm --filter plaingit-web build >"$work/git.log" 2>&1 || { tail -20 "$work/git.log"; exit 1; }
+  mkdir -p "$work/run/git"
+  cp apps/web/dist/plaingit-web "$work/run/git/"
+  echo "built git"
+)
 # The images hold only .output and drizzle, so the sources must not be needed to run.
 rm -rf "$work/apps" "$work/packages"
 
 createuser soroi_owner_test
 createdb -O soroi_owner_test "$db"
 createdb -O soroi_owner_test "$own"
+createdb -O soroi_owner_test "$gitdb"
 psql -d "$db" -qc "revoke all on database $db from public"
 secret=launch-test-secret-that-is-at-least-32-chars
 start() { # app port role url-variable [more env]
@@ -75,9 +87,12 @@ start() { # app port role url-variable [more env]
       node .output/server/index.mjs >"$work/$1.run.log" 2>&1 &
     echo $! >"$work/$1.pid"
   )
+  up "$1" "$2" /api/health
+}
+up() { # app port health-path
   pids+=("$(cat "$work/$1.pid")")
   for _ in $(seq 1 30); do
-    curl -fs "http://127.0.0.1:$2/api/health" >/dev/null && return
+    curl -fs "http://127.0.0.1:$2$3" >/dev/null && return
     sleep 0.5
   done
   echo "$1 did not start" >&2
@@ -113,6 +128,17 @@ start secrets 4186 soroi_secrets POSTGRES_URL VAULT_KEY="$(openssl rand -base64 
 start analytics 4114 soroi_analytics IDENTITY_DATABASE_URL GLANCE_URL=https://analytics.soroi.dev \
   DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own
 start errors 4160 soroi_errors IDENTITY_DATABASE_URL DATABASE_PATH="$work/run/errors/data/errors.db"
+# Dokkr sets PG* for Git's own database. The auth client must still use SOROI_AUTH_DATABASE_URL.
+(
+  cd "$work/run/git"
+  mkdir -p data
+  env NODE_ENV=production PORT=4105 HOST=127.0.0.1 PLAINGIT_DATA=data PLAINGIT_URL=https://git.soroi.dev \
+    PLAINGIT_DATABASE_URL="postgres://soroi_owner_test@localhost:5432/$gitdb" PGHOST=localhost PGPORT=5432 \
+    PGUSER=soroi_owner_test PGDATABASE="$gitdb" SOROI_AUTH_DATABASE_URL="postgres://soroi_git@localhost:5432/$db" \
+    SOROI_AUTH_SECRET=$secret SOROI_DOMAIN=soroi.dev ./plaingit-web >"$work/git.run.log" 2>&1 &
+  echo $! >"$work/git.pid"
+)
+up git 4105 /health
 
 # A signed-in person with one workspace. The cookie holds the token, the table its SHA-256.
 token=launch-test-token-0123456789012345678901234567
@@ -128,7 +154,7 @@ SQL
 for name in __Secure-soroi soroi __Secure-soroi_session soroi_session; do jar="${jar:-}$name=$token; "; done
 check "account home signed in" 200 "$(code http://127.0.0.1:4175/ "$jar")"
 check "account people page" 200 "$(code http://127.0.0.1:4175/people "$jar")"
-for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 analytics:4114 errors:4160; do
+for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed out shows its landing page" 200 "$(curl -s -o "$work/$name.landing.html" -w '%{http_code}' "http://127.0.0.1:${app##*:}/")"
   check "$name landing is canonical" yes "$(grep -q "rel=\"canonical\" href=\"https://$name.soroi.dev/\"" "$work/$name.landing.html" && echo yes || echo no)"
@@ -138,7 +164,7 @@ check "notes signed in" 200 "$(curl -sL -o "$work/notes.html" -w '%{http_code}' 
 check "issues signed in" 200 "$(curl -sL -o "$work/issues.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4117/)"
 check "notes shows the workspace" yes "$(grep -q Acme "$work/notes.html" && echo yes || echo no)"
 check "issues shows the workspace" yes "$(grep -q Acme "$work/issues.html" && echo yes || echo no)"
-for app in translate:4155 design:4195 secrets:4186 analytics:4114 errors:4160; do
+for app in translate:4155 design:4195 secrets:4186 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed in" 200 "$(curl -sL -o "$work/$name.html" -w '%{http_code}' -H "cookie: $jar" "http://127.0.0.1:${app##*:}/")"
   check "$name shows the workspace" yes "$(grep -q Acme "$work/$name.html" && echo yes || echo no)"
