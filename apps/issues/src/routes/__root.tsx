@@ -59,12 +59,12 @@ export const Route = createRootRouteWithContext<{
       },
     ],
   }),
-  errorComponent: ({ error }) => (
+  // A failed shell load replaces the whole page, so the error page brings its own document.
+  errorComponent: (props) => (
     <RootDocument>
-      <ErrorPage
-        status={500}
-        message={error instanceof Error ? error.message : "Something broke"}
-      />
+      <main className="flex min-h-dvh flex-col">
+        <ErrorPage {...props} />
+      </main>
     </RootDocument>
   ),
   component: RootComponent,

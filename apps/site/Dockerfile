@@ -5,7 +5,9 @@ ENV CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /repo
 COPY packages/suite packages/suite
+COPY packages/ui packages/ui
 RUN cd packages/suite && pnpm install --frozen-lockfile
+RUN cd packages/ui && pnpm install --frozen-lockfile
 WORKDIR /repo/apps/site
 COPY apps/site/package.json apps/site/pnpm-lock.yaml apps/site/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile

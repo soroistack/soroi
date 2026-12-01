@@ -1,7 +1,6 @@
 import type { SuiteWorkspace } from "@soroi/suite";
-import { WorkspaceSwitcher } from "@soroi/ui";
+import { StatusPage, WorkspaceSwitcher } from "@soroi/ui";
 import { openWorkspace } from "~/features/accounts/session-guards";
-import { ShellMessage } from "~/features/shell/components/ShellMessage";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function NotEnabledPage({
@@ -16,10 +15,10 @@ export function NotEnabledPage({
   email: string;
 }) {
   return (
-    <ShellMessage
-      code="403 · no launch pad"
+    <StatusPage
+      code="403"
       title="Deploy is not enabled for this workspace"
-      tone="flare"
+      tone="danger"
       actions={
         <div className="border-line rounded-control [&_[role=menu]]:bg-surface-solid border">
           <WorkspaceSwitcher
@@ -37,6 +36,6 @@ export function NotEnabledPage({
         Deploy, or ask its owner to enable Deploy for it.
       </p>
       <p className="text-fg-subtle text-sm">Signed in as {email}.</p>
-    </ShellMessage>
+    </StatusPage>
   );
 }
