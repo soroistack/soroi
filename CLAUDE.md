@@ -23,6 +23,6 @@ Ask the owner before any deploy or publish.
 
 Soroi apps never call a model with an API key. No `@anthropic-ai/sdk` or other model SDK, no `ANTHROPIC_API_KEY`.
 
-- AI work comes from the user's own agent over the app's MCP tools.
-- An AI button in the app records a request. The agent reads open requests over MCP and answers with the app's write tools.
+- AI work comes from the user's own agent over the app's MCP tools. The user asks in Claude Code (or another client); the agent changes things in the app.
+- Apps have no AI buttons. Where AI helps, show a prompt the user can copy into their agent.
 - MCP clients connect with OAuth: the user adds only the URL and signs in with Soroi in the browser. No API tokens to copy. The target is one Soroi MCP at `account.soroi.dev/mcp` for every app (TSC-328), built on the OAuth server in `@soroi/auth`.

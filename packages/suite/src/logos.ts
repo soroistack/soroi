@@ -6,7 +6,7 @@ import design from "./logos/design.svg?url";
 import errors from "./logos/errors.svg?url";
 import git from "./logos/git.svg?url";
 import issues from "./logos/issues.svg?url";
-import marketing from "./logos/marketing.svg?url";
+import posts from "./logos/posts.svg?url";
 import notes from "./logos/notes.svg?url";
 import secrets from "./logos/secrets.svg?url";
 import soroi from "./logos/soroi.svg?url";
@@ -20,7 +20,7 @@ export const appLogos: Record<SuiteAppId, string> = {
   errors,
   git,
   issues,
-  marketing,
+  posts,
   notes,
   secrets,
   translate,

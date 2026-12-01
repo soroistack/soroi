@@ -1,0 +1,48 @@
+import { AppHeader, NavLink, NavTab } from "@soroi/ui";
+import { Outlet, useRouteContext } from "@tanstack/react-router";
+import { openWorkspace, signOut } from "~/features/session/functions";
+import { CommandPalette } from "~/features/shell/components/CommandPalette";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
+
+export function AppShell() {
+  const { session } = useRouteContext({ from: "/_app" });
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <AppHeader
+        app="posts"
+        domain={SOROI_DOMAIN}
+        sticky
+        workspaces={{
+          workspaces: session.workspaces,
+          currentId: session.workspace?.id ?? null,
+          onSwitch: openWorkspace,
+          reloadTo: "/",
+        }}
+        nav={
+          <>
+            <NavLink to="/" exact>
+              Posts
+            </NavLink>
+            <NavLink to="/languages">Design languages</NavLink>
+            <NavLink to="/connect">Connect AI</NavLink>
+          </>
+        }
+        mobileNav={
+          <>
+            <NavTab to="/" exact>
+              Posts
+            </NavTab>
+            <NavTab to="/languages">Design languages</NavTab>
+            <NavTab to="/connect">Connect AI</NavTab>
+          </>
+        }
+        actions={<CommandPalette />}
+        user={session.user}
+        onSignOut={signOut}
+      />
+      <main className="flex min-w-0 flex-1 flex-col">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
