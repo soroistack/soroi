@@ -329,30 +329,6 @@
   will-change: transform;
 }
 
-/* Home stack map. Each ring of moons turns as one group around its planet. A label inside a
-   ring turns back at the same speed, so it stays upright. Hover or focus on a system holds it
-   still, so its moons are easy to hit. */
-@utility stack-ring {
-  animation: ring-spin var(--spin, 60s) linear infinite;
-  transform-box: view-box;
-
-  [data-stack-system]:hover &,
-  [data-stack-system]:focus-within & {
-    animation-play-state: paused;
-  }
-}
-
-@utility ring-upright {
-  animation: ring-spin var(--spin, 60s) linear infinite reverse;
-  transform-box: view-box;
-  transform-origin: 0 0;
-
-  [data-stack-system]:hover &,
-  [data-stack-system]:focus-within & {
-    animation-play-state: paused;
-  }
-}
-
 /* Children of a Reveal fade and rise in turn as the block scrolls into view. The scroll
    drives the animation, so no script runs and the server render is the final layout.
    Browsers without scroll-driven animations, and reduced motion, show everything at once. */
@@ -411,13 +387,6 @@
 @keyframes star-twinkle {
   50% {
     opacity: 0.35;
-  }
-}
-
-/* The stack map's detail card rises as a bottom sheet on small screens. */
-@keyframes sheet-up {
-  from {
-    transform: translateY(100%);
   }
 }
 

@@ -37,7 +37,7 @@ set up with (`/etc/dokkr/agent.json`), so keep `dokkr.kaarel.dev` in that file a
 
 | Kept                                                                              | Cut                                                                 |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Home (stack map, recent deploys), Apps, Servers, Databases, Domains               | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
+| Home (server cards, recent deploys), Apps, Servers, Databases, Domains            | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
 | SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Agents, Approvals | Sign-up, AI assistant, superadmin UI                                |
 | GitHub App deploys, env vars, release command, rollbacks, deploy logs             | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
 | Shared Postgres per app server, one database and `DATABASE_URL` per app           | Managed database servers, load balancers, certificates, volumes UI, |

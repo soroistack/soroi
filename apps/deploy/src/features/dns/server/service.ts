@@ -123,7 +123,7 @@ export async function listDnsZones(db: DbOrTx, workspaceId: string) {
   });
 }
 
-// The workspace's zones with the servers their A and AAAA records point at, for the stack map.
+// The workspace's zones with the servers their A and AAAA records point at, for the Home overview.
 export async function listZoneTargets(
   db: DbOrTx,
   workspaceId: string,

@@ -1875,7 +1875,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).toEqual({ disk: null, memory: null });
   });
 
-  it("shows the workspace's stack and newest deploys for the stack map", async () => {
+  it("shows the workspace's stack and newest deploys for Home", async () => {
     const { db } = t.get();
     const { member, server, agentToken, connection } = await appServerMember();
     await createWebApp(member, server.id, connection.id);
