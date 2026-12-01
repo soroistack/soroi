@@ -39,7 +39,14 @@ export function soroiAuth() {
 export interface Viewer {
   user: { id: string; email: string; name: string; emailVerified: boolean };
   // `workspaceId` is the active workspace that the suite's workspace switcher sets.
-  session: { id: string; method: string; workspaceId: string | null };
+  // `reauthAt` is the last sign-in or re-authentication, `providerEmail` what Google vouched for at sign-in.
+  session: {
+    id: string;
+    method: string;
+    workspaceId: string | null;
+    reauthAt: Date | null;
+    providerEmail: string | null;
+  };
 }
 
 // The person behind a browser request, or null. Only the cookie is passed on:
@@ -68,6 +75,8 @@ export async function viewerFromHeaders(
       id: current.session.id,
       method: current.session.method,
       workspaceId: current.session.workspaceId,
+      reauthAt: current.reauthAt ?? null,
+      providerEmail: current.session.providerEmail,
     },
   };
 }

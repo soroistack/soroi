@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-
 import { accountEmail } from "~/platform/email";
 import { parseServerEnv } from "~/platform/env-schema";
 

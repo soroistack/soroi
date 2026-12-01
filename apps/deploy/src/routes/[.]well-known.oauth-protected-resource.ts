@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { protectedResourceMetadata } from "~/features/mcp/server/oauth-endpoints";
+import { oauthEndpoint } from "~/features/mcp/server/oauth-endpoints";
 
 export const Route = createFileRoute("/.well-known/oauth-protected-resource")({
-  server: { handlers: { GET: () => protectedResourceMetadata() } },
+  server: {
+    handlers: {
+      GET: ({ request }) => oauthEndpoint("resourceMetadata", request),
+    },
+  },
 });

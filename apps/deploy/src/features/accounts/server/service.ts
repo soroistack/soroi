@@ -129,6 +129,24 @@ export async function includesPlatformOwner(userIds: string[]) {
   return rows.length > 0;
 }
 
+// True when the verified platform owner owns the workspace.
+export async function ownerOwnsWorkspace(workspaceId: string) {
+  const db = await identityDb();
+  const rows = await db
+    .select({ id: IdentityUser.id })
+    .from(IdentityMember)
+    .innerJoin(IdentityUser, eq(IdentityUser.id, IdentityMember.userId))
+    .where(
+      and(
+        eq(IdentityMember.workspaceId, workspaceId),
+        eq(IdentityMember.role, "owner"),
+        eq(IdentityUser.email, SUPERADMIN_EMAIL),
+        isNotNull(IdentityUser.emailVerifiedAt),
+      ),
+    );
+  return rows.length > 0;
+}
+
 const membershipColumns = {
   workspaceId: IdentityMember.workspaceId,
   workspaceName: IdentityWorkspace.name,

@@ -50,6 +50,7 @@ Option A is built in `apps/deploy`, uncommitted on branch `suite-first-pass`. Pr
 - Identity DB role for Deploy: select on `auth.users`, `auth.workspaces`, `auth.members`, `auth.sessions`, `auth.api_tokens`, and update on `auth.sessions` (session reads refresh last seen and the sliding expiry).
 - Deploy drops the Set-Cookie of a sliding-expiry refresh; Account renews the cookie when visited. Watch for early logouts.
 - Account needs a Google client for the superadmin's Google session; passwords do not move (better-auth hashes are not imported).
+- Account migrates the identity database first (auth migrations 2 and 3: `sessions.provider_email`, OAuth tables). Deploy reads `provider_email`, so it needs Account to have started once.
 - The OAuth consent page needs Deploy enabled for the active workspace, even when the agent is for another enabled workspace.
 
 ## Still open

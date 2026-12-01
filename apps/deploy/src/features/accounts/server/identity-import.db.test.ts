@@ -69,7 +69,7 @@ describe.skipIf(!databaseUrl)("Soroi identity import (database)", () => {
     const otherOld = `legacy-${tag}-other`;
     await tx.insert(legacyUser).values([
       { id: ownerOld, name: "Owner", email: ownerEmail, emailVerified: true },
-      { id: otherOld, name: "Other", email: otherEmail, emailVerified: false },
+      { id: otherOld, name: "Other", email: otherEmail, emailVerified: true },
     ]);
     // The other person already has a Soroi account.
     const existing = { id: randomUUID() };
@@ -77,6 +77,7 @@ describe.skipIf(!databaseUrl)("Soroi identity import (database)", () => {
       id: existing.id,
       email: otherEmail,
       name: "Other",
+      emailVerifiedAt: new Date(),
       createdAt: new Date(),
     });
 
@@ -94,6 +95,14 @@ describe.skipIf(!databaseUrl)("Soroi identity import (database)", () => {
       redirectUrls: "http://localhost:33418/callback",
       type: "public",
       userId: ownerOld,
+    });
+    const badClientId = `bad-${tag}`;
+    await tx.insert(oauthApplication).values({
+      id: randomUUID(),
+      name: "Claude Code",
+      clientId: badClientId,
+      redirectUrls: "https://ok.test/,javascript:alert(1)//",
+      type: "public",
     });
     const accessHash = hashToken(`access-${tag}`);
     await tx.insert(oauthAccessToken).values({
@@ -143,6 +152,7 @@ describe.skipIf(!databaseUrl)("Soroi identity import (database)", () => {
       existing,
       workspace,
       clientId,
+      badClientId,
       accessHash,
       grantId: grant.id,
       planId: plan.id,
@@ -179,6 +189,22 @@ describe.skipIf(!databaseUrl)("Soroi identity import (database)", () => {
           .from(OauthClient)
           .where(eq(OauthClient.clientId, seeded.clientId)),
       ).toEqual([]);
+    });
+  });
+
+  it("refuses to match an unverified Soroi account", async () => {
+    await inRollback(async (tx, itx) => {
+      const seeded = await seed(tx, itx);
+      await itx
+        .update(IdentityUser)
+        .set({ emailVerifiedAt: null })
+        .where(eq(IdentityUser.id, seeded.existing.id));
+      expect(
+        await importSoroiIdentity(tx, itx, {
+          ownerEmail: seeded.ownerEmail,
+          apply: true,
+        }),
+      ).toMatchObject({ ok: false, reason: "unverified_account" });
     });
   });
 
@@ -257,6 +283,24 @@ describe.skipIf(!databaseUrl)("Soroi identity import (database)", () => {
         .from(OauthToken)
         .where(eq(OauthToken.accessTokenHash, seeded.accessHash));
       expect(token?.userId).toBe(ownerNew?.to);
+
+      expect(
+        result.report.refusedClients.filter(
+          (row) => row.clientId === seeded.badClientId,
+        ),
+      ).toEqual([
+        {
+          clientId: seeded.badClientId,
+          name: "Claude Code",
+          problem: "uses a blocked scheme",
+        },
+      ]);
+      expect(
+        await tx
+          .select()
+          .from(OauthClient)
+          .where(eq(OauthClient.clientId, seeded.badClientId)),
+      ).toEqual([]);
 
       // Running it again finds everything in place.
       const again = await importSoroiIdentity(tx, itx, {

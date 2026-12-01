@@ -53,6 +53,8 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
           id: "session",
           method: "password",
           workspaceId: options.active ?? null,
+          reauthAt: new Date(),
+          providerEmail: null,
         },
       },
       connectionParams: options.connectionParams ?? null,

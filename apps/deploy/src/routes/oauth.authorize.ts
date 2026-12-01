@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { authorize } from "~/features/mcp/server/oauth-endpoints";
-import { db } from "~/platform/db";
+import { oauthEndpoint } from "~/features/mcp/server/oauth-endpoints";
 
 export const Route = createFileRoute("/oauth/authorize")({
-  server: { handlers: { GET: ({ request }) => authorize(request, db) } },
+  server: {
+    handlers: { GET: ({ request }) => oauthEndpoint("authorize", request) },
+  },
 });

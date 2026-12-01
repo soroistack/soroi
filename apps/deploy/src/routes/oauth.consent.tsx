@@ -56,6 +56,8 @@ function RouteComponent() {
       <ConsentForm
         consentCode={consentCode}
         clientName={request.clientName}
+        redirect={request.redirect}
+        justRegistered={request.justRegistered}
         current={request.current}
       />
     </AuthPanel>

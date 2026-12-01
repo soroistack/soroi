@@ -79,6 +79,8 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
             id: randomUUID(),
             method: session.method,
             workspaceId: null,
+            reauthAt: new Date(),
+            providerEmail: session.method === "google" ? session.email : null,
           },
         }
       : null;

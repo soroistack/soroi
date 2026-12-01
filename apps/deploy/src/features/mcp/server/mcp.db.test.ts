@@ -6,18 +6,15 @@ import type { Db } from "~/platform/db";
 import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod/v4";
 import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { coreTools } from "~/features/mcp/server/core-tools";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
 import {
-  checkAuthorizeRequest,
-  createAuthorization,
-  exchangeToken,
-  pkceChallengeOf,
-  registerClient as registerOAuthClient,
-} from "~/features/mcp/server/oauth";
+  oauthTestClient,
+  stubOAuthEnv,
+} from "~/features/mcp/server/oauth-test-client";
 import { McpGrant, OauthToken } from "~/features/mcp/server/schema";
 import {
   grantConsent,
@@ -36,6 +33,9 @@ import { Workspace } from "~/features/workspaces/server/schema";
 import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
+
+stubOAuthEnv((name, value) => vi.stubEnv(name, value));
+vi.stubEnv("POSTGRES_URL", databaseUrl ?? "postgres://localhost/unused");
 const BASE_URL = "https://dokkr.test";
 
 const subject = { type: "workspace", id: null, label: "test" } as const;
@@ -127,55 +127,24 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     return { userId: id, workspace };
   }
 
-  const REDIRECT = "http://localhost:33418/callback";
-  const VERIFIER = "v".repeat(43);
+  const agent = oauthTestClient(db);
+  const registerClient = agent.register;
 
-  // A dynamically registered client, like Claude Code creates on first connect.
-  async function registerClient(name = "Claude Code") {
-    const registered = await registerOAuthClient(db, {
-      client_name: name,
-      redirect_uris: [REDIRECT],
-    });
-    if (!registered.ok) throw new Error(registered.description);
-    return registered.client.client_id;
-  }
-
-  // The checked /oauth/authorize request of a signed-in person. Returns the consent code.
   async function startConsent(userId: string, clientId: string) {
-    const check = await checkAuthorizeRequest(
-      db,
-      new URLSearchParams({
-        response_type: "code",
-        client_id: clientId,
-        redirect_uri: REDIRECT,
-        code_challenge: pkceChallengeOf(VERIFIER),
-        code_challenge_method: "S256",
-        state: "state-1",
-      }),
-    );
-    if (!check.ok) throw new Error("Authorize request refused.");
-    return createAuthorization(db, check.request, userId);
+    const consentCode = await agent.startConsent(userId, clientId);
+    if (!consentCode) throw new Error("Authorize request refused.");
+    return consentCode;
   }
 
-  async function token(body: Record<string, string>) {
-    return exchangeToken(db, {
-      headers: new Headers(),
-      body: new URLSearchParams(body),
-    });
-  }
-
-  // Swaps the code in the consent redirect for tokens, as the agent does.
   async function redeem(clientId: string, redirectUri: string) {
-    const code = new URL(redirectUri).searchParams.get("code") ?? "";
-    const result = await token({
-      grant_type: "authorization_code",
-      client_id: clientId,
-      code,
-      redirect_uri: REDIRECT,
-      code_verifier: VERIFIER,
-    });
-    if (!result.ok) throw new Error(result.description);
-    return result.tokens;
+    const tokens = await agent.redeem(clientId, redirectUri);
+    if (!tokens.access_token || !tokens.refresh_token) {
+      throw new Error(tokens.error);
+    }
+    return {
+      access_token: tokens.access_token,
+      refresh_token: tokens.refresh_token,
+    };
   }
 
   async function connect(args: {

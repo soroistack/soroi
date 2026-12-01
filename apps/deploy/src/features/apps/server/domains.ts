@@ -2,6 +2,7 @@ import type { CloudResourceRow } from "~/features/cloud-resources/server/service
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray } from "drizzle-orm";
+import { ownerOwnsWorkspace } from "~/features/accounts/server/service";
 import { apexOf, recordNameIn } from "~/features/apps/dns-record";
 import { App, AppDomain } from "~/features/apps/server/schema";
 import {
@@ -9,6 +10,7 @@ import {
   listResources,
 } from "~/features/cloud-resources/server/service";
 export { apexOf, recordNameIn };
+import { isReservedDomain } from "~/features/dns/dns";
 import { readZoneRecordSets } from "~/features/dns/server/service";
 
 type ServerRow = CloudResourceRow<"server">;
@@ -79,7 +81,19 @@ export async function plannedRecords(
   }));
 }
 
-export async function assertDomainFree(db: DbOrTx, domain: string) {
+// The Soroi sign-in cookie reaches every subdomain of a reserved domain, so only the platform
+// owner's own workspaces may put an app there.
+export async function assertDomainFree(
+  db: DbOrTx,
+  domain: string,
+  workspaceId: string,
+) {
+  if (isReservedDomain(domain) && !(await ownerOwnsWorkspace(workspaceId))) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: `${domain} is reserved. Use your own domain.`,
+    });
+  }
   const [taken] = await db
     .select({ appId: AppDomain.appId })
     .from(AppDomain)

@@ -12,6 +12,12 @@ export function accountLoginUrl(href: string) {
   return accountUrl(`/login?next=${encodeURIComponent(back)}`);
 }
 
+// Where Soroi Account confirms it is still the same person, before a sensitive action.
+export function accountReauthUrl(href: string) {
+  const back = new URL(href, appUrl("deploy", SOROI_DOMAIN)).toString();
+  return accountUrl(`/reauth?next=${encodeURIComponent(back)}`);
+}
+
 // Accepts only same-site paths, so a crafted link cannot send a user to another site after sign-in.
 export function safeRedirectPath(value: string | undefined) {
   if (

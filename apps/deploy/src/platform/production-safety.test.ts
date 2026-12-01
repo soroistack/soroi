@@ -103,13 +103,13 @@ describe("production has no reachable fake", () => {
     expect(
       operatorAccessOf({
         user,
-        session: { method: "password" },
+        session: { method: "password", providerEmail: null },
       }),
     ).toEqual({ role: null, devBypass: false });
     expect(
       operatorAccessOf({
         user,
-        session: { method: "google" },
+        session: { method: "google", providerEmail: "kaareloun@gmail.com" },
       }),
     ).toEqual({ role: "operator", devBypass: false });
   });
@@ -121,7 +121,7 @@ describe("production has no reachable fake", () => {
     expect(
       superadminAccess({
         user: { email: "kaareloun@gmail.com", emailVerified: true },
-        session: { method: "password" },
+        session: { method: "password", providerEmail: null },
         appEnv: env.APP_ENV,
       }),
     ).toEqual({ ok: false });

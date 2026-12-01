@@ -5,7 +5,7 @@ import {
 } from "~/features/accounts/server/superadmin";
 
 const owner = { email: SUPERADMIN_EMAIL, emailVerified: true };
-const googleSession = { method: "google" };
+const googleSession = { method: "google", providerEmail: SUPERADMIN_EMAIL };
 const production = { appEnv: "production" };
 
 describe("superadminAccess", () => {
@@ -26,15 +26,28 @@ describe("superadminAccess", () => {
   });
 
   it.each([
-    ["a password session", { method: "password" }],
-    ["a GitHub session", { method: "github" }],
-    ["an e-mail link session", { method: "email_link" }],
-    ["an API token", { method: "token" }],
+    ["a password session", { method: "password", providerEmail: null }],
+    ["a GitHub session", { method: "github", providerEmail: null }],
+    ["an e-mail link session", { method: "email_link", providerEmail: null }],
+    ["an API token", { method: "token", providerEmail: null }],
   ])("refuses the owner in production with %s", (_, session) => {
     expect(superadminAccess({ user: owner, session, ...production })).toEqual({
       ok: false,
     });
   });
+
+  it.each(["thief@gmail.com", null])(
+    "refuses the owner's user with the Google account of %s",
+    (providerEmail) => {
+      expect(
+        superadminAccess({
+          user: owner,
+          session: { method: "google", providerEmail },
+          ...production,
+        }),
+      ).toEqual({ ok: false });
+    },
+  );
 
   it("refuses another Google user", () => {
     expect(
@@ -63,21 +76,21 @@ describe("superadminAccess", () => {
     expect(
       superadminAccess({
         user: owner,
-        session: { method: "password" },
+        session: { method: "password", providerEmail: null },
         appEnv: "development",
       }),
     ).toEqual({ ok: true, devBypass: true });
     expect(
       superadminAccess({
         user: owner,
-        session: { method: "token" },
+        session: { method: "token", providerEmail: null },
         appEnv: "development",
       }),
     ).toEqual({ ok: false });
     expect(
       superadminAccess({
         user: owner,
-        session: { method: "password" },
+        session: { method: "password", providerEmail: null },
         appEnv: "test",
       }),
     ).toEqual({ ok: false });

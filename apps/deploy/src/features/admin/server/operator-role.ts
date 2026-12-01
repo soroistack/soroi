@@ -12,7 +12,7 @@ export interface OperatorAccess {
 export function operatorAccessOf(
   session: {
     user: { email: string; emailVerified: boolean };
-    session: { method: string };
+    session: { method: string; providerEmail: string | null };
   } | null,
 ): OperatorAccess {
   const access = superadminAccess({

@@ -43,6 +43,11 @@ try {
       if (count > 0) console.log(`Remapped ${count} rows in ${column}`);
     }
     console.log(`OAuth clients copied: ${report.oauthClients}`);
+    for (const client of report.refusedClients) {
+      console.log(
+        `Refused OAuth client "${client.name ?? client.clientId}" ${client.clientId}: its redirect address ${client.problem}`,
+      );
+    }
     console.log(`OAuth tokens copied: ${report.oauthTokens}`);
   }
 } finally {

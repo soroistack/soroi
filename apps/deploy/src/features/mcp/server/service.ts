@@ -3,16 +3,11 @@ import type { DbOrTx } from "~/platform/db";
 import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
 import { actorFromGrant } from "~/features/mcp/server/grant-actor";
-import {
-  denyAuthorization,
-  findAccessToken,
-  findPendingAuthorization,
-  issueAuthorizationCode,
-  revokeClientTokens,
-} from "~/features/mcp/server/oauth";
+import { deployOAuth } from "~/features/mcp/server/oauth";
 import { McpGrant, OauthClient } from "~/features/mcp/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 import { resolveWorkspace } from "~/features/workspaces/server/service";
+import { authDb } from "~/platform/auth-db";
 
 export interface McpRefusal {
   ok: false;
@@ -32,9 +27,8 @@ const CONSENT_NOT_FOUND: McpRefusal = {
 export async function readConsentRequest(
   db: DbOrTx,
   args: { consentCode: string; userId: string },
-  now = new Date(),
 ) {
-  const pending = await findPendingAuthorization(db, args, now);
+  const pending = await (await deployOAuth(db)).pending(args);
   if (!pending) return CONSENT_NOT_FOUND;
   if (pending.expired) {
     return {
@@ -45,9 +39,10 @@ export async function readConsentRequest(
   }
   return {
     ok: true as const,
-    authorizationId: pending.authorization.id,
-    clientId: pending.authorization.clientId,
+    clientId: pending.clientId,
     clientName: pending.clientName ?? UNNAMED_CLIENT,
+    redirect: pending.redirect,
+    justRegistered: pending.justRegistered,
   };
 }
 
@@ -86,7 +81,7 @@ export async function grantConsent(
   },
   now = new Date(),
 ) {
-  const request = await readConsentRequest(db, args, now);
+  const request = await readConsentRequest(db, args);
   if (!request.ok) return request;
   const membership = await resolveWorkspace(db, args.userId, args.workspaceId);
   if (!membership) return CONSENT_NOT_FOUND;
@@ -120,11 +115,8 @@ export async function grantConsent(
       subject: { type: "agent", id: grant.id, label: request.clientName },
       details: { scope: args.scope, spendCapCents: args.spendCapCents },
     });
-    const redirectUri = await issueAuthorizationCode(
-      tx,
-      { authorizationId: request.authorizationId, grantId: grant.id },
-      now,
-    );
+    const redirectUri = await (await deployOAuth(db)).approve(args, authDb(tx));
+    if (!redirectUri) throw new Error("The consent was answered twice.");
     return { ok: true as const, grantId: grant.id, redirectUri };
   });
 }
@@ -134,7 +126,7 @@ export async function denyConsent(
   db: DbOrTx,
   args: { consentCode: string; userId: string },
 ) {
-  const redirectUri = await denyAuthorization(db, args);
+  const redirectUri = await (await deployOAuth(db)).deny(args);
   return redirectUri ? { ok: true as const, redirectUri } : CONSENT_NOT_FOUND;
 }
 
@@ -158,7 +150,7 @@ export async function authenticateMcpRequest(
   const token = bearerToken(headers);
   if (!token) return { ok: false, reason: "missing_token" } as McpAuthFailure;
 
-  const access = await findAccessToken(db, token, now);
+  const access = await (await deployOAuth(db)).verifyAccessToken(token);
   if (!access) return { ok: false, reason: "invalid_token" } as McpAuthFailure;
 
   const [grant] = await db
@@ -279,10 +271,12 @@ export async function revokeGrant(
         label: client?.name ?? UNNAMED_CLIENT,
       },
     });
-    await revokeClientTokens(tx, {
-      clientId: grant.oauthClientId,
-      userId: args.userId,
-    });
+    await (
+      await deployOAuth(db)
+    ).revokeConnection(
+      { clientId: grant.oauthClientId, userId: args.userId },
+      authDb(tx),
+    );
     return { ok: true as const };
   });
 }

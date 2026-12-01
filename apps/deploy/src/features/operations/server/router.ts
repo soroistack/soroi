@@ -1,6 +1,7 @@
 import type { Actor } from "~/features/operations/operations";
 import { tracked } from "@trpc/server";
 import { z } from "zod/v4";
+import { assertRecentSignIn } from "~/features/accounts/server/step-up";
 import {
   planIdInput,
   planOperationInput,
@@ -111,6 +112,11 @@ export const operationsRouter = createTRPCRouter({
   execute: workspaceProcedure
     .input(planIdInput)
     .mutation(async ({ ctx, input }) => {
+      const found = await getPlan(ctx.db, {
+        planId: input.planId,
+        workspaceId: ctx.workspace.id,
+      });
+      if (found?.destructive) assertRecentSignIn(ctx.session.session);
       const result = unwrapRefusal(
         await executePlan(ctx.db, {
           planId: input.planId,

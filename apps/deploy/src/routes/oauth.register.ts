@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { preflight, register } from "~/features/mcp/server/oauth-endpoints";
-import { db } from "~/platform/db";
+import { oauthEndpoint } from "~/features/mcp/server/oauth-endpoints";
 
 export const Route = createFileRoute("/oauth/register")({
   server: {
     handlers: {
-      POST: ({ request }) => register(request, db),
-      OPTIONS: () => preflight(),
+      POST: ({ request }) => oauthEndpoint("register", request),
+      OPTIONS: ({ request }) => oauthEndpoint("preflight", request),
     },
   },
 });

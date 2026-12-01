@@ -40,6 +40,8 @@ export const mcpRouter = createTRPCRouter({
       return {
         ok: true as const,
         clientName: request.clientName,
+        redirect: request.redirect,
+        justRegistered: request.justRegistered,
         current: await findActiveGrant(ctx.db, {
           userId: ctx.user.id,
           clientId: request.clientId,

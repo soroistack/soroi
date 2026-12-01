@@ -69,6 +69,7 @@ import {
   getResource,
 } from "~/features/cloud-resources/server/service";
 import { enqueueSealedCommand } from "~/features/databases/server/agent-commands";
+import { isReservedDomain } from "~/features/dns/dns";
 import {
   findOverlappingZone,
   readZoneRecordSets,
@@ -625,7 +626,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       app.serverResourceId,
     );
     if (!server) throw refuse(`The server of app "${app.name}" is gone.`);
-    await assertDomainFree(ctx.db, input.domain);
+    await assertDomainFree(ctx.db, input.domain, ctx.workspace.id);
     const { ipv4, ipv6 } = addressesOf(server);
     if (!ipv4 && !ipv6) {
       throw refuse(
@@ -711,8 +712,14 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                 `Point ${input.domain} at ${ips} at your DNS host. Dokkr checks it and shows when it works.`,
               ]),
           `Serve app "${found.app.name}" on https://${input.domain} with an automatic certificate`,
+          ...(isReservedDomain(input.domain)
+            ? [
+                `The app can read the Soroi sign-in cookie of everyone who opens ${input.domain}`,
+              ]
+            : []),
         ],
-        destructive: false,
+        // A person confirms it, so an agent cannot put an app where it sees sign-in cookies.
+        destructive: isReservedDomain(input.domain),
         paid: false,
         cost: FREE,
         subject: subjectOf(found.app),

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { DbOrTx } from "~/platform/db";
+import { redirectUriProblem } from "@soroi/auth";
 import { and, eq, sql } from "drizzle-orm";
 import {
   IdentityMember,
@@ -52,16 +53,25 @@ export interface ImportReport {
   workspaces: { id: string; name: string; created: boolean }[];
   rowsRemapped: Record<string, number>;
   oauthClients: number;
+  // Clients with a redirect address that could run a script. They are not copied.
+  refusedClients: { clientId: string; name: string | null; problem: string }[];
   oauthTokens: number;
   applied: boolean;
 }
 
 export type ImportResult =
   | { ok: true; report: ImportReport }
-  | { ok: false; reason: "no_people" | "owner_unknown"; message: string };
+  | {
+      ok: false;
+      reason: "no_people" | "owner_unknown" | "unverified_account";
+      message: string;
+    };
 
 // Thrown inside both transactions on a dry run, so neither database keeps a change.
 const DRY_RUN = Symbol("dry run");
+
+// Thrown with the message for the person who runs the import.
+const UNVERIFIED = "unverified_account";
 
 type IdentityDb =
   | NodePgDatabase
@@ -119,6 +129,13 @@ export async function importSoroiIdentity(
       });
     });
   } catch (error) {
+    if (error instanceof Error && error.name === UNVERIFIED) {
+      return {
+        ok: false,
+        reason: UNVERIFIED,
+        message: error.message,
+      };
+    }
     if (error !== DRY_RUN) throw error;
   }
   if (!holder.report) throw new Error("The import made no report.");
@@ -146,9 +163,21 @@ async function importInTransactions(
   for (const person of input.legacy) {
     const email = person.email.toLowerCase();
     const [existing] = await itx
-      .select({ id: IdentityUser.id })
+      .select({
+        id: IdentityUser.id,
+        emailVerifiedAt: IdentityUser.emailVerifiedAt,
+      })
       .from(IdentityUser)
       .where(eq(IdentityUser.email, email));
+    // Anyone could have signed up with this e-mail, so an unverified side proves nothing.
+    if (existing && !(existing.emailVerifiedAt && person.emailVerified)) {
+      throw Object.assign(
+        new Error(
+          `${email} exists in Soroi and in Dokkr, but not verified in both. Verify it (sign in with Google) or delete the Soroi user first.`,
+        ),
+        { name: UNVERIFIED },
+      );
+    }
     const to = existing?.id ?? randomUUID();
     if (!existing) {
       await itx.insert(IdentityUser).values({
@@ -222,9 +251,23 @@ async function importInTransactions(
   // Agents keep working: their clients and still-refreshable tokens (sha256 hashes) move over.
   const clients = await tx.select().from(oauthApplication);
   let oauthClients = 0;
+  const refusedClients: ImportReport["refusedClients"] = [];
   const movedClients = new Set<string>();
   for (const client of clients) {
     if (!client.clientId || client.disabled) continue;
+    const redirectUris = (client.redirectUrls ?? "")
+      .split(",")
+      .map((uri) => uri.trim())
+      .filter(Boolean);
+    const problem = redirectUris.map(redirectUriProblem).find(Boolean);
+    if (problem || redirectUris.length === 0) {
+      refusedClients.push({
+        clientId: client.clientId,
+        name: client.name,
+        problem: problem ?? "is missing",
+      });
+      continue;
+    }
     movedClients.add(client.clientId);
     const inserted = await tx
       .insert(OauthClient)
@@ -234,10 +277,7 @@ async function importInTransactions(
           ? hashToken(client.clientSecret)
           : null,
         name: client.name,
-        redirectUris: (client.redirectUrls ?? "")
-          .split(",")
-          .map((uri) => uri.trim())
-          .filter(Boolean),
+        redirectUris,
         createdAt: client.createdAt ?? input.now,
       })
       .onConflictDoNothing()
@@ -282,6 +322,7 @@ async function importInTransactions(
     workspaces,
     rowsRemapped,
     oauthClients,
+    refusedClients,
     oauthTokens,
     applied: false,
   };

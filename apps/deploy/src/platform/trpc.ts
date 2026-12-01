@@ -3,6 +3,11 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
 import { viewerFromHeaders } from "~/features/accounts/server/auth";
+import {
+  assertRecentSignIn,
+  isStepUpRequired,
+  needsStepUp,
+} from "~/features/accounts/server/step-up";
 import { operatorAccessOf } from "~/features/admin/server/operator-role";
 import { workspaceAccess } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
@@ -40,6 +45,8 @@ const t = initTRPC.context<TRPCContext>().create({
         : shape.message,
     data: {
       ...shape.data,
+      // The client sends the person to Soroi Account and back.
+      stepUp: isStepUpRequired(error),
       zodError:
         error.cause instanceof ZodError
           ? z.flattenError(error.cause as ZodError<Record<string, unknown>>)
@@ -53,13 +60,14 @@ export const createCallerFactory = t.createCallerFactory;
 
 export const publicProcedure = t.procedure;
 
-export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
+export const protectedProcedure = t.procedure.use(({ ctx, path, next }) => {
   if (!ctx.session?.user) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "Sign in to continue.",
     });
   }
+  if (needsStepUp(path)) assertRecentSignIn(ctx.session.session);
   return next({ ctx: { session: ctx.session, user: ctx.session.user } });
 });
 

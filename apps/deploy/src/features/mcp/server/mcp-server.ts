@@ -7,6 +7,7 @@ import type { DbOrTx } from "~/platform/db";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { TRPCError } from "@trpc/server";
+import { MCP_CORS_HEADERS } from "~/features/mcp/server/mcp-cors";
 import { authenticateMcpRequest } from "~/features/mcp/server/service";
 import {
   buildTools,
@@ -17,14 +18,6 @@ import { defaultOperationsDeps } from "~/features/operations/server/service";
 
 const INSTRUCTIONS =
   "Dokkr runs cloud servers and databases for the user's workspace. Every change is planned first. When a tool result says the change needs approval, show the approval link to the user and wait. Call get_plan_status after the user approves. You cannot approve or reject plans.";
-
-export const MCP_CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers":
-    "Authorization, Content-Type, Mcp-Protocol-Version, Mcp-Session-Id, Last-Event-ID",
-  "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id",
-};
 
 function toCallToolResult(output: McpToolOutput) {
   const json =

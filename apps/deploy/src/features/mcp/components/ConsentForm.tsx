@@ -1,6 +1,8 @@
+import type { RedirectTarget } from "@soroi/auth";
 import type { McpScope } from "~/features/operations/operations";
 import { useState } from "react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { ConsentRedirect } from "~/features/mcp/components/ConsentRedirect";
 import { MAX_AGENT_SPEND_CAP_CENTS, SCOPE_LABELS } from "~/features/mcp/mcp";
 import { MCP_SCOPES } from "~/features/operations/operations";
 import { useTRPC } from "~/platform/trpc-client";
@@ -25,6 +27,8 @@ function parseEuros(value: string) {
 interface ConsentFormProps {
   consentCode: string;
   clientName: string;
+  redirect: RedirectTarget;
+  justRegistered: boolean;
   current: {
     workspaceId: string;
     scope: McpScope;
@@ -35,6 +39,8 @@ interface ConsentFormProps {
 export function ConsentForm({
   consentCode,
   clientName,
+  redirect,
+  justRegistered,
   current,
 }: ConsentFormProps) {
   const trpc = useTRPC();
@@ -98,6 +104,18 @@ export function ConsentForm({
         use Dokkr for you through MCP. Every change it plans lands in the audit
         log. It can never approve plans.
       </p>
+      <p className="text-fg-muted text-sm">
+        You return to <ConsentRedirect redirect={redirect} />.{" "}
+        {justRegistered
+          ? "This agent registered just now. Nobody verified its name."
+          : "Nobody verified this agent's name."}
+      </p>
+      {redirect.kind === "web" ? (
+        <Alert>
+          This sends access to {redirect.label}, not to a program on your
+          computer. Allow it only if you started this and know that site.
+        </Alert>
+      ) : null}
       {workspaces.workspaces.length > 1 ? (
         <Field label="Workspace">
           <Select

@@ -74,7 +74,7 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
     return { db, pool, createCaller, workspaces, Workspace, drizzle };
   }
 
-  async function createUser() {
+  async function createUser(reauthAt: Date | null = new Date()) {
     const id = randomUUID();
     const account = { id, name: "Planner", email: `${id}@example.test` };
     await identityPeople.createTestPerson(account);
@@ -86,7 +86,13 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
     workspaceIds.push(workspace.id);
     const session: TRPCContext["session"] = {
       user: { ...account, emailVerified: true },
-      session: { id, method: "password", workspaceId: workspace.id },
+      session: {
+        id,
+        method: "password",
+        workspaceId: workspace.id,
+        reauthAt,
+        providerEmail: null,
+      },
     };
     const context: TRPCContext = {
       db: modules.db,
@@ -151,6 +157,21 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
     expect(confirmed.plan.status).toBe("executed");
     expect(confirmed.result).toEqual({ wiped: true });
     expect(executed).toContain(response.plan.id);
+  });
+
+  it("asks for a recent sign-in before it confirms", async () => {
+    const hourAgo = new Date(Date.now() - 3_600_000);
+    for (const reauthAt of [hourAgo, null]) {
+      const { caller } = await createUser(reauthAt);
+      const planned = await caller.wipes.plan({
+        operation: "test.wipe",
+        input: { target: "disk" },
+      });
+      await expect(
+        caller.wipes.confirm({ planId: planned.plan.id }),
+      ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+      expect(executed).not.toContain(planned.plan.id);
+    }
   });
 
   it("confirms only the feature's own plans made by the same person", async () => {

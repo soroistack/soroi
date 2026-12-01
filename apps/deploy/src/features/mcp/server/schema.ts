@@ -3,8 +3,8 @@ import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { MCP_SCOPES } from "~/features/operations/operations";
 import { Workspace } from "~/features/workspaces/server/schema";
 
-// Deploy's own OAuth 2.1 server for MCP clients (oauth.ts). People sign in through Soroi Account;
-// these tables only hold agents, their pending authorizations and their tokens.
+// The tables of the OAuth server in @soroi/auth (oauth.ts). The package reads and writes them by name,
+// so a change here must match its `oauthServerTables`.
 
 // A client that registered itself (RFC 7591), e.g. Claude Code on first connect.
 export const OauthClient = pgTable("oauth_client", (t) => ({
@@ -31,9 +31,9 @@ export const OauthAuthorization = pgTable(
     state: t.text(),
     codeChallenge: t.text().notNull(),
     scope: t.text().notNull().default(""),
+    resource: t.text(),
     // sha256 of the authorization code, set when the person allows the agent.
     codeHash: t.text().unique(),
-    grantId: t.uuid(),
     expiresAt: t.timestamp({ withTimezone: true }).notNull(),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   }),
@@ -53,6 +53,8 @@ export const OauthToken = pgTable(
       .references(() => OauthClient.clientId, { onDelete: "cascade" }),
     userId: t.text().notNull(),
     scope: t.text().notNull().default(""),
+    // Null for tokens from before the move. They work for this app.
+    resource: t.text(),
     accessExpiresAt: t.timestamp({ withTimezone: true }).notNull(),
     refreshExpiresAt: t.timestamp({ withTimezone: true }),
     // Set when the refresh token was used once. A second use revokes the client's tokens for the user.

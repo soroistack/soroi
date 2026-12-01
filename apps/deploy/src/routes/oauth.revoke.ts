@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { preflight, revoke } from "~/features/mcp/server/oauth-endpoints";
-import { db } from "~/platform/db";
+import { oauthEndpoint } from "~/features/mcp/server/oauth-endpoints";
 
 export const Route = createFileRoute("/oauth/revoke")({
   server: {
     handlers: {
-      POST: ({ request }) => revoke(request, db),
-      OPTIONS: () => preflight(),
+      POST: ({ request }) => oauthEndpoint("revoke", request),
+      OPTIONS: ({ request }) => oauthEndpoint("preflight", request),
     },
   },
 });
