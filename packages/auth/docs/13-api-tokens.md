@@ -48,4 +48,4 @@ GET: async ({ request }) => {
 
 ## MCP servers
 
-An MCP server over HTTP can use the same check: read the bearer token, and answer 401 when `session()` is null. OAuth 2.1 for MCP clients is planned as a separate module.
+An MCP server over HTTP can use the same check: read the bearer token, and answer 401 when `session()` is null. For clients that sign in through the browser, see [MCP sign-in](/docs/mcp-sign-in).

@@ -26,7 +26,7 @@ export const toUser = (row: Row): User => ({
 const sessionColumns = (a: string) =>
   `${a}.id as s_id, ${a}.user_id::text as s_user_id, ${a}.method as s_method, ${a}.workspace_id::text as s_workspace_id,
    ${a}.ip as s_ip, ${a}.user_agent as s_user_agent, ${a}.created_at as s_created_at,
-   ${a}.last_seen_at as s_last_seen_at, ${a}.expires_at as s_expires_at`;
+   ${a}.last_seen_at as s_last_seen_at, ${a}.expires_at as s_expires_at, ${a}.provider_email as s_provider_email`;
 
 export const toSession = (row: Row): Session => ({
   id: String(row.s_id),
@@ -38,6 +38,7 @@ export const toSession = (row: Row): Session => ({
   createdAt: new Date(row.s_created_at as string),
   lastSeenAt: new Date(row.s_last_seen_at as string),
   expiresAt: new Date(row.s_expires_at as string),
+  providerEmail: (row.s_provider_email as string | null) ?? null,
 });
 
 export async function getUser(core: Core, db: Db, where: "id" | "email", value: string): Promise<(User & { passwordHash: string | null }) | null> {
@@ -67,14 +68,20 @@ export async function insertUser(
   });
 }
 
-export async function createSession(core: Core, ctx: RequestContext, userId: string, method: SignInMethod): Promise<string> {
+export async function createSession(
+  core: Core,
+  ctx: RequestContext,
+  userId: string,
+  method: SignInMethod,
+  providerEmail: string | null = null,
+): Promise<string> {
   const token = randomToken();
   await core.db.query(
-    `insert into ${core.s}.sessions (id, user_id, method, workspace_id, ip, user_agent, expires_at)
+    `insert into ${core.s}.sessions (id, user_id, method, workspace_id, ip, user_agent, expires_at, provider_email)
      values ($1, $2::uuid, $3,
        (select workspace_id from ${core.s}.members where user_id = $2::uuid order by created_at limit 1),
-       $4, $5, now() + make_interval(days => $6::int))`,
-    [sha256(token), userId, method, ctx.ip, ctx.userAgent?.slice(0, 500) ?? null, core.sessionDays],
+       $4, $5, now() + make_interval(days => $6::int), $7)`,
+    [sha256(token), userId, method, ctx.ip, ctx.userAgent?.slice(0, 500) ?? null, core.sessionDays, providerEmail],
   );
   ctx.setCookie(core.cookies.session, token, core.sessionDays * DAY);
   ctx.cache.session = undefined;
@@ -154,21 +161,30 @@ export async function deleteUserSessions(core: Core, db: Db, userId: string, exc
 }
 
 /**
- * Ends every way back in that a stolen session could have left: other sessions, API tokens,
+ * Ends every way back in that a stolen session could have left: other sessions, API tokens, OAuth connections,
  * pending e-mail changes and two-factor steps. Used after a password reset or an admin password change.
  */
 export async function revokeAccess(core: Core, db: Db, userId: string, exceptSessionId?: string): Promise<void> {
   await deleteUserSessions(core, db, userId, exceptSessionId);
   await db.query(`delete from ${core.s}.api_tokens where user_id = $1::uuid`, [userId]);
+  await db.query(`delete from ${core.s}.oauth_token where user_id = $1`, [userId]);
+  await db.query(`delete from ${core.s}.oauth_authorization where user_id = $1`, [userId]);
   await db.query(`delete from ${core.s}.email_tokens where user_id = $1::uuid and kind = 'change_email'`, [userId]);
   await db.query(`delete from ${core.s}.challenges where user_id = $1::uuid`, [userId]);
 }
 
-const RECENT_MS = 15 * 60_000;
+/** How long a sign-in or re-authentication counts as recent. */
+export const RECENT_MS = 15 * 60_000;
+
+export async function renewRecent(core: Core, current: SessionWithUser): Promise<void> {
+  await core.db.query(`update ${core.s}.sessions set reauth_at = now() where id = $1`, [current.session.id]);
+  current.reauthAt = new Date();
+}
 
 /**
  * Sensitive changes need a recent sign-in, so a stolen session cookie alone cannot add a way back in.
- * A user with a password can pass it instead; that also renews the window.
+ * A user with a password can pass it instead. That also renews the window, unless two-factor is on:
+ * then only a code does, so a stolen password does not open every other sensitive change.
  */
 export async function requireRecent(core: Core, current: SessionWithUser, password?: unknown): Promise<void> {
   if (current.session.method === "token") throw new AuthException("forbidden");
@@ -176,15 +192,14 @@ export async function requireRecent(core: Core, current: SessionWithUser, passwo
   if (user?.passwordHash && typeof password === "string") {
     if (!(await hit(core, `confirm-password:${user.id}`, 10, 900))) throw new AuthException("rate_limited");
     if (!(await verifyPassword(user.passwordHash, password))) throw new AuthException("invalid_credentials");
-    await core.db.query(`update ${core.s}.sessions set reauth_at = now() where id = $1`, [current.session.id]);
-    current.reauthAt = new Date();
+    if (!(await twoFactorEnabled(core, user.id))) await renewRecent(core, current);
     return;
   }
   const at = current.reauthAt?.getTime() ?? 0;
   if (Date.now() - at > RECENT_MS) throw new AuthException("reauth_required");
 }
 
-async function twoFactorEnabled(core: Core, userId: string): Promise<boolean> {
+export async function twoFactorEnabled(core: Core, userId: string): Promise<boolean> {
   if (!core.modules.twoFactor) return false;
   const [row] = await core.db.query(
     `select 1 from ${core.s}.two_factor where user_id = $1::uuid and enabled_at is not null`,
@@ -202,19 +217,20 @@ export async function finishSignIn(
   userId: string,
   method: SignInMethod,
   next?: string | null,
+  providerEmail: string | null = null,
 ): Promise<SignInStep> {
   const target = safeNext(core, next, core.pages.afterSignIn);
   if (await twoFactorEnabled(core, userId)) {
     const challenge = randomToken();
     await core.db.query(
-      `insert into ${core.s}.challenges (id, user_id, method, next, expires_at)
-       values ($1, $2::uuid, $3, $4, now() + make_interval(secs => $5::int))`,
-      [sha256(challenge), userId, method, target, CHALLENGE_SECONDS],
+      `insert into ${core.s}.challenges (id, user_id, method, next, expires_at, provider_email)
+       values ($1, $2::uuid, $3, $4, now() + make_interval(secs => $5::int), $6)`,
+      [sha256(challenge), userId, method, target, CHALLENGE_SECONDS, providerEmail],
     );
     ctx.setCookie(core.cookies.challenge, challenge, CHALLENGE_SECONDS);
     return { next: "two_factor", redirectTo: core.pages.twoFactor };
   }
-  await createSession(core, ctx, userId, method);
+  await createSession(core, ctx, userId, method, providerEmail);
   return { next: "signed_in", redirectTo: target };
 }
 

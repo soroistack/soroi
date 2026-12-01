@@ -7,8 +7,10 @@ Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependenc
 - Call the package only from server code: server functions, server actions, route handlers, server loaders. Never import `~/auth` or `@soroi/auth` into browser code. Pages import `AuthError` and `messages` from `@soroi/auth/errors` (no server code).
 - Everything that changes something must run in a POST request (TanStack `createServerFn({ method: "POST" })`, a Next.js server action, a POST route). The package refuses changes over GET (`forbidden_origin`).
 - Follow the app's own file layout. The config can live in any server-only module (`src/auth.ts`, `lib/auth.ts`, …); page paths go in `pages`; `basePath` (default `/auth`) is where the routes mount.
-- Handle `reauth_required`: sensitive changes (e-mail change, first password, unlink, delete, provider link, `tokens.create`, `twoFactor.setup`) need a sign-in in the last 15 minutes. Ask for the password and call `auth.account.reauthenticate({ password })` or pass `password` to the call; users without a password sign in again.
-- `pages.signIn` must handle `?verified=1` ("E-mail confirmed, sign in"): a verification link opened in another browser only verifies.
+- Handle `reauth_required`: sensitive changes (e-mail change, first password, unlink, delete, provider link, `tokens.create`, `twoFactor.setup`) need a sign-in in the last 15 minutes. Ask for the password and call `auth.account.reauthenticate({ password })` (or `{ code }` when two-factor is on) or pass `password` to the call; users without a password sign in again.
+- `pages.signIn` must handle `?verified=1` ("E-mail confirmed, sign in") and `?verified=reset` ("E-mail confirmed, choose a password", linked to the reset form): a verification link opened in another browser only verifies, and drops the password that was set before.
+- Show `email_unavailable` and hide sign-up and reset when no e-mail is set up (`email: false`).
+- MCP clients sign in through `createOAuthServer` (docs: MCP sign-in). Do not write OAuth server code by hand.
 - The app owns every page: login, sign-up, forgot password, reset password, two-factor code, settings, invite. The package never renders HTML.
 - Functions that change something return `{ ok: true, ... } | { ok: false, error: AuthError }`. Show `error` in the app's own words. Do not show raw codes to users.
 - Read functions (`user`, `session`, `sessions.list`, `workspaces.members`, …) return data and throw `AuthException` (`code: "not_signed_in"`) without a session.

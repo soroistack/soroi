@@ -30,8 +30,18 @@ import type { AuthConfig, Session, User } from "./types.js";
 export { allowlist, github, google, password } from "./methods.js";
 export { bunSql, pg, postgresJs, type Db, type Row } from "./db.js";
 export { consoleEmail, defaultTemplates, resend } from "./email.js";
+export { RECENT_MS } from "./sessions.js";
 export { AuthConfigError, AuthException, authErrors, isAuthError, messages, type AuthError, type Fail, type Ok, type Result } from "./errors.js";
 export type * from "./types.js";
+export {
+  createOAuthServer,
+  oauthServerTables,
+  redirectUriProblem,
+  type OAuthServer,
+  type OAuthServerConfig,
+  type PendingConsent,
+  type RedirectTarget,
+} from "./modules/oauth-server.js";
 export type { ApiToken } from "./modules/tokens.js";
 export type { Invite, Member, Membership, Workspace } from "./modules/workspaces.js";
 
@@ -79,7 +89,8 @@ type WorkspacesApi<Role extends string> = {
 type BaseApi = {
   /** The signed-in user, or null. Also accepts API tokens when `tokens` is on. */
   user(): Promise<User | null>;
-  session(): Promise<{ user: User; session: Session; scopes?: string[] } | null>;
+  /** `reauthAt` is the last sign-in or re-authentication of a browser session. Compare it with `RECENT_MS`. */
+  session(): Promise<{ user: User; session: Session; scopes?: string[]; reauthAt?: Date } | null>;
   /**
    * Redirects to `pages.signIn?next=<current page>` when signed out (throws `not_signed_in` without an adapter).
    * Pass `next` where the framework cannot tell the page, e.g. in Next.js server components.
@@ -94,7 +105,7 @@ type BaseApi = {
     resendVerification: Change<typeof password.resendVerification>;
   };
   account: {
-    /** Confirms the password; sensitive changes then work for 15 minutes. Users without a password sign in again. */
+    /** Confirms the password, or a code with two-factor on; sensitive changes then work for 15 minutes. Others sign in again. */
     reauthenticate: Change<typeof account.reauthenticate>;
     changePassword: Change<typeof account.changePassword>;
     changeEmail: Change<typeof account.changeEmail>;
@@ -194,7 +205,7 @@ const read =
 
 function publicSession(current: SessionWithUser | null) {
   if (!current) return null;
-  return { user: current.user, session: current.session, ...(current.tokenScopes ? { scopes: current.tokenScopes } : {}) };
+  return { user: current.user, session: current.session, ...(current.tokenScopes ? { scopes: current.tokenScopes } : {}), ...(current.reauthAt ? { reauthAt: current.reauthAt } : {}) };
 }
 
 function buildApi(core: Core, getCtx: GetCtx, redirect: (to: string) => never): RequestApi {
@@ -310,8 +321,10 @@ async function doctor(core: Core): Promise<DoctorCheck[]> {
       "verifyEmail is off. Anyone can sign up as any e-mail, so an allowlist by domain is not safe, and an OAuth login by the real owner takes over such accounts.",
     );
   }
-  if (!core.config.email) {
-    add(production ? "error" : "warn", "no `email` set. E-mails print to the console outside production.");
+  if (!core.emailEnabled) {
+    add(core.config.email === false ? "ok" : "warn", "e-mail is off: sign-up with verification, password reset, e-mail change and invites answer email_unavailable.");
+  } else if (!core.config.email) {
+    add("warn", "no `email` set. E-mails print to the console outside production, and are off in production.");
   }
   if (core.config.devLogin) {
     add(devLoginAllowed(core) ? "warn" : "ok", devLoginAllowed(core) ? `dev login is on: ${core.basePath}/dev signs in as ${core.config.devLogin}` : "dev login is set but off here (production or public host)");
@@ -369,7 +382,10 @@ export function createAuth<const C extends AuthConfig>(config: C): Auth<C> {
       });
     },
     async delete(id) {
-      await core.db.query(`delete from ${core.s}.users where id = $1::uuid`, [id]);
+      await core.db.transaction(async (tx) => {
+        await sessions.revokeAccess(core, tx, id);
+        await tx.query(`delete from ${core.s}.users where id = $1::uuid`, [id]);
+      });
     },
   };
 

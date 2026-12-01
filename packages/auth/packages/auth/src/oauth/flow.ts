@@ -100,7 +100,14 @@ export async function oauthCallback(core: Core, ctx: RequestContext, provider: O
       return redirect(flow.next);
     }
     const userId = await userForProfile(core, profile);
-    const step = await finishSignIn(core, ctx, userId, provider, flow.next);
+    const step = await finishSignIn(
+      core,
+      ctx,
+      userId,
+      provider,
+      flow.next,
+      profile.email && profile.emailVerified ? normalizeEmail(profile.email) : null,
+    );
     return redirect(step.redirectTo);
   } catch (error) {
     if (error instanceof AuthException) return errorRedirect(core, error.code, flow);

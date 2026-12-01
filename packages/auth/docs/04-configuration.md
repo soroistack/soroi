@@ -68,7 +68,7 @@ The package links and redirects to your pages. It never renders them.
 | --- | --- | --- |
 | `appName` | the URL's host name | Shown in e-mails and the authenticator app |
 | `framework` | none | `tanstackStart()` or `nextjs()`. Without it, use `auth.withRequest(request)`. See [Frameworks](/docs/frameworks). |
-| `email` | console outside production | `{ from, send, templates }`. See [E-mails](/docs/emails). |
+| `email` | console outside production, off in production | `{ from, send, templates }`, or `false` to turn every e-mail flow off. See [E-mails](/docs/emails). |
 | `schema` | `"auth"` | Postgres schema for the tables |
 | `basePath` | `"/auth"` | Where you mount `auth.routes` |
 | `session.days` | `365` | At most 400. A session used on a new day gets a new full period |

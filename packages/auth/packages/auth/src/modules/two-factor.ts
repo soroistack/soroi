@@ -71,6 +71,12 @@ async function checkCode(core: Core, userId: string, code: unknown): Promise<boo
   return (await useTotp(core, core.db, userId, secret, code.trim())) || (await useRecoveryCode(core, core.db, userId, code));
 }
 
+/** Checks a code outside the settings, for a re-authentication. */
+export async function confirm(core: Core, userId: string, code: unknown): Promise<void> {
+  await limit(core, `2fa:${userId}`, 10, 900);
+  if (!(await checkCode(core, userId, code))) throw new AuthException("invalid_code");
+}
+
 async function newRecoveryCodes(core: Core, db: Db, userId: string): Promise<string[]> {
   const codes = Array.from({ length: RECOVERY_CODES }, () => {
     const raw = base32Encode(randomBytes(7)).slice(0, 10);
@@ -166,9 +172,9 @@ export async function verify(core: Core, ctx: RequestContext, input: { code: str
   if (!token) throw new AuthException("challenge_expired");
   const id = sha256(token);
   // Count the attempt before the check, so parallel guesses cannot skip the limit.
-  const [challenge] = await core.db.query<{ user_id: string; method: SignInMethod; next: string | null; attempts: number; expired: boolean }>(
+  const [challenge] = await core.db.query<{ user_id: string; method: SignInMethod; provider_email: string | null; next: string | null; attempts: number; expired: boolean }>(
     `update ${core.s}.challenges set attempts = attempts + 1 where id = $1
-     returning user_id::text, method, next, attempts, expires_at < now() as expired`,
+     returning user_id::text, method, provider_email, next, attempts, expires_at < now() as expired`,
     [id],
   );
   if (!challenge || challenge.expired || challenge.attempts > MAX_ATTEMPTS) {
@@ -182,6 +188,6 @@ export async function verify(core: Core, ctx: RequestContext, input: { code: str
   if (!(await checkCode(core, challenge.user_id, input?.code))) throw new AuthException("invalid_code");
   await core.db.query(`delete from ${core.s}.challenges where id = $1`, [id]);
   ctx.clearCookie(core.cookies.challenge);
-  await createSession(core, ctx, challenge.user_id, challenge.method);
+  await createSession(core, ctx, challenge.user_id, challenge.method, challenge.provider_email);
   return { ok: true as const, redirectTo: challenge.next ?? core.pages.afterSignIn };
 }

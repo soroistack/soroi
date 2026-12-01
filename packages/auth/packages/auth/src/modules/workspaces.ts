@@ -1,4 +1,4 @@
-import { type Core, type RequestContext, assertSameOrigin, limit, link, normalizeEmail, validEmail } from "../core.js";
+import { type Core, type RequestContext, assertSameOrigin, limit, link, normalizeEmail, requireEmail, validEmail } from "../core.js";
 import { randomToken, sha256 } from "../crypto.js";
 import { AuthException } from "../errors.js";
 import { requireSession } from "../sessions.js";
@@ -169,6 +169,7 @@ export async function invite(core: Core, ctx: RequestContext, input: { email: st
   assertSameOrigin(core, ctx);
   const { user, workspace, role: myRole } = await resolve(core, ctx, input?.workspaceId, core.manageRole, true);
   if (!user.emailVerified) throw new AuthException("email_not_verified");
+  requireEmail(core);
   const role = checkRole(core, input?.role);
   if (role === core.roles[0] || !atLeast(core, myRole, role)) throw new AuthException("forbidden");
   if (typeof input?.email !== "string") throw new AuthException("invalid_input");

@@ -149,7 +149,7 @@ else showError(text[result.error] ?? "Something went wrong.");
 
 - The Google button is a plain link: `<a href="/auth/google?next=/app">Continue with Google</a>`.
 - Redirect flows send errors back as `?error=<code>`, so read `error` from the query string too.
-- A verification link opened in another browser lands on `/login?verified=1`: show "E-mail confirmed, sign in".
+- A verification link opened in another browser lands on `/login?verified=reset` (choose a new password with the reset form) or `?verified=1` (sign in).
 - Sign-out is a form: `<form method="post" action="/auth/sign-out"><button>Sign out</button></form>`.
 - Pages import from `@soroi/auth/errors` only. `@soroi/auth` is server code.
 

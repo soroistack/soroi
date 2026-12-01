@@ -17,7 +17,9 @@ email: {
 
 - `send(message)` gets `{ from, to, subject, html, text }`. Write your own for any provider.
 - `resend(apiKey)` calls the Resend HTTP API with `fetch`.
-- Without `email`, e-mails print to the console outside production. In production, a missing `email` is an error when the package needs to send one.
+- Without `email`, e-mails print to the console outside production. In production the e-mail flows are off.
+- `email: false` turns the e-mail flows off everywhere: sign-up with verification, password reset, resend, e-mail change and invites return `email_unavailable`, and notices are not sent. Sign-in, Google, two-factor and changing the password while signed in keep working.
+- `consoleEmail()` prints sign-in links, so `createAuth` refuses it when `NODE_ENV=production`.
 - E-mails go out in the background, after the function has answered. So the answer time does not show whether an account exists. Send errors are logged with `console.error`. In tests, `await auth.settled()` waits for them.
 
 ## When the package sends e-mails

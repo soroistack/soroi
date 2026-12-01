@@ -7,21 +7,42 @@ import {
   limit,
   link,
   peekEmailToken,
+  requireEmail,
   signInLink,
 } from "./core.js";
 import { safeEqual } from "./crypto.js";
 import { AuthException } from "./errors.js";
 import { hashPassword, verifyPassword } from "./password-hash.js";
 import { browserHash, checkEmail, checkPassword, verifyLink } from "./password.js";
-import { deleteUserSessions, finishSignIn, getUser, readSession, requireRecent, requireSession, signOut } from "./sessions.js";
+import * as twoFactor from "./modules/two-factor.js";
+import {
+  deleteUserSessions,
+  finishSignIn,
+  getUser,
+  readSession,
+  renewRecent,
+  requireRecent,
+  requireSession,
+  revokeAccess,
+  signOut,
+  twoFactorEnabled,
+} from "./sessions.js";
 import type { OAuthProviderId } from "./types.js";
 
 const CHANGE_EMAIL_SECONDS = 24 * 3600;
 
-/** Confirms the password and renews the recent sign-in window. Users without a password sign in again instead. */
-export async function reauthenticate(core: Core, ctx: RequestContext, input: { password: string }) {
+/**
+ * Renews the recent sign-in window. Users with two-factor on give a code, others their password.
+ * Users with neither sign in again instead.
+ */
+export async function reauthenticate(core: Core, ctx: RequestContext, input: { password?: string; code?: string }) {
   assertSameOrigin(core, ctx);
   const current = await requireSession(core, ctx, { browser: true });
+  if (await twoFactorEnabled(core, current.user.id)) {
+    await twoFactor.confirm(core, current.user.id, input?.code);
+    await renewRecent(core, current);
+    return { ok: true as const };
+  }
   if (!current.user.hasPassword) throw new AuthException("reauth_required");
   if (typeof input?.password !== "string") throw new AuthException("invalid_credentials");
   await requireRecent(core, current, input.password);
@@ -63,6 +84,7 @@ export async function changeEmail(core: Core, ctx: RequestContext, input: { emai
   assertSameOrigin(core, ctx);
   const current = await requireSession(core, ctx, { browser: true });
   const { user } = current;
+  requireEmail(core);
   const email = checkEmail(input?.email);
   if (email === user.email) return { ok: true as const };
   await requireRecent(core, current, input?.password);
@@ -84,6 +106,7 @@ export async function verifyEmailLink(core: Core, ctx: RequestContext, token: st
       return signInLink(core, { next: `${ctx.url.pathname}${ctx.url.search}` });
     }
   }
+  const pending = ctx.cookie(core.cookies.pending);
   const result = await core.db.transaction(async (tx) => {
     const consumed = await consumeEmailToken(core, tx, ["verify_email", "change_email"], token);
     if (typeof consumed === "string") return consumed;
@@ -101,14 +124,24 @@ export async function verifyEmailLink(core: Core, ctx: RequestContext, token: st
         `update ${core.s}.users set email = $2, email_verified_at = now(), updated_at = now() where id = $1::uuid`,
         [consumed.userId, consumed.email],
       );
-      return { ...consumed, oldEmail: old?.email ?? null, name: old?.name ?? null };
+      return { ...consumed, oldEmail: old?.email ?? null, name: old?.name ?? null, sameBrowser: false, passwordDropped: false };
     }
-    const [row] = await tx.query(
-      `update ${core.s}.users set email_verified_at = coalesce(email_verified_at, now()), updated_at = now()
-       where id = $1::uuid and email = $2 returning id`,
+    const [user] = await tx.query<{ verified: boolean }>(
+      `select email_verified_at is not null as verified from ${core.s}.users where id = $1::uuid and email = $2 for update`,
       [consumed.userId, consumed.email],
     );
-    return row ? { ...consumed, oldEmail: null, name: null } : ("invalid_token" as const);
+    if (!user) return "invalid_token" as const;
+    const sameBrowser = !!pending && !!consumed.browser && safeEqual(browserHash(core, pending), consumed.browser);
+    await tx.query(
+      `update ${core.s}.users set email_verified_at = coalesce(email_verified_at, now()), updated_at = now() where id = $1::uuid`,
+      [consumed.userId],
+    );
+    // Whoever signed up is not the one who opened the link, so the password they set may not be the owner's.
+    if (!user.verified && !sameBrowser) {
+      await tx.query(`update ${core.s}.users set password_hash = null where id = $1::uuid`, [consumed.userId]);
+      await revokeAccess(core, tx, consumed.userId);
+    }
+    return { ...consumed, oldEmail: null, name: null, sameBrowser, passwordDropped: !user.verified && !sameBrowser };
   });
   if (typeof result === "string") return link(core, core.pages.error, { error: result });
   if (result.kind === "change_email") {
@@ -128,9 +161,8 @@ export async function verifyEmailLink(core: Core, ctx: RequestContext, token: st
   }
   // The link signs in only the browser that signed up. Opened anywhere else it only verifies the e-mail,
   // so a link someone forwards or plants does not sign the opener into that account.
-  const pending = ctx.cookie(core.cookies.pending);
-  if (!result.browser || !pending || !safeEqual(browserHash(core, pending), result.browser)) {
-    return link(core, core.pages.signIn, { verified: "1" });
+  if (!result.sameBrowser) {
+    return link(core, core.pages.signIn, { verified: result.passwordDropped ? "reset" : "1" });
   }
   ctx.clearCookie(core.cookies.pending);
   const step = await finishSignIn(core, ctx, result.userId, "email_link", core.pages.verified);
@@ -180,6 +212,7 @@ export async function deleteAccount(core: Core, ctx: RequestContext, input: { pa
          select 1 from ${core.s}.members m where m.workspace_id = w.id and m.user_id = $1::uuid and m.role = $2)`,
       [user.id, core.roles[0]],
     );
+    await revokeAccess(core, tx, user.id);
     await tx.query(`delete from ${core.s}.users where id = $1::uuid`, [user.id]);
   });
   await signOut(core, ctx);

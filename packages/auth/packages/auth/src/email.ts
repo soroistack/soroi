@@ -13,12 +13,17 @@ export function resend(apiKey: string | undefined): EmailConfig["send"] {
   };
 }
 
-/** Prints e-mails to the console. The default outside production when no `email` is set. */
+const CONSOLE = Symbol("consoleEmail");
+
+/** Prints e-mails, links included, to the console. The default outside production. `createAuth` refuses it in production. */
 export function consoleEmail(): EmailConfig["send"] {
-  return async (message) => {
+  const send: EmailConfig["send"] = async (message) => {
     console.info(`\n[@soroi/auth] e-mail to ${message.to}: ${message.subject}\n${message.text}\n`);
   };
+  return Object.assign(send, { [CONSOLE]: true });
 }
+
+export const isConsoleEmail = (send: EmailConfig["send"]) => CONSOLE in send;
 
 const escape = (value: string) =>
   value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);

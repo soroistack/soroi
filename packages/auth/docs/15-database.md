@@ -39,6 +39,7 @@ All tables are in the `auth` schema (change it with `schema`):
 | `two_factor`, `recovery_codes` | Encrypted TOTP secrets, hashed recovery codes |
 | `workspaces`, `members`, `invites` | Workspaces module |
 | `api_tokens` | Hashes of API tokens |
+| `oauth_client`, `oauth_authorization`, `oauth_token` | MCP clients, open consents and codes, and tokens ([MCP sign-in](/docs/mcp-sign-in)) |
 
 Point your tables at `auth.users(id)` and `auth.workspaces(id)` with `on delete cascade`.
 

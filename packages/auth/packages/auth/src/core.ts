@@ -1,6 +1,6 @@
 import { deriveKey, randomToken, sha256 } from "./crypto.js";
 import { type Db, quoteSchema, resolveDb } from "./db.js";
-import { consoleEmail, defaultTemplates } from "./email.js";
+import { consoleEmail, defaultTemplates, isConsoleEmail } from "./email.js";
 import { AuthConfigError, AuthException } from "./errors.js";
 import { migrate } from "./migrations.js";
 import type {
@@ -44,6 +44,8 @@ export type Core = {
   secure: boolean;
   sessionDays: number;
   rateLimit: boolean;
+  /** False when no e-mail can go out. The flows that need one are off then. */
+  emailEnabled: boolean;
   password: PasswordMethod | undefined;
   oauth: Map<OAuthProviderId, OAuthMethod>;
   keys: { state: Buffer; totp: Buffer; recovery: Buffer; browser: Buffer };
@@ -111,9 +113,12 @@ export function createCore(config: AuthConfig): Core {
   const tokenConfig = typeof config.tokens === "object" ? config.tokens : {};
   const twoFactorConfig = typeof config.twoFactor === "object" ? config.twoFactor : {};
 
-  const email = config.email;
+  const email = config.email || undefined;
+  if (email && production() && isConsoleEmail(email.send)) {
+    throw new AuthConfigError("`consoleEmail()` prints sign-in links to the log, so it does not work in production. Use `resend()` or `email: false`.");
+  }
   const templates: Templates = { ...defaultTemplates, ...email?.templates };
-  const send = email?.send ?? (production() ? undefined : consoleEmail());
+  const send = email?.send ?? (production() || config.email === false ? undefined : consoleEmail());
 
   const rawDb = resolveDb(config.db);
   let migrated: Promise<void> | null = config.migrate === "manual" ? Promise.resolve() : null;
@@ -144,6 +149,7 @@ export function createCore(config: AuthConfig): Core {
     // Browsers cap cookie lifetimes at 400 days.
     sessionDays: Math.min(config.session?.days ?? 365, 400),
     rateLimit: config.rateLimit ?? true,
+    emailEnabled: !!send,
     password,
     oauth,
     keys: {
@@ -167,7 +173,7 @@ export function createCore(config: AuthConfig): Core {
     modules: { twoFactor: !!config.twoFactor, workspaces: !!config.workspaces, tokens: !!config.tokens },
     ready,
     async sendEmail(template, to, data) {
-      if (!send) throw new AuthConfigError("set `email` to send auth e-mails in production.");
+      if (!send) return;
       const content = (templates[template] as (d: typeof data) => EmailContent)(data);
       await send({ from: email?.from ?? `${appName} <no-reply@${url.hostname}>`, to, ...content });
     },
@@ -312,6 +318,11 @@ export async function limit(core: Core, key: string, max: number, windowSeconds:
 /** Per-IP limit. Skipped when the IP is unknown, so one shared "null" bucket cannot lock out every user. */
 export async function limitIp(core: Core, ctx: RequestContext, key: string, max: number, windowSeconds: number): Promise<void> {
   if (ctx.ip) await limit(core, `${key}:ip:${ctx.ip}`, max, windowSeconds);
+}
+
+/** For flows that only work through a link in an e-mail. */
+export function requireEmail(core: Core): void {
+  if (!core.emailEnabled) throw new AuthException("email_unavailable");
 }
 
 export async function canSignUp(core: Core, email: string): Promise<boolean> {

@@ -140,6 +140,7 @@ export async function bearer(core: Core, ctx: RequestContext): Promise<SessionWi
       createdAt: new Date(row.t_created_at as string),
       lastSeenAt: new Date(),
       expiresAt: row.t_expires_at ? new Date(row.t_expires_at as string) : new Date(8.64e15),
+      providerEmail: null,
     },
   };
 }

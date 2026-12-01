@@ -30,6 +30,7 @@ export const authErrors = [
   "invite_email_mismatch",
   "owner_cannot_leave",
   "transfer_ownership_first",
+  "email_unavailable",
 ] as const;
 
 export type AuthError = (typeof authErrors)[number];
@@ -92,5 +93,6 @@ export const messages: { en: Record<AuthError, string> } = {
     invite_email_mismatch: "This invite is for another e-mail address.",
     owner_cannot_leave: "Transfer the ownership before you leave.",
     transfer_ownership_first: "Transfer or delete your workspaces first.",
+    email_unavailable: "E-mail is not set up here yet, so this does not work. Ask the owner.",
   },
 };

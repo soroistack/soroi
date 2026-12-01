@@ -22,6 +22,8 @@ export type Session = {
   createdAt: Date;
   lastSeenAt: Date;
   expiresAt: Date;
+  /** The verified e-mail that Google or GitHub gave at this sign-in. Null for other methods. */
+  providerEmail: string | null;
 };
 
 export type CookieOptions = {
@@ -137,7 +139,12 @@ export type AuthConfig = {
   appName?: string;
   framework?: FrameworkAdapter;
   access?: Access;
-  email?: EmailConfig;
+  /**
+   * How auth e-mails go out. `false` turns every e-mail flow off: sign-up with verification, password reset,
+   * e-mail change and invites answer `email_unavailable`, and notices are not sent.
+   * Without it, e-mails print to the console outside production, and the flows are off in production.
+   */
+  email?: EmailConfig | false;
   pages?: Partial<Pages>;
   /** Postgres schema for the auth tables. Default "auth". */
   schema?: string;

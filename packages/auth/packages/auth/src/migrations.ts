@@ -1,4 +1,5 @@
 import type { Db } from "./db.js";
+import { oauthServerTables } from "./modules/oauth-server.js";
 
 type Migration = { id: number; statements: (s: string) => string[] };
 
@@ -112,6 +113,14 @@ const migrations: Migration[] = [
       `create index api_tokens_user_id_idx on ${s}.api_tokens(user_id)`,
     ],
   },
+  {
+    id: 2,
+    statements: (s) => [
+      `alter table ${s}.sessions add column provider_email text`,
+      `alter table ${s}.challenges add column provider_email text`,
+    ],
+  },
+  { id: 3, statements: oauthServerTables },
 ];
 
 export const latestMigration = migrations.at(-1)!.id;

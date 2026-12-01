@@ -13,12 +13,14 @@ description: What the package protects against, and how.
 | CSRF | `SameSite=Lax`, plus an `Origin` check (and `Sec-Fetch-Site`) on every function that changes something and on sign-out. Changes over GET are refused. |
 | OAuth CSRF and code theft | `state`, PKCE (S256) and a Google `nonce`, kept in an encrypted cookie that works for 10 minutes. |
 | Open redirects | `next` must be a path on this site. `//host`, `https://app//host`, `\`, control characters and other origins fall back to the default page. |
-| Account pre-registration | A Google/GitHub login with a verified e-mail takes over an unverified account with that e-mail, and removes everything that gave access to it: password, sessions, tokens, linked accounts, 2FA. Unverified users cannot link providers. A verification link signs in only the browser that signed up. |
+| Account pre-registration | A Google/GitHub login with a verified e-mail takes over an unverified account with that e-mail, and removes everything that gave access to it: password, sessions, tokens, linked accounts, 2FA. Unverified users cannot link providers. A verification link signs in only the browser that signed up; opened anywhere else it drops the password from the sign-up. `session.providerEmail` is the e-mail the provider gave at that sign-in, so an app can tell it from the user's own. |
 | Stolen session cookie | Adding a way back in (linking a provider, an API token, an e-mail change, a first password, a new authenticator) needs a sign-in in the last 15 minutes or the password. Linking and new tokens e-mail the user. An e-mail change applies only when opened while signed in as the user. A password reset ends sessions, tokens and pending e-mail changes. |
 | User enumeration | Same answer and timing for wrong passwords and unknown e-mails. Reset and resend always answer ok. With verification on, sign-up answers the same for new and used e-mails. E-mails go out in the background, so their sending time does not show in the answer. |
 | Brute force | Rate limits per e-mail and per IP, stored in Postgres so they hold across instances. 5 tries per two-factor step, and 10 per user in 15 minutes across steps. |
 | Lockout | Only failed sign-ins count per e-mail, so the owner can sign in while someone guesses. New reset requests do not cancel older links. |
 | Replayed codes and links | Each TOTP code, recovery code and e-mail link works once. A new verification or e-mail change link makes the older one stop working. |
+| MCP clients | PKCE S256 only, exact redirect addresses, no script schemes, hashed single-use codes, rotating refresh tokens with reuse detection, tokens tied to one resource. A person who still owes the second factor has no session, so they cannot connect one. |
+| Sign-in links in logs | `consoleEmail()` is refused in production. |
 | Leaked API token | Tokens only read through the package, and only in their own workspace when they have one. They cannot change the account, sessions, 2FA, tokens or workspaces. They can expire and be revoked. |
 | Dev login in production | Off when `NODE_ENV=production` and on any public host name. |
 

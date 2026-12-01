@@ -18,7 +18,7 @@ await auth.account.delete({ password });
 
 | Function | Notes | Errors |
 | --- | --- | --- |
-| `reauthenticate` | Checks the password and opens a new 15-minute window for sensitive changes. | `invalid_credentials`, `reauth_required` (the user has no password: sign in again) |
+| `reauthenticate` | Checks `password`, or `code` when two-factor is on, and opens a new 15-minute window for sensitive changes. | `invalid_credentials`, `invalid_code`, `rate_limited`, `reauth_required` (the user has no password: sign in again) |
 | `changePassword` | `current` is needed when the user has a password. A Google-only user sets a first password without it, but needs a recent sign-in. Signs out the other sessions, cancels pending e-mail changes, and e-mails a notice. | `invalid_credentials`, `reauth_required`, `weak_password`, `password_too_long`, `rate_limited` |
 | `changeEmail` | Needs a recent sign-in or `password`. Sends a link to the new address. The e-mail changes when that link is opened in a browser signed in as this user; then the old address gets a notice. | `email_taken`, `invalid_email`, `invalid_credentials`, `reauth_required`, `rate_limited` |
 | `unlink` | Needs a recent sign-in or `password`. Refuses to remove the last way to sign in. | `last_sign_in_method`, `reauth_required` |
@@ -31,7 +31,7 @@ Some changes add a new way into the account, or remove the owner's. A stolen ses
 - `changeEmail`, `unlink`, `delete`, and `changePassword` without `current`;
 - linking Google or GitHub, `tokens.create`, `twoFactor.setup`.
 
-Each of these also takes an optional `password`. A right password counts as a fresh sign-in. On `reauth_required`, ask for the password and call `reauthenticate` (or pass `password` to the same call). A user without a password signs in again with their provider.
+Each of these also takes an optional `password`. A right password counts as a fresh sign-in; with two-factor on it passes only that one call. `session()` returns `reauthAt`, so an app can ask for a recent sign-in before its own sensitive actions: `Date.now() - reauthAt.getTime() < RECENT_MS`. On `reauth_required`, ask for the password and call `reauthenticate` (or pass `password` to the same call). A user without a password signs in again with their provider.
 
 All of them return `not_signed_in` without a session, and `forbidden` for a request with an API token.
 

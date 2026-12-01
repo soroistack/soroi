@@ -36,7 +36,7 @@ describe("sign-up with e-mail verification", () => {
     const { url } = lastLink();
     const other = new Browser(auth);
     const response = await other.get(new URL(url).pathname + new URL(url).search);
-    expect(response.headers.get("location")).toBe("https://app.example.test/login?verified=1");
+    expect(response.headers.get("location")).toBe("https://app.example.test/login?verified=reset");
     expect(await other.call((a) => a.user(), { method: "GET" })).toBeNull();
     expect((await auth.users.byEmail("elsewhere@example.com"))?.emailVerified).toBe(true);
   });

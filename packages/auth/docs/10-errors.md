@@ -50,6 +50,7 @@ A thrown `AuthException` that crosses a server function boundary arrives in the 
 | `rate_limited` | Too many attempts |
 | `forbidden_origin` | The request came from another site |
 | `not_signed_in` | The function needs a session |
+| `email_unavailable` | The flow needs an e-mail, and none is set up |
 | `reauth_required` | A sensitive change needs a sign-in in the last 15 minutes, or the password |
 | `invalid_token` | The link or token is not valid, or was used |
 | `link_expired` | The link is too old |

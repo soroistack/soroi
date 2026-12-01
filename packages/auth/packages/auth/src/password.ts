@@ -12,6 +12,7 @@ import {
   link,
   normalizeEmail,
   over,
+  requireEmail,
   validEmail,
 } from "./core.js";
 import { hmac, randomToken } from "./crypto.js";
@@ -70,6 +71,7 @@ export type SignUpInput = { email: string; password: string; name?: string };
 export async function signUp(core: Core, ctx: RequestContext, input: SignUpInput) {
   assertSameOrigin(core, ctx);
   const method = passwordMethod(core);
+  if (method.verifyEmail) requireEmail(core);
   const email = checkEmail(input?.email);
   const password = checkPassword(core, input?.password);
   const name = typeof input?.name === "string" ? input.name.trim().slice(0, 200) || null : null;
@@ -137,6 +139,7 @@ export async function signIn(core: Core, ctx: RequestContext, input: SignInInput
   }
   if (!(await canSignIn(core, email))) throw new AuthException("access_denied");
   if (method.verifyEmail && !user.emailVerified) {
+    requireEmail(core);
     const browser = pendingBrowser(core, ctx);
     if (await hit(core, `verify-resend:${email}`, 3, 3600)) await sendVerification(core, user, browser);
     throw new AuthException("email_not_verified");
@@ -149,6 +152,7 @@ export async function signIn(core: Core, ctx: RequestContext, input: SignInInput
 export async function requestReset(core: Core, ctx: RequestContext, input: { email: string }) {
   assertSameOrigin(core, ctx);
   passwordMethod(core);
+  requireEmail(core);
   const email = checkEmail(input?.email);
   await limitIp(core, ctx, "reset", 20, 3600);
   core.background(async () => {
@@ -190,13 +194,19 @@ export async function resetPassword(core: Core, ctx: RequestContext, input: { to
 export async function resendVerification(core: Core, ctx: RequestContext, input: { email: string }) {
   assertSameOrigin(core, ctx);
   passwordMethod(core);
+  requireEmail(core);
   const email = checkEmail(input?.email);
   await limitIp(core, ctx, "verify-resend", 20, 3600);
   const browser = pendingBrowser(core, ctx);
   core.background(async () => {
     const user = await getUser(core, core.db, "email", email);
     if (user && !user.emailVerified && (await hit(core, `verify-resend:${email}`, 3, 3600))) {
-      await sendVerification(core, user, browser);
+      // Without the password, only the browser that signed up keeps its password through the link.
+      const [pending] = await core.db.query<{ browser: string | null }>(
+        `select browser from ${core.s}.email_tokens where user_id = $1::uuid and kind = 'verify_email'`,
+        [user.id],
+      );
+      await sendVerification(core, user, pending?.browser === browser ? browser : null);
     }
   });
   return { ok: true as const };
