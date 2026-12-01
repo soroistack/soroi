@@ -37,5 +37,9 @@ export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 export function parseServerEnv(source: Record<string, string | undefined>) {
-  return serverEnvSchema.parse(source);
+  return serverEnvSchema.parse({
+    ...source,
+    // Dokkr sets DATABASE_URL for the app that owns the database.
+    POSTGRES_URL: source.POSTGRES_URL ?? source.DATABASE_URL,
+  });
 }

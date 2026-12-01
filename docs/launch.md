@@ -30,7 +30,7 @@ Repo `soroistack/soroi`, branch `main`, root folder `.`, build mode `dockerfile`
 | `BASE_URL` | https://account.soroi.dev | https://notes.soroi.dev | https://issues.soroi.dev |
 | `SOROI_DOMAIN` | soroi.dev | soroi.dev | soroi.dev |
 | `AUTH_SECRET` | same in all three | same | same |
-| Database | `POSTGRES_URL` (Dokkr's role) | `POSTGRES_URL` (`soroi_notes`) | `DATABASE_URL` (`soroi_issues`) |
+| Database | `DATABASE_URL` (set by Dokkr) | `POSTGRES_URL` (`soroi_notes`) | `DATABASE_URL` (`soroi_issues`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | yes | no | no |
 
 The image sets `APP_ENV`, `NODE_ENV` and `PORT`. The domain is baked in at build time (`VITE_SOROI_DOMAIN`, default soroi.dev). Never set `DEV_LOGIN`.
@@ -39,7 +39,7 @@ The image sets `APP_ENV`, `NODE_ENV` and `PORT`. The domain is baked in at build
 
 1. **Backups.** Open the shared Postgres page in Dokkr and check that last night's locked copies are there. Do one restore of any copy (Dokkr docs, `docs/mvp.md`). Put `OFFSITE_BACKUP_PASSPHRASE` and `AUTH_SECRET` in the password manager.
 2. **DNS.** A records for `account`, `notes` and `issues` to 135.181.27.165. Change `@` and `www` in step 8.
-3. **Account.** Create the app with a shared database and set its env. Dokkr sets `DATABASE_URL`; copy it to `POSTGRES_URL`. Deploy. Its release makes the `auth` schema.
+3. **Account.** Create the app with a shared database and set its env. Dokkr sets `DATABASE_URL`, and Account reads it. Deploy. Its release makes the `auth` schema.
 4. **Roles.** On the server, as the Postgres superuser, run `ops/launch/roles.sql` in Account's database with two new random passwords.
 5. **Notes and Issues.** Create the apps without a database, set their env with the roles from step 4, and deploy.
 6. **Owner.** Create the owner's user: `pnpm user:create <email>` against the production database, or Google sign-in for an existing user. Turn on two-factor.

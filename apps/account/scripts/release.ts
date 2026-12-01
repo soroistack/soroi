@@ -2,7 +2,9 @@ import { createAuth, password, pg } from "@soroi/auth";
 import { Pool } from "pg";
 
 // The release command of the image. Account owns the "auth" schema that every Soroi app reads.
-const pool = new Pool({ connectionString: process.env.POSTGRES_URL });
+const pool = new Pool({
+  connectionString: process.env.POSTGRES_URL ?? process.env.DATABASE_URL,
+});
 
 async function release() {
   const auth = createAuth({

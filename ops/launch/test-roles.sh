@@ -78,8 +78,8 @@ failed=0
 code() { curl -s -o /dev/null -w '%{http_code}' -H "cookie: ${2:-}" "$1"; }
 
 (cd "$work/run/account" && env APP_ENV=production NODE_ENV=production BASE_URL=https://account.soroi.dev AUTH_SECRET=$secret \
-  POSTGRES_URL=postgres://soroi_owner_test@localhost:5432/$db node .output/release.cjs)
-start account 4175 soroi_owner_test POSTGRES_URL
+  DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$db node .output/release.cjs)
+start account 4175 soroi_owner_test DATABASE_URL
 check "account made the auth tables" 1 "$(psql -d $db -qAtc "select count(*) from information_schema.tables where table_schema='auth' and table_name='sessions'")"
 psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
 psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
