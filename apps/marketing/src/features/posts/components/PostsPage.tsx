@@ -29,9 +29,10 @@ export function PostsPage() {
             Make your first post
           </p>
           <p className="text-fg-muted max-w-prose text-sm">
-            Describe what you promote. Your AI agent makes four designs and four
-            copies over Connect AI. Pick the best, ask for changes, then export
-            every size for Instagram, Facebook and Google Ads in one zip.
+            Describe what you promote. Then ask your AI agent, connected under
+            Connect AI, to make four designs and four copies. Pick the best, ask
+            for changes, then export every size for Instagram, Facebook and
+            Google Ads in one zip.
           </p>
           <Link to="/new" className={buttonVariants({ variant: "primary" })}>
             <Plus />

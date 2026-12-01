@@ -9,7 +9,8 @@ export function GenerateEmpty({ postId }: { postId: string }) {
     <div className="rounded-panel border-line-strong flex flex-col items-start gap-3 border border-dashed p-6">
       <p className="font-medium">No designs yet</p>
       <p className="text-fg-muted text-sm">
-        Your AI agent makes 4 designs and 4 copies from the brief.
+        Save a request, then ask your AI agent to do it. It makes 4 designs and
+        4 copies from the brief.
       </p>
       <Button
         variant="primary"

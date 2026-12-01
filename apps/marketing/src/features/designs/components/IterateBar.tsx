@@ -40,7 +40,8 @@ export function IterateBar({
         <span className="font-medium">Change “{design.spec.name}”</span>
         <span className="text-fg-subtle">
           {" "}
-          · your AI makes 3 variants of it
+          · saves a request for 3 variants. Your AI agent makes them when you
+          ask it.
         </span>
       </label>
       <div className="flex gap-2">
