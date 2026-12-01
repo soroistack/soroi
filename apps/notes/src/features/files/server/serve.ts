@@ -17,9 +17,17 @@ async function sharedPageHas(shareId: string, workspaceId: string, id: string) {
 }
 
 // This runs outside a TanStack request, so the session comes from the request itself.
-async function isMember(request: Request, workspaceId: string) {
+// `cookies` gets a renewed session cookie, which the response must carry.
+async function isMember(
+  request: Request,
+  workspaceId: string,
+  cookies: Headers,
+) {
   const api = auth.withRequest(request);
-  if (!(await api.user())) return false;
+  const user = await api.user();
+  for (const cookie of api.headers.getSetCookie())
+    cookies.append("set-cookie", cookie);
+  if (!user) return false;
   const workspaces = await api.workspaces.list();
   return workspaces.some((row) => row.workspace.id === workspaceId);
 }
@@ -32,18 +40,16 @@ export async function serveFile(request: Request, id: string) {
   if (!found) return notFound;
 
   const shareId = new URL(request.url).searchParams.get("s");
+  const headers = new Headers();
   const allowed = shareId
     ? await sharedPageHas(shareId, found.workspaceId, id)
-    : await isMember(request, found.workspaceId);
-  if (!allowed) return notFound;
+    : await isMember(request, found.workspaceId, headers);
+  if (!allowed) return new Response("Not found", { status: 404, headers });
 
-  return new Response(new Uint8Array(found.bytes), {
-    headers: {
-      "content-type": found.mime,
-      "content-length": String(found.size),
-      // A file never changes after upload.
-      "cache-control": "private, max-age=31536000, immutable",
-      "x-content-type-options": "nosniff",
-    },
-  });
+  headers.set("content-type", found.mime);
+  headers.set("content-length", String(found.size));
+  // A file never changes after upload.
+  headers.set("cache-control", "private, max-age=31536000, immutable");
+  headers.set("x-content-type-options", "nosniff");
+  return new Response(new Uint8Array(found.bytes), { headers });
 }

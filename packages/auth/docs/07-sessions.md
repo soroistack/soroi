@@ -55,7 +55,8 @@ await auth.sessions.revokeOthers();            // "sign out everywhere else"
 - Name `__Host-auth_session` on https, `auth_session` on http.
 - `HttpOnly`, `Secure` (https), `SameSite=Lax`, `Path=/`, no `Domain`.
 - The value is 32 random bytes. The database stores its SHA-256 hash, so a database leak gives no usable sessions.
-- 30 days by default (`session.days`). A session used in its second half gets a full new period.
+- 365 days by default (`session.days`, at most 400 because browsers cap cookies there). A session used on a new day gets a full new period, so a person who keeps using the app stays signed in. The renewal writes to the database at most once a day per session; `last_seen_at` moves at most every 5 minutes.
+- The database expiry moves only when the cookie is set too. With `withRequest`, send `api.headers` with the response, also after a plain read.
 
 ## Cross-site requests
 

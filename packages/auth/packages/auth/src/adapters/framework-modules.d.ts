@@ -6,6 +6,7 @@ declare module "@tanstack/react-router" {
 declare module "@tanstack/react-start/server" {
   export function setCookie(name: string, value: string, options?: Record<string, unknown>): void;
   export function getRequestIP(options?: { xForwardedFor?: boolean }): string | undefined;
+  export function getResponseHeaders(): Headers;
 }
 
 declare module "next/headers" {

@@ -97,19 +97,29 @@ async function loadCookieSession(core: Core, ctx: RequestContext): Promise<Sessi
   const session = toSession(row);
   const user = toUser(row);
   const now = Date.now();
-  // Sliding expiry: a session used in its second half gets a full new period.
+  // Sliding expiry: a session used on a new day gets a full new period, so only a long
+  // absence signs a person out. It writes at most once a day per session.
   // The database moves only when the cookie moves too; where cookies cannot be set
   // (a Next.js server component), the next action or route handler does the refresh.
-  if (session.expiresAt.getTime() - now < (core.sessionDays * DAY * 1000) / 2) {
+  // `withRequest` cannot know this: its caller must send `headers` with the response.
+  const periodMs = core.sessionDays * DAY * 1000;
+  const refreshAfterMs = Math.min(DAY * 1000, periodMs / 2);
+  let refreshed = false;
+  if (session.expiresAt.getTime() - now < periodMs - refreshAfterMs) {
     if (await ctx.setCookie(core.cookies.session, token, core.sessionDays * DAY)) {
-      const [updated] = await core.db.query<{ expires_at: string }>(
+      const [updated] = await core.db.query<{ expires_at: string; last_seen_at: string }>(
         `update ${core.s}.sessions set expires_at = now() + make_interval(days => $2::int), last_seen_at = now()
-         where id = $1 returning expires_at`,
+         where id = $1 returning expires_at, last_seen_at`,
         [session.id, core.sessionDays],
       );
-      if (updated) session.expiresAt = new Date(updated.expires_at);
+      if (updated) {
+        session.expiresAt = new Date(updated.expires_at);
+        session.lastSeenAt = new Date(updated.last_seen_at);
+      }
+      refreshed = true;
     }
-  } else if (now - session.lastSeenAt.getTime() > 5 * 60_000) {
+  }
+  if (!refreshed && now - session.lastSeenAt.getTime() > 5 * 60_000) {
     await core.db.query(`update ${core.s}.sessions set last_seen_at = now() where id = $1`, [session.id]);
   }
   return { user, session, reauthAt: new Date(row.s_reauth_at as string) };

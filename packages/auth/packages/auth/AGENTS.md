@@ -55,6 +55,8 @@ Connect the framework. Mount the routes on `<basePath>/*` and call the API from 
 | Hono | none | `app.all("/auth/*", (c) => auth.handler(c.req.raw))` | POST route: `const api = auth.withRequest(c.req.raw)`; return `api.headers` | middleware: `auth.withRequest(c.req.raw).user()` |
 | Any (web Request) | none | send `/auth/*` to `auth.handler(request)` | POST handler with `auth.withRequest(request)`; copy `api.headers` (Set-Cookie) to the response | `auth.withRequest(request).user()` |
 
+Sessions last 365 days (`session.days`, at most 400) and renew once a day when used. Reads renew too, so copy `api.headers` to the response after every `withRequest` call, reads included. Inside a TanStack Start request: `sendCookies(api.headers)` from `@soroi/auth/tanstack`.
+
 Next.js server components only read (`user`, `session`, `requireUser`); they cannot set cookies.
 
 Routes it serves (all redirect, none render):
@@ -114,7 +116,8 @@ auth.tokens.list() / revoke({ id })
 // Tokens only read through the package (user, session, workspace reads in their own workspace).
 // The package does not check scopes: check session().scopes in your API routes.
 
-auth.handler(request) / auth.routes / auth.withRequest(request) // + .headers with Set-Cookie
+auth.handler(request) / auth.routes / auth.withRequest(request) // + .headers with Set-Cookie, also after reads
+sendCookies(api.headers)                          // @soroi/auth/tanstack: adds them to the current response
 auth.users.create({ email, password?, name?, emailVerified? }) / get(id) / byEmail(email) / setPassword(id, pw) / delete(id)
 auth.migrate() / auth.doctor() / auth.settled()   // settled: wait for background e-mails (tests)
 ```

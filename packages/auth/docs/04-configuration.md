@@ -71,7 +71,7 @@ The package links and redirects to your pages. It never renders them.
 | `email` | console outside production | `{ from, send, templates }`. See [E-mails](/docs/emails). |
 | `schema` | `"auth"` | Postgres schema for the tables |
 | `basePath` | `"/auth"` | Where you mount `auth.routes` |
-| `session.days` | `30` | Sessions used in their second half get a new full period |
+| `session.days` | `365` | At most 400. A session used on a new day gets a new full period |
 | `cookie.name` | `"auth"` | Cookie names become `__Host-auth_session` etc. |
 | `trustedOrigins` | `[]` | Extra origins allowed to call sign-in and other changes |
 | `ip` | last `x-forwarded-for`, then `x-real-ip`, then the socket address from the adapter | Client IP for rate limits. Per-IP limits are skipped when no IP is known. Set it when your proxy chain is longer than one hop (for example Cloudflare in front of Caddy). |

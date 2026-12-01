@@ -1,5 +1,5 @@
 import { createAuth, password, pg } from "@soroi/auth";
-import { tanstackStart } from "@soroi/auth/tanstack";
+import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
 import { appUrl, suiteOrigins } from "@soroi/suite/urls";
 import { identityConnection } from "~/features/accounts/server/identity-db";
 import { env } from "~/platform/env";
@@ -54,6 +54,8 @@ export async function viewerFromHeaders(
     new Request(env.BASE_URL, { headers: { cookie } }),
   );
   const current = await api.session();
+  // A read can renew the shared session. The new cookie must go out with this response.
+  sendCookies(api.headers);
   if (!current || current.session.method === "token") return null;
   return {
     user: {

@@ -7,6 +7,7 @@ type ServerModule = {
   getWebRequest?: () => Request;
   setCookie: (name: string, value: string, options: Record<string, unknown>) => void;
   getRequestIP?: (options?: { xForwardedFor?: boolean }) => string | undefined;
+  getResponseHeaders?: () => Headers;
 };
 
 /**
@@ -25,4 +26,22 @@ export function tanstackStart(): FrameworkAdapter {
     },
     getIP: () => module.getRequestIP?.() ?? null,
   };
+}
+
+/**
+ * Sends the cookies of `auth.withRequest(...)` with the current TanStack Start response.
+ * Call it after every `withRequest` read inside a request, or a renewed session never reaches the browser.
+ * Returns false outside a request (a script, a test, a WebSocket message).
+ */
+export function sendCookies(headers: Headers): boolean {
+  const cookies = headers.getSetCookie();
+  if (!cookies.length) return true;
+  let response: Headers;
+  try {
+    response = (server as unknown as ServerModule).getResponseHeaders!();
+  } catch {
+    return false;
+  }
+  for (const cookie of cookies) response.append("set-cookie", cookie);
+  return true;
 }

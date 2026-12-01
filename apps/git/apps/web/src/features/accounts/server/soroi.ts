@@ -1,5 +1,5 @@
 import { bunSql, createAuth, password } from "@soroi/auth";
-import { tanstackStart } from "@soroi/auth/tanstack";
+import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
 import { appUrl, suiteOrigins } from "@soroi/suite/urls";
 import { SQL } from "bun";
 import { and, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
@@ -56,6 +56,8 @@ export async function soroiSessionUserId(headers: Headers) {
     new Request(env.PLAINGIT_URL, { headers }),
   );
   const found = await api.user();
+  // A read can renew the shared session. The new cookie must go out with this response.
+  sendCookies(api.headers);
   return found?.id ?? null;
 }
 

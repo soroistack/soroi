@@ -1,5 +1,5 @@
 import { createAuth, password, pg } from "@soroi/auth";
-import { tanstackStart } from "@soroi/auth/tanstack";
+import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
 import { suiteOrigins } from "@soroi/suite/urls";
 import pgLib from "pg";
 import { accountUrl } from "~/platform/account-links";
@@ -36,6 +36,8 @@ export const auth = createAuth({
 export async function viewerFromHeaders(headers: Headers) {
   const api = auth.withRequest(new Request(env.BASE_URL, { headers }));
   const user = await api.user();
+  // A read can renew the shared session. The new cookie must go out with this response.
+  sendCookies(api.headers);
   if (!user) return null;
   const current = await api.workspaces.current();
   return {
@@ -52,6 +54,7 @@ export type Viewer = NonNullable<Awaited<ReturnType<typeof viewerFromHeaders>>>;
 export async function workspacesFromHeaders(headers: Headers) {
   const api = auth.withRequest(new Request(env.BASE_URL, { headers }));
   const rows = await api.workspaces.list();
+  sendCookies(api.headers);
   return rows.map((row) => ({
     id: row.workspace.id,
     name: row.workspace.name,

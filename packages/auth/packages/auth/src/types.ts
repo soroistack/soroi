@@ -143,6 +143,7 @@ export type AuthConfig = {
   schema?: string;
   /** Mount path of `auth.routes`. Default "/auth". */
   basePath?: string;
+  /** Default 365 days, at most 400. A session used on a new day gets a full new period. */
   session?: { days?: number };
   /**
    * `domain` shares the session with subdomains, e.g. "soroi.dev" for every app on *.soroi.dev.

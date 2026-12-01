@@ -1,4 +1,5 @@
 import type { Viewer } from "~/features/accounts/accounts";
+import { sendCookies } from "@soroi/auth/tanstack";
 import { auth } from "~/features/accounts/server/auth";
 import { env } from "~/platform/env";
 
@@ -7,6 +8,8 @@ export async function viewerFromHeaders(
 ): Promise<Viewer | null> {
   const api = auth.withRequest(new Request(env.GLANCE_URL, { headers }));
   const user = await api.user();
+  // A read can renew the shared session. The new cookie must go out with this response.
+  sendCookies(api.headers);
   if (!user) return null;
   const current = await api.workspaces.current();
   return {
@@ -22,6 +25,7 @@ export async function viewerFromHeaders(
 export async function workspacesFromHeaders(headers: Headers) {
   const api = auth.withRequest(new Request(env.GLANCE_URL, { headers }));
   const rows = await api.workspaces.list();
+  sendCookies(api.headers);
   return rows.map((row) => ({
     id: row.workspace.id,
     name: row.workspace.name,

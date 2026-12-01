@@ -109,7 +109,7 @@ describe("adapters that cannot set cookies here", async () => {
     canWrite = true;
     current = new Request("https://app.example.test/", { headers: { cookie } });
     expect((await auth.user())?.email).toBe("ro@example.com");
-    expect(await days()).toBeGreaterThanOrEqual(29);
+    expect(await days()).toBeGreaterThanOrEqual(364);
     await sql.unsafe(`drop schema if exists "${schema2}" cascade`);
   });
 });

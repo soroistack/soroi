@@ -20,7 +20,7 @@ export const auth = createAuth({
 
 // any framework: Hono, Bun.serve, SvelteKit, … (TanStack Start and Next.js adapters drop the withRequest)
 const api = auth.withRequest(request);
-const result = await api.password.signIn({ email, password }); // set api.headers on the response
+const result = await api.password.signIn({ email, password }); // set api.headers on the response, also after reads
 if (!result.ok) showError(result.error); // "invalid_credentials" | "email_not_verified" | …
 ```
 

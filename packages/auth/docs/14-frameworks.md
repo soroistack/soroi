@@ -38,6 +38,17 @@ export const ServerRoute = createServerFileRoute("/auth/$").methods(auth.routes)
 - In `beforeLoad`, call a server function that calls `auth.user()`. `beforeLoad` also runs in the browser.
 - `requireUser()` and `workspaces.requireMember()` throw a TanStack `redirect` when signed out. Inside a server function, `next` comes from the page (the `Referer`), not from the server function URL.
 - Make every server function that changes something `method: "POST"`. The package refuses changes over GET.
+- A read with `auth.withRequest(...)` inside a TanStack request can renew the session. Pass its `headers` to `sendCookies` from `@soroi/auth/tanstack`, which adds them to the current response:
+
+```ts
+import { sendCookies } from "@soroi/auth/tanstack";
+
+const api = auth.withRequest(new Request(url, { headers }));
+const user = await api.user();
+sendCookies(api.headers);
+```
+
+- In server routes, do not return `Response.redirect()` after a session read. Its headers are immutable, so TanStack Start cannot add the cookie and answers 500. Use `new Response(null, { status: 302, headers: { location } })`.
 
 ## Next.js (App Router)
 
@@ -62,7 +73,7 @@ The adapter builds the request from `headers()` and sets cookies with `cookies()
 
 ## Any other framework
 
-Use `auth.withRequest(request)`. It binds the API to one request. Cookies collect in `headers`; copy them to your response.
+Use `auth.withRequest(request)`. It binds the API to one request. Cookies collect in `headers`; copy them to your response. This includes plain reads such as `user()`: a read can renew the session, and the database moves on the assumption that the cookie does too.
 
 ```ts
 async function signIn(request: Request) {

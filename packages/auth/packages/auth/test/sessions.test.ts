@@ -11,7 +11,7 @@ describe("sessions", () => {
     const api = auth.withRequest(new Browser(auth).request("/", { method: "POST" }));
     await api.password.signIn({ email: "c@example.com", password: "long enough pw" });
     const cookie = api.headers.getSetCookie()[0]!;
-    expect(cookie).toMatch(/^__Host-auth_session=[\w-]{43}; Path=\/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax$/);
+    expect(cookie).toMatch(/^__Host-auth_session=[\w-]{43}; Path=\/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax$/);
   });
 
   test("only a hash of the token is stored", async () => {
@@ -40,17 +40,54 @@ describe("sessions", () => {
     expect(api.headers.getSetCookie()[0]).toContain("Max-Age=0");
   });
 
-  test("sessions in the second half of their life get extended", async () => {
+  const expiry = async (userId: string) =>
+    (
+      await auth[CORE].db.query<{ days: number; seen: number }>(
+        `select extract(epoch from expires_at - now()) / 86400 as days, extract(epoch from now() - last_seen_at) as seen
+         from ${auth[CORE].s}.sessions where user_id = $1::uuid`,
+        [userId],
+      )
+    ).map((row) => ({ days: Number(row.days), seen: Number(row.seen) }))[0]!;
+
+  test("sessions last 365 days and a near expiry gets a full new period", async () => {
     const session = await signInAs(auth, "slide@example.com");
+    expect((await expiry(session.user.id)).days).toBeGreaterThan(364.9);
     await auth[CORE].db.query(`update ${auth[CORE].s}.sessions set expires_at = now() + interval '2 days' where user_id = $1::uuid`, [session.user.id]);
     const api = auth.withRequest(session.request());
     expect(await api.user()).not.toBeNull();
-    expect(api.headers.getSetCookie()[0]).toContain("Max-Age=2592000");
-    const [row] = await auth[CORE].db.query<{ days: number }>(
-      `select extract(day from expires_at - now())::int as days from ${auth[CORE].s}.sessions where user_id = $1::uuid`,
+    expect(api.headers.getSetCookie()[0]).toContain("Max-Age=31536000");
+    expect((await expiry(session.user.id)).days).toBeGreaterThan(364.9);
+  });
+
+  test("a session used on a new day is renewed, and at most once a day", async () => {
+    const session = await signInAs(auth, "daily@example.com");
+    const fresh = auth.withRequest(session.request());
+    expect(await fresh.user()).not.toBeNull();
+    expect(fresh.headers.getSetCookie()).toEqual([]);
+
+    await auth[CORE].db.query(
+      `update ${auth[CORE].s}.sessions set expires_at = now() + interval '364 days' - interval '1 minute',
+       last_seen_at = now() - interval '1 day' where user_id = $1::uuid`,
       [session.user.id],
     );
-    expect(row!.days).toBeGreaterThanOrEqual(29);
+    const nextDay = auth.withRequest(session.request());
+    expect(await nextDay.user()).not.toBeNull();
+    expect(nextDay.headers.getSetCookie()[0]).toContain("Max-Age=31536000");
+    const after = await expiry(session.user.id);
+    expect(after.days).toBeGreaterThan(364.9);
+    expect(after.seen).toBeLessThan(5);
+
+    const again = auth.withRequest(session.request());
+    expect(await again.user()).not.toBeNull();
+    expect(again.headers.getSetCookie()).toEqual([]);
+  });
+
+  test("session.days is capped at the 400 days that browsers allow", async () => {
+    const long = setup({ session: { days: 1000 } }).auth;
+    const api = long.withRequest(new Browser(long).request("/", { method: "POST" }));
+    await long.users.create({ email: "long@example.com", password: "long enough pw" });
+    await api.password.signIn({ email: "long@example.com", password: "long enough pw" });
+    expect(api.headers.getSetCookie()[0]).toContain(`Max-Age=${400 * 86400}`);
   });
 
   test("expired sessions do not count", async () => {

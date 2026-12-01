@@ -6,6 +6,11 @@ import { defaultCloudDeps } from "~/features/cloud-resources/server/service";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
+// Response.redirect() has immutable headers, so TanStack Start cannot add a renewed
+// session cookie to it and answers 500.
+const seeOther = (to: URL) =>
+  new Response(null, { status: 302, headers: { location: to.toString() } });
+
 // The Dokkr GitHub App's setup URL. GitHub sends the person here after they install the app.
 export const Route = createFileRoute("/api/git/github/setup")({
   server: {
@@ -19,7 +24,7 @@ export const Route = createFileRoute("/api/git/github/setup")({
             "gitError",
             "Sign in to Soroi, then connect GitHub again.",
           );
-          return Response.redirect(back.toString(), 302);
+          return seeOther(back);
         }
         const result = await completeGithubInstall(
           db,
@@ -34,7 +39,7 @@ export const Route = createFileRoute("/api/git/github/setup")({
         );
         if (result.ok) back.searchParams.set("connected", "github");
         else back.searchParams.set("gitError", result.reason);
-        return Response.redirect(back.toString(), 302);
+        return seeOther(back);
       },
     },
   },

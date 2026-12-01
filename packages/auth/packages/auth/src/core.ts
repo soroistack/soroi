@@ -141,7 +141,8 @@ export function createCore(config: AuthConfig): Core {
     basePath,
     pages,
     secure,
-    sessionDays: config.session?.days ?? 30,
+    // Browsers cap cookie lifetimes at 400 days.
+    sessionDays: Math.min(config.session?.days ?? 365, 400),
     rateLimit: config.rateLimit ?? true,
     password,
     oauth,
