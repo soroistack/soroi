@@ -101,7 +101,7 @@ describe.skipIf(!ready)("suite mode", () => {
   test("a visitor sees the landing page without self-hosting", async () => {
     const res = await server.anon.get("/");
     expect(res.status).toBe(200);
-    const html = await res.text();
+    const html = res.text;
     expect(html).toContain("Git hosting with nothing extra");
     expect(html).toContain(`${accountOrigin}/login?next=`);
     expect(html).not.toContain("Host it yourself");
