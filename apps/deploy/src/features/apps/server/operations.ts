@@ -8,12 +8,13 @@ import type {
 } from "~/features/operations/server/define-operation";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { formatMb } from "~/features/app-databases/app-databases";
 import { moveAppInput } from "~/features/apps/app-move";
 import {
   addDomainInput,
   appIdInput,
+  changeSourceInput,
   createAppInput,
   deployAppInput,
   MAX_ENV_VARS,
@@ -448,7 +449,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const updateSettings = defineOperation({
     name: "app.update_settings",
     description:
-      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder or build settings, or whether a push to the branch deploys (deployOnPush). Free. Takes effect with the next deploy; call deploy_app to apply it now.",
+      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder or build settings, or deployOnPush: for git apps whether a push to the branch deploys, for image apps whether each image CI sends deploys at once or waits for deploy_app. Free. Takes effect with the next deploy; call deploy_app to apply it now. To switch between building from git and running CI images, use app_change_source.",
     input: updateAppSettingsInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
@@ -456,9 +457,6 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       if (changes.length === 0) throw refuse("Nothing changes.");
       if (input.branch !== undefined && app.sourceMode !== "git") {
         throw refuse("Only apps that deploy from git have a branch.");
-      }
-      if (input.deployOnPush !== undefined && app.sourceMode !== "git") {
-        throw refuse("Only apps that deploy from git deploy on push.");
       }
       const reservedBefore = app.resourceMode === "reserved" ? app.memoryMb : 0;
       const reservedAfter =
@@ -524,6 +522,172 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         })
         .where(eq(App.id, app.id));
       return { appId: app.id, name: app.name };
+    },
+  });
+
+  async function resolveSourceChange(
+    ctx: OperationContext,
+    input: z.output<typeof changeSourceInput>,
+  ) {
+    const app = await idleApp(ctx.db, ctx.workspace.id, input.appId);
+    const source = input.source;
+    if (source.kind === app.sourceMode) {
+      throw refuse(
+        source.kind === "git"
+          ? `App "${app.name}" already builds from git. Change its branch with app_update_settings.`
+          : `App "${app.name}" already runs images from CI.`,
+      );
+    }
+    if (source.kind === "image") return { app, git: null };
+    const connectionId = source.connectionId ?? app.gitConnectionId;
+    const repo = source.repo ?? app.repoFullName;
+    if (!connectionId || !repo) {
+      throw refuse(
+        `App "${app.name}" has no repository yet. Give connectionId and repo.`,
+      );
+    }
+    const connection = await requireConnection(
+      ctx.db,
+      ctx.workspace.id,
+      connectionId,
+    );
+    const sameRepo =
+      connection.id === app.gitConnectionId &&
+      repo.toLowerCase() === app.repoFullName?.toLowerCase();
+    const branch = source.branch ?? (sameRepo ? app.branch : null);
+    if (!branch) throw refuse(`Give the branch of ${repo} to deploy.`);
+    return { app, git: { connection, repo, branch, sameRepo } };
+  }
+
+  const changeSource = defineOperation({
+    name: "app.change_source",
+    description:
+      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s CI tab in Dokkr (shown once) and commits a workflow from that tab. Needs approval. Free.',
+    input: changeSourceInput,
+    plan: async (ctx, input) => {
+      const { app, git } = await resolveSourceChange(ctx, input);
+      const unchanged =
+        "Nothing restarts: the running version keeps serving. Env vars, databases, domains and deploy history stay, and rollbacks still run earlier deployments.";
+      if (!git) {
+        const repo = app.repoFullName ?? "the repository";
+        return {
+          summary: `Run images from CI for app "${app.name}"`,
+          effects: [
+            `Stop building ${repo}${app.branch ? ` (branch ${app.branch})` : ""} on the server. Pushes no longer deploy.`,
+            "Run the images your CI builds and sends to Dokkr's deploy hook",
+            app.deployOnPush
+              ? "Deploy each image CI sends at once"
+              : "Keep each image CI sends waiting until you deploy it (deploy on push is off)",
+            app.deployTokenHash
+              ? "The app's deploy token stays valid"
+              : "The app has no deploy token yet: create one on its CI tab. Dokkr shows it once.",
+            ...(app.repoFullName
+              ? [
+                  `Keep the link to ${app.repoFullName}, so switching back is one step`,
+                ]
+              : []),
+            unchanged,
+          ],
+          destructive: false,
+          sensitive: "Changing where an app's code comes from needs approval.",
+          paid: false,
+          cost: FREE,
+          subject: subjectOf(app),
+        };
+      }
+      const server = app.serverResourceId
+        ? await getResource(
+            ctx.db,
+            ctx.workspace.id,
+            "server",
+            app.serverResourceId,
+          )
+        : null;
+      const gitlab = git.connection.provider === "gitlab";
+      const oldHook = app.gitProvider === "gitlab" && app.gitlabHookId;
+      return {
+        summary: `Build app "${app.name}" from git`,
+        effects: [
+          `Build ${git.repo} (branch ${git.branch}) on ${server ? `server "${server.name}"` : "the app's server"} instead of running images from CI`,
+          app.deployOnPush
+            ? `Deploy every push to ${git.branch}`
+            : `Deploy ${git.branch} by hand only, not on push`,
+          buildLine(app.build),
+          ...(oldHook && !(gitlab && git.sameRepo)
+            ? [
+                `Remove the GitLab push webhook from ${app.repoFullName ?? "the old project"}`,
+              ]
+            : []),
+          ...(gitlab && !(oldHook && git.sameRepo)
+            ? [`Add a push webhook to the GitLab project ${git.repo}`]
+            : []),
+          ...(app.pendingImage
+            ? [`Drop the waiting image ${app.pendingImage.image}`]
+            : []),
+          ...(app.deployTokenHash
+            ? [
+                "The deploy token stays valid: images CI sends to the deploy hook still deploy",
+              ]
+            : []),
+          unchanged,
+        ],
+        destructive: false,
+        sensitive: "Changing where an app's code comes from needs approval.",
+        paid: false,
+        cost: FREE,
+        subject: subjectOf(app),
+      };
+    },
+    execute: async (ctx, input) => {
+      const { db } = ctx;
+      const { app, git } = await resolveSourceChange(ctx, input);
+      if (!git) {
+        await db
+          .update(App)
+          .set({ sourceMode: "image" })
+          .where(eq(App.id, app.id));
+        return {
+          appId: app.id,
+          name: app.name,
+          sourceMode: "image" as const,
+          deployTokenSet: app.deployTokenHash !== null,
+        };
+      }
+      const loaded = await load();
+      const repo = await resolveRepo(db, git.connection, git.repo, loaded);
+      const gitlab = git.connection.provider === "gitlab";
+      const keepHook =
+        gitlab &&
+        app.gitProvider === "gitlab" &&
+        app.gitlabHookId !== null &&
+        repo.id === app.repoId;
+      if (!keepHook && app.gitProvider === "gitlab" && app.gitlabHookId) {
+        await removeGitlabHook(db, app, loaded);
+      }
+      const [updated] = await db
+        .update(App)
+        .set({
+          sourceMode: "git",
+          gitConnectionId: git.connection.id,
+          gitProvider: git.connection.provider,
+          repoFullName: repo.fullName,
+          repoId: repo.id,
+          repoCloneUrl: repo.cloneUrl,
+          branch: git.branch,
+          pendingImage: null,
+          ...(keepHook ? {} : { webhookTokenHash: null, gitlabHookId: null }),
+        })
+        .where(eq(App.id, app.id))
+        .returning();
+      if (!updated) throw new Error("App update returned no row.");
+      if (gitlab && !keepHook) await installGitlabHook(db, updated, loaded);
+      return {
+        appId: app.id,
+        name: app.name,
+        sourceMode: "git" as const,
+        repo: repo.fullName,
+        branch: git.branch,
+      };
     },
   });
 
@@ -889,19 +1053,26 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     name: "app.deploy",
     toolName: "deploy_app",
     description:
-      "Deploys an app now: the head of its branch, or a given commit, for git apps; the current image again for image apps. Free. A newer deploy replaces a queued one; one deploy builds at a time. Follow it with list_deployments and get_deployment_logs.",
+      "Deploys an app now: the head of its branch, or a given commit, for git apps. Image apps: the image CI sent last that waits for a deploy (deployOnPush off), else the current image again. The plan names the image. Free. A newer deploy replaces a queued one; one deploy builds at a time. Follow it with list_deployments and get_deployment_logs.",
     input: deployAppInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
+      let imageLine = "";
       if (app.sourceMode === "image") {
         if (input.commitSha)
           throw refuse("Image apps deploy images, not commits.");
-        const image = await currentImage(db, app);
-        if (!image) {
+        const next = await nextImage(db, app);
+        if (!next) {
           throw refuse(
             `App "${app.name}" has no image yet. Your CI deploys it through the deploy hook.`,
           );
         }
+        const commit = next.commitSha
+          ? ` (commit ${shortSha(next.commitSha)})`
+          : "";
+        imageLine = next.pending
+          ? `Deploy image ${next.image}${commit}, which CI sent and which waits for a deploy`
+          : `Deploy the current image ${next.image}${commit} again`;
       }
       return {
         summary: `Deploy app "${app.name}"`,
@@ -910,7 +1081,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
             ? input.commitSha
               ? `Build and deploy commit ${shortSha(input.commitSha)} of ${app.repoFullName}`
               : `Build and deploy the head of ${app.branch} of ${app.repoFullName}`
-            : `Deploy the current image of "${app.name}" again`,
+            : imageLine,
           "The current version keeps serving until the new one passes its health check",
         ],
         destructive: false,
@@ -951,20 +1122,34 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           { box: loaded.box, now: loaded.now() },
         );
       } else {
-        const image = await currentImage(db, app);
-        if (!image) throw refuse(`App "${app.name}" has no image yet.`);
+        const next = await nextImage(db, app);
+        if (!next) throw refuse(`App "${app.name}" has no image yet.`);
         outcome = await queueDeployment(
           db,
           {
             appId: app.id,
             trigger: "manual",
             sourceKind: "image",
-            sourceImage: image,
+            sourceImage: next.image,
+            commitSha: next.commitSha,
+            commitMessage: next.message,
             userId: actorUserId(ctx),
             planId: ctx.planId,
           },
           { box: loaded.box, now: loaded.now() },
         );
+        // Only the image this deploy took. A newer one that CI sent meanwhile keeps waiting.
+        if (next.pending && app.pendingImage) {
+          await db
+            .update(App)
+            .set({ pendingImage: null })
+            .where(
+              and(
+                eq(App.id, app.id),
+                sql`${App.pendingImage} = ${JSON.stringify(app.pendingImage)}::jsonb`,
+              ),
+            );
+        }
       }
       await reportQueued(db, app.id, outcome.changed, loaded);
       const result = deploymentOutcome(outcome);
@@ -1236,6 +1421,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   return {
     create,
     updateSettings,
+    changeSource,
     setEnv,
     unsetEnv,
     addDomain,
@@ -1255,14 +1441,33 @@ function actorUserId(ctx: { actor: { type: string; userId?: string } }) {
     : null;
 }
 
-// The image CI pushed for the live deployment. A redeploy pulls it again.
-async function currentImage(db: DbOrTx, app: AppRow) {
+// What deploy_app runs for an image app: the image CI sent while deploy on push was off, else
+// the image CI pushed for the live deployment again.
+async function nextImage(db: DbOrTx, app: AppRow) {
+  if (app.pendingImage) {
+    return {
+      pending: true,
+      image: app.pendingImage.image,
+      commitSha: app.pendingImage.commitSha,
+      message: app.pendingImage.message,
+    };
+  }
   if (!app.currentDeploymentId) return null;
   const [row] = await db
-    .select({ sourceImage: Deployment.sourceImage })
+    .select({
+      sourceImage: Deployment.sourceImage,
+      commitSha: Deployment.commitSha,
+      commitMessage: Deployment.commitMessage,
+    })
     .from(Deployment)
     .where(eq(Deployment.id, app.currentDeploymentId));
-  return row?.sourceImage ?? null;
+  if (!row?.sourceImage) return null;
+  return {
+    pending: false,
+    image: row.sourceImage,
+    commitSha: row.commitSha,
+    message: row.commitMessage,
+  };
 }
 
 function shown(value: unknown) {
@@ -1340,6 +1545,20 @@ function pushChanges(
     input.deployOnPush === app.deployOnPush
   )
     return [];
+  if (app.sourceMode === "image") {
+    return input.deployOnPush
+      ? [
+          "Deploy each image CI sends at once",
+          ...(app.pendingImage
+            ? [
+                `The waiting image ${app.pendingImage.image} stays until you deploy it`,
+              ]
+            : []),
+        ]
+      : [
+          "Keep each image CI sends waiting until you deploy it with Deploy or deploy_app",
+        ];
+  }
   const branch = input.branch ?? app.branch ?? "the branch";
   return [
     input.deployOnPush

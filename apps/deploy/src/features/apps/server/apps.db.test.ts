@@ -979,6 +979,397 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(await deploymentsOf(appId)).toEqual([]);
   });
 
+  function planOf(
+    member: Member,
+    operation: string,
+    input: Record<string, unknown>,
+    actor: Member["actor"] | "mcp" = member.actor,
+  ) {
+    return t.get().operations.planOperation(
+      t.get().db,
+      {
+        workspace: member.workspace,
+        actor:
+          actor === "mcp"
+            ? {
+                type: "mcp",
+                userId: member.user.id,
+                tokenId: randomUUID(),
+                scope: "write",
+                spendCapCents: 0,
+              }
+            : actor,
+        operation,
+        input,
+      },
+      mods().deps,
+    );
+  }
+
+  async function effectsOf(
+    member: Member,
+    operation: string,
+    input: Record<string, unknown>,
+  ) {
+    const planned = await planOf(member, operation, input);
+    if (!planned.ok) throw new Error(planned.message);
+    return planned.plan.effects;
+  }
+
+  function ciCall(token: string, body: Record<string, unknown>) {
+    return mods().ciDeploy.handleCiDeploy(
+      t.get().db,
+      { authorization: `Bearer ${token}`, body, limit: () => true },
+      { box, now: new Date(), baseUrl: "https://dokkr.test" },
+    );
+  }
+
+  it("switches a git app to CI images and back without touching what runs", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const firstId = (created.deployment as { deploymentId: string })
+      .deploymentId;
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(agentToken, first.id, true, `dokkr/web:${firstId}`);
+    // Image prunes after a deploy are not deploys.
+    const deploysClaimed = async () =>
+      (await claim(agentToken)).filter(
+        (entry) => entry.command.type !== "pruneImages",
+      );
+    const { App, AppEnvVar } = mods().schema;
+    await db.insert(AppEnvVar).values({
+      appId,
+      key: "MODE",
+      encryptedValue: box.encrypt("prod"),
+    });
+    const appRow = async () => {
+      const [row] = await db
+        .select()
+        .from(App)
+        .where(drizzle.eq(App.id, appId));
+      if (!row) throw new Error("No app.");
+      return row;
+    };
+
+    // Changing what code runs needs a person when an agent asks.
+    const fromAgent = await planOf(
+      member,
+      "app.change_source",
+      { appId, source: { kind: "image" } },
+      "mcp",
+    );
+    if (!fromAgent.ok) throw new Error(fromAgent.message);
+    expect(fromAgent.plan.status).toBe("pending");
+    expect(
+      await effectsOf(member, "app.change_source", {
+        appId,
+        source: { kind: "image" },
+      }),
+    ).toEqual([
+      "Stop building acme/web (branch main) on the server. Pushes no longer deploy.",
+      "Run the images your CI builds and sends to Dokkr's deploy hook",
+      "Deploy each image CI sends at once",
+      "The app has no deploy token yet: create one on its CI tab. Dokkr shows it once.",
+      "Keep the link to acme/web, so switching back is one step",
+      "Nothing restarts: the running version keeps serving. Env vars, databases, domains and deploy history stay, and rollbacks still run earlier deployments.",
+    ]);
+
+    const switched = await run(member, "app.change_source", {
+      appId,
+      source: { kind: "image" },
+    });
+    expect(switched).toMatchObject({
+      sourceMode: "image",
+      deployTokenSet: false,
+    });
+    expect(await appRow()).toMatchObject({
+      sourceMode: "image",
+      gitConnectionId: connection.id,
+      repoFullName: "acme/web",
+      branch: "main",
+      status: "live",
+      currentDeploymentId: firstId,
+    });
+    expect(await deploysClaimed()).toEqual([]);
+    const envRows = await db
+      .select({ key: AppEnvVar.key })
+      .from(AppEnvVar)
+      .where(drizzle.eq(AppEnvVar.appId, appId));
+    expect(envRows).toEqual([{ key: "MODE" }]);
+    await expect(
+      run(member, "app.change_source", { appId, source: { kind: "image" } }),
+    ).rejects.toThrow(/already runs images from CI/);
+
+    // Pushes, runtime patches and deploy_app no longer build from git.
+    expect((await push(pushBody(SECOND))).body).toEqual({
+      ignored: "no app on this branch",
+    });
+    expect(
+      await mods().service.queuePatchDeployment(db, appId, {
+        box,
+        now: new Date(),
+      }),
+    ).toBeNull();
+    await expect(run(member, "app.deploy", { appId })).rejects.toThrow(
+      /has no image yet/,
+    );
+    const detail = await mods().service.getAppDetail(
+      db,
+      member.workspace.id,
+      appId,
+    );
+    expect(detail.git).toBeNull();
+    expect(detail.linkedRepo).toMatchObject({
+      repo: "acme/web",
+      branch: "main",
+    });
+
+    // CI deploys an image, and a rollback still runs the git build.
+    const token = generateToken("odp");
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token) })
+      .where(drizzle.eq(App.id, appId));
+    expect(
+      (await ciCall(token, { image: "ghcr.io/acme/web:2", commitSha: SECOND }))
+        .status,
+    ).toBe(202);
+    const [ci] = await deploysClaimed();
+    if (!ci) throw new Error("No command.");
+    expect(ci.command).toMatchObject({
+      type: "deployApp",
+      source: { kind: "image", image: "ghcr.io/acme/web:2" },
+    });
+    const ciId = (await deploymentsOf(appId)).at(-1)?.id ?? "";
+    await report(agentToken, ci.id, true, `dokkr/web:${ciId}`);
+    await run(member, "app.rollback", { appId, deploymentId: firstId });
+    const [rollback] = await deploysClaimed();
+    expect(rollback?.command).toMatchObject({
+      type: "rollbackApp",
+      image: `dokkr/web:${firstId}`,
+    });
+    if (!rollback) throw new Error("No command.");
+    await report(agentToken, rollback.id, true, `dokkr/web:${firstId}`);
+
+    // Back to git in one step, with the kept repository.
+    expect(
+      await effectsOf(member, "app.change_source", {
+        appId,
+        source: { kind: "git" },
+      }),
+    ).toContain("Deploy every push to main");
+    await run(member, "app.change_source", { appId, source: { kind: "git" } });
+    expect(await appRow()).toMatchObject({
+      sourceMode: "git",
+      repoFullName: "acme/web",
+      repoId: String(REPO_ID),
+      branch: "main",
+    });
+    expect(await deploysClaimed()).toEqual([]);
+    expect((await push(pushBody(THIRD))).body).toEqual({ queued: 1 });
+  });
+
+  it("needs a repository and a branch to switch an image app to git", async () => {
+    const { member, server, connection } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "img-to-git",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    await expect(
+      run(member, "app.change_source", { appId, source: { kind: "git" } }),
+    ).rejects.toThrow(/has no repository yet/);
+    await expect(
+      run(member, "app.change_source", {
+        appId,
+        source: { kind: "git", connectionId: connection.id, repo: "acme/web" },
+      }),
+    ).rejects.toThrow(/Give the branch of acme\/web/);
+    const result = await run(member, "app.change_source", {
+      appId,
+      source: {
+        kind: "git",
+        connectionId: connection.id,
+        repo: "acme/web",
+        branch: "main",
+      },
+    });
+    expect(result).toMatchObject({
+      sourceMode: "git",
+      repo: "acme/web",
+      branch: "main",
+    });
+    expect(await effectsOf(member, "app.deploy", { appId })).toContain(
+      "Build and deploy the head of main of acme/web",
+    );
+  });
+
+  it("ignores GitLab pushes once the app runs CI images", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "lab",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const token = generateToken("ogl");
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({
+        sourceMode: "git",
+        gitProvider: "gitlab",
+        repoId: "77",
+        repoFullName: "acme/lab",
+        repoCloneUrl: "https://gitlab.test/acme/lab.git",
+        branch: "main",
+        webhookTokenHash: hashToken(token),
+        gitlabHookId: "5",
+      })
+      .where(drizzle.eq(App.id, appId));
+    await run(member, "app.change_source", {
+      appId,
+      source: { kind: "image" },
+    });
+    const hooked = await mods().webhooks.handleGitlabWebhook(
+      db,
+      {
+        rawBody: JSON.stringify({
+          object_kind: "push",
+          ref: "refs/heads/main",
+          after: SECOND,
+          checkout_sha: SECOND,
+          project: { id: 77 },
+          commits: [],
+        }),
+        token,
+        event: "Push Hook",
+        deliveryId: "gl-image",
+      },
+      mods().loaded,
+    );
+    expect(hooked.body).toEqual({ ignored: "the app runs images from CI" });
+    expect(await deploymentsOf(appId)).toEqual([]);
+  });
+
+  it("keeps CI images waiting while deploy on push is off, and deploys the newest by hand", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "held",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const token = generateToken("odp");
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token) })
+      .where(drizzle.eq(App.id, appId));
+    const pendingOf = async () => {
+      const [row] = await db
+        .select({ pendingImage: App.pendingImage })
+        .from(App)
+        .where(drizzle.eq(App.id, appId));
+      return row?.pendingImage ?? null;
+    };
+
+    expect(
+      await effectsOf(member, "app.update_settings", {
+        appId,
+        deployOnPush: false,
+      }),
+    ).toEqual([
+      "Keep each image CI sends waiting until you deploy it with Deploy or deploy_app",
+    ]);
+    await run(member, "app.update_settings", { appId, deployOnPush: false });
+
+    const held = await ciCall(token, {
+      image: "ghcr.io/acme/held:1",
+      commitSha: HEAD,
+      message: "First",
+    });
+    expect(held).toEqual({
+      status: 202,
+      body: {
+        held: true,
+        image: "ghcr.io/acme/held:1",
+        url: `https://dokkr.test/apps/${appId}`,
+      },
+    });
+    await ciCall(token, {
+      image: "ghcr.io/acme/held:2",
+      commitSha: SECOND,
+      message: "Second",
+    });
+    expect(await deploymentsOf(appId)).toEqual([]);
+    expect(await claim(agentToken)).toEqual([]);
+    expect(await pendingOf()).toMatchObject({
+      image: "ghcr.io/acme/held:2",
+      commitSha: SECOND,
+      message: "Second",
+    });
+
+    expect((await effectsOf(member, "app.deploy", { appId }))[0]).toBe(
+      "Deploy image ghcr.io/acme/held:2 (commit 2222222), which CI sent and which waits for a deploy",
+    );
+    expect(await run(member, "app.deploy", { appId })).toMatchObject({
+      status: "building",
+    });
+    expect(await pendingOf()).toBeNull();
+    const [deploy] = await claim(agentToken);
+    if (!deploy) throw new Error("No command.");
+    expect(deploy.command).toMatchObject({
+      source: { kind: "image", image: "ghcr.io/acme/held:2" },
+    });
+    expect((await deploymentsOf(appId))[0]).toMatchObject({
+      trigger: "manual",
+      sourceImage: "ghcr.io/acme/held:2",
+      commitSha: SECOND,
+      commitMessage: "Second",
+    });
+    const deployedId = (await deploymentsOf(appId))[0]?.id ?? "";
+    await report(agentToken, deploy.id, true, `dokkr/held:${deployedId}`);
+    expect((await effectsOf(member, "app.deploy", { appId }))[0]).toBe(
+      "Deploy the current image ghcr.io/acme/held:2 (commit 2222222) again",
+    );
+
+    // On again: the hook deploys at once and drops an older waiting image.
+    await ciCall(token, { image: "ghcr.io/acme/held:3" });
+    await run(member, "app.update_settings", { appId, deployOnPush: true });
+    expect(await pendingOf()).toMatchObject({ image: "ghcr.io/acme/held:3" });
+    expect(await ciCall(token, { image: "ghcr.io/acme/held:4" })).toMatchObject(
+      { status: 202, body: { status: "building" } },
+    );
+    expect(await pendingOf()).toBeNull();
+  });
+
+  it("keeps deploying CI images at once for git apps with deploy on push off", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(agentToken, first.id, false);
+    const token = generateToken("odp");
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token), deployOnPush: false })
+      .where(drizzle.eq(App.id, appId));
+    expect(await ciCall(token, { image: "ghcr.io/acme/web:9" })).toMatchObject({
+      status: 202,
+      body: { status: "building" },
+    });
+  });
+
   it("accepts CI deploys only with the app's deploy token", async () => {
     const { db, drizzle } = t.get();
     const { member, server, agentToken } = await appServerMember();

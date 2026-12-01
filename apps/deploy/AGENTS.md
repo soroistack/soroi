@@ -215,6 +215,8 @@ src/
 - One deployment per app builds at a time. `queueDeployment` locks the app row, cancels older queued ones and dispatches the newest. Status moves only forward (`deployment-state.ts`); live → superseded when a newer one goes live.
 - Webhooks verify before they parse: GitHub with the HMAC of the raw body, GitLab with the app's own hook token (stored hashed). Duplicate deliveries and repeated commits queue nothing. Commit statuses are posted after the response and are best effort.
 - CI deploy tokens and GitLab hook tokens are stored as `hashToken` hashes and shown once.
+- `app.change_source` (tool `app_change_source`) switches an app between building git on the server and running CI images. It keeps the repository fields, the GitLab hook and the deploy token, so switching back is one step, and it never mints a token (operation results are stored). Pushes, GitLab hooks and runtime patch builds act only on apps whose `sourceMode` is git, whatever the live deployment was built from.
+- Image apps with `deployOnPush` off: the CI hook only stores the image in `app.pending_image`; `deploy_app` deploys it and names it in its plan. Git apps with it off still deploy CI hook images at once.
 - Domains with `dns: "dokkr"` run the DNS operations inside `app.add_domain`. Dokkr deletes only the records it made (`app_domain.managed_records`) and only while they still point at the app's server. Every domain change re-sends the server's full route table (`applyRoutes`).
 - Tests never call GitHub, GitLab or Hetzner: inject `fetch` into the provider clients and use the fake Hetzner.
 - `enqueueSealedCommand` stamps each command with `clock_timestamp()`, so commands queued in one transaction keep their order in an agent lane.

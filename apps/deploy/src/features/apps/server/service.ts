@@ -434,20 +434,31 @@ export async function getAppDetail(
       dataPath: app.dataPath,
       build: app.build,
     },
-    git: app.gitConnectionId
+    git:
+      app.sourceMode === "git" && app.gitConnectionId
+        ? {
+            connectionId: app.gitConnectionId,
+            provider: app.gitProvider,
+            repo: app.repoFullName,
+            branch: app.branch,
+            webhook:
+              app.gitProvider === "gitlab"
+                ? app.gitlabHookId
+                  ? ("installed" as const)
+                  : ("missing" as const)
+                : ("app" as const),
+          }
+        : null,
+    // The repository an image app keeps, so switching back to git is one step.
+    linkedRepo: app.repoFullName
       ? {
           connectionId: app.gitConnectionId,
           provider: app.gitProvider,
           repo: app.repoFullName,
           branch: app.branch,
-          webhook:
-            app.gitProvider === "gitlab"
-              ? app.gitlabHookId
-                ? ("installed" as const)
-                : ("missing" as const)
-              : ("app" as const),
         }
       : null,
+    pendingImage: app.sourceMode === "image" ? app.pendingImage : null,
     env,
     domains: domains.map((domain) => ({
       id: domain.id,

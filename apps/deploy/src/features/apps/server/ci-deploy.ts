@@ -1,6 +1,6 @@
 import type { SecretBox } from "~/features/databases/server/agent-commands";
 import type { DbOrTx } from "~/platform/db";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { ciDeployRequest } from "~/features/apps/apps";
 import { queueDeployment } from "~/features/apps/server/deployments";
 import { App } from "~/features/apps/server/schema";
@@ -13,7 +13,8 @@ export interface CiDeployResponse {
 }
 
 // POST /api/deploy from the user's CI: "Authorization: Bearer <app deploy token>" and
-// { image, commitSha?, message? }. Queues an image deployment of that app.
+// { image, commitSha?, message? }. Queues an image deployment of that app. An image app with
+// deployOnPush off only keeps the image as pendingImage, for the owner to deploy.
 export async function handleCiDeploy(
   db: DbOrTx,
   input: {
@@ -30,6 +31,8 @@ export async function handleCiDeploy(
     .select({
       id: App.id,
       deployTokenHash: App.deployTokenHash,
+      sourceMode: App.sourceMode,
+      deployOnPush: App.deployOnPush,
     })
     .from(App)
     .where(and(eq(App.deployTokenHash, tokenHash), isNull(App.deletedAt)));
@@ -49,6 +52,23 @@ export async function handleCiDeploy(
       },
     };
   }
+  const appUrl = `${deps.baseUrl}/apps/${app.id}`;
+  if (app.sourceMode === "image" && !app.deployOnPush) {
+    const pending = {
+      image: parsed.data.image,
+      commitSha: parsed.data.commitSha ?? null,
+      message: parsed.data.message ?? null,
+      receivedAt: deps.now.toISOString(),
+    };
+    await db
+      .update(App)
+      .set({ pendingImage: pending })
+      .where(and(eq(App.id, app.id), isNull(App.deletedAt)));
+    return {
+      status: 202,
+      body: { held: true, image: pending.image, url: appUrl },
+    };
+  }
   const outcome = await queueDeployment(
     db,
     {
@@ -64,13 +84,18 @@ export async function handleCiDeploy(
   if (!outcome.deployment) {
     return { status: 404, body: { error: "unknown_app" } };
   }
+  // A newer image went out, so an older waiting one must not deploy later.
+  await db
+    .update(App)
+    .set({ pendingImage: null })
+    .where(and(eq(App.id, app.id), isNotNull(App.pendingImage)));
   return {
     status: 202,
     body: {
       deploymentId: outcome.deployment.id,
       number: outcome.deployment.number,
       status: outcome.deployment.status,
-      url: `${deps.baseUrl}/apps/${app.id}?deployment=${outcome.deployment.id}`,
+      url: `${appUrl}?deployment=${outcome.deployment.id}`,
     },
   };
 }

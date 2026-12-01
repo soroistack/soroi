@@ -19,6 +19,7 @@ export async function listAppsForPatching(
       appServerId: App.appServerId,
       serverResourceId: App.serverResourceId,
       deploymentId: Deployment.id,
+      sourceMode: App.sourceMode,
       sourceKind: Deployment.sourceKind,
       commitSha: Deployment.commitSha,
       buildKind: Deployment.buildKind,
@@ -33,7 +34,12 @@ export async function listAppsForPatching(
         workspaceId ? eq(App.workspaceId, workspaceId) : undefined,
       ),
     );
-  return rows.map((row) => ({ ...row, runtimes: row.runtimes ?? [] }));
+  // A git build that still runs after a switch to CI images is no longer Dokkr's to rebuild.
+  return rows.map(({ sourceMode, ...row }) => ({
+    ...row,
+    sourceKind: sourceMode === "image" ? ("image" as const) : row.sourceKind,
+    runtimes: row.runtimes ?? [],
+  }));
 }
 
 // Ready app servers with their name and the facts their agent last reported.
@@ -96,7 +102,10 @@ export async function queuePatchDeployment(
     })
     .from(App)
     .innerJoin(Deployment, eq(Deployment.id, App.currentDeploymentId))
-    .where(and(eq(App.id, appId), isNull(App.deletedAt)));
+    // An app switched to CI images may still run a git build. Its CI brings the patches now.
+    .where(
+      and(eq(App.id, appId), eq(App.sourceMode, "git"), isNull(App.deletedAt)),
+    );
   if (live?.sourceKind !== "git" || !live.commitSha) return null;
   const outcome = await queueDeployment(
     db,

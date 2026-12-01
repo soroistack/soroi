@@ -245,7 +245,7 @@ export const imageSourceInput = z.object({
 const deployOnPushSchema = z
   .boolean()
   .describe(
-    "Git apps: true deploys every push to the branch. false deploys only by hand (deploy_app, the UI or the CI deploy hook).",
+    "Git apps: true deploys every push to the branch. false deploys only by hand (deploy_app, the UI or the CI deploy hook). Image apps: true deploys each image CI sends at once. false keeps the newest image waiting until deploy_app deploys it.",
   );
 
 export const createAppInput = z.object({
@@ -291,6 +291,37 @@ export const updateAppSettingsInput = z.object({
   dataPath: runtimeFields.dataPath.optional(),
   build: runtimeFields.build.optional(),
   deployOnPush: deployOnPushSchema.optional(),
+});
+
+export const changeSourceInput = z.object({
+  appId,
+  source: z.discriminatedUnion("kind", [
+    z
+      .object({ kind: z.literal("image") })
+      .describe(
+        "Run images that the user's CI builds and sends to the deploy hook. Dokkr stops building on the server.",
+      ),
+    z
+      .object({
+        kind: z.literal("git"),
+        connectionId: gitSourceInput.shape.connectionId
+          .optional()
+          .describe(
+            "The git connection ID. Default: the connection the app had before.",
+          ),
+        repo: repoSchema
+          .optional()
+          .describe(
+            'Repository path, e.g. "acme/web". Default: the repository the app had before.',
+          ),
+        branch: branchSchema
+          .optional()
+          .describe(
+            "Branch to deploy. Default: the branch the app had before.",
+          ),
+      })
+      .describe("Build the repository on the app's server again."),
+  ]),
 });
 
 // The operation input. The values wait in the in-request stash under valuesRef.
@@ -365,6 +396,7 @@ export const appIdInput = z.object({ appId });
 export const APP_OPERATIONS = [
   "app.create",
   "app.update_settings",
+  "app.change_source",
   "app.unset_env",
   "app.add_domain",
   "app.remove_domain",
@@ -381,6 +413,10 @@ export const planAppInput = z.discriminatedUnion("operation", [
   z.object({
     operation: z.literal("app.update_settings"),
     input: updateAppSettingsInput,
+  }),
+  z.object({
+    operation: z.literal("app.change_source"),
+    input: changeSourceInput,
   }),
   z.object({ operation: z.literal("app.unset_env"), input: unsetEnvInput }),
   z.object({ operation: z.literal("app.add_domain"), input: addDomainInput }),
@@ -401,6 +437,15 @@ export const ciDeployRequest = z.object({
   commitSha: commitSha.optional(),
   message: z.string().max(2_000).optional(),
 });
+
+// An image CI sent to an image app with deployOnPush off. deploy_app deploys it.
+export interface PendingImage {
+  image: string;
+  commitSha: string | null;
+  message: string | null;
+  // ISO time Dokkr received it.
+  receivedAt: string;
+}
 
 export const deploymentsListInput = z.object({
   appId: z.uuid(),
