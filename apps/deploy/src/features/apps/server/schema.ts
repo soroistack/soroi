@@ -164,7 +164,7 @@ export const App = pgTable(
     // Git apps off: a push to the branch queues nothing. Deploys come only from the UI, MCP or the CI hook.
     // Image apps off: the CI hook only stores the image in pendingImage. deploy_app deploys it.
     deployOnPush: t.boolean().notNull().default(true),
-    // The newest image CI sent while deployOnPush was off. Cleared when a deploy takes it.
+    // The newest image CI sent while deployOnPush was off. Cleared when a deploy of it goes live.
     pendingImage: t.jsonb().$type<PendingImage>(),
     build: t.jsonb().$type<BuildSettings>().notNull(),
     port: t.integer().notNull(),

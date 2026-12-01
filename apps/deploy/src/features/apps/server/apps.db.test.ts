@@ -1322,7 +1322,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(await run(member, "app.deploy", { appId })).toMatchObject({
       status: "building",
     });
-    expect(await pendingOf()).toBeNull();
+    expect(await pendingOf()).toMatchObject({ image: "ghcr.io/acme/held:2" });
     const [deploy] = await claim(agentToken);
     if (!deploy) throw new Error("No command.");
     expect(deploy.command).toMatchObject({
@@ -1336,6 +1336,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
     const deployedId = (await deploymentsOf(appId))[0]?.id ?? "";
     await report(agentToken, deploy.id, true, `dokkr/held:${deployedId}`);
+    expect(await pendingOf()).toBeNull();
     expect((await effectsOf(member, "app.deploy", { appId }))[0]).toBe(
       "Deploy the current image ghcr.io/acme/held:2 (commit 2222222) again",
     );
@@ -1348,6 +1349,76 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       { status: 202, body: { status: "building" } },
     );
     expect(await pendingOf()).toBeNull();
+  });
+
+  it("keeps a held CI image until a deploy of it goes live", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "held-retry",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const token = generateToken("odp");
+    const { App } = mods().schema;
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token), deployOnPush: false })
+      .where(drizzle.eq(App.id, appId));
+    const pendingOf = async () => {
+      const [row] = await db
+        .select({ pendingImage: App.pendingImage })
+        .from(App)
+        .where(drizzle.eq(App.id, appId));
+      return row?.pendingImage ?? null;
+    };
+    const deployAndClaim = async () => {
+      await run(member, "app.deploy", { appId });
+      const command = (await claim(agentToken)).find(
+        (entry) => entry.command.type === "deployApp",
+      );
+      if (!command) throw new Error("No command.");
+      return command;
+    };
+
+    await ciCall(token, { image: "ghcr.io/acme/retry:1", commitSha: HEAD });
+    const first = await deployAndClaim();
+    await report(agentToken, first.id, false);
+    expect((await deploymentsOf(appId))[0]?.status).toBe("failed");
+    expect(await pendingOf()).toMatchObject({ image: "ghcr.io/acme/retry:1" });
+    expect((await effectsOf(member, "app.deploy", { appId }))[0]).toBe(
+      "Deploy image ghcr.io/acme/retry:1 (commit 1111111), which CI sent and which waits for a deploy",
+    );
+
+    // CI sends a newer image while the retry runs. The failed retry keeps the newer one.
+    const retry = await deployAndClaim();
+    expect(retry.command).toMatchObject({
+      source: { kind: "image", image: "ghcr.io/acme/retry:1" },
+    });
+    await ciCall(token, { image: "ghcr.io/acme/retry:2", commitSha: SECOND });
+    await report(agentToken, retry.id, false);
+    expect(await pendingOf()).toMatchObject({
+      image: "ghcr.io/acme/retry:2",
+      commitSha: SECOND,
+    });
+
+    // A deploy that goes live keeps a newer image that CI sent meanwhile.
+    const second = await deployAndClaim();
+    await ciCall(token, { image: "ghcr.io/acme/retry:3" });
+    await report(agentToken, second.id, true, "dokkr/retry:2");
+    expect((await deploymentsOf(appId))[2]).toMatchObject({
+      status: "live",
+      sourceImage: "ghcr.io/acme/retry:2",
+    });
+    expect(await pendingOf()).toMatchObject({ image: "ghcr.io/acme/retry:3" });
+
+    const third = await deployAndClaim();
+    await report(agentToken, third.id, true, "dokkr/retry:3");
+    expect(await pendingOf()).toBeNull();
+    expect((await effectsOf(member, "app.deploy", { appId }))[0]).toBe(
+      "Deploy the current image ghcr.io/acme/retry:3 again",
+    );
   });
 
   it("keeps deploying CI images at once for git apps with deploy on push off", async () => {

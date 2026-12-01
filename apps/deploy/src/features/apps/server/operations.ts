@@ -8,7 +8,7 @@ import type {
 } from "~/features/operations/server/define-operation";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { formatMb } from "~/features/app-databases/app-databases";
 import { moveAppInput } from "~/features/apps/app-move";
 import {
@@ -1138,18 +1138,6 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           },
           { box: loaded.box, now: loaded.now() },
         );
-        // Only the image this deploy took. A newer one that CI sent meanwhile keeps waiting.
-        if (next.pending && app.pendingImage) {
-          await db
-            .update(App)
-            .set({ pendingImage: null })
-            .where(
-              and(
-                eq(App.id, app.id),
-                sql`${App.pendingImage} = ${JSON.stringify(app.pendingImage)}::jsonb`,
-              ),
-            );
-        }
       }
       await reportQueued(db, app.id, outcome.changed, loaded);
       const result = deploymentOutcome(outcome);

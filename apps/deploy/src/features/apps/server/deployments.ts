@@ -490,6 +490,20 @@ export async function finishDeployment(
           .update(App)
           .set({ status: "live", currentDeploymentId: live.id })
           .where(eq(App.id, app.id));
+        if (live.sourceKind === "image" && live.sourceImage) {
+          // A held CI image stays until a deploy of it goes live, so a failed deploy keeps it.
+          // A newer image that CI sent meanwhile has another image or commit and stays.
+          await tx
+            .update(App)
+            .set({ pendingImage: null })
+            .where(
+              and(
+                eq(App.id, app.id),
+                sql`${App.pendingImage}->>'image' = ${live.sourceImage}`,
+                sql`${App.pendingImage}->>'commitSha' is not distinct from ${live.commitSha}`,
+              ),
+            );
+        }
       }
     } else {
       const failed = await setStatus(tx, target.id, "failed", {

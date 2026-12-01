@@ -47,7 +47,7 @@ export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
       {app.pendingImage.commitSha
         ? ` (commit ${app.pendingImage.commitSha.slice(0, 7)})`
         : ""}
-      . It waits until you press Deploy.
+      . It waits until you press Deploy and stays until that deploy goes live.
     </Alert>
   ) : null;
 
