@@ -16,6 +16,8 @@ import { Route as AppConnectRouteImport } from './routes/_app.connect'
 import { Route as AppNewRouteImport } from './routes/_app.new'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as AppLanguagesIndexRouteImport } from './routes/_app.languages.index'
+import { Route as AppLanguagesLanguageIdRouteImport } from './routes/_app.languages.$languageId'
 import { Route as AppPPostIdRouteImport } from './routes/_app.p.$postId'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppPPostIdIndexRouteImport } from './routes/_app.p.$postId.index'
@@ -55,6 +57,16 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppLanguagesIndexRoute = AppLanguagesIndexRouteImport.update({
+  id: '/languages/',
+  path: '/languages/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLanguagesLanguageIdRoute = AppLanguagesLanguageIdRouteImport.update({
+  id: '/languages/$languageId',
+  path: '/languages/$languageId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPPostIdRoute = AppPPostIdRouteImport.update({
   id: '/p/$postId',
   path: '/p/$postId',
@@ -83,8 +95,10 @@ export interface FileRoutesByFullPath {
   '/new': typeof AppNewRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/p/$postId': typeof AppPPostIdRouteWithChildren
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/languages/': typeof AppLanguagesIndexRoute
   '/p/$postId/export': typeof AppPPostIdExportRoute
   '/p/$postId/': typeof AppPPostIdIndexRoute
 }
@@ -95,7 +109,9 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
+  '/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/languages': typeof AppLanguagesIndexRoute
   '/p/$postId/export': typeof AppPPostIdExportRoute
   '/p/$postId': typeof AppPPostIdIndexRoute
 }
@@ -108,8 +124,10 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/_app/p/$postId': typeof AppPPostIdRouteWithChildren
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/_app/languages/': typeof AppLanguagesIndexRoute
   '/_app/p/$postId/export': typeof AppPPostIdExportRoute
   '/_app/p/$postId/': typeof AppPPostIdIndexRoute
 }
@@ -122,8 +140,10 @@ export interface FileRouteTypes {
     | '/new'
     | '/api/health'
     | '/auth/$'
+    | '/languages/$languageId'
     | '/p/$postId'
     | '/api/trpc/$'
+    | '/languages/'
     | '/p/$postId/export'
     | '/p/$postId/'
   fileRoutesByTo: FileRoutesByTo
@@ -134,7 +154,9 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/'
+    | '/languages/$languageId'
     | '/api/trpc/$'
+    | '/languages'
     | '/p/$postId/export'
     | '/p/$postId'
   id:
@@ -146,8 +168,10 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/_app/'
+    | '/_app/languages/$languageId'
     | '/_app/p/$postId'
     | '/api/trpc/$'
+    | '/_app/languages/'
     | '/_app/p/$postId/export'
     | '/_app/p/$postId/'
   fileRoutesById: FileRoutesById
@@ -211,6 +235,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/languages/': {
+      id: '/_app/languages/'
+      path: '/languages'
+      fullPath: '/languages/'
+      preLoaderRoute: typeof AppLanguagesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/languages/$languageId': {
+      id: '/_app/languages/$languageId'
+      path: '/languages/$languageId'
+      fullPath: '/languages/$languageId'
+      preLoaderRoute: typeof AppLanguagesLanguageIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/p/$postId': {
       id: '/_app/p/$postId'
       path: '/p/$postId'
@@ -260,14 +298,18 @@ interface AppRouteChildren {
   AppConnectRoute: typeof AppConnectRoute
   AppNewRoute: typeof AppNewRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppLanguagesLanguageIdRoute: typeof AppLanguagesLanguageIdRoute
   AppPPostIdRoute: typeof AppPPostIdRouteWithChildren
+  AppLanguagesIndexRoute: typeof AppLanguagesIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppConnectRoute: AppConnectRoute,
   AppNewRoute: AppNewRoute,
   AppIndexRoute: AppIndexRoute,
+  AppLanguagesLanguageIdRoute: AppLanguagesLanguageIdRoute,
   AppPPostIdRoute: AppPPostIdRouteWithChildren,
+  AppLanguagesIndexRoute: AppLanguagesIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

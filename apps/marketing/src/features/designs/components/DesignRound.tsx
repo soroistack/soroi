@@ -1,6 +1,7 @@
 import type { inferRouterOutputs } from "@trpc/server";
 import type { CopyInput } from "~/features/copies/copy";
 import type { Format } from "~/features/export/formats";
+import type { Language } from "~/features/languages/language";
 import type { AppRouter } from "~/platform/root-router";
 import { DesignCard } from "~/features/designs/components/DesignCard";
 import { gridFor } from "~/features/designs/preview-grid";
@@ -15,6 +16,7 @@ export function DesignRound({
   pickedId,
   copy,
   brand,
+  language,
   format,
 }: {
   postId: string;
@@ -23,6 +25,7 @@ export function DesignRound({
   pickedId: string | null;
   copy: CopyInput | null;
   brand: string;
+  language: Language | null;
   format: Format;
 }) {
   const first = designs[0];
@@ -44,6 +47,7 @@ export function DesignRound({
               picked={item.id === pickedId}
               copy={copy}
               brand={brand}
+              language={language}
               format={format}
             />
           </li>

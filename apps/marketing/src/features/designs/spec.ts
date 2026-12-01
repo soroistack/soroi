@@ -22,13 +22,33 @@ export const FONTS = {
     family: '"Unbounded Variable"',
     weight: 650,
   },
+  "sofia-condensed": {
+    label: "Sofia Condensed",
+    family: '"Sofia Sans Semi Condensed Variable"',
+    weight: 700,
+  },
 } as const;
+
+// Fonts for body text, kickers and buttons. A design language picks one.
+export const BODY_FONTS = {
+  instrument: {
+    label: "Instrument Sans",
+    family: '"Instrument Sans Variable"',
+  },
+  geist: { label: "Geist", family: '"Geist Variable"' },
+} as const;
+
+export type BodyFontId = keyof typeof BODY_FONTS;
+export const BODY_FONT_IDS = Object.keys(BODY_FONTS) as [
+  BodyFontId,
+  ...BodyFontId[],
+];
 
 export const FONT_IDS = Object.keys(FONTS) as [
   keyof typeof FONTS,
   ...(keyof typeof FONTS)[],
 ];
-export const LAYOUTS = ["stack", "split", "frame", "poster"] as const;
+export const LAYOUTS = ["stack", "split", "frame", "poster", "card"] as const;
 export const DECORS = ["none", "circle", "stripes", "grid", "corner"] as const;
 export const SIZES = ["m", "l", "xl"] as const;
 

@@ -12,6 +12,10 @@ import {
   isNotNull,
   max,
 } from "drizzle-orm";
+import {
+  getLanguage,
+  listLanguages,
+} from "~/features/languages/server/service";
 import { copy, design, post } from "~/features/posts/server/schema";
 
 export interface PostFields {
@@ -19,6 +23,7 @@ export interface PostFields {
   brand: string;
   brief: string;
   link: string;
+  languageId: string | null;
 }
 
 export async function listPosts(db: DbOrTx, workspaceId: string) {
@@ -30,7 +35,7 @@ export async function listPosts(db: DbOrTx, workspaceId: string) {
     .orderBy(desc(post.updatedAt));
   const ids = posts.map((row) => row.id);
   if (ids.length === 0) return { posts: [], now };
-  const [designs, copies, counts] = await Promise.all([
+  const [designs, copies, counts, languages] = await Promise.all([
     db
       .select({ id: design.id, postId: design.postId, spec: design.spec })
       .from(design)
@@ -43,6 +48,8 @@ export async function listPosts(db: DbOrTx, workspaceId: string) {
         headline: copy.headline,
         body: copy.body,
         cta: copy.cta,
+        kicker: copy.kicker,
+        points: copy.points,
       })
       .from(copy)
       .where(inArray(copy.postId, ids))
@@ -52,6 +59,7 @@ export async function listPosts(db: DbOrTx, workspaceId: string) {
       .from(design)
       .where(inArray(design.postId, ids))
       .groupBy(design.postId),
+    listLanguages(db, workspaceId),
   ]);
   return {
     now,
@@ -77,8 +85,15 @@ export async function listPosts(db: DbOrTx, workspaceId: string) {
           counts.find((item) => item.postId === row.id)?.designs ?? 0,
         spec: shown?.spec ?? null,
         copy: text
-          ? { headline: text.headline, body: text.body, cta: text.cta }
+          ? {
+              headline: text.headline,
+              body: text.body,
+              cta: text.cta,
+              kicker: text.kicker,
+              points: text.points,
+            }
           : null,
+        language: languages.find((item) => item.id === row.languageId) ?? null,
       };
     }),
   };
@@ -102,8 +117,12 @@ export async function getPost(db: DbOrTx, workspaceId: string, postId: string) {
       .where(eq(copy.postId, postId))
       .orderBy(asc(copy.createdAt)),
   ]);
+  const language = row.languageId
+    ? await getLanguage(db, workspaceId, row.languageId)
+    : null;
   return {
     post: row,
+    language,
     designs: designs.map(({ postId: _postId, ...item }) => item),
     copies: copies.map(({ postId: _postId, ...item }) => item),
   };
@@ -123,6 +142,7 @@ export async function createPost(
       title: input.title,
       brand: input.brand,
       brief: input.brief,
+      languageId: input.languageId,
       link: input.link,
     })
     .returning();
@@ -335,13 +355,22 @@ export async function listOpenRequests(db: DbOrTx, workspaceId: string) {
         },
         base_design:
           designs.find((item) => item.id === request.designId) ?? null,
+        language: detail.language,
         shown_copy: picked
-          ? { headline: picked.headline, body: picked.body, cta: picked.cta }
+          ? {
+              headline: picked.headline,
+              body: picked.body,
+              cta: picked.cta,
+              kicker: picked.kicker,
+              points: picked.points,
+            }
           : null,
-        copies: copies.map(({ headline, body, cta }) => ({
+        copies: copies.map(({ headline, body, cta, kicker, points }) => ({
           headline,
           body,
           cta,
+          kicker,
+          points,
         })),
       },
     ];

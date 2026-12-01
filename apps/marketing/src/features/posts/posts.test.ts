@@ -23,6 +23,7 @@ const fields = {
   brand: "Acme",
   brief: "Invoicing for freelancers. 20% off every plan until April 30.",
   link: "https://acme.example/spring",
+  languageId: null,
 };
 const sample = sampleRound(fields);
 

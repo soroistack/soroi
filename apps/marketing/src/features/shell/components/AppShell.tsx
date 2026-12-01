@@ -23,6 +23,7 @@ export function AppShell() {
             <NavLink to="/" exact>
               Posts
             </NavLink>
+            <NavLink to="/languages">Design languages</NavLink>
             <NavLink to="/connect">Connect AI</NavLink>
           </>
         }
@@ -31,6 +32,7 @@ export function AppShell() {
             <NavTab to="/" exact>
               Posts
             </NavTab>
+            <NavTab to="/languages">Design languages</NavTab>
             <NavTab to="/connect">Connect AI</NavTab>
           </>
         }

@@ -1,6 +1,7 @@
 import type { CopyInput } from "~/features/copies/copy";
 import type { DesignSpec } from "~/features/designs/spec";
 import type { Format } from "~/features/export/formats";
+import type { Language } from "~/features/languages/language";
 import { Button } from "@soroi/ui";
 import { Download } from "lucide-react";
 import { PostCanvas } from "~/features/designs/components/PostCanvas";
@@ -12,6 +13,7 @@ export function ExportTile({
   spec,
   copy,
   brand,
+  language,
   format,
   busy,
   disabled,
@@ -20,6 +22,7 @@ export function ExportTile({
   spec: DesignSpec;
   copy: CopyInput | null;
   brand: string;
+  language: Language | null;
   format: Format;
   busy: boolean;
   disabled: boolean;
@@ -41,6 +44,7 @@ export function ExportTile({
             spec={spec}
             copy={copy}
             brand={brand}
+            language={language}
             width={format.width}
             height={format.height}
           />

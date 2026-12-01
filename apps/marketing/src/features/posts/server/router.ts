@@ -1,6 +1,8 @@
+import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 import { copyInputSchema } from "~/features/copies/copy";
+import { getLanguage } from "~/features/languages/server/service";
 import { postFieldsSchema } from "~/features/posts/post-fields";
 import {
   createPost,
@@ -18,6 +20,20 @@ import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 const postId = z.object({ postId: z.uuid() });
 
+// A post may only use a design language of its own workspace.
+async function checkLanguage(
+  db: DbOrTx,
+  workspaceId: string,
+  languageId: string | null,
+) {
+  if (languageId && !(await getLanguage(db, workspaceId, languageId))) {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "No such design language.",
+    });
+  }
+}
+
 export const postsRouter = createTRPCRouter({
   list: memberProcedure.query(({ ctx }) => listPosts(ctx.db, ctx.workspace.id)),
 
@@ -32,6 +48,7 @@ export const postsRouter = createTRPCRouter({
   create: memberProcedure
     .input(postFieldsSchema)
     .mutation(async ({ ctx, input }) => {
+      await checkLanguage(ctx.db, ctx.workspace.id, input.languageId);
       const row = await createPost(ctx.db, {
         ...input,
         workspaceId: ctx.workspace.id,
@@ -48,7 +65,19 @@ export const postsRouter = createTRPCRouter({
   update: memberProcedure
     .input(postId.extend(postFieldsSchema.shape))
     .mutation(async ({ ctx, input: { postId: id, ...fields } }) => {
+      await checkLanguage(ctx.db, ctx.workspace.id, fields.languageId);
       const row = await updatePost(ctx.db, ctx.workspace.id, id, fields);
+      if (!row)
+        throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
+    }),
+
+  setLanguage: memberProcedure
+    .input(postId.extend({ languageId: z.uuid().nullable() }))
+    .mutation(async ({ ctx, input }) => {
+      await checkLanguage(ctx.db, ctx.workspace.id, input.languageId);
+      const row = await updatePost(ctx.db, ctx.workspace.id, input.postId, {
+        languageId: input.languageId,
+      });
       if (!row)
         throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
     }),

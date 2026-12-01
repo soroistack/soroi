@@ -12,6 +12,8 @@ export const postFieldsSchema = z.object({
       (value) => value === "" || /^https?:\/\/\S+\.\S+/.test(value),
       "Use a full link, like https://example.com.",
     ),
+  // The design language. Null renders each design as it is.
+  languageId: z.uuid().nullable().default(null),
 });
 
 export type PostFieldsInput = z.infer<typeof postFieldsSchema>;

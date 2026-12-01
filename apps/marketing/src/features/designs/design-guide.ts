@@ -7,7 +7,7 @@ export const DESIGN_GUIDE = `A post is a design spec plus a copy. One spec rende
 ${FORMATS.map((format) => `- ${format.id}: ${format.width}x${format.height}`).join("\n")}
 
 Design spec fields:
-- layout: "stack" (text block, button below), "split" (two color panels, text on one), "frame" (inset border, calm), "poster" (huge headline, the rest small).
+- layout: "stack" (text block, button below), "split" (two color panels, text on one), "frame" (inset border, calm), "poster" (huge headline, the rest small), "card" (kicker, two-line headline, one big card with the points or the body, then the cta as a closing line and the footer).
 - font: ${Object.entries(FONTS)
   .map(([id, font]) => `"${id}" (${font.label})`)
   .join(
@@ -17,6 +17,8 @@ Design spec fields:
 - decor: "none", "circle", "stripes", "grid" or "corner". Decor uses the accent color.
 - background, background2 (null for flat), ink (text), accent (button and decor), accentInk (text on the button): #rrggbb.
 
+Design language: a post can have one (in get_post and list_requests). It sets the font and the colors of every design, the card corners, the footer, the voice and rules. Follow its voice and rules. Pick layout, decor, size and uppercase freely; colors and font are replaced by the language's.
+
 Design rules:
 - Each design in a round is a clearly different direction: other layout, font and palette.
 - Strong contrast. Text colors below 3:1 are replaced with black or white.
@@ -25,8 +27,10 @@ Design rules:
 - size "xl" only for headlines of up to 4 words.
 
 Copy rules:
-- headline: at most ${COPY_LIMITS.headline} characters, best under 40. Concrete benefit, no buzzwords.
+- headline: at most ${COPY_LIMITS.headline} characters, best under 40. Concrete benefit, no buzzwords. One line break ("\n") splits it in two; the card layout colors the second line with the accent.
+- kicker (optional): a small line above the headline that sets up the joke or the topic.
+- points (optional, up to ${COPY_LIMITS.points}): { title, text } for the card layout, e.g. three reasons.
 - body: one sentence, at most ${COPY_LIMITS.body} characters. It does not show on the 728x90 banner.
-- cta: 1 to 3 words, at most ${COPY_LIMITS.cta} characters.
+- cta: 1 to 3 words on a button. In the card layout it is the closing sentence. At most ${COPY_LIMITS.cta} characters.
 - Write in the language of the brief. Banned words: elevate, seamless, unleash, revolutionize, game-changer.
 - Each copy in a set takes another angle: a benefit, a pain, a number, an offer, a question.`;

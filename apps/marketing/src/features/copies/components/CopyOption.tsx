@@ -40,11 +40,21 @@ export function CopyOption({
         onClick={() => pick({ copyId: copy.id })}
         className="flex w-full cursor-pointer flex-col gap-1 p-3 pr-10 text-left"
       >
-        <span className="text-sm leading-snug font-semibold">
+        {copy.kicker ? (
+          <span className="text-fg-subtle text-2xs">{copy.kicker}</span>
+        ) : null}
+        <span className="text-sm leading-snug font-semibold whitespace-pre-line">
           {copy.headline}
         </span>
         {copy.body ? (
           <span className="text-fg-muted text-caption">{copy.body}</span>
+        ) : null}
+        {copy.points.length > 0 ? (
+          <ol className="text-fg-muted text-caption list-decimal pl-4">
+            {copy.points.map((point, i) => (
+              <li key={i}>{point.title}</li>
+            ))}
+          </ol>
         ) : null}
         <span className="text-accent text-caption font-medium">
           {copy.cta} →

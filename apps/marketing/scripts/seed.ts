@@ -1,36 +1,24 @@
 import { sql } from "drizzle-orm";
-import { sampleRound, sampleVariants } from "~/features/designs/samples";
+import { normalizeCopy } from "~/features/copies/copy";
+import { normalizeSpec } from "~/features/designs/spec";
+import { createLanguage } from "~/features/languages/server/service";
 import {
   addCopies,
   addDesigns,
   createPost,
-  openRequest,
   pick,
 } from "~/features/posts/server/service";
 import { db, pool } from "~/platform/db";
-import { post } from "~/platform/schema";
+import { language, post } from "~/platform/schema";
 
-// Adds demo posts to the Acme workspace from sample designs. The app itself never makes designs.
+import { ACME_LANGUAGE, EXAMPLES } from "./examples";
+
+// Adds the hand-made example posts to the Acme workspace, so the app works without an AI agent.
 // The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
 const WORKSPACE = "Acme";
 const OWNER = "mari@soroi.test";
-
-const POSTS = [
-  {
-    title: "Spring sale: 20% off every plan",
-    brand: "Acme",
-    brief:
-      "Acme makes invoicing simple for freelancers. Spring sale: 20% off every plan until April 30. Sign up in two minutes, no card needed.",
-    link: "https://acme.example/spring",
-  },
-  {
-    title: "Hiring a product designer",
-    brand: "Acme",
-    brief:
-      "We hire a product designer in Tallinn or remote in the EU. Small team, real ownership, fair pay.",
-    link: "https://acme.example/jobs/designer",
-  },
-];
+// Titles of earlier seeds, removed too.
+const OLD_TITLES = ["Winter tyre change, book now", "Layout check"];
 
 const workspace = await db
   .execute<{ id: string }>(
@@ -47,40 +35,47 @@ if (!workspace || !owner)
     "No Acme workspace or Mari. Run `pnpm seed` in apps/account first.",
   );
 
+const titles = [...EXAMPLES.map((row) => row.title), ...OLD_TITLES];
 await db
   .delete(post)
   .where(
-    sql`${post.workspaceId} = ${workspace.id} and ${post.title} in ${POSTS.map((row) => row.title)}`,
+    sql`${post.workspaceId} = ${workspace.id} and ${post.title} in ${titles}`,
   );
 
-for (const [i, fields] of POSTS.entries()) {
+await db
+  .delete(language)
+  .where(
+    sql`${language.workspaceId} = ${workspace.id} and ${language.name} = ${ACME_LANGUAGE.name}`,
+  );
+const house = await createLanguage(db, workspace.id, ACME_LANGUAGE);
+
+// Oldest first, so the list shows the first example on top.
+for (const example of [...EXAMPLES].reverse()) {
+  const { designs, copies, variants, picked, inLanguage, ...fields } = example;
   const row = await createPost(db, {
     ...fields,
+    languageId: inLanguage ? house.id : null,
     workspaceId: workspace.id,
     userId: owner.id,
   });
-  const first = sampleRound(fields);
-  const designIds = await addDesigns(db, row.id, first.designs);
-  const copyIds = await addCopies(db, row.id, first.copies);
-  // The first post is ready to export: picked design and copy, plus one iterated round.
-  if (i === 0 && designIds[0] && copyIds[1]) {
-    const variants = sampleVariants(first.designs[0]!);
-    await addDesigns(db, row.id, variants, {
-      parentId: designIds[0],
-      instruction: "bolder",
-    });
-    await pick(db, row.id, { designId: designIds[0], copyId: copyIds[1] });
+  const designIds = await addDesigns(db, row.id, designs.map(normalizeSpec));
+  const copyIds = await addCopies(db, row.id, copies.map(normalizeCopy));
+  if (variants) {
+    designIds.push(
+      ...(await addDesigns(db, row.id, variants.designs.map(normalizeSpec), {
+        parentId: designIds[variants.from],
+        instruction: variants.instruction,
+      })),
+    );
   }
-  // The second post waits for the team's AI agent, to try the MCP flow.
-  if (i === 1) {
-    await openRequest(db, row.id, {
-      kind: "copies",
-      instruction: "shorter",
-      designId: null,
+  if (picked) {
+    await pick(db, row.id, {
+      designId: designIds[picked.design],
+      copyId: copyIds[picked.copy],
     });
   }
-  console.info(`${fields.title}: ${row.id}`);
+  console.info(`${example.title}: ${row.id}`);
 }
 
 await pool.end();
-console.info(`Seeded ${POSTS.length} posts in ${WORKSPACE}.`);
+console.info(`Seeded ${EXAMPLES.length} example posts in ${WORKSPACE}.`);

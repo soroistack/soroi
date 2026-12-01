@@ -1,14 +1,17 @@
 import type { ExportItem } from "~/features/export/export-item";
+import type { Language } from "~/features/languages/language";
 import { PostCanvas } from "~/features/designs/components/PostCanvas";
 
 // Full-size canvases, off screen, only while an export runs.
 export function ExportStage({
   items,
   brand,
+  language,
   nodes,
 }: {
   items: ExportItem[];
   brand: string;
+  language: Language | null;
   nodes: Map<string, HTMLDivElement>;
 }) {
   if (items.length === 0) return null;
@@ -27,6 +30,7 @@ export function ExportStage({
           spec={item.spec}
           copy={item.copy}
           brand={brand}
+          language={language}
           width={item.format.width}
           height={item.format.height}
           exact

@@ -2,6 +2,7 @@ import { NavTab } from "@soroi/ui";
 import { Link, Outlet, useParams } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { DeletePostButton } from "~/features/posts/components/DeletePostButton";
+import { PostLanguageSwitch } from "~/features/posts/components/PostLanguageSwitch";
 import { usePost } from "~/features/posts/use-post";
 
 export function PostLayout() {
@@ -39,7 +40,13 @@ export function PostLayout() {
                 ) : null}
               </p>
             </div>
-            <DeletePostButton postId={post.id} />
+            <div className="flex items-center gap-2">
+              <PostLanguageSwitch
+                postId={post.id}
+                languageId={post.languageId}
+              />
+              <DeletePostButton postId={post.id} />
+            </div>
           </div>
           <nav className="flex gap-2">
             <NavTab to={`/p/${post.id}`} exact>

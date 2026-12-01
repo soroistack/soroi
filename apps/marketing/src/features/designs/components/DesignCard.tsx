@@ -1,6 +1,7 @@
 import type { CopyInput } from "~/features/copies/copy";
 import type { DesignSpec } from "~/features/designs/spec";
 import type { Format } from "~/features/export/formats";
+import type { Language } from "~/features/languages/language";
 import { cn } from "@soroi/ui";
 import { Check } from "lucide-react";
 import { PostCanvas } from "~/features/designs/components/PostCanvas";
@@ -14,6 +15,7 @@ export function DesignCard({
   picked,
   copy,
   brand,
+  language,
   format,
 }: {
   postId: string;
@@ -22,6 +24,7 @@ export function DesignCard({
   picked: boolean;
   copy: CopyInput | null;
   brand: string;
+  language: Language | null;
   format: Format;
 }) {
   const pick = usePick(postId);
@@ -44,6 +47,7 @@ export function DesignCard({
           spec={spec}
           copy={copy}
           brand={brand}
+          language={language}
           width={format.width}
           height={format.height}
         />
@@ -59,7 +63,7 @@ export function DesignCard({
           {spec.name}
         </span>
         <span className="text-fg-subtle ml-auto shrink-0">
-          {FONTS[spec.font].label}
+          {FONTS[language?.headlineFont ?? spec.font].label}
         </span>
       </span>
     </button>

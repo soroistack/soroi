@@ -27,6 +27,7 @@ export function PostCard({ post, now }: { post: PostRow; now: Date }) {
             spec={post.spec}
             copy={post.copy}
             brand={post.brand}
+            language={post.language}
             width={1080}
             height={1080}
           />

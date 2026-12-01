@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { looseCopySchema, normalizeCopy } from "~/features/copies/copy";
 import { DESIGN_GUIDE } from "~/features/designs/design-guide";
 import { looseSpecSchema, normalizeSpec } from "~/features/designs/spec";
+import { getLanguage } from "~/features/languages/server/service";
 import { postFieldsSchema } from "~/features/posts/post-fields";
 import {
   addCopies,
@@ -128,6 +129,7 @@ export const tools: McpTool[] = [
             picked_design_id: post.pickedDesignId,
             picked_copy_id: post.pickedCopyId,
             request: post.request,
+            language: detail.language,
           },
           designs: detail.designs.map((row) => ({
             id: row.id,
@@ -157,6 +159,12 @@ export const tools: McpTool[] = [
     }),
     run: async (ctx, input) => {
       const { designs, copies, ...fields } = input;
+      if (
+        fields.languageId &&
+        !(await getLanguage(ctx.db, ctx.token.workspaceId, fields.languageId))
+      ) {
+        return { isError: true, text: "No such design language." };
+      }
       const row = await createPost(ctx.db, {
         ...fields,
         workspaceId: ctx.token.workspaceId,

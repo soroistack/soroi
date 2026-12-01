@@ -139,6 +139,7 @@ export function ExportPage() {
                     spec={design.spec}
                     copy={shownCopy}
                     brand={post.brand}
+                    language={data.language}
                     format={format}
                     busy={busy === format.id}
                     disabled={Boolean(busy) || exported.length === 0}
@@ -160,7 +161,12 @@ export function ExportPage() {
       >
         {busy ? "Rendering PNG files…" : ""}
       </p>
-      <ExportStage items={stage} brand={post.brand} nodes={nodes.current} />
+      <ExportStage
+        items={stage}
+        brand={post.brand}
+        language={data.language}
+        nodes={nodes.current}
+      />
     </div>
   );
 }

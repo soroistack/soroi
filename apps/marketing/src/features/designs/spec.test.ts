@@ -83,11 +83,11 @@ describe("normalizeCopy", () => {
       headline:
         "This headline is far too long for the smallest banner that Google shows, really",
       body: "",
-      cta: "Start your free trial today",
+      cta: "Start your free trial today and get paid on time every month",
     });
     expect(copy.headline.length).toBeLessThanOrEqual(60);
     expect(copy.headline.endsWith(" ")).toBe(false);
-    expect(copy.cta).toBe("Start your free trial");
+    expect(copy.cta).toBe("Start your free trial today and get paid on time");
   });
 
   it("fills an empty headline and button", () => {
@@ -95,6 +95,8 @@ describe("normalizeCopy", () => {
       headline: "Your headline",
       body: "",
       cta: "Learn more",
+      kicker: "",
+      points: [],
     });
   });
 });

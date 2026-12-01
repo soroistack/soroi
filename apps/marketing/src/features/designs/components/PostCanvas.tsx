@@ -1,6 +1,7 @@
 import type { CSSProperties, Ref } from "react";
 import type { CopyInput } from "~/features/copies/copy";
 import type { DesignSpec } from "~/features/designs/spec";
+import type { Language } from "~/features/languages/language";
 import {
   backgroundOf,
   bodyFont,
@@ -9,20 +10,27 @@ import {
   headlineStyle,
 } from "~/features/designs/canvas-style";
 import { BannerCanvas } from "~/features/designs/components/BannerCanvas";
+import { CardCanvas } from "~/features/designs/components/CardCanvas";
 import { PostDecor } from "~/features/designs/components/PostDecor";
+import { BODY_FONTS } from "~/features/designs/spec";
 import { shapeOf } from "~/features/export/formats";
+import { applyLanguage } from "~/features/languages/language";
 
 const PLACEHOLDER: CopyInput = {
   headline: "Your headline goes here",
   body: "",
   cta: "Learn more",
+  kicker: "",
+  points: [],
 };
 
 // `exact` renders at the real pixel size for export. Without it the canvas fills its parent's width.
+// A design language overrides the design's font and colors.
 export function PostCanvas({
-  spec,
+  spec: rawSpec,
   copy,
   brand,
+  language = null,
   width,
   height,
   exact = false,
@@ -31,13 +39,18 @@ export function PostCanvas({
   spec: DesignSpec;
   copy: CopyInput | null;
   brand: string;
+  language?: Language | null;
   width: number;
   height: number;
   exact?: boolean;
   ref?: Ref<HTMLDivElement>;
 }) {
   const text = copy ?? PLACEHOLDER;
+  const spec = applyLanguage(rawSpec, language);
   const shape = shapeOf(width, height);
+  const bodyFamily = language
+    ? `${BODY_FONTS[language.bodyFont].family}, sans-serif`
+    : bodyFont;
   const root: CSSProperties = {
     containerType: "size",
     position: "relative",
@@ -47,13 +60,32 @@ export function PostCanvas({
     aspectRatio: `${width} / ${height}`,
     background: backgroundOf(spec),
     color: spec.ink,
-    fontFamily: bodyFont,
+    fontFamily: bodyFamily,
   };
 
   if (shape === "banner") {
     return (
       <div ref={ref} style={root}>
         <BannerCanvas spec={spec} copy={text} brand={brand} />
+      </div>
+    );
+  }
+
+  // Small formats (the 300x250 ad) have no room for the body text.
+  const showBody = Boolean(text.body) && Math.min(width, height) >= 320;
+
+  if (spec.layout === "card") {
+    return (
+      <div ref={ref} style={root}>
+        <CardCanvas
+          spec={spec}
+          copy={text}
+          brand={brand}
+          language={language}
+          shape={shape}
+          bodyFamily={bodyFamily}
+          showBody={showBody}
+        />
       </div>
     );
   }
@@ -65,8 +97,7 @@ export function PostCanvas({
   const tall = shape === "tall";
   // A poster keeps its text left, so the decor in the bottom right corner stays clear.
   const center = spec.align === "center" && !poster;
-  // Small formats (the 300x250 ad) have no room for the body text.
-  const showBody = Boolean(text.body) && Math.min(width, height) >= 320;
+  const label = text.kicker || brand;
   const size = headlineSize(spec, text, shape);
 
   // Stories keep the top and bottom clear: Instagram draws its own bars there.
@@ -108,7 +139,7 @@ export function PostCanvas({
       {panel ? (
         <div style={panel}>
           <PostDecor spec={spec} color={spec.background} top={!wide} />
-          {brand ? (
+          {label ? (
             <span
               style={{
                 position: "absolute",
@@ -121,7 +152,7 @@ export function PostCanvas({
                 textTransform: "uppercase",
               }}
             >
-              {brand}
+              {label}
             </span>
           ) : null}
         </div>
@@ -156,7 +187,7 @@ export function PostCanvas({
           paddingRight: wide && !split && !center ? "34cqw" : pad.side,
         }}
       >
-        {brand && !split ? (
+        {label && !split ? (
           <span
             style={{
               position: frame ? "absolute" : "relative",
@@ -169,7 +200,7 @@ export function PostCanvas({
               opacity: 0.8,
             }}
           >
-            {brand}
+            {label}
           </span>
         ) : null}
         <h1

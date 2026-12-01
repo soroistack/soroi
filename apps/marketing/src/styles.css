@@ -9,6 +9,8 @@
 @import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/archivo";
 @import "@fontsource/dm-serif-display";
+@import "@fontsource-variable/sofia-sans-semi-condensed";
+@import "@fontsource-variable/geist";
 
 /* The Soroi theme comes from @soroi/ui. Marketing adds a rose accent. */
 :root {

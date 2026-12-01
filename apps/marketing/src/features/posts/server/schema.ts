@@ -1,3 +1,4 @@
+import type { CopyPoint } from "~/features/copies/copy";
 import type { DesignSpec } from "~/features/designs/spec";
 import type { PostRequest } from "~/features/posts/post-request";
 import {
@@ -24,6 +25,8 @@ export const post = marketingSchema.table(
     brand: text().notNull().default(""),
     brief: text().notNull().default(""),
     link: text().notNull().default(""),
+    // The design language the post renders in. Null renders each design as it is.
+    languageId: uuid(),
     pickedDesignId: uuid(),
     pickedCopyId: uuid(),
     // Open work for the team's AI agent. The page polls while it is set.
@@ -65,6 +68,8 @@ export const copy = marketingSchema.table(
     headline: text().notNull(),
     body: text().notNull().default(""),
     cta: text().notNull(),
+    kicker: text().notNull().default(""),
+    points: jsonb().$type<CopyPoint[]>().notNull().default([]),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.postId)],

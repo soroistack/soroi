@@ -36,6 +36,8 @@ export function headlineStyle(spec: DesignSpec, size: number): CSSProperties {
     letterSpacing: spec.uppercase ? "0" : "-0.025em",
     textTransform: spec.uppercase ? "uppercase" : "none",
     textWrap: "balance",
+    // A headline may hold one line break.
+    whiteSpace: "pre-line",
   };
 }
 
@@ -55,7 +57,8 @@ export function ctaStyle(spec: DesignSpec, size: number): CSSProperties {
     lineHeight: 1,
     padding: `${size * 0.62}cqmin ${size * 1.2}cqmin`,
     borderRadius: pill ? "999px" : `${size * 0.22}cqmin`,
-    whiteSpace: "nowrap",
+    maxWidth: "100%",
+    textWrap: "balance",
   };
 }
 

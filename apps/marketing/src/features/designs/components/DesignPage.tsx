@@ -62,6 +62,7 @@ export function DesignPage() {
             pickedId={post.pickedDesignId}
             copy={shownCopy}
             brand={post.brand}
+            language={data.language}
             format={format}
           />
         ))}

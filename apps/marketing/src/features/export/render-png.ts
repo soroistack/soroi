@@ -1,18 +1,21 @@
 import type { DesignSpec } from "~/features/designs/spec";
 import { zipSync } from "fflate";
 import { domToBlob } from "modern-screenshot";
-import { FONTS } from "~/features/designs/spec";
+import { BODY_FONTS, FONTS } from "~/features/designs/spec";
 
 // Browser only. The export page renders each size at its real pixel size off screen, then this turns it into PNG.
 
-async function loadFonts(specs: DesignSpec[]) {
-  const faces = new Set([
-    '650 40px "Instrument Sans Variable"',
-    '400 40px "Instrument Sans Variable"',
-  ]);
-  for (const spec of specs)
-    faces.add(`${FONTS[spec.font].weight} 40px ${FONTS[spec.font].family}`);
-  await Promise.all([...faces].map((face) => document.fonts.load(face)));
+// Every design and body font, so a language font or a fallback never ends up in a PNG.
+async function loadFonts() {
+  const faces = [
+    ...Object.values(FONTS).map((font) => `${font.weight} 40px ${font.family}`),
+    ...Object.values(BODY_FONTS).flatMap((font) => [
+      `400 40px ${font.family}`,
+      `500 40px ${font.family}`,
+      `650 40px ${font.family}`,
+    ]),
+  ];
+  await Promise.all(faces.map((face) => document.fonts.load(face)));
   await document.fonts.ready;
 }
 
@@ -39,7 +42,7 @@ export async function renderAll(
     spec: DesignSpec;
   }[],
 ) {
-  await loadFonts(items.map((item) => item.spec));
+  await loadFonts();
   const files: { fileName: string; blob: Blob }[] = [];
   // One at a time: parallel renders of 1080x1920 canvases stall the tab.
   for (const item of items) {
