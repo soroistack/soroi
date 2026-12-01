@@ -2,6 +2,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
+import type { SignedInShell } from "~/features/accounts/session";
 import type { AppRouter } from "~/platform/root-router";
 import { SuiteSwitcher } from "@soroi/ui";
 import {
@@ -27,10 +28,18 @@ export const Route = createRootRouteWithContext<{
   // Soroi Account signs people in and creates workspaces. Issues only shows boards.
   beforeLoad: async ({ location }) => {
     const shell = await getShell();
+    // Signed-out visitors see the landing page at "/", but a link to an issue ("/?issue=WEB-12") asks for
+    // the login. The board and the shell render only with a viewer.
+    if (
+      !shell.viewer &&
+      location.pathname === "/" &&
+      !("issue" in location.search)
+    )
+      return { ...(shell as unknown as SignedInShell), landing: true };
     if (!shell.viewer) throw redirect({ href: accountLoginUrl(location.href) });
     if (!shell.workspace) throw redirect({ href: accountUrl("/welcome") });
     const { viewer, workspace, workspaces, baseUrl } = shell;
-    return { viewer, workspace, workspaces, baseUrl };
+    return { viewer, workspace, workspaces, baseUrl, landing: false };
   },
   loader: () => ({ renderedAt: Date.now() }),
   head: () => ({
@@ -62,8 +71,15 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootComponent() {
-  const { viewer, workspace, workspaces } = Route.useRouteContext();
+  const { viewer, workspace, workspaces, landing } = Route.useRouteContext();
   const { renderedAt } = Route.useLoaderData();
+  if (landing) {
+    return (
+      <RootDocument>
+        <Outlet />
+      </RootDocument>
+    );
+  }
   return (
     <RootDocument>
       <NowContext value={renderedAt}>

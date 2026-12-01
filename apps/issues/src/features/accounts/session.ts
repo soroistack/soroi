@@ -43,6 +43,13 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
   };
 });
 
+type Shell = Awaited<ReturnType<typeof getShell>>;
+
+export type SignedInShell = Shell & {
+  viewer: NonNullable<Shell["viewer"]>;
+  workspace: NonNullable<Shell["workspace"]>;
+};
+
 export const switchWorkspace = createServerFn({ method: "POST" })
   .validator(z.object({ workspaceId: z.uuid() }))
   .handler(({ data }) =>
