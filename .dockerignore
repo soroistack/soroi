@@ -1,0 +1,13 @@
+.git
+.claude
+**/node_modules
+**/.output
+**/.nitro
+**/.tanstack
+**/dist
+**/target
+**/.data
+**/.pgdata
+**/.env
+**/.env.*
+!**/.env.example

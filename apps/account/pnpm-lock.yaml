@@ -109,6 +109,9 @@ importers:
       dotenv-cli:
         specifier: ^11.1.0
         version: 11.1.0
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       oxfmt:
         specifier: ^0.75.0
         version: 0.75.0

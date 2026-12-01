@@ -63,6 +63,7 @@
     "@vitejs/plugin-react": "5.1.0",
     "dotenv-cli": "^11.1.0",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "0.28.2",
     "oxfmt": "^0.75.0",
     "oxlint": "^1.90.0",
     "tailwindcss": "^4.3.3",

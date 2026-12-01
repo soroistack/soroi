@@ -1,0 +1,25 @@
+import { createAuth, password, pg } from "@soroi/auth";
+import { Pool } from "pg";
+
+// The release command of the image. Account owns the "auth" schema that every Soroi app reads.
+const pool = new Pool({ connectionString: process.env.POSTGRES_URL });
+
+async function release() {
+  const auth = createAuth({
+    url: process.env.BASE_URL ?? "",
+    secret: process.env.AUTH_SECRET ?? "",
+    db: pg(pool),
+    methods: [password({ verifyEmail: true })],
+    email: false,
+    twoFactor: true,
+    workspaces: { roles: ["owner", "admin", "member"] },
+  });
+  await auth.migrate();
+  await pool.end();
+  console.info("Migrated.");
+}
+
+release().catch((error: unknown) => {
+  console.error(error);
+  process.exit(1);
+});

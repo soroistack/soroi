@@ -12,6 +12,8 @@ export const auth = createAuth({
   secret: env.AUTH_SECRET,
   db: pg(pool),
   framework: tanstackStart(),
+  // In production this app's database role only reads the tables. Soroi Account migrates them.
+  migrate: env.APP_ENV === "production" ? "manual" : "auto",
   appName: "Soroi Issues",
   methods: [password({ verifyEmail: true })],
   // Account sends the auth e-mails.
