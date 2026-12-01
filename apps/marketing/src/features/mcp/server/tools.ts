@@ -1,7 +1,6 @@
 import type { TokenActor } from "~/features/api-tokens/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
-import { generateFirstRound } from "~/features/ai/server/jobs";
 import { looseCopySchema, normalizeCopy } from "~/features/copies/copy";
 import { DESIGN_GUIDE } from "~/features/designs/design-guide";
 import { looseSpecSchema, normalizeSpec } from "~/features/designs/spec";
@@ -11,6 +10,7 @@ import {
   addDesigns,
   createPost,
   getPost,
+  listOpenRequests,
   listPosts,
   pick,
 } from "~/features/posts/server/service";
@@ -62,6 +62,27 @@ export const tools: McpTool[] = [
     run: async () => ({ text: DESIGN_GUIDE }),
   }),
   defineTool({
+    name: "list_requests",
+    title: "Open requests",
+    description:
+      'Lists the work the team asked for in the app, oldest first, with the brief, the base design and the copies. Answer each one: kind "designs" needs add_designs (about 4 designs) and add_copies (about 4 copies); "variants" needs add_designs with based_on set to base_design.id (3 variants that follow the instruction); "copies" needs add_copies (3 new copies). Answering closes the request.',
+    write: false,
+    input: z.object({}),
+    run: async (ctx) => {
+      const requests = await listOpenRequests(ctx.db, ctx.token.workspaceId);
+      return {
+        text:
+          requests.length === 0
+            ? "No open requests."
+            : `${requests.length} open requests. Read get_design_guide first.`,
+        data: requests.map((item) => ({
+          ...item,
+          url: postUrl(ctx, item.post_id),
+        })),
+      };
+    },
+  }),
+  defineTool({
     name: "list_posts",
     title: "List posts",
     description:
@@ -106,7 +127,7 @@ export const tools: McpTool[] = [
             link: post.link,
             picked_design_id: post.pickedDesignId,
             picked_copy_id: post.pickedCopyId,
-            ai_job: post.job,
+            request: post.request,
           },
           designs: detail.designs.map((row) => ({
             id: row.id,
@@ -128,11 +149,11 @@ export const tools: McpTool[] = [
     name: "create_post",
     title: "Create post",
     description:
-      "Creates a post from a brief. Pass your own designs and copies (see get_design_guide). Without them, Marketing's own AI makes 4 designs and 4 copies in the background.",
+      "Creates a post from a brief with your first round: about 4 different designs and 4 copies (see get_design_guide).",
     write: true,
     input: postFieldsSchema.extend({
-      designs: z.array(looseSpecSchema).max(8).optional(),
-      copies: z.array(looseCopySchema).max(8).optional(),
+      designs: z.array(looseSpecSchema).min(1).max(8),
+      copies: z.array(looseCopySchema).min(1).max(8),
     }),
     run: async (ctx, input) => {
       const { designs, copies, ...fields } = input;
@@ -141,13 +162,8 @@ export const tools: McpTool[] = [
         workspaceId: ctx.token.workspaceId,
         userId: ctx.token.userId,
       });
-      if (designs?.length || copies?.length) {
-        await addDesigns(ctx.db, row.id, (designs ?? []).map(normalizeSpec));
-        await addCopies(ctx.db, row.id, (copies ?? []).map(normalizeCopy));
-      } else {
-        const detail = await detailFor(ctx, row.id);
-        if (detail) void generateFirstRound(ctx.db, detail);
-      }
+      await addDesigns(ctx.db, row.id, designs.map(normalizeSpec));
+      await addCopies(ctx.db, row.id, copies.map(normalizeCopy));
       return {
         text: `Created "${row.title}". The team picks a design and a copy at ${postUrl(ctx, row.id)}`,
         data: { id: row.id, url: postUrl(ctx, row.id) },

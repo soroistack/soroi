@@ -6,6 +6,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { AGENT_PROMPT } from "~/features/posts/post-request";
 import { getBaseUrl } from "~/platform/base-url";
 import { useTRPC } from "~/platform/trpc-client";
 import { CodeBlock } from "~/ui/CodeBlock";
@@ -37,7 +38,7 @@ export function ConnectPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-10 sm:px-8">
       <PageHeader
         title="Connect AI"
-        description="Marketing speaks MCP. Your AI client can make posts from a brief, add designs and copies, and iterate on what the team picked. A token acts as you in this workspace."
+        description="Marketing has no AI of its own. Your AI client does the design and copy work over MCP: the requests your team makes in the app, and new posts. A token acts as you in this workspace."
       />
 
       <section className="rounded-panel border-line bg-surface flex flex-col gap-4 border p-6">
@@ -92,8 +93,8 @@ export function ConnectPage() {
           )}
         />
         <p className="text-fg-muted text-caption">
-          Then ask, for example: “Read our README and make a Soroi Marketing
-          post for the 2.0 launch. Give me four directions.”
+          Then ask: “{AGENT_PROMPT}” Or start a post yourself: “Read our README
+          and make a Soroi Marketing post for the 2.0 launch.”
         </p>
       </section>
 

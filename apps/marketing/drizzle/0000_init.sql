@@ -41,8 +41,8 @@ CREATE TABLE "marketing"."post" (
 	"link" text DEFAULT '' NOT NULL,
 	"picked_design_id" uuid,
 	"picked_copy_id" uuid,
-	"job" text,
-	"job_error" text,
+	"request" jsonb,
+	"requested_at" timestamp with time zone,
 	"created_by" uuid NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL

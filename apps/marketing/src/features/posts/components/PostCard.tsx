@@ -8,7 +8,7 @@ import { formatRelative } from "~/ui/format-relative";
 type PostRow = inferRouterOutputs<AppRouter>["posts"]["list"]["posts"][number];
 
 function statusText(post: PostRow) {
-  if (post.job) return "The AI is working on it";
+  if (post.request) return "Waiting for your AI";
   if (post.ready) return "Ready to export";
   if (post.designCount === 0) return "No designs yet";
   return "Pick a design and a copy";
@@ -32,8 +32,10 @@ export function PostCard({ post, now }: { post: PostRow; now: Date }) {
           />
         ) : (
           <div className="text-fg-subtle flex aspect-square items-center justify-center gap-2 text-sm">
-            {post.job ? <LoaderCircle className="size-4 animate-spin" /> : null}
-            {post.job ? "Designing…" : "No designs yet"}
+            {post.request ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : null}
+            {post.request ? "Waiting for your AI" : "No designs yet"}
           </div>
         )}
       </div>

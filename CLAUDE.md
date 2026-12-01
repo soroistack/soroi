@@ -18,3 +18,10 @@ Do not deploy. Production stays on the old repos until the owner switches it.
 - Do not publish packages (npm, AUR, Homebrew, crates.io).
 
 Ask the owner before any deploy or publish.
+
+## AI only through MCP
+
+Soroi apps never call a model with an API key. No `@anthropic-ai/sdk` or other model SDK, no `ANTHROPIC_API_KEY`.
+
+- AI work comes from the user's own agent over the app's MCP tools.
+- An AI button in the app records a request. The agent reads open requests over MCP and answers with the app's write tools.

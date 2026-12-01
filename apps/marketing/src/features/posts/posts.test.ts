@@ -1,21 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { sampleRound, sampleVariants } from "~/features/designs/samples";
 import {
-  generateFirstRound,
-  iterateDesign,
-  writeMoreCopies,
-} from "~/features/ai/server/jobs";
-import {
-  claimJob,
+  addCopies,
+  addDesigns,
+  cancelRequest,
   createPost,
   getPost,
+  listOpenRequests,
   listPosts,
+  openRequest,
   pick,
 } from "~/features/posts/server/service";
 import { db, pool } from "~/platform/db";
 import { post } from "~/platform/schema";
 
-// Runs against the test database with the demo generator: .env.test has no API key.
 const workspaceId = randomUUID();
 const otherWorkspace = randomUUID();
 const userId = randomUUID();
@@ -25,10 +24,15 @@ const fields = {
   brief: "Invoicing for freelancers. 20% off every plan until April 30.",
   link: "https://acme.example/spring",
 };
+const sample = sampleRound(fields);
 
 async function newPost() {
   const row = await createPost(db, { ...fields, workspaceId, userId });
-  return (await getPost(db, workspaceId, row.id))!;
+  return row.id;
+}
+
+async function load(id: string) {
+  return (await getPost(db, workspaceId, id))!;
 }
 
 beforeEach(async () => {
@@ -40,71 +44,81 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe("AI jobs", () => {
-  it("makes 4 designs and 4 copies in round 1, then frees the post", async () => {
-    const detail = await newPost();
-    // The request only starts the job. Awaiting it must not wait for the AI.
-    const started = await generateFirstRound(db, detail);
-    expect(started?.done).toBeInstanceOf(Promise);
-    await started?.done;
-    const after = (await getPost(db, workspaceId, detail.post.id))!;
-    expect(after.designs).toHaveLength(4);
-    expect(after.copies).toHaveLength(4);
-    expect(after.designs.every((row) => row.round === 1)).toBe(true);
-    expect(after.post.job).toBeNull();
-    expect(after.post.jobError).toBeNull();
+describe("requests", () => {
+  it("closes a first-round request only when designs and copies are in", async () => {
+    const id = await newPost();
+    await openRequest(db, id, {
+      kind: "designs",
+      instruction: "",
+      designId: null,
+    });
+    await addDesigns(db, id, sample.designs);
+    expect((await load(id)).post.request?.kind).toBe("designs");
+    await addCopies(db, id, sample.copies);
+    expect((await load(id)).post.request).toBeNull();
   });
 
-  it("iterates a design into a newer round that points at it", async () => {
-    const detail = await newPost();
-    await (
-      await generateFirstRound(db, detail)
-    )?.done;
-    const first = (await getPost(db, workspaceId, detail.post.id))!;
-    const base = first.designs[0]!;
-    await (
-      await iterateDesign(db, first, base.id, "darker")
-    )?.done;
-    const after = (await getPost(db, workspaceId, detail.post.id))!;
-    const round2 = after.designs.filter((row) => row.round === 2);
-    expect(round2).toHaveLength(3);
-    expect(
-      round2.every(
-        (row) => row.parentId === base.id && row.instruction === "darker",
-      ),
-    ).toBe(true);
-    // The newest round comes first.
+  it("closes a variants request with the new round", async () => {
+    const id = await newPost();
+    const [baseId] = await addDesigns(db, id, sample.designs);
+    await openRequest(db, id, {
+      kind: "variants",
+      instruction: "darker",
+      designId: baseId!,
+    });
+    await addCopies(db, id, sample.copies);
+    expect((await load(id)).post.request?.kind).toBe("variants");
+    await addDesigns(db, id, sampleVariants(sample.designs[0]!), {
+      parentId: baseId,
+      instruction: "darker",
+    });
+    const after = await load(id);
+    expect(after.post.request).toBeNull();
     expect(after.designs[0]!.round).toBe(2);
+    expect(after.designs[0]!.parentId).toBe(baseId);
   });
 
-  it("adds copies without touching the old ones", async () => {
-    const detail = await newPost();
-    await (
-      await generateFirstRound(db, detail)
-    )?.done;
-    const first = (await getPost(db, workspaceId, detail.post.id))!;
-    await (
-      await writeMoreCopies(db, first, "shorter")
-    )?.done;
-    const after = (await getPost(db, workspaceId, detail.post.id))!;
-    expect(after.copies).toHaveLength(7);
-    expect(after.copies.slice(0, 4)).toEqual(first.copies);
-  });
-
-  it("runs one job per post at a time", async () => {
-    const detail = await newPost();
-    expect(await claimJob(db, detail.post.id, "copies")).toBe(true);
-    expect(await generateFirstRound(db, detail)).toBeNull();
-    expect((await getPost(db, workspaceId, detail.post.id))!.post.job).toBe(
-      "copies",
+  it("replaces an open request and can cancel it", async () => {
+    const id = await newPost();
+    await openRequest(db, id, {
+      kind: "copies",
+      instruction: "shorter",
+      designId: null,
+    });
+    await openRequest(db, id, {
+      kind: "copies",
+      instruction: "mention the trial",
+      designId: null,
+    });
+    expect((await load(id)).post.request?.instruction).toBe(
+      "mention the trial",
     );
+    await cancelRequest(db, id);
+    expect((await load(id)).post.request).toBeNull();
+  });
+
+  it("lists open requests with what the agent needs, per workspace", async () => {
+    const id = await newPost();
+    const [baseId] = await addDesigns(db, id, sample.designs);
+    await addCopies(db, id, sample.copies);
+    await openRequest(db, id, {
+      kind: "variants",
+      instruction: "bolder",
+      designId: baseId!,
+    });
+    const [open] = await listOpenRequests(db, workspaceId);
+    expect(open?.kind).toBe("variants");
+    expect(open?.base_design?.id).toBe(baseId);
+    expect(open?.post.brief).toBe(fields.brief);
+    expect(open?.copies).toHaveLength(4);
+    expect(await listOpenRequests(db, otherWorkspace)).toHaveLength(0);
   });
 });
 
 describe("posts", () => {
   it("keeps posts inside their workspace", async () => {
-    const detail = await newPost();
-    expect(await getPost(db, otherWorkspace, detail.post.id)).toBeNull();
+    const id = await newPost();
+    expect(await getPost(db, otherWorkspace, id)).toBeNull();
     expect((await listPosts(db, otherWorkspace)).posts).toHaveLength(0);
     expect((await listPosts(db, workspaceId)).posts).toHaveLength(1);
   });
@@ -112,28 +126,18 @@ describe("posts", () => {
   it("picks only designs and copies of the same post", async () => {
     const a = await newPost();
     const b = await newPost();
-    await (
-      await generateFirstRound(db, a)
-    )?.done;
-    await (
-      await generateFirstRound(db, b)
-    )?.done;
-    const left = (await getPost(db, workspaceId, a.post.id))!;
-    const right = (await getPost(db, workspaceId, b.post.id))!;
-    expect(await pick(db, a.post.id, { designId: right.designs[0]!.id })).toBe(
-      false,
-    );
+    const designsA = await addDesigns(db, a, sample.designs);
+    const copiesA = await addCopies(db, a, sample.copies);
+    const designsB = await addDesigns(db, b, sample.designs);
+    expect(await pick(db, a, { designId: designsB[0]! })).toBe(false);
     expect(
-      await pick(db, a.post.id, {
-        designId: left.designs[1]!.id,
-        copyId: left.copies[2]!.id,
-      }),
+      await pick(db, a, { designId: designsA[1]!, copyId: copiesA[2]! }),
     ).toBe(true);
     const listed = (await listPosts(db, workspaceId)).posts.find(
-      (row) => row.id === a.post.id,
+      (row) => row.id === a,
     )!;
     expect(listed.ready).toBe(true);
-    expect(listed.spec).toEqual(left.designs[1]!.spec);
-    expect(listed.copy?.headline).toBe(left.copies[2]!.headline);
+    expect(listed.spec).toEqual(sample.designs[1]);
+    expect(listed.copy?.headline).toBe(sample.copies[2]!.headline);
   });
 });

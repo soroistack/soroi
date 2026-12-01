@@ -1,10 +1,5 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
-import {
-  generateFirstRound,
-  iterateDesign,
-  writeMoreCopies,
-} from "~/features/ai/server/jobs";
 import { copyInputSchema } from "~/features/copies/copy";
 import { postFieldsSchema } from "~/features/posts/post-fields";
 import {
@@ -12,7 +7,9 @@ import {
   deleteCopy,
   deletePost,
   getPost,
+  cancelRequest,
   listPosts,
+  openRequest,
   pick,
   updateCopy,
   updatePost,
@@ -20,8 +17,6 @@ import {
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 const postId = z.object({ postId: z.uuid() });
-
-const BUSY = "The AI still works on this post. Wait for it to finish.";
 
 export const postsRouter = createTRPCRouter({
   list: memberProcedure.query(({ ctx }) => listPosts(ctx.db, ctx.workspace.id)),
@@ -33,7 +28,7 @@ export const postsRouter = createTRPCRouter({
     return detail;
   }),
 
-  // Creates the post and starts the first AI round at once.
+  // Creates the post with an open request for the first round. The team's agent answers it over MCP.
   create: memberProcedure
     .input(postFieldsSchema)
     .mutation(async ({ ctx, input }) => {
@@ -42,8 +37,11 @@ export const postsRouter = createTRPCRouter({
         workspaceId: ctx.workspace.id,
         userId: ctx.user.id,
       });
-      const detail = await getPost(ctx.db, ctx.workspace.id, row.id);
-      if (detail) void generateFirstRound(ctx.db, detail);
+      await openRequest(ctx.db, row.id, {
+        kind: "designs",
+        instruction: "",
+        designId: null,
+      });
       return { id: row.id };
     }),
 
@@ -78,47 +76,40 @@ export const postsRouter = createTRPCRouter({
       }
     }),
 
-  generate: memberProcedure.input(postId).mutation(async ({ ctx, input }) => {
-    const detail = await getPost(ctx.db, ctx.workspace.id, input.postId);
-    if (!detail)
-      throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
-    if (!(await generateFirstRound(ctx.db, detail)))
-      throw new TRPCError({ code: "CONFLICT", message: BUSY });
-  }),
-
-  iterate: memberProcedure
+  // Asks the team's AI agent for work. It answers over MCP; the app calls no model.
+  request: memberProcedure
     .input(
       postId.extend({
-        designId: z.uuid(),
+        kind: z.enum(["designs", "variants", "copies"]),
         instruction: z.string().trim().max(500),
+        designId: z.uuid().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const detail = await getPost(ctx.db, ctx.workspace.id, input.postId);
-      if (!detail?.designs.some((item) => item.id === input.designId)) {
+      if (!detail)
+        throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
+      const designId = input.kind === "variants" ? input.designId : undefined;
+      if (
+        input.kind === "variants" &&
+        !detail.designs.some((item) => item.id === designId)
+      ) {
         throw new TRPCError({ code: "NOT_FOUND", message: "No such design." });
       }
-      if (
-        !(await iterateDesign(
-          ctx.db,
-          detail,
-          input.designId,
-          input.instruction,
-        ))
-      ) {
-        throw new TRPCError({ code: "CONFLICT", message: BUSY });
-      }
+      await openRequest(ctx.db, input.postId, {
+        kind: input.kind,
+        instruction: input.instruction,
+        designId: designId ?? null,
+      });
     }),
 
-  writeCopies: memberProcedure
-    .input(postId.extend({ instruction: z.string().trim().max(500) }))
+  cancelRequest: memberProcedure
+    .input(postId)
     .mutation(async ({ ctx, input }) => {
       const detail = await getPost(ctx.db, ctx.workspace.id, input.postId);
       if (!detail)
         throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
-      if (!(await writeMoreCopies(ctx.db, detail, input.instruction))) {
-        throw new TRPCError({ code: "CONFLICT", message: BUSY });
-      }
+      await cancelRequest(ctx.db, input.postId);
     }),
 
   updateCopy: memberProcedure

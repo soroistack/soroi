@@ -43,7 +43,7 @@ export function NewPostPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:px-8 sm:py-10">
       <PageHeader
         title="New post"
-        description="Tell the AI what you promote. It makes four designs and four copies to pick from."
+        description="Tell your AI what you promote. It makes four designs and four copies to pick from."
       />
       <form
         action={submit}
@@ -74,11 +74,11 @@ export function NewPostPage() {
         {error ? <p className="text-danger text-sm">{error}</p> : null}
         <div className="flex items-center justify-end gap-3">
           <p className="text-fg-subtle text-caption">
-            Takes about half a minute.
+            Your AI agent picks this up over Connect AI.
           </p>
           <Button type="submit" variant="primary" loading={create.isPending}>
             <Sparkles />
-            Make designs
+            Create post
           </Button>
         </div>
       </form>

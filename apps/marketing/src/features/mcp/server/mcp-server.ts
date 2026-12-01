@@ -7,7 +7,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Marketing makes social posts and ads. A post has a brief, design rounds and copy variants. Call get_design_guide first. Create a post with your own designs and copies, or let Marketing's AI make them. Then iterate with add_designs (based_on the design the team liked). The team picks a design and a copy in the app and exports every size from there. Give the user the post link.";
+  "Soroi Marketing makes social posts and ads. It has no AI of its own: you are the designer and copywriter. Call get_design_guide first, then list_requests: the team asks for designs, variants and copies in the app, and you answer with add_designs and add_copies. You can also start a post yourself with create_post and your first round. The team picks a design and a copy in the app and exports every size from there. Give the user the post link.";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",

@@ -1,5 +1,5 @@
 import type { CopyInput } from "~/features/copies/copy";
-import type { PostJob } from "~/features/posts/post-job";
+import type { PostRequest } from "~/features/posts/post-request";
 import { CopyOption } from "~/features/copies/components/CopyOption";
 import { MoreCopiesForm } from "~/features/copies/components/MoreCopiesForm";
 
@@ -7,7 +7,11 @@ export function CopyPanel({
   post,
   copies,
 }: {
-  post: { id: string; pickedCopyId: string | null; job: PostJob | null };
+  post: {
+    id: string;
+    pickedCopyId: string | null;
+    request: PostRequest | null;
+  };
   copies: (CopyInput & { id: string })[];
 }) {
   // Until someone picks, the first copy shows on the designs.
@@ -22,7 +26,7 @@ export function CopyPanel({
       </div>
       {copies.length === 0 ? (
         <p className="text-fg-subtle text-sm">
-          {post.job ? "The AI writes copy…" : "No copy yet."}
+          {post.request ? "Waiting for your AI…" : "No copy yet."}
         </p>
       ) : (
         <ul className="flex flex-col gap-2" role="radiogroup" aria-label="Copy">
@@ -37,7 +41,7 @@ export function CopyPanel({
           ))}
         </ul>
       )}
-      <MoreCopiesForm postId={post.id} busy={Boolean(post.job)} />
+      <MoreCopiesForm postId={post.id} />
     </aside>
   );
 }

@@ -5,7 +5,7 @@ import { DesignRound } from "~/features/designs/components/DesignRound";
 import { FormatSwitch } from "~/features/designs/components/FormatSwitch";
 import { GenerateEmpty } from "~/features/designs/components/GenerateEmpty";
 import { IterateBar } from "~/features/designs/components/IterateBar";
-import { JobNotice } from "~/features/designs/components/JobNotice";
+import { RequestNotice } from "~/features/designs/components/RequestNotice";
 import { RoundSkeleton } from "~/features/designs/components/RoundSkeleton";
 import { formatById } from "~/features/export/formats";
 import { usePost } from "~/features/posts/use-post";
@@ -21,7 +21,8 @@ export function DesignPage() {
   const picked =
     designs.find((item) => item.id === post.pickedDesignId) ?? null;
   const rounds = [...new Set(designs.map((item) => item.round))];
-  const designing = post.job === "designs" || post.job === "iterate";
+  const request = post.request;
+  const base = designs.find((item) => item.id === request?.designId) ?? null;
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-6 sm:px-8 lg:flex-row lg:items-start">
@@ -30,21 +31,21 @@ export function DesignPage() {
           <h2 className="text-sm font-semibold">Designs</h2>
           <FormatSwitch value={formatId} onChange={setFormatId} />
         </div>
-        <JobNotice post={post} />
-        {picked ? (
-          <IterateBar
+        {request ? (
+          <RequestNotice
             postId={post.id}
-            design={picked}
-            busy={Boolean(post.job)}
+            request={request}
+            baseName={base?.spec.name ?? null}
           />
         ) : null}
-        {designing ? (
+        {picked ? <IterateBar postId={post.id} design={picked} /> : null}
+        {request && request.kind !== "copies" ? (
           <RoundSkeleton
-            count={post.job === "designs" ? 4 : 3}
+            count={request.kind === "designs" ? 4 : 3}
             format={format}
           />
         ) : null}
-        {designs.length === 0 && !post.job ? (
+        {designs.length === 0 && !request ? (
           <GenerateEmpty postId={post.id} />
         ) : null}
         {rounds.map((round) => (

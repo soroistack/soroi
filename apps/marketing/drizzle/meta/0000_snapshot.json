@@ -1,5 +1,5 @@
 {
-  "id": "449b73f9-0a79-4662-814c-d0289a52f4ce",
+  "id": "58088f9a-0b12-4f1f-b0bc-960b9968620b",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -314,15 +314,15 @@
           "primaryKey": false,
           "notNull": false
         },
-        "job": {
-          "name": "job",
-          "type": "text",
+        "request": {
+          "name": "request",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
-        "job_error": {
-          "name": "job_error",
-          "type": "text",
+        "requested_at": {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },

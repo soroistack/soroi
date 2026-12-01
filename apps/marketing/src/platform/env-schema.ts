@@ -25,9 +25,6 @@ export const serverEnvSchema = z.object({
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),
-  // Empty runs the built-in demo generator, so the app works without a key.
-  ANTHROPIC_API_KEY: z.string().default(""),
-  ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

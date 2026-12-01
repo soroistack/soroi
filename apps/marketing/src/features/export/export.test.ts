@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { demoGenerator } from "~/features/ai/server/demo";
+import { sampleRound } from "~/features/designs/samples";
 import { exportItems } from "~/features/export/export-item";
 import { FORMATS, shapeOf } from "~/features/export/formats";
 import { campaignSlug, utmLink } from "~/features/export/utm";
@@ -38,12 +38,11 @@ describe("formats", () => {
     expect(shapeOf(1080, 1920)).toBe("tall");
   });
 
-  it("names one file per size and copy, in channel folders for a zip", async () => {
-    const { designs, copies } = await demoGenerator.start({
+  it("names one file per size and copy, in channel folders for a zip", () => {
+    const { designs, copies } = sampleRound({
       title: "Sale",
       brand: "",
       brief: "",
-      link: "",
     });
     const items = exportItems({
       slug: "sale",

@@ -1,5 +1,5 @@
 import type { DesignSpec } from "~/features/designs/spec";
-import type { PostJob } from "~/features/posts/post-job";
+import type { PostRequest } from "~/features/posts/post-request";
 import {
   index,
   integer,
@@ -26,9 +26,9 @@ export const post = marketingSchema.table(
     link: text().notNull().default(""),
     pickedDesignId: uuid(),
     pickedCopyId: uuid(),
-    // The AI job that runs now. The page polls while it is set.
-    job: text().$type<PostJob>(),
-    jobError: text(),
+    // Open work for the team's AI agent. The page polls while it is set.
+    request: jsonb().$type<PostRequest>(),
+    requestedAt: timestamp({ withTimezone: true }),
     createdBy: uuid().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

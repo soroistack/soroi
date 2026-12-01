@@ -1,15 +1,16 @@
 import { sql } from "drizzle-orm";
-import { demoGenerator } from "~/features/ai/server/demo";
+import { sampleRound, sampleVariants } from "~/features/designs/samples";
 import {
   addCopies,
   addDesigns,
   createPost,
+  openRequest,
   pick,
 } from "~/features/posts/server/service";
 import { db, pool } from "~/platform/db";
 import { post } from "~/platform/schema";
 
-// Adds demo posts to the Acme workspace with the demo generator, so no API key is needed.
+// Adds demo posts to the Acme workspace from sample designs. The app itself never makes designs.
 // The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
 const WORKSPACE = "Acme";
 const OWNER = "mari@soroi.test";
@@ -58,22 +59,25 @@ for (const [i, fields] of POSTS.entries()) {
     workspaceId: workspace.id,
     userId: owner.id,
   });
-  const first = await demoGenerator.start(fields);
+  const first = sampleRound(fields);
   const designIds = await addDesigns(db, row.id, first.designs);
   const copyIds = await addCopies(db, row.id, first.copies);
   // The first post is ready to export: picked design and copy, plus one iterated round.
   if (i === 0 && designIds[0] && copyIds[1]) {
-    const variants = await demoGenerator.iterate({
-      brief: fields,
-      base: first.designs[0]!,
-      copy: first.copies[1]!,
-      instruction: "bolder",
-    });
+    const variants = sampleVariants(first.designs[0]!);
     await addDesigns(db, row.id, variants, {
       parentId: designIds[0],
       instruction: "bolder",
     });
     await pick(db, row.id, { designId: designIds[0], copyId: copyIds[1] });
+  }
+  // The second post waits for the team's AI agent, to try the MCP flow.
+  if (i === 1) {
+    await openRequest(db, row.id, {
+      kind: "copies",
+      instruction: "shorter",
+      designId: null,
+    });
   }
   console.info(`${fields.title}: ${row.id}`);
 }

@@ -1,10 +1,16 @@
-import type { Brief, Generator } from "~/features/ai/server/generator";
 import type { CopyInput } from "~/features/copies/copy";
-import type { DesignSpec, FontId } from "~/features/designs/spec";
+import type { DesignSpec } from "~/features/designs/spec";
 import { normalizeCopy } from "~/features/copies/copy";
 import { normalizeSpec } from "~/features/designs/spec";
 
-// Runs without an API key: curated palettes and copy templates, picked from the brief.
+// Sample designs and copies for the seed and the tests. The app itself never makes designs:
+// the team's AI agent does, over MCP.
+
+interface Brief {
+  title: string;
+  brand: string;
+  brief: string;
+}
 
 type Palette = Pick<
   DesignSpec,
@@ -186,83 +192,28 @@ function makeCopies(brief: Brief, offset: number, count: number): CopyInput[] {
   });
 }
 
-function wants(instruction: string, ...words: string[]) {
-  const text = instruction.toLowerCase();
-  return words.some((word) => text.includes(word));
+export function sampleRound(brief: Brief) {
+  const seed = hash(`${brief.title}|${brief.brief}`);
+  const designs = Array.from({ length: 4 }, (_, i) =>
+    spec(pick(PALETTES, seed + i * 3), pick(DIRECTIONS, seed + i)),
+  );
+  return { designs, copies: makeCopies(brief, seed % 6, 4) };
 }
 
-const SERIFS: FontId[] = ["fraunces", "dm-serif"];
-
-export const demoGenerator: Generator = {
-  id: "demo",
-  async start(brief) {
-    const seed = hash(`${brief.title}|${brief.brief}`);
-    const designs = Array.from({ length: 4 }, (_, i) =>
-      spec(pick(PALETTES, seed + i * 3), pick(DIRECTIONS, seed + i)),
-    );
-    return { designs, copies: makeCopies(brief, seed % 6, 4) };
-  },
-  async iterate({ base, instruction }) {
-    const seed = hash(instruction + base.name) + Date.now();
-    let palettes = PALETTES.filter(
-      (palette) => palette.background !== base.background,
-    );
-    if (wants(instruction, "dark", "night", "moody"))
-      palettes = palettes.filter((palette) => palette.dark);
-    if (wants(instruction, "light", "bright", "fresh", "hele"))
-      palettes = palettes.filter((palette) => !palette.dark);
-    return Array.from({ length: 3 }, (_, i) => {
-      const keepColors =
-        wants(instruction, "font", "layout", "bold", "calm", "serif") &&
-        i === 0;
-      const palette = keepColors ? null : pick(palettes, seed + i);
-      const next: DesignSpec = {
-        ...base,
-        ...(palette
-          ? { ...palette, name: `${base.name} ${i + 2}` }
-          : { name: `${base.name} ${i + 2}` }),
-      };
-      if (wants(instruction, "bold", "loud", "big", "julge")) {
-        Object.assign(next, {
-          size: "xl",
-          uppercase: i !== 1,
-          layout: i === 2 ? "poster" : next.layout,
-          font: i === 0 ? "archivo" : next.font,
-        });
-      }
-      if (wants(instruction, "calm", "minimal", "clean", "simple")) {
-        Object.assign(next, {
-          size: "m",
-          uppercase: false,
-          decor: "none",
-          layout: i === 0 ? "frame" : "stack",
-        });
-      }
-      if (wants(instruction, "serif", "elegant", "classic"))
-        next.font = pick(SERIFS, i);
-      if (wants(instruction, "fun", "playful", "friendly"))
-        Object.assign(next, { font: "bricolage", decor: "circle" });
-      if (
-        !wants(
-          instruction,
-          "bold",
-          "calm",
-          "minimal",
-          "serif",
-          "elegant",
-          "fun",
-          "playful",
-        )
-      ) {
-        next.decor = pick(
-          ["circle", "stripes", "grid", "corner"] as const,
-          seed + i,
-        );
-      }
-      return normalizeSpec(next);
+// Three bolder takes on a design, in other palettes.
+export function sampleVariants(base: DesignSpec) {
+  const palettes = PALETTES.filter(
+    (palette) => palette.background !== base.background,
+  );
+  return Array.from({ length: 3 }, (_, i) => {
+    const { name: _name, dark: _dark, ...colors } = pick(palettes, i * 2);
+    return normalizeSpec({
+      ...base,
+      ...colors,
+      name: `${base.name} ${i + 2}`,
+      size: "xl",
+      uppercase: i !== 1,
+      layout: i === 2 ? "poster" : base.layout,
     });
-  },
-  async copies({ brief, existing }) {
-    return makeCopies(brief, existing.length + 1, 3);
-  },
-};
+  });
+}

@@ -1,6 +1,6 @@
 import type { CopyInput } from "~/features/copies/copy";
 import type { DesignSpec } from "~/features/designs/spec";
-import type { PostJob } from "~/features/posts/post-job";
+import type { PostRequest } from "~/features/posts/post-request";
 import type { DbOrTx } from "~/platform/db";
 import {
   and,
@@ -9,28 +9,16 @@ import {
   desc,
   eq,
   inArray,
-  isNull,
-  lt,
+  isNotNull,
   max,
-  or,
-  sql,
 } from "drizzle-orm";
 import { copy, design, post } from "~/features/posts/server/schema";
-
-// A job that runs longer than this died with the server. A new job may replace it.
-export const JOB_TIMEOUT_MS = 5 * 60_000;
 
 export interface PostFields {
   title: string;
   brand: string;
   brief: string;
   link: string;
-}
-
-function liveJob(row: { job: PostJob | null; updatedAt: Date }, now: Date) {
-  return row.job && now.getTime() - row.updatedAt.getTime() < JOB_TIMEOUT_MS
-    ? row.job
-    : null;
 }
 
 export async function listPosts(db: DbOrTx, workspaceId: string) {
@@ -83,7 +71,7 @@ export async function listPosts(db: DbOrTx, workspaceId: string) {
         brand: row.brand,
         link: row.link,
         updatedAt: row.updatedAt,
-        job: liveJob(row, now),
+        request: row.request?.kind ?? null,
         ready: Boolean(row.pickedDesignId && row.pickedCopyId),
         designCount:
           counts.find((item) => item.postId === row.id)?.designs ?? 0,
@@ -114,9 +102,8 @@ export async function getPost(db: DbOrTx, workspaceId: string, postId: string) {
       .where(eq(copy.postId, postId))
       .orderBy(asc(copy.createdAt)),
   ]);
-  const now = new Date();
   return {
-    post: { ...row, job: liveJob(row, now) },
+    post: row,
     designs: designs.map(({ postId: _postId, ...item }) => item),
     copies: copies.map(({ postId: _postId, ...item }) => item),
   };
@@ -192,6 +179,7 @@ export async function addDesigns(
     )
     .returning({ id: design.id });
   await touch(db, postId);
+  await closeAnswered(db, postId, "designs");
   return rows.map((row) => row.id);
 }
 
@@ -206,6 +194,7 @@ export async function addCopies(
     .values(copies.map((item) => ({ postId, ...item })))
     .returning({ id: copy.id });
   await touch(db, postId);
+  await closeAnswered(db, postId, "copies");
   return rows.map((row) => row.id);
 }
 
@@ -272,26 +261,89 @@ async function touch(db: DbOrTx, postId: string) {
     .where(eq(post.id, postId));
 }
 
-// Claims the post for one AI job. False when another job still runs.
-export async function claimJob(db: DbOrTx, postId: string, job: PostJob) {
-  const stale = new Date(Date.now() - JOB_TIMEOUT_MS);
-  const rows = await db
-    .update(post)
-    .set({ job, jobError: null, updatedAt: new Date() })
-    .where(
-      and(eq(post.id, postId), or(isNull(post.job), lt(post.updatedAt, stale))),
-    )
-    .returning({ id: post.id });
-  return rows.length > 0;
-}
-
-export async function finishJob(
+// A new request replaces the open one: the team changed its mind.
+export async function openRequest(
   db: DbOrTx,
   postId: string,
-  error: string | null,
+  request: PostRequest,
 ) {
   await db
     .update(post)
-    .set({ job: null, jobError: error, updatedAt: sql`now()` })
+    .set({ request, requestedAt: new Date(), updatedAt: new Date() })
     .where(eq(post.id, postId));
+}
+
+export async function cancelRequest(db: DbOrTx, postId: string) {
+  await db
+    .update(post)
+    .set({ request: null, requestedAt: null })
+    .where(eq(post.id, postId));
+}
+
+// Closes the request that new designs or copies answer. A first round needs both.
+async function closeAnswered(
+  db: DbOrTx,
+  postId: string,
+  added: "designs" | "copies",
+) {
+  const [row] = await db
+    .select({ request: post.request })
+    .from(post)
+    .where(eq(post.id, postId));
+  const kind = row?.request?.kind;
+  if (!kind) return;
+  let done = kind === (added === "designs" ? "variants" : "copies");
+  if (kind === "designs") {
+    const other = added === "designs" ? copy : design;
+    const [found] = await db
+      .select({ id: other.id })
+      .from(other)
+      .where(eq(other.postId, postId))
+      .limit(1);
+    done = Boolean(found);
+  }
+  if (done) await cancelRequest(db, postId);
+}
+
+// Open requests with what an agent needs to answer them.
+export async function listOpenRequests(db: DbOrTx, workspaceId: string) {
+  const rows = await db
+    .select({ id: post.id })
+    .from(post)
+    .where(and(eq(post.workspaceId, workspaceId), isNotNull(post.request)))
+    .orderBy(asc(post.requestedAt));
+  const details = await Promise.all(
+    rows.map((row) => getPost(db, workspaceId, row.id)),
+  );
+  return details.flatMap((detail) => {
+    const request = detail?.post.request;
+    if (!detail || !request) return [];
+    const { post: row, designs, copies } = detail;
+    const picked =
+      copies.find((item) => item.id === row.pickedCopyId) ?? copies[0] ?? null;
+    return [
+      {
+        post_id: row.id,
+        kind: request.kind,
+        instruction: request.instruction,
+        requested_at: row.requestedAt,
+        post: {
+          title: row.title,
+          brand: row.brand,
+          brief: row.brief,
+          link: row.link,
+        },
+        base_design:
+          designs.find((item) => item.id === request.designId) ?? null,
+        shown_copy: picked
+          ? { headline: picked.headline, body: picked.body, cta: picked.cta }
+          : null,
+        copies: copies.map(({ headline, body, cta }) => ({
+          headline,
+          body,
+          cta,
+        })),
+      },
+    ];
+  });
 }
