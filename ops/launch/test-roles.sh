@@ -128,7 +128,12 @@ SQL
 for name in __Secure-soroi soroi __Secure-soroi_session soroi_session; do jar="${jar:-}$name=$token; "; done
 check "account home signed in" 200 "$(code http://127.0.0.1:4175/ "$jar")"
 check "account people page" 200 "$(code http://127.0.0.1:4175/people "$jar")"
-check "notes signed out redirects" 307 "$(code http://127.0.0.1:4170/)"
+for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 analytics:4114 errors:4160; do
+  name=${app%%:*}
+  check "$name signed out shows its landing page" 200 "$(curl -s -o "$work/$name.landing.html" -w '%{http_code}' "http://127.0.0.1:${app##*:}/")"
+  check "$name landing is canonical" yes "$(grep -q "rel=\"canonical\" href=\"https://$name.soroi.dev/\"" "$work/$name.landing.html" && echo yes || echo no)"
+done
+check "notes signed out page redirects" 307 "$(code http://127.0.0.1:4170/p/00000000-0000-4000-8000-000000000000)"
 check "notes signed in" 200 "$(curl -sL -o "$work/notes.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4170/)"
 check "issues signed in" 200 "$(curl -sL -o "$work/issues.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4117/)"
 check "notes shows the workspace" yes "$(grep -q Acme "$work/notes.html" && echo yes || echo no)"
