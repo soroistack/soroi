@@ -139,6 +139,29 @@ export const imageRefSchema = z
   .max(512)
   .regex(/^[a-z0-9][\w./:@-]*$/i, "Not a valid image reference.");
 
+// The registry host of an image reference. Docker Hub images have none.
+export function registryOf(image: string) {
+  const [first, ...rest] = image.split("/");
+  if (
+    first &&
+    rest.length > 0 &&
+    (first.includes(".") || first.includes(":") || first === "localhost")
+  ) {
+    return first;
+  }
+  return "docker.io";
+}
+
+export const DEFAULT_REGISTRY_HOST = "ghcr.io";
+
+export const registryHostSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1)
+  .max(255)
+  .regex(/^[a-z0-9.-]+(:\d{1,5})?$/, 'Use the registry host, e.g. "ghcr.io".');
+
 const runtimeFields = {
   port: z
     .int()

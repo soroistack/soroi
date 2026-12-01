@@ -7,6 +7,7 @@ import {
   deploymentsListInput,
   GITLAB_REDIRECT_PATH,
   planAppInput,
+  registryHostSchema,
   setEnvRequest,
 } from "~/features/apps/apps";
 import { loadAppDeps } from "~/features/apps/server/app-deps";
@@ -312,6 +313,7 @@ export const appsRouter = createTRPCRouter({
         z.object({
           action: z.literal("set"),
           appId: z.uuid(),
+          host: registryHostSchema,
           username: z.string().trim().min(1).max(255),
           password: z.string().min(1).max(4096),
         }),
@@ -326,10 +328,15 @@ export const appsRouter = createTRPCRouter({
         .set(
           input.action === "set"
             ? {
+                registryHost: input.host,
                 registryUser: input.username,
                 encryptedRegistryPassword: box.encrypt(input.password),
               }
-            : { registryUser: null, encryptedRegistryPassword: null },
+            : {
+                registryHost: null,
+                registryUser: null,
+                encryptedRegistryPassword: null,
+              },
         )
         .where(eq(App.id, app.id));
       await recordEvent(ctx.db, {

@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { DEFAULT_REGISTRY_HOST } from "~/features/apps/apps";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Badge } from "~/ui/Badge";
@@ -23,6 +24,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(null);
+  const [host, setHost] = useState(app.registry.host ?? DEFAULT_REGISTRY_HOST);
   const [username, setUsername] = useState(app.registry.user ?? "");
   const [password, setPassword] = useState("");
   const { data: snippets } = useSuspenseQuery(
@@ -117,16 +119,28 @@ export function CiTab({ app }: { app: AppDetailData }) {
             className="flex flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault();
-              if (!username.trim() || !password) return;
+              if (!host.trim() || !username.trim() || !password) return;
               registry.mutate({
                 action: "set",
                 appId: app.id,
+                host: host.trim(),
                 username: username.trim(),
                 password,
               });
             }}
           >
             <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Registry"
+                hint="Dokkr sends this login to no other registry."
+              >
+                <Input
+                  mono
+                  autoComplete="off"
+                  value={host}
+                  onChange={(event) => setHost(event.target.value)}
+                />
+              </Field>
               <Field label="Username">
                 <Input
                   mono
@@ -150,7 +164,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
                 type="submit"
                 variant="secondary"
                 loading={registry.isPending}
-                disabled={!username.trim() || !password}
+                disabled={!host.trim() || !username.trim() || !password}
               >
                 Save login
               </Button>

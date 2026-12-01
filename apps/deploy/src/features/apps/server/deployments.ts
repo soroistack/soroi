@@ -26,6 +26,7 @@ import {
 import {
   ACTIVE_DEPLOYMENT_STATUSES,
   MAX_APP_DOMAINS,
+  registryOf,
 } from "~/features/apps/apps";
 import { planQueue, sourcesFor } from "~/features/apps/server/deployment-state";
 import { readEnv } from "~/features/apps/server/env-vars";
@@ -205,9 +206,14 @@ async function buildCommand(
       source: {
         kind: "image",
         image: deployment.sourceImage,
-        ...(app.registryUser ? { registryUser: app.registryUser } : {}),
-        ...(app.encryptedRegistryPassword
-          ? { registryPassword: box.decrypt(app.encryptedRegistryPassword) }
+        // A deploy token may name any image, so the credentials go only to their own registry.
+        ...(app.registryUser &&
+        app.encryptedRegistryPassword &&
+        app.registryHost === registryOf(deployment.sourceImage).toLowerCase()
+          ? {
+              registryUser: app.registryUser,
+              registryPassword: box.decrypt(app.encryptedRegistryPassword),
+            }
           : {}),
       },
     };

@@ -485,6 +485,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           ? [...changes, "Takes effect with the next deploy"]
           : changes,
         destructive: false,
+        sensitive: changesWhatRuns(app, input)
+          ? "Changing the branch or a command of an app needs approval in Dokkr."
+          : undefined,
         paid: false,
         cost: FREE,
         subject: subjectOf(app),
@@ -551,6 +554,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           "Takes effect with the next deploy",
         ],
         destructive: false,
+        sensitive: input.keys.some(runsCode)
+          ? "Setting a variable that can run code needs approval in Dokkr."
+          : undefined,
         paid: false,
         cost: FREE,
         subject: subjectOf(app),
@@ -901,6 +907,10 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           "The current version keeps serving until the new one passes its health check",
         ],
         destructive: false,
+        // GitHub also serves commits of forks, so a commit may come from outside the branch.
+        sensitive: input.commitSha
+          ? "Deploying a chosen commit needs approval in Dokkr."
+          : undefined,
         paid: false,
         cost: FREE,
         subject: subjectOf(app),
@@ -1280,6 +1290,38 @@ function settingChanges(
     }
   }
   return [...lines, ...pushChanges(app, input)];
+}
+
+// The branch, the commands and the build settings decide what runs with the app's secrets.
+function changesWhatRuns(
+  app: AppRow,
+  input: z.output<typeof updateAppSettingsInput>,
+) {
+  const { branch, releaseCommand, build } = input;
+  return (
+    settingChanges(app, { appId: input.appId, branch, releaseCommand, build })
+      .length > 0
+  );
+}
+
+// Variables that make a runtime, the linker or the build run code.
+function runsCode(key: string) {
+  return (
+    /^(LD_|RAILPACK_)/.test(key) ||
+    [
+      "NODE_OPTIONS",
+      "BUN_OPTIONS",
+      "PYTHONSTARTUP",
+      "PYTHONPATH",
+      "PERL5OPT",
+      "RUBYOPT",
+      "JAVA_TOOL_OPTIONS",
+      "PHP_INI_SCAN_DIR",
+      "BASH_ENV",
+      "ENV",
+      "PATH",
+    ].includes(key)
+  );
 }
 
 function pushChanges(

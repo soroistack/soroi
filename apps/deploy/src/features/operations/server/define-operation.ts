@@ -38,6 +38,9 @@ export interface PlanDraft {
   effects: string[];
   destructive: boolean;
   paid: boolean;
+  // Why an agent needs a person for this free change, e.g. it runs a new command with the
+  // app's secrets or opens a port. A signed-in person is not asked again.
+  sensitive?: string;
   cost: PlanCost;
   // Quota the plan uses. The quota guard checks it. Leave it out when the plan uses no quota.
   quota?: QuotaDelta;
@@ -49,6 +52,7 @@ export interface PlanDraft {
 
 export interface StoredBundleStep extends PlanStep {
   input: unknown;
+  sensitive?: string;
   subject: AuditSubject;
 }
 

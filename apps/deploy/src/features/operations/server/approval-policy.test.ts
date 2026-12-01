@@ -219,3 +219,26 @@ describe("one-off charges and the MCP auto-approve cap", () => {
     ).toBe("await_approval");
   });
 });
+
+describe("sensitive free plans", () => {
+  const sensitive = { ...plan("free"), sensitive: "Needs a person." };
+  const decide = (actor: Actor) =>
+    decideApproval({
+      actor,
+      plan: sensitive,
+      autoApprovedThisMonthCents: 0,
+    });
+
+  it("wait for approval from MCP and the assistant, whatever the cap", () => {
+    for (const actor of [mcpWrite(0), mcpWrite(10_000), assistant]) {
+      expect(decide(actor)).toEqual({
+        outcome: "await_approval",
+        reason: "Needs a person.",
+      });
+    }
+  });
+
+  it("run at once for a signed-in person", () => {
+    expect(decide(user)).toEqual({ outcome: "auto" });
+  });
+});

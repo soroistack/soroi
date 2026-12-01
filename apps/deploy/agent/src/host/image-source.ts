@@ -1,22 +1,10 @@
 import type { DeploySource } from "~/features/apps/host-protocol";
+import { registryOf } from "~/features/apps/apps";
 
 import type { HostContext } from "./host-context";
 import { runChecked } from "../run-process";
 
 type ImageSource = Extract<DeploySource, { kind: "image" }>;
-
-// The registry host of an image reference. Docker Hub images have none.
-export function registryOf(image: string) {
-  const [first, ...rest] = image.split("/");
-  if (
-    first &&
-    rest.length > 0 &&
-    (first.includes(".") || first.includes(":") || first === "localhost")
-  ) {
-    return first;
-  }
-  return "docker.io";
-}
 
 // Pulls a pushed image and tags it as dokkr/<slug>:<deploymentId>, like a build. Returns the
 // repo digest. Registry credentials go to a throwaway DOCKER_CONFIG through stdin, so they are

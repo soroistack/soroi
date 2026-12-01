@@ -193,7 +193,7 @@ describe("deployApp from git", () => {
     });
     expect(output.kind === "deploy" && output.durationMs >= 0).toBe(true);
     const limits =
-      "--memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges";
+      "--memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --cap-drop NET_RAW";
     const labels = `--label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID}`;
     expect(host.lines()).toEqual([
       `git init --quiet ${SRC}`,
@@ -560,7 +560,7 @@ describe("rollbackApp", () => {
       imageDigest: "sha256:feedface",
     });
     expect(host.lines()).toContain(
-      `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped --memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --env-file ${ENV_FILE} --label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID} ${command.image}`,
+      `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped --memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --cap-drop NET_RAW --env-file ${ENV_FILE} --label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID} ${command.image}`,
     );
     expect(state(host.files).apps.web?.image).toBe(command.image);
     expect(host.lines()).toContain(`docker stop --time 30 ${OLD}`);

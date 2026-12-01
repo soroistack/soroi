@@ -11,6 +11,7 @@ export interface ApprovalRequest {
   plan: {
     destructive: boolean;
     paid: boolean;
+    sensitive?: string;
     cost: { monthlyCents: number; oneOffCents?: number };
     checks: PlanChecks;
   };
@@ -47,6 +48,9 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
           outcome: "await_approval",
           reason: "Destructive changes need approval in Dokkr.",
         };
+      }
+      if (plan.sensitive) {
+        return { outcome: "await_approval", reason: plan.sensitive };
       }
       if (!plan.paid) return { outcome: "auto" };
       if (actor.type === "assistant") {

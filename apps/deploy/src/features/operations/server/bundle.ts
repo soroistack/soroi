@@ -164,6 +164,7 @@ export async function planBundle(
       summary: spec.summary ?? stepDraft.summary,
       effects: stepDraft.effects,
       destructive: stepDraft.destructive,
+      sensitive: stepDraft.sensitive,
       paid: stepDraft.paid,
       cost: {
         lines: stepDraft.cost.lines.map((line) => ({
@@ -192,6 +193,7 @@ export async function planBundle(
       NO_ROLLBACK_EFFECT,
     ],
     destructive: steps.some((step) => step.destructive),
+    sensitive: steps.find((step) => step.sensitive)?.sensitive,
     paid: steps.some((step) => step.paid),
     cost: sumCosts(steps),
     quota: sumQuotas(quotas),
@@ -203,6 +205,12 @@ export async function planBundle(
 // A step planned with placeholders gets planned again with real values. It may not cost more
 // or do more than the person approved.
 function assertWithinApproval(step: StoredBundleStep, fresh: PlanDraft) {
+  if (fresh.sensitive && !step.sensitive) {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: "It would now need approval. Plan it again.",
+    });
+  }
   if (fresh.destructive && !step.destructive) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",

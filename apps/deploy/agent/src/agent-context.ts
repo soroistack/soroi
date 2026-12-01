@@ -1,14 +1,16 @@
 import {
   chmod,
   mkdir,
+  readdir,
   readFile,
+  realpath,
   rename,
   rm,
   stat,
   writeFile,
 } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import type { AgentConfigFile } from "~/features/databases/agent-protocol";
 
 import type { RunProcess } from "./run-process";
@@ -19,6 +21,10 @@ export interface AgentFiles {
   // Writes atomically with the given mode.
   write: (path: string, content: string, mode: number) => Promise<void>;
   remove: (path: string) => Promise<void>;
+  // The path with every symlink resolved. Null when it does not exist.
+  realPath: (path: string) => Promise<string | null>;
+  // Every symlink below the directory. It does not follow them.
+  symlinks: (dir: string) => Promise<string[]>;
 }
 
 export interface NetworkAddress {
@@ -56,6 +62,28 @@ export const nodeFiles: AgentFiles = {
   },
   remove: async (path) => {
     await rm(path, { force: true, recursive: true });
+  },
+  realPath: async (path) => {
+    try {
+      return await realpath(path);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ENOENT" || code === "ENOTDIR") return null;
+      throw error;
+    }
+  },
+  // Walks by hand: Bun's recursive readdir follows symlinks, so it would leave the directory.
+  symlinks: async (dir) => {
+    const found: string[] = [];
+    const pending = [dir];
+    for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+      for (const entry of await readdir(next, { withFileTypes: true })) {
+        const path = join(next, entry.name);
+        if (entry.isSymbolicLink()) found.push(path);
+        else if (entry.isDirectory()) pending.push(path);
+      }
+    }
+    return found;
   },
 };
 

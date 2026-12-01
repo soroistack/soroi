@@ -82,6 +82,8 @@ function setup(
         files.delete(path);
         return Promise.resolve();
       },
+      realPath: (path) => Promise.resolve(path),
+      symlinks: () => Promise.resolve([]),
     },
     post: (body) => {
       if (failPosts > 0) {

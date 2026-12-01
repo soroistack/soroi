@@ -74,6 +74,9 @@ export function limitArgs(app: AppRuntime, hostMemoryBytes: number) {
     "1024",
     "--security-opt",
     "no-new-privileges",
+    // Without raw sockets an app cannot spoof other apps on the shared network.
+    "--cap-drop",
+    "NET_RAW",
   ];
 }
 

@@ -892,6 +892,9 @@ export function createDatabaseOperations(
           "Updates the cloud firewall and the database's own access rules. Postgres restarts if its listen addresses change.",
         ],
         destructive: !input.publicAccess && database.publicAccess,
+        sensitive: input.publicAccess
+          ? "Opening a database to the internet needs approval in Dokkr."
+          : undefined,
         paid: false,
         cost: FREE,
         subject: subjectOf(database),

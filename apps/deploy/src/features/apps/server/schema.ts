@@ -186,6 +186,8 @@ export const App = pgTable(
     gitlabHookId: t.text(),
     registryUser: t.text(),
     encryptedRegistryPassword: t.text(),
+    // The registry the credentials belong to. Dokkr sends them nowhere else.
+    registryHost: t.text(),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: t
       .timestamp({ withTimezone: true })
