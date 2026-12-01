@@ -43,14 +43,15 @@ Option A is built in `apps/deploy`, uncommitted on branch `suite-first-pass`. Pr
 - `workspace_member` is gone; roles come from `auth.members`. `pnpm workspace:enable <email|name|id>` replaces `owner:set`; other workspaces get `/not-enabled`. Rename moved to Account (operation, procedure and MCP tool removed).
 - tRPC reads only the cookie, so approve/reject come from a browser session; any member may approve. Superadmin: owner e-mail with a Google session (any browser session in development). No 2FA requirement.
 - `soroi.dev` is in `RESERVED_DOMAINS`. Node 24.22.3 in `.nvmrc`, `engines`, `ops/server-setup.sh`.
-- Migration 1 is `apps/deploy/drizzle/0032_soroi_identity.sql` and `0033_oauth_server.sql`: drops user FKs and `workspace_member`, adds `oauth_client`, `oauth_authorization`, `oauth_token`. `mcp_grant.oauth_client_id` has no FK until migration 2, because grants exist before the import copies their clients. The better-auth tables stay (`legacy-auth-schema.ts`).
+- Migration 1 is `apps/deploy/drizzle/0033_soroi_identity.sql` and `0034_oauth_server.sql`: drops user FKs and `workspace_member`, adds `oauth_client`, `oauth_authorization`, `oauth_token`. `mcp_grant.oauth_client_id` has no FK until migration 2, because grants exist before the import copies their clients. The better-auth tables stay (`legacy-auth-schema.ts`).
 - `pnpm identity:import [--owner e] [--apply]` (`scripts/ops/import-soroi-identity.ts`): dry run by default; creates or matches Soroi users by e-mail, Soroi workspaces with the Deploy ids (owner = `--owner`), remaps every user column and jsonb actor, copies OAuth clients and live tokens. Db-tested.
 
 ## Left for the switch
 - Identity DB role for Deploy: select on `auth.users`, `auth.workspaces`, `auth.members`, `auth.sessions`, `auth.api_tokens`, and update on `auth.sessions` (session reads refresh last seen and the sliding expiry).
 - Deploy drops the Set-Cookie of a sliding-expiry refresh; Account renews the cookie when visited. Watch for early logouts.
 - Account needs a Google client for the superadmin's Google session; passwords do not move (better-auth hashes are not imported).
-- Migrations: production is at `0031_clean_dark_beast`. The identity migration is now `0032_soroi_identity` ("migration 1" above) and the OAuth tables are `0033_oauth_server`. Local `soroi_deploy` databases that already ran the old `0031_soroi_identity` must be dropped and recreated.
+- Migrations: production is at `0033_app_pending_image` (`0032_vite_cve_fixes` is a one-row data fix Deploy does not need). Rule: copy each production migration verbatim with its `when`, and keep Deploy's own migrations dated after production's latest. Drizzle runs only migrations whose `when` is later than the newest `created_at` in `drizzle.__drizzle_migrations`; it never checks hashes. So `0032_app_pending_image` (production's `0033`) is skipped on production and runs on new databases, and `0033_soroi_identity` ("migration 1" above) and `0034_oauth_server` run on production at the switch. Every new production migration before the switch needs the same copy and re-dating.
+- Local `soroi_deploy` databases that already ran the identity migrations with their old dates must be dropped and recreated.
 - Account migrates the identity database first (auth migrations 2 and 3: `sessions.provider_email`, OAuth tables). Deploy reads `provider_email`, so it needs Account to have started once.
 - The OAuth consent page needs Deploy enabled for the active workspace, even when the agent is for another enabled workspace.
 
