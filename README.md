@@ -50,3 +50,10 @@ Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie o
 | Issues | http://issues.soroi.localhost:3017 |
 
 Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here deploys yet.
+
+## Licence
+
+[AGPL-3.0](LICENSE), except the code you put into your own projects, which is MIT:
+
+- `packages/auth`
+- `apps/errors/sdk` (JavaScript, PHP, Python)

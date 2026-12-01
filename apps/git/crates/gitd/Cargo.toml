@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.87"
 description = "PlainGit server: git over HTTP and SSH, and the front door for the web app"
-license = "MIT"
+license = "AGPL-3.0-only"
 
 [[bin]]
 name = "plaingit"
