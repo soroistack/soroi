@@ -26,6 +26,9 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(!document.docume
 const tagline =
   "Minimal Git hosting. Push, review and merge, with nothing extra. Self-host it as one binary.";
 
+const suiteTagline =
+  "Minimal Git hosting. Push, review and merge, with nothing extra.";
+
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   trpc: TRPCOptionsProxy<AppRouter>;
@@ -61,11 +64,17 @@ export const Route = createRootRouteWithContext<{
         media: "(prefers-color-scheme: dark)",
       },
       { title: match.context.instanceName },
-      { name: "description", content: tagline },
+      {
+        name: "description",
+        content: match.context.suite ? suiteTagline : tagline,
+      },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: match.context.instanceName },
       { property: "og:title", content: match.context.instanceName },
-      { property: "og:description", content: tagline },
+      {
+        property: "og:description",
+        content: match.context.suite ? suiteTagline : tagline,
+      },
       {
         property: "og:url",
         content: match.context.baseUrl + match.pathname,

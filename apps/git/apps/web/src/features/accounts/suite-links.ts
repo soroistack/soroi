@@ -3,6 +3,7 @@
 export interface SuiteLinks {
   account: string;
   git: string;
+  site: string;
 }
 
 export const accountHref = (suite: SuiteLinks, path: string) =>
