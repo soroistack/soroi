@@ -1,0 +1,62 @@
+# Launch runbook: Account, Notes, Issues and soroi.dev
+
+Nothing here is automatic. Every step that changes production needs the owner's yes.
+
+## Shape
+
+- All four apps run on the same Dokkr server (`dokkr-server`), because Dokkr's shared Postgres listens only there.
+- One database, owned by Account. Account's schema is `auth`. Notes and Issues own `notes` and `issues`.
+- Each app has its own role (`ops/launch/roles.sql`). Notes and Issues see who is signed in, and nothing secret.
+- Only Account migrates `auth`. Each image migrates its own schema with its release command.
+- E-mail stays off until `RESEND_API_KEY` is set. Until then sign-up is closed.
+
+`ops/launch/test-roles.sh` builds the apps like their Dockerfiles and proves all of this on a throwaway local database. Run it before each launch step.
+
+## Dokkr apps
+
+Repo `soroistack/soroi`, branch `main`, root folder `.`, build mode `dockerfile`, port 3000, deploy on push off.
+
+| App | Dockerfile | Health check | Release command | Domain |
+| --- | --- | --- | --- | --- |
+| `account` | `apps/account/Dockerfile` | `/api/health` | `node .output/release.cjs` | account.soroi.dev |
+| `notes` | `apps/notes/Dockerfile` | `/api/health` | `node .output/release.cjs` | notes.soroi.dev |
+| `issues` | `apps/issues/Dockerfile` | `/api/health` | `node .output/release.cjs` | issues.soroi.dev |
+| `soroi-site` | `apps/site/Dockerfile` | `/` | none | soroi.dev, www.soroi.dev |
+
+## Env
+
+| Variable | account | notes | issues |
+| --- | --- | --- | --- |
+| `BASE_URL` | https://account.soroi.dev | https://notes.soroi.dev | https://issues.soroi.dev |
+| `SOROI_DOMAIN` | soroi.dev | soroi.dev | soroi.dev |
+| `AUTH_SECRET` | same in all three | same | same |
+| Database | `POSTGRES_URL` (Dokkr's role) | `POSTGRES_URL` (`soroi_notes`) | `DATABASE_URL` (`soroi_issues`) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | yes | no | no |
+
+The image sets `APP_ENV`, `NODE_ENV` and `PORT`. The domain is baked in at build time (`VITE_SOROI_DOMAIN`, default soroi.dev). Never set `DEV_LOGIN`.
+
+## Order
+
+1. **Backups.** Open the shared Postgres page in Dokkr and check that last night's locked copies are there. Do one restore of any copy (Dokkr docs, `docs/mvp.md`). Put `OFFSITE_BACKUP_PASSPHRASE` and `AUTH_SECRET` in the password manager.
+2. **DNS.** A records for `account`, `notes` and `issues` to 135.181.27.165. Change `@` and `www` in step 8.
+3. **Account.** Create the app with a shared database and set its env. Dokkr sets `DATABASE_URL`; copy it to `POSTGRES_URL`. Deploy. Its release makes the `auth` schema.
+4. **Roles.** On the server, as the Postgres superuser, run `ops/launch/roles.sql` in Account's database with two new random passwords.
+5. **Notes and Issues.** Create the apps without a database, set their env with the roles from step 4, and deploy.
+6. **Owner.** Create the owner's user: `pnpm user:create <email>` against the production database, or Google sign-in for an existing user. Turn on two-factor.
+7. **Check.** Sign in at Account, open Notes and Issues, make a page and an issue, switch between them, sign out in one and see that the others are signed out.
+8. **Landing page.** Create `soroi-site`, deploy it, then point `@` and `www` at the server.
+9. The next morning, check that the nightly copy holds Account's database, and restore it once into a local Postgres.
+
+## Restore
+
+A nightly copy is a full dump of Account's database, with all schemas. Roles are not in it. Restore with `pg_restore --no-owner`, then run `ops/launch/roles.sql` again and make each schema's owner its app role.
+
+## Adding an app later
+
+Add its role to `roles.sql`, its checks to `test-roles.sh`, a Dockerfile, `migrate: "manual"` in production, a server-side base URL on its own port, and its id to `liveApps` in `packages/suite/src/apps.ts`. Deploy every live app again, because the app switcher is built in.
+
+Translate, Design, Secrets, Errors and Deploy still call their public URL from the server (`platform/base-url.ts`).
+
+## Back out
+
+The apps hold no old data, so the way back is to remove their domains. Dokkr keeps the database and its nightly copies.
