@@ -2,6 +2,7 @@ import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "~/platform/root-router";
 import { Link } from "@tanstack/react-router";
 import { PostCanvas } from "~/features/designs/components/PostCanvas";
+import { formatById } from "~/features/export/formats";
 import { formatRelative } from "~/ui/format-relative";
 
 type PostRow = inferRouterOutputs<AppRouter>["posts"]["list"]["posts"][number];
@@ -26,11 +27,12 @@ export function PostCard({ post, now }: { post: PostRow; now: Date }) {
             copy={post.copy}
             brand={post.brand}
             language={post.language}
-            width={1080}
-            height={1080}
+            width={formatById(post.spec.base).width}
+            height={formatById(post.spec.base).height}
+            formatId={post.spec.base}
           />
         ) : (
-          <div className="text-fg-subtle flex aspect-square items-center justify-center gap-2 text-sm">
+          <div className="text-fg-subtle flex aspect-4/5 items-center justify-center gap-2 text-sm">
             No designs yet
           </div>
         )}

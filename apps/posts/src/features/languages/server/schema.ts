@@ -1,4 +1,4 @@
-import type { BodyFontId, FontId } from "~/features/designs/spec";
+import type { FontId } from "~/features/designs/spec";
 import type { LanguageColors } from "~/features/languages/language";
 import {
   index,
@@ -18,7 +18,7 @@ export const language = postsSchema.table(
     name: text().notNull(),
     colors: jsonb().$type<LanguageColors>().notNull(),
     headlineFont: text().$type<FontId>().notNull(),
-    bodyFont: text().$type<BodyFontId>().notNull(),
+    bodyFont: text().$type<FontId>().notNull(),
     radius: integer().notNull(),
     footer: text().notNull().default(""),
     voice: text().notNull().default(""),

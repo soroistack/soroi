@@ -14,10 +14,11 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { PostCanvas } from "~/features/designs/components/PostCanvas";
-import { BODY_FONTS, FONTS } from "~/features/designs/spec";
+import { FONTS } from "~/features/designs/spec";
 import { ColorField } from "~/features/languages/components/ColorField";
 import { languageInputSchema } from "~/features/languages/language";
 import { SAMPLE_COPY, SAMPLE_SPECS } from "~/features/languages/sample-copy";
+import { LanguagePostTypes } from "~/features/post-types/components/LanguagePostTypes";
 import { useTRPC } from "~/platform/trpc-client";
 
 const COLORS: { key: keyof LanguageColors; label: string; hint: string }[] = [
@@ -170,7 +171,7 @@ export function LanguageEditor() {
                 }
                 className={`${inputClasses} h-10`}
               >
-                {Object.entries(BODY_FONTS).map(([id, font]) => (
+                {Object.entries(FONTS).map(([id, font]) => (
                   <option key={id} value={id}>
                     {font.label}
                   </option>
@@ -248,8 +249,8 @@ export function LanguageEditor() {
           className="flex min-w-0 flex-1 flex-col gap-3 lg:sticky lg:top-20"
         >
           <p className="text-fg-subtle text-caption">
-            Preview with sample copy. Every post in this language looks like
-            this.
+            Preview with sample copy: two designs that use only this language's
+            colors and fonts.
           </p>
           <div className="grid grid-cols-2 items-start gap-4">
             <div className="design-card rounded-control overflow-hidden">
@@ -285,6 +286,7 @@ export function LanguageEditor() {
               </div>
             </div>
           </div>
+          <LanguagePostTypes language={saved} />
         </section>
       </div>
     </div>

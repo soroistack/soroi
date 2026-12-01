@@ -1,20 +1,15 @@
 import type { DesignSpec } from "~/features/designs/spec";
 import { zipSync } from "fflate";
 import { domToBlob } from "modern-screenshot";
-import { BODY_FONTS, FONTS } from "~/features/designs/spec";
+import { FONTS } from "~/features/designs/spec";
 
 // Browser only. The export page renders each size at its real pixel size off screen, then this turns it into PNG.
 
-// Every design and body font, so a language font or a fallback never ends up in a PNG.
+// Every font in the weights designs use, so a fallback font never ends up in a PNG.
 async function loadFonts() {
-  const faces = [
-    ...Object.values(FONTS).map((font) => `${font.weight} 40px ${font.family}`),
-    ...Object.values(BODY_FONTS).flatMap((font) => [
-      `400 40px ${font.family}`,
-      `500 40px ${font.family}`,
-      `650 40px ${font.family}`,
-    ]),
-  ];
+  const faces = Object.values(FONTS).flatMap((font) =>
+    [400, 500, 700, 800].map((weight) => `${weight} 40px ${font.family}`),
+  );
   await Promise.all(faces.map((face) => document.fonts.load(face)));
   await document.fonts.ready;
 }

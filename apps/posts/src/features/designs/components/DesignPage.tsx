@@ -3,7 +3,7 @@ import { useParams } from "@tanstack/react-router";
 import { CopyPanel } from "~/features/copies/components/CopyPanel";
 import { DesignRound } from "~/features/designs/components/DesignRound";
 import { FormatSwitch } from "~/features/designs/components/FormatSwitch";
-import { StartByHand } from "~/features/designs/components/StartByHand";
+import { StartDesign } from "~/features/designs/components/StartDesign";
 import { formatById } from "~/features/export/formats";
 import { AskAgent } from "~/features/posts/components/AskAgent";
 import { usePost } from "~/features/posts/use-post";
@@ -11,8 +11,8 @@ import { usePost } from "~/features/posts/use-post";
 export function DesignPage() {
   const { postId } = useParams({ from: "/_app/p/$postId" });
   const { data } = usePost(postId);
-  const [formatId, setFormatId] = useState("instagram-square");
-  const format = formatById(formatId);
+  const [formatId, setFormatId] = useState("main");
+  const format = formatId === "main" ? null : formatById(formatId);
   const { post, designs, copies } = data;
   const shownCopy =
     copies.find((item) => item.id === post.pickedCopyId) ?? copies[0] ?? null;
@@ -29,11 +29,12 @@ export function DesignPage() {
         </div>
         {designs.length === 0 ? (
           <p className="text-fg-muted text-sm">
-            No designs yet. Ask your AI for a first round, or start one by hand.
+            No designs yet. Ask your AI for a first round, or start one
+            yourself.
           </p>
         ) : (
           <p className="text-fg-subtle text-caption">
-            Click a design to pick it. Edit opens it to change by hand.
+            Click a design to pick it. Edit opens it on the canvas.
           </p>
         )}
         {rounds.map((round) => (
@@ -60,7 +61,7 @@ export function DesignPage() {
             picked={picked?.spec ?? null}
             hasDesigns={designs.length > 0}
           />
-          <StartByHand postId={post.id} />
+          <StartDesign post={post} copy={shownCopy} language={data.language} />
         </div>
       </section>
       <CopyPanel post={post} copies={copies} />

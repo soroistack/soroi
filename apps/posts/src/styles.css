@@ -35,24 +35,27 @@
   }
 }
 
-/* The editor outlines blocks on hover and the selected block, without measuring the layout. */
+/* Editor: snap guides, gap sizes and hover outlines, in one guide color that reads on any design. */
+:root {
+  --guide: oklch(0.63 0.25 355);
+}
+
 @layer components {
-  .editor-stage [data-block] {
-    cursor: grab;
+  .editor-stage [data-node] {
+    cursor: move;
   }
 
-  .editor-stage [data-block]:hover {
-    outline: 0.3cqmin dashed var(--accent);
-    outline-offset: 0.6cqmin;
+  .editor-stage [data-node]:hover {
+    outline: 1px solid var(--guide);
   }
 
-  .editor-stage[data-selected="kicker"] [data-block="kicker"],
-  .editor-stage[data-selected="headline"] [data-block="headline"],
-  .editor-stage[data-selected="body"] [data-block="body"],
-  .editor-stage[data-selected="cta"] [data-block="cta"],
-  .editor-stage[data-selected="card"] [data-block="card"],
-  .editor-stage[data-selected="decor"] [data-block="decor"] {
-    outline: 0.4cqmin solid var(--accent);
-    outline-offset: 0.6cqmin;
+  .guide-badge {
+    border-radius: 4px;
+    background: var(--guide);
+    padding: 1px 5px;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
   }
 }

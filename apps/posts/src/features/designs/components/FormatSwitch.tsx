@@ -1,7 +1,8 @@
 import { cn } from "@soroi/ui";
 
-// The preview shapes. Every design renders in all of them, so the team sees how it adapts.
+// The preview shapes. "main" shows each design in the size it was designed in.
 const PREVIEWS = [
+  { id: "main", label: "Main" },
   { id: "instagram-square", label: "Square" },
   { id: "instagram-story", label: "Story" },
   { id: "google-landscape", label: "Wide" },

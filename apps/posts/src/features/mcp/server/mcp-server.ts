@@ -7,7 +7,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Posts makes social posts and ads. It has no AI of its own: you are the designer and copywriter, and the user asks you. Call get_design_guide first. Find posts with list_posts and get_post (it shows the post's design language: follow its voice and rules). Start a post with create_post and a first round, add rounds with add_designs (based_on the design the user likes), change one with update_design or update_copy, and keep brands in design languages (list_languages, save_language, set_post_language). The user picks, edits by hand and exports every size in the app. Give the user the post link.";
+  "Soroi Posts makes social posts and ads on an open canvas. It has no AI of its own: you are the designer and copywriter, and the user asks you. Call get_design_guide first. Find posts with list_posts and get_post (it shows the post's design language: follow its voice and rules, and use its colors and fonts as $tokens). A design is any set of elements you place freely; brands may have saved post types (list_post_types) to start from. Start a post with create_post and a first round, add rounds with add_designs (based_on the design the user likes), change one with update_design or update_copy, lay out other sizes in a design's sizes, and keep brands in design languages (list_languages, save_language, set_post_language). The user picks, edits by hand and exports every size in the app. Give the user the post link.";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",

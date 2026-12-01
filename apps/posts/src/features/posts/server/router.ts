@@ -2,13 +2,10 @@ import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 import { copyInputSchema } from "~/features/copies/copy";
-import {
-  designSpecSchema,
-  LAYOUTS,
-  normalizeSpec,
-} from "~/features/designs/spec";
-import { templateSpec } from "~/features/designs/templates";
+import { blankDesign } from "~/features/designs/blank";
+import { designSpecSchema, normalizeSpec } from "~/features/designs/spec";
 import { getLanguage } from "~/features/languages/server/service";
+import { getPostType } from "~/features/post-types/server/service";
 import { postFieldsSchema } from "~/features/posts/post-fields";
 import {
   createPost,
@@ -148,13 +145,21 @@ export const postsRouter = createTRPCRouter({
       await deleteDesign(ctx.db, input.postId, input.designId);
     }),
 
-  // A design from a layout template, for people who start by hand.
+  // A blank canvas or a copy of one of the brand's post types, for people who start by hand.
   startDesign: memberProcedure
-    .input(postId.extend({ layout: z.enum(LAYOUTS) }))
+    .input(postId.extend({ postTypeId: z.uuid().nullable() }))
     .mutation(async ({ ctx, input }) => {
       const detail = await requirePost(ctx.db, ctx.workspace.id, input.postId);
+      const type = input.postTypeId
+        ? await getPostType(ctx.db, ctx.workspace.id, input.postTypeId)
+        : null;
+      if (input.postTypeId && !type)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "No such post type.",
+        });
       const [id] = await addDesigns(ctx.db, input.postId, [
-        templateSpec(input.layout),
+        type ? normalizeSpec(type.spec) : blankDesign(),
       ]);
       if (detail.copies.length === 0) {
         await addCopies(ctx.db, input.postId, [

@@ -10,7 +10,7 @@ Needs Node 24.7+ (`fnm use`), the suite Postgres on port 5432 and Soroi Account 
 pnpm install
 pnpm db:migrate        # auth tables, then the "posts" schema
 pnpm db:migrate:test
-pnpm seed              # 6 example posts and one design language in Acme
+pnpm seed              # 5 example posts, one design language and its post types in Acme
 pnpm dev               # http://posts.soroi.localhost:3120
 ```
 
@@ -23,7 +23,9 @@ Soroi Posts calls no model and has no AI buttons. Make a token under Connect AI 
 ## What it does
 
 - A post has a brief, rounds of designs and a list of copies. Any copy shows on any design.
-- The editor (Edit on a design) moves, resizes and hides blocks by drag, arrow keys or the panel. Edits apply to all sizes or to one size only. Text edits change the copy.
-- Start by hand: a layout template opens in the editor, no AI needed.
-- Design languages hold a brand's colors, fonts, corners, footer, voice and rules. A post picks one and every design renders in it.
+- Every design is an open canvas of text, boxes and circles. Nothing is a fixed layout.
+- The editor (Edit on a design) snaps elements to page edges, centers, other elements and equal gaps. It shows the gap to each neighbor: click a number to set it. Several selected elements line up or get equal gaps.
+- You design in one main size. The other sizes are laid out automatically until you move something in them.
+- Start a design: a blank canvas or one of the brand's post types (designs saved as starting points), no AI needed.
+- Design languages hold a brand's colors, fonts, corners, footer, voice, rules and post types. A post picks one and every design renders in it.
 - Sizes and export renders the picked design and copy in 10 sizes as PNG files or a zip, with UTM links per channel.

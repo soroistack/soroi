@@ -3,7 +3,7 @@ import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
 import { looseCopySchema, normalizeCopy } from "~/features/copies/copy";
 import { DESIGN_GUIDE } from "~/features/designs/design-guide";
-import { looseSpecSchema, normalizeSpec } from "~/features/designs/spec";
+import { inputSpecSchema, normalizeSpec } from "~/features/designs/spec";
 import { languageInputSchema } from "~/features/languages/language";
 import {
   createLanguage,
@@ -11,6 +11,10 @@ import {
   listLanguages,
   updateLanguage,
 } from "~/features/languages/server/service";
+import {
+  createPostType,
+  listPostTypes,
+} from "~/features/post-types/server/service";
 import { postFieldsSchema } from "~/features/posts/post-fields";
 import {
   addCopies,
@@ -142,7 +146,7 @@ export const tools: McpTool[] = [
       "Creates a post from a brief with your first round: about 4 different designs and 4 copies (see get_design_guide).",
     write: true,
     input: postFieldsSchema.extend({
-      designs: z.array(looseSpecSchema).min(1).max(8),
+      designs: z.array(inputSpecSchema).min(1).max(8),
       copies: z.array(looseCopySchema).min(1).max(8),
     }),
     run: async (ctx, input) => {
@@ -158,7 +162,11 @@ export const tools: McpTool[] = [
         workspaceId: ctx.token.workspaceId,
         userId: ctx.token.userId,
       });
-      await addDesigns(ctx.db, row.id, designs.map(normalizeSpec));
+      await addDesigns(
+        ctx.db,
+        row.id,
+        designs.map((spec) => normalizeSpec(spec)),
+      );
       await addCopies(ctx.db, row.id, copies.map(normalizeCopy));
       return {
         text: `Created "${row.title}". The team picks a design and a copy at ${postUrl(ctx, row.id)}`,
@@ -174,7 +182,7 @@ export const tools: McpTool[] = [
     write: true,
     input: z.object({
       post_id: z.uuid(),
-      designs: z.array(looseSpecSchema).min(1).max(8),
+      designs: z.array(inputSpecSchema).min(1).max(8),
       based_on: z.uuid().optional(),
       note: z.string().max(500).optional(),
     }),
@@ -193,7 +201,7 @@ export const tools: McpTool[] = [
       const ids = await addDesigns(
         ctx.db,
         input.post_id,
-        input.designs.map(normalizeSpec),
+        input.designs.map((spec) => normalizeSpec(spec)),
         {
           parentId: input.based_on ?? null,
           instruction: input.note ?? null,
@@ -251,12 +259,12 @@ export const tools: McpTool[] = [
     name: "update_design",
     title: "Change a design",
     description:
-      "Replaces one design's spec in place, for edits like a bigger headline or other colors. Send the whole spec from get_post with your changes. To keep the original, use add_designs with based_on instead.",
+      "Replaces one design in place: move, add or remove elements, change text styles, lay out other sizes in `sizes`. Send the whole spec from get_post with your changes, keeping element ids. To keep the original, use add_designs with based_on instead.",
     write: true,
     input: z.object({
       post_id: z.uuid(),
       design_id: z.uuid(),
-      spec: looseSpecSchema,
+      spec: inputSpecSchema,
     }),
     run: async (ctx, input) => {
       if (!(await detailFor(ctx, input.post_id))) return notFound;
@@ -389,6 +397,60 @@ export const tools: McpTool[] = [
         text: `Created design language "${created.name}".`,
         data: { id: created.id, url: `${ctx.baseUrl}/languages/${created.id}` },
       };
+    },
+  }),
+  defineTool({
+    name: "list_post_types",
+    title: "List post types",
+    description:
+      "Lists the brand's saved post types: recurring kinds of post a design can start from. Pass language_id for the ones a post in that language can use. Each has a full spec you can copy into add_designs and change.",
+    write: false,
+    input: z.object({ language_id: z.uuid().nullable().optional() }),
+    run: async (ctx, input) => {
+      const rows = await listPostTypes(
+        ctx.db,
+        ctx.token.workspaceId,
+        input.language_id,
+      );
+      return {
+        text:
+          rows.length === 0
+            ? "No post types yet."
+            : `${rows.length} post types.`,
+        data: rows.map((row) => ({
+          id: row.id,
+          name: row.name,
+          language_id: row.languageId,
+          spec: row.spec,
+        })),
+      };
+    },
+  }),
+  defineTool({
+    name: "save_post_type",
+    title: "Save a post type",
+    description:
+      "Saves a design as a post type of a design language (or for every post when language_id is null), so the brand can start new designs from it.",
+    write: true,
+    input: z.object({
+      name: z.string().trim().min(1).max(40),
+      language_id: z.uuid().nullable(),
+      spec: inputSpecSchema,
+    }),
+    run: async (ctx, input) => {
+      if (
+        input.language_id &&
+        !(await getLanguage(ctx.db, ctx.token.workspaceId, input.language_id))
+      ) {
+        return { isError: true, text: "No such design language." };
+      }
+      const row = await createPostType(ctx.db, {
+        workspaceId: ctx.token.workspaceId,
+        languageId: input.language_id,
+        name: input.name,
+        spec: normalizeSpec(input.spec),
+      });
+      return { text: `Saved post type "${row.name}".`, data: { id: row.id } };
     },
   }),
 ];

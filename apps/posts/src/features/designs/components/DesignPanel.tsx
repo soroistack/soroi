@@ -1,156 +1,111 @@
+import type { SizeState } from "~/features/designs/layout";
 import type { DesignSpec } from "~/features/designs/spec";
 import type { Language } from "~/features/languages/language";
-import { TextField, cn, inputClasses } from "@soroi/ui";
-import { Link } from "@tanstack/react-router";
-import { DECORS, FONTS, LAYOUTS, SIZES } from "~/features/designs/spec";
-import { LAYOUT_LABELS } from "~/features/designs/templates";
-import { ColorField } from "~/features/languages/components/ColorField";
+import { useState } from "react";
+import { Button, TextField } from "@soroi/ui";
+import { RotateCcw } from "lucide-react";
+import { ColorInput } from "~/features/designs/components/ColorInput";
+import { formatById } from "~/features/export/formats";
 
-const COLOR_FIELDS = [
-  { key: "background", label: "Background", hint: "The ground." },
-  { key: "ink", label: "Text", hint: "Raised to 3:1 contrast if needed." },
-  { key: "accent", label: "Accent", hint: "Button, decor, second line." },
-  { key: "accentInk", label: "Text on accent", hint: "Button text." },
-] as const;
-
-const selectClasses = cn(inputClasses, "h-9");
-
-// The whole design: layout, decor, type and, without a design language, font and colors.
+// The whole design, when nothing is selected: name, background, sizes and saving it as a post type.
 export function DesignPanel({
   spec,
   language,
+  palette,
+  sizeName,
+  state,
+  savingType,
   onChange,
+  onResetSize,
+  onSaveType,
 }: {
   spec: DesignSpec;
   language: Language | null;
+  palette: string[];
+  sizeName: string;
+  state: SizeState;
+  savingType: boolean;
   onChange: (next: DesignSpec) => void;
+  onResetSize: () => void;
+  onSaveType: (name: string) => void;
 }) {
-  const set = <K extends keyof DesignSpec>(key: K, value: DesignSpec[K]) =>
-    onChange({ ...spec, [key]: value });
+  const [typeName, setTypeName] = useState(spec.name);
+  const base = formatById(spec.base);
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="text-sm font-semibold">Design</h2>
+    <div className="flex flex-col gap-5">
       <TextField
         label="Name"
-        value={spec.name}
+        key={spec.name}
+        defaultValue={spec.name}
         maxLength={40}
-        onChange={(event) => set("name", event.target.value)}
+        onBlur={(event) => {
+          const name = event.target.value.trim();
+          if (name && name !== spec.name) onChange({ ...spec, name });
+        }}
       />
-      <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Layout</span>
-          <select
-            value={spec.layout}
-            onChange={(event) =>
-              set("layout", event.target.value as DesignSpec["layout"])
-            }
-            className={selectClasses}
-          >
-            {LAYOUTS.map((layout) => (
-              <option key={layout} value={layout}>
-                {LAYOUT_LABELS[layout]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Decor</span>
-          <select
-            value={spec.decor}
-            onChange={(event) =>
-              set("decor", event.target.value as DesignSpec["decor"])
-            }
-            className={selectClasses}
-          >
-            {DECORS.map((decor) => (
-              <option key={decor} value={decor}>
-                {decor[0]!.toUpperCase() + decor.slice(1)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Headline</span>
-          <select
-            value={spec.size}
-            onChange={(event) =>
-              set("size", event.target.value as DesignSpec["size"])
-            }
-            className={selectClasses}
-          >
-            {SIZES.map((size) => (
-              <option key={size} value={size}>
-                {size.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Align</span>
-          <select
-            value={spec.align}
-            onChange={(event) =>
-              set("align", event.target.value as DesignSpec["align"])
-            }
-            className={selectClasses}
-          >
-            <option value="left">Left</option>
-            <option value="center">Center</option>
-          </select>
-        </label>
-      </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={spec.uppercase}
-          onChange={(event) => set("uppercase", event.target.checked)}
-          className="accent-accent size-4"
-        />
-        Uppercase headline
-      </label>
-      {language ? (
+      <ColorInput
+        label="Background"
+        value={spec.background}
+        language={language}
+        palette={palette}
+        onChange={(background) =>
+          onChange({ ...spec, background: background ?? "$background" })
+        }
+      />
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium">Sizes</span>
         <p className="text-fg-muted text-caption">
-          Font and colors come from the design language{" "}
-          <Link
-            to="/languages/$languageId"
-            params={{ languageId: language.id }}
-            className="text-fg underline underline-offset-2"
-          >
-            {language.name}
-          </Link>
-          . The background picks the nearest of its colors.
+          You design in the {base.name.toLowerCase()} ({base.width}×
+          {base.height}). Other sizes are laid out from it until you change
+          them.
         </p>
-      ) : (
-        <>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">Font</span>
-            <select
-              value={spec.font}
-              onChange={(event) =>
-                set("font", event.target.value as DesignSpec["font"])
-              }
-              className={selectClasses}
-            >
-              {Object.entries(FONTS).map(([id, font]) => (
-                <option key={id} value={id}>
-                  {font.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="flex flex-col gap-3">
-            {COLOR_FIELDS.map((field) => (
-              <ColorField
-                key={field.key}
-                label={field.label}
-                hint={field.hint}
-                value={spec[field.key]}
-                onChange={(value) => set(field.key, value.toLowerCase())}
-              />
-            ))}
-          </div>
-        </>
-      )}
+        {state === "auto" ? (
+          <p className="text-fg-muted text-caption">
+            {sizeName} is laid out automatically. Move anything to adjust it.
+          </p>
+        ) : null}
+        {state === "adjusted" ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            className="self-start"
+            onClick={onResetSize}
+          >
+            <RotateCcw />
+            Lay out {sizeName.toLowerCase()} automatically again
+          </Button>
+        ) : null}
+      </div>
+      <form
+        className="flex flex-col gap-2"
+        action={() => {
+          if (typeName.trim()) onSaveType(typeName.trim());
+        }}
+      >
+        <span className="text-sm font-medium">Save as a post type</span>
+        <p className="text-fg-muted text-caption">
+          {language
+            ? `New designs in ${language.name} can start from it.`
+            : "New designs can start from it."}
+        </p>
+        <div className="flex gap-2">
+          <input
+            value={typeName}
+            maxLength={40}
+            onChange={(event) => setTypeName(event.target.value)}
+            aria-label="Post type name"
+            className="border-line-strong bg-raised/50 rounded-control h-9 min-w-0 flex-1 border px-3 text-sm"
+          />
+          <Button
+            type="submit"
+            size="sm"
+            variant="secondary"
+            loading={savingType}
+          >
+            Save
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

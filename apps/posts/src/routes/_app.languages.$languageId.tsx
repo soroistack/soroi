@@ -11,6 +11,11 @@ export const Route = createFileRoute("/_app/languages/$languageId")({
         }),
       ),
     );
+    await context.queryClient.ensureQueryData(
+      context.trpc.postTypes.list.queryOptions({
+        languageId: params.languageId,
+      }),
+    );
     return { name: language.name };
   },
   head: ({ loaderData }) => ({

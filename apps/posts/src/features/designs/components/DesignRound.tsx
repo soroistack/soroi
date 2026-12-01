@@ -5,6 +5,7 @@ import type { Language } from "~/features/languages/language";
 import type { AppRouter } from "~/platform/root-router";
 import { DesignCard } from "~/features/designs/components/DesignCard";
 import { gridFor } from "~/features/designs/preview-grid";
+import { formatById } from "~/features/export/formats";
 
 type DesignRow =
   inferRouterOutputs<AppRouter>["posts"]["get"]["designs"][number];
@@ -26,7 +27,8 @@ export function DesignRound({
   copy: CopyInput | null;
   brand: string;
   language: Language | null;
-  format: Format;
+  // Null shows every design in its own main size.
+  format: Format | null;
 }) {
   const first = designs[0];
   if (!first) return null;
@@ -37,7 +39,7 @@ export function DesignRound({
         {parent ? ` · from “${parent.spec.name}”` : ""}
         {first.instruction ? ` · ${first.instruction}` : ""}
       </p>
-      <ul className={gridFor(format)}>
+      <ul className={gridFor(format ?? formatById("instagram-portrait"))}>
         {designs.map((item) => (
           <li key={item.id}>
             <DesignCard

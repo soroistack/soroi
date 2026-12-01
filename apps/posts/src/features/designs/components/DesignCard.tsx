@@ -6,6 +6,7 @@ import { cn } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
 import { Check, Pencil } from "lucide-react";
 import { PostCanvas } from "~/features/designs/components/PostCanvas";
+import { formatById } from "~/features/export/formats";
 import { usePick } from "~/features/posts/use-pick";
 
 export function DesignCard({
@@ -25,9 +26,11 @@ export function DesignCard({
   copy: CopyInput | null;
   brand: string;
   language: Language | null;
-  format: Format;
+  // Null shows the design in its own main size.
+  format: Format | null;
 }) {
   const pick = usePick(postId);
+  const size = format ?? formatById(spec.base);
   return (
     <div className="group flex flex-col gap-2">
       <button
@@ -47,9 +50,9 @@ export function DesignCard({
           copy={copy}
           brand={brand}
           language={language}
-          width={format.width}
-          height={format.height}
-          formatId={format.id}
+          width={size.width}
+          height={size.height}
+          formatId={size.id}
         />
       </button>
       <span className="text-caption flex items-center gap-1.5 px-0.5">

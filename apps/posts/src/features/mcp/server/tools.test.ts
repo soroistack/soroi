@@ -28,17 +28,28 @@ function call(ctx: ToolContext, name: string, input: unknown) {
 const ctx = contextFor(randomUUID());
 const design = {
   name: "Lime poster",
-  layout: "poster",
-  font: "archivo",
-  align: "left",
-  size: "xl",
-  uppercase: true,
-  decor: "stripes",
   background: "#111412",
-  background2: null,
-  ink: "#151515",
-  accent: "#d7ff3f",
-  accentInk: "#111412",
+  nodes: [
+    {
+      type: "shape" as const,
+      shape: "ellipse" as const,
+      x: 600,
+      y: 900,
+      w: 600,
+      h: 600,
+      fill: "#d7ff3f",
+    },
+    {
+      type: "text" as const,
+      bind: "headline" as const,
+      x: 80,
+      y: 150,
+      w: 900,
+      h: 300,
+      size: 140,
+      color: "#f4f1ea",
+    },
+  ],
 };
 
 const copy = { headline: "Acme 2.0 is here", body: "", cta: "See more" };
@@ -72,8 +83,11 @@ describe("MCP tools", () => {
     const { id } = result.data as { id: string };
     const detail = (await getPost(db, ctx.token.workspaceId, id))!;
     expect(detail.designs).toHaveLength(1);
-    // Dark ink on a dark background is fixed on the way in.
-    expect(detail.designs[0]!.spec.ink).toBe("#ffffff");
+    // Ids and defaults are filled in on the way in.
+    expect(
+      detail.designs[0]!.spec.nodes.every((node) => node.id.length > 0),
+    ).toBe(true);
+    expect(detail.designs[0]!.spec.base).toBe("instagram-portrait");
     expect(detail.copies[0]!.headline).toBe("Acme 2.0 is here");
   });
 
@@ -157,7 +171,7 @@ describe("MCP tools", () => {
     await call(ctx, "update_design", {
       post_id: id,
       design_id: designId,
-      spec: { ...design, name: "Calmer", size: "m" },
+      spec: { ...design, name: "Calmer" },
     });
     await call(ctx, "update_copy", {
       post_id: id,

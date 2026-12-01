@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { normalizeCopy } from "~/features/copies/copy";
-import { normalizeSpec } from "~/features/designs/spec";
 import { createLanguage } from "~/features/languages/server/service";
+import { createPostType } from "~/features/post-types/server/service";
 import {
   addCopies,
   addDesigns,
@@ -9,16 +9,20 @@ import {
   pick,
 } from "~/features/posts/server/service";
 import { db, pool } from "~/platform/db";
-import { language, post } from "~/platform/schema";
+import { language, post, postType } from "~/platform/schema";
 
-import { ACME_LANGUAGE, EXAMPLES } from "./examples";
+import { ACME_LANGUAGE, ACME_POST_TYPES, EXAMPLES } from "./examples";
 
 // Adds the hand-made example posts to the Acme workspace, so the app works without an AI agent.
 // The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
 const WORKSPACE = "Acme";
 const OWNER = "mari@soroi.test";
 // Titles of earlier seeds, removed too.
-const OLD_TITLES = ["Winter tyre change, book now", "Layout check"];
+const OLD_TITLES = [
+  "Winter tyre change, book now",
+  "Layout check",
+  "Webinar: get paid on time",
+];
 
 const workspace = await db
   .execute<{ id: string }>(
@@ -48,6 +52,19 @@ await db
     sql`${language.workspaceId} = ${workspace.id} and ${language.name} = ${ACME_LANGUAGE.name}`,
   );
 const house = await createLanguage(db, workspace.id, ACME_LANGUAGE);
+await db
+  .delete(postType)
+  .where(
+    sql`${postType.workspaceId} = ${workspace.id} and ${postType.name} in ${ACME_POST_TYPES.map((row) => row.name)}`,
+  );
+for (const type of ACME_POST_TYPES) {
+  await createPostType(db, {
+    workspaceId: workspace.id,
+    languageId: house.id,
+    name: type.name,
+    spec: type.spec,
+  });
+}
 
 // Oldest first, so the list shows the first example on top.
 for (const example of [...EXAMPLES].reverse()) {
@@ -58,11 +75,11 @@ for (const example of [...EXAMPLES].reverse()) {
     workspaceId: workspace.id,
     userId: owner.id,
   });
-  const designIds = await addDesigns(db, row.id, designs.map(normalizeSpec));
+  const designIds = await addDesigns(db, row.id, designs);
   const copyIds = await addCopies(db, row.id, copies.map(normalizeCopy));
   if (variants) {
     designIds.push(
-      ...(await addDesigns(db, row.id, variants.designs.map(normalizeSpec), {
+      ...(await addDesigns(db, row.id, variants.designs, {
         parentId: designIds[variants.from],
         instruction: variants.instruction,
       })),

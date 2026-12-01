@@ -9,7 +9,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { LanguagePicker } from "~/features/languages/components/LanguagePicker";
-import { BRIEF_EXAMPLES } from "~/features/posts/brief-examples";
 import { HowItWorks } from "~/features/posts/components/HowItWorks";
 import { postFieldsSchema } from "~/features/posts/post-fields";
 import { useTRPC } from "~/platform/trpc-client";
@@ -64,28 +63,10 @@ export function NewPostPage() {
         action={submit}
         className="rounded-panel border-line bg-surface flex flex-col gap-5 border p-6"
       >
-        <div className="flex flex-col gap-2">
-          <span className="text-fg-subtle text-caption">
-            No idea where to start? Fill in an example:
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {BRIEF_EXAMPLES.map((example) => (
-              <Button
-                key={example.label}
-                size="sm"
-                variant="secondary"
-                onClick={() => setFields(example.fields)}
-              >
-                {example.label}
-              </Button>
-            ))}
-          </div>
-        </div>
         <TextField
           label="What is the post about?"
           value={fields.title}
           onChange={(event) => set("title")(event.target.value)}
-          placeholder="Spring sale: 20% off all plans"
           required
         />
         <label className="flex flex-col gap-1.5">
@@ -94,27 +75,21 @@ export function NewPostPage() {
             rows={6}
             value={fields.brief}
             onChange={(event) => set("brief")(event.target.value)}
-            placeholder="Acme sends invoices for freelancers. 20% off every plan until April 30. For people who hate chasing payments."
             className={`${inputClasses} resize-y py-2.5 leading-relaxed`}
           />
-          <span className="text-fg-subtle text-caption">
-            Good briefs answer four things: what it is, who it is for, the offer
-            or the news, and the deadline. Add words to use or avoid.
-          </span>
         </label>
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField
             label="Brand on the post"
             value={fields.brand}
             onChange={(event) => set("brand")(event.target.value)}
-            placeholder="Acme"
           />
           <TextField
             label="Link"
             type="url"
             value={fields.link}
             onChange={(event) => set("link")(event.target.value)}
-            placeholder="https://acme.example/spring"
+            placeholder="https://"
           />
         </div>
         <label className="flex flex-col gap-1.5">
@@ -144,7 +119,7 @@ export function NewPostPage() {
         {error ? <p className="text-danger text-sm">{error}</p> : null}
         <div className="flex items-center justify-end gap-3">
           <p className="text-fg-subtle text-caption">
-            Then tell your AI agent: “Do the open requests in Soroi Posts.”
+            The next page has a prompt to copy into your AI agent.
           </p>
           <Button type="submit" variant="primary" loading={create.isPending}>
             <Sparkles />

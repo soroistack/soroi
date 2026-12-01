@@ -33,6 +33,10 @@ export function agentPrompts(
       text: `In Soroi Posts, write 3 more copies for ${target(post)}. Shorter than the ones it has.`,
     },
     {
+      label: "Sizes",
+      text: `In Soroi Posts, lay out every size of the design “${picked?.name ?? "that I picked"}” in ${target(post)}, the story and the 728x90 banner too.`,
+    },
+    {
       label: "Change",
       text: `In Soroi Posts, change the picked design of ${target(post)}: bigger headline, calmer background.`,
     },

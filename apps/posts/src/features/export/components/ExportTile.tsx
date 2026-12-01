@@ -5,6 +5,7 @@ import type { Language } from "~/features/languages/language";
 import { Button } from "@soroi/ui";
 import { Download } from "lucide-react";
 import { PostCanvas } from "~/features/designs/components/PostCanvas";
+import { sizeState } from "~/features/designs/layout";
 
 // The preview fits a 220px tall box, whatever the shape.
 const BOX = 220;
@@ -56,6 +57,9 @@ export function ExportTile({
           <span className="text-sm font-medium">{format.name}</span>
           <span className="text-fg-subtle text-caption tabular-nums">
             {format.width} × {format.height}
+            {sizeState(spec, format.id) === "auto"
+              ? " · laid out automatically"
+              : ""}
           </span>
         </div>
         <Button

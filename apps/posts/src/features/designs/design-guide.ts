@@ -1,38 +1,44 @@
 import { COPY_LIMITS } from "~/features/copies/copy";
-import { FONTS } from "~/features/designs/spec";
+import { BINDS, COLOR_TOKENS, FONTS } from "~/features/designs/spec";
 import { FORMATS } from "~/features/export/formats";
 
-// One text for both the in-app AI and agents that connect over MCP.
-export const DESIGN_GUIDE = `A post is a design spec plus a copy. One spec renders at every export size:
-${FORMATS.map((format) => `- ${format.id}: ${format.width}x${format.height}`).join("\n")}
+// One text for agents that connect over MCP (get_design_guide).
+export const DESIGN_GUIDE = `A design is an open canvas: a background and any elements you place freely. There are no fixed layouts. Make what fits the post and the brand.
 
-Design spec fields:
-- layout: "stack" (text block, button below), "split" (two color panels, text on one), "frame" (inset border, calm), "poster" (huge headline, the rest small), "card" (kicker, two-line headline, one big card with the points or the body, then the cta as a closing line and the footer).
-- font: ${Object.entries(FONTS)
+Spec:
+- name, base (the main size, default "instagram-portrait" 1080x1350), background (color), nodes (back to front), sizes (optional, see below).
+- Every node: type, name, x, y, w, h (pixels of the base size), hidden, opacity. Ids are optional when you create; keep them when you change a design.
+- text: text, bind, font, weight (100-900), size (px), lineHeight, letterSpacing (em), align (left, center, right), color, line2Color (colors every line after the first), uppercase. Text grows down from y; h is a hint.
+- shape: shape ("rect" or "ellipse"), fill (color or null), radius (px or "$radius"), stroke, strokeWidth, fit (true covers the whole canvas in every size).
+
+Colors and fonts:
+- A color is "#rrggbb" or a design language token: ${COLOR_TOKENS.map((token) => `$${token}`).join(", ")}. Use tokens when the post has a design language, so the design follows the brand.
+- Fonts: ${Object.entries(FONTS)
   .map(([id, font]) => `"${id}" (${font.label})`)
-  .join(
-    ", ",
-  )}. Fraunces and DM Serif are serifs. Archivo is heavy and tight. Unbounded is wide.
-- align: "left" or "center". size: headline size "m", "l" or "xl". uppercase: true or false.
-- decor: "none", "circle", "stripes", "grid" or "corner". Decor uses the accent color.
-- background, background2 (null for flat), ink (text), accent (button and decor), accentInk (text on the button): #rrggbb.
+  .join(", ")}, or "$headline" and "$body" for the language's fonts.
 
-Design language: a post can have one (in get_post, list_languages). It sets the font and the colors of every design, the card corners, the footer, the voice and rules. Follow its voice and rules. Pick layout, decor, size and uppercase freely; colors and font are replaced by the language's.
+Text from the copy:
+- bind takes the text from the picked copy, the post or the language: ${BINDS.join(", ")}. The element's own text shows when the bound field is empty. Bind headline, body and the button text, so every copy works on the design.
 
-Hand edits: a design's optional "adjust" moves, scales or hides one block (kicker, headline, body, cta, card, decor). Keys are "all" or a format id; a format's own edit wins over "all". x and y are in % of the shorter side. People make these in the editor; keep them when you change a design with update_design, unless the user asks otherwise.
+Sizes:
+${FORMATS.map((format) => `- ${format.id}: ${format.width}x${format.height}`).join("\n")}
+- Sizes without an entry in "sizes" are laid out from the base size automatically: scaled to fit and centered. That is fine for similar shapes and poor for very different ones (story, 1200x628, 728x90).
+- To lay out a size, set sizes[formatId] to a frame for every element: { x, y, w, h, size (text px), hidden }, in that size's pixels.
+
+Post types:
+- A brand may have post types (list_post_types): recurring kinds of post. Start from one when it fits, or design freely.
 
 Design rules:
-- Each design in a round is a clearly different direction: other layout, font and palette.
-- Strong contrast. Text colors below 3:1 are replaced with black or white.
+- Each design in a round is a clearly different direction.
+- Strong contrast between text and what is behind it.
 - Pick colors that fit the product and its audience. No purple-to-blue gradients, no generic tech blue.
-- One accent color, used with care. Flat backgrounds are often stronger than gradients.
-- size "xl" only for headlines of up to 4 words.
+- Keep a clear order: one main headline, one call to action.
 
 Copy rules:
-- headline: at most ${COPY_LIMITS.headline} characters, best under 40. Concrete benefit, no buzzwords. One line break ("\n") splits it in two; the card layout colors the second line with the accent.
-- kicker (optional): a small line above the headline that sets up the joke or the topic.
-- points (optional, up to ${COPY_LIMITS.points}): { title, text } for the card layout, e.g. three reasons.
-- body: one sentence, at most ${COPY_LIMITS.body} characters. It does not show on the 728x90 banner.
-- cta: 1 to 3 words on a button. In the card layout it is the closing sentence. At most ${COPY_LIMITS.cta} characters.
+- headline: at most ${COPY_LIMITS.headline} characters, best under 40. A line break ("\\n") splits it in two, for line2Color.
+- kicker (optional): a small line above the headline.
+- body: one sentence, at most ${COPY_LIMITS.body} characters.
+- cta: a button text of 1 to 3 words, or a short closing sentence. At most ${COPY_LIMITS.cta} characters.
+- points (optional, up to ${COPY_LIMITS.points}): { title, text }, for point1 to point3 binds.
 - Write in the language of the brief. Banned words: elevate, seamless, unleash, revolutionize, game-changer.
 - Each copy in a set takes another angle: a benefit, a pain, a number, an offer, a question.`;

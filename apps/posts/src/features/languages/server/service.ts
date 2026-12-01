@@ -2,6 +2,7 @@ import type { Language, LanguageInput } from "~/features/languages/language";
 import type { DbOrTx } from "~/platform/db";
 import { and, asc, eq } from "drizzle-orm";
 import { language } from "~/features/languages/server/schema";
+import { postType } from "~/features/post-types/server/schema";
 import { post } from "~/features/posts/server/schema";
 
 function toLanguage(row: typeof language.$inferSelect): Language {
@@ -70,7 +71,8 @@ export async function updateLanguage(
   return row ?? null;
 }
 
-// Its posts keep their designs and render them as they are.
+// Its posts keep their designs; their language colors fall back to the defaults.
+// Its post types stay, shared with every post.
 export async function deleteLanguage(
   db: DbOrTx,
   workspaceId: string,
@@ -81,6 +83,15 @@ export async function deleteLanguage(
     .set({ languageId: null })
     .where(
       and(eq(post.languageId, languageId), eq(post.workspaceId, workspaceId)),
+    );
+  await db
+    .update(postType)
+    .set({ languageId: null })
+    .where(
+      and(
+        eq(postType.languageId, languageId),
+        eq(postType.workspaceId, workspaceId),
+      ),
     );
   await db
     .delete(language)

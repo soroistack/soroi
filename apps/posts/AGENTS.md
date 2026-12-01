@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Soroi Posts is lean on purpose: posts, designs and copies, picking, the hand editor, design languages, export in every size, tracked links and MCP. Publishing to social networks, the Google Ads API, scheduling and traffic charts need a decision in TSC-330 first.
+Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas editor, design languages and post types, export in every size, tracked links and MCP. Publishing to social networks, the Google Ads API, scheduling and traffic charts need a decision in TSC-330 first.
 
 ## AI
 
@@ -21,16 +21,18 @@ Soroi Posts is lean on purpose: posts, designs and copies, picking, the hand edi
 
 - Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
 - One React component per `.tsx` file, routes included. Plain functions, no classes.
-- UI code never imports from `server/`. Shared types and schemas live next to the feature (`designs/spec.ts`, `designs/adjust.ts`, `copies/copy.ts`).
+- UI code never imports from `server/`. Shared types and schemas live next to the feature (`designs/spec.ts`, `designs/layout.ts`, `copies/copy.ts`).
 - Page data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects.
 
 ## Design rules
 
-- A design is a `DesignSpec`, never pixels. `PostCanvas` renders it at any size with container query units (`cqmin`, `cqh`), so a preview and a 1080x1920 export look the same.
-- The layout depends on the shape of the size (`shapeOf`): banner, wide, square, tall. Change `PostCanvas`, `CardCanvas`, `BannerCanvas` and `PostDecor` together and check every size on the export page.
-- Every element a person can edit has `data-block` and takes `adjust` through `adj(block)`. The editor finds blocks by that attribute. Put the adjust style after any `display` of the element, or hiding fails.
-- `spec.adjust` keys are `all` or a format id; a format's own edit wins. Pass `formatId` to `PostCanvas` where the format is known: 1080x1080 is both Instagram and Facebook.
-- Every spec and copy goes through `normalizeSpec` / `normalizeCopy` before it is saved. They fix colors, contrast (3:1), lengths and hand edits.
+- A design is a `DesignSpec`: a free canvas of text and shape elements, back to front, in main-size pixels (`spec.base`, 1080x1350 by default). No fixed layouts or templates: an agent or a person places every element.
+- Colors, fonts and corners may be tokens (`$accent`, `$headline`, `$radius`). They resolve at render time from the design language (`designs/tokens.ts`). Text with a `bind` shows a field of the picked copy, the post brand or the language footer (`designs/bind.ts`).
+- Other sizes are laid out automatically (`autoFit` in `designs/layout.ts`: scale to fit, centered) until someone moves an element there. Then that size keeps its own frames in `spec.sizes[formatId]`. Text sizes, corners and outlines scale with the size.
+- `PostCanvas` renders a spec at any size with container query units (`cqw`, `cqh`), so a preview and a 1080x1920 export look the same. Every element has `data-node`: the editor measures elements through it.
+- The editor snaps to page edges, centers, other elements and equal gaps (`designs/snap.ts`). Snapping and editor operations are pure functions with tests. Keep React components thin.
+- Post types (`features/post-types`) are designs saved as starting points for a brand. They are optional: "Start a design" always offers a blank canvas.
+- Every spec and copy goes through `normalizeSpec` / `normalizeCopy` before it is saved. They fill ids, clamp positions and drop frames of missing elements.
 - `DESIGN_GUIDE` is what agents read with the MCP `get_design_guide` tool. Update it when the spec changes.
 - Export runs in the browser (`modern-screenshot` + `fflate`). Design fonts are self-hosted with fontsource and imported in `styles.css`.
 
@@ -38,5 +40,5 @@ Soroi Posts is lean on purpose: posts, designs and copies, picking, the hand edi
 
 - Tables live in the Postgres schema `posts` of the shared `soroi` database. Migrations go to `drizzle.__posts_migrations`.
 - Posts and design languages belong to the workspace. Every member reads and edits every post. MCP tokens act as their owner in one workspace.
-- A design language applies at render time (`applyLanguage`), so editing it restyles its posts. Deleting it frees its posts.
+- A design language applies at render time through tokens, so editing it restyles its posts. Deleting it frees its posts and makes its post types shared.
 - `designs/samples.ts` and `scripts/examples.ts` are sample data for the seed and the tests only. The repo is public: examples use fictional brands.

@@ -1,9 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { normalizeCopy } from "~/features/copies/copy";
-import { contrast } from "~/features/designs/contrast";
-import { sampleRound } from "~/features/designs/samples";
-import { applyLanguage, NEW_LANGUAGE } from "~/features/languages/language";
+import {
+  DEFAULT_COLORS,
+  resolveColor,
+  resolveFont,
+  resolveRadius,
+} from "~/features/designs/tokens";
+import { NEW_LANGUAGE } from "~/features/languages/language";
 import {
   createLanguage,
   deleteLanguage,
@@ -41,27 +45,18 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe("applyLanguage", () => {
-  const { designs } = sampleRound({ title: "Sale", brand: "", brief: "" });
+describe("language tokens", () => {
   const lang = { ...house, id: randomUUID() };
 
-  it("takes the language font and only language colors", () => {
-    for (const spec of designs) {
-      const applied = applyLanguage(spec, lang);
-      const palette = Object.values(lang.colors);
-      expect(applied.font).toBe("sofia-condensed");
-      expect(applied.background2).toBeNull();
-      expect(palette).toContain(applied.background);
-      expect(palette).toContain(applied.accent);
-      expect(contrast(applied.ink, applied.background)).toBeGreaterThanOrEqual(
-        3,
-      );
-      expect(applied.layout).toBe(spec.layout);
-    }
-  });
-
-  it("keeps a design as it is without a language", () => {
-    expect(applyLanguage(designs[0]!, null)).toEqual(designs[0]);
+  it("resolves token colors, fonts and corners, and leaves plain values alone", () => {
+    expect(resolveColor("$accent", lang)).toBe("#ff6e00");
+    expect(resolveColor("$accent", null)).toBe(DEFAULT_COLORS.accent);
+    expect(resolveColor("#123456", lang)).toBe("#123456");
+    expect(resolveFont("$headline", lang)).toContain(
+      "Sofia Sans Semi Condensed",
+    );
+    expect(resolveRadius("$radius", lang)).toBe(house.radius);
+    expect(resolveRadius(12, lang)).toBe(12);
   });
 });
 

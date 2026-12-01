@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { blockAdjust, cleanAdjust } from "~/features/designs/adjust";
+import { withFrames } from "~/features/designs/layout";
 import { sampleRound } from "~/features/designs/samples";
 import { normalizeSpec } from "~/features/designs/spec";
 import {
@@ -48,31 +48,27 @@ afterAll(async () => {
 });
 
 describe("designs", () => {
-  it("changes a design in place and keeps clean hand edits", async () => {
+  it("changes a design in place, with a size laid out by hand", async () => {
     const id = await newPost();
     const [designId] = await addDesigns(db, id, sample.designs);
-    const edited = normalizeSpec({
-      ...sample.designs[0]!,
-      name: "Moved",
-      adjust: {
-        all: {
-          headline: { x: 4.04, y: -2, scale: 1.2, hidden: false },
-          // Changes nothing, so it is dropped.
-          kicker: { x: 0, y: 0, scale: 1, hidden: false },
-        },
-        "instagram-story": {
-          headline: { x: 0, y: 0, scale: 1, hidden: false },
-        },
-      },
-    });
-    expect(await updateDesign(db, id, designId!, edited)).not.toBeNull();
+    const base = sample.designs[0]!;
+    const headline = base.nodes.find(
+      (node) => node.type === "text" && node.bind === "headline",
+    )!;
+    const edited = withFrames(
+      withFrames(base, base.base, {
+        [headline.id]: { x: 40, y: 40, w: 1000, h: 300, size: 140 },
+      }),
+      "instagram-story",
+      { [headline.id]: { x: 60, y: 500, w: 960, h: 300, size: 120 } },
+    );
+    expect(
+      await updateDesign(db, id, designId!, normalizeSpec(edited)),
+    ).not.toBeNull();
     const saved = (await load(id)).designs.find((row) => row.id === designId)!;
-    expect(saved.spec.name).toBe("Moved");
-    expect(saved.spec.adjust?.all).toEqual({
-      headline: { x: 4, y: -2, scale: 1.2, hidden: false },
-    });
-    // A story edit that resets the block still overrides the edit for all sizes.
-    expect(saved.spec.adjust?.["instagram-story"]?.headline?.x).toBe(0);
+    const node = saved.spec.nodes.find((item) => item.id === headline.id)!;
+    expect(node.x).toBe(40);
+    expect(saved.spec.sizes["instagram-story"]?.[headline.id]?.y).toBe(500);
   });
 
   it("does not change a design of another post", async () => {
@@ -95,30 +91,6 @@ describe("designs", () => {
     const gone = await load(id);
     expect(gone.designs.some((row) => row.id === first)).toBe(false);
     expect(gone.post.pickedDesignId).toBeNull();
-  });
-});
-
-describe("hand edits", () => {
-  it("lets a size override the edit for all sizes", () => {
-    const adjust = {
-      all: { headline: { x: 5, y: 0, scale: 1, hidden: false } },
-      "instagram-story": {
-        headline: { x: 0, y: 3, scale: 0.8, hidden: false },
-      },
-    };
-    expect(blockAdjust(adjust, "instagram-square", "headline").x).toBe(5);
-    expect(blockAdjust(adjust, "instagram-story", "headline")).toEqual({
-      x: 0,
-      y: 3,
-      scale: 0.8,
-      hidden: false,
-    });
-    expect(blockAdjust(adjust, undefined, "cta").scale).toBe(1);
-  });
-
-  it("drops edits it cannot read", () => {
-    expect(cleanAdjust({ all: { headline: { x: 500 } } })).toBeUndefined();
-    expect(cleanAdjust({ nowhere: {} })).toBeUndefined();
   });
 });
 
