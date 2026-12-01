@@ -11,6 +11,7 @@ import {
   HeadContent,
   Outlet,
   Scripts,
+  useLocation,
 } from "@tanstack/react-router";
 import { getShell } from "~/features/accounts/session";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
@@ -61,6 +62,15 @@ export const Route = createRootRouteWithContext<{
 function RootComponent() {
   const { viewer, workspaces } = Route.useRouteContext();
   const { renderedAt } = Route.useLoaderData();
+  const isHome = useLocation({ select: ({ pathname }) => pathname === "/" });
+  // The landing page brings its own header.
+  if (!viewer && isHome) {
+    return (
+      <RootDocument>
+        <Outlet />
+      </RootDocument>
+    );
+  }
   return (
     <RootDocument>
       <NowContext value={renderedAt}>
