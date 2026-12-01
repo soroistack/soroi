@@ -120,6 +120,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.68 0.12 155)",
   },
   {
+    id: "marketing",
+    status: statusOf("marketing"),
+    name: "Soroi Marketing",
+    job: "Social posts and ads",
+    summary:
+      "AI designs your post, you pick and refine it, then export every Instagram, Facebook and Google size.",
+    logo: appLogos.marketing,
+    accent: "oklch(0.7 0.16 355)",
+  },
+  {
     id: "time",
     status: "soon",
     name: "Soroi Time",
