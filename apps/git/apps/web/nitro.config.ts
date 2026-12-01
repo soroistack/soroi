@@ -11,4 +11,14 @@ export default defineConfig({
     "./server-plugins/background-jobs.ts",
   ],
   scanDirs: ["."],
+  // No CSP here: raw files set their own sandbox.
+  routeRules: {
+    "/**": {
+      headers: {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+      },
+    },
+  },
 });
