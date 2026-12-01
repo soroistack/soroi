@@ -106,12 +106,16 @@ export function AppDetail({
                     <span className="text-fg-subtle">· {app.branch}</span>
                   ) : null}
                 </a>
-              ) : (
-                <span className="text-sm">Deploys images from CI</span>
-              )}
-              {app.repo && !app.deployOnPush ? (
-                <span className="text-sm">Deploys by hand</span>
               ) : null}
+              {app.sourceMode === "image" ? (
+                <span className="text-sm">
+                  {app.deployOnPush
+                    ? "Deploys images from CI"
+                    : "Runs CI images you deploy"}
+                </span>
+              ) : app.deployOnPush ? null : (
+                <span className="text-sm">Deploys by hand</span>
+              )}
             </span>
             {urls.length > 0 ? (
               <span className="flex flex-wrap items-center gap-x-4 gap-y-1">

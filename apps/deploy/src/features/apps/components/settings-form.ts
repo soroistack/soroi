@@ -119,7 +119,7 @@ export function settingsPatch(
   if (app.git && changed("branch") && state.branch.trim()) {
     patch.branch = state.branch.trim();
   }
-  if (app.git && state.deployOnPush !== before.deployOnPush) {
+  if (state.deployOnPush !== before.deployOnPush) {
     patch.deployOnPush = state.deployOnPush;
   }
   if (changed("port")) patch.port = Number(state.port);
