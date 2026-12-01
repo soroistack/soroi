@@ -1,4 +1,5 @@
 import { defineConfig } from "nitro";
+
 import { SECURITY_HEADERS } from "../../packages/suite/src/security-headers";
 
 export default defineConfig({

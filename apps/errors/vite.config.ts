@@ -7,7 +7,13 @@ import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   resolve: {
-    dedupe: ["react", "react-dom", "@tanstack/react-router", "lucide-react", "sonner"],
+    dedupe: [
+      "react",
+      "react-dom",
+      "@tanstack/react-router",
+      "lucide-react",
+      "sonner",
+    ],
   },
   server: { port: 3060 },
   plugins: [
