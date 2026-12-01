@@ -1,11 +1,11 @@
 import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
-import { appLogos } from "@soroi/suite";
+import { appLogos, liveApps } from "@soroi/suite";
 import { Mail, Plug, ReceiptText, Timer } from "lucide-react";
 
-type ReadyApp = {
+type BuiltApp = {
   id: SuiteAppId;
-  status: "ready";
+  status: "ready" | "soon";
   name: string;
   job: string;
   summary: string;
@@ -14,7 +14,7 @@ type ReadyApp = {
   accent: string;
 };
 
-type SoonApp = {
+type PlannedApp = {
   id: string;
   status: "soon";
   name: string;
@@ -23,12 +23,16 @@ type SoonApp = {
   icon: LucideIcon;
 };
 
-export type SuiteApp = ReadyApp | SoonApp;
+export type SuiteApp = BuiltApp | PlannedApp;
+
+function statusOf(id: SuiteAppId) {
+  return liveApps.has(id) ? "ready" : "soon";
+}
 
 export const apps: SuiteApp[] = [
   {
     id: "git",
-    status: "ready",
+    status: statusOf("git"),
     name: "Soroi Git",
     job: "Git hosting",
     summary:
@@ -38,7 +42,7 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "deploy",
-    status: "ready",
+    status: statusOf("deploy"),
     name: "Soroi Deploy",
     job: "Servers and deploys",
     summary:
@@ -48,7 +52,7 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "errors",
-    status: "ready",
+    status: statusOf("errors"),
     name: "Soroi Errors",
     job: "Error tracking",
     summary:
@@ -58,7 +62,7 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "analytics",
-    status: "ready",
+    status: statusOf("analytics"),
     name: "Soroi Analytics",
     job: "Website analytics",
     summary:
@@ -68,7 +72,7 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "translate",
-    status: "ready",
+    status: statusOf("translate"),
     name: "Soroi Translate",
     job: "Translations",
     summary:
@@ -78,7 +82,7 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "secrets",
-    status: "ready",
+    status: statusOf("secrets"),
     name: "Soroi Secrets",
     job: "Team secrets",
     summary:
@@ -88,7 +92,7 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "design",
-    status: "ready",
+    status: statusOf("design"),
     name: "Soroi Design",
     job: "Screen design",
     summary:
@@ -98,17 +102,16 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "issues",
-    status: "ready",
+    status: statusOf("issues"),
     name: "Soroi Issues",
     job: "Issue tracking",
-    summary:
-      "Issues on boards for small teams. Fast, plain, keyboard first.",
+    summary: "Issues on boards for small teams. Fast, plain, keyboard first.",
     logo: appLogos.issues,
     accent: "oklch(0.8 0.13 75)",
   },
   {
     id: "notes",
-    status: "ready",
+    status: statusOf("notes"),
     name: "Soroi Notes",
     job: "Notes",
     summary:
@@ -152,5 +155,7 @@ export const apps: SuiteApp[] = [
   },
 ];
 
-export const readyApps = apps.filter((app) => app.status === "ready");
+export const readyApps = apps.filter(
+  (app): app is BuiltApp => app.status === "ready",
+);
 export const soonApps = apps.filter((app) => app.status === "soon");

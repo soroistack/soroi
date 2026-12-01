@@ -24,14 +24,8 @@ export function SiteHeader() {
           </a>
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <a
-            href={brand.signInHref}
-            className="text-fg-muted hover:text-fg px-3 text-sm"
-          >
-            Log in
-          </a>
-          <a href={brand.signUpHref} className={buttonClasses("primary")}>
-            Create account
+          <a href={brand.signInHref} className={buttonClasses("primary")}>
+            Sign in
           </a>
         </div>
       </div>

@@ -7,8 +7,7 @@ export const SOROI_DOMAIN: string =
 export const brand = {
   name: "Soroi",
   description:
-    "Git, deploys, errors, analytics, translations and more, behind one login and one set of workspaces.",
+    "Notes and issues today, with git, deploys, errors and analytics on the way. One login and one set of workspaces.",
   domain: "soroi.dev",
-  signUpHref: appUrl("account", SOROI_DOMAIN, "/signup"),
   signInHref: appUrl("account", SOROI_DOMAIN, "/login"),
 };

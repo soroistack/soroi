@@ -8,12 +8,16 @@ export function AppMark({
   app: SuiteApp;
   className?: string;
 }) {
-  if (app.status === "ready") {
+  if ("logo" in app) {
     return (
       <img
         src={app.logo}
         alt=""
-        className={clsx("rounded-control shrink-0", className)}
+        className={clsx(
+          "rounded-control shrink-0",
+          app.status === "soon" && "opacity-60 grayscale",
+          className,
+        )}
       />
     );
   }

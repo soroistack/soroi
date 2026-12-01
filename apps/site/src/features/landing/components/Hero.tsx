@@ -13,8 +13,9 @@ export function Hero() {
           All your dev tools, one login
         </h1>
         <p className="text-fg-muted text-lg leading-8">
-          Git hosting, deploys, error tracking, analytics, translations and
-          more. Every app has the same account and the same workspaces, and{" "}
+          Notes and issues today. Git hosting, deploys, error tracking and
+          analytics are on the way. Every app has the same account and the same
+          workspaces, and{" "}
           <span className="inline-flex translate-y-0.5 gap-1">
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
@@ -22,8 +23,8 @@ export function Hero() {
           jumps between them.
         </p>
         <div className="flex flex-wrap gap-3">
-          <a href={brand.signUpHref} className={buttonClasses("primary", "lg")}>
-            Create account
+          <a href={brand.signInHref} className={buttonClasses("primary", "lg")}>
+            Sign in
             <ArrowRight className="size-4" />
           </a>
           <a href="#apps" className={buttonClasses("secondary", "lg")}>
@@ -31,8 +32,7 @@ export function Hero() {
           </a>
         </div>
         <p className="text-fg-subtle font-mono text-sm">
-          Free to start. {readyApps.length} apps ready, {soonApps.length} on the
-          way.
+          {readyApps.length} apps ready, {soonApps.length} on the way.
         </p>
       </div>
       <AppSwitcher />

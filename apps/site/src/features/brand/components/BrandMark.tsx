@@ -14,7 +14,7 @@ export function BrandMark({ className }: { className?: string }) {
           width="5"
           height="5"
           rx="1.5"
-          fill={app.status === "ready" ? app.accent : "var(--line-strong)"}
+          fill={"accent" in app ? app.accent : "var(--line-strong)"}
         />
       ))}
     </svg>

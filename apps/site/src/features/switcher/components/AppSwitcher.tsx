@@ -1,11 +1,13 @@
 import type { KeyboardEvent } from "react";
 import { useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { apps } from "~/features/catalog/apps";
+import { readyApps, soonApps } from "~/features/catalog/apps";
 import { revealAppCard } from "~/features/catalog/reveal-app-card";
 import { SwitcherRow } from "~/features/switcher/components/SwitcherRow";
 import { useSwitcherHotkey } from "~/features/switcher/use-switcher-hotkey";
 import { Kbd } from "~/ui/Kbd";
+
+const apps = [...readyApps, ...soonApps];
 
 export function AppSwitcher() {
   const input = useRef<HTMLInputElement>(null);
