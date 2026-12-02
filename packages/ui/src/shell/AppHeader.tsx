@@ -1,3 +1,4 @@
+import type { MemberColorId } from "@soroi/suite";
 import type { SuiteAppId, SuiteWorkspace } from "@soroi/suite";
 import type { ReactNode } from "react";
 import { appLogos, suiteApp } from "@soroi/suite";
@@ -39,7 +40,11 @@ export function AppHeader({
   nav?: ReactNode;
   mobileNav?: ReactNode;
   actions?: ReactNode;
-  user?: { email: string; name: string | null } | null;
+  user?: {
+    email: string;
+    name: string | null;
+    color?: MemberColorId | null;
+  } | null;
   onSignOut?: () => Promise<unknown>;
   userMenuItems?: UserMenuItem[];
   sticky?: boolean;

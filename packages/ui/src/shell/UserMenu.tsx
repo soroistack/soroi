@@ -1,3 +1,4 @@
+import type { MemberColorId } from "@soroi/suite";
 import { useCallback, useRef, useState } from "react";
 import { appUrl } from "@soroi/suite";
 import { LogOut, UserRound } from "lucide-react";
@@ -16,7 +17,7 @@ export function UserMenu({
   onSignOut,
   items = [],
 }: {
-  user: { email: string; name: string | null };
+  user: { email: string; name: string | null; color?: MemberColorId | null };
   domain: string;
   onSignOut: () => Promise<unknown>;
   items?: UserMenuItem[];
@@ -56,7 +57,12 @@ export function UserMenu({
           open ? "shadow-focus" : "hover:shadow-focus",
         )}
       >
-        <Avatar name={user.name} email={user.email} className="size-8" />
+        <Avatar
+          name={user.name}
+          email={user.email}
+          color={user.color}
+          className="size-8"
+        />
       </button>
       {open ? (
         <div
@@ -65,7 +71,12 @@ export function UserMenu({
           className="border-line-strong bg-surface shadow-menu animate-pop-in rounded-panel absolute top-full right-0 z-50 mt-1.5 w-64 origin-top-right border p-1.5"
         >
           <div className="flex items-center gap-3 px-2.5 pt-1.5 pb-2.5">
-            <Avatar name={user.name} email={user.email} className="size-9" />
+            <Avatar
+              name={user.name}
+              email={user.email}
+              color={user.color}
+              className="size-9"
+            />
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium">
                 {user.name ?? user.email}

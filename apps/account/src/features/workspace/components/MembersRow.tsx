@@ -1,3 +1,4 @@
+import type { MemberColorId } from "@soroi/suite";
 import { Link } from "@tanstack/react-router";
 import { Avatar } from "~/ui/Avatar";
 import { buttonVariants } from "~/ui/button-variants";
@@ -12,7 +13,13 @@ function countText(count: number, word: string) {
 export function MembersRow({
   members,
 }: {
-  members: { id: string; name: string | null; email: string; role: string }[];
+  members: {
+    id: string;
+    name: string | null;
+    email: string;
+    role: string;
+    color: MemberColorId | null;
+  }[];
 }) {
   const count = (role: string) =>
     members.filter((member) => member.role === role).length;
@@ -26,6 +33,7 @@ export function MembersRow({
                 key={member.id}
                 name={member.name}
                 email={member.email}
+                color={member.color}
                 className="ring-surface size-8 ring-2"
               />
             ))}

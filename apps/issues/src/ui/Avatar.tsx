@@ -1,3 +1,5 @@
+import type { MemberColorId } from "@soroi/suite";
+import { memberTint } from "@soroi/ui";
 import { initials } from "~/features/accounts/accounts";
 
 const sizes = {
@@ -10,7 +12,12 @@ export function Avatar({
   user,
   size = "sm",
 }: {
-  user: { name: string | null; email: string; image: string | null } | null;
+  user: {
+    name: string | null;
+    email: string;
+    image: string | null;
+    color?: MemberColorId | null;
+  } | null;
   size?: keyof typeof sizes;
 }) {
   if (!user) {
@@ -21,9 +28,11 @@ export function Avatar({
       />
     );
   }
+  const tint = user.color ? memberTint(user.color) : undefined;
   if (user.image) {
     return (
       <img
+        style={tint ? { boxShadow: `0 0 0 2px ${tint.borderColor}` } : undefined}
         src={user.image}
         alt=""
         referrerPolicy="no-referrer"
@@ -34,6 +43,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
+      style={tint ? { ...tint, boxShadow: `inset 0 0 0 1px ${tint.borderColor}` } : undefined}
       className={`bg-raised text-fg-muted ring-line-strong grid shrink-0 place-items-center rounded-full font-mono ring-1 ${sizes[size]}`}
     >
       {initials(user)}

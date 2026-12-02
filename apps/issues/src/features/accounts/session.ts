@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod/v4";
 import { auth } from "~/features/accounts/server/auth";
+import { workspaceMembers } from "~/features/workspaces/server/service";
 import { env } from "~/platform/env";
 
 // Server functions for route beforeLoad and the shell. They live outside server/ because routes and
@@ -20,12 +21,14 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
+  const members = current ? await workspaceMembers(current.workspace.id) : [];
   return {
     viewer: {
       id: user.id,
       email: user.email,
       name: user.name,
       image: user.image,
+      color: members.find((member) => member.id === user.id)?.color ?? null,
     },
     workspace: current
       ? {

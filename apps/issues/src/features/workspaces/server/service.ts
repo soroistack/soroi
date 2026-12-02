@@ -1,3 +1,4 @@
+import { assignMemberColors } from "@soroi/suite";
 import type { Role } from "~/features/workspaces/workspaces";
 import { and, asc, eq, sql } from "drizzle-orm";
 import {
@@ -92,6 +93,7 @@ export async function workspaceOverview(workspaceId: string) {
 
 // Reads the suite's identity tables directly. `auth.workspaces.members` needs a signed-in session in the
 // workspace, and MCP calls come from Account's relay without one.
+// The colour is read through to_jsonb, so this works before Account's migration adds the column.
 export async function workspaceMembers(workspaceId: string) {
   const { rows } = await pool.query<{
     id: string;
@@ -99,12 +101,27 @@ export async function workspaceMembers(workspaceId: string) {
     name: string | null;
     image: string | null;
     role: Role;
+    picked_color: string | null;
+    joined_at: Date;
   }>(
-    `select u.id::text, u.email, u.name, u.image, m.role from auth.members m
-     join auth.users u on u.id = m.user_id where m.workspace_id = $1 order by m.created_at`,
+    `select u.id::text, u.email, u.name, u.image, m.role, to_jsonb(m)->>'color' as picked_color,
+       m.created_at as joined_at
+     from auth.members m join auth.users u on u.id = m.user_id
+     where m.workspace_id = $1 order by m.created_at`,
     [workspaceId],
   );
-  return rows;
+  const colors = assignMemberColors(
+    workspaceId,
+    rows.map((row) => ({
+      userId: row.id,
+      color: row.picked_color,
+      joinedAt: row.joined_at,
+    })),
+  );
+  return rows.map(({ picked_color: _picked, joined_at: _joined, ...row }) => ({
+    ...row,
+    color: colors.get(row.id) ?? null,
+  }));
 }
 
 export async function createTeam(

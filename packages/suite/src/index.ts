@@ -6,3 +6,10 @@ export { appLogos, soroiLogo } from "./logos";
 export type { SuiteLink } from "./links";
 export { suiteLinks } from "./links";
 export type { SuiteWorkspace } from "./workspaces";
+export type { MemberColorId, MemberColorSource } from "./member-colors";
+export {
+  assignMemberColors,
+  isMemberColor,
+  memberColors,
+  memberHue,
+} from "./member-colors";

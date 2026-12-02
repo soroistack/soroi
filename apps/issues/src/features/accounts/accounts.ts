@@ -1,3 +1,4 @@
+import type { MemberColorId } from "@soroi/suite";
 import type { Role } from "~/features/workspaces/workspaces";
 
 export interface Viewer {
@@ -5,6 +6,7 @@ export interface Viewer {
   email: string;
   name: string | null;
   image: string | null;
+  color?: MemberColorId | null;
 }
 
 export interface WorkspaceRef {

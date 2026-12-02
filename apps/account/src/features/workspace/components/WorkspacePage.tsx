@@ -2,6 +2,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { DeleteWorkspaceRow } from "~/features/workspace/components/DeleteWorkspaceRow";
 import { LeaveWorkspaceRow } from "~/features/workspace/components/LeaveWorkspaceRow";
 import { MembersRow } from "~/features/workspace/components/MembersRow";
+import { MyColorRow } from "~/features/workspace/components/MyColorRow";
 import { TransferOwnershipRow } from "~/features/workspace/components/TransferOwnershipRow";
 import { WorkspaceNameRow } from "~/features/workspace/components/WorkspaceNameRow";
 import { formatDate } from "~/ui/format-date";
@@ -19,7 +20,8 @@ const ROLE_TEXT: Record<string, string> = {
 };
 
 export function WorkspacePage() {
-  const { workspace, role, meId, members } = route.useLoaderData();
+  const { workspace, role, meId, members, myColor } = route.useLoaderData();
+  const me = members.find((member) => member.id === meId);
   const isOwner = role === "owner";
   return (
     <Page>
@@ -33,6 +35,14 @@ export function WorkspacePage() {
         <SettingRow label="Created" value={formatDate(workspace.createdAt)} />
       </Section>
       <Section title="People">
+        {me ? (
+          <MyColorRow
+            workspaceName={workspace.name}
+            me={me}
+            picked={myColor.picked}
+            shown={myColor.shown}
+          />
+        ) : null}
         <MembersRow members={members} />
       </Section>
       {isOwner ? (

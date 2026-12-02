@@ -16,7 +16,7 @@ Run `pnpm typecheck`, `pnpm lint` and `pnpm format`. Ask before every commit.
 
 - The session cookie is `soroi`, on `SOROI_DOMAIN` (every app's subdomain). Every app that reads it must use the same database, schema and cookie name.
 - `trustedOrigins` is the list of Soroi app origins from `@soroi/suite`. Never add an origin the suite does not control: `?next=` may redirect to any of them.
-- Account's only tables are the Soroi MCP's, in schema `mcp` (`features/mcp/server/migrations.ts`, run by `scripts/migrate.ts` and the release command after `auth.migrate()`). Append migrations; never edit a shipped one. Workspace changes here (members, roles, removal) apply in every app at once. The only direct write to the auth schema is the name change in `features/profile/functions.ts`, because `@soroi/auth` has no call for it.
+- Account's only tables are the Soroi MCP's, in schema `mcp` (`features/mcp/server/migrations.ts`, run by `scripts/migrate.ts` and the release command after `auth.migrate()`). Append migrations; never edit a shipped one. Workspace changes here (members, roles, removal) apply in every app at once. The only direct writes to the auth schema are the name change in `features/profile/functions.ts` and the member colour (`auth.members.color`, added by mcp migration 2, set in `features/workspace/functions.ts`), because `@soroi/auth` has no call for them. Every app reads the colour with `assignMemberColors` from `@soroi/suite`.
 
 ## Soroi MCP
 

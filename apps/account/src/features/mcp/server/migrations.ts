@@ -29,6 +29,14 @@ const migrations: { id: number; statements: string[] }[] = [
       )`,
     ],
   },
+  {
+    id: 2,
+    statements: [
+      // A member's colour in one workspace (an id from memberColors in @soroi/suite), null for automatic.
+      // It sits on auth.members because every app may already read that table.
+      `alter table auth.members add column if not exists color text`,
+    ],
+  },
 ];
 
 export async function migrateMcp(pool: pg.Pool) {
