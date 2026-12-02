@@ -1,6 +1,7 @@
 import { AppHeader } from "@soroi/ui";
-import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
+import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { openWorkspace, signOut } from "~/features/accounts/session-guards";
+import { accountUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
@@ -17,9 +18,12 @@ export function AppShell() {
           reloadTo: "/",
         }}
         actions={
-          <Link to="/connect" className="text-fg-muted hover:text-fg text-sm">
-            Connect AI
-          </Link>
+          <a
+            href={accountUrl("/agents")}
+            className="text-fg-muted hover:text-fg text-sm"
+          >
+            AI agents
+          </a>
         }
         user={user}
         onSignOut={signOut}

@@ -6,7 +6,6 @@ export const Route = createFileRoute("/mcp")({
     handlers: {
       GET: ({ request }) => handleMcpRequest(request),
       POST: ({ request }) => handleMcpRequest(request),
-      OPTIONS: ({ request }) => handleMcpRequest(request),
     },
   },
 });

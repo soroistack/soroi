@@ -1,5 +1,5 @@
-import type { TokenActor } from "~/features/api-tokens/server/service";
 import type { DesignDocument, NodeProps, Op } from "~/features/design/design";
+import type { McpActor } from "~/features/mcp/server/mcp-actor";
 import type { Finding } from "~/features/middleware/design-lint";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
@@ -37,7 +37,7 @@ import {
 
 export interface ToolContext {
   db: DbOrTx;
-  token: TokenActor;
+  actor: McpActor;
   baseUrl: string;
 }
 
@@ -74,7 +74,7 @@ const messageField = z
   );
 
 async function loadProject(ctx: ToolContext, slug: string) {
-  return getProjectBySlug(ctx.db, slug, ctx.token.workspaceId);
+  return getProjectBySlug(ctx.db, slug, ctx.actor.workspaceId);
 }
 
 const notFound = (slug: string): ToolOutput => ({
@@ -223,7 +223,7 @@ export const tools: McpTool[] = [
     write: false,
     input: z.object({}),
     async run(ctx) {
-      const projects = await listProjects(ctx.db, ctx.token.workspaceId);
+      const projects = await listProjects(ctx.db, ctx.actor.workspaceId);
       return {
         text: `${projects.length} projects.`,
         data: projects.map(({ slug, name, screens, components }) => ({
@@ -258,8 +258,8 @@ export const tools: McpTool[] = [
       const result = await createProject(
         ctx.db,
         parsed.data,
-        ctx.token.userId,
-        ctx.token.workspaceId,
+        ctx.actor.userId,
+        ctx.actor.workspaceId,
       );
       if (!result.ok)
         return {
@@ -350,7 +350,7 @@ export const tools: McpTool[] = [
       let created = 0;
       const result = await writeThroughMiddleware(ctx.db, {
         project: found,
-        token: ctx.token,
+        actor: ctx.actor,
         message: input.message,
         buildOps(doc) {
           const parent = input.parentId
@@ -398,7 +398,7 @@ export const tools: McpTool[] = [
       if (!found) return notFound(input.project);
       const result = await writeThroughMiddleware(ctx.db, {
         project: found,
-        token: ctx.token,
+        actor: ctx.actor,
         message: input.message,
         buildOps(doc) {
           const ops: Op[] = [];
@@ -445,7 +445,7 @@ export const tools: McpTool[] = [
       if (!found) return notFound(input.project);
       const result = await writeThroughMiddleware(ctx.db, {
         project: found,
-        token: ctx.token,
+        actor: ctx.actor,
         message: input.message,
         buildOps: () => input.ids.map((id) => ({ op: "delete" as const, id })),
       });
@@ -502,7 +502,7 @@ export const tools: McpTool[] = [
         };
       const result = await writeThroughMiddleware(ctx.db, {
         project: found,
-        token: ctx.token,
+        actor: ctx.actor,
         message: input.message,
         buildOps: () => ops,
       });
@@ -528,7 +528,7 @@ export const tools: McpTool[] = [
       if (!found) return notFound(input.project);
       const result = await writeThroughMiddleware(ctx.db, {
         project: found,
-        token: ctx.token,
+        actor: ctx.actor,
         message: input.message,
         buildOps(doc) {
           const current = doc.nodes.find((node) => node.id === input.id);
@@ -573,7 +573,7 @@ export const tools: McpTool[] = [
       const id = crypto.randomUUID();
       const result = await writeThroughMiddleware(ctx.db, {
         project: found,
-        token: ctx.token,
+        actor: ctx.actor,
         message: input.message,
         buildOps: () => [{ op: "createPage", id, name: input.name }],
       });
