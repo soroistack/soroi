@@ -1,8 +1,14 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { GitBranch } from "lucide-react";
 import { toast } from "sonner";
+import { MAIN_BRANCH } from "~/features/branches/branches";
+import { RefSelect } from "~/features/branches/components/RefSelect";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -14,6 +20,13 @@ export function NewBranchDialog({ slug }: { slug: string }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [from, setFrom] = useState<string>(MAIN_BRANCH);
+  const { data: branches } = useSuspenseQuery(
+    trpc.branches.list.queryOptions({ project: slug }),
+  );
+  const openBranches = branches
+    .filter((row) => !row.mergedAt)
+    .map((row) => row.name);
   const create = useMutation(
     trpc.branches.create.mutationOptions({
       onSuccess: async (created) => {
@@ -44,7 +57,7 @@ export function NewBranchDialog({ slug }: { slug: string }) {
         </Button>
       }
       title="New branch"
-      description="It starts with main's texts. What you change on it stays off main until you merge it."
+      description="It starts with the texts of the branch you pick. What you change on it stays there until you merge it."
       size="sm"
     >
       <form
@@ -53,6 +66,7 @@ export function NewBranchDialog({ slug }: { slug: string }) {
           create.mutate({
             project: slug,
             name: String(form.get("name") ?? "").trim(),
+            from,
           })
         }
       >
@@ -67,6 +81,19 @@ export function NewBranchDialog({ slug }: { slug: string }) {
             mono
             required
             placeholder="checkout-redesign"
+          />
+        </Field>
+        <Field
+          label="From"
+          htmlFor="branch-from"
+          hint="Like git: a branch from another branch starts with its changes."
+        >
+          <RefSelect
+            id="branch-from"
+            label="From"
+            value={from}
+            branches={openBranches}
+            onChange={setFrom}
           />
         </Field>
         <Button type="submit" variant="branch" loading={create.isPending}>

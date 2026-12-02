@@ -1,6 +1,7 @@
 import type { ChangeSourceName } from "~/features/translations/translations";
 import { Link } from "@tanstack/react-router";
 import { GitBranch, GitMerge } from "lucide-react";
+import { MAIN_BRANCH } from "~/features/branches/branches";
 import { SOURCE_LABELS } from "~/features/translations/translations";
 import { Badge } from "~/ui/Badge";
 import { formatTime } from "~/ui/format-time";
@@ -13,7 +14,7 @@ interface ChangeBylineProps {
   tokenName: string | null;
   // The branch the change was made on. Null for main.
   branch: string | null;
-  // Set when the change merged this branch into main.
+  // Set when the change merged this branch (or main) into `branch`, or into main.
   mergedBranch: string | null;
   createdAt: Date;
 }
@@ -29,7 +30,6 @@ export function ChangeByline({
   mergedBranch,
   createdAt,
 }: ChangeBylineProps) {
-  const tag = branch ?? mergedBranch;
   return (
     <p className="text-caption text-fg-subtle flex flex-wrap items-center gap-x-2 gap-y-1">
       <Link
@@ -46,23 +46,34 @@ export function ChangeByline({
       >
         {SOURCE_LABELS[source]}
       </Badge>
-      {tag ? (
+      {branch ? (
         <Link
           to="/p/$project/branches/$branch"
-          params={{ project: slug, branch: tag }}
-          title={
-            branch ? `Made on branch ${tag}` : `Merged branch ${tag} into main`
-          }
+          params={{ project: slug, branch }}
+          title={`Made on branch ${branch}`}
         >
           <Badge tone="branch" mono>
-            {branch ? (
-              <GitBranch className="size-3" />
-            ) : (
-              <GitMerge className="size-3" />
-            )}
-            {branch ? tag : `merged ${tag}`}
+            <GitBranch className="size-3" />
+            {branch}
           </Badge>
         </Link>
+      ) : null}
+      {mergedBranch && mergedBranch !== MAIN_BRANCH ? (
+        <Link
+          to="/p/$project/branches/$branch"
+          params={{ project: slug, branch: mergedBranch }}
+          title={`Merged ${mergedBranch} into ${branch ?? MAIN_BRANCH}`}
+        >
+          <Badge tone="branch" mono>
+            <GitMerge className="size-3" />
+            merged {mergedBranch}
+          </Badge>
+        </Link>
+      ) : mergedBranch ? (
+        <Badge tone="branch" mono title={`Merged main into ${branch}`}>
+          <GitMerge className="size-3" />
+          merged main
+        </Badge>
       ) : null}
       <time dateTime={createdAt.toISOString()}>{formatTime(createdAt)}</time>
     </p>

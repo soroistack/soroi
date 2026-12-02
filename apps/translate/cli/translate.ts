@@ -44,9 +44,11 @@ const HELP = `translate: sync this repo's language files with Copydeck
   translate check [--branch <name>] [--allow-missing]
                                                fail when the files are behind Copydeck or texts are missing
   translate branches                           list the branches
-  translate branch <name>                      create a branch, e.g. translate branch checkout-redesign
-  translate merge <name> [-m "<why>"] [--take branch|main]
-                                               merge a branch into main; --take settles conflicts
+  translate branch <name> [--from <branch>]    create a branch from main or another branch
+  translate merge <branch> [--into <branch>] [-m "<why>"] [--take <branch>]
+                                               merge a branch into its parent, or into any branch or main;
+                                               merge main into a branch to bring it up to date;
+                                               --take names the side every conflict keeps
   translate changes [--branch <name>]          show the latest changes
 
 Without --branch, every command works on main. TRANSLATE_BRANCH sets a default branch,
@@ -359,32 +361,43 @@ async function branches() {
     return;
   }
   for (const branch of result.branches) {
+    const parent = branch.parent ?? "main";
     const state = branch.mergedAt
       ? `merged${branch.mergeChangeNumber ? ` in #${branch.mergeChangeNumber}` : ""}`
       : branch.conflicts > 0
-        ? `${plural(branch.conflicts, "conflict")} with main`
+        ? `${plural(branch.conflicts, "conflict")} with ${parent}`
         : "open";
     console.log(
-      `${branch.name.padEnd(28)} ${plural(branch.texts, "text")}, ${plural(branch.newKeys, "new key")}  ${state}`,
+      `${branch.name.padEnd(28)} from ${parent.padEnd(20)} ${plural(branch.texts, "text")}, ${plural(branch.newKeys, "new key")}  ${state}`,
     );
   }
 }
 
-async function createBranch(name: string | undefined) {
+async function createBranch(name: string | undefined, flags: Flags) {
   if (!name) fail("Name the branch: translate branch <name>");
+  const from = typeof flags.from === "string" ? flags.from : undefined;
   const { dir, config } = await loadConfig();
   const token = await readToken(dir);
-  await api(config, token, "branches", { name });
+  await api(config, token, "branches", { name, from });
   console.log(
-    `Created branch ${name}. Send texts to it with translate push --branch ${name}, read them with translate pull --branch ${name}.`,
+    `Created branch ${name} from ${from ?? "main"}. Send texts to it with translate push --branch ${name}, read them with translate pull --branch ${name}.`,
   );
 }
 
 async function merge(name: string | undefined, flags: Flags) {
-  if (!name) fail("Name the branch: translate merge <name>");
-  const take = flags.take;
-  if (take !== undefined && take !== "branch" && take !== "main")
-    fail("--take is branch or main.");
+  if (!name)
+    fail("Name the branch: translate merge <branch> [--into <branch>]");
+  const into = typeof flags.into === "string" ? flags.into : undefined;
+  const take =
+    flags.take === undefined
+      ? undefined
+      : flags.take === name || flags.take === "source"
+        ? "source"
+        : flags.take === into || flags.take === "target"
+          ? "target"
+          : fail(
+              `--take is ${name} or ${into ?? "the branch it merges into"}.`,
+            );
   const { dir, config } = await loadConfig();
   const token = await readToken(dir);
   const response = await fetch(
@@ -396,9 +409,10 @@ async function merge(name: string | undefined, flags: Flags) {
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        branch: name,
+        source: name,
+        target: into,
         message: typeof flags.message === "string" ? flags.message : undefined,
-        conflicts: take,
+        take,
       }),
     },
   );
@@ -408,25 +422,30 @@ async function merge(name: string | undefined, flags: Flags) {
     changeNumber?: number | null;
     texts?: number;
     keys?: number;
+    closed?: boolean;
+    target?: string;
   };
   if (!response.ok) {
     console.error(data.error ?? `Copydeck said ${response.status}.`);
     for (const conflict of data.conflicts ?? []) {
       console.error(
-        `  ${conflict.key} [${conflict.locale}]\n    branch: ${conflict.branch ?? "(empty)"}\n    main:   ${conflict.main ?? "(empty)"}`,
+        `  ${conflict.key} [${conflict.locale}]\n    ${name}: ${conflict.source ?? "(empty)"}\n    ${into ?? "target"}: ${conflict.target ?? "(empty)"}`,
       );
     }
     if (data.conflicts?.length)
       console.error(
-        "\nPick a side for each in Copydeck, or run again with --take branch or --take main.",
+        `\nPick a side for each in Copydeck, or run again with --take ${name} or --take ${into ?? "target"}.`,
       );
     process.exitCode = 1;
     return;
   }
+  const target = data.target ?? into ?? "main";
+  const pull =
+    target === "main" ? "translate pull" : `translate pull --branch ${target}`;
   console.log(
     data.changeNumber
-      ? `Merged ${name} into main as change #${data.changeNumber}: ${plural(data.keys ?? 0, "new key")}, ${plural(data.texts ?? 0, "text")}. Run translate pull to get them.`
-      : `Merged ${name}. Main already had its texts.`,
+      ? `Merged ${name} into ${target} as change #${data.changeNumber}: ${plural(data.keys ?? 0, "new key")}, ${plural(data.texts ?? 0, "text")}. Run ${pull} to get them.`
+      : `Merged ${name} into ${target}. It already had the texts.`,
   );
 }
 
@@ -470,6 +489,8 @@ async function main() {
       flat: { type: "boolean" },
       branch: { type: "string", short: "b" },
       take: { type: "string" },
+      into: { type: "string" },
+      from: { type: "string" },
       message: { type: "string", short: "m" },
       overwrite: { type: "boolean" },
       "allow-missing": { type: "boolean" },
@@ -485,7 +506,7 @@ async function main() {
     push,
     check,
     branches,
-    branch: () => createBranch(positionals[1]),
+    branch: (f) => createBranch(positionals[1], f),
     merge: (f) => merge(positionals[1], f),
     changes,
   };

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { ChangeListItem } from "~/features/translations/components/ChangeListItem";
+import { ChangeTree } from "~/features/branches/components/ChangeTree";
 import { useTRPC } from "~/platform/trpc-client";
 
 const route = getRouteApi("/_app/p/$project/changes/");
@@ -12,6 +12,9 @@ export function ChangeList() {
   const { data: changes } = useSuspenseQuery(
     trpc.translations.changes.queryOptions({ project, beforeNumber: before }),
   );
+  const { data: branches } = useSuspenseQuery(
+    trpc.branches.list.queryOptions({ project }),
+  );
   const last = changes.at(-1);
 
   return (
@@ -22,11 +25,7 @@ export function ChangeList() {
           reason.
         </p>
       ) : (
-        <ol className="divide-line rounded-panel border-line bg-surface flex flex-col divide-y border">
-          {changes.map((change) => (
-            <ChangeListItem key={change.id} slug={project} change={change} />
-          ))}
-        </ol>
+        <ChangeTree slug={project} changes={changes} branches={branches} />
       )}
       <div className="flex gap-4 text-sm">
         {before ? (

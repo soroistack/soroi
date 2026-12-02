@@ -75,7 +75,7 @@ type RevisionRow = Omit<
 export interface ApplyOptions {
   // An edit on a key that does not exist creates it. The CLI and MCP use this.
   createMissingKeys?: boolean;
-  // The branch this change set merges into main.
+  // The branch this change set merges in.
   mergedBranch?: string;
 }
 

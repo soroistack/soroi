@@ -37,6 +37,12 @@ type RevisionRow = Omit<
 interface BranchCell {
   value: string | null;
   base: string | null;
+  fork: string | null;
+}
+
+export interface BranchApplyOptions extends ApplyOptions {
+  // Cell id → new base texts for cells the branch keeps. A merge from main or the parent moves them.
+  rebase?: Map<string, { base?: string | null; fork?: string | null }>;
 }
 
 function normalize(value: string | null) {
@@ -58,7 +64,7 @@ export async function applyBranchChanges(
     message: string;
     edits: Edit[];
   },
-  options: ApplyOptions = {},
+  options: BranchApplyOptions = {},
 ): Promise<BranchApplyResult> {
   const message = messageSchema.safeParse(input.message);
   if (!message.success) {
@@ -123,7 +129,14 @@ export async function applyBranchChanges(
     );
     const keyNames = new Set([...mainKeys.keys(), ...branchKeys.keys()]);
 
-    const touched = [...new Set(edits.map((edit) => edit.key))];
+    const touched = [
+      ...new Set([
+        ...edits.map((edit) => edit.key),
+        ...[...(options.rebase?.keys() ?? [])].map(
+          (id) => id.split("\u0000")[0] ?? "",
+        ),
+      ]),
+    ];
     const mainValues = new Map<string, string | null>();
     const touchedIds = touched.flatMap((key) => mainKeys.get(key) ?? []);
     if (touchedIds.length > 0) {
@@ -154,6 +167,7 @@ export async function applyBranchChanges(
         cells.set(`${row.key}\u0000${row.locale}`, {
           value: row.value,
           base: row.baseValue,
+          fork: row.forkValue,
         });
     }
 
@@ -214,7 +228,8 @@ export async function applyBranchChanges(
         if (failure) return failure;
         continue;
       }
-      if (!exists(edit.key)) {
+      // A revert drops the branch's text even when main deleted the key since.
+      if (!exists(edit.key) && edit.type !== "revert") {
         if (!options.createMissingKeys)
           return { ok: false, reason: "unknown_key", key: edit.key };
         const failure = createKey(edit.key, "");
@@ -295,10 +310,27 @@ export async function applyBranchChanges(
       summary.valuesChanged += 1;
       // Back to main's text: the branch has no change left on this cell. Branch-only keys keep theirs.
       if (value === main && onMain) writes.set(id, "drop");
-      else writes.set(id, { value, base: cell ? cell.base : main });
+      else
+        writes.set(id, {
+          value,
+          base: cell ? cell.base : main,
+          fork: cell ? cell.fork : shown,
+        });
     }
 
-    if (revisions.length === 0) {
+    for (const [id, next] of options.rebase ?? []) {
+      const written = writes.get(id);
+      const cell = written === undefined ? cells.get(id) : written;
+      if (!cell || cell === "drop") continue;
+      writes.set(id, {
+        ...cell,
+        base: next.base === undefined ? cell.base : next.base,
+        fork: next.fork === undefined ? cell.fork : next.fork,
+      });
+    }
+
+    // A merge leaves a change set even when it changes no text, so the tree shows it.
+    if (revisions.length === 0 && !options.mergedBranch) {
       return { ok: true, changeSet: null, summary };
     }
 
@@ -357,12 +389,19 @@ export async function applyBranchChanges(
           locale,
           value: cell.value,
           baseValue: cell.base,
+          forkValue: cell.fork,
           updatedAt: now,
           updatedById: userId,
         })
         .onConflictDoUpdate({
           target: [branchText.branchId, branchText.key, branchText.locale],
-          set: { value: cell.value, updatedAt: now, updatedById: userId },
+          set: {
+            value: cell.value,
+            baseValue: cell.base,
+            forkValue: cell.fork,
+            updatedAt: now,
+            updatedById: userId,
+          },
         });
     }
     await tx
@@ -385,20 +424,22 @@ export async function applyBranchChanges(
         authorId: userId,
         tokenName: input.actor.tokenName ?? null,
         branch: input.branch,
+        mergedBranch: options.mergedBranch ?? null,
         createdAt: now,
       })
       .returning({ id: changeSet.id, number: changeSet.number });
     if (!created) throw new Error("Change set insert returned nothing");
 
-    await tx.insert(revision).values(
-      revisions.map((row) => ({
-        ...row,
-        keyId: mainKeys.get(row.keyName) ?? null,
-        changeSetId: created.id,
-        projectId: input.projectId,
-        createdAt: now,
-      })),
-    );
+    if (revisions.length > 0)
+      await tx.insert(revision).values(
+        revisions.map((row) => ({
+          ...row,
+          keyId: mainKeys.get(row.keyName) ?? null,
+          changeSetId: created.id,
+          projectId: input.projectId,
+          createdAt: now,
+        })),
+      );
 
     return { ok: true, changeSet: created, summary };
   });

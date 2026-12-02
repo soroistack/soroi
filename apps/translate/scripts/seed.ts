@@ -3,7 +3,7 @@
 import { eq, sql } from "drizzle-orm";
 import { createApiToken } from "~/features/api-tokens/server/service";
 import { applyBranchChanges } from "~/features/branches/server/apply-branch-changes";
-import { createBranch } from "~/features/branches/server/service";
+import { createBranch, mergeBranch } from "~/features/branches/server/service";
 import { project } from "~/features/projects/server/schema";
 import { createProject } from "~/features/projects/server/service";
 import { upsertTexts } from "~/features/sync/server/upsert-texts";
@@ -156,6 +156,30 @@ async function main() {
 
   // A feature branch with changed texts and a new key. Main then changes one of the same texts,
   // so the branch shows a conflict to settle before the merge.
+  // An older branch, already merged, so the tree shows a closed lane.
+  await createBranch(db, { projectId, name: "delivery-copy", userId: mari });
+  await applyBranchChanges(db, {
+    projectId,
+    branch: "delivery-copy",
+    actor: { userId: mari, source: "web" },
+    message: "Shorter delivery titles, task TSC-120",
+    edits: [
+      {
+        type: "set",
+        key: "delivery.courier",
+        locale: "en",
+        value: "Courier to door",
+      },
+    ],
+  });
+  await mergeBranch(db, {
+    projectId,
+    source: "delivery-copy",
+    target: null,
+    actor: { userId: mari, source: "web" },
+    message: "Delivery copy released, task TSC-120",
+  });
+
   await createBranch(db, { projectId, name: "spring-redesign", userId: mari });
   await applyBranchChanges(db, {
     projectId,
@@ -214,6 +238,41 @@ async function main() {
     actor: { userId: kaarel, source: "web" },
     message: "Basket reads better than cart for UK customers",
     edits: [{ type: "set", key: "nav.cart", locale: "en", value: "Basket" }],
+  });
+
+  // A branch made from spring-redesign, merged back into it. It stays open.
+  await createBranch(db, {
+    projectId,
+    name: "spring-redesign/banner",
+    userId: mari,
+    from: "spring-redesign",
+  });
+  await applyBranchChanges(db, {
+    projectId,
+    branch: "spring-redesign/banner",
+    actor: { userId: mari, source: "web" },
+    message: "Sold out banner for the redesign, task TSC-142",
+    edits: [
+      {
+        type: "set",
+        key: "product.out_of_stock",
+        locale: "en",
+        value: "Back soon",
+      },
+      {
+        type: "set",
+        key: "product.out_of_stock",
+        locale: "et",
+        value: "Varsti tagasi",
+      },
+    ],
+  });
+  await mergeBranch(db, {
+    projectId,
+    source: "spring-redesign/banner",
+    target: "spring-redesign",
+    actor: { userId: mari, source: "web" },
+    message: "Banner texts into the redesign",
   });
 
   // A second branch that merges without conflicts.

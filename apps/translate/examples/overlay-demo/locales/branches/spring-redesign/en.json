@@ -24,7 +24,7 @@
   },
   "product": {
     "add_to_cart": "Pop it in the cart",
-    "out_of_stock": "Sold out",
+    "out_of_stock": "Back soon",
     "gift_wrap": "Gift wrap it"
   }
 }

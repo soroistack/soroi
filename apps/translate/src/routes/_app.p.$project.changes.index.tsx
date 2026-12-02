@@ -6,11 +6,16 @@ export const Route = createFileRoute("/_app/p/$project/changes/")({
   validateSearch: z.object({ before: z.number().int().optional() }),
   loaderDeps: ({ search }) => ({ before: search.before }),
   loader: ({ context, params, deps }) =>
-    context.queryClient.ensureQueryData(
-      context.trpc.translations.changes.queryOptions({
-        project: params.project,
-        beforeNumber: deps.before,
-      }),
-    ),
+    Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.translations.changes.queryOptions({
+          project: params.project,
+          beforeNumber: deps.before,
+        }),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.branches.list.queryOptions({ project: params.project }),
+      ),
+    ]),
   component: ChangeList,
 });

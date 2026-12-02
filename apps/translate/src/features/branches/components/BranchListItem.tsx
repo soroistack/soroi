@@ -32,7 +32,8 @@ export function BranchListItem({
           {branch.name}
         </Link>
         <p className="text-caption text-fg-subtle">
-          {count(branch.texts, "text")} · {count(branch.newKeys, "new key")} ·{" "}
+          from <span className="font-mono">{branch.parentName ?? "main"}</span>{" "}
+          · {count(branch.texts, "text")} · {count(branch.newKeys, "new key")} ·{" "}
           {count(branch.changes, "change")}
           {branch.mergedAt
             ? ` · merged ${formatTime(branch.mergedAt)}`

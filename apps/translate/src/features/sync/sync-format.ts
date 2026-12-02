@@ -31,6 +31,8 @@ export interface UpsertResponse {
 
 export interface BranchSummary {
   name: string;
+  // The branch it was made from. Null is main.
+  parent: string | null;
   createdAt: string;
   mergedAt: string | null;
   mergeChangeNumber: number | null;
@@ -42,8 +44,8 @@ export interface BranchSummary {
 export interface MergeConflict {
   key: string;
   locale: string;
-  branch: string | null;
-  main: string | null;
+  source: string | null;
+  target: string | null;
 }
 
 export type FileFormat = "nested" | "flat";

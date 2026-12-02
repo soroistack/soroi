@@ -21,19 +21,22 @@ export function branchOrNull(name: string | null | undefined) {
   return !name || name === MAIN_BRANCH ? null : name;
 }
 
-export type MergeChoice = "branch" | "main";
+// Which side a conflict keeps: the merged branch's text, or the text the target has now.
+export type MergeChoice = "source" | "target";
+
+export const mergeChoiceSchema = z.enum(["source", "target"]);
 
 export interface MergeItem {
   key: string;
   locale: string;
-  // Main's text when the branch first changed it.
+  // The text both sides started from: the target's text where the source forked off, or first changed it.
   base: string | null;
-  branch: string | null;
-  // Main's text now. Null when main has no text, or no key.
-  main: string | null;
-  // "conflict": main changed the text after the branch did, to something else.
-  // "deleted": main deleted the key after the branch changed it.
-  // "same": main already has the branch's text. "clean": the merge writes the branch's text.
+  source: string | null;
+  // The target's text now. Null when the target has no text, or no key.
+  target: string | null;
+  // "conflict": both sides changed the text since the base, to different texts.
+  // "deleted": the target no longer has the key.
+  // "same": the target already has the source's text. "clean": the merge writes the source's text.
   status: "clean" | "same" | "conflict" | "deleted";
 }
 
@@ -44,3 +47,9 @@ export function isConflict(item: Pick<MergeItem, "status">) {
 export function mergeItemId(key: string, locale: string) {
   return `${key}\u0000${locale}`;
 }
+
+// Main is a branch name in the URL, the CLI and MCP. Merges and forks may name it.
+export const refNameSchema = z.union([
+  z.literal(MAIN_BRANCH),
+  branchNameSchema,
+]);

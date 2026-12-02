@@ -12,10 +12,14 @@ export const branch = translateSchema.table(
       .notNull()
       .references(() => project.id, { onDelete: "cascade" }),
     name: t.text().notNull(),
+    // The branch it was made from. Null is main.
+    parentName: t.text(),
+    // The project's last change number when the branch was made. The tree draws the fork there.
+    forkChangeNumber: t.integer().notNull().default(0),
     createdById: t.uuid(),
     createdAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
-    // Set once merged. A merged branch takes no more writes.
+    // Set once merged into main. A merged branch takes no more writes.
     mergedAt: t.timestamp({ withTimezone: true }),
     mergedById: t.uuid(),
     mergeChangeNumber: t.integer(),
@@ -49,8 +53,10 @@ export const branchText = translateSchema.table(
     key: t.text().notNull(),
     locale: t.text().notNull(),
     value: t.text(),
-    // Main's text when the branch first changed this one. The merge compares it with main's text now.
+    // Main's text when the branch first changed this one. A merge into main compares it with main's text now.
     baseValue: t.text(),
+    // The parent's text when the branch forked off or first changed this one. A merge into the parent uses it.
+    forkValue: t.text(),
     updatedAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedById: t.uuid(),
   }),

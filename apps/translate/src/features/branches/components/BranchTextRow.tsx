@@ -7,7 +7,10 @@ import { cn } from "~/ui/class-names";
 
 interface BranchTextRowProps {
   slug: string;
+  // The branch the page belongs to. Key links open the sheet on it.
   branch: string;
+  source: string;
+  target: string;
   item: MergeItem;
   merged: boolean;
   choice: MergeChoice | undefined;
@@ -20,6 +23,8 @@ const choiceClasses =
 export function BranchTextRow({
   slug,
   branch,
+  source,
+  target,
   item,
   merged,
   choice,
@@ -54,10 +59,10 @@ export function BranchTextRow({
           </Badge>
           {conflict ? (
             <Badge tone="danger">
-              {item.status === "deleted" ? "Deleted on main" : "Conflict"}
+              {item.status === "deleted" ? `Deleted on ${target}` : "Conflict"}
             </Badge>
           ) : item.status === "same" && !merged ? (
-            <Badge>Main has it</Badge>
+            <Badge>{target} has it</Badge>
           ) : null}
         </span>
       </div>
@@ -66,25 +71,25 @@ export function BranchTextRow({
         <fieldset className="flex min-w-0 flex-1 flex-col gap-2 text-sm">
           <legend className="text-caption text-fg-muted mb-1">
             {item.status === "deleted"
-              ? "Main deleted this key after the branch changed it."
-              : "Main changed this text after the branch did. Which one goes to main?"}
+              ? `${target} no longer has this key.`
+              : `Both changed this text. Which one goes to ${target}?`}
           </legend>
           <label className={choiceClasses}>
             <input
               type="radio"
               name={name}
-              checked={choice === "branch"}
-              onChange={() => onChoose("branch")}
+              checked={choice === "source"}
+              onChange={() => onChoose("source")}
               className="accent-plasma mt-0.5"
             />
             <span className="min-w-0">
               <span className="text-2xs text-plasma block">
                 {item.status === "deleted"
-                  ? `Keep ${branch}'s text, and add the key back`
-                  : `Take ${branch}'s text`}
+                  ? `Keep ${source}'s text, and add the key back`
+                  : `Take ${source}'s text`}
               </span>
               <span className="break-words whitespace-pre-wrap">
-                {item.branch ?? "No text"}
+                {item.source ?? "No text"}
               </span>
             </span>
           </label>
@@ -92,35 +97,34 @@ export function BranchTextRow({
             <input
               type="radio"
               name={name}
-              checked={choice === "main"}
-              onChange={() => onChoose("main")}
+              checked={choice === "target"}
+              onChange={() => onChoose("target")}
               className="accent-plasma mt-0.5"
             />
             <span className="min-w-0">
               <span className="text-2xs text-fg-muted block">
                 {item.status === "deleted"
                   ? "Leave the key deleted"
-                  : "Keep main's text"}
+                  : `Keep ${target}'s text`}
               </span>
               <span className="break-words whitespace-pre-wrap">
                 {item.status === "deleted"
                   ? "Deleted"
-                  : (item.main ?? "No text")}
+                  : (item.target ?? "No text")}
               </span>
             </span>
           </label>
           {item.status === "conflict" ? (
             <p className="text-2xs text-fg-subtle">
-              When the branch changed it, main said:{" "}
-              {item.base ?? "nothing (no text)"}
+              Both started from: {item.base ?? "nothing (no text)"}
             </p>
           ) : null}
         </fieldset>
       ) : (
         <div className="min-w-0 flex-1 text-sm">
           <TextDiff
-            before={merged ? item.base : item.main}
-            after={item.branch}
+            before={merged ? item.base : item.target}
+            after={item.source}
           />
         </div>
       )}

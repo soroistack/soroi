@@ -1,15 +1,20 @@
 import type { TokenActor } from "~/features/api-tokens/server/service";
+import type { MergeChoice } from "~/features/branches/branches";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
 import {
   branchNameSchema,
   branchOrNull,
   isConflict,
+  MAIN_BRANCH,
+  mergeChoiceSchema,
   mergeItemId,
+  refNameSchema,
 } from "~/features/branches/branches";
 import { applyBranchChanges } from "~/features/branches/server/apply-branch-changes";
 import {
   createBranch,
+  findBranch,
   listBranches,
   loadBranchOverlay,
   mergeBranch,
@@ -384,7 +389,7 @@ export const tools: McpTool[] = [
     name: "list_branches",
     title: "List branches",
     description:
-      "The project's branches, like git branches: open ones first, then merged ones. Each has its changed texts, new keys and conflicts with main.",
+      "The project's branches, like git branches: open ones first, then merged ones. Each has its parent (the branch it was made from, null for main), changed texts, new keys and conflicts with its parent.",
     write: false,
     input: z.object({}),
     async run(ctx) {
@@ -394,6 +399,7 @@ export const tools: McpTool[] = [
         text: rows.length === 0 ? "No branches." : `${rows.length} branches.`,
         data: rows.map((row) => ({
           name: row.name,
+          parent: row.parentName ?? MAIN_BRANCH,
           state: row.mergedAt ? "merged" : "open",
           texts: row.texts,
           newKeys: row.newKeys,
@@ -410,16 +416,26 @@ export const tools: McpTool[] = [
     name: "get_branch",
     title: "Get branch",
     description:
-      "What a branch changed next to main: per text the branch's text, main's text now, and main's text when the branch changed it. Status 'conflict' means main changed the text too; 'deleted' means main deleted the key.",
+      "What merging a branch into a target would do, per text: the branch's text (source), the target's text now, and the base both started from. The target is the branch's parent unless you pass `into` (main or another branch). Status 'conflict' means the target changed the text too; 'deleted' means the target no longer has the key.",
     write: false,
-    input: z.object({ branch: z.string().max(60) }),
+    input: z.object({
+      branch: z.string().max(60),
+      into: refNameSchema.optional(),
+    }),
     async run(ctx, input) {
-      const plan = await planMerge(ctx.db, ctx.token.projectId, input.branch);
-      if (!plan)
+      const found = await findBranch(ctx.db, ctx.token.projectId, input.branch);
+      if (!found)
         return { text: `Branch "${input.branch}" not found.`, isError: true };
+      const plan = await planMerge(
+        ctx.db,
+        ctx.token.projectId,
+        input.branch,
+        input.into ?? found.parentName,
+      );
+      if (!plan.ok) return { text: plan.message, isError: true };
       const conflicts = plan.items.filter(isConflict).length;
       return {
-        text: `${input.branch}: ${count(plan.items.length, "text")}, ${count(plan.newKeys.length, "new key")}, ${count(conflicts, "conflict")}.${plan.branch.mergedAt ? " Merged." : ""}`,
+        text: `${input.branch} into ${plan.target}: ${count(plan.items.length, "text")}, ${count(plan.newKeys.length, "new key")}, ${count(conflicts, "conflict")}.${plan.branch.mergedAt ? " Merged into main." : ""}`,
         data: plan,
       };
     },
@@ -428,55 +444,80 @@ export const tools: McpTool[] = [
     name: "create_branch",
     title: "Create branch",
     description:
-      "Creates a branch for a feature's texts, e.g. 'checkout-redesign'. Write to it with upsert_translations and `branch`. Main stays as it is until the branch is merged.",
+      "Creates a branch for a feature's texts, e.g. 'checkout-redesign'. It starts from main, or from the branch in `from` with all of that branch's changes. Write to it with upsert_translations and `branch`. The parent stays as it is until the branch is merged.",
     write: true,
-    input: z.object({ name: branchNameSchema }),
+    input: z.object({
+      name: branchNameSchema,
+      from: refNameSchema.optional(),
+    }),
     async run(ctx, input) {
       const result = await createBranch(ctx.db, {
         projectId: ctx.token.projectId,
         name: input.name,
         userId: ctx.token.userId,
+        from: input.from,
       });
-      if (!result.ok)
-        return {
-          text: `Branch "${input.name}" already exists.`,
-          isError: true,
-        };
-      return { text: `Created branch ${input.name}.` };
+      if (!result.ok) return { text: result.message, isError: true };
+      return {
+        text: `Created branch ${input.name} from ${input.from ?? MAIN_BRANCH}.`,
+      };
     },
   }),
   defineTool({
     name: "merge_branch",
     title: "Merge branch",
-    description: `Merges a branch into main as one change set and closes the branch. When main changed a text that the branch changed too, the merge stops and lists the conflicts. Then pass \`choices\` with 'branch' or 'main' per text, or \`conflicts\` to take one side for all. Ask the person before you pick a side for them. ${MESSAGE_HINT}`,
+    description: `Merges \`source\` into \`into\` as one change set, like git merge. Either may be main or any open branch; \`into\` defaults to the source's parent. A branch merged into main closes; one merged into another branch stays open. Merge main into a branch to bring it up to date. When both sides changed a text, the merge stops and lists the conflicts. Then pass \`choices\` with 'source' or 'target' per text, or \`take\` for all. Ask the person before you pick a side for them. ${MESSAGE_HINT}`,
     write: true,
     input: z.object({
-      branch: z.string().max(60),
+      source: refNameSchema,
+      into: refNameSchema.optional(),
       message: z.string().max(500).optional(),
-      conflicts: z.enum(["branch", "main"]).optional(),
+      take: mergeChoiceSchema.optional(),
       choices: z
         .array(
           z.object({
             key: keySchema,
             locale: localeCodeSchema,
-            take: z.enum(["branch", "main"]),
+            take: mergeChoiceSchema,
           }),
         )
         .max(5000)
         .optional(),
     }),
     async run(ctx, input) {
-      const choices: Record<string, "branch" | "main"> = {};
-      if (input.conflicts) {
-        const plan = await planMerge(ctx.db, ctx.token.projectId, input.branch);
-        for (const item of plan?.items ?? [])
-          choices[mergeItemId(item.key, item.locale)] = input.conflicts;
+      let target = input.into;
+      if (!target) {
+        const found =
+          input.source === MAIN_BRANCH
+            ? null
+            : await findBranch(ctx.db, ctx.token.projectId, input.source);
+        if (!found)
+          return {
+            text:
+              input.source === MAIN_BRANCH
+                ? "Pass `into`: the branch to merge main into."
+                : `Branch "${input.source}" not found.`,
+            isError: true,
+          };
+        target = found.parentName ?? MAIN_BRANCH;
+      }
+      const choices: Record<string, MergeChoice> = {};
+      if (input.take) {
+        const plan = await planMerge(
+          ctx.db,
+          ctx.token.projectId,
+          input.source,
+          target,
+        );
+        for (const item of plan.ok ? plan.items.filter(isConflict) : [])
+          choices[mergeItemId(item.key, item.locale)] = input.take;
       }
       for (const choice of input.choices ?? [])
         choices[mergeItemId(choice.key, choice.locale)] = choice.take;
       const result = await mergeBranch(ctx.db, {
         projectId: ctx.token.projectId,
-        branch: input.branch,
+        source: input.source,
+        target,
         actor: actorOf(ctx),
         message: input.message,
         choices,
@@ -487,17 +528,17 @@ export const tools: McpTool[] = [
           data: result.conflicts?.map((item) => ({
             key: item.key,
             locale: item.locale,
-            branch: item.branch,
-            main: item.main,
-            mainWhenBranched: item.base,
+            source: item.source,
+            target: item.target,
+            base: item.base,
             status: item.status,
           })),
           isError: true,
         };
       return {
         text: result.changeNumber
-          ? `Merged ${input.branch} into main as change #${result.changeNumber}: ${count(result.keys, "new key")}, ${count(result.texts, "text")}.`
-          : `Merged ${input.branch}. Main already had its texts.`,
+          ? `Merged ${input.source} into ${target} as change #${result.changeNumber}: ${count(result.keys, "new key")}, ${count(result.texts, "text")}.${result.closed ? ` ${input.source} is closed.` : ""}`
+          : `Merged ${input.source} into ${target}. It already had the texts.`,
       };
     },
   }),

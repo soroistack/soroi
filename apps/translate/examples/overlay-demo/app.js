@@ -11,7 +11,9 @@ if (branch) {
   if (editor) editor.dataset.branch = branch;
 }
 
-const folder = branch ? `/locales/branches/${encodeURIComponent(branch)}` : "/locales";
+const folder = branch
+  ? `/locales/branches/${encodeURIComponent(branch)}`
+  : "/locales";
 const messages = await fetch(`${folder}/${lang}.json`).then((response) =>
   response.json(),
 );

@@ -4,7 +4,8 @@ One place for an app's texts in every language, with the reason for every change
 
 - **Sheet**: one row per key, one column per language. Edit in place, then save the batch with a message.
 - **History**: every save is a numbered change set (who, when, via web, CLI or MCP, and why). Every key shows its full history with word diffs.
-- **Branches**: like git branches. A feature's texts and new keys go to a branch (`checkout-redesign`), and main stays as it is. The feature's git branch runs `translate pull --branch checkout-redesign`. When the feature ships, merge the branch into main as one change set. A text that main changed after the branch did is a conflict: pick the branch's or main's text before the merge.
+- **Branches**: like git branches. A feature's texts and new keys go to a branch (`checkout-redesign`), and main stays as it is. The feature's git branch runs `translate pull --branch checkout-redesign`. A branch can start from main or from another branch, and merges into any branch or main as one change set. Merge main into a branch to bring it up to date. A text both sides changed since they split is a conflict: pick one side before the merge. A branch merged into main closes; one merged into another branch stays open.
+- **Tree**: the Changes tab draws every change set as a git log graph, with a lane per branch and its forks and merges.
 - **`translate` CLI**: pulls the texts into the repo's JSON files (`et.json`, `en.json`, `ru.json`), pushes new keys, and `translate check` fails CI when the files are behind or a text is missing.
 - **MCP** at `/mcp`: agents read keys and write texts as change sets, e.g. `Added 10 translations, task ABC-42`.
 - **Out of sync**: when one language's text is replaced and the others are not, the others show "may be out of sync" until someone updates them or clicks "Still matches". The sheet can filter for them.
@@ -41,10 +42,11 @@ Add `"translate": "node scripts/translate.mjs"` to `package.json`, so `bun trans
 For a feature, work on a branch:
 
 ```sh
-translate branch checkout-redesign                      # once
+translate branch checkout-redesign                      # once; --from <branch> starts from another branch
 translate push --branch checkout-redesign -m "Checkout texts, task ABC-42"
 translate pull --branch checkout-redesign               # the feature's git branch gets the branch's texts
-translate merge checkout-redesign -m "Checkout redesign released"   # --take branch|main settles conflicts
+translate merge main --into checkout-redesign           # bring the branch up to date with main
+translate merge checkout-redesign -m "Checkout redesign released"   # into its parent; --into <branch> for another
 translate pull                                          # main now has them
 ```
 

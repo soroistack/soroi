@@ -1,4 +1,5 @@
 import type { TokenActor } from "~/features/api-tokens/server/service";
+import type { MergeChoice } from "~/features/branches/branches";
 import type {
   BranchSummary,
   ExportResponse,
@@ -6,12 +7,22 @@ import type {
 } from "~/features/sync/sync-format";
 import { z } from "zod/v4";
 import { authenticateToken } from "~/features/api-tokens/server/service";
-import { branchNameSchema, branchOrNull } from "~/features/branches/branches";
+import {
+  branchNameSchema,
+  branchOrNull,
+  isConflict,
+  MAIN_BRANCH,
+  mergeChoiceSchema,
+  mergeItemId,
+  refNameSchema,
+} from "~/features/branches/branches";
 import {
   createBranch,
+  findBranch,
   listBranches,
   loadBranchOverlay,
   mergeBranch,
+  planMerge,
 } from "~/features/branches/server/service";
 import { getProjectById } from "~/features/projects/server/service";
 import { upsertTexts } from "~/features/sync/server/upsert-texts";
@@ -130,6 +141,7 @@ export function handleBranches(request: Request) {
     const rows = await listBranches(db, token.projectId);
     const branches: BranchSummary[] = rows.map((row) => ({
       name: row.name,
+      parent: row.parentName,
       createdAt: row.createdAt.toISOString(),
       mergedAt: row.mergedAt?.toISOString() ?? null,
       mergeChangeNumber: row.mergeChangeNumber,
@@ -144,25 +156,27 @@ export function handleBranches(request: Request) {
 export function handleCreateBranch(request: Request) {
   return withToken(request, "write", async (token) => {
     const body = z
-      .object({ name: branchNameSchema })
+      .object({ name: branchNameSchema, from: refNameSchema.optional() })
       .safeParse(await request.json().catch(() => null));
     if (!body.success) return errorResponse(400, z.prettifyError(body.error));
     const result = await createBranch(db, {
       projectId: token.projectId,
       name: body.data.name,
       userId: token.userId,
+      from: body.data.from,
     });
-    if (!result.ok)
-      return errorResponse(409, `Branch "${body.data.name}" already exists.`);
+    if (!result.ok) return errorResponse(409, result.message);
     return Response.json({ name: result.branch.name });
   });
 }
 
 const mergeBodySchema = z.object({
-  branch: z.string().max(60),
+  source: refNameSchema,
+  // Defaults to the source's parent, the branch it was made from.
+  target: refNameSchema.optional(),
   message: z.string().max(500).optional(),
-  // With "branch" or "main", conflicts take that side. Without it, a conflict stops the merge.
-  conflicts: z.enum(["branch", "main"]).optional(),
+  // With a side, every conflict takes it. Without it, a conflict stops the merge.
+  take: mergeChoiceSchema.optional(),
 });
 
 export function handleMerge(request: Request) {
@@ -171,21 +185,30 @@ export function handleMerge(request: Request) {
       await request.json().catch(() => null),
     );
     if (!body.success) return errorResponse(400, z.prettifyError(body.error));
-    const side = body.data.conflicts;
-    let choices: Record<string, "branch" | "main"> | undefined;
+    const { source } = body.data;
+    let target = body.data.target;
+    if (!target) {
+      if (source === MAIN_BRANCH)
+        return errorResponse(400, "Name the branch to merge main into.");
+      const found = await findBranch(db, token.projectId, source);
+      if (!found) return errorResponse(404, `Branch "${source}" not found.`);
+      target = found.parentName ?? MAIN_BRANCH;
+    }
+    const side = body.data.take;
+    let choices: Record<string, MergeChoice> | undefined;
     if (side) {
-      const overlay = await loadBranchOverlay(
-        db,
-        token.projectId,
-        body.data.branch,
-      );
-      choices = Object.fromEntries(
-        [...(overlay?.texts.keys() ?? [])].map((id) => [id, side]),
-      );
+      const plan = await planMerge(db, token.projectId, source, target);
+      if (plan.ok)
+        choices = Object.fromEntries(
+          plan.items
+            .filter(isConflict)
+            .map((item) => [mergeItemId(item.key, item.locale), side]),
+        );
     }
     const result = await mergeBranch(db, {
       projectId: token.projectId,
-      branch: body.data.branch,
+      source,
+      target,
       actor: actorOf(token),
       message: body.data.message,
       choices,
@@ -195,8 +218,8 @@ export function handleMerge(request: Request) {
         (item) => ({
           key: item.key,
           locale: item.locale,
-          branch: item.branch,
-          main: item.main,
+          source: item.source,
+          target: item.target,
         }),
       );
       return Response.json(
@@ -204,7 +227,7 @@ export function handleMerge(request: Request) {
         { status: 409 },
       );
     }
-    return Response.json(result);
+    return Response.json({ ...result, source, target });
   });
 }
 

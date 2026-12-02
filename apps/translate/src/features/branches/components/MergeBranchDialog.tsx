@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { GitMerge } from "lucide-react";
 import { toast } from "sonner";
+import { MAIN_BRANCH } from "~/features/branches/branches";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -12,7 +13,8 @@ import { Input } from "~/ui/Input";
 
 interface MergeBranchDialogProps {
   slug: string;
-  branch: string;
+  source: string;
+  target: string;
   choices: Record<string, MergeChoice>;
   // Conflicts with no side picked yet. The merge waits for them.
   unresolved: number;
@@ -26,7 +28,8 @@ function count(total: number, word: string) {
 
 export function MergeBranchDialog({
   slug,
-  branch,
+  source,
+  target,
   choices,
   unresolved,
   texts,
@@ -49,8 +52,8 @@ export function MergeBranchDialog({
         setOpen(false);
         toast.success(
           result.changeNumber
-            ? `Merged into main as change #${result.changeNumber}`
-            : "Merged. Main already had these texts.",
+            ? `Merged ${source} into ${target} as change #${result.changeNumber}`
+            : `Merged. ${target} already had these texts.`,
         );
         if (result.changeNumber)
           void navigate({
@@ -78,11 +81,15 @@ export function MergeBranchDialog({
           }
         >
           <GitMerge />
-          Merge into main
+          Merge
         </Button>
       }
-      title={`Merge ${branch} into main?`}
-      description={`${count(newKeys, "new key")} and ${count(texts, "text")} go to main as one change. The app gets them on its next translate pull. The branch closes and stays in the history.`}
+      title={`Merge ${source} into ${target}?`}
+      description={`${count(newKeys, "new key")} and ${count(texts, "text")} go to ${target} as one change. ${
+        target === MAIN_BRANCH
+          ? `The app gets them on its next translate pull. ${source} closes and stays in the history.`
+          : `translate pull --branch ${target} gets them. ${source === MAIN_BRANCH ? "" : `${source} stays open.`}`
+      }`}
       size="sm"
     >
       <form
@@ -90,7 +97,8 @@ export function MergeBranchDialog({
         action={(form) =>
           merge.mutate({
             project: slug,
-            branch,
+            source,
+            target,
             choices,
             message: String(form.get("message") ?? "") || undefined,
           })
@@ -99,7 +107,7 @@ export function MergeBranchDialog({
         <Field
           label="Why"
           htmlFor="merge-message"
-          hint={`Optional. Without it the change says "Merged branch ${branch}".`}
+          hint={`Optional. Without it the change says "Merged ${source} into ${target}".`}
         >
           <Input
             id="merge-message"
