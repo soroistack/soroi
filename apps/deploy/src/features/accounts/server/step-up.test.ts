@@ -27,6 +27,9 @@ describe("step-up", () => {
       /(^|\.)(confirm|approve|reveal)|create\w*Token$/i.test(path),
     );
     expect(sensitive).toContain("operations.approve");
+    expect(sensitive).toContain("operations.approveMany");
+    expect(needsStepUp("apps.setCiTokenApps")).toBe(true);
+    expect(needsStepUp("operations.rejectMany")).toBe(false);
     expect(sensitive.filter((path) => !needsStepUp(path))).toEqual([]);
     // A renamed procedure must not lose its check.
     for (const path of [
@@ -36,6 +39,9 @@ describe("step-up", () => {
       "domains.revealAuthCode",
       "domains.confirmTransfer",
       "apps.createDeployToken",
+      "apps.createCiToken",
+      "apps.setCiTokenApps",
+      "operations.approveMany",
     ]) {
       expect(paths).toContain(path);
     }

@@ -7,6 +7,7 @@ import {
 import type { HostRuntime } from "./host-context";
 import type { HostState } from "./host-state";
 import { runChecked } from "../run-process";
+import { removeAppNetwork } from "./app-network";
 import { applyCaddyConfig, checkRoutes } from "./caddy";
 import { appContainers, containerAddress } from "./containers";
 import { readHostState, writeHostState } from "./host-state";
@@ -110,7 +111,7 @@ async function appImages(runtime: HostRuntime, slug: string) {
     .filter((line) => line && !line.endsWith(":<none>"));
 }
 
-// Removes the app's routes first, then its containers and images.
+// Removes the app's routes first, then its containers, network and images.
 export async function removeApp(runtime: HostRuntime, slug: string) {
   const { ctx } = runtime;
   await changeState(runtime, (state) => {
@@ -131,6 +132,7 @@ export async function removeApp(runtime: HostRuntime, slug: string) {
   for (const name of await appContainers(ctx, slug)) {
     await runChecked(ctx.run, "docker", ["rm", "--force", name]);
   }
+  await removeAppNetwork(ctx, slug);
   const images = await appImages(runtime, slug);
   if (images.length > 0) {
     await runChecked(ctx.run, "docker", ["image", "rm", "--force", ...images]);

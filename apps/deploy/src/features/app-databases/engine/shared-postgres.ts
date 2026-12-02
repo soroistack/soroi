@@ -11,9 +11,8 @@ import {
   quoteIdent,
   quoteLiteral,
 } from "~/features/databases/engines/postgres/sql";
-import { parseCidr } from "~/features/networks/ip-ranges";
 
-// Apps on the server reach Postgres by this container name on the "dokkr" Docker network.
+// Apps with a database reach Postgres by this container name on their own Docker network.
 export const POSTGRES_CONTAINER = "dokkr-postgres";
 export const RESTORE_CONTAINER = "dokkr-postgres-restore";
 export const SHARED_POSTGRES_PORT = 5432;
@@ -147,26 +146,18 @@ export function renderRestorePostgresConf(input: {
   return `${confLines(input.memoryMb, input.cores, false)}listen_addresses = ''\n`;
 }
 
-function assertSubnet(cidr: string) {
-  const parsed = parseCidr(cidr);
-  if (!parsed.ok) throw new Error(`Invalid subnet "${cidr}".`);
-  return cidr;
-}
-
 // First match wins. The superuser logs in only over the socket, as the postgres OS user.
-// Apps on the "dokkr" network log in with a password. SSH tunnels use the socket with a password.
-export function renderSharedPgHba(subnets: readonly string[]) {
-  if (subnets.length === 0) throw new Error("The dokkr network has no subnet.");
+// "samenet" is every network the container is on: the "dokkr" network, where the loopback port
+// arrives from the gateway, and the network of each app with a database. Those log in with a
+// password. Postgres joins an app's network only for that app. SSH tunnels use the socket.
+export function renderSharedPgHba() {
   const lines = [
     "# Managed by the Dokkr agent. Changes here are overwritten.",
     "# TYPE  DATABASE  USER      ADDRESS          METHOD",
     "local   all       postgres                   peer",
     "local   all       all                        scram-sha-256",
     "host    all       postgres  all              reject",
-    ...[...new Set(subnets)].map(
-      (subnet) =>
-        `host    all       all       ${assertSubnet(subnet)}  scram-sha-256`,
-    ),
+    "host    all       all       samenet          scram-sha-256",
     "host    all       all       all              reject",
   ];
   return `${lines.join("\n")}\n`;
@@ -178,18 +169,6 @@ local   all       postgres                   peer
 local   all       all                        reject
 host    all       all       all              reject
 `;
-}
-
-// `docker network inspect dokkr --format '{{json .IPAM.Config}}'`.
-export function parseNetworkSubnets(output: string) {
-  const parsed = z
-    .array(z.object({ Subnet: z.string().optional() }))
-    .nullable()
-    .safeParse(JSON.parse(output.trim() || "null"));
-  if (!parsed.success || !parsed.data) return [];
-  return parsed.data.flatMap((entry) =>
-    entry.Subnet && parseCidr(entry.Subnet).ok ? [entry.Subnet] : [],
-  );
 }
 
 // App roles own their database and nothing else: no superuser, no CREATEDB, no CREATEROLE.

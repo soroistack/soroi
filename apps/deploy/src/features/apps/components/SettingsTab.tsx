@@ -102,6 +102,16 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
                 ? "Each image goes live as soon as CI sends it."
                 : "The newest image waits until you press Deploy."}
             </p>
+            <Field
+              label="Start command"
+              hint="Replaces the CMD of every image. Empty: each image runs its own CMD. CI builds the images, so the build mode, root directory and Dockerfile path do not apply."
+            >
+              <Input
+                mono
+                value={state.startCommand}
+                onChange={(event) => set({ startCommand: event.target.value })}
+              />
+            </Field>
           </Card>
         ) : (
           <Card

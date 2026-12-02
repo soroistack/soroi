@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 export const serverEnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   PORT: z.string().default("3014"),
-  GLANCE_URL: z
+  BASE_URL: z
     .string()
     .default("http://analytics.soroi.localhost:3014")
     .transform((value) => value.replace(/\/+$/, "")),
@@ -18,5 +18,9 @@ export const serverEnvSchema = z.object({
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 export function parseServerEnv(raw: Record<string, string | undefined>) {
-  return serverEnvSchema.parse(raw);
+  return serverEnvSchema.parse({
+    ...raw,
+    // Production on Dokkr still sets the old name GLANCE_URL. Drop this fallback after it sets BASE_URL.
+    BASE_URL: raw.BASE_URL ?? raw.GLANCE_URL,
+  });
 }

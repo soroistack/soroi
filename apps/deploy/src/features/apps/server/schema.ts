@@ -1,11 +1,7 @@
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { MovePhase } from "~/features/apps/app-move";
-import type { PendingImage } from "~/features/apps/apps";
-import type {
-  BuildSettings,
-  HostMetrics,
-  RuntimeFact,
-} from "~/features/apps/host-protocol";
+import type { AppBuildSettings, PendingImage } from "~/features/apps/apps";
+import type { HostMetrics, RuntimeFact } from "~/features/apps/host-protocol";
 import type { Actor } from "~/features/operations/operations";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
@@ -166,7 +162,7 @@ export const App = pgTable(
     deployOnPush: t.boolean().notNull().default(true),
     // The newest image CI sent while deployOnPush was off. Cleared when a deploy of it goes live.
     pendingImage: t.jsonb().$type<PendingImage>(),
-    build: t.jsonb().$type<BuildSettings>().notNull(),
+    build: t.jsonb().$type<AppBuildSettings>().notNull(),
     port: t.integer().notNull(),
     healthCheckPath: t.text().notNull(),
     // Apps from before auto mode keep the reserved limits they ran with.
@@ -213,6 +209,29 @@ export const App = pgTable(
     uniqueIndex("app_webhook_token_idx")
       .on(table.webhookTokenHash)
       .where(sql`${table.webhookTokenHash} is not null`),
+  ],
+);
+
+// One CI token for several apps of a workspace. The request names the app; the token works only
+// for the apps in appIds. Shown once. A revoked token keeps its row for the audit trail.
+export const CiDeployToken = pgTable(
+  "ci_deploy_token",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    workspaceId: t
+      .uuid()
+      .notNull()
+      .references(() => Workspace.id, { onDelete: "cascade" }),
+    name: t.text().notNull(),
+    tokenHash: t.text().notNull(),
+    appIds: t.jsonb().$type<string[]>().notNull(),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+    lastUsedAt: t.timestamp({ withTimezone: true }),
+    revokedAt: t.timestamp({ withTimezone: true }),
+  }),
+  (table) => [
+    index("ci_deploy_token_workspace_idx").on(table.workspaceId),
+    uniqueIndex("ci_deploy_token_hash_idx").on(table.tokenHash),
   ],
 );
 

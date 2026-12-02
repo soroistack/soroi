@@ -86,7 +86,7 @@ export const tools = [
         return {
           status: "already linked",
           app: existing,
-          snippet: snippet(env.GLANCE_URL, existing.id),
+          snippet: snippet(env.BASE_URL, existing.id),
           install: installHint,
         };
       }
@@ -101,9 +101,9 @@ export const tools = [
       return {
         status: "linked",
         app: res.site,
-        snippet: snippet(env.GLANCE_URL, res.site.id),
+        snippet: snippet(env.BASE_URL, res.site.id),
         install: installHint,
-        dashboard: `${env.GLANCE_URL}/sites/${res.site.id}`,
+        dashboard: `${env.BASE_URL}/sites/${res.site.id}`,
       };
     },
   }),
@@ -115,7 +115,7 @@ export const tools = [
       const site = await requireSite(ownerId, args.app);
       return {
         app: site,
-        snippet: snippet(env.GLANCE_URL, site.id),
+        snippet: snippet(env.BASE_URL, site.id),
         install: installHint,
       };
     },

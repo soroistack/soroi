@@ -1,5 +1,6 @@
 import type { HostCommand } from "~/features/apps/host-protocol";
 import { describe, expect, it } from "vitest";
+import { renderSharedPgHba } from "~/features/app-databases/engine/shared-postgres";
 import {
   CADDY_LAST_GOOD_PATH,
   HOST_STATE_PATH,
@@ -73,6 +74,12 @@ function dockerHost(
     fail?: (call: HostCall) => boolean;
     health?: (number | null)[];
     files?: Record<string, string>;
+    // `docker inspect dokkr-postgres` output. Missing: the server has no shared Postgres.
+    postgres?: string;
+    // False: the app's network does not exist yet.
+    network?: boolean;
+    // `ip -json -4 route show` output. Null: the command fails.
+    routes?: string | null;
   } = {},
 ) {
   return createHostTestContext({
@@ -101,7 +108,33 @@ function dockerHost(
         emit("#9 naming to docker.io/dokkr/web done");
       }
       if (call.command === "docker" && first === "inspect") {
-        return { stdout: '{"dokkr":{"IPAddress":"172.18.0.7"}}\n' };
+        if (call.args.includes("dokkr-postgres")) {
+          return options.postgres === undefined
+            ? { code: 1, stderr: "No such container" }
+            : { stdout: `${options.postgres}\n` };
+        }
+        return { stdout: '{"dokkr-app-web":{"IPAddress":"172.18.0.7"}}\n' };
+      }
+      if (call.command === "docker" && first === "network") {
+        if (second === "inspect" && call.args[2] === "dokkr-app-web") {
+          return options.network === false ? { code: 1 } : undefined;
+        }
+        if (second === "ls") return { stdout: "aaa111\nbbb222\n" };
+        if (second === "inspect") {
+          return {
+            stdout:
+              '[{"Subnet":"172.17.0.0/16","Gateway":"172.17.0.1"}]\n[{"Subnet":"172.20.1.0/24"}]\n',
+          };
+        }
+      }
+      if (call.command === "ip") {
+        return options.routes === null
+          ? { code: 1 }
+          : {
+              stdout:
+                options.routes ??
+                '[{"dst":"default","gateway":"172.31.1.1"},{"dst":"10.0.0.0/16"},{"dst":"172.20.0.0/24"}]',
+            };
       }
       if (
         call.command === "docker" &&
@@ -204,10 +237,12 @@ describe("deployApp from git", () => {
       `docker buildx build --builder dokkr-builder --load --progress plain --tag ${TAG} --secret id=DATABASE_URL,env=DOKKR_BUILD_SECRET_0 --secret id=NODE_ENV,env=DOKKR_BUILD_SECRET_1 --secret id=SESSION_SECRET,env=DOKKR_BUILD_SECRET_2 --file ${SRC}/Dockerfile ${SRC}`,
       `docker image inspect --format {{.Id}} ${TAG}`,
       `docker image inspect --format {{json .Config.Env}} ${TAG}`,
-      `docker run --rm --name ${NEW}-release --network dokkr ${limits} --env-file /var/lib/dokkr-agent/env/${NEW}-release.env ${labels} --entrypoint sh ${TAG} -c npm run migrate`,
+      "docker network inspect dokkr-app-web",
+      "docker inspect --type container --format {{.State.Running}}|{{json .NetworkSettings.Networks}} dokkr-postgres",
+      `docker run --rm --name ${NEW}-release --network dokkr-app-web ${limits} --env-file /var/lib/dokkr-agent/env/${NEW}-release.env ${labels} --entrypoint sh ${TAG} -c npm run migrate`,
       `docker rm --force ${NEW}-release`,
       `docker rm --force ${NEW}`,
-      `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped ${limits} --env-file ${ENV_FILE} ${labels} ${TAG}`,
+      `docker run --detach --name ${NEW} --network dokkr-app-web --restart unless-stopped ${limits} --env-file ${ENV_FILE} ${labels} ${TAG}`,
       `docker inspect --type container --format {{json .NetworkSettings.Networks}} ${NEW}`,
       "caddy validate --config /var/lib/dokkr-agent/caddy/next.json",
       "caddy reload --config /var/lib/dokkr-agent/caddy/next.json --address localhost:2019 --force",
@@ -560,7 +595,7 @@ describe("rollbackApp", () => {
       imageDigest: "sha256:feedface",
     });
     expect(host.lines()).toContain(
-      `docker run --detach --name ${NEW} --network dokkr --restart unless-stopped --memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --cap-drop NET_RAW --env-file ${ENV_FILE} --label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID} ${command.image}`,
+      `docker run --detach --name ${NEW} --network dokkr-app-web --restart unless-stopped --memory 512m --memory-swap 512m --memory-reservation 512m --cpus 0.5 --cpu-shares 512 --pids-limit 1024 --security-opt no-new-privileges --cap-drop NET_RAW --env-file ${ENV_FILE} --label dokkr.app=web --label dokkr.deployment=${DEPLOYMENT_ID} ${command.image}`,
     );
     expect(state(host.files).apps.web?.image).toBe(command.image);
     expect(host.lines()).toContain(`docker stop --time 30 ${OLD}`);
@@ -580,5 +615,142 @@ describe("rollbackApp", () => {
       /no longer on this server/,
     );
     expect(state(host.files)).toEqual(OLD_STATE);
+  });
+});
+
+describe("app networks", () => {
+  const PG_HBA = "/var/lib/dokkr/postgres/conf/pg_hba.conf";
+  const runs = (host: ReturnType<typeof dockerHost>) =>
+    host.lines().filter((line) => line.startsWith("docker run "));
+
+  it("creates the app's own network on its first deploy, in a /24 no network or route uses", async () => {
+    const host = dockerHost({ network: false });
+    await deployApp(host.runtime, deployCommand({ releaseCommand: "true" }));
+    expect(host.lines()).toContain(
+      "docker network create --driver bridge --subnet 172.20.2.0/24 --label dokkr.app-network=web dokkr-app-web",
+    );
+    const lines = host.lines();
+    const created = lines.findIndex((line) =>
+      line.startsWith("docker network create"),
+    );
+    const release = lines.findIndex((line) => line.includes("-release"));
+    expect(created).toBeLessThan(release);
+    for (const line of runs(host)) {
+      expect(line).toContain("--network dokkr-app-web ");
+      expect(line).not.toContain("--network dokkr ");
+    }
+  });
+
+  it("lets Docker pick the subnet when the host routes cannot be read", async () => {
+    const host = dockerHost({ network: false, routes: null });
+    await deployApp(host.runtime, deployCommand());
+    expect(host.lines()).toContain(
+      "docker network create --driver bridge --label dokkr.app-network=web dokkr-app-web",
+    );
+  });
+
+  it("puts Postgres on the network of an app with a database before the release, and moves an old pg_hba to samenet", async () => {
+    const host = dockerHost({
+      postgres: 'true|{"dokkr":{"IPAddress":"172.18.0.2"}}',
+      files: {
+        [PG_HBA]: "host    all       all       172.18.0.0/16  scram-sha-256\n",
+      },
+    });
+    await deployApp(
+      host.runtime,
+      deployCommand({
+        app: { ...APP, sharedDatabase: true },
+        releaseCommand: "npm run migrate",
+      }),
+    );
+    expect(host.files.get(PG_HBA)).toMatch(
+      /host\s+all\s+all\s+samenet\s+scram-sha-256/,
+    );
+    const lines = host.lines();
+    const reload = lines.findIndex((line) =>
+      line.startsWith(
+        "docker exec --interactive --user postgres dokkr-postgres psql",
+      ),
+    );
+    const connect = lines.indexOf(
+      "docker network connect dokkr-app-web dokkr-postgres",
+    );
+    const release = lines.findIndex((line) => line.includes("-release"));
+    expect(reload).toBeGreaterThan(-1);
+    expect(connect).toBeGreaterThan(reload);
+    expect(release).toBeGreaterThan(connect);
+    expect(
+      host.calls.find((call) => call.line === lines[reload])?.input,
+    ).toContain("pg_reload_conf()");
+  });
+
+  it("leaves pg_hba and Postgres alone when both are already right", async () => {
+    const host = dockerHost({
+      postgres: 'true|{"dokkr":{},"dokkr-app-web":{}}',
+      files: { [PG_HBA]: renderSharedPgHba() },
+    });
+    await deployApp(
+      host.runtime,
+      deployCommand({ app: { ...APP, sharedDatabase: true } }),
+    );
+    expect(host.lines().some((line) => line.includes("network connect"))).toBe(
+      false,
+    );
+    expect(
+      host.lines().some((line) => line.includes("dokkr-postgres psql")),
+    ).toBe(false);
+    expect(host.written.some((file) => file.path === PG_HBA)).toBe(false);
+  });
+
+  it("keeps Postgres off the network of an app without a database, and takes it off when the database went", async () => {
+    const without = dockerHost({ postgres: 'true|{"dokkr":{}}' });
+    await deployApp(
+      without.runtime,
+      deployCommand({ app: { ...APP, sharedDatabase: false } }),
+    );
+    expect(
+      without
+        .lines()
+        .some(
+          (line) => line.includes("dokkr-postgres") && line.includes("network"),
+        ),
+    ).toBe(false);
+    expect(without.written.some((file) => file.path === PG_HBA)).toBe(false);
+
+    const dropped = dockerHost({
+      postgres: 'true|{"dokkr":{},"dokkr-app-web":{}}',
+    });
+    await deployApp(
+      dropped.runtime,
+      deployCommand({ app: { ...APP, sharedDatabase: false } }),
+    );
+    expect(dropped.lines()).toContain(
+      "docker network disconnect dokkr-app-web dokkr-postgres",
+    );
+  });
+
+  it("connects Postgres for a command queued before the database flag existed", async () => {
+    const host = dockerHost({ postgres: 'true|{"dokkr":{}}' });
+    await deployApp(host.runtime, deployCommand());
+    expect(host.lines()).toContain(
+      "docker network connect dokkr-app-web dokkr-postgres",
+    );
+  });
+
+  it("moves a rolled back app onto its own network too", async () => {
+    const host = dockerHost({ network: false });
+    const command = hostCommandSchema.parse({
+      type: "rollbackApp",
+      deploymentId: DEPLOYMENT_ID,
+      app: { ...APP, sharedDatabase: false },
+      image: "dokkr/web:11111111-2222-4333-8444-555555555555",
+      env: ENV,
+    });
+    if (command.type !== "rollbackApp") throw new Error("Not a rollback.");
+    await rollbackApp(host.runtime, command);
+    expect(host.lines()).toContain(
+      "docker network create --driver bridge --subnet 172.20.2.0/24 --label dokkr.app-network=web dokkr-app-web",
+    );
+    expect(runs(host)[0]).toContain("--network dokkr-app-web ");
   });
 });

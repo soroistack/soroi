@@ -1,5 +1,9 @@
 import type { z } from "zod/v4";
-import type { AppResourceMode } from "~/features/apps/apps";
+import type {
+  AppBuildSettings,
+  AppResourceMode,
+  GitOnlyBuildSetting,
+} from "~/features/apps/apps";
 import type { AppDeps, LoadedAppDeps } from "~/features/apps/server/app-deps";
 import type { AppRow } from "~/features/apps/server/deployments";
 import type {
@@ -17,12 +21,15 @@ import {
   changeSourceInput,
   createAppInput,
   deployAppInput,
+  GIT_ONLY_BUILD_SETTINGS,
+  gitOnlyBuildLines,
   MAX_ENV_VARS,
   removeDomainInput,
   rollbackAppInput,
   setEnvInput,
   shortSha,
   slugify,
+  startCommandFitsImages,
   unsetEnvInput,
   updateAppSettingsInput,
 } from "~/features/apps/apps";
@@ -114,6 +121,75 @@ async function idleApp(db: DbOrTx, workspaceId: string, id: string) {
   const app = await ownedApp(db, workspaceId, id);
   await assertAppNotMoving(db, app);
   return app;
+}
+
+// CI builds an image app's images, so only the start command of its build settings applies.
+// Values equal to the stored ones pass, so an agent may send back what get_app showed.
+function assertImageBuildPatch(
+  app: AppRow,
+  build: z.output<typeof updateAppSettingsInput>["build"],
+) {
+  if (app.sourceMode !== "image" || !build) return;
+  const keys = Object.keys(GIT_ONLY_BUILD_SETTINGS) as GitOnlyBuildSetting[];
+  const changed = keys.filter(
+    (key) =>
+      build[key] !== undefined && (build[key] ?? "") !== (app.build[key] ?? ""),
+  );
+  if (changed.length === 0) return;
+  const names = changed.map((key) => GIT_ONLY_BUILD_SETTINGS[key]).join(", ");
+  throw refuse(
+    `App "${app.name}" runs images from CI, so Dokkr does not build it and its ${names} would not apply. Of the build settings, image apps take only startCommand: it replaces the CMD of every image. To build on the server again, use app_change_source.`,
+  );
+}
+
+async function liveBuildKind(db: DbOrTx, app: AppRow) {
+  if (!app.currentDeploymentId) return null;
+  const [live] = await db
+    .select({ buildKind: Deployment.buildKind })
+    .from(Deployment)
+    .where(eq(Deployment.id, app.currentDeploymentId));
+  return live?.buildKind ?? null;
+}
+
+// What a switch to CI images does with the start command, which would replace each image's CMD.
+async function imageStartCommand(
+  db: DbOrTx,
+  app: AppRow,
+  choice: "keep" | "clear" | undefined,
+) {
+  const command = app.build.startCommand?.trim() ?? "";
+  if (command === "") return { keep: true, command: null, line: null };
+  const fits = startCommandFitsImages(app.build, await liveBuildKind(db, app));
+  const keep = (choice ?? (fits ? "keep" : "clear")) === "keep";
+  const line = keep
+    ? `Keep the start command \`${command}\`: it replaces the CMD of every CI image${fits ? "" : ". Railpack baked it into the live version, so it may not fit the CI image"}. Set startCommand to "clear" to run each image's own CMD`
+    : `Clear the start command \`${command}\`${fits ? "" : ", which Railpack baked into its builds"}: each CI image runs its own CMD. A switch back to git restores it`;
+  return { keep, command, line };
+}
+
+// A switch back to git restores the start command that the switch to CI images cleared.
+function gitStartCommand(build: AppBuildSettings) {
+  const current = build.startCommand?.trim() ?? "";
+  const cleared = build.gitStartCommand ?? "";
+  if (cleared !== "" && current === "") {
+    return {
+      command: cleared,
+      line: `Restore the start command \`${cleared}\`, which the switch to CI images cleared`,
+    };
+  }
+  if (current === "") return { command: "", line: null };
+  return {
+    command: current,
+    line:
+      cleared === ""
+        ? `Keep the start command \`${current}\``
+        : `Keep the start command \`${current}\`, set while the app ran images. The earlier \`${cleared}\` is dropped`,
+  };
+}
+
+function withoutGitStartCommand(build: AppBuildSettings, startCommand: string) {
+  const { gitStartCommand: _cleared, startCommand: _start, ...rest } = build;
+  return startCommand === "" ? rest : { ...rest, startCommand };
 }
 
 async function assertNameFree(db: DbOrTx, workspaceId: string, slug: string) {
@@ -449,15 +525,16 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const updateSettings = defineOperation({
     name: "app.update_settings",
     description:
-      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder or build settings, or deployOnPush: for git apps whether a push to the branch deploys, for image apps whether each image CI sends deploys at once or waits for deploy_app. Free. Takes effect with the next deploy; call deploy_app to apply it now. To switch between building from git and running CI images, use app_change_source.",
+      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder or build settings (image apps: only build.startCommand, which replaces the image's CMD), or deployOnPush: for git apps whether a push to the branch deploys, for image apps whether each image CI sends deploys at once or waits for deploy_app. Free. Takes effect with the next deploy; call deploy_app to apply it now. To switch between building from git and running CI images, use app_change_source.",
     input: updateAppSettingsInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
-      const changes = settingChanges(app, input);
-      if (changes.length === 0) throw refuse("Nothing changes.");
       if (input.branch !== undefined && app.sourceMode !== "git") {
         throw refuse("Only apps that deploy from git have a branch.");
       }
+      assertImageBuildPatch(app, input.build);
+      const changes = settingChanges(app, input);
+      if (changes.length === 0) throw refuse("Nothing changes.");
       const reservedBefore = app.resourceMode === "reserved" ? app.memoryMb : 0;
       const reservedAfter =
         (input.resourceMode ?? app.resourceMode) === "reserved"
@@ -494,10 +571,16 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     },
     execute: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
-      const build =
+      assertImageBuildPatch(app, input.build);
+      const build: AppBuildSettings | undefined =
         input.build === undefined
           ? undefined
-          : buildSettingsSchema.parse({ ...app.build, ...input.build });
+          : {
+              ...buildSettingsSchema.parse({ ...app.build, ...input.build }),
+              ...(app.build.gitStartCommand === undefined
+                ? {}
+                : { gitStartCommand: app.build.gitStartCommand }),
+            };
       await db
         .update(App)
         .set({
@@ -562,7 +645,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const changeSource = defineOperation({
     name: "app.change_source",
     description:
-      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s CI tab in Dokkr (shown once) and commits a workflow from that tab. Needs approval. Free.',
+      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s CI tab in Dokkr (shown once) and commits a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Dokkr keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
     input: changeSourceInput,
     plan: async (ctx, input) => {
       const { app, git } = await resolveSourceChange(ctx, input);
@@ -570,11 +653,18 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         "Nothing restarts: the running version keeps serving. Env vars, databases, domains and deploy history stay, and rollbacks still run earlier deployments.";
       if (!git) {
         const repo = app.repoFullName ?? "the repository";
+        const start = await imageStartCommand(
+          ctx.db,
+          app,
+          input.source.kind === "image" ? input.source.startCommand : undefined,
+        );
         return {
           summary: `Run images from CI for app "${app.name}"`,
           effects: [
             `Stop building ${repo}${app.branch ? ` (branch ${app.branch})` : ""} on the server. Pushes no longer deploy.`,
             "Run the images your CI builds and sends to Dokkr's deploy hook",
+            `Stop using the build settings, because CI builds the images: ${gitOnlyBuildLines(app.build).join(", ")}. Dokkr keeps them for a switch back to git`,
+            ...(start.line ? [start.line] : []),
             app.deployOnPush
               ? "Deploy each image CI sends at once"
               : "Keep each image CI sends waiting until you deploy it (deploy on push is off)",
@@ -605,6 +695,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         : null;
       const gitlab = git.connection.provider === "gitlab";
       const oldHook = app.gitProvider === "gitlab" && app.gitlabHookId;
+      const start = gitStartCommand(app.build);
       return {
         summary: `Build app "${app.name}" from git`,
         effects: [
@@ -613,6 +704,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
             ? `Deploy every push to ${git.branch}`
             : `Deploy ${git.branch} by hand only, not on push`,
           buildLine(app.build),
+          ...(start.line ? [start.line] : []),
           ...(oldHook && !(gitlab && git.sameRepo)
             ? [
                 `Remove the GitLab push webhook from ${app.repoFullName ?? "the old project"}`,
@@ -642,9 +734,24 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       const { db } = ctx;
       const { app, git } = await resolveSourceChange(ctx, input);
       if (!git) {
+        const start = await imageStartCommand(
+          db,
+          app,
+          input.source.kind === "image" ? input.source.startCommand : undefined,
+        );
         await db
           .update(App)
-          .set({ sourceMode: "image" })
+          .set({
+            sourceMode: "image",
+            ...(start.keep || !start.command
+              ? {}
+              : {
+                  build: {
+                    ...withoutGitStartCommand(app.build, ""),
+                    gitStartCommand: start.command,
+                  },
+                }),
+          })
           .where(eq(App.id, app.id));
         return {
           appId: app.id,
@@ -675,6 +782,10 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           repoCloneUrl: repo.cloneUrl,
           branch: git.branch,
           pendingImage: null,
+          build: withoutGitStartCommand(
+            app.build,
+            gitStartCommand(app.build).command,
+          ),
           ...(keepHook ? {} : { webhookTokenHash: null, gitlabHookId: null }),
         })
         .where(eq(App.id, app.id))
@@ -1486,7 +1597,11 @@ function settingChanges(
   change("the persistent folder", app.dataPath, input.dataPath);
   if (input.build) {
     for (const [key, value] of Object.entries(input.build)) {
-      change(`build ${key}`, app.build[key as keyof typeof app.build], value);
+      const label =
+        key === "startCommand" && app.sourceMode === "image"
+          ? "the start command, which replaces the CMD of every image,"
+          : `build ${key}`;
+      change(label, app.build[key as keyof typeof app.build], value);
     }
   }
   return [...lines, ...pushChanges(app, input)];

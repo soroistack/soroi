@@ -1,8 +1,8 @@
 import type { HostMetrics } from "~/features/apps/host-protocol";
-import { DOCKER_NETWORK } from "~/features/apps/engine/host-runtime";
 
 import type { HostRuntime } from "./host-context";
 import { syncAddresses } from "./app-lifecycle";
+import { appAddressOf } from "./app-network";
 import { dataVolumeName } from "./containers";
 import { createHostFactsReader } from "./host-facts";
 import { readHostState } from "./host-state";
@@ -87,8 +87,7 @@ function stateOf(raw: RawInspect): AppMetrics["state"] {
 
 // Docker reports "" for a container that is not on the network (stopped).
 function addressOf(raw: RawInspect) {
-  const address = raw.NetworkSettings?.Networks?.[DOCKER_NETWORK]?.IPAddress;
-  return address === undefined || address === "" ? null : address;
+  return appAddressOf(raw.NetworkSettings?.Networks ?? null);
 }
 
 // `docker inspect --type container a b` prints a JSON array of the containers it found.

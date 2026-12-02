@@ -1,8 +1,10 @@
 import type { Actor } from "~/features/operations/operations";
+import type { BatchOutcome } from "~/features/operations/server/service";
 import { tracked } from "@trpc/server";
 import { z } from "zod/v4";
 import { assertRecentSignIn } from "~/features/accounts/server/step-up";
 import {
+  MAX_BATCH_PLANS,
   planIdInput,
   planOperationInput,
 } from "~/features/operations/operations";
@@ -14,6 +16,7 @@ import {
 } from "~/features/operations/server/plan-watch";
 import {
   approvePlan,
+  decidePlans,
   executePlan,
   getPlan,
   listPendingPlans,
@@ -28,6 +31,20 @@ import {
 
 function userActor(userId: string): Actor {
   return { type: "user", userId };
+}
+
+const planIdsInput = z.object({
+  planIds: z.array(z.uuid()).min(1).max(MAX_BATCH_PLANS),
+});
+
+function batchResult(outcome: BatchOutcome) {
+  return outcome.ok
+    ? { planId: outcome.planId, ok: true as const, plan: outcome.plan }
+    : {
+        planId: outcome.planId,
+        ok: false as const,
+        message: outcome.message,
+      };
 }
 
 export const operationsRouter = createTRPCRouter({
@@ -91,6 +108,36 @@ export const operationsRouter = createTRPCRouter({
         }),
       );
       return result.plan;
+    }),
+
+  // Several plans with one confirmation, from the Approvals page. The client then runs each
+  // approved plan with `execute`. Like approve and reject, a browser session only: no MCP tool.
+  approveMany: workspaceProcedure
+    .input(planIdsInput)
+    .mutation(async ({ ctx, input }) => {
+      const decided = unwrapRefusal(
+        await decidePlans(ctx.db, {
+          decision: "approve",
+          planIds: input.planIds,
+          workspace: ctx.workspace,
+          user: ctx.user,
+        }),
+      );
+      return decided.results.map(batchResult);
+    }),
+
+  rejectMany: workspaceProcedure
+    .input(planIdsInput)
+    .mutation(async ({ ctx, input }) => {
+      const decided = unwrapRefusal(
+        await decidePlans(ctx.db, {
+          decision: "reject",
+          planIds: input.planIds,
+          workspace: ctx.workspace,
+          user: ctx.user,
+        }),
+      );
+      return decided.results.map(batchResult);
     }),
 
   // Streams the plan status and its Hetzner actions over SSE until all of them finish.

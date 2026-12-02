@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   imageRecipe,
-  parseNetworkSubnets,
   parsePostgresMetricsRow,
   postgresImage,
   renderRestorePgHba,
@@ -47,9 +46,8 @@ describe("shared Postgres config", () => {
     expect(renderRestorePgHba()).toMatch(/host\s+all\s+all\s+all\s+reject/);
   });
 
-  it("allows only the dokkr network with a password, and the superuser only over the socket", () => {
-    const hba = renderSharedPgHba(["172.18.0.0/16", "fd00:1::/64"]);
-    const lines = hba
+  it("allows the container's own networks with a password, and the superuser only over the socket", () => {
+    const lines = renderSharedPgHba()
       .split("\n")
       .filter((line) => line && !line.startsWith("#"))
       .map((line) => line.split(/\s+/));
@@ -57,21 +55,9 @@ describe("shared Postgres config", () => {
       ["local", "all", "postgres", "peer"],
       ["local", "all", "all", "scram-sha-256"],
       ["host", "all", "postgres", "all", "reject"],
-      ["host", "all", "all", "172.18.0.0/16", "scram-sha-256"],
-      ["host", "all", "all", "fd00:1::/64", "scram-sha-256"],
+      ["host", "all", "all", "samenet", "scram-sha-256"],
       ["host", "all", "all", "all", "reject"],
     ]);
-    expect(() => renderSharedPgHba([])).toThrow();
-    expect(() => renderSharedPgHba(["0.0.0.0/0 trust\nhost"])).toThrow();
-  });
-
-  it("parses the dokkr network's subnets", () => {
-    expect(
-      parseNetworkSubnets(
-        '[{"Subnet":"172.18.0.0/16","Gateway":"172.18.0.1"},{"Subnet":"bad"}]\n',
-      ),
-    ).toEqual(["172.18.0.0/16"]);
-    expect(parseNetworkSubnets("null")).toEqual([]);
   });
 
   it("builds pgBackRest into the official image of the version", () => {

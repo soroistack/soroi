@@ -388,12 +388,17 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     sha: string,
     ref = "refs/heads/main",
     installation = INSTALLATION,
+    pushedAt = new Date(),
   ) {
     return JSON.stringify({
       ref,
       after: sha,
       deleted: false,
-      repository: { id: REPO_ID, full_name: "acme/web" },
+      repository: {
+        id: REPO_ID,
+        full_name: "acme/web",
+        pushed_at: Math.floor(pushedAt.getTime() / 1000),
+      },
       installation: { id: Number(installation) },
       head_commit: {
         id: sha,
@@ -467,8 +472,11 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
         repoUrl: string;
       };
       env: Record<string, string>;
+      app: { sharedDatabase?: boolean };
     };
     expect(command.type).toBe("deployApp");
+    // Without a database the agent keeps Postgres off the app's network.
+    expect(command.app.sharedDatabase).toBe(false);
     expect(command.source).toMatchObject({
       kind: "git",
       commitSha: HEAD,
@@ -583,6 +591,75 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     );
   });
 
+  it("queues nothing for a recorded push replayed with a new delivery ID after a newer push went live", async () => {
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(agentToken, first.id, true, "dokkr/web:first");
+
+    const recorded = pushBody(SECOND);
+    expect((await push(recorded, "d-second")).body).toEqual({ queued: 1 });
+    const deploysOnly = async () =>
+      (await claim(agentToken)).filter(
+        (entry) => entry.command.type === "deployApp",
+      );
+    const [second] = await deploysOnly();
+    if (!second) throw new Error("No command.");
+    await report(agentToken, second.id, true, "dokkr/web:second");
+    expect((await push(pushBody(THIRD))).body).toEqual({ queued: 1 });
+    const [third] = await deploysOnly();
+    if (!third) throw new Error("No command.");
+    await report(agentToken, third.id, true, "dokkr/web:third");
+
+    // X-GitHub-Delivery is not signed, so a replay can carry any delivery ID.
+    expect((await push(recorded, "forged-delivery")).body).toEqual({
+      queued: 0,
+    });
+    const rows = await deploymentsOf(appId);
+    expect(rows.map((row) => [row.commitSha, row.status])).toEqual([
+      [HEAD, "superseded"],
+      [SECOND, "superseded"],
+      [THIRD, "live"],
+    ]);
+
+    // A later push of an older commit, e.g. a force push back to it, still deploys.
+    const later = new Date(Date.now() + 5 * 60_000);
+    expect(
+      (await push(pushBody(SECOND, "refs/heads/main", INSTALLATION, later)))
+        .body,
+    ).toEqual({ queued: 1 });
+  });
+
+  it("refuses a signed push older than the replay window", async () => {
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(agentToken, first.id, true, "dokkr/web:first");
+
+    const { GITHUB_PUSH_MAX_AGE_MS } = mods().webhooks;
+    const old = new Date(Date.now() - GITHUB_PUSH_MAX_AGE_MS - 60_000);
+    const stale = await push(
+      pushBody(SECOND, "refs/heads/main", INSTALLATION, old),
+    );
+    expect(stale.status).toBe(202);
+    expect(stale.body).toEqual({
+      ignored: "push is older than 15 minutes; deploy it with deploy_app",
+    });
+    const recent = new Date(Date.now() - GITHUB_PUSH_MAX_AGE_MS + 60_000);
+    expect(
+      (await push(pushBody(SECOND, "refs/heads/main", INSTALLATION, recent)))
+        .body,
+    ).toEqual({ queued: 1 });
+    expect((await deploymentsOf(appId)).map((row) => row.commitSha)).toEqual([
+      HEAD,
+      SECOND,
+    ]);
+  });
+
   it("builds one deployment at a time, cancels older queued ones, supersedes on live, and rolls back to the right image", async () => {
     const { db, drizzle } = t.get();
     const { member, server, agentToken, connection } = await appServerMember();
@@ -669,6 +746,44 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(page.items.at(-1)).toMatchObject({ rollbackOfNumber: null });
     const [newest] = await listRecentDeployments(db, member.workspace.id);
     expect(newest).toMatchObject({ trigger: "rollback", rollbackOfNumber: 1 });
+  });
+
+  it("restarts a live app on its own network only when no deploy is on its way", async () => {
+    const { db } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const firstId = (created.deployment as { deploymentId: string })
+      .deploymentId;
+    const { queueEnvRestart } =
+      await import("~/features/apps/server/deployments");
+    const restart = () =>
+      queueEnvRestart(
+        db,
+        { appId, userId: null, onlyWhenIdle: true },
+        { box, now: new Date() },
+      );
+
+    // The first deploy still builds, so nothing is live and nothing restarts.
+    expect(await restart()).toBeNull();
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await push(pushBody(SECOND));
+    await report(agentToken, first.id, true, `dokkr/web:${firstId}`);
+    // The pushed commit is on its way and moves the app itself.
+    expect((await restart())?.deployment).toBeNull();
+    const [second] = await claim(agentToken);
+    if (!second) throw new Error("No command.");
+    await report(agentToken, second.id, false);
+
+    const queued = await restart();
+    expect(queued?.deployment).toMatchObject({ trigger: "restart" });
+    const [command] = await claim(agentToken);
+    expect(command?.command).toMatchObject({
+      type: "rollbackApp",
+      image: `dokkr/web:${firstId}`,
+      app: { sharedDatabase: false },
+    });
   });
 
   it("asks a person when an agent changes what an app runs", async () => {
@@ -1071,6 +1186,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).toEqual([
       "Stop building acme/web (branch main) on the server. Pushes no longer deploy.",
       "Run the images your CI builds and sends to Dokkr's deploy hook",
+      "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language). Dokkr keeps them for a switch back to git",
       "Deploy each image CI sends at once",
       "The app has no deploy token yet: create one on its CI tab. Dokkr shows it once.",
       "Keep the link to acme/web, so switching back is one step",
@@ -1170,6 +1286,192 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
     expect(await deploysClaimed()).toEqual([]);
     expect((await push(pushBody(THIRD))).body).toEqual({ queued: 1 });
+  });
+
+  it("drops a Railpack start command when an app switches to CI images, refuses git-only build settings, and restores the command on the way back", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const railpackStart = "cd apps/site && bun server.ts";
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "site",
+      source: {
+        kind: "git",
+        connectionId: connection.id,
+        repo: "acme/web",
+        branch: "main",
+      },
+      build: { rootDirectory: "apps/site", startCommand: railpackStart },
+    });
+    const appId = String(created.id);
+    const firstId = (created.deployment as { deploymentId: string })
+      .deploymentId;
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await mods().agentApi.result(db, {
+      authorization: `Bearer ${agentToken}`,
+      body: {
+        commandId: first.id,
+        ok: true,
+        error: null,
+        output: {
+          kind: "deploy",
+          image: `dokkr/site:${firstId}`,
+          durationMs: 1000,
+          buildKind: "railpack",
+          runtimes: [],
+        },
+      },
+    });
+    const { App } = mods().schema;
+    const buildOf = async () => {
+      const [row] = await db
+        .select({ build: App.build })
+        .from(App)
+        .where(drizzle.eq(App.id, appId));
+      if (!row) throw new Error("No app.");
+      return row.build;
+    };
+
+    const toImage = (startCommand?: "keep" | "clear") =>
+      effectsOf(member, "app.change_source", {
+        appId,
+        source: { kind: "image", ...(startCommand ? { startCommand } : {}) },
+      });
+    const effects = await toImage();
+    expect(effects).toContain(
+      "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language), root directory apps/site. Dokkr keeps them for a switch back to git",
+    );
+    expect(effects).toContain(
+      `Clear the start command \`${railpackStart}\`, which Railpack baked into its builds: each CI image runs its own CMD. A switch back to git restores it`,
+    );
+    expect(await toImage("keep")).toContain(
+      `Keep the start command \`${railpackStart}\`: it replaces the CMD of every CI image. Railpack baked it into the live version, so it may not fit the CI image. Set startCommand to "clear" to run each image's own CMD`,
+    );
+
+    await run(member, "app.change_source", {
+      appId,
+      source: { kind: "image" },
+    });
+    expect(await buildOf()).toEqual({
+      mode: "auto",
+      dockerfilePath: "Dockerfile",
+      rootDirectory: "apps/site",
+      gitStartCommand: railpackStart,
+    });
+
+    // CI builds the image, so the git-only build settings are refused with a reason.
+    await expect(
+      run(member, "app.update_settings", {
+        appId,
+        build: { rootDirectory: "apps/web" },
+      }),
+    ).rejects.toThrow(
+      /runs images from CI, so Dokkr does not build it and its root directory would not apply/,
+    );
+    await expect(
+      run(member, "app.update_settings", {
+        appId,
+        build: { mode: "dockerfile", buildCommand: "bun run build" },
+      }),
+    ).rejects.toThrow(/its build mode, build command would not apply/);
+    // The start command still replaces the image's CMD. Other build settings stay as they were.
+    expect(
+      await effectsOf(member, "app.update_settings", {
+        appId,
+        build: { startCommand: "bun server.ts", rootDirectory: "apps/site" },
+      }),
+    ).toEqual([
+      "Change the start command, which replaces the CMD of every image, from none to bun server.ts",
+      "Takes effect with the next deploy",
+    ]);
+    await run(member, "app.update_settings", {
+      appId,
+      build: { startCommand: "bun server.ts" },
+    });
+    expect(await buildOf()).toEqual({
+      mode: "auto",
+      dockerfilePath: "Dockerfile",
+      rootDirectory: "apps/site",
+      startCommand: "bun server.ts",
+      gitStartCommand: railpackStart,
+    });
+    const token = generateToken("odp");
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token) })
+      .where(drizzle.eq(App.id, appId));
+    expect(
+      (await ciCall(token, { image: "ghcr.io/acme/site:2", commitSha: SECOND }))
+        .status,
+    ).toBe(202);
+    const [ci] = (await claim(agentToken)).filter(
+      (entry) => entry.command.type === "deployApp",
+    );
+    expect(ci?.command).toMatchObject({
+      source: { kind: "image", image: "ghcr.io/acme/site:2" },
+      build: { startCommand: "bun server.ts" },
+    });
+
+    const toGit = () =>
+      effectsOf(member, "app.change_source", {
+        appId,
+        source: { kind: "git" },
+      });
+    expect(await toGit()).toContain(
+      `Keep the start command \`bun server.ts\`, set while the app ran images. The earlier \`${railpackStart}\` is dropped`,
+    );
+    await run(member, "app.update_settings", {
+      appId,
+      build: { startCommand: "" },
+    });
+    expect(await toGit()).toContain(
+      `Restore the start command \`${railpackStart}\`, which the switch to CI images cleared`,
+    );
+    await run(member, "app.change_source", { appId, source: { kind: "git" } });
+    expect(await buildOf()).toEqual({
+      mode: "auto",
+      dockerfilePath: "Dockerfile",
+      rootDirectory: "apps/site",
+      startCommand: railpackStart,
+    });
+  });
+
+  it("keeps a Dockerfile app's start command for CI images unless asked to clear it", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, connection } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "api",
+      source: {
+        kind: "git",
+        connectionId: connection.id,
+        repo: "acme/web",
+        branch: "main",
+      },
+      build: { mode: "dockerfile", startCommand: "node dist/server.js" },
+      deployNow: false,
+    });
+    const appId = String(created.id);
+    expect(
+      await effectsOf(member, "app.change_source", {
+        appId,
+        source: { kind: "image" },
+      }),
+    ).toContain(
+      'Keep the start command `node dist/server.js`: it replaces the CMD of every CI image. Set startCommand to "clear" to run each image\'s own CMD',
+    );
+    await run(member, "app.change_source", {
+      appId,
+      source: { kind: "image", startCommand: "keep" },
+    });
+    const { App } = mods().schema;
+    const [row] = await db
+      .select({ build: App.build })
+      .from(App)
+      .where(drizzle.eq(App.id, appId));
+    expect(row?.build).toMatchObject({ startCommand: "node dist/server.js" });
+    expect(row?.build).not.toHaveProperty("gitStartCommand");
   });
 
   it("needs a repository and a branch to switch an image app to git", async () => {
@@ -1494,6 +1796,172 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       trigger: "ci",
       sourceImage: "ghcr.io/acme/ci-app:abc",
     });
+  });
+
+  it("deploys several apps with one workspace CI token, only inside its scope", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const ciTokens = await import("~/features/apps/server/ci-tokens");
+    const { AuditEvent } = await import("~/features/audit/server/schema");
+    const { App, CiDeployToken } = mods().schema;
+    const createApp = async (name: string) =>
+      String(
+        (
+          await run(member, "app.create", {
+            serverId: server.id,
+            name,
+            source: { kind: "image" },
+          })
+        ).id,
+      );
+    const apiId = await createApp("ws-api");
+    const webId = await createApp("ws-web");
+    const heldId = await createApp("ws-held");
+    const outsideId = await createApp("ws-outside");
+    await db
+      .update(App)
+      .set({ deployOnPush: false })
+      .where(drizzle.eq(App.id, heldId));
+    const actor = { type: "user" as const, id: member.user.id, label: null };
+    const created = await ciTokens.createCiToken(db, {
+      workspaceId: member.workspace.id,
+      actor,
+      name: "monorepo",
+      appIds: [apiId, webId, heldId],
+    });
+    expect(created.token).toMatch(/^odw_/);
+    const [stored] = await db
+      .select()
+      .from(CiDeployToken)
+      .where(drizzle.eq(CiDeployToken.id, created.id));
+    expect(stored?.tokenHash).toBe(hashToken(created.token));
+    expect(JSON.stringify(stored)).not.toContain(created.token);
+
+    const image = (name: string) => `ghcr.io/acme/${name}:1`;
+    // By slug and by ID, in the same CI run.
+    expect(
+      await ciCall(created.token, { app: "ws-api", image: image("api") }),
+    ).toMatchObject({ status: 202, body: { status: "building" } });
+    expect(
+      await ciCall(created.token, { app: webId, image: image("web") }),
+    ).toMatchObject({ status: 202, body: { number: 1 } });
+    expect((await deploymentsOf(apiId))[0]?.sourceImage).toBe(image("api"));
+    expect((await deploymentsOf(webId))[0]?.sourceImage).toBe(image("web"));
+
+    // A held app only keeps the image, as with its own token.
+    expect(
+      await ciCall(created.token, { app: "ws-held", image: image("held") }),
+    ).toMatchObject({ status: 202, body: { held: true } });
+    const [held] = await db
+      .select({ pendingImage: App.pendingImage })
+      .from(App)
+      .where(drizzle.eq(App.id, heldId));
+    expect(held?.pendingImage?.image).toBe(image("held"));
+    expect(await deploymentsOf(heldId)).toEqual([]);
+
+    // Outside the scope, missing app, or another workspace's app.
+    expect(
+      await ciCall(created.token, { app: "ws-outside", image: image("x") }),
+    ).toMatchObject({ status: 403, body: { error: "app_not_in_scope" } });
+    expect(await deploymentsOf(outsideId)).toEqual([]);
+    expect((await ciCall(created.token, { image: image("api") })).status).toBe(
+      400,
+    );
+    expect(
+      await ciCall(created.token, { app: "nope", image: image("x") }),
+    ).toMatchObject({ status: 404, body: { error: "unknown_app" } });
+    const other = await appServerMember(String(Number(INSTALLATION) + 1));
+    const foreign = await run(other.member, "app.create", {
+      serverId: other.server.id,
+      name: "ws-api",
+      source: { kind: "image" },
+    });
+    const foreignId = String(foreign.id);
+    expect(
+      await ciCall(created.token, { app: foreignId, image: image("x") }),
+    ).toMatchObject({ status: 404 });
+    expect(await deploymentsOf(foreignId)).toEqual([]);
+    await expect(
+      ciTokens.createCiToken(db, {
+        workspaceId: member.workspace.id,
+        actor,
+        name: "steal",
+        appIds: [apiId, foreignId],
+      }),
+    ).rejects.toThrow("App not found.");
+    await expect(
+      ciTokens.revokeCiToken(db, {
+        workspaceId: other.member.workspace.id,
+        actor,
+        tokenId: created.id,
+      }),
+    ).rejects.toThrow("Token not found.");
+
+    // Scope changes apply to the next call.
+    await ciTokens.setCiTokenApps(db, {
+      workspaceId: member.workspace.id,
+      actor,
+      tokenId: created.id,
+      appIds: [outsideId],
+    });
+    expect(
+      (await ciCall(created.token, { app: "ws-outside", image: image("o") }))
+        .status,
+    ).toBe(202);
+    expect(
+      (await ciCall(created.token, { app: "ws-api", image: image("api") }))
+        .status,
+    ).toBe(403);
+    const listed = await ciTokens.listCiTokens(db, member.workspace.id);
+    expect(listed.tokens).toEqual([
+      expect.objectContaining({ id: created.id, appIds: [outsideId] }),
+    ]);
+    expect(listed.tokens[0]?.lastUsedAt).toBeInstanceOf(Date);
+    expect(JSON.stringify(listed)).not.toContain(stored?.tokenHash ?? "-");
+
+    await ciTokens.revokeCiToken(db, {
+      workspaceId: member.workspace.id,
+      actor,
+      tokenId: created.id,
+    });
+    expect(
+      await ciCall(created.token, { app: "ws-outside", image: image("r") }),
+    ).toMatchObject({ status: 401 });
+    expect(
+      (await ciTokens.listCiTokens(db, member.workspace.id)).tokens,
+    ).toEqual([]);
+
+    const events = await db
+      .select({ type: AuditEvent.type, details: AuditEvent.details })
+      .from(AuditEvent)
+      .where(drizzle.eq(AuditEvent.subjectId, created.id));
+    expect(events.map((event) => event.type).sort()).toEqual([
+      "app.ci_token_apps_changed",
+      "app.ci_token_created",
+      "app.ci_token_revoked",
+    ]);
+    expect(JSON.stringify(events)).not.toContain(created.token);
+  });
+
+  it("refuses an app token that names another app", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const { App } = mods().schema;
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "own-app",
+      source: { kind: "image" },
+    });
+    const token = generateToken("odp");
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token) })
+      .where(drizzle.eq(App.id, String(created.id)));
+    const body = { image: "ghcr.io/acme/own:1" };
+    expect((await ciCall(token, { ...body, app: "someone-else" })).status).toBe(
+      400,
+    );
+    expect((await ciCall(token, { ...body, app: "own-app" })).status).toBe(202);
   });
 
   it("queues one image prune per server after a deploy goes live or fails", async () => {
