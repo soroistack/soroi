@@ -1,5 +1,6 @@
 import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { formatPlanCost } from "~/features/approvals/approvals";
 import { useTRPC } from "~/platform/trpc-client";
@@ -13,6 +14,7 @@ function message(error: unknown, fallback: string) {
 export function ApprovalActions({ plan }: { plan: Plan }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const approve = useMutation(trpc.operations.approve.mutationOptions());
   const execute = useMutation(trpc.operations.execute.mutationOptions());
   const reject = useMutation(trpc.operations.reject.mutationOptions());
@@ -47,6 +49,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
     }
     await run();
     await refresh();
+    await navigate({ to: "/approvals" });
   }
 
   async function rejectPlan() {
