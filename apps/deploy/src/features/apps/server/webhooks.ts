@@ -303,6 +303,10 @@ export async function handleGitlabWebhook(
   ) {
     return respond(202, { ignored: "not this app's branch" });
   }
+  // An app switched to CI images keeps its GitLab hook, so switching back needs no new hook.
+  if (app.sourceMode !== "git") {
+    return respond(202, { ignored: "the app runs images from CI" });
+  }
   if (!app.deployOnPush) {
     return respond(202, { ignored: "deploy on push is off" });
   }

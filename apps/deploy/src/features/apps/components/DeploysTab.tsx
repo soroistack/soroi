@@ -9,6 +9,7 @@ import { useNow } from "~/features/databases/components/use-now";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
+import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { GlassPanel } from "~/ui/GlassPanel";
 
@@ -40,21 +41,34 @@ export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
     },
   });
   const items = pages.data.pages.flatMap((page) => page.items);
+  const pending = app.pendingImage ? (
+    <Alert tone="info">
+      CI sent {app.pendingImage.image}
+      {app.pendingImage.commitSha
+        ? ` (commit ${app.pendingImage.commitSha.slice(0, 7)})`
+        : ""}
+      . It waits until you press Deploy and stays until that deploy goes live.
+    </Alert>
+  ) : null;
 
   if (items.length === 0) {
     return (
-      <GlassPanel className="p-6">
-        <p className="text-fg-muted text-sm">
-          {app.git
-            ? `No deploys yet. Push to ${app.git.branch ?? "the branch"} or press Deploy.`
-            : "No deploys yet. Your CI starts one through the deploy hook: see the CI tab."}
-        </p>
-      </GlassPanel>
+      <div className="flex flex-col gap-3">
+        {pending}
+        <GlassPanel className="p-6">
+          <p className="text-fg-muted text-sm">
+            {app.git
+              ? `No deploys yet. Push to ${app.git.branch ?? "the branch"} or press Deploy.`
+              : "No deploys yet. Your CI starts one through the deploy hook: see the CI tab."}
+          </p>
+        </GlassPanel>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
+      {pending}
       <GlassPanel className="overflow-hidden">
         <ol aria-label="Deploys">
           {items.map((deployment) => (

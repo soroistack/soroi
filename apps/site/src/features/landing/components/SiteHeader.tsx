@@ -1,3 +1,4 @@
+import { DESKTOP_URL } from "@soroi/suite";
 import { brand } from "~/features/brand/brand";
 import { BrandMark } from "~/features/brand/components/BrandMark";
 import { buttonClasses } from "~/ui/button-classes";
@@ -16,11 +17,14 @@ export function SiteHeader() {
           <a href="#apps" className="hover:text-fg">
             Apps
           </a>
-          <a href="#account" className="hover:text-fg">
-            One account
+          <a href="#together" className="hover:text-fg">
+            How it fits
           </a>
           <a href="#open-source" className="hover:text-fg">
             Open source
+          </a>
+          <a href={DESKTOP_URL} className="hover:text-fg">
+            Desktop apps
           </a>
           <a href="#plans" className="hover:text-fg">
             Plans

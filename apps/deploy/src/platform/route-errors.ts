@@ -18,10 +18,3 @@ export function notFoundOnMissing(error: unknown): never {
   }
   throw error;
 }
-
-// The message a 404 carries, if a loader gave one.
-export function notFoundMessage(data: unknown) {
-  if (typeof data !== "object" || data === null) return null;
-  const message = (data as { message?: unknown }).message;
-  return typeof message === "string" && message !== "" ? message : null;
-}

@@ -22,7 +22,7 @@ export function LoginPage() {
   return (
     <AuthLayout
       title="Sign in to Soroi"
-      description="One account for every Soroi app."
+      description="You sign in once for every Soroi app."
     >
       {verified ? (
         <p className="rounded-control bg-add-bg text-add px-3 py-2.5 text-sm">

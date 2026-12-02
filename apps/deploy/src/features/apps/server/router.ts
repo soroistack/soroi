@@ -118,7 +118,7 @@ export const appsRouter = createTRPCRouter({
     listRecentDeployments(ctx.db, ctx.workspace.id),
   ),
 
-  // Servers, apps, databases and recent deploys for the Home stack map.
+  // Servers, apps, databases and recent deploys for the Home server cards.
   stack: workspaceProcedure.query(({ ctx }) =>
     getStackOverview(ctx.db, ctx.workspace.id),
   ),

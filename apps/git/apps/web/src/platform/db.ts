@@ -1,12 +1,13 @@
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { SQL } from "bun";
+import type { SQL } from "bun";
 import { drizzle as drizzlePg } from "drizzle-orm/bun-sql";
 import { drizzle as drizzleSqlite } from "drizzle-orm/bun-sqlite";
 import { dialect, isPostgresUrl } from "~/platform/dialect";
 import { env } from "~/platform/env";
 import { migratePg, migrateSqlite } from "~/platform/migrate";
+import { postgresClient } from "~/platform/postgres";
 import { schema } from "~/platform/schema";
 import { transactionRunner } from "~/platform/transaction";
 
@@ -64,7 +65,7 @@ function openPostgres() {
   const url = env.PLAINGIT_DATABASE_URL;
   if (!isPostgresUrl(url))
     throw new Error("The schema is for Postgres, but the URL is not.");
-  const client = new SQL({ url, max: 10 });
+  const client = postgresClient(url, 10);
   const ready = migratePg(client);
   ready.catch((error: unknown) => {
     console.error("plaingit: database migration failed:", error);

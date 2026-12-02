@@ -17,11 +17,11 @@ The Demo Shop has bugs on purpose. The page uses the browser SDK through one scr
 
 ## SDKs
 
-| Folder | Package | Covers |
-| --- | --- | --- |
-| `sdk/js` | `@hibi/js` | Browsers, Node, Bun, Deno and the JS frameworks. One import: the `browser` and `node` export conditions pick the right build. |
-| `sdk/php` | `hibi/hibi-php` | PHP 8.1+, Laravel (auto-discovered, only `HIBI_DSN` needed), Symfony |
-| `sdk/python` | `hibi` | Python 3.9+, Django, Flask, FastAPI and other ASGI apps |
+| Folder       | Package         | Covers                                                                                                                        |
+| ------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `sdk/js`     | `@hibi/js`      | Browsers, Node, Bun, Deno and the JS frameworks. One import: the `browser` and `node` export conditions pick the right build. |
+| `sdk/php`    | `hibi/hibi-php` | PHP 8.1+, Laravel (auto-discovered, only `HIBI_DSN` needed), Symfony                                                          |
+| `sdk/python` | `hibi`          | Python 3.9+, Django, Flask, FastAPI and other ASGI apps                                                                       |
 
 The packages are not published yet. `pnpm sdk:build` puts `public/hibi.js` (script tag), `public/sdk/hibi-js-0.1.0.tgz` and `public/sdk/hibi-0.1.0.tar.gz` on the dev server. The docs pages show the local install commands.
 

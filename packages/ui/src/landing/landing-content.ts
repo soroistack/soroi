@@ -1,0 +1,177 @@
+import type { SuiteAppId } from "@soroi/suite";
+
+export type LandingAppId = Exclude<SuiteAppId, "account" | "git">;
+
+export type LandingContent = {
+  title: string;
+  lead: string;
+  // One sentence for search results and link previews.
+  description: string;
+  mainAlt: string;
+  features: [name: string, text: string][];
+  detail: { title: string; text: string; alt: string };
+};
+
+// The texts of every app's landing page. They say only what the app does today.
+export const landingContent: Record<LandingAppId, LandingContent> = {
+  notes: {
+    title: "Notes that link to each other",
+    lead: "Write pages, link them with [[, and find anything from the keyboard. Nothing else in the way.",
+    description:
+      "Soroi Notes keeps your pages, linked to each other, with search from the keyboard and public links.",
+    mainAlt: "A Soroi Notes page with text, a list and links to other pages",
+    features: [
+      ["Links", "Type [[ and pick a page, or make a new one from what you typed."],
+      ["Backlinks", "Every page lists the pages that link to it."],
+      ["Images", "Paste an image into the page."],
+      ["Saving", "A page saves itself while you write."],
+      ["Search", "Press ⌘K to find a page by its title or by its text."],
+      ["Sharing", "One click makes a public, read-only link."],
+    ],
+    detail: {
+      title: "All your pages in one list",
+      text: "The sidebar and ⌘K hold every page of the workspace, so you get from one page to another without a folder tree.",
+      alt: "The list of pages in Soroi Notes",
+    },
+  },
+  issues: {
+    title: "Issues on boards, for small teams",
+    lead: "One board, one column per status. Drag a card, or press a key.",
+    description:
+      "Soroi Issues is a fast issue board for small teams, with teams, labels, priorities and comments.",
+    mainAlt: "A Soroi Issues board with a column per status and issue cards",
+    features: [
+      ["Boards", "Drag issues between the columns."],
+      ["Teams", "Each team has its own key, so issues get ids like WEB-12."],
+      ["Details", "Status, priority, assignee and labels on every issue."],
+      ["Writing", "Descriptions and comments in Markdown."],
+      ["Keyboard", "C makes an issue, / searches, Ctrl+Enter saves."],
+      ["People", "The people of your Soroi workspace, with no extra invites."],
+    ],
+    detail: {
+      title: "Everything about one issue",
+      text: "Open a card to read the description, talk it through in comments, and change its status, priority or assignee.",
+      alt: "An open issue with its description, comments and fields",
+    },
+  },
+  translate: {
+    title: "Your app's texts, in every language",
+    lead: "One sheet with a row per text and a column per language. Every change keeps its reason.",
+    description:
+      "Soroi Translate keeps an app's texts in one sheet, with history, drafts, a command line tool and MCP.",
+    mainAlt: "The Soroi Translate sheet with a row per text and a column per language",
+    features: [
+      ["Sheet", "Edit texts in place, then save them together with a message."],
+      ["History", "Every save is a numbered change set. Every text shows its own past, word by word."],
+      ["Drafts", "Prepare texts for a release. They go live when someone publishes them."],
+      ["Command line", "translate pull writes your JSON files, and translate check stops CI when a text is missing."],
+      ["MCP", "Your AI client reads keys and writes texts as change sets with a reason."],
+      ["Out of sync", "When one language changes, the others are marked until someone checks them."],
+    ],
+    detail: {
+      title: "Who changed it, and why",
+      text: "A change set shows every text before and after, who saved it, from where, and the message they left.",
+      alt: "A change set in Soroi Translate with texts before and after",
+    },
+  },
+  secrets: {
+    title: "Shared secrets, with a way back",
+    lead: "Keep a team's passwords and keys per project. When someone leaves, one click ends their access and lists what to change.",
+    description:
+      "Soroi Secrets holds a team's secrets per project, with access per person, one-click revoke and a rotation list.",
+    mainAlt: "A project in Soroi Secrets with its logins, keys and env files",
+    features: [
+      ["Access", "Each person reads or edits only the projects you give them."],
+      ["Revoke", "One click ends all access of a person, and the share links they made."],
+      ["Rotation", "After a revoke, a list shows the secrets that person could see."],
+      ["Kinds", "Logins, API keys, env files and notes."],
+      ["Activity", "Every reveal, copy and export is in the log."],
+      ["Share links", "Send one secret to someone outside, with a link that ends."],
+    ],
+    detail: {
+      title: "Know what to change",
+      text: "The rotation list keeps every secret that someone without access has seen, until its value is new.",
+      alt: "The rotation list in Soroi Secrets",
+    },
+  },
+  design: {
+    title: "Design screens, and get the code",
+    lead: "An editor for screens and components. AI works in it through MCP, and every layer comes out as React and Tailwind.",
+    description:
+      "Soroi Design is a screen design editor with MCP for AI clients and React and Tailwind code for every layer.",
+    mainAlt: "The Soroi Design editor with a screen, the layer list and the properties panel",
+    features: [
+      ["Editor", "Frames, text, auto layout, components, colour tokens and text styles."],
+      ["MCP", "AI clients read the project and draw in it. Open editors show it live."],
+      ["Dev mode", "Click a layer for its sizes, colours, classes and code."],
+      ["Code", "Any layer or the whole project as React components with Tailwind."],
+      ["Rules", "Your team's design rules go to every AI client that connects."],
+      ["Icons", "A searchable icon set, and images by upload, paste or drop."],
+    ],
+    detail: {
+      title: "One overview of the whole design",
+      text: "Every screen and component, the colours with a contrast check, the type styles and the spacing, on one page.",
+      alt: "The project overview in Soroi Design",
+    },
+  },
+  errors: {
+    title: "Your app's errors, in one inbox",
+    lead: "Errors come in from your apps, turn into issues, and stay until you resolve them.",
+    description:
+      "Soroi Errors collects errors from your apps, groups them into issues and shows what to fix first.",
+    mainAlt: "The Soroi Errors inbox of a project with its issues",
+    features: [
+      ["Issues", "The same error arrives once, with a count and the last time it happened."],
+      ["Details", "Stack trace, request and release of each event."],
+      ["JavaScript", "Browsers, Node, Bun and Deno."],
+      ["PHP", "PHP 8.1 and up, Laravel and Symfony."],
+      ["Python", "Django, Flask and FastAPI."],
+      ["HTTP", "Any other language can send one JSON request."],
+    ],
+    detail: {
+      title: "From the error to the line",
+      text: "An issue shows the stack trace with your code first, and the request that caused it.",
+      alt: "An issue in Soroi Errors with its stack trace",
+    },
+  },
+  analytics: {
+    title: "All your sites at a glance",
+    lead: "The traffic of every site side by side, so you see what grew and what dropped. No cookies, so no consent banner.",
+    description:
+      "Soroi Analytics shows the traffic of all your sites on one screen, without cookies or stored IP addresses.",
+    mainAlt: "The Soroi Analytics overview with a chart and a row per site",
+    features: [
+      ["Overview", "Visitors today and this week, the change and a 14-day trend for each site."],
+      ["Compare", "Every site on one chart, by visitors or by growth."],
+      ["Privacy", "No cookies, no local storage, no fingerprinting. IP addresses are never stored."],
+      ["Script", "One tag of less than 2 KB. Page changes in single-page apps count by themselves."],
+      ["MCP", "Your AI client adds a site to your app and answers questions about its traffic."],
+      ["Simple", "Pageviews, sources and pages. No report builder."],
+    ],
+    detail: {
+      title: "One site, closer",
+      text: "Open a site for its pages, its sources and the days behind a jump or a drop.",
+      alt: "One site in Soroi Analytics with its pages and sources",
+    },
+  },
+  deploy: {
+    title: "Push a repo, and it runs",
+    lead: "Deploy apps to your own servers: built from Git, live over HTTPS, with a database and nightly copies. Open to invited workspaces for now.",
+    description:
+      "Soroi Deploy builds your apps from Git and runs them on your own servers, with databases, domains and backups.",
+    mainAlt: "An app in Soroi Deploy with its deploys and their state",
+    features: [
+      ["Apps", "Every push builds and goes live after a health check. The old version serves until then."],
+      ["Servers", "Many small apps share one server, with live CPU, memory and disk."],
+      ["Databases", "Each app can have its own Postgres, copied every night and encrypted."],
+      ["Domains", "Point a domain at the server and HTTPS comes by itself."],
+      ["AI", "Claude plans a change over MCP. You approve what costs money or deletes."],
+      ["Security", "Critical vulnerabilities in what you run, and the fixes for them."],
+    ],
+    detail: {
+      title: "Logs, metrics and the way back",
+      text: "Read what the app prints as it runs, see what it uses, and roll back to any earlier deploy.",
+      alt: "The live logs of an app in Soroi Deploy",
+    },
+  },
+};

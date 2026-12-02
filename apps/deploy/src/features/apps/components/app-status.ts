@@ -74,7 +74,7 @@ export function isAppOffline(app: AppStateInput) {
   );
 }
 
-// The app's state in one word for lists and the stack map, deploys first.
+// The app's state in one word for lists and the Home cards, deploys first.
 export function appStateView(app: AppStateInput): {
   dot: ResourceStatus;
   label: string;

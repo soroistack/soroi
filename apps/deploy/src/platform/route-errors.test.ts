@@ -1,11 +1,8 @@
+import { isNotFoundError, notFoundMessage } from "@soroi/ui";
 import { isNotFound } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
 import { describe, expect, it } from "vitest";
-import {
-  notFoundMessage,
-  notFoundOnMissing,
-  trpcErrorCode,
-} from "~/platform/route-errors";
+import { notFoundOnMissing, trpcErrorCode } from "~/platform/route-errors";
 
 function trpcError(message: string, code: string) {
   return TRPCClientError.from({
@@ -47,5 +44,11 @@ describe("trpcErrorCode and notFoundMessage", () => {
     expect(trpcErrorCode(new Error("x"))).toBeUndefined();
     expect(notFoundMessage(undefined)).toBeNull();
     expect(notFoundMessage({ message: "" })).toBeNull();
+  });
+
+  it("finds a tRPC NOT_FOUND by its shape for the shared error page", () => {
+    expect(isNotFoundError(trpcError("Gone.", "NOT_FOUND"))).toBe(true);
+    expect(isNotFoundError(trpcError("No.", "FORBIDDEN"))).toBe(false);
+    expect(isNotFoundError(new Error("boom"))).toBe(false);
   });
 });

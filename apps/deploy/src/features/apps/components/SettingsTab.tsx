@@ -18,6 +18,7 @@ import {
   settingsPatch,
   validateSettings,
 } from "~/features/apps/components/settings-form";
+import { SourceCard } from "~/features/apps/components/SourceCard";
 import { AppBucketCard } from "~/features/buckets/components/AppBucketCard";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
@@ -61,7 +62,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
   const errors = validateSettings(state);
   const shown = showErrors ? errors : {};
   const patch = settingsPatch(app, state);
-  const imageApp = app.git === null;
+  const imageApp = app.sourceMode === "image";
 
   async function save() {
     setShowErrors(true);
@@ -86,7 +87,23 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
           void save();
         }}
       >
-        {imageApp ? null : (
+        {imageApp ? (
+          <Card
+            title="Images from CI"
+            description="Your CI sends each new image to Dokkr's deploy hook."
+          >
+            <Switch
+              checked={state.deployOnPush}
+              onCheckedChange={(deployOnPush) => set({ deployOnPush })}
+              label="Deploy each image CI sends at once"
+            />
+            <p className="text-fg-subtle text-[0.8125rem]">
+              {state.deployOnPush
+                ? "Each image goes live as soon as CI sends it."
+                : "The newest image waits until you press Deploy."}
+            </p>
+          </Card>
+        ) : (
           <Card
             title="Build"
             description="Build-time variables reach a Dockerfile only as BuildKit secrets, never as build args."
@@ -337,6 +354,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         </div>
         <PlanConfirmDialog change={change} confirmLabel="Save settings" />
       </form>
+      <SourceCard app={app} />
       <AppBucketCard
         appId={app.id}
         appName={app.name}

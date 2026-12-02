@@ -483,11 +483,19 @@ describe("deploy on push setting", () => {
     });
   });
 
-  it("never sends it for an image app", () => {
-    const image = { ...app, git: null } as AppDetailData;
+  it("sends it for an image app, where it holds CI images, but never a branch", () => {
+    const image = {
+      ...app,
+      sourceMode: "image",
+      git: null,
+    } as AppDetailData;
     expect(
-      settingsPatch(image, { ...settingsFormOf(image), deployOnPush: false }),
-    ).toBeNull();
+      settingsPatch(image, {
+        ...settingsFormOf(image),
+        deployOnPush: false,
+        branch: "other",
+      }),
+    ).toEqual({ deployOnPush: false });
   });
 });
 

@@ -6,18 +6,25 @@ You may commit and push to `origin` (GitHub `soroistack/soroi`) without asking f
 
 - Push the branch you work on. Before you push, rebase on its remote branch. Never force-push.
 - Commit only files that belong to your task. Never commit `.env` files or secrets.
-- A push deploys nothing. No Dokkr app builds from this repo, and the `apps/*/.github` workflows do not run.
+- A push deploys nothing. The Soroi apps on Dokkr build from `main`, but deploy-on-push is off for every one. The `apps/*/.github` workflows do not run.
 
-## No deploys
+## Deploys
 
-Do not deploy. Production stays on the old repos until the owner switches it.
+The soroi.dev apps run in production on Dokkr (server `dokkr-server`) and build from `main` of this repo. Dokkr itself still runs from the old repo `kaareloun/dokkr` until the owner switches it.
 
-- Do not call Dokkr `deploy_app`, `create_app`, `set_app_env` or any other Dokkr tool that changes production.
-- Do not connect a Dokkr app or a CI deploy to this repo.
-- Do not run the prod switch steps (`pnpm identity:import`, `pnpm workspace:enable` on prod, DNS changes).
-- Do not publish packages (npm, AUR, Homebrew, crates.io).
+Ask the owner before each of these. Approval for one does not cover the next one.
 
-Ask the owner before any deploy or publish.
+- A Dokkr deploy, or any other Dokkr tool that changes production (`create_app`, `set_app_env`, domains, deletes).
+- The prod switch steps (`pnpm identity:import`, `pnpm workspace:enable` on prod) and DNS changes.
+- Publishing packages (npm, AUR, Homebrew, crates.io).
+- SSH to a server.
+
+When you deploy:
+
+- Deploy one app at a time. All builds on a server share one builder with half of its memory (2 GB on `dokkr-server`). Parallel builds run out of memory.
+- Before you change a build, check its peak memory locally. It must stay well under 2 GB.
+- After the deploy, check the app's health URL and that Rehviekspress (on the other server) still answers.
+- Never put a secret value in a tool call. The owner pastes secrets into Dokkr.
 
 ## AI only through MCP
 

@@ -40,7 +40,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: StackMapIcon,
     group: "main",
     mobilePrimary: true,
-    keywords: ["overview", "dashboard", "stack map", "quick launch"],
+    keywords: ["overview", "dashboard", "server cards", "quick launch"],
   },
   {
     label: "Apps",

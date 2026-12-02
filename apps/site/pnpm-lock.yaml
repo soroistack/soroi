@@ -24,6 +24,9 @@ importers:
       '@soroi/suite':
         specifier: link:../../packages/suite
         version: link:../../packages/suite
+      '@soroi/ui':
+        specifier: link:../../packages/ui
+        version: link:../../packages/ui
       '@tanstack/react-router':
         specifier: 1.170.42
         version: 1.170.42(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

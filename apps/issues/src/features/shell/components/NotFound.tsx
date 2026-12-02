@@ -1,5 +1,5 @@
-import { ErrorPage } from "~/features/shell/components/ErrorPage";
+import { NotFoundPage } from "@soroi/ui";
 
-export function NotFound() {
-  return <ErrorPage status={404} message="Page not found" />;
+export function NotFound({ data }: { data?: unknown }) {
+  return <NotFoundPage data={data} homeLabel="Back to the board" />;
 }

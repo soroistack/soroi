@@ -1,6 +1,7 @@
 import type { MetricWindow } from "~/features/servers/servers";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { DiskHistoryChart } from "~/features/servers/components/DiskHistoryChart";
+import { MemoryHistoryChart } from "~/features/servers/components/MemoryHistoryChart";
 import {
   formatBytesPerSecond,
   formatPercent,
@@ -36,8 +37,8 @@ export function MetricsHistoryCharts({
   const { data: markers } = useSuspenseQuery(
     trpc.servers.deployMarks.queryOptions({ id: serverId, window: range }),
   );
-  const { data: disk } = useSuspenseQuery(
-    trpc.servers.diskHistory.queryOptions({ id: serverId, window: range }),
+  const { data: host } = useSuspenseQuery(
+    trpc.servers.hostHistory.queryOptions({ id: serverId, window: range }),
   );
   const points = (
     data: typeof cpu.data,
@@ -92,8 +93,23 @@ export function MetricsHistoryCharts({
           </div>
         </>
       )}
-      {disk && disk.length > 0 ? (
-        <DiskHistoryChart readings={disk} label="Disk used" markers={markers} />
+      {host && (host.memory.length > 0 || host.disk.length > 0) ? (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {host.memory.length > 0 ? (
+            <MemoryHistoryChart
+              readings={host.memory}
+              label="Memory used"
+              markers={markers}
+            />
+          ) : null}
+          {host.disk.length > 0 ? (
+            <DiskHistoryChart
+              readings={host.disk}
+              label="Disk used"
+              markers={markers}
+            />
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

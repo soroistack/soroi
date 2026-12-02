@@ -3,6 +3,9 @@ import { suiteApp } from "./apps";
 
 export const SITE_DEV_PORT = 3080;
 
+// The other half of Soroi: apps for the desktop.
+export const DESKTOP_URL = "https://desktop.soroi.dev";
+
 export function isLocal(domain: string) {
   return domain === "localhost" || domain.endsWith(".localhost");
 }

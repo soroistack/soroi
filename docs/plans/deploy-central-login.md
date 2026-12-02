@@ -18,18 +18,29 @@ Remove better-auth completely and add a small own OAuth 2.1 server for MCP (`/oa
 - Dokkr moves to deploy.soroi.dev for the cookie; dokkr.kaarel.dev stays for agents and webhooks.
 
 ## Production switch (later)
-1. Freeze (no running plan or build), avoid 01:00–02:00 UTC backups.
-2. `pg_dump` dokkr and identity databases.
-3. Build the monorepo release in a new folder; old `/root/dokkr` untouched.
-4. `pm2 stop dokkr` (containers, Caddy and agents keep apps up).
-5. Migration 1 (drop user FKs and `workspace_member`, add OAuth tables), then `scripts/ops/import-soroi-identity.ts --apply`: create the Soroi workspace with the Dokkr workspace id, remap the owner's user id in every user column, jsonb actor and audit rows, copy OAuth clients/tokens. Sessions are not migrated.
-6. `.env`: `BASE_URL=https://deploy.soroi.dev`, `IDENTITY_DATABASE_URL`, `SOROI_DOMAIN`, Node 24.
-7. Add deploy.soroi.dev to local Caddy sites, keep dokkr.kaarel.dev.
-8. Start, check `/api/health`, smoke test, reconnect MCP.
-9. Point the GitHub App URLs at deploy.soroi.dev; keep agent/webhook/deploy paths on dokkr.kaarel.dev.
-10. Move the deploy workflow to the monorepo (path filter `apps/deploy/**`), remove the old repo's `HOST` secret.
-11. After 1–2 quiet weeks, migration 2 drops the better-auth tables.
-Rollback until migration 2: stop new Dokkr, `pg_restore --clean`, start the old build on Node 22, revert GitHub App URLs.
+Rehearsed on a copy of production's database on 2026-12-02 (see "Rehearsal" below). Deploy is down from step 5 to step 9. Apps, Caddy and the host agents keep running.
+1. Freeze (no running plan or build), avoid 01:00–02:00 UTC backups. Push nothing to repos with deploy on push: GitHub webhooks are lost while Deploy is down.
+2. `pg_dump -Fc` dokkr and Account's database (it is a Dokkr shared database on dokkr-server, so dump it through the `dokkr-postgres` container).
+3. Clone the monorepo into a new folder; old `/root/dokkr` stays untouched. Copy `/root/dokkr/.env` to `apps/deploy/.env` and set, before any build:
+   `BASE_URL=https://deploy.soroi.dev`, `SOROI_DOMAIN=soroi.dev`, `VITE_SOROI_DOMAIN=soroi.dev` (baked into the browser build: without it the top bar links go to soroi.localhost), `VITE_APP_ENV=production`, `AUTH_SECRET` of at least 32 characters (Dokkr allowed 16), and `IDENTITY_DATABASE_URL` with Account's own database role for now (step 6). `GOOGLE_*` and `GITHUB_CLIENT_*` are no longer read.
+4. Build without downtime. `ops/mvp/deploy.sh` builds `@soroi/auth` (its `dist/` is not in git) and installs `packages/suite` and `packages/ui` first. A vite build needs about 1–3 GB, so the release is built on GitHub by `.github/workflows/deploy-release.yml` (with `APP_ENV=production VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev`): `gh workflow run deploy-release -R soroistack/soroi -f upload=true`. It only copies the tar to `/root/soroi-deploy-release-<sha>.tgz` and prints its sha256; check it with `sha256sum`. Check out that same `<sha>` in the new clone (the script compares it with `.output-next/COMMIT`) and pass `DOKKR_PREBUILT=/root/soroi-deploy-release-<sha>.tgz`. Do not let the script start the app yet: run its install and build lines by hand, or stop before `pm2 startOrReload`. Put Node 24.22.3 on the server first (`nvm install 24.22.3`).
+5. `pm2 stop dokkr`.
+6. In `apps/deploy`: `pnpm db:migrate`. It must apply exactly `0033_soroi_identity` and `0034_oauth_server` (journal 34 → 36 rows). Then `pnpm identity:import` (dry run), then `pnpm identity:import --apply`. The import writes `auth.users`, `auth.workspaces` and `auth.members`, so it needs Account's own role. `identity:import` loads `.env` with override, so a shell variable does not replace it: edit `.env`.
+7. Run `ops/launch/roles.sql` in Account's database with `-v deploy_password=…`, then set `IDENTITY_DATABASE_URL=postgres://soroi_deploy:…@127.0.0.1:15432/<account database>`.
+8. `pm2 delete dokkr`, then `DOKKR_NODE=$(nvm which 24.22.3) pm2 start ops/mvp/pm2.config.cjs --only dokkr` from the new `apps/deploy`, and `pm2 save`. Do not reload the old `dokkr` process: it was started from `/root/dokkr` with Node 22, and `@soroi/auth` needs Node 24.7+.
+9. Add deploy.soroi.dev to `/etc/dokkr/local-sites.json` (port 3009), keep dokkr.kaarel.dev. Check `/api/health`, then sign in at https://deploy.soroi.dev with Google. The owner's active Soroi workspace must be "Kaarel's workspace" (d11067b3-…): another one shows `/not-enabled`, none sends you to Account's `/welcome`. Superadmin needs the Google sign-in.
+10. Reconnect every MCP agent: `claude mcp add --scope user --transport http dokkr https://deploy.soroi.dev/mcp`. Copied tokens do not help in practice: all access tokens are expired, a refresh that names `resource=https://dokkr.kaarel.dev/mcp` gets `invalid_target`, and the metadata on dokkr.kaarel.dev names deploy.soroi.dev.
+11. Point the GitHub App URLs at deploy.soroi.dev; keep agent/webhook/deploy paths on dokkr.kaarel.dev.
+12. Move the deploy workflow to the monorepo (root `.github/workflows`, path filter `apps/deploy/**`, build on GitHub with `DOKKR_PREBUILT`), remove the old repo's `HOST` secret. Add `deploy` to `liveApps` (`packages/suite/src/apps.ts`) and deploy the live apps again.
+13. After 1–2 quiet weeks, migration 2 drops the better-auth tables.
+
+Rollback until migration 2: `pm2 delete dokkr`, `pg_restore --clean --if-exists --no-owner -d dokkr <dump>`, then `drop table oauth_authorization, oauth_token, oauth_client` (they are not in the dump: `--clean` leaves them, and a second switch then fails on `create table`). Start the old build from `/root/dokkr` on Node 22, revert the GitHub App URLs. The Soroi user, workspace and membership that the import made can stay: a second import finds them and keeps the same ids.
+
+## Rehearsal (2026-12-02, copy of the 2026-12-01 22:01 UTC dump)
+- Migrations: drizzle applied only `0033_soroi_identity` and `0034_oauth_server`; hashes of `0000`–`0032` match production; the migrated schema equals a fresh database's. 0.7 s.
+- Import (into a fresh Account database, and into one where the owner already exists, verified, with a second workspace): 1 person, 1 workspace, 1,052 rows remapped (audit 686, operation actor 232, deployments 81, approvals 29+2, app moves 5, reveals 8, grants 3, stock waits 3, git connections 2, vulnerability visit 1), 2 OAuth clients, 74 tokens. No old user id is left in any column. A second run changes nothing.
+- Data after the switch equals before: 1 workspace, 29 app rows (26 not deleted), 2 app servers, 10 cloud resources, 28 domains, 131 deployments, 233 plans (29 approved, 2 rejected, 1 pending), 3 MCP grants (2 active), 8 app databases. Audit has one more event (`workspace:enable`).
+- Deploy ran offline with throwaway keys and the `soroi_deploy` role: pages, approvals, audit names and MCP tools work. Hetzner prices fail because the token does not decrypt with other keys; with production keys they work.
 
 ## Decisions (owner, 2026-11-29)
 - Option A.
@@ -43,14 +54,14 @@ Option A is built in `apps/deploy`, uncommitted on branch `suite-first-pass`. Pr
 - `workspace_member` is gone; roles come from `auth.members`. `pnpm workspace:enable <email|name|id>` replaces `owner:set`; other workspaces get `/not-enabled`. Rename moved to Account (operation, procedure and MCP tool removed).
 - tRPC reads only the cookie, so approve/reject come from a browser session; any member may approve. Superadmin: owner e-mail with a Google session (any browser session in development). No 2FA requirement.
 - `soroi.dev` is in `RESERVED_DOMAINS`. Node 24.22.3 in `.nvmrc`, `engines`, `ops/server-setup.sh`.
-- Migration 1 is `apps/deploy/drizzle/0032_soroi_identity.sql` and `0033_oauth_server.sql`: drops user FKs and `workspace_member`, adds `oauth_client`, `oauth_authorization`, `oauth_token`. `mcp_grant.oauth_client_id` has no FK until migration 2, because grants exist before the import copies their clients. The better-auth tables stay (`legacy-auth-schema.ts`).
+- Migration 1 is `apps/deploy/drizzle/0033_soroi_identity.sql` and `0034_oauth_server.sql`: drops user FKs and `workspace_member`, adds `oauth_client`, `oauth_authorization`, `oauth_token`. `mcp_grant.oauth_client_id` has no FK until migration 2, because grants exist before the import copies their clients. The better-auth tables stay (`legacy-auth-schema.ts`).
 - `pnpm identity:import [--owner e] [--apply]` (`scripts/ops/import-soroi-identity.ts`): dry run by default; creates or matches Soroi users by e-mail, Soroi workspaces with the Deploy ids (owner = `--owner`), remaps every user column and jsonb actor, copies OAuth clients and live tokens. Db-tested.
 
 ## Left for the switch
-- Identity DB role for Deploy: select on `auth.users`, `auth.workspaces`, `auth.members`, `auth.sessions`, `auth.api_tokens`, and update on `auth.sessions` (session reads refresh last seen and the sliding expiry).
-- Deploy drops the Set-Cookie of a sliding-expiry refresh; Account renews the cookie when visited. Watch for early logouts.
+- Identity DB role for Deploy: `soroi_deploy` in `ops/launch/roles.sql`, the same grants as the other readers. It needs no `auth.api_tokens`.
 - Account needs a Google client for the superadmin's Google session; passwords do not move (better-auth hashes are not imported).
-- Migrations: production is at `0031_clean_dark_beast`. The identity migration is now `0032_soroi_identity` ("migration 1" above) and the OAuth tables are `0033_oauth_server`. Local `soroi_deploy` databases that already ran the old `0031_soroi_identity` must be dropped and recreated.
+- Migrations: production is at `0033_app_pending_image` (`0032_vite_cve_fixes` is a one-row data fix Deploy does not need). Rule: copy each production migration verbatim with its `when`, and keep Deploy's own migrations dated after production's latest. Drizzle runs only migrations whose `when` is later than the newest `created_at` in `drizzle.__drizzle_migrations`; it never checks hashes. So `0032_app_pending_image` (production's `0033`) is skipped on production and runs on new databases, and `0033_soroi_identity` ("migration 1" above) and `0034_oauth_server` run on production at the switch. Every new production migration before the switch needs the same copy and re-dating.
+- Local `soroi_deploy` databases that already ran the identity migrations with their old dates must be dropped and recreated.
 - Account migrates the identity database first (auth migrations 2 and 3: `sessions.provider_email`, OAuth tables). Deploy reads `provider_email`, so it needs Account to have started once.
 - The OAuth consent page needs Deploy enabled for the active workspace, even when the agent is for another enabled workspace.
 

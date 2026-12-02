@@ -59,6 +59,32 @@ describe("alertsFromCve", () => {
     );
   });
 
+  it("keeps the fix of every range GitHub lists, past the four the text shows", () => {
+    const ranges = [
+      ">= 4.0.0, < 6.4.6",
+      ">= 7.0.0, < 7.3.8",
+      ">= 8.0.0, < 8.1.7",
+      ">= 8.2.0, < 8.2.5",
+      ">= 8.3.0, < 8.3.7",
+    ];
+    const [a] = alertsFromCve(
+      record(["vitejs vite"], {
+        affected: [
+          {
+            labels: ["vitejs vite"],
+            versions: ranges.map((version) => ({
+              version,
+              status: "affected",
+            })),
+          },
+        ],
+      }),
+      "2026-11-30T22:25:25Z",
+    );
+    expect(a?.fix).toBe("6.4.6, 7.3.8, 8.1.7, 8.2.5, 8.3.7");
+    expect(a?.versions).toMatch(/< 8\.2\.5, \.\.\.$/);
+  });
+
   it("skips records that are not published", () => {
     expect(
       alertsFromCve(record(["php group php"], { published: false }), "x"),

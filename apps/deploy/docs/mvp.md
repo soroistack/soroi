@@ -37,7 +37,7 @@ set up with (`/etc/dokkr/agent.json`), so keep `dokkr.kaarel.dev` in that file a
 
 | Kept                                                                              | Cut                                                                 |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Home (stack map, recent deploys), Apps, Servers, Databases, Domains               | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
+| Home (server cards, recent deploys), Apps, Servers, Databases, Domains            | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
 | SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Agents, Approvals | Sign-up, AI assistant, superadmin UI                                |
 | GitHub App deploys, env vars, release command, rollbacks, deploy logs             | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
 | Shared Postgres per app server, one database and `DATABASE_URL` per app           | Managed database servers, load balancers, certificates, volumes UI, |
@@ -163,6 +163,7 @@ it sends you to the Account login and back.
 The GitHub secrets `HOST` (`135.181.27.165`), `USER` (`root`), `SSH_KEY` (`~/.ssh/hetzner`) and
 `HOST_FINGERPRINT` (the server's ECDSA key: `ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2`)
 are set. Every push to `main` runs `.github/workflows/deploy.yml`, which runs `ops/mvp/deploy.sh` on the server.
+With `DOKKR_PREBUILT` (a tar of `.output-next` and `agent/dist` built elsewhere) the script only installs, migrates and swaps.
 
 ### 1.9 Locked backup bucket (before any database)
 

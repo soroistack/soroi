@@ -4,6 +4,7 @@ The shared look of the Soroi apps: theme tokens, small primitives and the app sh
 
 - `theme.css`: colors, fonts, radius, shadows and base styles. Apps set only their own `--accent` and `--accent-ink`.
 - Primitives: `Button`, `buttonVariants`, `ConfirmButton`, `Modal`, `Kbd`, `Avatar`, `Toaster`, `TextField`, `inputClasses`, `PageHeader`, `cn`.
+- Status pages: `NotFoundPage`, `ErrorPage` and the `StatusPage` layout under them. Every app uses them for its 404 and error pages.
 - Shell: `AppHeader` (app switcher, app name, workspace, pages, apps menu, person), `AppsMenu`, `NavLink`, `NavTab`, `UserMenu`, `WorkspaceSwitcher`, `SuiteSwitcher`, `SuiteButton`.
 
 App-specific UI stays in the app. Move a component here only when two apps need the same thing.
@@ -52,6 +53,21 @@ Add `"lucide-react"` and `"sonner"` to that list when the app depends on them to
 ```
 
 Apps that still define the whole theme themselves add `@source "../../../packages/ui/src";` instead of the theme import.
+
+The 404 and error pages, in `router.tsx`:
+
+```tsx
+createRouter({
+  defaultNotFoundComponent: ({ data }) => (
+    <NotFoundPage data={data} homeLabel="All pages" />
+  ),
+  defaultErrorComponent: (props) => (
+    <ErrorPage {...props} appName="Soroi Notes" homeLabel="All pages" />
+  ),
+});
+```
+
+A root route with its own `beforeLoad` or `loader` also needs an `errorComponent` that wraps `ErrorPage` in the app's document, because a root error replaces the whole page.
 
 The header:
 

@@ -3,6 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import SuperJSON from "superjson";
+import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { NotFound } from "~/features/shell/components/NotFound";
 import { trpcClient, TRPCProvider } from "~/platform/trpc-client";
 
@@ -31,6 +32,7 @@ export function getRouter() {
     },
     defaultPreload: "intent",
     defaultNotFoundComponent: NotFound,
+    defaultErrorComponent: ErrorPage,
     scrollRestoration: true,
     Wrap: (props) => (
       <TRPCProvider

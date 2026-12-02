@@ -98,14 +98,24 @@ describe.skipIf(!ready)("suite mode", () => {
   let slug = "";
   let fullName = "";
 
-  test("a visitor goes to the Soroi Account login and comes back to this page", async () => {
+  test("a visitor sees the landing page without self-hosting", async () => {
     const res = await server.anon.get("/");
+    expect(res.status).toBe(200);
+    const html = res.text;
+    expect(html).toContain("Git hosting with nothing extra");
+    expect(html).toContain(`${accountOrigin}/login?next=`);
+    expect(html).not.toContain("Host it yourself");
+    expect(html).not.toContain("self-host");
+  });
+
+  test("a visitor of any other page goes to the Soroi Account login and comes back to it", async () => {
+    const res = await server.anon.get("/new");
     expect(res.status).toBeGreaterThanOrEqual(300);
     expect(res.status).toBeLessThan(400);
     const location = new URL(res.headers.get("location") ?? "");
     expect(location.origin).toBe(accountOrigin);
     expect(location.pathname).toBe("/login");
-    expect(location.searchParams.get("next")).toBe(`${server.url}/`);
+    expect(location.searchParams.get("next")).toBe(`${server.url}/new`);
 
     const login = await server.anon.get("/login");
     expect(new URL(login.headers.get("location") ?? "").pathname).toBe("/login");

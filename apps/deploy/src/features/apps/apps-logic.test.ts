@@ -251,11 +251,21 @@ describe("git connect state", () => {
 });
 
 describe("CI snippets", () => {
+  const plainBuild = {
+    mode: "auto" as const,
+    rootDirectory: ".",
+    dockerfilePath: "Dockerfile",
+  };
+  const shop = {
+    name: "shop",
+    slug: "shop",
+    branch: "main",
+    gitProvider: "github" as const,
+    build: plainBuild,
+  };
+
   it("build, push and call the deploy hook with the token from a CI secret", () => {
-    const [github, gitlab] = ciSnippets(
-      { name: "shop", branch: "main" },
-      "https://dokkr.test",
-    );
+    const [github, gitlab] = ciSnippets(shop, "https://dokkr.test");
     expect(github?.content).toContain('"https://dokkr.test/api/deploy"');
     expect(github?.path).toBe(".github/workflows/dokkr-deploy.yml");
     expect(github?.content).toContain("${{ secrets.DOKKR_DEPLOY_TOKEN }}");
@@ -265,5 +275,81 @@ describe("CI snippets", () => {
     for (const snippet of [github, gitlab]) {
       expect(snippet?.content).not.toContain("undefined");
     }
+  });
+
+  it("builds a GitHub repo's Dockerfile on GitHub and pushes it to ghcr.io/<owner>/<app>", () => {
+    const [github] = ciSnippets(
+      {
+        ...shop,
+        branch: "release",
+        build: {
+          mode: "dockerfile",
+          rootDirectory: "./apps/web/",
+          dockerfilePath: "docker/Dockerfile",
+        },
+      },
+      "https://dokkr.test",
+    );
+    if (!github) throw new Error("No GitHub snippet.");
+    const content = github.content;
+    expect(github.provider).toBe("github");
+    expect(content).toContain('branches: ["release"]');
+    expect(content).toContain("packages: write");
+    expect(content).toContain('context: "apps/web"');
+    expect(content).toContain('file: "apps/web/docker/Dockerfile"');
+    expect(content).toContain(
+      'echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/shop:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"',
+    );
+    expect(content).toContain("password: ${{ secrets.GITHUB_TOKEN }}");
+    // Every action is pinned to a major version.
+    const actions = [...content.matchAll(/uses: (\S+)/g)].map(
+      (match) => match[1],
+    );
+    expect(actions).toEqual([
+      "actions/checkout@v7",
+      "docker/setup-buildx-action@v4",
+      "docker/login-action@v4",
+      "docker/build-push-action@v7",
+    ]);
+    // The hook gets the same payload as from every other CI.
+    expect(content).toContain(
+      "'{image: $image, commitSha: $sha, message: $msg}'",
+    );
+    expect(content).toContain(
+      "DOKKR_DEPLOY_TOKEN: ${{ secrets.DOKKR_DEPLOY_TOKEN }}",
+    );
+    expect(content).toContain('-H "Authorization: Bearer $DOKKR_DEPLOY_TOKEN"');
+    expect(github.secrets.map((secret) => secret.name)).toEqual([
+      "DOKKR_DEPLOY_TOKEN",
+    ]);
+    expect(content).not.toMatch(/\t/);
+  });
+
+  it("builds from the root with the default Dockerfile", () => {
+    const [github, gitlab] = ciSnippets(shop, "https://dokkr.test");
+    expect(github?.content).toContain('context: "."');
+    expect(github?.content).toContain('file: "Dockerfile"');
+    expect(gitlab?.content).toContain(
+      `- "docker build -f 'Dockerfile' -t \\"$IMAGE\\" '.'"`,
+    );
+  });
+
+  it("puts the repo's own provider first and warns when there is no Dockerfile", () => {
+    const snippets = ciSnippets(
+      {
+        ...shop,
+        gitProvider: "gitlab",
+        build: { ...plainBuild, mode: "railpack", rootDirectory: "web" },
+      },
+      "https://dokkr.test",
+    );
+    expect(snippets.map((snippet) => snippet.provider)).toEqual([
+      "gitlab",
+      "github",
+    ]);
+    expect(snippets[0]?.content).toContain(
+      `"docker build -f 'web/Dockerfile' -t \\"$IMAGE\\" 'web'"`,
+    );
+    expect(snippets[0]?.notes[0]).toMatch(/add one there first/);
   });
 });

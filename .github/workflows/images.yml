@@ -1,0 +1,78 @@
+# Builds one Docker image per Soroi web app and pushes it to ghcr.io/soroistack.
+# Deploys stay manual in Dokkr.
+name: images
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: account, dockerfile: apps/account/Dockerfile, context: . }
+          - { image: notes, dockerfile: apps/notes/Dockerfile, context: . }
+          - { image: issues, dockerfile: apps/issues/Dockerfile, context: . }
+          - { image: translate, dockerfile: apps/translate/Dockerfile, context: . }
+          - { image: design, dockerfile: apps/design/Dockerfile, context: . }
+          - { image: secrets, dockerfile: apps/secrets/Dockerfile, context: . }
+          - { image: analytics, dockerfile: apps/analytics/Dockerfile, context: . }
+          - { image: errors, dockerfile: apps/errors/Dockerfile, context: . }
+          - { image: git, dockerfile: apps/git/suite.Dockerfile, context: . }
+          - { image: site, dockerfile: apps/site/Dockerfile, context: . }
+          - { image: auth, dockerfile: packages/auth/Dockerfile, context: packages/auth }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ghcr.io/soroistack/${{ matrix.image }}:${{ github.sha }}
+            ghcr.io/soroistack/${{ matrix.image }}:main
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+
+      # Soroi apps hold CI images (deploy on push is off), so Dokkr deploys one only when the owner does.
+      - name: Send the image to Dokkr
+        env:
+          DOKKR_DEPLOY_TOKEN: ${{ secrets[format('DOKKR_DEPLOY_TOKEN_{0}', matrix.image)] }}
+          IMAGE: ghcr.io/soroistack/${{ matrix.image }}:${{ github.sha }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$DOKKR_DEPLOY_TOKEN" ]; then
+            echo "::notice::No DOKKR_DEPLOY_TOKEN_${{ matrix.image }} secret, so Dokkr does not get this image."
+            exit 0
+          fi
+          jq -n --arg image "$IMAGE" --arg sha "$GITHUB_SHA" --arg msg "${MESSAGE%%$'\n'*}" \
+            '{image: $image, commitSha: $sha, message: $msg}' |
+            curl --fail-with-body -sS -X POST https://dokkr.kaarel.dev/api/deploy \
+              -H "Authorization: Bearer $DOKKR_DEPLOY_TOKEN" \
+              -H "Content-Type: application/json" --data @-

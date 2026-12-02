@@ -50,17 +50,25 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
     },
   });
   const gitApp = app.git !== null;
+  const canDeploy =
+    gitApp ||
+    app.pendingImage !== null ||
+    app.currentDeployment?.sourceImage != null;
 
   return (
     <>
       <Button
         variant="primary"
         loading={deploy.planning}
-        disabled={!gitApp}
+        disabled={!canDeploy}
         title={
           gitApp
             ? `Deploy the newest commit on ${app.git?.branch ?? "the branch"}`
-            : "Image apps deploy from CI. See the CI tab."
+            : app.pendingImage
+              ? `Deploy ${app.pendingImage.image}, which waits for a deploy`
+              : canDeploy
+                ? "Deploy the current image again"
+                : "Image apps deploy from CI. See the CI tab."
         }
         onClick={() =>
           void deploy.start({

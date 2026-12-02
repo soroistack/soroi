@@ -1,7 +1,6 @@
 import { bunSql, createAuth, password } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
 import { appUrl, suiteOrigins } from "@soroi/suite/urls";
-import { SQL } from "bun";
 import { and, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
 import {
   usernameFromClaims,
@@ -11,6 +10,7 @@ import { user } from "~/features/accounts/server/auth-schema";
 import { namespaces, orgMembers } from "~/features/repos/server/schema";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
+import { postgresClient } from "~/platform/postgres";
 
 // Suite mode: Soroi Account owns people, sessions and workspaces in the suite's Postgres (schema
 // "auth"). Git only reads them. It keeps local copies in `user`, `namespaces` and `org_members`,
@@ -20,7 +20,7 @@ export const accountUrl = (path: string) =>
   appUrl("account", env.SOROI_DOMAIN, path);
 
 function connect() {
-  const client = new SQL({ url: env.SOROI_AUTH_DATABASE_URL, max: 5 });
+  const client = postgresClient(env.SOROI_AUTH_DATABASE_URL, 5);
   const auth = createAuth({
     url: env.PLAINGIT_URL,
     secret: env.SOROI_AUTH_SECRET,

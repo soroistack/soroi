@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 import { ServerDetail } from "~/features/servers/components/ServerDetail";
 import {
   DEFAULT_METRIC_WINDOW,
-  LIVE_DISK_WINDOW,
+  LIVE_HOST_WINDOW,
 } from "~/features/servers/servers";
 import { notFoundOnMissing } from "~/platform/route-errors";
 
@@ -31,9 +31,9 @@ export const Route = createFileRoute("/_app/servers/$serverId")({
           window: DEFAULT_METRIC_WINDOW,
         }),
       ),
-      ...[...new Set([DEFAULT_METRIC_WINDOW, LIVE_DISK_WINDOW])].map((window) =>
+      ...[...new Set([DEFAULT_METRIC_WINDOW, LIVE_HOST_WINDOW])].map((window) =>
         queryClient.ensureQueryData(
-          trpc.servers.diskHistory.queryOptions({ id, window }),
+          trpc.servers.hostHistory.queryOptions({ id, window }),
         ),
       ),
       ...(["cpu", "network"] as const).map((type) =>

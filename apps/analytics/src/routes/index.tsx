@@ -1,9 +1,12 @@
+import { landingHead } from "@soroi/ui";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { accountUrl } from "~/features/accounts/account-links";
-import { LandingPage } from "~/features/landing/components/LandingPage";
+import { Landing } from "~/features/landing/components/Landing";
+import { landingShots } from "~/features/landing/landing-shots";
 import { OverviewPage } from "~/features/stats/components/OverviewPage";
 import { chartModeSchema, sortSchema } from "~/features/stats/stats";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 // Signed-out visitors get the landing page, signed-in ones the overview of their apps.
 export const Route = createFileRoute("/")({
@@ -20,24 +23,17 @@ export const Route = createFileRoute("/")({
       context.trpc.stats.overview.queryOptions(),
     );
   },
-  head: ({ match }) => ({
-    meta: [
-      {
-        title: match.context.viewer
-          ? "All apps · Soroi Analytics"
-          : "Soroi Analytics · All your apps at a glance",
-      },
-    ],
-  }),
+  head: ({ match }) =>
+    match.context.viewer
+      ? { meta: [{ title: "All apps · Soroi Analytics" }] }
+      : landingHead("analytics", SOROI_DOMAIN, landingShots),
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { viewer, baseUrl } = Route.useRouteContext();
+  const { viewer } = Route.useRouteContext();
   const { sort, tag, chart } = Route.useSearch();
-  if (!viewer) {
-    return <LandingPage chart={chart ?? "visitors"} baseUrl={baseUrl} />;
-  }
+  if (!viewer) return <Landing />;
   return (
     <OverviewPage
       sort={sort ?? "visitors"}

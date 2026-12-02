@@ -15,6 +15,7 @@ import {
 } from "@tanstack/react-router";
 import { getShell } from "~/features/accounts/session";
 import { CommandPalette } from "~/features/palette/components/CommandPalette";
+import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
 import { NowContext } from "~/ui/now-context";
 
@@ -25,6 +26,9 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(!document.docume
 
 const tagline =
   "Minimal Git hosting. Push, review and merge, with nothing extra. Self-host it as one binary.";
+
+const suiteTagline =
+  "Minimal Git hosting. Push, review and merge, with nothing extra.";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -61,11 +65,17 @@ export const Route = createRootRouteWithContext<{
         media: "(prefers-color-scheme: dark)",
       },
       { title: match.context.instanceName },
-      { name: "description", content: tagline },
+      {
+        name: "description",
+        content: match.context.suite ? suiteTagline : tagline,
+      },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: match.context.instanceName },
       { property: "og:title", content: match.context.instanceName },
-      { property: "og:description", content: tagline },
+      {
+        property: "og:description",
+        content: match.context.suite ? suiteTagline : tagline,
+      },
       {
         property: "og:url",
         content: match.context.baseUrl + match.pathname,
@@ -77,6 +87,14 @@ export const Route = createRootRouteWithContext<{
     ],
     scripts: [{ children: themeScript }],
   }),
+  // A failed shell load replaces the whole page, so the error page brings its own document.
+  errorComponent: (props) => (
+    <RootDocument>
+      <main className="flex min-h-dvh flex-col">
+        <ErrorPage {...props} />
+      </main>
+    </RootDocument>
+  ),
   component: RootComponent,
 });
 

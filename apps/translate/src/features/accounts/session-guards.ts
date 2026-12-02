@@ -12,15 +12,30 @@ import {
 // Server functions for route beforeLoad. They live outside server/ because route files import them.
 
 // Sends signed-out visitors to the Soroi Account login and brings them back to `redirect` afterwards.
-export const requireUser = createServerFn({ method: "GET" })
-  .validator(z.object({ redirect: z.string() }))
+// With `allowSignedOut` ("/" and its landing page) a signed-out visitor gets null.
+export const getSignedInUser = createServerFn({ method: "GET" })
+  .validator(
+    z.object({ redirect: z.string(), allowSignedOut: z.boolean().optional() }),
+  )
   .handler(async ({ data }) => {
     const headers = getRequestHeaders();
     const user = await viewerFromHeaders(headers);
+    if (!user && data.allowSignedOut) return null;
     if (!user) throw redirect({ href: accountLoginUrl(data.redirect) });
     if (!user.workspaceId) throw redirect({ href: accountUrl("/welcome") });
     return { user, workspaces: await workspacesFromHeaders(headers) };
   });
+
+export type SignedInUser = NonNullable<
+  Awaited<ReturnType<typeof getSignedInUser>>
+>;
+
+// The guard of every page but "/".
+export async function requireUser({ data }: { data: { redirect: string } }) {
+  const signedIn = await getSignedInUser({ data });
+  // Without allowSignedOut the server function redirects instead of answering null.
+  return signedIn!;
+}
 
 // Clears the shared cookie, so this signs the user out of every Soroi app.
 export const signOut = createServerFn({ method: "POST" }).handler(async () => {

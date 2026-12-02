@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { DesignNode, NodeProps } from "~/features/design/design";
 import type { DocIndex } from "~/features/design/doc-index";
 import { memo } from "react";
-import { DynamicIcon } from "lucide-react/dynamic";
+import { LucideIcon } from "~/features/design/components/LucideIcon";
 import { resolveColor } from "~/features/design/design";
 import { childrenIn } from "~/features/design/doc-index";
 import { nodeStyle } from "~/features/design/node-style";
@@ -113,8 +113,8 @@ export const NodeView = memo(function NodeView({
     return (
       <div {...dataProps} style={{ ...style, color }}>
         {node.props.icon ? (
-          <DynamicIcon
-            name={node.props.icon as never}
+          <LucideIcon
+            name={node.props.icon}
             width="100%"
             height="100%"
             strokeWidth={node.props.strokeWidth ?? 2}

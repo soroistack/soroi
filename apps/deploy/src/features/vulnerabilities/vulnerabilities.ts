@@ -98,6 +98,16 @@ export function toneLabel(tone: PatchTone) {
   return "Critical";
 }
 
+// The critical patches of the last week, for Home.
+export interface RecentVulnerabilities {
+  patches: Pick<
+    PatchView,
+    "id" | "watch" | "tone" | "title" | "fix" | "publishedAt"
+  >[];
+  // How many more are on the vulnerabilities page.
+  more: number;
+}
+
 export interface VulnerabilityPage {
   patches: PatchView[];
   newCount: number;

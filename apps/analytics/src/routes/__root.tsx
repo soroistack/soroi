@@ -11,6 +11,7 @@ import {
   HeadContent,
   Outlet,
   Scripts,
+  useLocation,
 } from "@tanstack/react-router";
 import { getShell } from "~/features/accounts/session";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
@@ -45,13 +46,11 @@ export const Route = createRootRouteWithContext<{
       },
     ],
   }),
-  errorComponent: ({ error }) => (
+  // A failed shell load replaces the whole page, so the error page brings its own document.
+  errorComponent: (props) => (
     <RootDocument>
-      <main className="px-4 sm:px-8">
-        <ErrorPage
-          status={500}
-          message={error instanceof Error ? error.message : "Something broke"}
-        />
+      <main className="flex min-h-dvh flex-col">
+        <ErrorPage {...props} />
       </main>
     </RootDocument>
   ),
@@ -61,6 +60,15 @@ export const Route = createRootRouteWithContext<{
 function RootComponent() {
   const { viewer, workspaces } = Route.useRouteContext();
   const { renderedAt } = Route.useLoaderData();
+  const isHome = useLocation({ select: ({ pathname }) => pathname === "/" });
+  // The landing page brings its own header.
+  if (!viewer && isHome) {
+    return (
+      <RootDocument>
+        <Outlet />
+      </RootDocument>
+    );
+  }
   return (
     <RootDocument>
       <NowContext value={renderedAt}>

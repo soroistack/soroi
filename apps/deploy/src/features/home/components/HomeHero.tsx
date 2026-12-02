@@ -1,34 +1,22 @@
-import type { KeyboardEvent } from "react";
-import type { StackSelection } from "~/features/home/components/stack-selection";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { setCommandPaletteOpen } from "~/features/command-palette/command-palette-store";
 import { prefetchPaletteLists } from "~/features/command-palette/palette-prefetch";
-import {
-  DOKKR_APP_ID,
-  useDokkrApp,
-} from "~/features/dokkr-host/components/use-dokkr-app";
-import { StackFocusPanel } from "~/features/home/components/StackFocusPanel";
-import { StackMap } from "~/features/home/components/StackMap";
+import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
+import { LaunchPad } from "~/features/home/components/LaunchPad";
+import { StackCards } from "~/features/home/components/StackCards";
+import { StackHealthLine } from "~/features/home/components/StackHealthLine";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { Kbd } from "~/ui/Kbd";
 import { NumberTicker } from "~/ui/NumberTicker";
 
-// The visible copy of a map target. Both drawings are in the page; CSS hides one.
-function visibleTarget(id: string) {
-  return [
-    ...document.querySelectorAll<SVGGElement>(`[data-stack-target="${id}"]`),
-  ].find((node) => node.checkVisibility());
-}
-
-// A short welcome above the stack map of the user's stack and its detail card.
-export function HomeHero({ selection }: { selection: StackSelection }) {
+// A short welcome with a one-line health check above the server cards.
+export function HomeHero() {
   const trpc = useTRPC();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
   useLiveApps();
@@ -46,41 +34,9 @@ export function HomeHero({ selection }: { selection: StackSelection }) {
       : "servers";
   const empty = servers === 0 && stack.databases.length === 0;
 
-  const select = (next: StackSelection) =>
-    void navigate({
-      to: "/",
-      search: (prev) => ({ ...prev, focus: next.focus, app: next.app }),
-      resetScroll: false,
-    });
-  // A click on the map or the systems list opens that thing's page. The side panel stays the overview.
-  const open = (next: StackSelection) => {
-    if (next.app && next.app !== DOKKR_APP_ID) {
-      void navigate({ to: "/apps/$appId", params: { appId: next.app } });
-      return;
-    }
-    const serverId = next.app === DOKKR_APP_ID ? dokkr?.serverId : next.focus;
-    if (serverId && stack.servers.some((server) => server.id === serverId)) {
-      void navigate({ to: "/servers/$serverId", params: { serverId } });
-      return;
-    }
-    if (next.focus) void navigate({ to: "/databases" });
-  };
-  // Closing returns the keyboard to the planet that opened the card.
-  const close = () => {
-    const opener = selection.focus;
-    select({});
-    if (opener) visibleTarget(opener)?.focus();
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && selection.focus) {
-      event.stopPropagation();
-      close();
-    }
-  };
-
   return (
     <section aria-labelledby="home-heading" className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 max-lg:order-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="flex max-w-[60ch] flex-col gap-2">
           <h1
             id="home-heading"
@@ -89,13 +45,15 @@ export function HomeHero({ selection }: { selection: StackSelection }) {
             <NumberTicker value={count} className="font-display text-ion" />{" "}
             {noun} in Dokkr
           </h1>
-          <p className="text-fg-muted text-base">
-            {showApps
-              ? `On ${servers} ${servers === 1 ? "server" : "servers"}. Push to main and it deploys.`
-              : servers === 0
+          {showApps ? (
+            <StackHealthLine stack={stack} />
+          ) : (
+            <p className="text-fg-muted text-base">
+              {servers === 0
                 ? "Start with one app server. Then add your apps from GitHub. Many small apps share one server."
                 : "Put your apps on it: many small apps share one server."}
-          </p>
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {servers > 0 ? (
@@ -129,24 +87,7 @@ export function HomeHero({ selection }: { selection: StackSelection }) {
           </button>
         </div>
       </div>
-      {empty ? (
-        <div className="max-lg:order-1">
-          <StackMap stack={stack} selection={selection} onSelect={open} />
-        </div>
-      ) : (
-        <div
-          className="grid items-start gap-4 max-lg:order-1 lg:grid-cols-[minmax(0,1fr)_22rem]"
-          onKeyDown={onKeyDown}
-        >
-          <StackMap stack={stack} selection={selection} onSelect={open} />
-          <StackFocusPanel
-            stack={stack}
-            selection={selection}
-            onSelect={open}
-            onClose={close}
-          />
-        </div>
-      )}
+      {empty ? <LaunchPad /> : <StackCards stack={stack} />}
     </section>
   );
 }

@@ -13,8 +13,10 @@ RUN npm install -g pnpm@10.19.0
 ENV CI=1
 WORKDIR /repo
 COPY packages/suite packages/suite
+COPY packages/ui packages/ui
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
+RUN cd packages/ui && pnpm install --frozen-lockfile
 WORKDIR /repo/apps/git
 COPY apps/git/package.json apps/git/pnpm-lock.yaml apps/git/pnpm-workspace.yaml apps/git/.npmrc ./
 COPY apps/git/apps/web/package.json apps/web/

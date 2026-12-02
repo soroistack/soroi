@@ -49,10 +49,15 @@ function versionRange(v: CveVersionRange) {
 function describeVersions(ranges: CveVersionRange[]) {
   const affected = ranges.filter((v) => v.status === "affected");
   const text = [...new Set(affected.map(versionRange).filter(Boolean))];
+  // GitHub writes a range as one string: "< 6.4.6" or ">= 7.0.0, < 7.3.8". Read the fixes before the text is cut.
   const fixes = [
     ...new Set(
       affected.flatMap((v) =>
-        v.lessThan && v.lessThan !== "*" ? [v.lessThan] : [],
+        v.lessThan && v.lessThan !== "*"
+          ? [v.lessThan]
+          : [...v.version.matchAll(/<\s*(v?\d[\w.]*)/g)].flatMap((m) =>
+              m[1] ? [m[1]] : [],
+            ),
       ),
     ),
   ];
@@ -60,7 +65,7 @@ function describeVersions(ranges: CveVersionRange[]) {
     versions: text.length
       ? text.slice(0, 4).join(", ") + (text.length > 4 ? ", ..." : "")
       : undefined,
-    fix: fixes.length ? fixes.slice(0, 4).join(", ") : undefined,
+    fix: fixes.length ? fixes.join(", ") : undefined,
   };
 }
 
