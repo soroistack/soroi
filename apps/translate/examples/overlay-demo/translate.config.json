@@ -1,5 +1,5 @@
 {
-  "url": "http://localhost:3050",
+  "url": "http://translate.soroi.localhost:3055",
   "project": "demo-shop",
   "files": "locales/{locale}.json",
   "format": "nested"

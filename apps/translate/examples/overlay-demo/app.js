@@ -1,10 +1,18 @@
 // A stand-in for a real app: it renders from the JSON files that `translate pull` writes.
 // Three pages, so the in-page editor has texts behind a flow (checkout needs a cart) and a login (account).
+// ?branch=<name> plays a feature's staging site: its files come from `translate pull --branch <name>`,
+// and the in-page editor saves to that branch.
 const params = new URLSearchParams(location.search);
 const lang = params.get("lang") ?? "en";
+const branch = params.get("branch");
 document.documentElement.lang = lang;
+if (branch) {
+  const editor = document.querySelector("script[data-project]");
+  if (editor) editor.dataset.branch = branch;
+}
 
-const messages = await fetch(`/locales/${lang}.json`).then((response) =>
+const folder = branch ? `/locales/branches/${encodeURIComponent(branch)}` : "/locales";
+const messages = await fetch(`${folder}/${lang}.json`).then((response) =>
   response.json(),
 );
 
@@ -18,13 +26,13 @@ function escape(text) {
 }
 
 function link(path) {
-  return `${path}?lang=${lang}`;
+  return `${path}?lang=${lang}${branch ? `&branch=${encodeURIComponent(branch)}` : ""}`;
 }
 
 const languages = ["et", "en", "ru"]
   .map(
     (code) =>
-      `<a href="?lang=${code}" ${code === lang ? 'aria-current="page"' : ""}>${code.toUpperCase()}</a>`,
+      `<a href="${link(location.pathname).replace(`lang=${lang}`, `lang=${code}`)}" ${code === lang ? 'aria-current="page"' : ""}>${code.toUpperCase()}</a>`,
   )
   .join("");
 
