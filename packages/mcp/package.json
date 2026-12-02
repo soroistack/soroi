@@ -1,0 +1,20 @@
+{
+  "name": "@soroi/mcp",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.19.0",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./apps": "./src/apps.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
