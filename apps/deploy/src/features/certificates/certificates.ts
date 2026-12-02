@@ -74,12 +74,12 @@ export const uploadCertificateInput = z.object({
   privateKeyRef: z
     .uuid()
     .describe(
-      "Dokkr UI only. The private key never passes through agents, so agents cannot upload certificates.",
+      "Soroi Deploy UI only. The private key never passes through agents, so agents cannot upload certificates.",
     ),
 });
 
 export const certificateInput = z.object({
-  certificateId: z.uuid().describe("The Dokkr ID of the certificate."),
+  certificateId: z.uuid().describe("The Soroi Deploy ID of the certificate."),
 });
 
 export const privateKeySchema = z

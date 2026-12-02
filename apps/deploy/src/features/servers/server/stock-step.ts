@@ -100,7 +100,7 @@ export function nextStockStep(
       }
       return elapsed(wait, facts) > SHUTDOWN_TIMEOUT_MS
         ? fail(
-            "The server did not shut down within 5 minutes, so Dokkr did not resize it.",
+            "The server did not shut down within 5 minutes, so Soroi Deploy did not resize it.",
             server.status !== "running",
           )
         : STAY;
@@ -142,7 +142,7 @@ export function recoverLaunch(
       return { kind: "done" };
     case "executing":
       return fail(
-        "Dokkr restarted while it launched this server. Check the server list before you queue it again.",
+        "Soroi Deploy restarted while it launched this server. Check the server list before you queue it again.",
       );
     case "failed":
       return fail(plan.error ?? "The launch failed.");

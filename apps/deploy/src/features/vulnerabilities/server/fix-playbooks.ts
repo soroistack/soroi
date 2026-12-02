@@ -24,7 +24,7 @@ function npm(packages: string, fix?: string): FixTab {
         ? `Bump to ${fix} or newer.`
         : "No fixed version yet. Watch the advisory.",
       cmd(`bun update ${packages}`),
-      `Check what the lockfile holds: \`bun pm ls | grep ${packages.split(" ")[0] ?? packages}\`. Commit the lockfile and push: Dokkr deploys the app again.`,
+      `Check what the lockfile holds: \`bun pm ls | grep ${packages.split(" ")[0] ?? packages}\`. Commit the lockfile and push: Soroi Deploy deploys the app again.`,
     ],
   };
 }
@@ -57,7 +57,7 @@ const PLAYBOOKS: Record<string, (p: Patch) => FixTab[]> = {
           ? `Bump laravel/framework to ${p.fix} or newer.`
           : "Bump the affected package to the fixed version.",
         cmd("composer update laravel/framework --with-all-dependencies"),
-        "Check with `composer show laravel/framework`. Commit composer.lock and push: Dokkr deploys the app again.",
+        "Check with `composer show laravel/framework`. Commit composer.lock and push: Soroi Deploy deploys the app again.",
       ],
     },
   ],
@@ -76,7 +76,7 @@ const PLAYBOOKS: Record<string, (p: Patch) => FixTab[]> = {
       tab: "Code",
       steps: [
         `Fixed in ${p.fix ?? "the next security release"}.`,
-        "Bump the Node version in the app: `.nvmrc`, `engines.node` or the Dockerfile base image. Push: Dokkr builds it again.",
+        "Bump the Node version in the app: `.nvmrc`, `engines.node` or the Dockerfile base image. Push: Soroi Deploy builds it again.",
       ],
     },
     {
@@ -127,7 +127,7 @@ const PLAYBOOKS: Record<string, (p: Patch) => FixTab[]> = {
     {
       tab: "SSH",
       steps: [
-        "Dokkr app servers install Docker patch releases of their major version by themselves, with the daily security updates.",
+        "Soroi Deploy app servers install Docker patch releases of their major version by themselves, with the daily security updates.",
         apt("docker-ce docker-ce-cli containerd.io"),
         "Docker from Ubuntu instead of docker.com: upgrade `docker.io containerd runc`.",
         cmd("sudo systemctl restart docker"),
@@ -139,7 +139,7 @@ const PLAYBOOKS: Record<string, (p: Patch) => FixTab[]> = {
     {
       tab: "SSH",
       steps: [
-        `Fixed in ${p.fix ?? "the next release"}. Dokkr app servers install Caddy patch releases by themselves, with the daily security updates.`,
+        `Fixed in ${p.fix ?? "the next release"}. Soroi Deploy app servers install Caddy patch releases by themselves, with the daily security updates.`,
         apt("caddy"),
         cmd("caddy version"),
       ],

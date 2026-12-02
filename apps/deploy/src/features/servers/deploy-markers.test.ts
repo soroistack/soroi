@@ -75,7 +75,7 @@ describe("deployMarkersOf", () => {
 });
 
 describe("dokkrDeployMarkersOf", () => {
-  it("marks each deploy of Dokkr itself with its commit", () => {
+  it("marks each deploy of Soroi Deploy itself with its commit", () => {
     expect(
       dokkrDeployMarkersOf([
         { at: new Date("2026-11-24T10:25:32Z"), commit: "5c2d941" },
@@ -84,7 +84,7 @@ describe("dokkrDeployMarkersOf", () => {
       {
         id: `dokkr-${Date.parse("2026-11-24T10:25:32Z")}`,
         t: Date.parse("2026-11-24T10:25:32Z"),
-        label: "Dokkr 5c2d941",
+        label: "Soroi Deploy 5c2d941",
         tone: "neutral",
       },
     ]);

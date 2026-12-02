@@ -104,7 +104,7 @@ export const pgIdentifierSchema = z
   .refine((name) => !name.startsWith("pg_"), "Names cannot start with pg_.")
   .refine(
     (name) => !RESERVED_ROLE_NAMES.has(name),
-    "This name is reserved by Dokkr.",
+    "This name is reserved by Soroi Deploy.",
   );
 
 export const cidrSchema = z
@@ -115,7 +115,9 @@ export const cidrSchema = z
     if (!parsed.ok) ctx.addIssue({ code: "custom", message: parsed.reason });
   });
 
-const databaseId = z.uuid().describe("The Dokkr ID of the managed database.");
+const databaseId = z
+  .uuid()
+  .describe("The Soroi Deploy ID of the managed database.");
 
 export const createDatabaseInput = z.object({
   name: databaseNameSchema.describe("Name of the managed database, e.g. main."),
@@ -143,7 +145,7 @@ export const createDatabaseInput = z.object({
     .uuid()
     .optional()
     .describe(
-      "Dokkr ID of a private network. Default: the workspace network with a subnet in the location, or a new one.",
+      "Soroi Deploy ID of a private network. Default: the workspace network with a subnet in the location, or a new one.",
     ),
   publicAccess: z
     .boolean()

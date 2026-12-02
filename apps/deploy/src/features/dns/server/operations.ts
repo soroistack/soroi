@@ -67,7 +67,7 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
         summary: `Create DNS zone ${input.name}`,
         effects: [
           `Create DNS zone ${input.name} with a default TTL of ${input.ttl} seconds`,
-          "Then set the nameservers at your domain's registrar to the ones Dokkr shows",
+          "Then set the nameservers at your domain's registrar to the ones Soroi Deploy shows",
         ],
         destructive: false,
         paid: false,
@@ -105,7 +105,7 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
       const zone = await getOwnedZone(ctx.db, ctx.workspace.id, input.zoneId);
       const cloud = await target(ctx.db, zone);
       const action = await callHetzner(
-        "Dokkr could not import the zonefile.",
+        "Soroi Deploy could not import the zonefile.",
         () =>
           cloud.provider.importZonefile(Number(zone.hetznerId), input.zonefile),
       );
@@ -118,7 +118,7 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
   const remove = defineOperation({
     name: "zone.delete",
     description:
-      "Deletes a DNS zone and all its records. The domain stops resolving while the registrar still points to Dokkr's nameservers.",
+      "Deletes a DNS zone and all its records. The domain stops resolving while the registrar still points to Soroi Deploy's nameservers.",
     input: zoneInput,
     plan: async ({ db, workspace }, input) => {
       const zone = await getOwnedZone(db, workspace.id, input.zoneId);
@@ -142,7 +142,10 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
         await finishActions(ctx, cloud, [action]);
       } catch (error) {
         if (!hasHetznerCode(error, "not_found")) {
-          throw explainHetznerError(error, "Dokkr could not delete the zone.");
+          throw explainHetznerError(
+            error,
+            "Soroi Deploy could not delete the zone.",
+          );
         }
       }
       await markGone(ctx.db, zone.id);
@@ -214,20 +217,20 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
       const actions = [];
       if (existing) {
         actions.push(
-          await callHetzner("Dokkr could not change the record.", () =>
+          await callHetzner("Soroi Deploy could not change the record.", () =>
             cloud.provider.setRecords(rrset, records),
           ),
         );
         if (existing.ttl !== input.ttl) {
           actions.push(
-            await callHetzner("Dokkr could not change the TTL.", () =>
+            await callHetzner("Soroi Deploy could not change the TTL.", () =>
               cloud.provider.changeRecordSetTtl(rrset, input.ttl),
             ),
           );
         }
       } else {
         actions.push(
-          await callHetzner("Dokkr could not add the record.", () =>
+          await callHetzner("Soroi Deploy could not add the record.", () =>
             cloud.provider.addRecords(rrset, records, input.ttl ?? undefined),
           ),
         );
@@ -288,7 +291,7 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Dokkr could not delete the record.",
+            "Soroi Deploy could not delete the record.",
           );
         }
       }

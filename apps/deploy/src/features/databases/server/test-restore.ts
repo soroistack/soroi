@@ -351,7 +351,7 @@ export async function startTestRestore(
     await finishTestRestore(db, {
       testRestoreId: row.id,
       checks: null,
-      error: "Dokkr could not create the test-restore worker.",
+      error: "Soroi Deploy could not create the test-restore worker.",
       now,
     });
     throw new Error(`Test restore worker for ${database.id} failed.`, {

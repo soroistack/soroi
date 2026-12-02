@@ -66,14 +66,14 @@ export const zoneNameSchema = z
     if (isReservedDomain(name)) {
       ctx.addIssue({
         code: "custom",
-        message: `Dokkr cannot host ${name}. Pick a domain you own.`,
+        message: `Soroi Deploy cannot host ${name}. Pick a domain you own.`,
       });
       return z.NEVER;
     }
     return name;
   })
   .describe(
-    "The domain, e.g. example.com. Subdomains cannot be zones. The domain's registrar must point at the nameservers Dokkr shows.",
+    "The domain, e.g. example.com. Subdomains cannot be zones. The domain's registrar must point at the nameservers Soroi Deploy shows.",
   );
 
 const ttlSchema = z
@@ -215,7 +215,8 @@ export function normalizeRecordValue(
   }
 }
 
-const id = (what: string) => z.uuid().describe(`The Dokkr ID of the ${what}.`);
+const id = (what: string) =>
+  z.uuid().describe(`The Soroi Deploy ID of the ${what}.`);
 
 export const createZoneInput = z.object({
   name: zoneNameSchema,

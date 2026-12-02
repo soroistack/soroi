@@ -77,7 +77,7 @@ export function requireRegistrar(registrars: Registrars, id: RegistrarId) {
   if (!registrar) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: `${NOT_CONFIGURED} on this Dokkr server.`,
+      message: `${NOT_CONFIGURED} on this Soroi Deploy server.`,
     });
   }
   return registrar;
@@ -88,7 +88,7 @@ export async function requireCharges(deps: DomainDeps) {
   if (!charges) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: "Card payments are not set up on this Dokkr server.",
+      message: "Card payments are not set up on this Soroi Deploy server.",
     });
   }
   return charges;

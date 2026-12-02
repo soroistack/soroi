@@ -142,7 +142,7 @@ describe("domain orders", () => {
       "launchdokkr.dev — renewal, 1 year",
     );
     expect(invoiceLine({ kind: "transfer", domain: "launchdokkr.dev" })).toBe(
-      "launchdokkr.dev — transfer to Dokkr, incl. 1 more year",
+      "launchdokkr.dev — transfer to Soroi Deploy, incl. 1 more year",
     );
   });
 

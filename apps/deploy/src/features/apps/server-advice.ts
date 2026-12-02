@@ -104,7 +104,8 @@ export function adviseServer(input: AdviceInput) {
   if (samples.length < MIN_SAMPLES) {
     advice.push({
       kind: "collecting",
-      message: "Dokkr needs about an hour of data before it gives advice.",
+      message:
+        "Soroi Deploy needs about an hour of data before it gives advice.",
     });
   } else {
     const heaviestCpu = apps[0];

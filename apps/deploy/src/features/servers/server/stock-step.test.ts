@@ -151,7 +151,7 @@ describe("nextStockStep for a queued resize", () => {
       ).toEqual({
         kind: "fail",
         error:
-          "The server did not shut down within 5 minutes, so Dokkr did not resize it.",
+          "The server did not shut down within 5 minutes, so Soroi Deploy did not resize it.",
         powerOn: false,
       });
     });

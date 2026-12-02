@@ -27,7 +27,7 @@ export async function detectStaleAgents(db: DbOrTx, now: Date) {
     .update(ManagedDatabase)
     .set({
       status: "degraded",
-      statusMessage: "The Dokkr agent stopped reporting.",
+      statusMessage: "The Soroi Deploy agent stopped reporting.",
     })
     .where(
       and(
@@ -129,7 +129,7 @@ export async function deleteReplacedDatabases(db: DbOrTx, now: Date) {
     if (result.ok && "execution" in result && result.execution.ok) deleted += 1;
     else
       console.error(
-        `Dokkr could not delete replaced database ${entry.id}`,
+        `Soroi Deploy could not delete replaced database ${entry.id}`,
         result,
       );
   }

@@ -94,7 +94,7 @@ export function createSshKeyOperations(deps: CloudDeps = defaultCloudDeps) {
           throw new TRPCError({
             code: "CONFLICT",
             message:
-              "Dokkr cannot add this key. Each public key can be added once. Generate a new key for this workspace.",
+              "Soroi Deploy cannot add this key. Each public key can be added once. Generate a new key for this workspace.",
           });
         }
         throw error;

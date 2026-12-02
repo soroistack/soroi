@@ -51,7 +51,7 @@ export function createFakeChargeGateway() {
           ? `${invoice.id}_secret`
           : null,
       failureMessage: offSessionAuth
-        ? "Your bank wants to confirm this payment. Make the purchase in Dokkr, where you can confirm it."
+        ? "Your bank wants to confirm this payment. Make the purchase in Soroi Deploy, where you can confirm it."
         : invoice.status === "failed"
           ? "The card was declined."
           : null,
@@ -71,7 +71,7 @@ export function createFakeChargeGateway() {
           ok: false,
           reason: "tax_location",
           message:
-            "Dokkr needs your billing address to add VAT. Add your card again in Billing with its address.",
+            "Soroi Deploy needs your billing address to add VAT. Add your card again in Billing with its address.",
         });
       }
       const known = byKey.get(request.idempotencyKey);

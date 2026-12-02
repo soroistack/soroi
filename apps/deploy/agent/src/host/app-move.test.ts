@@ -143,7 +143,7 @@ describe("app move commands", () => {
     expect(host.moved.map((entry) => entry.request.kind)).toEqual(["volume"]);
   });
 
-  it("fails when Dokkr refuses the file and keeps the secrets out of the error", async () => {
+  it("fails when Soroi Deploy refuses the file and keeps the secrets out of the error", async () => {
     const host = scene({ moveStatus: { send: 507 } });
     const error = await exportAppData(host.ctx, EXPORT).then(
       () => null,
@@ -151,7 +151,7 @@ describe("app move commands", () => {
     );
     expect(error).toBeInstanceOf(Error);
     const text = error instanceof Error ? error.message : "";
-    expect(text).toMatch(/Dokkr answered 507/);
+    expect(text).toMatch(/Soroi Deploy answered 507/);
     expect(text).not.toContain(TOKEN);
     expect(host.removed).toContain("/var/lib/dokkr-agent/builds/b-1");
   });
@@ -197,7 +197,7 @@ describe("app move commands", () => {
   it("stops before touching the database when the file cannot be fetched", async () => {
     const host = scene({ moveStatus: { fetch: 404 } });
     await expect(importAppData(host.ctx, IMPORT)).rejects.toThrow(
-      /Dokkr answered 404/,
+      /Soroi Deploy answered 404/,
     );
     expect(
       host.calls.some((call) => call.input?.includes("DROP DATABASE")),

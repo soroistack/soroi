@@ -26,7 +26,7 @@ export const getStorageBoxTool = defineMcpTool({
     "Shows one Storage Box: access methods, connection host and user, usage, sub-accounts (with IDs for storage_box_delete_subaccount), snapshots and the snapshot schedule. Passwords are never shown.",
   access: "read",
   input: z.object({
-    storageBoxId: z.uuid().describe("The Dokkr ID of the Storage Box."),
+    storageBoxId: z.uuid().describe("The Soroi Deploy ID of the Storage Box."),
   }),
   run: async ({ db, workspace }, input) => {
     const detail = await getStorageBoxDetail(db, {

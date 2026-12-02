@@ -29,7 +29,9 @@ export const getLoadBalancerTool = defineMcpTool({
     "Shows one load balancer: its services (ports, protocol, health check, certificates), its server targets with health per port, its networks, and the servers that can still be added as targets.",
   access: "read",
   input: z.object({
-    loadBalancerId: z.uuid().describe("The Dokkr ID of the load balancer."),
+    loadBalancerId: z
+      .uuid()
+      .describe("The Soroi Deploy ID of the load balancer."),
   }),
   run: async ({ db, workspace }, input) => {
     const detail = await getLoadBalancerDetail(

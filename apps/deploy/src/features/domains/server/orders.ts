@@ -66,7 +66,7 @@ export async function moveOrder(
     .returning();
   if (!row) {
     throw new Error(
-      `Domain order ${order.id} changed while Dokkr moved it to ${to}.`,
+      `Domain order ${order.id} changed while Soroi Deploy moved it to ${to}.`,
     );
   }
   return row;
@@ -153,8 +153,8 @@ export async function refundOrder(
       },
     });
     await alertOperators(deps, {
-      subject: `Dokkr: refund failed for ${order.domain}`,
-      text: `Dokkr could not refund domain order ${order.id} (${order.domain}, ${order.amountCents} cents excl. VAT, invoice ${order.invoiceId}). Create a credit note with a refund for the invoice in Stripe by hand.\n\nReason for the refund: ${input.reason}`,
+      subject: `Soroi Deploy: refund failed for ${order.domain}`,
+      text: `Soroi Deploy could not refund domain order ${order.id} (${order.domain}, ${order.amountCents} cents excl. VAT, invoice ${order.invoiceId}). Create a credit note with a refund for the invoice in Stripe by hand.\n\nReason for the refund: ${input.reason}`,
     });
     return failed;
   }
@@ -182,7 +182,10 @@ export async function releaseUnpaidOrder(
       });
     } catch (error) {
       // The order stays quoted, so settleAbandonedOrders tries again later.
-      console.warn(`Dokkr could not void invoice ${order.invoiceId}`, error);
+      console.warn(
+        `Soroi Deploy could not void invoice ${order.invoiceId}`,
+        error,
+      );
       return order;
     }
     if (invoice.status === "succeeded") {

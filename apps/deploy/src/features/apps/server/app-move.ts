@@ -206,7 +206,7 @@ async function resolveMove(
     if ((agent.hostProtocol ?? 0) < MOVE_HOST_PROTOCOL) {
       const name = agent.id === appServer.id ? target.name : source.name;
       throw refuse(
-        `The Dokkr agent on server "${name}" is too old to move apps. It updates itself after Dokkr's next deploy. Try again then.`,
+        `The Soroi Deploy agent on server "${name}" is too old to move apps. It updates itself after Soroi Deploy's next deploy. Try again then.`,
       );
     }
   }
@@ -228,7 +228,7 @@ async function resolveMove(
   const live = await liveSourceOf(db, app);
   if (app.currentDeploymentId && !live) {
     throw refuse(
-      `Dokkr cannot tell which version of app "${app.name}" runs now. Deploy it once, then move it.`,
+      `Soroi Deploy cannot tell which version of app "${app.name}" runs now. Deploy it once, then move it.`,
     );
   }
 
@@ -311,7 +311,7 @@ function dnsLines(found: NewMove) {
   const target = addressesOf(found.target);
   return found.domains.map((domain) =>
     domain.dnsMode === "dokkr" && domain.managedRecords.length > 0
-      ? `Dokkr points ${domain.domain} at "${found.target.name}"`
+      ? `Soroi Deploy points ${domain.domain} at "${found.target.name}"`
       : `${domain.domain} uses your own DNS: point its A record at ${target.ipv4 ?? "the new server"}${target.ipv6 ? ` and its AAAA record at ${target.ipv6}` : ""}. Until then it does not work`,
   );
 }

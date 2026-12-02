@@ -200,20 +200,22 @@ export async function createDefaultNetwork(
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
       message:
-        "Dokkr found no free private range for a default network. Pick a network.",
+        "Soroi Deploy found no free private range for a default network. Pick a network.",
     });
   }
   const names = new Set(existing.map((network) => network.name));
   const name = names.has("default") ? `default-${zone}` : "default";
-  const network = await callHetzner("Dokkr could not create the network.", () =>
-    cloud.provider.createNetwork({
-      name: cloud.toHetznerName(name),
-      ipRange,
-      labels: cloud.labels,
-      subnets: [
-        { ipRange: firstSubnet(ipRange) ?? undefined, networkZone: zone },
-      ],
-    }),
+  const network = await callHetzner(
+    "Soroi Deploy could not create the network.",
+    () =>
+      cloud.provider.createNetwork({
+        name: cloud.toHetznerName(name),
+        ipRange,
+        labels: cloud.labels,
+        subnets: [
+          { ipRange: firstSubnet(ipRange) ?? undefined, networkZone: zone },
+        ],
+      }),
   );
   return recordResource(ctx.db, {
     workspaceId: ctx.workspace.id,
@@ -277,7 +279,7 @@ export async function provisionDatabaseServer(
   const provider = cloud.provider;
   try {
     const firewall = await callHetzner(
-      "Dokkr could not create the database firewall.",
+      "Soroi Deploy could not create the database firewall.",
       () =>
         provider.createFirewall({
           name: cloud.toHetznerName(`db-${database.name}`),
@@ -296,7 +298,7 @@ export async function provisionDatabaseServer(
     });
 
     const volume = await callHetzner(
-      "Dokkr could not create the data volume.",
+      "Soroi Deploy could not create the data volume.",
       () =>
         provider.createVolume({
           name: cloud.toHetznerName(`db-${database.name}-data`),
@@ -358,7 +360,7 @@ export async function provisionDatabaseServer(
     const egress = await ensureSystemFirewall(db, cloud.projectId, deps);
     // No SSH key: SSH is off on database servers. Hetzner returns a root password, which Dokkr drops.
     const server = await callHetzner(
-      "Dokkr could not create the database server.",
+      "Soroi Deploy could not create the database server.",
       () =>
         provider.createServer({
           name: cloud.toHetznerName(`db-${database.name}`),
@@ -485,7 +487,7 @@ async function recordServerLinks(
     });
   } catch (error) {
     console.error(
-      `Dokkr could not refresh the links of server ${target.server.id}`,
+      `Soroi Deploy could not refresh the links of server ${target.server.id}`,
       error,
     );
   }

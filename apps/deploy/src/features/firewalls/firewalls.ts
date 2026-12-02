@@ -21,7 +21,7 @@ export const MAX_TENANT_FIREWALLS_PER_SERVER = MAX_FIREWALLS_PER_SERVER - 1;
 export const ANY_IPS = ["0.0.0.0/0", "::/0"];
 export const PRIVATE_IPS = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"];
 
-export const EGRESS_GUARD_NOTE = `Dokkr egress guard: outbound mail ports ${BLOCKED_OUTBOUND_TCP_PORTS.join("/")} blocked`;
+export const EGRESS_GUARD_NOTE = `Soroi Deploy egress guard: outbound mail ports ${BLOCKED_OUTBOUND_TCP_PORTS.join("/")} blocked`;
 
 export function protocolHasPorts(protocol: FirewallProtocol) {
   return protocol === "tcp" || protocol === "udp";
@@ -251,7 +251,8 @@ export const RULE_PRESETS: RulePreset[] = [
   },
 ];
 
-const id = (what: string) => z.uuid().describe(`The Dokkr ID of the ${what}.`);
+const id = (what: string) =>
+  z.uuid().describe(`The Soroi Deploy ID of the ${what}.`);
 
 export const createFirewallInput = z.object({
   name: resourceNameSchema,
@@ -269,7 +270,11 @@ export const setFirewallRulesInput = z.object({
 
 export const firewallServersInput = z.object({
   firewallId: id("firewall"),
-  serverIds: z.array(z.uuid()).min(1).max(50).describe("Dokkr IDs of servers."),
+  serverIds: z
+    .array(z.uuid())
+    .min(1)
+    .max(50)
+    .describe("Soroi Deploy IDs of servers."),
 });
 
 export const renameFirewallInput = z.object({

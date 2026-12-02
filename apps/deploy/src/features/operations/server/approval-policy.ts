@@ -46,7 +46,7 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
       if (plan.destructive) {
         return {
           outcome: "await_approval",
-          reason: "Destructive changes need approval in Dokkr.",
+          reason: "Destructive changes need approval in Soroi Deploy.",
         };
       }
       if (plan.sensitive) {
@@ -56,7 +56,8 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
       if (actor.type === "assistant") {
         return {
           outcome: "await_approval",
-          reason: "Paid changes from the assistant need approval in Dokkr.",
+          reason:
+            "Paid changes from the assistant need approval in Soroi Deploy.",
         };
       }
       const remainingCents =

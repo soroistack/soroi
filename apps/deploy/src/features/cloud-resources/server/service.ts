@@ -80,7 +80,7 @@ function typed<K extends CloudResourceKind>(row: ResourceRow) {
   return row as unknown as CloudResourceRow<K>;
 }
 
-export const CAPACITY_MESSAGE = "Dokkr is at capacity, try later.";
+export const CAPACITY_MESSAGE = "Soroi Deploy is at capacity, try later.";
 
 // The Hetzner project of a workspace, ready for interactive calls. Places the workspace on first use.
 export async function getWorkspaceCloud(
@@ -302,7 +302,7 @@ export function withoutManaged<T extends { managedBy: string | null }>(
 // The refusal for tenant operations on a managed row. The owner's name comes from its feature.
 export async function managedRefusal(db: DbOrTx, managedBy: string) {
   const [owner = "", ownerId = ""] = managedBy.split(":");
-  let label = "a Dokkr service";
+  let label = "a Soroi Deploy service";
   if (owner === "database") {
     const { managedDatabaseLabel } =
       await import("~/features/databases/server/service");
@@ -447,7 +447,7 @@ export async function ensureSystemFirewall(
     firewall = found.find((item) => item.name === SYSTEM_EGRESS_FIREWALL_NAME);
     if (!firewall) {
       throw new Error(
-        `Firewall ${SYSTEM_EGRESS_FIREWALL_NAME} exists in project ${projectId} without Dokkr labels.`,
+        `Firewall ${SYSTEM_EGRESS_FIREWALL_NAME} exists in project ${projectId} without Soroi Deploy labels.`,
         { cause: error },
       );
     }

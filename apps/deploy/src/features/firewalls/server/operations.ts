@@ -141,7 +141,7 @@ async function checkApply(
   );
   if (full.length > 0) {
     throw refuse(
-      `${serverList(full)} already ${full.length === 1 ? "has" : "have"} ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Dokkr egress guard. Remove one first.`,
+      `${serverList(full)} already ${full.length === 1 ? "has" : "have"} ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Soroi Deploy egress guard. Remove one first.`,
     );
   }
   return { firewall, servers };
@@ -217,7 +217,7 @@ export function createFirewallOperations(
       const rules = toProviderRules(input.rules);
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const firewall = await callHetzner(
-        "Dokkr could not create the firewall.",
+        "Soroi Deploy could not create the firewall.",
         () =>
           cloud.provider.createFirewall({
             name: cloud.toHetznerName(input.name),
@@ -273,7 +273,7 @@ export function createFirewallOperations(
       const rules = toProviderRules(input.rules);
       const cloud = await target(ctx.db, firewall);
       const actions = await callHetzner(
-        "Dokkr could not change the rules.",
+        "Soroi Deploy could not change the rules.",
         () =>
           cloud.provider.setFirewallRules(Number(firewall.hetznerId), rules),
       );
@@ -299,7 +299,7 @@ export function createFirewallOperations(
         ],
         destructive: false,
         sensitive:
-          "Changing the firewalls of a server needs approval in Dokkr.",
+          "Changing the firewalls of a server needs approval in Soroi Deploy.",
         paid: false,
         cost: FREE,
         subject: subject(firewall),
@@ -313,7 +313,7 @@ export function createFirewallOperations(
       );
       const cloud = await target(ctx.db, firewall);
       const actions = await callHetzner(
-        "Dokkr could not apply the firewall.",
+        "Soroi Deploy could not apply the firewall.",
         () =>
           cloud.provider.applyFirewallToServers(
             Number(firewall.hetznerId),
@@ -331,7 +331,7 @@ export function createFirewallOperations(
   const remove = defineOperation({
     name: "firewall.remove",
     description:
-      "Removes a firewall from servers. Traffic that only this firewall allowed stops. The Dokkr egress guard stays on every server.",
+      "Removes a firewall from servers. Traffic that only this firewall allowed stops. The Soroi Deploy egress guard stays on every server.",
     input: firewallServersInput,
     plan: async ({ db, workspace }, input) => {
       const { firewall, servers } = await checkRemove(db, workspace.id, input);
@@ -356,7 +356,7 @@ export function createFirewallOperations(
       );
       const cloud = await target(ctx.db, firewall);
       const actions = await callHetzner(
-        "Dokkr could not remove the firewall.",
+        "Soroi Deploy could not remove the firewall.",
         () =>
           cloud.provider.removeFirewallFromServers(
             Number(firewall.hetznerId),
@@ -393,7 +393,7 @@ export function createFirewallOperations(
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const provider = await getResourceProvider(db, firewall, deps);
       const updated = await callHetzner(
-        "Dokkr could not rename the firewall.",
+        "Soroi Deploy could not rename the firewall.",
         () =>
           provider.updateFirewall(Number(firewall.hetznerId), {
             name: cloud.toHetznerName(input.name),
@@ -412,7 +412,7 @@ export function createFirewallOperations(
   const deleteFirewall = defineOperation({
     name: "firewall.delete",
     description:
-      "Deletes a firewall. Dokkr first removes it from every server it protects. The Dokkr egress guard stays on every server.",
+      "Deletes a firewall. Soroi Deploy first removes it from every server it protects. The Soroi Deploy egress guard stays on every server.",
     input: deleteFirewallInput,
     plan: async ({ db, workspace }, input) => {
       const firewall = await getFirewall(db, workspace.id, input.firewallId);
@@ -457,7 +457,7 @@ export function createFirewallOperations(
         ];
         if (serverIds.length > 0) {
           const actions = await callHetzner(
-            "Dokkr could not detach the firewall.",
+            "Soroi Deploy could not detach the firewall.",
             () => cloud.provider.removeFirewallFromServers(fresh.id, serverIds),
           );
           await finishActions(ctx, cloud, actions);
@@ -468,7 +468,7 @@ export function createFirewallOperations(
           if (!hasHetznerCode(error, "not_found")) {
             throw explainHetznerError(
               error,
-              "Dokkr could not delete the firewall.",
+              "Soroi Deploy could not delete the firewall.",
             );
           }
         }

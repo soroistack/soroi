@@ -224,7 +224,7 @@ function isInvalidTaxIdError(error: unknown) {
 }
 
 const OFF_SESSION_AUTH_MESSAGE =
-  "Your bank wants to confirm this payment. Make the purchase in Dokkr, where you can confirm it.";
+  "Your bank wants to confirm this payment. Make the purchase in Soroi Deploy, where you can confirm it.";
 
 export function createStripeGateway(stripe: Stripe): StripeGateway {
   return {
@@ -269,7 +269,7 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
             ok: false,
             reason: "tax_location",
             message:
-              "Dokkr needs your billing address to add VAT. Add your card again in Billing with its address.",
+              "Soroi Deploy needs your billing address to add VAT. Add your card again in Billing with its address.",
           };
         }
         throw error;

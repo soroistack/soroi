@@ -70,7 +70,7 @@ export const certificatesRouter = createTRPCRouter({
             "PRECONDITION_FAILED",
             planned.decision.outcome === "reject"
               ? planned.decision.reason
-              : "Dokkr could not upload the certificate now. Try again.",
+              : "Soroi Deploy could not upload the certificate now. Try again.",
           );
         }
         const executed = unwrapRefusal(planned.execution);

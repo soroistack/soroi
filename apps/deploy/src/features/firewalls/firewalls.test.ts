@@ -76,7 +76,7 @@ describe("firewall rules", () => {
     expect(
       rulesResult([{ direction: "out", protocol: "tcp", port, ips: ANY }]),
     ).toEqual([
-      `Outbound TCP port ${blocked} is blocked on Dokkr to prevent spam. Use a mail delivery service on port 587.`,
+      `Outbound TCP port ${blocked} is blocked on Soroi Deploy to prevent spam. Use a mail delivery service on port 587.`,
     ]);
   });
 

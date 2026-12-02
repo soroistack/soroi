@@ -801,7 +801,7 @@ describe.skipIf(!databaseUrl)(
       expect(await moveOf(app.id)).toMatchObject({ status: "rolled_back" });
     });
 
-    it("moves an app without data while it keeps serving, points Dokkr's DNS records at the new server, and retries a cleanup that failed", async () => {
+    it("moves an app without data while it keeps serving, points Soroi Deploy's DNS records at the new server, and retries a cleanup that failed", async () => {
       const { db, cloud } = t.get();
       const source = await appServerMember();
       const target = await addAppServer(source.member, "apps-3");
@@ -826,7 +826,7 @@ describe.skipIf(!databaseUrl)(
       const effects = planned.effects.join("\n");
       expect(effects).toMatch(/keeps running on .* until .* serves it/);
       expect(effects).toContain(
-        `Dokkr points ${domain} at "${target.server.name}"`,
+        `Soroi Deploy points ${domain} at "${target.server.name}"`,
       );
       expect(effects).not.toMatch(/Stop the app/);
 

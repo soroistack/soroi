@@ -85,7 +85,7 @@ export async function invoiceWorkspaceMonth(
   const invoice = await gateway.createInvoice({
     customerId: input.customerId,
     currency: BILLING_CURRENCY,
-    description: `Dokkr usage in ${monthName.format(monthStartOfKey(input.month))}. Prices exclude VAT.`,
+    description: `Soroi Deploy usage in ${monthName.format(monthStartOfKey(input.month))}. Prices exclude VAT.`,
     lines: period.lines.map((line) => ({
       description: line.label,
       amountCents: line.cents,

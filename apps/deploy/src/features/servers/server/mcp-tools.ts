@@ -11,7 +11,7 @@ import { METRIC_WINDOW_KEYS } from "~/features/servers/servers";
 
 const serverId = z
   .uuid()
-  .describe("The Dokkr ID of the server, from list_servers.");
+  .describe("The Soroi Deploy ID of the server, from list_servers.");
 
 // The agent on app servers measures the root disk. Other servers report none.
 async function diskOf(
@@ -42,7 +42,7 @@ export const listServersTool = defineMcpTool({
   name: "list_servers",
   title: "List servers",
   description:
-    "Lists the workspace's cloud servers with their Dokkr ID, status, type, location, public IPs, monthly price in euro cents (excluding VAT) and, for app servers, root disk usage (disk: used, total and free bytes, percent full; null when not measured).",
+    "Lists the workspace's cloud servers with their Soroi Deploy ID, status, type, location, public IPs, monthly price in euro cents (excluding VAT) and, for app servers, root disk usage (disk: used, total and free bytes, percent full; null when not measured).",
   access: "read",
   input: z.object({}),
   run: async ({ db, workspace }) => {

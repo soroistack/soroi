@@ -239,7 +239,7 @@ export async function readZoneRecordSets(db: DbOrTx, resourceId: string) {
 export function zoneTaken(name: string) {
   return new TRPCError({
     code: "CONFLICT",
-    message: `Dokkr cannot host ${name}: it or a domain around it is already a zone in Dokkr.`,
+    message: `Soroi Deploy cannot host ${name}: it or a domain around it is already a zone in Soroi Deploy.`,
   });
 }
 
@@ -268,7 +268,7 @@ export async function createHostedZone(
     });
   } catch (error) {
     if (hasHetznerCode(error, "uniqueness_error")) throw zoneTaken(input.name);
-    throw explainHetznerError(error, "Dokkr could not create the zone.");
+    throw explainHetznerError(error, "Soroi Deploy could not create the zone.");
   }
   // Zones keep their real name. A prefix would change the domain.
   const row = await recordResource(db, {

@@ -169,7 +169,7 @@ export function createStorageBoxOperations(
   const create = defineOperation({
     name: "storage_box.create",
     description:
-      "Creates a Storage Box: network storage reachable over SSH/SFTP, rsync, Samba or WebDAV. Dokkr generates the password and shows it once to the person in Dokkr. Paid monthly.",
+      "Creates a Storage Box: network storage reachable over SSH/SFTP, rsync, Samba or WebDAV. Soroi Deploy generates the password and shows it once to the person in Soroi Deploy. Paid monthly.",
     input: createStorageBoxInput,
     plan: async ({ db, workspace }, input) => {
       await assertNewName(db, workspace.id, input.name);
@@ -180,7 +180,7 @@ export function createStorageBoxOperations(
         effects: [
           `Create ${input.type.toUpperCase()} Storage Box "${input.name}" with ${formatBytes(type.sizeBytes)} in ${cityOf(input.location)}`,
           `Allow ${accessLine(input.access)}`,
-          "Dokkr generates a password and shows it to you once",
+          "Soroi Deploy generates a password and shows it to you once",
           "It is billed every month until you delete it",
         ],
         destructive: false,
@@ -197,7 +197,7 @@ export function createStorageBoxOperations(
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const password = generateStorageBoxPassword();
       const created = await callHetzner(
-        "Dokkr could not create the Storage Box.",
+        "Soroi Deploy could not create the Storage Box.",
         () =>
           cloud.storageBox.createStorageBox({
             name: cloud.toHetznerName(input.name),
@@ -270,7 +270,7 @@ export function createStorageBoxOperations(
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Dokkr could not delete the Storage Box.",
+            "Soroi Deploy could not delete the Storage Box.",
           );
         }
       }
@@ -339,7 +339,7 @@ export function createStorageBoxOperations(
         deps.storageBoxTypes,
       );
       const provider = await storageBoxProviderFor(db, row, deps);
-      await callHetzner("Dokkr could not change the type.", () =>
+      await callHetzner("Soroi Deploy could not change the type.", () =>
         provider.changeStorageBoxType(Number(row.hetznerId), input.type),
       );
       await changeStorageBoxUsage(db, {
@@ -355,7 +355,7 @@ export function createStorageBoxOperations(
   const resetPassword = defineOperation({
     name: "storage_box.reset_password",
     description:
-      "Sets a new generated password for a Storage Box's main account. The old password stops working. The person sees the new one once in Dokkr.",
+      "Sets a new generated password for a Storage Box's main account. The old password stops working. The person sees the new one once in Soroi Deploy.",
     input: storageBoxInput,
     plan: async ({ db, workspace }, input) => {
       const row = await getOwnedStorageBox(
@@ -368,7 +368,7 @@ export function createStorageBoxOperations(
         effects: [
           `Set a new password for ${row.data.username ?? "the main account"} of Storage Box "${row.name}"`,
           "The old password stops working. Update every client that uses it",
-          "Dokkr shows the new password to you once",
+          "Soroi Deploy shows the new password to you once",
         ],
         destructive: true,
         paid: false,
@@ -385,7 +385,7 @@ export function createStorageBoxOperations(
       );
       const password = generateStorageBoxPassword();
       const action = await callHetzner(
-        "Dokkr could not reset the password.",
+        "Soroi Deploy could not reset the password.",
         () => provider.resetStorageBoxPassword(Number(row.hetznerId), password),
       );
       await finish(provider, [action]);
@@ -439,7 +439,7 @@ export function createStorageBoxOperations(
         input.storageBoxId,
       );
       const action = await callHetzner(
-        "Dokkr could not change the access settings.",
+        "Soroi Deploy could not change the access settings.",
         () =>
           provider.updateStorageBoxAccess(Number(row.hetznerId), input.access),
       );
@@ -452,7 +452,7 @@ export function createStorageBoxOperations(
   const createSubaccount = defineOperation({
     name: "storage_box.create_subaccount",
     description:
-      "Creates a sub-account of a Storage Box that sees only one home folder, e.g. one per server. Dokkr generates its password and shows it once in Dokkr. Free.",
+      "Creates a sub-account of a Storage Box that sees only one home folder, e.g. one per server. Soroi Deploy generates its password and shows it once in Soroi Deploy. Free.",
     input: createSubaccountInput,
     plan: async ({ db, workspace }, input) => {
       const row = await getOwnedStorageBox(
@@ -465,7 +465,7 @@ export function createStorageBoxOperations(
         effects: [
           `Create a ${input.access.readonly ? "read-only " : ""}sub-account of "${row.name}" with home folder /${input.homeDirectory}`,
           `Allow ${accessLine(input.access)}`,
-          "Dokkr generates a password and shows it to you once",
+          "Soroi Deploy generates a password and shows it to you once",
         ],
         destructive: false,
         paid: false,
@@ -482,7 +482,7 @@ export function createStorageBoxOperations(
       );
       const password = generateStorageBoxPassword();
       const created = await callHetzner(
-        "Dokkr could not create the sub-account.",
+        "Soroi Deploy could not create the sub-account.",
         () =>
           provider.createSubaccount(Number(row.hetznerId), {
             homeDirectory: input.homeDirectory,
@@ -563,7 +563,7 @@ export function createStorageBoxOperations(
       );
       await findSubaccount(row, db, input.subaccountId);
       const action = await callHetzner(
-        "Dokkr could not delete the sub-account.",
+        "Soroi Deploy could not delete the sub-account.",
         () =>
           provider.deleteSubaccount(Number(row.hetznerId), input.subaccountId),
       );
@@ -603,7 +603,7 @@ export function createStorageBoxOperations(
         input.storageBoxId,
       );
       const created = await callHetzner(
-        "Dokkr could not take the snapshot.",
+        "Soroi Deploy could not take the snapshot.",
         () =>
           provider.createSnapshot(Number(row.hetznerId), {
             description: input.description,
@@ -653,7 +653,7 @@ export function createStorageBoxOperations(
         input.storageBoxId,
       );
       const action = await callHetzner(
-        "Dokkr could not delete the snapshot.",
+        "Soroi Deploy could not delete the snapshot.",
         () => provider.deleteSnapshot(Number(row.hetznerId), input.snapshotId),
       );
       await finish(provider, [action]);
@@ -699,7 +699,7 @@ export function createStorageBoxOperations(
         input.storageBoxId,
       );
       const action = await callHetzner(
-        "Dokkr could not schedule snapshots.",
+        "Soroi Deploy could not schedule snapshots.",
         () =>
           provider.enableSnapshotPlan(Number(row.hetznerId), {
             maxSnapshots: input.maxSnapshots,
@@ -746,7 +746,7 @@ export function createStorageBoxOperations(
         input.storageBoxId,
       );
       const action = await callHetzner(
-        "Dokkr could not stop the schedule.",
+        "Soroi Deploy could not stop the schedule.",
         () => provider.disableSnapshotPlan(Number(row.hetznerId)),
       );
       await finish(provider, [action]);

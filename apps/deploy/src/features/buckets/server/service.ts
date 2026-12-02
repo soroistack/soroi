@@ -33,12 +33,12 @@ export interface BucketDeps {
 export type BucketRow = typeof Bucket.$inferSelect;
 
 export const BUCKETS_OFF_MESSAGE =
-  "App storage is not set up on this Dokkr. The operator sets APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY.";
+  "App storage is not set up on this Soroi Deploy. The operator sets APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY.";
 
 export function bucketsNotAvailable() {
   return new TRPCError({
     code: "NOT_FOUND",
-    message: "Buckets are not available on this Dokkr.",
+    message: "Buckets are not available on this Soroi Deploy.",
   });
 }
 
@@ -186,7 +186,7 @@ export async function listWorkspaceBuckets(
       console.warn("Listing app buckets failed.", error);
       present = null;
       storageError =
-        "Dokkr could not reach Object Storage. The list shows what Dokkr knows.";
+        "Soroi Deploy could not reach Object Storage. The list shows what Soroi Deploy knows.";
     }
   }
   return {

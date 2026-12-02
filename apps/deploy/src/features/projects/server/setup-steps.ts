@@ -138,7 +138,7 @@ export function buildSetupSteps(
                   `Launch a Postgres database server in ${locationLabel(location)} with a small preset`,
                   `Join private network "${network.name}" from step 1. Only servers in that network can connect, over TLS.`,
                   "Copy the database every night, encrypted, to the locked backup bucket, kept 30 days",
-                  "Dokkr shows the admin password once, on the database page",
+                  "Soroi Deploy shows the admin password once, on the database page",
                 ],
               }
             : undefined,
@@ -212,7 +212,7 @@ export function buildSetupSteps(
             effects: [
               `Start Postgres on server "${name}", shared by its apps. Free`,
               `Create a database and a role for app "${name}" that owns only it`,
-              "Set DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD for the app. Dokkr shows the password once on the app page",
+              "Set DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD for the app. Soroi Deploy shows the password once on the app page",
               "Copy the database every night, encrypted, to the locked backup bucket, kept 30 days. Only apps on this server can connect",
             ],
           },

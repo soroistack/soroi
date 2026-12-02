@@ -72,7 +72,7 @@ async function resolvePostgres(ctx: OperationContext, instanceId: string) {
     .map((app) => app.name);
   if (!server.host) {
     throw refuse(
-      `The Dokkr agent on ${server.name} updates itself first. Try again in a few minutes.`,
+      `The Soroi Deploy agent on ${server.name} updates itself first. Try again in a few minutes.`,
     );
   }
   const version = parseVersion(pg.serverVersion ?? "");
@@ -81,7 +81,9 @@ async function resolvePostgres(ctx: OperationContext, instanceId: string) {
         ?.latest
     : null;
   if (!version || !latest) {
-    throw refuse(`Dokkr does not know the newest Postgres ${pg.version} yet.`);
+    throw refuse(
+      `Soroi Deploy does not know the newest Postgres ${pg.version} yet.`,
+    );
   }
   if (compareVersions(version, latest) >= 0) {
     throw refuse(

@@ -336,7 +336,7 @@ export async function cancelStockWait(
     reason:
       existing.status === "cancelled"
         ? "It is already cancelled."
-        : "Dokkr has already started it, so it can no longer be cancelled.",
+        : "Soroi Deploy has already started it, so it can no longer be cancelled.",
   };
 }
 
@@ -347,7 +347,7 @@ type RunResult =
 function messageOf(error: unknown) {
   if (error instanceof TRPCError) return error.message;
   console.error("Stock queue plan failed", error);
-  return "Dokkr could not plan this change.";
+  return "Soroi Deploy could not plan this change.";
 }
 
 // Plan, approve and execute as the person who queued the wait. They approved it when they queued it.
@@ -653,7 +653,7 @@ async function applyStep(
       }
       await finish("failed", {
         planId: result.planId,
-        error: `Resized to ${row.serverType.toUpperCase()}, but Dokkr could not start the server: ${result.message}`,
+        error: `Resized to ${row.serverType.toUpperCase()}, but Soroi Deploy could not start the server: ${result.message}`,
       });
       return;
     }

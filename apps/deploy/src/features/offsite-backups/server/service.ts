@@ -452,7 +452,7 @@ export async function queueNightlyDataCopies(
           ...row,
           status: "skipped" as const,
           error:
-            "The server's agent is too old for folder copies. It updates itself after the next Dokkr release.",
+            "The server's agent is too old for folder copies. It updates itself after the next Soroi Deploy release.",
           finishedAt: input.now,
         })),
       );

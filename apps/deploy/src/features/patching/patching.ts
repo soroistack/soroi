@@ -128,8 +128,8 @@ export function planRuntimePatch(
       kind: "app",
       target,
       reason: runtime.requested
-        ? `Asks for ${label} ${runtime.requested}${where}. Set it to ${line.name} so Dokkr patches it by itself.`
-        : `Set the ${label} version to ${line.name} so Dokkr patches it by itself.`,
+        ? `Asks for ${label} ${runtime.requested}${where}. Set it to ${line.name} so Soroi Deploy patches it by itself.`
+        : `Set the ${label} version to ${line.name} so Soroi Deploy patches it by itself.`,
     };
   }
   if (buildKind === "dockerfile") {
@@ -142,7 +142,7 @@ export function planRuntimePatch(
   return {
     kind: "app",
     target,
-    reason: `Dokkr runs your pushed image as it is. Build it again in CI with ${label} ${target} or newer.`,
+    reason: `Soroi Deploy runs your pushed image as it is. Build it again in CI with ${label} ${target} or newer.`,
   };
 }
 
@@ -382,7 +382,7 @@ function appRows(
       rows.push({
         state: "patching",
         subject,
-        text: `Dokkr is building ${app.name} again with the newest ${label} patch`,
+        text: `Soroi Deploy is building ${app.name} again with the newest ${label} patch`,
       });
       continue;
     }
@@ -397,7 +397,7 @@ function appRows(
       rows.push({
         state: "patching",
         subject,
-        text: `Runs ${label} ${runtime.version}. Dokkr builds it again with ${line.target} within the hour, with no downtime`,
+        text: `Runs ${label} ${runtime.version}. Soroi Deploy builds it again with ${line.target} within the hour, with no downtime`,
       });
       continue;
     }
@@ -670,7 +670,7 @@ function hostUpstreamRows(
           state: "waiting",
           subject,
           text: fixes.length
-            ? `Runs ${spec.label} ${version}. The fix is only in another major version. Dokkr keeps this one, and its fix installs by itself when it ships`
+            ? `Runs ${spec.label} ${version}. The fix is only in another major version. Soroi Deploy keeps this one, and its fix installs by itself when it ships`
             : `Runs ${spec.label} ${version}. No fixed release yet`,
         },
       ];
@@ -722,8 +722,8 @@ function modeOf(rows: FixRow[]): CardFix["mode"] {
 
 const SUMMARIES: Record<CardFix["mode"], string> = {
   ready: "Patch ready. Confirm it below.",
-  app: "Fix in your app. Dokkr does not change your app's code.",
-  automatic: "Dokkr patches this by itself.",
+  app: "Fix in your app. Soroi Deploy does not change your app's code.",
+  automatic: "Soroi Deploy patches this by itself.",
   none: "Nothing on your servers runs it.",
 };
 
@@ -733,14 +733,14 @@ export function cardFix(card: FixCard, inventory: PatchInventory): CardFix {
     return {
       mode: "app",
       summary:
-        "Fix in your app. It is a library in your app's code, and Dokkr does not read your code. Check each app's dependencies.",
+        "Fix in your app. It is a library in your app's code, and Soroi Deploy does not read your code. Check each app's dependencies.",
       rows: [],
     };
   }
   if (card.watch === "Arch") {
     return {
       mode: "none",
-      summary: "Dokkr servers run Ubuntu, not Arch.",
+      summary: "Soroi Deploy servers run Ubuntu, not Arch.",
       rows: [],
     };
   }

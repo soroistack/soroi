@@ -140,7 +140,10 @@ export async function receiveMoveFile(
     return { status: 411, body: { error: "length_required" } };
   }
   if (length > (await store.freeBytes()) - store.reserveBytes) {
-    return { status: 507, body: { error: "Dokkr has no room for this file." } };
+    return {
+      status: 507,
+      body: { error: "Soroi Deploy has no room for this file." },
+    };
   }
   await mkdir(store.dir, { recursive: true, mode: 0o700 });
   const path = moveFileOnDisk(store, allowed.move.id, allowed.kind);

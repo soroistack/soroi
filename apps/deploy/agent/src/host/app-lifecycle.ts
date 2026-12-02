@@ -50,7 +50,7 @@ export async function applyRoutes(runtime: HostRuntime, routes: Route[]) {
 export async function restartApp(runtime: HostRuntime, slug: string) {
   const { ctx } = runtime;
   const live = liveContainer(await readHostState(ctx), slug);
-  runtime.logs?.expectStop(live.container, "Restarted from Dokkr.");
+  runtime.logs?.expectStop(live.container, "Restarted from Soroi Deploy.");
   await runChecked(
     ctx.run,
     "docker",
@@ -84,7 +84,7 @@ export async function stopApp(runtime: HostRuntime, slug: string) {
     };
   });
   // A stopped container stays down: the restart policy is unless-stopped.
-  runtime.logs?.expectStop(live.container, "Stopped from Dokkr.");
+  runtime.logs?.expectStop(live.container, "Stopped from Soroi Deploy.");
   await runChecked(
     ctx.run,
     "docker",

@@ -87,7 +87,7 @@ export function createCertificateOperations(
         summary: `Request certificate "${input.name}"`,
         effects: [
           `Request a Let's Encrypt certificate for ${input.domainNames.join(", ")}`,
-          "Dokkr adds the DNS challenge records to your zones. Issuance fails while a zone is not delegated",
+          "Soroi Deploy adds the DNS challenge records to your zones. Issuance fails while a zone is not delegated",
           "It renews automatically before it expires",
         ],
         destructive: false,
@@ -102,7 +102,7 @@ export function createCertificateOperations(
       await assertDomainsInZones(db, workspace.id, input.domainNames);
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const created = await callHetzner(
-        "Dokkr could not request the certificate.",
+        "Soroi Deploy could not request the certificate.",
         () =>
           cloud.provider.createCertificate({
             type: "managed",
@@ -131,7 +131,7 @@ export function createCertificateOperations(
   const upload = defineOperation({
     name: "certificate.upload",
     description:
-      "Uploads a certificate with its private key from the Dokkr UI. Agents cannot use it: the private key never passes through agents and Dokkr never stores it.",
+      "Uploads a certificate with its private key from the Soroi Deploy UI. Agents cannot use it: the private key never passes through agents and Soroi Deploy never stores it.",
     input: uploadCertificateInput,
     plan: async ({ db, workspace }, input) => {
       await assertNewName(db, workspace.id, input.name);
@@ -140,8 +140,8 @@ export function createCertificateOperations(
         summary: `Upload certificate "${input.name}"`,
         effects: [
           `Upload a certificate for ${parsed.domains.join(", ") || "no domain names"}, valid until ${parsed.notValidAfter.toISOString().slice(0, 10)}`,
-          "The private key goes to the cloud only. Dokkr does not keep it",
-          "Upload a new certificate before this one expires. Dokkr does not renew uploaded certificates",
+          "The private key goes to the cloud only. Soroi Deploy does not keep it",
+          "Upload a new certificate before this one expires. Soroi Deploy does not renew uploaded certificates",
         ],
         destructive: false,
         paid: false,
@@ -153,7 +153,7 @@ export function createCertificateOperations(
       const privateKey = takePrivateKey(input.privateKeyRef);
       if (!privateKey) {
         throw refuse(
-          "The private key is gone. Upload the certificate again in Dokkr.",
+          "The private key is gone. Upload the certificate again in Soroi Deploy.",
         );
       }
       await assertNewName(db, workspace.id, input.name);
@@ -166,7 +166,7 @@ export function createCertificateOperations(
       }
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const created = await callHetzner(
-        "Dokkr could not upload the certificate.",
+        "Soroi Deploy could not upload the certificate.",
         () =>
           cloud.provider.createCertificate({
             type: "uploaded",
@@ -235,7 +235,7 @@ export function createCertificateOperations(
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Dokkr could not delete the certificate.",
+            "Soroi Deploy could not delete the certificate.",
           );
         }
       }

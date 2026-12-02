@@ -984,7 +984,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       ).rejects.toThrow(/not a restored database/);
     });
 
-    it("schedules a test restore on a Dokkr-owned worker and records its result", async () => {
+    it("schedules a test restore on a Soroi Deploy-owned worker and records its result", async () => {
       const {
         db,
         testRestore,
@@ -1211,7 +1211,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       await jobs.detectStaleAgents(db, new Date());
       expect(await databaseRow(databaseId)).toMatchObject({
         status: "degraded",
-        statusMessage: "The Dokkr agent stopped reporting.",
+        statusMessage: "The Soroi Deploy agent stopped reporting.",
       });
       await db
         .update(schema.ManagedDatabase)

@@ -28,7 +28,7 @@ export function parseEnvPaste(text: string) {
     // Dokkr sets PORT to the app's port. A pasted PORT would make the app listen where nothing routes.
     if (key === "PORT") {
       problems.push(
-        `Line ${index + 1}: PORT is skipped. Dokkr sets it to the app's port.`,
+        `Line ${index + 1}: PORT is skipped. Soroi Deploy sets it to the app's port.`,
       );
       return;
     }

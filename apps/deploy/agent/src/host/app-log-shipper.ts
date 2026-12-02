@@ -310,7 +310,7 @@ export function createAppLogShipper(deps: LogShipperDeps) {
               {
                 at: entry.lines[0]?.at ?? nowTimestamp(deps.now()),
                 stream: "dokkr",
-                text: `${entry.dropped} lines were skipped: the app printed faster than Dokkr keeps logs.`,
+                text: `${entry.dropped} lines were skipped: the app printed faster than Soroi Deploy keeps logs.`,
                 level: "warn",
               },
             ]

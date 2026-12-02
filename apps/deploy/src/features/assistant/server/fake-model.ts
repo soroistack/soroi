@@ -152,7 +152,7 @@ function demoStep(request: ModelRequest): FakeReply {
       };
     }
     return {
-      text: `Here is what Dokkr reports: **${summary}**\n\nThis is the demo model, so the answer stays short. Expand the tool chip above to see the data.`,
+      text: `Here is what Soroi Deploy reports: **${summary}**\n\nThis is the demo model, so the answer stays short. Expand the tool chip above to see the data.`,
     };
   }
   const texts = blocks.flatMap((block) =>
@@ -164,7 +164,7 @@ function demoStep(request: ModelRequest): FakeReply {
   if (update) {
     const lines = update.split("\n").slice(1, -1);
     return {
-      text: `Dokkr reports:\n\n${lines.map((line) => `- ${line}`).join("\n")}`,
+      text: `Soroi Deploy reports:\n\n${lines.map((line) => `- ${line}`).join("\n")}`,
     };
   }
   if (question.includes("launch") || question.includes("create")) {

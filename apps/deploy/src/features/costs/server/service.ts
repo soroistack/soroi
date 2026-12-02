@@ -86,7 +86,7 @@ async function dokkrServerCost(db: DbOrTx, userId: string, deps: CostDeps) {
     { serverType, location },
     deps.pricing,
   ).catch((error: unknown) => {
-    console.error("No price for Dokkr's own server", error);
+    console.error("No price for Soroi Deploy's own server", error);
     return null;
   });
   return { serverType, location, monthlyCents };

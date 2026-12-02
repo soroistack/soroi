@@ -24,19 +24,19 @@ const alert: StoredAlert = {
 };
 
 describe("aiPromptFor", () => {
-  it("names only tools that Dokkr's MCP server has", () => {
+  it("names only tools that Soroi Deploy's MCP server has", () => {
     const names = new Set(registeredTools.map((t) => t.name));
     for (const tool of PROMPT_TOOLS) expect(names, tool).toContain(tool);
   });
 
-  it("carries the CVEs, the fix and the Dokkr tools, and says Dokkr cannot run server commands", () => {
+  it("carries the CVEs, the fix and the Soroi Deploy tools, and says Soroi Deploy cannot run server commands", () => {
     const [patch] = groupAlerts([alert]);
     if (!patch) throw new Error("no patch");
     const prompt = aiPromptFor(patch, fixTabsFor(patch));
     expect(prompt).toContain("CVE-2026-109619");
     expect(prompt).toContain("Fixed in: 8.5.13");
     expect(prompt).toContain("`list_apps`");
-    expect(prompt).toContain("Dokkr cannot run commands on a server");
+    expect(prompt).toContain("Soroi Deploy cannot run commands on a server");
   });
 });
 

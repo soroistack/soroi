@@ -1047,7 +1047,9 @@ describe.skipIf(!databaseUrl)(
       expect(planned.destructive).toBe(true);
       const effects = planned.effects.join("\n");
       expect(effects).toMatch(/delete its data directory/);
-      expect(effects).toMatch(/backups stay 14 days, then Dokkr deletes them/);
+      expect(effects).toMatch(
+        /backups stay 14 days, then Soroi Deploy deletes them/,
+      );
       await run(member, "postgres.remove_instance", { instanceId });
       const { AppPostgres } = mods().schema;
       const [removing] = await db
@@ -1390,7 +1392,7 @@ describe.skipIf(!databaseUrl)(
       ]);
     });
 
-    it("moves a Postgres without backups to Dokkr's backup storage: new account, new repository, fresh full backup", async () => {
+    it("moves a Postgres without backups to Soroi Deploy's backup storage: new account, new repository, fresh full backup", async () => {
       const { db, drizzle } = t.get();
       const { AppPostgres } = mods().schema;
       const { member, server, profile, agentToken } = await appServerMember();

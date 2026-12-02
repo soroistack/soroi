@@ -10,7 +10,8 @@ export function ipTypeLabel(type: IpType) {
   return type === "ipv4" ? "IPv4" : "IPv6";
 }
 
-const id = (what: string) => z.uuid().describe(`The Dokkr ID of the ${what}.`);
+const id = (what: string) =>
+  z.uuid().describe(`The Soroi Deploy ID of the ${what}.`);
 
 const ipType = z
   .enum(IP_TYPES)

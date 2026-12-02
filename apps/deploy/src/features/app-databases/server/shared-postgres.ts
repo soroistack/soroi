@@ -224,7 +224,7 @@ export async function planSharedDatabase(
     await import("~/features/offsite-backups/server/service");
   if (!(await offsiteConfigFromEnv())) {
     throw refuse(
-      "Dokkr has no locked backup bucket yet, so it adds no database. Set the OFFSITE_* values in Dokkr's .env first (docs/mvp.md, section 1.9).",
+      "Soroi Deploy has no locked backup bucket yet, so it adds no database. Set the OFFSITE_* values in Soroi Deploy's .env first (docs/mvp.md, section 1.9).",
     );
   }
   const effects = [
@@ -240,7 +240,7 @@ export async function planSharedDatabase(
           `Start Postgres ${SHARED_POSTGRES_VERSION} on server "${server.name}", shared by its apps, with at most ${formatMb(headroom.postgresMb)} of memory (${formatMb(Math.max(0, headroom.freeMb))} stays free)`,
         ]),
     `Create database "${name}" and role "${name}". The role owns only this database and cannot open the others`,
-    `Set ${DATABASE_ENV_KEYS.join(", ")} for app "${target.appName}". Dokkr stores the password encrypted and shows it once on the app page`,
+    `Set ${DATABASE_ENV_KEYS.join(", ")} for app "${target.appName}". Soroi Deploy stores the password encrypted and shows it once on the app page`,
     ...(replaced.length > 0
       ? [`Replace the app's current ${replaced.join(", ")}`]
       : []),

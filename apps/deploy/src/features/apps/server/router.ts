@@ -284,7 +284,7 @@ export const appsRouter = createTRPCRouter({
             "PRECONDITION_FAILED",
             planned.decision.outcome === "reject"
               ? planned.decision.reason
-              : "Dokkr could not save the variables now. Try again.",
+              : "Soroi Deploy could not save the variables now. Try again.",
           );
         }
         const executed = unwrapRefusal(planned.execution);

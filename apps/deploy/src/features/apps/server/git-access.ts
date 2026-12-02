@@ -15,7 +15,7 @@ export const COMMIT_STATUS_CONTEXT = "dokkr/deploy";
 function notConfigured(provider: GitProvider) {
   return new TRPCError({
     code: "PRECONDITION_FAILED",
-    message: `${provider === "github" ? "GitHub" : "GitLab"} is not configured in this Dokkr.`,
+    message: `${provider === "github" ? "GitHub" : "GitLab"} is not set up on this Soroi Deploy server.`,
   });
 }
 
@@ -24,8 +24,8 @@ function connectionLost(provider: GitProvider, cause?: unknown) {
     code: "PRECONDITION_FAILED",
     message:
       provider === "github"
-        ? "Dokkr cannot reach the repository. Check that the Dokkr GitHub App is still installed with access to it."
-        : "Dokkr cannot reach GitLab with this connection. Connect GitLab again.",
+        ? "Soroi Deploy cannot reach the repository. Check that its GitHub App is still installed with access to it."
+        : "Soroi Deploy cannot reach GitLab with this connection. Connect GitLab again.",
     cause,
   });
 }
@@ -174,7 +174,7 @@ export async function resolveRepo(
     if (error instanceof TRPCError) throw error;
     throw new TRPCError({
       code: "NOT_FOUND",
-      message: `Dokkr cannot see the repository "${fullName}" through this connection.`,
+      message: `Soroi Deploy cannot see the repository "${fullName}" through this connection.`,
       cause: error,
     });
   }
@@ -259,7 +259,7 @@ export async function getCommit(
     if (error instanceof TRPCError) throw error;
     throw new TRPCError({
       code: "NOT_FOUND",
-      message: `Dokkr cannot find ${ref} in ${repoFullName}.`,
+      message: `Soroi Deploy cannot find ${ref} in ${repoFullName}.`,
       cause: error,
     });
   }
@@ -359,7 +359,7 @@ export async function reportCommitStatus(
     });
   } catch (error) {
     console.error(
-      `Dokkr could not post the commit status of deployment ${deployment.id}.`,
+      `Soroi Deploy could not post the commit status of deployment ${deployment.id}.`,
       error instanceof Error ? error.message : "unknown error",
     );
   }

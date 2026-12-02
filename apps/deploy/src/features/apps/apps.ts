@@ -172,7 +172,7 @@ const runtimeFields = {
     .min(1)
     .max(65_535)
     .describe(
-      "The port the app listens on inside its container. Dokkr sets PORT to it.",
+      "The port the app listens on inside its container. Soroi Deploy sets PORT to it.",
     ),
   healthCheckPath: z
     .string()
@@ -310,7 +310,9 @@ const deployOnPushSchema = z
 export const createAppInput = z.object({
   serverId: z
     .uuid()
-    .describe("Dokkr ID of an app server. Apps run only on app servers."),
+    .describe(
+      "Soroi Deploy ID of an app server. Apps run only on app servers.",
+    ),
   name: appNameSchema.describe(
     'App name, e.g. "shop". Unique in the workspace.',
   ),
@@ -366,7 +368,7 @@ export const changeSourceInput = z.object({
           ),
       })
       .describe(
-        "Run images that the user's CI builds and sends to the deploy hook. Dokkr stops building on the server.",
+        "Run images that the user's CI builds and sends to the deploy hook. Soroi Deploy stops building on the server.",
       ),
     z
       .object({
@@ -433,7 +435,7 @@ export const addDomainInput = z.object({
     .enum(DOMAIN_DNS_MODES)
     .default("external")
     .describe(
-      "dokkr: Dokkr hosts the DNS zone (made if missing) and points the domain at the server. external: the user points the domain at the server's IP at their own DNS host.",
+      "dokkr: Soroi Deploy hosts the DNS zone (made if missing) and points the domain at the server. external: the user points the domain at the server's IP at their own DNS host.",
     ),
 });
 

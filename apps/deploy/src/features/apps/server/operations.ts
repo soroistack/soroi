@@ -138,7 +138,7 @@ function assertImageBuildPatch(
   if (changed.length === 0) return;
   const names = changed.map((key) => GIT_ONLY_BUILD_SETTINGS[key]).join(", ");
   throw refuse(
-    `App "${app.name}" runs images from CI, so Dokkr does not build it and its ${names} would not apply. Of the build settings, image apps take only startCommand: it replaces the CMD of every image. To build on the server again, use app_change_source.`,
+    `App "${app.name}" runs images from CI, so Soroi Deploy does not build it and its ${names} would not apply. Of the build settings, image apps take only startCommand: it replaces the CMD of every image. To build on the server again, use app_change_source.`,
   );
 }
 
@@ -393,7 +393,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                   : []),
               ]
             : [
-                "Deploy images your CI pushes, through Dokkr's deploy hook with the app's deploy token",
+                "Deploy images your CI pushes, through Soroi Deploy's deploy hook with the app's deploy token",
               ]),
           limitsLine(input),
           ...(await planDatabase(ctx, input, resolved)),
@@ -562,7 +562,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           : changes,
         destructive: false,
         sensitive: changesWhatRuns(app, input)
-          ? "Changing the branch or a command of an app needs approval in Dokkr."
+          ? "Changing the branch or a command of an app needs approval in Soroi Deploy."
           : undefined,
         paid: false,
         cost: FREE,
@@ -645,7 +645,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const changeSource = defineOperation({
     name: "app.change_source",
     description:
-      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s CI tab in Dokkr (shown once) and commits a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Dokkr keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
+      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s CI tab in Soroi Deploy (shown once) and commits a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Soroi Deploy keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
     input: changeSourceInput,
     plan: async (ctx, input) => {
       const { app, git } = await resolveSourceChange(ctx, input);
@@ -662,15 +662,15 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           summary: `Run images from CI for app "${app.name}"`,
           effects: [
             `Stop building ${repo}${app.branch ? ` (branch ${app.branch})` : ""} on the server. Pushes no longer deploy.`,
-            "Run the images your CI builds and sends to Dokkr's deploy hook",
-            `Stop using the build settings, because CI builds the images: ${gitOnlyBuildLines(app.build).join(", ")}. Dokkr keeps them for a switch back to git`,
+            "Run the images your CI builds and sends to Soroi Deploy's deploy hook",
+            `Stop using the build settings, because CI builds the images: ${gitOnlyBuildLines(app.build).join(", ")}. Soroi Deploy keeps them for a switch back to git`,
             ...(start.line ? [start.line] : []),
             app.deployOnPush
               ? "Deploy each image CI sends at once"
               : "Keep each image CI sends waiting until you deploy it (deploy on push is off)",
             app.deployTokenHash
               ? "The app's deploy token stays valid"
-              : "The app has no deploy token yet: create one on its CI tab. Dokkr shows it once.",
+              : "The app has no deploy token yet: create one on its CI tab. Soroi Deploy shows it once.",
             ...(app.repoFullName
               ? [
                   `Keep the link to ${app.repoFullName}, so switching back is one step`,
@@ -826,12 +826,12 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           ...(replaced.length > 0
             ? [`Replace the values of ${replaced.join(", ")}`]
             : []),
-          "Dokkr stores the values encrypted and never shows them again",
+          "Soroi Deploy stores the values encrypted and never shows them again",
           "Takes effect with the next deploy",
         ],
         destructive: false,
         sensitive: input.keys.some(runsCode)
-          ? "Setting a variable that can run code needs approval in Dokkr."
+          ? "Setting a variable that can run code needs approval in Soroi Deploy."
           : undefined,
         paid: false,
         cost: FREE,
@@ -935,7 +935,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       if (other) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: `Dokkr cannot host ${zoneName}: another workspace hosts it or a domain around it. Use dns "external" and point the domain at the server yourself.`,
+          message: `Soroi Deploy cannot host ${zoneName}: another workspace hosts it or a domain around it. Use dns "external" and point the domain at the server yourself.`,
         });
       }
     }
@@ -966,7 +966,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const addDomain = defineOperation({
     name: "app.add_domain",
     description:
-      'Routes a domain to an app with automatic HTTPS. With dns "dokkr" (default) Dokkr hosts the DNS zone, makes it if needed, and points A/AAAA records at the app\'s server; the user then sets the nameservers at the registrar if the zone is new. With dns "external" the user points the domain at the server IP at their own DNS host. Free.',
+      'Routes a domain to an app with automatic HTTPS. With dns "dokkr" (default) Soroi Deploy hosts the DNS zone, makes it if needed, and points A/AAAA records at the app\'s server; the user then sets the nameservers at the registrar if the zone is new. With dns "external" the user points the domain at the server IP at their own DNS host. Free.',
     input: addDomainInput,
     plan: async (ctx, input) => {
       const found = await domainContext(ctx, input);
@@ -980,7 +980,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                 ...(found.zone
                   ? []
                   : [
-                      `Create DNS zone ${found.zoneName}. Then set its nameservers at your registrar to the ones Dokkr shows.`,
+                      `Create DNS zone ${found.zoneName}. Then set its nameservers at your registrar to the ones Soroi Deploy shows.`,
                     ]),
                 ...found.records.map((record) =>
                   record.current.length > 0 &&
@@ -990,7 +990,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                 ),
               ]
             : [
-                `Point ${input.domain} at ${ips} at your DNS host. Dokkr checks it and shows when it works.`,
+                `Point ${input.domain} at ${ips} at your DNS host. Soroi Deploy checks it and shows when it works.`,
               ]),
           `Serve app "${found.app.name}" on https://${input.domain} with an automatic certificate`,
           ...(isReservedDomain(input.domain)
@@ -1100,7 +1100,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const removeDomain = defineOperation({
     name: "app.remove_domain",
     description:
-      "Stops routing a domain to an app and deletes the DNS records Dokkr made for it. The site stops answering on that domain. The zone stays.",
+      "Stops routing a domain to an app and deletes the DNS records Soroi Deploy made for it. The site stops answering on that domain. The zone stays.",
     input: removeDomainInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
@@ -1122,7 +1122,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           `Stop serving app "${app.name}" on ${input.domain}`,
           ...(domain.managedRecords.length > 0
             ? [
-                `Delete the ${domain.managedRecords.map((record) => record.type).join(" and ")} records Dokkr made for ${input.domain}`,
+                `Delete the ${domain.managedRecords.map((record) => record.type).join(" and ")} records Soroi Deploy made for ${input.domain}`,
               ]
             : []),
         ],
@@ -1198,7 +1198,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
         destructive: false,
         // GitHub also serves commits of forks, so a commit may come from outside the branch.
         sensitive: input.commitSha
-          ? "Deploying a chosen commit needs approval in Dokkr."
+          ? "Deploying a chosen commit needs approval in Soroi Deploy."
           : undefined,
         paid: false,
         cost: FREE,
@@ -1289,7 +1289,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     name: "app.rollback",
     toolName: "rollback_app",
     description:
-      "Rolls an app back to an earlier deployment that went live: Dokkr runs that deployment's image again, with the app's current env vars. No build. Free. Get deployment IDs from list_deployments.",
+      "Rolls an app back to an earlier deployment that went live: Soroi Deploy runs that deployment's image again, with the app's current env vars. No build. Free. Get deployment IDs from list_deployments.",
     input: rollbackAppInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
@@ -1389,7 +1389,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const remove = defineOperation({
     name: "app.delete",
     description:
-      "Deletes an app: stops and removes its container and images on the server, its routes, its env vars, and the DNS records Dokkr made for its domains. Deployment history stays. Cannot be undone.",
+      "Deletes an app: stops and removes its container and images on the server, its routes, its env vars, and the DNS records Soroi Deploy made for its domains. Deployment history stays. Cannot be undone.",
     input: appIdInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
@@ -1419,7 +1419,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
             : []),
           ...(managed.length > 0
             ? [
-                `Delete the DNS records Dokkr made for ${managed.map((domain) => domain.domain).join(", ")}`,
+                `Delete the DNS records Soroi Deploy made for ${managed.map((domain) => domain.domain).join(", ")}`,
               ]
             : []),
           "Delete its env vars and deploy token",
@@ -1496,7 +1496,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     name: "app.move",
     toolName: "move_app",
     description:
-      "Moves an app to another app server of the workspace: its shared Postgres database (dumped, encrypted and restored), its persistent folder, the same live version (git apps build again there, image apps pull the same image) and its domains. The app is down for a few minutes when it has data to copy. Dokkr updates the DNS records it manages; for domains with external DNS the user must point the A record at the new server's IP. If something fails before the domains move, the app runs on the old server again. Afterwards Dokkr removes the app from the old server, and that server's shared Postgres when it is left empty. Call it again with the same server to retry a move that stopped after its domains moved. Free.",
+      "Moves an app to another app server of the workspace: its shared Postgres database (dumped, encrypted and restored), its persistent folder, the same live version (git apps build again there, image apps pull the same image) and its domains. The app is down for a few minutes when it has data to copy. Soroi Deploy updates the DNS records it manages; for domains with external DNS the user must point the A record at the new server's IP. If something fails before the domains move, the app runs on the old server again. Afterwards Soroi Deploy removes the app from the old server, and that server's shared Postgres when it is left empty. Call it again with the same server to retry a move that stopped after its domains moved. Free.",
     input: moveAppInput,
     plan: async (ctx, input) => {
       const planned = await planMove(ctx, input);
@@ -1690,7 +1690,7 @@ async function installGitlabHook(
   } catch (error) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: `Dokkr could not add a webhook to ${app.repoFullName}. You need the Maintainer role in that project.`,
+      message: `Soroi Deploy could not add a webhook to ${app.repoFullName}. You need the Maintainer role in that project.`,
       cause: error,
     });
   }
@@ -1721,7 +1721,7 @@ async function removeGitlabHook(
     });
   } catch (error) {
     console.error(
-      `Dokkr could not remove the GitLab webhook of app ${app.id}.`,
+      `Soroi Deploy could not remove the GitLab webhook of app ${app.id}.`,
       error instanceof Error ? error.message : "unknown error",
     );
   }

@@ -128,7 +128,10 @@ export async function completeGithubInstall(
 ): Promise<ConnectResult> {
   const github = loaded.git.github;
   if (!github)
-    return { ok: false, reason: "GitHub is not configured in this Dokkr." };
+    return {
+      ok: false,
+      reason: "GitHub is not set up on this Soroi Deploy server.",
+    };
   const state = verifyConnectState(input.state, {
     secret: input.secret,
     now: loaded.now(),
@@ -139,7 +142,7 @@ export async function completeGithubInstall(
     return {
       ok: false,
       reason:
-        "The link expired or belongs to another person. Start again from Dokkr.",
+        "The link expired or belongs to another person. Start again from Soroi Deploy.",
     };
   }
   if (!input.installationId || !/^\d{1,20}$/.test(input.installationId)) {
@@ -149,7 +152,10 @@ export async function completeGithubInstall(
   try {
     installation = await github.getInstallation(input.installationId);
   } catch {
-    return { ok: false, reason: "Dokkr cannot see this GitHub installation." };
+    return {
+      ok: false,
+      reason: "Soroi Deploy cannot see this GitHub installation.",
+    };
   }
   if (loaded.git.githubVerifiesUser) {
     // Proves the person can see the installation, so nobody claims another account's ID.
@@ -172,7 +178,7 @@ export async function completeGithubInstall(
     return {
       ok: false,
       reason:
-        "This GitHub installation is older than an hour. Uninstall the Dokkr app on GitHub and install it again from Dokkr.",
+        "This GitHub installation is older than an hour. Uninstall the app on GitHub and install it again from Soroi Deploy.",
     };
   }
   const [existing] = await db
@@ -243,7 +249,10 @@ export async function completeGitlabOauth(
 ): Promise<ConnectResult> {
   const gitlab = loaded.git.gitlab;
   if (!gitlab)
-    return { ok: false, reason: "GitLab is not configured in this Dokkr." };
+    return {
+      ok: false,
+      reason: "GitLab is not set up on this Soroi Deploy server.",
+    };
   const state = verifyConnectState(input.state, {
     secret: input.secret,
     now: loaded.now(),
@@ -254,7 +263,7 @@ export async function completeGitlabOauth(
     return {
       ok: false,
       reason:
-        "The link expired or belongs to another person. Start again from Dokkr.",
+        "The link expired or belongs to another person. Start again from Soroi Deploy.",
     };
   }
   if (!input.code) return { ok: false, reason: "GitLab did not grant access." };

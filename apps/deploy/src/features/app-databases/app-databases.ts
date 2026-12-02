@@ -261,7 +261,7 @@ export const shareDatabaseInput = z.object({
   role: pgIdentifierSchema
     .optional()
     .describe(
-      "Postgres role for the app, e.g. soroi_posts. Default: <app>_<database>. A role that exists already but that Dokkr does not know (made by hand) gets a new password.",
+      "Postgres role for the app, e.g. soroi_posts. Default: <app>_<database>. A role that exists already but that Soroi Deploy does not know (made by hand) gets a new password.",
     ),
   envKey: z
     .string()

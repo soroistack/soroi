@@ -261,7 +261,7 @@ export function createDatabaseOperations(
     name: "database.create",
     toolName: "create_database",
     description:
-      "Creates a managed Postgres database on its own server with a data volume, in the workspace's private network, with continuous backups and point-in-time restore. Paid: the plan shows the monthly price. The admin password is shown once in Dokkr, never through MCP; get_connection_info returns host, port, database and user.",
+      "Creates a managed Postgres database on its own server with a data volume, in the workspace's private network, with continuous backups and point-in-time restore. Paid: the plan shows the monthly price. The admin password is shown once in Soroi Deploy, never through MCP; get_connection_info returns host, port, database and user.",
     input: createDatabaseInput,
     plan: async (ctx, input) => {
       const resolved = await resolveCreate(ctx, input);
@@ -275,9 +275,9 @@ export function createDatabaseOperations(
             ? `Join private network "${network.name}"`
             : `Create private network "default" in ${resolved.zone} and join it`,
           ...publicAccessEffects(input),
-          "SSH is off. Dokkr manages the server through its agent.",
+          "SSH is off. Soroi Deploy manages the server through its agent.",
           `Back up continuously to Object Storage, encrypted with a key for this database only. Point-in-time restore covers ${input.backupRetentionDays} days.`,
-          `Create admin role "${ADMIN_ROLE_NAME}" and database "${DEFAULT_DATABASE_NAME}". Dokkr shows the password once.`,
+          `Create admin role "${ADMIN_ROLE_NAME}" and database "${DEFAULT_DATABASE_NAME}". Soroi Deploy shows the password once.`,
           `Costs ${perMonth(quote.monthlyCents)}`,
         ],
         destructive: false,
@@ -358,7 +358,7 @@ export function createDatabaseOperations(
           .set({
             status: "failed",
             statusMessage:
-              "Dokkr could not create the server. Nothing is billed.",
+              "Soroi Deploy could not create the server. Nothing is billed.",
           })
           .where(eq(ManagedDatabase.id, database.id));
         throw error;
@@ -434,7 +434,7 @@ export function createDatabaseOperations(
         summary: `Delete database "${database.name}"`,
         effects: [
           `Delete the server and the ${database.volumeGb} GB data volume of "${database.name}" (${cityOf(database.location)}). Every live connection drops.`,
-          `Keep its backups for ${database.backupRetentionDays} days. Until then you can restore them into a new database. Then Dokkr deletes them for good.`,
+          `Keep its backups for ${database.backupRetentionDays} days. Until then you can restore them into a new database. Then Soroi Deploy deletes them for good.`,
           ...(deleteAfter
             ? ["This database was replaced by a switch-over."]
             : []),
@@ -577,7 +577,7 @@ export function createDatabaseOperations(
   const resize = defineOperation({
     name: "database.resize",
     description:
-      "Grows a managed database's data volume online, or moves it to another server type. A server type change means downtime: Dokkr shuts the server down cleanly, changes the type and starts it again, which takes a few minutes. Paid: the plan shows the new monthly price.",
+      "Grows a managed database's data volume online, or moves it to another server type. A server type change means downtime: Soroi Deploy shuts the server down cleanly, changes the type and starts it again, which takes a few minutes. Paid: the plan shows the new monthly price.",
     input: resizeDatabaseInput,
     plan: async (ctx, input) => {
       const { database, serverType, volumeGb, quote } = await resolveResize(
@@ -595,7 +595,7 @@ export function createDatabaseOperations(
           ...(serverType
             ? [
                 `Change the server from ${database.serverType.toUpperCase()} to ${serverType.name.toUpperCase()} (${serverType.cores} vCPU, ${serverType.memoryGb} GB RAM)`,
-                "Downtime: Dokkr shuts the server down cleanly, changes the type and starts it again. Expect a few minutes without the database.",
+                "Downtime: Soroi Deploy shuts the server down cleanly, changes the type and starts it again. Expect a few minutes without the database.",
               ]
             : []),
           `Costs ${perMonth(quote.monthlyCents)}`,
@@ -709,7 +709,7 @@ export function createDatabaseOperations(
   const rotatePassword = defineOperation({
     name: "database.rotate_password",
     description:
-      "Sets a new random password for a role of a managed database (default: the admin role). The old password stops working at once. Dokkr shows the new password once in its UI, never through MCP. Free.",
+      "Sets a new random password for a role of a managed database (default: the admin role). The old password stops working at once. Soroi Deploy shows the new password once in its UI, never through MCP. Free.",
     input: rotatePasswordInput,
     plan: async ({ db, workspace }, input) => {
       const database = await requireDatabase(db, workspace.id, input.id);
@@ -720,7 +720,7 @@ export function createDatabaseOperations(
         effects: [
           `Set a new random password for role "${role}". The old password stops working at once.`,
           "Applications with the old password fail to connect until you update them.",
-          "Dokkr shows the new password once.",
+          "Soroi Deploy shows the new password once.",
         ],
         destructive: true,
         paid: false,
@@ -807,7 +807,7 @@ export function createDatabaseOperations(
   const createUser = defineOperation({
     name: "database.create_user",
     description:
-      "Creates a login role with a random password on a managed database, optionally with full access to one database. The role is never a superuser. Dokkr shows the password once in its UI, never through MCP. Free.",
+      "Creates a login role with a random password on a managed database, optionally with full access to one database. The role is never a superuser. Soroi Deploy shows the password once in its UI, never through MCP. Free.",
     input: createUserInput,
     plan: async ({ db, workspace }, input) => {
       const database = await requireDatabase(db, workspace.id, input.id);
@@ -819,7 +819,7 @@ export function createDatabaseOperations(
           ...(input.database
             ? [`Give it full access to database "${input.database}"`]
             : []),
-          "Dokkr shows the password once.",
+          "Soroi Deploy shows the password once.",
         ],
         destructive: false,
         paid: false,
@@ -893,7 +893,7 @@ export function createDatabaseOperations(
         ],
         destructive: !input.publicAccess && database.publicAccess,
         sensitive: input.publicAccess
-          ? "Opening a database to the internet needs approval in Dokkr."
+          ? "Opening a database to the internet needs approval in Soroi Deploy."
           : undefined,
         paid: false,
         cost: FREE,
@@ -1112,7 +1112,7 @@ export function createDatabaseOperations(
       return {
         summary: `Restore "${source.name}" into new database "${input.name}"`,
         effects: [
-          `Dokkr restores into a NEW database server. "${source.name}" keeps running. Switch over when you have checked the copy.`,
+          `Soroi Deploy restores into a NEW database server. "${source.name}" keeps running. Switch over when you have checked the copy.`,
           `Create new database "${input.name}" (${serverType.name.toUpperCase()}, ${source.volumeGb} GB volume) in ${cityOf(source.location)}`,
           `Restore ${describeTarget(target)} from the backups of "${source.name}". "${source.name}" keeps running unchanged.`,
           "The copy has the roles and passwords the source had at that time.",
@@ -1209,14 +1209,14 @@ export function createDatabaseOperations(
           .update(ManagedDatabase)
           .set({
             status: "failed",
-            statusMessage: "Dokkr could not create the server.",
+            statusMessage: "Soroi Deploy could not create the server.",
           })
           .where(eq(ManagedDatabase.id, database.id));
         await db
           .update(DatabaseRestore)
           .set({
             status: "failed",
-            error: "Dokkr could not create the server.",
+            error: "Soroi Deploy could not create the server.",
             finishedAt: new Date(),
           })
           .where(eq(DatabaseRestore.id, restoreRow.id));
@@ -1252,7 +1252,7 @@ export function createDatabaseOperations(
 
   const switchOver = defineOperation({
     name: "database.switch_over",
-    description: `Makes a restored database the primary: it takes the original's name and private IP, and the original is shut down. The original stays stopped (and billed) for ${SWITCH_OVER_KEEP_DAYS} days, then Dokkr deletes it. Brief downtime. Needs approval.`,
+    description: `Makes a restored database the primary: it takes the original's name and private IP, and the original is shut down. The original stays stopped (and billed) for ${SWITCH_OVER_KEEP_DAYS} days, then Soroi Deploy deletes it. Brief downtime. Needs approval.`,
     input: switchOverInput,
     plan: async ({ db, workspace }, input) => {
       const { target, source } = await resolveSwitchOver(

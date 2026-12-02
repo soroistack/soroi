@@ -46,7 +46,7 @@ export const serverEnvSchema = z.object({
   // only the hard-coded superadmin (features/accounts/server/superadmin.ts) opens /admin.
   OPERATOR_EMAILS: commaList,
   RESEND_API_KEY: z.string().default(""),
-  EMAIL_FROM: z.string().default("Dokkr <hello@dokkr.dev>"),
+  EMAIL_FROM: z.string().default("Soroi Deploy <hello@dokkr.dev>"),
   HETZNER_API_BASE: z.string().default(""),
   // How often the resource mirror lists every Hetzner project. Each run costs about 13 requests per project.
   RESOURCE_SYNC_INTERVAL_MS: optionalNumber.pipe(
@@ -255,7 +255,7 @@ export function productionEnvProblems(env: ServerEnv) {
   // Fakes and dev-only switches.
   need(
     env.HETZNER_API_BASE === "",
-    "HETZNER_API_BASE must be empty: it points Dokkr at the fake Hetzner API.",
+    "HETZNER_API_BASE must be empty: it points Soroi Deploy at the fake Hetzner API.",
   );
   need(
     env.ASSISTANT_FAKE_MODEL === "",
@@ -398,7 +398,7 @@ export function parseServerEnv(source: Record<string, string | undefined>) {
     const problems = productionEnvProblems(env);
     if (problems.length > 0) {
       throw new Error(
-        `Dokkr refuses to start in production:\n- ${problems.join("\n- ")}`,
+        `Soroi Deploy refuses to start in production:\n- ${problems.join("\n- ")}`,
       );
     }
   }

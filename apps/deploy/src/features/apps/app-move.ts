@@ -205,6 +205,6 @@ export const moveAppInput = z.object({
   serverId: z
     .uuid()
     .describe(
-      "Dokkr ID of the app server to move the app to, from list_servers. Another ready app server of the workspace.",
+      "Soroi Deploy ID of the app server to move the app to, from list_servers. Another ready app server of the workspace.",
     ),
 });

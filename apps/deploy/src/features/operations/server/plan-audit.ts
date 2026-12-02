@@ -48,5 +48,5 @@ export function planEvent(
 export function failureMessage(error: unknown) {
   if (error instanceof TRPCError) return error.message;
   console.error("Operation execute failed", error);
-  return "The operation failed. Dokkr logged the error.";
+  return "The operation failed. Soroi Deploy logged the error.";
 }

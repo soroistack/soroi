@@ -289,7 +289,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       const quote = await quotePrimaryIp(input, deps.pricing);
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const created = await callHetzner(
-        "Dokkr could not create the primary IP.",
+        "Soroi Deploy could not create the primary IP.",
         () =>
           cloud.provider.createPrimaryIp({
             name: cloud.toHetznerName(input.name),
@@ -339,11 +339,13 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
         input,
       );
       const cloud = await target(ctx.db, ip);
-      const action = await callHetzner("Dokkr could not assign the IP.", () =>
-        cloud.provider.assignPrimaryIp(
-          Number(ip.hetznerId),
-          Number(server.hetznerId),
-        ),
+      const action = await callHetzner(
+        "Soroi Deploy could not assign the IP.",
+        () =>
+          cloud.provider.assignPrimaryIp(
+            Number(ip.hetznerId),
+            Number(server.hetznerId),
+          ),
       );
       await finishActions(ctx, cloud, [action]);
       await refreshPrimary(ctx.db, cloud.provider, ip);
@@ -383,8 +385,9 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
         input.primaryIpId,
       );
       const cloud = await target(ctx.db, ip);
-      const action = await callHetzner("Dokkr could not unassign the IP.", () =>
-        cloud.provider.unassignPrimaryIp(Number(ip.hetznerId)),
+      const action = await callHetzner(
+        "Soroi Deploy could not unassign the IP.",
+        () => cloud.provider.unassignPrimaryIp(Number(ip.hetznerId)),
       );
       await finishActions(ctx, cloud, [action]);
       await refreshPrimary(ctx.db, cloud.provider, ip);
@@ -423,7 +426,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       const address = ptrAddress(ip, input.ip);
       const cloud = await target(ctx.db, ip);
       const action = await callHetzner(
-        "Dokkr could not set the reverse DNS.",
+        "Soroi Deploy could not set the reverse DNS.",
         () =>
           cloud.provider.changePrimaryIpDnsPtr(Number(ip.hetznerId), {
             ip: address,
@@ -495,7 +498,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Dokkr could not delete the primary IP.",
+            "Soroi Deploy could not delete the primary IP.",
           );
         }
       }
@@ -588,7 +591,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       );
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const created = await callHetzner(
-        "Dokkr could not create the floating IP.",
+        "Soroi Deploy could not create the floating IP.",
         () =>
           cloud.provider.createFloatingIp({
             name: cloud.toHetznerName(input.name),
@@ -653,7 +656,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       );
       const cloud = await target(ctx.db, ip);
       const action = await callHetzner(
-        "Dokkr could not assign the floating IP.",
+        "Soroi Deploy could not assign the floating IP.",
         () =>
           cloud.provider.assignFloatingIp(
             Number(ip.hetznerId),
@@ -701,7 +704,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       );
       const cloud = await target(ctx.db, ip);
       const action = await callHetzner(
-        "Dokkr could not unassign the floating IP.",
+        "Soroi Deploy could not unassign the floating IP.",
         () => cloud.provider.unassignFloatingIp(Number(ip.hetznerId)),
       );
       await finishActions(ctx, cloud, [action]);
@@ -741,7 +744,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
       const address = ptrAddress(ip, input.ip);
       const cloud = await target(ctx.db, ip);
       const action = await callHetzner(
-        "Dokkr could not set the reverse DNS.",
+        "Soroi Deploy could not set the reverse DNS.",
         () =>
           cloud.provider.changeFloatingIpDnsPtr(Number(ip.hetznerId), {
             ip: address,
@@ -803,7 +806,7 @@ export function createIpOperations(deps: IpDeps = defaultCloudDeps) {
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Dokkr could not delete the floating IP.",
+            "Soroi Deploy could not delete the floating IP.",
           );
         }
       }

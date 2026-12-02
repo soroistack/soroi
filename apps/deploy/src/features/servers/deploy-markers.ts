@@ -48,7 +48,7 @@ export function dokkrDeployMarkersOf(
   return deploys.map((deploy) => ({
     id: `dokkr-${deploy.at.getTime()}`,
     t: deploy.at.getTime(),
-    label: `Dokkr ${deploy.commit}`,
+    label: `Soroi Deploy ${deploy.commit}`,
     tone: "neutral",
   }));
 }

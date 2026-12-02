@@ -36,8 +36,8 @@ function message(error: unknown) {
 function relayError(status: number | null, what: string) {
   return new Error(
     status === null
-      ? `Dokkr could not be reached to ${what}.`
-      : `Dokkr answered ${status} to ${what}.`,
+      ? `Soroi Deploy could not be reached to ${what}.`
+      : `Soroi Deploy answered ${status} to ${what}.`,
   );
 }
 

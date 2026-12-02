@@ -413,7 +413,7 @@ function createEffects(
   return [
     `Launch server "${input.name}": ${serverType.name.toUpperCase()} (${specsOf(serverType)}) in ${cityOf(input.location)} (${input.location})`,
     boot.effect,
-    `Add SSH ${resolved.sshKeys.length === 1 ? "key" : "keys"} ${names(resolved.sshKeys)}. Dokkr sets no root password.`,
+    `Add SSH ${resolved.sshKeys.length === 1 ? "key" : "keys"} ${names(resolved.sshKeys)}. Soroi Deploy sets no root password.`,
     ips.length > 0
       ? `Assign a public ${ips.join(" and ")} address`
       : "No public IP. The server is reachable only in its private network.",
@@ -426,13 +426,13 @@ function createEffects(
     ...firewallEffects(resolved),
     ...(input.appServer
       ? [
-          "Set it up as an app server: Docker, Caddy with automatic HTTPS, and the Dokkr agent that deploys apps",
+          "Set it up as an app server: Docker, Caddy with automatic HTTPS, and the Soroi Deploy agent that deploys apps",
           resolved.webFirewall
             ? `Open HTTP (80) and HTTPS (443) with firewall "${WEB_FIREWALL_NAME}"`
             : `Create firewall "${WEB_FIREWALL_NAME}" that opens HTTP (80) and HTTPS (443) to anyone, and apply it`,
         ]
       : []),
-    "Apply Dokkr's egress firewall, which blocks outbound mail on TCP 25 and 465",
+    "Apply Soroi Deploy's egress firewall, which blocks outbound mail on TCP 25 and 465",
     ...(resolved.volumes.length > 0
       ? [`Attach volumes ${names(resolved.volumes)}`]
       : []),
@@ -652,7 +652,7 @@ export function createServerOperations(deps: ServerDeps = defaultCloudDeps) {
         } catch (error) {
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: `Server "${input.name}" is launching, but Dokkr could not turn on backups. Turn them on from the server page.`,
+            message: `Server "${input.name}" is launching, but Soroi Deploy could not turn on backups. Turn them on from the server page.`,
             cause: error,
           });
         }

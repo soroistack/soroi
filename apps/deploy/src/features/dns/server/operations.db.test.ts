@@ -35,17 +35,17 @@ describe.skipIf(!databaseUrl)("DNS operations (database)", () => {
     expect(detail?.recordSets.every((set) => set.managed)).toBe(true);
   });
 
-  it("refuses Dokkr's domain and domains another workspace hosts", async () => {
+  it("refuses Soroi Deploy's domain and domains another workspace hosts", async () => {
     const owner = await t.createMember();
     const other = await t.createMember();
     const name = domain();
     await t.runOk(owner, "zone.create", { name });
     await expect(t.run(other, "zone.create", { name })).rejects.toThrow(
-      /already a zone in Dokkr/,
+      /already a zone in Soroi Deploy/,
     );
     await expect(
       t.run(other, "zone.create", { name: `shop.${name}` }),
-    ).rejects.toThrow(/already a zone in Dokkr/);
+    ).rejects.toThrow(/already a zone in Soroi Deploy/);
     await expect(
       t.run(other, "zone.create", { name: "dokkr.dev" }),
     ).rejects.toThrow(/cannot host dokkr\.dev/);

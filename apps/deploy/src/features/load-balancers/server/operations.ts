@@ -263,7 +263,7 @@ export function createLoadBalancerOperations(
         });
       }
       const created = await callHetzner(
-        "Dokkr could not create the load balancer.",
+        "Soroi Deploy could not create the load balancer.",
         () =>
           cloud.provider.createLoadBalancer({
             name: cloud.toHetznerName(input.name),
@@ -347,7 +347,7 @@ export function createLoadBalancerOperations(
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Dokkr could not delete the load balancer.",
+            "Soroi Deploy could not delete the load balancer.",
           );
         }
       }
@@ -423,11 +423,13 @@ export function createLoadBalancerOperations(
         deps.pricing,
       );
       const cloud = await target(ctx.db, row);
-      const action = await callHetzner("Dokkr could not change the type.", () =>
-        cloud.provider.changeLoadBalancerType(
-          Number(row.hetznerId),
-          input.type,
-        ),
+      const action = await callHetzner(
+        "Soroi Deploy could not change the type.",
+        () =>
+          cloud.provider.changeLoadBalancerType(
+            Number(row.hetznerId),
+            input.type,
+          ),
       );
       await finishActions(ctx, cloud, [action]);
       await refresh(ctx.db, cloud, row);
@@ -470,7 +472,7 @@ export function createLoadBalancerOperations(
       );
       const cloud = await target(ctx.db, row);
       const action = await callHetzner(
-        "Dokkr could not change the algorithm.",
+        "Soroi Deploy could not change the algorithm.",
         () =>
           cloud.provider.changeLoadBalancerAlgorithm(
             Number(row.hetznerId),
@@ -527,7 +529,7 @@ export function createLoadBalancerOperations(
   const addTarget = defineOperation({
     name: "load_balancer.add_target",
     description:
-      "Adds one of the workspace's servers as a target of a load balancer, by its Dokkr server ID. Label selector and IP targets are not allowed. Free.",
+      "Adds one of the workspace's servers as a target of a load balancer, by its Soroi Deploy server ID. Label selector and IP targets are not allowed. Free.",
     input: addTargetInput,
     plan: async ({ db, workspace }, input) => {
       const { row, server } = await checkAddTarget(db, workspace.id, input);
@@ -554,11 +556,13 @@ export function createLoadBalancerOperations(
         input,
       );
       const cloud = await target(ctx.db, row);
-      const action = await callHetzner("Dokkr could not add the target.", () =>
-        cloud.provider.addLoadBalancerServerTarget(Number(row.hetznerId), {
-          serverId: Number(server.hetznerId),
-          usePrivateIp: input.usePrivateIp,
-        }),
+      const action = await callHetzner(
+        "Soroi Deploy could not add the target.",
+        () =>
+          cloud.provider.addLoadBalancerServerTarget(Number(row.hetznerId), {
+            serverId: Number(server.hetznerId),
+            usePrivateIp: input.usePrivateIp,
+          }),
       );
       await finishActions(ctx, cloud, [action]);
       await refresh(ctx.db, cloud, row);
@@ -615,7 +619,7 @@ export function createLoadBalancerOperations(
       );
       const cloud = await target(ctx.db, row);
       const action = await callHetzner(
-        "Dokkr could not remove the target.",
+        "Soroi Deploy could not remove the target.",
         () =>
           cloud.provider.removeLoadBalancerServerTarget(
             Number(row.hetznerId),
@@ -714,7 +718,7 @@ export function createLoadBalancerOperations(
         );
         const cloud = await target(ctx.db, row);
         const action = await callHetzner(
-          "Dokkr could not save the service.",
+          "Soroi Deploy could not save the service.",
           () =>
             mode === "add"
               ? cloud.provider.addLoadBalancerService(
@@ -782,7 +786,7 @@ export function createLoadBalancerOperations(
       const { row } = await checkDeleteService(ctx.db, ctx.workspace.id, input);
       const cloud = await target(ctx.db, row);
       const action = await callHetzner(
-        "Dokkr could not delete the service.",
+        "Soroi Deploy could not delete the service.",
         () =>
           cloud.provider.deleteLoadBalancerService(
             Number(row.hetznerId),

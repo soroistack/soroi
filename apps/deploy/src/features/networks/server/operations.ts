@@ -274,7 +274,7 @@ export function createNetworkOperations(
       await assertNewName(db, workspace.id, input.name);
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const network = await callHetzner(
-        "Dokkr could not create the network.",
+        "Soroi Deploy could not create the network.",
         () =>
           cloud.provider.createNetwork({
             name: cloud.toHetznerName(input.name),
@@ -329,11 +329,13 @@ export function createNetworkOperations(
       );
       checkNewSubnet(network, input.ipRange);
       const cloud = await target(ctx.db, network);
-      const action = await callHetzner("Dokkr could not add the subnet.", () =>
-        cloud.provider.addNetworkSubnet(Number(network.hetznerId), {
-          ipRange: input.ipRange,
-          networkZone: input.networkZone,
-        }),
+      const action = await callHetzner(
+        "Soroi Deploy could not add the subnet.",
+        () =>
+          cloud.provider.addNetworkSubnet(Number(network.hetznerId), {
+            ipRange: input.ipRange,
+            networkZone: input.networkZone,
+          }),
       );
       await finishActions(ctx, cloud, [action]);
       await refreshNetwork(ctx.db, cloud.provider, network);
@@ -344,7 +346,7 @@ export function createNetworkOperations(
   const deleteSubnet = defineOperation({
     name: "network.deleteSubnet",
     description:
-      "Deletes a subnet from a network. Dokkr refuses while servers use IPs from the subnet. Detach them first.",
+      "Deletes a subnet from a network. Soroi Deploy refuses while servers use IPs from the subnet. Detach them first.",
     input: deleteSubnetInput,
     plan: async ({ db, workspace }, input) => {
       const { network, subnet } = await checkDeleteSubnet(
@@ -371,7 +373,7 @@ export function createNetworkOperations(
       );
       const cloud = await target(ctx.db, network);
       const action = await callHetzner(
-        "Dokkr could not delete the subnet.",
+        "Soroi Deploy could not delete the subnet.",
         () =>
           cloud.provider.deleteNetworkSubnet(
             Number(network.hetznerId),
@@ -387,7 +389,7 @@ export function createNetworkOperations(
   const attachServer = defineOperation({
     name: "network.attachServer",
     description:
-      "Attaches a server to a private network. The network needs a subnet in the server's network zone. Pass ip for a fixed private IP, or Dokkr picks a free one. Free.",
+      "Attaches a server to a private network. The network needs a subnet in the server's network zone. Pass ip for a fixed private IP, or Soroi Deploy picks a free one. Free.",
     input: attachServerInput,
     plan: async ({ db, workspace }, input) => {
       const { network, server, subnets } = await checkAttach(
@@ -417,7 +419,7 @@ export function createNetworkOperations(
       );
       const cloud = await target(ctx.db, network);
       const action = await callHetzner(
-        "Dokkr could not attach the server.",
+        "Soroi Deploy could not attach the server.",
         () =>
           cloud.provider.attachServerToNetwork(Number(server.hetznerId), {
             networkId: Number(network.hetznerId),
@@ -467,7 +469,7 @@ export function createNetworkOperations(
       );
       const cloud = await target(ctx.db, network);
       const action = await callHetzner(
-        "Dokkr could not detach the server.",
+        "Soroi Deploy could not detach the server.",
         () =>
           cloud.provider.detachServerFromNetwork(
             Number(server.hetznerId),
@@ -503,7 +505,7 @@ export function createNetworkOperations(
       const cloud = await requireWorkspaceCloud(db, workspace, deps);
       const provider = await getResourceProvider(db, network, deps);
       const updated = await callHetzner(
-        "Dokkr could not rename the network.",
+        "Soroi Deploy could not rename the network.",
         () =>
           provider.updateNetwork(Number(network.hetznerId), {
             name: cloud.toHetznerName(input.name),
@@ -522,7 +524,7 @@ export function createNetworkOperations(
   const remove = defineOperation({
     name: "network.delete",
     description:
-      "Deletes a private network and its subnets. Dokkr refuses while servers are attached. Detach them first.",
+      "Deletes a private network and its subnets. Soroi Deploy refuses while servers are attached. Detach them first.",
     input: deleteNetworkInput,
     plan: async ({ db, workspace }, input) => {
       const network = await checkDelete(db, workspace.id, input.networkId);
@@ -549,7 +551,7 @@ export function createNetworkOperations(
         if (!hasHetznerCode(error, "not_found")) {
           throw explainHetznerError(
             error,
-            "Dokkr could not delete the network.",
+            "Soroi Deploy could not delete the network.",
           );
         }
       }

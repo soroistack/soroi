@@ -222,7 +222,7 @@ describe("app log shipper", () => {
     expect(followed[1]?.args).toContain("2026-11-23T11:59:58.000000000Z");
   });
 
-  it("says why when Dokkr stopped the container, and sends its last lines", async () => {
+  it("says why when Soroi Deploy stopped the container, and sends its last lines", async () => {
     const { shipper, followed, posted } = setup();
     await shipper.sweep();
     shipper.expectStop("shop-11111111", "Stopped: a new version took over.");
@@ -249,7 +249,7 @@ describe("app log shipper", () => {
     const lines = posted[0]?.batches[0]?.lines ?? [];
     expect(lines[0]).toMatchObject({
       stream: "dokkr",
-      text: "10 lines were skipped: the app printed faster than Dokkr keeps logs.",
+      text: "10 lines were skipped: the app printed faster than Soroi Deploy keeps logs.",
     });
     expect(lines[1]?.text).toBe("line 10");
     expect(lines.length).toBe(2_000);

@@ -169,7 +169,7 @@ export async function chargeOneOffInvoice(
       // A payment can land between the attempt and the void.
       if (voided.status === "succeeded") return { ok: true, invoice: voided };
     } catch (error) {
-      console.warn(`Dokkr could not void invoice ${failed.id}`, error);
+      console.warn(`Soroi Deploy could not void invoice ${failed.id}`, error);
     }
     return failedOutcome(failed);
   }

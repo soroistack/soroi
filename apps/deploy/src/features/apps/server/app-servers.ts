@@ -170,7 +170,7 @@ export async function requireAppServer(
   if (!appServer) {
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
-      message: `Server "${server.name}" is not an app server. Apps run only on servers launched with "App server" turned on, which installs Docker, Caddy and the Dokkr agent. Launch a new server with it, or pick another server.`,
+      message: `Server "${server.name}" is not an app server. Apps run only on servers launched with "App server" turned on, which installs Docker, Caddy and the Soroi Deploy agent. Launch a new server with it, or pick another server.`,
     });
   }
   if (appServer.status === "failed") {

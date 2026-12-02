@@ -102,7 +102,7 @@ export const setAppEnvTool = defineMcpTool({
   name: "set_app_env",
   title: "Set app env vars",
   description:
-    "Sets environment variables of an app, e.g. API keys or DATABASE_URL. Dokkr stores the values encrypted and never shows them again, not even to you. Free. They take effect with the next deploy; call deploy_app to apply them now.",
+    "Sets environment variables of an app, e.g. API keys or DATABASE_URL. Soroi Deploy stores the values encrypted and never shows them again, not even to you. Free. They take effect with the next deploy; call deploy_app to apply them now.",
   access: "write",
   input: setEnvRequest,
   run: async (ctx, input) => {

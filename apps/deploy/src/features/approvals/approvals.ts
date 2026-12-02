@@ -41,11 +41,11 @@ export function describePlanActor(
     case "mcp":
       return `${agentNames[actor.tokenId] ?? "An agent"} via MCP`;
     case "assistant":
-      return "Dokkr assistant";
+      return "Soroi Deploy assistant";
     case "user":
-      return "A person in Dokkr";
+      return "A person in Soroi Deploy";
     case "system":
-      return "Dokkr";
+      return "Soroi Deploy";
   }
 }
 

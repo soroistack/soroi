@@ -164,7 +164,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
         summary: `Delete bucket "${bucket.name}"`,
         effects: gone
           ? [
-              `Bucket "${bucket.name}" is already gone from Object Storage. Dokkr forgets it`,
+              `Bucket "${bucket.name}" is already gone from Object Storage. Soroi Deploy forgets it`,
             ]
           : [
               `Delete the empty bucket "${bucket.name}" in ${bucketLocationLabel(bucket.location)}`,
@@ -215,7 +215,7 @@ export function createBucketOperations(deps: BucketDeps = {}) {
   const attach = defineOperation({
     name: "app.bucket_attach",
     description:
-      "Gives an app an Object Storage bucket: at each deploy Dokkr sets S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_PREFIX (with ownFolder, the default: apps/<app>/), S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY and the matching AWS_* variables. The app's own variables with the same names win. One bucket per app; many apps may share a bucket. A live app restarts to get it. Free.",
+      "Gives an app an Object Storage bucket: at each deploy Soroi Deploy sets S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_PREFIX (with ownFolder, the default: apps/<app>/), S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY and the matching AWS_* variables. The app's own variables with the same names win. One bucket per app; many apps may share a bucket. A live app restarts to get it. Free.",
     input: attachBucketInput,
     plan: async ({ db, actor, workspace }, input) => {
       await assertBucketsAllowed(actor);

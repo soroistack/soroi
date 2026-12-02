@@ -49,7 +49,7 @@ export async function settleAbandonedOrders(db: DbOrTx, deps: DomainDeps) {
       workspaceId: order.workspaceId,
     });
     if (plan && LIVE_PLAN_STATUSES.has(plan.status)) continue;
-    const reason = `The plan was ${plan?.status ?? "removed"} before Dokkr could use the payment.`;
+    const reason = `The plan was ${plan?.status ?? "removed"} before Soroi Deploy could use the payment.`;
     try {
       const result =
         order.status === "charged"

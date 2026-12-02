@@ -210,7 +210,7 @@ export async function claimHostCommands(
         const message =
           error instanceof Error
             ? error.message
-            : "Dokkr could not get access to the repository.";
+            : "Soroi Deploy could not get access to the repository.";
         await failCommand(db, {
           commandId: row.id,
           error: message,
@@ -456,7 +456,7 @@ export async function ingestDeploymentLog(
   const overCap = deployment.logBytes + bytes > MAX_LOG_BYTES_PER_DEPLOYMENT;
   const lines = overCap
     ? [
-        "[Dokkr] The log is longer than Dokkr keeps. Later lines are not stored.",
+        "[Soroi Deploy] The log is longer than Soroi Deploy keeps. Later lines are not stored.",
       ]
     : chunk.lines;
   const inserted = await db

@@ -220,7 +220,7 @@ export async function renewRegistration(
       details: { orderId: order.id, reason: result.message },
     });
     await alertOperators(deps, {
-      subject: `Dokkr: renewing ${registration.name} failed`,
+      subject: `Soroi Deploy: renewing ${registration.name} failed`,
       text: `Renewing ${registration.name} at ${registration.registrar} failed: ${result.message}\nDokkr refunded the card. The domain expires on ${registration.expiresAt.toISOString()}.`,
     });
     return {
@@ -359,9 +359,9 @@ export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
         {
           subject: `Action needed: ${registration.name} was not renewed`,
           text: [
-            `Dokkr could not renew ${registration.name}: ${outcome.message}`,
+            `Soroi Deploy could not renew ${registration.name}: ${outcome.message}`,
             "",
-            `It expires on ${day(registration.expiresAt)}. Dokkr tries again tomorrow.`,
+            `It expires on ${day(registration.expiresAt)}. Soroi Deploy tries again tomorrow.`,
             `Update your card in Billing: ${baseUrl}/billing`,
             `Or renew it yourself: ${domainPageUrl(baseUrl, registration)}`,
           ].join("\n"),
@@ -408,7 +408,7 @@ export async function sendExpiryReminders(db: DbOrTx, deps: DomainDeps) {
     const text = registration.autoRenew
       ? [
           `${registration.name} renews automatically before ${when}.`,
-          `Dokkr charges about ${euros(registration.renewalCents)} to your card for one more year.`,
+          `Soroi Deploy charges about ${euros(registration.renewalCents)} to your card for one more year.`,
           `To let it expire instead, turn off auto-renew: ${url}`,
         ]
       : [

@@ -542,7 +542,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       limit: 50,
     });
     expect(logs.map((chunk) => chunk.lines.length)).toEqual([2, 1, 500, 1]);
-    expect(logs.at(-1)?.lines[0]).toMatch(/longer than Dokkr keeps/);
+    expect(logs.at(-1)?.lines[0]).toMatch(/longer than Soroi Deploy keeps/);
     const [capped] = await deploymentsOf(String(created.id));
     expect(capped?.logTruncated).toBe(true);
 
@@ -1186,10 +1186,10 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       }),
     ).toEqual([
       "Stop building acme/web (branch main) on the server. Pushes no longer deploy.",
-      "Run the images your CI builds and sends to Dokkr's deploy hook",
-      "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language). Dokkr keeps them for a switch back to git",
+      "Run the images your CI builds and sends to Soroi Deploy's deploy hook",
+      "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language). Soroi Deploy keeps them for a switch back to git",
       "Deploy each image CI sends at once",
-      "The app has no deploy token yet: create one on its CI tab. Dokkr shows it once.",
+      "The app has no deploy token yet: create one on its CI tab. Soroi Deploy shows it once.",
       "Keep the link to acme/web, so switching back is one step",
       "Nothing restarts: the running version keeps serving. Env vars, databases, domains and deploy history stay, and rollbacks still run earlier deployments.",
     ]);
@@ -1341,7 +1341,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       });
     const effects = await toImage();
     expect(effects).toContain(
-      "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language), root directory apps/site. Dokkr keeps them for a switch back to git",
+      "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language), root directory apps/site. Soroi Deploy keeps them for a switch back to git",
     );
     expect(effects).toContain(
       `Clear the start command \`${railpackStart}\`, which Railpack baked into its builds: each CI image runs its own CMD. A switch back to git restores it`,
@@ -1368,7 +1368,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
         build: { rootDirectory: "apps/web" },
       }),
     ).rejects.toThrow(
-      /runs images from CI, so Dokkr does not build it and its root directory would not apply/,
+      /runs images from CI, so Soroi Deploy does not build it and its root directory would not apply/,
     );
     await expect(
       run(member, "app.update_settings", {
@@ -2096,7 +2096,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).rejects.toThrow(/no longer available/);
   });
 
-  it("points a domain at the server, regenerates routes, and removes only Dokkr's records", async () => {
+  it("points a domain at the server, regenerates routes, and removes only Soroi Deploy's records", async () => {
     const { db, drizzle, cloud } = t.get();
     const { member, server, profile } = await appServerMember();
     const created = await run(member, "app.create", {

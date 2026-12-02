@@ -28,7 +28,7 @@ export const getNetworkTool = defineMcpTool({
     "Shows one private network: subnets, attached servers with private IPs, and servers that could join it (canAttach is true when the network has a subnet in the server's network zone).",
   access: "read",
   input: z.object({
-    networkId: z.uuid().describe("The Dokkr ID of the network."),
+    networkId: z.uuid().describe("The Soroi Deploy ID of the network."),
   }),
   run: async ({ db, workspace }, input) => {
     const network = await getNetworkDetail(db, workspace.id, input.networkId);

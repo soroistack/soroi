@@ -65,7 +65,7 @@ const FINAL_FAILURES = new Set([
 ]);
 
 export const MISSING_AUTH_CODE =
-  "Dokkr needs the domain's auth code to start the transfer. Start the transfer again on the Domains page in Dokkr and enter the code there.";
+  "Soroi Deploy needs the domain's auth code to start the transfer. Start the transfer again on the Domains page in Soroi Deploy and enter the code there.";
 
 export function transferOrderKey(planId: string, domain: string) {
   return `transfer:${planId}:${domain}`;
@@ -211,7 +211,7 @@ export async function executeTransfer(
         );
       }
     } catch (error) {
-      const reason = `Dokkr could not create the DNS zone: ${error instanceof Error ? error.message : "unknown error"}`;
+      const reason = `Soroi Deploy could not create the DNS zone: ${error instanceof Error ? error.message : "unknown error"}`;
       await refund(reason);
       throw failed(`${reason} Your card was refunded.`, error);
     }
@@ -250,8 +250,8 @@ export async function executeTransfer(
       const reason = `The registrar did not answer: ${again instanceof Error ? again.message : "unknown error"}`;
       await refund(reason);
       await alertOperators(deps, {
-        subject: `Dokkr: check the transfer of ${domain} at ${order.registrar}`,
-        text: `Starting the transfer of ${domain} (order ${order.id}) failed twice without a clear answer. Dokkr refunded the card. Check that ${order.registrar} did not start it anyway, and cancel it there if it did.`,
+        subject: `Soroi Deploy: check the transfer of ${domain} at ${order.registrar}`,
+        text: `Starting the transfer of ${domain} (order ${order.id}) failed twice without a clear answer. Soroi Deploy refunded the card. Check that ${order.registrar} did not start it anyway, and cancel it there if it did.`,
       });
       throw failed(`${reason} Your card was refunded.`, again);
     }
@@ -260,11 +260,11 @@ export async function executeTransfer(
     await refund(result.message);
     if (result.reason === "insufficient_funds") {
       await alertOperators(deps, {
-        subject: `Dokkr: ${order.registrar} balance too low`,
+        subject: `Soroi Deploy: ${order.registrar} balance too low`,
         text: `Transferring ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
       });
       throw failed(
-        `Dokkr could not start the transfer of ${domain} right now. Your card was refunded. Try again later.`,
+        `Soroi Deploy could not start the transfer of ${domain} right now. Your card was refunded. Try again later.`,
       );
     }
     throw failed(
@@ -367,12 +367,12 @@ async function completeTransfer(
     db,
     order.workspaceId,
     {
-      subject: `${order.domain} is now in Dokkr`,
+      subject: `${order.domain} is now in Soroi Deploy`,
       text: [
         `The transfer of ${order.domain} is complete.`,
         nameserversSet
-          ? "Dokkr pointed it at Dokkr's nameservers. Your DNS records in Dokkr now answer for it."
-          : "Dokkr could not point it at Dokkr's nameservers yet and tries again within the hour.",
+          ? "Soroi Deploy pointed it at Soroi Deploy's nameservers. Your DNS records in Soroi Deploy now answer for it."
+          : "Soroi Deploy could not point it at Soroi Deploy's nameservers yet and tries again within the hour.",
         `It renews every year while auto-renew is on: ${zone ? `${baseUrl}/domains/${zone.id}` : `${baseUrl}/domains`}`,
       ].join("\n"),
     },
@@ -409,10 +409,10 @@ async function failTransfer(
     {
       subject: `The transfer of ${order.domain} did not go through`,
       text: [
-        `The transfer of ${order.domain} to Dokkr failed: ${message}`,
+        `The transfer of ${order.domain} to Soroi Deploy failed: ${message}`,
         refunded.status === "refund_failed"
-          ? "Dokkr refunds your payment by hand. You get an email when it is done."
-          : "Dokkr refunded your payment.",
+          ? "Soroi Deploy refunds your payment by hand. You get an email when it is done."
+          : "Soroi Deploy refunded your payment.",
         "The domain stays at your current registrar. Check that it is unlocked and that the auth code is right, then start the transfer again.",
       ].join("\n"),
     },
@@ -491,11 +491,11 @@ async function alertIfStuck(
   const days = Math.floor((now.getTime() - startedAt.getTime()) / DAY_MS);
   await updateOrder(db, order.id, { transferStuckAlertedAt: now });
   await alertOperators(deps, {
-    subject: `Dokkr: the transfer of ${order.domain} is stuck`,
+    subject: `Soroi Deploy: the transfer of ${order.domain} is stuck`,
     text: [
       `The transfer of ${order.domain} (order ${order.id}) at ${order.registrar} is pending after ${days} days.`,
       state === "error"
-        ? "Dokkr cannot read its status from the registrar."
+        ? "Soroi Deploy cannot read its status from the registrar."
         : "The registrar still reports it as pending.",
       "Check it at the registrar. If it cannot complete, cancel it there and refund the invoice with a credit note in the Stripe Dashboard.",
     ].join("\n"),

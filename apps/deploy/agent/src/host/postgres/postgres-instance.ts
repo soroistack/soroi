@@ -269,7 +269,7 @@ export async function ensurePostgres(
   )?.trim();
   if (existing && existing !== command.version) {
     throw new Error(
-      `The data directory holds Postgres ${existing}. Dokkr does not change the major version in place.`,
+      `The data directory holds Postgres ${existing}. Soroi Deploy does not change the major version in place.`,
     );
   }
   const refresh = command.refreshImage === true;

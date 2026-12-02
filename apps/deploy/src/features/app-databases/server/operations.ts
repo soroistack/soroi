@@ -221,7 +221,7 @@ export function createAppDatabaseOperations(
     name: "app.add_database",
     toolName: "add_app_database",
     description:
-      "Gives an app its own Postgres database on its app server, free: Dokkr starts one shared Postgres per server (if none runs yet), creates a database and a role that owns only it, and sets DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD in the app's env. Copied every night, encrypted, to the locked backup bucket and kept 30 days. Only apps on that server can connect. A live app restarts to get it. Best for small apps; for a large or busy database use create_database (a dedicated server, paid).",
+      "Gives an app its own Postgres database on its app server, free: Soroi Deploy starts one shared Postgres per server (if none runs yet), creates a database and a role that owns only it, and sets DATABASE_URL, PGHOST, PGPORT, PGDATABASE, PGUSER and PGPASSWORD in the app's env. Copied every night, encrypted, to the locked backup bucket and kept 30 days. Only apps on that server can connect. A live app restarts to get it. Best for small apps; for a large or busy database use create_database (a dedicated server, paid).",
     input: addDatabaseInput,
     plan: async (ctx, input) => {
       const { app, appServerId, serverResourceId } = await requireAppWithServer(
@@ -377,7 +377,7 @@ export function createAppDatabaseOperations(
     name: "app.rotate_database_password",
     toolName: "rotate_app_database_password",
     description:
-      "Gives an app's shared Postgres role a new password, updates DATABASE_URL and PGPASSWORD, and restarts the app with its current version so it uses the new one. Dokkr shows the new password once on the app page. Free.",
+      "Gives an app's shared Postgres role a new password, updates DATABASE_URL and PGPASSWORD, and restarts the app with its current version so it uses the new one. Soroi Deploy shows the new password once on the app page. Free.",
     input: rotateDatabasePasswordInput,
     plan: async (ctx, input) => {
       const { app } = await requireAppWithServer(ctx, input.appId);
@@ -393,7 +393,7 @@ export function createAppDatabaseOperations(
           app.currentDeploymentId
             ? `Restart app "${app.name}" with its current version. New connections with the old password fail until it runs again`
             : "The app's first deploy gets the new password",
-          "Dokkr shows the new password once on the app page",
+          "Soroi Deploy shows the new password once on the app page",
         ],
         destructive: false,
         paid: false,
@@ -454,7 +454,7 @@ export function createAppDatabaseOperations(
     name: "postgres.backup_now",
     toolName: "backup_shared_postgres",
     description:
-      "Starts a backup of a server's shared Postgres now: full (default) or diff (changes since the last full). Dokkr also backs up by itself: weekly full, daily diff, WAL continuously. Free.",
+      "Starts a backup of a server's shared Postgres now: full (default) or diff (changes since the last full). Soroi Deploy also backs up by itself: weekly full, daily diff, WAL continuously. Free.",
     input: sharedBackupNowInput,
     plan: async ({ db, workspace }, input) => {
       const { instance, label } = await requireInstance(
@@ -790,7 +790,7 @@ export function createAppDatabaseOperations(
     name: "postgres.reset_backup_access",
     toolName: "reset_shared_postgres_backup_access",
     description:
-      "Gives a server's shared Postgres new credentials for its backup storage: a new password for its own storage account and a new key on the server. The old ones stop working. A server without backups, or with backups in the old Object Storage, moves to Dokkr's backup storage: a new repository and a fresh full backup. Free.",
+      "Gives a server's shared Postgres new credentials for its backup storage: a new password for its own storage account and a new key on the server. The old ones stop working. A server without backups, or with backups in the old Object Storage, moves to Soroi Deploy's backup storage: a new repository and a fresh full backup. Free.",
     input: instanceIdInput,
     plan: async ({ db, workspace }, input) => {
       const { instance, label } = await requireInstance(
@@ -807,7 +807,7 @@ export function createAppDatabaseOperations(
           ]
         : (await hasBackupCapacity(db))
           ? [
-              "Create a backup storage account for this server in Dokkr's backup storage. Only this server can reach it",
+              "Create a backup storage account for this server in Soroi Deploy's backup storage. Only this server can reach it",
               "Point pgBackRest at it, create a new repository there and take a fresh full backup at once",
               "WAL archiving continues into the new repository",
               "Backups this server made before in Object Storage are no longer used: restores reach only backups from now on",
@@ -815,13 +815,13 @@ export function createAppDatabaseOperations(
           : null;
       if (!effects) {
         throw refuse(
-          "Dokkr has no backup storage free right now. Try again later.",
+          "Soroi Deploy has no backup storage free right now. Try again later.",
         );
       }
       return {
         summary: instance.backupAccountId
           ? `Reset the backup access of ${label}`
-          : `Move the backups of ${label} to Dokkr's backup storage`,
+          : `Move the backups of ${label} to Soroi Deploy's backup storage`,
         effects: [...effects, "The apps keep running"],
         destructive: false,
         paid: false,
@@ -852,7 +852,7 @@ export function createAppDatabaseOperations(
         );
         if (!account) {
           throw refuse(
-            "Dokkr has no backup storage free right now. Try again later.",
+            "Soroi Deploy has no backup storage free right now. Try again later.",
           );
         }
         // The old repository's backups cannot be restored from the new one.
@@ -880,7 +880,7 @@ export function createAppDatabaseOperations(
     name: "postgres.remove_instance",
     toolName: "remove_shared_postgres",
     description:
-      "Removes a server's shared Postgres once no database is left on it: stops its container and deletes its data directory, which frees its memory for apps. Refuses while any database or restored copy is still there. Its backups stay for their retention, then Dokkr deletes them; the nightly locked copies stay until they expire. A database added later starts a new shared Postgres. Free.",
+      "Removes a server's shared Postgres once no database is left on it: stops its container and deletes its data directory, which frees its memory for apps. Refuses while any database or restored copy is still there. Its backups stay for their retention, then Soroi Deploy deletes them; the nightly locked copies stay until they expire. A database added later starts a new shared Postgres. Free.",
     input: instanceIdInput,
     plan: async ({ db, workspace }, input) => {
       const { instance, server, label } = await requireInstance(
@@ -889,7 +889,8 @@ export function createAppDatabaseOperations(
         input.instanceId,
       );
       const blocker = await instanceRemovalBlocker(db, instance);
-      if (blocker) throw refuse(`Dokkr cannot remove ${label}: ${blocker}`);
+      if (blocker)
+        throw refuse(`Soroi Deploy cannot remove ${label}: ${blocker}`);
       return {
         summary: `Remove ${label}`,
         effects: [
@@ -897,7 +898,7 @@ export function createAppDatabaseOperations(
           `Frees its ${formatMb(instance.memoryMb)} of memory for the apps on "${server.name}"`,
           ...(instance.backupAccountId
             ? [
-                `Its backups stay ${instance.backupRetentionDays} days, then Dokkr deletes them`,
+                `Its backups stay ${instance.backupRetentionDays} days, then Soroi Deploy deletes them`,
               ]
             : []),
           `Nightly locked copies of databases it held stay until they expire (${OFFSITE_RETENTION_DAYS} days)`,
@@ -916,7 +917,8 @@ export function createAppDatabaseOperations(
         input.instanceId,
       );
       const blocker = await instanceRemovalBlocker(db, instance);
-      if (blocker) throw refuse(`Dokkr cannot remove ${label}: ${blocker}`);
+      if (blocker)
+        throw refuse(`Soroi Deploy cannot remove ${label}: ${blocker}`);
       const loaded = await load();
       await queueInstanceRemoval(db, instance, loaded.box, planId);
       return { instanceId: instance.id, appServerId: instance.appServerId };
@@ -942,7 +944,7 @@ export function createAppDatabaseOperations(
     name: "app.share_database",
     toolName: "share_app_database",
     description:
-      "Lets an app use another app's shared Postgres database on the same server, e.g. a second app that reads the first one's users. Dokkr creates a login role for the app with CONNECT on that database (and CREATE with allowCreate, so it can make its own schema), stores its password encrypted and sets the connection URL in the app's env under envKey (default DATABASE_URL). The role owns no tables: the database's own app (its migrations) or its owner grants what the role may read. A role that exists already but that Dokkr does not know (made by hand) gets a new password, so Dokkr manages it from then on. A live app restarts to get the env and to reach Postgres. Free.",
+      "Lets an app use another app's shared Postgres database on the same server, e.g. a second app that reads the first one's users. Soroi Deploy creates a login role for the app with CONNECT on that database (and CREATE with allowCreate, so it can make its own schema), stores its password encrypted and sets the connection URL in the app's env under envKey (default DATABASE_URL). The role owns no tables: the database's own app (its migrations) or its owner grants what the role may read. A role that exists already but that Soroi Deploy does not know (made by hand) gets a new password, so Soroi Deploy manages it from then on. A live app restarts to get the env and to reach Postgres. Free.",
     input: shareDatabaseInput,
     plan: async (ctx, input) => {
       const found = await sharing(ctx, input);
@@ -951,7 +953,7 @@ export function createAppDatabaseOperations(
         summary: `Let app "${found.app.name}" use the database of app "${found.from.name}"`,
         effects: [
           `Create role "${found.role}" with ${rights} on database "${found.database.name}" of app "${found.from.name}". A role of that name made by hand gets a new password and no superuser, CREATEDB or CREATEROLE rights`,
-          `Set ${input.envKey} of app "${found.app.name}" to the connection URL. Dokkr keeps the password encrypted and never shows it`,
+          `Set ${input.envKey} of app "${found.app.name}" to the connection URL. Soroi Deploy keeps the password encrypted and never shows it`,
           `The role owns no tables. App "${found.from.name}" or the database owner grants what it may read`,
           found.app.currentDeploymentId
             ? `Restart app "${found.app.name}" with its current version, so it gets ${input.envKey} and reaches Postgres`

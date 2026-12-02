@@ -38,7 +38,7 @@ async function probeOnce(fetcher: UptimeFetch, url: string): Promise<Probe> {
     const response = await fetcher(url, {
       method: "GET",
       redirect: "manual",
-      headers: { "user-agent": "Dokkr uptime check" },
+      headers: { "user-agent": "Soroi Deploy uptime check" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     await response.body?.cancel();

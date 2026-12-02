@@ -278,7 +278,7 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
       'Launch server "web-1": CX23 (2 vCPU, 4 GB RAM, 40 GB disk) in Falkenstein (fsn1)',
     );
     expect(planned.plan.effects).toContain(
-      'Add SSH key "laptop". Dokkr sets no root password.',
+      'Add SSH key "laptop". Soroi Deploy sets no root password.',
     );
     expect(planned.plan.effects).toContain(
       "Assign a public IPv4 and IPv6 address",
@@ -381,7 +381,7 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
       monthlyCents: planned.plan.cost.monthlyCents,
     });
     expect(detail?.firewalls).toEqual([
-      { id: null, name: "Dokkr egress firewall", system: true },
+      { id: null, name: "Soroi Deploy egress firewall", system: true },
       { id: defaultFirewall?.id, name: "default", system: false },
     ]);
   });

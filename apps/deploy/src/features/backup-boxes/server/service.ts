@@ -203,7 +203,7 @@ export async function registerBackupBox(
     snapshotPlanEnabled: true,
     now: deps.now(),
   });
-  if (!row) return invalid("Dokkr already uses this Storage Box.");
+  if (!row) return invalid("Soroi Deploy already uses this Storage Box.");
   return { ok: true as const, box: row };
 }
 
@@ -388,7 +388,7 @@ export async function ensureBackupAccount(
         homeDirectory,
         password,
         access: SUBACCOUNT_ACCESS,
-        description: `Dokkr shared Postgres backups of app server ${input.appServerId}`,
+        description: `Soroi Deploy shared Postgres backups of app server ${input.appServerId}`,
         labels: {
           "dokkr/purpose": "shared-postgres-backups",
           "dokkr/app-server": input.appServerId,
@@ -574,7 +574,7 @@ export async function purgeDueAccounts(db: DbOrTx, deps: BackupBoxDeps) {
       purged += 1;
     } catch (error) {
       console.error(
-        `Dokkr could not delete backup sub-account ${account.username}`,
+        `Soroi Deploy could not delete backup sub-account ${account.username}`,
         error instanceof Error ? error.message : error,
       );
     }
@@ -624,7 +624,7 @@ export async function syncBoxStats(db: DbOrTx, deps: BackupBoxDeps) {
         .where(eq(BackupBox.id, row.id));
     } catch (error) {
       console.error(
-        `Dokkr could not read backup box ${row.name}`,
+        `Soroi Deploy could not read backup box ${row.name}`,
         error instanceof Error ? error.message : error,
       );
     }

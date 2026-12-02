@@ -26,10 +26,10 @@ export const ICANN_EMAIL_NOTICE =
   "The registry emails the owner address to confirm it. Click the link within 15 days, or the domain stops working until you do.";
 
 export const NON_REFUNDABLE_NOTICE =
-  "Domain purchases are non-refundable. Dokkr refunds you only when the registration itself fails.";
+  "Domain purchases are non-refundable. Soroi Deploy refunds you only when the registration itself fails.";
 
 export const GDPR_NOTICE =
-  "The domain is registered in your name. Dokkr is the controller of these details and shares them only with the registrar and the registry, as registration requires.";
+  "The domain is registered in your name. Soroi Deploy is the controller of these details and shares them only with the registrar and the registry, as registration requires.";
 
 // Domain prices are shown excl. VAT. Stripe Tax adds VAT on the invoice.
 export const VAT_NOTICE =
@@ -95,7 +95,7 @@ export function invoiceLine(order: { kind: OrderKind; domain: string }) {
     case "renew":
       return `${order.domain} — renewal, 1 year`;
     case "transfer":
-      return `${order.domain} — transfer to Dokkr, incl. 1 more year`;
+      return `${order.domain} — transfer to Soroi Deploy, incl. 1 more year`;
   }
 }
 
@@ -274,7 +274,7 @@ export const searchDomainsInput = z.object({
       "Use letters, digits and hyphens.",
     )
     .describe(
-      'A name like "combobulator" (Dokkr tries popular endings) or a full domain like "combobulator.app".',
+      'A name like "combobulator" (Soroi Deploy tries popular endings) or a full domain like "combobulator.app".',
     ),
 });
 
@@ -304,12 +304,16 @@ export const purchaseDomainInput = z.object({
 });
 
 export const setAutoRenewInput = z.object({
-  registrationId: z.uuid().describe("The Dokkr ID of the domain registration."),
+  registrationId: z
+    .uuid()
+    .describe("The Soroi Deploy ID of the domain registration."),
   autoRenew: z.boolean(),
 });
 
 export const renewDomainInput = z.object({
-  registrationId: z.uuid().describe("The Dokkr ID of the domain registration."),
+  registrationId: z
+    .uuid()
+    .describe("The Soroi Deploy ID of the domain registration."),
 });
 
 export const suspendDomainInput = z.object({
@@ -323,7 +327,7 @@ export const transferDomainInput = z.object({
       (name) => name.split(".").length === 2,
       "Transfer the domain itself, e.g. example.com, not a subdomain.",
     )
-    .describe("The domain to move to Dokkr, e.g. combobulator.app."),
+    .describe("The domain to move to Soroi Deploy, e.g. combobulator.app."),
 });
 
 // The EPP code from the current registrar. It reaches Dokkr only with domains.confirmTransfer.
@@ -370,7 +374,7 @@ export const TRANSFER_STEPS = [
   { key: "charged", label: "Card charged" },
   { key: "requested", label: "Transfer requested" },
   { key: "waiting", label: "Waiting for your current registrar" },
-  { key: "active", label: "In Dokkr, nameservers set" },
+  { key: "active", label: "In Soroi Deploy, nameservers set" },
 ] as const;
 
 export type TransferStepStatus = "pending" | "running" | "done" | "failed";

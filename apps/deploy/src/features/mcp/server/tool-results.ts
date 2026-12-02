@@ -41,7 +41,7 @@ function awaitingApproval(
   const url = approvalUrl(baseUrl, plan.id);
   return {
     text: [
-      "This change needs approval from a person in Dokkr. Nothing has changed yet.",
+      "This change needs approval from a person in Soroi Deploy. Nothing has changed yet.",
       `Reason: ${reason}`,
       `Plan: ${plan.summary}`,
       "Effects:",
@@ -52,7 +52,7 @@ function awaitingApproval(
         : []),
       `Ask the user to approve or reject it here: ${url}`,
       `The plan expires at ${plan.expiresAt.toISOString()}.`,
-      `After the user approves, call get_plan_status with planId "${plan.id}". Dokkr runs the plan when the user approves it in Dokkr. If the status is "approved" but not "executed", call execute_approved_plan.`,
+      `After the user approves, call get_plan_status with planId "${plan.id}". Soroi Deploy runs the plan when the user approves it in Soroi Deploy. If the status is "approved" but not "executed", call execute_approved_plan.`,
     ].join("\n"),
     data: {
       status: "awaiting_approval",
@@ -70,7 +70,7 @@ export function operationToolOutput(
   if (!outcome.ok) {
     return {
       isError: true,
-      text: `Dokkr refused the request: ${outcome.message}`,
+      text: `Soroi Deploy refused the request: ${outcome.message}`,
       data: { status: "refused", reason: outcome.reason },
     };
   }
@@ -97,7 +97,7 @@ export function operationToolOutput(
     case "reject":
       return {
         isError: true,
-        text: `Dokkr cannot run this change: ${decision.reason}`,
+        text: `Soroi Deploy cannot run this change: ${decision.reason}`,
         data: { status: "rejected", reason: decision.reason, planId: plan.id },
       };
     case "await_approval":
