@@ -27,10 +27,18 @@ async function personId() {
   return current.user.id;
 }
 
+// Like the other settings pages, shows only the session's active workspace.
 async function accessView(userId: string) {
+  const [current, workspaces] = await Promise.all([
+    auth.workspaces.current(),
+    accessOf(userId),
+  ]);
+  const workspace =
+    workspaces.find((row) => row.workspaceId === current?.workspace.id) ?? null;
   return {
     apps: reachableApps().map((id) => ({ id, name: suiteApp(id).name })),
-    workspaces: await accessOf(userId),
+    workspace,
+    otherWorkspaces: workspaces.length - (workspace ? 1 : 0),
   };
 }
 
@@ -51,7 +59,7 @@ export const getAgentsPage = createServerFn().handler(async () => {
 
 const accessInput = z.object({
   workspaceId: z.uuid(),
-  app: z.enum(MCP_APPS),
+  apps: z.array(z.enum(MCP_APPS)).min(1).max(MCP_APPS.length),
   level: z.enum(ACCESS_LEVELS),
 });
 

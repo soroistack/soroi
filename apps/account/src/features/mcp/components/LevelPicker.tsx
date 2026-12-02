@@ -17,7 +17,7 @@ export function LevelPicker({
 }: {
   name: string;
   label: string;
-  value: AccessLevel;
+  value: AccessLevel | null;
   disabled?: boolean;
   onChange: (level: AccessLevel) => void;
 }) {

@@ -38,7 +38,7 @@ export function ConsentPage() {
   return (
     <AuthLayout
       title={`Connect ${clientName}?`}
-      description="It gets the Soroi apps and workspaces you allow below, as you. It can never approve paid or destructive plans in Deploy."
+      description="It gets the Soroi apps you allow below, as you. It can never approve paid or destructive plans in Deploy."
     >
       <div className="flex flex-col gap-3">
         <p className="text-fg-muted text-sm">
@@ -54,17 +54,19 @@ export function ConsentPage() {
           </p>
         ) : null}
       </div>
-      {page.workspaces.map((workspace) => (
+      {page.workspace ? (
         <WorkspaceAccessSection
-          key={workspace.workspaceId}
-          workspaceId={workspace.workspaceId}
-          workspaceName={workspace.workspaceName}
-          levels={workspace.apps}
+          key={page.workspace.workspaceId}
+          workspaceId={page.workspace.workspaceId}
+          workspaceName={page.workspace.workspaceName}
+          levels={page.workspace.apps}
           apps={page.apps}
-          showName={page.workspaces.length > 1}
         />
-      ))}
+      ) : null}
       <p className="text-fg-muted text-sm">
+        {page.otherWorkspaces > 0
+          ? `It also reaches your ${page.otherWorkspaces === 1 ? "other workspace" : `${page.otherWorkspaces} other workspaces`} with the settings you chose there. `
+          : null}
         These settings apply to all your agents. You can change them and
         disconnect agents any time in Soroi Account, MCP.
       </p>

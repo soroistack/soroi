@@ -36,16 +36,16 @@ export function AgentsPage() {
           <CodeBlock code={page.command} label="Copy command" />
         </div>
       </Section>
-      {page.workspaces.map((workspace) => (
+      {page.workspace ? (
         <WorkspaceAccessSection
-          key={workspace.workspaceId}
-          workspaceId={workspace.workspaceId}
-          workspaceName={workspace.workspaceName}
-          levels={workspace.apps}
+          key={page.workspace.workspaceId}
+          workspaceId={page.workspace.workspaceId}
+          workspaceName={page.workspace.workspaceName}
+          levels={page.workspace.apps}
           apps={page.apps}
-          showName={page.workspaces.length > 1}
+          description="Applies to every connected agent at once. Switch workspace at the top to set another one."
         />
-      ))}
+      ) : null}
       <Section
         title="Connected agents"
         description="Each agent you signed in. Disconnecting one ends its access at once."

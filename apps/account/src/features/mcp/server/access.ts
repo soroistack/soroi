@@ -47,19 +47,19 @@ export async function accessOf(userId: string): Promise<WorkspaceAccess[]> {
   });
 }
 
-// Sets one app's access in one workspace. Only for workspaces the person is a member of.
+// Sets the access of one or more apps in one workspace. Only for workspaces the person is a member of.
 export async function setAccess(args: {
   userId: string;
   workspaceId: string;
-  app: McpAppId;
+  apps: McpAppId[];
   level: AccessLevel;
 }) {
   const { rowCount } = await pool.query(
     `insert into mcp.access (user_id, workspace_id, app, level)
-     select $1, $2, $3, $4
+     select $1, $2, app, $4 from unnest($3::text[]) as app
      where exists (select 1 from auth.members where user_id = $1 and workspace_id = $2)
      on conflict (user_id, workspace_id, app) do update set level = excluded.level, updated_at = now()`,
-    [args.userId, args.workspaceId, args.app, args.level],
+    [args.userId, args.workspaceId, args.apps, args.level],
   );
   return rowCount ? { ok: true as const } : { ok: false as const };
 }

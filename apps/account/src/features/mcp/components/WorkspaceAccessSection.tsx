@@ -20,26 +20,33 @@ export function WorkspaceAccessSection({
   workspaceName,
   levels,
   apps,
-  showName,
+  description = "Applies to every connected agent at once.",
 }: {
   workspaceId: string;
   workspaceName: string;
   levels: Record<McpAppId, AccessLevel>;
   apps: App[];
-  showName: boolean;
+  description?: string;
 }) {
   const router = useRouter();
   const [shown, setShown] = useState(levels);
-  const [saving, setSaving] = useState<McpAppId | null>(null);
+  const [saving, setSaving] = useState(false);
+  const first = apps[0] ? shown[apps[0].id] : null;
+  const allLevel = apps.every((app) => shown[app.id] === first) ? first : null;
 
-  async function change(app: McpAppId, level: AccessLevel) {
-    const before = shown[app];
-    setShown((current) => ({ ...current, [app]: level }));
-    setSaving(app);
-    const result = await setAppAccess({ data: { workspaceId, app, level } });
-    setSaving(null);
+  async function change(ids: McpAppId[], level: AccessLevel) {
+    const before = shown;
+    setShown((current) => ({
+      ...current,
+      ...Object.fromEntries(ids.map((id) => [id, level])),
+    }));
+    setSaving(true);
+    const result = await setAppAccess({
+      data: { workspaceId, apps: ids, level },
+    });
+    setSaving(false);
     if (!result.ok) {
-      setShown((current) => ({ ...current, [app]: before }));
+      setShown(before);
       return void toast.error("Could not save. Reload the page and try again.");
     }
     await router.invalidate();
@@ -47,13 +54,26 @@ export function WorkspaceAccessSection({
 
   return (
     <Section
-      title={showName ? workspaceName : "What agents may do"}
-      description={
-        showName
-          ? `What your agents may do in ${workspaceName}.`
-          : "Per app. Changes apply to every connected agent at once."
-      }
+      title={`What agents may do in ${workspaceName}`}
+      description={description}
     >
+      <SettingRow
+        label="All apps"
+        action={
+          <LevelPicker
+            name={`${workspaceId}-all`}
+            label={`All apps in ${workspaceName}`}
+            value={allLevel}
+            disabled={saving}
+            onChange={(level) =>
+              void change(
+                apps.map((app) => app.id),
+                level,
+              )
+            }
+          />
+        }
+      />
       {apps.map((app) => (
         <SettingRow
           key={app.id}
@@ -64,8 +84,8 @@ export function WorkspaceAccessSection({
               name={`${workspaceId}-${app.id}`}
               label={`${app.name} in ${workspaceName}`}
               value={shown[app.id]}
-              disabled={saving === app.id}
-              onChange={(level) => void change(app.id, level)}
+              disabled={saving}
+              onChange={(level) => void change([app.id], level)}
             />
           }
         />
