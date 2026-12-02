@@ -23,8 +23,11 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
             {project.slug}
           </span>
         </div>
-        {project.stats.drafts > 0 ? (
-          <Badge tone="draft">{project.stats.drafts} drafts</Badge>
+        {project.stats.branches > 0 ? (
+          <Badge tone="branch">
+            {project.stats.branches}{" "}
+            {project.stats.branches === 1 ? "branch" : "branches"}
+          </Badge>
         ) : null}
       </div>
       <LocaleProgress

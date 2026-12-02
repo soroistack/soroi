@@ -4,7 +4,7 @@ import { cn } from "~/ui/class-names";
 const TONES = {
   neutral: "border-line-strong bg-raised/60 text-fg-muted",
   accent: "border-accent/30 bg-accent/10 text-accent",
-  draft: "border-plasma/35 bg-plasma/10 text-plasma",
+  branch: "border-plasma/35 bg-plasma/10 text-plasma",
   danger: "border-danger/35 bg-danger/10 text-danger",
   add: "border-add/30 bg-add-bg text-add",
 } as const;

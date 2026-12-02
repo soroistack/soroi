@@ -20,13 +20,13 @@ import { staleAfterSave } from "./sync-state";
 interface TextsResponse {
   project: { slug: string; name: string; sourceLocale: string };
   locales: { code: string; name: string }[];
+  // Open branches. The editor can save to main or to one of them.
+  branches: string[];
   user: { name: string };
   keys: OverlayKey[];
   // Steps to reach a key's page, written in Copydeck. Only for pages on this origin.
   guides: Record<string, { url: string; title: string; steps: string }[]>;
 }
-
-const DEFAULT_DRAFT_GROUP = "Next release";
 
 type Child = Node | string | null | false | undefined;
 
@@ -66,6 +66,8 @@ function start() {
   }
   const base = new URL(script.src).origin;
   const pageLocale = script.dataset.locale ?? document.documentElement.lang;
+  // The branch this site runs (`translate pull --branch`). Saves go there unless the person picks another.
+  const pageBranch = script.dataset.branch ?? "main";
 
   const host = h("div", { id: "copydeck-overlay" });
   const shadow = host.attachShadow({ mode: "open" });
@@ -394,12 +396,27 @@ function start() {
       value: lastMessage,
       placeholder: "e.g. Shorter button text, task ABC-42",
     }) as HTMLInputElement;
-    const draft = h("input", { type: "checkbox" }) as HTMLInputElement;
-    const group = h("input", {
-      value: DEFAULT_DRAFT_GROUP,
-      "aria-label": "Draft group",
-    }) as HTMLInputElement;
-    const groupRow = h("label", {}, "Draft group", group);
+    const remembered = sessionStorage.getItem("copydeck:branch");
+    let branch =
+      [remembered, pageBranch].find(
+        (name) => name === "main" || (name && data.branches.includes(name)),
+      ) ?? "main";
+    const branchSelect = h(
+      "select",
+      {
+        "aria-label": "Save to",
+        onChange: (event: Event) => {
+          branch = (event.target as HTMLSelectElement).value;
+          sessionStorage.setItem("copydeck:branch", branch);
+          syncBranch();
+          showKey();
+        },
+      },
+      ...["main", ...data.branches].map((name) =>
+        h("option", { value: name, selected: name === branch }, name),
+      ),
+    ) as HTMLSelectElement;
+    const branchRow = h("label", {}, "Save to", branchSelect);
     const keyLine = h("span", { className: "key" });
     const openLink = h(
       "a",
@@ -418,12 +435,20 @@ function start() {
       return data.keys.find((item) => item.key === key);
     }
 
-    function edited() {
+    // The text the chosen branch shows: its own, or main's where it changed nothing.
+    function shownText(code: string) {
       const entryKey = current();
+      if (branch !== "main") {
+        const own = entryKey?.branches?.[branch]?.[code];
+        if (own !== undefined) return own;
+      }
+      return entryKey?.values[code] ?? "";
+    }
+
+    function edited() {
       const changes: Record<string, string> = {};
       for (const [code, input] of inputs) {
-        if (input.value !== (entryKey?.values[code] ?? ""))
-          changes[code] = input.value;
+        if (input.value !== shownText(code)) changes[code] = input.value;
       }
       return changes;
     }
@@ -431,7 +456,7 @@ function start() {
     // Warns before saving that the languages left alone may now say something else.
     function updateSyncHint() {
       const entryKey = current();
-      if (!entryKey || draft.checked) {
+      if (!entryKey || branch !== "main") {
         syncHint.textContent = "";
         return;
       }
@@ -465,9 +490,10 @@ function start() {
             placeholder: `No ${item.name} text yet`,
             onInput: updateSyncHint,
           }) as HTMLTextAreaElement;
-          input.value = entryKey?.values[item.code] ?? "";
+          input.value = shownText(item.code);
           inputs.set(item.code, input);
-          const since = entryKey?.stale?.[item.code];
+          const since =
+            branch === "main" ? entryKey?.stale?.[item.code] : undefined;
           return h(
             "label",
             {},
@@ -494,13 +520,11 @@ function start() {
       updateSyncHint();
     }
 
-    function syncDraft() {
-      groupRow.style.display = draft.checked ? "flex" : "none";
-      save.className = draft.checked ? "draft" : "primary";
-      save.textContent = draft.checked ? "Save drafts" : "Save";
+    function syncBranch() {
+      save.className = branch === "main" ? "primary" : "branch";
+      save.textContent = branch === "main" ? "Save" : `Save to ${branch}`;
       updateSyncHint();
     }
-    draft.addEventListener("change", syncDraft);
 
     const picker =
       entry.keys.length > 1
@@ -553,13 +577,7 @@ function start() {
       fields,
       syncHint,
       h("label", {}, "Why?", message),
-      h(
-        "label",
-        { className: "check" },
-        draft,
-        "Save as drafts for a coming release",
-      ),
-      groupRow,
+      data.branches.length > 0 ? branchRow : null,
       error,
       h(
         "div",
@@ -591,22 +609,20 @@ function start() {
             method: "POST",
             body: JSON.stringify({
               message: message.value,
+              branch: branch === "main" ? undefined : branch,
               edits: Object.entries(changes).map(([code, value]) => ({
                 key,
                 locale: code,
                 value,
-                draft: draft.checked,
-                draftGroup: draft.checked
-                  ? group.value || DEFAULT_DRAFT_GROUP
-                  : undefined,
               })),
             }),
           },
         );
         const entryKey = current();
         let staleNow: string[] = [];
-        if (entryKey && draft.checked) {
-          Object.assign(entryKey.drafts, changes);
+        if (entryKey && branch !== "main") {
+          entryKey.branches = entryKey.branches ?? {};
+          Object.assign((entryKey.branches[branch] ??= {}), changes);
         } else if (entryKey) {
           const before = entryKey.stale ?? {};
           entryKey.stale = staleAfterSave(entryKey, changes);
@@ -617,13 +633,13 @@ function start() {
         }
         const pageValue = changes[locale];
         if (
-          !draft.checked &&
+          branch === pageBranch &&
           pageValue !== undefined &&
           !/\{|%[sd]/.test(pageValue)
         )
           applyText(entry, pageValue);
         const saved = result.changeNumber
-          ? `Saved as change #${result.changeNumber}${draft.checked ? " (drafts)" : ""}`
+          ? `Saved as change #${result.changeNumber}${branch === "main" ? "" : ` on ${branch}`}`
           : "Nothing changed";
         flash(
           staleNow.length > 0
@@ -642,7 +658,7 @@ function start() {
     }
 
     showKey();
-    syncDraft();
+    syncBranch();
     shadow.append(form);
     place(target, form);
     card = form;

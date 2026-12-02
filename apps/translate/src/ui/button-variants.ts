@@ -13,7 +13,7 @@ export const buttonVariants = cva(
           "border-line-strong bg-raised/70 text-fg hover:not-disabled:border-accent/50 hover:not-disabled:bg-raised border",
         ghost:
           "text-fg-muted hover:not-disabled:bg-raised/70 hover:not-disabled:text-fg",
-        draft:
+        branch:
           "border-plasma/40 bg-plasma/12 text-plasma hover:not-disabled:bg-plasma hover:not-disabled:text-canvas border",
         danger:
           "border-danger/40 bg-danger/12 text-danger hover:not-disabled:bg-danger hover:not-disabled:text-canvas border",

@@ -33,7 +33,7 @@ export const projectsRouter = createTRPCRouter({
       sourceLocale,
       locales,
       changeCount,
-      stats: stats.get(id) ?? { keys: 0, drafts: 0, stale: 0, filled: {} },
+      stats: stats.get(id) ?? { keys: 0, branches: 0, stale: 0, filled: {} },
     };
   }),
 

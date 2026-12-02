@@ -29,6 +29,8 @@ function label(revision: Revision) {
       return "Note changed";
     case "confirmed":
       return "Checked, still matches";
+    case "reverted":
+      return "Back to main's text";
   }
 }
 
@@ -46,7 +48,7 @@ function deletedValues(before: string | null) {
 }
 
 export function RevisionLine({ revision }: { revision: Revision }) {
-  const isDraft = revision.kind === "draft";
+  const isDraft = revision.kind === "draft" || revision.kind === "reverted";
   return (
     <li className="flex flex-col gap-0.5 text-sm">
       <span className="text-2xs text-fg-subtle flex items-center gap-1.5">

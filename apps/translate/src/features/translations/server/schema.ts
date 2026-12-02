@@ -19,7 +19,7 @@ export const translationKey = translateSchema.table(
   (table) => [unique().on(table.projectId, table.key)],
 );
 
-// One cell of the sheet. `value` is what `translate pull` writes. `draftValue` waits for "Publish drafts".
+// One cell of main. `value` is what `translate pull` writes. Branches keep their texts in `branch_text`.
 export const translation = translateSchema.table(
   "translation",
   (t) => ({
@@ -29,8 +29,6 @@ export const translation = translateSchema.table(
       .references(() => translationKey.id, { onDelete: "cascade" }),
     locale: t.text().notNull(),
     value: t.text(),
-    draftValue: t.text(),
-    draftGroup: t.text(),
     updatedAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedById: t.uuid(),
     // When this text was last written or checked against the key's other languages.
@@ -63,6 +61,10 @@ export const changeSet = translateSchema.table(
     authorId: t.uuid(),
     // The API token that made the change, for CLI and MCP writes. Kept as a name so it survives revoking.
     tokenName: t.text(),
+    // The branch the change was made on. Null for main. A name, so it survives deleting the branch.
+    branch: t.text(),
+    // Set on the main change set that merged this branch.
+    mergedBranch: t.text(),
     createdAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
   }),
   (table) => [
@@ -73,6 +75,7 @@ export const changeSet = translateSchema.table(
 
 export const revisionKind = translateSchema.enum("revision_kind", [
   "value",
+  // Drafts came before branches. Old history still has them.
   "draft",
   "draft_published",
   "key_created",
@@ -80,6 +83,8 @@ export const revisionKind = translateSchema.enum("revision_kind", [
   "description",
   // A person checked that this text still matches a newer text in another language.
   "confirmed",
+  // A branch dropped its change and shows main's text again.
+  "reverted",
 ]);
 
 // One changed cell or key. `keyName` stays readable after the key is deleted.
@@ -105,6 +110,7 @@ export const revision = translateSchema.table(
     kind: revisionKind().notNull(),
     before: t.text(),
     after: t.text(),
+    // Only on old draft revisions.
     draftGroup: t.text(),
     createdAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
   }),

@@ -9,7 +9,8 @@ export interface ExportedKey {
 export interface ExportResponse {
   project: { slug: string; name: string; sourceLocale: string };
   locales: string[];
-  drafts: boolean;
+  // The branch laid over main, or null for main.
+  branch: string | null;
   keys: ExportedKey[];
   latestChange: { number: number; createdAt: string } | null;
 }
@@ -18,16 +19,31 @@ export interface UpsertKey {
   key: string;
   description?: string;
   values?: Record<string, string>;
-  drafts?: Record<string, string>;
 }
 
 export interface UpsertResponse {
   changeNumber: number | null;
   keysCreated: number;
   valuesChanged: number;
-  draftsChanged: number;
   // Texts that differ from the app and were left alone, because the app is the source of truth.
   conflicts: { key: string; locale: string; local: string; remote: string }[];
+}
+
+export interface BranchSummary {
+  name: string;
+  createdAt: string;
+  mergedAt: string | null;
+  mergeChangeNumber: number | null;
+  texts: number;
+  newKeys: number;
+  conflicts: number;
+}
+
+export interface MergeConflict {
+  key: string;
+  locale: string;
+  branch: string | null;
+  main: string | null;
 }
 
 export type FileFormat = "nested" | "flat";

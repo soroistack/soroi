@@ -3,6 +3,8 @@ import type { ChangeActor } from "~/features/translations/server/apply-changes";
 import type { Edit } from "~/features/translations/translations";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, inArray } from "drizzle-orm";
+import { applyBranchChanges } from "~/features/branches/server/apply-branch-changes";
+import { loadBranchOverlay } from "~/features/branches/server/service";
 import { applyChanges } from "~/features/translations/server/apply-changes";
 import { failureMessage } from "~/features/translations/server/failure-message";
 import {
@@ -22,14 +24,19 @@ export interface UpsertPlan {
   textsFilled: number;
   // Cells whose text differs, written only with `overwrite`.
   textsReplaced: number;
-  draftsChanged: number;
 }
 
 // Without `overwrite`, it only adds keys and fills empty cells, because the app is the source of truth.
 // Texts that differ come back as conflicts. Reads only, so the web import can show it as a preview.
+// With a branch, it compares with the branch's texts laid over main.
 export async function planUpsert(
   db: DbOrTx,
-  input: { projectId: string; keys: UpsertKey[]; overwrite: boolean },
+  input: {
+    projectId: string;
+    keys: UpsertKey[];
+    overwrite: boolean;
+    branch?: string | null;
+  },
 ): Promise<UpsertPlan> {
   const names = [...new Set(input.keys.map((key) => key.key))];
   const current = new Map<
@@ -61,6 +68,20 @@ export async function planUpsert(
       if (row.locale) entry.values.set(row.locale, row.value);
     }
   }
+  const overlay = input.branch
+    ? await loadBranchOverlay(db, input.projectId, input.branch)
+    : null;
+  if (overlay) {
+    for (const name of names) {
+      const description = overlay.keys.get(name);
+      if (description !== undefined && !current.has(name))
+        current.set(name, { description, values: new Map() });
+    }
+    for (const [id, text] of overlay.texts) {
+      const [key = "", locale = ""] = id.split("\u0000");
+      current.get(key)?.values.set(locale, text.value);
+    }
+  }
 
   const plan: UpsertPlan = {
     edits: [],
@@ -68,7 +89,6 @@ export async function planUpsert(
     keysCreated: 0,
     textsFilled: 0,
     textsReplaced: 0,
-    draftsChanged: 0,
   };
   for (const item of input.keys) {
     const existing = current.get(item.key);
@@ -81,7 +101,9 @@ export async function planUpsert(
       });
     } else if (
       item.description !== undefined &&
-      item.description !== existing.description
+      item.description !== existing.description &&
+      // A branch cannot change notes of main's keys.
+      (!overlay || overlay.keys.has(item.key))
     ) {
       if (input.overwrite || !existing.description) {
         plan.edits.push({
@@ -102,21 +124,11 @@ export async function planUpsert(
       else plan.textsReplaced++;
       plan.edits.push({ type: "set", key: item.key, locale, value });
     }
-    for (const [locale, value] of Object.entries(item.drafts ?? {})) {
-      plan.draftsChanged++;
-      plan.edits.push({
-        type: "set",
-        key: item.key,
-        locale,
-        value,
-        draft: true,
-      });
-    }
   }
   return plan;
 }
 
-// Used by `translate push`, MCP and the web import.
+// Used by `translate push`, MCP and the web import. With a branch, the texts go to that branch.
 export async function upsertTexts(
   db: DbOrTx,
   input: {
@@ -125,6 +137,7 @@ export async function upsertTexts(
     message: string;
     keys: UpsertKey[];
     overwrite: boolean;
+    branch?: string | null;
   },
 ): Promise<UpsertResult> {
   const plan = await planUpsert(db, input);
@@ -136,22 +149,24 @@ export async function upsertTexts(
         changeNumber: null,
         keysCreated: 0,
         valuesChanged: 0,
-        draftsChanged: 0,
         conflicts,
       },
     };
   }
 
-  const result = await applyChanges(
-    db,
-    {
-      projectId: input.projectId,
-      actor: input.actor,
-      message: input.message,
-      edits: plan.edits,
-    },
-    { createMissingKeys: true },
-  );
+  const change = {
+    projectId: input.projectId,
+    actor: input.actor,
+    message: input.message,
+    edits: plan.edits,
+  };
+  const result = input.branch
+    ? await applyBranchChanges(
+        db,
+        { ...change, branch: input.branch },
+        { createMissingKeys: true },
+      )
+    : await applyChanges(db, change, { createMissingKeys: true });
   if (!result.ok) return { ok: false, message: failureMessage(result) };
   return {
     ok: true,
@@ -159,7 +174,6 @@ export async function upsertTexts(
       changeNumber: result.changeSet?.number ?? null,
       keysCreated: result.summary.keysCreated,
       valuesChanged: result.summary.valuesChanged,
-      draftsChanged: result.summary.draftsChanged,
       conflicts,
     },
   };

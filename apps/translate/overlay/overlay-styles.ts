@@ -18,7 +18,7 @@ button {
 }
 button:hover { border-color: rgba(133,216,245,.6); }
 button.primary { background: #85d8f5; color: #0a1a24; border-color: transparent; font-weight: 600; }
-button.draft { background: rgba(251,99,194,.14); color: #fb63c2; border-color: rgba(251,99,194,.4); }
+button.branch { background: rgba(251,99,194,.14); color: #fb63c2; border-color: rgba(251,99,194,.4); }
 button.ghost { background: transparent; border-color: transparent; color: #9cadbd; }
 button.icon { width: 30px; padding: 0; }
 button:disabled { opacity: .5; cursor: wait; }

@@ -10,7 +10,14 @@ import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Textarea } from "~/ui/Textarea";
 
-export function NewKeyDialog({ project }: { project: ProjectView }) {
+export function NewKeyDialog({
+  project,
+  branch,
+}: {
+  project: ProjectView;
+  // Null for main. On a branch, the key stays off main until the merge.
+  branch: string | null;
+}) {
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState("");
   // Null until the person writes their own message. Until then it follows the key.
@@ -42,6 +49,7 @@ export function NewKeyDialog({ project }: { project: ProjectView }) {
     }
     apply.mutate({
       project: project.slug,
+      branch: branch ?? undefined,
       message: String(form.get("message") ?? ""),
       edits,
     });
@@ -57,8 +65,12 @@ export function NewKeyDialog({ project }: { project: ProjectView }) {
           New key
         </Button>
       }
-      title="New key"
-      description="Dots group keys in the JSON files: checkout.pay becomes checkout → pay."
+      title={branch ? `New key on ${branch}` : "New key"}
+      description={
+        branch
+          ? "Main gets the key when the branch is merged. Dots group keys in the JSON files."
+          : "Dots group keys in the JSON files: checkout.pay becomes checkout → pay."
+      }
       size="lg"
     >
       <form action={submit} className="flex flex-col gap-4">

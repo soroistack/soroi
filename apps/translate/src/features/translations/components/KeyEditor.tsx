@@ -1,5 +1,4 @@
 import type {
-  EditMode,
   PendingEdits,
   ProjectView,
   SheetRowData,
@@ -13,9 +12,10 @@ import { DeleteKeyDialog } from "~/features/translations/components/DeleteKeyDia
 import { KeyEditorField } from "~/features/translations/components/KeyEditorField";
 import { KeyHistory } from "~/features/translations/components/KeyHistory";
 import { StaleNotice } from "~/features/translations/components/StaleNotice";
+import { useApplyEdits } from "~/features/translations/components/use-apply-edits";
 import { cellId } from "~/features/translations/translation-types";
 import { useTRPC } from "~/platform/trpc-client";
-import { cn } from "~/ui/class-names";
+import { Badge } from "~/ui/Badge";
 import { CopyButton } from "~/ui/CopyButton";
 
 interface KeyEditorProps {
@@ -25,8 +25,8 @@ interface KeyEditorProps {
   row: SheetRowData | null;
   rows: SheetRowData[];
   pending: PendingEdits;
-  mode: EditMode;
-  onModeChange: (mode: EditMode) => void;
+  // The branch the edits go to. Null for main.
+  branch: string | null;
   onCellChange: (key: string, locale: string, value: string | null) => void;
 }
 
@@ -39,23 +39,34 @@ export function KeyEditor({
   row,
   rows,
   pending,
-  mode,
-  onModeChange,
+  branch,
   onCellChange,
 }: KeyEditorProps) {
   const trpc = useTRPC();
   // client-query: the fields render from the sheet row at once, so moving between keys never waits.
   // The server loader fills this on the first page load.
   const { data: detail } = useQuery(
-    trpc.translations.key.queryOptions({ project: project.slug, key: keyName }),
+    trpc.translations.key.queryOptions({
+      project: project.slug,
+      key: keyName,
+      branch: branch ?? undefined,
+    }),
   );
+  const revert = useApplyEdits();
   const index = rows.findIndex((item) => item.key === keyName);
   const previous = index > 0 ? rows[index - 1] : undefined;
   const next = index >= 0 ? rows[index + 1] : undefined;
   const cells = row?.cells ?? detail?.cells;
-  const exists = row !== null || Boolean(detail?.key);
-  const description = row?.description ?? detail?.key?.description ?? "";
-  const stale = row?.stale ?? detail?.stale ?? {};
+  const exists =
+    row !== null || Boolean(detail?.key) || Boolean(detail?.branchKey);
+  // Added on this branch. Main gets it with the merge.
+  const isNew = row?.isNew ?? Boolean(detail?.branchKey);
+  const description =
+    row?.description ??
+    detail?.key?.description ??
+    detail?.branchKey?.description ??
+    "";
+  const stale = branch ? {} : (row?.stale ?? detail?.stale ?? {});
   const notice =
     detail === null
       ? "This key does not exist."
@@ -112,41 +123,14 @@ export function KeyEditor({
           {description ? (
             <p className="text-caption text-fg-muted">{description}</p>
           ) : null}
-          <div
-            role="radiogroup"
-            aria-label="What your edits change"
-            className="rounded-control border-line grid grid-cols-2 border p-0.5"
-          >
-            {(["live", "draft"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                role="radio"
-                aria-checked={mode === option}
-                disabled={pending.size > 0 && mode !== option}
-                title={
-                  pending.size > 0 && mode !== option
-                    ? "Save or discard your changes first."
-                    : undefined
-                }
-                onClick={() => onModeChange(option)}
-                className={cn(
-                  "text-caption h-8 cursor-pointer rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                  mode === option
-                    ? option === "draft"
-                      ? "bg-plasma/15 text-plasma"
-                      : "bg-raised text-fg"
-                    : "text-fg-muted hover:text-fg",
-                )}
-              >
-                {option === "live" ? "Live text" : "Draft for a release"}
-              </button>
-            ))}
-          </div>
-          {mode === "draft" ? (
-            <p className="text-caption text-fg-muted -mt-2">
-              Drafts wait on the Drafts tab. translate pull keeps the live text
-              until someone publishes them.
+          {branch ? (
+            <p className="text-caption border-plasma/30 bg-plasma/6 text-fg-muted flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3 py-2">
+              {isNew ? <Badge tone="branch">New on this branch</Badge> : null}
+              <span>
+                Edits go to{" "}
+                <span className="text-plasma font-mono">{branch}</span>. Main
+                keeps its texts until the branch is merged.
+              </span>
             </p>
           ) : null}
           {project.locales.map((locale) => {
@@ -157,10 +141,21 @@ export function KeyEditor({
                 keyName={keyName}
                 locale={locale}
                 isSource={locale.code === project.sourceLocale}
-                live={cell?.value ?? null}
-                draft={cell?.draftValue ?? null}
-                draftGroup={cell?.draftGroup ?? null}
-                mode={mode}
+                value={cell?.value ?? null}
+                mainValue={cell?.mainValue ?? null}
+                changed={Boolean(cell?.changed)}
+                branch={branch}
+                reverting={revert.isPending}
+                onRevert={() =>
+                  revert.mutate({
+                    project: project.slug,
+                    branch: branch ?? undefined,
+                    message: `Reverted ${keyName} (${locale.code}) to main's text`,
+                    edits: [
+                      { type: "revert", key: keyName, locale: locale.code },
+                    ],
+                  })
+                }
                 pending={
                   pending.get(cellId(keyName, locale.code))?.value ?? null
                 }
@@ -168,7 +163,7 @@ export function KeyEditor({
                 nextKey={next?.key}
                 onChange={(value) => onCellChange(keyName, locale.code, value)}
                 notice={
-                  mode === "live" && stale[locale.code] ? (
+                  stale[locale.code] ? (
                     <StaleNotice
                       slug={project.slug}
                       keyName={keyName}
@@ -206,9 +201,13 @@ export function KeyEditor({
           ) : (
             <p className="text-caption text-fg-subtle">Loading history…</p>
           )}
-          {exists ? (
+          {exists && (!branch || isNew) ? (
             <div className="pt-2">
-              <DeleteKeyDialog slug={project.slug} keyName={keyName} />
+              <DeleteKeyDialog
+                slug={project.slug}
+                keyName={keyName}
+                branch={branch}
+              />
             </div>
           ) : null}
         </section>

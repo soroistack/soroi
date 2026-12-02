@@ -4,7 +4,7 @@ One place for an app's texts in every language, with the reason for every change
 
 - **Sheet**: one row per key, one column per language. Edit in place, then save the batch with a message.
 - **History**: every save is a numbered change set (who, when, via web, CLI or MCP, and why). Every key shows its full history with word diffs.
-- **Drafts**: texts for a coming release. `translate pull` keeps writing the live texts until someone publishes the drafts (all, or one draft group).
+- **Branches**: like git branches. A feature's texts and new keys go to a branch (`checkout-redesign`), and main stays as it is. The feature's git branch runs `translate pull --branch checkout-redesign`. When the feature ships, merge the branch into main as one change set. A text that main changed after the branch did is a conflict: pick the branch's or main's text before the merge.
 - **`translate` CLI**: pulls the texts into the repo's JSON files (`et.json`, `en.json`, `ru.json`), pushes new keys, and `translate check` fails CI when the files are behind or a text is missing.
 - **MCP** at `/mcp`: agents read keys and write texts as change sets, e.g. `Added 10 translations, task ABC-42`.
 - **Out of sync**: when one language's text is replaced and the others are not, the others show "may be out of sync" until someone updates them or clicks "Still matches". The sheet can filter for them.
@@ -38,6 +38,18 @@ node scripts/translate.mjs pull
 
 Add `"translate": "node scripts/translate.mjs"` to `package.json`, so `bun translate pull` and `npm run translate pull` work. In CI, run `node scripts/translate.mjs check` with `TRANSLATE_TOKEN` as a secret.
 
+For a feature, work on a branch:
+
+```sh
+translate branch checkout-redesign                      # once
+translate push --branch checkout-redesign -m "Checkout texts, task ABC-42"
+translate pull --branch checkout-redesign               # the feature's git branch gets the branch's texts
+translate merge checkout-redesign -m "Checkout redesign released"   # --take branch|main settles conflicts
+translate pull                                          # main now has them
+```
+
+`TRANSLATE_BRANCH=checkout-redesign` sets the branch for every command, e.g. in the feature branch's CI.
+
 MCP for Claude Code:
 
 ```sh
@@ -46,7 +58,7 @@ claude mcp add --transport http copydeck https://<copydeck>/mcp --header "Author
 
 ## In-app editor
 
-On dev and staging, add `<script src="https://<copydeck>/overlay.js" data-project="<slug>" defer></script>`. People sign in through a Copydeck popup, which gives that one origin a 12-hour grant. In edit mode the script matches the page's texts to keys (current, draft or earlier texts, with `{placeholders}`). The text under the pointer gets a soft tint, "Highlight" tints all of them, and the minus button hides Copydeck to a dot. A click opens an editor with every language of the key. Each save is a change set with source "In-page editor" and the person's name. Elements with `data-copydeck-key="..."` skip the matching.
+On dev and staging, add `<script src="https://<copydeck>/overlay.js" data-project="<slug>" defer></script>`. People sign in through a Copydeck popup, which gives that one origin a 12-hour grant. In edit mode the script matches the page's texts to keys (main's, any open branch's or earlier texts, with `{placeholders}`). The text under the pointer gets a soft tint, "Highlight" tints all of them, and the minus button hides Copydeck to a dot. A click opens an editor with every language of the key. Each save is a change set with source "In-page editor" and the person's name. Elements with `data-copydeck-key="..."` skip the matching. On a site that runs a branch, add `data-branch="<name>"`: the editor saves to that branch, and "Save to" picks another one.
 
 While edit mode is on, the script tells Copydeck which keys each page shows. Every key then lists those pages under "Where it shows". Add steps there when a page needs a login or a flow. "Open" goes to `<page>#copydeck-key=<key>`: the script scrolls to the text and opens its editor, or shows the steps and keeps looking while the person clicks through the app.
 

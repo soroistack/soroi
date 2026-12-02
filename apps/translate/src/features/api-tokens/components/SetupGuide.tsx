@@ -16,7 +16,7 @@ node scripts/translate.mjs init --url ${baseUrl} --project ${slug} --files src/l
   const daily = `echo "TRANSLATE_TOKEN=<token>" >> .env.local
 bun translate pull                 # write ${sourceLocale}.json and the others
 bun translate push -m "Why"        # send new keys from the files
-bun translate pull --drafts        # preview drafts on a release branch`;
+bun translate pull --branch <name> # a feature's texts, on its git branch`;
   const ci = `- run: node scripts/translate.mjs check
   env:
     TRANSLATE_TOKEN: \${{ secrets.TRANSLATE_TOKEN }}`;

@@ -13,16 +13,15 @@ const keys: OverlayKey[] = [
     key: "nav.cart",
     description: "",
     values: { en: "Cart" },
-    drafts: { en: "Your bag" },
+    branches: { "spring-redesign": { en: "Your bag" } },
   },
-  { key: "cart.title", description: "", values: { en: "Cart" }, drafts: {} },
+  { key: "cart.title", description: "", values: { en: "Cart" } },
   {
     key: "greeting",
     description: "",
     values: { en: "Hello {name}, welcome back" },
-    drafts: {},
   },
-  { key: "count", description: "", values: { en: "{{count}}" }, drafts: {} },
+  { key: "count", description: "", values: { en: "{{count}}" } },
 ];
 
 describe("createMatcher", () => {
@@ -32,7 +31,7 @@ describe("createMatcher", () => {
     expect(match("  Cart \n").sort()).toEqual(["cart.title", "nav.cart"]);
   });
 
-  it("matches draft texts too", () => {
+  it("matches branch texts too", () => {
     expect(match("Your bag")).toEqual(["nav.cart"]);
   });
 
@@ -47,14 +46,12 @@ describe("createMatcher", () => {
           key: "a",
           description: "",
           values: { en: "Add to bag" },
-          drafts: {},
           earlier: { en: ["Add to cart", "Cart"] },
         },
         {
           key: "nav.cart",
           description: "",
           values: { en: "Cart" },
-          drafts: {},
         },
       ],
       "en",

@@ -1,3 +1,4 @@
+import type { BranchOverlay } from "~/features/branches/server/service";
 import type { DbOrTx } from "~/platform/db";
 import {
   and,
@@ -8,10 +9,12 @@ import {
   ilike,
   inArray,
   isNotNull,
+  isNull,
   lt,
   or,
   sql,
 } from "drizzle-orm";
+import { countOpenBranches } from "~/features/branches/server/service";
 import { listComments } from "~/features/comments/server/service";
 import { listLocations } from "~/features/locations/server/service";
 import {
@@ -24,16 +27,19 @@ import { findStaleLocales } from "~/features/translations/translations";
 import { authUser as user } from "~/platform/auth-tables";
 
 export interface CellView {
+  // The text on the branch being viewed, or main's text on main.
   value: string | null;
-  draftValue: string | null;
-  draftGroup: string | null;
+  // True when the branch changed this text. `mainValue` is then main's text.
+  changed: boolean;
+  mainValue: string | null;
 }
 
 export interface SheetFilter {
   q?: string;
-  // Only keys that have no live text in this locale.
+  // Only keys that have no text in this locale.
   missing?: string;
-  drafts?: boolean;
+  // On a branch: only keys the branch added or changed.
+  changed?: boolean;
   // Only keys with a text that may be stale.
   stale?: boolean;
   limit: number;
@@ -52,11 +58,24 @@ function escapeLike(text: string) {
   return text.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
+export interface SheetRow {
+  id: string;
+  key: string;
+  description: string;
+  updatedAt: Date;
+  cells: Record<string, CellView>;
+  stale: Record<string, string[]>;
+  // Added on the branch being viewed. Main does not have it yet.
+  isNew: boolean;
+}
+
 export async function getSheet(
   db: DbOrTx,
   projectId: string,
   filter: SheetFilter,
-) {
+  overlay?: BranchOverlay | null,
+): Promise<{ matching: number; rows: SheetRow[] }> {
+  if (overlay) return getBranchSheet(db, projectId, filter, overlay);
   const conditions = [eq(translationKey.projectId, projectId)];
   const q = filter.q?.trim();
   if (q) {
@@ -64,18 +83,13 @@ export async function getSheet(
     conditions.push(
       or(
         ilike(translationKey.key, pattern),
-        sql`exists (select 1 from ${translation} where ${translation.keyId} = ${translationKey.id} and (${translation.value} ilike ${pattern} or ${translation.draftValue} ilike ${pattern}))`,
+        sql`exists (select 1 from ${translation} where ${translation.keyId} = ${translationKey.id} and ${translation.value} ilike ${pattern})`,
       ) ?? sql`true`,
     );
   }
   if (filter.missing) {
     conditions.push(
       sql`not exists (select 1 from ${translation} where ${translation.keyId} = ${translationKey.id} and ${translation.locale} = ${filter.missing} and ${translation.value} is not null)`,
-    );
-  }
-  if (filter.drafts) {
-    conditions.push(
-      sql`exists (select 1 from ${translation} where ${translation.keyId} = ${translationKey.id} and ${translation.draftValue} is not null)`,
     );
   }
   if (filter.stale) conditions.push(hasStaleText);
@@ -105,8 +119,6 @@ export async function getSheet(
             keyId: translation.keyId,
             locale: translation.locale,
             value: translation.value,
-            draftValue: translation.draftValue,
-            draftGroup: translation.draftGroup,
             syncedAt: translation.syncedAt,
             contentChangedAt: translation.contentChangedAt,
           })
@@ -129,8 +141,8 @@ export async function getSheet(
     const row = cellsByKey.get(cell.keyId) ?? {};
     row[cell.locale] = {
       value: cell.value,
-      draftValue: cell.draftValue,
-      draftGroup: cell.draftGroup,
+      changed: false,
+      mainValue: cell.value,
     };
     cellsByKey.set(cell.keyId, row);
   }
@@ -141,11 +153,112 @@ export async function getSheet(
       ...key,
       cells: cellsByKey.get(key.id) ?? {},
       stale: findStaleLocales(syncByKey.get(key.id) ?? {}),
+      isNew: false,
     })),
   };
 }
 
-// Filled counts per locale and the number of keys and drafts. For the sheet header and project cards.
+// A branch lays its texts and keys over main. Filters run here rather than in SQL, because a key
+// may exist only on the branch. Projects hold thousands of keys, not millions, so one pass is fine.
+async function getBranchSheet(
+  db: DbOrTx,
+  projectId: string,
+  filter: SheetFilter,
+  overlay: BranchOverlay,
+) {
+  const keys = await db
+    .select({
+      id: translationKey.id,
+      key: translationKey.key,
+      description: translationKey.description,
+      updatedAt: translationKey.updatedAt,
+    })
+    .from(translationKey)
+    .where(eq(translationKey.projectId, projectId));
+  const cells = await db
+    .select({
+      keyId: translation.keyId,
+      locale: translation.locale,
+      value: translation.value,
+      syncedAt: translation.syncedAt,
+      contentChangedAt: translation.contentChangedAt,
+    })
+    .from(translation)
+    .innerJoin(translationKey, eq(translationKey.id, translation.keyId))
+    .where(eq(translationKey.projectId, projectId));
+
+  const rows = new Map<string, SheetRow>();
+  const byId = new Map<string, SheetRow>();
+  const sync = new Map<string, Parameters<typeof findStaleLocales>[0]>();
+  for (const key of keys) {
+    const row = { ...key, cells: {}, stale: {}, isNew: false };
+    rows.set(key.key, row);
+    byId.set(key.id, row);
+  }
+  for (const cell of cells) {
+    const row = byId.get(cell.keyId);
+    if (!row) continue;
+    row.cells[cell.locale] = {
+      value: cell.value,
+      changed: false,
+      mainValue: cell.value,
+    };
+    const keySync = sync.get(row.key) ?? {};
+    keySync[cell.locale] = cell;
+    sync.set(row.key, keySync);
+  }
+  for (const [key, description] of overlay.keys) {
+    if (rows.has(key)) continue;
+    rows.set(key, {
+      id: `branch:${key}`,
+      key,
+      description,
+      updatedAt: new Date(0),
+      cells: {},
+      stale: {},
+      isNew: true,
+    });
+  }
+  for (const [id, text] of overlay.texts) {
+    const [key = "", locale = ""] = id.split("\u0000");
+    const row = rows.get(key);
+    if (!row) continue;
+    row.cells[locale] = {
+      value: text.value,
+      changed: true,
+      mainValue: row.cells[locale]?.mainValue ?? null,
+    };
+  }
+  for (const [key, keySync] of sync) {
+    const row = rows.get(key);
+    if (row) row.stale = findStaleLocales(keySync);
+  }
+
+  const q = filter.q?.trim().toLowerCase();
+  const matching = [...rows.values()]
+    .filter((row) => {
+      const cellList = Object.values(row.cells);
+      if (
+        q &&
+        !row.key.toLowerCase().includes(q) &&
+        !cellList.some((cell) => cell.value?.toLowerCase().includes(q))
+      )
+        return false;
+      if (filter.missing && row.cells[filter.missing]?.value) return false;
+      if (
+        filter.changed &&
+        !row.isNew &&
+        !cellList.some((cell) => cell.changed)
+      )
+        return false;
+      if (filter.stale && Object.keys(row.stale).length === 0) return false;
+      return true;
+    })
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  return { matching: matching.length, rows: matching.slice(0, filter.limit) };
+}
+
+// Filled counts per locale, keys, open branches and stale texts. For the sheet header and project cards.
 export async function getProjectStats(db: DbOrTx, projectIds: string[]) {
   if (projectIds.length === 0) return new Map<string, ProjectStats>();
   const keyCounts = await db
@@ -158,7 +271,6 @@ export async function getProjectStats(db: DbOrTx, projectIds: string[]) {
       projectId: translationKey.projectId,
       locale: translation.locale,
       filled: sql<number>`count(${translation.value})::int`,
-      drafts: sql<number>`count(${translation.draftValue})::int`,
     })
     .from(translation)
     .innerJoin(translationKey, eq(translationKey.id, translation.keyId))
@@ -173,7 +285,11 @@ export async function getProjectStats(db: DbOrTx, projectIds: string[]) {
 
   const stats = new Map<string, ProjectStats>();
   for (const id of projectIds)
-    stats.set(id, { keys: 0, drafts: 0, stale: 0, filled: {} });
+    stats.set(id, { keys: 0, branches: 0, stale: 0, filled: {} });
+  for (const [id, total] of await countOpenBranches(db, projectIds)) {
+    const entry = stats.get(id);
+    if (entry) entry.branches = total;
+  }
   for (const row of staleCounts) {
     const entry = stats.get(row.projectId);
     if (entry) entry.stale = row.stale;
@@ -186,14 +302,14 @@ export async function getProjectStats(db: DbOrTx, projectIds: string[]) {
     const entry = stats.get(row.projectId);
     if (!entry) continue;
     entry.filled[row.locale] = row.filled;
-    entry.drafts += row.drafts;
   }
   return stats;
 }
 
 export interface ProjectStats {
   keys: number;
-  drafts: number;
+  // Branches that are not merged yet.
+  branches: number;
   // Keys with a text that may be stale.
   stale: number;
   filled: Record<string, number>;
@@ -204,7 +320,12 @@ const authorColumns = {
   authorEmail: user.email,
 };
 
-export async function getKeyDetail(db: DbOrTx, projectId: string, key: string) {
+export async function getKeyDetail(
+  db: DbOrTx,
+  projectId: string,
+  key: string,
+  overlay?: BranchOverlay | null,
+) {
   const [row] = await db
     .select({
       id: translationKey.id,
@@ -223,8 +344,6 @@ export async function getKeyDetail(db: DbOrTx, projectId: string, key: string) {
         .select({
           locale: translation.locale,
           value: translation.value,
-          draftValue: translation.draftValue,
-          draftGroup: translation.draftGroup,
           updatedAt: translation.updatedAt,
           updatedBy: user.name,
           syncedAt: translation.syncedAt,
@@ -246,6 +365,8 @@ export async function getKeyDetail(db: DbOrTx, projectId: string, key: string) {
       draftGroup: revision.draftGroup,
       createdAt: revision.createdAt,
       changeNumber: changeSet.number,
+      branch: changeSet.branch,
+      mergedBranch: changeSet.mergedBranch,
       message: changeSet.message,
       source: changeSet.source,
       tokenName: changeSet.tokenName,
@@ -258,10 +379,33 @@ export async function getKeyDetail(db: DbOrTx, projectId: string, key: string) {
     .orderBy(desc(revision.seq))
     .limit(200);
 
-  if (!row && history.length === 0) return null;
+  const branchDescription = overlay?.keys.get(key);
+  if (!row && branchDescription === undefined && history.length === 0)
+    return null;
+  const views: Record<string, CellView> = {};
+  for (const cell of cells)
+    views[cell.locale] = {
+      value: cell.value,
+      changed: false,
+      mainValue: cell.value,
+    };
+  for (const [id, text] of overlay?.texts ?? []) {
+    const [textKey, locale = ""] = id.split("\u0000");
+    if (textKey !== key) continue;
+    views[locale] = {
+      value: text.value,
+      changed: true,
+      mainValue: views[locale]?.mainValue ?? null,
+    };
+  }
   return {
     key: row ?? null,
-    cells: Object.fromEntries(cells.map((cell) => [cell.locale, cell])),
+    // Set when the viewed branch added this key and main does not have it yet.
+    branchKey:
+      !row && branchDescription !== undefined
+        ? { description: branchDescription }
+        : null,
+    cells: views,
     stale: findStaleLocales(
       Object.fromEntries(cells.map((cell) => [cell.locale, cell])),
     ),
@@ -274,7 +418,8 @@ export async function getKeyDetail(db: DbOrTx, projectId: string, key: string) {
 export async function listChangeSets(
   db: DbOrTx,
   projectId: string,
-  options: { limit: number; beforeNumber?: number },
+  // `branch` undefined lists every change set, null only main's, a name only that branch's.
+  options: { limit: number; beforeNumber?: number; branch?: string | null },
 ) {
   const sets = await db
     .select({
@@ -283,6 +428,8 @@ export async function listChangeSets(
       message: changeSet.message,
       source: changeSet.source,
       tokenName: changeSet.tokenName,
+      branch: changeSet.branch,
+      mergedBranch: changeSet.mergedBranch,
       createdAt: changeSet.createdAt,
       ...authorColumns,
     })
@@ -291,6 +438,11 @@ export async function listChangeSets(
     .where(
       and(
         eq(changeSet.projectId, projectId),
+        options.branch === null
+          ? isNull(changeSet.branch)
+          : options.branch
+            ? eq(changeSet.branch, options.branch)
+            : undefined,
         options.beforeNumber
           ? lt(changeSet.number, options.beforeNumber)
           : undefined,
@@ -336,6 +488,8 @@ export async function getChangeSet(
       message: changeSet.message,
       source: changeSet.source,
       tokenName: changeSet.tokenName,
+      branch: changeSet.branch,
+      mergedBranch: changeSet.mergedBranch,
       createdAt: changeSet.createdAt,
       ...authorColumns,
     })
@@ -362,38 +516,11 @@ export async function getChangeSet(
   return { ...set, revisions };
 }
 
-export async function listDrafts(db: DbOrTx, projectId: string) {
-  return db
-    .select({
-      key: translationKey.key,
-      locale: translation.locale,
-      value: translation.value,
-      draftValue: sql<string>`${translation.draftValue}`,
-      draftGroup: sql<string>`coalesce(${translation.draftGroup}, '')`,
-      updatedAt: translation.updatedAt,
-      updatedBy: user.name,
-    })
-    .from(translation)
-    .innerJoin(translationKey, eq(translationKey.id, translation.keyId))
-    .leftJoin(user, eq(user.id, translation.updatedById))
-    .where(
-      and(
-        eq(translationKey.projectId, projectId),
-        isNotNull(translation.draftValue),
-      ),
-    )
-    .orderBy(
-      asc(translation.draftGroup),
-      asc(translationKey.key),
-      asc(translation.locale),
-    );
-}
-
-// What `translate pull` writes. With drafts, a draft text replaces the live one.
+// What `translate pull` writes: main's texts, or a branch's texts laid over main.
 export async function exportTexts(
   db: DbOrTx,
   projectId: string,
-  options: { drafts: boolean; group?: string },
+  overlay?: BranchOverlay | null,
 ) {
   const rows = await db
     .select({
@@ -401,8 +528,6 @@ export async function exportTexts(
       description: translationKey.description,
       locale: translation.locale,
       value: translation.value,
-      draftValue: translation.draftValue,
-      draftGroup: translation.draftGroup,
     })
     .from(translationKey)
     .leftJoin(translation, eq(translation.keyId, translationKey.id))
@@ -420,13 +545,18 @@ export async function exportTexts(
       values: {},
     };
     keys.set(row.key, entry);
-    if (!row.locale) continue;
-    const useDraft =
-      options.drafts &&
-      row.draftValue !== null &&
-      (!options.group || row.draftGroup === options.group);
-    const text = useDraft ? row.draftValue : row.value;
-    if (text !== null) entry.values[row.locale] = text;
+    if (!row.locale || row.value === null) continue;
+    entry.values[row.locale] = row.value;
+  }
+  for (const [key, description] of overlay?.keys ?? []) {
+    if (!keys.has(key)) keys.set(key, { key, description, values: {} });
+  }
+  for (const [id, text] of overlay?.texts ?? []) {
+    const [key = "", locale = ""] = id.split("\u0000");
+    const entry = keys.get(key);
+    if (!entry) continue;
+    if (text.value === null) delete entry.values[locale];
+    else entry.values[locale] = text.value;
   }
 
   const [latest] = await db
@@ -435,5 +565,10 @@ export async function exportTexts(
     .where(eq(changeSet.projectId, projectId))
     .orderBy(desc(changeSet.number))
     .limit(1);
-  return { keys: [...keys.values()], latestChange: latest ?? null };
+  return {
+    keys: [...keys.values()].sort((a, b) =>
+      a.key < b.key ? -1 : a.key > b.key ? 1 : 0,
+    ),
+    latestChange: latest ?? null,
+  };
 }

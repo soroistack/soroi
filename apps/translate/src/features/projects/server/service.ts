@@ -69,7 +69,7 @@ export async function listProjects(db: DbOrTx, workspaceId: string) {
     locales: locales
       .filter((locale) => locale.projectId === row.id)
       .map(({ code, name }) => ({ code, name })),
-    stats: stats.get(row.id) ?? { keys: 0, drafts: 0, stale: 0, filled: {} },
+    stats: stats.get(row.id) ?? { keys: 0, branches: 0, stale: 0, filled: {} },
     lastChangeAt:
       lastChanges.find((change) => change.projectId === row.id)?.at ?? null,
   }));

@@ -47,18 +47,18 @@ export function ProjectLayout() {
               </span>
             </Link>
             <Link
-              to="/p/$project/drafts"
+              to="/p/$project/branches"
               params={params}
               className={tabClasses}
             >
-              Drafts
+              Branches
               <span
                 className={cn(
                   "text-2xs font-mono",
-                  project.stats.drafts > 0 ? "text-plasma" : "text-fg-subtle",
+                  project.stats.branches > 0 ? "text-plasma" : "text-fg-subtle",
                 )}
               >
-                {project.stats.drafts}
+                {project.stats.branches}
               </span>
             </Link>
             <Link

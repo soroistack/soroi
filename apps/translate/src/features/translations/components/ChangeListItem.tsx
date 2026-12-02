@@ -15,6 +15,7 @@ function countsText(kinds: ChangeSummary["kinds"]) {
     count(kinds.draft_published, "draft", " published"),
     count(kinds.description, "note"),
     count(kinds.confirmed, "text", " checked"),
+    count(kinds.reverted, "text", " back to main"),
     count(kinds.key_deleted, "key", " deleted"),
   ];
   return parts.filter(Boolean).join(" · ");
@@ -42,6 +43,8 @@ export function ChangeListItem({
         authorName={change.authorName}
         source={change.source}
         tokenName={change.tokenName}
+        branch={change.branch}
+        mergedBranch={change.mergedBranch}
         createdAt={change.createdAt}
       />
       <p className="text-caption text-fg-muted">

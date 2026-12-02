@@ -12,9 +12,8 @@ export type KeyCommentRow = KeyDetail["comments"][number];
 export type KeyLocationRow = KeyDetail["locations"][number];
 export type ChangeSummary = Outputs["translations"]["changes"][number];
 export type ChangeDetail = Outputs["translations"]["change"];
-export type DraftRow = Outputs["translations"]["drafts"][number];
-
-export type EditMode = "live" | "draft";
+export type BranchSummary = Outputs["branches"]["list"][number];
+export type BranchDetail = Outputs["branches"]["get"];
 
 // Pending edits in the sheet, keyed by `cellId(key, locale)`.
 export type PendingEdits = ReadonlyMap<

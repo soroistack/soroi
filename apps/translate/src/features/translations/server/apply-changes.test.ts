@@ -1,8 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { applyChanges } from "~/features/translations/server/apply-changes";
-import { publishDrafts } from "~/features/translations/server/publish-drafts";
 import {
-  exportTexts,
   getKeyDetail,
   getSheet,
   listChangeSets,
@@ -162,109 +160,6 @@ describe("applyChanges", () => {
     expect(sheet.rows.map((row) => [row.key, row.cells.et?.value])).toEqual([
       ["a", "Kaks"],
     ]);
-  });
-});
-
-describe("drafts", () => {
-  async function seedLive() {
-    await applyChanges(
-      db,
-      {
-        projectId,
-        actor: actor(),
-        message: "Add",
-        edits: [
-          { type: "set", key: "cta", locale: "et", value: "Osta" },
-          { type: "set", key: "cta", locale: "en", value: "Buy" },
-        ],
-      },
-      { createMissingKeys: true },
-    );
-  }
-
-  it("keeps drafts out of the live export until published", async () => {
-    await seedLive();
-    await applyChanges(db, {
-      projectId,
-      actor: actor(),
-      message: "New CTA for spring",
-      edits: [
-        {
-          type: "set",
-          key: "cta",
-          locale: "en",
-          value: "Buy now",
-          draft: true,
-          draftGroup: "Spring",
-        },
-        {
-          type: "set",
-          key: "cta",
-          locale: "et",
-          value: "Osta kohe",
-          draft: true,
-          draftGroup: "Autumn",
-        },
-      ],
-    });
-
-    const live = await exportTexts(db, projectId, { drafts: false });
-    expect(live.keys[0]?.values).toEqual({ et: "Osta", en: "Buy" });
-    const preview = await exportTexts(db, projectId, {
-      drafts: true,
-      group: "Spring",
-    });
-    expect(preview.keys[0]?.values).toEqual({ et: "Osta", en: "Buy now" });
-
-    const published = await publishDrafts(db, {
-      projectId,
-      actor: actor(),
-      group: "Spring",
-    });
-    expect(published.published).toBe(1);
-    const after = await exportTexts(db, projectId, { drafts: false });
-    expect(after.keys[0]?.values).toEqual({ et: "Osta", en: "Buy now" });
-
-    const sheet = await getSheet(db, projectId, { limit: 10, drafts: true });
-    expect(sheet.rows[0]?.cells.et?.draftValue).toBe("Osta kohe");
-    expect(sheet.rows[0]?.cells.en?.draftValue).toBeNull();
-
-    const sets = await listChangeSets(db, projectId, { limit: 1 });
-    expect(sets[0]).toMatchObject({
-      message: 'Published 1 draft from "Spring"',
-      kinds: { draft_published: 1 },
-    });
-  });
-
-  it("drops a draft that equals the live text", async () => {
-    await seedLive();
-    await applyChanges(db, {
-      projectId,
-      actor: actor(),
-      message: "Draft",
-      edits: [
-        {
-          type: "set",
-          key: "cta",
-          locale: "en",
-          value: "Buy now",
-          draft: true,
-        },
-      ],
-    });
-    await applyChanges(db, {
-      projectId,
-      actor: actor(),
-      message: "Back to live",
-      edits: [
-        { type: "set", key: "cta", locale: "en", value: "Buy", draft: true },
-      ],
-    });
-    const sheet = await getSheet(db, projectId, { limit: 10 });
-    expect(sheet.rows[0]?.cells.en).toMatchObject({
-      value: "Buy",
-      draftValue: null,
-    });
   });
 });
 

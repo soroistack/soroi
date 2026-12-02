@@ -27,10 +27,6 @@ export const messageSchema = z
   .min(3, "Say why, e.g. Fix typo on checkout, task ABC-42.")
   .max(500);
 
-export const draftGroupSchema = z.string().trim().min(1).max(80);
-
-export const DEFAULT_DRAFT_GROUP = "Next release";
-
 // Rows the sheet loads at first. "Show more" adds the same again.
 export const SHEET_PAGE_SIZE = 300;
 
@@ -41,8 +37,6 @@ export const editSchema = z.discriminatedUnion("type", [
     locale: localeCodeSchema,
     // Null or "" clears the cell.
     value: z.string().max(20_000).nullable(),
-    draft: z.boolean().default(false),
-    draftGroup: draftGroupSchema.optional(),
   }),
   z.object({
     type: z.literal("createKey"),
@@ -55,8 +49,9 @@ export const editSchema = z.discriminatedUnion("type", [
     description: z.string().max(2000),
   }),
   z.object({ type: z.literal("deleteKey"), key: keySchema }),
+  // On a branch: drops the branch's text, so main's text shows again.
   z.object({
-    type: z.literal("discardDraft"),
+    type: z.literal("revert"),
     key: keySchema,
     locale: localeCodeSchema,
   }),

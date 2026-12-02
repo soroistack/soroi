@@ -3,8 +3,10 @@
 export interface OverlayKey {
   key: string;
   description: string;
+  // Main's texts.
   values: Record<string, string>;
-  drafts: Record<string, string>;
+  // Branch name → locale → the branch's text.
+  branches?: Record<string, Record<string, string>>;
   // Texts the key had before. A page that has not pulled yet still shows them.
   earlier?: Record<string, string[]>;
   // Languages whose text may be out of sync, with the languages that changed after them.
@@ -64,10 +66,11 @@ export function createMatcher(keys: OverlayKey[], locale: string) {
   const current = createTier();
   const earlier = createTier();
 
-  // A page may run on the live texts or on drafts (`translate pull --drafts`), so both match.
+  // A page may run on main or on any branch (`translate pull --branch`), so all of them match.
   for (const entry of keys) {
     current.add(entry.values[locale], entry.key);
-    current.add(entry.drafts[locale], entry.key);
+    for (const texts of Object.values(entry.branches ?? {}))
+      current.add(texts[locale], entry.key);
     for (const text of entry.earlier?.[locale] ?? [])
       earlier.add(text, entry.key);
   }
@@ -81,14 +84,18 @@ export function createMatcher(keys: OverlayKey[], locale: string) {
   };
 }
 
-// True when the page shows the key's live or draft text, false when it shows an older one.
+// True when the page shows the key's text on main or a branch, false when it shows an older one.
 export function showsCurrentText(
   text: string,
   entry: OverlayKey,
   locale: string,
 ) {
   const normalized = normalizeText(text);
-  return [entry.values[locale], entry.drafts[locale]].some((value) => {
+  const texts = [
+    entry.values[locale],
+    ...Object.values(entry.branches ?? {}).map((branch) => branch[locale]),
+  ];
+  return texts.some((value) => {
     if (!value) return false;
     return (
       templatePattern(value)?.test(normalized) ??

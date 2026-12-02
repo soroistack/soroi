@@ -6,7 +6,7 @@ import { db } from "~/platform/db";
 // For *.test.ts files that need Postgres. `pnpm test` points POSTGRES_URL at soroi_translate_test.
 export async function resetDatabase() {
   await db.execute(
-    sql`truncate table translate.key_location, translate.key_comment, translate.overlay_grant, translate.revision, translate.change_set, translate.translation, translate.translation_key, translate.api_token, translate.project_locale, translate.project cascade`,
+    sql`truncate table translate.branch_text, translate.branch_key, translate.branch, translate.key_location, translate.key_comment, translate.overlay_grant, translate.revision, translate.change_set, translate.translation, translate.translation_key, translate.api_token, translate.project_locale, translate.project cascade`,
   );
   await db.execute(sql`delete from auth.workspaces`);
   await db.execute(sql`delete from auth.users`);

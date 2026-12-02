@@ -12,7 +12,6 @@ import {
   translationKey,
 } from "~/features/translations/server/schema";
 import {
-  DEFAULT_DRAFT_GROUP,
   editSchema,
   findNestingConflict,
   findStaleLocales,
@@ -36,7 +35,6 @@ export interface ApplySummary {
   keysCreated: number;
   keysDeleted: number;
   valuesChanged: number;
-  draftsChanged: number;
 }
 
 export type ApplyResult =
@@ -49,8 +47,6 @@ export type ApplyResult =
 
 interface Cell {
   value: string | null;
-  draftValue: string | null;
-  draftGroup: string | null;
   syncedAt: Date | null;
   contentChangedAt: Date | null;
   // Set in this change set: the text was written or checked, or an existing text was replaced.
@@ -79,13 +75,13 @@ type RevisionRow = Omit<
 export interface ApplyOptions {
   // An edit on a key that does not exist creates it. The CLI and MCP use this.
   createMissingKeys?: boolean;
+  // The branch this change set merges into main.
+  mergedBranch?: string;
 }
 
 function emptyCell(): Cell {
   return {
     value: null,
-    draftValue: null,
-    draftGroup: null,
     syncedAt: null,
     contentChangedAt: null,
     synced: false,
@@ -98,8 +94,8 @@ function normalize(value: string | null) {
   return value === "" ? null : value;
 }
 
-// The one write path. Every change from the web, the CLI, MCP and the in-page editor goes through here,
-// so every change gets a change set and a revision per cell.
+// The one write path for main. Every change from the web, the CLI, MCP, the in-page editor and branch merges
+// goes through here, so every change gets a change set and a revision per cell.
 export async function applyChanges(
   db: DbOrTx,
   input: {
@@ -187,8 +183,6 @@ export async function applyChanges(
         if (!keyName) continue;
         state.get(keyName)?.cells.set(cell.locale, {
           value: cell.value,
-          draftValue: cell.draftValue,
-          draftGroup: cell.draftGroup,
           syncedAt: cell.syncedAt,
           contentChangedAt: cell.contentChangedAt,
           synced: false,
@@ -208,7 +202,6 @@ export async function applyChanges(
       keysCreated: 0,
       keysDeleted: 0,
       valuesChanged: 0,
-      draftsChanged: 0,
     };
 
     function createKey(
@@ -292,20 +285,13 @@ export async function applyChanges(
       const cell = target.cells.get(edit.locale) ?? emptyCell();
       target.cells.set(edit.locale, cell);
 
-      if (edit.type === "discardDraft") {
-        if (cell.draftValue === null) continue;
-        revisions.push({
-          keyName: target.key,
-          locale: edit.locale,
-          kind: "draft",
-          before: cell.draftValue,
-          draftGroup: cell.draftGroup,
-        });
-        cell.draftValue = null;
-        cell.draftGroup = null;
-        cell.dirty = true;
-        summary.draftsChanged += 1;
-        continue;
+      if (edit.type === "revert") {
+        return {
+          ok: false,
+          reason: "invalid",
+          message:
+            "Revert works on a branch. Main has no other text to go back to.",
+        };
       }
 
       if (edit.type === "confirm") {
@@ -322,38 +308,6 @@ export async function applyChanges(
       }
 
       const value = normalize(edit.value);
-      if (edit.draft) {
-        const group = edit.draftGroup ?? cell.draftGroup ?? DEFAULT_DRAFT_GROUP;
-        // A draft equal to the live text is no draft at all.
-        const nextDraft = value === cell.value ? null : value;
-        if (nextDraft === null && value === null && cell.value !== null) {
-          return {
-            ok: false,
-            reason: "invalid",
-            message: `${target.key} (${edit.locale}): a draft cannot clear a text. Clear the live text instead.`,
-          };
-        }
-        if (
-          nextDraft === cell.draftValue &&
-          (nextDraft === null || group === cell.draftGroup)
-        ) {
-          continue;
-        }
-        revisions.push({
-          keyName: target.key,
-          locale: edit.locale,
-          kind: "draft",
-          before: cell.draftValue,
-          after: nextDraft,
-          draftGroup: nextDraft === null ? cell.draftGroup : group,
-        });
-        cell.draftValue = nextDraft;
-        cell.draftGroup = nextDraft === null ? null : group;
-        cell.dirty = true;
-        summary.draftsChanged += 1;
-        continue;
-      }
-
       if (value === cell.value) continue;
       revisions.push({
         keyName: target.key,
@@ -373,11 +327,6 @@ export async function applyChanges(
       cell.synced = true;
       cell.dirty = true;
       summary.valuesChanged += 1;
-      // The draft became live by hand, so it has nothing left to wait for.
-      if (cell.draftValue !== null && cell.draftValue === value) {
-        cell.draftValue = null;
-        cell.draftGroup = null;
-      }
     }
 
     if (revisions.length === 0) {
@@ -429,8 +378,6 @@ export async function applyChanges(
             keyId: key.id as string,
             locale,
             value: cell.value,
-            draftValue: cell.draftValue,
-            draftGroup: cell.draftGroup,
             updatedAt: now,
             updatedById: userId,
             syncedAt: cell.synced ? now : cell.syncedAt,
@@ -445,8 +392,6 @@ export async function applyChanges(
           target: [translation.keyId, translation.locale],
           set: {
             value: sql`excluded.value`,
-            draftValue: sql`excluded.draft_value`,
-            draftGroup: sql`excluded.draft_group`,
             updatedAt: sql`excluded.updated_at`,
             updatedById: sql`excluded.updated_by_id`,
             syncedAt: sql`excluded.synced_at`,
@@ -480,6 +425,7 @@ export async function applyChanges(
         source: input.actor.source,
         authorId: userId,
         tokenName: input.actor.tokenName ?? null,
+        mergedBranch: options.mergedBranch ?? null,
         createdAt: now,
       })
       .returning({ id: changeSet.id, number: changeSet.number });

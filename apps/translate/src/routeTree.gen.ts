@@ -22,13 +22,15 @@ import { Route as ApiOverlaySaveRouteImport } from './routes/api.overlay.save'
 import { Route as ApiOverlaySeenRouteImport } from './routes/api.overlay.seen'
 import { Route as ApiOverlayTextsRouteImport } from './routes/api.overlay.texts'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
+import { Route as ApiV1BranchesRouteImport } from './routes/api.v1.branches'
 import { Route as ApiV1ChangesRouteImport } from './routes/api.v1.changes'
 import { Route as ApiV1ExportRouteImport } from './routes/api.v1.export'
 import { Route as ApiV1KeysRouteImport } from './routes/api.v1.keys'
-import { Route as ApiV1PublishDraftsRouteImport } from './routes/api.v1.publish-drafts'
+import { Route as ApiV1MergeRouteImport } from './routes/api.v1.merge'
 import { Route as AppPProjectIndexRouteImport } from './routes/_app.p.$project.index'
-import { Route as AppPProjectDraftsRouteImport } from './routes/_app.p.$project.drafts'
 import { Route as AppPProjectSettingsRouteImport } from './routes/_app.p.$project.settings'
+import { Route as AppPProjectBranchesIndexRouteImport } from './routes/_app.p.$project.branches.index'
+import { Route as AppPProjectBranchesBranchRouteImport } from './routes/_app.p.$project.branches.$branch'
 import { Route as AppPProjectChangesIndexRouteImport } from './routes/_app.p.$project.changes.index'
 import { Route as AppPProjectChangesNumberRouteImport } from './routes/_app.p.$project.changes.$number'
 
@@ -96,6 +98,11 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1BranchesRoute = ApiV1BranchesRouteImport.update({
+  id: '/api/v1/branches',
+  path: '/api/v1/branches',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1ChangesRoute = ApiV1ChangesRouteImport.update({
   id: '/api/v1/changes',
   path: '/api/v1/changes',
@@ -111,9 +118,9 @@ const ApiV1KeysRoute = ApiV1KeysRouteImport.update({
   path: '/api/v1/keys',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiV1PublishDraftsRoute = ApiV1PublishDraftsRouteImport.update({
-  id: '/api/v1/publish-drafts',
-  path: '/api/v1/publish-drafts',
+const ApiV1MergeRoute = ApiV1MergeRouteImport.update({
+  id: '/api/v1/merge',
+  path: '/api/v1/merge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppPProjectIndexRoute = AppPProjectIndexRouteImport.update({
@@ -121,16 +128,23 @@ const AppPProjectIndexRoute = AppPProjectIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppPProjectRoute,
 } as any)
-const AppPProjectDraftsRoute = AppPProjectDraftsRouteImport.update({
-  id: '/drafts',
-  path: '/drafts',
-  getParentRoute: () => AppPProjectRoute,
-} as any)
 const AppPProjectSettingsRoute = AppPProjectSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AppPProjectRoute,
 } as any)
+const AppPProjectBranchesIndexRoute =
+  AppPProjectBranchesIndexRouteImport.update({
+    id: '/branches/',
+    path: '/branches/',
+    getParentRoute: () => AppPProjectRoute,
+  } as any)
+const AppPProjectBranchesBranchRoute =
+  AppPProjectBranchesBranchRouteImport.update({
+    id: '/branches/$branch',
+    path: '/branches/$branch',
+    getParentRoute: () => AppPProjectRoute,
+  } as any)
 const AppPProjectChangesIndexRoute = AppPProjectChangesIndexRouteImport.update({
   id: '/changes/',
   path: '/changes/',
@@ -156,14 +170,16 @@ export interface FileRoutesByFullPath {
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/v1/branches': typeof ApiV1BranchesRoute
   '/api/v1/changes': typeof ApiV1ChangesRoute
   '/api/v1/export': typeof ApiV1ExportRoute
   '/api/v1/keys': typeof ApiV1KeysRoute
-  '/api/v1/publish-drafts': typeof ApiV1PublishDraftsRoute
-  '/p/$project/drafts': typeof AppPProjectDraftsRoute
+  '/api/v1/merge': typeof ApiV1MergeRoute
   '/p/$project/settings': typeof AppPProjectSettingsRoute
   '/p/$project/': typeof AppPProjectIndexRoute
+  '/p/$project/branches/$branch': typeof AppPProjectBranchesBranchRoute
   '/p/$project/changes/$number': typeof AppPProjectChangesNumberRoute
+  '/p/$project/branches/': typeof AppPProjectBranchesIndexRoute
   '/p/$project/changes/': typeof AppPProjectChangesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -178,14 +194,16 @@ export interface FileRoutesByTo {
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/v1/branches': typeof ApiV1BranchesRoute
   '/api/v1/changes': typeof ApiV1ChangesRoute
   '/api/v1/export': typeof ApiV1ExportRoute
   '/api/v1/keys': typeof ApiV1KeysRoute
-  '/api/v1/publish-drafts': typeof ApiV1PublishDraftsRoute
-  '/p/$project/drafts': typeof AppPProjectDraftsRoute
+  '/api/v1/merge': typeof ApiV1MergeRoute
   '/p/$project/settings': typeof AppPProjectSettingsRoute
   '/p/$project': typeof AppPProjectIndexRoute
+  '/p/$project/branches/$branch': typeof AppPProjectBranchesBranchRoute
   '/p/$project/changes/$number': typeof AppPProjectChangesNumberRoute
+  '/p/$project/branches': typeof AppPProjectBranchesIndexRoute
   '/p/$project/changes': typeof AppPProjectChangesIndexRoute
 }
 export interface FileRoutesById {
@@ -203,14 +221,16 @@ export interface FileRoutesById {
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/v1/branches': typeof ApiV1BranchesRoute
   '/api/v1/changes': typeof ApiV1ChangesRoute
   '/api/v1/export': typeof ApiV1ExportRoute
   '/api/v1/keys': typeof ApiV1KeysRoute
-  '/api/v1/publish-drafts': typeof ApiV1PublishDraftsRoute
-  '/_app/p/$project/drafts': typeof AppPProjectDraftsRoute
+  '/api/v1/merge': typeof ApiV1MergeRoute
   '/_app/p/$project/settings': typeof AppPProjectSettingsRoute
   '/_app/p/$project/': typeof AppPProjectIndexRoute
+  '/_app/p/$project/branches/$branch': typeof AppPProjectBranchesBranchRoute
   '/_app/p/$project/changes/$number': typeof AppPProjectChangesNumberRoute
+  '/_app/p/$project/branches/': typeof AppPProjectBranchesIndexRoute
   '/_app/p/$project/changes/': typeof AppPProjectChangesIndexRoute
 }
 export interface FileRouteTypes {
@@ -228,14 +248,16 @@ export interface FileRouteTypes {
     | '/api/overlay/seen'
     | '/api/overlay/texts'
     | '/api/trpc/$'
+    | '/api/v1/branches'
     | '/api/v1/changes'
     | '/api/v1/export'
     | '/api/v1/keys'
-    | '/api/v1/publish-drafts'
-    | '/p/$project/drafts'
+    | '/api/v1/merge'
     | '/p/$project/settings'
     | '/p/$project/'
+    | '/p/$project/branches/$branch'
     | '/p/$project/changes/$number'
+    | '/p/$project/branches/'
     | '/p/$project/changes/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -250,14 +272,16 @@ export interface FileRouteTypes {
     | '/api/overlay/seen'
     | '/api/overlay/texts'
     | '/api/trpc/$'
+    | '/api/v1/branches'
     | '/api/v1/changes'
     | '/api/v1/export'
     | '/api/v1/keys'
-    | '/api/v1/publish-drafts'
-    | '/p/$project/drafts'
+    | '/api/v1/merge'
     | '/p/$project/settings'
     | '/p/$project'
+    | '/p/$project/branches/$branch'
     | '/p/$project/changes/$number'
+    | '/p/$project/branches'
     | '/p/$project/changes'
   id:
     | '__root__'
@@ -274,14 +298,16 @@ export interface FileRouteTypes {
     | '/api/overlay/seen'
     | '/api/overlay/texts'
     | '/api/trpc/$'
+    | '/api/v1/branches'
     | '/api/v1/changes'
     | '/api/v1/export'
     | '/api/v1/keys'
-    | '/api/v1/publish-drafts'
-    | '/_app/p/$project/drafts'
+    | '/api/v1/merge'
     | '/_app/p/$project/settings'
     | '/_app/p/$project/'
+    | '/_app/p/$project/branches/$branch'
     | '/_app/p/$project/changes/$number'
+    | '/_app/p/$project/branches/'
     | '/_app/p/$project/changes/'
   fileRoutesById: FileRoutesById
 }
@@ -296,10 +322,11 @@ export interface RootRouteChildren {
   ApiOverlaySeenRoute: typeof ApiOverlaySeenRoute
   ApiOverlayTextsRoute: typeof ApiOverlayTextsRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiV1BranchesRoute: typeof ApiV1BranchesRoute
   ApiV1ChangesRoute: typeof ApiV1ChangesRoute
   ApiV1ExportRoute: typeof ApiV1ExportRoute
   ApiV1KeysRoute: typeof ApiV1KeysRoute
-  ApiV1PublishDraftsRoute: typeof ApiV1PublishDraftsRoute
+  ApiV1MergeRoute: typeof ApiV1MergeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -395,6 +422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/branches': {
+      id: '/api/v1/branches'
+      path: '/api/v1/branches'
+      fullPath: '/api/v1/branches'
+      preLoaderRoute: typeof ApiV1BranchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/changes': {
       id: '/api/v1/changes'
       path: '/api/v1/changes'
@@ -416,11 +450,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1KeysRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/v1/publish-drafts': {
-      id: '/api/v1/publish-drafts'
-      path: '/api/v1/publish-drafts'
-      fullPath: '/api/v1/publish-drafts'
-      preLoaderRoute: typeof ApiV1PublishDraftsRouteImport
+    '/api/v1/merge': {
+      id: '/api/v1/merge'
+      path: '/api/v1/merge'
+      fullPath: '/api/v1/merge'
+      preLoaderRoute: typeof ApiV1MergeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/p/$project/': {
@@ -430,18 +464,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPProjectIndexRouteImport
       parentRoute: typeof AppPProjectRoute
     }
-    '/_app/p/$project/drafts': {
-      id: '/_app/p/$project/drafts'
-      path: '/drafts'
-      fullPath: '/p/$project/drafts'
-      preLoaderRoute: typeof AppPProjectDraftsRouteImport
-      parentRoute: typeof AppPProjectRoute
-    }
     '/_app/p/$project/settings': {
       id: '/_app/p/$project/settings'
       path: '/settings'
       fullPath: '/p/$project/settings'
       preLoaderRoute: typeof AppPProjectSettingsRouteImport
+      parentRoute: typeof AppPProjectRoute
+    }
+    '/_app/p/$project/branches/': {
+      id: '/_app/p/$project/branches/'
+      path: '/branches'
+      fullPath: '/p/$project/branches/'
+      preLoaderRoute: typeof AppPProjectBranchesIndexRouteImport
+      parentRoute: typeof AppPProjectRoute
+    }
+    '/_app/p/$project/branches/$branch': {
+      id: '/_app/p/$project/branches/$branch'
+      path: '/branches/$branch'
+      fullPath: '/p/$project/branches/$branch'
+      preLoaderRoute: typeof AppPProjectBranchesBranchRouteImport
       parentRoute: typeof AppPProjectRoute
     }
     '/_app/p/$project/changes/': {
@@ -462,18 +503,20 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppPProjectRouteChildren {
-  AppPProjectDraftsRoute: typeof AppPProjectDraftsRoute
   AppPProjectSettingsRoute: typeof AppPProjectSettingsRoute
   AppPProjectIndexRoute: typeof AppPProjectIndexRoute
+  AppPProjectBranchesBranchRoute: typeof AppPProjectBranchesBranchRoute
   AppPProjectChangesNumberRoute: typeof AppPProjectChangesNumberRoute
+  AppPProjectBranchesIndexRoute: typeof AppPProjectBranchesIndexRoute
   AppPProjectChangesIndexRoute: typeof AppPProjectChangesIndexRoute
 }
 
 const AppPProjectRouteChildren: AppPProjectRouteChildren = {
-  AppPProjectDraftsRoute: AppPProjectDraftsRoute,
   AppPProjectSettingsRoute: AppPProjectSettingsRoute,
   AppPProjectIndexRoute: AppPProjectIndexRoute,
+  AppPProjectBranchesBranchRoute: AppPProjectBranchesBranchRoute,
   AppPProjectChangesNumberRoute: AppPProjectChangesNumberRoute,
+  AppPProjectBranchesIndexRoute: AppPProjectBranchesIndexRoute,
   AppPProjectChangesIndexRoute: AppPProjectChangesIndexRoute,
 }
 
@@ -506,10 +549,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOverlaySeenRoute: ApiOverlaySeenRoute,
   ApiOverlayTextsRoute: ApiOverlayTextsRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiV1BranchesRoute: ApiV1BranchesRoute,
   ApiV1ChangesRoute: ApiV1ChangesRoute,
   ApiV1ExportRoute: ApiV1ExportRoute,
   ApiV1KeysRoute: ApiV1KeysRoute,
-  ApiV1PublishDraftsRoute: ApiV1PublishDraftsRoute,
+  ApiV1MergeRoute: ApiV1MergeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -16,8 +16,9 @@ export const Route = createFileRoute("/_app/p/$project/")({
   loaderDeps: ({ search }) => ({
     q: search.q,
     missing: search.missing,
-    drafts: search.drafts,
+    changed: search.changed,
     stale: search.stale,
+    branch: search.branch,
     key: search.key,
     limit: search.limit,
   }),
@@ -30,10 +31,14 @@ export const Route = createFileRoute("/_app/p/$project/")({
           project: params.project,
           q: deps.q,
           missing: deps.missing,
-          drafts: deps.drafts,
+          changed: deps.changed,
           stale: deps.stale,
+          branch: deps.branch,
           limit: deps.limit,
         }),
+      ),
+      queryClient.ensureQueryData(
+        trpc.branches.list.queryOptions({ project: params.project }),
       ),
       key
         ? loadKeyDetail(() =>
@@ -41,6 +46,7 @@ export const Route = createFileRoute("/_app/p/$project/")({
               trpc.translations.key.queryOptions({
                 project: params.project,
                 key,
+                branch: deps.branch,
               }),
             ),
           )

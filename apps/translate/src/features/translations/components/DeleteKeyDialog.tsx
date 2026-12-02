@@ -10,9 +10,12 @@ import { Input } from "~/ui/Input";
 export function DeleteKeyDialog({
   slug,
   keyName,
+  branch,
 }: {
   slug: string;
   keyName: string;
+  // Null for main. A branch deletes only keys it added.
+  branch: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate({ from: "/p/$project/" });
@@ -34,7 +37,11 @@ export function DeleteKeyDialog({
         </Button>
       }
       title={`Delete ${keyName}?`}
-      description="Its texts go away in every language. The history keeps them, and the next translate pull removes the key from the files."
+      description={
+        branch
+          ? `The key and its texts go away from ${branch}. Main never had it.`
+          : "Its texts go away in every language. The history keeps them, and the next translate pull removes the key from the files."
+      }
       size="sm"
     >
       <form
@@ -42,6 +49,7 @@ export function DeleteKeyDialog({
         action={(form) =>
           apply.mutate({
             project: slug,
+            branch: branch ?? undefined,
             message: String(form.get("message") ?? ""),
             edits: [{ type: "deleteKey", key: keyName }],
           })

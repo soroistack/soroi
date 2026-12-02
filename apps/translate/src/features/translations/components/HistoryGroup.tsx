@@ -24,6 +24,8 @@ export function HistoryGroup({
         authorName={first.authorName}
         source={first.source}
         tokenName={first.tokenName}
+        branch={first.branch}
+        mergedBranch={first.mergedBranch}
         createdAt={first.createdAt}
       />
       <ul className="flex flex-col gap-1.5">

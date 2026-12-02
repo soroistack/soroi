@@ -16,12 +16,14 @@ export function SheetGridCell({
   selected,
   staleSince,
 }: SheetGridCellProps) {
-  const live = cell?.value ?? null;
-  const draft = cell?.draftValue ?? null;
-  const shown = pending ?? live;
+  const value = cell?.value ?? null;
+  const changedOnBranch = Boolean(cell?.changed);
+  const shown = pending ?? value;
   const title = [
     shown,
-    draft !== null ? `Draft (${cell?.draftGroup}): ${draft}` : null,
+    changedOnBranch
+      ? `Changed on this branch. Main: ${cell?.mainValue ?? "no text"}`
+      : null,
     staleSince.length > 0
       ? `May be out of sync: ${staleSince.map((code) => code.toUpperCase()).join(", ")} changed after this text.`
       : null,
@@ -40,8 +42,11 @@ export function SheetGridCell({
       <span className="flex min-w-0 items-center gap-2">
         {pending !== null ? (
           <span className="bg-accent size-1.5 shrink-0 rounded-full" />
-        ) : draft !== null ? (
-          <span className="bg-plasma size-1.5 shrink-0 rounded-full" />
+        ) : changedOnBranch ? (
+          <span
+            aria-label="Changed on this branch"
+            className="bg-plasma size-1.5 shrink-0 rounded-full"
+          />
         ) : staleSince.length > 0 ? (
           <span
             aria-label="May be out of sync"

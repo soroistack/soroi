@@ -6,7 +6,7 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 /* Token names and values follow Dokkr and PlainGit. Copydeck's lead color is accent: a copy editor's blue pencil.
-   Plasma marks drafts, because they wait for a person to publish them. */
+   Plasma marks branches, because their texts wait for a merge into main. */
 :root {
   --canvas: oklch(0.975 0.008 240);
   --surface: oklch(1 0 0);
@@ -84,7 +84,6 @@
   --shadow-focus: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
   --shadow-kbd: inset 0 -1px 0 var(--line-strong);
   --shadow-cell-edited: inset 2px 0 0 var(--accent);
-  --shadow-cell-draft: inset 2px 0 0 var(--plasma);
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);

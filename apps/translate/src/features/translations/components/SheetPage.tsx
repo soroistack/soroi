@@ -1,4 +1,3 @@
-import type { EditMode } from "~/features/translations/translation-types";
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
@@ -25,15 +24,16 @@ export function SheetPage() {
       project: slug,
       q: search.q,
       missing: search.missing,
-      drafts: search.drafts,
+      changed: search.changed,
       stale: search.stale,
+      branch: search.branch,
       limit: search.limit,
     }),
   );
   const [pending, setPending] = useState<
     Map<string, { key: string; locale: string; value: string }>
   >(new Map());
-  const [mode, setMode] = useState<EditMode>("live");
+  const branch = search.branch ?? null;
   const [message, setMessage] = useState("");
 
   function setCell(key: string, locale: string, value: string | null) {
@@ -53,6 +53,7 @@ export function SheetPage() {
         project={project}
         search={search}
         matching={sheet.matching}
+        hasPending={pending.size > 0}
       />
       <div className="relative flex min-h-0 flex-1">
         <SheetGrid
@@ -76,8 +77,7 @@ export function SheetPage() {
                 row={selectedRow}
                 rows={sheet.rows}
                 pending={pending}
-                mode={mode}
-                onModeChange={setMode}
+                branch={branch}
                 onCellChange={setCell}
               />
             ) : (
@@ -87,7 +87,7 @@ export function SheetPage() {
           {pending.size > 0 ? (
             <SaveFooter
               slug={slug}
-              mode={mode}
+              branch={branch}
               pending={pending}
               message={message}
               onMessageChange={setMessage}

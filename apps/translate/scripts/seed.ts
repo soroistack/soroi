@@ -1,7 +1,9 @@
-// Dev seed: a demo shop with history, a missing text and drafts, in the Acme workspace. Run: pnpm seed
+// Dev seed: a demo shop with history, a missing text and two branches, in the Acme workspace. Run: pnpm seed
 // The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
 import { eq, sql } from "drizzle-orm";
 import { createApiToken } from "~/features/api-tokens/server/service";
+import { applyBranchChanges } from "~/features/branches/server/apply-branch-changes";
+import { createBranch } from "~/features/branches/server/service";
 import { project } from "~/features/projects/server/schema";
 import { createProject } from "~/features/projects/server/service";
 import { upsertTexts } from "~/features/sync/server/upsert-texts";
@@ -152,8 +154,12 @@ async function main() {
     ],
   });
 
-  await applyChanges(db, {
+  // A feature branch with changed texts and a new key. Main then changes one of the same texts,
+  // so the branch shows a conflict to settle before the merge.
+  await createBranch(db, { projectId, name: "spring-redesign", userId: mari });
+  await applyBranchChanges(db, {
     projectId,
+    branch: "spring-redesign",
     actor: { userId: mari, source: "web" },
     message: "New tone for the spring redesign",
     edits: [
@@ -162,24 +168,84 @@ async function main() {
         key: "product.add_to_cart",
         locale: "et",
         value: "Viska korvi",
-        draft: true,
-        draftGroup: "Spring redesign",
       },
       {
         type: "set",
         key: "product.add_to_cart",
         locale: "en",
         value: "Pop it in the cart",
-        draft: true,
-        draftGroup: "Spring redesign",
+      },
+      { type: "set", key: "nav.cart", locale: "en", value: "Your bag" },
+    ],
+  });
+  await applyBranchChanges(db, {
+    projectId,
+    branch: "spring-redesign",
+    actor: { userId: kaarel, source: "mcp", tokenName: "Claude" },
+    message: "Gift wrap option for the spring redesign, task TSC-140",
+    edits: [
+      {
+        type: "createKey",
+        key: "product.gift_wrap",
+        description: "Checkbox under the add to cart button",
       },
       {
         type: "set",
-        key: "nav.cart",
+        key: "product.gift_wrap",
+        locale: "et",
+        value: "Paki kingiks",
+      },
+      {
+        type: "set",
+        key: "product.gift_wrap",
         locale: "en",
-        value: "Your bag",
-        draft: true,
-        draftGroup: "Spring redesign",
+        value: "Gift wrap it",
+      },
+      {
+        type: "set",
+        key: "product.gift_wrap",
+        locale: "ru",
+        value: "Упаковать в подарок",
+      },
+    ],
+  });
+  await applyChanges(db, {
+    projectId,
+    actor: { userId: kaarel, source: "web" },
+    message: "Basket reads better than cart for UK customers",
+    edits: [{ type: "set", key: "nav.cart", locale: "en", value: "Basket" }],
+  });
+
+  // A second branch that merges without conflicts.
+  await createBranch(db, { projectId, name: "gift-cards", userId: kaarel });
+  await applyBranchChanges(db, {
+    projectId,
+    branch: "gift-cards",
+    actor: cli,
+    message: "Gift card texts from the feature branch, task TSC-151",
+    edits: [
+      {
+        type: "createKey",
+        key: "checkout.gift_card",
+        description: "Link under the pay button",
+      },
+      {
+        type: "set",
+        key: "checkout.gift_card",
+        locale: "et",
+        value: "Kasuta kinkekaarti",
+      },
+      {
+        type: "set",
+        key: "checkout.gift_card",
+        locale: "en",
+        value: "Use a gift card",
+      },
+      {
+        type: "set",
+        key: "checkout.gift_card",
+        locale: "ru",
+        value: "Использовать подарочную карту",
       },
     ],
   });

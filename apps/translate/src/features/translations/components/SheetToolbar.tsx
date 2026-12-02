@@ -2,6 +2,7 @@ import type { SheetSearch } from "~/features/translations/sheet-search";
 import type { ProjectView } from "~/features/translations/translation-types";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Search } from "lucide-react";
+import { BranchSwitcher } from "~/features/branches/components/BranchSwitcher";
 import { NewKeyDialog } from "~/features/translations/components/NewKeyDialog";
 import { cn } from "~/ui/class-names";
 import { Input } from "~/ui/Input";
@@ -11,19 +12,26 @@ interface SheetToolbarProps {
   project: ProjectView;
   search: SheetSearch;
   matching: number;
+  // Unsaved edits belong to the branch they were made on, so switching waits for a save.
+  hasPending: boolean;
 }
 
 function filterValue(search: SheetSearch) {
-  if (search.drafts) return "drafts";
+  if (search.changed) return "changed";
   if (search.stale) return "stale";
   if (search.missing) return `missing:${search.missing}`;
   return "all";
 }
 
-export function SheetToolbar({ project, search, matching }: SheetToolbarProps) {
+export function SheetToolbar({
+  project,
+  search,
+  matching,
+  hasPending,
+}: SheetToolbarProps) {
   const navigate = useNavigate({ from: "/p/$project/" });
   const filtered = Boolean(
-    search.q || search.missing || search.drafts || search.stale,
+    search.q || search.missing || search.changed || search.stale,
   );
 
   function setFilter(value: string) {
@@ -31,7 +39,7 @@ export function SheetToolbar({ project, search, matching }: SheetToolbarProps) {
       search: (prev) => ({
         ...prev,
         missing: value.startsWith("missing:") ? value.slice(8) : undefined,
-        drafts: value === "drafts" ? true : undefined,
+        changed: value === "changed" ? true : undefined,
         stale: value === "stale" ? true : undefined,
         limit: undefined,
       }),
@@ -40,6 +48,11 @@ export function SheetToolbar({ project, search, matching }: SheetToolbarProps) {
 
   return (
     <div className="border-line flex shrink-0 items-center gap-2 border-b px-4 py-2.5 sm:px-8">
+      <BranchSwitcher
+        slug={project.slug}
+        branch={search.branch ?? null}
+        disabled={hasPending}
+      />
       <form
         className="relative min-w-0 flex-1 sm:max-w-80"
         action={(form) => {
@@ -84,7 +97,9 @@ export function SheetToolbar({ project, search, matching }: SheetToolbarProps) {
               </option>
             );
           })}
-          <option value="drafts">With drafts ({project.stats.drafts})</option>
+          {search.branch ? (
+            <option value="changed">Changed on {search.branch}</option>
+          ) : null}
           <option value="stale">
             May be out of sync ({project.stats.stale})
           </option>
@@ -97,7 +112,7 @@ export function SheetToolbar({ project, search, matching }: SheetToolbarProps) {
           : `${project.stats.keys} keys`}
       </span>
       <div className="ml-auto">
-        <NewKeyDialog project={project} />
+        <NewKeyDialog project={project} branch={search.branch ?? null} />
       </div>
     </div>
   );

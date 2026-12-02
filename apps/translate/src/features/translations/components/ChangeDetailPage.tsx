@@ -39,6 +39,8 @@ export function ChangeDetailPage() {
           authorName={change.authorName}
           source={change.source}
           tokenName={change.tokenName}
+          branch={change.branch}
+          mergedBranch={change.mergedBranch}
           createdAt={change.createdAt}
         />
       </div>
@@ -49,11 +51,15 @@ export function ChangeDetailPage() {
             className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:gap-6"
           >
             <div className="sm:w-64 sm:shrink-0">
-              {revisions[0]?.keyExists ? (
+              {revisions[0]?.keyExists || change.branch ? (
                 <Link
                   to="/p/$project"
                   params={{ project }}
-                  search={{ key: keyName, q: keyName }}
+                  search={{
+                    key: keyName,
+                    q: keyName,
+                    branch: change.branch ?? undefined,
+                  }}
                   className="text-caption hover:text-accent font-mono break-all"
                 >
                   {keyName}

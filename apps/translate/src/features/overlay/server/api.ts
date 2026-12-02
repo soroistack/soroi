@@ -1,7 +1,11 @@
 import type { OverlayActor } from "~/features/overlay/server/service";
 import type { SyncCell } from "~/features/translations/translations";
-import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod/v4";
+import { branchOrNull } from "~/features/branches/branches";
+import { applyBranchChanges } from "~/features/branches/server/apply-branch-changes";
+import { branch } from "~/features/branches/server/schema";
+import { loadBranchOverlay } from "~/features/branches/server/service";
 import {
   guidesForOrigin,
   recordSeen,
@@ -16,7 +20,6 @@ import {
   translationKey,
 } from "~/features/translations/server/schema";
 import {
-  draftGroupSchema,
   findStaleLocales,
   keySchema,
   localeCodeSchema,
@@ -75,7 +78,6 @@ export function handleOverlayTexts(request: Request) {
         description: translationKey.description,
         locale: translation.locale,
         value: translation.value,
-        draftValue: translation.draftValue,
         syncedAt: translation.syncedAt,
         contentChangedAt: translation.contentChangedAt,
       })
@@ -89,7 +91,8 @@ export function handleOverlayTexts(request: Request) {
         key: string;
         description: string;
         values: Record<string, string>;
-        drafts: Record<string, string>;
+        // Branch name → locale → the branch's text.
+        branches: Record<string, Record<string, string>>;
         earlier: Record<string, string[]>;
         stale: Record<string, string[]>;
       }
@@ -100,7 +103,7 @@ export function handleOverlayTexts(request: Request) {
         key: row.key,
         description: row.description,
         values: {},
-        drafts: {},
+        branches: {},
         earlier: {},
         stale: {},
       };
@@ -110,7 +113,33 @@ export function handleOverlayTexts(request: Request) {
       cells[row.locale] = row;
       sync.set(row.key, cells);
       if (row.value !== null) entry.values[row.locale] = row.value;
-      if (row.draftValue !== null) entry.drafts[row.locale] = row.draftValue;
+    }
+    // A dev site may run any open branch (`translate pull --branch`), so branch texts match too.
+    const open = await db
+      .select({ name: branch.name })
+      .from(branch)
+      .where(and(eq(branch.projectId, found.id), isNull(branch.mergedAt)))
+      .orderBy(asc(branch.name));
+    for (const { name } of open) {
+      const overlay = await loadBranchOverlay(db, found.id, name);
+      if (!overlay) continue;
+      for (const [key, description] of overlay.keys) {
+        if (!keys.has(key))
+          keys.set(key, {
+            key,
+            description,
+            values: {},
+            branches: {},
+            earlier: {},
+            stale: {},
+          });
+      }
+      for (const [id, text] of overlay.texts) {
+        const [key = "", locale = ""] = id.split("\u0000");
+        const entry = keys.get(key);
+        if (!entry || text.value === null) continue;
+        (entry.branches[name] ??= {})[locale] = text.value;
+      }
     }
     for (const [key, cells] of sync) {
       const entry = keys.get(key);
@@ -144,6 +173,7 @@ export function handleOverlayTexts(request: Request) {
         sourceLocale: found.sourceLocale,
       },
       locales: found.locales,
+      branches: open.map((row) => row.name),
       user: { name: grant.userName },
       keys: [...keys.values()],
       guides: await guidesForOrigin(db, found.id, grant.origin),
@@ -153,14 +183,13 @@ export function handleOverlayTexts(request: Request) {
 
 const saveSchema = z.object({
   message: z.string(),
+  branch: z.string().max(60).optional(),
   edits: z
     .array(
       z.object({
         key: keySchema,
         locale: localeCodeSchema,
         value: z.string().max(20_000),
-        draft: z.boolean().default(false),
-        draftGroup: draftGroupSchema.optional(),
       }),
     )
     .min(1)
@@ -172,15 +201,19 @@ export function handleOverlaySave(request: Request) {
     const parsed = saveSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success)
       return json(request, { error: "Invalid request." }, 400);
-    const result = await applyChanges(db, {
+    const change = {
       projectId: grant.projectId,
-      actor: { userId: grant.userId, source: "overlay" },
+      actor: { userId: grant.userId, source: "overlay" as const },
       message: parsed.data.message,
       edits: parsed.data.edits.map((edit) => ({
         type: "set" as const,
         ...edit,
       })),
-    });
+    };
+    const target = branchOrNull(parsed.data.branch);
+    const result = target
+      ? await applyBranchChanges(db, { ...change, branch: target })
+      : await applyChanges(db, change);
     if (!result.ok)
       return json(request, { error: failureMessage(result) }, 400);
     return json(request, { changeNumber: result.changeSet?.number ?? null });

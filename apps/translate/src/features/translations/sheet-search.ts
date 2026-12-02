@@ -4,7 +4,10 @@ import { z } from "zod/v4";
 export const sheetSearchSchema = z.object({
   q: z.string().optional(),
   missing: z.string().optional(),
-  drafts: z.boolean().optional(),
+  // The branch the sheet shows and edits. Absent means main.
+  branch: z.string().optional(),
+  // On a branch: only keys the branch added or changed.
+  changed: z.boolean().optional(),
   // Keys with a text that may be out of sync with another language.
   stale: z.boolean().optional(),
   // The key whose history panel is open.
