@@ -8,6 +8,11 @@ import { getLanguage } from "~/features/languages/server/service";
 import { getPostType } from "~/features/post-types/server/service";
 import { postFieldsSchema } from "~/features/posts/post-fields";
 import {
+  editDesign,
+  historyState,
+  stepDesign,
+} from "~/features/posts/server/history";
+import {
   createPost,
   deleteCopy,
   deletePost,
@@ -19,12 +24,23 @@ import {
   listPosts,
   pick,
   updateCopy,
-  updateDesign,
   updatePost,
 } from "~/features/posts/server/service";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 const postId = z.object({ postId: z.uuid() });
+
+async function step(
+  ctx: { db: DbOrTx; workspace: { id: string } },
+  input: { postId: string; designId: string },
+  from: "undo" | "redo",
+) {
+  await requirePost(ctx.db, ctx.workspace.id, input.postId);
+  const result = await stepDesign(ctx.db, input.postId, input.designId, from);
+  if (!result)
+    throw new TRPCError({ code: "NOT_FOUND", message: "No such design." });
+  return result;
+}
 
 async function requirePost(db: DbOrTx, workspaceId: string, id: string) {
   const detail = await getPost(db, workspaceId, id);
@@ -113,20 +129,47 @@ export const postsRouter = createTRPCRouter({
       }
     }),
 
-  // Edits made by hand in the editor. The spec goes through the same checks as an agent's.
-  updateDesign: memberProcedure
-    .input(postId.extend({ designId: z.uuid(), spec: designSpecSchema }))
+  // Undo state for the editor's buttons. It outlives the page, so undo works after you come back.
+  designHistory: memberProcedure
+    .input(postId.extend({ designId: z.uuid() }))
+    .query(async ({ ctx, input }) => {
+      await requirePost(ctx.db, ctx.workspace.id, input.postId);
+      return historyState(ctx.db, input.designId);
+    }),
+
+  // Edits made by hand in the editor: the design, the text of the copy it shows, or both, as one
+  // undo step. The spec goes through the same checks as an agent's.
+  editDesign: memberProcedure
+    .input(
+      postId.extend({
+        designId: z.uuid(),
+        spec: designSpecSchema.optional(),
+        copy: z.object({ copyId: z.uuid(), value: copyInputSchema }).optional(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       await requirePost(ctx.db, ctx.workspace.id, input.postId);
-      const row = await updateDesign(
-        ctx.db,
-        input.postId,
-        input.designId,
-        normalizeSpec(input.spec),
-      );
-      if (!row)
-        throw new TRPCError({ code: "NOT_FOUND", message: "No such design." });
+      const state = await editDesign(ctx.db, input.postId, input.designId, {
+        spec: input.spec ? normalizeSpec(input.spec) : undefined,
+        copy: input.copy
+          ? { id: input.copy.copyId, value: input.copy.value }
+          : undefined,
+      });
+      if (!state)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "No such design or copy.",
+        });
+      return state;
     }),
+
+  undoDesign: memberProcedure
+    .input(postId.extend({ designId: z.uuid() }))
+    .mutation(({ ctx, input }) => step(ctx, input, "undo")),
+
+  redoDesign: memberProcedure
+    .input(postId.extend({ designId: z.uuid() }))
+    .mutation(({ ctx, input }) => step(ctx, input, "redo")),
 
   duplicateDesign: memberProcedure
     .input(postId.extend({ designId: z.uuid() }))

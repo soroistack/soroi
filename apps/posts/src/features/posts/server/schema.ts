@@ -1,6 +1,7 @@
-import type { CopyPoint } from "~/features/copies/copy";
+import type { CopyInput, CopyPoint } from "~/features/copies/copy";
 import type { DesignSpec } from "~/features/designs/spec";
 import {
+  bigint,
   index,
   integer,
   jsonb,
@@ -69,6 +70,26 @@ export const copy = postsSchema.table(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.postId)],
+);
+
+// Undo and redo steps of a design, kept on the server so they outlive the editor page.
+// A step holds the design, and the copy if the step changed it, as it was before the change.
+export const designStep = postsSchema.table(
+  "design_step",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    designId: uuid()
+      .notNull()
+      .references(() => design.id, { onDelete: "cascade" }),
+    stack: text({ enum: ["undo", "redo"] }).notNull(),
+    // Orders the steps of a stack. The highest is the next to apply.
+    seq: bigint({ mode: "number" }).generatedAlwaysAsIdentity(),
+    spec: jsonb().$type<DesignSpec>().notNull(),
+    copyId: uuid().references(() => copy.id, { onDelete: "set null" }),
+    copy: jsonb().$type<CopyInput>(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index().on(table.designId, table.stack, table.seq)],
 );
 
 // Personal tokens for MCP clients. A token acts as its owner in its workspace. Only the hash is stored.

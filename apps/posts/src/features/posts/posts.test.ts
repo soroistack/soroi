@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { withFrames } from "~/features/designs/layout";
 import { sampleRound } from "~/features/designs/samples";
 import { normalizeSpec } from "~/features/designs/spec";
+import { editDesign } from "~/features/posts/server/history";
 import {
   addCopies,
   addDesigns,
@@ -12,7 +13,6 @@ import {
   getPost,
   listPosts,
   pick,
-  updateDesign,
 } from "~/features/posts/server/service";
 import { db, pool } from "~/platform/db";
 import { post } from "~/platform/schema";
@@ -63,7 +63,7 @@ describe("designs", () => {
       { [headline.id]: { x: 60, y: 500, w: 960, h: 300, size: 120 } },
     );
     expect(
-      await updateDesign(db, id, designId!, normalizeSpec(edited)),
+      await editDesign(db, id, designId!, { spec: normalizeSpec(edited) }),
     ).not.toBeNull();
     const saved = (await load(id)).designs.find((row) => row.id === designId)!;
     const node = saved.spec.nodes.find((item) => item.id === headline.id)!;
@@ -75,7 +75,9 @@ describe("designs", () => {
     const a = await newPost();
     const b = await newPost();
     const [designB] = await addDesigns(db, b, sample.designs);
-    expect(await updateDesign(db, a, designB!, sample.designs[1]!)).toBeNull();
+    expect(
+      await editDesign(db, a, designB!, { spec: sample.designs[1]! }),
+    ).toBeNull();
   });
 
   it("duplicates into a new round and deletes", async () => {

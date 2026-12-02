@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ToolContext } from "~/features/mcp/server/tools";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { tools } from "~/features/mcp/server/tools";
+import { stepDesign } from "~/features/posts/server/history";
 import { getPost } from "~/features/posts/server/service";
 import { db, pool } from "~/platform/db";
 import { language, post } from "~/platform/schema";
@@ -182,6 +183,9 @@ describe("MCP tools", () => {
     expect(after.designs).toHaveLength(1);
     expect(after.designs[0]!.spec.name).toBe("Calmer");
     expect(after.copies[0]!.headline).toBe("Shorter");
+    // The team can take the agent's change back in the editor.
+    const undone = await stepDesign(db, id, designId, "undo");
+    expect(undone?.spec.name).toBe("Lime poster");
     const other = contextFor(randomUUID());
     expect(
       (

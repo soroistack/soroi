@@ -37,8 +37,6 @@ import { usePick } from "~/features/posts/use-pick";
 import { usePost } from "~/features/posts/use-post";
 import { useTRPC } from "~/platform/trpc-client";
 
-const HISTORY = 60;
-
 function colorsIn(spec: DesignSpec) {
   return [
     spec.background,
@@ -50,8 +48,8 @@ function colorsIn(spec: DesignSpec) {
   ].filter((color): color is string => Boolean(color));
 }
 
-// Edits one design on an open canvas. The draft lives here with its undo history; changes save
-// shortly after the last one.
+// Edits one design on an open canvas. The draft lives here; changes save shortly after the last
+// one. Undo and redo run on the server, so they work after you leave and come back.
 export function DesignEditor() {
   const { postId, designId } = useParams({
     from: "/_app/p/$postId/d/$designId",
@@ -73,10 +71,6 @@ export function DesignEditor() {
   );
   const [selected, setSelected] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [past, setPast] = useState<DesignSpec[]>([]);
-  const [future, setFuture] = useState<DesignSpec[]>([]);
-  // The spec when a drag started, so the whole drag is one undo step.
-  const dragStart = useRef<DesignSpec | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const format = formatById(formatId);
   const { rects, measure } = useMeasuredRects(canvasRef, format.width);
@@ -131,43 +125,33 @@ export function DesignEditor() {
   const palette = colorsIn(spec);
   const language = data.language;
 
-  // One undo step and a save, unless the draft is not valid yet (a half-typed color).
-  function commit(next: DesignSpec, before: DesignSpec = spec!) {
-    setPast((list) => [...list, before].slice(-HISTORY));
-    setFuture([]);
+  // Saves the change, unless the draft is not valid yet (a half-typed color).
+  function commit(next: DesignSpec) {
     setSpec(next);
     if (designSpecSchema.safeParse(next).success) save.saveSpec(next);
   }
 
+  // A drag moves the draft only. Its end saves, so the whole drag is one undo step.
   function onFrames(changes: Record<string, Frame>, done: boolean) {
     if (!done) {
-      dragStart.current ??= spec;
       setSpec((current) =>
         current ? withFrames(current, format.id, changes) : current,
       );
       return;
     }
-    const before = dragStart.current ?? spec!;
-    dragStart.current = null;
-    commit(withFrames(spec!, format.id, changes), before);
+    commit(withFrames(spec!, format.id, changes));
   }
 
-  function undo() {
-    const previous = past.at(-1);
-    if (!previous) return;
-    setPast((list) => list.slice(0, -1));
-    setFuture((list) => [spec!, ...list]);
-    setSpec(previous);
-    save.saveSpec(previous);
-  }
-
-  function redo() {
-    const next = future[0];
-    if (!next) return;
-    setFuture((list) => list.slice(1));
-    setPast((list) => [...list, spec!]);
-    setSpec(next);
-    save.saveSpec(next);
+  async function step(from: "undo" | "redo") {
+    setEditingId(null);
+    const result = await (from === "undo" ? save.undo() : save.redo());
+    if (!result) return;
+    setSpec(result.spec);
+    if (result.copy && result.copy.id === savedCopy?.id)
+      setCopy(result.copy.value);
+    setSelected((ids) =>
+      ids.filter((id) => result.spec.nodes.some((node) => node.id === id)),
+    );
   }
 
   function changeCopy(next: CopyInput) {
@@ -262,11 +246,11 @@ export function DesignEditor() {
             All designs
           </Link>
           <EditorToolbar
-            canUndo={past.length > 0}
-            canRedo={future.length > 0}
+            canUndo={save.canUndo}
+            canRedo={save.canRedo}
             onAdd={add}
-            onUndo={undo}
-            onRedo={redo}
+            onUndo={() => void step("undo")}
+            onRedo={() => void step("redo")}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -369,8 +353,8 @@ export function DesignEditor() {
             onFrames={onFrames}
             onDelete={removeSelected}
             onDuplicate={duplicateSelected}
-            onUndo={undo}
-            onRedo={redo}
+            onUndo={() => void step("undo")}
+            onRedo={() => void step("redo")}
           />
           <p className="text-fg-subtle text-caption mt-3 text-center">
             Drag to move, it snaps to edges, centers and equal gaps (hold Alt to

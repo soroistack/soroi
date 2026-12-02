@@ -16,6 +16,7 @@ import {
   listPostTypes,
 } from "~/features/post-types/server/service";
 import { postFieldsSchema } from "~/features/posts/post-fields";
+import { editDesign } from "~/features/posts/server/history";
 import {
   addCopies,
   addDesigns,
@@ -26,7 +27,6 @@ import {
   listPosts,
   pick,
   updateCopy,
-  updateDesign,
   updatePost,
 } from "~/features/posts/server/service";
 
@@ -268,14 +268,12 @@ export const tools: McpTool[] = [
     }),
     run: async (ctx, input) => {
       if (!(await detailFor(ctx, input.post_id))) return notFound;
-      const row = await updateDesign(
-        ctx.db,
-        input.post_id,
-        input.design_id,
-        normalizeSpec(input.spec),
-      );
-      return row
-        ? { text: "Design changed." }
+      // An undo step, so the team can take the change back in the editor.
+      const state = await editDesign(ctx.db, input.post_id, input.design_id, {
+        spec: normalizeSpec(input.spec),
+      });
+      return state
+        ? { text: "Design changed. The team can undo it in the editor." }
         : { isError: true, text: "No such design on this post." };
     },
   }),

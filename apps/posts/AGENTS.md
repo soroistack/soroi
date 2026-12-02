@@ -32,6 +32,7 @@ Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas e
 - `PostCanvas` renders a spec at any size with container query units (`cqw`, `cqh`), so a preview and a 1080x1920 export look the same. Every element has `data-node`: the editor measures elements through it.
 - The editor snaps to page edges, centers, other elements and equal gaps (`designs/snap.ts`). Snapping and editor operations are pure functions with tests. Keep React components thin.
 - Post types (`features/post-types`) are designs saved as starting points for a brand. They are optional: "Start a design" always offers a blank canvas.
+- Undo and redo live on the server (`posts/server/history.ts`, table `design_step`), so they outlive the editor page. Every change to a design goes through `editDesign`: the editor's saves, with the copy text they change, and the agent's `update_design`. A design keeps 50 undo steps.
 - Every spec and copy goes through `normalizeSpec` / `normalizeCopy` before it is saved. They fill ids, clamp positions and drop frames of missing elements.
 - `DESIGN_GUIDE` is what agents read with the MCP `get_design_guide` tool. Update it when the spec changes.
 - Export runs in the browser (`modern-screenshot` + `fflate`). Design fonts are self-hosted with fontsource and imported in `styles.css`.

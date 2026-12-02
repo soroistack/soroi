@@ -323,9 +323,13 @@ export function EditorStage({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onDoubleClick={(event) => {
-        const id = (event.target as HTMLElement).closest<HTMLElement>(
-          "[data-node]",
-        )?.dataset.node;
+        // Pointer capture makes the stage the event target, so find the text under the pointer.
+        const hit = document
+          .elementsFromPoint(event.clientX, event.clientY)
+          .find(
+            (element) => element instanceof HTMLElement && element.dataset.node,
+          );
+        const id = hit instanceof HTMLElement ? hit.dataset.node : undefined;
         if (id) onEditStart(id);
       }}
       onKeyDown={onKeyDown}

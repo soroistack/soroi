@@ -30,7 +30,7 @@ export async function listPosts(db: DbOrTx, workspaceId: string) {
       .select({ id: design.id, postId: design.postId, spec: design.spec })
       .from(design)
       .where(inArray(design.postId, ids))
-      .orderBy(asc(design.round), asc(design.createdAt)),
+      .orderBy(asc(design.round), asc(design.createdAt), asc(design.id)),
     db
       .select({
         id: copy.id,
@@ -43,7 +43,7 @@ export async function listPosts(db: DbOrTx, workspaceId: string) {
       })
       .from(copy)
       .where(inArray(copy.postId, ids))
-      .orderBy(asc(copy.createdAt)),
+      .orderBy(asc(copy.createdAt), asc(copy.id)),
     db
       .select({ postId: design.postId, designs: count() })
       .from(design)
@@ -99,12 +99,12 @@ export async function getPost(db: DbOrTx, workspaceId: string, postId: string) {
       .select()
       .from(design)
       .where(eq(design.postId, postId))
-      .orderBy(desc(design.round), asc(design.createdAt)),
+      .orderBy(desc(design.round), asc(design.createdAt), asc(design.id)),
     db
       .select()
       .from(copy)
       .where(eq(copy.postId, postId))
-      .orderBy(asc(copy.createdAt)),
+      .orderBy(asc(copy.createdAt), asc(copy.id)),
   ]);
   const language = row.languageId
     ? await getLanguage(db, workspaceId, row.languageId)
@@ -178,10 +178,11 @@ export async function addDesigns(
   const rows = await db
     .insert(design)
     .values(
-      specs.map((spec) => ({
+      specs.map((spec, index) => ({
         postId,
         round,
         spec,
+        createdAt: inOrder(index),
         parentId: origin.parentId ?? null,
         instruction: origin.instruction?.trim() || null,
       })),
@@ -199,7 +200,13 @@ export async function addCopies(
   if (copies.length === 0) return [];
   const rows = await db
     .insert(copy)
-    .values(copies.map((item) => ({ postId, ...item })))
+    .values(
+      copies.map((item, index) => ({
+        postId,
+        ...item,
+        createdAt: inOrder(index),
+      })),
+    )
     .returning({ id: copy.id });
   await touch(db, postId);
   return rows.map((row) => row.id);
@@ -261,27 +268,17 @@ export async function pick(
   return true;
 }
 
-async function touch(db: DbOrTx, postId: string) {
+// Rows of one insert get one millisecond each, in list order. With one shared time, Postgres
+// returns them in storage order, and an update moves a row to the end.
+function inOrder(index: number) {
+  return new Date(Date.now() + index);
+}
+
+export async function touch(db: DbOrTx, postId: string) {
   await db
     .update(post)
     .set({ updatedAt: new Date() })
     .where(eq(post.id, postId));
-}
-
-// Saves a changed design in place. The caller normalizes the spec first.
-export async function updateDesign(
-  db: DbOrTx,
-  postId: string,
-  designId: string,
-  spec: DesignSpec,
-) {
-  const [row] = await db
-    .update(design)
-    .set({ spec })
-    .where(and(eq(design.id, designId), eq(design.postId, postId)))
-    .returning({ id: design.id });
-  if (row) await touch(db, postId);
-  return row ?? null;
 }
 
 // A copy in a new round, so the original stays as it was.
