@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { AuditEventInput } from "~/features/audit/server/service";
 import type { PlanStep } from "~/features/operations/bundle";
 import type {
@@ -59,6 +60,7 @@ export type RefusalReason =
   | "expired"
   | "input_mismatch"
   | "blocked"
+  | "destructive"
   | "failed";
 
 export interface Refusal {
@@ -306,10 +308,25 @@ const INPUT_MISMATCH = refuse(
   "The stored input does not match the plan. Plan the change again.",
 );
 
+// Plans a person approved or rejected together. Each plan still gets its own audit event.
+interface PlanBatch {
+  id: string;
+  size: number;
+}
+
+function batchDetails(batch: PlanBatch | undefined) {
+  return batch ? { batchId: batch.id, batchSize: batch.size } : {};
+}
+
 // A person approves a pending plan. The approval binds to the stored input.
 export async function approvePlan(
   db: DbOrTx,
-  args: { planId: string; workspace: WorkspaceRow; user: { id: string } },
+  args: {
+    planId: string;
+    workspace: WorkspaceRow;
+    user: { id: string };
+    batch?: PlanBatch;
+  },
 ): Promise<{ ok: true; plan: Plan } | Refusal> {
   const { workspace, user } = args;
   if (!(await isMember(db, user.id, workspace.id))) return NOT_FOUND;
@@ -338,7 +355,11 @@ export async function approvePlan(
       return refuse("not_pending", "This plan is no longer pending.");
     }
     await recordEvent(tx, {
-      ...planEvent(approved, { type: "user", id: user.id, label: null }),
+      ...planEvent(
+        approved,
+        { type: "user", id: user.id, label: null },
+        batchDetails(args.batch),
+      ),
       type: "operation.approved",
     });
     return { ok: true as const, plan: toPlan(approved, now) };
@@ -348,7 +369,12 @@ export async function approvePlan(
 // A person rejects a plan that has not run yet.
 export async function rejectPlan(
   db: DbOrTx,
-  args: { planId: string; workspace: WorkspaceRow; user: { id: string } },
+  args: {
+    planId: string;
+    workspace: WorkspaceRow;
+    user: { id: string };
+    batch?: PlanBatch;
+  },
 ): Promise<{ ok: true; plan: Plan } | Refusal> {
   const { workspace, user } = args;
   if (!(await isMember(db, user.id, workspace.id))) return NOT_FOUND;
@@ -371,11 +397,64 @@ export async function rejectPlan(
       return refuse("not_pending", `This plan is already ${row.status}.`);
     }
     await recordEvent(tx, {
-      ...planEvent(rejected, { type: "user", id: user.id, label: null }),
+      ...planEvent(
+        rejected,
+        { type: "user", id: user.id, label: null },
+        batchDetails(args.batch),
+      ),
       type: "operation.rejected",
     });
     return { ok: true as const, plan: toPlan(rejected, now) };
   });
+}
+
+export type BatchOutcome =
+  | { planId: string; ok: true; plan: Plan }
+  | ({ planId: string } & Refusal);
+
+// A person approves or rejects several plans with one confirmation. Each plan goes through
+// approvePlan or rejectPlan on its own, so one stale plan does not stop the others.
+// Approve refuses the whole batch when it holds a destructive plan: those are read and
+// approved one at a time on their own page.
+export async function decidePlans(
+  db: DbOrTx,
+  args: {
+    decision: "approve" | "reject";
+    planIds: string[];
+    workspace: WorkspaceRow;
+    user: { id: string };
+  },
+): Promise<{ ok: true; results: BatchOutcome[] } | Refusal> {
+  const { workspace, user } = args;
+  const planIds = [...new Set(args.planIds)];
+  if (!(await isMember(db, user.id, workspace.id))) return NOT_FOUND;
+  if (args.decision === "approve") {
+    const destructive = await db
+      .select({ summary: sql<string>`${OperationPlan.plan}->>'summary'` })
+      .from(OperationPlan)
+      .where(
+        and(
+          eq(OperationPlan.workspaceId, workspace.id),
+          inArray(OperationPlan.id, planIds),
+          sql`(${OperationPlan.plan}->>'destructive')::boolean`,
+        ),
+      );
+    if (destructive.length > 0) {
+      return refuse(
+        "destructive",
+        `Approve destructive plans one at a time: ${destructive.map((row) => row.summary).join("; ")}.`,
+      );
+    }
+  }
+  const batch = { id: randomUUID(), size: planIds.length };
+  const decide = args.decision === "approve" ? approvePlan : rejectPlan;
+  const results: BatchOutcome[] = [];
+  // One at a time: each decision is its own short transaction.
+  for (const planId of planIds) {
+    const outcome = await decide(db, { planId, workspace, user, batch });
+    results.push({ planId, ...outcome });
+  }
+  return { ok: true, results };
 }
 
 // Runs an approved plan once. The status change to "executing" is the lock, so parallel calls cannot run it twice.

@@ -27,6 +27,7 @@ export const REFUSAL_CODES: Record<RefusalReason, TRPCError["code"]> = {
   expired: "PRECONDITION_FAILED",
   input_mismatch: "CONFLICT",
   blocked: "PRECONDITION_FAILED",
+  destructive: "PRECONDITION_FAILED",
   failed: "UNPROCESSABLE_CONTENT",
 };
 

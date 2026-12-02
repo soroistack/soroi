@@ -12,6 +12,7 @@ const SENSITIVE_PATHS = new Set([
   "appDatabases.reveal",
   "storageBoxes.revealPassword",
   "apps.createDeployToken",
+  "operations.approveMany",
 ]);
 
 export function needsStepUp(path: string) {

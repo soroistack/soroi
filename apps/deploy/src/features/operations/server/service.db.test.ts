@@ -22,6 +22,7 @@ import {
 } from "~/features/operations/server/schema";
 import {
   approvePlan,
+  decidePlans,
   executePlan,
   getPlan,
   listPendingPlans,
@@ -363,6 +364,130 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
     expect((await auditFor(planned.plan.id)).map((e) => e.type)).toContain(
       "operation.rejected",
     );
+  });
+
+  it("approves several plans with one confirmation and audits each one", async () => {
+    const owner = await createMember();
+    const stranger = await createMember();
+    const mcp: Actor = {
+      type: "mcp",
+      userId: owner.user.id,
+      tokenId: randomUUID(),
+      scope: "write",
+      spendCapCents: 0,
+    };
+    const planBuy = async () =>
+      (
+        await mustPlan({
+          workspace: owner.workspace,
+          actor: mcp,
+          operation: "test.buy",
+          input: { cents: 500 },
+        })
+      ).plan.id;
+    const [a, b, c] = [await planBuy(), await planBuy(), await planBuy()];
+    const destructive = (
+      await mustPlan({
+        workspace: owner.workspace,
+        actor: mcp,
+        operation: "test.delete",
+        input: { server: "batch-1" },
+      })
+    ).plan.id;
+    const foreign = (
+      await mustPlan({
+        workspace: stranger.workspace,
+        actor: stranger.actor,
+        operation: "test.buy",
+        input: { cents: 500 },
+      })
+    ).plan.id;
+    const statusOf = async (planId: string) => (await planRow(planId)).status;
+
+    // A destructive plan refuses the whole batch, so nothing is approved.
+    expect(
+      await decidePlans(db, {
+        decision: "approve",
+        planIds: [a, destructive],
+        workspace: owner.workspace,
+        user: owner.user,
+      }),
+    ).toMatchObject({ ok: false, reason: "destructive" });
+    expect(await statusOf(a)).toBe("pending");
+
+    // A person outside the workspace gets nothing.
+    expect(
+      await decidePlans(db, {
+        decision: "approve",
+        planIds: [a, b],
+        workspace: owner.workspace,
+        user: stranger.user,
+      }),
+    ).toMatchObject({ ok: false, reason: "not_found" });
+    expect(await statusOf(a)).toBe("pending");
+
+    const decided = await decidePlans(db, {
+      decision: "approve",
+      planIds: [a, b, c, b, foreign],
+      workspace: owner.workspace,
+      user: owner.user,
+    });
+    if (!decided.ok) throw new Error(decided.message);
+    expect(decided.results.map((result) => [result.planId, result.ok])).toEqual(
+      [
+        [a, true],
+        [b, true],
+        [c, true],
+        [foreign, false],
+      ],
+    );
+    expect(await statusOf(foreign)).toBe("pending");
+    for (const planId of [a, b, c]) {
+      const row = await planRow(planId);
+      expect(row).toMatchObject({
+        status: "approved",
+        approvedBy: owner.user.id,
+        autoApproved: false,
+      });
+    }
+    const approvals = (
+      await Promise.all([a, b, c].map((planId) => auditFor(planId)))
+    )
+      .flat()
+      .filter((event) => event.type === "operation.approved");
+    expect(approvals).toHaveLength(3);
+    expect(new Set(approvals.map((event) => event.details?.batchId)).size).toBe(
+      1,
+    );
+    expect(approvals[0]?.details).toMatchObject({ batchSize: 4 });
+    expect(approvals.every((event) => event.actorId === owner.user.id)).toBe(
+      true,
+    );
+
+    // The approved plans run one by one, as from the plan's own page.
+    expect(
+      await executePlan(
+        db,
+        { planId: a, workspace: owner.workspace, actor: owner.actor },
+        deps,
+      ),
+    ).toMatchObject({ ok: true, plan: { status: "executed" } });
+
+    // Reject takes destructive plans too.
+    const rejected = await decidePlans(db, {
+      decision: "reject",
+      planIds: [destructive, b],
+      workspace: owner.workspace,
+      user: owner.user,
+    });
+    if (!rejected.ok) throw new Error(rejected.message);
+    expect(rejected.results.every((result) => result.ok)).toBe(true);
+    expect(await statusOf(destructive)).toBe("rejected");
+    expect(await statusOf(b)).toBe("rejected");
+    const rejections = (await auditFor(destructive)).filter(
+      (event) => event.type === "operation.rejected",
+    );
+    expect(rejections[0]?.details).toMatchObject({ batchSize: 2 });
   });
 
   it("does not approve or execute an expired plan", async () => {
