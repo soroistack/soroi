@@ -64,6 +64,8 @@ export const runProcess: RunProcess = (command, args, options = {}) =>
       emit("stderr", "", true);
       resolve({ code: code ?? -1, stdout, stderr });
     });
+    // A program that exits without reading its input must not crash the agent with EPIPE.
+    child.stdin.on("error", () => undefined);
     child.stdin.end(options.input ?? "");
   });
 
