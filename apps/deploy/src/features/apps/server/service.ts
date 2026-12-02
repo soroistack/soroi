@@ -19,8 +19,10 @@ import {
   gt,
   gte,
   inArray,
+  isNotNull,
   isNull,
   lt,
+  notExists,
   or,
   sql,
 } from "drizzle-orm";
@@ -43,6 +45,7 @@ import { listConnections } from "~/features/apps/server/git-access";
 import { sealHostCommand } from "~/features/apps/server/host-commands";
 import {
   App,
+  AppMove,
   AppServer,
   AppServerMetricSample,
   Deployment,
@@ -106,6 +109,41 @@ export async function queueHostCommand(
     payload: sealHostCommand(input.command, box),
     planId: input.planId,
   });
+}
+
+// Apps whose persistent folder gets a locked copy tonight: a dataPath, deployed once, on a ready
+// server, and not in the middle of a move (the move stops the app and copies the folder itself).
+export async function listDataCopyTargets(db: DbOrTx) {
+  return db
+    .select({
+      appId: App.id,
+      workspaceId: App.workspaceId,
+      appServerId: AppServer.id,
+      appSlug: App.slug,
+      hostProtocol: AppServer.hostProtocol,
+    })
+    .from(App)
+    .innerJoin(AppServer, eq(AppServer.id, App.appServerId))
+    .where(
+      and(
+        isNull(App.deletedAt),
+        isNotNull(App.dataPath),
+        isNotNull(App.currentDeploymentId),
+        eq(AppServer.status, "ready"),
+        notExists(
+          db
+            .select({ id: AppMove.id })
+            .from(AppMove)
+            .where(
+              and(
+                eq(AppMove.appId, App.id),
+                inArray(AppMove.status, ["running", "rolling_back"]),
+              ),
+            ),
+        ),
+      ),
+    )
+    .orderBy(asc(App.slug));
 }
 
 // An app server of the workspace by its profile ID.

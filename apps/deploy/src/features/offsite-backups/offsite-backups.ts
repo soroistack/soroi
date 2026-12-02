@@ -21,9 +21,29 @@ function stamp(now: Date) {
   return now.toISOString().slice(0, 16).replace(":", "");
 }
 
+// Locked copies of persistent folders (an app's dataPath). A larger folder is skipped and the app
+// page says so. One presigned PUT takes at most 5 GiB, and gpg compresses the archive.
+export const DATA_COPY_MAX_BYTES = 4 * 1024 ** 3;
+
+// The host protocol that knows uploadAppData. Older agents get no data copy command.
+export const DATA_COPY_HOST_PROTOCOL = 7;
+
+export const DATA_COPY_STATUSES = [
+  "queued",
+  "uploaded",
+  "failed",
+  "skipped",
+] as const;
+export type DataCopyStatus = (typeof DATA_COPY_STATUSES)[number];
+
 // e.g. postgres/<appServerId>/shop/2026-11-10T0100.dump.gpg
 export function appCopyKey(appServerId: string, database: string, now: Date) {
   return `postgres/${appServerId}/${database}/${stamp(now)}.dump.gpg`;
+}
+
+// e.g. data/<appServerId>/errors/2026-11-10T0100.tar.gpg
+export function dataCopyKey(appServerId: string, appSlug: string, now: Date) {
+  return `data/${appServerId}/${appSlug}/${stamp(now)}.tar.gpg`;
 }
 
 export function dokkrCopyKey(now: Date) {
