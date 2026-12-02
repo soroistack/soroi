@@ -40,6 +40,6 @@ test("another secret or a changed body is refused", () => {
 
 test("tool names split at the app prefix", () => {
   assert.deepEqual(splitToolName("deploy_list_apps"), { app: "deploy", tool: "list_apps" });
-  assert.equal(splitToolName("notes_list"), null);
+  assert.equal(splitToolName("account_list"), null);
   assert.equal(splitToolName("deploy_"), null);
 });
