@@ -388,12 +388,17 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     sha: string,
     ref = "refs/heads/main",
     installation = INSTALLATION,
+    pushedAt = new Date(),
   ) {
     return JSON.stringify({
       ref,
       after: sha,
       deleted: false,
-      repository: { id: REPO_ID, full_name: "acme/web" },
+      repository: {
+        id: REPO_ID,
+        full_name: "acme/web",
+        pushed_at: Math.floor(pushedAt.getTime() / 1000),
+      },
       installation: { id: Number(installation) },
       head_commit: {
         id: sha,
@@ -581,6 +586,75 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
         ["push", SECOND, "building"],
       ],
     );
+  });
+
+  it("queues nothing for a recorded push replayed with a new delivery ID after a newer push went live", async () => {
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(agentToken, first.id, true, "dokkr/web:first");
+
+    const recorded = pushBody(SECOND);
+    expect((await push(recorded, "d-second")).body).toEqual({ queued: 1 });
+    const deploysOnly = async () =>
+      (await claim(agentToken)).filter(
+        (entry) => entry.command.type === "deployApp",
+      );
+    const [second] = await deploysOnly();
+    if (!second) throw new Error("No command.");
+    await report(agentToken, second.id, true, "dokkr/web:second");
+    expect((await push(pushBody(THIRD))).body).toEqual({ queued: 1 });
+    const [third] = await deploysOnly();
+    if (!third) throw new Error("No command.");
+    await report(agentToken, third.id, true, "dokkr/web:third");
+
+    // X-GitHub-Delivery is not signed, so a replay can carry any delivery ID.
+    expect((await push(recorded, "forged-delivery")).body).toEqual({
+      queued: 0,
+    });
+    const rows = await deploymentsOf(appId);
+    expect(rows.map((row) => [row.commitSha, row.status])).toEqual([
+      [HEAD, "superseded"],
+      [SECOND, "superseded"],
+      [THIRD, "live"],
+    ]);
+
+    // A later push of an older commit, e.g. a force push back to it, still deploys.
+    const later = new Date(Date.now() + 5 * 60_000);
+    expect(
+      (await push(pushBody(SECOND, "refs/heads/main", INSTALLATION, later)))
+        .body,
+    ).toEqual({ queued: 1 });
+  });
+
+  it("refuses a signed push older than the replay window", async () => {
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await report(agentToken, first.id, true, "dokkr/web:first");
+
+    const { GITHUB_PUSH_MAX_AGE_MS } = mods().webhooks;
+    const old = new Date(Date.now() - GITHUB_PUSH_MAX_AGE_MS - 60_000);
+    const stale = await push(
+      pushBody(SECOND, "refs/heads/main", INSTALLATION, old),
+    );
+    expect(stale.status).toBe(202);
+    expect(stale.body).toEqual({
+      ignored: "push is older than 15 minutes; deploy it with deploy_app",
+    });
+    const recent = new Date(Date.now() - GITHUB_PUSH_MAX_AGE_MS + 60_000);
+    expect(
+      (await push(pushBody(SECOND, "refs/heads/main", INSTALLATION, recent)))
+        .body,
+    ).toEqual({ queued: 1 });
+    expect((await deploymentsOf(appId)).map((row) => row.commitSha)).toEqual([
+      HEAD,
+      SECOND,
+    ]);
   });
 
   it("builds one deployment at a time, cancels older queued ones, supersedes on live, and rolls back to the right image", async () => {

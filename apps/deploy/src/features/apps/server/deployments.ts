@@ -16,6 +16,7 @@ import {
   and,
   desc,
   eq,
+  gte,
   inArray,
   isNotNull,
   isNull,
@@ -57,6 +58,8 @@ export interface QueueRequest {
   image?: string | null;
   rollbackOfId?: string | null;
   deliveryId?: string | null;
+  // Pushes: the signed push time, from the provider's payload.
+  pushedAt?: Date;
   userId?: string | null;
   planId?: string;
   // Patches queue nothing while a deploy waits or runs: the queue would cancel the newer one.
@@ -73,6 +76,8 @@ export interface QueueOutcome {
 }
 
 const MAX_ERROR_LENGTH = 4000;
+// Clock skew between the git provider and Dokkr's database.
+const PUSH_CLOCK_SKEW_MS = 2 * 60 * 1000;
 // A deployment that runs this long without a result failed.
 export const DEPLOY_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
@@ -130,6 +135,25 @@ async function findDuplicate(db: DbOrTx, request: QueueRequest) {
       )
       .limit(1);
     if (byCommit) return byCommit;
+  }
+  // A replay with a new delivery ID: a deployment of this commit started after the push already.
+  // A later push of the same commit, e.g. a force push back to it, still deploys.
+  if (request.trigger === "push" && request.commitSha && request.pushedAt) {
+    const [sincePush] = await db
+      .select()
+      .from(Deployment)
+      .where(
+        and(
+          eq(Deployment.appId, request.appId),
+          eq(Deployment.commitSha, request.commitSha),
+          gte(
+            Deployment.createdAt,
+            new Date(request.pushedAt.getTime() - PUSH_CLOCK_SKEW_MS),
+          ),
+        ),
+      )
+      .limit(1);
+    if (sincePush) return sincePush;
   }
   return null;
 }

@@ -35,11 +35,27 @@ function respond(
 
 const ZERO_SHA = /^0{40}$/;
 
+// A signed GitHub push replays forever, and X-GitHub-Delivery is not signed. Dokkr refuses a push
+// whose signed push time is older than this, so a recorded push cannot deploy an old commit later.
+export const GITHUB_PUSH_MAX_AGE_MS = 15 * 60 * 1000;
+
+// GitHub sends repository.pushed_at as Unix seconds in push events.
+const pushedAtSchema = z
+  .union([z.number(), z.string()])
+  .transform((value) =>
+    typeof value === "number" ? new Date(value * 1000) : new Date(value),
+  )
+  .refine((date) => !Number.isNaN(date.getTime()));
+
 const githubPushSchema = z.object({
   ref: z.string(),
   after: z.string(),
   deleted: z.boolean().optional(),
-  repository: z.object({ id: z.number(), full_name: z.string() }),
+  repository: z.object({
+    id: z.number(),
+    full_name: z.string(),
+    pushed_at: pushedAtSchema,
+  }),
   installation: z.object({ id: z.number() }),
   head_commit: z
     .object({
@@ -88,6 +104,7 @@ interface Push {
   message: string | null;
   author: string | null;
   deliveryId: string | null;
+  pushedAt?: Date;
 }
 
 async function queuePushes(
@@ -110,6 +127,7 @@ async function queuePushes(
         commitMessage: push.message,
         commitAuthor: push.author,
         deliveryId: push.deliveryId,
+        pushedAt: push.pushedAt,
       },
       { box: loaded.box, now: loaded.now() },
     );
@@ -132,7 +150,8 @@ async function queuePushes(
 }
 
 // GitHub App webhook. One secret for the whole app. A push to an app's branch queues a deploy,
-// unless the app has deploy on push off. A redelivery of the same delivery ID or commit does nothing.
+// unless the app has deploy on push off. A redelivery of the same delivery ID or commit does nothing,
+// and a push older than GITHUB_PUSH_MAX_AGE_MS does nothing.
 export async function handleGithubWebhook(
   db: DbOrTx,
   input: {
@@ -179,6 +198,12 @@ export async function handleGithubWebhook(
   if (!branch || push.deleted === true || ZERO_SHA.test(push.after)) {
     return respond(202, { ignored: "not a branch push" });
   }
+  const pushedAt = push.repository.pushed_at;
+  if (loaded.now().getTime() - pushedAt.getTime() > GITHUB_PUSH_MAX_AGE_MS) {
+    return respond(202, {
+      ignored: "push is older than 15 minutes; deploy it with deploy_app",
+    });
+  }
   const connections = await db
     .select({ id: GitConnection.id })
     .from(GitConnection)
@@ -220,6 +245,7 @@ export async function handleGithubWebhook(
       message: head?.id === push.after ? head.message : null,
       author: head?.id === push.after ? (head.author?.name ?? null) : null,
       deliveryId: input.deliveryId?.slice(0, 100) ?? null,
+      pushedAt,
     },
     loaded,
   );
@@ -258,6 +284,8 @@ async function disconnectGithubInstallation(
 }
 
 // GitLab project webhook. Each app has its own secret token; Dokkr finds the app by its hash.
+// GitLab signs nothing and sends no push time: whoever has a recorded hook has the token and can
+// forge any push, so replay checks add nothing. The token is the only protection.
 export async function handleGitlabWebhook(
   db: DbOrTx,
   input: {
