@@ -8,6 +8,7 @@ import { personName } from "~/ui/person-name";
 const READS = new Set([
   "secret.reveal",
   "secret.copy",
+  "secret.agent_reveal",
   "secret.export",
   "share.open",
 ]);

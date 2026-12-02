@@ -11,6 +11,8 @@ const APP_NOTES: Partial<Record<McpAppId, string>> = {
   deploy:
     "Changes that cost money or delete something always wait for your approval in Deploy.",
   git: "Your own repository permissions still apply.",
+  secrets:
+    "Agents can reveal values of projects you have access to. Each reveal shows in the activity log.",
 };
 
 type App = { id: McpAppId; name: string };

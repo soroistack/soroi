@@ -31,6 +31,8 @@ export function describeActivity(entry: Entry) {
       return `revealed ${label}`;
     case "secret.copy":
       return `copied ${label}`;
+    case "secret.agent_reveal":
+      return `revealed ${label} to an AI agent`;
     case "secret.export":
       return `exported ${label} to a CSV file`;
     case "access.grant":

@@ -15,7 +15,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Security rules
 
-- A hidden value leaves the server only through `secrets.reveal`, `secrets.exportCsv` or `shares.create`. Each one writes to the activity log. Do not add another path without a log entry.
+- A hidden value leaves the server only through `secrets.reveal`, `secrets.exportCsv`, `shares.create` or the MCP tool `reveal_secret` (logged as `secret.agent_reveal`). Each one writes to the activity log. Do not add another path without a log entry.
 - Every procedure that reads secrets uses `projectProcedure`: it checks the workspace and an active grant. Admin status alone never reads secrets.
 - Seal with `sealFields` (context `secret:<id>`). Never store a hidden value in a plain column.
 - `project_access` rows are never deleted. A revoke sets `revokedAt`. The rotation list depends on this history.

@@ -121,6 +121,7 @@ async function exposureCounts(
         inArray(activity.action, [
           "secret.reveal",
           "secret.copy",
+          "secret.agent_reveal",
           "secret.export",
         ]),
         inArray(activity.actorId, [...new Set(rows.map((row) => row.userId))]),

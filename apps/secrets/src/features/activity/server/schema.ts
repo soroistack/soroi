@@ -23,6 +23,8 @@ export const activity = secretsSchema.table(
         "secret.delete",
         "secret.reveal",
         "secret.copy",
+        // An AI agent revealed the value over the Soroi MCP, as the person.
+        "secret.agent_reveal",
         "secret.export",
         "access.grant",
         "access.change",
