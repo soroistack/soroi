@@ -384,6 +384,19 @@ async function applyCommandResult(
         .where(eq(App.id, app.id));
       return;
     }
+    case "uploadAppData": {
+      const { recordDataCopyResults } =
+        await import("~/features/offsite-backups/server/service");
+      await recordDataCopyResults(db, {
+        commandId: command.id,
+        appServerId: input.server.id,
+        ok: result.ok,
+        error: result.error,
+        output: result.output,
+        now: input.now,
+      });
+      return;
+    }
     default: {
       const { applyPostgresResult } =
         await import("~/features/app-databases/server/service");

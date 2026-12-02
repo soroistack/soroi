@@ -5,6 +5,7 @@ import type {
 import { hostCommandSchema } from "~/features/apps/host-protocol";
 
 import type { HostContext, HostRuntime } from "./host-context";
+import { uploadAppData } from "./app-data-copies";
 import {
   applyRoutes,
   pruneImages,
@@ -37,6 +38,8 @@ export function isHostCommand(command: {
 // Builds and container swaps share one lane, so a small server runs one build at a time.
 // Route changes, restarts and stops use the other lane and never wait for a build.
 // The data copies of an app move take long and get a lane of their own.
+// Locked copies of persistent folders pause the app for their SQLite snapshot. They share the
+// build lane, so no deploy starts an unpaused second container during the pause.
 // Shared Postgres commands: see postgresLaneOf.
 export function hostLaneOf(command: { type: string }) {
   if (isPostgresCommandType(command.type)) return postgresLaneOf(command);
@@ -45,7 +48,8 @@ export function hostLaneOf(command: { type: string }) {
   }
   return command.type === "deployApp" ||
     command.type === "rollbackApp" ||
-    command.type === "pruneImages"
+    command.type === "pruneImages" ||
+    command.type === "uploadAppData"
     ? "build"
     : "control";
 }
@@ -109,6 +113,9 @@ export function createHostAgent(ctx: HostContext, logs?: HostRuntime["logs"]) {
         case "removeAppData":
           await removeAppData(ctx, slugOf(command.appSlug));
           return NONE;
+        case "uploadAppData":
+          for (const copy of command.copies) slugOf(copy.appSlug);
+          return uploadAppData(ctx, command);
       }
     },
   };

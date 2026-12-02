@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile } from "node:fs/promises";
+import { createReadStream, openAsBlob } from "node:fs";
+import { mkdir, mkdtemp, open, opendir, stat } from "node:fs/promises";
 import { cpus, totalmem } from "node:os";
 import { join } from "node:path";
+import { pipeline } from "node:stream/promises";
 import type {
   DeploymentLogRequest,
   MoveFileKind,
@@ -9,15 +11,16 @@ import type {
 import { BUILDS_DIR } from "~/features/apps/engine/host-runtime";
 
 import type { AgentFiles } from "../agent-context";
-import type { RunProcess } from "../run-process";
+import type { RunPipe, RunProcess } from "../run-process";
 import type { AppLogShipper } from "./app-log-shipper";
 import type { Lock } from "./host-state";
 import { nodeFiles } from "../agent-context";
-import { runProcess } from "../run-process";
+import { runPipe, runProcess } from "../run-process";
 
 // Everything a host command touches outside the process. Tests pass fakes.
 export interface HostContext {
   run: RunProcess;
+  runPipe: RunPipe;
   files: AgentFiles;
   now: () => Date;
   sleep: (ms: number) => Promise<void>;
@@ -39,6 +42,13 @@ export interface HostContext {
   ) => Promise<{ status: number | null; sizeBytes: number }>;
   // Streams a file of an app move to Dokkr's relay, or from it. Null status when the connection fails.
   moveFiles: MoveFileTransfer;
+  // SQLite databases below a folder, by their file header. Paths are relative. Symlinks are not followed.
+  findSqliteFiles: (dir: string) => Promise<SqliteFile[]>;
+}
+
+export interface SqliteFile {
+  path: string;
+  sizeBytes: number;
 }
 
 export interface MoveFileTransfer {
@@ -79,22 +89,65 @@ async function httpStatus(url: string, timeoutMs: number) {
   }
 }
 
-// Object-locked buckets require Content-MD5 on every upload.
+// Object-locked buckets require Content-MD5 on every upload. The file is read twice, as a stream:
+// once for the hash, once for the body. A multi-GB archive never sits in memory.
 async function putFile(url: string, path: string) {
-  const body = await readFile(path);
-  const md5 = createHash("md5").update(body).digest("base64");
+  const sizeBytes = (await stat(path)).size;
+  const hash = createHash("md5");
+  await pipeline(createReadStream(path), hash);
+  const md5 = hash.digest("base64");
   try {
     const response = await fetch(url, {
       method: "PUT",
-      body,
-      headers: { "Content-MD5": md5, "Content-Length": String(body.length) },
-      signal: AbortSignal.timeout(30 * 60_000),
+      // A file-backed Blob: Bun streams it from disk.
+      body: await openAsBlob(path),
+      headers: { "Content-MD5": md5, "Content-Length": String(sizeBytes) },
+      signal: AbortSignal.timeout(2 * 60 * 60_000),
     });
     await response.body?.cancel();
-    return { status: response.status, sizeBytes: body.length };
+    return { status: response.status, sizeBytes };
   } catch {
-    return { status: null, sizeBytes: body.length };
+    return { status: null, sizeBytes };
   }
+}
+
+const SQLITE_HEADER = Buffer.from("SQLite format 3\0", "latin1");
+
+async function hasSqliteHeader(path: string) {
+  const file = await open(path, "r");
+  try {
+    const head = Buffer.alloc(SQLITE_HEADER.length);
+    const { bytesRead } = await file.read(head, 0, head.length, 0);
+    return bytesRead === head.length && head.equals(SQLITE_HEADER);
+  } finally {
+    await file.close();
+  }
+}
+
+// Reads 16 bytes of each file. A folder of git objects takes a few seconds.
+export async function findSqliteFiles(root: string): Promise<SqliteFile[]> {
+  const found: SqliteFile[] = [];
+  const walk = async (relative: string) => {
+    const dir = await opendir(relative === "" ? root : join(root, relative));
+    for await (const entry of dir) {
+      const path = relative === "" ? entry.name : `${relative}/${entry.name}`;
+      if (entry.isDirectory()) {
+        await walk(path);
+      } else if (entry.isFile()) {
+        const full = join(root, path);
+        const info = await stat(full);
+        // A SQLite header is 100 bytes. An empty file is a database nobody wrote yet.
+        if (
+          info.size >= 100 &&
+          (await hasSqliteHeader(full).catch(() => false))
+        ) {
+          found.push({ path, sizeBytes: info.size });
+        }
+      }
+    }
+  };
+  await walk("");
+  return found;
 }
 
 export function createHostContext(input: {
@@ -103,6 +156,7 @@ export function createHostContext(input: {
 }): HostContext {
   return {
     run: runProcess,
+    runPipe,
     files: nodeFiles,
     now: () => new Date(),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -121,5 +175,6 @@ export function createHostContext(input: {
     askpassPath: process.execPath,
     putFile,
     moveFiles: input.moveFiles,
+    findSqliteFiles,
   };
 }

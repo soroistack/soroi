@@ -2,6 +2,7 @@ import { generateKeyPairSync, randomUUID } from "node:crypto";
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import { beforeAll, describe, expect, it } from "vitest";
+import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 import {
   TEST_HOST_KEY,
   useBackupBoxProject,
@@ -338,7 +339,10 @@ describe.skipIf(!databaseUrl)(
       command: Record<string, unknown> & { type: string };
     }
 
-    async function claim(agentToken: string, hostProtocol = 6) {
+    async function claim(
+      agentToken: string,
+      hostProtocol = HOST_PROTOCOL_VERSION,
+    ) {
       const response = await poll(agentToken, hostProtocol);
       expect(response.status).toBe(200);
       return (response.body as { commands: Envelope[] }).commands;
@@ -484,7 +488,7 @@ describe.skipIf(!databaseUrl)(
       // Agents on an older host protocol get nothing; a current agent gets both, opened.
       expect(await claim(agentToken, 1)).toEqual([]);
       expect(await claim(agentToken, 5)).toEqual([]);
-      const claimed = await claim(agentToken, 6);
+      const claimed = await claim(agentToken, HOST_PROTOCOL_VERSION);
       expect(claimed.map((row) => row.command.type)).toEqual([
         "ensurePostgres",
         "createAppDatabase",
@@ -851,7 +855,7 @@ describe.skipIf(!databaseUrl)(
 
       // A protocol 4 agent cannot parse the command, so it waits.
       expect(await claim(agentToken, 4)).toEqual([]);
-      const [removal] = await claim(agentToken, 6);
+      const [removal] = await claim(agentToken, HOST_PROTOCOL_VERSION);
       expect(removal?.command).toEqual({ type: "removePostgres", instanceId });
       await report(agentToken, removal?.id ?? "", true);
       const left = await db
@@ -899,7 +903,7 @@ describe.skipIf(!databaseUrl)(
       );
       const instanceId = instance?.id ?? "";
       await run(member, "postgres.remove_instance", { instanceId });
-      const [removal] = await claim(agentToken, 6);
+      const [removal] = await claim(agentToken, HOST_PROTOCOL_VERSION);
       await report(agentToken, removal?.id ?? "", false);
       const { AppPostgres } = mods().schema;
       const [row] = await db
@@ -1316,9 +1320,9 @@ describe.skipIf(!databaseUrl)(
         expect(
           (await claim(agentToken, 5)).map((envelope) => envelope.command.type),
         ).not.toContain("uploadPostgresDumps");
-        const [envelope] = (await claim(agentToken, 6)).filter(
-          (entry) => entry.command.type === "uploadPostgresDumps",
-        );
+        const [envelope] = (
+          await claim(agentToken, HOST_PROTOCOL_VERSION)
+        ).filter((entry) => entry.command.type === "uploadPostgresDumps");
         if (!envelope) throw new Error("No upload command.");
         expect(envelope.command).toMatchObject({
           passphrase: config.passphrase,

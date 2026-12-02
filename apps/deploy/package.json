@@ -32,6 +32,7 @@
     "workspace:enable": "dotenv -o -- tsx scripts/ops/enable-workspace.ts",
     "identity:import": "dotenv -o -- tsx scripts/ops/import-soroi-identity.ts",
     "vulnerabilities:scan": "dotenv -- tsx scripts/ops/scan-vulnerabilities.ts",
+    "data-copy:fetch": "dotenv -o -- tsx scripts/ops/fetch-data-copy.ts",
     "hetzner:add-project": "dotenv -o -- tsx scripts/ops/add-hetzner-project.ts",
     "apps:own-networks": "dotenv -o -- tsx scripts/ops/move-apps-to-own-networks.ts"
   },

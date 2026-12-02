@@ -2,6 +2,7 @@ import { generateKeyPairSync, randomUUID } from "node:crypto";
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import { beforeAll, describe, expect, it } from "vitest";
+import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 import { useBackupBoxProject } from "~/features/backup-boxes/server/backup-box-test-project";
 import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
 import {
@@ -304,7 +305,10 @@ describe.skipIf(!databaseUrl)(
       command: Record<string, unknown> & { type: string };
     }
 
-    async function claim(agentToken: string, hostProtocol = 6) {
+    async function claim(
+      agentToken: string,
+      hostProtocol = HOST_PROTOCOL_VERSION,
+    ) {
       const response = await poll(agentToken, hostProtocol);
       expect(response.status).toBe(200);
       return (response.body as { commands: Envelope[] }).commands;
@@ -396,7 +400,7 @@ describe.skipIf(!databaseUrl)(
       });
       const agentToken = (booted.body as { agentToken: string }).agentToken;
       // The first heartbeat marks the server ready.
-      await poll(agentToken, 6);
+      await poll(agentToken, HOST_PROTOCOL_VERSION);
       return { server, profile, agentToken };
     }
 
@@ -883,7 +887,7 @@ describe.skipIf(!databaseUrl)(
       await expect(
         plan(member, "app.move", { appId: app.id, serverId: target.server.id }),
       ).rejects.toThrow(/agent on server ".*" is too old to move apps/);
-      await poll(target.agentToken, 6);
+      await poll(target.agentToken, HOST_PROTOCOL_VERSION);
 
       await run(member, "app.deploy", { appId: app.id });
       await expect(

@@ -8,7 +8,8 @@ import { z } from "zod/v4";
 // 3 changes ensurePostgres: backups go to an SFTP repository (a Storage Box sub-account), not S3.
 // 4 adds uploadPostgresDumps. 5 adds removePostgres and the app move commands.
 // 6: Dokkr sends commands only to agents that report the current version.
-export const HOST_PROTOCOL_VERSION = 6;
+// 7 adds uploadAppData (locked copies of persistent folders).
+export const HOST_PROTOCOL_VERSION = 7;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
@@ -236,6 +237,28 @@ const moveCommandSchemas = [
   z.object({ type: z.literal("removeAppData"), appSlug }),
 ] as const;
 
+// The largest presigned upload. One S3 PUT takes at most 5 GiB.
+export const MAX_DATA_COPY_BYTES_LIMIT = 5 * 2 ** 30;
+
+// Host protocol 7. Packs each app's persistent folder, encrypts it with gpg and PUTs it to a
+// presigned URL in the locked bucket. The agent never holds a storage key. Secret: the URLs and
+// the passphrase. A folder larger than maxBytes is skipped.
+const dataCopyCommandSchema = z.object({
+  type: z.literal("uploadAppData"),
+  copies: z
+    .array(z.object({ appSlug, url: z.url() }))
+    .min(1)
+    .max(200),
+  passphrase: movePassphrase,
+  maxBytes: z.int().min(1).max(MAX_DATA_COPY_BYTES_LIMIT),
+});
+
+export const DATA_COPY_RESULT_STATUSES = [
+  "uploaded",
+  "failed",
+  "skipped",
+] as const;
+
 // Commands that agents before host protocol 5 cannot parse.
 export const PROTOCOL_5_HOST_COMMANDS = [
   "removePostgres",
@@ -250,6 +273,7 @@ export const POSTGRES_HOST_COMMANDS = postgresCommandSchemas.map(
 export const hostCommandSchema = z.discriminatedUnion("type", [
   ...postgresCommandSchemas,
   ...moveCommandSchemas,
+  dataCopyCommandSchema,
   z.object({
     type: z.literal("deployApp"),
     deploymentId: id,
@@ -291,6 +315,7 @@ export const HOST_COMMAND_SECRET_PATHS = [
   "dumps",
   "passphrase",
   "transferToken",
+  "copies",
 ] as const;
 
 // A runtime in a built or pulled image, e.g. { tool: "node", version: "22.12.0" }. source says where
@@ -340,6 +365,21 @@ export const hostCommandOutputSchema = z.discriminatedUnion("kind", [
     kind: z.literal("appData"),
     databaseBytes: z.number().min(0).nullable(),
     volumeBytes: z.number().min(0).nullable(),
+  }),
+  // uploadAppData: one entry per app, in the command's order.
+  z.object({
+    kind: z.literal("appDataCopies"),
+    copies: z
+      .array(
+        z.object({
+          appSlug: z.string().max(63),
+          status: z.enum(DATA_COPY_RESULT_STATUSES),
+          // The encrypted archive. For a skipped folder: its size on disk, when known.
+          sizeBytes: z.number().min(0),
+          error: z.string().max(500).nullable(),
+        }),
+      )
+      .max(200),
   }),
   z.object({
     kind: z.literal("postgresDumps"),

@@ -2,6 +2,7 @@ import { generateKeyPairSync, randomUUID } from "node:crypto";
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import { beforeAll, describe, expect, it } from "vitest";
+import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
 import {
   createEncryption,
@@ -324,7 +325,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
             },
           ],
         },
-        hostProtocol: 6,
+        hostProtocol: HOST_PROTOCOL_VERSION,
         running,
         setup: { state: "done", step: "done" },
       },

@@ -208,6 +208,12 @@ Copies start after 01:00 UTC each night (03:00 in Tallinn in winter). A new data
 15 minutes. Dokkr's own database is copied too, as `dokkr/<date>.dump.gpg`. The shared Postgres page shows the
 last copy of each database and any error.
 
+Apps with a persistent folder (Soroi Errors' SQLite, Soroi Git's repositories) get a copy of the folder each night
+too, as `data/<server>/<app>/<date>.tar.gpg`: a tar, encrypted with the same passphrase. SQLite files are copied
+while the app is paused for a few seconds; everything else is packed while the app runs. Folders over 4 GB are
+skipped. The app's Settings tab shows the last copy, the kept copies and any error. The same 30-day lock and
+lifecycle rule cover the `data/` prefix; the bucket needs no change.
+
 ## 2. GitHub App
 
 github.com → Settings → Developer settings → GitHub Apps → New GitHub App:
@@ -321,6 +327,28 @@ createdb drill && pg_restore --no-owner --dbname drill copy.dump && psql drill -
 
 To restore for real, open the SSH tunnel from the app's Database tab and run
 `pg_restore --clean --if-exists --no-owner --dbname "<tunnel URL>" copy.dump`, then restart the app.
+
+A persistent folder comes back into a new folder only, never over the live one. On the Dokkr server, as root
+so the files keep their owners (the key is on the app's Settings tab, or ask an agent for `list_app_data_copies`):
+
+```bash
+cd /root/dokkr && pnpm data-copy:fetch data/<server>/<app>/<date>.tar.gpg /root/restore/<app>-<date>
+ls -ln /root/restore/<app>-<date>                                    # look before you put anything back
+```
+
+To put it back: stop the app in Dokkr, then copy the folder next to the app's volume and swap it by hand:
+
+```bash
+rsync -a --numeric-ids /root/restore/<app>-<date>/ \
+  root@<app server IP>:/var/lib/docker/volumes/dokkr-data-<app slug>/restored/
+ssh root@<app server IP>
+cd /var/lib/docker/volumes/dokkr-data-<app slug>
+mv _data broken-<date> && mv restored _data                          # keep broken-<date> until the app works
+```
+
+Then start the app (Deploy, or Restart from the menu next to Deploy) and delete `broken-<date>` once it works.
+The copy can also be read without Dokkr: `aws s3 cp` the key, then
+`gpg --decrypt copy.tar.gpg | tar -x --numeric-owner -C <new folder>` with `OFFSITE_BACKUP_PASSPHRASE`.
 
 ## 6. Copy files into a persistent folder
 

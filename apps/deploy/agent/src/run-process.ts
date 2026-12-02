@@ -64,6 +64,8 @@ export const runProcess: RunProcess = (command, args, options = {}) =>
       emit("stderr", "", true);
       resolve({ code: code ?? -1, stdout, stderr });
     });
+    // A program that exits without reading its input must not crash the agent with EPIPE.
+    child.stdin.on("error", () => undefined);
     child.stdin.end(options.input ?? "");
   });
 
@@ -140,4 +142,77 @@ export const followProcess: FollowProcess = (command, args, handlers) => {
   child.on("error", exit);
   child.on("close", exit);
   return { stop: () => child.kill("SIGTERM") };
+};
+
+export interface PipeStep {
+  command: string;
+  args: string[];
+}
+
+// Runs `producer | consumer` without a shell, so the data streams and never sits in memory.
+// `secretFd3` reaches the consumer on file descriptor 3, e.g. a passphrase for gpg --passphrase-fd 3.
+export type RunPipe = (
+  producer: PipeStep,
+  consumer: PipeStep & { secretFd3?: string },
+  options?: { timeoutMs?: number },
+) => Promise<{ producer: ProcessResult; consumer: ProcessResult }>;
+
+// The producer's stdout is the piped data, so only the consumer's is read.
+function collect(child: ReturnType<typeof spawn>, readStdout: boolean) {
+  return new Promise<ProcessResult>((resolve, reject) => {
+    let stdout = "";
+    let stderr = "";
+    if (readStdout) {
+      child.stdout?.on("data", (chunk: Buffer) => {
+        if (stdout.length < MAX_OUTPUT) stdout += chunk.toString("utf8");
+      });
+    }
+    child.stderr?.on("data", (chunk: Buffer) => {
+      if (stderr.length < MAX_OUTPUT) stderr += chunk.toString("utf8");
+    });
+    child.on("error", reject);
+    child.on("close", (code) => resolve({ code: code ?? -1, stdout, stderr }));
+  });
+}
+
+export const runPipe: RunPipe = async (producer, consumer, options = {}) => {
+  const env = { ...process.env, LC_ALL: "C" };
+  const first = spawn(producer.command, producer.args, {
+    stdio: ["ignore", "pipe", "pipe"],
+    env,
+    shell: false,
+  });
+  // Bun cannot hand one child's stdout to another as stdio, so the data passes through a stream pipe.
+  const second = spawn(consumer.command, consumer.args, {
+    stdio: ["pipe", "pipe", "pipe", "pipe"],
+    env,
+    shell: false,
+  });
+  const firstDone = collect(first, false);
+  const secondDone = collect(second, true);
+  // The consumer may exit early. The producer then gets EPIPE and fails on its own.
+  second.stdin.on("error", () => undefined);
+  first.stdout.pipe(second.stdin);
+  const fd3 = second.stdio[3] as NodeJS.WritableStream | null;
+  fd3?.on("error", () => undefined);
+  fd3?.end(consumer.secretFd3 ?? "");
+  const timer = options.timeoutMs
+    ? setTimeout(() => {
+        first.kill("SIGKILL");
+        second.kill("SIGKILL");
+      }, options.timeoutMs)
+    : null;
+  try {
+    const [producerResult, consumerResult] = await Promise.all([
+      firstDone,
+      secondDone,
+    ]);
+    return { producer: producerResult, consumer: consumerResult };
+  } catch (error) {
+    first.kill("SIGKILL");
+    second.kill("SIGKILL");
+    throw error;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 };

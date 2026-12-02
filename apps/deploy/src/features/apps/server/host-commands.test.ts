@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod/v4";
 import { HOST_COMMAND_TYPES } from "~/features/apps/apps";
 import {
+  HOST_PROTOCOL_VERSION,
   hostCommandOutputSchema,
   hostCommandSchema,
   hostMetricsSchema,
@@ -188,8 +189,11 @@ describe("shared Postgres host commands", () => {
     expect(new Set(heldBackTypes(undefined))).toEqual(
       new Set(HOST_COMMAND_TYPES),
     );
-    expect(heldBackTypes(5)).toContain("deployApp");
-    expect(heldBackTypes(5)).toContain("ensurePostgres");
-    expect(heldBackTypes(6)).toEqual([]);
+    expect(heldBackTypes(6)).toContain("deployApp");
+    expect(heldBackTypes(6)).toContain("uploadAppData");
+    expect(heldBackTypes(HOST_PROTOCOL_VERSION - 1)).toContain(
+      "ensurePostgres",
+    );
+    expect(heldBackTypes(HOST_PROTOCOL_VERSION)).toEqual([]);
   });
 });

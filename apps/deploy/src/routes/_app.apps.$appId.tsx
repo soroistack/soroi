@@ -58,6 +58,11 @@ export const Route = createFileRoute("/_app/apps/$appId")({
                 : null,
             )
         : null,
+      deps.tab === "settings"
+        ? queryClient.ensureQueryData(
+            trpc.offsiteBackups.forApp.queryOptions({ appId: params.appId }),
+          )
+        : null,
       deps.tab === "ci"
         ? queryClient.ensureQueryData(
             trpc.apps.ciSnippets.queryOptions({ appId: params.appId }),

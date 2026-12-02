@@ -14,6 +14,7 @@ import { loadBalancerTools } from "~/features/load-balancers/server/mcp-tools";
 import { coreTools } from "~/features/mcp/server/core-tools";
 import { operationToolOutput } from "~/features/mcp/server/tool-results";
 import { networkTools } from "~/features/networks/server/mcp-tools";
+import { offsiteBackupTools } from "~/features/offsite-backups/server/mcp-tools";
 import { runOperation } from "~/features/operations/server/service";
 import { placementGroupTools } from "~/features/placement-groups/server/mcp-tools";
 import { serverTools } from "~/features/servers/server/mcp-tools";
@@ -39,6 +40,7 @@ export const registeredTools: McpTool[] = [
   ...storageBoxTools,
   ...appTools,
   ...appDatabaseTools,
+  ...offsiteBackupTools,
 ];
 
 // "sshKey.create" becomes "ssh_key_create".

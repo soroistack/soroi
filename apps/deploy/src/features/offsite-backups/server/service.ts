@@ -1,13 +1,21 @@
 import type { SecretBox } from "~/features/databases/server/agent-commands";
 import type { DbOrTx } from "~/platform/db";
 import type { S3Config } from "~/providers/object-storage/s3";
-import { and, desc, eq, gte, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
 import {
   listCopyTargets,
   queueDumpUploads,
 } from "~/features/app-databases/server/service";
+import { hostCommandOutputSchema } from "~/features/apps/host-protocol";
+import {
+  listDataCopyTargets,
+  queueHostCommand,
+} from "~/features/apps/server/service";
 import {
   appCopyKey,
+  DATA_COPY_HOST_PROTOCOL,
+  DATA_COPY_MAX_BYTES,
+  dataCopyKey,
   DOKKR_DATABASE_NAME,
   dokkrCopyKey,
   nightStart,
@@ -15,7 +23,10 @@ import {
   STALE_COPY_MS,
   UPLOAD_URL_TTL_SECONDS,
 } from "~/features/offsite-backups/offsite-backups";
-import { OffsiteCopy } from "~/features/offsite-backups/server/schema";
+import {
+  OffsiteCopy,
+  OffsiteDataCopy,
+} from "~/features/offsite-backups/server/schema";
 import { presignUrl } from "~/providers/object-storage/s3";
 
 export interface OffsiteConfig {
@@ -369,4 +380,260 @@ export async function latestDokkrCopy(db: DbOrTx) {
         )
       : null,
   };
+}
+
+const retentionStart = (now: Date) =>
+  new Date(now.getTime() - OFFSITE_RETENTION_DAYS * 86_400_000);
+
+// Queues tonight's folder copies: one uploadAppData command per server, with one presigned URL per
+// app. An app with a row since the night started is skipped, so a rerun queues nothing. A server
+// whose agent cannot parse the command gets skipped rows instead, so the app page says why.
+export async function queueNightlyDataCopies(
+  db: DbOrTx,
+  input: {
+    config: OffsiteConfig;
+    now: Date;
+    box?: SecretBox;
+    // Tests limit a run to their own apps.
+    appIds?: string[];
+  },
+) {
+  const since = nightStart(input.now);
+  const targets = (await listDataCopyTargets(db)).filter(
+    (target) =>
+      input.appIds === undefined || input.appIds.includes(target.appId),
+  );
+  const done =
+    targets.length === 0
+      ? new Set<string>()
+      : new Set(
+          (
+            await db
+              .select({ appId: OffsiteDataCopy.appId })
+              .from(OffsiteDataCopy)
+              .where(
+                and(
+                  inArray(
+                    OffsiteDataCopy.appId,
+                    targets.map((target) => target.appId),
+                  ),
+                  gte(OffsiteDataCopy.createdAt, since),
+                ),
+              )
+          ).map((row) => row.appId),
+        );
+  const byServer = new Map<string, typeof targets>();
+  for (const target of targets) {
+    if (done.has(target.appId)) continue;
+    byServer.set(target.appServerId, [
+      ...(byServer.get(target.appServerId) ?? []),
+      target,
+    ]);
+  }
+  let queued = 0;
+  for (const [appServerId, apps] of byServer) {
+    const copies = apps.map((app) => ({
+      ...app,
+      key: dataCopyKey(appServerId, app.appSlug, input.now),
+    }));
+    const rows = (commandId: string | null) =>
+      copies.map((copy) => ({
+        workspaceId: copy.workspaceId,
+        appId: copy.appId,
+        appServerId,
+        appSlug: copy.appSlug,
+        commandId,
+        objectKey: copy.key,
+        createdAt: input.now,
+      }));
+    if ((apps[0]?.hostProtocol ?? 0) < DATA_COPY_HOST_PROTOCOL) {
+      await db.insert(OffsiteDataCopy).values(
+        rows(null).map((row) => ({
+          ...row,
+          status: "skipped" as const,
+          error:
+            "The server's agent is too old for folder copies. It updates itself after the next Dokkr release.",
+          finishedAt: input.now,
+        })),
+      );
+      continue;
+    }
+    const { defaultSecretBox } =
+      await import("~/features/databases/server/agent-commands");
+    const command = await queueHostCommand(
+      db,
+      {
+        appServerId,
+        command: {
+          type: "uploadAppData",
+          copies: copies.map((copy) => ({
+            appSlug: copy.appSlug,
+            url: uploadUrl(input.config, copy.key, input.now),
+          })),
+          passphrase: input.config.passphrase,
+          maxBytes: DATA_COPY_MAX_BYTES,
+        },
+      },
+      input.box ?? (await defaultSecretBox()),
+    );
+    await db
+      .insert(OffsiteDataCopy)
+      .values(
+        rows(command.id).map((row) => ({ ...row, status: "queued" as const })),
+      );
+    queued += copies.length;
+  }
+  return queued;
+}
+
+// The agent's answer to uploadAppData. Only queued rows of that command on that server change.
+// A failed command, or an app the agent left out, fails its copy.
+export async function recordDataCopyResults(
+  db: DbOrTx,
+  input: {
+    commandId: string;
+    appServerId: string;
+    ok: boolean;
+    error: string | null;
+    output: unknown;
+    now: Date;
+  },
+) {
+  const queued = and(
+    eq(OffsiteDataCopy.commandId, input.commandId),
+    eq(OffsiteDataCopy.appServerId, input.appServerId),
+    eq(OffsiteDataCopy.status, "queued"),
+  );
+  const parsed = hostCommandOutputSchema.safeParse(input.output);
+  const output =
+    parsed.success && parsed.data.kind === "appDataCopies" ? parsed.data : null;
+  if (input.ok && output) {
+    for (const copy of output.copies) {
+      await db
+        .update(OffsiteDataCopy)
+        .set({
+          status: copy.status,
+          sizeBytes: copy.sizeBytes > 0 ? copy.sizeBytes : null,
+          error: copy.error?.slice(0, 500) ?? null,
+          finishedAt: input.now,
+        })
+        .where(and(queued, eq(OffsiteDataCopy.appSlug, copy.appSlug)));
+    }
+  }
+  await db
+    .update(OffsiteDataCopy)
+    .set({
+      status: "failed",
+      error: (input.ok
+        ? output
+          ? "The server did not report this copy."
+          : "The server sent an unreadable answer."
+        : (input.error ?? "The copy failed.")
+      ).slice(0, 500),
+      finishedAt: input.now,
+    })
+    .where(queued);
+}
+
+// Queued folder copies whose server never answered, e.g. it was off all night.
+export async function failStaleDataCopies(db: DbOrTx, now: Date) {
+  const rows = await db
+    .update(OffsiteDataCopy)
+    .set({
+      status: "failed",
+      error: "The server did not answer. Is it running?",
+      finishedAt: now,
+    })
+    .where(
+      and(
+        eq(OffsiteDataCopy.status, "queued"),
+        lt(OffsiteDataCopy.createdAt, new Date(now.getTime() - STALE_COPY_MS)),
+      ),
+    )
+    .returning({ id: OffsiteDataCopy.id });
+  return rows.length;
+}
+
+function lockedUntil(createdAt: Date) {
+  return new Date(createdAt.getTime() + OFFSITE_RETENTION_DAYS * 86_400_000);
+}
+
+// One app's folder copies within the retention: the newest attempt and every copy still in the
+// bucket, newest first. Object keys are not secret; reading one needs the bucket key.
+export async function dataCopiesForApp(
+  db: DbOrTx,
+  input: { workspaceId: string; appId: string; now: Date },
+) {
+  const rows = await db
+    .select({
+      objectKey: OffsiteDataCopy.objectKey,
+      status: OffsiteDataCopy.status,
+      sizeBytes: OffsiteDataCopy.sizeBytes,
+      error: OffsiteDataCopy.error,
+      createdAt: OffsiteDataCopy.createdAt,
+      finishedAt: OffsiteDataCopy.finishedAt,
+    })
+    .from(OffsiteDataCopy)
+    .where(
+      and(
+        eq(OffsiteDataCopy.workspaceId, input.workspaceId),
+        eq(OffsiteDataCopy.appId, input.appId),
+        gte(OffsiteDataCopy.createdAt, retentionStart(input.now)),
+      ),
+    )
+    .orderBy(desc(OffsiteDataCopy.createdAt));
+  const [latest] = rows;
+  return {
+    latest: latest
+      ? {
+          status: latest.status,
+          at: latest.createdAt,
+          error: latest.error,
+          sizeBytes: latest.sizeBytes,
+        }
+      : null,
+    copies: rows
+      .filter((row) => row.status === "uploaded")
+      .map((row) => ({
+        objectKey: row.objectKey,
+        at: row.finishedAt ?? row.createdAt,
+        sizeBytes: row.sizeBytes,
+        lockedUntil: lockedUntil(row.createdAt),
+      })),
+  };
+}
+
+export type DataCopies = Awaited<ReturnType<typeof dataCopiesForApp>>;
+
+// Every app of the workspace with folder copies in the retention window, for the MCP tool.
+export async function listDataCopies(
+  db: DbOrTx,
+  input: { workspaceId: string; now: Date },
+) {
+  const rows = await db
+    .select({
+      appId: OffsiteDataCopy.appId,
+      appSlug: OffsiteDataCopy.appSlug,
+      objectKey: OffsiteDataCopy.objectKey,
+      status: OffsiteDataCopy.status,
+      sizeBytes: OffsiteDataCopy.sizeBytes,
+      error: OffsiteDataCopy.error,
+      createdAt: OffsiteDataCopy.createdAt,
+    })
+    .from(OffsiteDataCopy)
+    .where(
+      and(
+        eq(OffsiteDataCopy.workspaceId, input.workspaceId),
+        gte(OffsiteDataCopy.createdAt, retentionStart(input.now)),
+      ),
+    )
+    .orderBy(desc(OffsiteDataCopy.createdAt));
+  return rows.map((row) => ({
+    ...row,
+    createdAt: row.createdAt.toISOString(),
+    lockedUntil:
+      row.status === "uploaded"
+        ? lockedUntil(row.createdAt).toISOString()
+        : null,
+  }));
 }
