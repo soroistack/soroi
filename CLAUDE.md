@@ -30,6 +30,9 @@ When you deploy:
 
 Soroi apps never call a model with an API key. No `@anthropic-ai/sdk` or other model SDK, no `ANTHROPIC_API_KEY`.
 
-- AI work comes from the user's own agent over the app's MCP tools. The user asks in Claude Code (or another client); the agent changes things in the app.
+- AI work comes from the user's own agent over the apps' MCP tools. The user asks in Claude Code (or another client); the agent changes things in the app.
 - Apps have no AI buttons. Where AI helps, show a prompt the user can copy into their agent.
-- MCP clients connect with OAuth: the user adds only the URL and signs in with Soroi in the browser. No API tokens to copy. The target is one Soroi MCP at `account.soroi.dev/mcp` for every app (TSC-328), built on the OAuth server in `@soroi/auth`.
+- There is one Soroi MCP: `account.soroi.dev/mcp` (`claude mcp add --transport http soroi https://account.soroi.dev/mcp`). Account is its only OAuth server (`createOAuthServer` from `@soroi/auth`) and the only place where a person sets what agents may do: per workspace and app off, read, or read and change (Account, MCP, `/agents`). One connection sees all the person's workspaces; tools take a `workspace` argument.
+- Apps have no MCP login, no MCP tokens and no "Connect AI" page. They link to Account's `/agents` page. An app serves its tools on its own `/mcp`, which accepts only Account's relay token (`relayClaimsFromRequest` from `@soroi/mcp`, signed with the shared `AUTH_SECRET`, 60 seconds, one app). Read access hides and refuses write tools. Account lists the tools as `<app>_<tool>`.
+- A new app with tools: add its id to `MCP_APPS` in `packages/mcp/src/apps.ts`, serve `/mcp` with the relay token, and keep it stateless (Account sends `tools/list` and `tools/call` without `initialize`).
+- Tokens for scripts, CLIs and git (Git `pgt_`, Translate `cdk_`, Deploy CI tokens) are not AI access and stay. They no longer work on `/mcp`.
