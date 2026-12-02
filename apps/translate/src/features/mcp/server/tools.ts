@@ -70,7 +70,7 @@ function defineTool<TInput>(tool: McpTool<TInput>) {
 }
 
 const MESSAGE_HINT =
-  "Say why, and name the task, e.g. 'Added checkout texts, task ABC-42'. People read it in the change log.";
+  "`message` is optional. When you know why, say it and name the task, e.g. 'Added checkout texts, task ABC-42'. Without it the change log lists the keys.";
 
 const texts = z.record(localeCodeSchema, z.string().max(20_000));
 
@@ -263,7 +263,7 @@ export const tools: McpTool[] = [
     name: "add_key_place",
     title: "Add where a key shows",
     description:
-      "Record a page where a key's text shows, with steps to reach it when the page needs a login or a flow, e.g. 'Sign in as a customer, add a product, open the cart'. People open the page from Copydeck and edit the text there. A place that exists gets the new steps.",
+      "Record a page where a key's text shows, with steps to reach it when the page needs a login or a flow, e.g. 'Sign in as a customer, add a product, open the cart'. People open the page from Soroi Translate and edit the text there. A place that exists gets the new steps.",
     write: true,
     input: z.object({
       key: keySchema,
@@ -292,7 +292,7 @@ export const tools: McpTool[] = [
     description: `Adds keys and sets their texts as one change set. Missing keys are created. Pass \`branch\` for texts of a feature that is not released yet: they stay off main, and \`translate pull\` writes them only with --branch, until someone merges the branch. With overwrite false, texts that already exist and differ are left alone and returned as conflicts. ${MESSAGE_HINT}`,
     write: true,
     input: z.object({
-      message: z.string().min(3).max(500),
+      message: z.string().max(500).optional(),
       branch: branchParam,
       overwrite: z.boolean().default(true),
       keys: z
@@ -331,7 +331,7 @@ export const tools: McpTool[] = [
     description: `Deletes keys and their texts in every language. History keeps the old texts. On a branch, only keys added on that branch can be deleted. ${MESSAGE_HINT}`,
     write: true,
     input: z.object({
-      message: z.string().min(3).max(500),
+      message: z.string().max(500).optional(),
       branch: branchParam,
       keys: z.array(keySchema).min(1).max(500),
     }),

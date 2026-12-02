@@ -1,6 +1,6 @@
 // Inside the shadow root: the app's CSS cannot reach it, and it cannot reach the app.
 export const SHADOW_CSS = `
-:host { all: initial; }
+:host { all: initial; color-scheme: dark; }
 * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .bar {
   position: fixed; right: 16px; bottom: 16px; z-index: 2147483647;
@@ -48,6 +48,9 @@ textarea, input, select {
   border: 1px solid rgba(156,173,189,.3); border-radius: 8px; padding: 8px 10px; width: 100%;
 }
 textarea { min-height: 64px; resize: vertical; }
+select { cursor: pointer; }
+option { background: #0a1120; color: #e7f0f5; }
+kbd { font-family: ui-monospace, monospace; font-size: 11px; color: #9cadbd; padding: 1px 5px; border: 1px solid rgba(156,173,189,.3); border-radius: 5px; }
 .check { flex-direction: row; align-items: center; gap: 8px; color: #e7f0f5; font-size: 13px; }
 .check input { width: auto; }
 .error { color: #ff7a73; font-size: 12px; margin: 0; }
@@ -69,6 +72,18 @@ p { margin: 0; }
 .bar.compact { padding: 0; gap: 0; border-radius: 50%; }
 .dot { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; }
 .dot i { width: 10px; height: 10px; border-radius: 50%; background: #85d8f5; }
+.cursors { position: fixed; inset: 0; pointer-events: none; z-index: 2147483646; overflow: hidden; }
+.cursor { position: absolute; top: 0; left: 0; display: flex; align-items: flex-start; transition: transform .3s linear; will-change: transform; }
+.cursor span {
+  margin: 14px 0 0 -4px; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+  color: #0a1a24; font-size: 11px; font-weight: 600; line-height: 1.4;
+}
+.people { display: flex; }
+.person {
+  display: grid; place-items: center; width: 22px; height: 22px; margin-left: -4px; border-radius: 50%;
+  border: 2px solid #0a1120; color: #0a1a24; font-size: 9px; font-weight: 700;
+}
+.people .person:first-child { margin-left: 0; }
 .guide {
   position: fixed; right: 16px; bottom: 64px; z-index: 2147483647; width: 340px; max-width: calc(100vw - 32px);
   display: flex; flex-direction: column; gap: 8px; padding: 12px;

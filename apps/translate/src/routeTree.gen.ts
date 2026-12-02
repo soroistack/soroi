@@ -18,6 +18,7 @@ import { Route as AppNewRouteImport } from './routes/_app.new'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as OverlayConnectRouteImport } from './routes/overlay.connect'
 import { Route as AppPProjectRouteImport } from './routes/_app.p.$project'
+import { Route as ApiOverlayPresenceRouteImport } from './routes/api.overlay.presence'
 import { Route as ApiOverlaySaveRouteImport } from './routes/api.overlay.save'
 import { Route as ApiOverlaySeenRouteImport } from './routes/api.overlay.seen'
 import { Route as ApiOverlayTextsRouteImport } from './routes/api.overlay.texts'
@@ -77,6 +78,11 @@ const AppPProjectRoute = AppPProjectRouteImport.update({
   id: '/p/$project',
   path: '/p/$project',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiOverlayPresenceRoute = ApiOverlayPresenceRouteImport.update({
+  id: '/api/overlay/presence',
+  path: '/api/overlay/presence',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOverlaySaveRoute = ApiOverlaySaveRouteImport.update({
   id: '/api/overlay/save',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/overlay/connect': typeof OverlayConnectRoute
   '/p/$project': typeof AppPProjectRouteWithChildren
+  '/api/overlay/presence': typeof ApiOverlayPresenceRoute
   '/api/overlay/save': typeof ApiOverlaySaveRoute
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/overlay/connect': typeof OverlayConnectRoute
   '/': typeof AppIndexRoute
+  '/api/overlay/presence': typeof ApiOverlayPresenceRoute
   '/api/overlay/save': typeof ApiOverlaySaveRoute
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/overlay/connect': typeof OverlayConnectRoute
   '/_app/': typeof AppIndexRoute
   '/_app/p/$project': typeof AppPProjectRouteWithChildren
+  '/api/overlay/presence': typeof ApiOverlayPresenceRoute
   '/api/overlay/save': typeof ApiOverlaySaveRoute
   '/api/overlay/seen': typeof ApiOverlaySeenRoute
   '/api/overlay/texts': typeof ApiOverlayTextsRoute
@@ -244,6 +253,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/overlay/connect'
     | '/p/$project'
+    | '/api/overlay/presence'
     | '/api/overlay/save'
     | '/api/overlay/seen'
     | '/api/overlay/texts'
@@ -268,6 +278,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/overlay/connect'
     | '/'
+    | '/api/overlay/presence'
     | '/api/overlay/save'
     | '/api/overlay/seen'
     | '/api/overlay/texts'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/overlay/connect'
     | '/_app/'
     | '/_app/p/$project'
+    | '/api/overlay/presence'
     | '/api/overlay/save'
     | '/api/overlay/seen'
     | '/api/overlay/texts'
@@ -318,6 +330,7 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   OverlayConnectRoute: typeof OverlayConnectRoute
+  ApiOverlayPresenceRoute: typeof ApiOverlayPresenceRoute
   ApiOverlaySaveRoute: typeof ApiOverlaySaveRoute
   ApiOverlaySeenRoute: typeof ApiOverlaySeenRoute
   ApiOverlayTextsRoute: typeof ApiOverlayTextsRoute
@@ -393,6 +406,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/p/$project'
       preLoaderRoute: typeof AppPProjectRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/overlay/presence': {
+      id: '/api/overlay/presence'
+      path: '/api/overlay/presence'
+      fullPath: '/api/overlay/presence'
+      preLoaderRoute: typeof ApiOverlayPresenceRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/overlay/save': {
       id: '/api/overlay/save'
@@ -545,6 +565,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRoute,
   ApiHealthRoute: ApiHealthRoute,
   OverlayConnectRoute: OverlayConnectRoute,
+  ApiOverlayPresenceRoute: ApiOverlayPresenceRoute,
   ApiOverlaySaveRoute: ApiOverlaySaveRoute,
   ApiOverlaySeenRoute: ApiOverlaySeenRoute,
   ApiOverlayTextsRoute: ApiOverlayTextsRoute,

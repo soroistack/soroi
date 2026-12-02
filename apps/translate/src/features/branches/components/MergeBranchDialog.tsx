@@ -105,9 +105,9 @@ export function MergeBranchDialog({
         }
       >
         <Field
-          label="Why"
+          label="Why (optional)"
           htmlFor="merge-message"
-          hint={`Optional. Without it the change says "Merged ${source} into ${target}".`}
+          hint={`Without it the change says "Merged ${source} into ${target}".`}
         >
           <Input
             id="merge-message"

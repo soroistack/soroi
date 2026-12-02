@@ -2,27 +2,13 @@ import type {
   BranchSummary,
   ChangeSummary,
 } from "~/features/translations/translation-types";
-import { layoutTree } from "~/features/branches/branch-tree";
+import { laneColor, layoutTree } from "~/features/branches/branch-tree";
 import { ChangeTreeRow } from "~/features/branches/components/ChangeTreeRow";
 
 // One row is h-14. The graph and the rows must use the same height.
 const ROW = 56;
 const LANE = 18;
 const PAD = 14;
-const COLORS = [
-  "var(--color-accent)",
-  "var(--color-plasma)",
-  "var(--color-warn)",
-  "var(--color-add)",
-  "var(--color-fg-muted)",
-];
-
-function colorOf(lane: number) {
-  return lane === 0
-    ? COLORS[0]
-    : COLORS[1 + ((lane - 1) % (COLORS.length - 1))];
-}
-
 // A curve from a lane below the row into a node on another lane, like a fork or merge line in git.
 function link(fromX: number, toX: number, y: number) {
   const below = y + ROW / 2;
@@ -59,7 +45,7 @@ export function ChangeTree({
             x2={x(rail.lane)}
             y1={rail.endsBelowTop ? y(rail.top) + ROW / 2 : y(rail.top)}
             y2={rail.openBottom ? height : y(rail.bottom)}
-            stroke={colorOf(rail.lane)}
+            stroke={laneColor(rail.lane)}
             strokeWidth={2}
           />
         ))}
@@ -69,7 +55,7 @@ export function ChangeTree({
               key={`fork-${row.ref}`}
               d={link(x(row.parentLane), x(row.lane), y(index))}
               fill="none"
-              stroke={colorOf(row.lane)}
+              stroke={laneColor(row.lane)}
               strokeWidth={2}
             />
           ) : null,
@@ -79,7 +65,7 @@ export function ChangeTree({
             key={`merge-${merge.row}`}
             d={link(x(merge.fromLane), x(merge.toLane), y(merge.row))}
             fill="none"
-            stroke={colorOf(merge.fromLane)}
+            stroke={laneColor(merge.fromLane)}
             strokeWidth={2}
           />
         ))}
@@ -92,10 +78,14 @@ export function ChangeTree({
               cy={y(index)}
               r={row.kind === "fork" ? 4 : merge ? 6 : 5}
               fill={
-                row.kind === "fork" ? "var(--color-surface)" : colorOf(row.lane)
+                row.kind === "fork"
+                  ? "var(--color-surface)"
+                  : laneColor(row.lane)
               }
               stroke={
-                row.kind === "fork" ? colorOf(row.lane) : "var(--color-surface)"
+                row.kind === "fork"
+                  ? laneColor(row.lane)
+                  : "var(--color-surface)"
               }
               strokeWidth={2}
             />
@@ -103,12 +93,15 @@ export function ChangeTree({
         })}
       </svg>
       <ol className="divide-line flex flex-col divide-y">
-        {layout.rows.map((row) => (
+        {layout.rows.map((row, index) => (
           <ChangeTreeRow
             key={row.kind === "fork" ? `fork-${row.ref}` : row.change.id}
             slug={slug}
             row={row}
             indent={width}
+            mergedLane={
+              layout.merges.find((merge) => merge.row === index)?.fromLane
+            }
           />
         ))}
       </ol>

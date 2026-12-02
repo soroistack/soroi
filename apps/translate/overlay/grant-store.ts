@@ -4,7 +4,7 @@ export interface StoredGrant {
   userName: string;
 }
 
-// Kept in the app origin's localStorage, one entry per Copydeck and project.
+// Kept in the app origin's localStorage, one entry per Soroi Translate and project.
 function storageKey(base: string, project: string) {
   return `copydeck:${base}:${project}`;
 }

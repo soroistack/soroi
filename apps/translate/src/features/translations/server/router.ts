@@ -71,7 +71,7 @@ export const translationsRouter = createTRPCRouter({
   save: projectProcedure
     .input(
       z.object({
-        message: z.string(),
+        message: z.string().max(500).optional(),
         branch: branchInput,
         edits: z.array(editSchema).min(1).max(5000),
       }),

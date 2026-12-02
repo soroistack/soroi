@@ -17,6 +17,19 @@ interface ChangeBylineProps {
   // Set when the change merged this branch (or main) into `branch`, or into main.
   mergedBranch: string | null;
   createdAt: Date;
+  // The tree colors branch labels like their lanes. Elsewhere they keep the branch tone.
+  branchColor?: string;
+  mergedColor?: string;
+}
+
+function tinted(color: string | undefined) {
+  return color
+    ? {
+        color,
+        borderColor: `color-mix(in oklab, ${color} 45%, transparent)`,
+        backgroundColor: `color-mix(in oklab, ${color} 12%, transparent)`,
+      }
+    : undefined;
 }
 
 // "#12 · Mari · MCP (token) · 23 Nov 2026, 14:02"
@@ -29,6 +42,8 @@ export function ChangeByline({
   branch,
   mergedBranch,
   createdAt,
+  branchColor,
+  mergedColor,
 }: ChangeBylineProps) {
   return (
     <p className="text-caption text-fg-subtle flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -52,7 +67,7 @@ export function ChangeByline({
           params={{ project: slug, branch }}
           title={`Made on branch ${branch}`}
         >
-          <Badge tone="branch" mono>
+          <Badge tone="branch" mono style={tinted(branchColor)}>
             <GitBranch className="size-3" />
             {branch}
           </Badge>
@@ -64,13 +79,18 @@ export function ChangeByline({
           params={{ project: slug, branch: mergedBranch }}
           title={`Merged ${mergedBranch} into ${branch ?? MAIN_BRANCH}`}
         >
-          <Badge tone="branch" mono>
+          <Badge tone="branch" mono style={tinted(mergedColor)}>
             <GitMerge className="size-3" />
             merged {mergedBranch}
           </Badge>
         </Link>
       ) : mergedBranch ? (
-        <Badge tone="branch" mono title={`Merged main into ${branch}`}>
+        <Badge
+          tone="branch"
+          mono
+          title={`Merged main into ${branch}`}
+          style={tinted(mergedColor)}
+        >
           <GitMerge className="size-3" />
           merged main
         </Badge>

@@ -10,6 +10,11 @@ import {
   guidesForOrigin,
   recordSeen,
 } from "~/features/locations/server/service";
+import {
+  leavePresence,
+  roomOf,
+  updatePresence,
+} from "~/features/overlay/server/presence";
 import { authenticateOverlay } from "~/features/overlay/server/service";
 import { getProjectById } from "~/features/projects/server/service";
 import { applyChanges } from "~/features/translations/server/apply-changes";
@@ -61,7 +66,7 @@ async function withGrant(
   if (!grant) {
     return json(
       request,
-      { error: "Sign in to Copydeck again from this page." },
+      { error: "Sign in to Soroi Translate again from this page." },
       401,
     );
   }
@@ -182,7 +187,7 @@ export function handleOverlayTexts(request: Request) {
 }
 
 const saveSchema = z.object({
-  message: z.string(),
+  message: z.string().max(500).optional(),
   branch: z.string().max(60).optional(),
   edits: z
     .array(
@@ -241,5 +246,41 @@ export function handleOverlaySeen(request: Request) {
       userId: grant.userId,
     });
     return json(request, result);
+  });
+}
+
+const presenceSchema = z.object({
+  // A random id per tab, so one person in two tabs shows twice.
+  session: z.string().min(8).max(64),
+  path: z.string().max(2000),
+  x: z.number().min(0).max(1).nullable(),
+  y: z.number().min(0).max(1_000_000).nullable(),
+  editing: z.boolean().default(false),
+  leaving: z.boolean().default(false),
+});
+
+// The editor calls this a few times a second. It answers with the other cursors on the same page.
+export function handleOverlayPresence(request: Request) {
+  return withGrant(request, async (grant) => {
+    const parsed = presenceSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsed.success)
+      return json(request, { error: "Invalid request." }, 400);
+    const { session, path, x, y, editing, leaving } = parsed.data;
+    const room = roomOf(grant.projectId, grant.origin, path);
+    if (leaving) {
+      leavePresence(room, session);
+      return json(request, { others: [] });
+    }
+    const others = updatePresence(room, {
+      session,
+      userId: grant.userId,
+      name: grant.userName ?? "Someone",
+      x,
+      y,
+      editing,
+    });
+    return json(request, { others });
   });
 }

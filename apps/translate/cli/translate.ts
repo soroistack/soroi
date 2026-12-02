@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 // The translate CLI. Runs on Node 22+ or Bun, with no dependencies.
-// Copydeck serves the built file at /cli/translate.mjs.
+// Soroi Translate serves the built file at /cli/translate.mjs.
 import type {
   BranchSummary,
   ExportResponse,
@@ -35,14 +35,14 @@ interface Config {
   scan?: { include: string[]; pattern: string };
 }
 
-const HELP = `translate: sync this repo's language files with Copydeck
+const HELP = `translate: sync this repo's language files with Soroi Translate
 
   translate init --url <copydeck url> --project <slug> [--files src/locales/{locale}.json] [--flat]
-  translate pull [--branch <name>]             write the language files from Copydeck
-  translate push -m "<why>" [--branch <name>] [--overwrite]
-                                               send new keys and texts from the files to Copydeck
+  translate pull [--branch <name>]             write the language files from Soroi Translate
+  translate push [-m "<why>"] [--branch <name>] [--overwrite]
+                                               send new keys and texts from the files to Soroi Translate
   translate check [--branch <name>] [--allow-missing]
-                                               fail when the files are behind Copydeck or texts are missing
+                                               fail when the files are behind Soroi Translate or texts are missing
   translate branches                           list the branches
   translate branch <name> [--from <branch>]    create a branch from main or another branch
   translate merge <branch> [--into <branch>] [-m "<why>"] [--take <branch>]
@@ -101,7 +101,7 @@ async function readToken(dir: string) {
     if (match?.[1]) return match[1];
   }
   fail(
-    "No token. Create one in Copydeck (project settings) and set TRANSLATE_TOKEN.",
+    "No token. Create one in Soroi Translate (project settings) and set TRANSLATE_TOKEN.",
   );
 }
 
@@ -127,7 +127,7 @@ async function api<T>(
   };
   if (!response.ok)
     fail(
-      `Copydeck said ${response.status}: ${data.error ?? response.statusText}`,
+      `Soroi Translate said ${response.status}: ${data.error ?? response.statusText}`,
     );
   return data;
 }
@@ -245,7 +245,7 @@ async function push(flags: Record<string, string | boolean | undefined>) {
   }
   if (keys.size === 0) {
     console.log(
-      "Nothing to push. The files hold nothing Copydeck does not have.",
+      "Nothing to push. The files hold nothing Soroi Translate does not have.",
     );
     return;
   }
@@ -256,10 +256,7 @@ async function push(flags: Record<string, string | boolean | undefined>) {
     );
     return;
   }
-  const message =
-    typeof flags.message === "string"
-      ? flags.message
-      : fail('Say why with -m, e.g. -m "Checkout texts, task ABC-42"');
+  const message = typeof flags.message === "string" ? flags.message : undefined;
   const result = await api<UpsertResponse>(config, token, "keys", {
     message,
     overwrite: Boolean(flags.overwrite),
@@ -268,12 +265,12 @@ async function push(flags: Record<string, string | boolean | undefined>) {
   });
   console.log(
     result.changeNumber === null
-      ? "Nothing changed in Copydeck."
+      ? "Nothing changed in Soroi Translate."
       : `Change #${result.changeNumber}${branch ? ` on branch ${branch}` : ""}: ${plural(result.keysCreated, "new key")}, ${plural(result.valuesChanged, "text")}.`,
   );
   if (result.conflicts.length > 0) {
     console.log(
-      `\n${plural(result.conflicts.length, "text")} in the files ${result.conflicts.length === 1 ? "differs" : "differ"} from Copydeck and stayed as they are in Copydeck:`,
+      `\n${plural(result.conflicts.length, "text")} in the files ${result.conflicts.length === 1 ? "differs" : "differ"} from Soroi Translate and stayed as they are in Soroi Translate:`,
     );
     for (const conflict of result.conflicts.slice(0, 20)) {
       console.log(
@@ -281,7 +278,7 @@ async function push(flags: Record<string, string | boolean | undefined>) {
       );
     }
     console.log(
-      "\nRun translate pull to take Copydeck's texts, or push with --overwrite to replace them.",
+      "\nRun translate pull to take Soroi Translate's texts, or push with --overwrite to replace them.",
     );
   }
 }
@@ -312,7 +309,7 @@ async function check(flags: Record<string, string | boolean | undefined>) {
     const diff = diffValues(local.values, valuesForLocale(remote.keys, locale));
     if (!isEmptyDiff(diff)) {
       problems.push(
-        `${relative(process.cwd(), local.path)} is behind Copydeck: ${describeDiff(diff)}. Run translate pull.`,
+        `${relative(process.cwd(), local.path)} is behind Soroi Translate: ${describeDiff(diff)}. Run translate pull.`,
       );
     }
   }
@@ -335,7 +332,9 @@ async function check(flags: Record<string, string | boolean | undefined>) {
     const used = await scanKeys(dir, config.scan);
     const unknown = [...used].filter(([key]) => !known.has(key));
     for (const [key, file] of unknown.slice(0, 20))
-      problems.push(`${file} uses "${key}", which Copydeck does not have.`);
+      problems.push(
+        `${file} uses "${key}", which Soroi Translate does not have.`,
+      );
   }
 
   if (problems.length > 0) {
@@ -344,7 +343,7 @@ async function check(flags: Record<string, string | boolean | undefined>) {
     return;
   }
   console.log(
-    `✓ ${remote.keys.length} keys in ${remote.locales.length} languages match Copydeck${remote.branch ? ` (branch ${remote.branch})` : ""}.`,
+    `✓ ${remote.keys.length} keys in ${remote.locales.length} languages match Soroi Translate${remote.branch ? ` (branch ${remote.branch})` : ""}.`,
   );
 }
 
@@ -426,7 +425,7 @@ async function merge(name: string | undefined, flags: Flags) {
     target?: string;
   };
   if (!response.ok) {
-    console.error(data.error ?? `Copydeck said ${response.status}.`);
+    console.error(data.error ?? `Soroi Translate said ${response.status}.`);
     for (const conflict of data.conflicts ?? []) {
       console.error(
         `  ${conflict.key} [${conflict.locale}]\n    ${name}: ${conflict.source ?? "(empty)"}\n    ${into ?? "target"}: ${conflict.target ?? "(empty)"}`,
@@ -434,7 +433,7 @@ async function merge(name: string | undefined, flags: Flags) {
     }
     if (data.conflicts?.length)
       console.error(
-        `\nPick a side for each in Copydeck, or run again with --take ${name} or --take ${into ?? "target"}.`,
+        `\nPick a side for each in Soroi Translate, or run again with --take ${name} or --take ${into ?? "target"}.`,
       );
     process.exitCode = 1;
     return;

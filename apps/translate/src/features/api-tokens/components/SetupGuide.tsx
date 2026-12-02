@@ -42,8 +42,8 @@ bun translate pull --branch <name> # a feature's texts, on its git branch`;
       <div className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">3. CI</h3>
         <p className="text-caption text-fg-subtle">
-          Fails when the files are behind Copydeck or a language has missing
-          texts. Add --allow-missing to allow gaps.
+          Fails when the files are behind Soroi Translate or a language has
+          missing texts. Add --allow-missing to allow gaps.
         </p>
         <CodeBlock code={ci} label="CI step" />
       </div>

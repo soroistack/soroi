@@ -16,18 +16,20 @@ function write(name: string, value: string | null) {
   }
 }
 
+// Highlight is on until the person turns it off.
 export function readShowAll() {
-  return read("highlight") === "all";
+  return read("highlight") !== "off";
 }
 
 export function writeShowAll(on: boolean) {
-  write("highlight", on ? "all" : null);
+  write("highlight", on ? null : "off");
 }
 
+// The bar starts as a small dot until the person opens it.
 export function readHidden(project: string) {
-  return read(`hidden:${project}`) === "1";
+  return read(`hidden:${project}`) !== "0";
 }
 
 export function writeHidden(project: string, hidden: boolean) {
-  write(`hidden:${project}`, hidden ? "1" : null);
+  write(`hidden:${project}`, hidden ? null : "0");
 }

@@ -22,6 +22,7 @@ import {
 import {
   editSchema,
   findNestingConflict,
+  defaultMessage,
   messageSchema,
 } from "~/features/translations/translations";
 
@@ -61,7 +62,7 @@ export async function applyBranchChanges(
     projectId: string;
     branch: string;
     actor: ChangeActor;
-    message: string;
+    message?: string;
     edits: Edit[];
   },
   options: BranchApplyOptions = {},
@@ -419,7 +420,7 @@ export async function applyBranchChanges(
       .values({
         projectId: input.projectId,
         number,
-        message: message.data,
+        message: message.data || defaultMessage(edits),
         source: input.actor.source,
         authorId: userId,
         tokenName: input.actor.tokenName ?? null,

@@ -55,12 +55,10 @@ export function DeleteKeyDialog({
           })
         }
       >
-        <Field label="Why" htmlFor="delete-message">
+        <Field label="Why (optional)" htmlFor="delete-message">
           <Input
             id="delete-message"
             name="message"
-            required
-            minLength={3}
             placeholder="Old checkout removed, task ABC-42"
           />
         </Field>

@@ -68,7 +68,7 @@ export const syncRouter = createTRPCRouter({
     }),
 
   importFiles: projectProcedure
-    .input(importInput.extend({ message: z.string() }))
+    .input(importInput.extend({ message: z.string().max(500).optional() }))
     .mutation(async ({ ctx, input }) => {
       const result = await upsertTexts(ctx.db, {
         projectId: ctx.project.id,

@@ -1,8 +1,10 @@
-// Copydeck's in-page editor for dev and staging sites:
+import type { PresenceOther } from "./cursors";
+// Soroi Translate's in-page editor for dev and staging sites:
 // <script src="https://copydeck.example/overlay.js" data-project="shop" defer></script>
 import type { StoredGrant } from "./grant-store";
 import type { OverlayKey } from "./match-texts";
 import type { MarkedText } from "./page-scan";
+import { colorOf, startCursors } from "./cursors";
 import { readFindHash, readFindTarget, writeFindTarget } from "./find-target";
 import { readGrant, writeGrant } from "./grant-store";
 import { clearHighlights, HIGHLIGHT_SUPPORT, setHighlight } from "./highlights";
@@ -24,11 +26,15 @@ interface TextsResponse {
   branches: string[];
   user: { name: string };
   keys: OverlayKey[];
-  // Steps to reach a key's page, written in Copydeck. Only for pages on this origin.
+  // Steps to reach a key's page, written in Soroi Translate. Only for pages on this origin.
   guides: Record<string, { url: string; title: string; steps: string }[]>;
 }
 
 type Child = Node | string | null | false | undefined;
+
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform)
+  ? "⌥⇧E"
+  : "Alt+Shift+E";
 
 function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -61,7 +67,9 @@ function start() {
   );
   const project = script?.dataset.project;
   if (!script || !project) {
-    console.warn("Copydeck: add data-project to the overlay.js script tag.");
+    console.warn(
+      "Soroi Translate: add data-project to the overlay.js script tag.",
+    );
     return;
   }
   const base = new URL(script.src).origin;
@@ -75,12 +83,12 @@ function start() {
   const bar = h("div", {
     className: "bar",
     role: "toolbar",
-    "aria-label": "Copydeck",
+    "aria-label": "Soroi Translate",
   });
   const guide = h("div", {
     className: "guide",
     role: "status",
-    "aria-label": "Copydeck search",
+    "aria-label": "Soroi Translate search",
   });
   shadow.append(guide, bar);
   document.body.append(host);
@@ -108,9 +116,11 @@ function start() {
   let findKey = readFindTarget(project);
   let findHidden = false;
   let showAll = readShowAll();
-  // A Copydeck link brings the bar back, because the person came to edit.
+  // A Soroi Translate link brings the bar back, because the person came to edit.
   let hidden = findKey ? false : readHidden(project);
   let hovered: Element | null = null;
+  // Other signed-in people on this page, from the presence poll.
+  let people: PresenceOther[] = [];
   if (!HIGHLIGHT_SUPPORT)
     document.documentElement.classList.add("copydeck-no-highlight-api");
 
@@ -127,7 +137,9 @@ function start() {
     };
     if (response.status === 401) signOut();
     if (!response.ok)
-      throw new Error(body.error ?? `Copydeck answered ${response.status}.`);
+      throw new Error(
+        body.error ?? `Soroi Translate answered ${response.status}.`,
+      );
     return body;
   }
 
@@ -223,7 +235,7 @@ function start() {
     setHighlight("copydeck-hover", entry ? [entry] : []);
   }
 
-  // Tells Copydeck which keys this page shows. Texts that match several keys are left out.
+  // Tells Soroi Translate which keys this page shows. Texts that match several keys are left out.
   function reportSeen() {
     const url = location.href.split("#")[0] ?? location.href;
     const sent = reported.get(url) ?? new Set<string>();
@@ -251,7 +263,7 @@ function start() {
     renderBar();
   }
 
-  // Scrolls to the text of the key from a Copydeck link and opens its editor.
+  // Scrolls to the text of the key from a Soroi Translate link and opens its editor.
   function findTarget() {
     if (!findKey || card) return;
     let hidden = false;
@@ -421,7 +433,7 @@ function start() {
     const openLink = h(
       "a",
       { target: "_blank", rel: "noopener" },
-      "Open in Copydeck",
+      "Open in Soroi Translate",
     );
     const error = h("p", { className: "error", role: "alert" });
     const outdated = h("p", { className: "notice" });
@@ -476,7 +488,7 @@ function start() {
       keyLine.textContent = key;
       outdated.textContent =
         entryKey && !showsCurrentText(pageText, entryKey, locale)
-          ? "This page shows an older text. Copydeck already has the one below. Run translate pull to update the app."
+          ? "This page shows an older text. Soroi Translate already has the one below. Run translate pull to update the app."
           : "";
       openLink.setAttribute(
         "href",
@@ -576,7 +588,7 @@ function start() {
       outdated,
       fields,
       syncHint,
-      h("label", {}, "Why?", message),
+      h("label", {}, "Why? (optional)", message),
       data.branches.length > 0 ? branchRow : null,
       error,
       h(
@@ -711,15 +723,17 @@ function start() {
 
   function renderBar() {
     renderGuide();
-    bar.classList.toggle("compact", hidden);
-    if (hidden) {
+    // Editing and finding a key open the bar. Done folds it back to the dot.
+    const collapsed = hidden && !editing && !findKey;
+    bar.classList.toggle("compact", collapsed);
+    if (collapsed) {
       bar.replaceChildren(
         h(
           "button",
           {
             className: "dot",
-            title: "Show Copydeck",
-            "aria-label": "Show Copydeck",
+            title: `Show Soroi Translate (${SHORTCUT} edits texts)`,
+            "aria-label": "Show Soroi Translate",
             onClick: unhide,
           },
           h("i"),
@@ -728,8 +742,32 @@ function start() {
       return;
     }
     const parts: Child[] = [
-      h("span", { className: "brand" }, h("i"), "Copydeck"),
+      h("span", { className: "brand" }, h("i"), "Soroi Translate"),
     ];
+    const names = new Map(people.map((other) => [other.userId, other.name]));
+    if (grant && names.size > 0)
+      parts.push(
+        h(
+          "span",
+          { className: "people", "aria-label": "Also on this page" },
+          ...[...names].map(([userId, name]) =>
+            h(
+              "span",
+              {
+                className: "person",
+                title: name,
+                style: `background:${colorOf(userId)}`,
+              },
+              name
+                .split(/\s+/)
+                .map((part) => part[0] ?? "")
+                .join("")
+                .slice(0, 2)
+                .toUpperCase(),
+            ),
+          ),
+        ),
+      );
     if (!grant) {
       parts.push(
         h(
@@ -745,14 +783,18 @@ function start() {
           : h("span", { className: "subtle" }, grant.userName),
         h(
           "button",
-          { className: "primary", onClick: () => void startEditing() },
+          {
+            className: "primary",
+            title: SHORTCUT,
+            onClick: () => void startEditing(),
+          },
           "Edit texts",
         ),
         h(
           "button",
           {
             className: "icon ghost",
-            title: "Sign out of Copydeck",
+            title: "Sign out of Soroi Translate",
             "aria-label": "Sign out",
             onClick: signOut,
           },
@@ -775,7 +817,11 @@ function start() {
               "Highlight",
               h("span", { className: "count" }, String(found)),
             ),
-        h("button", { onClick: stopEditing, title: "Esc" }, "Done"),
+        h(
+          "button",
+          { onClick: stopEditing, title: `Esc or ${SHORTCUT}` },
+          "Done",
+        ),
       );
     }
     parts.push(
@@ -783,8 +829,8 @@ function start() {
         "button",
         {
           className: "icon ghost",
-          title: "Hide Copydeck on this site",
-          "aria-label": "Hide Copydeck",
+          title: "Hide Soroi Translate on this site",
+          "aria-label": "Hide Soroi Translate",
           onClick: hide,
         },
         "−",
@@ -805,6 +851,35 @@ function start() {
     }, duration);
   }
 
+  // Alt+Shift+E (Option+Shift+E on a Mac) turns edit mode on and off on any page of the app.
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        event.code !== "KeyE" ||
+        !event.altKey ||
+        !event.shiftKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      event.preventDefault();
+      if (!grant) connect();
+      else if (editing) stopEditing();
+      else void startEditing();
+    },
+    true,
+  );
+  startCursors({
+    shadow,
+    base,
+    token: () => grant?.token ?? null,
+    editing: () => editing,
+    onPeople: (others) => {
+      people = others;
+      renderBar();
+    },
+  });
   window.addEventListener("scroll", closeCard, { passive: true });
   renderBar();
   if (findKey && grant) void startEditing();

@@ -58,9 +58,7 @@ export function SaveFooter({
       <Input
         value={message}
         onChange={(event) => onMessageChange(event.currentTarget.value)}
-        required
-        minLength={3}
-        placeholder="Why? e.g. Shorter button text, task ABC-42"
+        placeholder="Why? Optional, e.g. Shorter button text, task ABC-42"
         aria-label="Why did these texts change?"
         className="h-9"
       />

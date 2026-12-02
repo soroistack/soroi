@@ -7,7 +7,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Copydeck holds the app's UI texts in every language and is their source of truth. Read texts with list_keys and get_key. Write them with upsert_translations, never by editing the JSON files in the repo: the developer runs `translate pull` to get them. Every write needs a message that says why and names the task. Put texts of a feature that is not released yet on a branch (create_branch, then upsert_translations with branch). Merge it with merge_branch only when the person says the feature ships. Leave notes for writers and translators with comment_key. When you change a text in one language, update the other languages in the same call, or they show as may be out of sync.";
+  "Soroi Translate holds the app's UI texts in every language and is their source of truth. Read texts with list_keys and get_key. Write them with upsert_translations, never by editing the JSON files in the repo: the developer runs `translate pull` to get them. Give every write a message that says why and names the task when you know it. Put texts of a feature that is not released yet on a branch (create_branch, then upsert_translations with branch). Merge it with merge_branch only when the person says the feature ships. Leave notes for writers and translators with comment_key. When you change a text in one language, update the other languages in the same call, or they show as may be out of sync.";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -52,7 +52,7 @@ function createServer(ctx: ToolContext) {
           console.error(`MCP tool ${tool.name} failed`, error);
           return toCallToolResult({
             isError: true,
-            text: "The tool failed. Copydeck logged the error.",
+            text: "The tool failed. Soroi Translate logged the error.",
           });
         }
       },
@@ -72,7 +72,7 @@ export async function handleMcpRequest(request: Request) {
         jsonrpc: "2.0",
         error: {
           code: -32001,
-          message: "Send a Copydeck project token as a Bearer token.",
+          message: "Send a Soroi Translate project token as a Bearer token.",
         },
         id: null,
       },

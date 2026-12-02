@@ -39,7 +39,7 @@ export function OverlayConnectPage() {
     return (
       <AuthCard title="This link is broken" footer={null}>
         <p className="text-fg-muted text-sm">
-          Open it from the Copydeck button in your app.
+          Open it from the Soroi Translate button in your app.
         </p>
       </AuthCard>
     );

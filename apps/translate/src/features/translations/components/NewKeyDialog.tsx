@@ -104,12 +104,10 @@ export function NewKeyDialog({
             />
           </Field>
         ))}
-        <Field label="Why" htmlFor="new-message">
+        <Field label="Why (optional)" htmlFor="new-message">
           <Input
             id="new-message"
             name="message"
-            required
-            minLength={3}
             value={message ?? (key.trim() ? `Added ${key.trim()}` : "")}
             onChange={(event) => setMessage(event.target.value)}
             placeholder="Added checkout button, task ABC-42"

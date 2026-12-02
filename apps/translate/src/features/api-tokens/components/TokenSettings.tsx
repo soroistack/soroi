@@ -43,7 +43,7 @@ export function TokenSettings({ slug }: { slug: string }) {
       {created ? (
         <div className="rounded-control border-accent/40 bg-accent/5 flex flex-col gap-2 border p-3">
           <p className="text-sm font-medium">
-            Copy the token now. Copydeck shows it only once.
+            Copy the token now. Soroi Translate shows it only once.
           </p>
           <CodeBlock code={created} label="token" />
         </div>

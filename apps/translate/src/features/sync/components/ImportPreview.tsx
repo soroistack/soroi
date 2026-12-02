@@ -22,7 +22,7 @@ export function ImportPreview({
         {preview.edits === 0
           ? preview.conflictCount > 0
             ? "Nothing new to add."
-            : "Copydeck already has every text."
+            : "Soroi Translate already has every text."
           : `The import adds ${plural(preview.keysCreated, "new key")} and writes ${plural(changes, "text")}${
               preview.textsReplaced > 0
                 ? ` (${preview.textsReplaced} replaced)`
@@ -39,8 +39,8 @@ export function ImportPreview({
         <div className="flex flex-col gap-1">
           <p className="text-fg-muted">
             {plural(preview.conflictCount, "text")} in the files{" "}
-            {preview.conflictCount === 1 ? "differs" : "differ"} from Copydeck.
-            Copydeck keeps its own, unless you replace them.
+            {preview.conflictCount === 1 ? "differs" : "differ"} from Soroi
+            Translate. Soroi Translate keeps its own, unless you replace them.
           </p>
           <ul className="text-caption flex flex-col gap-1 font-mono">
             {preview.conflicts.map((conflict) => (

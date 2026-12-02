@@ -15,6 +15,7 @@ import {
   editSchema,
   findNestingConflict,
   findStaleLocales,
+  defaultMessage,
   messageSchema,
 } from "~/features/translations/translations";
 
@@ -101,7 +102,7 @@ export async function applyChanges(
   input: {
     projectId: string;
     actor: ChangeActor;
-    message: string;
+    message?: string;
     edits: Edit[];
   },
   options: ApplyOptions = {},
@@ -421,7 +422,7 @@ export async function applyChanges(
       .values({
         projectId: input.projectId,
         number,
-        message: message.data,
+        message: message.data || defaultMessage(edits),
         source: input.actor.source,
         authorId: userId,
         tokenName: input.actor.tokenName ?? null,

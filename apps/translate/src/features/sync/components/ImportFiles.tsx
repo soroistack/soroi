@@ -76,7 +76,7 @@ export function ImportFiles({ project }: { project: ProjectView }) {
   return (
     <SettingsSection
       title="Import JSON files"
-      description="Load existing language files once, e.g. et.json and en.json. New keys are added and empty texts filled. Texts Copydeck already has stay, unless you replace them."
+      description="Load existing language files once, e.g. et.json and en.json. New keys are added and empty texts filled. Texts Soroi Translate already has stay, unless you replace them."
     >
       {files.length > 0 ? (
         <ul className="divide-line rounded-control border-line flex flex-col divide-y border">
@@ -143,10 +143,9 @@ export function ImportFiles({ project }: { project: ProjectView }) {
         >
           <Input
             name="message"
-            aria-label="Why"
+            aria-label="Why (optional)"
             defaultValue={`Imported ${files.map((file) => file.name).join(", ")}`}
             className="flex-1"
-            required
           />
           <Button type="submit" variant="primary" loading={run.isPending}>
             Import

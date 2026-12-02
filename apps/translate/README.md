@@ -1,4 +1,4 @@
-# Copydeck
+# Soroi Translate
 
 One place for an app's texts in every language, with the reason for every change. Linear: TSC-305.
 
@@ -60,9 +60,9 @@ claude mcp add --transport http copydeck https://<copydeck>/mcp --header "Author
 
 ## In-app editor
 
-On dev and staging, add `<script src="https://<copydeck>/overlay.js" data-project="<slug>" defer></script>`. People sign in through a Copydeck popup, which gives that one origin a 12-hour grant. In edit mode the script matches the page's texts to keys (main's, any open branch's or earlier texts, with `{placeholders}`). The text under the pointer gets a soft tint, "Highlight" tints all of them, and the minus button hides Copydeck to a dot. A click opens an editor with every language of the key. Each save is a change set with source "In-page editor" and the person's name. Elements with `data-copydeck-key="..."` skip the matching. On a site that runs a branch, add `data-branch="<name>"`: the editor saves to that branch, and "Save to" picks another one.
+On dev and staging, add `<script src="https://<copydeck>/overlay.js" data-project="<slug>" defer></script>`. People sign in through a Soroi Translate popup, which gives that one origin a 12-hour grant. In edit mode the script matches the page's texts to keys (main's, any open branch's or earlier texts, with `{placeholders}`). It starts as a small dot in the corner. Alt+Shift+E (⌥⇧E on a Mac) turns edit mode on and off, and signs in first if needed. The text under the pointer gets a soft tint, and "Highlight" (on by default) tints all of them. A click opens an editor with every language of the key. Each save is a change set with source "In-page editor" and the person's name; the "Why?" is optional. Other signed-in people on the same page show as live cursors with their names. Elements with `data-copydeck-key="..."` skip the matching. On a site that runs a branch, add `data-branch="<name>"`: the editor saves to that branch, and "Save to" picks another one.
 
-While edit mode is on, the script tells Copydeck which keys each page shows. Every key then lists those pages under "Where it shows". Add steps there when a page needs a login or a flow. "Open" goes to `<page>#copydeck-key=<key>`: the script scrolls to the text and opens its editor, or shows the steps and keeps looking while the person clicks through the app.
+While edit mode is on, the script tells Soroi Translate which keys each page shows. Every key then lists those pages under "Where it shows". Add steps there when a page needs a login or a flow. "Open" goes to `<page>#copydeck-key=<key>`: the script scrolls to the text and opens its editor, or shows the steps and keeps looking while the person clicks through the app.
 
 Try it with the demo shop: `pnpm demo:overlay`, then open http://localhost:3051/?lang=en. The checkout (`/checkout`) needs the bag in the cart, and the account page (`/account`) needs a fake sign-in. Its language files come from `translate pull` in `examples/overlay-demo`.
 

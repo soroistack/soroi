@@ -21,11 +21,8 @@ export const localeCodeSchema = z
     "Use a code like et, en or pt-BR.",
   );
 
-export const messageSchema = z
-  .string()
-  .trim()
-  .min(3, "Say why, e.g. Fix typo on checkout, task ABC-42.")
-  .max(500);
+// Optional. Without one, the change set gets a message from its edits (`defaultMessage`).
+export const messageSchema = z.string().trim().max(500).default("");
 
 // Rows the sheet loads at first. "Show more" adds the same again.
 export const SHEET_PAGE_SIZE = 300;
@@ -114,4 +111,29 @@ export function findStaleLocales(cells: Record<string, SyncCell>) {
     if (newer.length > 0) stale[locale] = newer;
   }
   return stale;
+}
+
+function keyList(keys: string[]) {
+  const shown = keys.slice(0, 3).join(", ");
+  return keys.length > 3 ? `${shown} and ${keys.length - 3} more` : shown;
+}
+
+// The message of a change set that came without one, e.g. "Changed nav.cart, product.title".
+export function defaultMessage(edits: Edit[]) {
+  const pick = (types: Edit["type"][]) => [
+    ...new Set(
+      edits.filter((edit) => types.includes(edit.type)).map((edit) => edit.key),
+    ),
+  ];
+  const added = pick(["createKey"]);
+  const deleted = pick(["deleteKey"]);
+  const changed = pick(["set", "revert", "describe", "confirm"]).filter(
+    (key) => !added.includes(key),
+  );
+  const parts = [
+    added.length ? `Added ${keyList(added)}` : "",
+    deleted.length ? `Deleted ${keyList(deleted)}` : "",
+    changed.length ? `Changed ${keyList(changed)}` : "",
+  ].filter(Boolean);
+  return parts.join("; ") || "Changed texts";
 }

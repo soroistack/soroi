@@ -134,7 +134,7 @@ export async function upsertTexts(
   input: {
     projectId: string;
     actor: ChangeActor;
-    message: string;
+    message?: string;
     keys: UpsertKey[];
     overwrite: boolean;
     branch?: string | null;

@@ -4,6 +4,7 @@ import type {
   ChangeSummary,
 } from "~/features/translations/translation-types";
 import { Link } from "@tanstack/react-router";
+import { laneColor } from "~/features/branches/branch-tree";
 import { ChangeByline } from "~/features/translations/components/ChangeByline";
 import { formatTime } from "~/ui/format-time";
 
@@ -11,11 +12,14 @@ export function ChangeTreeRow({
   slug,
   row,
   indent,
+  mergedLane,
 }: {
   slug: string;
   row: TreeRow<ChangeSummary, BranchSummary>;
   // The graph's width. Row text starts after it.
   indent: number;
+  // The lane of the branch this change merged in, if any.
+  mergedLane?: number;
 }) {
   if (row.kind === "fork") {
     const { branch } = row;
@@ -27,7 +31,8 @@ export function ChangeTreeRow({
         <Link
           to="/p/$project/branches/$branch"
           params={{ project: slug, branch: branch.name }}
-          className="text-plasma hover:text-accent font-mono"
+          className="font-mono hover:underline"
+          style={{ color: laneColor(row.lane) }}
         >
           {branch.name}
         </Link>
@@ -64,6 +69,10 @@ export function ChangeTreeRow({
           branch={change.branch}
           mergedBranch={change.mergedBranch}
           createdAt={change.createdAt}
+          branchColor={laneColor(row.lane)}
+          mergedColor={
+            mergedLane === undefined ? undefined : laneColor(mergedLane)
+          }
         />
       </div>
     </li>

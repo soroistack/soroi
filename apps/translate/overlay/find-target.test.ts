@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { readFindHash } from "./find-target";
 
 describe("readFindHash", () => {
-  it("reads the key from a Copydeck link", () => {
+  it("reads the key from a Soroi Translate link", () => {
     expect(readFindHash("#copydeck-key=checkout.pay_button")).toBe(
       "checkout.pay_button",
     );

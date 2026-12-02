@@ -1,5 +1,20 @@
 import { MAIN_BRANCH } from "~/features/branches/branches";
 
+// Lane colors: main takes the accent, branches cycle through the rest. Rows color their branch labels the same.
+const LANE_COLORS = [
+  "var(--color-accent)",
+  "var(--color-plasma)",
+  "var(--color-warn)",
+  "var(--color-add)",
+  "var(--color-fg-muted)",
+];
+
+export function laneColor(lane: number) {
+  return lane === 0
+    ? LANE_COLORS[0]
+    : LANE_COLORS[1 + ((lane - 1) % (LANE_COLORS.length - 1))];
+}
+
 export interface TreeChange {
   number: number;
   // Null is main.

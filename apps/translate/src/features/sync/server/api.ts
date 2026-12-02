@@ -103,7 +103,7 @@ export function handleExport(request: Request) {
 const textMap = z.record(localeCodeSchema, z.string().max(20_000));
 
 export const upsertBodySchema = z.object({
-  message: z.string(),
+  message: z.string().max(500).optional(),
   overwrite: z.boolean().default(false),
   branch: z.string().max(60).optional(),
   keys: z

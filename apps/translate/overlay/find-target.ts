@@ -1,4 +1,4 @@
-// Copydeck links to a page as `<url>#copydeck-key=<key>`. The editor then finds that key's text.
+// Soroi Translate links to a page as `<url>#copydeck-key=<key>`. The editor then finds that key's text.
 const PREFIX = "#copydeck-key=";
 
 export function readFindHash(hash: string) {
