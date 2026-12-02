@@ -68,7 +68,8 @@ src/
 - No non-null assertions (`!`). Narrow the value or throw.
 - Infer types from existing values. Do not restate a shape.
 - Use `createIsomorphicFn` instead of `typeof window` checks.
-- Read env only through `~/platform/env`. Never read `process.env` elsewhere.
+- Read server env only through `~/platform/env`. Never read `process.env` elsewhere.
+- `~/platform/env` and `env-schema.ts` are server-only (`@tanstack/react-start/server-only`): `pnpm build` fails when either reaches the browser bundle. Browser code reads `VITE_*` values only from `clientEnv` in `~/platform/client-env` (`VITE_SOROI_DOMAIN` from `suite-domain.ts`). A new `VITE_*` value goes into `clientEnvSchema` there.
 - Store money in cents (integers). Prices come from Hetzner `/pricing` at run time. Never hardcode a Hetzner price.
 - Comments: only where a reviewer would ask "why". Write them in short, plain sentences.
 
@@ -321,7 +322,7 @@ src/
 
 ## Production
 
-- `platform/env-schema.ts` holds the env schema and `productionEnvProblems`: with `APP_ENV=production` Dokkr refuses to start on a fake, a test key, a sandbox registrar, a weak secret or a half-set integration. Messages name the variable, never the value. `env.ts` only passes `process.env` in.
+- `platform/env-schema.ts` holds the server env schema and `productionEnvProblems`: with `APP_ENV=production` Dokkr refuses to start on a fake, a test key, a sandbox registrar, a weak secret or a half-set integration. Messages name the variable, never the value. `env.ts` only passes `process.env` in.
 - Every fake or dev-only fallback works only with `APP_ENV=development`. When you add one, add its production refusal to `env-schema.ts` or a check in code, and a test in `platform/production-safety.test.ts`.
 - App servers and managed databases refuse to launch in production while the agent binary is not built.
 - Dev seeds (`scripts/dev/*`) call `requireDevelopment(env.APP_ENV)` before they touch the database.

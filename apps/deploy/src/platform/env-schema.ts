@@ -1,17 +1,9 @@
+import "@tanstack/react-start/server-only";
 import { z } from "zod/v4";
+import { appEnvSchema, clientEnvSchema } from "~/platform/client-env";
 
 // The env schemas and the production rules. Pure: `env.ts` is the only module that passes `process.env` in.
-
-const appEnv = z
-  .enum(["development", "test", "production"])
-  .default("development");
-
-export const clientEnvSchema = z.object({
-  VITE_APP_ENV: appEnv,
-  VITE_STRIPE_PUBLISHABLE_KEY: z.string().default(""),
-  // Browser error reports. Used only when VITE_APP_ENV is production.
-  VITE_SENTRY_DSN: z.string().default(""),
-});
+// Server-only: the build fails when this file reaches the browser bundle. Browser code reads `~/platform/client-env`.
 
 const commaList = z
   .string()
@@ -31,7 +23,7 @@ const optionalNumber = z
 
 export const serverEnvSchema = z.object({
   ...clientEnvSchema.shape,
-  APP_ENV: appEnv,
+  APP_ENV: appEnvSchema,
   PORT: z.string().optional(),
   BASE_URL: z
     .string()
@@ -187,7 +179,6 @@ export const serverEnvSchema = z.object({
   SENTRY_DSN: z.string().default(""),
 });
 
-export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 function isBase64Key(encoded: string) {

@@ -54,7 +54,7 @@
               {
                 "name": "process",
                 "importNames": ["env"],
-                "message": "Use `import { env } from '~/platform/env'` instead to ensure validated types."
+                "message": "UI code reads only VITE_* values: `import { clientEnv } from '~/platform/client-env'`."
               }
             ],
             "patterns": [
@@ -66,7 +66,9 @@
                   "~/platform/encryption",
                   "~/platform/trpc",
                   "~/platform/root-router",
-                  "~/platform/background-jobs"
+                  "~/platform/background-jobs",
+                  "~/platform/env",
+                  "~/platform/env-schema"
                 ],
                 "allowTypeImports": true,
                 "message": "Server-only module. UI code may only import its types."

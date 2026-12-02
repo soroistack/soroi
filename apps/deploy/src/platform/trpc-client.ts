@@ -11,7 +11,7 @@ import {
 import { createTRPCContext } from "@trpc/tanstack-react-query";
 import SuperJSON from "superjson";
 import { getBaseUrl } from "~/platform/base-url";
-import { env } from "~/platform/env";
+import { clientEnv } from "~/platform/client-env";
 import {
   WORKSPACE_CONNECTION_PARAM,
   WORKSPACE_HEADER,
@@ -32,9 +32,9 @@ export const trpcClient = createTRPCClient<AppRouter>({
   links: [
     loggerLink({
       enabled: (op) =>
-        env.VITE_APP_ENV === "development" ||
+        clientEnv.VITE_APP_ENV === "development" ||
         (op.direction === "down" && op.result instanceof Error),
-      colorMode: env.VITE_APP_ENV === "development" ? "css" : "none",
+      colorMode: clientEnv.VITE_APP_ENV === "development" ? "css" : "none",
     }),
     // Subscriptions (action progress, live metrics) stream over SSE. The browser sends the session cookie.
     splitLink({

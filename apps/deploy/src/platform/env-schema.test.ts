@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseServerEnv } from "~/platform/env-schema";
 
@@ -180,5 +181,26 @@ describe("parseServerEnv outside production", () => {
       ASSISTANT_FAKE_MODEL: "1",
     });
     expect(env.HETZNER_API_BASE).toBe("http://localhost:4010/v1");
+  });
+});
+
+// The marker makes TanStack's import protection fail `vite build` when the file reaches the browser bundle.
+describe("server env stays out of the browser bundle", () => {
+  it.each(["src/platform/env.ts", "src/platform/env-schema.ts"])(
+    "%s is marked server-only",
+    (path) => {
+      expect(readFileSync(path, "utf8")).toMatch(
+        /^import "@tanstack\/react-start\/server-only";$/m,
+      );
+    },
+  );
+
+  it("client-env imports only zod", () => {
+    const imports = [
+      ...readFileSync("src/platform/client-env.ts", "utf8").matchAll(
+        /from "([^"]+)"/g,
+      ),
+    ].map((match) => match[1]);
+    expect(imports).toEqual(["zod/v4"]);
   });
 });
