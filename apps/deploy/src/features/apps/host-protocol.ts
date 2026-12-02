@@ -29,6 +29,9 @@ export const appRuntimeSchema = z.object({
   healthCheckPath: z.string().startsWith("/").max(255).default("/"),
   // Mounts the app's Docker volume here. Null or missing: no persistent folder.
   dataPath: z.string().startsWith("/").max(255).nullish(),
+  // True: the app has a database on the shared Postgres, so Postgres joins the app's network.
+  // Missing from commands queued before this field: the agent then connects Postgres.
+  sharedDatabase: z.boolean().optional(),
 });
 export type AppRuntime = z.infer<typeof appRuntimeSchema>;
 

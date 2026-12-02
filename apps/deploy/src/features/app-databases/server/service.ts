@@ -689,7 +689,7 @@ export async function queueDumpUploads(
   );
 }
 
-// For the app.delete refusal: the app's databases that still exist.
+// The app's databases that still exist. app.delete refuses them, and a deploy lets the app reach Postgres.
 export async function hasSharedDatabase(db: DbOrTx, appId: string) {
   const [row] = await db
     .select({ id: AppDatabase.id })

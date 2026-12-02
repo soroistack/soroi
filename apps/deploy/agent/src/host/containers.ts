@@ -2,13 +2,13 @@ import type { AppRuntime } from "~/features/apps/host-protocol";
 import {
   APP_LABEL,
   DEPLOYMENT_LABEL,
-  DOCKER_NETWORK,
   ENV_FILES_DIR,
 } from "~/features/apps/engine/host-runtime";
 
 import type { RunOptions } from "../run-process";
 import type { HostContext } from "./host-context";
 import { runChecked } from "../run-process";
+import { appAddressOf } from "./app-network";
 
 type Ctx = Pick<HostContext, "run" | "files" | "resources">;
 
@@ -74,7 +74,7 @@ export function limitArgs(app: AppRuntime, hostMemoryBytes: number) {
     "1024",
     "--security-opt",
     "no-new-privileges",
-    // Without raw sockets an app cannot spoof other apps on the shared network.
+    // Without raw sockets an app cannot spoof Postgres on its network.
     "--cap-drop",
     "NET_RAW",
   ];
@@ -128,6 +128,7 @@ export async function startContainer(
     deploymentId: string;
     env: Record<string, string>;
     command: string[];
+    network: string;
   },
 ) {
   await ctx.run("docker", ["rm", "--force", input.name]);
@@ -144,7 +145,7 @@ export async function startContainer(
           "--name",
           input.name,
           "--network",
-          DOCKER_NETWORK,
+          input.network,
           "--restart",
           "unless-stopped",
           ...limitArgs(input.app, ctx.resources().memoryBytes),
@@ -170,6 +171,7 @@ export async function runRelease(
     deploymentId: string;
     env: Record<string, string>;
     command: string;
+    network: string;
     onLine: RunOptions["onLine"];
   },
 ) {
@@ -187,7 +189,7 @@ export async function runRelease(
             "--name",
             releaseName,
             "--network",
-            DOCKER_NETWORK,
+            input.network,
             ...limitArgs(input.app, ctx.resources().memoryBytes),
             ...dataArgs(input.app),
             "--env-file",
@@ -214,7 +216,7 @@ export async function runRelease(
   }
 }
 
-// The host reaches containers by their address on the "dokkr" network. Docker's DNS works
+// The host reaches containers by their address on the app's network. Docker's DNS works
 // only inside containers, and Caddy runs on the host.
 export async function containerAddress(ctx: Ctx, name: string) {
   const result = await runChecked(ctx.run, "docker", [
@@ -225,12 +227,9 @@ export async function containerAddress(ctx: Ctx, name: string) {
     "{{json .NetworkSettings.Networks}}",
     name,
   ]);
-  const networks = JSON.parse(result.stdout) as Record<
-    string,
-    { IPAddress?: string } | undefined
-  > | null;
-  const address = networks?.[DOCKER_NETWORK]?.IPAddress;
-  return address === undefined || address === "" ? null : address;
+  return appAddressOf(
+    JSON.parse(result.stdout) as Parameters<typeof appAddressOf>[0],
+  );
 }
 
 export async function appContainers(ctx: Ctx, slug: string) {

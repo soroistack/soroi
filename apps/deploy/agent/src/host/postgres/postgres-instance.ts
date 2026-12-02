@@ -11,12 +11,10 @@ import {
   imageRecipe,
   LOCK_DOWN_STATEMENTS,
   repoLoginFiles,
-  parseNetworkSubnets,
   POSTGRES_CONTAINER,
   RESTORE_CONTAINER,
   POSTGRES_UID,
   postgresImage,
-  renderSharedPgHba,
   renderSharedPostgresConf,
   SHARED_POSTGRES_HOST_PORT,
   SHARED_POSTGRES_PORT,
@@ -43,6 +41,11 @@ import {
   waitUntilReady,
   writeOwned,
 } from "./postgres-exec";
+import {
+  joinNetwork,
+  postgresAppNetworks,
+  writeSharedPgHba,
+} from "./postgres-network";
 import { ensureRepoLogin, removeRepoLogin } from "./repo-login";
 
 type EnsurePostgres = Extract<HostCommand, { type: "ensurePostgres" }>;
@@ -276,14 +279,6 @@ export async function ensurePostgres(
   const image = await ensureImage(ctx, command.version, refresh);
   const imageChanged = refresh && imageBefore !== (await imageIdOf(ctx, image));
 
-  const network = await runChecked(ctx.run, "docker", [
-    "network",
-    "inspect",
-    DOCKER_NETWORK,
-    "--format",
-    "{{json .IPAM.Config}}",
-  ]);
-  const subnets = parseNetworkSubnets(network.stdout);
   await writeOwned(
     ctx,
     `${HOST_PATHS.conf}/postgresql.conf`,
@@ -293,11 +288,7 @@ export async function ensurePostgres(
       archive: command.backup !== null,
     }),
   );
-  await writeOwned(
-    ctx,
-    `${HOST_PATHS.conf}/pg_hba.conf`,
-    renderSharedPgHba(subnets),
-  );
+  await writeSharedPgHba(ctx);
   const pgbackrestPath = `${HOST_PATHS.pgbackrest}/pgbackrest.conf`;
   if (command.backup) {
     await writeOwned(
@@ -329,6 +320,8 @@ export async function ensurePostgres(
   if (state?.running && state.spec === spec && !imageChanged) {
     await containerPsql(ctx, "SELECT pg_reload_conf()");
   } else {
+    // A new container starts on the "dokkr" network only. It joins the app networks the old one was on.
+    const appNetworks = state ? await postgresAppNetworks(ctx) : [];
     if (state) {
       if (imageChanged) {
         ctx.log(`Restarting ${POSTGRES_CONTAINER} on the patched image`);
@@ -339,6 +332,9 @@ export async function ensurePostgres(
       await ctx.run("docker", ["rm", "--force", POSTGRES_CONTAINER]);
     }
     await runChecked(ctx.run, "docker", args, { timeoutMs: START_TIMEOUT_MS });
+    for (const network of appNetworks) {
+      await joinNetwork(ctx, network);
+    }
   }
   await waitUntilReady(ctx, POSTGRES_CONTAINER, START_TIMEOUT_MS);
   await containerPsql(ctx, LOCK_DOWN_STATEMENTS.join(";\n"));

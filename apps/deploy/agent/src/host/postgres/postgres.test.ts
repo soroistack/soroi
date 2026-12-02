@@ -60,6 +60,8 @@ interface Scene {
   dataVersion?: string;
   inRecovery?: string[];
   backups?: unknown;
+  // Networks the Postgres container is on.
+  networks?: string[];
   fail?: (call: HostCall) => Partial<ProcessResult> | undefined;
 }
 
@@ -77,9 +79,16 @@ function sceneOf(scene: Scene = {}) {
       const { line, input = "" } = call;
       const last = call.args.at(-1);
       if (line.startsWith("docker image inspect")) return { code: 1 };
-      if (line.startsWith("docker network inspect")) {
+      if (
+        line.startsWith("docker inspect --type container") &&
+        line.includes("NetworkSettings")
+      ) {
+        if (!scene.container) return { code: 1, stderr: "No such container" };
+        const networks = Object.fromEntries(
+          (scene.networks ?? ["dokkr"]).map((name) => [name, {}]),
+        );
         return {
-          stdout: '[{"Subnet":"172.18.0.0/16","Gateway":"172.18.0.1"}]\n',
+          stdout: `${scene.container.status === "running"}|${JSON.stringify(networks)}\n`,
         };
       }
       if (line.startsWith("docker inspect --type container")) {
@@ -202,7 +211,7 @@ describe("ensurePostgres", () => {
     ).toBe(true);
 
     const hba = host.files.get("/var/lib/dokkr/postgres/conf/pg_hba.conf");
-    expect(hba).toContain("172.18.0.0/16  scram-sha-256");
+    expect(hba).toMatch(/host\s+all\s+all\s+samenet\s+scram-sha-256/);
     const conf = host.files.get("/var/lib/dokkr/postgres/conf/postgresql.conf");
     expect(conf).toContain("password_encryption = 'scram-sha-256'");
     expect(conf).toContain("archive_mode = on");
@@ -309,6 +318,27 @@ describe("ensurePostgres", () => {
     await ensurePostgres(host.ctx, { ...ENSURE, memoryMb: 1024 });
     expect(host.lines()).toContain("docker stop --time 60 dokkr-postgres");
     expect(dockerRun(host, "dokkr-postgres")?.args).toContain("1024m");
+  });
+
+  it("puts a recreated container back on the app networks the old one was on", async () => {
+    const host = sceneOf({
+      container: { status: "running", spec: "old" },
+      dataVersion: "17",
+      networks: ["dokkr", "dokkr-app-shop", "dokkr-app-guestbook"],
+    });
+    await ensurePostgres(host.ctx, { ...ENSURE, memoryMb: 1024 });
+    const lines = host.lines();
+    const run = lines.findIndex((line) =>
+      line.startsWith("docker run --detach --name dokkr-postgres"),
+    );
+    const joined = lines.filter((line) =>
+      line.startsWith("docker network connect"),
+    );
+    expect(joined).toEqual([
+      "docker network connect dokkr-app-shop dokkr-postgres",
+      "docker network connect dokkr-app-guestbook dokkr-postgres",
+    ]);
+    expect(lines.indexOf(joined[0] ?? "")).toBeGreaterThan(run);
   });
 
   it("refuses to start a different major version on existing data", async () => {

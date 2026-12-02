@@ -656,6 +656,8 @@ describe.skipIf(!databaseUrl)(
         /^postgresql:\/\/blog:.+@dokkr-postgres:5432\/blog$/,
       );
       expect(env.PGPASSWORD).toBe((await envOf(app.id)).PGPASSWORD);
+      // The agent puts Postgres on this app's network only.
+      expect(deploy?.command.app).toMatchObject({ sharedDatabase: true });
     });
 
     it("refuses when the server has no memory to spare", async () => {

@@ -81,7 +81,7 @@ const PUSH_CLOCK_SKEW_MS = 2 * 60 * 1000;
 // A deployment that runs this long without a result failed.
 export const DEPLOY_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
-function runtimeOf(app: AppRow): AppRuntime {
+function runtimeOf(app: AppRow, sharedDatabase: boolean): AppRuntime {
   return {
     id: app.id,
     slug: app.slug,
@@ -91,6 +91,7 @@ function runtimeOf(app: AppRow): AppRuntime {
     cpus: app.cpus,
     healthCheckPath: app.healthCheckPath,
     dataPath: app.dataPath,
+    sharedDatabase,
   };
 }
 
@@ -187,12 +188,15 @@ async function buildCommand(
     await readEnv(db, app.id, box),
   );
   env.PORT ??= String(app.port);
+  const { hasSharedDatabase } =
+    await import("~/features/app-databases/server/service");
+  const sharedDatabase = await hasSharedDatabase(db, app.id);
   if (deployment.trigger === "rollback" || deployment.trigger === "restart") {
     if (!deployment.image) throw new Error("A rollback needs an image.");
     return {
       type: "rollbackApp",
       deploymentId: deployment.id,
-      app: runtimeOf(app),
+      app: runtimeOf(app, sharedDatabase),
       image: deployment.image,
       env,
     };
@@ -205,7 +209,7 @@ async function buildCommand(
   const common = {
     type: "deployApp" as const,
     deploymentId: deployment.id,
-    app: runtimeOf(app),
+    app: runtimeOf(app, sharedDatabase),
     build: {
       mode: app.build.mode,
       dockerfilePath: app.build.dockerfilePath,

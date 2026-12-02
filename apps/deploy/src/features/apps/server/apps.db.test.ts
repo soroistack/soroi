@@ -472,8 +472,11 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
         repoUrl: string;
       };
       env: Record<string, string>;
+      app: { sharedDatabase?: boolean };
     };
     expect(command.type).toBe("deployApp");
+    // Without a database the agent keeps Postgres off the app's network.
+    expect(command.app.sharedDatabase).toBe(false);
     expect(command.source).toMatchObject({
       kind: "git",
       commitSha: HEAD,

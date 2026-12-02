@@ -10,6 +10,7 @@ import type { DeploymentLog } from "./deployment-log";
 import type { HostRuntime } from "./host-context";
 import type { Scrub } from "./scrub";
 import { tail } from "../run-process";
+import { ensureAppNetwork } from "./app-network";
 import { buildImage } from "./build";
 import { applyCaddyConfig } from "./caddy";
 import {
@@ -24,6 +25,7 @@ import { cloneAtCommit } from "./git-source";
 import { waitHealthy } from "./health-check";
 import { readHostState, writeHostState } from "./host-state";
 import { pullImage } from "./image-source";
+import { linkPostgres } from "./postgres/postgres-network";
 import { detectRuntimes } from "./runtime-versions";
 import { createScrubber, secretValues } from "./scrub";
 
@@ -50,6 +52,19 @@ async function imageId(runtime: HostRuntime, image: string) {
     : null;
 }
 
+// The app's own network, with the shared Postgres on it only when the app has a database.
+// A command without the flag predates it, so Postgres stays reachable as before.
+async function prepareNetwork(runtime: HostRuntime, app: AppRuntime) {
+  const { ctx } = runtime;
+  const network = await ensureAppNetwork(ctx, app.slug);
+  if (network.created) ctx.log(`Created ${network.name}`);
+  await linkPostgres(ctx, {
+    network: network.name,
+    wanted: app.sharedDatabase ?? true,
+  });
+  return network.name;
+}
+
 // Starts the image as the app's new container, checks its health, moves Caddy to it and
 // retires the old container. On any failure before the switch the old container keeps
 // serving. A failed check right after the switch moves Caddy back.
@@ -62,6 +77,7 @@ export async function startAndSwitch(
     env: Record<string, string>;
     log: DeploymentLog;
     scrub: Scrub;
+    network: string;
   },
 ) {
   const { ctx, lock } = runtime;
@@ -83,6 +99,7 @@ export async function startAndSwitch(
     deploymentId: input.deploymentId,
     env: input.env,
     command: startCommand ? ["sh", "-c", startCommand] : [],
+    network: input.network,
   });
 
   const fail = async (reason: string): Promise<never> => {
@@ -273,6 +290,7 @@ export async function deployApp(
           railpackInfoPath,
         }).catch(() => []);
 
+        const network = await prepareNetwork(runtime, app);
         if (command.releaseCommand) {
           log.line("release", "Running the release command");
           await runRelease(ctx, {
@@ -282,6 +300,7 @@ export async function deployApp(
             deploymentId: command.deploymentId,
             env: command.env,
             command: command.releaseCommand,
+            network,
             onLine: log.stream("release"),
           }).catch((error: unknown) => {
             throw new Error(
@@ -297,6 +316,7 @@ export async function deployApp(
           env: command.env,
           log,
           scrub,
+          network,
         });
         const durationMs = Math.max(0, ctx.now().getTime() - started);
         log.line("deploy", `Live in ${Math.round(durationMs / 1000)} s`);
@@ -343,6 +363,7 @@ export async function rollbackApp(
         env: command.env,
         log,
         scrub,
+        network: await prepareNetwork(runtime, command.app),
       });
       return {
         kind: "deploy" as const,

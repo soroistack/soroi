@@ -293,7 +293,7 @@ describe("route and app commands", () => {
     expect(failing.files.get(HOST_STATE_PATH)).toBe(JSON.stringify(STATE));
   });
 
-  it("removes an app's routes, containers and images", async () => {
+  it("removes an app's routes, containers, network and images", async () => {
     const host = hostWithState();
     await removeApp(host.runtime, "web");
     const saved = JSON.parse(
@@ -308,6 +308,9 @@ describe("route and app commands", () => {
       "docker ps --all --filter label=dokkr.app=web --format {{.Names}}",
       "docker rm --force web-1",
       "docker rm --force web-old",
+      "docker network inspect dokkr-app-web",
+      "docker network disconnect --force dokkr-app-web dokkr-postgres",
+      "docker network rm dokkr-app-web",
       "docker image ls --filter reference=dokkr/web --format {{.Repository}}:{{.Tag}}",
       "docker image rm --force dokkr/web:1 dokkr/web:0",
     ]);

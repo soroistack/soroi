@@ -6,7 +6,7 @@ import { routeSchema } from "~/features/apps/host-protocol";
 import type { HostContext } from "./host-context";
 
 // What the agent remembers between commands: the routes Dokkr sent last, and the live container of
-// each app. Caddy sends traffic to the live container's address on the "dokkr" network.
+// each app. Caddy sends traffic to the live container's address on the app's own network.
 const liveAppSchema = z.object({
   container: z.string(),
   image: z.string(),
