@@ -1,7 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
+import { accountHref } from "~/features/accounts/suite-links";
+import { useSuite } from "~/features/accounts/use-suite";
 import { CopyBlock } from "~/features/settings/components/CopyBlock";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
+import { buttonClasses } from "~/ui/button-classes";
 import { CopyButton } from "~/ui/CopyButton";
 import { FormError } from "~/ui/FormError";
 import { panel } from "~/ui/panel";
@@ -17,8 +20,8 @@ const examples = [
   ["pgit job log 12 --follow", "follow a job log until it ends"],
 ];
 
-// How to use PlainGit from AI agents and from the terminal, with a fresh token filled in.
-export function CliMcpSection({
+// How to use PlainGit from the terminal, with a fresh token filled in.
+export function CliSection({
   baseUrl,
   pgitAvailable,
   platform,
@@ -30,6 +33,7 @@ export function CliMcpSection({
   sourceUrl: string;
 }) {
   const trpc = useTRPC();
+  const suite = useSuite();
   const create = useMutation(trpc.accessTokens.create.mutationOptions());
   const token = create.data?.token ?? "";
   const t = token || "pgt_YOUR_TOKEN";
@@ -38,26 +42,13 @@ export function CliMcpSection({
     : sourceUrl
       ? `git clone ${sourceUrl} plaingit\ncargo install --path plaingit/crates/pgit`
       : "# In a checkout of the PlainGit source:\ncargo install --path crates/pgit";
-  const mcpJson = JSON.stringify(
-    {
-      mcpServers: {
-        plaingit: {
-          type: "http",
-          url: `${baseUrl}/mcp`,
-          headers: { Authorization: `Bearer ${t}` },
-        },
-      },
-    },
-    null,
-    2,
-  );
 
   return (
     <div className="space-y-10">
       <section>
         <SectionHeader
           title="Access token"
-          description="MCP and the CLI use an access token. Make one here; it is shown once and fills in the commands below."
+          description="The CLI uses an access token. Make one here; it is shown once and fills in the commands below."
         />
         <div
           className={`${panel} flex flex-wrap items-center gap-3 p-4 sm:p-5`}
@@ -75,28 +66,16 @@ export function CliMcpSection({
           ) : (
             <Button
               variant="primary"
-              onClick={() => create.mutate({ name: "MCP & CLI" })}
+              onClick={() => create.mutate({ name: "CLI" })}
               disabled={create.isPending}
             >
-              Create a token for MCP and the CLI
+              Create a token for the CLI
             </Button>
           )}
           <FormError message={create.error?.message ?? ""} />
         </div>
       </section>
 
-      <section className="space-y-4">
-        <SectionHeader
-          title="MCP"
-          description="Let AI agents read code, open and merge merge requests, and read pipeline logs. The server speaks MCP over HTTP at /mcp."
-        />
-        <p className="text-fg-muted text-sm">Claude Code:</p>
-        <CopyBlock
-          text={`claude mcp add --transport http plaingit ${baseUrl}/mcp --header "Authorization: Bearer ${t}"`}
-        />
-        <p className="text-fg-muted text-sm">Other MCP clients, like Cursor:</p>
-        <CopyBlock text={mcpJson} />
-      </section>
       <section className="space-y-4">
         <SectionHeader
           title="CLI"
@@ -122,6 +101,20 @@ export function CliMcpSection({
           ))}
         </ul>
       </section>
+      {suite ? (
+        <section className="space-y-4">
+          <SectionHeader
+            title="AI agents"
+            description="Agents read code, open and merge merge requests, and read pipeline logs through the Soroi MCP. Connect them and choose what they may do in Soroi Account."
+          />
+          <a
+            href={accountHref(suite, "/agents")}
+            className={buttonClasses("secondary", "sm")}
+          >
+            AI agents
+          </a>
+        </section>
+      ) : null}
     </div>
   );
 }

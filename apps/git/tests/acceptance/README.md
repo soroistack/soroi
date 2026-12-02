@@ -62,7 +62,8 @@ Other knobs:
 | `runner-long-poll.test.ts` | an idle job request is held open, then answers 204 |
 | `runner-projects.test.ts` | runner scopes all, selected and instance, collaborators, owner and admin checks |
 | `pipeline-file.test.ts` | `.plaingit-ci.yml`: images, variables, templates, `only:` for branches and tags, no pipeline without jobs, broken files fail with the error |
-| `mcp.test.ts` | 401, initialize, ping, notifications, tools/list, tools/call for code, merge requests and pipelines, errors and permissions |
+| `mcp.test.ts` | self-hosted `/mcp` answers 404, with or without a token |
+| `suite-mcp.test.ts` | suite mode: Soroi relay tokens, tools/list and tools/call without initialize, code and merge requests, read access lists and runs only GET tools, permissions follow the person, `pgt_` refused on `/mcp`, relay token refused on API v1 and git |
 | `webhooks.test.ts` | push and merge request events, HMAC `X-Hub-Signature-256`, event filters, ping, who may add hooks |
 | `mirrors.test.ts` | import from an https remote, URL rules, mirrors follow HEAD and refuse pushes, mirror sync with webhooks and no pipelines, private import token never in the repo config |
 | `cli.test.ts` | `pgit login`, `repo list/create`, `mr create/list/view/comment/merge`, `pipeline list/view/run`, `job log` and `--follow`, `workspace` |
@@ -74,7 +75,7 @@ Other knobs:
 | `browser-merge-requests.test.ts` | open from Branches, inline line comment, side by side diff, safe markdown, approvals, close and reopen, squash merge |
 | `browser-compare-graph.test.ts` | compare with three and two dots, unknown refs, merge request links, commit graph and branch filter |
 | `browser-workspaces.test.ts` | switcher, new workspace, members, settings, rename, delete only when empty |
-| `browser-settings.test.ts` | SSH keys, access tokens, theme saved to the account, dark mode contrast, runners page usage and project editor, registration token reset, MCP and CLI commands, account |
+| `browser-settings.test.ts` | SSH keys, access tokens, theme saved to the account, dark mode contrast, runners page usage and project editor, registration token reset, CLI commands, account |
 | `browser-repo-settings.test.ts` | collaborators, webhooks with test delivery, default branch, visibility, rename, delete, admin only |
 | `linked-repos.test.ts` | link a GitHub repo through a connected account, someone else's account is refused, a fresh read fetches new commits, push through over HTTP and SSH, rejections (non-fast-forward, protected branch) with the original's message and no change, the token never on disk or in logs, pull requests: create, list, view, comment, line comments, close, reopen, squash and merge, delete source, readable provider errors, the viewer's own account acts, PlainGit permissions still apply |
 | `linked-repos-gitlab.test.ts` | link a GitLab repo, push through, a protected branch with GitLab's message, merge requests: create, list, comment, close, reopen, squash merge with source removal, cannot merge |

@@ -1,6 +1,6 @@
 # API v1
 
-The `pgit` CLI and the MCP server use this API. Send an access token from Settings, Access tokens: `Authorization: Bearer pgt_...`. Bodies are JSON. Errors are `{"error": "message"}` with a 4xx or 5xx status. A private repo you cannot read gives `404`, the same as a missing one.
+The `pgit` CLI uses this API. Send an access token from Settings, Access tokens: `Authorization: Bearer pgt_...`. Bodies are JSON. Errors are `{"error": "message"}` with a 4xx or 5xx status. A private repo you cannot read gives `404`, the same as a missing one.
 
 ## User
 

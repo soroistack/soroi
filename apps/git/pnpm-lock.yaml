@@ -29,6 +29,9 @@ importers:
       '@soroi/auth':
         specifier: link:../../../../packages/auth/packages/auth
         version: link:../../../../packages/auth/packages/auth
+      '@soroi/mcp':
+        specifier: link:../../../../packages/mcp
+        version: link:../../../../packages/mcp
       '@soroi/suite':
         specifier: link:../../../../packages/suite
         version: link:../../../../packages/suite
@@ -165,6 +168,9 @@ importers:
       '@soroi/auth':
         specifier: link:../../../../packages/auth/packages/auth
         version: link:../../../../packages/auth/packages/auth
+      '@soroi/mcp':
+        specifier: link:../../../../packages/mcp
+        version: link:../../../../packages/mcp
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1

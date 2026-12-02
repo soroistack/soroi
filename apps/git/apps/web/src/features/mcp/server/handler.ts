@@ -1,9 +1,13 @@
-import { userByToken } from "~/features/access-tokens/server/service";
-import { handleApiV1 } from "~/features/api-v1/server/handler";
-import { bearerToken } from "~/features/api-v1/server/http";
-import { tools } from "~/features/mcp/server/tools";
+import type { RelayClaims } from "@soroi/mcp";
+import type { Viewer } from "~/features/accounts/accounts";
+import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
+import { credentialUser } from "~/features/accounts/server/service";
+import { handleApiV1AsViewer } from "~/features/api-v1/server/handler";
+import { tools, toolsFor } from "~/features/mcp/server/tools";
+import { env, suiteMode } from "~/platform/env";
 
-// MCP over plain HTTP POST: the streamable HTTP transport without server push, like the Go server.
+// MCP over plain HTTP POST: the streamable HTTP transport without server push.
+// Only Soroi Account calls it, with a relay token for one person. Self-hosted PlainGit has no MCP.
 
 const PROTOCOL = "2025-06-18";
 const OLDER_PROTOCOLS = new Set(["2025-03-26"]);
@@ -24,27 +28,36 @@ function toolResult(text: string, isError: boolean) {
   return { content: [{ type: "text", text: cut }], isError };
 }
 
-// Runs the tool's API v1 request as the same token, then pretty-prints a JSON answer.
-async function callTool(request: Request, params: unknown) {
+// Runs the tool's API v1 request as the person, then pretty-prints a JSON answer.
+async function callTool(
+  request: Request,
+  viewer: Viewer,
+  access: RelayClaims["access"],
+  params: unknown,
+) {
   const p = (params ?? {}) as { name?: unknown; arguments?: unknown };
   const tool = tools.find((t) => t.name === p.name);
   if (!tool) return toolResult(`Unknown tool: ${String(p.name)}`, true);
+  if (!toolsFor(access).includes(tool))
+    return toolResult(
+      `Agents may only read in Soroi Git. ${tool.name} changes data. The person can allow changes in Soroi Account.`,
+      true,
+    );
   const args =
     p.arguments && typeof p.arguments === "object"
       ? (p.arguments as Record<string, unknown>)
       : {};
   const call = tool.call(args);
   if ("error" in call) return toolResult(call.error, true);
-  const headers = new Headers({
-    authorization: request.headers.get("authorization") ?? "",
-  });
+  const headers = new Headers();
   if (call.body !== undefined) headers.set("content-type", "application/json");
-  const res = await handleApiV1(
+  const res = await handleApiV1AsViewer(
     new Request(new URL(call.path, request.url), {
-      method: call.method,
+      method: tool.method,
       headers,
       body: call.body === undefined ? undefined : JSON.stringify(call.body),
     }),
+    viewer,
   );
   let text = await res.text();
   if (res.headers.get("content-type")?.startsWith("application/json")) {
@@ -57,21 +70,35 @@ async function callTool(request: Request, params: unknown) {
   return toolResult(text, res.status >= 400);
 }
 
-// MCP takes only access tokens, never the session cookie, so another site cannot post to it as you.
+function noMcp() {
+  return reply(404, {
+    jsonrpc: "2.0",
+    id: null,
+    error: {
+      code: -32601,
+      message:
+        "PlainGit has MCP only as Soroi Git. Agents connect to the Soroi MCP in Soroi Account.",
+    },
+  });
+}
+
+// MCP takes only Soroi Account's relay token. Never a pgt_ token or the session cookie.
 export async function handleMcp(request: Request) {
+  if (!suiteMode) return noMcp();
+  // The relay key needs a 32-character secret. A shorter one cannot match Account's.
+  const claims =
+    env.SOROI_AUTH_SECRET.length >= 32
+      ? relayClaimsFromRequest(request, env.SOROI_AUTH_SECRET, "git")
+      : null;
+  if (!claims) return relayRefused();
   if (request.method !== "POST")
     return new Response("Use POST with a JSON-RPC message\n", {
       status: 405,
       headers: { allow: "POST" },
     });
-  const token = bearerToken(request.headers);
-  const viewer = token?.startsWith("pgt_") ? await userByToken(token) : null;
-  if (!viewer)
-    return reply(
-      401,
-      { error: "Send an access token: Authorization: Bearer pgt_..." },
-      { "www-authenticate": 'Bearer realm="PlainGit", error="invalid_token"' },
-    );
+  // Git has no workspaces of its own here. Repository permissions follow the person.
+  const viewer = await credentialUser(claims.userId);
+  if (!viewer) return relayRefused();
 
   let message: { id?: Id; method?: unknown; params?: unknown };
   try {
@@ -103,23 +130,28 @@ export async function handleMcp(request: Request) {
             ? asked
             : PROTOCOL,
         capabilities: { tools: {} },
-        serverInfo: { name: "plaingit", version: "1" },
+        serverInfo: { name: "plaingit", title: "Soroi Git", version: "1" },
         instructions:
-          "Tools for PlainGit repositories, merge requests and pipelines. Name a repository as owner/name.",
+          "Tools for Soroi Git repositories, merge requests and pipelines. Name a repository as owner/name.",
       });
     }
     case "ping":
       return answer({});
     case "tools/list":
       return answer({
-        tools: tools.map(({ name, description, inputSchema }) => ({
-          name,
-          description,
-          inputSchema,
-        })),
+        tools: toolsFor(claims.access).map(
+          ({ name, method, description, inputSchema }) => ({
+            name,
+            description,
+            inputSchema,
+            annotations: { readOnlyHint: method === "GET" },
+          }),
+        ),
       });
     case "tools/call":
-      return answer(await callTool(request, message.params));
+      return answer(
+        await callTool(request, viewer, claims.access, message.params),
+      );
     default:
       return reply(200, {
         jsonrpc: "2.0",

@@ -158,22 +158,23 @@ describe("runners", () => {
   });
 });
 
-describe("MCP and CLI", () => {
+describe("CLI and account", () => {
   test("a token made here fills in the ready commands and works", async () => {
     const alice = await server.newUser("alice");
     const page = await browsing.page(alice);
     await page.goto("/settings/cli");
     await expect(page.getByRole("main")).toContainText("pgt_YOUR_TOKEN");
-    await page.getByRole("button", { name: "Create a token for MCP and the CLI" }).click();
+    await page.getByRole("button", { name: "Create a token for the CLI" }).click();
     const main = page.getByRole("main");
     await expect(main).not.toContainText("pgt_YOUR_TOKEN");
     const token = (await main.getByText(/^pgt_/).first().textContent())!.trim();
-    await expect(main).toContainText(`claude mcp add --transport http plaingit ${server.url}/mcp --header "Authorization: Bearer ${token}"`);
+    // Self-hosted PlainGit has no MCP, so the page offers no MCP setup.
+    await expect(main).not.toContainText("mcp");
+    await expect(main).not.toContainText("AI agents");
     await expect(main).toContainText(`pgit login --url ${server.url} --token ${token}`);
     await expect(main).toContainText(`curl -fLo pgit ${server.url}/download/pgit`);
 
-    const init = await client(server.url, token).post("/mcp", { jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
-    vexpect(init.status).toBe(200);
+    vexpect((await client(server.url, token).get("/api/v1/user")).json.username).toBe(alice.username);
     const dl = await fetch(server.url + "/download/pgit");
     vexpect(dl.status).toBe(200);
     vexpect(dl.headers.get("content-disposition")).toMatch(/filename="pgit-/);
