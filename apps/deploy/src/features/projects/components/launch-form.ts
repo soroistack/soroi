@@ -48,7 +48,7 @@ export const INITIAL_LAUNCH_FORM: LaunchFormState = {
   appPort: String(DEFAULT_APP_PORT),
 };
 
-// Start values from the URL, e.g. a landing page prompt when the assistant is off.
+// Start values from the URL, e.g. a landing page prompt.
 export function prefilledLaunchForm(prefill: {
   name?: string;
   database?: boolean;

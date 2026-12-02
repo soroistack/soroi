@@ -18,8 +18,7 @@ export function auditActorOf(actor: Actor): AuditActor {
         label: mcpAuditLabel(actor),
       };
     case "user":
-    case "assistant":
-      return { type: actor.type, id: actor.userId, label: null };
+      return { type: "user", id: actor.userId, label: null };
   }
 }
 

@@ -61,11 +61,11 @@ export interface OperationDefinition<TInput = unknown, TResult = unknown> {
   name: string;
   // One or two plain sentences. MCP shows it to agents as the tool description.
   description: string;
-  // MCP and assistant tool name. Defaults to the name with dots as underscores.
+  // MCP tool name. Defaults to the name with dots as underscores.
   toolName?: string;
   // Plan bundles cannot be a step of another bundle.
   kind?: "bundle";
-  // Not listed as an MCP or assistant tool. Set it when a hand-written tool wraps the operation,
+  // Not listed as an MCP tool. Set it when a hand-written tool wraps the operation,
   // e.g. to keep secret values out of the input (app.set_env and set_app_env).
   hiddenFromTools?: boolean;
   // Must be JSON-safe and idempotent: the engine parses the stored output again before execute.

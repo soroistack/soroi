@@ -33,8 +33,11 @@ export type Actor =
       spendCapCents: number;
       label?: string;
     }
-  | { type: "assistant"; userId: string }
   | { type: "system" };
+
+// The actor of a stored plan. Old plans of the removed in-app assistant hold the "assistant" actor.
+// Nothing creates it now. Readers show it, so old rows still render.
+export type StoredActor = Actor | { type: "assistant"; userId: string };
 
 export type CheckResult = { ok: true } | { ok: false; reason: string };
 
@@ -88,7 +91,7 @@ export interface Plan {
   cost: PlanCost;
   checks: PlanChecks;
   status: PlanStatus;
-  actor: Actor;
+  actor: StoredActor;
   expiresAt: Date;
   createdAt: Date;
   executedAt: Date | null;

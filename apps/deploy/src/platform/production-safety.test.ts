@@ -15,13 +15,11 @@ const PRODUCTION_ENV = {
   RESEND_API_KEY: "re_not_real",
   IDENTITY_DATABASE_URL: "postgres://deploy:pw@localhost:5432/soroi_never_used",
   SOROI_DOMAIN: "soroi.dev",
-  // Empty registrar and assistant keys: production must not fill them with fakes.
+  // Empty registrar keys: production must not fill them with fakes.
   PORKBUN_API_KEY: "",
   PORKBUN_SECRET_KEY: "",
   INWX_USERNAME: "",
   INWX_PASSWORD: "",
-  ANTHROPIC_API_KEY: "",
-  ASSISTANT_FAKE_MODEL: "",
   HETZNER_API_BASE: "",
   AGENT_BINARY_PATH: "/nonexistent/dokkr-agent",
 };
@@ -53,17 +51,6 @@ describe("production has no reachable fake", () => {
     expect(testCardAllowed()).toBe(false);
     expect(cardMode()).toBe("stripe");
     expect(chargeGatewayFromEnv()).toBe(stripeGatewayFromEnv());
-  });
-
-  it("never uses the demo assistant model", async () => {
-    const { demoModelAllowed } =
-      await import("~/features/assistant/server/fake-model");
-    const { getAssistantModel } =
-      await import("~/features/assistant/server/model-config");
-    expect(
-      demoModelAllowed({ APP_ENV: "production", ASSISTANT_FAKE_MODEL: "1" }),
-    ).toBe(false);
-    expect(getAssistantModel()).toBeNull();
   });
 
   it("talks to the real Hetzner API", async () => {
@@ -142,12 +129,9 @@ describe("production has no reachable fake", () => {
     expect(printed).toContain("Reset your Dokkr password");
   });
 
-  it("refuses the fake Hetzner and the demo model at start", async () => {
+  it("refuses the fake Hetzner at start", async () => {
     vi.stubEnv("HETZNER_API_BASE", "http://localhost:4010/v1");
-    vi.stubEnv("ASSISTANT_FAKE_MODEL", "1");
-    await expect(import("~/platform/env")).rejects.toThrow(
-      /HETZNER_API_BASE[\s\S]*ASSISTANT_FAKE_MODEL/,
-    );
+    await expect(import("~/platform/env")).rejects.toThrow(/HETZNER_API_BASE/);
   });
 
   it("refuses a Telegram bot without a chat for vulnerability alerts", async () => {

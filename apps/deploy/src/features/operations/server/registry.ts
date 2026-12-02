@@ -32,7 +32,7 @@ export function createRegistry(operations: OperationDefinition[]) {
   return registry satisfies OperationRegistry;
 }
 
-// Every operation the UI, MCP and the assistant can run. Each feature adds its operations here.
+// Every operation the UI and MCP can run. Each feature adds its operations here.
 export const operationRegistry: OperationRegistry = createRegistry([
   sshKeyOperations.create,
   sshKeyOperations.remove,

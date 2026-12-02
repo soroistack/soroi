@@ -14,7 +14,7 @@ dokkr.kaarel.dev {
 	}
 
 	reverse_proxy 127.0.0.1:3020 {
-		# Live data: tRPC subscriptions (SSE), the assistant stream and agent long polls.
+		# Live data: tRPC subscriptions (SSE) and agent long polls.
 		flush_interval -1
 	}
 

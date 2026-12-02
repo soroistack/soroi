@@ -16,7 +16,7 @@ export const AuditEvent = pgTable(
       .uuid()
       .references(() => Workspace.id, { onDelete: "cascade" }),
     actorType: t.text({ enum: AUDIT_ACTOR_TYPES }).notNull(),
-    // A user ID for user, mcp and assistant actors. Null for system.
+    // A user ID for user, mcp and the old assistant actors. Null for system.
     actorId: t.text(),
     actorLabel: t.text(),
     type: t.text({ enum: AUDIT_EVENT_TYPES }).notNull(),

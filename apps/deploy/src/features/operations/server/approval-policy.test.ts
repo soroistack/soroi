@@ -17,7 +17,6 @@ const CAP_BLOCKED: PlanChecks = {
 };
 
 const user: Actor = { type: "user", userId: "u1" };
-const assistant: Actor = { type: "assistant", userId: "u1" };
 const system: Actor = { type: "system" };
 const mcpRead: Actor = {
   type: "mcp",
@@ -120,25 +119,6 @@ const cases: [string, Actor, ReturnType<typeof plan>, number, Outcome][] = [
     "reject",
   ],
 
-  // Assistant: destructive and paid always wait for a person.
-  ["assistant free", assistant, plan("free"), 0, "auto"],
-  ["assistant paid", assistant, plan("paid", 100), 0, "await_approval"],
-  [
-    "assistant paid free of charge",
-    assistant,
-    plan("paid", 0),
-    0,
-    "await_approval",
-  ],
-  [
-    "assistant destructive",
-    assistant,
-    plan("destructive"),
-    0,
-    "await_approval",
-  ],
-  ["assistant blocked", assistant, plan("free", 0, QUOTA_BLOCKED), 0, "reject"],
-
   // System: allowed unless a guard blocks.
   ["system paid+destructive", system, plan("paid+destructive", 1e6), 0, "auto"],
   ["system blocked", system, plan("paid", 100, QUOTA_BLOCKED), 0, "reject"],
@@ -209,7 +189,7 @@ describe("one-off charges and the MCP auto-approve cap", () => {
     ).toBe("await_approval");
   });
 
-  it("asks the UI user to confirm and the assistant to wait for a person", () => {
+  it("asks the UI user to confirm", () => {
     expect(
       decideApproval({
         actor: user,
@@ -217,13 +197,6 @@ describe("one-off charges and the MCP auto-approve cap", () => {
         autoApprovedThisMonthCents: 0,
       }).outcome,
     ).toBe("confirm");
-    expect(
-      decideApproval({
-        actor: assistant,
-        plan: domain(1386),
-        autoApprovedThisMonthCents: 0,
-      }).outcome,
-    ).toBe("await_approval");
   });
 });
 
@@ -236,8 +209,8 @@ describe("sensitive free plans", () => {
       autoApprovedThisMonthCents: 0,
     });
 
-  it("wait for approval from MCP and the assistant, whatever the cap", () => {
-    for (const actor of [mcpWrite(0), mcpWrite(10_000), assistant]) {
+  it("wait for approval from MCP, whatever the cap", () => {
+    for (const actor of [mcpWrite(0), mcpWrite(10_000)]) {
       expect(decide(actor)).toEqual({
         outcome: "await_approval",
         reason: "Needs a person.",

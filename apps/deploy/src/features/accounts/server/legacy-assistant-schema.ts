@@ -1,9 +1,9 @@
-import type { ToolResultView } from "~/features/assistant/assistant";
-import type { PlanStatus } from "~/features/operations/operations";
+// The tables of the removed in-app assistant. Deploy no longer reads or writes them: AI work comes
+// from the person's own agent over Soroi MCP. They stay so drizzle-kit does not drop them, and so the
+// identity import can remap their user ids. A later migration drops them and removes this file.
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { Workspace } from "~/features/workspaces/server/schema";
 
-// One chat thread of one user in one workspace.
 export const AssistantConversation = pgTable(
   "assistant_conversation",
   (t) => ({
@@ -14,12 +14,7 @@ export const AssistantConversation = pgTable(
       .references(() => Workspace.id, { onDelete: "cascade" }),
     userId: t.text().notNull(),
     title: t.text().notNull(),
-    // Last plan status the model was told about, by plan ID. Dokkr reports changes on the next turn.
-    reportedPlans: t
-      .jsonb()
-      .$type<Record<string, PlanStatus>>()
-      .notNull()
-      .default({}),
+    reportedPlans: t.jsonb().notNull().default({}),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   }),
@@ -32,7 +27,6 @@ export const AssistantConversation = pgTable(
   ],
 );
 
-// One Claude API message. `content` holds the API content blocks as sent or received, thinking blocks included.
 export const AssistantMessage = pgTable(
   "assistant_message",
   (t) => ({
@@ -44,12 +38,9 @@ export const AssistantMessage = pgTable(
     seq: t.integer().notNull(),
     role: t.text({ enum: ["user", "assistant"] }).notNull(),
     kind: t.text({ enum: ["prompt", "reply", "tool_results"] }).notNull(),
-    content: t.jsonb().$type<unknown[]>().notNull(),
-    // The text the person typed. Only on prompts.
+    content: t.jsonb().notNull(),
     text: t.text(),
-    // What the panel shows for each tool result. Only on tool_results.
-    tools: t.jsonb().$type<(ToolResultView & { toolUseId: string })[]>(),
-    // Plans the tools created, for status updates on later turns.
+    tools: t.jsonb(),
     planIds: t.uuid().array().notNull().default([]),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   }),
@@ -61,7 +52,6 @@ export const AssistantMessage = pgTable(
   ],
 );
 
-// Token use and cost of one model call. The workspace's monthly budget sums costMillicents.
 export const AssistantUsage = pgTable(
   "assistant_usage",
   (t) => ({

@@ -24,7 +24,7 @@ export function launchPromptPath(prompt: string) {
   return text ? `/?prompt=${encodeCallbackParam(text)}` : "/";
 }
 
-// Fields for "Set up a project" when the assistant is off.
+// Fields for "Set up a project" from a landing page prompt.
 export function launchFormFromPrompt(prompt: string) {
   const request = parseLaunchPrompt(prompt);
   return {

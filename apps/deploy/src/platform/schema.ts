@@ -2,7 +2,6 @@ import * as adminSchema from "~/features/admin/server/schema";
 import * as appDatabasesSchema from "~/features/app-databases/server/schema";
 import * as appLogsSchema from "~/features/app-logs/server/schema";
 import * as appsSchema from "~/features/apps/server/schema";
-import * as assistantSchema from "~/features/assistant/server/schema";
 import * as auditSchema from "~/features/audit/server/schema";
 import * as backupBoxesSchema from "~/features/backup-boxes/server/schema";
 import * as billingSchema from "~/features/billing/server/schema";
@@ -27,7 +26,6 @@ export const schema = {
   ...appDatabasesSchema,
   ...appLogsSchema,
   ...appsSchema,
-  ...assistantSchema,
   ...auditSchema,
   ...backupBoxesSchema,
   ...billingSchema,

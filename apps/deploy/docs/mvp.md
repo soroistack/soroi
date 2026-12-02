@@ -2,7 +2,7 @@
 
 This branch strips Soroi Deploy down to what replaces the current hosting: one owner, your own Hetzner token, app
 servers, apps from GitHub with env vars and a persistent folder, a Postgres database per app, and domains that
-stay at your registrar (veebimajutus today). No billing, no sign-up, no assistant, no domain buying. AI agents connect over MCP (section 8).
+stay at your registrar (veebimajutus today). No billing, no sign-up, no domain buying, no AI model calls. AI agents connect over MCP (section 8).
 
 People sign in through Soroi Account (the suite's central login, cookie `soroi` on the suite domain). Deploy
 has no login pages of its own and reads users, workspaces and roles from Account's database
@@ -38,7 +38,7 @@ set up with (`/etc/dokkr/agent.json`), so keep `dokkr.kaarel.dev` in that file a
 | Kept                                                                      | Cut                                                                 |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Home (server cards, recent deploys), Apps, Servers, Databases, Domains    | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
-| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, AI assistant, superadmin UI                                |
+| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, superadmin UI                                              |
 | GitHub App deploys, env vars, release command, rollbacks, deploy logs     | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
 | Shared Postgres per app server, one database and `DATABASE_URL` per app   | Managed database servers, load balancers, certificates, volumes UI, |
 | Persistent folder per app (new)                                           | networks, IPs, placement groups, snapshots, Storage Boxes UI        |

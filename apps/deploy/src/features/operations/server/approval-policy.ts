@@ -19,7 +19,7 @@ export interface ApprovalRequest {
   autoApprovedThisMonthCents: number;
 }
 
-// Decides how a plan proceeds for an actor. Destructive plans from MCP and the assistant always wait for a person.
+// Decides how a plan proceeds for an actor. Destructive plans from MCP always wait for a person.
 export function decideApproval(request: ApprovalRequest): ApprovalDecision {
   const { actor, plan } = request;
 
@@ -41,8 +41,7 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
       return plan.destructive || plan.paid
         ? { outcome: "confirm" }
         : { outcome: "auto" };
-    case "mcp":
-    case "assistant": {
+    case "mcp": {
       if (plan.destructive) {
         return {
           outcome: "await_approval",
@@ -53,13 +52,6 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
         return { outcome: "await_approval", reason: plan.sensitive };
       }
       if (!plan.paid) return { outcome: "auto" };
-      if (actor.type === "assistant") {
-        return {
-          outcome: "await_approval",
-          reason:
-            "Paid changes from the assistant need approval in Soroi Deploy.",
-        };
-      }
       if (actor.spendCapCents <= 0) {
         return {
           outcome: "await_approval",

@@ -4,6 +4,7 @@ import { CLOUD_RESOURCE_KINDS } from "~/features/cloud-resources/cloud-resources
 export const AUDIT_ACTOR_TYPES = [
   "user",
   "mcp",
+  // Only old events have it: the in-app assistant was removed. Kept so they still render and filter.
   "assistant",
   "system",
   "operator",

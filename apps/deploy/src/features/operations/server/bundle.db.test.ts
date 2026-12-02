@@ -217,7 +217,13 @@ describe.skipIf(!databaseUrl)("plan bundles (database)", () => {
 
   it("plans all steps as one plan with summed cost and quota", async () => {
     const { userId, workspace } = await createMember();
-    const actor: Actor = { type: "assistant", userId };
+    const actor: Actor = {
+      type: "mcp",
+      userId,
+      tokenId: randomUUID(),
+      scope: "write",
+      spendCapCents: 0,
+    };
     const planned = await planOperation(
       db,
       { workspace, actor, operation: "test.bundle", input: {} },
@@ -254,7 +260,13 @@ describe.skipIf(!databaseUrl)("plan bundles (database)", () => {
 
   it("runs every step after one approval and resolves references", async () => {
     const { userId, workspace } = await createMember();
-    const actor: Actor = { type: "assistant", userId };
+    const actor: Actor = {
+      type: "mcp",
+      userId,
+      tokenId: randomUUID(),
+      scope: "write",
+      spendCapCents: 0,
+    };
     const planned = await planOperation(
       db,
       { workspace, actor, operation: "test.bundle", input: {} },

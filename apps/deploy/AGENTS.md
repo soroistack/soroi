@@ -12,7 +12,7 @@ Never run `pnpm build` during normal work. Commits are allowed in this project: 
 
 ## Product
 
-- **This is Soroi Deploy (was Dokkr), the single-owner MVP** (`docs/mvp.md`). Production still runs the old better-auth build at dokkr.kaarel.dev from its old repo until the switch in `docs/plans/deploy-central-login.md` (repo root); after it, deploy.soroi.dev. It runs on one of its own app servers, outside Docker, behind the agent's Caddy (`/etc/dokkr/local-sites.json`, `agent/src/host/local-sites.ts`). One owner, their own Hetzner token, no billing, sign-up or assistant in the UI. MCP is on through Soroi MCP in Account (see "MCP"); Approvals stay in Deploy. The bullets below describe the hosted product Dokkr was built as; its server code is still here.
+- **This is Soroi Deploy (was Dokkr), the single-owner MVP** (`docs/mvp.md`). Production still runs the old better-auth build at dokkr.kaarel.dev from its old repo until the switch in `docs/plans/deploy-central-login.md` (repo root); after it, deploy.soroi.dev. It runs on one of its own app servers, outside Docker, behind the agent's Caddy (`/etc/dokkr/local-sites.json`, `agent/src/host/local-sites.ts`). One owner, their own Hetzner token, no billing or sign-up in the UI. MCP is on through Soroi MCP in Account (see "MCP"); Approvals stay in Deploy. The bullets below describe the hosted product Dokkr was built as; its server code is still here.
 - User-facing text says Soroi Deploy, never Dokkr: UI, page titles, landing page, emails, plans, errors, MCP tool descriptions, CI snippets (secrets `SOROI_DEPLOY_TOKEN`, `SOROI_WORKSPACE_TOKEN`) and docs. Internal names keep `dokkr`, because renaming them breaks servers, CI or links: env vars (`DOKKR_*`), Docker images, containers, volumes, networks and labels (`dokkr/*`, `dokkr-postgres`, `dokkr-app-*`, `dokkr.*`), the agent binary `dokkr-agent`, systemd units, paths like `/etc/dokkr/`, the pm2 process `dokkr`, the host `dokkr.kaarel.dev`, database tables and columns, operation and tool names, the `dns: "dokkr"` mode, the `dokkr` log stream, the `x-dokkr-workspace` header, the GitHub App slug, Hetzner firewall rule descriptions and the config files the agent writes on servers (a new header text rewrites them and reloads Postgres).
 - Every app database gets a locked copy each night (`features/offsite-backups`): encrypted `pg_dump`s in an Object Lock (COMPLIANCE) bucket, uploaded through presigned URLs so app servers never hold the storage key. `planSharedDatabase` refuses a database while `OFFSITE_*` is not set. Never add a path that creates a database without it.
 - Every app with a persistent folder (`dataPath`) gets a locked copy of it each night, in the same bucket under `data/<appServerId>/<slug>/` (host command `uploadAppData`, protocol 7). The agent pauses the app's containers (`docker pause`) only while it copies the SQLite files it finds by their header, with their `-wal` and `-journal`, then archives the rest live (`tar | gpg`, streamed, no plain archive on disk). Folders over `DATA_COPY_MAX_BYTES` (4 GiB) and servers short of disk are skipped with a reason. The command runs in the build lane, so no deploy starts an unpaused container during the pause. Restores go only into a new folder (`pnpm data-copy:fetch`, `docs/mvp.md`); never restore into a live folder.
@@ -92,7 +92,7 @@ src/
 - Superadmin access (`superadminAccess`, `operatorAccessOf`): the owner email, verified, in a Soroi session whose sign-in `method` is `"google"`. Account sets the method when it creates the session; no client sets it.
 - Everyone else gets 404 on every `/admin*` page and NOT_FOUND from every `operatorCan` procedure, signed in or not.
 - Dev bypass: with `APP_ENV=development` the owner gets in after any browser sign-in (not an API token) and the panel shows a banner. Production requires Google.
-- Platform-wide reads (`getPlatformOverview`, `listPlatformAuditEvents`, `searchAllWorkspaces`, net costs) are for operator procedures only. MCP and the assistant never import admin code (`features/mcp/server/admin-isolation.test.ts`).
+- Platform-wide reads (`getPlatformOverview`, `listPlatformAuditEvents`, `searchAllWorkspaces`, net costs) are for operator procedures only. MCP never imports admin code (`features/mcp/server/admin-isolation.test.ts`).
 - A resource that belongs to another workspace returns NOT_FOUND, never FORBIDDEN.
 
 ## Database
@@ -113,7 +113,7 @@ src/
   - Define an operation with `defineOperation` in `features/<name>/server/operations.ts` and add it to `features/operations/server/registry.ts`.
   - Operation input must be JSON-safe (no `Date`) and contain no secrets. It is stored as-is. Generate secrets inside `execute` and store them encrypted in the feature's own table.
   - Approving, confirming, revealing a secret and making or widening a deploy token need a sign-in or re-authentication of the last 15 minutes (`features/accounts/server/step-up.ts`, by procedure path). The client sends the person to Account's `/reauth` and back. A new procedure of this kind must be listed there; a test checks the names.
-  - Only a person approves or rejects a plan, in the Deploy UI with a browser session. Never expose approve or reject to MCP, the assistant or a bearer token (`mcp/server/approval-isolation.test.ts`).
+  - Only a person approves or rejects a plan, in the Deploy UI with a browser session. Never expose approve or reject to MCP or a bearer token (`mcp/server/approval-isolation.test.ts`).
   - The Approvals page approves or rejects several selected plans with one confirmation (`operations.approveMany` / `rejectMany`, `decidePlans`). Each plan goes through `approvePlan` / `rejectPlan` and gets its own audit event with a shared `batchId`. Batch approve refuses destructive plans, server-side too: the person approves each of those on its own page. The client then executes the approved plans one at a time. The list groups plans by actor and operation (`groupPendingPlans`).
 - Other changes made by operators or users record an event with `recordEvent` (`features/audit/server/service.ts`). Secret fields are removed by key name (`*token`, `*password`, `*secret`, `*apiKey`, `encrypted*`). Never put a secret under another key name.
 - Only `getProjectToken` reads `hetzner_project.encrypted_token`. Every other query selects explicit columns.
@@ -164,6 +164,9 @@ src/
 - Import `@soroi/mcp` only in server code: it uses `node:crypto`. Browser code may use `@soroi/mcp/apps`.
 - The old OAuth tables (`oauth_client`, `oauth_authorization`, `oauth_token`, `mcp_grant`) stay until the production switch has run `pnpm identity:import`. Nothing writes them except that import.
 - MCP runs only plans that its own connection created and a person approved (`execute_approved_plan`). Approve and reject stay in the UI.
+- An operation may set `toolName` to choose its MCP tool name. Otherwise the name is the operation name with dots as underscores.
+- Deploy never calls an AI model and holds no model key or SDK (repo root `CLAUDE.md`, "AI only through MCP"). AI work comes from the person's own agent over Soroi MCP.
+- The in-app assistant is gone. Old plans and audit events may still hold its `assistant` actor (`StoredActor`, `AUDIT_ACTOR_TYPES`); readers show it as "Assistant". Its tables stay unused in `accounts/server/legacy-assistant-schema.ts` until a migration drops them.
 
 ## Simple mode
 
@@ -290,13 +293,6 @@ src/
 - The Logs tab reads filters from the URL (`q`, `level`, `stream`). The route loader prefetches the first page; `appLogs.tail` adds new lines. The scroller is `flex-col-reverse`, so the first paint already shows the newest line and no script scrolls it.
 - `scripts/dev/seed-app-logs.ts` seeds a day of logs for the pilot user's apps through the real ingest.
 
-## Assistant
-
-- The assistant uses the MCP tool registry with an `assistant` actor. It never approves: plans that need approval become approval cards the person clicks.
-- An operation may set `toolName` to choose its MCP and assistant tool name. Otherwise the name is the operation name with dots as underscores.
-- Tool output is untrusted data: it is wrapped and cut before the model sees it. Never log prompt or reply content.
-- The fake model works only with `APP_ENV=development` and `ASSISTANT_FAKE_MODEL=1`. Production refuses to start with the flag set.
-
 ## Vulnerabilities
 
 - `features/vulnerabilities` watches public feeds (CVE.org, GitHub and OSV advisories, Ubuntu and Arch notices, CISA's exploited list) for the products in `server/watch-list.ts`. It never scans app code. The feeds live in `providers/vulnerability-feeds`; tests pass a fake `fetch`.
@@ -356,7 +352,7 @@ src/
 - The linked packages (`@soroi/auth`, `@soroi/mcp`, `@soroi/suite`, `@soroi/ui`) are installed in `ops/mvp/deploy.sh`, `ops/mvp/switch.sh` and `.github/workflows/deploy-release.yml` (repo root).
 - `AUTH_SECRET` is the same value in Deploy and Account: Account signs relay tokens with it.
 - Node 24.22.3 is in `.nvmrc`, `package.json` `engines`, `ops/server-setup.sh` and `ops/mvp/switch-env.sh` (`@soroi/auth` needs Node 24.7+). Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
-- The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.9) and `.env.example`.
+- The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.8) and `.env.example`.
 - The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.
 - Dokkr's port on its app server, 3009, is in `ops/mvp/pm2.config.cjs`, `ops/mvp/deploy.sh`, `ops/mvp/switch-env.sh` and `docs/mvp.md` (with `/etc/dokkr/local-sites.json` on the server).
 - Caddy's fallback headers (`ops/caddy/Caddyfile`) are a subset of `SECURITY_HEADERS`. Change both.
