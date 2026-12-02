@@ -2,7 +2,6 @@ import type { LucideIcon } from "lucide-react";
 import {
   AppWindow,
   Archive,
-  Bot,
   Database,
   Globe,
   KeyRound,
@@ -118,13 +117,6 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["billing", "price", "prices", "money", "invoice", "monthly"],
   },
   {
-    label: "Agents",
-    to: "/agents",
-    icon: Bot,
-    group: "account",
-    keywords: ["mcp", "claude", "cursor", "ai", "oauth", "connections"],
-  },
-  {
     label: "Audit log",
     to: "/audit",
     icon: ScrollText,
@@ -136,7 +128,7 @@ export const NAV_ITEMS: NavItem[] = [
     to: "/settings",
     icon: Settings,
     group: "account",
-    keywords: ["profile", "password", "workspace"],
+    keywords: ["profile", "password", "workspace", "agents", "mcp", "ai"],
   },
 ];
 

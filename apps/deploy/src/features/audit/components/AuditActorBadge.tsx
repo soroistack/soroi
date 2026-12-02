@@ -5,7 +5,7 @@ import { Badge } from "~/ui/Badge";
 interface AuditActorBadgeProps {
   type: AuditActorType;
   name: string | null;
-  // MCP grant ID to client name, from mcp.agentNames.
+  // The agent's name, e.g. Claude Code.
   agentName: string | null;
 }
 

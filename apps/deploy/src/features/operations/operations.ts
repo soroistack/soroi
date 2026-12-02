@@ -21,7 +21,8 @@ export type PlanStatus = (typeof PLAN_STATUSES)[number];
 export type McpScope = (typeof MCP_SCOPES)[number];
 export type ActionStatus = (typeof ACTION_STATUSES)[number];
 
-// Who asks for an operation. MCP tokens carry their scope and per-token monthly spend cap.
+// Who asks for an operation. MCP agents carry their scope and per-agent monthly spend cap.
+// tokenId names the agent's connection; label is its name, e.g. "Claude Code". Plans of old grants have no label.
 export type Actor =
   | { type: "user"; userId: string }
   | {
@@ -30,6 +31,7 @@ export type Actor =
       tokenId: string;
       scope: McpScope;
       spendCapCents: number;
+      label?: string;
     }
   | { type: "assistant"; userId: string }
   | { type: "system" };

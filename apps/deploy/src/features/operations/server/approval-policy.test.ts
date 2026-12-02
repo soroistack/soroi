@@ -106,6 +106,13 @@ const cases: [string, Actor, ReturnType<typeof plan>, number, Outcome][] = [
     "await_approval",
   ],
   [
+    "mcp write paid free of charge with zero cap",
+    mcpWrite(0),
+    plan("paid", 0),
+    0,
+    "await_approval",
+  ],
+  [
     "mcp write paid blocked",
     mcpWrite(1e6),
     plan("paid", 100, CAP_BLOCKED),

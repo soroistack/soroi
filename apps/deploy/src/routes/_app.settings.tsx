@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountSettings } from "~/features/accounts/components/AccountSettings";
 import { CiTokensCard } from "~/features/apps/components/CiTokensCard";
+import { AiAgentsCard } from "~/features/mcp/components/AiAgentsCard";
 import { WorkspaceSettings } from "~/features/workspaces/components/WorkspaceSettings";
 import { PageHeader } from "~/ui/PageHeader";
 
@@ -25,10 +26,14 @@ function RouteComponent() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:px-8">
-      <PageHeader title="Settings" description="Your account and workspace." />
+      <PageHeader
+        title="Settings"
+        description="Your account, workspace and agents."
+      />
       <AccountSettings name={user.name} email={user.email} />
       <WorkspaceSettings />
       <CiTokensCard />
+      <AiAgentsCard />
     </main>
   );
 }

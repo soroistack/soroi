@@ -1,26 +1,18 @@
 import { randomUUID } from "node:crypto";
-import type { McpScope } from "~/features/operations/operations";
+import type { RelayClaims } from "@soroi/mcp";
 import type { Guards } from "~/features/operations/server/guards";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import type { Db } from "~/platform/db";
-import { eq, inArray } from "drizzle-orm";
+import { signRelayToken } from "@soroi/mcp";
+import { and, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod/v4";
 import * as identityPeople from "~/features/accounts/server/identity-test-people";
+import { AuditEvent } from "~/features/audit/server/schema";
 import { coreTools } from "~/features/mcp/server/core-tools";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
-import {
-  oauthTestClient,
-  stubOAuthEnv,
-} from "~/features/mcp/server/oauth-test-client";
-import { McpGrant, OauthToken } from "~/features/mcp/server/schema";
-import {
-  grantConsent,
-  listGrantsForUser,
-  revokeGrant,
-} from "~/features/mcp/server/service";
 import { buildTools } from "~/features/mcp/server/tool-registry";
 import {
   defineOperation,
@@ -34,9 +26,13 @@ import { schema } from "~/platform/schema";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
-stubOAuthEnv((name, value) => vi.stubEnv(name, value));
-vi.stubEnv("POSTGRES_URL", databaseUrl ?? "postgres://localhost/unused");
 const BASE_URL = "https://dokkr.test";
+const SECRET = "test-relay-secret-test-relay-secret-0123";
+// Lazy env imports in the operations engine read these.
+vi.stubEnv("POSTGRES_URL", databaseUrl ?? "postgres://localhost/unused");
+vi.stubEnv("BASE_URL", BASE_URL);
+vi.stubEnv("AUTH_SECRET", SECRET);
+vi.stubEnv("ENCRYPTION_KEYS", `v1:${Buffer.alloc(32, 7).toString("base64")}`);
 
 const subject = { type: "workspace", id: null, label: "test" } as const;
 
@@ -95,19 +91,24 @@ interface RpcResponse {
   error?: { code: number; message: string };
 }
 
+const toolsList = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+
 describe.skipIf(!databaseUrl)("MCP server (database)", () => {
   const pool = new pg.Pool({ connectionString: databaseUrl, max: 4 });
   const db: Db = drizzle({ client: pool, schema, casing: "snake_case" });
   const userIds: string[] = [];
   const workspaceIds: string[] = [];
+  const soroiWorkspaceIds: string[] = [];
 
   afterAll(async () => {
     if (workspaceIds.length > 0) {
       await db.delete(Workspace).where(inArray(Workspace.id, workspaceIds));
     }
-    if (userIds.length > 0) {
-      await identityPeople.deleteTestIdentity({ userIds: userIds });
-    }
+    await identityPeople.deleteTestIdentity({
+      userIds,
+      workspaceIds: soroiWorkspaceIds,
+    });
+    await identityPeople.closeTestIdentity();
     await pool.end();
   });
 
@@ -124,54 +125,34 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
       name: "Agent Owner",
     });
     workspaceIds.push(workspace.id);
+    soroiWorkspaceIds.push(workspace.id);
     return { userId: id, workspace };
   }
 
-  const agent = oauthTestClient(db);
-  const registerClient = agent.register;
-
-  async function startConsent(userId: string, clientId: string) {
-    const consentCode = await agent.startConsent(userId, clientId);
-    if (!consentCode) throw new Error("Authorize request refused.");
-    return consentCode;
+  // What Soroi Account sends for one agent of the person: a relay token for Deploy.
+  function relayToken(
+    member: { userId: string; workspace: { id: string } },
+    overrides: Partial<RelayClaims> = {},
+    options: { secret?: string; now?: Date } = {},
+  ) {
+    return signRelayToken(
+      options.secret ?? SECRET,
+      {
+        app: "deploy",
+        userId: member.userId,
+        workspaceId: member.workspace.id,
+        access: "write",
+        connectionId: randomUUID(),
+        clientName: "Claude Code",
+        ...overrides,
+      },
+      options.now,
+    );
   }
 
-  async function redeem(clientId: string, redirectUri: string) {
-    const tokens = await agent.redeem(clientId, redirectUri);
-    if (!tokens.access_token || !tokens.refresh_token) {
-      throw new Error(tokens.error);
-    }
-    return {
-      access_token: tokens.access_token,
-      refresh_token: tokens.refresh_token,
-    };
-  }
-
-  async function connect(args: {
-    scope: McpScope;
-    spendCapCents?: number;
-    member?: Awaited<ReturnType<typeof createMember>>;
-    clientName?: string;
-  }) {
-    const member = args.member ?? (await createMember());
-    const clientId = await registerClient(args.clientName);
-    const consentCode = await startConsent(member.userId, clientId);
-    const granted = await grantConsent(db, {
-      consentCode,
-      userId: member.userId,
-      workspaceId: member.workspace.id,
-      scope: args.scope,
-      spendCapCents: args.spendCapCents ?? 0,
-    });
-    if (!granted.ok) throw new Error(granted.message);
-    const tokens = await redeem(clientId, granted.redirectUri);
-    return {
-      ...member,
-      clientId,
-      grantId: granted.grantId,
-      token: tokens.access_token,
-      refreshToken: tokens.refresh_token,
-    };
+  async function connect(access: RelayClaims["access"]) {
+    const member = await createMember();
+    return { ...member, token: relayToken(member, { access }) };
   }
 
   function post(token: string | null, body: unknown) {
@@ -186,7 +167,7 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
         headers,
         body: JSON.stringify(body),
       }),
-      { db, baseUrl: BASE_URL, operations, tools },
+      { db, baseUrl: BASE_URL, secret: SECRET, operations, tools },
     );
   }
 
@@ -207,22 +188,16 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     return { response, text, isError: response.result?.isError === true };
   }
 
-  it("answers initialize and lists tools by scope", async () => {
-    const reader = await connect({ scope: "read" });
-    const init = await rpc(reader.token, "initialize", {
-      protocolVersion: "2025-06-18",
-      capabilities: {},
-      clientInfo: { name: "test", version: "1.0.0" },
-    });
-    expect(init.error).toBeUndefined();
-
+  it("answers tools/list as the first request and lists tools by access", async () => {
+    const reader = await connect("read");
     const readTools = await rpc(reader.token, "tools/list");
+    expect(readTools.error).toBeUndefined();
     const readNames = readTools.result?.tools?.map((tool) => tool.name);
     expect(readNames).toContain("get_workspace");
     expect(readNames).not.toContain("test_rename_workspace");
     expect(readNames).not.toContain("execute_approved_plan");
 
-    const writer = await connect({ scope: "write" });
+    const writer = await connect("write");
     const writeTools = await rpc(writer.token, "tools/list");
     const writeNames = writeTools.result?.tools?.map((tool) => tool.name);
     expect(writeNames).toContain("test_rename_workspace");
@@ -230,8 +205,8 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     expect(writeNames).toContain("execute_approved_plan");
   });
 
-  it("refuses write tools for a read-only grant", async () => {
-    const reader = await connect({ scope: "read" });
+  it("refuses write tools for read access", async () => {
+    const reader = await connect("read");
     const { response, isError } = await callTool(
       reader.token,
       "test_rename_workspace",
@@ -245,8 +220,8 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     expect(row?.name).toBe(reader.workspace.name);
   });
 
-  it("runs free changes at once and records the MCP actor", async () => {
-    const writer = await connect({ scope: "write" });
+  it("runs free changes at once and records the agent's name", async () => {
+    const writer = await connect("write");
     const renamed = await callTool(writer.token, "test_rename_workspace", {
       name: "Agent HQ",
     });
@@ -258,25 +233,27 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
       .where(eq(Workspace.id, writer.workspace.id));
     expect(row?.name).toBe("Agent HQ");
 
-    const status = await callTool(writer.token, "list_audit_events", {
-      limit: 5,
-    });
-    expect(status.text).toContain('"type": "mcp"');
+    const events = await db
+      .select({ label: AuditEvent.actorLabel })
+      .from(AuditEvent)
+      .where(
+        and(
+          eq(AuditEvent.workspaceId, writer.workspace.id),
+          eq(AuditEvent.actorType, "mcp"),
+        ),
+      );
+    expect(events.length).toBeGreaterThan(0);
+    expect(events[0]?.label).toMatch(/^MCP token \S+ \(Claude Code\)$/);
   });
 
-  it("auto-approves paid changes within the cap and asks for approval above it", async () => {
-    const writer = await connect({ scope: "write", spendCapCents: 1000 });
-    const cheap = await callTool(writer.token, "test_buy_server", {
-      cents: 600,
+  it("asks for approval of every paid and destructive change", async () => {
+    const writer = await connect("write");
+    const paid = await callTool(writer.token, "test_buy_server", {
+      cents: 1,
     });
-    expect(cheap.text).toContain('"status": "executed"');
-
-    const over = await callTool(writer.token, "test_buy_server", {
-      cents: 600,
-    });
-    expect(over.isError).toBe(false);
-    expect(over.text).toContain('"status": "awaiting_approval"');
-    expect(over.text).toMatch(
+    expect(paid.isError).toBe(false);
+    expect(paid.text).toContain('"status": "awaiting_approval"');
+    expect(paid.text).toMatch(
       new RegExp(`${BASE_URL}/approvals/[0-9a-f-]{36}`),
     );
 
@@ -286,24 +263,19 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     expect(destructive.text).toContain('"status": "awaiting_approval"');
   });
 
-  it("runs an approved plan only for the grant that created it", async () => {
+  it("runs an approved plan only for the connection that created it", async () => {
     const member = await createMember();
-    const first = await connect({ scope: "write", member });
-    const second = await connect({
-      scope: "write",
-      member,
+    const first = relayToken(member, { connectionId: randomUUID() });
+    const second = relayToken(member, {
+      connectionId: randomUUID(),
       clientName: "Cursor",
     });
 
-    const asked = await callTool(first.token, "test_buy_server", {
-      cents: 900,
-    });
+    const asked = await callTool(first, "test_buy_server", { cents: 900 });
     const planId = /approvals\/([0-9a-f-]{36})/.exec(asked.text)?.[1];
     if (!planId) throw new Error("Expected an approval link.");
 
-    const early = await callTool(first.token, "execute_approved_plan", {
-      planId,
-    });
+    const early = await callTool(first, "execute_approved_plan", { planId });
     expect(early.isError).toBe(true);
     expect(early.text).toContain("waiting for approval");
 
@@ -314,131 +286,70 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     });
     expect(approved.ok).toBe(true);
 
-    const other = await callTool(second.token, "execute_approved_plan", {
-      planId,
-    });
+    const other = await callTool(second, "execute_approved_plan", { planId });
     expect(other.isError).toBe(true);
     expect(other.text).toContain("only run plans it created");
 
-    const own = await callTool(first.token, "execute_approved_plan", {
-      planId,
-    });
+    const own = await callTool(first, "execute_approved_plan", { planId });
     expect(own.isError).toBe(false);
     expect(own.text).toContain('"serverId": 42');
 
-    const status = await callTool(second.token, "get_plan_status", {
-      planId,
-    });
+    const status = await callTool(second, "get_plan_status", { planId });
     expect(status.text).toContain('"status": "executed"');
   });
 
-  it("answers 401 with resource metadata for missing, unknown, expired and revoked tokens", async () => {
-    const challenge = `Bearer resource_metadata="${BASE_URL}/.well-known/oauth-protected-resource"`;
-    const body = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+  it("answers 401 without a relay token from Account", async () => {
+    const member = await createMember();
+    const past = new Date(Date.now() - 120_000);
+    const refused = [
+      null,
+      "nope",
+      relayToken(member, { app: "design" }),
+      relayToken(member, {}, { now: past }),
+      relayToken(member, {}, { secret: `${SECRET}-other` }),
+    ];
+    for (const token of refused) {
+      const response = await post(token, toolsList);
+      expect(response.status).toBe(401);
+      expect(((await response.json()) as RpcResponse).error?.message).toContain(
+        "account.soroi.dev/mcp",
+      );
+    }
+    expect((await post(relayToken(member), toolsList)).status).toBe(200);
+  });
 
-    const missing = await post(null, body);
-    expect(missing.status).toBe(401);
-    expect(missing.headers.get("www-authenticate")).toBe(challenge);
+  it("refuses a person who left the workspace", async () => {
+    const writer = await connect("write");
+    await identityPeople.removeTestMember(writer.workspace.id, writer.userId);
 
-    const unknown = await post("nope", body);
-    expect(unknown.status).toBe(401);
-    expect(unknown.headers.get("www-authenticate")).toContain(
-      'error="invalid_token"',
+    const list = await post(writer.token, toolsList);
+    expect(list.status).toBe(403);
+    expect(((await list.json()) as RpcResponse).error?.message).toBe(
+      "You are not a member of this workspace.",
     );
 
-    const writer = await connect({ scope: "write" });
-    await db
-      .update(OauthToken)
-      .set({ accessExpiresAt: new Date(Date.now() - 1000) })
-      .where(eq(OauthToken.clientId, writer.clientId));
-    expect((await post(writer.token, body)).status).toBe(401);
-    await db
-      .update(OauthToken)
-      .set({ accessExpiresAt: new Date(Date.now() + 3_600_000) })
-      .where(eq(OauthToken.clientId, writer.clientId));
-
-    expect((await post(writer.token, body)).status).toBe(200);
-    expect(
-      await revokeGrant(db, { grantId: writer.grantId, userId: writer.userId }),
-    ).toEqual({ ok: true });
-    expect((await post(writer.token, body)).status).toBe(401);
-    const tokens = await db
-      .select()
-      .from(OauthToken)
-      .where(eq(OauthToken.clientId, writer.clientId));
-    expect(tokens).toEqual([]);
+    const call = await callTool(writer.token, "get_workspace");
+    expect(call.isError).toBe(true);
+    expect(call.text).toBe("You are not a member of this workspace.");
   });
 
-  it("answers 401 when the user left the workspace", async () => {
-    const writer = await connect({ scope: "write" });
-    await identityPeople.removeTestMember(writer.workspace.id, writer.userId);
-    const response = await post(writer.token, {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "tools/list",
-    });
-    expect(response.status).toBe(401);
-  });
-
-  it("stores one active grant per client and refuses another user's consent code", async () => {
+  it("refuses a workspace without Deploy", async () => {
     const member = await createMember();
-    const stranger = await createMember();
-    const clientId = await registerClient();
-    const args = {
-      userId: member.userId,
-      workspaceId: member.workspace.id,
-      scope: "read" as const,
-      spendCapCents: 0,
-    };
-
-    const stolen = await grantConsent(db, {
-      ...args,
-      userId: stranger.userId,
-      workspaceId: stranger.workspace.id,
-      consentCode: await startConsent(member.userId, clientId),
+    const soroi = await identityPeople.createSoroiWorkspace({
+      id: member.userId,
+      name: "Agent Owner",
     });
-    expect(stolen).toMatchObject({ ok: false, reason: "not_found" });
+    soroiWorkspaceIds.push(soroi.id);
+    const token = relayToken({ userId: member.userId, workspace: soroi });
 
-    const otherWorkspace = await grantConsent(db, {
-      ...args,
-      workspaceId: stranger.workspace.id,
-      consentCode: await startConsent(member.userId, clientId),
-    });
-    expect(otherWorkspace).toMatchObject({ ok: false, reason: "not_found" });
+    const list = await post(token, toolsList);
+    expect(list.status).toBe(403);
+    expect(((await list.json()) as RpcResponse).error?.message).toBe(
+      "Soroi Deploy is not enabled for this workspace.",
+    );
 
-    const first = await grantConsent(db, {
-      ...args,
-      consentCode: await startConsent(member.userId, clientId),
-    });
-    const second = await grantConsent(db, {
-      ...args,
-      scope: "write",
-      spendCapCents: 500,
-      consentCode: await startConsent(member.userId, clientId),
-    });
-    if (!first.ok || !second.ok) throw new Error("Expected grants.");
-
-    const grants = await listGrantsForUser(db, member.userId);
-    expect(grants).toMatchObject([
-      {
-        id: second.grantId,
-        clientName: "Claude Code",
-        scope: "write",
-        spendCapCents: 500,
-      },
-    ]);
-    const [old] = await db
-      .select({ revokedAt: McpGrant.revokedAt })
-      .from(McpGrant)
-      .where(eq(McpGrant.id, first.grantId));
-    expect(old?.revokedAt).toBeInstanceOf(Date);
-
-    const answered = await startConsent(member.userId, clientId);
-    expect(
-      await grantConsent(db, { ...args, consentCode: answered }),
-    ).toMatchObject({ ok: true });
-    expect(
-      await grantConsent(db, { ...args, consentCode: answered }),
-    ).toMatchObject({ ok: false, reason: "not_found" });
+    const call = await callTool(token, "get_workspace");
+    expect(call.isError).toBe(true);
+    expect(call.text).toBe("Soroi Deploy is not enabled for this workspace.");
   });
 });

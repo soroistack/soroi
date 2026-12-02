@@ -48,6 +48,7 @@
     "@sentry/node": "^11.9.0",
     "@sentry/react": "^11.9.0",
     "@soroi/auth": "link:../../packages/auth/packages/auth",
+    "@soroi/mcp": "link:../../packages/mcp",
     "@soroi/suite": "link:../../packages/suite",
     "@soroi/ui": "link:../../packages/ui",
     "@stripe/react-stripe-js": "^7.0.1",

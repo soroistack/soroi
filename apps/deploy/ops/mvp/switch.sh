@@ -239,6 +239,7 @@ prepare() {
   cd "$NEW"
   # The same install lines as ops/mvp/deploy.sh.
   act "build @soroi/auth" bash -c 'cd ../../packages/auth && bun x bun@1.4.4 install --frozen-lockfile && bun x bun@1.4.4 run --filter @soroi/auth build'
+  act "install packages/mcp" bash -c 'cd ../../packages/mcp && corepack pnpm install --frozen-lockfile'
   act "install packages/suite" bash -c 'cd ../../packages/suite && corepack pnpm install --frozen-lockfile'
   act "install packages/ui" bash -c 'cd ../../packages/ui && corepack pnpm install --frozen-lockfile'
   act "install apps/deploy" corepack pnpm install --frozen-lockfile

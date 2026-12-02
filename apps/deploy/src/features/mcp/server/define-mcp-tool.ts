@@ -1,5 +1,5 @@
 import type { z } from "zod/v4";
-import type { McpActor } from "~/features/mcp/server/grant-actor";
+import type { McpActor } from "~/features/mcp/server/relay-actor";
 import type { WorkspaceRow } from "~/features/operations/server/define-operation";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import type { DbOrTx } from "~/platform/db";

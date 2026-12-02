@@ -60,6 +60,12 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
             "Paid changes from the assistant need approval in Soroi Deploy.",
         };
       }
+      if (actor.spendCapCents <= 0) {
+        return {
+          outcome: "await_approval",
+          reason: "Paid changes from agents need approval in Soroi Deploy.",
+        };
+      }
       const remainingCents =
         actor.spendCapCents - request.autoApprovedThisMonthCents;
       return capCentsOf(plan.cost) <= remainingCents

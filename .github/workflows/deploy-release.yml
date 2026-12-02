@@ -38,6 +38,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: |
             apps/deploy/pnpm-lock.yaml
+            packages/mcp/pnpm-lock.yaml
             packages/suite/pnpm-lock.yaml
             packages/ui/pnpm-lock.yaml
       - uses: oven-sh/setup-bun@v2
@@ -48,6 +49,7 @@ jobs:
       - name: Build the linked packages
         run: |
           (cd ../../packages/auth && bun install --frozen-lockfile && bun run --filter @soroi/auth build)
+          (cd ../../packages/mcp && pnpm install --frozen-lockfile)
           (cd ../../packages/suite && pnpm install --frozen-lockfile)
           (cd ../../packages/ui && pnpm install --frozen-lockfile)
 

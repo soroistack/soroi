@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
 import { formatUtc } from "~/features/approvals/approvals";
+import { parseMcpAuditLabel } from "~/features/audit/audit";
 import {
   eventLabel,
   formatAuditValue,
@@ -25,11 +26,11 @@ const DOT_TONES: Partial<Record<AuditEventRow["type"], string>> = {
   "workspace.suspended": "bg-danger",
 };
 
-// Operations label MCP actors "MCP token <grant ID>". The grant ID finds the client name.
-function grantIdOf(event: AuditEventRow) {
-  return event.actorType === "mcp"
-    ? (event.actorLabel?.split(" ").at(-1) ?? null)
-    : null;
+function agentNameOf(event: AuditEventRow, agentNames: Record<string, string>) {
+  if (event.actorType !== "mcp") return null;
+  const agent = parseMcpAuditLabel(event.actorLabel);
+  if (!agent) return null;
+  return agent.agentName ?? agentNames[agent.tokenId] ?? null;
 }
 
 interface AuditEventItemProps {
@@ -40,7 +41,6 @@ interface AuditEventItemProps {
 export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
-  const grantId = grantIdOf(event);
   const details = Object.entries(event.details ?? {});
   const changes = Object.entries(event.changes ?? {});
   const summary = event.details?.summary;
@@ -63,7 +63,7 @@ export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
           <AuditActorBadge
             type={event.actorType}
             name={event.actorName ?? event.actorLabel}
-            agentName={grantId ? (agentNames[grantId] ?? null) : null}
+            agentName={agentNameOf(event, agentNames)}
           />
           <time
             dateTime={event.createdAt.toISOString()}

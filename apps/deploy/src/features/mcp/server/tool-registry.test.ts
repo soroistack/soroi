@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod/v4";
 import { coreTools, getWorkspaceTool } from "~/features/mcp/server/core-tools";
 import { defineMcpTool } from "~/features/mcp/server/define-mcp-tool";
-import { actorFromGrant } from "~/features/mcp/server/grant-actor";
 import { createDokkrMcpServer } from "~/features/mcp/server/mcp-server";
+import { actorFromRelay } from "~/features/mcp/server/relay-actor";
 import {
   buildTools,
   operationToolName,
@@ -63,11 +63,11 @@ function context(scope: "read" | "write"): McpToolContext {
   return {
     db: {} as DbOrTx,
     workspace: { id: "w1", name: "Test" } as WorkspaceRow,
-    actor: actorFromGrant({
-      id: "g1",
+    actor: actorFromRelay({
       userId: "u1",
-      scope,
-      spendCapCents: 0,
+      connectionId: "c1",
+      access: scope,
+      clientName: "Claude Code",
     }),
     baseUrl: "https://dokkr.test",
     operations: { registry, guards: defaultGuards },

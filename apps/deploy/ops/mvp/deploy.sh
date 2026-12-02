@@ -18,10 +18,11 @@ export PATH="$HOME/.bun/bin:$PATH" CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 pnpm() { corepack pnpm "$@"; }
 
 echo "Deploying $(git rev-parse --short HEAD): $(git log -1 --format=%s)"
-# Deploy links @soroi/auth, @soroi/suite and @soroi/ui from the monorepo's packages folder.
+# Deploy links @soroi/auth, @soroi/mcp, @soroi/suite and @soroi/ui from the monorepo's packages folder.
 # @soroi/auth exports only dist/, which git does not hold. The build and the ops scripts
 # (pnpm identity:import, pnpm workspace:enable) import it, so build it on every deploy.
 (cd ../../packages/auth && bun x bun@1.4.4 install --frozen-lockfile && bun x bun@1.4.4 run --filter @soroi/auth build)
+(cd ../../packages/mcp && pnpm install --frozen-lockfile)
 (cd ../../packages/suite && pnpm install --frozen-lockfile)
 (cd ../../packages/ui && pnpm install --frozen-lockfile)
 pnpm install --frozen-lockfile

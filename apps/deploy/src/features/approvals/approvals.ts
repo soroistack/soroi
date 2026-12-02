@@ -32,14 +32,15 @@ export function approvalPath(planId: string) {
   return `/approvals/${planId}`;
 }
 
-// Who asked for a plan, e.g. "Claude Code via MCP". agentNames maps MCP grant IDs to client names.
+// Who asked for a plan, e.g. "Claude Code via MCP". agentNames maps old MCP grant IDs to client names
+// for plans without a label.
 export function describePlanActor(
   actor: Actor,
   agentNames: Record<string, string>,
 ) {
   switch (actor.type) {
     case "mcp":
-      return `${agentNames[actor.tokenId] ?? "An agent"} via MCP`;
+      return `${actor.label ?? agentNames[actor.tokenId] ?? "An agent"} via MCP`;
     case "assistant":
       return "Soroi Deploy assistant";
     case "user":
@@ -70,7 +71,7 @@ export function formatCountdown(msLeft: number) {
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-// Who asked, as a key: one MCP grant, one person or the assistant for one person.
+// Who asked, as a key: one MCP connection, one person or the assistant for one person.
 export function actorKey(actor: Actor) {
   switch (actor.type) {
     case "mcp":

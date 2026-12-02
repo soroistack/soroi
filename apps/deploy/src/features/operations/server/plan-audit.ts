@@ -2,6 +2,7 @@ import type { AuditActor } from "~/features/audit/server/service";
 import type { Actor } from "~/features/operations/operations";
 import type { OperationPlan } from "~/features/operations/server/schema";
 import { TRPCError } from "@trpc/server";
+import { mcpAuditLabel } from "~/features/audit/audit";
 import { SYSTEM_AUDIT_ACTOR } from "~/features/audit/server/service";
 
 export type PlanRow = typeof OperationPlan.$inferSelect;
@@ -14,7 +15,7 @@ export function auditActorOf(actor: Actor): AuditActor {
       return {
         type: "mcp",
         id: actor.userId,
-        label: `MCP token ${actor.tokenId}`,
+        label: mcpAuditLabel(actor),
       };
     case "user":
     case "assistant":

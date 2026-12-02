@@ -35,15 +35,15 @@ set up with (`/etc/dokkr/agent.json`), so keep `dokkr.kaarel.dev` in that file a
 
 ## What was cut
 
-| Kept                                                                              | Cut                                                                 |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Home (server cards, recent deploys), Apps, Servers, Databases, Domains            | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
-| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Agents, Approvals | Sign-up, AI assistant, superadmin UI                                |
-| GitHub App deploys, env vars, release command, rollbacks, deploy logs             | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
-| Shared Postgres per app server, one database and `DATABASE_URL` per app           | Managed database servers, load balancers, certificates, volumes UI, |
-| Persistent folder per app (new)                                                   | networks, IPs, placement groups, snapshots, Storage Boxes UI        |
-| Paste a `.env` file into an app (new)                                             |                                                                     |
-| Landing page at `/` for signed-out visitors                                       |                                                                     |
+| Kept                                                                      | Cut                                                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Home (server cards, recent deploys), Apps, Servers, Databases, Domains    | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
+| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, AI assistant, superadmin UI                                |
+| GitHub App deploys, env vars, release command, rollbacks, deploy logs     | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
+| Shared Postgres per app server, one database and `DATABASE_URL` per app   | Managed database servers, load balancers, certificates, volumes UI, |
+| Persistent folder per app (new)                                           | networks, IPs, placement groups, snapshots, Storage Boxes UI        |
+| Paste a `.env` file into an app (new)                                     |                                                                     |
+| Landing page at `/` for signed-out visitors                               |                                                                     |
 
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.
@@ -374,17 +374,18 @@ Then restart the app from its page (the menu next to Deploy).
 
 ## 8. Connect an AI agent (MCP)
 
-Soroi Deploy is a remote MCP server at `https://dokkr.kaarel.dev/mcp`. Account menu → Agents shows the setup for
-Claude Code (`claude mcp add --scope user --transport http soroi-deploy https://dokkr.kaarel.dev/mcp`), Claude Desktop and Cursor.
-The agent registers itself (`/oauth/register`) and opens `/oauth/authorize` in the browser. Sign in through
-Soroi Account and pick its access on the consent page. Deploy is its own OAuth 2.1 server (PKCE S256 only,
-refresh tokens rotate):
+Agents connect to Soroi MCP, one server for all Soroi apps, at `https://account.soroi.dev/mcp`:
+`claude mcp add --transport http soroi https://account.soroi.dev/mcp`. Soroi Account is the OAuth server.
+Its AI agents page (`https://account.soroi.dev/agents`, linked from Deploy's Settings) shows the setup and
+sets what agents may do per workspace and app: off, read or write. Deploy has no OAuth server, consent page
+or Agents page of its own. Account forwards each tool call to Deploy's `/mcp` with a short relay token signed
+with the shared `AUTH_SECRET`:
 
-- Read only: servers, apps, plans and the audit log.
-- Read & write: free changes run at once, paid ones wait in Approvals unless they fit the monthly
-  auto-approve cap, destructive ones always wait. An agent can never approve a plan.
+- Read: servers, apps, plans and the audit log.
+- Write: free changes run at once. Paid and destructive changes always wait in Approvals. An agent can never
+  approve a plan.
 
-Agents → Disconnect stops an agent at once.
+Revoking an agent in Account stops it at once.
 
 ## Not done in this MVP
 

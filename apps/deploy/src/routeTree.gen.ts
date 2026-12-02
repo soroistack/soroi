@@ -13,10 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as NotEnabledRouteImport } from './routes/not-enabled'
 import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known.oauth-authorization-server'
-import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known.oauth-protected-resource'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
-import { Route as AppAgentsRouteImport } from './routes/_app.agents'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppBucketsRouteImport } from './routes/_app.buckets'
 import { Route as AppCostsRouteImport } from './routes/_app.costs'
@@ -25,11 +22,6 @@ import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as AppVulnerabilitiesRouteImport } from './routes/_app.vulnerabilities'
 import { Route as ApiDeployRouteImport } from './routes/api.deploy'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
-import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
-import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
-import { Route as OauthRegisterRouteImport } from './routes/oauth.register'
-import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
-import { Route as OauthTokenRouteImport } from './routes/oauth.token'
 import { Route as AppApprovalsIndexRouteImport } from './routes/_app.approvals.index'
 import { Route as AppApprovalsPlanIdRouteImport } from './routes/_app.approvals.$planId'
 import { Route as AppAppsIndexRouteImport } from './routes/_app.apps.index'
@@ -48,7 +40,6 @@ import { Route as ApiAgentBootstrapRouteImport } from './routes/api.agent.bootst
 import { Route as ApiAgentDeploymentLogRouteImport } from './routes/api.agent.deployment-log'
 import { Route as ApiAgentPollRouteImport } from './routes/api.agent.poll'
 import { Route as ApiAgentResultRouteImport } from './routes/api.agent.result'
-import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiWebhooksGithubRouteImport } from './routes/api.webhooks.github'
 import { Route as AppDatabasesSharedInstanceIdRouteImport } from './routes/_app.databases.shared.$instanceId'
@@ -74,26 +65,9 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotwellKnownOauthAuthorizationServerRoute =
-  DotwellKnownOauthAuthorizationServerRouteImport.update({
-    id: '/.well-known/oauth-authorization-server',
-    path: '/.well-known/oauth-authorization-server',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DotwellKnownOauthProtectedResourceRoute =
-  DotwellKnownOauthProtectedResourceRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAgentsRoute = AppAgentsRouteImport.update({
-  id: '/agents',
-  path: '/agents',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAuditRoute = AppAuditRouteImport.update({
@@ -134,31 +108,6 @@ const ApiDeployRoute = ApiDeployRouteImport.update({
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
-  id: '/oauth/authorize',
-  path: '/oauth/authorize',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OauthConsentRoute = OauthConsentRouteImport.update({
-  id: '/oauth/consent',
-  path: '/oauth/consent',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OauthRegisterRoute = OauthRegisterRouteImport.update({
-  id: '/oauth/register',
-  path: '/oauth/register',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OauthRevokeRoute = OauthRevokeRouteImport.update({
-  id: '/oauth/revoke',
-  path: '/oauth/revoke',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OauthTokenRoute = OauthTokenRouteImport.update({
-  id: '/oauth/token',
-  path: '/oauth/token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppApprovalsIndexRoute = AppApprovalsIndexRouteImport.update({
@@ -251,11 +200,6 @@ const ApiAgentResultRoute = ApiAgentResultRouteImport.update({
   path: '/api/agent/result',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -289,9 +233,6 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
-  '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
@@ -300,11 +241,6 @@ export interface FileRoutesByFullPath {
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
-  '/oauth/authorize': typeof OauthAuthorizeRoute
-  '/oauth/consent': typeof OauthConsentRoute
-  '/oauth/register': typeof OauthRegisterRoute
-  '/oauth/revoke': typeof OauthRevokeRoute
-  '/oauth/token': typeof OauthTokenRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
@@ -317,7 +253,6 @@ export interface FileRoutesByFullPath {
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
   '/approvals/': typeof AppApprovalsIndexRoute
@@ -334,9 +269,6 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
-  '/agents': typeof AppAgentsRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
@@ -345,11 +277,6 @@ export interface FileRoutesByTo {
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
-  '/oauth/authorize': typeof OauthAuthorizeRoute
-  '/oauth/consent': typeof OauthConsentRoute
-  '/oauth/register': typeof OauthRegisterRoute
-  '/oauth/revoke': typeof OauthRevokeRoute
-  '/oauth/token': typeof OauthTokenRoute
   '/': typeof AppIndexRoute
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
@@ -363,7 +290,6 @@ export interface FileRoutesByTo {
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
   '/approvals': typeof AppApprovalsIndexRoute
@@ -382,9 +308,6 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
-  '/_app/agents': typeof AppAgentsRoute
   '/_app/audit': typeof AppAuditRoute
   '/_app/buckets': typeof AppBucketsRoute
   '/_app/costs': typeof AppCostsRoute
@@ -393,11 +316,6 @@ export interface FileRoutesById {
   '/_app/vulnerabilities': typeof AppVulnerabilitiesRoute
   '/api/deploy': typeof ApiDeployRoute
   '/api/health': typeof ApiHealthRoute
-  '/oauth/authorize': typeof OauthAuthorizeRoute
-  '/oauth/consent': typeof OauthConsentRoute
-  '/oauth/register': typeof OauthRegisterRoute
-  '/oauth/revoke': typeof OauthRevokeRoute
-  '/oauth/token': typeof OauthTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/_app/apps/$appId': typeof AppAppsAppIdRoute
@@ -411,7 +329,6 @@ export interface FileRoutesById {
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
-  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
   '/_app/approvals/': typeof AppApprovalsIndexRoute
@@ -431,9 +348,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/agents'
     | '/audit'
     | '/buckets'
     | '/costs'
@@ -442,11 +356,6 @@ export interface FileRouteTypes {
     | '/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
-    | '/oauth/authorize'
-    | '/oauth/consent'
-    | '/oauth/register'
-    | '/oauth/revoke'
-    | '/oauth/token'
     | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
@@ -459,7 +368,6 @@ export interface FileRouteTypes {
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
-    | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/webhooks/github'
     | '/approvals/'
@@ -476,9 +384,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/agents'
     | '/audit'
     | '/buckets'
     | '/costs'
@@ -487,11 +392,6 @@ export interface FileRouteTypes {
     | '/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
-    | '/oauth/authorize'
-    | '/oauth/consent'
-    | '/oauth/register'
-    | '/oauth/revoke'
-    | '/oauth/token'
     | '/'
     | '/approvals/$planId'
     | '/apps/$appId'
@@ -505,7 +405,6 @@ export interface FileRouteTypes {
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
-    | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/webhooks/github'
     | '/approvals'
@@ -523,9 +422,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/_app/agents'
     | '/_app/audit'
     | '/_app/buckets'
     | '/_app/costs'
@@ -534,11 +430,6 @@ export interface FileRouteTypes {
     | '/_app/vulnerabilities'
     | '/api/deploy'
     | '/api/health'
-    | '/oauth/authorize'
-    | '/oauth/consent'
-    | '/oauth/register'
-    | '/oauth/revoke'
-    | '/oauth/token'
     | '/_app/'
     | '/_app/approvals/$planId'
     | '/_app/apps/$appId'
@@ -552,7 +443,6 @@ export interface FileRouteTypes {
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
-    | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/webhooks/github'
     | '/_app/approvals/'
@@ -571,22 +461,14 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   NotEnabledRoute: typeof NotEnabledRoute
   SignInRoute: typeof SignInRoute
-  DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
-  DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
-  OauthAuthorizeRoute: typeof OauthAuthorizeRoute
-  OauthConsentRoute: typeof OauthConsentRoute
-  OauthRegisterRoute: typeof OauthRegisterRoute
-  OauthRevokeRoute: typeof OauthRevokeRoute
-  OauthTokenRoute: typeof OauthTokenRoute
   ApiAgentAppLogsRoute: typeof ApiAgentAppLogsRoute
   ApiAgentBinaryRoute: typeof ApiAgentBinaryRoute
   ApiAgentBootstrapRoute: typeof ApiAgentBootstrapRoute
   ApiAgentDeploymentLogRoute: typeof ApiAgentDeploymentLogRoute
   ApiAgentPollRoute: typeof ApiAgentPollRoute
   ApiAgentResultRoute: typeof ApiAgentResultRoute
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiWebhooksGithubRoute: typeof ApiWebhooksGithubRoute
   ApiGitGithubSetupRoute: typeof ApiGitGithubSetupRoute
@@ -623,32 +505,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-authorization-server': {
-      id: '/.well-known/oauth-authorization-server'
-      path: '/.well-known/oauth-authorization-server'
-      fullPath: '/.well-known/oauth-authorization-server'
-      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_app/': {
       id: '/_app/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/agents': {
-      id: '/_app/agents'
-      path: '/agents'
-      fullPath: '/agents'
-      preLoaderRoute: typeof AppAgentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/audit': {
@@ -705,41 +566,6 @@ declare module '@tanstack/react-router' {
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oauth/authorize': {
-      id: '/oauth/authorize'
-      path: '/oauth/authorize'
-      fullPath: '/oauth/authorize'
-      preLoaderRoute: typeof OauthAuthorizeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oauth/consent': {
-      id: '/oauth/consent'
-      path: '/oauth/consent'
-      fullPath: '/oauth/consent'
-      preLoaderRoute: typeof OauthConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oauth/register': {
-      id: '/oauth/register'
-      path: '/oauth/register'
-      fullPath: '/oauth/register'
-      preLoaderRoute: typeof OauthRegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oauth/revoke': {
-      id: '/oauth/revoke'
-      path: '/oauth/revoke'
-      fullPath: '/oauth/revoke'
-      preLoaderRoute: typeof OauthRevokeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/oauth/token': {
-      id: '/oauth/token'
-      path: '/oauth/token'
-      fullPath: '/oauth/token'
-      preLoaderRoute: typeof OauthTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/approvals/': {
@@ -868,13 +694,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAgentResultRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -914,7 +733,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppAgentsRoute: typeof AppAgentsRoute
   AppAuditRoute: typeof AppAuditRoute
   AppBucketsRoute: typeof AppBucketsRoute
   AppCostsRoute: typeof AppCostsRoute
@@ -938,7 +756,6 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAgentsRoute: AppAgentsRoute,
   AppAuditRoute: AppAuditRoute,
   AppBucketsRoute: AppBucketsRoute,
   AppCostsRoute: AppCostsRoute,
@@ -968,24 +785,14 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   NotEnabledRoute: NotEnabledRoute,
   SignInRoute: SignInRoute,
-  DotwellKnownOauthAuthorizationServerRoute:
-    DotwellKnownOauthAuthorizationServerRoute,
-  DotwellKnownOauthProtectedResourceRoute:
-    DotwellKnownOauthProtectedResourceRoute,
   ApiDeployRoute: ApiDeployRoute,
   ApiHealthRoute: ApiHealthRoute,
-  OauthAuthorizeRoute: OauthAuthorizeRoute,
-  OauthConsentRoute: OauthConsentRoute,
-  OauthRegisterRoute: OauthRegisterRoute,
-  OauthRevokeRoute: OauthRevokeRoute,
-  OauthTokenRoute: OauthTokenRoute,
   ApiAgentAppLogsRoute: ApiAgentAppLogsRoute,
   ApiAgentBinaryRoute: ApiAgentBinaryRoute,
   ApiAgentBootstrapRoute: ApiAgentBootstrapRoute,
   ApiAgentDeploymentLogRoute: ApiAgentDeploymentLogRoute,
   ApiAgentPollRoute: ApiAgentPollRoute,
   ApiAgentResultRoute: ApiAgentResultRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiWebhooksGithubRoute: ApiWebhooksGithubRoute,
   ApiGitGithubSetupRoute: ApiGitGithubSetupRoute,

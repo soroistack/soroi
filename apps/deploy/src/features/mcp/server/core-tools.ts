@@ -36,7 +36,6 @@ export const getWorkspaceTool = defineMcpTool({
         yourRole: role,
         memberCount: details?.members.length ?? 0,
         access: actor.scope === "write" ? "read-write" : "read-only",
-        autoApproveSpendCapCents: actor.spendCapCents,
       },
     };
   },

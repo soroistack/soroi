@@ -1,6 +1,7 @@
 import type { Actor } from "~/features/operations/operations";
 import { describe, expect, it } from "vitest";
 import {
+  describePlanActor,
   groupPendingPlans,
   splitForBatchApprove,
 } from "~/features/approvals/approvals";
@@ -49,5 +50,17 @@ describe("batch approvals", () => {
     ]);
     expect(approvable.map((p) => p.id)).toEqual(["1"]);
     expect(destructive.map((p) => p.id)).toEqual(["2"]);
+  });
+});
+
+describe("describePlanActor", () => {
+  it("names the agent from the actor, else from the old grant names", () => {
+    expect(describePlanActor({ ...agent, label: "Claude Code" }, {})).toBe(
+      "Claude Code via MCP",
+    );
+    expect(describePlanActor(agent, { "grant-1": "Cursor" })).toBe(
+      "Cursor via MCP",
+    );
+    expect(describePlanActor(otherAgent, {})).toBe("An agent via MCP");
   });
 });
