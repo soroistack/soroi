@@ -191,7 +191,7 @@ describe("app names, refs and env values", () => {
 });
 
 describe("domain helpers", () => {
-  it("finds the zone Dokkr makes for a domain", () => {
+  it("finds the zone Soroi Deploy makes for a domain", () => {
     expect(apexOf("shop.example.com")).toBe("example.com");
     expect(apexOf("example.com")).toBe("example.com");
     expect(apexOf("a.b.example.co.uk")).toBe("example.co.uk");
@@ -319,11 +319,11 @@ describe("CI snippets", () => {
   it("build, push and call the deploy hook with the token from a CI secret", () => {
     const [github, gitlab] = ciSnippets(shop, "https://dokkr.test");
     expect(github?.content).toContain('"https://dokkr.test/api/deploy"');
-    expect(github?.path).toBe(".github/workflows/dokkr-deploy.yml");
-    expect(github?.content).toContain("${{ secrets.DOKKR_DEPLOY_TOKEN }}");
+    expect(github?.path).toBe(".github/workflows/soroi-deploy.yml");
+    expect(github?.content).toContain("${{ secrets.SOROI_DEPLOY_TOKEN }}");
     expect(github?.content).toContain("docker/build-push-action");
     expect(gitlab?.content).toContain("$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA");
-    expect(gitlab?.content).toContain("Bearer $DOKKR_DEPLOY_TOKEN");
+    expect(gitlab?.content).toContain("Bearer $SOROI_DEPLOY_TOKEN");
     for (const snippet of [github, gitlab]) {
       expect(snippet?.content).not.toContain("undefined");
     }
@@ -368,11 +368,11 @@ describe("CI snippets", () => {
       "'{image: $image, commitSha: $sha, message: $msg}'",
     );
     expect(content).toContain(
-      "DOKKR_DEPLOY_TOKEN: ${{ secrets.DOKKR_DEPLOY_TOKEN }}",
+      "SOROI_DEPLOY_TOKEN: ${{ secrets.SOROI_DEPLOY_TOKEN }}",
     );
-    expect(content).toContain('-H "Authorization: Bearer $DOKKR_DEPLOY_TOKEN"');
+    expect(content).toContain('-H "Authorization: Bearer $SOROI_DEPLOY_TOKEN"');
     expect(github.secrets.map((secret) => secret.name)).toEqual([
-      "DOKKR_DEPLOY_TOKEN",
+      "SOROI_DEPLOY_TOKEN",
     ]);
     expect(content).not.toMatch(/\t/);
   });
@@ -383,7 +383,7 @@ describe("CI snippets", () => {
       "https://dokkr.test",
     );
     expect(github?.notes[0]).toBe(
-      "The workflow builds Dockerfile with the repository root as the build context, like Dokkr's build on the server did. Change both in the file.",
+      "The workflow builds Dockerfile with the repository root as the build context, like Soroi Deploy's build on the server did. Change both in the file.",
     );
   });
 
@@ -399,15 +399,15 @@ describe("CI snippets", () => {
         "'{app: $app, image: $image, commitSha: $sha, message: $msg}'",
       );
       expect(snippet?.content).toContain(
-        '-H "Authorization: Bearer $DOKKR_WORKSPACE_TOKEN"',
+        '-H "Authorization: Bearer $SOROI_WORKSPACE_TOKEN"',
       );
-      expect(snippet?.content).not.toContain("DOKKR_DEPLOY_TOKEN");
+      expect(snippet?.content).not.toContain("SOROI_DEPLOY_TOKEN");
       expect(snippet?.secrets.map((secret) => secret.name)).toEqual([
-        "DOKKR_WORKSPACE_TOKEN",
+        "SOROI_WORKSPACE_TOKEN",
       ]);
     }
     expect(github?.content).toContain(
-      "DOKKR_WORKSPACE_TOKEN: ${{ secrets.DOKKR_WORKSPACE_TOKEN }}",
+      "SOROI_WORKSPACE_TOKEN: ${{ secrets.SOROI_WORKSPACE_TOKEN }}",
     );
     const [appGithub] = ciSnippets(shop, "https://dokkr.test");
     expect(appGithub?.content).not.toContain("$app");

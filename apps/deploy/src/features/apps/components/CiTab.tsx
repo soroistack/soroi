@@ -61,7 +61,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card
           title="Deploy token"
-          description="Your CI sends it to Dokkr's deploy hook. Store it as a CI secret named DOKKR_DEPLOY_TOKEN."
+          description="Your CI sends it to Soroi Deploy's deploy hook. Store it as a CI secret named SOROI_DEPLOY_TOKEN."
           actions={
             app.deployTokenSet ? <Badge tone="ion">set</Badge> : undefined
           }
@@ -98,7 +98,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
 
         <Card
           title="Registry login"
-          description="The server pulls your image from its registry. A private repository's image is private too, so the server needs a login to pull it. For GitHub (ghcr.io): your GitHub username and a classic token with only the read:packages permission. Public images need no login. Dokkr stores the password encrypted and never shows it."
+          description="The server pulls your image from its registry. A private repository's image is private too, so the server needs a login to pull it. For GitHub (ghcr.io): your GitHub username and a classic token with only the read:packages permission. Public images need no login. Soroi Deploy stores the password encrypted and never shows it."
           actions={
             app.registry.passwordSet ? <Badge tone="ion">set</Badge> : undefined
           }
@@ -120,7 +120,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
                 label="Registry"
-                hint="Dokkr sends this login to no other registry."
+                hint="Soroi Deploy sends this login to no other registry."
               >
                 <Input
                   mono
@@ -174,7 +174,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
 
       <Card
         title="Workflow files"
-        description="Build and push the image in your CI, then call Dokkr. Commit one of these to your repo. The workspace token versions use one CI token from Settings for several apps and name this app in the call."
+        description="Build and push the image in your CI, then call Soroi Deploy. Commit one of these to your repo. The workspace token versions use one CI token from Settings for several apps and name this app in the call."
       >
         <Tabs
           tabs={[

@@ -2,7 +2,7 @@ import type { GitProvider, SourceMode } from "~/features/apps/apps";
 import type { BuildSettings } from "~/features/apps/host-protocol";
 
 // Copyable CI files for "your own CI" mode: build, push to the provider's registry, then call
-// Dokkr's deploy hook with a token. The token goes into a CI secret, never the file.
+// Soroi Deploy's deploy hook with a token. The token goes into a CI secret, never the file.
 // "app": the app's own deploy token. "workspace": a workspace CI token, and the body names the app.
 export type CiTokenKind = "app" | "workspace";
 
@@ -13,13 +13,13 @@ export interface CiSnippet {
   content: string;
   // CI secrets or variables the user must add.
   secrets: { name: string; description: string }[];
-  // What the build needs, and what Dokkr needs to pull a private image.
+  // What the build needs, and what Soroi Deploy needs to pull a private image.
   notes: string[];
 }
 
 const TOKEN_SECRETS: Record<CiTokenKind, string> = {
-  app: "DOKKR_DEPLOY_TOKEN",
-  workspace: "DOKKR_WORKSPACE_TOKEN",
+  app: "SOROI_DEPLOY_TOKEN",
+  workspace: "SOROI_WORKSPACE_TOKEN",
 };
 
 function yamlString(value: string) {
@@ -65,30 +65,30 @@ export function ciSnippets(
     name: secretName,
     description:
       token === "app"
-        ? `The deploy token of app "${app.name}". Dokkr shows it once when you create it.`
-        : `A workspace CI token whose apps include "${app.name}". One token serves every app it lists, so add it once, e.g. as an organization secret. Create it in Settings; Dokkr shows it once.`,
+        ? `The deploy token of app "${app.name}". Soroi Deploy shows it once when you create it.`
+        : `A workspace CI token whose apps include "${app.name}". One token serves every app it lists, so add it once, e.g. as an organization secret. Create it in Settings; Soroi Deploy shows it once.`,
   };
   // A workspace token needs the app in the body. Both send the same image fields.
   const appArg = token === "app" ? "" : ` --arg app ${shellWord(app.slug)}`;
   const appField = token === "app" ? "" : "app: $app, ";
   const buildNote =
     app.build.mode === "railpack"
-      ? `The workflow builds ${paths.file}. Dokkr builds this app without a Dockerfile, so add one there first.`
+      ? `The workflow builds ${paths.file}. Soroi Deploy builds this app without a Dockerfile, so add one there first.`
       : app.sourceMode === "image"
-        ? `The workflow builds ${paths.file} with ${paths.context === "." ? "the repository root" : paths.context} as the build context, like Dokkr's build on the server did. Change both in the file.`
-        : `The workflow builds ${paths.file} with ${paths.context === "." ? "the repository root" : paths.context} as the build context, like Dokkr does. Change both in the app's build settings or in the file.`;
+        ? `The workflow builds ${paths.file} with ${paths.context === "." ? "the repository root" : paths.context} as the build context, like Soroi Deploy's build on the server did. Change both in the file.`
+        : `The workflow builds ${paths.file} with ${paths.context === "." ? "the repository root" : paths.context} as the build context, like Soroi Deploy does. Change both in the app's build settings or in the file.`;
   const snippets: CiSnippet[] = [
     {
       provider: "github",
       title: "GitHub Actions",
-      path: ".github/workflows/dokkr-deploy.yml",
+      path: ".github/workflows/soroi-deploy.yml",
       secrets: [tokenSecret],
       notes: [
         buildNote,
         `The image goes to ghcr.io/<owner>/${app.slug}, tagged with the commit SHA. GitHub's own token pushes it, so no extra secret is needed.`,
-        "For a private GHCR package, add registry credentials in Dokkr: your GitHub username and a token with read:packages.",
+        "For a private GHCR package, add registry credentials in Soroi Deploy: your GitHub username and a token with read:packages.",
       ],
-      content: `name: Deploy to Dokkr
+      content: `name: Soroi Deploy
 on:
   push:
     branches: [${yamlString(branch)}]
@@ -97,7 +97,7 @@ permissions:
   packages: write
 # A newer push cancels an older run, so an old image never deploys after a new one.
 concurrency:
-  group: dokkr-deploy-${app.slug}
+  group: soroi-deploy-${app.slug}
   cancel-in-progress: true
 jobs:
   deploy:
@@ -120,7 +120,7 @@ jobs:
           tags: \${{ steps.image.outputs.ref }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Deploy with Dokkr
+      - name: Deploy with Soroi Deploy
         env:
           IMAGE: \${{ steps.image.outputs.ref }}
           MESSAGE: \${{ github.event.head_commit.message }}
@@ -145,9 +145,9 @@ jobs:
       ],
       notes: [
         buildNote,
-        "For a private project, add registry credentials in Dokkr: a GitLab deploy token with read_registry (its username and token).",
+        "For a private project, add registry credentials in Soroi Deploy: a GitLab deploy token with read_registry (its username and token).",
       ],
-      content: `dokkr-deploy:
+      content: `soroi-deploy:
   stage: deploy
   image: docker:27
   services: [docker:27-dind]

@@ -47,7 +47,7 @@ export function CiTokensCard() {
       description="One token for several apps, e.g. a monorepo's workflow. CI names the app in each call, and the token deploys only the apps it lists. Each app's own deploy token keeps working."
     >
       {token ? (
-        <DeployTokenReveal token={token} secretName="DOKKR_WORKSPACE_TOKEN" />
+        <DeployTokenReveal token={token} secretName="SOROI_WORKSPACE_TOKEN" />
       ) : null}
       {data.tokens.length > 0 ? (
         <ul className="divide-line flex flex-col divide-y">
@@ -76,7 +76,7 @@ export function CiTokensCard() {
           </Button>
         }
         title="New CI deploy token"
-        description="Dokkr shows the token once. Store it as the CI secret DOKKR_WORKSPACE_TOKEN."
+        description="Soroi Deploy shows the token once. Store it as the CI secret SOROI_WORKSPACE_TOKEN."
         footer={
           <Button
             variant="primary"
