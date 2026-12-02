@@ -32,6 +32,15 @@ interface Frame {
   t1: number;
 }
 
+// The part of the frame from viewBox x `start` on, with its time interpolated. A live chart's
+// slide moves the content one step left, so markers left of that step are out of view.
+export function visibleFrame(frame: Frame, start: number): Frame {
+  if (start <= frame.x0 || frame.x1 <= frame.x0) return frame;
+  const x0 = Math.min(start, frame.x1);
+  const share = (x0 - frame.x0) / (frame.x1 - frame.x0);
+  return { ...frame, x0, t0: frame.t0 + share * (frame.t1 - frame.t0) };
+}
+
 // Places markers by time and merges those closer than the merge gap into one group with a count.
 // Each group's text gets only the room up to the next line, so texts never overlap.
 export function layoutChartMarkers(

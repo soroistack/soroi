@@ -1,7 +1,8 @@
 import type { ChartMarker } from "~/ui/chart-marker-layout";
 import { useId } from "react";
-import { layoutChartMarkers } from "~/ui/chart-marker-layout";
+import { layoutChartMarkers, visibleFrame } from "~/ui/chart-marker-layout";
 import { MARKER_TONES } from "~/ui/chart-marker-tones";
+import { chartRange } from "~/ui/chart-range";
 import { ChartMarkerLabel } from "~/ui/ChartMarkerLabel";
 import { ChartSlide } from "~/ui/ChartSlide";
 import { cn } from "~/ui/class-names";
@@ -54,9 +55,7 @@ export function LiveChart({
   const visible = points.slice(-(window + 2));
   const latest = visible.at(-1);
   const values = visible.map((point) => point.v);
-  const low = min ?? Math.min(...values);
-  const high = max ?? Math.max(...values);
-  const range = high - low || 1;
+  const { low, high, range } = chartRange(values, { min, max });
   const span = window + 1;
 
   const coords = visible.map((point, index) => ({
@@ -73,12 +72,14 @@ export function LiveChart({
   const oldest = visible[0];
   const groups =
     first && last && oldest && latest
-      ? layoutChartMarkers(markers, {
-          x0: first.x,
-          x1: last.x,
-          t0: oldest.t,
-          t1: latest.t,
-        })
+      ? layoutChartMarkers(
+          markers,
+          // ChartSlide shows viewBox x from 1 to span, so the first step is out of view.
+          visibleFrame(
+            { x0: first.x, x1: last.x, t0: oldest.t, t1: latest.t },
+            1,
+          ),
+        )
       : [];
 
   return (

@@ -1,6 +1,6 @@
 import type { ChartMarker } from "~/ui/chart-marker-layout";
 import { describe, expect, it } from "vitest";
-import { layoutChartMarkers } from "~/ui/chart-marker-layout";
+import { layoutChartMarkers, visibleFrame } from "~/ui/chart-marker-layout";
 
 // 100 viewBox units for 100 seconds, so a marker's x is its second.
 const FRAME = { x0: 0, x1: 100, t0: 0, t1: 100_000 };
@@ -120,5 +120,24 @@ describe("chart marker layout", () => {
     expect(layoutChartMarkers([marker("1", 5)], { ...FRAME, t1: 0 })).toEqual(
       [],
     );
+  });
+
+  it("leaves out markers in the step the slide moves out of view", () => {
+    const frame = { x0: 0, x1: 10, t0: 0, t1: 100_000 };
+    expect(visibleFrame(frame, 1)).toEqual({
+      x0: 1,
+      x1: 10,
+      t0: 10_000,
+      t1: 100_000,
+    });
+    // A chart whose first point is already in view keeps its frame.
+    expect(visibleFrame({ ...frame, x0: 3 }, 1)).toEqual({ ...frame, x0: 3 });
+    const groups = layoutChartMarkers(
+      [marker("hidden", 5), marker("shown", 50)],
+      visibleFrame(frame, 1),
+    );
+    expect(groups.map((group) => [group.markers[0]?.id, group.x])).toEqual([
+      ["shown", 5],
+    ]);
   });
 });
