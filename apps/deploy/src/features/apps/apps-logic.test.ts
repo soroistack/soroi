@@ -387,6 +387,32 @@ describe("CI snippets", () => {
     );
   });
 
+  it("names the app in the body when CI uses a workspace token", () => {
+    const [github, gitlab] = ciSnippets(
+      shop,
+      "https://dokkr.test",
+      "workspace",
+    );
+    for (const snippet of [github, gitlab]) {
+      expect(snippet?.content).toContain("--arg app 'shop'");
+      expect(snippet?.content).toContain(
+        "'{app: $app, image: $image, commitSha: $sha, message: $msg}'",
+      );
+      expect(snippet?.content).toContain(
+        '-H "Authorization: Bearer $DOKKR_WORKSPACE_TOKEN"',
+      );
+      expect(snippet?.content).not.toContain("DOKKR_DEPLOY_TOKEN");
+      expect(snippet?.secrets.map((secret) => secret.name)).toEqual([
+        "DOKKR_WORKSPACE_TOKEN",
+      ]);
+    }
+    expect(github?.content).toContain(
+      "DOKKR_WORKSPACE_TOKEN: ${{ secrets.DOKKR_WORKSPACE_TOKEN }}",
+    );
+    const [appGithub] = ciSnippets(shop, "https://dokkr.test");
+    expect(appGithub?.content).not.toContain("$app");
+  });
+
   it("builds from the root with the default Dockerfile", () => {
     const [github, gitlab] = ciSnippets(shop, "https://dokkr.test");
     expect(github?.content).toContain('context: "."');

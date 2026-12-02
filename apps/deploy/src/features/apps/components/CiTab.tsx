@@ -174,12 +174,23 @@ export function CiTab({ app }: { app: AppDetailData }) {
 
       <Card
         title="Workflow files"
-        description="Build and push the image in your CI, then call Dokkr. Commit one of these to your repo."
+        description="Build and push the image in your CI, then call Dokkr. Commit one of these to your repo. The workspace token versions use one CI token from Settings for several apps and name this app in the call."
       >
         <Tabs
-          tabs={snippets.snippets.map((snippet) => ({
-            value: snippet.provider,
-            label: snippet.title,
+          tabs={[
+            ...snippets.snippets.map((snippet) => ({
+              snippet,
+              value: snippet.provider,
+              label: snippet.title,
+            })),
+            ...snippets.workspaceSnippets.map((snippet) => ({
+              snippet,
+              value: `${snippet.provider}-workspace`,
+              label: `${snippet.title}, workspace token`,
+            })),
+          ].map(({ snippet, value, label }) => ({
+            value,
+            label,
             content: (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">

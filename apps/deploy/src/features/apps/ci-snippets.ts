@@ -2,7 +2,9 @@ import type { GitProvider, SourceMode } from "~/features/apps/apps";
 import type { BuildSettings } from "~/features/apps/host-protocol";
 
 // Copyable CI files for "your own CI" mode: build, push to the provider's registry, then call
-// Dokkr's deploy hook with the app's deploy token. The token goes into a CI secret, never the file.
+// Dokkr's deploy hook with a token. The token goes into a CI secret, never the file.
+// "app": the app's own deploy token. "workspace": a workspace CI token, and the body names the app.
+export type CiTokenKind = "app" | "workspace";
 
 export interface CiSnippet {
   provider: GitProvider;
@@ -15,7 +17,10 @@ export interface CiSnippet {
   notes: string[];
 }
 
-const TOKEN_SECRET = "DOKKR_DEPLOY_TOKEN";
+const TOKEN_SECRETS: Record<CiTokenKind, string> = {
+  app: "DOKKR_DEPLOY_TOKEN",
+  workspace: "DOKKR_WORKSPACE_TOKEN",
+};
 
 function yamlString(value: string) {
   return JSON.stringify(value);
@@ -50,14 +55,22 @@ export function ciSnippets(
     build: Pick<BuildSettings, "mode" | "rootDirectory" | "dockerfilePath">;
   },
   baseUrl: string,
+  token: CiTokenKind = "app",
 ): CiSnippet[] {
   const branch = app.branch ?? "main";
   const hook = `${baseUrl}/api/deploy`;
   const paths = ciBuildPaths(app.build);
+  const secretName = TOKEN_SECRETS[token];
   const tokenSecret = {
-    name: TOKEN_SECRET,
-    description: `The deploy token of app "${app.name}". Dokkr shows it once when you create it.`,
+    name: secretName,
+    description:
+      token === "app"
+        ? `The deploy token of app "${app.name}". Dokkr shows it once when you create it.`
+        : `A workspace CI token whose apps include "${app.name}". One token serves every app it lists, so add it once, e.g. as an organization secret. Create it in Settings; Dokkr shows it once.`,
   };
+  // A workspace token needs the app in the body. Both send the same image fields.
+  const appArg = token === "app" ? "" : ` --arg app ${shellWord(app.slug)}`;
+  const appField = token === "app" ? "" : "app: $app, ";
   const buildNote =
     app.build.mode === "railpack"
       ? `The workflow builds ${paths.file}. Dokkr builds this app without a Dockerfile, so add one there first.`
@@ -111,12 +124,12 @@ jobs:
         env:
           IMAGE: \${{ steps.image.outputs.ref }}
           MESSAGE: \${{ github.event.head_commit.message }}
-          DOKKR_DEPLOY_TOKEN: \${{ secrets.${TOKEN_SECRET} }}
+          ${secretName}: \${{ secrets.${secretName} }}
         run: |
-          jq -n --arg image "$IMAGE" --arg sha "$GITHUB_SHA" --arg msg "$MESSAGE" \\
-            '{image: $image, commitSha: $sha, message: $msg}' |
+          jq -n${appArg} --arg image "$IMAGE" --arg sha "$GITHUB_SHA" --arg msg "$MESSAGE" \\
+            '{${appField}image: $image, commitSha: $sha, message: $msg}' |
           curl --fail-with-body -sS -X POST ${yamlString(hook)} \\
-            -H "Authorization: Bearer $DOKKR_DEPLOY_TOKEN" \\
+            -H "Authorization: Bearer $${secretName}" \\
             -H "Content-Type: application/json" --data @-
 `,
     },
@@ -148,10 +161,10 @@ jobs:
     - docker push "$IMAGE"
     - apk add --no-cache curl jq
     - >
-      jq -n --arg image "$IMAGE" --arg sha "$CI_COMMIT_SHA" --arg msg "$CI_COMMIT_TITLE"
-      '{image: $image, commitSha: $sha, message: $msg}' |
+      jq -n${appArg} --arg image "$IMAGE" --arg sha "$CI_COMMIT_SHA" --arg msg "$CI_COMMIT_TITLE"
+      '{${appField}image: $image, commitSha: $sha, message: $msg}' |
       curl --fail-with-body -sS -X POST ${yamlString(hook)}
-      -H "Authorization: Bearer $${TOKEN_SECRET}"
+      -H "Authorization: Bearer $${secretName}"
       -H "Content-Type: application/json" --data @-
 `,
     },

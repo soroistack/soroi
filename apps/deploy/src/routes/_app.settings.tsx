@@ -1,14 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountSettings } from "~/features/accounts/components/AccountSettings";
+import { CiTokensCard } from "~/features/apps/components/CiTokensCard";
 import { WorkspaceSettings } from "~/features/workspaces/components/WorkspaceSettings";
 import { PageHeader } from "~/ui/PageHeader";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => ({ meta: [{ title: "Settings · Soroi Deploy" }] }),
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(
-      context.trpc.workspaces.me.queryOptions(),
-    );
+    await Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.workspaces.me.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.apps.ciTokens.queryOptions(),
+      ),
+    ]);
   },
   component: RouteComponent,
 });
@@ -22,6 +28,7 @@ function RouteComponent() {
       <PageHeader title="Settings" description="Your account and workspace." />
       <AccountSettings name={user.name} email={user.email} />
       <WorkspaceSettings />
+      <CiTokensCard />
     </main>
   );
 }

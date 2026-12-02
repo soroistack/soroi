@@ -656,19 +656,18 @@ export async function getCiSnippets(
   baseUrl: string,
 ) {
   const app = await getOwnedApp(db, workspaceId, appId);
+  const source = {
+    name: app.name,
+    slug: app.slug,
+    branch: app.branch,
+    gitProvider: app.gitProvider,
+    sourceMode: app.sourceMode,
+    build: app.build,
+  };
   return {
     deployTokenSet: app.deployTokenHash !== null,
-    snippets: ciSnippets(
-      {
-        name: app.name,
-        slug: app.slug,
-        branch: app.branch,
-        gitProvider: app.gitProvider,
-        sourceMode: app.sourceMode,
-        build: app.build,
-      },
-      baseUrl,
-    ),
+    snippets: ciSnippets(source, baseUrl, "app"),
+    workspaceSnippets: ciSnippets(source, baseUrl, "workspace"),
   };
 }
 

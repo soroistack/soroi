@@ -5,3 +5,4 @@ type Outputs = inferRouterOutputs<AppRouter>;
 
 export type AppDetailData = Outputs["apps"]["get"];
 export type AppDeploymentPage = Outputs["apps"]["deployments"];
+export type CiTokensData = Outputs["apps"]["ciTokens"];
