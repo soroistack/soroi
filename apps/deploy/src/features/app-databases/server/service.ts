@@ -19,6 +19,7 @@ import {
 import {
   accessesOfApp,
   accessesOfInstances,
+  databaseSharingOf,
 } from "~/features/app-databases/server/database-access";
 export {
   accessesOfInstances,
@@ -491,6 +492,65 @@ export async function getAppDatabase(
         createdAt: row.createdAt,
       })),
     pendingReveals: reveals,
+    sharing: await sharingOfApp(db, input.workspaceId, app.id),
+  };
+}
+
+// The other apps' databases the app uses, and the apps that use its own (share_app_database).
+async function sharingOfApp(db: DbOrTx, workspaceId: string, appId: string) {
+  const { uses, usedBy } = await databaseSharingOf(db, appId);
+  if (uses.length === 0 && usedBy.length === 0) return { uses: [], usedBy: [] };
+  const appNames = new Map(
+    (await listApps(db, workspaceId)).map((app) => [app.id, app.name]),
+  );
+  const databases =
+    uses.length > 0
+      ? await db
+          .select({
+            id: AppDatabase.id,
+            name: AppDatabase.name,
+            appId: AppDatabase.appId,
+          })
+          .from(AppDatabase)
+          .where(
+            inArray(
+              AppDatabase.id,
+              uses.map((row) => row.databaseId),
+            ),
+          )
+      : [];
+  const view = (row: (typeof uses)[number]) => ({
+    id: row.id,
+    role: row.role,
+    envKey: row.envKey,
+    allowCreate: row.allowCreate,
+    status: row.status,
+    statusMessage: row.statusMessage,
+  });
+  return {
+    uses: uses.flatMap((row) => {
+      const database = databases.find((entry) => entry.id === row.databaseId);
+      if (!database?.appId) return [];
+      return [
+        {
+          ...view(row),
+          database: database.name,
+          fromAppId: database.appId,
+          fromAppName: appNames.get(database.appId) ?? database.name,
+        },
+      ];
+    }),
+    usedBy: usedBy.flatMap((row) =>
+      row.appId
+        ? [
+            {
+              ...view(row),
+              appId: row.appId,
+              appName: appNames.get(row.appId) ?? row.role,
+            },
+          ]
+        : [],
+    ),
   };
 }
 

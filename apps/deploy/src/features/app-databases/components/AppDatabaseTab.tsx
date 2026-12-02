@@ -4,6 +4,7 @@ import { DATABASE_STATUS_VIEW } from "~/features/app-databases/app-database-stat
 import { AppDatabaseCredentials } from "~/features/app-databases/components/AppDatabaseCredentials";
 import { DatabaseAppSettings } from "~/features/app-databases/components/DatabaseAppSettings";
 import { DatabasePlanButton } from "~/features/app-databases/components/DatabasePlanButton";
+import { DatabaseSharingCard } from "~/features/app-databases/components/DatabaseSharingCard";
 import { TunnelSnippets } from "~/features/app-databases/components/TunnelSnippets";
 import { useAppDatabase } from "~/features/app-databases/components/use-app-database-reveal";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
@@ -31,27 +32,30 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
 
   if (!database) {
     return (
-      <GlassPanel brackets>
-        <EmptyState
-          icon={Database}
-          title="No database yet"
-          description={`Give ${data.appName} its own Postgres database on ${server}. Free, backed up, and reachable only from apps on this server. Dokkr sets DATABASE_URL for you.`}
-          action={
-            <DatabasePlanButton
-              request={{ operation: "app.add_database", input: { appId } }}
-              label={
-                <>
-                  <Plus />
-                  Add a database
-                </>
-              }
-              variant="primary"
-              confirmLabel="Add database"
-              done="Postgres is on its way. The password shows here once."
-            />
-          }
-        />
-      </GlassPanel>
+      <div className="flex flex-col gap-4">
+        <DatabaseSharingCard data={data} />
+        <GlassPanel brackets>
+          <EmptyState
+            icon={Database}
+            title="No database yet"
+            description={`Give ${data.appName} its own Postgres database on ${server}. Free, backed up, and reachable only from apps on this server. Dokkr sets DATABASE_URL for you.`}
+            action={
+              <DatabasePlanButton
+                request={{ operation: "app.add_database", input: { appId } }}
+                label={
+                  <>
+                    <Plus />
+                    Add a database
+                  </>
+                }
+                variant="primary"
+                confirmLabel="Add database"
+                done="Postgres is on its way. The password shows here once."
+              />
+            }
+          />
+        </GlassPanel>
+      </div>
     );
   }
 
@@ -156,11 +160,14 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
               </>
             }
             variant="danger"
+            disabled={data.sharing.usedBy.length > 0}
             confirmLabel="Delete database"
             done="The database is being deleted. Backups keep it until they expire."
           />
         </div>
       </Card>
+
+      <DatabaseSharingCard data={data} />
 
       <Card
         title="Connect from your computer"

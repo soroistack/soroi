@@ -839,6 +839,41 @@ describe.skipIf(!databaseUrl)(
       ]);
       expect(JSON.stringify(listed)).not.toContain(password);
 
+      // Both apps' Database tabs show the access.
+      const viewOf = (appId: string) =>
+        mods().service.getAppDatabase(db, {
+          workspaceId: member.workspace.id,
+          appId,
+          userId: member.user.id,
+        });
+      const usesView = await viewOf(posts.id);
+      expect(usesView.sharing).toEqual({
+        uses: [
+          expect.objectContaining({
+            database: "account",
+            fromAppId: account.id,
+            fromAppName: "account",
+            role: "soroi_posts",
+            envKey: "POSTGRES_URL",
+            status: "ready",
+          }),
+        ],
+        usedBy: [],
+      });
+      const ownerView = await viewOf(account.id);
+      expect(ownerView.sharing).toEqual({
+        uses: [],
+        usedBy: [
+          expect.objectContaining({
+            appId: posts.id,
+            appName: "posts",
+            role: "soroi_posts",
+            status: "ready",
+          }),
+        ],
+      });
+      expect(JSON.stringify([usesView, ownerView])).not.toContain(password);
+
       await expect(plan(member, "app.share_database", share)).rejects.toThrow(
         /has access to the database of "account" already/,
       );
