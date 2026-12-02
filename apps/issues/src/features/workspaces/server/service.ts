@@ -1,5 +1,5 @@
+import type { Role } from "~/features/workspaces/workspaces";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { auth } from "~/features/accounts/server/auth";
 import {
   label,
   team,
@@ -10,7 +10,7 @@ import {
   defaultStates,
   teamKeyFromName,
 } from "~/features/workspaces/workspaces";
-import { db } from "~/platform/db";
+import { db, pool } from "~/platform/db";
 import { badRequest } from "~/platform/trpc";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -75,7 +75,7 @@ export async function workspaceOverview(workspaceId: string) {
       .from(label)
       .where(eq(label.workspaceId, workspaceId))
       .orderBy(asc(label.name)),
-    auth.workspaces.members({ workspaceId }),
+    workspaceMembers(workspaceId),
   ]);
   return {
     teams: teams.map((t) => ({ id: t.id, key: t.key, name: t.name })),
@@ -86,14 +86,25 @@ export async function workspaceOverview(workspaceId: string) {
       tone: s.tone,
     })),
     labels: labels.map((l) => ({ id: l.id, name: l.name, tone: l.tone })),
-    members: members.map((m) => ({
-      id: m.user.id,
-      email: m.user.email,
-      name: m.user.name,
-      image: m.user.image,
-      role: m.role,
-    })),
+    members,
   };
+}
+
+// Reads the suite's identity tables directly. `auth.workspaces.members` needs a signed-in session in the
+// workspace, and MCP calls come from Account's relay without one.
+export async function workspaceMembers(workspaceId: string) {
+  const { rows } = await pool.query<{
+    id: string;
+    email: string;
+    name: string | null;
+    image: string | null;
+    role: Role;
+  }>(
+    `select u.id::text, u.email, u.name, u.image, m.role from auth.members m
+     join auth.users u on u.id = m.user_id where m.workspace_id = $1 order by m.created_at`,
+    [workspaceId],
+  );
+  return rows;
 }
 
 export async function createTeam(

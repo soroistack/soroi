@@ -1,6 +1,17 @@
 // Browser-safe: UI code imports this file as "@soroi/mcp/apps". The package root also has server-only code.
 // The apps that serve tools to the Soroi MCP at account.soroi.dev/mcp, in the order of the settings page.
-export const MCP_APPS = ["deploy", "git", "design", "translate", "analytics", "posts"] as const;
+export const MCP_APPS = [
+  "deploy",
+  "git",
+  "issues",
+  "notes",
+  "design",
+  "translate",
+  "analytics",
+  "posts",
+  "secrets",
+  "errors",
+] as const;
 
 export type McpAppId = (typeof MCP_APPS)[number];
 

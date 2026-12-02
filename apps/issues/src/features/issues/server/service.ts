@@ -8,15 +8,16 @@ import {
   and,
   asc,
   count,
+  desc,
   eq,
   gt,
+  ilike,
   inArray,
   isNull,
   min,
   or,
   sql,
 } from "drizzle-orm";
-import { auth } from "~/features/accounts/server/auth";
 import {
   identifier,
   parseIdentifier,
@@ -28,6 +29,7 @@ import {
   team,
   workflowState,
 } from "~/features/workspaces/server/schema";
+import { workspaceMembers } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
 import { badRequest, notFound } from "~/platform/trpc";
 
@@ -93,6 +95,56 @@ export async function boardIssues(workspaceId: string) {
 }
 
 export type BoardIssue = Awaited<ReturnType<typeof boardIssues>>[number];
+
+export async function findIssues(
+  workspaceId: string,
+  filter: {
+    teamId?: string;
+    stateId?: string;
+    // null finds unassigned issues.
+    assigneeId?: string | null;
+    text?: string;
+    includeClosed: boolean;
+    limit: number;
+  },
+) {
+  const text = filter.text?.trim();
+  const rows = await db
+    .select(cardColumns)
+    .from(issue)
+    .innerJoin(team, eq(team.id, issue.teamId))
+    .where(
+      and(
+        eq(issue.workspaceId, workspaceId),
+        filter.teamId ? eq(issue.teamId, filter.teamId) : undefined,
+        filter.stateId ? eq(issue.stateId, filter.stateId) : undefined,
+        filter.assigneeId === null
+          ? isNull(issue.assigneeId)
+          : filter.assigneeId
+            ? eq(issue.assigneeId, filter.assigneeId)
+            : undefined,
+        text
+          ? or(
+              ilike(issue.title, `%${escapeLike(text)}%`),
+              ilike(issue.description, `%${escapeLike(text)}%`),
+            )
+          : undefined,
+        filter.includeClosed || filter.stateId
+          ? undefined
+          : isNull(issue.completedAt),
+      ),
+    )
+    .orderBy(desc(issue.updatedAt))
+    .limit(filter.limit);
+  const labels = await labelIdsOf(rows.map((r) => r.id));
+  return rows.map(({ teamKey, number, ...row }) => ({
+    ...row,
+    identifier: identifier(teamKey, number),
+    labelIds: labels.get(row.id) ?? [],
+  }));
+}
+
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
 
 export async function issueByRef(workspaceId: string, ref: string) {
   const parsed = parseIdentifier(ref);
@@ -168,8 +220,8 @@ async function checkAssignee(
   assigneeId: string | null | undefined,
 ) {
   if (!assigneeId) return;
-  const members = await auth.workspaces.members({ workspaceId });
-  if (!members.some((m) => m.user.id === assigneeId)) {
+  const members = await workspaceMembers(workspaceId);
+  if (!members.some((m) => m.id === assigneeId)) {
     throw badRequest("The assignee is not in this workspace");
   }
 }

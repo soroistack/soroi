@@ -1,0 +1,258 @@
+import type { DocNode } from "~/features/pages/doc";
+import type { DbOrTx } from "~/platform/db";
+import { z } from "zod/v4";
+import { docToMarkdown, markdownToDoc } from "~/features/pages/markdown";
+import {
+  createPage,
+  getPage,
+  listPages,
+  savePage,
+  searchPages,
+} from "~/features/pages/server/service";
+
+// The person and agent behind one MCP call, from Account's relay token.
+export interface McpActor {
+  userId: string;
+  workspaceId: string;
+  canWrite: boolean;
+}
+
+export interface ToolContext {
+  db: DbOrTx;
+  actor: McpActor;
+  baseUrl: string;
+}
+
+export interface ToolOutput {
+  text: string;
+  data?: unknown;
+  isError?: boolean;
+}
+
+// Method syntax keeps the input parameter bivariant, so typed tools fit in one list.
+export interface McpTool<TInput = unknown> {
+  name: string;
+  title: string;
+  description: string;
+  write: boolean;
+  input: z.ZodType<TInput>;
+  run(ctx: ToolContext, input: TInput): Promise<ToolOutput>;
+}
+
+function defineTool<TInput>(tool: McpTool<TInput>) {
+  return tool as McpTool;
+}
+
+// The editor refuses docs above 2 MB. The MCP keeps the same limit.
+const MAX_DOC_BYTES = 2_000_000;
+
+const plural = (n: number, word: string) =>
+  `${n} ${word}${n === 1 ? "" : "s"}.`;
+
+const fail = (text: string): ToolOutput => ({ isError: true, text });
+
+const pageUrl = (ctx: ToolContext, id: string) => `${ctx.baseUrl}/p/${id}`;
+
+type Summary = Awaited<ReturnType<typeof listPages>>[number];
+
+// A page by id, or by title (newest first when two pages share a title).
+function pageByRef(pages: Summary[], ref: string) {
+  const wanted = ref.trim().toLowerCase();
+  return (
+    pages.find((p) => p.id === ref.trim()) ??
+    pages.find((p) => p.title.trim().toLowerCase() === wanted)
+  );
+}
+
+function toDoc(pages: Summary[], markdown: string) {
+  const { doc, missing } = markdownToDoc(
+    markdown,
+    (ref) => pageByRef(pages, ref)?.id ?? null,
+  );
+  if (missing.length > 0) {
+    return {
+      error: `No page for ${missing.map((ref) => `[[${ref}]]`).join(", ")}. Create it first with create_page, or use plain text.`,
+    };
+  }
+  if (JSON.stringify(doc).length > MAX_DOC_BYTES) {
+    return { error: "The page is too long." };
+  }
+  return { doc };
+}
+
+const titleOf = (pages: Summary[]) => (id: string) =>
+  pages.find((p) => p.id === id)?.title || null;
+
+const listed = (ctx: ToolContext, row: Summary) => ({
+  id: row.id,
+  title: row.title || "Untitled",
+  excerpt: row.excerpt,
+  shared: row.shared,
+  updatedAt: row.updatedAt,
+  url: pageUrl(ctx, row.id),
+});
+
+const pageRef = z.string().min(1).describe("The page id, or its exact title.");
+
+const markdownInput = z
+  .string()
+  .max(500_000)
+  .describe(
+    "Markdown: headings (#, ##, ###), lists, quotes, code, links, images. Link another page with [[Page title]].",
+  );
+
+export const tools: McpTool[] = [
+  defineTool({
+    name: "list_pages",
+    title: "List pages",
+    description: "Lists the pages of the workspace, last changed first.",
+    write: false,
+    input: z.object({}),
+    run: async (ctx) => {
+      const pages = await listPages(ctx.db, ctx.actor.workspaceId);
+      return {
+        text:
+          pages.length === 0 ? "No pages yet." : plural(pages.length, "page"),
+        data:
+          pages.length === 0 ? undefined : pages.map((row) => listed(ctx, row)),
+      };
+    },
+  }),
+  defineTool({
+    name: "search_pages",
+    title: "Search pages",
+    description: "Finds pages whose title or text contains the words.",
+    write: false,
+    input: z.object({ query: z.string().trim().min(1).max(100) }),
+    run: async (ctx, input) => {
+      const rows = await searchPages(
+        ctx.db,
+        ctx.actor.workspaceId,
+        input.query,
+      );
+      return {
+        text:
+          rows.length === 0 ? "No page matches." : plural(rows.length, "page"),
+        data:
+          rows.length === 0
+            ? undefined
+            : rows.map((row) => ({
+                ...listed(ctx, row),
+                snippet: row.snippet,
+              })),
+      };
+    },
+  }),
+  defineTool({
+    name: "get_page",
+    title: "Get page",
+    description:
+      "Returns a page as Markdown, with the pages that link to it. Page links show as [[Page title]].",
+    write: false,
+    input: z.object({ page: pageRef }),
+    run: async (ctx, input) => {
+      const pages = await listPages(ctx.db, ctx.actor.workspaceId);
+      const found = pageByRef(pages, input.page);
+      if (!found) return fail(`No page "${input.page}". Call list_pages.`);
+      const detail = await getPage(ctx.db, ctx.actor.workspaceId, found.id);
+      const markdown = docToMarkdown(detail.page.doc, titleOf(pages));
+      return {
+        text: `# ${detail.page.title || "Untitled"}\n\n${markdown || "(empty page)"}`,
+        data: {
+          id: detail.page.id,
+          url: pageUrl(ctx, detail.page.id),
+          shared: detail.page.shareId !== null,
+          updatedAt: detail.page.updatedAt,
+          linkedFrom: detail.backlinks.map((row) => row.title || "Untitled"),
+        },
+      };
+    },
+  }),
+  defineTool({
+    name: "create_page",
+    title: "Create page",
+    description: "Creates a page with a title and optional Markdown content.",
+    write: true,
+    input: z.object({
+      title: z.string().trim().min(1).max(200),
+      markdown: markdownInput.default(""),
+    }),
+    run: async (ctx, input) => {
+      // Convert first, so a bad page link leaves no half-made page behind.
+      const pages = await listPages(ctx.db, ctx.actor.workspaceId);
+      const converted = toDoc(pages, input.markdown);
+      if (converted.error !== undefined) return fail(converted.error);
+      const created = await createPage(
+        ctx.db,
+        ctx.actor.workspaceId,
+        ctx.actor.userId,
+        input.title,
+      );
+      if (converted.doc.content?.length) {
+        await savePage(
+          ctx.db,
+          ctx.actor.workspaceId,
+          ctx.actor.userId,
+          created.id,
+          { doc: converted.doc },
+        );
+      }
+      return {
+        text: `Created "${input.title}". Open ${pageUrl(ctx, created.id)}`,
+        data: { id: created.id },
+      };
+    },
+  }),
+  defineTool({
+    name: "update_page",
+    title: "Update page",
+    description:
+      "Renames a page or sets its content from Markdown. markdown replaces the whole page; with append true it is added at the end.",
+    write: true,
+    input: z.object({
+      page: pageRef,
+      title: z.string().trim().min(1).max(200).optional(),
+      markdown: markdownInput.optional(),
+      append: z.boolean().default(false),
+    }),
+    run: async (ctx, input) => {
+      const pages = await listPages(ctx.db, ctx.actor.workspaceId);
+      const found = pageByRef(pages, input.page);
+      if (!found) return fail(`No page "${input.page}". Call list_pages.`);
+      let doc: DocNode | undefined;
+      if (input.markdown !== undefined) {
+        const converted = toDoc(pages, input.markdown);
+        if (converted.error !== undefined) return fail(converted.error);
+        doc = converted.doc;
+        if (input.append) {
+          const current = await getPage(
+            ctx.db,
+            ctx.actor.workspaceId,
+            found.id,
+          );
+          doc = {
+            type: "doc",
+            content: [
+              ...(current.page.doc.content ?? []),
+              ...(converted.doc.content ?? []),
+            ],
+          };
+        }
+      }
+      if (doc === undefined && input.title === undefined) {
+        return fail("Give a title or markdown to change.");
+      }
+      await savePage(
+        ctx.db,
+        ctx.actor.workspaceId,
+        ctx.actor.userId,
+        found.id,
+        {
+          title: input.title,
+          doc,
+        },
+      );
+      return { text: `Saved. Open ${pageUrl(ctx, found.id)}` };
+    },
+  }),
+];

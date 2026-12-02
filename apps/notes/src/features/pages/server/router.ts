@@ -1,11 +1,18 @@
 import { randomBytes } from "node:crypto";
 import type { DocNode } from "~/features/pages/doc";
-import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, ilike, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { z } from "zod/v4";
-import { docLinks, docText, emptyDoc } from "~/features/pages/doc";
-import { page, pageLink } from "~/features/pages/server/schema";
+import { docLinks } from "~/features/pages/doc";
+import { page } from "~/features/pages/server/schema";
+import {
+  createPage,
+  findPage,
+  getPage,
+  listPages,
+  savePage,
+  searchPages,
+} from "~/features/pages/server/service";
 import {
   createTRPCRouter,
   memberProcedure,
@@ -29,64 +36,18 @@ const docSchema = z
 
 const pageInput = z.object({ pageId: z.uuid() });
 
-// One row of the page list. The excerpt and the share flag show in the sidebar and on the index.
-const summary = {
-  id: page.id,
-  title: page.title,
-  excerpt: sql<string>`left(${page.text}, 160)`,
-  shared: sql<boolean>`${page.shareId} is not null`,
-  updatedAt: page.updatedAt,
-};
-
-async function findPage(db: DbOrTx, workspaceId: string, pageId: string) {
-  const [found] = await db
-    .select()
-    .from(page)
-    .where(and(eq(page.id, pageId), eq(page.workspaceId, workspaceId)));
-  if (!found) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "Page not found." });
-  }
-  return found;
-}
-
-// Keeps page_link equal to the links in the doc. Links to pages of other workspaces are dropped.
-async function syncLinks(
-  tx: DbOrTx,
-  workspaceId: string,
-  fromId: string,
-  doc: DocNode,
-) {
-  await tx.delete(pageLink).where(eq(pageLink.fromId, fromId));
-  const ids = docLinks(doc).filter((id) => id !== fromId);
-  if (ids.length === 0) return;
-  const targets = await tx
-    .select({ id: page.id })
-    .from(page)
-    .where(and(eq(page.workspaceId, workspaceId), inArray(page.id, ids)));
-  if (targets.length === 0) return;
-  await tx
-    .insert(pageLink)
-    .values(targets.map((target) => ({ fromId, toId: target.id })));
-}
-
 export const pagesRouter = createTRPCRouter({
-  list: memberProcedure.query(async ({ ctx }) => {
-    const pages = await ctx.db
-      .select(summary)
-      .from(page)
-      .where(eq(page.workspaceId, ctx.workspace.id))
-      .orderBy(desc(page.updatedAt));
-    return { now: new Date(), pages };
-  }),
+  list: memberProcedure.query(async ({ ctx }) => ({
+    now: new Date(),
+    pages: await listPages(ctx.db, ctx.workspace.id),
+  })),
 
   get: memberProcedure.input(pageInput).query(async ({ ctx, input }) => {
-    const found = await findPage(ctx.db, ctx.workspace.id, input.pageId);
-    const backlinks = await ctx.db
-      .select(summary)
-      .from(pageLink)
-      .innerJoin(page, eq(page.id, pageLink.fromId))
-      .where(eq(pageLink.toId, found.id))
-      .orderBy(desc(page.updatedAt));
+    const { page: found, backlinks } = await getPage(
+      ctx.db,
+      ctx.workspace.id,
+      input.pageId,
+    );
     return {
       page: {
         id: found.id,
@@ -102,19 +63,9 @@ export const pagesRouter = createTRPCRouter({
 
   create: memberProcedure
     .input(z.object({ title: z.string().trim().max(200).default("") }))
-    .mutation(async ({ ctx, input }) => {
-      const [created] = await ctx.db
-        .insert(page)
-        .values({
-          workspaceId: ctx.workspace.id,
-          title: input.title,
-          doc: emptyDoc,
-          createdBy: ctx.user.id,
-          updatedBy: ctx.user.id,
-        })
-        .returning(summary);
-      return created!;
-    }),
+    .mutation(({ ctx, input }) =>
+      createPage(ctx.db, ctx.workspace.id, ctx.user.id, input.title),
+    ),
 
   update: memberProcedure
     .input(
@@ -124,23 +75,7 @@ export const pagesRouter = createTRPCRouter({
       }),
     )
     .mutation(({ ctx, input }) =>
-      ctx.db.transaction(async (tx) => {
-        await findPage(tx, ctx.workspace.id, input.pageId);
-        if (input.doc) {
-          await syncLinks(tx, ctx.workspace.id, input.pageId, input.doc);
-        }
-        const [saved] = await tx
-          .update(page)
-          .set({
-            ...(input.title === undefined ? {} : { title: input.title }),
-            ...(input.doc ? { doc: input.doc, text: docText(input.doc) } : {}),
-            updatedBy: ctx.user.id,
-            updatedAt: new Date(),
-          })
-          .where(eq(page.id, input.pageId))
-          .returning(summary);
-        return saved!;
-      }),
+      savePage(ctx.db, ctx.workspace.id, ctx.user.id, input.pageId, input),
     ),
 
   remove: memberProcedure.input(pageInput).mutation(async ({ ctx, input }) => {
@@ -150,29 +85,9 @@ export const pagesRouter = createTRPCRouter({
 
   search: memberProcedure
     .input(z.object({ query: z.string().trim().min(1).max(100) }))
-    .query(async ({ ctx, input }) => {
-      const pattern = `%${input.query.replace(/[\\%_]/g, "\\$&")}%`;
-      const rows = await ctx.db
-        .select({ ...summary, text: page.text })
-        .from(page)
-        .where(
-          and(
-            eq(page.workspaceId, ctx.workspace.id),
-            or(ilike(page.title, pattern), ilike(page.text, pattern)),
-          ),
-        )
-        .orderBy(desc(page.updatedAt))
-        .limit(20);
-      const needle = input.query.toLowerCase();
-      return rows.map(({ text, ...row }) => {
-        const at = text.toLowerCase().indexOf(needle);
-        const snippet =
-          at === -1
-            ? null
-            : text.slice(Math.max(0, at - 30), at + 60).replace(/\s+/g, " ");
-        return { ...row, snippet };
-      });
-    }),
+    .query(({ ctx, input }) =>
+      searchPages(ctx.db, ctx.workspace.id, input.query),
+    ),
 
   setShared: memberProcedure
     .input(pageInput.extend({ shared: z.boolean() }))
