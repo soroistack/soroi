@@ -2,6 +2,7 @@ import type { IssueDetail, Lookups } from "~/features/issues/use-board-data";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
+import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
 import { useTRPC } from "~/platform/trpc-client";
 import { Avatar } from "~/ui/Avatar";
 import { Button } from "~/ui/Button";
@@ -10,7 +11,6 @@ import { Icon } from "~/ui/Icon";
 import { Markdown } from "~/ui/Markdown";
 import { useNow } from "~/ui/now-context";
 import { relativeTime } from "~/ui/relative-time";
-import { TextArea } from "~/ui/TextArea";
 
 export function CommentList({
   issue,
@@ -105,15 +105,13 @@ export function CommentList({
           submit();
         }}
       >
-        <TextArea
+        <RichTextEditor
           value={body}
-          onChange={(e) => setBody(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
-          }}
-          rows={3}
-          placeholder="Leave a comment. Markdown works."
-          aria-label="New comment"
+          onChange={setBody}
+          onSubmit={submit}
+          placeholder="Leave a comment…"
+          label="New comment"
+          className="border-line bg-surface rounded-control focus-within:border-line-strong min-h-20 border px-3 py-2"
         />
         <FormError message={add.error?.message ?? ""} />
         <div className="flex justify-end">

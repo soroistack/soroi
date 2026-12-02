@@ -17,4 +17,15 @@ describe("renderMarkdown", () => {
       'href="javascript',
     );
   });
+
+  test("shows task list items as checkboxes", () => {
+    const html = renderMarkdown("- [ ] Pick one\n- [x] Done one\n- plain");
+    expect(html).toContain('<ul data-type="taskList">');
+    expect(html).toContain(
+      '<li data-type="taskItem" data-checked="false"><input type="checkbox" disabled>Pick one',
+    );
+    expect(html).toContain('data-checked="true"><input type="checkbox" disabled checked>Done one');
+    expect(html).toContain("<li>plain</li>");
+    expect(html).not.toContain("[ ]");
+  });
 });

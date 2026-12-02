@@ -1,6 +1,7 @@
 import type { Priority } from "~/features/issues/issues";
 import type { Overview } from "~/features/issues/use-board-data";
 import { useState } from "react";
+import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
@@ -11,7 +12,6 @@ import { Dialog } from "~/ui/Dialog";
 import { FormError } from "~/ui/FormError";
 import { Kbd } from "~/ui/Kbd";
 import { Select } from "~/ui/Select";
-import { TextArea } from "~/ui/TextArea";
 
 export interface NewIssueDefaults {
   stateId?: string;
@@ -92,6 +92,8 @@ function NewIssueForm({
         submit();
       }}
       onKeyDown={(e) => {
+        // The description editor sends its own Cmd+Enter and marks the event handled.
+        if (e.defaultPrevented) return;
         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
           e.preventDefault();
           submit();
@@ -107,12 +109,13 @@ function NewIssueForm({
         maxLength={240}
         className="font-display placeholder:text-fg-subtle w-full bg-transparent text-xl font-medium tracking-tight outline-none"
       />
-      <TextArea
+      <RichTextEditor
         value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="Add a description. Markdown works."
-        aria-label="Description"
-        rows={6}
+        onChange={setDescription}
+        onSubmit={submit}
+        placeholder="Add a description…"
+        label="Description"
+        className="max-h-80 min-h-24 overflow-y-auto"
       />
       <div className="flex flex-wrap items-center gap-2">
         {overview.teams.length > 1 && (

@@ -17,6 +17,39 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   return defaultLink(tokens, idx, options, env, self);
 };
 
+// "- [ ] text" items show as checkboxes, like in the editor. The box is read-only here.
+const taskPrefix = /^\[([ xX])\]\s/;
+md.core.ruler.after("inline", "task_lists", (state) => {
+  const tokens = state.tokens;
+  tokens.forEach((inline, i) => {
+    const item = tokens[i - 2];
+    const first = inline.children?.[0];
+    const match = taskPrefix.exec(inline.content);
+    if (
+      inline.type !== "inline" ||
+      tokens[i - 1]?.type !== "paragraph_open" ||
+      item?.type !== "list_item_open" ||
+      first?.type !== "text" ||
+      !match
+    )
+      return;
+    const checked = match[1] !== " ";
+    first.content = first.content.replace(taskPrefix, "");
+    item.attrSet("data-type", "taskItem");
+    item.attrSet("data-checked", String(checked));
+    const box = new state.Token("html_inline", "", 0);
+    box.content = `<input type="checkbox" disabled${checked ? " checked" : ""}>`;
+    inline.children?.unshift(box);
+    for (let j = i - 3; j >= 0; j--) {
+      const list = tokens[j];
+      if (list?.type === "bullet_list_open" && list.level === item.level - 1) {
+        list.attrSet("data-type", "taskList");
+        break;
+      }
+    }
+  });
+});
+
 export function renderMarkdown(text: string) {
   return md.render(text);
 }

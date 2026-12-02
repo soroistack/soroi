@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import type { Lookups, Overview } from "~/features/issues/use-board-data";
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
+import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
 import { CommentList } from "~/features/issues/components/CommentList";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
@@ -13,15 +14,12 @@ import { StatusPicker } from "~/features/issues/components/StatusPicker";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Avatar } from "~/ui/Avatar";
-import { Button } from "~/ui/Button";
 import { CopyButton } from "~/ui/CopyButton";
 import { backdropClasses } from "~/ui/dialog-classes";
 import { Icon } from "~/ui/Icon";
-import { Markdown } from "~/ui/Markdown";
 import { useNow } from "~/ui/now-context";
 import { popupClasses, popupItemClasses } from "~/ui/popup-classes";
 import { relativeTime } from "~/ui/relative-time";
-import { TextArea } from "~/ui/TextArea";
 
 const panelClasses =
   "fixed inset-y-0 right-0 z-50 flex w-full max-w-4xl flex-col border-l border-line-strong bg-surface text-fg shadow-lift outline-none transition-[translate,opacity] duration-300 ease-out data-ending-style:translate-x-6 data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:translate-x-6 data-starting-style:opacity-0";
@@ -179,7 +177,7 @@ function IssueBody({
             onSave={(title) => save({ title })}
           />
           <DescriptionEditor
-            key={`${issue.id}:${issue.description}`}
+            key={issue.id}
             description={issue.description}
             onSave={(description) => save({ description })}
           />
@@ -289,61 +287,38 @@ function DescriptionEditor({
   description: string;
   onSave: (description: string) => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(description);
-  if (editing) {
-    const commit = () => {
-      if (value !== description) onSave(value);
-      setEditing(false);
-    };
-    return (
-      <div className="flex flex-col gap-2">
-        <TextArea
-          autoFocus
-          value={value}
-          rows={10}
-          aria-label="Description"
-          placeholder="Add a description. Markdown works."
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) commit();
-            if (e.key === "Escape") {
-              e.stopPropagation();
-              setValue(description);
-              setEditing(false);
-            }
-          }}
-        />
-        <div className="flex justify-end gap-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setValue(description);
-              setEditing(false);
-            }}
-          >
-            Cancel
-          </Button>
-          <Button size="sm" variant="primary" onClick={commit}>
-            Save
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const saved = useRef(description);
+  const pending = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const flush = () => {
+    clearTimeout(timer.current);
+    const next = pending.current;
+    pending.current = null;
+    if (next === null || next === saved.current) return;
+    saved.current = next;
+    onSave(next);
+  };
+  const flushRef = useRef(flush);
+  // effect: the unmount cleanup below needs the newest flush, which holds the newest onSave.
+  useLayoutEffect(() => {
+    flushRef.current = flush;
+  });
+
+  // effect: closing the panel unmounts the editor, so a change still waiting to save goes out now.
+  useEffect(() => () => flushRef.current(), []);
+
   return (
-    <button
-      type="button"
-      onClick={() => setEditing(true)}
-      className="rounded-control hover:bg-raised/40 -mx-2 cursor-text px-2 py-1 text-left transition-colors"
-      aria-label="Edit description"
-    >
-      {description.trim() ? (
-        <Markdown text={description} />
-      ) : (
-        <span className="text-fg-subtle text-sm">Add a description…</span>
-      )}
-    </button>
+    <RichTextEditor
+      value={description}
+      label="Description"
+      placeholder="Add a description…"
+      className="-mx-2 px-2 py-1"
+      onChange={(markdown) => {
+        pending.current = markdown;
+        clearTimeout(timer.current);
+        timer.current = setTimeout(flush, 800);
+      }}
+      onBlur={flush}
+    />
   );
 }
