@@ -2,6 +2,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
 import { auth } from "~/features/accounts/server/auth";
+import { publishChange } from "~/features/live/server/live-bus";
 import { ensureWorkspaceSetup } from "~/features/workspaces/server/service";
 
 export const createTRPCContext = async () => {
@@ -43,8 +44,9 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
 });
 
 // Every board call runs in the session's active workspace. Rows of other workspaces answer NOT_FOUND.
+// A change that succeeds tells the workspace's open boards to reload.
 export const workspaceProcedure = protectedProcedure.use(
-  async ({ ctx, next }) => {
+  async ({ ctx, next, type }) => {
     const current = await auth.workspaces.current();
     if (!current) {
       throw new TRPCError({
@@ -53,7 +55,7 @@ export const workspaceProcedure = protectedProcedure.use(
       });
     }
     await ensureWorkspaceSetup(current.workspace.id, current.workspace.name);
-    return next({
+    const result = await next({
       ctx: {
         viewer: ctx.viewer,
         workspace: {
@@ -63,6 +65,8 @@ export const workspaceProcedure = protectedProcedure.use(
         },
       },
     });
+    if (type === "mutation" && result.ok) publishChange(current.workspace.id);
+    return result;
   },
 );
 

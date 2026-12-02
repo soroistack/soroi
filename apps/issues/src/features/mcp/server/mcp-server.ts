@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
 import { TRPCError } from "@trpc/server";
+import { publishChange } from "~/features/live/server/live-bus";
 import { tools } from "~/features/mcp/server/tools";
 import { ensureWorkspaceSetup } from "~/features/workspaces/server/service";
 import { pool } from "~/platform/db";
@@ -41,7 +42,11 @@ function createServer(ctx: ToolContext) {
       },
       async (input: unknown) => {
         try {
-          return toCallToolResult(await tool.run(ctx, tool.input.parse(input)));
+          const output = await tool.run(ctx, tool.input.parse(input));
+          if (tool.write && !output.isError) {
+            publishChange(ctx.actor.workspaceId);
+          }
+          return toCallToolResult(output);
         } catch (error) {
           // The service throws NOT_FOUND and BAD_REQUEST with texts written for people.
           if (

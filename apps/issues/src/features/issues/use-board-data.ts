@@ -12,8 +12,8 @@ export type State = Overview["states"][number];
 export type Label = Overview["labels"][number];
 export type Team = Overview["teams"][number];
 
-// Other members' edits show up within 15 seconds and when the tab gets focus again.
-const POLL_MS = 15_000;
+// Changes arrive live (useLiveBoard). The poll only catches what a broken live connection missed.
+const POLL_MS = 60_000;
 
 export function useBoardData() {
   const trpc = useTRPC();

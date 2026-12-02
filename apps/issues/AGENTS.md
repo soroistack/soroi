@@ -50,7 +50,7 @@ src/
 - Issue numbers come from `team.next_number`, taken and bumped in one UPDATE. Numbers are never reused.
 - Cards sort by `sort_order` (float). A drop takes the middle between its neighbours (`sortOrderBetween`).
 - Done and canceled issues leave the board 14 days after they close. Canceled issues never show as a column.
-- The board polls every 15 seconds and on focus. There is no live push.
+- Live updates: every successful tRPC mutation and MCP write calls `publishChange`, and `/api/live` (server-sent events) tells the workspace's open boards to reload. The bus is in-process (`live-bus.ts`); more than one server process needs Postgres LISTEN/NOTIFY first. A 60-second poll is the fallback.
 
 ## Dev
 

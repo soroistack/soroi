@@ -9,6 +9,7 @@ import { NewIssueDialog } from "~/features/issues/components/NewIssueDialog";
 import { matchesQuery } from "~/features/issues/issues";
 import { useBoardData } from "~/features/issues/use-board-data";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
+import { useLiveBoard } from "~/features/live/use-live-board";
 import { Button } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { inputClasses } from "~/ui/input-classes";
@@ -33,6 +34,7 @@ export function BoardPage({
   baseUrl: string;
 }) {
   const { overview, cards, lookup } = useBoardData();
+  useLiveBoard();
   const { move } = useIssueMutations();
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [newIssue, setNewIssue] = useState<NewIssueDefaults | null>(null);

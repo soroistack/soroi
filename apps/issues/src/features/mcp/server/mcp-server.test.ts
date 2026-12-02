@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
 import { afterAll, describe, expect, it } from "vitest";
+import { subscribeChanges } from "~/features/live/server/live-bus";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
 import { pool } from "~/platform/db";
 import { env } from "~/platform/env";
@@ -102,6 +103,8 @@ describe("MCP over the Soroi relay", () => {
       };
       return body.result;
     };
+    let changes = 0;
+    const unsubscribe = subscribeChanges(workspace, () => changes++);
 
     const created = await call("create_issue", {
       team: "roc",
@@ -120,6 +123,9 @@ describe("MCP over the Soroi relay", () => {
     });
     expect(listed.content[0]?.text).toContain('"id": "ROC-1"');
     expect(listed.content[0]?.text).toContain('"priority": "high"');
+    // Open boards reload after writes only.
+    expect(changes).toBe(1);
+    unsubscribe();
 
     expect(
       (await call("update_issue", { issue: "roc-1", status: "Done" })).isError,
