@@ -1,20 +1,20 @@
+import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { ChevronRight, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  formatPlanCost,
+  describePlanActor,
+  groupPendingPlans,
   PENDING_REFETCH_MS,
 } from "~/features/approvals/approvals";
-import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
-import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
+import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
+import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
 import { useTRPC } from "~/platform/trpc-client";
-import { Badge } from "~/ui/Badge";
+import { Checkbox } from "~/ui/Checkbox";
 import { EmptyState } from "~/ui/EmptyState";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem, staggerDelay } from "~/ui/motion-presets";
 import { PageHeader } from "~/ui/PageHeader";
-import { StatusDot } from "~/ui/StatusDot";
 
 export function ApprovalList() {
   const trpc = useTRPC();
@@ -26,6 +26,21 @@ export function ApprovalList() {
   const { data: agentNames } = useSuspenseQuery(
     trpc.mcp.agentNames.queryOptions(),
   );
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  // Plans that left the list (approved elsewhere, expired) drop out of the selection.
+  const selected = plans.filter((plan) => checked.has(plan.id));
+  const groups = groupPendingPlans(plans);
+
+  function toggle(ids: string[], on: boolean) {
+    setChecked((current) => {
+      const next = new Set(current);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -46,57 +61,68 @@ export function ApprovalList() {
             description="When an agent plans a paid or destructive change, it shows up here."
           />
         ) : (
-          <ul className="divide-line divide-y">
-            <AnimatePresence initial>
-              {plans.map((plan, index) => (
-                <motion.li
-                  key={plan.id}
-                  layout
-                  variants={listItem}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  transition={{ delay: staggerDelay(index) }}
-                >
-                  <Link
-                    to="/approvals/$planId"
-                    params={{ planId: plan.id }}
-                    className="group hover:bg-raised/50 flex items-center gap-4 px-4 py-4 transition-colors sm:px-5"
-                  >
-                    <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusDot
-                          status="pending_approval"
-                          showLabel={false}
-                        />
-                        <span className="text-fg truncate font-medium">
-                          {plan.summary}
-                        </span>
-                      </div>
-                      <div className="text-fg-muted flex flex-wrap items-center gap-2 text-sm">
-                        <PlanActorBadge
-                          actor={plan.actor}
-                          agentNames={agentNames}
-                        />
-                        {plan.destructive ? (
-                          <Badge tone="danger">Destructive</Badge>
-                        ) : null}
-                        {plan.paid ? <Badge tone="flare">Paid</Badge> : null}
-                        <ExpiryCountdown expiresAt={plan.expiresAt} />
-                      </div>
-                    </div>
-                    <span className="text-fg shrink-0 text-right font-mono text-sm tabular-nums">
-                      {formatPlanCost(plan.cost)}
-                    </span>
-                    <ChevronRight
-                      aria-hidden
-                      className="text-fg-subtle group-hover:text-fg size-4 shrink-0 transition-colors"
-                    />
-                  </Link>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
+          <>
+            {selected.length > 0 ? (
+              <ApprovalBatchBar
+                plans={selected}
+                onDone={() => setChecked(new Set())}
+              />
+            ) : null}
+            <ul className="divide-line divide-y">
+              <AnimatePresence initial>
+                {groups.map((group, index) => {
+                  const ids = group.plans.map((plan) => plan.id);
+                  const first = group.plans[0];
+                  return (
+                    <motion.li
+                      key={group.key}
+                      layout
+                      variants={listItem}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      transition={{ delay: staggerDelay(index) }}
+                    >
+                      {first && group.plans.length > 1 ? (
+                        <div className="bg-raised/30 flex items-center gap-3 px-4 py-2 sm:px-5">
+                          <Checkbox
+                            checked={ids.every((id) => checked.has(id))}
+                            indeterminate={
+                              ids.some((id) => checked.has(id)) &&
+                              !ids.every((id) => checked.has(id))
+                            }
+                            onCheckedChange={(on) => toggle(ids, on)}
+                            label={
+                              <span className="text-fg-muted text-sm">
+                                {group.plans.length} plans from{" "}
+                                {describePlanActor(first.actor, agentNames)}
+                                {" · "}
+                                <code className="font-mono text-xs">
+                                  {first.operation}
+                                </code>
+                              </span>
+                            }
+                          />
+                        </div>
+                      ) : null}
+                      <ul className="divide-line divide-y">
+                        {group.plans.map((plan) => (
+                          <li key={plan.id}>
+                            <ApprovalRow
+                              plan={plan}
+                              agentNames={agentNames}
+                              selected={checked.has(plan.id)}
+                              onSelectedChange={(on) => toggle([plan.id], on)}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </motion.li>
+                  );
+                })}
+              </AnimatePresence>
+            </ul>
+          </>
         )}
       </GlassPanel>
     </div>

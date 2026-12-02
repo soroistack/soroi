@@ -69,3 +69,41 @@ export function formatCountdown(msLeft: number) {
   const minutes = Math.floor(seconds / 60);
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+// Who asked, as a key: one MCP grant, one person or the assistant for one person.
+export function actorKey(actor: Actor) {
+  switch (actor.type) {
+    case "mcp":
+      return `mcp:${actor.tokenId}`;
+    case "assistant":
+    case "user":
+      return `${actor.type}:${actor.userId}`;
+    case "system":
+      return "system";
+  }
+}
+
+// Pending plans of the same operation from the same actor, e.g. an agent's 11 "Run images from
+// CI" plans. Groups keep the list's order: a group sits where its newest plan is.
+export function groupPendingPlans<
+  T extends { id: string; operation: string; actor: Actor },
+>(plans: readonly T[]) {
+  const groups = new Map<string, { key: string; plans: T[] }>();
+  for (const plan of plans) {
+    const key = `${actorKey(plan.actor)}|${plan.operation}`;
+    const group = groups.get(key);
+    if (group) group.plans.push(plan);
+    else groups.set(key, { key, plans: [plan] });
+  }
+  return [...groups.values()];
+}
+
+// What one confirmation approves: destructive plans are left out and approved one at a time.
+export function splitForBatchApprove<T extends { destructive: boolean }>(
+  plans: readonly T[],
+) {
+  return {
+    approvable: plans.filter((plan) => !plan.destructive),
+    destructive: plans.filter((plan) => plan.destructive),
+  };
+}
