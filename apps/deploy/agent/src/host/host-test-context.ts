@@ -3,7 +3,12 @@
 import type { DeploymentLogRequest } from "~/features/apps/host-protocol";
 
 import type { ProcessResult, RunOptions } from "../run-process";
-import type { HostContext, HostRuntime, MoveFileRequest } from "./host-context";
+import type {
+  HostContext,
+  HostRuntime,
+  MoveFileRequest,
+  SqliteFile,
+} from "./host-context";
 import { createLock } from "./host-state";
 
 export interface HostCall {
@@ -29,6 +34,10 @@ export function createHostTestContext(
     uploads?: (number | null)[];
     // Status codes of the move relay. Defaults to 200.
     moveStatus?: { send?: number | null; fetch?: number | null };
+    // SQLite files per scanned folder.
+    sqlite?: Record<string, SqliteFile[]>;
+    // realPath answers null for paths this returns false for. Every path exists by default.
+    exists?: (path: string) => boolean;
   } = {},
 ) {
   const calls: HostCall[] = [];
@@ -47,20 +56,52 @@ export function createHostTestContext(
   let time = Date.parse("2026-10-30T12:00:00Z");
   let tempDirs = 0;
 
+  const record = (call: HostCall, onLine?: (line: string) => void) => {
+    calls.push(call);
+    const response = options.respond?.(call, (line) => onLine?.(line));
+    return { code: 0, stdout: "", stderr: "", ...response };
+  };
+  // Every pipe, with the secret its consumer got on fd 3.
+  const pipes: {
+    producer: HostCall;
+    consumer: HostCall;
+    secretFd3?: string;
+  }[] = [];
+
   const ctx: HostContext = {
-    run: (command: string, args: string[], runOptions: RunOptions = {}) => {
-      const call = {
-        command,
-        args,
-        input: runOptions.input,
-        env: runOptions.env,
-        line: [command, ...args].join(" "),
-      };
-      calls.push(call);
-      const response = options.respond?.(call, (line) =>
-        runOptions.onLine?.(line),
-      );
-      return Promise.resolve({ code: 0, stdout: "", stderr: "", ...response });
+    run: (command: string, args: string[], runOptions: RunOptions = {}) =>
+      Promise.resolve(
+        record(
+          {
+            command,
+            args,
+            input: runOptions.input,
+            env: runOptions.env,
+            line: [command, ...args].join(" "),
+          },
+          runOptions.onLine,
+        ),
+      ),
+    // Each side is recorded as its own call, so `respond` scripts both.
+    runPipe: (producer, consumer) => {
+      const call = (step: { command: string; args: string[] }) => ({
+        command: step.command,
+        args: step.args,
+        input: undefined,
+        env: undefined,
+        line: [step.command, ...step.args].join(" "),
+      });
+      const first = call(producer);
+      const second = call(consumer);
+      pipes.push({
+        producer: first,
+        consumer: second,
+        secretFd3: consumer.secretFd3,
+      });
+      return Promise.resolve({
+        producer: record(first),
+        consumer: record(second),
+      });
     },
     files: {
       read: (path) => Promise.resolve(files.get(path) ?? null),
@@ -77,7 +118,8 @@ export function createHostTestContext(
         }
         return Promise.resolve();
       },
-      realPath: (path) => Promise.resolve(path),
+      realPath: (path) =>
+        Promise.resolve(options.exists && !options.exists(path) ? null : path),
       symlinks: () => Promise.resolve([]),
     },
     now: () => new Date(time),
@@ -129,6 +171,7 @@ export function createHostTestContext(
         });
       },
     },
+    findSqliteFiles: (dir) => Promise.resolve(options.sqlite?.[dir] ?? []),
   };
   const runtime: HostRuntime = { ctx, lock: createLock() };
   const lines = () => calls.map((call) => call.line);
@@ -145,6 +188,7 @@ export function createHostTestContext(
     healthUrls,
     uploaded,
     moved,
+    pipes,
     lines,
   };
 }

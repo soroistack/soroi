@@ -100,6 +100,8 @@ function secretsOf(command: AnyCommand): string[] {
     case "exportAppData":
     case "importAppData":
       return [command.passphrase, command.transferToken];
+    case "uploadAppData":
+      return [command.passphrase, ...command.copies.map((copy) => copy.url)];
     default:
       return [];
   }

@@ -576,6 +576,7 @@ export const HOST_COMMAND_TYPES = [
   "exportAppData",
   "importAppData",
   "removeAppData",
+  "uploadAppData",
 ] as const satisfies readonly HostCommand["type"][];
 
 // GitLab's OAuth redirect URI is BASE_URL plus this path.

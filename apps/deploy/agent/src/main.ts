@@ -12,6 +12,7 @@ import { createSystemContext, nodeFiles } from "./agent-context";
 import { runAgentLoop } from "./agent-loop";
 import { runCommand } from "./commands";
 import { createDokkrClient } from "./dokkr-client";
+import { unpauseApps } from "./host/app-data-copies";
 import { createAppLogShipper } from "./host/app-log-shipper";
 import { askpassAnswer } from "./host/git-source";
 import {
@@ -61,6 +62,11 @@ async function runHost(raw: unknown) {
   await hostCtx.files.remove(ENV_FILES_DIR);
   await hostCtx.files.remove(BUILDS_DIR);
   await ensureHostPatching(hostCtx);
+  await unpauseApps(hostCtx).catch((error: unknown) => {
+    hostCtx.log(
+      `Could not check for paused apps: ${error instanceof Error ? error.message : "error"}`,
+    );
+  });
   // Runs beside the poll loop for the life of the agent. It catches its own errors.
   void logs.run();
   await runAgentLoop({

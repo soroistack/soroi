@@ -42,7 +42,10 @@ function relayError(status: number | null, what: string) {
 }
 
 // Where Docker keeps the app's volume on this server. Null when the volume does not exist.
-async function volumeMountpoint(ctx: MoveCtx, slug: string) {
+export async function volumeMountpoint(
+  ctx: Pick<HostContext, "run">,
+  slug: string,
+) {
   const result = await ctx.run("docker", [
     "volume",
     "inspect",
