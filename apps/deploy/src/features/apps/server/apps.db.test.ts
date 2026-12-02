@@ -748,6 +748,44 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(newest).toMatchObject({ trigger: "rollback", rollbackOfNumber: 1 });
   });
 
+  it("restarts a live app on its own network only when no deploy is on its way", async () => {
+    const { db } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const created = await createWebApp(member, server.id, connection.id);
+    const appId = String(created.id);
+    const firstId = (created.deployment as { deploymentId: string })
+      .deploymentId;
+    const { queueEnvRestart } =
+      await import("~/features/apps/server/deployments");
+    const restart = () =>
+      queueEnvRestart(
+        db,
+        { appId, userId: null, onlyWhenIdle: true },
+        { box, now: new Date() },
+      );
+
+    // The first deploy still builds, so nothing is live and nothing restarts.
+    expect(await restart()).toBeNull();
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await push(pushBody(SECOND));
+    await report(agentToken, first.id, true, `dokkr/web:${firstId}`);
+    // The pushed commit is on its way and moves the app itself.
+    expect((await restart())?.deployment).toBeNull();
+    const [second] = await claim(agentToken);
+    if (!second) throw new Error("No command.");
+    await report(agentToken, second.id, false);
+
+    const queued = await restart();
+    expect(queued?.deployment).toMatchObject({ trigger: "restart" });
+    const [command] = await claim(agentToken);
+    expect(command?.command).toMatchObject({
+      type: "rollbackApp",
+      image: `dokkr/web:${firstId}`,
+      app: { sharedDatabase: false },
+    });
+  });
+
   it("asks a person when an agent changes what an app runs", async () => {
     const { db, operations } = t.get();
     const { member, server, connection } = await appServerMember();

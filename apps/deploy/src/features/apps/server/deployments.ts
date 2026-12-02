@@ -407,7 +407,12 @@ export async function queueDeployment(
 // password. No build. Null when nothing is live yet: the first deploy reads the env anyway.
 export async function queueEnvRestart(
   db: DbOrTx,
-  input: { appId: string; userId: string | null; planId?: string },
+  input: {
+    appId: string;
+    userId: string | null;
+    planId?: string;
+    onlyWhenIdle?: boolean;
+  },
   deps: { box: SecretBox; now: Date },
 ) {
   const [live] = await db
@@ -438,6 +443,7 @@ export async function queueEnvRestart(
       sourceImage: live.sourceImage,
       userId: input.userId,
       planId: input.planId,
+      onlyWhenIdle: input.onlyWhenIdle,
     },
     deps,
   );
