@@ -32,9 +32,15 @@ export function ApprovalRow({
         className="group flex min-w-0 flex-1 items-center gap-4 py-4 pr-4 sm:pr-5"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusDot status="pending_approval" showLabel={false} />
-            <span className="text-fg truncate font-medium">{plan.summary}</span>
+          <div className="flex items-start gap-2 sm:items-center">
+            <StatusDot
+              status="pending_approval"
+              showLabel={false}
+              className="mt-2 sm:mt-0"
+            />
+            <span className="text-fg min-w-0 font-medium break-words sm:truncate">
+              {plan.summary}
+            </span>
           </div>
           <div className="text-fg-muted flex flex-wrap items-center gap-2 text-sm">
             <PlanActorBadge actor={plan.actor} agentNames={agentNames} />
