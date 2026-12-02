@@ -45,7 +45,7 @@ export function SheetGridCell({
         ) : changedOnBranch ? (
           <span
             aria-label="Changed on this branch"
-            className="bg-plasma size-1.5 shrink-0 rounded-full"
+            className="bg-accent size-1.5 shrink-0 rounded-full"
           />
         ) : staleSince.length > 0 ? (
           <span

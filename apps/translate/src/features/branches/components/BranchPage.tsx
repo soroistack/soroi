@@ -249,7 +249,12 @@ export function BranchPage() {
         ) : (
           <ol className="divide-line rounded-panel border-line bg-surface flex flex-col divide-y border">
             {branch.changes.map((change) => (
-              <ChangeListItem key={change.id} slug={project} change={change} />
+              <ChangeListItem
+                key={change.id}
+                slug={project}
+                change={change}
+                hideSource
+              />
             ))}
           </ol>
         )}

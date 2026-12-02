@@ -24,9 +24,11 @@ function countsText(kinds: ChangeSummary["kinds"]) {
 export function ChangeListItem({
   slug,
   change,
+  hideSource,
 }: {
   slug: string;
   change: ChangeSummary;
+  hideSource?: boolean;
 }) {
   return (
     <li className="flex flex-col gap-1.5 px-5 py-4">
@@ -46,6 +48,7 @@ export function ChangeListItem({
         branch={change.branch}
         mergedBranch={change.mergedBranch}
         createdAt={change.createdAt}
+        hideSource={hideSource}
       />
       <p className="text-caption text-fg-muted">
         {countsText(change.kinds)}

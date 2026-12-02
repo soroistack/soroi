@@ -69,7 +69,7 @@ export function SaveFooter({
         <Button
           type="submit"
           size="sm"
-          variant={branch ? "branch" : "primary"}
+          variant="primary"
           loading={apply.isPending}
           title="⌘ Enter or Ctrl Enter"
         >

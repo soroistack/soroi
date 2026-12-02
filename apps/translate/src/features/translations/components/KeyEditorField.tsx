@@ -101,7 +101,7 @@ export function KeyEditorField({
             </button>
           ) : null}
           {branch && changedOnBranch && !changed ? (
-            <span className="text-2xs text-plasma">Changed on {branch}</span>
+            <span className="text-2xs text-accent">Changed on {branch}</span>
           ) : null}
         </span>
       </div>
@@ -119,10 +119,8 @@ export function KeyEditorField({
         aria-describedby={`${fieldId}-key`}
         className={cn(
           "bg-raised/40 border-line-strong text-fg placeholder:text-fg-subtle rounded-control focus-visible:shadow-focus block field-sizing-content min-h-11 w-full resize-none border px-3 py-2.5 text-sm transition-[border-color,box-shadow] focus-visible:outline-none",
-          branch
-            ? "focus-visible:border-plasma/70"
-            : "focus-visible:border-accent/70",
-          changed && (branch ? "border-plasma/60" : "border-accent/60"),
+          "focus-visible:border-accent/70",
+          changed && "border-accent/60",
         )}
       />
       <span id={`${fieldId}-key`} className="sr-only">

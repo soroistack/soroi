@@ -70,6 +70,7 @@ export function ChangeTreeRow({
           mergedBranch={change.mergedBranch}
           createdAt={change.createdAt}
           branchColor={laneColor(row.lane)}
+          hideSource
           mergedColor={
             mergedLane === undefined ? undefined : laneColor(mergedLane)
           }

@@ -20,6 +20,8 @@ interface ChangeBylineProps {
   // The tree colors branch labels like their lanes. Elsewhere they keep the branch tone.
   branchColor?: string;
   mergedColor?: string;
+  // Branch views leave out where the change came from (web, CLI, editor).
+  hideSource?: boolean;
 }
 
 function tinted(color: string | undefined) {
@@ -44,6 +46,7 @@ export function ChangeByline({
   createdAt,
   branchColor,
   mergedColor,
+  hideSource,
 }: ChangeBylineProps) {
   return (
     <p className="text-caption text-fg-subtle flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -55,12 +58,14 @@ export function ChangeByline({
         #{number}
       </Link>
       <span>{authorName ?? "Deleted user"}</span>
-      <Badge
-        tone={source === "web" ? "neutral" : "accent"}
-        title={tokenName ? `Token: ${tokenName}` : undefined}
-      >
-        {SOURCE_LABELS[source]}
-      </Badge>
+      {hideSource ? null : (
+        <Badge
+          tone={source === "web" ? "neutral" : "accent"}
+          title={tokenName ? `Token: ${tokenName}` : undefined}
+        >
+          {SOURCE_LABELS[source]}
+        </Badge>
+      )}
       {branch ? (
         <Link
           to="/p/$project/branches/$branch"

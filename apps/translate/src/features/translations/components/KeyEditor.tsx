@@ -124,12 +124,11 @@ export function KeyEditor({
             <p className="text-caption text-fg-muted">{description}</p>
           ) : null}
           {branch ? (
-            <p className="text-caption border-plasma/30 bg-plasma/6 text-fg-muted flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3 py-2">
-              {isNew ? <Badge tone="branch">New on this branch</Badge> : null}
+            <p className="text-caption border-line bg-raised/50 text-fg-muted flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3 py-2">
+              {isNew ? <Badge tone="accent">New on this branch</Badge> : null}
               <span>
-                Edits go to{" "}
-                <span className="text-plasma font-mono">{branch}</span>. Main
-                keeps its texts until the branch is merged.
+                Edits go to <span className="text-fg font-mono">{branch}</span>.
+                Main keeps its texts until the branch is merged.
               </span>
             </p>
           ) : null}

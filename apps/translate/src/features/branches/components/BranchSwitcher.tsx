@@ -48,12 +48,7 @@ export function BranchSwitcher({
 
   return (
     <div className="relative shrink-0">
-      <GitBranch
-        className={cn(
-          "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2",
-          branch ? "text-plasma" : "text-fg-subtle",
-        )}
-      />
+      <GitBranch className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
       <select
         aria-label="Branch"
         value={branch ?? MAIN_BRANCH}
@@ -63,7 +58,6 @@ export function BranchSwitcher({
         className={cn(
           inputClasses,
           "h-9 w-auto max-w-44 cursor-pointer appearance-none pr-9 pl-9 font-mono disabled:cursor-not-allowed sm:max-w-60",
-          branch && "border-plasma/50 text-plasma",
         )}
       >
         <option value={MAIN_BRANCH}>main</option>
