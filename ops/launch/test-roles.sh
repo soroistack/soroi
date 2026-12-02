@@ -9,7 +9,7 @@ work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
 gitdb=soroi_launch_git
-roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_analytics soroi_errors soroi_git soroi_owner_test"
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -112,7 +112,7 @@ check "account made the auth tables" 1 "$(psql -d $db -qAtc "select count(*) fro
 psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
 # A second run with only the new passwords, like on the live database.
 psql -d "$db" -q -v translate_password=t -v design_password=d -v secrets_password=s -v analytics_password=a \
-  -v errors_password=e -v git_password=g -f ops/launch/roles.sql
+  -v errors_password=e -v git_password=g -v deploy_password=y -f ops/launch/roles.sql
 
 (cd "$work/run/notes" && POSTGRES_URL=postgres://soroi_notes@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/issues" && DATABASE_URL=postgres://soroi_issues@localhost:5432/$db node .output/release.cjs)
@@ -177,6 +177,9 @@ allowed() { # name role sql
 }
 allowed "notes switching the workspace" soroi_notes "update auth.sessions set workspace_id = null where id = '$hash'"
 allowed "issues signing out" soroi_issues "delete from auth.sessions where id = '$hash'"
+# Deploy is not built here. Its role only reads people and renews sessions (docs/plans/deploy-central-login.md).
+allowed "deploy reading people and roles" soroi_deploy "select u.email, m.role from auth.users u join auth.members m on m.user_id = u.id"
+allowed "deploy renewing a session" soroi_deploy "update auth.sessions set expires_at = expires_at, last_seen_at = now() where id = '$hash'"
 
 denied() { # name role sql
   if psql "postgres://$2@localhost:5432/$db" -qAtc "$3" >/dev/null 2>&1; then echo "FAIL $1 is allowed"; failed=1; else echo "ok   $1 is refused"; fi
@@ -198,6 +201,9 @@ denied "secrets changing a role" soroi_secrets "update auth.members set role = '
 denied "secrets reading invites" soroi_secrets "select * from auth.invites"
 denied "errors making a schema" soroi_errors "create schema x"
 denied "git reading password hashes" soroi_git "select password_hash from auth.users"
+denied "deploy reading password hashes" soroi_deploy "select password_hash from auth.users"
+denied "deploy making a workspace" soroi_deploy "insert into auth.workspaces (name) values ('x')"
+denied "deploy reading api tokens" soroi_deploy "select * from auth.api_tokens"
 denied "analytics reading notes" soroi_analytics "select * from notes.page"
 denied "notes opening another database" soroi_notes "create database x"
 if grep -iE "permission denied|error:" "$work"/*.run.log | grep -v "^$" | head -5; then failed=1; fi

@@ -10,8 +10,9 @@ begin;
 create temp table tenant (role text primary key);
 insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets');
 -- These apps have their own database and only read who is signed in.
+-- Deploy runs outside Docker on the same server and reads this database through 127.0.0.1:15432.
 create temp table reader (role text primary key);
-insert into reader values ('soroi_analytics'), ('soroi_errors'), ('soroi_git');
+insert into reader values ('soroi_analytics'), ('soroi_errors'), ('soroi_git'), ('soroi_deploy');
 
 select format('create role %I login', role) from (table tenant union table reader) r
 where not exists (select from pg_roles where rolname = role) \gexec
@@ -41,6 +42,9 @@ alter role soroi_errors password :'errors_password';
 \endif
 \if :{?git_password}
 alter role soroi_git password :'git_password';
+\endif
+\if :{?deploy_password}
+alter role soroi_deploy password :'deploy_password';
 \endif
 
 -- Each tenant creates and owns its own schema. Migration journals share the "drizzle" schema.
