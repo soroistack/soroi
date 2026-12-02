@@ -15,7 +15,7 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
   const headers = getRequestHeaders();
   const viewer = await viewerFromHeaders(headers);
   const workspaces = viewer ? await workspacesFromHeaders(headers) : [];
-  return { viewer, workspaces, baseUrl: env.GLANCE_URL };
+  return { viewer, workspaces, baseUrl: env.BASE_URL };
 });
 
 export const requireViewer = createServerFn({ method: "GET" })

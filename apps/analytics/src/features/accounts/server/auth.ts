@@ -14,7 +14,7 @@ const identityPool = new pgLib.Pool({
 });
 
 export const auth = createAuth({
-  url: env.GLANCE_URL,
+  url: env.BASE_URL,
   secret: env.AUTH_SECRET,
   db: pg(identityPool),
   framework: tanstackStart(),

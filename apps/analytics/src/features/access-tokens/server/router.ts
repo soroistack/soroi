@@ -14,7 +14,7 @@ import {
 export const accessTokensRouter = createTRPCRouter({
   list: protectedProcedure.query(async ({ ctx }) => ({
     tokens: await listTokens(ctx.viewer.id, ctx.ownerId),
-    mcpUrl: `${env.GLANCE_URL}/mcp`,
+    mcpUrl: `${env.BASE_URL}/mcp`,
   })),
 
   create: protectedProcedure

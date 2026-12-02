@@ -49,7 +49,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 
 - translate, design, secrets: `BASE_URL`, `POSTGRES_URL` with their role. Secrets also needs `VAULT_KEY` (`openssl rand -base64 32`). It opens every secret, so it goes into the password manager first.
-- analytics: `GLANCE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
+- analytics: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
 - errors: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Persistent folder `/data`.
 - git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.
 

@@ -125,7 +125,7 @@ start issues 4117 soroi_issues DATABASE_URL
 start translate 4155 soroi_translate POSTGRES_URL
 start design 4195 soroi_design POSTGRES_URL
 start secrets 4186 soroi_secrets POSTGRES_URL VAULT_KEY="$(openssl rand -base64 32)"
-start analytics 4114 soroi_analytics IDENTITY_DATABASE_URL GLANCE_URL=https://analytics.soroi.dev \
+start analytics 4114 soroi_analytics IDENTITY_DATABASE_URL BASE_URL=https://analytics.soroi.dev \
   DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own
 start errors 4160 soroi_errors IDENTITY_DATABASE_URL DATABASE_PATH="$work/run/errors/data/errors.db"
 # Dokkr sets PG* for Git's own database. The auth client must still use SOROI_AUTH_DATABASE_URL.

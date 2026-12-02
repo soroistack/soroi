@@ -23,7 +23,7 @@ export const sitesRouter = createTRPCRouter({
   get: protectedProcedure.input(siteId).query(async ({ ctx, input }) => {
     const row = await getOwnedSite(ctx.ownerId, input.siteId);
     if (!row) throw notFound("No such app");
-    return { ...row, baseUrl: env.GLANCE_URL };
+    return { ...row, baseUrl: env.BASE_URL };
   }),
 
   create: protectedProcedure
