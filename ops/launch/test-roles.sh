@@ -9,7 +9,7 @@ work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
 gitdb=soroi_launch_git
-roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test"
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -33,11 +33,11 @@ done
 echo "Building in $work"
 tar -C "$src" --exclude=.git --exclude=.claude --exclude=node_modules --exclude=.output --exclude=dist \
   --exclude=target --exclude='.env*' --exclude=.data --exclude=.pgdata --exclude=.nitro --exclude=.tanstack \
-  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,analytics,errors,git} | tar -C "$work" -xf -
+  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,analytics,errors,git} | tar -C "$work" -xf -
 export CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev
 (cd "$work/packages/auth" && bun install --frozen-lockfile >/dev/null && bun run --filter @soroi/auth build >/dev/null)
 for p in suite ui; do (cd "$work/packages/$p" && pnpm install --frozen-lockfile --prefer-offline >/dev/null); done
-for app in account notes issues site translate design secrets analytics errors; do
+for app in account notes issues site translate design secrets posts analytics errors; do
   (
     cd "$work/apps/$app"
     pnpm install --frozen-lockfile --prefer-offline >/dev/null
@@ -112,11 +112,11 @@ check "account made the auth tables" 1 "$(psql -d $db -qAtc "select count(*) fro
 psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
 # A second run with only the new passwords, like on the live database.
 psql -d "$db" -q -v translate_password=t -v design_password=d -v secrets_password=s -v analytics_password=a \
-  -v errors_password=e -v git_password=g -v deploy_password=y -f ops/launch/roles.sql
+  -v errors_password=e -v git_password=g -v deploy_password=y -v posts_password=p -f ops/launch/roles.sql
 
 (cd "$work/run/notes" && POSTGRES_URL=postgres://soroi_notes@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/issues" && DATABASE_URL=postgres://soroi_issues@localhost:5432/$db node .output/release.cjs)
-for app in translate design secrets; do
+for app in translate design secrets posts; do
   (cd "$work/run/$app" && POSTGRES_URL=postgres://soroi_$app@localhost:5432/$db node .output/release.cjs)
 done
 (cd "$work/run/analytics" && DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own node .output/release.mjs)
@@ -125,6 +125,7 @@ start issues 4117 soroi_issues DATABASE_URL
 start translate 4155 soroi_translate POSTGRES_URL
 start design 4195 soroi_design POSTGRES_URL
 start secrets 4186 soroi_secrets POSTGRES_URL VAULT_KEY="$(openssl rand -base64 32)"
+start posts 4130 soroi_posts POSTGRES_URL
 start analytics 4114 soroi_analytics IDENTITY_DATABASE_URL GLANCE_URL=https://analytics.soroi.dev \
   DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own
 start errors 4160 soroi_errors IDENTITY_DATABASE_URL DATABASE_PATH="$work/run/errors/data/errors.db"
@@ -154,7 +155,7 @@ SQL
 for name in __Secure-soroi soroi __Secure-soroi_session soroi_session; do jar="${jar:-}$name=$token; "; done
 check "account home signed in" 200 "$(code http://127.0.0.1:4175/ "$jar")"
 check "account people page" 200 "$(code http://127.0.0.1:4175/people "$jar")"
-for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 analytics:4114 errors:4160 git:4105; do
+for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed out shows its landing page" 200 "$(curl -s -o "$work/$name.landing.html" -w '%{http_code}' "http://127.0.0.1:${app##*:}/")"
   check "$name landing is canonical" yes "$(grep -q "rel=\"canonical\" href=\"https://$name.soroi.dev/\"" "$work/$name.landing.html" && echo yes || echo no)"
@@ -164,7 +165,7 @@ check "notes signed in" 200 "$(curl -sL -o "$work/notes.html" -w '%{http_code}' 
 check "issues signed in" 200 "$(curl -sL -o "$work/issues.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4117/)"
 check "notes shows the workspace" yes "$(grep -q Acme "$work/notes.html" && echo yes || echo no)"
 check "issues shows the workspace" yes "$(grep -q Acme "$work/issues.html" && echo yes || echo no)"
-for app in translate:4155 design:4195 secrets:4186 analytics:4114 errors:4160 git:4105; do
+for app in translate:4155 design:4195 secrets:4186 posts:4130 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed in" 200 "$(curl -sL -o "$work/$name.html" -w '%{http_code}' -H "cookie: $jar" "http://127.0.0.1:${app##*:}/")"
   check "$name shows the workspace" yes "$(grep -q Acme "$work/$name.html" && echo yes || echo no)"
@@ -197,6 +198,8 @@ denied "issues dropping notes" soroi_issues "drop schema notes cascade"
 denied "issues reading the notes journal" soroi_issues "select * from drizzle.__notes_migrations"
 denied "notes changing a user" soroi_notes "update auth.users set name = 'x'"
 denied "design reading secrets" soroi_design "select * from secrets.secret"
+denied "posts reading secrets" soroi_posts "select * from secrets.secret"
+denied "design reading posts" soroi_design "select * from posts.post"
 denied "secrets changing a role" soroi_secrets "update auth.members set role = 'owner'"
 denied "secrets reading invites" soroi_secrets "select * from auth.invites"
 denied "errors making a schema" soroi_errors "create schema x"

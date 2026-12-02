@@ -29,6 +29,7 @@ jobs:
           - { image: issues, dockerfile: apps/issues/Dockerfile, context: . }
           - { image: translate, dockerfile: apps/translate/Dockerfile, context: . }
           - { image: design, dockerfile: apps/design/Dockerfile, context: . }
+          - { image: posts, dockerfile: apps/posts/Dockerfile, context: . }
           - { image: secrets, dockerfile: apps/secrets/Dockerfile, context: . }
           - { image: analytics, dockerfile: apps/analytics/Dockerfile, context: . }
           - { image: errors, dockerfile: apps/errors/Dockerfile, context: . }

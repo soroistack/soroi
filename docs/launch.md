@@ -30,6 +30,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `translate` | `apps/translate/Dockerfile` | `/api/health` | `node .output/release.cjs` | translate.soroi.dev | Account's, role `soroi_translate` |
 | `design` | `apps/design/Dockerfile` | `/api/health` | `node .output/release.cjs` | design.soroi.dev | Account's, role `soroi_design` |
 | `secrets` | `apps/secrets/Dockerfile` | `/api/health` | `node .output/release.cjs` | secrets.soroi.dev | Account's, role `soroi_secrets` |
+| `posts` (added 2026-12-02) | `apps/posts/Dockerfile` | `/api/health` | `node .output/release.cjs` | posts.soroi.dev | Account's, role `soroi_posts` |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
 | `errors` | `apps/errors/Dockerfile` | `/api/health` | none | errors.soroi.dev | SQLite in `/data`, plus role `soroi_errors` |
 | `git` | `apps/git/suite.Dockerfile` | `/health` | none | git.soroi.dev | its own, repos in `/data`, plus role `soroi_git` |
@@ -48,7 +49,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 
 Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 
-- translate, design, secrets: `BASE_URL`, `POSTGRES_URL` with their role. Secrets also needs `VAULT_KEY` (`openssl rand -base64 32`). It opens every secret, so it goes into the password manager first.
+- translate, design, secrets, posts: `BASE_URL`, `POSTGRES_URL` with their role. Secrets also needs `VAULT_KEY` (`openssl rand -base64 32`). It opens every secret, so it goes into the password manager first.
 - analytics: `GLANCE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
 - errors: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Persistent folder `/data`.
 - git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.

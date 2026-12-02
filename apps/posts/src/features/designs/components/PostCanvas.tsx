@@ -51,6 +51,8 @@ export function PostCanvas({
     height: exact ? `${height}px` : undefined,
     aspectRatio: `${width} / ${height}`,
     background: resolveColor(spec.background, language) ?? "#ffffff",
+    // Unhinted glyph widths scale with the size, so small previews wrap lines like the export.
+    textRendering: "geometricPrecision",
   };
   return (
     <div ref={ref} style={root}>

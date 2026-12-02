@@ -114,6 +114,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The project overview in Soroi Design",
     },
   },
+  posts: {
+    title: "Social posts and ads, in every size",
+    lead: "Design posts on an open canvas in your brand's style. Your AI agent makes designs and copies through MCP, and every size exports in one zip.",
+    description:
+      "Soroi Posts makes social posts and ads on an open canvas, with brand design languages, MCP for AI agents and export in every size.",
+    mainAlt: "The Soroi Posts editor with a post and a snap guide",
+    features: [
+      ["Open canvas", "Text, boxes and circles anywhere. No fixed templates."],
+      ["Snapping", "Elements snap to edges, centres and equal gaps. Click a gap to set it."],
+      ["Every size", "Instagram, Facebook and Google Ads sizes from one design. Adjust any size by hand."],
+      ["Design languages", "Your brand's colours, fonts, corners, voice and kinds of post in one place."],
+      ["MCP", "Your AI agent makes designs and copies. The app holds no AI keys."],
+      ["Undo", "Undo outlives the page, and it takes back your agent's changes too."],
+    ],
+    detail: {
+      title: "Every size in one zip",
+      text: "The picked design and copy in 10 sizes, as PNG files or one zip, with a tracked link for each channel.",
+      alt: "The sizes and export page in Soroi Posts",
+    },
+  },
   errors: {
     title: "Your app's errors, in one inbox",
     lead: "Errors come in from your apps, turn into issues, and stay until you resolve them.",
