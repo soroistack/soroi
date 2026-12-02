@@ -375,7 +375,7 @@ Then restart the app from its page (the menu next to Deploy).
 ## 8. Connect an AI agent (MCP)
 
 Agents connect to Soroi MCP, one server for all Soroi apps, at `https://account.soroi.dev/mcp`:
-`claude mcp add --transport http soroi https://account.soroi.dev/mcp`. Soroi Account is the OAuth server.
+`claude mcp add --transport http --scope user soroi https://account.soroi.dev/mcp`. Soroi Account is the OAuth server.
 Its AI agents page (`https://account.soroi.dev/agents`, linked from Deploy's Settings) shows the setup and
 sets what agents may do per workspace and app: off, read or write. Deploy has no OAuth server, consent page
 or Agents page of its own. Account forwards each tool call to Deploy's `/mcp` with a short relay token signed

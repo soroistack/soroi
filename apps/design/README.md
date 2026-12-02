@@ -27,7 +27,7 @@ pnpm dev                      # http://localhost:3090
 Agents connect to the Soroi MCP in Account, not to Design. For Claude Code:
 
 ```sh
-claude mcp add --transport http soroi https://account.soroi.dev/mcp
+claude mcp add --transport http --scope user soroi https://account.soroi.dev/mcp
 ```
 
 The person sets the access per workspace and app on Account's AI agents page (`/agents`). Account forwards each call to Design's `/mcp` with a short relay token. Design accepts nothing else there.

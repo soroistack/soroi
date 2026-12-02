@@ -18,7 +18,7 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 
 ## AI
 
-Soroi Posts calls no model and has no AI buttons. Agents connect to the Soroi MCP in Account, not to Posts: `claude mcp add --transport http soroi https://account.soroi.dev/mcp`. The person sets the access per workspace and app on Account's AI agents page (`/agents`); read access hides the write tools. Then ask your agent; each post page shows prompts to copy. The agent creates posts, adds and changes designs and copies, and keeps brands in design languages. Open pages show its work within a few seconds.
+Soroi Posts calls no model and has no AI buttons. Agents connect to the Soroi MCP in Account, not to Posts: `claude mcp add --transport http --scope user soroi https://account.soroi.dev/mcp`. The person sets the access per workspace and app on Account's AI agents page (`/agents`); read access hides the write tools. Then ask your agent; each post page shows prompts to copy. The agent creates posts, adds and changes designs and copies, and keeps brands in design languages. Open pages show its work within a few seconds.
 
 ## What it does
 
