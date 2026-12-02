@@ -43,7 +43,7 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
   return (
     <Card
       title="Restore tests"
-      description="Each week Dokkr restores your backups on a separate server and checks the data. You do not need to do anything."
+      description="Each week Soroi Deploy restores your backups on a separate server and checks the data. You do not need to do anything."
     >
       <p className="text-fg flex items-center gap-2 text-sm font-medium">
         {latest ? <StatusIcon status={latest.status} /> : null}

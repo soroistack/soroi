@@ -104,8 +104,9 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
           </div>
           {domain.purchased ? (
             <p className="text-fg-muted text-[0.8125rem]">
-              Dokkr registered {domain.name} in your name and pointed it at
-              these nameservers. It can take a few hours to resolve everywhere.
+              Soroi Deploy registered {domain.name} in your name and pointed it
+              at these nameservers. It can take a few hours to resolve
+              everywhere.
               {domain.emailVerification
                 ? " Check your email to verify the domain within 15 days."
                 : ""}
@@ -169,8 +170,8 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               Next: deploy your app
             </h3>
             <p className="text-fg-muted text-[0.8125rem]">
-              Push from GitHub or GitLab and Dokkr builds and runs it on this
-              server.
+              Push from GitHub or GitLab and Soroi Deploy builds and runs it on
+              this server.
             </p>
           </div>
           <Link

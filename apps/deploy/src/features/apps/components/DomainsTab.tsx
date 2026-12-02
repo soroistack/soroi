@@ -75,7 +75,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                         <StatusDot status={view.dot} label={view.label} />
                         <span className="text-fg-subtle">
                           {entry.dnsMode === "dokkr"
-                            ? "DNS hosted by Dokkr"
+                            ? "DNS hosted by Soroi Deploy"
                             : "DNS at your provider"}
                         </span>
                       </span>
@@ -90,7 +90,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                       title={`Remove ${entry.domain}?`}
                       description={
                         entry.dnsMode === "dokkr"
-                          ? "The app stops answering on it. Dokkr deletes the records it made for it."
+                          ? "The app stops answering on it. Soroi Deploy deletes the records it made for it."
                           : "The app stops answering on it. Remove the record at your DNS host too."
                       }
                       confirmLabel="Remove domain"
@@ -140,8 +140,8 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
             />
           </Field>
           <p className="text-fg-subtle text-[0.8125rem]">
-            Your DNS stays where it is. After you add the domain, Dokkr shows
-            the A record to set at your DNS host and checks it.
+            Your DNS stays where it is. After you add the domain, Soroi Deploy
+            shows the A record to set at your DNS host and checks it.
           </p>
           <Button type="submit" variant="primary" loading={add.planning}>
             Add domain

@@ -68,7 +68,7 @@ export function LaunchProgress({
           {done
             ? "Everything below runs now. The server finishes booting in a minute."
             : failed
-              ? "Dokkr stopped at the failed step and kept what the earlier steps made. Nothing was undone."
+              ? "Soroi Deploy stopped at the failed step and kept what the earlier steps made. Nothing was undone."
               : `Step ${Math.min(finished.length + 1, progress.steps.length)} of ${progress.steps.length}. You can leave this page: setup goes on.`}
         </p>
       </div>

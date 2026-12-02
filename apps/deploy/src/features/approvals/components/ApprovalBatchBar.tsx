@@ -135,7 +135,7 @@ export function ApprovalBatchBar({
             </Button>
           }
           title={`Approve ${plural(approvable.length, "change")}?`}
-          description="Dokkr approves all of them, then runs them one after another."
+          description="Soroi Deploy approves all of them, then runs them one after another."
           confirmLabel={`Approve and run ${approvable.length}`}
           size="lg"
           onConfirm={approveAndRun}

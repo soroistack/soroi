@@ -10,7 +10,7 @@ export function ConnectAgentPanel() {
     <Card
       brackets
       title="Connect an agent"
-      description="Add Dokkr as a remote MCP server. The agent opens Dokkr in your browser, where you choose its access and a monthly auto-approve cap."
+      description="Add Soroi Deploy as a remote MCP server. The agent opens Soroi Deploy in your browser, where you choose its access and a monthly auto-approve cap."
     >
       <SetupSnippet
         title="Claude Code"

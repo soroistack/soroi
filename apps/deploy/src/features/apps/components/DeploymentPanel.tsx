@@ -58,7 +58,7 @@ export function DeploymentPanel({
       {data?.error ? <Alert>{data.error}</Alert> : null}
       {data?.logTruncated ? (
         <p className="text-fg-subtle text-xs">
-          This log was too long. Dokkr kept the start of it.
+          This log was too long. Soroi Deploy kept the start of it.
         </p>
       ) : null}
       <DeployLogViewer key={deploymentId} deploymentId={deploymentId} />

@@ -47,8 +47,8 @@ export function GitConnections() {
           <h2 className="text-fg text-base font-semibold">Connect your code</h2>
           <p className="text-fg-muted text-sm">
             {noneConfigured
-              ? "GitHub and GitLab are not set up on this Dokkr yet. You can still deploy images from your own CI."
-              : "Dokkr deploys every push to your branch. Connect GitHub or GitLab once and pick repos when you add apps. Nothing changes in your repo."}
+              ? "GitHub and GitLab are not set up on this Soroi Deploy yet. You can still deploy images from your own CI."
+              : "Soroi Deploy deploys every push to your branch. Connect GitHub or GitLab once and pick repos when you add apps. Nothing changes in your repo."}
           </p>
         </div>
         <GitConnectButtons variant="primary" />
@@ -83,7 +83,7 @@ export function GitConnections() {
               </button>
             }
             title={`Disconnect ${NAMES[connection.provider]} ${connection.accountLogin}?`}
-            description="Dokkr stops seeing these repos. Apps that deploy from them must be deleted first."
+            description="Soroi Deploy stops seeing these repos. Apps that deploy from them must be deleted first."
             confirmLabel="Disconnect"
             tone="danger"
             onConfirm={() =>

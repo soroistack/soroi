@@ -46,7 +46,9 @@ export function StackHealthLine({ stack }: { stack: StackOverview }) {
       };
     }),
     apps: [
-      ...(dokkr?.serverId ? [{ name: "Dokkr", state: "live" as const }] : []),
+      ...(dokkr?.serverId
+        ? [{ name: "Soroi Deploy", state: "live" as const }]
+        : []),
       ...stack.apps.map((app) => ({
         name: app.name,
         state: appCardState(app),

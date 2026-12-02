@@ -4,7 +4,11 @@ import { cn } from "~/ui/class-names";
 
 type LineRow = Extract<ViewRow, { kind: "line" }>;
 
-const STREAM_LABELS = { stdout: "out", stderr: "err", dokkr: "dokkr" } as const;
+const STREAM_LABELS = {
+  stdout: "out",
+  stderr: "err",
+  dokkr: "deploy",
+} as const;
 
 const LEVEL_BARS = {
   error: "border-danger",

@@ -43,7 +43,7 @@ export function HomeHero() {
             className="font-display text-fg text-[1.625rem] leading-[1.1] font-medium tracking-tight sm:text-[2.25rem]"
           >
             <NumberTicker value={count} className="font-display text-ion" />{" "}
-            {noun} in Dokkr
+            {noun} in Soroi Deploy
           </h1>
           {showApps ? (
             <StackHealthLine stack={stack} />

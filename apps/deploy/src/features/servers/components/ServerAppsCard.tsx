@@ -60,7 +60,7 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
         data.appServer && data.totals.samples > 0
           ? `Last 24 h: CPU ${Math.round(data.totals.cpuAvgPercent)}% and memory ${Math.round(data.totals.memoryAvgPercent)}% on average.`
           : data.appServer
-            ? "Docker, HTTPS and the Dokkr agent run here. Many small apps can share it."
+            ? "Docker, HTTPS and the Soroi Deploy agent run here. Many small apps can share it."
             : undefined
       }
       actions={data.appServer ? newApp : undefined}

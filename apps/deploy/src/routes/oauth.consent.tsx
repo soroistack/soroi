@@ -51,7 +51,7 @@ function RouteComponent() {
   return (
     <AuthPanel
       title={`Connect ${request.clientName}`}
-      description="Choose what this agent may do in Dokkr."
+      description="Choose what this agent may do in Soroi Deploy."
     >
       <ConsentForm
         consentCode={consentCode}

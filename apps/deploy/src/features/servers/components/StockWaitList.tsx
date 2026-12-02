@@ -64,7 +64,7 @@ export function StockWaitList() {
           Waiting for stock
         </span>
       }
-      description={`Dokkr checks every ${STOCK_CHECK_MINUTES} minutes and runs each one as soon as its location has stock.`}
+      description={`Soroi Deploy checks every ${STOCK_CHECK_MINUTES} minutes and runs each one as soon as its location has stock.`}
     >
       <ul className="flex flex-col">
         {waits.map((wait) => {

@@ -4,7 +4,7 @@ import { GlassPanel } from "~/ui/GlassPanel";
 const NEEDS = [
   {
     title: "Build",
-    text: "A Dockerfile, or a package.json with build and start scripts. Dokkr also detects PHP, Python, Go and static sites.",
+    text: "A Dockerfile, or a package.json with build and start scripts. Soroi Deploy also detects PHP, Python, Go and static sites.",
   },
   {
     title: "Port",

@@ -4,7 +4,7 @@ import { SectionIntro } from "~/features/landing/components/SectionIntro";
 const STEPS = [
   {
     title: "Connect GitHub",
-    text: "Install the Dokkr GitHub App on a repository. Your code stays as it is.",
+    text: "Install the GitHub App on a repository. Your code stays as it is.",
     sample: "github.com/you/combobulator",
   },
   {
@@ -14,7 +14,7 @@ const STEPS = [
   },
   {
     title: "Live with HTTPS",
-    text: "Dokkr builds on your server and moves traffic to the new version. Earlier versions stay for rollback.",
+    text: "Soroi Deploy builds on your server and moves traffic to the new version. Earlier versions stay for rollback.",
     sample: "https://combobulator.app",
   },
 ] as const;
@@ -28,8 +28,8 @@ export function HowItWorks() {
     >
       <SectionIntro id="how-heading" title="How it works">
         <p>
-          Dokkr uses your Dockerfile. Without one, it detects Node, PHP, Python,
-          Go and static sites and builds them for you.
+          Soroi Deploy uses your Dockerfile. Without one, it detects Node, PHP,
+          Python, Go and static sites and builds them for you.
         </p>
       </SectionIntro>
       <div className="relative">

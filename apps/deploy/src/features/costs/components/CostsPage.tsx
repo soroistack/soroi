@@ -34,8 +34,8 @@ export function CostsPage() {
       />
       {prices === null ? (
         <Alert tone="info">
-          Prices are unavailable right now, so Dokkr cannot add up your costs.
-          Try again in a few minutes.
+          Prices are unavailable right now, so Soroi Deploy cannot add up your
+          costs. Try again in a few minutes.
         </Alert>
       ) : null}
       {prices && !priced && buckets === 0 ? (
@@ -78,8 +78,8 @@ export function CostsPage() {
           </GlassPanel>
           {dokkrServer ? (
             <Card
-              title="Dokkr itself"
-              description="The server Dokkr runs on. Only you see it."
+              title="Soroi Deploy itself"
+              description="The server Soroi Deploy runs on. Only you see it."
             >
               <div className="flex items-start justify-between gap-4">
                 <span className="text-fg-subtle font-mono text-xs">

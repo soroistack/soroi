@@ -71,7 +71,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
     },
   });
   const hint =
-    "Dokkr sets these at each deploy. Your own variables with the same names win.";
+    "Soroi Deploy sets these at each deploy. Your own variables with the same names win.";
 
   if (view.attachment) {
     const { attachment } = view;
@@ -125,7 +125,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
     return (
       <Card
         title="Bucket"
-        description="App storage is not set up on this Dokkr yet. The operator sets APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY."
+        description="App storage is not set up on this Soroi Deploy yet. The operator sets APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY."
       />
     );
   }

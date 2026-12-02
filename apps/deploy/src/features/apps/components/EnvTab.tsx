@@ -96,7 +96,7 @@ export function EnvTab({ app }: { app: AppDetailData }) {
                       </Button>
                     }
                     title={`Remove ${entry.key}?`}
-                    description="The app keeps the old value until its next deploy. Dokkr cannot show or restore the value."
+                    description="The app keeps the old value until its next deploy. Soroi Deploy cannot show or restore the value."
                     confirmLabel="Remove variable"
                     tone="danger"
                     onConfirm={async () => {

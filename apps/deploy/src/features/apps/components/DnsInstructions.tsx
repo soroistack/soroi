@@ -41,8 +41,9 @@ export function DnsInstructions({
           visitors elsewhere.
         </li>
         <li>
-          Save. Dokkr checks the domain every 5 minutes and turns on HTTPS when
-          it points here. It usually takes a few minutes, at most a day.
+          Save. Soroi Deploy checks the domain every 5 minutes and turns on
+          HTTPS when it points here. It usually takes a few minutes, at most a
+          day.
         </li>
       </ol>
     </div>

@@ -10,27 +10,27 @@ const QUESTIONS = [
   {
     question: "What can I deploy?",
     answer:
-      "Anything with a Dockerfile. Without one, Dokkr detects Node, PHP, Python, Go and static sites and builds them. Web apps, APIs, bots and background workers all fit.",
+      "Anything with a Dockerfile. Without one, Soroi Deploy detects Node, PHP, Python, Go and static sites and builds them. Web apps, APIs, bots and background workers all fit.",
   },
   {
     question: "Can I SSH in?",
     answer:
-      "Yes. Every server is a normal Ubuntu server with your SSH key on it, and the default firewall allows SSH. Dokkr never sets a root password.",
+      "Yes. Every server is a normal Ubuntu server with your SSH key on it, and the default firewall allows SSH. Soroi Deploy never sets a root password.",
   },
   {
-    question: "What if I stop using Dokkr?",
+    question: "What if I stop using Soroi Deploy?",
     answer:
       "Nothing is locked in. Your code stays in your Git repository, apps run as standard Docker containers, and your databases are plain Postgres that you can copy out with pg_dump at any time.",
   },
   {
     question: "What about my domains?",
     answer:
-      "They stay at your registrar. Point an A record at your server and add the domain to an app. Dokkr gets the HTTPS certificate and renews it.",
+      "They stay at your registrar. Point an A record at your server and add the domain to an app. Soroi Deploy gets the HTTPS certificate and renews it.",
   },
   {
     question: "How do backups work?",
     answer:
-      "Every night Dokkr dumps each app database, encrypts it and uploads it to an Object Storage bucket with Object Lock. For 30 days nobody can delete or change a copy, not even with your own keys. You can also turn on daily backups of the whole server.",
+      "Every night Soroi Deploy dumps each app database, encrypts it and uploads it to an Object Storage bucket with Object Lock. For 30 days nobody can delete or change a copy, not even with your own keys. You can also turn on daily backups of the whole server.",
   },
 ] as const;
 

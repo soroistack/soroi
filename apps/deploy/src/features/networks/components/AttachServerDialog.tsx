@@ -104,7 +104,7 @@ export function AttachServerDialog({
           {(field) => (
             <Field
               label="Private IP"
-              hint="Optional. Leave empty and Dokkr picks a free IP."
+              hint="Optional. Leave empty and Soroi Deploy picks a free IP."
               error={field.state.meta.errors.map((issue) => issue?.message)}
             >
               <Input

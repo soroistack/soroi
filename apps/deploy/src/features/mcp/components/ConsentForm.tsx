@@ -73,7 +73,9 @@ export function ConsentForm({
       window.location.assign(redirectUri);
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Dokkr could not connect it.",
+        cause instanceof Error
+          ? cause.message
+          : "Soroi Deploy could not connect it.",
       );
     }
   }
@@ -85,7 +87,9 @@ export function ConsentForm({
       window.location.assign(redirectUri);
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Dokkr could not deny it.",
+        cause instanceof Error
+          ? cause.message
+          : "Soroi Deploy could not deny it.",
       );
     }
   }
@@ -101,8 +105,8 @@ export function ConsentForm({
     >
       <p className="text-fg-muted text-sm">
         <span className="text-plasma font-medium">{clientName}</span> wants to
-        use Dokkr for you through MCP. Every change it plans lands in the audit
-        log. It can never approve plans.
+        use Soroi Deploy for you through MCP. Every change it plans lands in the
+        audit log. It can never approve plans.
       </p>
       <p className="text-fg-muted text-sm">
         You return to <ConsentRedirect redirect={redirect} />.{" "}

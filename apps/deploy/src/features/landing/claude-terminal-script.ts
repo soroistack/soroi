@@ -20,7 +20,7 @@ export function terminalLines(baseUrl: string): TerminalLine[] {
     },
     {
       kind: "say",
-      text: "I'll plan it with Dokkr: a small server, a Postgres database, the domain and deploys from GitHub.",
+      text: "I'll plan it with Soroi Deploy: a small server, a Postgres database, the domain and deploys from GitHub.",
     },
     {
       kind: "tool",
@@ -33,7 +33,7 @@ export function terminalLines(baseUrl: string): TerminalLine[] {
     },
     {
       kind: "say",
-      text: "The plan waits for you in Dokkr. I'll run it once you approve.",
+      text: "The plan waits for you in Soroi Deploy. I'll run it once you approve.",
     },
     {
       kind: "tool",

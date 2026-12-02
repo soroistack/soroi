@@ -38,7 +38,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
           <EmptyState
             icon={Database}
             title="No database yet"
-            description={`Give ${data.appName} its own Postgres database on ${server}. Free, backed up, and reachable only from apps on this server. Dokkr sets DATABASE_URL for you.`}
+            description={`Give ${data.appName} its own Postgres database on ${server}. Free, backed up, and reachable only from apps on this server. Soroi Deploy sets DATABASE_URL for you.`}
             action={
               <DatabasePlanButton
                 request={{ operation: "app.add_database", input: { appId } }}

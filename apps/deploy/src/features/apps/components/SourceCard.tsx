@@ -79,8 +79,8 @@ export function SourceCard({ app }: { app: AppDetailData }) {
       title="Source"
       description={
         imageApp
-          ? "Your CI builds the image and sends it to Dokkr's deploy hook. Nothing builds on the server."
-          : `Dokkr builds ${app.git?.repo ?? "the repository"} on the server for every deploy.`
+          ? "Your CI builds the image and sends it to Soroi Deploy's deploy hook. Nothing builds on the server."
+          : `Soroi Deploy builds ${app.git?.repo ?? "the repository"} on the server for every deploy.`
       }
     >
       {token ? (
@@ -171,7 +171,7 @@ export function SourceCard({ app }: { app: AppDetailData }) {
               </Button>
             }
             title="Run images from CI?"
-            description="For apps too heavy to build on this server. Pushes stop deploying; your CI builds the image and sends it to Dokkr. Nothing restarts now. Dokkr keeps the repository link, so switching back is one step."
+            description="For apps too heavy to build on this server. Pushes stop deploying; your CI builds the image and sends it to Soroi Deploy. Nothing restarts now. Soroi Deploy keeps the repository link, so switching back is one step."
             confirmLabel="Run images from CI"
             onConfirm={() =>
               change

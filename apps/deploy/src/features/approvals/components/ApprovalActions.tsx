@@ -99,7 +99,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             ? "Approve a destructive change?"
             : "Approve this change?"
         }
-        description="Dokkr runs the plan right after you approve it."
+        description="Soroi Deploy runs the plan right after you approve it."
         tone={plan.destructive ? "danger" : "primary"}
         confirmLabel="Approve and run"
         onConfirm={approveAndRun}

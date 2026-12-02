@@ -80,7 +80,7 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
             value={value.repo || null}
             placeholder={
               (repos.data ?? []).length === 0
-                ? "No repos shared with Dokkr"
+                ? "No repos shared with Soroi Deploy"
                 : "Search repos"
             }
             emptyText="No repo matches."

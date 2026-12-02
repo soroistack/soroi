@@ -30,9 +30,9 @@ export function AiPromptButton({ prompt }: { prompt: string }) {
         {copied ? "Copied" : "Copy prompt for AI"}
       </Button>
       <p className="text-fg-subtle text-xs leading-relaxed">
-        Paste it into Claude Code or another agent connected to Dokkr's MCP
-        server. It finds the affected servers and apps through Dokkr, patches
-        the app code, and gives you the server commands.
+        Paste it into Claude Code or another agent connected to Soroi Deploy's
+        MCP server. It finds the affected servers and apps through Soroi Deploy,
+        patches the app code, and gives you the server commands.
       </p>
     </div>
   );

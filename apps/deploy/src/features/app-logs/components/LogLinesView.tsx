@@ -149,7 +149,7 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
               <p className="text-fg-subtle px-3 pb-1 font-sans text-xs">
                 {filtered
                   ? "No older lines match."
-                  : `Start of the stored log. Dokkr keeps ${RETENTION_DAYS} days.`}
+                  : `Start of the stored log. Soroi Deploy keeps ${RETENTION_DAYS} days.`}
               </p>
             ) : null}
 

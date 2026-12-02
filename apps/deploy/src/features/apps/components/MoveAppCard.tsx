@@ -44,7 +44,7 @@ export function MoveAppCard({ app }: { app: AppDetailData }) {
       description={
         retry
           ? `The move to ${move?.targetServer ?? "the new server"} stopped: ${move?.error ?? "unknown error"}`
-          : "Dokkr copies the database and the persistent folder, starts the same version on the new server and moves the domains. Apps with data are down for a few minutes."
+          : "Soroi Deploy copies the database and the persistent folder, starts the same version on the new server and moves the domains. Apps with data are down for a few minutes."
       }
     >
       {retry ? (

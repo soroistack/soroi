@@ -34,7 +34,7 @@ export function DokkrAppRow({
       className={cn("flex flex-col gap-1.5", className)}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-fg text-sm font-medium">Dokkr</span>
+        <span className="text-fg text-sm font-medium">Soroi Deploy</span>
         <StatusDot status="running" label="Running" className="shrink-0" />
       </div>
       <p className="text-fg-subtle font-mono text-xs">
@@ -47,15 +47,15 @@ export function DokkrAppRow({
         <DatabaseBackup aria-hidden className="mt-px size-3.5 shrink-0" />
         <span>
           {!backup ? (
-            "No backup of Dokkr's database yet."
+            "No backup of Soroi Deploy's database yet."
           ) : backup.lastStatus === "failed" ? (
             <span className="text-danger">
-              Last backup of Dokkr's database failed: {backup.lastError}
+              Last backup of Soroi Deploy's database failed: {backup.lastError}
             </span>
           ) : backup.uploadedAt && backup.lockedUntil ? (
             `Database backed up ${timeAgo(backup.uploadedAt, now)}, locked until ${formatDay(backup.lockedUntil)}.`
           ) : (
-            "Backing up Dokkr's database now."
+            "Backing up Soroi Deploy's database now."
           )}
         </span>
       </p>

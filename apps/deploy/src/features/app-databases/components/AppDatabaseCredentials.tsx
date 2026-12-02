@@ -48,8 +48,8 @@ export function AppDatabaseCredentials({ state }: { state: AppDatabaseState }) {
                   className="text-flare mt-0.5 size-4 shrink-0"
                   aria-hidden
                 />
-                Copy it now. Dokkr shows it this once. The app already has it in
-                DATABASE_URL. Lost it? Rotate the password.
+                Copy it now. Soroi Deploy shows it this once. The app already
+                has it in DATABASE_URL. Lost it? Rotate the password.
               </p>
               <Button
                 variant="primary"
@@ -65,7 +65,7 @@ export function AppDatabaseCredentials({ state }: { state: AppDatabaseState }) {
               <KeyRound className="text-plasma size-4" aria-hidden />
               <p className="text-fg min-w-0 flex-1 text-sm">
                 The password for <span className="font-mono">{role}</span> is
-                ready, for your own tools. Dokkr shows it once.
+                ready, for your own tools. Soroi Deploy shows it once.
               </p>
               <Button
                 variant="secondary"

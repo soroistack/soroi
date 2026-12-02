@@ -41,7 +41,7 @@ export function AgentConnections() {
   return (
     <Card
       title="Connected agents"
-      description="Agents you allowed to use Dokkr for you. Disconnect one to stop it at once."
+      description="Agents you allowed to use Soroi Deploy for you. Disconnect one to stop it at once."
     >
       {grants.length === 0 ? (
         <EmptyState

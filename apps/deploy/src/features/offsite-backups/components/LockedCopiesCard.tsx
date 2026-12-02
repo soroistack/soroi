@@ -19,12 +19,12 @@ export function LockedCopiesCard({ instanceId }: { instanceId: string }) {
   return (
     <Card
       title="Locked copies"
-      description={`Every night after ${String(NIGHTLY_HOUR_UTC).padStart(2, "0")}:00 UTC, Dokkr copies each database, encrypted, to the locked backup bucket. Each copy is kept ${OFFSITE_RETENTION_DAYS} days, and nobody can delete it sooner, not even you.`}
+      description={`Every night after ${String(NIGHTLY_HOUR_UTC).padStart(2, "0")}:00 UTC, Soroi Deploy copies each database, encrypted, to the locked backup bucket. Each copy is kept ${OFFSITE_RETENTION_DAYS} days, and nobody can delete it sooner, not even you.`}
     >
       {!data.configured ? (
         <Alert>
           The locked backup bucket is not set up, so no copies are made. Set the
-          OFFSITE_* values in Dokkr's .env.
+          OFFSITE_* values in Soroi Deploy's .env.
         </Alert>
       ) : data.copies.length === 0 ? (
         <p className="text-fg-muted text-sm">

@@ -60,7 +60,7 @@ export function ResizeServerDialog({
       onSuccess: async () => {
         setOpen(false);
         toast.success(
-          `Resize of "${server.name}" queued. Dokkr runs it when there is stock.`,
+          `Resize of "${server.name}" queued. Soroi Deploy runs it when there is stock.`,
         );
         await queryClient.invalidateQueries({
           queryKey: trpc.servers.stockWaits.queryKey(),
@@ -146,17 +146,17 @@ export function ResizeServerDialog({
             ) : null}
             {outOfStock ? (
               <Alert tone="info">
-                {chosen.name.toUpperCase()} is out of stock here. Dokkr checks
-                every {STOCK_CHECK_MINUTES} minutes. When stock appears, Dokkr
-                shuts the server down, resizes it and starts it again, so expect
-                about 1–2 minutes of downtime at that moment. If the server is
-                off then, it stays off. You can cancel on the Servers page until
-                it starts.
+                {chosen.name.toUpperCase()} is out of stock here. Soroi Deploy
+                checks every {STOCK_CHECK_MINUTES} minutes. When stock appears,
+                Soroi Deploy shuts the server down, resizes it and starts it
+                again, so expect about 1–2 minutes of downtime at that moment.
+                If the server is off then, it stays off. You can cancel on the
+                Servers page until it starts.
               </Alert>
             ) : !off ? (
               <p className="text-fg-muted text-sm">
-                Shut the server down first. Dokkr asks the operating system to
-                stop, so nothing is lost.
+                Shut the server down first. Soroi Deploy asks the operating
+                system to stop, so nothing is lost.
               </p>
             ) : null}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

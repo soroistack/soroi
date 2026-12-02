@@ -58,7 +58,7 @@ export function AddSshKeyDialog({
           </Button>
         }
         title="Add SSH key"
-        description="Paste the public key from your .pub file. Dokkr puts it on servers you launch."
+        description="Paste the public key from your .pub file. Soroi Deploy puts it on servers you launch."
       >
         <form
           noValidate

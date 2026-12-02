@@ -51,7 +51,7 @@ export function SetupProgress({
             label={
               restoring
                 ? "Copying data from the backups"
-                : "Installing Postgres and the Dokkr agent"
+                : "Installing Postgres and the Soroi Deploy agent"
             }
           />
         ) : null}

@@ -10,8 +10,8 @@ export function BucketsNotAvailable() {
       <GlassPanel>
         <EmptyState
           icon={Archive}
-          title="Not available on this Dokkr"
-          description="Buckets are only for the owner of this Dokkr."
+          title="Not available on this Soroi Deploy"
+          description="Buckets are only for the owner of this Soroi Deploy."
         />
       </GlassPanel>
     </div>

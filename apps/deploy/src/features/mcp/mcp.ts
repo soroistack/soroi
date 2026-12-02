@@ -28,16 +28,20 @@ export function agentSetupSnippets(baseUrl: string) {
   const url = `${baseUrl}${MCP_PATH}`;
   return {
     url,
-    claudeCode: `claude mcp add --scope user --transport http dokkr ${url}`,
+    claudeCode: `claude mcp add --scope user --transport http soroi-deploy ${url}`,
     claudeDesktop: JSON.stringify(
       {
         mcpServers: {
-          dokkr: { command: "npx", args: ["-y", "mcp-remote", url] },
+          "soroi-deploy": { command: "npx", args: ["-y", "mcp-remote", url] },
         },
       },
       null,
       2,
     ),
-    cursor: JSON.stringify({ mcpServers: { dokkr: { url } } }, null, 2),
+    cursor: JSON.stringify(
+      { mcpServers: { "soroi-deploy": { url } } },
+      null,
+      2,
+    ),
   };
 }

@@ -59,7 +59,7 @@ export function buildDemoPlan(request: LaunchRequest, locationCode: string) {
     });
   } else if (request.database === "mysql") {
     notes.push(
-      "You asked for MySQL. Dokkr manages Postgres today, so this plan leaves the database out.",
+      "You asked for MySQL. Soroi Deploy manages Postgres today, so this plan leaves the database out.",
     );
   }
 
@@ -68,7 +68,7 @@ export function buildDemoPlan(request: LaunchRequest, locationCode: string) {
       id: "domain",
       title: `Domain ${request.domain}`,
       detail:
-        "Dokkr buys it if it is free, or uses the one you own. It hosts the DNS and points it and www at the server. HTTPS certificate included.",
+        "Soroi Deploy buys it if it is free, or uses the one you own. It hosts the DNS and points it and www at the server. HTTPS certificate included.",
       monthlyCents: 0,
     });
   } else {

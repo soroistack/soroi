@@ -146,7 +146,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
           <div className="flex flex-wrap gap-1.5">
             {dokkr ? (
               <StackAppChip
-                name="Dokkr"
+                name="Soroi Deploy"
                 state="live"
                 memoryBytes={dokkr.memoryBytes}
                 link={{

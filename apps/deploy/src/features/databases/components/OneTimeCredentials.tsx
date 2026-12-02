@@ -60,8 +60,9 @@ export function OneTimeCredentials({
                   aria-hidden
                 />
                 <span>
-                  Copy it now. Dokkr shows it this once and keeps no copy. Lost
-                  it? <RotatePasswordButton database={database} asLink />
+                  Copy it now. Soroi Deploy shows it this once and keeps no
+                  copy. Lost it?{" "}
+                  <RotatePasswordButton database={database} asLink />
                 </span>
               </p>
               <Button
@@ -79,7 +80,7 @@ export function OneTimeCredentials({
               <p className="text-fg min-w-0 flex-1 text-sm">
                 The password for{" "}
                 <span className="font-mono">{pending.role}</span> is ready.
-                Dokkr shows it once. Keep it in your password manager.
+                Soroi Deploy shows it once. Keep it in your password manager.
               </p>
               <Button
                 variant="secondary"

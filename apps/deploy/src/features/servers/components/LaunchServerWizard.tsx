@@ -218,7 +218,7 @@ export function LaunchServerWizard() {
     trpc.servers.queueForStock.mutationOptions({
       onSuccess: async () => {
         toast.success(
-          `Queued "${serverName}". Dokkr launches it when ${city} has stock.`,
+          `Queued "${serverName}". Soroi Deploy launches it when ${city} has stock.`,
         );
         await queryClient.invalidateQueries({
           queryKey: trpc.servers.stockWaits.queryKey(),
@@ -296,7 +296,7 @@ export function LaunchServerWizard() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Launch server"
-        description="Pick where it runs and how big it is. Dokkr installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and the monthly price before anything starts."
+        description="Pick where it runs and how big it is. Soroi Deploy installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and the monthly price before anything starts."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
@@ -472,7 +472,7 @@ export function LaunchServerWizard() {
             launching={flow.planning}
             queueHint={
               queued
-                ? `Out of stock in ${city}. Dokkr launches it as soon as there is stock, checking every ${STOCK_CHECK_MINUTES} minutes. Billing starts only then.`
+                ? `Out of stock in ${city}. Soroi Deploy launches it as soon as there is stock, checking every ${STOCK_CHECK_MINUTES} minutes. Billing starts only then.`
                 : null
             }
             onLaunch={launch}
@@ -485,7 +485,7 @@ export function LaunchServerWizard() {
         onOpenChange={setConfirmingQueue}
         size="md"
         title={`Queue "${serverName}"?`}
-        description={`${type?.name.toUpperCase() ?? "This type"} is out of stock in ${city}. Dokkr checks every ${STOCK_CHECK_MINUTES} minutes and launches the server as soon as there is stock. Billing starts only then.`}
+        description={`${type?.name.toUpperCase() ?? "This type"} is out of stock in ${city}. Soroi Deploy checks every ${STOCK_CHECK_MINUTES} minutes and launches the server as soon as there is stock. Billing starts only then.`}
         confirmLabel="Queue launch"
         onConfirm={confirmQueue}
       >

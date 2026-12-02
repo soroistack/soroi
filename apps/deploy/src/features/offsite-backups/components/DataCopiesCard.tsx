@@ -30,12 +30,12 @@ export function DataCopiesCard({ appId }: { appId: string }) {
   return (
     <Card
       title="Locked copies of the persistent folder"
-      description={`Every night after ${String(NIGHTLY_HOUR_UTC).padStart(2, "0")}:00 UTC, Dokkr packs this folder, encrypts it and copies it to the locked backup bucket. SQLite files are copied during a pause of a few seconds. Each copy is kept ${OFFSITE_RETENTION_DAYS} days, and nobody can delete it sooner. Folders over ${formatBytes(data.maxBytes)} are skipped.`}
+      description={`Every night after ${String(NIGHTLY_HOUR_UTC).padStart(2, "0")}:00 UTC, Soroi Deploy packs this folder, encrypts it and copies it to the locked backup bucket. SQLite files are copied during a pause of a few seconds. Each copy is kept ${OFFSITE_RETENTION_DAYS} days, and nobody can delete it sooner. Folders over ${formatBytes(data.maxBytes)} are skipped.`}
     >
       {!data.configured ? (
         <Alert>
           The locked backup bucket is not set up, so no copies are made. Set the
-          OFFSITE_* values in Dokkr's .env.
+          OFFSITE_* values in Soroi Deploy's .env.
         </Alert>
       ) : !latest ? (
         <p className="text-fg-muted text-sm">
@@ -107,7 +107,7 @@ export function DataCopiesCard({ appId }: { appId: string }) {
             <code className="font-mono text-xs">
               pnpm data-copy:fetch &lt;key&gt; &lt;new folder&gt;
             </code>{" "}
-            on the Dokkr server. It never touches the live folder.
+            on the Soroi Deploy server. It never touches the live folder.
           </p>
         </div>
       )}

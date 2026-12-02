@@ -83,7 +83,7 @@ export function usePlannedChange<
       setPlanned(response.plan);
       return false;
     } catch (error) {
-      toast.error(messageOf(error, "Dokkr could not plan this change."));
+      toast.error(messageOf(error, "Soroi Deploy could not plan this change."));
       return false;
     }
   }

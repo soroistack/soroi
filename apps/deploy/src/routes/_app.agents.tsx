@@ -18,7 +18,7 @@ function RouteComponent() {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:px-8">
       <PageHeader
         title="Agents"
-        description="Let AI agents run Dokkr for you over MCP. Paid and destructive changes wait for your approval."
+        description="Let AI agents run Soroi Deploy for you over MCP. Paid and destructive changes wait for your approval."
       />
       <AgentConnections />
       <ConnectAgentPanel />

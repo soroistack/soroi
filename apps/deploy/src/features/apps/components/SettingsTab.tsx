@@ -91,7 +91,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         {imageApp ? (
           <Card
             title="Images from CI"
-            description="Your CI sends each new image to Dokkr's deploy hook."
+            description="Your CI sends each new image to Soroi Deploy's deploy hook."
           >
             <Switch
               checked={state.deployOnPush}
@@ -232,7 +232,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label="Port"
-              hint="Inside the app's own container, so it cannot clash with other apps. Dokkr sets PORT to it and sends traffic there."
+              hint="Inside the app's own container, so it cannot clash with other apps. Soroi Deploy sets PORT to it and sends traffic there."
               error={shown.port}
             >
               <Autocomplete

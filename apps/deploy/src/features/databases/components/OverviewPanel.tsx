@@ -54,8 +54,8 @@ export function OverviewPanel({
     return (
       <GlassPanel className="p-4 sm:p-5">
         <p className="text-fg-muted text-sm">
-          Metrics appear when the Dokkr agent on the server checks in, a few
-          minutes after setup.
+          Metrics appear when the Soroi Deploy agent on the server checks in, a
+          few minutes after setup.
         </p>
       </GlassPanel>
     );

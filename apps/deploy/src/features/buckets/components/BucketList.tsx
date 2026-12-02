@@ -110,7 +110,7 @@ export function BucketList() {
       </p>
       {enabled ? null : (
         <Alert tone="info">
-          App storage is not set up on this Dokkr yet. The operator sets
+          App storage is not set up on this Soroi Deploy yet. The operator sets
           APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY, keys from a
           separate Object Storage project.
         </Alert>
@@ -121,7 +121,7 @@ export function BucketList() {
           <EmptyState
             icon={Archive}
             title="No buckets yet"
-            description="Create a bucket, then attach it to an app in the app's settings. Dokkr sets the S3 variables at deploy."
+            description="Create a bucket, then attach it to an app in the app's settings. Soroi Deploy sets the S3 variables at deploy."
             action={enabled ? <CreateBucketDialog /> : undefined}
           />
         </GlassPanel>

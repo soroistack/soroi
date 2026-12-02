@@ -65,7 +65,7 @@ function RouteComponent() {
         description={
           source
             ? "Deploy the same repo on a new server. Delete the old app once the new one is live."
-            : "Pick a repo and a server. Dokkr builds it, gives it HTTPS and deploys every push."
+            : "Pick a repo and a server. Soroi Deploy builds it, gives it HTTPS and deploys every push."
         }
       />
       <NewApp

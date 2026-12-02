@@ -105,7 +105,7 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
             ) : null}
             <p className="text-fg-subtle text-[0.8125rem]">
               {password === null
-                ? "Dokkr keeps no copy of the password. Copy puts YOUR_PASSWORD in its place."
+                ? "Soroi Deploy keeps no copy of the password. Copy puts YOUR_PASSWORD in its place."
                 : "The password shows only until you leave this page."}
             </p>
           </div>

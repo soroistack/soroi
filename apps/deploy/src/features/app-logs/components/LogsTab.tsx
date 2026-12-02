@@ -22,7 +22,7 @@ const STREAMS: { value: StreamChoice; label: string }[] = [
   { value: "all", label: "All output" },
   { value: "stdout", label: "Standard output" },
   { value: "stderr", label: "Error output" },
-  { value: "dokkr", label: "Dokkr events" },
+  { value: "dokkr", label: "Soroi Deploy events" },
 ];
 
 interface LogsTabProps {

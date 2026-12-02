@@ -184,7 +184,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
       ? state.git.repo
         ? `Build ${state.git.repo} (${state.git.branch || "branch"}) from its Dockerfile, or detect the language`
         : "Build your repo from its Dockerfile, or detect the language"
-      : "Run the images your CI pushes to Dokkr's deploy hook",
+      : "Run the images your CI pushes to Soroi Deploy's deploy hook",
     newServer
       ? "Launch a small app server with Docker, HTTPS and daily backups"
       : `Run it on ${chosenServer?.name ?? "your server"}, next to its other apps`,
@@ -235,7 +235,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
           ) : (
             <Field
               label="First image (optional)"
-              hint="Your CI sends later images to Dokkr's deploy hook. The app's CI tab has the snippet."
+              hint="Your CI sends later images to Soroi Deploy's deploy hook. The app's CI tab has the snippet."
               error={shown.image}
             >
               <Input
@@ -268,7 +268,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
 
         <Field
           label="Port"
-          hint="The port your app listens on inside its own container. Apps never share a container, so they cannot clash: 3000 is fine for all of them. Dokkr sets PORT to it."
+          hint="The port your app listens on inside its own container. Apps never share a container, so they cannot clash: 3000 is fine for all of them. Soroi Deploy sets PORT to it."
           error={shown.port}
         >
           <Autocomplete
@@ -285,8 +285,8 @@ export function NewApp({ initial }: { initial: NewAppState }) {
           label="Domain (optional)"
           hint={
             newServer
-              ? "A domain you own, e.g. example.com. Dokkr hosts its DNS and serves the app on it and www."
-              : "e.g. shop.example.com. Dokkr points it at the server when it hosts the zone, or shows the records to set."
+              ? "A domain you own, e.g. example.com. Soroi Deploy hosts its DNS and serves the app on it and www."
+              : "e.g. shop.example.com. Soroi Deploy points it at the server when it hosts the zone, or shows the records to set."
           }
           error={shown.domain}
         >
@@ -312,7 +312,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
                 Needs Postgres
               </span>
               <span className="text-fg-muted text-[0.8125rem]">
-                Dokkr sets DATABASE_URL before the first deploy.
+                Soroi Deploy sets DATABASE_URL before the first deploy.
               </span>
             </div>
           </div>

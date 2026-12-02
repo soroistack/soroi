@@ -123,7 +123,7 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
             live?.lastFailedArchiveAt &&
             (!live.lastArchivedAt ||
               live.lastFailedArchiveAt > live.lastArchivedAt)
-              ? "Archiving failed. Dokkr retries."
+              ? "Archiving failed. Soroi Deploy retries."
               : undefined
           }
         />

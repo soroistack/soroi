@@ -30,7 +30,7 @@ export function ClearLogsButton({
         </Button>
       }
       title={`Delete the logs of ${appName}?`}
-      description="Dokkr deletes every stored line of this app. The app keeps running, and new lines show up as before."
+      description="Soroi Deploy deletes every stored line of this app. The app keeps running, and new lines show up as before."
       confirmLabel="Delete logs"
       tone="danger"
       onConfirm={async () => {

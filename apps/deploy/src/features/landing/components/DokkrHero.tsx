@@ -24,8 +24,8 @@ export function DokkrHero() {
         Your apps on your own server.
       </h1>
       <p className="text-fg-muted max-w-[52ch] text-lg sm:text-xl">
-        Push to GitHub. Dokkr builds it, ships it with zero downtime and serves
-        it over HTTPS, on your own server. Many small apps share one box.
+        Push to GitHub. Soroi Deploy builds it, ships it with zero downtime and
+        serves it over HTTPS, on your own server. Many small apps share one box.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Link
