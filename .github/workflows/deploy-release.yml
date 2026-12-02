@@ -1,0 +1,124 @@
+# Manual: builds the Soroi Deploy release tar on GitHub, so the 4 GB server never runs a vite build.
+# With upload=true it only copies the tar to the server. The switch (docs/plans/deploy-central-login.md) stays manual.
+name: deploy-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Copy the tar to the server (nothing runs there)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      artifact: ${{ steps.pack.outputs.artifact }}
+    defaults:
+      run:
+        working-directory: apps/deploy
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/deploy/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: apps/deploy/.nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            apps/deploy/pnpm-lock.yaml
+            packages/suite/pnpm-lock.yaml
+            packages/ui/pnpm-lock.yaml
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      # Same steps as ops/mvp/deploy.sh: @soroi/auth exports only dist/, which git does not hold.
+      - name: Build the linked packages
+        run: |
+          (cd ../../packages/auth && bun install --frozen-lockfile && bun run --filter @soroi/auth build)
+          (cd ../../packages/suite && pnpm install --frozen-lockfile)
+          (cd ../../packages/ui && pnpm install --frozen-lockfile)
+
+      - run: pnpm install --frozen-lockfile
+
+      # The browser bundle bakes in VITE_* values. The server's .env does not change them later.
+      - name: Build
+        env:
+          APP_ENV: production
+          VITE_APP_ENV: production
+          VITE_SOROI_DOMAIN: soroi.dev
+          DOKKR_BUILD_DIR: .output-next
+        run: |
+          pnpm build
+          git rev-parse HEAD >.output-next/COMMIT
+          bash ops/build-agent.sh
+
+      - name: Pack
+        id: pack
+        run: |
+          tar -czf "$RUNNER_TEMP/release.tgz" .output-next agent/dist/dokkr-agent agent/dist/dokkr-agent.inputs
+          size=$(du -h "$RUNNER_TEMP/release.tgz" | cut -f1)
+          sum=$(sha256sum "$RUNNER_TEMP/release.tgz" | cut -d' ' -f1)
+          echo "release.tgz: $size, sha256 $sum"
+          echo "release.tgz for \`$GITHUB_SHA\`: $size, sha256 \`$sum\`" >>"$GITHUB_STEP_SUMMARY"
+          echo "artifact=deploy-release-$GITHUB_SHA" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.pack.outputs.artifact }}
+          path: ${{ runner.temp }}/release.tgz
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+
+  upload:
+    if: inputs.upload
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      HOST: ${{ secrets.HOST }}
+      RELEASE: /root/soroi-deploy-release-${{ github.sha }}.tgz
+    steps:
+      - name: Skip without a server
+        if: env.HOST == ''
+        run: echo "::notice::HOST secret is not set. Upload skipped."
+
+      - if: env.HOST != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+
+      # OpenSSH, not appleboy/scp-action: its Go client uploaded at about 90 KB/s and timed out.
+      - name: Upload
+        if: env.HOST != ''
+        env:
+          SSH_USER: ${{ secrets.USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          HOST_FINGERPRINT: ${{ secrets.HOST_FINGERPRINT }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" >~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Pins the host key: the scanned ECDSA key is trusted only when it matches HOST_FINGERPRINT.
+          ssh-keyscan -t ecdsa "$HOST" >~/.ssh/known_hosts 2>/dev/null
+          if [ "$(ssh-keygen -lf ~/.ssh/known_hosts | cut -d' ' -f2)" != "$HOST_FINGERPRINT" ]; then
+            echo "::error::The server's host key does not match HOST_FINGERPRINT."
+            exit 1
+          fi
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            release.tgz "$SSH_USER@$HOST:$RELEASE"
+          echo "Uploaded $RELEASE, sha256 $(sha256sum release.tgz | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
