@@ -260,6 +260,13 @@
       "when": 1796172653531,
       "tag": "0036_offsite_data_copy",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796174418956,
+      "tag": "0037_app_database_access",
+      "breakpoints": true
     }
   ]
 }
