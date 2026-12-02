@@ -163,6 +163,7 @@ it sends you to the Account login and back.
 The GitHub secrets `HOST` (`135.181.27.165`), `USER` (`root`), `SSH_KEY` (`~/.ssh/hetzner`) and
 `HOST_FINGERPRINT` (the server's ECDSA key: `ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2`)
 are set. Every push to `main` runs `.github/workflows/deploy.yml`, which runs `ops/mvp/deploy.sh` on the server.
+With `DOKKR_PREBUILT` (a tar of `.output-next` and `agent/dist` built elsewhere) the script only installs, migrates and swaps.
 
 ### 1.9 Locked backup bucket (before any database)
 
