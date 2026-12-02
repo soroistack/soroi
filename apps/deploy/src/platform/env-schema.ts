@@ -71,15 +71,6 @@ export const serverEnvSchema = z.object({
   DEFAULT_SPEND_CAP_CENTS: optionalNumber.pipe(
     z.number().int().min(0).default(5000),
   ),
-  // Empty disables the in-app assistant. The panel then shows "not configured".
-  ANTHROPIC_API_KEY: z.string().default(""),
-  ASSISTANT_MODEL: z.string().default("claude-sonnet-5-5"),
-  // Claude API cost per workspace and calendar month, in US cents.
-  ASSISTANT_MONTHLY_BUDGET_CENTS: optionalNumber.pipe(
-    z.number().int().min(0).default(500),
-  ),
-  // "1" uses a scripted demo model instead of Claude. Only when APP_ENV is development.
-  ASSISTANT_FAKE_MODEL: z.string().default(""),
   // Managed database backups. Object Storage buckets and keys are made in the Hetzner Console only.
   // The keys cover the whole backups project. Each database also gets its own repository cipher pass.
   BACKUP_S3_ACCESS_KEY: z.string().default(""),
@@ -256,10 +247,6 @@ export function productionEnvProblems(env: ServerEnv) {
   need(
     env.HETZNER_API_BASE === "",
     "HETZNER_API_BASE must be empty: it points Soroi Deploy at the fake Hetzner API.",
-  );
-  need(
-    env.ASSISTANT_FAKE_MODEL === "",
-    "ASSISTANT_FAKE_MODEL must be empty: the demo model is for development only.",
   );
   need(
     env.APP_BUCKETS_S3_DEV_ENDPOINT === "",

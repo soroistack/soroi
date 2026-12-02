@@ -50,7 +50,7 @@ describe("prompt hand-off through sign-in", () => {
     expect(launchPromptPath("  ")).toBe("/");
   });
 
-  it("pre-fills Set up a project when the assistant is off", () => {
+  it("pre-fills Set up a project from the prompt", () => {
     expect(launchFormFromPrompt(PROMPT)).toEqual({
       name: "combobulator",
       database: true,

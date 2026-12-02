@@ -1,4 +1,5 @@
 import { SettingsSection } from "~/features/projects/components/SettingsSection";
+import { accountUrl } from "~/platform/account-links";
 import { CodeBlock } from "~/ui/CodeBlock";
 
 export function SetupGuide({
@@ -20,7 +21,6 @@ bun translate pull --branch <name> # a feature's texts, on its git branch`;
   const ci = `- run: node scripts/translate.mjs check
   env:
     TRANSLATE_TOKEN: \${{ secrets.TRANSLATE_TOKEN }}`;
-  const mcp = `claude mcp add --transport http copydeck ${baseUrl}/mcp --header "Authorization: Bearer <token>"`;
 
   return (
     <SettingsSection
@@ -48,12 +48,18 @@ bun translate pull --branch <name> # a feature's texts, on its git branch`;
         <CodeBlock code={ci} label="CI step" />
       </div>
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">4. AI agents (MCP)</h3>
+        <h3 className="text-sm font-medium">4. AI agents</h3>
         <p className="text-caption text-fg-subtle">
-          Agents add texts with a reason, like "Added 10 translations, task
+          Agents connect through the Soroi MCP in Soroi Account, not with a
+          token. They add texts with a reason, like "Added 10 translations, task
           ABC-42", and the change log shows it.
         </p>
-        <CodeBlock code={mcp} label="MCP command" />
+        <a
+          href={accountUrl("/agents")}
+          className="text-plasma self-start text-sm hover:underline"
+        >
+          AI agents
+        </a>
       </div>
     </SettingsSection>
   );

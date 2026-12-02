@@ -1,7 +1,9 @@
-import type { Actor } from "~/features/operations/operations";
+import type { Actor, StoredActor } from "~/features/operations/operations";
 import { describe, expect, it } from "vitest";
 import {
+  describePlanActor,
   groupPendingPlans,
+  isAgentActor,
   splitForBatchApprove,
 } from "~/features/approvals/approvals";
 
@@ -18,7 +20,7 @@ const person: Actor = { type: "user", userId: "u1" };
 function plan(
   id: string,
   operation: string,
-  actor: Actor,
+  actor: StoredActor,
   destructive = false,
 ) {
   return { id, operation, actor, destructive };
@@ -49,5 +51,32 @@ describe("batch approvals", () => {
     ]);
     expect(approvable.map((p) => p.id)).toEqual(["1"]);
     expect(destructive.map((p) => p.id)).toEqual(["2"]);
+  });
+});
+
+describe("describePlanActor", () => {
+  it("names the agent from the actor, else from the old grant names", () => {
+    expect(describePlanActor({ ...agent, label: "Claude Code" }, {})).toBe(
+      "Claude Code via MCP",
+    );
+    expect(describePlanActor(agent, { "grant-1": "Cursor" })).toBe(
+      "Cursor via MCP",
+    );
+    expect(describePlanActor(otherAgent, {})).toBe("An agent via MCP");
+  });
+});
+
+// Plans of the removed in-app assistant stay in the table and must still render.
+describe("old assistant plans", () => {
+  const assistant: StoredActor = { type: "assistant", userId: "u1" };
+
+  it("are named, marked as an agent and grouped apart from the person", () => {
+    expect(describePlanActor(assistant, {})).toBe("Assistant");
+    expect(isAgentActor(assistant)).toBe(true);
+    const groups = groupPendingPlans([
+      plan("1", "app.deploy", assistant),
+      plan("2", "app.deploy", person),
+    ]);
+    expect(groups).toHaveLength(2);
   });
 });

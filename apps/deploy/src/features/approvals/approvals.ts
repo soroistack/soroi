@@ -1,4 +1,4 @@
-import type { Actor } from "~/features/operations/operations";
+import type { StoredActor } from "~/features/operations/operations";
 
 // How often the approvals list and the nav count check for new plans.
 export const PENDING_REFETCH_MS = 15_000;
@@ -32,16 +32,17 @@ export function approvalPath(planId: string) {
   return `/approvals/${planId}`;
 }
 
-// Who asked for a plan, e.g. "Claude Code via MCP". agentNames maps MCP grant IDs to client names.
+// Who asked for a plan, e.g. "Claude Code via MCP". agentNames maps old MCP grant IDs to client names
+// for plans without a label.
 export function describePlanActor(
-  actor: Actor,
+  actor: StoredActor,
   agentNames: Record<string, string>,
 ) {
   switch (actor.type) {
     case "mcp":
-      return `${agentNames[actor.tokenId] ?? "An agent"} via MCP`;
+      return `${actor.label ?? agentNames[actor.tokenId] ?? "An agent"} via MCP`;
     case "assistant":
-      return "Soroi Deploy assistant";
+      return "Assistant";
     case "user":
       return "A person in Soroi Deploy";
     case "system":
@@ -49,7 +50,7 @@ export function describePlanActor(
   }
 }
 
-export function isAgentActor(actor: Actor) {
+export function isAgentActor(actor: StoredActor) {
   return actor.type === "mcp" || actor.type === "assistant";
 }
 
@@ -70,8 +71,8 @@ export function formatCountdown(msLeft: number) {
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-// Who asked, as a key: one MCP grant, one person or the assistant for one person.
-export function actorKey(actor: Actor) {
+// Who asked, as a key: one MCP connection, one person, or the old assistant for one person.
+export function actorKey(actor: StoredActor) {
   switch (actor.type) {
     case "mcp":
       return `mcp:${actor.tokenId}`;
@@ -86,7 +87,7 @@ export function actorKey(actor: Actor) {
 // Pending plans of the same operation from the same actor, e.g. an agent's 11 "Run images from
 // CI" plans. Groups keep the list's order: a group sits where its newest plan is.
 export function groupPendingPlans<
-  T extends { id: string; operation: string; actor: Actor },
+  T extends { id: string; operation: string; actor: StoredActor },
 >(plans: readonly T[]) {
   const groups = new Map<string, { key: string; plans: T[] }>();
   for (const plan of plans) {

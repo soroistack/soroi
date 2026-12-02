@@ -1,28 +1,23 @@
 import type { ToolContext } from "~/features/mcp/server/tools";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  authenticateToken,
-  createApiToken,
-} from "~/features/api-tokens/server/service";
 import { getDocument, listChanges } from "~/features/design/server/queries";
+import { actorFromClaims } from "~/features/mcp/server/mcp-actor";
 import { tools } from "~/features/mcp/server/tools";
 import { db } from "~/platform/db";
 import { resetDatabase, seedProject } from "~/platform/test-database";
 
 async function context(): Promise<ToolContext & { projectId: string }> {
   const { projectId, userId, workspaceId } = await seedProject();
-  const { token } = await createApiToken(db, {
+  const actor = await actorFromClaims(db, {
+    app: "design",
     userId,
     workspaceId,
-    name: "Claude Code",
-    canWrite: true,
+    access: "write",
+    connectionId: "6f1c8a52-1d7e-4a43-9a51-0f3c2b7d9e10",
+    clientName: "Claude Code",
   });
-  const actor = await authenticateToken(
-    db,
-    new Headers({ authorization: `Bearer ${token}` }),
-  );
-  if (!actor) throw new Error("token did not authenticate");
-  return { db, token: actor, baseUrl: "http://localhost:3090", projectId };
+  if (!actor) throw new Error("the seeded user is missing");
+  return { db, actor, baseUrl: "http://localhost:3090", projectId };
 }
 
 function run(name: string, ctx: ToolContext, input: unknown) {
@@ -60,7 +55,7 @@ describe("MCP tools", () => {
     expect((await getDocument(db, ctx.projectId)).nodes).toHaveLength(0);
   });
 
-  it("writes a clean design with the message and the token in the change log", async () => {
+  it("writes a clean design with the message and the agent in the change log", async () => {
     const ctx = await context();
     await run("set_tokens", ctx, {
       project: "bakery",

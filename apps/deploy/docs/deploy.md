@@ -45,7 +45,7 @@ Create these in the Hetzner Console (Cloud):
 
 For `dokkr-backups` and each `dokkr-workspaces-N`: Project → Security → API tokens → Generate, permission
 **Read & Write**, description `dokkr-production`. Copy it once. After the first deploy, sign in to the superadmin panel
-(https://dokkr.kaarel.dev/admin/sign-in, section 7.9) and add it
+(https://dokkr.kaarel.dev/admin/sign-in, section 7.8) and add it
 at https://dokkr.kaarel.dev/admin/projects/new (name = project name, purpose as above, max workspaces **50** for the
 first workspaces project, "accepts workspaces" on). Soroi Deploy stores it encrypted and checks it with one read.
 
@@ -160,7 +160,7 @@ Optional dead man's switch for backups: put a Sentry cron monitor or healthcheck
 
 | Secret                                    | Make it with                                                    | Rotate                                                                                                                                                                                                                                                         |
 | ----------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH_SECRET`                             | `openssl rand -base64 48` (the setup script does it)            | Replace and deploy. Everyone is signed out. MCP OAuth tokens keep working.                                                                                                                                                                                     |
+| `AUTH_SECRET`                             | `openssl rand -base64 48` (the setup script does it)            | Replace in Deploy and Soroi Account together and deploy both: Account signs MCP relay tokens with it. Everyone is signed out.                                                                                                                                  |
 | `ENCRYPTION_KEYS`                         | `v1:$(openssl rand -base64 32)` (the setup script does it)      | Put the new key **first**: `v2:<new>,v1:<old>`, deploy. New writes use v2; v1 still decrypts old rows. Never remove an old key: there is no re-encryption job yet, and rows encrypted with a removed key are lost (Hetzner tokens, S3 and database passwords). |
 | Postgres `dokkr` password                 | setup script (`/etc/dokkr/db-password`)                         | `ALTER ROLE dokkr PASSWORD '…'`, update `POSTGRES_URL`, deploy.                                                                                                                                                                                                |
 | pgBackRest cipher pass                    | setup script (`/etc/dokkr/backup-cipher-pass`)                  | Do not rotate. A new pass needs a new repository and a fresh full backup.                                                                                                                                                                                      |
@@ -183,14 +183,12 @@ The setup script writes it from `.env.example` with `APP_ENV`, `VITE_APP_ENV`, `
 | `HETZNER_API_BASE`                                                          | **empty**                                                                                                                    |
 | `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                                 |
 | `DOKKR_MARKUP_PCT`, `DEFAULT_SPEND_CAP_CENTS`                               | `20`, `5000` (or your choice)                                                                                                |
-| `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL`, `ASSISTANT_MONTHLY_BUDGET_CENTS`    | section 7.7                                                                                                                  |
-| `ASSISTANT_FAKE_MODEL`                                                      | **empty**                                                                                                                    |
 | `BACKUP_S3_*`                                                               | section 1.4 (managed-database buckets); `BACKUP_S3_URI_STYLE=host`                                                           |
 | `AGENT_BINARY_PATH`                                                         | `/home/dokkr/dokkr/agent/dist/dokkr-agent` (built by every deploy)                                                           |
 | `GITHUB_APP_*`, `GITHUB_WEBHOOK_SECRET`                                     | section 7.2                                                                                                                  |
 | `GITLAB_*`                                                                  | section 7.3                                                                                                                  |
 | `PORKBUN_*`, `INWX_*`, domain prices                                        | sections 7.4 and 7.5                                                                                                         |
-| `SENTRY_DSN`, `VITE_SENTRY_DSN`                                             | section 7.8 (same DSN in both)                                                                                               |
+| `SENTRY_DSN`, `VITE_SENTRY_DSN`                                             | section 7.7 (same DSN in both)                                                                                               |
 
 Node reads this file itself (`node --env-file=.env`, see `ops/pm2.config.cjs`). Put values with spaces, `#` or
 newlines in double quotes.
@@ -202,7 +200,7 @@ cd ~/dokkr && node --experimental-strip-types --env-file=.env -e 'import("./src/
 ```
 
 Production refuses to start when (full list in `src/platform/env-schema.ts`, tests in `env-schema.test.ts`):
-`HETZNER_API_BASE` is set (fake Hetzner); `ASSISTANT_FAKE_MODEL` is set; `VITE_APP_ENV` is not production; `BASE_URL` is
+`HETZNER_API_BASE` is set (fake Hetzner); `VITE_APP_ENV` is not production; `BASE_URL` is
 not https; `AUTH_SECRET` is shorter than 32; an encryption key is not 32 base64 bytes or a version repeats;
 `OPERATOR_EMAILS` is empty; `IDENTITY_DATABASE_URL` is empty or `SOROI_DOMAIN` is a localhost domain; Stripe keys are missing or not live, or the webhook secret is missing; `RESEND_API_KEY` is
 missing; Porkbun sandbox keys, a Porkbun key without its webhook secret, INWX OT&E; half-set pairs (GitLab,
@@ -302,13 +300,7 @@ TXT on the `send` subdomain). Add `_dmarc.kaarel.dev TXT "v=DMARC1; p=quarantine
 Wait for "Verified". API key with "Sending access" for this domain only → `RESEND_API_KEY`.
 `EMAIL_FROM=Soroi Deploy <dokkr@kaarel.dev>`.
 
-### 7.7 Anthropic (in-app assistant)
-
-Console → a workspace `dokkr-production` → API key → `ANTHROPIC_API_KEY`. `ASSISTANT_MODEL=claude-sonnet-5-5`.
-`ASSISTANT_MONTHLY_BUDGET_CENTS=500` is Soroi Deploy's cap per customer workspace and month. Also set a monthly spend limit on
-the Anthropic workspace (e.g. US$ 200) as the hard stop. Leave the key empty to turn the assistant off.
-
-### 7.8 Sentry
+### 7.7 Sentry
 
 One project, platform JavaScript (React), name `dokkr`, data region EU. Copy the DSN to `SENTRY_DSN` and
 `VITE_SENTRY_DSN`. Only production reports. Events are scrubbed before they leave (`src/platform/sentry-scrub.ts`:
@@ -316,7 +308,7 @@ tokens, passwords, cookies, request bodies, query strings). In the project setti
 "Prevent storing of IP addresses". Add an uptime monitor for `https://dokkr.kaarel.dev/api/health` (every minute, alert
 after 2 failures).
 
-### 7.9 Google OAuth client (sign-in and the superadmin panel)
+### 7.8 Google OAuth client (sign-in and the superadmin panel)
 
 Since Deploy moved to the Soroi central login, the Google client belongs to Soroi Account (`apps/account`), not to Deploy. The superadmin panel still needs a session that signed in with Google there. The steps below are the old better-auth setup.
 
@@ -359,7 +351,7 @@ https://dokkr.kaarel.dev/admin/sign-in (no other page links to it).
 | `curl -sS https://dokkr.kaarel.dev/api/health`                                             | `{"status":"ok","database":"ok","agent":"ok"}`, HTTP 200                                                                                                  |
 | `curl -sSI https://dokkr.kaarel.dev/`                                                      | 200; headers `content-security-policy`, `strict-transport-security`, `x-frame-options: DENY`, `referrer-policy`, `permissions-policy`; no `server` header |
 | `curl -sSI http://dokkr.kaarel.dev/`                                                       | 308 to https                                                                                                                                              |
-| `curl -sS https://dokkr.kaarel.dev/.well-known/oauth-authorization-server`                 | JSON with `issuer` on `https://dokkr.kaarel.dev`                                                                                                          |
+| `curl -sS -X POST https://dokkr.kaarel.dev/mcp`                                            | 401, JSON-RPC error that points to `account.soroi.dev/mcp`                                                                                                |
 | `curl -sSI https://dokkr.kaarel.dev/api/agent/binary`                                      | 200, `x-dokkr-agent-sha256` header                                                                                                                        |
 | Sign up with a new email                                                                   | the verification email arrives from `dokkr@kaarel.dev`; the session cookie is `__Secure-better-auth.session_token`, Secure, HttpOnly                      |
 | `/admin/sign-in` → Continue with Google as `kaareloun@gmail.com`                           | `/admin` opens without a dev-bypass banner. Add the `dokkr-backups` and `dokkr-workspaces-1` tokens (1.2) and the backup box (1.5)                        |
@@ -367,7 +359,6 @@ https://dokkr.kaarel.dev/admin/sign-in (no other page links to it).
 | Billing → add a card (live)                                                                | Stripe Elements loads (no CSP errors in the browser console), 3-D Secure works                                                                            |
 | Launch the smallest server, then delete it                                                 | plan → approve → running; the audit log shows both                                                                                                        |
 | Create an app server and connect GitHub                                                    | install flow returns to Soroi Deploy; a push deploys; the commit gets a status                                                                            |
-| Ask the assistant "What will this month cost?"                                             | answer streams (not the demo model)                                                                                                                       |
 | Stripe Dashboard → Webhooks → endpoint                                                     | recent deliveries return 200                                                                                                                              |
 | `sudo -u postgres pgbackrest --stanza=dokkr info` (as root)                                | one full backup, WAL archive current                                                                                                                      |
 | Browser console on any page: `setTimeout(() => { throw new Error("dokkr sentry check") })` | the event appears in Sentry within a minute                                                                                                               |

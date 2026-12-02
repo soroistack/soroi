@@ -15,6 +15,13 @@
       "when": 1796169715047,
       "tag": "0001_design_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796224443398,
+      "tag": "0002_drop_api_token",
+      "breakpoints": true
     }
   ]
 }

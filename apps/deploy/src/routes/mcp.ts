@@ -4,10 +4,14 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const handle = ({ request }: { request: Request }) =>
-  handleMcpRequest(request, { db, baseUrl: env.BASE_URL });
+  handleMcpRequest(request, {
+    db,
+    baseUrl: env.BASE_URL,
+    secret: env.AUTH_SECRET,
+  });
 
 export const Route = createFileRoute("/mcp")({
   server: {
-    handlers: { GET: handle, POST: handle, DELETE: handle, OPTIONS: handle },
+    handlers: { GET: handle, POST: handle, DELETE: handle },
   },
 });

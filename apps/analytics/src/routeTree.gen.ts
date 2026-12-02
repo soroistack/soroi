@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ApiEventRouteImport } from './routes/api.event'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -34,11 +33,6 @@ const LoginRoute = LoginRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -81,7 +75,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/api/event': typeof ApiEventRoute
   '/api/health': typeof ApiHealthRoute
@@ -94,7 +87,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/api/event': typeof ApiEventRoute
   '/api/health': typeof ApiHealthRoute
@@ -108,7 +100,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/api/event': typeof ApiEventRoute
   '/api/health': typeof ApiHealthRoute
@@ -123,7 +114,6 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/mcp'
-    | '/settings'
     | '/signup'
     | '/api/event'
     | '/api/health'
@@ -136,7 +126,6 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/mcp'
-    | '/settings'
     | '/signup'
     | '/api/event'
     | '/api/health'
@@ -149,7 +138,6 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/mcp'
-    | '/settings'
     | '/signup'
     | '/api/event'
     | '/api/health'
@@ -163,7 +151,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
-  SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
   ApiEventRoute: typeof ApiEventRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -194,13 +181,6 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -259,7 +239,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
-  SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
   ApiEventRoute: ApiEventRoute,
   ApiHealthRoute: ApiHealthRoute,

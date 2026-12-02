@@ -219,7 +219,7 @@ export function commandItems(
       go(a, "tokens", "Access tokens", "Settings", "/settings/tokens"),
       go(a, "appearance", "Appearance", "Settings", "/settings/appearance"),
       go(a, "workspaces", "Workspaces", "Settings", "/settings/workspaces"),
-      go(a, "cli", "MCP & CLI", "Settings", "/settings/cli"),
+      go(a, "cli", "CLI", "Settings", "/settings/cli"),
       go(
         a,
         "integrations",

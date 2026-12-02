@@ -3,11 +3,12 @@ import type {
   McpToolContext,
   McpToolOutput,
 } from "~/features/mcp/server/define-mcp-tool";
+import type { McpAuthFailure } from "~/features/mcp/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { relayRefused } from "@soroi/mcp";
 import { TRPCError } from "@trpc/server";
-import { MCP_CORS_HEADERS } from "~/features/mcp/server/mcp-cors";
 import { authenticateMcpRequest } from "~/features/mcp/server/service";
 import {
   buildTools,
@@ -69,50 +70,59 @@ export function createDokkrMcpServer(ctx: McpToolContext, tools: McpTool[]) {
   return server;
 }
 
-function unauthorized(baseUrl: string, invalid: boolean) {
-  const challenge = [
-    `Bearer resource_metadata="${baseUrl}/.well-known/oauth-protected-resource"`,
-    invalid ? 'error="invalid_token"' : null,
-  ]
-    .filter(Boolean)
-    .join(", ");
-  return Response.json(
-    {
+const WORKSPACE_REFUSALS: Record<
+  Exclude<McpAuthFailure["reason"], "invalid_token">,
+  string
+> = {
+  no_workspace: "Pick a workspace for Soroi Deploy.",
+  not_member: "You are not a member of this workspace.",
+  not_enabled: "Soroi Deploy is not enabled for this workspace.",
+};
+
+// Account passes a tool error on to the agent word for word, so a refused tools/call answers with one.
+async function refuseWorkspace(request: Request, message: string) {
+  const body = (await request.json().catch(() => null)) as {
+    id?: unknown;
+    method?: unknown;
+  } | null;
+  const id = body?.id ?? null;
+  if (body?.method === "tools/call") {
+    return Response.json({
       jsonrpc: "2.0",
-      error: {
-        code: -32001,
-        message: "Connect this agent to Soroi Deploy first.",
-      },
-      id: null,
-    },
-    {
-      status: 401,
-      headers: { ...MCP_CORS_HEADERS, "WWW-Authenticate": challenge },
-    },
+      id,
+      result: { content: [{ type: "text", text: message }], isError: true },
+    });
+  }
+  return Response.json(
+    { jsonrpc: "2.0", id, error: { code: -32003, message } },
+    { status: 403 },
   );
 }
 
 export interface McpRequestDeps {
   db: DbOrTx;
   baseUrl: string;
+  // The shared AUTH_SECRET that Soroi Account signs relay tokens with.
+  secret: string;
   operations?: McpToolContext["operations"];
   tools?: McpTool[];
 }
 
-// Streamable HTTP in stateless mode: each POST carries its own token and gets a JSON response.
+// Streamable HTTP in stateless mode: Soroi Account forwards each call as its own POST, without
+// an initialize first, and gets a JSON response.
 export async function handleMcpRequest(request: Request, deps: McpRequestDeps) {
-  if (request.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: MCP_CORS_HEADERS });
-  }
-  const authenticated = await authenticateMcpRequest(deps.db, request.headers);
-  if (!authenticated.ok) {
-    return unauthorized(deps.baseUrl, authenticated.reason !== "missing_token");
-  }
   if (request.method !== "POST") {
-    return new Response(null, {
-      status: 405,
-      headers: { ...MCP_CORS_HEADERS, Allow: "POST, OPTIONS" },
-    });
+    return new Response(null, { status: 405, headers: { Allow: "POST" } });
+  }
+  const authenticated = await authenticateMcpRequest(
+    deps.db,
+    request,
+    deps.secret,
+  );
+  if (!authenticated.ok) {
+    return authenticated.reason === "invalid_token"
+      ? relayRefused()
+      : refuseWorkspace(request, WORKSPACE_REFUSALS[authenticated.reason]);
   }
 
   const operations = deps.operations ?? defaultOperationsDeps;
@@ -132,11 +142,7 @@ export async function handleMcpRequest(request: Request, deps: McpRequestDeps) {
   });
   await server.connect(transport);
   try {
-    const response = await transport.handleRequest(request);
-    for (const [name, value] of Object.entries(MCP_CORS_HEADERS)) {
-      response.headers.set(name, value);
-    }
-    return response;
+    return await transport.handleRequest(request);
   } finally {
     await server.close();
   }

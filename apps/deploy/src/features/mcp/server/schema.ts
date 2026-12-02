@@ -3,8 +3,9 @@ import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { MCP_SCOPES } from "~/features/operations/operations";
 import { Workspace } from "~/features/workspaces/server/schema";
 
-// The tables of the OAuth server in @soroi/auth (oauth.ts). The package reads and writes them by name,
-// so a change here must match its `oauthServerTables`.
+// Legacy tables of Deploy's own OAuth server for MCP. Agents now connect to Soroi MCP in Account,
+// and Deploy has no OAuth server. The tables stay until the production switch's identity import
+// (`accounts/server/identity-import.ts`) has run; the migration that drops the better-auth tables drops them.
 
 // A client that registered itself (RFC 7591), e.g. Claude Code on first connect.
 export const OauthClient = pgTable("oauth_client", (t) => ({
@@ -66,8 +67,8 @@ export const OauthToken = pgTable(
   ],
 );
 
-// What a user allowed one OAuth client (an agent) to do. Its ID is the MCP actor's tokenId.
-// OAuth tokens of the client and user map to the one active grant.
+// What a user allowed one OAuth client (an agent) to do. Its ID is the tokenId of plans made
+// before Soroi MCP; `listAgentNames` still reads it for their labels.
 // `oauthClientId` has no foreign key yet: production grants exist before the identity import
 // copies their clients into oauth_client. The migration that drops the legacy tables adds it.
 export const McpGrant = pgTable(

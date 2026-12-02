@@ -1,16 +1,17 @@
-import { bearerToken } from "~/features/access-tokens/access-tokens";
-import { workspaceIdByToken } from "~/features/access-tokens/server/service";
-import { toolList, tools } from "~/features/mcp/server/tools";
+import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
+import { toolList, tools, toolsFor } from "~/features/mcp/server/tools";
+import { env } from "~/platform/env";
 
 // MCP over plain HTTP POST: the streamable HTTP transport without server push, as in PlainGit.
+// Only Soroi Account calls it, and it sends tools/list and tools/call without initialize.
 
 const PROTOCOL = "2025-06-18";
 const OLDER_PROTOCOLS = new Set(["2025-03-26", "2024-11-05"]);
 
 type Id = string | number | null;
 
-const reply = (status: number, body: unknown, headers?: HeadersInit) =>
-  Response.json(body, { status, headers });
+const reply = (status: number, body: unknown) =>
+  Response.json(body, { status });
 
 function toolResult(value: unknown, isError: boolean) {
   const text =
@@ -18,10 +19,18 @@ function toolResult(value: unknown, isError: boolean) {
   return { content: [{ type: "text", text }], isError };
 }
 
-async function callTool(ownerId: string, params: unknown) {
+async function callTool(ownerId: string, canWrite: boolean, params: unknown) {
   const p = (params ?? {}) as { name?: unknown; arguments?: unknown };
-  const tool = tools.find((t) => t.name === p.name);
-  if (!tool) return toolResult(`Unknown tool: ${String(p.name)}`, true);
+  const tool = toolsFor(canWrite).find((t) => t.name === p.name);
+  if (!tool) {
+    const isWriteTool = tools.some((t) => t.name === p.name);
+    return toolResult(
+      isWriteTool
+        ? `${String(p.name)} changes data, and this agent has read access to Analytics.`
+        : `Unknown tool: ${String(p.name)}`,
+      true,
+    );
+  }
   const args = tool.input.safeParse(p.arguments ?? {});
   if (!args.success) return toolResult(args.error.message, true);
   try {
@@ -39,23 +48,19 @@ async function callTool(ownerId: string, params: unknown) {
   }
 }
 
-// MCP takes only access tokens, never the session cookie, so another site cannot post to it as you.
+// MCP takes only Account's relay token, never the session cookie, so another site cannot post to it as you.
 export async function handleMcp(request: Request) {
+  const claims = relayClaimsFromRequest(request, env.AUTH_SECRET, "analytics");
+  if (!claims) return relayRefused();
   if (request.method !== "POST") {
     return new Response("Use POST with a JSON-RPC message\n", {
       status: 405,
       headers: { allow: "POST" },
     });
   }
-  const token = bearerToken(request.headers);
-  const ownerId = token ? await workspaceIdByToken(token) : null;
-  if (!ownerId) {
-    return reply(
-      401,
-      { error: "Send a Glance token: Authorization: Bearer glc_..." },
-      { "www-authenticate": 'Bearer realm="Glance", error="invalid_token"' },
-    );
-  }
+  // Sites belong to the workspace. Account checked that the person is a member.
+  const ownerId = claims.workspaceId;
+  const canWrite = claims.access === "write";
 
   let message: { id?: Id; method?: unknown; params?: unknown };
   try {
@@ -96,9 +101,9 @@ export async function handleMcp(request: Request) {
     case "ping":
       return answer({});
     case "tools/list":
-      return answer({ tools: toolList });
+      return answer({ tools: toolList(canWrite) });
     case "tools/call":
-      return answer(await callTool(ownerId, message.params));
+      return answer(await callTool(ownerId, canWrite, message.params));
     default:
       return reply(200, {
         jsonrpc: "2.0",

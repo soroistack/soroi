@@ -1,4 +1,4 @@
-import type { TokenActor } from "~/features/api-tokens/server/service";
+import type { RelayClaims } from "@soroi/mcp";
 import type { MergeChoice } from "~/features/branches/branches";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
@@ -24,7 +24,11 @@ import { commentBodySchema } from "~/features/comments/comments";
 import { addComment } from "~/features/comments/server/service";
 import { stepsSchema } from "~/features/locations/locations";
 import { addLocation } from "~/features/locations/server/service";
-import { getProjectById } from "~/features/projects/server/service";
+import {
+  getProjectById,
+  getProjectBySlug,
+  listProjects,
+} from "~/features/projects/server/service";
 import { upsertTexts } from "~/features/sync/server/upsert-texts";
 import { applyChanges } from "~/features/translations/server/apply-changes";
 import { failureMessage } from "~/features/translations/server/failure-message";
@@ -43,9 +47,10 @@ function count(total: number, word: string) {
   return `${total} ${word}${total === 1 ? "" : "s"}`;
 }
 
+// The person and agent behind one MCP call. Soroi Account checked the workspace membership and access.
 export interface ToolContext {
   db: DbOrTx;
-  token: TokenActor;
+  agent: RelayClaims;
   baseUrl: string;
 }
 
@@ -82,16 +87,45 @@ const branchParam = z
     "A branch name. Leave it out, or pass 'main', to work on main. Branch texts stay off main until a merge.",
   );
 
-const actorOf = (ctx: ToolContext) => ({
-  userId: ctx.token.userId,
-  source: "mcp" as const,
-  tokenName: ctx.token.name,
-});
+const projectField = z
+  .string()
+  .min(1)
+  .max(200)
+  .describe("Project slug from list_projects. The project id works too.");
 
-async function overlayOf(ctx: ToolContext, name: string | undefined) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// A project of another workspace is "not found", so its name does not leak.
+async function loadProject(ctx: ToolContext, ref: string) {
+  const found = UUID.test(ref)
+    ? await getProjectById(ctx.db, ref)
+    : await getProjectBySlug(ctx.db, ref);
+  return found?.workspaceId === ctx.agent.workspaceId ? found : null;
+}
+
+function projectNotFound(ref: string): ToolOutput {
+  return {
+    text: `Project "${ref}" not found. Call list_projects.`,
+    isError: true,
+  };
+}
+
+function actorOf(ctx: ToolContext) {
+  return {
+    userId: ctx.agent.userId,
+    source: "mcp" as const,
+    tokenName: ctx.agent.clientName,
+  };
+}
+
+async function overlayOf(
+  ctx: ToolContext,
+  projectId: string,
+  name: string | undefined,
+) {
   const branch = branchOrNull(name);
   if (!branch) return { overlay: null };
-  const overlay = await loadBranchOverlay(ctx.db, ctx.token.projectId, branch);
+  const overlay = await loadBranchOverlay(ctx.db, projectId, branch);
   if (!overlay)
     return {
       error: {
@@ -104,15 +138,38 @@ async function overlayOf(ctx: ToolContext, name: string | undefined) {
 
 export const tools: McpTool[] = [
   defineTool({
+    name: "list_projects",
+    title: "List projects",
+    description:
+      "The workspace's projects with their slug, languages and number of keys. Pass the slug as `project` to the other tools.",
+    write: false,
+    input: z.object({}),
+    async run(ctx) {
+      const projects = await listProjects(ctx.db, ctx.agent.workspaceId);
+      return {
+        text: `${count(projects.length, "project")}.`,
+        data: projects.map((found) => ({
+          slug: found.slug,
+          name: found.name,
+          sourceLocale: found.sourceLocale,
+          locales: found.locales.map((locale) => locale.code),
+          keys: found.stats.keys,
+          openBranches: found.stats.branches,
+          url: `${ctx.baseUrl}/p/${found.slug}`,
+        })),
+      };
+    },
+  }),
+  defineTool({
     name: "project_info",
     title: "Project info",
     description:
       "The project's languages, its source language and how many texts each language has.",
     write: false,
-    input: z.object({}),
-    async run(ctx) {
-      const found = await getProjectById(ctx.db, ctx.token.projectId);
-      if (!found) return { text: "Project not found.", isError: true };
+    input: z.object({ project: projectField }),
+    async run(ctx, input) {
+      const found = await loadProject(ctx, input.project);
+      if (!found) return projectNotFound(input.project);
       const stats = (await getProjectStats(ctx.db, [found.id])).get(found.id);
       return {
         text: `${found.name}: ${stats?.keys ?? 0} keys in ${found.locales.length} languages.`,
@@ -135,6 +192,7 @@ export const tools: McpTool[] = [
       "Lists keys with their texts, on main or on a branch. Search matches keys and texts. Use `missing` to find keys with no text in one language, and `stale` to find texts that may be out of sync: another language changed after them. `stale` on a key maps each such language to the languages that changed. On a branch, `changed` lists the languages the branch changed, and `changedOnly` lists only keys the branch touched.",
     write: false,
     input: z.object({
+      project: projectField,
       search: z.string().max(200).optional(),
       missing: localeCodeSchema.optional(),
       stale: z.boolean().optional(),
@@ -143,11 +201,13 @@ export const tools: McpTool[] = [
       limit: z.number().int().min(1).max(500).default(100),
     }),
     async run(ctx, input) {
-      const { overlay, error } = await overlayOf(ctx, input.branch);
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
+      const { overlay, error } = await overlayOf(ctx, project.id, input.branch);
       if (error) return error;
       const sheet = await getSheet(
         ctx.db,
-        ctx.token.projectId,
+        project.id,
         {
           q: input.search,
           missing: input.missing,
@@ -184,16 +244,17 @@ export const tools: McpTool[] = [
     description:
       "One key with its texts (on main or a branch), comments, the pages where it shows and its full change history: who changed what, when, why and on which branch.",
     write: false,
-    input: z.object({ key: keySchema, branch: branchParam }),
+    input: z.object({
+      project: projectField,
+      key: keySchema,
+      branch: branchParam,
+    }),
     async run(ctx, input) {
-      const { overlay, error } = await overlayOf(ctx, input.branch);
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
+      const { overlay, error } = await overlayOf(ctx, project.id, input.branch);
       if (error) return error;
-      const detail = await getKeyDetail(
-        ctx.db,
-        ctx.token.projectId,
-        input.key,
-        overlay,
-      );
+      const detail = await getKeyDetail(ctx.db, project.id, input.key, overlay);
       if (!detail)
         return { text: `Key "${input.key}" not found.`, isError: true };
       return {
@@ -221,7 +282,7 @@ export const tools: McpTool[] = [
           })),
           comments: detail.comments.map((comment) => ({
             by: comment.tokenName
-              ? `${comment.authorName ?? "Unknown"} (token ${comment.tokenName})`
+              ? `${comment.authorName ?? "Unknown"} (${comment.tokenName})`
               : comment.authorName,
             at: comment.createdAt,
             body: comment.body,
@@ -242,17 +303,19 @@ export const tools: McpTool[] = [
     description:
       "Add a note on one key for the people who write and translate it, e.g. where the text shows or how long it may be. Comments do not change texts.",
     write: true,
-    input: z.object({ key: keySchema, body: commentBodySchema }),
+    input: z.object({
+      project: projectField,
+      key: keySchema,
+      body: commentBodySchema,
+    }),
     async run(ctx, input) {
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
       const result = await addComment(ctx.db, {
-        projectId: ctx.token.projectId,
+        projectId: project.id,
         key: input.key,
         body: input.body,
-        actor: {
-          userId: ctx.token.userId,
-          source: "mcp",
-          tokenName: ctx.token.name,
-        },
+        actor: actorOf(ctx),
       });
       if (!result.ok)
         return { text: `Key "${input.key}" not found.`, isError: true };
@@ -266,14 +329,19 @@ export const tools: McpTool[] = [
       "Record a page where a key's text shows, with steps to reach it when the page needs a login or a flow, e.g. 'Sign in as a customer, add a product, open the cart'. People open the page from Soroi Translate and edit the text there. A place that exists gets the new steps.",
     write: true,
     input: z.object({
+      project: projectField,
       key: keySchema,
       url: z.string().max(2000),
       steps: stepsSchema.default(""),
     }),
     async run(ctx, input) {
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
       const result = await addLocation(ctx.db, {
-        projectId: ctx.token.projectId,
-        ...input,
+        projectId: project.id,
+        key: input.key,
+        url: input.url,
+        steps: input.steps,
       });
       if (!result.ok)
         return {
@@ -292,6 +360,7 @@ export const tools: McpTool[] = [
     description: `Adds keys and sets their texts as one change set. Missing keys are created. Pass \`branch\` for texts of a feature that is not released yet: they stay off main, and \`translate pull\` writes them only with --branch, until someone merges the branch. With overwrite false, texts that already exist and differ are left alone and returned as conflicts. ${MESSAGE_HINT}`,
     write: true,
     input: z.object({
+      project: projectField,
       message: z.string().max(500).optional(),
       branch: branchParam,
       overwrite: z.boolean().default(true),
@@ -307,9 +376,11 @@ export const tools: McpTool[] = [
         .max(1000),
     }),
     async run(ctx, input) {
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
       const branch = branchOrNull(input.branch);
       const result = await upsertTexts(ctx.db, {
-        projectId: ctx.token.projectId,
+        projectId: project.id,
         actor: actorOf(ctx),
         message: input.message,
         keys: input.keys,
@@ -331,14 +402,17 @@ export const tools: McpTool[] = [
     description: `Deletes keys and their texts in every language. History keeps the old texts. On a branch, only keys added on that branch can be deleted. ${MESSAGE_HINT}`,
     write: true,
     input: z.object({
+      project: projectField,
       message: z.string().max(500).optional(),
       branch: branchParam,
       keys: z.array(keySchema).min(1).max(500),
     }),
     async run(ctx, input) {
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
       const branch = branchOrNull(input.branch);
       const change = {
-        projectId: ctx.token.projectId,
+        projectId: project.id,
         actor: actorOf(ctx),
         message: input.message,
         edits: input.keys.map((key) => ({ type: "deleteKey" as const, key })),
@@ -359,11 +433,14 @@ export const tools: McpTool[] = [
       "The latest change sets: number, message, who made them, from where, on which branch, and which keys they touched. Pass `branch` for one branch's changes, or 'main' for main's only.",
     write: false,
     input: z.object({
+      project: projectField,
       limit: z.number().int().min(1).max(50).default(20),
       branch: z.string().max(60).optional(),
     }),
     async run(ctx, input) {
-      const changes = await listChangeSets(ctx.db, ctx.token.projectId, {
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
+      const changes = await listChangeSets(ctx.db, project.id, {
         limit: input.limit,
         branch:
           input.branch === undefined ? undefined : branchOrNull(input.branch),
@@ -375,7 +452,7 @@ export const tools: McpTool[] = [
           message: change.message,
           by: change.authorName,
           via: change.source,
-          token: change.tokenName,
+          client: change.tokenName,
           branch: change.branch ?? undefined,
           mergedBranch: change.mergedBranch ?? undefined,
           at: change.createdAt,
@@ -391,10 +468,12 @@ export const tools: McpTool[] = [
     description:
       "The project's branches, like git branches: open ones first, then merged ones. Each has its parent (the branch it was made from, null for main), changed texts, new keys and conflicts with its parent.",
     write: false,
-    input: z.object({}),
-    async run(ctx) {
-      const rows = await listBranches(ctx.db, ctx.token.projectId);
-      const slug = (await getProjectById(ctx.db, ctx.token.projectId))?.slug;
+    input: z.object({ project: projectField }),
+    async run(ctx, input) {
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
+      const rows = await listBranches(ctx.db, project.id);
+      const slug = project.slug;
       return {
         text: rows.length === 0 ? "No branches." : `${rows.length} branches.`,
         data: rows.map((row) => ({
@@ -407,7 +486,7 @@ export const tools: McpTool[] = [
           changes: row.changes,
           createdBy: row.createdBy,
           mergedIn: row.mergeChangeNumber ?? undefined,
-          url: `${ctx.baseUrl}/p/${encodeURIComponent(slug ?? "")}/branches/${encodeURIComponent(row.name)}`,
+          url: `${ctx.baseUrl}/p/${encodeURIComponent(slug)}/branches/${encodeURIComponent(row.name)}`,
         })),
       };
     },
@@ -419,16 +498,19 @@ export const tools: McpTool[] = [
       "What merging a branch into a target would do, per text: the branch's text (source), the target's text now, and the base both started from. The target is the branch's parent unless you pass `into` (main or another branch). Status 'conflict' means the target changed the text too; 'deleted' means the target no longer has the key.",
     write: false,
     input: z.object({
+      project: projectField,
       branch: z.string().max(60),
       into: refNameSchema.optional(),
     }),
     async run(ctx, input) {
-      const found = await findBranch(ctx.db, ctx.token.projectId, input.branch);
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
+      const found = await findBranch(ctx.db, project.id, input.branch);
       if (!found)
         return { text: `Branch "${input.branch}" not found.`, isError: true };
       const plan = await planMerge(
         ctx.db,
-        ctx.token.projectId,
+        project.id,
         input.branch,
         input.into ?? found.parentName,
       );
@@ -447,14 +529,17 @@ export const tools: McpTool[] = [
       "Creates a branch for a feature's texts, e.g. 'checkout-redesign'. It starts from main, or from the branch in `from` with all of that branch's changes. Write to it with upsert_translations and `branch`. The parent stays as it is until the branch is merged.",
     write: true,
     input: z.object({
+      project: projectField,
       name: branchNameSchema,
       from: refNameSchema.optional(),
     }),
     async run(ctx, input) {
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
       const result = await createBranch(ctx.db, {
-        projectId: ctx.token.projectId,
+        projectId: project.id,
         name: input.name,
-        userId: ctx.token.userId,
+        userId: ctx.agent.userId,
         from: input.from,
       });
       if (!result.ok) return { text: result.message, isError: true };
@@ -469,6 +554,7 @@ export const tools: McpTool[] = [
     description: `Merges \`source\` into \`into\` as one change set, like git merge. Either may be main or any open branch; \`into\` defaults to the source's parent. A branch merged into main closes; one merged into another branch stays open. Merge main into a branch to bring it up to date. When both sides changed a text, the merge stops and lists the conflicts. Then pass \`choices\` with 'source' or 'target' per text, or \`take\` for all. Ask the person before you pick a side for them. ${MESSAGE_HINT}`,
     write: true,
     input: z.object({
+      project: projectField,
       source: refNameSchema,
       into: refNameSchema.optional(),
       message: z.string().max(500).optional(),
@@ -485,12 +571,14 @@ export const tools: McpTool[] = [
         .optional(),
     }),
     async run(ctx, input) {
+      const project = await loadProject(ctx, input.project);
+      if (!project) return projectNotFound(input.project);
       let target = input.into;
       if (!target) {
         const found =
           input.source === MAIN_BRANCH
             ? null
-            : await findBranch(ctx.db, ctx.token.projectId, input.source);
+            : await findBranch(ctx.db, project.id, input.source);
         if (!found)
           return {
             text:
@@ -503,19 +591,14 @@ export const tools: McpTool[] = [
       }
       const choices: Record<string, MergeChoice> = {};
       if (input.take) {
-        const plan = await planMerge(
-          ctx.db,
-          ctx.token.projectId,
-          input.source,
-          target,
-        );
+        const plan = await planMerge(ctx.db, project.id, input.source, target);
         for (const item of plan.ok ? plan.items.filter(isConflict) : [])
           choices[mergeItemId(item.key, item.locale)] = input.take;
       }
       for (const choice of input.choices ?? [])
         choices[mergeItemId(choice.key, choice.locale)] = choice.take;
       const result = await mergeBranch(ctx.db, {
-        projectId: ctx.token.projectId,
+        projectId: project.id,
         source: input.source,
         target,
         actor: actorOf(ctx),

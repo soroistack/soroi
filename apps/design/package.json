@@ -24,6 +24,7 @@
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@soroi/auth": "link:../../packages/auth/packages/auth",
+    "@soroi/mcp": "link:../../packages/mcp",
     "@soroi/suite": "link:../../packages/suite",
     "@soroi/ui": "link:../../packages/ui",
     "@tanstack/react-query": "^5.105.0",

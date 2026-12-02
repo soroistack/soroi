@@ -64,7 +64,7 @@ function operationTitle(operationName: string) {
 }
 
 const APPROVAL_NOTE =
-  "Soroi Deploy plans the change first. Free changes run at once. Paid changes run at once only within this connection's monthly auto-approve cap. Other paid changes and every destructive change return an approval link: the user approves it in Soroi Deploy, then you call get_plan_status.";
+  "Soroi Deploy plans the change first. Free changes run at once. Paid and destructive changes return an approval link: the user approves it in Soroi Deploy, then you call get_plan_status.";
 
 export function operationTool(operation: OperationDefinition): McpTool {
   return {

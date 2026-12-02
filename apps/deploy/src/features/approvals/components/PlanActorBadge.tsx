@@ -1,4 +1,4 @@
-import type { Actor } from "~/features/operations/operations";
+import type { StoredActor } from "~/features/operations/operations";
 import { Bot, User } from "lucide-react";
 import {
   describePlanActor,
@@ -7,7 +7,7 @@ import {
 import { Badge } from "~/ui/Badge";
 
 interface PlanActorBadgeProps {
-  actor: Actor;
+  actor: StoredActor;
   agentNames: Record<string, string>;
 }
 

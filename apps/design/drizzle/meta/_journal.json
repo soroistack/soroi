@@ -8,6 +8,13 @@
       "when": 1795893766859,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796224297963,
+      "tag": "0001_drop_api_token",
+      "breakpoints": true
     }
   ]
 }

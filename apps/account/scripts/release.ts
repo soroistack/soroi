@@ -1,6 +1,8 @@
 import { createAuth, password, pg } from "@soroi/auth";
 import { Pool } from "pg";
 
+import { migrateMcp } from "../src/features/mcp/server/migrations";
+
 // The release command of the image. Account owns the "auth" schema that every Soroi app reads.
 const pool = new Pool({
   connectionString: process.env.POSTGRES_URL ?? process.env.DATABASE_URL,
@@ -17,6 +19,7 @@ async function release() {
     workspaces: { roles: ["owner", "admin", "member"] },
   });
   await auth.migrate();
+  await migrateMcp(pool);
   await pool.end();
   console.info("Migrated.");
 }

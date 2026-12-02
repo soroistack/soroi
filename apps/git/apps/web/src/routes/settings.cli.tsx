@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CliMcpSection } from "~/features/settings/components/CliMcpSection";
+import { CliSection } from "~/features/settings/components/CliSection";
 import { SettingsLayout } from "~/features/settings/components/SettingsLayout";
 import { getCliInfo } from "~/features/settings/settings-data";
 
@@ -12,7 +12,7 @@ function RouteComponent() {
   const info = Route.useLoaderData();
   return (
     <SettingsLayout tab="cli">
-      <CliMcpSection {...info} />
+      <CliSection {...info} />
     </SettingsLayout>
   );
 }

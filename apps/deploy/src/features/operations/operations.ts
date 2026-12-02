@@ -21,7 +21,8 @@ export type PlanStatus = (typeof PLAN_STATUSES)[number];
 export type McpScope = (typeof MCP_SCOPES)[number];
 export type ActionStatus = (typeof ACTION_STATUSES)[number];
 
-// Who asks for an operation. MCP tokens carry their scope and per-token monthly spend cap.
+// Who asks for an operation. MCP agents carry their scope and per-agent monthly spend cap.
+// tokenId names the agent's connection; label is its name, e.g. "Claude Code". Plans of old grants have no label.
 export type Actor =
   | { type: "user"; userId: string }
   | {
@@ -30,9 +31,13 @@ export type Actor =
       tokenId: string;
       scope: McpScope;
       spendCapCents: number;
+      label?: string;
     }
-  | { type: "assistant"; userId: string }
   | { type: "system" };
+
+// The actor of a stored plan. Old plans of the removed in-app assistant hold the "assistant" actor.
+// Nothing creates it now. Readers show it, so old rows still render.
+export type StoredActor = Actor | { type: "assistant"; userId: string };
 
 export type CheckResult = { ok: true } | { ok: false; reason: string };
 
@@ -86,7 +91,7 @@ export interface Plan {
   cost: PlanCost;
   checks: PlanChecks;
   status: PlanStatus;
-  actor: Actor;
+  actor: StoredActor;
   expiresAt: Date;
   createdAt: Date;
   executedAt: Date | null;

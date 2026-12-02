@@ -16,6 +16,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 - Every write to pages, nodes and tokens goes through `applyOps` (`features/design/server/apply-ops.ts`). It checks the whole batch, writes it in one transaction, bumps `project.version` and logs a `design_change`. Never write those tables anywhere else.
 - `applyOpsLocally` (`features/design/apply-local.ts`) is the same ops in memory. The editor uses it for instant edits and undo; MCP uses it to lint a write before it is saved. Keep both in step when you add an op.
+- `/mcp` serves only Soroi Account's MCP relay. It accepts only a relay token (`relayClaimsFromRequest` from `@soroi/mcp`), answers `tools/list` and `tools/call` without `initialize`, and has no CORS. Read access does not register the write tools, so they are neither listed nor callable. Design has no MCP tokens or connect page of its own; links go to Account's `/agents` page.
 - MCP writes go through `writeThroughMiddleware`. Errors from the design lint stop the write when the project has god mode on. Unknown tokens always stop it.
 - The canvas (`node-style.ts`) and codegen (`codegen.ts`) follow the same layout rules. Change both together, or the canvas stops showing what the code does.
 - Codegen uses native Tailwind v4 classes only. Raw colors are the one exception: they come out as `bg-[#hex]` and the overview offers to make them tokens.
@@ -23,7 +24,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 - Live updates are in-process (`live-bus.ts`). Running more than one server process needs Postgres LISTEN/NOTIFY first.
 - Dev mode never edits. Gestures, shortcuts and the context menu check `mode` before any write.
 - Keep the frontend god mode name out of the UI. Users see "team design rules" and "quality checks"; `project.god_mode` has no UI on purpose.
-- Soroi Account signs people in (`@soroi/auth`, read-only here). Projects and MCP tokens belong to the active Soroi workspace: every member may edit its projects, nobody sees another workspace. `getProjectBySlug` takes the workspace id, so every lookup is scoped.
+- Soroi Account signs people in (`@soroi/auth`, read-only here). Projects belong to the active Soroi workspace, and an MCP call acts in the workspace of its relay token: every member may edit its projects, nobody sees another workspace. `getProjectBySlug` takes the workspace id, so every lookup is scoped.
 - Tables live in the `design` Postgres schema of the shared suite database, next to `auth`. User ids are Soroi uuids without foreign keys.
 
 ## Data loading

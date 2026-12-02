@@ -271,7 +271,7 @@ export const DatabaseCredentialReveal = pgTable(
       .uuid()
       .notNull()
       .references(() => Workspace.id, { onDelete: "cascade" }),
-    // The person who may reveal it. MCP and assistant plans reveal to the user behind them.
+    // The person who may reveal it. MCP plans reveal to the user behind them.
     userId: t.text(),
     role: t.text().notNull(),
     database: t.text().notNull(),

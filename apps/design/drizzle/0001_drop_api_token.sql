@@ -1,0 +1,1 @@
+DROP TABLE "design"."api_token" CASCADE;

@@ -1,59 +1,25 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { createAuth, password, pg as pgAdapter } from "@soroi/auth";
 import { signInAs } from "@soroi/auth/testing";
-import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, test } from "vitest";
 import { client, expectStatus } from "../harness/api";
 import { useBrowser, expect as pwExpect } from "../harness/browser";
 import { authUrl, git, localRepo, tryGit } from "../harness/git";
 import { useServer } from "../harness/server";
+import { suiteDatabaseReady, suiteDomain, suiteEnv as makeSuiteEnv, suiteIdentity } from "../harness/suite";
 
 // Suite mode: the hosted Soroi Git, where Soroi Account signs people in and Soroi workspaces own
-// the repositories. The identity tables live in a Postgres test database, migrated by @soroi/auth.
-// SOROI_TEST_AUTH_DATABASE_URL picks it; without it the file uses soroi_git_test on the local
-// Postgres, and skips when that server does not answer.
+// the repositories. harness/suite.ts sets up the identity database.
 
-const authDbUrl = process.env.SOROI_TEST_AUTH_DATABASE_URL ?? "postgres://localhost:5432/soroi_git_test";
 const run = randomBytes(4).toString("hex");
 const owner = `owner-${run}@suite.test`;
 const dev = `dev-${run}@suite.test`;
 const workspaceName = `Suite ${run}`;
-// @soroi/auth wants the cookie domain to contain the host of the server's URL.
-const domain = "localhost";
+const domain = suiteDomain;
 const accountOrigin = `http://account.${domain}:3075`;
 
-async function ensureDatabase(): Promise<boolean> {
-  const url = new URL(authDbUrl);
-  const name = url.pathname.slice(1);
-  url.pathname = "/postgres";
-  const admin = new pg.Client({ connectionString: url.toString() });
-  try {
-    await admin.connect();
-  } catch (err) {
-    console.warn(`suite-mode tests skipped: no Postgres at ${url.host} (${String(err)})`);
-    return false;
-  }
-  try {
-    const found = await admin.query("select 1 from pg_database where datname = $1", [name]);
-    if (found.rowCount === 0) await admin.query(`create database "${name}"`);
-  } finally {
-    await admin.end();
-  }
-  return true;
-}
-
-const ready = await ensureDatabase();
-const pool = new pg.Pool({ connectionString: authDbUrl, max: 3 });
-const auth = createAuth({
-  url: "http://127.0.0.1",
-  secret: randomBytes(32).toString("base64url"),
-  db: pgAdapter(pool),
-  methods: [password()],
-  cookie: { name: "soroi" },
-  workspaces: { roles: ["owner", "admin", "member"] },
-  migrate: "manual",
-});
+const ready = await suiteDatabaseReady("suite-mode");
+const { pool, auth } = suiteIdentity();
 
 let workspaceId = "";
 let devCookie = "";
@@ -81,11 +47,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-const suiteEnv = {
-  SOROI_AUTH_DATABASE_URL: authDbUrl,
-  SOROI_AUTH_SECRET: randomBytes(32).toString("base64url"),
-  SOROI_DOMAIN: domain,
-};
+const suiteEnv = makeSuiteEnv();
 const server = useServer(() => ({ admin: false, urlHost: domain, env: suiteEnv }));
 const browsing = useBrowser(server);
 
@@ -146,6 +108,8 @@ describe.skipIf(!ready)("suite mode", () => {
       `${accountOrigin}/people`,
     );
     await pwExpect(tab.getByText(`owner-${run}`)).toBeVisible();
+    await tab.goto("/settings/cli");
+    await pwExpect(tab.getByRole("link", { name: "AI agents" })).toHaveAttribute("href", `${accountOrigin}/agents`);
     await page.close();
   });
 

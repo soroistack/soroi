@@ -16,15 +16,13 @@ function sourceFiles(dir: string): string[] {
 }
 
 // Only a person approves or rejects plans, in the Deploy UI. CI tokens are made there too.
-describe("MCP and the assistant never approve, reject or make CI tokens", () => {
+describe("MCP never approves, rejects or makes CI tokens", () => {
   it("import no approve, reject or CI token code", () => {
-    const offenders = ["src/features/mcp", "src/features/assistant"]
-      .flatMap((dir) => sourceFiles(dir))
-      .filter((path) =>
-        /\b(approvePlan|rejectPlan|decidePlans|approveMany|rejectMany|createCiToken|setCiTokenApps|createDeployToken)\b|apps\/server\/ci-tokens/.test(
-          readFileSync(path, "utf8"),
-        ),
-      );
+    const offenders = sourceFiles("src/features/mcp").filter((path) =>
+      /\b(approvePlan|rejectPlan|decidePlans|approveMany|rejectMany|createCiToken|setCiTokenApps|createDeployToken)\b|apps\/server\/ci-tokens/.test(
+        readFileSync(path, "utf8"),
+      ),
+    );
     expect(offenders).toEqual([]);
   });
 

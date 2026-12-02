@@ -1,5 +1,5 @@
-import type { TokenActor } from "~/features/api-tokens/server/service";
 import type { DesignDocument, Op } from "~/features/design/design";
+import type { McpActor } from "~/features/mcp/server/mcp-actor";
 import type { ProjectRecord } from "~/features/projects/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { applyOpsLocally } from "~/features/design/apply-local";
@@ -13,7 +13,7 @@ export async function writeThroughMiddleware(
   db: DbOrTx,
   input: {
     project: ProjectRecord;
-    token: TokenActor;
+    actor: McpActor;
     message: string;
     buildOps: (doc: DesignDocument) => Op[] | { error: string };
   },
@@ -44,7 +44,7 @@ export async function writeThroughMiddleware(
   }
   const result = await applyOps(db, input.project.id, built, {
     source: "mcp",
-    actor: `${input.token.userName} (${input.token.name})`,
+    actor: `${input.actor.userName} (${input.actor.clientName})`,
     message: input.message,
   });
   if (!result.ok)

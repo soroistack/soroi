@@ -6,7 +6,7 @@ import { db } from "~/platform/db";
 // For *.test.ts files that need Postgres. `pnpm test` points POSTGRES_URL at soroi_design_test.
 export async function resetDatabase() {
   await db.execute(
-    sql`truncate table design.asset, design.design_change, design.design_token, design.node, design.page, design.api_token, design.project cascade`,
+    sql`truncate table design.asset, design.design_change, design.design_token, design.node, design.page, design.project cascade`,
   );
   await db.execute(sql`delete from auth.workspaces`);
   await db.execute(sql`delete from auth.users`);

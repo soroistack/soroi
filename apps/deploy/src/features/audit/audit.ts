@@ -4,6 +4,7 @@ import { CLOUD_RESOURCE_KINDS } from "~/features/cloud-resources/cloud-resources
 export const AUDIT_ACTOR_TYPES = [
   "user",
   "mcp",
+  // Only old events have it: the in-app assistant was removed. Kept so they still render and filter.
   "assistant",
   "system",
   "operator",
@@ -132,3 +133,16 @@ export const platformAuditListInput = z.object({
 });
 
 export type PlatformAuditListInput = z.input<typeof platformAuditListInput>;
+
+// Operations label MCP actors "MCP token <connection ID> (<agent name>)". Events of old OAuth grants
+// have no name; the grant ID finds it.
+export function mcpAuditLabel(actor: { tokenId: string; label?: string }) {
+  return actor.label
+    ? `MCP token ${actor.tokenId} (${actor.label})`
+    : `MCP token ${actor.tokenId}`;
+}
+
+export function parseMcpAuditLabel(label: string | null) {
+  const match = /^MCP token (\S+)(?: \((.+)\))?$/s.exec(label ?? "");
+  return match?.[1] ? { tokenId: match[1], agentName: match[2] ?? null } : null;
+}

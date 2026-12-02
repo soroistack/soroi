@@ -191,7 +191,7 @@ export const AppDatabaseReveal = pgTable("app_database_reveal", (t) => ({
     .uuid()
     .notNull()
     .references(() => Workspace.id, { onDelete: "cascade" }),
-  // MCP and assistant plans reveal to the user behind them.
+  // MCP plans reveal to the user behind them.
   userId: t.text(),
   // Cleared when revealed.
   encryptedPassword: t.text(),

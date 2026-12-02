@@ -8,7 +8,7 @@ const tabs = [
   { id: "integrations", label: "Integrations" },
   { id: "appearance", label: "Appearance" },
   { id: "runners", label: "Runners" },
-  { id: "cli", label: "MCP & CLI" },
+  { id: "cli", label: "CLI" },
   { id: "account", label: "Account" },
 ] as const;
 

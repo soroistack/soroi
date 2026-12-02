@@ -14,7 +14,6 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
-import { Route as AppConnectRouteImport } from './routes/_app.connect'
 import { Route as AppNewRouteImport } from './routes/_app.new'
 import { Route as ApiAssetsRouteImport } from './routes/api.assets'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -46,11 +45,6 @@ const SignUpRoute = SignUpRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppConnectRoute = AppConnectRouteImport.update({
-  id: '/connect',
-  path: '/connect',
   getParentRoute: () => AppRoute,
 } as any)
 const AppNewRoute = AppNewRouteImport.update({
@@ -99,7 +93,6 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
-  '/connect': typeof AppConnectRoute
   '/new': typeof AppNewRoute
   '/api/assets': typeof ApiAssetsRoute
   '/api/health': typeof ApiHealthRoute
@@ -113,7 +106,6 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
-  '/connect': typeof AppConnectRoute
   '/new': typeof AppNewRoute
   '/api/assets': typeof ApiAssetsRoute
   '/api/health': typeof ApiHealthRoute
@@ -130,7 +122,6 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
-  '/_app/connect': typeof AppConnectRoute
   '/_app/new': typeof AppNewRoute
   '/api/assets': typeof ApiAssetsRoute
   '/api/health': typeof ApiHealthRoute
@@ -148,7 +139,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/sign-in'
     | '/sign-up'
-    | '/connect'
     | '/new'
     | '/api/assets'
     | '/api/health'
@@ -162,7 +152,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/sign-in'
     | '/sign-up'
-    | '/connect'
     | '/new'
     | '/api/assets'
     | '/api/health'
@@ -178,7 +167,6 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/sign-in'
     | '/sign-up'
-    | '/_app/connect'
     | '/_app/new'
     | '/api/assets'
     | '/api/health'
@@ -237,13 +225,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/connect': {
-      id: '/_app/connect'
-      path: '/connect'
-      fullPath: '/connect'
-      preLoaderRoute: typeof AppConnectRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/new': {
@@ -306,7 +287,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppConnectRoute: typeof AppConnectRoute
   AppNewRoute: typeof AppNewRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPProjectOverviewRoute: typeof AppPProjectOverviewRoute
@@ -314,7 +294,6 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppConnectRoute: AppConnectRoute,
   AppNewRoute: AppNewRoute,
   AppIndexRoute: AppIndexRoute,
   AppPProjectOverviewRoute: AppPProjectOverviewRoute,

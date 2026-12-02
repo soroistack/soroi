@@ -78,7 +78,7 @@ async function postKey(request: Request, viewer: Viewer) {
   return res.ok ? json(200, res.key) : apiError(res.status, res.message);
 }
 
-// API v1 is the public API for the pgit CLI and MCP. docs/api-v1.md describes it.
+// API v1 is the public API for the pgit CLI. MCP tools call it too. docs/api-v1.md describes it.
 const routes: Route[] = [
   {
     method: "GET",
@@ -315,13 +315,16 @@ function match(pattern: string[], segments: string[]) {
   return segments.length === pattern.length ? { params, rest: [] } : null;
 }
 
-export async function handleApiV1(request: Request) {
+function segmentsOf(request: Request) {
   const path = new URL(request.url).pathname.replace(/^\/api\/v1\/?/, "");
-  const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
-  const protocol = runnerProtocol(request, segments);
-  if (protocol) return protocol;
-  const auth = await apiViewer(request);
-  if (!auth.ok) return unauthorized();
+  return path.split("/").filter(Boolean).map(decodeURIComponent);
+}
+
+async function dispatch(
+  request: Request,
+  segments: string[],
+  viewer: Viewer | null,
+) {
   let methodMismatch = false;
   for (const route of routes) {
     const found = match(route.pattern, segments);
@@ -330,8 +333,23 @@ export async function handleApiV1(request: Request) {
       methodMismatch = true;
       continue;
     }
-    if (route.login && !auth.viewer) return unauthorized();
-    return route.run({ request, viewer: auth.viewer, ...found });
+    if (route.login && !viewer) return unauthorized();
+    return route.run({ request, viewer, ...found });
   }
   return methodMismatch ? apiError(405, "Method not allowed") : notFound();
+}
+
+export async function handleApiV1(request: Request) {
+  const segments = segmentsOf(request);
+  const protocol = runnerProtocol(request, segments);
+  if (protocol) return protocol;
+  const auth = await apiViewer(request);
+  if (!auth.ok) return unauthorized();
+  return dispatch(request, segments, auth.viewer);
+}
+
+// MCP runs its tools as the person that Soroi Account vouched for. The request carries no
+// credentials, and the runner protocol stays out of reach.
+export function handleApiV1AsViewer(request: Request, viewer: Viewer) {
+  return dispatch(request, segmentsOf(request), viewer);
 }

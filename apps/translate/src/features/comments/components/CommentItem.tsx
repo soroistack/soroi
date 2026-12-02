@@ -22,7 +22,9 @@ export function CommentItem({
           <Badge
             tone="accent"
             title={
-              comment.tokenName ? `Token: ${comment.tokenName}` : undefined
+              comment.tokenName
+                ? `${comment.source === "mcp" ? "Agent" : "Token"}: ${comment.tokenName}`
+                : undefined
             }
           >
             {SOURCE_LABELS[comment.source]}

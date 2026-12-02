@@ -32,10 +32,21 @@ export function TopBar({
       }
       actions={
         viewer ? (
-          <Link href="/sites/new" className={buttonClasses("secondary", "sm")}>
-            <Icon name="plus" className="size-3.5" />
-            Add app
-          </Link>
+          <>
+            <Link
+              href={accountUrl("/agents")}
+              className={buttonClasses("ghost", "sm")}
+            >
+              AI agents
+            </Link>
+            <Link
+              href="/sites/new"
+              className={buttonClasses("secondary", "sm")}
+            >
+              <Icon name="plus" className="size-3.5" />
+              Add app
+            </Link>
+          </>
         ) : (
           <Link
             href={accountUrl("/login")}

@@ -1,4 +1,4 @@
-import type { Actor, PlanChecks } from "~/features/operations/operations";
+import type { PlanChecks, StoredActor } from "~/features/operations/operations";
 import type { PlanDraft } from "~/features/operations/server/define-operation";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
@@ -25,7 +25,7 @@ export const OperationPlan = pgTable(
     input: t.jsonb().$type<unknown>().notNull(),
     inputHash: t.text().notNull(),
     plan: t.jsonb().$type<StoredPlan>().notNull(),
-    actor: t.jsonb().$type<Actor>().notNull(),
+    actor: t.jsonb().$type<StoredActor>().notNull(),
     status: t.text({ enum: PLAN_STATUSES }).notNull().default("pending"),
     // True when the approval policy approved the plan without a person. Counts toward the MCP token's spend cap.
     autoApproved: t.boolean().notNull().default(false),

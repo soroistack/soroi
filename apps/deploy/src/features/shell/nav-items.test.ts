@@ -43,7 +43,6 @@ describe("nav items", () => {
     ]);
     expect(labels(navItemsIn("account"))).toEqual([
       "Costs",
-      "Agents",
       "Audit log",
       "Settings",
     ]);

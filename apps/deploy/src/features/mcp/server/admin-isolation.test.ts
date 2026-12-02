@@ -15,16 +15,14 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-// The superadmin panel is for the owner in the browser only. Agents and the assistant never see it.
-describe("MCP and the assistant never reach the superadmin panel", () => {
+// The superadmin panel is for the owner in the browser only. Agents never see it.
+describe("MCP never reaches the superadmin panel", () => {
   it("imports no admin code and no platform-wide reads", () => {
-    const offenders = ["src/features/mcp", "src/features/assistant"]
-      .flatMap((dir) => sourceFiles(dir))
-      .filter((path) =>
-        /features\/admin|operatorCan|operatorProcedure|getPlatformOverview|listPlatformAuditEvents|searchAllWorkspaces|getPlatformBillingOverview/.test(
-          readFileSync(path, "utf8"),
-        ),
-      );
+    const offenders = sourceFiles("src/features/mcp").filter((path) =>
+      /features\/admin|operatorCan|operatorProcedure|getPlatformOverview|listPlatformAuditEvents|searchAllWorkspaces|getPlatformBillingOverview/.test(
+        readFileSync(path, "utf8"),
+      ),
+    );
     expect(offenders).toEqual([]);
   });
 

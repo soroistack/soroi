@@ -122,17 +122,11 @@ sudo systemctl enable --now pgit-runner
 
 [docs/runner-protocol.md](docs/runner-protocol.md) describes how runners talk to the server.
 
-## CLI and MCP
+## CLI
 
 `pgit` is also the command-line tool, like `gh`. A server offers it for download at `/download/pgit` when a `pgit` binary sits next to the server binary, or with `--pgit-binary`: `pgit login`, `pgit mr create`, `pgit pipeline list`, `pgit job log 12 --follow`. See [crates/pgit/README.md](crates/pgit/README.md).
 
-The server has an MCP endpoint at `/mcp`, so AI agents can read code, open and merge merge requests, and read pipeline logs. Settings, CLI and MCP makes a token and shows the ready commands. For example in Claude Code:
-
-```sh
-claude mcp add --transport http plaingit https://git.example.com/mcp --header "Authorization: Bearer pgt_..."
-```
-
-Both use [API v1](docs/api-v1.md), which you can also call yourself with an access token.
+Settings, CLI makes a token and shows the ready commands. `pgit` uses [API v1](docs/api-v1.md), which you can also call yourself with an access token. A self-hosted server has no MCP endpoint: `/mcp` answers 404.
 
 ## CI: webhooks and the Checks API
 

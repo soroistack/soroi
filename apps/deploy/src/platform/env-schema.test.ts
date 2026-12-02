@@ -83,7 +83,6 @@ describe("parseServerEnv in production", () => {
 
   it.each([
     [{ HETZNER_API_BASE: "http://localhost:4010/v1" }, /HETZNER_API_BASE/],
-    [{ ASSISTANT_FAKE_MODEL: "1" }, /ASSISTANT_FAKE_MODEL/],
     [
       { APP_BUCKETS_S3_DEV_ENDPOINT: "http://localhost:4020" },
       /APP_BUCKETS_S3_DEV_ENDPOINT/,
@@ -178,7 +177,6 @@ describe("parseServerEnv outside production", () => {
       AUTH_SECRET: "dev-secret-dev-secret-dev-secret-dev",
       ENCRYPTION_KEYS: `v1:${key(1)}`,
       HETZNER_API_BASE: "http://localhost:4010/v1",
-      ASSISTANT_FAKE_MODEL: "1",
     });
     expect(env.HETZNER_API_BASE).toBe("http://localhost:4010/v1");
   });
