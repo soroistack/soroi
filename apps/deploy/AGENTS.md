@@ -350,8 +350,8 @@ src/
 - The `@soroi/auth` options in `features/accounts/server/auth.ts` (cookie name and domain, roles, pages) match the other suite apps (`apps/analytics`, `apps/translate`).
 - `USER_ID_COLUMNS` and `ACTOR_COLUMNS` in `accounts/server/identity-import.ts` list every column with a user id. Add a new one there until the import has run in production.
 - `ops/build-agent.sh` repeats the `bun build` flags of the `agent:build` script.
-- Node 24.22.3 is in `.nvmrc`, `package.json` `engines` and `ops/server-setup.sh` (`@soroi/auth` needs Node 24.7+). Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
+- Node 24.22.3 is in `.nvmrc`, `package.json` `engines`, `ops/server-setup.sh` and `ops/mvp/switch-env.sh` (`@soroi/auth` needs Node 24.7+). Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
 - The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.9) and `.env.example`.
 - The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.
-- Dokkr's port on its app server, 3009, is in `ops/mvp/pm2.config.cjs`, `ops/mvp/deploy.sh` and `docs/mvp.md` (with `/etc/dokkr/local-sites.json` on the server).
+- Dokkr's port on its app server, 3009, is in `ops/mvp/pm2.config.cjs`, `ops/mvp/deploy.sh`, `ops/mvp/switch-env.sh` and `docs/mvp.md` (with `/etc/dokkr/local-sites.json` on the server).
 - Caddy's fallback headers (`ops/caddy/Caddyfile`) are a subset of `SECURITY_HEADERS`. Change both.
