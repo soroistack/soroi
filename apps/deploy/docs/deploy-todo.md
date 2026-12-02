@@ -1,17 +1,17 @@
-# Move the apps to Dokkr: copy-paste todo
+# Move the apps to Soroi Deploy: copy-paste todo
 
 Run the blocks top to bottom. Each block says where it runs:
 
 - **[local]** your machine, in a normal terminal.
 - **[old box]** the old pm2 box that still runs the apps. Open it with `ssh kaarel-hetzner`.
-- **[dokkr]** the app server that runs Dokkr and the moved apps: `ssh root@135.181.27.165`.
+- **[dokkr]** the app server that runs Soroi Deploy and the moved apps: `ssh root@135.181.27.165`.
 - **[browser]** a web page. Nothing to paste into a terminal.
 
 `<...>` marks the few values you type yourself. Background and the reasons behind each step are in
 `docs/mvp.md` (section numbers in brackets).
 
-Done already: Dokkr runs at https://dokkr.kaarel.dev on the app server `ubuntu-4gb-hel1-1` (CX23,
-`135.181.27.165`), with the GitHub App, the locked backup bucket and automatic deploys of Dokkr itself
+Done already: Soroi Deploy runs at https://dokkr.kaarel.dev on the app server `ubuntu-4gb-hel1-1` (CX23,
+`135.181.27.165`), with the GitHub App, the locked backup bucket and automatic deploys of Soroi Deploy itself
 (`docs/mvp.md` sections 1 and 2).
 
 ## 1. Terminal setup
@@ -56,14 +56,14 @@ sleep 300; curl -sI https://test-models.kaarel.dev | head -1
 
 Must print `HTTP/2 200` (or a redirect). Then:
 
-- **[local]** push any small commit to `kaareloun/models.kaarel.dev`. Dokkr must deploy it by itself.
+- **[local]** push any small commit to `kaareloun/models.kaarel.dev`. Soroi Deploy must deploy it by itself.
 - **[browser]** Deploys tab: Roll back to the previous deploy, then deploy the newest again.
 
 **Database test** (before moving rehviekspress). **[browser]** On the test app: Database → Add Postgres. The
 plan must say "Copy the database every night, encrypted, to the locked backup bucket". Within 15 minutes,
 Databases → the server's Postgres shows "Locked copies: Copied".
 
-**[local]** Restore drill: download, decrypt and restore into a scratch database (keys: `OFFSITE_*` in Dokkr's `.env`):
+**[local]** Restore drill: download, decrypt and restore into a scratch database (keys: `OFFSITE_*` in Soroi Deploy's `.env`):
 
 ```bash
 export AWS_ACCESS_KEY_ID=<access key> AWS_SECRET_ACCESS_KEY=<secret key>
@@ -75,12 +75,12 @@ createdb dokkr_drill && pg_restore --no-owner --dbname dokkr_drill /tmp/drill.du
 dropdb dokkr_drill; rm -f /tmp/drill.dump /tmp/drill.dump.gpg
 ```
 
-The restore must run without errors. Then clean up: in Dokkr remove the test app's database (Database tab),
+The restore must run without errors. Then clean up: in Soroi Deploy remove the test app's database (Database tab),
 delete the app (Manage → Delete), and delete the `test-models` A record.
 
 ## 3. Move the live apps, one at a time [4]
 
-| Old pm2 name        | Repo                           | Domain             | Old folder                 | Dokkr settings                                         |
+| Old pm2 name        | Repo                           | Domain             | Old folder                 | Soroi Deploy settings                                  |
 | ------------------- | ------------------------------ | ------------------ | -------------------------- | ------------------------------------------------------ |
 | `kaarel.dev`        | `kaareloun/kaarel.dev`         | kaarel.dev         | `/root/kaarel.dev`         | none                                                   |
 | `models.kaarel.dev` | `kaareloun/models.kaarel.dev`  | models.kaarel.dev  | `/root/models.kaarel.dev`  | none                                                   |
@@ -94,14 +94,14 @@ Stays on pm2 for now: `deals.kaarel.dev` (no web page) and `leads.kaarel.dev` (d
 
 ### For each app
 
-**[local]** Set the row's values (`SLUG` is the app name you give it in Dokkr), then print its old env:
+**[local]** Set the row's values (`SLUG` is the app name you give it in Soroi Deploy), then print its old env:
 
 ```bash
-APP=<old pm2 name> DIR=<old folder> DOMAIN=<domain> REPO=<repo> SLUG=<app name in Dokkr>
+APP=<old pm2 name> DIR=<old folder> DOMAIN=<domain> REPO=<repo> SLUG=<app name in Soroi Deploy>
 ssh $OLD_BOX "cat $DIR/.env 2>/dev/null || echo '(no .env)'"
 ```
 
-**[browser]** Dokkr → New app: name `$SLUG`, the repo, `main`, the app server. Settings: the table's column.
+**[browser]** Soroi Deploy → New app: name `$SLUG`, the repo, `main`, the app server. Settings: the table's column.
 Environment → Paste a .env file (the output above). Deploy until _Live_.
 
 **Files** (home.kaarel.dev and planner.kaarel.dev only), **[local]**, after the first deploy:
@@ -113,10 +113,10 @@ ssh root@$APP_SERVER "C=\$(docker ps -q --filter label=dokkr.app=$SLUG | head -1
   docker cp /tmp/app-data.tgz \$C:/tmp/ && docker exec \$C tar -C /app -xzf /tmp/app-data.tgz && rm /tmp/app-data.tgz"
 ```
 
-Then restart the app in Dokkr (the menu next to Deploy). If the container has no `tar`, use `docs/mvp.md`
+Then restart the app in Soroi Deploy (the menu next to Deploy). If the container has no `tar`, use `docs/mvp.md`
 section 6.
 
-**[browser]** Dokkr → the app → Domains → add the domain. At the DNS host: change the domain's A record from
+**[browser]** Soroi Deploy → the app → Domains → add the domain. At the DNS host: change the domain's A record from
 the old box's IP to `135.181.27.165`. Delete any AAAA record for it.
 
 **[local]** Wait for the switch:
@@ -126,7 +126,7 @@ until [ "$(dig +short $DOMAIN)" = "$APP_SERVER" ]; do sleep 30; done; echo "DNS 
 sleep 300; curl -sI https://$DOMAIN | head -1
 ```
 
-When the domain shows _Active_ in Dokkr and the site works, wait one more day (old DNS answers expire), then
+When the domain shows _Active_ in Soroi Deploy and the site works, wait one more day (old DNS answers expire), then
 retire the old process:
 
 **[old box]**
@@ -147,7 +147,7 @@ gh workflow disable deploy.yml -R "$REPO"     # for rehvivordlus.ee: deploy-list
 
 ### rehviekspress
 
-Two Dokkr apps from `kaareloun/rehviekspress`:
+Two Soroi Deploy apps from `kaareloun/rehviekspress`:
 
 | Setting         | rehviekspress.ee                        | rehvivordlus.ee                        |
 | --------------- | --------------------------------------- | -------------------------------------- |
@@ -158,7 +158,7 @@ Two Dokkr apps from `kaareloun/rehviekspress`:
 
 Do the database move at a quiet hour: bookings made on the old site after the dump are not copied.
 
-**[browser]** rehviekspress.ee in Dokkr: paste its `.env` **first**, then Database → Add Postgres (it replaces
+**[browser]** rehviekspress.ee in Soroi Deploy: paste its `.env` **first**, then Database → Add Postgres (it replaces
 `DATABASE_URL`). Note the role, database and password it shows once.
 
 **[local]** Dump the old database:
@@ -184,13 +184,13 @@ Then deploy rehviekspress.ee, and switch its A record as in "For each app".
 
 ## 4. Afterwards
 
-- Dokkr makes a locked copy of every database each night. Look at the server's Postgres page now and then.
+- Soroi Deploy makes a locked copy of every database each night. Look at the server's Postgres page now and then.
 - Later (Claude): switch to dokkr.dev, a "restore this copy" button, support for apps without a web page
   (deals.kaarel.dev), fix the flaky `bundle.db.test.ts` CI test.
 
 ## If something breaks
 
-- Dokkr does not start after a deploy: **[dokkr]** `pm2 logs dokkr --lines 100`. Roll back:
+- Soroi Deploy does not start after a deploy: **[dokkr]** `pm2 logs dokkr --lines 100`. Roll back:
 
   ```bash
   cd /root/dokkr && mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr
@@ -198,7 +198,7 @@ Then deploy rehviekspress.ee, and switch its A record as in "For each app".
 
 - An app breaks after its A record switch: point the record back to the old box's IP. The old pm2 process
   runs until you retire it in step 3.
-- Forgot the Dokkr password: **[dokkr]**
+- Forgot the Soroi Deploy password: **[dokkr]**
 
   ```bash
   cd /root/dokkr && . ~/.nvm/nvm.sh && nvm use >/dev/null && corepack pnpm owner:set kaareloun@gmail.com "Kaarel"

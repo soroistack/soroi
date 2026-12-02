@@ -1,6 +1,6 @@
 # DESIGN.md
 
-Dokkr is a mission-control console, not an admin template. These rules are binding for every screen. Tokens live in `src/styles.css`; primitives live in `src/ui/`. Use them. Do not invent new colors, radii, shadows or durations in feature code.
+Soroi Deploy is a mission-control console, not an admin template. These rules are binding for every screen. Tokens live in `src/styles.css`; primitives live in `src/ui/`. Use them. Do not invent new colors, radii, shadows or durations in feature code.
 
 ## Concept
 

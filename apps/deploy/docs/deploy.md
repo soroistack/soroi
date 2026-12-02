@@ -1,4 +1,4 @@
-# Deploying Dokkr to https://dokkr.kaarel.dev
+# Deploying Soroi Deploy to https://dokkr.kaarel.dev
 
 The first-launch checklist, then day-to-day operation. Do the sections in order. Every value is the one to use.
 Files: `ops/` (server, pm2, Caddy, deploy scripts), `.github/workflows/deploy.yml`, `src/platform/env-schema.ts`
@@ -20,11 +20,11 @@ Postgres advisory locks.
 
 Keep the replies in the operator archive.
 
-- **Hetzner** (support ticket from the operator account): "Dokkr resells Hetzner Cloud servers, Volumes, IPs,
+- **Hetzner** (support ticket from the operator account): "Soroi Deploy resells Hetzner Cloud servers, Volumes, IPs,
   load balancers, DNS zones and Storage Boxes to its own customers, who never get Hetzner access. All resources sit in
-  Dokkr's own projects and Dokkr pays Hetzner. Is this allowed under your terms (Cloud and Storage Box)? Is there
+  Soroi Deploy's own projects and Soroi Deploy pays Hetzner. Is this allowed under your terms (Cloud and Storage Box)? Is there
   anything we must show the end customer?" Ask in the same ticket for the limits in section 1.3.
-- **Porkbun** (support@porkbun.com): "Dokkr registers domains through the API in the end customer's own name (registrant
+- **Porkbun** (support@porkbun.com): "Soroi Deploy registers domains through the API in the end customer's own name (registrant
   = the customer) and charges them. Is reselling through the API allowed on a normal account? Do you need a reseller
   agreement, and who is the registrant of record for ICANN?" Also ask for the IP allowlist (section 7.4).
 - **INWX**: the same question for .ee and .fi. Ask whether the account needs the reseller tier.
@@ -35,19 +35,19 @@ Keep the replies in the operator archive.
 
 Create these in the Hetzner Console (Cloud):
 
-| Project              | Purpose                                                                                               | Token in Dokkr?                                                                                  |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `dokkr-operator`     | Dokkr's own server, Volume, Primary IPs and the bucket for Dokkr's own DB backups                     | **No.** Dokkr never gets this token, so a compromised Dokkr cannot delete itself or its backups. |
-| `dokkr-backups`      | Backup Storage Boxes for shared Postgres, and the Object Storage buckets for managed-database backups | Yes, purpose **Backups**                                                                         |
-| `dokkr-workspaces-1` | Tenant resources. Add `-2`, `-3` … when one fills up                                                  | Yes, purpose **Workspaces**                                                                      |
+| Project              | Purpose                                                                                               | Token in Soroi Deploy?                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `dokkr-operator`     | Soroi Deploy's own server, Volume, Primary IPs and the bucket for Soroi Deploy's own DB backups       | **No.** Soroi Deploy never gets this token, so a compromised Soroi Deploy cannot delete itself or its backups. |
+| `dokkr-backups`      | Backup Storage Boxes for shared Postgres, and the Object Storage buckets for managed-database backups | Yes, purpose **Backups**                                                                                       |
+| `dokkr-workspaces-1` | Tenant resources. Add `-2`, `-3` … when one fills up                                                  | Yes, purpose **Workspaces**                                                                                    |
 
-### 1.2 API tokens (added in Dokkr's operator console, never in `.env`)
+### 1.2 API tokens (added in Soroi Deploy's operator console, never in `.env`)
 
 For `dokkr-backups` and each `dokkr-workspaces-N`: Project → Security → API tokens → Generate, permission
 **Read & Write**, description `dokkr-production`. Copy it once. After the first deploy, sign in to the superadmin panel
 (https://dokkr.kaarel.dev/admin/sign-in, section 7.9) and add it
 at https://dokkr.kaarel.dev/admin/projects/new (name = project name, purpose as above, max workspaces **50** for the
-first workspaces project, "accepts workspaces" on). Dokkr stores it encrypted and checks it with one read.
+first workspaces project, "accepts workspaces" on). Soroi Deploy stores it encrypted and checks it with one read.
 
 ### 1.3 Limits to request (support ticket, per project)
 
@@ -66,7 +66,7 @@ New accounts start with low limits. Ask for:
   Put them in `.env` as `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` and
   `BACKUP_S3_BUCKETS={"fsn1":"dokkr-db-backups-fsn1","nbg1":"dokkr-db-backups-nbg1","hel1":"dokkr-db-backups-hel1"}`.
   Managed databases are offered only in these locations.
-- **Dokkr's own database** (project `dokkr-operator`): one bucket in a **different location than the Dokkr server**, e.g.
+- **Soroi Deploy's own database** (project `dokkr-operator`): one bucket in a **different location than the Soroi Deploy server**, e.g.
   `dokkr-control-plane-hel1` when the server is in fsn1. Versioning on, Object Lock on with a default retention of
   14 days (governance), lifecycle: delete noncurrent versions after 45 days. Generate S3 credentials in this project.
   They go only into `/root/dokkr-setup.env` on the server (section 3), never into `.env`.
@@ -75,9 +75,9 @@ The S3 keys cover their whole project. This is why the two kinds of backup live 
 
 ### 1.5 Backup Storage Box (shared Postgres on app servers)
 
-After the first deploy: open the `dokkr-backups` project page in Dokkr's operator console and either order a box
+After the first deploy: open the `dokkr-backups` project page in Soroi Deploy's operator console and either order a box
 (BX11 is enough to start) or register one you made in the Console (project `dokkr-backups`). Sub-accounts need the box's
-pinned host keys. Get them **from a Hetzner server** (port 23 is closed outside Hetzner), e.g. the Dokkr server:
+pinned host keys. Get them **from a Hetzner server** (port 23 is closed outside Hetzner), e.g. the Soroi Deploy server:
 
 ```sh
 ssh-keyscan -p 23 uXXXXX.your-storagebox.de 2>/dev/null
@@ -85,7 +85,7 @@ ssh-keyscan -p 23 uXXXXX.your-storagebox.de 2>/dev/null
 
 Paste the output into the box's host keys field. Check one fingerprint against the Console (Storage Box → Overview).
 
-### 1.6 The Dokkr server
+### 1.6 The Soroi Deploy server
 
 In project `dokkr-operator`:
 
@@ -102,7 +102,7 @@ In project `dokkr-operator`:
 
 ## 2. DNS
 
-At the DNS host of `kaarel.dev` (Dokkr never hosts `kaarel.dev`, see `RESERVED_DOMAINS`):
+At the DNS host of `kaarel.dev` (Soroi Deploy never hosts `kaarel.dev`, see `RESERVED_DOMAINS`):
 
 | Name               | Type | Value                                            | TTL |
 | ------------------ | ---- | ------------------------------------------------ | --- |
@@ -142,7 +142,7 @@ GitHub repository (Settings → Deploy keys, **read-only**, title `dokkr-1`), th
 any number of times. It sets up: packages, 4 GB swap, ufw (22, 80, 443), fail2ban (SSH), unattended security upgrades
 (no automatic reboot), SSH keys-only, user `dokkr`, the Volume at `/mnt/dokkr-data`, Postgres 17 (PGDG) with its data on
 the Volume, role and database `dokkr`, Caddy with `ops/caddy/Caddyfile`, fnm + Node 22.23.4, pnpm 10.19.0 (corepack),
-pm2 (systemd unit `pm2-dokkr`, pm2-logrotate), Bun 1.4.4, the clone at `/home/dokkr/dokkr`, a first `.env`, Dokkr's
+pm2 (systemd unit `pm2-dokkr`, pm2-logrotate), Bun 1.4.4, the clone at `/home/dokkr/dokkr`, a first `.env`, Soroi Deploy's
 own Postgres settings and pgBackRest (stanza `dokkr`, weekly full Sunday 03:15 UTC, daily diff, WAL archiving, first
 full backup).
 
@@ -178,7 +178,7 @@ The setup script writes it from `.env.example` with `APP_ENV`, `VITE_APP_ENV`, `
 | `APP_ENV`, `VITE_APP_ENV`                                                   | `production` (both)                                                                                                          |
 | `BASE_URL`                                                                  | `https://dokkr.kaarel.dev`                                                                                                   |
 | `OPERATOR_EMAILS`                                                           | who gets operator alert emails (low registrar balance, failed refunds), comma-separated. It gives **no** access to `/admin`. |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Dokkr <dokkr@kaarel.dev>`                                                                                      |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Soroi Deploy <dokkr@kaarel.dev>`                                                                               |
 | `IDENTITY_DATABASE_URL`, `SOROI_DOMAIN`, `VITE_SOROI_DOMAIN`                | **required**: Soroi Account's database and the suite domain. Sign-in (Google, GitHub, password) lives in Soroi Account       |
 | `HETZNER_API_BASE`                                                          | **empty**                                                                                                                    |
 | `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                                 |
@@ -230,7 +230,7 @@ Optional: Settings → Environments → `production` → required reviewers, so 
 
 1. Account country Estonia. Activate payments, set the statement descriptor `DOKKR` and the support email.
 2. **Stripe Tax:** Settings → Tax. Origin address = the company address in Estonia. Add registrations: **Estonia** (VAT)
-   and **EU One-Stop Shop (Union OSS)** once registered with EMTA, because Dokkr sells to consumers in other EU
+   and **EU One-Stop Shop (Union OSS)** once registered with EMTA, because Soroi Deploy sells to consumers in other EU
    countries. Default product tax code: _Electronically supplied services_ (`txcd_10000000`); ask the accountant whether
    a more exact code fits hosting and domains. Prices exclude VAT; every invoice has `automatic_tax`. Reverse charge
    for EU business customers needs no extra Stripe setting: Stripe Tax with the Union OSS registration applies it to
@@ -251,7 +251,7 @@ Optional: Settings → Environments → `production` → required reviewers, so 
 
 ### 7.2 GitHub App (app deploys)
 
-github.com → Settings → Developer settings → GitHub Apps → New (under the account or organisation that owns Dokkr):
+github.com → Settings → Developer settings → GitHub Apps → New (under the account or organisation that owns Soroi Deploy):
 
 | Field                                                  | Value                                                                                                                      |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
@@ -272,8 +272,8 @@ Generate a private key → `GITHUB_APP_PRIVATE_KEY` (the PEM on one line with li
 ### 7.3 GitLab OAuth application
 
 gitlab.com → User settings → Applications (or a group's Applications):
-name `Dokkr`, redirect URI `https://dokkr.kaarel.dev/api/git/gitlab/callback`, confidential **on**, scopes **`api`** and
-**`read_user`** (Dokkr reads repositories, adds project webhooks and posts commit statuses). Application ID →
+name `Soroi Deploy`, redirect URI `https://dokkr.kaarel.dev/api/git/gitlab/callback`, confidential **on**, scopes **`api`** and
+**`read_user`** (Soroi Deploy reads repositories, adds project webhooks and posts commit statuses). Application ID →
 `GITLAB_CLIENT_ID`, secret → `GITLAB_CLIENT_SECRET`, `GITLAB_BASE_URL=https://gitlab.com`.
 
 ### 7.4 Porkbun
@@ -292,7 +292,7 @@ name `Dokkr`, redirect URI `https://dokkr.kaarel.dev/api/git/gitlab/callback`, c
 1. Make an OT&E account at https://ote.inwx.com and test locally with `INWX_OTE=true`, `APP_ENV=development`.
    Check the .ee `extData` keys there. Production refuses `INWX_OTE`.
 2. Production: an INWX account (company, with the reseller tier if INWX asks), prepaid balance. Create an API sub-user
-   **without 2FA** (Dokkr's client does not send a TAN) and with rights for domains and contacts only →
+   **without 2FA** (Soroi Deploy's client does not send a TAN) and with rights for domains and contacts only →
    `INWX_USERNAME`, `INWX_PASSWORD`. Restrict it to the server IPs in INWX's account settings.
 
 ### 7.6 Resend
@@ -300,12 +300,12 @@ name `Dokkr`, redirect URI `https://dokkr.kaarel.dev/api/git/gitlab/callback`, c
 Add domain `kaarel.dev` (region EU). Add the DNS records Resend shows (DKIM TXT on `resend._domainkey`, the MX and SPF
 TXT on the `send` subdomain). Add `_dmarc.kaarel.dev TXT "v=DMARC1; p=quarantine; rua=mailto:<you>"` if there is none.
 Wait for "Verified". API key with "Sending access" for this domain only → `RESEND_API_KEY`.
-`EMAIL_FROM=Dokkr <dokkr@kaarel.dev>`.
+`EMAIL_FROM=Soroi Deploy <dokkr@kaarel.dev>`.
 
 ### 7.7 Anthropic (in-app assistant)
 
 Console → a workspace `dokkr-production` → API key → `ANTHROPIC_API_KEY`. `ASSISTANT_MODEL=claude-sonnet-5-5`.
-`ASSISTANT_MONTHLY_BUDGET_CENTS=500` is Dokkr's cap per customer workspace and month. Also set a monthly spend limit on
+`ASSISTANT_MONTHLY_BUDGET_CENTS=500` is Soroi Deploy's cap per customer workspace and month. Also set a monthly spend limit on
 the Anthropic workspace (e.g. US$ 200) as the hard stop. Leave the key empty to turn the assistant off.
 
 ### 7.8 Sentry
@@ -327,7 +327,7 @@ https://dokkr.kaarel.dev/admin/sign-in (no other page links to it).
 
 1. https://console.cloud.google.com → create a project `dokkr` (or reuse one).
 2. APIs & Services → **OAuth consent screen** (Google Auth Platform → Branding / Audience / Data access):
-   - App name `Dokkr`, user support email and developer contact `kaareloun@gmail.com`, app logo optional.
+   - App name `Soroi Deploy`, user support email and developer contact `kaareloun@gmail.com`, app logo optional.
    - Authorized domain `kaarel.dev`; home page `https://dokkr.kaarel.dev`, privacy policy and terms URLs when they exist.
    - Audience **External**, publishing status **In production** (in "Testing" only listed test users can sign in, and
      refresh tokens expire after 7 days).
@@ -366,7 +366,7 @@ https://dokkr.kaarel.dev/admin/sign-in (no other page links to it).
 | Sign in with a password (any account, the owner's too), then open `/admin`                 | 404 "Lost in space"                                                                                                                                       |
 | Billing → add a card (live)                                                                | Stripe Elements loads (no CSP errors in the browser console), 3-D Secure works                                                                            |
 | Launch the smallest server, then delete it                                                 | plan → approve → running; the audit log shows both                                                                                                        |
-| Create an app server and connect GitHub                                                    | install flow returns to Dokkr; a push deploys; the commit gets a status                                                                                   |
+| Create an app server and connect GitHub                                                    | install flow returns to Soroi Deploy; a push deploys; the commit gets a status                                                                            |
 | Ask the assistant "What will this month cost?"                                             | answer streams (not the demo model)                                                                                                                       |
 | Stripe Dashboard → Webhooks → endpoint                                                     | recent deliveries return 200                                                                                                                              |
 | `sudo -u postgres pgbackrest --stanza=dokkr info` (as root)                                | one full backup, WAL archive current                                                                                                                      |
@@ -379,7 +379,7 @@ https://dokkr.kaarel.dev/admin/sign-in (no other page links to it).
 - **Older commit:** `git reset --hard <sha> && bash ops/deploy.sh`.
 - **A migration broke data:** migrations are not rolled back. Write a forward fix. For lost data, restore the database to
   a point in time (`ops/backup-check.md` steps, then `pgbackrest restore --delta --type=time --target=…` on the real
-  cluster with Dokkr stopped: `pm2 stop dokkr`).
+  cluster with Soroi Deploy stopped: `pm2 stop dokkr`).
 
 ## 11. Running it
 
@@ -403,5 +403,5 @@ https://dokkr.kaarel.dev/admin/sign-in (no other page links to it).
 
 ## 12. Open before public launch
 
-- The CSP allows inline scripts. TanStack Start can pass a nonce to the router stream, but Dokkr has no per-request
+- The CSP allows inline scripts. TanStack Start can pass a nonce to the router stream, but Soroi Deploy has no per-request
   nonce wiring yet. Add it after launch and check the browser console on every page type, Stripe Elements included.

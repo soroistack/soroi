@@ -1,4 +1,4 @@
-# Dokkr
+# Soroi Deploy
 
 Deploy your apps to your own Hetzner server: push to GitHub and it builds, ships with zero downtime and serves
 HTTPS. Many small apps share one server, each can get its own Postgres, and every database is copied each night,
@@ -8,8 +8,8 @@ Hetzner token, no billing. Test install: https://dokkr.kaarel.dev
 Go live: [docs/deploy-todo.md](./docs/deploy-todo.md) (copy-paste steps). Background: [docs/mvp.md](./docs/mvp.md).
 Rules for contributors and AI agents: [AGENTS.md](./AGENTS.md). Visual design: [DESIGN.md](./DESIGN.md).
 
-Dokkr started as Dokkr, a hosted multi-tenant console. That version is on the `dokkr-hosted` branch. Internal
-names (the agent, Docker labels, env names) still say `dokkr`.
+Soroi Deploy was called Dokkr and started as a hosted multi-tenant console. That version is on the `dokkr-hosted`
+branch. Internal names (the agent, Docker labels, env names, the pm2 process) still say `dokkr`.
 
 ## Run locally
 

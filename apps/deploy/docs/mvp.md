@@ -1,6 +1,6 @@
-# Dokkr MVP: replace the pm2 box
+# Soroi Deploy MVP: replace the pm2 box
 
-This branch strips Dokkr down to what replaces the current hosting: one owner, your own Hetzner token, app
+This branch strips Soroi Deploy down to what replaces the current hosting: one owner, your own Hetzner token, app
 servers, apps from GitHub with env vars and a persistent folder, a Postgres database per app, and domains that
 stay at your registrar (veebimajutus today). No billing, no sign-up, no assistant, no domain buying. AI agents connect over MCP (section 8).
 
@@ -18,15 +18,15 @@ Production still runs the old better-auth build from `/root/dokkr` until the swi
         ┌─────────────────────┴───────────────────────┐
         ▼                                             ▼
  Old pm2 box (nginx + certbot + pm2)          App server 135.181.27.165 (CX23)
-  └─ the old apps, until each one moves        Caddy (automatic HTTPS) + Docker + Dokkr agent
-                                               ├─ dokkr.kaarel.dev → Dokkr (pm2, host Postgres)
+  └─ the old apps, until each one moves        Caddy (automatic HTTPS) + Docker + Soroi Deploy agent
+                                               ├─ dokkr.kaarel.dev → Soroi Deploy (pm2, host Postgres)
                                                ├─ models, kaarel.dev, disc, home, planner …
                                                └─ dokkr-postgres (one database per app)
 
- GitHub push ──webhook──► Dokkr ──► agent builds on the app server ──► zero-downtime swap
+ GitHub push ──webhook──► Soroi Deploy ──► agent builds on the app server ──► zero-downtime swap
 ```
 
-- Dokkr runs on its own app server, outside Docker, behind the agent's Caddy (section 1).
+- Soroi Deploy runs on its own app server, outside Docker, behind the agent's Caddy (section 1).
 - Apps move from the old pm2 box to the app server one at a time. When the old box runs nothing, delete it.
 
 Moving to `dokkr.dev` later (not bought yet): buy it, add its A record, then change `BASE_URL`, add it to
@@ -48,13 +48,13 @@ set up with (`/etc/dokkr/agent.json`), so keep `dokkr.kaarel.dev` in that file a
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.
 
-## 1. Dokkr on its app server
+## 1. Soroi Deploy on its app server
 
-Dokkr runs on one of its own app servers, `ubuntu-4gb-hel1-1` (CX23, hel1, `135.181.27.165`), next to the
+Soroi Deploy runs on one of its own app servers, `ubuntu-4gb-hel1-1` (CX23, hel1, `135.181.27.165`), next to the
 apps. It runs outside Docker: a clone in `/root/dokkr`, pm2 app `dokkr` on 127.0.0.1:3009, and its own
 Postgres 16 on the host. It needs Node 24 (nvm), pm2 (`pm2 startup systemd`) and bun.
 
-Never delete this server from Dokkr: Dokkr runs on it.
+Never delete this server from Soroi Deploy: Soroi Deploy runs on it.
 
 ### 1.1 DNS
 
@@ -71,7 +71,7 @@ GIT_SSH_COMMAND="ssh -i ~/.ssh/github-deploy-dokkr -F /dev/null" git clone git@g
 cd dokkr && git config core.sshCommand "ssh -i ~/.ssh/github-deploy-dokkr -F /dev/null"
 ```
 
-### 1.3 Database for Dokkr
+### 1.3 Database for Soroi Deploy
 
 `apt install -y postgresql gnupg unzip`, then:
 
@@ -80,7 +80,7 @@ sudo -u postgres psql -c "CREATE ROLE dokkr LOGIN PASSWORD '$(openssl rand -hex 
 sudo -u postgres psql -c "CREATE DATABASE dokkr OWNER dokkr;"
 ```
 
-Postgres listens on localhost only. The nightly copy of Dokkr's database (1.9) uses this host's `pg_dump` and `gpg`.
+Postgres listens on localhost only. The nightly copy of Soroi Deploy's database (1.9) uses this host's `pg_dump` and `gpg`.
 
 ### 1.4 `.env`
 
@@ -116,10 +116,10 @@ Keep `ENCRYPTION_KEYS` safe: it encrypts the Hetzner token and every app's env v
 Optional: `RESEND_API_KEY` for Deploy's own emails (domain renewals, operator alerts). Password resets and
 sign-in emails come from Soroi Account.
 
-### 1.5 Caddy in front of Dokkr
+### 1.5 Caddy in front of Soroi Deploy
 
 The agent owns Caddy on ports 80 and 443 and rewrites its whole config on every deploy. It adds every site in
-`/etc/dokkr/local-sites.json` to that config, with HTTPS and compression. You write the file by hand. Dokkr
+`/etc/dokkr/local-sites.json` to that config, with HTTPS and compression. You write the file by hand. Soroi Deploy
 never sends it, and an app cannot take its domain.
 
 ```bash
@@ -138,7 +138,7 @@ pm2 save
 curl -s https://dokkr.kaarel.dev/api/health    # {"status":"ok",...}
 ```
 
-If a deploy breaks Dokkr, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
+If a deploy breaks Soroi Deploy, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
 
 ### 1.7 Owner workspace and Hetzner token
 
@@ -155,10 +155,10 @@ Every other Soroi workspace sees "Deploy is not enabled", so a new sign-up canno
 Every member of an enabled workspace may approve plans. Names, members and invites are managed in Account.
 
 Make the token in the Hetzner Console → your project → Security → API tokens → Read & Write. Use a new,
-empty project (for example "apps"), so Dokkr sees only its own servers. Then open https://deploy.soroi.dev:
+empty project (for example "apps"), so Soroi Deploy sees only its own servers. Then open https://deploy.soroi.dev:
 it sends you to the Account login and back.
 
-### 1.8 Automatic deploys of Dokkr
+### 1.8 Automatic deploys of Soroi Deploy
 
 The GitHub secrets `HOST` (`135.181.27.165`), `USER` (`root`), `SSH_KEY` (`~/.ssh/hetzner`) and
 `HOST_FINGERPRINT` (the server's ECDSA key: `ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2`)
@@ -167,10 +167,10 @@ With `DOKKR_PREBUILT` (a tar of `.output-next` and `agent/dist` built elsewhere)
 
 ### 1.9 Locked backup bucket (before any database)
 
-Every night Dokkr copies each app database and its own database, encrypted with gpg, to a Hetzner Object
+Every night Soroi Deploy copies each app database and its own database, encrypted with gpg, to a Hetzner Object
 Storage bucket with Object Lock in COMPLIANCE mode. Each copy is kept 30 days, and nobody can delete or change
-it sooner: not Dokkr, not someone who takes over an app server, not you. App servers never get
-the storage key: Dokkr gives them one-time upload links. Dokkr refuses to add a database until this is set up.
+it sooner: not Soroi Deploy, not someone who takes over an app server, not you. App servers never get
+the storage key: Soroi Deploy gives them one-time upload links. Soroi Deploy refuses to add a database until this is set up.
 
 1. Hetzner Console → Object Storage → Create bucket: a location (e.g. fsn1), a name (e.g. `kaarel-dokkr-backups`),
    private, and **Object Lock on**. Object Lock can only be turned on when the bucket is created.
@@ -190,7 +190,7 @@ aws --endpoint-url $E s3api get-object-lock-configuration --bucket $B   # must s
 
 COMPLIANCE cannot be shortened or turned off later. Every copy is billed for its 30 days.
 
-4. Add to `/root/dokkr/.env` on the Dokkr server, then deploy again (`bash ops/mvp/deploy.sh`):
+4. Add to `/root/dokkr/.env` on the Soroi Deploy server, then deploy again (`bash ops/mvp/deploy.sh`):
 
 ```bash
 OFFSITE_S3_ENDPOINT=https://fsn1.your-objectstorage.com
@@ -202,10 +202,10 @@ OFFSITE_BACKUP_PASSPHRASE=<openssl rand -base64 32>
 ```
 
 5. Put `OFFSITE_BACKUP_PASSPHRASE` and `ENCRYPTION_KEYS` in your password manager. Without the passphrase no
-   copy can be read; without `ENCRYPTION_KEYS` the env values in Dokkr's own copy cannot be read.
+   copy can be read; without `ENCRYPTION_KEYS` the env values in Soroi Deploy's own copy cannot be read.
 
 Copies start after 01:00 UTC each night (03:00 in Tallinn in winter). A new database gets its first copy within
-15 minutes. Dokkr's own database is copied too, as `dokkr/<date>.dump.gpg`. The shared Postgres page shows the
+15 minutes. Soroi Deploy's own database is copied too, as `dokkr/<date>.dump.gpg`. The shared Postgres page shows the
 last copy of each database and any error.
 
 Apps with a persistent folder (Soroi Errors' SQLite, Soroi Git's repositories) get a copy of the folder each night
@@ -232,19 +232,19 @@ github.com → Settings → Developer settings → GitHub Apps → New GitHub Ap
 
 Then copy: App ID → `GITHUB_APP_ID`, Client ID → `GITHUB_APP_CLIENT_ID`, a new client secret →
 `GITHUB_APP_CLIENT_SECRET`, a new private key → `GITHUB_APP_PRIVATE_KEY` (one line, `\n` for line breaks, in
-double quotes). Run `bash ops/mvp/deploy.sh` again (or push) so Dokkr reads the new `.env`.
+double quotes). Run `bash ops/mvp/deploy.sh` again (or push) so Soroi Deploy reads the new `.env`.
 
-In Dokkr: Apps → New app → Connect GitHub. Install the app on the repositories you want to deploy.
+In Soroi Deploy: Apps → New app → Connect GitHub. Install the app on the repositories you want to deploy.
 
 ## 3. The app server
 
-The app server is `ubuntu-4gb-hel1-1` (CX23, 2 vCPU, 4 GB), which also runs Dokkr. For another one:
-Dokkr → Servers → New server. Keep Ubuntu 24.04 and an x86 type: Dokkr then sets it up for apps (Docker,
-Caddy with automatic HTTPS, the Dokkr agent, ports 80 and 443 open). Add your SSH key (`~/.ssh/hetzner.pub`)
+The app server is `ubuntu-4gb-hel1-1` (CX23, 2 vCPU, 4 GB), which also runs Soroi Deploy. For another one:
+Soroi Deploy → Servers → New server. Keep Ubuntu 24.04 and an x86 type: Soroi Deploy then sets it up for apps (Docker,
+Caddy with automatic HTTPS, the Soroi Deploy agent, ports 80 and 443 open). Add your SSH key (`~/.ssh/hetzner.pub`)
 so you can still log in as root.
 
 Size: builds run on the app server, and rehviekspress's turbo build is the heaviest. If 4 GB gets tight with
-Dokkr on the same server, move up to **CX33** (4 vCPU, 8 GB). Resize later from the
+Soroi Deploy on the same server, move up to **CX33** (4 vCPU, 8 GB). Resize later from the
 server page; resizing needs the server off for a minute.
 
 Turn on **Daily backups** in the wizard (Hetzner keeps 7 daily images of the whole server, +20% of the
@@ -257,10 +257,10 @@ The server shows "Ready" when the agent has called home (a few minutes after lau
 
 Do this per app. Start with a simple one (kaarel.dev or models.kaarel.dev), then the rest.
 
-1. **New app** → pick the repository and `main` → pick the app server. Dokkr builds with the repo's
+1. **New app** → pick the repository and `main` → pick the app server. Soroi Deploy builds with the repo's
    `Dockerfile` if there is one, otherwise Railpack detects Node, Bun, pnpm and so on.
 2. **Settings** before the first real deploy, if needed:
-   - _Port_: Dokkr sets `PORT` itself and routes to it. The apps already read `PORT`, so the default 3000 works.
+   - _Port_: Soroi Deploy sets `PORT` itself and routes to it. The apps already read `PORT`, so the default 3000 works.
      Do not set `PORT` as an env var (the `.env` paste skips it).
    - _Build / start command_: only when detection guesses wrong (see the table below).
    - _Release command_: runs before traffic moves, e.g. `pnpm db:migrate`.
@@ -274,19 +274,19 @@ Do this per app. Start with a simple one (kaarel.dev or models.kaarel.dev), then
 5. **Deploy** and watch the log. The deploy goes live only after the health check passes. The app is
    reachable once it has a domain (step 7).
 6. **Files** (apps with a persistent folder): copy the data in, see section 6.
-7. **Domains** → add `models.kaarel.dev` (DNS stays where it is). Dokkr shows the A record. At
+7. **Domains** → add `models.kaarel.dev` (DNS stays where it is). Soroi Deploy shows the A record. At
    your DNS host, change the existing A record for that name from the old box's IP to the app server's IP.
-   Delete any AAAA record for the name. Dokkr checks every 5 minutes and turns on HTTPS by itself. The Domains
+   Delete any AAAA record for the name. Soroi Deploy checks every 5 minutes and turns on HTTPS by itself. The Domains
    page lists every domain with its status and the record to set.
 8. When the domain shows _Active_, stop the old process: `pm2 delete <name> && pm2 save`. Remove its nginx
    site and run `nginx -t && systemctl reload nginx`. Remove the GitHub Actions deploy workflow from the app's
-   repository (or its `HOST` secret), because Dokkr deploys on push now.
+   repository (or its `HOST` secret), because Soroi Deploy deploys on push now.
 
 Tip: lower the TTL of the A record a day before the switch, so a mistake can be undone fast.
 
 ### Notes per app
 
-| App                | What to set in Dokkr                                                                                                                                                                                              |
+| App                | What to set in Soroi Deploy                                                                                                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | models.kaarel.dev  | Bun app. Start command `bun .output/server/index.mjs` if detection picks another one.                                                                                                                             |
 | disc.kaarel.dev    | Check its `pm2.config.cjs` for the start command and copy it to Settings.                                                                                                                                         |
@@ -294,13 +294,13 @@ Tip: lower the TTL of the A record a day before the switch, so a mistake can be 
 | home.kaarel.dev    | Bun, `server.mjs`. Persistent folder `/app/data` (holds `board.json`). Env `TZ=Europe/Tallinn`. Copy `data/board.json` in (section 6). Update the MCP URL only if the domain changes.                             |
 | planner.kaarel.dev | Bun, `server.mjs`. Persistent folder `/app/data`. Copy `data/` in.                                                                                                                                                |
 | rehviekspress.ee   | pnpm + turbo monorepo. Build command `pnpm build --filter=@acme/tanstack...`, start command `pnpm --filter @acme/tanstack start`, release command `pnpm db:migrate`. Memory 1024 MB or more. Database: section 5. |
-| rehvivordlus.ee    | Second Dokkr app from the same repository: build `pnpm build --filter=@acme/listing...`, start `pnpm --filter @acme/listing start`.                                                                               |
+| rehvivordlus.ee    | Second Soroi Deploy app from the same repository: build `pnpm build --filter=@acme/listing...`, start `pnpm --filter @acme/listing start`.                                                                        |
 | leads.kaarel.dev   | Has a `docker-compose.yaml` and firecrawl. Leave it on the old box for now.                                                                                                                                       |
-| deals.kaarel.dev   | A background worker with no web page and the `claude` CLI. Dokkr apps need an HTTP health check, so leave it on pm2 for now.                                                                                      |
+| deals.kaarel.dev   | A background worker with no web page and the `claude` CLI. Soroi Deploy apps need an HTTP health check, so leave it on pm2 for now.                                                                               |
 
 ## 5. Move a Postgres database
 
-1. In Dokkr, app → **Database** → _Add Postgres_. The tab shows how to reach it through an SSH tunnel and the
+1. In Soroi Deploy, app → **Database** → _Add Postgres_. The tab shows how to reach it through an SSH tunnel and the
    password, once.
 2. Dump on the old box and restore through the tunnel from your machine:
 
@@ -328,7 +328,7 @@ createdb drill && pg_restore --no-owner --dbname drill copy.dump && psql drill -
 To restore for real, open the SSH tunnel from the app's Database tab and run
 `pg_restore --clean --if-exists --no-owner --dbname "<tunnel URL>" copy.dump`, then restart the app.
 
-A persistent folder comes back into a new folder only, never over the live one. On the Dokkr server, as root
+A persistent folder comes back into a new folder only, never over the live one. On the Soroi Deploy server, as root
 so the files keep their owners (the key is on the app's Settings tab, or ask an agent for `list_app_data_copies`):
 
 ```bash
@@ -336,7 +336,7 @@ cd /root/dokkr && pnpm data-copy:fetch data/<server>/<app>/<date>.tar.gpg /root/
 ls -ln /root/restore/<app>-<date>                                    # look before you put anything back
 ```
 
-To put it back: stop the app in Dokkr, then copy the folder next to the app's volume and swap it by hand:
+To put it back: stop the app in Soroi Deploy, then copy the folder next to the app's volume and swap it by hand:
 
 ```bash
 rsync -a --numeric-ids /root/restore/<app>-<date>/ \
@@ -347,7 +347,7 @@ mv _data broken-<date> && mv restored _data                          # keep brok
 ```
 
 Then start the app (Deploy, or Restart from the menu next to Deploy) and delete `broken-<date>` once it works.
-The copy can also be read without Dokkr: `aws s3 cp` the key, then
+The copy can also be read without Soroi Deploy: `aws s3 cp` the key, then
 `gpg --decrypt copy.tar.gpg | tar -x --numeric-owner -C <new folder>` with `OFFSITE_BACKUP_PASSPHRASE`.
 
 ## 6. Copy files into a persistent folder
@@ -364,18 +364,18 @@ Then restart the app from its page (the menu next to Deploy).
 
 ## 7. Day to day
 
-- Push to `main` → Dokkr builds on the app server and swaps with no downtime. A failed health check keeps
+- Push to `main` → Soroi Deploy builds on the app server and swaps with no downtime. A failed health check keeps
   the old version running.
 - Roll back from the app's Deploys tab.
 - Env changes take effect with the next deploy.
 - Logs: the app's Deploys tab shows build and start logs. Runtime logs on the app server:
   `docker logs -f $(docker ps -qf label=dokkr.app=<app slug>)`.
-- Dokkr itself: `pm2 logs dokkr` on the server it runs on (section 8).
+- Soroi Deploy itself: `pm2 logs dokkr` on the server it runs on (section 8).
 
 ## 8. Connect an AI agent (MCP)
 
-Dokkr is a remote MCP server at `https://dokkr.kaarel.dev/mcp`. Account menu → Agents shows the setup for
-Claude Code (`claude mcp add --scope user --transport http dokkr https://dokkr.kaarel.dev/mcp`), Claude Desktop and Cursor.
+Soroi Deploy is a remote MCP server at `https://dokkr.kaarel.dev/mcp`. Account menu → Agents shows the setup for
+Claude Code (`claude mcp add --scope user --transport http soroi-deploy https://dokkr.kaarel.dev/mcp`), Claude Desktop and Cursor.
 The agent registers itself (`/oauth/register`) and opens `/oauth/authorize` in the browser. Sign in through
 Soroi Account and pick its access on the consent page. Deploy is its own OAuth 2.1 server (PKCE S256 only,
 refresh tokens rotate):
