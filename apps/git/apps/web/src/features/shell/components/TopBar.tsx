@@ -1,10 +1,13 @@
 import type { Viewer } from "~/features/accounts/accounts";
+import { AppsMenu } from "@soroi/ui";
 import { useLocation } from "@tanstack/react-router";
+import { useSuite } from "~/features/accounts/use-suite";
 import { useOpenPalette } from "~/features/palette/use-open-palette";
 import { AccountMenu } from "~/features/shell/components/AccountMenu";
 import { Logo } from "~/features/shell/components/Logo";
 import { WorkspaceSwitcher } from "~/features/workspaces/components/WorkspaceSwitcher";
 import { useCurrentWorkspace } from "~/features/workspaces/use-current-workspace";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { buttonClasses } from "~/ui/button-classes";
 import { Icon } from "~/ui/Icon";
 import { Kbd } from "~/ui/Kbd";
@@ -26,6 +29,7 @@ export function TopBar({
   // Repositories opens the current workspace, so it follows the switcher.
   const workspace = useCurrentWorkspace();
   const openPalette = useOpenPalette();
+  const suite = useSuite();
   const reposActive = pathname === "/" || pathname === `/${workspace}`;
   return (
     <header className="border-line bg-canvas/75 sticky top-0 z-40 border-b backdrop-blur-xl">
@@ -72,18 +76,19 @@ export function TopBar({
               <Kbd>K</Kbd>
             </span>
           </button>
+          {viewer && (
+            <Link
+              href="/new"
+              className="rounded-control border-line bg-raised/40 text-fg-muted hover:border-accent/40 hover:bg-raised/70 hover:text-fg flex size-9 items-center justify-center border transition-colors"
+              title="New repository"
+              aria-label="New repository"
+            >
+              <Icon name="plus" className="size-4" />
+            </Link>
+          )}
+          {suite && <AppsMenu current="git" domain={SOROI_DOMAIN} />}
           {viewer ? (
-            <>
-              <Link
-                href="/new"
-                className="rounded-control border-line bg-raised/40 text-fg-muted hover:border-accent/40 hover:bg-raised/70 hover:text-fg flex size-9 items-center justify-center border transition-colors"
-                title="New repository"
-                aria-label="New repository"
-              >
-                <Icon name="plus" className="size-4" />
-              </Link>
-              <AccountMenu viewer={viewer} />
-            </>
+            <AccountMenu viewer={viewer} />
           ) : (
             !onLoginPage && (
               <Link href="/login" className={buttonClasses("ghost", "sm")}>
