@@ -251,6 +251,70 @@ export const removeDatabaseInput = z.object({
 
 export const rotateDatabasePasswordInput = z.object({ appId });
 
+const ENV_KEY = /^[A-Z_][A-Z0-9_]*$/;
+
+export const shareDatabaseInput = z.object({
+  appId: appId.describe("The app that gets access. The app ID from list_apps."),
+  fromAppId: appId.describe(
+    "The app whose shared database it may use. Both apps must run on the same app server.",
+  ),
+  role: pgIdentifierSchema
+    .optional()
+    .describe(
+      "Postgres role for the app, e.g. soroi_posts. Default: <app>_<database>. A role that exists already but that Dokkr does not know (made by hand) gets a new password.",
+    ),
+  envKey: z
+    .string()
+    .regex(ENV_KEY, "Use capital letters, digits and underscores.")
+    .max(128)
+    .default("DATABASE_URL")
+    .describe(
+      "Env var of the app that gets the connection URL. Default: DATABASE_URL.",
+    ),
+  allowCreate: z
+    .boolean()
+    .default(false)
+    .describe(
+      "Also grant CREATE on the database, so the app can make its own schema there and run its migrations in it.",
+    ),
+});
+
+export const unshareDatabaseInput = z.object({
+  appId: appId.describe("The app that has access."),
+  fromAppId: appId.describe("The app whose database it uses."),
+});
+
+// Why a role name cannot be an access role, or null. Dokkr's own names are checked against its tables.
+export function accessRoleProblem(role: string) {
+  if (RESERVED.has(role) || role.startsWith("pg_")) {
+    return `Role "${role}" is reserved by Postgres.`;
+  }
+  return null;
+}
+
+// Why an env key cannot hold the URL, or null. ownDatabase: the app has a shared database of its own.
+export function accessEnvKeyProblem(envKey: string, ownDatabase: boolean) {
+  if (envKey.startsWith("PG")) {
+    return `${envKey} would change how psql and drivers connect. Use a URL variable such as POSTGRES_URL.`;
+  }
+  if (
+    ownDatabase &&
+    (DATABASE_ENV_KEYS as readonly string[]).includes(envKey)
+  ) {
+    return `The app's own database sets ${envKey}. Use another env var, such as POSTGRES_URL.`;
+  }
+  return null;
+}
+
+// The URL in the env of an app with access. Same host and port as the app's own database URL.
+export function databaseAccessUrl(input: {
+  database: string;
+  role: string;
+  password: string;
+}) {
+  return databaseEnv(input).DATABASE_URL;
+}
+
 export const instanceIdInput = z.object({ instanceId });
 
 export const sharedBackupNowInput = z.object({
@@ -292,6 +356,8 @@ export const APP_DATABASE_OPERATIONS = [
   "app.add_database",
   "app.remove_database",
   "app.rotate_database_password",
+  "app.share_database",
+  "app.unshare_database",
   "postgres.backup_now",
   "postgres.restore_copy",
   "postgres.copy_database_from_restore",
@@ -312,6 +378,14 @@ export const planAppDatabaseInput = z.discriminatedUnion("operation", [
   z.object({
     operation: z.literal("app.rotate_database_password"),
     input: rotateDatabasePasswordInput,
+  }),
+  z.object({
+    operation: z.literal("app.share_database"),
+    input: shareDatabaseInput,
+  }),
+  z.object({
+    operation: z.literal("app.unshare_database"),
+    input: unshareDatabaseInput,
   }),
   z.object({
     operation: z.literal("postgres.backup_now"),

@@ -96,6 +96,7 @@ function secretsOf(command: AnyCommand): string[] {
     case "ensurePostgres":
     case "createAppDatabase":
     case "rotateAppDatabasePassword":
+    case "grantDatabaseAccess":
       return postgresSecrets(command);
     case "exportAppData":
     case "importAppData":

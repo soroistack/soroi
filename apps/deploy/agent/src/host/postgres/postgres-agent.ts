@@ -8,6 +8,8 @@ import type { HostContext } from "../host-context";
 import {
   createAppDatabase,
   dropAppDatabase,
+  grantDatabaseAccess,
+  revokeDatabaseAccess,
   rotateAppDatabasePassword,
 } from "./app-database-commands";
 import { backupPostgres } from "./postgres-backups";
@@ -58,6 +60,7 @@ export function postgresSecrets(command: HostCommand): string[] {
         : [];
     case "createAppDatabase":
     case "rotateAppDatabasePassword":
+    case "grantDatabaseAccess":
       return [command.password];
     case "uploadPostgresDumps":
       return [command.passphrase, ...command.dumps.map((dump) => dump.url)];
@@ -83,6 +86,10 @@ export function createPostgresAgent(ctx: HostContext) {
           return dropAppDatabase(ctx, command);
         case "rotateAppDatabasePassword":
           return rotateAppDatabasePassword(ctx, command);
+        case "grantDatabaseAccess":
+          return grantDatabaseAccess(ctx, command);
+        case "revokeDatabaseAccess":
+          return revokeDatabaseAccess(ctx, command);
         case "backupPostgres": {
           const output = await backupPostgres(ctx, command.backupType);
           metrics.invalidate();

@@ -205,6 +205,39 @@ export function dropRoleStatement(role: string) {
   return `DROP ROLE IF EXISTS ${quoteIdent(role)}`;
 }
 
+// Whether a role may get access to another app's database: "ok", "superuser" or "owner" (it owns a
+// database, so it is an app's own role). No row: the role does not exist.
+export function accessRoleStateQuery(role: string) {
+  return `SELECT CASE WHEN r.rolsuper THEN 'superuser' WHEN EXISTS (SELECT 1 FROM pg_database d WHERE d.datdba = r.oid) THEN 'owner' ELSE 'ok' END FROM pg_roles r WHERE r.rolname = ${quoteLiteral(role)}`;
+}
+
+// A role made by hand may carry more rights than an app role. Access roles get the app role's.
+export function limitAccessRoleStatement(role: string) {
+  return `ALTER ROLE ${quoteIdent(role)} WITH LOGIN NOSUPERUSER NOREPLICATION NOBYPASSRLS NOCREATEDB NOCREATEROLE`;
+}
+
+export function grantDatabaseAccessStatement(
+  database: string,
+  role: string,
+  allowCreate: boolean,
+) {
+  return `GRANT ${allowCreate ? "CONNECT, CREATE" : "CONNECT"} ON DATABASE ${quoteIdent(database)} TO ${quoteIdent(role)}`;
+}
+
+// Runs inside the shared database. The data stays: the database owner gets the role's schemas and
+// tables. Then the role's grants there go.
+export function releaseOwnedStatement(role: string, owner: string) {
+  return `BEGIN; REASSIGN OWNED BY ${quoteIdent(role)} TO ${quoteIdent(owner)}; DROP OWNED BY ${quoteIdent(role)}; COMMIT`;
+}
+
+export function revokeDatabaseAccessStatement(database: string, role: string) {
+  return `REVOKE ALL ON DATABASE ${quoteIdent(database)} FROM ${quoteIdent(role)}`;
+}
+
+export function endRoleSessionsStatement(role: string) {
+  return `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = ${quoteLiteral(role)}`;
+}
+
 export function databaseSizeQuery(database: string) {
   return `SELECT pg_database_size(${quoteLiteral(database)})`;
 }

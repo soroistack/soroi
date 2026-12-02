@@ -295,7 +295,7 @@ describe.skipIf(!databaseUrl)("locked copies of app folders (database)", () => {
       target,
       running: [],
       now,
-      skipTypes: heldBackTypes(7),
+      skipTypes: heldBackTypes(8),
     });
     expect(claimed.map((row) => row.id)).toContain(command?.id);
 

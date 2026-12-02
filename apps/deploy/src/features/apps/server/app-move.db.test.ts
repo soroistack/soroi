@@ -876,6 +876,26 @@ describe.skipIf(!databaseUrl)(
       expect(await moveOf(app.id)).toMatchObject({ status: "done" });
     });
 
+    it("refuses to move an app whose database another app uses, and the app that uses it", async () => {
+      const { source, target, app, member } = await liveApp("ledger");
+      const reader = await imageApp(member, source.server.id, "reader");
+      await run(member, "app.share_database", {
+        appId: reader.id,
+        fromAppId: app.id,
+        envKey: "POSTGRES_URL",
+      });
+      await answer(source.agentToken);
+      await expect(
+        plan(member, "app.move", { appId: app.id, serverId: target.server.id }),
+      ).rejects.toThrow(/Other apps use the database of app "ledger"/);
+      await expect(
+        plan(member, "app.move", {
+          appId: reader.id,
+          serverId: target.server.id,
+        }),
+      ).rejects.toThrow(/uses another app's database \(role "reader_ledger"\)/);
+    });
+
     it("refuses a move to the same server, during a deploy, and holds a push that arrives while the data moves", async () => {
       const { db } = t.get();
       const { source, target, app, member } = await liveApp("shed");

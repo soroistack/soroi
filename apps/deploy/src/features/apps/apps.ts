@@ -567,6 +567,8 @@ export const HOST_COMMAND_TYPES = [
   "createAppDatabase",
   "dropAppDatabase",
   "rotateAppDatabasePassword",
+  "grantDatabaseAccess",
+  "revokeDatabaseAccess",
   "backupPostgres",
   "restorePostgresCopy",
   "copyDatabaseFromRestore",

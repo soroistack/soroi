@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  accessEnvKeyProblem,
+  accessRoleProblem,
   canMoveRestore,
+  databaseAccessUrl,
   databaseEnv,
   databaseNameFor,
   defaultPostgresMemoryMb,
@@ -9,6 +12,7 @@ import {
   restoreCopyInput,
   restoredCopyName,
   databaseAppSettings,
+  shareDatabaseInput,
   tunnelSnippets,
 } from "~/features/app-databases/app-databases";
 
@@ -188,5 +192,52 @@ describe("databaseAppSettings", () => {
       database: "shop",
       user: "shop",
     });
+  });
+});
+
+describe("access to another app's database", () => {
+  const ids = {
+    appId: "11111111-1111-4111-8111-111111111111",
+    fromAppId: "22222222-2222-4222-8222-222222222222",
+  };
+
+  it("defaults to DATABASE_URL and CONNECT only", () => {
+    expect(shareDatabaseInput.parse(ids)).toEqual({
+      ...ids,
+      envKey: "DATABASE_URL",
+      allowCreate: false,
+    });
+    expect(
+      shareDatabaseInput.safeParse({ ...ids, envKey: "database-url" }).success,
+    ).toBe(false);
+    expect(
+      shareDatabaseInput.safeParse({ ...ids, role: 'x"; DROP ROLE y; --' })
+        .success,
+    ).toBe(false);
+  });
+
+  it("refuses Postgres's own role names", () => {
+    expect(accessRoleProblem("postgres")).toMatch(/reserved/);
+    expect(accessRoleProblem("pg_read_all_data")).toMatch(/reserved/);
+    expect(accessRoleProblem("soroi_posts")).toBeNull();
+  });
+
+  it("keeps the URL out of PG* and out of the app's own database keys", () => {
+    expect(accessEnvKeyProblem("PGPASSWORD", false)).toMatch(/psql/);
+    expect(accessEnvKeyProblem("DATABASE_URL", true)).toMatch(/own database/);
+    expect(accessEnvKeyProblem("DATABASE_URL", false)).toBeNull();
+    expect(accessEnvKeyProblem("POSTGRES_URL", true)).toBeNull();
+  });
+
+  it("builds the same URL as the app's own database env", () => {
+    const input = {
+      database: "account",
+      role: "soroi_posts",
+      password: "p@ss/w",
+    };
+    expect(databaseAccessUrl(input)).toBe(databaseEnv(input).DATABASE_URL);
+    expect(databaseAccessUrl(input)).toBe(
+      "postgresql://soroi_posts:p%40ss%2Fw@dokkr-postgres:5432/account",
+    );
   });
 });

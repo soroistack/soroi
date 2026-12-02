@@ -9,7 +9,8 @@ import { z } from "zod/v4";
 // 4 adds uploadPostgresDumps. 5 adds removePostgres and the app move commands.
 // 6: Dokkr sends commands only to agents that report the current version.
 // 7 adds uploadAppData (locked copies of persistent folders).
-export const HOST_PROTOCOL_VERSION = 7;
+// 8 adds grantDatabaseAccess and revokeDatabaseAccess (an app's role in another app's database).
+export const HOST_PROTOCOL_VERSION = 8;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
@@ -152,6 +153,25 @@ const postgresCommandSchemas = [
     databaseId: id,
     role: pgName,
     password: z.string().min(16).max(256),
+  }),
+  // A login role in another app's database. It owns nothing there: the owner grants table rights.
+  // A role that exists already (made by hand) gets the new password.
+  z.object({
+    type: z.literal("grantDatabaseAccess"),
+    accessId: id,
+    database: pgName,
+    role: pgName,
+    // Secret. The agent sends Postgres only its SCRAM verifier.
+    password: z.string().min(16).max(256),
+    // Also CREATE on the database, so the app can make its own schema.
+    allowCreate: z.boolean(),
+  }),
+  // Gives what the role owns in the database to the database owner, then drops the role.
+  z.object({
+    type: z.literal("revokeDatabaseAccess"),
+    accessId: id,
+    database: pgName,
+    role: pgName,
   }),
   z.object({
     type: z.literal("backupPostgres"),

@@ -101,6 +101,46 @@ export const AppDatabase = pgTable(
 );
 
 // A restored copy of a server's backups in the side container dokkr-postgres-restore.
+// An app's role in another app's database (share_app_database). The role owns nothing there:
+// the owning app grants table rights. Postgres role names are global per instance.
+export const AppDatabaseAccess = pgTable(
+  "app_database_access",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    workspaceId: t
+      .uuid()
+      .notNull()
+      .references(() => Workspace.id, { onDelete: "cascade" }),
+    instanceId: t
+      .uuid()
+      .notNull()
+      .references(() => AppPostgres.id, { onDelete: "cascade" }),
+    databaseId: t
+      .uuid()
+      .notNull()
+      .references(() => AppDatabase.id, { onDelete: "cascade" }),
+    // The app that connects. Its env holds the URL under envKey.
+    appId: t.uuid().references(() => App.id, { onDelete: "set null" }),
+    role: t.text().notNull(),
+    envKey: t.text().notNull(),
+    allowCreate: t.boolean().notNull(),
+    encryptedPassword: t.text(),
+    status: t.text({ enum: APP_DATABASE_STATUSES }).notNull(),
+    statusMessage: t.text(),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+    deletedAt: t.timestamp({ withTimezone: true }),
+  }),
+  (table) => [
+    uniqueIndex("app_database_access_role_idx")
+      .on(table.instanceId, table.role)
+      .where(sql`${table.status} <> 'deleted'`),
+    uniqueIndex("app_database_access_app_idx")
+      .on(table.appId, table.databaseId)
+      .where(sql`${table.status} <> 'deleted'`),
+    index("app_database_access_workspace_idx").on(table.workspaceId),
+  ],
+);
+
 export const AppPostgresRestore = pgTable(
   "app_postgres_restore",
   (t) => ({

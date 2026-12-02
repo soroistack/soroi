@@ -10,6 +10,7 @@ import {
 import { STANZA } from "~/features/app-databases/engine/shared-postgres";
 import {
   AppDatabase,
+  AppDatabaseAccess,
   AppPostgres,
   AppPostgresRestore,
 } from "~/features/app-databases/server/schema";
@@ -75,6 +76,29 @@ async function updateDatabase(
     );
   if (!row) return;
   await db.update(AppDatabase).set(patch).where(eq(AppDatabase.id, row.id));
+}
+
+// Host results update only accesses of the reporting server's Postgres.
+async function updateAccess(
+  db: DbOrTx,
+  input: { accessId: string; appServerId: string },
+  patch: Partial<typeof AppDatabaseAccess.$inferInsert>,
+) {
+  const [row] = await db
+    .select({ id: AppDatabaseAccess.id })
+    .from(AppDatabaseAccess)
+    .innerJoin(AppPostgres, eq(AppPostgres.id, AppDatabaseAccess.instanceId))
+    .where(
+      and(
+        eq(AppDatabaseAccess.id, input.accessId),
+        eq(AppPostgres.appServerId, input.appServerId),
+      ),
+    );
+  if (!row) return;
+  await db
+    .update(AppDatabaseAccess)
+    .set(patch)
+    .where(eq(AppDatabaseAccess.id, row.id));
 }
 
 // Follow-ups once a shared Postgres command finished. Returns false for other commands.
@@ -171,6 +195,39 @@ export async function applyPostgresResult(
             "The password change failed. Rotate it again.",
           ),
         },
+      );
+      return true;
+    }
+    case "grantDatabaseAccess": {
+      const accessId = text(payload.accessId);
+      if (!accessId) return true;
+      await updateAccess(
+        db,
+        { accessId, appServerId },
+        input.ok
+          ? { status: "ready", statusMessage: null }
+          : {
+              status: "failed",
+              statusMessage: message(input.error, "The role was not created."),
+            },
+      );
+      return true;
+    }
+    case "revokeDatabaseAccess": {
+      const accessId = text(payload.accessId);
+      if (!accessId) return true;
+      await updateAccess(
+        db,
+        { accessId, appServerId },
+        input.ok
+          ? { status: "deleted", deletedAt: input.now, statusMessage: null }
+          : {
+              status: "failed",
+              statusMessage: message(
+                input.error,
+                "The role was not dropped. End the access again.",
+              ),
+            },
       );
       return true;
     }

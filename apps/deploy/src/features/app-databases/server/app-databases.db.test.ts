@@ -763,6 +763,177 @@ describe.skipIf(!databaseUrl)(
       });
     });
 
+    it("shares a database with another app: own role, URL in the env, guards, and an unshare that keeps the data", async () => {
+      const { db, drizzle } = t.get();
+      const { member, server, profile, agentToken } = await appServerMember();
+      const account = await imageApp(member, server.id, "account", {
+        database: "shared",
+      });
+      await settle(agentToken);
+      const posts = await imageApp(member, server.id, "posts");
+      const share = {
+        appId: posts.id,
+        fromAppId: account.id,
+        role: "soroi_posts",
+        envKey: "POSTGRES_URL",
+      };
+
+      const planned = await plan(member, "app.share_database", share);
+      expect(planned.destructive).toBe(false);
+      expect(planned.subject.label).toBe("posts");
+      const effects = planned.effects.join("\n");
+      expect(effects).toMatch(
+        /Create role "soroi_posts" with CONNECT on database "account" of app "account"/,
+      );
+      expect(effects).toMatch(/Set POSTGRES_URL of app "posts"/);
+
+      const { result } = await run(member, "app.share_database", share);
+      expect(result).toMatchObject({
+        role: "soroi_posts",
+        envKey: "POSTGRES_URL",
+      });
+      const env = await envOf(posts.id);
+      expect(Object.keys(env)).toEqual(["POSTGRES_URL"]);
+      const url = new URL(env.POSTGRES_URL ?? "");
+      expect(url.username).toBe("soroi_posts");
+      expect(url.host).toBe("dokkr-postgres:5432");
+      expect(url.pathname).toBe("/account");
+      const password = decodeURIComponent(url.password);
+      expect(password.length).toBeGreaterThanOrEqual(16);
+      // The owning app's own env is untouched.
+      expect((await envOf(account.id)).PGUSER).toBe("account");
+
+      const grant = (await claim(agentToken)).find(
+        (row) => row.command.type === "grantDatabaseAccess",
+      );
+      expect(grant?.command).toMatchObject({
+        database: "account",
+        role: "soroi_posts",
+        password,
+        allowCreate: false,
+      });
+      await report(agentToken, grant?.id ?? "", true);
+      const { AppDatabaseAccess } = mods().schema;
+      const [access] = await db
+        .select()
+        .from(AppDatabaseAccess)
+        .where(drizzle.eq(AppDatabaseAccess.appId, posts.id));
+      expect(access?.status).toBe("ready");
+      expect(access?.encryptedPassword).not.toContain(password);
+      await expectNowhere(member.workspace.id, profile.id, [password]);
+      // The app's deploys put Postgres on its network.
+      expect(await mods().service.hasSharedDatabase(db, posts.id)).toBe(true);
+
+      const listed = await mods().service.listAppDatabasesForTool(
+        db,
+        member.workspace.id,
+      );
+      expect(listed[0]?.accesses).toEqual([
+        expect.objectContaining({
+          database: "account",
+          role: "soroi_posts",
+          app: "posts",
+          envKey: "POSTGRES_URL",
+          status: "ready",
+        }),
+      ]);
+      expect(JSON.stringify(listed)).not.toContain(password);
+
+      await expect(plan(member, "app.share_database", share)).rejects.toThrow(
+        /has access to the database of "account" already/,
+      );
+      await expect(
+        plan(member, "app.share_database", {
+          ...share,
+          appId: account.id,
+        }),
+      ).rejects.toThrow(/uses its own database already/);
+      const other = await imageApp(member, server.id, "billing");
+      await expect(
+        plan(member, "app.share_database", {
+          ...share,
+          appId: other.id,
+          role: "account",
+        }),
+      ).rejects.toThrow(/belongs to another database or app/);
+      await expect(
+        plan(member, "app.share_database", {
+          ...share,
+          appId: other.id,
+          role: "soroi_posts",
+        }),
+      ).rejects.toThrow(/belongs to another database or app/);
+      await expect(
+        plan(member, "app.share_database", {
+          ...share,
+          appId: other.id,
+          role: "billing_reader",
+          envKey: "PGHOST",
+        }),
+      ).rejects.toThrow(/psql/);
+      await expect(
+        plan(member, "app.remove_database", { appId: account.id }),
+      ).rejects.toThrow(/Other apps use this database \(role "soroi_posts"\)/);
+      await expect(
+        plan(member, "app.delete", { appId: posts.id }),
+      ).rejects.toThrow();
+
+      const unshare = { appId: posts.id, fromAppId: account.id };
+      const ending = await plan(member, "app.unshare_database", unshare);
+      expect(ending.destructive).toBe(true);
+      expect(ending.effects.join("\n")).toMatch(
+        /goes to its owner "account". No data is deleted/,
+      );
+      await run(member, "app.unshare_database", unshare);
+      expect(Object.keys(await envOf(posts.id))).toEqual([]);
+      const revoke = (await claim(agentToken)).find(
+        (row) => row.command.type === "revokeDatabaseAccess",
+      );
+      expect(revoke?.command).toMatchObject({
+        database: "account",
+        role: "soroi_posts",
+      });
+      await report(agentToken, revoke?.id ?? "", true);
+      const [ended] = await db
+        .select()
+        .from(AppDatabaseAccess)
+        .where(drizzle.eq(AppDatabaseAccess.id, access?.id ?? ""));
+      expect(ended).toMatchObject({
+        status: "deleted",
+        encryptedPassword: null,
+      });
+      expect(await mods().service.hasSharedDatabase(db, posts.id)).toBe(false);
+      await expect(
+        plan(member, "app.remove_database", { appId: account.id }),
+      ).resolves.toBeTruthy();
+
+      // Shared again without a role name: <app>_<database>. A failed grant shows why.
+      await run(member, "app.share_database", {
+        appId: posts.id,
+        fromAppId: account.id,
+      });
+      expect(Object.keys(await envOf(posts.id))).toEqual(["DATABASE_URL"]);
+      const again = (await claim(agentToken)).find(
+        (row) => row.command.type === "grantDatabaseAccess",
+      );
+      expect(again?.command.role).toBe("posts_account");
+      await report(agentToken, again?.id ?? "", false);
+      const [failed] = await db
+        .select()
+        .from(AppDatabaseAccess)
+        .where(
+          drizzle.and(
+            drizzle.eq(AppDatabaseAccess.appId, posts.id),
+            drizzle.ne(AppDatabaseAccess.status, "deleted"),
+          ),
+        );
+      expect(failed).toMatchObject({
+        role: "posts_account",
+        status: "failed",
+        statusMessage: "it broke",
+      });
+    });
+
     it("removes the database: data deleted, env cleared, backups kept", async () => {
       const { db, drizzle } = t.get();
       const { member, server, profile, agentToken } = await appServerMember();

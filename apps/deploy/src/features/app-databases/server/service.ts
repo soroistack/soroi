@@ -16,6 +16,14 @@ import {
   SHARED_POSTGRES_PORT,
   STANZA,
 } from "~/features/app-databases/engine/shared-postgres";
+import {
+  accessesOfApp,
+  accessesOfInstances,
+} from "~/features/app-databases/server/database-access";
+export {
+  accessesOfInstances,
+  databaseSharingOf,
+} from "~/features/app-databases/server/database-access";
 import { dueBackups } from "~/features/app-databases/server/host-results";
 import {
   AppDatabase,
@@ -560,9 +568,19 @@ export async function revealAppDatabasePassword(
 // MCP list_app_databases: shared instances, their databases and backups. No secrets.
 export async function listAppDatabasesForTool(db: DbOrTx, workspaceId: string) {
   const instances = await listSharedPostgres(db, workspaceId);
+  const accesses = await accessesOfInstances(
+    db,
+    instances.map((instance) => instance.id),
+  );
+  const appNames = new Map(
+    accesses.length > 0
+      ? (await listApps(db, workspaceId)).map((app) => [app.id, app.name])
+      : [],
+  );
   const result = [];
   for (const instance of instances) {
     const detail = await getSharedPostgres(db, workspaceId, instance.id);
+    const names = new Map(detail.databases.map((row) => [row.id, row.name]));
     result.push({
       id: instance.id,
       server: instance.serverName,
@@ -580,6 +598,19 @@ export async function listAppDatabasesForTool(db: DbOrTx, workspaceId: string) {
         appId: row.app?.id ?? null,
         sizeBytes: row.sizeBytes,
       })),
+      // Apps with a role in another app's database (share_app_database).
+      accesses: accesses
+        .filter((row) => row.instanceId === instance.id)
+        .map((row) => ({
+          database: names.get(row.databaseId) ?? null,
+          role: row.role,
+          app: row.appId ? (appNames.get(row.appId) ?? null) : null,
+          appId: row.appId,
+          envKey: row.envKey,
+          allowCreate: row.allowCreate,
+          status: row.status,
+          statusMessage: row.statusMessage,
+        })),
       backups: detail.backups.slice(-20),
       recoverableWindow: detail.recoverableWindow,
       restore: detail.restore
@@ -689,8 +720,10 @@ export async function queueDumpUploads(
   );
 }
 
-// The app's databases that still exist. app.delete refuses them, and a deploy lets the app reach Postgres.
+// The app's databases that still exist, and its access to other apps' databases. app.delete refuses
+// them, and a deploy lets the app reach Postgres.
 export async function hasSharedDatabase(db: DbOrTx, appId: string) {
+  if ((await accessesOfApp(db, appId)).length > 0) return true;
   const [row] = await db
     .select({ id: AppDatabase.id })
     .from(AppDatabase)

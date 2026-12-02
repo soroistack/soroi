@@ -242,6 +242,17 @@ async function resolveMove(
   if (own && own.status !== "ready") {
     throw refuse(`The database of app "${app.name}" is not ready.`);
   }
+  const sharing = await databases.databaseSharingOf(db, app.id);
+  if (sharing.uses.length > 0) {
+    throw refuse(
+      `App "${app.name}" uses another app's database (${sharing.uses.map((row) => `role "${row.role}"`).join(", ")}). End that access with unshare_app_database first: a database stays on its own server.`,
+    );
+  }
+  if (sharing.usedBy.length > 0) {
+    throw refuse(
+      `Other apps use the database of app "${app.name}" (${sharing.usedBy.map((row) => `role "${row.role}"`).join(", ")}). End their access with unshare_app_database first: they would lose it on another server.`,
+    );
+  }
   const targetMb = Math.round(target.data.serverType.memoryGb * 1024);
   let database = null;
   if (own) {

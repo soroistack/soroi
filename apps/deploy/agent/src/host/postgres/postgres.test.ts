@@ -10,6 +10,8 @@ import { createHostTestContext } from "../host-test-context";
 import {
   createAppDatabase,
   dropAppDatabase,
+  grantDatabaseAccess,
+  revokeDatabaseAccess,
   rotateAppDatabasePassword,
 } from "./app-database-commands";
 import { ensurePostgres, removePostgres } from "./postgres-instance";
@@ -658,6 +660,132 @@ describe("app databases", () => {
   });
 });
 
+describe("access to another app's database", () => {
+  const grant = (allowCreate = false) =>
+    parse({
+      type: "grantDatabaseAccess",
+      accessId: ID,
+      database: "account",
+      role: "soroi_posts",
+      password: PASSWORD,
+      allowCreate,
+    });
+  const revoke = parse({
+    type: "revokeDatabaseAccess",
+    accessId: ID,
+    database: "account",
+    role: "soroi_posts",
+  });
+  // The database exists. roleState answers the role check: null means no such role.
+  const scene = (roleState: string | null) =>
+    sceneOf({
+      fail: (call) => {
+        if (call.input?.includes("count(*) FROM pg_database")) {
+          return { stdout: "1\n" };
+        }
+        if (call.input?.includes("FROM pg_roles r")) {
+          return { stdout: roleState ? `${roleState}\n` : "" };
+        }
+        if (call.input?.includes("pg_get_userbyid")) {
+          return { stdout: "account\n" };
+        }
+        return undefined;
+      },
+    });
+  const sqlOf = (host: ReturnType<typeof sceneOf>) =>
+    host.calls.map((call) => call.input ?? "").join("\n");
+
+  it("creates a least-privilege role with CONNECT only, and no secret in argv", async () => {
+    const host = scene(null);
+    await grantDatabaseAccess(host.ctx, grant());
+    const sql = sqlOf(host);
+    expect(sql).toMatch(
+      /CREATE ROLE "soroi_posts" WITH LOGIN NOSUPERUSER NOREPLICATION NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD 'SCRAM-SHA-256\$/,
+    );
+    expect(sql).toContain(
+      'GRANT CONNECT ON DATABASE "account" TO "soroi_posts"',
+    );
+    expect(sql).not.toContain("CREATE DATABASE");
+    expect(sql).not.toContain(PASSWORD);
+    argvHasNoSecret(host);
+  });
+
+  it("grants CREATE too when the app makes its own schema", async () => {
+    const host = scene(null);
+    await grantDatabaseAccess(host.ctx, grant(true));
+    expect(sqlOf(host)).toContain(
+      'GRANT CONNECT, CREATE ON DATABASE "account" TO "soroi_posts"',
+    );
+  });
+
+  it("adopts a role made by hand: new password and the app role's limits", async () => {
+    const host = scene("ok");
+    await grantDatabaseAccess(host.ctx, grant());
+    const sql = sqlOf(host);
+    expect(sql).not.toContain("CREATE ROLE");
+    expect(sql).toMatch(
+      /ALTER ROLE "soroi_posts" WITH PASSWORD 'SCRAM-SHA-256\$/,
+    );
+    expect(sql).toContain(
+      'ALTER ROLE "soroi_posts" WITH LOGIN NOSUPERUSER NOREPLICATION NOBYPASSRLS NOCREATEDB NOCREATEROLE',
+    );
+    argvHasNoSecret(host);
+  });
+
+  it("refuses a superuser and an app's own role", async () => {
+    await expect(
+      grantDatabaseAccess(scene("superuser").ctx, grant()),
+    ).rejects.toThrow(/superuser/);
+    const owner = scene("owner");
+    await expect(grantDatabaseAccess(owner.ctx, grant())).rejects.toThrow(
+      /owns a database/,
+    );
+    expect(sqlOf(owner)).not.toContain("ALTER ROLE");
+  });
+
+  it("refuses a database that does not exist", async () => {
+    const host = sceneOf();
+    await expect(grantDatabaseAccess(host.ctx, grant())).rejects.toThrow(
+      /does not exist/,
+    );
+    expect(sqlOf(host)).not.toContain("CREATE ROLE");
+  });
+
+  it("gives what the role owns to the database owner, then drops the role", async () => {
+    const host = scene("ok");
+    await revokeDatabaseAccess(host.ctx, revoke);
+    const release = host.calls.find((call) =>
+      call.input?.includes("REASSIGN OWNED"),
+    );
+    expect(release?.input?.trim()).toBe(
+      'BEGIN; REASSIGN OWNED BY "soroi_posts" TO "account"; DROP OWNED BY "soroi_posts"; COMMIT;',
+    );
+    expect(release?.args).toContain("account");
+    const sql = sqlOf(host);
+    expect(sql).toContain("pg_terminate_backend");
+    expect(sql).toContain(
+      'REVOKE ALL ON DATABASE "account" FROM "soroi_posts"',
+    );
+    expect(host.calls.at(-1)?.input?.trim()).toBe(
+      'DROP ROLE IF EXISTS "soroi_posts";',
+    );
+  });
+
+  it("counts a role that is gone as revoked", async () => {
+    const host = scene(null);
+    await revokeDatabaseAccess(host.ctx, revoke);
+    expect(host.calls).toHaveLength(1);
+  });
+
+  it("never drops a superuser or an app's own role", async () => {
+    const host = scene("owner");
+    await expect(revokeDatabaseAccess(host.ctx, revoke)).rejects.toThrow(
+      /owns a database/,
+    );
+    expect(sqlOf(host)).not.toContain("DROP");
+  });
+});
+
 describe("restored copies", () => {
   const files = {
     "/var/lib/dokkr/postgres/pgbackrest/pgbackrest.conf": "[global]\n",
@@ -937,6 +1065,8 @@ describe("lanes and error reports", () => {
     expect(hostLaneOf({ type: "ensurePostgres" })).toBe("build");
     expect(hostLaneOf({ type: "createAppDatabase" })).toBe("build");
     expect(hostLaneOf({ type: "rotateAppDatabasePassword" })).toBe("build");
+    expect(hostLaneOf({ type: "grantDatabaseAccess" })).toBe("build");
+    expect(hostLaneOf({ type: "revokeDatabaseAccess" })).toBe("build");
     expect(hostLaneOf({ type: "deployApp" })).toBe("build");
     expect(hostLaneOf({ type: "backupPostgres" })).toBe("postgres");
     expect(hostLaneOf({ type: "restorePostgresCopy" })).toBe("postgres");

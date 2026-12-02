@@ -137,6 +137,18 @@ describe("shared Postgres host commands", () => {
     expect(sealedCreate).toHaveProperty("encrypted:password");
     expect(openHostCommand(sealedCreate, box, null)).toEqual(create);
 
+    const grant = {
+      type: "grantDatabaseAccess" as const,
+      accessId: ID,
+      database: "account",
+      role: "soroi_posts",
+      password: PASSWORD,
+      allowCreate: false,
+    };
+    const sealedGrant = sealHostCommand(grant, box);
+    expect(JSON.stringify(sealedGrant)).not.toContain(PASSWORD);
+    expect(openHostCommand(sealedGrant, box, null)).toEqual(grant);
+
     const ensure = {
       type: "ensurePostgres" as const,
       instanceId: ID,

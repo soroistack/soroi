@@ -68,6 +68,26 @@ The image sets `APP_ENV`, `NODE_ENV` and `PORT`. The domain is baked in at build
 8. **Landing page.** Create `soroi-site`, deploy it, then point `@` and `www` at the server.
 9. The next morning, check that the nightly copy holds Account's database, and restore it once into a local Postgres.
 
+## After the switch to Soroi Deploy
+
+Soroi Deploy (deploy.soroi.dev) gives each app its own Docker network. Postgres joins an app's network only when Deploy knows that the app uses a database. The roles below were made by hand with `roles.sql`, so Deploy does not know them yet. Adopt each one with `share_app_database` before the app's next deploy, with `fromAppId` = Account:
+
+| App | `role` | `envKey` |
+| --- | --- | --- |
+| `notes` | `soroi_notes` | `POSTGRES_URL` |
+| `issues` | `soroi_issues` | `DATABASE_URL` |
+| `translate` | `soroi_translate` | `POSTGRES_URL` |
+| `design` | `soroi_design` | `POSTGRES_URL` |
+| `secrets` | `soroi_secrets` | `POSTGRES_URL` |
+| `posts` | `soroi_posts` | `POSTGRES_URL` |
+| `analytics` | `soroi_analytics` | `IDENTITY_DATABASE_URL` |
+| `errors` | `soroi_errors` | `IDENTITY_DATABASE_URL` |
+| `git` | `soroi_git` | `SOROI_AUTH_DATABASE_URL` |
+
+Deploy gives the role a new password, writes the URL into `envKey` and restarts the app. The role keeps its schema and its grants from `roles.sql`. `soroi_deploy` is not an app on Dokkr and stays as it is.
+
+A new app after the switch: run `share_app_database` first (it makes the role), then `roles.sql` for its schema and grants, without a password variable for that role.
+
 ## Restore
 
 A nightly copy is a full dump of Account's database, with all schemas. Roles are not in it. Restore with `pg_restore --no-owner`, then run `ops/launch/roles.sql` again and make each schema's owner its app role.

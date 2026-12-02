@@ -3,11 +3,17 @@ import type {
   HostCommandOutput,
 } from "~/features/apps/host-protocol";
 import {
+  accessRoleStateQuery,
   createAppRoleStatement,
   createOwnedDatabaseStatement,
   dropDatabaseStatement,
   dropRoleStatement,
+  endRoleSessionsStatement,
+  grantDatabaseAccessStatement,
+  limitAccessRoleStatement,
   lockDatabaseStatement,
+  releaseOwnedStatement,
+  revokeDatabaseAccessStatement,
 } from "~/features/app-databases/engine/shared-postgres";
 import { scramSha256Verifier } from "~/features/databases/engines/postgres/scram";
 import {
@@ -87,5 +93,78 @@ export async function rotateAppDatabasePassword(
   await containerPsql(ctx, alterRolePasswordStatement(command.role, verifier), {
     redact: [command.password, verifier],
   });
+  return NONE;
+}
+
+// Dokkr checks the role name too. This check also sees roles that Dokkr does not know.
+async function accessRoleState(ctx: PgCtx, role: string) {
+  const state = await containerPsqlValue(ctx, accessRoleStateQuery(role));
+  if (state === "superuser") throw new Error(`Role "${role}" is a superuser.`);
+  if (state === "owner") {
+    throw new Error(`Role "${role}" owns a database. Use another role name.`);
+  }
+  return state;
+}
+
+export async function grantDatabaseAccess(
+  ctx: PgCtx,
+  command: Command<"grantDatabaseAccess">,
+): Promise<HostCommandOutput> {
+  const exists = await containerPsqlValue(
+    ctx,
+    databaseExistsQuery(command.database),
+  );
+  if (exists === "0") {
+    throw new Error(`Database "${command.database}" does not exist.`);
+  }
+  const state = await accessRoleState(ctx, command.role);
+  const verifier = scramSha256Verifier(command.password);
+  const redact = [command.password, verifier];
+  if (state === null) {
+    await containerPsql(ctx, createAppRoleStatement(command.role, verifier), {
+      redact,
+    });
+  } else {
+    await containerPsql(
+      ctx,
+      alterRolePasswordStatement(command.role, verifier),
+      { redact },
+    );
+    await containerPsql(ctx, limitAccessRoleStatement(command.role));
+  }
+  await containerPsql(
+    ctx,
+    grantDatabaseAccessStatement(
+      command.database,
+      command.role,
+      command.allowCreate,
+    ),
+  );
+  return NONE;
+}
+
+// Safe to repeat: a role that is gone already counts as done.
+export async function revokeDatabaseAccess(
+  ctx: PgCtx,
+  command: Command<"revokeDatabaseAccess">,
+): Promise<HostCommandOutput> {
+  if ((await accessRoleState(ctx, command.role)) === null) return NONE;
+  await containerPsql(ctx, endRoleSessionsStatement(command.role));
+  const exists = await containerPsqlValue(
+    ctx,
+    databaseExistsQuery(command.database),
+  );
+  if (exists !== "0") {
+    const owner = await containerPsqlValue(ctx, ownerQuery(command.database));
+    if (!owner) throw new Error(`Database "${command.database}" has no owner.`);
+    await containerPsql(ctx, releaseOwnedStatement(command.role, owner), {
+      database: command.database,
+    });
+    await containerPsql(
+      ctx,
+      revokeDatabaseAccessStatement(command.database, command.role),
+    );
+  }
+  await containerPsql(ctx, dropRoleStatement(command.role));
   return NONE;
 }

@@ -23,17 +23,26 @@ import {
   rotateDatabasePasswordInput,
   SHARED_BACKUP_RETENTION_DAYS,
   sharedBackupNowInput,
+  databaseAccessUrl,
+  shareDatabaseInput,
+  unshareDatabaseInput,
 } from "~/features/app-databases/app-databases";
 import {
   RESTORE_MEMORY_MB,
   SHARED_REPO_PATH,
 } from "~/features/app-databases/engine/shared-postgres";
 import {
+  accessesOfDatabase,
+  checkShare,
+  requireAccess,
+} from "~/features/app-databases/server/database-access";
+import {
   instanceRemovalBlocker,
   queueInstanceRemoval,
 } from "~/features/app-databases/server/instance-removal";
 import {
   AppDatabase,
+  AppDatabaseAccess,
   AppPostgres,
   AppPostgresRestore,
 } from "~/features/app-databases/server/schema";
@@ -277,6 +286,12 @@ export function createAppDatabaseOperations(
         code: "NOT_FOUND",
         message: `App "${app.name}" has no shared database.`,
       });
+    }
+    const shared = await accessesOfDatabase(ctx.db, own.id);
+    if (shared.length > 0) {
+      throw refuse(
+        `Other apps use this database (${shared.map((row) => `role "${row.role}"`).join(", ")}). End their access with unshare_app_database first.`,
+      );
     }
     // Copies first: the role goes with the last database it owns.
     return {
@@ -908,10 +923,180 @@ export function createAppDatabaseOperations(
     },
   });
 
+  async function sharing(
+    ctx: OperationContext,
+    input: z.output<typeof shareDatabaseInput>,
+  ) {
+    const target = await requireAppWithServer(ctx, input.appId);
+    const source = await requireAppWithServer(ctx, input.fromAppId);
+    const checked = await checkShare(ctx.db, {
+      app: { ...target.app, appServerId: target.appServerId },
+      from: { ...source.app, appServerId: source.appServerId },
+      role: input.role,
+      envKey: input.envKey,
+    });
+    return { ...target, from: source.app, ...checked };
+  }
+
+  const shareDatabase = defineOperation({
+    name: "app.share_database",
+    toolName: "share_app_database",
+    description:
+      "Lets an app use another app's shared Postgres database on the same server, e.g. a second app that reads the first one's users. Dokkr creates a login role for the app with CONNECT on that database (and CREATE with allowCreate, so it can make its own schema), stores its password encrypted and sets the connection URL in the app's env under envKey (default DATABASE_URL). The role owns no tables: the database's own app (its migrations) or its owner grants what the role may read. A role that exists already but that Dokkr does not know (made by hand) gets a new password, so Dokkr manages it from then on. A live app restarts to get the env and to reach Postgres. Free.",
+    input: shareDatabaseInput,
+    plan: async (ctx, input) => {
+      const found = await sharing(ctx, input);
+      const rights = input.allowCreate ? "CONNECT and CREATE" : "CONNECT";
+      return {
+        summary: `Let app "${found.app.name}" use the database of app "${found.from.name}"`,
+        effects: [
+          `Create role "${found.role}" with ${rights} on database "${found.database.name}" of app "${found.from.name}". A role of that name made by hand gets a new password and no superuser, CREATEDB or CREATEROLE rights`,
+          `Set ${input.envKey} of app "${found.app.name}" to the connection URL. Dokkr keeps the password encrypted and never shows it`,
+          `The role owns no tables. App "${found.from.name}" or the database owner grants what it may read`,
+          found.app.currentDeploymentId
+            ? `Restart app "${found.app.name}" with its current version, so it gets ${input.envKey} and reaches Postgres`
+            : `The first deploy of app "${found.app.name}" gets ${input.envKey}`,
+        ],
+        destructive: false,
+        paid: false,
+        sensitive: `App "${found.app.name}" gets access to the database of app "${found.from.name}".`,
+        cost: FREE,
+        subject: appSubject(found.app),
+      };
+    },
+    execute: async (ctx, input) => {
+      const found = await sharing(ctx, input);
+      const loaded = await load();
+      const password = generatePassword();
+      const [access] = await ctx.db
+        .insert(AppDatabaseAccess)
+        .values({
+          workspaceId: ctx.workspace.id,
+          instanceId: found.database.instanceId,
+          databaseId: found.database.id,
+          appId: found.app.id,
+          role: found.role,
+          envKey: input.envKey,
+          allowCreate: input.allowCreate,
+          encryptedPassword: loaded.box.encrypt(password),
+          status: "creating",
+        })
+        .returning();
+      if (!access) throw new Error("Access insert returned no row.");
+      // The role exists before the restart is queued: both run in the agent's build lane.
+      await queueHostCommand(
+        ctx.db,
+        {
+          appServerId: found.appServerId,
+          command: {
+            type: "grantDatabaseAccess",
+            accessId: access.id,
+            database: found.database.name,
+            role: found.role,
+            password,
+            allowCreate: input.allowCreate,
+          },
+          planId: ctx.planId,
+        },
+        loaded.box,
+      );
+      await setEnvValues(
+        ctx.db,
+        found.app.id,
+        {
+          [input.envKey]: databaseAccessUrl({
+            database: found.database.name,
+            role: found.role,
+            password,
+          }),
+        },
+        loaded.box,
+      );
+      const restart = await queueEnvRestart(
+        ctx.db,
+        { appId: found.app.id, userId: userOf(ctx.actor), planId: ctx.planId },
+        { box: loaded.box, now: loaded.now() },
+      );
+      return {
+        appId: found.app.id,
+        accessId: access.id,
+        role: found.role,
+        envKey: input.envKey,
+        restartDeploymentId: restart?.deployment?.id ?? null,
+      };
+    },
+  });
+
+  async function unsharing(
+    ctx: OperationContext,
+    input: z.output<typeof unshareDatabaseInput>,
+  ) {
+    const target = await requireAppWithServer(ctx, input.appId);
+    const from = await getOwnedApp(ctx.db, ctx.workspace.id, input.fromAppId);
+    return {
+      ...target,
+      from,
+      ...(await requireAccess(ctx.db, target.app, from)),
+    };
+  }
+
+  const unshareDatabase = defineOperation({
+    name: "app.unshare_database",
+    toolName: "unshare_app_database",
+    description:
+      "Ends an app's access to another app's shared database (made with share_app_database): drops its role and removes its env var. What the role owns in that database (for example its own schema and tables) goes to the database owner, so no data is deleted. The app loses the connection at once.",
+    input: unshareDatabaseInput,
+    plan: async (ctx, input) => {
+      const found = await unsharing(ctx, input);
+      return {
+        summary: `End the access of app "${found.app.name}" to the database of app "${found.from.name}"`,
+        effects: [
+          `Drop role "${found.access.role}". App "${found.app.name}" loses its connection to database "${found.database.name}" at once`,
+          `What role "${found.access.role}" owns in database "${found.database.name}" goes to its owner "${found.database.role}". No data is deleted`,
+          `Remove ${found.access.envKey} from app "${found.app.name}"`,
+        ],
+        destructive: true,
+        paid: false,
+        cost: FREE,
+        subject: appSubject(found.app),
+      };
+    },
+    execute: async (ctx, input) => {
+      const found = await unsharing(ctx, input);
+      const loaded = await load();
+      await ctx.db
+        .update(AppDatabaseAccess)
+        .set({
+          status: "deleting",
+          statusMessage: null,
+          encryptedPassword: null,
+        })
+        .where(eq(AppDatabaseAccess.id, found.access.id));
+      await queueHostCommand(
+        ctx.db,
+        {
+          appServerId: found.appServerId,
+          command: {
+            type: "revokeDatabaseAccess",
+            accessId: found.access.id,
+            database: found.database.name,
+            role: found.access.role,
+          },
+          planId: ctx.planId,
+        },
+        loaded.box,
+      );
+      await unsetEnvKeys(ctx.db, found.app.id, [found.access.envKey]);
+      return { appId: found.app.id, accessId: found.access.id };
+    },
+  });
+
   return {
     addDatabase,
     removeDatabase,
     rotatePassword,
+    shareDatabase,
+    unshareDatabase,
     backupNow,
     restoreCopy,
     copyFromRestore,

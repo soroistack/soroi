@@ -6,7 +6,7 @@ export const listAppDatabasesTool = defineMcpTool({
   name: "list_app_databases",
   title: "List app databases",
   description:
-    "Lists the shared Postgres of each app server: status, version, memory limit, each app's database and role (never passwords), sizes, backups with labels and the point-in-time window, and a restored copy if one exists. Apps reach it as dokkr-postgres:5432 through DATABASE_URL. Use the IDs with backup_shared_postgres, restore_shared_postgres_copy and copy_database_from_restore.",
+    "Lists the shared Postgres of each app server: status, version, memory limit, each app's database and role (never passwords), sizes, backups with labels and the point-in-time window, a restored copy if one exists, and the apps with a role in another app's database (share_app_database: role, env var, status). Apps reach it as dokkr-postgres:5432 through DATABASE_URL. Use the IDs with backup_shared_postgres, restore_shared_postgres_copy and copy_database_from_restore.",
   access: "read",
   input: z.object({}),
   run: async ({ db, workspace }) => {
