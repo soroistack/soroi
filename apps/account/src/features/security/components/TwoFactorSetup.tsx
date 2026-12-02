@@ -8,16 +8,23 @@ import {
   startTwoFactorSetup,
 } from "~/features/security/functions";
 import { Button } from "~/ui/Button";
+import { buttonVariants } from "~/ui/button-variants";
 import { CopyButton } from "~/ui/CopyButton";
+import { GoogleMark } from "~/ui/GoogleMark";
 
 type Step =
   | { name: "start" }
   | { name: "password" }
+  | { name: "sign_in" }
   | { name: "scan"; secret: string; uri: string };
 
 export function TwoFactorSetup({
+  hasPassword,
+  googleEnabled,
   onEnabled,
 }: {
+  hasPassword: boolean;
+  googleEnabled: boolean;
   onEnabled: (recoveryCodes: string[]) => void;
 }) {
   const [step, setStep] = useState<Step>({ name: "start" });
@@ -29,7 +36,7 @@ export function TwoFactorSetup({
     if (result.ok) {
       setStep({ name: "scan", secret: result.secret, uri: result.uri });
     } else if (result.error === "reauth_required") {
-      setStep({ name: "password" });
+      setStep(hasPassword ? { name: "password" } : { name: "sign_in" });
     }
     return result;
   }
@@ -65,6 +72,29 @@ export function TwoFactorSetup({
         onConfirm={start}
         onCancel={() => setStep({ name: "start" })}
       />
+    );
+  }
+
+  if (step.name === "sign_in") {
+    return (
+      <div className="flex max-w-sm flex-col gap-4">
+        <p className="text-fg-muted text-sm">
+          {googleEnabled
+            ? "Sign in with Google again to continue. Then turn it on within 15 minutes."
+            : "Sign out and sign in again, then turn it on within 15 minutes."}
+        </p>
+        <div className="flex gap-2">
+          {googleEnabled ? (
+            <a href="/auth/google?next=/security" className={buttonVariants()}>
+              <GoogleMark />
+              Continue with Google
+            </a>
+          ) : null}
+          <Button variant="ghost" onClick={() => setStep({ name: "start" })}>
+            Cancel
+          </Button>
+        </div>
+      </div>
     );
   }
 

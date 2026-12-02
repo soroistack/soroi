@@ -2,6 +2,8 @@ import { useState } from "react";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { CodeForm } from "~/features/security/components/CodeForm";
+import { GoogleRow } from "~/features/security/components/GoogleRow";
+import { PasswordRow } from "~/features/security/components/PasswordRow";
 import { RecoveryCodes } from "~/features/security/components/RecoveryCodes";
 import { SessionsSection } from "~/features/security/components/SessionsSection";
 import { TwoFactorSetup } from "~/features/security/components/TwoFactorSetup";
@@ -9,7 +11,9 @@ import {
   disableTwoFactor,
   regenerateRecoveryCodes,
 } from "~/features/security/functions";
+import { authMessage } from "~/ui/auth-message";
 import { Badge } from "~/ui/Badge";
+import { FormError } from "~/ui/FormError";
 import { Page } from "~/ui/Page";
 import { PageHeader } from "~/ui/PageHeader";
 import { Section } from "~/ui/Section";
@@ -18,7 +22,11 @@ import { SettingRow } from "~/ui/SettingRow";
 const route = getRouteApi("/_app/security/");
 
 export function SecurityPage() {
-  const { twoFactor: status, sessions, now } = route.useLoaderData();
+  const security = route.useLoaderData();
+  const { twoFactor: status, sessions, now, hasPassword } = security;
+  const { error } = route.useSearch();
+  const google =
+    security.accounts.find((account) => account.provider === "google") ?? null;
   const router = useRouter();
   const [codes, setCodes] = useState<string[] | null>(null);
 
@@ -33,12 +41,26 @@ export function SecurityPage() {
         title="Security"
         description="How you sign in, and where you are signed in."
       />
+      {error ? (
+        <div className="rounded-panel border-danger/30 bg-danger/5 border px-4 py-3">
+          <FormError message={authMessage(error, hasPassword)} />
+        </div>
+      ) : null}
       {codes ? (
         <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />
       ) : null}
       <Section
+        title="Sign-in methods"
+        description="The ways you can sign in to every Soroi app."
+      >
+        <PasswordRow hasPassword={hasPassword} />
+        {security.googleEnabled || google ? (
+          <GoogleRow account={google} hasPassword={hasPassword} />
+        ) : null}
+      </Section>
+      <Section
         title="Two-factor sign-in"
-        description="A code from an app on your phone, asked after your password. A stolen password alone is then not enough."
+        description="A code from an app on your phone, asked each time you sign in. A stolen password or Google account alone is then not enough."
       >
         <SettingRow
           label={
@@ -53,11 +75,17 @@ export function SecurityPage() {
           }
           value={
             status.enabled
-              ? "Each sign-in asks for your password and a code from your authenticator app."
+              ? "Each sign-in also asks for a code from your authenticator app."
               : "Recommended. It takes about two minutes."
           }
         >
-          {status.enabled ? null : <TwoFactorSetup onEnabled={showCodes} />}
+          {status.enabled ? null : (
+            <TwoFactorSetup
+              hasPassword={hasPassword}
+              googleEnabled={security.googleEnabled}
+              onEnabled={showCodes}
+            />
+          )}
         </SettingRow>
         {status.enabled ? (
           <>
@@ -79,7 +107,7 @@ export function SecurityPage() {
             </SettingRow>
             <SettingRow
               label="Turn off two-factor sign-in"
-              value="Sign-in then asks only for your password. Enter a code from your app or a recovery code."
+              value="Sign-in then asks for no code. Enter a code from your app or a recovery code."
             >
               <CodeForm
                 label="Code from your app or a recovery code"

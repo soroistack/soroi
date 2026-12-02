@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
-import { changePassword } from "~/features/profile/functions";
+import { changePassword } from "~/features/security/functions";
 import { authMessage } from "~/ui/auth-message";
 import { Button } from "~/ui/Button";
 import { FormError } from "~/ui/FormError";

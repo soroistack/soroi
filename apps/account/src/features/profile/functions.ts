@@ -1,7 +1,6 @@
 // Server functions for the Profile page.
-import type { OAuthProviderId } from "@soroi/auth";
 import { createServerFn } from "@tanstack/react-start";
-import { auth, emailEnabled, googleEnabled } from "~/platform/auth";
+import { auth, emailEnabled } from "~/platform/auth";
 import { pool } from "~/platform/db";
 import { isSameOrigin } from "~/platform/same-origin";
 
@@ -20,8 +19,6 @@ export const getProfile = createServerFn().handler(async () => {
       createdAt: user.createdAt,
     },
     hasPassword: linked.hasPassword,
-    accounts: linked.accounts,
-    googleEnabled,
     emailEnabled,
   };
 });
@@ -48,15 +45,6 @@ export const renameSelf = createServerFn({ method: "POST" })
 export const changeEmail = createServerFn({ method: "POST" })
   .validator((data: Password & { email: string }) => data)
   .handler(({ data }) => auth.account.changeEmail(data));
-
-// Signs out every other session of the user.
-export const changePassword = createServerFn({ method: "POST" })
-  .validator((data: { current?: string; next: string }) => data)
-  .handler(({ data }) => auth.account.changePassword(data));
-
-export const unlinkProvider = createServerFn({ method: "POST" })
-  .validator((data: Password & { provider: OAuthProviderId }) => data)
-  .handler(({ data }) => auth.account.unlink(data));
 
 // Also deletes the workspaces the user owns alone.
 export const deleteAccount = createServerFn({ method: "POST" })

@@ -1,15 +1,20 @@
 // Server functions for the Security page.
+import type { OAuthProviderId } from "@soroi/auth";
 import { createServerFn } from "@tanstack/react-start";
-import { auth } from "~/platform/auth";
+import { auth, googleEnabled } from "~/platform/auth";
 
 type Code = { code: string };
 
 export const getSecurity = createServerFn().handler(async () => {
-  const [twoFactor, sessions] = await Promise.all([
+  const [twoFactor, sessions, linked] = await Promise.all([
     auth.twoFactor.status(),
     auth.sessions.list(),
+    auth.account.linked(),
   ]);
   return {
+    hasPassword: linked.hasPassword,
+    accounts: linked.accounts,
+    googleEnabled,
     twoFactor,
     sessions: sessions.map((session) => ({
       id: session.id,
@@ -28,11 +33,21 @@ export const revokeSession = createServerFn({ method: "POST" })
   .validator((data: { id: string }) => data)
   .handler(({ data }) => auth.sessions.revoke(data));
 
+// Signs out every other session of the user.
+export const changePassword = createServerFn({ method: "POST" })
+  .validator((data: { current?: string; next: string }) => data)
+  .handler(({ data }) => auth.account.changePassword(data));
+
+export const unlinkProvider = createServerFn({ method: "POST" })
+  .validator((data: { password?: string; provider: OAuthProviderId }) => data)
+  .handler(({ data }) => auth.account.unlink(data));
+
 export const revokeOtherSessions = createServerFn({ method: "POST" }).handler(
   () => auth.sessions.revokeOthers(),
 );
 
 // Needs a sign-in in the last 15 minutes, or the password. Else it returns reauth_required.
+// Users without a password must sign in again (Google) to pass.
 export const startTwoFactorSetup = createServerFn({ method: "POST" })
   .validator((data: { password?: string }) => data)
   .handler(({ data }) => auth.twoFactor.setup({ password: data.password }));

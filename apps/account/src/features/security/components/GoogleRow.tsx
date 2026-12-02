@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { unlinkProvider } from "~/features/profile/functions";
+import { unlinkProvider } from "~/features/security/functions";
 import { authMessage } from "~/ui/auth-message";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
@@ -64,7 +64,7 @@ export function GoogleRow({
           )
         ) : (
           <a
-            href="/auth/google?link=1&next=/profile"
+            href="/auth/google?link=1&next=/security"
             className={buttonVariants({ size: "sm" })}
           >
             Connect Google
