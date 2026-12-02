@@ -4,14 +4,22 @@ import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod/v4";
 import {
   APP_OPERATIONS,
+  createCiTokenInput,
   deploymentsListInput,
   GITLAB_REDIRECT_PATH,
   planAppInput,
   registryHostSchema,
+  setCiTokenAppsInput,
   setEnvRequest,
 } from "~/features/apps/apps";
 import { loadAppDeps } from "~/features/apps/server/app-deps";
 import { watchMove } from "~/features/apps/server/app-move";
+import {
+  createCiToken,
+  listCiTokens,
+  revokeCiToken,
+  setCiTokenApps,
+} from "~/features/apps/server/ci-tokens";
 import {
   dropEnvValues,
   stashEnvValues,
@@ -305,6 +313,44 @@ export const appsRouter = createTRPCRouter({
       });
       return { token };
     }),
+
+  // Workspace CI tokens: one CI secret that deploys a chosen set of apps.
+  ciTokens: workspaceProcedure.query(({ ctx }) =>
+    listCiTokens(ctx.db, ctx.workspace.id),
+  ),
+
+  createCiToken: activeWorkspaceProcedure
+    .input(createCiTokenInput)
+    .mutation(({ ctx, input }) =>
+      createCiToken(ctx.db, {
+        workspaceId: ctx.workspace.id,
+        actor: userActor(ctx.user),
+        name: input.name,
+        appIds: input.appIds,
+      }),
+    ),
+
+  setCiTokenApps: activeWorkspaceProcedure
+    .input(setCiTokenAppsInput)
+    .mutation(({ ctx, input }) =>
+      setCiTokenApps(ctx.db, {
+        workspaceId: ctx.workspace.id,
+        actor: userActor(ctx.user),
+        tokenId: input.tokenId,
+        appIds: input.appIds,
+      }),
+    ),
+
+  // A suspended workspace may still revoke: it only takes access away.
+  revokeCiToken: workspaceProcedure
+    .input(z.object({ tokenId: z.uuid() }))
+    .mutation(({ ctx, input }) =>
+      revokeCiToken(ctx.db, {
+        workspaceId: ctx.workspace.id,
+        actor: userActor(ctx.user),
+        tokenId: input.tokenId,
+      }),
+    ),
 
   // Pull credentials for a private registry. The password is stored encrypted and never returned.
   setRegistryCredentials: activeWorkspaceProcedure

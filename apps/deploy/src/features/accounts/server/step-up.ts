@@ -12,6 +12,8 @@ const SENSITIVE_PATHS = new Set([
   "appDatabases.reveal",
   "storageBoxes.revealPassword",
   "apps.createDeployToken",
+  "apps.createCiToken",
+  "apps.setCiTokenApps",
   "operations.approveMany",
 ]);
 

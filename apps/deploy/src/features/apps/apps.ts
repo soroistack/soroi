@@ -503,6 +503,21 @@ export const ciDeployRequest = z.object({
   image: imageRefSchema,
   commitSha: commitSha.optional(),
   message: z.string().max(2_000).optional(),
+  // The app's slug or ID. A workspace CI token needs it; an app token may send its own app.
+  app: z.string().trim().min(1).max(100).optional(),
+});
+
+// A workspace CI token's name and the apps it may deploy.
+export const ciTokenAppIds = z.array(z.uuid()).min(1).max(200);
+
+export const createCiTokenInput = z.object({
+  name: z.string().trim().min(1).max(80),
+  appIds: ciTokenAppIds,
+});
+
+export const setCiTokenAppsInput = z.object({
+  tokenId: z.uuid(),
+  appIds: ciTokenAppIds,
 });
 
 // An image CI sent to an image app with deployOnPush off. deploy_app deploys it.

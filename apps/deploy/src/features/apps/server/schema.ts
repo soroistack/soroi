@@ -212,6 +212,29 @@ export const App = pgTable(
   ],
 );
 
+// One CI token for several apps of a workspace. The request names the app; the token works only
+// for the apps in appIds. Shown once. A revoked token keeps its row for the audit trail.
+export const CiDeployToken = pgTable(
+  "ci_deploy_token",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    workspaceId: t
+      .uuid()
+      .notNull()
+      .references(() => Workspace.id, { onDelete: "cascade" }),
+    name: t.text().notNull(),
+    tokenHash: t.text().notNull(),
+    appIds: t.jsonb().$type<string[]>().notNull(),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+    lastUsedAt: t.timestamp({ withTimezone: true }),
+    revokedAt: t.timestamp({ withTimezone: true }),
+  }),
+  (table) => [
+    index("ci_deploy_token_workspace_idx").on(table.workspaceId),
+    uniqueIndex("ci_deploy_token_hash_idx").on(table.tokenHash),
+  ],
+);
+
 // Values are encrypted. Dokkr returns only the keys.
 export const AppEnvVar = pgTable(
   "app_env_var",

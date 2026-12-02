@@ -1757,6 +1757,172 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
   });
 
+  it("deploys several apps with one workspace CI token, only inside its scope", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const ciTokens = await import("~/features/apps/server/ci-tokens");
+    const { AuditEvent } = await import("~/features/audit/server/schema");
+    const { App, CiDeployToken } = mods().schema;
+    const createApp = async (name: string) =>
+      String(
+        (
+          await run(member, "app.create", {
+            serverId: server.id,
+            name,
+            source: { kind: "image" },
+          })
+        ).id,
+      );
+    const apiId = await createApp("ws-api");
+    const webId = await createApp("ws-web");
+    const heldId = await createApp("ws-held");
+    const outsideId = await createApp("ws-outside");
+    await db
+      .update(App)
+      .set({ deployOnPush: false })
+      .where(drizzle.eq(App.id, heldId));
+    const actor = { type: "user" as const, id: member.user.id, label: null };
+    const created = await ciTokens.createCiToken(db, {
+      workspaceId: member.workspace.id,
+      actor,
+      name: "monorepo",
+      appIds: [apiId, webId, heldId],
+    });
+    expect(created.token).toMatch(/^odw_/);
+    const [stored] = await db
+      .select()
+      .from(CiDeployToken)
+      .where(drizzle.eq(CiDeployToken.id, created.id));
+    expect(stored?.tokenHash).toBe(hashToken(created.token));
+    expect(JSON.stringify(stored)).not.toContain(created.token);
+
+    const image = (name: string) => `ghcr.io/acme/${name}:1`;
+    // By slug and by ID, in the same CI run.
+    expect(
+      await ciCall(created.token, { app: "ws-api", image: image("api") }),
+    ).toMatchObject({ status: 202, body: { status: "building" } });
+    expect(
+      await ciCall(created.token, { app: webId, image: image("web") }),
+    ).toMatchObject({ status: 202, body: { number: 1 } });
+    expect((await deploymentsOf(apiId))[0]?.sourceImage).toBe(image("api"));
+    expect((await deploymentsOf(webId))[0]?.sourceImage).toBe(image("web"));
+
+    // A held app only keeps the image, as with its own token.
+    expect(
+      await ciCall(created.token, { app: "ws-held", image: image("held") }),
+    ).toMatchObject({ status: 202, body: { held: true } });
+    const [held] = await db
+      .select({ pendingImage: App.pendingImage })
+      .from(App)
+      .where(drizzle.eq(App.id, heldId));
+    expect(held?.pendingImage?.image).toBe(image("held"));
+    expect(await deploymentsOf(heldId)).toEqual([]);
+
+    // Outside the scope, missing app, or another workspace's app.
+    expect(
+      await ciCall(created.token, { app: "ws-outside", image: image("x") }),
+    ).toMatchObject({ status: 403, body: { error: "app_not_in_scope" } });
+    expect(await deploymentsOf(outsideId)).toEqual([]);
+    expect((await ciCall(created.token, { image: image("api") })).status).toBe(
+      400,
+    );
+    expect(
+      await ciCall(created.token, { app: "nope", image: image("x") }),
+    ).toMatchObject({ status: 404, body: { error: "unknown_app" } });
+    const other = await appServerMember(String(Number(INSTALLATION) + 1));
+    const foreign = await run(other.member, "app.create", {
+      serverId: other.server.id,
+      name: "ws-api",
+      source: { kind: "image" },
+    });
+    const foreignId = String(foreign.id);
+    expect(
+      await ciCall(created.token, { app: foreignId, image: image("x") }),
+    ).toMatchObject({ status: 404 });
+    expect(await deploymentsOf(foreignId)).toEqual([]);
+    await expect(
+      ciTokens.createCiToken(db, {
+        workspaceId: member.workspace.id,
+        actor,
+        name: "steal",
+        appIds: [apiId, foreignId],
+      }),
+    ).rejects.toThrow("App not found.");
+    await expect(
+      ciTokens.revokeCiToken(db, {
+        workspaceId: other.member.workspace.id,
+        actor,
+        tokenId: created.id,
+      }),
+    ).rejects.toThrow("Token not found.");
+
+    // Scope changes apply to the next call.
+    await ciTokens.setCiTokenApps(db, {
+      workspaceId: member.workspace.id,
+      actor,
+      tokenId: created.id,
+      appIds: [outsideId],
+    });
+    expect(
+      (await ciCall(created.token, { app: "ws-outside", image: image("o") }))
+        .status,
+    ).toBe(202);
+    expect(
+      (await ciCall(created.token, { app: "ws-api", image: image("api") }))
+        .status,
+    ).toBe(403);
+    const listed = await ciTokens.listCiTokens(db, member.workspace.id);
+    expect(listed.tokens).toEqual([
+      expect.objectContaining({ id: created.id, appIds: [outsideId] }),
+    ]);
+    expect(listed.tokens[0]?.lastUsedAt).toBeInstanceOf(Date);
+    expect(JSON.stringify(listed)).not.toContain(stored?.tokenHash ?? "-");
+
+    await ciTokens.revokeCiToken(db, {
+      workspaceId: member.workspace.id,
+      actor,
+      tokenId: created.id,
+    });
+    expect(
+      await ciCall(created.token, { app: "ws-outside", image: image("r") }),
+    ).toMatchObject({ status: 401 });
+    expect(
+      (await ciTokens.listCiTokens(db, member.workspace.id)).tokens,
+    ).toEqual([]);
+
+    const events = await db
+      .select({ type: AuditEvent.type, details: AuditEvent.details })
+      .from(AuditEvent)
+      .where(drizzle.eq(AuditEvent.subjectId, created.id));
+    expect(events.map((event) => event.type).sort()).toEqual([
+      "app.ci_token_apps_changed",
+      "app.ci_token_created",
+      "app.ci_token_revoked",
+    ]);
+    expect(JSON.stringify(events)).not.toContain(created.token);
+  });
+
+  it("refuses an app token that names another app", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const { App } = mods().schema;
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "own-app",
+      source: { kind: "image" },
+    });
+    const token = generateToken("odp");
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token) })
+      .where(drizzle.eq(App.id, String(created.id)));
+    const body = { image: "ghcr.io/acme/own:1" };
+    expect((await ciCall(token, { ...body, app: "someone-else" })).status).toBe(
+      400,
+    );
+    expect((await ciCall(token, { ...body, app: "own-app" })).status).toBe(202);
+  });
+
   it("queues one image prune per server after a deploy goes live or fails", async () => {
     const { db, drizzle } = t.get();
     const { member, server, profile, agentToken } = await appServerMember();
