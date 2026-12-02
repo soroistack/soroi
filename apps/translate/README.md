@@ -6,7 +6,7 @@ One place for an app's texts in every language, with the reason for every change
 - **History**: every save is a numbered change set (who, when, via web, CLI or MCP, and why). Every key shows its full history with word diffs.
 - **Drafts**: texts for a coming release. `translate pull` keeps writing the live texts until someone publishes the drafts (all, or one draft group).
 - **`translate` CLI**: pulls the texts into the repo's JSON files (`et.json`, `en.json`, `ru.json`), pushes new keys, and `translate check` fails CI when the files are behind or a text is missing.
-- **MCP** at `/mcp`: agents read keys and write texts as change sets, e.g. `Added 10 translations, task ABC-42`.
+- **MCP**: agents read keys and write texts as change sets, e.g. `Added 10 translations, task ABC-42`. They connect to the one Soroi MCP in Soroi Account (`account.soroi.dev/mcp`), which forwards `translate_*` tools to `/mcp` here with a short relay token. `/mcp` accepts no other token.
 - **Out of sync**: when one language's text is replaced and the others are not, the others show "may be out of sync" until someone updates them or clicks "Still matches". The sheet can filter for them.
 - **Comments** on every key: how long a text may be, what it means.
 - **Where it shows**: every key lists the pages where the in-page editor saw it, with steps to get there when the page needs a login or a flow. "Open" goes to that page and points the editor at the text.
@@ -38,11 +38,7 @@ node scripts/translate.mjs pull
 
 Add `"translate": "node scripts/translate.mjs"` to `package.json`, so `bun translate pull` and `npm run translate pull` work. In CI, run `node scripts/translate.mjs check` with `TRANSLATE_TOKEN` as a secret.
 
-MCP for Claude Code:
-
-```sh
-claude mcp add --transport http copydeck https://<copydeck>/mcp --header "Authorization: Bearer cdk_..."
-```
+AI agents do not use project tokens. They connect to the Soroi MCP in Soroi Account, where the person sets what agents may do per workspace.
 
 ## In-app editor
 

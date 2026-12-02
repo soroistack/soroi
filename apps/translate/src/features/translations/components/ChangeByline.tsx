@@ -13,7 +13,7 @@ interface ChangeBylineProps {
   createdAt: Date;
 }
 
-// "#12 · Mari · MCP (token) · 23 Nov 2026, 14:02"
+// "#12 · Mari · MCP · 23 Nov 2026, 14:02". The badge title names the token or the agent.
 export function ChangeByline({
   number,
   slug,
@@ -34,7 +34,11 @@ export function ChangeByline({
       <span>{authorName ?? "Deleted user"}</span>
       <Badge
         tone={source === "web" ? "neutral" : "accent"}
-        title={tokenName ? `Token: ${tokenName}` : undefined}
+        title={
+          tokenName
+            ? `${source === "mcp" ? "Agent" : "Token"}: ${tokenName}`
+            : undefined
+        }
       >
         {SOURCE_LABELS[source]}
       </Badge>

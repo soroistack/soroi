@@ -1,20 +1,13 @@
 import type { ToolContext, ToolOutput } from "~/features/mcp/server/tools";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { authenticateToken } from "~/features/api-tokens/server/service";
+import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
 import { tools } from "~/features/mcp/server/tools";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Copydeck holds the app's UI texts in every language and is their source of truth. Read texts with list_keys and get_key. Write them with upsert_translations, never by editing the JSON files in the repo: the developer runs `translate pull` to get them. Every write needs a message that says why and names the task. Use drafts for texts that must wait for a release. Leave notes for writers and translators with comment_key. When you change a text in one language, update the other languages in the same call, or they show as may be out of sync.";
-
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers":
-    "Authorization, Content-Type, Mcp-Protocol-Version, Mcp-Session-Id",
-};
+  "Soroi Translate holds the app's UI texts in every language and is their source of truth. Call list_projects first and pass the project slug to the other tools. Read texts with list_keys and get_key. Write them with upsert_translations, never by editing the JSON files in the repo: the developer runs `translate pull` to get them. Every write needs a message that says why and names the task. Use drafts for texts that must wait for a release. Leave notes for writers and translators with comment_key. When you change a text in one language, update the other languages in the same call, or they show as may be out of sync.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -32,9 +25,9 @@ function createServer(ctx: ToolContext) {
     { name: "copydeck", title: "Soroi Translate", version: "1.0.0" },
     { instructions: INSTRUCTIONS },
   );
-  // A read-only token does not see the write tools at all.
+  // With read access the write tools are not registered, so they are not listed and a call fails.
   for (const tool of tools.filter(
-    (item) => !item.write || ctx.token.canWrite,
+    (item) => !item.write || ctx.agent.access === "write",
   )) {
     server.registerTool(
       tool.name,
@@ -61,41 +54,22 @@ function createServer(ctx: ToolContext) {
   return server;
 }
 
-// Streamable HTTP in stateless mode: each POST carries its project token and gets a JSON response.
+// Streamable HTTP in stateless mode. Only Soroi Account calls this: each POST carries a relay token
+// and gets a JSON response, with no initialize first. Project tokens (cdk_) work only for the REST API.
 export async function handleMcpRequest(request: Request) {
-  if (request.method === "OPTIONS")
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
-  const token = await authenticateToken(db, request.headers);
-  if (!token) {
-    return Response.json(
-      {
-        jsonrpc: "2.0",
-        error: {
-          code: -32001,
-          message: "Send a Copydeck project token as a Bearer token.",
-        },
-        id: null,
-      },
-      { status: 401, headers: CORS_HEADERS },
-    );
-  }
+  const agent = relayClaimsFromRequest(request, env.AUTH_SECRET, "translate");
+  if (!agent) return relayRefused();
   if (request.method !== "POST") {
-    return new Response(null, {
-      status: 405,
-      headers: { ...CORS_HEADERS, Allow: "POST, OPTIONS" },
-    });
+    return new Response(null, { status: 405, headers: { Allow: "POST" } });
   }
-  const server = createServer({ db, token, baseUrl: env.BASE_URL });
+  const server = createServer({ db, agent, baseUrl: env.BASE_URL });
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   });
   await server.connect(transport);
   try {
-    const response = await transport.handleRequest(request);
-    for (const [name, value] of Object.entries(CORS_HEADERS))
-      response.headers.set(name, value);
-    return response;
+    return await transport.handleRequest(request);
   } finally {
     await server.close();
   }

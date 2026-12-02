@@ -38,7 +38,7 @@ export function TokenSettings({ slug }: { slug: string }) {
   return (
     <SettingsSection
       title="Tokens"
-      description="For the translate CLI, CI and AI agents over MCP. Changes made with a token show its creator's name."
+      description="For the translate CLI, CI and the REST API. Changes made with a token show its creator's name."
     >
       {created ? (
         <div className="rounded-control border-accent/40 bg-accent/5 flex flex-col gap-2 border p-3">

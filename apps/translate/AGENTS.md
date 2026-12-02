@@ -22,7 +22,8 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 - The app is the source of truth. `translate push` adds new keys and fills empty texts only. It overwrites texts only with `--overwrite`.
 - Drafts never reach `translate pull` unless it runs with `--drafts`.
 - API tokens are stored as SHA-256 hashes and shown once. Change sets keep the token's name, so they survive revoking.
-- Soroi Account signs people in (`@soroi/auth`, read-only here). Projects belong to the active Soroi workspace; every member may edit them. Project tokens act on their own project only.
+- Soroi Account signs people in (`@soroi/auth`, read-only here). Projects belong to the active Soroi workspace; every member may edit them. Project tokens (`cdk_`) act on their own project only and serve the CLI, CI and REST API.
+- `/mcp` accepts only Soroi Account's relay token (`@soroi/mcp`), never a `cdk_` token. Account checked the workspace membership and the access setting. Tools find projects inside the relay's workspace only, and read access does not register write tools.
 - Tables live in the `translate` Postgres schema of the shared suite database, next to `auth`. User ids are Soroi uuids without foreign keys; queries join `auth.users` (`platform/auth-tables.ts`) for names.
 - In-app editor grants (`overlay_grant`) are made only by a person clicking Allow on `/overlay/connect`, which shows the origin. The overlay API answers a grant only when the request's `Origin` equals the grant's origin. Never accept API tokens (`cdk_`) there, and never send grants to another origin.
 - `overlay/` is the in-page script, bundled to `public/overlay.js`. It runs inside other people's apps: no dependencies, all UI in a shadow root, and the page CSS only outlines marked texts.
