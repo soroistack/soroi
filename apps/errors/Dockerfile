@@ -13,6 +13,7 @@ COPY --from=oven/bun:1.4.4 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /repo
 COPY packages/suite packages/suite
 COPY packages/ui packages/ui
+COPY packages/mcp packages/mcp
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
 RUN cd packages/ui && pnpm install --frozen-lockfile

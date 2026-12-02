@@ -1,0 +1,138 @@
+import { randomUUID } from "node:crypto";
+import type { RelayClaims } from "@soroi/mcp";
+import { signRelayToken } from "@soroi/mcp";
+import { beforeAll, describe, expect, it } from "vitest";
+import { ingestEvent } from "~/features/events/server/ingest";
+import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { db } from "~/platform/db";
+import { env } from "~/platform/env";
+import { project } from "~/platform/schema";
+
+// Account sends tools/list and tools/call as the first request, without initialize.
+function rpc(method: string, params: Record<string, unknown>, token?: string) {
+  return handleMcpRequest(
+    new Request("http://errors.soroi.localhost/mcp", {
+      method: "POST",
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        "MCP-Protocol-Version": "2025-06-18",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    }),
+  );
+}
+
+const workspaceId = randomUUID();
+const projectId = randomUUID();
+
+function claims(
+  access: "read" | "write",
+  app: "errors" | "notes" = "errors",
+  workspace = workspaceId,
+) {
+  return {
+    app,
+    userId: randomUUID(),
+    workspaceId: workspace,
+    access,
+    connectionId: randomUUID(),
+    clientName: "Claude Code",
+  } satisfies RelayClaims;
+}
+
+async function call(
+  name: string,
+  args: Record<string, unknown>,
+  workspace = workspaceId,
+) {
+  const token = signRelayToken(
+    env.AUTH_SECRET,
+    claims("write", "errors", workspace),
+  );
+  const response = await rpc("tools/call", { name, arguments: args }, token);
+  const body = (await response.json()) as {
+    result: { isError?: boolean; content: { text: string }[] };
+  };
+  return {
+    isError: body.result.isError,
+    text: body.result.content[0]?.text ?? "",
+  };
+}
+
+async function toolNames(response: Response) {
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as {
+    result: { tools: { name: string }[] };
+  };
+  return body.result.tools.map((tool) => tool.name);
+}
+
+beforeAll(() => {
+  db.insert(project)
+    .values({
+      id: projectId,
+      name: "Shop",
+      platform: "node",
+      workspaceId,
+      publicKey: randomUUID(),
+    })
+    .run();
+  ingestEvent(db, projectId, {
+    eventId: randomUUID().replaceAll("-", ""),
+    platform: "node",
+    sdk: null,
+    level: "error",
+    timestamp: new Date(),
+    release: null,
+    environment: "production",
+    message: null,
+    exception: {
+      type: "TypeError",
+      message: "cart is undefined",
+      frames: [],
+    },
+    request: null,
+    user: null,
+    tags: {},
+    breadcrumbs: [],
+  });
+});
+
+describe("MCP over the Soroi relay", () => {
+  it("hides the write tools for read access and refuses other apps' tokens", async () => {
+    const read = signRelayToken(env.AUTH_SECRET, claims("read"));
+    const names = await toolNames(await rpc("tools/list", {}, read));
+    expect(names).toContain("get_issue");
+    expect(names).not.toContain("set_issue_status");
+    expect((await rpc("tools/list", {})).status).toBe(401);
+    const notes = signRelayToken(env.AUTH_SECRET, claims("write", "notes"));
+    expect((await rpc("tools/list", {}, notes)).status).toBe(401);
+  });
+
+  it("lists, reads and resolves an issue", async () => {
+    expect((await call("list_projects", {})).text).toContain('"name": "Shop"');
+    const listed = await call("list_issues", { project: "shop" });
+    expect(listed.text).toContain("cart is undefined");
+    const issueId = Number(/"issue": (\d+)/.exec(listed.text)?.[1]);
+
+    const detail = await call("get_issue", { project: "Shop", issue: issueId });
+    expect(detail.text).toContain("TypeError");
+
+    const resolved = await call("set_issue_status", {
+      project: "Shop",
+      issue: issueId,
+      status: "resolved",
+    });
+    expect(resolved.text).toContain("is resolved");
+    expect((await call("list_issues", { project: "Shop" })).text).toBe(
+      "No inbox issues in Shop.",
+    );
+  });
+
+  it("does not show another workspace's projects", async () => {
+    const other = await call("list_issues", { project: "Shop" }, randomUUID());
+    expect(other.isError).toBe(true);
+  });
+});

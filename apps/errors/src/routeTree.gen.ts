@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppNewRouteImport } from './routes/_app.new'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -24,6 +25,11 @@ import { Route as AppPProjectIssuesIssueIdRouteImport } from './routes/_app.p.$p
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -85,6 +91,7 @@ const AppPProjectIssuesIssueIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/mcp': typeof McpRoute
   '/new': typeof AppNewRoute
   '/api/health': typeof ApiHealthRoute
   '/docs/$guide': typeof AppDocsGuideRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/p/$project/issues/$issueId': typeof AppPProjectIssuesIssueIdRoute
 }
 export interface FileRoutesByTo {
+  '/mcp': typeof McpRoute
   '/new': typeof AppNewRoute
   '/api/health': typeof ApiHealthRoute
   '/': typeof AppIndexRoute
@@ -111,6 +119,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/mcp': typeof McpRoute
   '/_app/new': typeof AppNewRoute
   '/api/health': typeof ApiHealthRoute
   '/_app/': typeof AppIndexRoute
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/mcp'
     | '/new'
     | '/api/health'
     | '/docs/$guide'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/p/$project/issues/$issueId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/mcp'
     | '/new'
     | '/api/health'
     | '/'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/mcp'
     | '/_app/new'
     | '/api/health'
     | '/_app/'
@@ -167,6 +179,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  McpRoute: typeof McpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiProjectEventsRoute: typeof ApiProjectEventsRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
@@ -179,6 +192,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -297,6 +317,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  McpRoute: McpRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiProjectEventsRoute: ApiProjectEventsRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
