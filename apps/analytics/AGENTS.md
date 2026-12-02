@@ -52,15 +52,16 @@ src/
 
 ## MCP
 
-- `/mcp` is MCP over plain HTTP POST (JSON-RPC, no server push), like PlainGit. It takes only `glc_` access tokens from Settings, never the session cookie, so another site cannot post to it as the user.
-- Tokens are stored as SHA-256 hashes and shown once.
+- Agents connect to the Soroi MCP in Account (`account.soroi.dev/mcp`). The person sets their access on Account's `/agents` page. Analytics has no MCP tokens or connect page of its own.
+- `/mcp` is MCP over plain HTTP POST (JSON-RPC, no server push), like PlainGit. Only Account calls it. It takes only Account's relay token (`relayClaimsFromRequest` from `@soroi/mcp`), never the session cookie, and answers `tools/list` and `tools/call` without `initialize`.
+- Every tool has a `write` flag. Read access hides the write tools from `tools/list` and refuses calls to them.
 - Tools live in `features/mcp/server/tools.ts`; each input schema is a zod schema turned into JSON Schema. Tools call feature services, never the database directly.
 - No MCP tool deletes apps or visits. Keep destructive actions in the UI.
 
 ## Accounts
 
 - Soroi Account (`apps/account`) signs people in. Analytics reads the shared `soroi` session cookie and the user and active workspace from the identity database (`IDENTITY_DATABASE_URL`) through `@soroi/auth`. It has no login pages of its own: `/login` and `/signup` redirect there.
-- Sites and API tokens belong to the active Soroi workspace (`site.owner_id`, `access_token.workspace_id`). Every member of the workspace sees its sites.
+- Sites belong to the active Soroi workspace (`site.owner_id`). Every member of the workspace sees its sites. An MCP call acts in the workspace of its relay token.
 - Migration `0003_soroi_accounts` drops the old better-auth tables and deletes API tokens. Production (glance.kaarel.dev) still runs from the old repo. Before it moves to this code, map its users' sites to Soroi workspaces.
 
 ## Landing page

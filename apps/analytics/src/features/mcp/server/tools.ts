@@ -18,6 +18,8 @@ export function toolError(message: string) {
 interface Tool<S extends z.ZodType> {
   name: string;
   description: string;
+  // A write tool changes data. Agents with read access do not see it.
+  write: boolean;
   input: S;
   run: (ownerId: string, args: z.infer<S>) => Promise<unknown>;
 }
@@ -47,6 +49,7 @@ const percent = (change: number | null) =>
 export const tools = [
   tool({
     name: "list_apps",
+    write: false,
     description:
       "List the apps tracked in Glance with their domain, tag and visitors in the last 7 days.",
     input: z.object({}),
@@ -64,6 +67,7 @@ export const tools = [
   }),
   tool({
     name: "link_app",
+    write: true,
     description:
       "Link an app to Glance: create it for a domain, or find it if the domain is already linked. Returns the script tag to add to the app's HTML <head>. Use it when the user asks to add analytics or Glance to the app in this repo.",
     input: z.object({
@@ -109,6 +113,7 @@ export const tools = [
   }),
   tool({
     name: "get_snippet",
+    write: false,
     description: "Get the script tag of an app that is already linked.",
     input: z.object({ app: siteArg }),
     run: async (ownerId, args) => {
@@ -122,6 +127,7 @@ export const tools = [
   }),
   tool({
     name: "update_app",
+    write: true,
     description: "Rename an app, change its domain or set its tag.",
     input: z.object({
       app: siteArg,
@@ -143,6 +149,7 @@ export const tools = [
   }),
   tool({
     name: "get_overview",
+    write: false,
     description:
       "All apps side by side: visitors today, in the last 7 days, the change against the week before, people online now and the daily visitors of the last 14 days (oldest first).",
     input: z.object({}),
@@ -166,6 +173,7 @@ export const tools = [
   }),
   tool({
     name: "get_app_stats",
+    write: false,
     description:
       "One app in detail: visitors and pageviews per day, top pages, sources, countries and devices.",
     input: z.object({
@@ -180,8 +188,16 @@ export const tools = [
   }),
 ];
 
-export const toolList = tools.map((t) => ({
-  name: t.name,
-  description: t.description,
-  inputSchema: z.toJSONSchema(t.input),
-}));
+// The tools an agent may use with the access the person gave it in Soroi Account.
+export function toolsFor(canWrite: boolean) {
+  return tools.filter((t) => canWrite || !t.write);
+}
+
+export function toolList(canWrite: boolean) {
+  return toolsFor(canWrite).map((t) => ({
+    name: t.name,
+    description: t.description,
+    inputSchema: z.toJSONSchema(t.input),
+    annotations: { readOnlyHint: !t.write },
+  }));
+}
