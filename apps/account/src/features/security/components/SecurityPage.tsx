@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { CodeForm } from "~/features/security/components/CodeForm";
+import { CodeRow } from "~/features/security/components/CodeRow";
 import { GoogleRow } from "~/features/security/components/GoogleRow";
 import { PasswordRow } from "~/features/security/components/PasswordRow";
 import { RecoveryCodes } from "~/features/security/components/RecoveryCodes";
@@ -46,9 +46,6 @@ export function SecurityPage() {
           <FormError message={authMessage(error, hasPassword)} />
         </div>
       ) : null}
-      {codes ? (
-        <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />
-      ) : null}
       <Section
         title="Sign-in methods"
         description="The ways you can sign in to every Soroi app."
@@ -58,6 +55,9 @@ export function SecurityPage() {
           <GoogleRow account={google} hasPassword={hasPassword} />
         ) : null}
       </Section>
+      {codes ? (
+        <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />
+      ) : null}
       <Section
         title="Two-factor sign-in"
         description="A code from an app on your phone, asked each time you sign in. A stolen password or Google account alone is then not enough."
@@ -89,42 +89,38 @@ export function SecurityPage() {
         </SettingRow>
         {status.enabled ? (
           <>
-            <SettingRow
+            <CodeRow
               label="Recovery codes"
               value={`${status.recoveryCodesLeft} of 10 codes left. Use one if you lose your phone. New codes replace the old ones.`}
-            >
-              <CodeForm
-                label="Code from your app"
-                submitLabel="Make new codes"
-                onSubmit={async (code) => {
-                  const result = await regenerateRecoveryCodes({
-                    data: { code },
-                  });
-                  if (result.ok) showCodes(result.recoveryCodes);
-                  return result;
-                }}
-              />
-            </SettingRow>
-            <SettingRow
+              buttonLabel="Make new codes"
+              hint="Enter the 6-digit code that your authenticator app shows now."
+              fieldLabel="Code from your app"
+              onSubmit={async (code) => {
+                const result = await regenerateRecoveryCodes({
+                  data: { code },
+                });
+                if (result.ok) showCodes(result.recoveryCodes);
+                return result;
+              }}
+            />
+            <CodeRow
               label="Turn off two-factor sign-in"
-              value="Sign-in then asks for no code. Enter a code from your app or a recovery code."
-            >
-              <CodeForm
-                label="Code from your app or a recovery code"
-                placeholder="Code"
-                submitLabel="Turn off"
-                danger
-                onSubmit={async (code) => {
-                  const result = await disableTwoFactor({ data: { code } });
-                  if (result.ok) {
-                    setCodes(null);
-                    toast.success("Two-factor sign-in is off");
-                    await router.invalidate();
-                  }
-                  return result;
-                }}
-              />
-            </SettingRow>
+              value="Sign-in then asks for no code."
+              buttonLabel="Turn off"
+              hint="Enter the code that your authenticator app shows now, or one of your recovery codes."
+              fieldLabel="Code from your app or a recovery code"
+              placeholder="Code"
+              danger
+              onSubmit={async (code) => {
+                const result = await disableTwoFactor({ data: { code } });
+                if (result.ok) {
+                  setCodes(null);
+                  toast.success("Two-factor sign-in is off");
+                  await router.invalidate();
+                }
+                return result;
+              }}
+            />
           </>
         ) : null}
       </Section>

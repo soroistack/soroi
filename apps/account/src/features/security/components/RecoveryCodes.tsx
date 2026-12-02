@@ -1,4 +1,5 @@
-import { Copy, Download } from "lucide-react";
+import { useCallback } from "react";
+import { Copy, Download, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "~/ui/Button";
 import { downloadText } from "~/ui/download-text";
@@ -11,10 +12,18 @@ export function RecoveryCodes({
   onDone: () => void;
 }) {
   const text = codes.join("\n");
+  // The codes show once. Bring them into view, because the form that made them can sit lower on the page.
+  const reveal = useCallback((node: HTMLElement | null) => {
+    node?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
   return (
-    <section className="rounded-panel border-accent/30 bg-surface shadow-highlight flex flex-col gap-4 border p-5">
+    <section
+      ref={reveal}
+      className="rounded-panel border-accent bg-accent/5 shadow-highlight flex scroll-mt-20 flex-col gap-4 border-2 p-5"
+    >
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-base font-medium tracking-tight">
+        <h2 className="font-display flex items-center gap-2 text-base font-medium tracking-tight">
+          <KeyRound className="text-accent size-4" />
           Save your recovery codes
         </h2>
         <p className="text-fg-muted text-sm">
