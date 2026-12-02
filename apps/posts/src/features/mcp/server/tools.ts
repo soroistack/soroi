@@ -1,4 +1,3 @@
-import type { TokenActor } from "~/features/api-tokens/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
 import { looseCopySchema, normalizeCopy } from "~/features/copies/copy";
@@ -30,9 +29,16 @@ import {
   updatePost,
 } from "~/features/posts/server/service";
 
+// The person and agent behind one MCP call, from Account's relay token.
+export interface McpActor {
+  userId: string;
+  workspaceId: string;
+  canWrite: boolean;
+}
+
 export interface ToolContext {
   db: DbOrTx;
-  token: TokenActor;
+  actor: McpActor;
   baseUrl: string;
 }
 
@@ -63,7 +69,7 @@ const notFound: ToolOutput = {
 };
 
 async function detailFor(ctx: ToolContext, postId: string) {
-  return getPost(ctx.db, ctx.token.workspaceId, postId);
+  return getPost(ctx.db, ctx.actor.workspaceId, postId);
 }
 
 export const tools: McpTool[] = [
@@ -84,7 +90,7 @@ export const tools: McpTool[] = [
     write: false,
     input: z.object({}),
     run: async (ctx) => {
-      const { posts } = await listPosts(ctx.db, ctx.token.workspaceId);
+      const { posts } = await listPosts(ctx.db, ctx.actor.workspaceId);
       return {
         text: posts.length === 0 ? "No posts yet." : `${posts.length} posts.`,
         data: posts.map((row) => ({
@@ -153,14 +159,14 @@ export const tools: McpTool[] = [
       const { designs, copies, ...fields } = input;
       if (
         fields.languageId &&
-        !(await getLanguage(ctx.db, ctx.token.workspaceId, fields.languageId))
+        !(await getLanguage(ctx.db, ctx.actor.workspaceId, fields.languageId))
       ) {
         return { isError: true, text: "No such design language." };
       }
       const row = await createPost(ctx.db, {
         ...fields,
-        workspaceId: ctx.token.workspaceId,
-        userId: ctx.token.userId,
+        workspaceId: ctx.actor.workspaceId,
+        userId: ctx.actor.userId,
       });
       await addDesigns(
         ctx.db,
@@ -333,7 +339,7 @@ export const tools: McpTool[] = [
     write: false,
     input: z.object({}),
     run: async (ctx) => {
-      const languages = await listLanguages(ctx.db, ctx.token.workspaceId);
+      const languages = await listLanguages(ctx.db, ctx.actor.workspaceId);
       return {
         text:
           languages.length === 0
@@ -354,11 +360,11 @@ export const tools: McpTool[] = [
       if (!(await detailFor(ctx, input.post_id))) return notFound;
       if (
         input.language_id &&
-        !(await getLanguage(ctx.db, ctx.token.workspaceId, input.language_id))
+        !(await getLanguage(ctx.db, ctx.actor.workspaceId, input.language_id))
       ) {
         return { isError: true, text: "No such design language." };
       }
-      await updatePost(ctx.db, ctx.token.workspaceId, input.post_id, {
+      await updatePost(ctx.db, ctx.actor.workspaceId, input.post_id, {
         languageId: input.language_id,
       });
       return { text: "Design language set." };
@@ -378,7 +384,7 @@ export const tools: McpTool[] = [
       if (input.language_id) {
         const row = await updateLanguage(
           ctx.db,
-          ctx.token.workspaceId,
+          ctx.actor.workspaceId,
           input.language_id,
           input.language,
         );
@@ -388,7 +394,7 @@ export const tools: McpTool[] = [
       }
       const created = await createLanguage(
         ctx.db,
-        ctx.token.workspaceId,
+        ctx.actor.workspaceId,
         input.language,
       );
       return {
@@ -407,7 +413,7 @@ export const tools: McpTool[] = [
     run: async (ctx, input) => {
       const rows = await listPostTypes(
         ctx.db,
-        ctx.token.workspaceId,
+        ctx.actor.workspaceId,
         input.language_id,
       );
       return {
@@ -438,12 +444,12 @@ export const tools: McpTool[] = [
     run: async (ctx, input) => {
       if (
         input.language_id &&
-        !(await getLanguage(ctx.db, ctx.token.workspaceId, input.language_id))
+        !(await getLanguage(ctx.db, ctx.actor.workspaceId, input.language_id))
       ) {
         return { isError: true, text: "No such design language." };
       }
       const row = await createPostType(ctx.db, {
-        workspaceId: ctx.token.workspaceId,
+        workspaceId: ctx.actor.workspaceId,
         languageId: input.language_id,
         name: input.name,
         spec: normalizeSpec(input.spec),

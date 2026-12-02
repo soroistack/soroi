@@ -15,7 +15,7 @@ Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas e
 - No model calls, no API keys, no AI buttons (see the repo CLAUDE.md). The user asks their own agent; it works through the MCP tools in `features/mcp`.
 - Where AI helps, the UI shows a prompt to copy (`posts/agent-prompts.ts`). Prompts name the post by title and id.
 - Pages poll (`use-post.ts`), so the agent's changes show without a reload. The editor keeps its own drafts and is not overwritten by the poll.
-- The MCP tools move to the global Soroi MCP later (TSC-328). Do not add OAuth here.
+- `/mcp` serves only Soroi Account's MCP relay (`account.soroi.dev/mcp`). It accepts only a relay token (`relayClaimsFromRequest` from `@soroi/mcp`), answers `tools/list` and `tools/call` without `initialize`, and has no CORS. Read access does not register the tools with `write: true`, so they are neither listed nor callable. No OAuth, MCP tokens or connect page here; links go to Account's `/agents` page.
 
 ## Structure
 
@@ -40,6 +40,6 @@ Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas e
 ## Data rules
 
 - Tables live in the Postgres schema `posts` of the shared `soroi` database. Migrations go to `drizzle.__posts_migrations`.
-- Posts and design languages belong to the workspace. Every member reads and edits every post. MCP tokens act as their owner in one workspace.
+- Posts and design languages belong to the workspace. Every member reads and edits every post. An MCP call acts as the person in the workspace of its relay token.
 - A design language applies at render time through tokens, so editing it restyles its posts. Deleting it frees its posts and makes its post types shared.
 - `designs/samples.ts` and `scripts/examples.ts` are sample data for the seed and the tests only. The repo is public: examples use fictional brands.

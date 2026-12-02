@@ -11,12 +11,10 @@ function contextFor(workspaceId: string): ToolContext {
   return {
     db,
     baseUrl: "http://posts.soroi.localhost:3120",
-    token: {
-      id: randomUUID(),
+    actor: {
       userId: randomUUID(),
       workspaceId,
-      userName: "Agent",
-      lastUsedAt: null,
+      canWrite: true,
     },
   };
 }
@@ -82,7 +80,7 @@ describe("MCP tools", () => {
       ],
     });
     const { id } = result.data as { id: string };
-    const detail = (await getPost(db, ctx.token.workspaceId, id))!;
+    const detail = (await getPost(db, ctx.actor.workspaceId, id))!;
     expect(detail.designs).toHaveLength(1);
     // Ids and defaults are filled in on the way in.
     expect(
@@ -102,7 +100,7 @@ describe("MCP tools", () => {
       copies: [copy],
     });
     const { id } = created.data as { id: string };
-    const baseId = (await getPost(db, ctx.token.workspaceId, id))!.designs[0]!
+    const baseId = (await getPost(db, ctx.actor.workspaceId, id))!.designs[0]!
       .id;
     const bad = await call(ctx, "add_designs", {
       post_id: id,
@@ -117,7 +115,7 @@ describe("MCP tools", () => {
       note: "calmer",
     });
     expect(ok.isError).toBeUndefined();
-    const detail = (await getPost(db, ctx.token.workspaceId, id))!;
+    const detail = (await getPost(db, ctx.actor.workspaceId, id))!;
     expect(
       detail.designs.filter(
         (row) => row.round === 2 && row.parentId === baseId,
@@ -166,7 +164,7 @@ describe("MCP tools", () => {
       copies: [copy],
     });
     const { id } = created.data as { id: string };
-    const detail = (await getPost(db, ctx.token.workspaceId, id))!;
+    const detail = (await getPost(db, ctx.actor.workspaceId, id))!;
     const designId = detail.designs[0]!.id;
     const copyId = detail.copies[0]!.id;
     await call(ctx, "update_design", {
@@ -179,7 +177,7 @@ describe("MCP tools", () => {
       copy_id: copyId,
       copy: { headline: "Shorter", body: "", cta: "Go" },
     });
-    const after = (await getPost(db, ctx.token.workspaceId, id))!;
+    const after = (await getPost(db, ctx.actor.workspaceId, id))!;
     expect(after.designs).toHaveLength(1);
     expect(after.designs[0]!.spec.name).toBe("Calmer");
     expect(after.copies[0]!.headline).toBe("Shorter");
@@ -232,7 +230,7 @@ describe("MCP tools", () => {
       post_id: id,
       language_id: languageId,
     });
-    expect((await getPost(db, ctx.token.workspaceId, id))!.language?.name).toBe(
+    expect((await getPost(db, ctx.actor.workspaceId, id))!.language?.name).toBe(
       "House",
     );
     const listed = await call(ctx, "list_languages", {});

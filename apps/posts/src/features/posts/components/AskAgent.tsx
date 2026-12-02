@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
 import { agentPrompts } from "~/features/posts/agent-prompts";
+import { accountUrl } from "~/platform/account-links";
 import { CodeBlock } from "~/ui/CodeBlock";
 
 // Soroi Posts has no AI buttons. This shows what to tell your own agent; the result shows up here.
@@ -18,10 +18,13 @@ export function AskAgent({
       <div className="flex flex-col gap-1">
         <h2 className="text-sm font-semibold">Ask your AI</h2>
         <p className="text-fg-muted text-caption">
-          Copy a prompt into Claude Code or another AI client connected under{" "}
-          <Link to="/connect" className="text-fg underline underline-offset-2">
-            Connect AI
-          </Link>
+          Copy a prompt into Claude Code or another agent connected under{" "}
+          <a
+            href={accountUrl("/agents")}
+            className="text-fg underline underline-offset-2"
+          >
+            AI agents
+          </a>
           . Change the words as you like. New designs and copies show up here.
         </p>
       </div>

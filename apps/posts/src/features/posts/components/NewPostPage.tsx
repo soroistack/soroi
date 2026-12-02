@@ -56,7 +56,7 @@ export function NewPostPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:px-8 sm:py-10">
       <PageHeader
         title="New post"
-        description="Describe what you promote. Your AI agent reads the brief over Connect AI and makes four designs and four copies when you ask it."
+        description="Describe what you promote. Your AI agent reads the brief over the Soroi MCP and makes four designs and four copies when you ask it."
       />
       <HowItWorks />
       <form

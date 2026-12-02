@@ -91,16 +91,3 @@ export const designStep = postsSchema.table(
   },
   (table) => [index().on(table.designId, table.stack, table.seq)],
 );
-
-// Personal tokens for MCP clients. A token acts as its owner in its workspace. Only the hash is stored.
-export const apiToken = postsSchema.table("api_token", {
-  id: uuid().primaryKey().defaultRandom(),
-  userId: uuid().notNull(),
-  workspaceId: uuid().notNull(),
-  name: text().notNull(),
-  tokenHash: text().notNull().unique(),
-  prefix: text().notNull(),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-  lastUsedAt: timestamp({ withTimezone: true }),
-  revokedAt: timestamp({ withTimezone: true }),
-});

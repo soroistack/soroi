@@ -2,6 +2,7 @@ import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { openWorkspace, signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
+import { accountUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
@@ -24,7 +25,7 @@ export function AppShell() {
               Posts
             </NavLink>
             <NavLink to="/languages">Design languages</NavLink>
-            <NavLink to="/connect">Connect AI</NavLink>
+            <NavLink to={accountUrl("/agents")}>AI agents</NavLink>
           </>
         }
         mobileNav={
@@ -33,7 +34,7 @@ export function AppShell() {
               Posts
             </NavTab>
             <NavTab to="/languages">Design languages</NavTab>
-            <NavTab to="/connect">Connect AI</NavTab>
+            <NavTab to={accountUrl("/agents")}>AI agents</NavTab>
           </>
         }
         actions={<CommandPalette />}

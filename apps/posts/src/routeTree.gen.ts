@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
-import { Route as AppConnectRouteImport } from './routes/_app.connect'
 import { Route as AppNewRouteImport } from './routes/_app.new'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
@@ -36,11 +35,6 @@ const McpRoute = McpRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppConnectRoute = AppConnectRouteImport.update({
-  id: '/connect',
-  path: '/connect',
   getParentRoute: () => AppRoute,
 } as any)
 const AppNewRoute = AppNewRouteImport.update({
@@ -97,7 +91,6 @@ const AppPPostIdDDesignIdRoute = AppPPostIdDDesignIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/mcp': typeof McpRoute
-  '/connect': typeof AppConnectRoute
   '/new': typeof AppNewRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -111,7 +104,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
-  '/connect': typeof AppConnectRoute
   '/new': typeof AppNewRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -127,7 +119,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/mcp': typeof McpRoute
-  '/_app/connect': typeof AppConnectRoute
   '/_app/new': typeof AppNewRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -145,7 +136,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/mcp'
-    | '/connect'
     | '/new'
     | '/api/health'
     | '/auth/$'
@@ -159,7 +149,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
-    | '/connect'
     | '/new'
     | '/api/health'
     | '/auth/$'
@@ -174,7 +163,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/mcp'
-    | '/_app/connect'
     | '/_app/new'
     | '/api/health'
     | '/auth/$'
@@ -217,13 +205,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/connect': {
-      id: '/_app/connect'
-      path: '/connect'
-      fullPath: '/connect'
-      preLoaderRoute: typeof AppConnectRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/new': {
@@ -316,7 +297,6 @@ const AppPPostIdRouteWithChildren = AppPPostIdRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
-  AppConnectRoute: typeof AppConnectRoute
   AppNewRoute: typeof AppNewRoute
   AppIndexRoute: typeof AppIndexRoute
   AppLanguagesLanguageIdRoute: typeof AppLanguagesLanguageIdRoute
@@ -325,7 +305,6 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppConnectRoute: AppConnectRoute,
   AppNewRoute: AppNewRoute,
   AppIndexRoute: AppIndexRoute,
   AppLanguagesLanguageIdRoute: AppLanguagesLanguageIdRoute,
