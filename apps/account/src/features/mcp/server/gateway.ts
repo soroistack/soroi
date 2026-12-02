@@ -100,15 +100,36 @@ async function callTool(
     CALL_TIMEOUT_MS,
   );
   const appName = `Soroi ${suiteApp(target.app).name}`;
-  if (answer.ok) return answer.result as ReturnType<typeof text>;
   // A read-only workspace has no write tools, so the app does not know the name.
-  if (pick.level === "read" && /not found/i.test(answer.message)) {
+  // SDK apps say so in a tool result, hand-written ones in a JSON-RPC error.
+  const unknownTool = answer.ok
+    ? isUnknownToolResult(answer.result)
+    : /not found/i.test(answer.message);
+  if (answer.ok && !unknownTool) {
+    return answer.result as ReturnType<typeof text>;
+  }
+  if (pick.level === "read" && unknownTool) {
     return text(
       `Agents may only read in ${appName} in this workspace. The person can allow changes in Soroi Account settings, MCP.`,
       true,
     );
   }
+  if (answer.ok) return answer.result as ReturnType<typeof text>;
   return text(`${appName} ${answer.message}. Try again later.`, true);
+}
+
+function isUnknownToolResult(result: unknown) {
+  const { isError, content } = (result ?? {}) as {
+    isError?: boolean;
+    content?: { type?: string; text?: string }[];
+  };
+  return (
+    isError === true &&
+    (content ?? []).some(
+      (part) =>
+        part.type === "text" && /tool \S+ not found/i.test(part.text ?? ""),
+    )
+  );
 }
 
 function createGatewayServer(agent: Agent) {
