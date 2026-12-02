@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  HOST_PROTOCOL_VERSION,
+  MAX_DATA_COPY_BYTES_LIMIT,
+} from "~/features/apps/host-protocol";
+import {
   appCopyKey,
+  DATA_COPY_HOST_PROTOCOL,
+  DATA_COPY_MAX_BYTES,
+  dataCopyKey,
   dokkrCopyKey,
   nightStart,
 } from "~/features/offsite-backups/offsite-backups";
@@ -24,5 +31,13 @@ describe("locked copy schedule", () => {
       "postgres/s1/shop/2030-01-15T0130.dump.gpg",
     );
     expect(dokkrCopyKey(now)).toBe("dokkr/2030-01-15T0130.dump.gpg");
+    expect(dataCopyKey("s1", "errors", now)).toBe(
+      "data/s1/errors/2030-01-15T0130.tar.gpg",
+    );
+  });
+
+  it("sends folder copies only to agents that know the command, within one PUT", () => {
+    expect(DATA_COPY_HOST_PROTOCOL).toBeLessThanOrEqual(HOST_PROTOCOL_VERSION);
+    expect(DATA_COPY_MAX_BYTES).toBeLessThan(MAX_DATA_COPY_BYTES_LIMIT);
   });
 });
