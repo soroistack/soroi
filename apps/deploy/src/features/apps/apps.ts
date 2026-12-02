@@ -1,4 +1,8 @@
-import type { HostCommand } from "~/features/apps/host-protocol";
+import type {
+  BuildKind,
+  BuildSettings,
+  HostCommand,
+} from "~/features/apps/host-protocol";
 import { z } from "zod/v4";
 import { moveAppInput } from "~/features/apps/app-move";
 import { buildSettingsSchema } from "~/features/apps/host-protocol";
@@ -217,12 +221,67 @@ const runtimeFields = {
     .describe(
       "Folder inside the container whose files survive deploys and restarts, e.g. /app/data. Null for none.",
     ),
-  build: buildSettingsSchema
-    .partial()
+  // No defaults: a patch that names one field must not reset the others.
+  build: z
+    .object({
+      mode: buildSettingsSchema.shape.mode.unwrap().optional(),
+      dockerfilePath: buildSettingsSchema.shape.dockerfilePath
+        .unwrap()
+        .optional(),
+      buildCommand: buildSettingsSchema.shape.buildCommand,
+      startCommand: buildSettingsSchema.shape.startCommand.describe(
+        "Git apps: the start command Railpack bakes in, or a replacement for the Dockerfile's CMD. Image apps: replaces the CMD of every CI image. Empty string: none.",
+      ),
+      rootDirectory: buildSettingsSchema.shape.rootDirectory
+        .unwrap()
+        .optional(),
+    })
     .describe(
-      "Build settings. mode auto uses the repo's Dockerfile when it has one, else detects the language.",
+      "Build settings. mode auto uses the repo's Dockerfile when it has one, else detects the language. Image apps take only startCommand: CI builds their images.",
     ),
 };
+
+// What an app keeps in app.build: the build settings, plus the start command that a switch to
+// CI images cleared, so a switch back to git restores it.
+export type AppBuildSettings = BuildSettings & { gitStartCommand?: string };
+
+// Build settings that only a build on the server uses. Image apps ignore them.
+export const GIT_ONLY_BUILD_SETTINGS = {
+  mode: "build mode",
+  rootDirectory: "root directory",
+  dockerfilePath: "Dockerfile path",
+  buildCommand: "build command",
+} as const satisfies Partial<Record<keyof BuildSettings, string>>;
+export type GitOnlyBuildSetting = keyof typeof GIT_ONLY_BUILD_SETTINGS;
+
+const BUILD_MODE_LABELS: Record<BuildSettings["mode"], string> = {
+  auto: "auto (Dockerfile, else detect the language)",
+  dockerfile: "Dockerfile",
+  railpack: "detect the language (Railpack)",
+};
+
+// The git build settings that stop applying when CI builds the images, as plan text.
+export function gitOnlyBuildLines(build: BuildSettings) {
+  const lines = [`build mode ${BUILD_MODE_LABELS[build.mode]}`];
+  if (build.rootDirectory !== ".") {
+    lines.push(`root directory ${build.rootDirectory}`);
+  }
+  if (build.mode !== "railpack" && build.dockerfilePath !== "Dockerfile") {
+    lines.push(`Dockerfile path ${build.dockerfilePath}`);
+  }
+  if (build.buildCommand) lines.push(`build command \`${build.buildCommand}\``);
+  return lines;
+}
+
+// Whether a git app's start command still fits the images CI builds. Railpack bakes the start
+// command into its image, so it never replaced a CMD and points at Railpack's file layout.
+export function startCommandFitsImages(
+  build: BuildSettings,
+  liveBuildKind: BuildKind | null,
+) {
+  if (liveBuildKind) return liveBuildKind !== "railpack";
+  return build.mode !== "railpack";
+}
 
 export const gitSourceInput = z.object({
   kind: z.literal("git"),
@@ -297,7 +356,15 @@ export const changeSourceInput = z.object({
   appId,
   source: z.discriminatedUnion("kind", [
     z
-      .object({ kind: z.literal("image") })
+      .object({
+        kind: z.literal("image"),
+        startCommand: z
+          .enum(["keep", "clear"])
+          .optional()
+          .describe(
+            "What happens to the app's start command, which would replace the CMD of every CI image. keep: it does. clear: each image runs its own CMD; a switch back to git restores the command. Default: clear when Railpack built the live version, else keep. The plan says which.",
+          ),
+      })
       .describe(
         "Run images that the user's CI builds and sends to the deploy hook. Dokkr stops building on the server.",
       ),

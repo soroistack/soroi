@@ -1,4 +1,4 @@
-import type { GitProvider } from "~/features/apps/apps";
+import type { GitProvider, SourceMode } from "~/features/apps/apps";
 import type { BuildSettings } from "~/features/apps/host-protocol";
 
 // Copyable CI files for "your own CI" mode: build, push to the provider's registry, then call
@@ -46,6 +46,7 @@ export function ciSnippets(
     slug: string;
     branch: string | null;
     gitProvider: GitProvider | null;
+    sourceMode?: SourceMode;
     build: Pick<BuildSettings, "mode" | "rootDirectory" | "dockerfilePath">;
   },
   baseUrl: string,
@@ -60,7 +61,9 @@ export function ciSnippets(
   const buildNote =
     app.build.mode === "railpack"
       ? `The workflow builds ${paths.file}. Dokkr builds this app without a Dockerfile, so add one there first.`
-      : `The workflow builds ${paths.file} with ${paths.context === "." ? "the repository root" : paths.context} as the build context, like Dokkr does. Change both in the app's build settings or in the file.`;
+      : app.sourceMode === "image"
+        ? `The workflow builds ${paths.file} with ${paths.context === "." ? "the repository root" : paths.context} as the build context, like Dokkr's build on the server did. Change both in the file.`
+        : `The workflow builds ${paths.file} with ${paths.context === "." ? "the repository root" : paths.context} as the build context, like Dokkr does. Change both in the app's build settings or in the file.`;
   const snippets: CiSnippet[] = [
     {
       provider: "github",

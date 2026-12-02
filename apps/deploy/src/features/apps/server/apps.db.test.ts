@@ -1145,6 +1145,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).toEqual([
       "Stop building acme/web (branch main) on the server. Pushes no longer deploy.",
       "Run the images your CI builds and sends to Dokkr's deploy hook",
+      "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language). Dokkr keeps them for a switch back to git",
       "Deploy each image CI sends at once",
       "The app has no deploy token yet: create one on its CI tab. Dokkr shows it once.",
       "Keep the link to acme/web, so switching back is one step",
@@ -1244,6 +1245,192 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     });
     expect(await deploysClaimed()).toEqual([]);
     expect((await push(pushBody(THIRD))).body).toEqual({ queued: 1 });
+  });
+
+  it("drops a Railpack start command when an app switches to CI images, refuses git-only build settings, and restores the command on the way back", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, agentToken, connection } = await appServerMember();
+    const railpackStart = "cd apps/site && bun server.ts";
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "site",
+      source: {
+        kind: "git",
+        connectionId: connection.id,
+        repo: "acme/web",
+        branch: "main",
+      },
+      build: { rootDirectory: "apps/site", startCommand: railpackStart },
+    });
+    const appId = String(created.id);
+    const firstId = (created.deployment as { deploymentId: string })
+      .deploymentId;
+    const [first] = await claim(agentToken);
+    if (!first) throw new Error("No command.");
+    await mods().agentApi.result(db, {
+      authorization: `Bearer ${agentToken}`,
+      body: {
+        commandId: first.id,
+        ok: true,
+        error: null,
+        output: {
+          kind: "deploy",
+          image: `dokkr/site:${firstId}`,
+          durationMs: 1000,
+          buildKind: "railpack",
+          runtimes: [],
+        },
+      },
+    });
+    const { App } = mods().schema;
+    const buildOf = async () => {
+      const [row] = await db
+        .select({ build: App.build })
+        .from(App)
+        .where(drizzle.eq(App.id, appId));
+      if (!row) throw new Error("No app.");
+      return row.build;
+    };
+
+    const toImage = (startCommand?: "keep" | "clear") =>
+      effectsOf(member, "app.change_source", {
+        appId,
+        source: { kind: "image", ...(startCommand ? { startCommand } : {}) },
+      });
+    const effects = await toImage();
+    expect(effects).toContain(
+      "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language), root directory apps/site. Dokkr keeps them for a switch back to git",
+    );
+    expect(effects).toContain(
+      `Clear the start command \`${railpackStart}\`, which Railpack baked into its builds: each CI image runs its own CMD. A switch back to git restores it`,
+    );
+    expect(await toImage("keep")).toContain(
+      `Keep the start command \`${railpackStart}\`: it replaces the CMD of every CI image. Railpack baked it into the live version, so it may not fit the CI image. Set startCommand to "clear" to run each image's own CMD`,
+    );
+
+    await run(member, "app.change_source", {
+      appId,
+      source: { kind: "image" },
+    });
+    expect(await buildOf()).toEqual({
+      mode: "auto",
+      dockerfilePath: "Dockerfile",
+      rootDirectory: "apps/site",
+      gitStartCommand: railpackStart,
+    });
+
+    // CI builds the image, so the git-only build settings are refused with a reason.
+    await expect(
+      run(member, "app.update_settings", {
+        appId,
+        build: { rootDirectory: "apps/web" },
+      }),
+    ).rejects.toThrow(
+      /runs images from CI, so Dokkr does not build it and its root directory would not apply/,
+    );
+    await expect(
+      run(member, "app.update_settings", {
+        appId,
+        build: { mode: "dockerfile", buildCommand: "bun run build" },
+      }),
+    ).rejects.toThrow(/its build mode, build command would not apply/);
+    // The start command still replaces the image's CMD. Other build settings stay as they were.
+    expect(
+      await effectsOf(member, "app.update_settings", {
+        appId,
+        build: { startCommand: "bun server.ts", rootDirectory: "apps/site" },
+      }),
+    ).toEqual([
+      "Change the start command, which replaces the CMD of every image, from none to bun server.ts",
+      "Takes effect with the next deploy",
+    ]);
+    await run(member, "app.update_settings", {
+      appId,
+      build: { startCommand: "bun server.ts" },
+    });
+    expect(await buildOf()).toEqual({
+      mode: "auto",
+      dockerfilePath: "Dockerfile",
+      rootDirectory: "apps/site",
+      startCommand: "bun server.ts",
+      gitStartCommand: railpackStart,
+    });
+    const token = generateToken("odp");
+    await db
+      .update(App)
+      .set({ deployTokenHash: hashToken(token) })
+      .where(drizzle.eq(App.id, appId));
+    expect(
+      (await ciCall(token, { image: "ghcr.io/acme/site:2", commitSha: SECOND }))
+        .status,
+    ).toBe(202);
+    const [ci] = (await claim(agentToken)).filter(
+      (entry) => entry.command.type === "deployApp",
+    );
+    expect(ci?.command).toMatchObject({
+      source: { kind: "image", image: "ghcr.io/acme/site:2" },
+      build: { startCommand: "bun server.ts" },
+    });
+
+    const toGit = () =>
+      effectsOf(member, "app.change_source", {
+        appId,
+        source: { kind: "git" },
+      });
+    expect(await toGit()).toContain(
+      `Keep the start command \`bun server.ts\`, set while the app ran images. The earlier \`${railpackStart}\` is dropped`,
+    );
+    await run(member, "app.update_settings", {
+      appId,
+      build: { startCommand: "" },
+    });
+    expect(await toGit()).toContain(
+      `Restore the start command \`${railpackStart}\`, which the switch to CI images cleared`,
+    );
+    await run(member, "app.change_source", { appId, source: { kind: "git" } });
+    expect(await buildOf()).toEqual({
+      mode: "auto",
+      dockerfilePath: "Dockerfile",
+      rootDirectory: "apps/site",
+      startCommand: railpackStart,
+    });
+  });
+
+  it("keeps a Dockerfile app's start command for CI images unless asked to clear it", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, connection } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "api",
+      source: {
+        kind: "git",
+        connectionId: connection.id,
+        repo: "acme/web",
+        branch: "main",
+      },
+      build: { mode: "dockerfile", startCommand: "node dist/server.js" },
+      deployNow: false,
+    });
+    const appId = String(created.id);
+    expect(
+      await effectsOf(member, "app.change_source", {
+        appId,
+        source: { kind: "image" },
+      }),
+    ).toContain(
+      'Keep the start command `node dist/server.js`: it replaces the CMD of every CI image. Set startCommand to "clear" to run each image\'s own CMD',
+    );
+    await run(member, "app.change_source", {
+      appId,
+      source: { kind: "image", startCommand: "keep" },
+    });
+    const { App } = mods().schema;
+    const [row] = await db
+      .select({ build: App.build })
+      .from(App)
+      .where(drizzle.eq(App.id, appId));
+    expect(row?.build).toMatchObject({ startCommand: "node dist/server.js" });
+    expect(row?.build).not.toHaveProperty("gitStartCommand");
   });
 
   it("needs a repository and a branch to switch an image app to git", async () => {

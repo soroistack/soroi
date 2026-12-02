@@ -410,12 +410,12 @@ export async function getAppDetail(
     listAppDomains(db, [app.id]),
     app.currentDeploymentId
       ? db
-          .select(deploymentSummary)
+          .select({ ...deploymentSummary, buildKind: Deployment.buildKind })
           .from(Deployment)
           .where(eq(Deployment.id, app.currentDeploymentId))
       : Promise.resolve([]),
   ]);
-  const currentDeployment = current[0];
+  const live = current[0];
   const { moveViewOf } = await import("~/features/apps/server/app-move");
   return {
     ...summary,
@@ -475,9 +475,9 @@ export async function getAppDetail(
       user: app.registryUser,
       passwordSet: app.encryptedRegistryPassword !== null,
     },
-    currentDeployment: currentDeployment
-      ? withDuration(currentDeployment)
-      : null,
+    currentDeployment: live ? withDuration(live) : null,
+    // How the live version was built. A Railpack start command does not fit CI images.
+    liveBuildKind: live?.buildKind ?? null,
   };
 }
 
@@ -664,6 +664,7 @@ export async function getCiSnippets(
         slug: app.slug,
         branch: app.branch,
         gitProvider: app.gitProvider,
+        sourceMode: app.sourceMode,
         build: app.build,
       },
       baseUrl,

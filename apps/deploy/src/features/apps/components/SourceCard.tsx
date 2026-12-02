@@ -9,6 +9,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { Container, GitBranch } from "lucide-react";
 import { toast } from "sonner";
+import { startCommandFitsImages } from "~/features/apps/apps";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
 import { RepoPicker } from "~/features/apps/components/RepoPicker";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
@@ -17,6 +18,7 @@ import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
+import { Switch } from "~/ui/Switch";
 
 function tokenMissing(result: unknown) {
   return (
@@ -67,6 +69,10 @@ export function SourceCard({ app }: { app: AppDetailData }) {
     },
   });
   const imageApp = app.sourceMode === "image";
+  const startCommand = app.settings.build.startCommand?.trim() ?? "";
+  const [keepStartCommand, setKeepStartCommand] = useState(() =>
+    startCommandFitsImages(app.settings.build, app.liveBuildKind),
+  );
 
   return (
     <Card
@@ -138,29 +144,53 @@ export function SourceCard({ app }: { app: AppDetailData }) {
           />
         </div>
       ) : (
-        <ConfirmDialog
-          trigger={
-            <Button
-              variant="secondary"
-              className="self-start"
-              loading={change.planning || createToken.isPending}
-            >
-              <Container />
-              Run images from CI instead
-            </Button>
-          }
-          title="Run images from CI?"
-          description="For apps too heavy to build on this server. Pushes stop deploying; your CI builds the image and sends it to Dokkr. Nothing restarts now. Dokkr keeps the repository link, so switching back is one step."
-          confirmLabel="Run images from CI"
-          onConfirm={() =>
-            change
-              .start({
-                operation: "app.change_source",
-                input: { appId: app.id, source: { kind: "image" } },
-              })
-              .then(() => undefined)
-          }
-        />
+        <div className="flex flex-col gap-3">
+          {startCommand ? (
+            <div className="flex flex-col gap-1">
+              <Switch
+                checked={keepStartCommand}
+                onCheckedChange={setKeepStartCommand}
+                label="Keep the start command for CI images"
+              />
+              <p className="text-fg-subtle text-caption">
+                {keepStartCommand
+                  ? `${startCommand} replaces the CMD of every image.`
+                  : `Each image runs its own CMD. Switching back to git restores ${startCommand}.`}
+              </p>
+            </div>
+          ) : null}
+          <ConfirmDialog
+            trigger={
+              <Button
+                variant="secondary"
+                className="self-start"
+                loading={change.planning || createToken.isPending}
+              >
+                <Container />
+                Run images from CI instead
+              </Button>
+            }
+            title="Run images from CI?"
+            description="For apps too heavy to build on this server. Pushes stop deploying; your CI builds the image and sends it to Dokkr. Nothing restarts now. Dokkr keeps the repository link, so switching back is one step."
+            confirmLabel="Run images from CI"
+            onConfirm={() =>
+              change
+                .start({
+                  operation: "app.change_source",
+                  input: {
+                    appId: app.id,
+                    source: {
+                      kind: "image",
+                      ...(startCommand
+                        ? { startCommand: keepStartCommand ? "keep" : "clear" }
+                        : {}),
+                    },
+                  },
+                })
+                .then(() => undefined)
+            }
+          />
+        </div>
       )}
       <PlanConfirmDialog change={change} confirmLabel="Change source" />
     </Card>

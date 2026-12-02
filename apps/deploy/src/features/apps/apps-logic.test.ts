@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { branchOfRef, setEnvRequest, slugify } from "~/features/apps/apps";
+import {
+  branchOfRef,
+  gitOnlyBuildLines,
+  setEnvRequest,
+  slugify,
+  startCommandFitsImages,
+  updateAppSettingsInput,
+} from "~/features/apps/apps";
 import { ciSnippets } from "~/features/apps/ci-snippets";
 import {
   canTransition,
@@ -250,6 +257,51 @@ describe("git connect state", () => {
   });
 });
 
+describe("build settings of image apps", () => {
+  const build = {
+    mode: "auto" as const,
+    rootDirectory: ".",
+    dockerfilePath: "Dockerfile",
+  };
+
+  it("parses a build patch without filling in defaults for the other fields", () => {
+    const parsed = updateAppSettingsInput.parse({
+      appId: "00000000-0000-4000-8000-000000000000",
+      build: { startCommand: "bun server.ts" },
+    });
+    expect(parsed.build).toEqual({ startCommand: "bun server.ts" });
+  });
+
+  it("keeps a start command for CI images unless Railpack baked it in", () => {
+    expect(startCommandFitsImages(build, "railpack")).toBe(false);
+    expect(startCommandFitsImages(build, "dockerfile")).toBe(true);
+    expect(startCommandFitsImages(build, "image")).toBe(true);
+    expect(startCommandFitsImages(build, null)).toBe(true);
+    expect(startCommandFitsImages({ ...build, mode: "railpack" }, null)).toBe(
+      false,
+    );
+  });
+
+  it("names the build settings that stop applying", () => {
+    expect(gitOnlyBuildLines(build)).toEqual([
+      "build mode auto (Dockerfile, else detect the language)",
+    ]);
+    expect(
+      gitOnlyBuildLines({
+        mode: "dockerfile",
+        rootDirectory: "apps/site",
+        dockerfilePath: "docker/Dockerfile",
+        buildCommand: "ignored by Dockerfile builds",
+      }),
+    ).toEqual([
+      "build mode Dockerfile",
+      "root directory apps/site",
+      "Dockerfile path docker/Dockerfile",
+      "build command `ignored by Dockerfile builds`",
+    ]);
+  });
+});
+
 describe("CI snippets", () => {
   const plainBuild = {
     mode: "auto" as const,
@@ -323,6 +375,16 @@ describe("CI snippets", () => {
       "DOKKR_DEPLOY_TOKEN",
     ]);
     expect(content).not.toMatch(/\t/);
+  });
+
+  it("sends image apps to the file, not to build settings they no longer have", () => {
+    const [github] = ciSnippets(
+      { ...shop, sourceMode: "image" },
+      "https://dokkr.test",
+    );
+    expect(github?.notes[0]).toBe(
+      "The workflow builds Dockerfile with the repository root as the build context, like Dokkr's build on the server did. Change both in the file.",
+    );
   });
 
   it("builds from the root with the default Dockerfile", () => {
