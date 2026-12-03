@@ -18,6 +18,7 @@ import {
   fill,
   jump,
   pasteChanges,
+  pickAt,
   START,
 } from "~/features/grid/selection";
 
@@ -27,6 +28,8 @@ export type EditState = {
   mode: "type" | "edit";
   // Where the person types: in the cell or in the formula bar.
   source: "cell" | "bar";
+  // Where the reference picked by the last click starts. A next click replaces it.
+  picked?: number;
 };
 
 const PAGE_ROWS = 20;
@@ -91,10 +94,17 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
     focusGrid();
   }
 
-  // While a formula is typed, a click on a cell adds its address.
+  // While a formula is typed, a click on another cell adds its address.
   function pickRef(pos: Pos) {
-    if (!edit?.text.startsWith("=")) return false;
-    setEdit({ ...edit, text: edit.text + cellName(pos.row, pos.col) });
+    if (!edit || (pos.row === active.row && pos.col === active.col))
+      return false;
+    const at = pickAt(edit.text, edit.picked ?? null);
+    if (at === null) return false;
+    setEdit({
+      ...edit,
+      text: edit.text.slice(0, at) + cellName(pos.row, pos.col),
+      picked: at,
+    });
     return true;
   }
 

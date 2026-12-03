@@ -28,5 +28,5 @@ Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bo
 
 ## Formulas
 
-- Desktop soroi-sheets (soroi-desktop `apps/sheets`) has the same engine in Rust. `src/features/formulas/cases.json` is the contract: change both engines and both copies of the file together.
+- Desktop Sheets (soroi-desktop `apps/soroi-sheets`) has the same engine in Rust. `src/features/formulas/cases.json` is the contract: change both engines and both copies of the file together.
 - Numbers show with at most 12 significant digits. Errors: `#DIV/0!`, `#REF!`, `#VALUE!`, `#NAME?`, `#NUM!`, `#N/A` (wrong argument count), `#CYCLE!`, `#ERROR!` (a formula that does not parse).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fill, jump, pasteChanges } from "~/features/grid/selection";
+import { fill, jump, pasteChanges, pickAt } from "~/features/grid/selection";
 
 const filled = new Set(["0:0", "1:0", "2:0", "6:0"]);
 const has = (row: number, col: number) => filled.has(`${row}:${col}`);
@@ -59,5 +59,17 @@ describe("grid moves", () => {
       { row: 1, col: 0, input: "=A1", bold: false },
       { row: 1, col: 1, input: "x", bold: false },
     ]);
+  });
+});
+
+describe("picking references with clicks", () => {
+  it("picks after operators and replaces a just-picked reference", () => {
+    expect(pickAt("=", null)).toBe(1);
+    expect(pickAt("=SUM(", null)).toBe(5);
+    expect(pickAt("=A1+ ", null)).toBe(5);
+    expect(pickAt("=B2", 1)).toBe(1);
+    expect(pickAt("=B2", null)).toBeNull();
+    expect(pickAt("=B2*2", 1)).toBeNull();
+    expect(pickAt("12+", null)).toBeNull();
   });
 });
