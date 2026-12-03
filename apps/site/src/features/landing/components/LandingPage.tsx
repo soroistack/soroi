@@ -5,6 +5,7 @@ import { MoreSection } from "~/features/landing/components/MoreSection";
 import { PlansSection } from "~/features/landing/components/PlansSection";
 import { SiteFooter } from "~/features/landing/components/SiteFooter";
 import { SiteHeader } from "~/features/landing/components/SiteHeader";
+import { McpFlowSection } from "~/features/mcp-flow/components/McpFlowSection";
 
 export function LandingPage() {
   return (
@@ -12,6 +13,7 @@ export function LandingPage() {
       <SiteHeader />
       <main className="mx-auto flex max-w-7xl flex-col gap-24 px-4 pb-10 sm:gap-32 sm:px-8">
         <Hero />
+        <McpFlowSection />
         <AppsSection />
         <AccountSection />
         <MoreSection />

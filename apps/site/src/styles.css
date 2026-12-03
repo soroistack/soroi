@@ -20,6 +20,10 @@
   --danger: oklch(0.55 0.2 27);
   --grid-line: oklch(0.35 0.04 260 / 0.07);
   --menu-shadow: oklch(0.3 0.04 262 / 0.18);
+  --term: oklch(0.19 0.03 262);
+  --term-fg: oklch(0.95 0.012 235);
+  --term-muted: oklch(0.68 0.03 250);
+  --term-line: oklch(0.82 0.04 240 / 0.12);
   color-scheme: light;
 }
 
@@ -38,6 +42,7 @@
     --danger: oklch(0.68 0.21 25);
     --grid-line: oklch(0.82 0.04 240 / 0.05);
     --menu-shadow: oklch(0.05 0.03 262 / 0.7);
+    --term: oklch(0.12 0.03 262);
     color-scheme: dark;
   }
 }
@@ -81,6 +86,63 @@
   --color-accent-ink: var(--ink-fg);
   --color-danger: var(--danger);
   --color-app: var(--app, var(--fg-subtle));
+  --color-term: var(--term);
+  --color-term-fg: var(--term-fg);
+  --color-term-muted: var(--term-muted);
+  --color-term-line: var(--term-line);
+}
+
+@theme {
+  --animate-flow-link: flow-pulse 300ms ease-in both;
+  --animate-flow-fan: flow-pulse 380ms 260ms ease-out both;
+  --animate-flow-drop: flow-drop 600ms ease-in-out both;
+  --animate-flow-shimmer: flow-shimmer 900ms ease-in-out infinite;
+  --animate-flow-caret: flow-caret 1s steps(1) infinite;
+  --animate-flow-draw: flow-draw 1.2s ease-out both;
+
+  @keyframes flow-pulse {
+    from {
+      stroke-dashoffset: 18;
+    }
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  @keyframes flow-drop {
+    from {
+      top: 0%;
+      opacity: 1;
+    }
+    to {
+      top: 100%;
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes flow-shimmer {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes flow-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes flow-draw {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 }
 
 @layer base {
