@@ -1,5 +1,9 @@
 import type { Area } from "~/features/formulas/address";
-import { MAX_COLS, MAX_ROWS } from "~/features/formulas/address";
+import {
+  MAX_COLS,
+  MAX_ROWS,
+  parseCellName,
+} from "~/features/formulas/address";
 import { shiftFormula } from "~/features/formulas/refs";
 
 export type Pos = { row: number; col: number };
@@ -106,6 +110,17 @@ export function fill(
     });
   }
   return changes;
+}
+
+/**
+ * Where a click on a cell puts its address in the formula being typed, or null when the click ends
+ * the edit. Like other spreadsheets, a click picks only after an operator or a just-picked reference,
+ * which it replaces.
+ */
+export function pickAt(text: string, picked: number | null) {
+  if (!text.startsWith("=")) return null;
+  if (picked !== null && parseCellName(text.slice(picked))) return picked;
+  return /[=(,;:+\-*/^&<>]\s*$/.test(text) ? text.length : null;
 }
 
 export type Copied = {
