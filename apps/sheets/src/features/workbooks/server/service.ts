@@ -224,6 +224,88 @@ export async function createWorkbook(
   });
 }
 
+export type PutTab = {
+  id: string;
+  name: string;
+  colWidths: Record<string, number>;
+  cells: CellInput[];
+};
+
+/**
+ * Saves a whole sheet from the desktop app, with the ids the app made. `base` is the `updatedAt` the
+ * app last saw, or null for a sheet the server must not have yet. When the server copy changed since
+ * then, nothing is saved and the app keeps both copies.
+ */
+export async function putWorkbook(
+  db: DbOrTx,
+  actor: Actor,
+  input: { id: string; title: string; base: string | null; tabs: PutTab[] },
+) {
+  return db.transaction(async (tx) => {
+    const [found] = await tx
+      .select()
+      .from(workbook)
+      .where(eq(workbook.id, input.id))
+      .for("update");
+    if (found && found.workspaceId !== actor.workspaceId)
+      throw notFound("Sheet");
+    const seen = found?.updatedAt.toISOString() ?? null;
+    if (seen !== (input.base ? new Date(input.base).toISOString() : null))
+      return { ok: false as const, updatedAt: seen };
+    const now = new Date();
+    const title = input.title.trim() || DEFAULT_TITLE;
+    if (found) {
+      await tx
+        .update(workbook)
+        .set({ title, updatedAt: now, updatedBy: actor.userId })
+        .where(eq(workbook.id, input.id));
+    } else {
+      await tx.insert(workbook).values({
+        id: input.id,
+        workspaceId: actor.workspaceId,
+        title,
+        createdBy: actor.userId,
+        updatedBy: actor.userId,
+        updatedAt: now,
+      });
+    }
+    const ids = input.tabs.map((item) => item.id);
+    const others = await tx
+      .select({ id: tab.id, workbookId: tab.workbookId })
+      .from(tab)
+      .where(inArray(tab.id, ids));
+    if (others.some((row) => row.workbookId !== input.id))
+      throw new TRPCError({ code: "CONFLICT", message: "A tab id is taken." });
+    const old = await tx
+      .select({ id: tab.id })
+      .from(tab)
+      .where(eq(tab.workbookId, input.id));
+    const gone = old.map((row) => row.id).filter((id) => !ids.includes(id));
+    if (gone.length) await tx.delete(tab).where(inArray(tab.id, gone));
+    const names: string[] = [];
+    for (const [position, item] of input.tabs.entries()) {
+      const name = uniqueName(item.name.trim() || `Sheet${position + 1}`, names);
+      names.push(name);
+      await tx
+        .insert(tab)
+        .values({
+          id: item.id,
+          workbookId: input.id,
+          name,
+          position,
+          colWidths: item.colWidths,
+        })
+        .onConflictDoUpdate({
+          target: tab.id,
+          set: { name, position, colWidths: item.colWidths },
+        });
+      await tx.delete(cell).where(eq(cell.tabId, item.id));
+      await writeCells(tx, actor, item.id, item.cells);
+    }
+    return { ok: true as const, updatedAt: now.toISOString() };
+  });
+}
+
 export async function renameWorkbook(
   db: DbOrTx,
   actor: Actor,

@@ -12,6 +12,7 @@ import {
   getWorkbook,
   listWorkbooks,
   moveTab,
+  putWorkbook,
   renameTab,
   setCells,
 } from "~/features/workbooks/server/service";
@@ -212,6 +213,58 @@ async function call(name: string, args: Record<string, unknown>) {
     text: body.result.content[0]?.text ?? "",
   };
 }
+
+describe("desktop put", () => {
+  it("creates a sheet with the app's ids, then saves only on the right base", async () => {
+    const id = randomUUID();
+    const [first, second] = [randomUUID(), randomUUID()];
+    const made = await putWorkbook(db, mari, {
+      id,
+      title: "From the desktop",
+      base: null,
+      tabs: [
+        { id: first, name: "Costs", colWidths: { "0": 160 }, cells: [{ row: 0, col: 0, input: "=Extra!A1+1" }] },
+        { id: second, name: "Extra", colWidths: {}, cells: [{ row: 0, col: 0, input: "41", bold: true }] },
+      ],
+    });
+    expect(made.ok).toBe(true);
+    const book = await getWorkbook(db, mari, id);
+    expect(book.updatedAt.toISOString()).toBe(made.updatedAt);
+    expect(book.tabs.map((tab) => [tab.id, tab.name, tab.colWidths])).toEqual([
+      [first, "Costs", { "0": 160 }],
+      [second, "Extra", {}],
+    ]);
+    expect(book.tabs[1]!.cells).toEqual([{ row: 0, col: 0, input: "41", bold: true }]);
+
+    // A web edit after the desktop's last sync makes the next put a conflict.
+    await setCells(db, mari, first, [{ row: 1, col: 0, input: "web" }]);
+    const stale = await putWorkbook(db, mari, { id, title: "x", base: made.updatedAt, tabs: [] as never });
+    expect(stale.ok).toBe(false);
+    expect((await getWorkbook(db, mari, id)).title).toBe("From the desktop");
+
+    const fresh = (await getWorkbook(db, mari, id)).updatedAt.toISOString();
+    const saved = await putWorkbook(db, mari, {
+      id,
+      title: "Renamed",
+      base: fresh,
+      tabs: [{ id: second, name: "Only", colWidths: {}, cells: [{ row: 2, col: 1, input: "x" }] }],
+    });
+    expect(saved.ok).toBe(true);
+    const after = await getWorkbook(db, mari, id);
+    expect(after.title).toBe("Renamed");
+    expect(after.tabs.map((tab) => [tab.id, tab.name, tab.cells])).toEqual([
+      [second, "Only", [{ row: 2, col: 1, input: "x", bold: false }]],
+    ]);
+  });
+
+  it("never reaches a sheet of another workspace", async () => {
+    const { id } = await createWorkbook(db, stranger, { title: "Theirs" });
+    await expect(
+      putWorkbook(db, mari, { id, title: "Mine", base: null, tabs: [{ id: randomUUID(), name: "A", colWidths: {}, cells: [] }] }),
+    ).rejects.toThrow("not found");
+    expect((await getWorkbook(db, stranger, id)).title).toBe("Theirs");
+  });
+});
 
 describe("MCP", () => {
   it("refuses requests without Account's relay token", async () => {

@@ -9,6 +9,7 @@ import {
   getWorkbook,
   listWorkbooks,
   moveTab,
+  putWorkbook,
   renameTab,
   renameWorkbook,
   setCells,
@@ -56,6 +57,31 @@ export const workbooksRouter = createTRPCRouter({
       }),
     )
     .mutation(({ ctx, input }) => createWorkbook(ctx.db, ctx.actor, input)),
+
+  // The desktop app saves whole sheets. See putWorkbook.
+  put: memberProcedure
+    .input(
+      z.object({
+        id: z.uuid(),
+        title: titleSchema,
+        base: z.iso.datetime({ offset: true }).nullable(),
+        tabs: z
+          .array(
+            z.object({
+              id: z.uuid(),
+              name: z.string().max(80),
+              colWidths: z.record(
+                z.string().regex(/^\d{1,3}$/),
+                z.number().min(24).max(1200),
+              ),
+              cells: cellsSchema,
+            }),
+          )
+          .min(1)
+          .max(50),
+      }),
+    )
+    .mutation(({ ctx, input }) => putWorkbook(ctx.db, ctx.actor, input)),
 
   rename: memberProcedure
     .input(workbookInput.extend({ title: titleSchema }))
