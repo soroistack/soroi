@@ -34,6 +34,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The list of pages in Soroi Notes",
     },
   },
+  docs: {
+    title: "Documents on real pages",
+    lead: "Write letters, offers and reports the way they will print. Open a Word file and carry on.",
+    description:
+      "Soroi Docs writes documents on A4 or Letter pages, opens and saves Word files, and prints to PDF.",
+    mainAlt: "A two-page offer in Soroi Docs with a heading, a table and a page break",
+    features: [
+      ["Pages", "A4 or Letter, with the page breaks that print will use."],
+      ["Word files", "Import a .docx, download a .docx. Images come along."],
+      ["Formatting", "Fonts, sizes, colours, highlights, alignment and lists."],
+      ["Tables", "Insert a table, add rows and columns, merge cells."],
+      ["PDF", "Print or save as PDF with the same pages you see."],
+      ["Agents", "Your own AI agent reads and writes documents over MCP."],
+    ],
+    detail: {
+      title: "What you see is what prints",
+      text: "Docs lays the text out on sheets of paper while you type, so a table never ends up split by surprise.",
+      alt: "The second page of a document in Soroi Docs",
+    },
+  },
   calendar: {
     title: "Calendars you share on your terms",
     lead: "Keep several calendars, pick who sees each one, and put your team's calendars next to yours.",
