@@ -12,9 +12,9 @@ export function McpFlowSection() {
           </h2>
           <p className="text-fg-muted">
             Connect Claude Code or any MCP client to Soroi one time. From then
-            on one sentence is enough: it plans in Notes, draws the screen,
-            files the issues, opens the merge request, stores the keys, deploys
-            the site and makes the ads.
+            on one sentence is enough: it starts your timer, plans in Notes,
+            draws the screen, files the issues, opens the merge request, stores
+            the keys, deploys the site, makes the ads and fixes the first error.
           </p>
         </div>
         <div className="flex min-w-0 flex-col gap-2">

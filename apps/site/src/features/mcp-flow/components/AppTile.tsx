@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { FlowTimer } from "~/features/mcp-flow/components/TileResult";
 import clsx from "clsx";
 import { Check } from "lucide-react";
 import { TileResult } from "~/features/mcp-flow/components/TileResult";
@@ -6,7 +7,15 @@ import { flowApp } from "~/features/mcp-flow/flow-apps";
 
 export type TileState = "idle" | "work" | "done";
 
-export function AppTile({ id, state }: { id: string; state: TileState }) {
+export function AppTile({
+  id,
+  state,
+  timer,
+}: {
+  id: string;
+  state: TileState;
+  timer: FlowTimer;
+}) {
   const app = flowApp(id);
   return (
     <div
@@ -62,7 +71,7 @@ export function AppTile({ id, state }: { id: string; state: TileState }) {
           state === "done" ? "opacity-100" : "translate-y-1 opacity-0",
         )}
       >
-        <TileResult id={id} shown={state === "done"} />
+        <TileResult id={id} shown={state === "done"} timer={timer} />
       </div>
     </div>
   );

@@ -2,7 +2,17 @@ const line = "bg-fg/10 block h-1 rounded-full";
 const small = "text-fg-muted truncate text-xs leading-4";
 const mono = "truncate font-mono text-xs leading-4";
 
-export function TileResult({ id, shown }: { id: string; shown: boolean }) {
+export type FlowTimer = { minutes: number; running: boolean };
+
+export function TileResult({
+  id,
+  shown,
+  timer,
+}: {
+  id: string;
+  shown: boolean;
+  timer: FlowTimer;
+}) {
   switch (id) {
     case "notes":
       return (
@@ -101,17 +111,24 @@ export function TileResult({ id, shown }: { id: string; shown: boolean }) {
       );
     case "errors":
       return (
-        <div className="flex items-end gap-2">
-          <span className="font-display text-2xl leading-none font-medium">
-            0
+        <div className="flex flex-col">
+          <span className={mono}>TypeError: slot is null</span>
+          <span className={small}>BookingForm.tsx, 4 events</span>
+          <span className="text-app truncate text-xs leading-4">
+            Resolved in !2
           </span>
-          <span className={small}>errors so far</span>
         </div>
       );
     case "analytics":
       return (
         <div className="flex flex-col gap-1">
-          <svg viewBox="0 0 100 24" className="h-6 w-full" aria-hidden>
+          <span className="flex items-end gap-2">
+            <span className="font-display text-xl leading-none font-medium">
+              1,284
+            </span>
+            <span className={small}>visits, 7 days</span>
+          </span>
+          <svg viewBox="0 0 100 24" className="h-5 w-full" aria-hidden>
             <path
               d="M0 20 L12 18 L24 19 L36 14 L48 15 L60 9 L72 11 L84 5 L100 3"
               fill="none"
@@ -124,7 +141,6 @@ export function TileResult({ id, shown }: { id: string; shown: boolean }) {
               className={shown ? "stroke-app animate-flow-draw" : "stroke-app"}
             />
           </svg>
-          <span className={small}>No cookies, no banner</span>
         </div>
       );
     case "posts":
@@ -154,11 +170,17 @@ export function TileResult({ id, shown }: { id: string; shown: boolean }) {
       );
     case "time":
       return (
-        <div className="flex items-end gap-2">
-          <span className="font-display text-2xl leading-none font-medium">
-            2:10
+        <div className="flex flex-col gap-1.5">
+          <span className="font-display text-2xl leading-none font-medium tabular-nums">
+            {Math.floor(timer.minutes / 60)}:
+            {String(timer.minutes % 60).padStart(2, "0")}
           </span>
-          <span className={small}>hours</span>
+          <span className="flex min-w-0 items-center gap-1.5">
+            {timer.running && (
+              <span className="bg-app size-1.5 shrink-0 animate-pulse rounded-full" />
+            )}
+            <span className={small}>Ratas booking</span>
+          </span>
         </div>
       );
     default:

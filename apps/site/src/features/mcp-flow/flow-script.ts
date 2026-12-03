@@ -6,12 +6,13 @@ export const flowPrompt =
 export const flowReply = "On it. Planning, building and shipping.";
 
 export const flowDone =
-  "Done. book.ratas.bike is live, and 3 ad sizes wait in Posts.";
+  "Done. book.ratas.bike is live, the first error is fixed, and 3 ad sizes wait in Posts.";
 
 // Columns of the tile grid on wide screens. Each row of tiles gets one line from the hub.
 export const FLOW_COLUMNS = 3;
 
 export const flowCalls: FlowCall[] = [
+  { app: "time", tool: "start_timer" },
   { app: "notes", tool: "create_page" },
   { app: "design", tool: "create_nodes" },
   { app: "issues", tool: "create_issue" },
@@ -20,8 +21,7 @@ export const flowCalls: FlowCall[] = [
   { app: "translate", tool: "upsert_translations" },
   { app: "deploy", tool: "create_app" },
   { app: "mail", tool: "create_template" },
-  { app: "errors", tool: "create_project" },
-  { app: "analytics", tool: "link_app" },
   { app: "posts", tool: "create_post" },
-  { app: "time", tool: "log_time" },
+  { app: "analytics", tool: "get_app_stats" },
+  { app: "errors", tool: "set_issue_status" },
 ];
