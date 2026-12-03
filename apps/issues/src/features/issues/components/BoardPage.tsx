@@ -148,7 +148,7 @@ export function BoardPage({
               if (e.key === "Escape") e.currentTarget.blur();
             }}
             placeholder="Search"
-            className={`h-9 w-full pr-9 pl-8 ${inputClasses}`}
+            className={`h-9 w-full pr-9 pl-8 [&::-webkit-search-cancel-button]:appearance-none ${inputClasses}`}
           />
           <span className="pointer-events-none absolute right-2.5">
             <Kbd>/</Kbd>
@@ -196,6 +196,7 @@ export function BoardPage({
       />
       <IssuePanel
         issueRef={search.issue}
+        cards={cards}
         overview={overview}
         lookup={lookup}
         viewerId={viewerId}
