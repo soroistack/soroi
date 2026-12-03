@@ -45,7 +45,9 @@ export function TopBar() {
           <CommandButton />
         </>
       }
-      user={user ? { email: user.email, name: user.name } : null}
+      user={
+        user ? { email: user.email, name: user.name, color: user.color } : null
+      }
       onSignOut={signOut}
       userMenuItems={items}
     />

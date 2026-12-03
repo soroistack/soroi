@@ -1,3 +1,4 @@
+import { colorsOfMembers } from "@soroi/suite";
 import { TRPCError } from "@trpc/server";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { z } from "zod/v4";
@@ -34,6 +35,7 @@ export const peopleRouter = createTRPCRouter({
       )
       .groupBy(projectAccess.userId);
     const projectsOf = new Map(grants.map((row) => [row.userId, row.projects]));
+    const colors = colorsOfMembers(ctx.workspace.id, members);
     return {
       isAdmin,
       meId: ctx.user.id,
@@ -41,6 +43,7 @@ export const peopleRouter = createTRPCRouter({
       members: members.map((member) => ({
         ...member,
         projects: projectsOf.get(member.user.id) ?? 0,
+        color: colors.get(member.user.id) ?? null,
       })),
     };
   }),

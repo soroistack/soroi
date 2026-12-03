@@ -1,3 +1,4 @@
+import { colorsOfMembers } from "@soroi/suite";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod/v4";
@@ -62,8 +63,13 @@ export const accessRouter = createTRPCRouter({
         });
       }
 
-      const active = grants.filter((row) => !row.revokedAt);
-      const members = isAdmin ? await auth.workspaces.members() : [];
+      const members = await auth.workspaces.members();
+      const colors = colorsOfMembers(ctx.workspace.id, members);
+      const rows = grants.map((row) => ({
+        ...row,
+        color: colors.get(row.userId) ?? null,
+      }));
+      const active = rows.filter((row) => !row.revokedAt);
       return {
         project: { id: found.id, name: found.name },
         canManage: isAdmin,
@@ -71,8 +77,8 @@ export const accessRouter = createTRPCRouter({
         canEdit: mine?.canEdit ?? false,
         meId: ctx.user.id,
         active,
-        past: grants.filter((row) => row.revokedAt),
-        candidates: members
+        past: rows.filter((row) => row.revokedAt),
+        candidates: (isAdmin ? members : [])
           .filter(
             (member) => !active.some((row) => row.userId === member.user.id),
           )

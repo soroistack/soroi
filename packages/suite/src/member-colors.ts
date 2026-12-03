@@ -81,3 +81,34 @@ export function assignMemberColors(
   }
   return result;
 }
+
+export type ColoredMember = {
+  user: { id: string };
+  color: string | null;
+  joinedAt: Date | string;
+};
+
+/** Colours by user id, from the member list that auth.workspaces.members() returns. */
+export function colorsOfMembers(workspaceId: string, members: ColoredMember[]) {
+  return assignMemberColors(
+    workspaceId,
+    members.map((member) => ({
+      userId: member.user.id,
+      color: member.color,
+      joinedAt: member.joinedAt,
+    })),
+  );
+}
+
+/** The signed-in person's colour in a workspace. Pass auth.workspaces of @soroi/auth. */
+export async function viewerColor(
+  workspaces: {
+    members(input?: { workspaceId?: string }): Promise<ColoredMember[]>;
+  },
+  workspaceId: string | null | undefined,
+  userId: string,
+): Promise<MemberColorId | null> {
+  if (!workspaceId) return null;
+  const members = await workspaces.members({ workspaceId });
+  return colorsOfMembers(workspaceId, members).get(userId) ?? null;
+}

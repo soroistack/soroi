@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 import {
   auth,
+  colorFromHeaders,
   viewerFromHeaders,
   workspacesFromHeaders,
 } from "~/platform/auth";
@@ -23,7 +24,11 @@ export const getSignedInUser = createServerFn({ method: "GET" })
     if (!user && data.allowSignedOut) return null;
     if (!user) throw redirect({ href: accountLoginUrl(data.redirect) });
     if (!user.workspaceId) throw redirect({ href: accountUrl("/welcome") });
-    return { user, workspaces: await workspacesFromHeaders(headers) };
+    const [workspaces, color] = await Promise.all([
+      workspacesFromHeaders(headers),
+      colorFromHeaders(headers, user),
+    ]);
+    return { user: { ...user, color }, workspaces };
   });
 
 export type SignedInUser = NonNullable<

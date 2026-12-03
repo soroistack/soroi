@@ -1,5 +1,6 @@
 import type { Viewer } from "~/features/accounts/accounts";
 import { sendCookies } from "@soroi/auth/tanstack";
+import { viewerColor } from "@soroi/suite";
 import { auth } from "~/features/accounts/server/auth";
 import { env } from "~/platform/env";
 
@@ -31,4 +32,16 @@ export async function workspacesFromHeaders(headers: Headers) {
     name: row.workspace.name,
     role: row.role,
   }));
+}
+
+/** The person's colour in the active workspace, for the header avatar. */
+export async function colorFromHeaders(headers: Headers, viewer: Viewer) {
+  const api = auth.withRequest(new Request(env.BASE_URL, { headers }));
+  const color = await viewerColor(
+    api.workspaces,
+    viewer.workspaceId,
+    viewer.id,
+  );
+  sendCookies(api.headers);
+  return color;
 }

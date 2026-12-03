@@ -1,6 +1,8 @@
+import { colorsOfMembers } from "@soroi/suite";
 import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
+import { auth } from "~/platform/auth";
 import { authUser } from "~/platform/auth-tables";
 import { activity, project, projectAccess } from "~/platform/schema";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
@@ -71,6 +73,16 @@ export const activityRouter = createTRPCRouter({
         )
         .orderBy(desc(activity.at))
         .limit(200);
-      return { rows, now: new Date() };
+      const colors = colorsOfMembers(
+        ctx.workspace.id,
+        await auth.workspaces.members(),
+      );
+      return {
+        rows: rows.map((row) => ({
+          ...row,
+          actorColor: row.actorId ? (colors.get(row.actorId) ?? null) : null,
+        })),
+        now: new Date(),
+      };
     }),
 });

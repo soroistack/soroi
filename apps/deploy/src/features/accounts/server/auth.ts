@@ -1,5 +1,6 @@
 import { createAuth, password, pg } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
+import { viewerColor } from "@soroi/suite";
 import { appUrl, suiteOrigins } from "@soroi/suite/urls";
 import { identityConnection } from "~/features/accounts/server/identity-db";
 import { env } from "~/platform/env";
@@ -79,4 +80,21 @@ export async function viewerFromHeaders(
       providerEmail: current.session.providerEmail,
     },
   };
+}
+
+/** The person's colour in a workspace, for the header avatar. */
+export async function colorFromHeaders(
+  headers: Headers,
+  workspaceId: string | null,
+  userId: string,
+) {
+  const cookie = headers.get("cookie");
+  if (!cookie) return null;
+  const auth = await soroiAuth();
+  const api = auth.withRequest(
+    new Request(env.BASE_URL, { headers: { cookie } }),
+  );
+  const color = await viewerColor(api.workspaces, workspaceId, userId);
+  sendCookies(api.headers);
+  return color;
 }

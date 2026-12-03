@@ -3,7 +3,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod/v4";
 import { accountLoginUrl, accountUrl } from "~/features/accounts/accounts";
-import { soroiAuth, viewerFromHeaders } from "~/features/accounts/server/auth";
+import {
+  colorFromHeaders,
+  soroiAuth,
+  viewerFromHeaders,
+} from "~/features/accounts/server/auth";
 import { getIdentityWorkspace } from "~/features/accounts/server/service";
 import {
   listSoroiWorkspaces,
@@ -38,7 +42,12 @@ export const requireUser = createServerFn({ method: "GET" })
       throw redirect({ href: accountUrl("/welcome") });
     }
     const { id, name, email } = viewer.user;
-    return { user: { id, name, email } };
+    const color = await colorFromHeaders(
+      getRequestHeaders(),
+      viewer.session.workspaceId,
+      id,
+    );
+    return { user: { id, name, email, color } };
   });
 
 // For /not-enabled. Sends the visitor on when Deploy is on for the active workspace after all.

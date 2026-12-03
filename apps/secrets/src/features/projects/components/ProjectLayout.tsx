@@ -35,6 +35,7 @@ export function ProjectLayout() {
               key={row.userId}
               name={row.name}
               email={row.email}
+              color={row.color}
               className="ring-canvas ring-2"
             />
           ))}

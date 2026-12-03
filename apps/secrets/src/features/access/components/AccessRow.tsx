@@ -1,3 +1,4 @@
+import type { MemberColorId } from "@soroi/suite";
 import { Avatar, ConfirmButton, cn, inputClasses } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -16,6 +17,7 @@ export function AccessRow({
     name: string | null;
     email: string | null;
     canEdit: boolean;
+    color: MemberColorId | null;
   };
   canManage: boolean;
   isMe: boolean;
@@ -46,7 +48,7 @@ export function AccessRow({
 
   return (
     <li className="border-line flex flex-wrap items-center gap-3 border-b px-4 py-2.5 last:border-b-0">
-      <Avatar name={row.name} email={row.email} />
+      <Avatar name={row.name} email={row.email} color={row.color} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium">
           {personName(row)}

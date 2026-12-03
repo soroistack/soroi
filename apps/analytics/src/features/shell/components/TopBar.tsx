@@ -56,7 +56,9 @@ export function TopBar({
           </Link>
         )
       }
-      user={viewer ? { email: viewer.email, name: null } : null}
+      user={
+        viewer ? { email: viewer.email, name: null, color: viewer.color } : null
+      }
       onSignOut={logOut}
     />
   );

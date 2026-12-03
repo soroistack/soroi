@@ -1,3 +1,5 @@
+import type { MemberColorId } from "@soroi/suite";
+
 export interface Viewer {
   id: string;
   email: string;
@@ -5,4 +7,6 @@ export interface Viewer {
   /** The active Soroi workspace. Sites and API tokens belong to it. Null until the user makes one. */
   workspaceId: string | null;
   workspaceName: string | null;
+  /** Set only in the page shell, for the header avatar. */
+  color?: MemberColorId | null;
 }

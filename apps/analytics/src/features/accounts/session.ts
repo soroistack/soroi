@@ -4,6 +4,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod/v4";
 import { accountLoginUrl, accountUrl } from "~/features/accounts/account-links";
 import {
+  colorFromHeaders,
   viewerFromHeaders,
   workspacesFromHeaders,
 } from "~/features/accounts/server/service";
@@ -14,8 +15,12 @@ import { env } from "~/platform/env";
 export const getShell = createServerFn({ method: "GET" }).handler(async () => {
   const headers = getRequestHeaders();
   const viewer = await viewerFromHeaders(headers);
-  const workspaces = viewer ? await workspacesFromHeaders(headers) : [];
-  return { viewer, workspaces, baseUrl: env.BASE_URL };
+  if (!viewer) return { viewer, workspaces: [], baseUrl: env.BASE_URL };
+  const [workspaces, color] = await Promise.all([
+    workspacesFromHeaders(headers),
+    colorFromHeaders(headers, viewer),
+  ]);
+  return { viewer: { ...viewer, color }, workspaces, baseUrl: env.BASE_URL };
 });
 
 export const requireViewer = createServerFn({ method: "GET" })

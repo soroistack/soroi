@@ -1,3 +1,4 @@
+import type { MemberColorId } from "@soroi/suite";
 import { Avatar } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
 import { Badge } from "~/ui/Badge";
@@ -12,6 +13,7 @@ export function MemberRow({
     user: { id: string; name: string | null; email: string };
     role: "owner" | "admin" | "member";
     projects: number;
+    color: MemberColorId | null;
   };
   isMe: boolean;
   canManage: boolean;
@@ -24,7 +26,11 @@ export function MemberRow({
   );
   return (
     <li className="border-line flex flex-wrap items-center gap-3 border-b px-4 py-2.5 last:border-b-0">
-      <Avatar name={member.user.name} email={member.user.email} />
+      <Avatar
+        name={member.user.name}
+        email={member.user.email}
+        color={member.color}
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         {canManage ? (
           <Link

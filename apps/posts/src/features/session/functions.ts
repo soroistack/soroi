@@ -1,3 +1,4 @@
+import { viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
 import { auth } from "~/platform/auth";
@@ -10,8 +11,13 @@ export const getSession = createServerFn().handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
+  const color = await viewerColor(
+    auth.workspaces,
+    current?.workspace.id,
+    user.id,
+  );
   return {
-    user: { id: user.id, email: user.email, name: user.name },
+    user: { id: user.id, email: user.email, name: user.name, color },
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
     workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),

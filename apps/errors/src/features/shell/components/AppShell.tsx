@@ -48,7 +48,11 @@ export function AppShell() {
             </a>
           )
         }
-        user={viewer ? { email: viewer.email, name: null } : null}
+        user={
+          viewer
+            ? { email: viewer.email, name: null, color: viewer.color }
+            : null
+        }
         onSignOut={signOut}
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">

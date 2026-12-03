@@ -8,7 +8,13 @@ const INVITE_SECONDS = 7 * 24 * 3600;
 
 export type Workspace = { id: string; name: string; createdAt: Date };
 export type Membership = { workspace: Workspace; role: string };
-export type Member = { user: Pick<User, "id" | "email" | "name" | "image">; role: string; joinedAt: Date };
+export type Member = {
+  user: Pick<User, "id" | "email" | "name" | "image">;
+  role: string;
+  joinedAt: Date;
+  /** The colour the member picked for this workspace, or null for automatic. */
+  color: string | null;
+};
 export type Invite = { email: string; role: string; expiresAt: Date; createdAt: Date };
 
 const isUuid = (value: unknown): value is string =>
@@ -150,8 +156,9 @@ export async function remove(core: Core, ctx: RequestContext, input: { workspace
 
 export async function members(core: Core, ctx: RequestContext, input: { workspaceId?: string } = {}): Promise<Member[]> {
   const { workspace } = await resolve(core, ctx, input?.workspaceId);
-  const rows = await core.db.query<{ id: string; email: string; name: string | null; image: string | null; role: string; created_at: string }>(
-    `select u.id::text, u.email, u.name, u.image, m.role, m.created_at from ${core.s}.members m
+  // Soroi Account adds the color column. to_jsonb reads it, and gives null where it does not exist.
+  const rows = await core.db.query<{ id: string; email: string; name: string | null; image: string | null; role: string; created_at: string; color: string | null }>(
+    `select u.id::text, u.email, u.name, u.image, m.role, m.created_at, to_jsonb(m)->>'color' as color from ${core.s}.members m
      join ${core.s}.users u on u.id = m.user_id where m.workspace_id = $1::uuid order by m.created_at`,
     [workspace.id],
   );
@@ -160,6 +167,7 @@ export async function members(core: Core, ctx: RequestContext, input: { workspac
       user: { id: row.id, email: row.email, name: row.name, image: row.image },
       role: row.role,
       joinedAt: new Date(row.created_at),
+      color: row.color,
     }))
     .sort((a, b) => rank(core, a.role) - rank(core, b.role));
 }

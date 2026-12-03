@@ -35,6 +35,7 @@ export function ActivityList({
           <Avatar
             name={row.actorName}
             email={row.actorEmail ?? (row.actorId ? null : "Link")}
+            color={row.actorColor}
           />
           <p className="min-w-0 flex-1">
             <span className="font-medium">
