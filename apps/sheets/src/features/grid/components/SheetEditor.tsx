@@ -58,7 +58,7 @@ export function SheetEditor() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="bg-surface flex min-h-0 flex-1 flex-col">
       <div className="border-line flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5">
         <TitleInput
           key={workbookId}
