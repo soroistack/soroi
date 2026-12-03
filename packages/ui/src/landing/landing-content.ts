@@ -34,6 +34,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The list of pages in Soroi Notes",
     },
   },
+  calendar: {
+    title: "Calendars you share on your terms",
+    lead: "Keep several calendars, pick who sees each one, and put your team's calendars next to yours.",
+    description:
+      "Soroi Calendar keeps your calendars and events, shares each calendar with the people you pick, and shows dated pages from Soroi Notes.",
+    mainAlt: "A week in Soroi Calendar with events from three calendars",
+    features: [
+      ["Calendars", "Keep work, home and team apart, each in its own colour."],
+      ["Sharing", "Per calendar: who sees the events and who may change them."],
+      ["Others' calendars", "Add a teammate's calendar to your list. Hide it with one click."],
+      ["Notes", "Pages with a date in Soroi Notes show on their day, tasks with a tick."],
+      ["Views", "Day, week and month. T goes to today, the arrow keys page."],
+      ["Repeats", "Every day, week, month or year, with an optional last day."],
+    ],
+    detail: {
+      title: "The whole month at a glance",
+      text: "The month view shows every active calendar at once, so a busy week stands out before you open it.",
+      alt: "The month view of Soroi Calendar",
+    },
+  },
   issues: {
     title: "Issues on boards, for small teams",
     lead: "One board, one column per status. Drag a card, or press a key.",

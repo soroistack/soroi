@@ -1,4 +1,5 @@
 import type { DocNode } from "~/features/pages/doc";
+import type { PagePlan } from "~/features/pages/plan";
 import {
   index,
   jsonb,
@@ -22,6 +23,8 @@ export const page = notesSchema.table(
     doc: jsonb().$type<DocNode>().notNull(),
     // Plain text of `doc`, for search.
     text: text().notNull().default(""),
+    // A date and a task state. Soroi Calendar reads it, so keep the JSON shape in step with it.
+    plan: jsonb().$type<PagePlan>(),
     // Set while the page has a public read-only link.
     shareId: text().unique(),
     createdBy: uuid().notNull(),

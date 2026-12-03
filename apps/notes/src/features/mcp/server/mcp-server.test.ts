@@ -121,4 +121,40 @@ describe("MCP over the Soroi relay", () => {
       expect.stringContaining('"title": "Week"'),
     );
   });
+
+  it("sets a page's date and task state, and keeps the parts it is not given", async () => {
+    await call("create_page", {
+      title: "Dentist",
+      when: { date: "2026-12-04", time: "10:00", endTime: "11:00" },
+      task: "open",
+    });
+    const dated = (await call("get_page", { page: "Dentist" })).text;
+    for (const part of [
+      '"date": "2026-12-04"',
+      '"time": "10:00"',
+      '"endDate": "2026-12-04"',
+      '"endTime": "11:00"',
+      '"done": false',
+    ]) {
+      expect(dated).toContain(part);
+    }
+    expect(
+      (await call("update_page", { page: "Dentist", task: "done" })).isError,
+    ).toBeFalsy();
+    const done = await call("get_page", { page: "Dentist" });
+    expect(done.text).toContain('"done": true');
+    expect(done.text).toContain('"time": "10:00"');
+    const bad = await call("update_page", {
+      page: "Dentist",
+      when: { date: "soon" },
+    });
+    expect(bad.isError).toBe(true);
+    expect(
+      (await call("update_page", { page: "Dentist", when: null, task: "none" }))
+        .isError,
+    ).toBeFalsy();
+    expect((await call("get_page", { page: "Dentist" })).text).toContain(
+      '"plan": null',
+    );
+  });
 });

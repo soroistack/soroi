@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { z } from "zod/v4";
 import { docLinks } from "~/features/pages/doc";
+import { planSchema } from "~/features/pages/plan";
 import { page } from "~/features/pages/server/schema";
 import {
   createPage,
@@ -12,6 +13,7 @@ import {
   listPages,
   savePage,
   searchPages,
+  setPlan,
 } from "~/features/pages/server/service";
 import {
   createTRPCRouter,
@@ -54,6 +56,7 @@ export const pagesRouter = createTRPCRouter({
         title: found.title,
         doc: found.doc,
         shareId: found.shareId,
+        plan: found.plan,
         updatedAt: found.updatedAt,
       },
       backlinks,
@@ -76,6 +79,13 @@ export const pagesRouter = createTRPCRouter({
     )
     .mutation(({ ctx, input }) =>
       savePage(ctx.db, ctx.workspace.id, ctx.user.id, input.pageId, input),
+    ),
+
+  // Saves at once, apart from the text autosave. Null removes the date and the task.
+  setPlan: memberProcedure
+    .input(pageInput.extend({ plan: planSchema.nullable() }))
+    .mutation(({ ctx, input }) =>
+      setPlan(ctx.db, ctx.workspace.id, ctx.user.id, input.pageId, input.plan),
     ),
 
   remove: memberProcedure.input(pageInput).mutation(async ({ ctx, input }) => {

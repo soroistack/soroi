@@ -1,0 +1,164 @@
+import type { VisibleCalendarRow } from "~/features/calendars/components/calendar-types";
+import { useState } from "react";
+import { cn } from "@soroi/ui";
+import { useRouteContext } from "@tanstack/react-router";
+import { Plus, Settings2, X } from "lucide-react";
+import { hueStyle, NOTES_HUE } from "~/features/calendars/calendar-colors";
+import { AddCalendarDialog } from "~/features/calendars/components/AddCalendarDialog";
+import { CalendarRow } from "~/features/calendars/components/CalendarRow";
+import { CalendarSettingsDialog } from "~/features/calendars/components/CalendarSettingsDialog";
+import { NewCalendarDialog } from "~/features/calendars/components/NewCalendarDialog";
+import { SectionHeading } from "~/features/calendars/components/SectionHeading";
+import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
+
+const iconButton =
+  "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-7 shrink-0 cursor-pointer place-items-center [&_svg]:size-4";
+
+export function CalendarList() {
+  const { session } = useRouteContext({ from: "/_app" });
+  const list = useCalendarList();
+  const [dialog, setDialog] = useState<
+    | { kind: "new" }
+    | { kind: "add" }
+    | { kind: "settings"; calendar: VisibleCalendarRow }
+    | null
+  >(null);
+  const own = list.calendars.filter((row) => row.role === "owner");
+  const others = list.listed.filter((row) => row.role !== "owner");
+  const available = list.calendars.filter((row) => !row.listed);
+  const workspaceName = session.workspace?.name ?? "the workspace";
+
+  return (
+    <div className="flex flex-col gap-5">
+      <section className="flex flex-col gap-1">
+        <SectionHeading
+          title="My calendars"
+          action={
+            <button
+              type="button"
+              aria-label="New calendar"
+              onClick={() => setDialog({ kind: "new" })}
+              className={iconButton}
+            >
+              <Plus />
+            </button>
+          }
+        />
+        <ul className="flex flex-col">
+          {own.map((calendar) => (
+            <CalendarRow
+              key={calendar.id}
+              name={calendar.name}
+              detail={sharedLabel(calendar, workspaceName)}
+              hue={hueStyle(calendar.color)}
+              active={calendar.active}
+              onToggle={(active) => list.toggle(calendar.id, active)}
+              action={
+                <button
+                  type="button"
+                  aria-label={`Settings and sharing of ${calendar.name}`}
+                  onClick={() => setDialog({ kind: "settings", calendar })}
+                  className={iconButton}
+                >
+                  <Settings2 />
+                </button>
+              }
+            />
+          ))}
+        </ul>
+      </section>
+      <section className="flex flex-col gap-1">
+        <SectionHeading
+          title="Other calendars"
+          action={
+            <button
+              type="button"
+              aria-label="Add a calendar"
+              onClick={() => setDialog({ kind: "add" })}
+              className={iconButton}
+            >
+              <Plus />
+            </button>
+          }
+        />
+        <ul className="flex flex-col">
+          {others.map((calendar) => (
+            <CalendarRow
+              key={calendar.id}
+              name={calendar.name}
+              detail={
+                calendar.role === "edit"
+                  ? `${calendar.ownerName} · you can change it`
+                  : calendar.ownerName
+              }
+              hue={hueStyle(calendar.color)}
+              active={calendar.active}
+              onToggle={(active) => list.toggle(calendar.id, active)}
+              action={
+                <button
+                  type="button"
+                  aria-label={`Remove ${calendar.name} from my list`}
+                  onClick={() => list.remove(calendar.id)}
+                  className={cn(
+                    iconButton,
+                    "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+                  )}
+                >
+                  <X />
+                </button>
+              }
+            />
+          ))}
+          <CalendarRow
+            name="Notes"
+            detail="Pages with a date in Soroi Notes"
+            hue={NOTES_HUE}
+            active={list.notesActive}
+            onToggle={list.setNotesActive}
+          />
+        </ul>
+        {available.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setDialog({ kind: "add" })}
+            className="text-fg-subtle hover:text-fg text-caption cursor-pointer self-start pl-2"
+          >
+            {available.length === 1
+              ? "1 more calendar to add"
+              : `${available.length} more calendars to add`}
+          </button>
+        ) : null}
+      </section>
+      {dialog?.kind === "new" ? (
+        <NewCalendarDialog onClose={() => setDialog(null)} />
+      ) : null}
+      {dialog?.kind === "add" ? (
+        <AddCalendarDialog
+          available={available}
+          onAdd={(id) => {
+            list.add(id);
+            if (available.length <= 1) setDialog(null);
+          }}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog?.kind === "settings" ? (
+        <CalendarSettingsDialog
+          calendar={dialog.calendar}
+          workspaceName={workspaceName}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function sharedLabel(calendar: VisibleCalendarRow, workspaceName: string) {
+  if (calendar.workspaceAccess === "edit")
+    return `${workspaceName} can change it`;
+  if (calendar.workspaceAccess === "view") return `${workspaceName} sees it`;
+  if (calendar.sharedWith === 1) return "Shared with 1 person";
+  if (calendar.sharedWith > 1)
+    return `Shared with ${calendar.sharedWith} people`;
+  return "Only you";
+}

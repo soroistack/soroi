@@ -8,7 +8,7 @@ begin;
 
 -- These apps keep their tables in this database, each in its own schema.
 create temp table tenant (role text primary key);
-insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts');
+insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar');
 -- These apps have their own database and only read who is signed in.
 -- Deploy runs outside Docker on the same server and reads this database through 127.0.0.1:15432.
 create temp table reader (role text primary key);
@@ -36,6 +36,9 @@ alter role soroi_secrets password :'secrets_password';
 \endif
 \if :{?posts_password}
 alter role soroi_posts password :'posts_password';
+\endif
+\if :{?calendar_password}
+alter role soroi_calendar password :'calendar_password';
 \endif
 \if :{?analytics_password}
 alter role soroi_analytics password :'analytics_password';
@@ -69,5 +72,11 @@ from (table tenant union table reader) r \gexec
 
 -- Deleting a workspace deletes its secrets.
 grant references (id) on auth.workspaces to soroi_secrets;
+
+-- Calendar shows Notes pages that have a date. It reads only these columns.
+-- Notes makes the table, so run this again after Notes' first release.
+select 'grant usage on schema notes to soroi_calendar' where to_regclass('notes.page') is not null \gexec
+select 'grant select (id, workspace_id, title, plan) on notes.page to soroi_calendar'
+where exists (select from information_schema.columns where table_schema = 'notes' and table_name = 'page' and column_name = 'plan') \gexec
 
 commit;

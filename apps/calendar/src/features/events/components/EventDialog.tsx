@@ -1,0 +1,246 @@
+import type { VisibleCalendarRow } from "~/features/calendars/components/calendar-types";
+import type { EventForm } from "~/features/events/event-form";
+import type { Repeat } from "~/features/events/repeat";
+import { useState } from "react";
+import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { fieldsOfForm, moveStartDate } from "~/features/events/event-form";
+import { REPEATS, repeatLabels } from "~/features/events/repeat";
+import { useTRPC } from "~/platform/trpc-client";
+
+const field = cn(inputClasses, "h-10");
+
+// eventId is null for a new event. Without edit rights on the event's calendar the form is read-only.
+export function EventDialog({
+  eventId,
+  initial,
+  calendars,
+  timeZone,
+  onClose,
+}: {
+  eventId: string | null;
+  initial: EventForm;
+  calendars: VisibleCalendarRow[];
+  timeZone: string;
+  onClose: () => void;
+}) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState(initial);
+  const writable = calendars.filter((row) => row.role !== "view" && row.listed);
+  const home = calendars.find((row) => row.id === initial.calendarId);
+  const readOnly = eventId !== null && home?.role === "view";
+  const set = (changes: Partial<EventForm>) =>
+    setForm((current) => ({ ...current, ...changes }));
+
+  const done = {
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: trpc.events.agenda.pathKey(),
+      });
+      onClose();
+    },
+    onError: (error: { message: string }) => toast.error(error.message),
+  };
+  const create = useMutation(trpc.events.create.mutationOptions(done));
+  const update = useMutation(trpc.events.update.mutationOptions(done));
+  const remove = useMutation(trpc.events.remove.mutationOptions(done));
+  const saving = create.isPending || update.isPending;
+
+  function save() {
+    const fields = fieldsOfForm(form, timeZone);
+    if (eventId) update.mutate({ eventId, ...fields });
+    else create.mutate(fields);
+  }
+
+  return (
+    <Modal
+      title={eventId ? (readOnly ? form.title : "Edit event") : "New event"}
+      onClose={onClose}
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+      >
+        <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-4">
+          <input
+            value={form.title}
+            onChange={(event) => set({ title: event.target.value })}
+            placeholder="Title"
+            aria-label="Title"
+            autoFocus={!readOnly}
+            required
+            maxLength={200}
+            className={cn(inputClasses, "h-11 text-base font-medium")}
+          />
+          <div className="grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">Starts</span>
+              <input
+                type="date"
+                required
+                value={form.startDate}
+                onChange={(event) =>
+                  setForm((current) =>
+                    moveStartDate(current, event.target.value),
+                  )
+                }
+                className={field}
+              />
+            </label>
+            {form.allDay ? (
+              <span />
+            ) : (
+              <input
+                type="time"
+                required
+                aria-label="Start time"
+                value={form.startTime}
+                onChange={(event) => set({ startTime: event.target.value })}
+                className={cn(field, "w-32")}
+              />
+            )}
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">Ends</span>
+              <input
+                type="date"
+                required
+                min={form.startDate}
+                value={form.endDate}
+                onChange={(event) => set({ endDate: event.target.value })}
+                className={field}
+              />
+            </label>
+            {form.allDay ? (
+              <span />
+            ) : (
+              <input
+                type="time"
+                required
+                aria-label="End time"
+                value={form.endTime}
+                onChange={(event) => set({ endTime: event.target.value })}
+                className={cn(field, "w-32")}
+              />
+            )}
+          </div>
+          <label className="flex w-fit cursor-pointer items-center gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              checked={form.allDay}
+              onChange={(event) => set({ allDay: event.target.checked })}
+              className="accent-accent size-4"
+            />
+            All day
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">Repeat</span>
+              <select
+                value={form.repeat}
+                onChange={(event) =>
+                  set({ repeat: event.target.value as Repeat })
+                }
+                className={cn(field, "cursor-pointer")}
+              >
+                {REPEATS.map((repeat) => (
+                  <option key={repeat} value={repeat}>
+                    {repeatLabels[repeat]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {form.repeat === "none" ? null : (
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">Until (optional)</span>
+                <input
+                  type="date"
+                  min={form.startDate}
+                  value={form.repeatUntil}
+                  onChange={(event) => set({ repeatUntil: event.target.value })}
+                  className={field}
+                />
+              </label>
+            )}
+          </div>
+          {readOnly ? null : (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">Calendar</span>
+              <select
+                value={form.calendarId}
+                onChange={(event) => set({ calendarId: event.target.value })}
+                className={cn(field, "cursor-pointer")}
+              >
+                {writable.map((calendar) => (
+                  <option key={calendar.id} value={calendar.id}>
+                    {calendar.role === "owner"
+                      ? calendar.name
+                      : `${calendar.name} (${calendar.ownerName})`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Place</span>
+            <input
+              value={form.location}
+              maxLength={200}
+              onChange={(event) => set({ location: event.target.value })}
+              className={field}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Notes</span>
+            <textarea
+              value={form.notes}
+              maxLength={5000}
+              rows={3}
+              onChange={(event) => set({ notes: event.target.value })}
+              className={cn(inputClasses, "resize-y py-2")}
+            />
+          </label>
+        </fieldset>
+        {eventId && form.repeat !== "none" && !readOnly ? (
+          <p className="text-fg-subtle text-caption">
+            This event repeats. Changes apply to every time it comes back.
+          </p>
+        ) : null}
+        {readOnly ? (
+          <p className="text-fg-subtle text-caption">
+            {home
+              ? `${home.name} belongs to ${home.ownerName}. You can see its events, not change them.`
+              : null}
+          </p>
+        ) : (
+          <div className="flex items-center gap-2">
+            {eventId ? (
+              <ConfirmButton
+                variant="ghost"
+                loading={remove.isPending}
+                confirmLabel={
+                  form.repeat === "none"
+                    ? "Delete event"
+                    : "Delete every repeat"
+                }
+                onConfirm={() => remove.mutate({ eventId })}
+              >
+                Delete
+              </ConfirmButton>
+            ) : null}
+            <Button onClick={onClose} className="ml-auto">
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" loading={saving}>
+              Save
+            </Button>
+          </div>
+        )}
+      </form>
+    </Modal>
+  );
+}

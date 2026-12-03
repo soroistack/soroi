@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Notes is lean on purpose: pages, links between pages, images, public share links and ⌘K. Do not add issues, cycles, comments, reactions or real-time co-editing without a decision in TSC-327.
+Notes is lean on purpose: pages, links between pages, images, public share links, a date and task state per page, and ⌘K. Do not add issues, cycles, comments, reactions or real-time co-editing without a decision in TSC-327.
 
 ## Structure
 
@@ -27,3 +27,4 @@ Notes is lean on purpose: pages, links between pages, images, public share links
 - A file is served to members of its workspace, or with `?s=<shareId>` when that shared page contains the file.
 - Turning sharing off clears `shareId`. Turning it on again makes a new one, so an old link never comes back.
 - The public view shows titles only for linked pages that are shared too.
+- `page.plan` holds the page's date and task state. Soroi Calendar reads it, and desktop soroi-notes uses the same JSON (`plan.rs`). Keep the shape in step with both.

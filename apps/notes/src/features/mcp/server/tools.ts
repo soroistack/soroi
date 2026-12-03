@@ -1,13 +1,16 @@
 import type { DocNode } from "~/features/pages/doc";
+import type { PagePlan } from "~/features/pages/plan";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
 import { docToMarkdown, markdownToDoc } from "~/features/pages/markdown";
+import { planSchema } from "~/features/pages/plan";
 import {
   createPage,
   getPage,
   listPages,
   savePage,
   searchPages,
+  setPlan,
 } from "~/features/pages/server/service";
 
 // The person and agent behind one MCP call, from Account's relay token.
@@ -101,6 +104,65 @@ const markdownInput = z
     "Markdown: headings (#, ##, ###), lists, quotes, code, links, images. Link another page with [[Page title]].",
   );
 
+const whenInput = z
+  .object({
+    date: z.string().describe("The day, like 2026-12-04."),
+    time: z
+      .string()
+      .nullable()
+      .default(null)
+      .describe("Start time like 09:30. Null for the whole day."),
+    endDate: z
+      .string()
+      .nullable()
+      .default(null)
+      .describe("The last day, for a page over several days."),
+    endTime: z
+      .string()
+      .nullable()
+      .default(null)
+      .describe("End time like 10:30."),
+  })
+  .nullable()
+  .optional()
+  .describe(
+    "When the page happens. It shows on that day in Soroi Calendar. null removes the date.",
+  );
+
+const taskInput = z
+  .enum(["none", "open", "done"])
+  .optional()
+  .describe("Makes the page an open or done task, or a plain page (none).");
+
+const doneOf = { none: null, open: false, done: true } as const;
+
+// Applies the agent's when and task on top of the page's current plan. Undefined keeps a part.
+async function applyPlan(
+  ctx: ToolContext,
+  pageId: string,
+  current: PagePlan | null,
+  input: { when?: z.infer<typeof whenInput>; task?: z.infer<typeof taskInput> },
+) {
+  if (input.when === undefined && input.task === undefined) return null;
+  const when =
+    input.when === undefined
+      ? (current?.when ?? null)
+      : input.when && { ...input.when, remind: current?.when?.remind ?? null };
+  const done =
+    input.task === undefined ? (current?.done ?? null) : doneOf[input.task];
+  const parsed = planSchema.safeParse({ when, done });
+  if (!parsed.success)
+    return parsed.error.issues[0]?.message ?? "Not a valid date.";
+  await setPlan(
+    ctx.db,
+    ctx.actor.workspaceId,
+    ctx.actor.userId,
+    pageId,
+    parsed.data,
+  );
+  return null;
+}
+
 export const tools: McpTool[] = [
   defineTool({
     name: "list_pages",
@@ -162,6 +224,7 @@ export const tools: McpTool[] = [
           id: detail.page.id,
           url: pageUrl(ctx, detail.page.id),
           shared: detail.page.shareId !== null,
+          plan: detail.page.plan,
           updatedAt: detail.page.updatedAt,
           linkedFrom: detail.backlinks.map((row) => row.title || "Untitled"),
         },
@@ -171,11 +234,14 @@ export const tools: McpTool[] = [
   defineTool({
     name: "create_page",
     title: "Create page",
-    description: "Creates a page with a title and optional Markdown content.",
+    description:
+      "Creates a page with a title and optional Markdown content. With when it gets a date; with task it is a task.",
     write: true,
     input: z.object({
       title: z.string().trim().min(1).max(200),
       markdown: markdownInput.default(""),
+      when: whenInput,
+      task: taskInput,
     }),
     run: async (ctx, input) => {
       // Convert first, so a bad page link leaves no half-made page behind.
@@ -197,6 +263,9 @@ export const tools: McpTool[] = [
           { doc: converted.doc },
         );
       }
+      const planError = await applyPlan(ctx, created.id, null, input);
+      if (planError)
+        return fail(`Created the page, but not its date: ${planError}`);
       return {
         text: `Created "${input.title}". Open ${pageUrl(ctx, created.id)}`,
         data: { id: created.id },
@@ -207,13 +276,15 @@ export const tools: McpTool[] = [
     name: "update_page",
     title: "Update page",
     description:
-      "Renames a page or sets its content from Markdown. markdown replaces the whole page; with append true it is added at the end.",
+      "Renames a page, sets its content from Markdown, or sets its date and task state. markdown replaces the whole page; with append true it is added at the end.",
     write: true,
     input: z.object({
       page: pageRef,
       title: z.string().trim().min(1).max(200).optional(),
       markdown: markdownInput.optional(),
       append: z.boolean().default(false),
+      when: whenInput,
+      task: taskInput,
     }),
     run: async (ctx, input) => {
       const pages = await listPages(ctx.db, ctx.actor.workspaceId);
@@ -239,8 +310,22 @@ export const tools: McpTool[] = [
           };
         }
       }
+      const planChange = input.when !== undefined || input.task !== undefined;
+      if (doc === undefined && input.title === undefined && !planChange) {
+        return fail("Give a title, markdown, when or task to change.");
+      }
+      if (planChange) {
+        const current = await getPage(ctx.db, ctx.actor.workspaceId, found.id);
+        const planError = await applyPlan(
+          ctx,
+          found.id,
+          current.page.plan,
+          input,
+        );
+        if (planError) return fail(planError);
+      }
       if (doc === undefined && input.title === undefined) {
-        return fail("Give a title or markdown to change.");
+        return { text: `Saved. Open ${pageUrl(ctx, found.id)}` };
       }
       await savePage(
         ctx.db,

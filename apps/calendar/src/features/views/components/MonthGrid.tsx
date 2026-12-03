@@ -1,0 +1,136 @@
+import type { CSSProperties } from "react";
+import type { NotesTask } from "~/features/tasks/plan";
+import type { DayKey } from "~/features/views/days";
+import type { ShownEvent } from "~/features/views/layout";
+import { cn } from "@soroi/ui";
+import { EventChip } from "~/features/views/components/EventChip";
+import { TaskChip } from "~/features/views/components/TaskChip";
+import { keyIn } from "~/features/views/days";
+import { clock, dayLabel } from "~/features/views/format";
+import { coversDay } from "~/features/views/layout";
+
+const SHOWN = 3;
+
+export function MonthGrid({
+  days,
+  month,
+  today,
+  timeZone,
+  events,
+  tasks,
+  hueOf,
+  onOpen,
+  onNew,
+  onShowDay,
+}: {
+  days: DayKey[];
+  // "YYYY-MM" of the month in view. Days of other months are dimmed.
+  month: string;
+  today: DayKey;
+  timeZone: string;
+  events: ShownEvent[];
+  tasks: NotesTask[];
+  hueOf: (calendarId: string) => CSSProperties;
+  onOpen: (event: ShownEvent) => void;
+  onNew: (day: DayKey, minutes: number | null) => void;
+  onShowDay: (day: DayKey) => void;
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="border-line grid grid-cols-7 border-b">
+        {days.slice(0, 7).map((day) => (
+          <span key={day} className="text-fg-subtle py-2 text-center text-sm">
+            {dayLabel(day, "EEE")}
+          </span>
+        ))}
+      </div>
+      <div
+        className="grid min-h-0 flex-1 grid-cols-7 overflow-y-auto"
+        style={{ gridAutoRows: "minmax(7rem, 1fr)" }}
+      >
+        {days.map((day) => {
+          const items = [
+            ...events
+              .filter((event) =>
+                event.allDay
+                  ? coversDay(event, day)
+                  : keyIn(event.start, timeZone) === day,
+              )
+              .map((event) => ({ kind: "event" as const, event })),
+            ...tasks
+              .filter(
+                (task) =>
+                  task.when.date <= day &&
+                  day <= (task.when.endDate ?? task.when.date),
+              )
+              .map((task) => ({ kind: "task" as const, task })),
+          ];
+          const hidden = items.length - SHOWN;
+          return (
+            <div
+              key={day}
+              onClick={() => onNew(day, null)}
+              className={cn(
+                "border-line flex min-w-0 cursor-pointer flex-col gap-0.5 border-r border-b p-1",
+                day.slice(0, 7) !== month && "bg-raised/40",
+              )}
+            >
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onShowDay(day);
+                }}
+                className={cn(
+                  "text-caption hover:bg-raised grid size-6 cursor-pointer place-items-center self-start rounded-full tabular-nums",
+                  day === today &&
+                    "bg-accent text-accent-ink hover:bg-accent font-semibold",
+                  day.slice(0, 7) !== month &&
+                    day !== today &&
+                    "text-fg-subtle",
+                )}
+              >
+                {dayLabel(day, "d")}
+              </button>
+              {items
+                .slice(0, hidden > 0 ? SHOWN - 1 : SHOWN)
+                .map((item) =>
+                  item.kind === "event" ? (
+                    <EventChip
+                      key={`${item.event.id}-${item.event.start.getTime()}`}
+                      title={item.event.title}
+                      time={
+                        item.event.allDay
+                          ? undefined
+                          : clock(item.event.start, timeZone)
+                      }
+                      hue={hueOf(item.event.calendarId)}
+                      onOpen={() => onOpen(item.event)}
+                    />
+                  ) : (
+                    <TaskChip
+                      key={item.task.pageId}
+                      task={item.task}
+                      showTime
+                    />
+                  ),
+                )}
+              {hidden > 0 ? (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onShowDay(day);
+                  }}
+                  className="text-fg-subtle hover:text-fg text-2xs cursor-pointer self-start px-1.5 font-medium"
+                >
+                  {hidden + 1} more
+                </button>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
