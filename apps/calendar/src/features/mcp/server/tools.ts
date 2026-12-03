@@ -15,6 +15,7 @@ import {
   updateCalendar,
   visibleCalendars,
 } from "~/features/calendars/server/service";
+import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
 import { REPEATS } from "~/features/events/repeat";
 import {
   createEvent,
@@ -148,7 +149,9 @@ function shown(row: Occurrence, calendars: VisibleCalendar[], zone: string) {
   return {
     id: row.id,
     title: row.title,
-    ...(row.kind === "birthday" ? { birthday: true } : {}),
+    ...(row.kind === "birthday"
+      ? { birthday: true, birthYearKnown: row.birthYearKnown }
+      : {}),
     calendar: calendars.find((item) => item.id === row.calendarId)?.name ?? "",
     allDay: row.allDay,
     start: row.allDay ? keyOfUtc(row.start) : local(row.start),
@@ -242,7 +245,13 @@ export const tools: McpTool[] = [
         .boolean()
         .optional()
         .describe(
-          "A birthday: title is the person's name, start is the birth date (any year when unknown), no end. It comes back every year.",
+          "A birthday: title is the person's name, start is the date, no end. It comes back every year.",
+        ),
+      birthYearKnown: z
+        .boolean()
+        .optional()
+        .describe(
+          "Birthdays only: true when the year in start is the real year of birth. Then the age shows.",
         ),
       ...eventFields,
     }),
@@ -254,16 +263,19 @@ export const tools: McpTool[] = [
       if (!home)
         return fail(`No calendar "${input.calendar}". Call list_calendars.`);
       const birthday = input.birthday ?? false;
+      const birthYearKnown = birthday && (input.birthYearKnown ?? false);
       const allDay = birthday || (input.allDay ?? false);
-      const times = parseTimes(
-        input.start,
-        birthday ? undefined : input.end,
-        allDay,
-      );
+      // A birthday without a known year is stored in the base year.
+      const start =
+        birthday && !birthYearKnown && isDayKey(input.start)
+          ? `${BIRTHDAY_BASE_YEAR}${input.start.slice(4)}`
+          : input.start;
+      const times = parseTimes(start, birthday ? undefined : input.end, allDay);
       if ("error" in times) return fail(times.error!);
       const created = await createEvent(ctx.db, ctx.actor, {
         calendarId: home.id,
         kind: birthday ? "birthday" : "event",
+        birthYearKnown,
         title: input.title,
         ...times,
         allDay,

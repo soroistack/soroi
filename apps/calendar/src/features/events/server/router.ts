@@ -17,6 +17,7 @@ const dayKey = z.string().refine(isDayKey, "Not a date.");
 const fields = z.object({
   calendarId: z.uuid(),
   kind: z.enum(EVENT_KINDS).default("event"),
+  birthYearKnown: z.boolean().default(false),
   title: z.string().max(200),
   startsAt: z.date(),
   endsAt: z.date(),

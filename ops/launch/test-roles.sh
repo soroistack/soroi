@@ -9,7 +9,7 @@ work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
 gitdb=soroi_launch_git
-roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test"
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -33,11 +33,11 @@ done
 echo "Building in $work"
 tar -C "$src" --exclude=.git --exclude=.claude --exclude=node_modules --exclude=.output --exclude=dist \
   --exclude=target --exclude='.env*' --exclude=.data --exclude=.pgdata --exclude=.nitro --exclude=.tanstack \
-  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,analytics,errors,git} | tar -C "$work" -xf -
+  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,analytics,errors,git} | tar -C "$work" -xf -
 export CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev
 (cd "$work/packages/auth" && bun install --frozen-lockfile >/dev/null && bun run --filter @soroi/auth build >/dev/null)
 for p in suite ui; do (cd "$work/packages/$p" && pnpm install --frozen-lockfile --prefer-offline >/dev/null); done
-for app in account notes issues site translate design secrets posts analytics errors; do
+for app in account notes issues site translate design secrets posts calendar analytics errors; do
   (
     cd "$work/apps/$app"
     pnpm install --frozen-lockfile --prefer-offline >/dev/null
@@ -115,6 +115,9 @@ psql -d "$db" -q -v translate_password=t -v design_password=d -v secrets_passwor
   -v errors_password=e -v git_password=g -v deploy_password=y -v posts_password=p -f ops/launch/roles.sql
 
 (cd "$work/run/notes" && POSTGRES_URL=postgres://soroi_notes@localhost:5432/$db node .output/release.cjs)
+# Calendar's grants on notes.page need Notes' tables, so its role comes after Notes' release, like on the live database.
+psql -d "$db" -q -v calendar_password=c -f ops/launch/roles.sql
+(cd "$work/run/calendar" && POSTGRES_URL=postgres://soroi_calendar@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/issues" && DATABASE_URL=postgres://soroi_issues@localhost:5432/$db node .output/release.cjs)
 for app in translate design secrets posts; do
   (cd "$work/run/$app" && POSTGRES_URL=postgres://soroi_$app@localhost:5432/$db node .output/release.cjs)
@@ -126,6 +129,7 @@ start translate 4155 soroi_translate POSTGRES_URL
 start design 4195 soroi_design POSTGRES_URL
 start secrets 4186 soroi_secrets POSTGRES_URL VAULT_KEY="$(openssl rand -base64 32)"
 start posts 4130 soroi_posts POSTGRES_URL
+start calendar 4131 soroi_calendar POSTGRES_URL
 start analytics 4114 soroi_analytics IDENTITY_DATABASE_URL BASE_URL=https://analytics.soroi.dev \
   DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own
 start errors 4160 soroi_errors IDENTITY_DATABASE_URL DATABASE_PATH="$work/run/errors/data/errors.db"
@@ -155,7 +159,7 @@ SQL
 for name in __Secure-soroi soroi __Secure-soroi_session soroi_session; do jar="${jar:-}$name=$token; "; done
 check "account home signed in" 200 "$(code http://127.0.0.1:4175/ "$jar")"
 check "account people page" 200 "$(code http://127.0.0.1:4175/people "$jar")"
-for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 analytics:4114 errors:4160 git:4105; do
+for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed out shows its landing page" 200 "$(curl -s -o "$work/$name.landing.html" -w '%{http_code}' "http://127.0.0.1:${app##*:}/")"
   check "$name landing is canonical" yes "$(grep -q "rel=\"canonical\" href=\"https://$name.soroi.dev/\"" "$work/$name.landing.html" && echo yes || echo no)"
@@ -165,7 +169,7 @@ check "notes signed in" 200 "$(curl -sL -o "$work/notes.html" -w '%{http_code}' 
 check "issues signed in" 200 "$(curl -sL -o "$work/issues.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4117/)"
 check "notes shows the workspace" yes "$(grep -q Acme "$work/notes.html" && echo yes || echo no)"
 check "issues shows the workspace" yes "$(grep -q Acme "$work/issues.html" && echo yes || echo no)"
-for app in translate:4155 design:4195 secrets:4186 posts:4130 analytics:4114 errors:4160 git:4105; do
+for app in translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed in" 200 "$(curl -sL -o "$work/$name.html" -w '%{http_code}' -H "cookie: $jar" "http://127.0.0.1:${app##*:}/")"
   check "$name shows the workspace" yes "$(grep -q Acme "$work/$name.html" && echo yes || echo no)"
@@ -180,6 +184,8 @@ allowed "notes switching the workspace" soroi_notes "update auth.sessions set wo
 allowed "issues signing out" soroi_issues "delete from auth.sessions where id = '$hash'"
 # Deploy is not built here. Its role only reads people and renews sessions (docs/plans/deploy-central-login.md).
 allowed "deploy reading people and roles" soroi_deploy "select u.email, m.role from auth.users u join auth.members m on m.user_id = u.id"
+allowed "calendar reading dated Notes pages" soroi_calendar "select id, workspace_id, title, plan from notes.page"
+allowed "calendar changing a page's date" soroi_calendar "update notes.page set plan = plan, updated_at = now(), updated_by = updated_by"
 allowed "deploy renewing a session" soroi_deploy "update auth.sessions set expires_at = expires_at, last_seen_at = now() where id = '$hash'"
 
 denied() { # name role sql
@@ -208,6 +214,10 @@ denied "deploy reading password hashes" soroi_deploy "select password_hash from 
 denied "deploy making a workspace" soroi_deploy "insert into auth.workspaces (name) values ('x')"
 denied "deploy reading api tokens" soroi_deploy "select * from auth.api_tokens"
 denied "analytics reading notes" soroi_analytics "select * from notes.page"
+denied "calendar reading a page's text" soroi_calendar "select text from notes.page"
+denied "calendar renaming a page" soroi_calendar "update notes.page set title = 'x'"
+denied "calendar reading secrets" soroi_calendar "select * from secrets.secret"
+denied "notes reading calendars" soroi_notes "select * from calendar.event"
 denied "notes opening another database" soroi_notes "create database x"
 if grep -iE "permission denied|error:" "$work"/*.run.log | grep -v "^$" | head -5; then failed=1; fi
 if [ "$failed" != 0 ]; then

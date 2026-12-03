@@ -1,5 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import { sql } from "drizzle-orm";
+import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
 import { addDays, todayIn, utcOfKey, weekday } from "~/features/views/days";
 import { db, pool } from "~/platform/db";
 import {
@@ -62,11 +63,12 @@ const wholeDays = (dayOffset: number, days = 1) => ({
   endsAt: utcOfKey(addDays(monday, dayOffset + days)),
   allDay: true,
 });
-// A birthday on a day of this week, born in the given year.
-const birthday = (dayOffset: number, born: number) => {
-  const day = `${born}${addDays(monday, dayOffset).slice(4)}`;
+// A birthday on a day of this week. Without a year of birth it is stored in the base year.
+const birthday = (dayOffset: number, born: number | null) => {
+  const day = `${born ?? BIRTHDAY_BASE_YEAR}${addDays(monday, dayOffset).slice(4)}`;
   return {
     kind: "birthday" as const,
+    birthYearKnown: born !== null,
     startsAt: utcOfKey(day),
     endsAt: utcOfKey(addDays(day, 1)),
     allDay: true,
@@ -155,7 +157,7 @@ const events = [
     location: "Kadriorg clinic",
   },
   { calendarId: ids.home, title: "Mum", ...birthday(3, 1962) },
-  { calendarId: ids.home, title: "Liis Mets", ...birthday(12, 1994) },
+  { calendarId: ids.home, title: "Liis Mets", ...birthday(12, null) },
   { calendarId: ids.home, title: "Market", ...timed(5, "10:00", "12:00") },
   {
     calendarId: ids.home,

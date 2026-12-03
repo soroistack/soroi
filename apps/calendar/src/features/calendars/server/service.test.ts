@@ -12,6 +12,7 @@ import {
   updateCalendar,
   visibleCalendars,
 } from "~/features/calendars/server/service";
+import { ageOn } from "~/features/events/kind";
 import {
   createEvent,
   listOccurrences,
@@ -132,6 +133,7 @@ describe("events", () => {
     await createEvent(db, owner, {
       calendarId: id,
       kind: "event",
+      birthYearKnown: false,
       title: "Planning",
       startsAt: new Date("2026-12-02T08:00:00Z"),
       endsAt: new Date("2026-12-02T09:00:00Z"),
@@ -157,6 +159,7 @@ describe("events", () => {
     const created = await createEvent(db, owner, {
       calendarId: id,
       kind: "event",
+      birthYearKnown: false,
       title: "Fixed",
       startsAt: new Date("2026-12-03T00:00:00Z"),
       endsAt: new Date("2026-12-04T00:00:00Z"),
@@ -176,6 +179,7 @@ describe("events", () => {
     const base = {
       calendarId: own!.id,
       kind: "event" as const,
+      birthYearKnown: false,
       title: "Bad",
       allDay: false,
       repeat: "none" as const,
@@ -251,6 +255,7 @@ describe("birthdays and repeating events", () => {
   const birthday = (calendarId: string, day: string) => ({
     calendarId,
     kind: "birthday" as const,
+    birthYearKnown: true,
     title: "Mum",
     startsAt: new Date(`${day}T00:00:00Z`),
     endsAt: new Date(new Date(`${day}T00:00:00Z`).getTime() + 86_400_000),
@@ -282,6 +287,35 @@ describe("birthdays and repeating events", () => {
     ).rejects.toThrow("every year");
   });
 
+  it("shows no age for a birthday without a year, and keeps it in the base year", async () => {
+    const { id } = await createCalendar(db, owner, {
+      name: "Friends",
+      color: "amber",
+    });
+    const created = await createEvent(db, owner, {
+      ...birthday(id, "2000-12-11"),
+      title: "Kai",
+      birthYearKnown: false,
+    });
+    const [row] = (
+      await listSeries(
+        db,
+        owner,
+        "Europe/Tallinn",
+        new Date("2026-12-03T10:00:00Z"),
+      )
+    ).filter((item) => item.id === created.id);
+    expect(row).toMatchObject({ birthYearKnown: false });
+    expect(row!.next?.toISOString()).toBe("2026-12-11T00:00:00.000Z");
+    expect(ageOn(row!.seriesStart, row!.next!, row!.birthYearKnown)).toBeNull();
+    await expect(
+      createEvent(db, owner, {
+        ...birthday(id, "1990-12-11"),
+        birthYearKnown: false,
+      }),
+    ).rejects.toThrow("without a year");
+  });
+
   it("lists ended series last, without a next time", async () => {
     const { id } = await createCalendar(db, owner, {
       name: "Old",
@@ -290,6 +324,7 @@ describe("birthdays and repeating events", () => {
     await createEvent(db, owner, {
       calendarId: id,
       kind: "event",
+      birthYearKnown: false,
       title: "Old course",
       startsAt: new Date("2025-01-06T08:00:00Z"),
       endsAt: new Date("2025-01-06T09:00:00Z"),

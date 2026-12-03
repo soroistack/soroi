@@ -19,6 +19,8 @@ export const event = calendarSchema.table(
       .references(() => calendar.id, { onDelete: "cascade" }),
     // For a birthday the title is the person's name.
     kind: text().$type<EventKind>().notNull().default("event"),
+    // Birthdays only. Without a known year the birthday starts in BIRTHDAY_BASE_YEAR and shows no age.
+    birthYearKnown: boolean().notNull().default(false),
     title: text().notNull(),
     // A whole-day event starts at 00:00 UTC of its first day and ends at 00:00 UTC after its last day.
     startsAt: timestamp({ withTimezone: true }).notNull(),

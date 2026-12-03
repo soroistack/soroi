@@ -35,6 +35,7 @@ type Dialog =
         calendarId: string;
         name: string;
         date: DayKey;
+        yearKnown: boolean;
         readOnly: boolean;
       };
     }
@@ -72,7 +73,9 @@ export function CalendarPage() {
     .filter((row) => shown.has(row.calendarId))
     .map((row) => {
       const age =
-        row.kind === "birthday" ? ageOn(row.seriesStart, row.start) : null;
+        row.kind === "birthday"
+          ? ageOn(row.seriesStart, row.start, row.birthYearKnown)
+          : null;
       return age ? { ...row, title: `${row.title} (${age})` } : row;
     });
   const tasks = list.notesActive ? data.tasks : [];
@@ -104,6 +107,7 @@ export function CalendarPage() {
           calendarId: row.calendarId,
           name: row.title,
           date: keyOfUtc(row.seriesStart),
+          yearKnown: row.birthYearKnown,
           readOnly: home?.role === "view",
         },
       });
@@ -192,6 +196,7 @@ export function CalendarPage() {
           calendarId={dialog.birthday.calendarId}
           initialName={dialog.birthday.name}
           initialDate={dialog.birthday.date}
+          initialYearKnown={dialog.birthday.yearKnown}
           readOnly={dialog.birthday.readOnly}
           onClose={() => setDialog(null)}
         />

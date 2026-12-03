@@ -46,6 +46,7 @@ export function RepeatingPage() {
           calendarId: string;
           name: string;
           date: DayKey;
+          yearKnown: boolean;
           readOnly: boolean;
         };
       }
@@ -75,6 +76,7 @@ export function RepeatingPage() {
             calendarId: row.calendarId,
             name: row.title,
             date: keyOfUtc(row.seriesStart),
+            yearKnown: row.birthYearKnown,
             readOnly: byId.get(row.calendarId)?.role === "view",
           }
         : {
@@ -82,6 +84,7 @@ export function RepeatingPage() {
             calendarId: ownCalendar.id,
             name: "",
             date: today,
+            yearKnown: false,
             readOnly: false,
           },
     });
@@ -98,7 +101,8 @@ export function RepeatingPage() {
             row.kind === "birthday"
               ? birthdayLabel(
                   row.seriesStart,
-                  row.next && ageOn(row.seriesStart, row.next),
+                  row.next &&
+                    ageOn(row.seriesStart, row.next, row.birthYearKnown),
                 )
               : ruleLabel(row, timeZone)
           }
@@ -191,6 +195,7 @@ export function RepeatingPage() {
           calendarId={dialog.birthday.calendarId}
           initialName={dialog.birthday.name}
           initialDate={dialog.birthday.date}
+          initialYearKnown={dialog.birthday.yearKnown}
           readOnly={dialog.birthday.readOnly}
           onClose={() => setDialog(null)}
         />

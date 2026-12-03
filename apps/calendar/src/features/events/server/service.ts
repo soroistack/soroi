@@ -10,6 +10,7 @@ import {
   viewerSettings,
   visibleCalendars,
 } from "~/features/calendars/server/service";
+import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
 import { occurrenceStarts } from "~/features/events/repeat";
 import { event } from "~/features/events/server/schema";
 import { holidaysBetween } from "~/features/holidays/server/holidays";
@@ -25,6 +26,7 @@ import {
 export type EventFields = {
   calendarId: string;
   kind: EventKind;
+  birthYearKnown: boolean;
   title: string;
   startsAt: Date;
   endsAt: Date;
@@ -81,6 +83,12 @@ export function checkFields(fields: EventFields) {
       )
     )
       return "A birthday is one whole day that comes back every year.";
+    if (
+      fields.kind === "birthday" &&
+      !fields.birthYearKnown &&
+      fields.startsAt.getUTCFullYear() !== BIRTHDAY_BASE_YEAR
+    )
+      return `A birthday without a year is stored in ${BIRTHDAY_BASE_YEAR}.`;
     if (fields.location.length > 200) return "The place is too long.";
     if (fields.notes.length > 5000) return "The notes are too long.";
     return null;
@@ -92,6 +100,7 @@ export function checkFields(fields: EventFields) {
     // A birthday has only a name and a day.
     location: fields.kind === "birthday" ? "" : fields.location.trim(),
     notes: fields.kind === "birthday" ? "" : fields.notes,
+    birthYearKnown: fields.kind === "birthday" && fields.birthYearKnown,
   };
 }
 
@@ -201,6 +210,7 @@ export async function listOccurrences(
         id: row.id,
         calendarId: row.calendarId,
         kind: row.kind,
+        birthYearKnown: row.birthYearKnown,
         title: row.title,
         allDay: row.allDay,
         repeat: row.repeat,
@@ -269,6 +279,7 @@ export async function listSeries(
         id: row.id,
         calendarId: row.calendarId,
         kind: row.kind,
+        birthYearKnown: row.birthYearKnown,
         title: row.title,
         allDay: row.allDay,
         repeat: row.repeat,
