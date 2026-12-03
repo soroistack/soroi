@@ -59,6 +59,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7b8c848d-3e5c-452b-93f4-961048fa45af"
+      }
+    },
+    "owner": "kaareloun"
   }
 }
