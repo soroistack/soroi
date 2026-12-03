@@ -40,7 +40,7 @@
     }
   },
   "bin": {
-    "soroi-auth": "./dist/cli.js"
+    "soroi-auth": "dist/cli.js"
   },
   "files": [
     "dist",
