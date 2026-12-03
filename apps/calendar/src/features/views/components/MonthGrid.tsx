@@ -1,8 +1,10 @@
 import type { CSSProperties } from "react";
+import type { Holiday } from "~/features/holidays/holiday";
 import type { NotesTask } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
 import { cn } from "@soroi/ui";
+import { HolidayChip } from "~/features/holidays/components/HolidayChip";
 import { EventChip } from "~/features/views/components/EventChip";
 import { TaskChip } from "~/features/views/components/TaskChip";
 import { keyIn } from "~/features/views/days";
@@ -18,8 +20,10 @@ export function MonthGrid({
   timeZone,
   events,
   tasks,
+  holidays,
   hueOf,
   onOpen,
+  onOpenTask,
   onNew,
   onShowDay,
 }: {
@@ -30,8 +34,10 @@ export function MonthGrid({
   timeZone: string;
   events: ShownEvent[];
   tasks: NotesTask[];
+  holidays: Holiday[];
   hueOf: (calendarId: string) => CSSProperties;
   onOpen: (event: ShownEvent) => void;
+  onOpenTask: (task: NotesTask) => void;
   onNew: (day: DayKey, minutes: number | null) => void;
   onShowDay: (day: DayKey) => void;
 }) {
@@ -50,6 +56,9 @@ export function MonthGrid({
       >
         {days.map((day) => {
           const items = [
+            ...holidays
+              .filter((holiday) => holiday.date === day)
+              .map((holiday) => ({ kind: "holiday" as const, holiday })),
             ...events
               .filter((event) =>
                 event.allDay
@@ -95,10 +104,16 @@ export function MonthGrid({
               {items
                 .slice(0, hidden > 0 ? SHOWN - 1 : SHOWN)
                 .map((item) =>
-                  item.kind === "event" ? (
+                  item.kind === "holiday" ? (
+                    <HolidayChip
+                      key={`holiday-${item.holiday.name}`}
+                      holiday={item.holiday}
+                    />
+                  ) : item.kind === "event" ? (
                     <EventChip
                       key={`${item.event.id}-${item.event.start.getTime()}`}
                       title={item.event.title}
+                      birthday={item.event.kind === "birthday"}
                       time={
                         item.event.allDay
                           ? undefined
@@ -111,6 +126,7 @@ export function MonthGrid({
                     <TaskChip
                       key={item.task.pageId}
                       task={item.task}
+                      onOpen={onOpenTask}
                       showTime
                     />
                   ),

@@ -1,6 +1,10 @@
+import type { NotesPlan } from "@soroi/suite/notes-plan";
+import type { Actor } from "~/features/calendars/server/service";
 import type { NotesTask, NotesWhen } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
 import type { DbOrTx } from "~/platform/db";
+import { tidyPlan } from "@soroi/suite/notes-plan";
+import { TRPCError } from "@trpc/server";
 import { sql } from "drizzle-orm";
 
 type Row = {
@@ -14,8 +18,8 @@ type Row = {
 const NOT_READY = new Set(["42P01", "42703", "3F000"]);
 
 /**
- * The dated pages of Soroi Notes that touch [start, end). Notes owns the table; Calendar only reads
- * it, with the grant in ops/launch/roles.sql. Every member of a workspace sees all its pages.
+ * The dated pages of Soroi Notes that touch [start, end). Notes owns the table. Calendar reads it and
+ * changes only the plan, with the grants in ops/launch/roles.sql. Every member sees and edits every page.
  */
 export async function notesTasks(
   db: DbOrTx,
@@ -52,6 +56,48 @@ export async function notesTasks(
         "Calendar cannot read notes.page. Run ops/launch/roles.sql.",
       );
       return [];
+    }
+    throw error;
+  }
+}
+
+/**
+ * Changes the date and task state of a Notes page, by the same rules as Notes. The reminder of the
+ * desktop app stays, because Calendar does not show it.
+ */
+export async function setNotesPlan(
+  db: DbOrTx,
+  actor: Actor,
+  pageId: string,
+  change: { when: Omit<NotesWhen, "remind"> | null; done: boolean | null },
+) {
+  try {
+    const result = await db.execute<{ plan: NotesPlan | null }>(sql`
+      select plan from notes.page
+      where id = ${pageId} and workspace_id = ${actor.workspaceId}`);
+    const current = result.rows[0];
+    if (!current) {
+      throw new TRPCError({ code: "NOT_FOUND", message: "Page not found." });
+    }
+    const remind = current.plan?.when?.remind ?? null;
+    const plan = tidyPlan({
+      when: change.when ? { ...change.when, remind } : null,
+      done: change.done,
+    });
+    await db.execute(sql`
+      update notes.page
+      set plan = ${plan ? JSON.stringify(plan) : null}::jsonb,
+        updated_at = now(),
+        updated_by = ${actor.userId}
+      where id = ${pageId} and workspace_id = ${actor.workspaceId}`);
+    return { plan };
+  } catch (error) {
+    if ((error as { code?: string }).code === "42501") {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message:
+          "Calendar may not change Notes pages yet. Run ops/launch/roles.sql.",
+      });
     }
     throw error;
   }

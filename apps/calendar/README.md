@@ -18,8 +18,10 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 
 ## What it does
 
-- Day, week and month views. Keys: `t` today, `n` new event, `d`/`w`/`m` views, arrows or `j`/`k` to move.
+- Day, week and month views. Keys: `t` today, `n` new event, `d`/`w`/`m` views, `r` repeating events, arrows or `j`/`k` to move.
 - My calendars: name, colour, and who sees it (the whole workspace, or one person at a time; "see events" or "change events").
 - Other calendars: the ones shared with you that you added. The checkbox shows or hides a calendar.
-- Notes: pages with a date in Soroi Notes. Tasks show a checkbox; a click opens the page in Notes.
-- MCP tools for the user's own agent: list, create, change and delete events, list and create calendars, share a calendar.
+- Notes: pages with a date in Soroi Notes. A click changes the date, marks the task done or removes the date. The page in Notes changes too.
+- Holidays: the public holidays of one country, from the free Nager.Date service.
+- Repeating events and birthdays (`r`): every series in one list with its next time. A birthday needs only a name and a date.
+- MCP tools for the user's own agent: list, create, change and delete events and birthdays, list and create calendars, share a calendar.

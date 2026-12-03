@@ -65,6 +65,9 @@ export const viewer = calendarSchema.table(
     userId: uuid().notNull(),
     workspaceId: uuid().notNull(),
     notesActive: boolean().notNull().default(true),
+    // ISO 3166 code of the country whose public holidays show, or null for none.
+    holidayCountry: text(),
+    holidaysActive: boolean().notNull().default(true),
   },
   (table) => [primaryKey({ columns: [table.userId, table.workspaceId] })],
 );

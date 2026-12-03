@@ -1,9 +1,11 @@
 import { z } from "zod/v4";
+import { EVENT_KINDS } from "~/features/events/kind";
 import { REPEATS } from "~/features/events/repeat";
 import {
   agenda,
   createEvent,
   deleteEvent,
+  listSeries,
   updateEvent,
 } from "~/features/events/server/service";
 import { isDayKey, isValidTimeZone } from "~/features/views/days";
@@ -14,6 +16,7 @@ const dayKey = z.string().refine(isDayKey, "Not a date.");
 // The service checks the rules. This only checks the shapes.
 const fields = z.object({
   calendarId: z.uuid(),
+  kind: z.enum(EVENT_KINDS).default("event"),
   title: z.string().max(200),
   startsAt: z.date(),
   endsAt: z.date(),
@@ -34,6 +37,14 @@ export const eventsRouter = createTRPCRouter({
       }),
     )
     .query(({ ctx, input }) => agenda(ctx.db, ctx.actor, input)),
+
+  series: memberProcedure
+    .input(
+      z.object({
+        timeZone: z.string().refine(isValidTimeZone, "Unknown time zone."),
+      }),
+    )
+    .query(({ ctx, input }) => listSeries(ctx.db, ctx.actor, input.timeZone)),
 
   create: memberProcedure
     .input(fields)

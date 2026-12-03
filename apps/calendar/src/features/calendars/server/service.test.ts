@@ -15,9 +15,11 @@ import {
 import {
   createEvent,
   listOccurrences,
+  listSeries,
   updateEvent,
 } from "~/features/events/server/service";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { setNotesPlan } from "~/features/tasks/server/notes-tasks";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -52,6 +54,9 @@ beforeAll(async () => {
   await db.execute(sql`create schema if not exists notes`);
   await db.execute(
     sql`create table if not exists notes.page (id uuid primary key, workspace_id uuid not null, title text not null default '', plan jsonb)`,
+  );
+  await db.execute(
+    sql`alter table notes.page add column if not exists updated_at timestamptz not null default now(), add column if not exists updated_by uuid`,
   );
 });
 
@@ -126,6 +131,7 @@ describe("events", () => {
     await updateCalendar(db, owner, id, { workspaceAccess: "view" });
     await createEvent(db, owner, {
       calendarId: id,
+      kind: "event",
       title: "Planning",
       startsAt: new Date("2026-12-02T08:00:00Z"),
       endsAt: new Date("2026-12-02T09:00:00Z"),
@@ -150,6 +156,7 @@ describe("events", () => {
     await setShare(db, owner, id, friend.userId, "view");
     const created = await createEvent(db, owner, {
       calendarId: id,
+      kind: "event",
       title: "Fixed",
       startsAt: new Date("2026-12-03T00:00:00Z"),
       endsAt: new Date("2026-12-04T00:00:00Z"),
@@ -168,6 +175,7 @@ describe("events", () => {
     const [own] = await visibleCalendars(db, owner);
     const base = {
       calendarId: own!.id,
+      kind: "event" as const,
       title: "Bad",
       allDay: false,
       repeat: "none" as const,
@@ -238,6 +246,122 @@ async function call(name: string, args: Record<string, unknown>) {
     text: body.result.content[0]?.text ?? "",
   };
 }
+
+describe("birthdays and repeating events", () => {
+  const birthday = (calendarId: string, day: string) => ({
+    calendarId,
+    kind: "birthday" as const,
+    title: "Mum",
+    startsAt: new Date(`${day}T00:00:00Z`),
+    endsAt: new Date(new Date(`${day}T00:00:00Z`).getTime() + 86_400_000),
+    allDay: true,
+    repeat: "yearly" as const,
+    repeatUntil: null,
+    location: "Somewhere",
+    notes: "Ignored",
+  });
+
+  it("keeps a birthday to a name and a day, every year", async () => {
+    const { id } = await createCalendar(db, owner, {
+      name: "Family",
+      color: "rose",
+    });
+    const created = await createEvent(db, owner, birthday(id, "1962-12-10"));
+    const [row] = (
+      await listSeries(
+        db,
+        owner,
+        "Europe/Tallinn",
+        new Date("2026-12-03T10:00:00Z"),
+      )
+    ).filter((item) => item.id === created.id);
+    expect(row).toMatchObject({ kind: "birthday", location: "", notes: "" });
+    expect(row!.next?.toISOString()).toBe("2026-12-10T00:00:00.000Z");
+    await expect(
+      createEvent(db, owner, { ...birthday(id, "1962-12-10"), repeat: "none" }),
+    ).rejects.toThrow("every year");
+  });
+
+  it("lists ended series last, without a next time", async () => {
+    const { id } = await createCalendar(db, owner, {
+      name: "Old",
+      color: "teal",
+    });
+    await createEvent(db, owner, {
+      calendarId: id,
+      kind: "event",
+      title: "Old course",
+      startsAt: new Date("2025-01-06T08:00:00Z"),
+      endsAt: new Date("2025-01-06T09:00:00Z"),
+      allDay: false,
+      repeat: "weekly",
+      repeatUntil: "2025-03-01",
+      location: "",
+      notes: "",
+    });
+    const series = await listSeries(
+      db,
+      owner,
+      "Europe/Tallinn",
+      new Date("2026-12-03T10:00:00Z"),
+    );
+    expect(series.at(-1)).toMatchObject({ title: "Old course", next: null });
+  });
+});
+
+describe("Notes tasks", () => {
+  it("changes a page's date and task state by the Notes rules and keeps the reminder", async () => {
+    const pageId = randomUUID();
+    await db.execute(
+      sql`insert into notes.page (id, workspace_id, title, plan) values (${pageId}, ${workspaceId}, 'Call the bank',
+        ${JSON.stringify({ when: { date: "2026-12-04", time: "09:00", endDate: null, endTime: null, remind: 15 }, done: false })}::jsonb)`,
+    );
+    // An end time before the start goes, as in Notes.
+    await setNotesPlan(db, friend, pageId, {
+      when: {
+        date: "2026-12-05",
+        time: "10:00",
+        endDate: "2026-12-05",
+        endTime: "09:00",
+      },
+      done: true,
+    });
+    const [after] = (
+      await db.execute<{ plan: unknown; updated_by: string }>(
+        sql`select plan, updated_by from notes.page where id = ${pageId}`,
+      )
+    ).rows;
+    expect(after!.plan).toEqual({
+      when: {
+        date: "2026-12-05",
+        time: "10:00",
+        endDate: null,
+        endTime: null,
+        remind: 15,
+      },
+      done: true,
+    });
+    expect(after!.updated_by).toBe(friend.userId);
+    await setNotesPlan(db, owner, pageId, { when: null, done: null });
+    const [cleared] = (
+      await db.execute<{ plan: unknown }>(
+        sql`select plan from notes.page where id = ${pageId}`,
+      )
+    ).rows;
+    expect(cleared!.plan).toBeNull();
+  });
+
+  it("does not change pages of another workspace", async () => {
+    const pageId = randomUUID();
+    await db.execute(
+      sql`insert into notes.page (id, workspace_id, title) values (${pageId}, ${otherWorkspace}, 'Not yours')`,
+    );
+    await expect(
+      setNotesPlan(db, owner, pageId, { when: null, done: false }),
+    ).rejects.toThrow("Page not found");
+    await db.execute(sql`delete from notes.page where id = ${pageId}`);
+  });
+});
 
 describe("MCP", () => {
   it("refuses requests without Account's relay token", async () => {

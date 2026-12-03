@@ -37,7 +37,6 @@ select option {
   .cal-event {
     background-color: oklch(var(--event-bg-l) var(--event-bg-c) var(--hue));
     color: oklch(var(--event-fg-l) 0.06 var(--hue));
-    border-left: 3px solid oklch(var(--event-edge-l) 0.15 var(--hue));
   }
 
   .cal-dot {

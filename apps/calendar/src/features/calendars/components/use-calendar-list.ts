@@ -66,8 +66,39 @@ export function useCalendarList() {
     }),
   );
 
+  const setHolidays = useMutation(
+    trpc.calendars.setHolidays.mutationOptions({
+      onMutate: (input) => {
+        queryClient.setQueryData(
+          listKey,
+          (old) =>
+            old && {
+              ...old,
+              holidays: {
+                ...old.holidays,
+                country:
+                  input.country === undefined
+                    ? old.holidays.country
+                    : input.country,
+                active: input.active ?? old.holidays.active,
+              },
+            },
+        );
+      },
+      onError: (error) => {
+        toast.error(error.message);
+        refresh();
+      },
+      // A new country needs its days in the agenda.
+      onSuccess: (_, input) => {
+        if (input.country !== undefined) refresh();
+      },
+    }),
+  );
+
   return {
     calendars: data.calendars,
+    holidays: data.holidays,
     notesActive: data.notesActive,
     listed: data.calendars.filter((row) => row.listed),
     toggle: (calendarId: string, active: boolean) =>
@@ -76,6 +107,9 @@ export function useCalendarList() {
     remove: (calendarId: string) =>
       setListed.mutate({ calendarId, listed: false }),
     setNotesActive: (active: boolean) => setNotesActive.mutate({ active }),
+    setHolidaysActive: (active: boolean) => setHolidays.mutate({ active }),
+    setHolidayCountry: (country: string | null) =>
+      setHolidays.mutate({ country, active: true }),
     refresh,
   };
 }

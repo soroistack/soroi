@@ -1,3 +1,4 @@
+import type { EventKind } from "~/features/events/kind";
 import type { NotesTask } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
 import { TZDate } from "@date-fns/tz";
@@ -7,7 +8,10 @@ import { keyIn, keyOfUtc } from "~/features/views/days";
 export type ShownEvent = {
   id: string;
   calendarId: string;
+  kind: EventKind;
   title: string;
+  // The first start of the series. A birthday's year is the birth year.
+  seriesStart: Date;
   start: Date;
   end: Date;
   allDay: boolean;

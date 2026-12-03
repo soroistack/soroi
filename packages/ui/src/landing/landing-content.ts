@@ -44,9 +44,9 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       ["Calendars", "Keep work, home and team apart, each in its own colour."],
       ["Sharing", "Per calendar: who sees the events and who may change them."],
       ["Others' calendars", "Add a teammate's calendar to your list. Hide it with one click."],
-      ["Notes", "Pages with a date in Soroi Notes show on their day, tasks with a tick."],
-      ["Views", "Day, week and month. T goes to today, the arrow keys page."],
-      ["Repeats", "Every day, week, month or year, with an optional last day."],
+      ["Notes", "Pages with a date in Soroi Notes show on their day. Move them or tick them off here."],
+      ["Holidays", "The public holidays of your country, kept up to date for you."],
+      ["Repeats and birthdays", "Every series in one list. A birthday needs a name and a date."],
     ],
     detail: {
       title: "The whole month at a glance",

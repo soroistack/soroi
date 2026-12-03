@@ -1,0 +1,1 @@
+ALTER TABLE "calendar"."event" ADD COLUMN "kind" text DEFAULT 'event' NOT NULL;

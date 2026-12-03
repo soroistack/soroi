@@ -148,6 +148,7 @@ function shown(row: Occurrence, calendars: VisibleCalendar[], zone: string) {
   return {
     id: row.id,
     title: row.title,
+    ...(row.kind === "birthday" ? { birthday: true } : {}),
     calendar: calendars.find((item) => item.id === row.calendarId)?.name ?? "",
     allDay: row.allDay,
     start: row.allDay ? keyOfUtc(row.start) : local(row.start),
@@ -237,6 +238,12 @@ export const tools: McpTool[] = [
       calendar: calendarRef.optional(),
       start: instantOrDay,
       end: instantOrDay.optional(),
+      birthday: z
+        .boolean()
+        .optional()
+        .describe(
+          "A birthday: title is the person's name, start is the birth date (any year when unknown), no end. It comes back every year.",
+        ),
       ...eventFields,
     }),
     run: async (ctx, input) => {
@@ -246,16 +253,22 @@ export const tools: McpTool[] = [
         : calendars.find((row) => row.role === "owner");
       if (!home)
         return fail(`No calendar "${input.calendar}". Call list_calendars.`);
-      const allDay = input.allDay ?? false;
-      const times = parseTimes(input.start, input.end, allDay);
+      const birthday = input.birthday ?? false;
+      const allDay = birthday || (input.allDay ?? false);
+      const times = parseTimes(
+        input.start,
+        birthday ? undefined : input.end,
+        allDay,
+      );
       if ("error" in times) return fail(times.error!);
       const created = await createEvent(ctx.db, ctx.actor, {
         calendarId: home.id,
+        kind: birthday ? "birthday" : "event",
         title: input.title,
         ...times,
         allDay,
-        repeat: input.repeat ?? "none",
-        repeatUntil: input.repeatUntil ?? null,
+        repeat: birthday ? "yearly" : (input.repeat ?? "none"),
+        repeatUntil: birthday ? null : (input.repeatUntil ?? null),
         location: input.location ?? "",
         notes: input.notes ?? "",
       });

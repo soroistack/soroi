@@ -1,4 +1,5 @@
 import { memberColors } from "@soroi/suite";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 import { ACCESS_LEVELS } from "~/features/calendars/access";
 import {
@@ -7,10 +8,12 @@ import {
   deleteCalendar,
   listCalendars,
   setListed,
+  setHolidays,
   setNotesActive,
   setShare,
   updateCalendar,
 } from "~/features/calendars/server/service";
+import { holidayCountries } from "~/features/holidays/server/holidays";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 const colorIds = memberColors.map((color) => color.id) as [
@@ -81,4 +84,34 @@ export const calendarsRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       setNotesActive(ctx.db, ctx.actor, input.active),
     ),
+
+  holidayCountries: memberProcedure.query(() => holidayCountries()),
+
+  setHolidays: memberProcedure
+    .input(
+      z.object({
+        country: z
+          .string()
+          .regex(/^[A-Z]{2}$/)
+          .nullable()
+          .optional(),
+        active: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (input.country) {
+        const known = await holidayCountries();
+        // Without the list (the API is down) any code is taken; an unknown one only shows no days.
+        if (
+          known.length > 0 &&
+          !known.some((row) => row.code === input.country)
+        ) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "No holidays known for this country.",
+          });
+        }
+      }
+      await setHolidays(ctx.db, ctx.actor, input);
+    }),
 });

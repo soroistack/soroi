@@ -1,4 +1,5 @@
 import type { Actor } from "~/features/calendars/server/service";
+import type { EventKind } from "~/features/events/kind";
 import type { Repeat } from "~/features/events/repeat";
 import type { DayKey } from "~/features/views/days";
 import type { DbOrTx } from "~/platform/db";
@@ -6,15 +7,24 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, gt, gte, inArray, isNull, lt, ne, or } from "drizzle-orm";
 import {
   requireCalendar,
+  viewerSettings,
   visibleCalendars,
 } from "~/features/calendars/server/service";
 import { occurrenceStarts } from "~/features/events/repeat";
 import { event } from "~/features/events/server/schema";
+import { holidaysBetween } from "~/features/holidays/server/holidays";
 import { notesTasks } from "~/features/tasks/server/notes-tasks";
-import { addDays, dayStart, isDayKey, utcOfKey } from "~/features/views/days";
+import {
+  addDays,
+  dayStart,
+  isDayKey,
+  keyIn,
+  utcOfKey,
+} from "~/features/views/days";
 
 export type EventFields = {
   calendarId: string;
+  kind: EventKind;
   title: string;
   startsAt: Date;
   endsAt: Date;
@@ -61,6 +71,16 @@ export function checkFields(fields: EventFields) {
       return "Repeat until must be a date like 2026-12-31.";
     if (fields.repeat === "none" && fields.repeatUntil !== null)
       return "Repeat until needs a repeat.";
+    if (
+      fields.kind === "birthday" &&
+      !(
+        fields.allDay &&
+        fields.repeat === "yearly" &&
+        fields.repeatUntil === null &&
+        fields.endsAt.getTime() - fields.startsAt.getTime() === 86_400_000
+      )
+    )
+      return "A birthday is one whole day that comes back every year.";
     if (fields.location.length > 200) return "The place is too long.";
     if (fields.notes.length > 5000) return "The notes are too long.";
     return null;
@@ -69,7 +89,9 @@ export function checkFields(fields: EventFields) {
   return {
     ...fields,
     title: fields.title.trim(),
-    location: fields.location.trim(),
+    // A birthday has only a name and a day.
+    location: fields.kind === "birthday" ? "" : fields.location.trim(),
+    notes: fields.kind === "birthday" ? "" : fields.notes,
   };
 }
 
@@ -178,6 +200,7 @@ export async function listOccurrences(
       return occurrenceStarts(row, from, to, range.timeZone).map((start) => ({
         id: row.id,
         calendarId: row.calendarId,
+        kind: row.kind,
         title: row.title,
         allDay: row.allDay,
         repeat: row.repeat,
@@ -201,9 +224,65 @@ export async function agenda(
   actor: Actor,
   range: { start: DayKey; end: DayKey; timeZone: string },
 ) {
-  const [occurrences, tasks] = await Promise.all([
+  const settings = await viewerSettings(db, actor);
+  // Like inactive calendars, hidden holidays still come along, so the toggle needs no new request.
+  const [occurrences, tasks, holidays] = await Promise.all([
     listOccurrences(db, actor, range),
     notesTasks(db, actor.workspaceId, range.start, range.end),
+    settings.holidayCountry
+      ? holidaysBetween(db, settings.holidayCountry, range.start, range.end)
+      : [],
   ]);
-  return { occurrences, tasks };
+  return { occurrences, tasks, holidays };
+}
+
+const SERIES_HORIZON_DAYS = 400;
+
+export type Series = Omit<Occurrence, "start" | "end"> & {
+  // The next time the event happens, or null when the series has ended.
+  next: Date | null;
+};
+
+// Every repeating event of the person's list, with its next time. Ended series come last.
+export async function listSeries(
+  db: DbOrTx,
+  actor: Actor,
+  timeZone: string,
+  now = new Date(),
+): Promise<Series[]> {
+  const ids = (await visibleCalendars(db, actor))
+    .filter((row) => row.listed)
+    .map((row) => row.id);
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select()
+    .from(event)
+    .where(and(inArray(event.calendarId, ids), ne(event.repeat, "none")));
+  // Whole-day events count from the start of today, so today's birthday is still "next".
+  const today = utcOfKey(keyIn(now, timeZone));
+  return rows
+    .map((row) => {
+      const from = row.allDay ? today : now;
+      const to = new Date(from.getTime() + SERIES_HORIZON_DAYS * 86_400_000);
+      const [next] = occurrenceStarts(row, from, to, timeZone);
+      return {
+        id: row.id,
+        calendarId: row.calendarId,
+        kind: row.kind,
+        title: row.title,
+        allDay: row.allDay,
+        repeat: row.repeat,
+        repeatUntil: row.repeatUntil,
+        location: row.location,
+        notes: row.notes,
+        seriesStart: row.startsAt,
+        seriesEnd: row.endsAt,
+        next: next ?? null,
+      };
+    })
+    .sort(
+      (a, b) =>
+        (a.next?.getTime() ?? Infinity) - (b.next?.getTime() ?? Infinity) ||
+        a.title.localeCompare(b.title),
+    );
 }

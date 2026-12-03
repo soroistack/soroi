@@ -1,8 +1,8 @@
 import type { VisibleCalendarRow } from "~/features/calendars/components/calendar-types";
 import { useState } from "react";
 import { cn } from "@soroi/ui";
-import { useRouteContext } from "@tanstack/react-router";
-import { Plus, Settings2, X } from "lucide-react";
+import { Link, useRouteContext } from "@tanstack/react-router";
+import { Plus, Repeat, Settings2, X } from "lucide-react";
 import { hueStyle, NOTES_HUE } from "~/features/calendars/calendar-colors";
 import { AddCalendarDialog } from "~/features/calendars/components/AddCalendarDialog";
 import { CalendarRow } from "~/features/calendars/components/CalendarRow";
@@ -10,6 +10,8 @@ import { CalendarSettingsDialog } from "~/features/calendars/components/Calendar
 import { NewCalendarDialog } from "~/features/calendars/components/NewCalendarDialog";
 import { SectionHeading } from "~/features/calendars/components/SectionHeading";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
+import { HolidaysDialog } from "~/features/holidays/components/HolidaysDialog";
+import { HOLIDAY_HUE } from "~/features/holidays/holiday";
 
 const iconButton =
   "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-7 shrink-0 cursor-pointer place-items-center [&_svg]:size-4";
@@ -21,6 +23,7 @@ export function CalendarList() {
     | { kind: "new" }
     | { kind: "add" }
     | { kind: "settings"; calendar: VisibleCalendarRow }
+    | { kind: "holidays" }
     | null
   >(null);
   const own = list.calendars.filter((row) => row.role === "owner");
@@ -116,6 +119,27 @@ export function CalendarList() {
             active={list.notesActive}
             onToggle={list.setNotesActive}
           />
+          <CalendarRow
+            name="Holidays"
+            detail={list.holidays.countryName ?? "Choose a country"}
+            hue={HOLIDAY_HUE}
+            active={list.holidays.country !== null && list.holidays.active}
+            onToggle={(active) =>
+              list.holidays.country
+                ? list.setHolidaysActive(active)
+                : setDialog({ kind: "holidays" })
+            }
+            action={
+              <button
+                type="button"
+                aria-label="Choose the country of the holidays"
+                onClick={() => setDialog({ kind: "holidays" })}
+                className={iconButton}
+              >
+                <Settings2 />
+              </button>
+            }
+          />
         </ul>
         {available.length > 0 ? (
           <button
@@ -129,6 +153,14 @@ export function CalendarList() {
           </button>
         ) : null}
       </section>
+      <Link
+        to="/repeating"
+        className="text-fg-muted hover:bg-raised/70 hover:text-fg rounded-control flex items-center gap-2.5 px-2 py-1.5 text-sm"
+        activeProps={{ className: "bg-raised text-fg" }}
+      >
+        <Repeat className="size-4 shrink-0" />
+        Repeating events and birthdays
+      </Link>
       {dialog?.kind === "new" ? (
         <NewCalendarDialog onClose={() => setDialog(null)} />
       ) : null}
@@ -139,6 +171,13 @@ export function CalendarList() {
             list.add(id);
             if (available.length <= 1) setDialog(null);
           }}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog?.kind === "holidays" ? (
+        <HolidaysDialog
+          country={list.holidays.country}
+          onSave={list.setHolidayCountry}
           onClose={() => setDialog(null)}
         />
       ) : null}

@@ -10,6 +10,7 @@ import {
   subscription,
   viewer,
 } from "~/features/calendars/server/schema";
+import { countryName } from "~/features/holidays/server/holidays";
 import { authUser } from "~/features/members/server/auth-tables";
 import {
   displayName,
@@ -140,21 +141,45 @@ export async function ensureOwnCalendar(db: DbOrTx, actor: Actor) {
   });
 }
 
+// The person's own switches. Defaults apply until they change one.
+export async function viewerSettings(db: DbOrTx, actor: Actor) {
+  const [row] = await db
+    .select({
+      notesActive: viewer.notesActive,
+      holidayCountry: viewer.holidayCountry,
+      holidaysActive: viewer.holidaysActive,
+    })
+    .from(viewer)
+    .where(
+      and(
+        eq(viewer.userId, actor.userId),
+        eq(viewer.workspaceId, actor.workspaceId),
+      ),
+    );
+  return {
+    notesActive: row?.notesActive ?? true,
+    holidayCountry: row?.holidayCountry ?? null,
+    holidaysActive: row?.holidaysActive ?? true,
+  };
+}
+
 export async function listCalendars(db: DbOrTx, actor: Actor) {
   await ensureOwnCalendar(db, actor);
-  const [calendars, [settings]] = await Promise.all([
+  const [calendars, settings] = await Promise.all([
     visibleCalendars(db, actor),
-    db
-      .select({ notesActive: viewer.notesActive })
-      .from(viewer)
-      .where(
-        and(
-          eq(viewer.userId, actor.userId),
-          eq(viewer.workspaceId, actor.workspaceId),
-        ),
-      ),
+    viewerSettings(db, actor),
   ]);
-  return { calendars, notesActive: settings?.notesActive ?? true };
+  return {
+    calendars,
+    notesActive: settings.notesActive,
+    holidays: {
+      country: settings.holidayCountry,
+      countryName: settings.holidayCountry
+        ? countryName(settings.holidayCountry)
+        : null,
+      active: settings.holidaysActive,
+    },
+  };
 }
 
 const roleRank: Record<CalendarRole, number> = { view: 1, edit: 2, owner: 3 };
@@ -345,5 +370,23 @@ export async function setNotesActive(
     .onConflictDoUpdate({
       target: [viewer.userId, viewer.workspaceId],
       set: { notesActive },
+    });
+}
+
+export async function setHolidays(
+  db: DbOrTx,
+  actor: Actor,
+  change: { country?: string | null; active?: boolean },
+) {
+  const set = {
+    ...(change.country !== undefined ? { holidayCountry: change.country } : {}),
+    ...(change.active !== undefined ? { holidaysActive: change.active } : {}),
+  };
+  await db
+    .insert(viewer)
+    .values({ ...actor, ...set })
+    .onConflictDoUpdate({
+      target: [viewer.userId, viewer.workspaceId],
+      set,
     });
 }

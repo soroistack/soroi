@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
+import type { Holiday } from "~/features/holidays/holiday";
 import type { NotesTask } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
 import { useRef } from "react";
 import { cn } from "@soroi/ui";
+import { HolidayChip } from "~/features/holidays/components/HolidayChip";
 import { EventChip } from "~/features/views/components/EventChip";
 import { TaskChip } from "~/features/views/components/TaskChip";
 import { TimedBlock } from "~/features/views/components/TimedBlock";
@@ -28,8 +30,10 @@ export function TimeGrid({
   timeZone,
   events,
   tasks,
+  holidays,
   hueOf,
   onOpen,
+  onOpenTask,
   onNew,
   onShowDay,
 }: {
@@ -39,8 +43,10 @@ export function TimeGrid({
   timeZone: string;
   events: ShownEvent[];
   tasks: NotesTask[];
+  holidays: Holiday[];
   hueOf: (calendarId: string) => CSSProperties;
   onOpen: (event: ShownEvent) => void;
+  onOpenTask: (task: NotesTask) => void;
   onNew: (day: DayKey, minutes: number | null) => void;
   onShowDay: (day: DayKey) => void;
 }) {
@@ -86,18 +92,24 @@ export function TimeGrid({
             onClick={() => onNew(day, null)}
             className="border-line flex min-h-8 cursor-pointer flex-col gap-0.5 border-l p-1"
           >
+            {holidays
+              .filter((holiday) => holiday.date === day)
+              .map((holiday) => (
+                <HolidayChip key={holiday.name} holiday={holiday} />
+              ))}
             {events
               .filter((event) => event.allDay && coversDay(event, day))
               .map((event) => (
                 <EventChip
                   key={`${event.id}-${event.start.getTime()}`}
                   title={event.title}
+                  birthday={event.kind === "birthday"}
                   hue={hueOf(event.calendarId)}
                   onOpen={() => onOpen(event)}
                 />
               ))}
             {dayTasks(tasks, day).map((task) => (
-              <TaskChip key={task.pageId} task={task} />
+              <TaskChip key={task.pageId} task={task} onOpen={onOpenTask} />
             ))}
           </div>
         ))}
@@ -184,6 +196,7 @@ export function TimeGrid({
                     <TaskChip
                       key={row.item.task.pageId}
                       task={row.item.task}
+                      onOpen={onOpenTask}
                       showTime
                       className="absolute items-start"
                       style={{

@@ -2,7 +2,13 @@ import { TZDate } from "@date-fns/tz";
 import { sql } from "drizzle-orm";
 import { addDays, todayIn, utcOfKey, weekday } from "~/features/views/days";
 import { db, pool } from "~/platform/db";
-import { calendar, event, share, subscription } from "~/platform/schema";
+import {
+  calendar,
+  event,
+  share,
+  subscription,
+  viewer,
+} from "~/platform/schema";
 
 // Demo calendars for three people in Acme, with events in the current week (Europe/Tallinn).
 // The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
@@ -56,6 +62,18 @@ const wholeDays = (dayOffset: number, days = 1) => ({
   endsAt: utcOfKey(addDays(monday, dayOffset + days)),
   allDay: true,
 });
+// A birthday on a day of this week, born in the given year.
+const birthday = (dayOffset: number, born: number) => {
+  const day = `${born}${addDays(monday, dayOffset).slice(4)}`;
+  return {
+    kind: "birthday" as const,
+    startsAt: utcOfKey(day),
+    endsAt: utcOfKey(addDays(day, 1)),
+    allDay: true,
+    repeat: "yearly" as const,
+  };
+};
+
 const timed = (dayOffset: number, from: string, to: string) => ({
   startsAt: at(dayOffset, from),
   endsAt: at(dayOffset, to),
@@ -136,12 +154,8 @@ const events = [
     ...timed(2, "10:30", "11:30"),
     location: "Kadriorg clinic",
   },
-  {
-    calendarId: ids.home,
-    title: "Mum's birthday",
-    ...wholeDays(3),
-    repeat: "yearly" as const,
-  },
+  { calendarId: ids.home, title: "Mum", ...birthday(3, 1962) },
+  { calendarId: ids.home, title: "Liis Mets", ...birthday(12, 1994) },
   { calendarId: ids.home, title: "Market", ...timed(5, "10:00", "12:00") },
   {
     calendarId: ids.home,
@@ -179,6 +193,14 @@ await db.transaction(async (tx) => {
       ...calendars.map((row) => ({ userId: row.ownerId, calendarId: row.id })),
       { userId: mari, calendarId: ids.offsite },
     ]);
+  // Mari sees the public holidays of Estonia.
+  await tx
+    .insert(viewer)
+    .values({ userId: mari, workspaceId: workspace.id, holidayCountry: "EE" })
+    .onConflictDoUpdate({
+      target: [viewer.userId, viewer.workspaceId],
+      set: { holidayCountry: "EE", holidaysActive: true },
+    });
   await tx.insert(event).values(
     events.map((row) => ({
       repeat: "none" as const,

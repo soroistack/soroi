@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Calendar is lean on purpose: calendars, events with simple repeats, sharing, other people's calendars, Notes pages with a date, day/week/month views and MCP tools. Do not add invites, RSVPs, reminders, exceptions to a series or Google/iCal sync without a decision in KAA-33. Dayglass and the mobile apps will sync through this backend later.
+Calendar is lean on purpose: calendars, events with simple repeats, birthdays, sharing, other people's calendars, Notes pages with a date, public holidays, day/week/month views, the Repeating page and MCP tools. Do not add invites, RSVPs, reminders, exceptions to a series or Google/iCal sync without a decision in KAA-33. Dayglass and the mobile apps will sync through this backend later.
 
 ## Structure
 
@@ -25,5 +25,7 @@ Calendar is lean on purpose: calendars, events with simple repeats, sharing, oth
 - Everyone has at least one own calendar. `listCalendars` makes "Personal" on first use; the last own calendar cannot be deleted.
 - Timed events are `timestamptz`, shown in the viewer's zone (the `tz` cookie, UTC before the browser sets it). Whole-day events start at UTC midnight and their end is exclusive.
 - Repeats are expanded on read (`features/events/repeat.ts`), counted from the first start, on the wall-clock time of the viewer's zone. A change or delete applies to the whole series.
-- Notes tasks come from `notes.page.plan` with raw SQL, read-only. The plan JSON is the same as in desktop soroi-notes `plan.rs`. In production `soroi_calendar` needs the grant in `ops/launch/roles.sql`; without it Calendar works without tasks.
+- Notes tasks come from `notes.page.plan` with raw SQL. Calendar changes only `plan`, `updated_at` and `updated_by`, with the rules in `@soroi/suite/notes-plan` that Notes uses too. The plan JSON is the same as in desktop soroi-notes `plan.rs`. In production `soroi_calendar` needs the grants in `ops/launch/roles.sql`; without them Calendar works without tasks.
+- A birthday is an event with `kind = 'birthday'`: one whole day, every year, no end, no place or notes. Its title is the name; the year of its first start is the birth year, which gives the age.
+- Public holidays come from Nager.Date (no key). `calendar.holiday` caches them per country and year for 30 days; when the service is down the old rows stay. Each person picks one country (`viewer.holiday_country`).
 - Day keys are `YYYY-MM-DD` strings, and day math runs in UTC (`features/views/days.ts`). Labels use date-fns, not `Intl`, so server and client render the same text.

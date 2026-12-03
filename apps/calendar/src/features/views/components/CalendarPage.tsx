@@ -1,4 +1,5 @@
 import type { EventForm } from "~/features/events/event-form";
+import type { NotesTask } from "~/features/tasks/plan";
 import type { DayKey, View } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
 import { useEffect, useState } from "react";
@@ -13,17 +14,30 @@ import {
 import { hueStyle } from "~/features/calendars/calendar-colors";
 import { CalendarList } from "~/features/calendars/components/CalendarList";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
+import { BirthdayDialog } from "~/features/events/components/BirthdayDialog";
 import { EventDialog } from "~/features/events/components/EventDialog";
 import { formOfEvent, newEventForm } from "~/features/events/event-form";
+import { ageOn } from "~/features/events/kind";
+import { TaskDialog } from "~/features/tasks/components/TaskDialog";
 import { MonthGrid } from "~/features/views/components/MonthGrid";
 import { TimeGrid } from "~/features/views/components/TimeGrid";
 import { Toolbar } from "~/features/views/components/Toolbar";
-import { dayList, step, viewDays } from "~/features/views/days";
+import { dayList, keyOfUtc, step, viewDays } from "~/features/views/days";
 import { viewTitle } from "~/features/views/format";
 import { useTRPC } from "~/platform/trpc-client";
 
 type Dialog =
   | { eventId: string | null; form: EventForm }
+  | { task: NotesTask }
+  | {
+      birthday: {
+        eventId: string;
+        calendarId: string;
+        name: string;
+        date: DayKey;
+        readOnly: boolean;
+      };
+    }
   | { calendars: true }
   | null;
 
@@ -54,8 +68,15 @@ export function CalendarPage() {
   const shown = new Map(
     list.listed.filter((row) => row.active).map((row) => [row.id, row]),
   );
-  const events = data.occurrences.filter((row) => shown.has(row.calendarId));
+  const events = data.occurrences
+    .filter((row) => shown.has(row.calendarId))
+    .map((row) => {
+      const age =
+        row.kind === "birthday" ? ageOn(row.seriesStart, row.start) : null;
+      return age ? { ...row, title: `${row.title} (${age})` } : row;
+    });
   const tasks = list.notesActive ? data.tasks : [];
+  const holidays = list.holidays.active ? data.holidays : [];
   const hueOf = (calendarId: string) =>
     hueStyle(shown.get(calendarId)?.color ?? "sky");
   // New events go to the person's first own calendar that is shown.
@@ -74,7 +95,21 @@ export function CalendarPage() {
   }
   function openEvent(event: ShownEvent) {
     const row = data.occurrences.find((item) => item.id === event.id);
-    if (row) setDialog({ eventId: row.id, form: formOfEvent(row, timeZone) });
+    if (!row) return;
+    if (row.kind === "birthday") {
+      const home = list.calendars.find((item) => item.id === row.calendarId);
+      setDialog({
+        birthday: {
+          eventId: row.id,
+          calendarId: row.calendarId,
+          name: row.title,
+          date: keyOfUtc(row.seriesStart),
+          readOnly: home?.role === "view",
+        },
+      });
+    } else {
+      setDialog({ eventId: row.id, form: formOfEvent(row, timeZone) });
+    }
   }
 
   // The red line for the current time moves once a minute.
@@ -98,6 +133,7 @@ export function CalendarPage() {
       if (key === "t") go({ date: today });
       else if (key === "n") openNew(anchor, 9 * 60);
       else if (shortcutViews[key]) go({ view: shortcutViews[key] });
+      else if (key === "r") void navigate({ to: "/repeating" });
       else if (key === "arrowleft" || key === "j")
         go({ date: step(view, anchor, -1) });
       else if (key === "arrowright" || key === "k")
@@ -115,8 +151,10 @@ export function CalendarPage() {
     timeZone,
     events,
     tasks,
+    holidays,
     hueOf,
     onOpen: openEvent,
+    onOpenTask: (task: NotesTask) => setDialog({ task }),
     onNew: openNew,
     onShowDay: (day: DayKey) => go({ view: "day", date: day }),
   };
@@ -144,6 +182,24 @@ export function CalendarPage() {
           initial={dialog.form}
           calendars={list.calendars}
           timeZone={timeZone}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog && "birthday" in dialog ? (
+        <BirthdayDialog
+          key={dialog.birthday.eventId}
+          eventId={dialog.birthday.eventId}
+          calendarId={dialog.birthday.calendarId}
+          initialName={dialog.birthday.name}
+          initialDate={dialog.birthday.date}
+          readOnly={dialog.birthday.readOnly}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog && "task" in dialog ? (
+        <TaskDialog
+          key={dialog.task.pageId}
+          task={dialog.task}
           onClose={() => setDialog(null)}
         />
       ) : null}

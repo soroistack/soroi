@@ -39,6 +39,9 @@ export function EventDialog({
       void queryClient.invalidateQueries({
         queryKey: trpc.events.agenda.pathKey(),
       });
+      void queryClient.invalidateQueries({
+        queryKey: trpc.events.series.pathKey(),
+      });
       onClose();
     },
     onError: (error: { message: string }) => toast.error(error.message),

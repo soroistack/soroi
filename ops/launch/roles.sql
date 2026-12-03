@@ -73,10 +73,13 @@ from (table tenant union table reader) r \gexec
 -- Deleting a workspace deletes its secrets.
 grant references (id) on auth.workspaces to soroi_secrets;
 
--- Calendar shows Notes pages that have a date. It reads only these columns.
--- Notes makes the table, so run this again after Notes' first release.
+-- Calendar shows Notes pages that have a date, and changes their date and task state.
+-- It reads and writes only these columns. Notes makes the table, so run this again after Notes' release.
 select 'grant usage on schema notes to soroi_calendar' where to_regclass('notes.page') is not null \gexec
-select 'grant select (id, workspace_id, title, plan) on notes.page to soroi_calendar'
+select 'grant select (id, workspace_id, title, plan) on notes.page to soroi_calendar' as statement
+where exists (select from information_schema.columns where table_schema = 'notes' and table_name = 'page' and column_name = 'plan')
+union all
+select 'grant update (plan, updated_at, updated_by) on notes.page to soroi_calendar'
 where exists (select from information_schema.columns where table_schema = 'notes' and table_name = 'page' and column_name = 'plan') \gexec
 
 commit;

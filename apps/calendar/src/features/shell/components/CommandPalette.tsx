@@ -9,6 +9,7 @@ import {
   CalendarRange,
   CornerDownLeft,
   Grid3x3,
+  Repeat,
   Search,
   Sun,
 } from "lucide-react";
@@ -20,7 +21,8 @@ type Row =
       id: string;
       label: string;
       icon: LucideIcon;
-      search: { view?: View; date?: undefined };
+      // Views are search params of "/". Repeating events have their own page.
+      search: { view?: View; date?: undefined } | null;
     }
   | {
       kind: "app";
@@ -59,6 +61,13 @@ const actions: Extract<Row, { kind: "go" }>[] = [
     label: "Month view",
     icon: Grid3x3,
     search: { view: "month" },
+  },
+  {
+    kind: "go",
+    id: "repeating",
+    label: "Repeating events and birthdays",
+    icon: Repeat,
+    search: null,
   },
 ];
 
@@ -112,10 +121,13 @@ export function CommandPalette() {
 
   function choose(row: Row) {
     close();
-    if (row.kind === "go") {
+    if (row.kind === "go" && row.search === null) {
+      void navigate({ to: "/repeating" });
+    } else if (row.kind === "go") {
+      const search = row.search;
       void navigate({
         to: "/",
-        search: (current) => ({ ...current, ...row.search }),
+        search: (current) => ({ ...current, ...search }),
       });
     } else {
       window.location.assign(row.href);
@@ -209,6 +221,9 @@ export function CommandPalette() {
             </span>
             <span>
               <Kbd>D</Kbd> <Kbd>W</Kbd> <Kbd>M</Kbd> views
+            </span>
+            <span>
+              <Kbd>R</Kbd> repeating
             </span>
           </p>
         </Modal>

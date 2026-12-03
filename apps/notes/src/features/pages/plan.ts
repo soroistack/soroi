@@ -1,8 +1,7 @@
 import { z } from "zod/v4";
 
-// When a page happens, and whether it is a task. The same JSON as the desktop Notes app
-// (soroi-desktop apps/soroi-notes/src/plan.rs). Soroi Calendar reads it to show the page on its day.
-// Times are wall-clock times without a time zone.
+// Checks for the plan JSON from the app and the MCP. The type and the clean-up rules live in
+// @soroi/suite/notes-plan, so Calendar changes plans by the same rules.
 
 const day = z
   .string()
@@ -31,28 +30,7 @@ export const planSchema = z.object({
 export type PageWhen = z.infer<typeof whenSchema>;
 export type PagePlan = z.infer<typeof planSchema>;
 
-// The same clean-up as the desktop app: an end before the start, or an end time without a start time, goes.
-export function tidyWhen(when: PageWhen): PageWhen {
-  const time = when.time;
-  let endDate = when.endDate;
-  let endTime = time ? when.endTime : null;
-  if (endTime && !endDate) endDate = when.date;
-  if (endDate && endDate < when.date) {
-    endDate = null;
-    endTime = null;
-  }
-  if (endDate === when.date && time && endTime && endTime <= time)
-    endTime = null;
-  if (time && endDate && !endTime) endDate = null;
-  if (!time && endDate === when.date) endDate = null;
-  return { ...when, endDate, endTime };
-}
-
-// A page without a date and without a task state has no plan at all.
-export function tidyPlan(plan: PagePlan): PagePlan | null {
-  const when = plan.when ? tidyWhen(plan.when) : null;
-  return when === null && plan.done === null ? null : { when, done: plan.done };
-}
+export { tidyPlan, tidyWhen } from "@soroi/suite/notes-plan";
 
 const dayLabel = (date: string) =>
   new Intl.DateTimeFormat("en-GB", {

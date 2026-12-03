@@ -9,7 +9,9 @@ import {
 const event = (start: string, end: string, allDay = false) => ({
   id: start,
   calendarId: "c",
+  kind: "event" as const,
   title: "x",
+  seriesStart: new Date(start),
   start: new Date(start),
   end: new Date(end),
   allDay,
