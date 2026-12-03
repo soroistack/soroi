@@ -46,6 +46,14 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
   };
 });
 
+// The root beforeLoad runs on every navigation, also when only a search param changes.
+// The cache stops a server call for each typed letter in the board search.
+export const shellQuery = {
+  queryKey: ["shell"],
+  queryFn: () => getShell(),
+  staleTime: 30_000,
+};
+
 type Shell = Awaited<ReturnType<typeof getShell>>;
 
 export type SignedInShell = Shell & {
