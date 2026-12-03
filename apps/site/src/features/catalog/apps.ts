@@ -130,6 +130,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.7 0.16 355)",
   },
   {
+    id: "photos",
+    status: statusOf("photos"),
+    name: "Soroi Photos",
+    job: "Photos and videos",
+    summary:
+      "Every photo and video on one timeline, as the originals. Albums for your team, a map, and search by what is in the picture.",
+    logo: appLogos.photos,
+    accent: "oklch(0.78 0.14 115)",
+  },
+  {
     id: "time",
     status: "soon",
     name: "Soroi Time",

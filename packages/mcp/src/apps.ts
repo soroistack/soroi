@@ -5,6 +5,7 @@ export const MCP_APPS = [
   "git",
   "issues",
   "notes",
+  "photos",
   "design",
   "translate",
   "analytics",

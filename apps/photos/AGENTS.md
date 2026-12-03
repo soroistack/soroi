@@ -1,0 +1,31 @@
+# AGENTS.md
+
+Rules the code does not show. The stack follows the other Soroi apps: TanStack Start, tRPC, Drizzle on Postgres, oxlint/oxfmt, vitest. Login and workspaces come from `@soroi/auth`. sharp, exifr, ffmpeg and ffprobe handle the files. MapLibre with OpenFreeMap tiles draws the map.
+
+## Before you finish
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
+
+## Scope
+
+Photos is a private library first: upload, timeline, map, search, albums, sharing and memories. KAA-36 holds the open questions. Do not add these without a decision there: face grouping, Takeout or iCloud import, storage plans and quotas, a phone app.
+
+## Structure
+
+- Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
+- One React component per `.tsx` file, routes included. Plain functions, no classes.
+- UI code never imports from `server/`. Types for the UI come from `platform/router-types.ts`.
+- Page data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects. The map is the one effect, because MapLibre needs the DOM.
+- The viewer is the `?photo=<id>` search param on each list route. It is not a portal, so a deep link renders on the server.
+
+## Data rules
+
+- Tables live in the Postgres schema `photos` of the shared `soroi` database. Migrations go to `drizzle.__photos_migrations`.
+- A library belongs to one person in one workspace. Other members see a photo only through an album that is shared with the workspace.
+- Files live on disk under `MEDIA_DIR`, never in Postgres: `<id[0:2]>/<id>/original`, `thumb.webp` (480 px high) and `preview.webp` (2048 px). The original is never changed.
+- The same file (SHA-256) is stored once per person. Uploading a trashed copy brings it back.
+- `taken_at` is the wall clock where the photo was taken, without a zone. EXIF first, then the QuickTime date, then the file's modified time in the uploader's zone. Format it as UTC on both server and client.
+- Trash is a soft delete. Only "Delete forever" removes rows and files.
+- `/media/:id/:variant` is a plain Nitro route. It serves the owner, members who see the photo through a shared album, or anyone with `?s=<shareToken>` when that public album holds the photo. It answers Range requests, so videos seek.
+- Turning the public link off clears the token. Turning it on makes a new one.
+- Labels and descriptions come from the user or their own agent over MCP (`describe_photos`). The app runs no model.
