@@ -7,6 +7,7 @@ export const MCP_APPS = [
   "notes",
   "docs",
   "calendar",
+  "sheets",
   "design",
   "translate",
   "analytics",

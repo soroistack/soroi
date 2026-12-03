@@ -11,7 +11,8 @@ export type SuiteAppId =
   | "issues"
   | "posts"
   | "calendar"
-  | "docs";
+  | "docs"
+  | "sheets";
 
 export type SuiteApp = {
   id: SuiteAppId;
@@ -50,6 +51,7 @@ export const suiteApps: SuiteApp[] = [
   { id: "posts", name: "Posts", job: "Social posts and ads", subdomain: "posts", devPort: 3120 },
   { id: "calendar", name: "Calendar", job: "Calendars and shared events", subdomain: "calendar", devPort: 3130 },
   { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145 },
+  { id: "sheets", name: "Sheets", job: "Spreadsheets", subdomain: "sheets", devPort: 3150 },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];
 
