@@ -185,7 +185,7 @@ allowed "issues signing out" soroi_issues "delete from auth.sessions where id = 
 # Deploy is not built here. Its role only reads people and renews sessions (docs/plans/deploy-central-login.md).
 allowed "deploy reading people and roles" soroi_deploy "select u.email, m.role from auth.users u join auth.members m on m.user_id = u.id"
 allowed "calendar reading dated Notes pages" soroi_calendar "select id, workspace_id, title, plan from notes.page"
-allowed "calendar changing a page's date" soroi_calendar "update notes.page set plan = plan, updated_at = now(), updated_by = updated_by"
+allowed "calendar changing a page's date" soroi_calendar "update notes.page set plan = null, updated_at = now(), updated_by = gen_random_uuid() where id = gen_random_uuid() and workspace_id = gen_random_uuid()"
 allowed "deploy renewing a session" soroi_deploy "update auth.sessions set expires_at = expires_at, last_seen_at = now() where id = '$hash'"
 
 denied() { # name role sql
