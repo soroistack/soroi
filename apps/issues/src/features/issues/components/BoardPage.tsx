@@ -182,12 +182,18 @@ export function BoardPage({
       </div>
 
       <NewIssueDialog
-        open={newIssue !== null}
-        onOpenChange={(open) => !open && setNewIssue(null)}
+        open={newIssue !== null || search.new === true}
+        onOpenChange={(open) => {
+          if (open) return;
+          setNewIssue(null);
+          if (search.new) setSearch({ new: undefined });
+        }}
         overview={overview}
-        defaults={newIssue ?? {}}
+        defaults={newIssue ?? { teamId: team?.id }}
         viewerId={viewerId}
-        onCreated={(identifier) => setSearch({ issue: identifier })}
+        onCreated={(identifier) =>
+          setSearch({ issue: identifier, new: undefined })
+        }
       />
       <IssuePanel
         issueRef={search.issue}

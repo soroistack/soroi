@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  boardSearchSchema,
   identifier,
   matchesQuery,
   parseIdentifier,
@@ -76,5 +77,13 @@ describe("issues input", () => {
     const id = "6f1e2f9a-2b9c-4c2b-9a51-1b4b1d1a2c3d";
     expect(updateIssueInput.safeParse({ id, title: "  " }).success).toBe(false);
     expect(updateIssueInput.safeParse({ id, priority: 2 }).success).toBe(true);
+  });
+});
+
+describe("board search", () => {
+  test("opens a new issue from ?new=true", () => {
+    expect(boardSearchSchema.parse({ new: true }).new).toBe(true);
+    expect(boardSearchSchema.parse({ new: "yes" }).new).toBeUndefined();
+    expect(boardSearchSchema.parse({}).new).toBeUndefined();
   });
 });

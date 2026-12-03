@@ -93,6 +93,7 @@ export const boardSearchSchema = z.object({
   mine: z.boolean().optional().catch(undefined),
   q: z.string().optional().catch(undefined),
   issue: z.string().optional().catch(undefined),
+  new: z.boolean().optional().catch(undefined),
 });
 
 export type BoardSearch = z.infer<typeof boardSearchSchema>;
