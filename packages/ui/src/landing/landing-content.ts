@@ -90,8 +90,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     ],
     detail: {
       title: "Formulas you can read",
-      text: "The formula bar shows what a cell holds. Errors say what went wrong, like #DIV/0! or #REF!.",
-      alt: "The formula bar of Soroi Sheets above a selected sum",
+      text: "The formula bar shows what a cell holds. A click on a cell while you type adds its address. Errors say what went wrong, like #DIV/0! or #REF!.",
+      alt: "A SUMIF formula in the formula bar of Soroi Sheets, above the costs of a trip",
     },
   },
   issues: {
