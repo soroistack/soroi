@@ -1,6 +1,6 @@
 {
   "name": "@soroi/auth",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic, server-only auth for TypeScript apps. No UI, no client SDK, no runtime dependencies.",
   "license": "MIT",
   "homepage": "https://auth.kaarel.dev",
