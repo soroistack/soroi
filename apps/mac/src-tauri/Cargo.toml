@@ -1,0 +1,28 @@
+[package]
+name = "soroi"
+version = "0.1.0"
+description = "Soroi for the Mac: every Soroi app in one window"
+edition = "2024"
+publish = false
+
+[lib]
+name = "soroi_app"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = "2.8.0"
+
+[dependencies]
+serde_json = "1.0.154"
+tauri = { version = "2.13.0", features = ["tray-icon", "image-png"] }
+tauri-plugin-deep-link = "2.6.3"
+tauri-plugin-global-shortcut = "2.4.1"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-window-state = "2.5.1"
+url = "2.5.9"
+
+[profile.release]
+codegen-units = 4
+lto = "thin"
+strip = true

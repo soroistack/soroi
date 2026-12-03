@@ -16,6 +16,7 @@ All your dev tools, in one place: the same people and workspaces in every app, a
 | `apps/design` | Soroi Design (was Kata) | first pass |
 | `apps/notes` | Soroi Notes | MVP |
 | `apps/issues` | Soroi Issues (was Kanbanana) | first pass |
+| `apps/mac` | Soroi for the Mac, all apps in one desktop window (Tauri) | MVP |
 
 ## Packages
 

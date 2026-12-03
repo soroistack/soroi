@@ -1,0 +1,16 @@
+{
+  "name": "@soroi/mac",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "dev:local": "SOROI_DOMAIN=soroi.localhost tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon src-tauri/icons/source.png",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}
