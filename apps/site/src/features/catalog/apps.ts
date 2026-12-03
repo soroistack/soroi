@@ -130,6 +130,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.7 0.15 320)",
   },
   {
+    id: "sheets",
+    status: statusOf("sheets"),
+    name: "Soroi Sheets",
+    job: "Spreadsheets",
+    summary:
+      "Spreadsheets for the workspace, with tabs, formulas and CSV. Also a desktop app that works without an account.",
+    logo: appLogos.sheets,
+    accent: "oklch(0.72 0.15 130)",
+  },
+  {
     id: "posts",
     status: statusOf("posts"),
     name: "Soroi Posts",

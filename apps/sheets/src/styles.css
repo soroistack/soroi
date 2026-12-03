@@ -1,0 +1,34 @@
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The Soroi theme comes from @soroi/ui. Sheets adds a lime accent and the grid colours. */
+:root {
+  --accent: oklch(0.5 0.13 130);
+  --accent-ink: oklch(0.98 0.02 130);
+  --cell-head: oklch(0.955 0.008 245);
+  --cell-pick: oklch(0.6 0.13 130 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: oklch(0.82 0.15 130);
+    --accent-ink: oklch(0.22 0.05 130);
+    --cell-head: oklch(0.24 0.02 262);
+    --cell-pick: oklch(0.8 0.15 130 / 0.14);
+  }
+}
+
+@theme inline {
+  --color-cell-head: var(--cell-head);
+  --color-cell-pick: var(--cell-pick);
+  --color-grid-line: var(--grid-line);
+}
+
+/* Native option lists take the page colours, so text never sits on a background of the same colour. */
+select option {
+  background-color: var(--surface);
+  color: var(--fg);
+}
