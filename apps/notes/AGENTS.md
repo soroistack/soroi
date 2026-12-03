@@ -27,3 +27,5 @@ Notes is lean on purpose: pages, links between pages, images, public share links
 - A file is served to members of its workspace, or with `?s=<shareId>` when that shared page contains the file.
 - Turning sharing off clears `shareId`. Turning it on again makes a new one, so an old link never comes back.
 - The public view shows titles only for linked pages that are shared too.
+- The desktop app (soroi-desktop `apps/soroi-notes`) and the phone app (`apps/notes-mobile`) call the same tRPC and file routes with an API token (`sn_…`, bound to one workspace). Keep the routes working with `Authorization: Bearer`.
+- `/desktop` hands the token to the desktop app on `127.0.0.1`. `/mobile` never puts the token in a URL: it redirects to `soroinotes://connect` with a one-time code, and the app swaps code + PKCE verifier for the token at `POST /api/mobile/token`. Pending codes live in memory for 2 minutes.
