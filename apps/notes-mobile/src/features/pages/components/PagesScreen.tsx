@@ -52,6 +52,7 @@ export function PagesScreen() {
         keyExtractor={(p) => p.id}
         contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
         itemLayoutAnimation={LinearTransition.duration(220).easing(easeOut)}
         ItemSeparatorComponent={() => <View style={styles.gap} />}
