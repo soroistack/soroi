@@ -1,40 +1,15 @@
-import { useState } from "react";
 import Constants from "expo-constants";
-import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
-import { connectToSoroi } from "~/features/account/connect";
+import { useConnect } from "~/features/account/use-connect";
 import { when } from "~/features/pages/when";
-import { SettingsButton } from "~/features/settings/components/SettingsButton";
-import {
-  disconnect,
-  signIn,
-  syncNow,
-  useSyncState,
-} from "~/features/sync/sync-state";
+import { disconnect, syncNow, useSyncState } from "~/features/sync/sync-state";
 import { fonts, radius, useColors } from "~/features/theme/theme";
+import { Button } from "~/features/ui/components/Button";
 
 export function SettingsScreen() {
   const colors = useColors();
   const sync = useSyncState();
-  const [connecting, setConnecting] = useState(false);
-
-  async function connect() {
-    setConnecting(true);
-    try {
-      const account = await connectToSoroi();
-      if (account) {
-        await signIn(account);
-        void notificationAsync(NotificationFeedbackType.Success);
-      }
-    } catch (error) {
-      Alert.alert(
-        "Could not connect",
-        error instanceof Error ? error.message : "Try again.",
-      );
-    } finally {
-      setConnecting(false);
-    }
-  }
+  const { connect, connecting } = useConnect();
 
   function confirmDisconnect() {
     Alert.alert(
@@ -92,12 +67,12 @@ export function SettingsScreen() {
                 {note}
               </Text>
             ))}
-            <SettingsButton
+            <Button
               label="Sync now"
               busy={sync.running}
               onPress={() => void syncNow()}
             />
-            <SettingsButton
+            <Button
               label="Disconnect"
               kind="danger"
               onPress={confirmDisconnect}
@@ -110,7 +85,7 @@ export function SettingsScreen() {
                 ? "Your Soroi sign-in has expired. Connect again to keep syncing."
                 : "Your pages live on this phone. Connect to Soroi to sync them with notes.soroi.dev and your other devices."}
             </Text>
-            <SettingsButton
+            <Button
               label="Connect to Soroi"
               kind="primary"
               busy={connecting}

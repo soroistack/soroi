@@ -22,6 +22,7 @@ const ICONS = {
   cloudOff: { ios: "icloud.slash", android: "cloud_off" },
   lock: { ios: "lock", android: "lock" },
   page: { ios: "doc.text", android: "description" },
+  search: { ios: "magnifyingglass", android: "search" },
 } as const satisfies Record<string, SymbolViewProps["name"]>;
 
 export type IconName = keyof typeof ICONS;

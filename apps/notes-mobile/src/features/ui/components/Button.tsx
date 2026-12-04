@@ -9,7 +9,7 @@ type Props = {
   busy?: boolean;
 };
 
-export function SettingsButton({
+export function Button({
   label,
   onPress,
   kind = "plain",

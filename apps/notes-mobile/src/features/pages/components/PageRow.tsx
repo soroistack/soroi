@@ -8,10 +8,10 @@ import {
 import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import { DeleteAction } from "~/features/pages/components/DeleteAction";
 import { when } from "~/features/pages/when";
 import { deletePage } from "~/features/store/db";
 import { fonts, radius, useColors } from "~/features/theme/theme";
-import { Icon } from "~/features/ui/components/Icon";
 import { PressScale } from "~/features/ui/components/PressScale";
 
 type Props = { page: PageSummary; showUnsynced: boolean };
@@ -28,11 +28,8 @@ export function PageRow({ page, showUnsynced }: Props) {
         void notificationAsync(NotificationFeedbackType.Success);
         deletePage(page.id);
       }}
-      renderRightActions={() => (
-        <View style={[styles.delete, { backgroundColor: colors.danger }]}>
-          <Icon name="trash" color="#ffffff" />
-        </View>
-      )}
+      containerStyle={styles.swipe}
+      renderRightActions={(progress) => <DeleteAction progress={progress} />}
     >
       <PressScale
         onPress={() =>
@@ -79,8 +76,12 @@ export function PageRow({ page, showUnsynced }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: {
+  swipe: {
     marginHorizontal: 16,
+    borderRadius: radius.panel,
+    overflow: "hidden",
+  },
+  row: {
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderRadius: radius.panel,
@@ -92,12 +93,4 @@ const styles = StyleSheet.create({
   time: { fontFamily: fonts.body, fontSize: 13, fontVariant: ["tabular-nums"] },
   dot: { width: 6, height: 6, borderRadius: 3 },
   excerpt: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
-  delete: {
-    width: 88,
-    marginRight: 16,
-    marginLeft: -8,
-    borderRadius: radius.panel,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });

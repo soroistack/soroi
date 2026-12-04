@@ -11,11 +11,13 @@ import { Unbounded_500Medium } from "@expo-google-fonts/unbounded";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import { setBackgroundColorAsync } from "expo-system-ui";
 import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { startSync } from "~/features/sync/sync-state";
 import { fonts, useColors, useIsDark } from "~/features/theme/theme";
+import { useWelcomed } from "~/features/welcome/welcome";
 
 void preventAutoHideAsync();
 void startSync();
@@ -23,6 +25,7 @@ void startSync();
 export default function RootLayout() {
   const colors = useColors();
   const dark = useIsDark();
+  const welcomed = useWelcomed();
   const base = dark ? DarkTheme : DefaultTheme;
   const theme = {
     ...base,
@@ -51,6 +54,11 @@ export default function RootLayout() {
     if (loaded) void hideAsync();
   }, [loaded]);
 
+  // The window shows behind the status bar and the system navigation bar. It follows the app theme.
+  useEffect(() => {
+    void setBackgroundColorAsync(colors.canvas);
+  }, [colors.canvas]);
+
   if (!loaded) return null;
 
   return (
@@ -78,20 +86,25 @@ export default function RootLayout() {
               },
             }}
           >
-            <Stack.Screen name="index" options={{ title: "Notes" }} />
-            <Stack.Screen name="page/[id]" options={{ title: "" }} />
-            <Stack.Screen
-              name="settings"
-              options={{
-                title: "Settings",
-                presentation: "formSheet",
-                sheetAllowedDetents: [0.62, 1],
-                sheetGrabberVisible: true,
-                sheetCornerRadius: 24,
-                headerShown: false,
-                contentStyle: { backgroundColor: colors.surface },
-              }}
-            />
+            <Stack.Protected guard={!welcomed}>
+              <Stack.Screen name="welcome" options={{ headerShown: false }} />
+            </Stack.Protected>
+            <Stack.Protected guard={welcomed}>
+              <Stack.Screen name="index" options={{ title: "Notes" }} />
+              <Stack.Screen name="page/[id]" options={{ title: "" }} />
+              <Stack.Screen
+                name="settings"
+                options={{
+                  title: "Settings",
+                  presentation: "formSheet",
+                  sheetAllowedDetents: [0.62, 1],
+                  sheetGrabberVisible: true,
+                  sheetCornerRadius: 24,
+                  headerShown: false,
+                  contentStyle: { backgroundColor: colors.surface },
+                }}
+              />
+            </Stack.Protected>
           </Stack>
         </KeyboardProvider>
       </ThemeProvider>

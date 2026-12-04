@@ -15,7 +15,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 
 ## Data rules
 
-- Local first. Pages live in SQLite (`features/store/db.ts`). Soroi sync is optional and starts only after Connect in Settings.
+- Local first. Pages live in SQLite (`features/store/db.ts`). Soroi sync is optional. The first launch asks once (`features/welcome`): Connect to Soroi, or use on this phone only. Settings can connect or disconnect later.
 - The sync engine (`features/sync/sync.ts`) is a port of soroi-desktop `apps/soroi-notes/src/sync.rs`. Change both together. The server picks page ids; links and `local:` image sources are mapped both ways; on a conflict the server wins and the phone keeps a "(conflict copy)".
 - Connect uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroinotes://connect`, and swaps it with the verifier at `POST /api/mobile/token`. The token (`sn_…`) is kept only in SecureStore and never goes in a URL.
 - The editor works on its own HTML dialect (`features/doc/html.ts`). A page opens for editing only when the doc survives `docToHtml` and `htmlToDoc` unchanged. Otherwise it opens read-only, so the phone never drops formatting the web made. Keep `html.test.ts` in step with the dialect.

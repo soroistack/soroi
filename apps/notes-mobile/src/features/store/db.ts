@@ -23,6 +23,7 @@ const MIGRATIONS = [
   );
   create table deleted_page (remote_id text primary key);
   create table upload (local text primary key, remote text not null);`,
+  `create table setting (key text primary key, value text not null);`,
 ];
 
 let db: SQLiteDatabase | null = null;
@@ -42,6 +43,23 @@ export function database() {
     });
   }
   return db;
+}
+
+/** A small value kept on this phone, like a choice made once. */
+export function getSetting(key: string) {
+  return (
+    database().getFirstSync<{ value: string }>(
+      "select value from setting where key = ?",
+      [key],
+    )?.value ?? null
+  );
+}
+
+export function setSetting(key: string, value: string) {
+  database().runSync("insert or replace into setting values (?, ?)", [
+    key,
+    value,
+  ]);
 }
 
 // ---------- change events ----------
