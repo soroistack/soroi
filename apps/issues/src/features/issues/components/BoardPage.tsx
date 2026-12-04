@@ -168,6 +168,11 @@ export function BoardPage({
             state={state}
             cards={visible.filter((c) => c.stateId === state.id)}
             lookup={lookup}
+            viewerId={viewerId}
+            collapsed={state.kind === "backlog" && !search.backlog}
+            onToggle={() =>
+              setSearch({ backlog: search.backlog ? undefined : true })
+            }
             draggedId={draggedId}
             hrefOf={hrefOf}
             onOpen={(card) => openIssue(card.identifier)}

@@ -92,6 +92,8 @@ export const boardSearchSchema = z.object({
   team: z.string().optional().catch(undefined),
   mine: z.boolean().optional().catch(undefined),
   q: z.string().optional().catch(undefined),
+  // Backlog starts collapsed. true shows it.
+  backlog: z.boolean().optional().catch(undefined),
   issue: z.string().optional().catch(undefined),
 });
 

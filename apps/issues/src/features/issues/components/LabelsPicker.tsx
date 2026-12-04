@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { PickerLook } from "~/features/issues/components/picker-trigger";
 import type { Label } from "~/features/issues/use-board-data";
 import { pickerTrigger } from "~/features/issues/components/picker-trigger";
@@ -10,11 +11,14 @@ export function LabelsPicker({
   value,
   onChange,
   look = "chip",
+  children,
 }: {
   labels: Label[];
   value: string[];
   onChange: (labelIds: string[]) => void;
   look?: PickerLook;
+  // Replaces the default trigger content, like the icons on a board card.
+  children?: ReactNode;
 }) {
   const picked = labels.filter((l) => value.includes(l.id));
   return (
@@ -43,26 +47,27 @@ export function LabelsPicker({
           className={pickerTrigger[look]}
           aria-label="Change labels"
         >
-          {picked.length === 0 ? (
-            <>
-              <Icon name="tag" className="size-3.5" />
-              <span>Labels</span>
-            </>
-          ) : (
-            <>
-              <span className="flex -space-x-0.5" aria-hidden>
-                {picked.slice(0, 4).map((l) => (
-                  <span
-                    key={l.id}
-                    className={`ring-surface size-2 rounded-full ring-2 ${toneDot[l.tone]}`}
-                  />
-                ))}
-              </span>
-              <span className="truncate">
-                {picked.map((l) => l.name).join(", ")}
-              </span>
-            </>
-          )}
+          {children ??
+            (picked.length === 0 ? (
+              <>
+                <Icon name="tag" className="size-3.5" />
+                <span>Labels</span>
+              </>
+            ) : (
+              <>
+                <span className="flex -space-x-0.5" aria-hidden>
+                  {picked.slice(0, 4).map((l) => (
+                    <span
+                      key={l.id}
+                      className={`ring-surface size-2 rounded-full ring-2 ${toneDot[l.tone]}`}
+                    />
+                  ))}
+                </span>
+                <span className="truncate">
+                  {picked.map((l) => l.name).join(", ")}
+                </span>
+              </>
+            ))}
         </button>
       }
     />
