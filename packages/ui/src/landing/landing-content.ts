@@ -274,4 +274,24 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The live logs of an app in Soroi Deploy",
     },
   },
+  map: {
+    title: "Maps and routes that run on our own servers",
+    lead: "Search a place, pick a route and drive. Traffic and road works come from open data.",
+    description:
+      "Soroi Map shows the map, finds places and addresses, and plans routes by car, bike or on foot, with live traffic and road works in Estonia.",
+    mainAlt: "A car route across Tallinn in Soroi Map, with slow streets in orange",
+    features: [
+      ["Search", "Places, shops and street addresses. Right-click the map to see what is there."],
+      ["Routes", "By car, bike or on foot, with turn-by-turn steps and up to three choices."],
+      ["Live traffic", "Slow streets from city bus positions and from drivers who share their speed."],
+      ["Road works", "Closures, detours and speed limits from the Estonian Transport Administration."],
+      ["Speed cameras", "Fixed cameras on the map and a warning before you reach one."],
+      ["Phone app", "Voice guidance, the next turn in big letters, and a new route when you miss one."],
+    ],
+    detail: {
+      title: "Traffic you can see before you leave",
+      text: "Each route shows its delay from traffic. Closed and slow roads are on the map, so you know why a route goes the long way.",
+      alt: "Three route choices in Soroi Map with their times and traffic delays",
+    },
+  },
 };

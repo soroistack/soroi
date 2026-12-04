@@ -9,6 +9,7 @@ export const MCP_APPS = [
   "calendar",
   "sheets",
   "photos",
+  "map",
   "design",
   "translate",
   "analytics",

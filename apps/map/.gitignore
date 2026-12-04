@@ -1,0 +1,14 @@
+node_modules
+.nitro/
+.output/
+.tanstack/
+.cache
+dist/
+.env
+.env*.local
+.data/
+.claude/settings.local.json
+.claude/worktrees/
+
+# Map data: OSM extract, tiles, routing graph, fonts, engines
+data/

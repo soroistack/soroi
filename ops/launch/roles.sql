@@ -8,7 +8,7 @@ begin;
 
 -- These apps keep their tables in this database, each in its own schema.
 create temp table tenant (role text primary key);
-insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar'), ('soroi_docs'), ('soroi_sheets'), ('soroi_photos');
+insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar'), ('soroi_docs'), ('soroi_sheets'), ('soroi_photos'), ('soroi_map');
 -- These apps have their own database and only read who is signed in.
 -- Deploy runs outside Docker on the same server and reads this database through 127.0.0.1:15432.
 create temp table reader (role text primary key);
@@ -49,6 +49,9 @@ alter role soroi_sheets password :'sheets_password';
 \if :{?photos_password}
 alter role soroi_photos password :'photos_password';
 \endif
+\if :{?map_password}
+alter role soroi_map password :'map_password';
+\endif
 \if :{?analytics_password}
 alter role soroi_analytics password :'analytics_password';
 \endif
@@ -78,6 +81,9 @@ select format('grant select on auth.workspaces, auth.members to %I', role) from 
 select format('grant select, delete on auth.sessions to %I', role) from (table tenant union table reader) r \gexec
 select format('grant update (expires_at, last_seen_at, workspace_id) on auth.sessions to %I', role)
 from (table tenant union table reader) r \gexec
+
+-- Map searches places by trigrams. Only a superuser may create the extension.
+create extension if not exists pg_trgm;
 
 -- Deleting a workspace deletes its secrets.
 grant references (id) on auth.workspaces to soroi_secrets;

@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Rules the code does not show. Soroi Map is a public web map with search, routes, live traffic and a simulated drive. The stack follows the other Soroi apps (TanStack Start, Drizzle on Postgres, oxlint/oxfmt, vitest), without tRPC: the map is public, so it uses server functions and a small JSON API. The phone app in `apps/map-mobile` shows this app's `/embed` page and calls the same API.
+
+## Before you finish
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass. Run `pnpm test` in `packages/map-nav` when you change it.
+
+## Scope
+
+KAA-51. Estonia first. No external map services at run time: tiles, fonts, search and routing are our own. The only outside calls at run time are the open traffic feeds. Accounts are optional; nothing on the map needs a login.
+
+## Structure
+
+- Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
+- One React component per `.tsx` file, routes included. Plain functions, no classes.
+- UI code never imports from `server/`.
+- Navigation logic shared with the phone app (route prep, progress, prompts, voice texts, the WebView bridge) lives in `packages/map-nav`. It is plain TypeScript with no DOM or React Native imports.
+- MapLibre is loaded with a dynamic import in `MapCanvas`, because it needs `window`.
+
+## Data
+
+`pnpm data:download` gets the OSM extract (Geofabrik), the Planetiler and GraphHopper jars and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git.
+
+- `pnpm data:tiles`: Planetiler builds `data/estonia.pmtiles` (OpenMapTiles schema). `/tiles/:z/:x/:y` serves z/x/y tiles from it, so clients need no PMTiles code. Without the file the route answers 503.
+- `pnpm data:routing` imports the GraphHopper graph, `pnpm routing` serves it on `GRAPHHOPPER_URL`. Profiles car, bike and foot use LM, not CH: CH cannot take the per-request `custom_model` that carries traffic.
+- `pnpm data:places` fills `map.place` from the extract. Run it again after a new download.
+- `MAP_REGION` picks another Geofabrik region. All three builds follow it.
+
+## Search
+
+- `map.place` uses `pg_trgm` (`word_similarity`). `normalize.ts` drops diacritics and shortens street words (maantee → mnt). Use it for both stored and searched text.
+- `rank` decides ties: cities over villages, real places over stops and benches. Change ranks in `scripts/data/places.ts` and import again.
+- Only nodes and ways are imported. Places that exist only as relations (some parks, lakes) are missing.
+
+## Traffic
+
+- `traffic/server/state.ts` keeps the live picture in memory on `globalThis`, one copy per process. Nothing is stored. The first traffic or route request starts the feeds. `TRAFFIC_FEEDS=off` stops them (tests).
+- Road events come from Tark Tee ArcGIS layers: restrictions, Tallinn street works and speed cameras.
+- Flow comes from probes: Tallinn bus GPS (`gps.txt`, every 10 s) and the phone app's opt-in "Share my speed". A 60 s window of one vehicle is map-matched by GraphHopper. Its speed is compared with the free-flow time on the matched road. Buses stop at stops, so their ratio is divided by 0.75.
+- A road piece (about 40 m, one direction) is slow or jammed only when two vehicles saw it in the last 15 minutes. One slow bus is not traffic.
+- Routes see traffic through `traffic-model.ts`: closures, jams, slow roads and speed limits become `custom_model` areas. Do not use the Tark Tee Waze layer: it is Waze data with Waze terms.
+- More sources and other countries: `docs/traffic-sources.md`.
+
+## Data rules
+
+- Tables live in the Postgres schema `map` of the shared `soroi` database. Migrations go to `drizzle.__map_migrations`. `pg_trgm` must exist in the database (`ops/launch/roles.sql`).
+- Phone probes carry a random drive id per drive, never a user id. The server keeps fixes at most 5 minutes old, and only in memory.
+- `Permissions-Policy` allows `geolocation=(self)` here (`server-plugins/map-headers.ts`). The other Soroi apps deny it.
+
+## MCP
+
+`/mcp` serves read-only tools `search_places` and `plan_route` with Account's relay token, like the other apps. `plan_route` returns a `directionsUrl` that opens the route on the map.
