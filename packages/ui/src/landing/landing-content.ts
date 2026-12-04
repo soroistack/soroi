@@ -94,6 +94,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The month view of Soroi Calendar",
     },
   },
+  sheets: {
+    title: "Spreadsheets for the whole team",
+    lead: "Tabs, formulas and the keys you already know. Paste from any other spreadsheet.",
+    description:
+      "Soroi Sheets keeps your workspace's spreadsheets: tabs, formulas, CSV files and copy and paste with other spreadsheet apps.",
+    mainAlt: "A budget in Soroi Sheets with sums in the last row",
+    features: [
+      ["Formulas", "SUM, AVERAGE, IF, ROUND and more. References follow when you copy a cell."],
+      ["Tabs", "Several tabs in one file. A formula can read another tab."],
+      ["Keyboard", "Arrows, Enter, Tab, F2 and Escape work like in other spreadsheets."],
+      ["Copy and paste", "Paste a range from Excel or Google Sheets, or copy one out."],
+      ["CSV", "Open a CSV file as a new tab, or save a tab as CSV."],
+      ["Together", "Everyone in the workspace sees the same sheets and their changes."],
+    ],
+    detail: {
+      title: "Formulas you can read",
+      text: "The formula bar shows what a cell holds. A click on a cell while you type adds its address. Errors say what went wrong, like #DIV/0! or #REF!.",
+      alt: "A SUMIF formula in the formula bar of Soroi Sheets, above the costs of a trip",
+    },
+  },
   issues: {
     title: "Issues on boards, for small teams",
     lead: "One board, one column per status. Drag a card, or press a key.",
