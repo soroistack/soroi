@@ -28,9 +28,7 @@ export function MapPanel({
   return (
     <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex flex-col gap-2 sm:top-3 sm:right-auto sm:bottom-3 sm:left-3 sm:w-96">
       {search.dir !== undefined ? (
-        <div
-          className={`${card} flex max-h-96 min-h-0 flex-col overflow-hidden sm:max-h-full`}
-        >
+        <div className={`${card} flex max-h-96 min-h-0 flex-col sm:max-h-full`}>
           <DirectionsPanel near={near} locate={locate} onStart={onStart} />
         </div>
       ) : (

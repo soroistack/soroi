@@ -7,7 +7,13 @@ import { useQuery } from "@tanstack/react-query";
 import { PlaceRow } from "~/features/map/components/PlaceRow";
 import { searchQuery } from "~/features/map/queries";
 
-// A search field with a result list under it. Enter picks the first result.
+// Keeps the input focused, so a click on a row lands before blur closes the list.
+function keepFocus(event: { preventDefault: () => void }) {
+  event.preventDefault();
+}
+
+// A search field with a result list. The list opens above the field on small screens,
+// where the panel sits at the bottom. Enter picks the first result.
 export function SearchBox({
   value,
   onValueChange,
@@ -65,9 +71,8 @@ export function SearchBox({
       </label>
       {showList ? (
         <div
-          // Keeps the input focused, so a click on a row lands before blur closes the list.
-          onMouseDown={(event) => event.preventDefault()}
-          className="border-line bg-surface absolute inset-x-0 top-12 z-30 max-h-96 overflow-y-auto rounded-xl border p-1 shadow-xl"
+          onMouseDown={keepFocus}
+          className="border-line bg-surface absolute inset-x-0 bottom-12 z-30 max-h-96 overflow-y-auto rounded-xl border p-1 shadow-xl sm:top-12 sm:bottom-auto"
         >
           {extraOptions}
           {places.map((place) => (

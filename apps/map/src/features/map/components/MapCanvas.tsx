@@ -104,5 +104,9 @@ export function MapCanvas({
     });
   }, [theme]);
 
-  return <div ref={container} className="absolute inset-0" />;
+  return (
+    <div className="absolute inset-0">
+      <div ref={container} className="h-full w-full" />
+    </div>
+  );
 }
