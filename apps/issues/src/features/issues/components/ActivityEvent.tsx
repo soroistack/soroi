@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { EventKind } from "~/features/issues/activity";
 import type { Lookups } from "~/features/issues/use-board-data";
 import { displayName } from "~/features/accounts/accounts";
+import { labelIds, listText } from "~/features/issues/activity";
 import { StateIcon } from "~/features/issues/components/StateIcon";
 import { priorityName } from "~/features/issues/issues";
 import { Avatar } from "~/ui/Avatar";
@@ -91,9 +92,16 @@ function eventText(event: ActivityEventData, lookup: Lookups) {
     case "title":
       return <>changed the title to {strong(to)}</>;
     case "label_added":
-      return <>added label {strong(labelName(to))}</>;
-    case "label_removed":
-      return <>removed label {strong(labelName(to))}</>;
+    case "label_removed": {
+      const ids = labelIds(to);
+      const verb = event.kind === "label_added" ? "added" : "removed";
+      return (
+        <>
+          {verb} {ids.length === 1 ? "label" : "labels"}{" "}
+          {strong(listText(ids.map(labelName)))}
+        </>
+      );
+    }
   }
 }
 

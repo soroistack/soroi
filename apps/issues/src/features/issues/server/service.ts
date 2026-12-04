@@ -21,7 +21,7 @@ import {
 } from "drizzle-orm";
 import {
   changesOf,
-  eventWrite,
+  eventWrites,
   MERGE_WINDOW_MS,
 } from "~/features/issues/activity";
 import {
@@ -362,16 +362,19 @@ async function recordEvents(
     )
     .orderBy(desc(issueEvent.createdAt));
   for (const change of changes) {
-    const write = eventWrite(change, actorId, recent, now);
-    if (write.action === "insert") {
-      await tx.insert(issueEvent).values({ issueId, actorId, ...change });
-    } else if (write.action === "update") {
-      await tx
-        .update(issueEvent)
-        .set({ to: write.to, createdAt: now })
-        .where(eq(issueEvent.id, write.id));
-    } else {
-      await tx.delete(issueEvent).where(eq(issueEvent.id, write.id));
+    for (const write of eventWrites(change, actorId, recent, now)) {
+      if (write.action === "insert") {
+        await tx
+          .insert(issueEvent)
+          .values({ issueId, actorId, ...write.change });
+      } else if (write.action === "update") {
+        await tx
+          .update(issueEvent)
+          .set({ to: write.to, createdAt: now })
+          .where(eq(issueEvent.id, write.id));
+      } else {
+        await tx.delete(issueEvent).where(eq(issueEvent.id, write.id));
+      }
     }
   }
 }

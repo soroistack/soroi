@@ -9,7 +9,8 @@ export const eventKinds = [
 
 export type EventKind = (typeof eventKinds)[number];
 
-// Values are text: a state, member or label id, a priority number, or a title. null means none.
+// Values are text: a state or member id, a priority number, or a title. null means none.
+// Label events hold their label ids in `to`, joined by commas (labelIds, joinIds).
 export interface EventChange {
   kind: EventKind;
   from: string | null;
@@ -51,22 +52,26 @@ export function changesOf(
     changes.push({ kind: "title", from: before.title, to: next.title });
   }
   if (next.labelIds) {
-    const had = new Set(before.labelIds);
-    const has = new Set(next.labelIds);
-    for (const id of has) {
-      if (!had.has(id))
-        changes.push({ kind: "label_added", from: null, to: id });
-    }
-    for (const id of had) {
-      if (!has.has(id))
-        changes.push({ kind: "label_removed", from: null, to: id });
-    }
+    const added = next.labelIds.filter((id) => !before.labelIds.includes(id));
+    const removed = before.labelIds.filter(
+      (id) => !next.labelIds?.includes(id),
+    );
+    if (added.length > 0)
+      changes.push({ kind: "label_added", from: null, to: joinIds(added) });
+    if (removed.length > 0)
+      changes.push({ kind: "label_removed", from: null, to: joinIds(removed) });
   }
   return changes;
 }
 
+export const labelIds = (value: string | null) =>
+  value ? value.split(",") : [];
+
+const joinIds = (ids: string[]) => [...new Set(ids)].join(",");
+
 // A person who changes the same field again within this time edits their last event.
-export const MERGE_WINDOW_MS = 60_000;
+// Each edit restarts the time, so a burst of changes stays one event.
+export const MERGE_WINDOW_MS = 5 * 60_000;
 
 export interface StoredEvent extends EventChange {
   id: string;
@@ -75,7 +80,7 @@ export interface StoredEvent extends EventChange {
 }
 
 export type EventWrite =
-  | { action: "insert" }
+  | { action: "insert"; change: EventChange }
   | { action: "update"; id: string; to: string | null }
   | { action: "delete"; id: string };
 
@@ -85,27 +90,56 @@ const opposite: Partial<Record<EventKind, EventKind>> = {
 };
 
 // Decides how to store a change, given the issue's recent events (newest first).
-// Quick back and forth by one person leaves one event, or none when it ends where it began.
-export function eventWrite(
+// Back and forth by one person leaves one event, or none when it ends where it began.
+export function eventWrites(
   change: EventChange,
   actorId: string,
   recent: StoredEvent[],
   now: Date,
-): EventWrite {
+): EventWrite[] {
   const fresh = recent.filter(
     (e) =>
       e.actorId === actorId &&
       now.getTime() - e.createdAt.getTime() < MERGE_WINDOW_MS,
   );
-  const undo = opposite[change.kind];
-  if (undo) {
-    const match = fresh.find((e) => e.kind === undo && e.to === change.to);
-    return match ? { action: "delete", id: match.id } : { action: "insert" };
-  }
+  const undoKind = opposite[change.kind];
+  if (undoKind) return labelWrites(change, undoKind, fresh);
   const last = fresh.find((e) => e.kind === change.kind);
-  if (!last) return { action: "insert" };
-  if (last.from === change.to) return { action: "delete", id: last.id };
-  return { action: "update", id: last.id, to: change.to };
+  if (!last) return [{ action: "insert", change }];
+  if (last.from === change.to) return [{ action: "delete", id: last.id }];
+  return [{ action: "update", id: last.id, to: change.to }];
+}
+
+// Adding a label cancels its fresh removal and the other way round. The rest joins the last
+// event of the same kind, so "added labels Bug and Feature" stays one line.
+function labelWrites(
+  change: EventChange,
+  undoKind: EventKind,
+  fresh: StoredEvent[],
+): EventWrite[] {
+  const writes: EventWrite[] = [];
+  let ids = labelIds(change.to);
+  const undo = fresh.find((e) => e.kind === undoKind);
+  if (undo) {
+    const undone = labelIds(undo.to);
+    const left = undone.filter((id) => !ids.includes(id));
+    ids = ids.filter((id) => !undone.includes(id));
+    if (left.length === 0) writes.push({ action: "delete", id: undo.id });
+    else if (left.length < undone.length)
+      writes.push({ action: "update", id: undo.id, to: joinIds(left) });
+  }
+  if (ids.length === 0) return writes;
+  const same = fresh.find((e) => e.kind === change.kind);
+  if (same) {
+    writes.push({
+      action: "update",
+      id: same.id,
+      to: joinIds([...labelIds(same.to), ...ids]),
+    });
+  } else {
+    writes.push({ action: "insert", change: { ...change, to: joinIds(ids) } });
+  }
+  return writes;
 }
 
 export type TimelineItem<E, C> =
@@ -159,8 +193,11 @@ const fieldNames: Record<EventKind, string> = {
 
 // "changed status, assignee, and labels" for a folded run of events.
 export function foldSummary(kinds: EventKind[]) {
-  const names = [...new Set(kinds.map((k) => fieldNames[k]))];
-  if (names.length === 1) return `changed ${names[0]}`;
-  if (names.length === 2) return `changed ${names[0]} and ${names[1]}`;
-  return `changed ${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`;
+  return `changed ${listText([...new Set(kinds.map((k) => fieldNames[k]))])}`;
+}
+
+// "Bug", "Bug and Feature", "Bug, Feature, and Docs".
+export function listText(names: string[]) {
+  if (names.length <= 2) return names.join(" and ");
+  return `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`;
 }
