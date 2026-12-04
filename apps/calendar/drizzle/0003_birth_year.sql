@@ -1,0 +1,1 @@
+ALTER TABLE "calendar"."event" ADD COLUMN "birth_year_known" boolean DEFAULT false NOT NULL;

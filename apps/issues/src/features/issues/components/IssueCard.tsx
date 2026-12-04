@@ -1,9 +1,11 @@
 import type { DragEvent } from "react";
 import type { Card, Lookups } from "~/features/issues/use-board-data";
+import { useQueryClient } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
 import { LabelChip } from "~/features/issues/components/LabelChip";
 import { PriorityIcon } from "~/features/issues/components/PriorityIcon";
 import { priorityName } from "~/features/issues/issues";
+import { useTRPC } from "~/platform/trpc-client";
 import { Avatar } from "~/ui/Avatar";
 import { Icon } from "~/ui/Icon";
 
@@ -28,6 +30,13 @@ export function IssueCard({
     ? (lookup.member.get(card.assigneeId) ?? null)
     : null;
   const labels = card.labelIds.flatMap((id) => lookup.label.get(id) ?? []);
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  // Loads the issue on hover or focus, so the panel usually has it before the click.
+  const preload = () =>
+    void queryClient.prefetchQuery(
+      trpc.issues.get.queryOptions({ ref: card.identifier }),
+    );
   return (
     <a
       href={href}
@@ -35,12 +44,14 @@ export function IssueCard({
       draggable
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
+      onPointerEnter={preload}
+      onFocus={preload}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
         onOpen();
       }}
-      className={`group rounded-control border-line bg-surface shadow-card hover:border-line-strong focus-visible:border-accent/60 flex cursor-grab flex-col gap-2.5 border p-3 transition-[border-color,opacity,scale] duration-150 active:cursor-grabbing ${dragging ? "scale-98 opacity-40" : ""}`}
+      className={`group rounded-control border-line bg-surface shadow-card hover:border-line-strong focus-visible:border-accent-fg focus-visible:ring-accent-fg flex cursor-grab flex-col gap-2.5 border p-3 transition-[border-color,opacity,scale] duration-150 focus-visible:ring-1 focus-visible:outline-none active:cursor-grabbing ${dragging ? "scale-98 opacity-40" : ""}`}
     >
       <div className="flex items-start gap-2">
         <p className="text-fg min-w-0 flex-1 text-sm leading-5 font-medium">

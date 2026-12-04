@@ -7,6 +7,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { shellQuery } from "~/features/accounts/session";
 import { LabelChip } from "~/features/issues/components/LabelChip";
 import { SettingsSection } from "~/features/workspaces/components/SettingsSection";
 import {
@@ -35,6 +36,7 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: trpc.workspaces.pathKey() }),
+      queryClient.invalidateQueries({ queryKey: shellQuery.queryKey }),
       router.invalidate(),
     ]);
   const opts = { onSuccess: refresh };

@@ -1,4 +1,5 @@
 import type { DocNode } from "~/features/pages/doc";
+import type { PagePlan } from "~/features/pages/plan";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -7,6 +8,7 @@ import { Backlinks } from "~/features/pages/components/Backlinks";
 import { DeletePageButton } from "~/features/pages/components/DeletePageButton";
 import { ImageButton } from "~/features/pages/components/ImageButton";
 import { PageBody } from "~/features/pages/components/PageBody";
+import { PlanButton } from "~/features/pages/components/PlanButton";
 import { SaveStatus } from "~/features/pages/components/SaveStatus";
 import { useAutosave } from "~/features/pages/components/use-autosave";
 import { usePageEditor } from "~/features/pages/components/use-page-editor";
@@ -21,6 +23,7 @@ type PageData = {
     title: string;
     doc: DocNode;
     shareId: string | null;
+    plan: PagePlan | null;
     updatedAt: Date;
   };
   backlinks: { id: string; title: string }[];
@@ -53,6 +56,11 @@ export function PageScreen({ data }: { data: PageData }) {
           now={data.now}
         />
         <div className="ml-auto flex items-center gap-0.5">
+          <PlanButton
+            pageId={page.id}
+            plan={page.plan}
+            today={data.now.toISOString().slice(0, 10)}
+          />
           <ImageButton editor={editor} />
           <ShareButton pageId={page.id} shareId={page.shareId} />
           <DeletePageButton pageId={page.id} />

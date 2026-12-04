@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
-import type { Lookups, Overview } from "~/features/issues/use-board-data";
+import type { Card, Lookups, Overview } from "~/features/issues/use-board-data";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
-import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
+import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { CommentList } from "~/features/issues/components/CommentList";
+import { IssuePreview } from "~/features/issues/components/IssuePreview";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
 import { StatusPicker } from "~/features/issues/components/StatusPicker";
@@ -26,6 +27,7 @@ const panelClasses =
 
 export function IssuePanel({
   issueRef,
+  cards,
   overview,
   lookup,
   viewerId,
@@ -34,6 +36,7 @@ export function IssuePanel({
   onClose,
 }: {
   issueRef: string | undefined;
+  cards: Card[];
   overview: Overview;
   lookup: Lookups;
   viewerId: string;
@@ -68,7 +71,15 @@ export function IssuePanel({
           aria-label="Issue"
         >
           {shown && (
-            <Suspense fallback={<PanelMessage text="Opening…" />}>
+            <Suspense
+              fallback={
+                <IssuePreview
+                  issueRef={shown}
+                  card={cards.find((c) => c.identifier === shown)}
+                  lookup={lookup}
+                />
+              }
+            >
               <IssueBody
                 issueRef={shown}
                 overview={overview}
@@ -84,10 +95,6 @@ export function IssuePanel({
       </Dialog.Portal>
     </Dialog.Root>
   );
-}
-
-function PanelMessage({ text }: { text: string }) {
-  return <p className="text-fg-subtle p-6 text-sm">{text}</p>;
 }
 
 function IssueBody({
@@ -275,7 +282,7 @@ function TitleEditor({
         }
         if (e.key === "Escape") setValue(title);
       }}
-      className="font-display rounded-control focus-visible:bg-raised/50 field-sizing-content w-full resize-none bg-transparent text-2xl leading-tight font-medium tracking-tight outline-none"
+      className="font-display field-sizing-content w-full resize-none bg-transparent text-2xl leading-tight font-medium tracking-tight outline-none"
     />
   );
 }
