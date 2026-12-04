@@ -15,7 +15,8 @@ export type SuiteAppId =
   | "sheets"
   | "photos"
   | "split"
-  | "map";
+  | "map"
+  | "time";
 
 export type SuiteApp = {
   id: SuiteAppId;
@@ -65,6 +66,7 @@ export const suiteApps: SuiteApp[] = [
   { id: "photos", name: "Photos", job: "Photos and videos", subdomain: "photos", devPort: 3140, accountDatabase: "tenant" },
   { id: "split", name: "Split", job: "Shared expenses", subdomain: "split", devPort: 3160, accountDatabase: "tenant" },
   { id: "map", name: "Map", job: "Maps, routes and live traffic", subdomain: "map", devPort: 3175, accountDatabase: "tenant" },
+  { id: "time", name: "Time", job: "Time tracking", subdomain: "time", devPort: 3165, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];
 
