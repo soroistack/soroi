@@ -43,7 +43,6 @@ export function Button({
         grow && styles.grow,
         {
           backgroundColor: background,
-          borderColor: kind === "plain" ? colors.line : background,
           opacity: busy || disabled ? 0.5 : 1,
         },
       ]}
@@ -62,7 +61,6 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 16,
     borderRadius: radius.control,
-    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },

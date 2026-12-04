@@ -4,11 +4,13 @@ import { Easing } from "react-native-reanimated";
 // The Soroi Desktop palettes: Rosé Pine Dawn when the phone is light, Rosé Pine when it is dark.
 // Text colours on the light page are darkened until they reach 4.5:1, as the desktop `readable` does.
 // add is money owed to someone, del is money they owe.
+// No borders on blocks: surface sits on canvas by tone, raised is a control, selected is a picked or focused control.
 
 const light = {
   canvas: "#faf4ed",
-  surface: "#fffaf3",
-  raised: "#f2e9e1",
+  surface: "#f2e9e1",
+  raised: "#dfdad9",
+  selected: "#fffaf3",
   pressed: "#f4ede8",
   line: "#dfdad9",
   lineStrong: "#cecacd",
@@ -30,6 +32,7 @@ const dark: Colors = {
   canvas: "#191724",
   surface: "#1f1d2e",
   raised: "#26233a",
+  selected: "#403d52",
   pressed: "#21202e",
   line: "#403d52",
   lineStrong: "#524f67",

@@ -15,7 +15,7 @@ export function Segmented<T extends string>({
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.track, { backgroundColor: colors.raised }]}
+      style={[styles.track, { backgroundColor: colors.surface }]}
     >
       {options.map(([key, label]) => {
         const on = key === value;
@@ -29,13 +29,7 @@ export function Segmented<T extends string>({
               void selectionAsync();
               onChange(key);
             }}
-            style={[
-              styles.option,
-              on && {
-                backgroundColor: colors.canvas,
-                borderColor: colors.line,
-              },
-            ]}
+            style={[styles.option, on && { backgroundColor: colors.selected }]}
           >
             <Text
               style={[styles.label, { color: on ? colors.fg : colors.fgMuted }]}
@@ -55,8 +49,6 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 32,
     borderRadius: radius.chip,
-    borderWidth: 1,
-    borderColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },

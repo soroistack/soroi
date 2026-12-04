@@ -50,7 +50,6 @@ export function PayersSection({ form }: { form: ExpenseForm }) {
                   {
                     color: colors.fg,
                     backgroundColor: colors.surface,
-                    borderColor: colors.line,
                   },
                 ]}
               />
@@ -97,7 +96,6 @@ const styles = StyleSheet.create({
     width: 120,
     height: 40,
     borderRadius: radius.control,
-    borderWidth: 1,
     paddingHorizontal: 10,
     textAlign: "right",
     fontFamily: fonts.mono,

@@ -36,8 +36,7 @@ export function Field({
           styles.input,
           {
             color: colors.fg,
-            backgroundColor: colors.surface,
-            borderColor: focused ? colors.accent : colors.line,
+            backgroundColor: focused ? colors.selected : colors.surface,
           },
           style,
         ]}
@@ -55,7 +54,6 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 44,
     borderRadius: radius.control,
-    borderWidth: 1,
     paddingHorizontal: 12,
     fontFamily: fonts.body,
     fontSize: 16,

@@ -24,12 +24,15 @@ export function Choice({
       style={[
         styles.choice,
         selected
-          ? { backgroundColor: colors.accentSoft, borderColor: colors.accent }
-          : { backgroundColor: colors.surface, borderColor: colors.line },
+          ? { backgroundColor: colors.accentSoft }
+          : { backgroundColor: colors.surface },
       ]}
     >
       <Text
-        style={[styles.label, { color: selected ? colors.fg : colors.fgMuted }]}
+        style={[
+          styles.label,
+          { color: selected ? colors.accent : colors.fgMuted },
+        ]}
       >
         {label}
       </Text>
@@ -42,7 +45,6 @@ const styles = StyleSheet.create({
     minHeight: 36,
     paddingHorizontal: 12,
     borderRadius: radius.chip,
-    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },

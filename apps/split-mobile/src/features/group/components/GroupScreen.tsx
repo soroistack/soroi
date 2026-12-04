@@ -194,7 +194,6 @@ export function GroupScreen() {
           {
             paddingBottom: insets.bottom + 12,
             backgroundColor: colors.canvas,
-            borderTopColor: colors.line,
           },
         ]}
       >
@@ -249,7 +248,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 16,
     paddingTop: 12,
-    borderTopWidth: 1,
     gap: 10,
   },
   buttons: { flexDirection: "row", gap: 10 },

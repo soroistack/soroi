@@ -14,13 +14,7 @@ export function Card({
 }) {
   const colors = useColors();
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.line },
-        style,
-      ]}
-    >
+    <View style={[styles.card, { backgroundColor: colors.surface }, style]}>
       {title ? (
         <Text style={[styles.title, { color: colors.fgMuted }]}>{title}</Text>
       ) : null}
@@ -32,7 +26,6 @@ export function Card({
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.panel,
-    borderWidth: 1,
     padding: 14,
     gap: 10,
   },

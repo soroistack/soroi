@@ -52,8 +52,7 @@ export function SettleCard({ group }: { group: GroupData }) {
               style={({ pressed }) => [
                 styles.record,
                 {
-                  backgroundColor: pressed ? colors.pressed : colors.raised,
-                  borderColor: colors.line,
+                  backgroundColor: pressed ? colors.selected : colors.raised,
                 },
               ]}
             >
@@ -81,7 +80,6 @@ const styles = StyleSheet.create({
     height: 32,
     paddingHorizontal: 12,
     borderRadius: radius.chip,
-    borderWidth: 1,
     justifyContent: "center",
   },
   recordText: { fontFamily: fonts.medium, fontSize: 13 },

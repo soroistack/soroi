@@ -23,20 +23,9 @@ export function Totals({ groups }: { groups: GroupSummary[] }) {
     { label: "You owe", lines: sums(groups, -1), color: colors.del },
   ];
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.line },
-      ]}
-    >
-      {columns.map((column, index) => (
-        <View
-          key={column.label}
-          style={[
-            styles.column,
-            index > 0 && { borderLeftWidth: 1, borderLeftColor: colors.line },
-          ]}
-        >
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+      {columns.map((column) => (
+        <View key={column.label} style={styles.column}>
           <Text style={[styles.label, { color: colors.fgMuted }]}>
             {column.label}
           </Text>
@@ -61,7 +50,6 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     borderRadius: radius.panel,
-    borderWidth: 1,
     paddingVertical: 14,
   },
   column: { flex: 1, paddingHorizontal: 14, gap: 4 },

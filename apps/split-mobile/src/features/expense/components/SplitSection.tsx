@@ -72,11 +72,8 @@ export function SplitSection({ form }: { form: ExpenseForm }) {
                     style={[
                       styles.box,
                       included
-                        ? {
-                            backgroundColor: colors.accent,
-                            borderColor: colors.accent,
-                          }
-                        : { borderColor: colors.lineStrong },
+                        ? { backgroundColor: colors.accent }
+                        : { backgroundColor: colors.raised },
                     ]}
                   >
                     {included ? (
@@ -115,7 +112,6 @@ export function SplitSection({ form }: { form: ExpenseForm }) {
                       {
                         color: colors.fg,
                         backgroundColor: colors.surface,
-                        borderColor: colors.line,
                       },
                     ]}
                   />
@@ -163,7 +159,6 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 5,
-    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -172,7 +167,6 @@ const styles = StyleSheet.create({
     width: 96,
     height: 40,
     borderRadius: radius.control,
-    borderWidth: 1,
     paddingHorizontal: 10,
     textAlign: "right",
     fontFamily: fonts.mono,

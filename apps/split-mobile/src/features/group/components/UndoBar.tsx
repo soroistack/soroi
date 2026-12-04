@@ -15,10 +15,7 @@ export function UndoBar({ groupId }: { groupId: string }) {
     <Animated.View
       entering={FadeInDown.duration(220).easing(easeOut)}
       exiting={FadeOutDown.duration(160)}
-      style={[
-        styles.bar,
-        { backgroundColor: colors.surface, borderColor: colors.line },
-      ]}
+      style={[styles.bar, { backgroundColor: colors.surface }]}
     >
       <Text numberOfLines={1} style={[styles.text, { color: colors.fg }]}>
         Deleted {undo.label}.
@@ -50,7 +47,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: radius.control,
-    borderWidth: 1,
     paddingHorizontal: 14,
     height: 44,
   },

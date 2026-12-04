@@ -49,7 +49,7 @@ export function BalanceCard({ group }: { group: GroupData }) {
           </View>
         );
       })}
-      <View style={[styles.spent, { borderTopColor: colors.line }]}>
+      <View style={styles.spent}>
         <Text style={[styles.spentLabel, { color: colors.fgMuted }]}>
           Total spent
         </Text>
@@ -75,8 +75,7 @@ const styles = StyleSheet.create({
   spent: {
     flexDirection: "row",
     justifyContent: "space-between",
-    borderTopWidth: 1,
-    paddingTop: 10,
+    paddingTop: 6,
   },
   spentLabel: { fontFamily: fonts.body, fontSize: 13 },
   spentAmount: { fontFamily: fonts.mono, fontSize: 13 },
