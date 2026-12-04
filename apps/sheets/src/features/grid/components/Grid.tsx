@@ -13,6 +13,7 @@ import {
 import { CellEditor } from "~/features/grid/components/CellEditor";
 import { ColumnHeader } from "~/features/grid/components/ColumnHeader";
 import { GridRow } from "~/features/grid/components/GridRow";
+import { RefBoxes } from "~/features/grid/components/RefBoxes";
 import { SelectionBox } from "~/features/grid/components/SelectionBox";
 import {
   colEdges,
@@ -60,7 +61,7 @@ export function Grid({
     startW: number;
     width: number;
   } | null>(null);
-  const dragging = useRef<"cells" | "rows" | "cols" | null>(null);
+  const dragging = useRef<"cells" | "rows" | "cols" | "pick" | null>(null);
   const { selection, area, active, edit } = sheet;
 
   const lines = useMemo(() => {
@@ -155,8 +156,9 @@ export function Grid({
     if (event.button !== 0 || (event.target as HTMLElement).closest("input"))
       return;
     const hit = posFrom(event);
-    if (hit.cell && edit && sheet.pickRef(hit.cell)) {
+    if (hit.cell && edit && sheet.pickRef(hit.cell, event.shiftKey)) {
       event.preventDefault();
+      dragging.current = "pick";
       return;
     }
     if (edit) sheet.commit(null);
@@ -187,6 +189,7 @@ export function Grid({
   function onMouseOver(event: MouseEvent) {
     if (!dragging.current) return;
     const hit = posFrom(event);
+    if (dragging.current === "pick" && hit.cell) sheet.pickRef(hit.cell, true);
     if (dragging.current === "cells" && hit.cell) sheet.select(hit.cell, true);
     if (dragging.current === "rows") {
       const row = hit.row ?? hit.cell?.row;
@@ -274,6 +277,16 @@ export function Grid({
         </div>
         {rows}
         <SelectionBox area={area} active={active} edges={edges} />
+        {edit ? (
+          <RefBoxes
+            text={edit.text}
+            picked={edit.picked}
+            tabName={wb.tab.name}
+            edges={edges}
+            rowCount={rowCount}
+            colCount={colCount}
+          />
+        ) : null}
         {edit ? (
           <CellEditor
             text={edit.text}

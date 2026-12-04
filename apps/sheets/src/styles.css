@@ -10,6 +10,11 @@
   --accent-ink: oklch(0.98 0.02 130);
   --cell-head: oklch(0.955 0.008 245);
   --cell-pick: oklch(0.6 0.13 130 / 0.12);
+  --ref-1: oklch(0.55 0.17 250);
+  --ref-2: oklch(0.6 0.17 50);
+  --ref-3: oklch(0.55 0.18 310);
+  --ref-4: oklch(0.55 0.11 190);
+  --ref-5: oklch(0.58 0.19 10);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -18,6 +23,11 @@
     --accent-ink: oklch(0.22 0.05 130);
     --cell-head: oklch(0.24 0.02 262);
     --cell-pick: oklch(0.8 0.15 130 / 0.14);
+    --ref-1: oklch(0.75 0.14 250);
+    --ref-2: oklch(0.78 0.14 60);
+    --ref-3: oklch(0.75 0.15 310);
+    --ref-4: oklch(0.78 0.11 190);
+    --ref-5: oklch(0.75 0.16 10);
   }
 }
 
@@ -25,6 +35,11 @@
   --color-cell-head: var(--cell-head);
   --color-cell-pick: var(--cell-pick);
   --color-grid-line: var(--grid-line);
+  --color-ref-1: var(--ref-1);
+  --color-ref-2: var(--ref-2);
+  --color-ref-3: var(--ref-3);
+  --color-ref-4: var(--ref-4);
+  --color-ref-5: var(--ref-5);
 }
 
 /* Native option lists take the page colours, so text never sits on a background of the same colour. */

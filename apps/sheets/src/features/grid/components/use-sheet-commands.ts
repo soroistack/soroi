@@ -4,12 +4,13 @@ import type {
   CellChange,
   Copied,
   GridCell,
+  Picked,
   Pos,
   Selection,
 } from "~/features/grid/selection";
 import { useRef, useState } from "react";
 import { parseDelimited, writeDelimited } from "~/features/csv/delimited";
-import { cellKey, cellName, keyCol, keyRow } from "~/features/formulas/address";
+import { cellKey, keyCol, keyRow } from "~/features/formulas/address";
 import { displayValue } from "~/features/formulas/values";
 import {
   areaOf,
@@ -17,8 +18,10 @@ import {
   clampPos,
   fill,
   jump,
+  livePick,
   pasteChanges,
   pickAt,
+  pickCell,
   START,
 } from "~/features/grid/selection";
 
@@ -28,8 +31,8 @@ export type EditState = {
   mode: "type" | "edit";
   // Where the person types: in the cell or in the formula bar.
   source: "cell" | "bar";
-  // Where the reference picked by the last click starts. A next click replaces it.
-  picked?: number;
+  // The reference added by the last click, drag or arrow key. The next one replaces or extends it.
+  picked?: Picked;
 };
 
 const PAGE_ROWS = 20;
@@ -94,17 +97,14 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
     focusGrid();
   }
 
-  // While a formula is typed, a click on another cell adds its address.
-  function pickRef(pos: Pos) {
-    if (!edit || (pos.row === active.row && pos.col === active.col))
+  // While a formula is typed, a click on another cell adds its address. A drag or Shift makes a range.
+  function pickRef(pos: Pos, extend = false) {
+    if (!edit) return false;
+    if (!extend && pos.row === active.row && pos.col === active.col)
       return false;
-    const at = pickAt(edit.text, edit.picked ?? null);
-    if (at === null) return false;
-    setEdit({
-      ...edit,
-      text: edit.text.slice(0, at) + cellName(pos.row, pos.col),
-      picked: at,
-    });
+    const next = pickCell(edit.text, edit.picked, clampPos(pos), extend);
+    if (!next) return false;
+    setEdit({ ...edit, ...next });
     return true;
   }
 
@@ -244,11 +244,7 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
     } else if (key === "Escape") {
       event.preventDefault();
       cancel();
-    } else if (
-      edit.mode === "type" &&
-      edit.source === "cell" &&
-      !edit.text.startsWith("=")
-    ) {
+    } else if (edit.mode === "type" && edit.source === "cell") {
       const moves: Record<string, [number, number]> = {
         ArrowUp: [-1, 0],
         ArrowDown: [1, 0],
@@ -256,7 +252,20 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
         ArrowRight: [0, 1],
       };
       const move = moves[key];
-      if (move) {
+      if (!move) return;
+      // Where a formula has room for a reference, arrows point at cells. Shift makes a range.
+      if (pickAt(edit.text, edit.picked) !== null) {
+        event.preventDefault();
+        const live = livePick(edit.text, edit.picked);
+        const from = live ? live.focus : active;
+        const next = pickCell(
+          edit.text,
+          edit.picked,
+          clampPos({ row: from.row + move[0], col: from.col + move[1] }),
+          event.shiftKey && live !== null,
+        );
+        if (next) setEdit({ ...edit, ...next });
+      } else if (!edit.text.startsWith("=")) {
         event.preventDefault();
         commit({ dr: move[0], dc: move[1] });
       }
