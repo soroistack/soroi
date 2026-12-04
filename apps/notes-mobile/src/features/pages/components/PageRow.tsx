@@ -6,7 +6,7 @@ import {
   NotificationFeedbackType,
 } from "expo-haptics";
 import { router } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { DeleteAction } from "~/features/pages/components/DeleteAction";
 import { when } from "~/features/pages/when";
@@ -32,9 +32,10 @@ export function PageRow({ page, showUnsynced }: Props) {
       renderRightActions={(progress) => <DeleteAction progress={progress} />}
     >
       <PressScale
-        onPress={() =>
-          router.push({ pathname: "/page/[id]", params: { id: page.id } })
-        }
+        onPress={() => {
+          Keyboard.dismiss();
+          router.push({ pathname: "/page/[id]", params: { id: page.id } });
+        }}
         style={[
           styles.row,
           { backgroundColor: colors.surface, borderColor: colors.line },
