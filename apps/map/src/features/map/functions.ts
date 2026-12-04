@@ -9,7 +9,7 @@ import {
   searchPlaces,
 } from "~/features/places/server/search";
 import { routeQuerySchema } from "~/features/routing/route-query";
-import { isRoutingUnavailable } from "~/features/routing/server/graphhopper";
+import { isRoutingUnavailable } from "~/features/routing/server/graph";
 import { planRoutes } from "~/features/routing/server/plan";
 import { flowSegments, roadEvents } from "~/features/traffic/server/state";
 

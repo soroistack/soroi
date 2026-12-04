@@ -13,9 +13,6 @@ import type { ReadableStream } from "node:stream/web";
 
 import { DATA_DIR, files, REGION } from "./paths";
 
-// Pinned versions. A new version needs a rebuild of the tiles or the graph.
-const GRAPHHOPPER =
-  "https://github.com/graphhopper/graphhopper/releases/download/11.1/graphhopper-web-11.1.jar";
 // Glyphs for map labels (Noto Sans, OFL), made by Protomaps from the same fonts.
 const FONTS =
   "https://codeload.github.com/protomaps/basemaps-assets/zip/refs/heads/main";
@@ -44,7 +41,6 @@ await download(
   files.osm,
   { force: fresh },
 );
-await download(GRAPHHOPPER, files.graphhopper);
 
 if (!existsSync(resolve(files.fonts, "Noto Sans Regular"))) {
   const zip = resolve(DATA_DIR, "basemaps-assets.zip");

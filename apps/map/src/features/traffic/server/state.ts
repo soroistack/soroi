@@ -45,7 +45,7 @@ const live: Live = (holder.soroiMapTraffic ??= {
   started: false,
 });
 
-// Map matching runs on the routing server, so only a few windows go at once.
+// Map matching runs in this process and holds it for a moment, so only a few windows go at once.
 const MAX_MATCHING = 3;
 const MAX_QUEUE = 400;
 

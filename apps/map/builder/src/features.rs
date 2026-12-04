@@ -430,7 +430,7 @@ pub fn build(data: &OsmData) -> Vec<Feature> {
             relation
                 .ways
                 .iter()
-                .filter(|(_, is_inner)| *is_inner == inner)
+                .filter(|(_, role)| (role == "inner") == inner)
                 .filter_map(|(id, _)| data.ways.get(id).map(|w| w.refs.clone()))
                 .collect()
         };

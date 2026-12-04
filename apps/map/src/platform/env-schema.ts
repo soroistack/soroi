@@ -29,11 +29,8 @@ export const serverEnvSchema = z.object({
   MAP_DATA_DIR: z.string().default("data"),
   // The PMTiles file inside MAP_DATA_DIR.
   MAP_TILES: z.string().default("estonia.pmtiles"),
-  // The GraphHopper routing server (`pnpm routing`).
-  GRAPHHOPPER_URL: z
-    .string()
-    .startsWith("http")
-    .default("http://localhost:8989"),
+  // The road graph file inside MAP_DATA_DIR, built by `pnpm data:routing`.
+  MAP_GRAPH: z.string().default("estonia.graph"),
   // Polls open traffic feeds. Off in tests.
   TRAFFIC_FEEDS: z.enum(["on", "off"]).default("on"),
 });

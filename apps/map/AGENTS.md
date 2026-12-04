@@ -20,13 +20,20 @@ KAA-51. Estonia first. No external map services at run time: tiles, fonts, searc
 
 ## Data
 
-`pnpm data:download` gets the OSM extract (Geofabrik), the GraphHopper jar and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git.
+`pnpm data:download` gets the OSM extract (Geofabrik) and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git. No Java and no routing server: our Rust builder (`builder/`, needs cargo) makes both data files, and the app routes in its own process.
 
-- `pnpm data:tiles`: our Rust builder (`builder/`, needs cargo) makes `data/estonia.pmtiles` in about 20 s. Layer and class names follow OpenMapTiles, plus an `earth` layer: land comes from `natural=coastline`, and the style's background is the sea. `/tiles/:z/:x/:y` serves z/x/y tiles from it, so clients need no PMTiles code. Without the file the route answers 503. The server opens a rebuilt file within 10 s.
+- `pnpm data:tiles` makes `data/estonia.pmtiles` in about 20 s. Layer and class names follow OpenMapTiles, plus an `earth` layer: land comes from `natural=coastline`, and the style's background is the sea. `/tiles/:z/:x/:y` serves z/x/y tiles from it, so clients need no PMTiles code. Without the file the route answers 503. The server opens a rebuilt file within 10 s.
 - The builder keeps only what the style draws. A new style layer or class needs a change in `builder/src/features.rs` and a rebuild. Run `cargo test` and `cargo clippy` in `builder/` when you change it.
-- `pnpm data:routing` imports the GraphHopper graph, `pnpm routing` serves it on `GRAPHHOPPER_URL`. Profiles car, bike and foot use LM, not CH: CH cannot take the per-request `custom_model` that carries traffic.
+- `pnpm data:routing` makes `data/estonia.graph` (`MAP_GRAPH`) in about 5 s: junctions, roads with speed and access per mode and direction, posted limits, turn restrictions, ferries and car barriers. Speeds and access rules live in `builder/src/graph.rs`.
 - `pnpm data:places` fills `map.place` from the extract. Run it again after a new download.
-- `MAP_REGION` picks another Geofabrik region. All three builds follow it.
+- `MAP_REGION` picks another Geofabrik region. All three builds follow it. Default car speeds and the "EE:urban" style limits in `graph.rs` are Estonian.
+
+## Routing
+
+- `routing/server/graph.ts` loads the graph into typed arrays on the first route request (about 1 s) and again within 10 s after a rebuild. Without the file routes answer "Routing is offline".
+- `search.ts` is A* over directed edges, so turn restrictions, the U-turn ban and turn costs work. Costs are seconds; traffic and alternative penalties only add cost, so the estimate stays safe.
+- Alternatives: the roads of earlier routes cost 1.6 times more each round. A new route counts when it is at most 35% slower and shares under 70% of its length. A long trip with alternatives takes about 3 s; one search under 1 s.
+- `maneuvers.ts` makes the turn steps from bearings, street names, roundabouts and slip roads. Keep the `NavRoute` shape: the web map, the phone app and `packages/map-nav` read it.
 
 ## Search
 
@@ -38,9 +45,9 @@ KAA-51. Estonia first. No external map services at run time: tiles, fonts, searc
 
 - `traffic/server/state.ts` keeps the live picture in memory on `globalThis`, one copy per process. Nothing is stored. The first traffic or route request starts the feeds. `TRAFFIC_FEEDS=off` stops them (tests).
 - Road events come from Tark Tee ArcGIS layers: restrictions, Tallinn street works and speed cameras.
-- Flow comes from probes: Tallinn bus GPS (`gps.txt`, every 10 s) and the phone app's opt-in "Share my speed". A 60 s window of one vehicle is map-matched by GraphHopper. Its speed is compared with the free-flow time on the matched road. Buses stop at stops, so their ratio is divided by 0.75.
+- Flow comes from probes: Tallinn bus GPS (`gps.txt`, every 10 s) and the phone app's opt-in "Share my speed". A 60 s window of one vehicle is map-matched on our graph (`matching.ts`: each fix to its nearest car road, joined by the fastest path). Its speed is compared with the free-flow time on the matched road. Buses stop at stops, so their ratio is divided by 0.75.
 - A road piece (about 40 m, one direction) is slow or jammed only when two vehicles saw it in the last 15 minutes. One slow bus is not traffic.
-- Routes see traffic through `traffic-model.ts`: closures, jams, slow roads and speed limits become `custom_model` areas. Do not use the Tark Tee Waze layer: it is Waze data with Waze terms.
+- Routes see traffic through `traffic-model.ts`: closures, jams, slow roads and speed limits become a cost factor per road direction, in proportion to how much of the road they cover. Do not use the Tark Tee Waze layer: it is Waze data with Waze terms.
 - More sources and other countries: `docs/traffic-sources.md`.
 
 ## Data rules

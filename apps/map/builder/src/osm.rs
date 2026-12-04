@@ -13,11 +13,14 @@ pub struct Way {
 
 pub struct Relation {
     pub tags: Tags,
-    /// Member ways with `true` for the role "inner".
-    pub ways: Vec<(i64, bool)>,
+    /// Member ways with their roles.
+    pub ways: Vec<(i64, String)>,
+    /// Member nodes with their roles, such as the "via" node of a turn restriction.
+    pub nodes: Vec<(i64, String)>,
 }
 
 pub struct TaggedNode {
+    pub id: i64,
     pub lon: f64,
     pub lat: f64,
     pub tags: Tags,
@@ -72,7 +75,8 @@ fn collect_tags<'a>(iter: impl Iterator<Item = (&'a str, &'a str)>) -> Tags {
     iter.map(|(k, v)| (k.to_owned(), v.to_owned())).collect()
 }
 
-fn relation_wanted(tags: &Tags) -> bool {
+/// Multipolygons and country borders, for the tiles.
+pub fn map_relation(tags: &Tags) -> bool {
     match tag(tags, "type") {
         Some("multipolygon") => true,
         Some("boundary") => tag(tags, "admin_level") == Some("2"),
@@ -101,6 +105,7 @@ fn merge(mut a: Chunk, mut b: Chunk) -> Chunk {
 /// untagged ways it must keep as relation members.
 pub fn read(
     path: &str,
+    relation_wanted: impl Fn(&Tags) -> bool + Sync,
     way_wanted: impl Fn(&Tags) -> bool + Sync,
     node_wanted: impl Fn(&Tags) -> bool + Sync,
 ) -> Result<OsmData> {
@@ -111,12 +116,18 @@ pub fn read(
                 if !relation_wanted(&tags) {
                     return Vec::new();
                 }
-                let ways = relation
-                    .members()
-                    .filter(|m| m.member_type == RelMemberType::Way)
-                    .map(|m| (m.member_id, m.role().unwrap_or("") == "inner"))
-                    .collect();
-                vec![Relation { tags, ways }]
+                let members = |kind: RelMemberType| -> Vec<(i64, String)> {
+                    relation
+                        .members()
+                        .filter(|m| m.member_type == kind)
+                        .map(|m| (m.member_id, m.role().unwrap_or("").to_owned()))
+                        .collect()
+                };
+                vec![Relation {
+                    tags,
+                    ways: members(RelMemberType::Way),
+                    nodes: members(RelMemberType::Node),
+                }]
             }
             _ => Vec::new(),
         },
@@ -142,6 +153,7 @@ pub fn read(
                     let tags = collect_tags(node.tags());
                     if !tags.is_empty() && node_wanted(&tags) {
                         chunk.tagged.push(TaggedNode {
+                            id: node.id(),
                             lon: node.lon(),
                             lat: node.lat(),
                             tags,
@@ -155,6 +167,7 @@ pub fn read(
                     let tags = collect_tags(node.tags());
                     if !tags.is_empty() && node_wanted(&tags) {
                         chunk.tagged.push(TaggedNode {
+                            id: node.id(),
                             lon: node.lon(),
                             lat: node.lat(),
                             tags,

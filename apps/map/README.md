@@ -4,21 +4,20 @@ A map of Estonia with search, routes for car, bike and foot, and live traffic. T
 
 ## Run it
 
-Needs Node 24.7+ (`fnm use`), Rust (cargo) for the tile build, Java 21+ for routing, and the suite Postgres on port 5432. Login is optional: the map works signed out.
+Needs Node 24.7+ (`fnm use`), Rust (cargo) for the data builds, and the suite Postgres on port 5432. Login is optional: the map works signed out.
 
 ```sh
 pnpm install
 pnpm db:migrate        # auth tables, then the "map" schema (needs pg_trgm)
 pnpm db:migrate:test
-pnpm data:download     # OSM extract, GraphHopper, fonts into data/
+pnpm data:download     # OSM extract and fonts into data/
 pnpm data:tiles        # data/estonia.pmtiles, Rust builder in builder/
-pnpm data:routing      # GraphHopper graph
+pnpm data:routing      # data/estonia.graph, the road graph
 pnpm data:places       # search index
-pnpm routing           # GraphHopper on localhost:8989, keep it running
 pnpm dev               # http://map.soroi.localhost:3175
 ```
 
-`pnpm data:build` runs the four data steps in a row. Without tiles the map is an empty grid; without `pnpm routing` routes say "Routing is offline".
+`pnpm data:build` runs the four data steps in a row. Without tiles the map is empty; without the graph routes say "Routing is offline". Routing runs inside the app: no Java and no routing server.
 
 ## What it does
 

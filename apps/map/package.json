@@ -21,10 +21,9 @@
     "db:migrate:test": "dotenv -e .env.test -- tsx scripts/migrate.ts",
     "data:download": "tsx scripts/data/download.ts",
     "data:tiles": "tsx scripts/data/tiles.ts",
-    "data:routing": "tsx scripts/data/routing.ts import",
+    "data:routing": "tsx scripts/data/routing.ts",
     "data:places": "dotenv -- tsx scripts/data/places.ts",
-    "data:build": "pnpm data:download && pnpm data:tiles && pnpm data:routing && pnpm data:places",
-    "routing": "tsx scripts/data/routing.ts serve"
+    "data:build": "pnpm data:download && pnpm data:tiles && pnpm data:routing && pnpm data:places"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",

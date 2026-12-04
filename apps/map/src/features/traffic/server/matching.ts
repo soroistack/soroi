@@ -1,5 +1,11 @@
+import type { Graph } from "~/features/routing/server/graph";
+import type { Piece } from "~/features/routing/server/search";
 import type { LngLat } from "~/features/traffic/road-event";
-import { env } from "~/platform/env";
+import { distance } from "@soroi/map-nav";
+import { FLAG_SMALL_CAR, routingGraph } from "~/features/routing/server/graph";
+import { walk } from "~/features/routing/server/route";
+import { search } from "~/features/routing/server/search";
+import { edgesNear } from "~/features/routing/server/snap";
 
 export type TrackFix = { position: LngLat; time: number };
 
@@ -10,46 +16,51 @@ export type MatchedDrive = {
   freeFlowSeconds: number;
 };
 
-function gpx(fixes: TrackFix[]) {
-  const points = fixes
-    .map(
-      (f) =>
-        `<trkpt lat="${f.position[1]}" lon="${f.position[0]}"><time>${new Date(f.time).toISOString()}</time></trkpt>`,
-    )
-    .join("");
-  return `<?xml version="1.0"?><gpx version="1.1" creator="soroi-map"><trk><trkseg>${points}</trkseg></trk></gpx>`;
+const GPS_METRES = 40;
+
+function carRoad(graph: Graph, position: LngLat) {
+  return edgesNear(
+    graph,
+    position,
+    GPS_METRES,
+    (edge) =>
+      (graph.carFwd[edge]! > 0 || graph.carBwd[edge]! > 0) &&
+      !(graph.flags[edge]! & FLAG_SMALL_CAR),
+  )[0];
 }
 
-/** Snaps a GPS track to the road network with GraphHopper's map matching. */
+/**
+ * Snaps a GPS track to the roads: each fix goes to its nearest car road, and the fastest
+ * way joins them. A path much longer than the track means a bad snap, so it is dropped.
+ */
+export function matchOnGraph(
+  graph: Graph,
+  fixes: TrackFix[],
+): MatchedDrive | null {
+  const snaps = fixes.flatMap((fix) => carRoad(graph, fix.position) ?? []);
+  if (snaps.length < 2) return null;
+  const legs: Piece[][] = [];
+  for (let i = 1; i < snaps.length; i++) {
+    const leg = search(graph, snaps[i - 1]!, snaps[i]!, { mode: "car" });
+    if (!leg) return null;
+    legs.push(leg.pieces);
+  }
+  const { coordinates, steps } = walk(graph, legs, "car");
+  const length = steps.reduce((total, step) => total + step.distance, 0);
+  let track = 0;
+  for (let i = 1; i < fixes.length; i++)
+    track += distance(fixes[i - 1]!.position, fixes[i]!.position);
+  if (coordinates.length < 2 || length < 20 || length > track * 1.6 + 100)
+    return null;
+  return {
+    line: coordinates,
+    distance: length,
+    freeFlowSeconds: steps.reduce((total, step) => total + step.freeFlow, 0),
+  };
+}
+
 export async function matchTrack(
   fixes: TrackFix[],
 ): Promise<MatchedDrive | null> {
-  const params = new URLSearchParams({
-    profile: "car",
-    points_encoded: "false",
-    gps_accuracy: "25",
-    instructions: "false",
-  });
-  const response = await fetch(`${env.GRAPHHOPPER_URL}/match?${params}`, {
-    method: "POST",
-    headers: { "content-type": "application/gpx+xml" },
-    body: gpx(fixes),
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) return null;
-  const body = (await response.json()) as {
-    paths?: {
-      distance: number;
-      time: number;
-      points: { coordinates: LngLat[] };
-    }[];
-  };
-  const path = body.paths?.[0];
-  if (!path || path.points.coordinates.length < 2 || path.distance < 20)
-    return null;
-  return {
-    line: path.points.coordinates,
-    distance: path.distance,
-    freeFlowSeconds: path.time / 1000,
-  };
+  return matchOnGraph(routingGraph(), fixes);
 }

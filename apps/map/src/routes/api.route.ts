@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { routeQuerySchema } from "~/features/routing/route-query";
-import { isRoutingUnavailable } from "~/features/routing/server/graphhopper";
+import { isRoutingUnavailable } from "~/features/routing/server/graph";
 import { planRoutes } from "~/features/routing/server/plan";
 
 export const Route = createFileRoute("/api")({

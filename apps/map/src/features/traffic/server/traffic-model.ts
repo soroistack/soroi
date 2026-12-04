@@ -1,101 +1,130 @@
+import type { Graph } from "~/features/routing/server/graph";
 import type {
   FlowSegment,
   LngLat,
   RoadEvent,
 } from "~/features/traffic/road-event";
+import { turnDelta } from "~/features/routing/server/search";
+import { edgesNear } from "~/features/routing/server/snap";
 
-// Traffic reaches GraphHopper as a custom model: one multipolygon per speed class, made of
-// thin boxes around the slow or closed stretches. A box also covers a few metres of every
-// road that crosses it, which costs a crossing car about a second.
+// Traffic reaches the router as a cost factor per road direction. Each slow or closed line
+// is sampled every few metres, and each sample marks the car roads next to it that run the
+// same way. A road gets the factor in proportion to how much of it the line covers.
 
-const HALF_WIDTH_METRES = 7;
+const SAMPLE_METRES = 15;
+const NEAR_METRES = 12;
+// A road runs "the same way" when its bearing is within this many degrees of the line's.
+const SAME_WAY = 40;
+const CACHE_MS = 20_000;
 
-type Polygon = LngLat[][];
+const SPEED_SHARE = {
+  closed: 0.02,
+  jam: 0.25,
+  slow: 0.5,
+  limited: 0.7,
+} as const;
 
-function boxes(line: LngLat[]): Polygon[] {
-  const out: Polygon[] = [];
-  for (let i = 1; i < line.length; i++) {
-    const [ax, ay] = line[i - 1]!;
-    const [bx, by] = line[i]!;
-    const scale = Math.cos((ay * Math.PI) / 180);
-    const dx = (bx - ax) * scale;
-    const dy = by - ay;
-    const length = Math.hypot(dx, dy);
-    if (length === 0) continue;
-    const off = HALF_WIDTH_METRES / 111_320;
-    const nx = (-dy / length) * off;
-    const ny = (dx / length) * off;
-    const ox = nx / scale;
-    // Ends reach out a little too, so boxes of one line overlap at the bends.
-    const ex = ((dx / length) * off) / scale;
-    const ey = (dy / length) * off;
-    out.push([
-      [
-        [ax - ox - ex, ay - ny - ey],
-        [bx - ox + ex, by - ny + ey],
-        [bx + ox + ex, by + ny + ey],
-        [ax + ox - ex, ay + ny - ey],
-        [ax - ox - ex, ay - ny - ey],
-      ],
-    ]);
-  }
-  return out;
+type Level = keyof typeof SPEED_SHARE;
+type Cover = Map<number, { metres: number; share: number }>;
+
+function bearing(a: LngLat, b: LngLat) {
+  const scale = Math.cos((a[1] * Math.PI) / 180);
+  const angle = Math.atan2((b[0] - a[0]) * scale, b[1] - a[1]);
+  return ((angle * 180) / Math.PI + 360) % 360;
 }
 
-const CLASSES = [
-  { id: "closed", factor: "0.02" },
-  { id: "jam", factor: "0.25" },
-  { id: "slow", factor: "0.5" },
-  { id: "limited", factor: "0.7" },
-] as const;
+function metres(a: LngLat, b: LngLat) {
+  const scale = Math.cos((a[1] * Math.PI) / 180);
+  return Math.hypot((b[0] - a[0]) * scale, b[1] - a[1]) * 111_320;
+}
 
-type ClassId = (typeof CLASSES)[number]["id"];
+function mark(
+  graph: Graph,
+  cover: Cover,
+  line: LngLat[],
+  level: Level,
+  bothWays: boolean,
+) {
+  const share = SPEED_SHARE[level];
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1]!;
+    const b = line[i]!;
+    const length = metres(a, b);
+    if (length === 0) continue;
+    const heading = bearing(a, b);
+    const samples = Math.max(1, Math.round(length / SAMPLE_METRES));
+    const step = length / samples;
+    for (let k = 0; k < samples; k++) {
+      const t = (k + 0.5) / samples;
+      const point: LngLat = [
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+      ];
+      const near = edgesNear(
+        graph,
+        point,
+        NEAR_METRES,
+        (edge) => graph.carFwd[edge]! > 0 || graph.carBwd[edge]! > 0,
+      );
+      for (const road of near) {
+        const delta = Math.abs(turnDelta(road.bearing, heading));
+        const states =
+          delta < SAME_WAY
+            ? [road.edge * 2]
+            : delta > 180 - SAME_WAY
+              ? [road.edge * 2 + 1]
+              : [];
+        if (bothWays && states.length)
+          states.splice(0, 1, road.edge * 2, road.edge * 2 + 1);
+        for (const state of states) {
+          const entry = cover.get(state) ?? { metres: 0, share };
+          entry.metres += step;
+          entry.share = Math.min(entry.share, share);
+          cover.set(state, entry);
+        }
+      }
+    }
+  }
+}
 
-export type TrafficModel = {
-  areas: {
-    type: "FeatureCollection";
-    features: {
-      type: "Feature";
-      id: ClassId;
-      properties: object;
-      geometry: { type: "MultiPolygon"; coordinates: Polygon[] };
-    }[];
-  };
-  speed: { if: string; multiply_by: string }[];
-};
-
-/** The custom model for car routes, or null when the roads are clear. */
-export function trafficModel(
+/** Cost factor by road direction: 1 is clear, 50 is closed along the whole road. */
+export function trafficFactors(
+  graph: Graph,
   events: RoadEvent[],
   flow: FlowSegment[],
-): TrafficModel | null {
-  const polygons: Record<ClassId, Polygon[]> = {
-    closed: [],
-    jam: [],
-    slow: [],
-    limited: [],
-  };
+): Map<number, number> {
+  const cover: Cover = new Map();
   for (const event of events) {
     if (!event.line) continue;
-    if (event.kind === "closure") polygons.closed.push(...boxes(event.line));
+    if (event.kind === "closure")
+      mark(graph, cover, event.line, "closed", true);
     if (event.kind === "speed-limited" || event.kind === "one-way-closed")
-      polygons.limited.push(...boxes(event.line));
+      mark(graph, cover, event.line, "limited", true);
   }
   for (const segment of flow)
-    polygons[segment.level].push(...boxes(segment.line));
+    mark(graph, cover, segment.line, segment.level, false);
 
-  const used = CLASSES.filter((c) => polygons[c.id].length);
-  if (!used.length) return null;
-  return {
-    areas: {
-      type: "FeatureCollection",
-      features: used.map((c) => ({
-        type: "Feature",
-        id: c.id,
-        properties: {},
-        geometry: { type: "MultiPolygon", coordinates: polygons[c.id] },
-      })),
-    },
-    speed: used.map((c) => ({ if: `in_${c.id}`, multiply_by: c.factor })),
-  };
+  const factors = new Map<number, number>();
+  for (const [state, { metres: covered, share }] of cover) {
+    const part = Math.min(1, covered / graph.edgeLength[state >>> 1]!);
+    factors.set(state, 1 + part * (1 / share - 1));
+  }
+  return factors;
+}
+
+let cached: { graph: Graph; at: number; factors: Map<number, number> } | null =
+  null;
+
+/** `trafficFactors`, worked out at most every 20 s. Feeds change slower than that. */
+export function currentTrafficFactors(
+  graph: Graph,
+  events: RoadEvent[],
+  flow: () => FlowSegment[],
+) {
+  const now = Date.now();
+  if (cached && cached.graph === graph && now - cached.at < CACHE_MS)
+    return cached.factors;
+  const factors = trafficFactors(graph, events, flow());
+  cached = { graph, at: now, factors };
+  return factors;
 }

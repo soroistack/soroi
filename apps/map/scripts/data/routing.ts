@@ -1,21 +1,23 @@
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
-import { DATA_DIR, files } from "./paths";
+import { files } from "./paths";
 
-// `import` builds the routing graph into data/graph-cache. `serve` runs the routing server on
-// localhost:8989 (and imports first when the graph is missing).
-const command = process.argv[2] === "serve" ? "server" : "import";
+// The road graph for routing, made by our Rust builder in builder/. The app loads it on the
+// first route request and again within 10 s after a rebuild.
 const result = spawnSync(
-  "java",
+  "cargo",
   [
-    `-Xmx${process.env.MAP_JAVA_MEMORY ?? "2g"}`,
-    `-Ddw.graphhopper.datareader.file=${files.osm}`,
-    "-jar",
-    files.graphhopper,
-    command,
-    resolve("routing/config.yml"),
+    "run",
+    "--release",
+    "--quiet",
+    "--manifest-path",
+    resolve("builder/Cargo.toml"),
+    "--",
+    "graph",
+    files.osm,
+    files.graph,
   ],
-  { stdio: "inherit", cwd: DATA_DIR },
+  { stdio: "inherit" },
 );
 process.exit(result.status ?? 1);
