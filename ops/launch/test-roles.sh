@@ -9,7 +9,7 @@ work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
 gitdb=soroi_launch_git
-roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_sheets soroi_photos soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test"
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_sheets soroi_photos soroi_split soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -33,11 +33,11 @@ done
 echo "Building in $work"
 tar -C "$src" --exclude=.git --exclude=.claude --exclude=node_modules --exclude=.output --exclude=dist \
   --exclude=target --exclude='.env*' --exclude=.data --exclude=.pgdata --exclude=.nitro --exclude=.tanstack \
-  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,docs,sheets,photos,analytics,errors,git} | tar -C "$work" -xf -
+  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,docs,sheets,photos,split,analytics,errors,git} | tar -C "$work" -xf -
 export CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev
 (cd "$work/packages/auth" && bun install --frozen-lockfile >/dev/null && bun run --filter @soroi/auth build >/dev/null)
 for p in suite ui; do (cd "$work/packages/$p" && pnpm install --frozen-lockfile --prefer-offline >/dev/null); done
-for app in account notes issues site translate design secrets posts calendar docs sheets photos analytics errors; do
+for app in account notes issues site translate design secrets posts calendar docs sheets photos split analytics errors; do
   (
     cd "$work/apps/$app"
     pnpm install --frozen-lockfile --prefer-offline >/dev/null
@@ -112,14 +112,14 @@ check "account made the auth tables" 1 "$(psql -d $db -qAtc "select count(*) fro
 psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
 # A second run with only the new passwords, like on the live database.
 psql -d "$db" -q -v translate_password=t -v design_password=d -v secrets_password=s -v analytics_password=a \
-  -v errors_password=e -v git_password=g -v deploy_password=y -v posts_password=p -v docs_password=o -v sheets_password=s -v photos_password=f -f ops/launch/roles.sql
+  -v errors_password=e -v git_password=g -v deploy_password=y -v posts_password=p -v docs_password=o -v sheets_password=s -v photos_password=f -v split_password=l -f ops/launch/roles.sql
 
 (cd "$work/run/notes" && POSTGRES_URL=postgres://soroi_notes@localhost:5432/$db node .output/release.cjs)
 # Calendar's grants on notes.page need Notes' tables, so its role comes after Notes' release, like on the live database.
 psql -d "$db" -q -v calendar_password=c -f ops/launch/roles.sql
 (cd "$work/run/calendar" && POSTGRES_URL=postgres://soroi_calendar@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/issues" && DATABASE_URL=postgres://soroi_issues@localhost:5432/$db node .output/release.cjs)
-for app in translate design secrets posts docs sheets photos; do
+for app in translate design secrets posts docs sheets photos split; do
   (cd "$work/run/$app" && POSTGRES_URL=postgres://soroi_$app@localhost:5432/$db node .output/release.cjs)
 done
 (cd "$work/run/analytics" && DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own node .output/release.mjs)
@@ -133,6 +133,7 @@ start calendar 4131 soroi_calendar POSTGRES_URL
 start docs 4145 soroi_docs POSTGRES_URL
 start sheets 4132 soroi_sheets POSTGRES_URL
 start photos 4140 soroi_photos POSTGRES_URL MEDIA_DIR="$work/run/photos/data/media"
+start split 4161 soroi_split POSTGRES_URL
 start analytics 4114 soroi_analytics IDENTITY_DATABASE_URL BASE_URL=https://analytics.soroi.dev \
   DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own
 start errors 4160 soroi_errors IDENTITY_DATABASE_URL DATABASE_PATH="$work/run/errors/data/errors.db"
@@ -162,7 +163,7 @@ SQL
 for name in __Secure-soroi soroi __Secure-soroi_session soroi_session; do jar="${jar:-}$name=$token; "; done
 check "account home signed in" 200 "$(code http://127.0.0.1:4175/ "$jar")"
 check "account people page" 200 "$(code http://127.0.0.1:4175/people "$jar")"
-for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 sheets:4132 photos:4140 analytics:4114 errors:4160 git:4105; do
+for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 sheets:4132 photos:4140 split:4161 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed out shows its landing page" 200 "$(curl -s -o "$work/$name.landing.html" -w '%{http_code}' "http://127.0.0.1:${app##*:}/")"
   check "$name landing is canonical" yes "$(grep -q "rel=\"canonical\" href=\"https://$name.soroi.dev/\"" "$work/$name.landing.html" && echo yes || echo no)"
@@ -172,7 +173,7 @@ check "notes signed in" 200 "$(curl -sL -o "$work/notes.html" -w '%{http_code}' 
 check "issues signed in" 200 "$(curl -sL -o "$work/issues.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4117/)"
 check "notes shows the workspace" yes "$(grep -q Acme "$work/notes.html" && echo yes || echo no)"
 check "issues shows the workspace" yes "$(grep -q Acme "$work/issues.html" && echo yes || echo no)"
-for app in translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 sheets:4132 photos:4140 analytics:4114 errors:4160 git:4105; do
+for app in translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 sheets:4132 photos:4140 split:4161 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed in" 200 "$(curl -sL -o "$work/$name.html" -w '%{http_code}' -H "cookie: $jar" "http://127.0.0.1:${app##*:}/")"
   check "$name shows the workspace" yes "$(grep -q Acme "$work/$name.html" && echo yes || echo no)"
@@ -228,6 +229,9 @@ denied "calendar reading sheets" soroi_calendar "select * from sheets.cell"
 denied "photos reading pages" soroi_photos "select * from notes.page"
 denied "notes reading photos" soroi_notes "select * from photos.media"
 denied "photos reading password hashes" soroi_photos "select password_hash from auth.users"
+denied "split reading notes" soroi_split "select * from notes.page"
+denied "sheets reading split" soroi_sheets "select * from split.entry"
+denied "split reading password hashes" soroi_split "select password_hash from auth.users"
 denied "notes opening another database" soroi_notes "create database x"
 if grep -iE "permission denied|error:" "$work"/*.run.log | grep -v "^$" | head -5; then failed=1; fi
 if [ "$failed" != 0 ]; then

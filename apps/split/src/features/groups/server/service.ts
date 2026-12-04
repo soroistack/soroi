@@ -1,0 +1,286 @@
+import type { DbOrTx } from "~/platform/db";
+import { TRPCError } from "@trpc/server";
+import { and, asc, desc, eq, inArray, isNull, max, sql } from "drizzle-orm";
+import { entry, share } from "~/features/entries/server/schema";
+import { group, person } from "~/features/groups/server/schema";
+import { isMember } from "~/features/members/server/members";
+
+export type Actor = { userId: string; workspaceId: string };
+
+export type PersonInput = { name: string; userId?: string | null };
+
+export const MAX_PEOPLE = 50;
+
+const notFound = (what: string) =>
+  new TRPCError({ code: "NOT_FOUND", message: `${what} not found.` });
+const badRequest = (message: string) =>
+  new TRPCError({ code: "BAD_REQUEST", message });
+
+export async function requireGroup(db: DbOrTx, actor: Actor, groupId: string) {
+  const [row] = await db
+    .select()
+    .from(group)
+    .where(
+      and(eq(group.id, groupId), eq(group.workspaceId, actor.workspaceId)),
+    );
+  if (!row) throw notFound("Group");
+  return row;
+}
+
+async function requirePerson(db: DbOrTx, actor: Actor, personId: string) {
+  const [row] = await db
+    .select({ person })
+    .from(person)
+    .innerJoin(group, eq(group.id, person.groupId))
+    .where(
+      and(eq(person.id, personId), eq(group.workspaceId, actor.workspaceId)),
+    );
+  if (!row) throw notFound("Person");
+  return row.person;
+}
+
+export async function touchGroup(db: DbOrTx, groupId: string) {
+  await db
+    .update(group)
+    .set({ updatedAt: new Date() })
+    .where(eq(group.id, groupId));
+}
+
+// A linked person must be a member of the workspace, and only once per group.
+async function checkUser(
+  db: DbOrTx,
+  actor: Actor,
+  groupId: string,
+  userId: string,
+  exceptPersonId?: string,
+) {
+  if (!(await isMember(db, actor.workspaceId, userId)))
+    throw badRequest("That person is not in this workspace.");
+  const [taken] = await db
+    .select({ id: person.id })
+    .from(person)
+    .where(and(eq(person.groupId, groupId), eq(person.userId, userId)));
+  if (taken && taken.id !== exceptPersonId)
+    throw badRequest("That member is already in the group.");
+}
+
+function cleanName(name: string) {
+  const value = name.trim().replace(/\s+/g, " ");
+  if (!value) throw badRequest("Give the person a name.");
+  return value.slice(0, 80);
+}
+
+// Every group of the workspace, with the viewer's own balance where they are a person in it.
+export async function listGroups(db: DbOrTx, actor: Actor) {
+  const groups = await db
+    .select({
+      id: group.id,
+      name: group.name,
+      currency: group.currency,
+      updatedAt: group.updatedAt,
+    })
+    .from(group)
+    .where(eq(group.workspaceId, actor.workspaceId))
+    .orderBy(desc(group.updatedAt));
+  if (!groups.length) return [];
+  const ids = groups.map((row) => row.id);
+  const people = await db
+    .select({
+      groupId: person.groupId,
+      name: person.name,
+      userId: person.userId,
+    })
+    .from(person)
+    .where(inArray(person.groupId, ids))
+    .orderBy(asc(person.position));
+  const mine = await db
+    .select({
+      groupId: person.groupId,
+      net: sql<string>`coalesce(sum(${share.paid} - ${share.owed}), 0)`,
+    })
+    .from(person)
+    .leftJoin(share, eq(share.personId, person.id))
+    .leftJoin(entry, eq(entry.id, share.entryId))
+    .where(
+      and(
+        inArray(person.groupId, ids),
+        eq(person.userId, actor.userId),
+        sql`(${entry.id} is null or ${entry.deletedAt} is null)`,
+      ),
+    )
+    .groupBy(person.groupId);
+  const last = await db
+    .select({ groupId: entry.groupId, day: max(entry.day) })
+    .from(entry)
+    .where(and(inArray(entry.groupId, ids), isNull(entry.deletedAt)))
+    .groupBy(entry.groupId);
+  const netOf = new Map(mine.map((row) => [row.groupId, Number(row.net)]));
+  const lastOf = new Map(last.map((row) => [row.groupId, row.day]));
+  return groups.map((row) => ({
+    ...row,
+    people: people
+      .filter((item) => item.groupId === row.id)
+      .map((item) => ({
+        name: item.name,
+        isYou: item.userId === actor.userId,
+      })),
+    // Null when the viewer is not a person in the group.
+    myNet: netOf.has(row.id) ? netOf.get(row.id)! : null,
+    lastDay: lastOf.get(row.id) ?? null,
+  }));
+}
+
+export async function createGroup(
+  db: DbOrTx,
+  actor: Actor,
+  input: { name: string; currency: string; people: PersonInput[] },
+) {
+  const name = input.name.trim() || "New group";
+  if (input.people.length > MAX_PEOPLE)
+    throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
+  return db.transaction(async (tx) => {
+    const [made] = await tx
+      .insert(group)
+      .values({
+        workspaceId: actor.workspaceId,
+        name: name.slice(0, 120),
+        currency: input.currency,
+        createdBy: actor.userId,
+      })
+      .returning({ id: group.id });
+    const seen = new Set<string>();
+    for (const [position, item] of input.people.entries()) {
+      if (item.userId) {
+        if (seen.has(item.userId))
+          throw badRequest("A member is in the list twice.");
+        seen.add(item.userId);
+        if (!(await isMember(tx, actor.workspaceId, item.userId)))
+          throw badRequest("That person is not in this workspace.");
+      }
+      await tx.insert(person).values({
+        groupId: made!.id,
+        name: cleanName(item.name),
+        userId: item.userId ?? null,
+        position,
+      });
+    }
+    return made!;
+  });
+}
+
+export async function updateGroup(
+  db: DbOrTx,
+  actor: Actor,
+  groupId: string,
+  input: { name?: string; currency?: string },
+) {
+  const current = await requireGroup(db, actor, groupId);
+  if (input.currency && input.currency !== current.currency) {
+    const [used] = await db
+      .select({ id: entry.id })
+      .from(entry)
+      .where(eq(entry.groupId, groupId))
+      .limit(1);
+    if (used)
+      throw badRequest(
+        "The currency can change only while the group has no expenses.",
+      );
+  }
+  await db
+    .update(group)
+    .set({
+      name: input.name?.trim().slice(0, 120) || current.name,
+      currency: input.currency ?? current.currency,
+      updatedAt: new Date(),
+    })
+    .where(eq(group.id, groupId));
+}
+
+export async function deleteGroup(db: DbOrTx, actor: Actor, groupId: string) {
+  await requireGroup(db, actor, groupId);
+  await db.transaction(async (tx) => {
+    // Shares hold the people with "restrict", so they go first.
+    await tx
+      .delete(share)
+      .where(
+        inArray(
+          share.entryId,
+          tx
+            .select({ id: entry.id })
+            .from(entry)
+            .where(eq(entry.groupId, groupId)),
+        ),
+      );
+    await tx.delete(group).where(eq(group.id, groupId));
+  });
+}
+
+export async function addPerson(
+  db: DbOrTx,
+  actor: Actor,
+  groupId: string,
+  input: PersonInput,
+) {
+  await requireGroup(db, actor, groupId);
+  const [count] = await db
+    .select({ n: sql<number>`count(*)::int`, last: max(person.position) })
+    .from(person)
+    .where(eq(person.groupId, groupId));
+  if ((count?.n ?? 0) >= MAX_PEOPLE)
+    throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
+  if (input.userId) await checkUser(db, actor, groupId, input.userId);
+  const [made] = await db
+    .insert(person)
+    .values({
+      groupId,
+      name: cleanName(input.name),
+      userId: input.userId ?? null,
+      position: (count?.last ?? -1) + 1,
+    })
+    .returning({ id: person.id });
+  await touchGroup(db, groupId);
+  return made!;
+}
+
+export async function updatePerson(
+  db: DbOrTx,
+  actor: Actor,
+  personId: string,
+  input: { name?: string; userId?: string | null },
+) {
+  const current = await requirePerson(db, actor, personId);
+  if (input.userId)
+    await checkUser(db, actor, current.groupId, input.userId, personId);
+  await db
+    .update(person)
+    .set({
+      name: input.name === undefined ? current.name : cleanName(input.name),
+      userId: input.userId === undefined ? current.userId : input.userId,
+    })
+    .where(eq(person.id, personId));
+  await touchGroup(db, current.groupId);
+}
+
+// Only a person with no entries can go, so no balance disappears with them.
+export async function removePerson(db: DbOrTx, actor: Actor, personId: string) {
+  const current = await requirePerson(db, actor, personId);
+  const used = await db
+    .select({ entryId: share.entryId, deletedAt: entry.deletedAt })
+    .from(share)
+    .innerJoin(entry, eq(entry.id, share.entryId))
+    .where(eq(share.personId, personId));
+  if (used.some((row) => row.deletedAt === null))
+    throw badRequest(
+      `${current.name} is in expenses of this group. Delete those first, or keep ${current.name}.`,
+    );
+  await db.transaction(async (tx) => {
+    // Deleted entries with this person can no longer come back, so they go for good.
+    const gone = used.map((row) => row.entryId);
+    if (gone.length) {
+      await tx.delete(share).where(inArray(share.entryId, gone));
+      await tx.delete(entry).where(inArray(entry.id, gone));
+    }
+    await tx.delete(person).where(eq(person.id, personId));
+  });
+  await touchGroup(db, current.groupId);
+}

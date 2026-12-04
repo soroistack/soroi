@@ -54,6 +54,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The map view of Soroi Photos",
     },
   },
+  split: {
+    title: "Shared costs without the maths",
+    lead: "Add what you paid, pick who shares it, and see who owes whom. One tap settles up.",
+    description:
+      "Soroi Split keeps shared expenses for trips, flats and teams: split equally or by amounts, percentages or shares, and settle up with the fewest payments.",
+    mainAlt: "A trip group in Soroi Split with expenses and balances",
+    features: [
+      ["Four ways to split", "Equally, by exact amounts, by percentages or by shares."],
+      ["Several payers", "Two people paid one bill? Enter what each of them paid."],
+      ["Guests", "Add friends by name. They need no account."],
+      ["Settle up", "Split works out the fewest payments that make everyone even."],
+      ["Undo", "Deleted an expense by mistake? Bring it back from the message."],
+      ["CSV", "Download every expense of a group for a spreadsheet."],
+    ],
+    detail: {
+      title: "Every cent adds up",
+      text: "Amounts are split to the cent, and the leftover cent always goes to someone, so the shares add up to the bill.",
+      alt: "The expense form of Soroi Split with a split by shares",
+    },
+  },
   docs: {
     title: "Documents on real pages",
     lead: "Write letters, offers and reports the way they will print. Open a Word file and carry on.",
