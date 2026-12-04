@@ -66,7 +66,11 @@ export function SplitField({ form }: { form: ExpenseForm }) {
       </div>
       <ul className="flex flex-col gap-1.5">
         {group.people.map((item) => {
-          const owed = form.owedOf.get(item.id);
+          // Typed amounts show even before they add up to the total.
+          const owed =
+            mode === "exact"
+              ? form.parts.find((row) => row.personId === item.id)?.value
+              : form.owedOf.get(item.id);
           const label = item.isYou ? `${item.name} (you)` : item.name;
           return (
             <li key={item.id} className="flex h-9 items-center gap-3">
@@ -122,7 +126,7 @@ export function SplitField({ form }: { form: ExpenseForm }) {
                 </>
               )}
               <span className="text-fg-subtle text-caption w-20 shrink-0 text-right tabular-nums">
-                {owed !== undefined && mode !== "exact" ? money(owed) : ""}
+                {owed !== undefined ? money(owed) : ""}
               </span>
             </li>
           );
