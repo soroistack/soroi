@@ -1,9 +1,5 @@
 import type { Area } from "~/features/formulas/address";
-import {
-  MAX_COLS,
-  MAX_ROWS,
-  parseCellName,
-} from "~/features/formulas/address";
+import { cellName, MAX_COLS, MAX_ROWS } from "~/features/formulas/address";
 import { shiftFormula } from "~/features/formulas/refs";
 
 export type Pos = { row: number; col: number };
@@ -112,15 +108,53 @@ export function fill(
   return changes;
 }
 
+// A reference added to the formula by a click, a drag or an arrow key. It starts at `at` in the text.
+export type Picked = { at: number; anchor: Pos; focus: Pos };
+
+/** "B2", or "B2:D8" with the top left cell first, whatever way the drag went. */
+export function refText(picked: { anchor: Pos; focus: Pos }) {
+  const area = areaOf(picked);
+  const start = cellName(area.top, area.left);
+  return area.top === area.bottom && area.left === area.right
+    ? start
+    : `${start}:${cellName(area.bottom, area.right)}`;
+}
+
+/** The picked reference while it is still the end of the text, else null. */
+export function livePick(text: string, picked: Picked | null | undefined) {
+  return picked && text.slice(picked.at) === refText(picked) ? picked : null;
+}
+
 /**
- * Where a click on a cell puts its address in the formula being typed, or null when the click ends
- * the edit. Like other spreadsheets, a click picks only after an operator or a just-picked reference,
- * which it replaces.
+ * Where a picked address goes in the formula being typed, or null when a click ends the edit.
+ * Like other spreadsheets, it goes after an operator, or over a just-picked reference.
  */
-export function pickAt(text: string, picked: number | null) {
+export function pickAt(text: string, picked: Picked | null | undefined) {
   if (!text.startsWith("=")) return null;
-  if (picked !== null && parseCellName(text.slice(picked))) return picked;
+  const live = livePick(text, picked);
+  if (live) return live.at;
   return /[=(,;:+\-*/^&<>]\s*$/.test(text) ? text.length : null;
+}
+
+/**
+ * Puts a cell into the formula. With `extend`, the just-picked reference grows into a range that
+ * reaches the cell (a drag or Shift). Null when the text has no place for a reference.
+ */
+export function pickCell(
+  text: string,
+  picked: Picked | null | undefined,
+  pos: Pos,
+  extend: boolean,
+) {
+  const live = livePick(text, picked);
+  let next: Picked;
+  if (extend && live) next = { ...live, focus: pos };
+  else {
+    const at = pickAt(text, picked);
+    if (at === null) return null;
+    next = { at, anchor: pos, focus: pos };
+  }
+  return { text: text.slice(0, next.at) + refText(next), picked: next };
 }
 
 export type Copied = {

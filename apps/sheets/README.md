@@ -20,7 +20,7 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 
 - A list of the workspace's sheets. New sheet, or open a CSV file as a new sheet.
 - The grid: arrows, Shift to select, Ctrl+arrow to jump, Enter or F2 to edit, Tab, Escape, Delete. Ctrl+B bold, Ctrl+D fill down, Ctrl+R fill right, Ctrl+Z and Ctrl+Y undo and redo.
-- Formulas: `+ - * / ^ & %`, comparisons and SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, IF, IFERROR, AND, OR, NOT, ROUND, INT, ABS, SQRT, MOD, POWER, CONCAT, LEN, UPPER, LOWER, TRIM, LEFT, RIGHT, SUMIF, COUNTIF. Another tab is `Name!A1` or `'Tab name'!A1`. A click on a cell while typing a formula adds its address.
+- Formulas: `+ - * / ^ & %`, comparisons and SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, IF, IFERROR, AND, OR, NOT, ROUND, INT, ABS, SQRT, MOD, POWER, CONCAT, LEN, UPPER, LOWER, TRIM, LEFT, RIGHT, SUMIF, COUNTIF. Another tab is `Name!A1` or `'Tab name'!A1`. While you type a formula, a click adds a cell, a drag adds a range, Shift-click grows the last reference, and arrows (Shift for a range) point at cells. Each reference gets a colored box in the grid.
 - Copy and paste: other apps get the shown values; a paste inside Sheets keeps the formulas and moves their references.
 - Tabs: add, rename, move, delete. Insert and delete rows and columns; formulas follow.
 - CSV: open a file as a tab, download a tab.

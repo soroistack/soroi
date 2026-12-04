@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { fill, jump, pasteChanges, pickAt } from "~/features/grid/selection";
+import {
+  fill,
+  jump,
+  pasteChanges,
+  pickAt,
+  pickCell,
+} from "~/features/grid/selection";
 
 const filled = new Set(["0:0", "1:0", "2:0", "6:0"]);
 const has = (row: number, col: number) => filled.has(`${row}:${col}`);
@@ -67,9 +73,20 @@ describe("picking references with clicks", () => {
     expect(pickAt("=", null)).toBe(1);
     expect(pickAt("=SUM(", null)).toBe(5);
     expect(pickAt("=A1+ ", null)).toBe(5);
-    expect(pickAt("=B2", 1)).toBe(1);
+    const b2 = { at: 1, anchor: { row: 1, col: 1 }, focus: { row: 1, col: 1 } };
+    expect(pickAt("=B2", b2)).toBe(1);
     expect(pickAt("=B2", null)).toBeNull();
-    expect(pickAt("=B2*2", 1)).toBeNull();
+    expect(pickAt("=B2*2", b2)).toBeNull();
     expect(pickAt("12+", null)).toBeNull();
+  });
+
+  it("grows a picked cell into a range, top left first", () => {
+    const first = pickCell("=SUM(", null, { row: 7, col: 3 }, false)!;
+    expect(first.text).toBe("=SUM(D8");
+    const range = pickCell(first.text, first.picked, { row: 1, col: 1 }, true)!;
+    expect(range.text).toBe("=SUM(B2:D8");
+    const moved = pickCell(range.text, range.picked, { row: 0, col: 0 }, false)!;
+    expect(moved.text).toBe("=SUM(A1");
+    expect(pickCell("=A1", null, { row: 0, col: 1 }, true)).toBeNull();
   });
 });
