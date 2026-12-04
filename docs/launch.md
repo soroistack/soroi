@@ -32,7 +32,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `secrets` | `apps/secrets/Dockerfile` | `/api/health` | `node .output/release.cjs` | secrets.soroi.dev | Account's, role `soroi_secrets` |
 | `posts` (added 2026-12-02) | `apps/posts/Dockerfile` | `/api/health` | `node .output/release.cjs` | posts.soroi.dev | Account's, role `soroi_posts` |
 | `calendar` (added 2026-12-03) | `apps/calendar/Dockerfile` | `/api/health` | `node .output/release.cjs` | calendar.soroi.dev | Account's, role `soroi_calendar`; run `roles.sql` after Notes' `plan` migration |
-| `docs` (added 2026-12-03, not live) | `apps/docs/Dockerfile` | `/api/health` | `node .output/release.cjs` | docs.soroi.dev | Account's, role `soroi_docs` |
+| `docs` (added 2026-12-03) | `apps/docs/Dockerfile` | `/api/health` | `node .output/release.cjs` | docs.soroi.dev | Account's, role `soroi_docs` |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
 | `errors` | `apps/errors/Dockerfile` | `/api/health` | none | errors.soroi.dev | SQLite in `/data`, plus role `soroi_errors` |
 | `git` | `apps/git/suite.Dockerfile` | `/health` | none | git.soroi.dev | its own, repos in `/data`, plus role `soroi_git` |
