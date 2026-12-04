@@ -48,10 +48,7 @@ export function IssueActivity({
   };
 
   return (
-    <section
-      aria-labelledby="activity"
-      className="border-line flex flex-col gap-4 border-t pt-6"
-    >
+    <section aria-labelledby="activity" className="flex flex-col gap-4 pt-4">
       <h2 id="activity" className="text-sm font-semibold">
         Activity
       </h2>
@@ -117,7 +114,7 @@ export function IssueActivity({
           onSubmit={submit}
           placeholder="Leave a comment…"
           label="New comment"
-          className="border-line bg-surface rounded-control focus-within:border-accent-fg min-h-20 border px-3 py-2"
+          className="bg-raised/60 rounded-control focus-within:bg-selected min-h-20 px-3 py-2 transition-colors"
         />
         <FormError message={add.error?.message ?? ""} />
         <div className="flex justify-end">

@@ -151,7 +151,7 @@ function NewIssueForm({
         />
       </div>
       <FormError message={create.error?.message ?? ""} />
-      <div className="border-line flex items-center justify-end gap-3 border-t pt-4">
+      <div className="flex items-center justify-end gap-3 pt-2">
         <span className="text-fg-subtle hidden items-center gap-1 text-xs sm:inline-flex">
           <Kbd>Ctrl</Kbd>
           <Kbd>Enter</Kbd>

@@ -14,10 +14,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-panel border-line-strong flex flex-col items-center gap-4 border border-dashed px-6 py-12 text-center">
+    <div className="rounded-panel bg-raised/30 flex flex-col items-center gap-4 px-6 py-12 text-center">
       <div
         aria-hidden
-        className="rounded-control border-line bg-raised/60 text-fg-muted grid size-10 place-items-center border"
+        className="rounded-control bg-raised text-fg-muted grid size-10 place-items-center"
       >
         <Icon name={icon} className="size-4" />
       </div>

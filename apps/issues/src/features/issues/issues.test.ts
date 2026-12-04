@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   identifier,
+  issuePath,
   matchesQuery,
   parseIdentifier,
   priorityName,
@@ -20,6 +21,13 @@ describe("identifiers", () => {
     expect(parseIdentifier("WEB-")).toBeNull();
     expect(parseIdentifier("TOOLONG-1")).toBeNull();
     expect(parseIdentifier("")).toBeNull();
+  });
+});
+
+describe("issuePath", () => {
+  test("links to the issue page", () => {
+    expect(issuePath("WEB-12")).toBe("/issue/WEB-12");
+    expect(issuePath("a/b")).toBe("/issue/a%2Fb");
   });
 });
 

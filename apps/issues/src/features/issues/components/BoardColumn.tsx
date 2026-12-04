@@ -4,7 +4,6 @@ import { useState } from "react";
 import { IssueCard } from "~/features/issues/components/IssueCard";
 import { StateIcon } from "~/features/issues/components/StateIcon";
 import { Icon } from "~/ui/Icon";
-import { toneBar } from "~/ui/tone-classes";
 
 // The slot a dragged card would land in, counted among the other cards of the column.
 function dropIndex(e: DragEvent<HTMLElement>, draggedId: string) {
@@ -46,7 +45,7 @@ export function BoardColumn({
   return (
     <section
       aria-label={state.name}
-      className="flex w-72 shrink-0 snap-start flex-col gap-3 sm:w-76"
+      className="flex w-72 shrink-0 snap-start flex-col gap-2 sm:w-76"
     >
       <header className="flex h-8 items-center gap-2 px-1">
         <StateIcon kind={state.kind} tone={state.tone} />
@@ -63,10 +62,6 @@ export function BoardColumn({
           <Icon name="plus" className="size-3.5" />
         </button>
       </header>
-      <div
-        className={`h-0.5 rounded-full ${toneBar[state.tone]} opacity-70`}
-        aria-hidden
-      />
       <div
         onDragOver={(e) => {
           if (!draggedId) return;

@@ -28,7 +28,7 @@ export const Route = createRootRouteWithContext<{
   // Soroi Account signs people in and creates workspaces. Issues only shows boards.
   beforeLoad: async ({ location, context }) => {
     const shell = await context.queryClient.fetchQuery(shellQuery);
-    // Signed-out visitors see the landing page at "/", but a link to an issue ("/?issue=WEB-12") asks for
+    // Signed-out visitors see the landing page at "/", but an old issue link ("/?issue=WEB-12") asks for
     // the login. The board and the shell render only with a viewer.
     if (
       !shell.viewer &&

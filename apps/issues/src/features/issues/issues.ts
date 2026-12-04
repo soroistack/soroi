@@ -97,6 +97,9 @@ export const boardSearchSchema = z.object({
 
 export type BoardSearch = z.infer<typeof boardSearchSchema>;
 
+// The page of one issue, like "/issue/WEB-12".
+export const issuePath = (ref: string) => `/issue/${encodeURIComponent(ref)}`;
+
 export interface BoardCard {
   id: string;
   title: string;

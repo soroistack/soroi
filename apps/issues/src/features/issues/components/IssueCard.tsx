@@ -51,7 +51,7 @@ export function IssueCard({
         e.preventDefault();
         onOpen();
       }}
-      className={`group rounded-control border-line bg-surface shadow-card hover:border-line-strong focus-visible:border-accent-fg focus-visible:ring-accent-fg flex cursor-grab flex-col gap-2.5 border p-3 transition-[border-color,opacity,scale] duration-150 focus-visible:ring-1 focus-visible:outline-none active:cursor-grabbing ${dragging ? "scale-98 opacity-40" : ""}`}
+      className={`group rounded-control bg-surface hover:bg-raised focus-visible:bg-selected flex cursor-grab flex-col gap-2.5 p-3 transition-[background-color,opacity,scale] duration-150 focus-visible:outline-none active:cursor-grabbing ${dragging ? "scale-98 opacity-40" : ""}`}
     >
       <div className="flex items-start gap-2">
         <p className="text-fg min-w-0 flex-1 text-sm leading-5 font-medium">

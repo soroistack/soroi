@@ -123,7 +123,6 @@
   --shadow-focus: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
   --shadow-glow-danger: 0 0 24px -4px var(--danger);
   --shadow-kbd: inset 0 -1px 0 var(--line-strong);
-  --shadow-card: 0 1px 0 oklch(0 0 0 / 0.04), inset 0 1px 0 oklch(1 0 0 / 0.04);
   --shadow-lift: 0 18px 40px -16px var(--menu-shadow);
 
   --color-canvas: var(--canvas);
@@ -131,6 +130,8 @@
   --color-raised: var(--raised);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  /* Focus and selection fill: a step brighter than raised, with a touch of accent. */
+  --color-selected: color-mix(in oklch, var(--raised) 86%, var(--accent));
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);

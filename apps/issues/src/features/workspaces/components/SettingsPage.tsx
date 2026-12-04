@@ -78,10 +78,10 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
         title="Teams"
         description="Each team has a key. Issue ids start with it, like WEB-12."
       >
-        <ul className={`${panel} divide-line divide-y`}>
+        <ul className={`${panel} py-1`}>
           {overview.teams.map((t) => (
             <li key={t.id} className="flex items-center gap-3 px-4 py-3">
-              <span className="rounded-chip border-line-strong bg-raised/60 min-w-12 border px-1.5 py-0.5 text-center font-mono text-xs">
+              <span className="rounded-chip bg-raised min-w-12 px-1.5 py-0.5 text-center font-mono text-xs">
                 {t.key}
               </span>
               <span className="text-sm">{t.name}</span>
