@@ -6,7 +6,16 @@ import { fonts, radius, useColors } from "~/features/theme/theme";
 import { Icon } from "~/features/ui/components/Icon";
 
 /** A page with formatting the phone editor would lose. It shows as is and is edited on the web. */
-export function ReadOnlyPage({ page }: { page: LocalPage }) {
+const NOTICE =
+  "Read only on the phone. This page has formatting the phone editor cannot keep yet, like nested lists or line breaks. Edit it on notes.soroi.dev.";
+
+export function ReadOnlyPage({
+  page,
+  notice = NOTICE,
+}: {
+  page: LocalPage;
+  notice?: string;
+}) {
   const colors = useColors();
   const titles = usePageTitles();
   return (
@@ -25,9 +34,7 @@ export function ReadOnlyPage({ page }: { page: LocalPage }) {
       <View style={[styles.notice, { backgroundColor: colors.raised }]}>
         <Icon name="lock" color={colors.fgMuted} size={16} />
         <Text style={[styles.noticeText, { color: colors.fgMuted }]}>
-          Read only on the phone. This page has formatting the phone editor
-          cannot keep yet, like nested lists or line breaks. Edit it on
-          notes.soroi.dev.
+          {notice}
         </Text>
       </View>
       <View style={styles.body}>

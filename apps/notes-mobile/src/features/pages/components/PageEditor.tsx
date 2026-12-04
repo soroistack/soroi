@@ -6,7 +6,7 @@ import type { DocNode } from "~/features/doc/doc";
 import type { Refs } from "~/features/doc/html";
 import type { LinkChoice } from "~/features/pages/components/LinkSuggestions";
 import type { LocalPage } from "~/features/sync/sync";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import {
   Alert,
@@ -20,13 +20,14 @@ import {
   useKeyboardState,
 } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { normalize, sameDoc } from "~/features/doc/doc";
+import { sameDoc } from "~/features/doc/doc";
 import { htmlToDoc, LINK_INDICATOR } from "~/features/doc/html";
 import { FormatBar } from "~/features/pages/components/FormatBar";
 import { LinkSuggestions } from "~/features/pages/components/LinkSuggestions";
 import { OpenLinkChip } from "~/features/pages/components/OpenLinkChip";
 import { fit } from "~/features/pages/editor-refs";
-import { createPage, deletePage, editPage, getPage } from "~/features/store/db";
+import { usePageSave } from "~/features/pages/use-page-save";
+import { createPage } from "~/features/store/db";
 import { keepImage } from "~/features/store/images";
 import { usePageTitles } from "~/features/store/use-pages";
 import { fonts, radius, useColors } from "~/features/theme/theme";
@@ -40,8 +41,6 @@ type Props = {
   onDoc: (doc: DocNode) => void;
 };
 
-const SAVE_MS = 400;
-
 export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -54,35 +53,8 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
   const [mention, setMention] = useState<string | null>(null);
   const [linkAt, setLinkAt] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
-  const pending = useRef<{ title?: string; doc?: DocNode }>({});
   const lastDoc = useRef(page.doc);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  function flush() {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    if (Object.keys(pending.current).length === 0) return;
-    editPage(page.id, pending.current);
-    pending.current = {};
-  }
-
-  function save(edit: { title?: string; doc?: DocNode }) {
-    pending.current = { ...pending.current, ...edit };
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(flush, SAVE_MS);
-  }
-
-  // Saves the last keystrokes on leaving. A new page left empty is removed, so the list stays clean.
-  useEffect(
-    () => () => {
-      flush();
-      const saved = getPage(page.id);
-      const empty =
-        saved && !saved.title.trim() && !normalize(saved.doc).content;
-      if (isNew && empty) deletePage(page.id);
-    },
-    [page.id],
-  );
+  const save = usePageSave(page.id, isNew);
 
   async function addImage() {
     const picked = await launchImageLibraryAsync({

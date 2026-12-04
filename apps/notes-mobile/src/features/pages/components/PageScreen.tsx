@@ -13,9 +13,11 @@ import {
 import Animated, { FadeIn } from "react-native-reanimated";
 import { sameDoc } from "~/features/doc/doc";
 import { editableHtml } from "~/features/doc/html";
-import { PageEditor } from "~/features/pages/components/PageEditor";
+import { plainText } from "~/features/doc/plain";
+import { PlainEditor } from "~/features/pages/components/PlainEditor";
 import { ReadOnlyPage } from "~/features/pages/components/ReadOnlyPage";
 import { editorRefs, imageSizes } from "~/features/pages/editor-refs";
+import { inExpoGo } from "~/features/pages/expo-go";
 import { deletePage, getPage, pageTitles } from "~/features/store/db";
 import { usePage } from "~/features/store/use-pages";
 import { currentAccount } from "~/features/sync/sync-state";
@@ -23,7 +25,16 @@ import { easeOut, fonts, useColors } from "~/features/theme/theme";
 import { Icon } from "~/features/ui/components/Icon";
 import { PressScale } from "~/features/ui/components/PressScale";
 
-type Prepared = { html: string | null; refs: Refs; key: number };
+type Prepared =
+  | { kind: "rich"; html: string | null; refs: Refs; key: number }
+  | { kind: "plain"; text: string | null; key: number };
+
+// Expo Go lacks the native editor module, and loading it there crashes. It loads only in the app build.
+const RichEditor = inExpoGo
+  ? null
+  : (
+      require("~/features/pages/components/PageEditor") as typeof import("~/features/pages/components/PageEditor")
+    ).PageEditor;
 
 export function PageScreen() {
   const colors = useColors();
@@ -48,6 +59,15 @@ export function PageScreen() {
   useEffect(() => {
     const current = getPage(id);
     if (!current) return;
+    if (inExpoGo) {
+      shown.current = current.doc;
+      setPrepared((p) => ({
+        kind: "plain",
+        text: plainText(current.doc),
+        key: (p?.key ?? 0) + 1,
+      }));
+      return;
+    }
     let alive = true;
     const base = currentAccount()?.base ?? null;
     void imageSizes(current.doc, base).then((sizes) => {
@@ -61,6 +81,7 @@ export function PageScreen() {
       );
       shown.current = current.doc;
       setPrepared((p) => ({
+        kind: "rich",
         html: editableHtml(current.doc, refs),
         refs,
         key: (p?.key ?? 0) + 1,
@@ -116,10 +137,26 @@ export function PageScreen() {
           entering={FadeIn.duration(160).easing(easeOut)}
           style={styles.screen}
         >
-          {prepared.html === null ? (
+          {prepared.kind === "plain" ? (
+            prepared.text === null ? (
+              <ReadOnlyPage
+                page={page}
+                notice="Expo Go edits plain pages only. Formatted pages open for editing in the app build."
+              />
+            ) : (
+              <PlainEditor
+                page={page}
+                text={prepared.text}
+                isNew={isNew === "1"}
+                onDoc={(doc) => {
+                  shown.current = doc;
+                }}
+              />
+            )
+          ) : prepared.html === null || !RichEditor ? (
             <ReadOnlyPage page={page} />
           ) : (
-            <PageEditor
+            <RichEditor
               page={page}
               html={prepared.html}
               refs={prepared.refs}

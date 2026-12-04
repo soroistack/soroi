@@ -4,7 +4,7 @@ Soroi Notes for iOS and Android. Expo SDK 58 with native views (Expo Router nati
 
 ## Before you finish
 
-Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`. All must pass. The editor has native code, so the app runs in a development build, not in Expo Go.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`. All must pass. The rich editor has native code that Expo Go lacks. `pnpm go` runs the app in Expo Go, where pages open in a plain text editor (`PlainEditor`) and formatted pages open read-only. `pnpm start` runs the development build with the rich editor. Never import `PageEditor` statically: `PageScreen` loads it only outside Expo Go.
 
 ## Structure
 
