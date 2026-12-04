@@ -1,5 +1,6 @@
 import { deflateSync } from "node:zlib";
 import type { DocNode } from "~/features/pages/doc";
+import type { PagePlan } from "~/features/pages/plan";
 import { sql } from "drizzle-orm";
 import { docLinks, docText } from "~/features/pages/doc";
 import { db, pool } from "~/platform/db";
@@ -87,6 +88,30 @@ const list = (...items: string[]): DocNode => ({
   })),
 });
 const doc = (...content: DocNode[]): DocNode => ({ type: "doc", content });
+
+// Dates near today, so the pages show in this week of Soroi Calendar.
+const day = (offset: number) =>
+  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+const when = (
+  date: string,
+  more: Partial<NonNullable<PagePlan["when"]>> = {},
+) => ({
+  date,
+  time: null,
+  endDate: null,
+  endTime: null,
+  remind: null,
+  ...more,
+});
+
+const plans: Record<string, PagePlan> = {
+  [ids.trip]: { when: when(day(2), { endDate: day(3) }), done: null },
+  [ids.packing]: {
+    when: when(day(1), { time: "18:00", endDate: day(1), endTime: "18:30" }),
+    done: false,
+  },
+  [ids.recipes]: { when: when(day(-1)), done: true },
+};
 
 const pages: { id: string; title: string; doc: DocNode; shareId?: string }[] = [
   {
@@ -190,6 +215,7 @@ await db.transaction(async (tx) => {
       doc: row.doc,
       text: docText(row.doc),
       shareId: row.shareId ?? null,
+      plan: plans[row.id] ?? null,
       createdBy: owner.id,
       updatedBy: owner.id,
       updatedAt: new Date(Date.now() - i * 3_600_000),

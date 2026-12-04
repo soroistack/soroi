@@ -15,14 +15,17 @@ export const Route = createFileRoute("/")({
   loader: async ({ context, deps }) => {
     if (context.landing) return;
     const { queryClient, trpc } = context;
+    const issue = deps.issue
+      ? queryClient
+          .ensureQueryData(trpc.issues.get.queryOptions({ ref: deps.issue }))
+          .catch(() => undefined)
+      : null;
     await Promise.all([
       queryClient.ensureQueryData(trpc.workspaces.overview.queryOptions()),
       queryClient.ensureQueryData(trpc.issues.board.queryOptions()),
-      deps.issue
-        ? queryClient
-            .ensureQueryData(trpc.issues.get.queryOptions({ ref: deps.issue }))
-            .catch(() => undefined)
-        : null,
+      // In the browser the panel opens at once and shows the card while the issue loads.
+      // The server waits, so a shared link renders the full issue.
+      import.meta.env.SSR ? issue : null,
     ]);
   },
   head: ({ match }) =>

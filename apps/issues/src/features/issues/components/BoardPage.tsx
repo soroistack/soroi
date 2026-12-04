@@ -39,13 +39,15 @@ export function BoardPage({
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [newIssue, setNewIssue] = useState<NewIssueDefaults | null>(null);
   const searchBox = useRef<HTMLInputElement>(null);
+  // The box keeps its own text, so typing never waits for the router. The URL follows it.
+  const [query, setQuery] = useState(search.q ?? "");
 
   const team = overview.teams.find((t) => t.key === search.team);
   const visible = cards.filter(
     (c) =>
       (!team || c.teamId === team.id) &&
       (!search.mine || c.assigneeId === viewerId) &&
-      matchesQuery(c, search.q ?? ""),
+      matchesQuery(c, query),
   );
   const columns = overview.states.filter((s) => s.kind !== "canceled");
   const hrefOf = (card: Card) => `/?issue=${card.identifier}`;
@@ -137,13 +139,16 @@ export function BoardPage({
           <input
             ref={searchBox}
             type="search"
-            value={search.q ?? ""}
-            onChange={(e) => setSearch({ q: e.target.value || undefined })}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSearch({ q: e.target.value || undefined });
+            }}
             onKeyDown={(e) => {
               if (e.key === "Escape") e.currentTarget.blur();
             }}
             placeholder="Search"
-            className={`h-9 w-full pr-9 pl-8 ${inputClasses}`}
+            className={`h-9 w-full pr-9 pl-8 [&::-webkit-search-cancel-button]:appearance-none ${inputClasses}`}
           />
           <span className="pointer-events-none absolute right-2.5">
             <Kbd>/</Kbd>
@@ -191,6 +196,7 @@ export function BoardPage({
       />
       <IssuePanel
         issueRef={search.issue}
+        cards={cards}
         overview={overview}
         lookup={lookup}
         viewerId={viewerId}

@@ -12,7 +12,7 @@ import {
   redirect,
   Scripts,
 } from "@tanstack/react-router";
-import { getShell } from "~/features/accounts/session";
+import { shellQuery } from "~/features/accounts/session";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
@@ -26,8 +26,8 @@ export const Route = createRootRouteWithContext<{
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
   // Soroi Account signs people in and creates workspaces. Issues only shows boards.
-  beforeLoad: async ({ location }) => {
-    const shell = await getShell();
+  beforeLoad: async ({ location, context }) => {
+    const shell = await context.queryClient.fetchQuery(shellQuery);
     // Signed-out visitors see the landing page at "/", but a link to an issue ("/?issue=WEB-12") asks for
     // the login. The board and the shell render only with a viewer.
     if (

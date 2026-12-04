@@ -120,6 +120,26 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.68 0.12 155)",
   },
   {
+    id: "docs",
+    status: statusOf("docs"),
+    name: "Soroi Docs",
+    job: "Documents",
+    summary:
+      "Letters, offers and reports on real pages. Open Word files, download .docx or PDF.",
+    logo: appLogos.docs,
+    accent: "oklch(0.83 0.13 120)",
+  },
+  {
+    id: "calendar",
+    status: statusOf("calendar"),
+    name: "Soroi Calendar",
+    job: "Calendars",
+    summary:
+      "Several calendars, shared on your terms. Add your team's calendars, and dated Notes pages show on their day.",
+    logo: appLogos.calendar,
+    accent: "oklch(0.7 0.15 320)",
+  },
+  {
     id: "posts",
     status: statusOf("posts"),
     name: "Soroi Posts",

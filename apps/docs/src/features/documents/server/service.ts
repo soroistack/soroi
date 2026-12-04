@@ -1,0 +1,126 @@
+import type { DocNode } from "~/features/documents/doc";
+import type { PageSize } from "~/features/documents/page-setup";
+import type { DbOrTx } from "~/platform/db";
+import { TRPCError } from "@trpc/server";
+import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { docText, emptyDoc } from "~/features/documents/doc";
+import { document } from "~/features/documents/server/schema";
+
+// One row of the document list.
+const summary = {
+  id: document.id,
+  title: document.title,
+  excerpt: sql<string>`left(${document.text}, 160)`,
+  shared: sql<boolean>`${document.shareId} is not null`,
+  pageSize: document.pageSize,
+  updatedAt: document.updatedAt,
+};
+
+export type DocumentSummary = Awaited<ReturnType<typeof listDocuments>>[number];
+
+export async function findDocument(
+  db: DbOrTx,
+  workspaceId: string,
+  documentId: string,
+) {
+  const [found] = await db
+    .select()
+    .from(document)
+    .where(
+      and(eq(document.id, documentId), eq(document.workspaceId, workspaceId)),
+    );
+  if (!found) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Document not found." });
+  }
+  return found;
+}
+
+export function listDocuments(db: DbOrTx, workspaceId: string) {
+  return db
+    .select(summary)
+    .from(document)
+    .where(eq(document.workspaceId, workspaceId))
+    .orderBy(desc(document.updatedAt));
+}
+
+export async function createDocument(
+  db: DbOrTx,
+  workspaceId: string,
+  userId: string,
+  input: { title: string; body?: DocNode; pageSize?: PageSize },
+) {
+  const body = input.body ?? emptyDoc;
+  const [created] = await db
+    .insert(document)
+    .values({
+      workspaceId,
+      title: input.title,
+      body,
+      text: docText(body),
+      pageSize: input.pageSize ?? "a4",
+      createdBy: userId,
+      updatedBy: userId,
+    })
+    .returning(summary);
+  return created!;
+}
+
+export async function saveDocument(
+  db: DbOrTx,
+  workspaceId: string,
+  userId: string,
+  documentId: string,
+  input: { title?: string; body?: DocNode; pageSize?: PageSize },
+) {
+  await findDocument(db, workspaceId, documentId);
+  const [saved] = await db
+    .update(document)
+    .set({
+      ...(input.title === undefined ? {} : { title: input.title }),
+      ...(input.body ? { body: input.body, text: docText(input.body) } : {}),
+      ...(input.pageSize ? { pageSize: input.pageSize } : {}),
+      updatedBy: userId,
+      updatedAt: new Date(),
+    })
+    .where(eq(document.id, documentId))
+    .returning(summary);
+  return saved!;
+}
+
+export async function removeDocument(
+  db: DbOrTx,
+  workspaceId: string,
+  documentId: string,
+) {
+  await findDocument(db, workspaceId, documentId);
+  await db.delete(document).where(eq(document.id, documentId));
+}
+
+export async function searchDocuments(
+  db: DbOrTx,
+  workspaceId: string,
+  query: string,
+  limit = 20,
+) {
+  const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
+  const rows = await db
+    .select({ ...summary, text: document.text })
+    .from(document)
+    .where(
+      and(
+        eq(document.workspaceId, workspaceId),
+        or(ilike(document.title, pattern), ilike(document.text, pattern)),
+      ),
+    )
+    .orderBy(desc(document.updatedAt))
+    .limit(limit);
+  const needle = query.toLowerCase();
+  return rows.map(({ text, ...row }) => {
+    const at = text.toLowerCase().indexOf(needle);
+    const snippet =
+      at === -1
+        ? null
+        : text.slice(Math.max(0, at - 30), at + 60).replace(/\s+/g, " ");
+    return { ...row, snippet };
+  });
+}

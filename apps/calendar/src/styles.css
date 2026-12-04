@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The Soroi theme comes from @soroi/ui. Calendar adds an orchid accent and the colours of calendars. */
+:root {
+  --accent: oklch(0.52 0.16 320);
+  --accent-ink: oklch(0.98 0.01 320);
+  --hour: 3rem;
+  --event-bg-l: 0.93;
+  --event-bg-c: 0.05;
+  --event-fg-l: 0.32;
+  --event-edge-l: 0.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: oklch(0.8 0.13 320);
+    --accent-ink: oklch(0.2 0.05 320);
+    --event-bg-l: 0.33;
+    --event-bg-c: 0.07;
+    --event-fg-l: 0.93;
+    --event-edge-l: 0.75;
+  }
+}
+
+/* Native option lists take the page colours, so text never sits on a background of the same colour. */
+select option {
+  background-color: var(--surface);
+  color: var(--fg);
+}
+
+/* A calendar's colour. Each element sets --hue from the calendar's colour id. */
+@layer components {
+  .cal-event {
+    background-color: oklch(var(--event-bg-l) var(--event-bg-c) var(--hue));
+    color: oklch(var(--event-fg-l) 0.06 var(--hue));
+  }
+
+  .cal-dot {
+    background-color: oklch(var(--event-edge-l) 0.15 var(--hue));
+  }
+
+  .cal-check {
+    accent-color: oklch(var(--event-edge-l) 0.15 var(--hue));
+  }
+}

@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./security-headers": "./src/security-headers.ts",
-    "./urls": "./src/urls-entry.ts"
+    "./urls": "./src/urls-entry.ts",
+    "./notes-plan": "./src/notes-plan.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

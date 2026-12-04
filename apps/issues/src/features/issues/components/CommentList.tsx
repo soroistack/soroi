@@ -111,7 +111,7 @@ export function CommentList({
           onSubmit={submit}
           placeholder="Leave a comment…"
           label="New comment"
-          className="border-line bg-surface rounded-control focus-within:border-line-strong min-h-20 border px-3 py-2"
+          className="border-line bg-surface rounded-control focus-within:border-accent-fg min-h-20 border px-3 py-2"
         />
         <FormError message={add.error?.message ?? ""} />
         <div className="flex justify-end">

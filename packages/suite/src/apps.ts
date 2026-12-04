@@ -9,7 +9,9 @@ export type SuiteAppId =
   | "design"
   | "notes"
   | "issues"
-  | "posts";
+  | "posts"
+  | "calendar"
+  | "docs";
 
 export type SuiteApp = {
   id: SuiteAppId;
@@ -31,6 +33,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "design",
   "git",
   "posts",
+  "calendar",
 ]);
 
 export const suiteApps: SuiteApp[] = [
@@ -44,6 +47,8 @@ export const suiteApps: SuiteApp[] = [
   { id: "notes", name: "Notes", job: "Notes and linked pages", subdomain: "notes", devPort: 3070 },
   { id: "issues", name: "Issues", job: "Issues and boards", subdomain: "issues", devPort: 3017 },
   { id: "posts", name: "Posts", job: "Social posts and ads", subdomain: "posts", devPort: 3120 },
+  { id: "calendar", name: "Calendar", job: "Calendars and shared events", subdomain: "calendar", devPort: 3130 },
+  { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145 },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];
 

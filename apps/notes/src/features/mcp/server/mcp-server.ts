@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Notes holds the workspace's pages: text, headings, lists, code, images and links between pages. Every member reads and edits every page. Find pages with list_pages, search_pages and get_page (Markdown). Write with create_page and update_page in Markdown; link another page with [[Page title]]. Give the user the page link.";
+  "Soroi Notes holds the workspace's pages: text, headings, lists, code, images and links between pages. Every member reads and edits every page. Find pages with list_pages, search_pages and get_page (Markdown). Write with create_page and update_page in Markdown; link another page with [[Page title]]. A page can have a date (when) and be a task; dated pages show in Soroi Calendar. Give the user the page link.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =

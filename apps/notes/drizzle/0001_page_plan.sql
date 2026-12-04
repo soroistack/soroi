@@ -1,0 +1,1 @@
+ALTER TABLE "notes"."page" ADD COLUMN "plan" jsonb;

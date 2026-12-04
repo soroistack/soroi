@@ -1,8 +1,10 @@
 import type { DocNode } from "~/features/pages/doc";
+import type { PagePlan } from "~/features/pages/plan";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { docLinks, docText, emptyDoc } from "~/features/pages/doc";
+import { tidyPlan } from "~/features/pages/plan";
 import { page, pageLink } from "~/features/pages/server/schema";
 
 // One row of the page list. The excerpt and the share flag show in the sidebar and on the index.
@@ -109,6 +111,22 @@ export function savePage(
       .returning(summary);
     return saved!;
   });
+}
+
+export async function setPlan(
+  db: DbOrTx,
+  workspaceId: string,
+  userId: string,
+  pageId: string,
+  plan: PagePlan | null,
+) {
+  await findPage(db, workspaceId, pageId);
+  const tidy = plan ? tidyPlan(plan) : null;
+  await db
+    .update(page)
+    .set({ plan: tidy, updatedBy: userId, updatedAt: new Date() })
+    .where(eq(page.id, pageId));
+  return tidy;
 }
 
 export async function searchPages(

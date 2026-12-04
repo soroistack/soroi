@@ -1,0 +1,218 @@
+import type { EventForm } from "~/features/events/event-form";
+import type { NotesTask } from "~/features/tasks/plan";
+import type { DayKey, View } from "~/features/views/days";
+import type { ShownEvent } from "~/features/views/layout";
+import { useEffect, useState } from "react";
+import { Modal } from "@soroi/ui";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useLoaderData,
+  useNavigate,
+  useRouteContext,
+  useSearch,
+} from "@tanstack/react-router";
+import { hueStyle } from "~/features/calendars/calendar-colors";
+import { CalendarList } from "~/features/calendars/components/CalendarList";
+import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
+import { BirthdayDialog } from "~/features/events/components/BirthdayDialog";
+import { EventDialog } from "~/features/events/components/EventDialog";
+import { formOfEvent, newEventForm } from "~/features/events/event-form";
+import { ageOn } from "~/features/events/kind";
+import { TaskDialog } from "~/features/tasks/components/TaskDialog";
+import { MonthGrid } from "~/features/views/components/MonthGrid";
+import { TimeGrid } from "~/features/views/components/TimeGrid";
+import { Toolbar } from "~/features/views/components/Toolbar";
+import { dayList, keyOfUtc, step, viewDays } from "~/features/views/days";
+import { viewTitle } from "~/features/views/format";
+import { useTRPC } from "~/platform/trpc-client";
+
+type Dialog =
+  | { eventId: string | null; form: EventForm }
+  | { task: NotesTask }
+  | {
+      birthday: {
+        eventId: string;
+        calendarId: string;
+        name: string;
+        date: DayKey;
+        yearKnown: boolean;
+        readOnly: boolean;
+      };
+    }
+  | { calendars: true }
+  | null;
+
+const shortcutViews: Record<string, View> = { d: "day", w: "week", m: "month" };
+
+export function CalendarPage() {
+  const trpc = useTRPC();
+  const navigate = useNavigate({ from: "/" });
+  const { session } = useRouteContext({ from: "/_app" });
+  const { today, now: loadedAt } = useLoaderData({ from: "/_app/" });
+  const search = useSearch({ from: "/_app/" });
+  const timeZone = session.timeZone;
+  const view = search.view ?? "week";
+  const anchor = search.date ?? today;
+  const range = viewDays(view, anchor);
+  const days = dayList(range.start, range.end);
+  const { data } = useSuspenseQuery(
+    trpc.events.agenda.queryOptions({
+      start: range.start,
+      end: range.end,
+      timeZone,
+    }),
+  );
+  const list = useCalendarList();
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [now, setNow] = useState(loadedAt);
+
+  const shown = new Map(
+    list.listed.filter((row) => row.active).map((row) => [row.id, row]),
+  );
+  const events = data.occurrences
+    .filter((row) => shown.has(row.calendarId))
+    .map((row) => {
+      const age =
+        row.kind === "birthday"
+          ? ageOn(row.seriesStart, row.start, row.birthYearKnown)
+          : null;
+      return age ? { ...row, title: `${row.title} (${age})` } : row;
+    });
+  const tasks = list.notesActive ? data.tasks : [];
+  const holidays = list.holidays.active ? data.holidays : [];
+  const hueOf = (calendarId: string) =>
+    hueStyle(shown.get(calendarId)?.color ?? "sky");
+  // New events go to the person's first own calendar that is shown.
+  const defaultCalendar =
+    list.listed.find((row) => row.role === "owner" && row.active) ??
+    list.listed.find((row) => row.role === "owner")!;
+
+  function go(next: { view?: View; date?: DayKey }) {
+    void navigate({ search: (current) => ({ ...current, ...next }) });
+  }
+  function openNew(day: DayKey, minutes: number | null) {
+    setDialog({
+      eventId: null,
+      form: newEventForm({ calendarId: defaultCalendar.id, day, minutes }),
+    });
+  }
+  function openEvent(event: ShownEvent) {
+    const row = data.occurrences.find((item) => item.id === event.id);
+    if (!row) return;
+    if (row.kind === "birthday") {
+      const home = list.calendars.find((item) => item.id === row.calendarId);
+      setDialog({
+        birthday: {
+          eventId: row.id,
+          calendarId: row.calendarId,
+          name: row.title,
+          date: keyOfUtc(row.seriesStart),
+          yearKnown: row.birthYearKnown,
+          readOnly: home?.role === "view",
+        },
+      });
+    } else {
+      setDialog({ eventId: row.id, form: formOfEvent(row, timeZone) });
+    }
+  }
+
+  // The red line for the current time moves once a minute.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Keyboard shortcuts need a window listener. They stay quiet while a dialog or a field has focus.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (dialog || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement;
+      if (
+        target.closest(
+          "input, textarea, select, [contenteditable], [role=dialog]",
+        )
+      )
+        return;
+      const key = event.key.toLowerCase();
+      if (key === "t") go({ date: today });
+      else if (key === "n") openNew(anchor, 9 * 60);
+      else if (shortcutViews[key]) go({ view: shortcutViews[key] });
+      else if (key === "r") void navigate({ to: "/repeating" });
+      else if (key === "arrowleft" || key === "j")
+        go({ date: step(view, anchor, -1) });
+      else if (key === "arrowright" || key === "k")
+        go({ date: step(view, anchor, 1) });
+      else return;
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const viewProps = {
+    days,
+    today,
+    timeZone,
+    events,
+    tasks,
+    holidays,
+    hueOf,
+    onOpen: openEvent,
+    onOpenTask: (task: NotesTask) => setDialog({ task }),
+    onNew: openNew,
+    onShowDay: (day: DayKey) => go({ view: "day", date: day }),
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Toolbar
+        title={viewTitle(view, range.start, range.end, anchor)}
+        view={view}
+        onToday={() => go({ date: today })}
+        onStep={(direction) => go({ date: step(view, anchor, direction) })}
+        onView={(next) => go({ view: next })}
+        onNew={() => openNew(view === "day" ? anchor : today, 9 * 60)}
+        onCalendars={() => setDialog({ calendars: true })}
+      />
+      {view === "month" ? (
+        <MonthGrid {...viewProps} month={anchor.slice(0, 7)} />
+      ) : (
+        <TimeGrid {...viewProps} now={now} />
+      )}
+      {dialog && "form" in dialog ? (
+        <EventDialog
+          key={dialog.eventId ?? "new"}
+          eventId={dialog.eventId}
+          initial={dialog.form}
+          calendars={list.calendars}
+          timeZone={timeZone}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog && "birthday" in dialog ? (
+        <BirthdayDialog
+          key={dialog.birthday.eventId}
+          eventId={dialog.birthday.eventId}
+          calendarId={dialog.birthday.calendarId}
+          initialName={dialog.birthday.name}
+          initialDate={dialog.birthday.date}
+          initialYearKnown={dialog.birthday.yearKnown}
+          readOnly={dialog.birthday.readOnly}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog && "task" in dialog ? (
+        <TaskDialog
+          key={dialog.task.pageId}
+          task={dialog.task}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog && "calendars" in dialog ? (
+        <Modal title="Calendars" onClose={() => setDialog(null)}>
+          <CalendarList />
+        </Modal>
+      ) : null}
+    </div>
+  );
+}

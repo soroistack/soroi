@@ -1,0 +1,30 @@
+import { z } from "zod/v4";
+import { setNotesPlan } from "~/features/tasks/server/notes-tasks";
+import { isDayKey } from "~/features/views/days";
+import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+
+const dayKey = z.string().refine(isDayKey, "Use a date like 2026-12-04.");
+const clock = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 09:30.");
+
+export const tasksRouter = createTRPCRouter({
+  setPlan: memberProcedure
+    .input(
+      z.object({
+        pageId: z.uuid(),
+        when: z
+          .object({
+            date: dayKey,
+            time: clock.nullable(),
+            endDate: dayKey.nullable(),
+            endTime: clock.nullable(),
+          })
+          .nullable(),
+        done: z.boolean().nullable(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      setNotesPlan(ctx.db, ctx.actor, input.pageId, input),
+    ),
+});
