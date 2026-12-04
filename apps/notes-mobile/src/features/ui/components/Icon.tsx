@@ -23,6 +23,7 @@ const ICONS = {
   lock: { ios: "lock", android: "lock" },
   page: { ios: "doc.text", android: "description" },
   search: { ios: "magnifyingglass", android: "search" },
+  clear: { ios: "xmark.circle.fill", android: "cancel" },
 } as const satisfies Record<string, SymbolViewProps["name"]>;
 
 export type IconName = keyof typeof ICONS;

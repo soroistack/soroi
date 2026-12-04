@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AccountButton } from "~/features/pages/components/AccountButton";
 import { fonts, radius, useColors } from "~/features/theme/theme";
 import { Icon } from "~/features/ui/components/Icon";
+import { PressScale } from "~/features/ui/components/PressScale";
 
 type Props = { query: string; onQuery: (query: string) => void };
 
@@ -27,6 +28,16 @@ export function PagesHeader({ query, onQuery }: Props) {
           returnKeyType="search"
           style={[styles.input, { color: colors.fg }]}
         />
+        {query ? (
+          <PressScale
+            hitSlop={10}
+            onPress={() => onQuery("")}
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+          >
+            <Icon name="clear" color={colors.fgSubtle} size={20} />
+          </PressScale>
+        ) : null}
       </View>
     </View>
   );

@@ -14,6 +14,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { sameDoc } from "~/features/doc/doc";
 import { editableHtml } from "~/features/doc/html";
 import { plainText } from "~/features/doc/plain";
+import { PageActions } from "~/features/pages/components/PageActions";
 import { PlainEditor } from "~/features/pages/components/PlainEditor";
 import { ReadOnlyPage } from "~/features/pages/components/ReadOnlyPage";
 import { editorRefs, imageSizes } from "~/features/pages/editor-refs";
@@ -22,8 +23,6 @@ import { deletePage, getPage, pageTitles } from "~/features/store/db";
 import { usePage } from "~/features/store/use-pages";
 import { currentAccount } from "~/features/sync/sync-state";
 import { easeOut, fonts, useColors } from "~/features/theme/theme";
-import { Icon } from "~/features/ui/components/Icon";
-import { PressScale } from "~/features/ui/components/PressScale";
 
 type Prepared =
   | { kind: "rich"; html: string | null; refs: Refs; key: number }
@@ -115,16 +114,7 @@ export function PageScreen() {
     <View style={styles.screen}>
       <Stack.Screen
         options={{
-          headerRight: () => (
-            <PressScale
-              hitSlop={10}
-              onPress={confirmDelete}
-              accessibilityRole="button"
-              accessibilityLabel="Delete page"
-            >
-              <Icon name="trash" color={colors.fgMuted} />
-            </PressScale>
-          ),
+          headerRight: () => <PageActions onDelete={confirmDelete} />,
         }}
       />
       {!page ? (
