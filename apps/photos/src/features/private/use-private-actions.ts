@@ -30,7 +30,12 @@ export function usePrivateActions() {
       onError: fail,
       onSuccess: async (n) => {
         await refresh();
-        toast.success(count(n, "Moved to Private", "moved to Private"));
+        toast.success(count(n, "Moved to Private", "moved to Private"), {
+          action: {
+            label: "Open Private",
+            onClick: () => void navigate({ to: "/private" }),
+          },
+        });
       },
     }),
   );

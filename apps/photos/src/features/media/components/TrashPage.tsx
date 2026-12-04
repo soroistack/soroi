@@ -4,6 +4,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { MediaBrowser } from "~/features/media/components/MediaBrowser";
 import { TrashActions } from "~/features/media/components/TrashActions";
+import { TRASH_DAYS } from "~/features/media/trash";
 import { useMediaActions } from "~/features/media/use-media-actions";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -22,7 +23,7 @@ export function TrashPage() {
       header={
         <PageHeader
           title="Trash"
-          description="Photos here are out of your library and albums. Restore them, or delete them for good."
+          description={`Photos here are out of your library and albums. Each one is deleted for good ${TRASH_DAYS} days after it was trashed.`}
           actions={
             items.length ? (
               <ConfirmButton

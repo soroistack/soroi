@@ -23,5 +23,6 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - The map clusters photos with GPS and shows the newest one on each cluster.
 - Search reads dates ("july 2024"), places, labels, descriptions, file names and album titles. An agent can label photos over MCP. The search page gives the prompt to copy.
 - Albums are private, shared with the workspace (view or add), or public with a link at `/s/<token>`.
+- Trash and Private have no tab. Open them from Go to (⌘K). The Albums page also links to the trash, and the trash deletes items for good after 30 days.
 - Private keeps photos behind their own password. They leave the timeline, search, map, memories and albums. It locks when you leave the page, or after 10 minutes.
 - Viewer keys: ← → to move, `i` for info, `f` for favorite, Delete for trash, Esc to close.

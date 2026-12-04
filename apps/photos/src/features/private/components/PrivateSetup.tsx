@@ -25,7 +25,7 @@ export function PrivateSetup() {
   return (
     <PrivateCard
       title="Set up Private"
-      description="Photos you move here leave your timeline, search, map, memories and albums. Only this password opens them. It cannot be reset yet, so keep it safe."
+      description="Photos you move here leave your timeline, search, map, memories and albums. Private has no tab: open it from Go to (⌘K). Only this password opens it, and it cannot be reset yet."
       onSubmit={() => {
         if (password.length >= MIN_LENGTH && !mismatch)
           create.mutate({ password });

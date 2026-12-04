@@ -10,12 +10,14 @@ import {
   inArray,
   isNotNull,
   isNull,
+  lt,
   or,
   sql,
 } from "drizzle-orm";
 import { album, albumItem } from "~/features/albums/server/schema";
 import { media } from "~/features/media/server/schema";
 import { removeMediaFiles } from "~/features/media/server/storage";
+import { TRASH_DAYS } from "~/features/media/trash";
 import {
   workspaceMembers,
   displayName,
@@ -347,6 +349,17 @@ export async function deleteForever(db: DbOrTx, actor: Actor, ids?: string[]) {
     ids ? inArray(media.id, ids) : undefined,
   );
   const gone = await db.delete(media).where(where).returning({ id: media.id });
+  await Promise.all(gone.map((row) => removeMediaFiles(row.id)));
+  return gone.length;
+}
+
+// Runs on a timer for every library, so the trash never grows without end.
+export async function purgeExpiredTrash(db: DbOrTx, now = new Date()) {
+  const cutoff = new Date(now.getTime() - TRASH_DAYS * 24 * 60 * 60 * 1000);
+  const gone = await db
+    .delete(media)
+    .where(lt(media.deletedAt, cutoff))
+    .returning({ id: media.id });
   await Promise.all(gone.map((row) => removeMediaFiles(row.id)));
   return gone.length;
 }

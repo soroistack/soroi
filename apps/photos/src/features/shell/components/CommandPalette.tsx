@@ -4,7 +4,7 @@ import { suiteLinks } from "@soroi/suite";
 import { cn, Kbd, Modal, onOpenSuiteSwitcher } from "@soroi/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { CornerDownLeft, Search } from "lucide-react";
-import { NAV_ITEMS } from "~/features/shell/nav-items";
+import { HIDDEN_PAGES, NAV_ITEMS } from "~/features/shell/nav-items";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 type Row =
@@ -19,7 +19,7 @@ type Row =
     };
 
 const actions: Extract<Row, { kind: "go" }>[] = [
-  ...NAV_ITEMS.map((item) => ({
+  ...[...NAV_ITEMS, ...HIDDEN_PAGES].map((item) => ({
     kind: "go" as const,
     id: item.to,
     label: item.label,

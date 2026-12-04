@@ -24,6 +24,7 @@ import {
   getDetail,
   memories,
   moveToTrash,
+  purgeExpiredTrash,
   search,
   timeline,
   trash,
@@ -218,6 +219,28 @@ describe("library", () => {
     expect((await trash(db, mari)).map((item) => item.id)).toContain(id);
     expect(await deleteForever(db, mari, [id])).toBe(1);
     expect(existsSync(originalPath(id))).toBe(false);
+  });
+
+  it("deletes trashed items for good after 30 days", async () => {
+    const old = added(await upload(mari, await picture("#456")));
+    const recent = added(await upload(mari, await picture("#654")));
+    const kept = added(await upload(mari, await picture("#465")));
+    await moveToTrash(db, mari, [old, recent]);
+    await db
+      .update(media)
+      .set({ deletedAt: new Date("2026-11-01T10:00:00Z") })
+      .where(eq(media.id, old));
+    await db
+      .update(media)
+      .set({ deletedAt: new Date("2026-11-20T10:00:00Z") })
+      .where(eq(media.id, recent));
+    await purgeExpiredTrash(db, new Date("2026-12-04T10:00:00Z"));
+    const left = await db
+      .select({ id: media.id })
+      .from(media)
+      .where(inArray(media.id, [old, recent, kept]));
+    expect(left.map((row) => row.id).sort()).toEqual([recent, kept].sort());
+    expect(existsSync(originalPath(old))).toBe(false);
   });
 });
 

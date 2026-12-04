@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Photos is a private library first: upload, timeline, map, search, albums, sharing, memories and a password-locked Private collection. There is no Favorites page: the heart stays, and search finds "favorites". KAA-36 holds the open questions. Do not add these without a decision there: face grouping, Takeout or iCloud import, storage plans and quotas.
+Photos is a private library first: upload, timeline, map, search, albums, sharing, memories and a password-locked Private collection. There is no Favorites page: the heart stays, and search finds "favorites". The header has Photos, Albums and Map only. Trash and Private have no tab: ⌘K finds both, and the Albums page links to the trash. KAA-36 holds the open questions. Do not add these without a decision there: face grouping, Takeout or iCloud import, storage plans and quotas.
 
 Desktop and phone apps that sync photos in are planned. Keep uploads friendly to them: one raw `POST /api/upload` per file, and the server skips a file it already has (SHA-256 per person), so a client can send everything it finds.
 
@@ -28,7 +28,7 @@ Desktop and phone apps that sync photos in are planned. Keep uploads friendly to
 - Files live on disk under `MEDIA_DIR`, never in Postgres: `<id[0:2]>/<id>/original`, `thumb.webp` (480 px high) and `preview.webp` (2048 px). The original is never changed.
 - The same file (SHA-256) is stored once per person. Uploading a trashed copy brings it back.
 - `taken_at` is the wall clock where the photo was taken, without a zone. EXIF first, then the QuickTime date, then the file's modified time in the uploader's zone. Format it as UTC on both server and client.
-- Trash is a soft delete. Only "Delete forever" removes rows and files.
+- Trash is a soft delete. "Delete forever" removes rows and files, and `server-plugins/trash-purge.ts` deletes every item trashed more than `TRASH_DAYS` (30) days ago, hourly.
 - `/media/:id/:variant` is a plain Nitro route. It serves the owner, members who see the photo through a shared album, or anyone with `?s=<shareToken>` when that public album holds the photo. It answers Range requests, so videos seek.
 - Turning the public link off clears the token. Turning it on makes a new one.
 - Labels and descriptions come from the user or their own agent over MCP (`describe_photos`). The app runs no model.
