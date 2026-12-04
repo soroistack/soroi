@@ -17,7 +17,7 @@ export function IssuePreview({
   return (
     <>
       <IssueBar
-        teamName={team?.name}
+        team={team}
         identifier={card?.identifier ?? issueRef}
         onBack={onBack}
       />

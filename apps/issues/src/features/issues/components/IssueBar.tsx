@@ -1,19 +1,23 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { Icon } from "~/ui/Icon";
 
+const crumbClasses =
+  "rounded-chip hover:bg-raised hover:text-fg flex h-8 items-center px-2 transition-colors";
+
 export function IssueBar({
-  teamName,
+  team,
   identifier,
   onBack,
   children,
 }: {
-  teamName: string | undefined;
+  team: { key: string; name: string } | undefined;
   identifier: string;
   onBack: () => void;
   children?: ReactNode;
 }) {
   return (
-    <header className="flex h-9 items-center gap-2">
+    <header className="flex h-9 items-center gap-1 select-none">
       <button
         type="button"
         onClick={onBack}
@@ -23,13 +27,28 @@ export function IssueBar({
       >
         <Icon name="back" />
       </button>
-      {teamName && (
-        <>
-          <span className="text-fg-muted text-sm">{teamName}</span>
-          <Icon name="arrow" className="text-fg-subtle size-3" />
-        </>
-      )}
-      <h1 className="font-mono text-sm">{identifier}</h1>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-0.5">
+        {team && (
+          <>
+            <Link
+              to="/"
+              search={{ team: team.key }}
+              className={`${crumbClasses} text-fg-muted text-sm`}
+            >
+              {team.name}
+            </Link>
+            <Icon name="arrow" className="text-fg-subtle size-3" />
+          </>
+        )}
+        <Link
+          to="/issue/$ref"
+          params={{ ref: identifier }}
+          aria-current="page"
+          className={`${crumbClasses} text-fg font-mono text-sm`}
+        >
+          {identifier}
+        </Link>
+      </nav>
       <div className="ml-auto flex items-center gap-1">{children}</div>
     </header>
   );

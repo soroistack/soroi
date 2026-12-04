@@ -53,11 +53,7 @@ export function IssueView({
 
   return (
     <>
-      <IssueBar
-        teamName={team?.name}
-        identifier={issue.identifier}
-        onBack={onBack}
-      >
+      <IssueBar team={team} identifier={issue.identifier} onBack={onBack}>
         <CopyButton
           text={`${baseUrl}${issuePath(issue.identifier)}`}
           label="Copy link"
