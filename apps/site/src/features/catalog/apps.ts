@@ -1,7 +1,7 @@
 import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { appLogos, liveApps } from "@soroi/suite";
-import { Mail, Plug, ReceiptText, Timer } from "lucide-react";
+import { Mail, Plug, ReceiptText } from "lucide-react";
 
 type BuiltApp = {
   id: SuiteAppId;
@@ -171,12 +171,13 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "time",
-    status: "soon",
+    status: statusOf("time"),
     name: "Soroi Time",
     job: "Time tracking",
     summary:
-      "Track hours from the web, a Chrome extension or the terminal. Reports per client.",
-    icon: Timer,
+      "Track hours from the web, a Chrome extension or the menu bar. Export the hours per client for invoices.",
+    logo: appLogos.time,
+    accent: "oklch(0.7 0.11 205)",
   },
   {
     id: "mail",
