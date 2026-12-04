@@ -38,6 +38,9 @@ export function PagesScreen() {
             onCancelButtonPress: () => setQuery(""),
             tintColor: colors.accent,
             textColor: colors.fg,
+            hintTextColor: colors.fgSubtle,
+            headerIconColor: colors.fg,
+            barTintColor: colors.raised,
           },
           headerRight: () => (
             <PressScale
