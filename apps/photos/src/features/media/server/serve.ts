@@ -12,8 +12,13 @@ import {
   previewPath,
   thumbPath,
 } from "~/features/media/server/storage";
+import {
+  unlockTokenFrom,
+  verifyUnlockToken,
+} from "~/features/private/server/unlock-token";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
+import { env } from "~/platform/env";
 
 const UUID = /^[0-9a-f-]{36}$/;
 const VARIANTS = new Set<MediaVariant>([
@@ -25,9 +30,8 @@ const VARIANTS = new Set<MediaVariant>([
 
 // This runs outside a TanStack request, so the session comes from the request itself.
 // `headers` gets a renewed session cookie, which the response must carry.
-async function canSee(
+async function memberOf(
   request: Request,
-  id: string,
   workspaceId: string,
   headers: Headers,
 ) {
@@ -35,15 +39,30 @@ async function canSee(
   const user = await api.user();
   for (const cookie of api.headers.getSetCookie())
     headers.append("set-cookie", cookie);
-  if (!user) return false;
+  if (!user) return null;
   const workspaces = await api.workspaces.list();
-  if (!workspaces.some((row) => row.workspace.id === workspaceId)) return false;
+  if (!workspaces.some((row) => row.workspace.id === workspaceId)) return null;
+  return { userId: user.id, workspaceId };
+}
+
+async function canSee(
+  request: Request,
+  found: typeof media.$inferSelect,
+  headers: Headers,
+) {
+  const actor = await memberOf(request, found.workspaceId, headers);
+  if (!actor) return false;
+  // A private item: only its owner, and only while the collection is unlocked.
+  if (found.locked)
+    return (
+      found.ownerId === actor.userId &&
+      found.deletedAt === null &&
+      verifyUnlockToken(env.AUTH_SECRET, unlockTokenFrom(request), actor)
+    );
   const [row] = await db
     .select({ id: media.id })
     .from(media)
-    .where(
-      and(eq(media.id, id), visibleMedia({ userId: user.id, workspaceId })),
-    );
+    .where(and(eq(media.id, found.id), visibleMedia(actor)));
   return row !== undefined;
 }
 
@@ -66,8 +85,10 @@ export async function serveMedia(
   const token = new URL(request.url).searchParams.get("s");
   const headers = new Headers();
   const allowed = token
-    ? found.deletedAt === null && (await sharedAlbumHas(db, token, id))
-    : await canSee(request, id, found.workspaceId, headers);
+    ? found.deletedAt === null &&
+      !found.locked &&
+      (await sharedAlbumHas(db, token, id))
+    : await canSee(request, found, headers);
   if (!allowed) return notFound(headers);
 
   const copy =
@@ -82,9 +103,14 @@ export async function serveMedia(
   const original = variant === "original" || variant === "download";
   headers.set("content-type", original ? found.mime : "image/webp");
   // A file never changes after upload. A public link may stop working, so shared copies are not cached for long.
+  // Private items stay out of the browser cache, so locking hides them again.
   headers.set(
     "cache-control",
-    token ? "public, max-age=3600" : "private, max-age=31536000, immutable",
+    found.locked
+      ? "no-store"
+      : token
+        ? "public, max-age=3600"
+        : "private, max-age=31536000, immutable",
   );
   headers.set("x-content-type-options", "nosniff");
   headers.set("accept-ranges", "bytes");

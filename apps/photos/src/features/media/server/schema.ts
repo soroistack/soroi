@@ -55,6 +55,8 @@ export const media = photosSchema.table(
       .notNull()
       .default(sql`'{}'::text[]`),
     favorite: boolean().notNull().default(false),
+    // In the person's private collection: hidden everywhere else and served only while it is unlocked.
+    locked: boolean().notNull().default(false),
     // False when no thumbnail could be made, for example for RAW files.
     hasThumb: boolean().notNull().default(false),
     uploadedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

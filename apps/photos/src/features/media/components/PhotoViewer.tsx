@@ -9,6 +9,8 @@ import {
   Download,
   Heart,
   Info,
+  Lock,
+  LockOpen,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -18,6 +20,7 @@ import { ViewerInfo } from "~/features/media/components/ViewerInfo";
 import { fullDateLabel } from "~/features/media/dates";
 import { mediaUrl } from "~/features/media/media-item";
 import { useMediaActions } from "~/features/media/use-media-actions";
+import { usePrivateActions } from "~/features/private/use-private-actions";
 import { useTRPC } from "~/platform/trpc-client";
 
 // Full screen, over the page that opened it. Arrows walk the page's own list.
@@ -37,6 +40,7 @@ export function PhotoViewer({
 }) {
   const trpc = useTRPC();
   const actions = useMediaActions();
+  const privateActions = usePrivateActions();
   const [infoOpen, setInfoOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const index = items.findIndex((item) => item.id === photoId);
@@ -48,13 +52,19 @@ export function PhotoViewer({
     enabled: !shareToken && Boolean(item),
   });
   const canEdit = !shareToken && (detail.data?.canEdit ?? false);
+  const isPrivate = !shareToken && (detail.data?.locked ?? false);
 
-  async function trashCurrent() {
-    if (!item || !canEdit) return;
+  // The item leaves this list, so the viewer moves on to a neighbour.
+  async function moveAway(change: (ids: string[]) => Promise<unknown>) {
+    if (!item) return;
     const after = next ?? previous;
-    await actions.trash([item.id]);
+    await change([item.id]);
     if (after) onMove(after.id);
     else onClose();
+  }
+
+  async function trashCurrent() {
+    if (canEdit) await moveAway(actions.trash);
   }
 
   // Arrow keys, Escape and a few letters work anywhere while the viewer is open.
@@ -137,6 +147,22 @@ export function PhotoViewer({
               <Info />
             </ViewerButton>
           )}
+          {canEdit ? (
+            <ViewerButton
+              onClick={() => void moveAway(privateActions.moveIn)}
+              aria-label="Move to Private"
+            >
+              <Lock />
+            </ViewerButton>
+          ) : null}
+          {isPrivate ? (
+            <ViewerButton
+              onClick={() => void moveAway(privateActions.moveOut)}
+              aria-label="Move to Photos"
+            >
+              <LockOpen />
+            </ViewerButton>
+          ) : null}
           {canEdit ? (
             <ViewerButton
               onClick={() => void trashCurrent()}

@@ -8,7 +8,9 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Photos is a private library first: upload, timeline, map, search, albums, sharing and memories. KAA-36 holds the open questions. Do not add these without a decision there: face grouping, Takeout or iCloud import, storage plans and quotas, a phone app.
+Photos is a private library first: upload, timeline, map, search, albums, sharing, memories and a password-locked Private collection. There is no Favorites page: the heart stays, and search finds "favorites". KAA-36 holds the open questions. Do not add these without a decision there: face grouping, Takeout or iCloud import, storage plans and quotas.
+
+Desktop and phone apps that sync photos in are planned. Keep uploads friendly to them: one raw `POST /api/upload` per file, and the server skips a file it already has (SHA-256 per person), so a client can send everything it finds.
 
 ## Structure
 
@@ -17,6 +19,7 @@ Photos is a private library first: upload, timeline, map, search, albums, sharin
 - UI code never imports from `server/`. Types for the UI come from `platform/router-types.ts`.
 - Page data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects. The map is the one effect, because MapLibre needs the DOM.
 - The viewer is the `?photo=<id>` search param on each list route. It is not a portal, so a deep link renders on the server.
+- The timeline rail (`TimelineScrubber`) gives each month space by its photo count and maps to the real section heights only while scrolling, so the server can render it.
 
 ## Data rules
 
@@ -29,3 +32,12 @@ Photos is a private library first: upload, timeline, map, search, albums, sharin
 - `/media/:id/:variant` is a plain Nitro route. It serves the owner, members who see the photo through a shared album, or anyone with `?s=<shareToken>` when that public album holds the photo. It answers Range requests, so videos seek.
 - Turning the public link off clears the token. Turning it on makes a new one.
 - Labels and descriptions come from the user or their own agent over MCP (`describe_photos`). The app runs no model.
+
+## Private
+
+- `media.locked` marks an item in the person's Private collection. Every library query (`ownLibrary`, `visibleMedia`, `ownIds`, album items) leaves locked items out. Only `ownPrivate` lists them. Add the same filter to any new query.
+- Moving an item in removes it from every album and clears album covers that pointed at it.
+- The Private password is per person and workspace (`photos.private_vault`, scrypt), apart from the Soroi account. There is no reset yet.
+- Unlocking sets the `photos_private` cookie: an HMAC token for the person and workspace, 10 minutes, HttpOnly, SameSite=Strict. Leaving `/private` locks it again (`onLeave`).
+- `/media` serves a locked item only to its owner with a valid unlock cookie, never through a share token, and with `Cache-Control: no-store`.
+- Deleting from Private skips the trash.

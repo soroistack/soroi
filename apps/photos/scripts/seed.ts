@@ -9,7 +9,7 @@ import { todayIn } from "~/features/media/dates";
 import { ingest } from "~/features/media/server/ingest";
 import { removeMediaFiles } from "~/features/media/server/storage";
 import { db, pool } from "~/platform/db";
-import { album, albumItem, media } from "~/platform/schema";
+import { album, albumItem, media, privateVault } from "~/platform/schema";
 
 import type { Shot, Trip, When } from "./seed-data";
 import { albums, clips, favorites, shots, trips } from "./seed-data";
@@ -118,7 +118,7 @@ const tripOf = (key: string) => trips.find((trip) => trip.key === key)!;
 
 await mkdir(CACHE, { recursive: true });
 
-// Out with the old demo data: every photo and album of the three people in Acme.
+// Out with the old demo data: every photo, album and Private password of the three people in Acme.
 const ownerIds = Object.values(owners) as string[];
 const old = await db
   .select({ id: media.id })
@@ -135,6 +135,15 @@ await db
   .delete(media)
   .where(inArray(media.id, old.map((row) => row.id).concat(mediaId(0))));
 await Promise.all(old.map((row) => removeMediaFiles(row.id)));
+// Private starts without a password, so the demo shows its setup.
+await db
+  .delete(privateVault)
+  .where(
+    and(
+      eq(privateVault.workspaceId, workspace.id),
+      inArray(privateVault.ownerId, ownerIds),
+    ),
+  );
 
 const idsByPicsum = new Map<string, string>();
 let count = 0;

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
 
-// Changes to photos touch several lists at once (timeline, favorites, albums), so every query reloads.
+// Changes to photos touch several lists at once (timeline, albums, private), so every query reloads.
 export function useMediaActions() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();

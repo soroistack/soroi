@@ -2,11 +2,12 @@ import type { MediaItem } from "~/features/media/media-item";
 import type { Selection } from "~/features/media/use-selection";
 import { useState } from "react";
 import { Button } from "@soroi/ui";
-import { Heart, HeartOff, Plus, Trash2 } from "lucide-react";
+import { Heart, HeartOff, Lock, Plus, Trash2 } from "lucide-react";
 import { AddToAlbumDialog } from "~/features/albums/components/AddToAlbumDialog";
 import { useMediaActions } from "~/features/media/use-media-actions";
+import { usePrivateActions } from "~/features/private/use-private-actions";
 
-// Selection actions on the person's own photos: album, favorite, trash.
+// Selection actions on the person's own photos: album, favorite, private, trash.
 export function LibraryActions({
   selection,
   items,
@@ -15,6 +16,7 @@ export function LibraryActions({
   items: MediaItem[];
 }) {
   const actions = useMediaActions();
+  const privateActions = usePrivateActions();
   const [adding, setAdding] = useState(false);
   const ids = [...selection.ids];
   const allFavorite = items
@@ -38,6 +40,15 @@ export function LibraryActions({
         <span className="hidden sm:inline">
           {allFavorite ? "Unfavorite" : "Favorite"}
         </span>
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        disabled={privateActions.busy}
+        onClick={() => void privateActions.moveIn(ids).then(selection.clear)}
+      >
+        <Lock />
+        <span className="hidden sm:inline">Move to Private</span>
       </Button>
       <Button
         size="sm"

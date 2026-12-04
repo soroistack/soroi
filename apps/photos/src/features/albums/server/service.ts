@@ -76,7 +76,11 @@ export async function listAlbums(db: DbOrTx, actor: Actor) {
     .leftJoin(albumItem, eq(albumItem.albumId, album.id))
     .leftJoin(
       media,
-      and(eq(media.id, albumItem.mediaId), isNull(media.deletedAt)),
+      and(
+        eq(media.id, albumItem.mediaId),
+        isNull(media.deletedAt),
+        eq(media.locked, false),
+      ),
     )
     .where(canSee(actor))
     .groupBy(album.id)
@@ -108,7 +112,13 @@ function albumItems(db: DbOrTx, albumId: string): Promise<MediaItem[]> {
     .select(itemColumns)
     .from(albumItem)
     .innerJoin(media, eq(media.id, albumItem.mediaId))
-    .where(and(eq(albumItem.albumId, albumId), isNull(media.deletedAt)))
+    .where(
+      and(
+        eq(albumItem.albumId, albumId),
+        isNull(media.deletedAt),
+        eq(media.locked, false),
+      ),
+    )
     .orderBy(asc(media.takenAt));
 }
 

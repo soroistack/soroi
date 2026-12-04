@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
-import { Route as AppFavoritesRouteImport } from './routes/_app.favorites'
 import { Route as AppMapRouteImport } from './routes/_app.map'
+import { Route as AppPrivateRouteImport } from './routes/_app.private'
 import { Route as AppSearchRouteImport } from './routes/_app.search'
 import { Route as AppTrashRouteImport } from './routes/_app.trash'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -39,14 +39,14 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppFavoritesRoute = AppFavoritesRouteImport.update({
-  id: '/favorites',
-  path: '/favorites',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppMapRoute = AppMapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPrivateRoute = AppPrivateRouteImport.update({
+  id: '/private',
+  path: '/private',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSearchRoute = AppSearchRouteImport.update({
@@ -103,8 +103,8 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/mcp': typeof McpRoute
-  '/favorites': typeof AppFavoritesRoute
   '/map': typeof AppMapRoute
+  '/private': typeof AppPrivateRoute
   '/search': typeof AppSearchRoute
   '/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
@@ -118,8 +118,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
-  '/favorites': typeof AppFavoritesRoute
   '/map': typeof AppMapRoute
+  '/private': typeof AppPrivateRoute
   '/search': typeof AppSearchRoute
   '/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
@@ -136,8 +136,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/mcp': typeof McpRoute
-  '/_app/favorites': typeof AppFavoritesRoute
   '/_app/map': typeof AppMapRoute
+  '/_app/private': typeof AppPrivateRoute
   '/_app/search': typeof AppSearchRoute
   '/_app/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
@@ -155,8 +155,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/mcp'
-    | '/favorites'
     | '/map'
+    | '/private'
     | '/search'
     | '/trash'
     | '/api/health'
@@ -170,8 +170,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
-    | '/favorites'
     | '/map'
+    | '/private'
     | '/search'
     | '/trash'
     | '/api/health'
@@ -187,8 +187,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/mcp'
-    | '/_app/favorites'
     | '/_app/map'
+    | '/_app/private'
     | '/_app/search'
     | '/_app/trash'
     | '/api/health'
@@ -235,18 +235,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/favorites': {
-      id: '/_app/favorites'
-      path: '/favorites'
-      fullPath: '/favorites'
-      preLoaderRoute: typeof AppFavoritesRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/map': {
       id: '/_app/map'
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof AppMapRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/private': {
+      id: '/_app/private'
+      path: '/private'
+      fullPath: '/private'
+      preLoaderRoute: typeof AppPrivateRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/search': {
@@ -323,8 +323,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppFavoritesRoute: typeof AppFavoritesRoute
   AppMapRoute: typeof AppMapRoute
+  AppPrivateRoute: typeof AppPrivateRoute
   AppSearchRoute: typeof AppSearchRoute
   AppTrashRoute: typeof AppTrashRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -334,8 +334,8 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppFavoritesRoute: AppFavoritesRoute,
   AppMapRoute: AppMapRoute,
+  AppPrivateRoute: AppPrivateRoute,
   AppSearchRoute: AppSearchRoute,
   AppTrashRoute: AppTrashRoute,
   AppIndexRoute: AppIndexRoute,

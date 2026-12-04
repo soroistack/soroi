@@ -1,7 +1,6 @@
 import { z } from "zod/v4";
 import {
   deleteForever,
-  favorites,
   getDetail,
   labelStats,
   memories,
@@ -15,6 +14,7 @@ import {
   trash,
   updateInfo,
 } from "~/features/media/server/service";
+import { isUnlocked } from "~/features/private/server/unlock-cookie";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -22,7 +22,6 @@ const ids = z.array(z.uuid()).min(1).max(5000);
 
 export const mediaRouter = createTRPCRouter({
   timeline: memberProcedure.query(({ ctx }) => timeline(ctx.db, ctx.actor)),
-  favorites: memberProcedure.query(({ ctx }) => favorites(ctx.db, ctx.actor)),
   trash: memberProcedure.query(({ ctx }) => trash(ctx.db, ctx.actor)),
   places: memberProcedure.query(({ ctx }) => placed(ctx.db, ctx.actor)),
   memories: memberProcedure
@@ -37,7 +36,9 @@ export const mediaRouter = createTRPCRouter({
   labelStats: memberProcedure.query(({ ctx }) => labelStats(ctx.db, ctx.actor)),
   get: memberProcedure
     .input(z.object({ id: z.uuid() }))
-    .query(({ ctx, input }) => getDetail(ctx.db, ctx.actor, input.id)),
+    .query(({ ctx, input }) =>
+      getDetail(ctx.db, ctx.actor, input.id, isUnlocked(ctx.actor)),
+    ),
   setFavorite: memberProcedure
     .input(z.object({ ids, favorite: z.boolean() }))
     .mutation(({ ctx, input }) =>

@@ -11,11 +11,15 @@ type Props = {
   onOpen: (id: string) => void;
 };
 
+// MapLibre moves a marker by setting `transform` on its root element. A transition or a scale on
+// that element would animate every move, so the root stays plain and the inner button scales.
 function markerElement(item: PlacedItem, count: number) {
+  const root = document.createElement("div");
   const element = document.createElement("button");
   element.type = "button";
   element.className =
-    "relative block size-12 cursor-pointer overflow-visible rounded-lg border-2 border-white bg-raised shadow-menu transition-transform hover:scale-110";
+    "relative block size-12 cursor-pointer overflow-visible rounded-lg border-2 border-white bg-raised shadow-menu transition-transform duration-150 hover:scale-110";
+  root.append(element);
   if (item.hasThumb) {
     const image = document.createElement("img");
     image.src = mediaUrl(item.id, "thumb");
@@ -30,7 +34,7 @@ function markerElement(item: PlacedItem, count: number) {
       "absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-2xs font-semibold text-accent-ink";
     element.append(badge);
   }
-  return element;
+  return root;
 }
 
 // MapLibre runs only in the browser and draws outside React, so it lives in an effect.

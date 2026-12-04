@@ -37,11 +37,22 @@ export const itemColumns = {
   place: media.place,
 };
 
+// The library leaves out private items. Only the private collection lists them.
 export function ownLibrary(actor: Actor) {
   return and(
     eq(media.workspaceId, actor.workspaceId),
     eq(media.ownerId, actor.userId),
     isNull(media.deletedAt),
+    eq(media.locked, false),
+  );
+}
+
+export function ownPrivate(actor: Actor) {
+  return and(
+    eq(media.workspaceId, actor.workspaceId),
+    eq(media.ownerId, actor.userId),
+    isNull(media.deletedAt),
+    eq(media.locked, true),
   );
 }
 
@@ -50,6 +61,7 @@ export function visibleMedia(actor: Actor) {
   return and(
     eq(media.workspaceId, actor.workspaceId),
     isNull(media.deletedAt),
+    eq(media.locked, false),
     or(
       eq(media.ownerId, actor.userId),
       sql`exists (select 1 from ${albumItem} join ${album} on ${album.id} = ${albumItem.albumId}
@@ -67,14 +79,6 @@ export function timeline(db: DbOrTx, actor: Actor): Promise<MediaItem[]> {
     .orderBy(desc(media.takenAt), desc(media.id));
 }
 
-export function favorites(db: DbOrTx, actor: Actor): Promise<MediaItem[]> {
-  return db
-    .select(itemColumns)
-    .from(media)
-    .where(and(ownLibrary(actor), eq(media.favorite, true)))
-    .orderBy(desc(media.takenAt));
-}
-
 export function trash(db: DbOrTx, actor: Actor): Promise<MediaItem[]> {
   return db
     .select(itemColumns)
@@ -84,6 +88,7 @@ export function trash(db: DbOrTx, actor: Actor): Promise<MediaItem[]> {
         eq(media.workspaceId, actor.workspaceId),
         eq(media.ownerId, actor.userId),
         isNotNull(media.deletedAt),
+        eq(media.locked, false),
       ),
     )
     .orderBy(desc(media.deletedAt));
@@ -236,11 +241,22 @@ export async function labelStats(db: DbOrTx, actor: Actor) {
   return row ?? { total: 0, labeled: 0 };
 }
 
-export async function getDetail(db: DbOrTx, actor: Actor, id: string) {
+// `unlocked` is true while the person's private collection is open. Then its items show too.
+export async function getDetail(
+  db: DbOrTx,
+  actor: Actor,
+  id: string,
+  unlocked = false,
+) {
   const [row] = await db
     .select()
     .from(media)
-    .where(and(eq(media.id, id), visibleMedia(actor)));
+    .where(
+      and(
+        eq(media.id, id),
+        or(visibleMedia(actor), unlocked ? ownPrivate(actor) : undefined),
+      ),
+    );
   if (!row)
     throw new TRPCError({ code: "NOT_FOUND", message: "No such photo." });
   const albums = await db
@@ -283,19 +299,21 @@ export async function getDetail(db: DbOrTx, actor: Actor, id: string) {
     labels: row.labels,
     favorite: row.favorite,
     deleted: row.deletedAt !== null,
+    locked: row.locked,
     albums,
-    canEdit: own,
+    canEdit: own && !row.locked,
     ownerName: owner ? displayName(owner) : null,
   };
 }
 
 export type MediaDetail = Awaited<ReturnType<typeof getDetail>>;
 
-// Every change below works on the person's own photos only. Other ids are skipped.
+// Every change below works on the person's own photos outside the private collection. Other ids are skipped.
 function ownIds(actor: Actor, ids: string[]) {
   return and(
     eq(media.workspaceId, actor.workspaceId),
     eq(media.ownerId, actor.userId),
+    eq(media.locked, false),
     inArray(media.id, ids),
   );
 }

@@ -5,7 +5,7 @@ import { PhotoGrid } from "~/features/media/components/PhotoGrid";
 import { PhotoViewer } from "~/features/media/components/PhotoViewer";
 import { SelectionBar } from "~/features/media/components/SelectionBar";
 import { TileGroup } from "~/features/media/components/TileGroup";
-import { YearRail } from "~/features/media/components/YearRail";
+import { TimelineScrubber } from "~/features/media/components/TimelineScrubber";
 import { gridOrder, groupByMonth } from "~/features/media/grouping";
 import { usePhotoParam } from "~/features/media/use-photo-param";
 import { useSelection } from "~/features/media/use-selection";
@@ -38,8 +38,8 @@ export function MediaBrowser({
   const canSelect = Boolean(selectionActions);
 
   return (
-    <div className="mx-auto flex w-full max-w-screen-2xl gap-6 px-4 pb-16 md:px-6">
-      <div className="flex min-w-0 flex-1 flex-col gap-6">
+    <div className="flex w-full">
+      <div className="mx-auto flex max-w-screen-2xl min-w-0 flex-1 flex-col gap-6 px-4 pb-16 md:px-6">
         {selection.active && selectionActions ? (
           <SelectionBar count={selection.ids.size} onClear={selection.clear}>
             {selectionActions(selection)}
@@ -64,7 +64,7 @@ export function MediaBrowser({
           />
         )}
       </div>
-      {layout === "days" ? <YearRail months={months} /> : null}
+      {layout === "days" ? <TimelineScrubber months={months} /> : null}
       {viewer.photoId ? (
         <PhotoViewer
           items={order}
