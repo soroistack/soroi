@@ -31,13 +31,13 @@ RUN pnpm exec esbuild scripts/release.ts --bundle --platform=node --format=cjs -
 FROM node:24-bookworm-slim
 # ffmpeg makes video posters and reads HEIC photos that sharp cannot.
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
-RUN mkdir -p /data/media && chown node:node /data/media
+RUN mkdir /data && chown node:node /data
 WORKDIR /app
 COPY --from=build /repo/apps/photos/.output ./.output
 COPY --from=build /repo/apps/photos/drizzle ./drizzle
 ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000 MEDIA_DIR=/data/media
 # Mount a persistent volume here. It holds every original.
-VOLUME /data/media
+VOLUME /data
 USER node
 EXPOSE 3000
 CMD ["node", ".output/server/index.mjs"]
