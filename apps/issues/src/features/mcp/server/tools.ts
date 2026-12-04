@@ -317,7 +317,7 @@ export const tools: McpTool[] = [
       }
       const labels = input.labels ? labelIdsFrom(overview, input.labels) : null;
       if (labels?.unknown) return fail(`No label "${labels.unknown}".`);
-      await updateIssue(ctx.actor.workspaceId, {
+      await updateIssue(ctx.actor.workspaceId, ctx.actor.userId, {
         id: found.id,
         title: input.title,
         description: input.description,

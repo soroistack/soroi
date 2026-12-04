@@ -1,18 +1,16 @@
 import type { IssueDetail, Lookups } from "~/features/issues/use-board-data";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { displayName } from "~/features/accounts/accounts";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
+import { timeline } from "~/features/issues/activity";
+import { ActivityEvent } from "~/features/issues/components/ActivityEvent";
+import { CommentItem } from "~/features/issues/components/CommentItem";
+import { HiddenEvents } from "~/features/issues/components/HiddenEvents";
 import { useTRPC } from "~/platform/trpc-client";
-import { Avatar } from "~/ui/Avatar";
 import { Button } from "~/ui/Button";
 import { FormError } from "~/ui/FormError";
-import { Icon } from "~/ui/Icon";
-import { Markdown } from "~/ui/Markdown";
-import { useNow } from "~/ui/now-context";
-import { relativeTime } from "~/ui/relative-time";
 
-export function CommentList({
+export function IssueActivity({
   issue,
   lookup,
   viewerId,
@@ -25,8 +23,8 @@ export function CommentList({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const now = useNow();
   const [body, setBody] = useState("");
+  const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({
@@ -51,50 +49,58 @@ export function CommentList({
 
   return (
     <section
-      aria-labelledby="comments"
+      aria-labelledby="activity"
       className="border-line flex flex-col gap-4 border-t pt-6"
     >
-      <h2 id="comments" className="text-sm font-semibold">
-        Comments{" "}
-        {issue.comments.length > 0 && (
-          <span className="text-fg-subtle font-mono text-xs">
-            {issue.comments.length}
-          </span>
-        )}
+      <h2 id="activity" className="text-sm font-semibold">
+        Activity
       </h2>
       <ol className="flex flex-col gap-4">
-        {issue.comments.map((c) => {
-          const author = lookup.member.get(c.authorId) ?? null;
-          const mine = c.authorId === viewerId;
+        <ActivityEvent
+          lookup={lookup}
+          event={{
+            id: "created",
+            actorId: issue.creatorId,
+            kind: "created",
+            from: null,
+            to: null,
+            createdAt: issue.createdAt,
+          }}
+        />
+        {timeline(issue.events, issue.comments).flatMap((item) => {
+          if (item.type === "comment") {
+            const c = item.comment;
+            return (
+              <CommentItem
+                key={c.id}
+                comment={c}
+                lookup={lookup}
+                canDelete={c.authorId === viewerId || canManage}
+                onDelete={() => remove.mutate({ id: c.id })}
+              />
+            );
+          }
+          if (item.type === "event") {
+            return (
+              <ActivityEvent
+                key={item.event.id}
+                event={item.event}
+                lookup={lookup}
+              />
+            );
+          }
+          const first = item.events[0]?.id ?? "";
+          if (shown.has(first)) {
+            return item.events.map((event) => (
+              <ActivityEvent key={event.id} event={event} lookup={lookup} />
+            ));
+          }
           return (
-            <li key={c.id} className="group flex gap-3">
-              <Avatar user={author} size="md" />
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="flex items-center gap-2 text-xs">
-                  <span className="text-fg font-medium">
-                    {author ? displayName(author) : "Former member"}
-                  </span>
-                  <span className="text-fg-subtle">
-                    {relativeTime(c.createdAt.getTime() / 1000, now)}
-                    {c.edited && " · edited"}
-                  </span>
-                  {(mine || canManage) && (
-                    <button
-                      type="button"
-                      aria-label="Delete comment"
-                      onClick={() => {
-                        if (window.confirm("Delete this comment?"))
-                          remove.mutate({ id: c.id });
-                      }}
-                      className="rounded-chip text-fg-subtle hover:text-danger ml-auto grid size-6 cursor-pointer place-items-center opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-                    >
-                      <Icon name="trash" className="size-3.5" />
-                    </button>
-                  )}
-                </p>
-                <Markdown text={c.body} />
-              </div>
-            </li>
+            <HiddenEvents
+              key={`hidden-${first}`}
+              kinds={item.events.map((e) => e.kind)}
+              onShow={() => setShown(new Set(shown).add(first))}
+            />
           );
         })}
       </ol>

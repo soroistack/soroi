@@ -7,7 +7,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
-import { CommentList } from "~/features/issues/components/CommentList";
+import { IssueActivity } from "~/features/issues/components/IssueActivity";
 import { IssuePreview } from "~/features/issues/components/IssuePreview";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
@@ -188,7 +188,7 @@ function IssueBody({
             description={issue.description}
             onSave={(description) => save({ description })}
           />
-          <CommentList
+          <IssueActivity
             issue={issue}
             lookup={lookup}
             viewerId={viewerId}
