@@ -1,0 +1,16 @@
+[package]
+name = "map-builder"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+flate2 = "1"
+osmpbf = "0.3"
+pmtiles = { version = "0.28", default-features = false, features = ["write"] }
+rayon = "1"
+
+[profile.release]
+opt-level = 3
+debug = false

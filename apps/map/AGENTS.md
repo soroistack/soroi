@@ -20,9 +20,10 @@ KAA-51. Estonia first. No external map services at run time: tiles, fonts, searc
 
 ## Data
 
-`pnpm data:download` gets the OSM extract (Geofabrik), the Planetiler and GraphHopper jars and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git.
+`pnpm data:download` gets the OSM extract (Geofabrik), the GraphHopper jar and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git.
 
-- `pnpm data:tiles`: Planetiler builds `data/estonia.pmtiles` (OpenMapTiles schema). `/tiles/:z/:x/:y` serves z/x/y tiles from it, so clients need no PMTiles code. Without the file the route answers 503.
+- `pnpm data:tiles`: our Rust builder (`builder/`, needs cargo) makes `data/estonia.pmtiles` in about 20 s. Layer and class names follow OpenMapTiles, plus an `earth` layer: land comes from `natural=coastline`, and the style's background is the sea. `/tiles/:z/:x/:y` serves z/x/y tiles from it, so clients need no PMTiles code. Without the file the route answers 503. The server opens a rebuilt file within 10 s.
+- The builder keeps only what the style draws. A new style layer or class needs a change in `builder/src/features.rs` and a rebuild. Run `cargo test` and `cargo clippy` in `builder/` when you change it.
 - `pnpm data:routing` imports the GraphHopper graph, `pnpm routing` serves it on `GRAPHHOPPER_URL`. Profiles car, bike and foot use LM, not CH: CH cannot take the per-request `custom_model` that carries traffic.
 - `pnpm data:places` fills `map.place` from the extract. Run it again after a new download.
 - `MAP_REGION` picks another Geofabrik region. All three builds follow it.

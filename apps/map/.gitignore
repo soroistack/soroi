@@ -11,4 +11,4 @@ dist/
 .claude/worktrees/
 
 # Map data: OSM extract, tiles, routing graph, fonts, engines
-data/
+/data/

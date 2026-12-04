@@ -4,14 +4,14 @@ A map of Estonia with search, routes for car, bike and foot, and live traffic. T
 
 ## Run it
 
-Needs Node 24.7+ (`fnm use`), Java 21+ for the data builds and routing, and the suite Postgres on port 5432. Login is optional: the map works signed out.
+Needs Node 24.7+ (`fnm use`), Rust (cargo) for the tile build, Java 21+ for routing, and the suite Postgres on port 5432. Login is optional: the map works signed out.
 
 ```sh
 pnpm install
 pnpm db:migrate        # auth tables, then the "map" schema (needs pg_trgm)
 pnpm db:migrate:test
-pnpm data:download     # OSM extract, Planetiler, GraphHopper, fonts into data/
-pnpm data:tiles        # data/estonia.pmtiles
+pnpm data:download     # OSM extract, GraphHopper, fonts into data/
+pnpm data:tiles        # data/estonia.pmtiles, Rust builder in builder/
 pnpm data:routing      # GraphHopper graph
 pnpm data:places       # search index
 pnpm routing           # GraphHopper on localhost:8989, keep it running

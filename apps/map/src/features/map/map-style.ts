@@ -390,14 +390,21 @@ export function mapStyle(origin: string, theme: MapTheme): StyleSpecification {
         tiles: [`${origin}/tiles/{z}/{x}/{y}.mvt`],
         minzoom: 0,
         maxzoom: 14,
-        attribution: "© OpenStreetMap contributors · © OpenMapTiles",
+        attribution: "© OpenStreetMap contributors",
       },
     },
     layers: [
       {
         id: "background",
         type: "background",
-        paint: { "background-color": p.background },
+        paint: { "background-color": p.water },
+      },
+      {
+        id: "earth",
+        type: "fill",
+        source: "osm",
+        "source-layer": "earth",
+        paint: { "fill-color": p.background },
       },
       {
         id: "landuse-residential",
