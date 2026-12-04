@@ -1,0 +1,164 @@
+import type { Actor } from "~/platform/actor";
+import type { DbOrTx } from "~/platform/db";
+import { TRPCError } from "@trpc/server";
+import { and, asc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
+import { localDate } from "~/features/clock/zone";
+import { entry } from "~/features/entries/server/schema";
+import { lockedSqlFor } from "~/features/locks/server/locked-sql";
+import { periodBounds } from "~/features/locks/server/service";
+import {
+  displayName,
+  workspaceMembers,
+} from "~/features/members/server/members";
+import { client, project } from "~/features/projects/server/schema";
+
+// "all" is every entry, "none" the entries of projects without a client and of no project.
+export type ReportClient = string | "all" | "none";
+
+export type ReportLine = {
+  date: string;
+  person: string;
+  project: string;
+  description: string;
+  ms: number;
+};
+
+export type HoursReport = {
+  client: { id: string | null; name: string };
+  from: string;
+  to: string;
+  projects: { id: string | null; name: string; ms: number }[];
+  people: { userId: string; name: string; ms: number }[];
+  lines: ReportLine[];
+  totalMs: number;
+  // Timers that still run in the period. They are not counted.
+  running: number;
+  // True when every counted entry is in a locked period.
+  locked: boolean;
+};
+
+const NO_PROJECT = "No project";
+
+// The hours of one client in a period, per project and per person. Entries count by the day they start.
+export async function hoursReport(
+  db: DbOrTx,
+  actor: Actor,
+  input: { client: ReportClient; from: string; to: string },
+): Promise<HoursReport> {
+  if (!actor.isAdmin) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Only owners and admins can export hours.",
+    });
+  }
+  const { startsAt, endsAt } = periodBounds(
+    input.from,
+    input.to,
+    actor.timeZone,
+  );
+  let clientInfo: HoursReport["client"] = {
+    id: null,
+    name: input.client === "none" ? "No client" : "All clients",
+  };
+  if (input.client !== "all" && input.client !== "none") {
+    const [row] = await db
+      .select({ id: client.id, name: client.name })
+      .from(client)
+      .where(
+        and(
+          eq(client.id, input.client),
+          eq(client.workspaceId, actor.workspaceId),
+        ),
+      );
+    if (!row) {
+      throw new TRPCError({ code: "NOT_FOUND", message: "Client not found." });
+    }
+    clientInfo = row;
+  }
+  const clientFilter =
+    input.client === "all"
+      ? undefined
+      : input.client === "none"
+        ? isNull(project.clientId)
+        : eq(project.clientId, input.client);
+  const base = and(
+    eq(entry.workspaceId, actor.workspaceId),
+    gte(entry.startedAt, startsAt),
+    lt(entry.startedAt, endsAt),
+    clientFilter,
+  );
+  const [rows, runningRows, members] = await Promise.all([
+    db
+      .select({
+        userId: entry.userId,
+        projectId: entry.projectId,
+        projectName: project.name,
+        description: entry.description,
+        startedAt: entry.startedAt,
+        endedAt: entry.endedAt,
+        locked: lockedSqlFor(),
+      })
+      .from(entry)
+      .leftJoin(project, eq(project.id, entry.projectId))
+      .where(and(base, isNotNull(entry.endedAt)))
+      .orderBy(asc(entry.startedAt)),
+    db
+      .select({ id: entry.id })
+      .from(entry)
+      .leftJoin(project, eq(project.id, entry.projectId))
+      .where(and(base, isNull(entry.endedAt))),
+    workspaceMembers(db, actor.workspaceId),
+  ]);
+  const names = new Map(members.map((m) => [m.userId, displayName(m)]));
+  const projects = new Map<
+    string,
+    { id: string | null; name: string; ms: number }
+  >();
+  const people = new Map<
+    string,
+    { userId: string; name: string; ms: number }
+  >();
+  const lines: ReportLine[] = [];
+  let totalMs = 0;
+  for (const row of rows) {
+    const ms = row.endedAt!.getTime() - row.startedAt.getTime();
+    totalMs += ms;
+    const key = row.projectId ?? "";
+    const projectName = row.projectName ?? NO_PROJECT;
+    const item = projects.get(key) ?? {
+      id: row.projectId,
+      name: projectName,
+      ms: 0,
+    };
+    item.ms += ms;
+    projects.set(key, item);
+    const name = names.get(row.userId) ?? "Former member";
+    const person = people.get(row.userId) ?? {
+      userId: row.userId,
+      name,
+      ms: 0,
+    };
+    person.ms += ms;
+    people.set(row.userId, person);
+    lines.push({
+      date: localDate(row.startedAt, actor.timeZone),
+      person: name,
+      project: projectName,
+      description: row.description,
+      ms,
+    });
+  }
+  const byName = <T extends { name: string }>(a: T, b: T) =>
+    a.name.localeCompare(b.name);
+  return {
+    client: clientInfo,
+    from: input.from,
+    to: input.to,
+    projects: [...projects.values()].sort(byName),
+    people: [...people.values()].sort(byName),
+    lines,
+    totalMs,
+    running: runningRows.length,
+    locked: rows.length > 0 && rows.every((row) => row.locked),
+  };
+}

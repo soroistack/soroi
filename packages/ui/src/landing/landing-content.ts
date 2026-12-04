@@ -114,6 +114,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "A SUMIF formula in the formula bar of Soroi Sheets, above the costs of a trip",
     },
   },
+  time: {
+    title: "Track hours, then send the invoice",
+    lead: "Start a timer from the web, Chrome or the menu bar. At the end of the month, export the hours per project.",
+    description:
+      "Soroi Time tracks your team's hours per client and project, and gives the admin an export for invoices, a clean-up list and locked periods.",
+    mainAlt: "A week of time entries in Soroi Time with a running timer on top",
+    features: [
+      ["Timer", "Start and stop with one click, or add an entry by hand."],
+      ["Week view", "Your entries by day, with the total for each day and the week."],
+      ["Invoice export", "Pick a client and a period. Get the hours per project as CSV or PDF."],
+      ["Clean up", "Overlaps, timers that ran all night, entries without a project, in one list."],
+      ["Questions", "Ask about an entry or a week. The person fixes it or answers, and both see what changed."],
+      ["Locked periods", "Lock a month after the invoice, so the hours do not change later."],
+    ],
+    detail: {
+      title: "Hours that match the invoice",
+      text: "The admin asks about an entry, the person fixes it, and the change log shows who changed what.",
+      alt: "A question about an entry in Soroi Time, with the answer and the change below it",
+    },
+  },
   issues: {
     title: "Issues on boards, for small teams",
     lead: "One board, one column per status. Drag a card, or press a key.",
