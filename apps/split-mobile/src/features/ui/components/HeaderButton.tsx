@@ -21,7 +21,7 @@ export function HeaderButton({
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && { opacity: 0.5 }]}
     >
-      <Icon name={icon} color={colors.accent} />
+      <Icon name={icon} color={colors.fgMuted} size={20} />
     </Pressable>
   );
 }

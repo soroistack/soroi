@@ -157,6 +157,6 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.medium, fontSize: 16 },
   sub: { fontFamily: fonts.body, fontSize: 13 },
   section: { gap: 10 },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

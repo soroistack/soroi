@@ -22,6 +22,6 @@ export function EmptyGroups() {
 
 const styles = StyleSheet.create({
   empty: { paddingTop: 48, gap: 12 },
-  title: { fontFamily: fonts.display, fontSize: 20 },
-  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
+  title: { fontFamily: fonts.semibold, fontSize: 20 },
+  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
 });

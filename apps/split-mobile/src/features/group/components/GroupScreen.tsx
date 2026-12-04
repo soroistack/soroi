@@ -5,16 +5,17 @@ import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActivityRow } from "~/features/activity/components/ActivityRow";
 import { useActivity, useGroup } from "~/features/api/queries";
-import { NetText } from "~/features/balances/components/NetText";
 import { monthOf } from "~/features/entries/days";
 import { BalanceCard } from "~/features/group/components/BalanceCard";
 import { EntryRow } from "~/features/group/components/EntryRow";
 import { SettleCard } from "~/features/group/components/SettleCard";
 import { UndoBar } from "~/features/group/components/UndoBar";
+import { formatMoney } from "~/features/money/amount";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
 import { HeaderButton } from "~/features/ui/components/HeaderButton";
 import { ScreenState } from "~/features/ui/components/ScreenState";
+import { SectionLabel } from "~/features/ui/components/SectionLabel";
 import { Segmented } from "~/features/ui/components/Segmented";
 
 type Tab = "expenses" | "activity";
@@ -126,15 +127,34 @@ export function GroupScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             {myNet === null ? (
-              <Text style={[styles.summary, { color: colors.fgMuted }]}>
+              <Text style={[styles.summaryLabel, { color: colors.fgMuted }]}>
                 You are not in this group.
               </Text>
             ) : (
-              <NetText
-                net={myNet}
-                currency={data.currency}
-                style={styles.summary}
-              />
+              <View style={styles.summary}>
+                <Text style={[styles.summaryLabel, { color: colors.fgMuted }]}>
+                  {myNet > 0
+                    ? "You are owed"
+                    : myNet < 0
+                      ? "You owe"
+                      : "You are even"}
+                </Text>
+                <Text
+                  style={[
+                    styles.summaryAmount,
+                    {
+                      color:
+                        myNet > 0
+                          ? colors.add
+                          : myNet < 0
+                            ? colors.del
+                            : colors.fgSubtle,
+                    },
+                  ]}
+                >
+                  {formatMoney(Math.abs(myNet), data.currency)}
+                </Text>
+              </View>
             )}
             {data.people.length ? <BalanceCard group={data} /> : null}
             {data.people.length > 1 ? <SettleCard group={data} /> : null}
@@ -148,9 +168,7 @@ export function GroupScreen() {
         }
         renderItem={({ item }) =>
           item.kind === "month" ? (
-            <Text style={[styles.month, { color: colors.fgSubtle }]}>
-              {item.label}
-            </Text>
+            <SectionLabel label={item.label} />
           ) : item.kind === "entry" ? (
             <EntryRow
               entry={item.entry}
@@ -173,7 +191,11 @@ export function GroupScreen() {
       <View
         style={[
           styles.bottom,
-          { paddingBottom: insets.bottom + 12, backgroundColor: colors.canvas },
+          {
+            paddingBottom: insets.bottom + 12,
+            backgroundColor: colors.canvas,
+            borderTopColor: colors.line,
+          },
         ]}
       >
         <UndoBar groupId={data.id} />
@@ -210,14 +232,10 @@ export function GroupScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   list: { paddingHorizontal: 16, paddingTop: 8 },
-  header: { gap: 16, marginBottom: 8 },
-  summary: { fontSize: 17 },
-  month: {
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    marginTop: 16,
-    marginBottom: 4,
-  },
+  header: { gap: 12, marginBottom: 4 },
+  summary: { gap: 2, paddingVertical: 4 },
+  summaryLabel: { fontFamily: fonts.medium, fontSize: 13 },
+  summaryAmount: { fontFamily: fonts.monoMedium, fontSize: 30 },
   empty: {
     fontFamily: fonts.body,
     fontSize: 15,
@@ -231,6 +249,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 16,
     paddingTop: 12,
+    borderTopWidth: 1,
     gap: 10,
   },
   buttons: { flexDirection: "row", gap: 10 },

@@ -1,49 +1,48 @@
 import { useColorScheme } from "react-native";
 import { Easing } from "react-native-reanimated";
 
-// The Soroi tokens from @soroi/ui theme.css and the Split accent, as hex: React Native has no oklch.
-// add and del are the balance colours: green for money owed to someone, red for money they owe.
+// The Soroi Desktop palettes: Rosé Pine Dawn when the phone is light, Rosé Pine when it is dark.
+// Text colours on the light page are darkened until they reach 4.5:1, as the desktop `readable` does.
+// add is money owed to someone, del is money they owe.
 
 const light = {
-  canvas: "#f2f8fc",
-  surface: "#ffffff",
-  raised: "#e9eff6",
-  line: "#2e3b501f",
-  lineStrong: "#2e3b503d",
-  fg: "#121a2b",
-  fgMuted: "#4b5666",
-  fgSubtle: "#76818f",
-  accent: "#007a87",
-  accentInk: "#eafdff",
-  accentSoft: "#007a871a",
-  add: "#137738",
-  addSoft: "#1377381f",
-  del: "#c22826",
-  delSoft: "#c228261a",
-  danger: "#cc2827",
-  scrim: "#0e162459",
+  canvas: "#faf4ed",
+  surface: "#fffaf3",
+  raised: "#f2e9e1",
+  pressed: "#f4ede8",
+  line: "#dfdad9",
+  lineStrong: "#cecacd",
+  fg: "#575279",
+  fgMuted: "#797593",
+  fgSubtle: "#9893a5",
+  accent: "#286983",
+  accentInk: "#faf4ed",
+  accentSoft: "#2869831f",
+  add: "#286983",
+  del: "#a7576e",
+  delSoft: "#b4637a2e",
+  scrim: "#5752794d",
 };
 
 export type Colors = typeof light;
 
 const dark: Colors = {
-  canvas: "#040915",
-  surface: "#0a1120",
-  raised: "#151e2f",
-  line: "#aec8dc1c",
-  lineStrong: "#aec8dc38",
-  fg: "#e7f0f5",
-  fgMuted: "#9cadbd",
-  fgSubtle: "#687686",
-  accent: "#44d4e2",
-  accentInk: "#001b1f",
-  accentSoft: "#44d4e21f",
-  add: "#75df8f",
-  addSoft: "#75df8f1f",
-  del: "#ff7a73",
-  delSoft: "#ff7a731f",
-  danger: "#ff5251",
-  scrim: "#00010899",
+  canvas: "#191724",
+  surface: "#1f1d2e",
+  raised: "#26233a",
+  pressed: "#21202e",
+  line: "#403d52",
+  lineStrong: "#524f67",
+  fg: "#e0def4",
+  fgMuted: "#908caa",
+  fgSubtle: "#6e6a86",
+  accent: "#9ccfd8",
+  accentInk: "#191724",
+  accentSoft: "#9ccfd826",
+  add: "#9ccfd8",
+  del: "#eb6f92",
+  delSoft: "#eb6f922e",
+  scrim: "#0000008c",
 };
 
 export function useColors() {
@@ -54,14 +53,15 @@ export function useIsDark() {
   return useColorScheme() === "dark";
 }
 
+// The keys of useFonts in the root layout. Geist and Geist Mono, as in Soroi Desktop.
 export const fonts = {
-  body: "InstrumentSans_400Regular",
-  medium: "InstrumentSans_500Medium",
-  semibold: "InstrumentSans_600SemiBold",
-  display: "Unbounded_500Medium",
+  body: "Geist-Regular",
+  medium: "Geist-Medium",
+  semibold: "Geist-SemiBold",
+  mono: "GeistMono-Regular",
+  monoMedium: "GeistMono-Medium",
 };
 
-export const radius = { panel: 16, control: 10, chip: 6 };
+export const radius = { panel: 12, control: 8, chip: 6 };
 
-// Strong ease-out for things that enter or answer a touch, as in the web apps.
 export const easeOut = Easing.bezier(0.23, 1, 0.32, 1);

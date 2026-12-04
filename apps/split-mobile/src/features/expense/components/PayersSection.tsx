@@ -47,7 +47,11 @@ export function PayersSection({ form }: { form: ExpenseForm }) {
                 accessibilityLabel={`${person.name} paid`}
                 style={[
                   styles.input,
-                  { color: colors.fg, backgroundColor: colors.raised },
+                  {
+                    color: colors.fg,
+                    backgroundColor: colors.surface,
+                    borderColor: colors.line,
+                  },
                 ]}
               />
             </View>
@@ -84,19 +88,20 @@ export function PayersSection({ form }: { form: ExpenseForm }) {
 const styles = StyleSheet.create({
   section: { gap: 10 },
   head: { flexDirection: "row", justifyContent: "space-between" },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
-  link: { fontFamily: fonts.medium, fontSize: 14 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
+  link: { fontFamily: fonts.medium, fontSize: 13 },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  name: { flex: 1, fontFamily: fonts.body, fontSize: 16 },
+  name: { flex: 1, fontFamily: fonts.body, fontSize: 15 },
   input: {
     width: 120,
-    height: 42,
+    height: 40,
     borderRadius: radius.control,
-    paddingHorizontal: 12,
+    borderWidth: 1,
+    paddingHorizontal: 10,
     textAlign: "right",
-    fontFamily: fonts.body,
-    fontSize: 16,
+    fontFamily: fonts.mono,
+    fontSize: 15,
   },
   status: { fontFamily: fonts.body, fontSize: 13, textAlign: "right" },
 });

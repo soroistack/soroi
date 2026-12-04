@@ -137,8 +137,8 @@ export function ExpenseForm({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 20 },
-  amount: { fontFamily: fonts.semibold, fontSize: 20 },
+  content: { padding: 16, gap: 18 },
+  amount: { fontFamily: fonts.monoMedium, fontSize: 20 },
   note: { minHeight: 80, paddingTop: 12, textAlignVertical: "top" },
   problem: { fontFamily: fonts.body, fontSize: 14 },
   actions: { gap: 10 },

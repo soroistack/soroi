@@ -5,7 +5,8 @@ import { useSession } from "~/features/account/session";
 import { useConnect } from "~/features/account/use-connect";
 import { easeOut, fonts, radius, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
-import { Icon } from "~/features/ui/components/Icon";
+
+const LOGO = require("../../../../assets/icon.png");
 
 const enter = (step: number) =>
   FadeInDown.duration(320)
@@ -31,12 +32,7 @@ export function WelcomeScreen() {
       ]}
     >
       <View style={styles.intro}>
-        <Animated.View
-          entering={enter(0)}
-          style={[styles.badge, { backgroundColor: colors.accentSoft }]}
-        >
-          <Icon name="payment" color={colors.accent} size={30} />
-        </Animated.View>
+        <Animated.Image entering={enter(0)} source={LOGO} style={styles.logo} />
         <Animated.Text
           entering={enter(1)}
           style={[styles.title, { color: colors.fg }]}
@@ -54,7 +50,7 @@ export function WelcomeScreen() {
 
       <Animated.View entering={enter(3)} style={styles.actions}>
         {expired ? (
-          <Text style={[styles.note, { color: colors.danger }]}>
+          <Text style={[styles.note, { color: colors.del }]}>
             Your sign-in has expired. Sign in again.
           </Text>
         ) : null}
@@ -75,16 +71,9 @@ export function WelcomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 24, justifyContent: "space-between" },
   intro: { gap: 14 },
-  badge: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.panel,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 8,
-  },
-  title: { fontFamily: fonts.display, fontSize: 36, lineHeight: 44 },
-  body: { fontFamily: fonts.body, fontSize: 17, lineHeight: 26 },
+  logo: { width: 48, height: 48, borderRadius: radius.panel, marginBottom: 8 },
+  title: { fontFamily: fonts.semibold, fontSize: 28 },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
   actions: { gap: 12 },
   note: { fontFamily: fonts.body, fontSize: 13, textAlign: "center" },
 });

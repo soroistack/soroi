@@ -1,17 +1,10 @@
 import { useEffect } from "react";
-import {
-  InstrumentSans_400Regular,
-  InstrumentSans_500Medium,
-  InstrumentSans_600SemiBold,
-  useFonts,
-} from "@expo-google-fonts/instrument-sans";
-import { Unbounded_500Medium } from "@expo-google-fonts/unbounded";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { setBackgroundColorAsync } from "expo-system-ui";
-import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { startSession, useSession } from "~/features/account/session";
@@ -37,15 +30,16 @@ export default function RootLayout() {
       card: colors.canvas,
       text: colors.fg,
       border: colors.line,
-      notification: colors.danger,
+      notification: colors.del,
     },
   };
   // The keys are the family names in `fonts`, the same on iOS and Android.
   const [loaded] = useFonts({
-    InstrumentSans_400Regular,
-    InstrumentSans_500Medium,
-    InstrumentSans_600SemiBold,
-    Unbounded_500Medium,
+    "Geist-Regular": require("../../assets/fonts/Geist-Regular.ttf"),
+    "Geist-Medium": require("../../assets/fonts/Geist-Medium.ttf"),
+    "Geist-SemiBold": require("../../assets/fonts/Geist-SemiBold.ttf"),
+    "GeistMono-Regular": require("../../assets/fonts/GeistMono-Regular.ttf"),
+    "GeistMono-Medium": require("../../assets/fonts/GeistMono-Medium.ttf"),
   });
   const ready = loaded && session.account !== undefined;
 
@@ -79,28 +73,22 @@ export default function RootLayout() {
             <Stack
               screenOptions={{
                 contentStyle: { backgroundColor: colors.canvas },
-                headerTintColor: colors.accent,
+                headerTintColor: colors.fgMuted,
                 headerTitleStyle: {
                   fontFamily: fonts.semibold,
-                  color: colors.fg,
-                },
-                headerLargeTitleStyle: {
-                  fontFamily: fonts.display,
+                  fontSize: 16,
                   color: colors.fg,
                 },
                 headerShadowVisible: false,
                 headerBackButtonDisplayMode: "minimal",
-                headerStyle: {
-                  backgroundColor:
-                    Platform.OS === "ios" ? "transparent" : colors.canvas,
-                },
+                headerStyle: { backgroundColor: colors.canvas },
               }}
             >
               <Stack.Protected guard={!signedIn}>
                 <Stack.Screen name="welcome" options={{ headerShown: false }} />
               </Stack.Protected>
               <Stack.Protected guard={signedIn}>
-                <Stack.Screen name="index" options={{ title: "Split" }} />
+                <Stack.Screen name="index" options={{ headerShown: false }} />
                 <Stack.Screen name="group/[id]" options={{ title: "" }} />
                 <Stack.Screen name="activity" options={{ title: "Activity" }} />
                 <Stack.Screen name="expense" options={sheet} />
@@ -120,9 +108,9 @@ export default function RootLayout() {
                     presentation: "formSheet",
                     sheetAllowedDetents: [0.5, 1],
                     sheetGrabberVisible: true,
-                    sheetCornerRadius: 24,
+                    sheetCornerRadius: 16,
                     headerShown: false,
-                    contentStyle: { backgroundColor: colors.surface },
+                    contentStyle: { backgroundColor: colors.canvas },
                   }}
                 />
               </Stack.Protected>

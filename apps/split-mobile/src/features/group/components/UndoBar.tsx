@@ -15,9 +15,12 @@ export function UndoBar({ groupId }: { groupId: string }) {
     <Animated.View
       entering={FadeInDown.duration(220).easing(easeOut)}
       exiting={FadeOutDown.duration(160)}
-      style={[styles.bar, { backgroundColor: colors.fg }]}
+      style={[
+        styles.bar,
+        { backgroundColor: colors.surface, borderColor: colors.line },
+      ]}
     >
-      <Text numberOfLines={1} style={[styles.text, { color: colors.canvas }]}>
+      <Text numberOfLines={1} style={[styles.text, { color: colors.fg }]}>
         Deleted {undo.label}.
       </Text>
       <Pressable
@@ -35,7 +38,7 @@ export function UndoBar({ groupId }: { groupId: string }) {
           );
         }}
       >
-        <Text style={[styles.action, { color: colors.canvas }]}>Undo</Text>
+        <Text style={[styles.action, { color: colors.accent }]}>Undo</Text>
       </Pressable>
     </Animated.View>
   );
@@ -47,8 +50,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     borderRadius: radius.control,
-    paddingHorizontal: 16,
-    height: 46,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    height: 44,
   },
   text: { flex: 1, fontFamily: fonts.body, fontSize: 15 },
   action: { fontFamily: fonts.semibold, fontSize: 15 },

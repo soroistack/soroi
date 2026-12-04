@@ -16,6 +16,7 @@ const ICONS = {
   close: { ios: "xmark", android: "close" },
   agent: { ios: "sparkles", android: "smart_toy" },
   even: { ios: "checkmark.seal", android: "verified" },
+  settings: { ios: "gearshape", android: "settings" },
 } as const satisfies Record<string, SymbolViewProps["name"]>;
 
 export type IconName = keyof typeof ICONS;

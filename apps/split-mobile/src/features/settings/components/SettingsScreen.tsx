@@ -48,8 +48,8 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, paddingTop: 28, gap: 20 },
-  heading: { fontFamily: fonts.display, fontSize: 24 },
+  content: { padding: 16, paddingTop: 24, gap: 12 },
+  heading: { fontFamily: fonts.semibold, fontSize: 20 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   note: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19 },
   footer: { fontFamily: fonts.body, fontSize: 13, textAlign: "center" },

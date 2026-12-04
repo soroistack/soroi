@@ -21,12 +21,17 @@ export function Button({
   grow = false,
 }: Props) {
   const colors = useColors();
-  const background = kind === "primary" ? colors.accent : colors.raised;
+  const background =
+    kind === "primary"
+      ? colors.accent
+      : kind === "danger"
+        ? colors.delSoft
+        : colors.raised;
   const color =
     kind === "primary"
       ? colors.accentInk
       : kind === "danger"
-        ? colors.danger
+        ? colors.del
         : colors.fg;
   return (
     <PressScale
@@ -36,7 +41,11 @@ export function Button({
       style={[
         styles.button,
         grow && styles.grow,
-        { backgroundColor: background, opacity: busy || disabled ? 0.5 : 1 },
+        {
+          backgroundColor: background,
+          borderColor: kind === "plain" ? colors.line : background,
+          opacity: busy || disabled ? 0.5 : 1,
+        },
       ]}
     >
       {busy ? (
@@ -50,12 +59,13 @@ export function Button({
 
 const styles = StyleSheet.create({
   button: {
-    height: 50,
+    height: 44,
     paddingHorizontal: 16,
     borderRadius: radius.control,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   grow: { flex: 1 },
-  label: { fontFamily: fonts.semibold, fontSize: 16 },
+  label: { fontFamily: fonts.semibold, fontSize: 15 },
 });

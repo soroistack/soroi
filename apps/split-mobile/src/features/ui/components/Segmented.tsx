@@ -32,17 +32,13 @@ export function Segmented<T extends string>({
             style={[
               styles.option,
               on && {
-                backgroundColor: colors.surface,
+                backgroundColor: colors.canvas,
                 borderColor: colors.line,
               },
             ]}
           >
             <Text
-              style={[
-                styles.label,
-                { color: on ? colors.fg : colors.fgMuted },
-                on && { fontFamily: fonts.semibold },
-              ]}
+              style={[styles.label, { color: on ? colors.fg : colors.fgMuted }]}
             >
               {label}
             </Text>
@@ -54,12 +50,12 @@ export function Segmented<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: "row", borderRadius: radius.control, padding: 3 },
+  track: { flexDirection: "row", borderRadius: radius.control, padding: 2 },
   option: {
     flex: 1,
-    height: 36,
-    borderRadius: radius.control - 3,
-    borderWidth: StyleSheet.hairlineWidth,
+    height: 32,
+    borderRadius: radius.chip,
+    borderWidth: 1,
     borderColor: "transparent",
     alignItems: "center",
     justifyContent: "center",

@@ -1,11 +1,20 @@
 import type { TextInputProps } from "react-native";
+import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { fonts, radius, useColors } from "~/features/theme/theme";
 
 type Props = TextInputProps & { label?: string; hint?: string };
 
-export function Field({ label, hint, style, ...props }: Props) {
+export function Field({
+  label,
+  hint,
+  style,
+  onFocus,
+  onBlur,
+  ...props
+}: Props) {
   const colors = useColors();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       {label ? (
@@ -15,12 +24,20 @@ export function Field({ label, hint, style, ...props }: Props) {
         placeholderTextColor={colors.fgSubtle}
         selectionColor={colors.accent}
         {...props}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         style={[
           styles.input,
           {
             color: colors.fg,
-            backgroundColor: colors.raised,
-            borderColor: colors.line,
+            backgroundColor: colors.surface,
+            borderColor: focused ? colors.accent : colors.line,
           },
           style,
         ]}
@@ -34,14 +51,14 @@ export function Field({ label, hint, style, ...props }: Props) {
 
 const styles = StyleSheet.create({
   field: { gap: 6 },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
   input: {
-    minHeight: 48,
+    minHeight: 44,
     borderRadius: radius.control,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: 14,
+    borderWidth: 1,
+    paddingHorizontal: 12,
     fontFamily: fonts.body,
-    fontSize: 17,
+    fontSize: 16,
   },
   hint: { fontFamily: fonts.body, fontSize: 13 },
 });

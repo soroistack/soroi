@@ -23,13 +23,18 @@ export function Totals({ groups }: { groups: GroupSummary[] }) {
     { label: "You owe", lines: sums(groups, -1), color: colors.del },
   ];
   return (
-    <View style={styles.row}>
-      {columns.map((column) => (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: colors.surface, borderColor: colors.line },
+      ]}
+    >
+      {columns.map((column, index) => (
         <View
           key={column.label}
           style={[
-            styles.box,
-            { backgroundColor: colors.surface, borderColor: colors.line },
+            styles.column,
+            index > 0 && { borderLeftWidth: 1, borderLeftColor: colors.line },
           ]}
         >
           <Text style={[styles.label, { color: colors.fgMuted }]}>
@@ -53,18 +58,13 @@ export function Totals({ groups }: { groups: GroupSummary[] }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: 10, marginBottom: 20 },
-  box: {
-    flex: 1,
+  card: {
+    flexDirection: "row",
     borderRadius: radius.panel,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 14,
-    gap: 4,
+    borderWidth: 1,
+    paddingVertical: 14,
   },
+  column: { flex: 1, paddingHorizontal: 14, gap: 4 },
   label: { fontFamily: fonts.medium, fontSize: 13 },
-  amount: {
-    fontFamily: fonts.display,
-    fontSize: 18,
-    fontVariant: ["tabular-nums"],
-  },
+  amount: { fontFamily: fonts.monoMedium, fontSize: 20 },
 });

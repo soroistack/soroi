@@ -2,10 +2,11 @@ import type { EntryData, GroupData } from "~/features/api/types";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { shortDay } from "~/features/entries/days";
 import { formatMoney } from "~/features/money/amount";
-import { fonts, useColors } from "~/features/theme/theme";
-import { Icon } from "~/features/ui/components/Icon";
+import { fonts, radius, useColors } from "~/features/theme/theme";
+import { Dot } from "~/features/ui/components/Dot";
 
 // The same lines as the web EntryRow: who paid, and what the entry means for you.
+// The dot shows your side of it: owed to you, owed by you, or nothing.
 export function EntryRow({
   entry,
   group,
@@ -33,33 +34,23 @@ export function EntryRow({
       ? `${label(payers[0]!.personId)} paid ${money(entry.amount)}`
       : `${payers.length} people paid ${money(entry.amount)}`;
   const tone = lent > 0 ? colors.add : colors.del;
+  const dot = !mine || lent === 0 ? colors.lineStrong : tone;
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && { backgroundColor: colors.pressed },
+      ]}
     >
-      <View
-        style={[
-          styles.badge,
-          { backgroundColor: payment ? colors.raised : colors.accentSoft },
-        ]}
-      >
-        <Icon
-          name={payment ? "payment" : "receipt"}
-          color={payment ? colors.fgMuted : colors.accent}
-          size={18}
-        />
-      </View>
+      <Dot color={dot} />
       <View style={styles.main}>
         <Text numberOfLines={1} style={[styles.title, { color: colors.fg }]}>
           {payment ? who : entry.title}
         </Text>
-        <Text
-          numberOfLines={1}
-          style={[styles.sub, { color: colors.fgSubtle }]}
-        >
+        <Text numberOfLines={1} style={[styles.sub, { color: colors.fgMuted }]}>
           {shortDay(entry.day)} · {payment ? money(entry.amount) : who}
         </Text>
       </View>
@@ -92,22 +83,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingVertical: 10,
-  },
-  badge: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: "center",
-    justifyContent: "center",
+    minHeight: 52,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    marginHorizontal: -10,
+    borderRadius: radius.control,
   },
   main: { flex: 1, gap: 2 },
-  title: { fontFamily: fonts.medium, fontSize: 16 },
-  sub: { fontFamily: fonts.body, fontSize: 13 },
-  side: { alignItems: "flex-end" },
-  amount: {
-    fontFamily: fonts.semibold,
-    fontSize: 14,
-    fontVariant: ["tabular-nums"],
-  },
+  title: { fontFamily: fonts.medium, fontSize: 15 },
+  sub: { fontFamily: fonts.body, fontSize: 12 },
+  side: { alignItems: "flex-end", gap: 2 },
+  amount: { fontFamily: fonts.monoMedium, fontSize: 14 },
 });

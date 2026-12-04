@@ -2,8 +2,6 @@
   "name": "soroi-split-mobile",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo-google-fonts/instrument-sans": "^0.4.2",
-    "@expo-google-fonts/unbounded": "^0.4.1",
     "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",

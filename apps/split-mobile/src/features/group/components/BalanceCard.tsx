@@ -14,7 +14,11 @@ export function BalanceCard({ group }: { group: GroupData }) {
       {group.balances.map((row) => {
         const person = people.get(row.personId);
         const color =
-          row.net > 0 ? colors.add : row.net < 0 ? colors.del : colors.fgSubtle;
+          row.net > 0
+            ? colors.add
+            : row.net < 0
+              ? colors.del
+              : colors.lineStrong;
         return (
           <View key={row.personId} style={styles.row}>
             <View style={styles.line}>
@@ -24,7 +28,12 @@ export function BalanceCard({ group }: { group: GroupData }) {
               >
                 {person?.isYou ? "You" : (person?.name ?? "Someone")}
               </Text>
-              <Text style={[styles.amount, { color }]}>
+              <Text
+                style={[
+                  styles.amount,
+                  { color: row.net ? color : colors.fgSubtle },
+                ]}
+              >
                 {row.net > 0 ? "+" : row.net < 0 ? "−" : ""}
                 {formatMoney(Math.abs(row.net), group.currency)}
               </Text>
@@ -40,27 +49,35 @@ export function BalanceCard({ group }: { group: GroupData }) {
           </View>
         );
       })}
-      <Text style={[styles.spent, { color: colors.fgSubtle }]}>
-        Total spent {formatMoney(group.spent, group.currency)}
-      </Text>
+      <View style={[styles.spent, { borderTopColor: colors.line }]}>
+        <Text style={[styles.spentLabel, { color: colors.fgMuted }]}>
+          Total spent
+        </Text>
+        <Text style={[styles.spentAmount, { color: colors.fg }]}>
+          {formatMoney(group.spent, group.currency)}
+        </Text>
+      </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 5 },
+  row: { gap: 6 },
   line: { flexDirection: "row", alignItems: "center", gap: 8 },
   name: { flex: 1, fontFamily: fonts.body, fontSize: 15 },
-  amount: {
-    fontFamily: fonts.semibold,
-    fontSize: 15,
-    fontVariant: ["tabular-nums"],
-  },
+  amount: { fontFamily: fonts.monoMedium, fontSize: 14 },
   track: {
-    height: 4,
+    height: 3,
     borderRadius: 2,
     overflow: "hidden",
     flexDirection: "row",
   },
-  spent: { fontFamily: fonts.body, fontSize: 13 },
+  spent: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    borderTopWidth: 1,
+    paddingTop: 10,
+  },
+  spentLabel: { fontFamily: fonts.body, fontSize: 13 },
+  spentAmount: { fontFamily: fonts.mono, fontSize: 13 },
 });

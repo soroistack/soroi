@@ -11,6 +11,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - Feature folders: `src/features/<name>/{components}` plus plain modules. No `lib`, `utils` or `helpers`.
 - One React component per `.tsx` file. Plain functions, no classes. `src/app/` only re-exports screens.
 - Colours, fonts, radii and the ease-out curve come from `features/theme/theme.ts`. No other fonts.
+- The app looks like the Soroi Desktop apps (soroi-desktop `crates/theme`): Rosé Pine Dawn in light mode, Rosé Pine in dark mode, Geist and Geist Mono from `assets/fonts`. Flat rows on the page, one bordered surface card per block, small muted section labels, amounts in Geist Mono. No pills, no shadows, no display fonts.
 - Motion: press scale 0.97, under 300 ms, ease-out.
 
 ## Data rules

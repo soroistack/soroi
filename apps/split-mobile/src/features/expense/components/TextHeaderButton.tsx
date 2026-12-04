@@ -27,7 +27,7 @@ export function TextHeaderButton({
         <Text
           style={[
             styles.label,
-            { color: colors.accent },
+            { color: strong ? colors.accent : colors.fgMuted },
             strong && { fontFamily: fonts.semibold },
           ]}
         >
@@ -45,5 +45,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 4,
   },
-  label: { fontFamily: fonts.body, fontSize: 17 },
+  label: { fontFamily: fonts.body, fontSize: 16 },
 });

@@ -180,7 +180,7 @@ export function NewGroupScreen() {
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 20 },
   section: { gap: 10 },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   note: { fontFamily: fonts.body, fontSize: 14 },
 });

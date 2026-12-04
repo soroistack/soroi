@@ -177,11 +177,11 @@ export function PaymentForm({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, gap: 20 },
+  content: { padding: 16, gap: 18 },
   section: { gap: 10 },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  amount: { fontFamily: fonts.semibold, fontSize: 20 },
+  amount: { fontFamily: fonts.monoMedium, fontSize: 20 },
   problem: { fontFamily: fonts.body, fontSize: 14 },
   actions: { gap: 10 },
 });

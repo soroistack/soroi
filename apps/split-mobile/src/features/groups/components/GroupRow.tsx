@@ -1,10 +1,8 @@
 import type { GroupSummary } from "~/features/api/types";
 import { router } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { formatMoney } from "~/features/money/amount";
 import { fonts, radius, useColors } from "~/features/theme/theme";
-import { Icon } from "~/features/ui/components/Icon";
-import { PressScale } from "~/features/ui/components/PressScale";
 
 export function GroupRow({ group }: { group: GroupSummary }) {
   const colors = useColors();
@@ -12,16 +10,17 @@ export function GroupRow({ group }: { group: GroupSummary }) {
     .map((person) => (person.isYou ? "You" : person.name))
     .join(", ");
   const net = group.myNet;
+  const tone = net && net > 0 ? colors.add : colors.del;
 
   return (
-    <PressScale
+    <Pressable
       accessibilityRole="button"
       onPress={() =>
         router.push({ pathname: "/group/[id]", params: { id: group.id } })
       }
-      style={[
+      style={({ pressed }) => [
         styles.row,
-        { backgroundColor: colors.surface, borderColor: colors.line },
+        pressed && { backgroundColor: colors.pressed },
       ]}
     >
       <View style={styles.main}>
@@ -30,7 +29,7 @@ export function GroupRow({ group }: { group: GroupSummary }) {
         </Text>
         <Text
           numberOfLines={1}
-          style={[styles.people, { color: colors.fgSubtle }]}
+          style={[styles.people, { color: colors.fgMuted }]}
         >
           {names || "No people yet"}
         </Text>
@@ -40,27 +39,16 @@ export function GroupRow({ group }: { group: GroupSummary }) {
           <Text style={[styles.small, { color: colors.fgSubtle }]}>even</Text>
         ) : (
           <>
-            <Text
-              style={[
-                styles.small,
-                { color: net > 0 ? colors.add : colors.del },
-              ]}
-            >
+            <Text style={[styles.small, { color: tone }]}>
               {net > 0 ? "you are owed" : "you owe"}
             </Text>
-            <Text
-              style={[
-                styles.amount,
-                { color: net > 0 ? colors.add : colors.del },
-              ]}
-            >
+            <Text style={[styles.amount, { color: tone }]}>
               {formatMoney(Math.abs(net), group.currency)}
             </Text>
           </>
         )}
       </View>
-      <Icon name="chevron" color={colors.fgSubtle} size={16} />
-    </PressScale>
+    </Pressable>
   );
 }
 
@@ -69,20 +57,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderRadius: radius.panel,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingVertical: 14,
-    paddingLeft: 16,
-    paddingRight: 12,
+    minHeight: 56,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    marginHorizontal: -10,
+    borderRadius: radius.control,
   },
-  main: { flex: 1, gap: 3 },
-  name: { fontFamily: fonts.semibold, fontSize: 17 },
-  people: { fontFamily: fonts.body, fontSize: 14 },
-  net: { alignItems: "flex-end" },
-  small: { fontFamily: fonts.body, fontSize: 13 },
-  amount: {
-    fontFamily: fonts.semibold,
-    fontSize: 15,
-    fontVariant: ["tabular-nums"],
-  },
+  main: { flex: 1, gap: 2 },
+  name: { fontFamily: fonts.medium, fontSize: 16 },
+  people: { fontFamily: fonts.body, fontSize: 13 },
+  net: { alignItems: "flex-end", gap: 2 },
+  small: { fontFamily: fonts.body, fontSize: 12 },
+  amount: { fontFamily: fonts.monoMedium, fontSize: 15 },
 });

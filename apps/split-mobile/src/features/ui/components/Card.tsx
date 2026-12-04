@@ -22,7 +22,7 @@ export function Card({
       ]}
     >
       {title ? (
-        <Text style={[styles.title, { color: colors.fg }]}>{title}</Text>
+        <Text style={[styles.title, { color: colors.fgMuted }]}>{title}</Text>
       ) : null}
       {children}
     </View>
@@ -32,9 +32,9 @@ export function Card({
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.panel,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 16,
-    gap: 12,
+    borderWidth: 1,
+    padding: 14,
+    gap: 10,
   },
-  title: { fontFamily: fonts.display, fontSize: 15 },
+  title: { fontFamily: fonts.medium, fontSize: 13 },
 });

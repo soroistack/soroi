@@ -53,7 +53,7 @@ export function DayField({
 
 const styles = StyleSheet.create({
   field: { gap: 8 },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   input: { flex: 1 },
 });

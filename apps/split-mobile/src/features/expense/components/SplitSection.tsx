@@ -112,7 +112,11 @@ export function SplitSection({ form }: { form: ExpenseForm }) {
                     accessibilityLabel={`${MODES.find(([key]) => key === mode)?.[1]} for ${person.name}`}
                     style={[
                       styles.input,
-                      { color: colors.fg, backgroundColor: colors.raised },
+                      {
+                        color: colors.fg,
+                        backgroundColor: colors.surface,
+                        borderColor: colors.line,
+                      },
                     ]}
                   />
                   {mode === "percent" ? (
@@ -145,8 +149,8 @@ export function SplitSection({ form }: { form: ExpenseForm }) {
 
 const styles = StyleSheet.create({
   section: { gap: 10 },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
-  rows: { gap: 8 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
+  rows: { gap: 6 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 42 },
   check: {
     flex: 1,
@@ -156,30 +160,30 @@ const styles = StyleSheet.create({
     minHeight: 42,
   },
   box: {
-    width: 22,
-    height: 22,
-    borderRadius: radius.chip,
-    borderWidth: 1.5,
+    width: 20,
+    height: 20,
+    borderRadius: 5,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-  name: { flex: 1, fontFamily: fonts.body, fontSize: 16 },
+  name: { flex: 1, fontFamily: fonts.body, fontSize: 15 },
   input: {
     width: 96,
-    height: 42,
+    height: 40,
     borderRadius: radius.control,
-    paddingHorizontal: 12,
+    borderWidth: 1,
+    paddingHorizontal: 10,
     textAlign: "right",
-    fontFamily: fonts.body,
-    fontSize: 16,
+    fontFamily: fonts.mono,
+    fontSize: 15,
   },
   unit: { fontFamily: fonts.body, fontSize: 15, marginLeft: -4 },
   owed: {
     width: 84,
     textAlign: "right",
-    fontFamily: fonts.body,
-    fontSize: 14,
-    fontVariant: ["tabular-nums"],
+    fontFamily: fonts.mono,
+    fontSize: 13,
   },
   status: { fontFamily: fonts.body, fontSize: 13, textAlign: "right" },
 });
