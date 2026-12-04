@@ -1,4 +1,4 @@
-import { AppHeader } from "@soroi/ui";
+import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { openWorkspace, signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
@@ -17,6 +17,22 @@ export function AppShell() {
           onSwitch: openWorkspace,
           reloadTo: "/",
         }}
+        nav={
+          <>
+            <NavLink to="/" exact>
+              Groups
+            </NavLink>
+            <NavLink to="/activity">Activity</NavLink>
+          </>
+        }
+        mobileNav={
+          <>
+            <NavTab to="/" exact>
+              Groups
+            </NavTab>
+            <NavTab to="/activity">Activity</NavTab>
+          </>
+        }
         actions={<CommandPalette />}
         user={session.user}
         onSignOut={signOut}

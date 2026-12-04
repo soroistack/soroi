@@ -1,9 +1,14 @@
 import type { EntryInput } from "~/features/entries/server/service";
-import { inArray, sql } from "drizzle-orm";
-import { saveEntry } from "~/features/entries/server/service";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { logActivity } from "~/features/activity/server/service";
+import {
+  deleteEntry,
+  restoreEntry,
+  saveEntry,
+} from "~/features/entries/server/service";
 import { deleteGroup } from "~/features/groups/server/service";
 import { db, pool } from "~/platform/db";
-import { group, person } from "~/platform/schema";
+import { entry, group, person } from "~/platform/schema";
 
 // Demo groups in Acme. The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
 // Fixed group and person ids make a second run replace the demo data and keep links stable.
@@ -37,7 +42,12 @@ type DemoGroup = {
   name: string;
   currency: string;
   people: Person[];
-  entries: Omit<EntryInput, "groupId">[];
+  entries: DemoEntry[];
+};
+// draft: the first save, fixed later with an edit. via: added by an agent over MCP.
+type DemoEntry = Omit<EntryInput, "groupId"> & {
+  draft?: Partial<Omit<EntryInput, "groupId">>;
+  via?: string;
 };
 
 // Days count back from today, so the demo always looks recent.
@@ -87,6 +97,14 @@ const groups: DemoGroup[] = [
         title: "Hotel Lydia, 2 nights",
         amount: 31800,
         day: daysAgo(8),
+        draft: {
+          title: "Hotel",
+          amount: 30000,
+          payers: [
+            { personId: P.jaan, paid: 20000 },
+            { personId: P.liis, paid: 10000 },
+          ],
+        },
         payers: [
           { personId: P.jaan, paid: 20000 },
           { personId: P.liis, paid: 11800 },
@@ -179,6 +197,7 @@ const groups: DemoGroup[] = [
         title: "Groceries",
         amount: 6215,
         day: daysAgo(1),
+        via: "Claude Code",
         payers: by(P.kertu, 6215),
         split: equal(P.mari2, P.kertu),
       },
@@ -229,6 +248,16 @@ const known = await db
   );
 for (const row of known) await deleteGroup(db, actor, row.id);
 
+const userOf = new Map(
+  groups.flatMap((item) => item.people.map((who) => [who.id, who.userId])),
+);
+// Members write their own entries. Guests have no login, so Mari writes theirs.
+const actorOf = (personId: string | undefined, via?: string) => ({
+  ...actor,
+  userId: (personId && userOf.get(personId)) || users.mari!,
+  via,
+});
+
 for (const item of groups) {
   await db.insert(group).values({
     id: item.id,
@@ -246,9 +275,64 @@ for (const item of groups) {
       position,
     })),
   );
-  for (const entry of item.entries)
-    await saveEntry(db, actor, { ...entry, groupId: item.id });
+  await logActivity(db, actor, {
+    groupId: item.id,
+    kind: "group_created",
+    text: `created the group with ${item.people.map((who) => who.name).join(", ")}`,
+  });
+  for (const { draft, via, ...entry } of item.entries) {
+    const writer = actorOf(entry.payers[0]?.personId, via);
+    const made = await saveEntry(db, writer, {
+      ...entry,
+      ...draft,
+      groupId: item.id,
+    });
+    if (draft)
+      await saveEntry(db, actorOf(entry.payers.at(-1)?.personId), {
+        ...entry,
+        entryId: made.id,
+        groupId: item.id,
+      });
+  }
 }
+
+// A few more changes, so the activity log shows deletes and Undo.
+const tartu = groups[0]!;
+const duplicate = await saveEntry(db, actorOf(P.jaan), {
+  ...tartu.entries[0]!,
+  groupId: tartu.id,
+});
+await deleteEntry(db, actorOf(P.jaan), duplicate.id);
+const [ahhaa] = await db
+  .select({ id: entry.id })
+  .from(entry)
+  .where(
+    and(eq(entry.groupId, tartu.id), eq(entry.title, "AHHAA science centre")),
+  );
+await deleteEntry(db, actorOf(P.liis), ahhaa!.id);
+await restoreEntry(db, actorOf(P.liis), ahhaa!.id);
+
+// Times as if each change came on the entry's own day, in the evening.
+await db.execute(sql`
+  update split.activity a
+  set created_at = (coalesce(e.day, first_day.day - 1)::timestamp
+    + interval '18 hours'
+    + a2.rank * interval '7 minutes') at time zone 'Europe/Tallinn'
+  from (
+    select id, entry_id, group_id,
+      row_number() over (partition by group_id order by created_at) as rank
+    from split.activity
+  ) a2
+  left join split.entry e on e.id = a2.entry_id
+  join lateral (
+    select min(day) as day from split.entry where group_id = a2.group_id
+  ) first_day on true
+  where a.id = a2.id
+    and a.group_id in (${sql.join(
+      groups.map((item) => sql`${item.id}::uuid`),
+      sql`, `,
+    )})
+`);
 
 await pool.end();
 console.info(`Seeded ${groups.length} groups in ${WORKSPACE}.`);

@@ -3,13 +3,20 @@ import { suiteLinks } from "@soroi/suite";
 import { cn, Kbd, Modal, onOpenSuiteSwitcher } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CornerDownLeft, LayoutList, Plus, Search, Users } from "lucide-react";
+import {
+  CornerDownLeft,
+  History,
+  LayoutList,
+  Plus,
+  Search,
+  Users,
+} from "lucide-react";
 import { NewGroupDialog } from "~/features/groups/components/NewGroupDialog";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 type Row =
-  | { kind: "all" | "new"; id: string; label: string }
+  | { kind: "all" | "new" | "activity"; id: string; label: string }
   | { kind: "group"; id: string; label: string }
   | {
       kind: "app";
@@ -20,7 +27,7 @@ type Row =
       logo: string;
     };
 
-// ⌘K: open a group, make a new one, or switch to another Soroi app.
+// ⌘K: open a group or the activity log, make a new group, or switch to another Soroi app.
 export function CommandPalette() {
   const trpc = useTRPC();
   const navigate = useNavigate();
@@ -65,6 +72,7 @@ export function CommandPalette() {
       [
         { kind: "new", id: "new", label: "New group" },
         { kind: "all", id: "all", label: "All groups" },
+        { kind: "activity", id: "activity", label: "Activity" },
       ] as const
     ).filter((row) => matches(row.label)),
     ...(groups.data ?? [])
@@ -91,12 +99,18 @@ export function CommandPalette() {
     close();
     if (row.kind === "new") setCreating(true);
     else if (row.kind === "all") void navigate({ to: "/" });
+    else if (row.kind === "activity") void navigate({ to: "/activity" });
     else if (row.kind === "group")
       void navigate({ to: "/g/$groupId", params: { groupId: row.id } });
     else if (row.kind === "app") window.location.assign(row.href);
   }
 
-  const icon = { new: Plus, all: LayoutList, group: Users } as const;
+  const icon = {
+    new: Plus,
+    all: LayoutList,
+    activity: History,
+    group: Users,
+  } as const;
 
   return (
     <>

@@ -76,6 +76,7 @@ export async function handleMcpRequest(request: Request) {
       userId: claims.userId,
       workspaceId: claims.workspaceId,
       canWrite: claims.access === "write",
+      via: claims.clientName,
     },
     baseUrl: env.BASE_URL,
   });

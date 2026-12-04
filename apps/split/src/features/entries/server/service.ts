@@ -1,10 +1,13 @@
+import type { EntrySnapshot } from "~/features/activity/entry-changes";
 import type { Actor } from "~/features/groups/server/service";
 import type { SplitMode, SplitPart } from "~/features/money/split";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { entryTexts } from "~/features/activity/entry-changes";
+import { logActivity } from "~/features/activity/server/service";
 import { entry, share } from "~/features/entries/server/schema";
-import { person } from "~/features/groups/server/schema";
+import { group, person } from "~/features/groups/server/schema";
 import { requireGroup, touchGroup } from "~/features/groups/server/service";
 import { balancesOf, settlePlan } from "~/features/money/settle";
 import { checkPayers, splitOwed } from "~/features/money/split";
@@ -101,6 +104,44 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
 export type GroupData = Awaited<ReturnType<typeof getGroup>>;
 export type EntryData = GroupData["entries"][number];
 
+// What the activity log needs to describe an entry: the entry as it is now and the group's names.
+async function snapshotOf(db: DbOrTx, entryId: string) {
+  const [row] = await db.select().from(entry).where(eq(entry.id, entryId));
+  if (!row) return null;
+  const shares = await db
+    .select({ personId: share.personId, paid: share.paid, owed: share.owed })
+    .from(share)
+    .where(eq(share.entryId, entryId));
+  const snap: EntrySnapshot = {
+    kind: row.kind,
+    title: row.title,
+    amount: row.amount,
+    day: row.day,
+    note: row.note,
+    splitMode: row.splitMode,
+    shares,
+  };
+  return { row, snap };
+}
+
+async function textsFor(db: DbOrTx, groupId: string) {
+  const [people, [found]] = await Promise.all([
+    db
+      .select({ id: person.id, name: person.name })
+      .from(person)
+      .where(eq(person.groupId, groupId))
+      .orderBy(asc(person.position)),
+    db
+      .select({ currency: group.currency })
+      .from(group)
+      .where(eq(group.id, groupId)),
+  ]);
+  return entryTexts(
+    new Map(people.map((item) => [item.id, item.name])),
+    found?.currency ?? "EUR",
+  );
+}
+
 // Validates the payers and the split, then writes the entry and its shares in one go.
 export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
   await requireGroup(db, actor, input.groupId);
@@ -157,6 +198,9 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
   }
 
   return db.transaction(async (tx) => {
+    const before = input.entryId
+      ? ((await snapshotOf(tx, input.entryId))?.snap ?? null)
+      : null;
     const values = {
       kind: input.kind,
       title: title || "Payment",
@@ -198,6 +242,26 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
         ...row,
       })),
     );
+    const texts = await textsFor(tx, input.groupId);
+    const after = (await snapshotOf(tx, entryId))!.snap;
+    if (!before) {
+      await logActivity(tx, actor, {
+        groupId: input.groupId,
+        kind: "entry_added",
+        entryId,
+        text: texts.added(after),
+      });
+    } else {
+      const changes = texts.changes(before, after);
+      if (changes.length)
+        await logActivity(tx, actor, {
+          groupId: input.groupId,
+          kind: "entry_edited",
+          entryId,
+          text: texts.edited(after),
+          changes,
+        });
+    }
     await touchGroup(tx, input.groupId);
     return { id: entryId };
   });
@@ -221,14 +285,24 @@ async function setDeleted(
   if (!row)
     throw new TRPCError({ code: "NOT_FOUND", message: "Entry not found." });
   await requireGroup(db, actor, row.groupId);
-  await db
-    .update(entry)
-    .set({
-      deletedAt: deleted ? new Date() : null,
-      updatedBy: actor.userId,
-      updatedAt: new Date(),
-    })
-    .where(eq(entry.id, entryId));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(entry)
+      .set({
+        deletedAt: deleted ? new Date() : null,
+        updatedBy: actor.userId,
+        updatedAt: new Date(),
+      })
+      .where(eq(entry.id, entryId));
+    const texts = await textsFor(tx, row.groupId);
+    const snap = (await snapshotOf(tx, entryId))!.snap;
+    await logActivity(tx, actor, {
+      groupId: row.groupId,
+      kind: deleted ? "entry_deleted" : "entry_restored",
+      entryId,
+      text: deleted ? texts.deleted(snap) : texts.restored(snap),
+    });
+  });
   await touchGroup(db, row.groupId);
 }
 

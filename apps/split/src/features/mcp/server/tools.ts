@@ -2,6 +2,7 @@ import type { GroupData } from "~/features/entries/server/service";
 import type { Actor } from "~/features/groups/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
+import { listActivity } from "~/features/activity/server/service";
 import {
   deleteEntry,
   getGroup,
@@ -181,6 +182,40 @@ export const tools: McpTool[] = [
               ),
           })),
         },
+      };
+    },
+  }),
+  defineTool({
+    name: "read_activity",
+    title: "Read activity",
+    description:
+      "Reads the activity log, newest first: who added, edited, deleted or brought back an entry, and changes to groups and people. Edits list what changed. Changes made over MCP name the agent.",
+    write: false,
+    input: z.object({
+      group: groupRef.optional().describe("Default: every group."),
+      limit: z.number().int().min(1).max(200).default(30),
+    }),
+    run: async (ctx, input) => {
+      let groupId: string | undefined;
+      if (input.group) {
+        const found = await findGroup(ctx, input.group);
+        if (!found) return fail(`No group "${input.group}". Call list_groups.`);
+        groupId = found.id;
+      }
+      const page = await listActivity(ctx.db, ctx.actor, {
+        groupId,
+        limit: input.limit,
+      });
+      return {
+        text: `${page.items.length} change${page.items.length === 1 ? "" : "s"}.`,
+        data: page.items.map((item) => ({
+          at: item.createdAt.toISOString(),
+          group: item.groupName,
+          who: item.via ? `${item.actorName} via ${item.via}` : item.actorName,
+          did: item.text,
+          changes: item.changes,
+          entryId: item.entryId,
+        })),
       };
     },
   }),

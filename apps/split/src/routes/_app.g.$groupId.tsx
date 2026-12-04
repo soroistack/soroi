@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod/v4";
+import { activityQuery } from "~/features/activity/components/activity-query";
 import { GroupPage } from "~/features/groups/components/GroupPage";
 import { notFoundOnMissing } from "~/platform/not-found-on-missing";
 
 export const Route = createFileRoute("/_app/g/$groupId")({
-  loader: async ({ context, params }) => {
+  validateSearch: z.object({
+    view: z.enum(["activity"]).optional().catch(undefined),
+  }),
+  loaderDeps: ({ search }) => ({ view: search.view }),
+  loader: async ({ context, params, deps }) => {
     const [group] = await Promise.all([
       notFoundOnMissing(
         context.queryClient.ensureQueryData(
@@ -13,6 +19,11 @@ export const Route = createFileRoute("/_app/g/$groupId")({
       context.queryClient.ensureQueryData(
         context.trpc.groups.members.queryOptions(),
       ),
+      deps.view === "activity"
+        ? context.queryClient.ensureInfiniteQueryData(
+            activityQuery(context.trpc, params.groupId),
+          )
+        : null,
     ]);
     return { name: group.name };
   },

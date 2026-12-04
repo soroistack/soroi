@@ -2,7 +2,7 @@ import type { EntryData, TransferData } from "~/features/entries/group-data";
 import { useState } from "react";
 import { Button } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useParams, useSearch } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRightLeft,
@@ -10,6 +10,7 @@ import {
   Plus,
   Settings,
 } from "lucide-react";
+import { ActivityFeed } from "~/features/activity/components/ActivityFeed";
 import { BalancePanel } from "~/features/balances/components/BalancePanel";
 import { NetLabel } from "~/features/balances/components/NetLabel";
 import { EntryList } from "~/features/entries/components/EntryList";
@@ -35,6 +36,7 @@ export function GroupPage() {
     ...trpc.entries.group.queryOptions({ groupId }),
     refetchInterval: POLL_MS,
   });
+  const { view } = useSearch({ from: "/_app/g/$groupId" });
   const [open, setOpen] = useState<Open>(null);
   const you = group.people.find((item) => item.isYou);
   const myNet = you
@@ -100,7 +102,8 @@ export function GroupPage() {
                 onClick={() => setOpen({ kind: "payment" })}
               >
                 <ArrowRightLeft />
-                Record payment
+                <span className="sm:hidden">Payment</span>
+                <span className="hidden sm:inline">Record payment</span>
               </Button>
               <Button
                 variant="primary"
@@ -109,7 +112,8 @@ export function GroupPage() {
                 onClick={() => setOpen({ kind: "expense" })}
               >
                 <Plus />
-                Add expense
+                <span className="sm:hidden">Expense</span>
+                <span className="hidden sm:inline">Add expense</span>
               </Button>
             </div>
           </div>
@@ -127,11 +131,43 @@ export function GroupPage() {
           </div>
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-            <div className="order-2 lg:order-1">
-              <EntryList
-                group={group}
-                onOpen={(entry) => setOpen({ kind: entry.kind, entry })}
-              />
+            <div className="order-2 flex flex-col gap-4 lg:order-1">
+              <nav className="border-line flex gap-1 border-b">
+                {(
+                  [
+                    [undefined, "Expenses"],
+                    ["activity", "Activity"],
+                  ] as const
+                ).map(([to, label]) => (
+                  <Link
+                    key={label}
+                    to="/g/$groupId"
+                    params={{ groupId }}
+                    search={{ view: to }}
+                    replace
+                    activeOptions={{ exact: true }}
+                    className="text-fg-muted hover:text-fg data-[status=active]:border-accent data-[status=active]:text-fg -mb-px border-b-2 border-transparent px-2.5 py-2 text-sm transition-colors"
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              {view === "activity" ? (
+                <ActivityFeed
+                  groupId={groupId}
+                  onOpenEntry={(entryId) => {
+                    const entry = group.entries.find(
+                      (item) => item.id === entryId,
+                    );
+                    if (entry) setOpen({ kind: entry.kind, entry });
+                  }}
+                />
+              ) : (
+                <EntryList
+                  group={group}
+                  onOpen={(entry) => setOpen({ kind: entry.kind, entry })}
+                />
+              )}
             </div>
             <aside className="order-1 lg:sticky lg:top-6 lg:order-2">
               <BalancePanel

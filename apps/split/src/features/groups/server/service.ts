@@ -1,11 +1,14 @@
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, max, sql } from "drizzle-orm";
+import { logActivity } from "~/features/activity/server/service";
 import { entry, share } from "~/features/entries/server/schema";
 import { group, person } from "~/features/groups/server/schema";
-import { isMember } from "~/features/members/server/members";
+import { authUser } from "~/features/members/server/auth-tables";
+import { displayName, isMember } from "~/features/members/server/members";
 
-export type Actor = { userId: string; workspaceId: string };
+// via is the agent's client name when the change comes over MCP.
+export type Actor = { userId: string; workspaceId: string; via?: string };
 
 export type PersonInput = { name: string; userId?: string | null };
 
@@ -62,6 +65,16 @@ async function checkUser(
     .where(and(eq(person.groupId, groupId), eq(person.userId, userId)));
   if (taken && taken.id !== exceptPersonId)
     throw badRequest("That member is already in the group.");
+}
+
+async function memberName(db: DbOrTx, userId: string) {
+  const [row] = await db
+    .select({ name: authUser.name, email: authUser.email })
+    .from(authUser)
+    .where(eq(authUser.id, userId));
+  return row
+    ? displayName({ name: row.name ?? "", email: row.email })
+    : "a member";
 }
 
 function cleanName(name: string) {
@@ -149,6 +162,7 @@ export async function createGroup(
       })
       .returning({ id: group.id });
     const seen = new Set<string>();
+    const names: string[] = [];
     for (const [position, item] of input.people.entries()) {
       if (item.userId) {
         if (seen.has(item.userId))
@@ -157,13 +171,21 @@ export async function createGroup(
         if (!(await isMember(tx, actor.workspaceId, item.userId)))
           throw badRequest("That person is not in this workspace.");
       }
+      names.push(cleanName(item.name));
       await tx.insert(person).values({
         groupId: made!.id,
-        name: cleanName(item.name),
+        name: names.at(-1)!,
         userId: item.userId ?? null,
         position,
       });
     }
+    await logActivity(tx, actor, {
+      groupId: made!.id,
+      kind: "group_created",
+      text: names.length
+        ? `created the group with ${names.join(", ")}`
+        : "created the group",
+    });
     return made!;
   });
 }
@@ -186,14 +208,26 @@ export async function updateGroup(
         "The currency can change only while the group has no expenses.",
       );
   }
-  await db
-    .update(group)
-    .set({
-      name: input.name?.trim().slice(0, 120) || current.name,
-      currency: input.currency ?? current.currency,
-      updatedAt: new Date(),
-    })
-    .where(eq(group.id, groupId));
+  const name = input.name?.trim().slice(0, 120) || current.name;
+  const currency = input.currency ?? current.currency;
+  await db.transaction(async (tx) => {
+    await tx
+      .update(group)
+      .set({ name, currency, updatedAt: new Date() })
+      .where(eq(group.id, groupId));
+    if (name !== current.name)
+      await logActivity(tx, actor, {
+        groupId,
+        kind: "group_renamed",
+        text: `renamed the group from "${current.name}" to "${name}"`,
+      });
+    if (currency !== current.currency)
+      await logActivity(tx, actor, {
+        groupId,
+        kind: "currency_changed",
+        text: `changed the currency from ${current.currency} to ${currency}`,
+      });
+  });
 }
 
 export async function deleteGroup(db: DbOrTx, actor: Actor, groupId: string) {
@@ -229,17 +263,28 @@ export async function addPerson(
   if ((count?.n ?? 0) >= MAX_PEOPLE)
     throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
   if (input.userId) await checkUser(db, actor, groupId, input.userId);
-  const [made] = await db
-    .insert(person)
-    .values({
+  const name = cleanName(input.name);
+  const made = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(person)
+      .values({
+        groupId,
+        name,
+        userId: input.userId ?? null,
+        position: (count?.last ?? -1) + 1,
+      })
+      .returning({ id: person.id });
+    await logActivity(tx, actor, {
       groupId,
-      name: cleanName(input.name),
-      userId: input.userId ?? null,
-      position: (count?.last ?? -1) + 1,
-    })
-    .returning({ id: person.id });
+      kind: "person_added",
+      text: input.userId
+        ? `added ${name} (${await memberName(tx, input.userId)})`
+        : `added ${name} as a guest`,
+    });
+    return row!;
+  });
   await touchGroup(db, groupId);
-  return made!;
+  return made;
 }
 
 export async function updatePerson(
@@ -251,13 +296,28 @@ export async function updatePerson(
   const current = await requirePerson(db, actor, personId);
   if (input.userId)
     await checkUser(db, actor, current.groupId, input.userId, personId);
-  await db
-    .update(person)
-    .set({
-      name: input.name === undefined ? current.name : cleanName(input.name),
-      userId: input.userId === undefined ? current.userId : input.userId,
-    })
-    .where(eq(person.id, personId));
+  const name = input.name === undefined ? current.name : cleanName(input.name);
+  const userId = input.userId === undefined ? current.userId : input.userId;
+  const changes: string[] = [];
+  if (name !== current.name) changes.push(`renamed ${current.name} to ${name}`);
+  if (userId !== current.userId)
+    changes.push(
+      userId
+        ? `linked ${name} to ${await memberName(db, userId)}`
+        : `made ${name} a guest`,
+    );
+  if (!changes.length) return;
+  await db.transaction(async (tx) => {
+    await tx
+      .update(person)
+      .set({ name, userId })
+      .where(eq(person.id, personId));
+    await logActivity(tx, actor, {
+      groupId: current.groupId,
+      kind: "person_changed",
+      text: changes.join(", "),
+    });
+  });
   await touchGroup(db, current.groupId);
 }
 
@@ -281,6 +341,11 @@ export async function removePerson(db: DbOrTx, actor: Actor, personId: string) {
       await tx.delete(entry).where(inArray(entry.id, gone));
     }
     await tx.delete(person).where(eq(person.id, personId));
+    await logActivity(tx, actor, {
+      groupId: current.groupId,
+      kind: "person_removed",
+      text: `removed ${current.name}`,
+    });
   });
   await touchGroup(db, current.groupId);
 }
