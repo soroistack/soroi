@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppCleanupRouteImport } from './routes/_app.cleanup'
@@ -17,15 +18,23 @@ import { Route as AppExportRouteImport } from './routes/_app.export'
 import { Route as AppProjectsRouteImport } from './routes/_app.projects'
 import { Route as ApiExportRouteImport } from './routes/api.export'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
+import { Route as ApiTimerRouteImport } from './routes/api.timer'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppQuestionsIndexRouteImport } from './routes/_app.questions.index'
 import { Route as AppQuestionsQuestionIdRouteImport } from './routes/_app.questions.$questionId'
 import { Route as AppTeamIndexRouteImport } from './routes/_app.team.index'
 import { Route as AppTeamUserIdRouteImport } from './routes/_app.team.$userId'
+import { Route as ApiTimerStartRouteImport } from './routes/api.timer.start'
+import { Route as ApiTimerStopRouteImport } from './routes/api.timer.stop'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesktopRoute = DesktopRouteImport.update({
+  id: '/desktop',
+  path: '/desktop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -63,6 +72,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTimerRoute = ApiTimerRouteImport.update({
+  id: '/api/timer',
+  path: '/api/timer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthSplatRoute = AuthSplatRouteImport.update({
   id: '/auth/$',
   path: '/auth/$',
@@ -88,6 +102,16 @@ const AppTeamUserIdRoute = AppTeamUserIdRouteImport.update({
   path: '/team/$userId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiTimerStartRoute = ApiTimerStartRouteImport.update({
+  id: '/start',
+  path: '/start',
+  getParentRoute: () => ApiTimerRoute,
+} as any)
+const ApiTimerStopRoute = ApiTimerStopRouteImport.update({
+  id: '/stop',
+  path: '/stop',
+  getParentRoute: () => ApiTimerRoute,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -96,30 +120,38 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/cleanup': typeof AppCleanupRoute
   '/export': typeof AppExportRoute
   '/projects': typeof AppProjectsRoute
   '/api/export': typeof ApiExportRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/timer': typeof ApiTimerRouteWithChildren
   '/auth/$': typeof AuthSplatRoute
   '/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/team/$userId': typeof AppTeamUserIdRoute
+  '/api/timer/start': typeof ApiTimerStartRoute
+  '/api/timer/stop': typeof ApiTimerStopRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/questions/': typeof AppQuestionsIndexRoute
   '/team/': typeof AppTeamIndexRoute
 }
 export interface FileRoutesByTo {
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/cleanup': typeof AppCleanupRoute
   '/export': typeof AppExportRoute
   '/projects': typeof AppProjectsRoute
   '/api/export': typeof ApiExportRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/timer': typeof ApiTimerRouteWithChildren
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
   '/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/team/$userId': typeof AppTeamUserIdRoute
+  '/api/timer/start': typeof ApiTimerStartRoute
+  '/api/timer/stop': typeof ApiTimerStopRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/questions': typeof AppQuestionsIndexRoute
   '/team': typeof AppTeamIndexRoute
@@ -127,16 +159,20 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/_app/cleanup': typeof AppCleanupRoute
   '/_app/export': typeof AppExportRoute
   '/_app/projects': typeof AppProjectsRoute
   '/api/export': typeof ApiExportRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/timer': typeof ApiTimerRouteWithChildren
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
   '/_app/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/_app/team/$userId': typeof AppTeamUserIdRoute
+  '/api/timer/start': typeof ApiTimerStartRoute
+  '/api/timer/stop': typeof ApiTimerStopRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/questions/': typeof AppQuestionsIndexRoute
   '/_app/team/': typeof AppTeamIndexRoute
@@ -145,46 +181,58 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/desktop'
     | '/mcp'
     | '/cleanup'
     | '/export'
     | '/projects'
     | '/api/export'
     | '/api/health'
+    | '/api/timer'
     | '/auth/$'
     | '/questions/$questionId'
     | '/team/$userId'
+    | '/api/timer/start'
+    | '/api/timer/stop'
     | '/api/trpc/$'
     | '/questions/'
     | '/team/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/desktop'
     | '/mcp'
     | '/cleanup'
     | '/export'
     | '/projects'
     | '/api/export'
     | '/api/health'
+    | '/api/timer'
     | '/auth/$'
     | '/'
     | '/questions/$questionId'
     | '/team/$userId'
+    | '/api/timer/start'
+    | '/api/timer/stop'
     | '/api/trpc/$'
     | '/questions'
     | '/team'
   id:
     | '__root__'
     | '/_app'
+    | '/desktop'
     | '/mcp'
     | '/_app/cleanup'
     | '/_app/export'
     | '/_app/projects'
     | '/api/export'
     | '/api/health'
+    | '/api/timer'
     | '/auth/$'
     | '/_app/'
     | '/_app/questions/$questionId'
     | '/_app/team/$userId'
+    | '/api/timer/start'
+    | '/api/timer/stop'
     | '/api/trpc/$'
     | '/_app/questions/'
     | '/_app/team/'
@@ -192,9 +240,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
   ApiExportRoute: typeof ApiExportRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiTimerRoute: typeof ApiTimerRouteWithChildren
   AuthSplatRoute: typeof AuthSplatRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -206,6 +256,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desktop': {
+      id: '/desktop'
+      path: '/desktop'
+      fullPath: '/desktop'
+      preLoaderRoute: typeof DesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -257,6 +314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/timer': {
+      id: '/api/timer'
+      path: '/api/timer'
+      fullPath: '/api/timer'
+      preLoaderRoute: typeof ApiTimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/$': {
       id: '/auth/$'
       path: '/auth/$'
@@ -292,6 +356,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeamUserIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/timer/start': {
+      id: '/api/timer/start'
+      path: '/start'
+      fullPath: '/api/timer/start'
+      preLoaderRoute: typeof ApiTimerStartRouteImport
+      parentRoute: typeof ApiTimerRoute
+    }
+    '/api/timer/stop': {
+      id: '/api/timer/stop'
+      path: '/stop'
+      fullPath: '/api/timer/stop'
+      preLoaderRoute: typeof ApiTimerStopRouteImport
+      parentRoute: typeof ApiTimerRoute
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -326,11 +404,27 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface ApiTimerRouteChildren {
+  ApiTimerStartRoute: typeof ApiTimerStartRoute
+  ApiTimerStopRoute: typeof ApiTimerStopRoute
+}
+
+const ApiTimerRouteChildren: ApiTimerRouteChildren = {
+  ApiTimerStartRoute: ApiTimerStartRoute,
+  ApiTimerStopRoute: ApiTimerStopRoute,
+}
+
+const ApiTimerRouteWithChildren = ApiTimerRoute._addFileChildren(
+  ApiTimerRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
   ApiExportRoute: ApiExportRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiTimerRoute: ApiTimerRouteWithChildren,
   AuthSplatRoute: AuthSplatRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
