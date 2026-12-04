@@ -2,7 +2,15 @@ import type { EntryRow } from "~/features/entries/server/service";
 import type { Actor } from "~/platform/actor";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
+import { entryLength } from "~/features/clock/duration";
 import {
+  addDays,
+  localDate,
+  mondayOf,
+  startOfDay,
+} from "~/features/clock/zone";
+import {
+  listEntries,
   recentWork,
   runningEntry,
   startTimer,
@@ -63,11 +71,20 @@ async function actorOf(request: Request): Promise<Actor | Response> {
 }
 
 async function timerState(actor: Actor) {
-  const [running, recent, catalog] = await Promise.all([
+  const today = localDate(new Date(), actor.timeZone);
+  const monday = mondayOf(today);
+  const [running, recent, catalog, week] = await Promise.all([
     runningEntry(db, actor),
     recentWork(db, actor),
     listCatalog(db, actor),
+    listEntries(db, actor, {
+      from: startOfDay(monday, actor.timeZone),
+      to: startOfDay(addDays(monday, 7), actor.timeZone),
+    }),
   ]);
+  const now = Date.now();
+  const todayStart = startOfDay(today, actor.timeZone);
+  const todayEntries = week.filter((item) => item.startedAt >= todayStart);
   const projects = catalog.projects
     .filter((item) => !item.archived)
     .map((item) => ({
@@ -82,6 +99,7 @@ async function timerState(actor: Actor) {
     description: entry.description,
     projectId: entry.projectId,
     startedAt: entry.startedAt.toISOString(),
+    endedAt: entry.endedAt?.toISOString() ?? null,
   });
   return {
     running: running ? view(running) : null,
@@ -89,6 +107,12 @@ async function timerState(actor: Actor) {
       (item) => item.projectId === null || byId.has(item.projectId),
     ),
     projects,
+    today: todayEntries.map(view),
+    todayMs: todayEntries.reduce(
+      (sum, item) => sum + entryLength(item, now),
+      0,
+    ),
+    weekMs: week.reduce((sum, item) => sum + entryLength(item, now), 0),
     url: env.BASE_URL,
   };
 }
@@ -113,7 +137,7 @@ async function run(
   }
 }
 
-// GET /api/timer: the running timer, recent work and the projects to pick from.
+// GET /api/timer: the running timer, recent work, the projects to pick from, today's entries and the week's total.
 export const getTimer = (request: Request) =>
   run(request, async () => undefined);
 

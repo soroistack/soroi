@@ -8,25 +8,22 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bold, column widths, rows and columns in and out, copy and paste, CSV in and out, and MCP tools. Do not add charts, cell colours, number formats, merged cells, comments, sharing per sheet or Excel files without a decision in KAA-38.
+Time is a minimal Solidtime: a timer, a week view, clients and projects, export for invoices, clean-up, questions and locks (KAA-21). Do not add big reports, budgets, rates, time off or payroll without a decision in KAA-21. AI works only through the MCP tools.
 
 ## Structure
 
 - Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
 - One React component per `.tsx` file, routes included. Plain functions, no classes.
-- UI code never imports from `server/`.
+- UI code imports only types from `server/`.
 - Page data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects.
 
 ## Data rules
 
-- Tables live in the Postgres schema `sheets` of the shared `soroi` database. Migrations go to `drizzle.__sheets_migrations`.
-- A sheet (`workbook`) belongs to a workspace. Every member reads and changes every sheet.
-- A cell row exists only while it has text or bold. Rows and columns are 0-based in the database, 1-based with letters for people.
-- `cell.input` is what the person typed. Values are never stored: the browser and the MCP tools compute them with `features/formulas`.
-- Row and column changes and tab renames rewrite the formulas of the whole sheet on the server (`features/formulas/refs.ts`), so references keep pointing at the same cells.
-- The editor writes cells at once and sends them in the background. It polls the sheet every few seconds, except while its own writes are on the way. The last write of a cell wins.
-
-## Formulas
-
-- Desktop Sheets (soroi-desktop `apps/soroi-sheets`) has the same engine in Rust. `src/features/formulas/cases.json` is the contract: change both engines and both copies of the file together.
-- Numbers show with at most 12 significant digits. Errors: `#DIV/0!`, `#REF!`, `#VALUE!`, `#NAME?`, `#NUM!`, `#N/A` (wrong argument count), `#CYCLE!`, `#ERROR!` (a formula that does not parse).
+- Tables live in the Postgres schema `time` of the shared `soroi` database. Migrations go to `drizzle.__time_migrations`.
+- Members see and change only their own entries. Owners and admins see and change everyone's.
+- One running timer per person (`entry_one_running`). Starting a timer stops the running one.
+- An entry counts on the day it starts, in the person's time zone. The browser sends its zone in the `soroi_tz` cookie; the server keeps the last one in `time.person`, for MCP and the desktop app.
+- Every create, change and delete of an entry writes `entry_change` with the before and after. Questions show these changes.
+- A lock covers whole days in the admin's time zone, for one client or every client (`client_id` null). Entries in a lock cannot be created, changed, moved into it or deleted, also by admins. Unlock first.
+- A question's notice: someone else acted after you last opened it (`activity_at` and `question_read`). A change to an entry in a question counts as activity.
+- The desktop app and the extension use only `/api/timer`. Keep its answer stable; the desktop app parses it in `src/remote.rs`.

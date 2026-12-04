@@ -32,7 +32,7 @@ export const auth = createAuth({
     acceptInvite: accountUrl("/invite"),
   },
   workspaces: { roles: ROLES },
-  // The desktop app and the Chrome extension run the timer with a workspace-bound API token. The own prefix keeps the token out of other suite apps.
+  // The desktop app runs the timer with a `tm_` API token bound to one workspace.
   tokens: { prefix: "tm" },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,

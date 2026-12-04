@@ -18,9 +18,19 @@ const READ_AUTH = [
 // Tenants keep their migration journals in the shared "drizzle" schema, one table each.
 const TENANT = ["grant usage, create on schema drizzle to {role}"];
 
+// Sheets and Time make API tokens for their desktop apps and read them on each call.
+// Each app's token prefix keeps its tokens out of the other apps.
+const API_TOKENS = [
+  "grant select, insert, delete on auth.api_tokens to {role}",
+  "grant update (last_used_at) on auth.api_tokens to {role}",
+  "grant select, insert, update, delete on auth.rate_limits to {role}",
+];
+
 const EXTRA: Partial<Record<string, string[]>> = {
   // Deleting a workspace deletes its secrets.
   secrets: ["grant references (id) on auth.workspaces to {role}"],
+  sheets: API_TOKENS,
+  time: API_TOKENS,
 };
 
 export async function grantAppAccess(pool: pg.Pool) {
