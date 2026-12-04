@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, an activity log, CSV out and MCP tools. A phone app is planned in KAA-17. Do not add currency conversion, receipts, recurring expenses or public share links without a decision in KAA-17.
+Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Do not add currency conversion, receipts, recurring expenses or public share links without a decision in KAA-17.
 
 ## Structure
 
@@ -17,6 +17,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - UI code never imports from `server/`. Client types come from `features/entries/group-data.ts` (router outputs).
 - Page data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects.
 - `features/money` is pure and shared by the browser, the server and the MCP tools. Its tests are the contract for rounding.
+- `apps/split-mobile` copies `features/money`, `features/entries/days.ts`, `use-expense-form.ts` and the router output types. Change the phone copies when you change these.
 
 ## Data rules
 
@@ -31,3 +32,9 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - The group page polls every 10 seconds. The last save of an entry wins.
 - Every change writes one `activity` row in the same transaction: who, when, a sentence without the actor, and one line per changed field for edits. An edit that changes nothing a person sees writes no row. Changes over MCP keep the agent's client name in `via`.
 - Activity rows keep the text as it was. Renaming a person later does not change old rows. `entryId` has no foreign key, so history stays when an entry is purged; deleting a group deletes its log.
+
+## Phone sign-in
+
+- The phone app signs in with PKCE: `/mobile` shows the consent page, `POST /api/mobile/token` swaps the one-time code (2 minutes, in memory) and the verifier for an API token.
+- The token has the prefix `sp_`, the scope `split` and is bound to one workspace. Other suite apps do not accept it.
+- `appRedirect` allows only `soroisplit://connect` and Expo Go's `exp://…/--/connect`. Every other redirect becomes `soroisplit://connect`.
