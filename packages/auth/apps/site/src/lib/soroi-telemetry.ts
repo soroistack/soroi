@@ -1,5 +1,5 @@
 // Soroi Analytics and Soroi Errors. The site id and the DSN are public: every browser sees them.
-const ANALYTICS_SITE = "";
+const ANALYTICS_SITE = "a72665de-d5f8-43e1-b248-dd6169a3826c";
 const ERRORS_DSN = "";
 
 // <script> entries for the root route's head(). Only production builds report.
