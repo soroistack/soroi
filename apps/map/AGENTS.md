@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-KAA-51. Estonia first. No external map services at run time: tiles, fonts, search and routing are our own. The only outside calls at run time are the open traffic feeds. Accounts are optional; nothing on the map needs a login.
+KAA-51. The map shows the whole world; search, routes and full detail cover Estonia first. No external map services at run time: tiles, fonts, search and routing are our own. The only outside calls at run time are the open traffic feeds. Accounts are optional; nothing on the map needs a login.
 
 ## Structure
 
@@ -20,9 +20,11 @@ KAA-51. Estonia first. No external map services at run time: tiles, fonts, searc
 
 ## Data
 
-`pnpm data:download` gets the OSM extract (Geofabrik) and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git. No Java and no routing server: our Rust builder (`builder/`, needs cargo) makes both data files, and the app routes in its own process.
+`pnpm data:download` gets the OSM extract and its outline (Geofabrik `.poly`), the Natural Earth world files (public domain, `data/world/`) and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git. No Java and no routing server: our Rust builder (`builder/`, needs cargo) makes both data files, and the app routes in its own process.
 
 - `pnpm data:tiles` makes `data/estonia.pmtiles` in about 20 s. Layer and class names follow OpenMapTiles, plus an `earth` layer: land comes from `natural=coastline`, and the style's background is the sea. `/tiles/:z/:x/:y` serves z/x/y tiles from it, so clients need no PMTiles code. Without the file the route answers 503. The server opens a rebuilt file within 10 s.
+- `pnpm data:tiles` also makes `data/world.pmtiles` (`MAP_WORLD_TILES`, about 20 MB in 4 s, zoom 0 to 8) from Natural Earth: land, lakes, rivers, borders, main roads, cities and country names, in the same layers and classes. `/world-tiles/:z/:x/:y` serves it. MapLibre overzooms it past 8, so other countries stay coarse up close.
+- The style draws the world tiles first. From zoom 6 the region tiles load: their `coverage` layer (the `.poly` outline) paints sea colour over the world tiles, then the region draws on top. The builder cuts region land and sea to the outline (`builder/src/outline.rs`); without that, the box the coastline closes along would paint over the neighbours. World layers in the style are copies of the region layers (`worldLayer` in `map-style.ts`) without their `minzoom`, since Natural Earth gives each feature its own.
 - The builder keeps only what the style draws. A new style layer or class needs a change in `builder/src/features.rs` and a rebuild. Run `cargo test` and `cargo clippy` in `builder/` when you change it.
 - `pnpm data:routing` makes `data/estonia.graph` (`MAP_GRAPH`) in about 5 s: junctions, roads with speed and access per mode and direction, posted limits, turn restrictions, ferries and car barriers. Speeds and access rules live in `builder/src/graph.rs`.
 - `pnpm data:places` fills `map.place` and `map.parking` from the extract. Run it again after a new download. Parking keeps public `amenity=parking` lots only (no private, residents or garage boxes).

@@ -1,9 +1,9 @@
 import type { LngLat } from "@soroi/map-nav";
 import type { ReactNode } from "react";
 import type { PlaceResult } from "~/features/places/place-result";
-import { useDeferredValue, useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@soroi/ui";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { PlaceRow } from "~/features/map/components/PlaceRow";
 import { searchQuery } from "~/features/map/queries";
 
@@ -13,7 +13,7 @@ function keepFocus(event: { preventDefault: () => void }) {
 }
 
 // A search field with a result list. The list opens above the field on small screens,
-// where the panel sits at the bottom. Enter picks the first result.
+// where the panel sits at the bottom. Arrow keys move through the results, Enter picks one.
 export function SearchBox({
   value,
   onValueChange,
@@ -37,13 +37,27 @@ export function SearchBox({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const deferred = useDeferredValue(value.trim());
+  const [active, setActive] = useState(0);
+  const [query, setQuery] = useState(value.trim());
+  // Waits for a short pause in typing, so each key does not start a new search.
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(value.trim()), 150);
+    return () => clearTimeout(timer);
+  }, [value]);
   const results = useQuery({
-    ...searchQuery(deferred, near),
-    enabled: open && deferred.length >= 2,
+    ...searchQuery(query, near),
+    enabled: open && query.length >= 2,
+    // Keeps the old results on screen until the new ones arrive, so the list does not flicker.
+    placeholderData: keepPreviousData,
   });
-  const places = results.data ?? [];
+  const places = query.length >= 2 ? (results.data ?? []) : [];
   const showList = open && (places.length > 0 || Boolean(extraOptions));
+  const current = Math.min(active, Math.max(0, places.length - 1));
+
+  const pick = (place: PlaceResult) => {
+    onPick(place);
+    setOpen(false);
+  };
 
   return (
     <div className={cn("relative", className)}>
@@ -56,13 +70,24 @@ export function SearchBox({
           onChange={(event) => {
             onValueChange(event.target.value);
             setOpen(true);
+            setActive(0);
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
+          role="combobox"
+          aria-expanded={showList}
+          aria-autocomplete="list"
           onKeyDown={(event) => {
-            if (event.key === "Enter" && places[0]) {
-              onPick(places[0]);
-              setOpen(false);
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              setOpen(true);
+              if (!places.length) return;
+              const step = event.key === "ArrowDown" ? 1 : -1;
+              setActive((current + step + places.length) % places.length);
+            }
+            if (event.key === "Enter" && places[current]) {
+              event.preventDefault();
+              pick(places[current]);
             }
             if (event.key === "Escape") setOpen(false);
           }}
@@ -71,18 +96,18 @@ export function SearchBox({
       </label>
       {showList ? (
         <div
+          role="listbox"
           onMouseDown={keepFocus}
           className="border-line bg-surface absolute inset-x-0 bottom-12 z-30 max-h-96 overflow-y-auto rounded-xl border p-1 shadow-xl sm:top-12 sm:bottom-auto"
         >
           {extraOptions}
-          {places.map((place) => (
+          {places.map((place, index) => (
             <PlaceRow
               key={place.id}
               place={place}
-              onClick={() => {
-                onPick(place);
-                setOpen(false);
-              }}
+              active={index === current}
+              onHover={() => setActive(index)}
+              onClick={() => pick(place)}
             />
           ))}
         </div>

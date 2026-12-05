@@ -101,6 +101,9 @@ const NAME: ExpressionSpecification = [
   ["get", "name"],
 ];
 
+// The zoom where the region's own tiles take over from the world tiles.
+const REGION_MIN_ZOOM = 6;
+
 // Line width that doubles with every zoom level between the stops.
 function width(stops: [zoom: number, px: number][]): ExpressionSpecification {
   return [
@@ -377,18 +380,207 @@ function labelLayers(p: Palette): LayerSpecification[] {
   ];
 }
 
-/** The map style. The tiles, fonts and every other file come from this app's own server. */
+// Source layers the world tiles have. Region-only layers (buildings, POIs) are not copied.
+const WORLD_SOURCE_LAYERS = new Set([
+  "earth",
+  "landuse",
+  "water",
+  "waterway",
+  "boundary",
+  "transportation",
+  "place",
+]);
+
+/**
+ * The world copy of a layer: reads the world tiles, and shows from each feature's own
+ * first zoom instead of the layer's, since Natural Earth sets that per feature.
+ */
+function worldLayer(layer: LayerSpecification): LayerSpecification | null {
+  if (!("source-layer" in layer)) return null;
+  if (!WORLD_SOURCE_LAYERS.has(layer["source-layer"] ?? "")) return null;
+  const { minzoom: _minzoom, ...rest } = layer;
+  return { ...rest, id: `world-${layer.id}`, source: "world" } as LayerSpecification;
+}
+
+/** Everything drawn from tiles, bottom first. */
+function dataLayers(p: Palette): LayerSpecification[] {
+  return [
+    {
+      id: "earth",
+      type: "fill",
+      source: "osm",
+      "source-layer": "earth",
+      paint: { "fill-color": p.background },
+    },
+    {
+      id: "landuse-residential",
+      type: "fill",
+      source: "osm",
+      "source-layer": "landuse",
+      filter: [
+        "in",
+        ["get", "class"],
+        ["literal", ["residential", "suburb", "neighbourhood"]],
+      ],
+      paint: { "fill-color": p.residential },
+    },
+    {
+      id: "landuse-industrial",
+      type: "fill",
+      source: "osm",
+      "source-layer": "landuse",
+      filter: [
+        "in",
+        ["get", "class"],
+        ["literal", ["industrial", "commercial", "retail"]],
+      ],
+      paint: { "fill-color": p.industrial },
+    },
+    {
+      id: "landcover-farmland",
+      type: "fill",
+      source: "osm",
+      "source-layer": "landcover",
+      filter: ["==", ["get", "class"], "farmland"],
+      paint: { "fill-color": p.farmland },
+    },
+    {
+      id: "landcover-wood",
+      type: "fill",
+      source: "osm",
+      "source-layer": "landcover",
+      filter: ["in", ["get", "class"], ["literal", ["wood", "forest"]]],
+      paint: { "fill-color": p.wood },
+    },
+    {
+      id: "park",
+      type: "fill",
+      source: "osm",
+      "source-layer": "park",
+      paint: { "fill-color": p.park },
+    },
+    {
+      id: "landcover-grass",
+      type: "fill",
+      source: "osm",
+      "source-layer": "landcover",
+      filter: ["in", ["get", "class"], ["literal", ["grass", "wetland"]]],
+      paint: { "fill-color": p.park, "fill-opacity": 0.6 },
+    },
+    {
+      id: "water",
+      type: "fill",
+      source: "osm",
+      "source-layer": "water",
+      paint: { "fill-color": p.water },
+    },
+    {
+      id: "waterway",
+      type: "line",
+      source: "osm",
+      "source-layer": "waterway",
+      minzoom: 10,
+      paint: {
+        "line-color": p.waterLine,
+        "line-width": width([
+          [3, 0.4],
+          [10, 0.6],
+          [18, 4],
+        ]),
+      },
+    },
+    {
+      id: "building",
+      type: "fill",
+      source: "osm",
+      "source-layer": "building",
+      minzoom: 14,
+      paint: {
+        "fill-color": p.building,
+        "fill-outline-color": p.buildingLine,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], 14, 0, 15, 1],
+      },
+    },
+    {
+      id: "boundary-state",
+      type: "line",
+      source: "osm",
+      "source-layer": "boundary",
+      minzoom: 4,
+      filter: ["==", ["get", "admin_level"], 4],
+      paint: {
+        "line-color": p.boundary,
+        "line-width": 0.6,
+        "line-opacity": 0.6,
+        "line-dasharray": [2, 2],
+      },
+    },
+    {
+      id: "boundary-country",
+      type: "line",
+      source: "osm",
+      "source-layer": "boundary",
+      filter: [
+        "all",
+        ["==", ["get", "admin_level"], 2],
+        ["!=", ["get", "maritime"], 1],
+      ],
+      paint: {
+        "line-color": p.boundary,
+        "line-width": 1.2,
+        "line-dasharray": [3, 2],
+      },
+    },
+    ...roadLayers(p),
+    ...labelLayers(p),
+    {
+      id: "place-country",
+      type: "symbol",
+      source: "osm",
+      "source-layer": "place",
+      maxzoom: 8,
+      filter: ["==", ["get", "class"], "country"],
+      layout: {
+        "text-field": NAME,
+        "text-font": FONT_MEDIUM,
+        "text-size": ["interpolate", ["linear"], ["zoom"], 2, 11, 6, 15],
+        "text-max-width": 8,
+        "text-letter-spacing": 0.08,
+      },
+      paint: {
+        "text-color": p.labelMuted,
+        "text-halo-color": p.halo,
+        "text-halo-width": 1.4,
+      },
+    },
+  ];
+}
+
+/**
+ * The map style. The tiles, fonts and every other file come from this app's own server.
+ * The world tiles draw first. From zoom 6 the region tiles cover their outline with sea
+ * colour and draw their own detail on top, so the two never show at once.
+ */
 export function mapStyle(origin: string, theme: MapTheme): StyleSpecification {
   const p = PALETTES[theme];
+  const region = dataLayers(p);
+  const world = region.flatMap((layer) => worldLayer(layer) ?? []);
   return {
     version: 8,
     name: `Soroi ${theme}`,
     glyphs: `${origin}/fonts/{fontstack}/{range}.pbf`,
     sources: {
+      world: {
+        type: "vector",
+        tiles: [`${origin}/world-tiles/{z}/{x}/{y}.mvt`],
+        minzoom: 0,
+        maxzoom: 8,
+        attribution: "Natural Earth",
+      },
       osm: {
         type: "vector",
         tiles: [`${origin}/tiles/{z}/{x}/{y}.mvt`],
-        minzoom: 0,
+        minzoom: REGION_MIN_ZOOM,
         maxzoom: 14,
         attribution: "© OpenStreetMap contributors",
       },
@@ -399,119 +591,15 @@ export function mapStyle(origin: string, theme: MapTheme): StyleSpecification {
         type: "background",
         paint: { "background-color": p.water },
       },
+      ...world,
       {
-        id: "earth",
+        id: "region-cover",
         type: "fill",
         source: "osm",
-        "source-layer": "earth",
-        paint: { "fill-color": p.background },
-      },
-      {
-        id: "landuse-residential",
-        type: "fill",
-        source: "osm",
-        "source-layer": "landuse",
-        filter: [
-          "in",
-          ["get", "class"],
-          ["literal", ["residential", "suburb", "neighbourhood"]],
-        ],
-        paint: { "fill-color": p.residential },
-      },
-      {
-        id: "landuse-industrial",
-        type: "fill",
-        source: "osm",
-        "source-layer": "landuse",
-        filter: [
-          "in",
-          ["get", "class"],
-          ["literal", ["industrial", "commercial", "retail"]],
-        ],
-        paint: { "fill-color": p.industrial },
-      },
-      {
-        id: "landcover-farmland",
-        type: "fill",
-        source: "osm",
-        "source-layer": "landcover",
-        filter: ["==", ["get", "class"], "farmland"],
-        paint: { "fill-color": p.farmland },
-      },
-      {
-        id: "landcover-wood",
-        type: "fill",
-        source: "osm",
-        "source-layer": "landcover",
-        filter: ["in", ["get", "class"], ["literal", ["wood", "forest"]]],
-        paint: { "fill-color": p.wood },
-      },
-      {
-        id: "park",
-        type: "fill",
-        source: "osm",
-        "source-layer": "park",
-        paint: { "fill-color": p.park },
-      },
-      {
-        id: "landcover-grass",
-        type: "fill",
-        source: "osm",
-        "source-layer": "landcover",
-        filter: ["in", ["get", "class"], ["literal", ["grass", "wetland"]]],
-        paint: { "fill-color": p.park, "fill-opacity": 0.6 },
-      },
-      {
-        id: "water",
-        type: "fill",
-        source: "osm",
-        "source-layer": "water",
+        "source-layer": "coverage",
         paint: { "fill-color": p.water },
       },
-      {
-        id: "waterway",
-        type: "line",
-        source: "osm",
-        "source-layer": "waterway",
-        minzoom: 10,
-        paint: {
-          "line-color": p.waterLine,
-          "line-width": width([
-            [10, 0.6],
-            [18, 4],
-          ]),
-        },
-      },
-      {
-        id: "building",
-        type: "fill",
-        source: "osm",
-        "source-layer": "building",
-        minzoom: 14,
-        paint: {
-          "fill-color": p.building,
-          "fill-outline-color": p.buildingLine,
-          "fill-opacity": ["interpolate", ["linear"], ["zoom"], 14, 0, 15, 1],
-        },
-      },
-      {
-        id: "boundary-country",
-        type: "line",
-        source: "osm",
-        "source-layer": "boundary",
-        filter: [
-          "all",
-          ["==", ["get", "admin_level"], 2],
-          ["!=", ["get", "maritime"], 1],
-        ],
-        paint: {
-          "line-color": p.boundary,
-          "line-width": 1.2,
-          "line-dasharray": [3, 2],
-        },
-      },
-      ...roadLayers(p),
-      ...labelLayers(p),
+      ...region,
     ],
   };
 }

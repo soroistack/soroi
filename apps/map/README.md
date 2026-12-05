@@ -1,6 +1,6 @@
 # Soroi Map
 
-A map of Estonia with search, routes for car, bike and foot that take live traffic into account. Tiles, fonts, search and routing run on our own server, from OpenStreetMap data. The phone app is `apps/map-mobile`. Issue: KAA-51.
+A world map with full OpenStreetMap detail for Estonia, and search and routes for car, bike and foot there that take live traffic into account. The rest of the world comes from Natural Earth at low detail. Tiles, fonts, search and routing run on our own server. The phone app is `apps/map-mobile`. Issue: KAA-51.
 
 ## Run it
 
@@ -10,8 +10,8 @@ Needs Node 24.7+ (`fnm use`), Rust (cargo) for the data builds, and the suite Po
 pnpm install
 pnpm db:migrate        # auth tables, then the "map" schema (needs pg_trgm)
 pnpm db:migrate:test
-pnpm data:download     # OSM extract and fonts into data/
-pnpm data:tiles        # data/estonia.pmtiles, Rust builder in builder/
+pnpm data:download     # OSM extract, its outline, Natural Earth and fonts into data/
+pnpm data:tiles        # data/estonia.pmtiles + data/world.pmtiles, Rust builder in builder/
 pnpm data:routing      # data/estonia.graph, the road graph
 pnpm data:places       # search index
 pnpm dev               # http://map.soroi.localhost:3175

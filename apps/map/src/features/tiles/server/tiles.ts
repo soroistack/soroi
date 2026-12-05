@@ -25,37 +25,46 @@ function fileSource(path: string): Source & { close: () => void } {
   };
 }
 
-let archive: PMTiles | null = null;
-let source: ReturnType<typeof fileSource> | null = null;
-let builtAt = 0;
-let checkedAt = 0;
+type Archive = {
+  archive: PMTiles | null;
+  source: ReturnType<typeof fileSource> | null;
+  builtAt: number;
+  checkedAt: number;
+};
+
+// One open archive per file: the region tiles and the world tiles.
+const archives = new Map<string, Archive>();
 
 // A rebuild renames a new file into place. Checks for it at most every 10 s, then reopens.
-function fileChanged(path: string) {
+function fileChanged(state: Archive, path: string) {
   const now = Date.now();
-  if (now - checkedAt < 10_000) return false;
-  checkedAt = now;
+  if (now - state.checkedAt < 10_000) return false;
+  state.checkedAt = now;
   const mtime = statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0;
-  if (mtime === builtAt) return false;
-  builtAt = mtime;
+  if (mtime === state.builtAt) return false;
+  state.builtAt = mtime;
   return true;
 }
 
-export function tilesArchive() {
-  const path = resolve(env.MAP_DATA_DIR, env.MAP_TILES);
-  if (fileChanged(path)) resetTilesArchive();
-  if (!archive) {
-    source = fileSource(path);
-    archive = new PMTiles(source);
+export function tilesArchive(file: string) {
+  const path = resolve(env.MAP_DATA_DIR, file);
+  let state = archives.get(path);
+  if (!state) {
+    state = { archive: null, source: null, builtAt: 0, checkedAt: 0 };
+    archives.set(path, state);
   }
-  return archive;
+  if (fileChanged(state, path)) resetTilesArchive(file);
+  state.archive ??= new PMTiles((state.source = fileSource(path)));
+  return state.archive;
 }
 
 /** Forgets the open file, so the next request opens a newly built one. */
-export function resetTilesArchive() {
-  source?.close();
-  source = null;
-  archive = null;
+export function resetTilesArchive(file: string) {
+  const state = archives.get(resolve(env.MAP_DATA_DIR, file));
+  if (!state) return;
+  state.source?.close();
+  state.source = null;
+  state.archive = null;
 }
 
 export function dataPath(...parts: string[]) {

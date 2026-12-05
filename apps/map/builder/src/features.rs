@@ -1,7 +1,9 @@
 use crate::coast;
 use crate::geom::{BBox, Geom, P, bbox_of, centroid, point_in_ring, project, ring_area};
 use crate::osm::{OsmData, Tags, tag};
+use crate::outline;
 use crate::rings::assemble;
+use geo::MultiPolygon;
 use std::collections::HashSet;
 
 // Turns OSM objects into features in the OpenMapTiles layer names and classes that the
@@ -23,7 +25,7 @@ pub struct Feature {
 
 pub const MAX_ZOOM: u8 = 14;
 
-fn s(v: &str) -> Value {
+pub(crate) fn s(v: &str) -> Value {
     Value::Str(v.to_owned())
 }
 
@@ -219,7 +221,7 @@ fn poi(tags: &Tags) -> Option<(String, i64)> {
     None
 }
 
-fn point_feature(
+pub(crate) fn point_feature(
     out: &mut Vec<Feature>,
     layer: &'static str,
     min_zoom: u8,
@@ -237,7 +239,7 @@ fn point_feature(
     });
 }
 
-fn push(
+pub(crate) fn push(
     out: &mut Vec<Feature>,
     layer: &'static str,
     min_zoom: u8,
@@ -274,7 +276,7 @@ fn area_points(out: &mut Vec<Feature>, tags: &Tags, outer: &[P], layer: &str, cl
 }
 
 /// Orders rings as the tiler wants: each outer ring (positive area) with its holes after it.
-fn polygon(outers: Vec<Vec<P>>, inners: Vec<Vec<P>>) -> Vec<Vec<P>> {
+pub(crate) fn polygon(outers: Vec<Vec<P>>, inners: Vec<Vec<P>>) -> Vec<Vec<P>> {
     let mut groups: Vec<(Vec<P>, Vec<Vec<P>>)> = outers
         .into_iter()
         .map(|mut r| {
@@ -370,7 +372,7 @@ fn is_area(tags: &Tags, refs: &[i64]) -> bool {
         && tag(tags, "highway").is_none_or(|_| tag(tags, "area") == Some("yes"))
 }
 
-pub fn build(data: &OsmData) -> Vec<Feature> {
+pub fn build(data: &OsmData, outline: Option<&MultiPolygon<f64>>) -> Vec<Feature> {
     let mut out = Vec::new();
     let projected =
         |refs: &[i64]| -> Option<Vec<P>> { Some(data.nodes.line(refs)?.into_iter().map(project).collect()) };
@@ -465,11 +467,32 @@ pub fn build(data: &OsmData) -> Vec<Feature> {
         push(&mut out, "boundary", 0, props, Geom::Lines(vec![line]));
     }
 
-    add_coast(&mut out, data, &coast_ways);
+    add_coast(&mut out, data, &coast_ways, outline);
+    if let Some(outline) = outline {
+        for rings in outline::rings(outline) {
+            let rings: Vec<Vec<P>> = rings
+                .into_iter()
+                .map(|r| r.into_iter().map(project).collect())
+                .collect();
+            let (outer, holes) = rings.split_first().expect("a ring");
+            push(
+                &mut out,
+                "coverage",
+                0,
+                vec![],
+                Geom::Polygon(polygon(vec![outer.clone()], holes.to_vec())),
+            );
+        }
+    }
     out
 }
 
-fn add_coast(out: &mut Vec<Feature>, data: &OsmData, coast_ways: &[Vec<i64>]) {
+fn add_coast(
+    out: &mut Vec<Feature>,
+    data: &OsmData,
+    coast_ways: &[Vec<i64>],
+    outline: Option<&MultiPolygon<f64>>,
+) {
     let (closed, open) = assemble(coast_ways, false);
     let lonlat = |chains: Vec<Vec<i64>>| -> Vec<Vec<[f64; 2]>> {
         chains
@@ -487,32 +510,44 @@ fn add_coast(out: &mut Vec<Feature>, data: &OsmData, coast_ways: &[Vec<i64>]) {
         max_y: max_y + pad,
     };
     let result = coast::build(closed, open, bounds);
-    let mercator = |rings: Vec<Vec<[f64; 2]>>| -> Vec<Vec<P>> {
-        rings
+    // Land and sea close along the box around the extract. Cut to the outline, so the world
+    // tiles show outside it.
+    let shapes = |rings: Vec<Vec<[f64; 2]>>| -> Vec<Vec<Vec<P>>> {
+        let parts = match outline {
+            Some(outline) => outline::clip(rings, outline),
+            None => rings.into_iter().map(|r| vec![r]).collect(),
+        };
+        parts
             .into_iter()
-            .map(|r| r.into_iter().map(project).collect())
+            .map(|part| {
+                part.into_iter()
+                    .map(|r| r.into_iter().map(project).collect())
+                    .collect()
+            })
             .collect()
     };
-    for ring in mercator(result.land) {
-        let area = ring_area(&ring);
+    for rings in shapes(result.land) {
+        let area = ring_area(&rings[0]);
         let min_zoom = zoom_for_area(area, 2.0, 0);
+        let (outer, holes) = rings.split_first().expect("a ring");
         push(
             out,
             "earth",
             min_zoom,
             vec![("class", s("land"))],
-            Geom::Polygon(polygon(vec![ring], vec![])),
+            Geom::Polygon(polygon(vec![outer.clone()], holes.to_vec())),
         );
     }
-    for ring in mercator(result.sea) {
-        let area = ring_area(&ring);
+    for rings in shapes(result.sea) {
+        let area = ring_area(&rings[0]);
         let min_zoom = zoom_for_area(area, 4.0, 4);
+        let (outer, holes) = rings.split_first().expect("a ring");
         push(
             out,
             "water",
             min_zoom,
             vec![("class", s("ocean"))],
-            Geom::Polygon(polygon(vec![ring], vec![])),
+            Geom::Polygon(polygon(vec![outer.clone()], holes.to_vec())),
         );
     }
 }

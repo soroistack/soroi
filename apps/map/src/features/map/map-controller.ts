@@ -25,9 +25,43 @@ export const COLORS = {
   alternative: "#9bb8e8",
   alternativeCase: "#6f8fc4",
   parking: "#3a6fd8",
-  place: "#e5484d",
   start: "#ffffff",
 };
+
+const PIN_SCALE = 2;
+
+/**
+ * A map pin for the picked place and the destination, drawn on a canvas once per style.
+ * The tip of the pin is at the bottom centre of the image.
+ */
+function pinImage(): ImageData {
+  const w = 30 * PIN_SCALE;
+  const h = 40 * PIN_SCALE;
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  ctx.canvas.width = w;
+  ctx.canvas.height = h;
+  ctx.scale(PIN_SCALE, PIN_SCALE);
+  ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+  ctx.shadowBlur = 3;
+  ctx.shadowOffsetY = 1;
+  ctx.beginPath();
+  ctx.moveTo(15, 38);
+  ctx.bezierCurveTo(15, 38, 3, 24, 3, 14.5);
+  ctx.arc(15, 14.5, 12, Math.PI, 0);
+  ctx.bezierCurveTo(27, 24, 15, 38, 15, 38);
+  ctx.closePath();
+  ctx.fillStyle = COLORS.route;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(15, 14.5, 4.5, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  return ctx.getImageData(0, 0, w, h);
+}
 
 function collection(features: Feature[]): FeatureCollection {
   return { type: "FeatureCollection", features };
@@ -53,7 +87,7 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
       "line-color": COLORS.alternativeCase,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 5, 16, 12],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 3, 16, 7],
     },
   });
   map.addLayer({
@@ -64,7 +98,7 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
       "line-color": COLORS.alternative,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 3, 16, 8],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 16, 4.5],
     },
   });
   map.addLayer({
@@ -75,7 +109,7 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
       "line-color": COLORS.routeCase,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 7, 16, 14],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4, 16, 8.5],
     },
   });
   map.addLayer({
@@ -86,7 +120,7 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
       "line-color": COLORS.route,
-      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4.5, 16, 10],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 16, 5.5],
     },
   });
 
@@ -106,16 +140,14 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
     id: "markers",
     type: "circle",
     source: "markers",
-    filter: ["!=", ["get", "role"], "parking"],
+    filter: ["match", ["get", "role"], ["from", "via"], true, false],
     paint: {
-      "circle-radius": ["match", ["get", "role"], "place", 9, 7],
+      "circle-radius": ["match", ["get", "role"], "from", 6, 5],
       "circle-color": [
         "match",
         ["get", "role"],
         "from",
         COLORS.start,
-        "place",
-        COLORS.place,
         COLORS.route,
       ],
       "circle-stroke-color": [
@@ -125,7 +157,7 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
         COLORS.route,
         halo,
       ],
-      "circle-stroke-width": 3,
+      "circle-stroke-width": 2.5,
     },
   });
 
@@ -155,6 +187,21 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
       "text-ignore-placement": true,
     },
     paint: { "text-color": "#ffffff" },
+  });
+
+  if (!map.hasImage("pin"))
+    map.addImage("pin", pinImage(), { pixelRatio: PIN_SCALE });
+  map.addLayer({
+    id: "pins",
+    type: "symbol",
+    source: "markers",
+    filter: ["match", ["get", "role"], ["place", "to"], true, false],
+    layout: {
+      "icon-image": "pin",
+      "icon-anchor": "bottom",
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+    },
   });
 
   map.addLayer({

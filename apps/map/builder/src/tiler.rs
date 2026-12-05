@@ -1,4 +1,4 @@
-use crate::features::{Feature, MAX_ZOOM};
+use crate::features::Feature;
 use crate::geom::{BBox, Geom, P, clip_line, clip_ring, ring_area};
 use crate::mvt::{EXTENT, Layer, TileGeom, encode_tile};
 use flate2::Compression;
@@ -7,11 +7,12 @@ use rayon::prelude::*;
 use std::io::Write;
 use std::sync::Arc;
 
-// Cuts features into a z0..14 tile pyramid. Each tile clips its features from the parent
+// Cuts features into a z0..max_zoom tile pyramid. Each tile clips its features from the parent
 // tile, so a long coastline is cut down step by step instead of once per tile.
 
 /// Layers in drawing order, bottom first.
-const LAYERS: [&str; 14] = [
+const LAYERS: [&str; 15] = [
+    "coverage",
     "earth",
     "water",
     "landcover",
@@ -150,7 +151,7 @@ fn int_area(ring: &[[i64; 2]]) -> i64 {
 }
 
 /// Moves a feature into tile units and drops what is too small to see.
-fn to_tile(geom: &Geom, z: u8, x: u32, y: u32) -> Option<TileGeom> {
+fn to_tile(geom: &Geom, z: u8, x: u32, y: u32, max_zoom: u8) -> Option<TileGeom> {
     let scale = f64::from(1u32 << z);
     let local = |p: &P| {
         [
@@ -158,8 +159,8 @@ fn to_tile(geom: &Geom, z: u8, x: u32, y: u32) -> Option<TileGeom> {
             (p[1] * scale - f64::from(y)) * EXTENT as f64,
         ]
     };
-    let tolerance = if z < MAX_ZOOM { 4.0 } else { 0.5 };
-    let min_area = if z < MAX_ZOOM { 64 } else { 4 };
+    let tolerance = if z < max_zoom { 4.0 } else { 0.5 };
+    let min_area = if z < max_zoom { 64 } else { 4 };
     match geom {
         Geom::Point(p) => {
             let q = local(p);
@@ -206,14 +207,14 @@ fn to_tile(geom: &Geom, z: u8, x: u32, y: u32) -> Option<TileGeom> {
     }
 }
 
-fn encode(features: &[Feature], entries: &[Entry], z: u8, x: u32, y: u32) -> Option<Vec<u8>> {
+fn encode(features: &[Feature], entries: &[Entry], z: u8, x: u32, y: u32, max_zoom: u8) -> Option<Vec<u8>> {
     let mut layers: Vec<(&str, Layer)> = LAYERS.iter().map(|name| (*name, Layer::default())).collect();
     for entry in entries {
         let feature = &features[entry.feature as usize];
         if feature.min_zoom > z {
             continue;
         }
-        let Some(geom) = to_tile(&entry.geom, z, x, y) else {
+        let Some(geom) = to_tile(&entry.geom, z, x, y, max_zoom) else {
             continue;
         };
         let index = LAYERS
@@ -250,12 +251,12 @@ fn split(entries: &[Entry], b: &BBox) -> Vec<Entry> {
         .collect()
 }
 
-fn tile(features: &[Feature], z: u8, x: u32, y: u32, entries: Vec<Entry>) -> Vec<Tile> {
+fn tile(features: &[Feature], z: u8, x: u32, y: u32, entries: Vec<Entry>, max_zoom: u8) -> Vec<Tile> {
     let mut out = Vec::new();
-    if let Some(data) = encode(features, &entries, z, x, y) {
+    if let Some(data) = encode(features, &entries, z, x, y, max_zoom) {
         out.push(Tile { z, x, y, data });
     }
-    if z == MAX_ZOOM {
+    if z == max_zoom {
         return out;
     }
     let children: Vec<(u32, u32, Vec<Entry>)> = [(0, 0), (1, 0), (0, 1), (1, 1)]
@@ -269,14 +270,14 @@ fn tile(features: &[Feature], z: u8, x: u32, y: u32, entries: Vec<Entry>) -> Vec
     drop(entries);
     let nested: Vec<Vec<Tile>> = children
         .into_par_iter()
-        .map(|(cx, cy, e)| tile(features, z + 1, cx, cy, e))
+        .map(|(cx, cy, e)| tile(features, z + 1, cx, cy, e, max_zoom))
         .collect();
     out.extend(nested.into_iter().flatten());
     out
 }
 
 /// Takes the geometry out of each feature, so it is held once.
-pub fn build(features: &mut [Feature]) -> Vec<Tile> {
+pub fn build(features: &mut [Feature], max_zoom: u8) -> Vec<Tile> {
     let entries = features
         .iter_mut()
         .enumerate()
@@ -289,7 +290,7 @@ pub fn build(features: &mut [Feature]) -> Vec<Tile> {
             }
         })
         .collect();
-    tile(features, 0, 0, 0, entries)
+    tile(features, 0, 0, 0, entries, max_zoom)
 }
 
 #[cfg(test)]

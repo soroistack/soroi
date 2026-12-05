@@ -29,6 +29,8 @@ export const serverEnvSchema = z.object({
   MAP_DATA_DIR: z.string().default("data"),
   // The PMTiles file inside MAP_DATA_DIR.
   MAP_TILES: z.string().default("estonia.pmtiles"),
+  // The low-detail world tiles inside MAP_DATA_DIR, shown outside the region.
+  MAP_WORLD_TILES: z.string().default("world.pmtiles"),
   // The road graph file inside MAP_DATA_DIR, built by `pnpm data:routing`.
   MAP_GRAPH: z.string().default("estonia.graph"),
   // Polls open traffic feeds. Off in tests.
