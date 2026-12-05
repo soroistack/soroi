@@ -131,6 +131,22 @@ describe("MCP over the Soroi relay", () => {
     );
   });
 
+  it("creates a project once and returns its DSN", async () => {
+    const created = await call("create_project", {
+      name: "Billing",
+      platform: "tanstack-start",
+    });
+    expect(created.text).toContain("Created project Billing");
+    const dsn = /"dsn": "([^"]+)"/.exec(created.text)?.[1];
+    expect(dsn).toMatch(/^https?:\/\/[0-9a-f]{32}@[^/]+\/billing(-\d+)?$/);
+    const again = await call("create_project", {
+      name: "billing",
+      platform: "node",
+    });
+    expect(again.text).toContain("Found project");
+    expect(again.text).toContain(dsn);
+  });
+
   it("does not show another workspace's projects", async () => {
     const other = await call("list_issues", { project: "Shop" }, randomUUID());
     expect(other.isError).toBe(true);
