@@ -1,6 +1,6 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { useEffect, useLayoutEffect, useRef } from "react";
 import { editorExtensions } from "~/features/editor/editor-extensions";
 import { Markdown } from "~/ui/Markdown";
 import { prose } from "~/ui/prose-classes";

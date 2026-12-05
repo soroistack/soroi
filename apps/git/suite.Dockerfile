@@ -13,6 +13,7 @@ RUN npm install -g pnpm@10.19.0
 ENV CI=1
 WORKDIR /repo
 COPY packages/suite packages/suite
+COPY apps/errors/sdk/js/src apps/errors/sdk/js/src
 COPY packages/ui packages/ui
 COPY packages/mcp packages/mcp
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth

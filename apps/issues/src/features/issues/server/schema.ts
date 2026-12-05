@@ -8,6 +8,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { eventKinds } from "~/features/issues/activity";
 import {
   label,
   team,
@@ -71,4 +72,21 @@ export const comment = issuesSchema.table(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("comment_issue").on(t.issueId)],
+);
+
+// One change to an issue field, for its activity. Kinds and values: features/issues/activity.ts.
+export const issueEvent = issuesSchema.table(
+  "issue_event",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    issueId: uuid()
+      .notNull()
+      .references(() => issue.id, { onDelete: "cascade" }),
+    actorId: uuid().notNull(),
+    kind: text({ enum: eventKinds }).notNull(),
+    from: text(),
+    to: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("issue_event_issue").on(t.issueId, t.createdAt)],
 );

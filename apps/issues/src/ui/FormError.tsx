@@ -3,7 +3,7 @@ export function FormError({ message }: { message: string }) {
   return (
     <p
       role="alert"
-      className="rounded-control border-danger/35 bg-danger/10 text-danger border px-3 py-2.5 text-sm"
+      className="rounded-control bg-danger/12 text-danger px-3 py-2.5 text-sm"
     >
       {message}
     </p>

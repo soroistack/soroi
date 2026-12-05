@@ -19,7 +19,7 @@ const NOT_READY = new Set(["42P01", "42703", "3F000"]);
 
 /**
  * The dated pages of Soroi Notes that touch [start, end). Notes owns the table. Calendar reads it and
- * changes only the plan, with the grants in ops/launch/roles.sql. Every member sees and edits every page.
+ * changes only the plan, with the grants that Notes' release gives. Every member sees and edits every page.
  */
 export async function notesTasks(
   db: DbOrTx,
@@ -52,9 +52,7 @@ export async function notesTasks(
     if (code && NOT_READY.has(code)) return [];
     // Without the grant the calendar still works, only without Notes tasks.
     if (code === "42501") {
-      console.warn(
-        "Calendar cannot read notes.page. Run ops/launch/roles.sql.",
-      );
+      console.warn("Calendar cannot read notes.page. Deploy Notes again.");
       return [];
     }
     throw error;
@@ -95,8 +93,7 @@ export async function setNotesPlan(
     if ((error as { code?: string }).code === "42501") {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message:
-          "Calendar may not change Notes pages yet. Run ops/launch/roles.sql.",
+        message: "Calendar may not change Notes pages yet. Deploy Notes again.",
       });
     }
     throw error;

@@ -1,5 +1,9 @@
 import { z } from "zod/v4";
-import { descriptionSchema, titleSchema } from "~/features/issues/issues";
+import {
+  descriptionSchema,
+  issuePath,
+  titleSchema,
+} from "~/features/issues/issues";
 import {
   addComment,
   createIssue,
@@ -52,7 +56,7 @@ type Overview = Awaited<ReturnType<typeof workspaceOverview>>;
 const fail = (text: string): ToolOutput => ({ isError: true, text });
 
 const issueUrl = (ctx: ToolContext, ref: string) =>
-  `${ctx.baseUrl}/?issue=${encodeURIComponent(ref)}`;
+  `${ctx.baseUrl}${issuePath(ref)}`;
 
 // "me", "none", a member id, e-mail or name. undefined means the agent gave an unknown person.
 function assigneeFrom(overview: Overview, ctx: ToolContext, ref: string) {
@@ -317,7 +321,7 @@ export const tools: McpTool[] = [
       }
       const labels = input.labels ? labelIdsFrom(overview, input.labels) : null;
       if (labels?.unknown) return fail(`No label "${labels.unknown}".`);
-      await updateIssue(ctx.actor.workspaceId, {
+      await updateIssue(ctx.actor.workspaceId, ctx.actor.userId, {
         id: found.id,
         title: input.title,
         description: input.description,

@@ -4,9 +4,9 @@ import type { BoardSearch } from "~/features/issues/issues";
 import type { Card } from "~/features/issues/use-board-data";
 import { useEffect, useRef, useState } from "react";
 import { BoardColumn } from "~/features/issues/components/BoardColumn";
-import { IssuePanel } from "~/features/issues/components/IssuePanel";
 import { NewIssueDialog } from "~/features/issues/components/NewIssueDialog";
-import { matchesQuery } from "~/features/issues/issues";
+import { issuePath, matchesQuery } from "~/features/issues/issues";
+import { typing } from "~/features/issues/typing";
 import { useBoardData } from "~/features/issues/use-board-data";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useLiveBoard } from "~/features/live/use-live-board";
@@ -15,23 +15,16 @@ import { Icon } from "~/ui/Icon";
 import { inputClasses } from "~/ui/input-classes";
 import { Kbd } from "~/ui/Kbd";
 
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-
 export function BoardPage({
   search,
   setSearch,
+  openIssue,
   viewerId,
-  canManage,
-  baseUrl,
 }: {
   search: BoardSearch;
   setSearch: (patch: Partial<BoardSearch>) => void;
+  openIssue: (identifier: string) => void;
   viewerId: string;
-  canManage: boolean;
-  baseUrl: string;
 }) {
   const { overview, cards, lookup } = useBoardData();
   useLiveBoard();
@@ -50,7 +43,7 @@ export function BoardPage({
       matchesQuery(c, query),
   );
   const columns = overview.states.filter((s) => s.kind !== "canceled");
-  const hrefOf = (card: Card) => `/?issue=${card.identifier}`;
+  const hrefOf = (card: Card) => issuePath(card.identifier);
 
   // effect: board shortcuts listen on the document, because focus can be anywhere on the page.
   useEffect(() => {
@@ -102,7 +95,7 @@ export function BoardPage({
       <div className="flex flex-wrap items-center gap-3 px-4 sm:px-8">
         <nav
           aria-label="Teams"
-          className="border-line bg-raised/40 rounded-control flex items-center gap-0.5 border p-0.5"
+          className="bg-raised/60 rounded-control flex items-center gap-0.5 p-0.5"
         >
           <TeamTab
             active={!team}
@@ -125,7 +118,7 @@ export function BoardPage({
           type="button"
           aria-pressed={Boolean(search.mine)}
           onClick={() => setSearch({ mine: search.mine ? undefined : true })}
-          className={`rounded-control text-caption inline-flex h-9 cursor-pointer items-center gap-2 border px-3 transition-colors ${search.mine ? "border-accent/50 bg-accent/12 text-fg" : "border-line text-fg-muted hover:text-fg"}`}
+          className={`rounded-control text-caption inline-flex h-9 cursor-pointer items-center gap-2 px-3 transition-colors ${search.mine ? "bg-accent/15 text-fg" : "bg-raised/60 text-fg-muted hover:bg-raised hover:text-fg"}`}
         >
           <Icon name="user" className="size-3.5" />
           Mine
@@ -175,9 +168,14 @@ export function BoardPage({
             state={state}
             cards={visible.filter((c) => c.stateId === state.id)}
             lookup={lookup}
+            viewerId={viewerId}
+            collapsed={state.kind === "backlog" && !search.backlog}
+            onToggle={() =>
+              setSearch({ backlog: search.backlog ? undefined : true })
+            }
             draggedId={draggedId}
             hrefOf={hrefOf}
-            onOpen={(card) => setSearch({ issue: card.identifier })}
+            onOpen={(card) => openIssue(card.identifier)}
             onAdd={() => setNewIssue({ stateId: state.id, teamId: team?.id })}
             onDragStart={(card) => setDraggedId(card.id)}
             onDragEnd={() => setDraggedId(null)}
@@ -192,17 +190,7 @@ export function BoardPage({
         overview={overview}
         defaults={newIssue ?? {}}
         viewerId={viewerId}
-        onCreated={(identifier) => setSearch({ issue: identifier })}
-      />
-      <IssuePanel
-        issueRef={search.issue}
-        cards={cards}
-        overview={overview}
-        lookup={lookup}
-        viewerId={viewerId}
-        canManage={canManage}
-        baseUrl={baseUrl}
-        onClose={() => setSearch({ issue: undefined })}
+        onCreated={openIssue}
       />
     </div>
   );
@@ -222,7 +210,7 @@ function TeamTab({
       type="button"
       aria-current={active ? "page" : undefined}
       onClick={onClick}
-      className={`rounded-chip text-caption inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 font-medium transition-colors ${active ? "bg-surface text-fg shadow-card" : "text-fg-muted hover:text-fg"}`}
+      className={`rounded-chip text-caption inline-flex h-8 cursor-pointer items-center gap-1.5 px-3 font-medium transition-colors ${active ? "bg-selected text-fg" : "text-fg-muted hover:text-fg"}`}
     >
       {children}
     </button>

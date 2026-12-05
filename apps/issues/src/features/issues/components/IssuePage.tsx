@@ -1,0 +1,63 @@
+import { Suspense, useEffect } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { IssuePreview } from "~/features/issues/components/IssuePreview";
+import { IssueView } from "~/features/issues/components/IssueView";
+import { typing } from "~/features/issues/typing";
+import { useBackToBoard } from "~/features/issues/use-back-to-board";
+import { useBoardData } from "~/features/issues/use-board-data";
+import { useLiveBoard } from "~/features/live/use-live-board";
+
+export function IssuePage({
+  issueRef,
+  viewerId,
+  canManage,
+  baseUrl,
+}: {
+  issueRef: string;
+  viewerId: string;
+  canManage: boolean;
+  baseUrl: string;
+}) {
+  const { overview, cards, lookup } = useBoardData();
+  useLiveBoard();
+  const back = useBackToBoard();
+  const navigate = useNavigate();
+
+  // effect: Escape anywhere on the page goes back to the board, unless a menu or field has focus.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || typing(e.target)) return;
+      if (document.querySelector("[role=dialog], [role=menu], [role=listbox]"))
+        return;
+      back();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+
+  return (
+    <div className="flex flex-col gap-6 px-4 sm:px-8">
+      <Suspense
+        fallback={
+          <IssuePreview
+            issueRef={issueRef}
+            card={cards.find((c) => c.identifier === issueRef)}
+            lookup={lookup}
+            onBack={back}
+          />
+        }
+      >
+        <IssueView
+          issueRef={issueRef}
+          overview={overview}
+          lookup={lookup}
+          viewerId={viewerId}
+          canManage={canManage}
+          baseUrl={baseUrl}
+          onBack={back}
+          onDeleted={() => void navigate({ to: "/", replace: true })}
+        />
+      </Suspense>
+    </div>
+  );
+}

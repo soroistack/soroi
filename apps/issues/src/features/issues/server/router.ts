@@ -34,11 +34,15 @@ export const issuesRouter = createTRPCRouter({
 
   update: workspaceProcedure
     .input(updateIssueInput)
-    .mutation(({ ctx, input }) => updateIssue(ctx.workspace.id, input)),
+    .mutation(({ ctx, input }) =>
+      updateIssue(ctx.workspace.id, ctx.viewer.id, input),
+    ),
 
   move: workspaceProcedure
     .input(moveIssueInput)
-    .mutation(({ ctx, input }) => moveIssue(ctx.workspace.id, input)),
+    .mutation(({ ctx, input }) =>
+      moveIssue(ctx.workspace.id, ctx.viewer.id, input),
+    ),
 
   delete: workspaceProcedure
     .input(z.object({ id: z.uuid() }))

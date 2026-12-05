@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { PickerLook } from "~/features/issues/components/picker-trigger";
 import type { Member } from "~/features/issues/use-board-data";
 import { displayName } from "~/features/accounts/accounts";
@@ -13,12 +14,15 @@ export function AssigneePicker({
   onChange,
   viewerId,
   look = "chip",
+  children,
 }: {
   members: Member[];
   value: string | null;
   onChange: (userId: string | null) => void;
   viewerId: string;
   look?: PickerLook;
+  // Replaces the default trigger content, like the icons on a board card.
+  children?: ReactNode;
 }) {
   const current = members.find((m) => m.id === value) ?? null;
   // The viewer comes first, because "assign to me" is the common case.
@@ -45,10 +49,14 @@ export function AssigneePicker({
           className={pickerTrigger[look]}
           aria-label="Change assignee"
         >
-          <Avatar user={current} />
-          <span className="truncate">
-            {current ? displayName(current) : "No assignee"}
-          </span>
+          {children ?? (
+            <>
+              <Avatar user={current} />
+              <span className="truncate">
+                {current ? displayName(current) : "No assignee"}
+              </span>
+            </>
+          )}
         </button>
       }
     />

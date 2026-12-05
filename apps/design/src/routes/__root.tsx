@@ -4,8 +4,10 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { AppRouter } from "~/platform/root-router";
 import sansFont from "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url";
 import monoFont from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
+import { telemetryScripts } from "@soroi/suite/telemetry";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { RootDocument } from "~/features/shell/components/RootDocument";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 import appCss from "~/styles.css?url";
 
@@ -38,6 +40,7 @@ export const Route = createRootRouteWithContext<{
       { property: "og:title", content: "Soroi Design" },
       { property: "og:description", content: DESCRIPTION },
     ],
+    scripts: telemetryScripts("design", SOROI_DOMAIN),
   }),
   component: RootDocument,
 });

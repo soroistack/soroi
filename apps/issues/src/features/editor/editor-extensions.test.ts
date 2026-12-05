@@ -8,7 +8,9 @@ const roundTrip = (text: string) =>
 
 describe("editor Markdown", () => {
   it("turns task list items into checkboxes and back", () => {
-    const doc = markdown.parse("- [ ] Pick one option\n- [x] Confirm the handle");
+    const doc = markdown.parse(
+      "- [ ] Pick one option\n- [x] Confirm the handle",
+    );
     expect(doc.content?.[0]?.type).toBe("taskList");
     expect(doc.content?.[0]?.content?.[1]?.attrs?.checked).toBe(true);
     expect(roundTrip("- [ ] Pick one option\n- [x] Confirm the handle")).toBe(
