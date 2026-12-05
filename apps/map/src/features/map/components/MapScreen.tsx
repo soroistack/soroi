@@ -122,31 +122,31 @@ export function MapScreen() {
   return (
     <div className="flex h-dvh flex-col">
       <AppHeader
-          app="map"
-          domain={SOROI_DOMAIN}
-          workspaces={
-            session
-              ? {
-                  workspaces: session.workspaces,
-                  currentId: session.workspace?.id ?? null,
-                  onSwitch: openWorkspace,
-                  reloadTo: "/",
-                }
-              : null
-          }
-          actions={
-            session ? null : (
-              <a
-                href={accountLoginUrl("/")}
-                className="text-fg-muted hover:text-fg rounded-lg px-3 py-1.5 text-sm font-medium"
-              >
-                Sign in
-              </a>
-            )
-          }
-          user={session?.user}
-          onSignOut={session ? signOut : undefined}
-        />
+        app="map"
+        domain={SOROI_DOMAIN}
+        workspaces={
+          session
+            ? {
+                workspaces: session.workspaces,
+                currentId: session.workspace?.id ?? null,
+                onSwitch: openWorkspace,
+                reloadTo: "/",
+              }
+            : null
+        }
+        actions={
+          session ? null : (
+            <a
+              href={accountLoginUrl("/")}
+              className="text-fg-muted hover:text-fg rounded-lg px-3 py-1.5 text-sm font-medium"
+            >
+              Sign in
+            </a>
+          )
+        }
+        user={session?.user}
+        onSignOut={session ? signOut : undefined}
+      />
       <main className="relative min-h-0 flex-1 overflow-hidden">
         <MapCanvas
           theme={theme}

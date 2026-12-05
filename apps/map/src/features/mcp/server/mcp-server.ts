@@ -7,7 +7,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Map finds places and plans routes on the suite's own map data (Estonia today). Use search_places for places, streets and addresses, and plan_route for drive, bike or walk times with live traffic and closures. Give the user the route link from plan_route.";
+  "Soroi Map finds places and plans routes worldwide on OpenStreetMap data. Use search_places for places, streets and addresses, and plan_route for drive, bike or walk times with live traffic and closures in Estonia. Give the user the route link from plan_route.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =

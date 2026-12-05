@@ -9,19 +9,9 @@ export default defineConfig({
   // Plain Nitro routes: in dev, Nitro hands requests without an explicit route to Vite.
   handlers: [
     {
-      route: "/tiles/:z/:x/:y",
-      method: "GET",
-      handler: "./src/features/tiles/server/tile-route.ts",
-    },
-    {
-      route: "/world-tiles/:z/:x/:y",
-      method: "GET",
-      handler: "./src/features/tiles/server/world-tile-route.ts",
-    },
-    {
       route: "/fonts/:stack/:range",
       method: "GET",
-      handler: "./src/features/tiles/server/font-route.ts",
+      handler: "./src/features/fonts/server/font-route.ts",
     },
   ],
 });

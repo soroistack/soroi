@@ -1,14 +1,14 @@
 import type { NavRoute } from "@soroi/map-nav";
 import type { ParkingLot } from "~/features/parking/parking-lot";
-import { formatDistance, formatDuration } from "@soroi/map-nav";
 import { useState } from "react";
+import { formatDistance, formatDuration } from "@soroi/map-nav";
 import { cn } from "@soroi/ui";
+import { useMapSearch } from "~/features/map/use-map-search";
 import {
   parkingDetails,
   parkingTitle,
   walkMinutes,
 } from "~/features/parking/parking-lot";
-import { useMapSearch } from "~/features/map/use-map-search";
 
 export function ParkingPicker({
   lots,

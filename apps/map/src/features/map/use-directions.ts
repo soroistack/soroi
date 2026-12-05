@@ -1,11 +1,7 @@
 import type { RouteTime } from "~/features/map/queries";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { splitStops } from "~/features/map/map-url";
-import {
-  parkingQuery,
-  placeQuery,
-  routeQuery,
-} from "~/features/map/queries";
+import { parkingQuery, placeQuery, routeQuery } from "~/features/map/queries";
 import { useMapSearch } from "~/features/map/use-map-search";
 
 /** The stops, their places and the routes of the directions in the URL. */

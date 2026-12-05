@@ -1,10 +1,6 @@
 import type { LngLat, TravelMode } from "@soroi/map-nav";
 import { queryOptions } from "@tanstack/react-query";
-import {
-  resolvePlaceFn,
-  routeFn,
-  searchFn,
-} from "~/features/map/functions";
+import { resolvePlaceFn, routeFn, searchFn } from "~/features/map/functions";
 import { parkingNearFn } from "~/features/parking/functions";
 
 export const placeQuery = (ref: string) =>

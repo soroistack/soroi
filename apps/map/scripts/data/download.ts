@@ -11,7 +11,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream } from "node:stream/web";
 
-import { DATA_DIR, files, REGION, WORLD_LAYERS } from "./paths";
+import { DATA_DIR, files, REGION } from "./paths";
 
 // Glyphs for map labels (Noto Sans, OFL), made by Protomaps from the same fonts.
 const FONTS =
@@ -41,20 +41,6 @@ await download(
   files.osm,
   { force: fresh },
 );
-// The extract's outline. Inside it the region's OSM tiles replace the world tiles.
-await download(`https://download.geofabrik.de/${REGION}.poly`, files.poly, {
-  force: fresh,
-});
-
-// The world at low detail, from Natural Earth (public domain). Shown outside the region.
-const NATURAL_EARTH =
-  "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson";
-for (const name of WORLD_LAYERS)
-  await download(
-    `${NATURAL_EARTH}/${name}.geojson`,
-    resolve(files.world, `${name}.geojson`),
-  );
-
 if (!existsSync(resolve(files.fonts, "Noto Sans Regular"))) {
   const zip = resolve(DATA_DIR, "basemaps-assets.zip");
   await download(FONTS, zip);

@@ -67,7 +67,7 @@ export const tools: McpTool[] = [
     name: "search_places",
     title: "Search places",
     description:
-      "Finds places, streets and addresses in the map data (Estonia today). Give `near` to rank places close to a point first.",
+      "Finds places, streets and addresses worldwide (OpenStreetMap). Give `near` to rank places close to a point first.",
     write: false,
     input: z.object({ query: z.string().min(2), near: lngLat.optional() }),
     run: async (_ctx, input) => {
@@ -84,7 +84,7 @@ export const tools: McpTool[] = [
     name: "plan_route",
     title: "Plan a route",
     description:
-      "Plans routes between two or more stops by car, bike or on foot. Car routes include live traffic and road closures. Stops are place names, addresses or [lng, lat]. Give departAt or arriveBy (ISO time with offset) to plan a later trip. Returns the time, the delay from traffic, when to leave and arrive, the steps and a link that opens the route in Soroi Map.",
+      "Plans routes between two or more stops by car, bike or on foot. Anywhere in the world; car routes in Estonia include live traffic and road closures. Stops are place names, addresses or [lng, lat]. Give departAt or arriveBy (ISO time with offset) to plan a later trip. Returns the time, the delay from traffic, when to leave and arrive, the steps and a link that opens the route in Soroi Map.",
     write: false,
     input: z.object({
       stops: z.array(stop).min(2).max(10),
@@ -126,7 +126,9 @@ export const tools: McpTool[] = [
           duration: Math.round(best.duration),
           trafficDelay: Math.round(delay),
           distance: Math.round(best.distance),
-          departure: best.departure ? new Date(best.departure).toISOString() : null,
+          departure: best.departure
+            ? new Date(best.departure).toISOString()
+            : null,
           arrival: best.arrival ? new Date(best.arrival).toISOString() : null,
           steps: best.maneuvers.map(
             (m) =>

@@ -98,14 +98,14 @@ export function DirectionsPanel({
       </div>
 
       <div className="border-line flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto border-t px-4 pt-3 pb-4">
-          {mode === "car" ? (
-            <ParkingPicker
-              lots={directions.lots.data ?? []}
-              loading={ready && directions.lots.isPending}
-              chosen={lot}
-              walk={walk}
-            />
-          ) : null}
+        {mode === "car" ? (
+          <ParkingPicker
+            lots={directions.lots.data ?? []}
+            loading={ready && directions.lots.isPending}
+            chosen={lot}
+            walk={walk}
+          />
+        ) : null}
         {!ready ? (
           <p className="text-fg-muted text-sm">
             Pick a start and a destination.

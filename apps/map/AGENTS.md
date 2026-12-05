@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-KAA-51. The map shows the whole world; search, routes and full detail cover Estonia first. No external map services at run time: tiles, fonts, search and routing are our own. The only outside calls at run time are the open traffic feeds. Accounts are optional; nothing on the map needs a login.
+KAA-51. The map is a wrapper around open OpenStreetMap services, with our own style and navigation: tiles from OpenFreeMap, search from Photon, routes outside Estonia from FOSSGIS OSRM. In Estonia our own router plans with live traffic, and parking comes from our own import. All three services are free and keyless: keep calls few, send `MAP_USER_AGENT`, and never send user data. Accounts are optional; nothing on the map needs a login.
 
 ## Structure
 
@@ -20,29 +20,28 @@ KAA-51. The map shows the whole world; search, routes and full detail cover Esto
 
 ## Data
 
-`pnpm data:download` gets the OSM extract and its outline (Geofabrik `.poly`), the Natural Earth world files (public domain, `data/world/`) and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git. No Java and no routing server: our Rust builder (`builder/`, needs cargo) makes both data files, and the app routes in its own process.
+`pnpm data:download` gets the OSM extract and the fonts into `data/` (`MAP_DATA_DIR`). `data/` is not in git. No Java and no routing server: our Rust builder (`builder/`, needs cargo) makes the road graph, and the app routes in its own process.
 
-- `pnpm data:tiles` makes `data/estonia.pmtiles` in about 20 s. Layer and class names follow OpenMapTiles, plus an `earth` layer: land comes from `natural=coastline`, and the style's background is the sea. `/tiles/:z/:x/:y` serves z/x/y tiles from it, so clients need no PMTiles code. Without the file the route answers 503. The server opens a rebuilt file within 10 s.
-- `pnpm data:tiles` also makes `data/world.pmtiles` (`MAP_WORLD_TILES`, about 20 MB in 4 s, zoom 0 to 8) from Natural Earth: land, lakes, rivers, borders, main roads, cities and country names, in the same layers and classes. `/world-tiles/:z/:x/:y` serves it. MapLibre overzooms it past 8, so other countries stay coarse up close.
-- The style draws the world tiles first. From zoom 6 the region tiles load: their `coverage` layer (the `.poly` outline) paints sea colour over the world tiles, then the region draws on top. The builder cuts region land and sea to the outline (`builder/src/outline.rs`); without that, the box the coastline closes along would paint over the neighbours. World layers in the style are copies of the region layers (`worldLayer` in `map-style.ts`) without their `minzoom`, since Natural Earth gives each feature its own.
-- The builder keeps only what the style draws. A new style layer or class needs a change in `builder/src/features.rs` and a rebuild. Run `cargo test` and `cargo clippy` in `builder/` when you change it.
+- Tiles: `map-style.ts` points at `https://tiles.openfreemap.org/planet` (OpenMapTiles schema) and draws it in Soroi colours. The background is land; the `water` layer is the sea. Labels use `name:latin`, countries `name:en`. Glyphs come from our `/fonts` route, because OpenFreeMap has no Noto Sans Medium.
 - `pnpm data:routing` makes `data/estonia.graph` (`MAP_GRAPH`) in about 5 s: junctions, roads with speed and access per mode and direction, posted limits, turn restrictions, ferries and car barriers. Speeds and access rules live in `builder/src/graph.rs`.
 - `pnpm data:places` fills `map.place` and `map.parking` from the extract. Run it again after a new download. Parking keeps public `amenity=parking` lots only (no private, residents or garage boxes).
-- `MAP_REGION` picks another Geofabrik region. All three builds follow it. Default car speeds and the "EE:urban" style limits in `graph.rs` are Estonian.
+- `MAP_REGION` picks another Geofabrik region. Both builds follow it. Default car speeds and the "EE:urban" style limits in `graph.rs` are Estonian.
 
 ## Routing
 
-- `routing/server/graph.ts` loads the graph into typed arrays on the first route request (about 1 s) and again within 10 s after a rebuild. Without the file routes answer "Routing is offline".
+- `planRoutes` uses our graph when every point snaps to it. Otherwise (a point abroad, or no graph file) it asks FOSSGIS OSRM (`osrm.ts`) and turns the answer into a `NavRoute`: same maneuver words, no speed limits, cameras or traffic, trip times from `departAt` or `arriveBy`. When OSRM does not answer, routes say "Routing is offline".
+- `routing/server/graph.ts` loads the graph into typed arrays on the first route request (about 1 s) and again within 10 s after a rebuild. Run `cargo test` and `cargo clippy` in `builder/` when you change the builder.
 - `search.ts` is A* over directed edges, so turn restrictions, the U-turn ban and turn costs work. Costs are seconds; traffic and alternative penalties only add cost, so the estimate stays safe.
 - Alternatives: the roads of earlier routes cost 1.6 times more each round. A new route counts when it is at most 35% slower and shares under 70% of its length. A long trip with alternatives takes about 3 s; one search under 1 s.
 - Trip times: `departAt` or `arriveBy` (ISO). Live flow counts only when the trip starts within 30 minutes of now. Later trips use the road events that still hold then. `arriveBy` plans at the arrival time, then again with live traffic if the start falls in that window. Every route carries `departure` and `arrival` (ms).
-- Parking is a client choice, not a router feature: the car route goes to the lot (`/api/parking`, `parkingNear`), and a separate foot route goes from the lot to the destination. With `arriveBy` the client subtracts the walk first.
+- Parking is a client choice and Estonia only, not a router feature: the car route goes to the lot (`/api/parking`, `parkingNear`), and a separate foot route goes from the lot to the destination. With `arriveBy` the client subtracts the walk first.
 - The JSON route is `src/routes/api.[route].ts`. A file named `api.route.ts` makes `/api` a layout in TanStack and the route answers on `/api` instead.
 - `maneuvers.ts` makes the turn steps from bearings, street names, roundabouts and slip roads. Keep the `NavRoute` shape: the web map, the phone app and `packages/map-nav` read it.
 
 ## Search
 
-- `map.place` uses `pg_trgm` (`word_similarity`). `normalize.ts` drops diacritics and shortens street words (maantee → mnt). Use it for both stored and searched text.
+- `places/server/search.ts` asks Photon first (`lang=en`, biased to `near`, then re-ranked by distance) and keeps results in memory, 10 minutes per query. When Photon fails or finds nothing, the local import answers. Ids are the OSM type letter and id (`n123`, `w456`, `r789`), the same as the local ones. `placeById` tries the local import, then the memory, then Nominatim lookup (at most one call per second). Reverse uses the local import, then Photon.
+- The local import, `map.place`, uses `pg_trgm` (`word_similarity`). `normalize.ts` drops diacritics and shortens street words (maantee → mnt). Use it for both stored and searched text.
 - `rank` decides ties: cities over villages, real places over stops and benches. Change ranks in `scripts/data/places.ts` and import again.
 - Only nodes and ways are imported. Places that exist only as relations (some parks, lakes) are missing.
 

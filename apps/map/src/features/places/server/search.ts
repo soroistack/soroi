@@ -1,81 +1,75 @@
 import type { PlaceResult } from "~/features/places/place-result";
-import type { Place } from "~/features/places/server/schema";
-import { sql } from "drizzle-orm";
-import { normalizeSearch } from "~/features/places/normalize";
-import { db } from "~/platform/db";
+import {
+  localPlaceById,
+  reverseLocalPlace,
+  searchLocalPlaces,
+} from "~/features/places/server/local-search";
+import { nominatimPlace } from "~/features/places/server/nominatim";
+import { photonReverse, photonSearch } from "~/features/places/server/photon";
 
-type Row = Place & { distance: number | null };
+const PLACE_ID = /^[nwr]\d{1,12}$/;
+const SEARCH_TTL_MS = 10 * 60_000;
 
-function toResult(row: Row): PlaceResult {
-  return {
-    id: row.id,
-    name: row.name,
-    kind: row.kind,
-    address: row.address,
-    area: row.area,
-    position: [row.lng, row.lat],
-    ...(row.distance === null ? {} : { distance: Math.round(row.distance) }),
-  };
-}
+// Places Photon returned, by id. A stop in a link is a place id, and Photon cannot look
+// one up, so the server keeps what it has shown. Oldest entries go first.
+const places = new Map<string, PlaceResult>();
+const searches = new Map<string, { at: number; results: PlaceResult[] }>();
 
-// Flat-earth metres between two points. Good enough to rank places within a country.
-function distanceSql(near: [number, number]) {
-  const [lng, lat] = near;
-  return sql`(111320 * sqrt(power(${sql.raw("lat")} - ${lat}, 2) + power((${sql.raw("lng")} - ${lng}) * cos(radians(${lat})), 2)))`;
+function keep<K, V>(map: Map<K, V>, key: K, value: V, max: number) {
+  map.delete(key);
+  map.set(key, value);
+  if (map.size > max) map.delete(map.keys().next().value as K);
 }
 
 /**
- * Places whose words match the query. Near a point, closer places rank higher:
- * each 25 km costs as much as one rank step. The whole query as a phrase wins over loose
- * word matches, so "parnu mnt 10" finds that address before a shop at "Pärnu mnt 102".
+ * Places for a search box query, worldwide through Photon. When Photon fails or finds
+ * nothing, the local import answers, which also knows Estonian short forms like "mnt".
  */
 export async function searchPlaces(
   query: string,
   { near, limit = 8 }: { near?: [number, number]; limit?: number } = {},
 ): Promise<PlaceResult[]> {
-  const q = normalizeSearch(query);
+  const q = query.trim().replace(/\s+/g, " ");
   if (q.length < 2) return [];
-  const distance = near ? distanceSql(near) : sql`null::float8`;
-  const proximity = near ? sql`least(${distance}, 300000) / 25000.0` : sql`0`;
-  const result = await db.execute<Row>(sql`
-    select id, name, kind, address, area, lng, lat, rank, search, ${distance} as distance
-    from map.place
-    where ${q} <% search
-    order by word_similarity(${q}, search) * 20 + rank - ${proximity}
-      + case when search like ${`${q}%`} then 6 else 0 end
-      + case when ' ' || search || ' ' like ${`% ${q} %`} then 6 else 0 end desc,
-      length(search)
-    limit ${limit}
-  `);
-  return result.rows.map(toResult);
+  const key = `${q.toLowerCase()}|${near?.map((n) => n.toFixed(2)).join(",")}|${limit}`;
+  const cached = searches.get(key);
+  if (cached && Date.now() - cached.at < SEARCH_TTL_MS) return cached.results;
+  let results: PlaceResult[] = [];
+  try {
+    results = await photonSearch(q, { near, limit });
+  } catch (error) {
+    console.warn("Photon search failed:", error);
+  }
+  if (!results.length) return searchLocalPlaces(q, { near, limit });
+  for (const place of results) keep(places, place.id, place, 5000);
+  keep(searches, key, { at: Date.now(), results }, 500);
+  return results;
 }
 
-/** The best named thing at a point: an address, else a place, else a street. */
+/** The best named thing at a point. Estonia from the local import, elsewhere from Photon. */
 export async function reversePlace(
   position: [number, number],
-  radius = 80,
 ): Promise<PlaceResult | null> {
-  const [lng, lat] = position;
-  const dLat = radius / 111_320;
-  const dLng = dLat / Math.cos((lat * Math.PI) / 180);
-  const distance = distanceSql(position);
-  const result = await db.execute<Row>(sql`
-    select id, name, kind, address, area, lng, lat, rank, search, ${distance} as distance
-    from map.place
-    where lat between ${lat - dLat} and ${lat + dLat}
-      and lng between ${lng - dLng} and ${lng + dLng}
-    order by ${distance} + case kind when 'address' then 0 when 'street' then 60 else 20 end
-    limit 1
-  `);
-  const row = result.rows[0];
-  return row ? toResult(row) : null;
+  const local = await reverseLocalPlace(position);
+  if (local) return local;
+  try {
+    return await photonReverse(position);
+  } catch (error) {
+    console.warn("Photon reverse failed:", error);
+    return null;
+  }
 }
 
 export async function placeById(id: string): Promise<PlaceResult | null> {
-  const result = await db.execute<Row>(sql`
-    select id, name, kind, address, area, lng, lat, rank, search, null::float8 as distance
-    from map.place where id = ${id}
-  `);
-  const row = result.rows[0];
-  return row ? toResult(row) : null;
+  if (!PLACE_ID.test(id)) return null;
+  const known = (await localPlaceById(id)) ?? places.get(id);
+  if (known) return known;
+  try {
+    const found = await nominatimPlace(id);
+    if (found) keep(places, id, found, 5000);
+    return found;
+  } catch (error) {
+    console.warn("Nominatim lookup failed:", error);
+    return null;
+  }
 }

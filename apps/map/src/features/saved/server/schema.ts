@@ -1,4 +1,9 @@
-import { doublePrecision, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  doublePrecision,
+  primaryKey,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 import { mapSchema } from "~/features/places/server/schema";
 
 // A person's home and work. They belong to the person, not to a workspace, so they stay

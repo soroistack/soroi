@@ -95,14 +95,13 @@ export const FONT_REGULAR = ["Noto Sans Regular"];
 export const FONT_MEDIUM = ["Noto Sans Medium"];
 const FONT_ITALIC = ["Noto Sans Italic"];
 
+// Local names in Latin script: OpenMapTiles fills name:latin with a transliteration where
+// the local name is in another script, so Moscow reads "Moskva", not "Москва".
 const NAME: ExpressionSpecification = [
   "coalesce",
-  ["get", "name:et"],
+  ["get", "name:latin"],
   ["get", "name"],
 ];
-
-// The zoom where the region's own tiles take over from the world tiles.
-const REGION_MIN_ZOOM = 6;
 
 // Line width that doubles with every zoom level between the stops.
 function width(stops: [zoom: number, px: number][]): ExpressionSpecification {
@@ -380,38 +379,9 @@ function labelLayers(p: Palette): LayerSpecification[] {
   ];
 }
 
-// Source layers the world tiles have. Region-only layers (buildings, POIs) are not copied.
-const WORLD_SOURCE_LAYERS = new Set([
-  "earth",
-  "landuse",
-  "water",
-  "waterway",
-  "boundary",
-  "transportation",
-  "place",
-]);
-
-/**
- * The world copy of a layer: reads the world tiles, and shows from each feature's own
- * first zoom instead of the layer's, since Natural Earth sets that per feature.
- */
-function worldLayer(layer: LayerSpecification): LayerSpecification | null {
-  if (!("source-layer" in layer)) return null;
-  if (!WORLD_SOURCE_LAYERS.has(layer["source-layer"] ?? "")) return null;
-  const { minzoom: _minzoom, ...rest } = layer;
-  return { ...rest, id: `world-${layer.id}`, source: "world" } as LayerSpecification;
-}
-
 /** Everything drawn from tiles, bottom first. */
 function dataLayers(p: Palette): LayerSpecification[] {
   return [
-    {
-      id: "earth",
-      type: "fill",
-      source: "osm",
-      "source-layer": "earth",
-      paint: { "fill-color": p.background },
-    },
     {
       id: "landuse-residential",
       type: "fill",
@@ -472,6 +442,7 @@ function dataLayers(p: Palette): LayerSpecification[] {
       type: "fill",
       source: "osm",
       "source-layer": "water",
+      filter: ["!=", ["get", "brunnel"], "tunnel"],
       paint: { "fill-color": p.water },
     },
     {
@@ -483,7 +454,6 @@ function dataLayers(p: Palette): LayerSpecification[] {
       paint: {
         "line-color": p.waterLine,
         "line-width": width([
-          [3, 0.4],
           [10, 0.6],
           [18, 4],
         ]),
@@ -507,7 +477,11 @@ function dataLayers(p: Palette): LayerSpecification[] {
       source: "osm",
       "source-layer": "boundary",
       minzoom: 4,
-      filter: ["==", ["get", "admin_level"], 4],
+      filter: [
+        "all",
+        ["==", ["get", "admin_level"], 4],
+        ["!=", ["get", "maritime"], 1],
+      ],
       paint: {
         "line-color": p.boundary,
         "line-width": 0.6,
@@ -541,7 +515,7 @@ function dataLayers(p: Palette): LayerSpecification[] {
       maxzoom: 8,
       filter: ["==", ["get", "class"], "country"],
       layout: {
-        "text-field": NAME,
+        "text-field": ["coalesce", ["get", "name:en"], NAME],
         "text-font": FONT_MEDIUM,
         "text-size": ["interpolate", ["linear"], ["zoom"], 2, 11, 6, 15],
         "text-max-width": 8,
@@ -556,50 +530,35 @@ function dataLayers(p: Palette): LayerSpecification[] {
   ];
 }
 
+// OpenFreeMap serves OpenStreetMap vector tiles for the whole planet, free and without a key.
+// The tiles follow the OpenMapTiles schema, so the layers above use its layer and class names.
+const TILES = "https://tiles.openfreemap.org/planet";
+
 /**
- * The map style. The tiles, fonts and every other file come from this app's own server.
- * The world tiles draw first. From zoom 6 the region tiles cover their outline with sea
- * colour and draw their own detail on top, so the two never show at once.
+ * The map style: OpenFreeMap tiles in Soroi colours. Glyphs come from this app's server,
+ * because OpenFreeMap has no Noto Sans Medium. The background is land, the water layer the sea.
  */
 export function mapStyle(origin: string, theme: MapTheme): StyleSpecification {
   const p = PALETTES[theme];
-  const region = dataLayers(p);
-  const world = region.flatMap((layer) => worldLayer(layer) ?? []);
   return {
     version: 8,
     name: `Soroi ${theme}`,
     glyphs: `${origin}/fonts/{fontstack}/{range}.pbf`,
     sources: {
-      world: {
-        type: "vector",
-        tiles: [`${origin}/world-tiles/{z}/{x}/{y}.mvt`],
-        minzoom: 0,
-        maxzoom: 8,
-        attribution: "Natural Earth",
-      },
       osm: {
         type: "vector",
-        tiles: [`${origin}/tiles/{z}/{x}/{y}.mvt`],
-        minzoom: REGION_MIN_ZOOM,
-        maxzoom: 14,
-        attribution: "© OpenStreetMap contributors",
+        url: TILES,
+        attribution:
+          '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
       },
     },
     layers: [
       {
         id: "background",
         type: "background",
-        paint: { "background-color": p.water },
+        paint: { "background-color": p.background },
       },
-      ...world,
-      {
-        id: "region-cover",
-        type: "fill",
-        source: "osm",
-        "source-layer": "coverage",
-        paint: { "fill-color": p.water },
-      },
-      ...region,
+      ...dataLayers(p),
     ],
   };
 }

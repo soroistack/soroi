@@ -1,9 +1,13 @@
 import type { LngLat, NavRoute, TravelMode } from "@soroi/map-nav";
-import type { RoadEvent } from "~/features/traffic/road-event";
 import type { Graph } from "~/features/routing/server/graph";
 import type { Piece, Weights } from "~/features/routing/server/search";
 import type { Snap } from "~/features/routing/server/snap";
-import { routingGraph } from "~/features/routing/server/graph";
+import type { RoadEvent } from "~/features/traffic/road-event";
+import {
+  isRoutingUnavailable,
+  routingGraph,
+} from "~/features/routing/server/graph";
+import { osrmRoutes } from "~/features/routing/server/osrm";
 import { toNavRoute } from "~/features/routing/server/route";
 import { search } from "~/features/routing/server/search";
 import { snap } from "~/features/routing/server/snap";
@@ -142,36 +146,73 @@ function plan(
   return routes.sort((a, b) => a.duration - b.duration);
 }
 
-/**
- * Routes for the query, fastest first. With `arriveBy` the trip is planned once on the
- * roads of that hour, then again with live traffic when the start falls within the next
- * half hour.
- */
-export async function planRoutes(query: RouteQuery): Promise<NavRoute[]> {
-  const graph = routingGraph();
-  const snaps = query.points.map((point) => snap(graph, point, query.mode));
-  if (snaps.some((s) => !s))
-    throw new Error("One of the points is too far from a road.");
-  const points = snaps as Snap[];
-
+/** The trip times: from `arriveBy` back, else from `departAt` or now forward. */
+function withTimes(routes: NavRoute[], query: RouteQuery): NavRoute[] {
   if (query.arriveBy) {
     const arrival = Date.parse(query.arriveBy);
-    let routes = plan(graph, query, points, trafficAt(graph, query.mode, arrival));
-    const start = arrival - (routes[0]?.duration ?? 0) * 1000;
-    if (Math.abs(start - Date.now()) < LIVE_WINDOW_MS)
-      routes = plan(graph, query, points, trafficAt(graph, query.mode, start));
     return routes.map((route) => ({
       ...route,
       departure: arrival - route.duration * 1000,
       arrival,
     }));
   }
-
   const departure = query.departAt ? Date.parse(query.departAt) : Date.now();
-  const routes = plan(graph, query, points, trafficAt(graph, query.mode, departure));
   return routes.map((route) => ({
     ...route,
     departure,
     arrival: departure + route.duration * 1000,
   }));
+}
+
+// Our graph and the points on it. Null when a point is outside it or it is not built.
+function snapToGraph(query: RouteQuery) {
+  let graph: Graph;
+  try {
+    graph = routingGraph();
+  } catch (error) {
+    if (isRoutingUnavailable(error)) return null;
+    throw error;
+  }
+  const snaps = query.points.map((point) => snap(graph, point, query.mode));
+  if (snaps.some((s) => !s)) return null;
+  return { graph, points: snaps as Snap[] };
+}
+
+/**
+ * Routes for the query, fastest first. Inside our graph (Estonia) the own router plans
+ * with traffic. With `arriveBy` it plans once on the roads of that hour, then again with
+ * live traffic when the start falls within the next half hour. Elsewhere the open OSRM
+ * service plans, without traffic.
+ */
+export async function planRoutes(query: RouteQuery): Promise<NavRoute[]> {
+  const local = snapToGraph(query);
+  if (!local)
+    return withTimes(
+      await osrmRoutes(query.points, query.mode, query.alternatives),
+      query,
+    );
+  const { graph, points } = local;
+
+  if (query.arriveBy) {
+    const arrival = Date.parse(query.arriveBy);
+    const routes = plan(
+      graph,
+      query,
+      points,
+      trafficAt(graph, query.mode, arrival),
+    );
+    const start = arrival - (routes[0]?.duration ?? 0) * 1000;
+    if (Math.abs(start - Date.now()) >= LIVE_WINDOW_MS)
+      return withTimes(routes, query);
+    return withTimes(
+      plan(graph, query, points, trafficAt(graph, query.mode, start)),
+      query,
+    );
+  }
+
+  const departure = query.departAt ? Date.parse(query.departAt) : Date.now();
+  return withTimes(
+    plan(graph, query, points, trafficAt(graph, query.mode, departure)),
+    query,
+  );
 }

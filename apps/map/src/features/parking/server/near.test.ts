@@ -26,9 +26,15 @@ afterAll(async () => {
 
 describe("parkingNear", () => {
   it("lists lots nearest first, tiny lots later, none past the radius", async () => {
-    const lots = (await parkingNear([...DEST])).filter((l) => l.id.startsWith("t"));
+    const lots = (await parkingNear([...DEST])).filter((l) =>
+      l.id.startsWith("t"),
+    );
     expect(lots.map((l) => l.id)).toEqual(["t1", "t2", "t3"]);
     expect(lots[0]!.distance).toBeCloseTo(114, -1);
-    expect(lots[0]).toMatchObject({ fee: "yes", capacity: 800, customersOnly: false });
+    expect(lots[0]).toMatchObject({
+      fee: "yes",
+      capacity: 800,
+      customersOnly: false,
+    });
   });
 });

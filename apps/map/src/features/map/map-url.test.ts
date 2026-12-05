@@ -8,9 +8,15 @@ import {
 
 describe("trip time", () => {
   it("starts a picked time at the next quarter hour", () => {
-    expect(nextQuarterHour(new Date(2026, 11, 5, 8, 7))).toBe("2026-12-05T08:15");
-    expect(nextQuarterHour(new Date(2026, 11, 5, 8, 15))).toBe("2026-12-05T08:30");
-    expect(nextQuarterHour(new Date(2026, 11, 31, 23, 50))).toBe("2027-01-01T00:00");
+    expect(nextQuarterHour(new Date(2026, 11, 5, 8, 7))).toBe(
+      "2026-12-05T08:15",
+    );
+    expect(nextQuarterHour(new Date(2026, 11, 5, 8, 15))).toBe(
+      "2026-12-05T08:30",
+    );
+    expect(nextQuarterHour(new Date(2026, 11, 31, 23, 50))).toBe(
+      "2027-01-01T00:00",
+    );
   });
 });
 

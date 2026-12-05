@@ -38,7 +38,11 @@ export function TripTime() {
           onChange={(event) => {
             if (event.target.value)
               setSearch(
-                { ...search, at: event.target.value.slice(0, 16), r: undefined },
+                {
+                  ...search,
+                  at: event.target.value.slice(0, 16),
+                  r: undefined,
+                },
                 { replace: true },
               );
           }}

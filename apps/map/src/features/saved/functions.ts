@@ -8,7 +8,10 @@ const savedSchema = z.object({
   kind,
   ref: z.string().min(1).max(60),
   name: z.string().min(1).max(200),
-  position: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
+  position: z.tuple([
+    z.number().min(-180).max(180),
+    z.number().min(-90).max(90),
+  ]),
 });
 
 /** Home and work of the signed-in person. Null when signed out. */

@@ -1,6 +1,6 @@
 import type { PlaceResult } from "~/features/places/place-result";
-import { formatDistance } from "@soroi/map-nav";
 import { useEffect, useRef } from "react";
+import { formatDistance } from "@soroi/map-nav";
 import { cn } from "@soroi/ui";
 import { MapPin } from "lucide-react";
 import { kindLabel } from "~/features/places/kind-label";

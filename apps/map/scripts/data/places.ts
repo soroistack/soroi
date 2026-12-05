@@ -95,7 +95,13 @@ type Parking = {
 };
 
 // Lots the public cannot use. Garage boxes and carports belong to someone.
-const CLOSED_ACCESS = new Set(["private", "no", "residents", "permit", "delivery"]);
+const CLOSED_ACCESS = new Set([
+  "private",
+  "no",
+  "residents",
+  "permit",
+  "delivery",
+]);
 const CLOSED_KINDS = new Set(["garage_boxes", "carports", "garage"]);
 
 function describeParking(

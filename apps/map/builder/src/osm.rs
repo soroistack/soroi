@@ -21,8 +21,6 @@ pub struct Relation {
 
 pub struct TaggedNode {
     pub id: i64,
-    pub lon: f64,
-    pub lat: f64,
     pub tags: Tags,
 }
 
@@ -38,20 +36,6 @@ impl NodeStore {
         let index = self.ids.binary_search(&id).ok()?;
         let (lon, lat) = self.coords[index];
         Some([f64::from(lon) * 1e-7, f64::from(lat) * 1e-7])
-    }
-
-    /// The area that holds 99.8% of the nodes, as [min_lon, min_lat, max_lon, max_lat]. Drops
-    /// the few far nodes of long ferry lines and borders that reach out of the extract.
-    pub fn core_bounds(&self) -> [f64; 4] {
-        let pick = |values: &mut Vec<i32>| {
-            let n = values.len();
-            let lo = *values.select_nth_unstable(n / 1000).1;
-            let hi = *values.select_nth_unstable(n - 1 - n / 1000).1;
-            (f64::from(lo) * 1e-7, f64::from(hi) * 1e-7)
-        };
-        let (min_lon, max_lon) = pick(&mut self.coords.iter().map(|c| c.0).collect());
-        let (min_lat, max_lat) = pick(&mut self.coords.iter().map(|c| c.1).collect());
-        [min_lon, min_lat, max_lon, max_lat]
     }
 
     /// The positions of a way's nodes. None when a node is missing from the extract.
@@ -73,15 +57,6 @@ pub fn tag<'a>(tags: &'a Tags, key: &str) -> Option<&'a str> {
 
 fn collect_tags<'a>(iter: impl Iterator<Item = (&'a str, &'a str)>) -> Tags {
     iter.map(|(k, v)| (k.to_owned(), v.to_owned())).collect()
-}
-
-/// Multipolygons and country borders, for the tiles.
-pub fn map_relation(tags: &Tags) -> bool {
-    match tag(tags, "type") {
-        Some("multipolygon") => true,
-        Some("boundary") => tag(tags, "admin_level") == Some("2"),
-        _ => false,
-    }
 }
 
 #[derive(Default)]
@@ -152,12 +127,7 @@ pub fn read(
                         .push((node.id(), node.decimicro_lon(), node.decimicro_lat()));
                     let tags = collect_tags(node.tags());
                     if !tags.is_empty() && node_wanted(&tags) {
-                        chunk.tagged.push(TaggedNode {
-                            id: node.id(),
-                            lon: node.lon(),
-                            lat: node.lat(),
-                            tags,
-                        });
+                        chunk.tagged.push(TaggedNode { id: node.id(), tags });
                     }
                 }
                 Element::Node(node) => {
@@ -166,12 +136,7 @@ pub fn read(
                         .push((node.id(), node.decimicro_lon(), node.decimicro_lat()));
                     let tags = collect_tags(node.tags());
                     if !tags.is_empty() && node_wanted(&tags) {
-                        chunk.tagged.push(TaggedNode {
-                            id: node.id(),
-                            lon: node.lon(),
-                            lat: node.lat(),
-                            tags,
-                        });
+                        chunk.tagged.push(TaggedNode { id: node.id(), tags });
                     }
                 }
                 Element::Way(way) => {

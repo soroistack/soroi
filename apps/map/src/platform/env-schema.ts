@@ -25,12 +25,10 @@ export const serverEnvSchema = z.object({
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),
-  // Tiles, fonts and the OSM extract. Built by `pnpm data:build`.
+  // Fonts, the road graph and the OSM extract. Built by `pnpm data:build`.
   MAP_DATA_DIR: z.string().default("data"),
-  // The PMTiles file inside MAP_DATA_DIR.
-  MAP_TILES: z.string().default("estonia.pmtiles"),
-  // The low-detail world tiles inside MAP_DATA_DIR, shown outside the region.
-  MAP_WORLD_TILES: z.string().default("world.pmtiles"),
+  // User-Agent for calls to the open search and routing services (Photon, OSRM, Nominatim).
+  MAP_USER_AGENT: z.string().default("SoroiMap/1.0 (+https://map.soroi.dev)"),
   // The road graph file inside MAP_DATA_DIR, built by `pnpm data:routing`.
   MAP_GRAPH: z.string().default("estonia.graph"),
   // Polls open traffic feeds. Off in tests.

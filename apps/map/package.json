@@ -20,10 +20,9 @@
     "db:migrate": "dotenv -- tsx scripts/migrate.ts",
     "db:migrate:test": "dotenv -e .env.test -- tsx scripts/migrate.ts",
     "data:download": "tsx scripts/data/download.ts",
-    "data:tiles": "tsx scripts/data/tiles.ts",
     "data:routing": "tsx scripts/data/routing.ts",
     "data:places": "dotenv -- tsx scripts/data/places.ts",
-    "data:build": "pnpm data:download && pnpm data:tiles && pnpm data:routing && pnpm data:places"
+    "data:build": "pnpm data:download && pnpm data:routing && pnpm data:places"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",
@@ -45,7 +44,6 @@
     "maplibre-gl": "5.24.1",
     "nitro": "npm:nitro-nightly@3.0.1-20260622-083727-6de81eef",
     "pg": "^8.23.1",
-    "pmtiles": "^4.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sonner": "^2.0.8",

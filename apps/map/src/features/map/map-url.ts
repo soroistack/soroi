@@ -64,9 +64,12 @@ export function nextQuarterHour(now = new Date()): string {
 
 /** 24-hour clock time of a moment, to the nearest minute, like "08:30". */
 export function clockTime(ms: number): string {
-  return new Date(Math.round(ms / 60_000) * 60_000).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
+  return new Date(Math.round(ms / 60_000) * 60_000).toLocaleTimeString(
+    "en-GB",
+    {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    },
+  );
 }
