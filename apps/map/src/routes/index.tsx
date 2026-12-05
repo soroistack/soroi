@@ -16,6 +16,8 @@ export const Route = createFileRoute("/")({
     place: search.place,
     dir: search.dir,
     mode: search.mode,
+    // A trip time or parking changes the route, and the time needs the browser's time zone.
+    plain: !search.at && !search.park,
   }),
   // A shared link opens with its place or routes already in the page.
   loader: async ({ context, deps }) => {
@@ -42,7 +44,7 @@ export const Route = createFileRoute("/")({
           ? [parsePointRef(refs[i]!)!]
           : [],
     );
-    if (points.length === refs.length)
+    if (points.length === refs.length && deps.plain)
       await queryClient.ensureQueryData(routeQuery(points, deps.mode ?? "car"));
   },
   head: () => ({ meta: [{ title: "Soroi Map" }] }),

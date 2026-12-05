@@ -1,17 +1,9 @@
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
 import { useColors } from "~/features/theme/theme";
 import { PressScale } from "~/features/ui/components/PressScale";
 
-export function MapFabs({
-  traffic,
-  onTraffic,
-  onLocate,
-}: {
-  traffic: boolean;
-  onTraffic: () => void;
-  onLocate: () => void;
-}) {
+export function MapFabs({ onLocate }: { onLocate: () => void }) {
   const colors = useColors();
   const fab = [
     styles.fab,
@@ -19,13 +11,6 @@ export function MapFabs({
   ];
   return (
     <View style={styles.column}>
-      <PressScale onPress={onTraffic} style={fab} accessibilityLabel="Traffic">
-        <MaterialCommunityIcons
-          name="traffic-light"
-          size={22}
-          color={traffic ? colors.accent : colors.fgMuted}
-        />
-      </PressScale>
       <PressScale
         onPress={onLocate}
         style={fab}

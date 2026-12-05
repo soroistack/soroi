@@ -13,7 +13,6 @@ export type MapHandlers = {
   // Called after the first load and after every theme change, once the overlays exist.
   onReady: (map: MapLibreMap) => void;
   onContextMenu?: (position: LngLat, point: { x: number; y: number }) => void;
-  onEventClick?: (id: string) => void;
   onMapClick?: () => void;
 };
 
@@ -72,22 +71,7 @@ export function MapCanvas({
           event.point,
         );
       });
-      map.on("click", (event) => {
-        const [hit] = map.queryRenderedFeatures(event.point, {
-          layers: ["events"],
-        });
-        const id = hit?.properties?.id;
-        if (typeof id === "string") handlersRef.current.onEventClick?.(id);
-        else handlersRef.current.onMapClick?.();
-      });
-      for (const layer of ["events"]) {
-        map.on(
-          "mouseenter",
-          layer,
-          () => (map.getCanvas().style.cursor = "pointer"),
-        );
-        map.on("mouseleave", layer, () => (map.getCanvas().style.cursor = ""));
-      }
+      map.on("click", () => handlersRef.current.onMapClick?.());
     });
     return () => {
       cancelled = true;

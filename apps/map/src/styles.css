@@ -10,6 +10,11 @@
   --accent-ink: oklch(0.98 0.01 258);
 }
 
+@theme {
+  --color-parking: #3a6fd8;
+  --color-parking-ink: #ffffff;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --accent: oklch(0.7 0.15 258);

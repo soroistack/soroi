@@ -4,8 +4,8 @@ import {
   resolvePlaceFn,
   routeFn,
   searchFn,
-  trafficFn,
 } from "~/features/map/functions";
+import { parkingNearFn } from "~/features/parking/functions";
 
 export const placeQuery = (ref: string) =>
   queryOptions({
@@ -21,21 +21,29 @@ export const searchQuery = (q: string, near?: LngLat) =>
     staleTime: 5 * 60_000,
   });
 
-export const routeQuery = (points: LngLat[], mode: TravelMode) =>
+export type RouteTime = { departAt?: string; arriveBy?: string };
+
+export const routeQuery = (
+  points: LngLat[],
+  mode: TravelMode,
+  { alternatives = true, ...time }: RouteTime & { alternatives?: boolean } = {},
+) =>
   queryOptions({
     queryKey: [
       "route",
       mode,
       points.map((p) => p.map((n) => n.toFixed(5)).join(",")).join(";"),
+      alternatives,
+      time.departAt ?? "",
+      time.arriveBy ?? "",
     ],
-    queryFn: () => routeFn({ data: { points, mode, alternatives: true } }),
+    queryFn: () => routeFn({ data: { points, mode, alternatives, ...time } }),
     staleTime: 60_000,
   });
 
-export const trafficQuery = () =>
+export const parkingQuery = (destination: LngLat) =>
   queryOptions({
-    queryKey: ["traffic"],
-    queryFn: () => trafficFn(),
-    refetchInterval: 30_000,
-    staleTime: 20_000,
+    queryKey: ["parking", destination.map((n) => n.toFixed(5)).join(",")],
+    queryFn: () => parkingNearFn({ data: destination }),
+    staleTime: 10 * 60_000,
   });

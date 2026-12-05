@@ -83,6 +83,41 @@ function rankOf(kind: string) {
   return LOW_POIS.has(kind) ? 4 : 10;
 }
 
+type Parking = {
+  id: string;
+  name: string;
+  kind: string;
+  fee: string;
+  capacity: number | null;
+  access: string;
+  lng: number;
+  lat: number;
+};
+
+// Lots the public cannot use. Garage boxes and carports belong to someone.
+const CLOSED_ACCESS = new Set(["private", "no", "residents", "permit", "delivery"]);
+const CLOSED_KINDS = new Set(["garage_boxes", "carports", "garage"]);
+
+function describeParking(
+  id: string,
+  tags: Tags,
+): Omit<Parking, "lng" | "lat"> | null {
+  if (tags.amenity !== "parking") return null;
+  const access = tags.access ?? "";
+  if (CLOSED_ACCESS.has(access) || CLOSED_KINDS.has(tags.parking ?? ""))
+    return null;
+  const capacity = Number.parseInt(tags.capacity ?? "", 10);
+  const fee = tags.fee === "no" ? "no" : tags.fee ? "yes" : "";
+  return {
+    id,
+    name: tags["name:et"] ?? tags.name ?? "",
+    kind: tags.parking ?? "",
+    fee,
+    capacity: Number.isFinite(capacity) && capacity > 0 ? capacity : null,
+    access: access === "customers" ? "customers" : "",
+  };
+}
+
 // Railway lines and tracks are not places. Only stops are.
 const RAILWAY_PLACES = new Set(["station", "halt", "tram_stop"]);
 
@@ -151,8 +186,16 @@ const pendingWays: {
   street?: string;
 }[] = [];
 const neededNodes = new Set<number>();
+const pendingParking: { lot: Omit<Parking, "lng" | "lat">; refs: number[] }[] =
+  [];
 for await (const item of entities()) {
   if (item.type !== "way" || !item.tags) continue;
+  const lot = describeParking(`w${item.id}`, item.tags);
+  if (lot) {
+    const refs = sampleRefs(item.refs);
+    for (const ref of refs) neededNodes.add(ref);
+    pendingParking.push({ lot, refs });
+  }
   const place = describe(`w${item.id}`, item.tags);
   if (!place) continue;
   const refs =
@@ -169,10 +212,13 @@ console.info(
 console.info("Pass 2: nodes");
 const coords = new Map<number, [number, number]>();
 const found: Row[] = [];
+const lots: Parking[] = [];
 for await (const item of entities()) {
   if (item.type !== "node") continue;
   if (neededNodes.has(item.id)) coords.set(item.id, [item.lon, item.lat]);
   if (!item.tags) continue;
+  const lot = describeParking(`n${item.id}`, item.tags);
+  if (lot) lots.push({ ...lot, lng: item.lon, lat: item.lat });
   const place = describe(`n${item.id}`, item.tags);
   if (place) found.push({ ...place, lng: item.lon, lat: item.lat, area: "" });
 }
@@ -192,6 +238,16 @@ for (const way of pendingWays) {
     streetCells.add(cell);
   }
   found.push({ ...way.place, lng, lat, area: "" });
+}
+
+for (const { lot, refs } of pendingParking) {
+  const points = refs.flatMap((ref) =>
+    coords.has(ref) ? [coords.get(ref)!] : [],
+  );
+  if (!points.length) continue;
+  const lng = points.reduce((sum, p) => sum + p[0], 0) / points.length;
+  const lat = points.reduce((sum, p) => sum + p[1], 0) / points.length;
+  lots.push({ ...lot, lng, lat });
 }
 
 // An address is often both a node and a building outline. Keep one per address and block.
@@ -269,6 +325,31 @@ for (let i = 0; i < rows.length; i += BATCH) {
   });
   await client.query(
     `insert into map.place (id, name, kind, address, area, lng, lat, rank, search) values ${tuples.join(",")} on conflict (id) do nothing`,
+    values,
+  );
+}
+console.info(`Writing ${lots.length} parking lots`);
+await client.query("truncate map.parking");
+for (let i = 0; i < lots.length; i += BATCH) {
+  const batch = lots.slice(i, i + BATCH);
+  const values: unknown[] = [];
+  const tuples = batch.map((lot, j) => {
+    values.push(
+      lot.id,
+      lot.name,
+      lot.kind,
+      lot.fee,
+      lot.capacity,
+      lot.access,
+      lot.lng,
+      lot.lat,
+    );
+    const o = j * 8;
+    const marks = Array.from({ length: 8 }, (_, k) => `$${o + k + 1}`);
+    return `(${marks.join(",")})`;
+  });
+  await client.query(
+    `insert into map.parking (id, name, kind, fee, capacity, access, lng, lat) values ${tuples.join(",")} on conflict (id) do nothing`,
     values,
   );
 }

@@ -57,6 +57,24 @@ export async function planRoutes(
   ).routes;
 }
 
+/** A public parking lot near a destination. `distance` is straight-line metres to it. */
+export type ParkingLot = {
+  id: string;
+  name: string;
+  kind: string;
+  fee: "yes" | "no" | "";
+  capacity: number | null;
+  customersOnly: boolean;
+  position: LngLat;
+  distance: number;
+};
+
+export async function parkingNear([lng, lat]: LngLat): Promise<ParkingLot[]> {
+  return (
+    await call<{ lots: ParkingLot[] }>(`/api/parking?lng=${lng}&lat=${lat}`)
+  ).lots;
+}
+
 export async function sendProbes(
   drive: string,
   fixes: { lng: number; lat: number; time: number }[],

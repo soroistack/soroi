@@ -1,10 +1,12 @@
-import type { LngLat, NavRoute } from "@soroi/map-nav";
+import type { LngLat } from "@soroi/map-nav";
 import { useState } from "react";
-import { ArrowUpDown, Play, X } from "lucide-react";
+import { ArrowUpDown, X } from "lucide-react";
 import { ModeTabs } from "~/features/map/components/ModeTabs";
+import { ParkingPicker } from "~/features/map/components/ParkingPicker";
 import { RouteOption } from "~/features/map/components/RouteOption";
 import { RouteSteps } from "~/features/map/components/RouteSteps";
 import { StopField } from "~/features/map/components/StopField";
+import { TripTime } from "~/features/map/components/TripTime";
 import { joinStops, pointRef } from "~/features/map/map-url";
 import { useDirections } from "~/features/map/use-directions";
 import { useMapSearch } from "~/features/map/use-map-search";
@@ -12,17 +14,17 @@ import { useMapSearch } from "~/features/map/use-map-search";
 export function DirectionsPanel({
   near,
   locate,
-  onStart,
 }: {
   near?: LngLat;
   // Asks the browser for the position. Null when the person says no.
   locate: () => Promise<LngLat | null>;
-  onStart: (route: NavRoute) => void;
 }) {
   const { search, setSearch } = useMapSearch();
   const [showSteps, setShowSteps] = useState(false);
   const [locationError, setLocationError] = useState(false);
-  const { stops, mode, ready, routes, list, selected, route } = useDirections();
+  const directions = useDirections();
+  const { stops, mode, ready, routes, list, selected, route, lot, walk } =
+    directions;
 
   const setStop = (index: number, ref: string) => {
     const next = [...stops];
@@ -92,9 +94,18 @@ export function DirectionsPanel({
             The browser did not share your location. Pick a start instead.
           </p>
         ) : null}
+        <TripTime />
       </div>
 
-      <div className="border-line min-h-0 flex-1 overflow-y-auto border-t px-4 pt-3 pb-4">
+      <div className="border-line flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto border-t px-4 pt-3 pb-4">
+          {mode === "car" ? (
+            <ParkingPicker
+              lots={directions.lots.data ?? []}
+              loading={ready && directions.lots.isPending}
+              chosen={lot}
+              walk={walk}
+            />
+          ) : null}
         {!ready ? (
           <p className="text-fg-muted text-sm">
             Pick a start and a destination.
@@ -113,29 +124,28 @@ export function DirectionsPanel({
                 route={option}
                 selected={index === selected}
                 fastest={index === 0 && list.length > 1}
+                walk={walk}
                 onSelect={() =>
                   setSearch({ ...search, r: index }, { replace: true })
                 }
               />
             ))}
-            <div className="mt-1 flex gap-2">
-              <button
-                type="button"
-                onClick={() => onStart(route)}
-                className="bg-accent text-accent-ink flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-medium shadow-md active:scale-97"
-              >
-                <Play className="size-4" />
-                Preview drive
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowSteps(!showSteps)}
-                className="border-line-strong text-fg hover:bg-raised h-10 cursor-pointer rounded-xl border px-4 text-sm font-medium"
-              >
-                {showSteps ? "Hide steps" : "Steps"}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowSteps(!showSteps)}
+              className="bg-raised text-fg hover:bg-raised/70 mt-1 h-10 cursor-pointer rounded-xl px-4 text-sm font-medium"
+            >
+              {showSteps ? "Hide steps" : "Steps"}
+            </button>
             {showSteps ? <RouteSteps route={route} /> : null}
+            {showSteps && walk ? (
+              <>
+                <p className="text-fg-muted pt-2 text-xs font-medium">
+                  Walk from the parking lot
+                </p>
+                <RouteSteps route={walk} />
+              </>
+            ) : null}
           </div>
         )}
       </div>

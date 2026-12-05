@@ -10,12 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiRouteRouteImport } from './routes/api.route'
 import { Route as EmbedRouteImport } from './routes/embed'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
+import { Route as ApiParkingRouteImport } from './routes/api.parking'
 import { Route as ApiProbesRouteImport } from './routes/api.probes'
 import { Route as ApiReverseRouteImport } from './routes/api.reverse'
+import { Route as ApiChar91routeChar93RouteImport } from './routes/api.[route]'
 import { Route as ApiSearchRouteImport } from './routes/api.search'
 import { Route as ApiTrafficRouteImport } from './routes/api.traffic'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
@@ -23,11 +24,6 @@ import { Route as AuthSplatRouteImport } from './routes/auth.$'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiRouteRoute = ApiRouteRouteImport.update({
-  id: '/api',
-  path: '/api',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmbedRoute = EmbedRouteImport.update({
@@ -45,6 +41,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/health',
   getParentRoute: () => ApiRouteRoute,
 } as any)
+const ApiParkingRoute = ApiParkingRouteImport.update({
+  id: '/api/parking',
+  path: '/api/parking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProbesRoute = ApiProbesRouteImport.update({
   id: '/probes',
   path: '/probes',
@@ -54,6 +55,11 @@ const ApiReverseRoute = ApiReverseRouteImport.update({
   id: '/reverse',
   path: '/reverse',
   getParentRoute: () => ApiRouteRoute,
+} as any)
+const ApiChar91routeChar93Route = ApiChar91routeChar93RouteImport.update({
+  id: '/api/route',
+  path: '/api/route',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSearchRoute = ApiSearchRouteImport.update({
   id: '/search',
@@ -73,24 +79,26 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/api': typeof ApiRouteRouteWithChildren
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
   '/api/reverse': typeof ApiReverseRoute
+  '/api/route': typeof ApiChar91routeChar93Route
   '/api/search': typeof ApiSearchRoute
   '/api/traffic': typeof ApiTrafficRoute
   '/auth/$': typeof AuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/api': typeof ApiRouteRouteWithChildren
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
   '/api/reverse': typeof ApiReverseRoute
+  '/api/route': typeof ApiChar91routeChar93Route
   '/api/search': typeof ApiSearchRoute
   '/api/traffic': typeof ApiTrafficRoute
   '/auth/$': typeof AuthSplatRoute
@@ -98,12 +106,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/api': typeof ApiRouteRouteWithChildren
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
   '/api/reverse': typeof ApiReverseRoute
+  '/api/route': typeof ApiChar91routeChar93Route
   '/api/search': typeof ApiSearchRoute
   '/api/traffic': typeof ApiTrafficRoute
   '/auth/$': typeof AuthSplatRoute
@@ -112,36 +121,39 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/api'
     | '/embed'
     | '/mcp'
     | '/api/health'
+    | '/api/parking'
     | '/api/probes'
     | '/api/reverse'
+    | '/api/route'
     | '/api/search'
     | '/api/traffic'
     | '/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/api'
     | '/embed'
     | '/mcp'
     | '/api/health'
+    | '/api/parking'
     | '/api/probes'
     | '/api/reverse'
+    | '/api/route'
     | '/api/search'
     | '/api/traffic'
     | '/auth/$'
   id:
     | '__root__'
     | '/'
-    | '/api'
     | '/embed'
     | '/mcp'
     | '/api/health'
+    | '/api/parking'
     | '/api/probes'
     | '/api/reverse'
+    | '/api/route'
     | '/api/search'
     | '/api/traffic'
     | '/auth/$'
@@ -149,9 +161,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ApiRouteRoute: typeof ApiRouteRouteWithChildren
   EmbedRoute: typeof EmbedRoute
   McpRoute: typeof McpRoute
+  ApiParkingRoute: typeof ApiParkingRoute
+  ApiChar91routeChar93Route: typeof ApiChar91routeChar93Route
   AuthSplatRoute: typeof AuthSplatRoute
 }
 
@@ -162,13 +175,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api': {
-      id: '/api'
-      path: '/api'
-      fullPath: '/api'
-      preLoaderRoute: typeof ApiRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/embed': {
@@ -192,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof ApiRouteRoute
     }
+    '/api/parking': {
+      id: '/api/parking'
+      path: '/api/parking'
+      fullPath: '/api/parking'
+      preLoaderRoute: typeof ApiParkingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/probes': {
       id: '/api/probes'
       path: '/probes'
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/reverse'
       preLoaderRoute: typeof ApiReverseRouteImport
       parentRoute: typeof ApiRouteRoute
+    }
+    '/api/route': {
+      id: '/api/route'
+      path: '/api/route'
+      fullPath: '/api/route'
+      preLoaderRoute: typeof ApiChar91routeChar93RouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/search': {
       id: '/api/search'
@@ -230,31 +250,12 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface ApiRouteRouteChildren {
-  ApiHealthRoute: typeof ApiHealthRoute
-  ApiProbesRoute: typeof ApiProbesRoute
-  ApiReverseRoute: typeof ApiReverseRoute
-  ApiSearchRoute: typeof ApiSearchRoute
-  ApiTrafficRoute: typeof ApiTrafficRoute
-}
-
-const ApiRouteRouteChildren: ApiRouteRouteChildren = {
-  ApiHealthRoute: ApiHealthRoute,
-  ApiProbesRoute: ApiProbesRoute,
-  ApiReverseRoute: ApiReverseRoute,
-  ApiSearchRoute: ApiSearchRoute,
-  ApiTrafficRoute: ApiTrafficRoute,
-}
-
-const ApiRouteRouteWithChildren = ApiRouteRoute._addFileChildren(
-  ApiRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ApiRouteRoute: ApiRouteRouteWithChildren,
   EmbedRoute: EmbedRoute,
   McpRoute: McpRoute,
+  ApiParkingRoute: ApiParkingRoute,
+  ApiChar91routeChar93Route: ApiChar91routeChar93Route,
   AuthSplatRoute: AuthSplatRoute,
 }
 export const routeTree = rootRouteImport

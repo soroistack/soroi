@@ -1,11 +1,11 @@
 import type { FromEmbed, LngLat, NavRoute, TravelMode } from "@soroi/map-nav";
-import type { Place } from "~/features/api/api";
+import type { ParkingLot, Place } from "~/features/api/api";
 import { useCallback, useEffect, useState } from "react";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { planRoutes, reversePlace } from "~/features/api/api";
+import { parkingNear, planRoutes, reversePlace } from "~/features/api/api";
 import { DriveView } from "~/features/drive/components/DriveView";
 import { MapFabs } from "~/features/home/components/MapFabs";
 import { PlaceSheet } from "~/features/home/components/PlaceSheet";
@@ -43,8 +43,12 @@ export function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [screen, setScreen] = useState<Screen>({ kind: "browse" });
-  const [traffic, setTraffic] = useState(true);
   const [mode, setMode] = useState<TravelMode>("car");
+  const [park, setPark] = useState(false);
+  // Null while the lots near the destination load.
+  const [lots, setLots] = useState<ParkingLot[] | null>(null);
+  const [lotId, setLotId] = useState<string | null>(null);
+  const [walk, setWalk] = useState<NavRoute | null>(null);
   const [routes, setRoutes] = useState<NavRoute[]>([]);
   const [selected, setSelected] = useState(0);
   const [routeError, setRouteError] = useState<string | null>(null);
@@ -92,6 +96,12 @@ export function HomeScreen() {
     [send],
   );
 
+  const destination = screen.kind === "routes" ? screen.place : null;
+  const parking = park && mode === "car";
+  const lot = parking
+    ? (lots?.find((l) => l.id === lotId) ?? lots?.[0] ?? null)
+    : null;
+
   // The map shows what the screen is about: a place, the route choices, or the drive.
   useEffect(() => {
     if (screen.kind === "place")
@@ -102,22 +112,43 @@ export function HomeScreen() {
     if (screen.kind === "browse") {
       send({ type: "markers", markers: [] });
       send({ type: "routes", routes: [], selected: 0 });
+      send({ type: "walk", line: null });
     }
     if (screen.kind === "routes")
       send({
         type: "markers",
-        markers: [{ role: "to", position: screen.place.position }],
+        markers: [
+          { role: "to", position: screen.place.position },
+          ...(parking ? (lots ?? []) : []).slice(0, 3).map((l) => ({
+            role: "parking" as const,
+            position: l.position,
+            selected: l.id === lot?.id,
+          })),
+        ],
       });
     if (screen.kind === "drive")
       send({
         type: "markers",
         markers: [{ role: "to", position: screen.route.coordinates.at(-1)! }],
       });
-  }, [screen, send]);
+  }, [screen, send, parking, lots, lot]);
 
-  const destination = screen.kind === "routes" ? screen.place : null;
+  useEffect(() => {
+    setLots(null);
+    setLotId(null);
+    if (!destination || !park) return;
+    let cancelled = false;
+    parkingNear(destination.position)
+      .then((found) => !cancelled && setLots(found))
+      .catch(() => !cancelled && setLots([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [destination, park]);
+
   useEffect(() => {
     if (!destination) return;
+    if (parking && lots === null) return;
     let cancelled = false;
     setLoading(true);
     setRouteError(null);
@@ -125,14 +156,28 @@ export function HomeScreen() {
       try {
         const here = await currentPosition();
         if (!here) throw new Error("Map needs your location to plan a route.");
-        const found = await planRoutes([here, destination.position], mode);
+        const target = lot?.position ?? destination.position;
+        const [found, walked] = await Promise.all([
+          planRoutes([here, target], mode),
+          lot
+            ? planRoutes([lot.position, destination.position], "foot", {
+                alternatives: false,
+              })
+            : Promise.resolve([]),
+        ]);
         if (cancelled) return;
         setRoutes(found);
         setSelected(0);
+        setWalk(walked[0] ?? null);
         if (!found.length) setRouteError("No route to this place.");
         send({ type: "routes", routes: found, selected: 0 });
+        send({ type: "walk", line: walked[0]?.coordinates ?? null });
         if (found[0])
-          send({ type: "fit", line: found[0].coordinates, bottom: 380 });
+          send({
+            type: "fit",
+            line: [...found[0].coordinates, destination.position],
+            bottom: 380,
+          });
       } catch (error) {
         if (!cancelled)
           setRouteError(error instanceof Error ? error.message : "No route.");
@@ -143,7 +188,7 @@ export function HomeScreen() {
     return () => {
       cancelled = true;
     };
-  }, [destination, mode, send]);
+  }, [destination, mode, parking, lots, lot, send]);
 
   return (
     <View style={styles.screen}>
@@ -166,14 +211,7 @@ export function HomeScreen() {
             />
           </View>
           <View style={[styles.fabs, { top: insets.top + 76 }]}>
-            <MapFabs
-              traffic={traffic}
-              onTraffic={() => {
-                send({ type: "traffic", on: !traffic });
-                setTraffic(!traffic);
-              }}
-              onLocate={() => void showMe()}
-            />
+            <MapFabs onLocate={() => void showMe()} />
           </View>
           {screen.kind === "place" ? (
             <PlaceSheet
@@ -197,6 +235,15 @@ export function HomeScreen() {
               }}
               loading={loading}
               error={routeError}
+              parking={{
+                on: park,
+                onToggle: setPark,
+                lots: lots ?? [],
+                loading: parking && lots === null,
+                chosen: lot,
+                onChoose: (next) => setLotId(next.id),
+                walk: lot ? walk : null,
+              }}
               onStart={() =>
                 routes[selected] &&
                 setScreen({ kind: "drive", route: routes[selected] })

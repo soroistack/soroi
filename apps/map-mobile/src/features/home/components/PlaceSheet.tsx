@@ -1,6 +1,7 @@
 import type { Place } from "~/features/api/api";
 import { StyleSheet, Text, View } from "react-native";
 import { Sheet } from "~/features/home/components/Sheet";
+import { SaveToggles } from "~/features/saved/components/SaveToggles";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
 
@@ -29,6 +30,7 @@ export function PlaceSheet({
           </Text>
         ) : null}
       </View>
+      <SaveToggles place={place} />
       <View style={styles.row}>
         <Button label="Directions" icon="navigation" onPress={onDirections} />
         <Button label="Close" variant="secondary" onPress={onClose} />

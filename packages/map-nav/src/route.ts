@@ -48,6 +48,9 @@ export type NavRoute = {
   // Speed limits by coordinate index ranges.
   speedLimits: SpeedLimit[];
   cameras: RouteCamera[];
+  // Planned start and end, in ms since 1970. Set when the query asked for a time.
+  departure?: number;
+  arrival?: number;
 };
 
 export type PreparedRoute = NavRoute & {

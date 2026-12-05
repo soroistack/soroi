@@ -23,6 +23,8 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm doctor`. All must pas
 - `use-drive.ts` owns the drive: GPS at `BestForNavigation`, the tracker from `map-nav`, voice with `expo-speech`, and a new route after 4 s off the route, sent with the current heading.
 - The screen stays on during a drive (`expo-keep-awake`).
 - "Share my speed" is off by default. When on, the app sends up to 120 fixes every 30 s with a random id per drive. Never send a user id, and never send when it is off.
+- Home and work live in `features/saved/saved-places.ts` on the phone (kv-store). The app has no sign-in, so they never go to the server.
+- "Need parking" asks `/api/parking`, routes the car to the chosen lot and sends the walk to the map as a `walk` message.
 - UI labels are English like the other Soroi apps. Turn banners and the voice follow the language setting (Eesti or English).
 
 ## Expo

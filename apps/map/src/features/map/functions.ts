@@ -11,7 +11,6 @@ import {
 import { routeQuerySchema } from "~/features/routing/route-query";
 import { isRoutingUnavailable } from "~/features/routing/server/graph";
 import { planRoutes } from "~/features/routing/server/plan";
-import { flowSegments, roadEvents } from "~/features/traffic/server/state";
 
 export const searchFn = createServerFn()
   .validator((data: { q: string; near?: LngLat }) => data)
@@ -52,8 +51,3 @@ export const routeFn = createServerFn({ method: "POST" })
       return { routes: [], error: "No route between these places." };
     }
   });
-
-export const trafficFn = createServerFn().handler(() => ({
-  flow: flowSegments(),
-  events: roadEvents(),
-}));

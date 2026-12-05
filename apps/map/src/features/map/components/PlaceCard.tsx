@@ -4,6 +4,7 @@ import { joinStops } from "~/features/map/map-url";
 import { placeQuery } from "~/features/map/queries";
 import { useMapSearch } from "~/features/map/use-map-search";
 import { kindLabel } from "~/features/places/kind-label";
+import { SaveButtons } from "~/features/saved/components/SaveButtons";
 
 export function PlaceCard({ placeRef }: { placeRef: string }) {
   const { search, setSearch } = useMapSearch();
@@ -61,6 +62,11 @@ export function PlaceCard({ placeRef }: { placeRef: string }) {
         <Navigation className="size-4" />
         Directions
       </button>
+      <SaveButtons
+        placeRef={place.id}
+        name={place.name}
+        position={place.position}
+      />
       <p className="text-fg-subtle text-xs tabular-nums">
         {place.position[1].toFixed(5)}, {place.position[0].toFixed(5)}
       </p>

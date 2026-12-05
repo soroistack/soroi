@@ -84,12 +84,14 @@ export const tools: McpTool[] = [
     name: "plan_route",
     title: "Plan a route",
     description:
-      "Plans routes between two or more stops by car, bike or on foot. Car routes include live traffic and road closures. Stops are place names, addresses or [lng, lat]. Returns the time, the delay from traffic, the steps and a link that opens the route in Soroi Map.",
+      "Plans routes between two or more stops by car, bike or on foot. Car routes include live traffic and road closures. Stops are place names, addresses or [lng, lat]. Give departAt or arriveBy (ISO time with offset) to plan a later trip. Returns the time, the delay from traffic, when to leave and arrive, the steps and a link that opens the route in Soroi Map.",
     write: false,
     input: z.object({
       stops: z.array(stop).min(2).max(10),
       mode: z.enum(["car", "bike", "foot"]).default("car"),
       language: z.enum(["et", "en"]).default("en"),
+      departAt: z.iso.datetime({ offset: true }).optional(),
+      arriveBy: z.iso.datetime({ offset: true }).optional(),
     }),
     run: async (ctx, input) => {
       const resolved = [];
@@ -106,6 +108,8 @@ export const tools: McpTool[] = [
         points,
         mode: input.mode,
         alternatives: true,
+        departAt: input.departAt,
+        arriveBy: input.arriveBy,
       });
       if (!best) return fail("No route between these stops.");
       const lang = input.language;
@@ -122,6 +126,8 @@ export const tools: McpTool[] = [
           duration: Math.round(best.duration),
           trafficDelay: Math.round(delay),
           distance: Math.round(best.distance),
+          departure: best.departure ? new Date(best.departure).toISOString() : null,
+          arrival: best.arrival ? new Date(best.arrival).toISOString() : null,
           steps: best.maneuvers.map(
             (m) =>
               `${maneuverText(m, lang)} (${formatDistance(m.distance, lang)})`,

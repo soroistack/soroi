@@ -1,6 +1,6 @@
 # Soroi Map
 
-A map of Estonia with search, routes for car, bike and foot, and live traffic. Tiles, fonts, search and routing run on our own server, from OpenStreetMap data. The phone app is `apps/map-mobile`. Issue: KAA-51.
+A map of Estonia with search, routes for car, bike and foot that take live traffic into account. Tiles, fonts, search and routing run on our own server, from OpenStreetMap data. The phone app is `apps/map-mobile`. Issue: KAA-51.
 
 ## Run it
 
@@ -23,8 +23,10 @@ pnpm dev               # http://map.soroi.localhost:3175
 
 - Search finds places, streets and addresses, nearest first. Right-click (long press on a phone) gives the address of a point and starts directions from or to it.
 - Directions take up to 10 stops and show up to 3 routes, with the traffic delay. The URL keeps the stops, so a route can be shared.
-- Traffic shows road closures, speed limits, road works and speed cameras from Tark Tee, and slow roads from Tallinn bus GPS and the phone app. Routes go around closures and jams.
-- "Preview drive" plays the route with turn prompts and voice, like the phone app.
+- Routes use road closures, speed limits and road works from Tark Tee, and slow roads from Tallinn bus GPS and the phone app. They go around closures and jams. The map does not draw the traffic.
+- "Leave at" and "Arrive by" plan a trip for another time. Live jams count only for trips that start within 30 minutes.
+- "Need parking" (car) lists public lots near the destination, nearest first. The car route ends at the chosen lot, and a dashed line shows the walk.
+- Signed-in people save a home and a work place. They belong to the account, not a workspace. The phone app keeps its own on the phone.
 - Agents search places and plan routes over MCP (`search_places`, `plan_route`).
 
 ## Data sources

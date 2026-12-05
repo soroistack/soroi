@@ -1,7 +1,10 @@
 import type { LngLat } from "@soroi/map-nav";
 import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { joinStops, pointRef } from "~/features/map/map-url";
+import { placeQuery } from "~/features/map/queries";
 import { useMapSearch } from "~/features/map/use-map-search";
+import { useSaved } from "~/features/saved/use-saved";
 
 // The right-click menu: route from or to the point, or show what is there.
 export function ContextMenu({
@@ -14,6 +17,8 @@ export function ContextMenu({
   onClose: () => void;
 }) {
   const { search, setSearch } = useMapSearch();
+  const queryClient = useQueryClient();
+  const saved = useSaved();
   const ref = pointRef(position);
   const stops = search.dir ? search.dir.split("~") : ["", ""];
 
@@ -22,6 +27,11 @@ export function ContextMenu({
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [onClose]);
+
+  const saveAs = async (kind: "home" | "work") => {
+    const place = await queryClient.fetchQuery(placeQuery(ref));
+    saved.save({ kind, ref, name: place?.name ?? "Dropped pin", position });
+  };
 
   const item = (label: string, action: () => void) => (
     <button
@@ -39,7 +49,7 @@ export function ContextMenu({
   return (
     <div
       style={{ left: point.x, top: point.y }}
-      className="border-line bg-surface absolute z-30 w-56 rounded-xl border p-1 shadow-xl"
+      className="bg-surface absolute z-30 w-56 rounded-xl p-1 shadow-xl"
     >
       {item("Directions from here", () =>
         setSearch({
@@ -54,6 +64,12 @@ export function ContextMenu({
         }),
       )}
       {item("What's here?", () => setSearch({ place: ref }))}
+      {saved.places ? (
+        <>
+          {item("Set as home", () => void saveAs("home"))}
+          {item("Set as work", () => void saveAs("work"))}
+        </>
+      ) : null}
       <p className="text-fg-subtle px-3 py-1.5 text-xs tabular-nums">
         {position[1].toFixed(5)}, {position[0].toFixed(5)}
       </p>

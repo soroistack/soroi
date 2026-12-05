@@ -1,4 +1,5 @@
 import type { LngLat, NavRoute, TravelMode } from "@soroi/map-nav";
+import type { RoadEvent } from "~/features/traffic/road-event";
 import type { Graph } from "~/features/routing/server/graph";
 import type { Piece, Weights } from "~/features/routing/server/search";
 import type { Snap } from "~/features/routing/server/snap";
@@ -7,7 +8,10 @@ import { toNavRoute } from "~/features/routing/server/route";
 import { search } from "~/features/routing/server/search";
 import { snap } from "~/features/routing/server/snap";
 import { flowSegments, roadEvents } from "~/features/traffic/server/state";
-import { currentTrafficFactors } from "~/features/traffic/server/traffic-model";
+import {
+  currentTrafficFactors,
+  trafficFactors,
+} from "~/features/traffic/server/traffic-model";
 
 export type RouteQuery = {
   points: LngLat[];
@@ -15,7 +19,13 @@ export type RouteQuery = {
   // The driver's heading at the first point, for a new route while driving.
   heading?: number;
   alternatives: boolean;
+  departAt?: string;
+  arriveBy?: string;
 };
+
+// Live jams say something about the next half hour only. Later trips use the road
+// events that still hold then, on otherwise empty roads.
+const LIVE_WINDOW_MS = 30 * 60_000;
 
 const MAX_ROUTES = 3;
 // An alternative may take this much longer than the best route, and share this much of it.
@@ -84,23 +94,37 @@ function alternatives(
   return found.slice(1).map((f) => f.route);
 }
 
-/** Routes for the query with today's traffic, fastest first. */
-export async function planRoutes(query: RouteQuery): Promise<NavRoute[]> {
-  const graph = routingGraph();
-  const events = roadEvents();
-  const slow =
-    query.mode === "car"
-      ? currentTrafficFactors(graph, events, flowSegments)
-      : undefined;
-  const cameras = events.filter((event) => event.kind === "camera");
-  const snaps = query.points.map((point) => snap(graph, point, query.mode));
-  if (snaps.some((s) => !s))
-    throw new Error("One of the points is too far from a road.");
-  const points = snaps as Snap[];
-  const weights: Weights = { mode: query.mode, slow, heading: query.heading };
-  const build = (legs: Piece[][]) =>
-    toNavRoute(graph, legs, query.mode, slow, cameras);
+type Traffic = {
+  slow: Map<number, number> | undefined;
+  cameras: RoadEvent[];
+};
 
+function trafficAt(graph: Graph, mode: TravelMode, start: number): Traffic {
+  const live = Math.abs(start - Date.now()) < LIVE_WINDOW_MS;
+  const events = roadEvents().filter(
+    (event) => live || !event.until || Date.parse(event.until) > start,
+  );
+  const cameras = events.filter((event) => event.kind === "camera");
+  if (mode !== "car") return { slow: undefined, cameras };
+  const slow = live
+    ? currentTrafficFactors(graph, events, flowSegments)
+    : trafficFactors(graph, events, []);
+  return { slow, cameras };
+}
+
+function plan(
+  graph: Graph,
+  query: RouteQuery,
+  points: Snap[],
+  traffic: Traffic,
+): NavRoute[] {
+  const weights: Weights = {
+    mode: query.mode,
+    slow: traffic.slow,
+    heading: query.heading,
+  };
+  const build = (legs: Piece[][]) =>
+    toNavRoute(graph, legs, query.mode, traffic.slow, traffic.cameras);
   const legs = legsFor(graph, points, weights);
   const best = build(legs);
   const routes = [best];
@@ -116,4 +140,38 @@ export async function planRoutes(query: RouteQuery): Promise<NavRoute[]> {
       ),
     );
   return routes.sort((a, b) => a.duration - b.duration);
+}
+
+/**
+ * Routes for the query, fastest first. With `arriveBy` the trip is planned once on the
+ * roads of that hour, then again with live traffic when the start falls within the next
+ * half hour.
+ */
+export async function planRoutes(query: RouteQuery): Promise<NavRoute[]> {
+  const graph = routingGraph();
+  const snaps = query.points.map((point) => snap(graph, point, query.mode));
+  if (snaps.some((s) => !s))
+    throw new Error("One of the points is too far from a road.");
+  const points = snaps as Snap[];
+
+  if (query.arriveBy) {
+    const arrival = Date.parse(query.arriveBy);
+    let routes = plan(graph, query, points, trafficAt(graph, query.mode, arrival));
+    const start = arrival - (routes[0]?.duration ?? 0) * 1000;
+    if (Math.abs(start - Date.now()) < LIVE_WINDOW_MS)
+      routes = plan(graph, query, points, trafficAt(graph, query.mode, start));
+    return routes.map((route) => ({
+      ...route,
+      departure: arrival - route.duration * 1000,
+      arrival,
+    }));
+  }
+
+  const departure = query.departAt ? Date.parse(query.departAt) : Date.now();
+  const routes = plan(graph, query, points, trafficAt(graph, query.mode, departure));
+  return routes.map((route) => ({
+    ...route,
+    departure,
+    arrival: departure + route.duration * 1000,
+  }));
 }

@@ -10,11 +10,10 @@ import type {
   PaddingOptions,
 } from "maplibre-gl";
 import type { MapTheme } from "~/features/map/map-style";
-import type { FlowSegment, RoadEvent } from "~/features/traffic/road-event";
 import { FONT_MEDIUM } from "~/features/map/map-style";
 
-// Our own layers on top of the base map: traffic, road events, routes, markers and the
-// position puck. Plain functions on a MapLibre map, shared by the web page and the phone embed.
+// Our own layers on top of the base map: routes, the walk from a parking lot, markers and
+// the position puck. Plain functions on a MapLibre map, shared by the web page and the phone embed.
 
 type Feature = GeoFeature<Geometry, Record<string, unknown>>;
 
@@ -25,12 +24,7 @@ export const COLORS = {
   routeCase: "#1a56c4",
   alternative: "#9bb8e8",
   alternativeCase: "#6f8fc4",
-  slow: "#f2a33a",
-  jam: "#e5484d",
-  closed: "#b4232a",
-  limited: "#d98a1c",
-  roadworks: "#d98a1c",
-  camera: "#5b5f6b",
+  parking: "#3a6fd8",
   place: "#e5484d",
   start: "#ffffff",
 };
@@ -47,41 +41,9 @@ function setData(map: MapLibreMap, id: string, data: FeatureCollection) {
 export function addOverlays(map: MapLibreMap, theme: MapTheme) {
   if (map.getSource("routes")) return;
   const halo = theme === "dark" ? "#14171d" : "#ffffff";
-  for (const id of ["traffic", "events", "routes", "markers", "puck"]) {
+  for (const id of ["routes", "walk", "markers", "puck"]) {
     map.addSource(id, { type: "geojson", data: EMPTY });
   }
-  const beforeLabels = map.getLayer("road-name") ? "road-name" : undefined;
-
-  map.addLayer(
-    {
-      id: "traffic",
-      type: "line",
-      source: "traffic",
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": [
-          "match",
-          ["get", "level"],
-          "jam",
-          COLORS.jam,
-          "closed",
-          COLORS.closed,
-          "limited",
-          COLORS.limited,
-          COLORS.slow,
-        ],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2, 16, 6],
-        "line-dasharray": [
-          "match",
-          ["get", "level"],
-          "closed",
-          ["literal", [1, 1]],
-          ["literal", [1, 0]],
-        ],
-      },
-    },
-    beforeLabels,
-  );
 
   map.addLayer({
     id: "route-alt-case",
@@ -129,44 +91,22 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
   });
 
   map.addLayer({
-    id: "events",
-    type: "circle",
-    source: "events",
-    minzoom: 8,
+    id: "walk",
+    type: "line",
+    source: "walk",
+    layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 4, 15, 8],
-      "circle-color": [
-        "match",
-        ["get", "kind"],
-        "closure",
-        COLORS.closed,
-        "camera",
-        COLORS.camera,
-        COLORS.roadworks,
-      ],
-      "circle-stroke-color": halo,
-      "circle-stroke-width": 2,
+      "line-color": COLORS.route,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2, 16, 4],
+      "line-dasharray": [0.5, 2],
     },
-  });
-  map.addLayer({
-    id: "events-label",
-    type: "symbol",
-    source: "events",
-    minzoom: 13,
-    filter: ["==", ["get", "kind"], "camera"],
-    layout: {
-      "text-field": ["to-string", ["get", "kmh"]],
-      "text-font": FONT_MEDIUM,
-      "text-size": 9,
-      "text-allow-overlap": true,
-    },
-    paint: { "text-color": "#ffffff" },
   });
 
   map.addLayer({
     id: "markers",
     type: "circle",
     source: "markers",
+    filter: ["!=", ["get", "role"], "parking"],
     paint: {
       "circle-radius": ["match", ["get", "role"], "place", 9, 7],
       "circle-color": [
@@ -187,6 +127,34 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
       ],
       "circle-stroke-width": 3,
     },
+  });
+
+  map.addLayer({
+    id: "parking",
+    type: "circle",
+    source: "markers",
+    filter: ["==", ["get", "role"], "parking"],
+    paint: {
+      "circle-radius": ["case", ["get", "selected"], 11, 8],
+      "circle-color": COLORS.parking,
+      "circle-opacity": ["case", ["get", "selected"], 1, 0.75],
+      "circle-stroke-color": halo,
+      "circle-stroke-width": 2,
+    },
+  });
+  map.addLayer({
+    id: "parking-label",
+    type: "symbol",
+    source: "markers",
+    filter: ["==", ["get", "role"], "parking"],
+    layout: {
+      "text-field": "P",
+      "text-font": FONT_MEDIUM,
+      "text-size": ["case", ["get", "selected"], 13, 10],
+      "text-allow-overlap": true,
+      "text-ignore-placement": true,
+    },
+    paint: { "text-color": "#ffffff" },
   });
 
   map.addLayer({
@@ -234,66 +202,42 @@ export function setRoutes(
   );
 }
 
-export function setTraffic(
-  map: MapLibreMap,
-  flow: FlowSegment[],
-  events: RoadEvent[],
-) {
-  const eventLines: Feature[] = events.flatMap((event) =>
-    event.line &&
-    (event.kind === "closure" ||
-      event.kind === "speed-limited" ||
-      event.kind === "one-way-closed")
-      ? [
-          {
-            type: "Feature",
-            properties: {
-              level: event.kind === "closure" ? "closed" : "limited",
-            },
-            geometry: { type: "LineString", coordinates: event.line },
-          },
-        ]
-      : [],
-  );
+/** The walk from a parking lot to the destination, or nothing. */
+export function setWalk(map: MapLibreMap, line: LngLat[] | null) {
   setData(
     map,
-    "traffic",
-    collection([
-      ...flow.map((segment): Feature => ({
-        type: "Feature",
-        properties: { level: segment.level },
-        geometry: { type: "LineString", coordinates: segment.line },
-      })),
-      ...eventLines,
-    ]),
-  );
-  setData(
-    map,
-    "events",
+    "walk",
     collection(
-      events.map((event) => ({
-        type: "Feature",
-        id: event.id,
-        properties: { id: event.id, kind: event.kind, kmh: event.kmh ?? "" },
-        geometry: { type: "Point", coordinates: event.position },
-      })),
+      line
+        ? [
+            {
+              type: "Feature",
+              properties: {},
+              geometry: { type: "LineString", coordinates: line },
+            },
+          ]
+        : [],
     ),
   );
 }
 
-export type MarkerRole = "from" | "to" | "via" | "place";
+export type MarkerRole = "from" | "to" | "via" | "place" | "parking";
 
-export function setMarkers(
-  map: MapLibreMap,
-  markers: { role: MarkerRole; position: LngLat }[],
-) {
+export type MapMarker = {
+  role: MarkerRole;
+  position: LngLat;
+  // A parking lot the route goes to.
+  selected?: boolean;
+};
+
+export function setMarkers(map: MapLibreMap, markers: MapMarker[]) {
   setData(
     map,
     "markers",
     collection(
       markers.map((marker) => ({
         type: "Feature",
-        properties: { role: marker.role },
+        properties: { role: marker.role, selected: marker.selected ?? false },
         geometry: { type: "Point", coordinates: marker.position },
       })),
     ),

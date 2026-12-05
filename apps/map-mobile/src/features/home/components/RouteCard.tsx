@@ -8,10 +8,13 @@ import { PressScale } from "~/features/ui/components/PressScale";
 export function RouteCard({
   route,
   selected,
+  walk,
   onPress,
 }: {
   route: NavRoute;
   selected: boolean;
+  // The walk from the parking lot, added to the trip time.
+  walk: NavRoute | null;
   onPress: () => void;
 }) {
   const colors = useColors();
@@ -26,8 +29,7 @@ export function RouteCard({
       style={[
         styles.card,
         {
-          borderColor: selected ? colors.accent : colors.line,
-          backgroundColor: selected ? colors.accentSoft : "transparent",
+          backgroundColor: selected ? colors.accentSoft : colors.raised,
         },
       ]}
     >
@@ -38,7 +40,7 @@ export function RouteCard({
             { color: delay >= 300 ? colors.danger : colors.fg },
           ]}
         >
-          {formatDuration(route.duration, lang)}
+          {formatDuration(route.duration + (walk?.duration ?? 0), lang)}
         </Text>
         <Text
           style={[styles.meta, { color: colors.fgMuted }]}
@@ -46,6 +48,7 @@ export function RouteCard({
         >
           {formatDistance(route.distance, lang)}
           {via ? ` · ${via}` : ""}
+          {walk ? ` · ${formatDuration(walk.duration, lang)} walk` : ""}
         </Text>
       </View>
       {delay >= 60 ? (
@@ -62,7 +65,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderWidth: 1.5,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,

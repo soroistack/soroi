@@ -1,6 +1,6 @@
-import type { LngLat, NavRoute } from "@soroi/map-nav";
+import type { LngLat } from "@soroi/map-nav";
 import type { Map as MapLibreMap } from "maplibre-gl";
-import type { MarkerRole } from "~/features/map/map-controller";
+import type { MapMarker } from "~/features/map/map-controller";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppHeader } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
@@ -9,10 +9,9 @@ import { ContextMenu } from "~/features/map/components/ContextMenu";
 import { MapButtons } from "~/features/map/components/MapButtons";
 import { MapCanvas } from "~/features/map/components/MapCanvas";
 import { MapPanel } from "~/features/map/components/MapPanel";
-import { NavigationOverlay } from "~/features/map/components/NavigationOverlay";
 import { locate } from "~/features/map/locate";
 import { fitLine } from "~/features/map/map-controller";
-import { placeQuery, trafficQuery } from "~/features/map/queries";
+import { placeQuery } from "~/features/map/queries";
 import { useColorScheme } from "~/features/map/use-color-scheme";
 import { useDirections } from "~/features/map/use-directions";
 import { useMapOverlays } from "~/features/map/use-map-overlays";
@@ -33,24 +32,16 @@ export function MapScreen() {
     position: LngLat;
     point: { x: number; y: number };
   } | null>(null);
-  const [eventId, setEventId] = useState<string | null>(null);
-  const [driving, setDriving] = useState<NavRoute | null>(null);
   const [me, setMe] = useState<LngLat | null>(null);
-  const [drivePuck, setDrivePuck] = useState<LngLat | null>(null);
-  const [showTraffic, setShowTraffic] = useState(true);
 
-  const traffic = useQuery(trafficQuery());
   const directions = useDirections();
   const place = useQuery({
     ...placeQuery(search.place ?? ""),
     enabled: Boolean(search.place) && !directions.active,
   });
 
-  const events = traffic.data?.events ?? [];
-  const selectedEvent = events.find((event) => event.id === eventId) ?? null;
-
   const markers = useMemo(() => {
-    const out: { role: MarkerRole; position: LngLat }[] = [];
+    const out: MapMarker[] = [];
     if (directions.active) {
       directions.places.forEach((p, index) => {
         if (!p.data) return;
@@ -62,25 +53,39 @@ export function MapScreen() {
               : "via";
         out.push({ role, position: p.data.position });
       });
+      for (const lot of directions.lots.data ?? []) {
+        if (!directions.parking) break;
+        out.push({
+          role: "parking",
+          position: lot.position,
+          selected: lot.id === directions.lot?.id,
+        });
+      }
     } else if (place.data) {
       out.push({ role: "place", position: place.data.position });
     }
     return out;
-  }, [directions.active, directions.places, place.data]);
+  }, [
+    directions.active,
+    directions.places,
+    directions.parking,
+    directions.lots.data,
+    directions.lot,
+    place.data,
+  ]);
 
   useMapOverlays(map, styleVersion, {
     routes: directions.active ? directions.list : [],
     selected: directions.selected,
-    flow: showTraffic ? (traffic.data?.flow ?? []) : [],
-    events: showTraffic ? events : [],
+    walk: directions.active ? (directions.walk?.coordinates ?? null) : null,
     markers,
-    puck: drivePuck ?? me,
+    puck: me,
   });
 
   // A new route list or another choice moves the map to the chosen route.
   const routeLine = directions.route?.coordinates;
   useEffect(() => {
-    if (!map || !routeLine || driving) return;
+    if (!map || !routeLine) return;
     const wide = window.innerWidth >= 640;
     fitLine(
       map,
@@ -89,7 +94,7 @@ export function MapScreen() {
         ? { top: 60, bottom: 60, left: 420, right: 70 }
         : { top: 60, bottom: 400, left: 40, right: 40 },
     );
-  }, [map, routeLine, driving]);
+  }, [map, routeLine]);
 
   const placePosition = place.data?.position;
   useEffect(() => {
@@ -116,8 +121,7 @@ export function MapScreen() {
 
   return (
     <div className="flex h-dvh flex-col">
-      {driving ? null : (
-        <AppHeader
+      <AppHeader
           app="map"
           domain={SOROI_DOMAIN}
           workspaces={
@@ -143,7 +147,6 @@ export function MapScreen() {
           user={session?.user}
           onSignOut={session ? signOut : undefined}
         />
-      )}
       <main className="relative min-h-0 flex-1 overflow-hidden">
         <MapCanvas
           theme={theme}
@@ -153,46 +156,18 @@ export function MapScreen() {
               setStyleVersion((v) => v + 1);
             },
             onContextMenu: (position, point) => setMenu({ position, point }),
-            onEventClick: (id) => {
-              setEventId(id);
-              setMenu(null);
-            },
             onMapClick: () => setMenu(null),
           }}
         />
-        {driving ? (
-          <NavigationOverlay
-            route={driving}
-            map={map}
-            onPuck={setDrivePuck}
-            onClose={() => {
-              setDriving(null);
-              map?.easeTo({ pitch: 0, bearing: 0, duration: 600 });
-            }}
+        <MapPanel near={near} locate={locateMe} />
+        <MapButtons onLocate={() => void locateMe()} />
+        {menu ? (
+          <ContextMenu
+            position={menu.position}
+            point={menu.point}
+            onClose={() => setMenu(null)}
           />
-        ) : (
-          <>
-            <MapPanel
-              near={near}
-              event={selectedEvent}
-              onCloseEvent={() => setEventId(null)}
-              locate={locateMe}
-              onStart={setDriving}
-            />
-            <MapButtons
-              showTraffic={showTraffic}
-              onToggleTraffic={() => setShowTraffic(!showTraffic)}
-              onLocate={() => void locateMe()}
-            />
-            {menu ? (
-              <ContextMenu
-                position={menu.position}
-                point={menu.point}
-                onClose={() => setMenu(null)}
-              />
-            ) : null}
-          </>
-        )}
+        ) : null}
       </main>
     </div>
   );

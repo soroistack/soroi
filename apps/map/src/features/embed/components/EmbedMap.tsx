@@ -2,16 +2,14 @@ import type { EmbedMarker, LngLat, NavRoute, ToEmbed } from "@soroi/map-nav";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapTheme } from "~/features/map/map-style";
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { postToApp } from "~/features/embed/post-to-app";
 import { MapCanvas } from "~/features/map/components/MapCanvas";
 import { fitLine } from "~/features/map/map-controller";
-import { trafficQuery } from "~/features/map/queries";
 import { useColorScheme } from "~/features/map/use-color-scheme";
 import { useMapOverlays } from "~/features/map/use-map-overlays";
 
 // The map without any controls, for the phone app's WebView. The app sends commands with
-// postMessage and gets taps back. The page fetches traffic on its own.
+// postMessage and gets taps back.
 export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
   const system = useColorScheme();
   const [map, setMap] = useState<MapLibreMap | null>(null);
@@ -22,16 +20,14 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
   }>({ routes: [], selected: 0 });
   const [markers, setMarkers] = useState<EmbedMarker[]>([]);
   const [puck, setPuck] = useState<LngLat | null>(null);
-  const [showTraffic, setShowTraffic] = useState(true);
-  const traffic = useQuery(trafficQuery());
+  const [walk, setWalk] = useState<LngLat[] | null>(null);
   const mapRef = useRef(map);
   mapRef.current = map;
 
   useMapOverlays(map, version, {
     routes: routes.routes,
     selected: routes.selected,
-    flow: showTraffic ? (traffic.data?.flow ?? []) : [],
-    events: showTraffic ? (traffic.data?.events ?? []) : [],
+    walk,
     markers,
     puck,
   });
@@ -53,8 +49,8 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
         case "markers":
           setMarkers(message.markers);
           break;
-        case "traffic":
-          setShowTraffic(message.on);
+        case "walk":
+          setWalk(message.line);
           break;
         case "fit":
           if (current)
