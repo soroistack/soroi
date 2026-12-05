@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./apps": "./src/apps.ts",
     "./security-headers": "./src/security-headers.ts",
     "./urls": "./src/urls-entry.ts",
     "./notes-plan": "./src/notes-plan.ts"

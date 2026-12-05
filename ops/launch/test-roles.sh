@@ -9,7 +9,7 @@ work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
 gitdb=soroi_launch_git
-roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_sheets soroi_photos soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test"
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_sheets soroi_photos soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test soroi_stranger_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -112,11 +112,17 @@ check "account made the auth tables" 1 "$(psql -d $db -qAtc "select count(*) fro
 psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
 # A second run with only the new passwords, like on the live database.
 psql -d "$db" -q -v translate_password=t -v design_password=d -v secrets_password=s -v analytics_password=a \
-  -v errors_password=e -v git_password=g -v deploy_password=y -v posts_password=p -v docs_password=o -v sheets_password=s -v photos_password=f -f ops/launch/roles.sql
+  -v errors_password=e -v git_password=g -v deploy_password=y -v posts_password=p -v docs_password=o -v sheets_password=s \
+  -v photos_password=f -v calendar_password=c -f ops/launch/roles.sql
+# Account's release grants the app roles their rights, so it runs again now that they exist.
+(cd "$work/run/account" && env APP_ENV=production NODE_ENV=production BASE_URL=https://account.soroi.dev AUTH_SECRET=$secret \
+  DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$db node .output/release.cjs)
+# A role that Deploy let in but that is no Soroi app gets nothing from Account.
+createuser soroi_stranger_test
+psql -d "$db" -qc "grant connect on database $db to soroi_stranger_test"
 
+# Notes' release grants Calendar's rights on notes.page.
 (cd "$work/run/notes" && POSTGRES_URL=postgres://soroi_notes@localhost:5432/$db node .output/release.cjs)
-# Calendar's grants on notes.page need Notes' tables, so its role comes after Notes' release, like on the live database.
-psql -d "$db" -q -v calendar_password=c -f ops/launch/roles.sql
 (cd "$work/run/calendar" && POSTGRES_URL=postgres://soroi_calendar@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/issues" && DATABASE_URL=postgres://soroi_issues@localhost:5432/$db node .output/release.cjs)
 for app in translate design secrets posts docs sheets photos; do
@@ -228,6 +234,8 @@ denied "calendar reading sheets" soroi_calendar "select * from sheets.cell"
 denied "photos reading pages" soroi_photos "select * from notes.page"
 denied "notes reading photos" soroi_notes "select * from photos.media"
 denied "photos reading password hashes" soroi_photos "select password_hash from auth.users"
+denied "a role outside the suite reading people" soroi_stranger_test "select email from auth.users"
+denied "a role outside the suite reading sessions" soroi_stranger_test "select * from auth.sessions"
 denied "notes opening another database" soroi_notes "create database x"
 if grep -iE "permission denied|error:" "$work"/*.run.log | grep -v "^$" | head -5; then failed=1; fi
 if [ "$failed" != 0 ]; then

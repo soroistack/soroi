@@ -1,3 +1,4 @@
+import { accountDatabaseRole } from "@soroi/suite/apps";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
@@ -14,8 +15,37 @@ async function release() {
     migrationsSchema: "drizzle",
     migrationsTable: "__notes_migrations",
   });
+  await grantCalendar();
   await pool.end();
   console.info("Migrated.");
+}
+
+// Calendar shows pages with a date and changes their date and task state, nothing else.
+// Notes owns the table, so Notes grants it. It runs on every release, so Calendar's role may come later.
+async function grantCalendar() {
+  const role = accountDatabaseRole("calendar");
+  const found = await pool.query("select 1 from pg_roles where rolname = $1", [
+    role,
+  ]);
+  if (found.rowCount === 0) return;
+  const client = await pool.connect();
+  try {
+    const quoted = client.escapeIdentifier(role);
+    await client.query("begin");
+    await client.query(`grant usage on schema notes to ${quoted}`);
+    await client.query(
+      `grant select (id, workspace_id, title, plan) on notes.page to ${quoted}`,
+    );
+    await client.query(
+      `grant update (plan, updated_at, updated_by) on notes.page to ${quoted}`,
+    );
+    await client.query("commit");
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 release().catch((error: unknown) => {
