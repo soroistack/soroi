@@ -1,14 +1,11 @@
 import type { EntryData, GroupData } from "~/features/entries/group-data";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
-import { useMutation } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import { PayersField } from "~/features/entries/components/PayersField";
 import { SplitField } from "~/features/entries/components/SplitField";
 import { useDeleteEntry } from "~/features/entries/components/use-delete-entry";
 import { useExpenseForm } from "~/features/entries/components/use-expense-form";
-import { useRefresh } from "~/features/groups/components/use-refresh";
-import { useTRPC } from "~/platform/trpc-client";
+import { useSaveEntry } from "~/features/entries/components/use-save-entry";
 
 export function ExpenseDialog({
   group,
@@ -19,18 +16,8 @@ export function ExpenseDialog({
   entry?: EntryData;
   onClose: () => void;
 }) {
-  const trpc = useTRPC();
-  const refresh = useRefresh(group.id);
   const form = useExpenseForm(group, entry);
-  const save = useMutation(
-    trpc.entries.save.mutationOptions({
-      onSuccess: async () => {
-        await refresh();
-        onClose();
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
+  const { save, baseRevision } = useSaveEntry(group.id, entry, onClose);
   const remove = useDeleteEntry(group.id, onClose);
 
   return (
@@ -43,6 +30,7 @@ export function ExpenseDialog({
           save.mutate({
             groupId: group.id,
             entryId: entry?.id,
+            baseRevision,
             kind: "expense",
             title: form.title,
             amount: form.total,

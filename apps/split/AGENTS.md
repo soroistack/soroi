@@ -29,12 +29,27 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - Splits round with the largest remainder method (`divide`): the shares always add up to the amount, and leftover minor units go to the earliest people in the group.
 - `share.weight` keeps the typed percent or share, so the form opens as saved.
 - Deleting an entry sets `deletedAt` (Undo clears it). Deleted entries count nowhere. A person in a live entry cannot be removed; removing one purges their deleted entries.
-- The group page polls every 10 seconds. The last save of an entry wins.
+- The group page polls every 10 seconds. An entry edit names its starting revision; see Sync.
 - Every change writes one `activity` row in the same transaction: who, when, a sentence without the actor, and one line per changed field for edits. An edit that changes nothing a person sees writes no row. Changes over MCP keep the agent's client name in `via`.
 - Activity rows keep the text as it was. Renaming a person later does not change old rows. `entryId` has no foreign key, so history stays when an entry is purged; deleting a group deletes its log.
 
-## Phone sign-in
+## Phone and desktop sign-in
 
-- The phone app signs in with PKCE: `/mobile` shows the consent page, `POST /api/mobile/token` swaps the one-time code (2 minutes, in memory) and the verifier for an API token.
-- The token has the prefix `sp_`, the scope `split` and is bound to one workspace. Other suite apps do not accept it.
+- Both apps sign in with PKCE: `/mobile` or `/desktop` shows the consent page, `POST /api/connect/token` swaps the one-time code (2 minutes, in memory) and the verifier for an API token.
+- The token has the prefix `sp_`, the scope `split` and is bound to one workspace. Other suite apps do not accept it. The token is named "Soroi Split phone" or "Soroi Split desktop".
 - `appRedirect` allows only `soroisplit://connect` and Expo Go's `exp://…/--/connect`. Every other redirect becomes `soroisplit://connect`.
+- The desktop app listens on `http://127.0.0.1:<port>/callback` (port 1024–65535) and opens `/desktop?challenge=…&state=…&port=…`. The redirect host is always 127.0.0.1.
+
+## Sync
+
+The web app holds all data. The desktop and phone apps keep a copy and sync it with `sync.pull` and `sync.push` (tRPC, with the `sp_` token as `Authorization: Bearer`).
+
+- `group`, `person` and `entry` have `xid`: the transaction that wrote the row last (insert default, `split.stamp_xid` trigger on update). Delete triggers write `split.removed`. People and entries removed with their group get no row there.
+- `sync.pull({ cursor })` returns the rows with `xid` from the cursor on, in one repeatable-read transaction. The next cursor is the oldest transaction still open, so a row can come twice but never gets lost. No cursor, a broken one or one of another workspace gives `full: true` with every group, person and live entry: the app replaces its copy.
+- The pull also brings `activity`: on a first pull the newest 50 rows per group, later every new row (`activity.xid`, insert-only).
+- `sync.push({ clientId, mutations })` applies queued writes in order, each in its own transaction. `split.pushed` keeps every result by workspace, `clientId` and write id for 30 days, so a resent write returns the same result and changes nothing.
+- New groups, people and entries in a push carry an id the app made. `entry.save` makes the entry when the id is new, else edits it. An id in `split.removed` is refused.
+- Conflicts: an entry edit, delete or restore may name `baseRevision`. When `entry.revision` moved on and the last change came from another device (`entry.clientId`), the write is refused as `conflict` with who changed it. Without `baseRevision` the last save wins. Groups and people have no check: the last save wins.
+- The web dialogs send the revision they opened with. After a conflict, the next Save keeps the user's version.
+- A refused write (`conflict` or `rejected`) does not stop the rest of the push. The app shows the message and drops the write.
+- Deleting a deleted entry or restoring a live one changes nothing and is not an error.

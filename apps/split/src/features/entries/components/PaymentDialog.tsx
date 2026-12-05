@@ -5,14 +5,12 @@ import type {
 } from "~/features/entries/group-data";
 import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
-import { useMutation } from "@tanstack/react-query";
 import { ArrowDown, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useDeleteEntry } from "~/features/entries/components/use-delete-entry";
+import { useSaveEntry } from "~/features/entries/components/use-save-entry";
 import { localToday } from "~/features/entries/days";
-import { useRefresh } from "~/features/groups/components/use-refresh";
 import { amountText, parseAmount } from "~/features/money/amount";
-import { useTRPC } from "~/platform/trpc-client";
 
 // A payment from one person to another. It opens empty, from a settle-up suggestion, or on a saved payment.
 export function PaymentDialog({
@@ -26,8 +24,6 @@ export function PaymentDialog({
   preset?: TransferData;
   onClose: () => void;
 }) {
-  const trpc = useTRPC();
-  const refresh = useRefresh(group.id);
   const cur = group.currency;
   const people = group.people;
   const youId = people.find((item) => item.isYou)?.id;
@@ -52,16 +48,10 @@ export function PaymentDialog({
   const total = parseAmount(amount, cur);
   const nameOf = (id: string) => people.find((item) => item.id === id)?.name;
 
-  const save = useMutation(
-    trpc.entries.save.mutationOptions({
-      onSuccess: async () => {
-        await refresh();
-        onClose();
-        if (!entry) toast.success("Payment recorded.");
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
+  const { save, baseRevision } = useSaveEntry(group.id, entry, () => {
+    onClose();
+    if (!entry) toast.success("Payment recorded.");
+  });
   const remove = useDeleteEntry(group.id, onClose);
   const problem =
     from === to
@@ -99,6 +89,7 @@ export function PaymentDialog({
           save.mutate({
             groupId: group.id,
             entryId: entry?.id,
+            baseRevision,
             kind: "payment",
             title: `${nameOf(from)} paid ${nameOf(to)}`,
             amount: total,

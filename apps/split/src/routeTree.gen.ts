@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
@@ -17,11 +18,16 @@ import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppGGroupIdRouteImport } from './routes/_app.g.$groupId'
-import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
+import { Route as ApiConnectTokenRouteImport } from './routes/api.connect.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesktopRoute = DesktopRouteImport.update({
+  id: '/desktop',
+  path: '/desktop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -59,9 +65,9 @@ const AppGGroupIdRoute = AppGGroupIdRouteImport.update({
   path: '/g/$groupId',
   getParentRoute: () => AppRoute,
 } as any)
-const ApiMobileTokenRoute = ApiMobileTokenRouteImport.update({
-  id: '/api/mobile/token',
-  path: '/api/mobile/token',
+const ApiConnectTokenRoute = ApiConnectTokenRouteImport.update({
+  id: '/api/connect/token',
+  path: '/api/connect/token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
@@ -72,16 +78,18 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/g/$groupId': typeof AppGGroupIdRoute
-  '/api/mobile/token': typeof ApiMobileTokenRoute
+  '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
@@ -89,12 +97,13 @@ export interface FileRoutesByTo {
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
   '/g/$groupId': typeof AppGGroupIdRoute
-  '/api/mobile/token': typeof ApiMobileTokenRoute
+  '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/_app/activity': typeof AppActivityRoute
@@ -102,23 +111,25 @@ export interface FileRoutesById {
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
   '/_app/g/$groupId': typeof AppGGroupIdRoute
-  '/api/mobile/token': typeof ApiMobileTokenRoute
+  '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/desktop'
     | '/mcp'
     | '/mobile'
     | '/activity'
     | '/api/health'
     | '/auth/$'
     | '/g/$groupId'
-    | '/api/mobile/token'
+    | '/api/connect/token'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/desktop'
     | '/mcp'
     | '/mobile'
     | '/activity'
@@ -126,11 +137,12 @@ export interface FileRouteTypes {
     | '/auth/$'
     | '/'
     | '/g/$groupId'
-    | '/api/mobile/token'
+    | '/api/connect/token'
     | '/api/trpc/$'
   id:
     | '__root__'
     | '/_app'
+    | '/desktop'
     | '/mcp'
     | '/mobile'
     | '/_app/activity'
@@ -138,17 +150,18 @@ export interface FileRouteTypes {
     | '/auth/$'
     | '/_app/'
     | '/_app/g/$groupId'
-    | '/api/mobile/token'
+    | '/api/connect/token'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
   MobileRoute: typeof MobileRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
-  ApiMobileTokenRoute: typeof ApiMobileTokenRoute
+  ApiConnectTokenRoute: typeof ApiConnectTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -159,6 +172,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desktop': {
+      id: '/desktop'
+      path: '/desktop'
+      fullPath: '/desktop'
+      preLoaderRoute: typeof DesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -210,11 +230,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGGroupIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/api/mobile/token': {
-      id: '/api/mobile/token'
-      path: '/api/mobile/token'
-      fullPath: '/api/mobile/token'
-      preLoaderRoute: typeof ApiMobileTokenRouteImport
+    '/api/connect/token': {
+      id: '/api/connect/token'
+      path: '/api/connect/token'
+      fullPath: '/api/connect/token'
+      preLoaderRoute: typeof ApiConnectTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
@@ -243,11 +263,12 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
   MobileRoute: MobileRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
-  ApiMobileTokenRoute: ApiMobileTokenRoute,
+  ApiConnectTokenRoute: ApiConnectTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

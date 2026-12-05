@@ -18,7 +18,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 
 - Online only. The server owns every group, entry and balance. The phone keeps nothing but the account in SecureStore. React Query caches answers in memory, polls the open group every 10 seconds and refetches when the app comes back to the front.
 - The server is `EXPO_PUBLIC_SPLIT_URL`, else `https://split.soroi.dev`.
-- Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroisplit://connect` (Expo Go: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/mobile/token`. The token (`sp_…`) is bound to one workspace, lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
+- Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroisplit://connect` (Expo Go: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sp_…`) is bound to one workspace, lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
 - `features/api/types.ts` copies the router outputs of `apps/split`. Change it when the server output changes.
 - `features/money/*`, `features/entries/days.ts` and `features/expense/use-expense-form.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
 - Amounts are integers in the currency's minor unit, as on the server.

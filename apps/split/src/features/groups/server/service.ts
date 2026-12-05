@@ -8,9 +8,16 @@ import { authUser } from "~/features/members/server/auth-tables";
 import { displayName, isMember } from "~/features/members/server/members";
 
 // via is the agent's client name when the change comes over MCP.
-export type Actor = { userId: string; workspaceId: string; via?: string };
+// clientId is the device that pushed the change over sync.
+export type Actor = {
+  userId: string;
+  workspaceId: string;
+  via?: string;
+  clientId?: string;
+};
 
-export type PersonInput = { name: string; userId?: string | null };
+// id is set by apps that make their own ids, so a queued change can name a row made offline.
+export type PersonInput = { id?: string; name: string; userId?: string | null };
 
 export const MAX_PEOPLE = 50;
 
@@ -67,7 +74,7 @@ async function checkUser(
     throw badRequest("That member is already in the group.");
 }
 
-async function memberName(db: DbOrTx, userId: string) {
+export async function memberName(db: DbOrTx, userId: string) {
   const [row] = await db
     .select({ name: authUser.name, email: authUser.email })
     .from(authUser)
@@ -75,6 +82,19 @@ async function memberName(db: DbOrTx, userId: string) {
   return row
     ? displayName({ name: row.name ?? "", email: row.email })
     : "a member";
+}
+
+async function checkFreeId(
+  db: DbOrTx,
+  table: typeof group | typeof person,
+  id?: string,
+) {
+  if (!id) return;
+  const [taken] = await db
+    .select({ id: table.id })
+    .from(table)
+    .where(eq(table.id, id));
+  if (taken) throw badRequest("That id is taken.");
 }
 
 function cleanName(name: string) {
@@ -146,15 +166,18 @@ export async function listGroups(db: DbOrTx, actor: Actor) {
 export async function createGroup(
   db: DbOrTx,
   actor: Actor,
-  input: { name: string; currency: string; people: PersonInput[] },
+  input: { id?: string; name: string; currency: string; people: PersonInput[] },
 ) {
   const name = input.name.trim() || "New group";
   if (input.people.length > MAX_PEOPLE)
     throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
+  await checkFreeId(db, group, input.id);
+  for (const item of input.people) await checkFreeId(db, person, item.id);
   return db.transaction(async (tx) => {
     const [made] = await tx
       .insert(group)
       .values({
+        id: input.id,
         workspaceId: actor.workspaceId,
         name: name.slice(0, 120),
         currency: input.currency,
@@ -173,6 +196,7 @@ export async function createGroup(
       }
       names.push(cleanName(item.name));
       await tx.insert(person).values({
+        id: item.id,
         groupId: made!.id,
         name: names.at(-1)!,
         userId: item.userId ?? null,
@@ -263,11 +287,13 @@ export async function addPerson(
   if ((count?.n ?? 0) >= MAX_PEOPLE)
     throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
   if (input.userId) await checkUser(db, actor, groupId, input.userId);
+  await checkFreeId(db, person, input.id);
   const name = cleanName(input.name);
   const made = await db.transaction(async (tx) => {
     const [row] = await tx
       .insert(person)
       .values({
+        id: input.id,
         groupId,
         name,
         userId: input.userId ?? null,

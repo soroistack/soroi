@@ -1,25 +1,22 @@
-import { z } from "zod/v4";
+import {
+  groupCreateInput,
+  groupRef,
+  groupUpdateInput,
+  personAddInput,
+  personRef,
+  personUpdateInput,
+} from "~/features/groups/server/inputs";
 import {
   addPerson,
   createGroup,
   deleteGroup,
   listGroups,
-  MAX_PEOPLE,
   removePerson,
   updateGroup,
   updatePerson,
 } from "~/features/groups/server/service";
 import { workspaceMembers } from "~/features/members/server/members";
-import { CURRENCIES } from "~/features/money/amount";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
-
-const currency = z.enum(CURRENCIES);
-const personInput = z.object({
-  name: z.string().trim().min(1, "Give the person a name.").max(80),
-  userId: z.uuid().nullish(),
-});
-const groupInput = z.object({ groupId: z.uuid() });
-const personRef = z.object({ personId: z.uuid() });
 
 export const groupsRouter = createTRPCRouter({
   list: memberProcedure.query(({ ctx }) => listGroups(ctx.db, ctx.actor)),
@@ -30,45 +27,29 @@ export const groupsRouter = createTRPCRouter({
   ),
 
   create: memberProcedure
-    .input(
-      z.object({
-        name: z.string().max(120),
-        currency,
-        people: z.array(personInput).max(MAX_PEOPLE),
-      }),
-    )
+    .input(groupCreateInput)
     .mutation(({ ctx, input }) => createGroup(ctx.db, ctx.actor, input)),
 
   update: memberProcedure
-    .input(
-      groupInput.extend({
-        name: z.string().max(120).optional(),
-        currency: currency.optional(),
-      }),
-    )
+    .input(groupUpdateInput)
     .mutation(({ ctx, input }) =>
       updateGroup(ctx.db, ctx.actor, input.groupId, input),
     ),
 
   delete: memberProcedure
-    .input(groupInput)
+    .input(groupRef)
     .mutation(({ ctx, input }) =>
       deleteGroup(ctx.db, ctx.actor, input.groupId),
     ),
 
   addPerson: memberProcedure
-    .input(groupInput.extend(personInput.shape))
+    .input(personAddInput)
     .mutation(({ ctx, input }) =>
       addPerson(ctx.db, ctx.actor, input.groupId, input),
     ),
 
   updatePerson: memberProcedure
-    .input(
-      personRef.extend({
-        name: personInput.shape.name.optional(),
-        userId: z.uuid().nullish(),
-      }),
-    )
+    .input(personUpdateInput)
     .mutation(({ ctx, input }) =>
       updatePerson(ctx.db, ctx.actor, input.personId, input),
     ),

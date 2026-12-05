@@ -3,12 +3,14 @@ import {
   date,
   doublePrecision,
   index,
+  integer,
   primaryKey,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
 import { group, person, splitSchema } from "~/features/groups/server/schema";
+import { changedIn } from "~/platform/xid8";
 
 // An expense, or a payment from one person to another. Amounts are in the group's minor unit.
 export const entry = splitSchema.table(
@@ -32,6 +34,11 @@ export const entry = splitSchema.table(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     // Deleted entries stay for undo and count nowhere.
     deletedAt: timestamp({ withTimezone: true }),
+    // Goes up on every edit, delete and restore. An edit names the revision it started from.
+    revision: integer().notNull().default(1),
+    // The device of the last change over sync. Its own queued edits never conflict with each other.
+    clientId: text(),
+    xid: changedIn(),
   },
   (table) => [index().on(table.groupId, table.day)],
 );

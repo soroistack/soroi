@@ -8,6 +8,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { changedIn } from "~/platform/xid8";
 
 // The suite apps share one database. Split keeps its tables in its own schema.
 export const splitSchema = pgSchema("split");
@@ -24,6 +25,7 @@ export const group = splitSchema.table(
     createdBy: uuid().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    xid: changedIn(),
   },
   (table) => [index().on(table.workspaceId, table.updatedAt)],
 );
@@ -40,6 +42,7 @@ export const person = splitSchema.table(
     userId: uuid(),
     position: integer().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    xid: changedIn(),
   },
   (table) => [
     index().on(table.groupId, table.position),

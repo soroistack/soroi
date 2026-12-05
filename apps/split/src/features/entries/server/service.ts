@@ -3,18 +3,26 @@ import type { Actor } from "~/features/groups/server/service";
 import type { SplitMode, SplitPart } from "~/features/money/split";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { entryTexts } from "~/features/activity/entry-changes";
 import { logActivity } from "~/features/activity/server/service";
 import { entry, share } from "~/features/entries/server/schema";
 import { group, person } from "~/features/groups/server/schema";
-import { requireGroup, touchGroup } from "~/features/groups/server/service";
+import {
+  memberName,
+  requireGroup,
+  touchGroup,
+} from "~/features/groups/server/service";
 import { balancesOf, settlePlan } from "~/features/money/settle";
 import { checkPayers, splitOwed } from "~/features/money/split";
 
+// entryId edits that entry. id makes a new entry with an id the app chose.
+// baseRevision is the revision the edit started from; without it the edit always wins.
 export type EntryInput = {
   groupId: string;
   entryId?: string;
+  id?: string;
+  baseRevision?: number;
   kind: "expense" | "payment";
   title: string;
   amount: number;
@@ -44,6 +52,7 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
       day: entry.day,
       splitMode: entry.splitMode,
       note: entry.note,
+      revision: entry.revision,
       createdAt: entry.createdAt,
     })
     .from(entry)
@@ -124,6 +133,60 @@ async function snapshotOf(db: DbOrTx, entryId: string) {
   return { row, snap };
 }
 
+type EntryState = {
+  kind: "expense" | "payment";
+  revision: number;
+  clientId: string | null;
+  updatedBy: string;
+  deletedAt: Date | null;
+};
+
+// An edit started from an older revision loses when someone else changed the entry since.
+// Edits queued on the same device never conflict with each other.
+async function checkRevision(
+  db: DbOrTx,
+  actor: Actor,
+  current: EntryState,
+  baseRevision: number | undefined,
+) {
+  const what = current.kind === "payment" ? "payment" : "expense";
+  if (
+    baseRevision === undefined ||
+    current.revision === baseRevision ||
+    (actor.clientId !== undefined && current.clientId === actor.clientId)
+  )
+    return;
+  const done = current.deletedAt ? "deleted" : "changed";
+  const message =
+    current.updatedBy === actor.userId
+      ? `You ${done} this ${what} on another device after you opened it.`
+      : `${await memberName(db, current.updatedBy)} ${done} this ${what} after you opened it.`;
+  throw new TRPCError({ code: "CONFLICT", message });
+}
+
+async function lockEntry(db: DbOrTx, entryId: string, groupId?: string) {
+  const [row] = await db
+    .select({
+      groupId: entry.groupId,
+      kind: entry.kind,
+      revision: entry.revision,
+      clientId: entry.clientId,
+      updatedBy: entry.updatedBy,
+      deletedAt: entry.deletedAt,
+    })
+    .from(entry)
+    .where(
+      groupId
+        ? and(eq(entry.id, entryId), eq(entry.groupId, groupId))
+        : eq(entry.id, entryId),
+    )
+    .for("update");
+  return row ?? null;
+}
+
+const entryNotFound = () =>
+  new TRPCError({ code: "NOT_FOUND", message: "Entry not found." });
+
 async function textsFor(db: DbOrTx, groupId: string) {
   const [people, [found]] = await Promise.all([
     db
@@ -198,6 +261,14 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
   }
 
   return db.transaction(async (tx) => {
+    if (input.entryId) {
+      const current = await lockEntry(tx, input.entryId, input.groupId);
+      if (!current) throw entryNotFound();
+      await checkRevision(tx, actor, current, input.baseRevision);
+      if (current.deletedAt) throw entryNotFound();
+    } else if (input.id && (await lockEntry(tx, input.id))) {
+      throw badRequest("That id is taken.");
+    }
     const before = input.entryId
       ? ((await snapshotOf(tx, input.entryId))?.snap ?? null)
       : null;
@@ -211,27 +282,27 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
       note: (input.note ?? "").trim().slice(0, 2000),
       updatedBy: actor.userId,
       updatedAt: new Date(),
+      clientId: actor.clientId ?? null,
     };
     let entryId = input.entryId;
+    let revision = 1;
     if (entryId) {
       const [updated] = await tx
         .update(entry)
-        .set(values)
-        .where(
-          and(
-            eq(entry.id, entryId),
-            eq(entry.groupId, input.groupId),
-            isNull(entry.deletedAt),
-          ),
-        )
-        .returning({ id: entry.id });
-      if (!updated)
-        throw new TRPCError({ code: "NOT_FOUND", message: "Entry not found." });
+        .set({ ...values, revision: sql`${entry.revision} + 1` })
+        .where(eq(entry.id, entryId))
+        .returning({ revision: entry.revision });
+      revision = updated!.revision;
       await tx.delete(share).where(eq(share.entryId, entryId));
     } else {
       const [made] = await tx
         .insert(entry)
-        .values({ ...values, groupId: input.groupId, createdBy: actor.userId })
+        .values({
+          ...values,
+          id: input.id,
+          groupId: input.groupId,
+          createdBy: actor.userId,
+        })
         .returning({ id: entry.id });
       entryId = made!.id;
     }
@@ -263,53 +334,65 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
         });
     }
     await touchGroup(tx, input.groupId);
-    return { id: entryId };
+    return { id: entryId, revision };
   });
 }
 
+// Deleting a deleted entry, or restoring a live one, changes nothing, so two devices can do it at once.
 async function setDeleted(
   db: DbOrTx,
   actor: Actor,
   entryId: string,
   deleted: boolean,
+  baseRevision?: number,
 ) {
-  const [row] = await db
+  const [found] = await db
     .select({ groupId: entry.groupId })
     .from(entry)
-    .where(
-      and(
-        eq(entry.id, entryId),
-        deleted ? isNull(entry.deletedAt) : isNotNull(entry.deletedAt),
-      ),
-    );
-  if (!row)
-    throw new TRPCError({ code: "NOT_FOUND", message: "Entry not found." });
-  await requireGroup(db, actor, row.groupId);
-  await db.transaction(async (tx) => {
+    .where(eq(entry.id, entryId));
+  if (!found) throw entryNotFound();
+  await requireGroup(db, actor, found.groupId);
+  const done = await db.transaction(async (tx) => {
+    const current = (await lockEntry(tx, entryId))!;
+    if ((current.deletedAt !== null) === deleted) return false;
+    await checkRevision(tx, actor, current, baseRevision);
     await tx
       .update(entry)
       .set({
         deletedAt: deleted ? new Date() : null,
         updatedBy: actor.userId,
         updatedAt: new Date(),
+        clientId: actor.clientId ?? null,
+        revision: sql`${entry.revision} + 1`,
       })
       .where(eq(entry.id, entryId));
-    const texts = await textsFor(tx, row.groupId);
+    const texts = await textsFor(tx, found.groupId);
     const snap = (await snapshotOf(tx, entryId))!.snap;
     await logActivity(tx, actor, {
-      groupId: row.groupId,
+      groupId: found.groupId,
       kind: deleted ? "entry_deleted" : "entry_restored",
       entryId,
       text: deleted ? texts.deleted(snap) : texts.restored(snap),
     });
+    return true;
   });
-  await touchGroup(db, row.groupId);
+  if (done) await touchGroup(db, found.groupId);
 }
 
-export function deleteEntry(db: DbOrTx, actor: Actor, entryId: string) {
-  return setDeleted(db, actor, entryId, true);
+export function deleteEntry(
+  db: DbOrTx,
+  actor: Actor,
+  entryId: string,
+  baseRevision?: number,
+) {
+  return setDeleted(db, actor, entryId, true, baseRevision);
 }
 
-export function restoreEntry(db: DbOrTx, actor: Actor, entryId: string) {
-  return setDeleted(db, actor, entryId, false);
+export function restoreEntry(
+  db: DbOrTx,
+  actor: Actor,
+  entryId: string,
+  baseRevision?: number,
+) {
+  return setDeleted(db, actor, entryId, false, baseRevision);
 }

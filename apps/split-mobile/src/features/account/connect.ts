@@ -54,7 +54,7 @@ export async function connectToSoroi(): Promise<Account | null> {
   if (query.get("state") !== state || !code) {
     throw new Error("Sign-in came back broken. Try again.");
   }
-  const res = await fetch(`${SPLIT_URL}/api/mobile/token`, {
+  const res = await fetch(`${SPLIT_URL}/api/connect/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code, verifier }),

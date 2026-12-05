@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { index, jsonb, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { group, splitSchema } from "~/features/groups/server/schema";
+import { changedIn } from "~/platform/xid8";
 
 // Every change in a group, for the activity log. Rows are written with the change, in the same transaction.
 export const activity = splitSchema.table(
@@ -25,6 +26,7 @@ export const activity = splitSchema.table(
     createdAt: timestamp({ withTimezone: true })
       .notNull()
       .default(sql`clock_timestamp()`),
+    xid: changedIn(),
   },
   (table) => [
     index().on(table.workspaceId, table.createdAt),

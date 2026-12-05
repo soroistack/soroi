@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { appRedirect, isChallenge } from "~/features/mobile/challenge";
-import { MobileConnectPage } from "~/features/mobile/components/MobileConnectPage";
+import { appRedirect, isChallenge } from "~/features/connect/challenge";
+import { ConnectPage } from "~/features/connect/components/ConnectPage";
 import { getSession } from "~/features/session/functions";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 
@@ -30,5 +30,19 @@ export const Route = createFileRoute("/mobile")({
       { name: "referrer", content: "no-referrer" },
     ],
   }),
-  component: MobileConnectPage,
+  component: MobileConnect,
 });
+
+function MobileConnect() {
+  const search = Route.useSearch();
+  const { session } = Route.useRouteContext();
+  return (
+    <ConnectPage
+      device="phone"
+      {...search}
+      search={search}
+      workspace={session.workspace!.name}
+      email={session.user.email}
+    />
+  );
+}

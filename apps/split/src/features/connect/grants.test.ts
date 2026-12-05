@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isChallenge } from "~/features/mobile/challenge";
-import { challengeOf, putGrant, takeGrant } from "~/features/mobile/grants";
+import { isChallenge } from "~/features/connect/challenge";
+import { challengeOf, putGrant, takeGrant } from "~/features/connect/grants";
 
 const grant = { token: "sn_abc", workspace: "Acme", email: "mari@soroi.test" };
 const verifier = "v".repeat(64);

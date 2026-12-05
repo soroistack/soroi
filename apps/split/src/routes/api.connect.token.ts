@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { takeGrant } from "~/features/mobile/grants";
+import { takeGrant } from "~/features/connect/grants";
 
 async function exchange(request: Request) {
   const body = (await request.json().catch(() => null)) as {
@@ -19,6 +19,6 @@ async function exchange(request: Request) {
   return Response.json(grant, { headers: { "Cache-Control": "no-store" } });
 }
 
-export const Route = createFileRoute("/api/mobile/token")({
+export const Route = createFileRoute("/api/connect/token")({
   server: { handlers: { POST: ({ request }) => exchange(request) } },
 });
