@@ -24,6 +24,14 @@ const ICONS = {
   page: { ios: "doc.text", android: "description" },
   search: { ios: "magnifyingglass", android: "search" },
   clear: { ios: "xmark.circle.fill", android: "cancel" },
+  calendar: { ios: "calendar", android: "calendar_today" },
+  clock: { ios: "clock", android: "schedule" },
+  bell: { ios: "bell", android: "notifications" },
+  task: { ios: "circle", android: "radio_button_unchecked" },
+  taskDone: { ios: "checkmark.circle.fill", android: "check_circle" },
+  mic: { ios: "mic", android: "mic" },
+  stop: { ios: "stop.fill", android: "stop" },
+  close: { ios: "xmark", android: "close" },
 } as const satisfies Record<string, SymbolViewProps["name"]>;
 
 export type IconName = keyof typeof ICONS;

@@ -5,11 +5,25 @@ import { fonts, useColors } from "~/features/theme/theme";
 import { Icon } from "~/features/ui/components/Icon";
 import { PressScale } from "~/features/ui/components/PressScale";
 
-/** Delete, and Done to go back to the list. Leaving the page saves it. */
-export function PageActions({ onDelete }: { onDelete: () => void }) {
+type Props = { pageId: string; onDelete: () => void };
+
+/** Date, delete, and Done to go back to the list. Leaving the page saves it. */
+export function PageActions({ pageId, onDelete }: Props) {
   const colors = useColors();
   return (
     <View style={styles.row}>
+      <PressScale
+        hitSlop={10}
+        onPress={() => {
+          void selectionAsync();
+          Keyboard.dismiss();
+          router.push({ pathname: "/plan/[id]", params: { id: pageId } });
+        }}
+        accessibilityRole="button"
+        accessibilityLabel="Date and reminder"
+      >
+        <Icon name="calendar" color={colors.fgMuted} />
+      </PressScale>
       <PressScale
         hitSlop={10}
         onPress={onDelete}

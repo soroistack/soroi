@@ -53,7 +53,22 @@
         {
           "photosPermission": "Notes adds the photos you pick to your pages.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Notes turns what you say into text on your pages."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Notes turns what you say into text on your pages.",
+          "speechRecognitionPermission": "Notes turns what you say into text on your pages."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#1e7546"
         }
       ]
     ],

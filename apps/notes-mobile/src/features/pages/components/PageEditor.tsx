@@ -20,8 +20,11 @@ import {
   useKeyboardState,
 } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { appendText } from "~/features/dictation/append";
+import { DictationPanel } from "~/features/dictation/components/DictationPanel";
+import { useDictation } from "~/features/dictation/use-dictation";
 import { sameDoc } from "~/features/doc/doc";
-import { htmlToDoc, LINK_INDICATOR } from "~/features/doc/html";
+import { editableHtml, htmlToDoc, LINK_INDICATOR } from "~/features/doc/html";
 import { FormatBar } from "~/features/pages/components/FormatBar";
 import { LinkSuggestions } from "~/features/pages/components/LinkSuggestions";
 import { OpenLinkChip } from "~/features/pages/components/OpenLinkChip";
@@ -31,6 +34,7 @@ import { createPage } from "~/features/store/db";
 import { keepImage } from "~/features/store/images";
 import { usePageTitles } from "~/features/store/use-pages";
 import { fonts, radius, useColors } from "~/features/theme/theme";
+import { RoundButton } from "~/features/ui/components/RoundButton";
 
 type Props = {
   page: LocalPage;
@@ -55,6 +59,25 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
   const [focused, setFocused] = useState(false);
   const lastDoc = useRef(page.doc);
   const save = usePageSave(page.id, isNew);
+  const dictation = useDictation(addSpoken);
+
+  function addSpoken(text: string) {
+    const doc = appendText(lastDoc.current, text);
+    const next = editableHtml(doc, refs);
+    if (next === null) {
+      Alert.alert("The text could not be added", text);
+      return;
+    }
+    editor.current?.setValue(next);
+    lastDoc.current = doc;
+    onDoc(doc);
+    save({ doc });
+  }
+
+  function dictate() {
+    editor.current?.blur();
+    dictation.start();
+  }
 
   async function addImage() {
     const picked = await launchImageLibraryAsync({
@@ -87,6 +110,7 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
     .map(([id, t]) => ({ id, title: t }))
     .filter((p) => p.id !== page.id);
   const showBar = focused && keyboard.isVisible;
+  const showMic = dictation.available && !showBar && !dictation.listening;
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -136,7 +160,7 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
         style={{
           ...styles.editor,
           color: colors.fg,
-          paddingBottom: showBar ? 16 : insets.bottom + 24,
+          paddingBottom: showBar ? 16 : insets.bottom + (showMic ? 96 : 24),
         }}
         htmlStyle={{
           h1: { fontSize: 26, bold: true },
@@ -180,7 +204,23 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
           editor={editor}
           state={format}
           onImage={() => void addImage()}
+          onDictate={dictation.available ? dictate : undefined}
           onDone={() => editor.current?.blur()}
+        />
+      ) : null}
+      {dictation.listening ? (
+        <DictationPanel
+          heard={dictation.heard}
+          onStop={dictation.stop}
+          bottom={insets.bottom + 12}
+        />
+      ) : null}
+      {showMic ? (
+        <RoundButton
+          icon="mic"
+          label="Dictate"
+          onPress={dictate}
+          bottom={insets.bottom + 20}
         />
       ) : null}
     </KeyboardAvoidingView>

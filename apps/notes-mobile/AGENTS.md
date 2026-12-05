@@ -4,7 +4,7 @@ Soroi Notes for iOS and Android. Expo SDK 58 with native views (Expo Router nati
 
 ## Before you finish
 
-Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`. All must pass. The rich editor has native code that Expo Go lacks. `pnpm go` runs the app in Expo Go, where pages open in a plain text editor (`PlainEditor`) and formatted pages open read-only. `pnpm start` runs the development build with the rich editor. Never import `PageEditor` statically: `PageScreen` loads it only outside Expo Go.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`. All must pass. The rich editor has native code that Expo Go lacks. `pnpm go` runs the app in Expo Go, where pages open in a text and photo editor (`PlainEditor`), formatted pages open read-only, and dictation is missing. `pnpm start` runs the development build with the rich editor. Never import `PageEditor` statically: `PageScreen` loads it only outside Expo Go.
 
 ## Structure
 
@@ -18,6 +18,8 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - Local first. Pages live in SQLite (`features/store/db.ts`). Soroi sync is optional. The first launch asks once (`features/welcome`): Connect to Soroi, or use on this phone only. Settings can connect or disconnect later.
 - The sync engine (`features/sync/sync.ts`) is a port of soroi-desktop `apps/soroi-notes/src/sync.rs`. Change both together. The server picks page ids; links and `local:` image sources are mapped both ways; on a conflict the server wins and the phone keeps a "(conflict copy)".
 - Connect uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroinotes://connect`, and swaps it with the verifier at `POST /api/mobile/token`. The token (`sn_…`) is kept only in SecureStore and never goes in a URL.
+- A page has a `plan` (date, times, reminder minutes, task state), the same JSON as `@soroi/suite/notes-plan` and soroi-desktop `plan.rs`. `features/plan/plan.ts` copies the clean-up rules; keep them in step. Sync sends it with `pages.setPlan` before `pages.update`, so Soroi Calendar shows dated pages. Reminders are local notifications, planned again after every page change (`features/plan/reminders.ts`). A whole-day page reminds from 09:00.
+- Dictation uses `expo-speech-recognition` and adds the text as a new paragraph at the end. It loads only with the rich editor, because Expo Go lacks the module.
 - The editor works on its own HTML dialect (`features/doc/html.ts`). A page opens for editing only when the doc survives `docToHtml` and `htmlToDoc` unchanged. Otherwise it opens read-only, so the phone never drops formatting the web made. Keep `html.test.ts` in step with the dialect.
 
 ## Expo

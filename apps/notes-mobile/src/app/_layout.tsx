@@ -15,12 +15,15 @@ import { setBackgroundColorAsync } from "expo-system-ui";
 import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { startReminders } from "~/features/plan/reminders";
+import { useReminderTaps } from "~/features/plan/use-reminder-taps";
 import { startSync } from "~/features/sync/sync-state";
 import { fonts, useColors, useIsDark } from "~/features/theme/theme";
 import { useWelcomed } from "~/features/welcome/welcome";
 
 void preventAutoHideAsync();
 void startSync();
+startReminders();
 
 export default function RootLayout() {
   const colors = useColors();
@@ -49,6 +52,8 @@ export default function RootLayout() {
     Unbounded_500Medium,
     JetBrainsMono_400Regular,
   });
+
+  useReminderTaps(loaded && welcomed);
 
   useEffect(() => {
     if (loaded) void hideAsync();
@@ -92,6 +97,18 @@ export default function RootLayout() {
             <Stack.Protected guard={welcomed}>
               <Stack.Screen name="index" options={{ title: "Notes" }} />
               <Stack.Screen name="page/[id]" options={{ title: "" }} />
+              <Stack.Screen
+                name="plan/[id]"
+                options={{
+                  title: "Date",
+                  presentation: "formSheet",
+                  sheetAllowedDetents: "fitToContents",
+                  sheetGrabberVisible: true,
+                  sheetCornerRadius: 24,
+                  headerShown: false,
+                  contentStyle: { backgroundColor: colors.surface },
+                }}
+              />
               <Stack.Screen
                 name="settings"
                 options={{
