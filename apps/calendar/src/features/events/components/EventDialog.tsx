@@ -138,7 +138,7 @@ export function EventDialog({
               onChange={(event) => set({ allDay: event.target.checked })}
               className="accent-accent size-4"
             />
-            All day
+            Any time
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">

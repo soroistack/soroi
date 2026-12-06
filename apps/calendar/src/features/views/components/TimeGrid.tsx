@@ -90,7 +90,7 @@ export function TimeGrid({
         style={columns}
       >
         <span className="text-fg-subtle text-2xs self-center pr-2 text-right">
-          All day
+          Any time
         </span>
         {days.map((day) => (
           <div
