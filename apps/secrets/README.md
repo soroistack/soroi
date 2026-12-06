@@ -1,47 +1,38 @@
-# Kura
+# Soroi Secrets
 
-Shared secrets for a team, grouped by project. Each person has their own access, and one click takes all of it away. After a revoke, Kura lists the secrets that person could see, so you know what to rotate. Linear: TSC-323.
+A password manager for people and teams, end-to-end encrypted. Each person has a personal vault, and a workspace has team vaults with access per person. After a revoke, Secrets lists the items that person could open, so you know what to rotate. Linear: TSC-323.
 
-"Kura" (蔵, a storehouse for valuables) is a working name. Kura is not a personal password manager (that is TSC-309). People keep their own manager and copy secrets into it.
+The format and the sync contract are in `packages/secrets-crypto/SPEC.md`. The desktop app lives in `soroi-desktop`, the phone app in `apps/secrets-mobile`.
 
 ## Run it
 
-Needs Node 24.7+ (`fnm use`), because `@soroi/auth` uses the built-in argon2id.
+Needs Node 24.7+ (`fnm use`), the suite Postgres on port 5432 and Soroi Account for login.
 
 ```sh
 pnpm install
-pnpm db:local          # Postgres 18 on port 5441, data in .pgdata
-pnpm db:migrate        # auth tables first, then Kura's
+pnpm db:migrate        # auth tables, then the "secrets" schema
 pnpm db:migrate:test
-pnpm seed              # wipes the Acme workspace, then adds 5 people and 3 projects
-pnpm dev               # http://localhost:3085
+pnpm seed              # wipes Secrets data in Acme, then adds 3 team vaults, personal vaults and keys
+pnpm dev               # http://secrets.soroi.localhost:3086
 ```
 
-Every seeded user has the password `kura-demo-2026`:
+People come from the account seed (`pnpm seed` in `apps/account`). Their login password is `soroi-demo-2026`. Every vault unlocks with the master password `correct horse battery staple` and the person's secret key, which `pnpm seed` prints. The secret keys stay the same after a reseed.
 
-| E-mail             | Role   | Access                                                                      |
-| ------------------ | ------ | --------------------------------------------------------------------------- |
-| `mari@kura.test`   | owner  | edits every project                                                         |
-| `dev@kura.test`    | admin  | edits Shop backend and Marketing site, no access to Mobile app              |
-| `jaan@kura.test`   | member | edits Shop backend                                                          |
-| `liis@kura.test`   | member | reads Marketing site                                                        |
-| `peeter@kura.test` | left   | read Shop backend until 2 days ago. His unchanged secrets wait on `/rotate` |
-
-`/auth/dev` signs in as `DEV_LOGIN` without a password.
+| E-mail              | Role   | Access                                                                    |
+| ------------------- | ------ | ------------------------------------------------------------------------- |
+| `mari@soroi.test`   | owner  | edits every vault                                                         |
+| `dev@soroi.test`    | admin  | edits Shop backend and Marketing site, no access to Mobile app            |
+| `jaan@soroi.test`   | member | edits Shop backend                                                        |
+| `liis@soroi.test`   | member | reads Marketing site                                                      |
+| `peeter@soroi.test` | left   | read Shop backend until 2 days ago. His unchanged items wait on `/rotate` |
 
 ## How it works
 
-- **Projects and grants.** A workspace (from `@soroi/auth`) holds projects. Each project grants access per person: read or edit. Joining the workspace gives no secrets. Owners and admins manage grants, but they read a project's secrets only with their own grant.
-- **Secrets.** Four kinds: login, API key, env file, note. Name, URL and username show in lists. The other fields are sealed and need a reveal. Every reveal, copy and export goes to the activity log.
-- **Encryption.** AES-256-GCM. Each project has its own data key, sealed with `VAULT_KEY`. Each sealed value is bound to its row, so a ciphertext copied to another row does not open. The server can read secrets: this is not end-to-end encryption yet.
-- **Revoke.** Per project (Access tab), or all at once on a person's page. "Revoke all access" ends every grant, removes the person from the workspace (auth also deletes their API tokens there) and ends the share links they made.
-- **Rotation.** A secret is on the rotation list when it existed before a revoke and its hidden value has not changed since. Saving a new value clears it. "No rotation needed" dismisses it for that revoke. Secrets the person opened come first.
-- **Copy into your own manager.** Copy buttons, ⌘K (Enter copies, Shift+Enter opens), and a CSV export in the 1Password or Bitwarden import format.
-- **Share links.** For someone outside the project. The server seals a copy with a new key and puts the key in the link's `#fragment`, which browsers do not send. The recipient's browser opens it with WebCrypto. Links expire after 1 hour to 7 days, or after 1 to 5 views.
-
-## Not done yet
-
-- Login through the suite's central login service (TSC-321). Kura signs people in itself for now.
-- End-to-end encryption, so the server cannot read secrets.
-- A CLI and API tokens (`kura run -- pnpm dev` to inject an env file).
-- Real e-mail. Invites and verification links print to the dev server console.
+- **Keys.** The first visit makes the account keys in the browser, sealed with the master password and a secret key. The recovery kit holds the secret key and a recovery code. The server stores only ciphertext and public keys.
+- **Vaults.** Each vault has its own key, sealed to every member. Items are versioned: every change, trash and restore is a new version.
+- **Revoke.** Per vault (Access tab), or all at once on a person's page. It ends the person's key grants and share links. A member who can edit then makes a new vault key.
+- **Rotation.** An item is on the rotation list when it existed before a revoke and its value has not changed since. "No rotation needed" keeps it for that revoke. Items the person opened come first.
+- **Share links.** For someone without access. The browser seals a copy with a new key and puts the key in the link's `#fragment`, which browsers do not send. Links expire after 1 hour to 7 days, or after 1 to 5 views.
+- **Devices.** The desktop and phone apps connect on `/desktop` and `/mobile` and show on `/devices`. Removing a device ends its token.
+- **Agents.** MCP tools through Soroi Account. Agents never see values. Searches and changes go to an unlocked device of the person, which asks before a change.
+- **Backup.** A backup file from the Personal page opens without the server.

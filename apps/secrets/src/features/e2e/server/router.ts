@@ -3,10 +3,6 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { logActivity } from "~/features/activity/server/log";
 import { b64, sealedBox, symBox } from "~/features/e2e/e2e-input";
-import {
-  completeMigration,
-  migrationSource,
-} from "~/features/e2e/server/migrate";
 import { devicesRouter } from "~/features/e2e/server/devices-router";
 import { e2eProcedure } from "~/features/e2e/server/e2e-procedure";
 import { pullVaults } from "~/features/e2e/server/pull";
@@ -40,7 +36,7 @@ const keyGrant = z.object({ userId: z.uuid(), sealed: sealedBox });
 
 const vaultName = z.string().trim().min(1, "Give the vault a name.").max(60);
 
-async function openableVault(
+async function editableVault(
   ctx: {
     db: Parameters<typeof vaultAccess>[0];
     user: { id: string };
@@ -60,14 +56,6 @@ async function openableVault(
       message: "Vault not found, or you have no access to it.",
     });
   }
-  return access;
-}
-
-async function editableVault(
-  ctx: Parameters<typeof openableVault>[0],
-  vaultId: string,
-) {
-  const access = await openableVault(ctx, vaultId);
   if (!access.canEdit) {
     throw new TRPCError({
       code: "FORBIDDEN",
@@ -304,43 +292,6 @@ export const e2eRouter = createTRPCRouter({
         return { id: input.id };
       }),
 
-    // Moving a server-sealed project: first the values once, then the sealed items back.
-    // Any member may move it: they can read every value anyway. The first one to unlock does.
-    migrationSource: e2eProcedure
-      .input(z.object({ vaultId: z.uuid() }))
-      .mutation(async ({ ctx, input }) => {
-        const access = await openableVault(ctx, input.vaultId);
-        return migrationSource(ctx.db, {
-          vault: access.project,
-          actorId: ctx.user.id,
-          ip: ctx.ip,
-        });
-      }),
-
-    migrate: e2eProcedure
-      .input(
-        z.object({
-          vaultId: z.uuid(),
-          inboxPublic: b64,
-          inboxPrivate: symBox,
-          grants: z.array(keyGrant).min(1).max(500),
-          items: z.array(z.object({ id: z.uuid(), blob: symBox })).max(20_000),
-        }),
-      )
-      .mutation(async ({ ctx, input }) => {
-        const access = await openableVault(ctx, input.vaultId);
-        await completeMigration(ctx.db, {
-          vault: access.project,
-          actorId: ctx.user.id,
-          ip: ctx.ip,
-          inboxPublic: input.inboxPublic,
-          inboxPrivate: input.inboxPrivate,
-          grants: input.grants,
-          items: input.items,
-        });
-        return { keyVersion: 1 };
-      }),
-
     // A member who holds the key seals it for members who have access but no key yet.
     grantKeys: e2eProcedure
       .input(
@@ -424,10 +375,7 @@ export const e2eRouter = createTRPCRouter({
       .mutation(async ({ ctx, input }) => {
         const access = await editableVault(ctx, input.vaultId);
         const vault = access.project;
-        if (
-          vault.keyVersion === null ||
-          input.keyVersion !== vault.keyVersion + 1
-        ) {
+        if (input.keyVersion !== vault.keyVersion + 1) {
           throw new TRPCError({
             code: "CONFLICT",
             message: "The vault key changed. Sync and try again.",
@@ -560,7 +508,7 @@ export const e2eRouter = createTRPCRouter({
           await logActivity(ctx.db, {
             workspaceId: vault.project.workspaceId,
             projectId: vault.project.id,
-            secretId: input.itemId,
+            itemId: input.itemId,
             actorId: ctx.user.id,
             action: input.how === "copy" ? "item.copy" : "item.reveal",
             label: vault.project.name,

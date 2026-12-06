@@ -1,6 +1,5 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
-import { MoveServerSealed } from "~/features/items/components/MoveServerSealed";
 import { RelayAgent } from "~/features/relay/components/RelayAgent";
 import { openWorkspace, signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
@@ -52,7 +51,6 @@ export function AppShell() {
         <Outlet />
       </div>
       <RelayAgent />
-      <MoveServerSealed />
     </div>
   );
 }

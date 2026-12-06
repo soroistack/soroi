@@ -8,12 +8,13 @@ import {
   History,
   Pencil,
   RotateCcw,
+  Share2,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
 import { toast } from "sonner";
 import { primaryValue } from "~/features/items/item-kinds";
-import { KindIcon } from "~/features/secrets/components/KindIcon";
+import { KindIcon } from "~/features/items/components/KindIcon";
 import { trpcClient } from "~/platform/trpc-client";
 import { copySecret } from "~/ui/copy-secret";
 
@@ -32,6 +33,7 @@ export function ItemRow({
   onTrash,
   onRestore,
   onHistory,
+  onShare,
 }: {
   item: DecryptedItem;
   canEdit: boolean;
@@ -39,6 +41,7 @@ export function ItemRow({
   onTrash: (data: ItemData) => void;
   onRestore: (data: ItemData) => void;
   onHistory: () => void;
+  onShare: (data: ItemData) => void;
 }) {
   const [shown, setShown] = useState(false);
   const { data, row } = item;
@@ -60,7 +63,7 @@ export function ItemRow({
   const trashed = row.deletedAt !== null;
 
   return (
-    <li id={`secret-${row.id}`} className="flex flex-col gap-2 py-2.5">
+    <li id={`item-${row.id}`} className="flex flex-col gap-2 py-2.5">
       <div className="flex items-center gap-3">
         <KindIcon kind={data.kind} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -102,6 +105,16 @@ export function ItemRow({
         >
           <History className="size-4" />
         </button>
+        {!trashed ? (
+          <button
+            type="button"
+            className={ICON_BUTTON}
+            aria-label="Share a link"
+            onClick={() => onShare(data)}
+          >
+            <Share2 className="size-4" />
+          </button>
+        ) : null}
         {canEdit && !trashed ? (
           <>
             <button

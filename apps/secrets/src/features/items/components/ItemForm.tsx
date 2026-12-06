@@ -7,7 +7,7 @@ import {
   ITEM_KINDS,
   primaryValue,
 } from "~/features/items/item-kinds";
-import { generatePassword } from "~/features/secrets/components/generate-password";
+import { generatePassword } from "~/features/items/generate-password";
 
 export function ItemForm({
   initial,

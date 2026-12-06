@@ -23,10 +23,8 @@ export const project = secretsSchema.table(
     workspaceId: uuid(),
     ownerId: uuid(),
     name: text().notNull(),
-    // The server-sealed data key of a project from before end-to-end encryption.
-    wrappedKey: text(),
-    // Current end-to-end key version. Null until the project moves to end-to-end encryption.
-    keyVersion: integer(),
+    // Current vault key version. Each revoke leads to a new one.
+    keyVersion: integer().notNull().default(1),
     // Set by a revoke. Item writes wait until a member makes a new key version.
     rotateDue: boolean().notNull().default(false),
     createdBy: uuid().notNull(),

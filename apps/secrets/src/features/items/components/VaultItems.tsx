@@ -16,6 +16,8 @@ import {
 } from "~/features/items/items-client";
 import { lock } from "~/features/keys/keys-store";
 import { openVault } from "~/features/keys/vault-keys";
+import { ShareDialog } from "~/features/shares/components/ShareDialog";
+import { SharesList } from "~/features/shares/components/SharesList";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function VaultItems({
@@ -46,6 +48,19 @@ export function VaultItems({
     data: ItemData | null;
   } | null>(null);
   const [history, setHistory] = useState<string | null>(null);
+  const [sharing, setSharing] = useState<{
+    id: string;
+    data: ItemData;
+  } | null>(null);
+  const names = useMemo(
+    () =>
+      new Map(
+        items.flatMap((item) =>
+          item.data ? [[item.row.id, item.data.name] as const] : [],
+        ),
+      ),
+    [items],
+  );
 
   const pendingCount = vault?.pendingMembers.length ?? 0;
   // Members who got access while nobody with the key was online get it from the next member who opens the vault.
@@ -204,10 +219,22 @@ export function VaultItems({
                   .catch((error: Error) => toast.error(error.message))
               }
               onHistory={() => setHistory(item.row.id)}
+              onShare={(itemData) =>
+                setSharing({ id: item.row.id, data: itemData })
+              }
             />
           ))}
         </ul>
       )}
+      <SharesList vaultId={vault.id} names={names} />
+      {sharing ? (
+        <ShareDialog
+          vaultId={vault.id}
+          itemId={sharing.id}
+          data={sharing.data}
+          onClose={() => setSharing(null)}
+        />
+      ) : null}
       {editing ? (
         <ItemForm
           initial={editing.data}

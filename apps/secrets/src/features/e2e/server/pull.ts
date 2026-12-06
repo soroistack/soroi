@@ -19,21 +19,19 @@ export async function pullVaults(
   cursors: Record<string, number>,
 ) {
   const vaults = await accessibleVaults(db, userId, workspaceId);
-  const e2eIds = vaults
-    .filter((vault) => vault.project.keyVersion !== null)
-    .map((vault) => vault.project.id);
+  const vaultIds = vaults.map((vault) => vault.project.id);
 
   const [keys, grants, items, pending, members] =
-    e2eIds.length === 0
+    vaultIds.length === 0
       ? [[], [], [], [], []]
       : await Promise.all([
-          db.select().from(vaultKey).where(inArray(vaultKey.projectId, e2eIds)),
+          db.select().from(vaultKey).where(inArray(vaultKey.projectId, vaultIds)),
           db
             .select()
             .from(vaultKeyGrant)
             .where(
               and(
-                inArray(vaultKeyGrant.projectId, e2eIds),
+                inArray(vaultKeyGrant.projectId, vaultIds),
                 eq(vaultKeyGrant.userId, userId),
               ),
             ),
@@ -42,13 +40,13 @@ export async function pullVaults(
             .from(item)
             .where(
               or(
-                ...e2eIds.map((id) =>
+                ...vaultIds.map((id) =>
                   and(eq(item.projectId, id), gt(item.seq, cursors[id] ?? 0)),
                 ),
               ),
             )
             .orderBy(asc(item.seq)),
-          membersWithoutKey(db, e2eIds),
+          membersWithoutKey(db, vaultIds),
           db
             .select({
               projectId: projectAccess.projectId,
@@ -57,7 +55,7 @@ export async function pullVaults(
             .from(projectAccess)
             .where(
               and(
-                inArray(projectAccess.projectId, e2eIds),
+                inArray(projectAccess.projectId, vaultIds),
                 isNull(projectAccess.revokedAt),
               ),
             ),
@@ -75,7 +73,6 @@ export async function pullVaults(
         kind: vault.kind,
         name: vault.name,
         canEdit,
-        // Null: the project is still sealed by the server and waits for its move to end-to-end.
         keyVersion: vault.keyVersion,
         rotateDue: vault.rotateDue,
         keys: keys

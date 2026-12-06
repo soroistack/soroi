@@ -199,7 +199,6 @@ Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson b
 Sync rules:
 
 - A vault missing from `cursors` comes with all its items. Store each vault's `cursor` and send it back.
-- `keyVersion: null` means a project still sealed by the server (see Migration). It has no items here.
 - A vault that disappears from the pull lost your access: drop its local copy. Drop trash items 30 days after `deletedAt`.
 - `pendingMembers` lists people with access and keys of their own who have no copy of the current vault key. A client that holds the key seals it for them with `grantKeys`.
 - `rotateDue: true`: push is rejected until a member with edit rights calls `rotate`. `rotate` must re-seal every item of the vault, trash included, on top of its current version.
@@ -279,7 +278,7 @@ Served on Secrets' own `/mcp` behind the one Soroi MCP (`account.soroi.dev/mcp`,
 | Tool | What it does |
 |---|---|
 | `list_vaults` | Vault names, kind, `canEdit`, `endToEnd`. Answered by the server: team vault names are plain. |
-| `find_items` | `{ query, vault? }`. Names, kinds, sites, username, field ids and `secret://` references. Relayed for end-to-end vaults; server-sealed projects are searched on the server. |
+| `find_items` | `{ query, vault? }`. Names, kinds, sites, username, field ids and `secret://` references. Relayed to an unlocked device, because names are encrypted. |
 | `save_item` | `{ vault, item?, kind?, name?, url?, username?, fields: { [fieldId]: value }, notes? }`. Without `item`: a new item sealed to the inbox key by the server, no device needed. With `item`: relayed, the device merges and pushes. |
 | `trash_item` | `{ vault, item }`. Relayed, needs approval. |
 | `undo_changes` | `{ hours: 1-168, default 24 }`. Relayed, needs approval. Items whose newest version is this agent's go back to the version before its first change in the window; items it added go to the trash. Items someone changed after the agent stay. |
@@ -300,14 +299,16 @@ Inputs per tool: `find_items { query, vaultIds }` → `{ items: [...] }`; `save_
 
 The server keeps relay requests in memory only, so Secrets runs as one process. The web app answers while a tab is unlocked.
 
-## Migration from server-sealed (v1 app)
+## Share links
 
-There is no setting or button: every project ends up end-to-end.
+A share link gives one item to a person without an account. The sharing client:
 
-1. Each person creates their account keys on their first visit after release.
-2. Right after a member unlocks, their client moves every server-sealed project they can open (any member with access, read or edit): the server reveals each secret once (`e2e.vaults.migrationSource`, logged as `vault.migrate_start`), the client re-encrypts it as an item with the same id, makes the vault key and seals it to every member with keys (`e2e.vaults.migrate`). Members without keys get their grant when they create keys (any member with the vault key seals it for them, on their next sync).
-3. The server deletes the project's server-sealed rows and its `wrappedKey` in the same transaction. Until a member unlocks, the project page asks for the unlock and shows "Encrypting this project…". When no project needs it, `VAULT_KEY` is removed from the environment.
-4. Share links made before the move keep their own copy, sealed with the key in the link, until they expire (7 days at most).
+1. Makes `shareId` (16 random bytes, base64url) and `shareKey` (32 random bytes).
+2. Seals the item data: `sealSym(shareKey, json, "share:<shareId>")`.
+3. Sends `shares.create { shareId, vaultId, itemId, sealed, hours, views }`. The server checks the person can open the vault and stores the box. It never gets the key.
+4. Shows `<BASE_URL>/s/<shareId>#<shareKey base64url>`. Browsers do not send the part after `#`.
+
+`shares.open` returns the box and uses one view. The link stops working at expiry. The server clears the box after the last view, when someone ends the link, and when the creator loses access.
 
 ## Test vectors
 

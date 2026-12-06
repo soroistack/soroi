@@ -12,9 +12,7 @@ export function backupFile(
     accountId: account.accountId,
     salt: account.salt,
     keyset: account.keyset,
-    vaults: vaults
-      .filter((vault) => vault.keyVersion !== null)
-      .map((vault) => ({
+    vaults: vaults.map((vault) => ({
         id: vault.id,
         kind: vault.kind,
         name: vault.kind === "personal" ? "Personal" : vault.name,

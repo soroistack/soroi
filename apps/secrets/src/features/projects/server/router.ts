@@ -1,7 +1,7 @@
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { logActivity } from "~/features/activity/server/log";
-import { project, projectAccess, secret } from "~/platform/schema";
+import { item, project, projectAccess } from "~/platform/schema";
 import {
   createTRPCRouter,
   editProcedure,
@@ -19,11 +19,12 @@ export const projectsRouter = createTRPCRouter({
   // Members see the projects they can open. Admins see every project, to manage access.
   list: memberProcedure.query(async ({ ctx }) => {
     const isAdmin = ctx.role !== "member";
-    const secretCount = ctx.db
-      .select({ projectId: secret.projectId, n: count().as("secret_n") })
-      .from(secret)
-      .groupBy(secret.projectId)
-      .as("secret_count");
+    const itemCount = ctx.db
+      .select({ projectId: item.projectId, n: count().as("item_n") })
+      .from(item)
+      .where(isNull(item.deletedAt))
+      .groupBy(item.projectId)
+      .as("item_count");
     const peopleCount = ctx.db
       .select({ projectId: projectAccess.projectId, n: count().as("people_n") })
       .from(projectAccess)
@@ -48,13 +49,13 @@ export const projectsRouter = createTRPCRouter({
       .select({
         id: project.id,
         name: project.name,
-        secrets: sql<number>`coalesce(${secretCount.n}, 0)::int`,
+        items: sql<number>`coalesce(${itemCount.n}, 0)::int`,
         people: sql<number>`coalesce(${peopleCount.n}, 0)::int`,
         canEdit: mine.canEdit,
         hasAccess: sql<boolean>`${mine.projectId} is not null`,
       })
       .from(project)
-      .leftJoin(secretCount, eq(secretCount.projectId, project.id))
+      .leftJoin(itemCount, eq(itemCount.projectId, project.id))
       .leftJoin(peopleCount, eq(peopleCount.projectId, project.id))
       .leftJoin(mine, eq(mine.projectId, project.id))
       .where(eq(project.workspaceId, ctx.workspace.id))

@@ -14,17 +14,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { activity } from "~/features/activity/server/schema";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
 import { listen, respond } from "~/features/relay/server/relay-hub";
-import { sealFields } from "~/features/secrets/server/sealing";
-import { createProjectKey } from "~/features/vault/server/project-key";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
-import {
-  item,
-  project,
-  projectAccess,
-  secret,
-  vaultKey,
-} from "~/platform/schema";
+import { item, project, projectAccess, vaultKey } from "~/platform/schema";
 
 // Account sends tools/list and tools/call as the first request, without initialize.
 function rpc(method: string, params: Record<string, unknown>, token?: string) {
@@ -45,7 +37,6 @@ function rpc(method: string, params: Record<string, unknown>, token?: string) {
 const ann = randomUUID();
 const ben = randomUUID();
 let workspaceId = "";
-const legacyId = randomUUID();
 const vaultId = randomUUID();
 const connectionId = randomUUID();
 const inbox = newKeypair();
@@ -98,23 +89,12 @@ beforeAll(async () => {
     )
     .then((result) => result.rows);
   workspaceId = workspace!.id;
-  const legacy = {
-    id: legacyId,
+  await db.insert(project).values({
+    id: vaultId,
     workspaceId,
-    name: "Old shop",
-    wrappedKey: createProjectKey(legacyId).wrapped,
+    name: "Shop",
     createdBy: ann,
-  };
-  await db.insert(project).values([
-    legacy,
-    {
-      id: vaultId,
-      workspaceId,
-      name: "Shop",
-      keyVersion: 1,
-      createdBy: ann,
-    },
-  ]);
+  });
   await db.insert(vaultKey).values({
     projectId: vaultId,
     keyVersion: 1,
@@ -122,21 +102,9 @@ beforeAll(async () => {
     inboxPrivate: sealInboxPrivate(newKey(), vaultId, 1, inbox.privateKey),
     createdBy: ann,
   });
-  await db.insert(projectAccess).values([
-    { projectId: legacyId, userId: ann, canEdit: true, grantedBy: ann },
-    { projectId: vaultId, userId: ann, canEdit: true, grantedBy: ann },
-  ]);
-  const secretId = randomUUID();
-  await db.insert(secret).values({
-    id: secretId,
-    projectId: legacyId,
-    kind: "api_key",
-    name: "Courier API",
-    url: "https://courier.test",
-    sealed: sealFields(legacy, secretId, { value: "ck_live_1" }),
-    createdBy: ann,
-    updatedBy: ann,
-  });
+  await db
+    .insert(projectAccess)
+    .values({ projectId: vaultId, userId: ann, canEdit: true, grantedBy: ann });
 });
 
 afterAll(async () => {
@@ -189,7 +157,7 @@ describe("MCP over the Soroi relay", () => {
     expect(fromB64url(toB64url(inbox.publicKey))).toEqual(inbox.publicKey);
   });
 
-  it("finds items without values, from the server and from an online device", async () => {
+  it("finds items through an online device, without values", async () => {
     const stop = listen(ann, {
       send: (event, data) => {
         if (event !== "request") return;
@@ -215,22 +183,9 @@ describe("MCP over the Soroi relay", () => {
     });
     const found = await call(ann, "find_items", { query: "" }, "read");
     stop();
-    expect(found.text).toContain('"name": "Courier API"');
     expect(found.text).toContain('"name": "Stripe"');
     expect(found.text).toContain('"key"');
     expect(found.text).not.toContain("sk_test_1");
-    expect(found.text).not.toContain("ck_live_1");
-  });
-
-  it("refuses changes to a server-sealed project", async () => {
-    const saved = await call(ann, "save_item", {
-      vault: "Old shop",
-      kind: "note",
-      name: "Hello",
-      fields: { text: "hi" },
-    });
-    expect(saved.isError).toBe(true);
-    expect(saved.text).toContain("not end-to-end encrypted yet");
   });
 
   it("opens nothing for a member without a grant", async () => {

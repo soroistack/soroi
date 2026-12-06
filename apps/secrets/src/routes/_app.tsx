@@ -16,12 +16,12 @@ export const Route = createFileRoute("/_app")({
     if (!session.workspace) throw redirect({ href: accountUrl("/welcome") });
     return { session, landing: false };
   },
-  // ⌘K must work on the first keypress, so the small search list loads with the shell.
+  // ⌘K must work on the first keypress, so the encrypted vaults load with the shell.
   loader: ({ context }) =>
     context.landing
       ? undefined
       : context.queryClient.ensureQueryData(
-          context.trpc.secrets.search.queryOptions(),
+          context.trpc.e2e.sync.pull.queryOptions({}),
         ),
   component: RouteComponent,
 });

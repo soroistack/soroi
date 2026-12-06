@@ -5,7 +5,7 @@ import { VaultItems } from "~/features/items/components/VaultItems";
 import { VaultGate } from "~/features/keys/components/VaultGate";
 import { useTRPC } from "~/platform/trpc-client";
 
-export function SecretsPage() {
+export function ProjectVaultPage() {
   const trpc = useTRPC();
   const { projectId } = useParams({ from: "/_app/p/$projectId/" });
   const { data: people } = useSuspenseQuery(
@@ -31,16 +31,7 @@ export function SecretsPage() {
   }
   return (
     <VaultGate>
-      {(unlocked) =>
-        // A project from before end-to-end encryption moves right after unlock (MoveServerSealed).
-        people.project.keyVersion === null ? (
-          <p className="bg-surface rounded-panel text-fg-muted px-6 py-16 text-center">
-            Encrypting this project…
-          </p>
-        ) : (
-          <VaultItems vaultId={projectId} unlocked={unlocked} />
-        )
-      }
+      {(unlocked) => <VaultItems vaultId={projectId} unlocked={unlocked} />}
     </VaultGate>
   );
 }

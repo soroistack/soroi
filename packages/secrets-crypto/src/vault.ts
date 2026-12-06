@@ -13,6 +13,7 @@ export const contexts = {
   item: (vaultId: string, itemId: string, version: number) =>
     `item:${vaultId}:${itemId}:${version}`,
   pair: (deviceId: string) => `pair:${deviceId}`,
+  share: (shareId: string) => `share:${shareId}`,
 };
 
 export type ItemKind = "login" | "api_key" | "env" | "note";

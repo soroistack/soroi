@@ -133,7 +133,7 @@ start notes 4170 soroi_notes POSTGRES_URL
 start issues 4117 soroi_issues DATABASE_URL
 start translate 4155 soroi_translate POSTGRES_URL
 start design 4195 soroi_design POSTGRES_URL
-start secrets 4186 soroi_secrets POSTGRES_URL VAULT_KEY="$(openssl rand -base64 32)"
+start secrets 4186 soroi_secrets POSTGRES_URL
 start posts 4130 soroi_posts POSTGRES_URL
 start calendar 4131 soroi_calendar POSTGRES_URL
 start docs 4145 soroi_docs POSTGRES_URL

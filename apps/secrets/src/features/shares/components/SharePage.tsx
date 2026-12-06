@@ -1,8 +1,7 @@
-import type { SharedSecret } from "~/features/shares/share-options";
+import type { ItemData } from "@soroi/secrets-crypto";
 import { useState } from "react";
 import { Button, cn } from "@soroi/ui";
 import { useLoaderData, useParams } from "@tanstack/react-router";
-import { KINDS } from "~/features/secrets/secret-kinds";
 import { openShare } from "~/features/shares/open-share";
 import { Logo } from "~/features/shell/components/Logo";
 import { trpcClient } from "~/platform/trpc-client";
@@ -12,7 +11,7 @@ import { formatTime } from "~/ui/format-time";
 export function SharePage() {
   const { shareId } = useParams({ from: "/s/$shareId" });
   const meta = useLoaderData({ from: "/s/$shareId" });
-  const [secret, setSecret] = useState<SharedSecret | null>(null);
+  const [secret, setSecret] = useState<ItemData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -26,7 +25,7 @@ export function SharePage() {
     setPending(true);
     try {
       const { sealed } = await trpcClient.shares.open.mutate({ shareId });
-      setSecret(await openShare(sealed, key, shareId));
+      setSecret(openShare(sealed, key, shareId));
       history.replaceState(null, "", window.location.pathname);
     } catch (caught) {
       setError(
@@ -50,12 +49,12 @@ export function SharePage() {
           <h1 className="font-display text-title font-medium tracking-tight">
             {secret.name}
           </h1>
-          <dl className="rounded-panel border-line bg-surface flex flex-col gap-3 border p-4">
+          <dl className="rounded-panel bg-surface flex flex-col gap-3 p-4">
             {[
               {
                 key: "url",
                 label: "URL",
-                value: secret.url,
+                value: secret.urls[0] ?? "",
                 mono: false,
                 multiline: false,
               },
@@ -66,13 +65,20 @@ export function SharePage() {
                 mono: false,
                 multiline: false,
               },
-              ...KINDS[secret.kind].hidden.map((field) => ({
-                key: field.key,
+              ...secret.fields.map((field) => ({
+                key: `field-${field.id}`,
                 label: field.label,
-                value: secret.fields[field.key] ?? null,
-                mono: Boolean(field.mono),
-                multiline: Boolean(field.multiline),
+                value: field.value,
+                mono: field.type === "secret",
+                multiline: field.value.includes("\n"),
               })),
+              {
+                key: "notes",
+                label: "Notes",
+                value: secret.notes,
+                mono: false,
+                multiline: true,
+              },
             ]
               .filter((row) => row.value)
               .map((row) => (
@@ -90,7 +96,7 @@ export function SharePage() {
                     {row.value}
                   </dd>
                   <CopyButton
-                    value={row.value!}
+                    value={row.value}
                     label={row.label.toLowerCase()}
                   />
                 </div>
@@ -104,7 +110,7 @@ export function SharePage() {
       ) : meta.available ? (
         <div className="flex flex-col items-start gap-4">
           <h1 className="font-display text-title font-medium tracking-tight">
-            Someone shared {meta.label} with you
+            Someone shared a secret with you
           </h1>
           <p className="text-fg-muted">
             Opening it uses one of {meta.viewsLeft}{" "}
