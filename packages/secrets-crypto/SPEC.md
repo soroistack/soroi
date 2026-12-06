@@ -237,7 +237,7 @@ The new device connects and registers first, so the QR's `deviceId` is already i
 ### Local copy and unlock (each client decides the storage)
 
 - The local copy holds the synced ciphertext as it is on the server, plus the account `keyset` and the secret key.
-- The secret key and the local cache key are wrapped by a hardware-backed key where one exists: Secure Enclave (iOS, macOS), Android Keystore / StrongBox, TPM or Secret Service (Linux). Daily unlock uses biometrics or the OS keyring. The master password is needed after a restart and every 14 days.
+- The secret key and the local cache key are wrapped by a hardware-backed key where one exists: Secure Enclave (iOS, macOS), Android Keystore / StrongBox, TPM or Secret Service (Linux). Daily unlock uses biometrics or the OS keyring. The master password is needed after a restart and every 14 days. Where no biometric check guards the keyring, a lock (by hand or by the idle timer) forgets it, so a person at an unlocked computer cannot reopen a locked vault.
 - Web keeps no copy: the page itself comes from the server. "This is my device" keeps only the secret key in the browser. For a copy outside Soroi, the person downloads a backup (see Backups).
 
 ## Backups
