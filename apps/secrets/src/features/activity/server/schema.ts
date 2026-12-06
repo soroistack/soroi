@@ -45,6 +45,10 @@ export const activity = secretsSchema.table(
         "item.update",
         "item.delete",
         "item.restore",
+        // The client reports these. The server cannot see when a person opens an end-to-end item.
+        "item.reveal",
+        "item.copy",
+        "item.keep",
       ],
     }).notNull(),
     // Names at the time of the event, for rows whose project or secret is gone.

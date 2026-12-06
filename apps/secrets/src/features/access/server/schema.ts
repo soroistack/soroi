@@ -8,7 +8,6 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { project } from "~/features/projects/server/schema";
-import { secret } from "~/features/secrets/server/schema";
 import { secretsSchema } from "~/platform/pg-schema";
 
 // One row per period of access. A revoke sets revokedAt and keeps the row,
@@ -42,9 +41,8 @@ export const rotationDismissal = secretsSchema.table(
     accessId: uuid()
       .notNull()
       .references(() => projectAccess.id, { onDelete: "cascade" }),
-    secretId: uuid()
-      .notNull()
-      .references(() => secret.id, { onDelete: "cascade" }),
+    // A secret or an item id. No foreign key: a moved project keeps the ids, so dismissals survive the move.
+    secretId: uuid().notNull(),
     dismissedBy: uuid().notNull(),
     dismissedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

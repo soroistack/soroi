@@ -14,7 +14,13 @@ import {
 import { toast } from "sonner";
 import { primaryValue } from "~/features/items/item-kinds";
 import { KindIcon } from "~/features/secrets/components/KindIcon";
+import { trpcClient } from "~/platform/trpc-client";
 import { copySecret } from "~/ui/copy-secret";
+
+// The rotation list puts items a person opened first, so their leave shows what to change.
+function reportOpened(itemId: string, how: "reveal" | "copy") {
+  trpcClient.e2e.items.opened.mutate({ itemId, how }).catch(() => undefined);
+}
 
 const ICON_BUTTON =
   "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors";
@@ -54,7 +60,7 @@ export function ItemRow({
   const trashed = row.deletedAt !== null;
 
   return (
-    <li className="flex flex-col gap-2 py-2.5">
+    <li id={`secret-${row.id}`} className="flex flex-col gap-2 py-2.5">
       <div className="flex items-center gap-3">
         <KindIcon kind={data.kind} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -68,11 +74,12 @@ export function ItemRow({
           type="button"
           className={ICON_BUTTON}
           aria-label="Copy"
-          onClick={() =>
+          onClick={() => {
+            reportOpened(row.id, "copy");
             void copySecret(value).then(() =>
               toast.success("Copied. The clipboard clears in 30 s."),
-            )
-          }
+            );
+          }}
         >
           <Copy className="size-4" />
         </button>
@@ -80,7 +87,10 @@ export function ItemRow({
           type="button"
           className={ICON_BUTTON}
           aria-label={shown ? "Hide" : "Show"}
-          onClick={() => setShown(!shown)}
+          onClick={() => {
+            if (!shown) reportOpened(row.id, "reveal");
+            setShown(!shown);
+          }}
         >
           {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>

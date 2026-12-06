@@ -2,8 +2,10 @@ import type { RotationRow } from "~/features/access/rotation-types";
 import { Button } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { RotateCcw } from "lucide-react";
+import { LockKeyhole, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { UnlockForNames } from "~/features/items/components/UnlockForNames";
+import { useItemLabels } from "~/features/items/use-item-labels";
 import { KindIcon } from "~/features/secrets/components/KindIcon";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
@@ -35,6 +37,8 @@ export function RotationList({
       onError: (error) => toast.error(error.message),
     }),
   );
+  const hasEncrypted = items.some((item) => item.encrypted);
+  const labels = useItemLabels(hasEncrypted);
 
   if (items.length === 0) {
     return (
@@ -53,6 +57,7 @@ export function RotationList({
 
   return (
     <div className="flex flex-col gap-4">
+      {hasEncrypted ? <UnlockForNames /> : null}
       {[...groups.values()].map((group) => {
         const first = group[0]!;
         return (
@@ -78,12 +83,22 @@ export function RotationList({
               </span>
             </header>
             <ul className="flex flex-col">
-              {group.map((item) => (
+              {group.map((item) => {
+                const label = item.encrypted ? labels.get(item.secretId) : null;
+                const kind = label?.kind ?? item.kind;
+                const name = label?.name ?? item.secretName ?? "Locked item";
+                return (
                 <li
                   key={item.secretId}
                   className="border-line flex flex-wrap items-center gap-3 border-b px-4 py-2.5 last:border-b-0"
                 >
-                  <KindIcon kind={item.kind} />
+                  {kind ? (
+                    <KindIcon kind={kind} />
+                  ) : (
+                    <span className="rounded-control bg-raised text-fg-subtle grid size-8 shrink-0 place-items-center">
+                      <LockKeyhole className="size-4" />
+                    </span>
+                  )}
                   <div className="flex min-w-0 flex-1 flex-col">
                     <Link
                       to="/p/$projectId"
@@ -91,7 +106,7 @@ export function RotationList({
                       hash={`secret-${item.secretId}`}
                       className="truncate text-sm font-medium hover:underline"
                     >
-                      {item.secretName}
+                      {name}
                     </Link>
                     <span className="text-fg-subtle text-caption">
                       {showProject ? `${item.projectName} · ` : ""}value from{" "}
@@ -127,7 +142,8 @@ export function RotationList({
                     No rotation needed
                   </Button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
         );

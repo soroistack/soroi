@@ -69,5 +69,11 @@ export function describeActivity(entry: Entry) {
       return `moved an item in ${project} to the trash`;
     case "item.restore":
       return `restored an item in ${project}`;
+    case "item.reveal":
+      return `revealed an item in ${project}`;
+    case "item.copy":
+      return `copied an item in ${project}`;
+    case "item.keep":
+      return `kept an item in ${project} after ${subject} lost access`;
   }
 }

@@ -19,6 +19,7 @@ import {
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { endGrants } from "~/features/access/server/end-grants";
+import { rotationItems } from "~/features/access/server/rotation";
 import { sealFields } from "~/features/secrets/server/sealing";
 import { createProjectKey } from "~/features/vault/server/project-key";
 import { db, pool } from "~/platform/db";
@@ -181,6 +182,7 @@ test("a team vault syncs only ciphertext, shares its key, and changes it after a
     benVault.items[0]!.blob,
   );
   expect(opened.fields[0]!.value).toBe("first");
+  await as(ben).e2e.items.opened({ itemId, how: "reveal" });
 
   // A write on top of an old version is a conflict, not an overwrite.
   expect((await push(ben, 1, "from ben")).results[0]).toMatchObject({
@@ -273,12 +275,28 @@ test("a team vault syncs only ciphertext, shares its key, and changes it after a
       },
     ],
   });
+  // Ben saw the value. It stays on the rotation list until the value changes, not just the key.
+  const toRotate = () =>
+    rotationItems(db, {
+      workspaceId: signedIn.workspaceId,
+      projectIds: [vaultId],
+    });
+  expect(await toRotate()).toMatchObject([
+    {
+      secretId: itemId,
+      userId: ben,
+      encrypted: true,
+      secretName: null,
+      opened: 1,
+    },
+  ]);
   expect(
     (await push(ann, 3, "after rotate", 2, newVaultKey)).results[0],
   ).toMatchObject({
     status: "accepted",
     version: 4,
   });
+  expect(await toRotate()).toEqual([]);
 });
 
 test("each person has one personal vault, outside any workspace", async () => {
