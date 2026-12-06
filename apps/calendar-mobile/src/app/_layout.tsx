@@ -10,6 +10,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { startSession, useSession } from "~/features/account/session";
 import { queryClient } from "~/features/api/queries";
 import { fonts, useColors, useIsDark } from "~/features/theme/theme";
+import { clearWidget } from "~/features/widget/sync";
 
 void preventAutoHideAsync();
 void startSession();
@@ -52,10 +53,14 @@ export default function RootLayout() {
     void setBackgroundColorAsync(colors.canvas);
   }, [colors.canvas]);
 
-  // A new account must not see the cached calendars of the last one.
+  // A new account must not see the cached calendars of the last one, in the app or on the widget.
+  // undefined means SecureStore is still being read, so it is not a sign-out yet.
+  const signedOut = session.account === null;
   useEffect(() => {
-    if (!signedIn) queryClient.clear();
-  }, [signedIn]);
+    if (!signedOut) return;
+    queryClient.clear();
+    clearWidget();
+  }, [signedOut]);
 
   if (!ready) return null;
 

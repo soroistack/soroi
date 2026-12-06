@@ -4,11 +4,11 @@ Soroi Calendar for iOS and Android. Expo SDK 58 with native views (Expo Router n
 
 ## Before you finish
 
-Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`. All must pass. Use only native modules that Expo Go has, so `pnpm go` runs the app in Expo Go. Builds run in the EAS cloud only (`npx eas-cli@latest build`). Do not install the Android SDK or Xcode for this app.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`. All must pass. Use only native modules that Expo Go has, so `pnpm go` runs the app in Expo Go. The one exception is the home screen widget (`expo-widgets`): it loads only outside Expo Go, see below. Builds run in the EAS cloud only (`npx eas-cli@latest build`). Do not install the Android SDK or Xcode for this app.
 
 ## Scope
 
-The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone shows the month, the events, birthdays, Notes pages and holidays of a day, makes and changes events and birthdays, ticks Notes tasks and turns calendars on and off. Making calendars, sharing, adding others' calendars and the holiday country stay on the web for now.
+The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone shows the month, the events, birthdays, Notes pages and holidays of a day, makes and changes events and birthdays, ticks Notes tasks and turns calendars on and off. A home screen widget (iOS and Android) shows today and the next items. Making calendars, sharing, adding others' calendars and the holiday country stay on the web for now.
 
 ## Structure
 
@@ -27,6 +27,14 @@ The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone sh
 - Timed events show in the phone's time zone (`phoneTimeZone()`), as the web uses the browser's.
 - `features/api/types.ts` copies the router outputs of `apps/calendar`. Change it when the server output changes.
 - `features/views/{days,format}.ts` and `features/events/{kind,repeat,repeat.test,event-form,series-label}.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
+
+## Home screen widget
+
+- `expo-widgets` with Expo UI: SwiftUI in `features/widget/components/AgendaWidget.ios.tsx`, Jetpack Compose in `AgendaWidget.android.tsx`. `AgendaWidget.tsx` is the null fallback for web and tests and must stay `.tsx`: Metro tries `.ts` before `.ios.tsx`.
+- A `'widget'` function runs in its own runtime: no hooks, no fetching, nothing from module scope. Colours and helpers live inside the function; data comes only through props of plain values.
+- The widget reads no server. While the app runs, `useWidgetSync` builds the props (`features/widget/agenda.ts`) from the coming 8 days and sends them; every change in the app refreshes it. iOS gets a timeline with an entry when each timed event ends and at each midnight, so it moves on without the app. Android has only snapshots and stays as the app last left it.
+- Sign-out replaces the widget with the signed-out props, so it never shows the last person's events.
+- `sync.ts` loads the widget module lazily and skips it in Expo Go, where it would throw. The widget needs a development build.
 
 ## Expo
 

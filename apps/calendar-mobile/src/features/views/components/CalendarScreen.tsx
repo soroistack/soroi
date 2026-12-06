@@ -24,6 +24,7 @@ import { MonthGrid } from "~/features/views/components/MonthGrid";
 import { dayList, step, todayIn, viewDays } from "~/features/views/days";
 import { dayLabel } from "~/features/views/format";
 import { itemsByDay } from "~/features/views/items";
+import { useWidgetSync } from "~/features/widget/sync";
 
 /** The month with dots, and the picked day's events, Notes pages and holidays below it. */
 export function CalendarScreen() {
@@ -37,6 +38,7 @@ export function CalendarScreen() {
   const calendars = useCalendars();
   const agenda = useAgenda({ ...range, timeZone });
   const setPlan = useSetPlan();
+  useWidgetSync();
 
   const items = useMemo(() => {
     if (!agenda.data || !calendars.data) return null;
