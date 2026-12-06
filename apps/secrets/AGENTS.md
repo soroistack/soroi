@@ -15,8 +15,10 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Security rules
 
-- A hidden value leaves the server only through `secrets.reveal`, `secrets.exportCsv`, `shares.create` or the MCP tool `reveal_secret` (logged as `secret.agent_reveal`). Each one writes to the activity log. Do not add another path without a log entry. `e2e.vaults.migrationSource` opens a project's server-sealed secrets one last time when a member moves it to end-to-end encryption (logged as `vault.migrate_start`).
+- A hidden value leaves the server only through `secrets.reveal`, `secrets.exportCsv` or `shares.create`. Each one writes to the activity log. Do not add another path without a log entry. `e2e.vaults.migrationSource` opens a project's server-sealed secrets one last time when a member moves it to end-to-end encryption (logged as `vault.migrate_start`).
 - End-to-end vaults (`project.keyVersion` not null, spec in `packages/secrets-crypto/SPEC.md`): the server stores only ciphertext from the client. Never add a server path that opens an item, a vault key or a keyset. Item history (`item_version`) is append-only.
+- No MCP tool returns a secret value. Relayed answers from devices pass through `cleanFoundItems`, which keeps only names and ids.
+- Agent requests for end-to-end vaults wait in memory (`relay-hub.ts`) for a device to answer. Run Secrets as one process, or move the hub to a shared bus first.
 - A revoke on an end-to-end vault deletes the person's `vault_key_grant` rows and sets `rotateDue`. A client then makes a new vault key.
 - Every procedure that reads secrets uses `projectProcedure`: it checks the workspace and an active grant. Admin status alone never reads secrets.
 - Seal with `sealFields` (context `secret:<id>`). Never store a hidden value in a plain column.

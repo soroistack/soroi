@@ -1,14 +1,30 @@
 import { randomUUID } from "node:crypto";
 import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
-import { and, eq, sql } from "drizzle-orm";
+import {
+  fromB64url,
+  newKey,
+  newKeypair,
+  openItem,
+  sealInboxPrivate,
+  toB64url,
+} from "@soroi/secrets-crypto";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { activity } from "~/features/activity/server/schema";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { listen, respond } from "~/features/relay/server/relay-hub";
+import { sealFields } from "~/features/secrets/server/sealing";
 import { createProjectKey } from "~/features/vault/server/project-key";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
-import { project, projectAccess, secret } from "~/platform/schema";
+import {
+  item,
+  project,
+  projectAccess,
+  secret,
+  vaultKey,
+} from "~/platform/schema";
 
 // Account sends tools/list and tools/call as the first request, without initialize.
 function rpc(method: string, params: Record<string, unknown>, token?: string) {
@@ -29,7 +45,10 @@ function rpc(method: string, params: Record<string, unknown>, token?: string) {
 const ann = randomUUID();
 const ben = randomUUID();
 let workspaceId = "";
-const projectId = randomUUID();
+const legacyId = randomUUID();
+const vaultId = randomUUID();
+const connectionId = randomUUID();
+const inbox = newKeypair();
 
 function claims(
   userId: string,
@@ -41,7 +60,7 @@ function claims(
     userId,
     workspaceId,
     access,
-    connectionId: randomUUID(),
+    connectionId,
     clientName: "Claude Code",
   } satisfies RelayClaims;
 }
@@ -79,16 +98,45 @@ beforeAll(async () => {
     )
     .then((result) => result.rows);
   workspaceId = workspace!.id;
-  await db.insert(project).values({
-    id: projectId,
+  const legacy = {
+    id: legacyId,
     workspaceId,
-    name: "Shop",
-    wrappedKey: createProjectKey(projectId).wrapped,
+    name: "Old shop",
+    wrappedKey: createProjectKey(legacyId).wrapped,
+    createdBy: ann,
+  };
+  await db.insert(project).values([
+    legacy,
+    {
+      id: vaultId,
+      workspaceId,
+      name: "Shop",
+      keyVersion: 1,
+      createdBy: ann,
+    },
+  ]);
+  await db.insert(vaultKey).values({
+    projectId: vaultId,
+    keyVersion: 1,
+    inboxPublic: toB64url(inbox.publicKey),
+    inboxPrivate: sealInboxPrivate(newKey(), vaultId, 1, inbox.privateKey),
     createdBy: ann,
   });
-  await db
-    .insert(projectAccess)
-    .values({ projectId, userId: ann, canEdit: true, grantedBy: ann });
+  await db.insert(projectAccess).values([
+    { projectId: legacyId, userId: ann, canEdit: true, grantedBy: ann },
+    { projectId: vaultId, userId: ann, canEdit: true, grantedBy: ann },
+  ]);
+  const secretId = randomUUID();
+  await db.insert(secret).values({
+    id: secretId,
+    projectId: legacyId,
+    kind: "api_key",
+    name: "Courier API",
+    url: "https://courier.test",
+    sealed: sealFields(legacy, secretId, { value: "ck_live_1" }),
+    createdBy: ann,
+    updatedBy: ann,
+  });
 });
 
 afterAll(async () => {
@@ -101,8 +149,7 @@ describe("MCP over the Soroi relay", () => {
   it("hides the write tools for read access and refuses other apps' tokens", async () => {
     const read = signRelayToken(env.AUTH_SECRET, claims(ann, "read"));
     const names = await toolNames(await rpc("tools/list", {}, read));
-    expect(names).toContain("reveal_secret");
-    expect(names).not.toContain("save_secret");
+    expect(names.sort()).toEqual(["find_items", "list_vaults"]);
     expect((await rpc("tools/list", {})).status).toBe(401);
     const notes = signRelayToken(
       env.AUTH_SECRET,
@@ -111,64 +158,86 @@ describe("MCP over the Soroi relay", () => {
     expect((await rpc("tools/list", {}, notes)).status).toBe(401);
   });
 
-  it("adds, changes and reveals secrets, and logs the reveal", async () => {
-    const added = await call(ann, "save_secret", {
-      project: "shop",
+  it("adds an item sealed to the vault's inbox, which the server cannot open", async () => {
+    const added = await call(ann, "save_item", {
+      vault: "shop",
       kind: "api_key",
       name: "Stripe",
       url: "https://stripe.com",
-      fields: { value: "sk_test_1", notes: "Test mode" },
+      fields: { key: "sk_test_1" },
     });
-    expect(added.text).toContain("Added Stripe");
-
-    const changed = await call(ann, "save_secret", {
-      project: "Shop",
-      kind: "api_key",
-      name: "stripe",
-      fields: { value: "sk_test_2" },
-    });
-    expect(changed.text).toContain("Changed Stripe");
+    expect(added.isError).toBe(false);
+    expect(added.text).toContain("secret://Shop/Stripe/key");
+    expect(added.text).not.toContain("sk_test_1");
 
     const [stored] = await db
       .select()
-      .from(secret)
-      .where(eq(secret.projectId, projectId));
-    expect(stored?.sealed).not.toContain("sk_test_2");
-    expect(stored?.valueChangedAt).not.toBeNull();
-
-    const listed = await call(ann, "list_secrets", { project: "Shop" });
-    expect(listed.text).toContain('"name": "Stripe"');
-    expect(listed.text).not.toContain("sk_test");
-
-    const revealed = await call(
-      ann,
-      "reveal_secret",
-      { project: "Shop", secret: "Stripe" },
-      "read",
+      .from(item)
+      .where(eq(item.projectId, vaultId));
+    expect(stored!.blob.startsWith("s1.")).toBe(true);
+    expect(stored!.blob).not.toContain("sk_test_1");
+    expect(stored!.source).toBe(`agent:${connectionId}`);
+    // A member opens it with the inbox key from the vault.
+    const data = openItem(
+      { vaultKey: newKey(), inbox: () => inbox },
+      { vaultId, itemId: stored!.id, version: 1 },
+      stored!.blob,
     );
-    expect(revealed.text).toContain('"value": "sk_test_2"');
-    expect(revealed.text).toContain('"notes": "Test mode"');
-
-    const log = await db
-      .select({ action: activity.action })
-      .from(activity)
-      .where(and(eq(activity.projectId, projectId), eq(activity.actorId, ann)));
-    expect(log.map((row) => row.action).sort()).toEqual([
-      "secret.agent_reveal",
-      "secret.create",
-      "secret.update",
+    expect(data.fields).toEqual([
+      { id: "key", label: "Key", type: "secret", value: "sk_test_1" },
     ]);
+    expect(fromB64url(toB64url(inbox.publicKey))).toEqual(inbox.publicKey);
+  });
+
+  it("finds items without values, from the server and from an online device", async () => {
+    const stop = listen(ann, {
+      send: (event, data) => {
+        if (event !== "request") return;
+        const { requestId } = data as { requestId: string };
+        respond(ann, requestId, {
+          ok: true,
+          output: {
+            items: [
+              {
+                id: "i1",
+                vault: "Shop",
+                name: "Stripe",
+                kind: "api_key",
+                sites: ["https://stripe.com"],
+                fields: [{ id: "key", value: "sk_test_1" }],
+                value: "sk_test_1",
+                ref: "secret://Shop/Stripe/key",
+              },
+            ],
+          },
+        });
+      },
+    });
+    const found = await call(ann, "find_items", { query: "" }, "read");
+    stop();
+    expect(found.text).toContain('"name": "Courier API"');
+    expect(found.text).toContain('"name": "Stripe"');
+    expect(found.text).toContain('"key"');
+    expect(found.text).not.toContain("sk_test_1");
+    expect(found.text).not.toContain("ck_live_1");
+  });
+
+  it("refuses changes to a server-sealed project", async () => {
+    const saved = await call(ann, "save_item", {
+      vault: "Old shop",
+      kind: "note",
+      name: "Hello",
+      fields: { text: "hi" },
+    });
+    expect(saved.isError).toBe(true);
+    expect(saved.text).toContain("not end-to-end encrypted yet");
   });
 
   it("opens nothing for a member without a grant", async () => {
-    expect((await call(ben, "list_projects", {})).text).toBe(
-      "No projects you can open.",
+    expect((await call(ben, "list_vaults", {})).text).toBe(
+      "No vaults you can open.",
     );
-    const revealed = await call(ben, "reveal_secret", {
-      project: "Shop",
-      secret: "Stripe",
-    });
-    expect(revealed.isError).toBe(true);
-    expect(revealed.text).not.toContain("sk_test");
+    const found = await call(ben, "find_items", { vault: "Shop" });
+    expect(found.isError).toBe(true);
   });
 });

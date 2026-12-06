@@ -268,27 +268,31 @@ It is the pull payload plus the account fields, so the master password and secre
 
 ### MCP tools
 
-Served on Secrets' own `/mcp` behind the one Soroi MCP (`account.soroi.dev/mcp`, tools listed as `secrets_<tool>`, relay token only; see the repo `CLAUDE.md`). The agent session id for `source` comes from the relay claims.
+Served on Secrets' own `/mcp` behind the one Soroi MCP (`account.soroi.dev/mcp`, tools listed as `secrets_<tool>`, relay token only; see the repo `CLAUDE.md`). Agent writes are stored with `source: "agent:<connectionId>"` from the relay claims.
 
 | Tool | What it does |
 |---|---|
-| `list_vaults` | Vault names. Relayed to an online device. |
-| `find_items` | Search by name or site. Returns names, kinds, sites, field ids, `secret://` references. Relayed. |
-| `save_item` | Writes a new item or a new version, sealed to the inbox key. Needs no device. |
-| `trash_item` | Moves to trash. Relayed, needs approval. |
-| `undo_session` | Restores every item this agent session changed. Relayed, needs approval. |
+| `list_vaults` | Vault names, kind, `canEdit`, `endToEnd`. Answered by the server: team vault names are plain. |
+| `find_items` | `{ query, vault? }`. Names, kinds, sites, username, field ids and `secret://` references. Relayed for end-to-end vaults; server-sealed projects are searched on the server. |
+| `save_item` | `{ vault, item?, kind?, name?, url?, username?, fields: { [fieldId]: value }, notes? }`. Without `item`: a new item sealed to the inbox key by the server, no device needed. With `item`: relayed, the device merges and pushes. |
+| `trash_item` | `{ vault, item }`. Relayed, needs approval. |
+| `undo_changes` | `{ hours: 1-168, default 24 }`. Relayed, needs approval. Items whose newest version is this agent's go back to the version before its first change in the window; items it added go to the trash. Items someone changed after the agent stay. |
 
-No tool returns a value. A per-vault "allow AI to reveal" setting (off by default) can add `reveal_item` later.
+No tool returns a value. The server keeps only these keys from a device's `find_items` answer: `id, vault, name, kind, sites, username, fields (ids), ref`. A per-vault "allow AI to reveal" setting (off by default) can add `reveal_item` later.
+
+Items sealed to the inbox stay as they are until the next key rotation re-seals them. Clients open both forms with `openItem`.
 
 ### Relay
 
-Names are encrypted, so the server forwards read requests:
+Names are encrypted, so the server forwards these requests to a device that holds the vault keys:
 
-1. MCP call arrives. The server stores `{ requestId, userId, tool, input, sessionId }` and pushes it to the person's online devices (`e2e.relay.listen`, server-sent events).
-2. A device with the vault keys answers with `e2e.relay.respond({ requestId, output })`. For tools that need approval, it asks the person first.
-3. With no device online for 20 seconds, the tool returns "Open Secrets on your computer or phone".
+1. The device keeps `GET /api/relay/listen` open (server-sent events, cookie or `Bearer ss_...`). Events: `request` with `{ requestId, tool, input, agent, source, workspaceId }`, and `done` with `{ requestId }` when another device answered or the request timed out. A `: ping` comment comes every 25 seconds.
+2. The device answers with `e2e.relay.respond({ requestId, output? , error? })`. Writes for a request go through `e2e.sync.push` with `relayRequestId`, so the server stores the agent as `source`. For `trash_item` and `undo_changes` it asks the person first; a refusal answers `error: "The person declined."`.
+3. With no device listening within 20 seconds, the tool answers "No device with your vault keys is online". A device has 50 seconds to answer.
 
-The server keeps relay requests for 1 hour for the activity log, then deletes their output.
+Inputs per tool: `find_items { query, vaultIds }` → `{ items: [...] }`; `save_item { vaultId, item, kind?, name?, url?, username?, fields, notes? }` (fields left out keep their value) → `{ ok }`; `trash_item { vaultId, item }` → `{ ok }`; `undo_changes { hours }` → `{ restored }`. `item` is a name or an id.
+
+The server keeps relay requests in memory only, so Secrets runs as one process. The web app answers while a tab is unlocked.
 
 ## Migration from server-sealed (v1 app)
 
