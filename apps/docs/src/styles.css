@@ -15,6 +15,7 @@
   --paper-muted: oklch(0.45 0.01 260);
   --paper-line: oklch(0.2 0.01 260 / 0.18);
   --paper-shadow: oklch(0.3 0.04 262 / 0.16);
+  --paper-selection: oklch(0.52 0.13 125 / 0.28);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -44,6 +45,11 @@
     max-width: 100%;
     background: var(--paper);
     padding: 2rem 1.25rem;
+    color: var(--paper-ink);
+  }
+
+  .paper ::selection {
+    background: var(--paper-selection);
     color: var(--paper-ink);
   }
 
