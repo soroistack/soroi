@@ -5,9 +5,16 @@ import { documentExtensions } from "~/features/documents/editor-extensions";
 
 const schema = getSchema(documentExtensions());
 
+/** The body as editor content. A new document is stored without blocks, which the schema refuses. */
+export function editorContent(body: DocNode): DocNode {
+  return body.content?.length
+    ? body
+    : { ...body, content: [{ type: "paragraph" }] };
+}
+
 /** Null when the editor can open the body, else the reason it cannot. */
 export function bodyProblem(body: DocNode) {
-  // The schema wants at least one block, but the editor fills an empty doc with a paragraph.
+  // The editor opens an empty doc through editorContent.
   if (body.type === "doc" && !body.content?.length) return null;
   try {
     Node.fromJSON(schema, body).check();
