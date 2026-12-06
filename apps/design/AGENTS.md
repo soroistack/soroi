@@ -17,7 +17,6 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 - A prototype belongs to one Soroi workspace; every member may edit it. Other people get in only through a share link (`design.share`): opening it signed in adds a `design.guest` row with the link's access, so their agent reaches the prototype over MCP too. Turning a link off deletes the guests it brought in. Check access with `accessTo` / `optionAccess`; never look a prototype up by id alone.
 - Every change to a prototype or its options goes through `service.ts`, which bumps `prototype.version` in the same transaction and publishes it on the live bus. Open pages refetch on that.
 - Saves of an option send `baseVersion`. A save from an older version fails ("conflict") instead of overwriting an agent's or another person's newer HTML. Keep it that way for both the editor and `update_option`.
-- `design.project`, `page`, `node`, `design_token`, `design_change` and `asset` are the old frame editor's tables (`features/legacy`). Nothing reads them. Removing that schema file makes the next `pnpm db:generate` drop them; ask the owner first.
 - `/mcp` serves only Soroi Account's MCP relay. It accepts only a relay token (`relayClaimsFromRequest` from `@soroi/mcp`), answers `tools/list` and `tools/call` without `initialize`, and has no CORS. Read access does not register the write tools.
 - Live updates are in-process (`live-bus.ts`). Running more than one server process needs Postgres LISTEN/NOTIFY first.
 
