@@ -40,7 +40,7 @@ header {
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
+  background: var(--raised);
   font-weight: 600;
 }
 header a {
@@ -126,7 +126,6 @@ button:disabled {
   flex-direction: column;
   gap: 4px;
   padding: 12px;
-  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--raised);
 }

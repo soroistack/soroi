@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppCleanupRouteImport } from './routes/_app.cleanup'
 import { Route as AppExportRouteImport } from './routes/_app.export'
@@ -40,6 +41,11 @@ const DesktopRoute = DesktopRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/privacy': typeof PrivacyRoute
   '/cleanup': typeof AppCleanupRoute
   '/export': typeof AppExportRoute
   '/projects': typeof AppProjectsRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/privacy': typeof PrivacyRoute
   '/cleanup': typeof AppCleanupRoute
   '/export': typeof AppExportRoute
   '/projects': typeof AppProjectsRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/privacy': typeof PrivacyRoute
   '/_app/cleanup': typeof AppCleanupRoute
   '/_app/export': typeof AppExportRoute
   '/_app/projects': typeof AppProjectsRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/'
     | '/desktop'
     | '/mcp'
+    | '/privacy'
     | '/cleanup'
     | '/export'
     | '/projects'
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
   to:
     | '/desktop'
     | '/mcp'
+    | '/privacy'
     | '/cleanup'
     | '/export'
     | '/projects'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/desktop'
     | '/mcp'
+    | '/privacy'
     | '/_app/cleanup'
     | '/_app/export'
     | '/_app/projects'
@@ -242,6 +254,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
+  PrivacyRoute: typeof PrivacyRoute
   ApiExportRoute: typeof ApiExportRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiTimerRoute: typeof ApiTimerRouteWithChildren
@@ -270,6 +283,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -422,6 +442,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
+  PrivacyRoute: PrivacyRoute,
   ApiExportRoute: ApiExportRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiTimerRoute: ApiTimerRouteWithChildren,
