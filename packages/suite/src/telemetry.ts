@@ -21,7 +21,19 @@ const analyticsSites: Partial<Record<TelemetryAppId, string>> = {
   posts: "a340ea67-f436-4d9d-bb46-a8c903726dfd",
 };
 
-const errorsDsns: Partial<Record<TelemetryAppId, string>> = {};
+const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
+  site: "https://91352a5b101ba82c7321f4cb353fb0a9@errors.soroi.dev/soroi-site",
+  account: "https://cc3c56663109f1576fecb9f27415c8d0@errors.soroi.dev/soroi-account",
+  notes: "https://37a1d45f94e6ceeecfa308e489652f53@errors.soroi.dev/soroi-notes",
+  issues: "https://9b5124f10f4b20325286ac381d4defd9@errors.soroi.dev/soroi-issues",
+  translate: "https://24e9eac1ff35455435a16684b1ffb69b@errors.soroi.dev/soroi-translate",
+  secrets: "https://7c9d253183a1f5c25478b443a1710ab9@errors.soroi.dev/soroi-secrets",
+  analytics: "https://253077e9dc7e6db26a734a73e68391f6@errors.soroi.dev/soroi-analytics",
+  errors: "https://1498ffcf12c7ddc0f567eb7eeb3ce893@errors.soroi.dev/soroi-errors",
+  design: "https://e72ee0b67ba97d64563f4053651d50df@errors.soroi.dev/soroi-design",
+  git: "https://4ef47cd1783e03dbf9ebcaf04c3c0b71@errors.soroi.dev/soroi-git",
+  posts: "https://830e41fe24f9de83523b3e0a48213fe5@errors.soroi.dev/soroi-posts",
+};
 
 export type TelemetryConfig = {
   analyticsSite?: string;
