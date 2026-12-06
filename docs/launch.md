@@ -92,6 +92,7 @@ Soroi Deploy (deploy.soroi.dev) gives each app its own Docker network. Postgres 
 | `photos` | `soroi_photos` | `POSTGRES_URL` |
 | `split` | `soroi_split` | `POSTGRES_URL` |
 | `time` | `soroi_time` | `POSTGRES_URL` |
+| `map` | `soroi_map` | `POSTGRES_URL` |
 | `analytics` | `soroi_analytics` | `IDENTITY_DATABASE_URL` |
 | `errors` | `soroi_errors` | `IDENTITY_DATABASE_URL` |
 | `git` | `soroi_git` | `SOROI_AUTH_DATABASE_URL` |
