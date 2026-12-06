@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
+import { Route as AppPersonalRouteImport } from './routes/_app.personal'
 import { Route as AppRotateRouteImport } from './routes/_app.rotate'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
@@ -42,6 +43,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppActivityRoute = AppActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPersonalRoute = AppPersonalRouteImport.update({
+  id: '/personal',
+  path: '/personal',
   getParentRoute: () => AppRoute,
 } as any)
 const AppRotateRoute = AppRotateRouteImport.update({
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/mcp': typeof McpRoute
   '/activity': typeof AppActivityRoute
+  '/personal': typeof AppPersonalRoute
   '/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/activity': typeof AppActivityRoute
+  '/personal': typeof AppPersonalRoute
   '/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/mcp': typeof McpRoute
   '/_app/activity': typeof AppActivityRoute
+  '/_app/personal': typeof AppPersonalRoute
   '/_app/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/'
     | '/mcp'
     | '/activity'
+    | '/personal'
     | '/rotate'
     | '/api/health'
     | '/auth/$'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
   to:
     | '/mcp'
     | '/activity'
+    | '/personal'
     | '/rotate'
     | '/api/health'
     | '/auth/$'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/mcp'
     | '/_app/activity'
+    | '/_app/personal'
     | '/_app/rotate'
     | '/api/health'
     | '/auth/$'
@@ -237,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/activity'
       preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/personal': {
+      id: '/_app/personal'
+      path: '/personal'
+      fullPath: '/personal'
+      preLoaderRoute: typeof AppPersonalRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/rotate': {
@@ -337,6 +356,7 @@ const AppPProjectIdRouteWithChildren = AppPProjectIdRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
+  AppPersonalRoute: typeof AppPersonalRoute
   AppRotateRoute: typeof AppRotateRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPProjectIdRoute: typeof AppPProjectIdRouteWithChildren
@@ -346,6 +366,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
+  AppPersonalRoute: AppPersonalRoute,
   AppRotateRoute: AppRotateRoute,
   AppIndexRoute: AppIndexRoute,
   AppPProjectIdRoute: AppPProjectIdRouteWithChildren,

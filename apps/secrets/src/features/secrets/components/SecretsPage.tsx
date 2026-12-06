@@ -1,6 +1,8 @@
 import { buttonVariants } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
+import { VaultItems } from "~/features/items/components/VaultItems";
+import { VaultGate } from "~/features/keys/components/VaultGate";
 import { SecretList } from "~/features/secrets/components/SecretList";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -13,7 +15,7 @@ export function SecretsPage() {
 
   if (!people.hasAccess) {
     return (
-      <div className="rounded-panel border-line text-fg-muted flex flex-col items-start gap-3 border border-dashed p-6">
+      <div className="rounded-panel bg-surface text-fg-muted flex flex-col items-start gap-3 p-6">
         <p>
           You manage who has access to this project, but you have no access
           yourself. Grant it to yourself on the Access tab. The grant is logged.
@@ -28,5 +30,13 @@ export function SecretsPage() {
       </div>
     );
   }
-  return <SecretList projectId={projectId} />;
+  // Projects from before end-to-end encryption keep the server-sealed list until they move.
+  if (people.project.keyVersion === null) {
+    return <SecretList projectId={projectId} />;
+  }
+  return (
+    <VaultGate>
+      {(unlocked) => <VaultItems vaultId={projectId} unlocked={unlocked} />}
+    </VaultGate>
+  );
 }

@@ -1,0 +1,134 @@
+import type { ItemData } from "@soroi/secrets-crypto";
+import type { DecryptedItem } from "~/features/items/items-client";
+import { useState } from "react";
+import {
+  Copy,
+  Eye,
+  EyeOff,
+  History,
+  Pencil,
+  RotateCcw,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
+import { toast } from "sonner";
+import { primaryValue } from "~/features/items/item-kinds";
+import { KindIcon } from "~/features/secrets/components/KindIcon";
+import { copySecret } from "~/ui/copy-secret";
+
+const ICON_BUTTON =
+  "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors";
+
+export function ItemRow({
+  item,
+  canEdit,
+  onEdit,
+  onTrash,
+  onRestore,
+  onHistory,
+}: {
+  item: DecryptedItem;
+  canEdit: boolean;
+  onEdit: (data: ItemData) => void;
+  onTrash: (data: ItemData) => void;
+  onRestore: (data: ItemData) => void;
+  onHistory: () => void;
+}) {
+  const [shown, setShown] = useState(false);
+  const { data, row } = item;
+
+  if (!data) {
+    return (
+      <li className="text-fg-muted flex items-center gap-3 py-2.5 text-sm">
+        <TriangleAlert className="text-danger size-4" />
+        An item that does not open on this device. Sync again, or ask a member
+        for the newest vault key.
+      </li>
+    );
+  }
+
+  const value = primaryValue(data);
+  const subtitle = [data.username, data.urls[0]?.replace(/^https?:\/\//, "")]
+    .filter(Boolean)
+    .join(" · ");
+  const trashed = row.deletedAt !== null;
+
+  return (
+    <li className="flex flex-col gap-2 py-2.5">
+      <div className="flex items-center gap-3">
+        <KindIcon kind={data.kind} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-medium">{data.name}</span>
+          <span className="text-fg-muted text-caption truncate">
+            {subtitle || " "}
+            {row.source.startsWith("agent:") ? " · saved by an AI agent" : ""}
+          </span>
+        </div>
+        <button
+          type="button"
+          className={ICON_BUTTON}
+          aria-label="Copy"
+          onClick={() =>
+            void copySecret(value).then(() =>
+              toast.success("Copied. The clipboard clears in 30 s."),
+            )
+          }
+        >
+          <Copy className="size-4" />
+        </button>
+        <button
+          type="button"
+          className={ICON_BUTTON}
+          aria-label={shown ? "Hide" : "Show"}
+          onClick={() => setShown(!shown)}
+        >
+          {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+        <button
+          type="button"
+          className={ICON_BUTTON}
+          aria-label="History"
+          onClick={onHistory}
+        >
+          <History className="size-4" />
+        </button>
+        {canEdit && !trashed ? (
+          <>
+            <button
+              type="button"
+              className={ICON_BUTTON}
+              aria-label="Edit"
+              onClick={() => onEdit(data)}
+            >
+              <Pencil className="size-4" />
+            </button>
+            <button
+              type="button"
+              className={ICON_BUTTON}
+              aria-label="Move to trash"
+              onClick={() => onTrash(data)}
+            >
+              <Trash2 className="size-4" />
+            </button>
+          </>
+        ) : null}
+        {canEdit && trashed ? (
+          <button
+            type="button"
+            className={ICON_BUTTON}
+            aria-label="Restore"
+            onClick={() => onRestore(data)}
+          >
+            <RotateCcw className="size-4" />
+          </button>
+        ) : null}
+      </div>
+      {shown ? (
+        <pre className="bg-raised rounded-control ml-11 overflow-x-auto px-3 py-2 font-mono text-sm break-all whitespace-pre-wrap">
+          {value}
+          {data.notes ? `\n\n${data.notes}` : ""}
+        </pre>
+      ) : null}
+    </li>
+  );
+}

@@ -71,7 +71,11 @@ export const accessRouter = createTRPCRouter({
       }));
       const active = rows.filter((row) => !row.revokedAt);
       return {
-        project: { id: found.id, name: found.name },
+        project: {
+          id: found.id,
+          name: found.name,
+          keyVersion: found.keyVersion,
+        },
         canManage: isAdmin,
         hasAccess: Boolean(mine),
         canEdit: mine?.canEdit ?? false,
