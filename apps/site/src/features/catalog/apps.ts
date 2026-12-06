@@ -1,7 +1,7 @@
 import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { appLogos, liveApps } from "@soroi/suite";
-import { Mail, Plug } from "lucide-react";
+import { Mail } from "lucide-react";
 
 type BuiltApp = {
   id: SuiteAppId;
@@ -206,15 +206,6 @@ export const apps: SuiteApp[] = [
     job: "E-mail and SMS",
     summary: "One API to send e-mail and SMS from all your apps.",
     icon: Mail,
-  },
-  {
-    id: "ai",
-    status: "soon",
-    name: "Soroi AI",
-    job: "One AI key",
-    summary:
-      "Connect one Claude subscription or API key, and every app can use it.",
-    icon: Plug,
   },
 ];
 
