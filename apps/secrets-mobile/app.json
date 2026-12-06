@@ -1,0 +1,83 @@
+{
+  "expo": {
+    "name": "Secrets",
+    "slug": "soroi-secrets",
+    "version": "0.1.0",
+    "scheme": "soroisecrets",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#faf4ed",
+    "ios": {
+      "bundleIdentifier": "dev.soroi.secrets",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": ["group.dev.soroi.secrets"],
+        "com.apple.developer.authentication-services.autofill-credential-provider": true
+      }
+    },
+    "android": {
+      "package": "dev.soroi.secrets",
+      "adaptiveIcon": {
+        "backgroundColor": "#161b2b",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 96,
+          "backgroundColor": "#faf4ed",
+          "dark": {
+            "backgroundColor": "#191724"
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-web-browser",
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": "Secrets opens your vaults with Face ID."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Secrets opens your vaults with Face ID."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Secrets scans the code that adds a new device.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-font",
+      "@bacons/apple-targets"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "kaareloun"
+  }
+}

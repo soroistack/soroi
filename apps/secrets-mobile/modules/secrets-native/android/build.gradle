@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.soroi.secrets'
+version = '0.1.0'
+
+android {
+  namespace "dev.soroi.secretsnative"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+}
+
+dependencies {
+  implementation "androidx.biometric:biometric:1.4.0"
+  implementation "androidx.fragment:fragment-ktx:1.9.1"
+  // Argon2id in Java bytecode. Only the generator and its BLAKE2b are kept after shrinking.
+  implementation "org.bouncycastle:bcprov-jdk18on:1.87"
+}
