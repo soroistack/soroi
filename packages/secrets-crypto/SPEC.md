@@ -302,9 +302,12 @@ The server keeps relay requests in memory only, so Secrets runs as one process. 
 
 ## Migration from server-sealed (v1 app)
 
+There is no setting or button: every project ends up end-to-end.
+
 1. Each person creates their account keys on their first visit after release.
-2. For each team project, the first member who has keys runs the migration: the server reveals each secret once (`e2e.vaults.migrationSource`, logged as `vault.migrate_start`), the client re-encrypts it as an item, makes the vault key and grants, and seals it to every member with keys. Members without keys get their grant when they create keys (any member with the vault key seals it for them, on their next sync).
-3. When a project has no server-sealed secrets left, the server deletes its `wrappedKey`. When no project needs it, `VAULT_KEY` is removed from the environment.
+2. Right after a member unlocks, their client moves every server-sealed project they can open (any member with access, read or edit): the server reveals each secret once (`e2e.vaults.migrationSource`, logged as `vault.migrate_start`), the client re-encrypts it as an item with the same id, makes the vault key and seals it to every member with keys (`e2e.vaults.migrate`). Members without keys get their grant when they create keys (any member with the vault key seals it for them, on their next sync).
+3. The server deletes the project's server-sealed rows and its `wrappedKey` in the same transaction. Until a member unlocks, the project page asks for the unlock and shows "Encrypting this project…". When no project needs it, `VAULT_KEY` is removed from the environment.
+4. Share links made before the move keep their own copy, sealed with the key in the link, until they expire (7 days at most).
 
 ## Test vectors
 

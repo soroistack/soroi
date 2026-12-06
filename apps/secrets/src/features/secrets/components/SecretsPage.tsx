@@ -1,10 +1,8 @@
 import { buttonVariants } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { MoveToE2eBanner } from "~/features/items/components/MoveToE2eBanner";
 import { VaultItems } from "~/features/items/components/VaultItems";
 import { VaultGate } from "~/features/keys/components/VaultGate";
-import { SecretList } from "~/features/secrets/components/SecretList";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function SecretsPage() {
@@ -31,18 +29,18 @@ export function SecretsPage() {
       </div>
     );
   }
-  // Projects from before end-to-end encryption keep the server-sealed list until they move.
-  if (people.project.keyVersion === null) {
-    return (
-      <div className="flex flex-col gap-6">
-        {people.canEdit ? <MoveToE2eBanner projectId={projectId} /> : null}
-        <SecretList projectId={projectId} />
-      </div>
-    );
-  }
   return (
     <VaultGate>
-      {(unlocked) => <VaultItems vaultId={projectId} unlocked={unlocked} />}
+      {(unlocked) =>
+        // A project from before end-to-end encryption moves right after unlock (MoveServerSealed).
+        people.project.keyVersion === null ? (
+          <p className="bg-surface rounded-panel text-fg-muted px-6 py-16 text-center">
+            Encrypting this project…
+          </p>
+        ) : (
+          <VaultItems vaultId={projectId} unlocked={unlocked} />
+        )
+      }
     </VaultGate>
   );
 }

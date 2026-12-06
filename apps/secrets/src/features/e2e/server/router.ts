@@ -40,7 +40,7 @@ const keyGrant = z.object({ userId: z.uuid(), sealed: sealedBox });
 
 const vaultName = z.string().trim().min(1, "Give the vault a name.").max(60);
 
-async function editableVault(
+async function openableVault(
   ctx: {
     db: Parameters<typeof vaultAccess>[0];
     user: { id: string };
@@ -60,6 +60,14 @@ async function editableVault(
       message: "Vault not found, or you have no access to it.",
     });
   }
+  return access;
+}
+
+async function editableVault(
+  ctx: Parameters<typeof openableVault>[0],
+  vaultId: string,
+) {
+  const access = await openableVault(ctx, vaultId);
   if (!access.canEdit) {
     throw new TRPCError({
       code: "FORBIDDEN",
@@ -297,10 +305,11 @@ export const e2eRouter = createTRPCRouter({
       }),
 
     // Moving a server-sealed project: first the values once, then the sealed items back.
+    // Any member may move it: they can read every value anyway. The first one to unlock does.
     migrationSource: e2eProcedure
       .input(z.object({ vaultId: z.uuid() }))
       .mutation(async ({ ctx, input }) => {
-        const access = await editableVault(ctx, input.vaultId);
+        const access = await openableVault(ctx, input.vaultId);
         return migrationSource(ctx.db, {
           vault: access.project,
           actorId: ctx.user.id,
@@ -319,7 +328,7 @@ export const e2eRouter = createTRPCRouter({
         }),
       )
       .mutation(async ({ ctx, input }) => {
-        const access = await editableVault(ctx, input.vaultId);
+        const access = await openableVault(ctx, input.vaultId);
         await completeMigration(ctx.db, {
           vault: access.project,
           actorId: ctx.user.id,
