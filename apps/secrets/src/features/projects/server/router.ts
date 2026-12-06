@@ -1,8 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { logActivity } from "~/features/activity/server/log";
-import { createProjectKey } from "~/features/vault/server/project-key";
 import { project, projectAccess, secret } from "~/platform/schema";
 import {
   createTRPCRouter,
@@ -68,38 +66,6 @@ export const projectsRouter = createTRPCRouter({
       projects: isAdmin ? rows : rows.filter((row) => row.hasAccess),
     };
   }),
-
-  // The creator gets edit access. Nobody else gets access until someone grants it.
-  create: memberProcedure
-    .input(z.object({ name: projectName }))
-    .mutation(async ({ ctx, input }) => {
-      const id = randomUUID();
-      const { wrapped } = createProjectKey(id);
-      await ctx.db.transaction(async (tx) => {
-        await tx.insert(project).values({
-          id,
-          workspaceId: ctx.workspace.id,
-          name: input.name,
-          wrappedKey: wrapped,
-          createdBy: ctx.user.id,
-        });
-        await tx.insert(projectAccess).values({
-          projectId: id,
-          userId: ctx.user.id,
-          canEdit: true,
-          grantedBy: ctx.user.id,
-        });
-        await logActivity(tx, {
-          workspaceId: ctx.workspace.id,
-          projectId: id,
-          actorId: ctx.user.id,
-          action: "project.create",
-          label: input.name,
-          ip: ctx.ip,
-        });
-      });
-      return { id };
-    }),
 
   rename: editProcedure
     .input(z.object({ name: projectName }))
