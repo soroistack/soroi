@@ -47,6 +47,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "split",
   "sheets",
   "map",
+  "time",
 ]);
 
 export const suiteApps: SuiteApp[] = [
