@@ -43,6 +43,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "docs",
   "photos",
   "split",
+  "sheets",
 ]);
 
 export const suiteApps: SuiteApp[] = [
