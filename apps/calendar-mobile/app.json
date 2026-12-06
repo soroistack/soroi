@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Calendar",
+    "slug": "soroi-calendar",
+    "version": "0.1.0",
+    "scheme": "soroicalendar",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#faf4ed",
+    "ios": {
+      "bundleIdentifier": "dev.soroi.calendar",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "dev.soroi.calendar",
+      "adaptiveIcon": {
+        "backgroundColor": "#161b2b",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 96,
+          "backgroundColor": "#faf4ed",
+          "dark": {
+            "backgroundColor": "#191724"
+          }
+        }
+      ],
+      "expo-web-browser",
+      "expo-secure-store",
+      "expo-font",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "kaareloun"
+  }
+}

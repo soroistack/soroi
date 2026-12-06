@@ -1,0 +1,101 @@
+import type { EventKind } from "~/features/events/kind";
+import type { Repeat } from "~/features/events/repeat";
+import type { DayKey } from "~/features/views/days";
+
+// The router outputs and inputs of apps/calendar that the phone uses. Change them when the server changes.
+
+export type ColorId =
+  | "rose"
+  | "orange"
+  | "amber"
+  | "lime"
+  | "green"
+  | "teal"
+  | "sky"
+  | "indigo"
+  | "violet"
+  | "pink";
+
+export type AccessLevel = "none" | "view" | "edit";
+
+export type CalendarRole = "owner" | "view" | "edit";
+
+export type VisibleCalendar = {
+  id: string;
+  name: string;
+  color: ColorId;
+  ownerId: string;
+  ownerName: string;
+  role: CalendarRole;
+  workspaceAccess: AccessLevel;
+  sharedWith: number;
+  listed: boolean;
+  active: boolean;
+};
+
+export type CalendarList = {
+  calendars: VisibleCalendar[];
+  notesActive: boolean;
+  holidays: {
+    country: string | null;
+    countryName: string | null;
+    active: boolean;
+  };
+};
+
+export type EventFields = {
+  calendarId: string;
+  kind: EventKind;
+  birthYearKnown: boolean;
+  title: string;
+  startsAt: Date;
+  endsAt: Date;
+  allDay: boolean;
+  repeat: Repeat;
+  repeatUntil: string | null;
+  location: string;
+  notes: string;
+};
+
+export type Occurrence = Omit<EventFields, "startsAt" | "endsAt"> & {
+  id: string;
+  start: Date;
+  end: Date;
+  seriesStart: Date;
+  seriesEnd: Date;
+};
+
+export type NotesWhen = {
+  date: string;
+  time: string | null;
+  endDate: string | null;
+  endTime: string | null;
+  remind: number | null;
+};
+
+export type NotesTask = {
+  pageId: string;
+  title: string;
+  when: NotesWhen;
+  // Null for a dated page that is not a task.
+  done: boolean | null;
+};
+
+export type Holiday = { date: DayKey; name: string; localName: string };
+
+export type Agenda = {
+  occurrences: Occurrence[];
+  tasks: NotesTask[];
+  holidays: Holiday[];
+};
+
+export type PlanInput = {
+  pageId: string;
+  when: {
+    date: string;
+    time: string | null;
+    endDate: string | null;
+    endTime: string | null;
+  } | null;
+  done: boolean | null;
+};
