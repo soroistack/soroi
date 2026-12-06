@@ -148,6 +148,7 @@ export async function pushItems(
         log.push({
           workspaceId: vault.project.workspaceId,
           projectId: vault.project.id,
+          secretId: pushed.id,
           actorId: input.userId,
           action: outcome.action,
           label: vault.project.name,

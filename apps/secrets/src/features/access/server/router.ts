@@ -10,6 +10,7 @@ import { authUser } from "~/platform/auth-tables";
 import {
   project,
   projectAccess,
+  item,
   rotationDismissal,
   secret,
 } from "~/platform/schema";
@@ -185,7 +186,18 @@ export const accessRouter = createTRPCRouter({
             eq(secret.projectId, ctx.project.id),
           ),
         );
-      if (!grant || !target) {
+      const [endToEnd] = target
+        ? []
+        : await ctx.db
+            .select({ id: item.id })
+            .from(item)
+            .where(
+              and(
+                eq(item.id, input.secretId),
+                eq(item.projectId, ctx.project.id),
+              ),
+            );
+      if (!grant || !(target || endToEnd)) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "Revoke or secret not found.",
@@ -205,8 +217,8 @@ export const accessRouter = createTRPCRouter({
         secretId: input.secretId,
         actorId: ctx.user.id,
         subjectId: grant.userId,
-        action: "rotation.dismiss",
-        label: target.name,
+        action: target ? "rotation.dismiss" : "item.keep",
+        label: target ? target.name : ctx.project.name,
         ip: ctx.ip,
       });
       return { ok: true };

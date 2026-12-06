@@ -494,6 +494,43 @@ export const e2eRouter = createTRPCRouter({
   }),
 
   items: createTRPCRouter({
+    // Counts toward the rotation list: an item a person opened is the first one to change after they leave.
+    opened: e2eProcedure
+      .input(
+        z.object({
+          itemId: z.uuid(),
+          how: z.enum(["reveal", "copy"]),
+        }),
+      )
+      .mutation(async ({ ctx, input }) => {
+        const [found] = await ctx.db
+          .select({ projectId: item.projectId })
+          .from(item)
+          .where(eq(item.id, input.itemId));
+        const vault = found
+          ? await vaultAccess(
+              ctx.db,
+              ctx.user.id,
+              ctx.workspaceId,
+              found.projectId,
+            )
+          : undefined;
+        if (!vault) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Item not found." });
+        }
+        if (vault.project.workspaceId) {
+          await logActivity(ctx.db, {
+            workspaceId: vault.project.workspaceId,
+            projectId: vault.project.id,
+            secretId: input.itemId,
+            actorId: ctx.user.id,
+            action: input.how === "copy" ? "item.copy" : "item.reveal",
+            label: vault.project.name,
+            ip: ctx.ip,
+          });
+        }
+        return { ok: true };
+      }),
     history: e2eProcedure
       .input(z.object({ itemId: z.uuid() }))
       .query(async ({ ctx, input }) => {

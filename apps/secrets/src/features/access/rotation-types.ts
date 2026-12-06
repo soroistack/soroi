@@ -9,8 +9,10 @@ export type RotationRow = {
   projectId: string;
   projectName: string;
   secretId: string;
-  secretName: string;
-  kind: SecretKind;
+  // Null for end-to-end items: the server cannot read their names.
+  secretName: string | null;
+  kind: SecretKind | null;
+  encrypted: boolean;
   valueChangedAt: Date;
   opened: number;
   lastOpenedAt: Date | null;
