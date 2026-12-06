@@ -20,6 +20,7 @@ export function AppShell() {
         }}
         nav={
           <>
+            <NavLink to="/personal">Personal</NavLink>
             <NavLink to="/" exact>
               Projects
             </NavLink>
@@ -32,6 +33,7 @@ export function AppShell() {
         }
         mobileNav={
           <>
+            <NavTab to="/personal">Personal</NavTab>
             <NavTab to="/" exact>
               Projects
             </NavTab>

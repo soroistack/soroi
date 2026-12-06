@@ -23,9 +23,9 @@ export async function pullVaults(
     .filter((vault) => vault.project.keyVersion !== null)
     .map((vault) => vault.project.id);
 
-  const [keys, grants, items, pending] =
+  const [keys, grants, items, pending, members] =
     e2eIds.length === 0
-      ? [[], [], [], []]
+      ? [[], [], [], [], []]
       : await Promise.all([
           db.select().from(vaultKey).where(inArray(vaultKey.projectId, e2eIds)),
           db
@@ -49,6 +49,18 @@ export async function pullVaults(
             )
             .orderBy(asc(item.seq)),
           membersWithoutKey(db, e2eIds),
+          db
+            .select({
+              projectId: projectAccess.projectId,
+              userId: projectAccess.userId,
+            })
+            .from(projectAccess)
+            .where(
+              and(
+                inArray(projectAccess.projectId, e2eIds),
+                isNull(projectAccess.revokedAt),
+              ),
+            ),
         ]);
 
   return {
@@ -77,6 +89,13 @@ export async function pullVaults(
               mine.find((grant) => grant.keyVersion === key.keyVersion)
                 ?.sealed ?? null,
           })),
+        // Everyone with access now. A key change seals the new key for each of them.
+        memberIds:
+          vault.kind === "personal"
+            ? [userId]
+            : members
+                .filter((row) => row.projectId === vault.id)
+                .map((row) => row.userId),
         // People with access and vault keys of their own, but no copy of this vault's key yet.
         pendingMembers: holdsCurrentKey
           ? pending.filter(
