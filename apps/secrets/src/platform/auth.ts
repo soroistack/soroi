@@ -32,6 +32,8 @@ export const auth = createAuth({
     acceptInvite: accountUrl("/invite"),
   },
   workspaces: { roles: ROLES },
+  // The desktop and phone apps sign in with a workspace-bound API token. The own prefix keeps it out of other suite apps.
+  tokens: { prefix: "ss" },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,
 });

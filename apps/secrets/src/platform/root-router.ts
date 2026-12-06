@@ -1,5 +1,6 @@
 import { accessRouter } from "~/features/access/server/router";
 import { activityRouter } from "~/features/activity/server/router";
+import { e2eRouter } from "~/features/e2e/server/router";
 import { peopleRouter } from "~/features/people/server/router";
 import { projectsRouter } from "~/features/projects/server/router";
 import { rotationRouter } from "~/features/rotation/server/router";
@@ -15,6 +16,7 @@ export const appRouter = createTRPCRouter({
   rotation: rotationRouter,
   activity: activityRouter,
   shares: sharesRouter,
+  e2e: e2eRouter,
 });
 
 export type AppRouter = typeof appRouter;
