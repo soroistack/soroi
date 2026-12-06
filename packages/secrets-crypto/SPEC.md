@@ -19,7 +19,7 @@ This file is the contract between the web app (`apps/secrets`), the desktop app 
 
 - Bytes travel as base64url without padding.
 - Strings are UTF-8. A master password is NFKC-normalized before hashing.
-- JSON inside ciphertexts has sorted keys only for test vectors. Readers never depend on key order.
+- Readers never depend on JSON key order. Test vectors give the exact JSON string (`json`) that was sealed, so an implementation seals those bytes to compare.
 
 ## Primitives
 
