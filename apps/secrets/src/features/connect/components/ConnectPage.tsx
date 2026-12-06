@@ -1,15 +1,16 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
-import { Button, TextField } from "@soroi/ui";
+import { Button } from "@soroi/ui";
 import { connectDesktop, connectMobile } from "~/features/connect/functions";
 import { Logo } from "~/features/shell/components/Logo";
+import { accountUrl } from "~/platform/account-links";
 
 export type ConnectTarget =
   | { kind: "desktop"; port: number; state: string }
   | { kind: "phone"; challenge: string; state: string; redirect: string };
 
-type Step = "ask" | "password" | "busy" | "done";
+type Step = "ask" | "busy" | "done";
 
 const COPY = {
   desktop: {
@@ -34,35 +35,28 @@ export function ConnectPage({
   email: string;
 }) {
   const [step, setStep] = useState<Step>("ask");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const copy = COPY[target?.kind ?? "desktop"];
 
   async function connect(event: FormEvent) {
     event.preventDefault();
     if (!target) return;
-    const asked = step === "password";
     setStep("busy");
     setError(null);
-    const pw = asked ? password : undefined;
     const result =
       target.kind === "desktop"
-        ? await connectDesktop({ data: { password: pw } })
-        : await connectMobile({
-            data: { challenge: target.challenge, password: pw },
-          });
+        ? await connectDesktop()
+        : await connectMobile({ data: { challenge: target.challenge } });
     if (!result.ok) {
+      // Only Account may check a password. It sends the person back here to press Connect again.
       if (result.error === "reauth_required") {
-        setStep("password");
-        if (asked) setError(messages.en.reauth_required);
+        window.location.assign(
+          accountUrl(`/reauth?next=${encodeURIComponent(window.location.href)}`),
+        );
         return;
       }
-      setError(
-        result.error === "invalid_credentials"
-          ? "Wrong password."
-          : messages.en[result.error],
-      );
-      setStep(asked ? "password" : "ask");
+      setError(messages.en[result.error]);
+      setStep("ask");
       return;
     }
     setStep("done");
@@ -107,16 +101,6 @@ export function ConnectPage({
       </div>
       {target && step !== "done" ? (
         <form onSubmit={connect} className="flex flex-col gap-4">
-          {step === "password" || (step === "busy" && password) ? (
-            <TextField
-              label="Your Soroi password"
-              type="password"
-              autoComplete="current-password"
-              autoFocus
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          ) : null}
           {error ? <p className="text-danger text-sm">{error}</p> : null}
           <Button
             type="submit"
