@@ -25,6 +25,7 @@ import { Route as AppPProjectIdRouteImport } from './routes/_app.p.$projectId'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppPeopleUserIdRouteImport } from './routes/_app.people.$userId'
 import { Route as ApiConnectTokenRouteImport } from './routes/api.connect.token'
+import { Route as ApiRelayListenRouteImport } from './routes/api.relay.listen'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppPProjectIdIndexRouteImport } from './routes/_app.p.$projectId.index'
 import { Route as AppPProjectIdAccessRouteImport } from './routes/_app.p.$projectId.access'
@@ -109,6 +110,11 @@ const ApiConnectTokenRoute = ApiConnectTokenRouteImport.update({
   path: '/api/connect/token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRelayListenRoute = ApiRelayListenRouteImport.update({
+  id: '/api/relay/listen',
+  path: '/api/relay/listen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/p/$projectId': typeof AppPProjectIdRouteWithChildren
   '/people/$userId': typeof AppPeopleUserIdRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
+  '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/people/': typeof AppPeopleIndexRoute
   '/p/$projectId/access': typeof AppPProjectIdAccessRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/people/$userId': typeof AppPeopleUserIdRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
+  '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/people': typeof AppPeopleIndexRoute
   '/p/$projectId/access': typeof AppPProjectIdAccessRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/_app/p/$projectId': typeof AppPProjectIdRouteWithChildren
   '/_app/people/$userId': typeof AppPeopleUserIdRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
+  '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/p/$projectId/access': typeof AppPProjectIdAccessRoute
@@ -211,6 +220,7 @@ export interface FileRouteTypes {
     | '/p/$projectId'
     | '/people/$userId'
     | '/api/connect/token'
+    | '/api/relay/listen'
     | '/api/trpc/$'
     | '/people/'
     | '/p/$projectId/access'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/'
     | '/people/$userId'
     | '/api/connect/token'
+    | '/api/relay/listen'
     | '/api/trpc/$'
     | '/people'
     | '/p/$projectId/access'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/_app/p/$projectId'
     | '/_app/people/$userId'
     | '/api/connect/token'
+    | '/api/relay/listen'
     | '/api/trpc/$'
     | '/_app/people/'
     | '/_app/p/$projectId/access'
@@ -269,6 +281,7 @@ export interface RootRouteChildren {
   AuthSplatRoute: typeof AuthSplatRoute
   SShareIdRoute: typeof SShareIdRoute
   ApiConnectTokenRoute: typeof ApiConnectTokenRoute
+  ApiRelayListenRoute: typeof ApiRelayListenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiConnectTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/relay/listen': {
+      id: '/api/relay/listen'
+      path: '/api/relay/listen'
+      fullPath: '/api/relay/listen'
+      preLoaderRoute: typeof ApiRelayListenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -466,6 +486,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthSplatRoute: AuthSplatRoute,
   SShareIdRoute: SShareIdRoute,
   ApiConnectTokenRoute: ApiConnectTokenRoute,
+  ApiRelayListenRoute: ApiRelayListenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

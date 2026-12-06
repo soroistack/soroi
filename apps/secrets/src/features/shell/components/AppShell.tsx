@@ -1,5 +1,6 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
+import { RelayAgent } from "~/features/relay/components/RelayAgent";
 import { openWorkspace, signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -49,6 +50,7 @@ export function AppShell() {
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Outlet />
       </div>
+      <RelayAgent />
     </div>
   );
 }

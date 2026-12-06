@@ -11,6 +11,7 @@ import { devicesRouter } from "~/features/e2e/server/devices-router";
 import { e2eProcedure } from "~/features/e2e/server/e2e-procedure";
 import { pullVaults } from "~/features/e2e/server/pull";
 import { pushItems } from "~/features/e2e/server/push";
+import { respond, sourceOf } from "~/features/relay/server/relay-hub";
 import {
   accessibleVaults,
   vaultAccess,
@@ -168,16 +169,48 @@ export const e2eRouter = createTRPCRouter({
               }),
             )
             .max(500),
+          // Set when a device writes for an agent's request. History then shows the agent.
+          relayRequestId: z.uuid().optional(),
         }),
       )
-      .mutation(({ ctx, input }) =>
-        pushItems(ctx.db, {
+      .mutation(({ ctx, input }) => {
+        const source = input.relayRequestId
+          ? sourceOf(ctx.user.id, input.relayRequestId)
+          : "user";
+        if (!source) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "The agent's request already ended.",
+          });
+        }
+        return pushItems(ctx.db, {
           userId: ctx.user.id,
           workspaceId: ctx.workspaceId,
           ip: ctx.ip,
+          source,
           items: input.items,
+        });
+      }),
+  }),
+
+  relay: createTRPCRouter({
+    respond: e2eProcedure
+      .input(
+        z.object({
+          requestId: z.uuid(),
+          output: z.unknown().optional(),
+          error: z.string().max(500).optional(),
         }),
-      ),
+      )
+      .mutation(({ ctx, input }) => ({
+        accepted: respond(
+          ctx.user.id,
+          input.requestId,
+          input.error === undefined
+            ? { ok: true, output: input.output ?? null }
+            : { ok: false, error: input.error },
+        ),
+      })),
   }),
 
   vaults: createTRPCRouter({

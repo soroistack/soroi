@@ -1,28 +1,34 @@
 import { randomUUID } from "node:crypto";
+import type { ItemData, ItemKind } from "@soroi/secrets-crypto";
+import type { VaultAccess } from "~/features/e2e/server/vault-access";
+import type { RelayTool } from "~/features/relay/relay-types";
 import type { DbOrTx } from "~/platform/db";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { fromB64url, sealItemToInbox } from "@soroi/secrets-crypto";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod/v4";
-import { logActivity } from "~/features/activity/server/log";
-import {
-  cleanSecret,
-  KINDS,
-  SECRET_KINDS,
-  secretInput,
-} from "~/features/secrets/secret-kinds";
-import { openFields, sealFields } from "~/features/secrets/server/sealing";
-import { project, projectAccess, secret } from "~/platform/schema";
+import { pushItems } from "~/features/e2e/server/push";
+import { accessibleVaults } from "~/features/e2e/server/vault-access";
+import { ITEM_KIND_LIST, ITEM_KINDS } from "~/features/items/item-kinds";
+import { cleanFoundItems, type FoundItem } from "~/features/mcp/found-items";
+import { ask } from "~/features/relay/server/relay-hub";
+import { KINDS } from "~/features/secrets/secret-kinds";
+import { secret, vaultKey } from "~/platform/schema";
 
 // The person and agent behind one MCP call, from Account's relay token.
 export interface McpActor {
   userId: string;
   workspaceId: string;
   canWrite: boolean;
+  // One agent connection of the person. Its writes are stored as "agent:<connectionId>".
+  connectionId: string;
+  clientName: string;
 }
 
 export interface ToolContext {
   db: DbOrTx;
   actor: McpActor;
   baseUrl: string;
+  relay?: typeof ask;
 }
 
 export interface ToolOutput {
@@ -47,233 +53,334 @@ function defineTool<TInput>(tool: McpTool<TInput>) {
 
 const fail = (text: string): ToolOutput => ({ isError: true, text });
 
-const projectUrl = (ctx: ToolContext, id: string) => `${ctx.baseUrl}/p/${id}`;
+const vaultUrl = (ctx: ToolContext, vault: VaultAccess) =>
+  vault.project.kind === "personal"
+    ? `${ctx.baseUrl}/personal`
+    : `${ctx.baseUrl}/p/${vault.project.id}`;
 
-// The projects the person has an active grant for. Like projectProcedure, admin status alone opens nothing.
-function grantedProjects(ctx: ToolContext) {
-  return ctx.db
-    .select({ project, canEdit: projectAccess.canEdit })
-    .from(project)
-    .innerJoin(
-      projectAccess,
-      and(
-        eq(projectAccess.projectId, project.id),
-        eq(projectAccess.userId, ctx.actor.userId),
-        isNull(projectAccess.revokedAt),
-      ),
-    )
-    .where(eq(project.workspaceId, ctx.actor.workspaceId))
-    .orderBy(asc(project.name));
-}
+const vaultName = (vault: VaultAccess) =>
+  vault.project.kind === "personal" ? "Personal" : vault.project.name;
 
-async function projectByRef(ctx: ToolContext, ref: string) {
-  const rows = await grantedProjects(ctx);
+const source = (ctx: ToolContext) => `agent:${ctx.actor.connectionId}`;
+
+async function vaultByRef(ctx: ToolContext, ref: string) {
+  const vaults = await accessibleVaults(
+    ctx.db,
+    ctx.actor.userId,
+    ctx.actor.workspaceId,
+  );
   const wanted = ref.trim().toLowerCase();
   return (
-    rows.find((row) => row.project.id === ref.trim()) ??
-    rows.find((row) => row.project.name.toLowerCase() === wanted)
+    vaults.find((vault) => vault.project.id === ref.trim()) ??
+    vaults.find((vault) => vaultName(vault).toLowerCase() === wanted)
   );
 }
 
-async function secretByRef(ctx: ToolContext, projectId: string, ref: string) {
+const noVault = (ref: string) =>
+  fail(
+    `No vault "${ref}" that you can open. Call list_vaults. An admin gives access in Secrets.`,
+  );
+
+const serverSealed = (ctx: ToolContext, vault: VaultAccess) =>
+  fail(
+    `${vaultName(vault)} is not end-to-end encrypted yet. A member moves it in Secrets first: ${vaultUrl(ctx, vault)}`,
+  );
+
+async function relay(
+  ctx: ToolContext,
+  tool: RelayTool,
+  input: Record<string, unknown>,
+) {
+  return (ctx.relay ?? ask)({
+    userId: ctx.actor.userId,
+    workspaceId: ctx.actor.workspaceId,
+    tool,
+    input,
+    agent: ctx.actor.clientName,
+    source: source(ctx),
+  });
+}
+
+// Projects still sealed by the server have plain names, so they are searched here.
+async function findServerSealed(
+  ctx: ToolContext,
+  vaults: VaultAccess[],
+  query: string,
+): Promise<FoundItem[]> {
+  if (vaults.length === 0) return [];
   const rows = await ctx.db
     .select()
     .from(secret)
-    .where(eq(secret.projectId, projectId))
+    .where(
+      inArray(
+        secret.projectId,
+        vaults.map((vault) => vault.project.id),
+      ),
+    )
     .orderBy(asc(secret.name));
-  const wanted = ref.trim().toLowerCase();
-  return (
-    rows.find((row) => row.id === ref.trim()) ??
-    rows.find((row) => row.name.toLowerCase() === wanted)
-  );
+  const wanted = query.trim().toLowerCase();
+  return rows
+    .filter(
+      (row) =>
+        !wanted ||
+        [row.name, row.url ?? "", row.username ?? ""].some((text) =>
+          text.toLowerCase().includes(wanted),
+        ),
+    )
+    .map((row) => {
+      const vault = vaults.find((item) => item.project.id === row.projectId)!;
+      return {
+        id: row.id,
+        vault: vaultName(vault),
+        name: row.name,
+        kind: row.kind,
+        sites: row.url ? [row.url] : [],
+        username: row.username ?? "",
+        fields: KINDS[row.kind].hidden.map((field) => field.key),
+        ref: `secret://${vaultName(vault)}/${row.name}`,
+        endToEnd: false,
+      };
+    });
 }
 
-const noProject = (ref: string) =>
-  fail(
-    `No project "${ref}" that you can open. Call list_projects. An admin gives access in Secrets.`,
-  );
+const vaultRef = z.string().min(1).describe("Vault name or id.");
+const itemRef = z.string().min(1).describe("Item name or id.");
 
-const projectRef = z.string().min(1).describe("Project name or id.");
-const secretRef = z.string().min(1).describe("Secret name or id.");
-
-const fieldsHelp = SECRET_KINDS.map(
-  (kind) =>
-    `${kind}: ${KINDS[kind].hidden.map((field) => field.key).join(", ")}`,
-).join("; ");
+const fieldsHelp = ITEM_KIND_LIST.map(
+  (kind) => `${kind}: ${ITEM_KINDS[kind].field.id}`,
+).join(", ");
 
 export const tools: McpTool[] = [
   defineTool({
-    name: "list_projects",
-    title: "List projects",
+    name: "list_vaults",
+    title: "List vaults",
     description:
-      "Lists the projects whose secrets the person can open, and whether they can change them.",
+      "Lists the vaults the person can open: their personal vault and the team vaults of this workspace.",
     write: false,
     input: z.object({}),
     run: async (ctx) => {
-      const rows = await grantedProjects(ctx);
+      const vaults = await accessibleVaults(
+        ctx.db,
+        ctx.actor.userId,
+        ctx.actor.workspaceId,
+      );
+      if (vaults.length === 0) {
+        return { text: "No vaults you can open." };
+      }
       return {
-        text:
-          rows.length === 0
-            ? "No projects you can open."
-            : `${rows.length} project${rows.length === 1 ? "" : "s"}.`,
-        data:
-          rows.length === 0
-            ? undefined
-            : rows.map((row) => ({
-                id: row.project.id,
-                name: row.project.name,
-                canEdit: row.canEdit,
-                url: projectUrl(ctx, row.project.id),
-              })),
+        text: `${vaults.length} vault${vaults.length === 1 ? "" : "s"}.`,
+        data: vaults
+          .map((vault) => ({
+            id: vault.project.id,
+            name: vaultName(vault),
+            kind: vault.project.kind,
+            canEdit: vault.canEdit,
+            endToEnd: vault.project.keyVersion !== null,
+            url: vaultUrl(ctx, vault),
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
       };
     },
   }),
   defineTool({
-    name: "list_secrets",
-    title: "List secrets",
+    name: "find_items",
+    title: "Find items",
     description:
-      "Lists the secrets of a project with their kind, URL and username. Hidden values stay hidden; use reveal_secret.",
+      "Finds items by name, site or username. Returns names, kinds, sites, field ids and secret:// references, never values. Put the references in .env files and run the command with `soroi-secrets run -- <command>`, which fills in the values. Names are end-to-end encrypted, so one of the person's devices with Secrets unlocked answers.",
     write: false,
-    input: z.object({ project: projectRef }),
-    run: async (ctx, input) => {
-      const granted = await projectByRef(ctx, input.project);
-      if (!granted) return noProject(input.project);
-      const rows = await ctx.db
-        .select({
-          id: secret.id,
-          kind: secret.kind,
-          name: secret.name,
-          url: secret.url,
-          username: secret.username,
-          updatedAt: secret.updatedAt,
-        })
-        .from(secret)
-        .where(eq(secret.projectId, granted.project.id))
-        .orderBy(asc(secret.name));
-      return {
-        text: `${rows.length} secret${rows.length === 1 ? "" : "s"} in ${granted.project.name}.`,
-        data: rows.length === 0 ? undefined : rows,
-      };
-    },
-  }),
-  defineTool({
-    name: "reveal_secret",
-    title: "Reveal secret",
-    description:
-      "Returns the hidden values of one secret. The project's activity log shows that the person revealed it to an AI agent. Reveal only what the task needs, and never print values the user did not ask to see.",
-    write: false,
-    input: z.object({ project: projectRef, secret: secretRef }),
-    run: async (ctx, input) => {
-      const granted = await projectByRef(ctx, input.project);
-      if (!granted) return noProject(input.project);
-      const found = await secretByRef(ctx, granted.project.id, input.secret);
-      if (!found)
-        return fail(`No secret "${input.secret}" in ${granted.project.name}.`);
-      const fields = openFields(granted.project, found.id, found.sealed);
-      await logActivity(ctx.db, {
-        workspaceId: ctx.actor.workspaceId,
-        projectId: granted.project.id,
-        secretId: found.id,
-        actorId: ctx.actor.userId,
-        action: "secret.agent_reveal",
-        label: found.name,
-        ip: null,
-      });
-      return {
-        text: `${found.name} (${found.kind}).`,
-        data: {
-          name: found.name,
-          kind: found.kind,
-          url: found.url,
-          username: found.username,
-          fields,
-        },
-      };
-    },
-  }),
-  defineTool({
-    name: "save_secret",
-    title: "Add or change a secret",
-    description: `Adds a secret, or changes the one with this name. Hidden values go in fields, by kind (${fieldsHelp}). When changing, fields you leave out keep their value.`,
-    write: true,
     input: z.object({
-      project: projectRef,
-      kind: z.enum(SECRET_KINDS),
-      name: z.string().trim().min(1).max(120),
-      url: z.string().trim().max(500).optional(),
-      username: z.string().trim().max(200).optional(),
-      fields: z.record(z.string(), z.string().max(20_000)).default({}),
+      query: z
+        .string()
+        .max(200)
+        .default("")
+        .describe("Words in the name, site or username. Empty lists all."),
+      vault: vaultRef.optional(),
     }),
     run: async (ctx, input) => {
-      const granted = await projectByRef(ctx, input.project);
-      if (!granted) return noProject(input.project);
-      if (!granted.canEdit) {
-        return fail(`You can read ${granted.project.name}, but not change it.`);
+      let vaults = await accessibleVaults(
+        ctx.db,
+        ctx.actor.userId,
+        ctx.actor.workspaceId,
+      );
+      if (input.vault) {
+        const one = await vaultByRef(ctx, input.vault);
+        if (!one) return noVault(input.vault);
+        vaults = [one];
       }
-      const found = await secretByRef(ctx, granted.project.id, input.name);
-      const before = found
-        ? openFields(granted.project, found.id, found.sealed)
-        : {};
-      const parsed = secretInput.safeParse({
-        kind: input.kind,
-        name: found?.name ?? input.name,
-        url: input.url ?? found?.url ?? undefined,
-        username: input.username ?? found?.username ?? undefined,
-        fields: { ...before, ...input.fields },
-      });
-      if (!parsed.success) {
-        return fail(
-          parsed.error.issues.map((issue) => issue.message).join(" "),
-        );
-      }
-      const clean = cleanSecret(parsed.data);
-      const id = found?.id ?? randomUUID();
-      const sealed = sealFields(granted.project, id, clean.fields);
-      const now = new Date();
-      await ctx.db.transaction(async (tx) => {
-        if (found) {
-          // Only a change of a hidden value counts as a rotation.
-          const valueChanged =
-            JSON.stringify(before) !== JSON.stringify(clean.fields);
-          await tx
-            .update(secret)
-            .set({
-              kind: clean.kind,
-              name: clean.name,
-              url: clean.url,
-              username: clean.username,
-              sealed,
-              updatedBy: ctx.actor.userId,
-              updatedAt: now,
-              ...(valueChanged ? { valueChangedAt: now } : {}),
-            })
-            .where(eq(secret.id, found.id));
-        } else {
-          await tx.insert(secret).values({
-            id,
-            projectId: granted.project.id,
-            kind: clean.kind,
-            name: clean.name,
-            url: clean.url,
-            username: clean.username,
-            sealed,
-            createdBy: ctx.actor.userId,
-            updatedBy: ctx.actor.userId,
-          });
-        }
-        await logActivity(tx, {
-          workspaceId: ctx.actor.workspaceId,
-          projectId: granted.project.id,
-          secretId: id,
-          actorId: ctx.actor.userId,
-          action: found ? "secret.update" : "secret.create",
-          label: clean.name,
-          ip: null,
+      const sealed = vaults.filter((vault) => vault.project.keyVersion === null);
+      const endToEnd = vaults.filter(
+        (vault) => vault.project.keyVersion !== null,
+      );
+      const found = await findServerSealed(ctx, sealed, input.query);
+      let note = "";
+      if (endToEnd.length > 0) {
+        const answer = await relay(ctx, "find_items", {
+          query: input.query,
+          vaultIds: endToEnd.map((vault) => vault.project.id),
         });
-      });
+        if (answer.ok) {
+          found.push(...cleanFoundItems(answer.output));
+        } else {
+          note = ` End-to-end vaults were not searched: ${answer.error}`;
+        }
+      }
       return {
-        text: `${found ? "Changed" : "Added"} ${clean.name}. Open ${projectUrl(ctx, granted.project.id)}`,
+        text: `${found.length} item${found.length === 1 ? "" : "s"}.${note}`,
+        data: found.length === 0 ? undefined : found,
+        isError: found.length === 0 && note !== "" ? true : undefined,
+      };
+    },
+  }),
+  defineTool({
+    name: "save_item",
+    title: "Save an item",
+    description: `Adds an item to a vault, or changes one when "item" names it. The value goes in fields under the kind's field id (${fieldsHelp}); other ids add more fields. When changing, fields you leave out keep their value. Every change is a new version: the person can restore old ones, and undo_changes reverts this agent's changes. Changing an existing item needs one of the person's devices online.`,
+    write: true,
+    input: z.object({
+      vault: vaultRef,
+      item: itemRef.optional().describe("The item to change. Leave out to add."),
+      kind: z.enum(ITEM_KIND_LIST).optional(),
+      name: z.string().trim().min(1).max(120).optional(),
+      url: z.string().trim().max(500).optional(),
+      username: z.string().trim().max(200).optional(),
+      fields: z
+        .record(z.string().regex(/^[\w-]{1,40}$/), z.string().max(20_000))
+        .default({}),
+      notes: z.string().max(20_000).optional(),
+    }),
+    run: async (ctx, input) => {
+      const vault = await vaultByRef(ctx, input.vault);
+      if (!vault) return noVault(input.vault);
+      if (!vault.canEdit) {
+        return fail(`You can read ${vaultName(vault)}, but not change it.`);
+      }
+      if (vault.project.keyVersion === null) return serverSealed(ctx, vault);
+      if (input.item) {
+        const answer = await relay(ctx, "save_item", {
+          vaultId: vault.project.id,
+          item: input.item,
+          kind: input.kind,
+          name: input.name,
+          url: input.url,
+          username: input.username,
+          fields: input.fields,
+          notes: input.notes,
+        });
+        return answer.ok
+          ? { text: `Changed ${input.item} in ${vaultName(vault)}.` }
+          : fail(answer.error);
+      }
+      if (!input.kind || !input.name) {
+        return fail("A new item needs a kind and a name.");
+      }
+      return addItem(ctx, vault, { ...input, kind: input.kind, name: input.name });
+    },
+  }),
+  defineTool({
+    name: "trash_item",
+    title: "Move an item to the trash",
+    description:
+      "Moves an item to the trash. The person approves it on one of their devices. Items stay restorable in the trash for 30 days.",
+    write: true,
+    input: z.object({ vault: vaultRef, item: itemRef }),
+    run: async (ctx, input) => {
+      const vault = await vaultByRef(ctx, input.vault);
+      if (!vault) return noVault(input.vault);
+      if (vault.project.keyVersion === null) return serverSealed(ctx, vault);
+      const answer = await relay(ctx, "trash_item", {
+        vaultId: vault.project.id,
+        item: input.item,
+      });
+      return answer.ok
+        ? { text: `Moved ${input.item} to the trash.` }
+        : fail(answer.error);
+    },
+  }),
+  defineTool({
+    name: "undo_changes",
+    title: "Undo this agent's changes",
+    description:
+      "Restores every item this agent added, changed or trashed in the last hours to how it was before. The person approves it on one of their devices.",
+    write: true,
+    input: z.object({
+      hours: z.number().int().min(1).max(168).default(24),
+    }),
+    run: async (ctx, input) => {
+      const answer = await relay(ctx, "undo_changes", { hours: input.hours });
+      if (!answer.ok) return fail(answer.error);
+      const restored = (answer.output as { restored?: unknown })?.restored;
+      return {
+        text: `Restored ${typeof restored === "number" ? restored : 0} item(s).`,
       };
     },
   }),
 ];
+
+// A new item needs no device: the server seals it to the vault's inbox key, which only members can open.
+async function addItem(
+  ctx: ToolContext,
+  vault: VaultAccess,
+  input: {
+    kind: ItemKind;
+    name: string;
+    url?: string;
+    username?: string;
+    fields: Record<string, string>;
+    notes?: string;
+  },
+) {
+  const keyVersion = vault.project.keyVersion!;
+  const [key] = await ctx.db
+    .select({ inboxPublic: vaultKey.inboxPublic })
+    .from(vaultKey)
+    .where(
+      and(
+        eq(vaultKey.projectId, vault.project.id),
+        eq(vaultKey.keyVersion, keyVersion),
+      ),
+    );
+  if (!key) return fail("The vault has no key yet. Open it in Secrets once.");
+  const main = ITEM_KINDS[input.kind].field;
+  const data: ItemData = {
+    kind: input.kind,
+    name: input.name,
+    urls: input.url ? [input.url] : [],
+    username: input.username ?? "",
+    fields: Object.entries(input.fields).map(([id, value]) => ({
+      id,
+      label: id === main.id ? main.label : id,
+      type: "secret",
+      value,
+    })),
+    notes: input.notes ?? "",
+    tags: [],
+  };
+  const itemId = randomUUID();
+  const { results } = await pushItems(ctx.db, {
+    userId: ctx.actor.userId,
+    workspaceId: ctx.actor.workspaceId,
+    ip: null,
+    source: source(ctx),
+    items: [
+      {
+        id: itemId,
+        vaultId: vault.project.id,
+        baseVersion: 0,
+        keyVersion,
+        blob: sealItemToInbox(
+          fromB64url(key.inboxPublic),
+          { vaultId: vault.project.id, itemId, version: 1 },
+          data,
+        ),
+        valueChanged: true,
+        deleted: false,
+      },
+    ],
+  });
+  const result = results[0]!;
+  if (result.status !== "accepted") return fail(result.reason);
+  return {
+    text: `Added ${input.name} to ${vaultName(vault)}. Use secret://${vaultName(vault)}/${input.name}/${main.id} in .env files.`,
+    data: { id: itemId },
+  };
+}

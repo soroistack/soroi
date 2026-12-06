@@ -54,6 +54,8 @@ export async function saveItem(input: {
   before: ItemData | null;
   data: ItemData;
   deleted?: boolean;
+  // The agent request this write answers. The server stores the agent as its source.
+  relayRequestId?: string;
 }) {
   const itemId = input.itemId ?? crypto.randomUUID();
   const version = input.baseVersion + 1;
@@ -73,6 +75,7 @@ export async function saveItem(input: {
         deleted: input.deleted ?? false,
       },
     ],
+    relayRequestId: input.relayRequestId,
   });
   const result = results[0]!;
   if (result.status !== "accepted") throw new Error(result.reason);
