@@ -4,29 +4,37 @@ Rules the code does not show. The stack and structure follow Dokkr (`~/Code/dokk
 
 ## Before you finish
 
-Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass. Ask before every commit.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
 
 ## Structure
 
 - Feature folders: `src/features/<name>/{components,server}`, shared code in `<name>.ts`. No `lib`, `utils` or `helpers`.
 - One React component per `.tsx` file. Plain functions, no classes.
-- `src/features/middleware/god-mode/` is a copy of the frontend-god-mode skill. Keep it the same as the skill; the formatter skips it. Kata's own rules go in `house-rules.md`.
+- `src/features/middleware/god-mode/` is a copy of the frontend-god-mode skill. Keep it the same as the skill; the formatter skips it. Design's own rules for agents go in `house-rules.md`.
 
 ## Data rules
 
-- Every write to pages, nodes and tokens goes through `applyOps` (`features/design/server/apply-ops.ts`). It checks the whole batch, writes it in one transaction, bumps `project.version` and logs a `design_change`. Never write those tables anywhere else.
-- `applyOpsLocally` (`features/design/apply-local.ts`) is the same ops in memory. The editor uses it for instant edits and undo; MCP uses it to lint a write before it is saved. Keep both in step when you add an op.
-- `/mcp` serves only Soroi Account's MCP relay. It accepts only a relay token (`relayClaimsFromRequest` from `@soroi/mcp`), answers `tools/list` and `tools/call` without `initialize`, and has no CORS. Read access does not register the write tools, so they are neither listed nor callable. Design has no MCP tokens or connect page of its own; links go to Account's `/agents` page.
-- MCP writes go through `writeThroughMiddleware`. Errors from the design lint stop the write when the project has god mode on. Unknown tokens always stop it.
-- The canvas (`node-style.ts`) and codegen (`codegen.ts`) follow the same layout rules. Change both together, or the canvas stops showing what the code does.
-- Codegen uses native Tailwind v4 classes only. Raw colors are the one exception: they come out as `bg-[#hex]` and the overview offers to make them tokens.
-- Node ids come from the client (12 lower-case letters and digits), so the editor draws a node before the save returns.
+- A prototype belongs to one Soroi workspace; every member may edit it. Other people get in only through a share link (`design.share`): opening it signed in adds a `design.guest` row with the link's access, so their agent reaches the prototype over MCP too. Turning a link off deletes the guests it brought in. Check access with `accessTo` / `optionAccess`; never look a prototype up by id alone.
+- Every change to a prototype or its options goes through `service.ts`, which bumps `prototype.version` in the same transaction and publishes it on the live bus. Open pages refetch on that.
+- Saves of an option send `baseVersion`. A save from an older version fails ("conflict") instead of overwriting an agent's or another person's newer HTML. Keep it that way for both the editor and `update_option`.
+- `design.project`, `page`, `node`, `design_token`, `design_change` and `asset` are the old frame editor's tables (`features/legacy`). Nothing reads them. Removing that schema file makes the next `pnpm db:generate` drop them; ask the owner first.
+- `/mcp` serves only Soroi Account's MCP relay. It accepts only a relay token (`relayClaimsFromRequest` from `@soroi/mcp`), answers `tools/list` and `tools/call` without `initialize`, and has no CORS. Read access does not register the write tools.
 - Live updates are in-process (`live-bus.ts`). Running more than one server process needs Postgres LISTEN/NOTIFY first.
-- Dev mode never edits. Gestures, shortcuts and the context menu check `mode` before any write.
-- Keep the frontend god mode name out of the UI. Users see "team design rules" and "quality checks"; `project.god_mode` has no UI on purpose.
-- Soroi Account signs people in (`@soroi/auth`, read-only here). Projects belong to the active Soroi workspace, and an MCP call acts in the workspace of its relay token: every member may edit its projects, nobody sees another workspace. `getProjectBySlug` takes the workspace id, so every lookup is scoped.
-- Tables live in the `design` Postgres schema of the shared suite database, next to `auth`. User ids are Soroi uuids without foreign keys.
+
+## Option HTML is untrusted
+
+Options come from agents and from other people. They never run in Design's origin:
+
+- Tweak mode loads the HTML with `srcdoc` and `sandbox="allow-same-origin"` without `allow-scripts`: Design edits the DOM, the page's own scripts never run. Never add `allow-scripts` to that frame.
+- Preview uses `srcdoc` with `allow-scripts` and without `allow-same-origin`, so its scripts get an opaque origin.
+- `/frame/<option>` serves the raw HTML with a CSP `sandbox` header, so it stays opaque even when opened in a tab. Thumbnails and share pages use it.
+
+## Tweak mode
+
+- `tweak-dom.ts` reads boxes and gaps, `tweak-history.ts` holds the undo steps (they keep live elements; a reload clears them), `use-tweak.ts` wires pointer and keys inside the frame. Design's own listeners do run in the script-free frame.
+- Tweaks are inline styles and DOM moves only. Moves stay inside the same parent, so a drag never breaks the structure the agent wrote. There is no tool to add elements, on purpose.
+- The saved HTML is the serialized frame document (`serializeDocument`), without the editor's work attributes.
 
 ## Data loading
 
-Page data comes from route loaders (`ensureQueryData`) and renders on the server. The editor store owns the document after the first render. Effects are only for browser APIs: the live EventSource, the wheel listener and keyboard shortcuts.
+Page data comes from route loaders (`ensureQueryData`) and renders on the server. Effects are only for browser APIs: the live EventSource, frame listeners, ResizeObserver and keyboard shortcuts.

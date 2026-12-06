@@ -94,9 +94,9 @@ export const apps: SuiteApp[] = [
     id: "design",
     status: statusOf("design"),
     name: "Soroi Design",
-    job: "Screen design",
+    job: "HTML prototypes",
     summary:
-      "Design screens in React and Tailwind, and let Claude edit them over MCP.",
+      "Your agent makes five takes on a page as HTML. Fix the spacing by dragging, then share a link.",
     logo: appLogos.design,
     accent: "oklch(0.66 0.17 38)",
   },

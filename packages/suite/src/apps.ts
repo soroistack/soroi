@@ -57,7 +57,7 @@ export const suiteApps: SuiteApp[] = [
   { id: "analytics", name: "Analytics", job: "Website traffic", subdomain: "analytics", devPort: 3014, accountDatabase: "reader" },
   { id: "translate", name: "Translate", job: "App texts in every language", subdomain: "translate", devPort: 3055, accountDatabase: "tenant" },
   { id: "secrets", name: "Secrets", job: "Team secrets", subdomain: "secrets", devPort: 3086, accountDatabase: "tenant" },
-  { id: "design", name: "Design", job: "Screen design", subdomain: "design", devPort: 3095, accountDatabase: "tenant" },
+  { id: "design", name: "Design", job: "HTML prototypes", subdomain: "design", devPort: 3095, accountDatabase: "tenant" },
   { id: "notes", name: "Notes", job: "Notes and linked pages", subdomain: "notes", devPort: 3070, accountDatabase: "tenant" },
   { id: "issues", name: "Issues", job: "Issues and boards", subdomain: "issues", devPort: 3017, accountDatabase: "tenant" },
   { id: "posts", name: "Posts", job: "Social posts and ads", subdomain: "posts", devPort: 3120, accountDatabase: "tenant" },

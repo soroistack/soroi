@@ -15,6 +15,13 @@
       "when": 1796224297963,
       "tag": "0001_drop_api_token",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796561106386,
+      "tag": "0002_prototypes",
+      "breakpoints": true
     }
   ]
 }

@@ -12,7 +12,7 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import appCss from "~/styles.css?url";
 
 const DESCRIPTION =
-  "Design screens and components like in Figma. AI edits them through MCP, and every layer comes out as React and Tailwind.";
+  "Quick HTML prototypes. Your AI agent makes several options, you fix the small things by dragging, and you share them with a link.";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;

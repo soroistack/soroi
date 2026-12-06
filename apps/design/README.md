@@ -1,25 +1,21 @@
-# Kata
+# Soroi Design
 
-A design tool that works like Figma, built around MCP and code. Linear: TSC-325. Working name: 型, a mould or form.
+Quick HTML prototypes, made by your AI agent. A prototype is a brief, like "a new hero for the bakery site", with several options. Each option is one complete HTML file.
 
-- **Editor**: pages, frames, rectangles, ellipses, text, auto layout, components and instances, color tokens and text styles. Floating panels and a tool dock like Figma UI3, hover outlines, marquee select, smart guides with snapping (Alt drags freely), Alt-hover distances, a right-click menu. Figma's shortcuts: V F R O T H, Shift+A, Ctrl+Alt+K, Ctrl+Alt+G, Ctrl+D, Ctrl+Z, Shift+1.
-- **Working like Figma**: smooth zoom that keeps the point under the cursor (wheel notch, pinch, Ctrl +/-, Shift+1 fit, Shift+2 selection), double-click to step into nested layers and to edit text (also text inside instances, as overrides), Ctrl/Cmd-click deep select, hide and lock layers (Shift+Ctrl+H/L), drag layers in the list, align and distribute (Alt+A/D/W/S/H/V), frame presets for phones, tablets and desktops.
-- **Icons and images**: the lucide icon set with search (Shift+I), images by upload, paste or drop (stored in Postgres, served from /api/assets). Codegen imports icons from lucide-react and writes `<img>` with alt text.
-- **Dev mode** (Shift+D): read-only. Click any layer for its colors (token, hex, Tailwind class, CSS var, contrast with AA/AAA), type, box model, exact className and React code; every value copies on click. Hover another layer for redlines; auto layout frames show padding and gaps.
-- **MCP** through the Soroi MCP: AI agents read the project, write layers and tokens, make components and get code. Changes show up live in open editors.
-- **Design rules middleware**: every MCP client reads Kata's house rules, the frontend god mode skill and the team's own rules (project Settings). Users only see "team design rules"; the god mode part stays out of the UI. The design lint stops writes with banned fonts, emojis, placeholder data, filler copy or dashes, and warns about raw colors, low contrast and three equal cards.
-- **Overview**: every screen and component, color cards with copyable classes, a contrast check of every text color on every background it sits on, type styles, the spacing scale with off-grid values, rule findings, repeated parts that one click turns into a component, and token export (theme.css or JSON).
-- **Code**: any layer or the whole project as React components with Tailwind v4 classes, one component per file, plus `theme.css` with the tokens. Text layers in a component become props.
+- **Agent first**: the agent makes and changes options over the Soroi MCP (`create_prototype`, `add_options`, `update_option`). Design never calls a model. Where a prompt helps, the page offers one to copy.
+- **Compare**: all options of a prototype side by side, live while the agent works.
+- **Tweak**: fix the small things by hand. Select an element, drag it among its neighbours, drag padding, margin and gaps, change alignment, text size and width, edit text in place, delete. Undo and autosave. No adding boxes: new things come from the agent.
+- **Share**: a view link (no account needed, copy or download the HTML, "copy for any AI") and an edit link (a signed-in friend tweaks, and their own agent can prompt it). Turning a link off removes the people it brought in.
+- **Preview** at desktop, laptop, tablet and phone widths. Preview runs the page's scripts; tweak mode does not.
 
 ## Run locally
 
 ```sh
 pnpm install
-cp .env.example .env          # .env.test points at the kata_test database
-pnpm db:local                 # makes and starts the private Postgres in <repo>/.pgdata on port 5443
+cp .env.example .env          # AUTH_SECRET the same as Soroi Account's
 pnpm db:migrate && pnpm db:migrate:test
-pnpm seed                     # Kalda Bakery, liis@kata.test, password kata-demo-2026
-pnpm dev                      # http://localhost:3090
+pnpm seed                     # a bakery hero with four options in Acme, after `pnpm seed` in apps/account
+pnpm dev                      # http://design.soroi.localhost:3095
 ```
 
 ## Connect an AI agent
@@ -31,9 +27,3 @@ claude mcp add --transport http --scope user soroi https://account.soroi.dev/mcp
 ```
 
 The person sets the access per workspace and app on Account's AI agents page (`/agents`). Account forwards each call to Design's `/mcp` with a short relay token. Design accepts nothing else there.
-
-## Not done yet
-
-- Event middlewares from TSC-326 (trigger, prompt, action, gate checks). Kata has the prompt part and the lint gate on MCP writes.
-- Images, vector paths, gradients, component variants and properties beyond text, multiplayer cursors, comments, prototyping.
-- Reordering inside auto layout by drag, marquee selection, snapping and smart guides.

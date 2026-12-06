@@ -1,26 +1,27 @@
+import type { McpActor } from "~/features/mcp/server/mcp-actor";
 import type { ToolContext } from "~/features/mcp/server/tools";
 import { beforeEach, describe, expect, it } from "vitest";
-import { getDocument, listChanges } from "~/features/design/server/queries";
-import { actorFromClaims } from "~/features/mcp/server/mcp-actor";
 import { tools } from "~/features/mcp/server/tools";
+import { joinByToken, setShare } from "~/features/prototypes/server/service";
 import { db } from "~/platform/db";
-import { resetDatabase, seedProject } from "~/platform/test-database";
+import { resetDatabase, seedPerson } from "~/platform/test-database";
 
-async function context(): Promise<ToolContext & { projectId: string }> {
-  const { projectId, userId, workspaceId } = await seedProject();
-  const actor = await actorFromClaims(db, {
-    app: "design",
-    userId,
-    workspaceId,
-    access: "write",
-    connectionId: "6f1c8a52-1d7e-4a43-9a51-0f3c2b7d9e10",
+const PAGE = "<!doctype html><html><body><h1>Hi</h1></body></html>";
+
+function context(
+  person: { userId: string; workspaceId: string },
+  canWrite = true,
+): ToolContext {
+  const actor: McpActor = {
+    ...person,
+    userName: "Mari",
     clientName: "Claude Code",
-  });
-  if (!actor) throw new Error("the seeded user is missing");
-  return { db, actor, baseUrl: "http://localhost:3090", projectId };
+    canWrite,
+  };
+  return { db, actor, baseUrl: "http://design.test" };
 }
 
-function run(name: string, ctx: ToolContext, input: unknown) {
+async function call(ctx: ToolContext, name: string, input: unknown) {
   const tool = tools.find((item) => item.name === name)!;
   return tool.run(ctx, tool.input.parse(input));
 }
@@ -28,110 +29,85 @@ function run(name: string, ctx: ToolContext, input: unknown) {
 describe("MCP tools", () => {
   beforeEach(resetDatabase);
 
-  it("stops a write that breaks the god mode rules", async () => {
-    const ctx = await context();
-    const result = await run("create_nodes", ctx, {
-      project: "bakery",
-      message: "Hero for the bakery home",
-      nodes: [
-        {
-          type: "frame",
-          name: "Hero",
-          width: 390,
-          height: 400,
-          children: [
-            {
-              type: "text",
-              content: "Elevate your mornings",
-              fontFamily: "Inter",
-            },
-          ],
-        },
-      ],
+  it("creates a prototype with options and reads them back", async () => {
+    const ctx = context(await seedPerson("mari"));
+    const made = await call(ctx, "create_prototype", {
+      title: "Hero",
+      brief: "A hero",
+      options: [{ html: PAGE }, { name: "Dark", html: PAGE }],
     });
-    expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.data)).toContain("banned-font");
-    expect(JSON.stringify(result.data)).toContain("filler-copy");
-    expect((await getDocument(db, ctx.projectId)).nodes).toHaveLength(0);
+    const data = made.data as {
+      id: string;
+      options: { id: string; name: string }[];
+    };
+    expect(data.options.map((item) => item.name)).toEqual(["Option A", "Dark"]);
+    expect(made.text).toContain(`http://design.test/p/${data.id}`);
+
+    const option = await call(ctx, "get_option", {
+      option: data.options[0]!.id,
+    });
+    expect(option.text).toContain("<h1>Hi</h1>");
   });
 
-  it("writes a clean design with the message and the agent in the change log", async () => {
-    const ctx = await context();
-    await run("set_tokens", ctx, {
-      project: "bakery",
-      colors: { ink: "#2b2420", paper: "#f6f1e9" },
-      message: "Bakery palette",
+  it("refuses an update made from an old version", async () => {
+    const ctx = context(await seedPerson("mari"));
+    const made = await call(ctx, "create_prototype", {
+      title: "Hero",
+      options: [{ html: PAGE }],
     });
-    const result = await run("create_nodes", ctx, {
-      project: "bakery",
-      message: "Order summary screen, task TSC-325",
-      nodes: [
-        {
-          type: "frame",
-          name: "Order summary",
-          width: 390,
-          height: 844,
-          fill: "$paper",
-          layout: { mode: "column", gap: 12, padding: [24, 20, 24, 20] },
-          children: [
-            {
-              type: "text",
-              content: "Rye loaf, 6.40 €",
-              color: "$ink",
-              fontFamily: "Fraunces",
-            },
-          ],
-        },
-      ],
+    const optionId = (made.data as { options: { id: string }[] }).options[0]!
+      .id;
+    const first = await call(ctx, "update_option", {
+      option: optionId,
+      html: PAGE.replace("Hi", "One"),
+      base_version: 1,
     });
-    expect(result.isError).toBeUndefined();
-    const doc = await getDocument(db, ctx.projectId);
-    expect(doc.nodes).toHaveLength(2);
-    const [change] = await listChanges(db, ctx.projectId);
-    expect(change).toMatchObject({
-      source: "mcp",
-      actor: "Mari Maasikas (Claude Code)",
-      message: "Order summary screen, task TSC-325",
+    expect(first.isError).toBeFalsy();
+    const stale = await call(ctx, "update_option", {
+      option: optionId,
+      html: PAGE.replace("Hi", "Two"),
+      base_version: 1,
     });
-
-    const code = await run("get_code", ctx, { project: "bakery" });
-    expect(code.text).toContain("export function OrderSummary()");
-    expect(code.text).toContain("bg-paper");
+    expect(stale.isError).toBe(true);
   });
 
-  it("lets a project turn god mode off, but still stops unknown tokens", async () => {
-    const ctx = await context();
-    await db.execute(`update design.project set god_mode = false`);
-    const loose = await run("create_nodes", ctx, {
-      project: "bakery",
-      message: "Loose sketch",
-      nodes: [{ type: "text", content: "Hi", fontFamily: "Inter" }],
+  it("lets a guest's agent reach a shared prototype with the link's access", async () => {
+    const owner = await seedPerson("mari");
+    const friend = await seedPerson("jaan");
+    const made = await call(context(owner), "create_prototype", {
+      title: "Hero",
+      options: [{ html: PAGE }],
     });
-    expect(loose.isError).toBeUndefined();
-    const unknown = await run("create_nodes", ctx, {
-      project: "bakery",
-      message: "Sketch",
-      nodes: [{ type: "rect", fill: "$brand" }],
-    });
-    expect(unknown.isError).toBe(true);
-  });
+    const { id, options } = made.data as {
+      id: string;
+      options: { id: string }[];
+    };
+    const friendCtx = context(friend);
 
-  it("serves the house rules, the skill and the team rules in that order", async () => {
-    const ctx = await context();
-    await db.execute(
-      `update design.project set design_rules = 'Prices show two decimals.'`,
-    );
-    const rules = await run("get_design_rules", ctx, { project: "bakery" });
-    const house = rules.text.indexOf("# Kata house rules");
-    const skill = rules.text.indexOf("# Design quality");
-    const team = rules.text.indexOf("Prices show two decimals.");
-    expect(house).toBeGreaterThanOrEqual(0);
-    expect(skill).toBeGreaterThan(house);
-    expect(team).toBeGreaterThan(skill);
-    const topic = await run("get_design_rules", ctx, {
-      project: "bakery",
-      topic: "typography",
+    expect(
+      (await call(friendCtx, "get_prototype", { prototype: id })).isError,
+    ).toBe(true);
+
+    const links = await setShare(db, id, "view", true, owner.userId);
+    await joinByToken(db, links.view!, friend);
+    const listed = await call(friendCtx, "list_prototypes", {});
+    expect(JSON.stringify(listed.data)).toContain("shared, view");
+    const refused = await call(friendCtx, "update_option", {
+      option: options[0]!.id,
+      html: PAGE,
     });
-    expect(topic.text.length).toBeGreaterThan(500);
+    expect(refused.isError).toBe(true);
+
+    const withEdit = await setShare(db, id, "edit", true, owner.userId);
+    await joinByToken(db, withEdit.edit!, friend);
+    const saved = await call(friendCtx, "add_options", {
+      prototype: id,
+      options: [{ html: PAGE }],
+    });
+    expect(saved.isError).toBeFalsy();
+
+    await setShare(db, id, "edit", false, owner.userId);
+    const gone = await call(friendCtx, "get_prototype", { prototype: id });
+    expect(gone.isError).toBe(true);
   });
 });

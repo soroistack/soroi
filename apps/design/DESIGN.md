@@ -1,11 +1,12 @@
 # DESIGN.md
 
-Kata's own interface. Designs made in Kata keep their decisions as tokens in the project, not here.
+Soroi Design's own interface. The prototypes carry their own look; this file is about the frame around them.
 
-- **Direction**: a quiet workbench. Warm paper neutrals so designs on the canvas carry the color, one vermilion accent (shu, the seal-stamp red) for actions and components. Canvas selection is Figma blue, so selection works like people expect.
-- **Type**: IBM Plex Sans for the interface, IBM Plex Mono for code and token names. Plex was drawn for engineering tools, and Kata joins design and code.
-- **Tokens**: `src/styles.css`. Token names follow Dokkr and PlainGit (`canvas`, `surface`, `raised`, `line`, `fg`, `accent`), plus `select`, `board` and `warn` for the editor.
-- **Density**: the editor uses 28px rows and 11 to 12px labels like a design tool; the other pages use the Dokkr scale.
+- **Direction**: a quiet workbench. Warm paper neutrals so the options carry the color, one vermilion accent (shu, the seal-stamp red) for actions and option letters. Selection in tweak mode is blue, like in design tools.
+- **Tweak colors**: green for padding, orange for margin, pink for gaps. Grips and bands use the same three colors.
+- **Type**: IBM Plex Sans for the interface, IBM Plex Mono for prompts, element names and values.
+- **Tokens**: `src/styles.css`. Token names follow Dokkr and PlainGit (`canvas`, `surface`, `raised`, `line`, `fg`, `accent`), plus `select`, `board` and `warn`.
+- **Surfaces**: no borders on cards or panels; tone separates them.
 - **Motion**: none beyond hover colors.
 
-Last updated: 2026-11-28, first pass (TSC-325).
+Last updated: 2026-12-06, HTML prototyping remake.

@@ -1,19 +1,26 @@
-# Kata house rules
+# Soroi Design house rules
 
 These rules win over the frontend god mode skill where the two disagree.
 
-## Working in Kata
+## How Soroi Design works
 
-- Read the project first with `get_project`. Reuse its color tokens (`$name`) and text styles. Add a token with `set_tokens` before you use a new color twice.
-- Build screens from components. When a part repeats, make it a component with `make_component`, then place instances.
-- Use auto layout (`layout`) for anything that stacks or lines up. Use absolute x/y only for free placement.
-- Kata's tokens replace DESIGN.md. Do not write a DESIGN.md file; store the decisions as tokens and components.
-- Every write needs a `message` that says what changed and why, and names the task when there is one.
+- A prototype is one brief, like "a new hero for the bakery site". It holds options: complete HTML files that people compare side by side, share with friends and copy into their own tools.
+- When the person asks for ideas, make 3 to 5 options that differ in layout and tone, not only in color. Give each a short name and a one-line note on its idea.
+- People fix small things by hand: they drag elements to reorder them, drag padding, margin and gaps, change alignment and edit text. Read the option with `get_option` before you change it, and keep their tweaks unless they ask otherwise.
+- Make only what was asked. A hero option is a hero section, not a whole landing page.
+
+## HTML
+
+- One complete document per option: `<!doctype html>`, `<meta name="viewport">`, CSS in one `<style>` tag. No build step, no frameworks, no Tailwind CDN.
+- Lay out with flexbox and grid, and space with `gap` and `padding`. No spacer elements, no absolute positioning for layout, no negative margins for alignment. This is what the drag handles change.
+- Design for 1440 px first, and make it hold up at 390 px with one media query or fluid sizes.
+- Scripts run only in the preview mode, so the page must look complete without JavaScript.
+- Images by https URL or inline SVG. Fonts from Google Fonts by `<link>`.
 
 ## Fonts
 
 - Banned as a primary face: Inter, Roboto, Arial, Helvetica, system-ui, Geist, Instrument Serif. These read as AI defaults. This overrides the skill's font suggestions.
-- Pick a face with a reason tied to the product, and say the reason in the message.
+- Pick a face with a reason tied to the product, and put the reason in the option's note.
 - At most two families, plus an optional mono.
 
 ## Copy

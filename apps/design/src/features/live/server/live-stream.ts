@@ -1,23 +1,37 @@
 import { subscribeVersions } from "~/features/live/server/live-bus";
-import { getProjectBySlug } from "~/features/projects/server/service";
+import { accessTo, shareByToken } from "~/features/prototypes/server/service";
 import { viewerFromHeaders } from "~/platform/auth";
 import { db } from "~/platform/db";
 
-// Server-sent events: "version" with the project's version after every save.
-export async function handleLiveRequest(request: Request, slug: string) {
+async function currentVersion(request: Request, prototypeId: string) {
+  const token = new URL(request.url).searchParams.get("share");
+  if (token) {
+    const found = await shareByToken(db, token);
+    if (found?.prototype.id === prototypeId) return found.prototype.version;
+  }
   const viewer = await viewerFromHeaders(request.headers);
-  if (!viewer?.workspaceId)
-    return new Response("Sign in to continue.", { status: 401 });
-  const found = await getProjectBySlug(db, slug, viewer.workspaceId);
-  if (!found) return new Response("Project not found.", { status: 404 });
+  if (!viewer) return null;
+  const found = await accessTo(db, prototypeId, {
+    userId: viewer.id,
+    workspaceId: viewer.workspaceId,
+  });
+  return found?.prototype.version ?? null;
+}
+
+// Server-sent events: "version" with the prototype's version after every change.
+export async function handleLiveRequest(request: Request, prototypeId: string) {
+  if (!/^[0-9a-f-]{36}$/.test(prototypeId))
+    return new Response("Not found.", { status: 404 });
+  const start = await currentVersion(request, prototypeId);
+  if (start === null) return new Response("Not found.", { status: 404 });
 
   const encoder = new TextEncoder();
   let cleanup = () => {};
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       const send = (text: string) => controller.enqueue(encoder.encode(text));
-      send(`event: version\ndata: ${found.version}\n\n`);
-      const unsubscribe = subscribeVersions(found.id, (version) =>
+      send(`event: version\ndata: ${start}\n\n`);
+      const unsubscribe = subscribeVersions(prototypeId, (version) =>
         send(`event: version\ndata: ${version}\n\n`),
       );
       // Proxies close quiet connections, so a comment goes out every 25 seconds.

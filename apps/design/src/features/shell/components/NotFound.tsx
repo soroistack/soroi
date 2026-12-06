@@ -4,8 +4,8 @@ export function NotFound({ data }: { data?: unknown }) {
   return (
     <NotFoundPage
       data={data}
-      description="The link may be old, or the project was renamed."
-      homeLabel="All projects"
+      description="The link may be old, or the prototype was deleted."
+      homeLabel="All prototypes"
     />
   );
 }

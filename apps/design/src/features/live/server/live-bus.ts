@@ -1,20 +1,20 @@
 import { EventEmitter } from "node:events";
 
-// In-process fan-out of project versions to open editors. One server process only:
+// In-process fan-out of prototype versions to open pages. One server process only:
 // several processes would need Postgres LISTEN/NOTIFY instead.
 const bus = new EventEmitter();
 bus.setMaxListeners(0);
 
-export function publishVersion(projectId: string, version: number) {
-  bus.emit(projectId, version);
+export function publishVersion(prototypeId: string, version: number) {
+  bus.emit(prototypeId, version);
 }
 
 export function subscribeVersions(
-  projectId: string,
+  prototypeId: string,
   listener: (version: number) => void,
 ) {
-  bus.on(projectId, listener);
+  bus.on(prototypeId, listener);
   return () => {
-    bus.off(projectId, listener);
+    bus.off(prototypeId, listener);
   };
 }
