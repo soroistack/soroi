@@ -69,7 +69,7 @@ function fit(font: PDFFont, value: string, size: number, width: number) {
 
 type Row = {
   name: string;
-  ms: number;
+  billedMs: number;
   hourlyRate?: number | null;
   amount?: number | null;
 };
@@ -82,7 +82,7 @@ function table(
   pen: Pen,
   heading: string,
   items: Row[],
-  total: { ms: number; amount?: number | null },
+  total: { billedMs: number; amount?: number | null },
 ) {
   const right = A4.width - MARGIN;
   const priced = total.amount !== null && total.amount !== undefined;
@@ -108,7 +108,7 @@ function table(
       fit(pen.regular, item.name, 10, hoursRight - MARGIN - 80),
       MARGIN,
     );
-    rightText(pen, decimalHours(item.ms), hoursRight);
+    rightText(pen, decimalHours(item.billedMs), hoursRight);
     if (priced) {
       rightText(pen, money(item.hourlyRate), rateRight);
       rightText(pen, money(item.amount), right);
@@ -122,11 +122,11 @@ function table(
     color: ink,
   });
   text(pen, "Total", MARGIN, { bold: true });
-  rightText(pen, decimalHours(total.ms), hoursRight, { bold: true });
+  rightText(pen, decimalHours(total.billedMs), hoursRight, { bold: true });
   if (priced) rightText(pen, money(total.amount), right, { bold: true });
 }
 
-// A one-page summary to attach to an invoice: hours per project, then per person.
+// A one-page summary to attach to an invoice: billed hours per project, then per person.
 export async function reportPdf(report: HoursReport, workspace: string) {
   const doc = await PDFDocument.create();
   doc.setTitle(`Hours for ${winAnsi(report.client.name)}`);
@@ -148,12 +148,12 @@ export async function reportPdf(report: HoursReport, workspace: string) {
   nextLine(pen, 18);
   text(pen, formatRange(report.from, report.to), MARGIN, { color: muted });
   table(pen, "Project", report.projects, {
-    ms: report.totalMs,
+    billedMs: report.totalBilledMs,
     amount: report.totalAmount,
   });
   if (report.people.length > 1) {
     nextLine(pen, 12);
-    table(pen, "Person", report.people, { ms: report.totalMs });
+    table(pen, "Person", report.people, { billedMs: report.totalBilledMs });
   }
   return doc.save();
 }

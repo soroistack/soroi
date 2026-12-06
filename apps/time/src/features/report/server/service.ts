@@ -1,7 +1,10 @@
+import type { BillingRule } from "~/features/billing/billing";
 import type { Actor } from "~/platform/actor";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
+import { billedMs } from "~/features/billing/billing";
+import { getBillingRule } from "~/features/billing/server/service";
 import { localDate } from "~/features/clock/zone";
 import { entry } from "~/features/entries/server/schema";
 import { lockedSqlFor } from "~/features/locks/server/locked-sql";
@@ -24,6 +27,7 @@ export type ReportLine = {
   ms: number;
   // Euro cents. Null when the project's client has no hourly rate.
   amount: number | null;
+  billedMs: number;
 };
 
 export type HoursReport = {
@@ -35,13 +39,19 @@ export type HoursReport = {
     name: string;
     ms: number;
     hourlyRate: number | null;
+    // Euro cents for the billed hours.
     amount: number | null;
+    billedMs: number;
+    billPercent: number;
   }[];
-  people: { userId: string; name: string; ms: number }[];
+  people: { userId: string; name: string; ms: number; billedMs: number }[];
   lines: ReportLine[];
   totalMs: number;
   // The sum of the project amounts. Null when no project in the report has a price.
   totalAmount: number | null;
+  // What the client pays for: the workspace rule and the project multipliers. Files show only this.
+  totalBilledMs: number;
+  rule: BillingRule;
   // Timers that still run in the period. They are not counted.
   running: number;
   // True when every counted entry is in a locked period.
@@ -98,13 +108,14 @@ export async function hoursReport(
     lt(entry.startedAt, endsAt),
     clientFilter,
   );
-  const [rows, runningRows, members] = await Promise.all([
+  const [rows, runningRows, members, rule] = await Promise.all([
     db
       .select({
         userId: entry.userId,
         projectId: entry.projectId,
         projectName: project.name,
         hourlyRate: client.hourlyRate,
+        billPercent: project.billPercent,
         description: entry.description,
         startedAt: entry.startedAt,
         endedAt: entry.endedAt,
@@ -121,18 +132,20 @@ export async function hoursReport(
       .leftJoin(project, eq(project.id, entry.projectId))
       .where(and(base, isNull(entry.endedAt))),
     workspaceMembers(db, actor.workspaceId),
+    getBillingRule(db, actor.workspaceId),
   ]);
   const names = new Map(members.map((m) => [m.userId, displayName(m)]));
   const projects = new Map<string, HoursReport["projects"][number]>();
-  const people = new Map<
-    string,
-    { userId: string; name: string; ms: number }
-  >();
+  const people = new Map<string, HoursReport["people"][number]>();
   const lines: ReportLine[] = [];
   let totalMs = 0;
+  let totalBilledMs = 0;
   for (const row of rows) {
     const ms = row.endedAt!.getTime() - row.startedAt.getTime();
+    const billPercent = row.billPercent ?? 100;
+    const billed = billedMs(ms, rule, billPercent);
     totalMs += ms;
+    totalBilledMs += billed;
     const key = row.projectId ?? "";
     const projectName = row.projectName ?? NO_PROJECT;
     const item = projects.get(key) ?? {
@@ -141,16 +154,21 @@ export async function hoursReport(
       ms: 0,
       hourlyRate: row.hourlyRate,
       amount: null,
+      billedMs: 0,
+      billPercent,
     };
     item.ms += ms;
+    item.billedMs += billed;
     projects.set(key, item);
     const name = names.get(row.userId) ?? "Former member";
     const person = people.get(row.userId) ?? {
       userId: row.userId,
       name,
       ms: 0,
+      billedMs: 0,
     };
     person.ms += ms;
+    person.billedMs += billed;
     people.set(row.userId, person);
     lines.push({
       date: localDate(row.startedAt, actor.timeZone),
@@ -158,14 +176,16 @@ export async function hoursReport(
       project: projectName,
       description: row.description,
       ms,
-      amount: row.hourlyRate === null ? null : amountCents(ms, row.hourlyRate),
+      amount:
+        row.hourlyRate === null ? null : amountCents(billed, row.hourlyRate),
+      billedMs: billed,
     });
   }
-  // An invoice line is a project: its amount comes from its rounded total hours, not from the entries.
+  // An invoice line is a project: its amount comes from its rounded billed hours, not from the entries.
   let totalAmount: number | null = null;
   for (const item of projects.values()) {
     if (item.hourlyRate === null) continue;
-    item.amount = amountCents(item.ms, item.hourlyRate);
+    item.amount = amountCents(item.billedMs, item.hourlyRate);
     totalAmount = (totalAmount ?? 0) + item.amount;
   }
   const byName = <T extends { name: string }>(a: T, b: T) =>
@@ -179,6 +199,8 @@ export async function hoursReport(
     lines,
     totalMs,
     totalAmount,
+    totalBilledMs,
+    rule,
     running: runningRows.length,
     locked: rows.length > 0 && rows.every((row) => row.locked),
   };

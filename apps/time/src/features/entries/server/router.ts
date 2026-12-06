@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { ruleSchema } from "~/features/billing/server/router";
 import {
   addDays,
   isDate,
@@ -6,6 +7,7 @@ import {
   mondayOf,
   startOfDay,
 } from "~/features/clock/zone";
+import { applyFix, planFix } from "~/features/entries/server/fix-times";
 import { entryTimes } from "~/features/entries/server/local-times";
 import {
   createEntry,
@@ -28,6 +30,16 @@ const timeSchema = z
 const descriptionSchema = z.string().trim().max(500);
 const projectSchema = z.uuid().nullable();
 const entryInput = z.object({ entryId: z.uuid() });
+const fixInput = z.object({ week: dateSchema, rule: ruleSchema });
+
+// The bounds of the week that has this day, in the person's zone.
+function weekBounds(day: string, zone: string) {
+  const monday = mondayOf(day);
+  return {
+    from: startOfDay(monday, zone),
+    to: startOfDay(addDays(monday, 7), zone),
+  };
+}
 
 export const entriesRouter = createTRPCRouter({
   // One person's week, Monday first. Default: the viewer's current week.
@@ -40,8 +52,7 @@ export const entriesRouter = createTRPCRouter({
       const monday = mondayOf(input.week ?? localDate(new Date(), zone));
       const entries = await listEntries(ctx.db, ctx.actor, {
         userId: input.userId,
-        from: startOfDay(monday, zone),
-        to: startOfDay(addDays(monday, 7), zone),
+        ...weekBounds(monday, zone),
       });
       return {
         monday,
@@ -126,6 +137,21 @@ export const entriesRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       setChecked(ctx.db, ctx.actor, input.entryId, input.checked),
     ),
+
+  // "Fix times": the actor's own entries of one week, made as long as their rule asks.
+  fixPreview: memberProcedure.input(fixInput).query(({ ctx, input }) =>
+    planFix(ctx.db, ctx.actor, {
+      ...weekBounds(input.week, ctx.actor.timeZone),
+      rule: input.rule,
+    }),
+  ),
+
+  fixTimes: memberProcedure.input(fixInput).mutation(({ ctx, input }) =>
+    applyFix(ctx.db, ctx.actor, {
+      ...weekBounds(input.week, ctx.actor.timeZone),
+      rule: input.rule,
+    }),
+  ),
 
   history: memberProcedure
     .input(entryInput)

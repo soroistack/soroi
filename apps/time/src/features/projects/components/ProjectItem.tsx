@@ -4,6 +4,7 @@ import { Button, cn, inputClasses, Modal } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
 import { Archive, ArchiveRestore, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { multiplierText, parseMultiplier } from "~/features/billing/billing";
 import { useRefresh } from "~/features/entries/components/use-refresh";
 import { ColorPicker } from "~/features/projects/components/ColorPicker";
 import { ProjectDot } from "~/features/projects/components/ProjectDot";
@@ -24,6 +25,10 @@ export function ProjectItem({
   const [name, setName] = useState(project.name);
   const [clientId, setClientId] = useState(project.clientId);
   const [color, setColor] = useState(project.color);
+  const [multiplier, setMultiplier] = useState(
+    multiplierText(project.billPercent ?? 100),
+  );
+  const billPercent = parseMultiplier(multiplier);
   const update = useMutation(
     trpc.projects.updateProject.mutationOptions({
       onSuccess: async () => {
@@ -44,6 +49,14 @@ export function ProjectItem({
       >
         {project.name}
       </span>
+      {project.billPercent !== null && project.billPercent !== 100 ? (
+        <span
+          title="Billed hours per worked hour"
+          className="text-fg-muted font-mono text-sm tabular-nums"
+        >
+          ×{multiplierText(project.billPercent)}
+        </span>
+      ) : null}
       {canEdit ? (
         <div className="flex gap-1 opacity-70 group-hover:opacity-100">
           {!project.archived ? (
@@ -82,7 +95,14 @@ export function ProjectItem({
             className="flex flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault();
-              update.mutate({ projectId: project.id, name, clientId, color });
+              if (billPercent === null) return;
+              update.mutate({
+                projectId: project.id,
+                name,
+                clientId,
+                color,
+                billPercent,
+              });
             }}
           >
             <label className="flex flex-col gap-1.5">
@@ -113,6 +133,22 @@ export function ProjectItem({
                   ))}
               </select>
             </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">Client multiplier</span>
+              <input
+                required
+                inputMode="decimal"
+                value={multiplier}
+                onChange={(event) => setMultiplier(event.target.value)}
+                aria-invalid={billPercent === null}
+                className={cn(inputClasses, "h-10 w-28 font-mono")}
+              />
+              <span className="text-fg-subtle text-caption">
+                {billPercent === null
+                  ? "Use a number from 0.1 to 10, like 1.5."
+                  : `1 hour of work is billed as ${multiplierText(billPercent)} h. The export shows billed hours.`}
+              </span>
+            </label>
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium">Colour</span>
               <ColorPicker value={color} onChange={setColor} />
@@ -128,7 +164,7 @@ export function ProjectItem({
               <Button
                 type="submit"
                 variant="primary"
-                disabled={update.isPending}
+                disabled={update.isPending || billPercent === null}
               >
                 Save
               </Button>

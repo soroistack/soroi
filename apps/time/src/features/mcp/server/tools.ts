@@ -171,6 +171,8 @@ const listProjects = defineTool({
           id: p.id,
           name: p.name,
           client: p.clientName,
+          // Billed hours per worked hour. Only owners and admins see it.
+          multiplier: p.billPercent === null ? null : p.billPercent / 100,
           archived: p.archived,
         })),
       },
@@ -365,12 +367,13 @@ const createProjectTool = defineTool({
   name: "create_project",
   title: "Create a project",
   description:
-    "Creates a project. With a client name, the client is made too when it does not exist. Owners and admins only.",
+    "Creates a project. With a client name, the client is made too when it does not exist. multiplier bills each worked hour as that many hours (default 1). Owners and admins only.",
   write: true,
   input: z.object({
     name: z.string().trim().min(1).max(120),
     client: z.string().trim().min(1).max(120).optional(),
     color: z.enum(PROJECT_COLOR_IDS as [string, ...string[]]).optional(),
+    multiplier: z.number().min(0.1).max(10).optional(),
   }),
   async run(ctx, input) {
     let clientId: string | null = null;
@@ -384,6 +387,10 @@ const createProjectTool = defineTool({
       name: input.name,
       clientId,
       color: input.color,
+      billPercent:
+        input.multiplier === undefined
+          ? undefined
+          : Math.round(input.multiplier * 100),
     });
     return {
       text: `Project "${input.name}" created. ${ctx.baseUrl}/projects`,
@@ -427,7 +434,7 @@ const reportTool = defineTool({
   name: "hours_report",
   title: "Hours for an invoice",
   description:
-    'Totals the hours of a client in a period, per project and per person, with amounts in euros for clients that have an hourly rate. client: a name or id, "all" or "none" (projects without a client). Owners and admins only.',
+    'Totals the hours of a client in a period, per project and per person, with amounts in euros for clients that have an hourly rate. hours are worked hours; billedHours add the workspace billing rule (minimum and rounding per entry) and the project multiplier. Exports and amounts use billedHours. client: a name or id, "all" or "none" (projects without a client). Owners and admins only.',
   write: false,
   input: z.object({
     client: z.string().min(1),
@@ -452,7 +459,7 @@ const reportTool = defineTool({
       to: input.to,
     });
     return {
-      text: `${report.client.name}: ${decimalHours(report.totalMs)} h${report.totalAmount === null ? "" : `, ${plainEuros(report.totalAmount)} EUR`} from ${input.from} to ${input.to}. PDF: ${ctx.baseUrl}/api/export?${query}&format=pdf (needs a signed-in browser). Page: ${ctx.baseUrl}/export?${query}`,
+      text: `${report.client.name}: ${decimalHours(report.totalMs)} h worked, ${decimalHours(report.totalBilledMs)} h billed${report.totalAmount === null ? "" : `, ${plainEuros(report.totalAmount)} EUR`} from ${input.from} to ${input.to}. PDF: ${ctx.baseUrl}/api/export?${query}&format=pdf (needs a signed-in browser). Page: ${ctx.baseUrl}/export?${query}`,
       data: {
         projects: report.projects.map((p) => ({
           name: p.name,
@@ -460,14 +467,19 @@ const reportTool = defineTool({
           hourlyRateEur:
             p.hourlyRate === null ? null : plainEuros(p.hourlyRate),
           amountEur: p.amount === null ? null : plainEuros(p.amount),
+          billedHours: decimalHours(p.billedMs),
+          multiplier: p.billPercent / 100,
         })),
         people: report.people.map((p) => ({
           name: p.name,
           hours: decimalHours(p.ms),
+          billedHours: decimalHours(p.billedMs),
         })),
         total: decimalHours(report.totalMs),
         totalAmountEur:
           report.totalAmount === null ? null : plainEuros(report.totalAmount),
+        billedTotal: decimalHours(report.totalBilledMs),
+        rule: report.rule,
         runningTimers: report.running,
         locked: report.locked,
       },

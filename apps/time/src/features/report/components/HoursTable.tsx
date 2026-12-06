@@ -6,11 +6,14 @@ import { formatEuros } from "~/features/projects/money";
 const money = (cents: number | null | undefined) =>
   cents === null || cents === undefined ? "" : formatEuros(cents);
 
+// With billed on, the first number is the worked time and the second the billed hours of the files.
 // With a total amount, the table also shows each row's rate and amount.
 export function HoursTable({
   heading,
   rows,
   totalMs,
+  totalBilledMs,
+  billed,
   totalAmount,
 }: {
   heading: string;
@@ -19,10 +22,13 @@ export function HoursTable({
     name: string;
     projectId?: string | null;
     ms: number;
+    billedMs: number;
     hourlyRate?: number | null;
     amount?: number | null;
   }[];
   totalMs: number;
+  totalBilledMs: number;
+  billed: boolean;
   totalAmount?: number | null;
 }) {
   const { projectOf } = useProjects();
@@ -32,8 +38,12 @@ export function HoursTable({
       <thead>
         <tr className="border-line text-fg-subtle text-caption border-b text-left">
           <th className="px-4 py-2.5 font-medium">{heading}</th>
-          <th className="px-4 py-2.5 text-right font-medium">h:mm</th>
-          <th className="px-4 py-2.5 text-right font-medium">Hours</th>
+          <th className="px-4 py-2.5 text-right font-medium">
+            {billed ? "Worked" : "h:mm"}
+          </th>
+          <th className="px-4 py-2.5 text-right font-medium">
+            {billed ? "Billed" : "Hours"}
+          </th>
           {priced ? (
             <>
               <th className="px-4 py-2.5 text-right font-medium">Rate</th>
@@ -57,7 +67,7 @@ export function HoursTable({
               {formatHours(row.ms)}
             </td>
             <td className="px-4 py-2.5 text-right font-mono tabular-nums">
-              {decimalHours(row.ms)}
+              {decimalHours(billed ? row.billedMs : row.ms)}
             </td>
             {priced ? (
               <>
@@ -79,7 +89,7 @@ export function HoursTable({
             {formatHours(totalMs)}
           </td>
           <td className="px-4 py-2.5 text-right font-mono tabular-nums">
-            {decimalHours(totalMs)}
+            {decimalHours(billed ? totalBilledMs : totalMs)}
           </td>
           {priced ? (
             <>

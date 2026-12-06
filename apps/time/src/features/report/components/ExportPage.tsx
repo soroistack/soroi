@@ -7,9 +7,10 @@ import {
   PageHeader,
 } from "@soroi/ui";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Download, FileText, Lock } from "lucide-react";
 import { toast } from "sonner";
+import { hasRule, ruleText } from "~/features/billing/billing";
 import { formatRange } from "~/features/clock/zone";
 import { useRefresh } from "~/features/entries/components/use-refresh";
 import { LockList } from "~/features/locks/components/LockList";
@@ -51,6 +52,8 @@ export function ExportPage({
   const file = (format: string) =>
     `/api/export?${new URLSearchParams({ client, from, to, format })}`;
   const lockable = client !== "none";
+  const multiplied = report.projects.some((item) => item.billPercent !== 100);
+  const billed = hasRule(report.rule) || multiplied;
 
   return (
     <>
@@ -134,8 +137,11 @@ export function ExportPage({
                 ms: item.ms,
                 hourlyRate: item.hourlyRate,
                 amount: item.amount,
+                billedMs: item.billedMs,
               }))}
               totalMs={report.totalMs}
+              totalBilledMs={report.totalBilledMs}
+              billed={billed}
               totalAmount={report.totalAmount}
             />
             <HoursTable
@@ -144,8 +150,11 @@ export function ExportPage({
                 key: item.userId,
                 name: item.name,
                 ms: item.ms,
+                billedMs: item.billedMs,
               }))}
               totalMs={report.totalMs}
+              totalBilledMs={report.totalBilledMs}
+              billed={billed}
             />
           </div>
         ) : (
@@ -153,6 +162,15 @@ export function ExportPage({
             No hours in this period.
           </p>
         )}
+        {billed && report.projects.length ? (
+          <p className="border-line text-fg-muted border-t px-4 py-2.5 text-sm">
+            Files show billed hours. {ruleText(report.rule)}
+            {multiplied ? " Project multipliers apply." : ""}{" "}
+            <Link to="/settings" className="text-accent underline">
+              Change the rule
+            </Link>
+          </p>
+        ) : null}
         {report.running ? (
           <p className="border-line text-fg-muted border-t px-4 py-2.5 text-sm">
             {report.running === 1

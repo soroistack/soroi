@@ -120,7 +120,7 @@ function checkTimes(startedAt: Date, endedAt: Date | null) {
   }
 }
 
-async function recordChange(
+export async function recordChange(
   db: DbOrTx,
   actor: Actor,
   change: {

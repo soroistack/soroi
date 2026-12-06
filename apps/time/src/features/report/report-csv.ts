@@ -15,24 +15,32 @@ function rows(lines: string[][]) {
 const money = (cents: number | null) =>
   cents === null ? "" : plainEuros(cents);
 
-// Hours per project: the lines of an invoice. Rate and amount columns come when a client has a price.
+// Billed hours per project: the lines of an invoice. Rate and amount columns come when a client has a price.
 export function summaryCsv(report: HoursReport) {
   if (report.totalAmount === null) {
     return rows([
       ["Project", "Hours"],
-      ...report.projects.map((item) => [item.name, decimalHours(item.ms)]),
-      ["Total", decimalHours(report.totalMs)],
+      ...report.projects.map((item) => [
+        item.name,
+        decimalHours(item.billedMs),
+      ]),
+      ["Total", decimalHours(report.totalBilledMs)],
     ]);
   }
   return rows([
     ["Project", "Hours", "Rate (EUR)", "Amount (EUR)"],
     ...report.projects.map((item) => [
       item.name,
-      decimalHours(item.ms),
+      decimalHours(item.billedMs),
       money(item.hourlyRate),
       money(item.amount),
     ]),
-    ["Total", decimalHours(report.totalMs), "", money(report.totalAmount)],
+    [
+      "Total",
+      decimalHours(report.totalBilledMs),
+      "",
+      money(report.totalAmount),
+    ],
   ]);
 }
 
@@ -53,7 +61,7 @@ export function linesCsv(report: HoursReport) {
       line.person,
       line.project,
       line.description,
-      decimalHours(line.ms),
+      decimalHours(line.billedMs),
       ...(priced ? [money(line.amount)] : []),
     ]),
   ]);

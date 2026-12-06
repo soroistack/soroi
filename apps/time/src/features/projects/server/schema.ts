@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  check,
   index,
   integer,
   text,
@@ -37,6 +38,8 @@ export const project = timeSchema.table(
     name: text().notNull(),
     // A colour id from features/projects/project-colors.ts.
     color: text().notNull(),
+    // Billed hours for the client in percent of worked hours: 150 bills 1 h of work as 1.5 h.
+    billPercent: integer().notNull().default(100),
     archivedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -45,6 +48,10 @@ export const project = timeSchema.table(
     uniqueIndex("project_name_unique")
       .on(table.workspaceId, sql`lower(${table.name})`)
       .where(sql`${table.archivedAt} is null`),
+    check(
+      "project_bill_percent_range",
+      sql`${table.billPercent} between 10 and 1000`,
+    ),
   ],
 );
 

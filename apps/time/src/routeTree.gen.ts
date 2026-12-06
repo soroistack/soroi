@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppCleanupRouteImport } from './routes/_app.cleanup'
 import { Route as AppExportRouteImport } from './routes/_app.export'
 import { Route as AppProjectsRouteImport } from './routes/_app.projects'
+import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as ApiExportRouteImport } from './routes/api.export'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiTimerRouteImport } from './routes/api.timer'
@@ -25,6 +26,7 @@ import { Route as AppQuestionsIndexRouteImport } from './routes/_app.questions.i
 import { Route as AppQuestionsQuestionIdRouteImport } from './routes/_app.questions.$questionId'
 import { Route as AppTeamIndexRouteImport } from './routes/_app.team.index'
 import { Route as AppTeamUserIdRouteImport } from './routes/_app.team.$userId'
+import { Route as ApiTimerFixRouteImport } from './routes/api.timer.fix'
 import { Route as ApiTimerStartRouteImport } from './routes/api.timer.start'
 import { Route as ApiTimerStopRouteImport } from './routes/api.timer.stop'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
@@ -68,6 +70,11 @@ const AppProjectsRoute = AppProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiExportRoute = ApiExportRouteImport.update({
   id: '/api/export',
   path: '/api/export',
@@ -108,6 +115,11 @@ const AppTeamUserIdRoute = AppTeamUserIdRouteImport.update({
   path: '/team/$userId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiTimerFixRoute = ApiTimerFixRouteImport.update({
+  id: '/fix',
+  path: '/fix',
+  getParentRoute: () => ApiTimerRoute,
+} as any)
 const ApiTimerStartRoute = ApiTimerStartRouteImport.update({
   id: '/start',
   path: '/start',
@@ -132,12 +144,14 @@ export interface FileRoutesByFullPath {
   '/cleanup': typeof AppCleanupRoute
   '/export': typeof AppExportRoute
   '/projects': typeof AppProjectsRoute
+  '/settings': typeof AppSettingsRoute
   '/api/export': typeof ApiExportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/timer': typeof ApiTimerRouteWithChildren
   '/auth/$': typeof AuthSplatRoute
   '/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/team/$userId': typeof AppTeamUserIdRoute
+  '/api/timer/fix': typeof ApiTimerFixRoute
   '/api/timer/start': typeof ApiTimerStartRoute
   '/api/timer/stop': typeof ApiTimerStopRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -151,6 +165,7 @@ export interface FileRoutesByTo {
   '/cleanup': typeof AppCleanupRoute
   '/export': typeof AppExportRoute
   '/projects': typeof AppProjectsRoute
+  '/settings': typeof AppSettingsRoute
   '/api/export': typeof ApiExportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/timer': typeof ApiTimerRouteWithChildren
@@ -158,6 +173,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/team/$userId': typeof AppTeamUserIdRoute
+  '/api/timer/fix': typeof ApiTimerFixRoute
   '/api/timer/start': typeof ApiTimerStartRoute
   '/api/timer/stop': typeof ApiTimerStopRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -173,6 +189,7 @@ export interface FileRoutesById {
   '/_app/cleanup': typeof AppCleanupRoute
   '/_app/export': typeof AppExportRoute
   '/_app/projects': typeof AppProjectsRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/api/export': typeof ApiExportRoute
   '/api/health': typeof ApiHealthRoute
   '/api/timer': typeof ApiTimerRouteWithChildren
@@ -180,6 +197,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/_app/team/$userId': typeof AppTeamUserIdRoute
+  '/api/timer/fix': typeof ApiTimerFixRoute
   '/api/timer/start': typeof ApiTimerStartRoute
   '/api/timer/stop': typeof ApiTimerStopRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -196,12 +214,14 @@ export interface FileRouteTypes {
     | '/cleanup'
     | '/export'
     | '/projects'
+    | '/settings'
     | '/api/export'
     | '/api/health'
     | '/api/timer'
     | '/auth/$'
     | '/questions/$questionId'
     | '/team/$userId'
+    | '/api/timer/fix'
     | '/api/timer/start'
     | '/api/timer/stop'
     | '/api/trpc/$'
@@ -215,6 +235,7 @@ export interface FileRouteTypes {
     | '/cleanup'
     | '/export'
     | '/projects'
+    | '/settings'
     | '/api/export'
     | '/api/health'
     | '/api/timer'
@@ -222,6 +243,7 @@ export interface FileRouteTypes {
     | '/'
     | '/questions/$questionId'
     | '/team/$userId'
+    | '/api/timer/fix'
     | '/api/timer/start'
     | '/api/timer/stop'
     | '/api/trpc/$'
@@ -236,6 +258,7 @@ export interface FileRouteTypes {
     | '/_app/cleanup'
     | '/_app/export'
     | '/_app/projects'
+    | '/_app/settings'
     | '/api/export'
     | '/api/health'
     | '/api/timer'
@@ -243,6 +266,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/questions/$questionId'
     | '/_app/team/$userId'
+    | '/api/timer/fix'
     | '/api/timer/start'
     | '/api/timer/stop'
     | '/api/trpc/$'
@@ -320,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/export': {
       id: '/api/export'
       path: '/api/export'
@@ -376,6 +407,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeamUserIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/timer/fix': {
+      id: '/api/timer/fix'
+      path: '/fix'
+      fullPath: '/api/timer/fix'
+      preLoaderRoute: typeof ApiTimerFixRouteImport
+      parentRoute: typeof ApiTimerRoute
+    }
     '/api/timer/start': {
       id: '/api/timer/start'
       path: '/start'
@@ -404,6 +442,7 @@ interface AppRouteChildren {
   AppCleanupRoute: typeof AppCleanupRoute
   AppExportRoute: typeof AppExportRoute
   AppProjectsRoute: typeof AppProjectsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppQuestionsQuestionIdRoute: typeof AppQuestionsQuestionIdRoute
   AppTeamUserIdRoute: typeof AppTeamUserIdRoute
@@ -415,6 +454,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCleanupRoute: AppCleanupRoute,
   AppExportRoute: AppExportRoute,
   AppProjectsRoute: AppProjectsRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppQuestionsQuestionIdRoute: AppQuestionsQuestionIdRoute,
   AppTeamUserIdRoute: AppTeamUserIdRoute,
@@ -425,11 +465,13 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface ApiTimerRouteChildren {
+  ApiTimerFixRoute: typeof ApiTimerFixRoute
   ApiTimerStartRoute: typeof ApiTimerStartRoute
   ApiTimerStopRoute: typeof ApiTimerStopRoute
 }
 
 const ApiTimerRouteChildren: ApiTimerRouteChildren = {
+  ApiTimerFixRoute: ApiTimerFixRoute,
   ApiTimerStartRoute: ApiTimerStartRoute,
   ApiTimerStopRoute: ApiTimerStopRoute,
 }

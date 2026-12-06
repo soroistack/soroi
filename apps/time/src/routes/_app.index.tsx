@@ -17,6 +17,9 @@ export const Route = createFileRoute("/_app/")({
       context.queryClient.ensureQueryData(
         context.trpc.entries.week.queryOptions({ week: deps.week }),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.billing.fixRule.queryOptions(),
+      ),
     ]);
   },
   head: ({ match }) =>

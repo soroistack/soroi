@@ -7,6 +7,7 @@ import { entryLength, formatHours } from "~/features/clock/duration";
 import { localDate, weekDays } from "~/features/clock/zone";
 import { DayGroup } from "~/features/entries/components/DayGroup";
 import { EntryDialog } from "~/features/entries/components/EntryDialog";
+import { FixTimesButton } from "~/features/entries/components/FixTimesButton";
 import { useRefresh } from "~/features/entries/components/use-refresh";
 import { WeekChart } from "~/features/entries/components/WeekChart";
 import { WeekNav } from "~/features/entries/components/WeekNav";
@@ -65,7 +66,12 @@ export function WeekView({
             {formatHours(weekMs)}
           </span>
         </div>
-        <WeekNav monday={data.monday} today={data.today} />
+        <div className="flex flex-wrap items-center gap-2">
+          {own ? (
+            <FixTimesButton monday={data.monday} timeZone={data.timeZone} />
+          ) : null}
+          <WeekNav monday={data.monday} today={data.today} />
+        </div>
       </div>
       <WeekChart days={days} totals={totals} today={data.today} />
       {data.entries.length === 0 ? (

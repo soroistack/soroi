@@ -18,6 +18,8 @@ export type ProjectRow = {
   color: string;
   clientId: string | null;
   clientName: string | null;
+  // Null for members: the client's multiplier is for owners and admins.
+  billPercent: number | null;
   archived: boolean;
 };
 
@@ -73,6 +75,7 @@ export async function listCatalog(db: DbOrTx, actor: Actor) {
         color: project.color,
         clientId: project.clientId,
         clientName: client.name,
+        billPercent: project.billPercent,
         archived: sql<boolean>`${project.archivedAt} is not null`,
       })
       .from(project)
@@ -85,7 +88,10 @@ export async function listCatalog(db: DbOrTx, actor: Actor) {
       ...row,
       hourlyRate: actor.isAdmin ? row.hourlyRate : null,
     })) as ClientRow[],
-    projects: projects as ProjectRow[],
+    projects: (projects as ProjectRow[]).map((item) => ({
+      ...item,
+      billPercent: actor.isAdmin ? item.billPercent : null,
+    })),
   };
 }
 
@@ -169,7 +175,12 @@ function nextColor(used: number) {
 export async function createProject(
   db: DbOrTx,
   actor: Actor,
-  input: { name: string; clientId?: string | null; color?: string },
+  input: {
+    name: string;
+    clientId?: string | null;
+    color?: string;
+    billPercent?: number;
+  },
 ) {
   requireAdmin(actor);
   if (input.clientId) await requireClient(db, actor, input.clientId);
@@ -185,6 +196,7 @@ export async function createProject(
         name: input.name,
         clientId: input.clientId ?? null,
         color: input.color ?? nextColor(count),
+        billPercent: input.billPercent ?? 100,
       })
       .returning({ id: project.id }),
   );
@@ -199,6 +211,7 @@ export async function updateProject(
     name?: string;
     clientId?: string | null;
     color?: string;
+    billPercent?: number;
     archived?: boolean;
   },
 ) {
@@ -212,6 +225,9 @@ export async function updateProject(
         ...(input.name === undefined ? {} : { name: input.name }),
         ...(input.clientId === undefined ? {} : { clientId: input.clientId }),
         ...(input.color === undefined ? {} : { color: input.color }),
+        ...(input.billPercent === undefined
+          ? {}
+          : { billPercent: input.billPercent }),
         ...(input.archived === undefined
           ? {}
           : { archivedAt: input.archived ? new Date() : null }),

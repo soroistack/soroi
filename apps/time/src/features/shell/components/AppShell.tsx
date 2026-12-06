@@ -26,6 +26,7 @@ export function AppShell() {
       : []),
     { to: "/projects", label: "Projects" },
     { to: "/questions", label: "Questions", count: unread.data ?? 0 },
+    ...(session.isAdmin ? [{ to: "/settings", label: "Settings" }] : []),
   ];
   return (
     <div className="flex min-h-dvh flex-col">

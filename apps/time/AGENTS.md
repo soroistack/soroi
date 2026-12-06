@@ -10,7 +10,11 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 Time is a minimal Solidtime: a timer, a week view, clients and projects, export for invoices, clean-up, questions and locks (KAA-21). Do not add big reports, budgets, time off or payroll without a decision in KAA-21. AI works only through the MCP tools.
 
-Prices: one hourly rate per client, in euro cents (`client.hourly_rate`). Only owners and admins see it. An export amount is the project's hours, rounded as the export shows them, times the client's rate.
+Prices: one hourly rate per client, in euro cents (`client.hourly_rate`). Only owners and admins see it. An export amount is the project's billed hours, rounded as the export shows them, times the client's rate.
+
+Billed time: the workspace's billing rule (a minimum and a round-up step per entry, `time.billing_rule`) and a multiplier per project (`project.bill_percent`) turn worked hours into billed hours. Entries keep their real length; the export page shows both, the files show only billed hours. Entries under a minute stay as they are.
+
+Fix times is the only feature that lengthens entries: a person's own finished, unlocked entries of one week, ends only, with their own rule (`time.fix_rule`, first the workspace rule). Each change writes `entry_change`. The desktop app calls it with `POST /api/timer/fix`.
 
 ## Structure
 

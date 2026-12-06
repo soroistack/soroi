@@ -2,6 +2,7 @@ import type { EntryRow } from "~/features/entries/server/service";
 import type { Actor } from "~/platform/actor";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
+import { getFixRule } from "~/features/billing/server/service";
 import { entryLength } from "~/features/clock/duration";
 import {
   addDays,
@@ -9,6 +10,7 @@ import {
   mondayOf,
   startOfDay,
 } from "~/features/clock/zone";
+import { applyFix } from "~/features/entries/server/fix-times";
 import {
   listEntries,
   recentWork,
@@ -73,7 +75,7 @@ async function actorOf(request: Request): Promise<Actor | Response> {
 async function timerState(actor: Actor) {
   const today = localDate(new Date(), actor.timeZone);
   const monday = mondayOf(today);
-  const [running, recent, catalog, week] = await Promise.all([
+  const [running, recent, catalog, week, fixRule] = await Promise.all([
     runningEntry(db, actor),
     recentWork(db, actor),
     listCatalog(db, actor),
@@ -81,6 +83,7 @@ async function timerState(actor: Actor) {
       from: startOfDay(monday, actor.timeZone),
       to: startOfDay(addDays(monday, 7), actor.timeZone),
     }),
+    getFixRule(db, actor),
   ]);
   const now = Date.now();
   const todayStart = startOfDay(today, actor.timeZone);
@@ -113,6 +116,8 @@ async function timerState(actor: Actor) {
       0,
     ),
     weekMs: week.reduce((sum, item) => sum + entryLength(item, now), 0),
+    // The rule POST /api/timer/fix uses. The person sets it with "Fix times" on the web.
+    fixRule,
     url: env.BASE_URL,
   };
 }
@@ -151,3 +156,15 @@ export const postStart = (request: Request) =>
 // POST /api/timer/stop
 export const postStop = (request: Request) =>
   run(request, (actor) => stopTimer(db, actor));
+
+// POST /api/timer/fix: makes this week's finished entries as long as the person's "Fix times" rule asks.
+export const postFix = (request: Request) =>
+  run(request, async (actor) => {
+    const today = localDate(new Date(), actor.timeZone);
+    const monday = mondayOf(today);
+    await applyFix(db, actor, {
+      from: startOfDay(monday, actor.timeZone),
+      to: startOfDay(addDays(monday, 7), actor.timeZone),
+      rule: await getFixRule(db, actor),
+    });
+  });
