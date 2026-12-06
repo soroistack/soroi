@@ -11,6 +11,7 @@ import { TitleInput } from "~/features/grid/components/TitleInput";
 import { Toolbar } from "~/features/grid/components/Toolbar";
 import { useSheetCommands } from "~/features/grid/components/use-sheet-commands";
 import { useWorkbook } from "~/features/grid/components/use-workbook";
+import { ShareButton } from "~/features/shares/components/ShareButton";
 
 const route = getRouteApi("/_app/s/$workbookId");
 
@@ -71,6 +72,9 @@ export function SheetEditor() {
           onExport={exportCsv}
           onImported={openTab}
         />
+        <div className="ml-auto">
+          <ShareButton workbookId={workbookId} shareId={wb.book.shareId} />
+        </div>
       </div>
       <FormulaBar sheet={sheet} />
       <Grid wb={wb} sheet={sheet} scrollRef={scrollRef} />

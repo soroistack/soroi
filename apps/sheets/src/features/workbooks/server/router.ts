@@ -1,11 +1,13 @@
 import { z } from "zod/v4";
 import { MAX_COLS, MAX_ROWS } from "~/features/formulas/address";
+import { ALIGNS, FILLS, NUMBER_FORMATS } from "~/features/workbooks/format";
 import {
   addTab,
   createWorkbook,
   deleteTab,
   deleteWorkbook,
   editLines,
+  getSharedWorkbook,
   getWorkbook,
   listWorkbooks,
   moveTab,
@@ -14,8 +16,13 @@ import {
   renameWorkbook,
   setCells,
   setColWidth,
+  setShared,
 } from "~/features/workbooks/server/service";
-import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+import {
+  createTRPCRouter,
+  memberProcedure,
+  publicProcedure,
+} from "~/platform/trpc";
 
 export const cellInputSchema = z.object({
   row: z
@@ -30,6 +37,10 @@ export const cellInputSchema = z.object({
     .max(MAX_COLS - 1),
   input: z.string().max(50_000),
   bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  align: z.enum(ALIGNS).nullable().optional(),
+  numberFormat: z.enum(NUMBER_FORMATS).nullable().optional(),
+  fill: z.enum(FILLS).nullable().optional(),
 });
 const cellsSchema = z.array(cellInputSchema).max(100_000);
 const titleSchema = z.string().trim().max(200);
@@ -88,6 +99,17 @@ export const workbooksRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       renameWorkbook(ctx.db, ctx.actor, input.workbookId, input.title),
     ),
+
+  setShared: memberProcedure
+    .input(workbookInput.extend({ shared: z.boolean() }))
+    .mutation(({ ctx, input }) =>
+      setShared(ctx.db, ctx.actor, input.workbookId, input.shared),
+    ),
+
+  // The public read-only view of a shared sheet.
+  shared: publicProcedure
+    .input(z.object({ shareId: z.string().min(10).max(64) }))
+    .query(({ ctx, input }) => getSharedWorkbook(ctx.db, input.shareId)),
 
   delete: memberProcedure
     .input(workbookInput)

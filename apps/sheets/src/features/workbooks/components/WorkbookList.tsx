@@ -6,7 +6,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { FileSpreadsheet, FileUp, Plus, Trash2 } from "lucide-react";
+import { FileSpreadsheet, FileUp, Globe, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { readCsvFile } from "~/features/csv/csv-file";
 import { useTRPC } from "~/platform/trpc-client";
@@ -99,6 +99,12 @@ export function WorkbookList() {
               >
                 <FileSpreadsheet className="text-accent size-4 shrink-0" />
                 <span className="truncate font-medium">{sheet.title}</span>
+                {sheet.shared ? (
+                  <Globe
+                    aria-label="Shared with a public link"
+                    className="text-fg-subtle size-3.5 shrink-0"
+                  />
+                ) : null}
                 <span className="text-fg-subtle text-caption ml-auto shrink-0 tabular-nums">
                   {sheet.updatedAt.toISOString().slice(0, 10)}
                 </span>

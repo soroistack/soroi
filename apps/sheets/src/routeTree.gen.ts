@@ -15,6 +15,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as VShareIdRouteImport } from './routes/v.$shareId'
 import { Route as AppSWorkbookIdRouteImport } from './routes/_app.s.$workbookId'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
@@ -47,6 +48,11 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VShareIdRoute = VShareIdRouteImport.update({
+  id: '/v/$shareId',
+  path: '/v/$shareId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppSWorkbookIdRoute = AppSWorkbookIdRouteImport.update({
   id: '/s/$workbookId',
   path: '/s/$workbookId',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/v/$shareId': typeof VShareIdRoute
   '/s/$workbookId': typeof AppSWorkbookIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/v/$shareId': typeof VShareIdRoute
   '/': typeof AppIndexRoute
   '/s/$workbookId': typeof AppSWorkbookIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/v/$shareId': typeof VShareIdRoute
   '/_app/': typeof AppIndexRoute
   '/_app/s/$workbookId': typeof AppSWorkbookIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/api/health'
     | '/auth/$'
+    | '/v/$shareId'
     | '/s/$workbookId'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/api/health'
     | '/auth/$'
+    | '/v/$shareId'
     | '/'
     | '/s/$workbookId'
     | '/api/trpc/$'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/api/health'
     | '/auth/$'
+    | '/v/$shareId'
     | '/_app/'
     | '/_app/s/$workbookId'
     | '/api/trpc/$'
@@ -124,6 +136,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  VShareIdRoute: typeof VShareIdRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v/$shareId': {
+      id: '/v/$shareId'
+      path: '/v/$shareId'
+      fullPath: '/v/$shareId'
+      preLoaderRoute: typeof VShareIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/s/$workbookId': {
       id: '/_app/s/$workbookId'
       path: '/s/$workbookId'
@@ -206,6 +226,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  VShareIdRoute: VShareIdRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

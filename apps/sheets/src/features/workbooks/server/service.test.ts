@@ -4,17 +4,20 @@ import { signRelayToken } from "@soroi/mcp";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { PLAIN } from "~/features/workbooks/format";
 import {
   addTab,
   createWorkbook,
   deleteTab,
   editLines,
+  getSharedWorkbook,
   getWorkbook,
   listWorkbooks,
   moveTab,
   putWorkbook,
   renameTab,
   setCells,
+  setShared,
 } from "~/features/workbooks/server/service";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
@@ -80,8 +83,72 @@ describe("workbooks", () => {
     ]);
     const book = await getWorkbook(db, mari, id);
     expect(book.tabs[0]!.cells).toEqual([
-      { row: 0, col: 0, input: "5", bold: false },
+      { row: 0, col: 0, input: "5", ...PLAIN },
     ]);
+  });
+
+  it("keeps a format on an empty cell and drops a cell with neither", async () => {
+    const { id } = await createWorkbook(db, mari, { title: "Formats" });
+    const tabId = (await getWorkbook(db, mari, id)).tabs[0]!.id;
+    await setCells(db, mari, tabId, [
+      {
+        row: 0,
+        col: 0,
+        input: "0.125",
+        numberFormat: "percent",
+        fill: "yellow",
+      },
+      { row: 0, col: 1, input: "", italic: true, align: "center" },
+      { row: 0, col: 2, input: "x", bold: true },
+    ]);
+    await setCells(db, mari, tabId, [{ row: 0, col: 2, input: "", ...PLAIN }]);
+    const book = await getWorkbook(db, mari, id);
+    expect(book.tabs[0]!.cells).toEqual([
+      {
+        row: 0,
+        col: 0,
+        input: "0.125",
+        ...PLAIN,
+        numberFormat: "percent",
+        fill: "yellow",
+      },
+      { row: 0, col: 1, input: "", ...PLAIN, italic: true, align: "center" },
+    ]);
+  });
+
+  it("shares a sheet by a link that dies when turned off", async () => {
+    const { id } = await createWorkbook(db, mari, {
+      title: "Budget",
+      tabs: [
+        {
+          name: "Year",
+          cells: [{ row: 0, col: 0, input: "=1+1", bold: true }],
+        },
+      ],
+    });
+    await expect(setShared(db, stranger, id, true)).rejects.toThrow(
+      "Sheet not found.",
+    );
+    const link = await setShared(db, mari, id, true);
+    expect(link).toMatch(/^[\w-]{20,}$/);
+    expect(await setShared(db, mari, id, true)).toBe(link);
+    expect(
+      (await listWorkbooks(db, mari)).find((row) => row.id === id)?.shared,
+    ).toBe(true);
+    const shared = await getSharedWorkbook(db, link!);
+    expect(shared.title).toBe("Budget");
+    expect(shared.tabs).toEqual([
+      {
+        name: "Year",
+        colWidths: {},
+        cells: [{ row: 0, col: 0, input: "=1+1", ...PLAIN, bold: true }],
+      },
+    ]);
+    expect(await setShared(db, mari, id, false)).toBeNull();
+    await expect(getSharedWorkbook(db, link!)).rejects.toThrow(
+      "Sheet not found.",
+    );
+    expect(await setShared(db, mari, id, true)).not.toBe(link);
   });
 
   it("renames a tab and the formulas that name it", async () => {
@@ -223,8 +290,18 @@ describe("desktop put", () => {
       title: "From the desktop",
       base: null,
       tabs: [
-        { id: first, name: "Costs", colWidths: { "0": 160 }, cells: [{ row: 0, col: 0, input: "=Extra!A1+1" }] },
-        { id: second, name: "Extra", colWidths: {}, cells: [{ row: 0, col: 0, input: "41", bold: true }] },
+        {
+          id: first,
+          name: "Costs",
+          colWidths: { "0": 160 },
+          cells: [{ row: 0, col: 0, input: "=Extra!A1+1" }],
+        },
+        {
+          id: second,
+          name: "Extra",
+          colWidths: {},
+          cells: [{ row: 0, col: 0, input: "41", bold: true }],
+        },
       ],
     });
     expect(made.ok).toBe(true);
@@ -234,11 +311,18 @@ describe("desktop put", () => {
       [first, "Costs", { "0": 160 }],
       [second, "Extra", {}],
     ]);
-    expect(book.tabs[1]!.cells).toEqual([{ row: 0, col: 0, input: "41", bold: true }]);
+    expect(book.tabs[1]!.cells).toEqual([
+      { ...PLAIN, row: 0, col: 0, input: "41", bold: true },
+    ]);
 
     // A web edit after the desktop's last sync makes the next put a conflict.
     await setCells(db, mari, first, [{ row: 1, col: 0, input: "web" }]);
-    const stale = await putWorkbook(db, mari, { id, title: "x", base: made.updatedAt, tabs: [] as never });
+    const stale = await putWorkbook(db, mari, {
+      id,
+      title: "x",
+      base: made.updatedAt,
+      tabs: [] as never,
+    });
     expect(stale.ok).toBe(false);
     expect((await getWorkbook(db, mari, id)).title).toBe("From the desktop");
 
@@ -247,20 +331,32 @@ describe("desktop put", () => {
       id,
       title: "Renamed",
       base: fresh,
-      tabs: [{ id: second, name: "Only", colWidths: {}, cells: [{ row: 2, col: 1, input: "x" }] }],
+      tabs: [
+        {
+          id: second,
+          name: "Only",
+          colWidths: {},
+          cells: [{ row: 2, col: 1, input: "x" }],
+        },
+      ],
     });
     expect(saved.ok).toBe(true);
     const after = await getWorkbook(db, mari, id);
     expect(after.title).toBe("Renamed");
     expect(after.tabs.map((tab) => [tab.id, tab.name, tab.cells])).toEqual([
-      [second, "Only", [{ row: 2, col: 1, input: "x", bold: false }]],
+      [second, "Only", [{ row: 2, col: 1, input: "x", ...PLAIN }]],
     ]);
   });
 
   it("never reaches a sheet of another workspace", async () => {
     const { id } = await createWorkbook(db, stranger, { title: "Theirs" });
     await expect(
-      putWorkbook(db, mari, { id, title: "Mine", base: null, tabs: [{ id: randomUUID(), name: "A", colWidths: {}, cells: [] }] }),
+      putWorkbook(db, mari, {
+        id,
+        title: "Mine",
+        base: null,
+        tabs: [{ id: randomUUID(), name: "A", colWidths: {}, cells: [] }],
+      }),
     ).rejects.toThrow("not found");
     expect((await getWorkbook(db, stranger, id)).title).toBe("Theirs");
   });

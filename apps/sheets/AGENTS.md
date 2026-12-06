@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bold, column widths, rows and columns in and out, copy and paste, CSV in and out, and MCP tools. Do not add charts, cell colours, number formats, merged cells, comments, sharing per sheet or Excel files without a decision in KAA-38.
+Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bold, italic, alignment, three number formats (number, percent, euro), six fill colours, column widths, rows and columns in and out, copy and paste, CSV in and out, MCP tools and one public read-only link per sheet (`/v/<shareId>`). Do not add charts, other colours or number formats, merged cells, comments, sharing with single people or Excel files without a decision in KAA-38.
 
 ## Structure
 
@@ -21,7 +21,9 @@ Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bo
 
 - Tables live in the Postgres schema `sheets` of the shared `soroi` database. Migrations go to `drizzle.__sheets_migrations`.
 - A sheet (`workbook`) belongs to a workspace. Every member reads and changes every sheet.
-- A cell row exists only while it has text or bold. Rows and columns are 0-based in the database, 1-based with letters for people.
+- A cell row exists only while it has text or a format. `features/workbooks/format.ts` lists the formats; desktop `formula/format.rs` must match it.
+- A share link (`workbook.share_id`) is random. Turning sharing off clears it, so the old link dies for good.
+- Rows and columns are 0-based in the database, 1-based with letters for people.
 - `cell.input` is what the person typed. Values are never stored: the browser and the MCP tools compute them with `features/formulas`.
 - Row and column changes and tab renames rewrite the formulas of the whole sheet on the server (`features/formulas/refs.ts`), so references keep pointing at the same cells.
 - The editor writes cells at once and sends them in the background. It polls the sheet every few seconds, except while its own writes are on the way. The last write of a cell wins.
