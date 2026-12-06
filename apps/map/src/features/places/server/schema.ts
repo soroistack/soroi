@@ -5,6 +5,7 @@ import {
   integer,
   pgSchema,
   text,
+  timestamp,
 } from "drizzle-orm/pg-core";
 
 export const mapSchema = pgSchema("map");
@@ -37,3 +38,12 @@ export const place = mapSchema.table(
 );
 
 export type Place = typeof place.$inferSelect;
+
+// Which data file each import loaded last, so a release loads a file only once.
+export const dataImport = mapSchema.table("data_import", {
+  // "places" for map.place and map.parking.
+  name: text().primaryKey(),
+  // SHA-256 of the loaded files.
+  stamp: text().notNull(),
+  importedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

@@ -8,5 +8,7 @@ export const REGION_NAME = REGION.split("/").at(-1)!;
 export const files = {
   osm: resolve(DATA_DIR, `${REGION_NAME}-latest.osm.pbf`),
   graph: resolve(DATA_DIR, `${REGION_NAME}.graph`),
+  places: resolve(DATA_DIR, "places.jsonl.gz"),
+  parking: resolve(DATA_DIR, "parking.jsonl.gz"),
   fonts: resolve(DATA_DIR, "fonts"),
 };

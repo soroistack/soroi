@@ -15,6 +15,13 @@
       "when": 1796429446440,
       "tag": "0001_parking_saved_places",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796520502208,
+      "tag": "0002_data_import",
+      "breakpoints": true
     }
   ]
 }

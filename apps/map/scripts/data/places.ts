@@ -1,7 +1,10 @@
+import { createWriteStream, renameSync } from "node:fs";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
 import { createOSMStream } from "osm-pbf-parser-node";
-import pg from "pg";
 
 import { normalizeSearch } from "../../src/features/places/normalize";
+import { loadPlaces } from "./load-places";
 import { files } from "./paths";
 
 // Builds map.place from the OSM extract in two passes. Ways come after nodes in a PBF file,
@@ -302,63 +305,49 @@ for (const row of rows) {
   if (!SETTLEMENT_RANKS[row.kind]) row.area = nearestSettlement(row);
 }
 
-console.info(`Writing ${rows.length} places`);
-const client = new pg.Client({ connectionString: process.env.POSTGRES_URL });
-await client.connect();
-await client.query("begin");
-await client.query("truncate map.place");
-const BATCH = 2000;
-for (let i = 0; i < rows.length; i += BATCH) {
-  const batch = rows.slice(i, i + BATCH);
-  const values: unknown[] = [];
-  const tuples = batch.map((row, j) => {
-    const search = normalizeSearch(
+// Writes JSON lines, one array per row, gzipped. The image ships these files and its release
+// command loads them (load-places.ts). Without --files-only the database loads them now too.
+async function writeLines(path: string, rows: unknown[][]) {
+  const gzip = createGzip();
+  const done = pipeline(gzip, createWriteStream(`${path}.part`));
+  for (const row of rows)
+    if (!gzip.write(`${JSON.stringify(row)}\n`))
+      await new Promise((resolve) => gzip.once("drain", resolve));
+  gzip.end();
+  await done;
+  renameSync(`${path}.part`, path);
+}
+
+console.info(`Writing ${rows.length} places and ${lots.length} parking lots`);
+await writeLines(
+  files.places,
+  rows.map((row) => [
+    row.id,
+    row.name,
+    row.kind,
+    row.address,
+    row.area,
+    row.lng,
+    row.lat,
+    row.rank,
+    normalizeSearch(
       [row.name, row.kind === "address" ? "" : row.address, row.area].join(" "),
-    );
-    values.push(
-      row.id,
-      row.name,
-      row.kind,
-      row.address,
-      row.area,
-      row.lng,
-      row.lat,
-      row.rank,
-      search,
-    );
-    const o = j * 9;
-    return `($${o + 1},$${o + 2},$${o + 3},$${o + 4},$${o + 5},$${o + 6},$${o + 7},$${o + 8},$${o + 9})`;
-  });
-  await client.query(
-    `insert into map.place (id, name, kind, address, area, lng, lat, rank, search) values ${tuples.join(",")} on conflict (id) do nothing`,
-    values,
-  );
-}
-console.info(`Writing ${lots.length} parking lots`);
-await client.query("truncate map.parking");
-for (let i = 0; i < lots.length; i += BATCH) {
-  const batch = lots.slice(i, i + BATCH);
-  const values: unknown[] = [];
-  const tuples = batch.map((lot, j) => {
-    values.push(
-      lot.id,
-      lot.name,
-      lot.kind,
-      lot.fee,
-      lot.capacity,
-      lot.access,
-      lot.lng,
-      lot.lat,
-    );
-    const o = j * 8;
-    const marks = Array.from({ length: 8 }, (_, k) => `$${o + k + 1}`);
-    return `(${marks.join(",")})`;
-  });
-  await client.query(
-    `insert into map.parking (id, name, kind, fee, capacity, access, lng, lat) values ${tuples.join(",")} on conflict (id) do nothing`,
-    values,
-  );
-}
-await client.query("commit");
-await client.end();
+    ),
+  ]),
+);
+await writeLines(
+  files.parking,
+  lots.map((lot) => [
+    lot.id,
+    lot.name,
+    lot.kind,
+    lot.fee,
+    lot.capacity,
+    lot.access,
+    lot.lng,
+    lot.lat,
+  ]),
+);
+if (!process.argv.includes("--files-only"))
+  await loadPlaces(process.env.POSTGRES_URL ?? "", files);
 console.info("Places done.");

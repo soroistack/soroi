@@ -24,7 +24,8 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 
 - Tiles: `map-style.ts` points at `https://tiles.openfreemap.org/planet` (OpenMapTiles schema) and draws it in Soroi colours. The background is land; the `water` layer is the sea. Labels use `name:latin`, countries `name:en`. Glyphs come from our `/fonts` route, because OpenFreeMap has no Noto Sans Medium.
 - `pnpm data:routing` makes `data/estonia.graph` (`MAP_GRAPH`) in about 5 s: junctions, roads with speed and access per mode and direction, posted limits, turn restrictions, ferries and car barriers. Speeds and access rules live in `builder/src/graph.rs`.
-- `pnpm data:places` fills `map.place` and `map.parking` from the extract. Run it again after a new download. Parking keeps public `amenity=parking` lots only (no private, residents or garage boxes).
+- `pnpm data:places` writes `data/places.jsonl.gz` and `data/parking.jsonl.gz` from the extract, then loads them into `map.place` and `map.parking` (`--files-only` skips the load). Run it again after a new download. Parking keeps public `amenity=parking` lots only (no private, residents or garage boxes).
+- Production: the Dockerfile builds the data on the image build machine (places take about 1.7 GB of memory there) and ships `data/` (fonts, graph, places files, about 65 MB) without the extract. The release command migrates, then loads the places files in batches (about 13 s, 160 MB). `map.data_import` keeps the files' SHA-256, so a release with the same data skips the load. New OSM data comes with the next image build.
 - `MAP_REGION` picks another Geofabrik region. Both builds follow it. Default car speeds and the "EE:urban" style limits in `graph.rs` are Estonian.
 
 ## Routing
