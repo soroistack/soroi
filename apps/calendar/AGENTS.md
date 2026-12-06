@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Calendar is lean on purpose: calendars, events with simple repeats, birthdays, sharing, other people's calendars, Notes pages with a date, public holidays, day/week/month views, the Repeating page and MCP tools. Do not add invites, RSVPs, reminders, exceptions to a series or Google/iCal sync without a decision in KAA-33. Dayglass and the mobile apps will sync through this backend later.
+Calendar is lean on purpose: calendars, events with simple repeats, birthdays, sharing, other people's calendars, Notes pages with a date, public holidays, day/week/month views, the Repeating page and MCP tools. Do not add invites, RSVPs, reminders, exceptions to a series or Google/iCal sync without a decision in KAA-33. The desktop app Dayglass syncs through this backend: `/desktop` makes an `sc_` token, `events.all` gives the stored events and Dayglass expands the repeats itself. The mobile apps will sync through it later.
 
 ## Structure
 

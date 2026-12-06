@@ -246,6 +246,40 @@ export async function agenda(
   return { occurrences, tasks, holidays };
 }
 
+/**
+ * The stored events of the person's list, not expanded: every series, and single events that end
+ * after `since`. The desktop app keeps this copy and expands the repeats itself.
+ */
+export async function listEvents(db: DbOrTx, actor: Actor, since: Date) {
+  const ids = (await visibleCalendars(db, actor))
+    .filter((row) => row.listed)
+    .map((row) => row.id);
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select()
+    .from(event)
+    .where(
+      and(
+        inArray(event.calendarId, ids),
+        or(ne(event.repeat, "none"), gt(event.endsAt, since)),
+      ),
+    );
+  return rows.map((row) => ({
+    id: row.id,
+    calendarId: row.calendarId,
+    kind: row.kind,
+    birthYearKnown: row.birthYearKnown,
+    title: row.title,
+    startsAt: row.startsAt,
+    endsAt: row.endsAt,
+    allDay: row.allDay,
+    repeat: row.repeat,
+    repeatUntil: row.repeatUntil,
+    location: row.location,
+    notes: row.notes,
+  }));
+}
+
 const SERIES_HORIZON_DAYS = 400;
 
 export type Series = Omit<Occurrence, "start" | "end"> & {

@@ -5,6 +5,7 @@ import {
   agenda,
   createEvent,
   deleteEvent,
+  listEvents,
   listSeries,
   updateEvent,
 } from "~/features/events/server/service";
@@ -46,6 +47,10 @@ export const eventsRouter = createTRPCRouter({
       }),
     )
     .query(({ ctx, input }) => listSeries(ctx.db, ctx.actor, input.timeZone)),
+
+  all: memberProcedure
+    .input(z.object({ since: z.date() }))
+    .query(({ ctx, input }) => listEvents(ctx.db, ctx.actor, input.since)),
 
   create: memberProcedure
     .input(fields)
