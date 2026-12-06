@@ -10,7 +10,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 Time is a minimal Solidtime: a timer, a week view, clients and projects, export for invoices, clean-up, questions and locks (KAA-21). Do not add big reports, budgets, time off or payroll without a decision in KAA-21. AI works only through the MCP tools.
 
-Prices: one hourly rate per client, in euro cents (`client.hourly_rate`). Only owners and admins see it. An export amount is the project's billed hours, rounded as the export shows them, times the client's rate.
+Prices: one hourly rate and currency per client (`client.hourly_rate` in cents, `client.currency` from `CURRENCIES` in `features/projects/money.ts`, all with 2 decimals). Only owners and admins see the rate. An export amount is the project's billed hours, rounded as the export shows them, times the client's rate. Totals are per currency; never add up different currencies.
 
 Billed time: the workspace's billing rule (a minimum and a round-up step per entry, `time.billing_rule`) and a multiplier per project (`project.bill_percent`) turn worked hours into billed hours. Entries keep their real length; the export page shows both, the files show only billed hours. Entries under a minute stay as they are.
 

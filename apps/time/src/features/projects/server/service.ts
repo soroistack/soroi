@@ -8,8 +8,9 @@ import { client, project } from "~/features/projects/server/schema";
 export type ClientRow = {
   id: string;
   name: string;
-  // Euro cents per hour. Members always get null: prices are for owners and admins.
+  // Cents per hour in the client's currency. Members always get null: prices are for owners and admins.
   hourlyRate: number | null;
+  currency: string;
   archived: boolean;
 };
 export type ProjectRow = {
@@ -63,6 +64,7 @@ export async function listCatalog(db: DbOrTx, actor: Actor) {
         id: client.id,
         name: client.name,
         hourlyRate: client.hourlyRate,
+        currency: client.currency,
         archived: sql<boolean>`${client.archivedAt} is not null`,
       })
       .from(client)
@@ -127,7 +129,7 @@ async function requireClient(db: DbOrTx, actor: Actor, clientId: string) {
 export async function createClient(
   db: DbOrTx,
   actor: Actor,
-  input: { name: string; hourlyRate?: number | null },
+  input: { name: string; hourlyRate?: number | null; currency?: string },
 ) {
   requireAdmin(actor);
   const [row] = await nameTaken("client", () =>
@@ -137,6 +139,7 @@ export async function createClient(
         workspaceId: actor.workspaceId,
         name: input.name,
         hourlyRate: input.hourlyRate ?? null,
+        ...(input.currency ? { currency: input.currency } : {}),
       })
       .returning({ id: client.id }),
   );
@@ -147,7 +150,12 @@ export async function updateClient(
   db: DbOrTx,
   actor: Actor,
   clientId: string,
-  input: { name?: string; hourlyRate?: number | null; archived?: boolean },
+  input: {
+    name?: string;
+    hourlyRate?: number | null;
+    currency?: string;
+    archived?: boolean;
+  },
 ) {
   requireAdmin(actor);
   await requireClient(db, actor, clientId);
@@ -159,6 +167,7 @@ export async function updateClient(
         ...(input.hourlyRate === undefined
           ? {}
           : { hourlyRate: input.hourlyRate }),
+        ...(input.currency === undefined ? {} : { currency: input.currency }),
         ...(input.archived === undefined
           ? {}
           : { archivedAt: input.archived ? new Date() : null }),

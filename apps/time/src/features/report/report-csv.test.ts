@@ -15,18 +15,22 @@ const report: HoursReport = {
     {
       id: "a",
       name: "Booking, page",
+      color: "teal",
       ms: 2.5 * hour,
       hourlyRate: null,
       amount: null,
+      currency: null,
       billedMs: 2.5 * hour,
       billPercent: 100,
     },
     {
       id: null,
       name: "No project",
+      color: null,
       ms: 0.25 * hour,
       hourlyRate: null,
       amount: null,
+      currency: null,
       billedMs: 0.25 * hour,
       billPercent: 100,
     },
@@ -40,11 +44,12 @@ const report: HoursReport = {
       description: '=HYPERLINK("x") "quote"',
       ms: hour,
       amount: null,
+      currency: null,
       billedMs: hour,
     },
   ],
   totalMs: 2.75 * hour,
-  totalAmount: null,
+  totals: [],
   totalBilledMs: 2.75 * hour,
   rule: { minMinutes: 0, roundMinutes: 0 },
   running: 0,
@@ -64,25 +69,44 @@ describe("report csv", () => {
     );
   });
 
-  it("adds rate and amount when a client has a price", () => {
+  it("adds rate, amount and currency when a client has a price", () => {
     const priced: HoursReport = {
       ...report,
       projects: [
-        { ...report.projects[0]!, hourlyRate: 8550, amount: 21375 },
+        {
+          ...report.projects[0]!,
+          hourlyRate: 8550,
+          amount: 21375,
+          currency: "EUR",
+        },
         report.projects[1]!,
       ],
-      lines: [{ ...report.lines[0]!, amount: 8550 }],
-      totalAmount: 21375,
+      lines: [{ ...report.lines[0]!, amount: 8550, currency: "EUR" }],
+      totals: [{ currency: "EUR", amount: 21375 }],
     };
     expect(summaryCsv(priced)).toBe(
-      'Project,Hours,Rate (EUR),Amount (EUR)\r\n"Booking, page",2.50,85.50,213.75\r\nNo project,0.25,,\r\nTotal,2.75,,213.75\r\n',
+      'Project,Hours,Rate,Amount,Currency\r\n"Booking, page",2.50,85.50,213.75,EUR\r\nNo project,0.25,,,\r\nTotal,2.75,,213.75,EUR\r\n',
     );
     expect(linesCsv(priced).split("\r\n")[0]).toBe(
-      "Date,Person,Project,Description,Hours,Amount (EUR)",
+      "Date,Person,Project,Description,Hours,Amount,Currency",
     );
-    expect(linesCsv(priced).split("\r\n")[1]?.endsWith(",1.00,85.50")).toBe(
+    expect(linesCsv(priced).split("\r\n")[1]?.endsWith(",1.00,85.50,EUR")).toBe(
       true,
     );
+  });
+
+  it("totals each currency on its own row", () => {
+    const mixed: HoursReport = {
+      ...report,
+      totals: [
+        { currency: "EUR", amount: 10000 },
+        { currency: "USD", amount: 5000 },
+      ],
+    };
+    expect(summaryCsv(mixed).split("\r\n").slice(-3, -1)).toEqual([
+      "Total,2.75,,100.00,EUR",
+      "Total,,,50.00,USD",
+    ]);
   });
 
   it("shows billed hours, not worked hours", () => {

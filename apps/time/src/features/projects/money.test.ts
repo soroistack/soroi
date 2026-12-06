@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   amountCents,
-  formatEuros,
-  parseEuros,
+  formatMoney,
+  parseAmount,
 } from "~/features/projects/money";
 
 const hour = 3600_000;
@@ -15,14 +15,15 @@ describe("money", () => {
   });
 
   it("reads a price from a form field", () => {
-    expect(parseEuros("85")).toBe(8500);
-    expect(parseEuros("€ 85,5")).toBe(8550);
-    expect(parseEuros("")).toBeNull();
-    expect(parseEuros("85.555")).toBeUndefined();
-    expect(parseEuros("-5")).toBeUndefined();
+    expect(parseAmount("85")).toBe(8500);
+    expect(parseAmount("85,5")).toBe(8550);
+    expect(parseAmount("")).toBeNull();
+    expect(parseAmount("85.555")).toBeUndefined();
+    expect(parseAmount("-5")).toBeUndefined();
   });
 
-  it("formats euros", () => {
-    expect(formatEuros(123450)).toBe("€1,234.50");
+  it("formats money in the client's currency", () => {
+    expect(formatMoney(123450, "EUR")).toBe("€1,234.50");
+    expect(formatMoney(8500, "GBP")).toBe("£85.00");
   });
 });

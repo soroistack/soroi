@@ -29,7 +29,11 @@ import {
   displayName,
   workspaceMembers,
 } from "~/features/members/server/members";
-import { MAX_HOURLY_RATE, plainEuros } from "~/features/projects/money";
+import {
+  CURRENCIES,
+  MAX_HOURLY_RATE,
+  plainAmount,
+} from "~/features/projects/money";
 import { PROJECT_COLOR_IDS } from "~/features/projects/project-colors";
 import {
   createClient,
@@ -163,8 +167,8 @@ const listProjects = defineTool({
         clients: clients.map((c) => ({
           id: c.id,
           name: c.name,
-          hourlyRateEur:
-            c.hourlyRate === null ? null : plainEuros(c.hourlyRate),
+          hourlyRate: c.hourlyRate === null ? null : plainAmount(c.hourlyRate),
+          currency: c.currency,
           archived: c.archived,
         })),
         projects: projects.map((p) => ({
@@ -403,29 +407,35 @@ const setClientRate = defineTool({
   name: "set_client_rate",
   title: "Set a client's hourly rate",
   description:
-    "Sets the price of one hour for a client, in euros. Exports then show amounts. Leave out hourlyRateEur to remove the price. Owners and admins only.",
+    "Sets the price of one hour for a client and its currency (default: the client's current one, EUR for new clients). Exports then show amounts. Leave out hourlyRate to remove the price. Owners and admins only.",
   write: true,
   input: z.object({
     client: z.string().trim().min(1).max(120),
-    hourlyRateEur: z
+    hourlyRate: z
       .number()
       .min(0)
       .max(MAX_HOURLY_RATE / 100)
       .optional(),
+    currency: z.enum(CURRENCIES).optional(),
   }),
   async run(ctx, input) {
     const found = await findClient(ctx.db, ctx.actor, input.client);
     if (!found) return fail(`No client "${input.client}".`);
     const hourlyRate =
-      input.hourlyRateEur === undefined
+      input.hourlyRate === undefined
         ? null
-        : Math.round(input.hourlyRateEur * 100);
-    await updateClient(ctx.db, ctx.actor, found.id, { hourlyRate });
+        : Math.round(input.hourlyRate * 100);
+    await updateClient(ctx.db, ctx.actor, found.id, {
+      hourlyRate,
+      currency: input.currency,
+    });
+    const { clients } = await listCatalog(ctx.db, ctx.actor);
+    const currency = clients.find((c) => c.id === found.id)?.currency ?? "EUR";
     return {
       text:
         hourlyRate === null
           ? `${found.name} has no hourly rate now.`
-          : `${found.name}: ${plainEuros(hourlyRate)} EUR per hour.`,
+          : `${found.name}: ${plainAmount(hourlyRate)} ${currency} per hour.`,
     };
   },
 });
@@ -459,16 +469,16 @@ const reportTool = defineTool({
       to: input.to,
     });
     return {
-      text: `${report.client.name}: ${decimalHours(report.totalMs)} h worked, ${decimalHours(report.totalBilledMs)} h billed${report.totalAmount === null ? "" : `, ${plainEuros(report.totalAmount)} EUR`} from ${input.from} to ${input.to}. PDF: ${ctx.baseUrl}/api/export?${query}&format=pdf (needs a signed-in browser). Page: ${ctx.baseUrl}/export?${query}`,
+      text: `${report.client.name}: ${decimalHours(report.totalMs)} h worked, ${decimalHours(report.totalBilledMs)} h billed${report.totals.map((t) => `, ${plainAmount(t.amount)} ${t.currency}`).join("")} from ${input.from} to ${input.to}. PDF: ${ctx.baseUrl}/api/export?${query}&format=pdf (needs a signed-in browser). Page: ${ctx.baseUrl}/export?${query}`,
       data: {
         projects: report.projects.map((p) => ({
           name: p.name,
           hours: decimalHours(p.ms),
-          hourlyRateEur:
-            p.hourlyRate === null ? null : plainEuros(p.hourlyRate),
-          amountEur: p.amount === null ? null : plainEuros(p.amount),
           billedHours: decimalHours(p.billedMs),
           multiplier: p.billPercent / 100,
+          hourlyRate: p.hourlyRate === null ? null : plainAmount(p.hourlyRate),
+          amount: p.amount === null ? null : plainAmount(p.amount),
+          currency: p.currency,
         })),
         people: report.people.map((p) => ({
           name: p.name,
@@ -476,10 +486,12 @@ const reportTool = defineTool({
           billedHours: decimalHours(p.billedMs),
         })),
         total: decimalHours(report.totalMs),
-        totalAmountEur:
-          report.totalAmount === null ? null : plainEuros(report.totalAmount),
         billedTotal: decimalHours(report.totalBilledMs),
         rule: report.rule,
+        totalAmounts: report.totals.map((t) => ({
+          amount: plainAmount(t.amount),
+          currency: t.currency,
+        })),
         runningTimers: report.running,
         locked: report.locked,
       },

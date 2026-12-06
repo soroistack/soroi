@@ -123,9 +123,8 @@ export function ExportPage({
           <div
             className={cn(
               "divide-line grid divide-y",
-              report.totalAmount === null
-                ? "md:grid-cols-2 md:items-start md:divide-x md:divide-y-0"
-                : "xl:grid-cols-[3fr_2fr] xl:items-start xl:divide-x xl:divide-y-0",
+              report.totals.length === 0 &&
+                "md:grid-cols-2 md:items-start md:divide-x md:divide-y-0",
             )}
           >
             <HoursTable
@@ -138,11 +137,12 @@ export function ExportPage({
                 hourlyRate: item.hourlyRate,
                 amount: item.amount,
                 billedMs: item.billedMs,
+                currency: item.currency,
               }))}
               totalMs={report.totalMs}
               totalBilledMs={report.totalBilledMs}
               billed={billed}
-              totalAmount={report.totalAmount}
+              totals={report.totals}
             />
             <HoursTable
               heading="Person"

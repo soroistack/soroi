@@ -1,3 +1,4 @@
+import type { Currency } from "~/features/projects/money";
 import type { ClientRow, ProjectRow } from "~/features/projects/server/service";
 import { useState } from "react";
 import { Button, cn, inputClasses } from "@soroi/ui";
@@ -6,7 +7,11 @@ import { Archive, ArchiveRestore, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { useRefresh } from "~/features/entries/components/use-refresh";
 import { ProjectItem } from "~/features/projects/components/ProjectItem";
-import { formatEuros, parseEuros } from "~/features/projects/money";
+import {
+  CURRENCIES,
+  formatMoney,
+  parseAmount,
+} from "~/features/projects/money";
 import { useTRPC } from "~/platform/trpc-client";
 
 // One client and its projects. "Internal" is the group of projects without a client.
@@ -28,6 +33,9 @@ export function ClientSection({
       ? ""
       : (client.hourlyRate / 100).toFixed(2),
   );
+  const [currency, setCurrency] = useState(
+    (client?.currency ?? "EUR") as Currency,
+  );
   const update = useMutation(
     trpc.projects.updateClient.mutationOptions({
       onSuccess: async () => {
@@ -45,14 +53,17 @@ export function ClientSection({
             className="flex flex-1 flex-wrap gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              const hourlyRate = parseEuros(rate);
+              const hourlyRate = parseAmount(rate);
               if (hourlyRate === undefined) {
-                toast.error(
-                  "Write the hourly rate in euros, like 85 or 85.50.",
-                );
+                toast.error("Write the hourly rate as a number, like 85.50.");
                 return;
               }
-              update.mutate({ clientId: client.id, name, hourlyRate });
+              update.mutate({
+                clientId: client.id,
+                name,
+                hourlyRate,
+                currency,
+              });
             }}
           >
             <input
@@ -75,11 +86,24 @@ export function ClientSection({
               onKeyDown={(event) => {
                 if (event.key === "Escape") setEditing(false);
               }}
-              aria-label="Hourly rate in euros"
-              title="Hourly rate in euros"
+              aria-label="Hourly rate"
+              title="Hourly rate"
               className={cn(inputClasses, "h-8 w-28 text-right")}
             />
-            <span className="text-fg-muted self-center text-sm">€ / h</span>
+            <select
+              value={currency}
+              onChange={(event) => setCurrency(event.target.value as Currency)}
+              aria-label="Currency"
+              title="Currency"
+              className={cn(inputClasses, "h-8 w-24 cursor-pointer")}
+            >
+              {CURRENCIES.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+            <span className="text-fg-muted self-center text-sm">per hour</span>
             <Button size="sm" type="submit" variant="primary">
               Save
             </Button>
@@ -96,7 +120,7 @@ export function ClientSection({
         )}
         {client && canEdit && !editing && client.hourlyRate !== null ? (
           <span className="text-fg-muted font-mono text-sm tabular-nums">
-            {formatEuros(client.hourlyRate)} / h
+            {formatMoney(client.hourlyRate, client.currency)} / h
           </span>
         ) : null}
         {client && canEdit && !editing ? (

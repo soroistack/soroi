@@ -121,7 +121,7 @@ describe("billed hours", () => {
       to: "2026-11-02",
     });
     // 2.25 billed hours at 100 EUR
-    expect(report.totalAmount).toBe(22_500);
+    expect(report.totals).toEqual([{ currency: "EUR", amount: 22_500 }]);
     await updateClient(db, boss, acme, { hourlyRate: null });
   });
 

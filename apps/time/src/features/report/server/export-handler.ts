@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { localDate } from "~/features/clock/zone";
 import { isAdminRole } from "~/features/members/roles";
 import { resolveTimeZone } from "~/features/people/server/service";
 import { timeZoneFromCookie } from "~/features/people/time-zone-cookie";
@@ -52,7 +53,12 @@ export async function handleExport(request: Request) {
     const body =
       format === "pdf"
         ? new Blob([
-            new Uint8Array(await reportPdf(report, current.workspace.name)),
+            new Uint8Array(
+              await reportPdf(report, {
+                workspace: current.workspace.name,
+                preparedOn: localDate(new Date(), actor.timeZone),
+              }),
+            ),
           ])
         : format === "lines"
           ? linesCsv(report)

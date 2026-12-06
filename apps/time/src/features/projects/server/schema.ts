@@ -16,8 +16,10 @@ export const client = timeSchema.table(
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
     name: text().notNull(),
-    // The price of one hour in euro cents. Null: the client gets no prices in exports.
+    // The price of one hour in cents of the client's currency. Null: the client gets no prices in exports.
     hourlyRate: integer(),
+    // An ISO code from features/projects/money.ts CURRENCIES.
+    currency: text().notNull().default("EUR"),
     archivedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

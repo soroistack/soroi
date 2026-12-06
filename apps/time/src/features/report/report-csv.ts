@@ -1,6 +1,6 @@
 import type { HoursReport } from "~/features/report/server/service";
 import { decimalHours } from "~/features/clock/duration";
-import { plainEuros } from "~/features/projects/money";
+import { plainAmount } from "~/features/projects/money";
 
 function cell(value: string) {
   // A leading = + - @ makes spreadsheets run the cell as a formula.
@@ -13,11 +13,12 @@ function rows(lines: string[][]) {
 }
 
 const money = (cents: number | null) =>
-  cents === null ? "" : plainEuros(cents);
+  cents === null ? "" : plainAmount(cents);
 
-// Billed hours per project: the lines of an invoice. Rate and amount columns come when a client has a price.
+// Billed hours per project: the lines of an invoice. Price columns come when a client has a rate.
+// Each currency gets its own total row.
 export function summaryCsv(report: HoursReport) {
-  if (report.totalAmount === null) {
+  if (!report.totals.length) {
     return rows([
       ["Project", "Hours"],
       ...report.projects.map((item) => [
@@ -28,25 +29,27 @@ export function summaryCsv(report: HoursReport) {
     ]);
   }
   return rows([
-    ["Project", "Hours", "Rate (EUR)", "Amount (EUR)"],
+    ["Project", "Hours", "Rate", "Amount", "Currency"],
     ...report.projects.map((item) => [
       item.name,
       decimalHours(item.billedMs),
       money(item.hourlyRate),
       money(item.amount),
+      item.currency ?? "",
     ]),
-    [
+    ...report.totals.map((total, index) => [
       "Total",
-      decimalHours(report.totalBilledMs),
+      index === 0 ? decimalHours(report.totalBilledMs) : "",
       "",
-      money(report.totalAmount),
-    ],
+      money(total.amount),
+      total.currency,
+    ]),
   ]);
 }
 
 // Every entry, for a client who wants the detail.
 export function linesCsv(report: HoursReport) {
-  const priced = report.totalAmount !== null;
+  const priced = report.totals.length > 0;
   return rows([
     [
       "Date",
@@ -54,7 +57,7 @@ export function linesCsv(report: HoursReport) {
       "Project",
       "Description",
       "Hours",
-      ...(priced ? ["Amount (EUR)"] : []),
+      ...(priced ? ["Amount", "Currency"] : []),
     ],
     ...report.lines.map((line) => [
       line.date,
@@ -62,7 +65,7 @@ export function linesCsv(report: HoursReport) {
       line.project,
       line.description,
       decimalHours(line.billedMs),
-      ...(priced ? [money(line.amount)] : []),
+      ...(priced ? [money(line.amount), line.currency ?? ""] : []),
     ]),
   ]);
 }

@@ -337,7 +337,14 @@ describe("admin views", () => {
     });
     const site = report.projects.find((item) => item.name === "Website");
     expect(site?.amount).toBe(4.5 * 8000);
-    expect(report.totalAmount).toBe(4.5 * 8000);
+    expect(report.totals).toEqual([{ currency: "EUR", amount: 4.5 * 8000 }]);
+    await updateClient(db, boss, acme, { currency: "GBP" });
+    const pounds = await hoursReport(db, boss, {
+      client: acme,
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    expect(pounds.totals).toEqual([{ currency: "GBP", amount: 4.5 * 8000 }]);
     const own = (await listCatalog(db, boss)).clients.find(
       (item) => item.id === acme,
     );
@@ -349,7 +356,7 @@ describe("admin views", () => {
     await expect(
       updateClient(db, mari, acme, { hourlyRate: 1 }),
     ).rejects.toThrow(/owners and admins/i);
-    await updateClient(db, boss, acme, { hourlyRate: null });
+    await updateClient(db, boss, acme, { hourlyRate: null, currency: "EUR" });
   });
 
   it("lists entries that look wrong until an admin checks them", async () => {

@@ -25,9 +25,10 @@ export type ReportLine = {
   project: string;
   description: string;
   ms: number;
-  // Euro cents. Null when the project's client has no hourly rate.
+  // Cents. Null when the project's client has no hourly rate.
   amount: number | null;
   billedMs: number;
+  currency: string | null;
 };
 
 export type HoursReport = {
@@ -37,21 +38,24 @@ export type HoursReport = {
   projects: {
     id: string | null;
     name: string;
+    // A colour id from features/projects/project-colors.ts. Null for entries without a project.
+    color: string | null;
     ms: number;
     hourlyRate: number | null;
-    // Euro cents for the billed hours.
+    // Cents for the billed hours, in the client's currency.
     amount: number | null;
     billedMs: number;
     billPercent: number;
+    currency: string | null;
   }[];
   people: { userId: string; name: string; ms: number; billedMs: number }[];
   lines: ReportLine[];
   totalMs: number;
-  // The sum of the project amounts. Null when no project in the report has a price.
-  totalAmount: number | null;
   // What the client pays for: the workspace rule and the project multipliers. Files show only this.
   totalBilledMs: number;
   rule: BillingRule;
+  // The sum of the project amounts, one per currency. Empty when no project in the report has a price.
+  totals: { currency: string; amount: number }[];
   // Timers that still run in the period. They are not counted.
   running: number;
   // True when every counted entry is in a locked period.
@@ -114,8 +118,10 @@ export async function hoursReport(
         userId: entry.userId,
         projectId: entry.projectId,
         projectName: project.name,
+        projectColor: project.color,
         hourlyRate: client.hourlyRate,
         billPercent: project.billPercent,
+        currency: client.currency,
         description: entry.description,
         startedAt: entry.startedAt,
         endedAt: entry.endedAt,
@@ -151,11 +157,13 @@ export async function hoursReport(
     const item = projects.get(key) ?? {
       id: row.projectId,
       name: projectName,
+      color: row.projectColor,
       ms: 0,
       hourlyRate: row.hourlyRate,
       amount: null,
       billedMs: 0,
       billPercent,
+      currency: row.hourlyRate === null ? null : row.currency,
     };
     item.ms += ms;
     item.billedMs += billed;
@@ -178,15 +186,16 @@ export async function hoursReport(
       ms,
       amount:
         row.hourlyRate === null ? null : amountCents(billed, row.hourlyRate),
+      currency: row.hourlyRate === null ? null : row.currency,
       billedMs: billed,
     });
   }
   // An invoice line is a project: its amount comes from its rounded billed hours, not from the entries.
-  let totalAmount: number | null = null;
+  const totals = new Map<string, number>();
   for (const item of projects.values()) {
-    if (item.hourlyRate === null) continue;
+    if (item.hourlyRate === null || item.currency === null) continue;
     item.amount = amountCents(item.billedMs, item.hourlyRate);
-    totalAmount = (totalAmount ?? 0) + item.amount;
+    totals.set(item.currency, (totals.get(item.currency) ?? 0) + item.amount);
   }
   const byName = <T extends { name: string }>(a: T, b: T) =>
     a.name.localeCompare(b.name);
@@ -198,9 +207,11 @@ export async function hoursReport(
     people: [...people.values()].sort(byName),
     lines,
     totalMs,
-    totalAmount,
     totalBilledMs,
     rule,
+    totals: [...totals]
+      .map(([currency, amount]) => ({ currency, amount }))
+      .sort((a, b) => a.currency.localeCompare(b.currency)),
     running: runningRows.length,
     locked: rows.length > 0 && rows.every((row) => row.locked),
   };

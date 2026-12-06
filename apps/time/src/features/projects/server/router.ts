@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { MAX_HOURLY_RATE } from "~/features/projects/money";
+import { CURRENCIES, MAX_HOURLY_RATE } from "~/features/projects/money";
 import { PROJECT_COLOR_IDS } from "~/features/projects/project-colors";
 import {
   createClient,
@@ -15,8 +15,9 @@ import {
 } from "~/platform/trpc";
 
 const nameSchema = z.string().trim().min(1, "Give it a name.").max(120);
-// Euro cents per hour. Null removes the price.
+// Cents per hour in the client's currency. Null removes the price.
 const rateSchema = z.number().int().min(0).max(MAX_HOURLY_RATE).nullable();
+const currencySchema = z.enum(CURRENCIES);
 const colorSchema = z.enum(PROJECT_COLOR_IDS as [string, ...string[]]);
 const billPercentSchema = z
   .number()
@@ -28,7 +29,13 @@ export const projectsRouter = createTRPCRouter({
   list: memberProcedure.query(({ ctx }) => listCatalog(ctx.db, ctx.actor)),
 
   createClient: adminProcedure
-    .input(z.object({ name: nameSchema, hourlyRate: rateSchema.optional() }))
+    .input(
+      z.object({
+        name: nameSchema,
+        hourlyRate: rateSchema.optional(),
+        currency: currencySchema.optional(),
+      }),
+    )
     .mutation(({ ctx, input }) => createClient(ctx.db, ctx.actor, input)),
 
   updateClient: adminProcedure
@@ -37,6 +44,7 @@ export const projectsRouter = createTRPCRouter({
         clientId: z.uuid(),
         name: nameSchema.optional(),
         hourlyRate: rateSchema.optional(),
+        currency: currencySchema.optional(),
         archived: z.boolean().optional(),
       }),
     )

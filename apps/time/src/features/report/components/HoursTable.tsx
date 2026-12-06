@@ -1,20 +1,22 @@
 import { decimalHours, formatHours } from "~/features/clock/duration";
 import { ProjectDot } from "~/features/projects/components/ProjectDot";
 import { useProjects } from "~/features/projects/components/use-projects";
-import { formatEuros } from "~/features/projects/money";
+import { formatMoney } from "~/features/projects/money";
 
-const money = (cents: number | null | undefined) =>
-  cents === null || cents === undefined ? "" : formatEuros(cents);
+const money = (cents: number | null | undefined, currency?: string | null) =>
+  cents === null || cents === undefined || !currency
+    ? ""
+    : formatMoney(cents, currency);
 
 // With billed on, the first number is the worked time and the second the billed hours of the files.
-// With a total amount, the table also shows each row's rate and amount.
+// With totals, the table also shows each row's rate and amount, and one total per currency.
 export function HoursTable({
   heading,
   rows,
   totalMs,
   totalBilledMs,
   billed,
-  totalAmount,
+  totals,
 }: {
   heading: string;
   rows: {
@@ -25,14 +27,15 @@ export function HoursTable({
     billedMs: number;
     hourlyRate?: number | null;
     amount?: number | null;
+    currency?: string | null;
   }[];
   totalMs: number;
   totalBilledMs: number;
   billed: boolean;
-  totalAmount?: number | null;
+  totals?: { currency: string; amount: number }[];
 }) {
   const { projectOf } = useProjects();
-  const priced = totalAmount !== null && totalAmount !== undefined;
+  const priced = Boolean(totals?.length);
   return (
     <table className="w-full text-sm">
       <thead>
@@ -72,10 +75,10 @@ export function HoursTable({
             {priced ? (
               <>
                 <td className="text-fg-muted px-4 py-2.5 text-right font-mono tabular-nums">
-                  {money(row.hourlyRate)}
+                  {money(row.hourlyRate, row.currency)}
                 </td>
                 <td className="px-4 py-2.5 text-right font-mono tabular-nums">
-                  {money(row.amount)}
+                  {money(row.amount, row.currency)}
                 </td>
               </>
             ) : null}
@@ -95,7 +98,11 @@ export function HoursTable({
             <>
               <td />
               <td className="px-4 py-2.5 text-right font-mono tabular-nums">
-                {money(totalAmount)}
+                {totals?.map((total) => (
+                  <span key={total.currency} className="block">
+                    {money(total.amount, total.currency)}
+                  </span>
+                ))}
               </td>
             </>
           ) : null}
