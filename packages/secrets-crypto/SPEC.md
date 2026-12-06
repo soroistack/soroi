@@ -1,0 +1,273 @@
+# Soroi Secrets: end-to-end format and sync contract (v1)
+
+This file is the contract between the web app (`apps/secrets`), the desktop app (soroi-desktop `apps/soroi-secrets`), the phone app (`apps/secrets-mobile`) and the browser extension. Change it here first, then in the code. Every implementation must pass `test-vectors.json`.
+
+## Goals
+
+- The server stores only ciphertext. A full server breach leaks no secret, no item name, no URL and no username.
+- Every device keeps a full encrypted copy and works offline. The server only syncs.
+- Recovery never depends on the server: recovery kit, other devices, team admins.
+- AI agents use secrets without seeing them (`secret://` references, `***` masking). No MCP tool returns a value.
+
+## Implementations
+
+- TypeScript: this package, `@soroi/secrets-crypto`, on `@noble/ciphers`, `@noble/curves`, `@noble/hashes`. Used by web, extension and phone. Pure JS, so it runs in Hermes (no WASM there).
+- Rust: soroi-desktop `crates/secrets-crypto`, on RustCrypto (`chacha20poly1305`, `x25519-dalek`, `ed25519-dalek`, `hkdf`, `sha2`, `argon2`).
+- Two implementations, one contract: both run `test-vectors.json` in their test suites.
+
+## Encoding
+
+- Bytes travel as base64url without padding.
+- Strings are UTF-8. A master password is NFKC-normalized before hashing.
+- JSON inside ciphertexts has sorted keys only for test vectors. Readers never depend on key order.
+
+## Primitives
+
+| Name | Algorithm |
+|---|---|
+| `kdf` | Argon2id, m = 65536 KiB, t = 3, p = 1, 32-byte output |
+| `hkdf(ikm, salt, info)` | HKDF-SHA256, 32-byte output |
+| `aead` | XChaCha20-Poly1305, 24-byte random nonce |
+| `dh` | X25519 |
+| `sign` | Ed25519 |
+
+### Symmetric box: `x1.`
+
+`sealSym(key, plaintext, context)`:
+
+```
+nonce = random(24)
+ct    = aead.encrypt(key, nonce, plaintext, aad = utf8(context))
+out   = "x1." + b64url(nonce || ct)
+```
+
+`context` is authenticated, never stored. A box only opens with the same context, so a ciphertext moved to another row fails.
+
+### Public-key box: `s1.`
+
+`sealTo(recipientPublic, plaintext, context)`:
+
+```
+eph   = x25519 keypair
+key   = hkdf(dh(eph.private, recipientPublic), salt = eph.public || recipientPublic, info = "soroi-secrets/v1/seal")
+nonce = random(24)
+ct    = aead.encrypt(key, nonce, plaintext, aad = utf8(context))
+out   = "s1." + b64url(eph.public || nonce || ct)
+```
+
+## Account keys
+
+### Secrets the person holds
+
+- **Master password**: chosen by the person. Separate from the Soroi login, which stays with `@soroi/auth`.
+- **Secret key**: 16 random bytes, made on the first device, never sent to the server. Shown as `A1-` + 26 Crockford base32 characters, grouped by 6 for reading (`A1-XXXXXX-XXXXXX-XXXXXX-XXXXXX-XX`). Dashes and case are ignored on input.
+- **Recovery code**: 16 random bytes, shown like the secret key with prefix `R1-`. Printed in the recovery kit with the secret key.
+
+### Derivation
+
+```
+salt  = 16 random bytes, stored on the server with the account (plain)
+k1    = kdf(nfkc(masterPassword), salt)
+k2    = hkdf(secretKey, salt = utf8(accountId), info = "soroi-secrets/v1/secret-key")
+auk   = hkdf(k1 || k2, salt = utf8(accountId), info = "soroi-secrets/v1/auk")
+rk    = hkdf(recoveryCode, salt = utf8(accountId), info = "soroi-secrets/v1/recovery")
+```
+
+`accountId` is the Soroi user id (uuid string, lower case).
+
+### Keyset
+
+Every account has one X25519 keypair (`enc`) and one Ed25519 keypair (`sig`). The server stores:
+
+- `encPublic`, `sigPublic` (plain).
+- `keyset` = `sealSym(auk, json, "keyset:<accountId>")`, where json is `{"encPrivate": b64, "sigPrivate": b64}`.
+- `recoveryKeyset` = `sealSym(rk, json, "recovery-keyset:<accountId>")`, the same json.
+
+Changing the master password re-seals `keyset` with the new `auk`. Items do not change.
+
+Recovery: open `recoveryKeyset` with the recovery code, pick a new master password, write a new `keyset`. The old secret key stays valid unless the person asks for a new one (then the client makes one and re-seals `keyset`).
+
+### Public key trust
+
+The server could swap a member's public key when someone shares a project with them. Clients pin every `sigPublic` they have seen (trust on first use) and warn when one changes. `encPublic` is published together with `sigPublic` and signed:
+
+```
+keyBundleSig = sign(sigPrivate, utf8("soroi-secrets/v1/key-bundle:" + accountId + ":" + b64url(encPublic)))
+```
+
+The web shows a short fingerprint (first 8 bytes of SHA-256 of `sigPublic`, Crockford base32) on the person page for out-of-band checks.
+
+## Vaults
+
+A vault is a project from the current app. Each vault has a `kind`:
+
+- `personal`: one per person, only that person, cannot be shared.
+- `team`: today's projects, with read/edit grants per person.
+
+### Vault keys
+
+- `vaultKey`: 32 random bytes, with a `keyVersion` (integer from 1).
+- For every person with an active grant: `vaultKeyGrant` = `sealTo(member.encPublic, vaultKey, "vault-key:<vaultId>:<keyVersion>")`.
+- Write-only key for agents: an X25519 keypair per vault and key version. `inboxPublic` is plain. `inboxPrivate` is stored as `sealSym(vaultKey, inboxPrivate, "vault-inbox:<vaultId>:<keyVersion>")`.
+- Old keys stay readable: on rotation, the client seals each old key with the new one: `sealSym(newKey, oldKey, "vault-key-history:<vaultId>:<oldVersion>")`.
+
+### Team recovery
+
+A team vault always has a grant for at least one owner or admin of the workspace. Admins can grant access again to a person who lost theirs. There is no separate escrow key.
+
+### Revoke
+
+1. The server ends the grant (`revokedAt`, as today) and deletes that person's `vaultKeyGrant` rows.
+2. The revoking client makes `keyVersion + 1`, seals it to every remaining member, seals the old key into history and re-encrypts every current item with the new key. Until that finishes, the server refuses new item writes with the old key version.
+3. The rotation list keeps working, because `valueChangedAt` stays a plain column.
+
+## Items
+
+### Plain columns on the server
+
+`id` (uuid, made by the client), `vaultId`, `version` (integer from 1), `keyVersion`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy`, `source`, `deletedAt`, `valueChangedAt`.
+
+- `source`: `user` or `agent:<sessionId>` (MCP session). Shown in history, used by "undo this agent session".
+- `deletedAt`: trash. The server purges items 30 days after `deletedAt`.
+- Nothing else is plain. Kind, name, URL and username are inside the box.
+
+### Item box
+
+```
+blob = sealSym(vaultKey[keyVersion], json, "item:<vaultId>:<itemId>:<version>")
+```
+
+json:
+
+```json
+{
+  "kind": "login",
+  "name": "GitHub",
+  "urls": ["https://github.com"],
+  "username": "kaarel",
+  "fields": [
+    { "id": "password", "label": "Password", "type": "secret", "value": "..." },
+    { "id": "totp", "label": "One-time code", "type": "totp", "value": "otpauth://..." }
+  ],
+  "notes": "",
+  "tags": []
+}
+```
+
+- `kind`: `login`, `api_key`, `env`, `note`.
+- Field `type`: `text`, `secret`, `totp`, `url`, `email`.
+- `env` items keep the file as one field `{"id": "env", "type": "secret"}` in dotenv format.
+- Unknown keys are kept on rewrite, so an older client does not drop a newer client's data.
+
+### Agent writes (write-only)
+
+An agent cannot read the vault key. The server (or the agent's tool) seals the new item to the vault's inbox key:
+
+```
+blob = sealTo(inboxPublic[keyVersion], json, "item:<vaultId>:<itemId>:<version>")
+```
+
+The blob starts with `s1.`, so readers know which key to use. The next client that syncs with the vault key re-seals it with `sealSym` as a new version (`source` stays the agent's).
+
+### History
+
+Every write adds a row to `item_version`. Rows are never updated. Any client with the vault key can restore an old version by writing it again as a new version.
+
+### Conflicts
+
+A push carries `baseVersion`. The server accepts only when `baseVersion` equals the current version. On a mismatch the client pulls, decrypts both, merges per field (newer `updatedAt` wins per field) and pushes a new version. The losing value stays in history.
+
+## Sync API
+
+Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson bodies. Web uses its session cookie. Desktop and phone use a workspace-bound API token from `@soroi/auth` (`Authorization: Bearer ss_...`, prefix `ss`).
+
+| Procedure | Input | Output |
+|---|---|---|
+| `e2e.account.get` | none | `{ accountId, salt, encPublic, sigPublic, keyBundleSig, keyset, recoveryKeyset } \| null` |
+| `e2e.account.create` | the same fields | `{ ok }`. Fails if one exists. |
+| `e2e.account.updateKeyset` | `{ keyset, recoveryKeyset? }` | `{ ok }` |
+| `e2e.people.keys` | `{ userIds }` | `[{ userId, encPublic, sigPublic, keyBundleSig }]` |
+| `e2e.sync.pull` | `{ cursor? }` | `{ cursor, vaults, grants, items, deletedItemIds }`. Only changes after `cursor`. |
+| `e2e.sync.push` | `{ items: [{ id, vaultId, baseVersion, keyVersion, blob, valueChanged, deleted? }] }` | `{ accepted: [id], conflicts: [id] }` |
+| `e2e.vaults.create` | `{ id, kind, name blob, keyVersion: 1, grants, inboxPublic, inboxPrivate }` | `{ ok }` |
+| `e2e.vaults.rotate` | `{ vaultId, keyVersion, grants, inboxPublic, inboxPrivate, history, items }` | `{ ok }` |
+| `e2e.items.history` | `{ itemId }` | `[{ version, keyVersion, blob, updatedAt, updatedBy, source }]` |
+| `e2e.devices.*` | see Devices | |
+| `e2e.relay.*` | see MCP | |
+
+The vault name is a box too: `sealSym(vaultKey, name, "vault-name:<vaultId>")`.
+
+## Devices
+
+Each device registers `{ deviceId, name, platform, devicePublic }` and appears in the person's device list. Revoking a device deletes its API token. Its local copy cannot be wiped remotely.
+
+### Adding a device by QR
+
+1. New device: makes an ephemeral X25519 keypair and shows a QR with `soroi-secrets://pair?d=<deviceId>&k=<b64url public>&c=<6-digit code>`.
+2. Trusted device: scans it, shows the 6-digit code for the person to compare, then posts `sealTo(newPublic, json({secretKey}), "pair:<deviceId>")` to `e2e.devices.pair`.
+3. New device: polls `e2e.devices.pairResult`, opens the box, asks for the master password once.
+
+### Local copy and unlock (each client decides the storage)
+
+- The local copy holds the synced ciphertext as it is on the server, plus the account `keyset` and the secret key.
+- The secret key and the local cache key are wrapped by a hardware-backed key where one exists: Secure Enclave (iOS, macOS), Android Keystore / StrongBox, TPM or Secret Service (Linux). Daily unlock uses biometrics or the OS keyring. The master password is needed after a restart and every 14 days.
+- Web keeps a copy in IndexedDB only after "This is my device". Otherwise it keeps nothing after the tab closes.
+
+## Backups
+
+The desktop app writes an encrypted backup file daily to a chosen folder and keeps the last 30.
+
+```json
+{ "format": "soroi-secrets-backup", "version": 1, "accountId": "...", "salt": "...", "keyset": "x1...", "vaults": [...], "grants": [...], "items": [...] }
+```
+
+It is the pull payload plus the account fields, so the master password and secret key open it with no server. The open-source CLI `soroi-secrets backup open <file>` prints a plain export.
+
+## Agents and MCP
+
+### References
+
+`secret://<vault>/<item>/<field>`. `<vault>` and `<item>` are names or ids; `<field>` is a field id (default `password`, for `env` items `env`). Agents write these into `.env` files and configs.
+
+### Running with secrets (desktop only)
+
+`soroi-secrets run [--vault <name>] -- <command...>`:
+
+1. Reads `.env` in the current folder (and `--env-file`) and finds `secret://` values.
+2. Asks the desktop app over its local socket. The first run of a command in a folder needs approval in the desktop window, which shows the exact command. "Always allow this command here" is stored per folder and command.
+3. Starts the command with the real values in its environment.
+4. Pipes stdout and stderr through a mask: every secret value, and its base64, base64url, URL-encoded and hex forms, becomes `***`.
+
+### MCP tools
+
+Served on Secrets' own `/mcp` behind the one Soroi MCP (`account.soroi.dev/mcp`, tools listed as `secrets_<tool>`, relay token only; see the repo `CLAUDE.md`). The agent session id for `source` comes from the relay claims.
+
+| Tool | What it does |
+|---|---|
+| `list_vaults` | Vault names. Relayed to an online device. |
+| `find_items` | Search by name or site. Returns names, kinds, sites, field ids, `secret://` references. Relayed. |
+| `save_item` | Writes a new item or a new version, sealed to the inbox key. Needs no device. |
+| `trash_item` | Moves to trash. Relayed, needs approval. |
+| `undo_session` | Restores every item this agent session changed. Relayed, needs approval. |
+
+No tool returns a value. A per-vault "allow AI to reveal" setting (off by default) can add `reveal_item` later.
+
+### Relay
+
+Names are encrypted, so the server forwards read requests:
+
+1. MCP call arrives. The server stores `{ requestId, userId, tool, input, sessionId }` and pushes it to the person's online devices (`e2e.relay.listen`, server-sent events).
+2. A device with the vault keys answers with `e2e.relay.respond({ requestId, output })`. For tools that need approval, it asks the person first.
+3. With no device online for 20 seconds, the tool returns "Open Secrets on your computer or phone".
+
+The server keeps relay requests for 1 hour for the activity log, then deletes their output.
+
+## Migration from server-sealed (v1 app)
+
+1. Each person creates their account keys on their first visit after release.
+2. For each team project, the first member who has keys runs the migration: the server reveals each secret once (logged as `secret.migrate`), the client re-encrypts it as an item, makes the vault key and grants, and seals it to every member with keys. Members without keys get their grant when they create keys (any member with the vault key seals it for them, on their next sync).
+3. When a project has no server-sealed secrets left, the server deletes its `wrappedKey`. When no project needs it, `VAULT_KEY` is removed from the environment.
+
+## Test vectors
+
+`test-vectors.json` has fixed inputs (keys, nonces, ephemeral keys) and expected outputs for: `kdf`, `auk`, `rk`, `sealSym`, `sealTo`, key bundle signature, secret key and recovery code text format. Implementations take the random parts as parameters in their test builds.
