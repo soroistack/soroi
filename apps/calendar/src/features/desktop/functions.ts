@@ -1,3 +1,4 @@
+import { RECENT_MS } from "@soroi/auth";
 import { createServerFn } from "@tanstack/react-start";
 import { auth } from "~/platform/auth";
 
@@ -22,3 +23,11 @@ export const connectDesktop = createServerFn({ method: "POST" }).handler(
     };
   },
 );
+
+// True when the browser signed in or confirmed it is the person in the last 15 minutes.
+// The connect page asks Account first otherwise, so one click on Connect is enough.
+export const signedInRecently = createServerFn().handler(async () => {
+  const current = await auth.session();
+  const at = current?.reauthAt?.getTime();
+  return at !== undefined && Date.now() - at < RECENT_MS;
+});

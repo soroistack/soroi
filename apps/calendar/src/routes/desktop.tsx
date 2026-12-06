@@ -1,7 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { DesktopConnectPage } from "~/features/desktop/components/DesktopConnectPage";
+import { signedInRecently } from "~/features/desktop/functions";
 import { getSession } from "~/features/session/functions";
-import { accountLoginUrl, accountUrl } from "~/platform/account-links";
+import {
+  accountLoginUrl,
+  accountReauthUrl,
+  accountUrl,
+} from "~/platform/account-links";
 
 type Search = { port: number; state: string };
 
@@ -18,6 +23,8 @@ export const Route = createFileRoute("/desktop")({
     const session = await getSession();
     if (!session) throw redirect({ href: accountLoginUrl(location.href) });
     if (!session.workspace) throw redirect({ href: accountUrl("/welcome") });
+    if (!(await signedInRecently()))
+      throw redirect({ href: accountReauthUrl(location.href) });
     return { session };
   },
   head: () => ({
