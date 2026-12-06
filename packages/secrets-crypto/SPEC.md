@@ -239,17 +239,23 @@ The new device connects and registers first, so the QR's `deviceId` is already i
 
 - The local copy holds the synced ciphertext as it is on the server, plus the account `keyset` and the secret key.
 - The secret key and the local cache key are wrapped by a hardware-backed key where one exists: Secure Enclave (iOS, macOS), Android Keystore / StrongBox, TPM or Secret Service (Linux). Daily unlock uses biometrics or the OS keyring. The master password is needed after a restart and every 14 days.
-- Web keeps a copy in IndexedDB only after "This is my device". Otherwise it keeps nothing after the tab closes.
+- Web keeps no copy: the page itself comes from the server. "This is my device" keeps only the secret key in the browser. For a copy outside Soroi, the person downloads a backup (see Backups).
 
 ## Backups
 
-The desktop app writes an encrypted backup file daily to a chosen folder and keeps the last 30.
+The desktop app writes an encrypted backup file daily to a chosen folder and keeps the last 30. The web app downloads the same file from Personal → Backup.
 
 ```json
-{ "format": "soroi-secrets-backup", "version": 1, "accountId": "...", "salt": "...", "keyset": "x1...", "vaults": [...], "grants": [...], "items": [...] }
+{
+  "format": "soroi-secrets-backup", "version": 1,
+  "accountId": "...", "salt": "...", "keyset": "x1...",
+  "vaults": [{ "id", "kind", "name", "keyVersion", "inboxPublic", "inboxPrivate", "history": [{ "keyVersion": n - 1, "key": "previousKey of key n" }] }],
+  "grants": [{ "vaultId", "userId", "keyVersion", "role": "edit" | "read", "grant": "myGrant" }],
+  "items": [{ "id", "vaultId", "version", "keyVersion", "createdAt", "createdBy", "updatedAt", "updatedBy", "source", "deletedAt", "valueChangedAt", "blob" }]
+}
 ```
 
-It is the pull payload plus the account fields, so the master password and secret key open it with no server. The open-source CLI `soroi-secrets backup open <file>` prints a plain export.
+It is the pull payload, flattened, plus the account fields, so the master password and secret key open it with no server. Vault names are plain, as in the pull. `history` is the key chain from the pull: open the newest key with the grant, then each older key with the one above it. The open-source CLI `soroi-secrets backup open <file>` prints a plain export.
 
 ## Agents and MCP
 
