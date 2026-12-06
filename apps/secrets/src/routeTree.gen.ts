@@ -10,9 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
+import { Route as AppDevicesRouteImport } from './routes/_app.devices'
 import { Route as AppPersonalRouteImport } from './routes/_app.personal'
 import { Route as AppRotateRouteImport } from './routes/_app.rotate'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -21,6 +24,7 @@ import { Route as SShareIdRouteImport } from './routes/s.$shareId'
 import { Route as AppPProjectIdRouteImport } from './routes/_app.p.$projectId'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppPeopleUserIdRouteImport } from './routes/_app.people.$userId'
+import { Route as ApiConnectTokenRouteImport } from './routes/api.connect.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppPProjectIdIndexRouteImport } from './routes/_app.p.$projectId.index'
 import { Route as AppPProjectIdAccessRouteImport } from './routes/_app.p.$projectId.access'
@@ -30,9 +34,19 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DesktopRoute = DesktopRouteImport.update({
+  id: '/desktop',
+  path: '/desktop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MobileRoute = MobileRouteImport.update({
+  id: '/mobile',
+  path: '/mobile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -43,6 +57,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppActivityRoute = AppActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDevicesRoute = AppDevicesRouteImport.update({
+  id: '/devices',
+  path: '/devices',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPersonalRoute = AppPersonalRouteImport.update({
@@ -85,6 +104,11 @@ const AppPeopleUserIdRoute = AppPeopleUserIdRouteImport.update({
   path: '/people/$userId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiConnectTokenRoute = ApiConnectTokenRouteImport.update({
+  id: '/api/connect/token',
+  path: '/api/connect/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -108,8 +132,11 @@ const AppPProjectIdActivityRoute = AppPProjectIdActivityRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
+  '/devices': typeof AppDevicesRoute
   '/personal': typeof AppPersonalRoute
   '/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -117,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/s/$shareId': typeof SShareIdRoute
   '/p/$projectId': typeof AppPProjectIdRouteWithChildren
   '/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/people/': typeof AppPeopleIndexRoute
   '/p/$projectId/access': typeof AppPProjectIdAccessRoute
@@ -124,8 +152,11 @@ export interface FileRoutesByFullPath {
   '/p/$projectId/': typeof AppPProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
+  '/devices': typeof AppDevicesRoute
   '/personal': typeof AppPersonalRoute
   '/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -133,6 +164,7 @@ export interface FileRoutesByTo {
   '/s/$shareId': typeof SShareIdRoute
   '/': typeof AppIndexRoute
   '/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/people': typeof AppPeopleIndexRoute
   '/p/$projectId/access': typeof AppPProjectIdAccessRoute
@@ -142,8 +174,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/_app/activity': typeof AppActivityRoute
+  '/_app/devices': typeof AppDevicesRoute
   '/_app/personal': typeof AppPersonalRoute
   '/_app/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -152,6 +187,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/p/$projectId': typeof AppPProjectIdRouteWithChildren
   '/_app/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/p/$projectId/access': typeof AppPProjectIdAccessRoute
@@ -162,8 +198,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/activity'
+    | '/devices'
     | '/personal'
     | '/rotate'
     | '/api/health'
@@ -171,6 +210,7 @@ export interface FileRouteTypes {
     | '/s/$shareId'
     | '/p/$projectId'
     | '/people/$userId'
+    | '/api/connect/token'
     | '/api/trpc/$'
     | '/people/'
     | '/p/$projectId/access'
@@ -178,8 +218,11 @@ export interface FileRouteTypes {
     | '/p/$projectId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/activity'
+    | '/devices'
     | '/personal'
     | '/rotate'
     | '/api/health'
@@ -187,6 +230,7 @@ export interface FileRouteTypes {
     | '/s/$shareId'
     | '/'
     | '/people/$userId'
+    | '/api/connect/token'
     | '/api/trpc/$'
     | '/people'
     | '/p/$projectId/access'
@@ -195,8 +239,11 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/_app/activity'
+    | '/_app/devices'
     | '/_app/personal'
     | '/_app/rotate'
     | '/api/health'
@@ -205,6 +252,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/p/$projectId'
     | '/_app/people/$userId'
+    | '/api/connect/token'
     | '/api/trpc/$'
     | '/_app/people/'
     | '/_app/p/$projectId/access'
@@ -214,10 +262,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
+  MobileRoute: typeof MobileRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   SShareIdRoute: typeof SShareIdRoute
+  ApiConnectTokenRoute: typeof ApiConnectTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -230,11 +281,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/desktop': {
+      id: '/desktop'
+      path: '/desktop'
+      fullPath: '/desktop'
+      preLoaderRoute: typeof DesktopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mcp': {
       id: '/mcp'
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mobile': {
+      id: '/mobile'
+      path: '/mobile'
+      fullPath: '/mobile'
+      preLoaderRoute: typeof MobileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -249,6 +314,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/activity'
       preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/devices': {
+      id: '/_app/devices'
+      path: '/devices'
+      fullPath: '/devices'
+      preLoaderRoute: typeof AppDevicesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/personal': {
@@ -307,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPeopleUserIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/connect/token': {
+      id: '/api/connect/token'
+      path: '/api/connect/token'
+      fullPath: '/api/connect/token'
+      preLoaderRoute: typeof ApiConnectTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -356,6 +435,7 @@ const AppPProjectIdRouteWithChildren = AppPProjectIdRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
+  AppDevicesRoute: typeof AppDevicesRoute
   AppPersonalRoute: typeof AppPersonalRoute
   AppRotateRoute: typeof AppRotateRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -366,6 +446,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
+  AppDevicesRoute: AppDevicesRoute,
   AppPersonalRoute: AppPersonalRoute,
   AppRotateRoute: AppRotateRoute,
   AppIndexRoute: AppIndexRoute,
@@ -378,10 +459,13 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
+  MobileRoute: MobileRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   SShareIdRoute: SShareIdRoute,
+  ApiConnectTokenRoute: ApiConnectTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

@@ -7,13 +7,14 @@ import {
   completeMigration,
   migrationSource,
 } from "~/features/e2e/server/migrate";
+import { devicesRouter } from "~/features/e2e/server/devices-router";
+import { e2eProcedure } from "~/features/e2e/server/e2e-procedure";
 import { pullVaults } from "~/features/e2e/server/pull";
 import { pushItems } from "~/features/e2e/server/push";
 import {
   accessibleVaults,
   vaultAccess,
 } from "~/features/e2e/server/vault-access";
-import { auth } from "~/platform/auth";
 import {
   e2eAccount,
   item,
@@ -23,13 +24,7 @@ import {
   vaultKey,
   vaultKeyGrant,
 } from "~/platform/schema";
-import { createTRPCRouter, userProcedure } from "~/platform/trpc";
-
-// Team vaults need the current workspace. A personal vault works without one.
-const e2eProcedure = userProcedure.use(async ({ next }) => {
-  const current = await auth.workspaces.current();
-  return next({ ctx: { workspaceId: current?.workspace.id ?? null } });
-});
+import { createTRPCRouter } from "~/platform/trpc";
 
 const accountFields = z.object({
   salt: b64,
@@ -90,6 +85,7 @@ async function activeMembers(
 }
 
 export const e2eRouter = createTRPCRouter({
+  devices: devicesRouter,
   account: createTRPCRouter({
     get: e2eProcedure.query(async ({ ctx }) => {
       const [row] = await ctx.db

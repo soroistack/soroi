@@ -208,13 +208,32 @@ Team vault names are plain text: admins manage access to vaults they cannot open
 
 ## Devices
 
-Each device registers `{ deviceId, name, platform, devicePublic }` and appears in the person's device list. Revoking a device deletes its API token. Its local copy cannot be wiped remotely.
+### Connecting an app
+
+The app gets an API token (prefix `ss`, scope `secrets`, 365 days, bound to the workspace picked on the web) through the browser. The token alone opens nothing: the vault still needs the master password and the secret key.
+
+- Desktop: open `https://secrets.soroi.dev/desktop?port=<loopback port>&state=<16-64 chars [\w-]>`. After "Connect" the page redirects to `http://127.0.0.1:<port>/callback?state&token&workspace&email`.
+- Phone (PKCE): open `/mobile?challenge=<S256 of verifier, base64url, 43 chars>&state&redirect=<soroisecrets://connect or exp://<host>/--/connect>`. Any other redirect falls back to `soroisecrets://connect`. The page redirects there with `?state&code`. Then `POST /api/connect/token` with `{ code, verifier }` returns `{ token, workspace, email }`. The code works once, for 2 minutes.
+
+### Device list
+
+| Procedure | Input | Output |
+|---|---|---|
+| `e2e.devices.register` | `{ deviceId: [\w-]{8,64}, name, platform: "linux" \| "macos" \| "windows" \| "ios" \| "android" \| "web", devicePublic }` | `{ ok }`. Call it after connecting, with the token. Registering again updates the row. |
+| `e2e.devices.list` | none | `{ devices: [{ deviceId, name, platform, createdAt, lastSeenAt, current }], now }` |
+| `e2e.devices.revoke` | `{ deviceId }` | `{ ok }` |
+| `e2e.devices.pair` | `{ deviceId, box }` | `{ ok }` |
+| `e2e.devices.pairResult` | `{ deviceId }` | `{ box } \| null`. The box comes out once and expires after 10 minutes. |
+
+Revoking a device from the web deletes its API token. From another device, the token stays but every `e2e.*` call with it fails with `UNAUTHORIZED` ("This device was removed"). Its local copy cannot be wiped remotely. `lastSeenAt` follows the token's calls.
 
 ### Adding a device by QR
 
 1. New device: makes an ephemeral X25519 keypair and shows a QR with `soroi-secrets://pair?d=<deviceId>&k=<b64url public>&c=<6-digit code>`.
 2. Trusted device: scans it, shows the 6-digit code for the person to compare, then posts `sealTo(newPublic, json({secretKey}), "pair:<deviceId>")` to `e2e.devices.pair`.
 3. New device: polls `e2e.devices.pairResult`, opens the box, asks for the master password once.
+
+The new device connects and registers first, so the QR's `deviceId` is already in the person's list. The box JSON is `{ "secretKey": "<base64url of the 16 bytes>" }`.
 
 ### Local copy and unlock (each client decides the storage)
 
@@ -274,7 +293,7 @@ The server keeps relay requests for 1 hour for the activity log, then deletes th
 ## Migration from server-sealed (v1 app)
 
 1. Each person creates their account keys on their first visit after release.
-2. For each team project, the first member who has keys runs the migration: the server reveals each secret once (logged as `secret.migrate`), the client re-encrypts it as an item, makes the vault key and grants, and seals it to every member with keys. Members without keys get their grant when they create keys (any member with the vault key seals it for them, on their next sync).
+2. For each team project, the first member who has keys runs the migration: the server reveals each secret once (`e2e.vaults.migrationSource`, logged as `vault.migrate_start`), the client re-encrypts it as an item, makes the vault key and grants, and seals it to every member with keys. Members without keys get their grant when they create keys (any member with the vault key seals it for them, on their next sync).
 3. When a project has no server-sealed secrets left, the server deletes its `wrappedKey`. When no project needs it, `VAULT_KEY` is removed from the environment.
 
 ## Test vectors

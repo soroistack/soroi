@@ -6,6 +6,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { project } from "~/features/projects/server/schema";
@@ -103,4 +104,29 @@ export const itemVersion = secretsSchema.table(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.itemId, t.version] })],
+);
+
+// A desktop app, phone or browser of one person. Revoking it also ends its API token.
+export const device = secretsSchema.table(
+  "device",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid().notNull(),
+    // The id the device made for itself. The pairing QR carries it.
+    deviceId: text().notNull(),
+    name: text().notNull(),
+    platform: text({
+      enum: ["linux", "macos", "windows", "ios", "android", "web"],
+    }).notNull(),
+    devicePublic: text().notNull(),
+    // The public id of the API token the device registered with. Null for a browser session.
+    tokenId: text(),
+    // The secret key sealed to the device's one-time pairing key. Cleared once the device takes it.
+    pairBox: text(),
+    pairBoxAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [uniqueIndex().on(t.userId, t.deviceId), index().on(t.tokenId)],
 );
