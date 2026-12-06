@@ -61,7 +61,10 @@ export function TimeGrid({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="border-line grid border-b" style={columns}>
+      <div
+        className="border-line grid [scrollbar-gutter:stable] overflow-y-hidden border-b"
+        style={columns}
+      >
         <span />
         {days.map((day) => (
           <button
@@ -82,7 +85,10 @@ export function TimeGrid({
           </button>
         ))}
       </div>
-      <div className="border-line grid border-b" style={columns}>
+      <div
+        className="border-line grid [scrollbar-gutter:stable] overflow-y-hidden border-b"
+        style={columns}
+      >
         <span className="text-fg-subtle text-2xs self-center pr-2 text-right">
           All day
         </span>
@@ -122,7 +128,7 @@ export function TimeGrid({
             scrolled.current = true;
           }
         }}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto"
       >
         <div
           className="relative grid"
