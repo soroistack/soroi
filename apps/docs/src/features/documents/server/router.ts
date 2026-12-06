@@ -11,6 +11,7 @@ import {
   createDocument,
   findDocument,
   listDocuments,
+  putDocument,
   removeDocument,
   saveDocument,
   searchDocuments,
@@ -94,6 +95,21 @@ export const documentsRouter = createTRPCRouter({
         input.documentId,
         input,
       ),
+    ),
+
+  // The desktop app saves whole documents. See putDocument.
+  put: memberProcedure
+    .input(
+      z.object({
+        id: z.uuid(),
+        title: z.string().max(200),
+        body: bodySchema,
+        pageSize,
+        base: z.iso.datetime({ offset: true }).nullable(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      putDocument(ctx.db, ctx.workspace.id, ctx.user.id, input),
     ),
 
   remove: memberProcedure
