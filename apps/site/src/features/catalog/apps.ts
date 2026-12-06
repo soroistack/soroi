@@ -180,6 +180,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.12 205)",
   },
   {
+    id: "map",
+    status: statusOf("map"),
+    name: "Soroi Map",
+    job: "Maps and directions",
+    summary:
+      "Search places and plan drive, bike or walk routes anywhere. In Estonia, routes see live traffic and suggest parking near the end.",
+    logo: appLogos.map,
+    accent: "oklch(0.74 0.13 160)",
+  },
+  {
     id: "time",
     status: statusOf("time"),
     name: "Soroi Time",
