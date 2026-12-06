@@ -38,7 +38,8 @@ RUN pnpm exec vite build
 # (places take about 1.7 GB); the server only reads the results. The extract is not kept.
 RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /builder/target/release/map-builder /usr/local/bin/map-builder
-RUN pnpm exec tsx scripts/data/download.ts \
+ARG MAP_OSM_MIRROR=https://github.com/soroistack/soroi/releases/download/map-data/estonia-latest.osm.pbf
+RUN MAP_OSM_MIRROR=$MAP_OSM_MIRROR pnpm exec tsx scripts/data/download.ts \
   && MAP_BUILDER=map-builder pnpm exec tsx scripts/data/routing.ts \
   && pnpm exec tsx scripts/data/places.ts --files-only \
   && rm data/*.osm.pbf

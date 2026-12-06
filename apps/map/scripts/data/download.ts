@@ -36,11 +36,22 @@ async function download(url: string, target: string, { force = false } = {}) {
 }
 
 const fresh = process.argv.includes("--fresh");
-await download(
+// Geofabrik refuses connections from some cloud networks, GitHub's image builders among them.
+// MAP_OSM_MIRROR is a copy of the same extract (the Dockerfile points at the map-data
+// release of this repository), tried when Geofabrik fails.
+const extracts = [
   `https://download.geofabrik.de/${REGION}-latest.osm.pbf`,
-  files.osm,
-  { force: fresh },
-);
+  ...(process.env.MAP_OSM_MIRROR ? [process.env.MAP_OSM_MIRROR] : []),
+];
+for (const [index, url] of extracts.entries()) {
+  try {
+    await download(url, files.osm, { force: fresh });
+    break;
+  } catch (error) {
+    if (index === extracts.length - 1) throw error;
+    console.warn(`${url} failed, trying the next copy:`, error);
+  }
+}
 if (!existsSync(resolve(files.fonts, "Noto Sans Regular"))) {
   const zip = resolve(DATA_DIR, "basemaps-assets.zip");
   await download(FONTS, zip);
