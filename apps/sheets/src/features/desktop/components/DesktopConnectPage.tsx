@@ -1,10 +1,10 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
+import { appLogos } from "@soroi/suite";
 import { Button, TextField } from "@soroi/ui";
 import { getRouteApi } from "@tanstack/react-router";
 import { connectDesktop } from "~/features/desktop/functions";
-import { appLogos } from "@soroi/suite";
 
 const route = getRouteApi("/desktop");
 

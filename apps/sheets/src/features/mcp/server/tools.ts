@@ -19,6 +19,13 @@ import { createEvaluator } from "~/features/formulas/evaluate";
 import { displayValue } from "~/features/formulas/values";
 import { bookOf } from "~/features/workbooks/book";
 import {
+  ALIGNS,
+  FILLS,
+  formatOf,
+  NUMBER_FORMATS,
+  PLAIN,
+} from "~/features/workbooks/format";
+import {
   addTab,
   createWorkbook,
   editLines,
@@ -301,13 +308,16 @@ export const tools: McpTool[] = [
           return fail(`"${address}" is not a cell. Use addresses like B7.`);
         single.push({ ...at, input: cellText(value) });
       }
-      // Keep the cell's bold on rewrite.
-      const bold = new Map(
-        loaded.tab.cells.map((item) => [`${item.row}:${item.col}`, item.bold]),
+      // Keep the cell's format on rewrite.
+      const formats = new Map(
+        loaded.tab.cells.map((item) => [
+          `${item.row}:${item.col}`,
+          formatOf(item),
+        ]),
       );
       const cells = [...fromRows, ...single].map((item) => ({
         ...item,
-        bold: bold.get(`${item.row}:${item.col}`) ?? false,
+        ...formats.get(`${item.row}:${item.col}`),
       }));
       await setCells(ctx.db, ctx.actor, loaded.tab.id, cells);
       return {
@@ -318,7 +328,7 @@ export const tools: McpTool[] = [
   defineTool({
     name: "clear_range",
     title: "Clear range",
-    description: "Empties the cells of a range and removes their bold.",
+    description: "Empties the cells of a range and removes their format.",
     write: true,
     input: z.object({
       sheet: sheetRef,
@@ -342,11 +352,62 @@ export const tools: McpTool[] = [
           row: item.row,
           col: item.col,
           input: "",
-          bold: false,
+          ...PLAIN,
         }));
       await setCells(ctx.db, ctx.actor, loaded.tab.id, cells);
       return {
         text: `Cleared ${cells.length} cell${cells.length === 1 ? "" : "s"}.`,
+      };
+    },
+  }),
+  defineTool({
+    name: "format_range",
+    title: "Format range",
+    description:
+      "Sets how the cells of a range look: bold, italic, alignment, number format and fill colour. Leave out what should stay. null removes a setting.",
+    write: true,
+    input: z.object({
+      sheet: sheetRef,
+      tab: tabRef,
+      range: z.string().describe("Like A2:D40, or one cell like B7."),
+      bold: z.boolean().optional(),
+      italic: z.boolean().optional(),
+      align: z.enum(ALIGNS).nullable().optional(),
+      numberFormat: z
+        .enum(NUMBER_FORMATS)
+        .nullable()
+        .optional()
+        .describe(
+          'Numbers only. "number" is 1 234.50, "percent" is 12.50% for 0.125, "euro" is 1 234.50 €.',
+        ),
+      fill: z.enum(FILLS).nullable().optional(),
+    }),
+    run: async (ctx, input) => {
+      const loaded = await loadSheet(ctx, input.sheet, input.tab);
+      if ("error" in loaded) return fail(loaded.error!);
+      const area = parseArea(input.range);
+      if (!area) return fail("Give range like A2:D40.");
+      const size = (area.bottom - area.top + 1) * (area.right - area.left + 1);
+      if (size > 100_000) return fail("Format at most 100 000 cells at once.");
+      const { sheet: _sheet, tab: _tab, range: _range, ...patch } = input;
+      const byKey = new Map(
+        loaded.tab.cells.map((item) => [`${item.row}:${item.col}`, item]),
+      );
+      const cells: CellInput[] = [];
+      for (let row = area.top; row <= area.bottom; row++)
+        for (let col = area.left; col <= area.right; col++) {
+          const old = byKey.get(`${row}:${col}`);
+          cells.push({
+            row,
+            col,
+            input: old?.input ?? "",
+            ...formatOf(old),
+            ...patch,
+          });
+        }
+      await setCells(ctx.db, ctx.actor, loaded.tab.id, cells);
+      return {
+        text: `Formatted ${input.range}. Open ${sheetUrl(ctx, loaded.book.id)}`,
       };
     },
   }),

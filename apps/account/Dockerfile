@@ -12,6 +12,7 @@ ENV CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /repo
 COPY packages/suite packages/suite
+COPY apps/errors/sdk/js/src apps/errors/sdk/js/src
 COPY packages/ui packages/ui
 COPY packages/mcp packages/mcp
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth

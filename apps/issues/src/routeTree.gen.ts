@@ -15,6 +15,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiLiveRouteImport } from './routes/api.live'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as IssueRefRouteImport } from './routes/issue.$ref'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IssueRefRoute = IssueRefRouteImport.update({
+  id: '/issue/$ref',
+  path: '/issue/$ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/auth/$': typeof AuthSplatRoute
+  '/issue/$ref': typeof IssueRefRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/auth/$': typeof AuthSplatRoute
+  '/issue/$ref': typeof IssueRefRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/auth/$': typeof AuthSplatRoute
+  '/issue/$ref': typeof IssueRefRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/live'
     | '/auth/$'
+    | '/issue/$ref'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/live'
     | '/auth/$'
+    | '/issue/$ref'
     | '/api/trpc/$'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/live'
     | '/auth/$'
+    | '/issue/$ref'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLiveRoute: typeof ApiLiveRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  IssueRefRoute: typeof IssueRefRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/issue/$ref': {
+      id: '/issue/$ref'
+      path: '/issue/$ref'
+      fullPath: '/issue/$ref'
+      preLoaderRoute: typeof IssueRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiLiveRoute: ApiLiveRoute,
   AuthSplatRoute: AuthSplatRoute,
+  IssueRefRoute: IssueRefRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

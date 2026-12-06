@@ -1,4 +1,5 @@
 import type { z } from "zod/v4";
+import type { EventChange } from "~/features/issues/activity";
 import type {
   createIssueInput,
   moveIssueInput,
@@ -19,11 +20,21 @@ import {
   sql,
 } from "drizzle-orm";
 import {
+  changesOf,
+  eventWrites,
+  MERGE_WINDOW_MS,
+} from "~/features/issues/activity";
+import {
   identifier,
   parseIdentifier,
   sortOrderBetween,
 } from "~/features/issues/issues";
-import { comment, issue, issueLabel } from "~/features/issues/server/schema";
+import {
+  comment,
+  issue,
+  issueEvent,
+  issueLabel,
+} from "~/features/issues/server/schema";
 import {
   label,
   team,
@@ -166,13 +177,25 @@ export async function issueByRef(workspaceId: string, ref: string) {
       ),
     );
   if (!row) throw notFound("No such issue");
-  const [labels, comments] = await Promise.all([
+  const [labels, comments, events] = await Promise.all([
     labelIdsOf([row.id]),
     db
       .select()
       .from(comment)
       .where(eq(comment.issueId, row.id))
       .orderBy(asc(comment.createdAt)),
+    db
+      .select({
+        id: issueEvent.id,
+        actorId: issueEvent.actorId,
+        kind: issueEvent.kind,
+        from: issueEvent.from,
+        to: issueEvent.to,
+        createdAt: issueEvent.createdAt,
+      })
+      .from(issueEvent)
+      .where(eq(issueEvent.issueId, row.id))
+      .orderBy(asc(issueEvent.createdAt)),
   ]);
   const { teamKey, number, ...rest } = row;
   return {
@@ -186,6 +209,7 @@ export async function issueByRef(workspaceId: string, ref: string) {
       createdAt: c.createdAt,
       edited: c.updatedAt.getTime() - c.createdAt.getTime() > 1000,
     })),
+    events,
   };
 }
 
@@ -304,19 +328,69 @@ async function defaultState(workspaceId: string) {
 
 async function ownIssue(workspaceId: string, id: string) {
   const [row] = await db
-    .select({ id: issue.id, stateId: issue.stateId })
+    .select({
+      id: issue.id,
+      stateId: issue.stateId,
+      priority: issue.priority,
+      assigneeId: issue.assigneeId,
+      title: issue.title,
+    })
     .from(issue)
     .where(and(eq(issue.id, id), eq(issue.workspaceId, workspaceId)));
   if (!row) throw notFound("No such issue");
   return row;
 }
 
+// Stores changes as activity events. A quick repeat by the same person edits or drops their last event.
+async function recordEvents(
+  tx: Tx,
+  issueId: string,
+  actorId: string,
+  changes: EventChange[],
+) {
+  if (changes.length === 0) return;
+  const now = new Date();
+  const recent = await tx
+    .select()
+    .from(issueEvent)
+    .where(
+      and(
+        eq(issueEvent.issueId, issueId),
+        eq(issueEvent.actorId, actorId),
+        gt(issueEvent.createdAt, new Date(now.getTime() - MERGE_WINDOW_MS)),
+      ),
+    )
+    .orderBy(desc(issueEvent.createdAt));
+  for (const change of changes) {
+    for (const write of eventWrites(change, actorId, recent, now)) {
+      if (write.action === "insert") {
+        await tx
+          .insert(issueEvent)
+          .values({ issueId, actorId, ...write.change });
+      } else if (write.action === "update") {
+        await tx
+          .update(issueEvent)
+          .set({ to: write.to, createdAt: now })
+          .where(eq(issueEvent.id, write.id));
+      } else {
+        await tx.delete(issueEvent).where(eq(issueEvent.id, write.id));
+      }
+    }
+  }
+}
+
 export async function updateIssue(
   workspaceId: string,
+  actorId: string,
   input: z.infer<typeof updateIssueInput>,
 ) {
   const current = await ownIssue(workspaceId, input.id);
   const { id, labelIds, stateId, ...fields } = input;
+  const currentLabels = labelIds ? await labelIdsOf([id]) : null;
+  const changes = changesOf(
+    { ...current, labelIds: currentLabels?.get(id) ?? [] },
+    { ...fields, stateId, labelIds },
+  );
   const state =
     stateId && stateId !== current.stateId
       ? await stateIn(workspaceId, stateId)
@@ -350,11 +424,13 @@ export async function updateIssue(
           );
       }
     }
+    await recordEvents(tx, id, actorId, changes);
   });
 }
 
 export async function moveIssue(
   workspaceId: string,
+  actorId: string,
   input: z.infer<typeof moveIssueInput>,
 ) {
   const current = await ownIssue(workspaceId, input.id);
@@ -377,18 +453,26 @@ export async function moveIssue(
   const orderOf = (id: string | null) =>
     neighbours.find((n) => n.id === id)?.sortOrder;
   const changedState = state.id !== current.stateId;
-  await db
-    .update(issue)
-    .set({
-      stateId: state.id,
-      sortOrder: sortOrderBetween(
-        orderOf(input.beforeId),
-        orderOf(input.afterId),
-      ),
-      updatedAt: new Date(),
-      ...(changedState ? { completedAt: closedAt(state.kind) } : {}),
-    })
-    .where(eq(issue.id, input.id));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(issue)
+      .set({
+        stateId: state.id,
+        sortOrder: sortOrderBetween(
+          orderOf(input.beforeId),
+          orderOf(input.afterId),
+        ),
+        updatedAt: new Date(),
+        ...(changedState ? { completedAt: closedAt(state.kind) } : {}),
+      })
+      .where(eq(issue.id, input.id));
+    await recordEvents(
+      tx,
+      input.id,
+      actorId,
+      changesOf({ ...current, labelIds: [] }, { stateId: state.id }),
+    );
+  });
 }
 
 export async function deleteIssue(workspaceId: string, id: string) {

@@ -1,0 +1,74 @@
+import type { SuiteAppId } from "./apps";
+import { appUrl } from "./urls";
+
+// Soroi Analytics and Soroi Errors for Soroi's own apps.
+export type TelemetryAppId = SuiteAppId | "site";
+
+const PRODUCTION_DOMAIN = "soroi.dev";
+
+// Site ids and DSNs are public: every browser sees them.
+const analyticsSites: Partial<Record<TelemetryAppId, string>> = {
+  site: "837ee3d0-9295-47ab-ad06-fd2a34bbbc0a",
+  account: "c309fcb0-1bf5-4b51-8e62-4de7fdaf6d47",
+  notes: "19dacdde-fcb5-40ed-968a-183d9213d55e",
+  issues: "205c0e1a-9ef6-4656-8354-2bb528866f57",
+  translate: "ed1d43df-397d-4b85-a0a6-1ed4da12c36c",
+  secrets: "008449e3-3c73-4460-95dd-71529e0764bf",
+  analytics: "28617761-f878-4b2a-bafd-79e67313576e",
+  errors: "3e759a7e-7adb-4160-b0ea-450b713d2ced",
+  design: "1ad58bb9-2e1f-4f7e-8b6a-04688abeb650",
+  git: "ccc48ddc-6864-4251-ab54-9d6b4e7d8cbf",
+  posts: "a340ea67-f436-4d9d-bb46-a8c903726dfd",
+};
+
+const errorsDsns: Partial<Record<TelemetryAppId, string>> = {};
+
+export type TelemetryConfig = {
+  analyticsSite?: string;
+  errorsDsn?: string;
+  environment: string;
+  analyticsScript: string;
+  errorsScript: string;
+};
+
+// import.meta.env is missing in plain Node scripts (migrations, seeds).
+const viteEnv = import.meta.env as
+  | { VITE_SOROI_ANALYTICS_SITE?: string; VITE_SOROI_ERRORS_DSN?: string }
+  | undefined;
+
+// Only the apps on soroi.dev report. Local dev and self-hosted copies send nothing,
+// unless VITE_SOROI_ANALYTICS_SITE or VITE_SOROI_ERRORS_DSN is set for a local test.
+export function telemetryConfig(app: TelemetryAppId, domain: string): TelemetryConfig | null {
+  const production = domain === PRODUCTION_DOMAIN;
+  const analyticsSite =
+    viteEnv?.VITE_SOROI_ANALYTICS_SITE || (production ? analyticsSites[app] : undefined);
+  const errorsDsn = viteEnv?.VITE_SOROI_ERRORS_DSN || (production ? errorsDsns[app] : undefined);
+  if (!analyticsSite && !errorsDsn) return null;
+  return {
+    analyticsSite,
+    errorsDsn,
+    environment: production ? "production" : "development",
+    analyticsScript: appUrl("analytics", domain, "/script.js"),
+    errorsScript: appUrl("errors", domain, "/hibi.js"),
+  };
+}
+
+// <script> entries for a TanStack root route's head().
+export function telemetryScripts(app: TelemetryAppId, domain: string) {
+  const config = telemetryConfig(app, domain);
+  if (!config) return [];
+  const scripts: Record<string, string | boolean>[] = [];
+  if (config.errorsDsn) {
+    scripts.push({
+      src: config.errorsScript,
+      defer: true,
+      "data-dsn": config.errorsDsn,
+      "data-environment": config.environment,
+    });
+  }
+  if (config.analyticsSite) {
+    scripts.push({ src: config.analyticsScript, defer: true, "data-site": config.analyticsSite });
+  }
+  return scripts;
+}
+

@@ -1,9 +1,14 @@
 import type { Db } from "~/platform/db";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod/v4";
+import { PLATFORM_IDS } from "~/features/docs/platform-ids";
 import { buildAiPrompt } from "~/features/issues/ai-prompt";
 import { ISSUE_TABS } from "~/features/issues/issue-tabs";
 import { getIssue, listIssues } from "~/features/issues/server/queries";
+import {
+  createProject,
+  projectDsn,
+} from "~/features/projects/server/create-project";
 import { projectSummaries } from "~/features/projects/server/summaries";
 import { issue, project } from "~/platform/schema";
 
@@ -94,6 +99,41 @@ export const tools: McpTool[] = [
                 issues: row.counts,
                 url: `${ctx.baseUrl}/p/${row.id}`,
               })),
+      };
+    },
+  }),
+  defineTool({
+    name: "create_project",
+    title: "Create project",
+    description:
+      "Creates a project and returns its DSN for the SDK. When the workspace already has a project with this name, it returns that project's DSN.",
+    write: true,
+    input: z.object({
+      name: z
+        .string()
+        .trim()
+        .min(1)
+        .max(60)
+        .describe("Project name, like the app's name."),
+      platform: z
+        .enum(PLATFORM_IDS)
+        .describe("The app's framework. It picks the setup guide."),
+    }),
+    run: async (ctx, input) => {
+      const existing = projectByRef(ctx, input.name);
+      const row =
+        existing ??
+        createProject(ctx.db, { workspaceId: ctx.actor.workspaceId, ...input });
+      const setupUrl = `${ctx.baseUrl}/p/${row.id}/setup`;
+      const dsn = projectDsn(ctx.baseUrl, row);
+      return {
+        text: `${existing ? "Found" : "Created"} project ${input.name}. Setup guide: ${setupUrl}`,
+        data: {
+          id: row.id,
+          dsn,
+          scriptTag: `<script src="${ctx.baseUrl}/hibi.js" data-dsn="${dsn}"></script>`,
+          setupUrl,
+        },
       };
     },
   }),

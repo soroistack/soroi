@@ -1,5 +1,5 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "~/platform/trpc-client";
 
 // A burst of changes (an agent adding 20 issues) becomes one reload.

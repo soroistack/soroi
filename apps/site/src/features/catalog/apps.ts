@@ -1,7 +1,7 @@
 import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { appLogos, liveApps } from "@soroi/suite";
-import { Mail, Plug, ReceiptText, Timer } from "lucide-react";
+import { Mail, Plug, Timer } from "lucide-react";
 
 type BuiltApp = {
   id: SuiteAppId;
@@ -170,6 +170,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.78 0.14 115)",
   },
   {
+    id: "split",
+    status: statusOf("split"),
+    name: "Soroi Split",
+    job: "Shared expenses",
+    summary:
+      "Split bills with friends, flatmates or the team. Guests need no account, and one click shows who pays whom to settle up.",
+    logo: appLogos.split,
+    accent: "oklch(0.72 0.12 205)",
+  },
+  {
     id: "time",
     status: "soon",
     name: "Soroi Time",
@@ -185,14 +195,6 @@ export const apps: SuiteApp[] = [
     job: "E-mail and SMS",
     summary: "One API to send e-mail and SMS from all your apps.",
     icon: Mail,
-  },
-  {
-    id: "split",
-    status: "soon",
-    name: "Soroi Split",
-    job: "Shared expenses",
-    summary: "Split bills with friends and see who owes whom.",
-    icon: ReceiptText,
   },
   {
     id: "ai",

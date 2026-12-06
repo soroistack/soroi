@@ -1,19 +1,41 @@
 import type { SheetCommands } from "~/features/grid/components/use-sheet-commands";
 import type { WorkbookState } from "~/features/grid/components/use-workbook";
+import type { NumberFormat } from "~/features/workbooks/format";
 import { useRef } from "react";
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   BetweenHorizontalStart,
   BetweenVerticalStart,
   Bold,
   Download,
   FileUp,
+  Italic,
   Redo2,
+  RemoveFormatting,
   TableColumnsSplit,
   TableRowsSplit,
   Undo2,
 } from "lucide-react";
 import { readCsvFile } from "~/features/csv/csv-file";
+import { FillPicker } from "~/features/grid/components/FillPicker";
+import { ToolbarSelect } from "~/features/grid/components/ToolbarSelect";
 import { ToolButton } from "~/features/grid/components/ToolButton";
+import { formatOf } from "~/features/workbooks/format";
+
+const ALIGN_BUTTONS = [
+  { align: "left", label: "Align left", Icon: AlignLeft },
+  { align: "center", label: "Align center", Icon: AlignCenter },
+  { align: "right", label: "Align right", Icon: AlignRight },
+] as const;
+
+const FORMAT_OPTIONS = [
+  { value: "", label: "Automatic" },
+  { value: "number", label: "Number 1 234.50" },
+  { value: "percent", label: "Percent 12.50%" },
+  { value: "euro", label: "Euro 1 234.50 €" },
+];
 
 export function Toolbar({
   wb,
@@ -30,6 +52,7 @@ export function Toolbar({
   const { area } = sheet;
   const rows = area.bottom - area.top + 1;
   const cols = area.right - area.left + 1;
+  const format = formatOf(sheet.activeCell);
   return (
     <div className="flex shrink-0 items-center gap-0.5 overflow-x-auto">
       <ToolButton label="Undo" keys="Ctrl+Z" onClick={() => wb.undo()}>
@@ -42,10 +65,48 @@ export function Toolbar({
       <ToolButton
         label="Bold"
         keys="Ctrl+B"
-        active={Boolean(sheet.activeCell?.bold)}
-        onClick={sheet.toggleBold}
+        active={format.bold}
+        onClick={() => sheet.toggle("bold")}
       >
         <Bold />
+      </ToolButton>
+      <ToolButton
+        label="Italic"
+        keys="Ctrl+I"
+        active={format.italic}
+        onClick={() => sheet.toggle("italic")}
+      >
+        <Italic />
+      </ToolButton>
+      {ALIGN_BUTTONS.map(({ align, label, Icon }) => (
+        <ToolButton
+          key={align}
+          label={label}
+          active={format.align === align}
+          onClick={() =>
+            sheet.setFormat({ align: format.align === align ? null : align })
+          }
+        >
+          <Icon />
+        </ToolButton>
+      ))}
+      <ToolbarSelect
+        label="Number format"
+        value={format.numberFormat ?? ""}
+        options={FORMAT_OPTIONS}
+        onChange={(value) =>
+          sheet.setFormat({
+            numberFormat: (value || null) as NumberFormat | null,
+          })
+        }
+        className="w-28"
+      />
+      <FillPicker
+        value={format.fill}
+        onPick={(fill) => sheet.setFormat({ fill })}
+      />
+      <ToolButton label="Clear formatting" onClick={sheet.clearFormat}>
+        <RemoveFormatting />
       </ToolButton>
       <span className="bg-line mx-1.5 h-5 w-px shrink-0" />
       <ToolButton

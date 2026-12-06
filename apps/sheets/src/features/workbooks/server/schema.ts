@@ -1,3 +1,4 @@
+import type { Align, Fill, NumberFormat } from "~/features/workbooks/format";
 import {
   boolean,
   index,
@@ -20,6 +21,8 @@ export const workbook = sheetsSchema.table(
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
     title: text().notNull(),
+    // Set while the sheet has a public read-only link.
+    shareId: text().unique(),
     createdBy: uuid().notNull(),
     updatedBy: uuid().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -56,6 +59,10 @@ export const cell = sheetsSchema.table(
     // What the person typed: a value, or a formula that starts with "=".
     input: text().notNull(),
     bold: boolean().notNull().default(false),
+    italic: boolean().notNull().default(false),
+    align: text().$type<Align>(),
+    numberFormat: text().$type<NumberFormat>(),
+    fill: text().$type<Fill>(),
     updatedBy: uuid().notNull(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

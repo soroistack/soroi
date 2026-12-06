@@ -1,5 +1,5 @@
-import { assignMemberColors } from "@soroi/suite";
 import type { Role } from "~/features/workspaces/workspaces";
+import { assignMemberColors } from "@soroi/suite";
 import { and, asc, eq, sql } from "drizzle-orm";
 import {
   label,

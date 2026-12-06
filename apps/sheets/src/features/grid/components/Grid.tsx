@@ -70,7 +70,7 @@ export function Grid({
       const row = keyRow(key);
       let line = out.get(row);
       if (!line) out.set(row, (line = new Map()));
-      line.set(keyCol(key), shownOf(wb.values.get(key) ?? null, cell.bold));
+      line.set(keyCol(key), shownOf(wb.values.get(key) ?? null, cell));
     }
     return out;
   }, [wb.cells, wb.values]);

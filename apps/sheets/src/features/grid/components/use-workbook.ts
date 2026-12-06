@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { cellKey } from "~/features/formulas/address";
 import { createEvaluator } from "~/features/formulas/evaluate";
 import { bookOf } from "~/features/workbooks/book";
+import { formatOf, isPlain } from "~/features/workbooks/format";
 import { useTRPC } from "~/platform/trpc-client";
 
 type WorkbookData = inferRouterOutputs<AppRouter>["workbooks"]["get"];
@@ -35,7 +36,7 @@ function applyCells(
       );
       for (const change of changes) {
         const key = cellKey(change.row, change.col);
-        if (change.input === "" && !change.bold) byKey.delete(key);
+        if (change.input === "" && isPlain(change)) byKey.delete(key);
         else byKey.set(key, change);
       }
       return { ...tab, cells: [...byKey.values()] };
@@ -99,7 +100,7 @@ export function useWorkbook(workbookId: string, tabId: string | undefined) {
           row: change.row,
           col: change.col,
           input: old?.input ?? "",
-          bold: old?.bold ?? false,
+          ...formatOf(old),
         };
       });
       undoStack.current.push({ tabId: target, before, after: changes });
@@ -192,7 +193,7 @@ export function useWorkbook(workbookId: string, tabId: string | undefined) {
     editLines: (edit: Edit) => editLines.mutate({ tabId: tab.id, ...edit }),
     addTab: (input: {
       name?: string;
-      cells?: { row: number; col: number; input: string; bold?: boolean }[];
+      cells?: { row: number; col: number; input: string }[];
     }) => addTab.mutateAsync({ workbookId, ...input }),
     renameTab: (id: string, name: string) =>
       renameTab.mutate({ tabId: id, name }),

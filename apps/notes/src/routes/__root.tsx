@@ -5,8 +5,10 @@ import type { AppRouter } from "~/platform/root-router";
 import sansFont from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import monoFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import displayFont from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
+import { telemetryScripts } from "@soroi/suite/telemetry";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { RootDocument } from "~/features/shell/components/RootDocument";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 import appCss from "~/styles.css?url";
 
@@ -38,6 +40,7 @@ export const Route = createRootRouteWithContext<{
           "Pages for your notes, linked to each other. Share one with a public link.",
       },
     ],
+    scripts: telemetryScripts("notes", SOROI_DOMAIN),
   }),
   component: RootDocument,
 });

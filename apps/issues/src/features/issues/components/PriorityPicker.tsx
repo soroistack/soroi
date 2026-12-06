@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { PickerLook } from "~/features/issues/components/picker-trigger";
 import type { Priority } from "~/features/issues/issues";
 import { pickerTrigger } from "~/features/issues/components/picker-trigger";
@@ -9,10 +10,13 @@ export function PriorityPicker({
   value,
   onChange,
   look = "chip",
+  children,
 }: {
   value: number;
   onChange: (priority: Priority) => void;
   look?: PickerLook;
+  // Replaces the default trigger content, like the icons on a board card.
+  children?: ReactNode;
 }) {
   return (
     <Picker
@@ -34,8 +38,12 @@ export function PriorityPicker({
           className={pickerTrigger[look]}
           aria-label="Change priority"
         >
-          <PriorityIcon priority={value} />
-          <span className="truncate">{priorityName(value)}</span>
+          {children ?? (
+            <>
+              <PriorityIcon priority={value} />
+              <span className="truncate">{priorityName(value)}</span>
+            </>
+          )}
         </button>
       }
     />

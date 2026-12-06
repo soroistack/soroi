@@ -1,0 +1,24 @@
+// Server side of Soroi Errors for Soroi's own apps. Import it only in server code.
+// The SDK comes from source, so the app builds need no extra package build step.
+import * as Hibi from "../../../apps/errors/sdk/js/src/node";
+import type { TelemetryAppId } from "./telemetry";
+import { telemetryConfig } from "./telemetry";
+
+type Reporter = (error: unknown, request?: Request, tags?: Record<string, string>) => void;
+
+// Nitro bundles its plugins apart from the app's SSR code, so each side gets its own copy of this module.
+// The copy that starts the SDK shares its reporter through globalThis.
+const REPORTER = Symbol.for("soroi.serverErrors");
+const shared = globalThis as { [REPORTER]?: Reporter };
+
+// Call once when the server starts, from a nitro plugin. Off outside soroi.dev.
+export function startServerErrors(app: TelemetryAppId, domain: string) {
+  const config = telemetryConfig(app, domain);
+  if (!config?.errorsDsn) return;
+  Hibi.init({ dsn: config.errorsDsn, environment: config.environment });
+  shared[REPORTER] = (error, request, tags) => Hibi.captureException(error, { request, tags });
+}
+
+export function reportServerError(error: unknown, request?: Request, tags?: Record<string, string>) {
+  shared[REPORTER]?.(error, request, tags);
+}

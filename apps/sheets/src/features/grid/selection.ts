@@ -1,17 +1,14 @@
 import type { Area } from "~/features/formulas/address";
+import type { CellFormat } from "~/features/workbooks/format";
 import { cellName, MAX_COLS, MAX_ROWS } from "~/features/formulas/address";
 import { shiftFormula } from "~/features/formulas/refs";
+import { formatOf } from "~/features/workbooks/format";
 
 export type Pos = { row: number; col: number };
 // The anchor is the active cell. Shift with arrows or a click moves only the focus.
 export type Selection = { anchor: Pos; focus: Pos };
-export type GridCell = { input: string; bold: boolean };
-export type CellChange = {
-  row: number;
-  col: number;
-  input: string;
-  bold: boolean;
-};
+export type GridCell = { input: string } & CellFormat;
+export type CellChange = { row: number; col: number } & GridCell;
 
 export const START: Selection = {
   anchor: { row: 0, col: 0 },
@@ -102,7 +99,7 @@ export function fill(
       input: cell
         ? shiftFormula(cell.input, pos.row - source.row, pos.col - source.col)
         : "",
-      bold: cell?.bold ?? false,
+      ...formatOf(cell),
     });
   }
   return changes;
@@ -188,7 +185,7 @@ export function pasteChanges(
       const moved = origin
         ? shiftFormula(input, row - (origin.row + r), col - (origin.col + c))
         : input;
-      changes.push({ row, col, input: moved, bold: cell?.bold ?? false });
+      changes.push({ row, col, input: moved, ...formatOf(cell) });
     }
   }
   return changes;

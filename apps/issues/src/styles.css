@@ -7,26 +7,24 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Token names follow the other Soroi apps. Issues keeps the banana yellow of Kanbanana, where it started. */
+/* Token names follow the other Soroi apps. Cool neutral grays like Linear; the banana yellow of Kanbanana stays as the accent. */
 :root,
 [data-theme="light"] {
-  --canvas: oklch(0.982 0.01 95);
+  --canvas: oklch(0.985 0.002 270);
   --surface: oklch(1 0 0);
-  --raised: oklch(0.956 0.014 92);
-  --line: oklch(0.35 0.03 75 / 0.12);
-  --line-strong: oklch(0.35 0.03 75 / 0.24);
-  --fg: oklch(0.23 0.025 70);
-  --fg-muted: oklch(0.46 0.025 72);
-  --fg-subtle: oklch(0.6 0.02 75);
+  --raised: oklch(0.962 0.003 270);
+  --line: oklch(0.25 0.01 270 / 0.08);
+  --line-strong: oklch(0.25 0.01 270 / 0.15);
+  --fg: oklch(0.22 0.008 270);
+  --fg-muted: oklch(0.45 0.01 270);
+  --fg-subtle: oklch(0.6 0.01 270);
   --accent: oklch(0.86 0.16 92);
   --accent-ink: oklch(0.24 0.05 75);
   --accent-fg: oklch(0.56 0.12 78);
-  --tile: oklch(0.23 0.025 70);
+  --tile: oklch(0.22 0.008 270);
   --danger: oklch(0.55 0.2 27);
-  --grid-line: oklch(0.35 0.03 75 / 0.06);
-  --glow: oklch(0.86 0.16 92 / 0.22);
-  --menu-shadow: oklch(0.3 0.03 70 / 0.18);
-  --tone-gray: oklch(0.6 0.02 75);
+  --menu-shadow: oklch(0.2 0.01 270 / 0.16);
+  --tone-gray: oklch(0.62 0.01 270);
   --tone-banana: oklch(0.7 0.15 85);
   --tone-sky: oklch(0.6 0.13 240);
   --tone-leaf: oklch(0.6 0.15 150);
@@ -39,23 +37,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --canvas: oklch(0.16 0.012 70);
-    --surface: oklch(0.2 0.014 70);
-    --raised: oklch(0.25 0.016 70);
-    --line: oklch(0.9 0.03 85 / 0.1);
-    --line-strong: oklch(0.9 0.03 85 / 0.2);
-    --fg: oklch(0.96 0.012 90);
-    --fg-muted: oklch(0.77 0.02 82);
-    --fg-subtle: oklch(0.59 0.02 75);
+    --canvas: oklch(0.155 0.004 270);
+    --surface: oklch(0.195 0.005 270);
+    --raised: oklch(0.235 0.006 270);
+    --line: oklch(1 0 0 / 0.07);
+    --line-strong: oklch(1 0 0 / 0.13);
+    --fg: oklch(0.96 0.003 270);
+    --fg-muted: oklch(0.74 0.008 270);
+    --fg-subtle: oklch(0.57 0.01 270);
     --accent: oklch(0.88 0.15 93);
     --accent-ink: oklch(0.22 0.04 80);
     --accent-fg: oklch(0.88 0.15 93);
-    --tile: oklch(0.27 0.02 70);
+    --tile: oklch(0.26 0.006 270);
     --danger: oklch(0.68 0.21 25);
-    --grid-line: oklch(0.9 0.03 85 / 0.045);
-    --glow: oklch(0.88 0.15 93 / 0.07);
-    --menu-shadow: oklch(0.05 0.01 70 / 0.7);
-    --tone-gray: oklch(0.66 0.02 80);
+    --menu-shadow: oklch(0.05 0 0 / 0.6);
+    --tone-gray: oklch(0.66 0.01 270);
     --tone-banana: oklch(0.86 0.15 90);
     --tone-sky: oklch(0.78 0.11 235);
     --tone-leaf: oklch(0.8 0.15 150);
@@ -68,23 +64,21 @@
 }
 
 [data-theme="dark"] {
-  --canvas: oklch(0.16 0.012 70);
-  --surface: oklch(0.2 0.014 70);
-  --raised: oklch(0.25 0.016 70);
-  --line: oklch(0.9 0.03 85 / 0.1);
-  --line-strong: oklch(0.9 0.03 85 / 0.2);
-  --fg: oklch(0.96 0.012 90);
-  --fg-muted: oklch(0.77 0.02 82);
-  --fg-subtle: oklch(0.59 0.02 75);
+  --canvas: oklch(0.155 0.004 270);
+  --surface: oklch(0.195 0.005 270);
+  --raised: oklch(0.235 0.006 270);
+  --line: oklch(1 0 0 / 0.07);
+  --line-strong: oklch(1 0 0 / 0.13);
+  --fg: oklch(0.96 0.003 270);
+  --fg-muted: oklch(0.74 0.008 270);
+  --fg-subtle: oklch(0.57 0.01 270);
   --accent: oklch(0.88 0.15 93);
   --accent-ink: oklch(0.22 0.04 80);
   --accent-fg: oklch(0.88 0.15 93);
-  --tile: oklch(0.27 0.02 70);
+  --tile: oklch(0.26 0.006 270);
   --danger: oklch(0.68 0.21 25);
-  --grid-line: oklch(0.9 0.03 85 / 0.045);
-  --glow: oklch(0.88 0.15 93 / 0.07);
-  --menu-shadow: oklch(0.05 0.01 70 / 0.7);
-  --tone-gray: oklch(0.66 0.02 80);
+  --menu-shadow: oklch(0.05 0 0 / 0.6);
+  --tone-gray: oklch(0.66 0.01 270);
   --tone-banana: oklch(0.86 0.15 90);
   --tone-sky: oklch(0.78 0.11 235);
   --tone-leaf: oklch(0.8 0.15 150);
@@ -123,7 +117,6 @@
   --shadow-focus: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent);
   --shadow-glow-danger: 0 0 24px -4px var(--danger);
   --shadow-kbd: inset 0 -1px 0 var(--line-strong);
-  --shadow-card: 0 1px 0 oklch(0 0 0 / 0.04), inset 0 1px 0 oklch(1 0 0 / 0.04);
   --shadow-lift: 0 18px 40px -16px var(--menu-shadow);
 
   --color-canvas: var(--canvas);
@@ -131,6 +124,8 @@
   --color-raised: var(--raised);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  /* Focus and selection fill: a step brighter than raised. */
+  --color-selected: color-mix(in oklch, var(--raised) 92%, var(--fg));
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
@@ -149,7 +144,7 @@
   --color-tone-teal: var(--tone-teal);
 
   /* Tokens that the shared @soroi/ui header and menus use. */
-  --color-scrim: oklch(0.12 0.02 70 / 0.45);
+  --color-scrim: oklch(0.12 0.005 270 / 0.45);
   --color-plasma: var(--tone-berry);
 }
 
@@ -194,36 +189,11 @@
   body {
     min-height: 100dvh;
     background-color: var(--canvas);
-    background-image: radial-gradient(
-      ellipse 60% 40% at 0% 0%,
-      var(--glow),
-      transparent 70%
-    );
-    background-attachment: fixed;
     color: var(--fg);
     font-family: var(--font-sans);
     font-size: 0.9375rem;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
-  }
-
-  /* The instrument grid of Dokkr and PlainGit. It fades out below the top of the page. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(var(--grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-position: -1px -1px;
-    mask-image: radial-gradient(
-      ellipse 90% 60% at 50% 0%,
-      black 30%,
-      transparent 85%
-    );
   }
 
   ::selection {
