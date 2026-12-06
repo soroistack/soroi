@@ -1,5 +1,6 @@
 import type { HoursReport } from "~/features/report/server/service";
 import { decimalHours } from "~/features/clock/duration";
+import { plainEuros } from "~/features/projects/money";
 
 function cell(value: string) {
   // A leading = + - @ makes spreadsheets run the cell as a formula.
@@ -11,25 +12,49 @@ function rows(lines: string[][]) {
   return `${lines.map((line) => line.map(cell).join(",")).join("\r\n")}\r\n`;
 }
 
-// Hours per project: the lines of an invoice.
+const money = (cents: number | null) =>
+  cents === null ? "" : plainEuros(cents);
+
+// Hours per project: the lines of an invoice. Rate and amount columns come when a client has a price.
 export function summaryCsv(report: HoursReport) {
+  if (report.totalAmount === null) {
+    return rows([
+      ["Project", "Hours"],
+      ...report.projects.map((item) => [item.name, decimalHours(item.ms)]),
+      ["Total", decimalHours(report.totalMs)],
+    ]);
+  }
   return rows([
-    ["Project", "Hours"],
-    ...report.projects.map((item) => [item.name, decimalHours(item.ms)]),
-    ["Total", decimalHours(report.totalMs)],
+    ["Project", "Hours", "Rate (EUR)", "Amount (EUR)"],
+    ...report.projects.map((item) => [
+      item.name,
+      decimalHours(item.ms),
+      money(item.hourlyRate),
+      money(item.amount),
+    ]),
+    ["Total", decimalHours(report.totalMs), "", money(report.totalAmount)],
   ]);
 }
 
 // Every entry, for a client who wants the detail.
 export function linesCsv(report: HoursReport) {
+  const priced = report.totalAmount !== null;
   return rows([
-    ["Date", "Person", "Project", "Description", "Hours"],
+    [
+      "Date",
+      "Person",
+      "Project",
+      "Description",
+      "Hours",
+      ...(priced ? ["Amount (EUR)"] : []),
+    ],
     ...report.lines.map((line) => [
       line.date,
       line.person,
       line.project,
       line.description,
       decimalHours(line.ms),
+      ...(priced ? [money(line.amount)] : []),
     ]),
   ]);
 }

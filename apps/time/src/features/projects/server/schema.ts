@@ -1,5 +1,12 @@
 import { sql } from "drizzle-orm";
-import { index, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { timeSchema } from "~/platform/time-schema";
 
 export const client = timeSchema.table(
@@ -8,6 +15,8 @@ export const client = timeSchema.table(
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
     name: text().notNull(),
+    // The price of one hour in euro cents. Null: the client gets no prices in exports.
+    hourlyRate: integer(),
     archivedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

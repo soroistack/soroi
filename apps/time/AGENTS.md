@@ -8,7 +8,9 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Time is a minimal Solidtime: a timer, a week view, clients and projects, export for invoices, clean-up, questions and locks (KAA-21). Do not add big reports, budgets, rates, time off or payroll without a decision in KAA-21. AI works only through the MCP tools.
+Time is a minimal Solidtime: a timer, a week view, clients and projects, export for invoices, clean-up, questions and locks (KAA-21). Do not add big reports, budgets, time off or payroll without a decision in KAA-21. AI works only through the MCP tools.
+
+Prices: one hourly rate per client, in euro cents (`client.hourly_rate`). Only owners and admins see it. An export amount is the project's hours, rounded as the export shows them, times the client's rate.
 
 ## Structure
 

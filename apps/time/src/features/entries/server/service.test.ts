@@ -20,6 +20,8 @@ import { createLock, removeLock } from "~/features/locks/server/service";
 import {
   createClient,
   createProject,
+  listCatalog,
+  updateClient,
   updateProject,
 } from "~/features/projects/server/service";
 import {
@@ -324,6 +326,30 @@ describe("admin views", () => {
         to: "2026-11-30",
       }),
     ).rejects.toThrow(/owners and admins/);
+  });
+
+  it("prices a client's hours and hides the rate from members", async () => {
+    await updateClient(db, boss, acme, { hourlyRate: 8000 });
+    const report = await hoursReport(db, boss, {
+      client: "all",
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    const site = report.projects.find((item) => item.name === "Website");
+    expect(site?.amount).toBe(4.5 * 8000);
+    expect(report.totalAmount).toBe(4.5 * 8000);
+    const own = (await listCatalog(db, boss)).clients.find(
+      (item) => item.id === acme,
+    );
+    const seen = (await listCatalog(db, mari)).clients.find(
+      (item) => item.id === acme,
+    );
+    expect(own?.hourlyRate).toBe(8000);
+    expect(seen?.hourlyRate).toBeNull();
+    await expect(
+      updateClient(db, mari, acme, { hourlyRate: 1 }),
+    ).rejects.toThrow(/owners and admins/i);
+    await updateClient(db, boss, acme, { hourlyRate: null });
   });
 
   it("lists entries that look wrong until an admin checks them", async () => {

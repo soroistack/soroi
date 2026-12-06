@@ -5,7 +5,13 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { PROJECT_COLOR_IDS } from "~/features/projects/project-colors";
 import { client, project } from "~/features/projects/server/schema";
 
-export type ClientRow = { id: string; name: string; archived: boolean };
+export type ClientRow = {
+  id: string;
+  name: string;
+  // Euro cents per hour. Members always get null: prices are for owners and admins.
+  hourlyRate: number | null;
+  archived: boolean;
+};
 export type ProjectRow = {
   id: string;
   name: string;
@@ -54,6 +60,7 @@ export async function listCatalog(db: DbOrTx, actor: Actor) {
       .select({
         id: client.id,
         name: client.name,
+        hourlyRate: client.hourlyRate,
         archived: sql<boolean>`${client.archivedAt} is not null`,
       })
       .from(client)
@@ -74,7 +81,10 @@ export async function listCatalog(db: DbOrTx, actor: Actor) {
       .orderBy(asc(sql`lower(${project.name})`)),
   ]);
   return {
-    clients: clients as ClientRow[],
+    clients: clients.map((row) => ({
+      ...row,
+      hourlyRate: actor.isAdmin ? row.hourlyRate : null,
+    })) as ClientRow[],
     projects: projects as ProjectRow[],
   };
 }
@@ -111,13 +121,17 @@ async function requireClient(db: DbOrTx, actor: Actor, clientId: string) {
 export async function createClient(
   db: DbOrTx,
   actor: Actor,
-  input: { name: string },
+  input: { name: string; hourlyRate?: number | null },
 ) {
   requireAdmin(actor);
   const [row] = await nameTaken("client", () =>
     db
       .insert(client)
-      .values({ workspaceId: actor.workspaceId, name: input.name })
+      .values({
+        workspaceId: actor.workspaceId,
+        name: input.name,
+        hourlyRate: input.hourlyRate ?? null,
+      })
       .returning({ id: client.id }),
   );
   return row!;
@@ -127,7 +141,7 @@ export async function updateClient(
   db: DbOrTx,
   actor: Actor,
   clientId: string,
-  input: { name?: string; archived?: boolean },
+  input: { name?: string; hourlyRate?: number | null; archived?: boolean },
 ) {
   requireAdmin(actor);
   await requireClient(db, actor, clientId);
@@ -136,6 +150,9 @@ export async function updateClient(
       .update(client)
       .set({
         ...(input.name === undefined ? {} : { name: input.name }),
+        ...(input.hourlyRate === undefined
+          ? {}
+          : { hourlyRate: input.hourlyRate }),
         ...(input.archived === undefined
           ? {}
           : { archivedAt: input.archived ? new Date() : null }),

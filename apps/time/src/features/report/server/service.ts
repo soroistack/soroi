@@ -10,6 +10,7 @@ import {
   displayName,
   workspaceMembers,
 } from "~/features/members/server/members";
+import { amountCents } from "~/features/projects/money";
 import { client, project } from "~/features/projects/server/schema";
 
 // "all" is every entry, "none" the entries of projects without a client and of no project.
@@ -21,16 +22,26 @@ export type ReportLine = {
   project: string;
   description: string;
   ms: number;
+  // Euro cents. Null when the project's client has no hourly rate.
+  amount: number | null;
 };
 
 export type HoursReport = {
   client: { id: string | null; name: string };
   from: string;
   to: string;
-  projects: { id: string | null; name: string; ms: number }[];
+  projects: {
+    id: string | null;
+    name: string;
+    ms: number;
+    hourlyRate: number | null;
+    amount: number | null;
+  }[];
   people: { userId: string; name: string; ms: number }[];
   lines: ReportLine[];
   totalMs: number;
+  // The sum of the project amounts. Null when no project in the report has a price.
+  totalAmount: number | null;
   // Timers that still run in the period. They are not counted.
   running: number;
   // True when every counted entry is in a locked period.
@@ -93,6 +104,7 @@ export async function hoursReport(
         userId: entry.userId,
         projectId: entry.projectId,
         projectName: project.name,
+        hourlyRate: client.hourlyRate,
         description: entry.description,
         startedAt: entry.startedAt,
         endedAt: entry.endedAt,
@@ -100,6 +112,7 @@ export async function hoursReport(
       })
       .from(entry)
       .leftJoin(project, eq(project.id, entry.projectId))
+      .leftJoin(client, eq(client.id, project.clientId))
       .where(and(base, isNotNull(entry.endedAt)))
       .orderBy(asc(entry.startedAt)),
     db
@@ -110,10 +123,7 @@ export async function hoursReport(
     workspaceMembers(db, actor.workspaceId),
   ]);
   const names = new Map(members.map((m) => [m.userId, displayName(m)]));
-  const projects = new Map<
-    string,
-    { id: string | null; name: string; ms: number }
-  >();
+  const projects = new Map<string, HoursReport["projects"][number]>();
   const people = new Map<
     string,
     { userId: string; name: string; ms: number }
@@ -129,6 +139,8 @@ export async function hoursReport(
       id: row.projectId,
       name: projectName,
       ms: 0,
+      hourlyRate: row.hourlyRate,
+      amount: null,
     };
     item.ms += ms;
     projects.set(key, item);
@@ -146,7 +158,15 @@ export async function hoursReport(
       project: projectName,
       description: row.description,
       ms,
+      amount: row.hourlyRate === null ? null : amountCents(ms, row.hourlyRate),
     });
+  }
+  // An invoice line is a project: its amount comes from its rounded total hours, not from the entries.
+  let totalAmount: number | null = null;
+  for (const item of projects.values()) {
+    if (item.hourlyRate === null) continue;
+    item.amount = amountCents(item.ms, item.hourlyRate);
+    totalAmount = (totalAmount ?? 0) + item.amount;
   }
   const byName = <T extends { name: string }>(a: T, b: T) =>
     a.name.localeCompare(b.name);
@@ -158,6 +178,7 @@ export async function hoursReport(
     people: [...people.values()].sort(byName),
     lines,
     totalMs,
+    totalAmount,
     running: runningRows.length,
     locked: rows.length > 0 && rows.every((row) => row.locked),
   };

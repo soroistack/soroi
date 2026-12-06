@@ -117,7 +117,14 @@ export function ExportPage({
           </div>
         </header>
         {report.projects.length ? (
-          <div className="divide-line grid divide-y md:grid-cols-2 md:items-start md:divide-x md:divide-y-0">
+          <div
+            className={cn(
+              "divide-line grid divide-y",
+              report.totalAmount === null
+                ? "md:grid-cols-2 md:items-start md:divide-x md:divide-y-0"
+                : "xl:grid-cols-[3fr_2fr] xl:items-start xl:divide-x xl:divide-y-0",
+            )}
+          >
             <HoursTable
               heading="Project"
               rows={report.projects.map((item) => ({
@@ -125,8 +132,11 @@ export function ExportPage({
                 name: item.name,
                 projectId: item.id,
                 ms: item.ms,
+                hourlyRate: item.hourlyRate,
+                amount: item.amount,
               }))}
               totalMs={report.totalMs}
+              totalAmount={report.totalAmount}
             />
             <HoursTable
               heading="Person"

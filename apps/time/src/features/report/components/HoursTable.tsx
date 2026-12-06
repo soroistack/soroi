@@ -1,17 +1,32 @@
 import { decimalHours, formatHours } from "~/features/clock/duration";
 import { ProjectDot } from "~/features/projects/components/ProjectDot";
 import { useProjects } from "~/features/projects/components/use-projects";
+import { formatEuros } from "~/features/projects/money";
 
+const money = (cents: number | null | undefined) =>
+  cents === null || cents === undefined ? "" : formatEuros(cents);
+
+// With a total amount, the table also shows each row's rate and amount.
 export function HoursTable({
   heading,
   rows,
   totalMs,
+  totalAmount,
 }: {
   heading: string;
-  rows: { key: string; name: string; projectId?: string | null; ms: number }[];
+  rows: {
+    key: string;
+    name: string;
+    projectId?: string | null;
+    ms: number;
+    hourlyRate?: number | null;
+    amount?: number | null;
+  }[];
   totalMs: number;
+  totalAmount?: number | null;
 }) {
   const { projectOf } = useProjects();
+  const priced = totalAmount !== null && totalAmount !== undefined;
   return (
     <table className="w-full text-sm">
       <thead>
@@ -19,6 +34,12 @@ export function HoursTable({
           <th className="px-4 py-2.5 font-medium">{heading}</th>
           <th className="px-4 py-2.5 text-right font-medium">h:mm</th>
           <th className="px-4 py-2.5 text-right font-medium">Hours</th>
+          {priced ? (
+            <>
+              <th className="px-4 py-2.5 text-right font-medium">Rate</th>
+              <th className="px-4 py-2.5 text-right font-medium">Amount</th>
+            </>
+          ) : null}
         </tr>
       </thead>
       <tbody className="divide-line divide-y">
@@ -38,6 +59,16 @@ export function HoursTable({
             <td className="px-4 py-2.5 text-right font-mono tabular-nums">
               {decimalHours(row.ms)}
             </td>
+            {priced ? (
+              <>
+                <td className="text-fg-muted px-4 py-2.5 text-right font-mono tabular-nums">
+                  {money(row.hourlyRate)}
+                </td>
+                <td className="px-4 py-2.5 text-right font-mono tabular-nums">
+                  {money(row.amount)}
+                </td>
+              </>
+            ) : null}
           </tr>
         ))}
       </tbody>
@@ -50,6 +81,14 @@ export function HoursTable({
           <td className="px-4 py-2.5 text-right font-mono tabular-nums">
             {decimalHours(totalMs)}
           </td>
+          {priced ? (
+            <>
+              <td />
+              <td className="px-4 py-2.5 text-right font-mono tabular-nums">
+                {money(totalAmount)}
+              </td>
+            </>
+          ) : null}
         </tr>
       </tfoot>
     </table>

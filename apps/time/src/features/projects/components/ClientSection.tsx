@@ -6,6 +6,7 @@ import { Archive, ArchiveRestore, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { useRefresh } from "~/features/entries/components/use-refresh";
 import { ProjectItem } from "~/features/projects/components/ProjectItem";
+import { formatEuros, parseEuros } from "~/features/projects/money";
 import { useTRPC } from "~/platform/trpc-client";
 
 // One client and its projects. "Internal" is the group of projects without a client.
@@ -20,12 +21,17 @@ export function ClientSection({
 }) {
   const trpc = useTRPC();
   const refresh = useRefresh();
-  const [renaming, setRenaming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState(client?.name ?? "");
+  const [rate, setRate] = useState(
+    client?.hourlyRate === null || client?.hourlyRate === undefined
+      ? ""
+      : (client.hourlyRate / 100).toFixed(2),
+  );
   const update = useMutation(
     trpc.projects.updateClient.mutationOptions({
       onSuccess: async () => {
-        setRenaming(false);
+        setEditing(false);
         await refresh();
       },
       onError: (error) => toast.error(error.message),
@@ -34,12 +40,19 @@ export function ClientSection({
   return (
     <section className="rounded-panel border-line bg-surface overflow-hidden border">
       <header className="border-line bg-raised/30 group flex min-h-11 items-center gap-2 border-b px-4 py-1.5">
-        {renaming && client ? (
+        {editing && client ? (
           <form
-            className="flex flex-1 gap-2"
+            className="flex flex-1 flex-wrap gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              update.mutate({ clientId: client.id, name });
+              const hourlyRate = parseEuros(rate);
+              if (hourlyRate === undefined) {
+                toast.error(
+                  "Write the hourly rate in euros, like 85 or 85.50.",
+                );
+                return;
+              }
+              update.mutate({ clientId: client.id, name, hourlyRate });
             }}
           >
             <input
@@ -49,11 +62,24 @@ export function ClientSection({
               maxLength={120}
               onChange={(event) => setName(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === "Escape") setRenaming(false);
+                if (event.key === "Escape") setEditing(false);
               }}
               aria-label="Client name"
-              className={cn(inputClasses, "h-8")}
+              className={cn(inputClasses, "h-8 min-w-40 flex-1")}
             />
+            <input
+              value={rate}
+              inputMode="decimal"
+              placeholder="No price"
+              onChange={(event) => setRate(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setEditing(false);
+              }}
+              aria-label="Hourly rate in euros"
+              title="Hourly rate in euros"
+              className={cn(inputClasses, "h-8 w-28 text-right")}
+            />
+            <span className="text-fg-muted self-center text-sm">€ / h</span>
             <Button size="sm" type="submit" variant="primary">
               Save
             </Button>
@@ -68,14 +94,20 @@ export function ClientSection({
             {client ? client.name : "Internal"}
           </h2>
         )}
-        {client && canEdit && !renaming ? (
+        {client && canEdit && !editing && client.hourlyRate !== null ? (
+          <span className="text-fg-muted font-mono text-sm tabular-nums">
+            {formatEuros(client.hourlyRate)} / h
+          </span>
+        ) : null}
+        {client && canEdit && !editing ? (
           <div className="flex gap-1 opacity-70 group-hover:opacity-100">
             {!client.archived ? (
               <Button
                 size="icon"
                 variant="ghost"
-                aria-label={`Rename ${client.name}`}
-                onClick={() => setRenaming(true)}
+                title="Name and hourly rate"
+                aria-label={`Edit ${client.name}`}
+                onClick={() => setEditing(true)}
               >
                 <Pencil />
               </Button>

@@ -3,6 +3,7 @@ import type { HoursReport } from "~/features/report/server/service";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { decimalHours } from "~/features/clock/duration";
 import { formatRange } from "~/features/clock/zone";
+import { formatEuros } from "~/features/projects/money";
 
 // The standard PDF fonts only know the WinAnsi characters. Others become "?".
 function winAnsi(text: string) {
@@ -66,16 +67,34 @@ function fit(font: PDFFont, value: string, size: number, width: number) {
   return `${out}...`;
 }
 
+type Row = {
+  name: string;
+  ms: number;
+  hourlyRate?: number | null;
+  amount?: number | null;
+};
+
+const money = (cents: number | null | undefined) =>
+  cents === null || cents === undefined ? "" : formatEuros(cents);
+
+// With a total amount, the table gets rate and amount columns on the right.
 function table(
   pen: Pen,
-  heading: [string, string],
-  items: { name: string; ms: number }[],
-  totalMs: number,
+  heading: string,
+  items: Row[],
+  total: { ms: number; amount?: number | null },
 ) {
   const right = A4.width - MARGIN;
+  const priced = total.amount !== null && total.amount !== undefined;
+  const hoursRight = priced ? right - 180 : right;
+  const rateRight = right - 90;
   nextLine(pen, 28);
-  text(pen, heading[0], MARGIN, { bold: true, color: muted, size: 9 });
-  rightText(pen, heading[1], right, { bold: true, size: 9 });
+  text(pen, heading, MARGIN, { bold: true, color: muted, size: 9 });
+  rightText(pen, "Hours", hoursRight, { bold: true, size: 9 });
+  if (priced) {
+    rightText(pen, "Rate", rateRight, { bold: true, size: 9 });
+    rightText(pen, "Amount", right, { bold: true, size: 9 });
+  }
   for (const item of items) {
     nextLine(pen, 20);
     pen.page.drawLine({
@@ -84,8 +103,16 @@ function table(
       thickness: 0.5,
       color: rule,
     });
-    text(pen, fit(pen.regular, item.name, 10, right - MARGIN - 80), MARGIN);
-    rightText(pen, decimalHours(item.ms), right);
+    text(
+      pen,
+      fit(pen.regular, item.name, 10, hoursRight - MARGIN - 80),
+      MARGIN,
+    );
+    rightText(pen, decimalHours(item.ms), hoursRight);
+    if (priced) {
+      rightText(pen, money(item.hourlyRate), rateRight);
+      rightText(pen, money(item.amount), right);
+    }
   }
   nextLine(pen, 22);
   pen.page.drawLine({
@@ -95,7 +122,8 @@ function table(
     color: ink,
   });
   text(pen, "Total", MARGIN, { bold: true });
-  rightText(pen, decimalHours(totalMs), right, { bold: true });
+  rightText(pen, decimalHours(total.ms), hoursRight, { bold: true });
+  if (priced) rightText(pen, money(total.amount), right, { bold: true });
 }
 
 // A one-page summary to attach to an invoice: hours per project, then per person.
@@ -119,10 +147,13 @@ export async function reportPdf(report: HoursReport, workspace: string) {
   });
   nextLine(pen, 18);
   text(pen, formatRange(report.from, report.to), MARGIN, { color: muted });
-  table(pen, ["Project", "Hours"], report.projects, report.totalMs);
+  table(pen, "Project", report.projects, {
+    ms: report.totalMs,
+    amount: report.totalAmount,
+  });
   if (report.people.length > 1) {
     nextLine(pen, 12);
-    table(pen, ["Person", "Hours"], report.people, report.totalMs);
+    table(pen, "Person", report.people, { ms: report.totalMs });
   }
   return doc.save();
 }

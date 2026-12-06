@@ -29,6 +29,7 @@ import {
   displayName,
   workspaceMembers,
 } from "~/features/members/server/members";
+import { MAX_HOURLY_RATE, plainEuros } from "~/features/projects/money";
 import { PROJECT_COLOR_IDS } from "~/features/projects/project-colors";
 import {
   createClient,
@@ -36,6 +37,7 @@ import {
   findClient,
   findProject,
   listCatalog,
+  updateClient,
 } from "~/features/projects/server/service";
 import {
   askQuestion,
@@ -161,6 +163,8 @@ const listProjects = defineTool({
         clients: clients.map((c) => ({
           id: c.id,
           name: c.name,
+          hourlyRateEur:
+            c.hourlyRate === null ? null : plainEuros(c.hourlyRate),
           archived: c.archived,
         })),
         projects: projects.map((p) => ({
@@ -388,11 +392,42 @@ const createProjectTool = defineTool({
   },
 });
 
+const setClientRate = defineTool({
+  name: "set_client_rate",
+  title: "Set a client's hourly rate",
+  description:
+    "Sets the price of one hour for a client, in euros. Exports then show amounts. Leave out hourlyRateEur to remove the price. Owners and admins only.",
+  write: true,
+  input: z.object({
+    client: z.string().trim().min(1).max(120),
+    hourlyRateEur: z
+      .number()
+      .min(0)
+      .max(MAX_HOURLY_RATE / 100)
+      .optional(),
+  }),
+  async run(ctx, input) {
+    const found = await findClient(ctx.db, ctx.actor, input.client);
+    if (!found) return fail(`No client "${input.client}".`);
+    const hourlyRate =
+      input.hourlyRateEur === undefined
+        ? null
+        : Math.round(input.hourlyRateEur * 100);
+    await updateClient(ctx.db, ctx.actor, found.id, { hourlyRate });
+    return {
+      text:
+        hourlyRate === null
+          ? `${found.name} has no hourly rate now.`
+          : `${found.name}: ${plainEuros(hourlyRate)} EUR per hour.`,
+    };
+  },
+});
+
 const reportTool = defineTool({
   name: "hours_report",
   title: "Hours for an invoice",
   description:
-    'Totals the hours of a client in a period, per project and per person. client: a name or id, "all" or "none" (projects without a client). Owners and admins only.',
+    'Totals the hours of a client in a period, per project and per person, with amounts in euros for clients that have an hourly rate. client: a name or id, "all" or "none" (projects without a client). Owners and admins only.',
   write: false,
   input: z.object({
     client: z.string().min(1),
@@ -417,17 +452,22 @@ const reportTool = defineTool({
       to: input.to,
     });
     return {
-      text: `${report.client.name}: ${decimalHours(report.totalMs)} h from ${input.from} to ${input.to}. PDF: ${ctx.baseUrl}/api/export?${query}&format=pdf (needs a signed-in browser). Page: ${ctx.baseUrl}/export?${query}`,
+      text: `${report.client.name}: ${decimalHours(report.totalMs)} h${report.totalAmount === null ? "" : `, ${plainEuros(report.totalAmount)} EUR`} from ${input.from} to ${input.to}. PDF: ${ctx.baseUrl}/api/export?${query}&format=pdf (needs a signed-in browser). Page: ${ctx.baseUrl}/export?${query}`,
       data: {
         projects: report.projects.map((p) => ({
           name: p.name,
           hours: decimalHours(p.ms),
+          hourlyRateEur:
+            p.hourlyRate === null ? null : plainEuros(p.hourlyRate),
+          amountEur: p.amount === null ? null : plainEuros(p.amount),
         })),
         people: report.people.map((p) => ({
           name: p.name,
           hours: decimalHours(p.ms),
         })),
         total: decimalHours(report.totalMs),
+        totalAmountEur:
+          report.totalAmount === null ? null : plainEuros(report.totalAmount),
         runningTimers: report.running,
         locked: report.locked,
       },
@@ -607,6 +647,7 @@ export const tools: McpTool[] = [
   deleteEntryTool,
   listProjects,
   createProjectTool,
+  setClientRate,
   reportTool,
   findProblemsTool,
   lockPeriod,
