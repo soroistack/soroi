@@ -16,12 +16,14 @@ import {
   signKeyBundle,
   toB64url,
 } from "@soroi/secrets-crypto";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { endGrants } from "~/features/access/server/end-grants";
+import { sealFields } from "~/features/secrets/server/sealing";
+import { createProjectKey } from "~/features/vault/server/project-key";
 import { db, pool } from "~/platform/db";
 import { appRouter } from "~/platform/root-router";
-import { projectAccess } from "~/platform/schema";
+import { project, projectAccess, secret } from "~/platform/schema";
 import { createTRPCContext } from "~/platform/trpc";
 
 const signedIn = vi.hoisted(() => ({
@@ -303,4 +305,100 @@ test("each person has one personal vault, outside any workspace", async () => {
       ?.kind,
   ).toBe("personal");
   await db.execute(sql`delete from secrets.project where id = ${id}`);
+});
+
+test("a server-sealed project moves to end-to-end and the server forgets its copy", async () => {
+  const projectId = randomUUID();
+  const secretId = randomUUID();
+  const { wrapped } = createProjectKey(projectId);
+  await db.insert(project).values({
+    id: projectId,
+    workspaceId: signedIn.workspaceId,
+    name: "Legacy shop",
+    wrappedKey: wrapped,
+    createdBy: ann,
+  });
+  await db
+    .insert(projectAccess)
+    .values({ projectId, userId: ann, canEdit: true, grantedBy: ann });
+  await db.insert(secret).values({
+    id: secretId,
+    projectId,
+    kind: "api_key",
+    name: "Mailgun",
+    sealed: sealFields({ id: projectId, wrappedKey: wrapped }, secretId, {
+      value: "key-123",
+      notes: "prod",
+    }),
+    createdBy: ann,
+    updatedBy: ann,
+  });
+
+  const source = await as(ann).e2e.vaults.migrationSource({
+    vaultId: projectId,
+  });
+  expect(source).toEqual([
+    expect.objectContaining({
+      id: secretId,
+      fields: { value: "key-123", notes: "prod" },
+    }),
+  ]);
+
+  const vaultKey = newKey();
+  const inbox = newKeypair();
+  const data: ItemData = {
+    kind: "api_key",
+    name: "Mailgun",
+    urls: [],
+    username: "",
+    fields: [{ id: "key", label: "Key", type: "secret", value: "key-123" }],
+    notes: "prod",
+    tags: [],
+  };
+  const move = (items: { id: string; blob: string }[]) =>
+    as(ann).e2e.vaults.migrate({
+      vaultId: projectId,
+      inboxPublic: toB64url(inbox.publicKey),
+      inboxPrivate: sealInboxPrivate(vaultKey, projectId, 1, inbox.privateKey),
+      grants: [
+        {
+          userId: ann,
+          sealed: sealVaultKeyFor(keys[ann]!.encPublic, projectId, 1, vaultKey),
+        },
+      ],
+      items,
+    });
+  await expect(move([])).rejects.toThrow("changed during the move");
+  await move([
+    {
+      id: secretId,
+      blob: sealItem(
+        vaultKey,
+        { vaultId: projectId, itemId: secretId, version: 1 },
+        data,
+      ),
+    },
+  ]);
+
+  const [moved] = await db
+    .select()
+    .from(project)
+    .where(eq(project.id, projectId));
+  expect(moved).toMatchObject({ keyVersion: 1, wrappedKey: null });
+  expect(
+    await db.select().from(secret).where(eq(secret.projectId, projectId)),
+  ).toHaveLength(0);
+  const vault = (await as(ann).e2e.sync.pull({})).vaults.find(
+    (row) => row.id === projectId,
+  )!;
+  expect(
+    openItem(
+      { vaultKey, inbox: () => inbox },
+      { vaultId: projectId, itemId: secretId, version: 1 },
+      vault.items[0]!.blob,
+    ),
+  ).toEqual(data);
+  await expect(
+    as(ann).e2e.vaults.migrationSource({ vaultId: projectId }),
+  ).rejects.toThrow("already end-to-end");
 });

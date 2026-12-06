@@ -55,6 +55,10 @@ export function describeActivity(entry: Entry) {
       return `created the vault ${project}`;
     case "vault.rotate":
       return `made a new key for ${project}`;
+    case "vault.migrate_start":
+      return `opened the secrets of ${project} to move them to end-to-end encryption`;
+    case "vault.migrate":
+      return `moved ${project} to end-to-end encryption`;
     case "vault.key_grant":
       return `gave ${subject} the key of ${project}`;
     case "item.create":

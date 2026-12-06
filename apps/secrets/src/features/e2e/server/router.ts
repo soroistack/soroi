@@ -3,6 +3,10 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { logActivity } from "~/features/activity/server/log";
 import { b64, sealedBox, symBox } from "~/features/e2e/e2e-input";
+import {
+  completeMigration,
+  migrationSource,
+} from "~/features/e2e/server/migrate";
 import { pullVaults } from "~/features/e2e/server/pull";
 import { pushItems } from "~/features/e2e/server/push";
 import {
@@ -261,6 +265,42 @@ export const e2eRouter = createTRPCRouter({
           }
         });
         return { id: input.id };
+      }),
+
+    // Moving a server-sealed project: first the values once, then the sealed items back.
+    migrationSource: e2eProcedure
+      .input(z.object({ vaultId: z.uuid() }))
+      .mutation(async ({ ctx, input }) => {
+        const access = await editableVault(ctx, input.vaultId);
+        return migrationSource(ctx.db, {
+          vault: access.project,
+          actorId: ctx.user.id,
+          ip: ctx.ip,
+        });
+      }),
+
+    migrate: e2eProcedure
+      .input(
+        z.object({
+          vaultId: z.uuid(),
+          inboxPublic: b64,
+          inboxPrivate: symBox,
+          grants: z.array(keyGrant).min(1).max(500),
+          items: z.array(z.object({ id: z.uuid(), blob: symBox })).max(20_000),
+        }),
+      )
+      .mutation(async ({ ctx, input }) => {
+        const access = await editableVault(ctx, input.vaultId);
+        await completeMigration(ctx.db, {
+          vault: access.project,
+          actorId: ctx.user.id,
+          ip: ctx.ip,
+          inboxPublic: input.inboxPublic,
+          inboxPrivate: input.inboxPrivate,
+          grants: input.grants,
+          items: input.items,
+        });
+        return { keyVersion: 1 };
       }),
 
     // A member who holds the key seals it for members who have access but no key yet.
