@@ -12,6 +12,7 @@ import {
   sealKeyset,
   sealOldVaultKey,
   sealRecoveryKeyset,
+  sealTo,
   sealVaultKeyFor,
   signKeyBundle,
   toB64url,
@@ -30,11 +31,21 @@ import { createTRPCContext } from "~/platform/trpc";
 const signedIn = vi.hoisted(() => ({
   user: null as null | { id: string },
   workspaceId: "",
+  // The public id of the API token, when a device calls. Null for a browser session.
+  tokenId: null as null | string,
 }));
 
 vi.mock("~/platform/auth", () => ({
   auth: {
     user: async () => signedIn.user,
+    session: async () =>
+      signedIn.user && {
+        user: signedIn.user,
+        session: signedIn.tokenId
+          ? { id: signedIn.tokenId, method: "token" }
+          : { id: "browser", method: "cookie" },
+      },
+    tokens: { revoke: vi.fn(async () => ({ ok: true })) },
     workspaces: {
       current: async () => ({
         workspace: { id: signedIn.workspaceId, name: "E2E test" },
@@ -48,8 +59,9 @@ const ann = randomUUID();
 const ben = randomUUID();
 const keys = { [ann]: newAccountKeys(), [ben]: newAccountKeys() };
 
-function as(userId: string) {
+function as(userId: string, tokenId: string | null = null) {
   signedIn.user = { id: userId };
+  signedIn.tokenId = tokenId;
   return appRouter.createCaller(createTRPCContext({ headers: new Headers() }));
 }
 
@@ -88,6 +100,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await db.execute(sql`delete from secrets.device where user_id in (${ann}, ${ben})`);
   await db.execute(
     sql`delete from auth.workspaces where name = 'E2E router test'`,
   );
@@ -419,4 +432,58 @@ test("a server-sealed project moves to end-to-end and the server forgets its cop
   await expect(
     as(ann).e2e.vaults.migrationSource({ vaultId: projectId }),
   ).rejects.toThrow("already end-to-end");
+});
+
+test("a new device gets the secret key from a trusted one, and a removed device is locked out", async () => {
+  const phone = "phone-0001";
+  const desktop = "desktop-0001";
+  const pairKey = newKeypair();
+  await as(ann, "aaaaaaaaaaaaaaaa").e2e.devices.register({
+    deviceId: phone,
+    name: "Ann's phone",
+    platform: "ios",
+    devicePublic: toB64url(newKeypair().publicKey),
+  });
+  await as(ann, "bbbbbbbbbbbbbbbb").e2e.devices.register({
+    deviceId: desktop,
+    name: "Ann's laptop",
+    platform: "linux",
+    devicePublic: toB64url(pairKey.publicKey),
+  });
+  const { devices } = await as(ann, "bbbbbbbbbbbbbbbb").e2e.devices.list();
+  expect(devices.map((row) => [row.name, row.current])).toEqual(
+    expect.arrayContaining([
+      ["Ann's phone", false],
+      ["Ann's laptop", true],
+    ]),
+  );
+
+  // Ben cannot drop a box on Ann's device.
+  const box = sealTo(pairKey.publicKey, "{}", "pair:" + desktop);
+  await expect(
+    as(ben).e2e.devices.pair({ deviceId: desktop, box }),
+  ).rejects.toThrow();
+
+  await as(ann, "aaaaaaaaaaaaaaaa").e2e.devices.pair({ deviceId: desktop, box });
+  expect(
+    await as(ann, "bbbbbbbbbbbbbbbb").e2e.devices.pairResult({
+      deviceId: desktop,
+    }),
+  ).toEqual({ box });
+  expect(
+    await as(ann, "bbbbbbbbbbbbbbbb").e2e.devices.pairResult({
+      deviceId: desktop,
+    }),
+  ).toBeNull();
+
+  // The phone removes the laptop. The laptop's token stops working for vault calls.
+  await as(ann, "aaaaaaaaaaaaaaaa").e2e.devices.revoke({ deviceId: desktop });
+  await expect(
+    as(ann, "bbbbbbbbbbbbbbbb").e2e.sync.pull({}),
+  ).rejects.toThrow("This device was removed");
+  expect(
+    (await as(ann, "aaaaaaaaaaaaaaaa").e2e.devices.list()).devices.map(
+      (row) => row.name,
+    ),
+  ).toEqual(["Ann's phone"]);
 });
