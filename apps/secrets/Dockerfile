@@ -15,9 +15,11 @@ COPY packages/suite packages/suite
 COPY apps/errors/sdk/js/src apps/errors/sdk/js/src
 COPY packages/ui packages/ui
 COPY packages/mcp packages/mcp
+COPY packages/secrets-crypto packages/secrets-crypto
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
 RUN cd packages/ui && pnpm install --frozen-lockfile
+RUN cd packages/secrets-crypto && pnpm install --frozen-lockfile --prod
 WORKDIR /repo/apps/secrets
 COPY apps/secrets/package.json apps/secrets/pnpm-lock.yaml apps/secrets/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile

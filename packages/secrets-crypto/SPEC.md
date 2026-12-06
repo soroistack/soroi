@@ -187,15 +187,24 @@ Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson b
 | `e2e.account.create` | the same fields | `{ ok }`. Fails if one exists. |
 | `e2e.account.updateKeyset` | `{ keyset, recoveryKeyset? }` | `{ ok }` |
 | `e2e.people.keys` | `{ userIds }` | `[{ userId, encPublic, sigPublic, keyBundleSig }]` |
-| `e2e.sync.pull` | `{ cursor? }` | `{ cursor, vaults, grants, items, deletedItemIds }`. Only changes after `cursor`. |
-| `e2e.sync.push` | `{ items: [{ id, vaultId, baseVersion, keyVersion, blob, valueChanged, deleted? }] }` | `{ accepted: [id], conflicts: [id] }` |
-| `e2e.vaults.create` | `{ id, kind, name blob, keyVersion: 1, grants, inboxPublic, inboxPrivate }` | `{ ok }` |
-| `e2e.vaults.rotate` | `{ vaultId, keyVersion, grants, inboxPublic, inboxPrivate, history, items }` | `{ ok }` |
-| `e2e.items.history` | `{ itemId }` | `[{ version, keyVersion, blob, updatedAt, updatedBy, source }]` |
+| `e2e.sync.pull` | `{ cursors?: { [vaultId]: seq } }` | `{ vaults: [{ id, kind, name, canEdit, keyVersion, rotateDue, keys: [{ keyVersion, inboxPublic, inboxPrivate, previousKey, myGrant }], pendingMembers: [{ userId, encPublic, sigPublic, keyBundleSig }], items: [{ id, version, keyVersion, blob, source, createdBy, createdAt, updatedBy, updatedAt, deletedAt, valueChangedAt }], cursor }] }` |
+| `e2e.sync.push` | `{ items: [{ id, vaultId, baseVersion, keyVersion, blob, valueChanged, deleted }] }` | `{ results: [{ id, status: "accepted", version } \| { id, status: "conflict" \| "rejected", reason }] }` |
+| `e2e.vaults.create` | `{ id, kind, name, inboxPublic, inboxPrivate, myGrant }` | `{ id }` |
+| `e2e.vaults.grantKeys` | `{ vaultId, keyVersion, grants: [{ userId, sealed }] }` | `{ granted }` |
+| `e2e.vaults.rotate` | `{ vaultId, keyVersion, inboxPublic, inboxPrivate, previousKey, grants, items: [{ id, baseVersion, blob }] }` | `{ keyVersion }` |
+| `e2e.items.history` | `{ itemId }` | `[{ version, keyVersion, blob, source, deleted, valueChanged, updatedAt, updatedBy }]` |
 | `e2e.devices.*` | see Devices | |
 | `e2e.relay.*` | see MCP | |
 
-The vault name is a box too: `sealSym(vaultKey, name, "vault-name:<vaultId>")`.
+Sync rules:
+
+- A vault missing from `cursors` comes with all its items. Store each vault's `cursor` and send it back.
+- `keyVersion: null` means a project still sealed by the server (see Migration). It has no items here.
+- A vault that disappears from the pull lost your access: drop its local copy. Drop trash items 30 days after `deletedAt`.
+- `pendingMembers` lists people with access and keys of their own who have no copy of the current vault key. A client that holds the key seals it for them with `grantKeys`.
+- `rotateDue: true`: push is rejected until a member with edit rights calls `rotate`. `rotate` must re-seal every item of the vault, trash included, on top of its current version.
+
+Team vault names are plain text: admins manage access to vaults they cannot open, so they need the names. Personal vaults are always called "Personal". Item names stay inside the item box.
 
 ## Devices
 

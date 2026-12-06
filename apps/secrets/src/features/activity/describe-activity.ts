@@ -51,5 +51,19 @@ export function describeActivity(entry: Entry) {
       return `opened the share link for ${label}`;
     case "share.delete":
       return `ended the share link for ${label}`;
+    case "vault.create":
+      return `created the vault ${project}`;
+    case "vault.rotate":
+      return `made a new key for ${project}`;
+    case "vault.key_grant":
+      return `gave ${subject} the key of ${project}`;
+    case "item.create":
+      return `added an item to ${project}`;
+    case "item.update":
+      return `changed an item in ${project}`;
+    case "item.delete":
+      return `moved an item in ${project} to the trash`;
+    case "item.restore":
+      return `restored an item in ${project}`;
   }
 }

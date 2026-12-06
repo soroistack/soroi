@@ -34,6 +34,14 @@ export const activity = secretsSchema.table(
         "share.create",
         "share.open",
         "share.delete",
+        // End-to-end vaults. The server sees only that an item changed, never its content.
+        "vault.create",
+        "vault.rotate",
+        "vault.key_grant",
+        "item.create",
+        "item.update",
+        "item.delete",
+        "item.restore",
       ],
     }).notNull(),
     // Names at the time of the event, for rows whose project or secret is gone.

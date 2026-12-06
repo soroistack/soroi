@@ -1,7 +1,7 @@
 import { open, seal } from "~/features/vault/server/crypto";
 import { projectKey } from "~/features/vault/server/project-key";
 
-type ProjectKeyRow = { id: string; wrappedKey: string };
+type ProjectKeyRow = { id: string; wrappedKey: string | null };
 
 export function sealFields(
   project: ProjectKeyRow,
