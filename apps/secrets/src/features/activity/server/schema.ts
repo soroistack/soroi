@@ -38,6 +38,9 @@ export const activity = secretsSchema.table(
         "vault.create",
         "vault.rotate",
         "vault.key_grant",
+        // A server-sealed project moved to end-to-end. Its values left the server once, to the mover.
+        "vault.migrate_start",
+        "vault.migrate",
         "item.create",
         "item.update",
         "item.delete",
