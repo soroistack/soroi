@@ -2,41 +2,38 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
 import { appLogos } from "@soroi/suite";
-import { Button, TextField } from "@soroi/ui";
+import { Button } from "@soroi/ui";
 import { getRouteApi } from "@tanstack/react-router";
 import { connectDesktop } from "~/features/desktop/functions";
+import { accountUrl } from "~/platform/account-links";
 
 const route = getRouteApi("/desktop");
 
-type Step = "ask" | "password" | "busy" | "done";
+type Step = "ask" | "busy" | "done";
 
 export function DesktopConnectPage() {
   const { port, state } = route.useSearch();
   const { session } = route.useRouteContext();
   const [step, setStep] = useState<Step>("ask");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   async function connect(event: FormEvent) {
     event.preventDefault();
-    const asked = step === "password";
     setStep("busy");
     setError(null);
-    const result = await connectDesktop({
-      data: { password: asked ? password : undefined },
-    });
+    const result = await connectDesktop();
     if (!result.ok) {
+      // Only Account may check a password. It sends the person back here to press Connect again.
       if (result.error === "reauth_required") {
-        setStep("password");
-        if (asked) setError(messages.en.reauth_required);
+        window.location.assign(
+          accountUrl(
+            `/reauth?next=${encodeURIComponent(window.location.href)}`,
+          ),
+        );
         return;
       }
-      setError(
-        result.error === "invalid_credentials"
-          ? "Wrong password."
-          : messages.en[result.error],
-      );
-      setStep(asked ? "password" : "ask");
+      setError(messages.en[result.error]);
+      setStep("ask");
       return;
     }
     setStep("done");
@@ -79,16 +76,6 @@ export function DesktopConnectPage() {
         <form onSubmit={connect} className="flex flex-col gap-4">
           <input type="hidden" name="port" value={port} />
           <input type="hidden" name="state" value={state} />
-          {step === "password" || (step === "busy" && password) ? (
-            <TextField
-              label="Your password"
-              type="password"
-              autoComplete="current-password"
-              autoFocus
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          ) : null}
           {error ? <p className="text-danger text-sm">{error}</p> : null}
           <Button type="submit" disabled={step === "busy"}>
             {step === "busy" ? "Connecting…" : "Connect"}
