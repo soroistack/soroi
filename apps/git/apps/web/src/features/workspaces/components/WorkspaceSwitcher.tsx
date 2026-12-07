@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useActivateWorkspace } from "~/features/workspaces/use-activate-workspace";
 import { useCurrentWorkspace } from "~/features/workspaces/use-current-workspace";
 import { useWorkspaces } from "~/features/workspaces/use-workspaces";
 import { workspaceLabel } from "~/features/workspaces/workspaces";
@@ -14,6 +15,7 @@ export function WorkspaceSwitcher() {
   const ref = useRef<HTMLDivElement>(null);
   const workspaces = useWorkspaces();
   const slug = useCurrentWorkspace();
+  const activate = useActivateWorkspace();
   const current = workspaces.find((w) => w.slug === slug);
   const label = current ? workspaceLabel(current) : slug;
 
@@ -69,7 +71,10 @@ export function WorkspaceSwitcher() {
               key={w.slug}
               href={`/${w.slug}`}
               className={item}
-              onClick={close}
+              onClick={() => {
+                activate(w);
+                close();
+              }}
             >
               <Avatar name={w.slug} size="sm" />
               <span className="min-w-0 flex-1">

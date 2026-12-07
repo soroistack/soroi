@@ -37,6 +37,7 @@ export const Route = createRootRouteWithContext<{
   trpc: TRPCOptionsProxy<AppRouter>;
   viewer: Viewer | null;
   workspaces: Workspace[];
+  activeWorkspace: string | null;
   instanceName: string;
   baseUrl: string;
   suite: SuiteLinks | null;
