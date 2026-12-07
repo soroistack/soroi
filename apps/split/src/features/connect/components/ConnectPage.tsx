@@ -3,10 +3,11 @@ import type { Device } from "~/features/connect/functions";
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
 import { appLogos } from "@soroi/suite";
-import { Button, TextField } from "@soroi/ui";
+import { Button } from "@soroi/ui";
 import { connectApp } from "~/features/connect/functions";
+import { accountUrl } from "~/platform/account-links";
 
-type Step = "ask" | "password" | "busy" | "done";
+type Step = "ask" | "busy" | "done";
 
 const COPY: Record<Device, { title: string; where: string }> = {
   phone: { title: "Connect the phone app", where: "on your phone" },
@@ -32,30 +33,33 @@ export function ConnectPage({
   search: Record<string, string | number>;
 }) {
   const [step, setStep] = useState<Step>("ask");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const copy = COPY[device];
 
   async function connect(event: FormEvent) {
     event.preventDefault();
-    const asked = step === "password";
     setStep("busy");
     setError(null);
-    const result = await connectApp({
-      data: { device, challenge, password: asked ? password : undefined },
-    });
+    const result = await connectApp({ data: { device, challenge } }).catch(
+      () => null,
+    );
+    if (!result) {
+      setError("Could not connect. Try again.");
+      setStep("ask");
+      return;
+    }
     if (!result.ok) {
+      // Only Account may check a password. It sends the person back here to press Connect again.
       if (result.error === "reauth_required") {
-        setStep("password");
-        if (asked) setError(messages.en.reauth_required);
+        window.location.assign(
+          accountUrl(
+            `/reauth?next=${encodeURIComponent(window.location.href)}`,
+          ),
+        );
         return;
       }
-      setError(
-        result.error === "invalid_credentials"
-          ? "Wrong password."
-          : messages.en[result.error],
-      );
-      setStep(asked ? "password" : "ask");
+      setError(messages.en[result.error]);
+      setStep("ask");
       return;
     }
     setStep("done");
@@ -96,16 +100,6 @@ export function ConnectPage({
           {Object.entries(search).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
-          {step === "password" || (step === "busy" && password) ? (
-            <TextField
-              label="Your password"
-              type="password"
-              autoComplete="current-password"
-              autoFocus
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          ) : null}
           {error ? <p className="text-danger text-sm">{error}</p> : null}
           <Button type="submit" disabled={step === "busy"}>
             {step === "busy" ? "Connecting…" : "Connect"}

@@ -11,11 +11,10 @@ const TOKEN_NAMES: Record<Device, string> = {
 };
 
 // Makes an API token for the phone or desktop app and keeps it for one PKCE exchange.
-// Needs a sign-in in the last 15 minutes, or the password. Else it returns reauth_required.
+// Needs a sign-in in the last 15 minutes. Else it returns reauth_required, and the page sends
+// the person to Account's /reauth.
 export const connectApp = createServerFn({ method: "POST" })
-  .validator(
-    (data: { device: Device; challenge: string; password?: string }) => data,
-  )
+  .validator((data: { device: Device; challenge: string }) => data)
   .handler(async ({ data }) => {
     if (!isChallenge(data.challenge) || !(data.device in TOKEN_NAMES)) {
       return { ok: false as const, error: "forbidden" as const };
@@ -30,7 +29,6 @@ export const connectApp = createServerFn({ method: "POST" })
       workspaceId: current.workspace.id,
       scopes: ["split"],
       expiresInDays: 365,
-      password: data.password,
     });
     if (!result.ok) return result;
     const code = putGrant(
