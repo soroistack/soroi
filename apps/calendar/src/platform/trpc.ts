@@ -41,20 +41,8 @@ export const userProcedure = publicProcedure.use(async ({ next }) => {
   return next({ ctx: { user } });
 });
 
-// Calendars belong to a person in a workspace. The service checks each calendar's access.
-export const memberProcedure = userProcedure.use(async ({ ctx, next }) => {
-  const current = await auth.workspaces.current();
-  if (!current) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Pick a workspace first.",
-    });
-  }
-  return next({
-    ctx: {
-      workspace: current.workspace,
-      role: current.role,
-      actor: { userId: ctx.user.id, workspaceId: current.workspace.id },
-    },
-  });
-});
+// Calendars belong to a person, not to a workspace, so no workspace is needed. The service checks
+// each calendar's access.
+export const personProcedure = userProcedure.use(({ ctx, next }) =>
+  next({ ctx: { actor: { userId: ctx.user.id } } }),
+);

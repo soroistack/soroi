@@ -17,13 +17,18 @@ type Row = {
 // Postgres codes for a missing table or column: Notes is not migrated yet in this database.
 const NOT_READY = new Set(["42P01", "42703", "3F000"]);
 
+// The workspaces of the person, as SQL. Notes pages belong to a workspace, and every member sees them.
+const memberOf = (userId: string) =>
+  sql`(select workspace_id from auth.members where user_id = ${userId})`;
+
 /**
- * The dated pages of Soroi Notes that touch [start, end). Notes owns the table. Calendar reads it and
- * changes only the plan, with the grants that Notes' release gives. Every member sees and edits every page.
+ * The dated pages of Soroi Notes that touch [start, end), from every workspace of the person. Notes owns
+ * the table. Calendar reads it and changes only the plan, with the grants that Notes' release gives.
+ * Every member sees and edits every page.
  */
 export async function notesTasks(
   db: DbOrTx,
-  workspaceId: string,
+  userId: string,
   start: DayKey,
   end: DayKey,
 ): Promise<NotesTask[]> {
@@ -31,7 +36,7 @@ export async function notesTasks(
     const result = await db.execute<Row>(sql`
       select id, title, plan->'when' as "when", (plan->>'done')::boolean as done
       from notes.page
-      where workspace_id = ${workspaceId}
+      where workspace_id in ${memberOf(userId)}
         and plan->'when'->>'date' < ${end}
         and coalesce(plan->'when'->>'endDate', plan->'when'->>'date') >= ${start}
       order by plan->'when'->>'date', plan->'when'->>'time' nulls first, title`);
@@ -72,7 +77,7 @@ export async function setNotesPlan(
   try {
     const result = await db.execute<{ plan: NotesPlan | null }>(sql`
       select plan from notes.page
-      where id = ${pageId} and workspace_id = ${actor.workspaceId}`);
+      where id = ${pageId} and workspace_id in ${memberOf(actor.userId)}`);
     const current = result.rows[0];
     if (!current) {
       throw new TRPCError({ code: "NOT_FOUND", message: "Page not found." });
@@ -87,7 +92,7 @@ export async function setNotesPlan(
       set plan = ${plan ? JSON.stringify(plan) : null}::jsonb,
         updated_at = now(),
         updated_by = ${actor.userId}
-      where id = ${pageId} and workspace_id = ${actor.workspaceId}`);
+      where id = ${pageId} and workspace_id in ${memberOf(actor.userId)}`);
     return { plan };
   } catch (error) {
     if ((error as { code?: string }).code === "42501") {

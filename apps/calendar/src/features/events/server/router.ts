@@ -10,7 +10,7 @@ import {
   updateEvent,
 } from "~/features/events/server/service";
 import { isDayKey, isValidTimeZone } from "~/features/views/days";
-import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+import { createTRPCRouter, personProcedure } from "~/platform/trpc";
 
 const dayKey = z.string().refine(isDayKey, "Not a date.");
 
@@ -30,7 +30,7 @@ const fields = z.object({
 });
 
 export const eventsRouter = createTRPCRouter({
-  agenda: memberProcedure
+  agenda: personProcedure
     .input(
       z.object({
         start: dayKey,
@@ -40,7 +40,7 @@ export const eventsRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => agenda(ctx.db, ctx.actor, input)),
 
-  series: memberProcedure
+  series: personProcedure
     .input(
       z.object({
         timeZone: z.string().refine(isValidTimeZone, "Unknown time zone."),
@@ -48,21 +48,21 @@ export const eventsRouter = createTRPCRouter({
     )
     .query(({ ctx, input }) => listSeries(ctx.db, ctx.actor, input.timeZone)),
 
-  all: memberProcedure
+  all: personProcedure
     .input(z.object({ since: z.date() }))
     .query(({ ctx, input }) => listEvents(ctx.db, ctx.actor, input.since)),
 
-  create: memberProcedure
+  create: personProcedure
     .input(fields)
     .mutation(({ ctx, input }) => createEvent(ctx.db, ctx.actor, input)),
 
-  update: memberProcedure
+  update: personProcedure
     .input(fields.extend({ eventId: z.uuid() }))
     .mutation(({ ctx, input: { eventId, ...changes } }) =>
       updateEvent(ctx.db, ctx.actor, eventId, changes),
     ),
 
-  remove: memberProcedure
+  remove: personProcedure
     .input(z.object({ eventId: z.uuid() }))
     .mutation(({ ctx, input }) =>
       deleteEvent(ctx.db, ctx.actor, input.eventId),

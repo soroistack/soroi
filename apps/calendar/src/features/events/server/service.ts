@@ -238,7 +238,7 @@ export async function agenda(
   // Like inactive calendars, hidden holidays still come along, so the toggle needs no new request.
   const [occurrences, tasks, holidays] = await Promise.all([
     listOccurrences(db, actor, range),
-    notesTasks(db, actor.workspaceId, range.start, range.end),
+    notesTasks(db, actor.userId, range.start, range.end),
     settings.holidayCountry
       ? holidaysBetween(db, settings.holidayCountry, range.start, range.end)
       : [],

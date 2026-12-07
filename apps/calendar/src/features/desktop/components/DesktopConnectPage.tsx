@@ -65,10 +65,9 @@ export function DesktopConnectPage() {
           </p>
         ) : (
           <p className="text-fg-muted">
-            The Calendar app on this computer gets access to your calendars in{" "}
-            <strong className="text-fg">{session.workspace!.name}</strong> as{" "}
-            {session.user.email}. Connect only if you just started sign-in in
-            the app.
+            The Calendar app on this computer gets access to your calendars as{" "}
+            <strong className="text-fg">{session.user.email}</strong>. Connect
+            only if you just started sign-in in the app.
           </p>
         )}
       </div>

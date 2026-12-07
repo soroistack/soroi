@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { setNotesPlan } from "~/features/tasks/server/notes-tasks";
 import { isDayKey } from "~/features/views/days";
-import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+import { createTRPCRouter, personProcedure } from "~/platform/trpc";
 
 const dayKey = z.string().refine(isDayKey, "Use a date like 2026-12-04.");
 const clock = z
@@ -9,7 +9,7 @@ const clock = z
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 09:30.");
 
 export const tasksRouter = createTRPCRouter({
-  setPlan: memberProcedure
+  setPlan: personProcedure
     .input(
       z.object({
         pageId: z.uuid(),

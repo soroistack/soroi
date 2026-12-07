@@ -9,6 +9,7 @@ import {
   requireCalendar,
   setListed,
   setShare,
+  setNotesActive,
   updateCalendar,
   visibleCalendars,
 } from "~/features/calendars/server/service";
@@ -25,10 +26,14 @@ import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const workspaceId = randomUUID();
+const secondWorkspace = randomUUID();
 const otherWorkspace = randomUUID();
-const owner = { userId: randomUUID(), workspaceId };
-const friend = { userId: randomUUID(), workspaceId };
-const stranger = { userId: randomUUID(), workspaceId };
+const owner = { userId: randomUUID() };
+const friend = { userId: randomUUID() };
+const stranger = { userId: randomUUID() };
+// Shares no workspace with the owner.
+const outsider = { userId: randomUUID() };
+const people = [owner, friend, stranger, outsider];
 const week = {
   start: "2026-11-30",
   end: "2026-12-07",
@@ -37,20 +42,24 @@ const week = {
 
 beforeAll(async () => {
   await db.execute(
-    sql`insert into auth.workspaces (id, name) values (${workspaceId}, 'Test'), (${otherWorkspace}, 'Other')`,
+    sql`insert into auth.workspaces (id, name) values (${workspaceId}, 'Test'), (${secondWorkspace}, 'Second'), (${otherWorkspace}, 'Other')`,
   );
-  for (const [actor, name] of [
-    [owner, "Owner"],
-    [friend, "Friend"],
-    [stranger, "Stranger"],
+  for (const [actor, name, workspace] of [
+    [owner, "Owner", workspaceId],
+    [friend, "Friend", workspaceId],
+    [stranger, "Stranger", workspaceId],
+    [outsider, "Outsider", otherWorkspace],
   ] as const) {
     await db.execute(
       sql`insert into auth.users (id, email, name) values (${actor.userId}, ${`${name.toLowerCase()}-${actor.userId}@soroi.test`}, ${name})`,
     );
     await db.execute(
-      sql`insert into auth.members (workspace_id, user_id, role) values (${workspaceId}, ${actor.userId}, 'member')`,
+      sql`insert into auth.members (workspace_id, user_id, role) values (${workspace}, ${actor.userId}, 'member')`,
     );
   }
+  await db.execute(
+    sql`insert into auth.members (workspace_id, user_id, role) values (${secondWorkspace}, ${owner.userId}, 'member')`,
+  );
   // The test database has no Notes app. A copy of its page table is enough for the tasks query.
   await db.execute(sql`create schema if not exists notes`);
   await db.execute(
@@ -62,14 +71,19 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  for (const person of people) {
+    await db.execute(
+      sql`delete from calendar.calendar where owner_id = ${person.userId}`,
+    );
+    await db.execute(
+      sql`delete from calendar.viewer where user_id = ${person.userId}`,
+    );
+  }
   await db.execute(
-    sql`delete from calendar.calendar where workspace_id in (${workspaceId}, ${otherWorkspace})`,
+    sql`delete from notes.page where workspace_id in (${workspaceId}, ${secondWorkspace}, ${otherWorkspace})`,
   );
   await db.execute(
-    sql`delete from notes.page where workspace_id = ${workspaceId}`,
-  );
-  await db.execute(
-    sql`delete from auth.workspaces where id in (${workspaceId}, ${otherWorkspace})`,
+    sql`delete from auth.workspaces where id in (${workspaceId}, ${secondWorkspace}, ${otherWorkspace})`,
   );
   await pool.end();
 });
@@ -89,7 +103,7 @@ describe("calendar access", () => {
     );
   });
 
-  it("lets a person share with one member, and the workspace level adds to it", async () => {
+  it("shares a calendar with one person only, never with the whole workspace", async () => {
     const { id } = await createCalendar(db, owner, {
       name: "Shared",
       color: "sky",
@@ -103,23 +117,39 @@ describe("calendar access", () => {
       "not found",
     );
 
-    await updateCalendar(db, owner, id, { workspaceAccess: "edit" });
+    await setShare(db, owner, id, friend.userId, "edit");
     expect((await requireCalendar(db, friend, id, "edit")).role).toBe("edit");
-    expect((await requireCalendar(db, stranger, id, "view")).role).toBe("edit");
+    // A workspace member without a share still sees nothing.
+    await expect(requireCalendar(db, stranger, id, "view")).rejects.toThrow(
+      "not found",
+    );
     // Only the owner changes the calendar itself.
     await expect(
       updateCalendar(db, friend, id, { name: "Mine now" }),
     ).rejects.toThrow("Only the owner");
   });
 
-  it("refuses shares with people outside the workspace", async () => {
+  it("refuses shares with people who share no workspace with the owner", async () => {
     const { id } = await createCalendar(db, owner, {
       name: "Outside",
       color: "rose",
     });
-    await expect(setShare(db, owner, id, randomUUID(), "view")).rejects.toThrow(
-      "not in this workspace",
+    await expect(
+      setShare(db, owner, id, outsider.userId, "view"),
+    ).rejects.toThrow("one of your workspaces");
+  });
+
+  it("keeps one list of calendars, whatever the workspace", async () => {
+    const list = await listCalendars(db, owner);
+    const own = list.calendars.filter(
+      (row) => row.role === "owner" && !row.feed,
     );
+    // listCalendars made "Personal" once, not once per workspace.
+    expect(own.filter((row) => row.name === "Personal")).toHaveLength(1);
+    // Settings are per person, so they survive a workspace switch.
+    await setNotesActive(db, owner, false);
+    expect((await listCalendars(db, owner)).notesActive).toBe(false);
+    await setNotesActive(db, owner, true);
   });
 });
 
@@ -129,7 +159,7 @@ describe("events", () => {
       name: "Team",
       color: "amber",
     });
-    await updateCalendar(db, owner, id, { workspaceAccess: "view" });
+    await setShare(db, owner, id, friend.userId, "view");
     await createEvent(db, owner, {
       calendarId: id,
       kind: "event",
@@ -209,7 +239,8 @@ function claims(access: "read" | "write", actor = owner) {
   return {
     app: "calendar",
     userId: actor.userId,
-    workspaceId: actor.workspaceId,
+    // Calendar ignores the workspace of the agent's connection.
+    workspaceId: otherWorkspace,
     access,
     connectionId: randomUUID(),
     clientName: "Claude Code",
@@ -386,7 +417,18 @@ describe("Notes tasks", () => {
     expect(cleared!.plan).toBeNull();
   });
 
-  it("does not change pages of another workspace", async () => {
+  it("changes pages in every workspace of the person", async () => {
+    const pageId = randomUUID();
+    await db.execute(
+      sql`insert into notes.page (id, workspace_id, title) values (${pageId}, ${secondWorkspace}, 'Second job')`,
+    );
+    await setNotesPlan(db, owner, pageId, { when: null, done: true });
+    await expect(
+      setNotesPlan(db, friend, pageId, { when: null, done: false }),
+    ).rejects.toThrow("Page not found");
+  });
+
+  it("does not change pages of a workspace the person is not in", async () => {
     const pageId = randomUUID();
     await db.execute(
       sql`insert into notes.page (id, workspace_id, title) values (${pageId}, ${otherWorkspace}, 'Not yours')`,
@@ -424,6 +466,14 @@ describe("MCP", () => {
       sql`insert into notes.page (id, workspace_id, title, plan) values (${randomUUID()}, ${workspaceId}, 'Pack the car',
         ${JSON.stringify({ when: { date: "2026-12-05", time: null, endDate: null, endTime: null, remind: null }, done: false })}::jsonb)`,
     );
+    await db.execute(
+      sql`insert into notes.page (id, workspace_id, title, plan) values (${randomUUID()}, ${secondWorkspace}, 'Pick up the parcel',
+        ${JSON.stringify({ when: { date: "2026-12-05", time: null, endDate: null, endTime: null, remind: null }, done: false })}::jsonb)`,
+    );
+    await db.execute(
+      sql`insert into notes.page (id, workspace_id, title, plan) values (${randomUUID()}, ${otherWorkspace}, 'Not your page',
+        ${JSON.stringify({ when: { date: "2026-12-05", time: null, endDate: null, endTime: null, remind: null }, done: false })}::jsonb)`,
+    );
     const created = await call("create_event", {
       title: "Dinner",
       start: "2026-12-05T18:00:00+02:00",
@@ -437,6 +487,8 @@ describe("MCP", () => {
     });
     expect(listed.text).toContain('"start": "2026-12-05T18:00+02:00"');
     expect(listed.text).toContain("Pack the car");
+    expect(listed.text).toContain("Pick up the parcel");
+    expect(listed.text).not.toContain("Not your page");
   });
 
   it("shares a calendar by e-mail", async () => {

@@ -2,7 +2,8 @@ import { RECENT_MS } from "@soroi/auth";
 import { createServerFn } from "@tanstack/react-start";
 import { auth } from "~/platform/auth";
 
-// Makes an API token for the desktop app, bound to the current workspace.
+// Makes an API token for the desktop app. Tokens need a workspace, but Calendar reads only the
+// person from it, so any workspace of the person works.
 // Needs a sign-in in the last 15 minutes. Else it returns reauth_required, and the page sends
 // the person to Account's /reauth.
 export const connectDesktop = createServerFn({ method: "POST" }).handler(

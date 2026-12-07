@@ -12,7 +12,6 @@ import { ACCESS_LEVELS } from "~/features/calendars/access";
 import {
   createCalendar,
   setShare,
-  updateCalendar,
   visibleCalendars,
 } from "~/features/calendars/server/service";
 import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
@@ -24,7 +23,7 @@ import {
   listOccurrences,
   updateEvent,
 } from "~/features/events/server/service";
-import { workspaceMembers } from "~/features/members/server/members";
+import { peopleKnownTo } from "~/features/members/server/members";
 import { notesTasks } from "~/features/tasks/server/notes-tasks";
 import {
   addDays,
@@ -169,7 +168,7 @@ export const tools: McpTool[] = [
     name: "list_calendars",
     title: "List calendars",
     description:
-      "Lists the calendars the person can see in the workspace: their own and the ones others shared. inList and active say whether the person shows it.",
+      "Lists the calendars the person can see: their own and the ones others shared with them. inList and active say whether the person shows it.",
     write: false,
     input: z.object({}),
     run: async (ctx) => {
@@ -182,7 +181,6 @@ export const tools: McpTool[] = [
           color: row.color,
           owner: row.role === "owner" ? "you" : row.ownerName,
           yourAccess: row.role,
-          workspaceAccess: row.workspaceAccess,
           inList: row.listed,
           active: row.active,
         })),
@@ -218,9 +216,7 @@ export const tools: McpTool[] = [
       };
       const [rows, tasks] = await Promise.all([
         listOccurrences(ctx.db, ctx.actor, range, one ? [one.id] : undefined),
-        one
-          ? []
-          : notesTasks(ctx.db, ctx.actor.workspaceId, range.start, range.end),
+        one ? [] : notesTasks(ctx.db, ctx.actor.userId, range.start, range.end),
       ]);
       return {
         text: `${plural(rows.length, "event")}${tasks.length ? ` ${plural(tasks.length, "Notes page")}` : ""} Open ${dayUrl(ctx, input.from)}`,
@@ -376,7 +372,7 @@ export const tools: McpTool[] = [
     name: "share_calendar",
     title: "Share calendar",
     description:
-      "Sets who sees one of the person's own calendars. with is a member's e-mail, or \"workspace\" for every member. access none removes it.",
+      "Shares one of the person's own calendars with one person. with is the e-mail of someone in one of the person's workspaces. access none stops sharing.",
     write: true,
     input: z.object({
       calendar: calendarRef,
@@ -393,21 +389,13 @@ export const tools: McpTool[] = [
         return fail(
           `You own no calendar "${input.calendar}". Call list_calendars.`,
         );
-      if (input.with.toLowerCase() === "workspace") {
-        await updateCalendar(ctx.db, ctx.actor, found.id, {
-          workspaceAccess: input.access,
-        });
-        return {
-          text: `Every member now has "${input.access}" on ${found.name}.`,
-        };
-      }
-      const members = await workspaceMembers(ctx.db, ctx.actor.workspaceId);
-      const person = members.find(
+      const people = await peopleKnownTo(ctx.db, ctx.actor.userId);
+      const person = people.find(
         (row) => row.email.toLowerCase() === input.with.toLowerCase(),
       );
       if (!person)
         return fail(
-          `No member with the e-mail ${input.with} in this workspace.`,
+          `Nobody with the e-mail ${input.with} is in your workspaces.`,
         );
       await setShare(ctx.db, ctx.actor, found.id, person.userId, input.access);
       return {

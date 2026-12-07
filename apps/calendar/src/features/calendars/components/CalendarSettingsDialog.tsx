@@ -11,11 +11,9 @@ import { useTRPC } from "~/platform/trpc-client";
 
 export function CalendarSettingsDialog({
   calendar,
-  workspaceName,
   onClose,
 }: {
   calendar: VisibleCalendarRow;
-  workspaceName: string;
   onClose: () => void;
 }) {
   const trpc = useTRPC();
@@ -77,7 +75,7 @@ export function CalendarSettingsDialog({
         </Button>
       </form>
       {calendar.feed ? <FeedSection calendar={calendar} /> : null}
-      <SharingSection calendarId={calendar.id} workspaceName={workspaceName} />
+      <SharingSection calendarId={calendar.id} />
       <div className="border-line flex items-center gap-3 border-t pt-4">
         <p className="text-fg-subtle text-caption flex-1">
           Deleting removes its events for everyone who sees it.

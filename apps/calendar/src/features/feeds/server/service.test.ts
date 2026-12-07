@@ -29,8 +29,8 @@ vi.mock("~/features/feeds/server/fetch", async (original) => {
 });
 
 const workspaceId = randomUUID();
-const owner = { userId: randomUUID(), workspaceId };
-const friend = { userId: randomUUID(), workspaceId };
+const owner = { userId: randomUUID() };
+const friend = { userId: randomUUID() };
 
 function ics(title: string, day: string) {
   return `BEGIN:VCALENDAR
@@ -69,7 +69,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.execute(
-    sql`delete from calendar.calendar where workspace_id = ${workspaceId}`,
+    sql`delete from calendar.calendar where owner_id in (${owner.userId}, ${friend.userId})`,
   );
   await db.execute(sql`delete from auth.workspaces where id = ${workspaceId}`);
   await pool.end();

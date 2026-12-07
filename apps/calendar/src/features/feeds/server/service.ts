@@ -81,13 +81,7 @@ export async function subscribeFeed(
   const [taken] = await db
     .select({ id: calendar.id })
     .from(calendar)
-    .where(
-      and(
-        eq(calendar.workspaceId, actor.workspaceId),
-        eq(calendar.ownerId, actor.userId),
-        eq(calendar.feedUrl, url),
-      ),
-    );
+    .where(and(eq(calendar.ownerId, actor.userId), eq(calendar.feedUrl, url)));
   if (taken) {
     throw new TRPCError({
       code: "CONFLICT",
@@ -97,7 +91,6 @@ export async function subscribeFeed(
   const [created] = await db
     .insert(calendar)
     .values({
-      workspaceId: actor.workspaceId,
       ownerId: actor.userId,
       name: input.name?.trim() || hostName(url),
       color: input.color,
