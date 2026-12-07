@@ -80,7 +80,24 @@ export function CalendarPage() {
           : null;
       return age ? { ...row, title: `${row.title} (${age})` } : row;
     });
-  const tasks = list.notesActive ? data.tasks : [];
+  // Open tasks past their due day move to today, until someone ticks them off.
+  const lateIds = new Set(data.overdue.map((task) => task.pageId));
+  const tasks = list.notesActive
+    ? [
+        ...data.overdue.map((task) => ({
+          ...task,
+          lateSince: task.when.date,
+          when: {
+            ...task.when,
+            date: data.today,
+            time: null,
+            endDate: null,
+            endTime: null,
+          },
+        })),
+        ...data.tasks.filter((task) => !lateIds.has(task.pageId)),
+      ]
+    : [];
   const holidays = list.holidays.active ? data.holidays : [];
   const hueOf = (calendarId: string) =>
     hueStyle(shown.get(calendarId)?.color ?? "sky");
@@ -161,7 +178,11 @@ export function CalendarPage() {
     holidays,
     hueOf,
     onOpen: openEvent,
-    onOpenTask: (task: NotesTask) => setDialog({ task }),
+    // A late task opens with its real due day, not the day it shows on.
+    onOpenTask: (task: NotesTask) =>
+      setDialog({
+        task: data.overdue.find((item) => item.pageId === task.pageId) ?? task,
+      }),
     onNew: openNew,
     onShowDay: (day: DayKey) => go({ view: "day", date: day }),
   };

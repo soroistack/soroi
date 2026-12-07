@@ -2,11 +2,13 @@ import { AppHeader } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { PageSidebar } from "~/features/pages/components/PageSidebar";
 import { openWorkspace, signOut } from "~/features/session/functions";
+import { useTimeZoneCookie } from "~/features/session/use-time-zone-cookie";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
   const { session } = useRouteContext({ from: "/_app" });
+  useTimeZoneCookie(session.timeZone);
   return (
     <div className="flex h-dvh flex-col">
       <AppHeader

@@ -42,7 +42,8 @@ export function PlanButton({
         className={cn(plan?.when && "text-fg")}
       >
         <CalendarDays />
-        {plan?.when ? whenLabel(plan.when) : "Date"}
+        {isTask ? "Due " : ""}
+        {plan?.when ? whenLabel(plan.when) : isTask ? "date" : "Date"}
       </Button>
       {open ? (
         <PlanDialog

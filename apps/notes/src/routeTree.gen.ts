@@ -14,6 +14,7 @@ import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppTasksRouteImport } from './routes/_app.tasks'
 import { Route as ApiFilesRouteImport } from './routes/api.files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
@@ -44,6 +45,11 @@ const MobileRoute = MobileRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTasksRoute = AppTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiFilesRoute = ApiFilesRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/_app/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/tasks'
     | '/api/files'
     | '/api/health'
     | '/auth/$'
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/tasks'
     | '/api/files'
     | '/api/health'
     | '/auth/$'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/_app/tasks'
     | '/api/files'
     | '/api/health'
     | '/auth/$'
@@ -216,6 +228,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/tasks': {
+      id: '/_app/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof AppTasksRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/files': {
       id: '/api/files'
       path: '/api/files'
@@ -269,11 +288,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppTasksRoute: typeof AppTasksRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPPageIdRoute: typeof AppPPageIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppTasksRoute: AppTasksRoute,
   AppIndexRoute: AppIndexRoute,
   AppPPageIdRoute: AppPPageIdRoute,
 }

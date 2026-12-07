@@ -64,10 +64,22 @@ export const pagesRouter = createTRPCRouter({
     };
   }),
 
+  // With a plan the page starts as a task or with a date, in one step.
   create: memberProcedure
-    .input(z.object({ title: z.string().trim().max(200).default("") }))
+    .input(
+      z.object({
+        title: z.string().trim().max(200).default(""),
+        plan: planSchema.nullable().default(null),
+      }),
+    )
     .mutation(({ ctx, input }) =>
-      createPage(ctx.db, ctx.workspace.id, ctx.user.id, input.title),
+      createPage(
+        ctx.db,
+        ctx.workspace.id,
+        ctx.user.id,
+        input.title,
+        input.plan,
+      ),
     ),
 
   update: memberProcedure

@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
+import type { PagePlan } from "~/features/pages/plan";
 import type { AppRouter } from "~/platform/root-router";
 
 type Trpc = TRPCOptionsProxy<AppRouter>;
@@ -8,6 +9,8 @@ type Summary = {
   title: string;
   excerpt: string;
   shared: boolean;
+  plan: PagePlan | null;
+  createdAt: Date;
   updatedAt: Date;
 };
 
@@ -25,6 +28,8 @@ export function putInList(
       title: "",
       excerpt: "",
       shared: false,
+      plan: null,
+      createdAt: new Date(),
       updatedAt: new Date(),
       ...current,
       ...row,

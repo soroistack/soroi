@@ -14,12 +14,16 @@ import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
 import { occurrenceStarts } from "~/features/events/repeat";
 import { event } from "~/features/events/server/schema";
 import { holidaysBetween } from "~/features/holidays/server/holidays";
-import { notesTasks } from "~/features/tasks/server/notes-tasks";
+import {
+  notesTasks,
+  overdueNotesTasks,
+} from "~/features/tasks/server/notes-tasks";
 import {
   addDays,
   dayStart,
   isDayKey,
   keyIn,
+  todayIn,
   utcOfKey,
 } from "~/features/views/days";
 
@@ -236,14 +240,17 @@ export async function agenda(
 ) {
   const settings = await viewerSettings(db, actor);
   // Like inactive calendars, hidden holidays still come along, so the toggle needs no new request.
-  const [occurrences, tasks, holidays] = await Promise.all([
+  const today = todayIn(range.timeZone);
+  const showsToday = range.start <= today && today < range.end;
+  const [occurrences, tasks, overdue, holidays] = await Promise.all([
     listOccurrences(db, actor, range),
     notesTasks(db, actor.userId, range.start, range.end),
+    showsToday ? overdueNotesTasks(db, actor.userId, today) : [],
     settings.holidayCountry
       ? holidaysBetween(db, settings.holidayCountry, range.start, range.end)
       : [],
   ]);
-  return { occurrences, tasks, holidays };
+  return { occurrences, tasks, overdue, today, holidays };
 }
 
 /**

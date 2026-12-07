@@ -2,7 +2,7 @@ import type { DocNode } from "~/features/pages/doc";
 import type { PagePlan } from "~/features/pages/plan";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouteContext } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { Backlinks } from "~/features/pages/components/Backlinks";
 import { DeletePageButton } from "~/features/pages/components/DeletePageButton";
@@ -14,6 +14,7 @@ import { useAutosave } from "~/features/pages/components/use-autosave";
 import { usePageEditor } from "~/features/pages/components/use-page-editor";
 import { pageTitle, putInList } from "~/features/pages/page-cache";
 import { ShareButton } from "~/features/shares/components/ShareButton";
+import { isTask, todayIn } from "~/features/tasks/tasks";
 import { useTRPC } from "~/platform/trpc-client";
 import { Sheet } from "~/ui/Sheet";
 
@@ -33,7 +34,9 @@ type PageData = {
 export function PageScreen({ data }: { data: PageData }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { session } = useRouteContext({ from: "/_app" });
   const { page } = data;
+  const task = isTask(page.plan);
   const [title, setTitle] = useState(page.title);
   const autosave = useAutosave(page.id);
   const editor = usePageEditor(page, (doc) => autosave.save({ doc }));
@@ -42,8 +45,11 @@ export function PageScreen({ data }: { data: PageData }) {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-3 py-4 sm:px-10 sm:py-8">
       <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 px-1">
         <nav className="flex min-w-0 items-center gap-1.5 text-sm">
-          <Link to="/" className="text-fg-subtle hover:text-fg shrink-0">
-            Pages
+          <Link
+            to={task ? "/tasks" : "/"}
+            className="text-fg-subtle hover:text-fg shrink-0"
+          >
+            {task ? "Tasks" : "Pages"}
           </Link>
           <ChevronRight className="text-fg-subtle size-3.5 shrink-0" />
           <span className="max-w-64 truncate font-medium">
@@ -59,7 +65,7 @@ export function PageScreen({ data }: { data: PageData }) {
           <PlanButton
             pageId={page.id}
             plan={page.plan}
-            today={data.now.toISOString().slice(0, 10)}
+            today={todayIn(session.timeZone)}
           />
           <ImageButton editor={editor} />
           <ShareButton pageId={page.id} shareId={page.shareId} />

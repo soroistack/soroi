@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Notes is lean on purpose: pages, links between pages, images, public share links, a date and task state per page, and ⌘K. Do not add issues, cycles, comments, reactions or real-time co-editing without a decision in TSC-327.
+Notes is lean on purpose: pages, links between pages, images, public share links, a date and task state per page, a Tasks list, and ⌘K. Do not add issues, cycles, comments, reactions or real-time co-editing without a decision in TSC-327.
 
 ## Structure
 
@@ -29,4 +29,5 @@ Notes is lean on purpose: pages, links between pages, images, public share links
 - The public view shows titles only for linked pages that are shared too.
 - The desktop app (soroi-desktop `apps/soroi-notes`) and the phone app (`apps/notes-mobile`) call the same tRPC and file routes with an API token (`sn_…`, bound to one workspace). Keep the routes working with `Authorization: Bearer`.
 - `/desktop` hands the token to the desktop app on `127.0.0.1`. `/mobile` never puts the token in a URL: it redirects to `soroinotes://connect` with a one-time code, and the app swaps code + PKCE verifier for the token at `POST /api/mobile/token`. Pending codes live in memory for 2 minutes.
+- A task is a page whose `plan.done` is not null. Its date is the due date. Tasks list at `/tasks` (open ones, soonest due first) and stay out of the Pages list. A task leaves the list only when it is ticked off.
 - `page.plan` holds the page's date and task state. Soroi Calendar reads it, and desktop soroi-notes uses the same JSON (`plan.rs`). Keep the shape in step with both.

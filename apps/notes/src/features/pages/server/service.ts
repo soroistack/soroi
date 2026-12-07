@@ -13,6 +13,9 @@ const summary = {
   title: page.title,
   excerpt: sql<string>`left(${page.text}, 160)`,
   shared: sql<boolean>`${page.shareId} is not null`,
+  // The task list reads the due date and the done state from it.
+  plan: page.plan,
+  createdAt: page.createdAt,
   updatedAt: page.updatedAt,
 };
 
@@ -75,12 +78,14 @@ export async function createPage(
   workspaceId: string,
   userId: string,
   title: string,
+  plan: PagePlan | null = null,
 ) {
   const [created] = await db
     .insert(page)
     .values({
       workspaceId,
       title,
+      plan: plan ? tidyPlan(plan) : null,
       doc: emptyDoc,
       createdBy: userId,
       updatedBy: userId,

@@ -1,4 +1,5 @@
 import type { NotesPlan } from "@soroi/suite/notes-plan";
+import type { SQL } from "drizzle-orm";
 import type { Actor } from "~/features/calendars/server/service";
 import type { NotesTask, NotesWhen } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
@@ -26,19 +27,49 @@ const memberOf = (userId: string) =>
  * the table. Calendar reads it and changes only the plan, with the grants that Notes' release gives.
  * Every member sees and edits every page.
  */
-export async function notesTasks(
+export function notesTasks(
   db: DbOrTx,
   userId: string,
   start: DayKey,
   end: DayKey,
+): Promise<NotesTask[]> {
+  return datedPages(
+    db,
+    userId,
+    sql`plan->'when'->>'date' < ${end}
+      and coalesce(plan->'when'->>'endDate', plan->'when'->>'date') >= ${start}`,
+  );
+}
+
+/**
+ * Open tasks whose last day is before `today`. A task stays until it is ticked off, so Calendar
+ * shows these on today.
+ */
+export function overdueNotesTasks(
+  db: DbOrTx,
+  userId: string,
+  today: DayKey,
+): Promise<NotesTask[]> {
+  return datedPages(
+    db,
+    userId,
+    sql`plan->>'done' = 'false'
+      and coalesce(plan->'when'->>'endDate', plan->'when'->>'date') < ${today}`,
+  );
+}
+
+async function datedPages(
+  db: DbOrTx,
+  userId: string,
+  filter: SQL,
 ): Promise<NotesTask[]> {
   try {
     const result = await db.execute<Row>(sql`
       select id, title, plan->'when' as "when", (plan->>'done')::boolean as done
       from notes.page
       where workspace_id in ${memberOf(userId)}
-        and plan->'when'->>'date' < ${end}
-        and coalesce(plan->'when'->>'endDate', plan->'when'->>'date') >= ${start}
+        and plan->'when'->>'date' is not null
+        and ${filter}
       order by plan->'when'->>'date', plan->'when'->>'time' nulls first, title`);
     return result.rows.map((row) => ({
       pageId: row.id,

@@ -1,6 +1,11 @@
 import { viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
+import { getCookie } from "@tanstack/react-start/server";
+import {
+  isValidTimeZone,
+  TIME_ZONE_COOKIE,
+} from "~/features/session/time-zone";
 import { auth } from "~/platform/auth";
 
 // The guard of every signed-in page. Null means signed out.
@@ -16,8 +21,11 @@ export const getSession = createServerFn().handler(async () => {
     current?.workspace.id,
     user.id,
   );
+  // UTC until the first page load has set the cookie.
+  const zone = getCookie(TIME_ZONE_COOKIE);
   return {
     user: { id: user.id, email: user.email, name: user.name, color },
+    timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
     workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),

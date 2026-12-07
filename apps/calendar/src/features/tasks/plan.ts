@@ -9,4 +9,6 @@ export type NotesTask = {
   when: NotesWhen;
   // Null for a dated page that is not a task.
   done: boolean | null;
+  // Set on an open task moved to today because its due day has passed: the real due day.
+  lateSince?: string;
 };

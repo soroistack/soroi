@@ -21,7 +21,10 @@ import {
   updateEvent,
 } from "~/features/events/server/service";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
-import { setNotesPlan } from "~/features/tasks/server/notes-tasks";
+import {
+  overdueNotesTasks,
+  setNotesPlan,
+} from "~/features/tasks/server/notes-tasks";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -415,6 +418,36 @@ describe("Notes tasks", () => {
       )
     ).rows;
     expect(cleared!.plan).toBeNull();
+  });
+
+  it("lists open tasks whose due day has passed, and only those", async () => {
+    const plan = (date: string, endDate: string | null, done: boolean | null) =>
+      JSON.stringify({
+        when: { date, time: null, endDate, endTime: null, remind: null },
+        done,
+      });
+    const late = randomUUID();
+    const rows = [
+      [late, "Pay invoice", plan("2026-12-01", null, false)],
+      [randomUUID(), "Done already", plan("2026-12-01", null, true)],
+      [randomUUID(), "Plain dated page", plan("2026-12-01", null, null)],
+      [randomUUID(), "Due today", plan("2026-12-07", null, false)],
+      [
+        randomUUID(),
+        "Runs into today",
+        plan("2026-12-05", "2026-12-07", false),
+      ],
+    ] as const;
+    for (const [id, title, json] of rows) {
+      await db.execute(
+        sql`insert into notes.page (id, workspace_id, title, plan) values (${id}, ${workspaceId}, ${title}, ${json}::jsonb)`,
+      );
+    }
+    const overdue = await overdueNotesTasks(db, owner.userId, "2026-12-07");
+    expect(overdue.map((task) => task.pageId)).toEqual([late]);
+    expect(await overdueNotesTasks(db, outsider.userId, "2026-12-07")).toEqual(
+      [],
+    );
   });
 
   it("changes pages in every workspace of the person", async () => {

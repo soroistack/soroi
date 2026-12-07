@@ -1,29 +1,44 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { FileText, Globe } from "lucide-react";
+import { CircleCheck, FileText, Globe } from "lucide-react";
 import { NewPageButton } from "~/features/pages/components/NewPageButton";
 import { pageTitle } from "~/features/pages/page-cache";
+import { isOpenTask, isTask } from "~/features/tasks/tasks";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function PageSidebar() {
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.pages.list.queryOptions());
+  const pages = data.pages.filter((row) => !isTask(row.plan));
+  const open = data.pages.filter((row) => isOpenTask(row.plan)).length;
   return (
     <aside className="border-line bg-surface/50 hidden w-64 shrink-0 flex-col gap-2 overflow-y-auto border-r px-3 py-4 md:flex">
-      <div className="flex items-center justify-between pl-2.5">
+      <Link
+        to="/tasks"
+        className="group rounded-control text-fg-muted hover:bg-raised/70 hover:text-fg data-[status=active]:bg-raised data-[status=active]:text-fg flex items-center gap-2 px-2.5 py-1.5 text-sm font-medium"
+      >
+        <CircleCheck className="text-fg-subtle group-data-[status=active]:text-accent size-3.5 shrink-0" />
+        <span className="flex-1">Tasks</span>
+        {open > 0 ? (
+          <span className="text-fg-subtle text-caption tabular-nums">
+            {open}
+          </span>
+        ) : null}
+      </Link>
+      <div className="mt-2 flex items-center justify-between pl-2.5">
         <Link
           to="/"
           className="hover:text-accent flex items-baseline gap-2 text-sm font-medium"
         >
           Pages
           <span className="text-fg-subtle text-caption tabular-nums">
-            {data.pages.length}
+            {pages.length}
           </span>
         </Link>
         <NewPageButton compact />
       </div>
       <nav className="flex flex-col gap-px">
-        {data.pages.map((row) => (
+        {pages.map((row) => (
           <Link
             key={row.id}
             to="/p/$pageId"

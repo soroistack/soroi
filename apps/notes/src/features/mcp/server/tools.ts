@@ -12,6 +12,7 @@ import {
   searchPages,
   setPlan,
 } from "~/features/pages/server/service";
+import { openTasks } from "~/features/tasks/tasks";
 
 // The person and agent behind one MCP call, from Account's relay token.
 export interface McpActor {
@@ -165,6 +166,34 @@ async function applyPlan(
 
 export const tools: McpTool[] = [
   defineTool({
+    name: "list_tasks",
+    title: "List tasks",
+    description:
+      "Lists the open tasks, soonest due first; tasks without a due date come last. A task stays open until it is done. Add a task with create_page and task open; when.date is its due date.",
+    write: false,
+    input: z.object({}),
+    run: async (ctx) => {
+      const tasks = openTasks(await listPages(ctx.db, ctx.actor.workspaceId));
+      return {
+        text:
+          tasks.length === 0
+            ? "No open tasks."
+            : plural(tasks.length, "open task"),
+        data:
+          tasks.length === 0
+            ? undefined
+            : tasks.map((row) => ({
+                id: row.id,
+                title: row.title || "Untitled",
+                due: row.plan?.when?.date ?? null,
+                time: row.plan?.when?.time ?? null,
+                excerpt: row.excerpt,
+                url: pageUrl(ctx, row.id),
+              })),
+      };
+    },
+  }),
+  defineTool({
     name: "list_pages",
     title: "List pages",
     description: "Lists the pages of the workspace, last changed first.",
@@ -235,7 +264,7 @@ export const tools: McpTool[] = [
     name: "create_page",
     title: "Create page",
     description:
-      "Creates a page with a title and optional Markdown content. With when it gets a date; with task it is a task.",
+      "Creates a page with a title and optional Markdown content. With when it gets a date; with task it is a task, and when.date is its due date. Tasks show in the Tasks list until done.",
     write: true,
     input: z.object({
       title: z.string().trim().min(1).max(200),
