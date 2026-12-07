@@ -1,27 +1,20 @@
 import type { Lookups, Overview } from "~/features/issues/use-board-data";
-import { useState } from "react";
 import { Menu } from "@base-ui/react/menu";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
-import { CopyMenuItem } from "~/features/issues/components/CopyMenuItem";
 import { IssueActivity } from "~/features/issues/components/IssueActivity";
 import { IssueBar } from "~/features/issues/components/IssueBar";
+import { IssueCopyMenu } from "~/features/issues/components/IssueCopyMenu";
 import { IssueDescriptionEditor } from "~/features/issues/components/IssueDescriptionEditor";
 import { IssueProperty } from "~/features/issues/components/IssueProperty";
 import { IssueTitleEditor } from "~/features/issues/components/IssueTitleEditor";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
 import { StatusPicker } from "~/features/issues/components/StatusPicker";
-import {
-  branchName,
-  issuePath,
-  issueTitleLine,
-} from "~/features/issues/issues";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Avatar } from "~/ui/Avatar";
-import { CopyButton } from "~/ui/CopyButton";
 import { Icon } from "~/ui/Icon";
 import { useNow } from "~/ui/now-context";
 import { popupClasses, popupItemClasses } from "~/ui/popup-classes";
@@ -54,7 +47,6 @@ export function IssueView({
     trpc.issues.get.queryOptions({ ref: issueRef }),
   );
   const { update, remove } = useIssueMutations();
-  const [menuOpen, setMenuOpen] = useState(false);
   const team = lookup.team.get(issue.teamId);
   const creator = lookup.member.get(issue.creatorId);
   const save = (fields: Omit<Parameters<typeof update.mutate>[0], "id">) =>
@@ -63,11 +55,13 @@ export function IssueView({
   return (
     <>
       <IssueBar team={team} identifier={issue.identifier} onBack={onBack}>
-        <CopyButton
-          text={`${baseUrl}${issuePath(issue.identifier)}`}
-          label="Copy link"
+        <IssueCopyMenu
+          identifier={issue.identifier}
+          title={issue.title}
+          viewerEmail={viewerEmail}
+          baseUrl={baseUrl}
         />
-        <Menu.Root open={menuOpen} onOpenChange={setMenuOpen}>
+        <Menu.Root>
           <Menu.Trigger
             aria-label="More actions"
             className="rounded-control text-fg-subtle hover:bg-raised hover:text-fg grid size-8 cursor-pointer place-items-center"
@@ -77,17 +71,6 @@ export function IssueView({
           <Menu.Portal>
             <Menu.Positioner sideOffset={6} align="end" className="z-50">
               <Menu.Popup className={`${popupClasses} min-w-44`}>
-                <CopyMenuItem
-                  label="Copy title"
-                  text={issueTitleLine(issue.identifier, issue.title)}
-                  onCopied={() => setMenuOpen(false)}
-                />
-                <CopyMenuItem
-                  label="Copy branch name"
-                  text={branchName(viewerEmail, issue.identifier, issue.title)}
-                  onCopied={() => setMenuOpen(false)}
-                />
-                <Menu.Separator className="bg-raised mx-1 my-1 h-px" />
                 <Menu.Item
                   className={`${popupItemClasses} text-danger data-highlighted:bg-danger/12 data-highlighted:text-danger`}
                   onClick={() => {
