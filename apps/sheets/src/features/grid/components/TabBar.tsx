@@ -17,7 +17,7 @@ export function TabBar({
       <button
         type="button"
         aria-label="Add a tab"
-        title="Add a tab"
+        title="Add a tab (Shift+F11)"
         onClick={async () => onOpen((await wb.addTab({})).id)}
         className="text-fg-muted hover:text-fg hover:bg-raised flex w-10 shrink-0 cursor-pointer items-center justify-center transition-colors"
       >

@@ -1,3 +1,4 @@
+import type { FileFormat } from "~/features/files/spreadsheet-file";
 import type { SheetCommands } from "~/features/grid/components/use-sheet-commands";
 import type { WorkbookState } from "~/features/grid/components/use-workbook";
 import type { NumberFormat } from "~/features/workbooks/format";
@@ -9,7 +10,6 @@ import {
   BetweenHorizontalStart,
   BetweenVerticalStart,
   Bold,
-  Download,
   FileUp,
   Italic,
   Redo2,
@@ -18,7 +18,12 @@ import {
   TableRowsSplit,
   Undo2,
 } from "lucide-react";
-import { readCsvFile } from "~/features/csv/csv-file";
+import { toast } from "sonner";
+import {
+  OPEN_ACCEPT,
+  readSpreadsheet,
+} from "~/features/files/spreadsheet-file";
+import { ExportMenu } from "~/features/grid/components/ExportMenu";
 import { FillPicker } from "~/features/grid/components/FillPicker";
 import { ToolbarSelect } from "~/features/grid/components/ToolbarSelect";
 import { ToolButton } from "~/features/grid/components/ToolButton";
@@ -41,11 +46,13 @@ export function Toolbar({
   wb,
   sheet,
   onExport,
+  onCopyCsv,
   onImported,
 }: {
   wb: WorkbookState;
   sheet: SheetCommands;
-  onExport: () => void;
+  onExport: (format: FileFormat) => void;
+  onCopyCsv: () => void;
   onImported: (tabId: string) => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -163,25 +170,32 @@ export function Toolbar({
       <input
         ref={fileInput}
         type="file"
-        accept=".csv,.tsv,.txt,text/csv"
+        accept={OPEN_ACCEPT}
         className="hidden"
         onChange={async (event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
           if (!file) return;
-          const tab = await readCsvFile(file);
-          onImported((await wb.addTab(tab)).id);
+          try {
+            const { tabs } = await readSpreadsheet(
+              file.name,
+              new Uint8Array(await file.arrayBuffer()),
+            );
+            const ids: string[] = [];
+            for (const tab of tabs) ids.push((await wb.addTab(tab)).id);
+            if (ids[0]) onImported(ids[0]);
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : String(error));
+          }
         }}
       />
       <ToolButton
-        label="Open a CSV file as a new tab"
+        label="Open an .xlsx, .ods or .csv file as new tabs"
         onClick={() => fileInput.current?.click()}
       >
         <FileUp />
       </ToolButton>
-      <ToolButton label="Download this tab as CSV" onClick={onExport}>
-        <Download />
-      </ToolButton>
+      <ExportMenu onExport={onExport} onCopyCsv={onCopyCsv} />
     </div>
   );
 }

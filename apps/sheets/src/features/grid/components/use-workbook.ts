@@ -193,7 +193,13 @@ export function useWorkbook(workbookId: string, tabId: string | undefined) {
     editLines: (edit: Edit) => editLines.mutate({ tabId: tab.id, ...edit }),
     addTab: (input: {
       name?: string;
-      cells?: { row: number; col: number; input: string }[];
+      cells?: {
+        row: number;
+        col: number;
+        input: string;
+        bold?: boolean;
+        italic?: boolean;
+      }[];
     }) => addTab.mutateAsync({ workbookId, ...input }),
     renameTab: (id: string, name: string) =>
       renameTab.mutate({ tabId: id, name }),

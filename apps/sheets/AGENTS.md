@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bold, italic, alignment, three number formats (number, percent, euro), six fill colours, column widths, rows and columns in and out, copy and paste, CSV in and out, MCP tools and one public read-only link per sheet (`/v/<shareId>`). Do not add charts, other colours or number formats, merged cells, comments, sharing with single people or Excel files without a decision in KAA-38.
+Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bold, italic, alignment, three number formats (number, percent, euro), six fill colours, column widths, rows and columns in and out, copy and paste, .xlsx, .ods, CSV and TSV files in and out (`features/files`, the same as desktop `src/formats`), MCP tools and one public read-only link per sheet (`/v/<shareId>`). Do not add charts, other colours or number formats, merged cells, comments, or sharing with single people without a decision in KAA-38. Files keep values, formulas, bold and italic only.
 
 ## Structure
 

@@ -26,7 +26,9 @@ export function DesktopConnectPage() {
       // Only Account may check a password. It sends the person back here to press Connect again.
       if (result.error === "reauth_required") {
         window.location.assign(
-          accountUrl(`/reauth?next=${encodeURIComponent(window.location.href)}`),
+          accountUrl(
+            `/reauth?next=${encodeURIComponent(window.location.href)}`,
+          ),
         );
         return;
       }
