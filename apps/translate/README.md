@@ -9,8 +9,7 @@ One place for an app's texts in every language, with the reason for every change
 - **`translate` CLI**: pulls the texts into the repo's JSON files (`et.json`, `en.json`, `ru.json`), pushes new keys, and `translate check` fails CI when the files are behind or a text is missing.
 - **MCP**: agents read keys and write texts as change sets, e.g. `Added 10 translations, task ABC-42`. They connect to the one Soroi MCP in Soroi Account (`account.soroi.dev/mcp`), which forwards `translate_*` tools to `/mcp` here with a short relay token. `/mcp` accepts no other token.
 - **Out of sync**: when one language's text is replaced and the others are not, the others show "may be out of sync" until someone updates them or clicks "Still matches". The sheet can filter for them.
-- **Comments** on every key: how long a text may be, what it means.
-- **Where it shows**: every key lists the pages where the in-page editor saw it, with steps to get there when the page needs a login or a flow. "Open" goes to that page and points the editor at the text.
+- **Places**: the in-page editor records the pages where it saw a key. Agents add steps to reach a page (`add_key_place`), and the editor shows them when a person looks for the key.
 - **Import**: Settings, "Import JSON files" loads existing `et.json`, `en.json`, … once, with a preview first.
 
 ## Run locally

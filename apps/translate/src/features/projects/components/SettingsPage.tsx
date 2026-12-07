@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { SetupGuide } from "~/features/api-tokens/components/SetupGuide";
-import { TokenSettings } from "~/features/api-tokens/components/TokenSettings";
 import { OverlaySetup } from "~/features/overlay/components/OverlaySetup";
 import { LocaleSettings } from "~/features/projects/components/LocaleSettings";
 import { ProjectNameForm } from "~/features/projects/components/ProjectNameForm";
@@ -23,7 +22,6 @@ export function SettingsPage() {
       <ProjectNameForm slug={slug} name={project.name} />
       <LocaleSettings project={project} />
       <ImportFiles project={project} />
-      <TokenSettings slug={slug} />
       <SetupGuide
         baseUrl={baseUrl}
         slug={slug}

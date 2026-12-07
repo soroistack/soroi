@@ -108,7 +108,7 @@ describe("MCP over the Soroi relay", () => {
     expect(names).toContain("list_keys");
     expect(names).not.toContain("upsert_translations");
     expect(names).not.toContain("delete_keys");
-    expect(names).not.toContain("comment_key");
+    expect(names).not.toContain("add_key_place");
 
     const response = await rpc(
       "tools/call",

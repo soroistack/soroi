@@ -5,7 +5,6 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { SettingsSection } from "~/features/projects/components/SettingsSection";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
@@ -36,10 +35,14 @@ export function TokenSettings({ slug }: { slug: string }) {
   );
 
   return (
-    <SettingsSection
-      title="Tokens"
-      description="For the translate CLI, CI and the REST API. Changes made with a token show its creator's name."
-    >
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium">2. Token</h3>
+      <p className="text-caption text-fg-subtle">
+        The translate CLI needs a token on your machine and in CI. Make one for
+        each, e.g. a read-only one for CI. Changes made with a token show its
+        creator's name. In the app and over the Soroi MCP you use your Soroi
+        login, not a token.
+      </p>
       {created ? (
         <div className="rounded-control border-accent/40 bg-accent/5 flex flex-col gap-2 border p-3">
           <p className="text-sm font-medium">
@@ -94,7 +97,7 @@ export function TokenSettings({ slug }: { slug: string }) {
       >
         <Input
           name="name"
-          placeholder="CI, Kaarel's laptop, Claude"
+          placeholder="CI, my laptop"
           aria-label="Token name"
           className="max-w-xs"
           required
@@ -112,6 +115,6 @@ export function TokenSettings({ slug }: { slug: string }) {
           Create token
         </Button>
       </form>
-    </SettingsSection>
+    </div>
   );
 }

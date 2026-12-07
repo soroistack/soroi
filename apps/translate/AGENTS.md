@@ -15,7 +15,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 ## Data rules
 
 - Every text change on main goes through `applyChanges` (`features/translations/server/apply-changes.ts`); a branch merge calls it too. Every change on a branch goes through `applyBranchChanges` (`features/branches/server/apply-branch-changes.ts`). Never write `translation`, `translation_key`, `branch_key` or `branch_text` rows anywhere else: the history depends on it.
-- Comments (`key_comment`) and places (`key_location`) do not change texts, so they have no change set. People delete only their own comments.
+- Places (`key_location`) do not change texts, so they have no change set. The `key_comment` table is left from the removed comments feature: nothing reads or writes it.
 - The in-page editor records places only for URLs on its grant's own origin.
 - A text may be stale when another language's text was replaced after it (`translation.synced_at` < the other's `content_changed_at`). `findStaleLocales` and the SQL in `queries.ts` must agree, and `overlay/sync-state.ts` mirrors them. Filling an empty text, or updating a stale one, sets no `content_changed_at`.
 - A change set's message is optional everywhere. Without one, `applyChanges` and `applyBranchChanges` write `defaultMessage(edits)`, e.g. "Changed nav.cart", so the log still reads.

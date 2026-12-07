@@ -6,8 +6,6 @@ import type {
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
-import { KeyComments } from "~/features/comments/components/KeyComments";
-import { KeyLocations } from "~/features/locations/components/KeyLocations";
 import { DeleteKeyDialog } from "~/features/translations/components/DeleteKeyDialog";
 import { KeyEditorField } from "~/features/translations/components/KeyEditorField";
 import { KeyHistory } from "~/features/translations/components/KeyHistory";
@@ -176,21 +174,6 @@ export function KeyEditor({
           })}
         </div>
       )}
-
-      {detail?.key ? (
-        <>
-          <KeyLocations
-            slug={project.slug}
-            keyName={keyName}
-            locations={detail.locations}
-          />
-          <KeyComments
-            slug={project.slug}
-            keyName={keyName}
-            comments={detail.comments}
-          />
-        </>
-      ) : null}
 
       {detail !== null ? (
         <section className="border-line flex flex-col gap-2 border-t px-5 py-4">

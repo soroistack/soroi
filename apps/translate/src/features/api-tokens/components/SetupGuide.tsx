@@ -1,3 +1,4 @@
+import { TokenSettings } from "~/features/api-tokens/components/TokenSettings";
 import { SettingsSection } from "~/features/projects/components/SettingsSection";
 import { accountUrl } from "~/platform/account-links";
 import { CodeBlock } from "~/ui/CodeBlock";
@@ -35,20 +36,22 @@ bun translate pull --branch <name> # a feature's texts, on its git branch`;
         </p>
         <CodeBlock code={script} label="package.json script" />
       </div>
+      <TokenSettings slug={slug} />
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">2. Every day</h3>
+        <h3 className="text-sm font-medium">3. Every day</h3>
         <CodeBlock code={daily} label="commands" />
       </div>
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">3. CI</h3>
+        <h3 className="text-sm font-medium">4. CI</h3>
         <p className="text-caption text-fg-subtle">
           Fails when the files are behind Soroi Translate or a language has
-          missing texts. Add --allow-missing to allow gaps.
+          missing texts. Add --allow-missing to allow gaps. Save the CI token as
+          the TRANSLATE_TOKEN secret.
         </p>
         <CodeBlock code={ci} label="CI step" />
       </div>
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">4. AI agents</h3>
+        <h3 className="text-sm font-medium">5. AI agents</h3>
         <p className="text-caption text-fg-subtle">
           Agents connect through the Soroi MCP in Soroi Account, not with a
           token. They add texts with a reason, like "Added 10 translations, task
