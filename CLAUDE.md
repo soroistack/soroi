@@ -6,17 +6,19 @@ You may commit and push to `origin` (GitHub `soroistack/soroi`) without asking f
 
 - Push the branch you work on. Before you push, rebase on its remote branch. Never force-push.
 - Commit only files that belong to your task. Never commit `.env` files or secrets.
-- A push deploys nothing. The Soroi apps on Dokkr build from `main`, but deploy-on-push is off for every one. The `apps/*/.github` workflows do not run.
+- A push deploys nothing. A push to `main` builds the app images (`images` workflow), but deploy-on-push is off for every Dokkr app. The `apps/*/.github` workflows do not run.
 
 ## Deploys
 
 The soroi.dev apps run in production on Dokkr (server `dokkr-server`) and build from `main` of this repo. Dokkr itself still runs from the old repo `kaareloun/dokkr` until the owner switches it.
 
+You may release without asking first. A release is: push the finished work to `main`, wait for the `images` workflow, then `deploy_app` each changed Soroi app on Dokkr. This covers every Soroi app (the soroi.dev apps, `soroi-site`, `soroi-desktop`, `auth`).
+
 Ask the owner before each of these. Approval for one does not cover the next one.
 
-- A Dokkr deploy, or any other Dokkr tool that changes production (`create_app`, `set_app_env`, domains, deletes).
+- Dokkr changes other than a deploy or rollback of a Soroi app: `create_app`, `set_app_env`, domains, databases, deletes, servers.
 - The prod switch steps (`pnpm identity:import`, `pnpm workspace:enable` on prod) and DNS changes.
-- Publishing packages (npm, AUR, Homebrew, crates.io).
+- Publishing npm packages (`@soroi/auth` needs the owner's OTP anyway).
 - SSH to a server.
 
 When you deploy:
