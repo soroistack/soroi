@@ -12,17 +12,12 @@ import { albumDatesLabel } from "~/features/albums/album-dates";
 import { AlbumItemActions } from "~/features/albums/components/AlbumItemActions";
 import { AlbumTitle } from "~/features/albums/components/AlbumTitle";
 import { ShareAlbumDialog } from "~/features/albums/components/ShareAlbumDialog";
+import { sharedLabel } from "~/features/albums/shared-label";
 import { MediaBrowser } from "~/features/media/components/MediaBrowser";
 import { countLabel } from "~/features/media/count-label";
 import { useTRPC } from "~/platform/trpc-client";
 
 const route = getRouteApi("/_app/albums/$albumId");
-
-const ACCESS_TEXT = {
-  none: null,
-  view: "Shared with the workspace",
-  add: "The workspace can add photos",
-} as const;
 
 export function AlbumPage() {
   const trpc = useTRPC();
@@ -52,7 +47,8 @@ export function AlbumPage() {
       items.at(-1)?.takenAt.slice(0, 10) ?? null,
     ),
     album.ownerName ? `By ${album.ownerName}` : null,
-    ACCESS_TEXT[album.workspaceAccess],
+    album.sharedWith > 0 ? sharedLabel(album.sharedWith) : null,
+    album.role === "add" ? "You can add photos" : null,
     album.shareToken ? "Public link on" : null,
   ].filter(Boolean);
   return (

@@ -10,18 +10,15 @@ import {
 } from "~/features/private/server/unlock-token";
 
 const secret = "x".repeat(40);
-const actor = { userId: "u1", workspaceId: "w1" };
+const actor = { userId: "u1" };
 const now = new Date("2026-12-04T10:00:00Z");
 
 describe("unlock token", () => {
-  it("opens Private for its own person and workspace until it expires", () => {
+  it("opens Private for its own person until it expires", () => {
     const token = signUnlockToken(secret, actor, now);
     expect(verifyUnlockToken(secret, token, actor, now)).toBe(true);
     expect(
       verifyUnlockToken(secret, token, { ...actor, userId: "u2" }, now),
-    ).toBe(false);
-    expect(
-      verifyUnlockToken(secret, token, { ...actor, workspaceId: "w2" }, now),
     ).toBe(false);
     expect(
       verifyUnlockToken(secret, token, actor, new Date("2026-12-04T10:11:00Z")),
@@ -30,15 +27,13 @@ describe("unlock token", () => {
   });
 
   it("refuses a token with a changed expiry", () => {
-    const [userId, workspaceId, , signature] = signUnlockToken(
-      secret,
-      actor,
-      now,
-    ).split(".");
+    const [userId, , signature] = signUnlockToken(secret, actor, now).split(
+      ".",
+    );
     expect(
       verifyUnlockToken(
         secret,
-        `${userId}.${workspaceId}.9999999999.${signature}`,
+        `${userId}.9999999999.${signature}`,
         actor,
         now,
       ),
@@ -48,9 +43,9 @@ describe("unlock token", () => {
 
   it("reads the cookie from a request", () => {
     const request = new Request("http://photos.test/", {
-      headers: { cookie: "a=1; photos_private=t.o.k.en; b=2" },
+      headers: { cookie: "a=1; photos_private=t.o.ken; b=2" },
     });
-    expect(unlockTokenFrom(request)).toBe("t.o.k.en");
+    expect(unlockTokenFrom(request)).toBe("t.o.ken");
     expect(unlockTokenFrom(new Request("http://photos.test/"))).toBeNull();
   });
 });

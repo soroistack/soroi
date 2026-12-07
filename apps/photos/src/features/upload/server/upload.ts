@@ -15,8 +15,6 @@ function fail(status: number, message: string) {
 export async function receiveUpload(request: Request) {
   const user = await auth.user();
   if (!user) return fail(401, "Sign in first.");
-  const current = await auth.workspaces.current();
-  if (!current) return fail(403, "Pick a workspace first.");
   if (!request.body) return fail(400, "The request has no file.");
 
   const fileName =
@@ -32,7 +30,6 @@ export async function receiveUpload(request: Request) {
     lastModified:
       Number.isFinite(modified) && modified > 0 ? new Date(modified) : null,
     timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
-    workspaceId: current.workspace.id,
     ownerId: user.id,
   });
   if (result.status === "unsupported")

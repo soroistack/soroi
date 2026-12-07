@@ -12,7 +12,8 @@ import {
   getAlbum,
   listAlbums,
   removeFromAlbum,
-  setSharing,
+  setLink,
+  setShare,
   sharedAlbum,
   sharedAlbumHas,
 } from "~/features/albums/server/service";
@@ -35,9 +36,11 @@ import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const workspaceId = randomUUID();
-const mari = { userId: randomUUID(), workspaceId };
-const jaan = { userId: randomUUID(), workspaceId };
-const outsider = { userId: randomUUID(), workspaceId: randomUUID() };
+const mari = { userId: randomUUID() };
+const jaan = { userId: randomUUID() };
+// Shares no workspace with Mari or Jaan.
+const outsider = { userId: randomUUID() };
+const people = [mari, jaan, outsider].map((actor) => actor.userId);
 
 async function picture(
   color: string,
@@ -50,7 +53,7 @@ async function picture(
 }
 
 async function upload(
-  actor: { userId: string; workspaceId: string },
+  actor: { userId: string },
   bytes: Buffer,
   fileName = "IMG_1.JPG",
   overrides = {},
@@ -61,7 +64,6 @@ async function upload(
     declaredType: "image/jpeg",
     lastModified: new Date("2020-01-02T10:00:00Z"),
     timeZone: "Europe/Tallinn",
-    workspaceId: actor.workspaceId,
     ownerId: actor.userId,
     overrides,
   });
@@ -94,11 +96,11 @@ afterAll(async () => {
   const rows = await db
     .select({ id: media.id })
     .from(media)
-    .where(inArray(media.workspaceId, [workspaceId, outsider.workspaceId]));
+    .where(inArray(media.ownerId, people));
   await db
     .update(media)
     .set({ deletedAt: new Date() })
-    .where(inArray(media.workspaceId, [workspaceId, outsider.workspaceId]));
+    .where(inArray(media.ownerId, people));
   await deleteForever(db, mari);
   await deleteForever(db, jaan);
   await deleteForever(db, outsider);
@@ -159,7 +161,6 @@ describe("ingest", () => {
       declaredType: "text/plain",
       lastModified: null,
       timeZone: "UTC",
-      workspaceId,
       ownerId: mari.userId,
     });
     expect(result.status).toBe("unsupported");
@@ -245,7 +246,7 @@ describe("library", () => {
 });
 
 describe("albums", () => {
-  it("shares an album with the workspace and lets members add when allowed", async () => {
+  it("shares an album with one person and lets them add when allowed", async () => {
     const own = added(await upload(mari, await picture("#159")));
     const jaans = added(await upload(jaan, await picture("#951")));
     const { id } = await createAlbum(db, mari, "Trip", [own, jaans]);
@@ -254,38 +255,44 @@ describe("albums", () => {
     );
 
     await expect(getAlbum(db, jaan, id)).rejects.toThrow("No such album");
-    await setSharing(db, mari, id, { workspaceAccess: "view" });
+    await setShare(db, mari, id, jaan.userId, "view");
     expect(
       (await listAlbums(db, jaan)).shared.map((album) => album.id),
     ).toContain(id);
     expect((await getDetail(db, jaan, own)).ownerName).toBe("Mari");
     await expect(addToAlbum(db, jaan, id, [jaans])).rejects.toThrow("not add");
 
-    await setSharing(db, mari, id, { workspaceAccess: "add" });
+    await setShare(db, mari, id, jaan.userId, "add");
     expect(await addToAlbum(db, jaan, id, [jaans])).toBe(1);
     // Jaan removes only what he added.
     await removeFromAlbum(db, jaan, id, [own, jaans]);
     expect((await getAlbum(db, mari, id)).items.map((item) => item.id)).toEqual(
       [own],
     );
-    await expect(setSharing(db, jaan, id, { link: true })).rejects.toThrow(
-      "Only the owner",
-    );
+    await expect(setLink(db, jaan, id, true)).rejects.toThrow("Only the owner");
     await expect(getAlbum(db, outsider, id)).rejects.toThrow("No such album");
+    await expect(getDetail(db, outsider, own)).rejects.toThrow("No such photo");
+    await expect(
+      setShare(db, mari, id, outsider.userId, "view"),
+    ).rejects.toThrow("one of your workspaces");
+
+    await setShare(db, mari, id, jaan.userId, "none");
+    await expect(getAlbum(db, jaan, id)).rejects.toThrow("No such album");
+    await expect(getDetail(db, jaan, own)).rejects.toThrow("No such photo");
   });
 
   it("opens a public link without a session until the owner turns it off", async () => {
     const own = added(await upload(mari, await picture("#5af")));
     const other = added(await upload(mari, await picture("#fa5")));
     const { id } = await createAlbum(db, mari, "Public", [own]);
-    const { shareToken } = await setSharing(db, mari, id, { link: true });
+    const { shareToken } = await setLink(db, mari, id, true);
     expect(shareToken).toBeTruthy();
     expect(
       (await sharedAlbum(db, shareToken!)).items.map((item) => item.id),
     ).toEqual([own]);
     expect(await sharedAlbumHas(db, shareToken!, own)).toBe(true);
     expect(await sharedAlbumHas(db, shareToken!, other)).toBe(false);
-    await setSharing(db, mari, id, { link: false });
+    await setLink(db, mari, id, false);
     await expect(sharedAlbum(db, shareToken!)).rejects.toThrow(
       "no longer works",
     );

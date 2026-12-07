@@ -2,6 +2,7 @@ import type { AlbumCard } from "~/platform/router-types";
 import { Link } from "@tanstack/react-router";
 import { Globe, Library, Users } from "lucide-react";
 import { albumDatesLabel } from "~/features/albums/album-dates";
+import { sharedLabel } from "~/features/albums/shared-label";
 import { mediaUrl } from "~/features/media/media-item";
 
 export function AlbumTile({ album }: { album: AlbumCard }) {
@@ -25,11 +26,11 @@ export function AlbumTile({ album }: { album: AlbumCard }) {
             <Library className="size-8" />
           </span>
         )}
-        {album.workspaceAccess !== "none" || album.hasLink ? (
+        {album.sharedWith > 0 || album.hasLink ? (
           <span className="absolute top-2 right-2 flex gap-1">
-            {album.workspaceAccess !== "none" ? (
+            {album.sharedWith > 0 ? (
               <span
-                title="Shared with the workspace"
+                title={sharedLabel(album.sharedWith)}
                 className="grid size-7 place-items-center rounded-full bg-black/50 text-white"
               >
                 <Users className="size-3.5" />

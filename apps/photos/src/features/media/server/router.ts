@@ -15,45 +15,45 @@ import {
   updateInfo,
 } from "~/features/media/server/service";
 import { isUnlocked } from "~/features/private/server/unlock-cookie";
-import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+import { createTRPCRouter, personProcedure } from "~/platform/trpc";
 
 const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const ids = z.array(z.uuid()).min(1).max(5000);
 
 export const mediaRouter = createTRPCRouter({
-  timeline: memberProcedure.query(({ ctx }) => timeline(ctx.db, ctx.actor)),
-  trash: memberProcedure.query(({ ctx }) => trash(ctx.db, ctx.actor)),
-  places: memberProcedure.query(({ ctx }) => placed(ctx.db, ctx.actor)),
-  memories: memberProcedure
+  timeline: personProcedure.query(({ ctx }) => timeline(ctx.db, ctx.actor)),
+  trash: personProcedure.query(({ ctx }) => trash(ctx.db, ctx.actor)),
+  places: personProcedure.query(({ ctx }) => placed(ctx.db, ctx.actor)),
+  memories: personProcedure
     .input(z.object({ today: dayKey }))
     .query(({ ctx, input }) => memories(ctx.db, ctx.actor, input.today)),
-  day: memberProcedure
+  day: personProcedure
     .input(z.object({ day: dayKey }))
     .query(({ ctx, input }) => onDay(ctx.db, ctx.actor, input.day)),
-  search: memberProcedure
+  search: personProcedure
     .input(z.object({ q: z.string().max(200) }))
     .query(({ ctx, input }) => search(ctx.db, ctx.actor, input.q)),
-  labelStats: memberProcedure.query(({ ctx }) => labelStats(ctx.db, ctx.actor)),
-  get: memberProcedure
+  labelStats: personProcedure.query(({ ctx }) => labelStats(ctx.db, ctx.actor)),
+  get: personProcedure
     .input(z.object({ id: z.uuid() }))
     .query(({ ctx, input }) =>
       getDetail(ctx.db, ctx.actor, input.id, isUnlocked(ctx.actor)),
     ),
-  setFavorite: memberProcedure
+  setFavorite: personProcedure
     .input(z.object({ ids, favorite: z.boolean() }))
     .mutation(({ ctx, input }) =>
       setFavorite(ctx.db, ctx.actor, input.ids, input.favorite),
     ),
-  trashItems: memberProcedure
+  trashItems: personProcedure
     .input(z.object({ ids }))
     .mutation(({ ctx, input }) => moveToTrash(ctx.db, ctx.actor, input.ids)),
-  restore: memberProcedure
+  restore: personProcedure
     .input(z.object({ ids }))
     .mutation(({ ctx, input }) => restore(ctx.db, ctx.actor, input.ids)),
-  deleteForever: memberProcedure
+  deleteForever: personProcedure
     .input(z.object({ ids: ids.optional() }))
     .mutation(({ ctx, input }) => deleteForever(ctx.db, ctx.actor, input.ids)),
-  updateInfo: memberProcedure
+  updateInfo: personProcedure
     .input(
       z.object({
         id: z.uuid(),

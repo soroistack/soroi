@@ -1,7 +1,7 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { SearchBox } from "~/features/search/components/SearchBox";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import { signOut } from "~/features/session/functions";
 import { useTimeZoneCookie } from "~/features/session/use-time-zone-cookie";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { NAV_ITEMS } from "~/features/shell/nav-items";
@@ -18,12 +18,6 @@ export function AppShell() {
       <AppHeader
         app="photos"
         domain={SOROI_DOMAIN}
-        workspaces={{
-          workspaces: session.workspaces,
-          currentId: session.workspace?.id ?? null,
-          onSwitch: openWorkspace,
-          reloadTo: "/",
-        }}
         nav={NAV_ITEMS.map((item) => (
           <NavLink key={item.to} to={item.to} exact={item.exact}>
             {item.label}
