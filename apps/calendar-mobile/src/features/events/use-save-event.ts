@@ -26,7 +26,9 @@ export function useSaveEvent(eventId: string | undefined) {
 
 /** The first own calendar that is shown, so a new event lands where the person looks. */
 export function defaultCalendarId(calendars: VisibleCalendar[]) {
-  const own = calendars.filter((calendar) => calendar.role === "owner");
+  const own = calendars.filter(
+    (calendar) => calendar.role === "owner" && !calendar.feed,
+  );
   return (
     own.find((calendar) => calendar.active)?.id ??
     own[0]?.id ??

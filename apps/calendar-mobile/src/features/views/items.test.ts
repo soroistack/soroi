@@ -13,6 +13,10 @@ const calendar: VisibleCalendar = {
   sharedWith: 0,
   listed: true,
   active: true,
+  feed: false,
+  feedUrl: null,
+  feedSyncedAt: null,
+  feedError: null,
 };
 
 function occurrence(changes: Partial<Occurrence>): Occurrence {

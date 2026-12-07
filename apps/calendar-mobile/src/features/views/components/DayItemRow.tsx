@@ -28,7 +28,7 @@ function detailOf(item: DayItem) {
       : `Birthday · ${calendar.name}`;
   }
   const place = occurrence.location ? ` · ${occurrence.location}` : "";
-  return `${time ?? "All day"}${place}`;
+  return `${time ?? "Any time"}${place}`;
 }
 
 /** An event, Notes page or holiday on the day list, filled with its calendar's colour. */

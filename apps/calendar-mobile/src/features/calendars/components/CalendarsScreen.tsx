@@ -1,3 +1,4 @@
+import type { VisibleCalendar } from "~/features/api/types";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -49,11 +50,7 @@ export function CalendarsScreen() {
       <SwitchRow
         key={calendar.id}
         label={calendar.name}
-        detail={
-          calendar.role === "owner"
-            ? undefined
-            : `${calendar.ownerName} · ${calendar.role === "edit" ? "can change" : "can see"}`
-        }
+        detail={detailOf(calendar)}
         lead={dot(hueOf(calendar.color))}
         value={calendar.active}
         onChange={(active) =>
@@ -126,3 +123,9 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
 });
+
+function detailOf(calendar: VisibleCalendar) {
+  if (calendar.feed) return calendar.feedError ?? "From a link";
+  if (calendar.role === "owner") return undefined;
+  return `${calendar.ownerName} · ${calendar.role === "edit" ? "can change" : "can see"}`;
+}

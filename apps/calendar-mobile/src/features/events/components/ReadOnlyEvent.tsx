@@ -86,7 +86,9 @@ export function ReadOnlyEvent({
         <View style={styles.row}>
           <Icon name="lock" color={colors.fgSubtle} size={16} />
           <Text style={[styles.meta, { color: colors.fgSubtle }]}>
-            You can see this calendar but not change it.
+            {calendar?.feed
+              ? "This calendar comes from a link. Change its events at the source."
+              : "You can see this calendar but not change it."}
           </Text>
         </View>
       </ScrollView>

@@ -20,7 +20,8 @@ The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone sh
 
 ## Data rules
 
-- Online only. The server owns every calendar and event. The phone keeps nothing but the account in SecureStore. React Query caches answers in memory, polls the open month every 30 seconds and refetches when the app comes back to the front.
+- Online only. The server owns every calendar and event. The phone keeps nothing but the account in SecureStore. React Query caches answers in memory, polls the open month and the calendar list every 30 seconds and refetches when the app comes back to the front.
+- Calendars from an iCal link (`feed`) are read-only, like on the web. Adding a link stays on the web and in Dayglass; the server reads it, so the phone shows its events.
 - The server is `EXPO_PUBLIC_CALENDAR_URL`, else `https://calendar.soroi.dev`.
 - Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroicalendar://connect` (Expo Go: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sc_…`) is bound to one workspace, lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
 - Requests and answers are superjson, so event times stay `Date` objects both ways.

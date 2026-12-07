@@ -47,7 +47,7 @@ function rowDay(day: DayKey, today: DayKey) {
 
 function rowTime(item: DayItem) {
   if (item.type === "holiday") return "Holiday";
-  return item.time ?? "All day";
+  return item.time ?? "Any time";
 }
 
 /** The widget at the instant `at`: the date and the next items from that day on. */

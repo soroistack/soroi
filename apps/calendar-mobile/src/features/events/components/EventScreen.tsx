@@ -44,12 +44,14 @@ export function EventScreen() {
     );
 
   const all = calendars.data.calendars;
-  const writable = all.filter((calendar) => calendar.role !== "view");
+  const writable = all.filter(
+    (calendar) => calendar.role !== "view" && !calendar.feed,
+  );
   const calendar = occurrence
     ? all.find((row) => row.id === occurrence.calendarId)
     : undefined;
 
-  if (occurrence && (!calendar || calendar.role === "view"))
+  if (occurrence && (!calendar || calendar.role === "view" || calendar.feed))
     return (
       <ReadOnlyEvent
         occurrence={occurrence}

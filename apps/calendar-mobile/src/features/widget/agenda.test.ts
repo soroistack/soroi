@@ -14,6 +14,10 @@ const calendar: VisibleCalendar = {
   sharedWith: 0,
   listed: true,
   active: true,
+  feed: false,
+  feedUrl: null,
+  feedSyncedAt: null,
+  feedError: null,
 };
 
 function event(id: string, title: string, start: string, end: string) {

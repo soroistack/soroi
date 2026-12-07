@@ -31,6 +31,11 @@ export type VisibleCalendar = {
   sharedWith: number;
   listed: boolean;
   active: boolean;
+  // A calendar from an iCal link. The server reads it, so its events are read-only.
+  feed: boolean;
+  feedUrl: string | null;
+  feedSyncedAt: Date | null;
+  feedError: string | null;
 };
 
 export type CalendarList = {

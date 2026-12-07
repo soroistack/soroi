@@ -65,6 +65,7 @@ export function useCalendars() {
   return useQuery({
     queryKey: ["calendars"],
     queryFn: () => query<CalendarList>("calendars.list"),
+    refetchInterval: POLL_MS,
   });
 }
 

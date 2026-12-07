@@ -115,7 +115,7 @@ export function EventForm({
           returnKeyType="done"
         />
 
-        {calendars.length > 1 ? (
+        {calendars.length > 0 ? (
           <View style={styles.group}>
             <Text style={[styles.label, { color: colors.fgMuted }]}>
               Calendar
@@ -130,7 +130,7 @@ export function EventForm({
 
         <View style={[styles.block, { backgroundColor: colors.surface }]}>
           <SwitchRow
-            label="All day"
+            label="Any time"
             value={form.allDay}
             onChange={(allDay) => change({ allDay })}
           />
@@ -221,13 +221,6 @@ export function EventForm({
           )}
         </View>
 
-        <Field
-          label="Place"
-          value={form.location}
-          onChangeText={(location) => change({ location })}
-          placeholder="Optional"
-          maxLength={200}
-        />
         <Field
           label="Notes"
           value={form.notes}
