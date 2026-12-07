@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
 import { fieldsOfForm, moveStartDate } from "~/features/events/event-form";
 import { REPEATS, repeatLabels } from "~/features/events/repeat";
 import { useTRPC } from "~/platform/trpc-client";
@@ -27,6 +28,7 @@ export function EventDialog({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const list = useCalendarList();
   const [form, setForm] = useState(initial);
   const writable = calendars.filter(
     (row) => row.role !== "view" && !row.feed && row.listed,
@@ -37,6 +39,11 @@ export function EventDialog({
   const set = (changes: Partial<EventForm>) =>
     setForm((current) => ({ ...current, ...changes }));
 
+  // A saved event goes to a hidden calendar too. Showing that calendar keeps the event in view.
+  const showTarget = () => {
+    const target = calendars.find((row) => row.id === form.calendarId);
+    if (target && !target.active) list.toggle(target.id, true);
+  };
   const done = {
     onSuccess: () => {
       void queryClient.invalidateQueries({
@@ -49,8 +56,15 @@ export function EventDialog({
     },
     onError: (error: { message: string }) => toast.error(error.message),
   };
-  const create = useMutation(trpc.events.create.mutationOptions(done));
-  const update = useMutation(trpc.events.update.mutationOptions(done));
+  const saved = {
+    ...done,
+    onSuccess: () => {
+      showTarget();
+      done.onSuccess();
+    },
+  };
+  const create = useMutation(trpc.events.create.mutationOptions(saved));
+  const update = useMutation(trpc.events.update.mutationOptions(saved));
   const remove = useMutation(trpc.events.remove.mutationOptions(done));
   const saving = create.isPending || update.isPending;
 
