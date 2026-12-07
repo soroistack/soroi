@@ -1,17 +1,17 @@
+import type { AnyColumn } from "drizzle-orm";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, max, sql } from "drizzle-orm";
 import { logActivity } from "~/features/activity/server/service";
 import { entry, share } from "~/features/entries/server/schema";
 import { group, person } from "~/features/groups/server/schema";
-import { authInvite, authUser } from "~/features/members/server/auth-tables";
-import { displayName, isMember } from "~/features/members/server/members";
+import { authUser } from "~/features/members/server/auth-tables";
+import { displayName, knowsPerson } from "~/features/members/server/members";
 
 // via is the agent's client name when the change comes over MCP.
 // clientId is the device that pushed the change over sync.
 export type Actor = {
   userId: string;
-  workspaceId: string;
   via?: string;
   clientId?: string;
 };
@@ -31,13 +31,16 @@ const notFound = (what: string) =>
 const badRequest = (message: string) =>
   new TRPCError({ code: "BAD_REQUEST", message });
 
+// A person sees and changes a group only while they are linked to a person in it.
+export function inYourGroups(column: AnyColumn, actor: Actor) {
+  return sql`${column} in (select ${person.groupId} from ${person} where ${person.userId} = ${actor.userId})`;
+}
+
 export async function requireGroup(db: DbOrTx, actor: Actor, groupId: string) {
   const [row] = await db
     .select()
     .from(group)
-    .where(
-      and(eq(group.id, groupId), eq(group.workspaceId, actor.workspaceId)),
-    );
+    .where(and(eq(group.id, groupId), inYourGroups(group.id, actor)));
   if (!row) throw notFound("Group");
   return row;
 }
@@ -50,10 +53,7 @@ export async function requirePerson(
   const [row] = await db
     .select({ person })
     .from(person)
-    .innerJoin(group, eq(group.id, person.groupId))
-    .where(
-      and(eq(person.id, personId), eq(group.workspaceId, actor.workspaceId)),
-    );
+    .where(and(eq(person.id, personId), inYourGroups(person.groupId, actor)));
   if (!row) throw notFound("Person");
   return row.person;
 }
@@ -65,21 +65,25 @@ export async function touchGroup(db: DbOrTx, groupId: string) {
     .where(eq(group.id, groupId));
 }
 
-// A linked person must be a member of the workspace, and only once per group.
+// A linked account must be someone the actor knows, or one found by its e-mail, and only once per group.
 async function checkUser(
   db: DbOrTx,
   actor: Actor,
   groupId: string,
   userId: string,
-  exceptPersonId?: string,
+  options: { exceptPersonId?: string; byEmail?: boolean } = {},
 ) {
-  if (!(await isMember(db, actor.workspaceId, userId)))
-    throw badRequest("That person is not in this workspace.");
+  if (
+    !options.byEmail &&
+    userId !== actor.userId &&
+    !(await knowsPerson(db, actor.userId, userId))
+  )
+    throw badRequest("Add that person by e-mail.");
   const [taken] = await db
     .select({ id: person.id })
     .from(person)
     .where(and(eq(person.groupId, groupId), eq(person.userId, userId)));
-  if (taken && taken.id !== exceptPersonId)
+  if (taken && taken.id !== options.exceptPersonId)
     throw badRequest("That member is already in the group.");
 }
 
@@ -112,7 +116,7 @@ function cleanName(name: string) {
   return value.slice(0, 80);
 }
 
-// Every group of the workspace, with the viewer's own balance where they are a person in it.
+// Every group the viewer is in, with their own balance.
 export async function listGroups(db: DbOrTx, actor: Actor) {
   const groups = await db
     .select({
@@ -122,7 +126,7 @@ export async function listGroups(db: DbOrTx, actor: Actor) {
       updatedAt: group.updatedAt,
     })
     .from(group)
-    .where(eq(group.workspaceId, actor.workspaceId))
+    .where(inYourGroups(group.id, actor))
     .orderBy(desc(group.updatedAt));
   if (!groups.length) return [];
   const ids = groups.map((row) => row.id);
@@ -166,7 +170,7 @@ export async function listGroups(db: DbOrTx, actor: Actor) {
         name: item.name,
         isYou: item.userId === actor.userId,
       })),
-    // Null when the viewer is not a person in the group.
+    // Null only for a group the viewer just left.
     myNet: netOf.has(row.id) ? netOf.get(row.id)! : null,
     lastDay: lastOf.get(row.id) ?? null,
   }));
@@ -187,7 +191,6 @@ export async function createGroup(
       .insert(group)
       .values({
         id: input.id,
-        workspaceId: actor.workspaceId,
         name: name.slice(0, 120),
         currency: input.currency,
         createdBy: actor.userId,
@@ -195,13 +198,25 @@ export async function createGroup(
       .returning({ id: group.id });
     const seen = new Set<string>();
     const names: string[] = [];
-    for (const [position, item] of input.people.entries()) {
+    // The maker is always in the group, or it would vanish for them at once.
+    const people = input.people.some((item) => item.userId === actor.userId)
+      ? input.people
+      : [
+          { name: await memberName(tx, actor.userId), userId: actor.userId },
+          ...input.people,
+        ];
+    if (people.length > MAX_PEOPLE)
+      throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
+    for (const [position, item] of people.entries()) {
       if (item.userId) {
         if (seen.has(item.userId))
           throw badRequest("A member is in the list twice.");
         seen.add(item.userId);
-        if (!(await isMember(tx, actor.workspaceId, item.userId)))
-          throw badRequest("That person is not in this workspace.");
+        if (
+          item.userId !== actor.userId &&
+          !(await knowsPerson(tx, actor.userId, item.userId))
+        )
+          throw badRequest("Add that person by e-mail.");
       }
       names.push(cleanName(item.name));
       await tx.insert(person).values({
@@ -293,37 +308,16 @@ export async function checkRoom(db: DbOrTx, groupId: string) {
   return { last: count?.last ?? -1 };
 }
 
-// The workspace invite goes too when no other group still waits for that e-mail.
-async function dropUnusedInvite(tx: DbOrTx, workspaceId: string, email: string) {
-  const [waiting] = await tx
-    .select({ id: person.id })
-    .from(person)
-    .innerJoin(group, eq(group.id, person.groupId))
-    .where(
-      and(
-        eq(group.workspaceId, workspaceId),
-        eq(person.email, email),
-        isNull(person.userId),
-      ),
-    )
-    .limit(1);
-  if (waiting) return;
-  await tx
-    .delete(authInvite)
-    .where(
-      and(eq(authInvite.workspaceId, workspaceId), eq(authInvite.email, email)),
-    );
-}
-
 export async function addPerson(
   db: DbOrTx,
   actor: Actor,
   groupId: string,
   input: PersonInput,
+  options: { byEmail?: boolean } = {},
 ) {
   await requireGroup(db, actor, groupId);
   const count = await checkRoom(db, groupId);
-  if (input.userId) await checkUser(db, actor, groupId, input.userId);
+  if (input.userId) await checkUser(db, actor, groupId, input.userId, options);
   await checkFreeId(db, person, input.id);
   const name = cleanName(input.name);
   const made = await db.transaction(async (tx) => {
@@ -361,7 +355,9 @@ export async function updatePerson(
 ) {
   const current = await requirePerson(db, actor, personId);
   if (input.userId)
-    await checkUser(db, actor, current.groupId, input.userId, personId);
+    await checkUser(db, actor, current.groupId, input.userId, {
+      exceptPersonId: personId,
+    });
   const name = input.name === undefined ? current.name : cleanName(input.name);
   const userId = input.userId === undefined ? current.userId : input.userId;
   const changes: string[] = [];
@@ -407,8 +403,6 @@ export async function removePerson(db: DbOrTx, actor: Actor, personId: string) {
       await tx.delete(entry).where(inArray(entry.id, gone));
     }
     await tx.delete(person).where(eq(person.id, personId));
-    if (current.email && !current.userId)
-      await dropUnusedInvite(tx, actor.workspaceId, current.email);
     await logActivity(tx, actor, {
       groupId: current.groupId,
       kind: "person_removed",

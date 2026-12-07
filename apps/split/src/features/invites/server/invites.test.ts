@@ -18,14 +18,16 @@ const tag = workspaceId.slice(0, 8);
 const ownerEmail = `owner-${tag}@soroi.test`;
 const memberEmail = `member-${tag}@soroi.test`;
 const friendEmail = `friend-${tag}@soroi.test`;
+const unverifiedEmail = `unverified-${tag}@soroi.test`;
 
 async function addUser(
   actor: { userId: string },
   email: string,
   role: string | null,
+  verified = true,
 ) {
   await db.execute(
-    sql`insert into auth.users (id, email, name, email_verified_at) values (${actor.userId}, ${email}, null, now())`,
+    sql`insert into auth.users (id, email, name, email_verified_at) values (${actor.userId}, ${email}, null, ${verified ? sql`now()` : null})`,
   );
   if (role)
     await db.execute(
@@ -33,26 +35,22 @@ async function addUser(
     );
 }
 
-async function inviteRow(email: string) {
-  const result = await db.execute<{ n: number }>(
-    sql`select count(*)::int as n from auth.invites where workspace_id = ${workspaceId} and email = ${email}`,
-  );
-  return result.rows[0]!.n;
-}
-
 beforeAll(async () => {
   await db.execute(
     sql`insert into auth.workspaces (id, name) values (${workspaceId}, 'Invites')`,
   );
   await addUser(owner, ownerEmail, "owner");
-  await addUser(member, memberEmail, "member");
+  // Shares no workspace with the owner. An e-mail finds the account anyway.
+  await addUser(member, memberEmail, null);
 });
 
 afterAll(async () => {
-  await db.execute(sql`delete from split.group where workspace_id = ${workspaceId}`);
+  await db.execute(
+    sql`delete from split.group where created_by = ${owner.userId}`,
+  );
   await db.execute(sql`delete from auth.workspaces where id = ${workspaceId}`);
   await db.execute(
-    sql`delete from auth.users where email in (${ownerEmail}, ${memberEmail}, ${friendEmail})`,
+    sql`delete from auth.users where email in (${ownerEmail}, ${memberEmail}, ${friendEmail}, ${unverifiedEmail})`,
   );
   await pool.end();
 });
@@ -72,7 +70,7 @@ describe("invites by e-mail", () => {
     expect(nameFromEmail("jaan@example.com")).toBe("Jaan");
   });
 
-  it("links a workspace member at once, without an invite", async () => {
+  it("links an account with the e-mail at once, without an invite", async () => {
     const groupId = await emptyGroup();
     const made = await invitePerson(db, owner, groupId, {
       email: memberEmail.toUpperCase(),
@@ -83,7 +81,13 @@ describe("invites by e-mail", () => {
       userId: member.userId,
       email: null,
     });
-    expect(await inviteRow(memberEmail)).toBe(0);
+    expect(
+      (await getGroup(db, member, groupId)).people.some((item) => item.isYou),
+    ).toBe(true);
+
+    // Removing the person takes the group away from them.
+    await removePerson(db, owner, made.id);
+    await expect(getGroup(db, member, groupId)).rejects.toThrow(/not found/);
   });
 
   it("invites a new person, who is linked once they join", async () => {
@@ -92,7 +96,6 @@ describe("invites by e-mail", () => {
       email: ` ${friendEmail} `,
     });
     expect(made.invite).toBe("sent");
-    expect(await inviteRow(friendEmail)).toBe(1);
     let group = await getGroup(db, owner, groupId);
     expect(group.people.find((item) => item.id === made.id)).toMatchObject({
       name: "Friend",
@@ -107,8 +110,10 @@ describe("invites by e-mail", () => {
       invite: "sent",
     });
 
-    const friend = { userId: randomUUID(), workspaceId };
-    await addUser(friend, friendEmail, "member");
+    // The friend signs up without a workspace.
+    const friend = { userId: randomUUID() };
+    await expect(getGroup(db, friend, groupId)).rejects.toThrow(/not found/);
+    await addUser(friend, friendEmail, null);
     await claimInvites(db, friend, { email: friendEmail, emailVerified: true });
     group = await getGroup(db, friend, groupId);
     expect(group.people.find((item) => item.id === made.id)).toMatchObject({
@@ -121,24 +126,17 @@ describe("invites by e-mail", () => {
     );
   });
 
-  it("lets only owners and admins invite someone new", async () => {
+  it("invites an account whose e-mail is not verified, instead of linking it", async () => {
     const groupId = await emptyGroup();
-    await expect(
-      invitePerson(db, member, groupId, { email: `x-${tag}@soroi.test` }),
-    ).rejects.toThrow(/owners and admins/);
+    await addUser({ userId: randomUUID() }, unverifiedEmail, null, false);
+    const made = await invitePerson(db, owner, groupId, {
+      email: unverifiedEmail,
+    });
+    expect(made.invite).toBe("sent");
     const group = await getGroup(db, owner, groupId);
-    expect(group.people).toHaveLength(1);
-  });
-
-  it("drops the invite when the last waiting person is removed", async () => {
-    const email = `gone-${tag}@soroi.test`;
-    const first = await emptyGroup();
-    const second = await emptyGroup();
-    const a = await invitePerson(db, owner, first, { email, name: "Gone" });
-    const b = await invitePerson(db, owner, second, { email });
-    await removePerson(db, owner, a.id);
-    expect(await inviteRow(email)).toBe(1);
-    await removePerson(db, owner, b.id);
-    expect(await inviteRow(email)).toBe(0);
+    expect(group.people.find((item) => item.id === made.id)).toMatchObject({
+      userId: null,
+      email: unverifiedEmail,
+    });
   });
 });

@@ -7,7 +7,7 @@ export function ActivityPage() {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:px-6">
         <PageHeader
           title="Activity"
-          description="Every change in every group of the workspace, newest first."
+          description="Every change in your groups, newest first."
         />
         <ActivityFeed />
       </div>

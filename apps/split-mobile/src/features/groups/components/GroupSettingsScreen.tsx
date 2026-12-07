@@ -24,7 +24,7 @@ import { ScreenState } from "~/features/ui/components/ScreenState";
 
 function inviteMessage(invite: InviteResult, email: string) {
   if (invite === "linked")
-    return `${email} is in this workspace, so they see the group now.`;
+    return `${email} has a Soroi account, so they see the group now.`;
   if (invite === "sent") return `Invite sent to ${email}.`;
   return `Added ${email}. E-mail is not set up yet, so no invite went out. Send it again later.`;
 }
@@ -169,7 +169,7 @@ export function GroupSettingsScreen() {
         <View style={styles.section}>
           <Field
             label="Add someone"
-            hint="A name adds a guest. An e-mail invites the person to this workspace, so they see their own balance."
+            hint="A name adds a guest. With an e-mail the person sees the group and their own balance."
             placeholder="Name or e-mail"
             value={someone}
             onChangeText={setSomeone}
@@ -189,7 +189,7 @@ export function GroupSettingsScreen() {
         {missing.length ? (
           <View style={styles.section}>
             <Text style={[styles.label, { color: colors.fgMuted }]}>
-              Add a workspace member
+              Add someone you know
             </Text>
             <View style={styles.choices}>
               {missing.map((member) => (

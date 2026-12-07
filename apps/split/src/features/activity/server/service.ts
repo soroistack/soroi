@@ -3,6 +3,7 @@ import type { DbOrTx } from "~/platform/db";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { activity } from "~/features/activity/server/schema";
 import { group } from "~/features/groups/server/schema";
+import { inYourGroups } from "~/features/groups/server/service";
 import { authUser } from "~/features/members/server/auth-tables";
 
 export type ActivityKind =
@@ -30,7 +31,6 @@ export async function logActivity(
 ) {
   await db.insert(activity).values({
     groupId: item.groupId,
-    workspaceId: actor.workspaceId,
     actorId: actor.userId,
     via: actor.via ?? null,
     kind: item.kind,
@@ -51,7 +51,7 @@ function parseCursor(cursor: string | null | undefined) {
   return { at: date, id };
 }
 
-// Newest first, for the whole workspace or one group.
+// Newest first, for all of the viewer's groups or one group.
 export async function listActivity(
   db: DbOrTx,
   actor: Actor,
@@ -78,7 +78,7 @@ export async function listActivity(
     .leftJoin(authUser, eq(authUser.id, activity.actorId))
     .where(
       and(
-        eq(activity.workspaceId, actor.workspaceId),
+        inYourGroups(activity.groupId, actor),
         input.groupId ? eq(activity.groupId, input.groupId) : undefined,
         after
           ? sql`(${activity.createdAt}, ${activity.id}) < (${after.at.toISOString()}::timestamptz, ${after.id}::uuid)`

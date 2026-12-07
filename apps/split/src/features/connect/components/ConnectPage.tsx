@@ -13,14 +13,12 @@ export function ConnectPage({
   challenge,
   state,
   redirect,
-  workspace,
   email,
   search,
 }: {
   challenge: string;
   state: string;
   redirect: string;
-  workspace: string;
   email: string;
   search: Record<string, string | number>;
 }) {
@@ -31,9 +29,7 @@ export function ConnectPage({
     event.preventDefault();
     setStep("busy");
     setError(null);
-    const result = await connectApp({ data: { challenge } }).catch(
-      () => null,
-    );
+    const result = await connectApp({ data: { challenge } }).catch(() => null);
     if (!result) {
       setError("Could not connect. Try again.");
       setStep("ask");
@@ -74,14 +70,12 @@ export function ConnectPage({
             This link is broken. Start sign-in again in the Split app.
           </p>
         ) : step === "done" ? (
-          <p className="text-fg-muted">
-            Connected. Go back to the app.
-          </p>
+          <p className="text-fg-muted">Connected. Go back to the app.</p>
         ) : (
           <p className="text-fg-muted">
-            The Split app on your phone gets access to the groups of{" "}
-            <strong className="text-fg">{workspace}</strong> as {email}. Connect
-            only if you just started sign-in in the app.
+            The Split app on your phone gets access to your groups as{" "}
+            <strong className="text-fg">{email}</strong>. Connect only if you
+            just started sign-in in the app.
           </p>
         )}
       </div>

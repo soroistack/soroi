@@ -141,7 +141,7 @@ async function storedResult(
     .from(pushed)
     .where(
       and(
-        eq(pushed.workspaceId, actor.workspaceId),
+        eq(pushed.userId, actor.userId),
         eq(pushed.clientId, clientId),
         eq(pushed.id, id),
       ),
@@ -161,7 +161,7 @@ async function pushOne(
 ): Promise<Stored> {
   const before = await storedResult(db, actor, clientId, m.id);
   if (before) return before;
-  const record = { workspaceId: actor.workspaceId, clientId, id: m.id };
+  const record = { userId: actor.userId, clientId, id: m.id };
   try {
     return await db.transaction(async (tx) => {
       const value = await apply(tx, actor, m);

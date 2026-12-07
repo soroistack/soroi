@@ -23,7 +23,7 @@ export function GroupsScreen() {
   return (
     <View style={styles.screen}>
       <AppHeader
-        subtitle={account?.workspace}
+        subtitle={account?.email}
         actions={
           <>
             <HeaderButton

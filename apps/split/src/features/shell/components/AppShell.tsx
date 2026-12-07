@@ -1,6 +1,6 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import { signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -11,12 +11,6 @@ export function AppShell() {
       <AppHeader
         app="split"
         domain={SOROI_DOMAIN}
-        workspaces={{
-          workspaces: session.workspaces,
-          currentId: session.workspace?.id ?? null,
-          onSwitch: openWorkspace,
-          reloadTo: "/",
-        }}
         nav={
           <>
             <NavLink to="/" exact>

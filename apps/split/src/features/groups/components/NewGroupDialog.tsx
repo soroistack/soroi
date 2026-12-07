@@ -156,7 +156,7 @@ export function NewGroupDialog({ onClose }: { onClose: () => void }) {
 
         {members.some((member) => member.userId !== me.id) ? (
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">From the workspace</span>
+            <span className="text-sm font-medium">People you know</span>
             <div className="flex flex-wrap gap-2">
               {members
                 .filter((member) => member.userId !== me.id)

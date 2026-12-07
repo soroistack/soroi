@@ -32,7 +32,7 @@ export function GroupList() {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 overflow-y-auto px-4 py-10 sm:px-6">
       <PageHeader
         title="Split"
-        description="Shared costs of trips, flats and teams. Everyone in the workspace sees these groups."
+        description="Shared costs of trips, flats and teams. Everyone you add sees the group."
         actions={
           <Button variant="primary" onClick={() => setCreating(true)}>
             <Plus />

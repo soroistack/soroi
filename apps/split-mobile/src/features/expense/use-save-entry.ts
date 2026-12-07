@@ -10,7 +10,10 @@ export function useSaveEntry(entry: EntryData | undefined) {
   const save = useSaveMutation();
   const [baseRevision, setBaseRevision] = useState(entry?.revision);
 
-  function submit(input: Omit<EntryInput, "baseRevision">, onSaved: () => void) {
+  function submit(
+    input: Omit<EntryInput, "baseRevision">,
+    onSaved: () => void,
+  ) {
     save.mutate(
       { ...input, baseRevision },
       {

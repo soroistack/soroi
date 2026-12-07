@@ -17,7 +17,7 @@ import { Field } from "~/features/ui/components/Field";
 const firstName = (name: string, email: string) =>
   (name.trim() || email.split("@")[0] || "Me").split(" ")[0]!;
 
-/** A new group: you are in it, linked to your account. Others are workspace members or guests by name. */
+/** A new group: you are in it, linked to your account. Others are people you know or guests by name. */
 export function NewGroupScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -117,7 +117,7 @@ export function NewGroupScreen() {
         {others.length ? (
           <View style={styles.section}>
             <Text style={[styles.label, { color: colors.fgMuted }]}>
-              From {account?.workspace}
+              People you know
             </Text>
             <View style={styles.choices}>
               {others.map((member) => (

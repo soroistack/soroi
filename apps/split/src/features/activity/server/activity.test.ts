@@ -41,10 +41,10 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.execute(
-    sql`delete from split.share where entry_id in (select e.id from split.entry e join split.group g on g.id = e.group_id where g.workspace_id in (${workspaceId}, ${otherWorkspace}))`,
+    sql`delete from split.share where entry_id in (select e.id from split.entry e join split.group g on g.id = e.group_id where g.created_by in (${mari.userId}, ${jaan.userId}, ${stranger.userId}))`,
   );
   await db.execute(
-    sql`delete from split.group where workspace_id in (${workspaceId}, ${otherWorkspace})`,
+    sql`delete from split.group where created_by in (${mari.userId}, ${jaan.userId}, ${stranger.userId})`,
   );
   await db.execute(
     sql`delete from auth.workspaces where id in (${workspaceId}, ${otherWorkspace})`,
@@ -88,24 +88,25 @@ const texts = async (groupId: string) =>
 describe("activity", () => {
   it("logs who changed what, newest first", async () => {
     const { id, t, dinner } = await trip();
+    // Jaan sees and changes the group once a person in it links to him.
+    await updatePerson(db, mari, t, { name: "Toomas", userId: jaan.userId });
     const { id: entryId } = await saveEntry(db, mari, dinner(9000));
     await saveEntry(db, jaan, { ...dinner(9600), entryId });
     await saveEntry(db, jaan, { ...dinner(9600), entryId });
     await deleteEntry(db, jaan, entryId);
     await restoreEntry(db, mari, entryId);
-    await updatePerson(db, mari, t, { name: "Toomas", userId: jaan.userId });
 
     expect(await texts(id)).toEqual([
-      ["Mari Tamm", "linked Toomas to Jaan Kask"],
       ["Mari Tamm", 'brought back "Dinner" (€96.00)'],
       ["Jaan Kask", 'deleted "Dinner" (€96.00)'],
       ["Jaan Kask", 'edited "Dinner" (€96.00)', "amount €90.00 → €96.00"],
       ["Mari Tamm", 'added "Dinner" (€90.00), paid by Mari'],
+      ["Mari Tamm", "linked Toomas to Jaan Kask"],
       ["Mari Tamm", "created the group with Mari, Toomas"],
     ]);
   });
 
-  it("keeps the log inside its workspace", async () => {
+  it("shows the log only to people in the group", async () => {
     const { id } = await trip();
     expect((await listActivity(db, stranger, {})).items).toEqual([]);
     expect((await listActivity(db, stranger, { groupId: id })).items).toEqual(

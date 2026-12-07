@@ -41,20 +41,7 @@ export const userProcedure = publicProcedure.use(async ({ next }) => {
   return next({ ctx: { user } });
 });
 
-// Groups belong to a workspace. Every member may read and change them.
-export const memberProcedure = userProcedure.use(async ({ ctx, next }) => {
-  const current = await auth.workspaces.current();
-  if (!current) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Pick a workspace first.",
-    });
-  }
-  return next({
-    ctx: {
-      workspace: current.workspace,
-      role: current.role,
-      actor: { userId: ctx.user.id, workspaceId: current.workspace.id },
-    },
-  });
-});
+// Groups belong to the people in them, whatever workspace is active. The service checks each group.
+export const personProcedure = userProcedure.use(({ ctx, next }) =>
+  next({ ctx: { actor: { userId: ctx.user.id } } }),
+);

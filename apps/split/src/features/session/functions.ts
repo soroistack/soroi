@@ -7,10 +7,7 @@ import { auth } from "~/platform/auth";
 export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
   if (!user) return null;
-  const [current, workspaces] = await Promise.all([
-    auth.workspaces.current(),
-    auth.workspaces.list(),
-  ]);
+  const current = await auth.workspaces.current();
   const color = await viewerColor(
     auth.workspaces,
     current?.workspace.id,
@@ -19,8 +16,6 @@ export const getSession = createServerFn().handler(async () => {
   return {
     user: { id: user.id, email: user.email, name: user.name, color },
     workspace: current?.workspace ?? null,
-    role: current?.role ?? null,
-    workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
   };
 });
 
@@ -29,12 +24,3 @@ export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
 );
-
-export const switchWorkspace = createServerFn({ method: "POST" })
-  .validator((data: { workspaceId: string }) => data)
-  .handler(({ data }) => auth.workspaces.switch(data));
-
-// The switcher opens the home page afterwards: groups of the old workspace do not exist in the new one.
-export function openWorkspace(workspaceId: string) {
-  return switchWorkspace({ data: { workspaceId } });
-}

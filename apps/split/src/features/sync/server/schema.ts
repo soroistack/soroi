@@ -17,12 +17,13 @@ export const removed = splitSchema.table(
   {
     kind: text().$type<"group" | "person" | "entry">().notNull(),
     id: uuid().notNull(),
-    workspaceId: uuid().notNull(),
+    // The group the row was in. For a group, its own id.
+    groupId: uuid().notNull(),
     xid: changedIn(),
   },
   (table) => [
     primaryKey({ columns: [table.kind, table.id] }),
-    index().on(table.workspaceId),
+    index().on(table.groupId),
   ],
 );
 
@@ -30,7 +31,7 @@ export const removed = splitSchema.table(
 export const pushed = splitSchema.table(
   "pushed",
   {
-    workspaceId: uuid().notNull(),
+    userId: uuid().notNull(),
     clientId: text().notNull(),
     id: uuid().notNull(),
     result: jsonb().notNull(),
@@ -39,7 +40,7 @@ export const pushed = splitSchema.table(
       .default(sql`now()`),
   },
   (table) => [
-    primaryKey({ columns: [table.workspaceId, table.clientId, table.id] }),
+    primaryKey({ columns: [table.userId, table.clientId, table.id] }),
     index().on(table.createdAt),
   ],
 );

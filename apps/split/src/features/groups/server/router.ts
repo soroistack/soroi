@@ -21,62 +21,62 @@ import {
   invitePerson,
   resendInvite,
 } from "~/features/invites/server/service";
-import { workspaceMembers } from "~/features/members/server/members";
-import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+import { peopleKnownTo } from "~/features/members/server/members";
+import { createTRPCRouter, personProcedure } from "~/platform/trpc";
 
 export const groupsRouter = createTRPCRouter({
-  list: memberProcedure.query(async ({ ctx }) => {
+  list: personProcedure.query(async ({ ctx }) => {
     await claimInvites(ctx.db, ctx.actor, ctx.user);
     return listGroups(ctx.db, ctx.actor);
   }),
 
-  // Workspace members, to add to a group as linked people.
-  members: memberProcedure.query(({ ctx }) =>
-    workspaceMembers(ctx.db, ctx.actor.workspaceId),
+  // People the viewer knows from their workspaces and groups, to link without an e-mail invite.
+  members: personProcedure.query(({ ctx }) =>
+    peopleKnownTo(ctx.db, ctx.actor.userId),
   ),
 
-  create: memberProcedure
+  create: personProcedure
     .input(groupCreateInput)
     .mutation(({ ctx, input }) => createGroup(ctx.db, ctx.actor, input)),
 
-  update: memberProcedure
+  update: personProcedure
     .input(groupUpdateInput)
     .mutation(({ ctx, input }) =>
       updateGroup(ctx.db, ctx.actor, input.groupId, input),
     ),
 
-  delete: memberProcedure
+  delete: personProcedure
     .input(groupRef)
     .mutation(({ ctx, input }) =>
       deleteGroup(ctx.db, ctx.actor, input.groupId),
     ),
 
-  addPerson: memberProcedure
+  addPerson: personProcedure
     .input(personAddInput)
     .mutation(({ ctx, input }) =>
       addPerson(ctx.db, ctx.actor, input.groupId, input),
     ),
 
-  // Adds someone by e-mail and invites them to the workspace when they are not in it yet.
-  invitePerson: memberProcedure
+  // Adds someone by e-mail: links their account, or e-mails them an invite to the group.
+  invitePerson: personProcedure
     .input(personInviteInput)
     .mutation(({ ctx, input }) =>
       invitePerson(ctx.db, ctx.actor, input.groupId, input),
     ),
 
-  resendInvite: memberProcedure
+  resendInvite: personProcedure
     .input(personRef)
     .mutation(({ ctx, input }) =>
       resendInvite(ctx.db, ctx.actor, input.personId),
     ),
 
-  updatePerson: memberProcedure
+  updatePerson: personProcedure
     .input(personUpdateInput)
     .mutation(({ ctx, input }) =>
       updatePerson(ctx.db, ctx.actor, input.personId, input),
     ),
 
-  removePerson: memberProcedure
+  removePerson: personProcedure
     .input(personRef)
     .mutation(({ ctx, input }) =>
       removePerson(ctx.db, ctx.actor, input.personId),

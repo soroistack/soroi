@@ -11,7 +11,7 @@ import { Choice } from "~/features/ui/components/Choice";
 import { Field } from "~/features/ui/components/Field";
 import { Icon } from "~/features/ui/components/Icon";
 
-/** One person of a group: rename, link to a workspace member, resend an invite, remove. */
+/** One person of a group: rename, link to someone you know, resend an invite, remove. */
 export function PersonSettingsRow({
   person,
   members,
@@ -89,10 +89,7 @@ export function PersonSettingsRow({
         </Pressable>
       </View>
       <View style={styles.account}>
-        <Text
-          numberOfLines={1}
-          style={[styles.sub, { color: colors.fgMuted }]}
-        >
+        <Text numberOfLines={1} style={[styles.sub, { color: colors.fgMuted }]}>
           {account}
         </Text>
         {invited ? (
@@ -105,9 +102,11 @@ export function PersonSettingsRow({
                 { personId: person.id },
                 {
                   onSuccess: () =>
-                    Alert.alert("Invite sent", `Sent again to ${person.email}.`),
-                  onError: (error) =>
-                    Alert.alert("Not sent", error.message),
+                    Alert.alert(
+                      "Invite sent",
+                      `Sent again to ${person.email}.`,
+                    ),
+                  onError: (error) => Alert.alert("Not sent", error.message),
                 },
               )
             }
@@ -138,8 +137,7 @@ export function PersonSettingsRow({
           {members
             .filter(
               (item) =>
-                item.userId === person.userId ||
-                !takenUserIds.has(item.userId),
+                item.userId === person.userId || !takenUserIds.has(item.userId),
             )
             .map((item) => (
               <Choice

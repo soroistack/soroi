@@ -83,30 +83,30 @@ export function PersonRow({
           </Button>
         </div>
       ) : (
-      <select
-        value={person.userId ?? ""}
-        onChange={(event) =>
-          update.mutate({
-            personId: person.id,
-            userId: event.target.value || null,
-          })
-        }
-        aria-label={`Account of ${person.name}`}
-        className={cn(inputClasses, "h-9")}
-      >
-        <option value="">Guest, no account</option>
-        {members
-          .filter(
-            (member) =>
-              member.userId === person.userId ||
-              !takenUserIds.has(member.userId),
-          )
-          .map((member) => (
-            <option key={member.userId} value={member.userId}>
-              {member.name.trim() || member.email}
-            </option>
-          ))}
-      </select>
+        <select
+          value={person.userId ?? ""}
+          onChange={(event) =>
+            update.mutate({
+              personId: person.id,
+              userId: event.target.value || null,
+            })
+          }
+          aria-label={`Account of ${person.name}`}
+          className={cn(inputClasses, "h-9")}
+        >
+          <option value="">Guest, no account</option>
+          {members
+            .filter(
+              (member) =>
+                member.userId === person.userId ||
+                !takenUserIds.has(member.userId),
+            )
+            .map((member) => (
+              <option key={member.userId} value={member.userId}>
+                {member.name.trim() || member.email}
+              </option>
+            ))}
+        </select>
       )}
       <ConfirmButton
         variant="ghost"

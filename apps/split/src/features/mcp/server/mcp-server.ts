@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Split keeps shared expenses of a workspace in groups; every member may read and change them. A group has people (workspace members or guests by name), expenses and payments, all in the group's currency. Find groups with list_groups and read balances and the settle-up plan with read_group. Add expenses with add_expense (split equal, exact, percent or shares) and payments back with record_payment. \"me\" is the caller's own person. Give the user the link from the answer.";
+  "Soroi Split keeps shared expenses in groups. A person sees and changes the groups they are in. A group has people (Soroi accounts or guests by name), expenses and payments, all in the group's currency. Find groups with list_groups and read balances and the settle-up plan with read_group. Add expenses with add_expense (split equal, exact, percent or shares) and payments back with record_payment. \"me\" is the caller's own person. Give the user the link from the answer.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -74,7 +74,6 @@ export async function handleMcpRequest(request: Request) {
     db,
     actor: {
       userId: claims.userId,
-      workspaceId: claims.workspaceId,
       canWrite: claims.access === "write",
       via: claims.clientName,
     },

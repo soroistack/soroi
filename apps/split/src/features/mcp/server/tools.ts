@@ -119,7 +119,7 @@ export const tools: McpTool[] = [
     name: "list_groups",
     title: "List groups",
     description:
-      "Lists the expense groups of the workspace, last changed first, with the caller's own balance where they are in the group.",
+      "Lists the caller's expense groups, last changed first, with their own balance.",
     write: false,
     input: z.object({}),
     run: async (ctx) => {
@@ -252,7 +252,7 @@ export const tools: McpTool[] = [
     name: "add_person",
     title: "Add person",
     description:
-      "Adds a person to a group by name, or by e-mail. With an e-mail, Split links a workspace member, or e-mails an invite to join the workspace (owners and admins only).",
+      "Adds a person to a group by name, or by e-mail. With an e-mail, Split links the Soroi account with that e-mail, or e-mails an invite to join the group.",
     write: true,
     input: z.object({
       group: groupRef,
@@ -268,8 +268,9 @@ export const tools: McpTool[] = [
           name: input.name,
         });
         const how = {
-          linked: "They are a workspace member, so Split linked them.",
-          sent: "Split e-mailed them an invite to the workspace.",
+          linked:
+            "They have a Soroi account, so Split linked them and they see the group now.",
+          sent: "Split e-mailed them an invite to the group.",
           email_off: "E-mail is not set up yet, so no invite went out.",
         }[made.invite];
         return { text: `Added ${input.email} to "${found.name}". ${how}` };

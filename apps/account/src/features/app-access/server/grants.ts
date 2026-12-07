@@ -26,18 +26,13 @@ const API_TOKENS = [
   "grant select, insert, update, delete on auth.rate_limits to {role}",
 ];
 
-// Split invites people by e-mail from its phone app and MCP tools, through auth.invites.send.
-const INVITES = [
-  "grant select, insert, update, delete on auth.invites to {role}",
-];
-
 const EXTRA: Partial<Record<string, string[]>> = {
   // Deleting a workspace deletes its secrets.
   secrets: [...API_TOKENS, "grant references (id) on auth.workspaces to {role}"],
   calendar: API_TOKENS,
   docs: API_TOKENS,
   sheets: API_TOKENS,
-  split: [...API_TOKENS, ...INVITES],
+  split: API_TOKENS,
   time: API_TOKENS,
 };
 

@@ -4,6 +4,7 @@ import { putGrant } from "~/features/connect/grants";
 import { auth } from "~/platform/auth";
 
 // Makes an API token for the phone app and keeps it for one PKCE exchange.
+// Tokens are bound to a workspace; Split reads only the person from it.
 // Needs a sign-in in the last 15 minutes. Else it returns reauth_required, and the page sends
 // the person to Account's /reauth.
 export const connectApp = createServerFn({ method: "POST" })
@@ -27,7 +28,6 @@ export const connectApp = createServerFn({ method: "POST" })
     const code = putGrant(
       {
         token: result.token,
-        workspace: current.workspace.name,
         email: user.email,
       },
       data.challenge,

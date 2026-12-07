@@ -19,7 +19,7 @@ export type PersonData = {
   id: string;
   name: string;
   userId: string | null;
-  /** Set while an invite to the workspace waits. */
+  /** Set while an invite waits. */
   email: string | null;
   isYou: boolean;
 };
@@ -98,5 +98,5 @@ export type EntryInput = {
 
 export type PersonInput = { name: string; userId?: string | null };
 
-/** linked: the e-mail was a workspace member already. email_off: no e-mail is set up, so nothing was sent. */
+/** linked: the e-mail has a Soroi account already. email_off: no e-mail is set up, so nothing was sent. */
 export type InviteResult = "linked" | "sent" | "email_off";

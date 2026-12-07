@@ -42,10 +42,10 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.execute(
-    sql`delete from split.share where entry_id in (select e.id from split.entry e join split.group g on g.id = e.group_id where g.workspace_id in (${workspaceId}, ${otherWorkspace}))`,
+    sql`delete from split.share where entry_id in (select e.id from split.entry e join split.group g on g.id = e.group_id where g.created_by in (${mari.userId}, ${jaan.userId}, ${stranger.userId}))`,
   );
   await db.execute(
-    sql`delete from split.group where workspace_id in (${workspaceId}, ${otherWorkspace})`,
+    sql`delete from split.group where created_by in (${mari.userId}, ${jaan.userId}, ${stranger.userId})`,
   );
   await db.execute(
     sql`delete from auth.workspaces where id in (${workspaceId}, ${otherWorkspace})`,
@@ -76,7 +76,7 @@ const net = (data: Awaited<ReturnType<typeof getGroup>>) =>
   Object.fromEntries(data.balances.map((row) => [row.personId, row.net]));
 
 describe("groups", () => {
-  it("keeps groups inside their workspace", async () => {
+  it("shows a group only to the people linked in it", async () => {
     const { id } = await tripGroup();
     await expect(getGroup(db, stranger, id)).rejects.toThrow(/not found/);
     expect((await listGroups(db, stranger)).some((row) => row.id === id)).toBe(
@@ -84,14 +84,14 @@ describe("groups", () => {
     );
   });
 
-  it("refuses to link someone from another workspace", async () => {
+  it("links a stranger only by e-mail", async () => {
     await expect(
       createGroup(db, mari, {
         name: "Bad",
         currency: "EUR",
         people: [{ name: "Stranger", userId: stranger.userId }],
       }),
-    ).rejects.toThrow(/not in this workspace/);
+    ).rejects.toThrow(/by e-mail/);
   });
 
   it("marks the viewer's own person and balance", async () => {
