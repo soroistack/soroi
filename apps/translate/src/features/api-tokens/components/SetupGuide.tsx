@@ -36,7 +36,7 @@ bun translate pull --branch <name> # a feature's texts, on its git branch`;
         </p>
         <CodeBlock code={script} label="package.json script" />
       </div>
-      <TokenSettings slug={slug} />
+      <TokenSettings slug={slug} title="2. Token" />
       <div className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">3. Every day</h3>
         <CodeBlock code={daily} label="commands" />

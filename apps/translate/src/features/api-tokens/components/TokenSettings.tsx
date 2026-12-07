@@ -12,7 +12,13 @@ import { CodeBlock } from "~/ui/CodeBlock";
 import { formatTime } from "~/ui/format-time";
 import { Input } from "~/ui/Input";
 
-export function TokenSettings({ slug }: { slug: string }) {
+export function TokenSettings({
+  slug,
+  title,
+}: {
+  slug: string;
+  title: string;
+}) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: tokens } = useSuspenseQuery(
@@ -36,7 +42,7 @@ export function TokenSettings({ slug }: { slug: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium">2. Token</h3>
+      <h3 className="text-sm font-medium">{title}</h3>
       <p className="text-caption text-fg-subtle">
         The translate CLI needs a token on your machine and in CI. Make one for
         each, e.g. a read-only one for CI. Changes made with a token show its
