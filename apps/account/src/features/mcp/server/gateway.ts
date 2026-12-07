@@ -16,6 +16,7 @@ import {
 } from "~/features/mcp/server/connections";
 import { MCP_CORS_HEADERS, mcpOAuth } from "~/features/mcp/server/oauth";
 import {
+  connectionAccess,
   pickWorkspace,
   prefixTool,
   widestAccess,
@@ -25,17 +26,37 @@ import { env } from "~/platform/env";
 const LIST_TIMEOUT_MS = 5_000;
 const CALL_TIMEOUT_MS = 60_000;
 
-const INSTRUCTIONS =
-  "Soroi is a suite of dev tools: Deploy, Git, Issues, Notes, Design, Translate, Analytics, Posts, Secrets and Errors. Each tool name starts with its app, e.g. deploy_list_apps. The person decides in Soroi Account settings which apps and workspaces you may read or change. Call list_workspaces first when the person has several workspaces, and pass `workspace` to app tools. Soroi apps have no AI of their own: you do the thinking, the apps store the results.";
+const ABOUT =
+  "Soroi is a suite of dev tools: Deploy, Git, Issues, Notes, Design, Translate, Analytics, Posts, Secrets and Errors. Each tool name starts with its app, e.g. deploy_list_apps. Soroi apps have no AI of their own: you do the thinking, the apps store the results.";
 
-type Agent = { userId: string; connectionId: string; clientName: string };
+function instructions(agent: Agent) {
+  if (agent.workspaceId) {
+    return `${ABOUT} This connection works in one workspace, which the person picked. In Soroi Account settings, MCP, they set the workspace and which apps you may read or change. Changes there apply on your next call.`;
+  }
+  return `${ABOUT} The person decides in Soroi Account settings which apps and workspaces you may read or change. Call list_workspaces first when the person has several workspaces, and pass \`workspace\` to app tools.`;
+}
+
+// workspaceId is null for agents connected before people picked a workspace: they reach every workspace.
+type Agent = {
+  userId: string;
+  connectionId: string;
+  clientName: string;
+  workspaceId: string | null;
+};
+
+async function agentAccess(agent: Agent) {
+  return connectionAccess(
+    await accessOf(agent.userId, agent.connectionId),
+    agent.workspaceId,
+  );
+}
 
 function text(message: string, isError = false) {
   return { content: [{ type: "text" as const, text: message }], isError };
 }
 
 async function listAppTools(agent: Agent) {
-  const access = await accessOf(agent.userId);
+  const access = await agentAccess(agent);
   const lists = await Promise.all(
     reachableApps().map(async (app) => {
       const widest = widestAccess(access, app);
@@ -48,7 +69,7 @@ async function listAppTools(agent: Agent) {
       );
       if (!answer.ok) return [];
       const tools = (answer.result as { tools?: AppTool[] }).tools ?? [];
-      return tools.map((tool) => prefixTool(app, tool));
+      return tools.map((tool) => prefixTool(app, tool, !agent.workspaceId));
     }),
   );
   return lists.flat();
@@ -60,12 +81,13 @@ function claimsFor(
   workspaceId: string,
   access: RelayClaims["access"],
 ): RelayClaims {
-  return { app, workspaceId, access, ...agent };
+  const { userId, connectionId, clientName } = agent;
+  return { app, workspaceId, access, userId, connectionId, clientName };
 }
 
 async function listWorkspaces(agent: Agent) {
   const apps = reachableApps();
-  const access = await accessOf(agent.userId);
+  const access = await accessOf(agent.userId, agent.connectionId);
   const workspaces = access.map((workspace) => ({
     id: workspace.workspaceId,
     name: workspace.workspaceName,
@@ -81,16 +103,25 @@ async function callTool(
   name: string,
   args: Record<string, unknown>,
 ) {
-  if (name === "list_workspaces") return listWorkspaces(agent);
+  if (name === "list_workspaces" && !agent.workspaceId) {
+    return listWorkspaces(agent);
+  }
   const target = splitToolName(name);
   if (!target || !reachableApps().includes(target.app)) {
     return text(`There is no tool ${name}.`, true);
   }
   const { workspace, ...appArgs } = args;
+  const access = await agentAccess(agent);
+  if (agent.workspaceId && access.length === 0) {
+    return text(
+      "The person is no longer a member of the workspace of this connection. They must connect you again and pick another workspace.",
+      true,
+    );
+  }
   const pick = pickWorkspace(
-    await accessOf(agent.userId),
+    access,
     target.app,
-    workspace,
+    agent.workspaceId ? undefined : workspace,
   );
   if (!pick.ok) return text(pick.message, true);
   const answer = await callApp(
@@ -110,7 +141,7 @@ async function callTool(
   }
   if (pick.level === "read" && unknownTool) {
     return text(
-      `Agents may only read in ${appName} in this workspace. The person can allow changes in Soroi Account settings, MCP.`,
+      `This agent may only read in ${appName} in this workspace. The person can allow changes in Soroi Account settings, MCP.`,
       true,
     );
   }
@@ -132,21 +163,23 @@ function isUnknownToolResult(result: unknown) {
   );
 }
 
+const LIST_WORKSPACES = {
+  name: "list_workspaces",
+  title: "List workspaces",
+  description:
+    "Lists the person's Soroi workspaces and what you may do in each app there (off, read or write).",
+  inputSchema: { type: "object" as const, properties: {} },
+  annotations: { readOnlyHint: true },
+};
+
 function createGatewayServer(agent: Agent) {
   const server = new Server(
     { name: "soroi", title: "Soroi", version: "1.0.0" },
-    { capabilities: { tools: {} }, instructions: INSTRUCTIONS },
+    { capabilities: { tools: {} }, instructions: instructions(agent) },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: [
-      {
-        name: "list_workspaces",
-        title: "List workspaces",
-        description:
-          "Lists the person's Soroi workspaces and what you may do in each app there (off, read or write).",
-        inputSchema: { type: "object" as const, properties: {} },
-        annotations: { readOnlyHint: true },
-      },
+      ...(agent.workspaceId ? [] : [LIST_WORKSPACES]),
       ...(await listAppTools(agent)),
     ],
   }));
@@ -192,6 +225,7 @@ async function agentOf(
     userId: token.userId,
     connectionId: connection.id,
     clientName: connection.clientName,
+    workspaceId: connection.workspaceId,
   };
 }
 

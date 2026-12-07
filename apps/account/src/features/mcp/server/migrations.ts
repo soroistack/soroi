@@ -37,6 +37,35 @@ const migrations: { id: number; statements: string[] }[] = [
       `alter table auth.members add column if not exists color text`,
     ],
   },
+  {
+    id: 3,
+    statements: [
+      // The one workspace the agent works in, picked on the consent page and changeable later.
+      // Null for agents connected before the pick: they reach every workspace.
+      `alter table mcp.connections add column workspace_id uuid references auth.workspaces(id) on delete cascade`,
+      // The person's own name for the agent, e.g. "Claude Code work", to tell two Claude Code logins apart.
+      `alter table mcp.connections add column label text`,
+      // What one agent may do per workspace and app. A missing row is the default access.
+      // Replaces mcp.access, where all agents of a person shared one setting.
+      `create table mcp.connection_access (
+        connection_id uuid not null references mcp.connections(id) on delete cascade,
+        workspace_id uuid not null references auth.workspaces(id) on delete cascade,
+        app text not null,
+        level text not null check (level in ('off', 'read', 'write')),
+        updated_at timestamptz not null default now(),
+        primary key (connection_id, workspace_id, app)
+      )`,
+      `insert into mcp.connection_access (connection_id, workspace_id, app, level)
+       select c.id, a.workspace_id, a.app, a.level
+       from mcp.connections c join mcp.access a on a.user_id = c.user_id
+       where c.revoked_at is null`,
+      // A person with one workspace has nothing to pick, so their old agents get it now.
+      `update mcp.connections c set workspace_id = m.workspace_id
+       from auth.members m
+       where m.user_id = c.user_id and c.revoked_at is null
+         and (select count(*) from auth.members o where o.user_id = c.user_id) = 1`,
+    ],
+  },
 ];
 
 export async function migrateMcp(pool: pg.Pool) {
