@@ -1,5 +1,5 @@
 import type { Card, Lookups, State } from "~/features/issues/use-board-data";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -31,6 +31,9 @@ export function BoardColumn({
   onAdd: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: state.id });
+  // dnd-kit turns off the slide animation for one frame when this list is a new
+  // array. A new array on every render made passed cards snap into place.
+  const ids = useMemo(() => cards.map((c) => c.id), [cards]);
   // A column that opens grows the board. Scroll it into view, or the board can jump past it.
   const opened = useRef(false);
   if (collapsed) {
@@ -101,7 +104,7 @@ export function BoardColumn({
       </header>
       <SortableContext
         id={state.id}
-        items={cards.map((c) => c.id)}
+        items={ids}
         strategy={verticalListSortingStrategy}
       >
         <div
