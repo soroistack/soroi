@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { PagePlan } from "~/features/pages/plan";
 import { cn } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
@@ -16,10 +17,12 @@ export function TaskItem({
   task,
   today,
   onCheck,
+  action,
 }: {
   task: Task;
   today: string;
   onCheck: (done: boolean) => void;
+  action?: ReactNode;
 }) {
   const done = task.plan?.done === true;
   const when = task.plan?.when;
@@ -75,6 +78,7 @@ export function TaskItem({
           {when.time ? `, ${when.time}` : ""}
         </span>
       ) : null}
+      {action}
     </li>
   );
 }

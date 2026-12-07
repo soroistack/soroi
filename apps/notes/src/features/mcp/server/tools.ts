@@ -12,7 +12,8 @@ import {
   searchPages,
   setPlan,
 } from "~/features/pages/server/service";
-import { openTasks } from "~/features/tasks/tasks";
+import { getTaskSettings } from "~/features/tasks/server/service";
+import { inBacklog, openTasks, todayIn } from "~/features/tasks/tasks";
 
 // The person and agent behind one MCP call, from Account's relay token.
 export interface McpActor {
@@ -169,11 +170,14 @@ export const tools: McpTool[] = [
     name: "list_tasks",
     title: "List tasks",
     description:
-      "Lists the open tasks, soonest due first; tasks without a due date come last. A task stays open until it is done. Add a task with create_page and task open; when.date is its due date.",
+      "Lists the open tasks, soonest due first; tasks without a due date come last. A task stays open until it is done. inBacklog marks tasks nobody touched for the person's backlog time; the app hides them from the main list. Add a task with create_page and task open; when.date is its due date. update_page on a backlog task brings it back.",
     write: false,
     input: z.object({}),
     run: async (ctx) => {
       const tasks = openTasks(await listPages(ctx.db, ctx.actor.workspaceId));
+      const { backlogDays } = await getTaskSettings(ctx.db, ctx.actor.userId);
+      // The MCP call carries no time zone, so the days count in UTC.
+      const today = todayIn("UTC");
       return {
         text:
           tasks.length === 0
@@ -188,6 +192,7 @@ export const tools: McpTool[] = [
                 due: row.plan?.when?.date ?? null,
                 time: row.plan?.when?.time ?? null,
                 excerpt: row.excerpt,
+                inBacklog: inBacklog(row, today, "UTC", backlogDays),
                 url: pageUrl(ctx, row.id),
               })),
       };

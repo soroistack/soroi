@@ -4,7 +4,7 @@ import type { Actor } from "~/features/calendars/server/service";
 import type { NotesTask, NotesWhen } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
 import type { DbOrTx } from "~/platform/db";
-import { tidyPlan } from "@soroi/suite/notes-plan";
+import { DEFAULT_BACKLOG_DAYS, tidyPlan } from "@soroi/suite/notes-plan";
 import { TRPCError } from "@trpc/server";
 import { sql } from "drizzle-orm";
 
@@ -43,18 +43,27 @@ export function notesTasks(
 
 /**
  * Open tasks whose last day is before `today`. A task stays until it is ticked off, so Calendar
- * shows these on today.
+ * shows these on today. Tasks that Notes put in the backlog stay off: no edit and no due date for
+ * the person's backlog days (the same rule as `inBacklog` in Notes).
  */
 export function overdueNotesTasks(
   db: DbOrTx,
   userId: string,
   today: DayKey,
+  timeZone: string,
 ): Promise<NotesTask[]> {
+  const backlogDays = sql`coalesce(
+    (select backlog_days from notes.task_setting where user_id = ${userId}),
+    ${DEFAULT_BACKLOG_DAYS})`;
   return datedPages(
     db,
     userId,
     sql`plan->>'done' = 'false'
-      and coalesce(plan->'when'->>'endDate', plan->'when'->>'date') < ${today}`,
+      and coalesce(plan->'when'->>'endDate', plan->'when'->>'date') < ${today}
+      and (${backlogDays} = 0 or greatest(
+        (updated_at at time zone ${timeZone})::date,
+        coalesce(plan->'when'->>'endDate', plan->'when'->>'date')::date
+      ) > ${today}::date - ${backlogDays})`,
   );
 }
 

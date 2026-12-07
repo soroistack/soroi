@@ -6,8 +6,8 @@ import { useTRPC } from "~/platform/trpc-client";
 
 type Task = { id: string; title: string; plan: PagePlan | null };
 
-// Ticks a task off or opens it again. The list changes at once; a failed save puts the task back.
-// A tick shows an Undo, because the task leaves the open list.
+// Ticks a task off, opens it again, or brings it back from the backlog. The list changes at once;
+// a failed tick puts the task back. A tick shows an Undo, because the task leaves the open list.
 export function useCheckTask() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -41,5 +41,14 @@ export function useCheckTask() {
     }
   }
 
-  return check;
+  // Saving the same plan counts as activity, so the task leaves the backlog.
+  function revive(task: Task) {
+    put(task, task.plan);
+    mutation.mutate(
+      { pageId: task.id, plan: task.plan },
+      { onError: (error) => toast.error(`Not saved: ${error.message}`) },
+    );
+  }
+
+  return { check, revive };
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dueLabel,
+  inBacklog,
   openTasks,
   parseQuickTask,
   recentlyDone,
@@ -138,5 +139,56 @@ describe("taskGroup and dueLabel", () => {
     const lateEvening = new Date("2026-12-07T22:30:00Z");
     expect(todayIn("UTC", lateEvening)).toBe("2026-12-07");
     expect(todayIn("Europe/Tallinn", lateEvening)).toBe("2026-12-08");
+  });
+});
+
+describe("inBacklog", () => {
+  const zone = "Europe/Tallinn";
+  const open = (date: string | null) => ({
+    when: date ? when(date) : null,
+    done: false,
+  });
+  const edited = (iso: string) => new Date(iso);
+
+  it("moves a task untouched for the set days", () => {
+    const row = { plan: open(null), updatedAt: edited("2026-11-07T10:00:00Z") };
+    expect(inBacklog(row, today, zone, 30)).toBe(true);
+    expect(inBacklog(row, today, zone, 60)).toBe(false);
+  });
+
+  it("keeps a task edited inside the window", () => {
+    const row = { plan: open(null), updatedAt: edited("2026-11-08T10:00:00Z") };
+    expect(inBacklog(row, today, zone, 30)).toBe(false);
+  });
+
+  it("keeps a task whose due date is recent or ahead", () => {
+    const old = edited("2026-01-01T10:00:00Z");
+    expect(
+      inBacklog({ plan: open("2026-12-20"), updatedAt: old }, today, zone, 7),
+    ).toBe(false);
+    expect(
+      inBacklog({ plan: open("2026-12-01"), updatedAt: old }, today, zone, 7),
+    ).toBe(false);
+    expect(
+      inBacklog({ plan: open("2026-11-30"), updatedAt: old }, today, zone, 7),
+    ).toBe(true);
+  });
+
+  it("never moves done tasks, plain pages, or with 0 days", () => {
+    const old = edited("2026-01-01T10:00:00Z");
+    expect(
+      inBacklog(
+        { plan: { when: null, done: true }, updatedAt: old },
+        today,
+        zone,
+        7,
+      ),
+    ).toBe(false);
+    expect(inBacklog({ plan: null, updatedAt: old }, today, zone, 7)).toBe(
+      false,
+    );
+    expect(
+      inBacklog({ plan: open(null), updatedAt: old }, today, zone, 0),
+    ).toBe(false);
   });
 });

@@ -71,6 +71,9 @@ beforeAll(async () => {
   await db.execute(
     sql`alter table notes.page add column if not exists updated_at timestamptz not null default now(), add column if not exists updated_by uuid`,
   );
+  await db.execute(
+    sql`create table if not exists notes.task_setting (user_id uuid primary key, backlog_days integer not null default 30, updated_at timestamptz not null default now())`,
+  );
 });
 
 afterAll(async () => {
@@ -443,10 +446,41 @@ describe("Notes tasks", () => {
         sql`insert into notes.page (id, workspace_id, title, plan) values (${id}, ${workspaceId}, ${title}, ${json}::jsonb)`,
       );
     }
-    const overdue = await overdueNotesTasks(db, owner.userId, "2026-12-07");
+    const overdue = await overdueNotesTasks(
+      db,
+      owner.userId,
+      "2026-12-07",
+      "UTC",
+    );
     expect(overdue.map((task) => task.pageId)).toEqual([late]);
-    expect(await overdueNotesTasks(db, outsider.userId, "2026-12-07")).toEqual(
-      [],
+    expect(
+      await overdueNotesTasks(db, outsider.userId, "2026-12-07", "UTC"),
+    ).toEqual([]);
+  });
+
+  it("leaves tasks in the Notes backlog off today, by the person's setting", async () => {
+    const stale = randomUUID();
+    await db.execute(
+      sql`insert into notes.page (id, workspace_id, title, plan, updated_at) values (${stale}, ${workspaceId}, 'Learn Finnish',
+        ${JSON.stringify({ when: { date: "2026-10-01", time: null, endDate: null, endTime: null, remind: null }, done: false })}::jsonb,
+        '2026-10-01T10:00:00Z')`,
+    );
+    const late = async () =>
+      (await overdueNotesTasks(db, owner.userId, "2026-12-07", "UTC")).map(
+        (task) => task.pageId,
+      );
+    // 67 days without activity: past the default 30.
+    expect(await late()).not.toContain(stale);
+    await db.execute(
+      sql`insert into notes.task_setting (user_id, backlog_days) values (${owner.userId}, 90)`,
+    );
+    expect(await late()).toContain(stale);
+    await db.execute(
+      sql`update notes.task_setting set backlog_days = 0 where user_id = ${owner.userId}`,
+    );
+    expect(await late()).toContain(stale);
+    await db.execute(
+      sql`delete from notes.task_setting where user_id = ${owner.userId}`,
     );
   });
 

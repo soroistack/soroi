@@ -60,6 +60,34 @@ export function recentlyDone<T extends Row>(rows: T[], limit = 10) {
     .slice(0, limit);
 }
 
+export { DEFAULT_BACKLOG_DAYS } from "@soroi/suite/notes-plan";
+
+// 0 means never.
+export const BACKLOG_DAY_CHOICES = [7, 14, 30, 60, 90, 0];
+
+/**
+ * An open task goes to the backlog when nothing happened to it for `days` days: no edit, and no
+ * due date in that time. A due date that has not passed yet keeps it in the list. Editing,
+ * ticking or "Back to tasks" brings it back, because they change `updatedAt`.
+ */
+export function inBacklog(
+  row: Pick<Row, "plan" | "updatedAt">,
+  today: string,
+  timeZone: string,
+  days: number,
+) {
+  if (days <= 0 || row.plan?.done !== false) return false;
+  const edited = todayIn(timeZone, row.updatedAt);
+  const due = row.plan.when?.endDate ?? row.plan.when?.date ?? "";
+  const lastActive = due > edited ? due : edited;
+  return lastActive <= addDays(today, -days);
+}
+
+export function backlogRule(days: number) {
+  if (days <= 0) return "Tasks never move to the backlog.";
+  return `Open tasks with no edit and no due date for ${days} days move here.`;
+}
+
 export function addDays(day: string, days: number) {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);

@@ -14,6 +14,7 @@ import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppBacklogRouteImport } from './routes/_app.backlog'
 import { Route as AppTasksRouteImport } from './routes/_app.tasks'
 import { Route as ApiFilesRouteImport } from './routes/api.files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -45,6 +46,11 @@ const MobileRoute = MobileRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBacklogRoute = AppBacklogRouteImport.update({
+  id: '/backlog',
+  path: '/backlog',
   getParentRoute: () => AppRoute,
 } as any)
 const AppTasksRoute = AppTasksRouteImport.update({
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/backlog': typeof AppBacklogRoute
   '/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/backlog': typeof AppBacklogRoute
   '/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/_app/backlog': typeof AppBacklogRoute
   '/_app/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/backlog'
     | '/tasks'
     | '/api/files'
     | '/api/health'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/backlog'
     | '/tasks'
     | '/api/files'
     | '/api/health'
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/_app/backlog'
     | '/_app/tasks'
     | '/api/files'
     | '/api/health'
@@ -226,6 +238,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/backlog': {
+      id: '/_app/backlog'
+      path: '/backlog'
+      fullPath: '/backlog'
+      preLoaderRoute: typeof AppBacklogRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/tasks': {
@@ -288,12 +307,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppBacklogRoute: typeof AppBacklogRoute
   AppTasksRoute: typeof AppTasksRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPPageIdRoute: typeof AppPPageIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppBacklogRoute: AppBacklogRoute,
   AppTasksRoute: AppTasksRoute,
   AppIndexRoute: AppIndexRoute,
   AppPPageIdRoute: AppPPageIdRoute,

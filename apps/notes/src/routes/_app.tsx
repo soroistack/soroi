@@ -17,12 +17,18 @@ export const Route = createFileRoute("/_app")({
     return { session, landing: false };
   },
   // The sidebar, ⌘K and page links all read the page list, so it loads with the shell.
+  // The sidebar splits tasks from the backlog, so it needs the task settings too.
   loader: ({ context }) =>
     context.landing
       ? undefined
-      : context.queryClient.ensureQueryData(
-          context.trpc.pages.list.queryOptions(),
-        ),
+      : Promise.all([
+          context.queryClient.ensureQueryData(
+            context.trpc.pages.list.queryOptions(),
+          ),
+          context.queryClient.ensureQueryData(
+            context.trpc.tasks.settings.queryOptions(),
+          ),
+        ]),
   component: RouteComponent,
 });
 

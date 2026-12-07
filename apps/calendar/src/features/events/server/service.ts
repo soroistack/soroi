@@ -245,7 +245,9 @@ export async function agenda(
   const [occurrences, tasks, overdue, holidays] = await Promise.all([
     listOccurrences(db, actor, range),
     notesTasks(db, actor.userId, range.start, range.end),
-    showsToday ? overdueNotesTasks(db, actor.userId, today) : [],
+    showsToday
+      ? overdueNotesTasks(db, actor.userId, today, range.timeZone)
+      : [],
     settings.holidayCountry
       ? holidaysBetween(db, settings.holidayCountry, range.start, range.end)
       : [],
