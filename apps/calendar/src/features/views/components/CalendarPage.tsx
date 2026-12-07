@@ -177,11 +177,13 @@ export function CalendarPage() {
         onNew={() => openNew(view === "day" ? anchor : today, 9 * 60)}
         onCalendars={() => setDialog({ calendars: true })}
       />
-      {view === "month" ? (
-        <MonthGrid {...viewProps} month={anchor.slice(0, 7)} />
-      ) : (
-        <TimeGrid {...viewProps} now={now} />
-      )}
+      <div className="bg-canvas flex min-h-0 flex-1 flex-col">
+        {view === "month" ? (
+          <MonthGrid {...viewProps} month={anchor.slice(0, 7)} />
+        ) : (
+          <TimeGrid {...viewProps} now={now} />
+        )}
+      </div>
       {dialog && "form" in dialog ? (
         <EventDialog
           key={dialog.eventId ?? "new"}

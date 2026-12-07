@@ -19,7 +19,7 @@ export function AppShell() {
         onSignOut={signOut}
       />
       <div className="flex min-h-0 flex-1">
-        <aside className="border-line hidden w-64 shrink-0 overflow-y-auto border-r px-2 py-4 md:block">
+        <aside className="border-line bg-canvas hidden w-64 shrink-0 overflow-y-auto border-r px-2 py-4 md:block">
           <CalendarList />
         </aside>
         <main className="flex min-w-0 flex-1 flex-col">
