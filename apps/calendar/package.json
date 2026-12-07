@@ -42,6 +42,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "drizzle-orm": "^0.45.4",
+    "ical.js": "^2.2.1",
     "lucide-react": "^1.64.0",
     "nitro": "npm:nitro-nightly@3.0.1-20260622-083727-6de81eef",
     "pg": "^8.23.1",

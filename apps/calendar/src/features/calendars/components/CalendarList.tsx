@@ -193,6 +193,8 @@ export function CalendarList() {
 }
 
 function sharedLabel(calendar: VisibleCalendarRow, workspaceName: string) {
+  if (calendar.feedError) return calendar.feedError;
+  if (calendar.feed) return "From a link";
   if (calendar.workspaceAccess === "edit")
     return `${workspaceName} can change it`;
   if (calendar.workspaceAccess === "view") return `${workspaceName} sees it`;

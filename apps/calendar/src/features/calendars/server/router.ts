@@ -13,6 +13,7 @@ import {
   setShare,
   updateCalendar,
 } from "~/features/calendars/server/service";
+import { refreshFeedNow, subscribeFeed } from "~/features/feeds/server/service";
 import { holidayCountries } from "~/features/holidays/server/holidays";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
@@ -35,6 +36,23 @@ export const calendarsRouter = createTRPCRouter({
   create: memberProcedure
     .input(z.object({ name: nameSchema, color: colorSchema }))
     .mutation(({ ctx, input }) => createCalendar(ctx.db, ctx.actor, input)),
+
+  // A calendar from an iCal link. Its events come from the link and refresh on the server.
+  subscribe: memberProcedure
+    .input(
+      z.object({
+        url: z.string().trim().min(1, "Paste a link.").max(2000),
+        name: z.string().trim().max(80).optional(),
+        color: colorSchema,
+      }),
+    )
+    .mutation(({ ctx, input }) => subscribeFeed(ctx.db, ctx.actor, input)),
+
+  refresh: memberProcedure
+    .input(calendarInput)
+    .mutation(({ ctx, input }) =>
+      refreshFeedNow(ctx.db, ctx.actor, input.calendarId),
+    ),
 
   update: memberProcedure
     .input(

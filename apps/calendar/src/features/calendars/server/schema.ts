@@ -24,6 +24,11 @@ export const calendar = calendarSchema.table(
     color: text().$type<MemberColorId>().notNull(),
     // What every member of the workspace may do. A share row can give one person more.
     workspaceAccess: text().$type<AccessLevel>().notNull().default("none"),
+    // An iCal link (Google "secret address", Outlook, a sports schedule). The server downloads it
+    // and replaces the calendar's events with its copy. Its events change only in the source.
+    feedUrl: text(),
+    feedSyncedAt: timestamp({ withTimezone: true }),
+    feedError: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.workspaceId, table.ownerId)],

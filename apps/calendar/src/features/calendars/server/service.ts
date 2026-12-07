@@ -2,7 +2,7 @@ import type { MemberColorId } from "@soroi/suite";
 import type { AccessLevel } from "~/features/calendars/access";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, ne, or, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { strongest } from "~/features/calendars/access";
 import {
   calendar,
@@ -36,6 +36,11 @@ export type VisibleCalendar = {
   // In the person's list. Own calendars always are.
   listed: boolean;
   active: boolean;
+  // From an iCal link: read-only events, refreshed by the server. Only the owner sees the link.
+  feed: boolean;
+  feedUrl: string | null;
+  feedSyncedAt: Date | null;
+  feedError: string | null;
 };
 
 export const DEFAULT_CALENDAR_NAME = "Personal";
@@ -64,6 +69,9 @@ export async function visibleCalendars(
       ownerName: authUser.name,
       ownerEmail: authUser.email,
       workspaceAccess: calendar.workspaceAccess,
+      feedUrl: calendar.feedUrl,
+      feedSyncedAt: calendar.feedSyncedAt,
+      feedError: calendar.feedError,
       shared: share.level,
       sharedWith: sql<number>`(select count(*)::int from ${share} s where s.calendar_id = ${calendar.id})`,
       subscribed: sql<boolean>`${subscription.userId} is not null`,
@@ -111,6 +119,10 @@ export async function visibleCalendars(
         sharedWith: role === "owner" ? row.sharedWith : 0,
         listed: role === "owner" || row.subscribed,
         active: row.active ?? true,
+        feed: row.feedUrl !== null,
+        feedUrl: role === "owner" ? row.feedUrl : null,
+        feedSyncedAt: row.feedSyncedAt,
+        feedError: row.feedError,
       },
     ];
   });
@@ -129,6 +141,7 @@ export async function ensureOwnCalendar(db: DbOrTx, actor: Actor) {
         and(
           eq(calendar.workspaceId, actor.workspaceId),
           eq(calendar.ownerId, actor.userId),
+          isNull(calendar.feedUrl),
         ),
       )
       .limit(1);
@@ -206,6 +219,13 @@ export async function requireCalendar(
           : "You can only see the events of this calendar.",
     });
   }
+  if (need === "edit" && found.feed) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message:
+        "This calendar comes from a link. Change its events at the source.",
+    });
+  }
   return found;
 }
 
@@ -250,9 +270,10 @@ export async function deleteCalendar(
 ) {
   await requireCalendar(db, actor, calendarId, "owner");
   const own = (await visibleCalendars(db, actor)).filter(
-    (row) => row.role === "owner",
+    (row) => row.role === "owner" && !row.feed,
   );
-  if (own.length <= 1) {
+  const found = own.find((row) => row.id === calendarId);
+  if (found && own.length <= 1) {
     throw new TRPCError({
       code: "BAD_REQUEST",
       message: "This is your only calendar. Make another one first.",

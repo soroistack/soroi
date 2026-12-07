@@ -28,9 +28,12 @@ export function EventDialog({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [form, setForm] = useState(initial);
-  const writable = calendars.filter((row) => row.role !== "view" && row.listed);
+  const writable = calendars.filter(
+    (row) => row.role !== "view" && !row.feed && row.listed,
+  );
   const home = calendars.find((row) => row.id === initial.calendarId);
-  const readOnly = eventId !== null && home?.role === "view";
+  const readOnly =
+    eventId !== null && (home?.role === "view" || home?.feed === true);
   const set = (changes: Partial<EventForm>) =>
     setForm((current) => ({ ...current, ...changes }));
 
@@ -188,15 +191,6 @@ export function EventDialog({
               </select>
             </label>
           )}
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">Place</span>
-            <input
-              value={form.location}
-              maxLength={200}
-              onChange={(event) => set({ location: event.target.value })}
-              className={field}
-            />
-          </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium">Notes</span>
             <textarea

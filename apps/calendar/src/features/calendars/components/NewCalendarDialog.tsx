@@ -11,17 +11,22 @@ export function NewCalendarDialog({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [color, setColor] = useState<MemberColorId>("sky");
-  const create = useMutation(
-    trpc.calendars.create.mutationOptions({
-      onSuccess: async () => {
-        await queryClient.invalidateQueries({
-          queryKey: trpc.calendars.list.queryKey(),
-        });
-        onClose();
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
+  const [link, setLink] = useState("");
+  const done = {
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: trpc.calendars.list.queryKey(),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: trpc.events.agenda.pathKey(),
+      });
+      onClose();
+    },
+    onError: (error: { message: string }) => toast.error(error.message),
+  };
+  const create = useMutation(trpc.calendars.create.mutationOptions(done));
+  const subscribe = useMutation(trpc.calendars.subscribe.mutationOptions(done));
+  const fromLink = link.trim() !== "";
 
   return (
     <Modal title="New calendar" onClose={onClose}>
@@ -29,18 +34,32 @@ export function NewCalendarDialog({ onClose }: { onClose: () => void }) {
         className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          create.mutate({ name, color });
+          if (fromLink) subscribe.mutate({ url: link, name, color });
+          else create.mutate({ name, color });
         }}
       >
         <TextField
           label="Name"
           value={name}
           autoFocus
-          required
+          required={!fromLink}
           maxLength={80}
-          placeholder="Work"
+          placeholder={fromLink ? "The calendar's own name" : "Work"}
           onChange={(event) => setName(event.target.value)}
         />
+        <TextField
+          label="iCal link (optional)"
+          value={link}
+          maxLength={2000}
+          placeholder="https://… .ics or webcal://…"
+          onChange={(event) => setLink(event.target.value)}
+        />
+        <p className="text-fg-subtle text-caption -mt-3">
+          Shows a calendar from Google, Outlook or iCloud on the web, the
+          desktop app and the phone. In Google Calendar: Settings, the calendar,
+          then &ldquo;Secret address in iCal format&rdquo;. Its events change
+          only at the source.
+        </p>
         <ColorPicker value={color} onChange={setColor} />
         <p className="text-fg-subtle text-caption">
           Only you see it until you share it from its settings.
@@ -48,10 +67,10 @@ export function NewCalendarDialog({ onClose }: { onClose: () => void }) {
         <Button
           type="submit"
           variant="primary"
-          loading={create.isPending}
+          loading={create.isPending || subscribe.isPending}
           className="self-end"
         >
-          Create calendar
+          {fromLink ? "Add calendar" : "Create calendar"}
         </Button>
       </form>
     </Modal>

@@ -55,13 +55,15 @@ export function CalendarPage() {
   const anchor = search.date ?? today;
   const range = viewDays(view, anchor);
   const days = dayList(range.start, range.end);
-  const { data } = useSuspenseQuery(
-    trpc.events.agenda.queryOptions({
+  // Polls once a minute, so events added in the desktop or phone app show without a reload.
+  const { data } = useSuspenseQuery({
+    ...trpc.events.agenda.queryOptions({
       start: range.start,
       end: range.end,
       timeZone,
     }),
-  );
+    refetchInterval: 60_000,
+  });
   const list = useCalendarList();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [now, setNow] = useState(loadedAt);
@@ -84,8 +86,9 @@ export function CalendarPage() {
     hueStyle(shown.get(calendarId)?.color ?? "sky");
   // New events go to the person's first own calendar that is shown.
   const defaultCalendar =
-    list.listed.find((row) => row.role === "owner" && row.active) ??
-    list.listed.find((row) => row.role === "owner")!;
+    list.listed.find(
+      (row) => row.role === "owner" && !row.feed && row.active,
+    ) ?? list.listed.find((row) => row.role === "owner" && !row.feed)!;
 
   function go(next: { view?: View; date?: DayKey }) {
     void navigate({ search: (current) => ({ ...current, ...next }) });
@@ -108,7 +111,7 @@ export function CalendarPage() {
           name: row.title,
           date: keyOfUtc(row.seriesStart),
           yearKnown: row.birthYearKnown,
-          readOnly: home?.role === "view",
+          readOnly: home?.role === "view" || home?.feed === true,
         },
       });
     } else {

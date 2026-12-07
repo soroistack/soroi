@@ -11,7 +11,10 @@ export function useCalendarList() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const listKey = trpc.calendars.list.queryKey();
-  const { data } = useSuspenseQuery(trpc.calendars.list.queryOptions());
+  const { data } = useSuspenseQuery({
+    ...trpc.calendars.list.queryOptions(),
+    refetchInterval: 60_000,
+  });
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: listKey });
