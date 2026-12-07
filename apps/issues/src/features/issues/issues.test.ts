@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import {
+  branchName,
   identifier,
+  issueTitleLine,
   issuePath,
   matchesQuery,
   parseIdentifier,
@@ -9,6 +11,33 @@ import {
   sortOrderBetween,
   updateIssueInput,
 } from "~/features/issues/issues";
+
+describe("copy formats", () => {
+  test("title line", () => {
+    expect(
+      issueTitleLine("AT-1612", "[Product] Kohal / tellitav status display"),
+    ).toBe("AT-1612: [Product] Kohal / tellitav status display");
+  });
+
+  test("branch name like Linear", () => {
+    expect(
+      branchName(
+        "kaareloun@gmail.com",
+        "AT-1612",
+        "[Product] Kohal / tellitav status display",
+      ),
+    ).toBe("kaareloun/at-1612-product-kohal-tellitav-status-display");
+  });
+
+  test("branch name drops accents and cuts long titles at a word", () => {
+    expect(branchName("mari.mägi@x.ee", "WEB-3", "Õhtune töö!")).toBe(
+      "mari-magi/web-3-ohtune-too",
+    );
+    const long = branchName("a@b.c", "WEB-1", "word ".repeat(30));
+    expect(long.endsWith("-word")).toBe(true);
+    expect(long.length).toBeLessThanOrEqual("a/web-1-".length + 60);
+  });
+});
 
 describe("identifiers", () => {
   test("formats and parses", () => {

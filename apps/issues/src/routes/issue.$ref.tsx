@@ -37,6 +37,7 @@ function RouteComponent() {
       key={ref}
       issueRef={ref}
       viewerId={viewer.id}
+      viewerEmail={viewer.email}
       canManage={canManage(workspace.role)}
       baseUrl={baseUrl}
     />

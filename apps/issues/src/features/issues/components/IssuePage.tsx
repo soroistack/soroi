@@ -10,11 +10,13 @@ import { useLiveBoard } from "~/features/live/use-live-board";
 export function IssuePage({
   issueRef,
   viewerId,
+  viewerEmail,
   canManage,
   baseUrl,
 }: {
   issueRef: string;
   viewerId: string;
+  viewerEmail: string;
   canManage: boolean;
   baseUrl: string;
 }) {
@@ -52,6 +54,7 @@ export function IssuePage({
           overview={overview}
           lookup={lookup}
           viewerId={viewerId}
+          viewerEmail={viewerEmail}
           canManage={canManage}
           baseUrl={baseUrl}
           onBack={back}
