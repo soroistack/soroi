@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
 import { fieldsOfForm, moveStartDate } from "~/features/events/event-form";
 import { REPEATS, repeatLabels } from "~/features/events/repeat";
+import { weekdayName } from "~/features/views/format";
 import { useTRPC } from "~/platform/trpc-client";
 
 const field = cn(inputClasses, "h-10");
@@ -99,7 +100,12 @@ export function EventDialog({
           />
           <div className="grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-3">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Starts</span>
+              <span className="text-sm font-medium">
+                Starts{" "}
+                <span className="text-fg-subtle font-normal">
+                  {weekdayName(form.startDate)}
+                </span>
+              </span>
               <input
                 type="date"
                 required
@@ -125,7 +131,12 @@ export function EventDialog({
               />
             )}
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Ends</span>
+              <span className="text-sm font-medium">
+                Ends{" "}
+                <span className="text-fg-subtle font-normal">
+                  {weekdayName(form.endDate)}
+                </span>
+              </span>
               <input
                 type="date"
                 required

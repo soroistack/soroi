@@ -1,7 +1,7 @@
 import type { DayKey, View } from "~/features/views/days";
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
-import { addDays, utcOfKey } from "~/features/views/days";
+import { addDays, isDayKey, utcOfKey } from "~/features/views/days";
 
 // date-fns, not Intl: the server and the browser must print the same text, or hydration fails.
 
@@ -11,6 +11,11 @@ export function clock(date: Date, timeZone: string) {
 
 export function dayLabel(key: DayKey, pattern: string) {
   return format(new TZDate(utcOfKey(key), "UTC"), pattern);
+}
+
+// "Monday" for a date field, or nothing while the field holds no full date.
+export function weekdayName(value: string) {
+  return isDayKey(value) ? dayLabel(value, "EEEE") : "";
 }
 
 // The heading of a view: "December 2026", "30 Nov – 6 Dec 2026" or "Thursday, 3 December 2026".
