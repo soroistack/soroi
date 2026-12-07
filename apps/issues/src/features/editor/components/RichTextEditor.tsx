@@ -144,7 +144,13 @@ export function RichTextEditor({
           return false;
         },
       },
-      handleKeyDown: (_view, event) => {
+      handleKeyDown: (view, event) => {
+        // The editor eats Escape, so the issue page never sees it. Leave the editor
+        // instead; the next Escape goes back to the board.
+        if (event.key === "Escape") {
+          view.dom.blur();
+          return true;
+        }
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
           handlers.current.onSubmit?.();
           return Boolean(handlers.current.onSubmit);

@@ -1,4 +1,3 @@
-import type { DragEvent } from "react";
 import type { Card, Lookups } from "~/features/issues/use-board-data";
 import { useQueryClient } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
@@ -23,19 +22,15 @@ export function IssueCard({
   lookup,
   viewerId,
   href,
-  dragging,
+  lifted = false,
   onOpen,
-  onDragStart,
-  onDragEnd,
 }: {
   card: Card;
   lookup: Lookups;
   viewerId: string;
   href: string;
-  dragging: boolean;
-  onOpen: () => void;
-  onDragStart: (e: DragEvent<HTMLElement>) => void;
-  onDragEnd: () => void;
+  lifted?: boolean;
+  onOpen?: () => void;
 }) {
   const assignee = card.assigneeId
     ? (lookup.member.get(card.assigneeId) ?? null)
@@ -53,12 +48,9 @@ export function IssueCard({
     );
   return (
     <div
-      data-card-id={card.id}
-      draggable
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
+      data-card-id={lifted ? undefined : card.id}
       onPointerEnter={preload}
-      className={`group rounded-control bg-surface hover:bg-raised has-[a:focus-visible]:bg-selected relative flex cursor-grab flex-col gap-2.5 p-3 transition-[background-color,opacity,scale] duration-150 active:cursor-grabbing ${dragging ? "scale-98 opacity-40" : ""}`}
+      className={`group rounded-control has-[a:focus-visible]:bg-selected relative flex flex-col gap-2.5 p-3 transition-colors duration-150 ${lifted ? "bg-raised shadow-lift cursor-grabbing" : "bg-surface hover:bg-raised cursor-grab"}`}
     >
       <div className="flex items-start gap-2">
         <a
@@ -68,9 +60,9 @@ export function IssueCard({
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
             e.preventDefault();
-            onOpen();
+            onOpen?.();
           }}
-          className="text-fg after:rounded-control min-w-0 flex-1 cursor-grab text-sm leading-5 font-medium outline-none after:absolute after:inset-0 active:cursor-grabbing"
+          className="text-fg after:rounded-control min-w-0 flex-1 cursor-[inherit] text-sm leading-5 font-medium outline-none after:absolute after:inset-0"
         >
           {card.title}
         </a>

@@ -25,10 +25,15 @@ export function IssuePage({
   const back = useBackToBoard();
   const navigate = useNavigate();
 
-  // effect: Escape anywhere on the page goes back to the board, unless a menu or field has focus.
+  // effect: Escape goes back to the board, like in Linear. In a text field the
+  // first Escape only leaves the field. An open menu closes first.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented || typing(e.target)) return;
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (typing(e.target)) {
+        (e.target as HTMLElement).blur();
+        return;
+      }
       if (document.querySelector("[role=dialog], [role=menu], [role=listbox]"))
         return;
       back();

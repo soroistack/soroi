@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
+import type { Columns } from "~/features/issues/board-order";
 import type { NewIssueDefaults } from "~/features/issues/components/NewIssueDialog";
 import type { BoardSearch } from "~/features/issues/issues";
 import type { Card } from "~/features/issues/use-board-data";
 import { useEffect, useRef, useState } from "react";
+import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { BoardColumn } from "~/features/issues/components/BoardColumn";
+import { IssueCard } from "~/features/issues/components/IssueCard";
 import { NewIssueDialog } from "~/features/issues/components/NewIssueDialog";
 import { issuePath, matchesQuery } from "~/features/issues/issues";
 import { typing } from "~/features/issues/typing";
 import { useBoardData } from "~/features/issues/use-board-data";
+import { useBoardDrag } from "~/features/issues/use-board-drag";
+import { useCardKeyMoves } from "~/features/issues/use-card-key-moves";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useLiveBoard } from "~/features/live/use-live-board";
 import { Button } from "~/ui/Button";
@@ -29,7 +34,6 @@ export function BoardPage({
   const { overview, cards, lookup } = useBoardData();
   useLiveBoard();
   const { move } = useIssueMutations();
-  const [draggedId, setDraggedId] = useState<string | null>(null);
   const [newIssue, setNewIssue] = useState<NewIssueDefaults | null>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   // The box keeps its own text, so typing never waits for the router. The URL follows it.
@@ -44,6 +48,30 @@ export function BoardPage({
   );
   const columns = overview.states.filter((s) => s.kind !== "canceled");
   const hrefOf = (card: Card) => issuePath(card.identifier);
+  const collapsed = (stateId: string) =>
+    !search.backlog &&
+    columns.some((s) => s.id === stateId && s.kind === "backlog");
+  const base: Columns = Object.fromEntries(
+    columns.map((s) => [
+      s.id,
+      visible.filter((c) => c.stateId === s.id).map((c) => c.id),
+    ]),
+  );
+  const drag = useBoardDrag({
+    base,
+    board: cards,
+    collapsed,
+    onMove: (m) => move.mutate(m),
+  });
+  useCardKeyMoves({
+    items: drag.items,
+    columns: columns.filter((s) => !collapsed(s.id)).map((s) => s.id),
+    onMove: (m) => move.mutate(m),
+  });
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  const cardsIn = (stateId: string) =>
+    (drag.items[stateId] ?? []).flatMap((id) => byId.get(id) ?? []);
+  const lifted = drag.activeId ? byId.get(drag.activeId) : undefined;
 
   // effect: board shortcuts listen on the document, because focus can be anywhere on the page.
   useEffect(() => {
@@ -69,26 +97,6 @@ export function BoardPage({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [team?.id]);
-
-  const drop = (stateId: string, index: number) => {
-    const id = draggedId;
-    setDraggedId(null);
-    if (!id) return;
-    const others = visible.filter((c) => c.stateId === stateId && c.id !== id);
-    const before = others[index - 1];
-    const after = others[index];
-    const current = cards.find((c) => c.id === id);
-    const unchanged =
-      current?.stateId === stateId &&
-      visible.filter((c) => c.stateId === stateId).indexOf(current) === index;
-    if (unchanged) return;
-    move.mutate({
-      id,
-      stateId,
-      beforeId: before?.id ?? null,
-      afterId: after?.id ?? null,
-    });
-  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -161,28 +169,43 @@ export function BoardPage({
         </Button>
       </div>
 
-      <div className="flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-8 sm:scroll-px-8 sm:px-8">
-        {columns.map((state) => (
-          <BoardColumn
-            key={state.id}
-            state={state}
-            cards={visible.filter((c) => c.stateId === state.id)}
-            lookup={lookup}
-            viewerId={viewerId}
-            collapsed={state.kind === "backlog" && !search.backlog}
-            onToggle={() =>
-              setSearch({ backlog: search.backlog ? undefined : true })
-            }
-            draggedId={draggedId}
-            hrefOf={hrefOf}
-            onOpen={(card) => openIssue(card.identifier)}
-            onAdd={() => setNewIssue({ stateId: state.id, teamId: team?.id })}
-            onDragStart={(card) => setDraggedId(card.id)}
-            onDragEnd={() => setDraggedId(null)}
-            onDrop={(index) => drop(state.id, index)}
-          />
-        ))}
-      </div>
+      <DndContext {...drag.context}>
+        <div className="flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-8 sm:scroll-px-8 sm:px-8">
+          {columns.map((state) => {
+            const columnCards = cardsIn(state.id);
+            return (
+              <BoardColumn
+                key={state.id}
+                state={state}
+                cards={columnCards}
+                lookup={lookup}
+                viewerId={viewerId}
+                collapsed={collapsed(state.id)}
+                onToggle={() =>
+                  setSearch({ backlog: search.backlog ? undefined : true })
+                }
+                targeted={columnCards.some((c) => c.id === drag.activeId)}
+                hrefOf={hrefOf}
+                onOpen={(card) => openIssue(card.identifier)}
+                onAdd={() =>
+                  setNewIssue({ stateId: state.id, teamId: team?.id })
+                }
+              />
+            );
+          })}
+        </div>
+        <DragOverlay>
+          {lifted && (
+            <IssueCard
+              card={lifted}
+              lookup={lookup}
+              viewerId={viewerId}
+              href={hrefOf(lifted)}
+              lifted
+            />
+          )}
+        </DragOverlay>
+      </DndContext>
 
       <NewIssueDialog
         open={newIssue !== null}
