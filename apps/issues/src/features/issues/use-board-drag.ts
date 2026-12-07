@@ -8,7 +8,6 @@ import type { CardMove, Columns } from "~/features/issues/board-order";
 import { useRef, useState } from "react";
 import {
   closestCenter,
-  MeasuringStrategy,
   MouseSensor,
   pointerWithin,
   TouchSensor,
@@ -121,7 +120,6 @@ export function useBoardDrag({
     context: {
       sensors,
       collisionDetection,
-      measuring: { droppable: { strategy: MeasuringStrategy.Always } },
       onDragStart,
       onDragOver,
       onDragEnd,

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { Columns } from "~/features/issues/board-order";
 import type { NewIssueDefaults } from "~/features/issues/components/NewIssueDialog";
 import type { BoardSearch } from "~/features/issues/issues";
-import type { Card } from "~/features/issues/use-board-data";
 import { useEffect, useRef, useState } from "react";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { BoardColumn } from "~/features/issues/components/BoardColumn";
@@ -47,7 +46,6 @@ export function BoardPage({
       matchesQuery(c, query),
   );
   const columns = overview.states.filter((s) => s.kind !== "canceled");
-  const hrefOf = (card: Card) => issuePath(card.identifier);
   const collapsed = (stateId: string) =>
     !search.backlog &&
     columns.some((s) => s.id === stateId && s.kind === "backlog");
@@ -170,7 +168,7 @@ export function BoardPage({
       </div>
 
       <DndContext {...drag.context}>
-        <div className="flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-8 sm:scroll-px-8 sm:px-8">
+        <div className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-8 sm:scroll-px-8 sm:px-8">
           {columns.map((state) => {
             const columnCards = cardsIn(state.id);
             return (
@@ -185,8 +183,7 @@ export function BoardPage({
                   setSearch({ backlog: search.backlog ? undefined : true })
                 }
                 targeted={columnCards.some((c) => c.id === drag.activeId)}
-                hrefOf={hrefOf}
-                onOpen={(card) => openIssue(card.identifier)}
+                onOpen={openIssue}
                 onAdd={() =>
                   setNewIssue({ stateId: state.id, teamId: team?.id })
                 }
@@ -200,7 +197,7 @@ export function BoardPage({
               card={lifted}
               lookup={lookup}
               viewerId={viewerId}
-              href={hrefOf(lifted)}
+              href={issuePath(lifted.identifier)}
               lifted
             />
           )}

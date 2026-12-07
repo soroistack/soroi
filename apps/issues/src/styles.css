@@ -151,6 +151,7 @@
 @theme {
   --animate-pop-in: pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-rise-in: rise-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slot-in: slot-in 180ms ease-out 160ms both;
   --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 
   @keyframes pop-in {
@@ -167,6 +168,11 @@
     }
   }
 
+  @keyframes slot-in {
+    from {
+      opacity: 0;
+    }
+  }
   @keyframes ping-slow {
     75%,
     100% {

@@ -17,7 +17,6 @@ export function BoardColumn({
   collapsed,
   onToggle,
   targeted,
-  hrefOf,
   onOpen,
   onAdd,
 }: {
@@ -28,8 +27,7 @@ export function BoardColumn({
   collapsed: boolean;
   onToggle: () => void;
   targeted: boolean;
-  hrefOf: (card: Card) => string;
-  onOpen: (card: Card) => void;
+  onOpen: (identifier: string) => void;
   onAdd: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: state.id });
@@ -70,7 +68,7 @@ export function BoardColumn({
       }}
       aria-label={state.name}
       data-column-id={state.id}
-      className="flex w-72 shrink-0 snap-start flex-col gap-2 sm:w-76"
+      className="flex w-80 shrink-0 snap-start flex-col gap-2 sm:w-85"
     >
       <header className="flex h-8 items-center gap-2 px-1">
         <StateIcon kind={state.kind} tone={state.tone} />
@@ -116,8 +114,7 @@ export function BoardColumn({
               card={card}
               lookup={lookup}
               viewerId={viewerId}
-              href={hrefOf(card)}
-              onOpen={() => onOpen(card)}
+              onOpen={onOpen}
             />
           ))}
           {cards.length === 0 && (

@@ -1,4 +1,5 @@
 import type { Card, Lookups } from "~/features/issues/use-board-data";
+import { memo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
@@ -17,7 +18,9 @@ import { Icon } from "~/ui/Icon";
 const whenEmpty =
   "opacity-0 transition-opacity group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100";
 
-export function IssueCard({
+// Memoized: while a card is dragged, every card's sortable state changes on each
+// move. Without this, every picker on the board renders again on each move.
+export const IssueCard = memo(function IssueCard({
   card,
   lookup,
   viewerId,
@@ -30,7 +33,7 @@ export function IssueCard({
   viewerId: string;
   href: string;
   lifted?: boolean;
-  onOpen?: () => void;
+  onOpen?: (identifier: string) => void;
 }) {
   const assignee = card.assigneeId
     ? (lookup.member.get(card.assigneeId) ?? null)
@@ -49,24 +52,14 @@ export function IssueCard({
   return (
     <div
       data-card-id={lifted ? undefined : card.id}
-      onPointerEnter={preload}
-      className={`group rounded-control has-[a:focus-visible]:bg-selected relative flex flex-col gap-2.5 p-3 transition-colors duration-150 ${lifted ? "bg-raised shadow-lift cursor-grabbing" : "bg-surface hover:bg-raised cursor-grab"}`}
+      onPointerEnter={(e) => {
+        if (e.buttons === 0) preload();
+      }}
+      className={`group rounded-control has-[a:focus-visible]:bg-selected relative flex flex-col gap-1.5 px-3.5 py-3 transition-colors duration-150 ${lifted ? "bg-raised shadow-lift cursor-grabbing" : "bg-surface hover:bg-raised cursor-grab"}`}
     >
-      <div className="flex items-start gap-2">
-        <a
-          href={href}
-          draggable={false}
-          onFocus={preload}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-            e.preventDefault();
-            onOpen?.();
-          }}
-          className="text-fg after:rounded-control min-w-0 flex-1 cursor-[inherit] text-sm leading-5 font-medium outline-none after:absolute after:inset-0"
-        >
-          {card.title}
-        </a>
-        <span className="-m-1">
+      <div className="text-fg-subtle flex h-5 items-center gap-2">
+        <span className="font-mono text-xs">{card.identifier}</span>
+        <span className="-m-1 ml-auto">
           <AssigneePicker
             look="inline"
             members={[...lookup.member.values()]}
@@ -83,8 +76,20 @@ export function IssueCard({
           </AssigneePicker>
         </span>
       </div>
+      <a
+        href={href}
+        draggable={false}
+        onFocus={preload}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          onOpen?.(card.identifier);
+        }}
+        className="text-fg after:rounded-control -mt-0.5 cursor-[inherit] text-sm leading-5 font-medium outline-none after:absolute after:inset-0"
+      >
+        {card.title}
+      </a>
       <div className="text-fg-subtle -ml-1 flex flex-wrap items-center gap-1">
-        <span className="pl-1 font-mono text-xs">{card.identifier}</span>
         <span className={card.priority > 0 ? "" : whenEmpty}>
           <PriorityPicker
             look="inline"
@@ -120,4 +125,4 @@ export function IssueCard({
       </div>
     </div>
   );
-}
+});

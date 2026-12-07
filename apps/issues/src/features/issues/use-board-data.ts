@@ -1,5 +1,6 @@
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "~/platform/root-router";
+import { useMemo } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -25,7 +26,8 @@ export function useBoardData() {
     ...trpc.issues.board.queryOptions(),
     refetchInterval: POLL_MS,
   });
-  return { overview, cards, lookup: lookupsOf(overview) };
+  const lookup = useMemo(() => lookupsOf(overview), [overview]);
+  return { overview, cards, lookup };
 }
 
 export function lookupsOf(overview: Overview) {
