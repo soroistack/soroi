@@ -58,7 +58,7 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 ## Data rules
 
 - Tables live in the Postgres schema `map` of the shared `soroi` database. Migrations go to `drizzle.__map_migrations`. `pg_trgm` must exist in the database (`ops/launch/roles.sql`).
-- `map.saved_place` holds home and work per account (`user_id`), not per workspace. Signed-out people cannot save. The phone app has no sign-in and keeps them in its own storage.
+- Map ignores workspaces: the header has no workspace switcher, and MCP calls read only the person. `map.saved_place` holds home and work per account (`user_id`), not per workspace. Signed-out people cannot save. The phone app has no sign-in and keeps them in its own storage.
 - Phone probes carry a random drive id per drive, never a user id. The server keeps fixes at most 5 minutes old, and only in memory.
 - `Permissions-Policy` allows `geolocation=(self)` here (`server-plugins/map-headers.ts`). The other Soroi apps deny it.
 

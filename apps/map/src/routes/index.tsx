@@ -8,7 +8,7 @@ import {
 import { placeQuery, routeQuery } from "~/features/map/queries";
 import { getSession } from "~/features/session/functions";
 
-// The map is open to everyone. Signed-in people get the suite header with their workspaces.
+// The map is open to everyone. Signed-in people get the suite header with their account menu.
 export const Route = createFileRoute("/")({
   validateSearch: mapSearchSchema,
   beforeLoad: async () => ({ session: await getSession() }),

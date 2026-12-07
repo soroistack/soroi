@@ -16,7 +16,7 @@ import { useColorScheme } from "~/features/map/use-color-scheme";
 import { useDirections } from "~/features/map/use-directions";
 import { useMapOverlays } from "~/features/map/use-map-overlays";
 import { useMapSearch } from "~/features/map/use-map-search";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import { signOut } from "~/features/session/functions";
 import { accountLoginUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -124,16 +124,6 @@ export function MapScreen() {
       <AppHeader
         app="map"
         domain={SOROI_DOMAIN}
-        workspaces={
-          session
-            ? {
-                workspaces: session.workspaces,
-                currentId: session.workspace?.id ?? null,
-                onSwitch: openWorkspace,
-                reloadTo: "/",
-              }
-            : null
-        }
         actions={
           session ? null : (
             <a
