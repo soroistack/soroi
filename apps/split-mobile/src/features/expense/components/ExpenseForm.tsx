@@ -4,13 +4,13 @@ import { router, Stack } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSaveEntry } from "~/features/api/queries";
 import { DayField } from "~/features/expense/components/DayField";
 import { PayersSection } from "~/features/expense/components/PayersSection";
 import { SplitSection } from "~/features/expense/components/SplitSection";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
 import { AMOUNT_KEYBOARD } from "~/features/expense/keyboard";
 import { useDeleteEntry } from "~/features/expense/use-delete-entry";
+import { useSaveEntry } from "~/features/expense/use-save-entry";
 import { useExpenseForm } from "~/features/expense/use-expense-form";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
@@ -26,7 +26,7 @@ export function ExpenseForm({
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const form = useExpenseForm(group, entry);
-  const save = useSaveEntry();
+  const save = useSaveEntry(entry);
   const remove = useDeleteEntry(group.id);
 
   function submit() {
@@ -34,7 +34,7 @@ export function ExpenseForm({
       Alert.alert("Not saved yet", form.problem ?? "Give the amount.");
       return;
     }
-    save.mutate(
+    save.submit(
       {
         groupId: group.id,
         entryId: entry?.id,
@@ -46,12 +46,9 @@ export function ExpenseForm({
         payers: form.payers,
         split: { mode: form.mode, parts: form.parts },
       },
-      {
-        onSuccess: () => {
-          void notificationAsync(NotificationFeedbackType.Success);
-          router.back();
-        },
-        onError: (error) => Alert.alert("Could not save", error.message),
+      () => {
+        void notificationAsync(NotificationFeedbackType.Success);
+        router.back();
       },
     );
   }
@@ -127,7 +124,7 @@ export function ExpenseForm({
               label="Delete"
               kind="danger"
               busy={remove.isPending}
-              onPress={() => remove.confirm(entry.id, `"${entry.title}"`)}
+              onPress={() => remove.confirm(entry, `"${entry.title}"`)}
             />
           ) : null}
         </View>

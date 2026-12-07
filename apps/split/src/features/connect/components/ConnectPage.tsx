@@ -1,5 +1,4 @@
 import type { FormEvent } from "react";
-import type { Device } from "~/features/connect/functions";
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
 import { appLogos } from "@soroi/suite";
@@ -9,14 +8,8 @@ import { accountUrl } from "~/platform/account-links";
 
 type Step = "ask" | "busy" | "done";
 
-const COPY: Record<Device, { title: string; where: string }> = {
-  phone: { title: "Connect the phone app", where: "on your phone" },
-  desktop: { title: "Connect the desktop app", where: "on this computer" },
-};
-
 // The app swaps the one-time code from the redirect and its own verifier for the token.
 export function ConnectPage({
-  device,
   challenge,
   state,
   redirect,
@@ -24,7 +17,6 @@ export function ConnectPage({
   email,
   search,
 }: {
-  device: Device;
   challenge: string;
   state: string;
   redirect: string;
@@ -34,13 +26,12 @@ export function ConnectPage({
 }) {
   const [step, setStep] = useState<Step>("ask");
   const [error, setError] = useState<string | null>(null);
-  const copy = COPY[device];
 
   async function connect(event: FormEvent) {
     event.preventDefault();
     setStep("busy");
     setError(null);
-    const result = await connectApp({ data: { device, challenge } }).catch(
+    const result = await connectApp({ data: { challenge } }).catch(
       () => null,
     );
     if (!result) {
@@ -76,7 +67,7 @@ export function ConnectPage({
       <img src={appLogos.split} alt="" className="size-10" />
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-title font-medium tracking-tight">
-          {copy.title}
+          Connect the phone app
         </h1>
         {broken ? (
           <p className="text-fg-muted">
@@ -85,11 +76,10 @@ export function ConnectPage({
         ) : step === "done" ? (
           <p className="text-fg-muted">
             Connected. Go back to the app.
-            {device === "desktop" ? " You can close this tab." : ""}
           </p>
         ) : (
           <p className="text-fg-muted">
-            The Split app {copy.where} gets access to the groups of{" "}
+            The Split app on your phone gets access to the groups of{" "}
             <strong className="text-fg">{workspace}</strong> as {email}. Connect
             only if you just started sign-in in the app.
           </p>

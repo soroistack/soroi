@@ -3,7 +3,7 @@ import { pull } from "~/features/sync/server/pull";
 import { push, pushInput } from "~/features/sync/server/push";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
-// The desktop and phone apps keep a copy of the workspace's groups and sync it here.
+// Offline copies of the workspace's groups sync here. The phone app is online only, so no app uses it now.
 export const syncRouter = createTRPCRouter({
   pull: memberProcedure
     .input(z.object({ cursor: z.string().max(80).nullish() }))

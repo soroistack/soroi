@@ -98,8 +98,8 @@ export default function RootLayout() {
                   options={{ ...sheet, title: "New group" }}
                 />
                 <Stack.Screen
-                  name="people"
-                  options={{ ...sheet, title: "People" }}
+                  name="group-settings"
+                  options={{ ...sheet, title: "Group settings" }}
                 />
                 <Stack.Screen
                   name="settings"

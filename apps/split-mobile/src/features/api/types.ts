@@ -19,6 +19,8 @@ export type PersonData = {
   id: string;
   name: string;
   userId: string | null;
+  /** Set while an invite to the workspace waits. */
+  email: string | null;
   isYou: boolean;
 };
 
@@ -38,6 +40,7 @@ export type EntryData = {
   day: string;
   splitMode: SplitMode;
   note: string;
+  revision: number;
   createdAt: string;
   shares: ShareData[];
 };
@@ -82,6 +85,8 @@ export type ActivityPage = {
 export type EntryInput = {
   groupId: string;
   entryId?: string;
+  /** The revision the form opened with. Without it the last save wins. */
+  baseRevision?: number;
   kind: "expense" | "payment";
   title: string;
   amount: number;
@@ -92,3 +97,6 @@ export type EntryInput = {
 };
 
 export type PersonInput = { name: string; userId?: string | null };
+
+/** linked: the e-mail was a workspace member already. email_off: no e-mail is set up, so nothing was sent. */
+export type InviteResult = "linked" | "sent" | "email_off";

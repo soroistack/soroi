@@ -13,6 +13,7 @@ import {
   normalizeEmail,
   over,
   requireEmail,
+  safeNext,
   validEmail,
 } from "./core.js";
 import { hmac, randomToken } from "./crypto.js";
@@ -47,7 +48,9 @@ function checkEmail(email: unknown): string {
   return normalized;
 }
 
-export const verifyLink = (core: Core, token: string) => link(core, `${core.basePath}/verify`, { token });
+/** `next` is where the browser that signed up goes once the link signs it in, e.g. back to an invite. */
+export const verifyLink = (core: Core, token: string, next?: string) =>
+  link(core, `${core.basePath}/verify`, next ? { token, next } : { token });
 
 /** The hash stored with a verification link. Only the browser holding the cookie gets signed in by that link. */
 export const browserHash = (core: Core, value: string) => hmac(core.keys.browser, value);
@@ -59,14 +62,14 @@ function pendingBrowser(core: Core, ctx: RequestContext): string {
 }
 
 /** Issues the link now and sends it in the background, so the answer time does not depend on the e-mail provider. */
-async function sendVerification(core: Core, user: Pick<User, "id" | "email" | "name">, browser: string | null): Promise<void> {
+async function sendVerification(core: Core, user: Pick<User, "id" | "email" | "name">, browser: string | null, next?: string): Promise<void> {
   const token = await issueEmailToken(core, core.db, "verify_email", user.id, user.email, VERIFY_SECONDS, { browser });
   core.background(() =>
-    core.sendEmail("verifyEmail", user.email, { appName: core.appName, url: verifyLink(core, token), email: user.email, name: user.name }),
+    core.sendEmail("verifyEmail", user.email, { appName: core.appName, url: verifyLink(core, token, next), email: user.email, name: user.name }),
   );
 }
 
-export type SignUpInput = { email: string; password: string; name?: string };
+export type SignUpInput = { email: string; password: string; name?: string; next?: string };
 
 export async function signUp(core: Core, ctx: RequestContext, input: SignUpInput) {
   assertSameOrigin(core, ctx);
@@ -95,7 +98,8 @@ export async function signUp(core: Core, ctx: RequestContext, input: SignUpInput
 
   const user = await insertUser(core, { email, name, passwordHash: await hashPassword(password), verified: false });
   if (method.verifyEmail) {
-    await sendVerification(core, user, pendingBrowser(core, ctx));
+    const next = safeNext(core, typeof input?.next === "string" ? input.next : null, "") || undefined;
+    await sendVerification(core, user, pendingBrowser(core, ctx), next);
     return { ok: true as const, next: "verify_email" as const };
   }
   await finishSignIn(core, ctx, user.id, "password");

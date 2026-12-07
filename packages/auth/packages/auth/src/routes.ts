@@ -38,7 +38,7 @@ async function route(core: Core, ctx: RequestContext): Promise<Response> {
   }
   if (second !== undefined) return notFound();
   if (method === "GET" && first === "verify") {
-    return redirect(await verifyEmailLink(core, ctx, ctx.url.searchParams.get("token") ?? ""));
+    return redirect(await verifyEmailLink(core, ctx, ctx.url.searchParams.get("token") ?? "", ctx.url.searchParams.get("next")));
   }
   if (method === "POST" && first === "sign-out") {
     assertSameOrigin(core, ctx);

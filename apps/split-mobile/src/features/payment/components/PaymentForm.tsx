@@ -5,12 +5,12 @@ import { router, Stack } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSaveEntry } from "~/features/api/queries";
 import { localToday } from "~/features/entries/days";
 import { DayField } from "~/features/expense/components/DayField";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
 import { AMOUNT_KEYBOARD } from "~/features/expense/keyboard";
 import { useDeleteEntry } from "~/features/expense/use-delete-entry";
+import { useSaveEntry } from "~/features/expense/use-save-entry";
 import { amountText, parseAmount } from "~/features/money/amount";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
@@ -55,7 +55,7 @@ export function PaymentForm({
     people.find((person) => person.id === id)?.name;
   const label = (person: { name: string; isYou: boolean }) =>
     person.isYou ? `${person.name} (you)` : person.name;
-  const save = useSaveEntry();
+  const save = useSaveEntry(entry);
   const remove = useDeleteEntry(group.id);
   const problem =
     from === to
@@ -69,7 +69,7 @@ export function PaymentForm({
       Alert.alert("Not saved yet", problem ?? "Give the amount.");
       return;
     }
-    save.mutate(
+    save.submit(
       {
         groupId: group.id,
         entryId: entry?.id,
@@ -80,12 +80,9 @@ export function PaymentForm({
         payers: [{ personId: from, paid: total }],
         split: { mode: "exact", parts: [{ personId: to, value: total }] },
       },
-      {
-        onSuccess: () => {
-          void notificationAsync(NotificationFeedbackType.Success);
-          router.back();
-        },
-        onError: (error) => Alert.alert("Could not save", error.message),
+      () => {
+        void notificationAsync(NotificationFeedbackType.Success);
+        router.back();
       },
     );
   }
@@ -164,7 +161,7 @@ export function PaymentForm({
               busy={remove.isPending}
               onPress={() =>
                 remove.confirm(
-                  entry.id,
+                  entry,
                   `the payment from ${nameOf(from) ?? "someone"}`,
                 )
               }

@@ -6,12 +6,16 @@ import {
   restoreEntry,
   saveEntry,
 } from "~/features/entries/server/service";
+import { claimInvites } from "~/features/invites/server/service";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 export const entriesRouter = createTRPCRouter({
   group: memberProcedure
     .input(z.object({ groupId: z.uuid() }))
-    .query(({ ctx, input }) => getGroup(ctx.db, ctx.actor, input.groupId)),
+    .query(async ({ ctx, input }) => {
+      await claimInvites(ctx.db, ctx.actor, ctx.user);
+      return getGroup(ctx.db, ctx.actor, input.groupId);
+    }),
 
   save: memberProcedure
     .input(entryInput)

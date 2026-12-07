@@ -39,7 +39,12 @@ const badRequest = (message: string) =>
 export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
   const row = await requireGroup(db, actor, groupId);
   const people = await db
-    .select({ id: person.id, name: person.name, userId: person.userId })
+    .select({
+      id: person.id,
+      name: person.name,
+      userId: person.userId,
+      email: person.email,
+    })
     .from(person)
     .where(eq(person.groupId, groupId))
     .orderBy(asc(person.position));

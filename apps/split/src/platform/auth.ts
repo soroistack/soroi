@@ -1,4 +1,4 @@
-import { createAuth, password, pg } from "@soroi/auth";
+import { consoleEmail, createAuth, password, pg, resend } from "@soroi/auth";
 import { tanstackStart } from "@soroi/auth/tanstack";
 import { suiteOrigins } from "@soroi/suite/urls";
 import { accountUrl } from "~/platform/account-links";
@@ -19,8 +19,12 @@ export const auth = createAuth({
   migrate: env.APP_ENV === "production" ? "manual" : "auto",
   appName: "Soroi Split",
   methods: [password({ verifyEmail: true })],
-  // Account sends the auth e-mails.
-  email: false,
+  // Account sends the sign-in e-mails. Split sends only the invites of people added by e-mail.
+  email: env.RESEND_API_KEY
+    ? { from: env.EMAIL_FROM, send: resend(env.RESEND_API_KEY) }
+    : env.APP_ENV === "production"
+      ? false
+      : { from: env.EMAIL_FROM, send: consoleEmail() },
   cookie: { name: "soroi", domain: env.SOROI_DOMAIN },
   trustedOrigins: suiteOrigins(env.SOROI_DOMAIN),
   pages: {

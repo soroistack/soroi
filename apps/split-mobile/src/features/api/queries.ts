@@ -3,6 +3,7 @@ import type {
   EntryInput,
   GroupData,
   GroupSummary,
+  InviteResult,
   Member,
   PersonInput,
 } from "~/features/api/types";
@@ -79,7 +80,7 @@ function useWrite<Input, Output = unknown>(path: string) {
 export const useSaveEntry = () =>
   useWrite<EntryInput, { id: string }>("entries.save");
 export const useDeleteEntry = () =>
-  useWrite<{ entryId: string }>("entries.delete");
+  useWrite<{ entryId: string; baseRevision?: number }>("entries.delete");
 export const useRestoreEntry = () =>
   useWrite<{ entryId: string }>("entries.restore");
 export const useCreateGroup = () =>
@@ -93,3 +94,20 @@ export const useAddPerson = () =>
   );
 export const useRemovePerson = () =>
   useWrite<{ personId: string }>("groups.removePerson");
+export const useUpdateGroup = () =>
+  useWrite<{ groupId: string; name?: string; currency?: string }>(
+    "groups.update",
+  );
+export const useDeleteGroup = () =>
+  useWrite<{ groupId: string }>("groups.delete");
+export const useUpdatePerson = () =>
+  useWrite<{ personId: string; name?: string; userId?: string | null }>(
+    "groups.updatePerson",
+  );
+export const useInvitePerson = () =>
+  useWrite<
+    { groupId: string; email: string; name?: string },
+    { id: string; invite: InviteResult }
+  >("groups.invitePerson");
+export const useResendInvite = () =>
+  useWrite<{ personId: string }>("groups.resendInvite");

@@ -1,6 +1,6 @@
 import type { PersonData } from "~/features/entries/group-data";
 import { useState } from "react";
-import { cn, ConfirmButton, inputClasses } from "@soroi/ui";
+import { Button, cn, ConfirmButton, inputClasses } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { toast } from "sonner";
@@ -30,6 +30,12 @@ export function PersonRow({
         setName(person.name);
         toast.error(error.message);
       },
+    }),
+  );
+  const resend = useMutation(
+    trpc.groups.resendInvite.mutationOptions({
+      onSuccess: () => toast.success(`Invite sent again to ${person.email}.`),
+      onError: (error) => toast.error(error.message),
     }),
   );
   const remove = useMutation(
@@ -62,6 +68,21 @@ export function PersonRow({
         maxLength={80}
         className={cn(inputClasses, "h-9")}
       />
+      {person.email && !person.userId ? (
+        <div className="flex min-w-0 items-center justify-between gap-2 px-1">
+          <span className="text-fg-muted truncate text-sm" title={person.email}>
+            Invited: {person.email}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            loading={resend.isPending}
+            onClick={() => resend.mutate({ personId: person.id })}
+          >
+            Send again
+          </Button>
+        </div>
+      ) : (
       <select
         value={person.userId ?? ""}
         onChange={(event) =>
@@ -86,6 +107,7 @@ export function PersonRow({
             </option>
           ))}
       </select>
+      )}
       <ConfirmButton
         variant="ghost"
         size="icon"

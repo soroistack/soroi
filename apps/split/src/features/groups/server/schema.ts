@@ -31,6 +31,7 @@ export const group = splitSchema.table(
 );
 
 // Someone who shares costs in a group. userId links a workspace member; a guest has none.
+// email is set while an invite to the workspace waits. Joining links userId and clears it.
 export const person = splitSchema.table(
   "person",
   {
@@ -40,6 +41,7 @@ export const person = splitSchema.table(
       .references(() => group.id, { onDelete: "cascade" }),
     name: text().notNull(),
     userId: uuid(),
+    email: text(),
     position: integer().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     xid: changedIn(),
@@ -49,5 +51,8 @@ export const person = splitSchema.table(
     uniqueIndex()
       .on(table.groupId, table.userId)
       .where(sql`${table.userId} is not null`),
+    index()
+      .on(table.email)
+      .where(sql`${table.email} is not null`),
   ],
 );

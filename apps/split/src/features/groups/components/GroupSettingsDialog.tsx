@@ -13,6 +13,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PersonRow } from "~/features/groups/components/PersonRow";
+import { inviteMessage } from "~/features/groups/components/invite-message";
 import { useRefresh } from "~/features/groups/components/use-refresh";
 import { CURRENCIES } from "~/features/money/amount";
 import { useTRPC } from "~/platform/trpc-client";
@@ -55,6 +56,16 @@ export function GroupSettingsDialog({
       onError: (error) => toast.error(error.message),
     }),
   );
+  const invite = useMutation(
+    trpc.groups.invitePerson.mutationOptions({
+      onSuccess: async (result, input) => {
+        setNewName("");
+        toast.success(inviteMessage(result.invite, input.email));
+        await refresh();
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
   const remove = useMutation(
     trpc.groups.delete.mutationOptions({
       onSuccess: async () => {
@@ -68,7 +79,9 @@ export function GroupSettingsDialog({
 
   function addPerson() {
     const value = newName.trim();
-    if (value) add.mutate({ groupId: group.id, name: value });
+    if (!value) return;
+    if (value.includes("@")) invite.mutate({ groupId: group.id, email: value });
+    else add.mutate({ groupId: group.id, name: value });
   }
 
   return (
@@ -133,24 +146,25 @@ export function GroupSettingsDialog({
                 addPerson();
               }
             }}
-            placeholder="Add someone by name"
-            aria-label="Name of a new person"
-            maxLength={80}
+            placeholder="Add someone by name or e-mail"
+            aria-label="Name or e-mail of a new person"
+            maxLength={254}
             className={cn(inputClasses, "h-9")}
           />
           <Button
             size="sm"
             className="h-9"
             onClick={addPerson}
-            loading={add.isPending}
+            loading={add.isPending || invite.isPending}
           >
             <Plus />
             Add
           </Button>
         </div>
         <p className="text-fg-subtle text-caption">
-          Link a person to a workspace member so Split shows them their own
-          balance. Someone in an expense cannot be removed.
+          An e-mail invites the person to this workspace, so they see their
+          own balance. Link a person to a workspace member for the same. Someone
+          in an expense cannot be removed.
         </p>
       </div>
 

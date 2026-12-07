@@ -4,7 +4,7 @@ import { and, asc, desc, eq, inArray, isNull, max, sql } from "drizzle-orm";
 import { logActivity } from "~/features/activity/server/service";
 import { entry, share } from "~/features/entries/server/schema";
 import { group, person } from "~/features/groups/server/schema";
-import { authUser } from "~/features/members/server/auth-tables";
+import { authInvite, authUser } from "~/features/members/server/auth-tables";
 import { displayName, isMember } from "~/features/members/server/members";
 
 // via is the agent's client name when the change comes over MCP.
@@ -17,7 +17,12 @@ export type Actor = {
 };
 
 // id is set by apps that make their own ids, so a queued change can name a row made offline.
-export type PersonInput = { id?: string; name: string; userId?: string | null };
+export type PersonInput = {
+  id?: string;
+  name: string;
+  userId?: string | null;
+  email?: string | null;
+};
 
 export const MAX_PEOPLE = 50;
 
@@ -37,7 +42,11 @@ export async function requireGroup(db: DbOrTx, actor: Actor, groupId: string) {
   return row;
 }
 
-async function requirePerson(db: DbOrTx, actor: Actor, personId: string) {
+export async function requirePerson(
+  db: DbOrTx,
+  actor: Actor,
+  personId: string,
+) {
   const [row] = await db
     .select({ person })
     .from(person)
@@ -273,6 +282,39 @@ export async function deleteGroup(db: DbOrTx, actor: Actor, groupId: string) {
   });
 }
 
+// The person count and the last position, for adding one more.
+export async function checkRoom(db: DbOrTx, groupId: string) {
+  const [count] = await db
+    .select({ n: sql<number>`count(*)::int`, last: max(person.position) })
+    .from(person)
+    .where(eq(person.groupId, groupId));
+  if ((count?.n ?? 0) >= MAX_PEOPLE)
+    throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
+  return { last: count?.last ?? -1 };
+}
+
+// The workspace invite goes too when no other group still waits for that e-mail.
+async function dropUnusedInvite(tx: DbOrTx, workspaceId: string, email: string) {
+  const [waiting] = await tx
+    .select({ id: person.id })
+    .from(person)
+    .innerJoin(group, eq(group.id, person.groupId))
+    .where(
+      and(
+        eq(group.workspaceId, workspaceId),
+        eq(person.email, email),
+        isNull(person.userId),
+      ),
+    )
+    .limit(1);
+  if (waiting) return;
+  await tx
+    .delete(authInvite)
+    .where(
+      and(eq(authInvite.workspaceId, workspaceId), eq(authInvite.email, email)),
+    );
+}
+
 export async function addPerson(
   db: DbOrTx,
   actor: Actor,
@@ -280,12 +322,7 @@ export async function addPerson(
   input: PersonInput,
 ) {
   await requireGroup(db, actor, groupId);
-  const [count] = await db
-    .select({ n: sql<number>`count(*)::int`, last: max(person.position) })
-    .from(person)
-    .where(eq(person.groupId, groupId));
-  if ((count?.n ?? 0) >= MAX_PEOPLE)
-    throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
+  const count = await checkRoom(db, groupId);
   if (input.userId) await checkUser(db, actor, groupId, input.userId);
   await checkFreeId(db, person, input.id);
   const name = cleanName(input.name);
@@ -297,7 +334,8 @@ export async function addPerson(
         groupId,
         name,
         userId: input.userId ?? null,
-        position: (count?.last ?? -1) + 1,
+        email: input.userId ? null : (input.email ?? null),
+        position: count.last + 1,
       })
       .returning({ id: person.id });
     await logActivity(tx, actor, {
@@ -305,7 +343,9 @@ export async function addPerson(
       kind: "person_added",
       text: input.userId
         ? `added ${name} (${await memberName(tx, input.userId)})`
-        : `added ${name} as a guest`,
+        : input.email
+          ? `invited ${name} (${input.email})`
+          : `added ${name} as a guest`,
     });
     return row!;
   });
@@ -336,7 +376,7 @@ export async function updatePerson(
   await db.transaction(async (tx) => {
     await tx
       .update(person)
-      .set({ name, userId })
+      .set(userId ? { name, userId, email: null } : { name, userId })
       .where(eq(person.id, personId));
     await logActivity(tx, actor, {
       groupId: current.groupId,
@@ -367,6 +407,8 @@ export async function removePerson(db: DbOrTx, actor: Actor, personId: string) {
       await tx.delete(entry).where(inArray(entry.id, gone));
     }
     await tx.delete(person).where(eq(person.id, personId));
+    if (current.email && !current.userId)
+      await dropUnusedInvite(tx, actor.workspaceId, current.email);
     await logActivity(tx, actor, {
       groupId: current.groupId,
       kind: "person_removed",

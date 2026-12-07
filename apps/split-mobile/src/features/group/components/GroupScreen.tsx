@@ -92,10 +92,13 @@ export function GroupScreen() {
           title: data.name,
           headerRight: () => (
             <HeaderButton
-              icon="people"
-              label="People"
+              icon="settings"
+              label="Group settings"
               onPress={() =>
-                router.push({ pathname: "/people", params: { groupId: id } })
+                router.push({
+                  pathname: "/group-settings",
+                  params: { groupId: id },
+                })
               }
             />
           ),

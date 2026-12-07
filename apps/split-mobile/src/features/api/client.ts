@@ -3,7 +3,8 @@ import { currentAccount, signOut } from "~/features/account/session";
 // The Split web API: tRPC over HTTP with superjson bodies (`{ json }`).
 // Every request carries the phone's API token (`sp_…`) as `Authorization: Bearer`.
 
-export type ApiErrorKind = "unauthorized" | "network" | "server";
+// conflict: someone else changed the entry after the form opened.
+export type ApiErrorKind = "unauthorized" | "network" | "server" | "conflict";
 export type ApiError = Error & { kind: ApiErrorKind };
 
 export function apiError(kind: ApiErrorKind, message: string): ApiError {
@@ -37,7 +38,11 @@ export function trpcResult(status: number, body: string): unknown {
     if ((e.data as Json | undefined)?.code === "UNAUTHORIZED")
       throw apiError("unauthorized", "Sign in again.");
     const message = typeof e.message === "string" ? e.message : "";
-    throw apiError("server", message || "The request failed.");
+    const code = (e.data as Json | undefined)?.code;
+    throw apiError(
+      code === "CONFLICT" ? "conflict" : "server",
+      message || "The request failed.",
+    );
   }
   return ((v.result as Json | undefined)?.data as Json | undefined)?.json;
 }

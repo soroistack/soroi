@@ -38,7 +38,6 @@ function MobileConnect() {
   const { session } = Route.useRouteContext();
   return (
     <ConnectPage
-      device="phone"
       {...search}
       search={search}
       workspace={session.workspace!.name}
