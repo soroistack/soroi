@@ -220,6 +220,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.12 260)",
   },
   {
+    id: "status",
+    status: statusOf("status"),
+    name: "Soroi Status",
+    job: "Uptime checks and status pages",
+    summary:
+      "Check your apps and sites every few minutes and keep 90 days of uptime. Public status pages show incidents, maintenance and postmortems.",
+    logo: appLogos.status,
+    accent: "oklch(0.7 0.13 255)",
+  },
+  {
     id: "mail",
     status: "soon",
     name: "Soroi Mail",

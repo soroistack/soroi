@@ -174,6 +174,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "A question about an entry in Soroi Time, with the answer and the change below it",
     },
   },
+  status: {
+    title: "Uptime checks and a status page in one place",
+    lead: "Soroi Status checks your apps and sites every few minutes. A public status page tells your customers what works and what you are fixing.",
+    description:
+      "Soroi Status checks your apps and sites on an interval, keeps 90 days of uptime, and shows public status pages with incidents, maintenance and postmortems.",
+    mainAlt: "Monitors in Soroi Status with their state and 90 days of uptime",
+    features: [
+      ["Uptime checks", "HTTP status, response time and an optional text on the page. Down after two failed checks in a row."],
+      ["90 days of history", "Uptime per monitor, a bar for each day and a response time chart."],
+      ["Status pages", "Pick the monitors, their order and their names. Share the link or embed a badge."],
+      ["Incidents", "Post updates as you go: Investigating, Identified, Monitoring, Resolved."],
+      ["Maintenance", "Plan a window ahead. Its checks do not count as downtime."],
+      ["Postmortems", "Write what happened in Markdown. Your own agent can draft it over MCP."],
+    ],
+    detail: {
+      title: "The answer first, the details below",
+      text: "A status page opens with one line: all systems operational, or what is wrong. Open incidents and their updates follow, then each monitor's last 90 days.",
+      alt: "A public status page of Soroi Status with an open incident above the monitors",
+    },
+  },
   issues: {
     title: "Issues on boards, for small teams",
     lead: "One board, one column per status. Drag a card, or press a key.",
