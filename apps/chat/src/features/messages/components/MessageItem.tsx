@@ -1,6 +1,6 @@
 import type { MessageView } from "~/features/messages/server/service";
 import { useState } from "react";
-import { Avatar, cn } from "@soroi/ui";
+import { cn } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { MessageSquare, Pencil, Trash2 } from "lucide-react";
@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { shortStamp, timeLabel } from "~/features/clock/format";
 import { AttachmentList } from "~/features/files/components/AttachmentList";
 import { useMembers } from "~/features/members/components/use-members";
+import { AuthorAvatar } from "~/features/messages/components/AuthorAvatar";
+import { BotMark } from "~/features/messages/components/BotMark";
 import { MessageBody } from "~/features/messages/components/MessageBody";
 import { MessageEditor } from "~/features/messages/components/MessageEditor";
 import { PENDING_SEQ } from "~/features/messages/messages-query";
@@ -28,10 +30,9 @@ export function MessageItem({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const session = useSession();
-  const { memberOf, nameOf } = useMembers();
+  const { nameOf } = useMembers();
   const [editing, setEditing] = useState(false);
   const [armed, setArmed] = useState(false);
-  const author = memberOf(message.authorId);
   const pending = message.seq === PENDING_SEQ;
   const mine = message.authorId === session.user.id;
   const refresh = () =>
@@ -81,19 +82,15 @@ export function MessageItem({
           {time}
         </time>
       ) : (
-        <Avatar
-          name={author?.name ?? null}
-          email={author?.email ?? null}
-          color={author?.color}
-          className="mt-0.5 size-8"
-        />
+        <AuthorAvatar message={message} />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         {!compact ? (
           <div className="flex items-baseline gap-2">
             <span className="text-sm font-semibold">
-              {nameOf(message.authorId)}
+              {message.botName ?? nameOf(message.authorId)}
             </span>
+            {message.botName ? <BotMark /> : null}
             <time
               dateTime={message.createdAt.toISOString()}
               title={shortStamp(message.createdAt, session.timeZone)}

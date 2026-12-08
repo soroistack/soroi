@@ -45,6 +45,9 @@ export const message = chatSchema.table(
     deletedAt: timestamp({ withTimezone: true }),
     // The MCP client that wrote it for the person, like "Claude Code".
     via: text(),
+    // Set for a post from an incoming webhook. authorId is then the webhook's id.
+    botName: text(),
+    botIconUrl: text(),
     xid: changedIn(),
   },
   (table) => [

@@ -14,7 +14,12 @@ function startsBlock(
   timeZone: string,
 ) {
   if (!previous || previous.deleted || previous.replyCount > 0) return true;
-  if (previous.authorId !== message.authorId || previous.via !== message.via)
+  if (
+    previous.authorId !== message.authorId ||
+    previous.via !== message.via ||
+    previous.botName !== message.botName ||
+    previous.botIconUrl !== message.botIconUrl
+  )
     return true;
   if (
     dayKey(previous.createdAt, timeZone) !== dayKey(message.createdAt, timeZone)

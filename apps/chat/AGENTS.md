@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates and MCP tools. The desktop app is KAA-59 and the phone app KAA-60. Do not add reactions, private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
+Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools and webhooks (KAA-75). The desktop app is KAA-59 and the phone app KAA-60. Do not add reactions, private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
 
 ## Structure
 
@@ -38,6 +38,17 @@ Chat is team chat in one workspace (KAA-58): channels, direct messages between t
 - Only PNG, JPEG, GIF and WebP whose bytes match show inline. Every other file downloads (`Content-Disposition: attachment`, sandbox CSP).
 - `GET /api/files/:id` is a plain Nitro handler (`nitro.config.ts`): in dev, TanStack routes do not get image requests. The path has no file name for the same reason.
 - An upload that is never sent is deleted after a day.
+
+## Webhooks
+
+KAA-75. Set up in channel settings by the channel's maker, owners and admins. Channels only, not direct messages. Up to 10 per channel.
+
+- Incoming: `POST /api/hooks/<secret>` posts to the channel. Slack-compatible: JSON or a form with `payload`, fields `text`, `username`, `icon_url` (https only); `blocks` and `attachments` give text only when `text` is missing. Slack markup (`<url|label>`, `<!here>`, entities) turns into plain text. `@Name` of a member becomes a mention. Answers like Slack: `ok`, `no_text`, `invalid_payload`, `no_service`, `channel_is_archived`, `msg_too_long`, `rate_limited` (20 burst, 1 a second, in-process).
+- A webhook post has `message.author_id` = the webhook id and `bot_name`/`bot_icon_url` set. The UI shows a Bot mark. Deleting the webhook keeps its messages.
+- Outgoing: every new message in the channel (replies too) queues a `message.created` event in `webhook_delivery` in the send's transaction. Posts from incoming webhooks queue none, so a receiver that posts back cannot loop. Edits and deletes send nothing.
+- Events are signed like Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC>`, key `whsec_...`). The id stays the same on retries.
+- The worker (`server-plugins/webhook-worker.ts`) polls every 15 seconds. 7 attempts: now, then 10 s, 1 min, 5 min, 30 min, 2 h, 6 h. Only 2xx counts; redirects fail. Finished rows go after 7 days.
+- Production refuses http and private, loopback and link-local receivers, also when DNS points there at send time. Development and test allow them.
 
 ## Live updates
 

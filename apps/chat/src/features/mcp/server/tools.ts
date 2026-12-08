@@ -99,7 +99,8 @@ function messageOut(
 ) {
   return {
     id: item.id,
-    author: nameOf(item.authorId),
+    author: item.botName ?? nameOf(item.authorId),
+    ...(item.botName ? { bot: true } : {}),
     at: item.createdAt.toISOString(),
     text: item.deleted ? "(deleted)" : decodeMentions(item.body, nameOf),
     ...(item.editedAt ? { edited: true } : {}),

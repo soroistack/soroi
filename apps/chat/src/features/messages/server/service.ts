@@ -14,6 +14,8 @@ import { publish } from "~/features/live/server/live-bus";
 import { workspaceMembers } from "~/features/members/server/members";
 import { encodeMentions, mentionedIds } from "~/features/messages/mentions";
 import { message } from "~/features/messages/server/schema";
+import { queueMessageEvent } from "~/features/webhooks/server/service";
+import { wakeDeliveries } from "~/features/webhooks/server/worker";
 
 export const MAX_BODY = 8000;
 export const PAGE_SIZE = 50;
@@ -46,6 +48,8 @@ function view(row: MessageRow, files: AttachmentView[]) {
     lastReplySeq: row.lastReplySeq,
     lastReplyAt: row.lastReplyAt,
     via: row.via,
+    botName: row.botName,
+    botIconUrl: row.botIconUrl,
     attachments: deleted ? [] : files,
   };
 }
@@ -242,6 +246,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
   ]);
   notify.delete(actor.userId);
 
+  let queued = 0;
   const saved = await db.transaction(async (tx) => {
     const [row] = await tx
       .insert(message)
@@ -292,8 +297,10 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
           eq(channelMember.userId, actor.userId),
         ),
       );
+    queued = await queueMessageEvent(tx, room, row!, people);
     return row!;
   });
+  if (queued) wakeDeliveries(db);
 
   publish({
     workspaceId: actor.workspaceId,

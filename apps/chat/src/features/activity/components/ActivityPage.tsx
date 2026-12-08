@@ -1,9 +1,10 @@
-import { Avatar, Button, PageHeader } from "@soroi/ui";
+import { Button, PageHeader } from "@soroi/ui";
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { activityQuery } from "~/features/activity/activity-query";
 import { shortStamp } from "~/features/clock/format";
 import { useMembers } from "~/features/members/components/use-members";
+import { AuthorAvatar } from "~/features/messages/components/AuthorAvatar";
 import { decodeMentions } from "~/features/messages/mentions";
 import { useSession } from "~/features/session/components/use-session";
 import { useTRPC } from "~/platform/trpc-client";
@@ -12,7 +13,7 @@ import { useTRPC } from "~/platform/trpc-client";
 export function ActivityPage() {
   const trpc = useTRPC();
   const session = useSession();
-  const { memberOf, nameOf } = useMembers();
+  const { nameOf } = useMembers();
   const list = useSuspenseInfiniteQuery(activityQuery(trpc));
   const items = list.data.pages.flatMap((page) => page.items);
   return (
@@ -30,7 +31,6 @@ export function ActivityPage() {
         ) : (
           <ul className="flex flex-col gap-2">
             {items.map((item) => {
-              const author = memberOf(item.authorId);
               const reason = item.mentioned
                 ? "mentioned you"
                 : item.parentId
@@ -44,17 +44,13 @@ export function ActivityPage() {
                     search={item.parentId ? { thread: item.parentId } : {}}
                     className="rounded-panel bg-surface/70 hover:bg-surface flex gap-3 px-4 py-3 transition-colors"
                   >
-                    <Avatar
-                      name={author?.name ?? null}
-                      email={author?.email ?? null}
-                      color={author?.color}
-                      className="mt-0.5 size-8"
-                    />
+                    <AuthorAvatar message={item} />
                     <div className="flex min-w-0 flex-1 flex-col">
                       <p className="text-caption text-fg-muted">
                         <span className="text-fg font-semibold">
-                          {nameOf(item.authorId)}
+                          {item.botName ?? nameOf(item.authorId)}
                         </span>{" "}
+                        {item.botName ? "(bot) " : ""}
                         {reason}
                         {item.channelKind === "channel"
                           ? ` in #${item.channelName}`

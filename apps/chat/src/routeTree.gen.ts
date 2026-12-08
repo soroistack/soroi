@@ -19,6 +19,7 @@ import { Route as ApiFilesRouteImport } from './routes/api.files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppCChannelIdRouteImport } from './routes/_app.c.$channelId'
+import { Route as ApiHooksSecretRouteImport } from './routes/api.hooks.$secret'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
@@ -70,6 +71,11 @@ const AppCChannelIdRoute = AppCChannelIdRouteImport.update({
   path: '/c/$channelId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiHooksSecretRoute = ApiHooksSecretRouteImport.update({
+  id: '/api/hooks/$secret',
+  path: '/api/hooks/$secret',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/c/$channelId': typeof AppCChannelIdRoute
+  '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
@@ -98,6 +105,7 @@ export interface FileRoutesByTo {
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
   '/c/$channelId': typeof AppCChannelIdRoute
+  '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesById {
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
   '/_app/c/$channelId': typeof AppCChannelIdRoute
+  '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRouteTypes {
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/c/$channelId'
+    | '/api/hooks/$secret'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/auth/$'
     | '/'
     | '/c/$channelId'
+    | '/api/hooks/$secret'
     | '/api/trpc/$'
   id:
     | '__root__'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/auth/$'
     | '/_app/'
     | '/_app/c/$channelId'
+    | '/api/hooks/$secret'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
 }
@@ -161,6 +173,7 @@ export interface RootRouteChildren {
   ApiFilesRoute: typeof ApiFilesRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiHooksSecretRoute: typeof ApiHooksSecretRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -236,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCChannelIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/hooks/$secret': {
+      id: '/api/hooks/$secret'
+      path: '/api/hooks/$secret'
+      fullPath: '/api/hooks/$secret'
+      preLoaderRoute: typeof ApiHooksSecretRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -269,6 +289,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFilesRoute: ApiFilesRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  ApiHooksSecretRoute: ApiHooksSecretRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport
