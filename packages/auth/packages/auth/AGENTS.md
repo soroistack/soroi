@@ -1,6 +1,6 @@
 # @soroi/auth — notes for coding agents
 
-Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependencies. Full docs: https://auth.kaarel.dev/llms-full.txt
+Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependencies. Full docs: https://auth.soroi.dev/llms-full.txt
 
 ## Rules
 

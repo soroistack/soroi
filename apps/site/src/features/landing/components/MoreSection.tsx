@@ -17,7 +17,7 @@ const MORE = [
     summary:
       "The package behind every Soroi login: passwords, Google, two-factor, workspaces, API tokens and MCP sign-in. MIT license.",
     command: "bun add @soroi/auth",
-    href: "https://auth.kaarel.dev",
+    href: "https://auth.soroi.dev",
     link: "Read the docs",
   },
 ];

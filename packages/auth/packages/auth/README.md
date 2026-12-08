@@ -24,4 +24,4 @@ const result = await api.password.signIn({ email, password }); // set api.header
 if (!result.ok) showError(result.error); // "invalid_credentials" | "email_not_verified" | …
 ```
 
-Docs: https://auth.kaarel.dev · For coding agents: [AGENTS.md](./AGENTS.md) and https://auth.kaarel.dev/llms-full.txt
+Docs: https://auth.soroi.dev · For coding agents: [AGENTS.md](./AGENTS.md) and https://auth.soroi.dev/llms-full.txt

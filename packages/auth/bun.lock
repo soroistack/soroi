@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "auth.kaarel.dev",
+      "name": "soroi-auth",
     },
     "apps/site": {
       "name": "site",

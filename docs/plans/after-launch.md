@@ -15,7 +15,7 @@ Stop the stand-alone pages of the apps and move them to their Soroi address.
 | kanbanana.kaarel.dev | issues.soroi.dev | nothing, its DNS is gone |
 | auth.kaarel.dev | an address under soroi.dev, to be chosen | links from npm, so a redirect |
 
-Old addresses redirect with 301. Remove an old app only after its traffic is gone.
+Done 2026-12-08 (KAA-68). The old apps and their DNS are gone, with no redirects (owner's choice). auth.kaarel.dev moved to auth.soroi.dev.
 
 ## 2. A landing page per app and per desktop app
 
