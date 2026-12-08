@@ -7,17 +7,26 @@ import { NewAdDialog } from "~/features/campaigns/components/NewAdDialog";
 
 export function AdsSection({ data }: { data: CampaignDetailData }) {
   const [adding, setAdding] = useState(false);
+  const boost = data.campaign.postId !== null;
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-medium">
-          Ads{" "}
-          <span className="text-fg-subtle font-normal">{data.ads.length}</span>
-        </h2>
-        <Button size="sm" onClick={() => setAdding(true)}>
-          <Plus />
-          New ad from Posts
-        </Button>
+        {boost ? (
+          <h2 className="font-medium">Boosted post</h2>
+        ) : (
+          <h2 className="font-medium">
+            Ads{" "}
+            <span className="text-fg-subtle font-normal">
+              {data.ads.length}
+            </span>
+          </h2>
+        )}
+        {boost || data.campaign.ended ? null : (
+          <Button size="sm" onClick={() => setAdding(true)}>
+            <Plus />
+            New ad from Posts
+          </Button>
+        )}
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">
         {data.ads.map((ad) => (

@@ -7,6 +7,7 @@ const PROMPTS = [
   "Look at my Soroi Ads campaigns for the last 30 days. Which ones should get more budget and which less? Propose the changes.",
   "Pause the Soroi Ads campaigns whose cost per result is over twice the average, and tell me why for each.",
   "Make an ad in Soroi Ads from my newest Soroi Posts post, in the campaign that fits it best.",
+  "Find my best liked Facebook or Instagram post of the last two weeks and propose a 7 day boost for it.",
 ];
 
 // Ads has no AI of its own. The person's agent reads and proposes over the Soroi MCP.

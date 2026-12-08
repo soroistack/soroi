@@ -1,6 +1,9 @@
 import type { AdAccount } from "~/features/accounts/server/schema";
-import type { AdDraft } from "~/features/changes/change";
-import type { CampaignStatus } from "~/features/platforms/platform";
+import type { AdDraft, BoostDraft } from "~/features/changes/change";
+import type {
+  CampaignStatus,
+  PageNetwork,
+} from "~/features/platforms/platform";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { mockApi } from "~/features/platforms/server/mock-api";
@@ -11,6 +14,25 @@ export type RemoteCampaign = {
   kind: string;
   status: CampaignStatus;
   dailyBudget: number;
+  startDay: string;
+  endDay: string | null;
+  // The boosted page post, for a boost.
+  postId: string | null;
+};
+
+export type RemotePage = {
+  id: string;
+  network: PageNetwork;
+  name: string;
+  handle: string;
+};
+
+export type RemotePagePost = {
+  id: string;
+  pageId: string;
+  text: string;
+  publishedDay: string;
+  reactions: number;
 };
 
 export type RemoteDay = {
@@ -40,6 +62,10 @@ export type PlatformApi = {
     status: CampaignStatus,
   ): Promise<void>;
   createAd(account: AdAccount, campaignId: string, ad: AdDraft): Promise<void>;
+  pages(account: AdAccount): Promise<RemotePage[]>;
+  pagePosts(account: AdAccount): Promise<RemotePagePost[]>;
+  // Starts a campaign that promotes a page post for `days` days from today. Returns its id.
+  boostPost(account: AdAccount, boost: BoostDraft): Promise<string>;
 };
 
 // Real accounts need a Google Ads developer token and Meta app review first (KAA-85).

@@ -3,9 +3,11 @@ import { cn } from "@soroi/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { StatusLabel } from "~/features/campaigns/components/StatusLabel";
 import { costPerResult } from "~/features/campaigns/cost-per-result";
+import { shortDay } from "~/features/clock/short-day";
 import { formatCount, formatMoney } from "~/features/money/money";
 import { PlatformMark } from "~/features/platforms/components/PlatformMark";
 import { platformName } from "~/features/platforms/platform";
+import { resultWords } from "~/features/results/result-words";
 
 const cell = "px-4 py-3";
 const number = `${cell} text-right tabular-nums`;
@@ -13,6 +15,7 @@ const number = `${cell} text-right tabular-nums`;
 export function CampaignTable({ data }: { data: CampaignTableData }) {
   const navigate = useNavigate();
   const money = (cents: number) => formatMoney(cents, data.currency);
+  const words = resultWords(data.resultName);
   return (
     <div className="rounded-panel bg-surface overflow-x-auto">
       <table className="w-full min-w-2xl text-sm">
@@ -22,8 +25,10 @@ export function CampaignTable({ data }: { data: CampaignTableData }) {
             <th className={`${cell} font-medium`}>Status</th>
             <th className={`${cell} text-right font-medium`}>Daily budget</th>
             <th className={`${cell} text-right font-medium`}>Spent</th>
-            <th className={`${cell} text-right font-medium`}>Results</th>
-            <th className={`${cell} text-right font-medium`}>Per result</th>
+            <th className={`${cell} text-right font-medium`}>{words.Many}</th>
+            <th className={`${cell} text-right font-medium`}>
+              Per {words.one}
+            </th>
           </tr>
         </thead>
         <tbody className="divide-line divide-y">
@@ -38,7 +43,7 @@ export function CampaignTable({ data }: { data: CampaignTableData }) {
               }
               className={cn(
                 "hover:bg-raised/50 cursor-pointer transition-colors",
-                row.status === "paused" && "text-fg-muted",
+                (row.status === "paused" || row.ended) && "text-fg-muted",
               )}
             >
               <td className={cell}>
@@ -54,12 +59,15 @@ export function CampaignTable({ data }: { data: CampaignTableData }) {
                     </Link>
                     <span className="text-fg-subtle text-caption truncate">
                       {platformName[row.platform]} · {row.kind}
+                      {row.endDay && !row.ended
+                        ? ` · until ${shortDay(row.endDay)}`
+                        : ""}
                     </span>
                   </span>
                 </span>
               </td>
               <td className={cell}>
-                <StatusLabel status={row.status} />
+                <StatusLabel status={row.status} ended={row.ended} />
               </td>
               <td className={number}>{money(row.dailyBudget)}</td>
               <td className={number}>{money(row.spend)}</td>

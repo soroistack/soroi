@@ -1,23 +1,25 @@
 import type { CampaignDetailData } from "~/platform/router-types";
 import { useState } from "react";
 import { Button, cn, inputClasses } from "@soroi/ui";
-import { ForecastNote } from "~/features/budget/components/ForecastNote";
-import { useMonth } from "~/features/budget/components/use-month";
-import { forecastEffect } from "~/features/budget/forecast-effect";
 import { useCampaignChange } from "~/features/campaigns/components/use-campaign-change";
 import { formatMoney, parseMoney } from "~/features/money/money";
 
-// The daily budget, editable in place. While typing, it shows what the new budget does to the month.
 export function BudgetControl({ data }: { data: CampaignDetailData }) {
-  const month = useMonth();
   const { setBudget } = useCampaignChange();
   const current = data.campaign.dailyBudget;
   const [text, setText] = useState<string | null>(null);
   const cents = text === null ? null : parseMoney(text);
-  const effect =
-    cents !== null && data.campaign.status === "active"
-      ? forecastEffect(month, data.account.platform, cents - current)
-      : null;
+
+  if (data.campaign.ended) {
+    return (
+      <div className="flex flex-col gap-1">
+        <p className="text-fg-subtle text-sm">Daily budget</p>
+        <p className="text-2xl font-medium tabular-nums">
+          {formatMoney(current, data.currency)}
+        </p>
+      </div>
+    );
+  }
 
   if (text === null) {
     return (
@@ -82,9 +84,6 @@ export function BudgetControl({ data }: { data: CampaignDetailData }) {
           Cancel
         </Button>
       </div>
-      {effect ? (
-        <ForecastNote effect={effect} currency={data.currency} />
-      ) : null}
     </form>
   );
 }

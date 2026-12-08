@@ -9,6 +9,7 @@ import {
 } from "~/features/campaigns/server/service";
 import { listChanges, propose } from "~/features/changes/server/service";
 import { RANGES } from "~/features/clock/range";
+import { boostChange, listPages } from "~/features/pages/server/service";
 import { CAMPAIGN_STATUSES } from "~/features/platforms/platform";
 import { adFromPost } from "~/features/posts-link/server/ad-draft";
 import { listPosts } from "~/features/posts-link/server/service";
@@ -337,6 +338,55 @@ export const tools: McpTool[] = [
         copyId: input.copyId,
       });
       return proposed(ctx, row, after, input.reason);
+    },
+  }),
+  defineTool({
+    name: "list_page_posts",
+    title: "List page posts",
+    description:
+      "Lists the Facebook and Instagram posts of the Meta accounts, with each post's boosts and their results. For propose_boost.",
+    write: false,
+    input: z.object({}),
+    run: async (ctx) => {
+      const { pages } = await listPages(ctx.db, ctx.actor.workspaceId);
+      return {
+        text:
+          pages.length === 0
+            ? "No Facebook or Instagram pages. Connect a Meta account first."
+            : `${pages.length} pages.`,
+        data: pages.length === 0 ? undefined : pages,
+      };
+    },
+  }),
+  defineTool({
+    name: "propose_boost",
+    title: "Propose a post boost",
+    description:
+      "Proposes to boost a Facebook or Instagram post (list_page_posts) with a daily budget for some days. It waits for a person's approval in the app.",
+    write: true,
+    input: z.object({
+      accountId: z.uuid().describe("The Meta account id of the post's page."),
+      postId: z.uuid(),
+      dailyBudget: z
+        .number()
+        .int()
+        .min(100)
+        .max(10_000_000)
+        .describe("The daily budget in cents."),
+      days: z.number().int().min(1).max(90),
+      reason,
+    }),
+    run: async (ctx, input) => {
+      const change = await boostChange(ctx.db, ctx.actor.workspaceId, input);
+      const created = await propose(
+        ctx.db,
+        { ...ctx.actor, agentName: ctx.actor.agentName },
+        change,
+      );
+      return {
+        text: `Proposed. Nothing changes until someone approves it at ${ctx.baseUrl}/changes`,
+        data: { changeId: created.id, status: created.status },
+      };
     },
   }),
 ];

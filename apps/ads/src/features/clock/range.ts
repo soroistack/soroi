@@ -1,4 +1,4 @@
-import { addDays, monthStart } from "~/features/clock/days";
+import { addDays, dayOfMonth, monthStart } from "~/features/clock/days";
 
 export const RANGES = ["today", "7d", "30d", "month"] as const;
 export type Range = (typeof RANGES)[number];
@@ -21,4 +21,19 @@ export function rangeDays(range: Range, today: string) {
           ? addDays(today, -29)
           : monthStart(today);
   return { from, to: today };
+}
+
+// The period the range is compared with: the days just before it, or last month up to the same
+// day. Today has no fair comparison, because yesterday is a full day.
+export function previousDays(range: Range, today: string) {
+  if (range === "today") return null;
+  const { from } = rangeDays(range, today);
+  const before = addDays(from, -1);
+  if (range === "month") {
+    const start = monthStart(before);
+    const sameDay = addDays(start, dayOfMonth(today) - 1);
+    return { from: start, to: sameDay < before ? sameDay : before };
+  }
+  const length = range === "7d" ? 7 : 30;
+  return { from: addDays(from, -length), to: before };
 }

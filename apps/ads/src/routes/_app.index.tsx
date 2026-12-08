@@ -16,6 +16,9 @@ export const Route = createFileRoute("/_app/")({
             context.trpc.campaigns.table.queryOptions({ range: deps.range }),
           ),
           context.queryClient.ensureQueryData(
+            context.trpc.campaigns.results.queryOptions({ range: deps.range }),
+          ),
+          context.queryClient.ensureQueryData(
             context.trpc.budget.month.queryOptions(),
           ),
           context.queryClient.ensureQueryData(

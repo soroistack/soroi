@@ -17,6 +17,8 @@ export function AppShell() {
   });
   const pages = [
     { to: "/", label: "Campaigns", exact: true },
+    { to: "/calendar", label: "Calendar" },
+    { to: "/accounts", label: "Accounts" },
     { to: "/changes", label: "Changes", count: waiting.data?.length ?? 0 },
     { to: "/settings", label: "Settings" },
   ];

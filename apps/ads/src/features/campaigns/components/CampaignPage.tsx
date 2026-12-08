@@ -9,9 +9,11 @@ import { StatusLabel } from "~/features/campaigns/components/StatusLabel";
 import { costPerResult } from "~/features/campaigns/cost-per-result";
 import { ChangeRow } from "~/features/changes/components/ChangeRow";
 import { WaitingChange } from "~/features/changes/components/WaitingChange";
+import { shortDay } from "~/features/clock/short-day";
 import { formatCount, formatMoney } from "~/features/money/money";
 import { PlatformMark } from "~/features/platforms/components/PlatformMark";
 import { platformName } from "~/features/platforms/platform";
+import { resultWords } from "~/features/results/result-words";
 import { useTRPC } from "~/platform/trpc-client";
 
 const route = getRouteApi("/_app/c/$accountId/$campaignId");
@@ -29,11 +31,12 @@ export function CampaignPage() {
   );
   const history = data.changes.filter((change) => change.status !== "proposed");
   const { campaign, totals, currency } = data;
+  const words = resultWords(data.resultName);
   const stats = [
     { label: "Spent", value: formatMoney(totals.spend, currency) },
-    { label: "Results", value: formatCount(totals.results) },
+    { label: words.Many, value: formatCount(totals.results) },
     {
-      label: "Per result",
+      label: `Per ${words.one}`,
       value: costPerResult(totals.spend, totals.results, currency),
     },
     { label: "Clicks", value: formatCount(totals.clicks) },
@@ -58,10 +61,15 @@ export function CampaignPage() {
               {platformName[data.account.platform]} · {campaign.kind} ·{" "}
               {data.account.name}
               <span aria-hidden>·</span>
-              <StatusLabel status={campaign.status} />
+              <StatusLabel status={campaign.status} ended={campaign.ended} />
+              {campaign.endDay ? (
+                <span>
+                  {shortDay(campaign.startDay)} to {shortDay(campaign.endDay)}
+                </span>
+              ) : null}
             </p>
           </div>
-          <StatusControl data={data} />
+          {campaign.ended ? null : <StatusControl data={data} />}
         </div>
       </div>
 

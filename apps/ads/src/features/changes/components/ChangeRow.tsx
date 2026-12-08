@@ -1,7 +1,7 @@
 import type { ChangeData } from "~/platform/router-types";
-import { Link } from "@tanstack/react-router";
 import { changeText } from "~/features/changes/change-text";
 import { ChangeMeta } from "~/features/changes/components/ChangeMeta";
+import { ChangeTarget } from "~/features/changes/components/ChangeTarget";
 
 export function ChangeRow({
   change,
@@ -17,23 +17,19 @@ export function ChangeRow({
       <p className="text-sm">
         {showCampaign ? (
           <>
-            <Link
-              to="/c/$accountId/$campaignId"
-              params={{
-                accountId: change.accountId,
-                campaignId: change.campaignId,
-              }}
-              className="hover:text-accent font-medium"
-            >
-              {change.campaignName}
-            </Link>
+            <ChangeTarget change={change} className="font-medium" />
             <span className="text-fg-subtle"> · </span>
           </>
         ) : null}
         {changeText(change.before, change.after, currency)}
       </p>
       {change.reason ? (
-        <p className="text-fg-muted text-sm">“{change.reason}”</p>
+        <details className="text-sm">
+          <summary className="text-fg-subtle hover:text-fg-muted w-fit cursor-pointer">
+            Why
+          </summary>
+          <p className="text-fg-muted mt-1">{change.reason}</p>
+        </details>
       ) : null}
       {change.error ? (
         <p className="text-danger text-sm">{change.error}</p>

@@ -1,13 +1,14 @@
 import { eq, sql } from "drizzle-orm";
 import { connectDemoAccount } from "~/features/accounts/server/service";
-import { saveBudget } from "~/features/budget/server/service";
+import { saveBudget, saveResultName } from "~/features/budget/server/service";
 import { campaignTable } from "~/features/campaigns/server/service";
 import { propose, reject } from "~/features/changes/server/service";
+import { boostChange, listPages } from "~/features/pages/server/service";
 import { db, pool } from "~/platform/db";
 import { adAccount, change, monthBudget } from "~/platform/schema";
 
 // Demo Google and Meta accounts for the Acme workspace, with a month budget, some history and
-// two proposals from an agent. The people and the workspace come from the account seed:
+// three proposals from an agent. The people and the workspace come from the account seed:
 // run `pnpm seed` in apps/account first.
 const WORKSPACE = "Acme";
 const OWNER = "mari@soroi.test";
@@ -37,6 +38,7 @@ await saveBudget(db, workspace.id, owner.id, {
   google: 2_000_00,
   meta: 1_000_00,
 });
+await saveResultName(db, workspace.id, owner.id, "booking");
 await connectDemoAccount(db, {
   ...actor,
   platform: "google",
@@ -113,6 +115,22 @@ await propose(db, agent, {
   reason:
     "Over 25 € per result in 30 days. The tyre hotel season ends next week.",
 });
+const { pages } = await listPages(db, workspace.id);
+const hotelPost = pages
+  .flatMap((page) => page.posts.map((post) => ({ page, post })))
+  .find(({ post }) => post.text.startsWith("Clean, dry and labelled"));
+if (!hotelPost) throw new Error("No demo post about the tyre hotel.");
+await propose(
+  db,
+  agent,
+  await boostChange(db, workspace.id, {
+    accountId: hotelPost.page.accountId,
+    postId: hotelPost.post.id,
+    dailyBudget: 700,
+    days: 5,
+    reason: "The best liked post this month, with 132 reactions.",
+  }),
+);
 
 await pool.end();
 console.info(`Seeded Google and Meta demo accounts in ${WORKSPACE}.`);

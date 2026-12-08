@@ -8,7 +8,10 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { adAccount } from "~/features/accounts/server/schema";
-import { CAMPAIGN_STATUSES } from "~/features/platforms/platform";
+import {
+  CAMPAIGN_STATUSES,
+  PAGE_NETWORKS,
+} from "~/features/platforms/platform";
 import { adsSchema } from "~/platform/ads-schema";
 
 // The mock platform: what Google and Meta would hold for a demo account.
@@ -30,9 +33,43 @@ export const mockCampaign = adsSchema.table(
     ctrBp: integer().notNull(),
     resultBp: integer().notNull(),
     startDay: date({ mode: "string" }).notNull(),
+    // The last day a campaign runs. Boosts have one; other campaigns run until paused.
+    endDay: date({ mode: "string" }),
+    pagePostId: uuid().references(() => mockPagePost.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index().on(table.accountId)],
+);
+
+// A Facebook page or Instagram profile of a Meta account. Its posts can be boosted.
+export const mockPage = adsSchema.table(
+  "mock_page",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    accountId: uuid()
+      .notNull()
+      .references(() => adAccount.id, { onDelete: "cascade" }),
+    network: text({ enum: PAGE_NETWORKS }).notNull(),
+    name: text().notNull(),
+    handle: text().notNull(),
+  },
+  (table) => [index().on(table.accountId)],
+);
+
+export const mockPagePost = adsSchema.table(
+  "mock_page_post",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    pageId: uuid()
+      .notNull()
+      .references(() => mockPage.id, { onDelete: "cascade" }),
+    text: text().notNull(),
+    publishedDay: date({ mode: "string" }).notNull(),
+    reactions: integer().notNull(),
+  },
+  (table) => [index().on(table.pageId)],
 );
 
 export const mockAd = adsSchema.table(

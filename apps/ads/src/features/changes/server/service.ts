@@ -4,9 +4,10 @@ import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { findAccount } from "~/features/accounts/server/service";
+import { findAccount, listAccounts } from "~/features/accounts/server/service";
 import { change } from "~/features/changes/server/schema";
 import { authUser } from "~/features/people/server/auth-tables";
+import { boostName } from "~/features/platforms/boost-name";
 import { platformApi } from "~/features/platforms/server/platform-api";
 
 export type ChangeInput = {
@@ -63,9 +64,22 @@ export async function listChanges(
 
 export type ChangeRow = Awaited<ReturnType<typeof listChanges>>[number];
 
-// The campaign as it is now on the platform, and the value the change replaces.
-async function current(db: DbOrTx, account: AdAccount, input: ChangeInput) {
-  const campaigns = await platformApi(db, account).campaigns(account);
+// What the change is about and the value it replaces. A boost is about a page post, because
+// its campaign does not exist yet.
+async function target(db: DbOrTx, account: AdAccount, input: ChangeInput) {
+  const api = platformApi(db, account);
+  if (input.after.kind === "boost") {
+    const posts = await api.pagePosts(account);
+    const post = posts.find((row) => row.id === input.campaignId);
+    if (!post) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "No such page post in this account.",
+      });
+    }
+    return { id: post.id, name: boostName(post.text), before: null };
+  }
+  const campaigns = await api.campaigns(account);
   const campaign = campaigns.find((row) => row.id === input.campaignId);
   if (!campaign) {
     throw new TRPCError({
@@ -79,13 +93,14 @@ async function current(db: DbOrTx, account: AdAccount, input: ChangeInput) {
       : input.after.kind === "status"
         ? { kind: "status", status: campaign.status }
         : null;
-  return { campaign, before };
+  return { id: campaign.id, name: campaign.name, before };
 }
 
 function unchanged(before: ChangeValue | null, after: ChangeValue) {
   return before !== null && JSON.stringify(before) === JSON.stringify(after);
 }
 
+// Runs the change on the platform. Returns the campaign id, which is new for a boost.
 async function applyOnPlatform(
   db: DbOrTx,
   account: AdAccount,
@@ -97,6 +112,13 @@ async function applyOnPlatform(
     await api.setDailyBudget(account, campaignId, after.dailyBudget);
   } else if (after.kind === "status") {
     await api.setStatus(account, campaignId, after.status);
+  } else if (after.kind === "boost") {
+    return api.boostPost(account, {
+      postId: after.postId,
+      text: after.text,
+      dailyBudget: after.dailyBudget,
+      days: after.days,
+    });
   } else {
     await api.createAd(account, campaignId, {
       headline: after.headline,
@@ -107,21 +129,22 @@ async function applyOnPlatform(
       postTitle: after.postTitle,
     });
   }
+  return campaignId;
 }
 
 // A change a member makes in the app. It runs at once and goes into the history.
 export async function applyNow(db: DbOrTx, actor: Actor, input: ChangeInput) {
   const account = await findAccount(db, actor.workspaceId, input.accountId);
-  const { campaign, before } = await current(db, account, input);
+  const { id, name, before } = await target(db, account, input);
   if (unchanged(before, input.after)) return null;
-  await applyOnPlatform(db, account, campaign.id, input.after);
+  const campaignId = await applyOnPlatform(db, account, id, input.after);
   const [row] = await db
     .insert(change)
     .values({
       workspaceId: actor.workspaceId,
       accountId: account.id,
-      campaignId: campaign.id,
-      campaignName: campaign.name,
+      campaignId,
+      campaignName: name,
       kind: input.after.kind,
       before,
       after: input.after,
@@ -142,11 +165,11 @@ export async function propose(
   input: ChangeInput,
 ) {
   const account = await findAccount(db, actor.workspaceId, input.accountId);
-  const { campaign, before } = await current(db, account, input);
+  const { id, name, before } = await target(db, account, input);
   if (unchanged(before, input.after)) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `"${campaign.name}" already has this value.`,
+      message: `"${name}" already has this value.`,
     });
   }
   const [row] = await db
@@ -154,8 +177,8 @@ export async function propose(
     .values({
       workspaceId: actor.workspaceId,
       accountId: account.id,
-      campaignId: campaign.id,
-      campaignName: campaign.name,
+      campaignId: id,
+      campaignName: name,
       kind: input.after.kind,
       before,
       after: input.after,
@@ -191,8 +214,9 @@ export async function approve(db: DbOrTx, actor: Actor, changeId: string) {
   const row = await proposal(db, actor.workspaceId, changeId);
   const account = await findAccount(db, actor.workspaceId, row.accountId);
   let error: string | null = null;
+  let campaignId = row.campaignId;
   try {
-    await applyOnPlatform(db, account, row.campaignId, row.after);
+    campaignId = await applyOnPlatform(db, account, row.campaignId, row.after);
   } catch (cause) {
     error = cause instanceof Error ? cause.message : "The platform refused it.";
   }
@@ -200,6 +224,7 @@ export async function approve(db: DbOrTx, actor: Actor, changeId: string) {
     .update(change)
     .set({
       status: error ? "failed" : "applied",
+      campaignId,
       error,
       decidedBy: actor.userId,
       decidedAt: new Date(),
@@ -220,30 +245,17 @@ export async function reject(db: DbOrTx, actor: Actor, changeId: string) {
     .where(eq(change.id, row.id));
 }
 
-// Proposals with their campaign as it is now, so the app can show what approving does to the forecast.
+// Proposals with their account's platform.
 export async function waitingChanges(db: DbOrTx, workspaceId: string) {
-  const rows = await listChanges(db, workspaceId, { status: ["proposed"] });
-  const accountIds = [...new Set(rows.map((row) => row.accountId))];
-  const campaignsOf = new Map(
-    await Promise.all(
-      accountIds.map(async (accountId) => {
-        const account = await findAccount(db, workspaceId, accountId);
-        const campaigns = await platformApi(db, account).campaigns(account);
-        return [accountId, { account, campaigns }] as const;
-      }),
-    ),
+  const [rows, accounts] = await Promise.all([
+    listChanges(db, workspaceId, { status: ["proposed"] }),
+    listAccounts(db, workspaceId),
+  ]);
+  const platformOf = new Map(
+    accounts.map((account) => [account.id, account.platform]),
   );
-  return rows.map((row) => {
-    const found = campaignsOf.get(row.accountId);
-    const campaign = found?.campaigns.find(
-      (item) => item.id === row.campaignId,
-    );
-    return {
-      ...row,
-      platform: found?.account.platform ?? null,
-      campaign: campaign
-        ? { status: campaign.status, dailyBudget: campaign.dailyBudget }
-        : null,
-    };
-  });
+  return rows.map((row) => ({
+    ...row,
+    platform: platformOf.get(row.accountId) ?? null,
+  }));
 }

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  forecastShift,
-  monthPace,
-  remainingDays,
-} from "~/features/budget/forecast";
+import { monthPace, remainingDays } from "~/features/budget/forecast";
 
 describe("month forecast", () => {
   it("counts the rest of today as a part of a day", () => {
@@ -37,10 +33,5 @@ describe("month forecast", () => {
     expect(
       monthPace({ ...base, budget: 0, spent: 50_000, activeDaily: 0 }).state,
     ).toBe("no-budget");
-  });
-
-  it("moves the forecast by the daily change times the days left", () => {
-    expect(forecastShift(1_500, 23.5)).toBe(35_250);
-    expect(forecastShift(-1_200, 10)).toBe(-12_000);
   });
 });

@@ -3,6 +3,7 @@ import {
   budgetOf,
   monthOverview,
   saveBudget,
+  saveResultName,
 } from "~/features/budget/server/service";
 import { CURRENCIES } from "~/features/money/money";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
@@ -22,5 +23,25 @@ export const budgetRouter = createTRPCRouter({
     )
     .mutation(({ ctx, input }) =>
       saveBudget(ctx.db, ctx.workspace.id, ctx.actor.userId, input),
+    ),
+
+  saveResultName: memberProcedure
+    .input(
+      z.object({
+        resultName: z
+          .string()
+          .trim()
+          .toLowerCase()
+          .min(1, "Name what counts as a result.")
+          .max(30),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      saveResultName(
+        ctx.db,
+        ctx.workspace.id,
+        ctx.actor.userId,
+        input.resultName,
+      ),
     ),
 });

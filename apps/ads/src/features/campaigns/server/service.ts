@@ -23,6 +23,7 @@ export type CampaignRow = RemoteCampaign &
     accountId: string;
     accountName: string;
     platform: Platform;
+    ended: boolean;
   };
 
 const zero = (): Totals => ({
@@ -45,7 +46,8 @@ async function accountRows(
   days: (today: string) => { from: string; to: string },
 ): Promise<CampaignRow[]> {
   const api = platformApi(db, account);
-  const { from, to } = days(todayIn(account.timeZone));
+  const today = todayIn(account.timeZone);
+  const { from, to } = days(today);
   const [campaigns, stats] = await Promise.all([
     api.campaigns(account),
     api.days(account, from, to),
@@ -62,6 +64,7 @@ async function accountRows(
     accountId: account.id,
     accountName: account.name,
     platform: account.platform,
+    ended: campaign.endDay !== null && campaign.endDay < today,
   }));
 }
 
@@ -79,7 +82,8 @@ export async function workspaceCampaigns(
   return { accounts, rows };
 }
 
-const statusOrder = { active: 0, paused: 1 };
+const order = (row: CampaignRow) =>
+  row.ended ? 2 : row.status === "active" ? 0 : 1;
 
 export async function campaignTable(
   db: DbOrTx,
@@ -90,19 +94,20 @@ export async function campaignTable(
     workspaceCampaigns(db, workspaceId, (today) => rangeDays(range, today)),
     budgetOf(db, workspaceId),
   ]);
-  rows.sort(
-    (a, b) =>
-      statusOrder[a.status] - statusOrder[b.status] || b.spend - a.spend,
-  );
+  // A boost that ended before the range is only clutter.
+  const shown = rows
+    .filter((row) => !row.ended || row.spend > 0)
+    .sort((a, b) => order(a) - order(b) || b.spend - a.spend);
   const totals = zero();
-  for (const row of rows) addTo(totals, row);
+  for (const row of shown) addTo(totals, row);
   return {
     currency: budget.currency,
+    resultName: budget.resultName,
     accounts: accounts.map((account) => ({
       id: account.id,
       platform: account.platform,
     })),
-    rows,
+    rows: shown,
     totals,
   };
 }
@@ -149,6 +154,7 @@ export async function campaignDetail(
   for (const row of own) addTo(totals, row);
   return {
     currency: budget.currency,
+    resultName: budget.resultName,
     account: {
       id: account.id,
       name: account.name,
@@ -156,7 +162,10 @@ export async function campaignDetail(
       externalId: account.externalId,
       demo: account.demo,
     },
-    campaign,
+    campaign: {
+      ...campaign,
+      ended: campaign.endDay !== null && campaign.endDay < today,
+    },
     today,
     totals,
     days,

@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppAccountsRouteImport } from './routes/_app.accounts'
+import { Route as AppCalendarRouteImport } from './routes/_app.calendar'
 import { Route as AppChangesRouteImport } from './routes/_app.changes'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -31,6 +33,16 @@ const McpRoute = McpRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountsRoute = AppAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCalendarRoute = AppCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
   getParentRoute: () => AppRoute,
 } as any)
 const AppChangesRoute = AppChangesRouteImport.update({
@@ -67,6 +79,8 @@ const AppCAccountIdCampaignIdRoute = AppCAccountIdCampaignIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/mcp': typeof McpRoute
+  '/accounts': typeof AppAccountsRoute
+  '/calendar': typeof AppCalendarRoute
   '/changes': typeof AppChangesRoute
   '/settings': typeof AppSettingsRoute
   '/api/health': typeof ApiHealthRoute
@@ -76,6 +90,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
+  '/accounts': typeof AppAccountsRoute
+  '/calendar': typeof AppCalendarRoute
   '/changes': typeof AppChangesRoute
   '/settings': typeof AppSettingsRoute
   '/api/health': typeof ApiHealthRoute
@@ -88,6 +104,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/mcp': typeof McpRoute
+  '/_app/accounts': typeof AppAccountsRoute
+  '/_app/calendar': typeof AppCalendarRoute
   '/_app/changes': typeof AppChangesRoute
   '/_app/settings': typeof AppSettingsRoute
   '/api/health': typeof ApiHealthRoute
@@ -101,6 +119,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/mcp'
+    | '/accounts'
+    | '/calendar'
     | '/changes'
     | '/settings'
     | '/api/health'
@@ -110,6 +130,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
+    | '/accounts'
+    | '/calendar'
     | '/changes'
     | '/settings'
     | '/api/health'
@@ -121,6 +143,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/mcp'
+    | '/_app/accounts'
+    | '/_app/calendar'
     | '/_app/changes'
     | '/_app/settings'
     | '/api/health'
@@ -159,6 +183,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/accounts': {
+      id: '/_app/accounts'
+      path: '/accounts'
+      fullPath: '/accounts'
+      preLoaderRoute: typeof AppAccountsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/calendar': {
+      id: '/_app/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AppCalendarRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/changes': {
@@ -207,6 +245,8 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAccountsRoute: typeof AppAccountsRoute
+  AppCalendarRoute: typeof AppCalendarRoute
   AppChangesRoute: typeof AppChangesRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -214,6 +254,8 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAccountsRoute: AppAccountsRoute,
+  AppCalendarRoute: AppCalendarRoute,
   AppChangesRoute: AppChangesRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,

@@ -17,9 +17,10 @@ export function ChangeMeta({
   change: ChangeData;
   showStatus?: boolean;
 }) {
-  const who = change.agentName
-    ? `${change.agentName} for ${change.createdByName}`
-    : change.createdByName;
+  const who =
+    change.agentName && showStatus
+      ? `${change.agentName} for ${change.createdByName}`
+      : (change.agentName ?? change.createdByName);
   const decided =
     change.agentName && change.decidedByName && change.status !== "proposed"
       ? `${change.status === "rejected" ? "rejected" : "approved"} by ${change.decidedByName}`

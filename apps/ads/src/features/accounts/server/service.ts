@@ -5,8 +5,16 @@ import { and, asc, eq } from "drizzle-orm";
 import { adAccount } from "~/features/accounts/server/schema";
 import { monthBudget } from "~/features/budget/server/schema";
 import { addDays, todayIn } from "~/features/clock/days";
+import { boostName } from "~/features/platforms/boost-name";
+import { boostAd } from "~/features/platforms/server/boost-ad";
 import { demoCampaigns } from "~/features/platforms/server/demo-campaigns";
-import { mockAd, mockCampaign } from "~/features/platforms/server/mock-schema";
+import { demoPosts } from "~/features/platforms/server/demo-pages";
+import {
+  mockAd,
+  mockCampaign,
+  mockPage,
+  mockPagePost,
+} from "~/features/platforms/server/mock-schema";
 
 const DEMO_ZONE = "Europe/Tallinn";
 const DEMO_HISTORY_DAYS = 75;
@@ -110,6 +118,7 @@ export async function connectDemoAccount(
       })),
     );
   }
+  if (input.platform === "meta") await addDemoPages(db, account.id, input.name);
   const planned = campaigns
     .filter((row) => row.status === "active")
     .reduce((sum, row) => sum + row.dailyBudget * 31, 0);
@@ -128,6 +137,60 @@ export async function connectDemoAccount(
       .where(eq(monthBudget.workspaceId, input.workspaceId));
   }
   return account;
+}
+
+// A Facebook page and an Instagram profile with posts. Some posts were boosted, one boost still runs.
+async function addDemoPages(
+  db: DbOrTx,
+  accountId: string,
+  accountName: string,
+) {
+  const name = accountName.replace(/ on Meta$/i, "");
+  const handle = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const pages = await db
+    .insert(mockPage)
+    .values([
+      { accountId, network: "facebook" as const, name, handle },
+      { accountId, network: "instagram" as const, name, handle },
+    ])
+    .returning();
+  const today = todayIn(DEMO_ZONE);
+  for (const demo of demoPosts) {
+    const page = pages.find((row) => row.network === demo.network);
+    if (!page) continue;
+    const publishedDay = addDays(today, -demo.daysAgo);
+    const [post] = await db
+      .insert(mockPagePost)
+      .values({
+        pageId: page.id,
+        text: demo.text,
+        publishedDay,
+        reactions: demo.reactions,
+      })
+      .returning();
+    if (!post || !demo.boost) continue;
+    const [campaign] = await db
+      .insert(mockCampaign)
+      .values({
+        accountId,
+        name: boostName(demo.text),
+        kind: "Boosted post",
+        status: "active",
+        dailyBudget: demo.boost.dailyBudget,
+        cpc: 35,
+        ctrBp: 160,
+        resultBp: 220,
+        startDay: publishedDay,
+        endDay: addDays(publishedDay, demo.boost.days - 1),
+        pagePostId: post.id,
+      })
+      .returning();
+    if (!campaign) continue;
+    await db.insert(mockAd).values({
+      campaignId: campaign.id,
+      ...boostAd(demo.text, page.network, handle),
+    });
+  }
 }
 
 export async function disconnectAccount(

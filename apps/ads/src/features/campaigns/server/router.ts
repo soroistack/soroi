@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 import { findAccount } from "~/features/accounts/server/service";
+import { resultsOverview } from "~/features/campaigns/server/results";
 import {
   campaignDetail,
   campaignTable,
@@ -23,6 +24,12 @@ export const campaignsRouter = createTRPCRouter({
     .input(z.object({ range: z.enum(RANGES) }))
     .query(({ ctx, input }) =>
       campaignTable(ctx.db, ctx.workspace.id, input.range),
+    ),
+
+  results: memberProcedure
+    .input(z.object({ range: z.enum(RANGES) }))
+    .query(({ ctx, input }) =>
+      resultsOverview(ctx.db, ctx.workspace.id, input.range),
     ),
 
   detail: memberProcedure

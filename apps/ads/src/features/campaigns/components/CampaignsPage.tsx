@@ -6,6 +6,7 @@ import { CampaignTable } from "~/features/campaigns/components/CampaignTable";
 import { RangePicker } from "~/features/campaigns/components/RangePicker";
 import { WaitingChanges } from "~/features/changes/components/WaitingChanges";
 import { DEFAULT_RANGE } from "~/features/clock/range-search";
+import { ResultTiles } from "~/features/results/components/ResultTiles";
 import { useTRPC } from "~/platform/trpc-client";
 
 const route = getRouteApi("/_app/");
@@ -16,6 +17,9 @@ export function CampaignsPage() {
   const { data } = useSuspenseQuery(
     trpc.campaigns.table.queryOptions({ range }),
   );
+  const results = useSuspenseQuery(
+    trpc.campaigns.results.queryOptions({ range }),
+  ).data;
   if (data.accounts.length === 0) return <NoAccounts />;
   return (
     <>
@@ -23,9 +27,10 @@ export function CampaignsPage() {
       <WaitingChanges />
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-medium">Campaigns</h2>
+          <h2 className="font-medium">Results</h2>
           <RangePicker value={range} />
         </div>
+        <ResultTiles data={results} range={range} />
         <CampaignTable data={data} />
       </section>
     </>

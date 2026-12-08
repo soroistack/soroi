@@ -19,24 +19,8 @@ export function changeText(
       ? "Resume the campaign"
       : "Pause the campaign";
   }
+  if (after.kind === "boost") {
+    return `Boost for ${after.days} ${after.days === 1 ? "day" : "days"} with ${formatMoney(after.dailyBudget, currency)} a day`;
+  }
   return `New ad “${after.headline}”`;
-}
-
-// The change in active daily budget, for the forecast. A new ad shares the campaign's budget.
-export function dailyDelta(
-  before: ChangeValue | null,
-  after: ChangeValue,
-  campaign: { status: "active" | "paused"; dailyBudget: number },
-) {
-  if (after.kind === "budget" && before?.kind === "budget") {
-    return campaign.status === "active"
-      ? after.dailyBudget - before.dailyBudget
-      : 0;
-  }
-  if (after.kind === "status" && after.status !== campaign.status) {
-    return after.status === "active"
-      ? campaign.dailyBudget
-      : -campaign.dailyBudget;
-  }
-  return 0;
 }

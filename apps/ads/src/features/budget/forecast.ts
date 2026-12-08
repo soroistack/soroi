@@ -47,8 +47,3 @@ export function monthPace(input: {
     state,
   };
 }
-
-// How a change of the active daily budgets moves the month's forecast.
-export function forecastShift(dailyDelta: number, daysLeft: number) {
-  return Math.round(dailyDelta * daysLeft);
-}

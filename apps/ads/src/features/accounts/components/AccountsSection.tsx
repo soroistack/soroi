@@ -1,11 +1,13 @@
-import { ConfirmButton } from "@soroi/ui";
+import { ConfirmButton, buttonVariants } from "@soroi/ui";
 import {
   useMutation,
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { ConnectButtons } from "~/features/accounts/components/ConnectButtons";
+import { managerName, managerUrl } from "~/features/accounts/manager-url";
 import { PlatformMark } from "~/features/platforms/components/PlatformMark";
 import { PLATFORMS, platformName } from "~/features/platforms/platform";
 import { useTRPC } from "~/platform/trpc-client";
@@ -28,7 +30,7 @@ export function AccountsSection() {
       <div className="flex flex-col gap-1">
         <h2 className="font-medium">Ad accounts</h2>
         <p className="text-fg-muted text-sm">
-          The accounts this workspace sees. Billing stays with Google and Meta.
+          Targeting, keywords and billing stay in each platform's own manager.
         </p>
       </div>
       {data.length > 0 ? (
@@ -44,6 +46,15 @@ export function AccountsSection() {
                   {account.demo ? " · demo with made-up numbers" : ""}
                 </span>
               </div>
+              <a
+                href={managerUrl(account)}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({ size: "sm", variant: "ghost" })}
+              >
+                {managerName[account.platform]}
+                <ArrowUpRight />
+              </a>
               <ConfirmButton
                 size="sm"
                 variant="ghost"

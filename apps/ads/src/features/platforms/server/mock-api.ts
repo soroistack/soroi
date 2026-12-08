@@ -4,12 +4,16 @@ import type {
   RemoteDay,
 } from "~/features/platforms/server/platform-api";
 import type { DbOrTx } from "~/platform/db";
-import { and, asc, between, eq, inArray, max, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, inArray, max, sql } from "drizzle-orm";
 import { addDays, dayFraction, todayIn } from "~/features/clock/days";
+import { boostName } from "~/features/platforms/boost-name";
+import { boostAd } from "~/features/platforms/server/boost-ad";
 import {
   mockAd,
   mockCampaign,
   mockDay,
+  mockPage,
+  mockPagePost,
 } from "~/features/platforms/server/mock-schema";
 import { dayTraffic } from "~/features/platforms/server/mock-traffic";
 
@@ -31,7 +35,7 @@ async function ownCampaign(db: DbOrTx, account: AdAccount, campaignId: string) {
 
 // Writes the days since the last read with each campaign's current budget and status.
 // A paused day gets a zero row, so resuming later does not fill the pause with spend.
-// Today grows with the clock and never shrinks.
+// Today grows with the clock and never shrinks. Nothing is written after a campaign's end day.
 async function fillDays(db: DbOrTx, account: AdAccount) {
   const campaigns = await db
     .select()
@@ -56,7 +60,8 @@ async function fillDays(db: DbOrTx, account: AdAccount) {
     let day = last ? addDays(last, 1) : campaign.startDay;
     const earliest = addDays(today, -MAX_FILL_DAYS);
     if (day < earliest) day = earliest;
-    for (; day < today; day = addDays(day, 1)) {
+    const end = campaign.endDay ?? today;
+    for (; day < today && day <= end; day = addDays(day, 1)) {
       rows.push({
         campaignId: campaign.id,
         day,
@@ -65,7 +70,7 @@ async function fillDays(db: DbOrTx, account: AdAccount) {
           : { spend: 0, impressions: 0, clicks: 0, results: 0 }),
       });
     }
-    if (campaign.startDay <= today) {
+    if (campaign.startDay <= today && today <= end) {
       rows.push({
         campaignId: campaign.id,
         day: today,
@@ -105,6 +110,9 @@ export function mockApi(db: DbOrTx): PlatformApi {
         kind: row.kind,
         status: row.status,
         dailyBudget: row.dailyBudget,
+        startDay: row.startDay,
+        endDay: row.endDay,
+        postId: row.pagePostId,
       }));
     },
 
@@ -170,6 +178,76 @@ export function mockApi(db: DbOrTx): PlatformApi {
     async createAd(account, campaignId, ad) {
       await ownCampaign(db, account, campaignId);
       await db.insert(mockAd).values({ campaignId, ...ad });
+    },
+
+    pages(account) {
+      return db
+        .select({
+          id: mockPage.id,
+          network: mockPage.network,
+          name: mockPage.name,
+          handle: mockPage.handle,
+        })
+        .from(mockPage)
+        .where(eq(mockPage.accountId, account.id))
+        .orderBy(asc(mockPage.network));
+    },
+
+    pagePosts(account) {
+      return db
+        .select({
+          id: mockPagePost.id,
+          pageId: mockPagePost.pageId,
+          text: mockPagePost.text,
+          publishedDay: mockPagePost.publishedDay,
+          reactions: mockPagePost.reactions,
+        })
+        .from(mockPagePost)
+        .innerJoin(mockPage, eq(mockPage.id, mockPagePost.pageId))
+        .where(eq(mockPage.accountId, account.id))
+        .orderBy(desc(mockPagePost.publishedDay));
+    },
+
+    async boostPost(account, boost) {
+      const [post] = await db
+        .select({
+          id: mockPagePost.id,
+          text: mockPagePost.text,
+          network: mockPage.network,
+          handle: mockPage.handle,
+        })
+        .from(mockPagePost)
+        .innerJoin(mockPage, eq(mockPage.id, mockPagePost.pageId))
+        .where(
+          and(
+            eq(mockPagePost.id, boost.postId),
+            eq(mockPage.accountId, account.id),
+          ),
+        );
+      if (!post) throw new Error(`No post ${boost.postId} in ${account.name}.`);
+      const today = todayIn(account.timeZone);
+      const [campaign] = await db
+        .insert(mockCampaign)
+        .values({
+          accountId: account.id,
+          name: boostName(post.text),
+          kind: "Boosted post",
+          status: "active",
+          dailyBudget: boost.dailyBudget,
+          cpc: 35,
+          ctrBp: 160,
+          resultBp: 220,
+          startDay: today,
+          endDay: addDays(today, boost.days - 1),
+          pagePostId: post.id,
+        })
+        .returning({ id: mockCampaign.id });
+      if (!campaign) throw new Error("The boost was not saved.");
+      await db.insert(mockAd).values({
+        campaignId: campaign.id,
+        ...boostAd(post.text, post.network, post.handle),
+      });
+      return campaign.id;
     },
   };
 }

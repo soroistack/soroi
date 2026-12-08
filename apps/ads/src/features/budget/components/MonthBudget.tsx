@@ -1,5 +1,6 @@
 import { cn } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
+import { MonthChart } from "~/features/budget/components/MonthChart";
 import { paceText, paceTone } from "~/features/budget/components/pace-text";
 import { PaceBar } from "~/features/budget/components/PaceBar";
 import { useMonth } from "~/features/budget/components/use-month";
@@ -52,6 +53,7 @@ export function MonthBudget() {
         tone="accent"
         thick
       />
+      <MonthChart month={month} />
       {connected.length > 1 ? (
         <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
           {connected.map((row) => (
@@ -75,10 +77,6 @@ export function MonthBudget() {
               />
               <p className={cn("text-caption", paceTone[row.state])}>
                 {paceText[row.state]}
-                <span className="text-fg-subtle">
-                  {" "}
-                  · up to {whole(row.forecast)}
-                </span>
               </p>
             </li>
           ))}

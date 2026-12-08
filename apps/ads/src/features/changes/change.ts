@@ -17,9 +17,19 @@ export type AdDraft = {
   postTitle: string | null;
 };
 
+export type BoostDraft = {
+  postId: string;
+  text: string;
+  dailyBudget: number;
+  days: number;
+};
+
+export const CHANGE_KINDS = ["budget", "status", "ad", "boost"] as const;
+
 export type ChangeValue =
   | { kind: "budget"; dailyBudget: number }
   | { kind: "status"; status: CampaignStatus }
-  | ({ kind: "ad" } & AdDraft);
+  | ({ kind: "ad" } & AdDraft)
+  | ({ kind: "boost" } & BoostDraft);
 
 export type ChangeKind = ChangeValue["kind"];

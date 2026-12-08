@@ -1,16 +1,11 @@
 import type { CampaignDetailData } from "~/platform/router-types";
 import { cn } from "@soroi/ui";
+import { shortDay } from "~/features/clock/short-day";
 import { formatMoney } from "~/features/money/money";
 
 // Spend per day for the last 30 days. Today is still running, so its bar is faint.
 export function SpendChart({ data }: { data: CampaignDetailData }) {
   const top = Math.max(...data.days.map((day) => day.spend), 1);
-  const label = (day: string) =>
-    new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    });
   return (
     <figure className="flex flex-col gap-2">
       <div
@@ -21,7 +16,7 @@ export function SpendChart({ data }: { data: CampaignDetailData }) {
         {data.days.map((day) => (
           <div
             key={day.day}
-            title={`${label(day.day)}: ${formatMoney(day.spend, data.currency)}, ${day.results} results`}
+            title={`${shortDay(day.day)}: ${formatMoney(day.spend, data.currency)}, ${day.results} results`}
             className="flex h-full flex-1 items-end"
           >
             <div
@@ -38,7 +33,7 @@ export function SpendChart({ data }: { data: CampaignDetailData }) {
         ))}
       </div>
       <figcaption className="text-fg-subtle text-caption flex justify-between">
-        <span>{label(data.days[0]?.day ?? data.today)}</span>
+        <span>{shortDay(data.days[0]?.day ?? data.today)}</span>
         <span>Today</span>
       </figcaption>
     </figure>
