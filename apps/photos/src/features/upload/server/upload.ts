@@ -20,7 +20,9 @@ export async function receiveUpload(request: Request) {
   const fileName =
     decodeURIComponent(request.headers.get("x-file-name") ?? "") || "Untitled";
   const modified = Number(request.headers.get("x-last-modified"));
-  const zone = getCookie(TIME_ZONE_COOKIE);
+  // The browser sets a cookie. The desktop app sends its zone in a header.
+  const zone =
+    getCookie(TIME_ZONE_COOKIE) ?? request.headers.get("x-time-zone");
   const result = await ingest(db, {
     body: Readable.fromWeb(
       request.body as import("node:stream/web").ReadableStream<Uint8Array>,

@@ -12,6 +12,8 @@ Photos is a private library first: upload, timeline, map, search, albums, sharin
 
 Desktop and phone apps that sync photos in are planned. Keep uploads friendly to them: one raw `POST /api/upload` per file, and the server skips a file it already has (SHA-256 per person), so a client can send everything it finds.
 
+The desktop app (KAA-40, `soroi-desktop` `apps/soroi-photos`) gets a `ph_` API token from `/desktop`, like the Calendar desktop app. It asks `POST /api/known` which SHA-256 hashes the person has (trashed and Private items count) and uploads only the rest, with its zone in `x-time-zone`. Upload only: the app never deletes or downloads.
+
 ## Structure
 
 - Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { Readable } from "node:stream";
 import type { RelayClaims } from "@soroi/mcp";
@@ -32,6 +32,7 @@ import {
   updateInfo,
 } from "~/features/media/server/service";
 import { originalPath, thumbPath } from "~/features/media/server/storage";
+import { findKnown } from "~/features/upload/server/known";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -152,6 +153,17 @@ describe("ingest", () => {
     );
     // Another person keeps their own copy.
     expect((await upload(jaan, bytes)).status).toBe("added");
+  });
+
+  it("tells a sync app which files the person has, trashed ones too", async () => {
+    const bytes = await picture("#3a6");
+    const id = added(await upload(mari, bytes));
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    const other = "0".repeat(64);
+    expect(await findKnown(db, mari.userId, [hash, other])).toEqual([hash]);
+    await moveToTrash(db, mari, [id]);
+    expect(await findKnown(db, mari.userId, [hash])).toEqual([hash]);
+    expect(await findKnown(db, outsider.userId, [hash])).toEqual([]);
   });
 
   it("refuses files that are not photos or videos", async () => {
