@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SharedPrototype } from "~/features/sharing/components/SharedPrototype";
+import { SharedBoardPage } from "~/features/board/components/SharedBoardPage";
 import { openShareLink } from "~/features/sharing/share-guards";
 
 export const Route = createFileRoute("/s/$token/")({
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/s/$token/")({
     ),
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.title ?? "Prototype"} · Soroi Design` },
+      { title: `${loaderData?.title ?? "Board"} · Soroi Design` },
       { name: "robots", content: "noindex" },
       { name: "referrer", content: "no-referrer" },
     ],
@@ -20,5 +20,5 @@ export const Route = createFileRoute("/s/$token/")({
 
 function SharedRoute() {
   const { token } = Route.useParams();
-  return <SharedPrototype token={token} />;
+  return <SharedBoardPage token={token} />;
 }

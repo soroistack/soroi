@@ -94,9 +94,9 @@ export const apps: SuiteApp[] = [
     id: "design",
     status: statusOf("design"),
     name: "Soroi Design",
-    job: "HTML prototypes",
+    job: "Design boards",
     summary:
-      "Your agent makes five takes on a page as HTML. Fix the spacing by dragging, then share a link.",
+      "Your agent designs the screens in React and Tailwind. See them all on one board, with everyone's cursors.",
     logo: appLogos.design,
     accent: "oklch(0.66 0.17 38)",
   },

@@ -26,7 +26,7 @@ ARG VITE_APP_ENV=production
 ENV VITE_APP_ENV=$VITE_APP_ENV
 ARG VITE_SOROI_DOMAIN=soroi.dev
 ENV VITE_SOROI_DOMAIN=$VITE_SOROI_DOMAIN
-RUN pnpm exec vite build
+RUN pnpm run runtime && pnpm exec vite build
 RUN pnpm exec esbuild scripts/release.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=.output/release.cjs
 
 FROM node:24-bookworm-slim

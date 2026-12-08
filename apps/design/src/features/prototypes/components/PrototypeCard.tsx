@@ -1,7 +1,7 @@
 import type { Access } from "~/features/prototypes/prototypes";
 import { Link } from "@tanstack/react-router";
 import { ScaledFrame } from "~/features/frames/components/ScaledFrame";
-import { frameUrl } from "~/features/frames/frames";
+import { frameKey, frameUrl } from "~/features/frames/frames";
 import { formatTime } from "~/ui/format-time";
 
 export function PrototypeCard({
@@ -12,11 +12,12 @@ export function PrototypeCard({
     title: string;
     access: Access;
     updatedAt: Date;
-    options: { id: string; version: number }[];
+    componentsVersion: number;
+    screens: { id: string; version: number; width: number }[];
   };
 }) {
-  const first = prototype.options[0];
-  const count = prototype.options.length;
+  const first = prototype.screens[0];
+  const count = prototype.screens.length;
   return (
     <Link
       to="/p/$prototypeId"
@@ -26,19 +27,19 @@ export function PrototypeCard({
       <div className="rounded-control relative aspect-video overflow-hidden">
         {first ? (
           <ScaledFrame
-            src={frameUrl(first.id, first.version)}
+            src={frameUrl(first.id, frameKey(first, prototype))}
             title={prototype.title}
-            width={1440}
+            width={first.width}
             className="size-full"
           />
         ) : (
           <div className="bg-raised text-fg-subtle text-caption grid size-full place-items-center">
-            Waiting for the first option
+            No screens yet
           </div>
         )}
         {count > 1 ? (
           <span className="bg-fg/80 text-canvas text-2xs absolute right-2 bottom-2 rounded-md px-1.5 py-0.5 font-mono">
-            {count} options
+            {count} screens
           </span>
         ) : null}
       </div>

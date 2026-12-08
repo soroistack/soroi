@@ -14,6 +14,6 @@ export const Route = createFileRoute("/_app/")({
   head: ({ match }) =>
     match.context.landing
       ? landingHead("design", SOROI_DOMAIN, landingShots)
-      : { meta: [{ title: "Prototypes · Soroi Design" }] },
+      : { meta: [{ title: "Boards · Soroi Design" }] },
   component: PrototypeList,
 });

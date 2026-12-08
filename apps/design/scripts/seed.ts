@@ -1,10 +1,10 @@
-// Dev seed: a bakery hero prototype with four options in the Acme workspace. Run: pnpm seed
+// Dev seed: the example bakery board in the Acme workspace. Run: pnpm seed
 // The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { sql } from "drizzle-orm";
 import {
-  addOptions,
+  applyPush,
   createPrototype,
 } from "~/features/prototypes/server/service";
 import { db, pool } from "~/platform/db";
@@ -36,60 +36,48 @@ async function acmeWorkspaceId() {
   return row.id;
 }
 
-const html = (name: string) =>
-  readFileSync(resolve("scripts/seed-options", `${name}.html`), "utf8");
+// The example board folder, laid out like the local folders agents work in.
+const folder = resolve("examples/kalda-board");
+const read = (file: string) => readFileSync(resolve(folder, file), "utf8");
+const board = JSON.parse(read("board.json")) as {
+  title: string;
+  brief: string;
+  components: string[];
+  screens: {
+    name: string;
+    file: string;
+    note?: string;
+    section?: string;
+    width?: number;
+    height?: number;
+  }[];
+};
 
 const mari = await userId("mari@soroi.test");
 const workspaceId = await acmeWorkspaceId();
 
-const hero = await createPrototype(
+const created = await createPrototype(
   db,
-  {
-    title: "Kalda bakery hero",
-    brief:
-      "A new hero for kalda.ee: a small sourdough bakery in Kalamaja. Opening hours, the Saturday market stall, pre-orders. Warm, not rustic kitsch.",
-  },
+  { title: board.title, brief: board.brief },
   mari,
   workspaceId,
 );
-await addOptions(
+await applyPush(
   db,
-  hero.id,
-  [
-    {
-      name: "Split photo",
-      note: "Fraunces headline next to a tall bread photo. Calm, reads like a neighbourhood shop.",
-      html: html("split-photo"),
-    },
-    {
-      name: "Market stall",
-      note: "Dark green and mustard like the market awning. Leads with the Saturday sell-out.",
-      html: html("market-stall"),
-    },
-    {
-      name: "Quiet type",
-      note: "Type only, Newsreader with mono times. For people who already know the bakery.",
-      html: html("quiet-type"),
-    },
-    {
-      name: "Order card",
-      note: "Full photo with a pre-order card on top. Pushes the evening orders.",
-      html: html("order-card"),
-    },
-  ],
+  created.id,
+  {
+    styles: read("styles.css"),
+    components: board.components.map((name) => ({
+      name,
+      code: read(`components/${name}.tsx`),
+    })),
+    screens: board.screens.map(({ file, ...screen }) => ({
+      ...screen,
+      code: read(file),
+    })),
+  },
   { userId: mari, via: "Claude Code" },
 );
 
-await createPrototype(
-  db,
-  {
-    title: "Spring menu newsletter header",
-    brief:
-      "Header for the March newsletter. Rhubarb buns are back; mention the Easter pre-orders.",
-  },
-  mari,
-  workspaceId,
-);
-
-console.info(`Seeded "${hero.title}" (${hero.id}).`);
+console.info(`Seeded "${created.title}" (${created.id}).`);
 await pool.end();

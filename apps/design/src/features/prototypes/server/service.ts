@@ -3,8 +3,8 @@ import type { Access, ShareAccess } from "~/features/prototypes/prototypes";
 import type { DbOrTx } from "~/platform/db";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { publishVersion } from "~/features/live/server/live-bus";
-import { MAX_OPTIONS, nextOptionName } from "~/features/prototypes/prototypes";
 import {
+  component,
   guest,
   option,
   prototype,
@@ -17,7 +17,7 @@ export interface Viewer {
   workspaceId: string | null;
 }
 
-// Who changed an option: the person, and the agent when it came over MCP.
+// Who changed a screen: the person, and the agent when it came over MCP.
 export interface Author {
   userId: string;
   via?: string;
@@ -30,6 +30,9 @@ const optionSummary = {
   prototypeId: option.prototypeId,
   name: option.name,
   note: option.note,
+  section: option.section,
+  width: option.width,
+  height: option.height,
   position: option.position,
   version: option.version,
   updatedVia: option.updatedVia,
@@ -83,20 +86,20 @@ export async function accessTo(
   return invited ? { prototype: found, access: invited.access } : null;
 }
 
-export async function optionAccess(
+export async function screenAccess(
   db: DbOrTx,
-  optionId: string,
+  screenId: string,
   viewer: Viewer,
 ) {
   const [found] = await db
     .select({ prototypeId: option.prototypeId })
     .from(option)
-    .where(eq(option.id, optionId));
+    .where(eq(option.id, screenId));
   if (!found) return null;
   return accessTo(db, found.prototypeId, viewer);
 }
 
-export async function optionsOf(db: DbOrTx, prototypeIds: string[]) {
+export async function screensOf(db: DbOrTx, prototypeIds: string[]) {
   if (prototypeIds.length === 0) return [];
   return db
     .select(optionSummary)
@@ -123,24 +126,24 @@ export async function listPrototypes(db: DbOrTx, viewer: Viewer) {
   const shared = sharedRows.filter(
     (row) => row.prototype.workspaceId !== viewer.workspaceId,
   );
-  const options = await optionsOf(db, [
+  const screens = await screensOf(db, [
     ...own.map((row) => row.id),
     ...shared.map((row) => row.prototype.id),
   ]);
-  const withOptions = (row: PrototypeRow, access: Access) => ({
+  const withScreens = (row: PrototypeRow, access: Access) => ({
     ...row,
     access,
-    options: options.filter((item) => item.prototypeId === row.id),
+    screens: screens.filter((item) => item.prototypeId === row.id),
   });
   return {
-    own: own.map((row) => withOptions(row, "owner")),
-    shared: shared.map((row) => withOptions(row.prototype, row.access)),
+    own: own.map((row) => withScreens(row, "owner")),
+    shared: shared.map((row) => withScreens(row.prototype, row.access)),
   };
 }
 
 export async function createPrototype(
   db: DbOrTx,
-  input: { title: string; brief: string },
+  input: { title: string; brief: string; styles?: string },
   userId: string,
   workspaceId: string,
 ) {
@@ -151,130 +154,158 @@ export async function createPrototype(
   return row!;
 }
 
-export async function updatePrototype(
-  db: DbOrTx,
-  prototypeId: string,
-  input: { title?: string; brief?: string },
-) {
-  const changes = Object.fromEntries(
-    Object.entries(input).filter(([, value]) => value !== undefined),
-  );
-  return inTransaction(db, prototypeId, async (tx) => {
-    if (Object.keys(changes).length > 0)
-      await tx
-        .update(prototype)
-        .set(changes)
-        .where(eq(prototype.id, prototypeId));
-  });
-}
-
 export async function deletePrototype(db: DbOrTx, prototypeId: string) {
   await db.delete(prototype).where(eq(prototype.id, prototypeId));
 }
 
-export async function getOption(db: DbOrTx, optionId: string) {
-  const [row] = await db.select().from(option).where(eq(option.id, optionId));
+export async function getScreen(db: DbOrTx, screenId: string) {
+  const [row] = await db.select().from(option).where(eq(option.id, screenId));
   return row ?? null;
 }
 
-export async function addOptions(
+export async function componentsOf(db: DbOrTx, prototypeId: string) {
+  return db
+    .select({ name: component.name, code: component.code })
+    .from(component)
+    .where(eq(component.prototypeId, prototypeId))
+    .orderBy(asc(component.name));
+}
+
+// Everything an agent needs to keep working on a board locally, in one read.
+export async function getBoard(db: DbOrTx, prototypeId: string) {
+  const [screens, components] = await Promise.all([
+    db
+      .select()
+      .from(option)
+      .where(eq(option.prototypeId, prototypeId))
+      .orderBy(asc(option.position), asc(option.createdAt)),
+    componentsOf(db, prototypeId),
+  ]);
+  return { screens, components };
+}
+
+export interface BoardPush {
+  title?: string;
+  brief?: string;
+  styles?: string;
+  components?: { name: string; code: string }[];
+  removeComponents?: string[];
+  screens?: {
+    name: string;
+    code: string;
+    note?: string;
+    section?: string;
+    width?: number;
+    height?: number | null;
+  }[];
+  removeScreens?: string[];
+  screenOrder?: string[];
+}
+
+// One push from an agent: all changes to a board in one transaction and one live update.
+export async function applyPush(
   db: DbOrTx,
   prototypeId: string,
-  items: { name?: string; note?: string; html: string }[],
+  push: BoardPush,
   author: Author,
 ) {
   return inTransaction(db, prototypeId, async (tx) => {
+    const now = new Date();
+    const touchesComponents =
+      push.styles !== undefined ||
+      (push.components?.length ?? 0) > 0 ||
+      (push.removeComponents?.length ?? 0) > 0;
+    const boardChanges = {
+      ...(push.title !== undefined ? { title: push.title } : {}),
+      ...(push.brief !== undefined ? { brief: push.brief } : {}),
+      ...(push.styles !== undefined ? { styles: push.styles } : {}),
+      ...(touchesComponents
+        ? { componentsVersion: sql`${prototype.componentsVersion} + 1` }
+        : {}),
+    };
+    if (Object.keys(boardChanges).length > 0)
+      await tx
+        .update(prototype)
+        .set(boardChanges)
+        .where(eq(prototype.id, prototypeId));
+
+    if (push.removeComponents?.length)
+      await tx
+        .delete(component)
+        .where(
+          and(
+            eq(component.prototypeId, prototypeId),
+            inArray(component.name, push.removeComponents),
+          ),
+        );
+    for (const item of push.components ?? [])
+      await tx
+        .insert(component)
+        .values({ prototypeId, name: item.name, code: item.code })
+        .onConflictDoUpdate({
+          target: [component.prototypeId, component.name],
+          set: { code: item.code, updatedAt: now },
+        });
+
+    if (push.removeScreens?.length)
+      await tx
+        .delete(option)
+        .where(
+          and(
+            eq(option.prototypeId, prototypeId),
+            inArray(option.name, push.removeScreens),
+          ),
+        );
     const existing = await tx
-      .select({ name: option.name, position: option.position })
+      .select({ id: option.id, name: option.name, position: option.position })
       .from(option)
       .where(eq(option.prototypeId, prototypeId));
-    if (existing.length + items.length > MAX_OPTIONS)
-      return {
-        ok: false as const,
-        error: `A prototype holds at most ${MAX_OPTIONS} options. Delete some first.`,
-      };
-    const taken = existing.map((row) => row.name);
+    const byName = new Map(existing.map((row) => [row.name, row]));
     let position = Math.max(-1, ...existing.map((row) => row.position));
-    const values = items.map((item) => {
-      const name = item.name?.trim() || nextOptionName(taken);
-      taken.push(name);
-      position += 1;
-      return {
-        prototypeId,
-        name,
-        note: item.note ?? "",
-        html: item.html,
-        position,
+    for (const item of push.screens ?? []) {
+      const fields = {
+        code: item.code,
+        ...(item.note !== undefined ? { note: item.note } : {}),
+        ...(item.section !== undefined ? { section: item.section } : {}),
+        ...(item.width !== undefined ? { width: item.width } : {}),
+        ...(item.height !== undefined ? { height: item.height } : {}),
         updatedBy: author.userId,
         updatedVia: author.via ?? null,
+        updatedAt: now,
       };
-    });
-    const rows = await tx
-      .insert(option)
-      .values(values)
-      .returning(optionSummary);
-    return { ok: true as const, options: rows };
+      const found = byName.get(item.name);
+      if (found) {
+        await tx
+          .update(option)
+          .set({ ...fields, version: sql`${option.version} + 1` })
+          .where(eq(option.id, found.id));
+      } else {
+        position += 1;
+        const [created] = await tx
+          .insert(option)
+          .values({ prototypeId, name: item.name, position, ...fields })
+          .returning({
+            id: option.id,
+            name: option.name,
+            position: option.position,
+          });
+        byName.set(item.name, created!);
+      }
+    }
+    if (push.screenOrder?.length) {
+      const order = [
+        ...push.screenOrder.filter((name) => byName.has(name)),
+        ...[...byName.keys()]
+          .filter((name) => !push.screenOrder!.includes(name))
+          .sort((a, b) => byName.get(a)!.position - byName.get(b)!.position),
+      ];
+      for (const [index, name] of order.entries())
+        await tx
+          .update(option)
+          .set({ position: index })
+          .where(eq(option.id, byName.get(name)!.id));
+    }
   });
-}
-
-// Saves one option. With a baseVersion the save fails when someone else saved in between.
-export async function saveOption(
-  db: DbOrTx,
-  optionId: string,
-  input: {
-    html?: string;
-    name?: string;
-    note?: string;
-    baseVersion?: number;
-  },
-  author: Author,
-) {
-  const current = await getOption(db, optionId);
-  if (!current) return { ok: false as const, reason: "missing" as const };
-  return inTransaction(db, current.prototypeId, async (tx) => {
-    const conditions = [eq(option.id, optionId)];
-    if (input.baseVersion !== undefined)
-      conditions.push(eq(option.version, input.baseVersion));
-    const [row] = await tx
-      .update(option)
-      .set({
-        ...(input.html !== undefined ? { html: input.html } : {}),
-        ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.note !== undefined ? { note: input.note } : {}),
-        version: sql`${option.version} + 1`,
-        updatedBy: author.userId,
-        updatedVia: author.via ?? null,
-        updatedAt: new Date(),
-      })
-      .where(and(...conditions))
-      .returning({ version: option.version });
-    if (!row) return { ok: false as const, reason: "conflict" as const };
-    return { ok: true as const, version: row.version };
-  });
-}
-
-export async function duplicateOption(
-  db: DbOrTx,
-  optionId: string,
-  author: Author,
-) {
-  const source = await getOption(db, optionId);
-  if (!source) return null;
-  const result = await addOptions(
-    db,
-    source.prototypeId,
-    [{ html: source.html, note: `Copy of ${source.name}` }],
-    author,
-  );
-  return result.ok ? result.options[0]! : null;
-}
-
-export async function deleteOption(db: DbOrTx, optionId: string) {
-  const current = await getOption(db, optionId);
-  if (!current) return;
-  await inTransaction(db, current.prototypeId, (tx) =>
-    tx.delete(option).where(eq(option.id, optionId)),
-  );
 }
 
 export async function sharesOf(db: DbOrTx, prototypeId: string) {
@@ -375,10 +406,17 @@ export async function copyPrototype(
     if (!source) return null;
     const created = await createPrototype(
       tx,
-      { title: source.title, brief: source.brief },
+      { title: source.title, brief: source.brief, styles: source.styles },
       userId,
       workspaceId,
     );
+    const components = await componentsOf(tx, prototypeId);
+    if (components.length > 0)
+      await tx
+        .insert(component)
+        .values(
+          components.map((item) => ({ ...item, prototypeId: created.id })),
+        );
     const options = await tx
       .select()
       .from(option)
@@ -390,7 +428,10 @@ export async function copyPrototype(
           prototypeId: created.id,
           name: item.name,
           note: item.note,
-          html: item.html,
+          code: item.code,
+          section: item.section,
+          width: item.width,
+          height: item.height,
           position: item.position,
           updatedBy: userId,
         })),

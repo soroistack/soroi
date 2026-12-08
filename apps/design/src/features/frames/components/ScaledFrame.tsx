@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useElementSize } from "~/features/tweak/use-element-size";
+import { useElementSize } from "~/features/board/use-element-size";
 import { cn } from "~/ui/class-names";
 
 // An option rendered at a real screen width and scaled down to its box. Thumbnails take no

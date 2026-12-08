@@ -5,13 +5,17 @@ import { designSchema } from "~/platform/db-schema";
 // drizzle-kit creates the schema only when a schema file exports it.
 export { designSchema } from "~/platform/db-schema";
 
-// One brief, like "a new hero for the bakery site", with the HTML options an agent made for it.
+// A board: one brief, like "the bakery site", with the screens and components an agent pushed.
 export const prototype = designSchema.table("prototype", (t) => ({
   id: t.uuid().primaryKey().defaultRandom(),
   // Soroi ids. Users and workspaces live in the "auth" schema, so these have no foreign keys.
   workspaceId: t.uuid().notNull(),
   title: t.text().notNull(),
   brief: t.text().notNull().default(""),
+  // Tailwind CSS for every screen of the board: @theme tokens, @import of fonts, base styles.
+  styles: t.text().notNull().default(""),
+  // Goes up by one when the styles or a component change, so every screen reloads.
+  componentsVersion: t.integer().notNull().default(0),
   // Goes up by one on every change to the prototype or its options, so open pages know when to reload.
   version: t.integer().notNull().default(0),
   createdBy: t.uuid().notNull(),
@@ -19,7 +23,7 @@ export const prototype = designSchema.table("prototype", (t) => ({
   updatedAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
 }));
 
-// One complete HTML file.
+// A screen: a React module with a default export. Old rows hold a whole HTML file.
 export const option = designSchema.table(
   "option",
   (t) => ({
@@ -30,9 +34,13 @@ export const option = designSchema.table(
       .references(() => prototype.id, { onDelete: "cascade" }),
     name: t.text().notNull(),
     note: t.text().notNull().default(""),
-    html: t.text().notNull(),
+    code: t.text("html").notNull(),
+    // Screens of one section sit in one row of the board.
+    section: t.text().notNull().default(""),
+    width: t.integer().notNull().default(1440),
+    // Null: as tall as the content.
+    height: t.integer(),
     position: t.integer().notNull(),
-    // Saves send the version they started from, so a tweak cannot overwrite an agent's newer HTML.
     version: t.integer().notNull().default(1),
     // The person, and the agent when the change came over MCP.
     updatedBy: t.uuid().notNull(),
@@ -41,6 +49,22 @@ export const option = designSchema.table(
     updatedAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
   }),
   (table) => [index("option_prototype_idx").on(table.prototypeId)],
+);
+
+// Shared React code that screens import, like "Button" or "PriceCard".
+export const component = designSchema.table(
+  "component",
+  (t) => ({
+    id: t.uuid().primaryKey().defaultRandom(),
+    prototypeId: t
+      .uuid()
+      .notNull()
+      .references(() => prototype.id, { onDelete: "cascade" }),
+    name: t.text().notNull(),
+    code: t.text().notNull(),
+    updatedAt: t.timestamp({ withTimezone: true }).notNull().defaultNow(),
+  }),
+  (table) => [unique().on(table.prototypeId, table.name)],
 );
 
 // A secret link. Each prototype has at most one view link and one edit link.

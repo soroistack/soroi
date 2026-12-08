@@ -5,8 +5,9 @@
   "sideEffects": false,
   "packageManager": "pnpm@10.19.0",
   "scripts": {
-    "dev": "dotenv -- vite dev",
-    "build": "dotenv -- vite build",
+    "runtime": "esbuild src/features/frames/runtime/runtime.ts --bundle --minify --format=iife --target=es2022 --define:process.env.NODE_ENV='\"production\"' --outfile=public/runtime/react.js && cp node_modules/@tailwindcss/browser/dist/index.global.js public/runtime/tailwind.js",
+    "dev": "npm run runtime --silent && dotenv -- vite dev",
+    "build": "npm run runtime --silent && dotenv -- vite build",
     "start": "dotenv -o -- node .output/server/index.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --report-unused-disable-directives",
@@ -27,6 +28,7 @@
     "@soroi/mcp": "link:../../packages/mcp",
     "@soroi/suite": "link:../../packages/suite",
     "@soroi/ui": "link:../../packages/ui",
+    "@tailwindcss/browser": "^4.3.5",
     "@tanstack/react-query": "^5.105.0",
     "@tanstack/react-router": "1.170.42",
     "@tanstack/react-router-ssr-query": "1.167.3",
@@ -43,6 +45,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sonner": "^2.0.8",
+    "sucrase": "^3.35.1",
     "superjson": "2.2.6",
     "tailwind-merge": "^3.7.0",
     "zod": "^4.6.7"
