@@ -71,7 +71,7 @@ src/
 - Infer types from existing values. Do not restate a shape.
 - Use `createIsomorphicFn` instead of `typeof window` checks.
 - Read server env only through `~/platform/env`. Never read `process.env` elsewhere.
-- `~/platform/env` and `env-schema.ts` are server-only (`@tanstack/react-start/server-only`): `pnpm build` fails when either reaches the browser bundle. Browser code reads `VITE_*` values only from `clientEnv` in `~/platform/client-env` (`VITE_SOROI_DOMAIN` from `suite-domain.ts`). A new `VITE_*` value goes into `clientEnvSchema` there.
+- `~/platform/env` and `env-schema.ts` are server-only (`@tanstack/react-start/server-only`): `pnpm build` fails when either reaches the browser bundle. Browser code reads `VITE_*` values only from `clientEnv` in `~/platform/client-env`. The suite domain comes from `suite-domain.ts` (run-time `SOROI_DOMAIN`, see `@soroi/suite/runtime`). A new `VITE_*` value goes into `clientEnvSchema` there.
 - Store money in cents (integers). Prices come from Hetzner `/pricing` at run time. Never hardcode a Hetzner price.
 - Comments: only where a reviewer would ask "why". Write them in short, plain sentences.
 

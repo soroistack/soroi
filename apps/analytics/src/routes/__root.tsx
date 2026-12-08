@@ -4,6 +4,7 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
 import type { Viewer } from "~/features/accounts/accounts";
 import type { AppRouter } from "~/platform/root-router";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
 import { telemetryScripts } from "@soroi/suite/telemetry";
 /// <reference types="vite/client" />
 import { SuiteSwitcher } from "@soroi/ui";
@@ -46,7 +47,10 @@ export const Route = createRootRouteWithContext<{
           "All your apps in one simple view. Cookieless analytics with no consent banner.",
       },
     ],
-    scripts: telemetryScripts("analytics", SOROI_DOMAIN),
+    scripts: [
+      suiteRuntimeScript(),
+      ...telemetryScripts("analytics", SOROI_DOMAIN),
+    ],
   }),
   // A failed shell load replaces the whole page, so the error page brings its own document.
   errorComponent: (props) => (

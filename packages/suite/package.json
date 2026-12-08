@@ -11,6 +11,7 @@
     "./security-headers": "./src/security-headers.ts",
     "./urls": "./src/urls-entry.ts",
     "./notes-plan": "./src/notes-plan.ts",
+    "./runtime": "./src/runtime.ts",
     "./telemetry": "./src/telemetry.ts",
     "./telemetry-server": "./src/telemetry-server.ts"
   },

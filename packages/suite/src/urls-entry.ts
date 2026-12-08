@@ -1,4 +1,5 @@
 // Server-safe entry: no logos (they are Vite asset imports), so plain Node scripts can import it.
 export type { SuiteApp, SuiteAppId } from "./apps";
 export { desktopApps, liveApps, suiteApp, suiteApps } from "./apps";
+export { appRuns, suiteRuntime } from "./runtime";
 export { appUrl, DESKTOP_URL, desktopAppUrl, isLocal, siteUrl, suiteOrigins } from "./urls";

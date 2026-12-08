@@ -30,7 +30,7 @@ Done (KAA-69).
 
 The cloud is what the site sells. Self-hosting is for people who search for it.
 
-- Each app's README and a docs page `/docs/self-hosting` describe it. It is indexed, but no menu, landing page or button links to it.
+- The guide is `ops/self-host/README.md` in the repo. Each app README ends with one sentence that links to it, and the site mentions it once, inside the text of the Open source section. No page, heading, menu item or button of its own.
 - One Compose file: Postgres, Account and the chosen apps. Git keeps its own mode.
-- Soroi Git's landing page has a self-host section today (`SelfHostSection.tsx`). Move its text to the docs page.
+- Soroi Git's landing page has a self-host section today (`SelfHostSection.tsx`). Move its text to the guide.
 - Needed first: the domain must be a run-time setting (`VITE_SOROI_DOMAIN` is baked in at build time), public images, sign-up for the first owner without e-mail (`pnpm user:create` in the image), and the app switcher must show only the apps that run.

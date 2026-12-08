@@ -1,0 +1,65 @@
+# Every app on its own subdomain of SOROI_DOMAIN, with automatic HTTPS.
+# Point a wildcard DNS record (*.example.com) at this server. Apps you do not run answer 502.
+account.{$SOROI_DOMAIN} {
+	reverse_proxy account:3000
+}
+
+notes.{$SOROI_DOMAIN} {
+	reverse_proxy notes:3000
+}
+
+issues.{$SOROI_DOMAIN} {
+	reverse_proxy issues:3000
+}
+
+translate.{$SOROI_DOMAIN} {
+	reverse_proxy translate:3000
+}
+
+secrets.{$SOROI_DOMAIN} {
+	reverse_proxy secrets:3000
+}
+
+design.{$SOROI_DOMAIN} {
+	reverse_proxy design:3000
+}
+
+posts.{$SOROI_DOMAIN} {
+	reverse_proxy posts:3000
+}
+
+calendar.{$SOROI_DOMAIN} {
+	reverse_proxy calendar:3000
+}
+
+docs.{$SOROI_DOMAIN} {
+	reverse_proxy docs:3000
+}
+
+sheets.{$SOROI_DOMAIN} {
+	reverse_proxy sheets:3000
+}
+
+photos.{$SOROI_DOMAIN} {
+	reverse_proxy photos:3000
+}
+
+split.{$SOROI_DOMAIN} {
+	reverse_proxy split:3000
+}
+
+map.{$SOROI_DOMAIN} {
+	reverse_proxy map:3000
+}
+
+time.{$SOROI_DOMAIN} {
+	reverse_proxy time:3000
+}
+
+analytics.{$SOROI_DOMAIN} {
+	reverse_proxy analytics:3000
+}
+
+errors.{$SOROI_DOMAIN} {
+	reverse_proxy errors:3000
+}

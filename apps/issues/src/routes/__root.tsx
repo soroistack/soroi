@@ -4,6 +4,7 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
 import type { SignedInShell } from "~/features/accounts/session";
 import type { AppRouter } from "~/platform/root-router";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
 import { telemetryScripts } from "@soroi/suite/telemetry";
 import { SuiteSwitcher } from "@soroi/ui";
 import {
@@ -59,7 +60,10 @@ export const Route = createRootRouteWithContext<{
           "Issues and boards for small teams. Fast, plain, keyboard first.",
       },
     ],
-    scripts: telemetryScripts("issues", SOROI_DOMAIN),
+    scripts: [
+      suiteRuntimeScript(),
+      ...telemetryScripts("issues", SOROI_DOMAIN),
+    ],
   }),
   // A failed shell load replaces the whole page, so the error page brings its own document.
   errorComponent: (props) => (

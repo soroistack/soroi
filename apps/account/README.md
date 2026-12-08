@@ -45,3 +45,5 @@ The button links to `/auth/google?next=<page>`. After the Google round trip, the
 
 - The account app has no tables of its own. One exception writes to `auth.users` directly: the name change on `/profile`, because `@soroi/auth` has no call for it.
 - Leaving or deleting the active workspace moves the session to the person's next workspace, or to `/welcome` when there is none.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md). There, `node .output/create-user.cjs <email>` makes the first owner, because sign-up needs e-mail.

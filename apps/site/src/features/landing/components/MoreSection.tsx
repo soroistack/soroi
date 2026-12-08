@@ -29,7 +29,17 @@ export function MoreSection() {
         <h2 className="font-display text-title font-medium tracking-tight">
           Open source
         </h2>
-        <p className="text-fg-muted">Use these on their own, for free.</p>
+        <p className="text-fg-muted">
+          Use these on their own, for free. The web apps are open source too,
+          and you can{" "}
+          <a
+            href="https://github.com/soroistack/soroi/tree/main/ops/self-host"
+            className="hover:text-fg underline underline-offset-2"
+          >
+            run them on your own server
+          </a>
+          .
+        </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {MORE.map((item) => (

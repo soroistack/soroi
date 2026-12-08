@@ -1,6 +1,7 @@
 # Builds Soroi Account. The context is the repository root:
 # docker build -f apps/account/Dockerfile .
 # Release command: node .output/release.cjs
+# First owner without e-mail: node .output/create-user.cjs <email>
 FROM oven/bun:1.4.4 AS auth
 WORKDIR /repo/packages/auth
 COPY packages/auth ./
@@ -28,6 +29,7 @@ ARG VITE_SOROI_DOMAIN=soroi.dev
 ENV VITE_SOROI_DOMAIN=$VITE_SOROI_DOMAIN
 RUN pnpm exec vite build
 RUN pnpm exec esbuild scripts/release.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=.output/release.cjs
+RUN pnpm exec esbuild scripts/create-user.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=.output/create-user.cjs
 
 FROM node:24-bookworm-slim
 WORKDIR /app

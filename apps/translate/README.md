@@ -64,3 +64,5 @@ Try it with the demo shop: `pnpm demo:overlay`, then open http://localhost:3051/
 ## Not done yet
 
 - Machine translation suggestions for empty cells.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

@@ -35,3 +35,5 @@ Sign in as `mari@soroi.test` (owner) with the password `soroi-demo-2026` from th
 ## Chrome extension
 
 `extension/` is a Manifest V3 extension with no build step. Load it with "Load unpacked" in `chrome://extensions`. It uses the Soroi sign-in of the browser. Its options switch between time.soroi.dev and the local dev server.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

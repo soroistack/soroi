@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import sansFont from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import monoFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import displayFont from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { RootDocument } from "~/features/shell/components/RootDocument";
 
@@ -12,6 +13,7 @@ export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
   head: () => ({
+    scripts: [suiteRuntimeScript()],
     links: [
       { rel: "stylesheet", href: appCss },
       // The Latin fonts load with the page, so text does not reflow when they swap in.

@@ -2,17 +2,16 @@ import type { Db } from "@soroi/auth";
 import type { AccessLevel, McpAppId } from "@soroi/mcp";
 import { pg } from "@soroi/auth";
 import { DEFAULT_ACCESS, MCP_APPS } from "@soroi/mcp";
-import { isLocal, liveApps } from "@soroi/suite/urls";
+import { appRuns, isLocal } from "@soroi/suite/urls";
 import { pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const main = pg(pool);
 
-// The apps the MCP reaches here: every MCP app in local dev, only live ones on soroi.dev.
+// The apps the MCP reaches here: every MCP app in local dev, only live ones on soroi.dev,
+// and the SOROI_APPS list on a self-hosted suite.
 export function reachableApps(): McpAppId[] {
-  return MCP_APPS.filter(
-    (app) => isLocal(env.SOROI_DOMAIN) || liveApps.has(app),
-  );
+  return MCP_APPS.filter((app) => appRuns(app, isLocal(env.SOROI_DOMAIN)));
 }
 
 export type WorkspaceAccess = {

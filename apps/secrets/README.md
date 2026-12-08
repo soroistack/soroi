@@ -36,3 +36,5 @@ People come from the account seed (`pnpm seed` in `apps/account`). Their login p
 - **Devices.** The desktop and phone apps connect on `/desktop` and `/mobile` and show on `/devices`. Removing a device ends its token.
 - **Agents.** MCP tools through Soroi Account. Agents never see values. Searches and changes go to an unlocked device of the person, which asks before a change.
 - **Backup.** A backup file from the Personal page opens without the server.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).
