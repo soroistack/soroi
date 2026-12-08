@@ -1,11 +1,11 @@
 import { resolve } from "node:path";
-import { getBaseUrl } from "~/platform/base-url";
+import { env } from "~/platform/env";
 import { createTRPCRouter, publicProcedure } from "~/platform/trpc";
 
 export const docsRouter = createTRPCRouter({
   // The packages are not published yet. This server hands them out for local testing.
   localPackages: publicProcedure.query(() => {
-    const baseUrl = getBaseUrl();
+    const baseUrl = env.BASE_URL;
     return {
       baseUrl,
       js: `${baseUrl}/sdk/hibi-js-0.1.0.tgz`,

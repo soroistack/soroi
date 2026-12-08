@@ -17,7 +17,10 @@ export function InboxPage() {
     ...trpc.projects.get.queryOptions({ project }),
     refetchInterval: (query) => (query.state.data?.latestEvent ? false : 3000),
   });
-  const waiting = !projectData.latestEvent;
+  const { counts } = projectData;
+  const waiting =
+    !projectData.latestEvent &&
+    counts.new + counts.regressed + counts.resolved + counts.ignored === 0;
   const { data } = useSuspenseQuery({
     ...trpc.issues.list.queryOptions({ project, tab, query: search.q }),
     refetchInterval: waiting ? 3000 : false,
