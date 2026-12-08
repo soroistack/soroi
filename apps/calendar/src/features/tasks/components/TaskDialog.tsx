@@ -3,14 +3,14 @@ import { useState } from "react";
 import { appUrl } from "@soroi/suite/urls";
 import { Button, cn, inputClasses, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 const field = cn(inputClasses, "h-10");
 
-// The date and task state of a Soroi Notes page. Changes save to the page in Notes.
+// The date of a Soroi Notes page, and a quick Done for tasks. Other task fields are edited in Notes.
 export function TaskDialog({
   task,
   onClose,
@@ -24,8 +24,7 @@ export function TaskDialog({
   const [time, setTime] = useState(task.when.time ?? "");
   const [endDate, setEndDate] = useState(task.when.endDate ?? "");
   const [endTime, setEndTime] = useState(task.when.endTime ?? "");
-  const [isTask, setIsTask] = useState(task.done !== null);
-  const [done, setDone] = useState(task.done === true);
+  const isOpenTask = task.done === false;
 
   const setPlan = useMutation(
     trpc.tasks.setPlan.mutationOptions({
@@ -39,7 +38,7 @@ export function TaskDialog({
     }),
   );
 
-  function save() {
+  function save(done: boolean | null = task.done) {
     setPlan.mutate({
       pageId: task.pageId,
       when: {
@@ -48,7 +47,7 @@ export function TaskDialog({
         endDate: endDate || null,
         endTime: time ? endTime || null : null,
       },
-      done: isTask ? done : null,
+      done,
     });
   }
 
@@ -105,55 +104,52 @@ export function TaskDialog({
             className={cn(field, "w-32 disabled:opacity-50")}
           />
         </div>
-        <p className="text-fg-subtle text-caption">
-          Without a time the page takes the whole day.
-        </p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-            <input
-              type="checkbox"
-              checked={isTask}
-              onChange={(event) => setIsTask(event.target.checked)}
-              className="accent-accent size-4"
-            />
-            This page is a task
-          </label>
-          {isTask ? (
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                checked={done}
-                onChange={(event) => setDone(event.target.checked)}
-                className="accent-accent size-4"
-              />
-              Done
-            </label>
-          ) : null}
-        </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            loading={setPlan.isPending && setPlan.variables?.when === null}
-            onClick={() =>
-              setPlan.mutate({
-                pageId: task.pageId,
-                when: null,
-                done: isTask ? done : null,
-              })
-            }
-          >
-            Remove date
-          </Button>
-          <Button onClick={onClose} className="ml-auto">
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={setPlan.isPending && setPlan.variables?.when !== null}
-          >
-            Save
-          </Button>
+          <Button onClick={onClose}>Cancel</Button>
+          {isOpenTask ? (
+            <>
+              <Button
+                type="submit"
+                className="ml-auto"
+                loading={setPlan.isPending && setPlan.variables?.done === false}
+              >
+                Save
+              </Button>
+              <Button
+                variant="primary"
+                loading={setPlan.isPending && setPlan.variables?.done === true}
+                onClick={() => save(true)}
+              >
+                <Check className="size-4" />
+                Done
+              </Button>
+            </>
+          ) : (
+            <>
+              {task.done ? (
+                <Button
+                  variant="ghost"
+                  className="ml-auto"
+                  loading={
+                    setPlan.isPending && setPlan.variables?.done === false
+                  }
+                  onClick={() => save(false)}
+                >
+                  Not done
+                </Button>
+              ) : null}
+              <Button
+                type="submit"
+                variant="primary"
+                className={task.done ? undefined : "ml-auto"}
+                loading={
+                  setPlan.isPending && setPlan.variables?.done === task.done
+                }
+              >
+                Save
+              </Button>
+            </>
+          )}
         </div>
       </form>
     </Modal>
