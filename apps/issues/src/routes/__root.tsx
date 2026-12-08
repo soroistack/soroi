@@ -19,7 +19,7 @@ import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
-import { NowContext } from "~/ui/now-context";
+import { NowProvider } from "~/ui/NowProvider";
 
 import appCss from "~/styles.css?url";
 
@@ -88,7 +88,7 @@ function RootComponent() {
   }
   return (
     <RootDocument>
-      <NowContext value={renderedAt}>
+      <NowProvider renderedAt={renderedAt}>
         <div className="flex min-h-dvh flex-col">
           <a
             href="#main"
@@ -106,7 +106,7 @@ function RootComponent() {
           </main>
         </div>
         <SuiteSwitcher current="issues" domain={SOROI_DOMAIN} />
-      </NowContext>
+      </NowProvider>
     </RootDocument>
   );
 }

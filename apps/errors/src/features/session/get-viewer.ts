@@ -17,3 +17,12 @@ export const getViewer = createServerFn().handler(async () => {
   ]);
   return { ...viewer, color, workspaces };
 });
+
+// The browser asks for this once per visit. The server render puts it in the query cache, so a
+// click to another page waits for no request. Signing in and switching workspaces reload the page.
+export const viewerQuery = {
+  queryKey: ["viewer"],
+  queryFn: () => getViewer(),
+  staleTime: Infinity,
+  gcTime: Infinity,
+};

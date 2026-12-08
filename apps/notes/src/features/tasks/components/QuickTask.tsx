@@ -1,43 +1,31 @@
 import { useRef, useState } from "react";
 import { Button, cn, inputClasses } from "@soroi/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Plus } from "lucide-react";
-import { toast } from "sonner";
-import { putInList } from "~/features/pages/page-cache";
+import { useCreatePage } from "~/features/pages/components/use-create-page";
 import { dueLabel, parseQuickTask } from "~/features/tasks/tasks";
-import { useTRPC } from "~/platform/trpc-client";
 
 // One line adds a task and keeps the focus, so several go in a row. A date word at the end, like
 // "tomorrow" or "friday", becomes the due date; the date field wins over it.
 export function QuickTask({ today }: { today: string }) {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [pickedDate, setPickedDate] = useState("");
   const parsed = parseQuickTask(text, today);
   const date = pickedDate || parsed.date;
-  const create = useMutation(
-    trpc.pages.create.mutationOptions({
-      onSuccess: (created) => putInList(queryClient, trpc, created),
-      onError: (error, variables) => {
-        toast.error(`Not added: ${error.message}`);
-        setText((current) => current || (variables.title ?? ""));
-      },
-    }),
-  );
+  const { createPage } = useCreatePage();
 
   function add() {
     if (!parsed.title) return;
-    create.mutate({
-      title: parsed.title,
+    const title = parsed.title;
+    createPage({
+      title,
       plan: {
         when: date
           ? { date, time: null, endDate: null, endTime: null, remind: null }
           : null,
         done: false,
       },
-    });
+    }).saved.catch(() => setText((current) => current || title));
     setText("");
     setPickedDate("");
     input.current?.focus();

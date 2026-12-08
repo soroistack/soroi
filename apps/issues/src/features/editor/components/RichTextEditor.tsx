@@ -1,4 +1,6 @@
 import type { EditorView } from "@tiptap/pm/view";
+import type { Editor } from "@tiptap/react";
+import type { RefObject } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getMarkRange } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extensions";
@@ -37,6 +39,7 @@ export function RichTextEditor({
   label,
   autoFocus = false,
   className = "",
+  editorRef,
 }: {
   value: string;
   onChange?: (markdown: string) => void;
@@ -46,6 +49,8 @@ export function RichTextEditor({
   label: string;
   autoFocus?: boolean;
   className?: string;
+  // Lets a button next to the editor type into it, like the dictation button.
+  editorRef?: RefObject<Editor | null>;
 }) {
   const handlers = useRef({ onChange, onBlur, onSubmit });
   // effect: the editor keeps its callbacks from the first render, so they read the newest props here.
@@ -174,6 +179,11 @@ export function RichTextEditor({
       handlers.current.onBlur?.(current.getMarkdown().trim());
     },
   });
+
+  // effect: the editor exists only after mount, so the parent's ref gets it here.
+  useLayoutEffect(() => {
+    if (editorRef) editorRef.current = editor;
+  }, [editor, editorRef]);
 
   // effect: a new value from outside (a reset after send, another member's edit) replaces the text,
   // but never while the person types in this editor.

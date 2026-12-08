@@ -29,6 +29,11 @@ export function AlbumPage() {
     trpc.albums.get.queryOptions({ id: albumId }),
   );
   const [sharing, setSharing] = useState(false);
+  // The share dialog loads its people on hover or touch of the button, so it opens filled.
+  const preloadSharing = () =>
+    void queryClient.prefetchQuery(
+      trpc.albums.sharing.queryOptions({ id: albumId }),
+    );
   const remove = useMutation(
     trpc.albums.delete.mutationOptions({
       onSuccess: async () => {
@@ -79,7 +84,13 @@ export function AlbumPage() {
             actions={
               album.canEdit ? (
                 <>
-                  <Button size="sm" onClick={() => setSharing(true)}>
+                  <Button
+                    size="sm"
+                    onPointerEnter={preloadSharing}
+                    onPointerDown={preloadSharing}
+                    onFocus={preloadSharing}
+                    onClick={() => setSharing(true)}
+                  >
                     <Share2 />
                     Share
                   </Button>

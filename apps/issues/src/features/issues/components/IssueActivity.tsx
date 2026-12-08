@@ -1,7 +1,10 @@
+import type { Editor } from "@tiptap/react";
 import type { IssueDetail, Lookups } from "~/features/issues/use-board-data";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { DictateButton } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
+import { insertDictation } from "~/features/editor/insert-dictation";
 import { timeline } from "~/features/issues/activity";
 import { ActivityEvent } from "~/features/issues/components/ActivityEvent";
 import { CommentItem } from "~/features/issues/components/CommentItem";
@@ -24,6 +27,7 @@ export function IssueActivity({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
+  const editor = useRef<Editor | null>(null);
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const refresh = () =>
     Promise.all([
@@ -115,9 +119,15 @@ export function IssueActivity({
           placeholder="Leave a comment…"
           label="New comment"
           className="bg-raised/60 rounded-control focus-within:bg-selected min-h-20 px-3 py-2 transition-colors"
+          editorRef={editor}
         />
         <FormError message={add.error?.message ?? ""} />
-        <div className="flex justify-end">
+        <div className="flex justify-between">
+          <DictateButton
+            onText={(text) =>
+              editor.current && insertDictation(editor.current, text)
+            }
+          />
           <Button
             type="submit"
             size="sm"

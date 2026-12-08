@@ -1,3 +1,4 @@
+import type { QueryClient } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
@@ -49,6 +50,29 @@ export const requireUser = createServerFn({ method: "GET" })
     );
     return { user: { id, name, email, color } };
   });
+
+type SignedIn = Awaited<ReturnType<typeof requireUser>>;
+
+// A signed-in user stays in the query cache for the visit. The server render puts it there, so a
+// click to another page waits for no request. A workspace switch reloads the page.
+export async function cachedUser(
+  queryClient: QueryClient,
+  data: { redirect: string; allowSignedOut?: boolean },
+): Promise<SignedIn> {
+  const key = ["signed-in-user"];
+  const cached = queryClient.getQueryData<SignedIn>(key);
+  if (cached?.user) return cached;
+  const signedIn = await requireUser({ data });
+  if (signedIn.user) {
+    await queryClient.ensureQueryData({
+      queryKey: key,
+      queryFn: () => signedIn,
+      staleTime: Infinity,
+      gcTime: Infinity,
+    });
+  }
+  return signedIn;
+}
 
 // For /not-enabled. Sends the visitor on when Deploy is on for the active workspace after all.
 export const getNotEnabledWorkspace = createServerFn({ method: "GET" }).handler(

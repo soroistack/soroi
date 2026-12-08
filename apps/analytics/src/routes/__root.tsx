@@ -15,7 +15,7 @@ import {
   Scripts,
   useLocation,
 } from "@tanstack/react-router";
-import { getShell } from "~/features/accounts/session";
+import { shellQuery } from "~/features/accounts/session";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -30,7 +30,7 @@ export const Route = createRootRouteWithContext<{
   workspaces: SuiteWorkspace[];
   baseUrl: string;
 }>()({
-  beforeLoad: () => getShell(),
+  beforeLoad: ({ context }) => context.queryClient.ensureQueryData(shellQuery),
   loader: () => ({ renderedAt: Date.now() }),
   head: () => ({
     links: [

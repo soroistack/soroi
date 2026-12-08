@@ -1,6 +1,7 @@
 import type { VisibleCalendarRow } from "~/features/calendars/components/calendar-types";
 import { useState } from "react";
 import { cn } from "@soroi/ui";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Plus, Repeat, Settings2, X } from "lucide-react";
 import { hueStyle, NOTES_HUE } from "~/features/calendars/calendar-colors";
@@ -12,12 +13,24 @@ import { SectionHeading } from "~/features/calendars/components/SectionHeading";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
 import { HolidaysDialog } from "~/features/holidays/components/HolidaysDialog";
 import { HOLIDAY_HUE } from "~/features/holidays/holiday";
+import { useTRPC } from "~/platform/trpc-client";
 
 const iconButton =
   "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-7 shrink-0 cursor-pointer place-items-center [&_svg]:size-4";
 
 export function CalendarList() {
   const list = useCalendarList();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  // The dialogs load their lists on hover or touch of the button, so they open filled.
+  const preloadSharing = (calendarId: string) =>
+    void queryClient.prefetchQuery(
+      trpc.calendars.sharing.queryOptions({ calendarId }),
+    );
+  const preloadCountries = () =>
+    void queryClient.prefetchQuery(
+      trpc.calendars.holidayCountries.queryOptions(),
+    );
   const [dialog, setDialog] = useState<
     | { kind: "new" }
     | { kind: "add" }
@@ -58,6 +71,9 @@ export function CalendarList() {
                 <button
                   type="button"
                   aria-label={`Settings and sharing of ${calendar.name}`}
+                  onPointerEnter={() => preloadSharing(calendar.id)}
+                  onPointerDown={() => preloadSharing(calendar.id)}
+                  onFocus={() => preloadSharing(calendar.id)}
                   onClick={() => setDialog({ kind: "settings", calendar })}
                   className={iconButton}
                 >
@@ -131,6 +147,9 @@ export function CalendarList() {
               <button
                 type="button"
                 aria-label="Choose the country of the holidays"
+                onPointerEnter={preloadCountries}
+                onPointerDown={preloadCountries}
+                onFocus={preloadCountries}
                 onClick={() => setDialog({ kind: "holidays" })}
                 className={iconButton}
               >

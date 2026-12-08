@@ -27,6 +27,15 @@ export const getSession = createServerFn().handler(async () => {
 
 export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
+// The browser asks for the session once per visit. The server render puts it in the query cache,
+// so a click to another page waits for no request. A workspace switch reloads the page.
+export const sessionQuery = {
+  queryKey: ["session"],
+  queryFn: () => getSession(),
+  staleTime: Infinity,
+  gcTime: Infinity,
+};
+
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
 );
