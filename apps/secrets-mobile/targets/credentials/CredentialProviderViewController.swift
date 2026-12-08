@@ -10,6 +10,7 @@ class CredentialProviderViewController: ASCredentialProviderViewController, UITa
   private var entries: [AutofillEntry] = []
   private var shown: [AutofillEntry] = []
   private var hosts: [String] = []
+  private var wantsCode = false
   private let table = UITableView(frame: .zero, style: .insetGrouped)
   private let search = UISearchBar()
   private let message = UILabel()
@@ -47,6 +48,24 @@ class CredentialProviderViewController: ASCredentialProviderViewController, UITa
   override func prepareCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier]) {
     hosts = serviceIdentifiers.compactMap { AutofillVault.host($0.identifier) }
     unlock { [weak self] in self?.showMatches() }
+  }
+
+  // iOS 18 asks for a 2FA code on its own when a page or app shows a one-time code field.
+  @available(iOS 18.0, *)
+  override func prepareOneTimeCodeCredentialList(
+    for serviceIdentifiers: [ASCredentialServiceIdentifier]
+  ) {
+    wantsCode = true
+    hosts = serviceIdentifiers.compactMap { AutofillVault.host($0.identifier) }
+    unlock { [weak self] in
+      guard let self else { return }
+      self.entries = self.entries.filter { $0.totp != nil }
+      if self.entries.isEmpty {
+        self.message.text = "No login in Secrets has a 2FA code."
+        return
+      }
+      self.showMatches()
+    }
   }
 
   // A QuickType pick never fills without Face ID. iOS then calls prepareInterfaceToProvideCredential.
@@ -111,6 +130,13 @@ class CredentialProviderViewController: ASCredentialProviderViewController, UITa
   }
 
   private func fill(_ entry: AutofillEntry) {
+    if #available(iOS 18.0, *), wantsCode {
+      guard let code = entry.totp.flatMap({ Totp.code($0) }) else {
+        return cancel(.credentialIdentityNotFound)
+      }
+      extensionContext.completeOneTimeCodeRequest(using: ASOneTimeCodeCredential(code: code))
+      return
+    }
     extensionContext.completeRequest(
       withSelectedCredential: ASPasswordCredential(user: entry.username, password: entry.password))
   }

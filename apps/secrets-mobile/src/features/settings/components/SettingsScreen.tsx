@@ -120,6 +120,12 @@ export function SettingsScreen() {
         </>
       ) : null}
 
+      <SectionLabel label="2FA codes" />
+      <Button
+        label="Import from Google Authenticator"
+        onPress={() => router.push("/import-codes")}
+      />
+
       <SectionLabel label="Devices" />
       <Button label="Add another device" onPress={() => router.push("/scan")} />
 

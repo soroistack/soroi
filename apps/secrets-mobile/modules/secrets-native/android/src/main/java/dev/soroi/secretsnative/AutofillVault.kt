@@ -26,6 +26,8 @@ data class AutofillEntry(
   val urls: List<String>,
   val username: String,
   val password: String,
+  /** The otpauth:// link of the login's 2FA code, if it has one. */
+  val totp: String? = null,
 )
 
 // The logins the autofill service may fill. The app seals them with a fresh AES key, and wraps that key with the
@@ -99,6 +101,7 @@ object AutofillVault {
         urls = (0 until (urls?.length() ?: 0)).map { urls!!.getString(it) },
         username = row.optString("username"),
         password = row.optString("password"),
+        totp = row.optString("totp").ifEmpty { null },
       )
     }
   }

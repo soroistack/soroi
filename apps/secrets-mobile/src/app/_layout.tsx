@@ -115,6 +115,10 @@ export default function RootLayout() {
                 options={{ ...sheet, title: "Add a device" }}
               />
               <Stack.Screen
+                name="import-codes"
+                options={{ ...sheet, title: "Import 2FA codes" }}
+              />
+              <Stack.Screen
                 name="settings"
                 options={{
                   title: "Settings",

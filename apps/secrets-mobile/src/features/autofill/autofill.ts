@@ -6,7 +6,7 @@ import { secretsNative } from "../../../modules/secrets-native";
 
 export const autofillSupported = secretsNative !== null;
 
-/** Logins with a site and a password. Only these go to the sealed autofill file. */
+/** Logins with a site and a password or a 2FA code. Only these go to the sealed autofill file. */
 export function autofillEntries(items: ViewItem[]): AutofillEntry[] {
   return items
     .filter(
@@ -16,8 +16,11 @@ export function autofillEntries(items: ViewItem[]): AutofillEntry[] {
         item.data.urls.length > 0,
     )
     .flatMap((item) => {
-      const password = mainSecret(item.data)?.value;
-      if (!password) return [];
+      const password = mainSecret(item.data)?.value ?? "";
+      const totp = item.data.fields.find(
+        (field) => field.type === "totp" && field.value,
+      )?.value;
+      if (!password && !totp) return [];
       return [
         {
           id: item.id,
@@ -25,6 +28,7 @@ export function autofillEntries(items: ViewItem[]): AutofillEntry[] {
           urls: item.data.urls,
           username: item.data.username,
           password,
+          ...(totp ? { totp } : {}),
         },
       ];
     });

@@ -156,6 +156,7 @@ json:
 
 - `kind`: `login`, `api_key`, `env`, `note`.
 - Field `type`: `text`, `secret`, `totp`, `url`, `email`.
+- A `totp` field holds an `otpauth://totp/...` link (RFC 6238: `secret` in base32, `algorithm` SHA1/SHA256/SHA512, `digits` 6-10, `period`) or a bare base32 key. Clients write links. The code is made from the value on each device (`src/totp.ts`, `soroi-secrets/src/totp.rs`).
 - `env` items keep the file as one field `{"id": "env", "type": "secret"}` in dotenv format.
 - Unknown keys are kept on rewrite, so an older client does not drop a newer client's data.
 
@@ -199,7 +200,6 @@ Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson b
 Sync rules:
 
 - A vault missing from `cursors` comes with all its items. Store each vault's `cursor` and send it back.
-- `keyVersion: null` means a project still sealed by the server (see Migration). It has no items here.
 - A vault that disappears from the pull lost your access: drop its local copy. Drop trash items 30 days after `deletedAt`.
 - `pendingMembers` lists people with access and keys of their own who have no copy of the current vault key. A client that holds the key seals it for them with `grantKeys`.
 - `rotateDue: true`: push is rejected until a member with edit rights calls `rotate`. `rotate` must re-seal every item of the vault, trash included, on top of its current version.
@@ -238,18 +238,24 @@ The new device connects and registers first, so the QR's `deviceId` is already i
 ### Local copy and unlock (each client decides the storage)
 
 - The local copy holds the synced ciphertext as it is on the server, plus the account `keyset` and the secret key.
-- The secret key and the local cache key are wrapped by a hardware-backed key where one exists: Secure Enclave (iOS, macOS), Android Keystore / StrongBox, TPM or Secret Service (Linux). Daily unlock uses biometrics or the OS keyring. The master password is needed after a restart and every 14 days.
-- Web keeps a copy in IndexedDB only after "This is my device". Otherwise it keeps nothing after the tab closes.
+- The secret key and the local cache key are wrapped by a hardware-backed key where one exists: Secure Enclave (iOS, macOS), Android Keystore / StrongBox, TPM or Secret Service (Linux). Daily unlock uses biometrics or the OS keyring. The master password is needed after a restart and every 14 days. Where no biometric check guards the keyring, a lock (by hand or by the idle timer) forgets it, so a person at an unlocked computer cannot reopen a locked vault.
+- Web keeps no copy: the page itself comes from the server. "This is my device" keeps only the secret key in the browser. For a copy outside Soroi, the person downloads a backup (see Backups).
 
 ## Backups
 
-The desktop app writes an encrypted backup file daily to a chosen folder and keeps the last 30.
+The desktop app writes an encrypted backup file daily to a chosen folder and keeps the last 30. The web app downloads the same file from Personal → Backup.
 
 ```json
-{ "format": "soroi-secrets-backup", "version": 1, "accountId": "...", "salt": "...", "keyset": "x1...", "vaults": [...], "grants": [...], "items": [...] }
+{
+  "format": "soroi-secrets-backup", "version": 1,
+  "accountId": "...", "salt": "...", "keyset": "x1...",
+  "vaults": [{ "id", "kind", "name", "keyVersion", "inboxPublic", "inboxPrivate", "history": [{ "keyVersion": n - 1, "key": "previousKey of key n" }] }],
+  "grants": [{ "vaultId", "userId", "keyVersion", "role": "edit" | "read", "grant": "myGrant" }],
+  "items": [{ "id", "vaultId", "version", "keyVersion", "createdAt", "createdBy", "updatedAt", "updatedBy", "source", "deletedAt", "valueChangedAt", "blob" }]
+}
 ```
 
-It is the pull payload plus the account fields, so the master password and secret key open it with no server. The open-source CLI `soroi-secrets backup open <file>` prints a plain export.
+It is the pull payload, flattened, plus the account fields, so the master password and secret key open it with no server. Vault names are plain, as in the pull. `history` is the key chain from the pull: open the newest key with the grant, then each older key with the one above it. The open-source CLI `soroi-secrets backup open <file>` prints a plain export.
 
 ## Agents and MCP
 
@@ -273,7 +279,7 @@ Served on Secrets' own `/mcp` behind the one Soroi MCP (`account.soroi.dev/mcp`,
 | Tool | What it does |
 |---|---|
 | `list_vaults` | Vault names, kind, `canEdit`, `endToEnd`. Answered by the server: team vault names are plain. |
-| `find_items` | `{ query, vault? }`. Names, kinds, sites, username, field ids and `secret://` references. Relayed for end-to-end vaults; server-sealed projects are searched on the server. |
+| `find_items` | `{ query, vault? }`. Names, kinds, sites, username, field ids and `secret://` references. Relayed to an unlocked device, because names are encrypted. |
 | `save_item` | `{ vault, item?, kind?, name?, url?, username?, fields: { [fieldId]: value }, notes? }`. Without `item`: a new item sealed to the inbox key by the server, no device needed. With `item`: relayed, the device merges and pushes. |
 | `trash_item` | `{ vault, item }`. Relayed, needs approval. |
 | `undo_changes` | `{ hours: 1-168, default 24 }`. Relayed, needs approval. Items whose newest version is this agent's go back to the version before its first change in the window; items it added go to the trash. Items someone changed after the agent stay. |
@@ -294,11 +300,16 @@ Inputs per tool: `find_items { query, vaultIds }` → `{ items: [...] }`; `save_
 
 The server keeps relay requests in memory only, so Secrets runs as one process. The web app answers while a tab is unlocked.
 
-## Migration from server-sealed (v1 app)
+## Share links
 
-1. Each person creates their account keys on their first visit after release.
-2. For each team project, the first member who has keys runs the migration: the server reveals each secret once (`e2e.vaults.migrationSource`, logged as `vault.migrate_start`), the client re-encrypts it as an item, makes the vault key and grants, and seals it to every member with keys. Members without keys get their grant when they create keys (any member with the vault key seals it for them, on their next sync).
-3. When a project has no server-sealed secrets left, the server deletes its `wrappedKey`. When no project needs it, `VAULT_KEY` is removed from the environment.
+A share link gives one item to a person without an account. The sharing client:
+
+1. Makes `shareId` (16 random bytes, base64url) and `shareKey` (32 random bytes).
+2. Seals the item data: `sealSym(shareKey, json, "share:<shareId>")`.
+3. Sends `shares.create { shareId, vaultId, itemId, sealed, hours, views }`. The server checks the person can open the vault and stores the box. It never gets the key.
+4. Shows `<BASE_URL>/s/<shareId>#<shareKey base64url>`. Browsers do not send the part after `#`.
+
+`shares.open` returns the box and uses one view. The link stops working at expiry. The server clears the box after the last view, when someone ends the link, and when the creator loses access.
 
 ## Test vectors
 

@@ -17,12 +17,13 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 
 // Opens the sealed logins after a strong biometric check, picks the login for the site or app, and hands
-// the username and password back to Android as one dataset.
+// the username, password and current 2FA code back to Android as one dataset.
 @RequiresApi(26)
 class AutofillUnlockActivity : FragmentActivity() {
   companion object {
     const val EXTRA_USERNAME_ID = "dev.soroi.secrets.USERNAME_ID"
     const val EXTRA_PASSWORD_ID = "dev.soroi.secrets.PASSWORD_ID"
+    const val EXTRA_CODE_ID = "dev.soroi.secrets.CODE_ID"
     const val EXTRA_DOMAIN = "dev.soroi.secrets.DOMAIN"
     const val EXTRA_PACKAGE = "dev.soroi.secrets.PACKAGE"
   }
@@ -52,7 +53,11 @@ class AutofillUnlockActivity : FragmentActivity() {
     prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
   }
 
-  private fun choose(entries: List<AutofillEntry>) {
+  private fun choose(all: List<AutofillEntry>) {
+    // A 2FA step without a login field: offer only logins that have a code.
+    val codeOnly = parcelable(EXTRA_CODE_ID) != null && parcelable(EXTRA_USERNAME_ID) == null &&
+      parcelable(EXTRA_PASSWORD_ID) == null
+    val entries = if (codeOnly) all.filter { it.totp != null } else all
     val domain = intent.getStringExtra(EXTRA_DOMAIN)?.lowercase()?.removePrefix("www.")
     val app = intent.getStringExtra(EXTRA_PACKAGE)
     val matches = entries.filter { entry ->
@@ -75,12 +80,15 @@ class AutofillUnlockActivity : FragmentActivity() {
   private fun fill(entry: AutofillEntry) {
     val usernameId = parcelable(EXTRA_USERNAME_ID)
     val passwordId = parcelable(EXTRA_PASSWORD_ID)
+    val codeId = parcelable(EXTRA_CODE_ID)
     val label = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply {
       setTextViewText(android.R.id.text1, entry.name)
     }
     val dataset = Dataset.Builder(label).apply {
       usernameId?.let { setValue(it, AutofillValue.forText(entry.username)) }
       passwordId?.let { setValue(it, AutofillValue.forText(entry.password)) }
+      val code = entry.totp?.let { Totp.code(it) }
+      if (codeId != null && code != null) setValue(codeId, AutofillValue.forText(code))
     }.build()
     setResult(Activity.RESULT_OK, Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, dataset))
     finish()

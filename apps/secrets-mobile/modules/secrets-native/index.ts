@@ -7,6 +7,8 @@ export type AutofillEntry = {
   urls: string[];
   username: string;
   password: string;
+  /** The otpauth:// link of the 2FA code. The extension and service make the code at fill time. */
+  totp?: string;
 };
 
 type SecretsNative = {

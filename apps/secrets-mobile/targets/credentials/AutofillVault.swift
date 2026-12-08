@@ -14,6 +14,8 @@ struct AutofillEntry: Codable {
   let urls: [String]
   let username: String
   let password: String
+  /// The otpauth:// link of the login's 2FA code, if it has one.
+  let totp: String?
 }
 
 enum AutofillVault {
