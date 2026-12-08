@@ -10,6 +10,7 @@ export const MCP_APPS = [
   "sheets",
   "photos",
   "split",
+  "feed",
   "map",
   "time",
   "chat",
