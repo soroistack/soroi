@@ -1,5 +1,6 @@
 # Manual: builds the Soroi Deploy release tar on GitHub, so the 4 GB server never runs a vite build.
-# With upload=true it only copies the tar to the server. The switch (docs/plans/deploy-central-login.md) stays manual.
+# upload=true only copies the tar to the server. release=true also checks out the commit in /root/soroi
+# and runs apps/deploy/ops/mvp/deploy.sh with it (migrate, swap, pm2 reload, health check).
 name: deploy-release
 
 on:
@@ -7,6 +8,10 @@ on:
     inputs:
       upload:
         description: Copy the tar to the server (nothing runs there)
+        type: boolean
+        default: false
+      release:
+        description: Upload and start this commit on the server
         type: boolean
         default: false
 
@@ -86,7 +91,7 @@ jobs:
           if-no-files-found: error
 
   upload:
-    if: inputs.upload
+    if: inputs.upload || inputs.release
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -124,3 +129,11 @@ jobs:
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes \
             release.tgz "$SSH_USER@$HOST:$RELEASE"
           echo "Uploaded $RELEASE, sha256 $(sha256sum release.tgz | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Release
+        if: env.HOST != '' && inputs.release
+        env:
+          SSH_USER: ${{ secrets.USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes "$SSH_USER@$HOST" \
+            "cd /root/soroi && git fetch -q origin && git reset -q --hard $GITHUB_SHA && DOKKR_PREBUILT=$RELEASE bash apps/deploy/ops/mvp/deploy.sh"

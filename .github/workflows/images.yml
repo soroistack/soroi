@@ -81,6 +81,6 @@ jobs:
           fi
           jq -n --arg image "$IMAGE" --arg sha "$GITHUB_SHA" --arg msg "${MESSAGE%%$'\n'*}" \
             '{image: $image, commitSha: $sha, message: $msg}' |
-            curl --fail-with-body -sS -X POST https://dokkr.kaarel.dev/api/deploy \
+            curl --fail-with-body -sS -X POST https://deploy.soroi.dev/api/deploy \
               -H "Authorization: Bearer $DOKKR_DEPLOY_TOKEN" \
               -H "Content-Type: application/json" --data @-

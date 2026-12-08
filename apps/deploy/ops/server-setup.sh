@@ -251,7 +251,7 @@ if [ -d "$DOKKR_DIR/.git" ]; then
     }
     set_env APP_ENV production
     set_env VITE_APP_ENV production
-    set_env BASE_URL https://dokkr.kaarel.dev
+    set_env BASE_URL https://deploy.soroi.dev
     set_env POSTGRES_URL "postgres://dokkr:$db_password@127.0.0.1:5432/dokkr"
     set_env AUTH_SECRET "$(openssl rand -base64 48 | tr -d '\n')"
     set_env ENCRYPTION_KEYS "v1:$(openssl rand -base64 32)"
