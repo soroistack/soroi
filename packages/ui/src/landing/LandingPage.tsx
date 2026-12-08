@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { LandingAppId } from "./landing-content";
 import type { LandingShots } from "./landing-shot";
 
@@ -17,11 +18,14 @@ export function LandingPage({
   domain,
   signInHref,
   shots,
+  extraAction,
 }: {
   app: LandingAppId;
   domain: string;
   signInHref: string;
   shots: LandingShots;
+  // A second hero link next to Sign in, e.g. a page that sells one part of the app.
+  extraAction?: ReactNode;
 }) {
   const content = landingContent[app];
   return (
@@ -34,9 +38,12 @@ export function LandingPage({
               {content.title}
             </h1>
             <p className="text-fg-muted max-w-2xl text-lg leading-8">{content.lead}</p>
-            <a href={signInHref} className={buttonVariants({ variant: "primary", className: "h-11 px-5 text-base" })}>
-              Sign in
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              <a href={signInHref} className={buttonVariants({ variant: "primary", className: "h-11 px-5 text-base" })}>
+                Sign in
+              </a>
+              {extraAction}
+            </div>
           </div>
           <LandingImage shot={shots.main} alt={content.mainAlt} eager />
         </section>

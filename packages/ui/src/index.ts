@@ -14,6 +14,8 @@ export { inputClasses } from "./forms/input-classes";
 export { TextField } from "./forms/TextField";
 export { landingHead } from "./landing/landing-head";
 export type { LandingShot, LandingShots } from "./landing/landing-shot";
+export { LandingFooter } from "./landing/LandingFooter";
+export { LandingHeader } from "./landing/LandingHeader";
 export { LandingPage } from "./landing/LandingPage";
 export { Modal } from "./overlays/Modal";
 export { ErrorPage } from "./page/ErrorPage";

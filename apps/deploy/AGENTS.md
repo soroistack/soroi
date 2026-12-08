@@ -181,6 +181,8 @@ src/
 - `/` is public: the `_app` guard lets signed-out visitors through only at `/` (route context `user: null`), and `_app.index.tsx` renders the landing page or Home. Every other `_app` page may assume a user. The landing page's sign-in links go to `/sign-in`, which only redirects to the Account login.
 - The landing page has no backend and makes no AI calls. Its example prices live in `features/landing/demo-plan.ts`, and a test ties them to billing quotes. Label them "Example prices".
 - A visitor's prompt travels only in the URL (`/?prompt=…`) through the Account login's `next`. It is never stored server-side.
+- `/database-hosting` is public too (a top-level route, outside `_app`). It sells managed databases with live selling prices from `getDatabasePlanPrices` (databases service, one location, no workspace); when prices fail it shows the sizes without them. Its "Create a database" button goes through the Account sign-up to `/databases/new`.
+- The database hosting page keeps all its words in `features/database-hosting/database-hosting-text.ts`, ready for translation (KAA-8). A test checks that the MCP tools it names exist.
 
 ## Edge services
 
