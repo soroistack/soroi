@@ -134,26 +134,6 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "A SUMIF formula in the formula bar of Soroi Sheets, above the costs of a trip",
     },
   },
-  feed: {
-    title: "Memes and links for your group chats",
-    lead: "Post a meme, a video or a link once, pick the groups, and your friends see it in one feed.",
-    description:
-      "Soroi Feed is a private feed for friends: share images, videos and links to your groups, with reactions and comments.",
-    mainAlt: "The Soroi Feed with a meme, a YouTube link card and comments below them",
-    features: [
-      ["Post anything", "Upload an image or a video, or paste a link from Instagram, TikTok, X, YouTube, Reddit or any article."],
-      ["Link cards", "A pasted link shows its title, picture and site, so friends know what it is before they open it."],
-      ["Groups", "Make a group for each circle of friends. Share one post to several groups at once."],
-      ["Invites", "Send a link or an e-mail. Friends join with a free Soroi account."],
-      ["Reactions", "React with one tap, and comment under the post."],
-      ["Only your groups", "A post shows only to the people in the groups it went to."],
-    ],
-    detail: {
-      title: "One feed, filtered by group",
-      text: "Everything from your groups, newest first. Pick a group to see only what was shared there.",
-      alt: "The feed of one group in Soroi Feed, with a YouTube card, reactions and comments",
-    },
-  },
   time: {
     title: "Track hours, then send the invoice",
     lead: "Start a timer from the web, Chrome or the menu bar. At the end of the month, export the hours per project.",

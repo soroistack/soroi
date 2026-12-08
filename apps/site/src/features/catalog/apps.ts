@@ -180,16 +180,6 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.12 205)",
   },
   {
-    id: "feed",
-    status: statusOf("feed"),
-    name: "Soroi Feed",
-    job: "Memes and links with friends",
-    summary:
-      "A private feed for your friend groups. Post a meme, a video or a link once, and only the groups you pick see it.",
-    logo: appLogos.feed,
-    accent: "oklch(0.75 0.13 60)",
-  },
-  {
     id: "map",
     status: statusOf("map"),
     name: "Soroi Map",

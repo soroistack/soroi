@@ -38,7 +38,6 @@ jobs:
           - { image: map, dockerfile: apps/map/Dockerfile, context: . }
           - { image: time, dockerfile: apps/time/Dockerfile, context: . }
           - { image: chat, dockerfile: apps/chat/Dockerfile, context: . }
-          - { image: feed, dockerfile: apps/feed/Dockerfile, context: . }
           - { image: secrets, dockerfile: apps/secrets/Dockerfile, context: . }
           - { image: analytics, dockerfile: apps/analytics/Dockerfile, context: . }
           - { image: errors, dockerfile: apps/errors/Dockerfile, context: . }
