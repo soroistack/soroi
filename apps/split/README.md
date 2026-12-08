@@ -25,3 +25,5 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Balances per person and the settle-up plan with the fewest payments.
 - Delete with Undo, CSV download of a group, ⌘K to jump between groups and apps.
 - MCP tools for the user's own agent: list and read groups, create groups, add people, add expenses, record payments, delete entries.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

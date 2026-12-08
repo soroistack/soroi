@@ -11,6 +11,7 @@ One place for an app's texts in every language, with the reason for every change
 - **Out of sync**: when one language's text is replaced and the others are not, the others show "may be out of sync" until someone updates them or clicks "Still matches". The sheet can filter for them.
 - **Places**: the in-page editor records the pages where it saw a key. Agents add steps to reach a page (`add_key_place`), and the editor shows them when a person looks for the key.
 - **Import**: Settings, "Import JSON files" loads existing `et.json`, `en.json`, … once, with a preview first.
+- **Paste rows**: on Texts, "Paste rows" takes rows copied from a spreadsheet or CSV (key, then one column per language) and saves them as one change set. New keys are added and texts replaced; empty cells keep the text. A first line like `key,et,en` sets the columns; without it they follow the project's languages.
 
 ## Run locally
 
@@ -64,3 +65,5 @@ Try it with the demo shop: `pnpm demo:overlay`, then open http://localhost:3051/
 ## Not done yet
 
 - Machine translation suggestions for empty cells.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

@@ -1,5 +1,8 @@
+import type { Editor } from "@tiptap/react";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { DictateButton } from "@soroi/ui";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
+import { insertDictation } from "~/features/editor/insert-dictation";
 
 export function IssueDescriptionEditor({
   description,
@@ -8,6 +11,7 @@ export function IssueDescriptionEditor({
   description: string;
   onSave: (description: string) => void;
 }) {
+  const editor = useRef<Editor | null>(null);
   const saved = useRef(description);
   const pending = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -29,17 +33,26 @@ export function IssueDescriptionEditor({
   useEffect(() => () => flushRef.current(), []);
 
   return (
-    <RichTextEditor
-      value={description}
-      label="Description"
-      placeholder="Add a description…"
-      className="-mx-2 px-2 py-1"
-      onChange={(markdown) => {
-        pending.current = markdown;
-        clearTimeout(timer.current);
-        timer.current = setTimeout(flush, 800);
-      }}
-      onBlur={flush}
-    />
+    <div className="flex items-start gap-1">
+      <RichTextEditor
+        value={description}
+        label="Description"
+        placeholder="Add a description…"
+        className="-mx-2 min-w-0 flex-1 px-2 py-1"
+        editorRef={editor}
+        onChange={(markdown) => {
+          pending.current = markdown;
+          clearTimeout(timer.current);
+          timer.current = setTimeout(flush, 800);
+        }}
+        onBlur={flush}
+      />
+      <DictateButton
+        compact
+        onText={(text) =>
+          editor.current && insertDictation(editor.current, text)
+        }
+      />
+    </div>
   );
 }

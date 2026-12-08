@@ -9,13 +9,11 @@ export const Route = createFileRoute("/issue/$ref")({
     await Promise.all([
       queryClient.ensureQueryData(trpc.workspaces.overview.queryOptions()),
       queryClient.ensureQueryData(trpc.issues.board.queryOptions()),
-      // In the browser the page opens at once and shows the card while the issue loads.
-      // The server waits, so a shared link renders the full issue.
-      import.meta.env.SSR
-        ? queryClient
-            .ensureQueryData(trpc.issues.get.queryOptions({ ref: params.ref }))
-            .catch(() => undefined)
-        : null,
+      // The page opens with the whole issue, never in parts. Cards preload it on hover and touch.
+      // A missing issue renders the error page from the component.
+      queryClient
+        .ensureQueryData(trpc.issues.get.queryOptions({ ref: params.ref }))
+        .catch(() => undefined),
     ]);
   },
   head: ({ match }) => ({

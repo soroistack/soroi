@@ -1,6 +1,5 @@
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { IssuePreview } from "~/features/issues/components/IssuePreview";
 import { IssueView } from "~/features/issues/components/IssueView";
 import { typing } from "~/features/issues/typing";
 import { useBackToBoard } from "~/features/issues/use-back-to-board";
@@ -20,7 +19,7 @@ export function IssuePage({
   canManage: boolean;
   baseUrl: string;
 }) {
-  const { overview, cards, lookup } = useBoardData();
+  const { overview, lookup } = useBoardData();
   useLiveBoard();
   const back = useBackToBoard();
   const navigate = useNavigate();
@@ -44,28 +43,17 @@ export function IssuePage({
 
   return (
     <div className="flex flex-col gap-6 px-4 sm:px-8">
-      <Suspense
-        fallback={
-          <IssuePreview
-            issueRef={issueRef}
-            card={cards.find((c) => c.identifier === issueRef)}
-            lookup={lookup}
-            onBack={back}
-          />
-        }
-      >
-        <IssueView
-          issueRef={issueRef}
-          overview={overview}
-          lookup={lookup}
-          viewerId={viewerId}
-          viewerEmail={viewerEmail}
-          canManage={canManage}
-          baseUrl={baseUrl}
-          onBack={back}
-          onDeleted={() => void navigate({ to: "/", replace: true })}
-        />
-      </Suspense>
+      <IssueView
+        issueRef={issueRef}
+        overview={overview}
+        lookup={lookup}
+        viewerId={viewerId}
+        viewerEmail={viewerEmail}
+        canManage={canManage}
+        baseUrl={baseUrl}
+        onBack={back}
+        onDeleted={() => void navigate({ to: "/", replace: true })}
+      />
     </div>
   );
 }

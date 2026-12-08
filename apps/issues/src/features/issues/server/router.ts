@@ -26,11 +26,13 @@ export const issuesRouter = createTRPCRouter({
     .input(z.object({ ref: z.string() }))
     .query(({ ctx, input }) => issueByRef(ctx.workspace.id, input.ref)),
 
+  // Returns the full issue, so the client opens it from the cache without a second request.
   create: workspaceProcedure
     .input(createIssueInput)
-    .mutation(({ ctx, input }) =>
-      createIssue(ctx.workspace.id, ctx.viewer.id, input),
-    ),
+    .mutation(async ({ ctx, input }) => {
+      const created = await createIssue(ctx.workspace.id, ctx.viewer.id, input);
+      return issueByRef(ctx.workspace.id, created.identifier);
+    }),
 
   update: workspaceProcedure
     .input(updateIssueInput)

@@ -64,10 +64,12 @@ export const pagesRouter = createTRPCRouter({
     };
   }),
 
-  // With a plan the page starts as a task or with a date, in one step.
+  // With a plan the page starts as a task or with a date, in one step. The browser sends its own
+  // id, so it can open the new page before the server answers.
   create: memberProcedure
     .input(
       z.object({
+        id: z.uuid().optional(),
         title: z.string().trim().max(200).default(""),
         plan: planSchema.nullable().default(null),
       }),
@@ -79,6 +81,7 @@ export const pagesRouter = createTRPCRouter({
         ctx.user.id,
         input.title,
         input.plan,
+        input.id,
       ),
     ),
 

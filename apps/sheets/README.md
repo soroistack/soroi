@@ -28,3 +28,5 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Files: open a file as new tabs. Download the sheet as .xlsx or .ods (every tab, formulas, bold, italic) or the open tab as .csv or .tsv. Copy the open tab as CSV.
 - Shift+F11 adds a tab.
 - MCP tools for the user's own agent: list and read sheets, create sheets, write, clear and format cells, add tabs, insert and delete rows and columns.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

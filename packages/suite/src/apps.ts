@@ -12,13 +12,13 @@ export type SuiteAppId =
   | "posts"
   | "calendar"
   | "docs"
+  | "slides"
   | "sheets"
   | "photos"
   | "split"
   | "map"
   | "time"
   | "chat"
-  | "feed"
   | "status";
 
 export type SuiteApp = {
@@ -53,8 +53,11 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "map",
   "time",
   "chat",
-  "feed",
+  "slides",
 ]);
+
+// The web apps with a Soroi Desktop version under the same id (desktop.soroi.dev/<id>).
+export const desktopApps: ReadonlySet<SuiteAppId> = new Set(["notes", "sheets", "docs", "secrets", "time"]);
 
 export const suiteApps: SuiteApp[] = [
   { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005, accountDatabase: "reader" },
@@ -69,13 +72,13 @@ export const suiteApps: SuiteApp[] = [
   { id: "posts", name: "Posts", job: "Social posts and ads", subdomain: "posts", devPort: 3120, accountDatabase: "tenant" },
   { id: "calendar", name: "Calendar", job: "Calendars and shared events", subdomain: "calendar", devPort: 3130, accountDatabase: "tenant" },
   { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145, accountDatabase: "tenant" },
+  { id: "slides", name: "Slides", job: "Slide decks", subdomain: "slides", devPort: 3185, accountDatabase: "tenant" },
   { id: "sheets", name: "Sheets", job: "Spreadsheets", subdomain: "sheets", devPort: 3150, accountDatabase: "tenant" },
   { id: "photos", name: "Photos", job: "Photos and videos", subdomain: "photos", devPort: 3140, accountDatabase: "tenant" },
   { id: "split", name: "Split", job: "Shared expenses", subdomain: "split", devPort: 3160, accountDatabase: "tenant" },
   { id: "map", name: "Map", job: "Maps, routes and live traffic", subdomain: "map", devPort: 3175, accountDatabase: "tenant" },
   { id: "time", name: "Time", job: "Time tracking", subdomain: "time", devPort: 3165, accountDatabase: "tenant" },
   { id: "chat", name: "Chat", job: "Team chat", subdomain: "chat", devPort: 3205, accountDatabase: "tenant" },
-  { id: "feed", name: "Feed", job: "Memes and links with friends", subdomain: "feed", devPort: 3195, accountDatabase: "tenant" },
   { id: "status", name: "Status", job: "Uptime checks and status pages", subdomain: "status", devPort: 3185, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];

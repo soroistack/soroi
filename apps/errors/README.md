@@ -30,3 +30,5 @@ The guides for each framework live in `src/features/docs/guides/` and show on `/
 ## Protocol
 
 `POST /api/<project>/events` with the project key in `X-Hibi-Key` or `?key=`. One JSON event per request. The schema is `src/features/events/protocol.ts`, and the HTTP API guide shows an example.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

@@ -1,0 +1,90 @@
+# Self-hosting Soroi
+
+The Soroi apps run on your own server with Docker Compose: Postgres, Soroi Account and the apps you pick, behind Caddy with automatic HTTPS. Account signs people in to every app, and each app runs on its own subdomain.
+
+Soroi Git runs on its own, as one program (see the end of this file). Soroi Deploy runs only on soroi.dev for now.
+
+## What you need
+
+- A Linux server with Docker and Docker Compose. 2 GB of memory runs Account and a few apps.
+- A domain with a wildcard DNS record, `*.example.com`, that points at the server.
+- Ports 80 and 443 open, so Caddy can get certificates.
+
+## Start it
+
+```sh
+git clone --depth 1 https://github.com/soroistack/soroi.git
+cd soroi/ops/self-host
+cp .env.example .env
+```
+
+In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, slides, sheets, photos, split, map, time, chat, analytics, errors. Calendar starts Notes too, because it shows the dated pages of Notes.
+
+```sh
+SOROI_DOMAIN=example.com
+COMPOSE_PROFILES=notes,issues,calendar
+AUTH_SECRET=...
+POSTGRES_PASSWORD=...
+SOROI_DB_PASSWORD=...
+```
+
+Start everything, then make the first account. Without e-mail nobody can sign up, so the command makes it and prints a password.
+
+```sh
+docker compose up -d
+docker compose exec account node .output/create-user.cjs you@example.com
+```
+
+Open https://account.example.com, sign in and create a workspace. Change the password in Security. Make an account for each person the same way. To share a workspace with them, set up e-mail (see Settings): Account invites people by e-mail.
+
+## Settings
+
+| Name | What it does |
+| --- | --- |
+| `SOROI_DOMAIN` | Your domain. Account runs at `account.<domain>`, Notes at `notes.<domain>`, and so on. |
+| `COMPOSE_PROFILES` | The apps to run, comma-separated. Account always runs. The app switcher shows only these. |
+| `AUTH_SECRET` | Signs sessions and the tokens Account sends to the apps. At least 32 characters. |
+| `POSTGRES_PASSWORD` | The password of the Postgres superuser. |
+| `SOROI_DB_PASSWORD` | The password of the apps' own database roles. |
+| `SOROI_VERSION` | Optional. An image tag: a commit of this repository. Default: `main`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Sign-in with Google. Redirect URL: `https://account.<domain>/auth/google/callback`. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Optional. E-mail through Resend. It turns on sign-up, invites by e-mail and password reset. |
+
+To add an app later, add it to `COMPOSE_PROFILES` and run `docker compose up -d` again.
+
+## Updates and backups
+
+Each app updates its own tables when it starts, so an update is a pull and a restart:
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Back up the database with `pg_dumpall`. Photos keeps the originals in the `photos` volume, Chat its files in the `chat` volume, and Errors keeps its data in the `errors` volume. Copy those too.
+
+```sh
+docker compose exec postgres pg_dumpall -U postgres > soroi.sql
+```
+
+## AI agents
+
+Your agents connect to one MCP server, at `https://account.<domain>/mcp`. In Account, MCP, you set which apps each agent may read or change.
+
+```sh
+claude mcp add --transport http --scope user soroi https://account.example.com/mcp
+```
+
+## Soroi Git
+
+The same program runs git.soroi.dev. Your copy keeps the database, repositories and SSH key in one folder, so a backup is a copy of that folder. It does not need Soroi Account.
+
+It is one file for Linux on x86-64, and it needs git 2.40 or newer on the server:
+
+```sh
+curl -fLo plaingit https://git.soroi.dev/download/plaingit
+chmod +x plaingit
+./plaingit serve --data ./data --url http://localhost:3000
+```
+
+Open the address it prints and create the first account. That account becomes the admin. Behind a domain, start it with `--url https://git.example.com` so clone addresses use it. Run `./plaingit serve -h` for SSH, sign-up and OIDC options. More in [apps/git/README.md](../../apps/git/README.md).

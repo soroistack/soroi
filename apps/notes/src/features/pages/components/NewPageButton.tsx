@@ -1,10 +1,6 @@
 import { Button } from "@soroi/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { toast } from "sonner";
-import { putInList } from "~/features/pages/page-cache";
-import { useTRPC } from "~/platform/trpc-client";
+import { useCreatePage } from "~/features/pages/components/use-create-page";
 
 export function NewPageButton({
   className,
@@ -13,29 +9,19 @@ export function NewPageButton({
   className?: string;
   compact?: boolean;
 }) {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const create = useMutation(
-    trpc.pages.create.mutationOptions({
-      onSuccess: (created) => {
-        putInList(queryClient, trpc, created);
-        void navigate({ to: "/p/$pageId", params: { pageId: created.id } });
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
+  const { createPage, preload } = useCreatePage();
   return (
     <Button
       variant={compact ? "ghost" : "primary"}
       size={compact ? "icon" : "sm"}
       className={className}
-      loading={create.isPending}
       aria-label={compact ? "New page" : undefined}
       title={compact ? "New page" : undefined}
-      onClick={() => create.mutate({})}
+      onPointerEnter={preload}
+      onPointerDown={preload}
+      onClick={() => createPage({ open: true })}
     >
-      {create.isPending ? null : <Plus />}
+      <Plus />
       {compact ? null : "New page"}
     </Button>
   );

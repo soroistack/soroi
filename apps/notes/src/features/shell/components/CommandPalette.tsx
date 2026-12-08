@@ -3,12 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
 import { onOpenSuiteSwitcher } from "@soroi/ui";
 import { Kbd, Modal, cn } from "@soroi/ui";
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import {
   Circle,
@@ -20,7 +15,8 @@ import {
   Search,
 } from "lucide-react";
 import { toast } from "sonner";
-import { pageTitle, putInList } from "~/features/pages/page-cache";
+import { useCreatePage } from "~/features/pages/components/use-create-page";
+import { pageTitle } from "~/features/pages/page-cache";
 import { dueLabel, parseQuickTask, todayIn } from "~/features/tasks/tasks";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
@@ -47,7 +43,6 @@ type Row =
 // ⌘K: jump to a page by title or text, create a page or a task, or switch to another Soroi app.
 export function CommandPalette() {
   const trpc = useTRPC();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { session } = useRouteContext({ from: "/_app" });
   const [open, setOpen] = useState(false);
@@ -62,24 +57,7 @@ export function CommandPalette() {
     enabled: open && query.length >= 2,
     placeholderData: keepPreviousData,
   });
-  const create = useMutation(
-    trpc.pages.create.mutationOptions({
-      onSuccess: (created) => {
-        putInList(queryClient, trpc, created);
-        void navigate({ to: "/p/$pageId", params: { pageId: created.id } });
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
-  const addTask = useMutation(
-    trpc.pages.create.mutationOptions({
-      onSuccess: (created) => {
-        putInList(queryClient, trpc, created);
-        toast(`Added to Tasks: ${pageTitle(created.title)}`);
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
+  const { createPage } = useCreatePage();
 
   // A global shortcut needs a window listener.
   useEffect(() => {
@@ -169,9 +147,9 @@ export function CommandPalette() {
     if (row.kind === "page") {
       void navigate({ to: "/p/$pageId", params: { pageId: row.id } });
     } else if (row.kind === "create") {
-      create.mutate({ title: row.title });
+      createPage({ title: row.title, open: true });
     } else if (row.kind === "task") {
-      addTask.mutate({
+      createPage({
         title: row.title,
         plan: {
           when: row.date
@@ -186,6 +164,7 @@ export function CommandPalette() {
           done: false,
         },
       });
+      toast(`Added to Tasks: ${pageTitle(row.title)}`);
     } else {
       window.location.assign(row.href);
     }

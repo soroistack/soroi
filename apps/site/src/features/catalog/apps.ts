@@ -130,6 +130,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.83 0.13 120)",
   },
   {
+    id: "slides",
+    status: statusOf("slides"),
+    name: "Soroi Slides",
+    job: "Slide decks",
+    summary:
+      "An Excalidraw canvas where frames are slides. Draw your talk, present it full screen, share a link.",
+    logo: appLogos.slides,
+    accent: "oklch(0.87 0.14 95)",
+  },
+  {
     id: "calendar",
     status: statusOf("calendar"),
     name: "Soroi Calendar",
@@ -178,16 +188,6 @@ export const apps: SuiteApp[] = [
       "Split bills with friends, flatmates or the team. Guests need no account, and one click shows who pays whom to settle up.",
     logo: appLogos.split,
     accent: "oklch(0.72 0.12 205)",
-  },
-  {
-    id: "feed",
-    status: statusOf("feed"),
-    name: "Soroi Feed",
-    job: "Memes and links with friends",
-    summary:
-      "A private feed for your friend groups. Post a meme, a video or a link once, and only the groups you pick see it.",
-    logo: appLogos.feed,
-    accent: "oklch(0.75 0.13 60)",
   },
   {
     id: "map",

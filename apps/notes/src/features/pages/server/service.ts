@@ -79,10 +79,12 @@ export async function createPage(
   userId: string,
   title: string,
   plan: PagePlan | null = null,
+  id?: string,
 ) {
   const [created] = await db
     .insert(page)
     .values({
+      id,
       workspaceId,
       title,
       plan: plan ? tidyPlan(plan) : null,

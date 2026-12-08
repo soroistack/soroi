@@ -9,6 +9,7 @@ import { PriorityIcon } from "~/features/issues/components/PriorityIcon";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
 import { priorityName } from "~/features/issues/issues";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
+import { usePreloadIssuePage } from "~/features/issues/use-preload-issue-page";
 import { useTRPC } from "~/platform/trpc-client";
 import { Avatar } from "~/ui/Avatar";
 import { Icon } from "~/ui/Icon";
@@ -44,17 +45,21 @@ export const IssueCard = memo(function IssueCard({
   const { update } = useIssueMutations();
   const save = (fields: Omit<Parameters<typeof update.mutate>[0], "id">) =>
     update.mutate({ id: card.id, ...fields });
-  // Loads the issue on hover or focus, so the page usually has it before the click.
-  const preload = () =>
+  // Loads the issue on hover, touch or focus, so the page usually has it before the click.
+  const preloadPage = usePreloadIssuePage();
+  const preload = () => {
+    preloadPage();
     void queryClient.prefetchQuery(
       trpc.issues.get.queryOptions({ ref: card.identifier }),
     );
+  };
   return (
     <div
       data-card-id={lifted ? undefined : card.id}
       onPointerEnter={(e) => {
         if (e.buttons === 0) preload();
       }}
+      onPointerDown={preload}
       className={`group rounded-control has-[a:focus-visible]:bg-selected relative flex flex-col gap-1.5 px-3.5 py-3 transition-colors duration-150 ${lifted ? "bg-raised shadow-lift cursor-grabbing" : "bg-surface hover:bg-raised cursor-grab"}`}
     >
       <div className="text-fg-subtle flex h-5 items-center gap-2">

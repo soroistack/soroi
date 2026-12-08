@@ -1,12 +1,16 @@
+import type { Editor } from "@tiptap/react";
 import type { Priority } from "~/features/issues/issues";
 import type { Overview } from "~/features/issues/use-board-data";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { DictateButton } from "@soroi/ui";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
+import { insertDictation } from "~/features/editor/insert-dictation";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
 import { StatusPicker } from "~/features/issues/components/StatusPicker";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
+import { usePreloadIssuePage } from "~/features/issues/use-preload-issue-page";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { FormError } from "~/ui/FormError";
@@ -41,8 +45,8 @@ export function NewIssueDialog({
           defaults={defaults}
           viewerId={viewerId}
           onDone={(identifier) => {
-            onOpenChange(false);
             onCreated(identifier);
+            onOpenChange(false);
           }}
         />
       )}
@@ -74,10 +78,13 @@ function NewIssueForm({
   const [labelIds, setLabelIds] = useState<string[]>([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const editor = useRef<Editor | null>(null);
   const { create } = useIssueMutations();
+  const preloadPage = usePreloadIssuePage();
 
   const submit = () => {
     if (!title.trim() || create.isPending) return;
+    preloadPage();
     create.mutate(
       { teamId, title, description, stateId, priority, assigneeId, labelIds },
       { onSuccess: (created) => onDone(created.identifier) },
@@ -116,6 +123,7 @@ function NewIssueForm({
         placeholder="Add a description…"
         label="Description"
         className="max-h-80 min-h-24 overflow-y-auto"
+        editorRef={editor}
       />
       <div className="flex flex-wrap items-center gap-2">
         {overview.teams.length > 1 && (
@@ -152,6 +160,12 @@ function NewIssueForm({
       </div>
       <FormError message={create.error?.message ?? ""} />
       <div className="flex items-center justify-end gap-3 pt-2">
+        <DictateButton
+          className="mr-auto"
+          onText={(text) =>
+            editor.current && insertDictation(editor.current, text)
+          }
+        />
         <span className="text-fg-subtle hidden items-center gap-1 text-xs sm:inline-flex">
           <Kbd>Ctrl</Kbd>
           <Kbd>Enter</Kbd>

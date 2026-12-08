@@ -35,6 +35,10 @@ export type SignedInUser = NonNullable<
   Awaited<ReturnType<typeof getSignedInUser>>
 >;
 
+// A signed-in user stays in the query cache for the visit. The server render puts it there, so a
+// click to another page waits for no request. A workspace switch reloads the page.
+export const signedInUserKey = ["signed-in-user"];
+
 // The guard of every page but "/".
 export async function requireUser({ data }: { data: { redirect: string } }) {
   const signedIn = await getSignedInUser({ data });

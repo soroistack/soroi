@@ -23,6 +23,15 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
   return { viewer: { ...viewer, color }, workspaces, baseUrl: env.BASE_URL };
 });
 
+// The browser asks for this once per visit. The server render puts it in the query cache, so a
+// click to another page waits for no request. Signing in and switching workspaces reload the page.
+export const shellQuery = {
+  queryKey: ["shell"],
+  queryFn: () => getShell(),
+  staleTime: Infinity,
+  gcTime: Infinity,
+};
+
 export const requireViewer = createServerFn({ method: "GET" })
   .validator(z.object({ next: z.string() }))
   .handler(async ({ data }) => {

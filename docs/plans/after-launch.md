@@ -1,6 +1,6 @@
 # After the first launch (owner's wishes, 2026-12-01)
 
-Not started. Each step that changes production needs the owner's yes.
+Section 2 is done, the rest is not started. Each step that changes production needs the owner's yes.
 
 ## 1. Everything under [app].soroi.dev
 
@@ -19,16 +19,18 @@ Done 2026-12-08 (KAA-68). The old apps and their DNS are gone, with no redirects
 
 ## 2. A landing page per app and per desktop app
 
-- Web apps: `/` of [app].soroi.dev is the landing page for signed-out people and the app for signed-in people. Today signed-out people go straight to the login page.
-- The pages share one template in `@soroi/ui` and take their texts from one catalog, so an app's page is a text file and screenshots.
-- Desktop apps: proposal desktop.soroi.dev/[app]. It needs no DNS per app. The other choice is [app].soroi.dev, where `notes` would mean two apps.
-- soroi.dev and desktop.soroi.dev link to these pages.
+Done (KAA-69).
+
+- Web apps: `/` of [app].soroi.dev is the landing page for signed-out people and the app for signed-in people. Map needs no sign-in, so it has none. Account opens on its login page.
+- `LandingPage` in `@soroi/ui` is the template. Its texts are in `packages/ui/src/landing/landing-content.ts`, and each app adds its screenshots in `features/landing/shots`. Git and Deploy keep their own pages.
+- Desktop apps: desktop.soroi.dev/[app], from the catalog in `site/src/features/landing/apps.ts` of soroi-desktop.
+- The apps in `desktopApps` of `@soroi/suite` (Notes, Sheets, Docs, Secrets, Time) link their web landing page to their desktop page, and back. soroi.dev links each app card to its landing page and to its desktop page.
 
 ## 3. Self-hosting, low-key
 
 The cloud is what the site sells. Self-hosting is for people who search for it.
 
-- Each app's README and a docs page `/docs/self-hosting` describe it. It is indexed, but no menu, landing page or button links to it.
+- The guide is `ops/self-host/README.md` in the repo. Each app README ends with one sentence that links to it, and the site mentions it once, inside the text of the Open source section. No page, heading, menu item or button of its own.
 - One Compose file: Postgres, Account and the chosen apps. Git keeps its own mode.
-- Soroi Git's landing page has a self-host section today (`SelfHostSection.tsx`). Move its text to the docs page.
+- Soroi Git's landing page has a self-host section today (`SelfHostSection.tsx`). Move its text to the guide.
 - Needed first: the domain must be a run-time setting (`VITE_SOROI_DOMAIN` is baked in at build time), public images, sign-up for the first owner without e-mail (`pnpm user:create` in the image), and the app switcher must show only the apps that run.

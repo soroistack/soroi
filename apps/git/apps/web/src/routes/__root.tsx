@@ -6,6 +6,7 @@ import type { Viewer } from "~/features/accounts/accounts";
 import type { SuiteLinks } from "~/features/accounts/suite-links";
 import type { Workspace } from "~/features/workspaces/workspaces";
 import type { AppRouter } from "~/platform/root-router";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
 import { telemetryScripts } from "@soroi/suite/telemetry";
 import {
   createRootRouteWithContext,
@@ -89,6 +90,7 @@ export const Route = createRootRouteWithContext<{
       { name: "twitter:card", content: "summary_large_image" },
     ],
     scripts: [
+      suiteRuntimeScript(),
       { children: themeScript },
       ...telemetryScripts("git", SOROI_DOMAIN),
     ],

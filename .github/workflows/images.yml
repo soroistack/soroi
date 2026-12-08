@@ -32,13 +32,13 @@ jobs:
           - { image: posts, dockerfile: apps/posts/Dockerfile, context: . }
           - { image: calendar, dockerfile: apps/calendar/Dockerfile, context: . }
           - { image: docs, dockerfile: apps/docs/Dockerfile, context: . }
+          - { image: slides, dockerfile: apps/slides/Dockerfile, context: . }
           - { image: sheets, dockerfile: apps/sheets/Dockerfile, context: . }
           - { image: photos, dockerfile: apps/photos/Dockerfile, context: . }
           - { image: split, dockerfile: apps/split/Dockerfile, context: . }
           - { image: map, dockerfile: apps/map/Dockerfile, context: . }
           - { image: time, dockerfile: apps/time/Dockerfile, context: . }
           - { image: chat, dockerfile: apps/chat/Dockerfile, context: . }
-          - { image: feed, dockerfile: apps/feed/Dockerfile, context: . }
           - { image: status, dockerfile: apps/status/Dockerfile, context: . }
           - { image: secrets, dockerfile: apps/secrets/Dockerfile, context: . }
           - { image: analytics, dockerfile: apps/analytics/Dockerfile, context: . }

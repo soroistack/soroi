@@ -10,6 +10,8 @@ export type LandingContent = {
   mainAlt: string;
   features: [name: string, text: string][];
   detail: { title: string; text: string; alt: string };
+  // Only for the apps in desktopApps of @soroi/suite: what their desktop version adds.
+  desktop?: string;
 };
 
 // The texts of every app's landing page. They say only what the app does today.
@@ -33,6 +35,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The sidebar and ⌘K hold every page of the workspace, so you get from one page to another without a folder tree.",
       alt: "The list of pages in Soroi Notes",
     },
+    desktop:
+      "It opens on a page, ready to type, and keeps every page on your computer with no account. Connect it to Soroi to see the same pages here.",
   },
   photos: {
     title: "All your photos, kept as you took them",
@@ -93,6 +97,28 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "Docs lays the text out on sheets of paper while you type, so a table never ends up split by surprise.",
       alt: "The second page of a document in Soroi Docs",
     },
+    desktop:
+      "It opens Word files, saves .docx and PDF, and keeps your documents on your computer with no account. Connect it to Soroi to see the same documents here.",
+  },
+  slides: {
+    title: "Slides you draw",
+    lead: "Sketch your talk on one open canvas. Each frame is a slide, and presenting glides from one to the next.",
+    description:
+      "Soroi Slides is an Excalidraw canvas where frames are slides. Draw, arrange, present full screen, share a link.",
+    mainAlt: "A deck in Soroi Slides: slide thumbnails on the left, a hand-drawn diagram on the canvas",
+    features: [
+      ["Canvas", "Shapes, arrows, text, freehand and images, like Excalidraw."],
+      ["Slides", "Frames on the canvas are the slides. Drag them into order."],
+      ["Present", "Full screen, arrow keys, smooth moves between slides."],
+      ["Share", "A public link opens the deck as a presentation."],
+      ["PDF", "Save every slide as a page of one PDF."],
+      ["Agents", "Your own AI agent drafts and edits decks over MCP."],
+    ],
+    detail: {
+      title: "Clean by default",
+      text: "No templates gallery, no clip art, no transition menu. White slides, a hand-drawn line and room to think.",
+      alt: "A slide presented full screen in Soroi Slides",
+    },
   },
   calendar: {
     title: "Calendars you share on your terms",
@@ -133,26 +159,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The formula bar shows what a cell holds. A click on a cell while you type adds its address. Errors say what went wrong, like #DIV/0! or #REF!.",
       alt: "A SUMIF formula in the formula bar of Soroi Sheets, above the costs of a trip",
     },
-  },
-  feed: {
-    title: "Memes and links for your group chats",
-    lead: "Post a meme, a video or a link once, pick the groups, and your friends see it in one feed.",
-    description:
-      "Soroi Feed is a private feed for friends: share images, videos and links to your groups, with reactions and comments.",
-    mainAlt: "The Soroi Feed with a meme, a YouTube link card and comments below them",
-    features: [
-      ["Post anything", "Upload an image or a video, or paste a link from Instagram, TikTok, X, YouTube, Reddit or any article."],
-      ["Link cards", "A pasted link shows its title, picture and site, so friends know what it is before they open it."],
-      ["Groups", "Make a group for each circle of friends. Share one post to several groups at once."],
-      ["Invites", "Send a link or an e-mail. Friends join with a free Soroi account."],
-      ["Reactions", "React with one tap, and comment under the post."],
-      ["Only your groups", "A post shows only to the people in the groups it went to."],
-    ],
-    detail: {
-      title: "One feed, filtered by group",
-      text: "Everything from your groups, newest first. Pick a group to see only what was shared there.",
-      alt: "The feed of one group in Soroi Feed, with a YouTube card, reactions and comments",
-    },
+    desktop:
+      "It opens CSV files from your bank or from Excel and keeps your sheets on your computer with no account. Connect it to Soroi to see the same sheets here.",
   },
   time: {
     title: "Track hours, then send the invoice",
@@ -173,6 +181,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The admin asks about an entry, the person fixes it, and the change log shows who changed what.",
       alt: "A question about an entry in Soroi Time, with the answer and the change below it",
     },
+    desktop:
+      "A small window and a timer in the tray or menu bar, with no account. Connect it to Soroi to use the same timer here.",
   },
   status: {
     title: "Uptime checks and a status page in one place",
@@ -253,6 +263,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The rotation list keeps every secret that someone without access has seen, until its value is new.",
       alt: "The rotation list in Soroi Secrets",
     },
+    desktop:
+      "It fills a login only when you ask, in the browser, a terminal or any other app. Connect it to Soroi to use the same vaults here.",
   },
   design: {
     title: "Five takes on a page, in a minute",

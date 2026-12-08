@@ -10,20 +10,23 @@ function plural(count: number, word: string) {
 export function ImportPreview({
   preview,
   overwrite,
+  source = "files",
 }: {
   preview: Preview;
   overwrite: boolean;
+  // What the texts came from: "files" or "rows".
+  source?: string;
 }) {
   const changes = preview.textsFilled + preview.textsReplaced;
   return (
-    <div className="rounded-control border-line bg-raised/40 flex flex-col gap-2 border p-3 text-sm">
+    <div className="rounded-control bg-raised/40 flex flex-col gap-2 p-3 text-sm">
       <p>
-        {plural(preview.keys, "key")} in the files.{" "}
+        {plural(preview.keys, "key")} in the {source}.{" "}
         {preview.edits === 0
           ? preview.conflictCount > 0
             ? "Nothing new to add."
             : "Soroi Translate already has every text."
-          : `The import adds ${plural(preview.keysCreated, "new key")} and writes ${plural(changes, "text")}${
+          : `Adds ${plural(preview.keysCreated, "new key")} and writes ${plural(changes, "text")}${
               preview.textsReplaced > 0
                 ? ` (${preview.textsReplaced} replaced)`
                 : ""
@@ -32,13 +35,13 @@ export function ImportPreview({
       {preview.edits > preview.maxEdits ? (
         <p className="text-danger">
           That is {preview.edits} changes. One import takes at most{" "}
-          {preview.maxEdits}. Import fewer files at a time.
+          {preview.maxEdits}. Import fewer {source} at a time.
         </p>
       ) : null}
       {preview.conflictCount > 0 && !overwrite ? (
         <div className="flex flex-col gap-1">
           <p className="text-fg-muted">
-            {plural(preview.conflictCount, "text")} in the files{" "}
+            {plural(preview.conflictCount, "text")} in the {source}{" "}
             {preview.conflictCount === 1 ? "differs" : "differ"} from Soroi
             Translate. Soroi Translate keeps its own, unless you replace them.
           </p>
