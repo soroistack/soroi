@@ -60,6 +60,10 @@ time.{$SOROI_DOMAIN} {
 	reverse_proxy time:3000
 }
 
+status.{$SOROI_DOMAIN} {
+	reverse_proxy status:3000
+}
+
 chat.{$SOROI_DOMAIN} {
 	reverse_proxy chat:3000
 }

@@ -54,6 +54,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "time",
   "chat",
   "slides",
+  "status",
 ]);
 
 // The web apps with a Soroi Desktop version under the same id (desktop.soroi.dev/<id>).

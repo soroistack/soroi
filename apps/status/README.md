@@ -26,3 +26,5 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Postmortems in Markdown on resolved incidents. The app shows a prompt to copy into your own agent.
 - Status pages: `/<slug>`, with the monitors, order and names you pick, a preview while it is a draft, and a badge at `/badge/<slug>`.
 - MCP tools for the user's own agent: `list_monitors`, `read_status`, `list_incidents`, `get_incident`, `create_monitor`, `create_incident`, `post_incident_update`, `schedule_maintenance`, `write_postmortem`.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

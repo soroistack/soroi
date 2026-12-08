@@ -18,7 +18,7 @@ cd soroi/ops/self-host
 cp .env.example .env
 ```
 
-In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, slides, sheets, photos, split, map, time, chat, analytics, errors. Calendar starts Notes too, because it shows the dated pages of Notes.
+In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, slides, sheets, photos, split, map, time, chat, status, analytics, errors. Calendar starts Notes too, because it shows the dated pages of Notes.
 
 ```sh
 SOROI_DOMAIN=example.com
