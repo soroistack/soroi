@@ -130,6 +130,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.83 0.13 120)",
   },
   {
+    id: "slides",
+    status: statusOf("slides"),
+    name: "Soroi Slides",
+    job: "Slide decks",
+    summary:
+      "An Excalidraw canvas where frames are slides. Draw your talk, present it full screen, share a link.",
+    logo: appLogos.slides,
+    accent: "oklch(0.87 0.14 95)",
+  },
+  {
     id: "calendar",
     status: statusOf("calendar"),
     name: "Soroi Calendar",

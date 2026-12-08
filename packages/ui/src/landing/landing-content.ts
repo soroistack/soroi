@@ -100,6 +100,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     desktop:
       "It opens Word files, saves .docx and PDF, and keeps your documents on your computer with no account. Connect it to Soroi to see the same documents here.",
   },
+  slides: {
+    title: "Slides you draw",
+    lead: "Sketch your talk on one open canvas. Each frame is a slide, and presenting glides from one to the next.",
+    description:
+      "Soroi Slides is an Excalidraw canvas where frames are slides. Draw, arrange, present full screen, share a link.",
+    mainAlt: "A deck in Soroi Slides: slide thumbnails on the left, a hand-drawn diagram on the canvas",
+    features: [
+      ["Canvas", "Shapes, arrows, text, freehand and images, like Excalidraw."],
+      ["Slides", "Frames on the canvas are the slides. Drag them into order."],
+      ["Present", "Full screen, arrow keys, smooth moves between slides."],
+      ["Share", "A public link opens the deck as a presentation."],
+      ["PDF", "Save every slide as a page of one PDF."],
+      ["Agents", "Your own AI agent drafts and edits decks over MCP."],
+    ],
+    detail: {
+      title: "Clean by default",
+      text: "No templates gallery, no clip art, no transition menu. White slides, a hand-drawn line and room to think.",
+      alt: "A slide presented full screen in Soroi Slides",
+    },
+  },
   calendar: {
     title: "Calendars you share on your terms",
     lead: "Keep several calendars, pick who sees each one, and put your team's calendars next to yours.",

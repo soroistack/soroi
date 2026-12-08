@@ -146,6 +146,15 @@ services:
       BASE_URL: https://docs.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_docs:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
+  slides:
+    <<: *app
+    image: ghcr.io/soroistack/slides:${SOROI_VERSION:-main}
+    profiles: [slides]
+    environment:
+      <<: *env
+      BASE_URL: https://slides.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_slides:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
   sheets:
     <<: *app
     image: ghcr.io/soroistack/sheets:${SOROI_VERSION:-main}
