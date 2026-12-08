@@ -46,10 +46,15 @@ export function PlanEffects({
           </li>
         ))}
       </ol>
-      <p className="text-fg-subtle text-[0.8125rem]">
-        Steps run in this order. If one fails, Soroi Deploy stops there and
-        keeps what the earlier steps made. Nothing is undone automatically.
-      </p>
+      <details className="group text-[0.8125rem]">
+        <summary className="text-fg-subtle hover:text-fg-muted cursor-pointer">
+          Read more
+        </summary>
+        <p className="text-fg-muted mt-1">
+          Steps run in this order. If one fails, Soroi Deploy stops there and
+          keeps what the earlier steps made. Nothing is undone automatically.
+        </p>
+      </details>
     </div>
   );
 }

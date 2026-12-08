@@ -46,7 +46,6 @@ export function ApprovalList() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Approvals"
-        description="Changes that wait for a person. AI agents can plan paid or destructive changes, but only you can approve them."
         meta={
           plans.length === 1
             ? "1 plan waiting"
