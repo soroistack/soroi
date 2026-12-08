@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Slides is a slide deck app on an Excalidraw canvas (KAA-86). A plain drawing or whiteboard app is a separate app: no list of loose drawings here. Keep it lean: no templates gallery, transition menu, clip art, themes or AI buttons. Speaker notes, live cursors and the desktop app are open in KAA-86.
+Slides is a slide deck app on an Excalidraw canvas (KAA-86). A plain drawing or whiteboard app is a separate app: no list of loose drawings here. Keep it lean: no templates gallery, transition menu, clip art, themes or AI buttons. Slides is web only: no desktop or phone app, and none for the drawing app either. Speaker notes and live cursors are open in KAA-86.
 
 ## Structure
 
