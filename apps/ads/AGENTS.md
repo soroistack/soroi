@@ -1,0 +1,43 @@
+# AGENTS.md
+
+Rules the code does not show. The stack follows the other Soroi apps: TanStack Start, tRPC, Drizzle on Postgres, oxlint/oxfmt, vitest. Login and workspaces come from `@soroi/auth`.
+
+## Before you finish
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
+
+## Scope
+
+Ads is one calm place for Google Ads and Meta: spend and results per campaign, a month budget per platform, daily budgets, pause and resume, ads from Soroi Posts, and approvals for agent changes (KAA-85). No targeting, keywords, audiences, bidding or campaign creation without a decision in KAA-85: the platforms do those differently, and the point is to stay simple. The phone app is KAA-87.
+
+## Mock platform
+
+- Every call to Google or Meta goes through `PlatformApi` (`features/platforms/server/platform-api.ts`). Today the only implementation is the mock (`mock-api.ts`), used for accounts with `demo` true. Real accounts need a Google Ads developer token and Meta app review first.
+- The mock keeps its own tables (`mock_campaign`, `mock_ad`, `mock_day`). Only `mock-api.ts` reads or writes them, like a remote API.
+- Days fill in on read, up to now, with the campaign's budget and status at that moment. A paused day gets a zero row, so resuming does not fill the pause. Today grows with the clock and never shrinks.
+- Traffic is made up from a seeded hash of the campaign and day (`mock-traffic.ts`), so the numbers stay the same between reads.
+
+## Money and days
+
+- Amounts are cents. A workspace uses one currency (`month_budget.currency`); every ad account must bill in it.
+- Days are `YYYY-MM-DD` in the ad account's time zone, like the platforms report them.
+- The forecast is spent so far plus every running daily budget for the rest of the month (`features/budget/forecast.ts`). It is the most the month can cost, not a guess of the average.
+- Soroi never moves money and never sets a limit on the platform. The month budget only warns.
+
+## Changes
+
+- A change from the app runs at once and is stored as `applied`, with the value it replaced.
+- An agent never changes a campaign. Its MCP write tools only make `proposed` changes. A member approves (the platform call runs then) or rejects. A platform error marks it `failed` with the error.
+- Every member of the workspace may change campaigns and approve. Per-role rights are an open question in KAA-85.
+
+## Soroi Posts
+
+Ads reads `posts.post` and `posts.copy` of the same workspace (raw SQL in `features/posts-link`). Posts' release grants the `soroi_ads` role a few columns of them. Without the grant, Ads shows no posts.
+
+## Structure
+
+- Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
+- One React component per `.tsx` file, routes included. Plain functions, no classes.
+- UI code never imports from `server/`. Types for the UI come from `platform/router-types.ts`.
+- Page data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects.
+- Tables live in the Postgres schema `ads` of the shared `soroi` database. Migrations go to `drizzle.__ads_migrations`.

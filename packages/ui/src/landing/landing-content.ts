@@ -366,4 +366,24 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The channel list of Soroi Chat with unread channels and a mention",
     },
   },
+  ads: {
+    title: "Google and Meta ads on one calm page",
+    lead: "See what every campaign costs and brings, set budgets, and turn Soroi Posts designs into ads. Your agent proposes changes, and you approve them.",
+    description:
+      "Soroi Ads shows your Google and Meta campaigns in one table, keeps the month's budget in view, and asks before any change that spends money.",
+    mainAlt: "Campaigns from Google and Meta in one table, with the month's budget above it",
+    features: [
+      ["One table", "Spend, results and cost per result for every campaign, Google and Meta side by side."],
+      ["Month budget", "One budget per platform. The forecast warns before the month runs over."],
+      ["Budgets and pauses", "Change a daily budget or pause a campaign in two clicks."],
+      ["Ads from Posts", "Pick a Soroi Posts post and a copy, and it becomes an ad."],
+      ["Approvals", "Your agent proposes changes over MCP. Nothing that spends money runs without your yes."],
+      ["History", "Every change, who made it and what it was before."],
+    ],
+    detail: {
+      title: "Know what a change costs before you make it",
+      text: "A new daily budget shows how it moves the month's forecast against your budget, before you save it.",
+      alt: "A campaign in Soroi Ads with its daily spend, its ads and a budget change",
+    },
+  },
 };

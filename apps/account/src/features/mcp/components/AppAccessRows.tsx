@@ -6,6 +6,7 @@ const APP_NOTES: Partial<Record<McpAppId, string>> = {
   deploy:
     "Changes that cost money or delete something always wait for your approval in Deploy.",
   git: "Your own repository permissions still apply.",
+  ads: "Agents only propose campaign changes. Each one waits for your approval in Ads.",
   secrets:
     "Agents can reveal values of projects you have access to. Each reveal shows in the activity log.",
 };
