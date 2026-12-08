@@ -1,5 +1,5 @@
 import type { ItemData, ItemKind } from "@soroi/secrets-crypto";
-import { normalizeOtp } from "@soroi/secrets-crypto";
+import { newOtpField, normalizeOtp, otpField } from "@soroi/secrets-crypto";
 import { useId, useState } from "react";
 import { Button, cn, inputClasses, Modal, TextField } from "@soroi/ui";
 import { Dices } from "lucide-react";
@@ -10,7 +10,6 @@ import {
 } from "~/features/items/item-kinds";
 import { generatePassword } from "~/features/items/generate-password";
 import { OtpField } from "~/features/otp/components/OtpField";
-import { newOtpField, otpField } from "~/features/otp/match-items";
 
 export function ItemForm({
   initial,

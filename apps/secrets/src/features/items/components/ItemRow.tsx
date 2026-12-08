@@ -1,4 +1,5 @@
 import type { ItemData } from "@soroi/secrets-crypto";
+import { otpField } from "@soroi/secrets-crypto";
 import type { DecryptedItem } from "~/features/items/items-client";
 import { useState } from "react";
 import {
@@ -16,7 +17,6 @@ import { toast } from "sonner";
 import { primaryValue } from "~/features/items/item-kinds";
 import { KindIcon } from "~/features/items/components/KindIcon";
 import { OtpCode } from "~/features/otp/components/OtpCode";
-import { otpField } from "~/features/otp/match-items";
 import { trpcClient } from "~/platform/trpc-client";
 import { copySecret } from "~/ui/copy-secret";
 

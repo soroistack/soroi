@@ -1,4 +1,7 @@
-import type { ImportedCode, ItemData, ItemField } from "@soroi/secrets-crypto";
+// Where imported 2FA codes go: matching login items, or new ones. Web, phone and Authenticator share it.
+
+import type { ImportedCode } from "./otp-import";
+import type { ItemData, ItemField } from "./vault";
 
 export const otpField = (data: ItemData) =>
   data.fields.find((field) => field.type === "totp");

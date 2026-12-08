@@ -1,6 +1,8 @@
-import type { ImportedCode, ItemData } from "@soroi/secrets-crypto";
-import { describe, expect, it } from "vitest";
-import { itemFromCode, matchItem, withCode } from "~/features/otp/match-items";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import type { ImportedCode } from "./otp-import";
+import { itemFromCode, matchItem, withCode } from "./otp-items";
+import type { ItemData } from "./vault";
 
 const login = (
   name: string,
@@ -42,11 +44,11 @@ describe("matchItem", () => {
       { id: "b", data: login("Code", "kaarel", ["https://github.com/login"]) },
       { id: "c", data: login("GitLab", "kaarel") },
     ];
-    expect(matchItem(code("GitHub", "kaarel"), items)).toBe("b");
-    expect(matchItem(code("GitHub", "work"), items)).toBe("a");
-    expect(matchItem(code("GitHub"), items)).toBe("a");
-    expect(matchItem(code("Discord", "kaarel"), items)).toBeNull();
-    expect(matchItem(code("", "kaarel"), items)).toBeNull();
+    assert.equal(matchItem(code("GitHub", "kaarel"), items), "b");
+    assert.equal(matchItem(code("GitHub", "work"), items), "a");
+    assert.equal(matchItem(code("GitHub"), items), "a");
+    assert.equal(matchItem(code("Discord", "kaarel"), items), null);
+    assert.equal(matchItem(code("", "kaarel"), items), null);
   });
 
   it("prefers items without a code", () => {
@@ -54,14 +56,14 @@ describe("matchItem", () => {
       { id: "a", data: login("GitHub", "", [], true) },
       { id: "b", data: login("GitHub") },
     ];
-    expect(matchItem(code("GitHub"), items)).toBe("b");
+    assert.equal(matchItem(code("GitHub"), items), "b");
   });
 });
 
 describe("item changes", () => {
   it("replaces the code and keeps other fields", () => {
     const next = withCode(login("GitHub", "", [], true), "otpauth://new");
-    expect(next.fields.map((field) => field.value)).toEqual([
+    assert.deepEqual(next.fields.map((field) => field.value), [
       "pw",
       "otpauth://new",
     ]);
@@ -73,7 +75,7 @@ describe("item changes", () => {
       password: "pw",
       urls: ["https://github.com"],
     });
-    expect(item.username).toBe("kaarel");
-    expect(item.fields.map((field) => field.type)).toEqual(["secret", "totp"]);
+    assert.equal(item.username, "kaarel");
+    assert.deepEqual(item.fields.map((field) => field.type), ["secret", "totp"]);
   });
 });

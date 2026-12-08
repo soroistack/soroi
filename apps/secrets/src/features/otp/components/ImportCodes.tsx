@@ -3,9 +3,12 @@ import type { DecryptedItem } from "~/features/items/items-client";
 import { useMemo, useRef, useState } from "react";
 import {
   importCodes,
+  itemFromCode,
+  matchItem,
   parseMigrationLink,
   parseOtp,
   PasswordNeeded,
+  withCode,
 } from "@soroi/secrets-crypto";
 import { Button, cn, inputClasses, Modal } from "@soroi/ui";
 import { FileUp } from "lucide-react";
@@ -13,7 +16,6 @@ import { toast } from "sonner";
 import { OtpCode } from "~/features/otp/components/OtpCode";
 import { QrButtons } from "~/features/otp/components/QrButtons";
 import { QrScanner } from "~/features/otp/components/QrScanner";
-import { itemFromCode, matchItem, withCode } from "~/features/otp/match-items";
 import { decodeQrImage, imageFromClipboard } from "~/features/otp/qr-decode";
 
 type Target = "new" | "skip" | string;
