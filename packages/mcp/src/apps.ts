@@ -12,6 +12,7 @@ export const MCP_APPS = [
   "split",
   "map",
   "time",
+  "status",
   "design",
   "translate",
   "analytics",
