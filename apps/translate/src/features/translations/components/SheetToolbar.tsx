@@ -3,6 +3,7 @@ import type { ProjectView } from "~/features/translations/translation-types";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Search } from "lucide-react";
 import { BranchSwitcher } from "~/features/branches/components/BranchSwitcher";
+import { PasteRowsDialog } from "~/features/sync/components/PasteRowsDialog";
 import { NewKeyDialog } from "~/features/translations/components/NewKeyDialog";
 import { cn } from "~/ui/class-names";
 import { Input } from "~/ui/Input";
@@ -113,7 +114,8 @@ export function SheetToolbar({
           ? `${matching} of ${project.stats.keys} keys`
           : `${project.stats.keys} keys`}
       </span>
-      <div className="ml-auto sm:order-2">
+      <div className="ml-auto flex gap-2 sm:order-2">
+        <PasteRowsDialog project={project} branch={search.branch ?? null} />
         <NewKeyDialog project={project} branch={search.branch ?? null} />
       </div>
     </div>
