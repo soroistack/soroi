@@ -87,7 +87,7 @@ export function CalendarScreen() {
 
   const header = (
     <AppHeader
-      subtitle={account?.workspace}
+      subtitle={account?.email}
       actions={
         <>
           <HeaderButton

@@ -9,7 +9,6 @@ const calendar: VisibleCalendar = {
   ownerId: "u1",
   ownerName: "Mari",
   role: "owner",
-  workspaceAccess: "none",
   sharedWith: 0,
   listed: true,
   active: true,
@@ -41,7 +40,13 @@ function occurrence(changes: Partial<Occurrence>): Occurrence {
   };
 }
 
-const empty: Agenda = { occurrences: [], tasks: [], holidays: [] };
+const empty: Agenda = {
+  occurrences: [],
+  tasks: [],
+  overdue: [],
+  today: "2026-12-05",
+  holidays: [],
+};
 const shown = {
   calendars: [calendar],
   notesActive: true,
@@ -117,6 +122,8 @@ describe("itemsByDay", () => {
           },
         },
       ],
+      overdue: [],
+      today: "2026-12-05",
       holidays: [{ date: "2026-12-03", name: "Test day", localName: "Test" }],
     };
     const on = itemsByDay(agenda, shown, "2026-12-01", "2026-12-08", "UTC");
@@ -154,5 +161,31 @@ describe("itemsByDay", () => {
     );
     expect([...days.keys()]).toEqual(["2026-12-01", "2026-12-02"]);
     expect(days.get("2026-12-02")?.length).toBe(1);
+  });
+
+  it("moves an open task past its due day to today", () => {
+    const task = {
+      pageId: "p2",
+      title: "Pay rent",
+      done: false,
+      when: {
+        date: "2026-12-02",
+        time: "10:00",
+        endDate: null,
+        endTime: null,
+        remind: null,
+      },
+    };
+    const days = itemsByDay(
+      { ...empty, tasks: [task], overdue: [task] },
+      shown,
+      "2026-12-01",
+      "2026-12-08",
+      "UTC",
+    );
+    expect(days.get("2026-12-02")).toEqual([]);
+    expect(days.get("2026-12-05")).toMatchObject([
+      { type: "task", time: null, lateSince: "2026-12-02", task },
+    ]);
   });
 });

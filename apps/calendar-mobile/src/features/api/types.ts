@@ -16,8 +16,6 @@ export type ColorId =
   | "violet"
   | "pink";
 
-export type AccessLevel = "none" | "view" | "edit";
-
 export type CalendarRole = "owner" | "view" | "edit";
 
 export type VisibleCalendar = {
@@ -27,7 +25,6 @@ export type VisibleCalendar = {
   ownerId: string;
   ownerName: string;
   role: CalendarRole;
-  workspaceAccess: AccessLevel;
   sharedWith: number;
   listed: boolean;
   active: boolean;
@@ -91,6 +88,9 @@ export type Holiday = { date: DayKey; name: string; localName: string };
 export type Agenda = {
   occurrences: Occurrence[];
   tasks: NotesTask[];
+  // Open tasks past their last day. Only when the range has today; the phone shows them on today.
+  overdue: NotesTask[];
+  today: DayKey;
   holidays: Holiday[];
 };
 

@@ -19,7 +19,14 @@ export type DayItem =
       // "09:00–10:00", "from 22:00", "until 02:00", or null for a whole day.
       time: string | null;
     }
-  | { type: "task"; id: string; task: NotesTask; time: string | null };
+  | {
+      type: "task";
+      id: string;
+      task: NotesTask;
+      time: string | null;
+      // An open task past its last day, shown on today: its real due day.
+      lateSince?: DayKey;
+    };
 
 export type Shown = {
   calendars: VisibleCalendar[];
@@ -130,7 +137,19 @@ export function itemsByDay(
   }
 
   if (shown.notesActive) {
+    // Open tasks past their due day move to today until someone ticks them off, as on the web.
+    for (const task of agenda.overdue) {
+      add(agenda.today, {
+        type: "task",
+        id: `${task.pageId}:${agenda.today}`,
+        task,
+        time: null,
+        lateSince: task.when.date,
+      });
+    }
+    const late = new Set(agenda.overdue.map((task) => task.pageId));
     for (const task of agenda.tasks) {
+      if (late.has(task.pageId)) continue;
       const first = task.when.date;
       const last = task.when.endDate ?? first;
       for (const day of within(first, last, start, end)) {

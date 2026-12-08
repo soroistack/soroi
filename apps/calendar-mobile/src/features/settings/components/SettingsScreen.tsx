@@ -29,11 +29,11 @@ export function SettingsScreen() {
       <Text style={[styles.heading, { color: colors.fg }]}>Settings</Text>
       <Card title="Soroi account">
         <Text style={[styles.body, { color: colors.fgMuted }]}>
-          Signed in to{" "}
+          Signed in as{" "}
           <Text style={{ color: colors.fg, fontFamily: fonts.semibold }}>
-            {account?.workspace}
-          </Text>{" "}
-          as {account?.email}.
+            {account?.email}
+          </Text>
+          .
         </Text>
         <Text style={[styles.note, { color: colors.fgSubtle }]}>
           Signing out deletes this phone&apos;s access key from the phone.

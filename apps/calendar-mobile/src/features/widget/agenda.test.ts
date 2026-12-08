@@ -10,7 +10,6 @@ const calendar: VisibleCalendar = {
   ownerId: "u1",
   ownerName: "Mari",
   role: "owner",
-  workspaceAccess: "none",
   sharedWith: 0,
   listed: true,
   active: true,
@@ -61,6 +60,8 @@ const agenda: Agenda = {
       },
     },
   ],
+  overdue: [],
+  today: "2026-12-07",
   holidays: [],
 };
 

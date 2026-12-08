@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isChallenge } from "~/features/connect/challenge";
 import { challengeOf, putGrant, takeGrant } from "~/features/connect/grants";
 
-const grant = { token: "sn_abc", workspace: "Acme", email: "mari@soroi.test" };
+const grant = { token: "sc_abc", email: "mari@soroi.test" };
 const verifier = "v".repeat(64);
 
 describe("mobile grants", () => {

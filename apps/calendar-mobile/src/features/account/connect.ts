@@ -61,7 +61,6 @@ export async function connectToSoroi(): Promise<Account | null> {
   });
   const body = (await res.json().catch(() => ({}))) as {
     token?: string;
-    workspace?: string;
     email?: string;
     error?: string;
   };
@@ -70,7 +69,6 @@ export async function connectToSoroi(): Promise<Account | null> {
   return {
     base: CALENDAR_URL,
     token: body.token,
-    workspace: body.workspace ?? "",
     email: body.email ?? "",
   };
 }

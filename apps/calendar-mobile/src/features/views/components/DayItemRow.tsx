@@ -1,9 +1,10 @@
 import type { DayItem } from "~/features/views/items";
 import { StyleSheet, Text, View } from "react-native";
 import { ageOn } from "~/features/events/kind";
-import { fonts, radius, useIsDark } from "~/features/theme/theme";
+import { fonts, radius, useColors, useIsDark } from "~/features/theme/theme";
 import { Icon } from "~/features/ui/components/Icon";
 import { PressScale } from "~/features/ui/components/PressScale";
+import { dayLabel } from "~/features/views/format";
 import { itemColors } from "~/features/views/item-colors";
 import { titleOf } from "~/features/views/items";
 
@@ -14,6 +15,8 @@ function detailOf(item: DayItem) {
   }
   if (item.type === "task") {
     const kind = item.task.done === null ? "Notes page" : "Task";
+    if (item.lateSince)
+      return `Due ${dayLabel(item.lateSince, "EEE d MMM")} · ${kind}`;
     return item.time ? `${item.time} · ${kind}` : kind;
   }
   const { occurrence, calendar, time } = item;
@@ -42,7 +45,9 @@ export function DayItemRow({
   onToggleTask?: () => void;
 }) {
   const dark = useIsDark();
+  const colors = useColors();
   const tone = itemColors(item, dark);
+  const late = item.type === "task" && item.lateSince;
   const isTask = item.type === "task" && item.task.done !== null;
   const done = item.type === "task" && item.task.done === true;
   const lead =
@@ -65,7 +70,9 @@ export function DayItemRow({
       onPress={isTask ? onToggleTask : onPress}
       style={[styles.row, { backgroundColor: tone.fill }]}
     >
-      {lead ? <Icon name={lead} color={tone.dot} size={18} /> : null}
+      {lead ? (
+        <Icon name={lead} color={late ? colors.del : tone.dot} size={18} />
+      ) : null}
       <View style={styles.text}>
         <Text
           numberOfLines={2}

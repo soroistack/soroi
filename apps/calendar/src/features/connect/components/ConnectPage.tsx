@@ -2,51 +2,44 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
 import { appLogos } from "@soroi/suite";
-import { Button, TextField } from "@soroi/ui";
+import { Button } from "@soroi/ui";
 import { connectPhone } from "~/features/connect/functions";
+import { accountUrl } from "~/platform/account-links";
 
-type Step = "ask" | "password" | "busy" | "done";
+type Step = "ask" | "busy" | "done";
 
 // The app swaps the one-time code from the redirect and its own verifier for the token.
 export function ConnectPage({
   challenge,
   state,
   redirect,
-  workspace,
   email,
-  search,
 }: {
   challenge: string;
   state: string;
   redirect: string;
-  workspace: string;
   email: string;
-  search: Record<string, string | number>;
 }) {
   const [step, setStep] = useState<Step>("ask");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   async function connect(event: FormEvent) {
     event.preventDefault();
-    const asked = step === "password";
     setStep("busy");
     setError(null);
-    const result = await connectPhone({
-      data: { challenge, password: asked ? password : undefined },
-    });
+    const result = await connectPhone({ data: { challenge } });
     if (!result.ok) {
+      // Only Account may check a password. It sends the person back here to press Connect again.
       if (result.error === "reauth_required") {
-        setStep("password");
-        if (asked) setError(messages.en.reauth_required);
+        window.location.assign(
+          accountUrl(
+            `/reauth?next=${encodeURIComponent(window.location.href)}`,
+          ),
+        );
         return;
       }
-      setError(
-        result.error === "invalid_credentials"
-          ? "Wrong password."
-          : messages.en[result.error],
-      );
-      setStep(asked ? "password" : "ask");
+      setError(messages.en[result.error]);
+      setStep("ask");
       return;
     }
     setStep("done");
@@ -73,27 +66,14 @@ export function ConnectPage({
           <p className="text-fg-muted">Connected. Go back to the app.</p>
         ) : (
           <p className="text-fg-muted">
-            The Calendar app on your phone gets access to your calendars in{" "}
-            <strong className="text-fg">{workspace}</strong> as {email}. Connect
-            only if you just started sign-in in the app.
+            The Calendar app on your phone gets access to your calendars as{" "}
+            <strong className="text-fg">{email}</strong>. Connect only if you
+            just started sign-in in the app.
           </p>
         )}
       </div>
       {!broken && step !== "done" ? (
         <form onSubmit={connect} className="flex flex-col gap-4">
-          {Object.entries(search).map(([name, value]) => (
-            <input key={name} type="hidden" name={name} value={value} />
-          ))}
-          {step === "password" || (step === "busy" && password) ? (
-            <TextField
-              label="Your password"
-              type="password"
-              autoComplete="current-password"
-              autoFocus
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          ) : null}
           {error ? <p className="text-danger text-sm">{error}</p> : null}
           <Button type="submit" disabled={step === "busy"}>
             {step === "busy" ? "Connecting…" : "Connect"}
