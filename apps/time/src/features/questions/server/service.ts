@@ -10,6 +10,7 @@ import {
 } from "~/features/entries/server/service";
 import { periodBounds } from "~/features/locks/server/service";
 import { memberRole } from "~/features/members/server/members";
+import { notifyQuestion } from "~/features/push/server/service";
 import {
   question,
   questionMessage,
@@ -119,6 +120,7 @@ export async function askQuestion(
     await markRead(tx, row!.id, actor.userId);
     return row!.id;
   });
+  notifyQuestion(db, actor, id, body);
   return { id };
 }
 
@@ -246,27 +248,39 @@ export async function getQuestion(
   };
 }
 
+// The phone app sends its own message id, so a reply it sends again after a lost answer is saved once.
 export async function replyToQuestion(
   db: DbOrTx,
   actor: Actor,
   questionId: string,
   body: string,
+  messageId?: string,
 ) {
   const row = await requireQuestion(db, actor, questionId);
   const text = body.trim();
   if (!text) {
     throw new TRPCError({ code: "BAD_REQUEST", message: "Write an answer." });
   }
-  await db.transaction(async (tx) => {
-    await tx
+  const saved = await db.transaction(async (tx) => {
+    const inserted = await tx
       .insert(questionMessage)
-      .values({ questionId: row.id, authorId: actor.userId, body: text });
+      .values({
+        ...(messageId ? { id: messageId } : {}),
+        questionId: row.id,
+        authorId: actor.userId,
+        body: text,
+      })
+      .onConflictDoNothing({ target: questionMessage.id })
+      .returning({ id: questionMessage.id });
+    if (!inserted.length) return false;
     await tx
       .update(question)
       .set({ activityAt: new Date(), activityBy: actor.userId })
       .where(eq(question.id, row.id));
     await markRead(tx, row.id, actor.userId);
+    return true;
   });
+  if (saved) notifyQuestion(db, actor, row.id, text);
   return { ok: true as const };
 }
 

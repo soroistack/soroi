@@ -35,7 +35,7 @@ const notFound = () =>
 const badRequest = (message: string) =>
   new TRPCError({ code: "BAD_REQUEST", message });
 
-const entryColumns = {
+export const entryColumns = {
   id: entry.id,
   userId: entry.userId,
   projectId: entry.projectId,
@@ -223,7 +223,12 @@ export async function recentWork(db: DbOrTx, actor: Actor, limit = 8) {
   }));
 }
 
-async function stopRunning(db: DbOrTx, actor: Actor, at: Date) {
+async function stopRunning(
+  db: DbOrTx,
+  actor: Actor,
+  at: Date,
+  entryId?: string,
+) {
   const [running] = await db
     .select()
     .from(entry)
@@ -232,6 +237,7 @@ async function stopRunning(db: DbOrTx, actor: Actor, at: Date) {
         eq(entry.workspaceId, actor.workspaceId),
         eq(entry.userId, actor.userId),
         isNull(entry.endedAt),
+        entryId ? eq(entry.id, entryId) : undefined,
       ),
     )
     .for("update");
@@ -256,26 +262,48 @@ async function stopRunning(db: DbOrTx, actor: Actor, at: Date) {
   return running.id;
 }
 
-// Starts a timer now. A timer that runs stops first, so one person never has two.
+// Starts a timer. A timer that runs stops first, so one person never has two.
+// The phone app sends its own id and the time of the tap, so an offline start syncs later.
+// When the running timer started after that time, the late start becomes a finished entry up to it.
 export async function startTimer(
   db: DbOrTx,
   actor: Actor,
-  input: { description?: string; projectId?: string | null },
+  input: {
+    description?: string;
+    projectId?: string | null;
+    id?: string;
+    at?: Date;
+  },
 ) {
   const now = new Date();
+  const at = input.at && input.at < now ? input.at : now;
   const projectId = input.projectId ?? null;
   await assertProject(db, actor, projectId);
-  await assertUnlocked(db, actor.workspaceId, [{ startedAt: now, projectId }]);
+  await assertUnlocked(db, actor.workspaceId, [{ startedAt: at, projectId }]);
   const id = await db.transaction(async (tx) => {
-    await stopRunning(tx, actor, now);
+    const [running] = await tx
+      .select({ startedAt: entry.startedAt })
+      .from(entry)
+      .where(
+        and(
+          eq(entry.workspaceId, actor.workspaceId),
+          eq(entry.userId, actor.userId),
+          isNull(entry.endedAt),
+        ),
+      )
+      .for("update");
+    const later = running && running.startedAt > at ? running.startedAt : null;
+    if (!later) await stopRunning(tx, actor, at);
     const [row] = await tx
       .insert(entry)
       .values({
+        ...(input.id ? { id: input.id } : {}),
         workspaceId: actor.workspaceId,
         userId: actor.userId,
         projectId,
         description: input.description?.trim() ?? "",
-        startedAt: now,
+        startedAt: at,
+        endedAt: later,
         updatedBy: actor.userId,
       })
       .returning();
@@ -291,8 +319,16 @@ export async function startTimer(
   return getEntry(db, actor, id);
 }
 
-export async function stopTimer(db: DbOrTx, actor: Actor) {
-  const id = await db.transaction((tx) => stopRunning(tx, actor, new Date()));
+// Stops the running timer now, or at the time of the tap. With an id it stops only that entry,
+// so a late offline stop never ends a timer started somewhere else.
+export async function stopTimer(
+  db: DbOrTx,
+  actor: Actor,
+  input: { id?: string; at?: Date } = {},
+) {
+  const now = new Date();
+  const at = input.at && input.at < now ? input.at : now;
+  const id = await db.transaction((tx) => stopRunning(tx, actor, at, input.id));
   return id ? getEntry(db, actor, id) : null;
 }
 
@@ -300,6 +336,7 @@ export async function createEntry(
   db: DbOrTx,
   actor: Actor,
   input: {
+    id?: string;
     userId?: string;
     projectId?: string | null;
     description?: string;
@@ -319,6 +356,7 @@ export async function createEntry(
     const [row] = await tx
       .insert(entry)
       .values({
+        ...(input.id ? { id: input.id } : {}),
         workspaceId: actor.workspaceId,
         userId,
         projectId,
