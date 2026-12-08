@@ -32,6 +32,7 @@ export type SuiteApp = {
 
 // The apps that run on soroi.dev. Local dev shows every app.
 export const liveApps: ReadonlySet<SuiteAppId> = new Set([
+  "deploy",
   "notes",
   "issues",
   "translate",
