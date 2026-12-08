@@ -1,0 +1,6 @@
+// The person behind a call, from a session or Account's MCP relay token.
+export type Actor = {
+  userId: string;
+  workspaceId: string;
+  isAdmin: boolean;
+};

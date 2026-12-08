@@ -334,4 +334,24 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "Three route choices in Soroi Map with their times and traffic delays",
     },
   },
+  chat: {
+    title: "Team chat for the people in your workspace",
+    lead: "Channels for topics, direct messages for the rest, and threads so a side question stays out of the way.",
+    description:
+      "Soroi Chat is team chat for your Soroi workspace: channels, direct messages, threads, mentions and files, live in the browser.",
+    mainAlt: "A channel in Soroi Chat with messages, a thread and the list of channels",
+    features: [
+      ["Channels", "One channel per topic. Anyone in the workspace can find and join it."],
+      ["Direct messages", "Write to one person without a channel."],
+      ["Threads", "Reply to a message in a thread, so the channel stays readable."],
+      ["Mentions", "Type @ and a name. That person sees it in Activity."],
+      ["Files", "Drop images and files into a message. Images show in the chat."],
+      ["Live", "New messages show at once, in every open tab."],
+    ],
+    detail: {
+      title: "Know what you missed",
+      text: "Channels with new messages stand out in the list, and a line marks where you stopped reading.",
+      alt: "The channel list of Soroi Chat with unread channels and a mention",
+    },
+  },
 };

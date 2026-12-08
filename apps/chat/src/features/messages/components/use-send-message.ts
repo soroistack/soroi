@@ -1,0 +1,89 @@
+import type {
+  AttachmentView,
+  MessageView,
+} from "~/features/messages/server/service";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { PENDING_SEQ } from "~/features/messages/messages-query";
+import { useSession } from "~/features/session/components/use-session";
+import { useTRPC } from "~/platform/trpc-client";
+
+export type SendArgs = {
+  body: string;
+  attachments: AttachmentView[];
+};
+
+// Shows the message at once, before the server answers. The live update or the answer replaces it.
+export function useSendMessage(channelId: string, parentId: string | null) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const session = useSession();
+  const listKey = trpc.messages.list.infiniteQueryKey({ channelId });
+  const threadKey = parentId
+    ? trpc.messages.thread.queryKey({ rootId: parentId })
+    : null;
+
+  const mutation = useMutation(
+    trpc.messages.send.mutationOptions({
+      onSettled: async () => {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: listKey }),
+          threadKey
+            ? queryClient.invalidateQueries({ queryKey: threadKey })
+            : null,
+        ]);
+      },
+    }),
+  );
+
+  function send(
+    args: SendArgs,
+    options: { onError: (message: string) => void },
+  ) {
+    const id = crypto.randomUUID();
+    const optimistic: MessageView = {
+      id,
+      seq: PENDING_SEQ,
+      channelId,
+      parentId,
+      authorId: session.user.id,
+      body: args.body,
+      createdAt: new Date(),
+      editedAt: null,
+      deleted: false,
+      replyCount: 0,
+      lastReplySeq: null,
+      lastReplyAt: null,
+      via: null,
+      attachments: args.attachments,
+    };
+    if (threadKey) {
+      queryClient.setQueryData(threadKey, (old) =>
+        old ? { ...old, replies: [...old.replies, optimistic] } : old,
+      );
+    } else {
+      queryClient.setQueryData(listKey, (old) => {
+        const [first, ...rest] = old?.pages ?? [];
+        if (!old || !first) return old;
+        return {
+          ...old,
+          pages: [
+            { ...first, messages: [...first.messages, optimistic] },
+            ...rest,
+          ],
+        };
+      });
+    }
+    mutation.mutate(
+      {
+        id,
+        channelId,
+        parentId,
+        body: args.body,
+        attachmentIds: args.attachments.map((file) => file.id),
+      },
+      { onError: (error) => options.onError(error.message) },
+    );
+  }
+
+  return send;
+}

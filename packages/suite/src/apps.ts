@@ -16,7 +16,8 @@ export type SuiteAppId =
   | "photos"
   | "split"
   | "map"
-  | "time";
+  | "time"
+  | "chat";
 
 export type SuiteApp = {
   id: SuiteAppId;
@@ -49,6 +50,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "sheets",
   "map",
   "time",
+  "chat",
 ]);
 
 export const suiteApps: SuiteApp[] = [
@@ -69,6 +71,7 @@ export const suiteApps: SuiteApp[] = [
   { id: "split", name: "Split", job: "Shared expenses", subdomain: "split", devPort: 3160, accountDatabase: "tenant" },
   { id: "map", name: "Map", job: "Maps, routes and live traffic", subdomain: "map", devPort: 3175, accountDatabase: "tenant" },
   { id: "time", name: "Time", job: "Time tracking", subdomain: "time", devPort: 3165, accountDatabase: "tenant" },
+  { id: "chat", name: "Chat", job: "Team chat", subdomain: "chat", devPort: 3205, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];
 

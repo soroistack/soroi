@@ -1,0 +1,204 @@
+import type { MessageView } from "~/features/messages/server/service";
+import { useState } from "react";
+import { Avatar, cn } from "@soroi/ui";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { MessageSquare, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { shortStamp, timeLabel } from "~/features/clock/format";
+import { AttachmentList } from "~/features/files/components/AttachmentList";
+import { useMembers } from "~/features/members/components/use-members";
+import { MessageBody } from "~/features/messages/components/MessageBody";
+import { MessageEditor } from "~/features/messages/components/MessageEditor";
+import { PENDING_SEQ } from "~/features/messages/messages-query";
+import { useSession } from "~/features/session/components/use-session";
+import { useTRPC } from "~/platform/trpc-client";
+
+export function MessageItem({
+  message,
+  compact,
+  newReplies = false,
+  inThread = false,
+}: {
+  message: MessageView;
+  compact: boolean;
+  newReplies?: boolean;
+  inThread?: boolean;
+}) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const session = useSession();
+  const { memberOf, nameOf } = useMembers();
+  const [editing, setEditing] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const author = memberOf(message.authorId);
+  const pending = message.seq === PENDING_SEQ;
+  const mine = message.authorId === session.user.id;
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries(
+        trpc.messages.list.infiniteQueryFilter({
+          channelId: message.channelId,
+        }),
+      ),
+      queryClient.invalidateQueries(trpc.messages.thread.pathFilter()),
+    ]);
+  const remove = useMutation(
+    trpc.messages.delete.mutationOptions({
+      onSuccess: refresh,
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+
+  if (message.deleted)
+    return (
+      <div className="flex gap-3 px-4 py-1.5">
+        <span className="size-8 shrink-0" />
+        <div className="flex min-w-0 flex-col">
+          <p className="text-fg-subtle text-sm">This message was deleted.</p>
+          {!inThread ? (
+            <ThreadLink message={message} isNew={newReplies} />
+          ) : null}
+        </div>
+      </div>
+    );
+
+  const time = timeLabel(message.createdAt, session.timeZone);
+  return (
+    <div
+      tabIndex={-1}
+      className={cn(
+        "group hover:bg-surface/60 focus-within:bg-surface/60 relative flex gap-3 px-4 transition-colors",
+        compact ? "py-0.5" : "pt-2 pb-0.5",
+        pending && "opacity-60",
+      )}
+    >
+      {compact ? (
+        <time
+          dateTime={message.createdAt.toISOString()}
+          className="text-fg-subtle text-2xs w-8 shrink-0 pt-1 text-right tabular-nums opacity-0 group-hover:opacity-100"
+        >
+          {time}
+        </time>
+      ) : (
+        <Avatar
+          name={author?.name ?? null}
+          email={author?.email ?? null}
+          color={author?.color}
+          className="mt-0.5 size-8"
+        />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {!compact ? (
+          <div className="flex items-baseline gap-2">
+            <span className="text-sm font-semibold">
+              {nameOf(message.authorId)}
+            </span>
+            <time
+              dateTime={message.createdAt.toISOString()}
+              title={shortStamp(message.createdAt, session.timeZone)}
+              className="text-fg-subtle text-2xs tabular-nums"
+            >
+              {time}
+            </time>
+            {message.via ? (
+              <span className="text-fg-subtle text-2xs">via {message.via}</span>
+            ) : null}
+          </div>
+        ) : null}
+        {editing ? (
+          <MessageEditor message={message} onDone={() => setEditing(false)} />
+        ) : (
+          <>
+            {message.body ? <MessageBody body={message.body} /> : null}
+            {message.editedAt ? (
+              <span className="text-fg-subtle text-2xs">(edited)</span>
+            ) : null}
+            <AttachmentList files={message.attachments} />
+          </>
+        )}
+        {!inThread ? <ThreadLink message={message} isNew={newReplies} /> : null}
+      </div>
+      {!pending && !editing ? (
+        <div
+          className="rounded-control bg-surface shadow-menu absolute -top-3 right-4 flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+          onMouseLeave={() => setArmed(false)}
+        >
+          {!inThread ? (
+            <Link
+              to="/c/$channelId"
+              params={{ channelId: message.channelId }}
+              search={{ thread: message.id }}
+              aria-label="Reply in thread"
+              title="Reply in thread"
+              className="text-fg-subtle hover:text-fg hover:bg-raised rounded-control grid size-8 place-items-center"
+            >
+              <MessageSquare className="size-4" />
+            </Link>
+          ) : null}
+          {mine ? (
+            <button
+              type="button"
+              aria-label="Edit"
+              title="Edit"
+              onClick={() => setEditing(true)}
+              className="text-fg-subtle hover:text-fg hover:bg-raised rounded-control grid size-8 cursor-pointer place-items-center"
+            >
+              <Pencil className="size-4" />
+            </button>
+          ) : null}
+          {mine || session.isAdmin ? (
+            <button
+              type="button"
+              aria-label={armed ? "Click again to delete" : "Delete"}
+              title={armed ? "Click again to delete" : "Delete"}
+              onClick={() => {
+                if (!armed) return setArmed(true);
+                setArmed(false);
+                remove.mutate({ id: message.id });
+              }}
+              className={cn(
+                "rounded-control flex h-8 cursor-pointer items-center gap-1.5 px-2",
+                armed
+                  ? "bg-danger text-canvas text-caption font-medium"
+                  : "text-fg-subtle hover:text-danger hover:bg-raised",
+              )}
+            >
+              <Trash2 className="size-4" />
+              {armed ? "Delete" : null}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ThreadLink({
+  message,
+  isNew,
+}: {
+  message: MessageView;
+  isNew: boolean;
+}) {
+  const session = useSession();
+  if (!message.replyCount) return null;
+  return (
+    <Link
+      to="/c/$channelId"
+      params={{ channelId: message.channelId }}
+      search={{ thread: message.id }}
+      className="text-caption rounded-control hover:bg-raised -ml-1.5 flex w-fit items-center gap-2 px-1.5 py-0.5"
+    >
+      <span className="text-accent font-semibold">
+        {message.replyCount} {message.replyCount === 1 ? "reply" : "replies"}
+      </span>
+      {isNew ? <span className="text-fg font-medium">New</span> : null}
+      {message.lastReplyAt ? (
+        <span className="text-fg-subtle">
+          Last {shortStamp(message.lastReplyAt, session.timeZone)}
+        </span>
+      ) : null}
+    </Link>
+  );
+}

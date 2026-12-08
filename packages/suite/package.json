@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./apps": "./src/apps.ts",
+    "./member-colors": "./src/member-colors.ts",
     "./security-headers": "./src/security-headers.ts",
     "./urls": "./src/urls-entry.ts",
     "./notes-plan": "./src/notes-plan.ts",

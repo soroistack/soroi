@@ -200,6 +200,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.7 0.11 205)",
   },
   {
+    id: "chat",
+    status: statusOf("chat"),
+    name: "Soroi Chat",
+    job: "Team chat",
+    summary:
+      "Channels, direct messages and threads for your workspace, live in the browser. Mentions and files included.",
+    logo: appLogos.chat,
+    accent: "oklch(0.72 0.12 260)",
+  },
+  {
     id: "mail",
     status: "soon",
     name: "Soroi Mail",
