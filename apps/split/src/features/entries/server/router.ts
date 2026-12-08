@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 import { entryInput, entryRef } from "~/features/entries/server/inputs";
 import {
+  confirmPayment,
   deleteEntry,
   getGroup,
   restoreEntry,
@@ -25,6 +26,13 @@ export const entriesRouter = createTRPCRouter({
     .input(entryRef)
     .mutation(({ ctx, input }) =>
       deleteEntry(ctx.db, ctx.actor, input.entryId, input.baseRevision),
+    ),
+
+  // The receiver says the payment arrived.
+  confirm: personProcedure
+    .input(z.object({ entryId: z.uuid() }))
+    .mutation(({ ctx, input }) =>
+      confirmPayment(ctx.db, ctx.actor, input.entryId),
     ),
 
   restore: personProcedure

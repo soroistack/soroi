@@ -10,7 +10,8 @@ function payLine(from: string, to: string) {
   return `${from} ${verb} ${to === "You" ? "you" : to}`;
 }
 
-// The fewest payments that make everyone even. "Record" opens a payment with the values in.
+// The fewest payments that make everyone even. "Pay" opens the receiver's details for a debt of yours;
+// "Record" opens a payment with the values in.
 export function SettleCard({ group }: { group: GroupData }) {
   const colors = useColors();
   const people = new Map(group.people.map((person) => [person.id, person]));
@@ -18,50 +19,81 @@ export function SettleCard({ group }: { group: GroupData }) {
     const person = people.get(id);
     return person?.isYou ? "You" : (person?.name ?? "Someone");
   };
+  const youId = group.people.find((person) => person.isYou)?.id;
 
   return (
     <Card title="Settle up">
       {group.plan.length ? (
-        group.plan.map((transfer) => (
-          <View key={`${transfer.from}-${transfer.to}`} style={styles.row}>
-            <View style={styles.main}>
-              <Text
-                numberOfLines={1}
-                style={[styles.text, { color: colors.fg }]}
-              >
-                {payLine(name(transfer.from), name(transfer.to))}
-              </Text>
-              <Text style={[styles.amount, { color: colors.fg }]}>
-                {formatMoney(transfer.amount, group.currency)}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Record that ${name(transfer.from)} paid ${name(transfer.to)}`}
-              onPress={() =>
-                router.push({
-                  pathname: "/payment",
-                  params: {
-                    groupId: group.id,
-                    from: transfer.from,
-                    to: transfer.to,
-                    amount: String(transfer.amount),
+        group.plan.map((transfer) => {
+          const yours = transfer.from === youId;
+          const payTo = people.get(transfer.to)?.payTo ?? [];
+          return (
+            <View key={`${transfer.from}-${transfer.to}`} style={styles.row}>
+              <View style={styles.side}>
+                <View style={styles.main}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.text, { color: colors.fg }]}
+                  >
+                    {payLine(name(transfer.from), name(transfer.to))}
+                  </Text>
+                  <Text style={[styles.amount, { color: colors.fg }]}>
+                    {formatMoney(transfer.amount, group.currency)}
+                  </Text>
+                </View>
+                {yours ? (
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.details, { color: colors.fgSubtle }]}
+                  >
+                    {payTo.length
+                      ? payTo.join(" · ")
+                      : "No payment details yet"}
+                  </Text>
+                ) : null}
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  yours
+                    ? `Pay ${name(transfer.to)}`
+                    : `Record that ${name(transfer.from)} paid ${name(transfer.to)}`
+                }
+                onPress={() =>
+                  router.push({
+                    pathname: yours ? "/pay" : "/payment",
+                    params: {
+                      groupId: group.id,
+                      from: transfer.from,
+                      to: transfer.to,
+                      amount: String(transfer.amount),
+                    },
+                  })
+                }
+                style={({ pressed }) => [
+                  styles.record,
+                  {
+                    backgroundColor: yours
+                      ? colors.accent
+                      : pressed
+                        ? colors.selected
+                        : colors.raised,
+                    opacity: yours && pressed ? 0.8 : 1,
                   },
-                })
-              }
-              style={({ pressed }) => [
-                styles.record,
-                {
-                  backgroundColor: pressed ? colors.selected : colors.raised,
-                },
-              ]}
-            >
-              <Text style={[styles.recordText, { color: colors.fg }]}>
-                Record
-              </Text>
-            </Pressable>
-          </View>
-        ))
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.recordText,
+                    { color: yours ? colors.accentInk : colors.fg },
+                  ]}
+                >
+                  {yours ? "Pay" : "Record"}
+                </Text>
+              </Pressable>
+            </View>
+          );
+        })
       ) : (
         <Text style={[styles.even, { color: colors.fgSubtle }]}>
           Everyone is even.
@@ -73,7 +105,9 @@ export function SettleCard({ group }: { group: GroupData }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
-  main: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+  side: { flex: 1, gap: 2 },
+  main: { flexDirection: "row", alignItems: "center", gap: 8 },
+  details: { fontFamily: fonts.body, fontSize: 12 },
   text: { flex: 1, fontFamily: fonts.body, fontSize: 15 },
   amount: { fontFamily: fonts.monoMedium, fontSize: 14 },
   record: {

@@ -51,7 +51,10 @@ export function EntryRow({
           {payment ? who : entry.title}
         </Text>
         <Text numberOfLines={1} style={[styles.sub, { color: colors.fgMuted }]}>
-          {shortDay(entry.day)} · {payment ? money(entry.amount) : who}
+          {shortDay(entry.day)} ·{" "}
+          {payment
+            ? `${money(entry.amount)}${entry.confirmedAt ? " · confirmed" : ""}`
+            : who}
         </Text>
       </View>
       <View style={styles.side}>

@@ -17,6 +17,10 @@ const ICONS = {
   agent: { ios: "sparkles", android: "smart_toy" },
   even: { ios: "checkmark.seal", android: "verified" },
   settings: { ios: "gearshape", android: "settings" },
+  bank: { ios: "building.columns", android: "account_balance" },
+  link: { ios: "link", android: "link" },
+  copy: { ios: "doc.on.doc", android: "content_copy" },
+  open: { ios: "arrow.up.right.square", android: "open_in_new" },
 } as const satisfies Record<string, SymbolViewProps["name"]>;
 
 export type IconName = keyof typeof ICONS;

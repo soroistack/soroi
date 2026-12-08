@@ -93,6 +93,12 @@ export default function RootLayout() {
                 <Stack.Screen name="activity" options={{ title: "Activity" }} />
                 <Stack.Screen name="expense" options={sheet} />
                 <Stack.Screen name="payment" options={sheet} />
+                <Stack.Screen name="pay" options={sheet} />
+                <Stack.Screen
+                  name="payment-details"
+                  options={{ title: "Payment details" }}
+                />
+                <Stack.Screen name="payment-method" options={sheet} />
                 <Stack.Screen
                   name="new-group"
                   options={{ ...sheet, title: "New group" }}

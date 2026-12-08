@@ -1,5 +1,6 @@
 import type { Balance, Transfer } from "~/features/money/settle";
 import type { SplitMode, SplitPart } from "~/features/money/split";
+import type { MethodKind } from "~/features/payments/pay-details";
 
 // What the Split server sends, as in apps/split router outputs. Dates arrive as ISO strings.
 // Amounts are integers in the group currency's minor unit.
@@ -22,6 +23,10 @@ export type PersonData = {
   /** Set while an invite waits. */
   email: string | null;
   isYou: boolean;
+  /** The person's payment methods as lists show them, IBANs masked. Empty: no details yet. */
+  payTo: string[];
+  /** The viewer asked them for details in the last day. */
+  requested: boolean;
 };
 
 export type ShareData = {
@@ -42,6 +47,8 @@ export type EntryData = {
   note: string;
   revision: number;
   createdAt: string;
+  /** Set when the receiver of a payment confirmed they got it. */
+  confirmedAt: string | null;
   shares: ShareData[];
 };
 
@@ -100,3 +107,42 @@ export type PersonInput = { name: string; userId?: string | null };
 
 /** linked: the e-mail has a Soroi account already. email_off: no e-mail is set up, so nothing was sent. */
 export type InviteResult = "linked" | "sent" | "email_off";
+
+export type MethodData = {
+  id: string;
+  kind: MethodKind;
+  /** The IBAN without spaces, or the Revolut, PayPal or Wise name. */
+  value: string;
+  /** The account holder of an IBAN. */
+  holder: string;
+  isDefault: boolean;
+};
+
+export type MineData = {
+  methods: MethodData[];
+  log: { id: string; text: string; via: string | null; createdAt: string }[];
+  /** Who asked for details. Empty once the viewer has a method. */
+  requests: {
+    groupId: string;
+    groupName: string;
+    fromName: string;
+    createdAt: string;
+  }[];
+  groupChoices: { groupId: string; methodId: string }[];
+};
+
+/** guest: no account. invited: the invite waits. none: an account without details. */
+export type DetailsData = {
+  personId: string;
+  name: string;
+  status: "guest" | "invited" | "none" | "ready";
+  methods: MethodData[];
+};
+
+export type MethodInput = {
+  id?: string;
+  kind: MethodKind;
+  value: string;
+  holder?: string;
+  isDefault?: boolean;
+};

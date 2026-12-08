@@ -17,6 +17,7 @@ export function AppShell() {
               Groups
             </NavLink>
             <NavLink to="/activity">Activity</NavLink>
+            <NavLink to="/details">Payment details</NavLink>
           </>
         }
         mobileNav={
@@ -25,6 +26,7 @@ export function AppShell() {
               Groups
             </NavTab>
             <NavTab to="/activity">Activity</NavTab>
+            <NavTab to="/details">Get paid</NavTab>
           </>
         }
         actions={<CommandPalette />}

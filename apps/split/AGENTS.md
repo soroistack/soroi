@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Do not add currency conversion, receipts, recurring expenses or public share links without a decision in KAA-17.
+Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Do not add currency conversion, receipts, recurring expenses or public share links without a decision in KAA-17.
 
 ## Structure
 
@@ -18,7 +18,8 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - Page data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects.
 - `features/money` is pure and shared by the browser, the server and the MCP tools. Its tests are the contract for rounding.
 - Split is a web app and a phone app (`apps/split-mobile`), with the same features in both. There is no desktop app. A feature added to one goes into the other in the same change.
-- `apps/split-mobile` copies `features/money`, `features/entries/days.ts`, `entries-csv.ts`, `use-expense-form.ts` and the router output types. Change the phone copies when you change these.
+- `features/payments/pay-details.ts` (IBAN check, links, EPC QR text) and `qr.ts` are pure and shared like `features/money`.
+- `apps/split-mobile` copies `features/money`, `features/payments/{pay-details,qr}.ts`, `features/entries/days.ts`, `entries-csv.ts`, `use-expense-form.ts` and the router output types. Change the phone copies when you change these.
 
 ## Data rules
 
@@ -36,6 +37,16 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - The group page polls every 10 seconds. An entry edit names its starting revision; see Sync.
 - Every change writes one `activity` row in the same transaction: who, when, a sentence without the actor, and one line per changed field for edits. An edit that changes nothing a person sees writes no row. Changes over MCP keep the agent's client name in `via`.
 - Activity rows keep the text as it was. Renaming a person later does not change old rows. `entryId` has no foreign key, so history stays when an entry is purged; deleting a group deletes its log.
+
+## Payment details (KAA-55)
+
+- A payment method belongs to an account, not a group: an IBAN with the holder's name, or a Revolut, PayPal.me or Wise name. One is the default. The server checks the IBAN (country length and mod-97) on every save.
+- Only people linked in a shared group see them. `entries.group` sends `payTo` with IBANs masked; the full details come only from `payments.details` for one person in one group, for the pay screen.
+- `group_method` lets a person show only one method in one group. Without a row the group sees all methods, the default first.
+- Every change writes a `payment_log` row and e-mails the owner, so a stolen session cannot quietly redirect payments. Agents get no MCP tools for payment details.
+- "Request details" e-mails a linked person without methods, at most once a day per asker and group.
+- A payment's receiver confirms it (`entry.confirmedAt`). An edit to its amount or people clears it. The "Did the money arrive?" list shows only payments of the last 14 days, so payments from before KAA-55 stay quiet.
+- Deep links: only PayPal.me takes the amount in the link. The EPC QR code is for EUR groups only.
 
 ## Phone sign-in
 

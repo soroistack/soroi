@@ -16,6 +16,7 @@ import { entriesCsv } from "~/features/entries/entries-csv";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
 import { PersonSettingsRow } from "~/features/groups/components/PersonSettingsRow";
 import { CURRENCIES } from "~/features/money/amount";
+import { GroupMethodChoice } from "~/features/payments/components/GroupMethodChoice";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
 import { Choice } from "~/features/ui/components/Choice";
@@ -211,6 +212,10 @@ export function GroupSettingsScreen() {
               ))}
             </View>
           </View>
+        ) : null}
+
+        {people.some((person) => person.isYou) ? (
+          <GroupMethodChoice groupId={groupId} />
         ) : null}
 
         <View style={styles.section}>

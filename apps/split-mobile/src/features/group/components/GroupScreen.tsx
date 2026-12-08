@@ -7,10 +7,12 @@ import { ActivityRow } from "~/features/activity/components/ActivityRow";
 import { useActivity, useGroup } from "~/features/api/queries";
 import { monthOf } from "~/features/entries/days";
 import { BalanceCard } from "~/features/group/components/BalanceCard";
+import { ConfirmCard } from "~/features/group/components/ConfirmCard";
 import { EntryRow } from "~/features/group/components/EntryRow";
 import { SettleCard } from "~/features/group/components/SettleCard";
 import { UndoBar } from "~/features/group/components/UndoBar";
 import { formatMoney } from "~/features/money/amount";
+import { DetailsNudge } from "~/features/payments/components/DetailsNudge";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
 import { HeaderButton } from "~/features/ui/components/HeaderButton";
@@ -51,6 +53,14 @@ export function GroupScreen() {
   const myNet = you
     ? (data.balances.find((row) => row.personId === you.id)?.net ?? 0)
     : null;
+
+  const owedBy = data.plan
+    .filter((move) => move.to === you?.id)
+    .map((move) => data.people.find((person) => person.id === move.from)?.name);
+  const nudge =
+    you && !you.payTo.length && owedBy.length
+      ? `${owedBy.join(", ")} ${owedBy.length === 1 ? "owes" : "owe"} you money. Add payment details so they can pay you back.`
+      : null;
 
   const rows: Row[] = [];
   if (tab === "expenses") {
@@ -159,8 +169,10 @@ export function GroupScreen() {
                 </Text>
               </View>
             )}
+            {nudge ? <DetailsNudge text={nudge} /> : null}
             {data.people.length ? <BalanceCard group={data} /> : null}
             {data.people.length > 1 ? <SettleCard group={data} /> : null}
+            <ConfirmCard group={data} />
             <Segmented options={TABS} value={tab} onChange={setTab} />
           </View>
         }

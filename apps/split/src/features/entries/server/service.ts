@@ -15,6 +15,7 @@ import {
 } from "~/features/groups/server/service";
 import { balancesOf, settlePlan } from "~/features/money/settle";
 import { checkPayers, splitOwed } from "~/features/money/split";
+import { payLabels } from "~/features/payments/server/service";
 
 // entryId edits that entry. id makes a new entry with an id the app chose.
 // baseRevision is the revision the edit started from; without it the edit always wins.
@@ -59,6 +60,7 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
       note: entry.note,
       revision: entry.revision,
       createdAt: entry.createdAt,
+      confirmedAt: entry.confirmedAt,
     })
     .from(entry)
     .where(and(eq(entry.groupId, groupId), isNull(entry.deletedAt)))
@@ -91,6 +93,12 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
     people.map((item) => item.id),
     shares,
   );
+  const pay = await payLabels(
+    db,
+    actor,
+    groupId,
+    people.flatMap((item) => (item.userId ? [item.userId] : [])),
+  );
   const spent = entries
     .filter((item) => item.kind === "expense")
     .reduce((sum, item) => sum + item.amount, 0);
@@ -99,9 +107,12 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
     name: row.name,
     currency: row.currency,
     updatedAt: row.updatedAt,
+    // payTo lists the person's methods as lists may show them: IBANs masked. Empty means no details yet.
     people: people.map((item) => ({
       ...item,
       isYou: item.userId === actor.userId,
+      payTo: (item.userId && pay.labels.get(item.userId)) || [],
+      requested: item.userId ? pay.requested.has(item.userId) : false,
     })),
     entries: entries.map((item) => ({
       ...item,
@@ -292,9 +303,18 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
     let entryId = input.entryId;
     let revision = 1;
     if (entryId) {
+      // A confirmed payment stays confirmed only while its amount and people stay.
+      const moved =
+        before !== null &&
+        (before.amount !== input.amount ||
+          !sameShares(before.shares, [...rows]));
       const [updated] = await tx
         .update(entry)
-        .set({ ...values, revision: sql`${entry.revision} + 1` })
+        .set({
+          ...values,
+          revision: sql`${entry.revision} + 1`,
+          ...(moved ? { confirmedAt: null, confirmedBy: null } : {}),
+        })
         .where(eq(entry.id, entryId))
         .returning({ revision: entry.revision });
       revision = updated!.revision;
@@ -341,6 +361,70 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
     await touchGroup(tx, input.groupId);
     return { id: entryId, revision };
   });
+}
+
+function sameShares(
+  before: { personId: string; paid: number; owed: number }[],
+  after: [string, { paid: number; owed: number }][],
+) {
+  const key = (id: string, paid: number, owed: number) =>
+    `${id}:${paid}:${owed}`;
+  const old = new Set(
+    before.map((row) => key(row.personId, row.paid, row.owed)),
+  );
+  return (
+    old.size === after.length &&
+    after.every(([id, row]) => old.has(key(id, row.paid, row.owed)))
+  );
+}
+
+// The receiver of a payment says the money arrived. Confirming twice changes nothing.
+export async function confirmPayment(
+  db: DbOrTx,
+  actor: Actor,
+  entryId: string,
+) {
+  const [found] = await db
+    .select({ groupId: entry.groupId })
+    .from(entry)
+    .where(eq(entry.id, entryId));
+  if (!found) throw entryNotFound();
+  await requireGroup(db, actor, found.groupId);
+  const done = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({
+        kind: entry.kind,
+        amount: entry.amount,
+        deletedAt: entry.deletedAt,
+        confirmedAt: entry.confirmedAt,
+      })
+      .from(entry)
+      .where(eq(entry.id, entryId))
+      .for("update");
+    if (!row || row.deletedAt || row.kind !== "payment") throw entryNotFound();
+    const [receiver] = await tx
+      .select({ userId: person.userId })
+      .from(share)
+      .innerJoin(person, eq(person.id, share.personId))
+      .where(and(eq(share.entryId, entryId), sql`${share.owed} > 0`));
+    if (receiver?.userId !== actor.userId)
+      throw badRequest("Only the person who got the money can confirm it.");
+    if (row.confirmedAt) return false;
+    await tx
+      .update(entry)
+      .set({ confirmedAt: new Date(), confirmedBy: actor.userId })
+      .where(eq(entry.id, entryId));
+    const texts = await textsFor(tx, found.groupId);
+    const snap = (await snapshotOf(tx, entryId))!.snap;
+    await logActivity(tx, actor, {
+      groupId: found.groupId,
+      kind: "payment_confirmed",
+      entryId,
+      text: texts.confirmed(snap),
+    });
+    return true;
+  });
+  if (done) await touchGroup(db, found.groupId);
 }
 
 // Deleting a deleted entry, or restoring a live one, changes nothing, so two devices can do it at once.

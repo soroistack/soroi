@@ -5,12 +5,15 @@ import type {
 } from "~/features/entries/group-data";
 import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
-import { ArrowDown, Trash2 } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { ArrowDown, CircleCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useDeleteEntry } from "~/features/entries/components/use-delete-entry";
 import { useSaveEntry } from "~/features/entries/components/use-save-entry";
 import { localToday } from "~/features/entries/days";
+import { useRefresh } from "~/features/groups/components/use-refresh";
 import { amountText, parseAmount } from "~/features/money/amount";
+import { useTRPC } from "~/platform/trpc-client";
 
 // A payment from one person to another. It opens empty, from a settle-up suggestion, or on a saved payment.
 export function PaymentDialog({
@@ -53,6 +56,19 @@ export function PaymentDialog({
     if (!entry) toast.success("Payment recorded.");
   });
   const remove = useDeleteEntry(group.id, onClose);
+  const trpc = useTRPC();
+  const refresh = useRefresh(group.id);
+  const confirm = useMutation(
+    trpc.entries.confirm.mutationOptions({
+      onSuccess: async () => {
+        await refresh();
+        toast.success("Payment confirmed.");
+        onClose();
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+  const receiverIsYou = before.to !== undefined && before.to === youId;
   const problem =
     from === to
       ? "Pick two different people."
@@ -133,6 +149,35 @@ export function PaymentDialog({
             />
           </label>
         </div>
+        {entry ? (
+          entry.confirmedAt ? (
+            <p className="text-add flex items-center gap-2 text-sm">
+              <CircleCheck className="size-4" />
+              {receiverIsYou ? "You" : nameOf(before.to ?? "")} confirmed
+              getting this payment.
+            </p>
+          ) : receiverIsYou ? (
+            <div className="bg-raised/60 rounded-control flex items-center gap-3 p-3">
+              <p className="text-fg-muted min-w-0 flex-1 text-sm">
+                Did {nameOf(before.from ?? "") ?? "the money"}&apos;s payment
+                arrive?
+              </p>
+              <Button
+                size="sm"
+                loading={confirm.isPending}
+                onClick={() => confirm.mutate({ entryId: entry.id })}
+              >
+                <CircleCheck />
+                Confirm I got it
+              </Button>
+            </div>
+          ) : (
+            <p className="text-fg-subtle text-caption">
+              {nameOf(before.to ?? "") ?? "The receiver"} has not confirmed
+              getting this payment.
+            </p>
+          )
+        ) : null}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {entry ? (
             <ConfirmButton

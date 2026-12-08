@@ -6,11 +6,15 @@ import { Plus, Users } from "lucide-react";
 import { NetLabel } from "~/features/balances/components/NetLabel";
 import { NewGroupDialog } from "~/features/groups/components/NewGroupDialog";
 import { formatMoney } from "~/features/money/amount";
+import { DetailsNudge } from "~/features/payments/components/DetailsNudge";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function GroupList() {
   const trpc = useTRPC();
   const { data: groups } = useSuspenseQuery(trpc.groups.list.queryOptions());
+  const { data: payments } = useSuspenseQuery(
+    trpc.payments.mine.queryOptions(),
+  );
   const [creating, setCreating] = useState(false);
 
   // Groups can have different currencies, so the sums are per currency.
@@ -27,6 +31,14 @@ export function GroupList() {
   };
   const owed = sums(1);
   const owe = sums(-1);
+  const asker = payments.requests[0]?.fromName;
+  const nudge = payments.methods.length
+    ? null
+    : asker
+      ? `${asker} asked for your payment details, to pay you back.`
+      : owed.length
+        ? "People owe you money. Add payment details so they can pay you back."
+        : null;
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 overflow-y-auto px-4 py-10 sm:px-6">
@@ -66,6 +78,7 @@ export function GroupList() {
           </div>
         </div>
       ) : null}
+      {nudge ? <DetailsNudge text={nudge} /> : null}
       {groups.length === 0 ? (
         <div className="border-line rounded-panel flex flex-col items-center gap-3 border border-dashed px-6 py-16 text-center">
           <Users className="text-fg-subtle size-8" />

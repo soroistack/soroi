@@ -20,6 +20,9 @@ describe("copies of the web app's code", () => {
     "money/settle.ts",
     "money/money.test.ts",
     "entries/days.ts",
+    "payments/pay-details.ts",
+    "payments/pay-details.test.ts",
+    "payments/qr.ts",
   ])("%s is the same", (path) => {
     expect(phone(path)).toBe(web(path));
   });

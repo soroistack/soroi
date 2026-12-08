@@ -34,6 +34,9 @@ export const entry = splitSchema.table(
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     // Deleted entries stay for undo and count nowhere.
     deletedAt: timestamp({ withTimezone: true }),
+    // A payment the receiver confirmed they got. An edit to its amount or people clears it.
+    confirmedAt: timestamp({ withTimezone: true }),
+    confirmedBy: uuid(),
     // Goes up on every edit, delete and restore. An edit names the revision it started from.
     revision: integer().notNull().default(1),
     // The device of the last change over sync. Its own queued edits never conflict with each other.

@@ -16,7 +16,8 @@ export type ActivityKind =
   | "entry_added"
   | "entry_edited"
   | "entry_deleted"
-  | "entry_restored";
+  | "entry_restored"
+  | "payment_confirmed";
 
 export async function logActivity(
   db: DbOrTx,

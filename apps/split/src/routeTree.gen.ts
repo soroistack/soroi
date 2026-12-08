@@ -14,6 +14,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
+import { Route as AppDetailsRouteImport } from './routes/_app.details'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppGGroupIdRouteImport } from './routes/_app.g.$groupId'
@@ -42,6 +43,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppActivityRoute = AppActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDetailsRoute = AppDetailsRouteImport.update({
+  id: '/details',
+  path: '/details',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
+  '/details': typeof AppDetailsRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/g/$groupId': typeof AppGGroupIdRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
+  '/details': typeof AppDetailsRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
@@ -98,6 +106,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/_app/activity': typeof AppActivityRoute
+  '/_app/details': typeof AppDetailsRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mobile'
     | '/activity'
+    | '/details'
     | '/api/health'
     | '/auth/$'
     | '/g/$groupId'
@@ -122,6 +132,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mobile'
     | '/activity'
+    | '/details'
     | '/api/health'
     | '/auth/$'
     | '/'
@@ -134,6 +145,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mobile'
     | '/_app/activity'
+    | '/_app/details'
     | '/api/health'
     | '/auth/$'
     | '/_app/'
@@ -189,6 +201,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppActivityRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/details': {
+      id: '/_app/details'
+      path: '/details'
+      fullPath: '/details'
+      preLoaderRoute: typeof AppDetailsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -229,12 +248,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
+  AppDetailsRoute: typeof AppDetailsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppGGroupIdRoute: typeof AppGGroupIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
+  AppDetailsRoute: AppDetailsRoute,
   AppIndexRoute: AppIndexRoute,
   AppGGroupIdRoute: AppGGroupIdRoute,
 }

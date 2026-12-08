@@ -19,6 +19,9 @@ export const Route = createFileRoute("/_app/g/$groupId")({
       context.queryClient.ensureQueryData(
         context.trpc.groups.members.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.payments.mine.queryOptions(),
+      ),
       deps.view === "activity"
         ? context.queryClient.ensureInfiniteQueryData(
             activityQuery(context.trpc, params.groupId),

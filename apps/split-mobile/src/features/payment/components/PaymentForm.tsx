@@ -5,6 +5,7 @@ import { router, Stack } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useConfirmPayment } from "~/features/api/queries";
 import { localToday } from "~/features/entries/days";
 import { DayField } from "~/features/expense/components/DayField";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
@@ -57,6 +58,8 @@ export function PaymentForm({
     person.isYou ? `${person.name} (you)` : person.name;
   const save = useSaveEntry(entry);
   const remove = useDeleteEntry(group.id);
+  const confirm = useConfirmPayment();
+  const receiverIsYou = before.to !== undefined && before.to === youId;
   const problem =
     from === to
       ? "Pick two different people."
@@ -147,7 +150,38 @@ export function PaymentForm({
         {problem ? (
           <Text style={[styles.problem, { color: colors.del }]}>{problem}</Text>
         ) : null}
+        {entry?.confirmedAt ? (
+          <Text style={[styles.status, { color: colors.add }]}>
+            {receiverIsYou ? "You" : nameOf(before.to ?? "")} confirmed getting
+            this payment.
+          </Text>
+        ) : entry && !receiverIsYou ? (
+          <Text style={[styles.status, { color: colors.fgSubtle }]}>
+            {nameOf(before.to ?? "") ?? "The receiver"} has not confirmed
+            getting this payment.
+          </Text>
+        ) : null}
         <View style={styles.actions}>
+          {entry && receiverIsYou && !entry.confirmedAt ? (
+            <Button
+              label="Confirm I got it"
+              kind="primary"
+              busy={confirm.isPending}
+              onPress={() =>
+                confirm.mutate(
+                  { entryId: entry.id },
+                  {
+                    onSuccess: () => {
+                      void notificationAsync(NotificationFeedbackType.Success);
+                      router.back();
+                    },
+                    onError: (error) =>
+                      Alert.alert("Not confirmed", error.message),
+                  },
+                )
+              }
+            />
+          ) : null}
           <Button
             label={entry ? "Save" : "Record payment"}
             kind="primary"
@@ -180,5 +214,6 @@ const styles = StyleSheet.create({
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   amount: { fontFamily: fonts.monoMedium, fontSize: 20 },
   problem: { fontFamily: fonts.body, fontSize: 14 },
+  status: { fontFamily: fonts.body, fontSize: 14 },
   actions: { gap: 10 },
 });

@@ -14,7 +14,7 @@ import {
 } from "~/features/groups/server/service";
 import { displayName, verifiedUser } from "~/features/members/server/members";
 import { accountUrl } from "~/platform/account-links";
-import { sendEmail } from "~/platform/email";
+import { escapeHtml as escape, sendEmail } from "~/platform/email";
 import { env } from "~/platform/env";
 
 // linked: the e-mail has a Soroi account already. email_off: no e-mail is set up, so nothing was sent.
@@ -32,9 +32,6 @@ export function nameFromEmail(email: string) {
   const first = email.split("@")[0]!.split(/[._+-]/)[0] || email;
   return first.charAt(0).toUpperCase() + first.slice(1);
 }
-
-const escape = (value: string) =>
-  value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 // The invite joins only this group. Signing up with the e-mail opens it.
 async function sendInvite(

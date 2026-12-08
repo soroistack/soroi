@@ -105,6 +105,8 @@ export function entryTexts(names: Map<string, string>, currency: string) {
     edited: (snap: EntrySnapshot) => `edited ${label(snap)}`,
     deleted: (snap: EntrySnapshot) => `deleted ${label(snap)}`,
     restored: (snap: EntrySnapshot) => `brought back ${label(snap)}`,
+    confirmed: (snap: EntrySnapshot) =>
+      `confirmed getting ${money(snap.amount)} from ${from(snap)}`,
     changes,
   };
 }

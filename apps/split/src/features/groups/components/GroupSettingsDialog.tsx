@@ -16,6 +16,7 @@ import { inviteMessage } from "~/features/groups/components/invite-message";
 import { PersonRow } from "~/features/groups/components/PersonRow";
 import { useRefresh } from "~/features/groups/components/use-refresh";
 import { CURRENCIES } from "~/features/money/amount";
+import { GroupMethodField } from "~/features/payments/components/GroupMethodField";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function GroupSettingsDialog({
@@ -167,6 +168,10 @@ export function GroupSettingsDialog({
           invite. Someone in an expense cannot be removed.
         </p>
       </div>
+
+      {group.people.some((item) => item.isYou) ? (
+        <GroupMethodField groupId={group.id} />
+      ) : null}
 
       <div className="border-line flex items-center justify-between gap-4 border-t pt-4">
         <ConfirmButton
