@@ -1,9 +1,7 @@
 import type { MonitorSummary } from "~/features/monitors/server/service";
-import { cn } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
 import { DayBars } from "~/features/history/components/DayBars";
 import { formatUptime } from "~/features/history/days";
-import { STATE_TEXT } from "~/features/monitors/components/state-colors";
 import { StateDot } from "~/features/monitors/components/StateMark";
 import { STATE_LABELS } from "~/features/monitors/states";
 
@@ -34,12 +32,7 @@ export function MonitorRow({ item }: { item: MonitorSummary }) {
           <span className="flex min-w-0 items-baseline gap-2.5">
             <span className="truncate font-medium">{item.name}</span>
             {shown !== "operational" ? (
-              <span
-                className={cn(
-                  "text-caption shrink-0 font-medium",
-                  STATE_TEXT[shown],
-                )}
-              >
+              <span className="text-fg-muted text-caption shrink-0">
                 {item.paused ? "Paused" : STATE_LABELS[shown]}
               </span>
             ) : null}

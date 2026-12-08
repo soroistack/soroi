@@ -75,7 +75,7 @@ export function PageEditor({ pageId }: { pageId: string }) {
       <PageHeader
         title={item.title}
         description={
-          <span className={item.published ? "text-state-ok" : undefined}>
+          <span>
             {item.published
               ? "Published. Anyone with the link sees it."
               : "Draft. Only members of this workspace see it."}

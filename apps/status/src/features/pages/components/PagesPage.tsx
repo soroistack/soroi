@@ -52,9 +52,7 @@ export function PagesPage() {
                   </span>
                   <span
                     className={
-                      item.published
-                        ? "text-state-ok font-medium"
-                        : "text-fg-subtle"
+                      item.published ? "text-fg font-medium" : "text-fg-subtle"
                     }
                   >
                     {item.published ? "Published" : "Draft"}

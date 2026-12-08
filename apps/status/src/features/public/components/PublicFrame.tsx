@@ -26,7 +26,7 @@ export function PublicFrame({
           see it.
         </p>
       ) : null}
-      <header className="mx-auto flex w-full max-w-2xl items-center justify-between gap-4 px-5 pt-8 pb-4 sm:px-6">
+      <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-5 pt-8 pb-4 sm:px-6">
         <Link
           to="/$slug"
           params={{ slug }}
@@ -38,10 +38,10 @@ export function PublicFrame({
           {aside}
         </span>
       </header>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-14 px-5 pt-10 pb-20 sm:px-6">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-14 px-5 pt-10 pb-20 sm:px-6">
         {children}
       </main>
-      <footer className="text-fg-subtle text-caption mx-auto flex w-full max-w-2xl items-center gap-2 px-5 pb-10 sm:px-6">
+      <footer className="text-fg-subtle text-caption mx-auto flex w-full max-w-4xl items-center gap-2 px-5 pb-10 sm:px-6">
         <img src={appLogos.status} alt="" className="size-4 rounded" />
         <a href={appUrl("status", SOROI_DOMAIN)} className="hover:text-fg">
           Powered by Soroi Status

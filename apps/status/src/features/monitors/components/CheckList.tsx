@@ -13,9 +13,9 @@ type Check = {
 };
 
 const RESULT: Record<string, { label: string; className: string }> = {
-  up: { label: "OK", className: "text-state-ok" },
-  slow: { label: "Slow", className: "text-state-warn" },
-  fail: { label: "Failed", className: "text-state-down" },
+  up: { label: "OK", className: "bg-state-ok" },
+  slow: { label: "Slow", className: "bg-state-warn" },
+  fail: { label: "Failed", className: "bg-state-down" },
 };
 
 export function CheckList({ checks }: { checks: Check[] }) {
@@ -30,12 +30,19 @@ export function CheckList({ checks }: { checks: Check[] }) {
         return (
           <li
             key={item.id}
-            className="text-caption grid grid-cols-[7rem_3.5rem_1fr] items-baseline gap-x-4 px-5 py-1.5 sm:grid-cols-[8rem_3.5rem_4.5rem_1fr]"
+            className="text-caption grid grid-cols-[7rem_3.5rem_1fr] items-center gap-x-4 px-5 py-1.5 sm:grid-cols-[8rem_3.5rem_4.5rem_1fr]"
           >
             <span className="text-fg-muted tabular-nums">
               {dateTime(item.checkedAt, zone)}
             </span>
-            <span className={cn("font-medium", result.className)}>
+            <span className="text-fg inline-flex items-center gap-2 font-medium">
+              <span
+                aria-hidden
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  result.className,
+                )}
+              />
               {result.label}
             </span>
             <span className="text-fg-muted tabular-nums max-sm:hidden">

@@ -4,12 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { DayBars } from "~/features/history/components/DayBars";
 import { formatUptime } from "~/features/history/days";
 import { STATUS_LABELS } from "~/features/incidents/statuses";
-import {
-  STATE_RING,
-  STATE_TEXT,
-} from "~/features/monitors/components/state-colors";
-import { StateDot } from "~/features/monitors/components/StateMark";
-import { STATE_LABELS } from "~/features/monitors/states";
+import { STATE_RING } from "~/features/monitors/components/state-colors";
+import { StateDot, StateMark } from "~/features/monitors/components/StateMark";
 import {
   PublicFrame,
   PublicSection,
@@ -52,7 +48,7 @@ export function PublicStatusPage({ slug }: { slug: string }) {
           className={cn("size-3 ring-6", STATE_RING[summary.state])}
         />
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">
+          <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl md:text-5xl">
             {summary.text}
           </h1>
           <p className="text-fg-muted">
@@ -83,18 +79,14 @@ export function PublicStatusPage({ slug }: { slug: string }) {
           <ul className="rounded-panel bg-surface flex flex-col gap-2 px-5 py-3 sm:px-6">
             {data.monitors.map((item) => (
               <li key={item.id} className="flex flex-col gap-3 py-3">
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="flex min-w-0 items-baseline gap-3">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="flex min-w-0 items-center gap-4">
                     <span className="truncate font-medium">{item.label}</span>
                     {item.state !== "operational" ? (
-                      <span
-                        className={cn(
-                          "text-caption shrink-0 font-medium",
-                          STATE_TEXT[item.state],
-                        )}
-                      >
-                        {STATE_LABELS[item.state]}
-                      </span>
+                      <StateMark
+                        state={item.state}
+                        className="text-fg-muted text-caption shrink-0"
+                      />
                     ) : null}
                   </span>
                   <span className="text-fg-muted text-caption shrink-0 tabular-nums">

@@ -1,9 +1,6 @@
 import type { ShownState } from "~/features/monitors/states";
 import { cn } from "@soroi/ui";
-import {
-  STATE_BG,
-  STATE_TEXT,
-} from "~/features/monitors/components/state-colors";
+import { STATE_BG } from "~/features/monitors/components/state-colors";
 import { STATE_LABELS } from "~/features/monitors/states";
 
 export function StateDot({
@@ -42,8 +39,7 @@ export function StateMark({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 text-sm font-medium",
-        STATE_TEXT[shown],
+        "text-fg inline-flex items-center gap-2 text-sm font-medium",
         className,
       )}
     >
