@@ -10,6 +10,8 @@ export type LandingContent = {
   mainAlt: string;
   features: [name: string, text: string][];
   detail: { title: string; text: string; alt: string };
+  // Only for the apps in desktopApps of @soroi/suite: what their desktop version adds.
+  desktop?: string;
 };
 
 // The texts of every app's landing page. They say only what the app does today.
@@ -33,6 +35,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The sidebar and ⌘K hold every page of the workspace, so you get from one page to another without a folder tree.",
       alt: "The list of pages in Soroi Notes",
     },
+    desktop:
+      "It opens on a page, ready to type, and keeps every page on your computer with no account. Connect it to Soroi to see the same pages here.",
   },
   photos: {
     title: "All your photos, kept as you took them",
@@ -93,6 +97,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "Docs lays the text out on sheets of paper while you type, so a table never ends up split by surprise.",
       alt: "The second page of a document in Soroi Docs",
     },
+    desktop:
+      "It opens Word files, saves .docx and PDF, and keeps your documents on your computer with no account. Connect it to Soroi to see the same documents here.",
   },
   calendar: {
     title: "Calendars you share on your terms",
@@ -133,6 +139,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The formula bar shows what a cell holds. A click on a cell while you type adds its address. Errors say what went wrong, like #DIV/0! or #REF!.",
       alt: "A SUMIF formula in the formula bar of Soroi Sheets, above the costs of a trip",
     },
+    desktop:
+      "It opens CSV files from your bank or from Excel and keeps your sheets on your computer with no account. Connect it to Soroi to see the same sheets here.",
   },
   time: {
     title: "Track hours, then send the invoice",
@@ -153,6 +161,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The admin asks about an entry, the person fixes it, and the change log shows who changed what.",
       alt: "A question about an entry in Soroi Time, with the answer and the change below it",
     },
+    desktop:
+      "A small window and a timer in the tray or menu bar, with no account. Connect it to Soroi to use the same timer here.",
   },
   issues: {
     title: "Issues on boards, for small teams",
@@ -213,6 +223,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The rotation list keeps every secret that someone without access has seen, until its value is new.",
       alt: "The rotation list in Soroi Secrets",
     },
+    desktop:
+      "It fills a login only when you ask, in the browser, a terminal or any other app. Connect it to Soroi to use the same vaults here.",
   },
   design: {
     title: "Five takes on a page, in a minute",

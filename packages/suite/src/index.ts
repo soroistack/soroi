@@ -1,7 +1,7 @@
 // Data shared by every Soroi app. The React parts (switchers, header) live in @soroi/ui.
 export type { SuiteApp, SuiteAppId } from "./apps";
-export { accountDatabaseRole, liveApps, suiteApp, suiteApps } from "./apps";
-export { appUrl, DESKTOP_URL, siteUrl, suiteOrigins } from "./urls";
+export { accountDatabaseRole, desktopApps, liveApps, suiteApp, suiteApps } from "./apps";
+export { appUrl, DESKTOP_URL, desktopAppUrl, siteUrl, suiteOrigins } from "./urls";
 export { appLogos, soroiLogo } from "./logos";
 export type { SuiteLink } from "./links";
 export { suiteLinks } from "./links";

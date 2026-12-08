@@ -6,6 +6,11 @@ export const SITE_DEV_PORT = 3080;
 // The other half of Soroi: apps for the desktop.
 export const DESKTOP_URL = "https://desktop.soroi.dev";
 
+/** The page of an app's desktop version on the Soroi Desktop site. */
+export function desktopAppUrl(id: SuiteAppId): string {
+  return `${DESKTOP_URL}/${id}`;
+}
+
 export function isLocal(domain: string) {
   return domain === "localhost" || domain.endsWith(".localhost");
 }
