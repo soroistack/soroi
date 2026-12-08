@@ -4,7 +4,6 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* The Soroi theme comes from @soroi/ui. Status adds a blue accent and the state colours. */
 :root {
   --accent: oklch(0.5 0.13 255);
   --accent-ink: oklch(0.98 0.015 255);
@@ -136,7 +135,6 @@ input[type="datetime-local"] {
   font-weight: 600;
 }
 
-/* A public status page belongs to the workspace, so it drops the suite grid. */
 body:has([data-public-page])::before {
   display: none;
 }

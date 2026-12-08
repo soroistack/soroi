@@ -34,16 +34,6 @@ export const Route = createRootRouteWithContext<{
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "color-scheme", content: "light dark" },
-      {
-        name: "theme-color",
-        content: "#f2f8fc",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        name: "theme-color",
-        content: "#040915",
-        media: "(prefers-color-scheme: dark)",
-      },
       { title: "Soroi Status" },
       {
         name: "description",
