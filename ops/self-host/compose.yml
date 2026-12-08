@@ -193,6 +193,17 @@ services:
       BASE_URL: https://time.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_time:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
+  chat:
+    <<: *app
+    image: ghcr.io/soroistack/chat:${SOROI_VERSION:-main}
+    profiles: [chat]
+    environment:
+      <<: *env
+      BASE_URL: https://chat.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_chat:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+    volumes:
+      - chat:/data
+
   # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
   analytics:
     <<: *app
@@ -222,4 +233,5 @@ volumes:
   postgres:
   caddy:
   photos:
+  chat:
   errors:
