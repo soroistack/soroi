@@ -156,6 +156,7 @@ json:
 
 - `kind`: `login`, `api_key`, `env`, `note`.
 - Field `type`: `text`, `secret`, `totp`, `url`, `email`.
+- A `totp` field holds an `otpauth://totp/...` link (RFC 6238: `secret` in base32, `algorithm` SHA1/SHA256/SHA512, `digits` 6-10, `period`) or a bare base32 key. Clients write links. The code is made from the value on each device (`src/totp.ts`, `soroi-secrets/src/totp.rs`).
 - `env` items keep the file as one field `{"id": "env", "type": "secret"}` in dotenv format.
 - Unknown keys are kept on rewrite, so an older client does not drop a newer client's data.
 

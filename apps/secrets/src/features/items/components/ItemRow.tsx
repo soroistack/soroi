@@ -15,6 +15,8 @@ import {
 import { toast } from "sonner";
 import { primaryValue } from "~/features/items/item-kinds";
 import { KindIcon } from "~/features/items/components/KindIcon";
+import { OtpCode } from "~/features/otp/components/OtpCode";
+import { otpField } from "~/features/otp/match-items";
 import { trpcClient } from "~/platform/trpc-client";
 import { copySecret } from "~/ui/copy-secret";
 
@@ -61,6 +63,7 @@ export function ItemRow({
     .filter(Boolean)
     .join(" · ");
   const trashed = row.deletedAt !== null;
+  const otp = otpField(data)?.value;
 
   return (
     <li id={`item-${row.id}`} className="flex flex-col gap-2 py-2.5">
@@ -73,6 +76,9 @@ export function ItemRow({
             {row.source.startsWith("agent:") ? " · saved by an AI agent" : ""}
           </span>
         </div>
+        {otp && !trashed ? (
+          <OtpCode value={otp} onCopy={() => reportOpened(row.id, "copy")} />
+        ) : null}
         <button
           type="button"
           className={ICON_BUTTON}

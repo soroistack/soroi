@@ -3,7 +3,7 @@ import type { Unlocked } from "~/features/keys/keys-store";
 import { useEffect, useMemo, useState } from "react";
 import { Button, cn } from "@soroi/ui";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { KeyRound, Lock, Plus, Search } from "lucide-react";
+import { KeyRound, Lock, Plus, Search, TimerReset } from "lucide-react";
 import { toast } from "sonner";
 import { ItemForm } from "~/features/items/components/ItemForm";
 import { ItemHistory } from "~/features/items/components/ItemHistory";
@@ -15,6 +15,7 @@ import {
   saveItem,
 } from "~/features/items/items-client";
 import { lock } from "~/features/keys/keys-store";
+import { ImportCodes } from "~/features/otp/components/ImportCodes";
 import { openVault } from "~/features/keys/vault-keys";
 import { ShareDialog } from "~/features/shares/components/ShareDialog";
 import { SharesList } from "~/features/shares/components/SharesList";
@@ -48,6 +49,7 @@ export function VaultItems({
     data: ItemData | null;
   } | null>(null);
   const [history, setHistory] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
   const [sharing, setSharing] = useState<{
     id: string;
     data: ItemData;
@@ -161,6 +163,12 @@ export function VaultItems({
           Lock
         </Button>
         {vault.canEdit && !vault.rotateDue ? (
+          <Button variant="secondary" onClick={() => setImporting(true)}>
+            <TimerReset />
+            Import 2FA codes
+          </Button>
+        ) : null}
+        {vault.canEdit && !vault.rotateDue ? (
           <Button
             variant="primary"
             onClick={() => setEditing({ version: 0, data: null })}
@@ -247,6 +255,13 @@ export function VaultItems({
               data: next,
             })
           }
+        />
+      ) : null}
+      {importing ? (
+        <ImportCodes
+          items={items}
+          save={write}
+          onClose={() => setImporting(false)}
         />
       ) : null}
       {history ? (

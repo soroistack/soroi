@@ -1,4 +1,5 @@
 import type { ItemData, ItemKind } from "@soroi/secrets-crypto";
+import { normalizeOtp } from "@soroi/secrets-crypto";
 import { useId, useState } from "react";
 import { Button, cn, inputClasses, Modal, TextField } from "@soroi/ui";
 import { Dices } from "lucide-react";
@@ -8,6 +9,8 @@ import {
   primaryValue,
 } from "~/features/items/item-kinds";
 import { generatePassword } from "~/features/items/generate-password";
+import { OtpField } from "~/features/otp/components/OtpField";
+import { newOtpField, otpField } from "~/features/otp/match-items";
 
 export function ItemForm({
   initial,
@@ -20,6 +23,8 @@ export function ItemForm({
 }) {
   const [kind, setKind] = useState<ItemKind>(initial?.kind ?? "login");
   const [secret, setSecret] = useState(initial ? primaryValue(initial) : "");
+  const initialOtp = (initial && otpField(initial)?.value) ?? "";
+  const [otp, setOtp] = useState(initialOtp);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const config = ITEM_KINDS[kind];
@@ -28,10 +33,26 @@ export function ItemForm({
   async function submit(form: FormData) {
     const text = (name: string) => String(form.get(name) ?? "").trim();
     const url = text("url");
+    const withOtp = kind === "login";
     // Keeps fields and keys this form does not show, so nothing another client added is lost.
     const otherFields = (initial?.fields ?? []).filter(
-      (field) => field.id !== config.field.id,
+      (field) =>
+        field.id !== config.field.id && !(withOtp && field.type === "totp"),
     );
+    const oldOtp = initial ? otpField(initial) : undefined;
+    if (withOtp && oldOtp && otp === initialOtp) {
+      otherFields.push(oldOtp);
+    } else if (withOtp && otp.trim()) {
+      const link = normalizeOtp(otp, {
+        issuer: text("name"),
+        account: text("username"),
+      });
+      if (!link) {
+        setError("The 2FA code is not a valid setup key.");
+        return;
+      }
+      otherFields.push({ ...(oldOtp ?? newOtpField("")), value: link });
+    }
     const data: ItemData = {
       ...initial,
       kind,
@@ -142,6 +163,7 @@ export function ItemForm({
             />
           )}
         </div>
+        {kind === "login" ? <OtpField value={otp} onChange={setOtp} /> : null}
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">Notes</span>
           <textarea
