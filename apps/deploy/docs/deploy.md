@@ -253,12 +253,12 @@ github.com → Settings → Developer settings → GitHub Apps → New (under th
 
 | Field                                                  | Value                                                                                                                      |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Name                                                   | `Dokkr Deploys` (slug becomes `GITHUB_APP_SLUG`, e.g. `dokkr-deploys`)                                                     |
-| Homepage URL                                           | `https://dokkr.kaarel.dev`                                                                                                 |
-| Callback URL                                           | `https://dokkr.kaarel.dev/api/git/github/setup`                                                                            |
+| Name | `Soroi Deploy` (slug `soroi-deploy` → `GITHUB_APP_SLUG`) |
+| Homepage URL                                           | `https://deploy.soroi.dev`                                                                                                 |
+| Callback URL                                           | `https://deploy.soroi.dev/api/git/github/setup`                                                                            |
 | Request user authorization (OAuth) during installation | **on** (production requires it: it proves the person owns the installation)                                                |
-| Setup URL                                              | `https://dokkr.kaarel.dev/api/git/github/setup`, "Redirect on update" on (used when GitHub skips OAuth)                    |
-| Webhook                                                | active, URL `https://dokkr.kaarel.dev/api/webhooks/github`, secret `openssl rand -hex 32` → `GITHUB_WEBHOOK_SECRET`        |
+| Setup URL                                              | `https://deploy.soroi.dev/api/git/github/setup`, "Redirect on update" on (used when GitHub skips OAuth)                    |
+| Webhook                                                | active, URL `https://deploy.soroi.dev/api/webhooks/github`, secret `openssl rand -hex 32` → `GITHUB_WEBHOOK_SECRET`        |
 | Repository permissions                                 | Contents: **Read-only**; Metadata: **Read-only**; Commit statuses: **Read and write**. Nothing else (Checks are not used). |
 | Account permissions                                    | none                                                                                                                       |
 | Subscribe to events                                    | **Push** (installation events arrive without a subscription)                                                               |

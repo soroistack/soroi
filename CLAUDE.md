@@ -10,7 +10,7 @@ You may commit and push to `origin` (GitHub `soroistack/soroi`) without asking f
 
 ## Deploys
 
-The soroi.dev apps run in production on Dokkr (server `dokkr-server`) and build from `main` of this repo. Dokkr itself still runs from the old repo `kaareloun/dokkr` until the owner switches it.
+The soroi.dev apps run in production on Dokkr (server `dokkr-server`) and build from `main` of this repo. Soroi Deploy itself runs from this repo (`apps/deploy`) at deploy.soroi.dev. Release it with the `deploy-release` workflow (`release` on).
 
 You may release without asking first. A release is: push the finished work to `main`, wait for the `images` workflow, then `deploy_app` each changed Soroi app on Dokkr. This covers every Soroi app (the soroi.dev apps, `soroi-site`, `soroi-desktop`, `auth`).
 
