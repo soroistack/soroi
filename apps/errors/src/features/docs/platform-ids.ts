@@ -23,6 +23,7 @@ export const PLATFORM_IDS = [
   "django",
   "flask",
   "fastapi",
+  "rust",
   "http",
 ] as const;
 

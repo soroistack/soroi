@@ -54,6 +54,16 @@ export function ProjectLayout() {
                 {open}
               </span>
             </Link>
+            <Link
+              to="/p/$project/reports"
+              params={params}
+              className={tabClasses}
+            >
+              Reports
+              <span className="text-2xs text-fg-subtle font-mono">
+                {project.reportCount}
+              </span>
+            </Link>
             <Link to="/p/$project/setup" params={params} className={tabClasses}>
               Setup
             </Link>

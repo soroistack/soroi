@@ -87,4 +87,29 @@ export const event = sqliteTable(
   ],
 );
 
-export const schema = { project, issue, event };
+// A bug report that a person wrote in the app. It is not grouped into issues.
+export const report = sqliteTable(
+  "report",
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    projectId: text()
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    message: text().notNull(),
+    email: text(),
+    release: text(),
+    environment: text(),
+    platform: text().notNull(),
+    sdk: text(),
+    tags: text({ mode: "json" }).$type<Record<string, string>>().notNull(),
+    breadcrumbs: text({ mode: "json" }).$type<Breadcrumb[]>().notNull(),
+    // The app's last error event before the report. It may not exist here, e.g. when it was rate limited.
+    lastEventId: text(),
+    createdAt: integer({ mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    index("report_project_created").on(table.projectId, table.createdAt),
+  ],
+);
+
+export const schema = { project, issue, event, report };

@@ -53,6 +53,21 @@ describe("grouping", () => {
     expect(fingerprintParts(a)).toEqual(fingerprintParts(b));
   });
 
+  it("tells apart two panics in one file of a stripped Rust build", () => {
+    const panicAt = (line: number) =>
+      event({
+        platform: "rust",
+        exception: {
+          type: "panic",
+          message: "called `Option::unwrap()` on a `None` value",
+          frames: [{ ...frame("", "src/main.rs"), function: null, line }],
+        },
+      });
+    expect(fingerprintParts(panicAt(10))).not.toEqual(
+      fingerprintParts(panicAt(20)),
+    );
+  });
+
   it("names browser functions the same in Chrome and Firefox", () => {
     expect(normalizeFunction("HTMLDocument.onAction")).toBe("onAction");
     expect(

@@ -84,3 +84,44 @@ export function telemetryScripts(app: TelemetryAppId, domain: string) {
   return scripts;
 }
 
+
+export type BugReport = { message: string; email?: string };
+
+type HibiGlobal = { sendReport?: (report: BugReport) => Promise<boolean> };
+
+// Sends a "Report a bug" form to the app's Soroi Errors project. Returns false when it fails.
+export async function sendBugReport(
+  app: TelemetryAppId,
+  domain: string,
+  report: BugReport,
+): Promise<boolean> {
+  // The script-tag SDK adds breadcrumbs and the last error event, so the report links to it.
+  const hibi = (globalThis as { Hibi?: HibiGlobal }).Hibi;
+  if (hibi?.sendReport) return hibi.sendReport(report);
+  // Without the script (blocked or not loaded yet), post the report alone.
+  const dsn = telemetryConfig(app, domain)?.errorsDsn;
+  const match = dsn ? /^(https?):\/\/([^@/]+)@([^/]+)\/([\w-]+)\/?$/.exec(dsn) : null;
+  if (!match) return false;
+  const [, scheme, key, host, project] = match;
+  try {
+    const response = await fetch(`${scheme}://${host}/api/${project}/reports?key=${key}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        message: report.message,
+        email: report.email || undefined,
+        environment: telemetryConfig(app, domain)?.environment,
+        platform: "javascript",
+        tags: { app, url: location.pathname },
+      }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+// The "Report a bug" menu item shows only where the app has an Errors project.
+export function canReportBugs(app: TelemetryAppId, domain: string) {
+  return Boolean(telemetryConfig(app, domain)?.errorsDsn);
+}

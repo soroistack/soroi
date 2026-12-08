@@ -8,7 +8,7 @@ export type Options = {
   dsn: string;
   release?: string;
   environment?: string;
-  // Set false to turn the SDK off, e.g. in tests.
+  // Set false to turn automatic error reports off, e.g. in tests or by user choice. sendReport still works.
   enabled?: boolean;
   // Change or drop (return null) an event before it is sent.
   beforeSend?: (event: HibiEvent) => HibiEvent | null;
@@ -34,6 +34,13 @@ export type Breadcrumb = {
   message: string;
   level?: Level;
   timestamp?: string;
+};
+
+// A bug report that a person writes, e.g. from a "Report a bug" form.
+export type Report = {
+  message: string;
+  email?: string;
+  tags?: Record<string, string>;
 };
 
 export type HibiEvent = {
@@ -79,9 +86,22 @@ type State = {
   minuteStartedAt: number;
   pending: Set<Promise<unknown>>;
   captured: WeakSet<object>;
+  lastEventId: string | null;
 };
 
 let state: State | null = null;
+
+// Where sendReport posts. It is set even when automatic reports are off.
+type ReportTarget = {
+  endpoint: string;
+  key: string;
+  options: Options;
+  platform: Platform;
+};
+
+let reportTarget: ReportTarget | null = null;
+let reportsThisMinute = 0;
+let reportMinuteStartedAt = 0;
 
 function log(...args: unknown[]) {
   if (state?.options.debug) console.info("[hibi]", ...args);
@@ -94,16 +114,26 @@ export function parseDsn(dsn: string) {
   return {
     key: key ?? "",
     endpoint: `${scheme}://${host}/api/${project}/events`,
+    reportsEndpoint: `${scheme}://${host}/api/${project}/reports`,
   };
 }
 
 export function setupClient(options: Options, platform: Platform) {
-  if (options.enabled === false) return;
   const parsed = parseDsn(options.dsn ?? "");
   if (!parsed) {
     console.warn(
       `[hibi] The DSN "${options.dsn}" is not valid. Copy it from the project's setup page.`,
     );
+    return;
+  }
+  reportTarget = {
+    endpoint: parsed.reportsEndpoint,
+    key: parsed.key,
+    options,
+    platform,
+  };
+  if (options.enabled === false) {
+    state = null;
     return;
   }
   // init() can run twice, e.g. with hot reload. The second call only updates the options.
@@ -120,6 +150,7 @@ export function setupClient(options: Options, platform: Platform) {
     minuteStartedAt: Date.now(),
     pending: state?.pending ?? new Set(),
     captured: state?.captured ?? new WeakSet(),
+    lastEventId: state?.lastEventId ?? null,
   };
   if (firstInit) platform.install();
   log("ready", parsed.endpoint);
@@ -273,6 +304,7 @@ export function captureException(
   current.captured.add(error);
   if (rateLimited(current)) return null;
   const id = crypto.randomUUID().replaceAll("-", "");
+  current.lastEventId = id;
   const work = (async () => {
     const frames = await current.platform
       .addSourceContext(parseStack(error.stack, current.platform.isInApp))
@@ -304,12 +336,60 @@ export function captureMessage(
   const current = state;
   if (!current || rateLimited(current)) return null;
   const id = crypto.randomUUID().replaceAll("-", "");
+  if (level === "fatal" || level === "error") current.lastEventId = id;
   track(
     buildEvent(current, { id, level, message }, context).then((event) =>
       send(current, event),
     ),
   );
   return id;
+}
+
+// The id of the last error event, or null. Bug reports link to it.
+export function lastEventId() {
+  return state?.lastEventId ?? null;
+}
+
+// Sends a bug report that a person wrote. It works even when automatic reports are off.
+// Resolves true when Soroi Errors stored it. It never throws.
+export async function sendReport(report: Report): Promise<boolean> {
+  const target = reportTarget;
+  const message = report.message?.trim();
+  if (!target || !message) return false;
+  const now = Date.now();
+  if (now - reportMinuteStartedAt > 60_000) {
+    reportMinuteStartedAt = now;
+    reportsThisMinute = 0;
+  }
+  if (++reportsThisMinute > 5) return false;
+  const body = JSON.stringify({
+    message,
+    email: report.email?.trim() || undefined,
+    release: target.options.release,
+    environment: target.options.environment,
+    platform: target.platform.name,
+    sdk: SDK,
+    tags: {
+      ...target.platform.defaultTags(),
+      ...state?.tags,
+      ...report.tags,
+    },
+    breadcrumbs: state?.breadcrumbs.slice() ?? [],
+    lastEventId: state?.lastEventId ?? undefined,
+  });
+  try {
+    // Pending error events go first, so the report can link to the last one.
+    await flush(2000);
+    const response = await fetch(
+      `${target.endpoint}?key=${encodeURIComponent(target.key)}`,
+      { method: "POST", headers: { "Content-Type": "text/plain" }, body },
+    );
+    log("sent report", response.status);
+    return response.ok;
+  } catch (error) {
+    log("could not send the report", error);
+    return false;
+  }
 }
 
 // Waits until queued events are sent. Call it before a serverless function or a script ends.

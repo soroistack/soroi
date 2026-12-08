@@ -15,6 +15,8 @@ export {
   expressErrorHandler,
   flush,
   isEnabled,
+  lastEventId,
+  sendReport,
   setTag,
   setUser,
   wrapHandler,
@@ -25,6 +27,7 @@ export type {
   HibiEvent,
   Level,
   Options,
+  Report,
   User,
 } from "./core";
 

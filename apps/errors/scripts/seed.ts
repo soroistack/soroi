@@ -1,15 +1,21 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-// Demo seed: four projects with a week of errors in the Acme workspace. Run: pnpm seed (it wipes the
+// Demo seed: five projects with a week of errors in the Acme workspace. Run: pnpm seed (it wipes the
 // database first). The workspace comes from the account seed: run `pnpm seed` in apps/account first.
 // Every event goes through the real protocol parser and ingest, like an SDK sent it.
-import type { IncomingEvent } from "~/features/events/protocol";
-import { eq } from "drizzle-orm";
+import type { IncomingEvent, IncomingReport } from "~/features/events/protocol";
+import { desc, eq } from "drizzle-orm";
 import pg from "pg";
-import { eventSchema, toNormalizedEvent } from "~/features/events/protocol";
+import {
+  eventSchema,
+  reportSchema,
+  toNormalizedEvent,
+  toNormalizedReport,
+} from "~/features/events/protocol";
 import { ingestEvent } from "~/features/events/server/ingest";
+import { saveReport } from "~/features/reports/server/reports";
 import { db, sqlite } from "~/platform/db";
-import { event, issue, project } from "~/platform/schema";
+import { event, issue, project, report } from "~/platform/schema";
 
 const HOUR = 3_600_000;
 const NOW = Date.now();
@@ -513,6 +519,125 @@ function seedReports() {
   }));
 }
 
+const DESKTOP_TAGS = [
+  { os: "Arch Linux", arch: "x86_64" },
+  { os: "macOS 15.2", arch: "aarch64" },
+  { os: "Ubuntu 24.04.1 LTS", arch: "x86_64" },
+];
+
+function seedNotesDesktop() {
+  spread("notes-desktop", 40, 0.3, 7, () => ({
+    platform: "rust",
+    sdk: { name: "soroi-errors", version: "0.1.0" },
+    level: "fatal",
+    release: "soroi-notes@0.3.0",
+    environment: "production",
+    exception: {
+      type: "panic",
+      message: "called `Option::unwrap()` on a `None` value",
+      frames: [
+        codeFrame(
+          "apps/soroi-notes/src/sync.rs",
+          "soroi_notes::sync::merge_page",
+          88,
+          [
+            "    let remote = pages.get(&local.id);",
+            "    // A page deleted on another device has no remote copy.",
+            "    let remote = remote.unwrap();",
+            "    local.merge(remote)",
+          ],
+          2,
+        ),
+        {
+          file: "apps/soroi-notes/src/sync.rs",
+          function: "soroi_notes::sync::pull",
+          line: 41,
+          inApp: true,
+        },
+        {
+          file: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/std/src/thread/mod.rs",
+          function: "std::thread::Builder::spawn_unchecked_::{{closure}}",
+          line: 559,
+          inApp: false,
+        },
+      ],
+    },
+    tags: { ...pick(DESKTOP_TAGS), thread: "sync" },
+    breadcrumbs: [
+      { category: "app", message: "started 0.3.0" },
+      { category: "sync", message: "pulled 12 pages" },
+      { category: "ui", message: "opened page Weekly plan" },
+    ],
+  }));
+}
+
+// Bug reports come after the events, so one can link to the last panic.
+function seedBugReports() {
+  const lastPanic = db
+    .select({ id: event.id, timestamp: event.timestamp })
+    .from(event)
+    .where(eq(event.projectId, "notes-desktop"))
+    .orderBy(desc(event.timestamp))
+    .limit(1)
+    .get();
+  const reports: [string, number, IncomingReport][] = [
+    [
+      "notes-desktop",
+      0.2,
+      {
+        message:
+          "The app closed when I opened Weekly plan right after sync.\nIt happened twice today.",
+        email: "liis@example.com",
+        release: "soroi-notes@0.3.0",
+        environment: "production",
+        platform: "rust",
+        sdk: { name: "soroi-errors", version: "0.1.0" },
+        tags: { os: "Arch Linux", arch: "x86_64" },
+        breadcrumbs: [
+          { category: "app", message: "started 0.3.0" },
+          { category: "ui", message: "opened Report a bug" },
+        ],
+        lastEventId: lastPanic?.id,
+      },
+    ],
+    [
+      "notes-desktop",
+      30,
+      {
+        message: "Dark mode text in the sidebar is hard to read.",
+        release: "soroi-notes@0.2.9",
+        platform: "rust",
+        sdk: { name: "soroi-errors", version: "0.1.0" },
+        tags: { os: "macOS 15.2", arch: "aarch64" },
+      },
+    ],
+    [
+      "shop-web",
+      5,
+      {
+        message: "The delivery date shows yesterday's date.",
+        email: "kati7@example.com",
+        release: "web@8c41d2e",
+        environment: "production",
+        platform: "javascript",
+        sdk: { name: "hibi.js", version: "0.1.0" },
+        tags: { browser: "Safari 19", os: "iOS", url: "/checkout" },
+        breadcrumbs: [
+          { category: "navigation", message: "/cart" },
+          { category: "click", message: "Checkout" },
+        ],
+      },
+    ],
+  ];
+  for (const [projectId, hours, input] of reports) {
+    saveReport(
+      db,
+      projectId,
+      toNormalizedReport(reportSchema.parse(input), hoursAgo(hours)),
+    );
+  }
+}
+
 async function acmeWorkspaceId() {
   const identity = new pg.Pool({
     connectionString: process.env.IDENTITY_DATABASE_URL,
@@ -530,6 +655,7 @@ async function acmeWorkspaceId() {
 
 async function main() {
   const workspaceId = await acmeWorkspaceId();
+  db.delete(report).run();
   db.delete(event).run();
   db.delete(issue).run();
   db.delete(project).run();
@@ -561,6 +687,12 @@ async function main() {
         platform: "django",
         publicKey: "reports_pk_demo",
       },
+      {
+        id: "notes-desktop",
+        name: "Notes desktop",
+        platform: "rust",
+        publicKey: "notesdesktop_pk_demo",
+      },
     ])
     .run();
   db.update(project).set({ workspaceId }).run();
@@ -569,12 +701,14 @@ async function main() {
   seedShopApi();
   seedBilling();
   seedReports();
+  seedNotesDesktop();
   timeline.sort((a, b) => a.at.getTime() - b.at.getTime());
   for (const item of timeline) item.run();
+  seedBugReports();
   const { count } = sqlite
     .prepare("select count(*) as count from event")
     .get() as { count: number };
-  console.log(`Seeded 4 projects and ${count} events.`);
+  console.log(`Seeded 5 projects, ${count} events and 3 bug reports.`);
 }
 
 await main();

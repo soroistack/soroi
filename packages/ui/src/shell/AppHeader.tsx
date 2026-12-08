@@ -2,11 +2,15 @@ import type { MemberColorId } from "@soroi/suite";
 import type { SuiteAppId, SuiteWorkspace } from "@soroi/suite";
 import type { ReactNode } from "react";
 import { appLogos, suiteApp } from "@soroi/suite";
+import { canReportBugs } from "@soroi/suite/telemetry";
 import { Link } from "@tanstack/react-router";
+import { Bug } from "lucide-react";
+import { useState } from "react";
 
 import type { UserMenuItem } from "./user-menu-item";
 import { cn } from "../class-names";
 import { AppsMenu } from "./AppsMenu";
+import { ReportBugDialog } from "./ReportBugDialog";
 import { SuiteButton } from "./SuiteButton";
 import { UserMenu } from "./UserMenu";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
@@ -20,7 +24,8 @@ export type HeaderWorkspaces = {
 
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
 // `nav` holds NavLinks for wide screens, `mobileNav` holds NavTabs for a second row on small ones.
-// `userMenuItems` adds the app's own entries to the avatar menu.
+// `userMenuItems` adds the app's own entries to the avatar menu. "Report a bug" follows them
+// when the app has a Soroi Errors project (see telemetry.ts).
 export function AppHeader({
   app,
   domain,
@@ -50,6 +55,13 @@ export function AppHeader({
   sticky?: boolean;
   className?: string;
 }) {
+  const [reporting, setReporting] = useState(false);
+  const menuItems: UserMenuItem[] = canReportBugs(app, domain)
+    ? [
+        ...(userMenuItems ?? []),
+        { label: "Report a bug", icon: Bug, onSelect: () => setReporting(true) },
+      ]
+    : (userMenuItems ?? []);
   return (
     <header
       className={cn(
@@ -94,7 +106,7 @@ export function AppHeader({
               user={user}
               domain={domain}
               onSignOut={onSignOut}
-              items={userMenuItems}
+              items={menuItems}
             />
           ) : null}
         </div>
@@ -103,6 +115,14 @@ export function AppHeader({
         <nav className="border-line flex overflow-x-auto border-t px-1 md:hidden">
           {mobileNav}
         </nav>
+      ) : null}
+      {reporting ? (
+        <ReportBugDialog
+          app={app}
+          domain={domain}
+          email={user?.email}
+          onClose={() => setReporting(false)}
+        />
       ) : null}
     </header>
   );

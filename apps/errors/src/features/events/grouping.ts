@@ -38,6 +38,14 @@ function groupingFrames(frames: StackFrame[]) {
   return (inApp.length > 0 ? inApp : frames).slice(0, 5);
 }
 
+// Stripped Rust release builds name no functions. Only the panic line tells two panics in one file apart.
+function frameName(event: NormalizedEvent, frame: StackFrame) {
+  if (!frame.function && event.platform === "rust" && frame.line !== null) {
+    return `line ${frame.line}`;
+  }
+  return normalizeFunction(frame.function);
+}
+
 // Line numbers are left out, so the issue survives code moving up or down in the file.
 export function fingerprintParts(event: NormalizedEvent): string[] {
   if (event.exception) {
@@ -46,8 +54,7 @@ export function fingerprintParts(event: NormalizedEvent): string[] {
       return [
         event.exception.type,
         ...frames.map(
-          (frame) =>
-            `${basename(frame.file)}:${normalizeFunction(frame.function)}`,
+          (frame) => `${basename(frame.file)}:${frameName(event, frame)}`,
         ),
       ];
     }

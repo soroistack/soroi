@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { eventSchema, toNormalizedEvent } from "~/features/events/protocol";
+import {
+  eventSchema,
+  reportSchema,
+  toNormalizedEvent,
+  toNormalizedReport,
+} from "~/features/events/protocol";
 
 const receivedAt = new Date("2026-11-28T10:00:00Z");
 
@@ -42,5 +47,24 @@ describe("protocol", () => {
     expect(
       eventSchema.safeParse({ exception: { type: "E", frames: "x" } }).success,
     ).toBe(false);
+  });
+
+  it("accepts a bug report and drops an empty email", () => {
+    const parsed = reportSchema.parse({
+      message: "  The export does nothing  ",
+      email: "",
+      platform: "rust",
+      sdk: { name: "soroi-errors", version: "0.1.0" },
+      lastEventId: "0f8e3c2a-9b7d-4e1f-8a6c-5b4d3e2f1a0b",
+    });
+    const report = toNormalizedReport(parsed, receivedAt);
+    expect(report.message).toBe("The export does nothing");
+    expect(report.email).toBeNull();
+    expect(report.sdk).toBe("soroi-errors/0.1.0");
+    expect(report.lastEventId).toBe("0f8e3c2a9b7d4e1f8a6c5b4d3e2f1a0b");
+  });
+
+  it("refuses a bug report without a message", () => {
+    expect(reportSchema.safeParse({ message: "   " }).success).toBe(false);
   });
 });

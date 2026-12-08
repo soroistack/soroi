@@ -4,6 +4,7 @@ import { signRelayToken } from "@soroi/mcp";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ingestEvent } from "~/features/events/server/ingest";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { saveReport } from "~/features/reports/server/reports";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 import { project } from "~/platform/schema";
@@ -26,6 +27,7 @@ function rpc(method: string, params: Record<string, unknown>, token?: string) {
 
 const workspaceId = randomUUID();
 const projectId = randomUUID();
+const lastEventId = randomUUID().replaceAll("-", "");
 
 function claims(
   access: "read" | "write",
@@ -80,7 +82,7 @@ beforeAll(() => {
     })
     .run();
   ingestEvent(db, projectId, {
-    eventId: randomUUID().replaceAll("-", ""),
+    eventId: lastEventId,
     platform: "node",
     sdk: null,
     level: "error",
@@ -129,6 +131,25 @@ describe("MCP over the Soroi relay", () => {
     expect((await call("list_issues", { project: "Shop" })).text).toBe(
       "No inbox issues in Shop.",
     );
+  });
+
+  it("lists bug reports with the last error's issue", async () => {
+    saveReport(db, projectId, {
+      message: "The cart button does nothing",
+      email: "ann@example.com",
+      release: "shop@1.2.0",
+      environment: "production",
+      platform: "rust",
+      sdk: "soroi-errors/0.1.0",
+      tags: { os: "linux" },
+      breadcrumbs: [],
+      lastEventId,
+      createdAt: new Date(),
+    });
+    const listed = await call("list_reports", { project: "Shop" });
+    expect(listed.text).toContain("1 bug report in Shop");
+    expect(listed.text).toContain("The cart button does nothing");
+    expect(listed.text).toContain('"title": "TypeError"');
   });
 
   it("creates a project once and returns its DSN", async () => {

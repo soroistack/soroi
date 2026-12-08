@@ -11,6 +11,8 @@ export {
   expressErrorHandler,
   flush,
   isEnabled,
+  lastEventId,
+  sendReport,
   setTag,
   setUser,
   wrapHandler,
@@ -21,6 +23,7 @@ export type {
   HibiEvent,
   Level,
   Options,
+  Report,
   User,
 } from "./core";
 
@@ -116,7 +119,7 @@ function install() {
       init?.method ?? (input instanceof Request ? input.method : "GET")
     ).toUpperCase();
     // The SDK's own requests would only add noise.
-    if (url.includes("/events?key=")) return originalFetch(input, init);
+    if (/\/(events|reports)\?key=/.test(url)) return originalFetch(input, init);
     try {
       const response = await originalFetch(input, init);
       addBreadcrumb({

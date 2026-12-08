@@ -15,6 +15,13 @@
       "when": 1795893279518,
       "tag": "0001_soroi_workspaces",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796767629567,
+      "tag": "0002_bug_reports",
+      "breakpoints": true
     }
   ]
 }
