@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
 import { TRPCError } from "@trpc/server";
+import { z } from "zod/v4";
 import { tools } from "~/features/mcp/server/tools";
 import { memberRole } from "~/features/members/server/members";
 import { db } from "~/platform/db";
@@ -49,6 +50,12 @@ function createServer(ctx: ToolContext) {
             error.code !== "INTERNAL_SERVER_ERROR"
           ) {
             return toCallToolResult({ isError: true, text: error.message });
+          }
+          if (error instanceof z.ZodError) {
+            return toCallToolResult({
+              isError: true,
+              text: error.issues.map((issue) => issue.message).join(" "),
+            });
           }
           // The raw error can hold internal details, so the agent gets a fixed text.
           console.error(`MCP tool ${tool.name} failed`, error);

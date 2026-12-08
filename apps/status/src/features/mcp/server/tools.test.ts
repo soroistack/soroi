@@ -33,6 +33,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.execute(
+    sql`delete from status.page where workspace_id = ${workspaceId}`,
+  );
+  await db.execute(
     sql`delete from status.incident where workspace_id = ${workspaceId}`,
   );
   await db.execute(
@@ -93,15 +96,40 @@ describe("status MCP", () => {
     expect((await call(stranger, "write", "tools/list", {})).status).toBe(401);
   });
 
-  it("opens an incident, posts an update and saves a postmortem", async () => {
-    const run = async (name: string, args: unknown) => {
-      const body = (await (
-        await call(userId, "write", "tools/call", { name, arguments: args })
-      ).json()) as {
-        result: { content: { text: string }[]; isError?: boolean };
-      };
-      return body.result;
+  const run = async (name: string, args: unknown) => {
+    const body = (await (
+      await call(userId, "write", "tools/call", { name, arguments: args })
+    ).json()) as {
+      result: { content: { text: string }[]; isError?: boolean };
     };
+    return body.result;
+  };
+
+  it("creates a status page, then updates the same slug", async () => {
+    const slug = `mcp-${workspaceId.slice(0, 8)}`;
+    const created = await run("save_status_page", {
+      slug,
+      title: "Mcp page",
+      monitors: [{ monitor: "website", label: "Site" }],
+    });
+    expect(created.content[0]!.text).toContain("Created");
+    const updated = await run("save_status_page", {
+      slug,
+      title: "Mcp page 2",
+      published: false,
+      monitors: [],
+    });
+    expect(updated.content[0]!.text).toContain("Updated");
+    expect(updated.content[0]!.text).toContain("0 monitors");
+    const missing = await run("save_status_page", {
+      slug,
+      title: "x",
+      monitors: [{ monitor: "nope" }],
+    });
+    expect(missing.isError).toBe(true);
+  });
+
+  it("opens an incident, posts an update and saves a postmortem", async () => {
     const opened = await run("create_incident", {
       title: "Slow site",
       impact: "degraded",

@@ -13,7 +13,6 @@ const RESERVED = new Set([
   "pages",
   "settings",
   "status",
-  "soroi",
 ]);
 
 export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;

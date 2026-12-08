@@ -23,6 +23,13 @@ import {
   listMonitors,
 } from "~/features/monitors/server/service";
 import { STATE_LABELS, summaryOf } from "~/features/monitors/states";
+import { publicPageUrl } from "~/features/pages/public-url";
+import {
+  createPage,
+  listPages,
+  setPageMonitors,
+  updatePage,
+} from "~/features/pages/server/service";
 
 // The person and agent behind one MCP call, from Account's relay token.
 export interface McpActor {
@@ -435,6 +442,67 @@ const writePostmortem = defineTool({
   },
 });
 
+const saveStatusPage = defineTool({
+  name: "save_status_page",
+  title: "Create or update a status page",
+  description:
+    "Creates a public status page at status.<domain>/<slug>, or updates the page with this slug in this workspace. The monitors list replaces the page's monitors, in this order. A label is the public name; monitor URLs never show.",
+  write: true,
+  input: z.object({
+    slug: z
+      .string()
+      .min(1)
+      .describe("Lower case letters, digits and dashes, e.g. acme."),
+    title: z.string().min(1).max(80),
+    published: z
+      .boolean()
+      .default(true)
+      .describe("False keeps it a draft that only members see."),
+    monitors: z
+      .array(
+        z.object({
+          monitor: z.string().min(1).describe("Monitor name or id."),
+          label: z.string().max(80).nullable().default(null),
+        }),
+      )
+      .max(100),
+  }),
+  async run(ctx, input) {
+    const known = await listMonitors(ctx.db, ctx.actor);
+    const items: { monitorId: string; label: string | null }[] = [];
+    const missing: string[] = [];
+    for (const entry of input.monitors) {
+      const text = entry.monitor.trim().toLowerCase();
+      const found =
+        known.find((item) => item.id === entry.monitor.trim()) ??
+        known.find((item) => item.name.trim().toLowerCase() === text);
+      if (!found) missing.push(entry.monitor);
+      else if (!items.some((item) => item.monitorId === found.id))
+        items.push({ monitorId: found.id, label: entry.label });
+    }
+    if (missing.length > 0) {
+      return fail(`No monitor named ${missing.join(", ")}.`);
+    }
+    const values = {
+      title: input.title,
+      slug: input.slug,
+      published: input.published,
+    };
+    const existing = (await listPages(ctx.db, ctx.actor)).find(
+      (item) => item.slug === input.slug.trim().toLowerCase(),
+    );
+    const row = existing
+      ? await updatePage(ctx.db, ctx.actor, existing.id, values)
+      : await createPage(ctx.db, ctx.actor, values);
+    await setPageMonitors(ctx.db, ctx.actor, row.id, items);
+    const link = publicPageUrl(row.slug);
+    return {
+      text: `${existing ? "Updated" : "Created"} "${row.title}" with ${items.length} monitors. ${row.published ? "Published" : "Draft"}: ${link}`,
+      data: { id: row.id, link, published: row.published },
+    };
+  },
+});
+
 export const tools: McpTool[] = [
   listMonitorsTool,
   readStatus,
@@ -445,4 +513,5 @@ export const tools: McpTool[] = [
   postIncidentUpdate,
   scheduleMaintenance,
   writePostmortem,
+  saveStatusPage,
 ];
