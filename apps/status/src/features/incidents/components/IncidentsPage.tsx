@@ -58,7 +58,7 @@ export function IncidentsPage() {
         sections.map(([title, list]) =>
           list.length > 0 ? (
             <section key={title} className="flex flex-col gap-3">
-              <h2 className="font-display text-lg font-medium tracking-tight">
+              <h2 className="text-fg-muted px-1 text-sm font-medium">
                 {title}
               </h2>
               <IncidentList items={list} />

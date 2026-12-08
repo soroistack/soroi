@@ -51,7 +51,7 @@ export function PageMonitors({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="font-display text-lg font-medium tracking-tight">
+        <h2 className="text-fg-muted px-1 text-sm font-medium">
           Monitors on this page
         </h2>
         <span className="text-fg-subtle text-caption">

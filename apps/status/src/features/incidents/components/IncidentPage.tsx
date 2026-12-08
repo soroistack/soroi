@@ -105,9 +105,7 @@ export function IncidentPage({ incidentId }: { incidentId: string }) {
         status={item.status}
       />
       <section className="flex flex-col gap-4">
-        <h2 className="font-display text-lg font-medium tracking-tight">
-          Updates
-        </h2>
+        <h2 className="text-fg-muted px-1 text-sm font-medium">Updates</h2>
         <Timeline updates={item.updates} zone={zone} />
       </section>
       {maintenance ? null : (

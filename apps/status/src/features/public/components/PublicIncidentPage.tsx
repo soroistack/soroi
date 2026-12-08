@@ -4,7 +4,10 @@ import { ArrowLeft } from "lucide-react";
 import { StatusLabel } from "~/features/incidents/components/StatusLabel";
 import { Timeline } from "~/features/incidents/components/Timeline";
 import { Markdown } from "~/features/markdown/components/Markdown";
-import { PublicFrame } from "~/features/public/components/PublicFrame";
+import {
+  PublicFrame,
+  PublicSection,
+} from "~/features/public/components/PublicFrame";
 import { useZone } from "~/features/session/components/use-zone";
 import { dateTime, duration, zoneLabel } from "~/features/time/format";
 import { useTRPC } from "~/platform/trpc-client";
@@ -29,7 +32,7 @@ export function PublicIncidentPage({
       slug={data.page.slug}
       preview={data.page.preview}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5 px-1">
         <Link
           to="/$slug"
           params={{ slug: data.page.slug }}
@@ -38,18 +41,17 @@ export function PublicIncidentPage({
           <ArrowLeft className="size-3.5" />
           Current status
         </Link>
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-title font-medium tracking-tight">
-            {item.title}
-          </h1>
+        <div className="flex flex-col gap-3">
           <StatusLabel
             kind={item.kind}
             status={item.status}
             impact={item.impact}
-            className="text-sm"
           />
+          <h1 className="font-display text-3xl font-medium tracking-tight">
+            {item.title}
+          </h1>
         </div>
-        <p className="text-fg-muted text-caption">
+        <p className="text-fg-muted">
           {maintenance && item.endsAt
             ? `Planned for ${dateTime(item.startsAt, zone)} to ${dateTime(item.endsAt, zone)} ${zoneLabel(zone)}.`
             : item.resolvedAt
@@ -60,21 +62,17 @@ export function PublicIncidentPage({
             : "Affects all systems."}
         </p>
       </div>
-      <section className="flex flex-col gap-4">
-        <h2 className="font-display text-lg font-medium tracking-tight">
-          Updates
-        </h2>
-        <Timeline updates={item.updates} zone={zone} />
-      </section>
+      <PublicSection title="Updates">
+        <div className="rounded-panel bg-surface px-5 py-5 sm:px-6">
+          <Timeline updates={item.updates} zone={zone} />
+        </div>
+      </PublicSection>
       {item.postmortem ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-display text-lg font-medium tracking-tight">
-            Postmortem
-          </h2>
-          <div className="rounded-panel bg-surface/70 p-5 sm:p-6">
+        <PublicSection title="Postmortem">
+          <div className="rounded-panel bg-surface p-5 sm:p-6">
             <Markdown text={item.postmortem} />
           </div>
-        </section>
+        </PublicSection>
       ) : null}
     </PublicFrame>
   );

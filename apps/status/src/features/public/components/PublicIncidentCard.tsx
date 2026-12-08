@@ -16,37 +16,30 @@ export function PublicIncidentCard({
   zone: string;
 }) {
   const latest = item.updates[0];
-  const tone =
-    item.kind === "maintenance"
-      ? "bg-state-maint/10"
-      : item.impact === "down"
-        ? "bg-state-down/10"
-        : "bg-state-warn/12";
   return (
-    <article className={`rounded-panel flex flex-col gap-3 p-5 sm:p-6 ${tone}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-medium">{item.title}</h3>
+    <article className="rounded-panel bg-surface flex flex-col gap-3 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <StatusLabel
           kind={item.kind}
           status={item.status}
           impact={item.impact}
         />
+        <span className="text-fg-subtle text-caption tabular-nums">
+          {item.kind === "maintenance" && item.endsAt
+            ? `${dateTime(item.startsAt, zone)} to ${dateTime(item.endsAt, zone)}`
+            : latest
+              ? dateTime(latest.createdAt, zone)
+              : dateTime(item.startsAt, zone)}
+        </span>
       </div>
-      {item.kind === "maintenance" && item.endsAt ? (
-        <p className="text-fg-muted text-caption tabular-nums">
-          {dateTime(item.startsAt, zone)} to {dateTime(item.endsAt, zone)}
-        </p>
-      ) : null}
+      <h3 className="text-lg font-medium tracking-tight">{item.title}</h3>
       {latest ? (
-        <div className="flex flex-col gap-1">
+        <div className="text-fg-muted">
           <Markdown text={latest.body} />
-          <span className="text-fg-subtle text-caption tabular-nums">
-            {dateTime(latest.createdAt, zone)}
-          </span>
         </div>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-fg-muted text-caption">
+      <div className="text-caption flex flex-wrap items-center justify-between gap-3 pt-1">
+        <span className="text-fg-subtle">
           {item.affected.length > 0
             ? `Affects ${item.affected.join(", ")}`
             : "Affects all systems"}
@@ -54,10 +47,10 @@ export function PublicIncidentCard({
         <Link
           to="/$slug/incidents/$incidentId"
           params={{ slug, incidentId: item.id }}
-          className="text-caption hover:text-fg text-fg-muted inline-flex items-center gap-1 font-medium"
+          className="text-fg-muted hover:text-fg group inline-flex items-center gap-1 font-medium transition-colors"
         >
           All updates
-          <ArrowRight className="size-3.5" />
+          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
     </article>

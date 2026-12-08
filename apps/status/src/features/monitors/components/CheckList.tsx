@@ -30,7 +30,7 @@ export function CheckList({ checks }: { checks: Check[] }) {
         return (
           <li
             key={item.id}
-            className="text-caption grid grid-cols-[7rem_4rem_1fr] items-baseline gap-x-4 px-5 py-1.5 sm:grid-cols-[9rem_4rem_4rem_1fr]"
+            className="text-caption grid grid-cols-[7rem_3.5rem_1fr] items-baseline gap-x-4 px-5 py-1.5 sm:grid-cols-[8rem_3.5rem_4.5rem_1fr]"
           >
             <span className="text-fg-muted tabular-nums">
               {dateTime(item.checkedAt, zone)}

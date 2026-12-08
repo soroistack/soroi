@@ -17,3 +17,11 @@ export const STATE_TEXT: Record<ShownState, string> = {
   maintenance: "text-state-maint",
   unknown: "text-fg-subtle",
 };
+
+export const STATE_RING: Record<ShownState, string> = {
+  operational: "ring-state-ok/20",
+  degraded: "ring-state-warn/25",
+  down: "ring-state-down/20",
+  maintenance: "ring-state-maint/20",
+  unknown: "ring-state-none",
+};

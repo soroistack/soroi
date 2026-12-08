@@ -59,9 +59,7 @@ export function PostmortemSection({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="font-display text-lg font-medium tracking-tight">
-          Postmortem
-        </h2>
+        <h2 className="text-fg-muted px-1 text-sm font-medium">Postmortem</h2>
         {postmortemAt && draft === null ? (
           <span className="text-fg-subtle text-caption">
             Saved {dateTime(postmortemAt, zone)}

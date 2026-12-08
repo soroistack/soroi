@@ -150,7 +150,7 @@ export function MonitorPage({ monitorId }: { monitorId: string }) {
           {stats.map(([label, value]) => (
             <div key={label} className="flex flex-col gap-0.5">
               <dt className="text-fg-subtle text-caption">Uptime {label}</dt>
-              <dd className="font-display text-xl font-medium tabular-nums">
+              <dd className="text-2xl font-medium tracking-tight tabular-nums">
                 {formatUptime(value)}
               </dd>
             </div>
@@ -164,16 +164,12 @@ export function MonitorPage({ monitorId }: { monitorId: string }) {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-medium tracking-tight">
-          Last checks
-        </h2>
+        <h2 className="text-fg-muted px-1 text-sm font-medium">Last checks</h2>
         <CheckList checks={item.recent} />
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-medium tracking-tight">
-          Incidents
-        </h2>
+        <h2 className="text-fg-muted px-1 text-sm font-medium">Incidents</h2>
         {incidents.length === 0 ? (
           <p className="text-fg-muted">
             No incidents or maintenance for this monitor.

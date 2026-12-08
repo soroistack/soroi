@@ -23,7 +23,7 @@ export function BadgeSection({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-lg font-medium tracking-tight">
+      <h2 className="text-fg-muted px-1 text-sm font-medium">
         Badge for your site
       </h2>
       <div className="rounded-panel bg-surface/70 flex flex-col gap-4 p-5">

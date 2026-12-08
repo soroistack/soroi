@@ -61,7 +61,7 @@ export function MonitorsPage() {
           </Button>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="rounded-panel bg-surface/70 flex flex-col p-1.5">
           {monitors.map((item) => (
             <MonitorRow key={item.id} item={item} />
           ))}

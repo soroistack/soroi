@@ -1,7 +1,6 @@
 import type { DayBar } from "~/features/history/days";
 import { cn } from "@soroi/ui";
 import { formatUptime } from "~/features/history/days";
-import { STATE_BG } from "~/features/monitors/components/state-colors";
 import { dayLabel } from "~/features/time/format";
 
 const DAY_TEXT: Record<DayBar["state"], string> = {
@@ -10,6 +9,15 @@ const DAY_TEXT: Record<DayBar["state"], string> = {
   degraded: "Slow answers",
   down: "Downtime",
   maintenance: "Maintenance",
+};
+
+// Good days stay soft, so the days with problems stand out.
+const DAY_BG: Record<DayBar["state"], string> = {
+  none: "bg-state-none",
+  operational: "bg-state-ok/45",
+  degraded: "bg-state-warn",
+  down: "bg-state-down",
+  maintenance: "bg-state-maint",
 };
 
 // 90 days on wide screens, the last 30 on phones. A hover shows the day and its uptime.
@@ -27,8 +35,8 @@ export function DayBars({
     <div className="flex min-w-0 flex-col gap-1.5">
       <div
         className={cn(
-          "flex items-stretch gap-px sm:gap-0.5",
-          size === "sm" ? "h-6" : "h-9",
+          "flex items-stretch gap-0.5",
+          size === "sm" ? "h-5" : "h-8",
         )}
         role="img"
         aria-label={`${bars.filter((bar) => bar.state === "down").length} days with downtime in the last ${bars.length} days`}
@@ -43,8 +51,8 @@ export function DayBars({
           >
             <span
               className={cn(
-                "block h-full rounded-xs transition-opacity group-hover:opacity-70",
-                STATE_BG[bar.state],
+                "block h-full rounded-full transition-opacity group-hover:opacity-60",
+                DAY_BG[bar.state],
               )}
             />
             <span

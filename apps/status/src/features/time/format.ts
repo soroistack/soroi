@@ -14,6 +14,10 @@ export function clock(date: Date, zone: string) {
   return format(new TZDate(date, zone), "HH:mm");
 }
 
+export function shortDate(date: Date, zone: string) {
+  return format(new TZDate(date, zone), "d MMM");
+}
+
 export function longDate(date: Date, zone: string) {
   return format(new TZDate(date, zone), "d MMMM yyyy");
 }
