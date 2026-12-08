@@ -22,7 +22,7 @@ export function RequestPanel({
     .join(" · ");
   return (
     <Panel title="Request">
-      <dl className="rounded-control border-line bg-surface border py-2">
+      <dl className="rounded-control bg-surface py-2">
         {request ? <Row label={request.method} value={request.url} /> : null}
         {userText ? <Row label="User" value={userText} /> : null}
         {Object.entries(request?.headers ?? {})

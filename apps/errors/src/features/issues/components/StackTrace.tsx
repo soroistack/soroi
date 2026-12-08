@@ -29,7 +29,7 @@ export function StackTrace({ exception }: { exception: ExceptionInfo }) {
       title="Stack trace"
       aside={exception.frames.length > 0 ? "Newest call first" : null}
     >
-      <div className="rounded-control border-line bg-surface flex flex-col overflow-hidden border">
+      <div className="rounded-control bg-surface flex flex-col overflow-hidden">
         <div className="border-line border-b px-4 py-3">
           <p className="font-mono text-sm break-words">
             <span className="text-danger font-medium">{exception.type}</span>

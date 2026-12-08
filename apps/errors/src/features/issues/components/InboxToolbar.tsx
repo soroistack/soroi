@@ -5,9 +5,9 @@ import { inputClasses } from "~/ui/input-classes";
 
 const route = getRouteApi("/_app/p/$project/");
 
-const chip =
-  "rounded-chip text-caption px-2 py-1 text-fg-muted transition-colors hover:text-fg hover:bg-raised/70";
-const chipActive = "bg-raised text-fg";
+const segment =
+  "rounded-chip flex h-8 items-center gap-1.5 px-3 text-sm text-fg-muted transition-colors hover:text-fg";
+const segmentActive = "bg-raised text-fg";
 
 export function InboxToolbar({
   counts,
@@ -29,8 +29,8 @@ export function InboxToolbar({
   ];
 
   return (
-    <div className="border-line flex flex-wrap items-center gap-x-6 gap-y-3 border-b px-4 py-3 sm:px-8">
-      <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="rounded-control bg-surface flex items-center gap-0.5 p-1">
         {tabs.map((item) => (
           <Link
             key={item.id}
@@ -40,10 +40,10 @@ export function InboxToolbar({
               ...search,
               tab: item.id === "inbox" ? undefined : item.id,
             }}
-            className={cn(chip, "text-sm", tab === item.id && chipActive)}
+            className={cn(segment, tab === item.id && segmentActive)}
           >
-            {item.label}{" "}
-            <span className="text-fg-subtle font-mono text-xs">
+            {item.label}
+            <span className="text-fg-subtle font-mono text-xs tabular-nums">
               {item.count}
             </span>
           </Link>
@@ -70,7 +70,7 @@ export function InboxToolbar({
           defaultValue={search.q}
           placeholder="Search errors"
           aria-label="Search errors"
-          className={cn(inputClasses, "h-9 pl-9")}
+          className={cn(inputClasses, "h-10 pl-9")}
         />
       </form>
     </div>

@@ -16,7 +16,7 @@ export function ReportRow({
     <Link
       to="/p/$project/reports/$reportId"
       params={{ project, reportId: String(report.id) }}
-      className="hover:bg-raised/40 grid grid-cols-1 gap-3 px-4 py-3.5 transition-colors sm:px-8 md:grid-cols-[minmax(0,1fr)_auto]"
+      className="hover:bg-raised/50 grid grid-cols-1 gap-3 px-5 py-3.5 transition-colors md:grid-cols-[minmax(0,1fr)_auto]"
     >
       <div className="flex min-w-0 flex-col gap-1">
         <span className="truncate font-medium">{report.message}</span>

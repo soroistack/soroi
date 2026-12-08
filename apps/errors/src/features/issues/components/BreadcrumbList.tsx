@@ -8,7 +8,7 @@ export function BreadcrumbList({ breadcrumbs }: { breadcrumbs: Breadcrumb[] }) {
       title="What happened before"
       aside={`${breadcrumbs.length} breadcrumbs`}
     >
-      <ol className="rounded-control border-line bg-surface divide-line divide-y border">
+      <ol className="rounded-control bg-surface divide-line divide-y">
         {breadcrumbs.map((crumb, index) => (
           <li
             key={index}

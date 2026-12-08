@@ -14,7 +14,7 @@ export function FirstEventStatus({ project }: { project: string }) {
 
   if (!latest) {
     return (
-      <div className="rounded-control border-line bg-surface flex items-center gap-3 border px-4 py-3">
+      <div className="rounded-control bg-surface flex items-center gap-3 px-4 py-3">
         <span className="relative flex size-2.5">
           <span className="bg-accent absolute inline-flex size-full animate-ping rounded-full opacity-60" />
           <span className="bg-accent relative inline-flex size-2.5 rounded-full" />
@@ -27,10 +27,10 @@ export function FirstEventStatus({ project }: { project: string }) {
     );
   }
   return (
-    <div className="rounded-control border-add/30 bg-add-bg flex flex-wrap items-center gap-3 border px-4 py-3">
+    <div className="rounded-control bg-add-bg flex flex-wrap items-center gap-3 px-4 py-3">
       <span className="bg-add size-2.5 rounded-full" />
       <span className="text-sm">
-        Hibi works. The last error came in{" "}
+        It works. The last error came in{" "}
         {formatRelative(latest.timestamp, data.now)}.
       </span>
       <Link

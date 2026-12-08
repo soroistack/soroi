@@ -1,14 +1,28 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation, useParams } from "@tanstack/react-router";
 import { findGuide } from "~/features/docs/guides";
+import { ProjectStatus } from "~/features/projects/components/ProjectStatus";
 import { useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 
-const activeTab =
-  "text-fg after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-accent";
-
 const tabClasses =
-  "relative flex h-11 items-center gap-2 px-1 text-sm text-fg-muted transition-colors hover:text-fg data-[status=active]:text-fg data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:-bottom-px data-[status=active]:after:h-0.5 data-[status=active]:after:bg-accent";
+  "relative flex h-10 shrink-0 items-center gap-2 px-1 text-sm text-fg-muted transition-colors hover:text-fg data-[status=active]:text-fg data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:bottom-0 data-[status=active]:after:h-0.5 data-[status=active]:after:rounded-full data-[status=active]:after:bg-accent";
+
+const activeTab =
+  "text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent";
+
+function Count({ value, alert = false }: { value: number; alert?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "rounded-chip text-2xs min-w-5 px-1.5 py-0.5 text-center font-mono tabular-nums",
+        alert ? "bg-plasma/15 text-plasma" : "bg-raised text-fg-muted",
+      )}
+    >
+      {value}
+    </span>
+  );
+}
 
 export function ProjectLayout() {
   const trpc = useTRPC();
@@ -24,18 +38,24 @@ export function ProjectLayout() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="border-line shrink-0 border-b">
-        <div className="flex flex-col gap-1 px-4 pt-5 sm:px-8">
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <h1 className="font-display text-xl font-medium tracking-tight">
-              {project.name}
-            </h1>
-            <span className="text-caption text-fg-subtle font-mono">
-              {project.id} ·{" "}
-              {findGuide(project.platform)?.name ?? project.platform}
-            </span>
+      <div className="bg-surface/60 shrink-0">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 pt-5 sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <div className="flex min-w-0 items-baseline gap-3">
+              <h1 className="font-display truncate text-xl font-medium tracking-tight">
+                {project.name}
+              </h1>
+              <span className="text-caption text-fg-subtle shrink-0">
+                {findGuide(project.platform)?.name ?? project.platform}
+              </span>
+            </div>
+            <ProjectStatus
+              project={slug}
+              latest={project.latestEvent}
+              now={project.now}
+            />
           </div>
-          <nav className="-mb-px flex gap-6 overflow-x-auto">
+          <nav className="flex [scrollbar-width:none] gap-6 overflow-x-auto overflow-y-hidden">
             <Link
               to="/p/$project"
               params={params}
@@ -43,16 +63,7 @@ export function ProjectLayout() {
               className={cn(tabClasses, onIssuePage && activeTab)}
             >
               Issues
-              <span
-                className={cn(
-                  "text-2xs font-mono",
-                  project.counts.regressed > 0
-                    ? "text-plasma"
-                    : "text-fg-subtle",
-                )}
-              >
-                {open}
-              </span>
+              <Count value={open} alert={project.counts.regressed > 0} />
             </Link>
             <Link
               to="/p/$project/reports"
@@ -60,9 +71,7 @@ export function ProjectLayout() {
               className={tabClasses}
             >
               Reports
-              <span className="text-2xs text-fg-subtle font-mono">
-                {project.reportCount}
-              </span>
+              <Count value={project.reportCount} />
             </Link>
             <Link to="/p/$project/setup" params={params} className={tabClasses}>
               Setup
@@ -71,7 +80,9 @@ export function ProjectLayout() {
         </div>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <Outlet />
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">
+          <Outlet />
+        </div>
       </div>
     </div>
   );

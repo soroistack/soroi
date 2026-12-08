@@ -19,7 +19,7 @@ export function ReportPage() {
 
   return (
     <div className="flex flex-col">
-      <div className="border-line flex flex-col gap-4 border-b px-4 py-5 sm:px-8">
+      <div className="flex flex-col gap-4 px-4 pt-6 sm:px-8">
         <Link
           to="/p/$project/reports"
           params={{ project }}

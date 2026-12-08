@@ -20,7 +20,7 @@ export function EventNav({
   const params = { project, issueId: String(issueId) };
   const navClass = cn(buttonVariants({ size: "icon", variant: "ghost" }));
   return (
-    <div className="rounded-control border-line bg-surface flex flex-wrap items-center gap-x-4 gap-y-2 border px-3 py-2">
+    <div className="rounded-control bg-surface flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
       <div className="flex items-center gap-1">
         {event.newerId ? (
           <Link
