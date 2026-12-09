@@ -208,7 +208,7 @@ async function checkDelete(db: DbOrTx, workspaceId: string, networkId: string) {
   // Hetzner would detach the servers in the background. Dokkr asks for it on purpose instead.
   if (attached.length > 0) {
     throw refuse(
-      `Network "${network.name}" still has ${attached.length} ${attached.length === 1 ? "server" : "servers"}: ${attached.map((entry) => `"${entry.server.name}"`).join(", ")}. Detach them first.`,
+      `Network "${network.name}" still has servers attached: ${attached.map((entry) => `"${entry.server.name}"`).join(", ")}. Detach them first.`,
     );
   }
   return network;

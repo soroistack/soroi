@@ -47,9 +47,9 @@ export function LaunchSummary({
           />
         </span>
         <span className="text-fg-subtle font-mono text-xs tabular-nums">
-          {t("servers.launchSummary.about")}
-          {format.money(Math.ceil(hourlyMillicents / 1000))}
-          {t("servers.launchSummary.hBilledHourlyCapped")}
+          {t("servers.launchSummary.about", {
+            price: format.money(Math.ceil(hourlyMillicents / 1000)),
+          })}
         </span>
       </div>
       <dl className="flex flex-col gap-2 text-sm">

@@ -47,8 +47,9 @@ export function PrivateNetworkPicker({
       </div>
       {networks.length === 0 ? (
         <p className="text-fg-subtle text-xs">
-          {t("servers.privateNetworkPicker.noNetworkHasA")}
-          {zone ?? t("servers.privateNetworkPicker.thisZone")}.
+          {zone
+            ? t("servers.privateNetworkPicker.noNetworkHasA", { zone })
+            : t("servers.privateNetworkPicker.noNetworkInThisZone")}
         </p>
       ) : null}
     </div>

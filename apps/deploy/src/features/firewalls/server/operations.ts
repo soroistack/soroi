@@ -141,7 +141,7 @@ async function checkApply(
   );
   if (full.length > 0) {
     throw refuse(
-      `${serverList(full)} already ${full.length === 1 ? "has" : "have"} ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Soroi Deploy egress guard. Remove one first.`,
+      `Firewall limit reached on ${serverList(full)}: a server can have ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Soroi Deploy egress guard. Remove one first.`,
     );
   }
   return { firewall, servers };

@@ -10,6 +10,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, Hourglass } from "lucide-react";
 import { toast } from "sonner";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
+import { Rich } from "~/features/i18n/components/Rich";
 import { useT } from "~/features/i18n/use-t";
 import { StockHistory } from "~/features/servers/components/StockHistory";
 import {
@@ -84,13 +85,22 @@ export function StockWaitList() {
                 <span className="text-fg text-sm">
                   <span className="font-mono">{wait.label}</span>
                   <span className="text-fg-muted">
-                    {wait.operation === "server.create"
-                      ? " · launch "
-                      : " · resize to "}
-                    <span className="font-mono uppercase">
-                      {wait.serverType}
-                    </span>{" "}
-                    {t("servers.stockWaitList.in", { city: wait.city })}
+                    {" · "}
+                    <Rich
+                      id={
+                        wait.operation === "server.create"
+                          ? "servers.stockWaitList.launchIn"
+                          : "servers.stockWaitList.resizeIn"
+                      }
+                      values={{ type: wait.serverType, city: wait.city }}
+                      tags={{
+                        type: (children) => (
+                          <span className="font-mono uppercase">
+                            {children}
+                          </span>
+                        ),
+                      }}
+                    />
                   </span>
                 </span>
                 <span className="text-fg-subtle text-xs">

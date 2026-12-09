@@ -123,12 +123,12 @@ function assertSameLocation(volumeLocation: string, server: ServerRow) {
   }
 }
 
-async function assertDetached(db: DbOrTx, volume: VolumeRow, next: string) {
+async function assertDetached(db: DbOrTx, volume: VolumeRow) {
   const attached = await attachedServer(db, volume);
   if (attached) {
     throw new TRPCError({
       code: "CONFLICT",
-      message: `Volume "${volume.name}" is attached to server ${serverLabel(attached)}. ${next}`,
+      message: `Volume "${volume.name}" is attached to server ${serverLabel(attached)}. Detach it first.`,
     });
   }
 }
@@ -299,7 +299,7 @@ export function createVolumeOperations(deps: VolumeDeps = defaultCloudDeps) {
     plan: async ({ db, workspace }, input) => {
       const volume = await requireVolume(db, workspace.id, input.id);
       const server = await requireServer(db, workspace.id, input.serverId);
-      await assertDetached(db, volume, "Detach it first.");
+      await assertDetached(db, volume);
       assertSameLocation(volume.data.location, server);
       return {
         summary: `Attach volume "${volume.name}" to server "${server.name}"`,
@@ -319,7 +319,7 @@ export function createVolumeOperations(deps: VolumeDeps = defaultCloudDeps) {
     execute: async ({ db, workspace, trackActions }, input) => {
       const volume = await requireVolume(db, workspace.id, input.id);
       const server = await requireServer(db, workspace.id, input.serverId);
-      await assertDetached(db, volume, "Detach it first.");
+      await assertDetached(db, volume);
       assertSameLocation(volume.data.location, server);
       const provider = await getResourceProvider(db, volume, deps);
       const action = await provider.attachVolume(Number(volume.hetznerId), {
@@ -489,7 +489,7 @@ export function createVolumeOperations(deps: VolumeDeps = defaultCloudDeps) {
     input: volumeIdInput,
     plan: async ({ db, workspace }, input) => {
       const volume = await requireVolume(db, workspace.id, input.id);
-      await assertDetached(db, volume, "Detach it before you delete it.");
+      await assertDetached(db, volume);
       return {
         summary: `Delete volume "${volume.name}"`,
         effects: [
@@ -505,7 +505,7 @@ export function createVolumeOperations(deps: VolumeDeps = defaultCloudDeps) {
     },
     execute: async ({ db, workspace }, input) => {
       const volume = await requireVolume(db, workspace.id, input.id);
-      await assertDetached(db, volume, "Detach it before you delete it.");
+      await assertDetached(db, volume);
       const provider = await getResourceProvider(db, volume, deps);
       try {
         await provider.deleteVolume(Number(volume.hetznerId));

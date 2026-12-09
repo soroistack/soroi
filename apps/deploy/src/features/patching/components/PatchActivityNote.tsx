@@ -27,9 +27,9 @@ export function PatchActivityNote({
           search={{ type: "patch.applied" }}
           className="hover:text-fg underline-offset-4 hover:underline"
         >
-          {data.appliedThisWeek}{" "}
-          {data.appliedThisWeek === 1 ? "patch" : "patches"}{" "}
-          {t("patching.patchActivityNote.appliedAutomaticallyThisWeek")}
+          {t("patching.patchActivityNote.appliedAutomaticallyThisWeek", {
+            count: data.appliedThisWeek,
+          })}
         </Link>
       ) : (
         <span>{t("patching.patchActivityNote.noPatchesNeededThis")}</span>

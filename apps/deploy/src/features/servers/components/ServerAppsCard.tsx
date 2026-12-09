@@ -129,12 +129,10 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
           )}
           <span className="text-fg-subtle">
             {t("servers.serverAppsCard.appsUseTheSystem", {
-              mb: formatMb(data.headroom.appsMb),
-              mb2: formatMb(data.headroom.systemMb),
-            })}
-            {formatMb(Math.max(0, data.headroom.freeMb))}{" "}
-            {t("servers.serverAppsCard.freeOf", {
-              mb: formatMb(data.headroom.totalMb),
+              apps: formatMb(data.headroom.appsMb),
+              system: formatMb(data.headroom.systemMb),
+              free: formatMb(Math.max(0, data.headroom.freeMb)),
+              total: formatMb(data.headroom.totalMb),
             })}
           </span>
         </p>

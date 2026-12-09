@@ -135,7 +135,9 @@ export function createStorageBoxOperations(
     if (!entry.prices.some((price) => price.location === location)) {
       const where = entry.prices.map((price) => price.location).join(", ");
       throw refuse(
-        `${type.toUpperCase()} is not sold in ${cityOf(location)}. Pick ${where || "another location"}.`,
+        where
+          ? `${type.toUpperCase()} is not sold in ${cityOf(location)}. Pick one of these locations: ${where}.`
+          : `${type.toUpperCase()} is not sold in ${cityOf(location)}. Pick another location.`,
       );
     }
     return entry;

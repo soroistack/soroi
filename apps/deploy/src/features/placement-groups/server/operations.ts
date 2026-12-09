@@ -39,7 +39,7 @@ async function assertNameFree(db: DbOrTx, workspaceId: string, name: string) {
 function hasServersError(name: string, count: number) {
   return new TRPCError({
     code: "CONFLICT",
-    message: `Placement group "${name}" still has ${count} ${count === 1 ? "server" : "servers"}. Remove them from the group or delete them first.`,
+    message: `Placement group "${name}" still has servers (${count}). Remove them from the group or delete them first.`,
   });
 }
 

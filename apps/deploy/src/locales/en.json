@@ -552,11 +552,10 @@
       "imageOnDisk": "Image on disk",
       "persistentData": "Persistent data",
       "restarts": "Restarts",
-      "theServerPageCompares": "The server page compares all apps on",
-      "andSaysWhenIt": "and says when it is time to upgrade.",
+      "serverPageComparesOn": "The server page compares all apps on {name} and says when it is time to upgrade.",
+      "serverPageComparesAll": "The server page compares all apps on the server and says when it is time to upgrade.",
       "memoryOfWhatThe": "Memory of what the server can give it",
-      "memoryOfLimit": "Memory of its {limit} MB limit",
-      "theServer": "the server"
+      "memoryOfLimit": "Memory of its {limit} MB limit"
     },
     "moveAppCard": {
       "moveToAnotherServer": "Move to another server",
@@ -712,8 +711,7 @@
     },
     "sshTab": {
       "ssh": "SSH",
-      "logInAsRoot": "Log in as root with one of your",
-      "sshKeys": "SSH keys",
+      "logInAsRoot": "Log in as root with one of your <link>SSH keys</link>.",
       "sshIntoTheApp": "SSH into the app's container",
       "theAppHasNo": "The app has no running container yet. Deploy it first.",
       "sshIntoTheServer": "SSH into the server",
@@ -1594,7 +1592,7 @@
       "certificateIsInUseRemove": "Certificate \"{name}\" is in use{value}. Remove it from the HTTPS services first.",
       "certificateNotFound": "Certificate not found.",
       "isNotADomainName": "{value} is not a domain name. Use e.g. example.com or *.example.com.",
-      "notInADnsZone": "{outside} {value} not in a DNS zone of this workspace. Create the zone first.",
+      "notInADnsZone": "These domains are not in a DNS zone of this workspace: {outside}. Create the zone first.",
       "pasteAPemCertificateThat": "Paste a PEM certificate that starts with -----BEGIN CERTIFICATE-----.",
       "pasteAnUnencryptedPemPrivate": "Paste an unencrypted PEM private key that starts with -----BEGIN PRIVATE KEY-----.",
       "soroiDeployCouldNotUpload": "Soroi Deploy could not upload the certificate now. Try again.",
@@ -1735,7 +1733,7 @@
     "firewalls": {
       "aFirewallNamedAlreadyExists": "A firewall named \"{name}\" already exists. Choose another name.",
       "addAtLeastOneIp": "Add at least one IP range, e.g. 0.0.0.0/0 and ::/0 for everyone.",
-      "alreadyFirewallsIncludingTheSoroi": "{serverList} already {value} {MAX_FIREWALLS_PER_SERVER} firewalls, including the Soroi Deploy egress guard. Remove one first.",
+      "alreadyFirewallsIncludingTheSoroi": "Firewall limit reached on {serverList}: a server can have {MAX_FIREWALLS_PER_SERVER} firewalls, including the Soroi Deploy egress guard. Remove one first.",
       "enterAPortSuchAs": "Enter a port such as 22, a range such as 1024-5000, or any.",
       "firewallAlreadyProtects": "Firewall \"{name}\" already protects {serverList}.",
       "firewallDoesNotProtect": "Firewall \"{name}\" does not protect {serverList}.",
@@ -1789,7 +1787,7 @@
       "enterAnIpv4AddressSuch": "Enter an IPv4 address such as 10.0.0.5.",
       "enterAnIpv4AddressSuch2": "Enter an IPv4 address such as 10.0.1.5.",
       "networkHasNoSubnet": "Network \"{name}\" has no subnet {ipRange}.",
-      "networkStillHasDetachThem": "Network \"{name}\" still has {length} {value}: {value2}. Detach them first.",
+      "networkStillHasDetachThem": "Network \"{name}\" still has servers attached: {serverList}. Detach them first.",
       "pickAServer": "Pick a server.",
       "serverAlreadyUsesPickAnother": "Server \"{name}\" already uses {ip}. Pick another IP.",
       "serverIsAlreadyInNetwork": "Server \"{name}\" is already in network \"{name2}\".",
@@ -1879,7 +1877,7 @@
     "placementGroups": {
       "aPlacementGroupNamedAlready": "A placement group named \"{name}\" already exists. Choose another name.",
       "placementGroupNotFound": "Placement group not found.",
-      "placementGroupStillHasRemove": "Placement group \"{name}\" still has {count} {value}. Remove them from the group or delete them first."
+      "placementGroupStillHasRemove": "Placement group \"{name}\" still has servers ({count}). Remove them from the group or delete them first."
     },
     "platform": {
       "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS is not JSON.",
@@ -1968,7 +1966,8 @@
     "storageBoxes": {
       "aStorageBoxNamedAlready": "A Storage Box named \"{name}\" already exists. Choose another name.",
       "enterAFolderEG": "Enter a folder, e.g. backups/web-1.",
-      "isNotSoldInPick": "{type} is not sold in {cityOf}. Pick {value}.",
+      "isNotSoldInPick": "{type} is not sold in {cityOf}. Pick one of these locations: {where}.",
+      "isNotSoldInPickAnother": "{type} is not sold in {cityOf}. Pick another location.",
       "onlyAPersonCanCreate": "Only a person can create Storage Box passwords.",
       "pickADayOfThe": "Pick a day of the week or a day of the month, not both.",
       "pickAStorageBoxType": "Pick a Storage Box type, e.g. bx11.",
@@ -1984,7 +1983,7 @@
       "serverIsInAndThe": "Server \"{name}\" is in {place} and the volume is in {place2}. A volume attaches only to a server in its own location.",
       "useWholeGigabytes": "Use whole gigabytes.",
       "volumeAlreadyHasGb": "Volume \"{name}\" already has {sizeGb} GB.",
-      "volumeIsAttachedToServer": "Volume \"{name}\" is attached to server {serverLabel}. {next}",
+      "volumeIsAttachedToServer": "Volume \"{name}\" is attached to server {serverLabel}. Detach it first.",
       "volumeIsNotAttachedTo": "Volume \"{name}\" is not attached to a server.",
       "volumeNotFound": "Volume not found.",
       "volumesAreAtLeastGb": "Volumes are at least {MIN_VOLUME_GB} GB.",
@@ -2269,7 +2268,7 @@
       "onYourServers": "On your servers"
     },
     "patchActivityNote": {
-      "appliedAutomaticallyThisWeek": "applied automatically this week",
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# patch} other {# patches}} applied automatically this week",
       "noPatchesNeededThis": "No patches needed this week",
       "ready": "{count, plural, one {# patch} other {# patches}} ready to confirm"
     },
@@ -2337,7 +2336,7 @@
     "launchReview": {
       "thisHappensInThis": "This happens, in this order, when you launch:",
       "back": "Back",
-      "launchFor": "Launch for",
+      "launchFor": "Launch for {price}",
       "nowPlusMonthly": "{once} now + {monthly}/mo"
     }
   },
@@ -2412,8 +2411,7 @@
     },
     "launchSummary": {
       "perMonthExclVat": "Per month, excl. VAT",
-      "about": "about",
-      "hBilledHourlyCapped": "/h, billed hourly, capped monthly",
+      "about": "about {price}/h, billed hourly, capped monthly",
       "launchServer": "Launch server",
       "queueLaunch": "Queue launch",
       "youReviewTheExact": "You review the exact plan before anything runs."
@@ -2460,8 +2458,8 @@
       "privateNetwork": "Private network",
       "noPrivateNetwork": "No private network",
       "publicIpsAreEnough": "Public IPs are enough for apps.",
-      "noNetworkHasA": "No network has a subnet in",
-      "thisZone": "this zone"
+      "noNetworkHasA": "No network has a subnet in {zone}.",
+      "noNetworkInThisZone": "No network has a subnet in this zone."
     },
     "rebuildServerDialog": {
       "rebuild": "Rebuild",
@@ -2501,8 +2499,7 @@
       "newApp": "New app",
       "sharedPostgresUpTo": "Shared Postgres, up to {mb}",
       "noSharedPostgresYet": "No shared Postgres yet",
-      "appsUseTheSystem": "· apps use {mb}, the system keeps {mb2},",
-      "freeOf": "free of {mb}",
+      "appsUseTheSystem": "· apps use {apps}, the system keeps {system}, {free} free of {total}",
       "noAppsHereYet": "No apps here yet.",
       "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}",
       "title": "Apps on this server ({count})",
@@ -2552,8 +2549,7 @@
     },
     "serverSshCard": {
       "ssh": "SSH",
-      "logInAsRoot": "Log in as root with one of your",
-      "sshKeys": "SSH keys",
+      "logInAsRoot": "Log in as root with one of your <link>SSH keys</link>.",
       "logInToThe": "Log in to the server",
       "noPublicIp": "No public IP."
     },
@@ -2590,13 +2586,14 @@
     },
     "stockWaitList": {
       "waitingForStock": "Waiting for stock",
-      "in": "in {city}",
       "queued": "Queued",
       "failed": "Failed: {error}",
       "open": "Open",
       "history": "History",
       "cancel": "Cancel",
-      "description": "Soroi Deploy checks every {minutes} minutes and runs each one as soon as its location has stock."
+      "description": "Soroi Deploy checks every {minutes} minutes and runs each one as soon as its location has stock.",
+      "launchIn": "launch <type>{type}</type> in {city}",
+      "resizeIn": "resize to <type>{type}</type> in {city}"
     },
     "volumePicker": {
       "noFreeVolumeIn": "No free volume in {city}. Volumes attach only to servers in their own location.",
@@ -2823,8 +2820,7 @@
       "search": "Search…"
     },
     "confirmDialog": {
-      "type": "Type",
-      "toConfirm": "to confirm"
+      "typeToConfirm": "Type <code>{text}</code> to confirm"
     },
     "dialog": {
       "close": "Close"
@@ -2891,10 +2887,10 @@
       "feedsNotReadYet": "Feeds not read yet",
       "nothingCriticalCameOut": "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days.",
       "theFirstReadOf": "The first read of the feeds runs in the background and takes a few minutes.",
-      "newSince": "{count} new since your last visit, {ago}.",
+      "newSince": "{count, plural, one {# new} other {# new}} since your last visit, {ago}.",
       "nothingNew": "Nothing new since your last visit, {ago}.",
       "critical": "{count, plural, one {# critical patch} other {# critical patches}} for the common web stack.",
-      "exploited": "{count} already exploited in the wild.",
+      "exploited": "{count, plural, one {# already exploited} other {# already exploited}} in the wild.",
       "feedsRead": "Feeds read {ago}"
     },
     "copy": {
@@ -2910,7 +2906,7 @@
     },
     "fixedIn": "Fixed in {version}",
     "patchCves": {
-      "fixes": "This patch fixes {count} vulnerabilities",
+      "fixes": "This patch fixes {count, plural, one {# vulnerability} other {# vulnerabilities}}",
       "source": "Source"
     },
     "patchDetails": {

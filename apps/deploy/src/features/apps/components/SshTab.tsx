@@ -1,6 +1,7 @@
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import { Link } from "@tanstack/react-router";
 import { containerSsh } from "~/features/apps/container-shell";
+import { Rich } from "~/features/i18n/components/Rich";
 import { useT } from "~/features/i18n/use-t";
 import { sshLogin } from "~/features/servers/ssh-login";
 import { Card } from "~/ui/Card";
@@ -15,13 +16,16 @@ export function SshTab({ app }: { app: AppDetailData }) {
     <Card
       title={t("apps.sshTab.ssh")}
       description={
-        <>
-          {t("apps.sshTab.logInAsRoot")}
-          <Link to="/ssh-keys" className="text-fg hover:text-ion underline">
-            {t("apps.sshTab.sshKeys")}
-          </Link>
-          .
-        </>
+        <Rich
+          id="apps.sshTab.logInAsRoot"
+          tags={{
+            link: (children) => (
+              <Link to="/ssh-keys" className="text-fg hover:text-ion underline">
+                {children}
+              </Link>
+            ),
+          }}
+        />
       }
     >
       <div className="flex flex-col gap-3">

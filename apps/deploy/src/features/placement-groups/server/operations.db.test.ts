@@ -294,7 +294,7 @@ describe.skipIf(!databaseUrl)("placement group operations (database)", () => {
 
     await expect(
       plan(owner, "placement_group.delete", { id: group.id }),
-    ).rejects.toThrow("still has 1 server");
+    ).rejects.toThrow("still has servers (1)");
     await expect(
       plan(other, "placement_group.delete", { id: group.id }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });

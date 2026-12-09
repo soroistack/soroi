@@ -1,5 +1,6 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { Link } from "@tanstack/react-router";
+import { Rich } from "~/features/i18n/components/Rich";
 import { useT } from "~/features/i18n/use-t";
 import { sshLogin } from "~/features/servers/ssh-login";
 import { Card } from "~/ui/Card";
@@ -13,13 +14,16 @@ export function ServerSshCard({ server }: { server: ServerDetailData }) {
     <Card
       title={t("servers.serverSshCard.ssh")}
       description={
-        <>
-          {t("servers.serverSshCard.logInAsRoot")}
-          <Link to="/ssh-keys" className="text-fg hover:text-ion underline">
-            {t("servers.serverSshCard.sshKeys")}
-          </Link>
-          .
-        </>
+        <Rich
+          id="servers.serverSshCard.logInAsRoot"
+          tags={{
+            link: (children) => (
+              <Link to="/ssh-keys" className="text-fg hover:text-ion underline">
+                {children}
+              </Link>
+            ),
+          }}
+        />
       }
     >
       {address ? (

@@ -32,15 +32,16 @@ export function LaunchReview({ plan, onBack, onLaunch }: LaunchReviewProps) {
           {t("projects.launchReview.back")}
         </Button>
         <Button variant="primary" size="lg" onClick={onLaunch}>
-          {t("projects.launchReview.launchFor")}
-          {plan.cost.oneOffCents
-            ? t("projects.launchReview.nowPlusMonthly", {
-                once: format.money(plan.cost.oneOffCents),
-                monthly: format.money(plan.cost.monthlyCents),
-              })
-            : t("common.perMonth", {
-                price: format.money(plan.cost.monthlyCents),
-              })}
+          {t("projects.launchReview.launchFor", {
+            price: plan.cost.oneOffCents
+              ? t("projects.launchReview.nowPlusMonthly", {
+                  once: format.money(plan.cost.oneOffCents),
+                  monthly: format.money(plan.cost.monthlyCents),
+                })
+              : t("common.perMonth", {
+                  price: format.money(plan.cost.monthlyCents),
+                }),
+          })}
         </Button>
       </div>
     </div>
