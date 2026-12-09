@@ -2101,7 +2101,8 @@
       "deploying": "Uvajanje",
       "down": "Ne deluje",
       "stopped": "Ustavljena",
-      "aria": "Aplikacija {name}, {state}"
+      "aria": "Aplikacija {name}, {state}",
+      "deployFailed": "Uvedba ni uspela"
     },
     "load": {
       "calm": "Mirno",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Strežniki so mirni.",
       "ready": "Strežniki so pripravljeni",
       "allLive": "{count, plural, one {Aplikacija je v živo} two {Obe aplikaciji sta v živo} few {Vse # aplikacije so v živo} other {Vseh # aplikacij je v živo}}",
-      "calm": "{count, plural, one {Strežnik je miren.} two {# strežnika, oba mirna.} few {# strežniki, vsi mirni.} other {# strežnikov, vsi mirni.}}"
+      "calm": "{count, plural, one {Strežnik je miren.} two {# strežnika, oba mirna.} few {# strežniki, vsi mirni.} other {# strežnikov, vsi mirni.}}",
+      "deployFailed": "Uvedba ni uspela: {names}",
+      "deployFailedNote": "Uvedba ni uspela: {names}.",
+      "stillRuns": "Obiskovalci še vedno dobijo prejšnjo različico."
     },
     "setupStatus": {
       "pendingDelegation": "Čakanje na imenske strežnike",

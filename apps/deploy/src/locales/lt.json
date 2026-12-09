@@ -2101,7 +2101,8 @@
       "deploying": "Diegiama",
       "down": "Neveikia",
       "stopped": "Sustabdyta",
-      "aria": "Programa {name}, {state}"
+      "aria": "Programa {name}, {state}",
+      "deployFailed": "Diegimas nepavyko"
     },
     "load": {
       "calm": "Ramus",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Serveriai ramūs.",
       "ready": "Serveriai paruošti",
       "allLive": "{count, plural, one {# programa veikia} few {Visos # programos veikia} many {Visos # programos veikia} other {Visos # programų veikia}}",
-      "calm": "{count, plural, one {Serveris ramus.} few {# serveriai, visi ramūs.} many {# serverio, visi ramūs.} other {# serverių, visi ramūs.}}"
+      "calm": "{count, plural, one {Serveris ramus.} few {# serveriai, visi ramūs.} many {# serverio, visi ramūs.} other {# serverių, visi ramūs.}}",
+      "deployFailed": "Diegimas nepavyko: {names}",
+      "deployFailedNote": "Diegimas nepavyko: {names}.",
+      "stillRuns": "Lankytojai vis dar gauna ankstesnę versiją."
     },
     "setupStatus": {
       "pendingDelegation": "Laukiama vardų serverių",

@@ -2101,7 +2101,8 @@
       "deploying": "Déploiement en cours",
       "down": "En panne",
       "stopped": "Arrêtée",
-      "aria": "Application {name}, {state}"
+      "aria": "Application {name}, {state}",
+      "deployFailed": "Échec du déploiement"
     },
     "load": {
       "calm": "Calme",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Les serveurs sont calmes.",
       "ready": "Les serveurs sont prêts",
       "allLive": "{count, plural, one {L’application est en production} many {Les # applications sont en production} other {Les # applications sont en production}}",
-      "calm": "{count, plural, one {Le serveur est calme.} many {# serveurs, tous calmes.} other {# serveurs, tous calmes.}}"
+      "calm": "{count, plural, one {Le serveur est calme.} many {# serveurs, tous calmes.} other {# serveurs, tous calmes.}}",
+      "deployFailed": "Échec du déploiement: {names}",
+      "deployFailedNote": "Échec du déploiement: {names}.",
+      "stillRuns": "Les visiteurs reçoivent toujours la version précédente."
     },
     "setupStatus": {
       "pendingDelegation": "En attente des serveurs de noms",

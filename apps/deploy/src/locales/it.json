@@ -2101,7 +2101,8 @@
       "deploying": "Distribuzione in corso",
       "down": "Non attiva",
       "stopped": "Fermata",
-      "aria": "App {name}, {state}"
+      "aria": "App {name}, {state}",
+      "deployFailed": "Distribuzione non riuscita"
     },
     "load": {
       "calm": "Tranquillo",
@@ -2125,7 +2126,10 @@
       "serversCalm": "I server sono tranquilli.",
       "ready": "I server sono pronti",
       "allLive": "{count, plural, one {L’app è online} many {Tutte le # app sono online} other {Tutte le # app sono online}}",
-      "calm": "{count, plural, one {Il server è tranquillo.} many {# server, tutti tranquilli.} other {# server, tutti tranquilli.}}"
+      "calm": "{count, plural, one {Il server è tranquillo.} many {# server, tutti tranquilli.} other {# server, tutti tranquilli.}}",
+      "deployFailed": "Distribuzione non riuscita: {names}",
+      "deployFailedNote": "Distribuzione non riuscita: {names}.",
+      "stillRuns": "I visitatori ricevono ancora la versione precedente."
     },
     "setupStatus": {
       "pendingDelegation": "In attesa dei nameserver",

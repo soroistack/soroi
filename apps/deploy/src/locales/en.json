@@ -2101,7 +2101,8 @@
       "deploying": "Deploying",
       "down": "Down",
       "stopped": "Stopped",
-      "aria": "App {name}, {state}"
+      "aria": "App {name}, {state}",
+      "deployFailed": "Deploy failed"
     },
     "load": {
       "calm": "Calm",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Servers are calm.",
       "ready": "Servers are ready",
       "allLive": "{count, plural, one {All # app live} other {All # apps live}}",
-      "calm": "{count, plural, one {The server is calm.} other {# servers, all calm.}}"
+      "calm": "{count, plural, one {The server is calm.} other {# servers, all calm.}}",
+      "deployFailed": "Last deploy failed for {names}",
+      "deployFailedNote": "Last deploy failed for {names}.",
+      "stillRuns": "Visitors still get the previous version."
     },
     "setupStatus": {
       "pendingDelegation": "Waiting for nameservers",

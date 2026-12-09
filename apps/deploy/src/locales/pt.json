@@ -2101,7 +2101,8 @@
       "deploying": "A implementar",
       "down": "Em baixo",
       "stopped": "Parada",
-      "aria": "App {name}, {state}"
+      "aria": "App {name}, {state}",
+      "deployFailed": "A implementação falhou"
     },
     "load": {
       "calm": "Calmo",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Os servidores estão calmos.",
       "ready": "Os servidores estão prontos",
       "allLive": "{count, plural, one {A app está ativa} many {As # apps estão ativas} other {As # apps estão ativas}}",
-      "calm": "{count, plural, one {O servidor está calmo.} many {# servidores, todos calmos.} other {# servidores, todos calmos.}}"
+      "calm": "{count, plural, one {O servidor está calmo.} many {# servidores, todos calmos.} other {# servidores, todos calmos.}}",
+      "deployFailed": "A implementação falhou: {names}",
+      "deployFailedNote": "A implementação falhou: {names}.",
+      "stillRuns": "Os visitantes continuam a receber a versão anterior."
     },
     "setupStatus": {
       "pendingDelegation": "À espera dos servidores de nomes",

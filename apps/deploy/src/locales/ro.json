@@ -2101,7 +2101,8 @@
       "deploying": "Se implementează",
       "down": "Căzută",
       "stopped": "Oprită",
-      "aria": "Aplicația {name}, {state}"
+      "aria": "Aplicația {name}, {state}",
+      "deployFailed": "Implementarea a eșuat"
     },
     "load": {
       "calm": "Calm",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Serverele sunt calme.",
       "ready": "Serverele sunt gata",
       "allLive": "{count, plural, one {Aplicația este live} few {Toate cele # aplicații sunt live} other {Toate cele # de aplicații sunt live}}",
-      "calm": "{count, plural, one {Serverul este calm.} few {# servere, toate calme.} other {# de servere, toate calme.}}"
+      "calm": "{count, plural, one {Serverul este calm.} few {# servere, toate calme.} other {# de servere, toate calme.}}",
+      "deployFailed": "Implementarea a eșuat: {names}",
+      "deployFailedNote": "Implementarea a eșuat: {names}.",
+      "stillRuns": "Vizitatorii primesc în continuare versiunea anterioară."
     },
     "setupStatus": {
       "pendingDelegation": "Se așteaptă serverele de nume",

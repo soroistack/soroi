@@ -8,16 +8,18 @@ import {
 } from "~/features/apps/components/app-status";
 import { DISK_WARNING_PERCENT } from "~/features/servers/disk-usage";
 
-export type AppCardState = "live" | "deploying" | "failed" | "idle";
+export type AppCardState =
+  "live" | "deploying" | "deployFailed" | "failed" | "idle";
 
-// Deploys show first: a build in progress is deploying, a failed last deploy is down.
+// Deploys show first. A failed deploy keeps the app live when an older version still runs,
+// so it is down only when nothing runs or visitors cannot reach it.
 export function appCardState(app: AppStateInput): AppCardState {
   const last = app.lastDeployment?.status;
   if (last && isDeploymentActive(last)) return "deploying";
-  if (last === "failed" || app.status === "failed" || isAppOffline(app)) {
-    return "failed";
+  if (app.status === "failed" || isAppOffline(app)) return "failed";
+  if (app.status === "live") {
+    return last === "failed" ? "deployFailed" : "live";
   }
-  if (app.status === "live") return "live";
   return "idle";
 }
 
@@ -110,8 +112,8 @@ interface HealthInput {
   apps: readonly { name: string; state: AppCardState }[];
 }
 
-// One sentence for "is everything fine?". Down apps come first, then servers that do not run,
-// then the busiest server, then deploys.
+// One sentence for "is everything fine?". Down apps come first, then failed deploys,
+// then servers that do not run, then the busiest server, then deploys.
 export function stackHealth(
   t: Translate,
   format: Format,
@@ -121,14 +123,20 @@ export function stackHealth(
   headline: string;
   detail: string;
 } {
-  const live = apps.filter((app) => app.state === "live").length;
+  const live = apps.filter(
+    (app) => app.state === "live" || app.state === "deployFailed",
+  ).length;
   const failed = apps.filter((app) => app.state === "failed");
+  const deployFailed = apps.filter((app) => app.state === "deployFailed");
   const deploying = apps.filter((app) => app.state === "deploying");
   const names = (list: readonly { name: string }[]) =>
     format.list(list.map((entry) => entry.name));
   const liveApps = t("home.health.liveApps", { count: live });
   const deployNote = deploying.length
     ? ` ${t("home.health.deployingNote", { names: names(deploying) })}`
+    : "";
+  const deployFailedNote = deployFailed.length
+    ? ` ${t("home.health.deployFailedNote", { names: names(deployFailed) })}`
     : "";
 
   if (failed.length > 0) {
@@ -138,7 +146,16 @@ export function stackHealth(
         count: failed.length,
         names: names(failed),
       }),
-      detail: `${t("home.health.otherLive", { count: live })}${deployNote}`,
+      detail: `${t("home.health.otherLive", { count: live })}${deployFailedNote}${deployNote}`,
+    };
+  }
+  if (deployFailed.length > 0) {
+    return {
+      tone: "down",
+      headline: t("home.health.deployFailed", {
+        names: names(deployFailed),
+      }),
+      detail: `${t("home.health.stillRuns", { count: deployFailed.length })}${deployNote}`,
     };
   }
   const stopped = servers.find((server) => server.notRunning !== null);

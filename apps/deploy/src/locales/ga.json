@@ -2101,7 +2101,8 @@
       "deploying": "Á himscaradh",
       "down": "As feidhm",
       "stopped": "Stoptha",
-      "aria": "Aip {name}, {state}"
+      "aria": "Aip {name}, {state}",
+      "deployFailed": "Theip ar an imscaradh"
     },
     "load": {
       "calm": "Socair",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Tá na freastalaithe socair.",
       "ready": "Tá na freastalaithe réidh",
       "allLive": "{count, plural, one {Tá an aip beo} two {Tá an dá aip beo} few {Tá gach ceann de na # aip beo} many {Tá gach ceann de na # n-aip beo} other {Tá gach ceann de na # aip beo}}",
-      "calm": "{count, plural, one {Tá an freastalaí socair.} two {# fhreastalaí, iad uile socair.} few {# fhreastalaí, iad uile socair.} many {# bhfreastalaí, iad uile socair.} other {# freastalaí, iad uile socair.}}"
+      "calm": "{count, plural, one {Tá an freastalaí socair.} two {# fhreastalaí, iad uile socair.} few {# fhreastalaí, iad uile socair.} many {# bhfreastalaí, iad uile socair.} other {# freastalaí, iad uile socair.}}",
+      "deployFailed": "Theip ar an imscaradh: {names}",
+      "deployFailedNote": "Theip ar an imscaradh: {names}.",
+      "stillRuns": "Faigheann cuairteoirí an leagan roimhe seo fós."
     },
     "setupStatus": {
       "pendingDelegation": "Ag fanacht le hainmfhreastalaithe",

@@ -2101,7 +2101,8 @@
       "deploying": "Julkaistaan",
       "down": "Alhaalla",
       "stopped": "Pysäytetty",
-      "aria": "Sovellus {name}, {state}"
+      "aria": "Sovellus {name}, {state}",
+      "deployFailed": "Julkaisu epäonnistui"
     },
     "load": {
       "calm": "Rauhallinen",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Palvelimet ovat rauhallisia.",
       "ready": "Palvelimet ovat valmiina",
       "allLive": "{count, plural, one {Sovellus tuotannossa} other {Kaikki # sovellusta tuotannossa}}",
-      "calm": "{count, plural, one {Palvelin on rauhallinen.} other {# palvelinta, kaikki rauhallisia.}}"
+      "calm": "{count, plural, one {Palvelin on rauhallinen.} other {# palvelinta, kaikki rauhallisia.}}",
+      "deployFailed": "Julkaisu epäonnistui: {names}",
+      "deployFailedNote": "Julkaisu epäonnistui: {names}.",
+      "stillRuns": "Kävijät saavat yhä edellisen version."
     },
     "setupStatus": {
       "pendingDelegation": "Odotetaan nimipalvelimia",

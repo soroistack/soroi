@@ -30,6 +30,13 @@ describe("appCardState", () => {
         status: "live",
         lastDeployment: { status: "failed" },
       }),
+    ).toBe("deployFailed");
+    expect(
+      appCardState({
+        ...base,
+        status: "failed",
+        lastDeployment: { status: "failed" },
+      }),
     ).toBe("failed");
     expect(
       appCardState({ ...base, status: "live", lastDeployment: null }),
@@ -109,6 +116,28 @@ describe("stackHealth", () => {
     expect(health.tone).toBe("down");
     expect(health.headline).toBe("y is down");
     expect(health.detail).toBe("1 other app live.");
+  });
+
+  it("tells a failed deploy apart from a down app", () => {
+    expect(
+      stackHealth(en, enFormat, {
+        servers: [server("a")],
+        apps: [app("x"), { name: "y", state: "deployFailed" }],
+      }),
+    ).toEqual({
+      tone: "down",
+      headline: "Last deploy failed for y",
+      detail: "Visitors still get the previous version.",
+    });
+    expect(
+      stackHealth(en, enFormat, {
+        servers: [server("a")],
+        apps: [
+          { name: "x", state: "failed" },
+          { name: "y", state: "deployFailed" },
+        ],
+      }).detail,
+    ).toBe("1 other app live. Last deploy failed for y.");
   });
 
   it("names a server that does not run", () => {

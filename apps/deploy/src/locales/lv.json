@@ -2101,7 +2101,8 @@
       "deploying": "Izvieto",
       "down": "Nedarbojas",
       "stopped": "Apturēts",
-      "aria": "Lietotne {name}, {state}"
+      "aria": "Lietotne {name}, {state}",
+      "deployFailed": "Izvietošana neizdevās"
     },
     "load": {
       "calm": "Mierīgs",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Serveri ir mierīgi.",
       "ready": "Serveri ir gatavi",
       "allLive": "{count, plural, zero {Visas # lietotnes tiešsaistē} one {# lietotne tiešsaistē} other {Visas # lietotnes tiešsaistē}}",
-      "calm": "{count, plural, zero {# serveri, visi mierīgi.} one {Serveris ir mierīgs.} other {# serveri, visi mierīgi.}}"
+      "calm": "{count, plural, zero {# serveri, visi mierīgi.} one {Serveris ir mierīgs.} other {# serveri, visi mierīgi.}}",
+      "deployFailed": "Izvietošana neizdevās: {names}",
+      "deployFailedNote": "Izvietošana neizdevās: {names}.",
+      "stillRuns": "Apmeklētāji joprojām saņem iepriekšējo versiju."
     },
     "setupStatus": {
       "pendingDelegation": "Gaida vārdu serverus",

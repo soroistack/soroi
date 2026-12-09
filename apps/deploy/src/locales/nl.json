@@ -2101,7 +2101,8 @@
       "deploying": "Bezig met deployen",
       "down": "Plat",
       "stopped": "Gestopt",
-      "aria": "App {name}, {state}"
+      "aria": "App {name}, {state}",
+      "deployFailed": "Deploy mislukt"
     },
     "load": {
       "calm": "Rustig",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Servers zijn rustig.",
       "ready": "Servers zijn klaar",
       "allLive": "{count, plural, one {De app is live} other {Alle # apps zijn live}}",
-      "calm": "{count, plural, one {De server is rustig.} other {# servers, allemaal rustig.}}"
+      "calm": "{count, plural, one {De server is rustig.} other {# servers, allemaal rustig.}}",
+      "deployFailed": "Deploy mislukt: {names}",
+      "deployFailedNote": "Deploy mislukt: {names}.",
+      "stillRuns": "Bezoekers krijgen nog de vorige versie."
     },
     "setupStatus": {
       "pendingDelegation": "Wacht op nameservers",

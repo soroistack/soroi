@@ -2101,7 +2101,8 @@
       "deploying": "Deploy käib",
       "down": "Maas",
       "stopped": "Peatatud",
-      "aria": "Rakendus {name}, {state}"
+      "aria": "Rakendus {name}, {state}",
+      "deployFailed": "Deploy ebaõnnestus"
     },
     "load": {
       "calm": "Rahulik",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Serverid on rahulikud.",
       "ready": "Serverid on valmis",
       "allLive": "{count, plural, one {Ainus rakendus on live} other {Kõik # rakendust on live}}",
-      "calm": "{count, plural, one {Server on rahulik.} other {# serverit, kõik rahulikud.}}"
+      "calm": "{count, plural, one {Server on rahulik.} other {# serverit, kõik rahulikud.}}",
+      "deployFailed": "Deploy ebaõnnestus: {names}",
+      "deployFailedNote": "Deploy ebaõnnestus: {names}.",
+      "stillRuns": "Külastajad näevad endiselt eelmist versiooni."
     },
     "setupStatus": {
       "pendingDelegation": "Ootab nimeservereid",

@@ -2101,7 +2101,8 @@
       "deploying": "Driftsätts",
       "down": "Nere",
       "stopped": "Stoppad",
-      "aria": "App {name}, {state}"
+      "aria": "App {name}, {state}",
+      "deployFailed": "Driftsättningen misslyckades"
     },
     "load": {
       "calm": "Lugn",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Servrarna är lugna.",
       "ready": "Servrarna är redo",
       "allLive": "{count, plural, one {Appen är live} other {Alla # appar är live}}",
-      "calm": "{count, plural, one {Servern är lugn.} other {# servrar, alla lugna.}}"
+      "calm": "{count, plural, one {Servern är lugn.} other {# servrar, alla lugna.}}",
+      "deployFailed": "Driftsättningen misslyckades: {names}",
+      "deployFailedNote": "Driftsättningen misslyckades: {names}.",
+      "stillRuns": "Besökare får fortfarande den tidigare versionen."
     },
     "setupStatus": {
       "pendingDelegation": "Väntar på namnservrar",

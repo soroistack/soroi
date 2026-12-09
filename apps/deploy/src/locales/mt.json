@@ -2101,7 +2101,8 @@
       "deploying": "Qed tiġi skjerata",
       "down": "Mhux taħdem",
       "stopped": "Imwaqqfa",
-      "aria": "Aip {name}, {state}"
+      "aria": "Aip {name}, {state}",
+      "deployFailed": "L-iskjerament falla"
     },
     "load": {
       "calm": "Kalm",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Is-servers huma kalmi.",
       "ready": "Is-servers huma lesti",
       "allLive": "{count, plural, one {L-aip hija live} two {Iż-żewġ aip huma live} few {Il-# aip kollha huma live} many {Il-# aip kollha huma live} other {Il-# aip kollha huma live}}",
-      "calm": "{count, plural, one {Is-server huwa kalm.} two {# servers, it-tnejn kalmi.} few {# servers, kollha kalmi.} many {# server, kollha kalmi.} other {# server, kollha kalmi.}}"
+      "calm": "{count, plural, one {Is-server huwa kalm.} two {# servers, it-tnejn kalmi.} few {# servers, kollha kalmi.} many {# server, kollha kalmi.} other {# server, kollha kalmi.}}",
+      "deployFailed": "L-iskjerament falla: {names}",
+      "deployFailedNote": "L-iskjerament falla: {names}.",
+      "stillRuns": "Il-viżitaturi għadhom jiksbu l-verżjoni ta' qabel."
     },
     "setupStatus": {
       "pendingDelegation": "Qed jistenna n-name servers",

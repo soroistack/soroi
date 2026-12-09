@@ -2101,7 +2101,8 @@
       "deploying": "Nasadzuje sa",
       "down": "Nefunguje",
       "stopped": "Zastavené",
-      "aria": "Aplikácia {name}, {state}"
+      "aria": "Aplikácia {name}, {state}",
+      "deployFailed": "Nasadenie zlyhalo"
     },
     "load": {
       "calm": "Pokojný",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Servery sú v pokoji.",
       "ready": "Servery sú pripravené",
       "allLive": "{count, plural, one {Aplikácia je v prevádzke} few {Všetky # aplikácie v prevádzke} many {Všetkých # aplikácie v prevádzke} other {Všetkých # aplikácií v prevádzke}}",
-      "calm": "{count, plural, one {Server je v pokoji.} few {# servery, všetky v pokoji.} many {# servera, všetky v pokoji.} other {# serverov, všetky v pokoji.}}"
+      "calm": "{count, plural, one {Server je v pokoji.} few {# servery, všetky v pokoji.} many {# servera, všetky v pokoji.} other {# serverov, všetky v pokoji.}}",
+      "deployFailed": "Nasadenie zlyhalo: {names}",
+      "deployFailedNote": "Nasadenie zlyhalo: {names}.",
+      "stillRuns": "Návštevníci stále dostávajú predchádzajúcu verziu."
     },
     "setupStatus": {
       "pendingDelegation": "Čaká na menné servery",

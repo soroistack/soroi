@@ -2101,7 +2101,8 @@
       "deploying": "Wdrażanie",
       "down": "Nie działa",
       "stopped": "Zatrzymana",
-      "aria": "Aplikacja {name}, {state}"
+      "aria": "Aplikacja {name}, {state}",
+      "deployFailed": "Wdrożenie nie powiodło się"
     },
     "load": {
       "calm": "Spokojnie",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Serwery są spokojne.",
       "ready": "Serwery są gotowe",
       "allLive": "{count, plural, one {Aplikacja na produkcji} few {Wszystkie # aplikacje na produkcji} many {Wszystkie # aplikacji na produkcji} other {Wszystkie # aplikacji na produkcji}}",
-      "calm": "{count, plural, one {Serwer jest spokojny.} few {# serwery, wszystkie spokojne.} many {# serwerów, wszystkie spokojne.} other {# serwera, wszystkie spokojne.}}"
+      "calm": "{count, plural, one {Serwer jest spokojny.} few {# serwery, wszystkie spokojne.} many {# serwerów, wszystkie spokojne.} other {# serwera, wszystkie spokojne.}}",
+      "deployFailed": "Wdrożenie nie powiodło się: {names}",
+      "deployFailedNote": "Wdrożenie nie powiodło się: {names}.",
+      "stillRuns": "Odwiedzający nadal dostają poprzednią wersję."
     },
     "setupStatus": {
       "pendingDelegation": "Czeka na serwery nazw",

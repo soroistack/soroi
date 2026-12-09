@@ -2101,7 +2101,8 @@
       "deploying": "Rulles ut",
       "down": "Nede",
       "stopped": "Stoppet",
-      "aria": "App {name}, {state}"
+      "aria": "App {name}, {state}",
+      "deployFailed": "Utrullingen mislyktes"
     },
     "load": {
       "calm": "Rolig",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Serverne er rolige.",
       "ready": "Serverne er klare",
       "allLive": "{count, plural, one {Appen er live} other {Alle # apper er live}}",
-      "calm": "{count, plural, one {Serveren er rolig.} other {# servere, alle rolige.}}"
+      "calm": "{count, plural, one {Serveren er rolig.} other {# servere, alle rolige.}}",
+      "deployFailed": "Utrullingen mislyktes: {names}",
+      "deployFailedNote": "Utrullingen mislyktes: {names}.",
+      "stillRuns": "Besøkende får fortsatt forrige versjon."
     },
     "setupStatus": {
       "pendingDelegation": "Venter på navnetjenere",

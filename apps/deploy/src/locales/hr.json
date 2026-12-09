@@ -2101,7 +2101,8 @@
       "deploying": "Implementira se",
       "down": "Ne radi",
       "stopped": "Zaustavljena",
-      "aria": "Aplikacija {name}, {state}"
+      "aria": "Aplikacija {name}, {state}",
+      "deployFailed": "Implementacija nije uspjela"
     },
     "load": {
       "calm": "Mirno",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Poslužitelji su mirni.",
       "ready": "Poslužitelji su spremni",
       "allLive": "{count, plural, one {Aplikacija je aktivna} few {Sve # aplikacije su aktivne} other {Svih # aplikacija je aktivno}}",
-      "calm": "{count, plural, one {Poslužitelj je miran.} few {# poslužitelja, svi mirni.} other {# poslužitelja, svi mirni.}}"
+      "calm": "{count, plural, one {Poslužitelj je miran.} few {# poslužitelja, svi mirni.} other {# poslužitelja, svi mirni.}}",
+      "deployFailed": "Implementacija nije uspjela: {names}",
+      "deployFailedNote": "Implementacija nije uspjela: {names}.",
+      "stillRuns": "Posjetitelji i dalje dobivaju prethodnu verziju."
     },
     "setupStatus": {
       "pendingDelegation": "Čeka poslužitelje imena",

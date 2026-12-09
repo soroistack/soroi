@@ -2101,7 +2101,8 @@
       "deploying": "Nasazuje se",
       "down": "Nefunguje",
       "stopped": "Zastaveno",
-      "aria": "Aplikace {name}, {state}"
+      "aria": "Aplikace {name}, {state}",
+      "deployFailed": "Nasazení selhalo"
     },
     "load": {
       "calm": "Klidný",
@@ -2125,7 +2126,10 @@
       "serversCalm": "Servery jsou v klidu.",
       "ready": "Servery jsou připravené",
       "allLive": "{count, plural, one {Aplikace je v provozu} few {Všechny # aplikace v provozu} many {Všech # aplikace v provozu} other {Všech # aplikací v provozu}}",
-      "calm": "{count, plural, one {Server je v klidu.} few {# servery, všechny v klidu.} many {# serveru, všechny v klidu.} other {# serverů, všechny v klidu.}}"
+      "calm": "{count, plural, one {Server je v klidu.} few {# servery, všechny v klidu.} many {# serveru, všechny v klidu.} other {# serverů, všechny v klidu.}}",
+      "deployFailed": "Nasazení selhalo: {names}",
+      "deployFailedNote": "Nasazení selhalo: {names}.",
+      "stillRuns": "Návštěvníci stále dostávají předchozí verzi."
     },
     "setupStatus": {
       "pendingDelegation": "Čeká na jmenné servery",

@@ -2101,7 +2101,8 @@
       "deploying": "Telepítés folyamatban",
       "down": "Leállt",
       "stopped": "Leállítva",
-      "aria": "{name} alkalmazás, {state}"
+      "aria": "{name} alkalmazás, {state}",
+      "deployFailed": "A telepítés sikertelen"
     },
     "load": {
       "calm": "Nyugodt",
@@ -2125,7 +2126,10 @@
       "serversCalm": "A szerverek nyugodtak.",
       "ready": "A szerverek készen állnak",
       "allLive": "{count, plural, one {Az alkalmazás élő} other {Mind a # alkalmazás élő}}",
-      "calm": "{count, plural, one {A szerver nyugodt.} other {# szerver, mind nyugodt.}}"
+      "calm": "{count, plural, one {A szerver nyugodt.} other {# szerver, mind nyugodt.}}",
+      "deployFailed": "A telepítés sikertelen: {names}",
+      "deployFailedNote": "A telepítés sikertelen: {names}.",
+      "stillRuns": "A látogatók továbbra is az előző verziót kapják."
     },
     "setupStatus": {
       "pendingDelegation": "Névszerverekre vár",
