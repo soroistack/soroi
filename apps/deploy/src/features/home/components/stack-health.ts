@@ -1,3 +1,6 @@
+import type { Format } from "~/features/i18n/format";
+import type { MessageKey } from "~/features/i18n/messages";
+import type { Translate } from "~/features/i18n/translator";
 import type { AppStateInput } from "~/features/apps/components/app-status";
 import {
   isAppOffline,
@@ -46,12 +49,25 @@ export function loadColor(percent: number | null): string {
   return "var(--color-danger)";
 }
 
-export function loadWord(percent: number): string {
-  if (percent < BUSY_PERCENT) return "Calm";
-  if (percent < HOT_PERCENT) return "Busy";
-  if (percent < MAXED_PERCENT) return "Hot";
-  return "Maxed out";
+const LOAD_WORDS = {
+  calm: "home.load.calm",
+  busy: "home.load.busy",
+  hot: "home.load.hot",
+  maxed: "home.load.maxed",
+} as const satisfies Record<string, MessageKey>;
+
+export function loadWord(t: Translate, percent: number): string {
+  if (percent < BUSY_PERCENT) return t(LOAD_WORDS.calm);
+  if (percent < HOT_PERCENT) return t(LOAD_WORDS.busy);
+  if (percent < MAXED_PERCENT) return t(LOAD_WORDS.hot);
+  return t(LOAD_WORDS.maxed);
 }
+
+const PRESSURE_WORDS = {
+  CPU: "home.pressure.cpu",
+  Memory: "home.pressure.memory",
+  Disk: "home.pressure.disk",
+} as const satisfies Record<string, MessageKey>;
 
 export interface LoadReading {
   cpu: number;
@@ -94,17 +110,14 @@ interface HealthInput {
   apps: readonly { name: string; state: AppCardState }[];
 }
 
-function names(list: readonly { name: string }[]) {
-  return list.map((entry) => entry.name).join(", ");
-}
-
-function plural(count: number, noun: string) {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
 
 // One sentence for "is everything fine?". Down apps come first, then servers that do not run,
 // then the busiest server, then deploys.
-export function stackHealth({ servers, apps }: HealthInput): {
+export function stackHealth(
+  t: Translate,
+  format: Format,
+  { servers, apps }: HealthInput,
+): {
   tone: StackHealthTone;
   headline: string;
   detail: string;
@@ -112,21 +125,32 @@ export function stackHealth({ servers, apps }: HealthInput): {
   const live = apps.filter((app) => app.state === "live").length;
   const failed = apps.filter((app) => app.state === "failed");
   const deploying = apps.filter((app) => app.state === "deploying");
-  const deployNote = deploying.length ? ` Deploying ${names(deploying)}.` : "";
+  const names = (list: readonly { name: string }[]) =>
+    format.list(list.map((entry) => entry.name));
+  const liveApps = t("home.health.liveApps", { count: live });
+  const deployNote = deploying.length
+    ? ` ${t("home.health.deployingNote", { names: names(deploying) })}`
+    : "";
 
   if (failed.length > 0) {
     return {
       tone: "down",
-      headline: `${names(failed)} ${failed.length === 1 ? "is" : "are"} down`,
-      detail: `${plural(live, "other app")} live.${deployNote}`,
+      headline: t("home.health.down", {
+        count: failed.length,
+        names: names(failed),
+      }),
+      detail: `${t("home.health.otherLive", { count: live })}${deployNote}`,
     };
   }
   const stopped = servers.find((server) => server.notRunning !== null);
   if (stopped?.notRunning) {
     return {
       tone: "changing",
-      headline: `${stopped.name} is ${stopped.notRunning.toLowerCase()}`,
-      detail: `${plural(live, "app")} live.${deployNote}`,
+      headline: t("home.health.serverState", {
+        name: stopped.name,
+        state: stopped.notRunning.toLocaleLowerCase(t.locale),
+      }),
+      detail: `${liveApps}${deployNote}`,
     };
   }
   const busiest = servers
@@ -139,26 +163,31 @@ export function stackHealth({ servers, apps }: HealthInput): {
   if (busiest && busiest.pressure.value >= BUSY_PERCENT) {
     return {
       tone: busiest.pressure.value >= MAXED_PERCENT ? "down" : "busy",
-      headline: `${busiest.name} is ${loadWord(busiest.pressure.value).toLowerCase()}`,
-      detail: `${busiest.pressure.key} at ${Math.round(busiest.pressure.value)}%.${deployNote} ${plural(live, "app")} live.`,
+      headline: t("home.health.serverState", {
+        name: busiest.name,
+        state: loadWord(t, busiest.pressure.value).toLocaleLowerCase(t.locale),
+      }),
+      detail: `${t("home.health.pressure", {
+        part: t(PRESSURE_WORDS[busiest.pressure.key]),
+        percent: format.percent(busiest.pressure.value / 100),
+      })}${deployNote} ${liveApps}`,
     };
   }
   if (deploying.length > 0) {
     return {
       tone: "changing",
-      headline: `Deploying ${names(deploying)}`,
-      detail: `${plural(live, "app")} live. Servers are calm.`,
+      headline: t("home.health.deploying", { names: names(deploying) }),
+      detail: `${liveApps} ${t("home.health.serversCalm")}`,
     };
   }
   return {
     tone: "ok",
     headline:
       apps.length === 0
-        ? "Servers are ready"
-        : `All ${plural(live, "app")} live`,
-    detail:
-      servers.length === 1
-        ? "The server is calm."
-        : `${servers.length} servers, all calm.`,
+        ? t("home.health.ready")
+        : t("home.health.allLive", { count: live }),
+    detail: t("home.health.calm", {
+      count: servers.length,
+    }),
   };
 }

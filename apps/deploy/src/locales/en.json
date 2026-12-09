@@ -1309,6 +1309,30 @@
       "down": "Down",
       "stopped": "Stopped",
       "aria": "App {name}, {state}"
+    },
+    "load": {
+      "calm": "Calm",
+      "busy": "Busy",
+      "hot": "Hot",
+      "maxed": "Maxed out"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# app} other {# apps}} live.",
+      "deployingNote": "Deploying {names}.",
+      "down": "{count, plural, one {{names} is down} other {{names} are down}}",
+      "otherLive": "{count, plural, one {# other app} other {# other apps}} live.",
+      "serverState": "{name} is {state}",
+      "pressure": "{part} at {percent}.",
+      "deploying": "Deploying {names}",
+      "serversCalm": "Servers are calm.",
+      "ready": "Servers are ready",
+      "allLive": "{count, plural, one {All # app live} other {All # apps live}}",
+      "calm": "{count, plural, one {The server is calm.} other {# servers, all calm.}}"
     }
   },
   "mcp": {
@@ -1416,7 +1440,18 @@
     },
     "cardFixLine": {
       "fixInYourApp": "Fix in your app's code",
-      "notOnYourServers": "Not on your servers"
+      "notOnYourServers": "Not on your servers",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} other { and # more}}",
+      "lineServer": "{state} on {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} other { and # more}}"
+    },
+    "fixState": {
+      "patched": "Patched",
+      "patchesItself": "Patches itself",
+      "patchReady": "Patch ready",
+      "notAffected": "Not affected",
+      "fixInYourApp": "Fix in your app",
+      "waitingForAFix": "Waiting for a fix",
+      "notKnownYet": "Not known yet"
     }
   },
   "projects": {
@@ -1979,6 +2014,14 @@
     },
     "liveChart": {
       "label": "{label} chart"
+    },
+    "status": {
+      "running": "Running",
+      "starting": "Starting",
+      "stopping": "Stopping",
+      "off": "Off",
+      "error": "Error",
+      "awaitingApproval": "Awaiting approval"
     }
   },
   "pageTitles": {

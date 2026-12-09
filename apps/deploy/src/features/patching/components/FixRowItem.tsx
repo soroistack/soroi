@@ -1,10 +1,13 @@
 import type { FixRow } from "~/features/patching/patching";
 import { FIX_STATE_VIEW } from "~/features/patching/components/fix-state-view";
 import { PatchApplyButton } from "~/features/patching/components/PatchApplyButton";
-import { formatPatchTime } from "~/features/patching/patching";
 import { cn } from "~/ui/class-names";
+import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 
 export function FixRowItem({ row }: { row: FixRow }) {
+  const format = useFormat();
+  const t = useT();
   const view = FIX_STATE_VIEW[row.state];
   return (
     <li className="border-line flex items-start gap-3 border-b py-3 last:border-b-0">
@@ -15,10 +18,10 @@ export function FixRowItem({ row }: { row: FixRow }) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex flex-wrap items-baseline gap-x-2 text-sm">
           <span className="text-fg font-medium">{row.subject.label}</span>
-          <span className={view.text}>{view.label}</span>
+          <span className={view.text}>{t(view.labelKey)}</span>
           {row.at ? (
             <span className="text-fg-subtle font-mono text-xs tabular-nums">
-              {formatPatchTime(row.at)}
+              {format.moment(row.at)}
             </span>
           ) : null}
         </span>

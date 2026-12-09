@@ -1,26 +1,27 @@
+import type { MessageKey } from "~/features/i18n/messages";
 import type { FixState } from "~/features/patching/patching";
 
 // Plain words and a tone per fix state, for the vulnerabilities page and Home.
 export const FIX_STATE_VIEW: Record<
   FixState,
-  { label: string; text: string; dot: string }
+  { labelKey: MessageKey; text: string; dot: string }
 > = {
-  patched: { label: "Patched", text: "text-ion", dot: "bg-ion" },
-  patching: { label: "Patches itself", text: "text-ion", dot: "bg-ion/50" },
-  ready: { label: "Patch ready", text: "text-plasma", dot: "bg-plasma" },
+  patched: { labelKey: "patching.fixState.patched", text: "text-ion", dot: "bg-ion" },
+  patching: { labelKey: "patching.fixState.patchesItself", text: "text-ion", dot: "bg-ion/50" },
+  ready: { labelKey: "patching.fixState.patchReady", text: "text-plasma", dot: "bg-plasma" },
   not_affected: {
-    label: "Not affected",
+    labelKey: "patching.fixState.notAffected",
     text: "text-fg-muted",
     dot: "bg-fg-subtle",
   },
-  app: { label: "Fix in your app", text: "text-flare", dot: "bg-flare" },
+  app: { labelKey: "patching.fixState.fixInYourApp", text: "text-flare", dot: "bg-flare" },
   waiting: {
-    label: "Waiting for a fix",
+    labelKey: "patching.fixState.waitingForAFix",
     text: "text-fg-muted",
     dot: "border border-fg-subtle",
   },
   unknown: {
-    label: "Not known yet",
+    labelKey: "patching.fixState.notKnownYet",
     text: "text-fg-subtle",
     dot: "border border-fg-subtle",
   },

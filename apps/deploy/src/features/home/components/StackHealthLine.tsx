@@ -7,6 +7,8 @@ import {
 import { serverLoad } from "~/features/servers/server-load";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { cn } from "~/ui/class-names";
+import { useFormat } from "~/features/i18n/use-t";
+import { useT } from "~/features/i18n/use-t";
 
 const TONES = {
   ok: {
@@ -26,8 +28,10 @@ const TONES = {
 
 // Answers "is everything fine?" in one line, above the cards.
 export function StackHealthLine({ stack }: { stack: StackOverview }) {
+  const t = useT();
+  const format = useFormat();
   const dokkr = useDokkrApp();
-  const { tone, headline, detail } = stackHealth({
+  const { tone, headline, detail } = stackHealth(t, format, {
     servers: stack.servers.map((server) => {
       const load = serverLoad(server.appServer, server.status);
       return {

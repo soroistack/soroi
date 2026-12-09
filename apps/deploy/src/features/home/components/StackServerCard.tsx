@@ -94,7 +94,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
             className="shrink-0 text-sm font-medium transition-colors duration-300"
             style={{ color }}
           >
-            {loadWord(pressure.value)}
+            {loadWord(t, pressure.value)}
           </span>
         ) : (
           <StatusDot
