@@ -38,18 +38,11 @@ describe("formatMessage", () => {
 });
 
 describe("resolveLocale", () => {
-  it("takes the cookie first", () => {
+  it("uses English while no other language is offered", () => {
     expect(
       resolveLocale({ cookie: "soroi-locale=et", acceptLanguage: "de-DE" }),
-    ).toBe("et");
-  });
-
-  it("falls back to the browser language", () => {
-    expect(localeFromAcceptLanguage("fr-CH, fr;q=0.9, en;q=0.8")).toBe("fr");
-    expect(localeFromAcceptLanguage("no;q=0.9, en;q=0.5")).toBe("nb");
-    expect(
-      resolveLocale({ cookie: "soroi-locale=xx", acceptLanguage: "lt" }),
-    ).toBe("lt");
+    ).toBe("en");
+    expect(localeFromAcceptLanguage("fr-CH, fr;q=0.9, en;q=0.8")).toBe("en");
   });
 
   it("uses English for languages Soroi Deploy does not have", () => {

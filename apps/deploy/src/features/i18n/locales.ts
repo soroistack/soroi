@@ -1,33 +1,35 @@
-// The Baltic, Nordic and EU official languages (KAA-8). English is the source language.
-export const LOCALES = [
-  { code: "en", name: "English" },
-  { code: "et", name: "Eesti" },
-  { code: "lv", name: "Latviešu" },
-  { code: "lt", name: "Lietuvių" },
-  { code: "fi", name: "Suomi" },
-  { code: "sv", name: "Svenska" },
-  { code: "nb", name: "Norsk bokmål" },
-  { code: "da", name: "Dansk" },
-  { code: "de", name: "Deutsch" },
-  { code: "nl", name: "Nederlands" },
-  { code: "fr", name: "Français" },
-  { code: "es", name: "Español" },
-  { code: "pt", name: "Português" },
-  { code: "it", name: "Italiano" },
-  { code: "pl", name: "Polski" },
-  { code: "cs", name: "Čeština" },
-  { code: "sk", name: "Slovenčina" },
-  { code: "sl", name: "Slovenščina" },
-  { code: "hr", name: "Hrvatski" },
-  { code: "hu", name: "Magyar" },
-  { code: "ro", name: "Română" },
-  { code: "bg", name: "Български" },
-  { code: "el", name: "Ελληνικά" },
-  { code: "mt", name: "Malti" },
-  { code: "ga", name: "Gaeilge" },
-] as const;
+// The Baltic, Nordic and EU official languages the message format supports (KAA-8).
+export type Locale =
+  | "en"
+  | "et"
+  | "lv"
+  | "lt"
+  | "fi"
+  | "sv"
+  | "nb"
+  | "da"
+  | "de"
+  | "nl"
+  | "fr"
+  | "es"
+  | "pt"
+  | "it"
+  | "pl"
+  | "cs"
+  | "sk"
+  | "sl"
+  | "hr"
+  | "hu"
+  | "ro"
+  | "bg"
+  | "el"
+  | "mt"
+  | "ga";
 
-export type Locale = (typeof LOCALES)[number]["code"];
+// English only for now. The 24 translations are in git at 86aedbd4; add a file back to offer it.
+export const LOCALES: readonly { code: Locale; name: string }[] = [
+  { code: "en", name: "English" },
+];
 
 export const SOURCE_LOCALE: Locale = "en";
 
@@ -36,14 +38,10 @@ export const LOCALE_COOKIE = "soroi-locale";
 
 const CODES = new Set<string>(LOCALES.map((locale) => locale.code));
 
-// Norwegian browsers may send "no" or "nn"; Bokmål is the written standard most people read.
-const ALIASES: Record<string, Locale> = { no: "nb", nn: "nb" };
-
 export function asLocale(value: string | null | undefined): Locale | null {
   if (!value) return null;
   const base = value.trim().toLowerCase().split(/[-_]/)[0] ?? "";
-  if (CODES.has(base)) return base as Locale;
-  return ALIASES[base] ?? null;
+  return CODES.has(base) ? (base as Locale) : null;
 }
 
 // Picks the first supported language from an Accept-Language header, by its q weight.

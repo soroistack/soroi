@@ -3,7 +3,6 @@ import { AppHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
 import { openWorkspace, signOut } from "~/features/accounts/session-guards";
-import { LanguageSwitcher } from "~/features/i18n/components/LanguageSwitcher";
 import { useT } from "~/features/i18n/use-t";
 import { CommandButton } from "~/features/shell/components/CommandButton";
 import { UtcClock } from "~/features/shell/components/UtcClock";
@@ -50,7 +49,6 @@ export function TopBar() {
       actions={
         <>
           <UtcClock />
-          <LanguageSwitcher />
           <CommandButton />
         </>
       }
