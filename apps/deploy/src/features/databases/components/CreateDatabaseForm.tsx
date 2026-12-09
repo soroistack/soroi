@@ -113,7 +113,7 @@ export function CreateDatabaseForm() {
     <div className="flex max-w-2xl flex-col gap-6">
       <PageHeader
         title="Create database"
-        description="Postgres on its own server, with backups and restore to any minute. Soroi Deploy shows the password once."
+        description="A managed Postgres database, with backups and restore to any minute. Soroi Deploy shows the password once."
       />
       <GlassPanel className="p-5 sm:p-6">
         {options.isError ? (

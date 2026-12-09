@@ -6,11 +6,11 @@ export const databaseHostingText = {
   meta: {
     title: "Managed Postgres hosting · Soroi Deploy",
     description:
-      "A Postgres database on its own server, run for you: backups every few minutes, restore to any minute of the last 14 days, private or public access. Monthly prices from Soroi Deploy.",
+      "A managed Postgres database service: backups every few minutes, restore to any minute of the last 14 days, private or public access. Monthly prices from Soroi Deploy.",
   },
   hero: {
     title: "Postgres, run for you",
-    lead: "Pick a size and a location. Soroi Deploy starts a server for your database, backs it up all day and gives you a connection string. You never log in to the server.",
+    lead: "A managed database service. Pick a size and a location, and Soroi Deploy runs your Postgres, backs it up all day and gives you a connection string.",
     create: "Create a database",
     agent: "Set it up with an AI agent",
     invited: "Soroi Deploy is open to invited workspaces for now.",
@@ -30,11 +30,11 @@ export const databaseHostingText = {
   ],
   engines: {
     title: "Which databases",
-    text: "PostgreSQL 17, or 16 if your app needs it. Each server runs one Postgres, and you can add more databases and users to it. MySQL, MariaDB and Redis are not offered.",
+    text: "PostgreSQL 17, or 16 if your app needs it. Add more databases and users to it whenever you need them. MySQL, MariaDB and Redis are not offered.",
   },
   plans: {
     title: "Sizes and prices",
-    text: "Every database gets its own server. Nobody else's queries run on it.",
+    text: "Every database has its own CPU, memory and disk. Nobody else's queries run on it.",
     columns: {
       size: "Size",
       cpu: "CPU",
@@ -77,7 +77,7 @@ export const databaseHostingText = {
       ],
       [
         "Private access",
-        "By default only your servers in the same region reach the database, over the private network.",
+        "By default only your apps in the same region reach the database, over a private network.",
       ],
       [
         "Public access",
@@ -103,13 +103,13 @@ export const databaseHostingText = {
       ],
       [
         "Connect your app",
-        "The server is ready in a few minutes. Copy the connection string into your app.",
+        "The database is ready in a few minutes. Copy the connection string into your app.",
       ],
     ] as [title: string, text: string][],
   },
   agent: {
     title: "Or ask your AI agent",
-    text: "Soroi Deploy's tools are part of the Soroi MCP server. Your agent plans the database, you approve the price in Soroi Deploy, and the agent gets the connection details for your app.",
+    text: "Soroi Deploy's tools are part of Soroi MCP. Your agent plans the database, you approve the price in Soroi Deploy, and the agent gets the connection details for your app.",
     password:
       "The password never passes through the agent. You see it once in Soroi Deploy.",
     addLabel: "Add Soroi to Claude Code",
