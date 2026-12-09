@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Ouvrir Soroi Account",
+      "signedInAs": "Connecté en tant que {email}. Votre profil, mot de passe, authentification à deux facteurs et sessions se gèrent dans Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Mot de passe à usage unique",
+      "passwordFor": "Mot de passe pour",
+      "throughTheSshTunnel": "Par le tunnel SSH :",
+      "localConnectionString": "chaîne de connexion locale",
+      "copyItNowSoroi": "Copiez-le maintenant. Soroi Deploy ne l’affiche que cette fois. L’app l’a déjà dans DATABASE_URL. Perdu ? Changez le mot de passe.",
+      "iSavedIt": "Je l’ai enregistré",
+      "thePasswordFor": "Le mot de passe pour",
+      "isReadyForYour": "est prêt pour vos propres outils. Soroi Deploy l’affiche une seule fois.",
+      "revealOnce": "Afficher une fois"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Pas encore de base de données",
+      "addADatabase": "Ajouter une base de données",
+      "addDatabase": "Ajouter une base de données",
+      "postgresDatabase": "Base de données Postgres",
+      "backupsAndRestore": "Sauvegardes et restauration",
+      "postgresStartsOnThe": "Postgres démarre sur le serveur d’ici une à deux minutes.",
+      "hostFromApps": "Hôte (depuis les apps)",
+      "database": "Base de données",
+      "user": "Utilisateur",
+      "size": "Taille",
+      "connectionsNow": "Connexions actuelles",
+      "lastBackup": "Dernière sauvegarde",
+      "theAppGets": "L’app reçoit",
+      "theyShowAsKeys": ". Elles apparaissent comme clés dans l’onglet Environnement.",
+      "rotatePassword": "Changer le mot de passe",
+      "deleteDatabase": "Supprimer la base de données",
+      "connectFromYourComputer": "Se connecter depuis votre ordinateur",
+      "postgresIsNotOpen": "Postgres n’est pas ouvert sur Internet. Vous y accédez par SSH avec la clé de votre serveur.",
+      "orOpenATunnel": "Ou ouvrez un tunnel pour psql ou dbee :",
+      "psqlAsksForThe": "psql demande le mot de passe. Pour dbee, mettez-le à la place de PASSWORD. Affichez-le une fois ci-dessus, ou changez-le pour en obtenir un nouveau.",
+      "restoredCopies": "Copies restaurées",
+      "copiedOutOfA": "Copié depuis une sauvegarde. L’app utilise toujours sa propre base : pointez DATABASE_URL vers une copie, ou recopiez vous-même les lignes.",
+      "deleteCopy": "Supprimer la copie"
+    },
+    "databaseAccessFacts": {
+      "role": "Rôle",
+      "env": "Env"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver ou DataGrip : activez « Over SSH » et utilisez votre clé SSH.",
+      "password": "Mot de passe",
+      "revealItOnceAbove": "Affichez-le une fois ci-dessus"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Bases de données partagées",
+      "eachAppWithAccess": "Chaque app ayant accès a son propre rôle de connexion. Le rôle ne possède aucune table : l’app de la base ou son propriétaire accorde ce qu’il peut lire. Mettre fin à l’accès supprime le rôle et aucune donnée.",
+      "usesTheDatabase": "{appName} utilise la base de données",
+      "of": "de",
+      "endAccess": "Mettre fin à l’accès",
+      "usesThisDatabase": "utilise cette base de données"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Où tourne Postgres",
+      "onThisServer": "Sur ce serveur",
+      "freeShared": "Gratuit, partagé",
+      "dedicatedDatabase": "Base de données dédiée",
+      "notAvailableHere": "Indisponible ici",
+      "itsOwnDatabaseAnd": "Sa propre base et son utilisateur sur un Postgres à côté de vos apps. Sauvegardé, restaurable à la minute près. Idéal pour les petites apps.",
+      "aSeparateDatabaseServer": "Un serveur de base de données séparé avec sa propre mémoire et son disque, dans un réseau privé avec le serveur. Pour les bases volumineuses ou très sollicitées."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Supprimer ce Postgres",
+      "removePostgres": "Supprimer Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Bases de données",
+      "eachAppHasIts": "Chaque app a sa propre base et un utilisateur qui ne peut ouvrir qu’elle. Les apps joignent Postgres via dokkr-postgres:5432.",
+      "noDatabasesYet": "Pas encore de bases de données.",
+      "restoredCopy": "Copie restaurée"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Bases de données",
+      "postgresUsedBy": "Postgres {version} · utilisé par",
+      "free": "· Gratuit",
+      "server": "Serveur {name}",
+      "connections": "Connexions",
+      "memory": "Mémoire",
+      "lastWalArchived": "Dernier WAL archivé",
+      "theAppsPostgresAnd": "Les apps ({mb}), Postgres ({mb2}) et le système ({mb3}) ont besoin de plus que les {mb4} du serveur. Redimensionnez le serveur ou déplacez une app.",
+      "noAppsYet": "pas encore d’apps"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres sur {serverName}",
+      "usedBy": "utilisé par {usedByText}",
+      "off": "Arrêté",
+      "noneYet": "Aucune pour l’instant",
+      "postgresOnYourApp": "Postgres sur vos serveurs d’apps",
+      "onYourAppServers": "Sur vos serveurs d’apps",
+      "onePostgresPerServer": "Un Postgres par serveur, partagé par ses apps. Chaque app a sa propre base et son utilisateur.",
+      "postgresOnAppServers": "Postgres sur les serveurs d’apps",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Pas encore d’apps"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Ouvrez le tunnel (laissez-le tourner)",
+      "n2ConnectWithPsql": "2. Connectez-vous avec psql dans un autre terminal",
+      "orConnectDbeeIn": "Ou connectez dbee dans Neovim à cette URL"
+    },
+    "tab": {
+      "itsServer": "son serveur",
+      "give": "Donnez à {app} sa propre base Postgres sur {server}. Gratuite, sauvegardée et accessible uniquement aux apps de ce serveur. Soroi Deploy définit DATABASE_URL pour vous.",
+      "postgresIsOnIts": "Postgres arrive. Le mot de passe s’affichera ici une fois.",
+      "onShared": "Sur le Postgres partagé de {server}. Seules les apps de ce serveur peuvent s’y connecter.",
+      "backupsOffHere": "Sauvegardes désactivées ici",
+      "noneYet": "Aucune pour l’instant",
+      "newPasswordSetThe": "Nouveau mot de passe défini. L’app redémarre avec. Affichez-le une fois ci-dessus.",
+      "theDatabaseIsBeing": "La base de données est en cours de suppression. Les sauvegardes la conservent jusqu’à leur expiration.",
+      "theCopyIsBeing": "La copie est en cours de suppression."
+    },
+    "settings": {
+      "sshHost": "Hôte SSH",
+      "sshUser": "Utilisateur SSH",
+      "host": "Hôte",
+      "port": "Port",
+      "database": "Base de données",
+      "user": "Utilisateur"
+    },
+    "sharing": {
+      "accessIsEndingThe": "L’accès prend fin. Le rôle est supprimé, aucune donnée n’est effacée."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Le Postgres partagé est en cours de suppression.",
+      "description": "Il ne contient plus aucune base. Le supprimer libère {memory} de mémoire sur le serveur. Une base ajoutée plus tard en démarrera un nouveau."
+    },
+    "sharedDatabases": {
+      "noApp": "Aucune app"
+    },
+    "sharedDetail": {
+      "upTo": "jusqu’à {memory}",
+      "free": "{free} sur {total} restent libres sur le serveur",
+      "noneYet": "Aucune pour l’instant",
+      "archivingFailedSoroiDeploy": "L’archivage a échoué. Soroi Deploy réessaie."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Supprimer les logs",
+      "soroiDeployDeletesEvery": "Soroi Deploy supprime toutes les lignes enregistrées de cette app. L’app continue de tourner et les nouvelles lignes s’affichent comme avant."
+    },
+    "downloadLogsButton": {
+      "download": "Télécharger"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Suivi en direct arrêté",
+      "live": "En direct",
+      "connecting": "Connexion",
+      "timesInUtcKept": "Heures en UTC. Conservés {RETENTION_DAYS} jours.",
+      "shownLines": "lignes affichées",
+      "newLinesStoppedComing": "Les nouvelles lignes n’arrivent plus : {message} Rechargez la page pour réessayer.",
+      "appLogs": "Logs de l’app",
+      "loadOlderLines": "Charger des lignes plus anciennes",
+      "newVersion": "Nouvelle version",
+      "jumpToLatest": "Aller au plus récent"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Cherchez dans les logs, puis appuyez sur Entrée",
+      "searchLogs": "Chercher dans les logs",
+      "clearSearch": "Effacer la recherche",
+      "level": "Niveau",
+      "all": "Tous",
+      "warningsAndErrors": "Avertissements et erreurs",
+      "errors": "Erreurs",
+      "allOutput": "Toute la sortie",
+      "standardOutput": "Sortie standard",
+      "errorOutput": "Sortie d’erreur",
+      "soroiDeployEvents": "Événements Soroi Deploy"
+    },
+    "clear": {
+      "title": "Supprimer les logs de {app} ?",
+      "deleted": "{count, plural, one {# ligne supprimée} many {# lignes supprimées} other {# lignes supprimées}}."
+    },
+    "download": {
+      "cut": "Les {count} lignes les plus récentes ont été enregistrées.",
+      "couldNotSaveThe": "Impossible d’enregistrer les logs."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# ligne affichée} many {# lignes affichées} other {# lignes affichées}}",
+      "noOlderLinesMatch": "Aucune ligne plus ancienne ne correspond.",
+      "start": "Début du log enregistré. Soroi Deploy conserve {days} jours.",
+      "noLinesMatchNew": "Aucune ligne ne correspond. Les nouvelles lignes correspondantes s’afficheront ici.",
+      "noLogsYetWhat": "Pas encore de logs. Ce que l’app affiche apparaît ici une seconde plus tard."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Exécuter le plan approuvé",
+      "reject": "Rejeter",
+      "approve": "Approuver",
+      "soroiDeployRunsThe": "Soroi Deploy exécute le plan juste après votre approbation.",
+      "approveAndRun": "Approuver et exécuter",
+      "cost": "Coût :"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# plan sélectionné} many {# plans sélectionnés} other {# plans sélectionnés}}",
+      "destructivePlansAreApproved": "· les plans destructifs sont approuvés un par un",
+      "reject": "Rejeter {count}",
+      "nothingInThemRuns": "Rien ne s’exécute. Les agents doivent replanifier les changements.",
+      "approve": "Approuver {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy les approuve tous, puis les exécute l’un après l’autre.",
+      "total": "Total :",
+      "leftOutOpenEach": "{count, plural, one {# plan destructif écarté} many {# plans destructifs écartés} other {# plans destructifs écartés}} : {join}. Ouvrez chacun pour l’approuver séparément."
+    },
+    "approvalDetail": {
+      "approvals": "Approbations",
+      "destructive": "Destructif",
+      "paid": "Payant",
+      "whatHappens": "Ce qui se passe",
+      "exactlyTheseChangesRun": "Exactement ces changements s’exécutent quand vous approuvez. Les données ne peuvent plus changer après l’approbation.",
+      "steps": "Étapes",
+      "eachStepSStatus": "Le statut de chaque étape pendant son exécution.",
+      "total": "Total",
+      "thisChangeIsFree": "Ce changement est gratuit.",
+      "planned": "Planifié le {date}"
+    },
+    "approvalList": {
+      "approvals": "Approbations",
+      "changesThatWaitFor": "Les changements qui attendent une personne. Les agents IA peuvent planifier des changements payants ou destructifs, mais vous seul pouvez les approuver.",
+      "nothingWaitsForYou": "Rien ne vous attend",
+      "whenAnAgentPlans": "Quand un agent planifie un changement payant ou destructif, il apparaît ici.",
+      "plansFrom": "{count} plans de {describePlanActor} ·",
+      "waiting": "{count, plural, one {# plan en attente} many {# plans en attente} other {# plans en attente}}"
+    },
+    "approvalRow": {
+      "destructive": "Destructif",
+      "paid": "Payant",
+      "select": "Sélectionner « {summary} »"
+    },
+    "expiryCountdown": {
+      "expires": "Expire le {utc}",
+      "expiresIn": "Expire dans",
+      "expired": "Expiré"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "plans attendent une approbation"
+    },
+    "cost": {
+      "free": "Gratuit",
+      "monthly": "{price}/mois",
+      "nowPlusMonthly": "{once} maintenant + {monthly}",
+      "onceNow": "{once} maintenant, une fois"
+    },
+    "actor": {
+      "mcp": "{agent} via MCP",
+      "anAgent": "Un agent",
+      "assistant": "Assistant",
+      "user": "Une personne dans Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Plan approuvé et terminé.",
+      "thePlanDidNot": "Le plan ne s’est pas exécuté.",
+      "approvalFailedTryAgain": "L’approbation a échoué. Réessayez.",
+      "planRejectedNothingChanged": "Plan rejeté. Rien n’a changé.",
+      "rejectFailedTryAgain": "Le rejet a échoué. Réessayez.",
+      "approveADestructiveChange": "Approuver un changement destructif ?",
+      "approveThisChange": "Approuver ce changement ?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "L’approbation a échoué. Réessayez.",
+      "didNotRun": "ne s’est pas exécuté.",
+      "approvedDone": "{count, plural, one {# plan approuvé et terminé} many {# plans approuvés et terminés} other {# plans approuvés et terminés}}.",
+      "partlyDone": "{count, plural, one {# plan terminé} many {# plans terminés} other {# plans terminés}}, {failed} non : {reasons}",
+      "rejected": "{count, plural, one {# plan rejeté} many {# plans rejetés} other {# plans rejetés}}.",
+      "rejectFailedTryAgain": "Le rejet a échoué. Réessayez.",
+      "rejectTitle": "Rejeter {count, plural, one {# plan} many {# plans} other {# plans}} ?",
+      "approveTitle": "Approuver {count, plural, one {# changement} many {# changements} other {# changements}} ?",
+      "approveAndRun": "Approuver et exécuter {count}"
+    },
+    "detail": {
+      "monthlyCost": "Coût mensuel"
+    },
+    "planStatus": {
+      "approved": "Approuvé",
+      "running": "En cours",
+      "done": "Terminé",
+      "rejected": "Rejeté",
+      "failed": "Échec",
+      "expired": "Expiré"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Déployer",
+      "manage": "Gérer",
+      "deployNewestOn": "Déployer le dernier commit de {branch}",
+      "deployNewest": "Déployer le dernier commit de la branche",
+      "deployPending": "Déployer {image}, qui attend un déploiement",
+      "deployTheCurrentImage": "Redéployer l’image actuelle",
+      "imageAppsDeployFrom": "Les apps à image se déploient depuis la CI. Voir l’onglet CI.",
+      "start": "Démarrer",
+      "restart": "Redémarrer",
+      "stop": "Arrêter",
+      "deleteApp": "Supprimer l’app",
+      "stopApp": "Arrêter l’app",
+      "restartApp": "Redémarrer l’app"
+    },
+    "appCard": {
+      "noServer": "Aucun serveur",
+      "waitingForDns": "en attente du DNS",
+      "noDeploysYet": "Aucun déploiement pour l’instant",
+      "andMore": "et {count} de plus",
+      "noDomainAddOne": "Pas encore de domaine. Ajoutez-en un dans l’onglet Domaines de l’app.",
+      "noDomain": "Pas encore de domaine."
+    },
+    "appDetail": {
+      "apps": "Apps",
+      "deploysByHand": "Déploiements manuels",
+      "waitingForDns": "en attente du DNS",
+      "deploysImagesFromCi": "Déploie des images depuis la CI",
+      "runsCiImagesYou": "Exécute les images CI que vous déployez",
+      "deploys": "Déploiements",
+      "logs": "Logs",
+      "settings": "Paramètres",
+      "environmentCount": "Environnement ({count})",
+      "environment": "Environnement",
+      "database": "Base de données",
+      "domains": "Domaines",
+      "metrics": "Métriques"
+    },
+    "appList": {
+      "apps": "Apps",
+      "yourAppsTheServers": "Vos apps, les serveurs qu’elles partagent et chaque déploiement. Poussez sur votre branche et Soroi Deploy la met en ligne.",
+      "newApp": "Nouvelle app"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Ce dont votre app a besoin",
+      "build": "Build",
+      "aDockerfileOrA": "Un Dockerfile, ou un package.json avec des scripts build et start. Soroi Deploy détecte aussi PHP, Python, Go et les sites statiques.",
+      "port": "Port",
+      "setThePortYour": "Définissez le port d’écoute de votre app et écoutez sur toutes les interfaces (0.0.0.0), pas sur localhost. Les apps qui lisent PORT fonctionnent avec n’importe quelle valeur.",
+      "files": "Fichiers",
+      "eachDeployReplacesThe": "Chaque déploiement remplace le conteneur. Gardez les uploads et les fichiers SQLite dans un dossier persistant, défini dans les paramètres de l’app. Pour les uploads qui doivent survivre à la perte du serveur, rattachez un bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Mettez votre première app en ligne",
+      "bringTheAppsYou": "Apportez les apps que vous avez créées. Soroi Deploy les fait tourner sur votre propre serveur, au prix du serveur et sans frais par app.",
+      "newApp": "Nouvelle app",
+      "connectGithubOrGitlab": "Connecter GitHub ou GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy voit les dépôts que vous autorisez. Votre dépôt reste tel quel.",
+      "pickARepoAnd": "Choisissez un dépôt et un serveur",
+      "manySmallAppsShare": "Beaucoup de petites apps partagent un serveur. Soroi Deploy construit depuis votre Dockerfile, ou détecte Node, PHP, Python, Go ou des fichiers statiques.",
+      "pushToDeploy": "Poussez pour déployer",
+      "everyPushToThe": "Chaque push sur la branche part en ligne avec HTTPS. Revenez à n’importe quel déploiement antérieur en un clic."
+    },
+    "ciTab": {
+      "deployToken": "Jeton de déploiement",
+      "yourCiSendsIt": "Votre CI l’envoie au hook de déploiement de Soroi Deploy. Enregistrez-le comme secret CI nommé SOROI_DEPLOY_TOKEN.",
+      "set": "défini",
+      "replaceToken": "Remplacer le jeton",
+      "replaceTheDeployToken": "Remplacer le jeton de déploiement ?",
+      "theOldTokenStops": "L’ancien jeton cesse de fonctionner immédiatement. Mettez à jour le secret dans votre CI.",
+      "createDeployToken": "Créer un jeton de déploiement",
+      "registryLogin": "Connexion au registre",
+      "theServerPullsYour": "Le serveur récupère votre image depuis son registre. L’image d’un dépôt privé est aussi privée : le serveur a donc besoin d’une connexion pour la récupérer. Pour GitHub (ghcr.io) : votre nom d’utilisateur GitHub et un jeton classique avec uniquement la permission read:packages. Les images publiques n’ont besoin d’aucune connexion. Soroi Deploy stocke le mot de passe chiffré et ne l’affiche jamais.",
+      "registry": "Registre",
+      "soroiDeploySendsThis": "Soroi Deploy n’envoie cette connexion à aucun autre registre.",
+      "username": "Nom d’utilisateur",
+      "passwordOrToken": "Mot de passe ou jeton",
+      "saveLogin": "Enregistrer la connexion",
+      "removeLogin": "Supprimer la connexion",
+      "workflowFiles": "Fichiers de workflow",
+      "buildAndPushThe": "Construisez et poussez l’image dans votre CI, puis appelez Soroi Deploy. Commitez l’un de ces fichiers dans votre dépôt. Les versions avec jeton d’espace de travail utilisent un seul jeton CI des Paramètres pour plusieurs apps et nomment cette app dans l’appel.",
+      "addTheCiSecret": "Ajouter le secret CI",
+      "registryLoginSaved": "Connexion au registre enregistrée.",
+      "registryLoginRemoved": "Connexion au registre supprimée.",
+      "workspaceTokenTab": "{title}, jeton d’espace de travail"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Apps que ce jeton peut déployer",
+      "imageApps": "Apps à image",
+      "none": "Aucune",
+      "buildsFromGit": "construit depuis git"
+    },
+    "ciTokenRow": {
+      "created": "Créé",
+      "lastUsed": "dernière utilisation",
+      "apps": "Apps",
+      "theTokenDeploysOnly": "Le jeton ne déploie que ces apps. Les changements s’appliquent au prochain appel CI.",
+      "saveApps": "Enregistrer les apps",
+      "revoke": "Révoquer",
+      "ciCallsWithThis": "Les appels CI avec ce jeton cessent de fonctionner immédiatement. Les apps continuent de tourner.",
+      "revokeToken": "Révoquer le jeton",
+      "tokenAppsSaved": "Apps du jeton enregistrées.",
+      "noApps": "Aucune app",
+      "appsFor": "Apps pour « {name} »",
+      "revokeTitle": "Révoquer « {name} » ?",
+      "tokenRevoked": "Jeton révoqué.",
+      "revokeFailed": "La révocation a échoué."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "Jetons de déploiement CI",
+      "oneTokenForSeveral": "Un jeton pour plusieurs apps, par ex. le workflow d’un monorepo. La CI nomme l’app à chaque appel, et le jeton ne déploie que les apps qu’il liste. Le jeton de déploiement propre à chaque app continue de fonctionner.",
+      "newCiToken": "Nouveau jeton CI",
+      "newCiDeployToken": "Nouveau jeton de déploiement CI",
+      "soroiDeployShowsThe": "Soroi Deploy affiche le jeton une seule fois. Enregistrez-le comme secret CI SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Créer le jeton",
+      "name": "Nom",
+      "whereItIsUsed": "Où il est utilisé, par ex. le dépôt."
+    },
+    "deployLogViewer": {
+      "logStreams": "Flux de logs",
+      "theLogStreamStopped": "Le flux de logs s’est arrêté : {message}",
+      "deployLog": "Log de déploiement",
+      "jumpToLatest": "Aller au plus récent",
+      "build": "Build",
+      "release": "Release",
+      "deploy": "Déploiement",
+      "runtime": "Exécution",
+      "lineCount": "{count, plural, one {# ligne} many {# lignes} other {# lignes}}",
+      "olderNotShown": "{count} plus anciennes non affichées",
+      "copyLog": "log",
+      "noLinesYetThe": "Pas encore de lignes. L’agent du serveur les envoie pendant le build.",
+      "noLinesInThe": "Aucune ligne dans les flux choisis."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Copiez-le maintenant et enregistrez-le comme secret CI {secretName}. Soroi Deploy ne garde qu’un hash et ne peut plus l’afficher.",
+      "deployToken": "jeton de déploiement"
+    },
+    "deploymentPanel": {
+      "deploy": "Déployer",
+      "closeLog": "Fermer le log",
+      "thisLogWasToo": "Ce log était trop long. Soroi Deploy en a gardé le début.",
+      "deployNumber": "Déploiement n° {number}",
+      "took": "a pris {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "En cours",
+      "log": "Log",
+      "rollBackToThis": "Revenir à celui-ci",
+      "soroiDeployRunsThis": "Soroi Deploy relance l’image de ce déploiement avec les variables d’environnement actuelles. La commande de release ne s’exécute pas. Votre prochain push se déploie normalement.",
+      "rollBack": "Revenir en arrière",
+      "rollBackTitle": "Revenir au déploiement n° {number} ?"
+    },
+    "deploysTab": {
+      "ciSent": "La CI a envoyé {image}. Elle attend que vous appuyiez sur Déployer et reste jusqu’à ce que ce déploiement soit en ligne.",
+      "deploys": "Déploiements",
+      "showOlderDeploys": "Afficher les déploiements plus anciens",
+      "rollBack": "Revenir en arrière",
+      "ciSentCommit": "La CI a envoyé {image} (commit {commit}). Elle attend que vous appuyiez sur Déployer et reste jusqu’à ce que ce déploiement soit en ligne.",
+      "noDeploysPushTo": "Aucun déploiement pour l’instant. Poussez sur {branch} ou appuyez sur Déployer.",
+      "noDeploysPush": "Aucun déploiement pour l’instant. Poussez sur la branche ou appuyez sur Déployer.",
+      "noDeploysCi": "Aucun déploiement pour l’instant. Votre CI en lance un via le hook de déploiement : voir l’onglet CI."
+    },
+    "dnsInstructions": {
+      "type": "Type",
+      "name": "Nom",
+      "value": "Valeur",
+      "ipv4Address": "Adresse IPv4",
+      "signInWhereThe": "Connectez-vous là où le DNS de",
+      "isManagedUsuallyThe": "est géré (en général le registraire chez qui vous l’avez acheté) et ouvrez ses enregistrements DNS.",
+      "findTheARecord": "Trouvez l’enregistrement A nommé",
+      "ifItExistsFor": ". S’il existe, par exemple s’il pointe vers un ancien serveur, changez sa valeur en",
+      "ifItDoesNot": ". S’il n’existe pas, ajoutez-le.",
+      "deleteAnyAaaaOr": "Supprimez tout enregistrement AAAA ou CNAME portant le même nom. Il enverrait certains visiteurs ailleurs.",
+      "saveSoroiDeployChecks": "Enregistrez. Soroi Deploy vérifie le domaine toutes les 5 minutes et active HTTPS dès qu’il pointe ici. Cela prend en général quelques minutes, au plus une journée."
+    },
+    "domainOverview": {
+      "domains": "Domaines",
+      "yourDomainsStayAt": "Vos domaines restent chez votre registraire ou hébergeur DNS. Pointez chacun vers le serveur de son app avec un enregistrement A. Soroi Deploy le sert ensuite en HTTPS.",
+      "addDomain": "Ajouter un domaine",
+      "noDomainsYet": "Pas encore de domaines",
+      "openAnAppAnd": "Ouvrez une app et ajoutez un domaine dans son onglet Domaines. Soroi Deploy affiche alors l’enregistrement à définir chez votre hébergeur DNS.",
+      "app": "App {name}",
+      "pointsAt": "Pointe vers",
+      "httpsIsOn": ". HTTPS est activé."
+    },
+    "domainsTab": {
+      "domains": "Domaines",
+      "eachDomainGetsHttps": "Chaque domaine obtient HTTPS tout seul dès que le DNS pointe vers le serveur.",
+      "noDomainsYet": "Pas encore de domaines.",
+      "remove": "Supprimer",
+      "removeDomain": "Supprimer le domaine",
+      "addADomain": "Ajouter un domaine",
+      "domain": "Domaine",
+      "yourDnsStaysWhere": "Votre DNS reste où il est. Après l’ajout du domaine, Soroi Deploy affiche l’enregistrement A à définir chez votre hébergeur DNS et le vérifie.",
+      "addDomain": "Ajouter un domaine",
+      "answersOnIp": "L’app répond sur l’adresse du serveur {ip} jusqu’à ce que vous en ajoutiez un.",
+      "dnsHostedBySoroi": "DNS hébergé par Soroi Deploy",
+      "dnsAtYourProvider": "DNS chez votre fournisseur",
+      "removeTitle": "Supprimer {domain} ?",
+      "theAppStopsAnswering": "L’app cesse d’y répondre. Soroi Deploy supprime les enregistrements qu’il a créés pour lui.",
+      "theAppStopsAnswering2": "L’app cesse d’y répondre. Supprimez aussi l’enregistrement chez votre hébergeur DNS."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Coller un fichier .env",
+      "copyTheAppS": "Copiez le .env de l’app depuis l’ancien serveur. Les noms existants prennent la nouvelle valeur.",
+      "envContents": "Contenu du .env",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "{count, plural, one {# variable enregistrée} many {# variables enregistrées} other {# variables enregistrées}}. Déployez pour les utiliser.",
+      "oneNameValuePer": "Un NOM=valeur par ligne. Les commentaires et PORT sont ignorés.",
+      "saveCount": "Enregistrer {count, plural, one {# variable} many {# variables} other {# variables}}",
+      "saveVariables": "Enregistrer les variables"
+    },
+    "envTab": {
+      "environmentVariables": "Variables d’environnement",
+      "yourAppReadsThem": "Votre app les lit à l’exécution. Les changements prennent effet au prochain déploiement.",
+      "noVariablesYetAdd": "Pas encore de variables. Ajoutez ici DATABASE_URL, les clés d’API et autres réglages, pas dans votre dépôt.",
+      "set": "définie",
+      "changed": "modifiée {timeAgo}",
+      "theAppKeepsThe": "L’app garde l’ancienne valeur jusqu’au prochain déploiement. Soroi Deploy ne peut ni afficher ni restaurer la valeur.",
+      "removeVariable": "Supprimer la variable",
+      "name": "Nom",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Valeur",
+      "hiddenAsYouType": "Masquée pendant la saisie. Une seule ligne : les retours à la ligne ne sont pas autorisés.",
+      "saved": "{names} enregistré. Déployez pour l’utiliser.",
+      "removeKey": "Supprimer {key}",
+      "removeKeyTitle": "Supprimer {key} ?",
+      "replaceKey": "Remplacer {key}",
+      "addAVariable": "Ajouter une variable",
+      "replaceValue": "Remplacer la valeur",
+      "addVariable": "Ajouter la variable"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name} : non configuré",
+      "connect": "Connecter {name}",
+      "notSetUp": "{name} n’est pas encore configuré sur ce Soroi Deploy."
+    },
+    "gitConnections": {
+      "connectYourCode": "Connectez votre code",
+      "gitConnections": "Connexions Git",
+      "connected": "Connecté :",
+      "soroiDeployStopsSeeing": "Soroi Deploy ne verra plus ces dépôts. Les apps qui s’en déploient doivent d’abord être supprimées.",
+      "disconnect": "Déconnecter",
+      "chooseGithubRepos": "Choisir des dépôts GitHub",
+      "githubAndGitlabAre": "GitHub et GitLab ne sont pas encore configurés sur ce Soroi Deploy. Vous pouvez toujours déployer des images depuis votre propre CI.",
+      "soroiDeployDeploysEvery": "Soroi Deploy déploie chaque push sur votre branche. Connectez GitHub ou GitLab une fois et choisissez les dépôts en ajoutant des apps. Rien ne change dans votre dépôt.",
+      "disconnectLabel": "Déconnecter {provider} {account}",
+      "disconnectTitle": "Déconnecter {provider} {account} ?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Suggestions"
+    },
+    "metricsTab": {
+      "liveUsage": "Utilisation en direct",
+      "fromTheServerAgent": "d’après les signaux de l’agent du serveur",
+      "cpu100IsOne": "CPU, 100 % correspond à un cœur",
+      "last24Hours": "Dernières 24 heures",
+      "averageCpu": "CPU moyen",
+      "averageMemory": "Mémoire moyenne",
+      "memoryNow": "Mémoire actuelle",
+      "imageOnDisk": "Image sur le disque",
+      "persistentData": "Données persistantes",
+      "restarts": "Redémarrages",
+      "memoryOfWhatThe": "Mémoire sur ce que le serveur peut lui donner",
+      "memoryOfLimit": "Mémoire sur sa limite de {limit} Mo",
+      "serverPageComparesOn": "La page du serveur compare toutes les apps sur {name} et indique quand il est temps de passer à plus grand.",
+      "serverPageComparesAll": "La page du serveur compare toutes les apps du serveur et indique quand il est temps de passer à plus grand."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Déplacer vers un autre serveur",
+      "retryTheMove": "Réessayer le déplacement",
+      "theWorkspaceHasNo": "L’espace de travail n’a pas d’autre serveur d’apps prêt. Lancez-en un d’abord.",
+      "pickAServer": "Choisissez un serveur",
+      "planTheMove": "Planifier le déplacement",
+      "moveTheApp": "Déplacer l’app",
+      "theMoveStartedIts": "Le déplacement a commencé. Sa progression s’affiche en haut de la page.",
+      "moveStopped": "Le déplacement vers {server} s’est arrêté : {error}",
+      "theNewServer": "le nouveau serveur",
+      "unknownError": "erreur inconnue",
+      "explain": "Soroi Deploy copie la base de données et le dossier persistant, démarre la même version sur le nouveau serveur et déplace les domaines. Les apps avec des données sont indisponibles quelques minutes."
+    },
+    "moveProgress": {
+      "movingStepOf": "Déplacement de {source} vers {target}. Étape {step} sur {steps} : {phaseLabel}",
+      "moveProgress": "Progression du déplacement",
+      "theMoveFailed": "Le déplacement de {source} vers {target} a échoué : {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Le déplacement de {source} vers {target} s’est arrêté : {error}. Réessayez dans les Paramètres.",
+      "theMoveFailedAnd": "Le déplacement de {source} vers {target} a échoué et a été annulé : {error}. L’app tourne de nouveau sur {sourceServer}.",
+      "theAppMovedDomains": "L’app a été déplacée de {source} vers {target}. Les domaines avec votre propre DNS doivent pointer leur enregistrement A vers le nouveau serveur ; l’onglet Domaines indique quand ils l’atteignent."
+    },
+    "newApp": {
+      "appName": "Nom de l’app",
+      "lowercaseLettersDigitsAnd": "Minuscules, chiffres et tirets.",
+      "source": "Source",
+      "firstImageOptional": "Première image (facultatif)",
+      "yourCiSendsLater": "Votre CI envoie les images suivantes au hook de déploiement de Soroi Deploy. L’onglet CI de l’app contient l’extrait.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Serveur",
+      "port": "Port",
+      "thePortYourApp": "Le port sur lequel votre app écoute dans son propre conteneur. Les apps ne partagent jamais de conteneur, elles ne peuvent donc pas entrer en conflit : 3000 convient à toutes. Soroi Deploy y règle PORT.",
+      "domainOptional": "Domaine (facultatif)",
+      "needsPostgres": "Nécessite Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy définit DATABASE_URL avant le premier déploiement.",
+      "perMonth": "Par mois",
+      "createApp": "Créer l’app",
+      "addDomain": "Ajouter un domaine",
+      "buildRepo": "Construire {repo} ({branch}) depuis son Dockerfile, ou détecter le langage",
+      "branch": "branche",
+      "buildYourRepoFrom": "Construire votre dépôt depuis son Dockerfile, ou détecter le langage",
+      "runTheImagesYour": "Exécuter les images que votre CI envoie au hook de déploiement de Soroi Deploy",
+      "launchASmallApp": "Lancer un petit serveur d’apps avec Docker, HTTPS et des sauvegardes quotidiennes",
+      "runOn": "L’exécuter sur {server}, à côté de ses autres apps",
+      "runOnYours": "L’exécuter sur votre serveur, à côté de ses autres apps",
+      "serveOn": "La servir sur {url} avec HTTPS automatique",
+      "deployNowAndAgain": "Déployer maintenant, puis à chaque push",
+      "waitForTheFirst": "Attendre la première image de votre CI",
+      "githubOrGitlabRepo": "Dépôt GitHub ou GitLab",
+      "imageFromMyCi": "Image de ma CI",
+      "exclVatBilledBy": "HT. Facturé à l’heure, plafonné à ce prix.",
+      "appsShareTheServer": "Les apps partagent le serveur que vous payez déjà.",
+      "reviewPlan": "Vérifier le plan",
+      "nothingHappensUntilYou": "Rien ne se passe tant que vous n’approuvez pas le plan à l’écran suivant.",
+      "theFirstDeployStarts": "Le premier déploiement démarre tout de suite. Son journal en direct s’ouvre ensuite."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Connectez GitHub ou GitLab pour choisir un dépôt. Vous revenez ici ensuite.",
+      "account": "Compte",
+      "repository": "Dépôt",
+      "branch": "Branche",
+      "everyPushToIt": "Chaque push vers elle est déployé.",
+      "noReposSharedWith": "Aucun dépôt partagé avec Soroi Deploy",
+      "searchRepos": "Rechercher des dépôts",
+      "noRepoMatches": "Aucun dépôt ne correspond.",
+      "searchBranches": "Rechercher des branches",
+      "pickARepoFirst": "Choisissez d’abord un dépôt",
+      "noBranchMatches": "Aucune branche ne correspond."
+    },
+    "serverChoice": {
+      "server": "Serveur",
+      "newSmallServer": "Nouveau petit serveur",
+      "mo": "{cents}/mois",
+      "stillSettingUpThe": "Configuration en cours. L’app sera déployée quand il sera prêt.",
+      "pricesAreUnavailableRight": "Les prix sont indisponibles pour le moment.",
+      "fits": "Convient : {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Images de la CI",
+      "yourCiSendsEach": "Votre CI envoie chaque nouvelle image au hook de déploiement de Soroi Deploy.",
+      "deployEachImageCi": "Déployer immédiatement chaque image envoyée par la CI",
+      "startCommand": "Commande de démarrage",
+      "replacesTheCmdOf": "Remplace le CMD de chaque image. Vide : chaque image exécute son propre CMD. La CI construit les images, donc le mode de build, le dossier racine et le chemin du Dockerfile ne s’appliquent pas.",
+      "build": "Build",
+      "buildTimeVariablesReach": "Les variables de build n’atteignent un Dockerfile que comme secrets BuildKit, jamais comme build args.",
+      "branch": "Branche",
+      "rootDirectory": "Dossier racine",
+      "forAMonorepoE": "Pour un monorepo, p. ex. apps/web.",
+      "buildMode": "Mode de build",
+      "buildCommand": "Commande de build",
+      "emptyTheDetectedDefault": "Vide : la valeur détectée par défaut.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Chemin du Dockerfile",
+      "emptyTheImageS": "Vide : la commande propre à l’image.",
+      "run": "Exécution",
+      "port": "Port",
+      "insideTheAppS": "Dans le conteneur propre à l’app, il ne peut donc pas entrer en conflit avec d’autres apps. Soroi Deploy y fixe PORT et y envoie le trafic.",
+      "healthCheckPath": "Chemin du contrôle de santé",
+      "mustAnswer2xxOr": "Doit répondre 2xx ou 3xx avant que le trafic bascule.",
+      "releaseCommand": "Commande de release",
+      "runsOnceInThe": "S’exécute une fois dans la nouvelle version avant que le trafic bascule, p. ex. les migrations. L’image a besoin de sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Dossier persistant",
+      "filesHereSurviveDeploys": "Les fichiers ici survivent aux déploiements et redémarrages, p. ex. /app/data pour une app qui écrit data/board.json. Vide pour aucun.",
+      "appData": "/app/data",
+      "resources": "Ressources",
+      "reservedMemory": "Mémoire réservée",
+      "inMbFrom64": "En Mo, de 64 à 65536.",
+      "reservedCpu": "CPU réservé",
+      "coresEG0": "Cœurs, p. ex. 0.5.",
+      "reset": "Réinitialiser",
+      "saveSettings": "Enregistrer les réglages",
+      "usesYourDockerfileWhen": "Utilise votre Dockerfile si le dépôt en a un, sinon détecte le langage.",
+      "alwaysBuildsTheDockerfile": "Construit toujours le Dockerfile ci-dessous.",
+      "detectsNodePhpPython": "Détecte Node, PHP, Python, Go ou des fichiers statiques et construit sans Dockerfile.",
+      "usesFreeMemoryAnd": "Utilise la mémoire et le CPU libres quand il en a besoin, p. ex. pour les builds ou les pics, et laisse la place aux apps réservées. Idéal pour les apps presque toujours inactives.",
+      "keepsThisMemoryAnd": "Garde cette mémoire et ce CPU libres pour l’app. L’app ne peut pas en utiliser plus. Idéal pour les apps qui doivent toujours répondre vite.",
+      "eachImageGoesLive": "Chaque image passe en production dès que la CI l’envoie.",
+      "theNewestImageWaits": "L’image la plus récente attend que vous cliquiez sur Déployer.",
+      "pushesToItDeploy": "Les push vers elle sont déployés.",
+      "deploysOnlyWhenYou": "Déploie uniquement quand vous cliquez sur Déployer.",
+      "deployOnPushTo": "Déployer à chaque push vers {branch}",
+      "deployOnPush": "Déployer à chaque push vers la branche",
+      "auto": "Auto",
+      "detectLanguage": "Détecter le langage",
+      "serverResourcesUsed": "{name} a {cores} vCPU et {memory} Go de mémoire, dont {used} Go utilisés.",
+      "serverResources": "{name} a {cores} vCPU et {memory} Go de mémoire.",
+      "reserved": "Réservé",
+      "changesTakeEffectWith": "Les modifications prennent effet au prochain déploiement.",
+      "noChangesYet": "Aucune modification pour l’instant."
+    },
+    "sourceCard": {
+      "source": "Source",
+      "thenCommitAWorkflow": "Puis commitez un workflow depuis",
+      "ciTab": "l’onglet CI",
+      "buildOnTheServer": "Construire sur le serveur depuis git ?",
+      "everyDeployBuildsThe": "Chaque déploiement reconstruit la branche sur le serveur de l’app. Rien ne redémarre maintenant : la version en cours reste en service jusqu’au prochain déploiement.",
+      "buildFromGit": "Construire depuis git",
+      "keepTheStartCommand": "Garder la commande de démarrage pour les images de la CI",
+      "runImagesFromCi": "Exécuter plutôt les images de la CI",
+      "runImagesFromCi2": "Exécuter les images de la CI ?",
+      "forAppsTooHeavy": "Pour les apps trop lourdes à construire sur ce serveur. Les push ne sont plus déployés ; votre CI construit l’image et l’envoie à Soroi Deploy. Rien ne redémarre maintenant. Soroi Deploy garde le lien avec le dépôt, revenir en arrière se fait en une étape.",
+      "runImagesFromCi3": "Exécuter les images de la CI",
+      "changeSource": "Changer de source",
+      "yourCiBuildsThe": "Votre CI construit l’image et l’envoie au hook de déploiement de Soroi Deploy. Rien n’est construit sur le serveur.",
+      "buildThisRepositoryOn": "Construire ce dépôt sur le serveur",
+      "buildsRepo": "Soroi Deploy construit {repo} sur le serveur à chaque déploiement.",
+      "buildsTheRepo": "Soroi Deploy construit le dépôt sur le serveur à chaque déploiement.",
+      "buildRepo": "Construire {repo} sur le serveur",
+      "replacesCmd": "{command} remplace le CMD de chaque image.",
+      "restoresCmd": "Chaque image exécute son propre CMD. Revenir à git rétablit {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Connectez-vous en root avec l’une de vos <link>clés SSH</link>.",
+      "sshIntoTheApp": "SSH dans le conteneur de l’app",
+      "theAppHasNo": "L’app n’a pas encore de conteneur en cours d’exécution. Déployez-la d’abord.",
+      "sshIntoTheServer": "SSH sur le serveur",
+      "eachDeployStartsA": "Chaque déploiement démarre un nouveau conteneur sous un nouveau nom. La commande utilise celui en production.",
+      "filesYouChangeIn": "Les fichiers modifiés dans le conteneur disparaissent au prochain déploiement.",
+      "onlyFilesIn": "Seuls les fichiers de {path} restent après le prochain déploiement."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Pas encore de chiffres en direct. Ils arrivent avec le prochain signal de vie.",
+      "cpu": "CPU",
+      "memory": "Mémoire"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Choisissez une app"
+    },
+    "deployCommit": {
+      "rollbackTo": "Revenir au #{number}",
+      "rollback": "Revenir en arrière"
+    },
+    "limitPicker": {
+      "customValue": "{label}, valeur personnalisée"
+    },
+    "status": {
+      "notDeployedYet": "Pas encore déployée",
+      "deploying": "Déploiement en cours",
+      "live": "En production",
+      "deployFailed": "Échec du déploiement",
+      "stopped": "Arrêtée",
+      "queued": "En file d’attente",
+      "building": "Build en cours",
+      "releasing": "Release",
+      "failed": "Échec",
+      "cancelled": "Annulé",
+      "replaced": "Remplacé",
+      "waitingForDns": "En attente du DNS",
+      "active": "Actif",
+      "notReachable": "Injoignable",
+      "offline": "Hors ligne",
+      "diskImage": "image {size}",
+      "diskData": "données {size}",
+      "diskLine": "Disque {size} · {parts}",
+      "noAppsYet": "Pas encore d’apps",
+      "fitNoData": "{apps}, pas encore de données en direct",
+      "fitFree": "{apps}, {free} % de RAM libre"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Déploiement manuel",
+      "fromCi": "Depuis la CI",
+      "rollback": "Retour arrière",
+      "restartWithNewSettings": "Redémarrage avec les nouveaux réglages",
+      "movedToAnotherServer": "Déplacée vers un autre serveur",
+      "securityPatch": "Correctif de sécurité"
+    },
+    "advice": {
+      "upgrade": "Passer à {type} ({delta})",
+      "move": "Déplacer {app} vers un nouveau serveur"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "via MCP",
+      "for": "pour {name}",
+      "assistant": "Assistant",
+      "operator": "Opérateur",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Utilisateur supprimé"
+    },
+    "auditEventItem": {
+      "subject": "Objet",
+      "hideDetails": "Masquer les détails"
+    },
+    "auditFilters": {
+      "event": "Événement",
+      "subject": "Objet",
+      "clearSubjectFilter": "Effacer le filtre d’objet",
+      "allEvents": "Tous les événements",
+      "allSubjects": "Tous les objets"
+    },
+    "auditTimeline": {
+      "auditLog": "Journal d’audit",
+      "everyChangeInThis": "Chaque modification de cet espace de travail : qui l’a planifiée, qui l’a approuvée et ce qui s’est exécuté. Les actions des agents apparaissent en plasma.",
+      "loadOlderEvents": "Charger les événements plus anciens",
+      "noEventsMatch": "Aucun événement ne correspond",
+      "noEventsYet": "Pas encore d’événements",
+      "clearAFilterTo": "Retirez un filtre pour en voir plus.",
+      "changesToThisWorkspace": "Les modifications de cet espace de travail apparaissent ici."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Détacher",
+      "location": "Emplacement",
+      "folder": "Dossier",
+      "detachBucket": "Détacher le bucket",
+      "appStorageIsNot": "Le stockage des apps n’est pas encore configuré sur ce Soroi Deploy. L’opérateur définit APP_BUCKETS_S3_ACCESS_KEY et APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Gardez les fichiers envoyés dans un bucket, pour qu’ils survivent à la perte du serveur.",
+      "noBucketsYet": "Pas encore de buckets.",
+      "thenAttachItHere": ", puis attachez-le ici.",
+      "createOneInBuckets": "Créez-en un dans Buckets",
+      "keepUploadsInA2": "Gardez les fichiers envoyés dans un bucket, pour qu’ils survivent à la perte du serveur. Plusieurs apps peuvent partager un bucket.",
+      "searchBuckets": "Rechercher des buckets…",
+      "ownFolderInThe": "Dossier propre dans le bucket",
+      "attachBucket": "Attacher un bucket",
+      "soroiDeploySetsThese": "Soroi Deploy les définit à chaque déploiement. Vos propres variables portant les mêmes noms l’emportent.",
+      "wholeBucket": "Bucket entier",
+      "theAppGetsThe": "L’app reçoit le bucket entier.",
+      "attached": "Bucket attaché à {app}.",
+      "detached": "Bucket détaché de {app}.",
+      "filesSurvive": "Les fichiers de {bucket} survivent aux déploiements et à la perte du serveur.",
+      "ownFolder": "L’app reçoit {prefix} comme S3_PREFIX, pour ne pas écraser les fichiers des autres apps."
+    },
+    "bucketList": {
+      "missing": "manquant",
+      "none": "Aucun",
+      "actions": "Actions",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "Stockage objet S3 pour les fichiers de vos apps : envois, images, exports. Ils survivent à la perte d’un serveur.",
+      "objectStorageIsBilled": "Object Storage est facturé séparément.",
+      "seeObjectStoragePrices": "Voir les prix d’Object Storage",
+      "appStorageIsNot": "Le stockage des apps n’est pas encore configuré sur ce Soroi Deploy. L’opérateur définit APP_BUCKETS_S3_ACCESS_KEY et APP_BUCKETS_S3_SECRET_KEY, des clés d’un projet Object Storage distinct.",
+      "noBucketsYet": "Pas encore de buckets",
+      "createABucketThen": "Créez un bucket, puis attachez-le à une app dans ses réglages. Soroi Deploy définit les variables S3 au déploiement.",
+      "wholeBucket": "bucket entier"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Non disponible sur ce Soroi Deploy",
+      "bucketsAreOnlyFor": "Les buckets sont réservés au propriétaire de ce Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Créer un bucket",
+      "aPrivateS3Bucket": "Un bucket S3 privé. Attachez-le aux apps dans leurs réglages.",
+      "name": "Nom",
+      "n3To63Lowercase": "De 3 à 63 lettres minuscules, chiffres et tirets. Unique dans tout Object Storage.",
+      "location": "Emplacement",
+      "pickTheOneNext": "Choisissez celui proche de vos serveurs d’apps.",
+      "cancel": "Annuler"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Supprimer le bucket"
+    },
+    "created": "Bucket « {name} » créé.",
+    "deleted": "Bucket « {name} » supprimé.",
+    "deleteLabel": "Supprimer le bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Palette de commandes",
+      "searchPagesAndActions": "Rechercher pages et actions…",
+      "esc": "échap",
+      "noPageOrAction": "Aucune page ni action ne correspond.",
+      "recent": "Récents",
+      "move": "déplacer",
+      "open": "ouvrir",
+      "toggle": "basculer",
+      "rebootServer": "Redémarrer le serveur",
+      "deploy": "Déployer",
+      "goTo": "Aller à"
+    },
+    "resourceCommands": {
+      "apps": "Apps",
+      "servers": "Serveurs",
+      "resources": "Ressources"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Apps Soroi"
+    },
+    "newApp": "Nouvelle app",
+    "launchServer": "Lancer un serveur",
+    "actions": "Actions",
+    "goTo": "Aller à",
+    "openFirewall": "Ouvrir le pare-feu {name}",
+    "openResource": "Ouvrir {name}",
+    "deployApp": "Déployer {name}",
+    "detailDeploy": "déployer",
+    "appLogs": "Journaux de {name}",
+    "detailLastDeploy": "dernier déploiement",
+    "rebootServer": "Redémarrer {name}",
+    "detailReboot": "redémarrer"
+  },
+  "common": {
+    "exclVat": "{price}, HT",
+    "perMonth": "{price}/mois",
+    "now": "{price} maintenant",
+    "confirm": "Confirmer",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} j"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Coûts",
+      "whatYourCloudResources": "Ce que coûtent vos ressources cloud par mois, hors TVA.",
+      "pricesAreUnavailableRight": "Les prix sont indisponibles pour le moment, Soroi Deploy ne peut donc pas additionner vos coûts. Réessayez dans quelques minutes.",
+      "nothingToPayFor": "Rien à payer pour l’instant",
+      "serversExtraDisksAnd": "Les serveurs, disques supplémentaires et adresses IP apparaissent ici avec leur prix mensuel.",
+      "launchServer": "Lancer un serveur",
+      "totalPerMonth": "Total par mois",
+      "soroiDeployItself": "Soroi Deploy lui-même",
+      "theServerSoroiDeploy": "Le serveur sur lequel tourne Soroi Deploy. Vous seul le voyez.",
+      "servers": "Serveurs",
+      "otherResources": "Autres ressources",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· facturé séparément.",
+      "seeObjectStoragePrices": "Voir les prix d’Object Storage",
+      "note": "Estimation selon les prix catalogue actuels, hors TVA. Les serveurs sont facturés à l’heure, plafonnés au prix mensuel. Votre facture fait foi.",
+      "notInThePrice": "Absent de la liste de prix",
+      "unpriced": "{count, plural, one {# élément est absent de la liste de prix et n’est pas compté.} many {# éléments sont absents de la liste de prix et ne sont pas comptés.} other {# éléments sont absents de la liste de prix et ne sont pas comptés.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Absent de la liste de prix"
+    },
+    "otherCostRow": {
+      "extraDisk": "Disque supplémentaire",
+      "primaryIp": "IP principale",
+      "floatingIp": "IP flottante",
+      "loadBalancer": "Équilibreur de charge",
+      "snapshot": "Instantané"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domaine} many {# domaines} other {# domaines}}",
+    "buckets": "{count, plural, one {# bucket} many {# buckets} other {# buckets}}",
+    "servers": "{count, plural, one {# serveur} many {# serveurs} other {# serveurs}}",
+    "rules": "{count, plural, one {# règle} many {# règles} other {# règles}}",
+    "firewalls": "{count, plural, one {# pare-feu} many {# pare-feux} other {# pare-feux}}",
+    "apps": "{count, plural, one {# app} many {# apps} other {# apps}}",
+    "volumes": "{count, plural, one {# volume} many {# volumes} other {# volumes}}",
+    "keys": "{count, plural, one {# clé} many {# clés} other {# clés}}",
+    "databases": "{count, plural, one {# base de données} many {# bases de données} other {# bases de données}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Postgres géré dans Soroi · Soroi Deploy",
+      "description": "Un service de base de données Postgres géré : sauvegardes toutes les quelques minutes, restauration à n’importe quelle minute des 14 derniers jours, accès privé ou public. Prix mensuels de Soroi Deploy."
+    },
+    "hero": {
+      "title": "Lancez une base de données Postgres gérée dans Soroi",
+      "lead": "Choisissez une taille et un emplacement, puis copiez la chaîne de connexion dans votre app. Soroi Deploy fait tourner la base de données et la sauvegarde toute la journée.",
+      "create": "Créer une base de données",
+      "agent": "La configurer avec un agent IA",
+      "invited": "Soroi Deploy est ouvert aux espaces de travail invités pour l’instant.",
+      "anatomyLabel": "La chaîne de connexion que vous recevez, partie par partie"
+    },
+    "anatomy": {
+      "user": "Votre utilisateur",
+      "password": "Affiché une fois",
+      "host": "Adresse privée",
+      "database": "Votre première base de données",
+      "tls": "Toujours TLS"
+    },
+    "engines": {
+      "title": "Quelles bases de données",
+      "text": "PostgreSQL 17, ou 16 si votre app en a besoin. Ajoutez-y des bases de données et des utilisateurs quand vous le voulez. MySQL, MariaDB et Redis ne sont pas proposés."
+    },
+    "plans": {
+      "title": "Tailles et prix",
+      "text": "Chaque base de données a son propre CPU, sa mémoire et son disque. Aucune requête d’autrui ne s’y exécute.",
+      "columns": {
+        "size": "Taille",
+        "cpu": "CPU",
+        "memory": "Mémoire",
+        "disk": "Disque",
+        "price": "Par mois"
+      },
+      "sizes": {
+        "small": "Petite",
+        "medium": "Moyenne",
+        "large": "Grande",
+        "xlarge": "Très grande"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} Go",
+      "specs": "{cores} vCPU, {memoryGb} Go de mémoire, {diskGb} Go de disque",
+      "noPrice": "Dans le formulaire",
+      "priced": "Prix HT, pour une base de données à {city}. Les sauvegardes sont incluses. Vous payez à l’heure, jamais plus que le prix mensuel.",
+      "unpriced": "Les prix sont indisponibles pour le moment. Le formulaire affiche le prix mensuel avant que quoi que ce soit ne démarre.",
+      "grow": "Agrandissez le disque à tout moment sans interruption. Une taille supérieure demande un redémarrage de quelques minutes."
+    },
+    "included": {
+      "title": "Ce que vous obtenez",
+      "backups": {
+        "name": "Sauvegardes",
+        "text": "Chaque modification part vers un stockage de sauvegarde chiffré en moins de 5 minutes. Une sauvegarde complète chaque semaine, une plus petite chaque jour, toutes conservées 14 jours."
+      },
+      "restore": {
+        "name": "Restauration",
+        "text": "Choisissez n’importe quelle minute des 14 derniers jours. La copie démarre comme une nouvelle base de données à côté de l’ancienne, rien n’est donc écrasé."
+      },
+      "tested": {
+        "name": "Sauvegardes testées",
+        "text": "Une fois par semaine, Soroi Deploy restaure lui-même une sauvegarde et vérifie que les données sont là."
+      },
+      "private": {
+        "name": "Accès privé",
+        "text": "Par défaut, seules vos apps de la même région atteignent la base de données, via un réseau privé."
+      },
+      "public": {
+        "name": "Accès public",
+        "text": "Activez-le pour vous connecter depuis votre ordinateur portable ou un autre cloud. Seules les plages IP que vous listez entrent, toujours via TLS."
+      },
+      "connection": {
+        "name": "Infos de connexion",
+        "text": "Hôte, port, utilisateur et une chaîne de connexion prête à l’emploi, avec des exemples pour psql, Node, Prisma, PHP et Python. Le mot de passe s’affiche une fois. Créez-en un nouveau à tout moment."
+      },
+      "live": {
+        "name": "Chiffres en direct",
+        "text": "CPU, connexions et usage du disque pendant le fonctionnement."
+      }
+    },
+    "start": {
+      "title": "De l’inscription à la chaîne de connexion",
+      "account": {
+        "title": "Créez un compte Soroi",
+        "text": "Un seul compte pour toutes les apps Soroi. Le formulaire de base de données s’ouvre juste après."
+      },
+      "size": {
+        "title": "Choisissez une taille et un emplacement",
+        "text": "Vous voyez le prix mensuel avant que quoi que ce soit ne démarre."
+      },
+      "connect": {
+        "title": "Connectez votre app",
+        "text": "La base de données est prête en quelques minutes. Copiez la chaîne de connexion dans votre app."
+      }
+    },
+    "agent": {
+      "title": "Ou demandez à votre agent IA",
+      "text": "Les outils de Soroi Deploy font partie de Soroi MCP. Votre agent planifie la base de données, vous approuvez le prix dans Soroi Deploy et l’agent reçoit les infos de connexion pour votre app.",
+      "password": "Le mot de passe ne passe jamais par l’agent. Vous le voyez une fois dans Soroi Deploy.",
+      "addLabel": "Ajouter Soroi à Claude Code",
+      "promptLabel": "Puis demandez",
+      "prompt": "Crée une petite base de données Postgres 17 nommée shop à Helsinki. Montre-moi ensuite comment y connecter mon app.",
+      "toolsLabel": "Outils que votre agent peut utiliser"
+    },
+    "closing": {
+      "title": "Commencez avec une petite base de données",
+      "priced": "{price} par mois, HT. Agrandissez-la quand votre app grandit.",
+      "unpriced": "Agrandissez-la quand votre app grandit."
+    },
+    "copy": {
+      "command": "commande",
+      "prompt": "prompt"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Bases de données",
+      "noDatabasesYet": "Pas encore de bases de données",
+      "aManagedDatabaseRuns": "Une base de données gérée tourne sur son propre serveur, avec sauvegardes et restauration à n’importe quelle minute. Un Postgres gratuit tourne sur le serveur d’une app, une base de données par app.",
+      "addToAnApp": "Ajouter à une app",
+      "createDatabase": "Créer une base de données",
+      "createAManagedPostgres": "Créez un Postgres géré sur son propre serveur, ou ouvrez l’onglet Base de données d’une app pour en avoir un gratuit sur le serveur de l’app."
+    },
+    "copy": {
+      "password": "mot de passe",
+      "connectionString": "chaîne de connexion"
+    },
+    "backupsPanel": {
+      "backups": "Sauvegardes",
+      "fullBackup": "Sauvegarde complète",
+      "changesSinceTheLast": "Modifications depuis la dernière sauvegarde complète",
+      "restorableToTheMinute": "Restaurable à la minute",
+      "restoreTo": "Restaurer à",
+      "startsFromTheBackup": "· part de la sauvegarde du {moment}",
+      "orPickABackup": "Ou choisissez une sauvegarde",
+      "type": {
+        "full": "Complète",
+        "changes": "Modifications"
+      },
+      "theBackupOf": "la sauvegarde du {moment}",
+      "window": "Restaurez à n’importe quelle minute du {from} au {to}. Conservées {days} jours.",
+      "firstBackup": "La première sauvegarde se lance dès que la base de données est prête.",
+      "failed": "Échec"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Créer une base de données",
+      "managedPostgres": "Une base de données Postgres gérée, avec sauvegardes et restauration à n’importe quelle minute. Soroi Deploy affiche le mot de passe une fois.",
+      "loadingSizesAndPrices": "Chargement des tailles et des prix",
+      "databasesAreNotAvailable": "Les bases de données ne sont pas encore disponibles sur ce Soroi Deploy. L’opérateur n’a pas configuré le stockage des sauvegardes.",
+      "name": "Nom",
+      "lowercaseLettersDigitsAnd": "Lettres minuscules, chiffres et tirets.",
+      "size": "Taille",
+      "youCanGrowIt": "Vous pourrez l’agrandir plus tard dans les réglages.",
+      "location": "Emplacement",
+      "allowConnectionsFromThe": "Autoriser les connexions depuis Internet",
+      "offIsSafestOnly": "Désactivé est le plus sûr : seuls vos serveurs peuvent se connecter. Activez-le pour vous connecter depuis votre ordinateur portable ou un autre cloud. Seules les plages IP que vous listez entrent, et toujours via TLS.",
+      "moreOptions": "Plus d’options",
+      "postgresVersion": "Version de Postgres",
+      "perMonthExclVat": "par mois, HT. Sauvegardes incluses.",
+      "cancel": "Annuler",
+      "reviewAndCreate": "Vérifier et créer",
+      "databaseCreatedSaveIts": "Base de données créée. Enregistrez son mot de passe sur la page suivante.",
+      "enterAName": "Saisissez un nom.",
+      "addAtLeastOne": "Ajoutez au moins une plage IP, ou désactivez l’accès Internet.",
+      "whereYourServersRun": "Où tournent vos serveurs, pour qu’ils se connectent via le réseau privé.",
+      "yourServersReachIt": "Vos serveurs l’atteignent via le réseau privé dans la même région."
+    },
+    "databaseDetail": {
+      "databases": "Bases de données",
+      "noBackupYet": "Pas encore de sauvegarde",
+      "connect": "Connexion",
+      "overview": "Aperçu",
+      "backups": "Sauvegardes",
+      "settings": "Réglages",
+      "lastBackup": "Dernière sauvegarde {ago}",
+      "perMonth": "{price} par mois"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Aucune pour l’instant",
+      "managedDatabases": "Bases de données gérées"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Restaurer à ce moment",
+      "nameOfTheNew": "Nom de la nouvelle base de données",
+      "cancel": "Annuler",
+      "reviewRestore": "Vérifier la restauration",
+      "restoreIntoNewDatabase": "Restaurer dans une nouvelle base de données",
+      "enterAName": "Saisissez un nom.",
+      "holdsTheDataAs": "Contient les données telles qu’elles étaient à la fin de cette sauvegarde.",
+      "restoring": "Restauration dans « {copy} ». « {name} » continue de tourner.",
+      "title": "Restaurer à {point}",
+      "description": "Soroi Deploy restaure sur un NOUVEAU serveur de base de données. « {name} » continue de tourner. Basculez quand vous aurez vérifié la copie.",
+      "holdsAt": "Contient les données telles qu’elles étaient le {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Ouvrir la copie",
+      "switchOver": "Basculer",
+      "switchedOverYourApps": "Bascule effectuée. Vos apps atteignent maintenant la copie restaurée.",
+      "isCopy": "Ceci est une copie restaurée de « {name} »",
+      "ready": "La copie restaurée « {name} » est prête",
+      "description": "Vérifiez d’abord ses données. La bascule donne à la copie le nom et l’adresse privée de « {name} », vos apps l’atteignent donc sans changement. « {name} » s’arrête et reste {days} jours."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Ajouter une base de données ou un utilisateur",
+      "whatToAdd": "Quoi ajouter",
+      "name": "Nom",
+      "lowercaseLettersDigitsAnd": "Lettres minuscules, chiffres et tirets bas.",
+      "fullAccessToDatabase": "Accès complet à la base de données",
+      "leaveEmptyForA": "Laissez vide pour un identifiant sans accès pour l’instant.",
+      "cancel": "Annuler",
+      "anEmptyPostgresDatabase": "Une base de données Postgres vide sur le même serveur.",
+      "userCreatedRevealIts": "Utilisateur créé. Affichez son mot de passe en haut de la page.",
+      "databaseCreated": "Base de données créée.",
+      "addUser": "Ajouter un utilisateur",
+      "addDatabase": "Ajouter une base de données",
+      "createUser": "Créer l’utilisateur",
+      "createDatabase": "Créer la base de données",
+      "kind": {
+        "database": "Une base de données",
+        "user": "Un utilisateur",
+        "userText": "Un identifiant avec son propre mot de passe. Pas un superutilisateur."
+      },
+      "inside": "Dans « {name} ». Gratuit."
+    },
+    "backupNowButton": {
+      "backUpNow": "Sauvegarder maintenant",
+      "startBackup": "Lancer la sauvegarde",
+      "backupStartedItShows": "Sauvegarde lancée. Elle apparaît sur la frise quand elle se termine."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Moment à restaurer"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Plages IP autorisées",
+      "allowedIpRange": "Plage IP autorisée",
+      "oneAddressLike203": "Une adresse comme 203.0.113.7 ou une plage comme 203.0.113.0/24.",
+      "add": "Ajouter",
+      "enterAnIpRange": "Saisissez une plage IP.",
+      "thisRangeIsIn": "Cette plage est déjà dans la liste.",
+      "remove": "Retirer {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "L’adresse apparaît ici quand le serveur est prêt, dans quelques minutes.",
+      "connection": "Connexion",
+      "connectionString": "Chaîne de connexion",
+      "connectionString2": "chaîne de connexion",
+      "revealOnce": "Afficher une fois",
+      "code": "Code",
+      "pasteIntoYourApp": "Collez dans votre app. Chaque exemple utilise TLS.",
+      "host": "Hôte",
+      "port": "Port",
+      "database": "Base de données",
+      "user": "Utilisateur",
+      "fromYourServers": "Depuis vos serveurs",
+      "fromTheInternet": "Depuis Internet",
+      "soroiDeployKeepsNo": "Soroi Deploy ne garde aucune copie du mot de passe. La copie met YOUR_PASSWORD à sa place.",
+      "thePasswordShowsOnly": "Le mot de passe ne s’affiche que jusqu’à ce que vous quittiez cette page.",
+      "yourServersConnectOver": "Vos serveurs se connectent via le réseau privé. Les autres machines se connectent via Internet depuis les plages d’IP autorisées dans les Paramètres.",
+      "onlyYourServersIn": "Seuls vos serveurs du même réseau privé peuvent se connecter. Pour vous connecter d’ailleurs, autorisez l’accès Internet dans les Paramètres."
+    },
+    "databasePowerMenu": {
+      "power": "Alimentation",
+      "restartDatabase": "Redémarrer la base de données",
+      "connectionsDropForA": "Les connexions tombent pendant quelques secondes",
+      "restartPostgres": "Redémarrer Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Zone de danger",
+      "deleteDatabase": "Supprimer la base de données",
+      "deletesTheServerAnd": "Supprime le serveur et ses données. Les sauvegardes restent {backupRetentionDays} jours, vous pouvez donc encore les restaurer dans une nouvelle base de données.",
+      "deleted": "Base de données « {name} » supprimée. Ses sauvegardes restent {days} jours."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Les mesures en direct ne sont pas disponibles pour le moment. Rechargez la page pour réessayer.",
+      "metricsAppearWhenThe": "Les mesures apparaissent quand l’agent Soroi Deploy du serveur se signale, quelques minutes après l’installation.",
+      "live": "En direct",
+      "agentReport": "rapport de l’agent {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "Le CPU s’affiche ici dès que le serveur le signale.",
+      "connections": "Connexions",
+      "of": "sur {maxConnections}",
+      "disk": "Disque",
+      "diskUsed": "Disque utilisé",
+      "almostFullGrowThe": "Presque plein. Agrandissez le disque dans les Paramètres.",
+      "postgresIsNotAnswering": "Postgres ne répond pas sur le serveur. Essayez un redémarrage depuis le menu Alimentation.",
+      "databases": "Bases de données"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Accès Internet",
+      "offByDefaultYour": "Désactivé par défaut. Vos serveurs se connectent toujours via le réseau privé.",
+      "allowConnectionsFromThe": "Autoriser les connexions depuis Internet",
+      "onlyTheseIpRanges": "Seules ces plages d’IP passent le pare-feu. Les connexions doivent utiliser TLS.",
+      "address": "Adresse :",
+      "reviewAccess": "Vérifier l’accès",
+      "updateAccess": "Mettre à jour l’accès",
+      "internetAccessUpdated": "Accès Internet mis à jour."
+    },
+    "resizeDatabaseCard": {
+      "size": "Taille",
+      "growTheDiskAny": "Agrandissez le disque à tout moment. Un serveur plus grand demande un court redémarrage.",
+      "diskSizeInGb": "Taille du disque en Go",
+      "growDisk": "Agrandir le disque",
+      "serverSize": "Taille du serveur",
+      "now": "· actuelle",
+      "vcpu": "vCPU ·",
+      "gbRam": "Go de RAM",
+      "changingTheServerSize": "Changer la taille du serveur redémarre la base de données. Prévoyez quelques minutes d’interruption. La vérification affiche le nouveau prix.",
+      "changeServerSize": "Changer la taille du serveur",
+      "resizeDone": "Taille changée.",
+      "resizeWithDowntime": "Changer avec interruption",
+      "diskHint": "Actuellement {gb} Go. Les disques ne font que grandir. Aucune interruption."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Changer le mot de passe",
+      "newPasswordSetReveal": "Nouveau mot de passe défini. Affichez-le une fois pour le copier."
+    },
+    "sizePicker": {
+      "size": "Taille",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "Go de RAM · disque de {volumeGb} Go",
+      "notAvailableInThis": "Non disponible à cet emplacement",
+      "notHere": "Pas ici"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Tests de restauration",
+      "eachWeekSoroiDeploy": "Chaque semaine, Soroi Deploy restaure vos sauvegardes sur un serveur séparé et vérifie les données. Vous n’avez rien à faire.",
+      "pointInTimeChecked": "Moment vérifié",
+      "tablesChecked": "Tables vérifiées",
+      "rowsChecked": "Lignes vérifiées",
+      "error": "Erreur",
+      "latestState": "Dernier état",
+      "pointInTime": "Moment",
+      "status": {
+        "passed": "réussi",
+        "failed": "échoué",
+        "running": "en cours",
+        "scheduled": "planifié"
+      },
+      "none": "Pas encore de test de restauration automatique. Le premier a lieu un jour après l’installation.",
+      "last": "Dernier test de restauration automatique : {status} {ago}",
+      "passedWithIndex": "Restauré, vérifications des données et de l’index réussies",
+      "passed": "Restauré, vérifications des données réussies",
+      "failed": "Échec"
+    },
+    "disk": {
+      "gb": "{gb} Go",
+      "usedOf": "{used} sur {total} Go"
+    },
+    "setupProgress": {
+      "restoringYourData": "Restauration de vos données",
+      "settingUpYourDatabase": "Préparation de votre base de données",
+      "changeInProgress": "Changement en cours",
+      "thisTakesAbout5": "Cela prend environ 5 minutes. Vous pouvez quitter cette page. L’état passe à « En marche » quand elle est prête.",
+      "copyingDataFromThe": "Copie des données depuis les sauvegardes",
+      "installingPostgresAndThe": "Installation de Postgres et de l’agent Soroi Deploy"
+    },
+    "status": {
+      "running": "En marche",
+      "startingUp": "Démarrage",
+      "restoring": "Restauration",
+      "needsAttention": "À vérifier",
+      "stopped": "Arrêtée",
+      "deleting": "Suppression",
+      "deleted": "Supprimée"
+    },
+    "sizes": {
+      "small": "Petite",
+      "medium": "Moyenne",
+      "large": "Grande",
+      "xlarge": "Très grande"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Mot de passe à usage unique",
+      "passwordOnly": "Mot de passe seul :",
+      "copyItNowSoroi": "Copiez-le maintenant. Soroi Deploy ne l’affiche que cette fois et n’en garde aucune copie. Vous l’avez perdu ?",
+      "iSavedIt": "Je l’ai enregistré",
+      "revealOnce": "Afficher une fois",
+      "connectionString": "Chaîne de connexion pour {role}",
+      "ready": "Le mot de passe de {role} est prêt. Soroi Deploy l’affiche une fois. Gardez-le dans votre gestionnaire de mots de passe."
+    },
+    "connectionSnippets": {
+      "label": "Exemple {name}"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "En marche",
+      "fromGithubActions": "{timeAgo} · depuis GitHub Actions",
+      "developmentBuild": "Build de développement",
+      "memory": "Mémoire {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "En marche",
+      "lastBackupOfSoroi": "La dernière sauvegarde de la base de données de Soroi Deploy a échoué : {lastError}",
+      "deployed": "{commit}, déployé {ago}",
+      "devBuild": "Build de développement",
+      "noBackup": "Pas encore de sauvegarde de la base de données de Soroi Deploy.",
+      "backedUp": "Base de données sauvegardée {ago}, verrouillée jusqu’au {day}.",
+      "backingUp": "Sauvegarde de la base de données de Soroi Deploy en cours."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Action requise : {domain} n’a pas été renouvelé",
+      "text": "Soroi Deploy n’a pas pu renouveler {domain} : {reason}\n\nIl expire le {date}. Soroi Deploy réessaie demain.\nMettez à jour votre carte dans Facturation : {billingUrl}\nOu renouvelez-le vous-même : {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} est renouvelé dans {days, plural, one {# jour} many {# jours} other {# jours}}",
+      "text": "{domain} est renouvelé automatiquement avant le {date} (dans {days, plural, one {# jour} many {# jours} other {# jours}}).\nSoroi Deploy débite environ {price} sur votre carte pour une année de plus.\nPour le laisser expirer, désactivez le renouvellement automatique : {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} expire dans {days, plural, one {# jour} many {# jours} other {# jours}}",
+      "text": "{domain} expire le {date} (dans {days, plural, one {# jour} many {# jours} other {# jours}}). Le renouvellement automatique est désactivé.\nRenouvelez-le pour {price} : {url}\nAprès expiration, le domaine cesse de fonctionner et quelqu’un d’autre peut l’enregistrer."
+    },
+    "transferDone": {
+      "subject": "{domain} est maintenant dans Soroi Deploy",
+      "complete": "Le transfert de {domain} est terminé.",
+      "nameservers": "Soroi Deploy l’a fait pointer vers les serveurs de noms de Soroi Deploy. Vos enregistrements DNS dans Soroi Deploy répondent maintenant pour lui.",
+      "nameserversLater": "Soroi Deploy n’a pas encore pu le faire pointer vers les serveurs de noms de Soroi Deploy et réessaie dans l’heure.",
+      "renews": "Il est renouvelé chaque année tant que le renouvellement automatique est activé : {url}"
+    },
+    "transferFailed": {
+      "subject": "Le transfert de {domain} n’a pas abouti",
+      "failed": "Le transfert de {domain} vers Soroi Deploy a échoué : {reason}",
+      "refundByHand": "Soroi Deploy vous rembourse manuellement. Vous recevrez un e-mail une fois que c’est fait.",
+      "refunded": "Soroi Deploy vous a remboursé.",
+      "retry": "Le domaine reste chez votre registraire actuel. Vérifiez qu’il est déverrouillé et que le code d’autorisation est correct, puis relancez le transfert."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Confirmez que c’est bien vous dans Soroi Account, puis réessayez.",
+      "noBetterAuthUsersTo": "Aucun utilisateur better-auth à importer.",
+      "passOwnerWithOneOf": "Passez --owner avec l’une de ces valeurs : {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Une copie restaurée existe déjà. Supprimez-la d’abord (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Une copie restaurée est en cours. Attendez-la, puis supprimez-la avant d’en restaurer une autre.",
+      "appAlreadyHasADatabase": "L’app « {appName} » a déjà une base de données.",
+      "appHasAccessToThe": "L’app « {name} » a déjà accès à la base de données de « {name2} », avec le rôle « {role} ». Retirez cet accès avec unshare_app_database pour le changer.",
+      "appHasNoAccessTo": "L’app « {name} » n’a pas accès à la base de données de « {name2} ».",
+      "appHasNoRestoredCopy": "L’app « {name} » n’a pas de copie restaurée « {database} ».{value}",
+      "appHasNoServer": "L’app « {name} » n’a pas de serveur.",
+      "appHasNoSharedDatabase": "L’app « {name} » n’a pas de base de données partagée.",
+      "appUsesItsOwnDatabase": "L’app « {name} » utilise déjà sa propre base de données.",
+      "appsAndRunOnDifferent": "Les apps « {name} » et « {name2} » tournent sur des serveurs différents. Une base de données partagée n’est joignable que depuis son propre serveur.",
+      "databaseAlreadyExistsPickAnother": "La base de données « {name} » existe déjà. Choisissez un autre nom.",
+      "databaseNoLongerBelongsTo": "La base de données « {database} » n’appartient plus à aucune app de ce serveur, la copie n’aurait donc pas de propriétaire. Ajoutez d’abord une base de données à une app.",
+      "notABackupLabel": "Ce n’est pas une étiquette de sauvegarde.",
+      "otherAppsUseThisDatabase": "D’autres apps utilisent cette base de données ({value}). Retirez d’abord leur accès avec unshare_app_database.",
+      "pickAPointInTime": "Choisissez un moment ou une sauvegarde, pas les deux.",
+      "restoreACopyFirstRestore": "Restaurez d’abord une copie (restore_shared_postgres_copy) et attendez qu’elle soit prête.",
+      "roleIsReservedByPostgres": "Le rôle « {role} » est réservé par Postgres.",
+      "serverHasNoOfMemory": "Le serveur « {name} » n’a pas {formatMb} de mémoire libre pour une copie restaurée. Arrêtez d’abord une app ou agrandissez le serveur.",
+      "serverHasOfMemoryIts": "Le serveur « {name} » a {formatMb} de mémoire. Ses apps utilisent {formatMb2}, le système garde {formatMb3} et Postgres a besoin de {formatMb4}. Agrandissez le serveur, déplacez une app vers un autre serveur ou choisissez une base de données dédiée.",
+      "sharedPostgresNotFound": "Postgres partagé introuvable.",
+      "soroiDeployCannotRemove": "Soroi Deploy ne peut pas supprimer {label} : {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy n’a pas d’espace de sauvegarde libre pour le moment. Réessayez plus tard.",
+      "soroiDeployHasNoLocked": "Soroi Deploy n’a pas encore de bucket de sauvegarde verrouillé, il n’ajoute donc aucune base de données. Définissez d’abord les valeurs OFFSITE_* dans le .env de Soroi Deploy (docs/mvp.md, section 1.9).",
+      "theAppSOwnDatabase": "La base de données propre à l’app définit {envKey}. Utilisez une autre variable d’environnement, comme POSTGRES_URL.",
+      "theAppSServerIs": "Le serveur de l’app n’existe plus.",
+      "theBackupStorageOfThis": "L’espace de sauvegarde de ce serveur n’est pas prêt.",
+      "theCopyIsStillRestoring": "La copie est encore en cours de restauration. Supprimez-la quand elle est prête.",
+      "theDatabaseOfAppIs": "La base de données de l’app « {name} » n’est pas encore prête.",
+      "theDatabaseOfAppIs2": "La base de données de l’app « {name} » n’est pas prête.",
+      "theRestoredCopyHasNo": "La copie restaurée n’a pas de base de données « {database} ».",
+      "theServerOfThisPostgres": "Le serveur de ce Postgres n’existe plus.",
+      "theSharedPostgresFailed": "Le Postgres partagé a échoué : {value}",
+      "theSharedPostgresIsBeing": "Le Postgres partagé est en cours de suppression.",
+      "theSharedPostgresIsStill": "Le Postgres partagé démarre encore. Réessayez dans quelques minutes.",
+      "theSharedPostgresOnServer": "Le Postgres partagé du serveur « {name} » est en cours de suppression. Réessayez dans quelques minutes.",
+      "thereIsNoBackup": "Il n’y a pas de sauvegarde {backupLabel}.",
+      "thereIsNoBackupYet": "Il n’y a pas encore de sauvegarde. La première a lieu juste après le démarrage de Postgres.",
+      "thereIsNoRestoredCopy": "Il n’y a pas de copie restaurée à supprimer.",
+      "thisPasswordWasAlreadyShown": "Ce mot de passe a déjà été affiché ou a expiré. Changez-le pour en obtenir un nouveau.",
+      "thisServerHasNoBackup": "Ce serveur n’a pas d’espace de sauvegarde, il n’y a donc rien à restaurer.",
+      "useCapitalLettersDigitsAnd": "Utilisez des majuscules, des chiffres et des tirets bas.",
+      "wouldChangeHowPsqlAnd": "{envKey} changerait la façon dont psql et les pilotes se connectent. Utilisez une variable d’URL comme POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Journaux de l’app mal formés."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Une valeur ne peut pas contenir de saut de ligne.",
+      "addAVariable": "Ajoutez une variable.",
+      "alreadyRoutesToAnApp": "{domain} mène déjà à une app. Retirez-le d’abord de celle-ci.",
+      "anAppHasAtMost": "Une app a au plus {MAX_ENV_VARS} variables.",
+      "anAppNamedAlreadyExists": "Une app nommée « {slug} » existe déjà. Choisissez un autre nom.",
+      "appAlreadyBuildsFromGit": "L’app « {name} » est déjà construite depuis git. Changez sa branche avec app_update_settings.",
+      "appAlreadyRunsImagesFrom": "L’app « {name} » exécute déjà des images issues de la CI.",
+      "appAlreadyRunsOnServer": "L’app « {name} » tourne déjà sur le serveur « {name2} ».",
+      "appDeploysThroughThisConnection": "L’app « {name} » est déployée via cette connexion. Supprimez d’abord l’app.",
+      "appHasADatabaseOn": "L’app « {name} » a une base de données sur le Postgres partagé du serveur. Retirez-la d’abord avec remove_app_database (ses données sont supprimées), puis supprimez l’app.",
+      "appHasAMoveThat": "L’app « {name} » a un déplacement inachevé. Relancez-le d’abord avec move_app.",
+      "appHasAMoveTo": "L’app « {name} » a un déplacement inachevé vers le serveur « {value} ». Relancez d’abord ce déplacement.",
+      "appHasNo": "L’app « {name} » n’a pas de {missing}.",
+      "appHasNoDomain": "L’app « {name} » n’a pas de domaine {domain}.",
+      "appHasNoImageYet": "L’app « {name} » n’a pas encore d’image. Votre CI la déploie via le hook de déploiement.",
+      "appHasNoImageYet2": "L’app « {name} » n’a pas encore d’image.",
+      "appHasNoRepositoryYet": "L’app « {name} » n’a pas encore de dépôt. Indiquez connectionId et repo.",
+      "appHasNotBeenDeployed": "L’app « {name} » n’a pas encore été déployée.",
+      "appHasRestoredCopiesRemove": "L’app « {name} » a des copies restaurées ({value}). Retirez-les d’abord : un déplacement n’emporte que la base de données propre à l’app.",
+      "appIsAlreadyMoving": "L’app « {name} » est déjà en cours de déplacement.",
+      "appIsMovingToAnother": "L’app « {name} » est en cours de déplacement vers un autre serveur. Réessayez quand le déplacement est terminé.",
+      "appNotFound": "App introuvable.",
+      "appRunsImagesFromCi": "L’app « {name} » exécute des images issues de la CI, donc Soroi Deploy ne la construit pas et ses {names} ne s’appliqueraient pas. Parmi les réglages de build, les apps à image ne prennent que startCommand : il remplace le CMD de chaque image. Pour construire à nouveau sur le serveur, utilisez app_change_source.",
+      "appServerFailedToSet": "L’installation du serveur d’apps « {name} » a échoué{value} Lancez un nouveau serveur d’apps.",
+      "appServerIsStillSetting": "Le serveur d’apps « {name} » est encore en cours d’installation. Réessayez quand il est prêt.",
+      "appServersAreNotAvailable": "Les serveurs d’apps ne sont pas disponibles pour le moment. Réessayez plus tard.",
+      "appUsesAnotherAppS": "L’app « {name} » utilise la base de données d’une autre app ({value}). Retirez d’abord cet accès avec unshare_app_database : une base de données reste sur son propre serveur.",
+      "appsTheSharedPostgresAnd": "Les apps ({formatMb}), le Postgres partagé ({formatMb2}) et le système ({formatMb3}) demandent plus que les {formatMb4} du serveur : agrandissez le serveur ou déplacez une app vers un nouveau serveur.",
+      "atMostVariables": "Au plus {MAX_ENV_VARS} variables.",
+      "cpuAveragedAndMemoryOver": "Le CPU a été en moyenne à {Math} % et la mémoire à {Math2} % sur 24 h : ce serveur a de la place pour d’autres apps.",
+      "cpuAveragedOver24H": "{serverName} : le CPU a été en moyenne à {Math} % sur 24 h. Il lui faut peut-être un serveur plus grand.",
+      "deploymentHasNoImageTo": "Le déploiement n°{number} n’a pas d’image à relancer.",
+      "deploymentIsAlreadyLive": "Le déploiement n°{number} est déjà en ligne.",
+      "deploymentNeverWentLiveSo": "Le déploiement n°{number} n’a jamais été en ligne, il n’y a donc rien vers quoi revenir.",
+      "deploymentNotFound": "Déploiement introuvable.",
+      "deploymentOfAppIsStill": "Le déploiement n°{number} de l’app « {name} » est encore en cours. Déplacez l’app quand il est terminé.",
+      "domainNotFound": "Domaine introuvable.",
+      "enterADomainLikeShop": "Saisissez un domaine comme shop.example.com.",
+      "enterAName": "Saisissez un nom.",
+      "gitConnectionNotFound": "Connexion Git introuvable.",
+      "githubDidNotConfirmThat": "GitHub n’a pas confirmé que vous pouvez gérer cette installation.",
+      "githubIsNotSetUp": "GitHub n’est pas configuré sur ce serveur Soroi Deploy.",
+      "githubSentNoInstallation": "GitHub n’a envoyé aucune installation.",
+      "gitlabDidNotAcceptThe": "GitLab n’a pas accepté la connexion. Réessayez.",
+      "gitlabDidNotGrantAccess": "GitLab n’a pas accordé l’accès.",
+      "gitlabIsNotSetUp": "GitLab n’est pas configuré sur ce serveur Soroi Deploy.",
+      "giveTheBranchOfTo": "Indiquez la branche de {repo} à déployer.",
+      "hasACnameRecordDelete": "{domain} a un enregistrement CNAME. Supprimez-le d’abord dans Domaines, ou utilisez un autre domaine.",
+      "imageAppsDeployImagesNot": "Les apps à image déploient des images, pas des commits.",
+      "isNotSetUpOn": "{value} n’est pas configuré sur ce serveur Soroi Deploy.",
+      "isReservedUseYourOwn": "{domain} est réservé. Utilisez votre propre domaine.",
+      "last7Days": "{name} : {parts} (7 derniers jours).",
+      "malformedLogChunk": "Fragment de journal mal formé.",
+      "memoryUseAveragedOver24": "{serverName} : la mémoire a été utilisée en moyenne à {Math} % sur 24 h. Il lui faut peut-être un serveur plus grand.",
+      "notASafePostgresIdentifier": "Ce n’est pas un identifiant Postgres sûr.",
+      "notAValidBranchName": "Ce n’est pas un nom de branche valide.",
+      "notAValidImageReference": "Ce n’est pas une référence d’image valide.",
+      "notAnOpensshHostKey": "Ce n’est pas une ligne de clé d’hôte OpenSSH.",
+      "nothingChanges": "Rien ne change.",
+      "onlyAppsThatDeployFrom": "Seules les apps déployées depuis git ont une branche.",
+      "otherAppsUseTheDatabase": "D’autres apps utilisent la base de données de l’app « {name} » ({value}). Retirez d’abord leur accès avec unshare_app_database : elles le perdraient sur un autre serveur.",
+      "serverHasNoPublicIp": "Le serveur « {name} » n’a pas d’IP publique, un domaine ne peut donc pas l’atteindre.",
+      "serverHasOfMemoryIts": "Le serveur « {name} » a {formatMb} de mémoire. Ses apps utilisent {formatMb2}, le système garde {formatMb3}{value}, et l’app « {name2} » a besoin de {formatMb4}. Redimensionnez le serveur ou baissez la limite de mémoire de l’app.",
+      "serverHasOfMemoryReserved": "Le serveur « {name} » a {formatMb} de mémoire. Les apps réservées occuperaient {formatMb2}, le système garde {formatMb3}{value}. Passez en auto les apps surtout inactives, réservez moins ou redimensionnez le serveur.",
+      "serverIsNotAnApp": "Le serveur « {name} » n’est pas un serveur d’apps. Les apps ne tournent que sur des serveurs lancés avec « Serveur d’apps » activé, qui installe Docker, Caddy et l’agent Soroi Deploy. Lancez un nouveau serveur avec cette option ou choisissez un autre serveur.",
+      "serverNotFound": "Serveur introuvable.",
+      "soroiDeployCannotFindIn": "Soroi Deploy ne trouve pas {ref} dans {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy ne peut pas héberger {zoneName} : un autre espace de travail l’héberge, ou un domaine qui l’englobe. Utilisez dns « external » et pointez vous-même le domaine vers le serveur.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy ne peut pas joindre GitLab avec cette connexion. Connectez GitLab de nouveau.",
+      "soroiDeployCannotReachThe": "Soroi Deploy ne peut pas joindre le dépôt. Vérifiez que sa GitHub App est toujours installée avec accès au dépôt.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy ne voit pas le dépôt « {fullName} » via cette connexion.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy ne voit pas cette installation GitHub.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy ne sait pas quelle version de l’app « {name} » tourne actuellement. Déployez-la une fois, puis déplacez-la.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy n’a pas pu ajouter de webhook à {repoFullName}. Il vous faut le rôle Maintainer dans ce projet.",
+      "soroiDeployCouldNotSave": "Soroi Deploy n’a pas pu enregistrer les variables. Réessayez.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy a besoin d’environ une heure de données avant de donner des conseils.",
+      "text": "{headline} : {options}.",
+      "theAppAnswersWithHttp": "L’app répond avec HTTP {status}.",
+      "theAppDidNotStart": "L’app n’a pas redémarré sur l’ancien serveur. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "L’app n’a pas redémarré sur l’ancien serveur : {value}",
+      "theAppSGitConnection": "La connexion git de l’app a été supprimée. Connectez de nouveau le dépôt.",
+      "theDeployTookTooLong": "Le déploiement a pris trop de temps. L’agent du serveur n’a pas rapporté de résultat.",
+      "theGithubAppWasUninstalled": "La GitHub App a été désinstallée.",
+      "theLinkExpiredOrBelongs": "Le lien a expiré ou appartient à une autre personne. Recommencez depuis Soroi Deploy.",
+      "theServerOfAppIs": "Le serveur de l’app « {appName} » n’existe plus.",
+      "theServerOfAppIs2": "Le serveur de l’app « {name} » n’existe plus.",
+      "theSoroiDeployAgentOn": "L’agent Soroi Deploy du serveur « {name} » est trop ancien pour déplacer des apps. Il se met à jour après le prochain déploiement de Soroi Deploy. Réessayez ensuite.",
+      "theValuesAreNoLonger": "Les valeurs ne sont plus disponibles. Envoyez-les de nouveau.",
+      "theValuesDoNotMatch": "Les valeurs ne correspondent pas aux clés prévues. Envoyez-les de nouveau.",
+      "thisAppHasNoRepository": "Cette app n’a pas de dépôt. Connectez-en un dans ses paramètres.",
+      "thisDeployTokenDeploysOnly": "Ce jeton de déploiement ne déploie que l’app « {slug} ».",
+      "thisGithubInstallationBelongsTo": "Cette installation GitHub appartient à un autre espace de travail.",
+      "thisGithubInstallationIsAlready": "Cette installation GitHub est déjà connectée.",
+      "thisGithubInstallationIsOlder": "Cette installation GitHub date de plus d’une heure. Désinstallez l’app sur GitHub et installez-la de nouveau depuis Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Ce serveur n’a pas de type plus grand : déplacez une app vers un nouveau serveur.",
+      "thisTokenMayNotDeploy": "Ce jeton ne peut pas déployer « {slug} ». Ajoutez l’app au jeton dans les Paramètres.",
+      "tokenNotFound": "Jeton introuvable.",
+      "tooManyLinesInOne": "Trop de lignes dans une seule requête.",
+      "useAFolderBelowE": "Utilisez un dossier sous /, p. ex. /app/data.",
+      "useAnAbsolutePathInside": "Utilisez un chemin absolu dans le conteneur, p. ex. /app/data.",
+      "useAtMost40Characters": "Utilisez 40 caractères au maximum.",
+      "useLowercaseLettersDigitsAnd": "Utilisez des minuscules, des chiffres et des tirets. Commencez et terminez par une lettre ou un chiffre.",
+      "useTheFull40Character": "Utilisez le SHA de commit complet de 40 caractères.",
+      "useTheRegistryHostE": "Utilisez l’hôte du registre, p. ex. « ghcr.io ».",
+      "useTheRepositoryPathE": "Utilisez le chemin du dépôt, p. ex. « acme/web ».",
+      "useUpperCaseLettersDigits": "Utilisez des majuscules, des chiffres et des tirets bas. Commencez par une lettre ou un tiret bas."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Saisissez l’ID numérique de la Storage Box.",
+      "notAHostKey": "Ce n’est pas une clé d’hôte : {line}",
+      "paste1To10Host": "Collez 1 à 10 clés d’hôte, p. ex. la sortie de ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Choisissez un projet dont l’objet est Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy utilise déjà cette Storage Box.",
+      "theStorageBoxIsNot": "La Storage Box n’est pas encore prête.",
+      "thisProjectHasNoStorage": "Ce projet n’a pas de Storage Box avec cet ID.",
+      "useLowercaseLettersDigitsAnd": "Utilisez des minuscules, des chiffres et -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Ajoutez d’abord une carte. Les ressources payantes exigent une carte dans Facturation.",
+      "addACardInBilling": "Ajoutez d’abord une carte dans Facturation.",
+      "anInvoiceIsUnpaidPay": "Une facture est impayée. Payez-la ou mettez à jour votre carte dans Facturation avant d’ajouter des ressources payantes.",
+      "cardPaymentsAreNotSet": "Les paiements par carte ne sont pas configurés sur ce serveur Soroi Deploy.",
+      "dedicatedVcpuCcxServersUnlock": "Les serveurs à vCPU dédiés (CCX) se débloquent après votre première facture payée. Choisissez un type à vCPU partagés ou contactez le support.",
+      "enterAVatIdLike": "Saisissez un numéro de TVA comme DE123456789.",
+      "enterAWholeNumberOf": "Saisissez un nombre entier de centimes.",
+      "enterAnEuVatId": "Saisissez un numéro de TVA UE avec son préfixe pays, p. ex. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Seuls les propriétaires et les admins peuvent modifier la facturation.",
+      "pricesAreUnavailableRightNow": "Les prix sont indisponibles pour le moment. Réessayez dans une minute.",
+      "quotaReachedThisWorkspaceMay": "Quota atteint : cet espace de travail peut utiliser {value} {value2} et en utilise {value3}. Supprimez quelque chose ou demandez au support de relever la limite.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy a besoin de votre adresse de facturation pour ajouter la TVA. Ajoutez de nouveau votre carte dans Facturation avec son adresse.",
+      "theCapCanBeAt": "Le plafond peut être au maximum de {formatCents}. Demandez une limite plus haute au support.",
+      "thePaymentIsStillProcessing": "Le paiement est encore en cours de traitement. Réessayez dans une minute.",
+      "thisChangeWouldTakeThis": "Ce changement porterait ce mois à {formatCents} ({formatCents2} prévus + {formatCents3}), au-dessus de votre plafond de dépenses de {formatCents4}. Relevez le plafond dans Facturation ou supprimez quelque chose.",
+      "thisPaymentWasCanceledPlan": "Ce paiement a été annulé. Planifiez-le de nouveau.",
+      "useAtMostCharacters": "Utilisez {COMPANY_NAME_MAX} caractères au maximum.",
+      "yourCardWasDeclinedAdd": "Votre carte a été refusée. Ajoutez une nouvelle carte dans Facturation."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "L’app « {name} » utilise déjà le bucket « {name2} ». Détachez-le d’abord.",
+      "appHasNoBucket": "L’app « {name} » n’a pas de bucket.",
+      "bucketIsAttachedToDetach": "Le bucket « {name} » est attaché à {value}. Détachez-le d’abord.",
+      "bucketIsNotEmptyDelete": "Le bucket « {name} » n’est pas vide. Supprimez d’abord ses fichiers, puis le bucket.",
+      "bucketIsNotEmptyDelete2": "Le bucket « {name} » n’est pas vide. Supprimez d’abord ses fichiers.",
+      "bucketNotFound": "Bucket introuvable.",
+      "bucketsAreNotAvailableOn": "Les buckets ne sont pas disponibles sur ce Soroi Deploy.",
+      "doNotStartWithXn": "Ne commencez pas par xn--.",
+      "startAndEndWithA": "Commencez et terminez par une lettre ou un chiffre.",
+      "theBucketNameIsTaken": "Le nom de bucket « {name} » est pris. Choisissez-en un autre.",
+      "thisEndingIsReserved": "Cette terminaison est réservée.",
+      "useAtLeast3Characters": "Utilisez au moins 3 caractères.",
+      "useAtMost63Characters": "Utilisez 63 caractères au maximum.",
+      "useLowercaseLettersNumbersAnd": "Utilisez uniquement des minuscules, des chiffres et des tirets."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Un certificat nommé « {name} » existe déjà. Choisissez un autre nom.",
+      "addAtLeastOneDomain": "Ajoutez au moins un domaine.",
+      "certificateIsInUseBy": "Le certificat « {name} » est utilisé par un répartiteur de charge.",
+      "certificateIsInUseRemove": "Le certificat « {name} » est utilisé{value}. Retirez-le d’abord des services HTTPS.",
+      "certificateNotFound": "Certificat introuvable.",
+      "isNotADomainName": "{value} n’est pas un nom de domaine. Utilisez p. ex. example.com ou *.example.com.",
+      "notInADnsZone": "Ces domaines ne sont pas dans une zone DNS de cet espace de travail : {outside}. Créez d’abord la zone.",
+      "pasteAPemCertificateThat": "Collez un certificat PEM qui commence par -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Collez une clé privée PEM non chiffrée qui commence par -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy n’a pas pu téléverser le certificat. Réessayez.",
+      "theCertificateIsNotValid": "Le certificat n’est pas un PEM valide.",
+      "theCertificateIsTooLarge": "Le certificat est trop volumineux.",
+      "thePrivateKeyDoesNot": "La clé privée n’appartient pas à ce certificat.",
+      "thePrivateKeyIsGone": "La clé privée n’existe plus. Téléversez de nouveau le certificat dans Soroi Deploy.",
+      "thePrivateKeyIsToo": "La clé privée est trop volumineuse.",
+      "thisCertificateHasExpiredUpload": "Ce certificat a expiré. Téléversez-en un valide.",
+      "useAtMost100Domains": "Utilisez 100 domaines au maximum."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Le port TCP sortant {blocked} est bloqué sur Soroi Deploy pour éviter le spam. Utilisez un service d’envoi d’e-mails sur le port 587.",
+      "portIsNotValidUse": "Le port « {value} » n’est pas valide. Utilisez un port comme 443 ou une plage comme 1024-5000.",
+      "theChangeFailedInThe": "La modification a échoué dans le cloud : {value}. Réessayez.",
+      "theCloudSaid": "{what} Le cloud a répondu : {message}.",
+      "thisIsPartOfManage": "Ceci fait partie de {label}. Gérez-le sur la page de sa base de données."
+    },
+    "common": {
+      "signInToContinue": "Connectez-vous pour continuer.",
+      "somethingWentWrongTryAgain": "Une erreur s’est produite. Réessayez."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Une base de données nommée « {name} » existe déjà. Choisissez un autre nom.",
+      "backupDoesNotExist": "La sauvegarde {backupLabel} n’existe pas.",
+      "bothDatabasesNeedTheirServers": "Les deux bases de données ont besoin de leurs serveurs et d’un réseau.",
+      "databaseHasNoFinishedBackup": "La base de données « {name} » n’a pas encore de sauvegarde terminée. La restauration en exige une.",
+      "databaseHasNoFirewallYet": "La base de données « {name} » n’a pas encore de pare-feu.",
+      "databaseHasNoServerYet": "La base de données « {name} » n’a pas encore de serveur.",
+      "databaseIsItCannotTake": "La base de données « {name} » est à l’état {status}. Elle ne peut pas accepter ce changement maintenant.",
+      "databaseNotFound": "Base de données introuvable.",
+      "giveANewVolumeSize": "Indiquez une nouvelle taille de volume, un nouveau type de serveur, ou les deux.",
+      "isNotAvailableInRight": "{value} n’est pas disponible à {cityOf} pour le moment. Choisissez une autre taille ou un autre emplacement.",
+      "malformedBootstrapRequest": "Requête bootstrap mal formée.",
+      "malformedPollRequest": "Requête de sondage mal formée.",
+      "malformedResult": "Résultat mal formé.",
+      "managedDatabasesAreNotAvailable": "Les bases de données gérées ne sont pas encore disponibles à {cityOf}. Les sauvegardes y ont besoin d’un bucket de stockage.",
+      "managedDatabasesAreNotAvailable2": "Les bases de données gérées ne sont pas disponibles pour le moment. Réessayez plus tard.",
+      "managedDatabasesRunOnX86": "Les bases de données gérées ne tournent que sur des types de serveur x86.",
+      "namesCannotStartWithPg": "Les noms ne peuvent pas commencer par pg_.",
+      "networkHasNoSubnetIn": "Le réseau « {name} » n’a pas de sous-réseau dans {zone}. Ajoutez-en un d’abord ou choisissez un autre réseau.",
+      "networkNotFound": "Réseau introuvable.",
+      "pickATimeBetweenAnd": "Choisissez une heure entre {earliest} et {latest}.",
+      "postgresNamesHaveAtMost": "Les noms Postgres ont au maximum 63 caractères.",
+      "publicAccessNeedsAtLeast": "L’accès public exige au moins une plage CIDR autorisée, p. ex. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Les tailles et les prix sont indisponibles pour le moment. Réessayez dans une minute.",
+      "soroiDeployFoundNoFree": "Soroi Deploy n’a trouvé aucune plage privée libre pour un réseau par défaut. Choisissez un réseau.",
+      "theBackupsOfWereDeleted": "Les sauvegardes de « {name} » ont été supprimées.",
+      "theLatestRestoreMissesRecent": "{name} : la dernière restauration manque des écritures récentes.",
+      "theOriginalDatabaseIsGone": "La base de données d’origine n’existe plus ou a déjà été remplacée.",
+      "theRestoreStoppedShortOf": "{name} : la restauration s’est arrêtée avant son heure cible.",
+      "theRestoreWentPastIts": "{name} : la restauration a dépassé son heure cible.",
+      "theServerDidNotReach": "Le serveur n’a pas atteint « {status} » en 5 minutes. Réessayez.",
+      "theVolumeHasGbVolumes": "Le volume fait {volumeGb} Go. Les volumes ne peuvent que grandir, choisissez donc plus.",
+      "theWorkerReportedNoChecks": "Le worker n’a signalé aucune vérification.",
+      "thisNameIsReservedBy": "Ce nom est réservé par Soroi Deploy.",
+      "unknownLocation": "Emplacement inconnu.",
+      "unknownServerType": "Type de serveur inconnu « {serverType} ».",
+      "useLowercaseLettersDigitsAnd": "Utilisez des minuscules, des chiffres et des tirets bas. Commencez par une lettre ou un tiret bas."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "Un CNAME a exactement une valeur.",
+      "addAtLeastOneValue": "Ajoutez au moins une valeur.",
+      "enterADomainName": "Saisissez un nom de domaine.",
+      "enterADomainNameSuch": "Saisissez un nom de domaine comme example.com.",
+      "enterANameOrFor": "Saisissez un nom, ou « @ » pour le domaine lui-même.",
+      "enterAWholeNumberOf": "Saisissez un nombre entier de secondes.",
+      "hasARecordACname": "{fullRecordName} a un enregistrement {type}. Un CNAME ne peut pas partager son nom avec d’autres enregistrements.",
+      "isNotAHostName": "{value} n’est pas un nom d’hôte.",
+      "isNotAnIpv4Address": "{value} n’est pas une adresse IPv4.",
+      "isNotAnIpv6Address": "{value} n’est pas une adresse IPv6.",
+      "pasteAZonefile": "Collez un fichier de zone.",
+      "recordNotFound": "Enregistrement introuvable.",
+      "soroiDeployCannotHostIt": "Soroi Deploy ne peut pas héberger {name} : lui-même ou un domaine qui l’englobe est déjà une zone dans Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy ne peut pas héberger {name}. Choisissez un domaine qui vous appartient.",
+      "theDomainItselfCannotHave": "Le domaine lui-même ne peut pas avoir d’enregistrements {type}. Utilisez A, AAAA ou un autre nom.",
+      "theZoneSOwnNs": "Les enregistrements NS propres à la zone restent. La zone en a besoin.",
+      "theZonefileIsTooLarge": "Le fichier de zone est trop volumineux.",
+      "thisDoesNotLookLike": "Cela ne ressemble pas à un fichier de zone. Les enregistrements ressemblent à : www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Utilisez au moins {MIN_TTL} secondes.",
+      "useAtMost200Characters": "Utilisez 200 caractères au maximum.",
+      "useAtMost4000Characters": "Utilisez 4000 caractères au maximum.",
+      "useAtMost50Values": "Utilisez 50 valeurs au maximum.",
+      "useAtMostSeconds": "Utilisez {MAX_TTL} secondes au maximum.",
+      "useLettersDigitsAndDots": "Utilisez des lettres, des chiffres, « - », « _ » et des points, p. ex. www ou _dmarc. Utilisez « @ » pour le domaine lui-même.",
+      "zoneNotFound": "Zone introuvable."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Ajoutez d’abord les coordonnées du titulaire du domaine (Domaines → Trouver un domaine → Acheter). Les domaines sont enregistrés au nom du titulaire lui-même.",
+      "badPayload": "Contenu invalide.",
+      "badSignature": "Signature invalide.",
+      "buyTheDomainItselfE": "Achetez le domaine lui-même, p. ex. example.com, pas un sous-domaine.",
+      "cannotBeMovedToSoroi": "{domain} ne peut pas être transféré vers Soroi Deploy.",
+      "cannotBeRegistered": "{domain} ne peut pas être enregistré.",
+      "domainBuyingIsNotConfigured": "L’achat de domaines n’est pas configuré sur ce serveur Soroi Deploy.",
+      "enterAnEmailAddress": "Saisissez une adresse e-mail.",
+      "enterTheAuthCodeFrom": "Saisissez le code d’autorisation de votre registraire actuel.",
+      "enterTheCity": "Saisissez la ville.",
+      "enterTheOwnerSFull": "Saisissez le nom complet du titulaire.",
+      "enterThePostalCode": "Saisissez le code postal.",
+      "enterTheStreetAddress": "Saisissez l’adresse.",
+      "isAPremiumNameSoroi": "{domain} est un nom premium. Soroi Deploy ne vend pas de domaines premium.",
+      "isAPremiumNameSoroi2": "{domain} est un nom premium. Soroi Deploy n’accepte pas les domaines premium.",
+      "isAlreadyInSoroiDeploy": "{domain} est déjà dans Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} est déjà enregistré.",
+      "isAlreadyRegisteredInSoroi": "{domain} est déjà enregistré dans Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} n’est pas un domaine que Soroi Deploy peut accepter.",
+      "isNotRegisteredYetBuy": "{domain} n’est pas encore enregistré. Achetez-le plutôt avec Trouver un domaine.",
+      "notConfigured": "Non configuré.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (ce serveur Soroi Deploy)",
+      "onlyOperatorsSuspendDomains": "Seuls les opérateurs suspendent des domaines.",
+      "onlyOwnersAndAdminsCan": "Seuls les propriétaires et les admins peuvent faire cela.",
+      "pickACountry": "Choisissez un pays.",
+      "planNotFound": "Plan introuvable.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy ne peut pas encore transférer les domaines .{tld}.",
+      "soroiDeployDoesNotSell": "Soroi Deploy ne vend pas de domaines .{tld}.",
+      "soroiDeployDoesNotTake": "Soroi Deploy n’accepte pas les domaines .{tld}.",
+      "startWithAndTheCountry": "Commencez par + et l’indicatif du pays, puis un espace et le numéro, p. ex. +372 5551234.",
+      "theOwnerDetailsDoNot": "Les coordonnées du titulaire ne conviennent pas pour .{tld} : {problems}",
+      "thePurchaseStopped": "L’achat s’est arrêté.",
+      "theRegistrarDidNotAnswer": "Le registraire n’a pas répondu pour {domain}. Réessayez.",
+      "theRegistrarDidNotAnswer2": "Le registraire n’a pas répondu : {value}",
+      "theRegistrarHasNoPrice": "Le registraire n’a pas de prix pour {domain}.",
+      "theRegistryDidNotAnswer": "Le registre n’a pas répondu pour {domain}. Réessayez dans une minute.",
+      "theRenewalPriceWentUp": "Le prix du renouvellement est passé à €{value}. Planifiez de nouveau le renouvellement.",
+      "theSuspensionDidNotRun": "La suspension n’a pas été exécutée.",
+      "theTransferStopped": "Le transfert s’est arrêté.",
+      "thisAuthCodeIsToo": "Ce code d’autorisation est trop long.",
+      "thisRegistrarGivesTheTransfer": "Ce registraire ne donne le code de transfert que via le support. Contactez le support de Soroi Deploy.",
+      "thisWouldTakeDomainSpending": "Cela porterait les dépenses de domaines des 12 derniers mois à {euros}, au-delà de la limite annuelle de domaines de {euros2}. Demandez au support de la relever.",
+      "transferTheDomainItselfE": "Transférez le domaine lui-même, p. ex. example.com, pas un sous-domaine.",
+      "typeAName": "Saisissez un nom.",
+      "unknownDomain": "Domaine inconnu.",
+      "useLettersDigitsAndHyphens": "Utilisez des lettres, des chiffres et des tirets.",
+      "yourCardWasRefunded": "{message} Votre carte a été remboursée."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Un pare-feu nommé « {name} » existe déjà. Choisissez un autre nom.",
+      "addAtLeastOneIp": "Ajoutez au moins une plage IP, p. ex. 0.0.0.0/0 et ::/0 pour tout le monde.",
+      "alreadyFirewallsIncludingTheSoroi": "Limite de pare-feu atteinte sur {serverList} : un serveur peut avoir {MAX_FIREWALLS_PER_SERVER} pare-feu, y compris la protection du trafic sortant de Soroi Deploy. Retirez-en un d’abord.",
+      "enterAPortSuchAs": "Saisissez un port comme 22, une plage comme 1024-5000, ou any.",
+      "firewallAlreadyProtects": "Le pare-feu « {name} » protège déjà {serverList}.",
+      "firewallDoesNotProtect": "Le pare-feu « {name} » ne protège pas {serverList}.",
+      "firewallNotFound": "Pare-feu introuvable.",
+      "hasNoPortsLeaveThe": "{value} n’a pas de ports. Laissez le port vide.",
+      "portIsNotValidUse": "Le port « {port} » n’est pas valide. Utilisez un port de 1 à 65535 ou une plage comme 1024-5000.",
+      "rule": "Règle {value} : {value2}",
+      "useAtMost100Ip": "Utilisez au maximum 100 plages IP par règle.",
+      "useAtMost255Characters": "Utilisez 255 caractères au maximum.",
+      "useAtMostRules": "Utilisez {MAX_FIREWALL_RULES} règles au maximum."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "Une IP nommée « {name} » existe déjà. Choisissez un autre nom.",
+      "enterAHostNameSuch": "Saisissez un nom d’hôte comme mail.example.com.",
+      "enterAnIpAddress": "Saisissez une adresse IP.",
+      "floatingIpNotFound": "IP flottante introuvable.",
+      "isAlreadyAssignedUnassignIt": "{label} est déjà attribuée. Retirez d’abord l’attribution.",
+      "isAlreadyOnServer": "{label} est déjà sur le serveur « {name} ».",
+      "isInAndServerIs": "{label} est à {cityOf} et le serveur « {name} » à {cityOf2}. Une IP principale reste à son emplacement.",
+      "isNotAssignedToA": "{label} n’est attribuée à aucun serveur.",
+      "livesInNetworkZoneServer": "{label} est dans la zone réseau {value}. Le serveur « {name} » est dans {value2}. Choisissez un serveur dans {value3}.",
+      "powerOffServerFirst": "Éteignez d’abord le serveur « {name} ». {what}",
+      "primaryIpNotFound": "IP principale introuvable.",
+      "serverAlreadyHasThePrimary": "Le serveur « {name} » a déjà l’{ipTypeLabel} principale {current}. Retirez d’abord son attribution.",
+      "theAddressIsNotPart": "L’adresse {address} ne fait pas partie de {ip}.",
+      "useAtMost253Characters": "Utilisez 253 caractères au maximum."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Un répartiteur de charge nommé « {name} » existe déjà. Choisissez un autre nom.",
+      "allowsServicesAndTargetsHas": "{typeLabel} permet {services} services et {targets} cibles. « {name} » en a {length} et {length2}.",
+      "anHttpHealthCheckNeeds": "Un contrôle de santé HTTP a besoin d’un chemin.",
+      "anHttpsServiceNeedsA": "Un service HTTPS a besoin d’un certificat.",
+      "enterAPortNumber": "Saisissez un numéro de port.",
+      "loadBalancerNotFound": "Répartiteur de charge introuvable.",
+      "networkHasNoSubnetIn": "Le réseau « {name} » n’a pas de sous-réseau dans {value}. Ajoutez-en un d’abord.",
+      "onlyHttpsServicesRedirectHttp": "Seuls les services HTTPS redirigent HTTP.",
+      "onlyHttpsServicesUseCertificates": "Seuls les services HTTPS utilisent des certificats.",
+      "serverAndShareNoNetwork": "Les serveurs « {name} » et « {name2} » ne partagent aucun réseau. Reliez-les à un même réseau ou utilisez l’IP publique.",
+      "serverIsAlreadyATarget": "Le serveur « {name} » est déjà une cible de « {name2} ».",
+      "serverIsNotATarget": "Le serveur « {name} » n’est pas une cible de « {name2} ».",
+      "tcpServicesHaveNoSticky": "Les services TCP n’ont pas de sessions persistantes.",
+      "thePathStartsWith": "Le chemin commence par « / ».",
+      "useAPortFrom1": "Utilisez un port de 1 à 65535.",
+      "useCodesLike200Or": "Utilisez des codes comme « 200 » ou « 2?? ».",
+      "useLettersDigitsAnd": "Utilisez des lettres, des chiffres, - et _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Un réseau nommé « {name} » existe déjà. Choisissez un autre nom.",
+      "detachFromTheSubnetFirst": "Détachez d’abord {value} du sous-réseau.",
+      "enterAnIpRange": "Saisissez une plage IP.",
+      "enterAnIpv4AddressSuch": "Saisissez une adresse IPv4 comme 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Saisissez une adresse IPv4 comme 10.0.1.5.",
+      "networkHasNoSubnet": "Le réseau « {name} » n’a pas de sous-réseau {ipRange}.",
+      "networkStillHasDetachThem": "Des serveurs sont encore reliés au réseau « {name} » : {serverList}. Détachez-les d’abord.",
+      "pickAServer": "Choisissez un serveur.",
+      "serverAlreadyUsesPickAnother": "Le serveur « {name} » utilise déjà {ip}. Choisissez une autre IP.",
+      "serverIsAlreadyInNetwork": "Le serveur « {name} » est déjà dans le réseau « {name2} ».",
+      "serverIsInNetworkZone": "Le serveur « {name} » est dans la zone réseau {value}. Le réseau « {name2} » n’y a pas de sous-réseau. Ajoutez d’abord un sous-réseau dans {value2}.",
+      "serverIsNotInNetwork": "Le serveur « {name} » n’est pas dans le réseau « {name2} ».",
+      "theIpIsNotInside": "L’IP {ip} n’est dans aucun sous-réseau de {zone}. Utilisez une IP de {value}.",
+      "theIpIsReservedFor": "L’IP {ip} est réservée au réseau et à sa passerelle. Choisissez une autre IP.",
+      "thePrefixOfMustBe": "Le préfixe de « {value} » doit être au maximum /{bits}.",
+      "theRangeOverlapsTheSubnet": "La plage {ipRange} chevauche le sous-réseau {subnetLabel}.",
+      "useAPrefixFromTo": "Utilisez un préfixe de /{min} à /{max}.",
+      "useAPrivateRangeInside": "Utilisez une plage privée dans 10.0.0.0/8, 172.16.0.0/12 ou 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Utilisez une plage IPv4 de /{SUBNET_PREFIX_MAX} ou plus grande.",
+      "useAtMostCharacters": "Utilisez {MAX_RESOURCE_NAME_LENGTH} caractères au maximum.",
+      "useLettersDigitsDotsDashes": "Utilisez des lettres, des chiffres, des points, des tirets et des tirets bas. Commencez et terminez par une lettre ou un chiffre."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Le bucket a répondu {status}.",
+      "theBucketCouldNotBe": "Le bucket est injoignable.",
+      "theTargetMustBeAn": "La cible doit être un chemin absolu vers un dossier nouveau ou vide. Une restauration n’écrit jamais dans un dossier existant."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Un lot a au maximum {MAX_BUNDLE_STEPS} étapes.",
+      "aBundleNeedsAStep": "Un lot a besoin d’une étape.",
+      "approveDestructivePlansOneAt": "Approuvez les plans destructifs un par un : {value}.",
+      "destructiveChangesNeedApprovalIn": "Les changements destructifs doivent être approuvés dans Soroi Deploy.",
+      "itWouldNowCostMore": "Cela coûterait maintenant plus que ce que vous avez approuvé. Planifiez de nouveau.",
+      "itWouldNowDeleteOr": "Cela supprimerait ou écraserait maintenant quelque chose. Planifiez de nouveau.",
+      "itWouldNowNeedApproval": "Cela demanderait maintenant une approbation. Planifiez de nouveau.",
+      "paidChangesFromAgentsNeed": "Les changements payants des agents doivent être approuvés dans Soroi Deploy.",
+      "stepHasNoResultYet": "L’étape « {step} » n’a pas encore de résultat.",
+      "stepKeyIsUsedTwice": "La clé d’étape « {key} » est utilisée deux fois.",
+      "stepOfFailed": "L’étape {value} sur {length} ({title}) a échoué : {message} {kept}",
+      "stepRefersToWhichDoes": "L’étape « {key} » renvoie à « {step} », qui ne s’exécute pas avant elle.",
+      "stepReturnedNo": "L’étape « {step} » n’a renvoyé aucun {value}.",
+      "theStoredInputDoesNot": "L’entrée enregistrée ne correspond pas au plan. Planifiez de nouveau le changement.",
+      "thisChangeCostsMoreThan": "Ce changement coûte plus que ce qui reste du plafond de dépenses mensuel du jeton.",
+      "thisPlanExpiredPlanThe": "Ce plan a expiré. Planifiez de nouveau le changement.",
+      "thisPlanIsAlready": "Ce plan est déjà {status}.",
+      "thisPlanIsNoLonger": "Ce plan n’est plus en attente.",
+      "thisPlanIsWaitingFor": "Ce plan attend une approbation.",
+      "thisTokenIsReadOnly": "Ce jeton est en lecture seule. Créez un jeton en lecture-écriture pour faire des changements.",
+      "thisTokenIsReadOnly2": "Ce jeton est en lecture seule.",
+      "thisWorkspaceIsSuspended": "Cet espace de travail est suspendu.",
+      "unknownOperation": "Opération inconnue « {operation} »."
+    },
+    "patching": {
+      "asksForSetItTo": "Demande {label} {requested}{where}. Réglez-le sur {name} pour que Soroi Deploy le corrige lui-même.",
+      "doesNotHave": "N’a pas {value}",
+      "doesNotNeedARestart": "{name} n’a pas besoin de redémarrer.",
+      "has": "A {name} {installed}",
+      "hasInstallsByItselfWith": "A {name} {installed}. {fixVersion} s’installe tout seul avec les mises à jour de sécurité quotidiennes",
+      "hasNotReportedItsPackages": "N’a pas encore signalé ses paquets. Son agent se met bientôt à jour",
+      "notFound": "{what} introuvable.",
+      "patchedAutomaticallyOn": "Corrigé automatiquement sur {name} : {label} {version}",
+      "patchedAutomaticallyOn2": "Corrigé automatiquement sur {name} : {name2} {installed}",
+      "patchedAutomaticallyOn3": "Corrigé automatiquement sur {serverName} : {label} {version}",
+      "patchedOnPostgres": "Corrigé sur {serverName} : Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres n’a pas encore signalé sa version",
+      "postgresOnAlreadyRunsThe": "Postgres sur {name} tourne déjà en {version}, la dernière version {version2}.",
+      "postgresOnIsNotReady": "Postgres sur {name} n’est pas prêt.",
+      "postgresRestartsOnThePatched": "Postgres redémarre sur l’image corrigée",
+      "restartsOtherwiseItRestartsBy": "{value}. Redémarre {name}, {downtime}. Sinon il redémarre tout seul à {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Exécute {label} {version}",
+      "runs2": "Exécute {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Exécute {label} {version}. {target} s’installe tout seul avec les mises à jour quotidiennes",
+      "runsKernel": "Exécute le noyau {kernel}",
+      "runsNewerThanTheFixed": "Exécute {label} {version}, plus récent que les branches corrigées",
+      "runsNoFixedReleaseYet": "Exécute {label} {version}. Pas encore de version corrigée",
+      "runsPostgres": "Exécute Postgres {version}",
+      "runsPostgresNewerThanThe": "Exécute Postgres {version}, plus récent que les branches corrigées",
+      "runsPostgresNoFixedRelease": "Exécute Postgres {version}. Pas encore de version corrigée",
+      "runsPostgresWhichGetsNo": "Exécute Postgres {version}, qui ne reçoit aucun correctif. Une nouvelle version majeure exige un nouveau serveur",
+      "runsSoroiDeployBuildsIt": "Exécute {label} {version}. Soroi Deploy le reconstruit avec {target} dans l’heure, sans interruption",
+      "runsTheFixIsOnly": "Exécute {label} {version}. Le correctif n’existe que dans une autre version majeure. Soroi Deploy garde celle-ci, et son correctif s’installe tout seul dès sa sortie",
+      "runsWhichGetsNoFix": "Exécute {label} {version}, qui ne recevra pas de correctif. Passez l’application à une ligne {label2} plus récente",
+      "setTheVersionToSo": "Réglez la version de {label} sur {name} pour que Soroi Deploy la corrige lui-même.",
+      "sharedPostgres": "Postgres partagé",
+      "soroiDeployDoesNotKnow": "Soroi Deploy ne connaît pas encore la dernière version Postgres {version}.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy reconstruit {name} avec le dernier correctif {label}",
+      "soroiDeployRunsYourPushed": "Soroi Deploy exécute votre image poussée telle quelle. Reconstruisez-la en CI avec {label} {target} ou plus récent.",
+      "theAutomaticBuildDidNot": "Le build automatique n’a pas apporté {label} {target}. Ouvrez son journal de déploiement",
+      "theDockerfileSBaseImage": "L’image de base du Dockerfile fixe {label} {version}. Utilisez un tag avec seulement la ligne de version, puis poussez.",
+      "theFixedKernelIsInstalled": "Le noyau corrigé est installé. {text}",
+      "theSoroiDeployAgentOn": "L’agent Soroi Deploy sur {name} se met d’abord à jour. Réessayez dans quelques minutes.",
+      "ubuntuHasNotShippedThe": "Ubuntu n’a pas encore publié le correctif. Il s’installera de lui-même à sa sortie"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Un groupe de placement nommé « {name} » existe déjà. Choisissez un autre nom.",
+      "placementGroupNotFound": "Groupe de placement introuvable.",
+      "placementGroupStillHasRemove": "Le groupe de placement « {name} » contient encore des serveurs ({count}). Retirez-les du groupe ou supprimez-les d’abord."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS n’est pas du JSON.",
+      "urlCannotEndWithA": "L’URL ne peut pas se terminer par une barre oblique"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Autorisez au moins 1 espace de travail.",
+      "allowAtMost10000Workspaces": "Autorisez au plus 10000 espaces de travail.",
+      "enterAWholeNumber": "Saisissez un nombre entier.",
+      "thisDoesNotLookLike": "Cela ne ressemble pas à un jeton d’API Hetzner.",
+      "useAtMost64Characters": "Utilisez au plus 64 caractères."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Une base de données partagée appartient à une application. Ajoutez une application ou choisissez la base de données « dedicated ».",
+      "addAnSshKeyFirst": "Ajoutez d’abord une clé SSH. Soroi Deploy ne définit jamais de mot de passe root : vous vous connectez avec la clé.",
+      "noServerIsAvailableIn": "Aucun serveur {value} n’est disponible à {locationLabel} pour le moment. Choisissez un autre emplacement ou une autre taille.",
+      "soroiDeployFoundNoFree": "Soroi Deploy n’a trouvé aucune plage privée libre pour le réseau du projet. Supprimez un réseau ou configurez la base de données depuis la page Bases de données.",
+      "ubuntuIsNotAvailableRight": "Ubuntu n’est pas disponible pour le moment. Réessayez plus tard.",
+      "useAtMostCharacters": "Utilisez au plus {MAX_PROJECT_NAME_LENGTH} caractères."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Un serveur ne peut pas passer de x86 à Arm ni l’inverse. Choisissez un type de même architecture.",
+      "aServerNamedAlreadyExists": "Un serveur nommé « {name} » existe déjà ou attend du stock. Choisissez un autre nom.",
+      "aServerNamedAlreadyExists2": "Un serveur nommé « {name} » existe déjà. Choisissez un autre nom.",
+      "aServerNeedsAPublic": "Un serveur a besoin d’une IP publique ou d’un réseau privé. Activez IPv4 ou IPv6, ou choisissez un réseau.",
+      "addAtLeastOneSsh": "Ajoutez au moins une clé SSH. Soroi Deploy ne crée jamais de mot de passe root.",
+      "anAppServerNeedsAn": "Un serveur d’application a besoin d’une image Ubuntu et configure lui-même ses user data.",
+      "anAppServerNeedsThe": "Un serveur d’application a besoin du pare-feu « {WEB_FIREWALL_NAME} ». Choisissez au plus {value} autres pare-feu.",
+      "appServersRunOnX86": "Les serveurs d’application tournent uniquement sur des types de serveur x86. Choisissez un type x86, par ex. CX23.",
+      "backupsAreAlreadyOnFor": "Les sauvegardes sont déjà activées pour « {name} ».",
+      "checkTheServerDetailsAnd": "Vérifiez les détails du serveur et réessayez.",
+      "dedicatedVcpuServersUnlockAfter": "Les serveurs à vCPU dédié se débloquent après votre première facture payée.",
+      "hasAGbDiskHas": "{label} a un disque de {diskGb} Go. « {label2} » a un disque de {primaryDiskGb} Go.",
+      "hasAGbDiskHas2": "{value} a un disque de {diskGb} Go. « {name} » a un disque de {primaryDiskGb} Go : il ne peut passer qu’à des types avec au moins autant.",
+      "imageIsNotAvailableFor": "L’image « {nameOrId} » n’est pas disponible pour ce serveur.",
+      "imageIsNotAvailableFor2": "L’image « {name} » n’est pas disponible pour les serveurs {arch}.",
+      "isInStockInNow": "{label} est en stock à {city}. Lancez-le ou redimensionnez tout de suite.",
+      "isNotAvailableInRight": "{value} n’est pas disponible à {cityOf} pour le moment. Choisissez un autre emplacement ou type de serveur.",
+      "isNotAvailableInRight2": "{value} n’est pas disponible à {cityOf} pour le moment.",
+      "isNotSoldInPick": "{label} n’est pas vendu à {city}. Choisissez un autre emplacement ou type de serveur.",
+      "itIsAlreadyCancelled": "C’est déjà annulé.",
+      "pickASystemImageOr": "Choisissez une image système ou un instantané pour démarrer.",
+      "pickAtMostFirewalls": "Choisissez au plus {MAX_TENANT_FIREWALLS_PER_SERVER} pare-feu.",
+      "queuedChangeNotFound": "Changement en file d’attente introuvable.",
+      "resizedToButTheServer": "Redimensionné en {value}, mais le serveur n’a pas démarré. Allumez-le depuis la page du serveur.",
+      "serverIsLaunchingButSoroi": "Le serveur « {name} » démarre, mais Soroi Deploy n’a pas pu activer les sauvegardes. Activez-les depuis la page du serveur.",
+      "serverTypesAndPricesAre": "Les types de serveur et les prix ne sont pas disponibles pour le moment. Réessayez dans une minute.",
+      "shutDownFirstTheServer": "Éteignez d’abord « {name} ». Le type de serveur ne change que lorsque le serveur est éteint.",
+      "snapshotIsForServersIs": "L’instantané « {name} » est pour les serveurs {value}. {value2} est {arch}.",
+      "snapshotIsNotReadyTo": "L’instantané « {name} » n’est pas prêt pour le démarrage.",
+      "snapshotNeedsAGbDisk": "L’instantané « {name} » a besoin d’un disque de {diskSizeGb} Go. {value} a {diskGb} Go. Choisissez un type de serveur plus grand.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy l’a déjà commencé : il ne peut plus être annulé.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy a redémarré pendant le lancement de ce serveur. Vérifiez la liste des serveurs avant de le remettre en file d’attente.",
+      "theResizeDidNotFinish": "Le redimensionnement ne s’est pas terminé en 20 minutes. « {value} » n’a pas été appliqué.",
+      "theServerDidNotShut": "Le serveur ne s’est pas éteint en 5 minutes, donc Soroi Deploy ne l’a pas redimensionné.",
+      "theServerNoLongerExists": "Le serveur n’existe plus.",
+      "unknownServerType": "Type de serveur inconnu « {typeName} ».",
+      "userDataIsLimitedTo": "Les user data sont limitées à 32 Kio.",
+      "volumeIsAttachedToAnother": "Le volume « {name} » est attaché à un autre serveur. Détachez-le d’abord.",
+      "volumeIsInAServer": "Le volume « {name} » se trouve à {cityOf}. Un serveur ne peut utiliser que les volumes de son propre emplacement."
+    },
+    "snapshots": {
+      "backupNotFound": "Sauvegarde introuvable.",
+      "enterADescription": "Saisissez une description.",
+      "removeControlCharacters": "Supprimez les caractères de contrôle.",
+      "snapshotNotFound": "Instantané introuvable.",
+      "theSnapshotIsForServers": "L’instantané est pour les serveurs {architecture} et « {serverName} » est {architecture2}. Choisissez un serveur de même architecture.",
+      "theSnapshotIsNotReady": "L’instantané n’est pas encore prêt. Réessayez quand il sera disponible.",
+      "theSnapshotNeedsAGb": "L’instantané a besoin d’un disque de {diskSizeGb} Go et « {serverName} » a {primaryDiskGb} Go. Choisissez un serveur plus grand.",
+      "useAtMost100Characters": "Utilisez au plus 100 caractères."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Une clé SSH nommée « {name} » existe déjà. Choisissez un autre nom.",
+      "pasteTheKeyAsOne": "Collez la clé sur une seule ligne.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Supprimez les caractères de contrôle du nom.",
+      "rsaKeysNeedAtLeast": "Les clés RSA ont besoin d’au moins {MIN_RSA_BITS} bits. Cette clé en a {bits}. Utilisez une clé ED25519.",
+      "soroiDeployCannotAddThis": "Soroi Deploy ne peut pas ajouter cette clé. Chaque clé publique ne peut être ajoutée qu’une fois. Générez une nouvelle clé pour cet espace de travail.",
+      "sshKeyNotFound": "Clé SSH introuvable.",
+      "theKeyDataIsDamaged": "Les données de la clé sont endommagées. Copiez à nouveau la clé.",
+      "thisIsAPrivateKey": "C’est une clé privée. Collez la clé publique du fichier .pub.",
+      "thisKeyIsTooLong": "Cette clé est trop longue.",
+      "useAnOpensshPublicKey": "Utilisez une clé publique OpenSSH qui commence par ssh-ed25519, ssh-rsa ou ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Vous avez déjà ajouté cette clé sous le nom « {name} »."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Une Storage Box nommée « {name} » existe déjà. Choisissez un autre nom.",
+      "enterAFolderEG": "Saisissez un dossier, par ex. backups/web-1.",
+      "isNotSoldInPick": "{type} n’est pas vendu à {cityOf}. Choisissez l’un de ces emplacements : {where}.",
+      "onlyAPersonCanCreate": "Seule une personne peut créer des mots de passe de Storage Box.",
+      "pickADayOfThe": "Choisissez un jour de la semaine ou un jour du mois, pas les deux.",
+      "pickAStorageBoxType": "Choisissez un type de Storage Box, par ex. bx11.",
+      "storageBoxNotFound": "Storage Box introuvable.",
+      "storageBoxTypeIsNot": "Le type de Storage Box {type} n’est pas en vente. Choisissez un autre type.",
+      "subAccountNotFound": "Sous-compte introuvable.",
+      "theFolderCannotContainOr": "Le dossier ne peut pas contenir « . » ou « .. ».",
+      "thisPasswordWasShownAlready": "Ce mot de passe a déjà été affiché. Réinitialisez-le pour en obtenir un nouveau.",
+      "useARelativeFolderSuch": "Utilisez un dossier relatif comme backups/web-1, sans espaces.",
+      "isNotSoldInPickAnother": "{type} n’est pas vendu à {cityOf}. Choisissez un autre emplacement."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Un volume nommé « {name} » existe déjà. Choisissez un autre nom.",
+      "serverIsInAndThe": "Le serveur « {name} » se trouve à {place} et le volume à {place2}. Un volume ne s’attache qu’à un serveur de son propre emplacement.",
+      "useWholeGigabytes": "Utilisez des gigaoctets entiers.",
+      "volumeAlreadyHasGb": "Le volume « {name} » a déjà {sizeGb} Go.",
+      "volumeIsAttachedToServer": "Le volume « {name} » est attaché au serveur {serverLabel}. Détachez-le d’abord.",
+      "volumeIsNotAttachedTo": "Le volume « {name} » n’est attaché à aucun serveur.",
+      "volumeNotFound": "Volume introuvable.",
+      "volumesAreAtLeastGb": "Les volumes font au moins {MIN_VOLUME_GB} Go.",
+      "volumesAreAtMostGb": "Les volumes font au plus {MAX_VOLUME_GB} Go.",
+      "volumesCanOnlyGrowHas": "Les volumes ne peuvent que grandir. « {name} » a {from} Go. Choisissez plus de {from2} Go."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Aucun utilisateur Soroi {value}.",
+      "noSoroiWorkspace": "Aucun espace de travail Soroi « {value} ».",
+      "noSoroiWorkspace2": "Aucun espace de travail Soroi {value}.",
+      "ownsNoSoroiWorkspace": "{value} ne possède aucun espace de travail Soroi.",
+      "ownsWorkspacesNameOne": "{value} possède {length} espaces de travail. Indiquez-en un.",
+      "thisWorkspaceIsSuspendedContact": "Cet espace de travail est suspendu. Contactez le support pour le rétablir.",
+      "workspacesAreCalledUseAn": "{length} espaces de travail s’appellent « {value} ». Utilisez un identifiant."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Appliquer aux serveurs",
+      "cancel": "Annuler",
+      "applyFirewall": "Appliquer le pare-feu",
+      "limit": "Un serveur peut avoir {max} pare-feu, dont la protection du trafic sortant de Soroi Deploy. Gratuit.",
+      "limitReached": "limite de pare-feu atteinte"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Créer un pare-feu",
+      "inboundTrafficIsAllowed": "Le trafic entrant n’est autorisé que là où une règle l’autorise. Les ports de messagerie sortants 25 et 465 restent bloqués. Gratuit.",
+      "name": "Nom",
+      "cancel": "Annuler"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Supprimer le pare-feu",
+      "rules": "Règles",
+      "discardChanges": "Annuler les modifications",
+      "saveRules": "Enregistrer les règles",
+      "appliedTo": "Appliqué à",
+      "notAppliedToAny": "Pas encore appliqué à un serveur.",
+      "savedRulesApplyAt": "Les règles enregistrées s’appliquent immédiatement à tous les serveurs listés ici.",
+      "removeFirewall": "Retirer le pare-feu",
+      "protects": "Protège {count, plural, one {# serveur} many {# serveurs} other {# serveurs}}",
+      "renameFirewall": "Renommer le pare-feu",
+      "removeFrom": "Retirer le pare-feu de {server}"
+    },
+    "firewallList": {
+      "firewalls": "Pare-feu",
+      "rulesForTheTraffic": "Règles pour le trafic qui atteint vos serveurs.",
+      "noFirewallsYet": "Aucun pare-feu pour l’instant",
+      "createAFirewallThen": "Créez un pare-feu, puis appliquez-le à vos serveurs"
+    },
+    "ruleEditor": {
+      "presets": "Préréglages",
+      "descriptionOptional": "Description (facultative)",
+      "noRulesAServer": "Aucune règle. Un serveur avec ce pare-feu n’accepte aucun trafic entrant.",
+      "addRule": "Ajouter une règle",
+      "inbound": "Entrant",
+      "outbound": "Sortant",
+      "from000": "Depuis 0.0.0.0/0, ::/0",
+      "to000": "Vers 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres depuis le réseau privé",
+      "pingPreset": "Ping",
+      "rulePort": "Port de la règle {n}",
+      "ruleSources": "Sources de la règle {n}",
+      "ruleDestinations": "Destinations de la règle {n}",
+      "removeRule": "Retirer la règle {n}",
+      "ruleDescription": "Description de la règle {n}",
+      "portsPlaceholder": "22 ou 1024-5000",
+      "noPorts": "aucun port"
+    },
+    "created": "Pare-feu « {name} » créé."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} dans Soroi Deploy",
+      "newApp": "Nouvelle application",
+      "newServer": "Nouveau serveur",
+      "jumpAnywhere": "Aller n’importe où",
+      "startWithOneApp": "Commencez par un serveur d’applications. Ajoutez ensuite vos applications depuis GitHub. De nombreuses petites applications partagent un serveur.",
+      "putYourAppsOn": "Mettez-y vos applications : de nombreuses petites applications partagent un serveur."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Une rampe de lancement vide",
+      "yourServersShowUp": "Vos serveurs apparaissent ici comme des planètes et vos applications comme leurs lunes.",
+      "newServer": "Nouveau serveur"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Déploiements récents",
+      "allApps": "Toutes les applications"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Mémoire",
+      "disk": "Disque",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Aucune application pour l’instant",
+      "memoryLabel": "Mémoire de {server}",
+      "diskLabel": "Disque de {server}",
+      "cpuLabel": "CPU de {server}"
+    },
+    "launchCard": {
+      "free": "Gratuit",
+      "mo": "/mois",
+      "priceUnavailable": "Prix indisponible"
+    },
+    "stackAppChip": {
+      "live": "En production",
+      "deploying": "Déploiement en cours",
+      "down": "En panne",
+      "stopped": "Arrêtée",
+      "aria": "Application {name}, {state}"
+    },
+    "load": {
+      "calm": "Calme",
+      "busy": "Occupé",
+      "hot": "Chaud",
+      "maxed": "Saturé"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Mémoire",
+      "disk": "Disque"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# application} many {# applications} other {# applications}} en production.",
+      "deployingNote": "Déploiement de {names}.",
+      "down": "{count, plural, one {{names} est en panne} many {{names} sont en panne} other {{names} sont en panne}}",
+      "otherLive": "{count, plural, one {# autre application} many {# autres applications} other {# autres applications}} en production.",
+      "serverState": "{name} est {state}",
+      "pressure": "{part} à {percent}.",
+      "deploying": "Déploiement de {names}",
+      "serversCalm": "Les serveurs sont calmes.",
+      "ready": "Les serveurs sont prêts",
+      "allLive": "{count, plural, one {L’application est en production} many {Les # applications sont en production} other {Les # applications sont en production}}",
+      "calm": "{count, plural, one {Le serveur est calme.} many {# serveurs, tous calmes.} other {# serveurs, tous calmes.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "En attente des serveurs de noms",
+      "provisioning": "Configuration",
+      "available": "En marche",
+      "active": "Actif"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Hébergement de bases de données"
+    }
+  },
+  "language": {
+    "label": "Langue"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "Agents IA",
+      "agentsSuchAsClaude": "Des agents comme Claude Code se connectent à toutes les applications Soroi à la fois. Les changements payants et destructifs attendent ici votre approbation. Connectez un agent et choisissez ce qu’il peut faire dans Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Accueil",
+    "apps": "Applications",
+    "servers": "Serveurs",
+    "databases": "Bases de données",
+    "domains": "Domaines",
+    "approvals": "Approbations",
+    "sshKeys": "Clés SSH",
+    "firewalls": "Pare-feu",
+    "vulnerabilities": "Vulnérabilités",
+    "buckets": "Buckets",
+    "costs": "Coûts",
+    "audit": "Journal d’audit",
+    "settings": "Paramètres"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Renommer",
+      "name": "Nom",
+      "cancel": "Annuler"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Ajouter un sous-réseau",
+      "networkZone": "Zone réseau",
+      "ipRange": "Plage IP",
+      "itMustNotOverlap": "Elle ne doit pas chevaucher un autre sous-réseau.",
+      "cancel": "Annuler",
+      "description": "Une plage dans {range} pour les serveurs d’une zone réseau."
+    },
+    "attachServerDialog": {
+      "attachServer": "Attacher un serveur",
+      "server": "Serveur",
+      "pickAServer": "Choisissez un serveur",
+      "privateIp": "IP privée",
+      "optionalLeaveEmptyAnd": "Facultatif. Laissez vide et Soroi Deploy choisit une IP libre.",
+      "cancel": "Annuler",
+      "description": "Les serveurs de {zones} peuvent rejoindre. Gratuit.",
+      "descriptionNoZone": "Les serveurs d’une zone avec un sous-réseau peuvent rejoindre. Gratuit."
+    },
+    "networkTopology": {
+      "noServersAttached": "Aucun serveur attaché",
+      "aria": "Réseau {name} avec {subnets, plural, one {# sous-réseau} many {# sous-réseaux} other {# sous-réseaux}} et {servers, plural, one {# serveur} many {# serveurs} other {# serveurs}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Copies verrouillées du dossier persistant",
+      "theLockedBackupBucket": "Le bucket de sauvegarde verrouillé n’est pas configuré, donc aucune copie n’est faite. Définissez les valeurs OFFSITE_* dans le .env de Soroi Deploy.",
+      "noCopyYetThe": "Pas encore de copie. La première démarre la nuit suivant le premier déploiement de l’application.",
+      "lastTry": "Dernier essai",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Pour restaurer, exécutez",
+      "onTheSoroiDeploy": "sur le serveur Soroi Deploy. Cela ne touche jamais le dossier en production.",
+      "description": "Chaque nuit après {hour}:00 UTC, Soroi Deploy archive ce dossier, le chiffre et le copie dans le bucket de sauvegarde verrouillé. Les fichiers SQLite sont copiés pendant une pause de quelques secondes. Chaque copie est conservée {days} jours, et personne ne peut la supprimer plus tôt. Les dossiers de plus de {size} sont ignorés."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Copies verrouillées",
+      "theLockedBackupBucket": "Le bucket de sauvegarde verrouillé n’est pas configuré, donc aucune copie n’est faite. Définissez les valeurs OFFSITE_* dans le .env de Soroi Deploy.",
+      "noCopyYetThe": "Pas encore de copie. La première démarre dans les 15 minutes après qu’une base de données est prête.",
+      "lastCopyFailed": "La dernière copie a échoué : {lastError}",
+      "lastCopy": "Dernière copie",
+      "noCopyMadeYet": "Aucune copie faite pour l’instant",
+      "description": "Chaque nuit après {hour}:00 UTC, Soroi Deploy copie chaque base de données, chiffrée, dans le bucket de sauvegarde verrouillé. Chaque copie est conservée {days} jours, et personne ne peut la supprimer plus tôt, pas même vous."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Progression indisponible : {message}",
+      "connectingToMissionControl": "Connexion au centre de contrôle"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Ce qui se passe :"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Facturé maintenant, une fois, HT",
+      "perMonthExclVat": "Par mois, HT",
+      "vatIsAddedAt": "La TVA est ajoutée au paiement selon votre adresse de facturation."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Les étapes s’exécutent dans cet ordre. Si l’une échoue, Soroi Deploy s’arrête là et garde ce que les étapes précédentes ont créé. Rien n’est annulé automatiquement.",
+      "free": "Gratuit"
+    },
+    "planStepList": {
+      "waiting": "En attente",
+      "working": "En cours",
+      "done": "Terminé",
+      "failed": "Échec",
+      "skipped": "Ignoré"
+    }
+  },
+  "pageTitles": {
+    "approval": "Approbation",
+    "approvals": "Approbations",
+    "app": "App",
+    "apps": "Apps",
+    "newApp": "Nouvelle app",
+    "audit": "Journal d’audit",
+    "buckets": "Buckets",
+    "costs": "Coûts",
+    "databases": "Bases de données",
+    "sharedPostgres": "Postgres sur le serveur d’apps",
+    "domains": "Domaines",
+    "firewall": "Pare-feu",
+    "firewalls": "Pare-feu",
+    "server": "Serveur",
+    "servers": "Serveurs",
+    "launchServer": "Lancer un serveur",
+    "settings": "Paramètres",
+    "sshKeys": "Clés SSH",
+    "vulnerabilities": "Vulnérabilités",
+    "notEnabled": "Deploy n’est pas activé",
+    "description": "Vos apps sur votre propre serveur.",
+    "database": "Base de données",
+    "createDatabase": "Créer une base de données"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Sur vos serveurs"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# correctif appliqué} many {# correctifs appliqués} other {# correctifs appliqués}} automatiquement cette semaine",
+      "noPatchesNeededThis": "Aucun correctif nécessaire cette semaine",
+      "ready": "{count, plural, one {# correctif prêt} many {# correctifs prêts} other {# correctifs prêts}} à confirmer"
+    },
+    "patchApplyButton": {
+      "apply": "Appliquer",
+      "postgresRestartsOnThe": "Postgres redémarre sur l’image corrigée.",
+      "theServerRestartsNow": "Le serveur redémarre maintenant.",
+      "restartPostgres": "Redémarrer Postgres",
+      "restartServer": "Redémarrer le serveur"
+    },
+    "readyPatches": {
+      "readyToApply": "Prêt à appliquer"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "À corriger dans le code de votre app",
+      "notOnYourServers": "Pas sur vos serveurs",
+      "lineApp": "{state} : {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { et # autre} many { et # autres} other { et # autres}}",
+      "lineServer": "{state} sur {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { et # autre} many { et # autres} other { et # autres}}"
+    },
+    "fixState": {
+      "patched": "Corrigé",
+      "patchesItself": "Se corrige seul",
+      "patchReady": "Correctif prêt",
+      "notAffected": "Non concerné",
+      "fixInYourApp": "À corriger dans votre app",
+      "waitingForAFix": "En attente d’un correctif",
+      "notKnownYet": "Pas encore connu"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Progression indisponible : {message}",
+      "connectingToMissionControl": "Connexion au centre de contrôle",
+      "everythingBelowRunsNow": "Tout ce qui suit s’exécute maintenant. Le serveur finit de démarrer dans une minute.",
+      "stopped": "Soroi Deploy s’est arrêté à l’étape en échec et a gardé ce que les étapes précédentes ont créé. Rien n’a été annulé.",
+      "step": "Étape {step} sur {total}. Vous pouvez quitter cette page : la configuration continue.",
+      "setUpAnotherProject": "Configurer un autre projet",
+      "startOver": "Recommencer",
+      "ready": "{name} est prêt",
+      "setupStopped": "La configuration de {name} s’est arrêtée",
+      "settingUp": "Configuration de {name}"
+    },
+    "launchResult": {
+      "server": "Serveur {name}",
+      "open": "Ouvrir",
+      "sshCommand": "Commande SSH",
+      "theIpAddressShows": "L’adresse IP apparaît sur la page du serveur dans un instant.",
+      "databaseOnTheServer": "Base de données {name} sur le serveur",
+      "theAppAlreadyHas": "L’app a déjà DATABASE_URL. Le mot de passe s’affiche une seule fois, dans l’onglet Base de données de l’app.",
+      "database": "Base de données {name}",
+      "connectionLink": "lien de connexion",
+      "itStartsInA": "Elle démarre en quelques minutes. Le mot de passe s’affiche une seule fois, sur la page de la base de données. Connectez-vous depuis votre serveur via le réseau privé.",
+      "domain": "Domaine {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy a enregistré {name} à votre nom et l’a dirigé vers ces serveurs de noms. La résolution partout peut prendre quelques heures.",
+      "setTheseNameserversWhere": "Définissez ces serveurs de noms là où vous avez acheté {name}. Le changement peut prendre quelques heures.",
+      "extraDiskMountedUnder": "Disque supplémentaire {name}, monté sous /mnt",
+      "app": "App {name}",
+      "theFirstDeployStarts": "Le premier déploiement démarre quand le serveur est prêt. Chaque push redéploie.",
+      "nextDeployYourApp": "Ensuite : déployez votre app",
+      "pushFromGithubOr": "Faites un push depuis GitHub ou GitLab et Soroi Deploy la construit et l’exécute sur ce serveur.",
+      "newApp": "Nouvelle app",
+      "watchTheFirstDeploy": "Suivre le premier déploiement",
+      "openApp": "Ouvrir l’app"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Voici ce qui se passe, dans cet ordre, au lancement :",
+      "back": "Retour",
+      "launchFor": "Lancer pour {price}",
+      "nowPlusMonthly": "{once} maintenant + {monthly}/mois"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Fermer",
+      "gitConnected": "{provider} est connecté. Choisissez un dépôt dans Nouvelle app."
+    },
+    "settings": {
+      "settings": "Paramètres",
+      "yourAccountWorkspaceAnd": "Votre compte, votre espace de travail et vos agents."
+    },
+    "appsNew": {
+      "moveTitle": "Déplacer {name}",
+      "title": "Nouvelle app",
+      "moveDescription": "Déployez le même dépôt sur un nouveau serveur. Supprimez l’ancienne app une fois la nouvelle en ligne.",
+      "description": "Choisissez un dépôt et un serveur. Soroi Deploy la construit, lui donne HTTPS et déploie chaque push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Sauvegardes quotidiennes",
+      "turnOffAndDelete": "Désactiver et supprimer les sauvegardes",
+      "turnOnBackups": "Activer les sauvegardes"
+    },
+    "dangerZone": {
+      "dangerZone": "Zone de danger",
+      "eachChangeShowsIts": "Chaque modification montre son plan exact avant de s’exécuter.",
+      "resize": "Redimensionner",
+      "changeVcpuMemoryAnd": "Modifier les vCPU, la mémoire et le disque. Le serveur doit être éteint.",
+      "rebuild": "Reconstruire",
+      "eraseTheDiskAnd": "Effacer le disque et installer un nouveau système d’exploitation. Les IP restent.",
+      "delete": "Supprimer",
+      "deleteTheServerIts": "Supprimer le serveur, son disque et ses IP à suppression automatique. Les volumes restent."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Supprimer le serveur",
+      "deleting": "Le serveur « {name} » est en cours de suppression."
+    },
+    "diskChoice": {
+      "disk": "Disque",
+      "cpuMemoryAndDisk": "CPU, mémoire et disque",
+      "growTheDiskTo": "Agrandir le disque à {targetDiskGb} Go sans frais supplémentaires. Vous ne pourrez plus revenir à {type} ni à un type avec un disque plus petit.",
+      "cpuAndMemoryOnly": "CPU et mémoire uniquement",
+      "keepTheGbDisk": "Garder le disque de {currentDiskGb} Go. Vous pourrez revenir à {type} plus tard."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Disque utilisé",
+      "gbFree": "{label} · {memoryGb} Go libres",
+      "buildsFailWhenNo": "Les builds échouent quand il n’y a plus d’espace. Retirez les apps que vous n’utilisez pas ou passez à un serveur avec un disque plus grand.",
+      "theDiskIsAlmost": "Le disque est presque plein.",
+      "theDiskIsFilling": "Le disque se remplit."
+    },
+    "launchServerWizard": {
+      "launchServer": "Lancer un serveur",
+      "pickWhereItRuns": "Choisissez où il tourne et quelle taille il a. Soroi Deploy installe Ubuntu et le prépare pour les apps avec Docker, HTTPS et son agent. Vous voyez le plan et le prix mensuel avant que quoi que ce soit ne démarre.",
+      "location": "Emplacement",
+      "serverType": "Type de serveur",
+      "sshKeys": "Clés SSH",
+      "theseKeysCanLog": "Ces clés peuvent se connecter en root.",
+      "networkingFirewallsAndBackups": "Réseau, pare-feu et sauvegardes",
+      "firewallsAreOnBy": "Les pare-feu sont activés par défaut.",
+      "name": "Nom",
+      "alsoTheHostnameLowercase": "Aussi le nom d’hôte. Lettres minuscules, chiffres et tirets.",
+      "serverName": "Nom du serveur",
+      "advancedPrivateNetworkVolumes": "Avancé : réseau privé, volumes et placement",
+      "privateNetwork": "Réseau privé",
+      "volumesAndPlacement": "Volumes et placement",
+      "attachFreeVolumesFrom": "Attachez des volumes libres de cet emplacement. Un groupe de placement réparti garde les serveurs sur des hôtes différents.",
+      "queueLaunch": "Mettre le lancement en file",
+      "youCanCancelIt": "Vous pouvez l’annuler sur la page Serveurs tant qu’il n’a pas commencé."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Par mois, HT",
+      "about": "environ {price}/h, facturé à l’heure, plafonné au mois",
+      "launchServer": "Lancer un serveur",
+      "queueLaunch": "Mettre le lancement en file",
+      "youReviewTheExact": "Vous vérifiez le plan exact avant que quoi que ce soit ne s’exécute."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Télémétrie en direct",
+      "theServerIsOff": "Le serveur est éteint. La télémétrie reprend quand il tourne.",
+      "cpuAllCores": "CPU, tous les cœurs",
+      "networkIn": "Réseau entrant",
+      "networkOut": "Réseau sortant",
+      "memoryUsedLast24": "Mémoire utilisée, dernières 24 heures",
+      "diskUsedLast24": "Disque utilisé, dernières 24 heures",
+      "unavailable": "télémétrie indisponible",
+      "every": "toutes les {seconds} s · 5 dernières min"
+    },
+    "locationPicker": {
+      "location": "Emplacement",
+      "noServerTypesAre": "Aucun type de serveur n’est disponible ici pour le moment.",
+      "soldOut": "épuisé",
+      "types": "{count, plural, one {# type} many {# types} other {# types}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Historique"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Les métriques sont indisponibles pour le moment. Réessayez dans une minute.",
+      "cpuAllCores": "CPU, tous les cœurs",
+      "networkIn": "Réseau entrant",
+      "networkOut": "Réseau sortant",
+      "memoryUsed": "Mémoire utilisée",
+      "diskUsed": "Disque utilisé"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Groupe de placement",
+      "none": "Aucune"
+    },
+    "powerMenu": {
+      "power": "Alimentation",
+      "cutsThePowerAt": "Coupe l’alimentation immédiatement",
+      "resetServer": "Réinitialiser le serveur",
+      "powerOffServer": "Couper l’alimentation du serveur"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Réseau privé",
+      "noPrivateNetwork": "Pas de réseau privé",
+      "publicIpsAreEnough": "Les IP publiques suffisent pour les apps.",
+      "noNetworkHasA": "Aucun réseau n’a de sous-réseau dans {zone}.",
+      "noNetworkInThisZone": "Aucun réseau n’a de sous-réseau dans cette zone."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Reconstruire",
+      "pickTheOperatingSystem": "Choisissez le système d’exploitation. L’étape suivante montre exactement ce qui est effacé.",
+      "pickAnImage": "Choisissez une image",
+      "cancel": "Annuler",
+      "reviewRebuild": "Vérifier la reconstruction",
+      "rebuildServer": "Reconstruire le serveur",
+      "title": "Reconstruire « {name} »"
+    },
+    "renameServerDialog": {
+      "rename": "Renommer",
+      "renameServer": "Renommer le serveur",
+      "theOsHostnameOn": "Le nom d’hôte du système sur le serveur reste inchangé.",
+      "name": "Nom",
+      "cancel": "Annuler",
+      "renamed": "Renommé en « {name} »."
+    },
+    "resizeServerDialog": {
+      "resize": "Redimensionner",
+      "theTypeChangesOnly": "Le type ne change que lorsque le serveur est éteint. Vos données restent.",
+      "pickAServerType": "Choisissez un type de serveur",
+      "isOutOfStock": "{upperCase} est épuisé ici. Soroi Deploy vérifie toutes les {STOCK_CHECK_MINUTES} minutes. Dès qu’il est disponible, Soroi Deploy arrête le serveur, le redimensionne et le redémarre : prévoyez environ 1 à 2 minutes d’interruption à ce moment-là. Si le serveur est éteint à ce moment, il reste éteint. Vous pouvez annuler sur la page Serveurs tant que cela n’a pas commencé.",
+      "shutTheServerDown": "Arrêtez d’abord le serveur. Soroi Deploy demande au système d’exploitation de s’arrêter, donc rien n’est perdu.",
+      "cancel": "Annuler",
+      "queueResize": "Mettre le redimensionnement en file",
+      "shutDownServer": "Arrêter le serveur",
+      "reviewResize": "Vérifier le redimensionnement",
+      "resizeServer": "Redimensionner le serveur",
+      "queued": "Redimensionnement de « {name} » en file. Soroi Deploy l’exécute dès qu’il y a du stock.",
+      "title": "Redimensionner « {name} »",
+      "outOfStockLast": "épuisé ({last})",
+      "outOfStock": "épuisé",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} Go · {disk} Go"
+    },
+    "serverAppsCard": {
+      "newApp": "Nouvelle app",
+      "sharedPostgresUpTo": "Postgres partagé, jusqu’à {mb}",
+      "noSharedPostgresYet": "Pas encore de Postgres partagé",
+      "appsUseTheSystem": "· les apps utilisent {apps}, le système garde {system}, {free} libres sur {total}",
+      "noAppsHereYet": "Aucune app ici pour l’instant.",
+      "n24HCpu": "24 h : {cpuAvgPercent} % CPU · {bytes}",
+      "title": "Apps sur ce serveur ({count})",
+      "average": "Dernières 24 h : CPU {cpu} % et mémoire {memory} % en moyenne.",
+      "dockerHttpsAndThe": "Docker, HTTPS et l’agent Soroi Deploy tournent ici. De nombreuses petites apps peuvent le partager."
+    },
+    "serverBillingCard": {
+      "billing": "Facturation",
+      "excludesVatBilledHourly": "Hors TVA. Facturé à l’heure, plafonné au prix mensuel.",
+      "thisMonthSoFar": "Ce mois-ci jusqu’à présent",
+      "perMonth": "Par mois"
+    },
+    "serverDetail": {
+      "servers": "Serveurs"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} Go",
+      "launchServer": "Lancer un serveur",
+      "servers": "Serveurs",
+      "cloudServersInYour": "Serveurs cloud de votre espace de travail, facturés à l’heure.",
+      "noServersYet": "Pas encore de serveur",
+      "launchAServerIn": "Lancez un serveur dans l’un des six emplacements. Il est prêt en une minute environ."
+    },
+    "serverNetworkCard": {
+      "network": "Réseau",
+      "noPublicIp": "Pas d’IP publique.",
+      "rdns": "rDNS",
+      "privateNetworks": "Réseaux privés",
+      "firewalls": "Pare-feu",
+      "volumes": "Volumes",
+      "gb": "{sizeGb} Go",
+      "address": "Adresse {family}",
+      "notSet": "non défini"
+    },
+    "serverSpecsCard": {
+      "specs": "Caractéristiques",
+      "dailyBackups": "Sauvegardes quotidiennes",
+      "type": "Type",
+      "memory": "Mémoire",
+      "disk": "Disque",
+      "architecture": "Architecture",
+      "image": "Image",
+      "customImage": "Image personnalisée",
+      "created": "Créé",
+      "window": "Fenêtre {window} UTC",
+      "off": "Arrêté"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Connectez-vous en root avec l’une de vos <link>clés SSH</link>.",
+      "logInToThe": "Se connecter au serveur",
+      "noPublicIp": "Pas d’IP publique."
+    },
+    "serverTypePicker": {
+      "serverType": "Type de serveur",
+      "locked": "Verrouillé"
+    },
+    "serverTypeTile": {
+      "mo": "/mois",
+      "outOfStockQueue": "Épuisé · file d’attente",
+      "notAvailableIn": "Indisponible à {city} pour le moment.",
+      "disk": "Disque",
+      "traffic": "Trafic",
+      "locked": "Verrouillé",
+      "notIn": "Pas à {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Mémoire {label} · {round} %",
+      "diskGbFree": "Disque {label} · {round} % · {memoryGb} Go libres",
+      "cpu2": "CPU",
+      "mem": "Mém.",
+      "disk": "Disque",
+      "used": "{name} : {percent} % utilisé"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy ne définit jamais de mot de passe root, il vous faut donc une clé pour vous connecter."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Chargement de l’historique du stock…",
+      "stockHistoryIsUnavailable": "L’historique du stock est indisponible pour le moment.",
+      "latestInStockUtc": "Dernière disponibilité, UTC",
+      "label": "Quand il était en stock ces {days} derniers jours"
+    },
+    "stockWaitList": {
+      "waitingForStock": "En attente de stock",
+      "queued": "En file d’attente",
+      "failed": "Échec : {error}",
+      "open": "Ouvrir",
+      "history": "Historique",
+      "cancel": "Annuler",
+      "description": "Soroi Deploy vérifie toutes les {minutes} minutes et exécute chacun dès que son emplacement a du stock.",
+      "launchIn": "lancer <type>{type}</type> à {city}",
+      "resizeIn": "passer à <type>{type}</type> à {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Aucun volume libre à {city}. Les volumes ne s’attachent qu’aux serveurs de leur propre emplacement.",
+      "gb": "{sizeGb} Go"
+    },
+    "firewallPicker": {
+      "noRules": "aucune règle : bloque tout le trafic entrant",
+      "newAllowsSsh22": "Nouveau. Autorise SSH (22) et le ping depuis partout."
+    },
+    "launch": {
+      "typeServer": "Serveur {type}",
+      "backups": "Sauvegardes",
+      "primaryIpv4": "IPv4 principale",
+      "primaryIpv6": "IPv6 principale",
+      "pickALocation": "Choisissez un emplacement.",
+      "pickTypeIn": "Choisissez un type de serveur disponible à {city}.",
+      "noUbuntu": "Aucune image Ubuntu n’est disponible pour {type}.",
+      "addOrPickAn": "Ajoutez ou choisissez une clé SSH.",
+      "turnOnIpv4Or": "Activez IPv4 ou IPv6, ou choisissez un réseau privé, pour pouvoir joindre le serveur.",
+      "checkTheName": "Vérifiez le nom.",
+      "launching": "Lancement de « {name} ».",
+      "queued": "« {name} » en file. Soroi Deploy le lance dès que {city} a du stock.",
+      "firewallsX86": "« {name} » autorise SSH (22) et le ping, « web » autorise HTTP (80) et HTTPS (443). Tout autre trafic entrant est bloqué et les ports de mail sortants sont fermés.",
+      "firewallsArm": "« {name} » autorise SSH (22) et le ping. Tout autre trafic entrant est bloqué.",
+      "changeLater": "Modifiez-les plus tard dans <link>Pare-feu</link>.",
+      "privateNetworkZone": "Les serveurs de {zone} communiquent par ce réseau sans trafic public.",
+      "privateNetworkSameZone": "Les serveurs d’une même zone communiquent par ce réseau sans trafic public.",
+      "location": "Emplacement",
+      "type": "Type",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} Go",
+      "boot": "Démarrage",
+      "network": "Réseau",
+      "firewalls": "Pare-feu",
+      "volumes": "Volumes",
+      "placement": "Placement",
+      "name": "Nom",
+      "queueHint": "Épuisé à {city}. Soroi Deploy le lance dès qu’il y a du stock, en vérifiant toutes les {minutes} minutes. La facturation ne commence qu’à ce moment-là.",
+      "queueTitle": "Mettre « {name} » en file ?",
+      "queueDescription": "{type} est épuisé à {city}. Soroi Deploy vérifie toutes les {minutes} minutes et lance le serveur dès qu’il y a du stock. La facturation ne commence qu’à ce moment-là.",
+      "thisType": "Ce type",
+      "perMonth": "Par mois"
+    },
+    "networkOptions": {
+      "publicIpv4": "IPv4 publique",
+      "reachableFromEverywhereApps": "Accessible de partout. Les apps et les domaines en ont besoin.",
+      "publicIpv6": "IPv6 publique",
+      "dailyBackups": "Sauvegardes quotidiennes",
+      "backupsHint": "Garde les 7 dernières. Ajoute {percent} % au prix du serveur.",
+      "free": "gratuit"
+    },
+    "power": {
+      "poweron": "Allumer",
+      "shutdown": "Arrêter",
+      "reboot": "Redémarrer",
+      "reset": "Réinitialiser",
+      "poweroff": "Couper l’alimentation"
+    },
+    "serverPlanProgress": {
+      "inProgress": "En cours"
+    },
+    "serverSummaryStrip": {
+      "servers": "Serveurs",
+      "running": "En cours",
+      "monthlyRunRate": "Rythme mensuel"
+    },
+    "stockStatus": {
+      "waiting": "En attente de stock",
+      "launching": "Lancement",
+      "stopping": "Arrêt en cours",
+      "resizing": "Redimensionnement",
+      "starting": "Démarrage",
+      "done": "Terminé",
+      "failed": "Échec",
+      "cancelled": "Annulé"
+    },
+    "stock": {
+      "briefly": "brièvement",
+      "forMinutes": "pendant {minutes} min",
+      "forHours": "pendant {hours} h",
+      "lastInStock": "Dernière disponibilité {ago}",
+      "lastInStockFor": "Dernière disponibilité {ago}, {spell}",
+      "notSeenSince": "Pas en stock depuis le {day}",
+      "noHistory": "Pas encore d’historique de stock.",
+      "openSpell": "depuis {since} · en stock maintenant",
+      "tracking": "Suivi depuis le {day}.",
+      "summary": "En stock {count, plural, =1 {une fois} =2 {deux fois} one {# fois} many {# fois} other {# fois}} ces {days} derniers jours, {total} au total. Dernière fois : {last}.",
+      "notInStock": "Pas en stock ces {days} derniers jours. Vu pour la dernière fois le {day}.",
+      "notSeen": "Pas en stock depuis le {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Pas encore d’instantanés. Créez-en un depuis la page d’un serveur.",
+      "snapshot": "Instantané",
+      "gbDisk": "Disque de {diskSizeGb} Go · {architecture}",
+      "operatingSystem": "Système d’exploitation",
+      "snapshotCount": "Instantané ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Système d’exploitation",
+      "version": "Version"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Avancé"
+    },
+    "appShell": {
+      "skipToContent": "Aller au contenu"
+    },
+    "commandButton": {
+      "openCommandPalette": "Ouvrir la palette de commandes",
+      "searchOrJumpTo": "Rechercher ou aller à…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Principal",
+      "more": "Plus",
+      "navigation": "Navigation"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Rien ne répond à cette adresse. Elle a peut-être changé, ou rien n’y a jamais été lancé.",
+      "backToMissionControl": "Retour au centre de contrôle"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Vos apps, votre serveur"
+    },
+    "sidebarNav": {
+      "main": "Principale",
+      "account": "Compte"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Aperçu de Soroi Deploy"
+    },
+    "errorPage": {
+      "backToMissionControl": "Retour au centre de contrôle"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Aucune app} one {# app} many {# apps} other {# apps}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Ajouter une clé SSH",
+      "pasteThePublicKey": "Collez la clé publique de votre fichier .pub. Soroi Deploy la place sur les serveurs que vous lancez.",
+      "name": "Nom",
+      "forExampleTheComputer": "Par exemple, l’ordinateur où se trouve la clé.",
+      "publicKey": "Clé publique",
+      "startsWithSshEd25519": "Commence par ssh-ed25519, ssh-rsa ou ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… vous@portable",
+      "cancel": "Annuler"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Supprimer la clé SSH"
+    },
+    "sshKeyList": {
+      "actions": "Actions",
+      "sshKeys": "Clés SSH",
+      "publicKeysThatSoroi": "Clés publiques que Soroi Deploy place sur les serveurs que vous lancez.",
+      "noSshKeysYet": "Pas encore de clés SSH",
+      "addAKeyTo": "Ajoutez une clé pour lancer des serveurs auxquels vous pouvez accéder"
+    },
+    "added": "Clé SSH « {name} » ajoutée.",
+    "deleted": "Clé SSH « {name} » supprimée.",
+    "deleteLabel": "Supprimer la clé SSH {name}"
+  },
+  "suite": {
+    "switchApp": "Changer d’app",
+    "switchAppShortcut": "Changer d’app (⌘K)",
+    "switchTo": "Passer à…",
+    "noAppMatches": "Aucune app ne correspond.",
+    "youAreHere": "Vous êtes ici",
+    "soroiApps": "Apps Soroi",
+    "accountSettings": "Paramètres du compte",
+    "signOut": "Se déconnecter",
+    "yourMenu": "Votre menu",
+    "reportBug": "Signaler un bug",
+    "reportThanks": "Merci",
+    "reportReceived": "Nous avons reçu votre signalement et allons l’examiner.",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "reportWhatWentWrong": "Qu’est-ce qui n’a pas marché ?",
+    "reportPlaceholder": "Qu’avez-vous fait, qu’attendiez-vous et que s’est-il passé ?",
+    "reportEmail": "E-mail pour une réponse (facultatif)",
+    "reportFailed": "Le signalement n’est pas parti. Réessayez dans une minute.",
+    "reportSend": "Envoyer le signalement",
+    "couldNotSwitch": "Changement impossible",
+    "workspace": "Espace de travail",
+    "managePeople": "Gérer les personnes",
+    "newWorkspace": "Nouvel espace de travail",
+    "notFoundTitle": "Page introuvable",
+    "notFoundDescription": "Le lien est peut-être ancien, ou la page a été déplacée.",
+    "notFoundMissing": "Elle a peut-être été supprimée, ou elle appartient à un autre espace de travail.",
+    "errorTitle": "Cette page n’a pas pu se charger",
+    "tryAgain": "Réessayer",
+    "errorText": "{app} n’a pas pu charger cette page. Vos données sont en sécurité. Réessayez dans un instant.",
+    "workspaces": "Espaces de travail",
+    "switchToWorkspace": "Passer à {name}",
+    "itemsInWorkspace": "{items} dans {name}"
+  },
+  "table": {
+    "name": "Nom",
+    "status": "État",
+    "type": "Type",
+    "location": "Emplacement",
+    "used": "Utilisé",
+    "lastBackup": "Dernière sauvegarde",
+    "perMonth": "Par mois",
+    "apps": "Apps",
+    "created": "Créé",
+    "inboundRules": "Règles entrantes",
+    "outboundRules": "Règles sortantes",
+    "servers": "Serveurs",
+    "usage": "Utilisation",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Empreinte"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Tout afficher",
+      "noMatches": "Aucun résultat.",
+      "search": "Rechercher…"
+    },
+    "dialog": {
+      "close": "Fermer"
+    },
+    "copyButton": {
+      "copiedLabel": "{label} copié",
+      "copyLabel": "Copier {label}",
+      "copied": "Copié",
+      "copy": "Copier"
+    },
+    "dataTable": {
+      "nothingHereYet": "Rien ici pour l’instant."
+    },
+    "select": {
+      "select": "Choisir…"
+    },
+    "commandSnippet": {
+      "label": "Commande : {label}"
+    },
+    "liveChart": {
+      "label": "Graphique : {label}"
+    },
+    "status": {
+      "running": "En cours",
+      "starting": "Démarrage",
+      "stopping": "Arrêt",
+      "off": "Arrêté",
+      "error": "Erreur",
+      "awaitingApproval": "En attente d’approbation"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Tapez <code>{text}</code> pour confirmer"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Collez-le dans Claude Code ou un autre agent connecté au serveur MCP de Soroi Deploy. Il trouve les serveurs et apps concernés via Soroi Deploy, corrige le code de l’app et vous donne les commandes serveur.",
+      "copyPromptForAi": "Copier le prompt pour l’IA"
+    },
+    "deckCard": {
+      "new": "Nouveau",
+      "showTheFix": "Voir le correctif",
+      "notStated": "Non précisé",
+      "madePublic": "Rendu public",
+      "fixReleased": "Correctif publié",
+      "notTaggedYet": "Pas encore étiqueté",
+      "noFixYet": "Pas encore de correctif",
+      "noFixedVersionYet": "Pas encore de version corrigée",
+      "replaces": ". Remplace {count, plural, one {# correctif plus ancien} many {# correctifs plus anciens} other {# correctifs plus anciens}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Correctifs critiques"
+    },
+    "patchPanel": {
+      "close": "Fermer"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Vulnérabilités critiques de la semaine",
+      "allVulnerabilities": "Toutes les vulnérabilités",
+      "noFixedVersionYet": "Pas encore de version corrigée"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Vulnérabilités",
+      "noCriticalPatches": "Aucun correctif critique",
+      "theLast30Days": "Les 30 derniers jours.",
+      "noneExploitedInThe": "Aucune n’est encore exploitée dans la nature.",
+      "feedsNotReadYet": "Flux pas encore lus",
+      "nothingCriticalCameOut": "Rien de critique n’est sorti pour PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu ou Arch ces 30 derniers jours.",
+      "theFirstReadOf": "La première lecture des flux se fait en arrière-plan et prend quelques minutes.",
+      "newSince": "{count, plural, one {# nouvelle} many {# nouvelles} other {# nouvelles}} depuis votre dernière visite, {ago}.",
+      "nothingNew": "Rien de nouveau depuis votre dernière visite, {ago}.",
+      "critical": "{count, plural, one {# correctif critique} many {# correctifs critiques} other {# correctifs critiques}} pour la pile web courante.",
+      "exploited": "{count, plural, one {# déjà exploitée} many {# déjà exploitées} other {# déjà exploitées}} dans la nature.",
+      "feedsRead": "Flux lus {ago}"
+    },
+    "copy": {
+      "command": "commande"
+    },
+    "patchFacts": {
+      "fixedIn": "Corrigé dans",
+      "noFixedVersionYet": "Pas encore de version corrigée",
+      "madePublic": "Rendu public",
+      "fixReleased": "Correctif publié",
+      "notTaggedYet": "Pas encore étiqueté",
+      "noFixYet": "Pas encore de correctif"
+    },
+    "fixedIn": "Corrigé dans {version}",
+    "patchCves": {
+      "fixes": "Ce correctif corrige {count, plural, one {# vulnérabilité} many {# vulnérabilités} other {# vulnérabilités}}",
+      "source": "Source"
+    },
+    "patchDetails": {
+      "andMore": " et {count} de plus",
+      "replaces": ". Remplace {count, plural, one {# correctif plus ancien} many {# correctifs plus anciens} other {# correctifs plus anciens}} : passer à celui-ci corrige aussi leurs problèmes."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy n’est pas activé pour cet espace de travail",
+      "hasNoDeploySetup": "{workspaceName} n’a pas encore de configuration Deploy. Passez à un espace de travail qui utilise Deploy, ou demandez à son propriétaire d’y activer Deploy.",
+      "signedInAs": "Connecté en tant que {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Vos serveurs, bases de données et factures se trouvent dans cet espace de travail. Son nom, ses membres et ses invitations se gèrent dans Soroi Account.",
+      "suspended": "Suspendu",
+      "thisWorkspaceIsSuspended": "Cet espace de travail est suspendu. Vous pouvez le consulter mais pas le modifier. Contactez le support pour le rétablir.",
+      "manageInSoroiAccount": "Gérer dans Soroi Account"
+    }
+  }
+}

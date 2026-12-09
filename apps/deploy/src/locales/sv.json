@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Öppna Soroi Account",
+      "signedInAs": "Inloggad som {email}. Din profil, ditt lösenord, tvåstegsverifiering och sessioner hanteras i Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Engångslösenord",
+      "passwordFor": "Lösenord för",
+      "throughTheSshTunnel": "Via SSH-tunneln:",
+      "localConnectionString": "lokal anslutningssträng",
+      "copyItNowSoroi": "Kopiera det nu. Soroi Deploy visar det bara den här gången. Appen har det redan i DATABASE_URL. Tappat bort det? Byt lösenordet.",
+      "iSavedIt": "Jag har sparat det",
+      "thePasswordFor": "Lösenordet för",
+      "isReadyForYour": "är klart för dina egna verktyg. Soroi Deploy visar det en gång.",
+      "revealOnce": "Visa en gång"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Ingen databas än",
+      "addADatabase": "Lägg till en databas",
+      "addDatabase": "Lägg till databas",
+      "postgresDatabase": "Postgres-databas",
+      "backupsAndRestore": "Säkerhetskopior och återställning",
+      "postgresStartsOnThe": "Postgres startar på servern om en minut eller två.",
+      "hostFromApps": "Värd (från appar)",
+      "database": "Databas",
+      "user": "Användare",
+      "size": "Storlek",
+      "connectionsNow": "Anslutningar nu",
+      "lastBackup": "Senaste säkerhetskopia",
+      "theAppGets": "Appen får",
+      "theyShowAsKeys": ". De visas som nycklar på fliken Miljö.",
+      "rotatePassword": "Byt lösenord",
+      "deleteDatabase": "Ta bort databas",
+      "connectFromYourComputer": "Anslut från din dator",
+      "postgresIsNotOpen": "Postgres är inte öppen mot internet. Du når den via SSH med din servernyckel.",
+      "orOpenATunnel": "Eller öppna en tunnel för psql eller dbee:",
+      "psqlAsksForThe": "psql frågar efter lösenordet. För dbee, sätt in det i stället för PASSWORD. Visa det en gång ovan, eller byt det för att få ett nytt.",
+      "restoredCopies": "Återställda kopior",
+      "copiedOutOfA": "Kopierad ur en säkerhetskopia. Appen använder fortfarande sin egen databas: peka DATABASE_URL mot en kopia, eller kopiera tillbaka rader själv.",
+      "deleteCopy": "Ta bort kopia"
+    },
+    "databaseAccessFacts": {
+      "role": "Roll",
+      "env": "Miljö"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver eller DataGrip: slå på ”Over SSH” och använd din SSH-nyckel.",
+      "password": "Lösenord",
+      "revealItOnceAbove": "Visa det en gång ovan"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Delade databaser",
+      "eachAppWithAccess": "Varje app med åtkomst har en egen inloggningsroll. Rollen äger inga tabeller: databasens app eller ägare ger den rätt att läsa. Att avsluta åtkomsten tar bort rollen och raderar ingen data.",
+      "usesTheDatabase": "{appName} använder databasen",
+      "of": "i",
+      "endAccess": "Avsluta åtkomst",
+      "usesThisDatabase": "använder den här databasen"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Var Postgres körs",
+      "onThisServer": "På den här servern",
+      "freeShared": "Gratis, delad",
+      "dedicatedDatabase": "Egen databas",
+      "notAvailableHere": "Inte tillgänglig här",
+      "itsOwnDatabaseAnd": "En egen databas och användare i en Postgres bredvid dina appar. Säkerhetskopierad, kan återställas till valfri minut. Bäst för små appar.",
+      "aSeparateDatabaseServer": "En separat databasserver med eget minne och egen disk, i ett privat nätverk med servern. För stora eller hårt belastade databaser."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Ta bort den här Postgres",
+      "removePostgres": "Ta bort Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Databaser",
+      "eachAppHasIts": "Varje app har en egen databas och en användare som bara kan öppna den. Apparna når Postgres som dokkr-postgres:5432.",
+      "noDatabasesYet": "Inga databaser än.",
+      "restoredCopy": "Återställd kopia"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Databaser",
+      "postgresUsedBy": "Postgres {version} · används av",
+      "free": "· Gratis",
+      "server": "Server {name}",
+      "connections": "Anslutningar",
+      "memory": "Minne",
+      "lastWalArchived": "Senast arkiverade WAL",
+      "theAppsPostgresAnd": "Apparna ({mb}), Postgres ({mb2}) och systemet ({mb3}) behöver mer än serverns {mb4}. Ändra serverns storlek eller flytta en app.",
+      "noAppsYet": "inga appar än"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres på {serverName}",
+      "usedBy": "används av {usedByText}",
+      "off": "Av",
+      "noneYet": "Inga än",
+      "postgresOnYourApp": "Postgres på dina appservrar",
+      "onYourAppServers": "På dina appservrar",
+      "onePostgresPerServer": "En Postgres per server, delad av dess appar. Varje app har en egen databas och användare.",
+      "postgresOnAppServers": "Postgres på appservrar",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Inga appar än"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Öppna tunneln (låt den vara igång)",
+      "n2ConnectWithPsql": "2. Anslut med psql i en annan terminal",
+      "orConnectDbeeIn": "Eller anslut dbee i Neovim till den här URL:en"
+    },
+    "tab": {
+      "itsServer": "dess server",
+      "give": "Ge {app} en egen Postgres-databas på {server}. Gratis, säkerhetskopierad och nåbar bara från appar på den här servern. Soroi Deploy sätter DATABASE_URL åt dig.",
+      "postgresIsOnIts": "Postgres är på väg. Lösenordet visas här en gång.",
+      "onShared": "På den delade Postgres på {server}. Bara appar på den här servern kan ansluta.",
+      "backupsOffHere": "Säkerhetskopior avstängda här",
+      "noneYet": "Inga än",
+      "newPasswordSetThe": "Nytt lösenord satt. Appen startar om med det. Visa det en gång ovan.",
+      "theDatabaseIsBeing": "Databasen tas bort. Säkerhetskopiorna behåller den tills de går ut.",
+      "theCopyIsBeing": "Kopian tas bort."
+    },
+    "settings": {
+      "sshHost": "SSH-värd",
+      "sshUser": "SSH-användare",
+      "host": "Värd",
+      "port": "Port",
+      "database": "Databas",
+      "user": "Användare"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Åtkomsten avslutas. Rollen försvinner och ingen data raderas."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Den delade Postgres tas bort.",
+      "description": "Ingen databas finns kvar på den. Att ta bort den frigör {memory} minne på servern. En databas du lägger till senare startar en ny."
+    },
+    "sharedDatabases": {
+      "noApp": "Ingen app"
+    },
+    "sharedDetail": {
+      "upTo": "upp till {memory}",
+      "free": "{free} av {total} förblir ledigt på servern",
+      "noneYet": "Inga än",
+      "archivingFailedSoroiDeploy": "Arkiveringen misslyckades. Soroi Deploy försöker igen."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Ta bort loggar",
+      "soroiDeployDeletesEvery": "Soroi Deploy raderar alla sparade rader för den här appen. Appen fortsätter köra och nya rader visas som tidigare."
+    },
+    "downloadLogsButton": {
+      "download": "Ladda ner"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Liveflödet stoppades",
+      "live": "Live",
+      "connecting": "Ansluter",
+      "timesInUtcKept": "Tider i UTC. Sparas i {RETENTION_DAYS} dagar.",
+      "shownLines": "visade rader",
+      "newLinesStoppedComing": "Nya rader slutade komma: {message} Ladda om sidan för att försöka igen.",
+      "appLogs": "Apploggar",
+      "loadOlderLines": "Läs in äldre rader",
+      "newVersion": "Ny version",
+      "jumpToLatest": "Hoppa till senaste"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Sök i loggar och tryck sedan Enter",
+      "searchLogs": "Sök i loggar",
+      "clearSearch": "Rensa sökning",
+      "level": "Nivå",
+      "all": "Alla",
+      "warningsAndErrors": "Varningar och fel",
+      "errors": "Fel",
+      "allOutput": "All utdata",
+      "standardOutput": "Standardutdata",
+      "errorOutput": "Felutdata",
+      "soroiDeployEvents": "Händelser från Soroi Deploy"
+    },
+    "clear": {
+      "title": "Ta bort loggarna för {app}?",
+      "deleted": "Tog bort {count, plural, one {# rad} other {# rader}}."
+    },
+    "download": {
+      "cut": "Sparade de {count} senaste raderna.",
+      "couldNotSaveThe": "Det gick inte att spara loggarna."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# rad visas} other {# rader visas}}",
+      "noOlderLinesMatch": "Inga äldre rader matchar.",
+      "start": "Början av den sparade loggen. Soroi Deploy sparar {days} dagar.",
+      "noLinesMatchNew": "Inga rader matchar. Nya rader som matchar visas här.",
+      "noLogsYetWhat": "Inga loggar än. Det appen skriver ut visas här en sekund senare."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Kör godkänd plan",
+      "reject": "Avvisa",
+      "approve": "Godkänn",
+      "soroiDeployRunsThe": "Soroi Deploy kör planen direkt efter att du godkänt den.",
+      "approveAndRun": "Godkänn och kör",
+      "cost": "Kostnad:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# plan} other {# planer}} valda",
+      "destructivePlansAreApproved": "· destruktiva planer godkänns en i taget",
+      "reject": "Avvisa {count}",
+      "nothingInThemRuns": "Inget i dem körs. Agenterna måste planera ändringarna igen.",
+      "approve": "Godkänn {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy godkänner alla och kör dem sedan en efter en.",
+      "total": "Totalt:",
+      "leftOutOpenEach": "{count, plural, one {# destruktiv plan} other {# destruktiva planer}} utelämnade: {join}. Öppna var och en för att godkänna den separat."
+    },
+    "approvalDetail": {
+      "approvals": "Godkännanden",
+      "destructive": "Destruktiv",
+      "paid": "Betald",
+      "whatHappens": "Vad som händer",
+      "exactlyTheseChangesRun": "Exakt dessa ändringar körs när du godkänner. Indata kan inte ändras efter godkännandet.",
+      "steps": "Steg",
+      "eachStepSStatus": "Varje stegs status medan det körs.",
+      "total": "Totalt",
+      "thisChangeIsFree": "Den här ändringen är gratis.",
+      "planned": "Planerad {date}"
+    },
+    "approvalList": {
+      "approvals": "Godkännanden",
+      "changesThatWaitFor": "Ändringar som väntar på en människa. AI-agenter kan planera betalda eller destruktiva ändringar, men bara du kan godkänna dem.",
+      "nothingWaitsForYou": "Inget väntar på dig",
+      "whenAnAgentPlans": "När en agent planerar en betald eller destruktiv ändring visas den här.",
+      "plansFrom": "{count} planer från {describePlanActor} ·",
+      "waiting": "{count, plural, one {# plan väntar} other {# planer väntar}}"
+    },
+    "approvalRow": {
+      "destructive": "Destruktiv",
+      "paid": "Betald",
+      "select": "Välj ”{summary}”"
+    },
+    "expiryCountdown": {
+      "expires": "Går ut {utc}",
+      "expiresIn": "Går ut om",
+      "expired": "Utgången"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "planer väntar på godkännande"
+    },
+    "cost": {
+      "free": "Gratis",
+      "monthly": "{price}/månad",
+      "nowPlusMonthly": "{once} nu + {monthly}",
+      "onceNow": "{once} nu, en gång"
+    },
+    "actor": {
+      "mcp": "{agent} via MCP",
+      "anAgent": "En agent",
+      "assistant": "Assistent",
+      "user": "En person i Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Planen godkänd och klar.",
+      "thePlanDidNot": "Planen kördes inte.",
+      "approvalFailedTryAgain": "Godkännandet misslyckades. Försök igen.",
+      "planRejectedNothingChanged": "Planen avvisad. Inget ändrades.",
+      "rejectFailedTryAgain": "Avvisningen misslyckades. Försök igen.",
+      "approveADestructiveChange": "Godkänna en destruktiv ändring?",
+      "approveThisChange": "Godkänna den här ändringen?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Godkännandet misslyckades. Försök igen.",
+      "didNotRun": "kördes inte.",
+      "approvedDone": "{count, plural, one {# plan} other {# planer}} godkända och klara.",
+      "partlyDone": "{count, plural, one {# plan} other {# planer}} klara, {failed} inte: {reasons}",
+      "rejected": "{count, plural, one {# plan} other {# planer}} avvisade.",
+      "rejectFailedTryAgain": "Avvisningen misslyckades. Försök igen.",
+      "rejectTitle": "Avvisa {count, plural, one {# plan} other {# planer}}?",
+      "approveTitle": "Godkänna {count, plural, one {# ändring} other {# ändringar}}?",
+      "approveAndRun": "Godkänn och kör {count}"
+    },
+    "detail": {
+      "monthlyCost": "Månadskostnad"
+    },
+    "planStatus": {
+      "approved": "Godkänd",
+      "running": "Körs",
+      "done": "Klar",
+      "rejected": "Avvisad",
+      "failed": "Misslyckades",
+      "expired": "Utgången"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Driftsätt",
+      "manage": "Hantera",
+      "deployNewestOn": "Driftsätt den senaste committen på {branch}",
+      "deployNewest": "Driftsätt den senaste committen på grenen",
+      "deployPending": "Driftsätt {image}, som väntar på driftsättning",
+      "deployTheCurrentImage": "Driftsätt den aktuella imagen igen",
+      "imageAppsDeployFrom": "Image-appar driftsätts från CI. Se fliken CI.",
+      "start": "Starta",
+      "restart": "Starta om",
+      "stop": "Stoppa",
+      "deleteApp": "Ta bort app",
+      "stopApp": "Stoppa app",
+      "restartApp": "Starta om app"
+    },
+    "appCard": {
+      "noServer": "Ingen server",
+      "waitingForDns": "väntar på DNS",
+      "noDeploysYet": "Inga driftsättningar än",
+      "andMore": "och {count} till",
+      "noDomainAddOne": "Ingen domän än. Lägg till en på appens flik Domäner.",
+      "noDomain": "Ingen domän än."
+    },
+    "appDetail": {
+      "apps": "Appar",
+      "deploysByHand": "Driftsätts manuellt",
+      "waitingForDns": "väntar på DNS",
+      "deploysImagesFromCi": "Driftsätter images från CI",
+      "runsCiImagesYou": "Kör CI-images som du driftsätter",
+      "deploys": "Driftsättningar",
+      "logs": "Loggar",
+      "settings": "Inställningar",
+      "environmentCount": "Miljö ({count})",
+      "environment": "Miljö",
+      "database": "Databas",
+      "domains": "Domäner",
+      "metrics": "Mätvärden"
+    },
+    "appList": {
+      "apps": "Appar",
+      "yourAppsTheServers": "Dina appar, servrarna de delar och varje driftsättning. Pusha till din gren så levererar Soroi Deploy den.",
+      "newApp": "Ny app"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Vad din app behöver",
+      "build": "Bygge",
+      "aDockerfileOrA": "En Dockerfile, eller en package.json med build- och start-skript. Soroi Deploy känner också igen PHP, Python, Go och statiska webbplatser.",
+      "port": "Port",
+      "setThePortYour": "Ange porten din app lyssnar på, och lyssna på alla gränssnitt (0.0.0.0), inte localhost. Appar som läser PORT fungerar med vilket värde som helst.",
+      "files": "Filer",
+      "eachDeployReplacesThe": "Varje driftsättning ersätter containern. Spara uppladdningar och SQLite-filer i en beständig mapp, som anges i appens inställningar. För uppladdningar som måste överleva att servern går förlorad, koppla en bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Lägg ut din första app på nätet",
+      "bringTheAppsYou": "Ta med apparna du byggt. Soroi Deploy kör dem på din egen server, till serverns pris och inget per app.",
+      "newApp": "Ny app",
+      "connectGithubOrGitlab": "Anslut GitHub eller GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy ser de repon du tillåter. Ditt repo förblir som det är.",
+      "pickARepoAnd": "Välj ett repo och en server",
+      "manySmallAppsShare": "Många små appar delar en server. Soroi Deploy bygger från din Dockerfile, eller känner igen Node, PHP, Python, Go eller statiska filer.",
+      "pushToDeploy": "Pusha för att driftsätta",
+      "everyPushToThe": "Varje push till grenen går live med HTTPS. Rulla tillbaka till valfri tidigare driftsättning med ett klick."
+    },
+    "ciTab": {
+      "deployToken": "Driftsättningstoken",
+      "yourCiSendsIt": "Din CI skickar den till Soroi Deploys driftsättningshook. Spara den som en CI-hemlighet med namnet SOROI_DEPLOY_TOKEN.",
+      "set": "satt",
+      "replaceToken": "Ersätt token",
+      "replaceTheDeployToken": "Ersätta driftsättningstoken?",
+      "theOldTokenStops": "Den gamla token slutar fungera direkt. Uppdatera hemligheten i din CI.",
+      "createDeployToken": "Skapa driftsättningstoken",
+      "registryLogin": "Registerinloggning",
+      "theServerPullsYour": "Servern hämtar din image från dess register. En image från ett privat repo är också privat, så servern behöver en inloggning för att hämta den. För GitHub (ghcr.io): ditt GitHub-användarnamn och en klassisk token med bara behörigheten read:packages. Publika images behöver ingen inloggning. Soroi Deploy sparar lösenordet krypterat och visar det aldrig.",
+      "registry": "Register",
+      "soroiDeploySendsThis": "Soroi Deploy skickar inte den här inloggningen till något annat register.",
+      "username": "Användarnamn",
+      "passwordOrToken": "Lösenord eller token",
+      "saveLogin": "Spara inloggning",
+      "removeLogin": "Ta bort inloggning",
+      "workflowFiles": "Arbetsflödesfiler",
+      "buildAndPushThe": "Bygg och pusha imagen i din CI och anropa sedan Soroi Deploy. Committa en av dessa till ditt repo. Versionerna med arbetsytetoken använder en CI-token från Inställningar för flera appar och namnger den här appen i anropet.",
+      "addTheCiSecret": "Lägg till CI-hemligheten",
+      "registryLoginSaved": "Registerinloggningen sparad.",
+      "registryLoginRemoved": "Registerinloggningen borttagen.",
+      "workspaceTokenTab": "{title}, arbetsytetoken"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Appar som den här token får driftsätta",
+      "imageApps": "Image-appar",
+      "none": "Ingen",
+      "buildsFromGit": "bygger från git"
+    },
+    "ciTokenRow": {
+      "created": "Skapad",
+      "lastUsed": "senast använd",
+      "apps": "Appar",
+      "theTokenDeploysOnly": "Token driftsätter bara dessa appar. Ändringar gäller från nästa CI-anrop.",
+      "saveApps": "Spara appar",
+      "revoke": "Återkalla",
+      "ciCallsWithThis": "CI-anrop med den här token slutar fungera direkt. Apparna fortsätter köra.",
+      "revokeToken": "Återkalla token",
+      "tokenAppsSaved": "Tokenens appar sparade.",
+      "noApps": "Inga appar",
+      "appsFor": "Appar för ”{name}”",
+      "revokeTitle": "Återkalla ”{name}”?",
+      "tokenRevoked": "Token återkallad.",
+      "revokeFailed": "Återkallelsen misslyckades."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI-driftsättningstokens",
+      "oneTokenForSeveral": "En token för flera appar, t.ex. ett monorepos arbetsflöde. CI namnger appen i varje anrop, och token driftsätter bara apparna den listar. Varje apps egen driftsättningstoken fortsätter fungera.",
+      "newCiToken": "Ny CI-token",
+      "newCiDeployToken": "Ny CI-driftsättningstoken",
+      "soroiDeployShowsThe": "Soroi Deploy visar token en gång. Spara den som CI-hemligheten SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Skapa token",
+      "name": "Namn",
+      "whereItIsUsed": "Var den används, t.ex. repot."
+    },
+    "deployLogViewer": {
+      "logStreams": "Loggströmmar",
+      "theLogStreamStopped": "Loggströmmen stoppades: {message}",
+      "deployLog": "Driftsättningslogg",
+      "jumpToLatest": "Hoppa till senaste",
+      "build": "Bygge",
+      "release": "Release",
+      "deploy": "Driftsättning",
+      "runtime": "Körning",
+      "lineCount": "{count, plural, one {# rad} other {# rader}}",
+      "olderNotShown": "{count} äldre visas inte",
+      "copyLog": "logg",
+      "noLinesYetThe": "Inga rader än. Serveragenten skickar dem medan bygget körs.",
+      "noLinesInThe": "Inga rader i de strömmar du valt."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Kopiera den nu och spara den som CI-hemligheten {secretName}. Soroi Deploy sparar bara en hash och kan inte visa den igen.",
+      "deployToken": "driftsättningstoken"
+    },
+    "deploymentPanel": {
+      "deploy": "Driftsätt",
+      "closeLog": "Stäng logg",
+      "thisLogWasToo": "Loggen var för lång. Soroi Deploy behöll början av den.",
+      "deployNumber": "Driftsättning #{number}",
+      "took": "tog {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Körs nu",
+      "log": "Logg",
+      "rollBackToThis": "Rulla tillbaka hit",
+      "soroiDeployRunsThis": "Soroi Deploy kör den här driftsättningens image igen med dagens miljövariabler. Release-kommandot körs inte. Din nästa push driftsätts som vanligt.",
+      "rollBack": "Rulla tillbaka",
+      "rollBackTitle": "Rulla tillbaka till driftsättning #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI skickade {image}. Den väntar tills du trycker på Driftsätt och finns kvar tills den driftsättningen är live.",
+      "deploys": "Driftsättningar",
+      "showOlderDeploys": "Visa äldre driftsättningar",
+      "rollBack": "Rulla tillbaka",
+      "ciSentCommit": "CI skickade {image} (commit {commit}). Den väntar tills du trycker på Driftsätt och finns kvar tills den driftsättningen är live.",
+      "noDeploysPushTo": "Inga driftsättningar än. Pusha till {branch} eller tryck på Driftsätt.",
+      "noDeploysPush": "Inga driftsättningar än. Pusha till grenen eller tryck på Driftsätt.",
+      "noDeploysCi": "Inga driftsättningar än. Din CI startar en via driftsättningshooken: se fliken CI."
+    },
+    "dnsInstructions": {
+      "type": "Typ",
+      "name": "Namn",
+      "value": "Värde",
+      "ipv4Address": "IPv4-adress",
+      "signInWhereThe": "Logga in där DNS för",
+      "isManagedUsuallyThe": "hanteras (oftast registraren du köpte den av) och öppna dess DNS-poster.",
+      "findTheARecord": "Hitta A-posten med namnet",
+      "ifItExistsFor": ". Om den finns, till exempel pekar på en gammal server, ändra dess värde till",
+      "ifItDoesNot": ". Om den inte finns, lägg till den.",
+      "deleteAnyAaaaOr": "Ta bort alla AAAA- eller CNAME-poster med samma namn. De skulle skicka vissa besökare någon annanstans.",
+      "saveSoroiDeployChecks": "Spara. Soroi Deploy kontrollerar domänen var 5:e minut och slår på HTTPS när den pekar hit. Det tar oftast några minuter, högst ett dygn."
+    },
+    "domainOverview": {
+      "domains": "Domäner",
+      "yourDomainsStayAt": "Dina domäner stannar hos din registrar eller DNS-värd. Peka var och en mot sin apps server med en A-post. Soroi Deploy serverar den sedan med HTTPS.",
+      "addDomain": "Lägg till domän",
+      "noDomainsYet": "Inga domäner än",
+      "openAnAppAnd": "Öppna en app och lägg till en domän på dess flik Domäner. Soroi Deploy visar sedan posten du ska ange hos din DNS-värd.",
+      "app": "App {name}",
+      "pointsAt": "Pekar på",
+      "httpsIsOn": ". HTTPS är på."
+    },
+    "domainsTab": {
+      "domains": "Domäner",
+      "eachDomainGetsHttps": "Varje domän får HTTPS av sig själv när DNS pekar på servern.",
+      "noDomainsYet": "Inga domäner än.",
+      "remove": "Ta bort",
+      "removeDomain": "Ta bort domän",
+      "addADomain": "Lägg till en domän",
+      "domain": "Domän",
+      "yourDnsStaysWhere": "Din DNS stannar där den är. När du lagt till domänen visar Soroi Deploy A-posten du ska ange hos din DNS-värd och kontrollerar den.",
+      "addDomain": "Lägg till domän",
+      "answersOnIp": "Appen svarar på serverns adress {ip} tills du lägger till en.",
+      "dnsHostedBySoroi": "DNS hos Soroi Deploy",
+      "dnsAtYourProvider": "DNS hos din leverantör",
+      "removeTitle": "Ta bort {domain}?",
+      "theAppStopsAnswering": "Appen slutar svara på den. Soroi Deploy tar bort posterna den skapade för den.",
+      "theAppStopsAnswering2": "Appen slutar svara på den. Ta bort posten hos din DNS-värd också."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Klistra in en .env-fil",
+      "copyTheAppS": "Kopiera appens .env från den gamla servern. Befintliga namn får det nya värdet.",
+      "envContents": ".env-innehåll",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Sparade {count, plural, one {# variabel} other {# variabler}}. Driftsätt för att använda dem.",
+      "oneNameValuePer": "Ett NAMN=värde per rad. Kommentarer och PORT hoppas över.",
+      "saveCount": "Spara {count, plural, one {# variabel} other {# variabler}}",
+      "saveVariables": "Spara variabler"
+    },
+    "envTab": {
+      "environmentVariables": "Miljövariabler",
+      "yourAppReadsThem": "Din app läser dem vid körning. Ändringar gäller från nästa driftsättning.",
+      "noVariablesYetAdd": "Inga variabler än. Lägg till DATABASE_URL, API-nycklar och andra inställningar här, inte i ditt repo.",
+      "set": "satt",
+      "changed": "ändrad {timeAgo}",
+      "theAppKeepsThe": "Appen behåller det gamla värdet till nästa driftsättning. Soroi Deploy kan inte visa eller återställa värdet.",
+      "removeVariable": "Ta bort variabel",
+      "name": "Namn",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Värde",
+      "hiddenAsYouType": "Dold medan du skriver. Bara en rad: radbrytningar är inte tillåtna.",
+      "saved": "Sparade {names}. Driftsätt för att använda den.",
+      "removeKey": "Ta bort {key}",
+      "removeKeyTitle": "Ta bort {key}?",
+      "replaceKey": "Ersätt {key}",
+      "addAVariable": "Lägg till en variabel",
+      "replaceValue": "Ersätt värde",
+      "addVariable": "Lägg till variabel"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: inte konfigurerad",
+      "connect": "Anslut {name}",
+      "notSetUp": "{name} är inte konfigurerad i den här Soroi Deploy än."
+    },
+    "gitConnections": {
+      "connectYourCode": "Anslut din kod",
+      "gitConnections": "Git-anslutningar",
+      "connected": "Ansluten:",
+      "soroiDeployStopsSeeing": "Soroi Deploy slutar se dessa repon. Appar som driftsätts från dem måste tas bort först.",
+      "disconnect": "Koppla från",
+      "chooseGithubRepos": "Välj GitHub-repon",
+      "githubAndGitlabAre": "GitHub och GitLab är inte konfigurerade i den här Soroi Deploy än. Du kan fortfarande driftsätta images från din egen CI.",
+      "soroiDeployDeploysEvery": "Soroi Deploy driftsätter varje push till din gren. Anslut GitHub eller GitLab en gång och välj repon när du lägger till appar. Inget ändras i ditt repo.",
+      "disconnectLabel": "Koppla från {provider} {account}",
+      "disconnectTitle": "Koppla från {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Förslag"
+    },
+    "metricsTab": {
+      "liveUsage": "Aktuell användning",
+      "fromTheServerAgent": "från serveragentens hjärtslag",
+      "cpu100IsOne": "CPU, 100 % är en kärna",
+      "last24Hours": "Senaste 24 timmarna",
+      "averageCpu": "Genomsnittlig CPU",
+      "averageMemory": "Genomsnittligt minne",
+      "memoryNow": "Minne nu",
+      "imageOnDisk": "Image på disk",
+      "persistentData": "Beständig data",
+      "restarts": "Omstarter",
+      "memoryOfWhatThe": "Minne av vad servern kan ge den",
+      "memoryOfLimit": "Minne av dess gräns på {limit} MB",
+      "serverPageComparesOn": "Serversidan jämför alla appar på {name} och säger när det är dags att uppgradera.",
+      "serverPageComparesAll": "Serversidan jämför alla appar på servern och säger när det är dags att uppgradera."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Flytta till en annan server",
+      "retryTheMove": "Försök flytta igen",
+      "theWorkspaceHasNo": "Arbetsytan har ingen annan färdig appserver. Starta en först.",
+      "pickAServer": "Välj en server",
+      "planTheMove": "Planera flytten",
+      "moveTheApp": "Flytta appen",
+      "theMoveStartedIts": "Flytten har startat. Förloppet visas högst upp på sidan.",
+      "moveStopped": "Flytten till {server} stoppades: {error}",
+      "theNewServer": "den nya servern",
+      "unknownError": "okänt fel",
+      "explain": "Soroi Deploy kopierar databasen och den beständiga mappen, startar samma version på den nya servern och flyttar domänerna. Appar med data är nere några minuter."
+    },
+    "moveProgress": {
+      "movingStepOf": "Flyttar från {source} till {target}. Steg {step} av {steps}: {phaseLabel}",
+      "moveProgress": "Flyttens förlopp",
+      "theMoveFailed": "Flytten från {source} till {target} misslyckades: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Flytten från {source} till {target} stoppades: {error}. Försök igen i Inställningar.",
+      "theMoveFailedAnd": "Flytten från {source} till {target} misslyckades och ångrades: {error}. Appen körs på {sourceServer} igen.",
+      "theAppMovedDomains": "Appen flyttades från {source} till {target}. Domäner med egen DNS behöver sin A-post pekad mot den nya servern; fliken Domäner visar när de når den."
+    },
+    "newApp": {
+      "appName": "Appnamn",
+      "lowercaseLettersDigitsAnd": "Gemener, siffror och bindestreck.",
+      "source": "Källa",
+      "firstImageOptional": "Första image (valfritt)",
+      "yourCiSendsLater": "Din CI skickar senare images till Soroi Deploys driftsättningshook. Appens CI-flik har kodsnutten.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Server",
+      "port": "Port",
+      "thePortYourApp": "Porten din app lyssnar på i sin egen container. Appar delar aldrig container, så de kan inte krocka: 3000 fungerar för alla. Soroi Deploy sätter PORT till den.",
+      "domainOptional": "Domän (valfritt)",
+      "needsPostgres": "Behöver Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy sätter DATABASE_URL före första driftsättningen.",
+      "perMonth": "Per månad",
+      "createApp": "Skapa app",
+      "addDomain": "Lägg till domän",
+      "buildRepo": "Bygg {repo} ({branch}) från dess Dockerfile, eller känn av språket",
+      "branch": "gren",
+      "buildYourRepoFrom": "Bygg ditt repo från dess Dockerfile, eller känn av språket",
+      "runTheImagesYour": "Kör avbildningarna som din CI skickar till Soroi Deploys deploy-hook",
+      "launchASmallApp": "Starta en liten appserver med Docker, HTTPS och dagliga säkerhetskopior",
+      "runOn": "Kör den på {server}, bredvid dess andra appar",
+      "runOnYours": "Kör den på din server, bredvid dess andra appar",
+      "serveOn": "Servera den på {url} med automatisk HTTPS",
+      "deployNowAndAgain": "Driftsätt nu och igen vid varje push",
+      "waitForTheFirst": "Vänta på första avbildningen från din CI",
+      "githubOrGitlabRepo": "GitHub- eller GitLab-repo",
+      "imageFromMyCi": "Avbildning från min CI",
+      "exclVatBilledBy": "Exkl. moms. Debiteras per timme, högst detta pris.",
+      "appsShareTheServer": "Apparna delar servern du redan betalar för.",
+      "reviewPlan": "Granska planen",
+      "nothingHappensUntilYou": "Inget händer förrän du godkänner planen på nästa skärm.",
+      "theFirstDeployStarts": "Första driftsättningen startar direkt. Dess livelogg öppnas sedan."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Anslut GitHub eller GitLab för att välja ett repo. Du kommer tillbaka hit efteråt.",
+      "account": "Konto",
+      "repository": "Repository",
+      "branch": "Gren",
+      "everyPushToIt": "Varje push till den driftsätts.",
+      "noReposSharedWith": "Inga repon delade med Soroi Deploy",
+      "searchRepos": "Sök repon",
+      "noRepoMatches": "Inget repo matchar.",
+      "searchBranches": "Sök grenar",
+      "pickARepoFirst": "Välj ett repo först",
+      "noBranchMatches": "Ingen gren matchar."
+    },
+    "serverChoice": {
+      "server": "Server",
+      "newSmallServer": "Ny liten server",
+      "mo": "{cents}/mån",
+      "stillSettingUpThe": "Sätts fortfarande upp. Appen driftsätts när den är klar.",
+      "pricesAreUnavailableRight": "Priserna är inte tillgängliga just nu.",
+      "fits": "Passar: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Avbildningar från CI",
+      "yourCiSendsEach": "Din CI skickar varje ny avbildning till Soroi Deploys deploy-hook.",
+      "deployEachImageCi": "Driftsätt varje avbildning som CI skickar direkt",
+      "startCommand": "Startkommando",
+      "replacesTheCmdOf": "Ersätter CMD i varje avbildning. Tomt: varje avbildning kör sitt eget CMD. CI bygger avbildningarna, så byggläge, rotkatalog och Dockerfile-sökväg gäller inte.",
+      "build": "Bygge",
+      "buildTimeVariablesReach": "Byggtidsvariabler når en Dockerfile bara som BuildKit-hemligheter, aldrig som build args.",
+      "branch": "Gren",
+      "rootDirectory": "Rotkatalog",
+      "forAMonorepoE": "För ett monorepo, t.ex. apps/web.",
+      "buildMode": "Byggläge",
+      "buildCommand": "Byggkommando",
+      "emptyTheDetectedDefault": "Tomt: den identifierade standarden.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Sökväg till Dockerfile",
+      "emptyTheImageS": "Tomt: avbildningens eget kommando.",
+      "run": "Körning",
+      "port": "Port",
+      "insideTheAppS": "Inuti appens egen container, så den kan inte krocka med andra appar. Soroi Deploy sätter PORT till den och skickar trafiken dit.",
+      "healthCheckPath": "Sökväg för hälsokontroll",
+      "mustAnswer2xxOr": "Måste svara 2xx eller 3xx innan trafiken flyttas.",
+      "releaseCommand": "Release-kommando",
+      "runsOnceInThe": "Körs en gång i den nya versionen innan trafiken flyttas, t.ex. migreringar. Avbildningen behöver sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Beständig mapp",
+      "filesHereSurviveDeploys": "Filer här finns kvar efter driftsättningar och omstarter, t.ex. /app/data för en app som skriver data/board.json. Tomt för ingen.",
+      "appData": "/app/data",
+      "resources": "Resurser",
+      "reservedMemory": "Reserverat minne",
+      "inMbFrom64": "I MB, från 64 till 65536.",
+      "reservedCpu": "Reserverad CPU",
+      "coresEG0": "Kärnor, t.ex. 0.5.",
+      "reset": "Återställ",
+      "saveSettings": "Spara inställningar",
+      "usesYourDockerfileWhen": "Använder din Dockerfile när repot har en, annars känns språket av.",
+      "alwaysBuildsTheDockerfile": "Bygger alltid Dockerfilen nedan.",
+      "detectsNodePhpPython": "Känner av Node, PHP, Python, Go eller statiska filer och bygger utan Dockerfile.",
+      "usesFreeMemoryAnd": "Använder ledigt minne och CPU när den behöver, t.ex. för byggen eller toppar, och ger plats åt reserverade appar. Bäst för appar som mest står stilla.",
+      "keepsThisMemoryAnd": "Håller detta minne och CPU lediga för appen. Appen kan inte använda mer. Bäst för appar som alltid måste svara snabbt.",
+      "eachImageGoesLive": "Varje avbildning går live så snart CI skickar den.",
+      "theNewestImageWaits": "Den nyaste avbildningen väntar tills du trycker på Driftsätt.",
+      "pushesToItDeploy": "Pushar till den driftsätts.",
+      "deploysOnlyWhenYou": "Driftsätter bara när du trycker på Driftsätt.",
+      "deployOnPushTo": "Driftsätt vid varje push till {branch}",
+      "deployOnPush": "Driftsätt vid varje push till grenen",
+      "auto": "Auto",
+      "detectLanguage": "Känn av språk",
+      "serverResourcesUsed": "{name} har {cores} vCPU och {memory} GB minne, {used} GB används nu.",
+      "serverResources": "{name} har {cores} vCPU och {memory} GB minne.",
+      "reserved": "Reserverad",
+      "changesTakeEffectWith": "Ändringar gäller från nästa driftsättning.",
+      "noChangesYet": "Inga ändringar än."
+    },
+    "sourceCard": {
+      "source": "Källa",
+      "thenCommitAWorkflow": "Committa sedan ett workflow från",
+      "ciTab": "CI-fliken",
+      "buildOnTheServer": "Bygga på servern från git?",
+      "everyDeployBuildsThe": "Varje driftsättning bygger grenen på appens server igen. Inget startas om nu: den körande versionen fortsätter tills nästa driftsättning.",
+      "buildFromGit": "Bygg från git",
+      "keepTheStartCommand": "Behåll startkommandot för CI-avbildningar",
+      "runImagesFromCi": "Kör avbildningar från CI i stället",
+      "runImagesFromCi2": "Köra avbildningar från CI?",
+      "forAppsTooHeavy": "För appar som är för tunga att bygga på den här servern. Pushar driftsätts inte längre; din CI bygger avbildningen och skickar den till Soroi Deploy. Inget startas om nu. Soroi Deploy behåller kopplingen till repot, så att byta tillbaka är ett steg.",
+      "runImagesFromCi3": "Kör avbildningar från CI",
+      "changeSource": "Byt källa",
+      "yourCiBuildsThe": "Din CI bygger avbildningen och skickar den till Soroi Deploys deploy-hook. Inget byggs på servern.",
+      "buildThisRepositoryOn": "Bygg detta repo på servern",
+      "buildsRepo": "Soroi Deploy bygger {repo} på servern vid varje driftsättning.",
+      "buildsTheRepo": "Soroi Deploy bygger repot på servern vid varje driftsättning.",
+      "buildRepo": "Bygg {repo} på servern",
+      "replacesCmd": "{command} ersätter CMD i varje avbildning.",
+      "restoresCmd": "Varje avbildning kör sitt eget CMD. Att byta tillbaka till git återställer {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Logga in som root med en av dina <link>SSH-nycklar</link>.",
+      "sshIntoTheApp": "SSH in i appens container",
+      "theAppHasNo": "Appen har ingen körande container än. Driftsätt den först.",
+      "sshIntoTheServer": "SSH in på servern",
+      "eachDeployStartsA": "Varje driftsättning startar en ny container med ett nytt namn. Kommandot använder den som är live.",
+      "filesYouChangeIn": "Filer du ändrar i containern försvinner vid nästa driftsättning.",
+      "onlyFilesIn": "Bara filer i {path} finns kvar efter nästa driftsättning."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Inga livesiffror än. De kommer med nästa hjärtslag.",
+      "cpu": "CPU",
+      "memory": "Minne"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Välj en app"
+    },
+    "deployCommit": {
+      "rollbackTo": "Återställ till #{number}",
+      "rollback": "Återställ"
+    },
+    "limitPicker": {
+      "customValue": "{label}, eget värde"
+    },
+    "status": {
+      "notDeployedYet": "Inte driftsatt än",
+      "deploying": "Driftsätts",
+      "live": "Live",
+      "deployFailed": "Driftsättningen misslyckades",
+      "stopped": "Stoppad",
+      "queued": "I kö",
+      "building": "Bygger",
+      "releasing": "Release",
+      "failed": "Misslyckades",
+      "cancelled": "Avbruten",
+      "replaced": "Ersatt",
+      "waitingForDns": "Väntar på DNS",
+      "active": "Aktiv",
+      "notReachable": "Kan inte nås",
+      "offline": "Offline",
+      "diskImage": "avbildning {size}",
+      "diskData": "data {size}",
+      "diskLine": "Disk {size} · {parts}",
+      "noAppsYet": "Inga appar än",
+      "fitNoData": "{apps}, inga livedata än",
+      "fitFree": "{apps}, {free} % RAM ledigt"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Manuell driftsättning",
+      "fromCi": "Från CI",
+      "rollback": "Återställning",
+      "restartWithNewSettings": "Omstart med nya inställningar",
+      "movedToAnotherServer": "Flyttad till en annan server",
+      "securityPatch": "Säkerhetsuppdatering"
+    },
+    "advice": {
+      "upgrade": "Uppgradera till {type} ({delta})",
+      "move": "Flytta {app} till en ny server"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "via MCP",
+      "for": "för {name}",
+      "assistant": "Assistent",
+      "operator": "Operatör",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Borttagen användare"
+    },
+    "auditEventItem": {
+      "subject": "Objekt",
+      "hideDetails": "Dölj detaljer"
+    },
+    "auditFilters": {
+      "event": "Händelse",
+      "subject": "Objekt",
+      "clearSubjectFilter": "Rensa objektfilter",
+      "allEvents": "Alla händelser",
+      "allSubjects": "Alla objekt"
+    },
+    "auditTimeline": {
+      "auditLog": "Granskningslogg",
+      "everyChangeInThis": "Varje ändring i den här arbetsytan: vem som planerade den, vem som godkände den och vad som kördes. Agenters åtgärder visas i plasma.",
+      "loadOlderEvents": "Läs in äldre händelser",
+      "noEventsMatch": "Inga händelser matchar",
+      "noEventsYet": "Inga händelser än",
+      "clearAFilterTo": "Rensa ett filter för att se mer.",
+      "changesToThisWorkspace": "Ändringar i den här arbetsytan visas här."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Koppla från",
+      "location": "Plats",
+      "folder": "Mapp",
+      "detachBucket": "Koppla från bucket",
+      "appStorageIsNot": "Applagring är inte uppsatt på denna Soroi Deploy än. Operatören sätter APP_BUCKETS_S3_ACCESS_KEY och APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Spara uppladdningar i en bucket, så att de finns kvar om servern försvinner.",
+      "noBucketsYet": "Inga buckets än.",
+      "thenAttachItHere": ", och koppla den sedan här.",
+      "createOneInBuckets": "Skapa en under Buckets",
+      "keepUploadsInA2": "Spara uppladdningar i en bucket, så att de finns kvar om servern försvinner. Flera appar kan dela en bucket.",
+      "searchBuckets": "Sök buckets…",
+      "ownFolderInThe": "Egen mapp i bucketen",
+      "attachBucket": "Koppla bucket",
+      "soroiDeploySetsThese": "Soroi Deploy sätter dessa vid varje driftsättning. Dina egna variabler med samma namn vinner.",
+      "wholeBucket": "Hela bucketen",
+      "theAppGetsThe": "Appen får hela bucketen.",
+      "attached": "Bucket kopplad till {app}.",
+      "detached": "Bucket frånkopplad från {app}.",
+      "filesSurvive": "Filer i {bucket} finns kvar efter driftsättningar och om servern försvinner.",
+      "ownFolder": "Appen får {prefix} som S3_PREFIX, så att den inte skriver över andra appars filer."
+    },
+    "bucketList": {
+      "missing": "saknas",
+      "none": "Ingen",
+      "actions": "Åtgärder",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "S3-objektlagring för filer som dina appar sparar: uppladdningar, bilder, exporter. De finns kvar om en server försvinner.",
+      "objectStorageIsBilled": "Object Storage debiteras separat.",
+      "seeObjectStoragePrices": "Se priser för Object Storage",
+      "appStorageIsNot": "Applagring är inte uppsatt på denna Soroi Deploy än. Operatören sätter APP_BUCKETS_S3_ACCESS_KEY och APP_BUCKETS_S3_SECRET_KEY, nycklar från ett separat Object Storage-projekt.",
+      "noBucketsYet": "Inga buckets än",
+      "createABucketThen": "Skapa en bucket och koppla den sedan till en app i appens inställningar. Soroi Deploy sätter S3-variablerna vid driftsättning.",
+      "wholeBucket": "hela bucketen"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Inte tillgängligt på denna Soroi Deploy",
+      "bucketsAreOnlyFor": "Buckets är bara för ägaren av denna Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Skapa bucket",
+      "aPrivateS3Bucket": "En privat S3-bucket. Koppla den till appar i deras inställningar.",
+      "name": "Namn",
+      "n3To63Lowercase": "3 till 63 små bokstäver, siffror och bindestreck. Unikt i hela Object Storage.",
+      "location": "Plats",
+      "pickTheOneNext": "Välj den som ligger närmast dina appservrar.",
+      "cancel": "Avbryt"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Ta bort bucket"
+    },
+    "created": "Bucket ”{name}” skapad.",
+    "deleted": "Bucket ”{name}” borttagen.",
+    "deleteLabel": "Ta bort bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Kommandopalett",
+      "searchPagesAndActions": "Sök sidor och åtgärder…",
+      "esc": "esc",
+      "noPageOrAction": "Ingen sida eller åtgärd matchar.",
+      "recent": "Senaste",
+      "move": "flytta",
+      "open": "öppna",
+      "toggle": "växla",
+      "rebootServer": "Starta om server",
+      "deploy": "Driftsätt",
+      "goTo": "Gå till"
+    },
+    "resourceCommands": {
+      "apps": "Appar",
+      "servers": "Servrar",
+      "resources": "Resurser"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi-appar"
+    },
+    "newApp": "Ny app",
+    "launchServer": "Starta server",
+    "actions": "Åtgärder",
+    "goTo": "Gå till",
+    "openFirewall": "Öppna brandvägg {name}",
+    "openResource": "Öppna {name}",
+    "deployApp": "Driftsätt {name}",
+    "detailDeploy": "driftsätt",
+    "appLogs": "Loggar för {name}",
+    "detailLastDeploy": "senaste driftsättning",
+    "rebootServer": "Starta om {name}",
+    "detailReboot": "starta om"
+  },
+  "common": {
+    "exclVat": "{price}, exkl. moms",
+    "perMonth": "{price}/mån",
+    "now": "{price} nu",
+    "confirm": "Bekräfta",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} d"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Kostnader",
+      "whatYourCloudResources": "Vad dina molnresurser kostar per månad, exklusive moms.",
+      "pricesAreUnavailableRight": "Priserna är inte tillgängliga just nu, så Soroi Deploy kan inte räkna ihop dina kostnader. Försök igen om några minuter.",
+      "nothingToPayFor": "Inget att betala för än",
+      "serversExtraDisksAnd": "Servrar, extra diskar och IP-adresser visas här med sitt månadspris.",
+      "launchServer": "Starta server",
+      "totalPerMonth": "Totalt per månad",
+      "soroiDeployItself": "Soroi Deploy självt",
+      "theServerSoroiDeploy": "Servern som Soroi Deploy körs på. Bara du ser den.",
+      "servers": "Servrar",
+      "otherResources": "Andra resurser",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· debiteras separat.",
+      "seeObjectStoragePrices": "Se priser för Object Storage",
+      "note": "Uppskattning enligt aktuella listpriser, exklusive moms. Servrar debiteras per timme, högst månadspriset. Din faktura gäller.",
+      "notInThePrice": "Inte i prislistan",
+      "unpriced": "{count, plural, one {# post finns inte i prislistan och utelämnas.} other {# poster finns inte i prislistan och utelämnas.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Inte i prislistan"
+    },
+    "otherCostRow": {
+      "extraDisk": "Extra disk",
+      "primaryIp": "Primär IP",
+      "floatingIp": "Flytande IP",
+      "loadBalancer": "Lastbalanserare",
+      "snapshot": "Ögonblicksbild"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domän} other {# domäner}}",
+    "buckets": "{count, plural, one {# bucket} other {# buckets}}",
+    "servers": "{count, plural, one {# server} other {# servrar}}",
+    "rules": "{count, plural, one {# regel} other {# regler}}",
+    "firewalls": "{count, plural, one {# brandvägg} other {# brandväggar}}",
+    "apps": "{count, plural, one {# app} other {# appar}}",
+    "volumes": "{count, plural, one {# volym} other {# volymer}}",
+    "keys": "{count, plural, one {# nyckel} other {# nycklar}}",
+    "databases": "{count, plural, one {# databas} other {# databaser}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Hanterad Postgres i Soroi · Soroi Deploy",
+      "description": "En hanterad Postgres-databastjänst: säkerhetskopior med några minuters mellanrum, återställning till valfri minut de senaste 14 dagarna, privat eller offentlig åtkomst. Månadspriser från Soroi Deploy."
+    },
+    "hero": {
+      "title": "Starta en hanterad Postgres-databas i Soroi",
+      "lead": "Välj storlek och plats och kopiera anslutningssträngen till din app. Soroi Deploy håller databasen igång och säkerhetskopierar den hela dagen.",
+      "create": "Skapa en databas",
+      "agent": "Sätt upp den med en AI-agent",
+      "invited": "Soroi Deploy är öppet för inbjudna arbetsytor tills vidare.",
+      "anatomyLabel": "Anslutningssträngen du får, del för del"
+    },
+    "anatomy": {
+      "user": "Din användare",
+      "password": "Visas en gång",
+      "host": "Privat adress",
+      "database": "Din första databas",
+      "tls": "Alltid TLS"
+    },
+    "engines": {
+      "title": "Vilka databaser",
+      "text": "PostgreSQL 17, eller 16 om din app behöver det. Lägg till fler databaser och användare när du behöver. MySQL, MariaDB och Redis erbjuds inte."
+    },
+    "plans": {
+      "title": "Storlekar och priser",
+      "text": "Varje databas har egen CPU, eget minne och egen disk. Ingen annans frågor körs på den.",
+      "columns": {
+        "size": "Storlek",
+        "cpu": "CPU",
+        "memory": "Minne",
+        "disk": "Disk",
+        "price": "Per månad"
+      },
+      "sizes": {
+        "small": "Liten",
+        "medium": "Mellan",
+        "large": "Stor",
+        "xlarge": "Extra stor"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB minne, {diskGb} GB disk",
+      "noPrice": "I formuläret",
+      "priced": "Priser utan moms, för en databas i {city}. Säkerhetskopior ingår. Du betalar per timme, aldrig mer än månadspriset.",
+      "unpriced": "Priserna är inte tillgängliga just nu. Formuläret visar månadspriset innan något startar.",
+      "grow": "Utöka disken när som helst utan avbrott. En större storlek kräver en omstart på några minuter."
+    },
+    "included": {
+      "title": "Det här får du",
+      "backups": {
+        "name": "Säkerhetskopior",
+        "text": "Varje ändring hamnar i krypterad backuplagring inom 5 minuter. En full säkerhetskopia varje vecka, en mindre varje dag, alla sparas i 14 dagar."
+      },
+      "restore": {
+        "name": "Återställning",
+        "text": "Välj valfri minut de senaste 14 dagarna. Kopian startar som en ny databas bredvid den gamla, så inget skrivs över."
+      },
+      "tested": {
+        "name": "Testade säkerhetskopior",
+        "text": "En gång i veckan återställer Soroi Deploy själv en säkerhetskopia och kontrollerar att datan finns där."
+      },
+      "private": {
+        "name": "Privat åtkomst",
+        "text": "Som standard når bara dina appar i samma region databasen, över ett privat nätverk."
+      },
+      "public": {
+        "name": "Offentlig åtkomst",
+        "text": "Slå på för att ansluta från din laptop eller ett annat moln. Bara de IP-intervall du anger kommer in, alltid över TLS."
+      },
+      "connection": {
+        "name": "Anslutningsuppgifter",
+        "text": "Värd, port, användare och en färdig anslutningssträng, med exempel för psql, Node, Prisma, PHP och Python. Lösenordet visas en gång. Skapa ett nytt när du vill."
+      },
+      "live": {
+        "name": "Livesiffror",
+        "text": "CPU, anslutningar och diskanvändning medan den körs."
+      }
+    },
+    "start": {
+      "title": "Från registrering till anslutningssträng",
+      "account": {
+        "title": "Skapa ett Soroi-konto",
+        "text": "Ett konto för alla Soroi-appar. Databasformuläret öppnas direkt efteråt."
+      },
+      "size": {
+        "title": "Välj storlek och plats",
+        "text": "Du ser månadspriset innan något startar."
+      },
+      "connect": {
+        "title": "Anslut din app",
+        "text": "Databasen är klar på några minuter. Kopiera anslutningssträngen till din app."
+      }
+    },
+    "agent": {
+      "title": "Eller fråga din AI-agent",
+      "text": "Soroi Deploys verktyg är en del av Soroi MCP. Din agent planerar databasen, du godkänner priset i Soroi Deploy och agenten får anslutningsuppgifterna till din app.",
+      "password": "Lösenordet går aldrig via agenten. Du ser det en gång i Soroi Deploy.",
+      "addLabel": "Lägg till Soroi i Claude Code",
+      "promptLabel": "Fråga sedan",
+      "prompt": "Skapa en liten Postgres 17-databas som heter shop i Helsingfors. Visa mig sedan hur jag ansluter min app till den.",
+      "toolsLabel": "Verktyg som din agent kan använda"
+    },
+    "closing": {
+      "title": "Börja med en liten databas",
+      "priced": "{price} i månaden, exkl. moms. Väx med din app.",
+      "unpriced": "Väx med din app."
+    },
+    "copy": {
+      "command": "kommando",
+      "prompt": "prompt"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Databaser",
+      "noDatabasesYet": "Inga databaser än",
+      "aManagedDatabaseRuns": "En hanterad databas körs på en egen server, med säkerhetskopior och återställning till valfri minut. En gratis Postgres körs på en apps server, en databas per app.",
+      "addToAnApp": "Lägg till i en app",
+      "createDatabase": "Skapa databas",
+      "createAManagedPostgres": "Skapa en hanterad Postgres på en egen server, eller öppna en apps Databas-flik för en gratis på appens server."
+    },
+    "copy": {
+      "password": "lösenord",
+      "connectionString": "anslutningssträng"
+    },
+    "backupsPanel": {
+      "backups": "Säkerhetskopior",
+      "fullBackup": "Full säkerhetskopia",
+      "changesSinceTheLast": "Ändringar sedan senaste fulla säkerhetskopia",
+      "restorableToTheMinute": "Kan återställas på minuten",
+      "restoreTo": "Återställ till",
+      "startsFromTheBackup": "· utgår från säkerhetskopian {moment}",
+      "orPickABackup": "Eller välj en säkerhetskopia",
+      "type": {
+        "full": "Full",
+        "changes": "Ändringar"
+      },
+      "theBackupOf": "säkerhetskopian {moment}",
+      "window": "Återställ till valfri minut från {from} till {to}. Sparas i {days} dagar.",
+      "firstBackup": "Den första säkerhetskopian tas så snart databasen är klar.",
+      "failed": "Misslyckades"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Skapa databas",
+      "managedPostgres": "En hanterad Postgres-databas, med säkerhetskopior och återställning till valfri minut. Soroi Deploy visar lösenordet en gång.",
+      "loadingSizesAndPrices": "Läser in storlekar och priser",
+      "databasesAreNotAvailable": "Databaser är inte tillgängliga på denna Soroi Deploy än. Operatören har inte satt upp lagring för säkerhetskopior.",
+      "name": "Namn",
+      "lowercaseLettersDigitsAnd": "Små bokstäver, siffror och bindestreck.",
+      "size": "Storlek",
+      "youCanGrowIt": "Du kan utöka den senare i Inställningar.",
+      "location": "Plats",
+      "allowConnectionsFromThe": "Tillåt anslutningar från internet",
+      "offIsSafestOnly": "Av är säkrast: bara dina servrar kan ansluta. Slå på för att ansluta från din laptop eller ett annat moln. Bara de IP-intervall du anger kommer in, och alltid över TLS.",
+      "moreOptions": "Fler alternativ",
+      "postgresVersion": "Postgres-version",
+      "perMonthExclVat": "per månad, exkl. moms. Säkerhetskopior ingår.",
+      "cancel": "Avbryt",
+      "reviewAndCreate": "Granska och skapa",
+      "databaseCreatedSaveIts": "Databasen har skapats. Spara lösenordet på nästa sida.",
+      "enterAName": "Ange ett namn.",
+      "addAtLeastOne": "Lägg till minst ett IP-intervall eller stäng av internetåtkomst.",
+      "whereYourServersRun": "Där dina servrar körs, så att de ansluter över det privata nätverket.",
+      "yourServersReachIt": "Dina servrar når den över det privata nätverket i samma region."
+    },
+    "databaseDetail": {
+      "databases": "Databaser",
+      "noBackupYet": "Ingen säkerhetskopia än",
+      "connect": "Anslut",
+      "overview": "Översikt",
+      "backups": "Säkerhetskopior",
+      "settings": "Inställningar",
+      "lastBackup": "Senaste säkerhetskopia {ago}",
+      "perMonth": "{price} per månad"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Inga än",
+      "managedDatabases": "Hanterade databaser"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Återställ till denna tid",
+      "nameOfTheNew": "Namn på den nya databasen",
+      "cancel": "Avbryt",
+      "reviewRestore": "Granska återställning",
+      "restoreIntoNewDatabase": "Återställ till ny databas",
+      "enterAName": "Ange ett namn.",
+      "holdsTheDataAs": "Innehåller datan som den var när säkerhetskopian slutade.",
+      "restoring": "Återställer till ”{copy}”. ”{name}” fortsätter att köras.",
+      "title": "Återställ till {point}",
+      "description": "Soroi Deploy återställer till en NY databasserver. ”{name}” fortsätter att köras. Byt över när du har kontrollerat kopian.",
+      "holdsAt": "Innehåller datan som den var {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Öppna kopian",
+      "switchOver": "Byt över",
+      "switchedOverYourApps": "Bytt över. Dina appar når nu den återställda kopian.",
+      "isCopy": "Detta är en återställd kopia av ”{name}”",
+      "ready": "Återställd kopia ”{name}” är klar",
+      "description": "Kontrollera datan i den först. När du byter över får kopian namnet och den privata adressen för ”{name}”, så dina appar når den utan ändringar. ”{name}” stoppas och finns kvar i {days} dagar."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Lägg till en databas eller användare",
+      "whatToAdd": "Vad ska läggas till",
+      "name": "Namn",
+      "lowercaseLettersDigitsAnd": "Små bokstäver, siffror och understreck.",
+      "fullAccessToDatabase": "Full åtkomst till databas",
+      "leaveEmptyForA": "Lämna tomt för en inloggning utan åtkomst än.",
+      "cancel": "Avbryt",
+      "anEmptyPostgresDatabase": "En tom Postgres-databas på samma server.",
+      "userCreatedRevealIts": "Användaren har skapats. Visa lösenordet högst upp på sidan.",
+      "databaseCreated": "Databasen har skapats.",
+      "addUser": "Lägg till användare",
+      "addDatabase": "Lägg till databas",
+      "createUser": "Skapa användare",
+      "createDatabase": "Skapa databas",
+      "kind": {
+        "database": "En databas",
+        "user": "En användare",
+        "userText": "En inloggning med eget lösenord. Inte superanvändare."
+      },
+      "inside": "Inuti ”{name}”. Gratis."
+    },
+    "backupNowButton": {
+      "backUpNow": "Säkerhetskopiera nu",
+      "startBackup": "Starta säkerhetskopiering",
+      "backupStartedItShows": "Säkerhetskopieringen har startat. Den visas på tidslinjen när den är klar."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Tidpunkt att återställa till"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Tillåtna IP-intervall",
+      "allowedIpRange": "Tillåtet IP-intervall",
+      "oneAddressLike203": "En adress som 203.0.113.7 eller ett intervall som 203.0.113.0/24.",
+      "add": "Lägg till",
+      "enterAnIpRange": "Ange ett IP-intervall.",
+      "thisRangeIsIn": "Detta intervall finns redan i listan.",
+      "remove": "Ta bort {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Adressen visas här när servern är klar, om några minuter.",
+      "connection": "Anslutning",
+      "connectionString": "Anslutningssträng",
+      "connectionString2": "anslutningssträng",
+      "revealOnce": "Visa en gång",
+      "code": "Kod",
+      "pasteIntoYourApp": "Klistra in i din app. Alla exempel använder TLS.",
+      "host": "Värd",
+      "port": "Port",
+      "database": "Databas",
+      "user": "Användare",
+      "fromYourServers": "Från dina servrar",
+      "fromTheInternet": "Från internet",
+      "soroiDeployKeepsNo": "Soroi Deploy sparar ingen kopia av lösenordet. Vid kopiering står YOUR_PASSWORD i stället.",
+      "thePasswordShowsOnly": "Lösenordet visas bara tills du lämnar sidan.",
+      "yourServersConnectOver": "Dina servrar ansluter via det privata nätverket. Andra datorer ansluter via internet från de tillåtna IP-intervallen i Inställningar.",
+      "onlyYourServersIn": "Bara dina servrar i samma privata nätverk kan ansluta. Tillåt internetåtkomst i Inställningar för att ansluta från annat håll."
+    },
+    "databasePowerMenu": {
+      "power": "Ström",
+      "restartDatabase": "Starta om databasen",
+      "connectionsDropForA": "Anslutningarna bryts i några sekunder",
+      "restartPostgres": "Starta om Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Farozon",
+      "deleteDatabase": "Radera databas",
+      "deletesTheServerAnd": "Raderar servern och dess data. Säkerhetskopiorna finns kvar i {backupRetentionDays} dagar, så du kan fortfarande återställa dem till en ny databas.",
+      "deleted": "Databasen ”{name}” är raderad. Dess säkerhetskopior finns kvar i {days} dagar."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Livemätvärden är inte tillgängliga just nu. Ladda om sidan för att försöka igen.",
+      "metricsAppearWhenThe": "Mätvärden visas när Soroi Deploy-agenten på servern hör av sig, några minuter efter installationen.",
+      "live": "Live",
+      "agentReport": "agentrapport {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU visas här när servern rapporterar den.",
+      "connections": "Anslutningar",
+      "of": "av {maxConnections}",
+      "disk": "Disk",
+      "diskUsed": "Använd disk",
+      "almostFullGrowThe": "Nästan full. Utöka disken i Inställningar.",
+      "postgresIsNotAnswering": "Postgres svarar inte på servern. Prova en omstart från Ström-menyn.",
+      "databases": "Databaser"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Internetåtkomst",
+      "offByDefaultYour": "Av som standard. Dina servrar ansluter alltid via det privata nätverket.",
+      "allowConnectionsFromThe": "Tillåt anslutningar från internet",
+      "onlyTheseIpRanges": "Bara dessa IP-intervall släpps igenom brandväggen. Anslutningar måste använda TLS.",
+      "address": "Adress:",
+      "reviewAccess": "Granska åtkomst",
+      "updateAccess": "Uppdatera åtkomst",
+      "internetAccessUpdated": "Internetåtkomsten är uppdaterad."
+    },
+    "resizeDatabaseCard": {
+      "size": "Storlek",
+      "growTheDiskAny": "Utöka disken när du vill. En större server kräver en kort omstart.",
+      "diskSizeInGb": "Diskstorlek i GB",
+      "growDisk": "Utöka disk",
+      "serverSize": "Serverstorlek",
+      "now": "· nu",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Att ändra serverstorlek startar om databasen. Räkna med några minuters avbrott. Granskningen visar det nya priset.",
+      "changeServerSize": "Ändra serverstorlek",
+      "resizeDone": "Storleken är ändrad.",
+      "resizeWithDowntime": "Ändra storlek med avbrott",
+      "diskHint": "Nu {gb} GB. Diskar kan bara växa. Inget avbrott."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Byt lösenord",
+      "newPasswordSetReveal": "Nytt lösenord satt. Visa det en gång för att kopiera det."
+    },
+    "sizePicker": {
+      "size": "Storlek",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB disk",
+      "notAvailableInThis": "Inte tillgänglig på den här platsen",
+      "notHere": "Inte här"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Återställningstester",
+      "eachWeekSoroiDeploy": "Varje vecka återställer Soroi Deploy dina säkerhetskopior på en separat server och kontrollerar datan. Du behöver inte göra något.",
+      "pointInTimeChecked": "Kontrollerad tidpunkt",
+      "tablesChecked": "Kontrollerade tabeller",
+      "rowsChecked": "Kontrollerade rader",
+      "error": "Fel",
+      "latestState": "Senaste läge",
+      "pointInTime": "Tidpunkt",
+      "status": {
+        "passed": "godkänt",
+        "failed": "misslyckades",
+        "running": "pågår",
+        "scheduled": "schemalagt"
+      },
+      "none": "Inget automatiskt återställningstest ännu. Det första körs en dag efter installationen.",
+      "last": "Senaste automatiska återställningstest: {status} {ago}",
+      "passedWithIndex": "Återställd, datakontroller och indexkontroll godkända",
+      "passed": "Återställd, datakontroller godkända",
+      "failed": "Misslyckades"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} av {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Återställer din data",
+      "settingUpYourDatabase": "Sätter upp din databas",
+      "changeInProgress": "Ändring pågår",
+      "thisTakesAbout5": "Det tar ungefär 5 minuter. Du kan lämna sidan. Statusen ändras till ”Körs” när den är klar.",
+      "copyingDataFromThe": "Kopierar data från säkerhetskopiorna",
+      "installingPostgresAndThe": "Installerar Postgres och Soroi Deploy-agenten"
+    },
+    "status": {
+      "running": "Körs",
+      "startingUp": "Startar",
+      "restoring": "Återställer",
+      "needsAttention": "Behöver åtgärd",
+      "stopped": "Stoppad",
+      "deleting": "Raderas",
+      "deleted": "Raderad"
+    },
+    "sizes": {
+      "small": "Liten",
+      "medium": "Mellan",
+      "large": "Stor",
+      "xlarge": "Extra stor"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Engångslösenord",
+      "passwordOnly": "Bara lösenordet:",
+      "copyItNowSoroi": "Kopiera det nu. Soroi Deploy visar det bara den här gången och sparar ingen kopia. Tappat bort det?",
+      "iSavedIt": "Jag har sparat det",
+      "revealOnce": "Visa en gång",
+      "connectionString": "Anslutningssträng för {role}",
+      "ready": "Lösenordet för {role} är klart. Soroi Deploy visar det en gång. Spara det i din lösenordshanterare."
+    },
+    "connectionSnippets": {
+      "label": "{name}-exempel"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Körs",
+      "fromGithubActions": "{timeAgo} · från GitHub Actions",
+      "developmentBuild": "Utvecklingsbygge",
+      "memory": "Minne {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Körs",
+      "lastBackupOfSoroi": "Senaste säkerhetskopieringen av Soroi Deploys databas misslyckades: {lastError}",
+      "deployed": "{commit}, driftsatt {ago}",
+      "devBuild": "Utvecklingsbygge",
+      "noBackup": "Ingen säkerhetskopia av Soroi Deploys databas ännu.",
+      "backedUp": "Databasen säkerhetskopierades {ago}, låst till {day}.",
+      "backingUp": "Soroi Deploys databas säkerhetskopieras nu."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Åtgärd krävs: {domain} förnyades inte",
+      "text": "Soroi Deploy kunde inte förnya {domain}: {reason}\n\nDen går ut {date}. Soroi Deploy försöker igen i morgon.\nUppdatera ditt kort under Fakturering: {billingUrl}\nEller förnya den själv: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} förnyas om {days, plural, one {# dag} other {# dagar}}",
+      "text": "{domain} förnyas automatiskt före {date} (om {days, plural, one {# dag} other {# dagar}}).\nSoroi Deploy drar ungefär {price} från ditt kort för ett år till.\nOm du hellre vill låta den gå ut, stäng av automatisk förnyelse: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} går ut om {days, plural, one {# dag} other {# dagar}}",
+      "text": "{domain} går ut {date} (om {days, plural, one {# dag} other {# dagar}}). Automatisk förnyelse är av.\nFörnya den för {price}: {url}\nNär den har gått ut slutar domänen fungera och någon annan kan registrera den."
+    },
+    "transferDone": {
+      "subject": "{domain} finns nu i Soroi Deploy",
+      "complete": "Flytten av {domain} är klar.",
+      "nameservers": "Soroi Deploy pekade den mot Soroi Deploys namnservrar. Dina DNS-poster i Soroi Deploy svarar nu för den.",
+      "nameserversLater": "Soroi Deploy kunde inte peka den mot Soroi Deploys namnservrar ännu och försöker igen inom en timme.",
+      "renews": "Den förnyas varje år så länge automatisk förnyelse är på: {url}"
+    },
+    "transferFailed": {
+      "subject": "Flytten av {domain} gick inte igenom",
+      "failed": "Flytten av {domain} till Soroi Deploy misslyckades: {reason}",
+      "refundByHand": "Soroi Deploy återbetalar din betalning manuellt. Du får ett mejl när det är klart.",
+      "refunded": "Soroi Deploy har återbetalat din betalning.",
+      "retry": "Domänen stannar hos din nuvarande registrar. Kontrollera att den är upplåst och att auktoriseringskoden stämmer, och starta sedan flytten igen."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Bekräfta att det är du i Soroi Account och försök igen.",
+      "noBetterAuthUsersTo": "Inga better-auth-användare att importera.",
+      "passOwnerWithOneOf": "Ange --owner med något av: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Det finns redan en återställd kopia. Ta bort den först (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "En återställd kopia är på väg. Vänta på den och ta sedan bort den innan du återställer en annan.",
+      "appAlreadyHasADatabase": "Appen ”{appName}” har redan en databas.",
+      "appHasAccessToThe": "Appen ”{name}” har redan åtkomst till databasen för ”{name2}”, som rollen ”{role}”. Ta bort den med unshare_app_database för att ändra det.",
+      "appHasNoAccessTo": "Appen ”{name}” har ingen åtkomst till databasen för ”{name2}”.",
+      "appHasNoRestoredCopy": "Appen ”{name}” har ingen återställd kopia ”{database}”.{value}",
+      "appHasNoServer": "Appen ”{name}” har ingen server.",
+      "appHasNoSharedDatabase": "Appen ”{name}” har ingen delad databas.",
+      "appUsesItsOwnDatabase": "Appen ”{name}” använder redan sin egen databas.",
+      "appsAndRunOnDifferent": "Apparna ”{name}” och ”{name2}” körs på olika servrar. En delad databas kan bara nås från sin egen server.",
+      "databaseAlreadyExistsPickAnother": "Databasen ”{name}” finns redan. Välj ett annat namn.",
+      "databaseNoLongerBelongsTo": "Databasen ”{database}” hör inte längre till någon app på den här servern, så kopian skulle sakna ägare. Lägg först till en databas i en app.",
+      "notABackupLabel": "Inte en etikett för säkerhetskopia.",
+      "otherAppsUseThisDatabase": "Andra appar använder den här databasen ({value}). Avsluta först deras åtkomst med unshare_app_database.",
+      "pickAPointInTime": "Välj en tidpunkt eller en säkerhetskopia, inte båda.",
+      "restoreACopyFirstRestore": "Återställ först en kopia (restore_shared_postgres_copy) och vänta tills den är klar.",
+      "roleIsReservedByPostgres": "Rollen ”{role}” är reserverad av Postgres.",
+      "serverHasNoOfMemory": "Servern ”{name}” har inte {formatMb} minne över till en återställd kopia. Stoppa först en app eller gör servern större.",
+      "serverHasOfMemoryIts": "Servern ”{name}” har {formatMb} minne. Dess appar använder {formatMb2}, systemet behåller {formatMb3} och Postgres behöver {formatMb4}. Gör servern större, flytta en app till en annan server eller välj en dedikerad databas.",
+      "sharedPostgresNotFound": "Delad Postgres hittades inte.",
+      "soroiDeployCannotRemove": "Soroi Deploy kan inte ta bort {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy har ingen ledig lagring för säkerhetskopior just nu. Försök igen senare.",
+      "soroiDeployHasNoLocked": "Soroi Deploy har ingen låst bucket för säkerhetskopior än, så den lägger inte till någon databas. Ange först OFFSITE_*-värdena i Soroi Deploys .env (docs/mvp.md, avsnitt 1.9).",
+      "theAppSOwnDatabase": "Appens egen databas sätter {envKey}. Använd en annan miljövariabel, till exempel POSTGRES_URL.",
+      "theAppSServerIs": "Appens server finns inte längre.",
+      "theBackupStorageOfThis": "Den här serverns lagring för säkerhetskopior är inte klar.",
+      "theCopyIsStillRestoring": "Kopian återställs fortfarande. Ta bort den när den är klar.",
+      "theDatabaseOfAppIs": "Databasen för appen ”{name}” är inte klar än.",
+      "theDatabaseOfAppIs2": "Databasen för appen ”{name}” är inte klar.",
+      "theRestoredCopyHasNo": "Den återställda kopian har ingen databas ”{database}”.",
+      "theServerOfThisPostgres": "Servern för den här Postgres finns inte längre.",
+      "theSharedPostgresFailed": "Den delade Postgres misslyckades: {value}",
+      "theSharedPostgresIsBeing": "Den delade Postgres tas bort.",
+      "theSharedPostgresIsStill": "Den delade Postgres startar fortfarande. Försök igen om några minuter.",
+      "theSharedPostgresOnServer": "Den delade Postgres på servern ”{name}” tas bort. Försök igen om några minuter.",
+      "thereIsNoBackup": "Det finns ingen säkerhetskopia {backupLabel}.",
+      "thereIsNoBackupYet": "Det finns ingen säkerhetskopia än. Den första körs direkt när Postgres startat.",
+      "thereIsNoRestoredCopy": "Det finns ingen återställd kopia att ta bort.",
+      "thisPasswordWasAlreadyShown": "Lösenordet har redan visats eller har gått ut. Byt det för att få ett nytt.",
+      "thisServerHasNoBackup": "Den här servern har ingen lagring för säkerhetskopior, så det finns inget att återställa från.",
+      "useCapitalLettersDigitsAnd": "Använd versaler, siffror och understreck.",
+      "wouldChangeHowPsqlAnd": "{envKey} skulle ändra hur psql och drivrutiner ansluter. Använd en URL-variabel, till exempel POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Felaktiga apploggar."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Ett värde får inte innehålla radbrytningar.",
+      "addAVariable": "Lägg till en variabel.",
+      "alreadyRoutesToAnApp": "{domain} leder redan till en app. Ta bort den där först.",
+      "anAppHasAtMost": "En app har högst {MAX_ENV_VARS} variabler.",
+      "anAppNamedAlreadyExists": "En app med namnet ”{slug}” finns redan. Välj ett annat namn.",
+      "appAlreadyBuildsFromGit": "Appen ”{name}” byggs redan från git. Byt gren med app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Appen ”{name}” kör redan images från CI.",
+      "appAlreadyRunsOnServer": "Appen ”{name}” körs redan på servern ”{name2}”.",
+      "appDeploysThroughThisConnection": "Appen ”{name}” driftsätts via den här anslutningen. Radera appen först.",
+      "appHasADatabaseOn": "Appen ”{name}” har en databas på serverns delade Postgres. Ta först bort den med remove_app_database (dess data raderas) och radera sedan appen.",
+      "appHasAMoveThat": "Appen ”{name}” har en flytt som inte blev klar. Kör om den med move_app först.",
+      "appHasAMoveTo": "Appen ”{name}” har en flytt till servern ”{value}” som inte blev klar. Kör om den flytten först.",
+      "appHasNo": "Appen ”{name}” har ingen {missing}.",
+      "appHasNoDomain": "Appen ”{name}” har ingen domän {domain}.",
+      "appHasNoImageYet": "Appen ”{name}” har ingen image än. Din CI driftsätter den via driftsättningshooken.",
+      "appHasNoImageYet2": "Appen ”{name}” har ingen image än.",
+      "appHasNoRepositoryYet": "Appen ”{name}” har inget repo än. Ange connectionId och repo.",
+      "appHasNotBeenDeployed": "Appen ”{name}” har inte driftsatts än.",
+      "appHasRestoredCopiesRemove": "Appen ”{name}” har återställda kopior ({value}). Ta bort dem först: en flytt tar bara med appens egen databas.",
+      "appIsAlreadyMoving": "Appen ”{name}” flyttas redan.",
+      "appIsMovingToAnother": "Appen ”{name}” flyttas till en annan server. Försök igen när flytten är klar.",
+      "appNotFound": "Appen hittades inte.",
+      "appRunsImagesFromCi": "Appen ”{name}” kör images från CI, så Soroi Deploy bygger den inte och dess {names} skulle inte gälla. Av bygginställningarna använder image-appar bara startCommand: den ersätter CMD i varje image. Använd app_change_source för att bygga på servern igen.",
+      "appServerFailedToSet": "Appservern ”{name}” kunde inte sättas upp{value} Starta en ny appserver.",
+      "appServerIsStillSetting": "Appservern ”{name}” sätts fortfarande upp. Försök igen när den är klar.",
+      "appServersAreNotAvailable": "Appservrar är inte tillgängliga just nu. Försök igen senare.",
+      "appUsesAnotherAppS": "Appen ”{name}” använder en annan apps databas ({value}). Avsluta först den åtkomsten med unshare_app_database: en databas stannar på sin egen server.",
+      "appsTheSharedPostgresAnd": "Apparna ({formatMb}), den delade Postgres ({formatMb2}) och systemet ({formatMb3}) behöver mer än serverns {formatMb4}: gör servern större eller flytta en app till en ny server.",
+      "atMostVariables": "Högst {MAX_ENV_VARS} variabler.",
+      "cpuAveragedAndMemoryOver": "CPU låg i snitt på {Math} % och minnet på {Math2} % under 24 h: det finns plats för fler appar på den här servern.",
+      "cpuAveragedOver24H": "{serverName}: CPU låg i snitt på {Math} % under 24 h. Den kan behöva en större server.",
+      "deploymentHasNoImageTo": "Driftsättning #{number} har ingen image att köra igen.",
+      "deploymentIsAlreadyLive": "Driftsättning #{number} är redan live.",
+      "deploymentNeverWentLiveSo": "Driftsättning #{number} gick aldrig live, så det finns inget att rulla tillbaka till.",
+      "deploymentNotFound": "Driftsättningen hittades inte.",
+      "deploymentOfAppIsStill": "Driftsättning #{number} av appen ”{name}” pågår fortfarande. Flytta appen när den är klar.",
+      "domainNotFound": "Domänen hittades inte.",
+      "enterADomainLikeShop": "Ange en domän som shop.example.com.",
+      "enterAName": "Ange ett namn.",
+      "gitConnectionNotFound": "Git-anslutningen hittades inte.",
+      "githubDidNotConfirmThat": "GitHub bekräftade inte att du kan hantera den här installationen.",
+      "githubIsNotSetUp": "GitHub är inte konfigurerat på den här Soroi Deploy-servern.",
+      "githubSentNoInstallation": "GitHub skickade ingen installation.",
+      "gitlabDidNotAcceptThe": "GitLab godtog inte inloggningen. Försök igen.",
+      "gitlabDidNotGrantAccess": "GitLab gav ingen åtkomst.",
+      "gitlabIsNotSetUp": "GitLab är inte konfigurerat på den här Soroi Deploy-servern.",
+      "giveTheBranchOfTo": "Ange vilken gren av {repo} som ska driftsättas.",
+      "hasACnameRecordDelete": "{domain} har en CNAME-post. Radera den under Domäner först eller använd en annan domän.",
+      "imageAppsDeployImagesNot": "Image-appar driftsätter images, inte commits.",
+      "isNotSetUpOn": "{value} är inte konfigurerat på den här Soroi Deploy-servern.",
+      "isReservedUseYourOwn": "{domain} är reserverad. Använd din egen domän.",
+      "last7Days": "{name}: {parts} (senaste 7 dagarna).",
+      "malformedLogChunk": "Felaktig loggdel.",
+      "memoryUseAveragedOver24": "{serverName}: minnesanvändningen låg i snitt på {Math} % under 24 h. Den kan behöva en större server.",
+      "notASafePostgresIdentifier": "Inte en säker Postgres-identifierare.",
+      "notAValidBranchName": "Inte ett giltigt grennamn.",
+      "notAValidImageReference": "Inte en giltig image-referens.",
+      "notAnOpensshHostKey": "Inte en OpenSSH-värdnyckelrad.",
+      "nothingChanges": "Inget ändras.",
+      "onlyAppsThatDeployFrom": "Bara appar som driftsätts från git har en gren.",
+      "otherAppsUseTheDatabase": "Andra appar använder databasen för appen ”{name}” ({value}). Avsluta först deras åtkomst med unshare_app_database: de skulle förlora den på en annan server.",
+      "serverHasNoPublicIp": "Servern ”{name}” har ingen publik IP-adress, så en domän kan inte nå den.",
+      "serverHasOfMemoryIts": "Servern ”{name}” har {formatMb} minne. Dess appar använder {formatMb2}, systemet behåller {formatMb3}{value}, och appen ”{name2}” behöver {formatMb4}. Ändra serverns storlek eller sänk appens minnesgräns.",
+      "serverHasOfMemoryReserved": "Servern ”{name}” har {formatMb} minne. Reserverade appar skulle ta {formatMb2}, systemet behåller {formatMb3}{value}. Byt appar som mest står still till auto, reservera mindre eller ändra serverns storlek.",
+      "serverIsNotAnApp": "Servern ”{name}” är ingen appserver. Appar körs bara på servrar som startats med ”Appserver” påslaget, vilket installerar Docker, Caddy och Soroi Deploy-agenten. Starta en ny server med det, eller välj en annan server.",
+      "serverNotFound": "Servern hittades inte.",
+      "soroiDeployCannotFindIn": "Soroi Deploy hittar inte {ref} i {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy kan inte vara värd för {zoneName}: en annan arbetsyta är värd för den eller en domän runt den. Använd dns ”external” och peka domänen mot servern själv.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy når inte GitLab med den här anslutningen. Anslut GitLab igen.",
+      "soroiDeployCannotReachThe": "Soroi Deploy når inte repot. Kontrollera att dess GitHub App fortfarande är installerad med åtkomst till det.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy ser inte repot ”{fullName}” via den här anslutningen.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy ser inte den här GitHub-installationen.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy vet inte vilken version av appen ”{name}” som körs nu. Driftsätt den en gång och flytta den sedan.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy kunde inte lägga till en webhook i {repoFullName}. Du behöver rollen Maintainer i det projektet.",
+      "soroiDeployCouldNotSave": "Soroi Deploy kunde inte spara variablerna nu. Försök igen.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy behöver ungefär en timmes data innan det ger råd.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Appen svarar med HTTP {status}.",
+      "theAppDidNotStart": "Appen startade inte igen på den gamla servern. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Appen startade inte igen på den gamla servern: {value}",
+      "theAppSGitConnection": "Appens git-anslutning togs bort. Anslut repot igen.",
+      "theDeployTookTooLong": "Driftsättningen tog för lång tid. Serveragenten rapporterade inget resultat.",
+      "theGithubAppWasUninstalled": "GitHub App avinstallerades.",
+      "theLinkExpiredOrBelongs": "Länken har gått ut eller tillhör en annan person. Börja om från Soroi Deploy.",
+      "theServerOfAppIs": "Servern för appen ”{appName}” finns inte längre.",
+      "theServerOfAppIs2": "Servern för appen ”{name}” finns inte längre.",
+      "theSoroiDeployAgentOn": "Soroi Deploy-agenten på servern ”{name}” är för gammal för att flytta appar. Den uppdaterar sig efter Soroi Deploys nästa driftsättning. Försök igen då.",
+      "theValuesAreNoLonger": "Värdena är inte längre tillgängliga. Skicka dem igen.",
+      "theValuesDoNotMatch": "Värdena stämmer inte med de planerade nycklarna. Skicka dem igen.",
+      "thisAppHasNoRepository": "Den här appen har inget repo. Anslut ett i dess inställningar.",
+      "thisDeployTokenDeploysOnly": "Den här driftsättningstoken driftsätter bara appen ”{slug}”.",
+      "thisGithubInstallationBelongsTo": "Den här GitHub-installationen tillhör en annan arbetsyta.",
+      "thisGithubInstallationIsAlready": "Den här GitHub-installationen är redan ansluten.",
+      "thisGithubInstallationIsOlder": "Den här GitHub-installationen är äldre än en timme. Avinstallera appen på GitHub och installera den igen från Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Den här servern har ingen större typ att byta till: flytta en app till en ny server.",
+      "thisTokenMayNotDeploy": "Den här token får inte driftsätta ”{slug}”. Lägg till appen i token under Inställningar.",
+      "tokenNotFound": "Token hittades inte.",
+      "tooManyLinesInOne": "För många rader i en begäran.",
+      "useAFolderBelowE": "Använd en mapp under /, t.ex. /app/data.",
+      "useAnAbsolutePathInside": "Använd en absolut sökväg i containern, t.ex. /app/data.",
+      "useAtMost40Characters": "Använd högst 40 tecken.",
+      "useLowercaseLettersDigitsAnd": "Använd gemener, siffror och bindestreck. Börja och sluta med en bokstav eller siffra.",
+      "useTheFull40Character": "Använd hela commit-SHA:n på 40 tecken.",
+      "useTheRegistryHostE": "Använd registrets värd, t.ex. ”ghcr.io”.",
+      "useTheRepositoryPathE": "Använd repots sökväg, t.ex. ”acme/web”.",
+      "useUpperCaseLettersDigits": "Använd versaler, siffror och understreck. Börja med en bokstav eller ett understreck."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Ange Storage Boxens numeriska ID.",
+      "notAHostKey": "Ingen värdnyckel: {line}",
+      "paste1To10Host": "Klistra in 1 till 10 värdnycklar, t.ex. utdata från ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Välj ett projekt med syftet Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy använder redan den här Storage Boxen.",
+      "theStorageBoxIsNot": "Storage Boxen är inte klar än.",
+      "thisProjectHasNoStorage": "Det här projektet har ingen Storage Box med det ID:t.",
+      "useLowercaseLettersDigitsAnd": "Använd gemener, siffror och -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Lägg till ett kort först. Betalda resurser kräver ett kort under Fakturering.",
+      "addACardInBilling": "Lägg till ett kort under Fakturering först.",
+      "anInvoiceIsUnpaidPay": "En faktura är obetald. Betala den eller uppdatera ditt kort under Fakturering innan du lägger till betalda resurser.",
+      "cardPaymentsAreNotSet": "Kortbetalningar är inte konfigurerade på den här Soroi Deploy-servern.",
+      "dedicatedVcpuCcxServersUnlock": "Servrar med dedikerad vCPU (CCX) låses upp efter din första betalda faktura. Välj en typ med delad vCPU eller fråga supporten.",
+      "enterAVatIdLike": "Ange ett momsregistreringsnummer som DE123456789.",
+      "enterAWholeNumberOf": "Ange ett helt antal cent.",
+      "enterAnEuVatId": "Ange ett EU-momsregistreringsnummer med landsprefix, t.ex. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Bara ägare och administratörer kan ändra fakturering.",
+      "pricesAreUnavailableRightNow": "Priserna är inte tillgängliga just nu. Försök igen om en minut.",
+      "quotaReachedThisWorkspaceMay": "Kvoten nådd: den här arbetsytan får använda {value} {value2} och använder {value3}. Ta bort något eller be supporten höja gränsen.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy behöver din faktureringsadress för att lägga till moms. Lägg till ditt kort igen under Fakturering med dess adress.",
+      "theCapCanBeAt": "Taket kan vara högst {formatCents}. Be supporten om en högre gräns.",
+      "thePaymentIsStillProcessing": "Betalningen behandlas fortfarande. Försök igen om en minut.",
+      "thisChangeWouldTakeThis": "Den här ändringen skulle ta månaden till {formatCents} ({formatCents2} prognos + {formatCents3}), över ditt utgiftstak på {formatCents4}. Höj taket under Fakturering eller ta bort något.",
+      "thisPaymentWasCanceledPlan": "Den här betalningen avbröts. Planera den igen.",
+      "useAtMostCharacters": "Använd högst {COMPANY_NAME_MAX} tecken.",
+      "yourCardWasDeclinedAdd": "Ditt kort nekades. Lägg till ett nytt kort under Fakturering."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Appen ”{name}” använder redan bucketen ”{name2}”. Koppla från den först.",
+      "appHasNoBucket": "Appen ”{name}” har ingen bucket.",
+      "bucketIsAttachedToDetach": "Bucketen ”{name}” är kopplad till {value}. Koppla från den först.",
+      "bucketIsNotEmptyDelete": "Bucketen ”{name}” är inte tom. Radera dess filer först och radera sedan bucketen.",
+      "bucketIsNotEmptyDelete2": "Bucketen ”{name}” är inte tom. Radera dess filer först.",
+      "bucketNotFound": "Bucketen hittades inte.",
+      "bucketsAreNotAvailableOn": "Buckets är inte tillgängliga på den här Soroi Deploy.",
+      "doNotStartWithXn": "Börja inte med xn--.",
+      "startAndEndWithA": "Börja och sluta med en bokstav eller en siffra.",
+      "theBucketNameIsTaken": "Bucketnamnet ”{name}” är upptaget. Välj ett annat.",
+      "thisEndingIsReserved": "Den här ändelsen är reserverad.",
+      "useAtLeast3Characters": "Använd minst 3 tecken.",
+      "useAtMost63Characters": "Använd högst 63 tecken.",
+      "useLowercaseLettersNumbersAnd": "Använd bara gemener, siffror och bindestreck."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Ett certifikat med namnet ”{name}” finns redan. Välj ett annat namn.",
+      "addAtLeastOneDomain": "Lägg till minst en domän.",
+      "certificateIsInUseBy": "Certifikatet ”{name}” används av en lastbalanserare.",
+      "certificateIsInUseRemove": "Certifikatet ”{name}” används{value}. Ta bort det från HTTPS-tjänsterna först.",
+      "certificateNotFound": "Certifikatet hittades inte.",
+      "isNotADomainName": "{value} är inget domännamn. Använd t.ex. example.com eller *.example.com.",
+      "notInADnsZone": "De här domänerna finns inte i en DNS-zon i den här arbetsytan: {outside}. Skapa zonen först.",
+      "pasteAPemCertificateThat": "Klistra in ett PEM-certifikat som börjar med -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Klistra in en okrypterad privat PEM-nyckel som börjar med -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy kunde inte ladda upp certifikatet nu. Försök igen.",
+      "theCertificateIsNotValid": "Certifikatet är inte giltig PEM.",
+      "theCertificateIsTooLarge": "Certifikatet är för stort.",
+      "thePrivateKeyDoesNot": "Den privata nyckeln hör inte till det här certifikatet.",
+      "thePrivateKeyIsGone": "Den privata nyckeln finns inte längre. Ladda upp certifikatet igen i Soroi Deploy.",
+      "thePrivateKeyIsToo": "Den privata nyckeln är för stor.",
+      "thisCertificateHasExpiredUpload": "Det här certifikatet har gått ut. Ladda upp ett giltigt.",
+      "useAtMost100Domains": "Använd högst 100 domäner."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Utgående TCP-port {blocked} är blockerad på Soroi Deploy för att förhindra spam. Använd en e-postleveranstjänst på port 587.",
+      "portIsNotValidUse": "Porten ”{value}” är ogiltig. Använd en port som 443 eller ett intervall som 1024-5000.",
+      "theChangeFailedInThe": "Ändringen misslyckades i molnet: {value}. Försök igen.",
+      "theCloudSaid": "{what} Molnet svarade: {message}.",
+      "thisIsPartOfManage": "Det här är en del av {label}. Hantera det på dess databassida."
+    },
+    "common": {
+      "signInToContinue": "Logga in för att fortsätta.",
+      "somethingWentWrongTryAgain": "Något gick fel. Försök igen."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "En databas med namnet ”{name}” finns redan. Välj ett annat namn.",
+      "backupDoesNotExist": "Säkerhetskopian {backupLabel} finns inte.",
+      "bothDatabasesNeedTheirServers": "Båda databaserna behöver sina servrar och nätverk.",
+      "databaseHasNoFinishedBackup": "Databasen ”{name}” har ingen färdig säkerhetskopia än. Återställning kräver en.",
+      "databaseHasNoFirewallYet": "Databasen ”{name}” har ingen brandvägg än.",
+      "databaseHasNoServerYet": "Databasen ”{name}” har ingen server än.",
+      "databaseIsItCannotTake": "Databasen ”{name}” har status {status}. Den kan inte ändras nu.",
+      "databaseNotFound": "Databasen hittades inte.",
+      "giveANewVolumeSize": "Ange en ny diskstorlek, en ny servertyp eller båda.",
+      "isNotAvailableInRight": "{value} är inte tillgänglig i {cityOf} just nu. Välj en annan storlek eller plats.",
+      "malformedBootstrapRequest": "Felaktig bootstrap-begäran.",
+      "malformedPollRequest": "Felaktig pollningsbegäran.",
+      "malformedResult": "Felaktigt resultat.",
+      "managedDatabasesAreNotAvailable": "Hanterade databaser är inte tillgängliga i {cityOf} än. Säkerhetskopior behöver en lagringsbucket där.",
+      "managedDatabasesAreNotAvailable2": "Hanterade databaser är inte tillgängliga just nu. Försök igen senare.",
+      "managedDatabasesRunOnX86": "Hanterade databaser körs bara på x86-servertyper.",
+      "namesCannotStartWithPg": "Namn får inte börja med pg_.",
+      "networkHasNoSubnetIn": "Nätverket ”{name}” har inget subnät i {zone}. Lägg till ett först eller välj ett annat nätverk.",
+      "networkNotFound": "Nätverket hittades inte.",
+      "pickATimeBetweenAnd": "Välj en tid mellan {earliest} och {latest}.",
+      "postgresNamesHaveAtMost": "Postgres-namn har högst 63 tecken.",
+      "publicAccessNeedsAtLeast": "Offentlig åtkomst kräver minst ett tillåtet CIDR-intervall, t.ex. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Storlekar och priser är inte tillgängliga just nu. Försök igen om en minut.",
+      "soroiDeployFoundNoFree": "Soroi Deploy hittade inget ledigt privat intervall för ett standardnätverk. Välj ett nätverk.",
+      "theBackupsOfWereDeleted": "Säkerhetskopiorna av ”{name}” raderades.",
+      "theLatestRestoreMissesRecent": "{name}: den senaste återställningen saknar nya skrivningar.",
+      "theOriginalDatabaseIsGone": "Originaldatabasen finns inte längre eller är redan ersatt.",
+      "theRestoreStoppedShortOf": "{name}: återställningen stannade före sin måltid.",
+      "theRestoreWentPastIts": "{name}: återställningen gick förbi sin måltid.",
+      "theServerDidNotReach": "Servern nådde inte ”{status}” på 5 minuter. Försök igen.",
+      "theVolumeHasGbVolumes": "Disken har {volumeGb} GB. Diskar kan bara växa, så välj mer än så.",
+      "theWorkerReportedNoChecks": "Arbetaren rapporterade inga kontroller.",
+      "thisNameIsReservedBy": "Det här namnet är reserverat av Soroi Deploy.",
+      "unknownLocation": "Okänd plats.",
+      "unknownServerType": "Okänd servertyp ”{serverType}”.",
+      "useLowercaseLettersDigitsAnd": "Använd gemener, siffror och understreck. Börja med en bokstav eller ett understreck."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "En CNAME har exakt ett värde.",
+      "addAtLeastOneValue": "Lägg till minst ett värde.",
+      "enterADomainName": "Ange ett domännamn.",
+      "enterADomainNameSuch": "Ange ett domännamn som example.com.",
+      "enterANameOrFor": "Ange ett namn, eller ”@” för själva domänen.",
+      "enterAWholeNumberOf": "Ange ett helt antal sekunder.",
+      "hasARecordACname": "{fullRecordName} har en {type}-post. En CNAME kan inte dela namn med andra poster.",
+      "isNotAHostName": "{value} är inget värdnamn.",
+      "isNotAnIpv4Address": "{value} är ingen IPv4-adress.",
+      "isNotAnIpv6Address": "{value} är ingen IPv6-adress.",
+      "pasteAZonefile": "Klistra in en zonfil.",
+      "recordNotFound": "Posten hittades inte.",
+      "soroiDeployCannotHostIt": "Soroi Deploy kan inte vara värd för {name}: den eller en domän runt den är redan en zon i Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy kan inte vara värd för {name}. Välj en domän du äger.",
+      "theDomainItselfCannotHave": "Själva domänen kan inte ha {type}-poster. Använd A, AAAA eller ett annat namn.",
+      "theZoneSOwnNs": "Zonens egna NS-poster blir kvar. Zonen behöver dem.",
+      "theZonefileIsTooLarge": "Zonfilen är för stor.",
+      "thisDoesNotLookLike": "Det här ser inte ut som en zonfil. Poster ser ut så här: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Använd minst {MIN_TTL} sekunder.",
+      "useAtMost200Characters": "Använd högst 200 tecken.",
+      "useAtMost4000Characters": "Använd högst 4000 tecken.",
+      "useAtMost50Values": "Använd högst 50 värden.",
+      "useAtMostSeconds": "Använd högst {MAX_TTL} sekunder.",
+      "useLettersDigitsAndDots": "Använd bokstäver, siffror, ”-”, ”_” och punkter, t.ex. www eller _dmarc. Använd ”@” för själva domänen.",
+      "zoneNotFound": "Zonen hittades inte."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Lägg först till domänägarens uppgifter (Domäner → Hitta en domän → Köp). Domäner registreras i ägarens eget namn.",
+      "badPayload": "Felaktigt innehåll.",
+      "badSignature": "Felaktig signatur.",
+      "buyTheDomainItselfE": "Köp själva domänen, t.ex. example.com, inte en underdomän.",
+      "cannotBeMovedToSoroi": "{domain} kan inte flyttas till Soroi Deploy.",
+      "cannotBeRegistered": "{domain} kan inte registreras.",
+      "domainBuyingIsNotConfigured": "Domänköp är inte konfigurerat på den här Soroi Deploy-servern.",
+      "enterAnEmailAddress": "Ange en e-postadress.",
+      "enterTheAuthCodeFrom": "Ange auktoriseringskoden från din nuvarande registrar.",
+      "enterTheCity": "Ange ort.",
+      "enterTheOwnerSFull": "Ange ägarens fullständiga namn.",
+      "enterThePostalCode": "Ange postnummer.",
+      "enterTheStreetAddress": "Ange gatuadress.",
+      "isAPremiumNameSoroi": "{domain} är ett premiumnamn. Soroi Deploy säljer inte premiumdomäner.",
+      "isAPremiumNameSoroi2": "{domain} är ett premiumnamn. Soroi Deploy tar inte emot premiumdomäner.",
+      "isAlreadyInSoroiDeploy": "{domain} finns redan i Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} är redan registrerad.",
+      "isAlreadyRegisteredInSoroi": "{domain} är redan registrerad i Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} är ingen domän som Soroi Deploy kan ta emot.",
+      "isNotRegisteredYetBuy": "{domain} är inte registrerad än. Köp den med Hitta en domän i stället.",
+      "notConfigured": "Inte konfigurerat.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (den här Soroi Deploy-servern)",
+      "onlyOperatorsSuspendDomains": "Bara operatörer stänger av domäner.",
+      "onlyOwnersAndAdminsCan": "Bara ägare och administratörer kan göra detta.",
+      "pickACountry": "Välj ett land.",
+      "planNotFound": "Planen hittades inte.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy kan inte flytta .{tld}-domäner än.",
+      "soroiDeployDoesNotSell": "Soroi Deploy säljer inte .{tld}-domäner.",
+      "soroiDeployDoesNotTake": "Soroi Deploy tar inte emot .{tld}-domäner.",
+      "startWithAndTheCountry": "Börja med + och landskoden, sedan ett mellanslag och numret, t.ex. +372 5551234.",
+      "theOwnerDetailsDoNot": "Ägaruppgifterna passar inte .{tld}: {problems}",
+      "thePurchaseStopped": "Köpet stoppades.",
+      "theRegistrarDidNotAnswer": "Registraren svarade inte för {domain}. Försök igen.",
+      "theRegistrarDidNotAnswer2": "Registraren svarade inte: {value}",
+      "theRegistrarHasNoPrice": "Registraren har inget pris för {domain}.",
+      "theRegistryDidNotAnswer": "Registret svarade inte för {domain}. Försök igen om en minut.",
+      "theRenewalPriceWentUp": "Förnyelsepriset gick upp till €{value}. Planera förnyelsen igen.",
+      "theSuspensionDidNotRun": "Avstängningen kördes inte.",
+      "theTransferStopped": "Flytten stoppades.",
+      "thisAuthCodeIsToo": "Den här auktoriseringskoden är för lång.",
+      "thisRegistrarGivesTheTransfer": "Den här registraren ger flyttkoden bara via support. Kontakta Soroi Deploys support.",
+      "thisWouldTakeDomainSpending": "Det här skulle ta domänkostnaderna de senaste 12 månaderna till {euros}, över den årliga domängränsen på {euros2}. Be supporten höja den.",
+      "transferTheDomainItselfE": "Flytta själva domänen, t.ex. example.com, inte en underdomän.",
+      "typeAName": "Skriv ett namn.",
+      "unknownDomain": "Okänd domän.",
+      "useLettersDigitsAndHyphens": "Använd bokstäver, siffror och bindestreck.",
+      "yourCardWasRefunded": "{message} Pengarna återbetalades till ditt kort."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "En brandvägg med namnet ”{name}” finns redan. Välj ett annat namn.",
+      "addAtLeastOneIp": "Lägg till minst ett IP-intervall, t.ex. 0.0.0.0/0 och ::/0 för alla.",
+      "alreadyFirewallsIncludingTheSoroi": "Gränsen för brandväggar är nådd på {serverList}: en server kan ha {MAX_FIREWALLS_PER_SERVER} brandväggar, inklusive Soroi Deploys skydd för utgående trafik. Ta bort en först.",
+      "enterAPortSuchAs": "Ange en port som 22, ett intervall som 1024-5000, eller any.",
+      "firewallAlreadyProtects": "Brandväggen ”{name}” skyddar redan {serverList}.",
+      "firewallDoesNotProtect": "Brandväggen ”{name}” skyddar inte {serverList}.",
+      "firewallNotFound": "Brandväggen hittades inte.",
+      "hasNoPortsLeaveThe": "{value} har inga portar. Lämna porten tom.",
+      "portIsNotValidUse": "Porten ”{port}” är ogiltig. Använd en port från 1 till 65535 eller ett intervall som 1024-5000.",
+      "rule": "Regel {value}: {value2}",
+      "useAtMost100Ip": "Använd högst 100 IP-intervall per regel.",
+      "useAtMost255Characters": "Använd högst 255 tecken.",
+      "useAtMostRules": "Använd högst {MAX_FIREWALL_RULES} regler."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "En IP med namnet ”{name}” finns redan. Välj ett annat namn.",
+      "enterAHostNameSuch": "Ange ett värdnamn som mail.example.com.",
+      "enterAnIpAddress": "Ange en IP-adress.",
+      "floatingIpNotFound": "Flytande IP hittades inte.",
+      "isAlreadyAssignedUnassignIt": "{label} är redan tilldelad. Ta bort tilldelningen först.",
+      "isAlreadyOnServer": "{label} finns redan på servern ”{name}”.",
+      "isInAndServerIs": "{label} finns i {cityOf} och servern ”{name}” i {cityOf2}. En primär IP stannar på sin plats.",
+      "isNotAssignedToA": "{label} är inte tilldelad någon server.",
+      "livesInNetworkZoneServer": "{label} finns i nätverkszonen {value}. Servern ”{name}” finns i {value2}. Välj en server i {value3}.",
+      "powerOffServerFirst": "Stäng av servern ”{name}” först. {what}",
+      "primaryIpNotFound": "Primär IP hittades inte.",
+      "serverAlreadyHasThePrimary": "Servern ”{name}” har redan den primära {ipTypeLabel} {current}. Ta bort tilldelningen av den först.",
+      "theAddressIsNotPart": "Adressen {address} är inte en del av {ip}.",
+      "useAtMost253Characters": "Använd högst 253 tecken."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "En lastbalanserare med namnet ”{name}” finns redan. Välj ett annat namn.",
+      "allowsServicesAndTargetsHas": "{typeLabel} tillåter {services} tjänster och {targets} mål. ”{name}” har {length} och {length2}.",
+      "anHttpHealthCheckNeeds": "En HTTP-hälsokontroll behöver en sökväg.",
+      "anHttpsServiceNeedsA": "En HTTPS-tjänst behöver ett certifikat.",
+      "enterAPortNumber": "Ange ett portnummer.",
+      "loadBalancerNotFound": "Lastbalanseraren hittades inte.",
+      "networkHasNoSubnetIn": "Nätverket ”{name}” har inget subnät i {value}. Lägg till ett först.",
+      "onlyHttpsServicesRedirectHttp": "Bara HTTPS-tjänster omdirigerar HTTP.",
+      "onlyHttpsServicesUseCertificates": "Bara HTTPS-tjänster använder certifikat.",
+      "serverAndShareNoNetwork": "Servrarna ”{name}” och ”{name2}” delar inget nätverk. Anslut båda till ett nätverk eller använd den offentliga IP:n.",
+      "serverIsAlreadyATarget": "Servern ”{name}” är redan ett mål för ”{name2}”.",
+      "serverIsNotATarget": "Servern ”{name}” är inte ett mål för ”{name2}”.",
+      "tcpServicesHaveNoSticky": "TCP-tjänster har inga fasta sessioner.",
+      "thePathStartsWith": "Sökvägen börjar med ”/”.",
+      "useAPortFrom1": "Använd en port från 1 till 65535.",
+      "useCodesLike200Or": "Använd koder som ”200” eller ”2??”.",
+      "useLettersDigitsAnd": "Använd bokstäver, siffror, - och _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Ett nätverk med namnet ”{name}” finns redan. Välj ett annat namn.",
+      "detachFromTheSubnetFirst": "Koppla först från {value} från subnätet.",
+      "enterAnIpRange": "Ange ett IP-intervall.",
+      "enterAnIpv4AddressSuch": "Ange en IPv4-adress som 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Ange en IPv4-adress som 10.0.1.5.",
+      "networkHasNoSubnet": "Nätverket ”{name}” har inget subnät {ipRange}.",
+      "networkStillHasDetachThem": "Nätverket ”{name}” har fortfarande servrar anslutna: {serverList}. Koppla från dem först.",
+      "pickAServer": "Välj en server.",
+      "serverAlreadyUsesPickAnother": "Servern ”{name}” använder redan {ip}. Välj en annan IP.",
+      "serverIsAlreadyInNetwork": "Servern ”{name}” finns redan i nätverket ”{name2}”.",
+      "serverIsInNetworkZone": "Servern ”{name}” finns i nätverkszonen {value}. Nätverket ”{name2}” har inget subnät där. Lägg först till ett subnät i {value2}.",
+      "serverIsNotInNetwork": "Servern ”{name}” finns inte i nätverket ”{name2}”.",
+      "theIpIsNotInside": "IP:n {ip} ligger inte i något subnät i {zone}. Använd en IP från {value}.",
+      "theIpIsReservedFor": "IP:n {ip} är reserverad för nätverket och dess gateway. Välj en annan IP.",
+      "thePrefixOfMustBe": "Prefixet för ”{value}” får vara högst /{bits}.",
+      "theRangeOverlapsTheSubnet": "Intervallet {ipRange} överlappar subnätet {subnetLabel}.",
+      "useAPrefixFromTo": "Använd ett prefix från /{min} till /{max}.",
+      "useAPrivateRangeInside": "Använd ett privat intervall inom 10.0.0.0/8, 172.16.0.0/12 eller 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Använd ett IPv4-intervall på /{SUBNET_PREFIX_MAX} eller större.",
+      "useAtMostCharacters": "Använd högst {MAX_RESOURCE_NAME_LENGTH} tecken.",
+      "useLettersDigitsDotsDashes": "Använd bokstäver, siffror, punkter, bindestreck och understreck. Börja och sluta med en bokstav eller siffra."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucketen svarade {status}.",
+      "theBucketCouldNotBe": "Bucketen gick inte att nå.",
+      "theTargetMustBeAn": "Målet måste vara en absolut sökväg till en ny eller tom mapp. En återställning skriver aldrig i en befintlig mapp."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Ett paket har högst {MAX_BUNDLE_STEPS} steg.",
+      "aBundleNeedsAStep": "Ett paket behöver ett steg.",
+      "approveDestructivePlansOneAt": "Godkänn destruktiva planer en i taget: {value}.",
+      "destructiveChangesNeedApprovalIn": "Destruktiva ändringar kräver godkännande i Soroi Deploy.",
+      "itWouldNowCostMore": "Det skulle nu kosta mer än du godkände. Planera det igen.",
+      "itWouldNowDeleteOr": "Det skulle nu radera eller skriva över något. Planera det igen.",
+      "itWouldNowNeedApproval": "Det skulle nu kräva godkännande. Planera det igen.",
+      "paidChangesFromAgentsNeed": "Betalda ändringar från agenter kräver godkännande i Soroi Deploy.",
+      "stepHasNoResultYet": "Steget ”{step}” har inget resultat än.",
+      "stepKeyIsUsedTwice": "Stegnyckeln ”{key}” används två gånger.",
+      "stepOfFailed": "Steg {value} av {length} ({title}) misslyckades: {message} {kept}",
+      "stepRefersToWhichDoes": "Steget ”{key}” hänvisar till ”{step}”, som inte körs före det.",
+      "stepReturnedNo": "Steget ”{step}” returnerade ingen {value}.",
+      "theStoredInputDoesNot": "Den sparade indatan stämmer inte med planen. Planera ändringen igen.",
+      "thisChangeCostsMoreThan": "Den här ändringen kostar mer än vad som återstår av tokens månatliga utgiftstak.",
+      "thisPlanExpiredPlanThe": "Den här planen har gått ut. Planera ändringen igen.",
+      "thisPlanIsAlready": "Den här planen är redan {status}.",
+      "thisPlanIsNoLonger": "Den här planen väntar inte längre.",
+      "thisPlanIsWaitingFor": "Den här planen väntar på godkännande.",
+      "thisTokenIsReadOnly": "Den här token är skrivskyddad. Skapa en token med läs- och skrivrätt för att göra ändringar.",
+      "thisTokenIsReadOnly2": "Den här token är skrivskyddad.",
+      "thisWorkspaceIsSuspended": "Den här arbetsytan är avstängd.",
+      "unknownOperation": "Okänd åtgärd ”{operation}”."
+    },
+    "patching": {
+      "asksForSetItTo": "Begär {label} {requested}{where}. Sätt den till {name} så patchar Soroi Deploy den själv.",
+      "doesNotHave": "Saknar {value}",
+      "doesNotNeedARestart": "{name} behöver ingen omstart.",
+      "has": "Har {name} {installed}",
+      "hasInstallsByItselfWith": "Har {name} {installed}. {fixVersion} installeras själv med de dagliga säkerhetsuppdateringarna",
+      "hasNotReportedItsPackages": "Har inte rapporterat sina paket än. Dess agent uppdaterar sig snart",
+      "notFound": "{what} hittades inte.",
+      "patchedAutomaticallyOn": "Patchad automatiskt på {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Patchad automatiskt på {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Patchad automatiskt på {serverName}: {label} {version}",
+      "patchedOnPostgres": "Patchad på {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres har inte rapporterat sin version än",
+      "postgresOnAlreadyRunsThe": "Postgres på {name} kör redan {version}, den senaste {version2}-versionen.",
+      "postgresOnIsNotReady": "Postgres på {name} är inte redo.",
+      "postgresRestartsOnThePatched": "Postgres startar om på den patchade imagen",
+      "restartsOtherwiseItRestartsBy": "{value}. Startar om {name}, {downtime}. Annars startar den om själv kl. {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Kör {label} {version}",
+      "runs2": "Kör {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Kör {label} {version}. {target} installeras själv med de dagliga uppdateringarna",
+      "runsKernel": "Kör kärnan {kernel}",
+      "runsNewerThanTheFixed": "Kör {label} {version}, nyare än de åtgärdade linjerna",
+      "runsNoFixedReleaseYet": "Kör {label} {version}. Ingen åtgärdad version än",
+      "runsPostgres": "Kör Postgres {version}",
+      "runsPostgresNewerThanThe": "Kör Postgres {version}, nyare än de åtgärdade linjerna",
+      "runsPostgresNoFixedRelease": "Kör Postgres {version}. Ingen åtgärdad version än",
+      "runsPostgresWhichGetsNo": "Kör Postgres {version}, som inte får någon åtgärd. En ny huvudversion kräver en ny server",
+      "runsSoroiDeployBuildsIt": "Kör {label} {version}. Soroi Deploy bygger den igen med {target} inom en timme, utan driftstopp",
+      "runsTheFixIsOnly": "Kör {label} {version}. Åtgärden finns bara i en annan huvudversion. Soroi Deploy behåller den här, och dess åtgärd installeras själv när den släpps",
+      "runsWhichGetsNoFix": "Kör {label} {version}, som inte får någon fix. Flytta appen till en nyare {label2}-linje",
+      "setTheVersionToSo": "Ställ in {label}-versionen på {name} så patchar Soroi Deploy den själv.",
+      "sharedPostgres": "Delad Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy känner ännu inte till den nyaste Postgres {version}.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy bygger {name} igen med den nyaste {label}-patchen",
+      "soroiDeployRunsYourPushed": "Soroi Deploy kör din pushade image som den är. Bygg den igen i CI med {label} {target} eller nyare.",
+      "theAutomaticBuildDidNot": "Det automatiska bygget gav inte {label} {target}. Öppna dess driftsättningslogg",
+      "theDockerfileSBaseImage": "Dockerfilens basimage sätter {label} {version}. Använd en tagg med bara releaselinjen och pusha sedan.",
+      "theFixedKernelIsInstalled": "Den fixade kärnan är installerad. {text}",
+      "theSoroiDeployAgentOn": "Soroi Deploy-agenten på {name} uppdaterar sig själv först. Försök igen om några minuter.",
+      "ubuntuHasNotShippedThe": "Ubuntu har inte släppt fixen än. Den installeras av sig själv när den kommer"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Det finns redan en placeringsgrupp som heter ”{name}”. Välj ett annat namn.",
+      "placementGroupNotFound": "Placeringsgruppen hittades inte.",
+      "placementGroupStillHasRemove": "Placeringsgruppen ”{name}” har fortfarande servrar ({count}). Ta bort dem från gruppen eller radera dem först."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS är inte JSON.",
+      "urlCannotEndWithA": "URL:en får inte sluta med snedstreck"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Tillåt minst 1 arbetsyta.",
+      "allowAtMost10000Workspaces": "Tillåt högst 10000 arbetsytor.",
+      "enterAWholeNumber": "Ange ett heltal.",
+      "thisDoesNotLookLike": "Det här ser inte ut som en Hetzner API-token.",
+      "useAtMost64Characters": "Använd högst 64 tecken."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "En delad databas hör till en app. Lägg till en app eller välj databasen ”dedicated”.",
+      "addAnSshKeyFirst": "Lägg till en SSH-nyckel först. Soroi Deploy sätter aldrig root-lösenord, så du loggar in med nyckeln.",
+      "noServerIsAvailableIn": "Ingen {value}-server finns i {locationLabel} just nu. Välj en annan plats eller storlek.",
+      "soroiDeployFoundNoFree": "Soroi Deploy hittade inget ledigt privat intervall för projektets nätverk. Ta bort ett nätverk eller konfigurera databasen från sidan Databaser.",
+      "ubuntuIsNotAvailableRight": "Ubuntu är inte tillgängligt just nu. Försök igen senare.",
+      "useAtMostCharacters": "Använd högst {MAX_PROJECT_NAME_LENGTH} tecken."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "En server kan inte flytta mellan x86 och Arm. Välj en typ med samma arkitektur.",
+      "aServerNamedAlreadyExists": "Det finns redan en server som heter ”{name}” eller som väntar på lager. Välj ett annat namn.",
+      "aServerNamedAlreadyExists2": "Det finns redan en server som heter ”{name}”. Välj ett annat namn.",
+      "aServerNeedsAPublic": "En server behöver en publik IP eller ett privat nätverk. Slå på IPv4 eller IPv6, eller välj ett nätverk.",
+      "addAtLeastOneSsh": "Lägg till minst en SSH-nyckel. Soroi Deploy skapar aldrig root-lösenord.",
+      "anAppServerNeedsAn": "En appserver behöver en Ubuntu-image och ställer in sin egen användardata.",
+      "anAppServerNeedsThe": "En appserver behöver brandväggen ”{WEB_FIREWALL_NAME}”. Välj högst {value} andra brandväggar.",
+      "appServersRunOnX86": "Appservrar körs bara på x86-servertyper. Välj en x86-typ, t.ex. CX23.",
+      "backupsAreAlreadyOnFor": "Säkerhetskopior är redan på för ”{name}”.",
+      "checkTheServerDetailsAnd": "Kontrollera serverns uppgifter och försök igen.",
+      "dedicatedVcpuServersUnlockAfter": "Servrar med dedikerad vCPU låses upp efter din första betalda faktura.",
+      "hasAGbDiskHas": "{label} har en disk på {diskGb} GB. ”{label2}” har en disk på {primaryDiskGb} GB.",
+      "hasAGbDiskHas2": "{value} har en disk på {diskGb} GB. ”{name}” har en disk på {primaryDiskGb} GB, så den kan bara flytta till typer med minst så mycket.",
+      "imageIsNotAvailableFor": "Imagen ”{nameOrId}” är inte tillgänglig för den här servern.",
+      "imageIsNotAvailableFor2": "Imagen ”{name}” är inte tillgänglig för {arch}-servrar.",
+      "isInStockInNow": "{label} finns i lager i {city} nu. Starta eller ändra storlek direkt.",
+      "isNotAvailableInRight": "{value} är inte tillgänglig i {cityOf} just nu. Välj en annan plats eller servertyp.",
+      "isNotAvailableInRight2": "{value} är inte tillgänglig i {cityOf} just nu.",
+      "isNotSoldInPick": "{label} säljs inte i {city}. Välj en annan plats eller servertyp.",
+      "itIsAlreadyCancelled": "Den är redan avbruten.",
+      "pickASystemImageOr": "Välj en systemimage eller en ögonblicksbild att starta från.",
+      "pickAtMostFirewalls": "Välj högst {MAX_TENANT_FIREWALLS_PER_SERVER} brandväggar.",
+      "queuedChangeNotFound": "Ändringen i kön hittades inte.",
+      "resizedToButTheServer": "Storleken ändrades till {value}, men servern startade inte. Slå på den från serversidan.",
+      "serverIsLaunchingButSoroi": "Servern ”{name}” startar, men Soroi Deploy kunde inte slå på säkerhetskopior. Slå på dem från serversidan.",
+      "serverTypesAndPricesAre": "Servertyper och priser är inte tillgängliga just nu. Försök igen om en minut.",
+      "shutDownFirstTheServer": "Stäng av ”{name}” först. Servertypen ändras bara när servern är avstängd.",
+      "snapshotIsForServersIs": "Ögonblicksbilden ”{name}” är för {value}-servrar. {value2} är {arch}.",
+      "snapshotIsNotReadyTo": "Ögonblicksbilden ”{name}” är inte redo att starta från.",
+      "snapshotNeedsAGbDisk": "Ögonblicksbilden ”{name}” behöver en disk på {diskSizeGb} GB. {value} har {diskGb} GB. Välj en större servertyp.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy har redan börjat, så den kan inte längre avbrytas.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy startade om medan den startade den här servern. Kontrollera serverlistan innan du köar den igen.",
+      "theResizeDidNotFinish": "Storleksändringen blev inte klar inom 20 minuter. ”{value}” tillämpades inte.",
+      "theServerDidNotShut": "Servern stängdes inte av inom 5 minuter, så Soroi Deploy ändrade inte dess storlek.",
+      "theServerNoLongerExists": "Servern finns inte längre.",
+      "unknownServerType": "Okänd servertyp ”{typeName}”.",
+      "userDataIsLimitedTo": "Användardata är begränsad till 32 KiB.",
+      "volumeIsAttachedToAnother": "Volymen ”{name}” är kopplad till en annan server. Koppla loss den först.",
+      "volumeIsInAServer": "Volymen ”{name}” finns i {cityOf}. En server kan bara använda volymer på sin egen plats."
+    },
+    "snapshots": {
+      "backupNotFound": "Säkerhetskopian hittades inte.",
+      "enterADescription": "Ange en beskrivning.",
+      "removeControlCharacters": "Ta bort kontrolltecken.",
+      "snapshotNotFound": "Ögonblicksbilden hittades inte.",
+      "theSnapshotIsForServers": "Ögonblicksbilden är för {architecture}-servrar och ”{serverName}” är {architecture2}. Välj en server med samma arkitektur.",
+      "theSnapshotIsNotReady": "Ögonblicksbilden är inte klar än. Försök igen när den är tillgänglig.",
+      "theSnapshotNeedsAGb": "Ögonblicksbilden behöver en disk på {diskSizeGb} GB och ”{serverName}” har {primaryDiskGb} GB. Välj en större server.",
+      "useAtMost100Characters": "Använd högst 100 tecken."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Det finns redan en SSH-nyckel som heter ”{name}”. Välj ett annat namn.",
+      "pasteTheKeyAsOne": "Klistra in nyckeln på en rad.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Ta bort kontrolltecken från namnet.",
+      "rsaKeysNeedAtLeast": "RSA-nycklar behöver minst {MIN_RSA_BITS} bitar. Den här nyckeln har {bits}. Använd en ED25519-nyckel.",
+      "soroiDeployCannotAddThis": "Soroi Deploy kan inte lägga till den här nyckeln. Varje publik nyckel kan läggas till en gång. Skapa en ny nyckel för den här arbetsytan.",
+      "sshKeyNotFound": "SSH-nyckeln hittades inte.",
+      "theKeyDataIsDamaged": "Nyckeldatan är skadad. Kopiera nyckeln igen.",
+      "thisIsAPrivateKey": "Det här är en privat nyckel. Klistra in den publika nyckeln från .pub-filen.",
+      "thisKeyIsTooLong": "Den här nyckeln är för lång.",
+      "useAnOpensshPublicKey": "Använd en publik OpenSSH-nyckel som börjar med ssh-ed25519, ssh-rsa eller ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Du har redan lagt till den här nyckeln som ”{name}”."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Det finns redan en Storage Box som heter ”{name}”. Välj ett annat namn.",
+      "enterAFolderEG": "Ange en mapp, t.ex. backups/web-1.",
+      "isNotSoldInPick": "{type} säljs inte i {cityOf}. Välj en av dessa platser: {where}.",
+      "onlyAPersonCanCreate": "Bara en person kan skapa Storage Box-lösenord.",
+      "pickADayOfThe": "Välj en veckodag eller en dag i månaden, inte båda.",
+      "pickAStorageBoxType": "Välj en Storage Box-typ, t.ex. bx11.",
+      "storageBoxNotFound": "Storage Box hittades inte.",
+      "storageBoxTypeIsNot": "Storage Box-typen {type} säljs inte. Välj en annan typ.",
+      "subAccountNotFound": "Underkontot hittades inte.",
+      "theFolderCannotContainOr": "Mappen får inte innehålla ”.” eller ”..”.",
+      "thisPasswordWasShownAlready": "Det här lösenordet har redan visats. Återställ det för att få ett nytt.",
+      "useARelativeFolderSuch": "Använd en relativ mapp som backups/web-1, utan mellanslag.",
+      "isNotSoldInPickAnother": "{type} säljs inte i {cityOf}. Välj en annan plats."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Det finns redan en volym som heter ”{name}”. Välj ett annat namn.",
+      "serverIsInAndThe": "Servern ”{name}” finns i {place} och volymen i {place2}. En volym kan bara kopplas till en server på sin egen plats.",
+      "useWholeGigabytes": "Använd hela gigabyte.",
+      "volumeAlreadyHasGb": "Volymen ”{name}” har redan {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Volymen ”{name}” är kopplad till servern {serverLabel}. Koppla loss den först.",
+      "volumeIsNotAttachedTo": "Volymen ”{name}” är inte kopplad till någon server.",
+      "volumeNotFound": "Volymen hittades inte.",
+      "volumesAreAtLeastGb": "Volymer är minst {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Volymer är högst {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Volymer kan bara växa. ”{name}” har {from} GB. Välj mer än {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Ingen Soroi-användare {value}.",
+      "noSoroiWorkspace": "Ingen Soroi-arbetsyta ”{value}”.",
+      "noSoroiWorkspace2": "Ingen Soroi-arbetsyta {value}.",
+      "ownsNoSoroiWorkspace": "{value} äger ingen Soroi-arbetsyta.",
+      "ownsWorkspacesNameOne": "{value} äger {length} arbetsytor. Ange en.",
+      "thisWorkspaceIsSuspendedContact": "Den här arbetsytan är avstängd. Kontakta supporten för att återställa den.",
+      "workspacesAreCalledUseAn": "{length} arbetsytor heter ”{value}”. Använd ett id."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Tillämpa på servrar",
+      "cancel": "Avbryt",
+      "applyFirewall": "Tillämpa brandvägg",
+      "limit": "En server kan ha {max} brandväggar, inklusive Soroi Deploys skydd för utgående trafik. Gratis.",
+      "limitReached": "gränsen för brandväggar nådd"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Skapa brandvägg",
+      "inboundTrafficIsAllowed": "Inkommande trafik tillåts bara där en regel tillåter den. Utgående e-postportar 25 och 465 förblir blockerade. Gratis.",
+      "name": "Namn",
+      "cancel": "Avbryt"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Radera brandvägg",
+      "rules": "Regler",
+      "discardChanges": "Ignorera ändringar",
+      "saveRules": "Spara regler",
+      "appliedTo": "Tillämpad på",
+      "notAppliedToAny": "Inte tillämpad på någon server än.",
+      "savedRulesApplyAt": "Sparade regler gäller direkt för alla servrar som listas här.",
+      "removeFirewall": "Ta bort brandvägg",
+      "protects": "Skyddar {count, plural, one {# server} other {# servrar}}",
+      "renameFirewall": "Byt namn på brandvägg",
+      "removeFrom": "Ta bort brandväggen från {server}"
+    },
+    "firewallList": {
+      "firewalls": "Brandväggar",
+      "rulesForTheTraffic": "Regler för trafiken som når dina servrar.",
+      "noFirewallsYet": "Inga brandväggar än",
+      "createAFirewallThen": "Skapa en brandvägg och tillämpa den sedan på dina servrar"
+    },
+    "ruleEditor": {
+      "presets": "Förval",
+      "descriptionOptional": "Beskrivning (valfri)",
+      "noRulesAServer": "Inga regler. En server med den här brandväggen tar inte emot någon inkommande trafik.",
+      "addRule": "Lägg till regel",
+      "inbound": "Inkommande",
+      "outbound": "Utgående",
+      "from000": "Från 0.0.0.0/0, ::/0",
+      "to000": "Till 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres från privat nätverk",
+      "pingPreset": "Ping",
+      "rulePort": "Regel {n} port",
+      "ruleSources": "Regel {n} källor",
+      "ruleDestinations": "Regel {n} mål",
+      "removeRule": "Ta bort regel {n}",
+      "ruleDescription": "Regel {n} beskrivning",
+      "portsPlaceholder": "22 eller 1024-5000",
+      "noPorts": "inga portar"
+    },
+    "created": "Brandväggen ”{name}” skapades."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} i Soroi Deploy",
+      "newApp": "Ny app",
+      "newServer": "Ny server",
+      "jumpAnywhere": "Hoppa var som helst",
+      "startWithOneApp": "Börja med en appserver. Lägg sedan till dina appar från GitHub. Många små appar delar en server.",
+      "putYourAppsOn": "Lägg dina appar på den: många små appar delar en server."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "En tom startramp",
+      "yourServersShowUp": "Dina servrar visas här som planeter och dina appar som deras månar.",
+      "newServer": "Ny server"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Senaste driftsättningar",
+      "allApps": "Alla appar"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Minne",
+      "disk": "Disk",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Inga appar än",
+      "memoryLabel": "{server} minne",
+      "diskLabel": "{server} disk",
+      "cpuLabel": "{server} CPU"
+    },
+    "launchCard": {
+      "free": "Gratis",
+      "mo": "/mån",
+      "priceUnavailable": "Pris ej tillgängligt"
+    },
+    "stackAppChip": {
+      "live": "Live",
+      "deploying": "Driftsätts",
+      "down": "Nere",
+      "stopped": "Stoppad",
+      "aria": "App {name}, {state}"
+    },
+    "load": {
+      "calm": "Lugn",
+      "busy": "Upptagen",
+      "hot": "Het",
+      "maxed": "Fullt belastad"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Minne",
+      "disk": "Disk"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# app} other {# appar}} live.",
+      "deployingNote": "Driftsätter {names}.",
+      "down": "{count, plural, one {{names} är nere} other {{names} är nere}}",
+      "otherLive": "{count, plural, one {# annan app} other {# andra appar}} live.",
+      "serverState": "{name} är {state}",
+      "pressure": "{part} på {percent}.",
+      "deploying": "Driftsätter {names}",
+      "serversCalm": "Servrarna är lugna.",
+      "ready": "Servrarna är redo",
+      "allLive": "{count, plural, one {Appen är live} other {Alla # appar är live}}",
+      "calm": "{count, plural, one {Servern är lugn.} other {# servrar, alla lugna.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Väntar på namnservrar",
+      "provisioning": "Konfigureras",
+      "available": "Körs",
+      "active": "Aktiv"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Databashosting"
+    }
+  },
+  "language": {
+    "label": "Språk"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI-agenter",
+      "agentsSuchAsClaude": "Agenter som Claude Code ansluter till alla Soroi-appar på en gång. Betalda och destruktiva ändringar väntar på ditt godkännande här. Anslut en agent och välj vad den får göra i Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Hem",
+    "apps": "Appar",
+    "servers": "Servrar",
+    "databases": "Databaser",
+    "domains": "Domäner",
+    "approvals": "Godkännanden",
+    "sshKeys": "SSH-nycklar",
+    "firewalls": "Brandväggar",
+    "vulnerabilities": "Sårbarheter",
+    "buckets": "Buckets",
+    "costs": "Kostnader",
+    "audit": "Granskningslogg",
+    "settings": "Inställningar"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Byt namn",
+      "name": "Namn",
+      "cancel": "Avbryt"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Lägg till subnät",
+      "networkZone": "Nätverkszon",
+      "ipRange": "IP-intervall",
+      "itMustNotOverlap": "Det får inte överlappa ett annat subnät.",
+      "cancel": "Avbryt",
+      "description": "Ett intervall inom {range} för servrar i en nätverkszon."
+    },
+    "attachServerDialog": {
+      "attachServer": "Koppla server",
+      "server": "Server",
+      "pickAServer": "Välj en server",
+      "privateIp": "Privat IP",
+      "optionalLeaveEmptyAnd": "Valfritt. Lämna tomt så väljer Soroi Deploy en ledig IP.",
+      "cancel": "Avbryt",
+      "description": "Servrar i {zones} kan gå med. Gratis.",
+      "descriptionNoZone": "Servrar i en zon med ett subnät kan gå med. Gratis."
+    },
+    "networkTopology": {
+      "noServersAttached": "Inga kopplade servrar",
+      "aria": "Nätverket {name} med {subnets, plural, one {# subnät} other {# subnät}} och {servers, plural, one {# server} other {# servrar}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Låsta kopior av den beständiga mappen",
+      "theLockedBackupBucket": "Den låsta backup-bucketen är inte konfigurerad, så inga kopior görs. Ange OFFSITE_*-värdena i Soroi Deploys .env.",
+      "noCopyYetThe": "Ingen kopia än. Den första startar natten efter appens första driftsättning.",
+      "lastTry": "Senaste försök",
+      "utc": "{value} UTC",
+      "toRestoreRun": "För att återställa, kör",
+      "onTheSoroiDeploy": "på Soroi Deploy-servern. Den rör aldrig den levande mappen.",
+      "description": "Varje natt efter {hour}:00 UTC packar Soroi Deploy den här mappen, krypterar den och kopierar den till den låsta backup-bucketen. SQLite-filer kopieras under en paus på några sekunder. Varje kopia sparas i {days} dagar och ingen kan radera den tidigare. Mappar över {size} hoppas över."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Låsta kopior",
+      "theLockedBackupBucket": "Den låsta backup-bucketen är inte konfigurerad, så inga kopior görs. Ange OFFSITE_*-värdena i Soroi Deploys .env.",
+      "noCopyYetThe": "Ingen kopia än. Den första startar inom 15 minuter efter att en databas är redo.",
+      "lastCopyFailed": "Senaste kopian misslyckades: {lastError}",
+      "lastCopy": "Senaste kopia",
+      "noCopyMadeYet": "Ingen kopia gjord än",
+      "description": "Varje natt efter {hour}:00 UTC kopierar Soroi Deploy varje databas, krypterad, till den låsta backup-bucketen. Varje kopia sparas i {days} dagar och ingen kan radera den tidigare, inte ens du."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Förloppet är inte tillgängligt: {message}",
+      "connectingToMissionControl": "Ansluter till kontrollrummet"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Det här händer:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Debiteras nu, en gång, exkl. moms",
+      "perMonthExclVat": "Per månad, exkl. moms",
+      "vatIsAddedAt": "Moms läggs till i kassan baserat på din faktureringsadress."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Stegen körs i den här ordningen. Om ett misslyckas stannar Soroi Deploy där och behåller det som de tidigare stegen skapade. Inget ångras automatiskt.",
+      "free": "Gratis"
+    },
+    "planStepList": {
+      "waiting": "Väntar",
+      "working": "Arbetar",
+      "done": "Klar",
+      "failed": "Misslyckades",
+      "skipped": "Hoppades över"
+    }
+  },
+  "pageTitles": {
+    "approval": "Godkännande",
+    "approvals": "Godkännanden",
+    "app": "App",
+    "apps": "Appar",
+    "newApp": "Ny app",
+    "audit": "Granskningslogg",
+    "buckets": "Buckets",
+    "costs": "Kostnader",
+    "databases": "Databaser",
+    "sharedPostgres": "Postgres på appservern",
+    "domains": "Domäner",
+    "firewall": "Brandvägg",
+    "firewalls": "Brandväggar",
+    "server": "Server",
+    "servers": "Servrar",
+    "launchServer": "Starta server",
+    "settings": "Inställningar",
+    "sshKeys": "SSH-nycklar",
+    "vulnerabilities": "Sårbarheter",
+    "notEnabled": "Deploy är inte aktiverat",
+    "description": "Dina appar på din egen server.",
+    "database": "Databas",
+    "createDatabase": "Skapa databas"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "På dina servrar"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# patch} other {# patchar}} installerades automatiskt den här veckan",
+      "noPatchesNeededThis": "Inga patchar behövs den här veckan",
+      "ready": "{count, plural, one {# patch} other {# patchar}} redo att bekräfta"
+    },
+    "patchApplyButton": {
+      "apply": "Installera",
+      "postgresRestartsOnThe": "Postgres startar om på den patchade avbildningen.",
+      "theServerRestartsNow": "Servern startar om nu.",
+      "restartPostgres": "Starta om Postgres",
+      "restartServer": "Starta om servern"
+    },
+    "readyPatches": {
+      "readyToApply": "Redo att installera"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Åtgärda i din apps kod",
+      "notOnYourServers": "Inte på dina servrar",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { och # till} other { och # till}}",
+      "lineServer": "{state} på {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { och # till} other { och # till}}"
+    },
+    "fixState": {
+      "patched": "Patchad",
+      "patchesItself": "Patchar sig själv",
+      "patchReady": "Patch redo",
+      "notAffected": "Påverkas inte",
+      "fixInYourApp": "Åtgärda i din app",
+      "waitingForAFix": "Väntar på en åtgärd",
+      "notKnownYet": "Inte känt än"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Förloppet är inte tillgängligt: {message}",
+      "connectingToMissionControl": "Ansluter till kontrollrummet",
+      "everythingBelowRunsNow": "Allt nedan körs nu. Servern startar klart om en minut.",
+      "stopped": "Soroi Deploy stannade vid steget som misslyckades och behöll det som de tidigare stegen skapade. Inget ångrades.",
+      "step": "Steg {step} av {total}. Du kan lämna sidan: konfigurationen fortsätter.",
+      "setUpAnotherProject": "Konfigurera ett annat projekt",
+      "startOver": "Börja om",
+      "ready": "{name} är klar",
+      "setupStopped": "Konfigurationen av {name} stannade",
+      "settingUp": "Konfigurerar {name}"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Öppna",
+      "sshCommand": "SSH-kommando",
+      "theIpAddressShows": "IP-adressen visas på serversidan om en stund.",
+      "databaseOnTheServer": "Databas {name} på servern",
+      "theAppAlreadyHas": "Appen har redan DATABASE_URL. Lösenordet visas en gång, på appens flik Databas.",
+      "database": "Databas {name}",
+      "connectionLink": "anslutningslänk",
+      "itStartsInA": "Den startar inom några minuter. Lösenordet visas en gång, på databassidan. Anslut från din server via det privata nätverket.",
+      "domain": "Domän {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy registrerade {name} i ditt namn och pekade den mot de här namnservrarna. Det kan ta några timmar innan den fungerar överallt.",
+      "setTheseNameserversWhere": "Ange de här namnservrarna där du köpte {name}. Bytet kan ta några timmar.",
+      "extraDiskMountedUnder": "Extra disk {name}, monterad under /mnt",
+      "app": "App {name}",
+      "theFirstDeployStarts": "Den första driftsättningen startar när servern är klar. Varje push driftsätter igen.",
+      "nextDeployYourApp": "Nästa: driftsätt din app",
+      "pushFromGithubOr": "Pusha från GitHub eller GitLab så bygger och kör Soroi Deploy den på den här servern.",
+      "newApp": "Ny app",
+      "watchTheFirstDeploy": "Följ den första driftsättningen",
+      "openApp": "Öppna appen"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Det här händer, i den här ordningen, när du startar:",
+      "back": "Tillbaka",
+      "launchFor": "Starta för {price}",
+      "nowPlusMonthly": "{once} nu + {monthly}/mån"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Stäng",
+      "gitConnected": "{provider} är ansluten. Välj ett repo under Ny app."
+    },
+    "settings": {
+      "settings": "Inställningar",
+      "yourAccountWorkspaceAnd": "Ditt konto, din arbetsyta och dina agenter."
+    },
+    "appsNew": {
+      "moveTitle": "Flytta {name}",
+      "title": "Ny app",
+      "moveDescription": "Driftsätt samma repo på en ny server. Ta bort den gamla appen när den nya är live.",
+      "description": "Välj ett repo och en server. Soroi Deploy bygger den, ger den HTTPS och driftsätter varje push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Dagliga säkerhetskopior",
+      "turnOffAndDelete": "Stäng av och ta bort säkerhetskopior",
+      "turnOnBackups": "Slå på säkerhetskopior"
+    },
+    "dangerZone": {
+      "dangerZone": "Farozon",
+      "eachChangeShowsIts": "Varje ändring visar sin exakta plan innan den körs.",
+      "resize": "Ändra storlek",
+      "changeVcpuMemoryAnd": "Ändra vCPU, minne och disk. Servern måste vara avstängd.",
+      "rebuild": "Bygg om",
+      "eraseTheDiskAnd": "Radera disken och installera ett nytt operativsystem. IP-adresserna behålls.",
+      "delete": "Ta bort",
+      "deleteTheServerIts": "Ta bort servern, dess disk och dess IP-adresser med automatisk borttagning. Volymer behålls."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Ta bort server",
+      "deleting": "Servern ”{name}” tas bort."
+    },
+    "diskChoice": {
+      "disk": "Disk",
+      "cpuMemoryAndDisk": "CPU, minne och disk",
+      "growTheDiskTo": "Utöka disken till {targetDiskGb} GB utan extra kostnad. Du kan inte gå tillbaka till {type} eller någon typ med mindre disk.",
+      "cpuAndMemoryOnly": "Bara CPU och minne",
+      "keepTheGbDisk": "Behåll disken på {currentDiskGb} GB. Du kan gå ner till {type} igen senare."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Använd disk",
+      "gbFree": "{label} · {memoryGb} GB ledigt",
+      "buildsFailWhenNo": "Byggen misslyckas när utrymmet tar slut. Ta bort appar du inte använder, eller byt till en server med större disk.",
+      "theDiskIsAlmost": "Disken är nästan full.",
+      "theDiskIsFilling": "Disken håller på att bli full."
+    },
+    "launchServerWizard": {
+      "launchServer": "Starta server",
+      "pickWhereItRuns": "Välj var den körs och hur stor den är. Soroi Deploy installerar Ubuntu och gör den redo för appar med Docker, HTTPS och sin agent. Du ser planen och månadspriset innan något startar.",
+      "location": "Plats",
+      "serverType": "Servertyp",
+      "sshKeys": "SSH-nycklar",
+      "theseKeysCanLog": "De här nycklarna kan logga in som root.",
+      "networkingFirewallsAndBackups": "Nätverk, brandväggar och säkerhetskopior",
+      "firewallsAreOnBy": "Brandväggar är på som standard.",
+      "name": "Namn",
+      "alsoTheHostnameLowercase": "Även värdnamnet. Små bokstäver, siffror och bindestreck.",
+      "serverName": "Servernamn",
+      "advancedPrivateNetworkVolumes": "Avancerat: privat nätverk, volymer och placering",
+      "privateNetwork": "Privat nätverk",
+      "volumesAndPlacement": "Volymer och placering",
+      "attachFreeVolumesFrom": "Koppla lediga volymer från den här platsen. En spridd placeringsgrupp håller servrarna på olika värdar.",
+      "queueLaunch": "Lägg start i kö",
+      "youCanCancelIt": "Du kan avbryta den på sidan Servrar tills den startar."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Per månad, exkl. moms",
+      "about": "cirka {price}/h, debiteras per timme, med månadstak",
+      "launchServer": "Starta server",
+      "queueLaunch": "Lägg start i kö",
+      "youReviewTheExact": "Du granskar den exakta planen innan något körs."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Live-telemetri",
+      "theServerIsOff": "Servern är avstängd. Telemetrin fortsätter när den körs.",
+      "cpuAllCores": "CPU, alla kärnor",
+      "networkIn": "Nätverk in",
+      "networkOut": "Nätverk ut",
+      "memoryUsedLast24": "Använt minne, senaste 24 timmarna",
+      "diskUsedLast24": "Använd disk, senaste 24 timmarna",
+      "unavailable": "telemetri är inte tillgänglig",
+      "every": "var {seconds}:e s · senaste 5 min"
+    },
+    "locationPicker": {
+      "location": "Plats",
+      "noServerTypesAre": "Inga servertyper är tillgängliga här just nu.",
+      "soldOut": "slutsåld",
+      "types": "{count, plural, one {# typ} other {# typer}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Historik"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Mätvärden är inte tillgängliga just nu. Försök igen om en minut.",
+      "cpuAllCores": "CPU, alla kärnor",
+      "networkIn": "Nätverk in",
+      "networkOut": "Nätverk ut",
+      "memoryUsed": "Använt minne",
+      "diskUsed": "Använd disk"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Placeringsgrupp",
+      "none": "Ingen"
+    },
+    "powerMenu": {
+      "power": "Ström",
+      "cutsThePowerAt": "Bryter strömmen direkt",
+      "resetServer": "Återställ server",
+      "powerOffServer": "Bryt strömmen till servern"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Privat nätverk",
+      "noPrivateNetwork": "Inget privat nätverk",
+      "publicIpsAreEnough": "Publika IP-adresser räcker för appar.",
+      "noNetworkHasA": "Inget nätverk har ett subnät i {zone}.",
+      "noNetworkInThisZone": "Inget nätverk har ett subnät i den här zonen."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Bygg om",
+      "pickTheOperatingSystem": "Välj operativsystem. Nästa steg visar exakt vad som raderas.",
+      "pickAnImage": "Välj en avbildning",
+      "cancel": "Avbryt",
+      "reviewRebuild": "Granska ombyggnad",
+      "rebuildServer": "Bygg om servern",
+      "title": "Bygg om ”{name}”"
+    },
+    "renameServerDialog": {
+      "rename": "Byt namn",
+      "renameServer": "Byt namn på server",
+      "theOsHostnameOn": "Operativsystemets värdnamn på servern förblir som det är.",
+      "name": "Namn",
+      "cancel": "Avbryt",
+      "renamed": "Namnet ändrat till ”{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Ändra storlek",
+      "theTypeChangesOnly": "Typen ändras bara när servern är avstängd. Dina data finns kvar.",
+      "pickAServerType": "Välj en servertyp",
+      "isOutOfStock": "{upperCase} är slutsåld här. Soroi Deploy kontrollerar var {STOCK_CHECK_MINUTES}:e minut. När den finns i lager stänger Soroi Deploy av servern, ändrar storleken och startar den igen, så räkna med ungefär 1–2 minuters avbrott då. Om servern är avstängd då förblir den avstängd. Du kan avbryta på sidan Servrar tills det startar.",
+      "shutTheServerDown": "Stäng av servern först. Soroi Deploy ber operativsystemet att stanna, så inget går förlorat.",
+      "cancel": "Avbryt",
+      "queueResize": "Lägg storleksändring i kö",
+      "shutDownServer": "Stäng av servern",
+      "reviewResize": "Granska storleksändring",
+      "resizeServer": "Ändra storlek på servern",
+      "queued": "Storleksändringen av ”{name}” ligger i kö. Soroi Deploy kör den när det finns i lager.",
+      "title": "Ändra storlek på ”{name}”",
+      "outOfStockLast": "slutsåld ({last})",
+      "outOfStock": "slutsåld",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Ny app",
+      "sharedPostgresUpTo": "Delad Postgres, upp till {mb}",
+      "noSharedPostgresYet": "Ingen delad Postgres än",
+      "appsUseTheSystem": "· appar använder {apps}, systemet behåller {system}, {free} ledigt av {total}",
+      "noAppsHereYet": "Inga appar här än.",
+      "n24HCpu": "24 h: {cpuAvgPercent} % CPU · {bytes}",
+      "title": "Appar på den här servern ({count})",
+      "average": "Senaste 24 h: CPU {cpu} % och minne {memory} % i snitt.",
+      "dockerHttpsAndThe": "Docker, HTTPS och Soroi Deploy-agenten körs här. Många små appar kan dela den."
+    },
+    "serverBillingCard": {
+      "billing": "Fakturering",
+      "excludesVatBilledHourly": "Exkl. moms. Debiteras per timme, högst månadspriset.",
+      "thisMonthSoFar": "Den här månaden hittills",
+      "perMonth": "Per månad"
+    },
+    "serverDetail": {
+      "servers": "Servrar"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Starta server",
+      "servers": "Servrar",
+      "cloudServersInYour": "Molnservrar i din arbetsyta, debiteras per timme.",
+      "noServersYet": "Inga servrar än",
+      "launchAServerIn": "Starta en server på någon av sex platser. Den är klar på ungefär en minut."
+    },
+    "serverNetworkCard": {
+      "network": "Nätverk",
+      "noPublicIp": "Ingen publik IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Privata nätverk",
+      "firewalls": "Brandväggar",
+      "volumes": "Volymer",
+      "gb": "{sizeGb} GB",
+      "address": "{family}-adress",
+      "notSet": "inte angivet"
+    },
+    "serverSpecsCard": {
+      "specs": "Specifikationer",
+      "dailyBackups": "Dagliga säkerhetskopior",
+      "type": "Typ",
+      "memory": "Minne",
+      "disk": "Disk",
+      "architecture": "Arkitektur",
+      "image": "Avbildning",
+      "customImage": "Egen avbildning",
+      "created": "Skapad",
+      "window": "Fönster {window} UTC",
+      "off": "Av"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Logga in som root med en av dina <link>SSH-nycklar</link>.",
+      "logInToThe": "Logga in på servern",
+      "noPublicIp": "Ingen publik IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Servertyp",
+      "locked": "Låst"
+    },
+    "serverTypeTile": {
+      "mo": "/mån",
+      "outOfStockQueue": "Slutsåld · kö",
+      "notAvailableIn": "Inte tillgänglig i {city} just nu.",
+      "disk": "Disk",
+      "traffic": "Trafik",
+      "locked": "Låst",
+      "notIn": "Inte i {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Minne {label} · {round} %",
+      "diskGbFree": "Disk {label} · {round} % · {memoryGb} GB ledigt",
+      "cpu2": "CPU",
+      "mem": "Minne",
+      "disk": "Disk",
+      "used": "{name}: {percent} % använt"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy sätter aldrig något root-lösenord, så du behöver en nyckel för att logga in."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Läser in lagerhistorik…",
+      "stockHistoryIsUnavailable": "Lagerhistoriken är inte tillgänglig just nu.",
+      "latestInStockUtc": "Senast i lager, UTC",
+      "label": "När den fanns i lager de senaste {days} dagarna"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Väntar på lager",
+      "queued": "I kö",
+      "failed": "Misslyckades: {error}",
+      "open": "Öppna",
+      "history": "Historik",
+      "cancel": "Avbryt",
+      "description": "Soroi Deploy kontrollerar var {minutes}:e minut och kör var och en så fort dess plats har lager.",
+      "launchIn": "starta <type>{type}</type> i {city}",
+      "resizeIn": "ändra till <type>{type}</type> i {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Ingen ledig volym i {city}. Volymer kan bara kopplas till servrar på samma plats.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "inga regler: blockerar all inkommande trafik",
+      "newAllowsSsh22": "Ny. Tillåter SSH (22) och ping från alla håll."
+    },
+    "launch": {
+      "typeServer": "{type}-server",
+      "backups": "Säkerhetskopior",
+      "primaryIpv4": "Primär IPv4",
+      "primaryIpv6": "Primär IPv6",
+      "pickALocation": "Välj en plats.",
+      "pickTypeIn": "Välj en servertyp som finns i {city}.",
+      "noUbuntu": "Ingen Ubuntu-avbildning finns för {type}.",
+      "addOrPickAn": "Lägg till eller välj en SSH-nyckel.",
+      "turnOnIpv4Or": "Slå på IPv4 eller IPv6, eller välj ett privat nätverk, så att du kan nå servern.",
+      "checkTheName": "Kontrollera namnet.",
+      "launching": "Startar ”{name}”.",
+      "queued": "”{name}” ligger i kö. Soroi Deploy startar den när {city} har lager.",
+      "firewallsX86": "”{name}” tillåter SSH (22) och ping, ”web” tillåter HTTP (80) och HTTPS (443). All annan inkommande trafik blockeras, och utgående e-postportar är stängda.",
+      "firewallsArm": "”{name}” tillåter SSH (22) och ping. All annan inkommande trafik blockeras.",
+      "changeLater": "Ändra dem senare under <link>Brandväggar</link>.",
+      "privateNetworkZone": "Servrar i {zone} pratar över det utan publik trafik.",
+      "privateNetworkSameZone": "Servrar i samma zon pratar över det utan publik trafik.",
+      "location": "Plats",
+      "type": "Typ",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Start",
+      "network": "Nätverk",
+      "firewalls": "Brandväggar",
+      "volumes": "Volymer",
+      "placement": "Placering",
+      "name": "Namn",
+      "queueHint": "Slutsåld i {city}. Soroi Deploy startar den så fort det finns lager och kontrollerar var {minutes}:e minut. Faktureringen börjar först då.",
+      "queueTitle": "Lägga ”{name}” i kö?",
+      "queueDescription": "{type} är slutsåld i {city}. Soroi Deploy kontrollerar var {minutes}:e minut och startar servern så fort det finns lager. Faktureringen börjar först då.",
+      "thisType": "Den här typen",
+      "perMonth": "Per månad"
+    },
+    "networkOptions": {
+      "publicIpv4": "Publik IPv4",
+      "reachableFromEverywhereApps": "Nåbar från alla håll. Appar och domäner behöver den.",
+      "publicIpv6": "Publik IPv6",
+      "dailyBackups": "Dagliga säkerhetskopior",
+      "backupsHint": "Behåller de senaste 7. Lägger till {percent} % på serverpriset.",
+      "free": "gratis"
+    },
+    "power": {
+      "poweron": "Slå på",
+      "shutdown": "Stäng av",
+      "reboot": "Starta om",
+      "reset": "Återställ",
+      "poweroff": "Bryt strömmen"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Pågår"
+    },
+    "serverSummaryStrip": {
+      "servers": "Servrar",
+      "running": "Körs",
+      "monthlyRunRate": "Månadstakt"
+    },
+    "stockStatus": {
+      "waiting": "Väntar på lager",
+      "launching": "Startar",
+      "stopping": "Stänger av",
+      "resizing": "Ändrar storlek",
+      "starting": "Startar",
+      "done": "Klar",
+      "failed": "Misslyckades",
+      "cancelled": "Avbruten"
+    },
+    "stock": {
+      "briefly": "kort",
+      "forMinutes": "i {minutes} min",
+      "forHours": "i {hours} h",
+      "lastInStock": "Senast i lager {ago}",
+      "lastInStockFor": "Senast i lager {ago}, {spell}",
+      "notSeenSince": "Inte i lager sedan {day}",
+      "noHistory": "Ingen lagerhistorik än.",
+      "openSpell": "sedan {since} · i lager nu",
+      "tracking": "Följs sedan {day}.",
+      "summary": "I lager {count, plural, =1 {en gång} =2 {två gånger} one {# gång} other {# gånger}} de senaste {days} dagarna, {total} totalt. Senast: {last}.",
+      "notInStock": "Inte i lager de senaste {days} dagarna. Senast sedd {day}.",
+      "notSeen": "Inte i lager sedan {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Inga ögonblicksbilder än. Ta en från en serversida.",
+      "snapshot": "Ögonblicksbild",
+      "gbDisk": "{diskSizeGb} GB disk · {architecture}",
+      "operatingSystem": "Operativsystem",
+      "snapshotCount": "Ögonblicksbild ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Operativsystem",
+      "version": "Version"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Avancerat"
+    },
+    "appShell": {
+      "skipToContent": "Hoppa till innehållet"
+    },
+    "commandButton": {
+      "openCommandPalette": "Öppna kommandopaletten",
+      "searchOrJumpTo": "Sök eller hoppa till…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Primär",
+      "more": "Mer",
+      "navigation": "Navigering"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Inget svarar på den här adressen. Den kan ha flyttats, eller så startades den aldrig.",
+      "backToMissionControl": "Tillbaka till kontrolltornet"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Dina appar, din server"
+    },
+    "sidebarNav": {
+      "main": "Huvud",
+      "account": "Konto"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy-översikt"
+    },
+    "errorPage": {
+      "backToMissionControl": "Tillbaka till kontrolltornet"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Inga appar} one {# app} other {# appar}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Lägg till SSH-nyckel",
+      "pasteThePublicKey": "Klistra in den publika nyckeln från din .pub-fil. Soroi Deploy lägger den på servrar du startar.",
+      "name": "Namn",
+      "forExampleTheComputer": "Till exempel datorn som nyckeln finns på.",
+      "publicKey": "Publik nyckel",
+      "startsWithSshEd25519": "Börjar med ssh-ed25519, ssh-rsa eller ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… du@laptop",
+      "cancel": "Avbryt"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Ta bort SSH-nyckel"
+    },
+    "sshKeyList": {
+      "actions": "Åtgärder",
+      "sshKeys": "SSH-nycklar",
+      "publicKeysThatSoroi": "Publika nycklar som Soroi Deploy lägger på servrarna du startar.",
+      "noSshKeysYet": "Inga SSH-nycklar än",
+      "addAKeyTo": "Lägg till en nyckel för att starta servrar du kan nå"
+    },
+    "added": "SSH-nyckeln ”{name}” har lagts till.",
+    "deleted": "SSH-nyckeln ”{name}” har tagits bort.",
+    "deleteLabel": "Ta bort SSH-nyckeln {name}"
+  },
+  "suite": {
+    "switchApp": "Byt app",
+    "switchAppShortcut": "Byt app (⌘K)",
+    "switchTo": "Byt till…",
+    "noAppMatches": "Ingen app matchar.",
+    "youAreHere": "Du är här",
+    "soroiApps": "Soroi-appar",
+    "accountSettings": "Kontoinställningar",
+    "signOut": "Logga ut",
+    "yourMenu": "Din meny",
+    "reportBug": "Rapportera en bugg",
+    "reportThanks": "Tack",
+    "reportReceived": "Vi har fått din rapport och tittar på den.",
+    "close": "Stäng",
+    "cancel": "Avbryt",
+    "reportWhatWentWrong": "Vad gick fel?",
+    "reportPlaceholder": "Vad gjorde du, vad förväntade du dig och vad hände?",
+    "reportEmail": "E-post för svar (valfritt)",
+    "reportFailed": "Rapporten gick inte fram. Försök igen om en minut.",
+    "reportSend": "Skicka rapport",
+    "couldNotSwitch": "Kunde inte byta",
+    "workspace": "Arbetsyta",
+    "managePeople": "Hantera personer",
+    "newWorkspace": "Ny arbetsyta",
+    "notFoundTitle": "Sidan finns inte",
+    "notFoundDescription": "Länken kan vara gammal, eller så har sidan flyttats.",
+    "notFoundMissing": "Den kan ha tagits bort, eller så tillhör den en annan arbetsyta.",
+    "errorTitle": "Sidan kunde inte läsas in",
+    "tryAgain": "Försök igen",
+    "errorText": "{app} kunde inte läsa in sidan. Dina data är säkra. Försök igen om en stund.",
+    "workspaces": "Arbetsytor",
+    "switchToWorkspace": "Byt till {name}",
+    "itemsInWorkspace": "{items} i {name}"
+  },
+  "table": {
+    "name": "Namn",
+    "status": "Status",
+    "type": "Typ",
+    "location": "Plats",
+    "used": "Använt",
+    "lastBackup": "Senaste säkerhetskopia",
+    "perMonth": "Per månad",
+    "apps": "Appar",
+    "created": "Skapad",
+    "inboundRules": "Inkommande regler",
+    "outboundRules": "Utgående regler",
+    "servers": "Servrar",
+    "usage": "Användning",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Fingeravtryck"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Visa alla",
+      "noMatches": "Inga träffar.",
+      "search": "Sök…"
+    },
+    "dialog": {
+      "close": "Stäng"
+    },
+    "copyButton": {
+      "copiedLabel": "Kopierade {label}",
+      "copyLabel": "Kopiera {label}",
+      "copied": "Kopierat",
+      "copy": "Kopiera"
+    },
+    "dataTable": {
+      "nothingHereYet": "Inget här än."
+    },
+    "select": {
+      "select": "Välj…"
+    },
+    "commandSnippet": {
+      "label": "{label}: kommando"
+    },
+    "liveChart": {
+      "label": "{label}: diagram"
+    },
+    "status": {
+      "running": "Körs",
+      "starting": "Startar",
+      "stopping": "Stoppar",
+      "off": "Av",
+      "error": "Fel",
+      "awaitingApproval": "Väntar på godkännande"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Skriv <code>{text}</code> för att bekräfta"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Klistra in den i Claude Code eller en annan agent som är ansluten till Soroi Deploys MCP-server. Den hittar de berörda servrarna och apparna via Soroi Deploy, patchar appkoden och ger dig serverkommandona.",
+      "copyPromptForAi": "Kopiera prompt för AI"
+    },
+    "deckCard": {
+      "new": "Ny",
+      "showTheFix": "Visa åtgärden",
+      "notStated": "Inte angivet",
+      "madePublic": "Offentliggjord",
+      "fixReleased": "Åtgärd släppt",
+      "notTaggedYet": "Inte taggad än",
+      "noFixYet": "Ingen åtgärd än",
+      "noFixedVersionYet": "Ingen åtgärdad version än",
+      "replaces": ". Ersätter {count, plural, one {# äldre patch} other {# äldre patchar}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kritiska patchar"
+    },
+    "patchPanel": {
+      "close": "Stäng"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Kritiska sårbarheter den här veckan",
+      "allVulnerabilities": "Alla sårbarheter",
+      "noFixedVersionYet": "Ingen åtgärdad version än"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Sårbarheter",
+      "noCriticalPatches": "Inga kritiska patchar",
+      "theLast30Days": "De senaste 30 dagarna.",
+      "noneExploitedInThe": "Ingen har utnyttjats i det vilda än.",
+      "feedsNotReadYet": "Flödena har inte lästs än",
+      "nothingCriticalCameOut": "Inget kritiskt kom ut för PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu eller Arch de senaste 30 dagarna.",
+      "theFirstReadOf": "Den första läsningen av flödena körs i bakgrunden och tar några minuter.",
+      "newSince": "{count, plural, one {# ny} other {# nya}} sedan ditt senaste besök, {ago}.",
+      "nothingNew": "Inget nytt sedan ditt senaste besök, {ago}.",
+      "critical": "{count, plural, one {# kritisk patch} other {# kritiska patchar}} för den vanliga webbstacken.",
+      "exploited": "{count, plural, one {# redan utnyttjad} other {# redan utnyttjade}} i det vilda.",
+      "feedsRead": "Flödena lästes {ago}"
+    },
+    "copy": {
+      "command": "kommando"
+    },
+    "patchFacts": {
+      "fixedIn": "Åtgärdad i",
+      "noFixedVersionYet": "Ingen åtgärdad version än",
+      "madePublic": "Offentliggjord",
+      "fixReleased": "Åtgärd släppt",
+      "notTaggedYet": "Inte taggad än",
+      "noFixYet": "Ingen åtgärd än"
+    },
+    "fixedIn": "Åtgärdad i {version}",
+    "patchCves": {
+      "fixes": "Den här patchen åtgärdar {count, plural, one {# sårbarhet} other {# sårbarheter}}",
+      "source": "Källa"
+    },
+    "patchDetails": {
+      "andMore": " och {count} till",
+      "replaces": ". Ersätter {count, plural, one {# äldre patch} other {# äldre patchar}}: en uppgradering till den här åtgärdar deras problem också."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy är inte aktiverat för den här arbetsytan",
+      "hasNoDeploySetup": "{workspaceName} har ingen Deploy-konfiguration än. Byt till en arbetsyta som använder Deploy, eller be dess ägare att aktivera Deploy för den.",
+      "signedInAs": "Inloggad som {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Dina servrar, databaser och fakturor finns i den här arbetsytan. Dess namn, medlemmar och inbjudningar hanteras i Soroi Account.",
+      "suspended": "Avstängd",
+      "thisWorkspaceIsSuspended": "Den här arbetsytan är avstängd. Du kan se den men inte ändra den. Kontakta support för att återställa den.",
+      "manageInSoroiAccount": "Hantera i Soroi Account"
+    }
+  }
+}

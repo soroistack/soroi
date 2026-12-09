@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Soroi Account openen",
+      "signedInAs": "Ingelogd als {email}. Je profiel, wachtwoord, tweestapsverificatie en sessies beheer je in Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Eenmalig wachtwoord",
+      "passwordFor": "Wachtwoord voor",
+      "throughTheSshTunnel": "Via de SSH-tunnel:",
+      "localConnectionString": "lokale verbindingsstring",
+      "copyItNowSoroi": "Kopieer het nu. Soroi Deploy toont het alleen deze keer. De app heeft het al in DATABASE_URL. Kwijt? Wijzig het wachtwoord.",
+      "iSavedIt": "Ik heb het bewaard",
+      "thePasswordFor": "Het wachtwoord voor",
+      "isReadyForYour": "is klaar voor je eigen tools. Soroi Deploy toont het één keer.",
+      "revealOnce": "Eén keer tonen"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Nog geen database",
+      "addADatabase": "Een database toevoegen",
+      "addDatabase": "Database toevoegen",
+      "postgresDatabase": "Postgres-database",
+      "backupsAndRestore": "Back-ups en herstel",
+      "postgresStartsOnThe": "Postgres start over een minuut of twee op de server.",
+      "hostFromApps": "Host (vanuit apps)",
+      "database": "Database",
+      "user": "Gebruiker",
+      "size": "Grootte",
+      "connectionsNow": "Verbindingen nu",
+      "lastBackup": "Laatste back-up",
+      "theAppGets": "De app krijgt",
+      "theyShowAsKeys": ". Ze staan als sleutels op het tabblad Omgeving.",
+      "rotatePassword": "Wachtwoord wijzigen",
+      "deleteDatabase": "Database verwijderen",
+      "connectFromYourComputer": "Verbinden vanaf je computer",
+      "postgresIsNotOpen": "Postgres staat niet open voor internet. Je bereikt het via SSH met je serversleutel.",
+      "orOpenATunnel": "Of open een tunnel voor psql of dbee:",
+      "psqlAsksForThe": "psql vraagt om het wachtwoord. Zet het bij dbee in plaats van PASSWORD. Toon het hierboven één keer, of wijzig het om een nieuw te krijgen.",
+      "restoredCopies": "Herstelde kopieën",
+      "copiedOutOfA": "Gekopieerd uit een back-up. De app gebruikt nog steeds zijn eigen database: wijs DATABASE_URL naar een kopie, of kopieer zelf rijen terug.",
+      "deleteCopy": "Kopie verwijderen"
+    },
+    "databaseAccessFacts": {
+      "role": "Rol",
+      "env": "Omgeving"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver of DataGrip: zet ‘Over SSH’ aan en gebruik je SSH-sleutel.",
+      "password": "Wachtwoord",
+      "revealItOnceAbove": "Toon het hierboven één keer"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Gedeelde databases",
+      "eachAppWithAccess": "Elke app met toegang heeft een eigen inlogrol. De rol bezit geen tabellen: de app of eigenaar van de database bepaalt wat hij mag lezen. Toegang beëindigen verwijdert de rol en geen gegevens.",
+      "usesTheDatabase": "{appName} gebruikt de database",
+      "of": "van",
+      "endAccess": "Toegang beëindigen",
+      "usesThisDatabase": "gebruikt deze database"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Waar Postgres draait",
+      "onThisServer": "Op deze server",
+      "freeShared": "Gratis, gedeeld",
+      "dedicatedDatabase": "Eigen database",
+      "notAvailableHere": "Hier niet beschikbaar",
+      "itsOwnDatabaseAnd": "Een eigen database en gebruiker op een Postgres naast je apps. Met back-ups, te herstellen naar elke minuut. Het beste voor kleine apps.",
+      "aSeparateDatabaseServer": "Een aparte databaseserver met eigen geheugen en schijf, in een privénetwerk met de server. Voor grote of drukke databases."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Deze Postgres verwijderen",
+      "removePostgres": "Postgres verwijderen"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Databases",
+      "eachAppHasIts": "Elke app heeft een eigen database en een gebruiker die alleen die kan openen. Apps bereiken Postgres als dokkr-postgres:5432.",
+      "noDatabasesYet": "Nog geen databases.",
+      "restoredCopy": "Herstelde kopie"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Databases",
+      "postgresUsedBy": "Postgres {version} · gebruikt door",
+      "free": "· Gratis",
+      "server": "Server {name}",
+      "connections": "Verbindingen",
+      "memory": "Geheugen",
+      "lastWalArchived": "Laatst gearchiveerde WAL",
+      "theAppsPostgresAnd": "De apps ({mb}), Postgres ({mb2}) en het systeem ({mb3}) hebben meer nodig dan de {mb4} van de server. Vergroot de server of verplaats een app.",
+      "noAppsYet": "nog geen apps"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres op {serverName}",
+      "usedBy": "gebruikt door {usedByText}",
+      "off": "Uit",
+      "noneYet": "Nog geen",
+      "postgresOnYourApp": "Postgres op je app-servers",
+      "onYourAppServers": "Op je app-servers",
+      "onePostgresPerServer": "Eén Postgres per server, gedeeld door zijn apps. Elke app heeft een eigen database en gebruiker.",
+      "postgresOnAppServers": "Postgres op app-servers",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Nog geen apps"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Open de tunnel (laat hem draaien)",
+      "n2ConnectWithPsql": "2. Verbind met psql in een andere terminal",
+      "orConnectDbeeIn": "Of verbind dbee in Neovim met deze URL"
+    },
+    "tab": {
+      "itsServer": "zijn server",
+      "give": "Geef {app} een eigen Postgres-database op {server}. Gratis, met back-ups en alleen bereikbaar voor apps op deze server. Soroi Deploy stelt DATABASE_URL voor je in.",
+      "postgresIsOnIts": "Postgres is onderweg. Het wachtwoord verschijnt hier één keer.",
+      "onShared": "Op de gedeelde Postgres van {server}. Alleen apps op deze server kunnen verbinden.",
+      "backupsOffHere": "Back-ups hier uit",
+      "noneYet": "Nog geen",
+      "newPasswordSetThe": "Nieuw wachtwoord ingesteld. De app herstart ermee. Toon het hierboven één keer.",
+      "theDatabaseIsBeing": "De database wordt verwijderd. Back-ups bewaren hem tot ze verlopen.",
+      "theCopyIsBeing": "De kopie wordt verwijderd."
+    },
+    "settings": {
+      "sshHost": "SSH-host",
+      "sshUser": "SSH-gebruiker",
+      "host": "Host",
+      "port": "Poort",
+      "database": "Database",
+      "user": "Gebruiker"
+    },
+    "sharing": {
+      "accessIsEndingThe": "De toegang eindigt. De rol verdwijnt en er worden geen gegevens verwijderd."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "De gedeelde Postgres wordt verwijderd.",
+      "description": "Er staat geen database meer op. Verwijderen maakt {memory} geheugen vrij op de server. Een database die je later toevoegt, start een nieuwe."
+    },
+    "sharedDatabases": {
+      "noApp": "Geen app"
+    },
+    "sharedDetail": {
+      "upTo": "tot {memory}",
+      "free": "{free} van {total} blijft vrij op de server",
+      "noneYet": "Nog geen",
+      "archivingFailedSoroiDeploy": "Archiveren mislukt. Soroi Deploy probeert het opnieuw."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Logs verwijderen",
+      "soroiDeployDeletesEvery": "Soroi Deploy verwijdert alle opgeslagen regels van deze app. De app blijft draaien en nieuwe regels verschijnen zoals voorheen."
+    },
+    "downloadLogsButton": {
+      "download": "Downloaden"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Live meekijken gestopt",
+      "live": "Live",
+      "connecting": "Verbinden",
+      "timesInUtcKept": "Tijden in UTC. {RETENTION_DAYS} dagen bewaard.",
+      "shownLines": "getoonde regels",
+      "newLinesStoppedComing": "Er komen geen nieuwe regels meer: {message} Laad de pagina opnieuw om het nog eens te proberen.",
+      "appLogs": "App-logs",
+      "loadOlderLines": "Oudere regels laden",
+      "newVersion": "Nieuwe versie",
+      "jumpToLatest": "Naar nieuwste"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Zoek in logs en druk op Enter",
+      "searchLogs": "Zoeken in logs",
+      "clearSearch": "Zoekopdracht wissen",
+      "level": "Niveau",
+      "all": "Alle",
+      "warningsAndErrors": "Waarschuwingen en fouten",
+      "errors": "Fouten",
+      "allOutput": "Alle uitvoer",
+      "standardOutput": "Standaarduitvoer",
+      "errorOutput": "Foutuitvoer",
+      "soroiDeployEvents": "Gebeurtenissen van Soroi Deploy"
+    },
+    "clear": {
+      "title": "De logs van {app} verwijderen?",
+      "deleted": "{count, plural, one {# regel} other {# regels}} verwijderd."
+    },
+    "download": {
+      "cut": "De nieuwste {count} regels opgeslagen.",
+      "couldNotSaveThe": "Kan de logs niet opslaan."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# regel getoond} other {# regels getoond}}",
+      "noOlderLinesMatch": "Geen oudere regels die overeenkomen.",
+      "start": "Begin van de opgeslagen log. Soroi Deploy bewaart {days} dagen.",
+      "noLinesMatchNew": "Geen overeenkomende regels. Nieuwe overeenkomende regels verschijnen hier.",
+      "noLogsYetWhat": "Nog geen logs. Wat de app afdrukt, verschijnt hier een seconde later."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Goedgekeurd plan uitvoeren",
+      "reject": "Afwijzen",
+      "approve": "Goedkeuren",
+      "soroiDeployRunsThe": "Soroi Deploy voert het plan direct uit nadat je het goedkeurt.",
+      "approveAndRun": "Goedkeuren en uitvoeren",
+      "cost": "Kosten:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# plan} other {# plannen}} geselecteerd",
+      "destructivePlansAreApproved": "· destructieve plannen worden een voor een goedgekeurd",
+      "reject": "{count} afwijzen",
+      "nothingInThemRuns": "Niets ervan wordt uitgevoerd. Agents moeten de wijzigingen opnieuw plannen.",
+      "approve": "{count} goedkeuren",
+      "soroiDeployApprovesAll": "Soroi Deploy keurt ze allemaal goed en voert ze daarna een voor een uit.",
+      "total": "Totaal:",
+      "leftOutOpenEach": "{count, plural, one {# destructief plan} other {# destructieve plannen}} weggelaten: {join}. Open elk plan om het apart goed te keuren."
+    },
+    "approvalDetail": {
+      "approvals": "Goedkeuringen",
+      "destructive": "Destructief",
+      "paid": "Betaald",
+      "whatHappens": "Wat er gebeurt",
+      "exactlyTheseChangesRun": "Precies deze wijzigingen worden uitgevoerd als je goedkeurt. De invoer kan na goedkeuring niet veranderen.",
+      "steps": "Stappen",
+      "eachStepSStatus": "De status van elke stap tijdens het uitvoeren.",
+      "total": "Totaal",
+      "thisChangeIsFree": "Deze wijziging is gratis.",
+      "planned": "Gepland {date}"
+    },
+    "approvalList": {
+      "approvals": "Goedkeuringen",
+      "changesThatWaitFor": "Wijzigingen die op een mens wachten. AI-agents kunnen betaalde of destructieve wijzigingen plannen, maar alleen jij kunt ze goedkeuren.",
+      "nothingWaitsForYou": "Er wacht niets op je",
+      "whenAnAgentPlans": "Als een agent een betaalde of destructieve wijziging plant, verschijnt die hier.",
+      "plansFrom": "{count} plannen van {describePlanActor} ·",
+      "waiting": "{count, plural, one {# plan wacht} other {# plannen wachten}}"
+    },
+    "approvalRow": {
+      "destructive": "Destructief",
+      "paid": "Betaald",
+      "select": "‘{summary}’ selecteren"
+    },
+    "expiryCountdown": {
+      "expires": "Verloopt {utc}",
+      "expiresIn": "Verloopt over",
+      "expired": "Verlopen"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "plannen wachten op goedkeuring"
+    },
+    "cost": {
+      "free": "Gratis",
+      "monthly": "{price}/maand",
+      "nowPlusMonthly": "{once} nu + {monthly}",
+      "onceNow": "{once} nu, eenmalig"
+    },
+    "actor": {
+      "mcp": "{agent} via MCP",
+      "anAgent": "Een agent",
+      "assistant": "Assistent",
+      "user": "Een persoon in Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Plan goedgekeurd en klaar.",
+      "thePlanDidNot": "Het plan is niet uitgevoerd.",
+      "approvalFailedTryAgain": "Goedkeuren mislukt. Probeer het opnieuw.",
+      "planRejectedNothingChanged": "Plan afgewezen. Er is niets veranderd.",
+      "rejectFailedTryAgain": "Afwijzen mislukt. Probeer het opnieuw.",
+      "approveADestructiveChange": "Een destructieve wijziging goedkeuren?",
+      "approveThisChange": "Deze wijziging goedkeuren?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Goedkeuren mislukt. Probeer het opnieuw.",
+      "didNotRun": "is niet uitgevoerd.",
+      "approvedDone": "{count, plural, one {# plan} other {# plannen}} goedgekeurd en klaar.",
+      "partlyDone": "{count, plural, one {# plan} other {# plannen}} klaar, {failed} niet: {reasons}",
+      "rejected": "{count, plural, one {# plan} other {# plannen}} afgewezen.",
+      "rejectFailedTryAgain": "Afwijzen mislukt. Probeer het opnieuw.",
+      "rejectTitle": "{count, plural, one {# plan} other {# plannen}} afwijzen?",
+      "approveTitle": "{count, plural, one {# wijziging} other {# wijzigingen}} goedkeuren?",
+      "approveAndRun": "{count} goedkeuren en uitvoeren"
+    },
+    "detail": {
+      "monthlyCost": "Maandelijkse kosten"
+    },
+    "planStatus": {
+      "approved": "Goedgekeurd",
+      "running": "Bezig",
+      "done": "Klaar",
+      "rejected": "Afgewezen",
+      "failed": "Mislukt",
+      "expired": "Verlopen"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Deployen",
+      "manage": "Beheren",
+      "deployNewestOn": "De nieuwste commit op {branch} deployen",
+      "deployNewest": "De nieuwste commit op de branch deployen",
+      "deployPending": "{image} deployen, dat op een deploy wacht",
+      "deployTheCurrentImage": "De huidige image opnieuw deployen",
+      "imageAppsDeployFrom": "Image-apps deployen vanuit CI. Zie het tabblad CI.",
+      "start": "Starten",
+      "restart": "Herstarten",
+      "stop": "Stoppen",
+      "deleteApp": "App verwijderen",
+      "stopApp": "App stoppen",
+      "restartApp": "App herstarten"
+    },
+    "appCard": {
+      "noServer": "Geen server",
+      "waitingForDns": "wacht op DNS",
+      "noDeploysYet": "Nog geen deploys",
+      "andMore": "en nog {count}",
+      "noDomainAddOne": "Nog geen domein. Voeg er een toe op het tabblad Domeinen van de app.",
+      "noDomain": "Nog geen domein."
+    },
+    "appDetail": {
+      "apps": "Apps",
+      "deploysByHand": "Handmatig gedeployd",
+      "waitingForDns": "wacht op DNS",
+      "deploysImagesFromCi": "Deployt images vanuit CI",
+      "runsCiImagesYou": "Draait CI-images die jij deployt",
+      "deploys": "Deploys",
+      "logs": "Logs",
+      "settings": "Instellingen",
+      "environmentCount": "Omgeving ({count})",
+      "environment": "Omgeving",
+      "database": "Database",
+      "domains": "Domeinen",
+      "metrics": "Statistieken"
+    },
+    "appList": {
+      "apps": "Apps",
+      "yourAppsTheServers": "Je apps, de servers die ze delen en elke deploy. Push naar je branch en Soroi Deploy zet hem live.",
+      "newApp": "Nieuwe app"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Wat je app nodig heeft",
+      "build": "Build",
+      "aDockerfileOrA": "Een Dockerfile, of een package.json met build- en start-scripts. Soroi Deploy herkent ook PHP, Python, Go en statische sites.",
+      "port": "Poort",
+      "setThePortYour": "Stel de poort in waarop je app luistert, en luister op alle interfaces (0.0.0.0), niet op localhost. Apps die PORT lezen, werken met elke waarde.",
+      "files": "Bestanden",
+      "eachDeployReplacesThe": "Elke deploy vervangt de container. Bewaar uploads en SQLite-bestanden in een permanente map, in te stellen bij de app-instellingen. Koppel een bucket voor uploads die het verlies van de server moeten overleven."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Zet je eerste app online",
+      "bringTheAppsYou": "Neem de apps mee die je hebt gebouwd. Soroi Deploy draait ze op je eigen server, voor de prijs van de server en niets per app.",
+      "newApp": "Nieuwe app",
+      "connectGithubOrGitlab": "GitHub of GitLab koppelen",
+      "soroiDeploySeesThe": "Soroi Deploy ziet de repo's die je toestaat. Je repo blijft zoals hij is.",
+      "pickARepoAnd": "Kies een repo en een server",
+      "manySmallAppsShare": "Veel kleine apps delen één server. Soroi Deploy bouwt vanuit je Dockerfile, of herkent Node, PHP, Python, Go of statische bestanden.",
+      "pushToDeploy": "Push om te deployen",
+      "everyPushToThe": "Elke push naar de branch gaat live met HTTPS. Met één klik terug naar elke eerdere deploy."
+    },
+    "ciTab": {
+      "deployToken": "Deploytoken",
+      "yourCiSendsIt": "Je CI stuurt het naar de deployhook van Soroi Deploy. Bewaar het als CI-secret met de naam SOROI_DEPLOY_TOKEN.",
+      "set": "ingesteld",
+      "replaceToken": "Token vervangen",
+      "replaceTheDeployToken": "Het deploytoken vervangen?",
+      "theOldTokenStops": "Het oude token werkt meteen niet meer. Werk het secret bij in je CI.",
+      "createDeployToken": "Deploytoken maken",
+      "registryLogin": "Registry-login",
+      "theServerPullsYour": "De server haalt je image op uit zijn registry. De image van een privérepo is ook privé, dus de server heeft een login nodig om hem op te halen. Voor GitHub (ghcr.io): je GitHub-gebruikersnaam en een klassiek token met alleen de rechten read:packages. Publieke images hebben geen login nodig. Soroi Deploy bewaart het wachtwoord versleuteld en toont het nooit.",
+      "registry": "Registry",
+      "soroiDeploySendsThis": "Soroi Deploy stuurt deze login naar geen andere registry.",
+      "username": "Gebruikersnaam",
+      "passwordOrToken": "Wachtwoord of token",
+      "saveLogin": "Login opslaan",
+      "removeLogin": "Login verwijderen",
+      "workflowFiles": "Workflowbestanden",
+      "buildAndPushThe": "Bouw en push de image in je CI en roep daarna Soroi Deploy aan. Commit een van deze naar je repo. De versies met werkruimtetoken gebruiken één CI-token uit Instellingen voor meerdere apps en noemen deze app in de aanroep.",
+      "addTheCiSecret": "Voeg het CI-secret toe",
+      "registryLoginSaved": "Registry-login opgeslagen.",
+      "registryLoginRemoved": "Registry-login verwijderd.",
+      "workspaceTokenTab": "{title}, werkruimtetoken"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Apps die dit token mag deployen",
+      "imageApps": "Image-apps",
+      "none": "Geen",
+      "buildsFromGit": "bouwt vanuit git"
+    },
+    "ciTokenRow": {
+      "created": "Gemaakt",
+      "lastUsed": "laatst gebruikt",
+      "apps": "Apps",
+      "theTokenDeploysOnly": "Het token deployt alleen deze apps. Wijzigingen gelden vanaf de volgende CI-aanroep.",
+      "saveApps": "Apps opslaan",
+      "revoke": "Intrekken",
+      "ciCallsWithThis": "CI-aanroepen met dit token werken meteen niet meer. Apps blijven draaien.",
+      "revokeToken": "Token intrekken",
+      "tokenAppsSaved": "Apps van het token opgeslagen.",
+      "noApps": "Geen apps",
+      "appsFor": "Apps voor ‘{name}’",
+      "revokeTitle": "‘{name}’ intrekken?",
+      "tokenRevoked": "Token ingetrokken.",
+      "revokeFailed": "Intrekken mislukt."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI-deploytokens",
+      "oneTokenForSeveral": "Eén token voor meerdere apps, bijv. de workflow van een monorepo. CI noemt de app in elke aanroep, en het token deployt alleen de apps die het noemt. Het eigen deploytoken van elke app blijft werken.",
+      "newCiToken": "Nieuw CI-token",
+      "newCiDeployToken": "Nieuw CI-deploytoken",
+      "soroiDeployShowsThe": "Soroi Deploy toont het token één keer. Bewaar het als CI-secret SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Token maken",
+      "name": "Naam",
+      "whereItIsUsed": "Waar het wordt gebruikt, bijv. de repository."
+    },
+    "deployLogViewer": {
+      "logStreams": "Logstreams",
+      "theLogStreamStopped": "De logstream is gestopt: {message}",
+      "deployLog": "Deploylog",
+      "jumpToLatest": "Naar nieuwste",
+      "build": "Build",
+      "release": "Release",
+      "deploy": "Deploy",
+      "runtime": "Runtime",
+      "lineCount": "{count, plural, one {# regel} other {# regels}}",
+      "olderNotShown": "{count} oudere niet getoond",
+      "copyLog": "log",
+      "noLinesYetThe": "Nog geen regels. De serveragent stuurt ze tijdens de build.",
+      "noLinesInThe": "Geen regels in de gekozen streams."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Kopieer het nu en bewaar het als CI-secret {secretName}. Soroi Deploy bewaart alleen een hash en kan het niet opnieuw tonen.",
+      "deployToken": "deploytoken"
+    },
+    "deploymentPanel": {
+      "deploy": "Deployen",
+      "closeLog": "Log sluiten",
+      "thisLogWasToo": "Deze log was te lang. Soroi Deploy heeft het begin bewaard.",
+      "deployNumber": "Deploy #{number}",
+      "took": "duurde {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Draait nu",
+      "log": "Log",
+      "rollBackToThis": "Hiernaar terugdraaien",
+      "soroiDeployRunsThis": "Soroi Deploy draait de image van deze deploy opnieuw met de omgevingsvariabelen van vandaag. Het releasecommando wordt niet uitgevoerd. Je volgende push wordt gewoon gedeployd.",
+      "rollBack": "Terugdraaien",
+      "rollBackTitle": "Terugdraaien naar deploy #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI heeft {image} gestuurd. Die wacht tot je op Deployen drukt en blijft tot die deploy live is.",
+      "deploys": "Deploys",
+      "showOlderDeploys": "Oudere deploys tonen",
+      "rollBack": "Terugdraaien",
+      "ciSentCommit": "CI heeft {image} gestuurd (commit {commit}). Die wacht tot je op Deployen drukt en blijft tot die deploy live is.",
+      "noDeploysPushTo": "Nog geen deploys. Push naar {branch} of druk op Deployen.",
+      "noDeploysPush": "Nog geen deploys. Push naar de branch of druk op Deployen.",
+      "noDeploysCi": "Nog geen deploys. Je CI start er een via de deployhook: zie het tabblad CI."
+    },
+    "dnsInstructions": {
+      "type": "Type",
+      "name": "Naam",
+      "value": "Waarde",
+      "ipv4Address": "IPv4-adres",
+      "signInWhereThe": "Log in waar de DNS van",
+      "isManagedUsuallyThe": "wordt beheerd (meestal de registrar waar je hem kocht) en open de DNS-records.",
+      "findTheARecord": "Zoek het A-record met de naam",
+      "ifItExistsFor": ". Als het bestaat en bijvoorbeeld naar een oude server wijst, verander de waarde in",
+      "ifItDoesNot": ". Als het niet bestaat, voeg het toe.",
+      "deleteAnyAaaaOr": "Verwijder alle AAAA- of CNAME-records met dezelfde naam. Die zouden sommige bezoekers ergens anders heen sturen.",
+      "saveSoroiDeployChecks": "Opslaan. Soroi Deploy controleert het domein elke 5 minuten en zet HTTPS aan zodra het hierheen wijst. Meestal duurt dat een paar minuten, hooguit een dag."
+    },
+    "domainOverview": {
+      "domains": "Domeinen",
+      "yourDomainsStayAt": "Je domeinen blijven bij je registrar of DNS-host. Laat elk domein met een A-record naar de server van zijn app wijzen. Soroi Deploy serveert het dan met HTTPS.",
+      "addDomain": "Domein toevoegen",
+      "noDomainsYet": "Nog geen domeinen",
+      "openAnAppAnd": "Open een app en voeg een domein toe op het tabblad Domeinen. Soroi Deploy toont dan het record dat je bij je DNS-host instelt.",
+      "app": "App {name}",
+      "pointsAt": "Wijst naar",
+      "httpsIsOn": ". HTTPS staat aan."
+    },
+    "domainsTab": {
+      "domains": "Domeinen",
+      "eachDomainGetsHttps": "Elk domein krijgt vanzelf HTTPS zodra DNS naar de server wijst.",
+      "noDomainsYet": "Nog geen domeinen.",
+      "remove": "Verwijderen",
+      "removeDomain": "Domein verwijderen",
+      "addADomain": "Een domein toevoegen",
+      "domain": "Domein",
+      "yourDnsStaysWhere": "Je DNS blijft waar hij is. Nadat je het domein hebt toegevoegd, toont Soroi Deploy het A-record voor je DNS-host en controleert het.",
+      "addDomain": "Domein toevoegen",
+      "answersOnIp": "De app antwoordt op het serveradres {ip} tot je er een toevoegt.",
+      "dnsHostedBySoroi": "DNS bij Soroi Deploy",
+      "dnsAtYourProvider": "DNS bij je provider",
+      "removeTitle": "{domain} verwijderen?",
+      "theAppStopsAnswering": "De app antwoordt er niet meer op. Soroi Deploy verwijdert de records die het ervoor heeft gemaakt.",
+      "theAppStopsAnswering2": "De app antwoordt er niet meer op. Verwijder het record ook bij je DNS-host."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Een .env-bestand plakken",
+      "copyTheAppS": "Kopieer de .env van de app van de oude server. Bestaande namen krijgen de nieuwe waarde.",
+      "envContents": "Inhoud van .env",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "{count, plural, one {# variabele} other {# variabelen}} opgeslagen. Deploy om ze te gebruiken.",
+      "oneNameValuePer": "Eén NAAM=waarde per regel. Opmerkingen en PORT worden overgeslagen.",
+      "saveCount": "{count, plural, one {# variabele} other {# variabelen}} opslaan",
+      "saveVariables": "Variabelen opslaan"
+    },
+    "envTab": {
+      "environmentVariables": "Omgevingsvariabelen",
+      "yourAppReadsThem": "Je app leest ze tijdens het draaien. Wijzigingen gelden vanaf de volgende deploy.",
+      "noVariablesYetAdd": "Nog geen variabelen. Voeg DATABASE_URL, API-sleutels en andere instellingen hier toe, niet in je repo.",
+      "set": "ingesteld",
+      "changed": "gewijzigd {timeAgo}",
+      "theAppKeepsThe": "De app houdt de oude waarde tot de volgende deploy. Soroi Deploy kan de waarde niet tonen of herstellen.",
+      "removeVariable": "Variabele verwijderen",
+      "name": "Naam",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Waarde",
+      "hiddenAsYouType": "Verborgen tijdens het typen. Slechts één regel: regeleinden zijn niet toegestaan.",
+      "saved": "{names} opgeslagen. Deploy om het te gebruiken.",
+      "removeKey": "{key} verwijderen",
+      "removeKeyTitle": "{key} verwijderen?",
+      "replaceKey": "{key} vervangen",
+      "addAVariable": "Een variabele toevoegen",
+      "replaceValue": "Waarde vervangen",
+      "addVariable": "Variabele toevoegen"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: niet ingesteld",
+      "connect": "{name} koppelen",
+      "notSetUp": "{name} is nog niet ingesteld in deze Soroi Deploy."
+    },
+    "gitConnections": {
+      "connectYourCode": "Koppel je code",
+      "gitConnections": "Git-koppelingen",
+      "connected": "Gekoppeld:",
+      "soroiDeployStopsSeeing": "Soroi Deploy ziet deze repo's niet meer. Apps die eruit deployen, moeten eerst worden verwijderd.",
+      "disconnect": "Ontkoppelen",
+      "chooseGithubRepos": "GitHub-repo's kiezen",
+      "githubAndGitlabAre": "GitHub en GitLab zijn nog niet ingesteld in deze Soroi Deploy. Je kunt nog steeds images vanuit je eigen CI deployen.",
+      "soroiDeployDeploysEvery": "Soroi Deploy deployt elke push naar je branch. Koppel GitHub of GitLab één keer en kies repo's bij het toevoegen van apps. Er verandert niets in je repo.",
+      "disconnectLabel": "{provider} {account} ontkoppelen",
+      "disconnectTitle": "{provider} {account} ontkoppelen?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Suggesties"
+    },
+    "metricsTab": {
+      "liveUsage": "Huidig gebruik",
+      "fromTheServerAgent": "uit de heartbeats van de serveragent",
+      "cpu100IsOne": "CPU, 100% is één core",
+      "last24Hours": "Laatste 24 uur",
+      "averageCpu": "Gemiddelde CPU",
+      "averageMemory": "Gemiddeld geheugen",
+      "memoryNow": "Geheugen nu",
+      "imageOnDisk": "Image op schijf",
+      "persistentData": "Permanente gegevens",
+      "restarts": "Herstarts",
+      "memoryOfWhatThe": "Geheugen van wat de server kan geven",
+      "memoryOfLimit": "Geheugen van de limiet van {limit} MB",
+      "serverPageComparesOn": "De serverpagina vergelijkt alle apps op {name} en zegt wanneer het tijd is om op te schalen.",
+      "serverPageComparesAll": "De serverpagina vergelijkt alle apps op de server en zegt wanneer het tijd is om op te schalen."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Naar een andere server verplaatsen",
+      "retryTheMove": "Verplaatsing opnieuw proberen",
+      "theWorkspaceHasNo": "De werkruimte heeft geen andere gereede app-server. Start er eerst een.",
+      "pickAServer": "Kies een server",
+      "planTheMove": "Verhuizing plannen",
+      "moveTheApp": "App verplaatsen",
+      "theMoveStartedIts": "De verhuizing is begonnen. De voortgang staat bovenaan de pagina.",
+      "moveStopped": "De verhuizing naar {server} is gestopt: {error}",
+      "theNewServer": "de nieuwe server",
+      "unknownError": "onbekende fout",
+      "explain": "Soroi Deploy kopieert de database en de permanente map, start dezelfde versie op de nieuwe server en verplaatst de domeinen. Apps met gegevens zijn een paar minuten offline."
+    },
+    "moveProgress": {
+      "movingStepOf": "Verhuizing van {source} naar {target}. Stap {step} van {steps}: {phaseLabel}",
+      "moveProgress": "Voortgang verhuizing",
+      "theMoveFailed": "De verhuizing van {source} naar {target} is mislukt: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "De verhuizing van {source} naar {target} is gestopt: {error}. Probeer het opnieuw bij Instellingen.",
+      "theMoveFailedAnd": "De verhuizing van {source} naar {target} is mislukt en teruggedraaid: {error}. De app draait weer op {sourceServer}.",
+      "theAppMovedDomains": "De app is verhuisd van {source} naar {target}. Domeinen met eigen DNS moeten hun A-record naar de nieuwe server laten wijzen; het tabblad Domeinen toont wanneer ze die bereiken."
+    },
+    "newApp": {
+      "appName": "Naam van de app",
+      "lowercaseLettersDigitsAnd": "Kleine letters, cijfers en koppeltekens.",
+      "source": "Bron",
+      "firstImageOptional": "Eerste image (optioneel)",
+      "yourCiSendsLater": "Je CI stuurt latere images naar de deployhook van Soroi Deploy. Het CI-tabblad van de app heeft het fragment.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Server",
+      "port": "Poort",
+      "thePortYourApp": "De poort waarop je app luistert in zijn eigen container. Apps delen nooit een container, dus ze kunnen niet botsen: 3000 is prima voor allemaal. Soroi Deploy zet PORT daarop.",
+      "domainOptional": "Domein (optioneel)",
+      "needsPostgres": "Heeft Postgres nodig",
+      "soroiDeploySetsDatabase": "Soroi Deploy zet DATABASE_URL vóór de eerste deploy.",
+      "perMonth": "Per maand",
+      "createApp": "App maken",
+      "addDomain": "Domein toevoegen",
+      "buildRepo": "{repo} ({branch}) bouwen vanuit de Dockerfile, of de taal herkennen",
+      "branch": "branch",
+      "buildYourRepoFrom": "Je repo bouwen vanuit de Dockerfile, of de taal herkennen",
+      "runTheImagesYour": "De images draaien die je CI naar de deploy-hook van Soroi Deploy stuurt",
+      "launchASmallApp": "Een kleine appserver starten met Docker, HTTPS en dagelijkse back-ups",
+      "runOn": "Draai hem op {server}, naast de andere apps",
+      "runOnYours": "Draai hem op je server, naast de andere apps",
+      "serveOn": "Serveer hem op {url} met automatische HTTPS",
+      "deployNowAndAgain": "Nu deployen, en opnieuw bij elke push",
+      "waitForTheFirst": "Wachten op het eerste image van je CI",
+      "githubOrGitlabRepo": "GitHub- of GitLab-repo",
+      "imageFromMyCi": "Image van mijn CI",
+      "exclVatBilledBy": "Excl. btw. Per uur gefactureerd, maximaal deze prijs.",
+      "appsShareTheServer": "Apps delen de server waarvoor je al betaalt.",
+      "reviewPlan": "Plan bekijken",
+      "nothingHappensUntilYou": "Er gebeurt niets totdat je het plan op het volgende scherm goedkeurt.",
+      "theFirstDeployStarts": "De eerste deploy start meteen. Het live-log opent daarna."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Koppel GitHub of GitLab om een repo te kiezen. Daarna kom je hier terug.",
+      "account": "Account",
+      "repository": "Repository",
+      "branch": "Branch",
+      "everyPushToIt": "Elke push ernaar wordt gedeployd.",
+      "noReposSharedWith": "Geen repo's gedeeld met Soroi Deploy",
+      "searchRepos": "Repo's zoeken",
+      "noRepoMatches": "Geen repo gevonden.",
+      "searchBranches": "Branches zoeken",
+      "pickARepoFirst": "Kies eerst een repo",
+      "noBranchMatches": "Geen branch gevonden."
+    },
+    "serverChoice": {
+      "server": "Server",
+      "newSmallServer": "Nieuwe kleine server",
+      "mo": "{cents}/mnd",
+      "stillSettingUpThe": "Wordt nog ingericht. De app wordt gedeployd zodra hij klaar is.",
+      "pricesAreUnavailableRight": "Prijzen zijn nu niet beschikbaar.",
+      "fits": "Geschikt voor: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Images van CI",
+      "yourCiSendsEach": "Je CI stuurt elk nieuw image naar de deploy-hook van Soroi Deploy.",
+      "deployEachImageCi": "Elk image dat CI stuurt meteen deployen",
+      "startCommand": "Startcommando",
+      "replacesTheCmdOf": "Vervangt de CMD van elk image. Leeg: elk image draait zijn eigen CMD. CI bouwt de images, dus bouwmodus, hoofdmap en Dockerfile-pad gelden niet.",
+      "build": "Build",
+      "buildTimeVariablesReach": "Build-variabelen bereiken een Dockerfile alleen als BuildKit-secrets, nooit als build args.",
+      "branch": "Branch",
+      "rootDirectory": "Hoofdmap",
+      "forAMonorepoE": "Voor een monorepo, bijv. apps/web.",
+      "buildMode": "Bouwmodus",
+      "buildCommand": "Buildcommando",
+      "emptyTheDetectedDefault": "Leeg: de herkende standaard.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Pad naar Dockerfile",
+      "emptyTheImageS": "Leeg: het eigen commando van het image.",
+      "run": "Uitvoeren",
+      "port": "Poort",
+      "insideTheAppS": "In de eigen container van de app, dus hij kan niet botsen met andere apps. Soroi Deploy zet PORT hierop en stuurt het verkeer erheen.",
+      "healthCheckPath": "Pad voor healthcheck",
+      "mustAnswer2xxOr": "Moet 2xx of 3xx antwoorden voordat het verkeer verhuist.",
+      "releaseCommand": "Release-commando",
+      "runsOnceInThe": "Draait één keer in de nieuwe versie voordat het verkeer verhuist, bijv. migraties. Het image heeft sh nodig.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Blijvende map",
+      "filesHereSurviveDeploys": "Bestanden hier overleven deploys en herstarts, bijv. /app/data voor een app die data/board.json schrijft. Leeg voor geen.",
+      "appData": "/app/data",
+      "resources": "Resources",
+      "reservedMemory": "Gereserveerd geheugen",
+      "inMbFrom64": "In MB, van 64 tot 65536.",
+      "reservedCpu": "Gereserveerde CPU",
+      "coresEG0": "Cores, bijv. 0.5.",
+      "reset": "Herstellen",
+      "saveSettings": "Instellingen opslaan",
+      "usesYourDockerfileWhen": "Gebruikt je Dockerfile als de repo er een heeft, anders wordt de taal herkend.",
+      "alwaysBuildsTheDockerfile": "Bouwt altijd de Dockerfile hieronder.",
+      "detectsNodePhpPython": "Herkent Node, PHP, Python, Go of statische bestanden en bouwt zonder Dockerfile.",
+      "usesFreeMemoryAnd": "Gebruikt vrij geheugen en CPU wanneer nodig, bijv. voor builds of pieken, en maakt plaats voor gereserveerde apps. Het best voor apps die meestal stilstaan.",
+      "keepsThisMemoryAnd": "Houdt dit geheugen en deze CPU vrij voor de app. De app kan niet meer gebruiken. Het best voor apps die altijd snel moeten antwoorden.",
+      "eachImageGoesLive": "Elk image gaat live zodra CI het stuurt.",
+      "theNewestImageWaits": "Het nieuwste image wacht tot je op Deployen drukt.",
+      "pushesToItDeploy": "Pushes ernaar worden gedeployd.",
+      "deploysOnlyWhenYou": "Deployt alleen als je op Deployen drukt.",
+      "deployOnPushTo": "Deployen bij elke push naar {branch}",
+      "deployOnPush": "Deployen bij elke push naar de branch",
+      "auto": "Auto",
+      "detectLanguage": "Taal herkennen",
+      "serverResourcesUsed": "{name} heeft {cores} vCPU en {memory} GB geheugen, nu {used} GB in gebruik.",
+      "serverResources": "{name} heeft {cores} vCPU en {memory} GB geheugen.",
+      "reserved": "Gereserveerd",
+      "changesTakeEffectWith": "Wijzigingen gelden vanaf de volgende deploy.",
+      "noChangesYet": "Nog geen wijzigingen."
+    },
+    "sourceCard": {
+      "source": "Bron",
+      "thenCommitAWorkflow": "Commit dan een workflow vanuit het",
+      "ciTab": "CI-tabblad",
+      "buildOnTheServer": "Op de server bouwen vanuit git?",
+      "everyDeployBuildsThe": "Elke deploy bouwt de branch opnieuw op de server van de app. Er herstart nu niets: de draaiende versie blijft tot de volgende deploy.",
+      "buildFromGit": "Bouwen vanuit git",
+      "keepTheStartCommand": "Startcommando voor CI-images behouden",
+      "runImagesFromCi": "In plaats daarvan images van CI draaien",
+      "runImagesFromCi2": "Images van CI draaien?",
+      "forAppsTooHeavy": "Voor apps die te zwaar zijn om op deze server te bouwen. Pushes worden niet meer gedeployd; je CI bouwt het image en stuurt het naar Soroi Deploy. Er herstart nu niets. Soroi Deploy houdt de koppeling met de repository, dus terugschakelen is één stap.",
+      "runImagesFromCi3": "Images van CI draaien",
+      "changeSource": "Bron wijzigen",
+      "yourCiBuildsThe": "Je CI bouwt het image en stuurt het naar de deploy-hook van Soroi Deploy. Er wordt niets op de server gebouwd.",
+      "buildThisRepositoryOn": "Deze repository op de server bouwen",
+      "buildsRepo": "Soroi Deploy bouwt {repo} bij elke deploy op de server.",
+      "buildsTheRepo": "Soroi Deploy bouwt de repository bij elke deploy op de server.",
+      "buildRepo": "{repo} op de server bouwen",
+      "replacesCmd": "{command} vervangt de CMD van elk image.",
+      "restoresCmd": "Elk image draait zijn eigen CMD. Terug naar git herstelt {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Log in als root met een van je <link>SSH-sleutels</link>.",
+      "sshIntoTheApp": "SSH naar de container van de app",
+      "theAppHasNo": "De app heeft nog geen draaiende container. Deploy hem eerst.",
+      "sshIntoTheServer": "SSH naar de server",
+      "eachDeployStartsA": "Elke deploy start een nieuwe container met een nieuwe naam. Het commando gebruikt de live container.",
+      "filesYouChangeIn": "Bestanden die je in de container wijzigt, zijn na de volgende deploy weg.",
+      "onlyFilesIn": "Alleen bestanden in {path} blijven na de volgende deploy."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Nog geen live cijfers. Ze komen met de volgende heartbeat.",
+      "cpu": "CPU",
+      "memory": "Geheugen"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Kies een app"
+    },
+    "deployCommit": {
+      "rollbackTo": "Terug naar #{number}",
+      "rollback": "Terugdraaien"
+    },
+    "limitPicker": {
+      "customValue": "{label}, eigen waarde"
+    },
+    "status": {
+      "notDeployedYet": "Nog niet gedeployd",
+      "deploying": "Bezig met deployen",
+      "live": "Live",
+      "deployFailed": "Deploy mislukt",
+      "stopped": "Gestopt",
+      "queued": "In wachtrij",
+      "building": "Bezig met bouwen",
+      "releasing": "Release",
+      "failed": "Mislukt",
+      "cancelled": "Geannuleerd",
+      "replaced": "Vervangen",
+      "waitingForDns": "Wacht op DNS",
+      "active": "Actief",
+      "notReachable": "Niet bereikbaar",
+      "offline": "Offline",
+      "diskImage": "image {size}",
+      "diskData": "data {size}",
+      "diskLine": "Schijf {size} · {parts}",
+      "noAppsYet": "Nog geen apps",
+      "fitNoData": "{apps}, nog geen live data",
+      "fitFree": "{apps}, {free}% RAM vrij"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Handmatige deploy",
+      "fromCi": "Van CI",
+      "rollback": "Rollback",
+      "restartWithNewSettings": "Herstart met nieuwe instellingen",
+      "movedToAnotherServer": "Verplaatst naar een andere server",
+      "securityPatch": "Beveiligingspatch"
+    },
+    "advice": {
+      "upgrade": "Upgraden naar {type} ({delta})",
+      "move": "{app} naar een nieuwe server verplaatsen"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "via MCP",
+      "for": "voor {name}",
+      "assistant": "Assistent",
+      "operator": "Beheerder",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Verwijderde gebruiker"
+    },
+    "auditEventItem": {
+      "subject": "Onderwerp",
+      "hideDetails": "Details verbergen"
+    },
+    "auditFilters": {
+      "event": "Gebeurtenis",
+      "subject": "Onderwerp",
+      "clearSubjectFilter": "Onderwerpfilter wissen",
+      "allEvents": "Alle gebeurtenissen",
+      "allSubjects": "Alle onderwerpen"
+    },
+    "auditTimeline": {
+      "auditLog": "Auditlog",
+      "everyChangeInThis": "Elke wijziging in deze werkruimte: wie hem plande, wie hem goedkeurde en wat er draaide. Acties van agents staan in plasma.",
+      "loadOlderEvents": "Oudere gebeurtenissen laden",
+      "noEventsMatch": "Geen gebeurtenissen gevonden",
+      "noEventsYet": "Nog geen gebeurtenissen",
+      "clearAFilterTo": "Wis een filter om meer te zien.",
+      "changesToThisWorkspace": "Wijzigingen in deze werkruimte verschijnen hier."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Ontkoppelen",
+      "location": "Locatie",
+      "folder": "Map",
+      "detachBucket": "Bucket ontkoppelen",
+      "appStorageIsNot": "App-opslag is nog niet ingesteld op deze Soroi Deploy. De beheerder zet APP_BUCKETS_S3_ACCESS_KEY en APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Bewaar uploads in een bucket, zodat ze het verlies van de server overleven.",
+      "noBucketsYet": "Nog geen buckets.",
+      "thenAttachItHere": ", en koppel hem dan hier.",
+      "createOneInBuckets": "Maak er een aan bij Buckets",
+      "keepUploadsInA2": "Bewaar uploads in een bucket, zodat ze het verlies van de server overleven. Meerdere apps kunnen één bucket delen.",
+      "searchBuckets": "Buckets zoeken…",
+      "ownFolderInThe": "Eigen map in de bucket",
+      "attachBucket": "Bucket koppelen",
+      "soroiDeploySetsThese": "Soroi Deploy zet deze bij elke deploy. Je eigen variabelen met dezelfde naam gaan voor.",
+      "wholeBucket": "Hele bucket",
+      "theAppGetsThe": "De app krijgt de hele bucket.",
+      "attached": "Bucket gekoppeld aan {app}.",
+      "detached": "Bucket ontkoppeld van {app}.",
+      "filesSurvive": "Bestanden in {bucket} overleven deploys en het verlies van de server.",
+      "ownFolder": "De app krijgt {prefix} als S3_PREFIX, zodat hij geen bestanden van andere apps overschrijft."
+    },
+    "bucketList": {
+      "missing": "ontbreekt",
+      "none": "Geen",
+      "actions": "Acties",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "S3-objectopslag voor bestanden die je apps bewaren: uploads, afbeeldingen, exports. Ze overleven het verlies van een server.",
+      "objectStorageIsBilled": "Object Storage wordt apart gefactureerd.",
+      "seeObjectStoragePrices": "Prijzen van Object Storage bekijken",
+      "appStorageIsNot": "App-opslag is nog niet ingesteld op deze Soroi Deploy. De beheerder zet APP_BUCKETS_S3_ACCESS_KEY en APP_BUCKETS_S3_SECRET_KEY, sleutels uit een apart Object Storage-project.",
+      "noBucketsYet": "Nog geen buckets",
+      "createABucketThen": "Maak een bucket en koppel hem in de instellingen van een app. Soroi Deploy zet de S3-variabelen bij de deploy.",
+      "wholeBucket": "hele bucket"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Niet beschikbaar op deze Soroi Deploy",
+      "bucketsAreOnlyFor": "Buckets zijn alleen voor de eigenaar van deze Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Bucket maken",
+      "aPrivateS3Bucket": "Een privé-S3-bucket. Koppel hem aan apps in hun instellingen.",
+      "name": "Naam",
+      "n3To63Lowercase": "3 tot 63 kleine letters, cijfers en koppeltekens. Uniek in heel Object Storage.",
+      "location": "Locatie",
+      "pickTheOneNext": "Kies die bij je appservers.",
+      "cancel": "Annuleren"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Bucket verwijderen"
+    },
+    "created": "Bucket ‘{name}’ gemaakt.",
+    "deleted": "Bucket ‘{name}’ verwijderd.",
+    "deleteLabel": "Bucket {name} verwijderen"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Opdrachtenpalet",
+      "searchPagesAndActions": "Pagina’s en acties zoeken…",
+      "esc": "esc",
+      "noPageOrAction": "Geen pagina of actie gevonden.",
+      "recent": "Recent",
+      "move": "verplaatsen",
+      "open": "openen",
+      "toggle": "wisselen",
+      "rebootServer": "Server herstarten",
+      "deploy": "Deployen",
+      "goTo": "Ga naar"
+    },
+    "resourceCommands": {
+      "apps": "Apps",
+      "servers": "Servers",
+      "resources": "Resources"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi-apps"
+    },
+    "newApp": "Nieuwe app",
+    "launchServer": "Server starten",
+    "actions": "Acties",
+    "goTo": "Ga naar",
+    "openFirewall": "Firewall {name} openen",
+    "openResource": "{name} openen",
+    "deployApp": "{name} deployen",
+    "detailDeploy": "deployen",
+    "appLogs": "Logs van {name}",
+    "detailLastDeploy": "laatste deploy",
+    "rebootServer": "{name} herstarten",
+    "detailReboot": "herstarten"
+  },
+  "common": {
+    "exclVat": "{price}, excl. btw",
+    "perMonth": "{price}/mnd",
+    "now": "{price} nu",
+    "confirm": "Bevestigen",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} u",
+      "days": "{n} d"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Kosten",
+      "whatYourCloudResources": "Wat je cloudresources per maand kosten, exclusief btw.",
+      "pricesAreUnavailableRight": "Prijzen zijn nu niet beschikbaar, dus Soroi Deploy kan je kosten niet optellen. Probeer het over een paar minuten opnieuw.",
+      "nothingToPayFor": "Nog niets te betalen",
+      "serversExtraDisksAnd": "Servers, extra schijven en IP-adressen verschijnen hier met hun maandprijs.",
+      "launchServer": "Server starten",
+      "totalPerMonth": "Totaal per maand",
+      "soroiDeployItself": "Soroi Deploy zelf",
+      "theServerSoroiDeploy": "De server waarop Soroi Deploy draait. Alleen jij ziet hem.",
+      "servers": "Servers",
+      "otherResources": "Overige resources",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· apart gefactureerd.",
+      "seeObjectStoragePrices": "Prijzen van Object Storage bekijken",
+      "note": "Schatting op basis van de huidige lijstprijzen, exclusief btw. Servers worden per uur gefactureerd, tot de maandprijs. Je factuur is leidend.",
+      "notInThePrice": "Niet in de prijslijst",
+      "unpriced": "{count, plural, one {# item staat niet in de prijslijst en is weggelaten.} other {# items staan niet in de prijslijst en zijn weggelaten.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Niet in de prijslijst"
+    },
+    "otherCostRow": {
+      "extraDisk": "Extra schijf",
+      "primaryIp": "Primair IP",
+      "floatingIp": "Floating IP",
+      "loadBalancer": "Load balancer",
+      "snapshot": "Snapshot"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domein} other {# domeinen}}",
+    "buckets": "{count, plural, one {# bucket} other {# buckets}}",
+    "servers": "{count, plural, one {# server} other {# servers}}",
+    "rules": "{count, plural, one {# regel} other {# regels}}",
+    "firewalls": "{count, plural, one {# firewall} other {# firewalls}}",
+    "apps": "{count, plural, one {# app} other {# apps}}",
+    "volumes": "{count, plural, one {# volume} other {# volumes}}",
+    "keys": "{count, plural, one {# sleutel} other {# sleutels}}",
+    "databases": "{count, plural, one {# database} other {# databases}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Beheerde Postgres in Soroi · Soroi Deploy",
+      "description": "Een beheerde Postgres-databasedienst: back-ups om de paar minuten, herstel naar elke minuut van de afgelopen 14 dagen, privé- of openbare toegang. Maandprijzen van Soroi Deploy."
+    },
+    "hero": {
+      "title": "Start een beheerde Postgres-database in Soroi",
+      "lead": "Kies een grootte en een locatie, en kopieer de connectiestring naar je app. Soroi Deploy houdt de database draaiende en maakt er de hele dag back-ups van.",
+      "create": "Database maken",
+      "agent": "Instellen met een AI-agent",
+      "invited": "Soroi Deploy staat voorlopig open voor uitgenodigde werkruimtes.",
+      "anatomyLabel": "De connectiestring die je krijgt, deel voor deel"
+    },
+    "anatomy": {
+      "user": "Je gebruiker",
+      "password": "Eén keer getoond",
+      "host": "Privéadres",
+      "database": "Je eerste database",
+      "tls": "Altijd TLS"
+    },
+    "engines": {
+      "title": "Welke databases",
+      "text": "PostgreSQL 17, of 16 als je app dat nodig heeft. Voeg er databases en gebruikers aan toe wanneer je wilt. MySQL, MariaDB en Redis worden niet aangeboden."
+    },
+    "plans": {
+      "title": "Groottes en prijzen",
+      "text": "Elke database heeft eigen CPU, geheugen en schijf. Geen queries van anderen draaien erop.",
+      "columns": {
+        "size": "Grootte",
+        "cpu": "CPU",
+        "memory": "Geheugen",
+        "disk": "Schijf",
+        "price": "Per maand"
+      },
+      "sizes": {
+        "small": "Klein",
+        "medium": "Middel",
+        "large": "Groot",
+        "xlarge": "Extra groot"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB geheugen, {diskGb} GB schijf",
+      "noPrice": "In het formulier",
+      "priced": "Prijzen zonder btw, voor een database in {city}. Back-ups zijn inbegrepen. Je betaalt per uur, nooit meer dan de maandprijs.",
+      "unpriced": "Prijzen zijn nu niet beschikbaar. Het formulier toont de maandprijs voordat er iets start.",
+      "grow": "Vergroot de schijf op elk moment zonder downtime. Een grotere grootte vraagt een herstart van een paar minuten."
+    },
+    "included": {
+      "title": "Wat je krijgt",
+      "backups": {
+        "name": "Back-ups",
+        "text": "Elke wijziging gaat binnen 5 minuten naar versleutelde back-upopslag. Elke week een volledige back-up, elke dag een kleinere, allemaal 14 dagen bewaard."
+      },
+      "restore": {
+        "name": "Herstellen",
+        "text": "Kies elke minuut van de afgelopen 14 dagen. De kopie start als nieuwe database naast de oude, dus er wordt niets overschreven."
+      },
+      "tested": {
+        "name": "Geteste back-ups",
+        "text": "Eén keer per week herstelt Soroi Deploy zelf een back-up en controleert of de data er is."
+      },
+      "private": {
+        "name": "Privétoegang",
+        "text": "Standaard bereiken alleen je apps in dezelfde regio de database, via een privénetwerk."
+      },
+      "public": {
+        "name": "Openbare toegang",
+        "text": "Zet het aan om te verbinden vanaf je laptop of een andere cloud. Alleen de IP-bereiken die je opgeeft komen erin, altijd via TLS."
+      },
+      "connection": {
+        "name": "Verbindingsgegevens",
+        "text": "Host, poort, gebruiker en een kant-en-klare connectiestring, met voorbeelden voor psql, Node, Prisma, PHP en Python. Het wachtwoord verschijnt één keer. Maak op elk moment een nieuw."
+      },
+      "live": {
+        "name": "Live cijfers",
+        "text": "CPU, verbindingen en schijfgebruik terwijl hij draait."
+      }
+    },
+    "start": {
+      "title": "Van aanmelden tot connectiestring",
+      "account": {
+        "title": "Maak een Soroi-account",
+        "text": "Eén account voor alle Soroi-apps. Het databaseformulier opent direct daarna."
+      },
+      "size": {
+        "title": "Kies een grootte en een locatie",
+        "text": "Je ziet de maandprijs voordat er iets start."
+      },
+      "connect": {
+        "title": "Verbind je app",
+        "text": "De database is binnen een paar minuten klaar. Kopieer de connectiestring naar je app."
+      }
+    },
+    "agent": {
+      "title": "Of vraag het je AI-agent",
+      "text": "De tools van Soroi Deploy horen bij Soroi MCP. Je agent plant de database, jij keurt de prijs goed in Soroi Deploy en de agent krijgt de verbindingsgegevens voor je app.",
+      "password": "Het wachtwoord gaat nooit via de agent. Je ziet het één keer in Soroi Deploy.",
+      "addLabel": "Soroi toevoegen aan Claude Code",
+      "promptLabel": "Vraag dan",
+      "prompt": "Maak een kleine Postgres 17-database met de naam shop in Helsinki. Laat me daarna zien hoe ik mijn app ermee verbind.",
+      "toolsLabel": "Tools die je agent kan gebruiken"
+    },
+    "closing": {
+      "title": "Begin met een kleine database",
+      "priced": "{price} per maand, zonder btw. Laat hem groeien met je app.",
+      "unpriced": "Laat hem groeien met je app."
+    },
+    "copy": {
+      "command": "commando",
+      "prompt": "prompt"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Databases",
+      "noDatabasesYet": "Nog geen databases",
+      "aManagedDatabaseRuns": "Een beheerde database draait op een eigen server, met back-ups en herstel naar elke minuut. Een gratis Postgres draait op de server van een app, één database per app.",
+      "addToAnApp": "Aan een app toevoegen",
+      "createDatabase": "Database maken",
+      "createAManagedPostgres": "Maak een beheerde Postgres op een eigen server, of open het tabblad Database van een app voor een gratis exemplaar op de server van de app."
+    },
+    "copy": {
+      "password": "wachtwoord",
+      "connectionString": "connectiestring"
+    },
+    "backupsPanel": {
+      "backups": "Back-ups",
+      "fullBackup": "Volledige back-up",
+      "changesSinceTheLast": "Wijzigingen sinds de laatste volledige back-up",
+      "restorableToTheMinute": "Op de minuut te herstellen",
+      "restoreTo": "Herstellen naar",
+      "startsFromTheBackup": "· begint bij de back-up van {moment}",
+      "orPickABackup": "Of kies een back-up",
+      "type": {
+        "full": "Volledig",
+        "changes": "Wijzigingen"
+      },
+      "theBackupOf": "de back-up van {moment}",
+      "window": "Herstel naar elke minuut van {from} tot {to}. {days} dagen bewaard.",
+      "firstBackup": "De eerste back-up start zodra de database klaar is.",
+      "failed": "Mislukt"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Database maken",
+      "managedPostgres": "Een beheerde Postgres-database, met back-ups en herstel naar elke minuut. Soroi Deploy toont het wachtwoord één keer.",
+      "loadingSizesAndPrices": "Groottes en prijzen laden",
+      "databasesAreNotAvailable": "Databases zijn nog niet beschikbaar op deze Soroi Deploy. De beheerder heeft geen back-upopslag ingesteld.",
+      "name": "Naam",
+      "lowercaseLettersDigitsAnd": "Kleine letters, cijfers en koppeltekens.",
+      "size": "Grootte",
+      "youCanGrowIt": "Je kunt hem later vergroten in Instellingen.",
+      "location": "Locatie",
+      "allowConnectionsFromThe": "Verbindingen vanaf internet toestaan",
+      "offIsSafestOnly": "Uit is het veiligst: alleen je servers kunnen verbinden. Zet het aan om te verbinden vanaf je laptop of een andere cloud. Alleen de IP-bereiken die je opgeeft komen erin, en altijd via TLS.",
+      "moreOptions": "Meer opties",
+      "postgresVersion": "Postgres-versie",
+      "perMonthExclVat": "per maand, excl. btw. Back-ups inbegrepen.",
+      "cancel": "Annuleren",
+      "reviewAndCreate": "Bekijken en maken",
+      "databaseCreatedSaveIts": "Database gemaakt. Bewaar het wachtwoord op de volgende pagina.",
+      "enterAName": "Vul een naam in.",
+      "addAtLeastOne": "Voeg minstens één IP-bereik toe, of zet internettoegang uit.",
+      "whereYourServersRun": "Waar je servers draaien, zodat ze via het privénetwerk verbinden.",
+      "yourServersReachIt": "Je servers bereiken hem via het privénetwerk in dezelfde regio."
+    },
+    "databaseDetail": {
+      "databases": "Databases",
+      "noBackupYet": "Nog geen back-up",
+      "connect": "Verbinden",
+      "overview": "Overzicht",
+      "backups": "Back-ups",
+      "settings": "Instellingen",
+      "lastBackup": "Laatste back-up {ago}",
+      "perMonth": "{price} per maand"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Nog geen",
+      "managedDatabases": "Beheerde databases"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Naar dit tijdstip herstellen",
+      "nameOfTheNew": "Naam van de nieuwe database",
+      "cancel": "Annuleren",
+      "reviewRestore": "Herstel bekijken",
+      "restoreIntoNewDatabase": "Herstellen in nieuwe database",
+      "enterAName": "Vul een naam in.",
+      "holdsTheDataAs": "Bevat de data zoals die was toen deze back-up eindigde.",
+      "restoring": "Bezig met herstellen in ‘{copy}’. ‘{name}’ blijft draaien.",
+      "title": "Herstellen naar {point}",
+      "description": "Soroi Deploy herstelt naar een NIEUWE databaseserver. ‘{name}’ blijft draaien. Schakel over als je de kopie hebt gecontroleerd.",
+      "holdsAt": "Bevat de data zoals die was op {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Kopie openen",
+      "switchOver": "Overschakelen",
+      "switchedOverYourApps": "Overgeschakeld. Je apps bereiken nu de herstelde kopie.",
+      "isCopy": "Dit is een herstelde kopie van ‘{name}’",
+      "ready": "Herstelde kopie ‘{name}’ is klaar",
+      "description": "Controleer eerst de data erin. Bij overschakelen krijgt de kopie de naam en het privéadres van ‘{name}’, zodat je apps hem zonder wijzigingen bereiken. ‘{name}’ stopt en blijft {days} dagen bestaan."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Database of gebruiker toevoegen",
+      "whatToAdd": "Wat toevoegen",
+      "name": "Naam",
+      "lowercaseLettersDigitsAnd": "Kleine letters, cijfers en underscores.",
+      "fullAccessToDatabase": "Volledige toegang tot database",
+      "leaveEmptyForA": "Laat leeg voor een login zonder toegang.",
+      "cancel": "Annuleren",
+      "anEmptyPostgresDatabase": "Een lege Postgres-database op dezelfde server.",
+      "userCreatedRevealIts": "Gebruiker gemaakt. Toon het wachtwoord bovenaan de pagina.",
+      "databaseCreated": "Database gemaakt.",
+      "addUser": "Gebruiker toevoegen",
+      "addDatabase": "Database toevoegen",
+      "createUser": "Gebruiker maken",
+      "createDatabase": "Database maken",
+      "kind": {
+        "database": "Een database",
+        "user": "Een gebruiker",
+        "userText": "Een login met een eigen wachtwoord. Geen superuser."
+      },
+      "inside": "Binnen ‘{name}’. Gratis."
+    },
+    "backupNowButton": {
+      "backUpNow": "Nu een back-up maken",
+      "startBackup": "Back-up starten",
+      "backupStartedItShows": "Back-up gestart. Hij verschijnt op de tijdlijn als hij klaar is."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Tijdstip om naar te herstellen"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Toegestane IP-bereiken",
+      "allowedIpRange": "Toegestaan IP-bereik",
+      "oneAddressLike203": "Eén adres zoals 203.0.113.7 of een bereik zoals 203.0.113.0/24.",
+      "add": "Toevoegen",
+      "enterAnIpRange": "Vul een IP-bereik in.",
+      "thisRangeIsIn": "Dit bereik staat al in de lijst.",
+      "remove": "{cidr} verwijderen"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Het adres verschijnt hier als de server klaar is, binnen een paar minuten.",
+      "connection": "Verbinding",
+      "connectionString": "Connectiestring",
+      "connectionString2": "connectiestring",
+      "revealOnce": "Eén keer tonen",
+      "code": "Code",
+      "pasteIntoYourApp": "Plak in je app. Elk voorbeeld gebruikt TLS.",
+      "host": "Host",
+      "port": "Poort",
+      "database": "Database",
+      "user": "Gebruiker",
+      "fromYourServers": "Vanaf je servers",
+      "fromTheInternet": "Vanaf het internet",
+      "soroiDeployKeepsNo": "Soroi Deploy bewaart geen kopie van het wachtwoord. Bij kopiëren staat er YOUR_PASSWORD op die plek.",
+      "thePasswordShowsOnly": "Het wachtwoord is alleen zichtbaar tot je deze pagina verlaat.",
+      "yourServersConnectOver": "Je servers verbinden via het privénetwerk. Andere machines verbinden via het internet vanaf de toegestane IP-bereiken in Instellingen.",
+      "onlyYourServersIn": "Alleen je servers in hetzelfde privénetwerk kunnen verbinden. Om van elders te verbinden, sta je internettoegang toe in Instellingen."
+    },
+    "databasePowerMenu": {
+      "power": "Aan/uit",
+      "restartDatabase": "Database herstarten",
+      "connectionsDropForA": "Verbindingen vallen een paar seconden weg",
+      "restartPostgres": "Postgres herstarten"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Gevarenzone",
+      "deleteDatabase": "Database verwijderen",
+      "deletesTheServerAnd": "Verwijdert de server en de data. Back-ups blijven {backupRetentionDays} dagen bewaard, dus je kunt ze nog terugzetten in een nieuwe database.",
+      "deleted": "Database ‘{name}’ verwijderd. De back-ups blijven {days} dagen bewaard."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Live-meetwaarden zijn nu niet beschikbaar. Laad de pagina opnieuw om het nog eens te proberen.",
+      "metricsAppearWhenThe": "Meetwaarden verschijnen zodra de Soroi Deploy-agent op de server zich meldt, een paar minuten na de installatie.",
+      "live": "Live",
+      "agentReport": "agentrapport {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU verschijnt hier zodra de server die doorgeeft.",
+      "connections": "Verbindingen",
+      "of": "van {maxConnections}",
+      "disk": "Schijf",
+      "diskUsed": "Gebruikte schijfruimte",
+      "almostFullGrowThe": "Bijna vol. Vergroot de schijf in Instellingen.",
+      "postgresIsNotAnswering": "Postgres reageert niet op de server. Probeer een herstart via het Aan/uit-menu.",
+      "databases": "Databases"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Internettoegang",
+      "offByDefaultYour": "Standaard uit. Je servers verbinden altijd via het privénetwerk.",
+      "allowConnectionsFromThe": "Verbindingen vanaf het internet toestaan",
+      "onlyTheseIpRanges": "Alleen deze IP-bereiken komen door de firewall. Verbindingen moeten TLS gebruiken.",
+      "address": "Adres:",
+      "reviewAccess": "Toegang controleren",
+      "updateAccess": "Toegang bijwerken",
+      "internetAccessUpdated": "Internettoegang bijgewerkt."
+    },
+    "resizeDatabaseCard": {
+      "size": "Grootte",
+      "growTheDiskAny": "Vergroot de schijf wanneer je wilt. Een grotere server heeft een korte herstart nodig.",
+      "diskSizeInGb": "Schijfgrootte in GB",
+      "growDisk": "Schijf vergroten",
+      "serverSize": "Servergrootte",
+      "now": "· nu",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Een andere servergrootte herstart de database. Reken op een paar minuten downtime. Het overzicht toont de nieuwe prijs.",
+      "changeServerSize": "Servergrootte wijzigen",
+      "resizeDone": "Grootte gewijzigd.",
+      "resizeWithDowntime": "Wijzigen met downtime",
+      "diskHint": "Nu {gb} GB. Schijven kunnen alleen groeien. Geen downtime."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Wachtwoord vernieuwen",
+      "newPasswordSetReveal": "Nieuw wachtwoord ingesteld. Toon het één keer om het te kopiëren."
+    },
+    "sizePicker": {
+      "size": "Grootte",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB schijf",
+      "notAvailableInThis": "Niet beschikbaar op deze locatie",
+      "notHere": "Niet hier"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Hersteltests",
+      "eachWeekSoroiDeploy": "Elke week zet Soroi Deploy je back-ups terug op een aparte server en controleert de data. Je hoeft niets te doen.",
+      "pointInTimeChecked": "Gecontroleerd tijdstip",
+      "tablesChecked": "Gecontroleerde tabellen",
+      "rowsChecked": "Gecontroleerde rijen",
+      "error": "Fout",
+      "latestState": "Laatste stand",
+      "pointInTime": "Tijdstip",
+      "status": {
+        "passed": "geslaagd",
+        "failed": "mislukt",
+        "running": "bezig",
+        "scheduled": "gepland"
+      },
+      "none": "Nog geen automatische hersteltest. De eerste draait een dag na de installatie.",
+      "last": "Laatste automatische hersteltest: {status} {ago}",
+      "passedWithIndex": "Teruggezet, datacontroles en indexcontrole geslaagd",
+      "passed": "Teruggezet, datacontroles geslaagd",
+      "failed": "Mislukt"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} van {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Je data wordt teruggezet",
+      "settingUpYourDatabase": "Je database wordt ingericht",
+      "changeInProgress": "Wijziging bezig",
+      "thisTakesAbout5": "Dit duurt ongeveer 5 minuten. Je kunt deze pagina verlaten. De status wordt ‘Actief’ zodra hij klaar is.",
+      "copyingDataFromThe": "Data kopiëren uit de back-ups",
+      "installingPostgresAndThe": "Postgres en de Soroi Deploy-agent installeren"
+    },
+    "status": {
+      "running": "Actief",
+      "startingUp": "Opstarten",
+      "restoring": "Terugzetten",
+      "needsAttention": "Vraagt aandacht",
+      "stopped": "Gestopt",
+      "deleting": "Verwijderen",
+      "deleted": "Verwijderd"
+    },
+    "sizes": {
+      "small": "Klein",
+      "medium": "Middel",
+      "large": "Groot",
+      "xlarge": "Extra groot"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Eenmalig wachtwoord",
+      "passwordOnly": "Alleen het wachtwoord:",
+      "copyItNowSoroi": "Kopieer het nu. Soroi Deploy toont het alleen deze keer en bewaart geen kopie. Kwijt?",
+      "iSavedIt": "Ik heb het bewaard",
+      "revealOnce": "Eén keer tonen",
+      "connectionString": "Connection string voor {role}",
+      "ready": "Het wachtwoord voor {role} is klaar. Soroi Deploy toont het één keer. Bewaar het in je wachtwoordmanager."
+    },
+    "connectionSnippets": {
+      "label": "{name}-voorbeeld"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Actief",
+      "fromGithubActions": "{timeAgo} · via GitHub Actions",
+      "developmentBuild": "Ontwikkelbuild",
+      "memory": "Geheugen {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Actief",
+      "lastBackupOfSoroi": "De laatste back-up van de database van Soroi Deploy is mislukt: {lastError}",
+      "deployed": "{commit}, gedeployd {ago}",
+      "devBuild": "Ontwikkelbuild",
+      "noBackup": "Nog geen back-up van de database van Soroi Deploy.",
+      "backedUp": "Database geback-upt {ago}, vergrendeld tot {day}.",
+      "backingUp": "De database van Soroi Deploy wordt nu geback-upt."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Actie nodig: {domain} is niet verlengd",
+      "text": "Soroi Deploy kon {domain} niet verlengen: {reason}\n\nHet verloopt op {date}. Soroi Deploy probeert het morgen opnieuw.\nWerk je kaart bij onder Facturering: {billingUrl}\nOf verleng het zelf: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} wordt verlengd over {days, plural, one {# dag} other {# dagen}}",
+      "text": "{domain} wordt automatisch verlengd vóór {date} (over {days, plural, one {# dag} other {# dagen}}).\nSoroi Deploy schrijft ongeveer {price} van je kaart af voor nog een jaar.\nWil je het liever laten verlopen, zet automatisch verlengen dan uit: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} verloopt over {days, plural, one {# dag} other {# dagen}}",
+      "text": "{domain} verloopt op {date} (over {days, plural, one {# dag} other {# dagen}}). Automatisch verlengen staat uit.\nVerleng het voor {price}: {url}\nNa het verlopen werkt het domein niet meer en kan iemand anders het registreren."
+    },
+    "transferDone": {
+      "subject": "{domain} staat nu in Soroi Deploy",
+      "complete": "De verhuizing van {domain} is afgerond.",
+      "nameservers": "Soroi Deploy heeft het naar de nameservers van Soroi Deploy laten wijzen. Je DNS-records in Soroi Deploy beantwoorden nu de vragen ervoor.",
+      "nameserversLater": "Soroi Deploy kon het nog niet naar de nameservers van Soroi Deploy laten wijzen en probeert het binnen een uur opnieuw.",
+      "renews": "Het wordt elk jaar verlengd zolang automatisch verlengen aan staat: {url}"
+    },
+    "transferFailed": {
+      "subject": "De verhuizing van {domain} is niet gelukt",
+      "failed": "De verhuizing van {domain} naar Soroi Deploy is mislukt: {reason}",
+      "refundByHand": "Soroi Deploy betaalt je betaling handmatig terug. Je krijgt een e-mail als dat gedaan is.",
+      "refunded": "Soroi Deploy heeft je betaling terugbetaald.",
+      "retry": "Het domein blijft bij je huidige registrar. Controleer of het ontgrendeld is en of de autorisatiecode klopt, en start de verhuizing dan opnieuw."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Bevestig in Soroi Account dat jij het bent en probeer het opnieuw.",
+      "noBetterAuthUsersTo": "Geen better-auth-gebruikers om te importeren.",
+      "passOwnerWithOneOf": "Geef --owner op met een van: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Er bestaat al een teruggezette kopie. Verwijder die eerst (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Er is een teruggezette kopie onderweg. Wacht erop en verwijder hem voordat je een andere terugzet.",
+      "appAlreadyHasADatabase": "App ‘{appName}’ heeft al een database.",
+      "appHasAccessToThe": "App ‘{name}’ heeft al toegang tot de database van ‘{name2}’, als rol ‘{role}’. Verwijder die met unshare_app_database om het te wijzigen.",
+      "appHasNoAccessTo": "App ‘{name}’ heeft geen toegang tot de database van ‘{name2}’.",
+      "appHasNoRestoredCopy": "App ‘{name}’ heeft geen teruggezette kopie ‘{database}’.{value}",
+      "appHasNoServer": "App ‘{name}’ heeft geen server.",
+      "appHasNoSharedDatabase": "App ‘{name}’ heeft geen gedeelde database.",
+      "appUsesItsOwnDatabase": "App ‘{name}’ gebruikt al een eigen database.",
+      "appsAndRunOnDifferent": "Apps ‘{name}’ en ‘{name2}’ draaien op verschillende servers. Een gedeelde database is alleen bereikbaar vanaf de eigen server.",
+      "databaseAlreadyExistsPickAnother": "Database ‘{name}’ bestaat al. Kies een andere naam.",
+      "databaseNoLongerBelongsTo": "Database ‘{database}’ hoort niet meer bij een app op deze server, dus de kopie zou geen eigenaar hebben. Voeg eerst een database toe aan een app.",
+      "notABackupLabel": "Geen back-uplabel.",
+      "otherAppsUseThisDatabase": "Andere apps gebruiken deze database ({value}). Beëindig eerst hun toegang met unshare_app_database.",
+      "pickAPointInTime": "Kies een tijdstip of een back-up, niet allebei.",
+      "restoreACopyFirstRestore": "Zet eerst een kopie terug (restore_shared_postgres_copy) en wacht tot hij klaar is.",
+      "roleIsReservedByPostgres": "Rol ‘{role}’ is gereserveerd door Postgres.",
+      "serverHasNoOfMemory": "Server ‘{name}’ heeft geen {formatMb} geheugen over voor een teruggezette kopie. Stop eerst een app of maak de server groter.",
+      "serverHasOfMemoryIts": "Server ‘{name}’ heeft {formatMb} geheugen. De apps gebruiken {formatMb2}, het systeem houdt {formatMb3} en Postgres heeft {formatMb4} nodig. Maak de server groter, verhuis een app naar een andere server of kies een eigen database.",
+      "sharedPostgresNotFound": "Gedeelde Postgres niet gevonden.",
+      "soroiDeployCannotRemove": "Soroi Deploy kan {label} niet verwijderen: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy heeft nu geen vrije back-upopslag. Probeer het later opnieuw.",
+      "soroiDeployHasNoLocked": "Soroi Deploy heeft nog geen vergrendelde back-upbucket, dus voegt het geen database toe. Stel eerst de OFFSITE_*-waarden in de .env van Soroi Deploy in (docs/mvp.md, sectie 1.9).",
+      "theAppSOwnDatabase": "De eigen database van de app stelt {envKey} in. Gebruik een andere omgevingsvariabele, zoals POSTGRES_URL.",
+      "theAppSServerIs": "De server van de app is weg.",
+      "theBackupStorageOfThis": "De back-upopslag van deze server is niet klaar.",
+      "theCopyIsStillRestoring": "De kopie wordt nog teruggezet. Verwijder hem als hij klaar is.",
+      "theDatabaseOfAppIs": "De database van app ‘{name}’ is nog niet klaar.",
+      "theDatabaseOfAppIs2": "De database van app ‘{name}’ is niet klaar.",
+      "theRestoredCopyHasNo": "De teruggezette kopie heeft geen database ‘{database}’.",
+      "theServerOfThisPostgres": "De server van deze Postgres is weg.",
+      "theSharedPostgresFailed": "De gedeelde Postgres is mislukt: {value}",
+      "theSharedPostgresIsBeing": "De gedeelde Postgres wordt verwijderd.",
+      "theSharedPostgresIsStill": "De gedeelde Postgres start nog op. Probeer het over een paar minuten opnieuw.",
+      "theSharedPostgresOnServer": "De gedeelde Postgres op server ‘{name}’ wordt verwijderd. Probeer het over een paar minuten opnieuw.",
+      "thereIsNoBackup": "Er is geen back-up {backupLabel}.",
+      "thereIsNoBackupYet": "Er is nog geen back-up. De eerste draait meteen nadat Postgres start.",
+      "thereIsNoRestoredCopy": "Er is geen teruggezette kopie om te verwijderen.",
+      "thisPasswordWasAlreadyShown": "Dit wachtwoord is al getoond of verlopen. Vernieuw het om een nieuw te krijgen.",
+      "thisServerHasNoBackup": "Deze server heeft geen back-upopslag, dus er is niets om van terug te zetten.",
+      "useCapitalLettersDigitsAnd": "Gebruik hoofdletters, cijfers en underscores.",
+      "wouldChangeHowPsqlAnd": "{envKey} zou veranderen hoe psql en drivers verbinden. Gebruik een URL-variabele zoals POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Ongeldige app-logs."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Een waarde mag geen regeleinden bevatten.",
+      "addAVariable": "Voeg een variabele toe.",
+      "alreadyRoutesToAnApp": "{domain} leidt al naar een app. Verwijder het daar eerst.",
+      "anAppHasAtMost": "Een app heeft maximaal {MAX_ENV_VARS} variabelen.",
+      "anAppNamedAlreadyExists": "Er bestaat al een app met de naam ‘{slug}’. Kies een andere naam.",
+      "appAlreadyBuildsFromGit": "App ‘{name}’ bouwt al vanuit git. Wijzig de branch met app_update_settings.",
+      "appAlreadyRunsImagesFrom": "App ‘{name}’ draait al images vanuit CI.",
+      "appAlreadyRunsOnServer": "App ‘{name}’ draait al op server ‘{name2}’.",
+      "appDeploysThroughThisConnection": "App ‘{name}’ deployt via deze koppeling. Verwijder eerst de app.",
+      "appHasADatabaseOn": "App ‘{name}’ heeft een database op de gedeelde Postgres van de server. Verwijder die eerst met remove_app_database (de data wordt gewist) en verwijder daarna de app.",
+      "appHasAMoveThat": "App ‘{name}’ heeft een verhuizing die niet klaar is. Probeer die eerst opnieuw met move_app.",
+      "appHasAMoveTo": "App ‘{name}’ heeft een verhuizing naar server ‘{value}’ die niet klaar is. Probeer die verhuizing eerst opnieuw.",
+      "appHasNo": "App ‘{name}’ heeft geen {missing}.",
+      "appHasNoDomain": "App ‘{name}’ heeft geen domein {domain}.",
+      "appHasNoImageYet": "App ‘{name}’ heeft nog geen image. Je CI deployt hem via de deploy-hook.",
+      "appHasNoImageYet2": "App ‘{name}’ heeft nog geen image.",
+      "appHasNoRepositoryYet": "App ‘{name}’ heeft nog geen repository. Geef connectionId en repo op.",
+      "appHasNotBeenDeployed": "App ‘{name}’ is nog niet gedeployd.",
+      "appHasRestoredCopiesRemove": "App ‘{name}’ heeft teruggezette kopieën ({value}). Verwijder die eerst: een verhuizing neemt alleen de eigen database van de app mee.",
+      "appIsAlreadyMoving": "App ‘{name}’ is al aan het verhuizen.",
+      "appIsMovingToAnother": "App ‘{name}’ verhuist naar een andere server. Probeer het opnieuw als de verhuizing klaar is.",
+      "appNotFound": "App niet gevonden.",
+      "appRunsImagesFromCi": "App ‘{name}’ draait images vanuit CI, dus Soroi Deploy bouwt hem niet en de {names} zouden niet gelden. Van de bouwinstellingen gebruiken image-apps alleen startCommand: dat vervangt de CMD van elke image. Gebruik app_change_source om weer op de server te bouwen.",
+      "appServerFailedToSet": "Inrichten van appserver ‘{name}’ is mislukt{value} Start een nieuwe appserver.",
+      "appServerIsStillSetting": "Appserver ‘{name}’ wordt nog ingericht. Probeer het opnieuw als hij klaar is.",
+      "appServersAreNotAvailable": "Appservers zijn nu niet beschikbaar. Probeer het later opnieuw.",
+      "appUsesAnotherAppS": "App ‘{name}’ gebruikt de database van een andere app ({value}). Beëindig eerst die toegang met unshare_app_database: een database blijft op zijn eigen server.",
+      "appsTheSharedPostgresAnd": "Apps ({formatMb}), de gedeelde Postgres ({formatMb2}) en het systeem ({formatMb3}) hebben meer nodig dan de {formatMb4} van de server: maak de server groter of verhuis een app naar een nieuwe server.",
+      "atMostVariables": "Maximaal {MAX_ENV_VARS} variabelen.",
+      "cpuAveragedAndMemoryOver": "CPU was over 24 uur gemiddeld {Math}% en geheugen {Math2}%: er is ruimte voor meer apps op deze server.",
+      "cpuAveragedOver24H": "{serverName}: CPU was over 24 uur gemiddeld {Math}%. Hij heeft misschien een grotere server nodig.",
+      "deploymentHasNoImageTo": "Deploy #{number} heeft geen image om opnieuw te draaien.",
+      "deploymentIsAlreadyLive": "Deploy #{number} is al live.",
+      "deploymentNeverWentLiveSo": "Deploy #{number} is nooit live gegaan, dus er is niets om naar terug te gaan.",
+      "deploymentNotFound": "Deploy niet gevonden.",
+      "deploymentOfAppIsStill": "Deploy #{number} van app ‘{name}’ loopt nog. Verhuis de app als hij klaar is.",
+      "domainNotFound": "Domein niet gevonden.",
+      "enterADomainLikeShop": "Voer een domein in zoals shop.example.com.",
+      "enterAName": "Voer een naam in.",
+      "gitConnectionNotFound": "Git-koppeling niet gevonden.",
+      "githubDidNotConfirmThat": "GitHub heeft niet bevestigd dat je deze installatie mag beheren.",
+      "githubIsNotSetUp": "GitHub is niet ingesteld op deze Soroi Deploy-server.",
+      "githubSentNoInstallation": "GitHub stuurde geen installatie.",
+      "gitlabDidNotAcceptThe": "GitLab heeft de aanmelding niet geaccepteerd. Probeer het opnieuw.",
+      "gitlabDidNotGrantAccess": "GitLab heeft geen toegang gegeven.",
+      "gitlabIsNotSetUp": "GitLab is niet ingesteld op deze Soroi Deploy-server.",
+      "giveTheBranchOfTo": "Geef de branch van {repo} op om te deployen.",
+      "hasACnameRecordDelete": "{domain} heeft een CNAME-record. Verwijder dat eerst onder Domeinen of gebruik een ander domein.",
+      "imageAppsDeployImagesNot": "Image-apps deployen images, geen commits.",
+      "isNotSetUpOn": "{value} is niet ingesteld op deze Soroi Deploy-server.",
+      "isReservedUseYourOwn": "{domain} is gereserveerd. Gebruik je eigen domein.",
+      "last7Days": "{name}: {parts} (laatste 7 dagen).",
+      "malformedLogChunk": "Ongeldig logfragment.",
+      "memoryUseAveragedOver24": "{serverName}: geheugengebruik was over 24 uur gemiddeld {Math}%. Hij heeft misschien een grotere server nodig.",
+      "notASafePostgresIdentifier": "Geen veilige Postgres-identifier.",
+      "notAValidBranchName": "Geen geldige branchnaam.",
+      "notAValidImageReference": "Geen geldige image-referentie.",
+      "notAnOpensshHostKey": "Geen OpenSSH-hostsleutelregel.",
+      "nothingChanges": "Er verandert niets.",
+      "onlyAppsThatDeployFrom": "Alleen apps die vanuit git deployen, hebben een branch.",
+      "otherAppsUseTheDatabase": "Andere apps gebruiken de database van app ‘{name}’ ({value}). Beëindig eerst hun toegang met unshare_app_database: op een andere server zouden ze die kwijtraken.",
+      "serverHasNoPublicIp": "Server ‘{name}’ heeft geen openbaar IP-adres, dus een domein kan hem niet bereiken.",
+      "serverHasOfMemoryIts": "Server ‘{name}’ heeft {formatMb} geheugen. Zijn apps gebruiken {formatMb2}, het systeem houdt {formatMb3}{value}, en app ‘{name2}’ heeft {formatMb4} nodig. Vergroot de server of verlaag de geheugenlimiet van de app.",
+      "serverHasOfMemoryReserved": "Server ‘{name}’ heeft {formatMb} geheugen. Gereserveerde apps zouden {formatMb2} innemen, het systeem houdt {formatMb3}{value}. Zet apps die meestal stilstaan op auto, reserveer minder of vergroot de server.",
+      "serverIsNotAnApp": "Server ‘{name}’ is geen appserver. Apps draaien alleen op servers die zijn gestart met ‘Appserver’ aan, wat Docker, Caddy en de Soroi Deploy-agent installeert. Start daarmee een nieuwe server of kies een andere server.",
+      "serverNotFound": "Server niet gevonden.",
+      "soroiDeployCannotFindIn": "Soroi Deploy kan {ref} niet vinden in {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy kan {zoneName} niet hosten: een andere werkruimte host die of een domein eromheen. Gebruik dns ‘external’ en richt het domein zelf op de server.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy bereikt GitLab niet met deze verbinding. Verbind GitLab opnieuw.",
+      "soroiDeployCannotReachThe": "Soroi Deploy bereikt de repository niet. Controleer of de GitHub App nog geïnstalleerd is met toegang ertoe.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy ziet de repository ‘{fullName}’ niet via deze verbinding.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy ziet deze GitHub-installatie niet.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy weet niet welke versie van app ‘{name}’ nu draait. Deploy hem één keer en verplaats hem dan.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy kon geen webhook toevoegen aan {repoFullName}. Je hebt de rol Maintainer in dat project nodig.",
+      "soroiDeployCouldNotSave": "Soroi Deploy kon de variabelen nu niet opslaan. Probeer het opnieuw.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy heeft ongeveer een uur aan data nodig voordat het advies geeft.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "De app antwoordt met HTTP {status}.",
+      "theAppDidNotStart": "De app is niet opnieuw gestart op de oude server. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "De app is niet opnieuw gestart op de oude server: {value}",
+      "theAppSGitConnection": "De git-verbinding van de app is verwijderd. Verbind de repository opnieuw.",
+      "theDeployTookTooLong": "De deploy duurde te lang. De serveragent heeft geen resultaat gemeld.",
+      "theGithubAppWasUninstalled": "De GitHub App is verwijderd.",
+      "theLinkExpiredOrBelongs": "De link is verlopen of hoort bij iemand anders. Begin opnieuw vanuit Soroi Deploy.",
+      "theServerOfAppIs": "De server van app ‘{appName}’ bestaat niet meer.",
+      "theServerOfAppIs2": "De server van app ‘{name}’ bestaat niet meer.",
+      "theSoroiDeployAgentOn": "De Soroi Deploy-agent op server ‘{name}’ is te oud om apps te verplaatsen. Hij werkt zichzelf bij na de volgende deploy van Soroi Deploy. Probeer het dan opnieuw.",
+      "theValuesAreNoLonger": "De waarden zijn niet meer beschikbaar. Stuur ze opnieuw.",
+      "theValuesDoNotMatch": "De waarden passen niet bij de geplande sleutels. Stuur ze opnieuw.",
+      "thisAppHasNoRepository": "Deze app heeft geen repository. Verbind er een in de instellingen.",
+      "thisDeployTokenDeploysOnly": "Deze deploytoken deployt alleen de app ‘{slug}’.",
+      "thisGithubInstallationBelongsTo": "Deze GitHub-installatie hoort bij een andere werkruimte.",
+      "thisGithubInstallationIsAlready": "Deze GitHub-installatie is al verbonden.",
+      "thisGithubInstallationIsOlder": "Deze GitHub-installatie is ouder dan een uur. Verwijder de app op GitHub en installeer hem opnieuw vanuit Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Deze server heeft geen groter type om naar over te stappen: verplaats een app naar een nieuwe server.",
+      "thisTokenMayNotDeploy": "Deze token mag ‘{slug}’ niet deployen. Voeg de app toe aan de token in Instellingen.",
+      "tokenNotFound": "Token niet gevonden.",
+      "tooManyLinesInOne": "Te veel regels in één verzoek.",
+      "useAFolderBelowE": "Gebruik een map onder /, bijv. /app/data.",
+      "useAnAbsolutePathInside": "Gebruik een absoluut pad in de container, bijv. /app/data.",
+      "useAtMost40Characters": "Gebruik hoogstens 40 tekens.",
+      "useLowercaseLettersDigitsAnd": "Gebruik kleine letters, cijfers en koppeltekens. Begin en eindig met een letter of cijfer.",
+      "useTheFull40Character": "Gebruik de volledige commit-SHA van 40 tekens.",
+      "useTheRegistryHostE": "Gebruik de registryhost, bijv. ‘ghcr.io’.",
+      "useTheRepositoryPathE": "Gebruik het repositorypad, bijv. ‘acme/web’.",
+      "useUpperCaseLettersDigits": "Gebruik hoofdletters, cijfers en underscores. Begin met een letter of underscore."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Voer het numerieke Storage Box-ID in.",
+      "notAHostKey": "Geen hostsleutel: {line}",
+      "paste1To10Host": "Plak 1 tot 10 hostsleutels, bijv. de uitvoer van ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Kies een project met het doel Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy gebruikt deze Storage Box al.",
+      "theStorageBoxIsNot": "De Storage Box is nog niet klaar.",
+      "thisProjectHasNoStorage": "Dit project heeft geen Storage Box met dat ID.",
+      "useLowercaseLettersDigitsAnd": "Gebruik kleine letters, cijfers en -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Voeg eerst een kaart toe. Betaalde resources hebben een kaart nodig bij Facturering.",
+      "addACardInBilling": "Voeg eerst een kaart toe bij Facturering.",
+      "anInvoiceIsUnpaidPay": "Een factuur is onbetaald. Betaal hem of werk je kaart bij in Facturering voordat je betaalde resources toevoegt.",
+      "cardPaymentsAreNotSet": "Kaartbetalingen zijn niet ingesteld op deze Soroi Deploy-server.",
+      "dedicatedVcpuCcxServersUnlock": "Servers met dedicated vCPU (CCX) worden ontgrendeld na je eerste betaalde factuur. Kies een type met gedeelde vCPU of vraag support.",
+      "enterAVatIdLike": "Voer een btw-nummer in zoals DE123456789.",
+      "enterAWholeNumberOf": "Voer een geheel aantal centen in.",
+      "enterAnEuVatId": "Voer een EU-btw-nummer in met landprefix, bijv. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Alleen eigenaren en beheerders kunnen de facturering wijzigen.",
+      "pricesAreUnavailableRightNow": "Prijzen zijn nu niet beschikbaar. Probeer het over een minuut opnieuw.",
+      "quotaReachedThisWorkspaceMay": "Quotum bereikt: deze werkruimte mag {value} {value2} gebruiken en gebruikt {value3}. Verwijder iets of vraag support de limiet te verhogen.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy heeft je factuuradres nodig om btw toe te voegen. Voeg je kaart opnieuw toe bij Facturering met het adres.",
+      "theCapCanBeAt": "Het plafond mag hoogstens {formatCents} zijn. Vraag support om een hogere limiet.",
+      "thePaymentIsStillProcessing": "De betaling wordt nog verwerkt. Probeer het over een minuut opnieuw.",
+      "thisChangeWouldTakeThis": "Deze wijziging zou deze maand op {formatCents} brengen ({formatCents2} verwacht + {formatCents3}), boven je uitgavenplafond van {formatCents4}. Verhoog het plafond bij Facturering of verwijder iets.",
+      "thisPaymentWasCanceledPlan": "Deze betaling is geannuleerd. Plan hem opnieuw.",
+      "useAtMostCharacters": "Gebruik hoogstens {COMPANY_NAME_MAX} tekens.",
+      "yourCardWasDeclinedAdd": "Je kaart is geweigerd. Voeg een nieuwe kaart toe bij Facturering."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "App ‘{name}’ gebruikt al bucket ‘{name2}’. Koppel die eerst los.",
+      "appHasNoBucket": "App ‘{name}’ heeft geen bucket.",
+      "bucketIsAttachedToDetach": "Bucket ‘{name}’ is gekoppeld aan {value}. Koppel hem eerst los.",
+      "bucketIsNotEmptyDelete": "Bucket ‘{name}’ is niet leeg. Verwijder eerst de bestanden en daarna de bucket.",
+      "bucketIsNotEmptyDelete2": "Bucket ‘{name}’ is niet leeg. Verwijder eerst de bestanden.",
+      "bucketNotFound": "Bucket niet gevonden.",
+      "bucketsAreNotAvailableOn": "Buckets zijn niet beschikbaar op deze Soroi Deploy.",
+      "doNotStartWithXn": "Begin niet met xn--.",
+      "startAndEndWithA": "Begin en eindig met een letter of een cijfer.",
+      "theBucketNameIsTaken": "De bucketnaam ‘{name}’ is bezet. Kies een andere.",
+      "thisEndingIsReserved": "Dit einde is gereserveerd.",
+      "useAtLeast3Characters": "Gebruik minstens 3 tekens.",
+      "useAtMost63Characters": "Gebruik hoogstens 63 tekens.",
+      "useLowercaseLettersNumbersAnd": "Gebruik alleen kleine letters, cijfers en koppeltekens."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Er bestaat al een certificaat met de naam ‘{name}’. Kies een andere naam.",
+      "addAtLeastOneDomain": "Voeg minstens één domein toe.",
+      "certificateIsInUseBy": "Certificaat ‘{name}’ wordt gebruikt door een load balancer.",
+      "certificateIsInUseRemove": "Certificaat ‘{name}’ is in gebruik{value}. Verwijder het eerst uit de HTTPS-services.",
+      "certificateNotFound": "Certificaat niet gevonden.",
+      "isNotADomainName": "{value} is geen domeinnaam. Gebruik bijv. example.com of *.example.com.",
+      "notInADnsZone": "Deze domeinen staan niet in een DNS-zone van deze werkruimte: {outside}. Maak eerst de zone aan.",
+      "pasteAPemCertificateThat": "Plak een PEM-certificaat dat begint met -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Plak een onversleutelde PEM-privésleutel die begint met -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy kon het certificaat nu niet uploaden. Probeer het opnieuw.",
+      "theCertificateIsNotValid": "Het certificaat is geen geldige PEM.",
+      "theCertificateIsTooLarge": "Het certificaat is te groot.",
+      "thePrivateKeyDoesNot": "De privésleutel hoort niet bij dit certificaat.",
+      "thePrivateKeyIsGone": "De privésleutel bestaat niet meer. Upload het certificaat opnieuw in Soroi Deploy.",
+      "thePrivateKeyIsToo": "De privésleutel is te groot.",
+      "thisCertificateHasExpiredUpload": "Dit certificaat is verlopen. Upload een geldig certificaat.",
+      "useAtMost100Domains": "Gebruik hoogstens 100 domeinen."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Uitgaande TCP-poort {blocked} is geblokkeerd op Soroi Deploy om spam te voorkomen. Gebruik een e-mailbezorgdienst op poort 587.",
+      "portIsNotValidUse": "Poort ‘{value}’ is ongeldig. Gebruik een poort zoals 443 of een bereik zoals 1024-5000.",
+      "theChangeFailedInThe": "De wijziging is mislukt in de cloud: {value}. Probeer het opnieuw.",
+      "theCloudSaid": "{what} De cloud meldde: {message}.",
+      "thisIsPartOfManage": "Dit hoort bij {label}. Beheer het op de pagina van die database."
+    },
+    "common": {
+      "signInToContinue": "Log in om verder te gaan.",
+      "somethingWentWrongTryAgain": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Er bestaat al een database met de naam ‘{name}’. Kies een andere naam.",
+      "backupDoesNotExist": "Back-up {backupLabel} bestaat niet.",
+      "bothDatabasesNeedTheirServers": "Beide databases hebben hun servers en netwerk nodig.",
+      "databaseHasNoFinishedBackup": "Database ‘{name}’ heeft nog geen voltooide back-up. Herstellen heeft er een nodig.",
+      "databaseHasNoFirewallYet": "Database ‘{name}’ heeft nog geen firewall.",
+      "databaseHasNoServerYet": "Database ‘{name}’ heeft nog geen server.",
+      "databaseIsItCannotTake": "Database ‘{name}’ heeft status {status}. Deze wijziging kan nu niet.",
+      "databaseNotFound": "Database niet gevonden.",
+      "giveANewVolumeSize": "Geef een nieuwe volumegrootte, een nieuw servertype of beide.",
+      "isNotAvailableInRight": "{value} is nu niet beschikbaar in {cityOf}. Kies een andere grootte of locatie.",
+      "malformedBootstrapRequest": "Ongeldig bootstrapverzoek.",
+      "malformedPollRequest": "Ongeldig pollverzoek.",
+      "malformedResult": "Ongeldig resultaat.",
+      "managedDatabasesAreNotAvailable": "Beheerde databases zijn nog niet beschikbaar in {cityOf}. Back-ups hebben daar een opslagbucket nodig.",
+      "managedDatabasesAreNotAvailable2": "Beheerde databases zijn nu niet beschikbaar. Probeer het later opnieuw.",
+      "managedDatabasesRunOnX86": "Beheerde databases draaien alleen op x86-servertypes.",
+      "namesCannotStartWithPg": "Namen mogen niet beginnen met pg_.",
+      "networkHasNoSubnetIn": "Netwerk ‘{name}’ heeft geen subnet in {zone}. Voeg er eerst een toe of kies een ander netwerk.",
+      "networkNotFound": "Netwerk niet gevonden.",
+      "pickATimeBetweenAnd": "Kies een tijd tussen {earliest} en {latest}.",
+      "postgresNamesHaveAtMost": "Postgres-namen hebben hoogstens 63 tekens.",
+      "publicAccessNeedsAtLeast": "Openbare toegang heeft minstens één toegestaan CIDR-bereik nodig, bijv. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Groottes en prijzen zijn nu niet beschikbaar. Probeer het over een minuut opnieuw.",
+      "soroiDeployFoundNoFree": "Soroi Deploy vond geen vrij privébereik voor een standaardnetwerk. Kies een netwerk.",
+      "theBackupsOfWereDeleted": "De back-ups van ‘{name}’ zijn verwijderd.",
+      "theLatestRestoreMissesRecent": "{name}: het laatste herstel mist recente schrijfacties.",
+      "theOriginalDatabaseIsGone": "De oorspronkelijke database bestaat niet meer of is al vervangen.",
+      "theRestoreStoppedShortOf": "{name}: het herstel stopte voor de doeltijd.",
+      "theRestoreWentPastIts": "{name}: het herstel ging voorbij de doeltijd.",
+      "theServerDidNotReach": "De server bereikte ‘{status}’ niet binnen 5 minuten. Probeer het opnieuw.",
+      "theVolumeHasGbVolumes": "Het volume heeft {volumeGb} GB. Volumes kunnen alleen groeien, kies dus meer.",
+      "theWorkerReportedNoChecks": "De worker meldde geen controles.",
+      "thisNameIsReservedBy": "Deze naam is gereserveerd door Soroi Deploy.",
+      "unknownLocation": "Onbekende locatie.",
+      "unknownServerType": "Onbekend servertype ‘{serverType}’.",
+      "useLowercaseLettersDigitsAnd": "Gebruik kleine letters, cijfers en underscores. Begin met een letter of underscore."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "Een CNAME heeft precies één waarde.",
+      "addAtLeastOneValue": "Voeg minstens één waarde toe.",
+      "enterADomainName": "Voer een domeinnaam in.",
+      "enterADomainNameSuch": "Voer een domeinnaam in zoals example.com.",
+      "enterANameOrFor": "Voer een naam in, of ‘@’ voor het domein zelf.",
+      "enterAWholeNumberOf": "Voer een geheel aantal seconden in.",
+      "hasARecordACname": "{fullRecordName} heeft een {type}-record. Een CNAME kan zijn naam niet delen met andere records.",
+      "isNotAHostName": "{value} is geen hostnaam.",
+      "isNotAnIpv4Address": "{value} is geen IPv4-adres.",
+      "isNotAnIpv6Address": "{value} is geen IPv6-adres.",
+      "pasteAZonefile": "Plak een zonebestand.",
+      "recordNotFound": "Record niet gevonden.",
+      "soroiDeployCannotHostIt": "Soroi Deploy kan {name} niet hosten: het of een domein eromheen is al een zone in Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy kan {name} niet hosten. Kies een domein dat van jou is.",
+      "theDomainItselfCannotHave": "Het domein zelf kan geen {type}-records hebben. Gebruik A, AAAA of een andere naam.",
+      "theZoneSOwnNs": "De eigen NS-records van de zone blijven. De zone heeft ze nodig.",
+      "theZonefileIsTooLarge": "Het zonebestand is te groot.",
+      "thisDoesNotLookLike": "Dit lijkt geen zonebestand. Records zien er zo uit: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Gebruik minstens {MIN_TTL} seconden.",
+      "useAtMost200Characters": "Gebruik hoogstens 200 tekens.",
+      "useAtMost4000Characters": "Gebruik hoogstens 4000 tekens.",
+      "useAtMost50Values": "Gebruik hoogstens 50 waarden.",
+      "useAtMostSeconds": "Gebruik hoogstens {MAX_TTL} seconden.",
+      "useLettersDigitsAndDots": "Gebruik letters, cijfers, ‘-’, ‘_’ en punten, bijv. www of _dmarc. Gebruik ‘@’ voor het domein zelf.",
+      "zoneNotFound": "Zone niet gevonden."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Voeg eerst de gegevens van de domeineigenaar toe (Domeinen → Domein zoeken → Kopen). Domeinen worden op de eigen naam van de eigenaar geregistreerd.",
+      "badPayload": "Ongeldige inhoud.",
+      "badSignature": "Ongeldige handtekening.",
+      "buyTheDomainItselfE": "Koop het domein zelf, bijv. example.com, geen subdomein.",
+      "cannotBeMovedToSoroi": "{domain} kan niet naar Soroi Deploy worden verhuisd.",
+      "cannotBeRegistered": "{domain} kan niet worden geregistreerd.",
+      "domainBuyingIsNotConfigured": "Domeinen kopen is niet ingesteld op deze Soroi Deploy-server.",
+      "enterAnEmailAddress": "Voer een e-mailadres in.",
+      "enterTheAuthCodeFrom": "Voer de autorisatiecode van je huidige registrar in.",
+      "enterTheCity": "Voer de plaats in.",
+      "enterTheOwnerSFull": "Voer de volledige naam van de eigenaar in.",
+      "enterThePostalCode": "Voer de postcode in.",
+      "enterTheStreetAddress": "Voer het adres in.",
+      "isAPremiumNameSoroi": "{domain} is een premiumnaam. Soroi Deploy verkoopt geen premiumdomeinen.",
+      "isAPremiumNameSoroi2": "{domain} is een premiumnaam. Soroi Deploy neemt geen premiumdomeinen aan.",
+      "isAlreadyInSoroiDeploy": "{domain} staat al in Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} is al geregistreerd.",
+      "isAlreadyRegisteredInSoroi": "{domain} is al geregistreerd in Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} is geen domein dat Soroi Deploy kan aannemen.",
+      "isNotRegisteredYetBuy": "{domain} is nog niet geregistreerd. Koop het in plaats daarvan via Domein zoeken.",
+      "notConfigured": "Niet ingesteld.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (deze Soroi Deploy-server)",
+      "onlyOperatorsSuspendDomains": "Alleen operators schorten domeinen op.",
+      "onlyOwnersAndAdminsCan": "Alleen eigenaren en beheerders kunnen dit doen.",
+      "pickACountry": "Kies een land.",
+      "planNotFound": "Plan niet gevonden.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy kan .{tld}-domeinen nog niet verhuizen.",
+      "soroiDeployDoesNotSell": "Soroi Deploy verkoopt geen .{tld}-domeinen.",
+      "soroiDeployDoesNotTake": "Soroi Deploy neemt geen .{tld}-domeinen aan.",
+      "startWithAndTheCountry": "Begin met + en de landcode, dan een spatie en het nummer, bijv. +372 5551234.",
+      "theOwnerDetailsDoNot": "De eigenaarsgegevens passen niet bij .{tld}: {problems}",
+      "thePurchaseStopped": "De aankoop is gestopt.",
+      "theRegistrarDidNotAnswer": "De registrar antwoordde niet voor {domain}. Probeer het opnieuw.",
+      "theRegistrarDidNotAnswer2": "De registrar antwoordde niet: {value}",
+      "theRegistrarHasNoPrice": "De registrar heeft geen prijs voor {domain}.",
+      "theRegistryDidNotAnswer": "Het register antwoordde niet voor {domain}. Probeer het over een minuut opnieuw.",
+      "theRenewalPriceWentUp": "De verlengingsprijs is gestegen naar €{value}. Plan de verlenging opnieuw.",
+      "theSuspensionDidNotRun": "De opschorting is niet uitgevoerd.",
+      "theTransferStopped": "De verhuizing is gestopt.",
+      "thisAuthCodeIsToo": "Deze autorisatiecode is te lang.",
+      "thisRegistrarGivesTheTransfer": "Deze registrar geeft de verhuiscode alleen via support. Neem contact op met de support van Soroi Deploy.",
+      "thisWouldTakeDomainSpending": "Hierdoor zouden de domeinuitgaven van de afgelopen 12 maanden {euros} worden, boven de jaarlijkse domeinlimiet van {euros2}. Vraag support die te verhogen.",
+      "transferTheDomainItselfE": "Verhuis het domein zelf, bijv. example.com, geen subdomein.",
+      "typeAName": "Typ een naam.",
+      "unknownDomain": "Onbekend domein.",
+      "useLettersDigitsAndHyphens": "Gebruik letters, cijfers en koppeltekens.",
+      "yourCardWasRefunded": "{message} Het bedrag is teruggestort op je kaart."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Er bestaat al een firewall met de naam ‘{name}’. Kies een andere naam.",
+      "addAtLeastOneIp": "Voeg minstens één IP-bereik toe, bijv. 0.0.0.0/0 en ::/0 voor iedereen.",
+      "alreadyFirewallsIncludingTheSoroi": "Firewalllimiet bereikt op {serverList}: een server kan {MAX_FIREWALLS_PER_SERVER} firewalls hebben, inclusief de Soroi Deploy-beveiliging voor uitgaand verkeer. Verwijder er eerst een.",
+      "enterAPortSuchAs": "Voer een poort in zoals 22, een bereik zoals 1024-5000, of any.",
+      "firewallAlreadyProtects": "Firewall ‘{name}’ beschermt {serverList} al.",
+      "firewallDoesNotProtect": "Firewall ‘{name}’ beschermt {serverList} niet.",
+      "firewallNotFound": "Firewall niet gevonden.",
+      "hasNoPortsLeaveThe": "{value} heeft geen poorten. Laat de poort leeg.",
+      "portIsNotValidUse": "Poort ‘{port}’ is ongeldig. Gebruik een poort van 1 tot 65535 of een bereik zoals 1024-5000.",
+      "rule": "Regel {value}: {value2}",
+      "useAtMost100Ip": "Gebruik hoogstens 100 IP-bereiken per regel.",
+      "useAtMost255Characters": "Gebruik hoogstens 255 tekens.",
+      "useAtMostRules": "Gebruik hoogstens {MAX_FIREWALL_RULES} regels."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "Er bestaat al een IP met de naam ‘{name}’. Kies een andere naam.",
+      "enterAHostNameSuch": "Voer een hostnaam in zoals mail.example.com.",
+      "enterAnIpAddress": "Voer een IP-adres in.",
+      "floatingIpNotFound": "Floating IP niet gevonden.",
+      "isAlreadyAssignedUnassignIt": "{label} is al toegewezen. Hef de toewijzing eerst op.",
+      "isAlreadyOnServer": "{label} staat al op server ‘{name}’.",
+      "isInAndServerIs": "{label} staat in {cityOf} en server ‘{name}’ in {cityOf2}. Een primair IP blijft op zijn locatie.",
+      "isNotAssignedToA": "{label} is niet aan een server toegewezen.",
+      "livesInNetworkZoneServer": "{label} zit in netwerkzone {value}. Server ‘{name}’ zit in {value2}. Kies een server in {value3}.",
+      "powerOffServerFirst": "Zet server ‘{name}’ eerst uit. {what}",
+      "primaryIpNotFound": "Primair IP niet gevonden.",
+      "serverAlreadyHasThePrimary": "Server ‘{name}’ heeft al het primaire {ipTypeLabel} {current}. Hef die toewijzing eerst op.",
+      "theAddressIsNotPart": "Het adres {address} hoort niet bij {ip}.",
+      "useAtMost253Characters": "Gebruik hoogstens 253 tekens."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Er bestaat al een load balancer met de naam ‘{name}’. Kies een andere naam.",
+      "allowsServicesAndTargetsHas": "{typeLabel} staat {services} services en {targets} doelen toe. ‘{name}’ heeft er {length} en {length2}.",
+      "anHttpHealthCheckNeeds": "Een HTTP-healthcheck heeft een pad nodig.",
+      "anHttpsServiceNeedsA": "Een HTTPS-service heeft een certificaat nodig.",
+      "enterAPortNumber": "Voer een poortnummer in.",
+      "loadBalancerNotFound": "Load balancer niet gevonden.",
+      "networkHasNoSubnetIn": "Netwerk ‘{name}’ heeft geen subnet in {value}. Voeg er eerst een toe.",
+      "onlyHttpsServicesRedirectHttp": "Alleen HTTPS-services leiden HTTP om.",
+      "onlyHttpsServicesUseCertificates": "Alleen HTTPS-services gebruiken certificaten.",
+      "serverAndShareNoNetwork": "Servers ‘{name}’ en ‘{name2}’ delen geen netwerk. Koppel beide aan één netwerk of gebruik het openbare IP.",
+      "serverIsAlreadyATarget": "Server ‘{name}’ is al een doel van ‘{name2}’.",
+      "serverIsNotATarget": "Server ‘{name}’ is geen doel van ‘{name2}’.",
+      "tcpServicesHaveNoSticky": "TCP-services hebben geen sticky sessions.",
+      "thePathStartsWith": "Het pad begint met ‘/’.",
+      "useAPortFrom1": "Gebruik een poort van 1 tot 65535.",
+      "useCodesLike200Or": "Gebruik codes zoals ‘200’ of ‘2??’.",
+      "useLettersDigitsAnd": "Gebruik letters, cijfers, - en _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Er bestaat al een netwerk met de naam ‘{name}’. Kies een andere naam.",
+      "detachFromTheSubnetFirst": "Koppel {value} eerst los van het subnet.",
+      "enterAnIpRange": "Voer een IP-bereik in.",
+      "enterAnIpv4AddressSuch": "Voer een IPv4-adres in zoals 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Voer een IPv4-adres in zoals 10.0.1.5.",
+      "networkHasNoSubnet": "Netwerk ‘{name}’ heeft geen subnet {ipRange}.",
+      "networkStillHasDetachThem": "Aan netwerk ‘{name}’ zijn nog servers gekoppeld: {serverList}. Koppel ze eerst los.",
+      "pickAServer": "Kies een server.",
+      "serverAlreadyUsesPickAnother": "Server ‘{name}’ gebruikt {ip} al. Kies een ander IP.",
+      "serverIsAlreadyInNetwork": "Server ‘{name}’ zit al in netwerk ‘{name2}’.",
+      "serverIsInNetworkZone": "Server ‘{name}’ zit in netwerkzone {value}. Netwerk ‘{name2}’ heeft daar geen subnet. Voeg eerst een subnet toe in {value2}.",
+      "serverIsNotInNetwork": "Server ‘{name}’ zit niet in netwerk ‘{name2}’.",
+      "theIpIsNotInside": "Het IP {ip} ligt niet in een subnet in {zone}. Gebruik een IP uit {value}.",
+      "theIpIsReservedFor": "Het IP {ip} is gereserveerd voor het netwerk en zijn gateway. Kies een ander IP.",
+      "thePrefixOfMustBe": "Het prefix van ‘{value}’ mag hoogstens /{bits} zijn.",
+      "theRangeOverlapsTheSubnet": "Het bereik {ipRange} overlapt het subnet {subnetLabel}.",
+      "useAPrefixFromTo": "Gebruik een prefix van /{min} tot /{max}.",
+      "useAPrivateRangeInside": "Gebruik een privébereik binnen 10.0.0.0/8, 172.16.0.0/12 of 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Gebruik een IPv4-bereik van /{SUBNET_PREFIX_MAX} of groter.",
+      "useAtMostCharacters": "Gebruik hoogstens {MAX_RESOURCE_NAME_LENGTH} tekens.",
+      "useLettersDigitsDotsDashes": "Gebruik letters, cijfers, punten, koppeltekens en underscores. Begin en eindig met een letter of cijfer."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "De bucket antwoordde {status}.",
+      "theBucketCouldNotBe": "De bucket was niet bereikbaar.",
+      "theTargetMustBeAn": "Het doel moet een absoluut pad naar een nieuwe of lege map zijn. Een herstel schrijft nooit in een bestaande map."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Een bundel heeft hoogstens {MAX_BUNDLE_STEPS} stappen.",
+      "aBundleNeedsAStep": "Een bundel heeft een stap nodig.",
+      "approveDestructivePlansOneAt": "Keur destructieve plannen één voor één goed: {value}.",
+      "destructiveChangesNeedApprovalIn": "Destructieve wijzigingen hebben goedkeuring nodig in Soroi Deploy.",
+      "itWouldNowCostMore": "Het zou nu meer kosten dan je hebt goedgekeurd. Plan het opnieuw.",
+      "itWouldNowDeleteOr": "Het zou nu iets verwijderen of overschrijven. Plan het opnieuw.",
+      "itWouldNowNeedApproval": "Het zou nu goedkeuring nodig hebben. Plan het opnieuw.",
+      "paidChangesFromAgentsNeed": "Betaalde wijzigingen van agents hebben goedkeuring nodig in Soroi Deploy.",
+      "stepHasNoResultYet": "Stap ‘{step}’ heeft nog geen resultaat.",
+      "stepKeyIsUsedTwice": "Stapsleutel ‘{key}’ wordt twee keer gebruikt.",
+      "stepOfFailed": "Stap {value} van {length} ({title}) is mislukt: {message} {kept}",
+      "stepRefersToWhichDoes": "Stap ‘{key}’ verwijst naar ‘{step}’, die er niet vóór draait.",
+      "stepReturnedNo": "Stap ‘{step}’ gaf geen {value} terug.",
+      "theStoredInputDoesNot": "De opgeslagen invoer past niet bij het plan. Plan de wijziging opnieuw.",
+      "thisChangeCostsMoreThan": "Deze wijziging kost meer dan er over is van het maandelijkse uitgavenplafond van de token.",
+      "thisPlanExpiredPlanThe": "Dit plan is verlopen. Plan de wijziging opnieuw.",
+      "thisPlanIsAlready": "Dit plan is al {status}.",
+      "thisPlanIsNoLonger": "Dit plan wacht niet meer.",
+      "thisPlanIsWaitingFor": "Dit plan wacht op goedkeuring.",
+      "thisTokenIsReadOnly": "Deze token is alleen-lezen. Maak een token met lees- en schrijfrechten om wijzigingen te maken.",
+      "thisTokenIsReadOnly2": "Deze token is alleen-lezen.",
+      "thisWorkspaceIsSuspended": "Deze werkruimte is opgeschort.",
+      "unknownOperation": "Onbekende bewerking ‘{operation}’."
+    },
+    "patching": {
+      "asksForSetItTo": "Vraagt om {label} {requested}{where}. Zet het op {name}, dan patcht Soroi Deploy het zelf.",
+      "doesNotHave": "Heeft geen {value}",
+      "doesNotNeedARestart": "{name} hoeft niet opnieuw te starten.",
+      "has": "Heeft {name} {installed}",
+      "hasInstallsByItselfWith": "Heeft {name} {installed}. {fixVersion} installeert zichzelf met de dagelijkse beveiligingsupdates",
+      "hasNotReportedItsPackages": "Heeft zijn pakketten nog niet gemeld. Zijn agent werkt zichzelf binnenkort bij",
+      "notFound": "{what} niet gevonden.",
+      "patchedAutomaticallyOn": "Automatisch gepatcht op {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Automatisch gepatcht op {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Automatisch gepatcht op {serverName}: {label} {version}",
+      "patchedOnPostgres": "Gepatcht op {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres heeft zijn versie nog niet gemeld",
+      "postgresOnAlreadyRunsThe": "Postgres op {name} draait al {version}, de nieuwste {version2}-release.",
+      "postgresOnIsNotReady": "Postgres op {name} is niet klaar.",
+      "postgresRestartsOnThePatched": "Postgres start opnieuw op de gepatchte image",
+      "restartsOtherwiseItRestartsBy": "{value}. Herstart {name}, {downtime}. Anders herstart hij zelf om {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Draait {label} {version}",
+      "runs2": "Draait {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Draait {label} {version}. {target} installeert zichzelf met de dagelijkse updates",
+      "runsKernel": "Draait kernel {kernel}",
+      "runsNewerThanTheFixed": "Draait {label} {version}, nieuwer dan de gerepareerde lijnen",
+      "runsNoFixedReleaseYet": "Draait {label} {version}. Nog geen gerepareerde release",
+      "runsPostgres": "Draait Postgres {version}",
+      "runsPostgresNewerThanThe": "Draait Postgres {version}, nieuwer dan de gerepareerde lijnen",
+      "runsPostgresNoFixedRelease": "Draait Postgres {version}. Nog geen gerepareerde release",
+      "runsPostgresWhichGetsNo": "Draait Postgres {version}, dat geen fix krijgt. Een nieuwe hoofdversie heeft een nieuwe server nodig",
+      "runsSoroiDeployBuildsIt": "Draait {label} {version}. Soroi Deploy bouwt het binnen het uur opnieuw met {target}, zonder downtime",
+      "runsTheFixIsOnly": "Draait {label} {version}. De fix zit alleen in een andere hoofdversie. Soroi Deploy houdt deze, en de fix ervan installeert zichzelf zodra die uitkomt",
+      "runsWhichGetsNoFix": "Draait {label} {version}, dat geen fix krijgt. Zet de app over op een nieuwere {label2}-lijn",
+      "setTheVersionToSo": "Zet de {label}-versie op {name}, dan patcht Soroi Deploy het zelf.",
+      "sharedPostgres": "Gedeelde Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy kent de nieuwste Postgres {version} nog niet.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy bouwt {name} opnieuw met de nieuwste {label}-patch",
+      "soroiDeployRunsYourPushed": "Soroi Deploy draait je gepushte image zoals het is. Bouw het opnieuw in CI met {label} {target} of nieuwer.",
+      "theAutomaticBuildDidNot": "De automatische build leverde geen {label} {target}. Open het deploylog",
+      "theDockerfileSBaseImage": "Het basisimage in de Dockerfile zet {label} {version}. Gebruik een tag met alleen de releaselijn en push dan.",
+      "theFixedKernelIsInstalled": "De gerepareerde kernel is geïnstalleerd. {text}",
+      "theSoroiDeployAgentOn": "De Soroi Deploy-agent op {name} werkt zichzelf eerst bij. Probeer het over een paar minuten opnieuw.",
+      "ubuntuHasNotShippedThe": "Ubuntu heeft de fix nog niet uitgebracht. Hij installeert zichzelf zodra hij er is"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Er bestaat al een plaatsingsgroep met de naam ‘{name}’. Kies een andere naam.",
+      "placementGroupNotFound": "Plaatsingsgroep niet gevonden.",
+      "placementGroupStillHasRemove": "Plaatsingsgroep ‘{name}’ heeft nog servers ({count}). Haal ze eerst uit de groep of verwijder ze."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS is geen JSON.",
+      "urlCannotEndWithA": "De URL mag niet eindigen op een slash"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Sta minstens 1 werkruimte toe.",
+      "allowAtMost10000Workspaces": "Sta hoogstens 10000 werkruimtes toe.",
+      "enterAWholeNumber": "Voer een geheel getal in.",
+      "thisDoesNotLookLike": "Dit lijkt geen Hetzner API-token.",
+      "useAtMost64Characters": "Gebruik hoogstens 64 tekens."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Een gedeelde database hoort bij een app. Voeg een app toe of kies database ‘dedicated’.",
+      "addAnSshKeyFirst": "Voeg eerst een SSH-sleutel toe. Soroi Deploy stelt nooit rootwachtwoorden in, dus je logt in met de sleutel.",
+      "noServerIsAvailableIn": "Er is nu geen {value}-server beschikbaar in {locationLabel}. Kies een andere locatie of grootte.",
+      "soroiDeployFoundNoFree": "Soroi Deploy vond geen vrij privébereik voor het netwerk van het project. Verwijder een netwerk of stel de database in via de pagina Databases.",
+      "ubuntuIsNotAvailableRight": "Ubuntu is nu niet beschikbaar. Probeer het later opnieuw.",
+      "useAtMostCharacters": "Gebruik hoogstens {MAX_PROJECT_NAME_LENGTH} tekens."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Een server kan niet wisselen tussen x86 en Arm. Kies een type met dezelfde architectuur.",
+      "aServerNamedAlreadyExists": "Er bestaat al een server met de naam ‘{name}’ of hij wacht op voorraad. Kies een andere naam.",
+      "aServerNamedAlreadyExists2": "Er bestaat al een server met de naam ‘{name}’. Kies een andere naam.",
+      "aServerNeedsAPublic": "Een server heeft een publiek IP of een privénetwerk nodig. Zet IPv4 of IPv6 aan, of kies een netwerk.",
+      "addAtLeastOneSsh": "Voeg minstens één SSH-sleutel toe. Soroi Deploy maakt nooit rootwachtwoorden.",
+      "anAppServerNeedsAn": "Een appserver heeft een Ubuntu-image nodig en stelt zijn eigen user data in.",
+      "anAppServerNeedsThe": "Een appserver heeft de firewall ‘{WEB_FIREWALL_NAME}’ nodig. Kies hoogstens {value} andere firewalls.",
+      "appServersRunOnX86": "Appservers draaien alleen op x86-servertypes. Kies een x86-type, bijv. CX23.",
+      "backupsAreAlreadyOnFor": "Back-ups staan al aan voor ‘{name}’.",
+      "checkTheServerDetailsAnd": "Controleer de servergegevens en probeer het opnieuw.",
+      "dedicatedVcpuServersUnlockAfter": "Servers met dedicated vCPU komen vrij na je eerste betaalde factuur.",
+      "hasAGbDiskHas": "{label} heeft een schijf van {diskGb} GB. ‘{label2}’ heeft een schijf van {primaryDiskGb} GB.",
+      "hasAGbDiskHas2": "{value} heeft een schijf van {diskGb} GB. ‘{name}’ heeft een schijf van {primaryDiskGb} GB, dus hij kan alleen naar types met minstens zoveel.",
+      "imageIsNotAvailableFor": "Image ‘{nameOrId}’ is niet beschikbaar voor deze server.",
+      "imageIsNotAvailableFor2": "Image ‘{name}’ is niet beschikbaar voor {arch}-servers.",
+      "isInStockInNow": "{label} is nu op voorraad in {city}. Start of wijzig de grootte meteen.",
+      "isNotAvailableInRight": "{value} is nu niet beschikbaar in {cityOf}. Kies een andere locatie of een ander servertype.",
+      "isNotAvailableInRight2": "{value} is nu niet beschikbaar in {cityOf}.",
+      "isNotSoldInPick": "{label} wordt niet verkocht in {city}. Kies een andere locatie of een ander servertype.",
+      "itIsAlreadyCancelled": "Het is al geannuleerd.",
+      "pickASystemImageOr": "Kies een systeemimage of een snapshot om van op te starten.",
+      "pickAtMostFirewalls": "Kies hoogstens {MAX_TENANT_FIREWALLS_PER_SERVER} firewalls.",
+      "queuedChangeNotFound": "Wijziging in de wachtrij niet gevonden.",
+      "resizedToButTheServer": "Grootte gewijzigd naar {value}, maar de server startte niet. Zet hem aan via de serverpagina.",
+      "serverIsLaunchingButSoroi": "Server ‘{name}’ start, maar Soroi Deploy kon de back-ups niet aanzetten. Zet ze aan via de serverpagina.",
+      "serverTypesAndPricesAre": "Servertypes en prijzen zijn nu niet beschikbaar. Probeer het over een minuut opnieuw.",
+      "shutDownFirstTheServer": "Zet ‘{name}’ eerst uit. Het servertype verandert alleen als de server uit staat.",
+      "snapshotIsForServersIs": "Snapshot ‘{name}’ is voor {value}-servers. {value2} is {arch}.",
+      "snapshotIsNotReadyTo": "Snapshot ‘{name}’ is nog niet klaar om van op te starten.",
+      "snapshotNeedsAGbDisk": "Snapshot ‘{name}’ heeft een schijf van {diskSizeGb} GB nodig. {value} heeft {diskGb} GB. Kies een groter servertype.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy is er al mee begonnen, dus het kan niet meer worden geannuleerd.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy herstartte terwijl het deze server startte. Controleer de serverlijst voordat je hem opnieuw in de wachtrij zet.",
+      "theResizeDidNotFinish": "Het wijzigen van de grootte was niet binnen 20 minuten klaar. ‘{value}’ is niet toegepast.",
+      "theServerDidNotShut": "De server ging niet binnen 5 minuten uit, dus Soroi Deploy heeft de grootte niet gewijzigd.",
+      "theServerNoLongerExists": "De server bestaat niet meer.",
+      "unknownServerType": "Onbekend servertype ‘{typeName}’.",
+      "userDataIsLimitedTo": "User data is beperkt tot 32 KiB.",
+      "volumeIsAttachedToAnother": "Volume ‘{name}’ is gekoppeld aan een andere server. Ontkoppel het eerst.",
+      "volumeIsInAServer": "Volume ‘{name}’ staat in {cityOf}. Een server kan alleen volumes op zijn eigen locatie gebruiken."
+    },
+    "snapshots": {
+      "backupNotFound": "Back-up niet gevonden.",
+      "enterADescription": "Voer een beschrijving in.",
+      "removeControlCharacters": "Verwijder stuurtekens.",
+      "snapshotNotFound": "Snapshot niet gevonden.",
+      "theSnapshotIsForServers": "De snapshot is voor {architecture}-servers en ‘{serverName}’ is {architecture2}. Kies een server met dezelfde architectuur.",
+      "theSnapshotIsNotReady": "De snapshot is nog niet klaar. Probeer het opnieuw als hij beschikbaar is.",
+      "theSnapshotNeedsAGb": "De snapshot heeft een schijf van {diskSizeGb} GB nodig en ‘{serverName}’ heeft {primaryDiskGb} GB. Kies een grotere server.",
+      "useAtMost100Characters": "Gebruik hoogstens 100 tekens."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Er bestaat al een SSH-sleutel met de naam ‘{name}’. Kies een andere naam.",
+      "pasteTheKeyAsOne": "Plak de sleutel als één regel.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Verwijder stuurtekens uit de naam.",
+      "rsaKeysNeedAtLeast": "RSA-sleutels hebben minstens {MIN_RSA_BITS} bits nodig. Deze sleutel heeft er {bits}. Gebruik een ED25519-sleutel.",
+      "soroiDeployCannotAddThis": "Soroi Deploy kan deze sleutel niet toevoegen. Elke publieke sleutel kan één keer worden toegevoegd. Maak een nieuwe sleutel voor deze werkruimte.",
+      "sshKeyNotFound": "SSH-sleutel niet gevonden.",
+      "theKeyDataIsDamaged": "De sleutelgegevens zijn beschadigd. Kopieer de sleutel opnieuw.",
+      "thisIsAPrivateKey": "Dit is een privésleutel. Plak de publieke sleutel uit het .pub-bestand.",
+      "thisKeyIsTooLong": "Deze sleutel is te lang.",
+      "useAnOpensshPublicKey": "Gebruik een publieke OpenSSH-sleutel die begint met ssh-ed25519, ssh-rsa of ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Je hebt deze sleutel al toegevoegd als ‘{name}’."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Er bestaat al een Storage Box met de naam ‘{name}’. Kies een andere naam.",
+      "enterAFolderEG": "Voer een map in, bijv. backups/web-1.",
+      "isNotSoldInPick": "{type} wordt niet verkocht in {cityOf}. Kies een van deze locaties: {where}.",
+      "onlyAPersonCanCreate": "Alleen een persoon kan Storage Box-wachtwoorden maken.",
+      "pickADayOfThe": "Kies een dag van de week of een dag van de maand, niet allebei.",
+      "pickAStorageBoxType": "Kies een Storage Box-type, bijv. bx11.",
+      "storageBoxNotFound": "Storage Box niet gevonden.",
+      "storageBoxTypeIsNot": "Storage Box-type {type} is niet te koop. Kies een ander type.",
+      "subAccountNotFound": "Subaccount niet gevonden.",
+      "theFolderCannotContainOr": "De map mag geen ‘.’ of ‘..’ bevatten.",
+      "thisPasswordWasShownAlready": "Dit wachtwoord is al getoond. Reset het om een nieuw te krijgen.",
+      "useARelativeFolderSuch": "Gebruik een relatieve map zoals backups/web-1, zonder spaties.",
+      "isNotSoldInPickAnother": "{type} wordt niet verkocht in {cityOf}. Kies een andere locatie."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Er bestaat al een volume met de naam ‘{name}’. Kies een andere naam.",
+      "serverIsInAndThe": "Server ‘{name}’ staat in {place} en het volume in {place2}. Een volume koppelt alleen aan een server op zijn eigen locatie.",
+      "useWholeGigabytes": "Gebruik hele gigabytes.",
+      "volumeAlreadyHasGb": "Volume ‘{name}’ heeft al {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Volume ‘{name}’ is gekoppeld aan server {serverLabel}. Ontkoppel het eerst.",
+      "volumeIsNotAttachedTo": "Volume ‘{name}’ is aan geen enkele server gekoppeld.",
+      "volumeNotFound": "Volume niet gevonden.",
+      "volumesAreAtLeastGb": "Volumes zijn minstens {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Volumes zijn hoogstens {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Volumes kunnen alleen groeien. ‘{name}’ heeft {from} GB. Kies meer dan {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Geen Soroi-gebruiker {value}.",
+      "noSoroiWorkspace": "Geen Soroi-werkruimte ‘{value}’.",
+      "noSoroiWorkspace2": "Geen Soroi-werkruimte {value}.",
+      "ownsNoSoroiWorkspace": "{value} bezit geen Soroi-werkruimte.",
+      "ownsWorkspacesNameOne": "{value} bezit {length} werkruimtes. Noem er één.",
+      "thisWorkspaceIsSuspendedContact": "Deze werkruimte is opgeschort. Neem contact op met support om haar te herstellen.",
+      "workspacesAreCalledUseAn": "{length} werkruimtes heten ‘{value}’. Gebruik een id."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Toepassen op servers",
+      "cancel": "Annuleren",
+      "applyFirewall": "Firewall toepassen",
+      "limit": "Een server kan {max} firewalls hebben, inclusief de bewaking van uitgaand verkeer van Soroi Deploy. Gratis.",
+      "limitReached": "firewalllimiet bereikt"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Firewall maken",
+      "inboundTrafficIsAllowed": "Inkomend verkeer is alleen toegestaan waar een regel het toestaat. Uitgaande mailpoorten 25 en 465 blijven geblokkeerd. Gratis.",
+      "name": "Naam",
+      "cancel": "Annuleren"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Firewall verwijderen",
+      "rules": "Regels",
+      "discardChanges": "Wijzigingen verwerpen",
+      "saveRules": "Regels opslaan",
+      "appliedTo": "Toegepast op",
+      "notAppliedToAny": "Nog op geen enkele server toegepast.",
+      "savedRulesApplyAt": "Opgeslagen regels gelden meteen voor elke server die hier staat.",
+      "removeFirewall": "Firewall loskoppelen",
+      "protects": "Beschermt {count, plural, one {# server} other {# servers}}",
+      "renameFirewall": "Firewall hernoemen",
+      "removeFrom": "Firewall loskoppelen van {server}"
+    },
+    "firewallList": {
+      "firewalls": "Firewalls",
+      "rulesForTheTraffic": "Regels voor het verkeer dat je servers bereikt.",
+      "noFirewallsYet": "Nog geen firewalls",
+      "createAFirewallThen": "Maak een firewall en pas hem toe op je servers"
+    },
+    "ruleEditor": {
+      "presets": "Voorinstellingen",
+      "descriptionOptional": "Beschrijving (optioneel)",
+      "noRulesAServer": "Geen regels. Een server met deze firewall accepteert geen inkomend verkeer.",
+      "addRule": "Regel toevoegen",
+      "inbound": "Inkomend",
+      "outbound": "Uitgaand",
+      "from000": "Van 0.0.0.0/0, ::/0",
+      "to000": "Naar 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres vanaf privénetwerk",
+      "pingPreset": "Ping",
+      "rulePort": "Regel {n} poort",
+      "ruleSources": "Regel {n} bronnen",
+      "ruleDestinations": "Regel {n} bestemmingen",
+      "removeRule": "Regel {n} verwijderen",
+      "ruleDescription": "Regel {n} beschrijving",
+      "portsPlaceholder": "22 of 1024-5000",
+      "noPorts": "geen poorten"
+    },
+    "created": "Firewall ‘{name}’ gemaakt."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} in Soroi Deploy",
+      "newApp": "Nieuwe app",
+      "newServer": "Nieuwe server",
+      "jumpAnywhere": "Spring naar alles",
+      "startWithOneApp": "Begin met één appserver. Voeg daarna je apps toe vanuit GitHub. Veel kleine apps delen één server.",
+      "putYourAppsOn": "Zet je apps erop: veel kleine apps delen één server."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Een leeg lanceerplatform",
+      "yourServersShowUp": "Je servers verschijnen hier als planeten en je apps als hun manen.",
+      "newServer": "Nieuwe server"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Recente deploys",
+      "allApps": "Alle apps"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Geheugen",
+      "disk": "Schijf",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Nog geen apps",
+      "memoryLabel": "{server} geheugen",
+      "diskLabel": "{server} schijf",
+      "cpuLabel": "{server} CPU"
+    },
+    "launchCard": {
+      "free": "Gratis",
+      "mo": "/mnd",
+      "priceUnavailable": "Prijs niet beschikbaar"
+    },
+    "stackAppChip": {
+      "live": "Live",
+      "deploying": "Bezig met deployen",
+      "down": "Plat",
+      "stopped": "Gestopt",
+      "aria": "App {name}, {state}"
+    },
+    "load": {
+      "calm": "Rustig",
+      "busy": "Druk",
+      "hot": "Heet",
+      "maxed": "Op de limiet"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Geheugen",
+      "disk": "Schijf"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# app} other {# apps}} live.",
+      "deployingNote": "{names} wordt gedeployd.",
+      "down": "{count, plural, one {{names} ligt plat} other {{names} liggen plat}}",
+      "otherLive": "{count, plural, one {# andere app} other {# andere apps}} live.",
+      "serverState": "{name} is {state}",
+      "pressure": "{part} op {percent}.",
+      "deploying": "{names} wordt gedeployd",
+      "serversCalm": "Servers zijn rustig.",
+      "ready": "Servers zijn klaar",
+      "allLive": "{count, plural, one {De app is live} other {Alle # apps zijn live}}",
+      "calm": "{count, plural, one {De server is rustig.} other {# servers, allemaal rustig.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Wacht op nameservers",
+      "provisioning": "Bezig met instellen",
+      "available": "Draait",
+      "active": "Actief"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Databasehosting"
+    }
+  },
+  "language": {
+    "label": "Taal"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI-agents",
+      "agentsSuchAsClaude": "Agents zoals Claude Code verbinden met alle Soroi-apps tegelijk. Betaalde en destructieve wijzigingen wachten hier op je goedkeuring. Verbind een agent en kies in Soroi Account wat hij mag doen."
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "apps": "Apps",
+    "servers": "Servers",
+    "databases": "Databases",
+    "domains": "Domeinen",
+    "approvals": "Goedkeuringen",
+    "sshKeys": "SSH-sleutels",
+    "firewalls": "Firewalls",
+    "vulnerabilities": "Kwetsbaarheden",
+    "buckets": "Buckets",
+    "costs": "Kosten",
+    "audit": "Auditlog",
+    "settings": "Instellingen"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Hernoemen",
+      "name": "Naam",
+      "cancel": "Annuleren"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Subnet toevoegen",
+      "networkZone": "Netwerkzone",
+      "ipRange": "IP-bereik",
+      "itMustNotOverlap": "Het mag niet overlappen met een ander subnet.",
+      "cancel": "Annuleren",
+      "description": "Een bereik binnen {range} voor servers in één netwerkzone."
+    },
+    "attachServerDialog": {
+      "attachServer": "Server koppelen",
+      "server": "Server",
+      "pickAServer": "Kies een server",
+      "privateIp": "Privé-IP",
+      "optionalLeaveEmptyAnd": "Optioneel. Laat leeg en Soroi Deploy kiest een vrij IP.",
+      "cancel": "Annuleren",
+      "description": "Servers in {zones} kunnen meedoen. Gratis.",
+      "descriptionNoZone": "Servers in een zone met een subnet kunnen meedoen. Gratis."
+    },
+    "networkTopology": {
+      "noServersAttached": "Geen servers gekoppeld",
+      "aria": "Netwerk {name} met {subnets, plural, one {# subnet} other {# subnets}} en {servers, plural, one {# server} other {# servers}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Vergrendelde kopieën van de blijvende map",
+      "theLockedBackupBucket": "De vergrendelde back-upbucket is niet ingesteld, dus er worden geen kopieën gemaakt. Stel de OFFSITE_*-waarden in de .env van Soroi Deploy in.",
+      "noCopyYetThe": "Nog geen kopie. De eerste start de nacht na de eerste deploy van de app.",
+      "lastTry": "Laatste poging",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Om te herstellen, voer uit",
+      "onTheSoroiDeploy": "op de Soroi Deploy-server. Het raakt nooit de live map.",
+      "description": "Elke nacht na {hour}:00 UTC pakt Soroi Deploy deze map in, versleutelt hem en kopieert hem naar de vergrendelde back-upbucket. SQLite-bestanden worden gekopieerd tijdens een pauze van een paar seconden. Elke kopie blijft {days} dagen bewaard en niemand kan hem eerder verwijderen. Mappen groter dan {size} worden overgeslagen."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Vergrendelde kopieën",
+      "theLockedBackupBucket": "De vergrendelde back-upbucket is niet ingesteld, dus er worden geen kopieën gemaakt. Stel de OFFSITE_*-waarden in de .env van Soroi Deploy in.",
+      "noCopyYetThe": "Nog geen kopie. De eerste start binnen 15 minuten nadat een database klaar is.",
+      "lastCopyFailed": "Laatste kopie mislukt: {lastError}",
+      "lastCopy": "Laatste kopie",
+      "noCopyMadeYet": "Nog geen kopie gemaakt",
+      "description": "Elke nacht na {hour}:00 UTC kopieert Soroi Deploy elke database, versleuteld, naar de vergrendelde back-upbucket. Elke kopie blijft {days} dagen bewaard en niemand kan hem eerder verwijderen, zelfs jij niet."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Voortgang niet beschikbaar: {message}",
+      "connectingToMissionControl": "Verbinden met de vluchtleiding"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Dit gebeurt:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Nu eenmalig in rekening gebracht, excl. btw",
+      "perMonthExclVat": "Per maand, excl. btw",
+      "vatIsAddedAt": "Btw wordt bij het afrekenen toegevoegd op basis van je factuuradres."
+    },
+    "planEffects": {
+      "stepsRunInThis": "De stappen lopen in deze volgorde. Als er één mislukt, stopt Soroi Deploy daar en houdt wat de eerdere stappen maakten. Niets wordt automatisch teruggedraaid.",
+      "free": "Gratis"
+    },
+    "planStepList": {
+      "waiting": "Wacht",
+      "working": "Bezig",
+      "done": "Klaar",
+      "failed": "Mislukt",
+      "skipped": "Overgeslagen"
+    }
+  },
+  "pageTitles": {
+    "approval": "Goedkeuring",
+    "approvals": "Goedkeuringen",
+    "app": "App",
+    "apps": "Apps",
+    "newApp": "Nieuwe app",
+    "audit": "Auditlog",
+    "buckets": "Buckets",
+    "costs": "Kosten",
+    "databases": "Databases",
+    "sharedPostgres": "Postgres op de appserver",
+    "domains": "Domeinen",
+    "firewall": "Firewall",
+    "firewalls": "Firewalls",
+    "server": "Server",
+    "servers": "Servers",
+    "launchServer": "Server starten",
+    "settings": "Instellingen",
+    "sshKeys": "SSH-sleutels",
+    "vulnerabilities": "Kwetsbaarheden",
+    "notEnabled": "Deploy staat niet aan",
+    "description": "Je apps op je eigen server.",
+    "database": "Database",
+    "createDatabase": "Database maken"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Op je servers"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# patch} other {# patches}} deze week automatisch toegepast",
+      "noPatchesNeededThis": "Deze week zijn geen patches nodig",
+      "ready": "{count, plural, one {# patch} other {# patches}} klaar om te bevestigen"
+    },
+    "patchApplyButton": {
+      "apply": "Toepassen",
+      "postgresRestartsOnThe": "Postgres herstart op de gepatchte image.",
+      "theServerRestartsNow": "De server herstart nu.",
+      "restartPostgres": "Postgres herstarten",
+      "restartServer": "Server herstarten"
+    },
+    "readyPatches": {
+      "readyToApply": "Klaar om toe te passen"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Los op in de code van je app",
+      "notOnYourServers": "Niet op je servers",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { en # meer} other { en # meer}}",
+      "lineServer": "{state} op {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { en # meer} other { en # meer}}"
+    },
+    "fixState": {
+      "patched": "Gepatcht",
+      "patchesItself": "Patcht zichzelf",
+      "patchReady": "Patch klaar",
+      "notAffected": "Niet getroffen",
+      "fixInYourApp": "Los op in je app",
+      "waitingForAFix": "Wacht op een fix",
+      "notKnownYet": "Nog niet bekend"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Voortgang niet beschikbaar: {message}",
+      "connectingToMissionControl": "Verbinden met de vluchtleiding",
+      "everythingBelowRunsNow": "Alles hieronder draait nu. De server is over een minuut opgestart.",
+      "stopped": "Soroi Deploy stopte bij de mislukte stap en hield wat de eerdere stappen maakten. Er is niets teruggedraaid.",
+      "step": "Stap {step} van {total}. Je kunt deze pagina verlaten: de installatie gaat door.",
+      "setUpAnotherProject": "Nog een project instellen",
+      "startOver": "Opnieuw beginnen",
+      "ready": "{name} is klaar",
+      "setupStopped": "Instellen van {name} gestopt",
+      "settingUp": "{name} instellen"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Openen",
+      "sshCommand": "SSH-opdracht",
+      "theIpAddressShows": "Het IP-adres verschijnt zo op de serverpagina.",
+      "databaseOnTheServer": "Database {name} op de server",
+      "theAppAlreadyHas": "De app heeft al DATABASE_URL. Het wachtwoord wordt één keer getoond, op het tabblad Database van de app.",
+      "database": "Database {name}",
+      "connectionLink": "verbindingslink",
+      "itStartsInA": "Hij start binnen een paar minuten. Het wachtwoord wordt één keer getoond, op de databasepagina. Maak verbinding vanaf je server via het privénetwerk.",
+      "domain": "Domein {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy heeft {name} op jouw naam geregistreerd en naar deze nameservers laten wijzen. Het kan een paar uur duren voordat het overal werkt.",
+      "setTheseNameserversWhere": "Stel deze nameservers in waar je {name} hebt gekocht. De overstap kan een paar uur duren.",
+      "extraDiskMountedUnder": "Extra schijf {name}, gekoppeld onder /mnt",
+      "app": "App {name}",
+      "theFirstDeployStarts": "De eerste deploy start als de server klaar is. Elke push deployt opnieuw.",
+      "nextDeployYourApp": "Volgende: deploy je app",
+      "pushFromGithubOr": "Push vanaf GitHub of GitLab en Soroi Deploy bouwt en draait hem op deze server.",
+      "newApp": "Nieuwe app",
+      "watchTheFirstDeploy": "Eerste deploy bekijken",
+      "openApp": "App openen"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Dit gebeurt, in deze volgorde, als je start:",
+      "back": "Terug",
+      "launchFor": "Starten voor {price}",
+      "nowPlusMonthly": "{once} nu + {monthly}/mnd"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Sluiten",
+      "gitConnected": "{provider} is verbonden. Kies een repo bij Nieuwe app."
+    },
+    "settings": {
+      "settings": "Instellingen",
+      "yourAccountWorkspaceAnd": "Je account, werkruimte en agents."
+    },
+    "appsNew": {
+      "moveTitle": "{name} verplaatsen",
+      "title": "Nieuwe app",
+      "moveDescription": "Deploy dezelfde repo op een nieuwe server. Verwijder de oude app zodra de nieuwe live is.",
+      "description": "Kies een repo en een server. Soroi Deploy bouwt hem, geeft hem HTTPS en deployt elke push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Dagelijkse back-ups",
+      "turnOffAndDelete": "Back-ups uitzetten en verwijderen",
+      "turnOnBackups": "Back-ups aanzetten"
+    },
+    "dangerZone": {
+      "dangerZone": "Gevarenzone",
+      "eachChangeShowsIts": "Elke wijziging toont het exacte plan voordat hij draait.",
+      "resize": "Formaat wijzigen",
+      "changeVcpuMemoryAnd": "Wijzig vCPU, geheugen en schijf. De server moet uitgeschakeld zijn.",
+      "rebuild": "Opnieuw opbouwen",
+      "eraseTheDiskAnd": "Wis de schijf en installeer een nieuw besturingssysteem. IP's blijven.",
+      "delete": "Verwijderen",
+      "deleteTheServerIts": "Verwijder de server, zijn schijf en zijn automatisch verwijderde IP's. Volumes blijven."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Server verwijderen",
+      "deleting": "Server ‘{name}’ wordt verwijderd."
+    },
+    "diskChoice": {
+      "disk": "Schijf",
+      "cpuMemoryAndDisk": "CPU, geheugen en schijf",
+      "growTheDiskTo": "Vergroot de schijf zonder meerkosten naar {targetDiskGb} GB. Je kunt niet terug naar {type} of een type met een kleinere schijf.",
+      "cpuAndMemoryOnly": "Alleen CPU en geheugen",
+      "keepTheGbDisk": "Houd de schijf van {currentDiskGb} GB. Je kunt later terug naar {type}."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Gebruikte schijfruimte",
+      "gbFree": "{label} · {memoryGb} GB vrij",
+      "buildsFailWhenNo": "Builds mislukken als er geen ruimte meer is. Verwijder apps die je niet gebruikt, of geef de server een grotere schijf.",
+      "theDiskIsAlmost": "De schijf is bijna vol.",
+      "theDiskIsFilling": "De schijf raakt vol."
+    },
+    "launchServerWizard": {
+      "launchServer": "Server starten",
+      "pickWhereItRuns": "Kies waar hij draait en hoe groot hij is. Soroi Deploy installeert Ubuntu en richt hem in voor apps met Docker, HTTPS en zijn agent. Je ziet het plan en de maandprijs voordat er iets start.",
+      "location": "Locatie",
+      "serverType": "Servertype",
+      "sshKeys": "SSH-sleutels",
+      "theseKeysCanLog": "Deze sleutels kunnen inloggen als root.",
+      "networkingFirewallsAndBackups": "Netwerk, firewalls en back-ups",
+      "firewallsAreOnBy": "Firewalls staan standaard aan.",
+      "name": "Naam",
+      "alsoTheHostnameLowercase": "Ook de hostnaam. Kleine letters, cijfers en koppeltekens.",
+      "serverName": "Servernaam",
+      "advancedPrivateNetworkVolumes": "Geavanceerd: privénetwerk, volumes en plaatsing",
+      "privateNetwork": "Privénetwerk",
+      "volumesAndPlacement": "Volumes en plaatsing",
+      "attachFreeVolumesFrom": "Koppel vrije volumes van deze locatie. Een gespreide plaatsingsgroep houdt servers op verschillende hosts.",
+      "queueLaunch": "Start in wachtrij zetten",
+      "youCanCancelIt": "Je kunt hem annuleren op de pagina Servers tot hij begint."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Per maand, excl. btw",
+      "about": "ongeveer {price}/u, per uur gefactureerd, met maandplafond",
+      "launchServer": "Server starten",
+      "queueLaunch": "Start in wachtrij zetten",
+      "youReviewTheExact": "Je bekijkt het exacte plan voordat er iets draait."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Live telemetrie",
+      "theServerIsOff": "De server staat uit. Telemetrie gaat verder als hij draait.",
+      "cpuAllCores": "CPU, alle cores",
+      "networkIn": "Netwerk in",
+      "networkOut": "Netwerk uit",
+      "memoryUsedLast24": "Geheugen gebruikt, laatste 24 uur",
+      "diskUsedLast24": "Schijf gebruikt, laatste 24 uur",
+      "unavailable": "telemetrie niet beschikbaar",
+      "every": "elke {seconds} s · laatste 5 min"
+    },
+    "locationPicker": {
+      "location": "Locatie",
+      "noServerTypesAre": "Hier zijn nu geen servertypes beschikbaar.",
+      "soldOut": "uitverkocht",
+      "types": "{count, plural, one {# type} other {# types}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Geschiedenis"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Metrics zijn nu niet beschikbaar. Probeer het over een minuut opnieuw.",
+      "cpuAllCores": "CPU, alle cores",
+      "networkIn": "Netwerk in",
+      "networkOut": "Netwerk uit",
+      "memoryUsed": "Geheugen gebruikt",
+      "diskUsed": "Gebruikte schijfruimte"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Plaatsingsgroep",
+      "none": "Geen"
+    },
+    "powerMenu": {
+      "power": "Aan/uit",
+      "cutsThePowerAt": "Sluit de stroom direct af",
+      "resetServer": "Server resetten",
+      "powerOffServer": "Stroom van server afsluiten"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Privénetwerk",
+      "noPrivateNetwork": "Geen privénetwerk",
+      "publicIpsAreEnough": "Publieke IP's zijn genoeg voor apps.",
+      "noNetworkHasA": "Geen enkel netwerk heeft een subnet in {zone}.",
+      "noNetworkInThisZone": "Geen enkel netwerk heeft een subnet in deze zone."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Opnieuw opbouwen",
+      "pickTheOperatingSystem": "Kies het besturingssysteem. De volgende stap toont precies wat er gewist wordt.",
+      "pickAnImage": "Kies een image",
+      "cancel": "Annuleren",
+      "reviewRebuild": "Opnieuw opbouwen bekijken",
+      "rebuildServer": "Server opnieuw opbouwen",
+      "title": "‘{name}’ opnieuw opbouwen"
+    },
+    "renameServerDialog": {
+      "rename": "Hernoemen",
+      "renameServer": "Server hernoemen",
+      "theOsHostnameOn": "De hostnaam van het besturingssysteem op de server blijft zoals hij is.",
+      "name": "Naam",
+      "cancel": "Annuleren",
+      "renamed": "Hernoemd naar ‘{name}’."
+    },
+    "resizeServerDialog": {
+      "resize": "Formaat wijzigen",
+      "theTypeChangesOnly": "Het type verandert alleen als de server uit staat. Je gegevens blijven.",
+      "pickAServerType": "Kies een servertype",
+      "isOutOfStock": "{upperCase} is hier uitverkocht. Soroi Deploy controleert elke {STOCK_CHECK_MINUTES} minuten. Zodra er voorraad is, sluit Soroi Deploy de server af, wijzigt het formaat en start hem weer, dus reken op ongeveer 1–2 minuten downtime op dat moment. Staat de server dan uit, dan blijft hij uit. Je kunt annuleren op de pagina Servers tot het begint.",
+      "shutTheServerDown": "Sluit de server eerst af. Soroi Deploy vraagt het besturingssysteem te stoppen, dus er gaat niets verloren.",
+      "cancel": "Annuleren",
+      "queueResize": "Formaatwijziging in wachtrij zetten",
+      "shutDownServer": "Server afsluiten",
+      "reviewResize": "Formaatwijziging bekijken",
+      "resizeServer": "Formaat server wijzigen",
+      "queued": "Formaatwijziging van ‘{name}’ staat in de wachtrij. Soroi Deploy voert hem uit zodra er voorraad is.",
+      "title": "Formaat van ‘{name}’ wijzigen",
+      "outOfStockLast": "uitverkocht ({last})",
+      "outOfStock": "uitverkocht",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Nieuwe app",
+      "sharedPostgresUpTo": "Gedeelde Postgres, tot {mb}",
+      "noSharedPostgresYet": "Nog geen gedeelde Postgres",
+      "appsUseTheSystem": "· apps gebruiken {apps}, het systeem houdt {system}, {free} vrij van {total}",
+      "noAppsHereYet": "Nog geen apps hier.",
+      "n24HCpu": "24 u: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Apps op deze server ({count})",
+      "average": "Laatste 24 u: gemiddeld CPU {cpu}% en geheugen {memory}%.",
+      "dockerHttpsAndThe": "Docker, HTTPS en de Soroi Deploy-agent draaien hier. Veel kleine apps kunnen hem delen."
+    },
+    "serverBillingCard": {
+      "billing": "Facturering",
+      "excludesVatBilledHourly": "Excl. btw. Per uur gefactureerd, maximaal de maandprijs.",
+      "thisMonthSoFar": "Deze maand tot nu toe",
+      "perMonth": "Per maand"
+    },
+    "serverDetail": {
+      "servers": "Servers"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Server starten",
+      "servers": "Servers",
+      "cloudServersInYour": "Cloudservers in je werkruimte, per uur gefactureerd.",
+      "noServersYet": "Nog geen servers",
+      "launchAServerIn": "Start een server op een van zes locaties. Hij is in ongeveer een minuut klaar."
+    },
+    "serverNetworkCard": {
+      "network": "Netwerk",
+      "noPublicIp": "Geen publiek IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Privénetwerken",
+      "firewalls": "Firewalls",
+      "volumes": "Volumes",
+      "gb": "{sizeGb} GB",
+      "address": "{family}-adres",
+      "notSet": "niet ingesteld"
+    },
+    "serverSpecsCard": {
+      "specs": "Specificaties",
+      "dailyBackups": "Dagelijkse back-ups",
+      "type": "Type",
+      "memory": "Geheugen",
+      "disk": "Schijf",
+      "architecture": "Architectuur",
+      "image": "Image",
+      "customImage": "Eigen image",
+      "created": "Gemaakt",
+      "window": "Venster {window} UTC",
+      "off": "Uit"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Log in als root met een van je <link>SSH-sleutels</link>.",
+      "logInToThe": "Inloggen op de server",
+      "noPublicIp": "Geen publiek IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Servertype",
+      "locked": "Vergrendeld"
+    },
+    "serverTypeTile": {
+      "mo": "/mnd",
+      "outOfStockQueue": "Uitverkocht · wachtrij",
+      "notAvailableIn": "Nu niet beschikbaar in {city}.",
+      "disk": "Schijf",
+      "traffic": "Verkeer",
+      "locked": "Vergrendeld",
+      "notIn": "Niet in {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Geheugen {label} · {round}%",
+      "diskGbFree": "Schijf {label} · {round}% · {memoryGb} GB vrij",
+      "cpu2": "CPU",
+      "mem": "Geh.",
+      "disk": "Schijf",
+      "used": "{name}: {percent}% gebruikt"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy stelt nooit een root-wachtwoord in, dus je hebt een sleutel nodig om in te loggen."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Voorraadgeschiedenis laden…",
+      "stockHistoryIsUnavailable": "Voorraadgeschiedenis is nu niet beschikbaar.",
+      "latestInStockUtc": "Laatst op voorraad, UTC",
+      "label": "Wanneer hij de afgelopen {days} dagen op voorraad was"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Wacht op voorraad",
+      "queued": "In wachtrij",
+      "failed": "Mislukt: {error}",
+      "open": "Openen",
+      "history": "Geschiedenis",
+      "cancel": "Annuleren",
+      "description": "Soroi Deploy controleert elke {minutes} minuten en voert elk item uit zodra de locatie voorraad heeft.",
+      "launchIn": "<type>{type}</type> starten in {city}",
+      "resizeIn": "wijzigen naar <type>{type}</type> in {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Geen vrij volume in {city}. Volumes koppelen alleen aan servers op hun eigen locatie.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "geen regels: blokkeert al het inkomende verkeer",
+      "newAllowsSsh22": "Nieuw. Staat SSH (22) en ping van overal toe."
+    },
+    "launch": {
+      "typeServer": "{type}-server",
+      "backups": "Back-ups",
+      "primaryIpv4": "Primair IPv4",
+      "primaryIpv6": "Primair IPv6",
+      "pickALocation": "Kies een locatie.",
+      "pickTypeIn": "Kies een servertype dat beschikbaar is in {city}.",
+      "noUbuntu": "Er is geen Ubuntu-image beschikbaar voor {type}.",
+      "addOrPickAn": "Voeg een SSH-sleutel toe of kies er een.",
+      "turnOnIpv4Or": "Zet IPv4 of IPv6 aan, of kies een privénetwerk, zodat je de server kunt bereiken.",
+      "checkTheName": "Controleer de naam.",
+      "launching": "‘{name}’ wordt gestart.",
+      "queued": "‘{name}’ staat in de wachtrij. Soroi Deploy start hem zodra {city} voorraad heeft.",
+      "firewallsX86": "‘{name}’ staat SSH (22) en ping toe, ‘web’ staat HTTP (80) en HTTPS (443) toe. Al het andere inkomende verkeer wordt geblokkeerd en uitgaande mailpoorten zijn dicht.",
+      "firewallsArm": "‘{name}’ staat SSH (22) en ping toe. Al het andere inkomende verkeer wordt geblokkeerd.",
+      "changeLater": "Wijzig ze later onder <link>Firewalls</link>.",
+      "privateNetworkZone": "Servers in {zone} praten erover zonder publiek verkeer.",
+      "privateNetworkSameZone": "Servers in dezelfde zone praten erover zonder publiek verkeer.",
+      "location": "Locatie",
+      "type": "Type",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Opstarten",
+      "network": "Netwerk",
+      "firewalls": "Firewalls",
+      "volumes": "Volumes",
+      "placement": "Plaatsing",
+      "name": "Naam",
+      "queueHint": "Uitverkocht in {city}. Soroi Deploy start hem zodra er voorraad is en controleert elke {minutes} minuten. Facturering begint pas dan.",
+      "queueTitle": "‘{name}’ in de wachtrij zetten?",
+      "queueDescription": "{type} is uitverkocht in {city}. Soroi Deploy controleert elke {minutes} minuten en start de server zodra er voorraad is. Facturering begint pas dan.",
+      "thisType": "Dit type",
+      "perMonth": "Per maand"
+    },
+    "networkOptions": {
+      "publicIpv4": "Publiek IPv4",
+      "reachableFromEverywhereApps": "Overal bereikbaar. Apps en domeinen hebben het nodig.",
+      "publicIpv6": "Publiek IPv6",
+      "dailyBackups": "Dagelijkse back-ups",
+      "backupsHint": "Bewaart de laatste 7. Telt {percent}% op bij de serverprijs.",
+      "free": "gratis"
+    },
+    "power": {
+      "poweron": "Aanzetten",
+      "shutdown": "Afsluiten",
+      "reboot": "Herstarten",
+      "reset": "Herstellen",
+      "poweroff": "Stroom afsluiten"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Bezig"
+    },
+    "serverSummaryStrip": {
+      "servers": "Servers",
+      "running": "Bezig",
+      "monthlyRunRate": "Maandelijks tempo"
+    },
+    "stockStatus": {
+      "waiting": "Wacht op voorraad",
+      "launching": "Wordt gestart",
+      "stopping": "Wordt afgesloten",
+      "resizing": "Grootte wijzigen",
+      "starting": "Start op",
+      "done": "Klaar",
+      "failed": "Mislukt",
+      "cancelled": "Geannuleerd"
+    },
+    "stock": {
+      "briefly": "kort",
+      "forMinutes": "{minutes} min lang",
+      "forHours": "{hours} u lang",
+      "lastInStock": "Laatst op voorraad {ago}",
+      "lastInStockFor": "Laatst op voorraad {ago}, {spell}",
+      "notSeenSince": "Niet op voorraad sinds {day}",
+      "noHistory": "Nog geen voorraadgeschiedenis.",
+      "openSpell": "sinds {since} · nu op voorraad",
+      "tracking": "Gevolgd sinds {day}.",
+      "summary": "{count, plural, =1 {Eén keer} =2 {Twee keer} one {# keer} other {# keer}} op voorraad in de laatste {days} dagen, {total} in totaal. Laatst: {last}.",
+      "notInStock": "Niet op voorraad in de laatste {days} dagen. Laatst gezien {day}.",
+      "notSeen": "Niet op voorraad sinds {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Nog geen snapshots. Maak er een op een serverpagina.",
+      "snapshot": "Snapshot",
+      "gbDisk": "{diskSizeGb} GB schijf · {architecture}",
+      "operatingSystem": "Besturingssysteem",
+      "snapshotCount": "Snapshot ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Besturingssysteem",
+      "version": "Versie"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Geavanceerd"
+    },
+    "appShell": {
+      "skipToContent": "Naar inhoud springen"
+    },
+    "commandButton": {
+      "openCommandPalette": "Opdrachtpalet openen",
+      "searchOrJumpTo": "Zoeken of springen naar…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Primair",
+      "more": "Meer",
+      "navigation": "Navigatie"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Op dit adres antwoordt niets. Het is misschien verhuisd, of het is nooit gestart.",
+      "backToMissionControl": "Terug naar de vluchtleiding"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Je apps, je server"
+    },
+    "sidebarNav": {
+      "main": "Hoofd",
+      "account": "Account"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy-overzicht"
+    },
+    "errorPage": {
+      "backToMissionControl": "Terug naar de vluchtleiding"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Geen apps} one {# app} other {# apps}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "SSH-sleutel toevoegen",
+      "pasteThePublicKey": "Plak de publieke sleutel uit je .pub-bestand. Soroi Deploy zet hem op servers die je start.",
+      "name": "Naam",
+      "forExampleTheComputer": "Bijvoorbeeld de computer waar de sleutel op staat.",
+      "publicKey": "Publieke sleutel",
+      "startsWithSshEd25519": "Begint met ssh-ed25519, ssh-rsa of ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… jij@laptop",
+      "cancel": "Annuleren"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "SSH-sleutel verwijderen"
+    },
+    "sshKeyList": {
+      "actions": "Acties",
+      "sshKeys": "SSH-sleutels",
+      "publicKeysThatSoroi": "Publieke sleutels die Soroi Deploy op de servers zet die je start.",
+      "noSshKeysYet": "Nog geen SSH-sleutels",
+      "addAKeyTo": "Voeg een sleutel toe om servers te starten die je kunt bereiken"
+    },
+    "added": "SSH-sleutel ‘{name}’ toegevoegd.",
+    "deleted": "SSH-sleutel ‘{name}’ verwijderd.",
+    "deleteLabel": "SSH-sleutel {name} verwijderen"
+  },
+  "suite": {
+    "switchApp": "App wisselen",
+    "switchAppShortcut": "App wisselen (⌘K)",
+    "switchTo": "Wisselen naar…",
+    "noAppMatches": "Geen app gevonden.",
+    "youAreHere": "Je bent hier",
+    "soroiApps": "Soroi-apps",
+    "accountSettings": "Accountinstellingen",
+    "signOut": "Uitloggen",
+    "yourMenu": "Jouw menu",
+    "reportBug": "Een bug melden",
+    "reportThanks": "Bedankt",
+    "reportReceived": "We hebben je melding ontvangen en kijken ernaar.",
+    "close": "Sluiten",
+    "cancel": "Annuleren",
+    "reportWhatWentWrong": "Wat ging er mis?",
+    "reportPlaceholder": "Wat deed je, wat verwachtte je en wat gebeurde er?",
+    "reportEmail": "E-mail voor een antwoord (optioneel)",
+    "reportFailed": "De melding kwam niet door. Probeer het over een minuut opnieuw.",
+    "reportSend": "Melding versturen",
+    "couldNotSwitch": "Wisselen mislukt",
+    "workspace": "Werkruimte",
+    "managePeople": "Mensen beheren",
+    "newWorkspace": "Nieuwe werkruimte",
+    "notFoundTitle": "Pagina bestaat niet",
+    "notFoundDescription": "De link is misschien oud, of de pagina is verhuisd.",
+    "notFoundMissing": "Hij is misschien verwijderd, of hij hoort bij een andere werkruimte.",
+    "errorTitle": "Deze pagina laadde niet",
+    "tryAgain": "Opnieuw proberen",
+    "errorText": "{app} kon deze pagina niet laden. Je gegevens zijn veilig. Probeer het zo opnieuw.",
+    "workspaces": "Werkruimtes",
+    "switchToWorkspace": "Wisselen naar {name}",
+    "itemsInWorkspace": "{items} in {name}"
+  },
+  "table": {
+    "name": "Naam",
+    "status": "Status",
+    "type": "Type",
+    "location": "Locatie",
+    "used": "Gebruikt",
+    "lastBackup": "Laatste back-up",
+    "perMonth": "Per maand",
+    "apps": "Apps",
+    "created": "Gemaakt",
+    "inboundRules": "Inkomende regels",
+    "outboundRules": "Uitgaande regels",
+    "servers": "Servers",
+    "usage": "Gebruik",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Vingerafdruk"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Alles tonen",
+      "noMatches": "Geen resultaten.",
+      "search": "Zoeken…"
+    },
+    "dialog": {
+      "close": "Sluiten"
+    },
+    "copyButton": {
+      "copiedLabel": "{label} gekopieerd",
+      "copyLabel": "{label} kopiëren",
+      "copied": "Gekopieerd",
+      "copy": "Kopiëren"
+    },
+    "dataTable": {
+      "nothingHereYet": "Hier staat nog niets."
+    },
+    "select": {
+      "select": "Kiezen…"
+    },
+    "commandSnippet": {
+      "label": "Opdracht: {label}"
+    },
+    "liveChart": {
+      "label": "Grafiek: {label}"
+    },
+    "status": {
+      "running": "Bezig",
+      "starting": "Start op",
+      "stopping": "Stopt",
+      "off": "Uit",
+      "error": "Fout",
+      "awaitingApproval": "Wacht op goedkeuring"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Typ <code>{text}</code> om te bevestigen"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Plak hem in Claude Code of een andere agent die met de MCP-server van Soroi Deploy is verbonden. Die vindt de getroffen servers en apps via Soroi Deploy, patcht de appcode en geeft je de serveropdrachten.",
+      "copyPromptForAi": "Prompt voor AI kopiëren"
+    },
+    "deckCard": {
+      "new": "Nieuw",
+      "showTheFix": "Toon de oplossing",
+      "notStated": "Niet vermeld",
+      "madePublic": "Openbaar gemaakt",
+      "fixReleased": "Oplossing uitgebracht",
+      "notTaggedYet": "Nog niet getagd",
+      "noFixYet": "Nog geen oplossing",
+      "noFixedVersionYet": "Nog geen opgeloste versie",
+      "replaces": ". Vervangt {count, plural, one {# oudere patch} other {# oudere patches}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kritieke patches"
+    },
+    "patchPanel": {
+      "close": "Sluiten"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Kritieke kwetsbaarheden deze week",
+      "allVulnerabilities": "Alle kwetsbaarheden",
+      "noFixedVersionYet": "Nog geen opgeloste versie"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Kwetsbaarheden",
+      "noCriticalPatches": "Geen kritieke patches",
+      "theLast30Days": "De laatste 30 dagen.",
+      "noneExploitedInThe": "Nog geen enkele wordt actief misbruikt.",
+      "feedsNotReadYet": "Feeds nog niet gelezen",
+      "nothingCriticalCameOut": "Er kwam de laatste 30 dagen niets kritieks uit voor PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu of Arch.",
+      "theFirstReadOf": "Het eerste lezen van de feeds draait op de achtergrond en duurt een paar minuten.",
+      "newSince": "{count, plural, one {# nieuwe} other {# nieuwe}} sinds je laatste bezoek, {ago}.",
+      "nothingNew": "Niets nieuws sinds je laatste bezoek, {ago}.",
+      "critical": "{count, plural, one {# kritieke patch} other {# kritieke patches}} voor de gangbare webstack.",
+      "exploited": "{count, plural, one {# wordt al} other {# worden al}} actief misbruikt.",
+      "feedsRead": "Feeds gelezen {ago}"
+    },
+    "copy": {
+      "command": "commando"
+    },
+    "patchFacts": {
+      "fixedIn": "Opgelost in",
+      "noFixedVersionYet": "Nog geen opgeloste versie",
+      "madePublic": "Openbaar gemaakt",
+      "fixReleased": "Oplossing uitgebracht",
+      "notTaggedYet": "Nog niet getagd",
+      "noFixYet": "Nog geen oplossing"
+    },
+    "fixedIn": "Opgelost in {version}",
+    "patchCves": {
+      "fixes": "Deze patch lost {count, plural, one {# kwetsbaarheid} other {# kwetsbaarheden}} op",
+      "source": "Bron"
+    },
+    "patchDetails": {
+      "andMore": " en nog {count}",
+      "replaces": ". Vervangt {count, plural, one {# oudere patch} other {# oudere patches}}: een upgrade naar deze lost die van hen ook op."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy staat niet aan voor deze werkruimte",
+      "hasNoDeploySetup": "{workspaceName} heeft Deploy nog niet ingesteld. Wissel naar een werkruimte die Deploy gebruikt, of vraag de eigenaar om Deploy ervoor aan te zetten.",
+      "signedInAs": "Ingelogd als {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Je servers, databases en facturen staan in deze werkruimte. De naam, leden en uitnodigingen beheer je in Soroi Account.",
+      "suspended": "Opgeschort",
+      "thisWorkspaceIsSuspended": "Deze werkruimte is opgeschort. Je kunt hem bekijken maar niet wijzigen. Neem contact op met support om hem te herstellen.",
+      "manageInSoroiAccount": "Beheren in Soroi Account"
+    }
+  }
+}

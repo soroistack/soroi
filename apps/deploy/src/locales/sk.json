@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Otvoriť Soroi Account",
+      "signedInAs": "Prihlásený ako {email}. Profil, heslo, dvojstupňové overenie a relácie spravujete v Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Jednorazové heslo",
+      "passwordFor": "Heslo pre",
+      "throughTheSshTunnel": "Cez SSH tunel:",
+      "localConnectionString": "lokálny pripájací reťazec",
+      "copyItNowSoroi": "Skopírujte si ho teraz. Soroi Deploy ho ukáže len tentoraz. Aplikácia ho už má v DATABASE_URL. Stratili ste ho? Zmeňte heslo.",
+      "iSavedIt": "Uložené",
+      "thePasswordFor": "Heslo pre",
+      "isReadyForYour": "je pripravené pre vaše nástroje. Soroi Deploy ho ukáže raz.",
+      "revealOnce": "Ukázať raz"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Zatiaľ žiadna databáza",
+      "addADatabase": "Pridať databázu",
+      "addDatabase": "Pridať databázu",
+      "postgresDatabase": "Databáza Postgres",
+      "backupsAndRestore": "Zálohy a obnova",
+      "postgresStartsOnThe": "Postgres sa na serveri spustí o minútu či dve.",
+      "hostFromApps": "Hostiteľ (z aplikácií)",
+      "database": "Databáza",
+      "user": "Používateľ",
+      "size": "Veľkosť",
+      "connectionsNow": "Pripojenia teraz",
+      "lastBackup": "Posledná záloha",
+      "theAppGets": "Aplikácia dostane",
+      "theyShowAsKeys": ". Zobrazujú sa ako kľúče na karte Prostredie.",
+      "rotatePassword": "Zmeniť heslo",
+      "deleteDatabase": "Odstrániť databázu",
+      "connectFromYourComputer": "Pripojiť sa z počítača",
+      "postgresIsNotOpen": "Postgres nie je otvorený do internetu. Pripojíte sa k nemu cez SSH kľúčom servera.",
+      "orOpenATunnel": "Alebo otvorte tunel pre psql či dbee:",
+      "psqlAsksForThe": "psql sa spýta na heslo. V dbee ho vložte namiesto PASSWORD. Zobrazte ho raz vyššie alebo ho zmeňte a získajte nové.",
+      "restoredCopies": "Obnovené kópie",
+      "copiedOutOfA": "Skopírované zo zálohy. Aplikácia stále používa vlastnú databázu: nasmerujte DATABASE_URL na kópiu alebo skopírujte riadky späť sami.",
+      "deleteCopy": "Odstrániť kópiu"
+    },
+    "databaseAccessFacts": {
+      "role": "Rola",
+      "env": "Prostredie"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver alebo DataGrip: zapnite „Over SSH“ a použite svoj SSH kľúč.",
+      "password": "Heslo",
+      "revealItOnceAbove": "Zobrazte ho raz vyššie"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Zdieľané databázy",
+      "eachAppWithAccess": "Každá aplikácia s prístupom má vlastnú prihlasovaciu rolu. Rola nevlastní žiadne tabuľky: aplikácia databázy alebo jej vlastník udelí, čo smie čítať. Ukončenie prístupu odstráni rolu a nezmaže žiadne údaje.",
+      "usesTheDatabase": "{appName} používa databázu",
+      "of": "aplikácie",
+      "endAccess": "Ukončiť prístup",
+      "usesThisDatabase": "používa túto databázu"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Kde beží Postgres",
+      "onThisServer": "Na tomto serveri",
+      "freeShared": "Zadarmo, zdieľaný",
+      "dedicatedDatabase": "Vyhradená databáza",
+      "notAvailableHere": "Tu nie je k dispozícii",
+      "itsOwnDatabaseAnd": "Vlastná databáza a používateľ v Postgrese vedľa vašich aplikácií. Zálohovaná, obnoviteľná k ľubovoľnej minúte. Najlepšie pre malé aplikácie.",
+      "aSeparateDatabaseServer": "Samostatný databázový server s vlastnou pamäťou a diskom, v privátnej sieti so serverom. Pre veľké alebo vyťažené databázy."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Odstrániť tento Postgres",
+      "removePostgres": "Odstrániť Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Databázy",
+      "eachAppHasIts": "Každá aplikácia má vlastnú databázu a používateľa, ktorý môže otvoriť len ju. Aplikácie sa k Postgresu pripájajú ako dokkr-postgres:5432.",
+      "noDatabasesYet": "Zatiaľ žiadne databázy.",
+      "restoredCopy": "Obnovená kópia"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Databázy",
+      "postgresUsedBy": "Postgres {version} · používa",
+      "free": "· Zadarmo",
+      "server": "Server {name}",
+      "connections": "Pripojenia",
+      "memory": "Pamäť",
+      "lastWalArchived": "Posledný archivovaný WAL",
+      "theAppsPostgresAnd": "Aplikácie ({mb}), Postgres ({mb2}) a systém ({mb3}) potrebujú viac než {mb4} servera. Zmeňte veľkosť servera alebo presuňte aplikáciu.",
+      "noAppsYet": "zatiaľ žiadne aplikácie"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres na {serverName}",
+      "usedBy": "používa {usedByText}",
+      "off": "Vypnutý",
+      "noneYet": "Zatiaľ žiadne",
+      "postgresOnYourApp": "Postgres na vašich aplikačných serveroch",
+      "onYourAppServers": "Na vašich aplikačných serveroch",
+      "onePostgresPerServer": "Jeden Postgres na server, zdieľaný jeho aplikáciami. Každá aplikácia má vlastnú databázu a používateľa.",
+      "postgresOnAppServers": "Postgres na aplikačných serveroch",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Zatiaľ žiadne aplikácie"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Otvorte tunel (nechajte ho bežať)",
+      "n2ConnectWithPsql": "2. Pripojte sa cez psql v inom termináli",
+      "orConnectDbeeIn": "Alebo pripojte dbee v Neovime k tejto URL"
+    },
+    "tab": {
+      "itsServer": "jeho server",
+      "give": "Dajte aplikácii {app} vlastnú databázu Postgres na {server}. Zadarmo, zálohovaná a dostupná len aplikáciám na tomto serveri. Soroi Deploy za vás nastaví DATABASE_URL.",
+      "postgresIsOnIts": "Postgres je na ceste. Heslo sa tu raz zobrazí.",
+      "onShared": "V zdieľanom Postgrese na {server}. Pripojiť sa môžu len aplikácie na tomto serveri.",
+      "backupsOffHere": "Zálohy sú tu vypnuté",
+      "noneYet": "Zatiaľ žiadne",
+      "newPasswordSetThe": "Nové heslo nastavené. Aplikácia sa s ním reštartuje. Zobrazte ho raz vyššie.",
+      "theDatabaseIsBeing": "Databáza sa odstraňuje. Zálohy ju uchovajú, kým nevypršia.",
+      "theCopyIsBeing": "Kópia sa odstraňuje."
+    },
+    "settings": {
+      "sshHost": "SSH hostiteľ",
+      "sshUser": "SSH používateľ",
+      "host": "Hostiteľ",
+      "port": "Port",
+      "database": "Databáza",
+      "user": "Používateľ"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Prístup končí. Rola sa odstráni a žiadne údaje sa nezmažú."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Zdieľaný Postgres sa odstraňuje.",
+      "description": "Nezostala na ňom žiadna databáza. Odstránením uvoľníte na serveri {memory} pamäte. Databáza pridaná neskôr spustí nový."
+    },
+    "sharedDatabases": {
+      "noApp": "Žiadna aplikácia"
+    },
+    "sharedDetail": {
+      "upTo": "až {memory}",
+      "free": "{free} z {total} zostáva na serveri voľných",
+      "noneYet": "Zatiaľ žiadne",
+      "archivingFailedSoroiDeploy": "Archivácia zlyhala. Soroi Deploy to skúsi znova."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Odstrániť logy",
+      "soroiDeployDeletesEvery": "Soroi Deploy odstráni všetky uložené riadky tejto aplikácie. Aplikácia beží ďalej a nové riadky sa zobrazujú ako predtým."
+    },
+    "downloadLogsButton": {
+      "download": "Stiahnuť"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Živý prenos zastavený",
+      "live": "Naživo",
+      "connecting": "Pripája sa",
+      "timesInUtcKept": "Časy v UTC. Uchováva sa {RETENTION_DAYS} dní.",
+      "shownLines": "zobrazené riadky",
+      "newLinesStoppedComing": "Nové riadky prestali prichádzať: {message} Načítajte stránku znova a skúste to znova.",
+      "appLogs": "Logy aplikácie",
+      "loadOlderLines": "Načítať staršie riadky",
+      "newVersion": "Nová verzia",
+      "jumpToLatest": "Prejsť na najnovšie"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Hľadajte v logoch a stlačte Enter",
+      "searchLogs": "Hľadať v logoch",
+      "clearSearch": "Vymazať hľadanie",
+      "level": "Úroveň",
+      "all": "Všetko",
+      "warningsAndErrors": "Varovania a chyby",
+      "errors": "Chyby",
+      "allOutput": "Celý výstup",
+      "standardOutput": "Štandardný výstup",
+      "errorOutput": "Chybový výstup",
+      "soroiDeployEvents": "Udalosti Soroi Deploy"
+    },
+    "clear": {
+      "title": "Odstrániť logy aplikácie {app}?",
+      "deleted": "Odstránené {count, plural, one {# riadok} few {# riadky} many {# riadka} other {# riadkov}}."
+    },
+    "download": {
+      "cut": "Uložených najnovších {count} riadkov.",
+      "couldNotSaveThe": "Logy sa nepodarilo uložiť."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {Zobrazený # riadok} few {Zobrazené # riadky} many {Zobrazeného # riadka} other {Zobrazených # riadkov}}",
+      "noOlderLinesMatch": "Žiadne staršie riadky nevyhovujú.",
+      "start": "Začiatok uloženého logu. Soroi Deploy uchováva {days} dní.",
+      "noLinesMatchNew": "Žiadne riadky nevyhovujú. Nové vyhovujúce riadky sa objavia tu.",
+      "noLogsYetWhat": "Zatiaľ žiadne logy. Čo aplikácia vypíše, sa tu objaví o sekundu neskôr."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Spustiť schválený plán",
+      "reject": "Zamietnuť",
+      "approve": "Schváliť",
+      "soroiDeployRunsThe": "Soroi Deploy spustí plán hneď po schválení.",
+      "approveAndRun": "Schváliť a spustiť",
+      "cost": "Cena:"
+    },
+    "approvalBatchBar": {
+      "selected": "Vybrané {count, plural, one {# plán} few {# plány} many {# plánu} other {# plánov}}",
+      "destructivePlansAreApproved": "· deštruktívne plány sa schvaľujú jednotlivo",
+      "reject": "Zamietnuť {count}",
+      "nothingInThemRuns": "Nič z nich sa nespustí. Agenti musia zmeny naplánovať znova.",
+      "approve": "Schváliť {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy ich všetky schváli a potom ich spustí jeden po druhom.",
+      "total": "Spolu:",
+      "leftOutOpenEach": "Vynechané {count, plural, one {# deštruktívny plán} few {# deštruktívne plány} many {# deštruktívneho plánu} other {# deštruktívnych plánov}}: {join}. Otvorte každý a schváľte ho samostatne."
+    },
+    "approvalDetail": {
+      "approvals": "Schvaľovanie",
+      "destructive": "Deštruktívne",
+      "paid": "Platené",
+      "whatHappens": "Čo sa stane",
+      "exactlyTheseChangesRun": "Po schválení sa spustia presne tieto zmeny. Vstup sa po schválení nemôže zmeniť.",
+      "steps": "Kroky",
+      "eachStepSStatus": "Stav každého kroku počas behu.",
+      "total": "Spolu",
+      "thisChangeIsFree": "Táto zmena je zadarmo.",
+      "planned": "Naplánované {date}"
+    },
+    "approvalList": {
+      "approvals": "Schvaľovanie",
+      "changesThatWaitFor": "Zmeny, ktoré čakajú na človeka. AI agenti môžu plánovať platené alebo deštruktívne zmeny, ale schváliť ich môžete len vy.",
+      "nothingWaitsForYou": "Nič na vás nečaká",
+      "whenAnAgentPlans": "Keď agent naplánuje platenú alebo deštruktívnu zmenu, objaví sa tu.",
+      "plansFrom": "{count} plánov od {describePlanActor} ·",
+      "waiting": "{count, plural, one {Čaká # plán} few {Čakajú # plány} many {Čaká # plánu} other {Čaká # plánov}}"
+    },
+    "approvalRow": {
+      "destructive": "Deštruktívne",
+      "paid": "Platené",
+      "select": "Vybrať „{summary}“"
+    },
+    "expiryCountdown": {
+      "expires": "Vyprší {utc}",
+      "expiresIn": "Vyprší o",
+      "expired": "Vypršané"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "plánov čaká na schválenie"
+    },
+    "cost": {
+      "free": "Zadarmo",
+      "monthly": "{price}/mesiac",
+      "nowPlusMonthly": "{once} teraz + {monthly}",
+      "onceNow": "{once} teraz, jednorazovo"
+    },
+    "actor": {
+      "mcp": "{agent} cez MCP",
+      "anAgent": "Agent",
+      "assistant": "Asistent",
+      "user": "Človek v Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Plán schválený a hotový.",
+      "thePlanDidNot": "Plán sa nespustil.",
+      "approvalFailedTryAgain": "Schválenie zlyhalo. Skúste to znova.",
+      "planRejectedNothingChanged": "Plán zamietnutý. Nič sa nezmenilo.",
+      "rejectFailedTryAgain": "Zamietnutie zlyhalo. Skúste to znova.",
+      "approveADestructiveChange": "Schváliť deštruktívnu zmenu?",
+      "approveThisChange": "Schváliť túto zmenu?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Schválenie zlyhalo. Skúste to znova.",
+      "didNotRun": "sa nespustil.",
+      "approvedDone": "{count, plural, one {# plán schválený a hotový} few {# plány schválené a hotové} many {# plánu schváleného a hotového} other {# plánov schválených a hotových}}.",
+      "partlyDone": "{count, plural, one {# plán hotový} few {# plány hotové} many {# plánu hotového} other {# plánov hotových}}, {failed} nie: {reasons}",
+      "rejected": "{count, plural, one {# plán zamietnutý} few {# plány zamietnuté} many {# plánu zamietnutého} other {# plánov zamietnutých}}.",
+      "rejectFailedTryAgain": "Zamietnutie zlyhalo. Skúste to znova.",
+      "rejectTitle": "Zamietnuť {count, plural, one {# plán} few {# plány} many {# plánu} other {# plánov}}?",
+      "approveTitle": "Schváliť {count, plural, one {# zmenu} few {# zmeny} many {# zmeny} other {# zmien}}?",
+      "approveAndRun": "Schváliť a spustiť {count}"
+    },
+    "detail": {
+      "monthlyCost": "Mesačná cena"
+    },
+    "planStatus": {
+      "approved": "Schválené",
+      "running": "Beží",
+      "done": "Hotovo",
+      "rejected": "Zamietnuté",
+      "failed": "Zlyhalo",
+      "expired": "Vypršané"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Nasadiť",
+      "manage": "Spravovať",
+      "deployNewestOn": "Nasadiť najnovší commit z {branch}",
+      "deployNewest": "Nasadiť najnovší commit z vetvy",
+      "deployPending": "Nasadiť {image}, ktorý čaká na nasadenie",
+      "deployTheCurrentImage": "Znova nasadiť aktuálny image",
+      "imageAppsDeployFrom": "Aplikácie z image sa nasadzujú z CI. Pozrite kartu CI.",
+      "start": "Spustiť",
+      "restart": "Reštartovať",
+      "stop": "Zastaviť",
+      "deleteApp": "Odstrániť aplikáciu",
+      "stopApp": "Zastaviť aplikáciu",
+      "restartApp": "Reštartovať aplikáciu"
+    },
+    "appCard": {
+      "noServer": "Žiadny server",
+      "waitingForDns": "čaká na DNS",
+      "noDeploysYet": "Zatiaľ žiadne nasadenia",
+      "andMore": "a ďalších {count}",
+      "noDomainAddOne": "Zatiaľ žiadna doména. Pridajte ju na karte Domény aplikácie.",
+      "noDomain": "Zatiaľ žiadna doména."
+    },
+    "appDetail": {
+      "apps": "Aplikácie",
+      "deploysByHand": "Nasadzuje sa ručne",
+      "waitingForDns": "čaká na DNS",
+      "deploysImagesFromCi": "Nasadzuje image z CI",
+      "runsCiImagesYou": "Spúšťa CI image, ktoré nasadíte",
+      "deploys": "Nasadenia",
+      "logs": "Logy",
+      "settings": "Nastavenia",
+      "environmentCount": "Prostredie ({count})",
+      "environment": "Prostredie",
+      "database": "Databáza",
+      "domains": "Domény",
+      "metrics": "Metriky"
+    },
+    "appList": {
+      "apps": "Aplikácie",
+      "yourAppsTheServers": "Vaše aplikácie, servery, ktoré zdieľajú, a každé nasadenie. Pushnite do svojej vetvy a Soroi Deploy ju vydá.",
+      "newApp": "Nová aplikácia"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Čo vaša aplikácia potrebuje",
+      "build": "Zostavenie",
+      "aDockerfileOrA": "Dockerfile alebo package.json so skriptmi build a start. Soroi Deploy rozpozná aj PHP, Python, Go a statické weby.",
+      "port": "Port",
+      "setThePortYour": "Nastavte port, na ktorom aplikácia počúva, a počúvajte na všetkých rozhraniach (0.0.0.0), nie na localhost. Aplikácie, ktoré čítajú PORT, fungujú s akoukoľvek hodnotou.",
+      "files": "Súbory",
+      "eachDeployReplacesThe": "Každé nasadenie nahradí kontajner. Nahrané súbory a súbory SQLite držte v trvalom priečinku nastavenom v nastaveniach aplikácie. Pre nahrané súbory, ktoré musia prežiť stratu servera, pripojte bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Dajte svoju prvú aplikáciu online",
+      "bringTheAppsYou": "Prineste svoje aplikácie. Soroi Deploy ich prevádzkuje na vašom vlastnom serveri, za cenu servera a nič za aplikáciu.",
+      "newApp": "Nová aplikácia",
+      "connectGithubOrGitlab": "Pripojiť GitHub alebo GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy vidí repozitáre, ktoré povolíte. Váš repozitár zostane, ako je.",
+      "pickARepoAnd": "Vyberte repozitár a server",
+      "manySmallAppsShare": "Veľa malých aplikácií zdieľa jeden server. Soroi Deploy zostaví z vášho Dockerfile alebo rozpozná Node, PHP, Python, Go či statické súbory.",
+      "pushToDeploy": "Push nasadzuje",
+      "everyPushToThe": "Každý push do vetvy ide online s HTTPS. Jedným kliknutím sa vrátite k akémukoľvek skoršiemu nasadeniu."
+    },
+    "ciTab": {
+      "deployToken": "Token na nasadenie",
+      "yourCiSendsIt": "Vaše CI ho posiela na hook nasadenia Soroi Deploy. Uložte ho ako CI secret s názvom SOROI_DEPLOY_TOKEN.",
+      "set": "nastavený",
+      "replaceToken": "Nahradiť token",
+      "replaceTheDeployToken": "Nahradiť token na nasadenie?",
+      "theOldTokenStops": "Starý token okamžite prestane fungovať. Aktualizujte secret vo svojom CI.",
+      "createDeployToken": "Vytvoriť token na nasadenie",
+      "registryLogin": "Prihlásenie do registra",
+      "theServerPullsYour": "Server sťahuje váš image z jeho registra. Image zo súkromného repozitára je tiež súkromný, takže server potrebuje prihlásenie. Pre GitHub (ghcr.io): vaše používateľské meno na GitHube a klasický token len s oprávnením read:packages. Verejné image prihlásenie nepotrebujú. Soroi Deploy ukladá heslo šifrovane a nikdy ho neukáže.",
+      "registry": "Register",
+      "soroiDeploySendsThis": "Soroi Deploy toto prihlásenie neposiela žiadnemu inému registru.",
+      "username": "Používateľské meno",
+      "passwordOrToken": "Heslo alebo token",
+      "saveLogin": "Uložiť prihlásenie",
+      "removeLogin": "Odstrániť prihlásenie",
+      "workflowFiles": "Súbory workflow",
+      "buildAndPushThe": "Zostavte a pushnite image vo svojom CI a potom zavolajte Soroi Deploy. Commitnite jeden z nich do svojho repozitára. Verzie s tokenom pracovného priestoru používajú jeden CI token z Nastavení pre viac aplikácií a vo volaní uvádzajú túto aplikáciu.",
+      "addTheCiSecret": "Pridať CI secret",
+      "registryLoginSaved": "Prihlásenie do registra uložené.",
+      "registryLoginRemoved": "Prihlásenie do registra odstránené.",
+      "workspaceTokenTab": "{title}, token pracovného priestoru"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Aplikácie, ktoré smie tento token nasadzovať",
+      "imageApps": "Aplikácie z image",
+      "none": "Žiadne",
+      "buildsFromGit": "zostavuje z gitu"
+    },
+    "ciTokenRow": {
+      "created": "Vytvorené",
+      "lastUsed": "naposledy použitý",
+      "apps": "Aplikácie",
+      "theTokenDeploysOnly": "Token nasadzuje len tieto aplikácie. Zmeny platia od ďalšieho volania CI.",
+      "saveApps": "Uložiť aplikácie",
+      "revoke": "Odvolať",
+      "ciCallsWithThis": "Volania CI s týmto tokenom okamžite prestanú fungovať. Aplikácie bežia ďalej.",
+      "revokeToken": "Odvolať token",
+      "tokenAppsSaved": "Aplikácie tokenu uložené.",
+      "noApps": "Žiadne aplikácie",
+      "appsFor": "Aplikácie pre „{name}“",
+      "revokeTitle": "Odvolať „{name}“?",
+      "tokenRevoked": "Token odvolaný.",
+      "revokeFailed": "Odvolanie zlyhalo."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "Tokeny na nasadenie z CI",
+      "oneTokenForSeveral": "Jeden token pre viac aplikácií, napr. workflow monorepa. CI v každom volaní uvedie aplikáciu a token nasadzuje len aplikácie, ktoré uvádza. Vlastný token každej aplikácie funguje ďalej.",
+      "newCiToken": "Nový CI token",
+      "newCiDeployToken": "Nový token na nasadenie z CI",
+      "soroiDeployShowsThe": "Soroi Deploy ukáže token raz. Uložte ho ako CI secret SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Vytvoriť token",
+      "name": "Názov",
+      "whereItIsUsed": "Kde sa používa, napr. repozitár."
+    },
+    "deployLogViewer": {
+      "logStreams": "Prúdy logov",
+      "theLogStreamStopped": "Prúd logov sa zastavil: {message}",
+      "deployLog": "Log nasadenia",
+      "jumpToLatest": "Prejsť na najnovšie",
+      "build": "Zostavenie",
+      "release": "Release",
+      "deploy": "Nasadenie",
+      "runtime": "Beh",
+      "lineCount": "{count, plural, one {# riadok} few {# riadky} many {# riadka} other {# riadkov}}",
+      "olderNotShown": "Nezobrazené staršie: {count}",
+      "copyLog": "log",
+      "noLinesYetThe": "Zatiaľ žiadne riadky. Agent servera ich posiela počas zostavenia.",
+      "noLinesInThe": "Vo vybraných prúdoch nie sú žiadne riadky."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Skopírujte ho hneď a uložte ako CI secret {secretName}. Soroi Deploy si ponecháva len hash a nemôže ho znova ukázať.",
+      "deployToken": "token na nasadenie"
+    },
+    "deploymentPanel": {
+      "deploy": "Nasadiť",
+      "closeLog": "Zavrieť log",
+      "thisLogWasToo": "Tento log bol príliš dlhý. Soroi Deploy ponechal jeho začiatok.",
+      "deployNumber": "Nasadenie č. {number}",
+      "took": "trvalo {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Práve beží",
+      "log": "Log",
+      "rollBackToThis": "Vrátiť sa k tomuto",
+      "soroiDeployRunsThis": "Soroi Deploy znova spustí image tohto nasadenia s dnešnými premennými prostredia. Príkaz release sa nespustí. Váš ďalší push sa nasadí ako zvyčajne.",
+      "rollBack": "Vrátiť späť",
+      "rollBackTitle": "Vrátiť sa k nasadeniu č. {number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI poslalo {image}. Čaká, kým nestlačíte Nasadiť, a zostane, kým toto nasadenie nebude online.",
+      "deploys": "Nasadenia",
+      "showOlderDeploys": "Zobraziť staršie nasadenia",
+      "rollBack": "Vrátiť späť",
+      "ciSentCommit": "CI poslalo {image} (commit {commit}). Čaká, kým nestlačíte Nasadiť, a zostane, kým toto nasadenie nebude online.",
+      "noDeploysPushTo": "Zatiaľ žiadne nasadenia. Pushnite do {branch} alebo stlačte Nasadiť.",
+      "noDeploysPush": "Zatiaľ žiadne nasadenia. Pushnite do vetvy alebo stlačte Nasadiť.",
+      "noDeploysCi": "Zatiaľ žiadne nasadenia. Vaše CI ho spustí cez hook nasadenia: pozrite kartu CI."
+    },
+    "dnsInstructions": {
+      "type": "Typ",
+      "name": "Názov",
+      "value": "Hodnota",
+      "ipv4Address": "Adresa IPv4",
+      "signInWhereThe": "Prihláste sa tam, kde sa spravuje DNS domény",
+      "isManagedUsuallyThe": "(zvyčajne u registrátora, od ktorého ste ju kúpili) a otvorte jej DNS záznamy.",
+      "findTheARecord": "Nájdite záznam A s názvom",
+      "ifItExistsFor": ". Ak existuje, napríklad smeruje na starý server, zmeňte jeho hodnotu na",
+      "ifItDoesNot": ". Ak neexistuje, pridajte ho.",
+      "deleteAnyAaaaOr": "Odstráňte všetky záznamy AAAA alebo CNAME s rovnakým názvom. Posielali by časť návštevníkov inam.",
+      "saveSoroiDeployChecks": "Uložte. Soroi Deploy kontroluje doménu každých 5 minút a zapne HTTPS, keď smeruje sem. Zvyčajne to trvá pár minút, najviac deň."
+    },
+    "domainOverview": {
+      "domains": "Domény",
+      "yourDomainsStayAt": "Vaše domény zostávajú u vášho registrátora alebo poskytovateľa DNS. Nasmerujte každú záznamom A na server jej aplikácie. Soroi Deploy ju potom obsluhuje cez HTTPS.",
+      "addDomain": "Pridať doménu",
+      "noDomainsYet": "Zatiaľ žiadne domény",
+      "openAnAppAnd": "Otvorte aplikáciu a pridajte doménu na karte Domény. Soroi Deploy potom ukáže záznam, ktorý nastavíte u poskytovateľa DNS.",
+      "app": "Aplikácia {name}",
+      "pointsAt": "Smeruje na",
+      "httpsIsOn": ". HTTPS je zapnuté."
+    },
+    "domainsTab": {
+      "domains": "Domény",
+      "eachDomainGetsHttps": "Každá doména dostane HTTPS sama, keď DNS smeruje na server.",
+      "noDomainsYet": "Zatiaľ žiadne domény.",
+      "remove": "Odstrániť",
+      "removeDomain": "Odstrániť doménu",
+      "addADomain": "Pridať doménu",
+      "domain": "Doména",
+      "yourDnsStaysWhere": "Vaše DNS zostane, kde je. Po pridaní domény Soroi Deploy ukáže záznam A pre vášho poskytovateľa DNS a skontroluje ho.",
+      "addDomain": "Pridať doménu",
+      "answersOnIp": "Aplikácia odpovedá na adrese servera {ip}, kým nejakú nepridáte.",
+      "dnsHostedBySoroi": "DNS v Soroi Deploy",
+      "dnsAtYourProvider": "DNS u vášho poskytovateľa",
+      "removeTitle": "Odstrániť {domain}?",
+      "theAppStopsAnswering": "Aplikácia na nej prestane odpovedať. Soroi Deploy odstráni záznamy, ktoré pre ňu vytvoril.",
+      "theAppStopsAnswering2": "Aplikácia na nej prestane odpovedať. Odstráňte záznam aj u svojho poskytovateľa DNS."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Vložiť súbor .env",
+      "copyTheAppS": "Skopírujte .env aplikácie zo starého servera. Existujúce názvy dostanú novú hodnotu.",
+      "envContents": "Obsah .env",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Uložené {count, plural, one {# premenná} few {# premenné} many {# premennej} other {# premenných}}. Nasaďte, aby ste ich použili.",
+      "oneNameValuePer": "Jedno NÁZOV=hodnota na riadok. Komentáre a PORT sa preskakujú.",
+      "saveCount": "Uložiť {count, plural, one {# premennú} few {# premenné} many {# premennej} other {# premenných}}",
+      "saveVariables": "Uložiť premenné"
+    },
+    "envTab": {
+      "environmentVariables": "Premenné prostredia",
+      "yourAppReadsThem": "Aplikácia ich číta počas behu. Zmeny platia od ďalšieho nasadenia.",
+      "noVariablesYetAdd": "Zatiaľ žiadne premenné. Pridajte sem DATABASE_URL, API kľúče a ďalšie nastavenia, nie do repozitára.",
+      "set": "nastavené",
+      "changed": "zmenené {timeAgo}",
+      "theAppKeepsThe": "Aplikácia si ponechá starú hodnotu do ďalšieho nasadenia. Soroi Deploy nemôže hodnotu ukázať ani obnoviť.",
+      "removeVariable": "Odstrániť premennú",
+      "name": "Názov",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Hodnota",
+      "hiddenAsYouType": "Pri písaní skryté. Len jeden riadok: zalomenia riadkov nie sú povolené.",
+      "saved": "Uložené {names}. Nasaďte, aby ste to použili.",
+      "removeKey": "Odstrániť {key}",
+      "removeKeyTitle": "Odstrániť {key}?",
+      "replaceKey": "Nahradiť {key}",
+      "addAVariable": "Pridať premennú",
+      "replaceValue": "Nahradiť hodnotu",
+      "addVariable": "Pridať premennú"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: nenastavené",
+      "connect": "Pripojiť {name}",
+      "notSetUp": "{name} zatiaľ nie je v tomto Soroi Deploy nastavený."
+    },
+    "gitConnections": {
+      "connectYourCode": "Pripojte svoj kód",
+      "gitConnections": "Pripojenia Git",
+      "connected": "Pripojené:",
+      "soroiDeployStopsSeeing": "Soroi Deploy prestane tieto repozitáre vidieť. Aplikácie, ktoré sa z nich nasadzujú, treba najprv odstrániť.",
+      "disconnect": "Odpojiť",
+      "chooseGithubRepos": "Vybrať repozitáre z GitHubu",
+      "githubAndGitlabAre": "GitHub a GitLab zatiaľ nie sú v tomto Soroi Deploy nastavené. Image z vlastného CI môžete nasadzovať aj tak.",
+      "soroiDeployDeploysEvery": "Soroi Deploy nasadí každý push do vašej vetvy. Pripojte GitHub alebo GitLab raz a repozitáre vyberajte pri pridávaní aplikácií. Vo vašom repozitári sa nič nezmení.",
+      "disconnectLabel": "Odpojiť {provider} {account}",
+      "disconnectTitle": "Odpojiť {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Návrhy"
+    },
+    "metricsTab": {
+      "liveUsage": "Aktuálne využitie",
+      "fromTheServerAgent": "zo signálov agenta servera",
+      "cpu100IsOne": "CPU, 100 % je jedno jadro",
+      "last24Hours": "Posledných 24 hodín",
+      "averageCpu": "Priemerné CPU",
+      "averageMemory": "Priemerná pamäť",
+      "memoryNow": "Pamäť teraz",
+      "imageOnDisk": "Image na disku",
+      "persistentData": "Trvalé údaje",
+      "restarts": "Reštarty",
+      "memoryOfWhatThe": "Pamäť z toho, čo jej server môže dať",
+      "memoryOfLimit": "Pamäť z jej limitu {limit} MB",
+      "serverPageComparesOn": "Stránka servera porovnáva všetky aplikácie na {name} a povie, kedy je čas na väčší.",
+      "serverPageComparesAll": "Stránka servera porovnáva všetky aplikácie na serveri a povie, kedy je čas na väčší."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Presunúť na iný server",
+      "retryTheMove": "Skúsiť presun znova",
+      "theWorkspaceHasNo": "Pracovný priestor nemá iný pripravený aplikačný server. Najprv nejaký spustite.",
+      "pickAServer": "Vyberte server",
+      "planTheMove": "Naplánovať presun",
+      "moveTheApp": "Presunúť aplikáciu",
+      "theMoveStartedIts": "Presun začal. Jeho priebeh je vidieť hore na stránke.",
+      "moveStopped": "Presun na {server} sa zastavil: {error}",
+      "theNewServer": "nový server",
+      "unknownError": "neznáma chyba",
+      "explain": "Soroi Deploy skopíruje databázu a trvalý priečinok, spustí rovnakú verziu na novom serveri a presunie domény. Aplikácie s údajmi sú na pár minút nedostupné."
+    },
+    "moveProgress": {
+      "movingStepOf": "Presun z {source} na {target}. Krok {step} z {steps}: {phaseLabel}",
+      "moveProgress": "Priebeh presunu",
+      "theMoveFailed": "Presun z {source} na {target} zlyhal: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Presun z {source} na {target} sa zastavil: {error}. Skúste to znova v Nastaveniach.",
+      "theMoveFailedAnd": "Presun z {source} na {target} zlyhal a bol vrátený: {error}. Aplikácia opäť beží na {sourceServer}.",
+      "theAppMovedDomains": "Aplikácia sa presunula z {source} na {target}. Domény s vlastným DNS musia mať záznam A nasmerovaný na nový server; karta Domény ukáže, kedy naň dosiahnu."
+    },
+    "newApp": {
+      "appName": "Názov aplikácie",
+      "lowercaseLettersDigitsAnd": "Malé písmená, číslice a pomlčky.",
+      "source": "Zdroj",
+      "firstImageOptional": "Prvý image (nepovinné)",
+      "yourCiSendsLater": "Vaše CI posiela ďalšie image na hook nasadenia Soroi Deploy. Karta CI aplikácie obsahuje ukážku.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Server",
+      "port": "Port",
+      "thePortYourApp": "Port, na ktorom aplikácia počúva vo vlastnom kontajneri. Aplikácie nikdy nezdieľajú kontajner, takže sa nemôžu zraziť: 3000 je v poriadku pre všetky. Soroi Deploy naň nastaví PORT.",
+      "domainOptional": "Doména (nepovinné)",
+      "needsPostgres": "Vyžaduje Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy nastaví DATABASE_URL pred prvým nasadením.",
+      "perMonth": "Mesačne",
+      "createApp": "Vytvoriť aplikáciu",
+      "addDomain": "Pridať doménu",
+      "buildRepo": "Zostaviť {repo} ({branch}) z jeho Dockerfile alebo rozpoznať jazyk",
+      "branch": "vetva",
+      "buildYourRepoFrom": "Zostaviť váš repozitár z jeho Dockerfile alebo rozpoznať jazyk",
+      "runTheImagesYour": "Spúšťať obrazy, ktoré vaše CI posiela do hooku nasadenia Soroi Deploy",
+      "launchASmallApp": "Spustiť malý aplikačný server s Dockerom, HTTPS a dennými zálohami",
+      "runOn": "Spustiť ju na {server}, vedľa ostatných aplikácií",
+      "runOnYours": "Spustiť ju na vašom serveri, vedľa ostatných aplikácií",
+      "serveOn": "Poskytovať ju na {url} s automatickým HTTPS",
+      "deployNowAndAgain": "Nasadiť teraz a znova pri každom pushi",
+      "waitForTheFirst": "Čakať na prvý obraz z vášho CI",
+      "githubOrGitlabRepo": "Repozitár GitHub alebo GitLab",
+      "imageFromMyCi": "Obraz z môjho CI",
+      "exclVatBilledBy": "Bez DPH. Účtované po hodinách, najviac táto cena.",
+      "appsShareTheServer": "Aplikácie zdieľajú server, za ktorý už platíte.",
+      "reviewPlan": "Skontrolovať plán",
+      "nothingHappensUntilYou": "Nič sa nestane, kým plán neschválite na ďalšej obrazovke.",
+      "theFirstDeployStarts": "Prvé nasadenie sa začne hneď. Potom sa otvorí jeho živý log."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Na výber repozitára pripojte GitHub alebo GitLab. Potom sa vrátite sem.",
+      "account": "Účet",
+      "repository": "Repozitár",
+      "branch": "Vetva",
+      "everyPushToIt": "Každý push do nej sa nasadí.",
+      "noReposSharedWith": "So Soroi Deploy nie sú zdieľané žiadne repozitáre",
+      "searchRepos": "Hľadať repozitáre",
+      "noRepoMatches": "Žiadny repozitár nevyhovuje.",
+      "searchBranches": "Hľadať vetvy",
+      "pickARepoFirst": "Najprv vyberte repozitár",
+      "noBranchMatches": "Žiadna vetva nevyhovuje."
+    },
+    "serverChoice": {
+      "server": "Server",
+      "newSmallServer": "Nový malý server",
+      "mo": "{cents}/mes.",
+      "stillSettingUpThe": "Ešte sa nastavuje. Aplikácia sa nasadí, keď bude pripravený.",
+      "pricesAreUnavailableRight": "Ceny teraz nie sú k dispozícii.",
+      "fits": "Vhodné pre: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Obrazy z CI",
+      "yourCiSendsEach": "Vaše CI posiela každý nový obraz do hooku nasadenia Soroi Deploy.",
+      "deployEachImageCi": "Hneď nasadiť každý obraz, ktorý CI pošle",
+      "startCommand": "Spúšťací príkaz",
+      "replacesTheCmdOf": "Nahrádza CMD každého obrazu. Prázdne: každý obraz spúšťa vlastné CMD. Obrazy zostavuje CI, takže režim zostavenia, koreňový priečinok a cesta k Dockerfile sa nepoužijú.",
+      "build": "Zostavenie",
+      "buildTimeVariablesReach": "Premenné na zostavenie sa do Dockerfile dostanú len ako tajomstvá BuildKit, nikdy ako build args.",
+      "branch": "Vetva",
+      "rootDirectory": "Koreňový priečinok",
+      "forAMonorepoE": "Pre monorepo, napr. apps/web.",
+      "buildMode": "Režim zostavenia",
+      "buildCommand": "Príkaz zostavenia",
+      "emptyTheDetectedDefault": "Prázdne: rozpoznaný predvolený.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Cesta k Dockerfile",
+      "emptyTheImageS": "Prázdne: vlastný príkaz obrazu.",
+      "run": "Spustenie",
+      "port": "Port",
+      "insideTheAppS": "Vo vlastnom kontajneri aplikácie, takže sa nemôže zraziť s inými aplikáciami. Soroi Deploy naň nastaví PORT a posiela tam prevádzku.",
+      "healthCheckPath": "Cesta kontroly stavu",
+      "mustAnswer2xxOr": "Musí odpovedať 2xx alebo 3xx, kým sa prevádzka presunie.",
+      "releaseCommand": "Príkaz release",
+      "runsOnceInThe": "Spustí sa raz v novej verzii pred presunom prevádzky, napr. migrácie. Obraz potrebuje sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Trvalý priečinok",
+      "filesHereSurviveDeploys": "Súbory tu prežijú nasadenia aj reštarty, napr. /app/data pre aplikáciu, ktorá zapisuje data/board.json. Prázdne pre žiadny.",
+      "appData": "/app/data",
+      "resources": "Prostriedky",
+      "reservedMemory": "Rezervovaná pamäť",
+      "inMbFrom64": "V MB, od 64 do 65536.",
+      "reservedCpu": "Rezervované CPU",
+      "coresEG0": "Jadrá, napr. 0.5.",
+      "reset": "Obnoviť",
+      "saveSettings": "Uložiť nastavenia",
+      "usesYourDockerfileWhen": "Použije váš Dockerfile, ak ho repozitár má, inak rozpozná jazyk.",
+      "alwaysBuildsTheDockerfile": "Vždy zostaví Dockerfile nižšie.",
+      "detectsNodePhpPython": "Rozpozná Node, PHP, Python, Go alebo statické súbory a zostaví bez Dockerfile.",
+      "usesFreeMemoryAnd": "Používa voľnú pamäť a CPU, keď ich potrebuje, napr. na zostavenie alebo špičky, a ustúpi rezervovaným aplikáciám. Najlepšie pre aplikácie, ktoré väčšinou nič nerobia.",
+      "keepsThisMemoryAnd": "Drží túto pamäť a CPU voľné pre aplikáciu. Aplikácia nemôže použiť viac. Najlepšie pre aplikácie, ktoré musia vždy odpovedať rýchlo.",
+      "eachImageGoesLive": "Každý obraz ide do prevádzky, hneď ako ho CI pošle.",
+      "theNewestImageWaits": "Najnovší obraz čaká, kým nestlačíte Nasadiť.",
+      "pushesToItDeploy": "Pushe do nej sa nasadzujú.",
+      "deploysOnlyWhenYou": "Nasadzuje len po stlačení Nasadiť.",
+      "deployOnPushTo": "Nasadiť pri každom pushi do {branch}",
+      "deployOnPush": "Nasadiť pri každom pushi do vetvy",
+      "auto": "Auto",
+      "detectLanguage": "Rozpoznať jazyk",
+      "serverResourcesUsed": "{name} má {cores} vCPU a {memory} GB pamäte, teraz využité {used} GB.",
+      "serverResources": "{name} má {cores} vCPU a {memory} GB pamäte.",
+      "reserved": "Rezervované",
+      "changesTakeEffectWith": "Zmeny platia od ďalšieho nasadenia.",
+      "noChangesYet": "Zatiaľ žiadne zmeny."
+    },
+    "sourceCard": {
+      "source": "Zdroj",
+      "thenCommitAWorkflow": "Potom commitnite workflow zo",
+      "ciTab": "záložky CI",
+      "buildOnTheServer": "Zostavovať na serveri z gitu?",
+      "everyDeployBuildsThe": "Každé nasadenie znova zostaví vetvu na serveri aplikácie. Teraz sa nič nereštartuje: bežiaca verzia slúži do ďalšieho nasadenia.",
+      "buildFromGit": "Zostaviť z gitu",
+      "keepTheStartCommand": "Ponechať spúšťací príkaz pre obrazy z CI",
+      "runImagesFromCi": "Namiesto toho spúšťať obrazy z CI",
+      "runImagesFromCi2": "Spúšťať obrazy z CI?",
+      "forAppsTooHeavy": "Pre aplikácie príliš náročné na zostavenie na tomto serveri. Pushe sa prestanú nasadzovať; vaše CI zostaví obraz a pošle ho do Soroi Deploy. Teraz sa nič nereštartuje. Soroi Deploy si ponechá prepojenie s repozitárom, takže návrat je jeden krok.",
+      "runImagesFromCi3": "Spúšťať obrazy z CI",
+      "changeSource": "Zmeniť zdroj",
+      "yourCiBuildsThe": "Vaše CI zostaví obraz a pošle ho do hooku nasadenia Soroi Deploy. Na serveri sa nič nezostavuje.",
+      "buildThisRepositoryOn": "Zostavovať tento repozitár na serveri",
+      "buildsRepo": "Soroi Deploy zostavuje {repo} na serveri pri každom nasadení.",
+      "buildsTheRepo": "Soroi Deploy zostavuje repozitár na serveri pri každom nasadení.",
+      "buildRepo": "Zostavovať {repo} na serveri",
+      "replacesCmd": "{command} nahrádza CMD každého obrazu.",
+      "restoresCmd": "Každý obraz spúšťa vlastné CMD. Návrat ku gitu obnoví {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Prihláste sa ako root jedným zo svojich <link>SSH kľúčov</link>.",
+      "sshIntoTheApp": "SSH do kontajnera aplikácie",
+      "theAppHasNo": "Aplikácia zatiaľ nemá bežiaci kontajner. Najprv ju nasaďte.",
+      "sshIntoTheServer": "SSH na server",
+      "eachDeployStartsA": "Každé nasadenie spustí nový kontajner s novým názvom. Príkaz použije ten aktívny.",
+      "filesYouChangeIn": "Súbory zmenené v kontajneri pri ďalšom nasadení zmiznú.",
+      "onlyFilesIn": "Po ďalšom nasadení zostanú len súbory v {path}."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Zatiaľ žiadne živé čísla. Prídu s ďalším signálom.",
+      "cpu": "CPU",
+      "memory": "Pamäť"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Vyberte aplikáciu"
+    },
+    "deployCommit": {
+      "rollbackTo": "Vrátiť na #{number}",
+      "rollback": "Vrátiť späť"
+    },
+    "limitPicker": {
+      "customValue": "{label}, vlastná hodnota"
+    },
+    "status": {
+      "notDeployedYet": "Zatiaľ nenasadené",
+      "deploying": "Nasadzuje sa",
+      "live": "V prevádzke",
+      "deployFailed": "Nasadenie zlyhalo",
+      "stopped": "Zastavené",
+      "queued": "V poradí",
+      "building": "Zostavuje sa",
+      "releasing": "Release",
+      "failed": "Zlyhalo",
+      "cancelled": "Zrušené",
+      "replaced": "Nahradené",
+      "waitingForDns": "Čaká na DNS",
+      "active": "Aktívne",
+      "notReachable": "Nedostupný",
+      "offline": "Offline",
+      "diskImage": "obraz {size}",
+      "diskData": "dáta {size}",
+      "diskLine": "Disk {size} · {parts}",
+      "noAppsYet": "Zatiaľ žiadne aplikácie",
+      "fitNoData": "{apps}, zatiaľ žiadne živé dáta",
+      "fitFree": "{apps}, {free} % RAM voľné"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Ručné nasadenie",
+      "fromCi": "Z CI",
+      "rollback": "Návrat",
+      "restartWithNewSettings": "Reštart s novými nastaveniami",
+      "movedToAnotherServer": "Presunuté na iný server",
+      "securityPatch": "Bezpečnostná oprava"
+    },
+    "advice": {
+      "upgrade": "Prejsť na {type} ({delta})",
+      "move": "Presunúť {app} na nový server"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "cez MCP",
+      "for": "pre {name}",
+      "assistant": "Asistent",
+      "operator": "Operátor",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Odstránený používateľ"
+    },
+    "auditEventItem": {
+      "subject": "Objekt",
+      "hideDetails": "Skryť podrobnosti"
+    },
+    "auditFilters": {
+      "event": "Udalosť",
+      "subject": "Objekt",
+      "clearSubjectFilter": "Zrušiť filter objektu",
+      "allEvents": "Všetky udalosti",
+      "allSubjects": "Všetky objekty"
+    },
+    "auditTimeline": {
+      "auditLog": "Auditný log",
+      "everyChangeInThis": "Každá zmena v tomto pracovnom priestore: kto ju naplánoval, kto ju schválil a čo sa spustilo. Akcie agentov sú vo farbe plazmy.",
+      "loadOlderEvents": "Načítať staršie udalosti",
+      "noEventsMatch": "Žiadne udalosti nevyhovujú",
+      "noEventsYet": "Zatiaľ žiadne udalosti",
+      "clearAFilterTo": "Zrušte filter, aby ste videli viac.",
+      "changesToThisWorkspace": "Zmeny v tomto pracovnom priestore sa zobrazia tu."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Odpojiť",
+      "location": "Umiestnenie",
+      "folder": "Priečinok",
+      "detachBucket": "Odpojiť bucket",
+      "appStorageIsNot": "Úložisko aplikácií ešte nie je v tomto Soroi Deploy nastavené. Operátor nastaví APP_BUCKETS_S3_ACCESS_KEY a APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Ukladajte nahrané súbory do bucketu, aby prežili stratu servera.",
+      "noBucketsYet": "Zatiaľ žiadne buckety.",
+      "thenAttachItHere": ", a potom ho pripojte tu.",
+      "createOneInBuckets": "Vytvorte ho v Bucketoch",
+      "keepUploadsInA2": "Ukladajte nahrané súbory do bucketu, aby prežili stratu servera. Viac aplikácií môže zdieľať jeden bucket.",
+      "searchBuckets": "Hľadať buckety…",
+      "ownFolderInThe": "Vlastný priečinok v buckete",
+      "attachBucket": "Pripojiť bucket",
+      "soroiDeploySetsThese": "Soroi Deploy ich nastavuje pri každom nasadení. Vaše vlastné premenné s rovnakými názvami majú prednosť.",
+      "wholeBucket": "Celý bucket",
+      "theAppGetsThe": "Aplikácia dostane celý bucket.",
+      "attached": "Bucket pripojený k {app}.",
+      "detached": "Bucket odpojený od {app}.",
+      "filesSurvive": "Súbory v {bucket} prežijú nasadenia aj stratu servera.",
+      "ownFolder": "Aplikácia dostane {prefix} ako S3_PREFIX, takže neprepíše súbory iných aplikácií."
+    },
+    "bucketList": {
+      "missing": "chýba",
+      "none": "Žiadny",
+      "actions": "Akcie",
+      "buckets": "Buckety",
+      "s3ObjectStorageFor": "Objektové úložisko S3 pre súbory vašich aplikácií: nahrané súbory, obrázky, exporty. Prežijú stratu servera.",
+      "objectStorageIsBilled": "Object Storage sa účtuje osobitne.",
+      "seeObjectStoragePrices": "Zobraziť ceny Object Storage",
+      "appStorageIsNot": "Úložisko aplikácií ešte nie je v tomto Soroi Deploy nastavené. Operátor nastaví APP_BUCKETS_S3_ACCESS_KEY a APP_BUCKETS_S3_SECRET_KEY, kľúče z osobitného projektu Object Storage.",
+      "noBucketsYet": "Zatiaľ žiadne buckety",
+      "createABucketThen": "Vytvorte bucket a potom ho pripojte k aplikácii v jej nastaveniach. Soroi Deploy nastaví premenné S3 pri nasadení.",
+      "wholeBucket": "celý bucket"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckety",
+      "notAvailableOnThis": "V tomto Soroi Deploy nie je k dispozícii",
+      "bucketsAreOnlyFor": "Buckety sú len pre vlastníka tohto Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Vytvoriť bucket",
+      "aPrivateS3Bucket": "Súkromný bucket S3. Pripojte ho k aplikáciám v ich nastaveniach.",
+      "name": "Názov",
+      "n3To63Lowercase": "3 až 63 malých písmen, číslic a spojovníkov. Jedinečný v celom Object Storage.",
+      "location": "Umiestnenie",
+      "pickTheOneNext": "Vyberte to pri vašich aplikačných serveroch.",
+      "cancel": "Zrušiť"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Odstrániť bucket"
+    },
+    "created": "Bucket „{name}“ vytvorený.",
+    "deleted": "Bucket „{name}“ odstránený.",
+    "deleteLabel": "Odstrániť bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Paleta príkazov",
+      "searchPagesAndActions": "Hľadať stránky a akcie…",
+      "esc": "esc",
+      "noPageOrAction": "Žiadna stránka ani akcia nevyhovuje.",
+      "recent": "Nedávne",
+      "move": "posun",
+      "open": "otvoriť",
+      "toggle": "prepnúť",
+      "rebootServer": "Reštartovať server",
+      "deploy": "Nasadiť",
+      "goTo": "Prejsť na"
+    },
+    "resourceCommands": {
+      "apps": "Aplikácie",
+      "servers": "Servery",
+      "resources": "Prostriedky"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Aplikácie Soroi"
+    },
+    "newApp": "Nová aplikácia",
+    "launchServer": "Spustiť server",
+    "actions": "Akcie",
+    "goTo": "Prejsť na",
+    "openFirewall": "Otvoriť firewall {name}",
+    "openResource": "Otvoriť {name}",
+    "deployApp": "Nasadiť {name}",
+    "detailDeploy": "nasadiť",
+    "appLogs": "Logy {name}",
+    "detailLastDeploy": "posledné nasadenie",
+    "rebootServer": "Reštartovať {name}",
+    "detailReboot": "reštart"
+  },
+  "common": {
+    "exclVat": "{price} bez DPH",
+    "perMonth": "{price}/mes.",
+    "now": "{price} teraz",
+    "confirm": "Potvrdiť",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} d"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Náklady",
+      "whatYourCloudResources": "Koľko vaše cloudové prostriedky stoja mesačne, bez DPH.",
+      "pricesAreUnavailableRight": "Ceny teraz nie sú k dispozícii, takže Soroi Deploy nemôže sčítať vaše náklady. Skúste to znova o pár minút.",
+      "nothingToPayFor": "Zatiaľ nie je čo platiť",
+      "serversExtraDisksAnd": "Servery, ďalšie disky a IP adresy sa tu zobrazia s mesačnou cenou.",
+      "launchServer": "Spustiť server",
+      "totalPerMonth": "Spolu za mesiac",
+      "soroiDeployItself": "Samotný Soroi Deploy",
+      "theServerSoroiDeploy": "Server, na ktorom beží Soroi Deploy. Vidíte ho len vy.",
+      "servers": "Servery",
+      "otherResources": "Ďalšie prostriedky",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· účtuje sa osobitne.",
+      "seeObjectStoragePrices": "Zobraziť ceny Object Storage",
+      "note": "Odhad podľa aktuálneho cenníka, bez DPH. Servery sa účtujú po hodinách, najviac mesačná cena. Rozhoduje vaša faktúra.",
+      "notInThePrice": "Nie je v cenníku",
+      "unpriced": "{count, plural, one {# položka nie je v cenníku a je vynechaná.} few {# položky nie sú v cenníku a sú vynechané.} many {# položky nie sú v cenníku a sú vynechané.} other {# položiek nie je v cenníku a sú vynechané.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Nie je v cenníku"
+    },
+    "otherCostRow": {
+      "extraDisk": "Ďalší disk",
+      "primaryIp": "Primárna IP",
+      "floatingIp": "Plávajúca IP",
+      "loadBalancer": "Load balancer",
+      "snapshot": "Snímka"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# doména} few {# domény} many {# domény} other {# domén}}",
+    "buckets": "{count, plural, one {# bucket} few {# buckety} many {# bucketu} other {# bucketov}}",
+    "servers": "{count, plural, one {# server} few {# servery} many {# servera} other {# serverov}}",
+    "rules": "{count, plural, one {# pravidlo} few {# pravidlá} many {# pravidla} other {# pravidiel}}",
+    "firewalls": "{count, plural, one {# firewall} few {# firewally} many {# firewallu} other {# firewallov}}",
+    "apps": "{count, plural, one {# aplikácia} few {# aplikácie} many {# aplikácie} other {# aplikácií}}",
+    "volumes": "{count, plural, one {# zväzok} few {# zväzky} many {# zväzku} other {# zväzkov}}",
+    "keys": "{count, plural, one {# kľúč} few {# kľúče} many {# kľúča} other {# kľúčov}}",
+    "databases": "{count, plural, one {# databáza} few {# databázy} many {# databázy} other {# databáz}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Spravovaný Postgres v Soroi · Soroi Deploy",
+      "description": "Služba spravovanej databázy Postgres: zálohy každých pár minút, obnova do ľubovoľnej minúty posledných 14 dní, súkromný alebo verejný prístup. Mesačné ceny od Soroi Deploy."
+    },
+    "hero": {
+      "title": "Spustite spravovanú databázu Postgres v Soroi",
+      "lead": "Vyberte veľkosť a umiestnenie a skopírujte pripájací reťazec do svojej aplikácie. Soroi Deploy udržiava databázu v chode a celý deň ju zálohuje.",
+      "create": "Vytvoriť databázu",
+      "agent": "Nastaviť s AI agentom",
+      "invited": "Soroi Deploy je zatiaľ otvorený pre pozvané pracovné priestory.",
+      "anatomyLabel": "Pripájací reťazec, ktorý dostanete, po častiach"
+    },
+    "anatomy": {
+      "user": "Váš používateľ",
+      "password": "Zobrazené raz",
+      "host": "Súkromná adresa",
+      "database": "Vaša prvá databáza",
+      "tls": "Vždy TLS"
+    },
+    "engines": {
+      "title": "Aké databázy",
+      "text": "PostgreSQL 17, alebo 16, ak ju vaša aplikácia potrebuje. Pridávajte ďalšie databázy a používateľov, kedykoľvek ich potrebujete. MySQL, MariaDB a Redis neponúkame."
+    },
+    "plans": {
+      "title": "Veľkosti a ceny",
+      "text": "Každá databáza má vlastné CPU, pamäť a disk. Nebežia na nej dopyty nikoho iného.",
+      "columns": {
+        "size": "Veľkosť",
+        "cpu": "CPU",
+        "memory": "Pamäť",
+        "disk": "Disk",
+        "price": "Mesačne"
+      },
+      "sizes": {
+        "small": "Malá",
+        "medium": "Stredná",
+        "large": "Veľká",
+        "xlarge": "Extra veľká"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB pamäte, {diskGb} GB disku",
+      "noPrice": "Vo formulári",
+      "priced": "Ceny bez DPH, pre databázu v lokalite {city}. Zálohy sú v cene. Platíte po hodinách, nikdy viac ako mesačnú cenu.",
+      "unpriced": "Ceny teraz nie sú k dispozícii. Formulár ukáže mesačnú cenu skôr, ako sa čokoľvek spustí.",
+      "grow": "Zväčšite disk kedykoľvek bez výpadku. Väčšia veľkosť vyžaduje reštart na pár minút."
+    },
+    "included": {
+      "title": "Čo dostanete",
+      "backups": {
+        "name": "Zálohy",
+        "text": "Každá zmena sa do 5 minút dostane do šifrovaného úložiska záloh. Úplná záloha každý týždeň, menšia každý deň, všetky sa uchovávajú 14 dní."
+      },
+      "restore": {
+        "name": "Obnovenie",
+        "text": "Vyberte ľubovoľnú minútu z posledných 14 dní. Kópia sa spustí ako nová databáza vedľa starej, takže sa nič neprepíše."
+      },
+      "tested": {
+        "name": "Overené zálohy",
+        "text": "Raz týždenne Soroi Deploy sám obnoví zálohu a skontroluje, či sú v nej dáta."
+      },
+      "private": {
+        "name": "Súkromný prístup",
+        "text": "Predvolene sa k databáze dostanú len vaše aplikácie v rovnakom regióne, cez súkromnú sieť."
+      },
+      "public": {
+        "name": "Verejný prístup",
+        "text": "Zapnite ho, ak sa chcete pripojiť z notebooku alebo iného cloudu. Dnu sa dostanú len rozsahy IP, ktoré zadáte, vždy cez TLS."
+      },
+      "connection": {
+        "name": "Údaje na pripojenie",
+        "text": "Host, port, používateľ a hotový pripájací reťazec s príkladmi pre psql, Node, Prisma, PHP a Python. Heslo sa zobrazí raz. Nové môžete kedykoľvek vytvoriť."
+      },
+      "live": {
+        "name": "Živé čísla",
+        "text": "CPU, pripojenia a využitie disku počas behu."
+      }
+    },
+    "start": {
+      "title": "Od registrácie po pripájací reťazec",
+      "account": {
+        "title": "Vytvorte si účet Soroi",
+        "text": "Jeden účet pre všetky aplikácie Soroi. Formulár databázy sa otvorí hneď potom."
+      },
+      "size": {
+        "title": "Vyberte veľkosť a umiestnenie",
+        "text": "Mesačnú cenu vidíte skôr, než sa čokoľvek spustí."
+      },
+      "connect": {
+        "title": "Pripojte svoju aplikáciu",
+        "text": "Databáza je pripravená o pár minút. Skopírujte pripájací reťazec do svojej aplikácie."
+      }
+    },
+    "agent": {
+      "title": "Alebo požiadajte svojho AI agenta",
+      "text": "Nástroje Soroi Deploy sú súčasťou Soroi MCP. Váš agent databázu naplánuje, vy schválite cenu v Soroi Deploy a agent dostane údaje na pripojenie vašej aplikácie.",
+      "password": "Heslo nikdy neprechádza cez agenta. Uvidíte ho raz v Soroi Deploy.",
+      "addLabel": "Pridajte Soroi do Claude Code",
+      "promptLabel": "Potom požiadajte",
+      "prompt": "Vytvor malú databázu Postgres 17 s názvom shop v Helsinkách. Potom mi ukáž, ako k nej pripojiť moju aplikáciu.",
+      "toolsLabel": "Nástroje, ktoré môže váš agent používať"
+    },
+    "closing": {
+      "title": "Začnite s malou databázou",
+      "priced": "{price} mesačne bez DPH. Zväčšite ju, keď vaša aplikácia porastie.",
+      "unpriced": "Zväčšite ju, keď vaša aplikácia porastie."
+    },
+    "copy": {
+      "command": "príkaz",
+      "prompt": "prompt"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Databázy",
+      "noDatabasesYet": "Zatiaľ žiadne databázy",
+      "aManagedDatabaseRuns": "Spravovaná databáza beží na vlastnom serveri, so zálohami a obnovením k ľubovoľnej minúte. Bezplatný Postgres beží na serveri aplikácie, jedna databáza na aplikáciu.",
+      "addToAnApp": "Pridať k aplikácii",
+      "createDatabase": "Vytvoriť databázu",
+      "createAManagedPostgres": "Vytvorte spravovaný Postgres na vlastnom serveri, alebo otvorte kartu Databáza pri aplikácii a získajte bezplatný na serveri aplikácie."
+    },
+    "copy": {
+      "password": "heslo",
+      "connectionString": "pripájací reťazec"
+    },
+    "backupsPanel": {
+      "backups": "Zálohy",
+      "fullBackup": "Úplná záloha",
+      "changesSinceTheLast": "Zmeny od poslednej úplnej zálohy",
+      "restorableToTheMinute": "Obnoviteľné na minútu",
+      "restoreTo": "Obnoviť k",
+      "startsFromTheBackup": "· vychádza zo zálohy z {moment}",
+      "orPickABackup": "Alebo vyberte zálohu",
+      "type": {
+        "full": "Úplná",
+        "changes": "Zmeny"
+      },
+      "theBackupOf": "záloha z {moment}",
+      "window": "Obnovte k ľubovoľnej minúte od {from} do {to}. Uchováva sa {days} dní.",
+      "firstBackup": "Prvá záloha prebehne, hneď ako bude databáza pripravená.",
+      "failed": "Zlyhalo"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Vytvoriť databázu",
+      "managedPostgres": "Spravovaná databáza Postgres so zálohami a obnovením k ľubovoľnej minúte. Soroi Deploy zobrazí heslo raz.",
+      "loadingSizesAndPrices": "Načítavajú sa veľkosti a ceny",
+      "databasesAreNotAvailable": "Databázy v tomto Soroi Deploy zatiaľ nie sú dostupné. Prevádzkovateľ nenastavil úložisko záloh.",
+      "name": "Názov",
+      "lowercaseLettersDigitsAnd": "Malé písmená, číslice a pomlčky.",
+      "size": "Veľkosť",
+      "youCanGrowIt": "Neskôr ju môžete zväčšiť v Nastaveniach.",
+      "location": "Umiestnenie",
+      "allowConnectionsFromThe": "Povoliť pripojenia z internetu",
+      "offIsSafestOnly": "Vypnuté je najbezpečnejšie: pripojiť sa môžu len vaše servery. Zapnite, ak sa chcete pripojiť z notebooku alebo iného cloudu. Dnu sa dostanú len rozsahy IP, ktoré zadáte, a vždy cez TLS.",
+      "moreOptions": "Ďalšie možnosti",
+      "postgresVersion": "Verzia Postgres",
+      "perMonthExclVat": "mesačne bez DPH. Zálohy v cene.",
+      "cancel": "Zrušiť",
+      "reviewAndCreate": "Skontrolovať a vytvoriť",
+      "databaseCreatedSaveIts": "Databáza vytvorená. Uložte si jej heslo na ďalšej stránke.",
+      "enterAName": "Zadajte názov.",
+      "addAtLeastOne": "Pridajte aspoň jeden rozsah IP, alebo vypnite prístup z internetu.",
+      "whereYourServersRun": "Kde bežia vaše servery, aby sa pripojili cez súkromnú sieť.",
+      "yourServersReachIt": "Vaše servery sa k nej dostanú cez súkromnú sieť v rovnakom regióne."
+    },
+    "databaseDetail": {
+      "databases": "Databázy",
+      "noBackupYet": "Zatiaľ žiadna záloha",
+      "connect": "Pripojiť",
+      "overview": "Prehľad",
+      "backups": "Zálohy",
+      "settings": "Nastavenia",
+      "lastBackup": "Posledná záloha {ago}",
+      "perMonth": "{price} mesačne"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Zatiaľ žiadne",
+      "managedDatabases": "Spravované databázy"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Obnoviť k tomuto času",
+      "nameOfTheNew": "Názov novej databázy",
+      "cancel": "Zrušiť",
+      "reviewRestore": "Skontrolovať obnovenie",
+      "restoreIntoNewDatabase": "Obnoviť do novej databázy",
+      "enterAName": "Zadajte názov.",
+      "holdsTheDataAs": "Obsahuje dáta v stave, keď sa táto záloha skončila.",
+      "restoring": "Obnovuje sa do „{copy}“. „{name}“ ďalej beží.",
+      "title": "Obnoviť k {point}",
+      "description": "Soroi Deploy obnovuje na NOVÝ databázový server. „{name}“ ďalej beží. Prepnite, keď kópiu skontrolujete.",
+      "holdsAt": "Obsahuje dáta v stave k {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Otvoriť kópiu",
+      "switchOver": "Prepnúť",
+      "switchedOverYourApps": "Prepnuté. Vaše aplikácie sa teraz pripájajú k obnovenej kópii.",
+      "isCopy": "Toto je obnovená kópia „{name}“",
+      "ready": "Obnovená kópia „{name}“ je pripravená",
+      "description": "Najprv v nej skontrolujte dáta. Prepnutím dostane kópia názov a súkromnú adresu „{name}“, takže sa k nej vaše aplikácie dostanú bez zmien. „{name}“ sa zastaví a zostane {days} dní."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Pridať databázu alebo používateľa",
+      "whatToAdd": "Čo pridať",
+      "name": "Názov",
+      "lowercaseLettersDigitsAnd": "Malé písmená, číslice a podčiarkovníky.",
+      "fullAccessToDatabase": "Plný prístup k databáze",
+      "leaveEmptyForA": "Nechajte prázdne pre prihlásenie zatiaľ bez prístupu.",
+      "cancel": "Zrušiť",
+      "anEmptyPostgresDatabase": "Prázdna databáza Postgres na rovnakom serveri.",
+      "userCreatedRevealIts": "Používateľ vytvorený. Zobrazte jeho heslo v hornej časti stránky.",
+      "databaseCreated": "Databáza vytvorená.",
+      "addUser": "Pridať používateľa",
+      "addDatabase": "Pridať databázu",
+      "createUser": "Vytvoriť používateľa",
+      "createDatabase": "Vytvoriť databázu",
+      "kind": {
+        "database": "Databáza",
+        "user": "Používateľ",
+        "userText": "Prihlásenie s vlastným heslom. Nie je superpoužívateľ."
+      },
+      "inside": "Vnútri „{name}“. Zadarmo."
+    },
+    "backupNowButton": {
+      "backUpNow": "Zálohovať teraz",
+      "startBackup": "Spustiť zálohu",
+      "backupStartedItShows": "Záloha spustená. Po skončení sa zobrazí na časovej osi."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Okamih na obnovenie"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Povolené rozsahy IP",
+      "allowedIpRange": "Povolený rozsah IP",
+      "oneAddressLike203": "Jedna adresa ako 203.0.113.7 alebo rozsah ako 203.0.113.0/24.",
+      "add": "Pridať",
+      "enterAnIpRange": "Zadajte rozsah IP.",
+      "thisRangeIsIn": "Tento rozsah už je v zozname.",
+      "remove": "Odobrať {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Adresa sa tu zobrazí, keď bude server pripravený, o pár minút.",
+      "connection": "Pripojenie",
+      "connectionString": "Pripájací reťazec",
+      "connectionString2": "pripájací reťazec",
+      "revealOnce": "Zobraziť raz",
+      "code": "Kód",
+      "pasteIntoYourApp": "Vložte do svojej aplikácie. Každá ukážka používa TLS.",
+      "host": "Host",
+      "port": "Port",
+      "database": "Databáza",
+      "user": "Používateľ",
+      "fromYourServers": "Z vašich serverov",
+      "fromTheInternet": "Z internetu",
+      "soroiDeployKeepsNo": "Soroi Deploy si neukladá kópiu hesla. Pri kopírovaní je na jeho mieste YOUR_PASSWORD.",
+      "thePasswordShowsOnly": "Heslo je viditeľné len dovtedy, kým neopustíte túto stránku.",
+      "yourServersConnectOver": "Vaše servery sa pripájajú cez súkromnú sieť. Ostatné stroje sa pripájajú cez internet z povolených rozsahov IP v Nastaveniach.",
+      "onlyYourServersIn": "Pripojiť sa môžu len vaše servery v rovnakej súkromnej sieti. Ak sa chcete pripojiť odinakiaľ, povoľte v Nastaveniach prístup z internetu."
+    },
+    "databasePowerMenu": {
+      "power": "Napájanie",
+      "restartDatabase": "Reštartovať databázu",
+      "connectionsDropForA": "Pripojenia na pár sekúnd vypadnú",
+      "restartPostgres": "Reštartovať Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Nebezpečná zóna",
+      "deleteDatabase": "Odstrániť databázu",
+      "deletesTheServerAnd": "Odstráni server a jeho dáta. Zálohy zostanú {backupRetentionDays} dní, takže ich stále môžete obnoviť do novej databázy.",
+      "deleted": "Databáza „{name}“ odstránená. Jej zálohy zostanú {days} dní."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Živé metriky teraz nie sú dostupné. Skúste to znova po načítaní stránky.",
+      "metricsAppearWhenThe": "Metriky sa objavia, keď sa agent Soroi Deploy na serveri ozve, pár minút po nastavení.",
+      "live": "Naživo",
+      "agentReport": "hlásenie agenta {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU sa tu zobrazí, hneď ako ho server nahlási.",
+      "connections": "Pripojenia",
+      "of": "z {maxConnections}",
+      "disk": "Disk",
+      "diskUsed": "Využitý disk",
+      "almostFullGrowThe": "Takmer plný. Zväčšite disk v Nastaveniach.",
+      "postgresIsNotAnswering": "Postgres na serveri neodpovedá. Skúste reštart z ponuky Napájanie.",
+      "databases": "Databázy"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Prístup z internetu",
+      "offByDefaultYour": "Predvolene vypnutý. Vaše servery sa vždy pripájajú cez súkromnú sieť.",
+      "allowConnectionsFromThe": "Povoliť pripojenia z internetu",
+      "onlyTheseIpRanges": "Cez firewall prejdú len tieto rozsahy IP. Pripojenia musia používať TLS.",
+      "address": "Adresa:",
+      "reviewAccess": "Skontrolovať prístup",
+      "updateAccess": "Aktualizovať prístup",
+      "internetAccessUpdated": "Prístup z internetu aktualizovaný."
+    },
+    "resizeDatabaseCard": {
+      "size": "Veľkosť",
+      "growTheDiskAny": "Disk môžete zväčšiť kedykoľvek. Väčší server potrebuje krátky reštart.",
+      "diskSizeInGb": "Veľkosť disku v GB",
+      "growDisk": "Zväčšiť disk",
+      "serverSize": "Veľkosť servera",
+      "now": "· teraz",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Zmena veľkosti servera reštartuje databázu. Počítajte s niekoľkými minútami výpadku. Kontrola ukáže novú cenu.",
+      "changeServerSize": "Zmeniť veľkosť servera",
+      "resizeDone": "Veľkosť zmenená.",
+      "resizeWithDowntime": "Zmeniť s výpadkom",
+      "diskHint": "Teraz {gb} GB. Disky sa dajú len zväčšovať. Bez výpadku."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Zmeniť heslo",
+      "newPasswordSetReveal": "Nové heslo nastavené. Zobrazte ho raz a skopírujte."
+    },
+    "sizePicker": {
+      "size": "Veľkosť",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · disk {volumeGb} GB",
+      "notAvailableInThis": "V tomto umiestnení nie je dostupné",
+      "notHere": "Tu nie"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Testy obnovenia",
+      "eachWeekSoroiDeploy": "Každý týždeň Soroi Deploy obnoví vaše zálohy na samostatnom serveri a skontroluje dáta. Nemusíte nič robiť.",
+      "pointInTimeChecked": "Kontrolovaný okamih",
+      "tablesChecked": "Skontrolované tabuľky",
+      "rowsChecked": "Skontrolované riadky",
+      "error": "Chyba",
+      "latestState": "Posledný stav",
+      "pointInTime": "Okamih",
+      "status": {
+        "passed": "prešiel",
+        "failed": "zlyhal",
+        "running": "prebieha",
+        "scheduled": "naplánovaný"
+      },
+      "none": "Zatiaľ žiadny automatický test obnovenia. Prvý prebehne deň po nastavení.",
+      "last": "Posledný automatický test obnovenia: {status} {ago}",
+      "passedWithIndex": "Obnovené, kontroly dát a indexov prešli",
+      "passed": "Obnovené, kontroly dát prešli",
+      "failed": "Zlyhalo"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} z {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Obnovujú sa vaše dáta",
+      "settingUpYourDatabase": "Pripravuje sa vaša databáza",
+      "changeInProgress": "Prebieha zmena",
+      "thisTakesAbout5": "Trvá to asi 5 minút. Túto stránku môžete opustiť. Keď bude hotovo, stav sa zmení na „Beží“.",
+      "copyingDataFromThe": "Kopírujú sa dáta zo záloh",
+      "installingPostgresAndThe": "Inštaluje sa Postgres a agent Soroi Deploy"
+    },
+    "status": {
+      "running": "Beží",
+      "startingUp": "Spúšťa sa",
+      "restoring": "Obnovuje sa",
+      "needsAttention": "Vyžaduje pozornosť",
+      "stopped": "Zastavené",
+      "deleting": "Odstraňuje sa",
+      "deleted": "Odstránené"
+    },
+    "sizes": {
+      "small": "Malá",
+      "medium": "Stredná",
+      "large": "Veľká",
+      "xlarge": "Extra veľká"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Jednorazové heslo",
+      "passwordOnly": "Len heslo:",
+      "copyItNowSoroi": "Skopírujte ho teraz. Soroi Deploy ho ukáže len tentoraz a neuchováva kópiu. Stratili ste ho?",
+      "iSavedIt": "Mám ho uložené",
+      "revealOnce": "Zobraziť raz",
+      "connectionString": "Pripájací reťazec pre {role}",
+      "ready": "Heslo pre {role} je pripravené. Soroi Deploy ho ukáže raz. Uložte si ho do správcu hesiel."
+    },
+    "connectionSnippets": {
+      "label": "Ukážka {name}"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Beží",
+      "fromGithubActions": "{timeAgo} · z GitHub Actions",
+      "developmentBuild": "Vývojová zostava",
+      "memory": "Pamäť {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Beží",
+      "lastBackupOfSoroi": "Posledná záloha databázy Soroi Deploy zlyhala: {lastError}",
+      "deployed": "{commit}, nasadené {ago}",
+      "devBuild": "Vývojová zostava",
+      "noBackup": "Databáza Soroi Deploy zatiaľ nemá zálohu.",
+      "backedUp": "Databáza zálohovaná {ago}, uzamknutá do {day}.",
+      "backingUp": "Databáza Soroi Deploy sa teraz zálohuje."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Potrebná akcia: {domain} sa nepredĺžila",
+      "text": "Soroi Deploy nemohol predĺžiť {domain}: {reason}\n\nVyprší {date}. Soroi Deploy to skúsi znova zajtra.\nAktualizujte svoju kartu vo Fakturácii: {billingUrl}\nAlebo ju predĺžte sami: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} sa predĺži o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}",
+      "text": "{domain} sa automaticky predĺži pred {date} (o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}).\nSoroi Deploy strhne z vašej karty približne {price} za ďalší rok.\nAk ju chcete nechať vypršať, vypnite automatické predlžovanie: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} vyprší o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}",
+      "text": "{domain} vyprší {date} (o {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}). Automatické predlžovanie je vypnuté.\nPredĺžte ju za {price}: {url}\nPo vypršaní doména prestane fungovať a môže si ju zaregistrovať niekto iný."
+    },
+    "transferDone": {
+      "subject": "{domain} je teraz v Soroi Deploy",
+      "complete": "Prevod {domain} je dokončený.",
+      "nameservers": "Soroi Deploy ju nasmeroval na menné servery Soroi Deploy. Vaše DNS záznamy v Soroi Deploy za ňu teraz odpovedajú.",
+      "nameserversLater": "Soroi Deploy ju zatiaľ nemohol nasmerovať na menné servery Soroi Deploy a skúsi to znova do hodiny.",
+      "renews": "Predlžuje sa každý rok, kým je automatické predlžovanie zapnuté: {url}"
+    },
+    "transferFailed": {
+      "subject": "Prevod {domain} neprebehol",
+      "failed": "Prevod {domain} do Soroi Deploy zlyhal: {reason}",
+      "refundByHand": "Soroi Deploy vám platbu vráti ručne. Keď to bude hotové, dostanete e-mail.",
+      "refunded": "Soroi Deploy vám vrátil platbu.",
+      "retry": "Doména zostáva u vášho súčasného registrátora. Skontrolujte, či je odomknutá a autorizačný kód je správny, a potom prevod spustite znova."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Potvrďte v Soroi Account, že ste to vy, a skúste to znova.",
+      "noBetterAuthUsersTo": "Žiadni používatelia better-auth na import.",
+      "passOwnerWithOneOf": "Zadajte --owner s jednou z hodnôt: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Obnovená kópia už existuje. Najprv ju odstráňte (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Obnovená kópia je na ceste. Počkajte na ňu a odstráňte ju, než obnovíte ďalšiu.",
+      "appAlreadyHasADatabase": "Aplikácia „{appName}“ už má databázu.",
+      "appHasAccessToThe": "Aplikácia „{name}“ už má prístup k databáze „{name2}“ ako rola „{role}“. Ak to chcete zmeniť, odoberte ho pomocou unshare_app_database.",
+      "appHasNoAccessTo": "Aplikácia „{name}“ nemá prístup k databáze „{name2}“.",
+      "appHasNoRestoredCopy": "Aplikácia „{name}“ nemá obnovenú kópiu „{database}“.{value}",
+      "appHasNoServer": "Aplikácia „{name}“ nemá server.",
+      "appHasNoSharedDatabase": "Aplikácia „{name}“ nemá zdieľanú databázu.",
+      "appUsesItsOwnDatabase": "Aplikácia „{name}“ už používa vlastnú databázu.",
+      "appsAndRunOnDifferent": "Aplikácie „{name}“ a „{name2}“ bežia na rôznych serveroch. Zdieľaná databáza je dostupná len zo svojho servera.",
+      "databaseAlreadyExistsPickAnother": "Databáza „{name}“ už existuje. Zvoľte iný názov.",
+      "databaseNoLongerBelongsTo": "Databáza „{database}“ už nepatrí žiadnej aplikácii na tomto serveri, takže by kópia nemala vlastníka. Najprv pridajte databázu k nejakej aplikácii.",
+      "notABackupLabel": "Nejde o štítok zálohy.",
+      "otherAppsUseThisDatabase": "Túto databázu používajú iné aplikácie ({value}). Najprv ukončite ich prístup pomocou unshare_app_database.",
+      "pickAPointInTime": "Vyberte okamih alebo zálohu, nie oboje.",
+      "restoreACopyFirstRestore": "Najprv obnovte kópiu (restore_shared_postgres_copy) a počkajte, kým bude pripravená.",
+      "roleIsReservedByPostgres": "Rola „{role}“ je vyhradená pre Postgres.",
+      "serverHasNoOfMemory": "Server „{name}“ nemá {formatMb} voľnej pamäte pre obnovenú kópiu. Najprv zastavte aplikáciu alebo zväčšite server.",
+      "serverHasOfMemoryIts": "Server „{name}“ má {formatMb} pamäte. Jeho aplikácie používajú {formatMb2}, systém si drží {formatMb3} a Postgres potrebuje {formatMb4}. Zväčšite server, presuňte aplikáciu na iný server alebo zvoľte samostatnú databázu.",
+      "sharedPostgresNotFound": "Zdieľaný Postgres sa nenašiel.",
+      "soroiDeployCannotRemove": "Soroi Deploy nemôže odobrať {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy teraz nemá voľné úložisko záloh. Skúste to neskôr.",
+      "soroiDeployHasNoLocked": "Soroi Deploy zatiaľ nemá uzamknutý bucket záloh, takže nepridá žiadnu databázu. Najprv nastavte hodnoty OFFSITE_* v .env Soroi Deploy (docs/mvp.md, oddiel 1.9).",
+      "theAppSOwnDatabase": "Vlastná databáza aplikácie nastavuje {envKey}. Použite inú premennú prostredia, napr. POSTGRES_URL.",
+      "theAppSServerIs": "Server aplikácie už neexistuje.",
+      "theBackupStorageOfThis": "Úložisko záloh tohto servera nie je pripravené.",
+      "theCopyIsStillRestoring": "Kópia sa ešte obnovuje. Odstráňte ju, keď bude pripravená.",
+      "theDatabaseOfAppIs": "Databáza aplikácie „{name}“ ešte nie je pripravená.",
+      "theDatabaseOfAppIs2": "Databáza aplikácie „{name}“ nie je pripravená.",
+      "theRestoredCopyHasNo": "Obnovená kópia nemá databázu „{database}“.",
+      "theServerOfThisPostgres": "Server tohto Postgresu už neexistuje.",
+      "theSharedPostgresFailed": "Zdieľaný Postgres zlyhal: {value}",
+      "theSharedPostgresIsBeing": "Zdieľaný Postgres sa odoberá.",
+      "theSharedPostgresIsStill": "Zdieľaný Postgres sa ešte spúšťa. Skúste to znova o pár minút.",
+      "theSharedPostgresOnServer": "Zdieľaný Postgres na serveri „{name}“ sa odoberá. Skúste to znova o pár minút.",
+      "thereIsNoBackup": "Záloha {backupLabel} neexistuje.",
+      "thereIsNoBackupYet": "Zatiaľ žiadna záloha. Prvá prebehne hneď po spustení Postgresu.",
+      "thereIsNoRestoredCopy": "Nie je žiadna obnovená kópia na odstránenie.",
+      "thisPasswordWasAlreadyShown": "Toto heslo už bolo zobrazené alebo vypršalo. Zmeňte ho a dostanete nové.",
+      "thisServerHasNoBackup": "Tento server nemá úložisko záloh, takže nie je z čoho obnovovať.",
+      "useCapitalLettersDigitsAnd": "Použite veľké písmená, číslice a podčiarkovníky.",
+      "wouldChangeHowPsqlAnd": "{envKey} by zmenila, ako sa psql a ovládače pripájajú. Použite premennú s URL, napr. POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Poškodené logy aplikácie."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Hodnota nesmie obsahovať zalomenie riadka.",
+      "addAVariable": "Pridajte premennú.",
+      "alreadyRoutesToAnApp": "{domain} už smeruje na aplikáciu. Najprv ju tam odoberte.",
+      "anAppHasAtMost": "Aplikácia má najviac {MAX_ENV_VARS} premenných.",
+      "anAppNamedAlreadyExists": "Aplikácia s názvom „{slug}“ už existuje. Zvoľte iný názov.",
+      "appAlreadyBuildsFromGit": "Aplikácia „{name}“ sa už zostavuje z gitu. Zmeňte jej vetvu pomocou app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Aplikácia „{name}“ už spúšťa image z CI.",
+      "appAlreadyRunsOnServer": "Aplikácia „{name}“ už beží na serveri „{name2}“.",
+      "appDeploysThroughThisConnection": "Aplikácia „{name}“ sa nasadzuje cez toto pripojenie. Najprv odstráňte aplikáciu.",
+      "appHasADatabaseOn": "Aplikácia „{name}“ má databázu v zdieľanom Postgrese servera. Najprv ju odoberte pomocou remove_app_database (jej dáta sa odstránia), potom odstráňte aplikáciu.",
+      "appHasAMoveThat": "Presun aplikácie „{name}“ sa nedokončil. Najprv ho zopakujte pomocou move_app.",
+      "appHasAMoveTo": "Presun aplikácie „{name}“ na server „{value}“ sa nedokončil. Najprv ten presun zopakujte.",
+      "appHasNo": "Aplikácia „{name}“ nemá {missing}.",
+      "appHasNoDomain": "Aplikácia „{name}“ nemá doménu {domain}.",
+      "appHasNoImageYet": "Aplikácia „{name}“ zatiaľ nemá image. Vaše CI ju nasadzuje cez deploy hook.",
+      "appHasNoImageYet2": "Aplikácia „{name}“ zatiaľ nemá image.",
+      "appHasNoRepositoryYet": "Aplikácia „{name}“ zatiaľ nemá repozitár. Zadajte connectionId a repo.",
+      "appHasNotBeenDeployed": "Aplikácia „{name}“ ešte nebola nasadená.",
+      "appHasRestoredCopiesRemove": "Aplikácia „{name}“ má obnovené kópie ({value}). Najprv ich odoberte: presun berie len vlastnú databázu aplikácie.",
+      "appIsAlreadyMoving": "Aplikácia „{name}“ sa už presúva.",
+      "appIsMovingToAnother": "Aplikácia „{name}“ sa presúva na iný server. Skúste to znova, keď bude presun hotový.",
+      "appNotFound": "Aplikácia sa nenašla.",
+      "appRunsImagesFromCi": "Aplikácia „{name}“ spúšťa image z CI, takže ju Soroi Deploy nezostavuje a jej {names} by sa neuplatnili. Z nastavení zostavenia používajú image aplikácie len startCommand: nahrádza CMD každého image. Ak chcete znova zostavovať na serveri, použite app_change_source.",
+      "appServerFailedToSet": "Nastavenie aplikačného servera „{name}“ zlyhalo{value} Spustite nový aplikačný server.",
+      "appServerIsStillSetting": "Aplikačný server „{name}“ sa ešte nastavuje. Skúste to znova, keď bude pripravený.",
+      "appServersAreNotAvailable": "Aplikačné servery teraz nie sú dostupné. Skúste to neskôr.",
+      "appUsesAnotherAppS": "Aplikácia „{name}“ používa databázu inej aplikácie ({value}). Najprv ukončite ten prístup pomocou unshare_app_database: databáza zostáva na svojom serveri.",
+      "appsTheSharedPostgresAnd": "Aplikácie ({formatMb}), zdieľaný Postgres ({formatMb2}) a systém ({formatMb3}) potrebujú viac než {formatMb4} servera: zväčšite server alebo presuňte aplikáciu na nový server.",
+      "atMostVariables": "Najviac {MAX_ENV_VARS} premenných.",
+      "cpuAveragedAndMemoryOver": "CPU bolo za 24 h priemerne na {Math} % a pamäť na {Math2} %: na tomto serveri je miesto pre ďalšie aplikácie.",
+      "cpuAveragedOver24H": "{serverName}: CPU bolo za 24 h priemerne na {Math} %. Možno potrebuje väčší server.",
+      "deploymentHasNoImageTo": "Nasadenie č. {number} nemá image na opätovné spustenie.",
+      "deploymentIsAlreadyLive": "Nasadenie č. {number} už je živé.",
+      "deploymentNeverWentLiveSo": "Nasadenie č. {number} nikdy nebolo živé, takže sa nie je k čomu vrátiť.",
+      "deploymentNotFound": "Nasadenie sa nenašlo.",
+      "deploymentOfAppIsStill": "Nasadenie č. {number} aplikácie „{name}“ ešte prebieha. Presuňte aplikáciu, keď skončí.",
+      "domainNotFound": "Doména sa nenašla.",
+      "enterADomainLikeShop": "Zadajte doménu, napr. shop.example.com.",
+      "enterAName": "Zadajte názov.",
+      "gitConnectionNotFound": "Pripojenie ku Gitu sa nenašlo.",
+      "githubDidNotConfirmThat": "GitHub nepotvrdil, že môžete spravovať túto inštaláciu.",
+      "githubIsNotSetUp": "GitHub nie je na tomto serveri Soroi Deploy nastavený.",
+      "githubSentNoInstallation": "GitHub neposlal žiadnu inštaláciu.",
+      "gitlabDidNotAcceptThe": "GitLab neprijal prihlásenie. Skúste to znova.",
+      "gitlabDidNotGrantAccess": "GitLab neudelil prístup.",
+      "gitlabIsNotSetUp": "GitLab nie je na tomto serveri Soroi Deploy nastavený.",
+      "giveTheBranchOfTo": "Zadajte vetvu {repo}, ktorá sa má nasadiť.",
+      "hasACnameRecordDelete": "{domain} má záznam CNAME. Najprv ho odstráňte v Doménach alebo použite inú doménu.",
+      "imageAppsDeployImagesNot": "Image aplikácie nasadzujú image, nie commity.",
+      "isNotSetUpOn": "{value} nie je na tomto serveri Soroi Deploy nastavený.",
+      "isReservedUseYourOwn": "{domain} je vyhradená. Použite vlastnú doménu.",
+      "last7Days": "{name}: {parts} (posledných 7 dní).",
+      "malformedLogChunk": "Poškodený kus logu.",
+      "memoryUseAveragedOver24": "{serverName}: využitie pamäte bolo za 24 h priemerne {Math} %. Možno potrebuje väčší server.",
+      "notASafePostgresIdentifier": "Nejde o bezpečný identifikátor Postgresu.",
+      "notAValidBranchName": "Nejde o platný názov vetvy.",
+      "notAValidImageReference": "Nejde o platný odkaz na image.",
+      "notAnOpensshHostKey": "Nejde o riadok hostiteľského kľúča OpenSSH.",
+      "nothingChanges": "Nič sa nemení.",
+      "onlyAppsThatDeployFrom": "Vetvu majú len aplikácie nasadzované z gitu.",
+      "otherAppsUseTheDatabase": "Databázu aplikácie „{name}“ používajú iné aplikácie ({value}). Najprv ukončite ich prístup pomocou unshare_app_database: na inom serveri by ho stratili.",
+      "serverHasNoPublicIp": "Server „{name}“ nemá verejnú IP, takže sa k nemu doména nedostane.",
+      "serverHasOfMemoryIts": "Server „{name}“ má {formatMb} pamäte. Jeho aplikácie používajú {formatMb2}, systém si ponecháva {formatMb3}{value} a aplikácia „{name2}“ potrebuje {formatMb4}. Zväčšite server alebo znížte limit pamäte aplikácie.",
+      "serverHasOfMemoryReserved": "Server „{name}“ má {formatMb} pamäte. Rezervované aplikácie by zabrali {formatMb2}, systém si ponecháva {formatMb3}{value}. Prepnite aplikácie, ktoré väčšinou nič nerobia, na auto, rezervujte menej alebo zväčšite server.",
+      "serverIsNotAnApp": "Server „{name}“ nie je aplikačný server. Aplikácie bežia len na serveroch spustených so zapnutou voľbou „Aplikačný server“, ktorá nainštaluje Docker, Caddy a agenta Soroi Deploy. Spustite s ňou nový server alebo vyberte iný server.",
+      "serverNotFound": "Server sa nenašiel.",
+      "soroiDeployCannotFindIn": "Soroi Deploy nemôže nájsť {ref} v {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy nemôže hostovať {zoneName}: hostuje ju iný pracovný priestor alebo doména, ktorá ju obklopuje. Použite dns „external“ a nasmerujte doménu na server sami.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy sa s týmto pripojením nedostane ku GitLabu. Pripojte GitLab znova.",
+      "soroiDeployCannotReachThe": "Soroi Deploy sa nedostane k repozitáru. Skontrolujte, či je jeho GitHub App stále nainštalovaná s prístupom k nemu.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy cez toto pripojenie nevidí repozitár „{fullName}“.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy nevidí túto inštaláciu GitHubu.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy nevie, ktorá verzia aplikácie „{name}“ teraz beží. Raz ju nasaďte a potom ju presuňte.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy nemohol pridať webhook do {repoFullName}. Potrebujete rolu Maintainer v tom projekte.",
+      "soroiDeployCouldNotSave": "Soroi Deploy teraz nemohol uložiť premenné. Skúste to znova.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy potrebuje asi hodinu údajov, kým začne radiť.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Aplikácia odpovedá HTTP {status}.",
+      "theAppDidNotStart": "Aplikácia sa na starom serveri znova nespustila. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Aplikácia sa na starom serveri znova nespustila: {value}",
+      "theAppSGitConnection": "Git pripojenie aplikácie bolo odstránené. Pripojte repozitár znova.",
+      "theDeployTookTooLong": "Nasadenie trvalo príliš dlho. Agent servera nenahlásil výsledok.",
+      "theGithubAppWasUninstalled": "GitHub App bola odinštalovaná.",
+      "theLinkExpiredOrBelongs": "Odkaz vypršal alebo patrí inej osobe. Začnite znova v Soroi Deploy.",
+      "theServerOfAppIs": "Server aplikácie „{appName}“ už neexistuje.",
+      "theServerOfAppIs2": "Server aplikácie „{name}“ už neexistuje.",
+      "theSoroiDeployAgentOn": "Agent Soroi Deploy na serveri „{name}“ je príliš starý na presun aplikácií. Aktualizuje sa po ďalšom nasadení Soroi Deploy. Potom to skúste znova.",
+      "theValuesAreNoLonger": "Hodnoty už nie sú dostupné. Pošlite ich znova.",
+      "theValuesDoNotMatch": "Hodnoty nezodpovedajú plánovaným kľúčom. Pošlite ich znova.",
+      "thisAppHasNoRepository": "Táto aplikácia nemá repozitár. Pripojte ho v jej nastaveniach.",
+      "thisDeployTokenDeploysOnly": "Tento token nasadenia nasadzuje len aplikáciu „{slug}“.",
+      "thisGithubInstallationBelongsTo": "Táto inštalácia GitHubu patrí inému pracovnému priestoru.",
+      "thisGithubInstallationIsAlready": "Táto inštalácia GitHubu je už pripojená.",
+      "thisGithubInstallationIsOlder": "Táto inštalácia GitHubu je staršia ako hodina. Odinštalujte aplikáciu na GitHube a nainštalujte ju znova zo Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Tento server nemá väčší typ, na ktorý prejsť: presuňte aplikáciu na nový server.",
+      "thisTokenMayNotDeploy": "Tento token nesmie nasadzovať „{slug}“. Pridajte aplikáciu k tokenu v Nastaveniach.",
+      "tokenNotFound": "Token sa nenašiel.",
+      "tooManyLinesInOne": "Príliš veľa riadkov v jednej požiadavke.",
+      "useAFolderBelowE": "Použite priečinok pod /, napr. /app/data.",
+      "useAnAbsolutePathInside": "Použite absolútnu cestu v kontajneri, napr. /app/data.",
+      "useAtMost40Characters": "Použite najviac 40 znakov.",
+      "useLowercaseLettersDigitsAnd": "Použite malé písmená, číslice a spojovníky. Začnite a skončite písmenom alebo číslicou.",
+      "useTheFull40Character": "Použite celé 40-znakové SHA commitu.",
+      "useTheRegistryHostE": "Použite hostiteľa registra, napr. „ghcr.io“.",
+      "useTheRepositoryPathE": "Použite cestu k repozitáru, napr. „acme/web“.",
+      "useUpperCaseLettersDigits": "Použite veľké písmená, číslice a podčiarkovníky. Začnite písmenom alebo podčiarkovníkom."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Zadajte číselné ID Storage Boxu.",
+      "notAHostKey": "Nie je to kľúč hostiteľa: {line}",
+      "paste1To10Host": "Vložte 1 až 10 kľúčov hostiteľa, napr. výstup ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Vyberte projekt s účelom Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy už tento Storage Box používa.",
+      "theStorageBoxIsNot": "Storage Box ešte nie je pripravený.",
+      "thisProjectHasNoStorage": "Tento projekt nemá Storage Box s týmto ID.",
+      "useLowercaseLettersDigitsAnd": "Použite malé písmená, číslice a -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Najprv pridajte kartu. Platené zdroje potrebujú kartu vo Fakturácii.",
+      "addACardInBilling": "Najprv pridajte kartu vo Fakturácii.",
+      "anInvoiceIsUnpaidPay": "Jedna faktúra je nezaplatená. Zaplaťte ju alebo aktualizujte kartu vo Fakturácii, kým pridáte platené zdroje.",
+      "cardPaymentsAreNotSet": "Platby kartou nie sú na tomto serveri Soroi Deploy nastavené.",
+      "dedicatedVcpuCcxServersUnlock": "Servery s dedikovaným vCPU (CCX) sa odomknú po vašej prvej zaplatenej faktúre. Vyberte typ so zdieľaným vCPU alebo sa opýtajte podpory.",
+      "enterAVatIdLike": "Zadajte IČ DPH ako DE123456789.",
+      "enterAWholeNumberOf": "Zadajte celý počet centov.",
+      "enterAnEuVatId": "Zadajte IČ DPH z EÚ s predponou krajiny, napr. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Fakturáciu môžu meniť len vlastníci a správcovia.",
+      "pricesAreUnavailableRightNow": "Ceny teraz nie sú dostupné. Skúste to znova o minútu.",
+      "quotaReachedThisWorkspaceMay": "Kvóta dosiahnutá: tento pracovný priestor smie používať {value} {value2} a používa {value3}. Niečo odstráňte alebo požiadajte podporu o zvýšenie limitu.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy potrebuje vašu fakturačnú adresu, aby pridal DPH. Pridajte kartu vo Fakturácii znova aj s jej adresou.",
+      "theCapCanBeAt": "Strop môže byť najviac {formatCents}. Požiadajte podporu o vyšší limit.",
+      "thePaymentIsStillProcessing": "Platba sa ešte spracúva. Skúste to znova o minútu.",
+      "thisChangeWouldTakeThis": "Táto zmena by tento mesiac zvýšila na {formatCents} ({formatCents2} odhad + {formatCents3}), nad váš strop výdavkov {formatCents4}. Zvýšte strop vo Fakturácii alebo niečo odstráňte.",
+      "thisPaymentWasCanceledPlan": "Táto platba bola zrušená. Naplánujte ju znova.",
+      "useAtMostCharacters": "Použite najviac {COMPANY_NAME_MAX} znakov.",
+      "yourCardWasDeclinedAdd": "Vaša karta bola zamietnutá. Pridajte novú kartu vo Fakturácii."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Aplikácia „{name}“ už používa bucket „{name2}“. Najprv ho odpojte.",
+      "appHasNoBucket": "Aplikácia „{name}“ nemá bucket.",
+      "bucketIsAttachedToDetach": "Bucket „{name}“ je pripojený k: {value}. Najprv ho odpojte.",
+      "bucketIsNotEmptyDelete": "Bucket „{name}“ nie je prázdny. Najprv zmažte jeho súbory, potom zmažte bucket.",
+      "bucketIsNotEmptyDelete2": "Bucket „{name}“ nie je prázdny. Najprv zmažte jeho súbory.",
+      "bucketNotFound": "Bucket sa nenašiel.",
+      "bucketsAreNotAvailableOn": "Buckety nie sú v tomto Soroi Deploy dostupné.",
+      "doNotStartWithXn": "Nezačínajte s xn--.",
+      "startAndEndWithA": "Začnite a skončite písmenom alebo číslicou.",
+      "theBucketNameIsTaken": "Názov bucketu „{name}“ je obsadený. Vyberte iný.",
+      "thisEndingIsReserved": "Táto koncovka je vyhradená.",
+      "useAtLeast3Characters": "Použite aspoň 3 znaky.",
+      "useAtMost63Characters": "Použite najviac 63 znakov.",
+      "useLowercaseLettersNumbersAnd": "Používajte len malé písmená, číslice a spojovníky."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Certifikát s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "addAtLeastOneDomain": "Pridajte aspoň jednu doménu.",
+      "certificateIsInUseBy": "Certifikát „{name}“ používa load balancer.",
+      "certificateIsInUseRemove": "Certifikát „{name}“ sa používa{value}. Najprv ho odstráňte zo služieb HTTPS.",
+      "certificateNotFound": "Certifikát sa nenašiel.",
+      "isNotADomainName": "{value} nie je názov domény. Použite napr. example.com alebo *.example.com.",
+      "notInADnsZone": "Tieto domény nie sú v DNS zóne tohto pracovného priestoru: {outside}. Najprv vytvorte zónu.",
+      "pasteAPemCertificateThat": "Vložte certifikát PEM, ktorý začína -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Vložte nešifrovaný súkromný kľúč PEM, ktorý začína -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy teraz nemohol nahrať certifikát. Skúste to znova.",
+      "theCertificateIsNotValid": "Certifikát nie je platný PEM.",
+      "theCertificateIsTooLarge": "Certifikát je príliš veľký.",
+      "thePrivateKeyDoesNot": "Súkromný kľúč nepatrí k tomuto certifikátu.",
+      "thePrivateKeyIsGone": "Súkromný kľúč už neexistuje. Nahrajte certifikát do Soroi Deploy znova.",
+      "thePrivateKeyIsToo": "Súkromný kľúč je príliš veľký.",
+      "thisCertificateHasExpiredUpload": "Platnosť tohto certifikátu vypršala. Nahrajte platný.",
+      "useAtMost100Domains": "Použite najviac 100 domén."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Odchádzajúci TCP port {blocked} je v Soroi Deploy blokovaný, aby sa zabránilo spamu. Použite službu na doručovanie e-mailov na porte 587.",
+      "portIsNotValidUse": "Port „{value}“ nie je platný. Použite port ako 443 alebo rozsah ako 1024-5000.",
+      "theChangeFailedInThe": "Zmena v cloude zlyhala: {value}. Skúste to znova.",
+      "theCloudSaid": "{what} Odpoveď cloudu: {message}.",
+      "thisIsPartOfManage": "Toto je súčasťou {label}. Spravujte to na stránke jej databázy."
+    },
+    "common": {
+      "signInToContinue": "Pokračujte prihlásením.",
+      "somethingWentWrongTryAgain": "Niečo sa pokazilo. Skúste to znova."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Databáza s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "backupDoesNotExist": "Záloha {backupLabel} neexistuje.",
+      "bothDatabasesNeedTheirServers": "Obe databázy potrebujú svoje servery a sieť.",
+      "databaseHasNoFinishedBackup": "Databáza „{name}“ zatiaľ nemá dokončenú zálohu. Obnovenie ju potrebuje.",
+      "databaseHasNoFirewallYet": "Databáza „{name}“ zatiaľ nemá firewall.",
+      "databaseHasNoServerYet": "Databáza „{name}“ zatiaľ nemá server.",
+      "databaseIsItCannotTake": "Databáza „{name}“ je v stave {status}. Túto zmenu teraz nemôže prijať.",
+      "databaseNotFound": "Databáza sa nenašla.",
+      "giveANewVolumeSize": "Zadajte novú veľkosť zväzku, nový typ servera alebo oboje.",
+      "isNotAvailableInRight": "{value} teraz nie je v lokalite {cityOf} dostupný. Vyberte inú veľkosť alebo lokalitu.",
+      "malformedBootstrapRequest": "Chybná požiadavka bootstrap.",
+      "malformedPollRequest": "Chybná požiadavka dotazovania.",
+      "malformedResult": "Chybný výsledok.",
+      "managedDatabasesAreNotAvailable": "Spravované databázy zatiaľ nie sú v lokalite {cityOf} dostupné. Zálohy tam potrebujú úložný bucket.",
+      "managedDatabasesAreNotAvailable2": "Spravované databázy teraz nie sú dostupné. Skúste to neskôr.",
+      "managedDatabasesRunOnX86": "Spravované databázy bežia len na typoch serverov x86.",
+      "namesCannotStartWithPg": "Názvy nemôžu začínať pg_.",
+      "networkHasNoSubnetIn": "Sieť „{name}“ nemá podsieť v {zone}. Najprv ju pridajte alebo vyberte inú sieť.",
+      "networkNotFound": "Sieť sa nenašla.",
+      "pickATimeBetweenAnd": "Vyberte čas medzi {earliest} a {latest}.",
+      "postgresNamesHaveAtMost": "Názvy v Postgrese majú najviac 63 znakov.",
+      "publicAccessNeedsAtLeast": "Verejný prístup potrebuje aspoň jeden povolený rozsah CIDR, napr. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Veľkosti a ceny teraz nie sú dostupné. Skúste to znova o minútu.",
+      "soroiDeployFoundNoFree": "Soroi Deploy nenašiel voľný súkromný rozsah pre predvolenú sieť. Vyberte sieť.",
+      "theBackupsOfWereDeleted": "Zálohy „{name}“ boli zmazané.",
+      "theLatestRestoreMissesRecent": "{name}: poslednému obnoveniu chýbajú nedávne zápisy.",
+      "theOriginalDatabaseIsGone": "Pôvodná databáza už neexistuje alebo už bola nahradená.",
+      "theRestoreStoppedShortOf": "{name}: obnovenie sa zastavilo pred cieľovým časom.",
+      "theRestoreWentPastIts": "{name}: obnovenie prešlo za cieľový čas.",
+      "theServerDidNotReach": "Server za 5 minút nedosiahol stav „{status}“. Skúste to znova.",
+      "theVolumeHasGbVolumes": "Zväzok má {volumeGb} GB. Zväzky môžu len rásť, takže vyberte viac.",
+      "theWorkerReportedNoChecks": "Worker nenahlásil žiadne kontroly.",
+      "thisNameIsReservedBy": "Tento názov si vyhradil Soroi Deploy.",
+      "unknownLocation": "Neznáma lokalita.",
+      "unknownServerType": "Neznámy typ servera „{serverType}“.",
+      "useLowercaseLettersDigitsAnd": "Použite malé písmená, číslice a podčiarkovníky. Začnite písmenom alebo podčiarkovníkom."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "CNAME má presne jednu hodnotu.",
+      "addAtLeastOneValue": "Pridajte aspoň jednu hodnotu.",
+      "enterADomainName": "Zadajte názov domény.",
+      "enterADomainNameSuch": "Zadajte názov domény ako example.com.",
+      "enterANameOrFor": "Zadajte názov, alebo „@“ pre samotnú doménu.",
+      "enterAWholeNumberOf": "Zadajte celý počet sekúnd.",
+      "hasARecordACname": "{fullRecordName} má záznam {type}. CNAME nemôže zdieľať názov s inými záznamami.",
+      "isNotAHostName": "{value} nie je názov hostiteľa.",
+      "isNotAnIpv4Address": "{value} nie je adresa IPv4.",
+      "isNotAnIpv6Address": "{value} nie je adresa IPv6.",
+      "pasteAZonefile": "Vložte súbor zóny.",
+      "recordNotFound": "Záznam sa nenašiel.",
+      "soroiDeployCannotHostIt": "Soroi Deploy nemôže hostovať {name}: ona alebo doména okolo nej už je zónou v Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy nemôže hostovať {name}. Vyberte doménu, ktorú vlastníte.",
+      "theDomainItselfCannotHave": "Samotná doména nemôže mať záznamy {type}. Použite A, AAAA alebo iný názov.",
+      "theZoneSOwnNs": "Vlastné záznamy NS zóny zostávajú. Zóna ich potrebuje.",
+      "theZonefileIsTooLarge": "Súbor zóny je príliš veľký.",
+      "thisDoesNotLookLike": "Toto nevyzerá ako súbor zóny. Záznamy vyzerajú takto: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Použite aspoň {MIN_TTL} sekúnd.",
+      "useAtMost200Characters": "Použite najviac 200 znakov.",
+      "useAtMost4000Characters": "Použite najviac 4000 znakov.",
+      "useAtMost50Values": "Použite najviac 50 hodnôt.",
+      "useAtMostSeconds": "Použite najviac {MAX_TTL} sekúnd.",
+      "useLettersDigitsAndDots": "Použite písmená, číslice, „-“, „_“ a bodky, napr. www alebo _dmarc. Pre samotnú doménu použite „@“.",
+      "zoneNotFound": "Zóna sa nenašla."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Najprv pridajte údaje vlastníka domény (Domény → Nájsť doménu → Kúpiť). Domény sa registrujú na vlastné meno vlastníka.",
+      "badPayload": "Neplatný obsah.",
+      "badSignature": "Neplatný podpis.",
+      "buyTheDomainItselfE": "Kúpte samotnú doménu, napr. example.com, nie subdoménu.",
+      "cannotBeMovedToSoroi": "{domain} sa nedá presunúť do Soroi Deploy.",
+      "cannotBeRegistered": "{domain} sa nedá zaregistrovať.",
+      "domainBuyingIsNotConfigured": "Nákup domén nie je na tomto serveri Soroi Deploy nastavený.",
+      "enterAnEmailAddress": "Zadajte e-mailovú adresu.",
+      "enterTheAuthCodeFrom": "Zadajte autorizačný kód od svojho súčasného registrátora.",
+      "enterTheCity": "Zadajte mesto.",
+      "enterTheOwnerSFull": "Zadajte celé meno vlastníka.",
+      "enterThePostalCode": "Zadajte PSČ.",
+      "enterTheStreetAddress": "Zadajte ulicu a číslo.",
+      "isAPremiumNameSoroi": "{domain} je prémiový názov. Soroi Deploy nepredáva prémiové domény.",
+      "isAPremiumNameSoroi2": "{domain} je prémiový názov. Soroi Deploy neprijíma prémiové domény.",
+      "isAlreadyInSoroiDeploy": "{domain} už je v Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} už je zaregistrovaná.",
+      "isAlreadyRegisteredInSoroi": "{domain} už je zaregistrovaná v Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} nie je doména, ktorú môže Soroi Deploy prijať.",
+      "isNotRegisteredYetBuy": "{domain} zatiaľ nie je zaregistrovaná. Kúpte ju namiesto toho cez Nájsť doménu.",
+      "notConfigured": "Nenastavené.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (tento server Soroi Deploy)",
+      "onlyOperatorsSuspendDomains": "Domény pozastavujú len operátori.",
+      "onlyOwnersAndAdminsCan": "Toto môžu robiť len vlastníci a správcovia.",
+      "pickACountry": "Vyberte krajinu.",
+      "planNotFound": "Plán sa nenašiel.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy zatiaľ nemôže prevádzať domény .{tld}.",
+      "soroiDeployDoesNotSell": "Soroi Deploy nepredáva domény .{tld}.",
+      "soroiDeployDoesNotTake": "Soroi Deploy neprijíma domény .{tld}.",
+      "startWithAndTheCountry": "Začnite + a kódom krajiny, potom medzera a číslo, napr. +372 5551234.",
+      "theOwnerDetailsDoNot": "Údaje vlastníka nevyhovujú .{tld}: {problems}",
+      "thePurchaseStopped": "Nákup sa zastavil.",
+      "theRegistrarDidNotAnswer": "Registrátor neodpovedal pre {domain}. Skúste to znova.",
+      "theRegistrarDidNotAnswer2": "Registrátor neodpovedal: {value}",
+      "theRegistrarHasNoPrice": "Registrátor nemá cenu pre {domain}.",
+      "theRegistryDidNotAnswer": "Register neodpovedal pre {domain}. Skúste to znova o minútu.",
+      "theRenewalPriceWentUp": "Cena obnovenia stúpla na €{value}. Naplánujte obnovenie znova.",
+      "theSuspensionDidNotRun": "Pozastavenie neprebehlo.",
+      "theTransferStopped": "Prevod sa zastavil.",
+      "thisAuthCodeIsToo": "Tento autorizačný kód je príliš dlhý.",
+      "thisRegistrarGivesTheTransfer": "Tento registrátor dáva kód na prevod len cez podporu. Kontaktujte podporu Soroi Deploy.",
+      "thisWouldTakeDomainSpending": "Tým by výdavky na domény za posledných 12 mesiacov stúpli na {euros}, nad ročný limit domén {euros2}. Požiadajte podporu o jeho zvýšenie.",
+      "transferTheDomainItselfE": "Preveďte samotnú doménu, napr. example.com, nie subdoménu.",
+      "typeAName": "Zadajte názov.",
+      "unknownDomain": "Neznáma doména.",
+      "useLettersDigitsAndHyphens": "Použite písmená, číslice a spojovníky.",
+      "yourCardWasRefunded": "{message} Peniaze boli vrátené na vašu kartu."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Firewall s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "addAtLeastOneIp": "Pridajte aspoň jeden rozsah IP, napr. 0.0.0.0/0 a ::/0 pre všetkých.",
+      "alreadyFirewallsIncludingTheSoroi": "Dosiahnutý limit firewallov na {serverList}: server môže mať {MAX_FIREWALLS_PER_SERVER} firewally vrátane ochrany odchádzajúcej prevádzky Soroi Deploy. Najprv jeden odstráňte.",
+      "enterAPortSuchAs": "Zadajte port ako 22, rozsah ako 1024-5000, alebo any.",
+      "firewallAlreadyProtects": "Firewall „{name}“ už chráni {serverList}.",
+      "firewallDoesNotProtect": "Firewall „{name}“ nechráni {serverList}.",
+      "firewallNotFound": "Firewall sa nenašiel.",
+      "hasNoPortsLeaveThe": "{value} nemá porty. Nechajte port prázdny.",
+      "portIsNotValidUse": "Port „{port}“ nie je platný. Použite port od 1 do 65535 alebo rozsah ako 1024-5000.",
+      "rule": "Pravidlo {value}: {value2}",
+      "useAtMost100Ip": "Použite najviac 100 rozsahov IP na pravidlo.",
+      "useAtMost255Characters": "Použite najviac 255 znakov.",
+      "useAtMostRules": "Použite najviac {MAX_FIREWALL_RULES} pravidiel."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "IP s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "enterAHostNameSuch": "Zadajte názov hostiteľa ako mail.example.com.",
+      "enterAnIpAddress": "Zadajte adresu IP.",
+      "floatingIpNotFound": "Plávajúca IP sa nenašla.",
+      "isAlreadyAssignedUnassignIt": "{label} už je priradená. Najprv priradenie zrušte.",
+      "isAlreadyOnServer": "{label} už je na serveri „{name}“.",
+      "isInAndServerIs": "{label} je v lokalite {cityOf} a server „{name}“ v lokalite {cityOf2}. Primárna IP zostáva vo svojej lokalite.",
+      "isNotAssignedToA": "{label} nie je priradená žiadnemu serveru.",
+      "livesInNetworkZoneServer": "{label} je v sieťovej zóne {value}. Server „{name}“ je v {value2}. Vyberte server v {value3}.",
+      "powerOffServerFirst": "Najprv vypnite server „{name}“. {what}",
+      "primaryIpNotFound": "Primárna IP sa nenašla.",
+      "serverAlreadyHasThePrimary": "Server „{name}“ už má primárnu {ipTypeLabel} {current}. Najprv ju odoberte.",
+      "theAddressIsNotPart": "Adresa {address} nepatrí k {ip}.",
+      "useAtMost253Characters": "Použite najviac 253 znakov."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Load balancer s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "allowsServicesAndTargetsHas": "{typeLabel} povoľuje {services} služieb a {targets} cieľov. „{name}“ má {length} a {length2}.",
+      "anHttpHealthCheckNeeds": "Kontrola stavu HTTP potrebuje cestu.",
+      "anHttpsServiceNeedsA": "Služba HTTPS potrebuje certifikát.",
+      "enterAPortNumber": "Zadajte číslo portu.",
+      "loadBalancerNotFound": "Load balancer sa nenašiel.",
+      "networkHasNoSubnetIn": "Sieť „{name}“ nemá podsieť v {value}. Najprv ju pridajte.",
+      "onlyHttpsServicesRedirectHttp": "HTTP presmerúvajú len služby HTTPS.",
+      "onlyHttpsServicesUseCertificates": "Certifikáty používajú len služby HTTPS.",
+      "serverAndShareNoNetwork": "Servery „{name}“ a „{name2}“ nezdieľajú žiadnu sieť. Pripojte oba k jednej sieti alebo použite verejnú IP.",
+      "serverIsAlreadyATarget": "Server „{name}“ už je cieľom „{name2}“.",
+      "serverIsNotATarget": "Server „{name}“ nie je cieľom „{name2}“.",
+      "tcpServicesHaveNoSticky": "Služby TCP nemajú trvalé relácie.",
+      "thePathStartsWith": "Cesta začína „/“.",
+      "useAPortFrom1": "Použite port od 1 do 65535.",
+      "useCodesLike200Or": "Použite kódy ako „200“ alebo „2??“.",
+      "useLettersDigitsAnd": "Použite písmená, číslice, - a _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Sieť s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "detachFromTheSubnetFirst": "Najprv odpojte {value} od podsiete.",
+      "enterAnIpRange": "Zadajte rozsah IP.",
+      "enterAnIpv4AddressSuch": "Zadajte adresu IPv4 ako 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Zadajte adresu IPv4 ako 10.0.1.5.",
+      "networkHasNoSubnet": "Sieť „{name}“ nemá podsieť {ipRange}.",
+      "networkStillHasDetachThem": "K sieti „{name}“ sú stále pripojené servery: {serverList}. Najprv ich odpojte.",
+      "pickAServer": "Vyberte server.",
+      "serverAlreadyUsesPickAnother": "Server „{name}“ už používa {ip}. Vyberte inú IP.",
+      "serverIsAlreadyInNetwork": "Server „{name}“ už je v sieti „{name2}“.",
+      "serverIsInNetworkZone": "Server „{name}“ je v sieťovej zóne {value}. Sieť „{name2}“ tam nemá podsieť. Najprv pridajte podsieť v {value2}.",
+      "serverIsNotInNetwork": "Server „{name}“ nie je v sieti „{name2}“.",
+      "theIpIsNotInside": "IP {ip} nie je v žiadnej podsieti v {zone}. Použite IP z {value}.",
+      "theIpIsReservedFor": "IP {ip} je vyhradená pre sieť a jej bránu. Vyberte inú IP.",
+      "thePrefixOfMustBe": "Prefix „{value}“ smie byť najviac /{bits}.",
+      "theRangeOverlapsTheSubnet": "Rozsah {ipRange} sa prekrýva s podsieťou {subnetLabel}.",
+      "useAPrefixFromTo": "Použite prefix od /{min} do /{max}.",
+      "useAPrivateRangeInside": "Použite súkromný rozsah v 10.0.0.0/8, 172.16.0.0/12 alebo 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Použite rozsah IPv4 /{SUBNET_PREFIX_MAX} alebo väčší.",
+      "useAtMostCharacters": "Použite najviac {MAX_RESOURCE_NAME_LENGTH} znakov.",
+      "useLettersDigitsDotsDashes": "Použite písmená, číslice, bodky, spojovníky a podčiarkovníky. Začnite a skončite písmenom alebo číslicou."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucket odpovedal {status}.",
+      "theBucketCouldNotBe": "Bucket nebol dostupný.",
+      "theTargetMustBeAn": "Cieľ musí byť absolútna cesta k novému alebo prázdnemu priečinku. Obnovenie nikdy nezapisuje do existujúceho priečinka."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Balík má najviac {MAX_BUNDLE_STEPS} krokov.",
+      "aBundleNeedsAStep": "Balík potrebuje krok.",
+      "approveDestructivePlansOneAt": "Deštruktívne plány schvaľujte po jednom: {value}.",
+      "destructiveChangesNeedApprovalIn": "Deštruktívne zmeny potrebujú schválenie v Soroi Deploy.",
+      "itWouldNowCostMore": "Teraz by to stálo viac, než ste schválili. Naplánujte to znova.",
+      "itWouldNowDeleteOr": "Teraz by to niečo zmazalo alebo prepísalo. Naplánujte to znova.",
+      "itWouldNowNeedApproval": "Teraz by to potrebovalo schválenie. Naplánujte to znova.",
+      "paidChangesFromAgentsNeed": "Platené zmeny od agentov potrebujú schválenie v Soroi Deploy.",
+      "stepHasNoResultYet": "Krok „{step}“ zatiaľ nemá výsledok.",
+      "stepKeyIsUsedTwice": "Kľúč kroku „{key}“ je použitý dvakrát.",
+      "stepOfFailed": "Krok {value} z {length} ({title}) zlyhal: {message} {kept}",
+      "stepRefersToWhichDoes": "Krok „{key}“ odkazuje na „{step}“, ktorý nebeží pred ním.",
+      "stepReturnedNo": "Krok „{step}“ nevrátil žiadne {value}.",
+      "theStoredInputDoesNot": "Uložený vstup nezodpovedá plánu. Naplánujte zmenu znova.",
+      "thisChangeCostsMoreThan": "Táto zmena stojí viac, než zostáva z mesačného stropu výdavkov tokenu.",
+      "thisPlanExpiredPlanThe": "Platnosť tohto plánu vypršala. Naplánujte zmenu znova.",
+      "thisPlanIsAlready": "Tento plán už je v stave {status}.",
+      "thisPlanIsNoLonger": "Tento plán už nečaká.",
+      "thisPlanIsWaitingFor": "Tento plán čaká na schválenie.",
+      "thisTokenIsReadOnly": "Tento token je len na čítanie. Na zmeny vytvorte token na čítanie aj zápis.",
+      "thisTokenIsReadOnly2": "Tento token je len na čítanie.",
+      "thisWorkspaceIsSuspended": "Tento pracovný priestor je pozastavený.",
+      "unknownOperation": "Neznáma operácia „{operation}“."
+    },
+    "patching": {
+      "asksForSetItTo": "Vyžaduje {label} {requested}{where}. Nastavte {name}, aby to Soroi Deploy opravoval sám.",
+      "doesNotHave": "Nemá {value}",
+      "doesNotNeedARestart": "{name} nepotrebuje reštart.",
+      "has": "Má {name} {installed}",
+      "hasInstallsByItselfWith": "Má {name} {installed}. {fixVersion} sa nainštaluje samo s dennými bezpečnostnými aktualizáciami",
+      "hasNotReportedItsPackages": "Zatiaľ nenahlásil svoje balíky. Jeho agent sa čoskoro aktualizuje",
+      "notFound": "{what} sa nenašlo.",
+      "patchedAutomaticallyOn": "Automaticky opravené na {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Automaticky opravené na {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Automaticky opravené na {serverName}: {label} {version}",
+      "patchedOnPostgres": "Opravené na {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres zatiaľ nenahlásil svoju verziu",
+      "postgresOnAlreadyRunsThe": "Postgres na {name} už beží vo verzii {version}, najnovšej z radu {version2}.",
+      "postgresOnIsNotReady": "Postgres na {name} nie je pripravený.",
+      "postgresRestartsOnThePatched": "Postgres sa reštartuje na opravenom image",
+      "restartsOtherwiseItRestartsBy": "{value}. Reštartuje {name}, {downtime}. Inak sa reštartuje sám o {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Beží {label} {version}",
+      "runs2": "Beží {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Beží {label} {version}. {target} sa nainštaluje samo s dennými aktualizáciami",
+      "runsKernel": "Beží jadro {kernel}",
+      "runsNewerThanTheFixed": "Beží {label} {version}, novší ako opravené rady",
+      "runsNoFixedReleaseYet": "Beží {label} {version}. Opravené vydanie zatiaľ nie je",
+      "runsPostgres": "Beží Postgres {version}",
+      "runsPostgresNewerThanThe": "Beží Postgres {version}, novší ako opravené rady",
+      "runsPostgresNoFixedRelease": "Beží Postgres {version}. Opravené vydanie zatiaľ nie je",
+      "runsPostgresWhichGetsNo": "Beží Postgres {version}, ktorý opravu nedostane. Nová hlavná verzia potrebuje nový server",
+      "runsSoroiDeployBuildsIt": "Beží {label} {version}. Soroi Deploy ho do hodiny znova zostaví s {target}, bez výpadku",
+      "runsTheFixIsOnly": "Beží {label} {version}. Oprava je len v inej hlavnej verzii. Soroi Deploy ponechá túto a jej oprava sa nainštaluje sama, keď vyjde",
+      "runsWhichGetsNoFix": "Beží {label} {version}, ktorý opravu nedostane. Presuňte aplikáciu na novší rad {label2}",
+      "setTheVersionToSo": "Nastavte verziu {label} na {name}, aby ju Soroi Deploy opravoval sám.",
+      "sharedPostgres": "Zdieľaný Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy zatiaľ nepozná najnovšiu verziu Postgres {version}.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy znova zostavuje {name} s najnovšou opravou {label}",
+      "soroiDeployRunsYourPushed": "Soroi Deploy spúšťa váš odoslaný image tak, ako je. Zostavte ho znova v CI s {label} {target} alebo novším.",
+      "theAutomaticBuildDidNot": "Automatické zostavenie neprinieslo {label} {target}. Otvorte jeho log nasadenia",
+      "theDockerfileSBaseImage": "Základný image v Dockerfile nastavuje {label} {version}. Použite tag len s radom vydania a potom urobte push.",
+      "theFixedKernelIsInstalled": "Opravené jadro je nainštalované. {text}",
+      "theSoroiDeployAgentOn": "Agent Soroi Deploy na {name} sa najprv aktualizuje sám. Skúste to znova o pár minút.",
+      "ubuntuHasNotShippedThe": "Ubuntu opravu zatiaľ nevydalo. Nainštaluje sa sama, keď vyjde"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Skupina umiestnenia s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "placementGroupNotFound": "Skupina umiestnenia sa nenašla.",
+      "placementGroupStillHasRemove": "V skupine umiestnenia „{name}“ sú stále servery ({count}). Najprv ich zo skupiny odoberte alebo ich zmažte."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS nie je JSON.",
+      "urlCannotEndWithA": "URL nesmie končiť lomkou"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Povoľte aspoň 1 pracovný priestor.",
+      "allowAtMost10000Workspaces": "Povoľte najviac 10000 pracovných priestorov.",
+      "enterAWholeNumber": "Zadajte celé číslo.",
+      "thisDoesNotLookLike": "Toto nevyzerá ako API token Hetzner.",
+      "useAtMost64Characters": "Použite najviac 64 znakov."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Zdieľaná databáza patrí aplikácii. Pridajte aplikáciu alebo zvoľte databázu „dedicated“.",
+      "addAnSshKeyFirst": "Najprv pridajte kľúč SSH. Soroi Deploy nikdy nenastavuje heslá roota, takže sa prihlasujete kľúčom.",
+      "noServerIsAvailableIn": "V lokalite {locationLabel} teraz nie je dostupný žiadny server {value}. Vyberte inú lokalitu alebo veľkosť.",
+      "soroiDeployFoundNoFree": "Soroi Deploy nenašiel voľný súkromný rozsah pre sieť projektu. Odoberte sieť alebo nastavte databázu na stránke Databázy.",
+      "ubuntuIsNotAvailableRight": "Ubuntu teraz nie je dostupné. Skúste to neskôr.",
+      "useAtMostCharacters": "Použite najviac {MAX_PROJECT_NAME_LENGTH} znakov."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Server nemôže prechádzať medzi x86 a Arm. Vyberte typ s rovnakou architektúrou.",
+      "aServerNamedAlreadyExists": "Server s názvom „{name}“ už existuje alebo čaká na naskladnenie. Vyberte iný názov.",
+      "aServerNamedAlreadyExists2": "Server s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "aServerNeedsAPublic": "Server potrebuje verejnú IP alebo súkromnú sieť. Zapnite IPv4 alebo IPv6, alebo vyberte sieť.",
+      "addAtLeastOneSsh": "Pridajte aspoň jeden kľúč SSH. Soroi Deploy nikdy nevytvára heslá roota.",
+      "anAppServerNeedsAn": "Aplikačný server potrebuje image Ubuntu a svoje používateľské dáta si nastaví sám.",
+      "anAppServerNeedsThe": "Aplikačný server potrebuje firewall „{WEB_FIREWALL_NAME}“. Vyberte najviac {value} ďalších firewallov.",
+      "appServersRunOnX86": "Aplikačné servery bežia len na typoch serverov x86. Vyberte typ x86, napr. CX23.",
+      "backupsAreAlreadyOnFor": "Zálohy už sú pre „{name}“ zapnuté.",
+      "checkTheServerDetailsAnd": "Skontrolujte údaje servera a skúste to znova.",
+      "dedicatedVcpuServersUnlockAfter": "Servery s vyhradeným vCPU sa odomknú po vašej prvej zaplatenej faktúre.",
+      "hasAGbDiskHas": "{label} má disk {diskGb} GB. „{label2}“ má disk {primaryDiskGb} GB.",
+      "hasAGbDiskHas2": "{value} má disk {diskGb} GB. „{name}“ má disk {primaryDiskGb} GB, takže môže prejsť len na typy s aspoň takým diskom.",
+      "imageIsNotAvailableFor": "Image „{nameOrId}“ nie je pre tento server dostupný.",
+      "imageIsNotAvailableFor2": "Image „{name}“ nie je dostupný pre servery {arch}.",
+      "isInStockInNow": "{label} je teraz na sklade v lokalite {city}. Spustite ho alebo zmeňte veľkosť hneď.",
+      "isNotAvailableInRight": "{value} teraz nie je dostupný v lokalite {cityOf}. Vyberte inú lokalitu alebo typ servera.",
+      "isNotAvailableInRight2": "{value} teraz nie je dostupný v lokalite {cityOf}.",
+      "isNotSoldInPick": "{label} sa v lokalite {city} nepredáva. Vyberte inú lokalitu alebo typ servera.",
+      "itIsAlreadyCancelled": "Už je to zrušené.",
+      "pickASystemImageOr": "Vyberte systémový image alebo snímku, z ktorej spustiť.",
+      "pickAtMostFirewalls": "Vyberte najviac {MAX_TENANT_FIREWALLS_PER_SERVER} firewallov.",
+      "queuedChangeNotFound": "Zmena vo fronte sa nenašla.",
+      "resizedToButTheServer": "Veľkosť zmenená na {value}, ale server sa nespustil. Zapnite ho na stránke servera.",
+      "serverIsLaunchingButSoroi": "Server „{name}“ sa spúšťa, ale Soroi Deploy nemohol zapnúť zálohy. Zapnite ich na stránke servera.",
+      "serverTypesAndPricesAre": "Typy serverov a ceny teraz nie sú dostupné. Skúste to znova o minútu.",
+      "shutDownFirstTheServer": "Najprv vypnite „{name}“. Typ servera sa mení len pri vypnutom serveri.",
+      "snapshotIsForServersIs": "Snímka „{name}“ je pre servery {value}. {value2} je {arch}.",
+      "snapshotIsNotReadyTo": "Snímka „{name}“ nie je pripravená na spustenie.",
+      "snapshotNeedsAGbDisk": "Snímka „{name}“ potrebuje disk {diskSizeGb} GB. {value} má {diskGb} GB. Vyberte väčší typ servera.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy to už začal, takže to už nemožno zrušiť.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy sa reštartoval počas spúšťania tohto servera. Skôr než ho znova zaradíte do frontu, skontrolujte zoznam serverov.",
+      "theResizeDidNotFinish": "Zmena veľkosti neskončila do 20 minút. „{value}“ sa nepoužilo.",
+      "theServerDidNotShut": "Server sa do 5 minút nevypol, takže Soroi Deploy nezmenil jeho veľkosť.",
+      "theServerNoLongerExists": "Server už neexistuje.",
+      "unknownServerType": "Neznámy typ servera „{typeName}“.",
+      "userDataIsLimitedTo": "Používateľské dáta sú obmedzené na 32 KiB.",
+      "volumeIsAttachedToAnother": "Zväzok „{name}“ je pripojený k inému serveru. Najprv ho odpojte.",
+      "volumeIsInAServer": "Zväzok „{name}“ je v lokalite {cityOf}. Server môže používať len zväzky vo svojej lokalite."
+    },
+    "snapshots": {
+      "backupNotFound": "Záloha sa nenašla.",
+      "enterADescription": "Zadajte popis.",
+      "removeControlCharacters": "Odstráňte riadiace znaky.",
+      "snapshotNotFound": "Snímka sa nenašla.",
+      "theSnapshotIsForServers": "Snímka je pre servery {architecture} a „{serverName}“ je {architecture2}. Vyberte server s rovnakou architektúrou.",
+      "theSnapshotIsNotReady": "Snímka ešte nie je pripravená. Skúste to znova, keď bude dostupná.",
+      "theSnapshotNeedsAGb": "Snímka potrebuje disk {diskSizeGb} GB a „{serverName}“ má {primaryDiskGb} GB. Vyberte väčší server.",
+      "useAtMost100Characters": "Použite najviac 100 znakov."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Kľúč SSH s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "pasteTheKeyAsOne": "Vložte kľúč na jeden riadok.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Odstráňte z názvu riadiace znaky.",
+      "rsaKeysNeedAtLeast": "Kľúče RSA potrebujú aspoň {MIN_RSA_BITS} bitov. Tento kľúč má {bits}. Použite kľúč ED25519.",
+      "soroiDeployCannotAddThis": "Soroi Deploy nemôže tento kľúč pridať. Každý verejný kľúč sa dá pridať raz. Vygenerujte pre tento pracovný priestor nový kľúč.",
+      "sshKeyNotFound": "Kľúč SSH sa nenašiel.",
+      "theKeyDataIsDamaged": "Dáta kľúča sú poškodené. Skopírujte kľúč znova.",
+      "thisIsAPrivateKey": "Toto je súkromný kľúč. Vložte verejný kľúč zo súboru .pub.",
+      "thisKeyIsTooLong": "Tento kľúč je príliš dlhý.",
+      "useAnOpensshPublicKey": "Použite verejný kľúč OpenSSH, ktorý začína ssh-ed25519, ssh-rsa alebo ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Tento kľúč ste už pridali ako „{name}“."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Storage Box s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "enterAFolderEG": "Zadajte priečinok, napr. backups/web-1.",
+      "isNotSoldInPick": "{type} sa v lokalite {cityOf} nepredáva. Vyberte jednu z týchto lokalít: {where}.",
+      "onlyAPersonCanCreate": "Heslá k Storage Boxu môže vytvoriť len človek.",
+      "pickADayOfThe": "Vyberte deň v týždni alebo deň v mesiaci, nie oboje.",
+      "pickAStorageBoxType": "Vyberte typ Storage Boxu, napr. bx11.",
+      "storageBoxNotFound": "Storage Box sa nenašiel.",
+      "storageBoxTypeIsNot": "Typ Storage Boxu {type} sa nepredáva. Vyberte iný typ.",
+      "subAccountNotFound": "Podúčet sa nenašiel.",
+      "theFolderCannotContainOr": "Priečinok nesmie obsahovať „.“ ani „..“.",
+      "thisPasswordWasShownAlready": "Toto heslo už bolo zobrazené. Resetujte ho, aby ste dostali nové.",
+      "useARelativeFolderSuch": "Použite relatívny priečinok ako backups/web-1, bez medzier.",
+      "isNotSoldInPickAnother": "{type} sa v lokalite {cityOf} nepredáva. Vyberte inú lokalitu."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Zväzok s názvom „{name}“ už existuje. Vyberte iný názov.",
+      "serverIsInAndThe": "Server „{name}“ je v lokalite {place} a zväzok v lokalite {place2}. Zväzok sa pripojí len k serveru vo svojej lokalite.",
+      "useWholeGigabytes": "Použite celé gigabajty.",
+      "volumeAlreadyHasGb": "Zväzok „{name}“ už má {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Zväzok „{name}“ je pripojený k serveru {serverLabel}. Najprv ho odpojte.",
+      "volumeIsNotAttachedTo": "Zväzok „{name}“ nie je pripojený k žiadnemu serveru.",
+      "volumeNotFound": "Zväzok sa nenašiel.",
+      "volumesAreAtLeastGb": "Zväzky majú aspoň {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Zväzky majú najviac {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Zväzky sa dajú len zväčšovať. „{name}“ má {from} GB. Zvoľte viac ako {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Používateľ Soroi {value} neexistuje.",
+      "noSoroiWorkspace": "Pracovný priestor Soroi „{value}“ neexistuje.",
+      "noSoroiWorkspace2": "Pracovný priestor Soroi {value} neexistuje.",
+      "ownsNoSoroiWorkspace": "{value} nevlastní žiadny pracovný priestor Soroi.",
+      "ownsWorkspacesNameOne": "{value} vlastní {length} pracovných priestorov. Uveďte jeden.",
+      "thisWorkspaceIsSuspendedContact": "Tento pracovný priestor je pozastavený. Na obnovenie kontaktujte podporu.",
+      "workspacesAreCalledUseAn": "{length} pracovných priestorov sa volá „{value}“. Použite ID."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Použiť na servery",
+      "cancel": "Zrušiť",
+      "applyFirewall": "Použiť firewall",
+      "limit": "Server môže mať {max} firewally vrátane ochrany odchádzajúcej prevádzky Soroi Deploy. Zadarmo.",
+      "limitReached": "dosiahnutý limit firewallov"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Vytvoriť firewall",
+      "inboundTrafficIsAllowed": "Prichádzajúca prevádzka je povolená len tam, kde ju povoľuje pravidlo. Odchádzajúce poštové porty 25 a 465 zostávajú blokované. Zadarmo.",
+      "name": "Názov",
+      "cancel": "Zrušiť"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Zmazať firewall",
+      "rules": "Pravidlá",
+      "discardChanges": "Zahodiť zmeny",
+      "saveRules": "Uložiť pravidlá",
+      "appliedTo": "Použité na",
+      "notAppliedToAny": "Zatiaľ nepoužité na žiadny server.",
+      "savedRulesApplyAt": "Uložené pravidlá platia hneď pre každý tu uvedený server.",
+      "removeFirewall": "Odobrať firewall",
+      "protects": "Chráni {count, plural, one {# server} few {# servery} many {# servera} other {# serverov}}",
+      "renameFirewall": "Premenovať firewall",
+      "removeFrom": "Odobrať firewall zo servera {server}"
+    },
+    "firewallList": {
+      "firewalls": "Firewally",
+      "rulesForTheTraffic": "Pravidlá pre prevádzku, ktorá príde na vaše servery.",
+      "noFirewallsYet": "Zatiaľ žiadne firewally",
+      "createAFirewallThen": "Vytvorte firewall a potom ho použite na svoje servery"
+    },
+    "ruleEditor": {
+      "presets": "Predvoľby",
+      "descriptionOptional": "Popis (voliteľný)",
+      "noRulesAServer": "Žiadne pravidlá. Server s týmto firewallom neprijíma žiadnu prichádzajúcu prevádzku.",
+      "addRule": "Pridať pravidlo",
+      "inbound": "Prichádzajúce",
+      "outbound": "Odchádzajúce",
+      "from000": "Z 0.0.0.0/0, ::/0",
+      "to000": "Do 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres zo súkromnej siete",
+      "pingPreset": "Ping",
+      "rulePort": "Port pravidla {n}",
+      "ruleSources": "Zdroje pravidla {n}",
+      "ruleDestinations": "Ciele pravidla {n}",
+      "removeRule": "Odobrať pravidlo {n}",
+      "ruleDescription": "Popis pravidla {n}",
+      "portsPlaceholder": "22 alebo 1024-5000",
+      "noPorts": "žiadne porty"
+    },
+    "created": "Firewall „{name}“ bol vytvorený."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} v Soroi Deploy",
+      "newApp": "Nová aplikácia",
+      "newServer": "Nový server",
+      "jumpAnywhere": "Prejsť kamkoľvek",
+      "startWithOneApp": "Začnite jedným aplikačným serverom. Potom pridajte svoje aplikácie z GitHubu. Veľa malých aplikácií zdieľa jeden server.",
+      "putYourAppsOn": "Dajte naň svoje aplikácie: veľa malých aplikácií zdieľa jeden server."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Prázdna štartovacia rampa",
+      "yourServersShowUp": "Vaše servery sa tu zobrazujú ako planéty a aplikácie ako ich mesiace.",
+      "newServer": "Nový server"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Posledné nasadenia",
+      "allApps": "Všetky aplikácie"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Pamäť",
+      "disk": "Disk",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Zatiaľ žiadne aplikácie",
+      "memoryLabel": "Pamäť {server}",
+      "diskLabel": "Disk {server}",
+      "cpuLabel": "CPU {server}"
+    },
+    "launchCard": {
+      "free": "Zadarmo",
+      "mo": "/mes.",
+      "priceUnavailable": "Cena nie je dostupná"
+    },
+    "stackAppChip": {
+      "live": "V prevádzke",
+      "deploying": "Nasadzuje sa",
+      "down": "Nefunguje",
+      "stopped": "Zastavené",
+      "aria": "Aplikácia {name}, {state}"
+    },
+    "load": {
+      "calm": "Pokojný",
+      "busy": "Vyťažený",
+      "hot": "Horúci",
+      "maxed": "Na maxime"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Pamäť",
+      "disk": "Disk"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# aplikácia} few {# aplikácie} many {# aplikácie} other {# aplikácií}} v prevádzke.",
+      "deployingNote": "Nasadzuje sa {names}.",
+      "down": "{count, plural, one {{names} nefunguje} few {{names} nefungujú} many {{names} nefunguje} other {{names} nefungujú}}",
+      "otherLive": "{count, plural, one {# ďalšia aplikácia} few {# ďalšie aplikácie} many {# ďalšej aplikácie} other {# ďalších aplikácií}} v prevádzke.",
+      "serverState": "{name}: {state}",
+      "pressure": "{part}: {percent}.",
+      "deploying": "Nasadzuje sa {names}",
+      "serversCalm": "Servery sú v pokoji.",
+      "ready": "Servery sú pripravené",
+      "allLive": "{count, plural, one {Aplikácia je v prevádzke} few {Všetky # aplikácie v prevádzke} many {Všetkých # aplikácie v prevádzke} other {Všetkých # aplikácií v prevádzke}}",
+      "calm": "{count, plural, one {Server je v pokoji.} few {# servery, všetky v pokoji.} many {# servera, všetky v pokoji.} other {# serverov, všetky v pokoji.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Čaká na menné servery",
+      "provisioning": "Nastavuje sa",
+      "available": "Beží",
+      "active": "Aktívny"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Hosting databáz"
+    }
+  },
+  "language": {
+    "label": "Jazyk"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI agenti",
+      "agentsSuchAsClaude": "Agenti ako Claude Code sa pripájajú ku všetkým aplikáciám Soroi naraz. Platené a deštruktívne zmeny tu čakajú na vaše schválenie. Pripojte agenta a v Soroi Account zvoľte, čo smie robiť."
+    }
+  },
+  "nav": {
+    "home": "Domov",
+    "apps": "Aplikácie",
+    "servers": "Servery",
+    "databases": "Databázy",
+    "domains": "Domény",
+    "approvals": "Schvaľovanie",
+    "sshKeys": "Kľúče SSH",
+    "firewalls": "Firewally",
+    "vulnerabilities": "Zraniteľnosti",
+    "buckets": "Buckety",
+    "costs": "Náklady",
+    "audit": "Auditný log",
+    "settings": "Nastavenia"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Premenovať",
+      "name": "Názov",
+      "cancel": "Zrušiť"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Pridať podsieť",
+      "networkZone": "Sieťová zóna",
+      "ipRange": "Rozsah IP",
+      "itMustNotOverlap": "Nesmie sa prekrývať s inou podsieťou.",
+      "cancel": "Zrušiť",
+      "description": "Rozsah v rámci {range} pre servery v jednej sieťovej zóne."
+    },
+    "attachServerDialog": {
+      "attachServer": "Pripojiť server",
+      "server": "Server",
+      "pickAServer": "Vyberte server",
+      "privateIp": "Súkromná IP",
+      "optionalLeaveEmptyAnd": "Voliteľné. Nechajte prázdne a Soroi Deploy vyberie voľnú IP.",
+      "cancel": "Zrušiť",
+      "description": "Pripojiť sa môžu servery v {zones}. Zadarmo.",
+      "descriptionNoZone": "Pripojiť sa môžu servery v zóne s podsieťou. Zadarmo."
+    },
+    "networkTopology": {
+      "noServersAttached": "Žiadne pripojené servery",
+      "aria": "Sieť {name}: {subnets, plural, one {# podsieť} few {# podsiete} many {# podsiete} other {# podsietí}} a {servers, plural, one {# server} few {# servery} many {# servera} other {# serverov}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Zamknuté kópie trvalého priečinka",
+      "theLockedBackupBucket": "Bucket zamknutých záloh nie je nastavený, takže sa kópie nerobia. Nastavte hodnoty OFFSITE_* v .env Soroi Deploy.",
+      "noCopyYetThe": "Zatiaľ žiadna kópia. Prvá začne v noci po prvom nasadení aplikácie.",
+      "lastTry": "Posledný pokus",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Na obnovenie spustite",
+      "onTheSoroiDeploy": "na serveri Soroi Deploy. Nikdy sa nedotkne živého priečinka.",
+      "description": "Každú noc po {hour}:00 UTC Soroi Deploy zabalí tento priečinok, zašifruje ho a skopíruje do bucketu zamknutých záloh. Súbory SQLite sa kopírujú počas pauzy niekoľkých sekúnd. Každá kópia sa uchováva {days} dní a nikto ju nemôže zmazať skôr. Priečinky nad {size} sa preskočia."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Zamknuté kópie",
+      "theLockedBackupBucket": "Bucket zamknutých záloh nie je nastavený, takže sa kópie nerobia. Nastavte hodnoty OFFSITE_* v .env Soroi Deploy.",
+      "noCopyYetThe": "Zatiaľ žiadna kópia. Prvá začne do 15 minút od chvíle, keď je databáza pripravená.",
+      "lastCopyFailed": "Posledná kópia zlyhala: {lastError}",
+      "lastCopy": "Posledná kópia",
+      "noCopyMadeYet": "Zatiaľ žiadna kópia",
+      "description": "Každú noc po {hour}:00 UTC Soroi Deploy skopíruje každú databázu zašifrovanú do bucketu zamknutých záloh. Každá kópia sa uchováva {days} dní a nikto ju nemôže zmazať skôr, ani vy."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Priebeh nie je dostupný: {message}",
+      "connectingToMissionControl": "Pripájanie k riadiacemu stredisku"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Stane sa toto:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Účtované teraz, jednorazovo, bez DPH",
+      "perMonthExclVat": "Mesačne, bez DPH",
+      "vatIsAddedAt": "DPH sa pripočíta pri platbe podľa vašej fakturačnej adresy."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Kroky bežia v tomto poradí. Keď jeden zlyhá, Soroi Deploy sa tam zastaví a ponechá, čo vytvorili skoršie kroky. Nič sa automaticky nevracia.",
+      "free": "Zadarmo"
+    },
+    "planStepList": {
+      "waiting": "Čaká",
+      "working": "Prebieha",
+      "done": "Hotovo",
+      "failed": "Zlyhalo",
+      "skipped": "Preskočené"
+    }
+  },
+  "pageTitles": {
+    "approval": "Schválenie",
+    "approvals": "Schvaľovanie",
+    "app": "Aplikácia",
+    "apps": "Aplikácie",
+    "newApp": "Nová aplikácia",
+    "audit": "Auditný log",
+    "buckets": "Buckety",
+    "costs": "Náklady",
+    "databases": "Databázy",
+    "sharedPostgres": "Postgres na aplikačnom serveri",
+    "domains": "Domény",
+    "firewall": "Firewall",
+    "firewalls": "Firewally",
+    "server": "Server",
+    "servers": "Servery",
+    "launchServer": "Spustiť server",
+    "settings": "Nastavenia",
+    "sshKeys": "Kľúče SSH",
+    "vulnerabilities": "Zraniteľnosti",
+    "notEnabled": "Deploy nie je zapnutý",
+    "description": "Vaše aplikácie na vašom vlastnom serveri.",
+    "database": "Databáza",
+    "createDatabase": "Vytvoriť databázu"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Na vašich serveroch"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# oprava nainštalovaná} few {# opravy nainštalované} many {# opravy nainštalovanej} other {# opráv nainštalovaných}} automaticky tento týždeň",
+      "noPatchesNeededThis": "Tento týždeň nie sú potrebné žiadne opravy",
+      "ready": "{count, plural, one {# oprava pripravená} few {# opravy pripravené} many {# opravy pripravenej} other {# opráv pripravených}} na potvrdenie"
+    },
+    "patchApplyButton": {
+      "apply": "Použiť",
+      "postgresRestartsOnThe": "Postgres sa reštartuje na opravenom image.",
+      "theServerRestartsNow": "Server sa teraz reštartuje.",
+      "restartPostgres": "Reštartovať Postgres",
+      "restartServer": "Reštartovať server"
+    },
+    "readyPatches": {
+      "readyToApply": "Pripravené na použitie"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Opravte v kóde svojej aplikácie",
+      "notOnYourServers": "Nie na vašich serveroch",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { a # ďalší} few { a # ďalšie} many { a # ďalšieho} other { a # ďalších}}",
+      "lineServer": "{state} na {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { a # ďalší} few { a # ďalšie} many { a # ďalšieho} other { a # ďalších}}"
+    },
+    "fixState": {
+      "patched": "Opravené",
+      "patchesItself": "Opraví sa samo",
+      "patchReady": "Oprava pripravená",
+      "notAffected": "Netýka sa",
+      "fixInYourApp": "Opravte vo svojej aplikácii",
+      "waitingForAFix": "Čaká na opravu",
+      "notKnownYet": "Zatiaľ neznáme"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Priebeh nie je dostupný: {message}",
+      "connectingToMissionControl": "Pripájanie k riadiacemu stredisku",
+      "everythingBelowRunsNow": "Všetko nižšie prebieha teraz. Server dokončí spúšťanie o minútu.",
+      "stopped": "Soroi Deploy sa zastavil pri neúspešnom kroku a ponechal, čo vytvorili predchádzajúce kroky. Nič sa nevrátilo späť.",
+      "step": "Krok {step} z {total}. Túto stránku môžete opustiť: nastavenie pokračuje.",
+      "setUpAnotherProject": "Nastaviť ďalší projekt",
+      "startOver": "Začať odznova",
+      "ready": "{name} je pripravený",
+      "setupStopped": "Nastavenie {name} sa zastavilo",
+      "settingUp": "Nastavuje sa {name}"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Otvoriť",
+      "sshCommand": "Príkaz SSH",
+      "theIpAddressShows": "IP adresa sa o chvíľu zobrazí na stránke servera.",
+      "databaseOnTheServer": "Databáza {name} na serveri",
+      "theAppAlreadyHas": "Aplikácia už má DATABASE_URL. Heslo sa zobrazí raz, na karte Databáza aplikácie.",
+      "database": "Databáza {name}",
+      "connectionLink": "odkaz na pripojenie",
+      "itStartsInA": "Spustí sa o niekoľko minút. Heslo sa zobrazí raz, na stránke databázy. Pripojte sa zo svojho servera cez privátnu sieť.",
+      "domain": "Doména {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy zaregistroval {name} na vaše meno a nasmeroval ju na tieto menné servery. Kým začne fungovať všade, môže to trvať niekoľko hodín.",
+      "setTheseNameserversWhere": "Nastavte tieto menné servery tam, kde ste kúpili {name}. Prepnutie môže trvať niekoľko hodín.",
+      "extraDiskMountedUnder": "Ďalší disk {name}, pripojený pod /mnt",
+      "app": "Aplikácia {name}",
+      "theFirstDeployStarts": "Prvé nasadenie začne, keď bude server pripravený. Každý push nasadí znova.",
+      "nextDeployYourApp": "Ďalej: nasaďte svoju aplikáciu",
+      "pushFromGithubOr": "Pushnite z GitHubu alebo GitLabu a Soroi Deploy ju zostaví a spustí na tomto serveri.",
+      "newApp": "Nová aplikácia",
+      "watchTheFirstDeploy": "Sledovať prvé nasadenie",
+      "openApp": "Otvoriť aplikáciu"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Pri spustení sa stane toto, v tomto poradí:",
+      "back": "Späť",
+      "launchFor": "Spustiť za {price}",
+      "nowPlusMonthly": "{once} teraz + {monthly}/mes."
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Zavrieť",
+      "gitConnected": "{provider} je pripojený. Vyberte repozitár v časti Nová aplikácia."
+    },
+    "settings": {
+      "settings": "Nastavenia",
+      "yourAccountWorkspaceAnd": "Váš účet, pracovný priestor a agenti."
+    },
+    "appsNew": {
+      "moveTitle": "Presunúť {name}",
+      "title": "Nová aplikácia",
+      "moveDescription": "Nasaďte rovnaký repozitár na nový server. Starú aplikáciu odstráňte, keď bude nová v prevádzke.",
+      "description": "Vyberte repozitár a server. Soroi Deploy ju zostaví, dá jej HTTPS a nasadí každý push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Denné zálohy",
+      "turnOffAndDelete": "Vypnúť a odstrániť zálohy",
+      "turnOnBackups": "Zapnúť zálohy"
+    },
+    "dangerZone": {
+      "dangerZone": "Nebezpečná zóna",
+      "eachChangeShowsIts": "Každá zmena pred spustením ukáže svoj presný plán.",
+      "resize": "Zmeniť veľkosť",
+      "changeVcpuMemoryAnd": "Zmeňte vCPU, pamäť a disk. Server musí byť vypnutý.",
+      "rebuild": "Prestavať",
+      "eraseTheDiskAnd": "Vymazať disk a nainštalovať nový operačný systém. IP adresy zostanú.",
+      "delete": "Odstrániť",
+      "deleteTheServerIts": "Odstrániť server, jeho disk a jeho automaticky odstraňované IP adresy. Zväzky zostanú."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Odstrániť server",
+      "deleting": "Server „{name}“ sa odstraňuje."
+    },
+    "diskChoice": {
+      "disk": "Disk",
+      "cpuMemoryAndDisk": "CPU, pamäť a disk",
+      "growTheDiskTo": "Zväčšiť disk na {targetDiskGb} GB bez príplatku. Na {type} ani na typ s menším diskom sa už vrátiť nemôžete.",
+      "cpuAndMemoryOnly": "Len CPU a pamäť",
+      "keepTheGbDisk": "Ponechať disk {currentDiskGb} GB. Neskôr sa môžete vrátiť na {type}."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Využitý disk",
+      "gbFree": "{label} · {memoryGb} GB voľných",
+      "buildsFailWhenNo": "Zostavenia zlyhajú, keď dôjde miesto. Odstráňte aplikácie, ktoré nepoužívate, alebo zmeňte server na väčší disk.",
+      "theDiskIsAlmost": "Disk je takmer plný.",
+      "theDiskIsFilling": "Disk sa zapĺňa."
+    },
+    "launchServerWizard": {
+      "launchServer": "Spustiť server",
+      "pickWhereItRuns": "Vyberte, kde pobeží a aký bude veľký. Soroi Deploy nainštaluje Ubuntu a pripraví ho pre aplikácie s Dockerom, HTTPS a svojím agentom. Plán a mesačnú cenu uvidíte skôr, než sa čokoľvek začne.",
+      "location": "Umiestnenie",
+      "serverType": "Typ servera",
+      "sshKeys": "Kľúče SSH",
+      "theseKeysCanLog": "Tieto kľúče sa môžu prihlásiť ako root.",
+      "networkingFirewallsAndBackups": "Sieť, firewally a zálohy",
+      "firewallsAreOnBy": "Firewally sú predvolene zapnuté.",
+      "name": "Názov",
+      "alsoTheHostnameLowercase": "Zároveň názov hostiteľa. Malé písmená, číslice a spojovníky.",
+      "serverName": "Názov servera",
+      "advancedPrivateNetworkVolumes": "Pokročilé: privátna sieť, zväzky a umiestnenie",
+      "privateNetwork": "Privátna sieť",
+      "volumesAndPlacement": "Zväzky a umiestnenie",
+      "attachFreeVolumesFrom": "Pripojte voľné zväzky z tohto umiestnenia. Rozptýlená skupina umiestnenia drží servery na rôznych hostiteľoch.",
+      "queueLaunch": "Zaradiť spustenie do frontu",
+      "youCanCancelIt": "Môžete ho zrušiť na stránke Servery, kým sa nezačne."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Mesačne, bez DPH",
+      "about": "asi {price}/h, účtované po hodinách, s mesačným stropom",
+      "launchServer": "Spustiť server",
+      "queueLaunch": "Zaradiť spustenie do frontu",
+      "youReviewTheExact": "Presný plán si prezriete skôr, než sa čokoľvek spustí."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Živá telemetria",
+      "theServerIsOff": "Server je vypnutý. Telemetria bude pokračovať, keď pobeží.",
+      "cpuAllCores": "CPU, všetky jadrá",
+      "networkIn": "Sieť prichádzajúca",
+      "networkOut": "Sieť odchádzajúca",
+      "memoryUsedLast24": "Využitá pamäť, posledných 24 hodín",
+      "diskUsedLast24": "Využitý disk, posledných 24 hodín",
+      "unavailable": "telemetria nie je k dispozícii",
+      "every": "každých {seconds} s · posledných 5 min"
+    },
+    "locationPicker": {
+      "location": "Umiestnenie",
+      "noServerTypesAre": "Žiadne typy serverov tu teraz nie sú k dispozícii.",
+      "soldOut": "vypredané",
+      "types": "{count, plural, one {# typ} few {# typy} many {# typu} other {# typov}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "História"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Metriky teraz nie sú k dispozícii. Skúste to znova o minútu.",
+      "cpuAllCores": "CPU, všetky jadrá",
+      "networkIn": "Sieť prichádzajúca",
+      "networkOut": "Sieť odchádzajúca",
+      "memoryUsed": "Využitá pamäť",
+      "diskUsed": "Využitý disk"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Skupina umiestnenia",
+      "none": "Žiadne"
+    },
+    "powerMenu": {
+      "power": "Napájanie",
+      "cutsThePowerAt": "Okamžite odpojí napájanie",
+      "resetServer": "Resetovať server",
+      "powerOffServer": "Odpojiť napájanie servera"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Privátna sieť",
+      "noPrivateNetwork": "Bez privátnej siete",
+      "publicIpsAreEnough": "Pre aplikácie stačia verejné IP adresy.",
+      "noNetworkHasA": "Žiadna sieť nemá podsieť v {zone}.",
+      "noNetworkInThisZone": "Žiadna sieť nemá podsieť v tejto zóne."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Prestavať",
+      "pickTheOperatingSystem": "Vyberte operačný systém. Ďalší krok presne ukáže, čo sa vymaže.",
+      "pickAnImage": "Vyberte image",
+      "cancel": "Zrušiť",
+      "reviewRebuild": "Skontrolovať prestavbu",
+      "rebuildServer": "Prestavať server",
+      "title": "Prestavať „{name}“"
+    },
+    "renameServerDialog": {
+      "rename": "Premenovať",
+      "renameServer": "Premenovať server",
+      "theOsHostnameOn": "Názov hostiteľa v operačnom systéme servera zostane bez zmeny.",
+      "name": "Názov",
+      "cancel": "Zrušiť",
+      "renamed": "Premenované na „{name}“."
+    },
+    "resizeServerDialog": {
+      "resize": "Zmeniť veľkosť",
+      "theTypeChangesOnly": "Typ sa mení len pri vypnutom serveri. Vaše dáta zostanú.",
+      "pickAServerType": "Vyberte typ servera",
+      "isOutOfStock": "{upperCase} je tu vypredaný. Soroi Deploy kontroluje každých {STOCK_CHECK_MINUTES} minút. Keď bude dostupný, Soroi Deploy server vypne, zmení jeho veľkosť a znova ho spustí, takže v tej chvíli počítajte s výpadkom asi 1–2 minúty. Ak bude server vtedy vypnutý, zostane vypnutý. Môžete to zrušiť na stránke Servery, kým sa to nezačne.",
+      "shutTheServerDown": "Najprv server vypnite. Soroi Deploy požiada operačný systém o zastavenie, takže sa nič nestratí.",
+      "cancel": "Zrušiť",
+      "queueResize": "Zaradiť zmenu veľkosti do frontu",
+      "shutDownServer": "Vypnúť server",
+      "reviewResize": "Skontrolovať zmenu veľkosti",
+      "resizeServer": "Zmeniť veľkosť servera",
+      "queued": "Zmena veľkosti „{name}“ je vo fronte. Soroi Deploy ju vykoná, keď bude typ dostupný.",
+      "title": "Zmeniť veľkosť „{name}“",
+      "outOfStockLast": "vypredané ({last})",
+      "outOfStock": "vypredané",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Nová aplikácia",
+      "sharedPostgresUpTo": "Zdieľaný Postgres, až {mb}",
+      "noSharedPostgresYet": "Zatiaľ žiadny zdieľaný Postgres",
+      "appsUseTheSystem": "· aplikácie využívajú {apps}, systém si drží {system}, voľných {free} z {total}",
+      "noAppsHereYet": "Zatiaľ tu nie sú žiadne aplikácie.",
+      "n24HCpu": "24 h: {cpuAvgPercent} % CPU · {bytes}",
+      "title": "Aplikácie na tomto serveri ({count})",
+      "average": "Posledných 24 h: priemerne CPU {cpu} % a pamäť {memory} %.",
+      "dockerHttpsAndThe": "Beží tu Docker, HTTPS a agent Soroi Deploy. Môže ho zdieľať veľa malých aplikácií."
+    },
+    "serverBillingCard": {
+      "billing": "Fakturácia",
+      "excludesVatBilledHourly": "Bez DPH. Účtované po hodinách, najviac do mesačnej ceny.",
+      "thisMonthSoFar": "Tento mesiac zatiaľ",
+      "perMonth": "Mesačne"
+    },
+    "serverDetail": {
+      "servers": "Servery"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Spustiť server",
+      "servers": "Servery",
+      "cloudServersInYour": "Cloudové servery vo vašom pracovnom priestore, účtované po hodinách.",
+      "noServersYet": "Zatiaľ žiadne servery",
+      "launchAServerIn": "Spustite server v ktoromkoľvek zo šiestich umiestnení. Bude pripravený asi o minútu."
+    },
+    "serverNetworkCard": {
+      "network": "Sieť",
+      "noPublicIp": "Žiadna verejná IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Privátne siete",
+      "firewalls": "Firewally",
+      "volumes": "Zväzky",
+      "gb": "{sizeGb} GB",
+      "address": "Adresa {family}",
+      "notSet": "nenastavené"
+    },
+    "serverSpecsCard": {
+      "specs": "Parametre",
+      "dailyBackups": "Denné zálohy",
+      "type": "Typ",
+      "memory": "Pamäť",
+      "disk": "Disk",
+      "architecture": "Architektúra",
+      "image": "Image",
+      "customImage": "Vlastný image",
+      "created": "Vytvorené",
+      "window": "Okno {window} UTC",
+      "off": "Vypnutý"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Prihláste sa ako root jedným zo svojich <link>SSH kľúčov</link>.",
+      "logInToThe": "Prihlásiť sa na server",
+      "noPublicIp": "Žiadna verejná IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Typ servera",
+      "locked": "Uzamknuté"
+    },
+    "serverTypeTile": {
+      "mo": "/mes.",
+      "outOfStockQueue": "Vypredané · front",
+      "notAvailableIn": "V lokalite {city} teraz nie je dostupné.",
+      "disk": "Disk",
+      "traffic": "Prenos",
+      "locked": "Uzamknuté",
+      "notIn": "Nie v lokalite {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Pamäť {label} · {round} %",
+      "diskGbFree": "Disk {label} · {round} % · {memoryGb} GB voľných",
+      "cpu2": "CPU",
+      "mem": "Pam.",
+      "disk": "Disk",
+      "used": "{name}: využité {percent} %"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy nikdy nenastavuje heslo pre root, takže na prihlásenie potrebujete kľúč."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Načítava sa história dostupnosti…",
+      "stockHistoryIsUnavailable": "História dostupnosti teraz nie je k dispozícii.",
+      "latestInStockUtc": "Naposledy dostupné, UTC",
+      "label": "Kedy bol dostupný za posledných {days} dní"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Čaká na dostupnosť",
+      "queued": "V poradí",
+      "failed": "Zlyhalo: {error}",
+      "open": "Otvoriť",
+      "history": "História",
+      "cancel": "Zrušiť",
+      "description": "Soroi Deploy kontroluje každých {minutes} minút a spustí každú položku, hneď ako je v jej umiestnení dostupnosť.",
+      "launchIn": "spustiť <type>{type}</type> v lokalite {city}",
+      "resizeIn": "zmeniť na <type>{type}</type> v lokalite {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "V lokalite {city} nie je voľný zväzok. Zväzky sa dajú pripojiť len k serverom v rovnakom umiestnení.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "žiadne pravidlá: blokuje všetku prichádzajúcu prevádzku",
+      "newAllowsSsh22": "Nový. Povoľuje SSH (22) a ping odkiaľkoľvek."
+    },
+    "launch": {
+      "typeServer": "Server {type}",
+      "backups": "Zálohy",
+      "primaryIpv4": "Primárna IPv4",
+      "primaryIpv6": "Primárna IPv6",
+      "pickALocation": "Vyberte umiestnenie.",
+      "pickTypeIn": "Vyberte typ servera dostupný v lokalite {city}.",
+      "noUbuntu": "Pre {type} nie je k dispozícii žiadny image Ubuntu.",
+      "addOrPickAn": "Pridajte alebo vyberte kľúč SSH.",
+      "turnOnIpv4Or": "Zapnite IPv4 alebo IPv6, alebo vyberte privátnu sieť, aby ste sa k serveru dostali.",
+      "checkTheName": "Skontrolujte názov.",
+      "launching": "Spúšťa sa „{name}“.",
+      "queued": "„{name}“ je vo fronte. Soroi Deploy ho spustí, keď bude v lokalite {city} dostupnosť.",
+      "firewallsX86": "„{name}“ povoľuje SSH (22) a ping, „web“ povoľuje HTTP (80) a HTTPS (443). Všetka ostatná prichádzajúca prevádzka je blokovaná a odchádzajúce poštové porty sú zatvorené.",
+      "firewallsArm": "„{name}“ povoľuje SSH (22) a ping. Všetka ostatná prichádzajúca prevádzka je blokovaná.",
+      "changeLater": "Neskôr ich zmeníte v časti <link>Firewally</link>.",
+      "privateNetworkZone": "Servery v {zone} cez ňu komunikujú bez verejnej prevádzky.",
+      "privateNetworkSameZone": "Servery v rovnakej zóne cez ňu komunikujú bez verejnej prevádzky.",
+      "location": "Umiestnenie",
+      "type": "Typ",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Spustenie",
+      "network": "Sieť",
+      "firewalls": "Firewally",
+      "volumes": "Zväzky",
+      "placement": "Umiestnenie",
+      "name": "Názov",
+      "queueHint": "V lokalite {city} vypredané. Soroi Deploy ho spustí, hneď ako bude dostupný, a kontroluje každých {minutes} minút. Fakturácia začne až potom.",
+      "queueTitle": "Zaradiť „{name}“ do frontu?",
+      "queueDescription": "{type} je v lokalite {city} vypredaný. Soroi Deploy kontroluje každých {minutes} minút a spustí server, hneď ako bude dostupný. Fakturácia začne až potom.",
+      "thisType": "Tento typ",
+      "perMonth": "Mesačne"
+    },
+    "networkOptions": {
+      "publicIpv4": "Verejná IPv4",
+      "reachableFromEverywhereApps": "Dostupná odkiaľkoľvek. Potrebujú ju aplikácie a domény.",
+      "publicIpv6": "Verejná IPv6",
+      "dailyBackups": "Denné zálohy",
+      "backupsHint": "Uchováva posledných 7. Pridá {percent} % k cene servera.",
+      "free": "zadarmo"
+    },
+    "power": {
+      "poweron": "Zapnúť",
+      "shutdown": "Vypnúť",
+      "reboot": "Reštartovať",
+      "reset": "Obnoviť",
+      "poweroff": "Odpojiť napájanie"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Prebieha"
+    },
+    "serverSummaryStrip": {
+      "servers": "Servery",
+      "running": "Beží",
+      "monthlyRunRate": "Mesačné tempo"
+    },
+    "stockStatus": {
+      "waiting": "Čaká na dostupnosť",
+      "launching": "Spúšťanie",
+      "stopping": "Vypínanie",
+      "resizing": "Zmena veľkosti",
+      "starting": "Štartuje",
+      "done": "Hotovo",
+      "failed": "Zlyhalo",
+      "cancelled": "Zrušené"
+    },
+    "stock": {
+      "briefly": "krátko",
+      "forMinutes": "na {minutes} min",
+      "forHours": "na {hours} h",
+      "lastInStock": "Naposledy na sklade {ago}",
+      "lastInStockFor": "Naposledy na sklade {ago}, {spell}",
+      "notSeenSince": "Nie je na sklade od {day}",
+      "noHistory": "Zatiaľ žiadna história dostupnosti.",
+      "openSpell": "od {since} · teraz na sklade",
+      "tracking": "Sledované od {day}.",
+      "summary": "Na sklade {count, plural, =1 {raz} =2 {dvakrát} one {# raz} few {# razy} many {# razu} other {# razy}} za posledných {days} dní, spolu {total}. Naposledy: {last}.",
+      "notInStock": "Za posledných {days} dní nie je na sklade. Naposledy videné {day}.",
+      "notSeen": "Nie je na sklade od {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Zatiaľ žiadne snímky. Vytvorte jednu na stránke servera.",
+      "snapshot": "Snímka",
+      "gbDisk": "Disk {diskSizeGb} GB · {architecture}",
+      "operatingSystem": "Operačný systém",
+      "snapshotCount": "Snímka ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Operačný systém",
+      "version": "Verzia"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Pokročilé"
+    },
+    "appShell": {
+      "skipToContent": "Prejsť na obsah"
+    },
+    "commandButton": {
+      "openCommandPalette": "Otvoriť paletu príkazov",
+      "searchOrJumpTo": "Hľadať alebo prejsť na…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Hlavná",
+      "more": "Viac",
+      "navigation": "Navigácia"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Na tejto adrese nič neodpovedá. Možno sa presunula, alebo nebola nikdy spustená.",
+      "backToMissionControl": "Späť do riadiaceho strediska"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Vaše aplikácie, váš server"
+    },
+    "sidebarNav": {
+      "main": "Hlavné",
+      "account": "Účet"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Prehľad Soroi Deploy"
+    },
+    "errorPage": {
+      "backToMissionControl": "Späť do riadiaceho strediska"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Žiadne aplikácie} one {# aplikácia} few {# aplikácie} many {# aplikácie} other {# aplikácií}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Pridať kľúč SSH",
+      "pasteThePublicKey": "Vložte verejný kľúč zo svojho súboru .pub. Soroi Deploy ho umiestni na servery, ktoré spustíte.",
+      "name": "Názov",
+      "forExampleTheComputer": "Napríklad počítač, na ktorom je kľúč.",
+      "publicKey": "Verejný kľúč",
+      "startsWithSshEd25519": "Začína sa ssh-ed25519, ssh-rsa alebo ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… vy@notebook",
+      "cancel": "Zrušiť"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Odstrániť kľúč SSH"
+    },
+    "sshKeyList": {
+      "actions": "Akcie",
+      "sshKeys": "Kľúče SSH",
+      "publicKeysThatSoroi": "Verejné kľúče, ktoré Soroi Deploy umiestňuje na servery, ktoré spustíte.",
+      "noSshKeysYet": "Zatiaľ žiadne kľúče SSH",
+      "addAKeyTo": "Pridajte kľúč, aby ste mohli spúšťať servery, ku ktorým sa dostanete"
+    },
+    "added": "Kľúč SSH „{name}“ pridaný.",
+    "deleted": "Kľúč SSH „{name}“ odstránený.",
+    "deleteLabel": "Odstrániť kľúč SSH {name}"
+  },
+  "suite": {
+    "switchApp": "Prepnúť aplikáciu",
+    "switchAppShortcut": "Prepnúť aplikáciu (⌘K)",
+    "switchTo": "Prepnúť na…",
+    "noAppMatches": "Žiadna aplikácia nezodpovedá.",
+    "youAreHere": "Ste tu",
+    "soroiApps": "Aplikácie Soroi",
+    "accountSettings": "Nastavenia účtu",
+    "signOut": "Odhlásiť sa",
+    "yourMenu": "Vaša ponuka",
+    "reportBug": "Nahlásiť chybu",
+    "reportThanks": "Ďakujeme",
+    "reportReceived": "Vaše hlásenie sme dostali a pozrieme sa naň.",
+    "close": "Zavrieť",
+    "cancel": "Zrušiť",
+    "reportWhatWentWrong": "Čo sa pokazilo?",
+    "reportPlaceholder": "Čo ste urobili, čo ste čakali a čo sa stalo?",
+    "reportEmail": "E-mail na odpoveď (nepovinné)",
+    "reportFailed": "Hlásenie sa neodoslalo. Skúste to znova o minútu.",
+    "reportSend": "Odoslať hlásenie",
+    "couldNotSwitch": "Prepnutie sa nepodarilo",
+    "workspace": "Pracovný priestor",
+    "managePeople": "Spravovať ľudí",
+    "newWorkspace": "Nový pracovný priestor",
+    "notFoundTitle": "Stránka neexistuje",
+    "notFoundDescription": "Odkaz môže byť starý, alebo sa stránka presunula.",
+    "notFoundMissing": "Možno bola odstránená, alebo patrí do iného pracovného priestoru.",
+    "errorTitle": "Stránka sa nenačítala",
+    "tryAgain": "Skúsiť znova",
+    "errorText": "{app} nemohla načítať túto stránku. Vaše dáta sú v bezpečí. Skúste to o chvíľu znova.",
+    "workspaces": "Pracovné priestory",
+    "switchToWorkspace": "Prepnúť na {name}",
+    "itemsInWorkspace": "{items} v {name}"
+  },
+  "table": {
+    "name": "Názov",
+    "status": "Stav",
+    "type": "Typ",
+    "location": "Umiestnenie",
+    "used": "Využité",
+    "lastBackup": "Posledná záloha",
+    "perMonth": "Mesačne",
+    "apps": "Aplikácie",
+    "created": "Vytvorené",
+    "inboundRules": "Prichádzajúce pravidlá",
+    "outboundRules": "Odchádzajúce pravidlá",
+    "servers": "Servery",
+    "usage": "Využitie",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Odtlačok"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Zobraziť všetko",
+      "noMatches": "Žiadne zhody.",
+      "search": "Hľadať…"
+    },
+    "dialog": {
+      "close": "Zavrieť"
+    },
+    "copyButton": {
+      "copiedLabel": "Skopírované: {label}",
+      "copyLabel": "Kopírovať: {label}",
+      "copied": "Skopírované",
+      "copy": "Kopírovať"
+    },
+    "dataTable": {
+      "nothingHereYet": "Zatiaľ tu nič nie je."
+    },
+    "select": {
+      "select": "Vybrať…"
+    },
+    "commandSnippet": {
+      "label": "Príkaz: {label}"
+    },
+    "liveChart": {
+      "label": "Graf: {label}"
+    },
+    "status": {
+      "running": "Beží",
+      "starting": "Štartuje",
+      "stopping": "Zastavuje sa",
+      "off": "Vypnutý",
+      "error": "Chyba",
+      "awaitingApproval": "Čaká na schválenie"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Na potvrdenie napíšte <code>{text}</code>"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Vložte ho do Claude Code alebo iného agenta pripojeného k serveru MCP Soroi Deploy. Cez Soroi Deploy nájde dotknuté servery a aplikácie, opraví kód aplikácie a dá vám príkazy pre server.",
+      "copyPromptForAi": "Kopírovať prompt pre AI"
+    },
+    "deckCard": {
+      "new": "Nová",
+      "showTheFix": "Zobraziť opravu",
+      "notStated": "Neuvedené",
+      "madePublic": "Zverejnené",
+      "fixReleased": "Oprava vydaná",
+      "notTaggedYet": "Zatiaľ neoznačené",
+      "noFixYet": "Zatiaľ bez opravy",
+      "noFixedVersionYet": "Zatiaľ žiadna opravená verzia",
+      "replaces": ". Nahrádza {count, plural, one {# staršiu opravu} few {# staršie opravy} many {# staršej opravy} other {# starších opráv}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kritické opravy"
+    },
+    "patchPanel": {
+      "close": "Zavrieť"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Kritické zraniteľnosti tento týždeň",
+      "allVulnerabilities": "Všetky zraniteľnosti",
+      "noFixedVersionYet": "Zatiaľ žiadna opravená verzia"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Zraniteľnosti",
+      "noCriticalPatches": "Žiadne kritické opravy",
+      "theLast30Days": "Posledných 30 dní.",
+      "noneExploitedInThe": "Zatiaľ žiadna nie je aktívne zneužívaná.",
+      "feedsNotReadYet": "Zdroje zatiaľ nenačítané",
+      "nothingCriticalCameOut": "Za posledných 30 dní nevyšlo nič kritické pre PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu ani Arch.",
+      "theFirstReadOf": "Prvé načítanie zdrojov beží na pozadí a trvá niekoľko minút.",
+      "newSince": "{count, plural, one {# nová} few {# nové} many {# novej} other {# nových}} od vašej poslednej návštevy, {ago}.",
+      "nothingNew": "Od vašej poslednej návštevy nič nové, {ago}.",
+      "critical": "{count, plural, one {# kritická oprava} few {# kritické opravy} many {# kritickej opravy} other {# kritických opráv}} pre bežný webový stack.",
+      "exploited": "{count, plural, one {# už je aktívne zneužívaná} few {# už sú aktívne zneužívané} many {# už je aktívne zneužívaných} other {# už je aktívne zneužívaných}}.",
+      "feedsRead": "Zdroje načítané {ago}"
+    },
+    "copy": {
+      "command": "príkaz"
+    },
+    "patchFacts": {
+      "fixedIn": "Opravené vo verzii",
+      "noFixedVersionYet": "Zatiaľ žiadna opravená verzia",
+      "madePublic": "Zverejnené",
+      "fixReleased": "Oprava vydaná",
+      "notTaggedYet": "Zatiaľ neoznačené",
+      "noFixYet": "Zatiaľ bez opravy"
+    },
+    "fixedIn": "Opravené vo verzii {version}",
+    "patchCves": {
+      "fixes": "Táto oprava rieši {count, plural, one {# zraniteľnosť} few {# zraniteľnosti} many {# zraniteľnosti} other {# zraniteľností}}",
+      "source": "Zdroj"
+    },
+    "patchDetails": {
+      "andMore": " a {count} ďalšie",
+      "replaces": ". Nahrádza {count, plural, one {# staršiu opravu} few {# staršie opravy} many {# staršej opravy} other {# starších opráv}}: prechod na túto opraví aj ich problémy."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy nie je v tomto pracovnom priestore zapnutý",
+      "hasNoDeploySetup": "{workspaceName} zatiaľ nemá nastavený Deploy. Prepnite do pracovného priestoru, ktorý Deploy používa, alebo požiadajte jeho vlastníka, aby Deploy zapol.",
+      "signedInAs": "Prihlásený ako {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Vaše servery, databázy a faktúry sú v tomto pracovnom priestore. Jeho názov, členov a pozvánky spravujete v Soroi Account.",
+      "suspended": "Pozastavené",
+      "thisWorkspaceIsSuspended": "Tento pracovný priestor je pozastavený. Môžete si ho prezerať, ale nie meniť. Pre obnovenie kontaktujte podporu.",
+      "manageInSoroiAccount": "Spravovať v Soroi Account"
+    }
+  }
+}

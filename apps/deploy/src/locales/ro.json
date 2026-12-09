@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Deschide Soroi Account",
+      "signedInAs": "Conectat ca {email}. Profilul, parola, autentificarea în doi pași și sesiunile se gestionează în Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Parolă unică",
+      "passwordFor": "Parola pentru",
+      "throughTheSshTunnel": "Prin tunelul SSH:",
+      "localConnectionString": "șir de conectare local",
+      "copyItNowSoroi": "Copiaz-o acum. Soroi Deploy o arată doar de data aceasta. Aplicația o are deja în DATABASE_URL. Ai pierdut-o? Schimbă parola.",
+      "iSavedIt": "Am salvat-o",
+      "thePasswordFor": "Parola pentru",
+      "isReadyForYour": "este gata pentru propriile tale unelte. Soroi Deploy o arată o singură dată.",
+      "revealOnce": "Arată o dată"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Încă nu există bază de date",
+      "addADatabase": "Adaugă o bază de date",
+      "addDatabase": "Adaugă bază de date",
+      "postgresDatabase": "Bază de date Postgres",
+      "backupsAndRestore": "Copii de rezervă și restaurare",
+      "postgresStartsOnThe": "Postgres pornește pe server în unul-două minute.",
+      "hostFromApps": "Gazdă (din aplicații)",
+      "database": "Bază de date",
+      "user": "Utilizator",
+      "size": "Dimensiune",
+      "connectionsNow": "Conexiuni acum",
+      "lastBackup": "Ultima copie de rezervă",
+      "theAppGets": "Aplicația primește",
+      "theyShowAsKeys": ". Apar ca chei în fila Mediu.",
+      "rotatePassword": "Schimbă parola",
+      "deleteDatabase": "Șterge baza de date",
+      "connectFromYourComputer": "Conectează-te de pe computerul tău",
+      "postgresIsNotOpen": "Postgres nu este deschis spre internet. Îl accesezi prin SSH cu cheia serverului.",
+      "orOpenATunnel": "Sau deschide un tunel pentru psql sau dbee:",
+      "psqlAsksForThe": "psql cere parola. Pentru dbee, pune-o în locul lui PASSWORD. Arat-o o dată mai sus sau schimb-o ca să primești una nouă.",
+      "restoredCopies": "Copii restaurate",
+      "copiedOutOfA": "Copiată dintr-o copie de rezervă. Aplicația folosește în continuare propria bază de date: îndreaptă DATABASE_URL spre o copie sau copiază singur rândurile înapoi.",
+      "deleteCopy": "Șterge copia"
+    },
+    "databaseAccessFacts": {
+      "role": "Rol",
+      "env": "Mediu"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver sau DataGrip: activează „Over SSH” și folosește cheia ta SSH.",
+      "password": "Parolă",
+      "revealItOnceAbove": "Arat-o o dată mai sus"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Baze de date partajate",
+      "eachAppWithAccess": "Fiecare aplicație cu acces are propriul rol de autentificare. Rolul nu deține tabele: aplicația bazei de date sau proprietarul ei acordă ce poate citi. Încheierea accesului elimină rolul și nu șterge date.",
+      "usesTheDatabase": "{appName} folosește baza de date",
+      "of": "a aplicației",
+      "endAccess": "Încheie accesul",
+      "usesThisDatabase": "folosește această bază de date"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Unde rulează Postgres",
+      "onThisServer": "Pe acest server",
+      "freeShared": "Gratuit, partajat",
+      "dedicatedDatabase": "Bază de date dedicată",
+      "notAvailableHere": "Indisponibil aici",
+      "itsOwnDatabaseAnd": "Bază de date și utilizator proprii într-un Postgres lângă aplicațiile tale. Cu copii de rezervă, restaurabilă la orice minut. Ideal pentru aplicații mici.",
+      "aSeparateDatabaseServer": "Un server de baze de date separat, cu memorie și disc proprii, într-o rețea privată cu serverul. Pentru baze de date mari sau solicitate."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Elimină acest Postgres",
+      "removePostgres": "Elimină Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Baze de date",
+      "eachAppHasIts": "Fiecare aplicație are propria bază de date și un utilizator care o poate deschide doar pe ea. Aplicațiile ajung la Postgres ca dokkr-postgres:5432.",
+      "noDatabasesYet": "Încă nu există baze de date.",
+      "restoredCopy": "Copie restaurată"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Baze de date",
+      "postgresUsedBy": "Postgres {version} · folosit de",
+      "free": "· Gratuit",
+      "server": "Server {name}",
+      "connections": "Conexiuni",
+      "memory": "Memorie",
+      "lastWalArchived": "Ultimul WAL arhivat",
+      "theAppsPostgresAnd": "Aplicațiile ({mb}), Postgres ({mb2}) și sistemul ({mb3}) au nevoie de mai mult decât cei {mb4} ai serverului. Redimensionează serverul sau mută o aplicație.",
+      "noAppsYet": "încă nicio aplicație"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres pe {serverName}",
+      "usedBy": "folosit de {usedByText}",
+      "off": "Oprit",
+      "noneYet": "Încă niciuna",
+      "postgresOnYourApp": "Postgres pe serverele tale de aplicații",
+      "onYourAppServers": "Pe serverele tale de aplicații",
+      "onePostgresPerServer": "Un Postgres pe server, partajat de aplicațiile lui. Fiecare aplicație are propria bază de date și propriul utilizator.",
+      "postgresOnAppServers": "Postgres pe serverele de aplicații",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Încă nu sunt aplicații"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Deschide tunelul (lasă-l să ruleze)",
+      "n2ConnectWithPsql": "2. Conectează-te cu psql în alt terminal",
+      "orConnectDbeeIn": "Sau conectează dbee din Neovim la acest URL"
+    },
+    "tab": {
+      "itsServer": "serverul ei",
+      "give": "Dă-i aplicației {app} propria bază de date Postgres pe {server}. Gratuită, cu copii de rezervă și accesibilă doar aplicațiilor de pe acest server. Soroi Deploy setează DATABASE_URL pentru tine.",
+      "postgresIsOnIts": "Postgres este pe drum. Parola apare aici o singură dată.",
+      "onShared": "Pe Postgres-ul partajat de pe {server}. Doar aplicațiile de pe acest server se pot conecta.",
+      "backupsOffHere": "Copii de rezervă oprite aici",
+      "noneYet": "Încă niciuna",
+      "newPasswordSetThe": "Parolă nouă setată. Aplicația repornește cu ea. Arat-o o dată mai sus.",
+      "theDatabaseIsBeing": "Baza de date se șterge. Copiile de rezervă o păstrează până expiră.",
+      "theCopyIsBeing": "Copia se șterge."
+    },
+    "settings": {
+      "sshHost": "Gazdă SSH",
+      "sshUser": "Utilizator SSH",
+      "host": "Gazdă",
+      "port": "Port",
+      "database": "Bază de date",
+      "user": "Utilizator"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Accesul se încheie. Rolul dispare și nu se șterg date."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Postgres-ul partajat se elimină.",
+      "description": "Nu mai are nicio bază de date. Eliminarea lui eliberează {memory} de memorie pe server. O bază de date adăugată mai târziu va porni unul nou."
+    },
+    "sharedDatabases": {
+      "noApp": "Nicio aplicație"
+    },
+    "sharedDetail": {
+      "upTo": "până la {memory}",
+      "free": "{free} din {total} rămân libere pe server",
+      "noneYet": "Încă niciuna",
+      "archivingFailedSoroiDeploy": "Arhivarea a eșuat. Soroi Deploy reîncearcă."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Șterge jurnalele",
+      "soroiDeployDeletesEvery": "Soroi Deploy șterge toate liniile salvate ale acestei aplicații. Aplicația continuă să ruleze, iar liniile noi apar ca înainte."
+    },
+    "downloadLogsButton": {
+      "download": "Descarcă"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Urmărirea live s-a oprit",
+      "live": "Live",
+      "connecting": "Se conectează",
+      "timesInUtcKept": "Ore în UTC. Păstrate {RETENTION_DAYS} zile.",
+      "shownLines": "linii afișate",
+      "newLinesStoppedComing": "Nu mai sosesc linii noi: {message} Reîncarcă pagina ca să încerci din nou.",
+      "appLogs": "Jurnalele aplicației",
+      "loadOlderLines": "Încarcă linii mai vechi",
+      "newVersion": "Versiune nouă",
+      "jumpToLatest": "Salt la cele mai noi"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Caută în jurnale, apoi apasă Enter",
+      "searchLogs": "Caută în jurnale",
+      "clearSearch": "Golește căutarea",
+      "level": "Nivel",
+      "all": "Toate",
+      "warningsAndErrors": "Avertismente și erori",
+      "errors": "Erori",
+      "allOutput": "Toată ieșirea",
+      "standardOutput": "Ieșire standard",
+      "errorOutput": "Ieșire de eroare",
+      "soroiDeployEvents": "Evenimente Soroi Deploy"
+    },
+    "clear": {
+      "title": "Ștergi jurnalele aplicației {app}?",
+      "deleted": "{count, plural, one {S-a șters # linie} few {S-au șters # linii} other {S-au șters # de linii}}."
+    },
+    "download": {
+      "cut": "Au fost salvate cele mai noi {count} linii.",
+      "couldNotSaveThe": "Jurnalele nu au putut fi salvate."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# linie afișată} few {# linii afișate} other {# de linii afișate}}",
+      "noOlderLinesMatch": "Nicio linie mai veche nu se potrivește.",
+      "start": "Începutul jurnalului salvat. Soroi Deploy păstrează {days} zile.",
+      "noLinesMatchNew": "Nicio linie nu se potrivește. Liniile noi care se potrivesc apar aici.",
+      "noLogsYetWhat": "Încă nu există jurnale. Ce afișează aplicația apare aici o secundă mai târziu."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Rulează planul aprobat",
+      "reject": "Respinge",
+      "approve": "Aprobă",
+      "soroiDeployRunsThe": "Soroi Deploy rulează planul imediat după ce îl aprobi.",
+      "approveAndRun": "Aprobă și rulează",
+      "cost": "Cost:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# plan selectat} few {# planuri selectate} other {# de planuri selectate}}",
+      "destructivePlansAreApproved": "· planurile distructive se aprobă pe rând",
+      "reject": "Respinge {count}",
+      "nothingInThemRuns": "Nimic din ele nu rulează. Agenții trebuie să planifice din nou modificările.",
+      "approve": "Aprobă {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy le aprobă pe toate, apoi le rulează una după alta.",
+      "total": "Total:",
+      "leftOutOpenEach": "{count, plural, one {# plan distructiv omis} few {# planuri distructive omise} other {# de planuri distructive omise}}: {join}. Deschide-le pe fiecare ca să le aprobi separat."
+    },
+    "approvalDetail": {
+      "approvals": "Aprobări",
+      "destructive": "Distructiv",
+      "paid": "Cu plată",
+      "whatHappens": "Ce se întâmplă",
+      "exactlyTheseChangesRun": "La aprobare rulează exact aceste modificări. Datele nu se pot schimba după aprobare.",
+      "steps": "Pași",
+      "eachStepSStatus": "Starea fiecărui pas în timp ce rulează.",
+      "total": "Total",
+      "thisChangeIsFree": "Această modificare este gratuită.",
+      "planned": "Planificat pe {date}"
+    },
+    "approvalList": {
+      "approvals": "Aprobări",
+      "changesThatWaitFor": "Modificări care așteaptă un om. Agenții AI pot planifica modificări cu plată sau distructive, dar doar tu le poți aproba.",
+      "nothingWaitsForYou": "Nimic nu te așteaptă",
+      "whenAnAgentPlans": "Când un agent planifică o modificare cu plată sau distructivă, apare aici.",
+      "plansFrom": "{count} planuri de la {describePlanActor} ·",
+      "waiting": "{count, plural, one {# plan în așteptare} few {# planuri în așteptare} other {# de planuri în așteptare}}"
+    },
+    "approvalRow": {
+      "destructive": "Distructiv",
+      "paid": "Cu plată",
+      "select": "Selectează „{summary}”"
+    },
+    "expiryCountdown": {
+      "expires": "Expiră pe {utc}",
+      "expiresIn": "Expiră în",
+      "expired": "Expirat"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "planuri așteaptă aprobarea"
+    },
+    "cost": {
+      "free": "Gratuit",
+      "monthly": "{price}/lună",
+      "nowPlusMonthly": "{once} acum + {monthly}",
+      "onceNow": "{once} acum, o singură dată"
+    },
+    "actor": {
+      "mcp": "{agent} prin MCP",
+      "anAgent": "Un agent",
+      "assistant": "Asistent",
+      "user": "O persoană din Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Plan aprobat și finalizat.",
+      "thePlanDidNot": "Planul nu a rulat.",
+      "approvalFailedTryAgain": "Aprobarea a eșuat. Încearcă din nou.",
+      "planRejectedNothingChanged": "Plan respins. Nimic nu s-a schimbat.",
+      "rejectFailedTryAgain": "Respingerea a eșuat. Încearcă din nou.",
+      "approveADestructiveChange": "Aprobi o modificare distructivă?",
+      "approveThisChange": "Aprobi această modificare?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Aprobarea a eșuat. Încearcă din nou.",
+      "didNotRun": "nu a rulat.",
+      "approvedDone": "{count, plural, one {# plan aprobat și finalizat} few {# planuri aprobate și finalizate} other {# de planuri aprobate și finalizate}}.",
+      "partlyDone": "{count, plural, one {# plan finalizat} few {# planuri finalizate} other {# de planuri finalizate}}, {failed} nu: {reasons}",
+      "rejected": "{count, plural, one {# plan respins} few {# planuri respinse} other {# de planuri respinse}}.",
+      "rejectFailedTryAgain": "Respingerea a eșuat. Încearcă din nou.",
+      "rejectTitle": "Respingi {count, plural, one {# plan} few {# planuri} other {# de planuri}}?",
+      "approveTitle": "Aprobi {count, plural, one {# modificare} few {# modificări} other {# de modificări}}?",
+      "approveAndRun": "Aprobă și rulează {count}"
+    },
+    "detail": {
+      "monthlyCost": "Cost lunar"
+    },
+    "planStatus": {
+      "approved": "Aprobat",
+      "running": "Rulează",
+      "done": "Finalizat",
+      "rejected": "Respins",
+      "failed": "Eșuat",
+      "expired": "Expirat"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Implementează",
+      "manage": "Gestionează",
+      "deployNewestOn": "Implementează cel mai nou commit de pe {branch}",
+      "deployNewest": "Implementează cel mai nou commit de pe ramură",
+      "deployPending": "Implementează {image}, care așteaptă implementarea",
+      "deployTheCurrentImage": "Implementează din nou imaginea curentă",
+      "imageAppsDeployFrom": "Aplicațiile cu imagine se implementează din CI. Vezi fila CI.",
+      "start": "Pornește",
+      "restart": "Repornește",
+      "stop": "Oprește",
+      "deleteApp": "Șterge aplicația",
+      "stopApp": "Oprește aplicația",
+      "restartApp": "Repornește aplicația"
+    },
+    "appCard": {
+      "noServer": "Niciun server",
+      "waitingForDns": "așteaptă DNS",
+      "noDeploysYet": "Încă nicio implementare",
+      "andMore": "și încă {count}",
+      "noDomainAddOne": "Încă niciun domeniu. Adaugă unul în fila Domenii a aplicației.",
+      "noDomain": "Încă niciun domeniu."
+    },
+    "appDetail": {
+      "apps": "Aplicații",
+      "deploysByHand": "Implementare manuală",
+      "waitingForDns": "așteaptă DNS",
+      "deploysImagesFromCi": "Implementează imagini din CI",
+      "runsCiImagesYou": "Rulează imaginile CI pe care le implementezi",
+      "deploys": "Implementări",
+      "logs": "Jurnale",
+      "settings": "Setări",
+      "environmentCount": "Mediu ({count})",
+      "environment": "Mediu",
+      "database": "Bază de date",
+      "domains": "Domenii",
+      "metrics": "Metrici"
+    },
+    "appList": {
+      "apps": "Aplicații",
+      "yourAppsTheServers": "Aplicațiile tale, serverele pe care le partajează și fiecare implementare. Fă push pe ramura ta și Soroi Deploy o publică.",
+      "newApp": "Aplicație nouă"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "De ce are nevoie aplicația ta",
+      "build": "Build",
+      "aDockerfileOrA": "Un Dockerfile sau un package.json cu scripturi build și start. Soroi Deploy detectează și PHP, Python, Go și site-uri statice.",
+      "port": "Port",
+      "setThePortYour": "Setează portul pe care ascultă aplicația și ascultă pe toate interfețele (0.0.0.0), nu pe localhost. Aplicațiile care citesc PORT funcționează cu orice valoare.",
+      "files": "Fișiere",
+      "eachDeployReplacesThe": "Fiecare implementare înlocuiește containerul. Păstrează încărcările și fișierele SQLite într-un folder persistent, setat în setările aplicației. Pentru încărcări care trebuie să supraviețuiască pierderii serverului, atașează un bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Pune online prima ta aplicație",
+      "bringTheAppsYou": "Adu aplicațiile pe care le-ai construit. Soroi Deploy le rulează pe propriul tău server, la prețul serverului și nimic per aplicație.",
+      "newApp": "Aplicație nouă",
+      "connectGithubOrGitlab": "Conectează GitHub sau GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy vede depozitele pe care le permiți. Depozitul tău rămâne cum este.",
+      "pickARepoAnd": "Alege un depozit și un server",
+      "manySmallAppsShare": "Multe aplicații mici împart un server. Soroi Deploy face build din Dockerfile-ul tău sau detectează Node, PHP, Python, Go ori fișiere statice.",
+      "pushToDeploy": "Push pentru implementare",
+      "everyPushToThe": "Fiecare push pe ramură ajunge online cu HTTPS. Revii la orice implementare anterioară cu un clic."
+    },
+    "ciTab": {
+      "deployToken": "Token de implementare",
+      "yourCiSendsIt": "CI-ul tău îl trimite la hook-ul de implementare Soroi Deploy. Salvează-l ca secret CI cu numele SOROI_DEPLOY_TOKEN.",
+      "set": "setat",
+      "replaceToken": "Înlocuiește tokenul",
+      "replaceTheDeployToken": "Înlocuiești tokenul de implementare?",
+      "theOldTokenStops": "Vechiul token nu mai funcționează imediat. Actualizează secretul în CI.",
+      "createDeployToken": "Creează token de implementare",
+      "registryLogin": "Autentificare în registru",
+      "theServerPullsYour": "Serverul descarcă imaginea din registrul ei. Imaginea unui depozit privat este și ea privată, așa că serverul are nevoie de autentificare ca s-o descarce. Pentru GitHub (ghcr.io): numele tău de utilizator GitHub și un token clasic doar cu permisiunea read:packages. Imaginile publice nu au nevoie de autentificare. Soroi Deploy păstrează parola criptată și nu o arată niciodată.",
+      "registry": "Registru",
+      "soroiDeploySendsThis": "Soroi Deploy nu trimite această autentificare niciunui alt registru.",
+      "username": "Nume de utilizator",
+      "passwordOrToken": "Parolă sau token",
+      "saveLogin": "Salvează autentificarea",
+      "removeLogin": "Elimină autentificarea",
+      "workflowFiles": "Fișiere de workflow",
+      "buildAndPushThe": "Fă build și push imaginii în CI, apoi apelează Soroi Deploy. Fă commit unuia dintre acestea în depozitul tău. Versiunile cu token de spațiu de lucru folosesc un singur token CI din Setări pentru mai multe aplicații și numesc această aplicație în apel.",
+      "addTheCiSecret": "Adaugă secretul CI",
+      "registryLoginSaved": "Autentificarea în registru a fost salvată.",
+      "registryLoginRemoved": "Autentificarea în registru a fost eliminată.",
+      "workspaceTokenTab": "{title}, token de spațiu de lucru"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Aplicațiile pe care le poate implementa acest token",
+      "imageApps": "Aplicații cu imagine",
+      "none": "Niciuna",
+      "buildsFromGit": "face build din git"
+    },
+    "ciTokenRow": {
+      "created": "Creat",
+      "lastUsed": "folosit ultima dată",
+      "apps": "Aplicații",
+      "theTokenDeploysOnly": "Tokenul implementează doar aceste aplicații. Modificările se aplică la următorul apel CI.",
+      "saveApps": "Salvează aplicațiile",
+      "revoke": "Revocă",
+      "ciCallsWithThis": "Apelurile CI cu acest token nu mai funcționează imediat. Aplicațiile continuă să ruleze.",
+      "revokeToken": "Revocă tokenul",
+      "tokenAppsSaved": "Aplicațiile tokenului au fost salvate.",
+      "noApps": "Nicio aplicație",
+      "appsFor": "Aplicații pentru „{name}”",
+      "revokeTitle": "Revoci „{name}”?",
+      "tokenRevoked": "Token revocat.",
+      "revokeFailed": "Revocarea a eșuat."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "Tokenuri de implementare CI",
+      "oneTokenForSeveral": "Un token pentru mai multe aplicații, de ex. workflow-ul unui monorepo. CI-ul numește aplicația la fiecare apel, iar tokenul implementează doar aplicațiile pe care le listează. Tokenul de implementare propriu al fiecărei aplicații continuă să funcționeze.",
+      "newCiToken": "Token CI nou",
+      "newCiDeployToken": "Token nou de implementare CI",
+      "soroiDeployShowsThe": "Soroi Deploy arată tokenul o singură dată. Salvează-l ca secret CI SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Creează token",
+      "name": "Nume",
+      "whereItIsUsed": "Unde este folosit, de ex. depozitul."
+    },
+    "deployLogViewer": {
+      "logStreams": "Fluxuri de jurnal",
+      "theLogStreamStopped": "Fluxul de jurnal s-a oprit: {message}",
+      "deployLog": "Jurnalul implementării",
+      "jumpToLatest": "Salt la cele mai noi",
+      "build": "Build",
+      "release": "Release",
+      "deploy": "Implementare",
+      "runtime": "Rulare",
+      "lineCount": "{count, plural, one {# linie} few {# linii} other {# de linii}}",
+      "olderNotShown": "{count} mai vechi neafișate",
+      "copyLog": "jurnal",
+      "noLinesYetThe": "Încă nu există linii. Agentul serverului le trimite în timpul build-ului.",
+      "noLinesInThe": "Nu există linii în fluxurile alese."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Copiază-l acum și salvează-l ca secret CI {secretName}. Soroi Deploy păstrează doar un hash și nu îl mai poate arăta.",
+      "deployToken": "token de implementare"
+    },
+    "deploymentPanel": {
+      "deploy": "Implementează",
+      "closeLog": "Închide jurnalul",
+      "thisLogWasToo": "Acest jurnal a fost prea lung. Soroi Deploy i-a păstrat începutul.",
+      "deployNumber": "Implementarea #{number}",
+      "took": "a durat {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Rulează acum",
+      "log": "Jurnal",
+      "rollBackToThis": "Revino la aceasta",
+      "soroiDeployRunsThis": "Soroi Deploy rulează din nou imaginea acestei implementări cu variabilele de mediu de azi. Comanda de release nu rulează. Următorul tău push se implementează ca de obicei.",
+      "rollBack": "Revino",
+      "rollBackTitle": "Revii la implementarea #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI-ul a trimis {image}. Așteaptă până apeși Implementează și rămâne până când acea implementare e online.",
+      "deploys": "Implementări",
+      "showOlderDeploys": "Arată implementările mai vechi",
+      "rollBack": "Revino",
+      "ciSentCommit": "CI-ul a trimis {image} (commit {commit}). Așteaptă până apeși Implementează și rămâne până când acea implementare e online.",
+      "noDeploysPushTo": "Încă nicio implementare. Fă push pe {branch} sau apasă Implementează.",
+      "noDeploysPush": "Încă nicio implementare. Fă push pe ramură sau apasă Implementează.",
+      "noDeploysCi": "Încă nicio implementare. CI-ul tău pornește una prin hook-ul de implementare: vezi fila CI."
+    },
+    "dnsInstructions": {
+      "type": "Tip",
+      "name": "Nume",
+      "value": "Valoare",
+      "ipv4Address": "Adresă IPv4",
+      "signInWhereThe": "Autentifică-te acolo unde se gestionează DNS-ul pentru",
+      "isManagedUsuallyThe": "(de obicei registrarul de la care l-ai cumpărat) și deschide înregistrările DNS.",
+      "findTheARecord": "Găsește înregistrarea A cu numele",
+      "ifItExistsFor": ". Dacă există, de exemplu indică spre un server vechi, schimbă-i valoarea în",
+      "ifItDoesNot": ". Dacă nu există, adaug-o.",
+      "deleteAnyAaaaOr": "Șterge orice înregistrare AAAA sau CNAME cu același nume. Ar trimite unii vizitatori în altă parte.",
+      "saveSoroiDeployChecks": "Salvează. Soroi Deploy verifică domeniul la fiecare 5 minute și activează HTTPS când indică aici. De obicei durează câteva minute, cel mult o zi."
+    },
+    "domainOverview": {
+      "domains": "Domenii",
+      "yourDomainsStayAt": "Domeniile tale rămân la registrarul sau furnizorul tău DNS. Îndreaptă fiecare spre serverul aplicației sale cu o înregistrare A. Soroi Deploy îl servește apoi prin HTTPS.",
+      "addDomain": "Adaugă domeniu",
+      "noDomainsYet": "Încă niciun domeniu",
+      "openAnAppAnd": "Deschide o aplicație și adaugă un domeniu în fila Domenii. Soroi Deploy arată apoi înregistrarea de setat la furnizorul DNS.",
+      "app": "Aplicația {name}",
+      "pointsAt": "Indică spre",
+      "httpsIsOn": ". HTTPS este activ."
+    },
+    "domainsTab": {
+      "domains": "Domenii",
+      "eachDomainGetsHttps": "Fiecare domeniu primește singur HTTPS când DNS-ul indică spre server.",
+      "noDomainsYet": "Încă niciun domeniu.",
+      "remove": "Elimină",
+      "removeDomain": "Elimină domeniul",
+      "addADomain": "Adaugă un domeniu",
+      "domain": "Domeniu",
+      "yourDnsStaysWhere": "DNS-ul tău rămâne unde este. După ce adaugi domeniul, Soroi Deploy arată înregistrarea A de setat la furnizorul DNS și o verifică.",
+      "addDomain": "Adaugă domeniu",
+      "answersOnIp": "Aplicația răspunde la adresa serverului {ip} până adaugi unul.",
+      "dnsHostedBySoroi": "DNS găzduit de Soroi Deploy",
+      "dnsAtYourProvider": "DNS la furnizorul tău",
+      "removeTitle": "Elimini {domain}?",
+      "theAppStopsAnswering": "Aplicația nu mai răspunde pe el. Soroi Deploy șterge înregistrările pe care le-a creat pentru el.",
+      "theAppStopsAnswering2": "Aplicația nu mai răspunde pe el. Elimină înregistrarea și la furnizorul tău DNS."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Lipește un fișier .env",
+      "copyTheAppS": "Copiază .env-ul aplicației de pe serverul vechi. Numele existente primesc noua valoare.",
+      "envContents": "Conținutul .env",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "{count, plural, one {S-a salvat # variabilă} few {S-au salvat # variabile} other {S-au salvat # de variabile}}. Implementează ca să le folosești.",
+      "oneNameValuePer": "Câte un NUME=valoare pe linie. Comentariile și PORT sunt omise.",
+      "saveCount": "Salvează {count, plural, one {# variabilă} few {# variabile} other {# de variabile}}",
+      "saveVariables": "Salvează variabilele"
+    },
+    "envTab": {
+      "environmentVariables": "Variabile de mediu",
+      "yourAppReadsThem": "Aplicația le citește la rulare. Modificările se aplică la următoarea implementare.",
+      "noVariablesYetAdd": "Încă nicio variabilă. Adaugă aici DATABASE_URL, chei API și alte setări, nu în depozit.",
+      "set": "setată",
+      "changed": "modificată {timeAgo}",
+      "theAppKeepsThe": "Aplicația păstrează valoarea veche până la următoarea implementare. Soroi Deploy nu poate arăta sau restaura valoarea.",
+      "removeVariable": "Elimină variabila",
+      "name": "Nume",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Valoare",
+      "hiddenAsYouType": "Ascunsă în timp ce scrii. Doar o linie: rândurile noi nu sunt permise.",
+      "saved": "S-a salvat {names}. Implementează ca s-o folosești.",
+      "removeKey": "Elimină {key}",
+      "removeKeyTitle": "Elimini {key}?",
+      "replaceKey": "Înlocuiește {key}",
+      "addAVariable": "Adaugă o variabilă",
+      "replaceValue": "Înlocuiește valoarea",
+      "addVariable": "Adaugă variabila"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: neconfigurat",
+      "connect": "Conectează {name}",
+      "notSetUp": "{name} nu este încă configurat pe acest Soroi Deploy."
+    },
+    "gitConnections": {
+      "connectYourCode": "Conectează-ți codul",
+      "gitConnections": "Conexiuni Git",
+      "connected": "Conectat:",
+      "soroiDeployStopsSeeing": "Soroi Deploy nu mai vede aceste depozite. Aplicațiile care se implementează din ele trebuie șterse mai întâi.",
+      "disconnect": "Deconectează",
+      "chooseGithubRepos": "Alege depozite GitHub",
+      "githubAndGitlabAre": "GitHub și GitLab nu sunt încă configurate pe acest Soroi Deploy. Poți totuși implementa imagini din propriul CI.",
+      "soroiDeployDeploysEvery": "Soroi Deploy implementează fiecare push pe ramura ta. Conectează GitHub sau GitLab o dată și alege depozitele când adaugi aplicații. Nimic nu se schimbă în depozitul tău.",
+      "disconnectLabel": "Deconectează {provider} {account}",
+      "disconnectTitle": "Deconectezi {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Sugestii"
+    },
+    "metricsTab": {
+      "liveUsage": "Utilizare în timp real",
+      "fromTheServerAgent": "din semnalele agentului serverului",
+      "cpu100IsOne": "CPU, 100% înseamnă un nucleu",
+      "last24Hours": "Ultimele 24 de ore",
+      "averageCpu": "CPU mediu",
+      "averageMemory": "Memorie medie",
+      "memoryNow": "Memorie acum",
+      "imageOnDisk": "Imagine pe disc",
+      "persistentData": "Date persistente",
+      "restarts": "Reporniri",
+      "memoryOfWhatThe": "Memorie din cât îi poate da serverul",
+      "memoryOfLimit": "Memorie din limita sa de {limit} MB",
+      "serverPageComparesOn": "Pagina serverului compară toate aplicațiile de pe {name} și spune când e momentul pentru unul mai mare.",
+      "serverPageComparesAll": "Pagina serverului compară toate aplicațiile de pe server și spune când e momentul pentru unul mai mare."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Mută pe alt server",
+      "retryTheMove": "Reîncearcă mutarea",
+      "theWorkspaceHasNo": "Spațiul de lucru nu are alt server de aplicații pregătit. Lansează unul mai întâi.",
+      "pickAServer": "Alege un server",
+      "planTheMove": "Planifică mutarea",
+      "moveTheApp": "Mută aplicația",
+      "theMoveStartedIts": "Mutarea a început. Progresul apare în partea de sus a paginii.",
+      "moveStopped": "Mutarea pe {server} s-a oprit: {error}",
+      "theNewServer": "noul server",
+      "unknownError": "eroare necunoscută",
+      "explain": "Soroi Deploy copiază baza de date și folderul persistent, pornește aceeași versiune pe noul server și mută domeniile. Aplicațiile cu date sunt indisponibile câteva minute."
+    },
+    "moveProgress": {
+      "movingStepOf": "Se mută de pe {source} pe {target}. Pasul {step} din {steps}: {phaseLabel}",
+      "moveProgress": "Progresul mutării",
+      "theMoveFailed": "Mutarea de pe {source} pe {target} a eșuat: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Mutarea de pe {source} pe {target} s-a oprit: {error}. Reîncearcă din Setări.",
+      "theMoveFailedAnd": "Mutarea de pe {source} pe {target} a eșuat și a fost anulată: {error}. Aplicația rulează din nou pe {sourceServer}.",
+      "theAppMovedDomains": "Aplicația s-a mutat de pe {source} pe {target}. Domeniile cu DNS propriu trebuie să aibă înregistrarea A îndreptată spre noul server; fila Domenii arată când ajung la el."
+    },
+    "newApp": {
+      "appName": "Numele aplicației",
+      "lowercaseLettersDigitsAnd": "Litere mici, cifre și cratime.",
+      "source": "Sursă",
+      "firstImageOptional": "Prima imagine (opțional)",
+      "yourCiSendsLater": "CI-ul tău trimite imaginile ulterioare la hook-ul de implementare Soroi Deploy. Fila CI a aplicației are fragmentul.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Server",
+      "port": "Port",
+      "thePortYourApp": "Portul pe care ascultă aplicația în propriul container. Aplicațiile nu împart niciodată un container, deci nu se pot ciocni: 3000 e bun pentru toate. Soroi Deploy setează PORT la el.",
+      "domainOptional": "Domeniu (opțional)",
+      "needsPostgres": "Necesită Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy setează DATABASE_URL înainte de prima implementare.",
+      "perMonth": "Pe lună",
+      "createApp": "Creează aplicația",
+      "addDomain": "Adaugă domeniu",
+      "buildRepo": "Construiește {repo} ({branch}) din Dockerfile-ul său sau detectează limbajul",
+      "branch": "ramură",
+      "buildYourRepoFrom": "Construiește-ți repo-ul din Dockerfile-ul său sau detectează limbajul",
+      "runTheImagesYour": "Rulează imaginile pe care CI-ul tău le trimite la hook-ul de implementare Soroi Deploy",
+      "launchASmallApp": "Pornește un server mic de aplicații cu Docker, HTTPS și backup zilnic",
+      "runOn": "Rulează-o pe {server}, lângă celelalte aplicații",
+      "runOnYours": "Rulează-o pe serverul tău, lângă celelalte aplicații",
+      "serveOn": "Servește-o la {url} cu HTTPS automat",
+      "deployNowAndAgain": "Implementează acum și din nou la fiecare push",
+      "waitForTheFirst": "Așteaptă prima imagine din CI-ul tău",
+      "githubOrGitlabRepo": "Repo GitHub sau GitLab",
+      "imageFromMyCi": "Imagine din CI-ul meu",
+      "exclVatBilledBy": "Fără TVA. Facturat pe oră, plafonat la acest preț.",
+      "appsShareTheServer": "Aplicațiile împart serverul pe care îl plătești deja.",
+      "reviewPlan": "Verifică planul",
+      "nothingHappensUntilYou": "Nu se întâmplă nimic până nu aprobi planul pe ecranul următor.",
+      "theFirstDeployStarts": "Prima implementare pornește imediat. Jurnalul ei live se deschide apoi."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Conectează GitHub sau GitLab ca să alegi un repo. Revii aici după aceea.",
+      "account": "Cont",
+      "repository": "Repository",
+      "branch": "Ramură",
+      "everyPushToIt": "Fiecare push în ea se implementează.",
+      "noReposSharedWith": "Niciun repo partajat cu Soroi Deploy",
+      "searchRepos": "Caută repo-uri",
+      "noRepoMatches": "Niciun repo nu se potrivește.",
+      "searchBranches": "Caută ramuri",
+      "pickARepoFirst": "Alege mai întâi un repo",
+      "noBranchMatches": "Nicio ramură nu se potrivește."
+    },
+    "serverChoice": {
+      "server": "Server",
+      "newSmallServer": "Server mic nou",
+      "mo": "{cents}/lună",
+      "stillSettingUpThe": "Încă se configurează. Aplicația se implementează când e gata.",
+      "pricesAreUnavailableRight": "Prețurile nu sunt disponibile acum.",
+      "fits": "Potrivit pentru: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Imagini din CI",
+      "yourCiSendsEach": "CI-ul tău trimite fiecare imagine nouă la hook-ul de implementare Soroi Deploy.",
+      "deployEachImageCi": "Implementează imediat fiecare imagine trimisă de CI",
+      "startCommand": "Comandă de pornire",
+      "replacesTheCmdOf": "Înlocuiește CMD-ul fiecărei imagini. Gol: fiecare imagine rulează propriul CMD. CI-ul construiește imaginile, deci modul de build, folderul rădăcină și calea Dockerfile nu se aplică.",
+      "build": "Build",
+      "buildTimeVariablesReach": "Variabilele de build ajung la un Dockerfile doar ca secrete BuildKit, niciodată ca build args.",
+      "branch": "Ramură",
+      "rootDirectory": "Folder rădăcină",
+      "forAMonorepoE": "Pentru un monorepo, de ex. apps/web.",
+      "buildMode": "Mod de build",
+      "buildCommand": "Comandă de build",
+      "emptyTheDetectedDefault": "Gol: implicitul detectat.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Calea Dockerfile",
+      "emptyTheImageS": "Gol: comanda proprie a imaginii.",
+      "run": "Rulare",
+      "port": "Port",
+      "insideTheAppS": "În containerul propriu al aplicației, deci nu se poate ciocni cu alte aplicații. Soroi Deploy setează PORT la el și trimite traficul acolo.",
+      "healthCheckPath": "Calea verificării de sănătate",
+      "mustAnswer2xxOr": "Trebuie să răspundă 2xx sau 3xx înainte ca traficul să fie mutat.",
+      "releaseCommand": "Comandă de release",
+      "runsOnceInThe": "Rulează o dată în versiunea nouă înainte ca traficul să fie mutat, de ex. migrări. Imaginea are nevoie de sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Folder persistent",
+      "filesHereSurviveDeploys": "Fișierele de aici rămân după implementări și reporniri, de ex. /app/data pentru o aplicație care scrie data/board.json. Gol pentru niciunul.",
+      "appData": "/app/data",
+      "resources": "Resurse",
+      "reservedMemory": "Memorie rezervată",
+      "inMbFrom64": "În MB, de la 64 la 65536.",
+      "reservedCpu": "CPU rezervat",
+      "coresEG0": "Nuclee, de ex. 0.5.",
+      "reset": "Resetează",
+      "saveSettings": "Salvează setările",
+      "usesYourDockerfileWhen": "Folosește Dockerfile-ul tău dacă repo-ul are unul, altfel detectează limbajul.",
+      "alwaysBuildsTheDockerfile": "Construiește mereu Dockerfile-ul de mai jos.",
+      "detectsNodePhpPython": "Detectează Node, PHP, Python, Go sau fișiere statice și construiește fără Dockerfile.",
+      "usesFreeMemoryAnd": "Folosește memoria și CPU-ul libere când are nevoie, de ex. pentru build-uri sau vârfuri, și cedează aplicațiilor rezervate. Ideal pentru aplicații care stau mai mult inactive.",
+      "keepsThisMemoryAnd": "Ține această memorie și acest CPU libere pentru aplicație. Aplicația nu poate folosi mai mult. Ideal pentru aplicații care trebuie să răspundă mereu rapid.",
+      "eachImageGoesLive": "Fiecare imagine devine live imediat ce CI-ul o trimite.",
+      "theNewestImageWaits": "Cea mai nouă imagine așteaptă până apeși Implementează.",
+      "pushesToItDeploy": "Push-urile în ea se implementează.",
+      "deploysOnlyWhenYou": "Implementează doar când apeși Implementează.",
+      "deployOnPushTo": "Implementează la fiecare push în {branch}",
+      "deployOnPush": "Implementează la fiecare push în ramură",
+      "auto": "Auto",
+      "detectLanguage": "Detectează limbajul",
+      "serverResourcesUsed": "{name} are {cores} vCPU și {memory} GB memorie, {used} GB folosiți acum.",
+      "serverResources": "{name} are {cores} vCPU și {memory} GB memorie.",
+      "reserved": "Rezervat",
+      "changesTakeEffectWith": "Modificările se aplică la următoarea implementare.",
+      "noChangesYet": "Încă nicio modificare."
+    },
+    "sourceCard": {
+      "source": "Sursă",
+      "thenCommitAWorkflow": "Apoi fă commit unui workflow din",
+      "ciTab": "fila CI",
+      "buildOnTheServer": "Construiești pe server din git?",
+      "everyDeployBuildsThe": "Fiecare implementare construiește din nou ramura pe serverul aplicației. Nimic nu repornește acum: versiunea care rulează servește până la următoarea implementare.",
+      "buildFromGit": "Construiește din git",
+      "keepTheStartCommand": "Păstrează comanda de pornire pentru imaginile din CI",
+      "runImagesFromCi": "Rulează în schimb imagini din CI",
+      "runImagesFromCi2": "Rulezi imagini din CI?",
+      "forAppsTooHeavy": "Pentru aplicații prea grele ca să fie construite pe acest server. Push-urile nu se mai implementează; CI-ul tău construiește imaginea și o trimite la Soroi Deploy. Nimic nu repornește acum. Soroi Deploy păstrează legătura cu repository-ul, deci revenirea e un singur pas.",
+      "runImagesFromCi3": "Rulează imagini din CI",
+      "changeSource": "Schimbă sursa",
+      "yourCiBuildsThe": "CI-ul tău construiește imaginea și o trimite la hook-ul de implementare Soroi Deploy. Nimic nu se construiește pe server.",
+      "buildThisRepositoryOn": "Construiește acest repository pe server",
+      "buildsRepo": "Soroi Deploy construiește {repo} pe server la fiecare implementare.",
+      "buildsTheRepo": "Soroi Deploy construiește repository-ul pe server la fiecare implementare.",
+      "buildRepo": "Construiește {repo} pe server",
+      "replacesCmd": "{command} înlocuiește CMD-ul fiecărei imagini.",
+      "restoresCmd": "Fiecare imagine rulează propriul CMD. Revenirea la git restabilește {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Conectează-te ca root cu una dintre <link>cheile tale SSH</link>.",
+      "sshIntoTheApp": "SSH în containerul aplicației",
+      "theAppHasNo": "Aplicația nu are încă un container care rulează. Implementeaz-o mai întâi.",
+      "sshIntoTheServer": "SSH pe server",
+      "eachDeployStartsA": "Fiecare implementare pornește un container nou cu un nume nou. Comanda îl folosește pe cel live.",
+      "filesYouChangeIn": "Fișierele pe care le modifici în container dispar la următoarea implementare.",
+      "onlyFilesIn": "Doar fișierele din {path} rămân după următoarea implementare."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Încă nu sunt cifre live. Vin cu următorul semnal.",
+      "cpu": "CPU",
+      "memory": "Memorie"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Alege o aplicație"
+    },
+    "deployCommit": {
+      "rollbackTo": "Revino la #{number}",
+      "rollback": "Revino"
+    },
+    "limitPicker": {
+      "customValue": "{label}, valoare personalizată"
+    },
+    "status": {
+      "notDeployedYet": "Încă neimplementată",
+      "deploying": "Se implementează",
+      "live": "Live",
+      "deployFailed": "Implementarea a eșuat",
+      "stopped": "Oprită",
+      "queued": "În coadă",
+      "building": "Se construiește",
+      "releasing": "Release",
+      "failed": "Eșuat",
+      "cancelled": "Anulat",
+      "replaced": "Înlocuit",
+      "waitingForDns": "Așteaptă DNS",
+      "active": "Activ",
+      "notReachable": "Inaccesibil",
+      "offline": "Offline",
+      "diskImage": "imagine {size}",
+      "diskData": "date {size}",
+      "diskLine": "Disc {size} · {parts}",
+      "noAppsYet": "Încă nu sunt aplicații",
+      "fitNoData": "{apps}, încă fără date live",
+      "fitFree": "{apps}, {free}% RAM liber"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Implementare manuală",
+      "fromCi": "Din CI",
+      "rollback": "Revenire",
+      "restartWithNewSettings": "Repornire cu setări noi",
+      "movedToAnotherServer": "Mutată pe alt server",
+      "securityPatch": "Patch de securitate"
+    },
+    "advice": {
+      "upgrade": "Treci la {type} ({delta})",
+      "move": "Mută {app} pe un server nou"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "prin MCP",
+      "for": "pentru {name}",
+      "assistant": "Asistent",
+      "operator": "Operator",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Utilizator șters"
+    },
+    "auditEventItem": {
+      "subject": "Obiect",
+      "hideDetails": "Ascunde detaliile"
+    },
+    "auditFilters": {
+      "event": "Eveniment",
+      "subject": "Obiect",
+      "clearSubjectFilter": "Șterge filtrul de obiect",
+      "allEvents": "Toate evenimentele",
+      "allSubjects": "Toate obiectele"
+    },
+    "auditTimeline": {
+      "auditLog": "Jurnal de audit",
+      "everyChangeInThis": "Fiecare modificare din acest spațiu de lucru: cine a planificat-o, cine a aprobat-o și ce a rulat. Acțiunile agenților apar în plasma.",
+      "loadOlderEvents": "Încarcă evenimente mai vechi",
+      "noEventsMatch": "Niciun eveniment nu se potrivește",
+      "noEventsYet": "Încă nu sunt evenimente",
+      "clearAFilterTo": "Șterge un filtru ca să vezi mai mult.",
+      "changesToThisWorkspace": "Modificările acestui spațiu de lucru apar aici."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Detașează",
+      "location": "Locație",
+      "folder": "Folder",
+      "detachBucket": "Detașează bucketul",
+      "appStorageIsNot": "Stocarea aplicațiilor nu este încă configurată pe acest Soroi Deploy. Operatorul setează APP_BUCKETS_S3_ACCESS_KEY și APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Păstrează fișierele încărcate într-un bucket, ca să supraviețuiască pierderii serverului.",
+      "noBucketsYet": "Încă nu sunt bucketuri.",
+      "thenAttachItHere": ", apoi atașează-l aici.",
+      "createOneInBuckets": "Creează unul în Buckets",
+      "keepUploadsInA2": "Păstrează fișierele încărcate într-un bucket, ca să supraviețuiască pierderii serverului. Mai multe aplicații pot împărți un bucket.",
+      "searchBuckets": "Caută bucketuri…",
+      "ownFolderInThe": "Folder propriu în bucket",
+      "attachBucket": "Atașează bucket",
+      "soroiDeploySetsThese": "Soroi Deploy le setează la fiecare implementare. Variabilele tale cu aceleași nume au prioritate.",
+      "wholeBucket": "Tot bucketul",
+      "theAppGetsThe": "Aplicația primește tot bucketul.",
+      "attached": "Bucket atașat la {app}.",
+      "detached": "Bucket detașat de la {app}.",
+      "filesSurvive": "Fișierele din {bucket} supraviețuiesc implementărilor și pierderii serverului.",
+      "ownFolder": "Aplicația primește {prefix} ca S3_PREFIX, ca să nu suprascrie fișierele altor aplicații."
+    },
+    "bucketList": {
+      "missing": "lipsește",
+      "none": "Niciunul",
+      "actions": "Acțiuni",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "Stocare de obiecte S3 pentru fișierele aplicațiilor tale: încărcări, imagini, exporturi. Supraviețuiesc pierderii unui server.",
+      "objectStorageIsBilled": "Object Storage se facturează separat.",
+      "seeObjectStoragePrices": "Vezi prețurile Object Storage",
+      "appStorageIsNot": "Stocarea aplicațiilor nu este încă configurată pe acest Soroi Deploy. Operatorul setează APP_BUCKETS_S3_ACCESS_KEY și APP_BUCKETS_S3_SECRET_KEY, chei dintr-un proiect Object Storage separat.",
+      "noBucketsYet": "Încă nu sunt bucketuri",
+      "createABucketThen": "Creează un bucket, apoi atașează-l la o aplicație în setările ei. Soroi Deploy setează variabilele S3 la implementare.",
+      "wholeBucket": "tot bucketul"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Indisponibil pe acest Soroi Deploy",
+      "bucketsAreOnlyFor": "Bucketurile sunt doar pentru proprietarul acestui Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Creează bucket",
+      "aPrivateS3Bucket": "Un bucket S3 privat. Atașează-l la aplicații în setările lor.",
+      "name": "Nume",
+      "n3To63Lowercase": "Între 3 și 63 de litere mici, cifre și cratime. Unic în tot Object Storage.",
+      "location": "Locație",
+      "pickTheOneNext": "Alege-o pe cea de lângă serverele tale de aplicații.",
+      "cancel": "Anulează"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Șterge bucketul"
+    },
+    "created": "Bucketul „{name}” a fost creat.",
+    "deleted": "Bucketul „{name}” a fost șters.",
+    "deleteLabel": "Șterge bucketul {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Paleta de comenzi",
+      "searchPagesAndActions": "Caută pagini și acțiuni…",
+      "esc": "esc",
+      "noPageOrAction": "Nicio pagină sau acțiune nu se potrivește.",
+      "recent": "Recente",
+      "move": "mută",
+      "open": "deschide",
+      "toggle": "comută",
+      "rebootServer": "Repornește serverul",
+      "deploy": "Implementează",
+      "goTo": "Mergi la"
+    },
+    "resourceCommands": {
+      "apps": "Aplicații",
+      "servers": "Servere",
+      "resources": "Resurse"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Aplicații Soroi"
+    },
+    "newApp": "Aplicație nouă",
+    "launchServer": "Pornește server",
+    "actions": "Acțiuni",
+    "goTo": "Mergi la",
+    "openFirewall": "Deschide firewallul {name}",
+    "openResource": "Deschide {name}",
+    "deployApp": "Implementează {name}",
+    "detailDeploy": "implementează",
+    "appLogs": "Jurnale pentru {name}",
+    "detailLastDeploy": "ultima implementare",
+    "rebootServer": "Repornește {name}",
+    "detailReboot": "repornește"
+  },
+  "common": {
+    "exclVat": "{price}, fără TVA",
+    "perMonth": "{price}/lună",
+    "now": "{price} acum",
+    "confirm": "Confirmă",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} z"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Costuri",
+      "whatYourCloudResources": "Cât costă resursele tale cloud pe lună, fără TVA.",
+      "pricesAreUnavailableRight": "Prețurile nu sunt disponibile acum, deci Soroi Deploy nu poate aduna costurile tale. Încearcă din nou peste câteva minute.",
+      "nothingToPayFor": "Încă nimic de plătit",
+      "serversExtraDisksAnd": "Serverele, discurile suplimentare și adresele IP apar aici cu prețul lunar.",
+      "launchServer": "Pornește server",
+      "totalPerMonth": "Total pe lună",
+      "soroiDeployItself": "Soroi Deploy însuși",
+      "theServerSoroiDeploy": "Serverul pe care rulează Soroi Deploy. Doar tu îl vezi.",
+      "servers": "Servere",
+      "otherResources": "Alte resurse",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· facturat separat.",
+      "seeObjectStoragePrices": "Vezi prețurile Object Storage",
+      "note": "Estimare după prețurile de listă actuale, fără TVA. Serverele se facturează pe oră, plafonat la prețul lunar. Factura ta este cea care contează.",
+      "notInThePrice": "Nu este în lista de prețuri",
+      "unpriced": "{count, plural, one {# element nu este în lista de prețuri și este omis.} few {# elemente nu sunt în lista de prețuri și sunt omise.} other {# de elemente nu sunt în lista de prețuri și sunt omise.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Nu este în lista de prețuri"
+    },
+    "otherCostRow": {
+      "extraDisk": "Disc suplimentar",
+      "primaryIp": "IP primar",
+      "floatingIp": "IP flotant",
+      "loadBalancer": "Echilibrator de sarcină",
+      "snapshot": "Snapshot"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domeniu} few {# domenii} other {# de domenii}}",
+    "buckets": "{count, plural, one {# bucket} few {# bucketuri} other {# de bucketuri}}",
+    "servers": "{count, plural, one {# server} few {# servere} other {# de servere}}",
+    "rules": "{count, plural, one {# regulă} few {# reguli} other {# de reguli}}",
+    "firewalls": "{count, plural, one {# firewall} few {# firewalluri} other {# de firewalluri}}",
+    "apps": "{count, plural, one {# aplicație} few {# aplicații} other {# de aplicații}}",
+    "volumes": "{count, plural, one {# volum} few {# volume} other {# de volume}}",
+    "keys": "{count, plural, one {# cheie} few {# chei} other {# de chei}}",
+    "databases": "{count, plural, one {# bază de date} few {# baze de date} other {# de baze de date}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Postgres gestionat în Soroi · Soroi Deploy",
+      "description": "Un serviciu de bază de date Postgres gestionat: backup la câteva minute, restaurare la orice minut din ultimele 14 zile, acces privat sau public. Prețuri lunare de la Soroi Deploy."
+    },
+    "hero": {
+      "title": "Pornește o bază de date Postgres gestionată în Soroi",
+      "lead": "Alege o dimensiune și o locație și copiază șirul de conexiune în aplicația ta. Soroi Deploy ține baza de date pornită și îi face backup toată ziua.",
+      "create": "Creează o bază de date",
+      "agent": "Configureaz-o cu un agent AI",
+      "invited": "Deocamdată Soroi Deploy este deschis spațiilor de lucru invitate.",
+      "anatomyLabel": "Șirul de conexiune pe care îl primești, parte cu parte"
+    },
+    "anatomy": {
+      "user": "Utilizatorul tău",
+      "password": "Afișată o dată",
+      "host": "Adresă privată",
+      "database": "Prima ta bază de date",
+      "tls": "Mereu TLS"
+    },
+    "engines": {
+      "title": "Ce baze de date",
+      "text": "PostgreSQL 17 sau 16, dacă aplicația ta are nevoie. Adaugă oricând mai multe baze de date și utilizatori. MySQL, MariaDB și Redis nu sunt oferite."
+    },
+    "plans": {
+      "title": "Dimensiuni și prețuri",
+      "text": "Fiecare bază de date are propriul CPU, memorie și disc. Interogările altora nu rulează pe ea.",
+      "columns": {
+        "size": "Dimensiune",
+        "cpu": "CPU",
+        "memory": "Memorie",
+        "disk": "Disc",
+        "price": "Pe lună"
+      },
+      "sizes": {
+        "small": "Mică",
+        "medium": "Medie",
+        "large": "Mare",
+        "xlarge": "Foarte mare"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB memorie, {diskGb} GB disc",
+      "noPrice": "În formular",
+      "priced": "Prețuri fără TVA, pentru o bază de date în {city}. Backupurile sunt incluse. Plătești pe oră, niciodată mai mult decât prețul lunar.",
+      "unpriced": "Prețurile nu sunt disponibile acum. Formularul arată prețul lunar înainte să pornească ceva.",
+      "grow": "Mărește discul oricând, fără întrerupere. O dimensiune mai mare necesită o repornire de câteva minute."
+    },
+    "included": {
+      "title": "Ce primești",
+      "backups": {
+        "name": "Backupuri",
+        "text": "Fiecare modificare ajunge în stocarea criptată de backup în 5 minute. Un backup complet în fiecare săptămână, unul mai mic în fiecare zi, toate păstrate 14 zile."
+      },
+      "restore": {
+        "name": "Restaurare",
+        "text": "Alege orice minut din ultimele 14 zile. Copia pornește ca o bază de date nouă lângă cea veche, așa că nu se suprascrie nimic."
+      },
+      "tested": {
+        "name": "Backupuri testate",
+        "text": "O dată pe săptămână, Soroi Deploy restaurează singur un backup și verifică dacă datele sunt acolo."
+      },
+      "private": {
+        "name": "Acces privat",
+        "text": "Implicit, doar aplicațiile tale din aceeași regiune ajung la baza de date, printr-o rețea privată."
+      },
+      "public": {
+        "name": "Acces public",
+        "text": "Pornește-l ca să te conectezi de pe laptop sau din alt cloud. Intră doar intervalele IP pe care le adaugi, mereu prin TLS."
+      },
+      "connection": {
+        "name": "Date de conectare",
+        "text": "Host, port, utilizator și un șir de conexiune gata făcut, cu exemple pentru psql, Node, Prisma, PHP și Python. Parola se afișează o singură dată. Poți crea una nouă oricând."
+      },
+      "live": {
+        "name": "Cifre în timp real",
+        "text": "CPU, conexiuni și utilizarea discului cât rulează."
+      }
+    },
+    "start": {
+      "title": "De la înregistrare la șirul de conexiune",
+      "account": {
+        "title": "Creează un cont Soroi",
+        "text": "Un cont pentru toate aplicațiile Soroi. Formularul bazei de date se deschide imediat după."
+      },
+      "size": {
+        "title": "Alege o dimensiune și o locație",
+        "text": "Vezi prețul lunar înainte să pornească ceva."
+      },
+      "connect": {
+        "title": "Conectează-ți aplicația",
+        "text": "Baza de date e gata în câteva minute. Copiază șirul de conexiune în aplicația ta."
+      }
+    },
+    "agent": {
+      "title": "Sau cere-i agentului tău AI",
+      "text": "Instrumentele Soroi Deploy fac parte din Soroi MCP. Agentul tău planifică baza de date, tu aprobi prețul în Soroi Deploy, iar agentul primește datele de conectare pentru aplicația ta.",
+      "password": "Parola nu trece niciodată prin agent. O vezi o singură dată în Soroi Deploy.",
+      "addLabel": "Adaugă Soroi în Claude Code",
+      "promptLabel": "Apoi cere",
+      "prompt": "Creează o bază de date Postgres 17 mică numită shop în Helsinki. Apoi arată-mi cum îmi conectez aplicația la ea.",
+      "toolsLabel": "Instrumente pe care le poate folosi agentul tău"
+    },
+    "closing": {
+      "title": "Începe cu o bază de date mică",
+      "priced": "{price} pe lună, fără TVA. Mărește-o când crește aplicația ta.",
+      "unpriced": "Mărește-o când crește aplicația ta."
+    },
+    "copy": {
+      "command": "comandă",
+      "prompt": "prompt"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Baze de date",
+      "noDatabasesYet": "Încă nu ai baze de date",
+      "aManagedDatabaseRuns": "O bază de date gestionată rulează pe propriul server, cu backupuri și restaurare la orice minut. Un Postgres gratuit rulează pe serverul unei aplicații, o bază de date pe aplicație.",
+      "addToAnApp": "Adaugă la o aplicație",
+      "createDatabase": "Creează bază de date",
+      "createAManagedPostgres": "Creează un Postgres gestionat pe propriul server sau deschide fila Bază de date a unei aplicații pentru unul gratuit pe serverul aplicației."
+    },
+    "copy": {
+      "password": "parolă",
+      "connectionString": "șir de conexiune"
+    },
+    "backupsPanel": {
+      "backups": "Backupuri",
+      "fullBackup": "Backup complet",
+      "changesSinceTheLast": "Modificări de la ultimul backup complet",
+      "restorableToTheMinute": "Restaurabil la minut",
+      "restoreTo": "Restaurează la",
+      "startsFromTheBackup": "· pornește de la backupul din {moment}",
+      "orPickABackup": "Sau alege un backup",
+      "type": {
+        "full": "Complet",
+        "changes": "Modificări"
+      },
+      "theBackupOf": "backupul din {moment}",
+      "window": "Restaurează la orice minut de la {from} până la {to}. Păstrate {days} zile.",
+      "firstBackup": "Primul backup rulează imediat ce baza de date e gata.",
+      "failed": "Eșuat"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Creează bază de date",
+      "managedPostgres": "O bază de date Postgres gestionată, cu backupuri și restaurare la orice minut. Soroi Deploy arată parola o singură dată.",
+      "loadingSizesAndPrices": "Se încarcă dimensiunile și prețurile",
+      "databasesAreNotAvailable": "Bazele de date nu sunt încă disponibile pe acest Soroi Deploy. Operatorul nu a configurat stocarea pentru backupuri.",
+      "name": "Nume",
+      "lowercaseLettersDigitsAnd": "Litere mici, cifre și cratime.",
+      "size": "Dimensiune",
+      "youCanGrowIt": "O poți mări mai târziu din Setări.",
+      "location": "Locație",
+      "allowConnectionsFromThe": "Permite conexiuni de pe internet",
+      "offIsSafestOnly": "Oprit e cel mai sigur: doar serverele tale se pot conecta. Pornește-l ca să te conectezi de pe laptop sau din alt cloud. Intră doar intervalele IP pe care le adaugi, și mereu prin TLS.",
+      "moreOptions": "Mai multe opțiuni",
+      "postgresVersion": "Versiune Postgres",
+      "perMonthExclVat": "pe lună, fără TVA. Backupurile sunt incluse.",
+      "cancel": "Anulează",
+      "reviewAndCreate": "Verifică și creează",
+      "databaseCreatedSaveIts": "Baza de date a fost creată. Salvează-i parola pe pagina următoare.",
+      "enterAName": "Introdu un nume.",
+      "addAtLeastOne": "Adaugă cel puțin un interval IP sau oprește accesul de pe internet.",
+      "whereYourServersRun": "Unde rulează serverele tale, ca să se conecteze prin rețeaua privată.",
+      "yourServersReachIt": "Serverele tale ajung la ea prin rețeaua privată din aceeași regiune."
+    },
+    "databaseDetail": {
+      "databases": "Baze de date",
+      "noBackupYet": "Încă niciun backup",
+      "connect": "Conectare",
+      "overview": "Prezentare generală",
+      "backups": "Backupuri",
+      "settings": "Setări",
+      "lastBackup": "Ultimul backup {ago}",
+      "perMonth": "{price} pe lună"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Încă niciunul",
+      "managedDatabases": "Baze de date gestionate"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Restaurează la acest moment",
+      "nameOfTheNew": "Numele noii baze de date",
+      "cancel": "Anulează",
+      "reviewRestore": "Verifică restaurarea",
+      "restoreIntoNewDatabase": "Restaurează într-o bază de date nouă",
+      "enterAName": "Introdu un nume.",
+      "holdsTheDataAs": "Conține datele așa cum erau când s-a încheiat acest backup.",
+      "restoring": "Se restaurează în „{copy}”. „{name}” continuă să ruleze.",
+      "title": "Restaurează la {point}",
+      "description": "Soroi Deploy restaurează pe un server de baze de date NOU. „{name}” continuă să ruleze. Comută după ce verifici copia.",
+      "holdsAt": "Conține datele așa cum erau la {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Deschide copia",
+      "switchOver": "Comută",
+      "switchedOverYourApps": "Comutat. Aplicațiile tale ajung acum la copia restaurată.",
+      "isCopy": "Aceasta este o copie restaurată a „{name}”",
+      "ready": "Copia restaurată „{name}” e gata",
+      "description": "Verifică mai întâi datele din ea. Comutarea dă copiei numele și adresa privată ale „{name}”, așa că aplicațiile tale ajung la ea fără modificări. „{name}” se oprește și rămâne {days} zile."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Adaugă o bază de date sau un utilizator",
+      "whatToAdd": "Ce adaugi",
+      "name": "Nume",
+      "lowercaseLettersDigitsAnd": "Litere mici, cifre și liniuțe de subliniere.",
+      "fullAccessToDatabase": "Acces complet la baza de date",
+      "leaveEmptyForA": "Lasă gol pentru o autentificare încă fără acces.",
+      "cancel": "Anulează",
+      "anEmptyPostgresDatabase": "O bază de date Postgres goală pe același server.",
+      "userCreatedRevealIts": "Utilizator creat. Afișează-i parola în partea de sus a paginii.",
+      "databaseCreated": "Bază de date creată.",
+      "addUser": "Adaugă utilizator",
+      "addDatabase": "Adaugă bază de date",
+      "createUser": "Creează utilizator",
+      "createDatabase": "Creează bază de date",
+      "kind": {
+        "database": "O bază de date",
+        "user": "Un utilizator",
+        "userText": "O autentificare cu parolă proprie. Nu e superutilizator."
+      },
+      "inside": "În „{name}”. Gratuit."
+    },
+    "backupNowButton": {
+      "backUpNow": "Fă backup acum",
+      "startBackup": "Pornește backupul",
+      "backupStartedItShows": "Backupul a pornit. Apare pe cronologie când se termină."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Momentul de restaurat"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Intervale IP permise",
+      "allowedIpRange": "Interval IP permis",
+      "oneAddressLike203": "O adresă ca 203.0.113.7 sau un interval ca 203.0.113.0/24.",
+      "add": "Adaugă",
+      "enterAnIpRange": "Introdu un interval IP.",
+      "thisRangeIsIn": "Intervalul e deja în listă.",
+      "remove": "Elimină {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Adresa apare aici când serverul e gata, în câteva minute.",
+      "connection": "Conexiune",
+      "connectionString": "Șir de conexiune",
+      "connectionString2": "șir de conexiune",
+      "revealOnce": "Afișează o dată",
+      "code": "Cod",
+      "pasteIntoYourApp": "Lipește în aplicația ta. Fiecare exemplu folosește TLS.",
+      "host": "Host",
+      "port": "Port",
+      "database": "Bază de date",
+      "user": "Utilizator",
+      "fromYourServers": "De pe serverele tale",
+      "fromTheInternet": "De pe internet",
+      "soroiDeployKeepsNo": "Soroi Deploy nu păstrează nicio copie a parolei. La copiere apare YOUR_PASSWORD în locul ei.",
+      "thePasswordShowsOnly": "Parola se vede doar până când părăsești această pagină.",
+      "yourServersConnectOver": "Serverele tale se conectează prin rețeaua privată. Alte mașini se conectează prin internet din intervalele IP permise în Setări.",
+      "onlyYourServersIn": "Se pot conecta doar serverele tale din aceeași rețea privată. Ca să te conectezi din altă parte, permite accesul de pe internet în Setări."
+    },
+    "databasePowerMenu": {
+      "power": "Alimentare",
+      "restartDatabase": "Repornește baza de date",
+      "connectionsDropForA": "Conexiunile cad pentru câteva secunde",
+      "restartPostgres": "Repornește Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Zonă periculoasă",
+      "deleteDatabase": "Șterge baza de date",
+      "deletesTheServerAnd": "Șterge serverul și datele lui. Backupurile rămân {backupRetentionDays} zile, așa că le poți restaura încă într-o bază de date nouă.",
+      "deleted": "Baza de date „{name}” a fost ștearsă. Backupurile ei rămân {days} zile."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Valorile în timp real nu sunt disponibile acum. Reîncarcă pagina ca să încerci din nou.",
+      "metricsAppearWhenThe": "Valorile apar când agentul Soroi Deploy de pe server dă semn, la câteva minute după configurare.",
+      "live": "În timp real",
+      "agentReport": "raportul agentului {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU apare aici imediat ce serverul îl raportează.",
+      "connections": "Conexiuni",
+      "of": "din {maxConnections}",
+      "disk": "Disc",
+      "diskUsed": "Disc folosit",
+      "almostFullGrowThe": "Aproape plin. Mărește discul din Setări.",
+      "postgresIsNotAnswering": "Postgres nu răspunde pe server. Încearcă o repornire din meniul Alimentare.",
+      "databases": "Baze de date"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Acces de pe internet",
+      "offByDefaultYour": "Oprit implicit. Serverele tale se conectează mereu prin rețeaua privată.",
+      "allowConnectionsFromThe": "Permite conexiuni de pe internet",
+      "onlyTheseIpRanges": "Doar aceste intervale IP trec de firewall. Conexiunile trebuie să folosească TLS.",
+      "address": "Adresă:",
+      "reviewAccess": "Verifică accesul",
+      "updateAccess": "Actualizează accesul",
+      "internetAccessUpdated": "Accesul de pe internet a fost actualizat."
+    },
+    "resizeDatabaseCard": {
+      "size": "Dimensiune",
+      "growTheDiskAny": "Mărește discul oricând. Un server mai mare are nevoie de o repornire scurtă.",
+      "diskSizeInGb": "Dimensiunea discului în GB",
+      "growDisk": "Mărește discul",
+      "serverSize": "Dimensiunea serverului",
+      "now": "· acum",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Schimbarea dimensiunii serverului repornește baza de date. Așteaptă-te la câteva minute de întrerupere. Verificarea arată prețul nou.",
+      "changeServerSize": "Schimbă dimensiunea serverului",
+      "resizeDone": "Dimensiune schimbată.",
+      "resizeWithDowntime": "Schimbă cu întrerupere",
+      "diskHint": "Acum {gb} GB. Discurile doar cresc. Fără întrerupere."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Schimbă parola",
+      "newPasswordSetReveal": "Parola nouă a fost setată. Afișeaz-o o dată ca s-o copiezi."
+    },
+    "sizePicker": {
+      "size": "Dimensiune",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · disc de {volumeGb} GB",
+      "notAvailableInThis": "Indisponibil în această locație",
+      "notHere": "Nu aici"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Teste de restaurare",
+      "eachWeekSoroiDeploy": "În fiecare săptămână, Soroi Deploy îți restaurează backupurile pe un server separat și verifică datele. Nu trebuie să faci nimic.",
+      "pointInTimeChecked": "Moment verificat",
+      "tablesChecked": "Tabele verificate",
+      "rowsChecked": "Rânduri verificate",
+      "error": "Eroare",
+      "latestState": "Ultima stare",
+      "pointInTime": "Moment",
+      "status": {
+        "passed": "reușit",
+        "failed": "eșuat",
+        "running": "în curs",
+        "scheduled": "programat"
+      },
+      "none": "Încă nu a fost niciun test automat de restaurare. Primul rulează la o zi după configurare.",
+      "last": "Ultimul test automat de restaurare: {status} {ago}",
+      "passedWithIndex": "Restaurată, verificările datelor și ale indexurilor au reușit",
+      "passed": "Restaurată, verificările datelor au reușit",
+      "failed": "Eșuat"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} din {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Se restaurează datele tale",
+      "settingUpYourDatabase": "Se configurează baza ta de date",
+      "changeInProgress": "Modificare în curs",
+      "thisTakesAbout5": "Durează în jur de 5 minute. Poți părăsi această pagină. Starea devine „Rulează” când e gata.",
+      "copyingDataFromThe": "Se copiază datele din backupuri",
+      "installingPostgresAndThe": "Se instalează Postgres și agentul Soroi Deploy"
+    },
+    "status": {
+      "running": "Rulează",
+      "startingUp": "Pornește",
+      "restoring": "Se restaurează",
+      "needsAttention": "Necesită atenție",
+      "stopped": "Oprită",
+      "deleting": "Se șterge",
+      "deleted": "Ștearsă"
+    },
+    "sizes": {
+      "small": "Mică",
+      "medium": "Medie",
+      "large": "Mare",
+      "xlarge": "Foarte mare"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Parolă de unică folosință",
+      "passwordOnly": "Doar parola:",
+      "copyItNowSoroi": "Copiaz-o acum. Soroi Deploy o arată doar de data aceasta și nu păstrează nicio copie. Ai pierdut-o?",
+      "iSavedIt": "Am salvat-o",
+      "revealOnce": "Afișează o dată",
+      "connectionString": "Șir de conexiune pentru {role}",
+      "ready": "Parola pentru {role} e gata. Soroi Deploy o arată o singură dată. Păstreaz-o în managerul tău de parole."
+    },
+    "connectionSnippets": {
+      "label": "Exemplu {name}"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Rulează",
+      "fromGithubActions": "{timeAgo} · din GitHub Actions",
+      "developmentBuild": "Build de dezvoltare",
+      "memory": "Memorie {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Rulează",
+      "lastBackupOfSoroi": "Ultimul backup al bazei de date Soroi Deploy a eșuat: {lastError}",
+      "deployed": "{commit}, implementat {ago}",
+      "devBuild": "Build de dezvoltare",
+      "noBackup": "Încă nu există backup al bazei de date Soroi Deploy.",
+      "backedUp": "Backup al bazei de date făcut {ago}, blocat până la {day}.",
+      "backingUp": "Se face acum backupul bazei de date Soroi Deploy."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Acțiune necesară: {domain} nu a fost reînnoit",
+      "text": "Soroi Deploy nu a putut reînnoi {domain}: {reason}\n\nExpiră pe {date}. Soroi Deploy încearcă din nou mâine.\nActualizează-ți cardul în Facturare: {billingUrl}\nSau reînnoiește-l tu: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} se reînnoiește în {days, plural, one {# zi} few {# zile} other {# de zile}}",
+      "text": "{domain} se reînnoiește automat înainte de {date} (în {days, plural, one {# zi} few {# zile} other {# de zile}}).\nSoroi Deploy îți debitează cardul cu aproximativ {price} pentru încă un an.\nDacă preferi să-l lași să expire, oprește reînnoirea automată: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} expiră în {days, plural, one {# zi} few {# zile} other {# de zile}}",
+      "text": "{domain} expiră pe {date} (în {days, plural, one {# zi} few {# zile} other {# de zile}}). Reînnoirea automată e oprită.\nReînnoiește-l pentru {price}: {url}\nDupă expirare, domeniul nu mai funcționează și altcineva îl poate înregistra."
+    },
+    "transferDone": {
+      "subject": "{domain} e acum în Soroi Deploy",
+      "complete": "Transferul {domain} s-a încheiat.",
+      "nameservers": "Soroi Deploy l-a îndreptat spre serverele de nume Soroi Deploy. Înregistrările tale DNS din Soroi Deploy răspund acum pentru el.",
+      "nameserversLater": "Soroi Deploy nu l-a putut îndrepta încă spre serverele de nume Soroi Deploy și încearcă din nou în decurs de o oră.",
+      "renews": "Se reînnoiește în fiecare an cât timp reînnoirea automată e pornită: {url}"
+    },
+    "transferFailed": {
+      "subject": "Transferul {domain} nu a reușit",
+      "failed": "Transferul {domain} către Soroi Deploy a eșuat: {reason}",
+      "refundByHand": "Soroi Deploy îți rambursează plata manual. Primești un e-mail când e gata.",
+      "refunded": "Soroi Deploy ți-a rambursat plata.",
+      "retry": "Domeniul rămâne la registrarul tău actual. Verifică dacă e deblocat și dacă codul de autorizare e corect, apoi pornește din nou transferul."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Confirmă în Soroi Account că ești tu, apoi încearcă din nou.",
+      "noBetterAuthUsersTo": "Nu există utilizatori better-auth de importat.",
+      "passOwnerWithOneOf": "Dă --owner cu una dintre valorile: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Există deja o copie restaurată. Șterge-o mai întâi (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "O copie restaurată e pe drum. Așteapt-o, apoi șterge-o înainte să restaurezi alta.",
+      "appAlreadyHasADatabase": "Aplicația „{appName}” are deja o bază de date.",
+      "appHasAccessToThe": "Aplicația „{name}” are deja acces la baza de date a „{name2}”, cu rolul „{role}”. Elimină-l cu unshare_app_database ca să-l schimbi.",
+      "appHasNoAccessTo": "Aplicația „{name}” nu are acces la baza de date a „{name2}”.",
+      "appHasNoRestoredCopy": "Aplicația „{name}” nu are copia restaurată „{database}”.{value}",
+      "appHasNoServer": "Aplicația „{name}” nu are server.",
+      "appHasNoSharedDatabase": "Aplicația „{name}” nu are o bază de date partajată.",
+      "appUsesItsOwnDatabase": "Aplicația „{name}” folosește deja propria bază de date.",
+      "appsAndRunOnDifferent": "Aplicațiile „{name}” și „{name2}” rulează pe servere diferite. O bază de date partajată e accesibilă doar de pe propriul server.",
+      "databaseAlreadyExistsPickAnother": "Baza de date „{name}” există deja. Alege alt nume.",
+      "databaseNoLongerBelongsTo": "Baza de date „{database}” nu mai aparține niciunei aplicații de pe acest server, așa că copia n-ar avea proprietar. Adaugă mai întâi o bază de date la o aplicație.",
+      "notABackupLabel": "Nu e o etichetă de backup.",
+      "otherAppsUseThisDatabase": "Alte aplicații folosesc această bază de date ({value}). Oprește mai întâi accesul lor cu unshare_app_database.",
+      "pickAPointInTime": "Alege un moment sau un backup, nu pe amândouă.",
+      "restoreACopyFirstRestore": "Restaurează mai întâi o copie (restore_shared_postgres_copy) și așteaptă până e gata.",
+      "roleIsReservedByPostgres": "Rolul „{role}” e rezervat de Postgres.",
+      "serverHasNoOfMemory": "Serverul „{name}” nu are {formatMb} de memorie liberă pentru o copie restaurată. Oprește mai întâi o aplicație sau mărește serverul.",
+      "serverHasOfMemoryIts": "Serverul „{name}” are {formatMb} de memorie. Aplicațiile lui folosesc {formatMb2}, sistemul păstrează {formatMb3}, iar Postgres are nevoie de {formatMb4}. Mărește serverul, mută o aplicație pe alt server sau alege o bază de date dedicată.",
+      "sharedPostgresNotFound": "Postgres-ul partajat nu a fost găsit.",
+      "soroiDeployCannotRemove": "Soroi Deploy nu poate elimina {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy nu are acum spațiu liber pentru backupuri. Încearcă mai târziu.",
+      "soroiDeployHasNoLocked": "Soroi Deploy nu are încă un bucket de backup blocat, așa că nu adaugă nicio bază de date. Setează mai întâi valorile OFFSITE_* în .env-ul Soroi Deploy (docs/mvp.md, secțiunea 1.9).",
+      "theAppSOwnDatabase": "Baza de date proprie a aplicației setează {envKey}. Folosește altă variabilă de mediu, de exemplu POSTGRES_URL.",
+      "theAppSServerIs": "Serverul aplicației nu mai există.",
+      "theBackupStorageOfThis": "Spațiul de backup al acestui server nu e gata.",
+      "theCopyIsStillRestoring": "Copia încă se restaurează. Șterge-o când e gata.",
+      "theDatabaseOfAppIs": "Baza de date a aplicației „{name}” nu e gata încă.",
+      "theDatabaseOfAppIs2": "Baza de date a aplicației „{name}” nu e gata.",
+      "theRestoredCopyHasNo": "Copia restaurată nu are baza de date „{database}”.",
+      "theServerOfThisPostgres": "Serverul acestui Postgres nu mai există.",
+      "theSharedPostgresFailed": "Postgres-ul partajat a eșuat: {value}",
+      "theSharedPostgresIsBeing": "Postgres-ul partajat se elimină.",
+      "theSharedPostgresIsStill": "Postgres-ul partajat încă pornește. Încearcă din nou în câteva minute.",
+      "theSharedPostgresOnServer": "Postgres-ul partajat de pe serverul „{name}” se elimină. Încearcă din nou în câteva minute.",
+      "thereIsNoBackup": "Nu există backupul {backupLabel}.",
+      "thereIsNoBackupYet": "Încă nu există backup. Primul rulează imediat după ce pornește Postgres.",
+      "thereIsNoRestoredCopy": "Nu există nicio copie restaurată de șters.",
+      "thisPasswordWasAlreadyShown": "Parola a fost deja afișată sau a expirat. Schimb-o ca să primești una nouă.",
+      "thisServerHasNoBackup": "Acest server nu are spațiu de backup, așa că nu există nimic din care să restaurezi.",
+      "useCapitalLettersDigitsAnd": "Folosește majuscule, cifre și liniuțe de subliniere.",
+      "wouldChangeHowPsqlAnd": "{envKey} ar schimba felul în care se conectează psql și driverele. Folosește o variabilă URL, de exemplu POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Jurnale de aplicație invalide."
+    },
+    "apps": {
+      "aValueCannotContainLine": "O valoare nu poate conține rânduri noi.",
+      "addAVariable": "Adaugă o variabilă.",
+      "alreadyRoutesToAnApp": "{domain} duce deja la o aplicație. Elimină-l mai întâi de acolo.",
+      "anAppHasAtMost": "O aplicație are cel mult {MAX_ENV_VARS} variabile.",
+      "anAppNamedAlreadyExists": "Există deja o aplicație numită „{slug}”. Alege alt nume.",
+      "appAlreadyBuildsFromGit": "Aplicația „{name}” se construiește deja din git. Schimbă-i ramura cu app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Aplicația „{name}” rulează deja imagini din CI.",
+      "appAlreadyRunsOnServer": "Aplicația „{name}” rulează deja pe serverul „{name2}”.",
+      "appDeploysThroughThisConnection": "Aplicația „{name}” se implementează prin această conexiune. Șterge mai întâi aplicația.",
+      "appHasADatabaseOn": "Aplicația „{name}” are o bază de date în Postgres-ul partajat al serverului. Elimin-o mai întâi cu remove_app_database (datele ei se șterg), apoi șterge aplicația.",
+      "appHasAMoveThat": "Aplicația „{name}” are o mutare neterminată. Reîncearc-o mai întâi cu move_app.",
+      "appHasAMoveTo": "Aplicația „{name}” are o mutare neterminată pe serverul „{value}”. Reîncearcă mai întâi acea mutare.",
+      "appHasNo": "Aplicația „{name}” nu are {missing}.",
+      "appHasNoDomain": "Aplicația „{name}” nu are domeniul {domain}.",
+      "appHasNoImageYet": "Aplicația „{name}” nu are încă o imagine. CI-ul tău o implementează prin hookul de implementare.",
+      "appHasNoImageYet2": "Aplicația „{name}” nu are încă o imagine.",
+      "appHasNoRepositoryYet": "Aplicația „{name}” nu are încă un repository. Dă connectionId și repo.",
+      "appHasNotBeenDeployed": "Aplicația „{name}” nu a fost încă implementată.",
+      "appHasRestoredCopiesRemove": "Aplicația „{name}” are copii restaurate ({value}). Elimină-le mai întâi: o mutare ia doar baza de date proprie a aplicației.",
+      "appIsAlreadyMoving": "Aplicația „{name}” se mută deja.",
+      "appIsMovingToAnother": "Aplicația „{name}” se mută pe alt server. Încearcă din nou după ce se termină mutarea.",
+      "appNotFound": "Aplicația nu a fost găsită.",
+      "appRunsImagesFromCi": "Aplicația „{name}” rulează imagini din CI, așa că Soroi Deploy n-o construiește și {names} nu s-ar aplica. Din setările de build, aplicațiile cu imagini folosesc doar startCommand: înlocuiește CMD-ul fiecărei imagini. Ca să construiești din nou pe server, folosește app_change_source.",
+      "appServerFailedToSet": "Configurarea serverului de aplicații „{name}” a eșuat{value} Pornește un server de aplicații nou.",
+      "appServerIsStillSetting": "Serverul de aplicații „{name}” încă se configurează. Încearcă din nou când e gata.",
+      "appServersAreNotAvailable": "Serverele de aplicații nu sunt disponibile acum. Încearcă mai târziu.",
+      "appUsesAnotherAppS": "Aplicația „{name}” folosește baza de date a altei aplicații ({value}). Oprește mai întâi acel acces cu unshare_app_database: o bază de date rămâne pe propriul server.",
+      "appsTheSharedPostgresAnd": "Aplicațiile ({formatMb}), Postgres-ul partajat ({formatMb2}) și sistemul ({formatMb3}) au nevoie de mai mult decât cei {formatMb4} ai serverului: mărește serverul sau mută o aplicație pe un server nou.",
+      "atMostVariables": "Cel mult {MAX_ENV_VARS} variabile.",
+      "cpuAveragedAndMemoryOver": "CPU a fost în medie {Math}% și memoria {Math2}% în 24 h: pe acest server e loc pentru mai multe aplicații.",
+      "cpuAveragedOver24H": "{serverName}: CPU a fost în medie {Math}% în 24 h. Ar putea avea nevoie de un server mai mare.",
+      "deploymentHasNoImageTo": "Implementarea nr. {number} nu are o imagine de rulat din nou.",
+      "deploymentIsAlreadyLive": "Implementarea nr. {number} e deja live.",
+      "deploymentNeverWentLiveSo": "Implementarea nr. {number} n-a fost niciodată live, așa că nu ai la ce să revii.",
+      "deploymentNotFound": "Implementarea nu a fost găsită.",
+      "deploymentOfAppIsStill": "Implementarea nr. {number} a aplicației „{name}” încă rulează. Mută aplicația după ce se termină.",
+      "domainNotFound": "Domeniul nu a fost găsit.",
+      "enterADomainLikeShop": "Introdu un domeniu ca shop.example.com.",
+      "enterAName": "Introdu un nume.",
+      "gitConnectionNotFound": "Conexiunea Git nu a fost găsită.",
+      "githubDidNotConfirmThat": "GitHub nu a confirmat că poți gestiona această instalare.",
+      "githubIsNotSetUp": "GitHub nu e configurat pe acest server Soroi Deploy.",
+      "githubSentNoInstallation": "GitHub nu a trimis nicio instalare.",
+      "gitlabDidNotAcceptThe": "GitLab nu a acceptat autentificarea. Încearcă din nou.",
+      "gitlabDidNotGrantAccess": "GitLab nu a acordat acces.",
+      "gitlabIsNotSetUp": "GitLab nu e configurat pe acest server Soroi Deploy.",
+      "giveTheBranchOfTo": "Dă ramura din {repo} care se implementează.",
+      "hasACnameRecordDelete": "{domain} are o înregistrare CNAME. Șterge-o mai întâi în Domenii sau folosește alt domeniu.",
+      "imageAppsDeployImagesNot": "Aplicațiile cu imagini implementează imagini, nu commituri.",
+      "isNotSetUpOn": "{value} nu e configurat pe acest server Soroi Deploy.",
+      "isReservedUseYourOwn": "{domain} e rezervat. Folosește-ți propriul domeniu.",
+      "last7Days": "{name}: {parts} (ultimele 7 zile).",
+      "malformedLogChunk": "Fragment de jurnal invalid.",
+      "memoryUseAveragedOver24": "{serverName}: utilizarea memoriei a fost în medie {Math}% în 24 h. Ar putea avea nevoie de un server mai mare.",
+      "notASafePostgresIdentifier": "Nu e un identificator Postgres sigur.",
+      "notAValidBranchName": "Nu e un nume de ramură valid.",
+      "notAValidImageReference": "Nu e o referință de imagine validă.",
+      "notAnOpensshHostKey": "Nu e o linie de cheie de host OpenSSH.",
+      "nothingChanges": "Nu se schimbă nimic.",
+      "onlyAppsThatDeployFrom": "Doar aplicațiile implementate din git au ramură.",
+      "otherAppsUseTheDatabase": "Alte aplicații folosesc baza de date a aplicației „{name}” ({value}). Oprește mai întâi accesul lor cu unshare_app_database: l-ar pierde pe alt server.",
+      "serverHasNoPublicIp": "Serverul „{name}” nu are IP public, așa că un domeniu nu poate ajunge la el.",
+      "serverHasOfMemoryIts": "Serverul „{name}” are {formatMb} de memorie. Aplicațiile lui folosesc {formatMb2}, sistemul păstrează {formatMb3}{value}, iar aplicația „{name2}” are nevoie de {formatMb4}. Redimensionează serverul sau scade limita de memorie a aplicației.",
+      "serverHasOfMemoryReserved": "Serverul „{name}” are {formatMb} de memorie. Aplicațiile rezervate ar ocupa {formatMb2}, sistemul păstrează {formatMb3}{value}. Trece pe auto aplicațiile care stau mai mult inactive, rezervă mai puțin sau redimensionează serverul.",
+      "serverIsNotAnApp": "Serverul „{name}” nu este un server de aplicații. Aplicațiile rulează doar pe servere lansate cu „Server de aplicații” activat, care instalează Docker, Caddy și agentul Soroi Deploy. Lansează un server nou cu această opțiune sau alege alt server.",
+      "serverNotFound": "Serverul nu a fost găsit.",
+      "soroiDeployCannotFindIn": "Soroi Deploy nu găsește {ref} în {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy nu poate găzdui {zoneName}: o găzduiește alt spațiu de lucru sau un domeniu care o cuprinde. Folosește dns „external” și îndreaptă singur domeniul spre server.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy nu ajunge la GitLab cu această conexiune. Conectează din nou GitLab.",
+      "soroiDeployCannotReachThe": "Soroi Deploy nu ajunge la depozit. Verifică dacă GitHub App este încă instalată cu acces la el.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy nu vede depozitul „{fullName}” prin această conexiune.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy nu vede această instalare GitHub.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy nu știe ce versiune a aplicației „{name}” rulează acum. Implementeaz-o o dată, apoi mut-o.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy nu a putut adăuga un webhook la {repoFullName}. Ai nevoie de rolul Maintainer în acel proiect.",
+      "soroiDeployCouldNotSave": "Soroi Deploy nu a putut salva variabilele acum. Încearcă din nou.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy are nevoie de aproximativ o oră de date înainte să dea sfaturi.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Aplicația răspunde cu HTTP {status}.",
+      "theAppDidNotStart": "Aplicația nu a pornit din nou pe serverul vechi. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Aplicația nu a pornit din nou pe serverul vechi: {value}",
+      "theAppSGitConnection": "Conexiunea git a aplicației a fost eliminată. Conectează din nou depozitul.",
+      "theDeployTookTooLong": "Implementarea a durat prea mult. Agentul serverului nu a raportat un rezultat.",
+      "theGithubAppWasUninstalled": "GitHub App a fost dezinstalată.",
+      "theLinkExpiredOrBelongs": "Linkul a expirat sau aparține altei persoane. Începe din nou din Soroi Deploy.",
+      "theServerOfAppIs": "Serverul aplicației „{appName}” nu mai există.",
+      "theServerOfAppIs2": "Serverul aplicației „{name}” nu mai există.",
+      "theSoroiDeployAgentOn": "Agentul Soroi Deploy de pe serverul „{name}” este prea vechi pentru a muta aplicații. Se actualizează după următoarea implementare Soroi Deploy. Încearcă din nou atunci.",
+      "theValuesAreNoLonger": "Valorile nu mai sunt disponibile. Trimite-le din nou.",
+      "theValuesDoNotMatch": "Valorile nu se potrivesc cu cheile planificate. Trimite-le din nou.",
+      "thisAppHasNoRepository": "Această aplicație nu are depozit. Conectează unul în setările ei.",
+      "thisDeployTokenDeploysOnly": "Acest token de implementare implementează doar aplicația „{slug}”.",
+      "thisGithubInstallationBelongsTo": "Această instalare GitHub aparține altui spațiu de lucru.",
+      "thisGithubInstallationIsAlready": "Această instalare GitHub este deja conectată.",
+      "thisGithubInstallationIsOlder": "Această instalare GitHub este mai veche de o oră. Dezinstalează aplicația pe GitHub și instaleaz-o din nou din Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Acest server nu are un tip mai mare la care să treacă: mută o aplicație pe un server nou.",
+      "thisTokenMayNotDeploy": "Acest token nu poate implementa „{slug}”. Adaugă aplicația la token în Setări.",
+      "tokenNotFound": "Tokenul nu a fost găsit.",
+      "tooManyLinesInOne": "Prea multe linii într-o singură cerere.",
+      "useAFolderBelowE": "Folosește un dosar sub /, de ex. /app/data.",
+      "useAnAbsolutePathInside": "Folosește o cale absolută în container, de ex. /app/data.",
+      "useAtMost40Characters": "Folosește cel mult 40 de caractere.",
+      "useLowercaseLettersDigitsAnd": "Folosește litere mici, cifre și cratime. Începe și termină cu o literă sau o cifră.",
+      "useTheFull40Character": "Folosește SHA-ul complet al commitului, de 40 de caractere.",
+      "useTheRegistryHostE": "Folosește gazda registrului, de ex. „ghcr.io”.",
+      "useTheRepositoryPathE": "Folosește calea depozitului, de ex. „acme/web”.",
+      "useUpperCaseLettersDigits": "Folosește litere mari, cifre și caractere de subliniere. Începe cu o literă sau un caracter de subliniere."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Introdu ID-ul numeric al Storage Box.",
+      "notAHostKey": "Nu este o cheie de gazdă: {line}",
+      "paste1To10Host": "Lipește între 1 și 10 chei de gazdă, de ex. ieșirea comenzii ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Alege un proiect cu scopul Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy folosește deja acest Storage Box.",
+      "theStorageBoxIsNot": "Storage Box nu este încă gata.",
+      "thisProjectHasNoStorage": "Acest proiect nu are niciun Storage Box cu acest ID.",
+      "useLowercaseLettersDigitsAnd": "Folosește litere mici, cifre și -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Adaugă mai întâi un card. Resursele plătite au nevoie de un card în Facturare.",
+      "addACardInBilling": "Adaugă mai întâi un card în Facturare.",
+      "anInvoiceIsUnpaidPay": "O factură este neplătită. Plătește-o sau actualizează cardul în Facturare înainte să adaugi resurse plătite.",
+      "cardPaymentsAreNotSet": "Plățile cu cardul nu sunt configurate pe acest server Soroi Deploy.",
+      "dedicatedVcpuCcxServersUnlock": "Serverele cu vCPU dedicat (CCX) se deblochează după prima ta factură plătită. Alege un tip cu vCPU partajat sau întreabă suportul.",
+      "enterAVatIdLike": "Introdu un cod de TVA precum DE123456789.",
+      "enterAWholeNumberOf": "Introdu un număr întreg de cenți.",
+      "enterAnEuVatId": "Introdu un cod de TVA UE cu prefixul țării, de ex. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Doar proprietarii și administratorii pot modifica facturarea.",
+      "pricesAreUnavailableRightNow": "Prețurile nu sunt disponibile acum. Încearcă din nou peste un minut.",
+      "quotaReachedThisWorkspaceMay": "Cotă atinsă: acest spațiu de lucru poate folosi {value} {value2} și folosește {value3}. Elimină ceva sau cere suportului să mărească limita.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy are nevoie de adresa ta de facturare pentru a adăuga TVA. Adaugă din nou cardul în Facturare, cu adresa lui.",
+      "theCapCanBeAt": "Plafonul poate fi cel mult {formatCents}. Cere suportului o limită mai mare.",
+      "thePaymentIsStillProcessing": "Plata este încă în procesare. Încearcă din nou peste un minut.",
+      "thisChangeWouldTakeThis": "Această modificare ar duce luna aceasta la {formatCents} ({formatCents2} estimat + {formatCents3}), peste plafonul tău de cheltuieli de {formatCents4}. Mărește plafonul în Facturare sau elimină ceva.",
+      "thisPaymentWasCanceledPlan": "Această plată a fost anulată. Planific-o din nou.",
+      "useAtMostCharacters": "Folosește cel mult {COMPANY_NAME_MAX} caractere.",
+      "yourCardWasDeclinedAdd": "Cardul tău a fost refuzat. Adaugă un card nou în Facturare."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Aplicația „{name}” folosește deja bucketul „{name2}”. Deconectează-l mai întâi.",
+      "appHasNoBucket": "Aplicația „{name}” nu are bucket.",
+      "bucketIsAttachedToDetach": "Bucketul „{name}” este atașat la {value}. Deconectează-l mai întâi.",
+      "bucketIsNotEmptyDelete": "Bucketul „{name}” nu este gol. Șterge mai întâi fișierele lui, apoi șterge bucketul.",
+      "bucketIsNotEmptyDelete2": "Bucketul „{name}” nu este gol. Șterge mai întâi fișierele lui.",
+      "bucketNotFound": "Bucketul nu a fost găsit.",
+      "bucketsAreNotAvailableOn": "Bucketurile nu sunt disponibile pe acest Soroi Deploy.",
+      "doNotStartWithXn": "Nu începe cu xn--.",
+      "startAndEndWithA": "Începe și termină cu o literă sau un număr.",
+      "theBucketNameIsTaken": "Numele de bucket „{name}” este ocupat. Alege altul.",
+      "thisEndingIsReserved": "Această terminație este rezervată.",
+      "useAtLeast3Characters": "Folosește cel puțin 3 caractere.",
+      "useAtMost63Characters": "Folosește cel mult 63 de caractere.",
+      "useLowercaseLettersNumbersAnd": "Folosește doar litere mici, numere și cratime."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Există deja un certificat numit „{name}”. Alege alt nume.",
+      "addAtLeastOneDomain": "Adaugă cel puțin un domeniu.",
+      "certificateIsInUseBy": "Certificatul „{name}” este folosit de un echilibrator de sarcină.",
+      "certificateIsInUseRemove": "Certificatul „{name}” este în uz{value}. Elimină-l mai întâi din serviciile HTTPS.",
+      "certificateNotFound": "Certificatul nu a fost găsit.",
+      "isNotADomainName": "{value} nu este un nume de domeniu. Folosește de ex. example.com sau *.example.com.",
+      "notInADnsZone": "Aceste domenii nu sunt într-o zonă DNS a acestui spațiu de lucru: {outside}. Creează mai întâi zona.",
+      "pasteAPemCertificateThat": "Lipește un certificat PEM care începe cu -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Lipește o cheie privată PEM necriptată care începe cu -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy nu a putut încărca certificatul acum. Încearcă din nou.",
+      "theCertificateIsNotValid": "Certificatul nu este un PEM valid.",
+      "theCertificateIsTooLarge": "Certificatul este prea mare.",
+      "thePrivateKeyDoesNot": "Cheia privată nu aparține acestui certificat.",
+      "thePrivateKeyIsGone": "Cheia privată nu mai există. Încarcă din nou certificatul în Soroi Deploy.",
+      "thePrivateKeyIsToo": "Cheia privată este prea mare.",
+      "thisCertificateHasExpiredUpload": "Acest certificat a expirat. Încarcă unul valid.",
+      "useAtMost100Domains": "Folosește cel mult 100 de domenii."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Portul TCP de ieșire {blocked} este blocat în Soroi Deploy pentru a preveni spamul. Folosește un serviciu de livrare e-mail pe portul 587.",
+      "portIsNotValidUse": "Portul „{value}” nu este valid. Folosește un port precum 443 sau un interval precum 1024-5000.",
+      "theChangeFailedInThe": "Modificarea a eșuat în cloud: {value}. Încearcă din nou.",
+      "theCloudSaid": "{what} Cloudul a răspuns: {message}.",
+      "thisIsPartOfManage": "Aceasta face parte din {label}. Gestionează-o pe pagina bazei sale de date."
+    },
+    "common": {
+      "signInToContinue": "Autentifică-te pentru a continua.",
+      "somethingWentWrongTryAgain": "Ceva nu a mers. Încearcă din nou."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Există deja o bază de date numită „{name}”. Alege alt nume.",
+      "backupDoesNotExist": "Backupul {backupLabel} nu există.",
+      "bothDatabasesNeedTheirServers": "Ambele baze de date au nevoie de serverele lor și de o rețea.",
+      "databaseHasNoFinishedBackup": "Baza de date „{name}” nu are încă un backup finalizat. Restaurarea are nevoie de unul.",
+      "databaseHasNoFirewallYet": "Baza de date „{name}” nu are încă firewall.",
+      "databaseHasNoServerYet": "Baza de date „{name}” nu are încă server.",
+      "databaseIsItCannotTake": "Baza de date „{name}” este în starea {status}. Acum nu poate primi această modificare.",
+      "databaseNotFound": "Baza de date nu a fost găsită.",
+      "giveANewVolumeSize": "Dă o dimensiune nouă a volumului, un tip nou de server sau ambele.",
+      "isNotAvailableInRight": "{value} nu este disponibil acum în {cityOf}. Alege altă dimensiune sau locație.",
+      "malformedBootstrapRequest": "Cerere bootstrap greșită.",
+      "malformedPollRequest": "Cerere de interogare greșită.",
+      "malformedResult": "Rezultat greșit.",
+      "managedDatabasesAreNotAvailable": "Bazele de date gestionate nu sunt încă disponibile în {cityOf}. Backupurile au nevoie acolo de un bucket de stocare.",
+      "managedDatabasesAreNotAvailable2": "Bazele de date gestionate nu sunt disponibile acum. Încearcă mai târziu.",
+      "managedDatabasesRunOnX86": "Bazele de date gestionate rulează doar pe tipuri de server x86.",
+      "namesCannotStartWithPg": "Numele nu pot începe cu pg_.",
+      "networkHasNoSubnetIn": "Rețeaua „{name}” nu are subrețea în {zone}. Adaugă una mai întâi sau alege altă rețea.",
+      "networkNotFound": "Rețeaua nu a fost găsită.",
+      "pickATimeBetweenAnd": "Alege o oră între {earliest} și {latest}.",
+      "postgresNamesHaveAtMost": "Numele Postgres au cel mult 63 de caractere.",
+      "publicAccessNeedsAtLeast": "Accesul public are nevoie de cel puțin un interval CIDR permis, de ex. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Dimensiunile și prețurile nu sunt disponibile acum. Încearcă din nou peste un minut.",
+      "soroiDeployFoundNoFree": "Soroi Deploy nu a găsit niciun interval privat liber pentru o rețea implicită. Alege o rețea.",
+      "theBackupsOfWereDeleted": "Backupurile „{name}” au fost șterse.",
+      "theLatestRestoreMissesRecent": "{name}: ultimei restaurări îi lipsesc scrieri recente.",
+      "theOriginalDatabaseIsGone": "Baza de date originală nu mai există sau a fost deja înlocuită.",
+      "theRestoreStoppedShortOf": "{name}: restaurarea s-a oprit înainte de ora țintă.",
+      "theRestoreWentPastIts": "{name}: restaurarea a trecut de ora țintă.",
+      "theServerDidNotReach": "Serverul nu a ajuns la „{status}” în 5 minute. Încearcă din nou.",
+      "theVolumeHasGbVolumes": "Volumul are {volumeGb} GB. Volumele pot doar crește, așa că alege mai mult.",
+      "theWorkerReportedNoChecks": "Workerul nu a raportat nicio verificare.",
+      "thisNameIsReservedBy": "Acest nume este rezervat de Soroi Deploy.",
+      "unknownLocation": "Locație necunoscută.",
+      "unknownServerType": "Tip de server necunoscut „{serverType}”.",
+      "useLowercaseLettersDigitsAnd": "Folosește litere mici, cifre și caractere de subliniere. Începe cu o literă sau un caracter de subliniere."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "Un CNAME are exact o valoare.",
+      "addAtLeastOneValue": "Adaugă cel puțin o valoare.",
+      "enterADomainName": "Introdu un nume de domeniu.",
+      "enterADomainNameSuch": "Introdu un nume de domeniu precum example.com.",
+      "enterANameOrFor": "Introdu un nume sau „@” pentru domeniul însuși.",
+      "enterAWholeNumberOf": "Introdu un număr întreg de secunde.",
+      "hasARecordACname": "{fullRecordName} are o înregistrare {type}. Un CNAME nu își poate împărți numele cu alte înregistrări.",
+      "isNotAHostName": "{value} nu este un nume de gazdă.",
+      "isNotAnIpv4Address": "{value} nu este o adresă IPv4.",
+      "isNotAnIpv6Address": "{value} nu este o adresă IPv6.",
+      "pasteAZonefile": "Lipește un fișier de zonă.",
+      "recordNotFound": "Înregistrarea nu a fost găsită.",
+      "soroiDeployCannotHostIt": "Soroi Deploy nu poate găzdui {name}: el sau un domeniu care îl cuprinde este deja o zonă în Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy nu poate găzdui {name}. Alege un domeniu care îți aparține.",
+      "theDomainItselfCannotHave": "Domeniul însuși nu poate avea înregistrări {type}. Folosește A, AAAA sau alt nume.",
+      "theZoneSOwnNs": "Înregistrările NS proprii ale zonei rămân. Zona are nevoie de ele.",
+      "theZonefileIsTooLarge": "Fișierul de zonă este prea mare.",
+      "thisDoesNotLookLike": "Acesta nu pare un fișier de zonă. Înregistrările arată așa: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Folosește cel puțin {MIN_TTL} secunde.",
+      "useAtMost200Characters": "Folosește cel mult 200 de caractere.",
+      "useAtMost4000Characters": "Folosește cel mult 4000 de caractere.",
+      "useAtMost50Values": "Folosește cel mult 50 de valori.",
+      "useAtMostSeconds": "Folosește cel mult {MAX_TTL} secunde.",
+      "useLettersDigitsAndDots": "Folosește litere, cifre, „-”, „_” și puncte, de ex. www sau _dmarc. Folosește „@” pentru domeniul însuși.",
+      "zoneNotFound": "Zona nu a fost găsită."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Adaugă mai întâi datele titularului domeniului (Domenii → Găsește un domeniu → Cumpără). Domeniile se înregistrează pe numele titularului.",
+      "badPayload": "Conținut greșit.",
+      "badSignature": "Semnătură greșită.",
+      "buyTheDomainItselfE": "Cumpără domeniul însuși, de ex. example.com, nu un subdomeniu.",
+      "cannotBeMovedToSoroi": "{domain} nu poate fi mutat în Soroi Deploy.",
+      "cannotBeRegistered": "{domain} nu poate fi înregistrat.",
+      "domainBuyingIsNotConfigured": "Cumpărarea de domenii nu este configurată pe acest server Soroi Deploy.",
+      "enterAnEmailAddress": "Introdu o adresă de e-mail.",
+      "enterTheAuthCodeFrom": "Introdu codul de autorizare de la registrarul tău actual.",
+      "enterTheCity": "Introdu orașul.",
+      "enterTheOwnerSFull": "Introdu numele complet al titularului.",
+      "enterThePostalCode": "Introdu codul poștal.",
+      "enterTheStreetAddress": "Introdu adresa străzii.",
+      "isAPremiumNameSoroi": "{domain} este un nume premium. Soroi Deploy nu vinde domenii premium.",
+      "isAPremiumNameSoroi2": "{domain} este un nume premium. Soroi Deploy nu acceptă domenii premium.",
+      "isAlreadyInSoroiDeploy": "{domain} este deja în Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} este deja înregistrat.",
+      "isAlreadyRegisteredInSoroi": "{domain} este deja înregistrat în Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} nu este un domeniu pe care Soroi Deploy îl poate accepta.",
+      "isNotRegisteredYetBuy": "{domain} nu este încă înregistrat. Cumpără-l în schimb cu Găsește un domeniu.",
+      "notConfigured": "Neconfigurat.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (acest server Soroi Deploy)",
+      "onlyOperatorsSuspendDomains": "Doar operatorii suspendă domenii.",
+      "onlyOwnersAndAdminsCan": "Doar proprietarii și administratorii pot face asta.",
+      "pickACountry": "Alege o țară.",
+      "planNotFound": "Planul nu a fost găsit.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy nu poate transfera încă domenii .{tld}.",
+      "soroiDeployDoesNotSell": "Soroi Deploy nu vinde domenii .{tld}.",
+      "soroiDeployDoesNotTake": "Soroi Deploy nu acceptă domenii .{tld}.",
+      "startWithAndTheCountry": "Începe cu + și prefixul țării, apoi un spațiu și numărul, de ex. +372 5551234.",
+      "theOwnerDetailsDoNot": "Datele titularului nu se potrivesc pentru .{tld}: {problems}",
+      "thePurchaseStopped": "Cumpărarea s-a oprit.",
+      "theRegistrarDidNotAnswer": "Registrarul nu a răspuns pentru {domain}. Încearcă din nou.",
+      "theRegistrarDidNotAnswer2": "Registrarul nu a răspuns: {value}",
+      "theRegistrarHasNoPrice": "Registrarul nu are preț pentru {domain}.",
+      "theRegistryDidNotAnswer": "Registrul nu a răspuns pentru {domain}. Încearcă din nou peste un minut.",
+      "theRenewalPriceWentUp": "Prețul reînnoirii a crescut la €{value}. Planifică din nou reînnoirea.",
+      "theSuspensionDidNotRun": "Suspendarea nu a rulat.",
+      "theTransferStopped": "Transferul s-a oprit.",
+      "thisAuthCodeIsToo": "Acest cod de autorizare este prea lung.",
+      "thisRegistrarGivesTheTransfer": "Acest registrar dă codul de transfer doar prin suport. Contactează suportul Soroi Deploy.",
+      "thisWouldTakeDomainSpending": "Asta ar duce cheltuielile cu domenii din ultimele 12 luni la {euros}, peste limita anuală pentru domenii de {euros2}. Cere suportului să o mărească.",
+      "transferTheDomainItselfE": "Transferă domeniul însuși, de ex. example.com, nu un subdomeniu.",
+      "typeAName": "Scrie un nume.",
+      "unknownDomain": "Domeniu necunoscut.",
+      "useLettersDigitsAndHyphens": "Folosește litere, cifre și cratime.",
+      "yourCardWasRefunded": "{message} Banii au fost returnați pe cardul tău."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Există deja un firewall numit „{name}”. Alege alt nume.",
+      "addAtLeastOneIp": "Adaugă cel puțin un interval IP, de ex. 0.0.0.0/0 și ::/0 pentru toată lumea.",
+      "alreadyFirewallsIncludingTheSoroi": "Limita de firewalluri a fost atinsă pe {serverList}: un server poate avea {MAX_FIREWALLS_PER_SERVER} firewalluri, inclusiv protecția traficului de ieșire Soroi Deploy. Elimină unul mai întâi.",
+      "enterAPortSuchAs": "Introdu un port precum 22, un interval precum 1024-5000 sau any.",
+      "firewallAlreadyProtects": "Firewallul „{name}” protejează deja {serverList}.",
+      "firewallDoesNotProtect": "Firewallul „{name}” nu protejează {serverList}.",
+      "firewallNotFound": "Firewallul nu a fost găsit.",
+      "hasNoPortsLeaveThe": "{value} nu are porturi. Lasă portul gol.",
+      "portIsNotValidUse": "Portul „{port}” nu este valid. Folosește un port între 1 și 65535 sau un interval ca 1024-5000.",
+      "rule": "Regula {value}: {value2}",
+      "useAtMost100Ip": "Folosește cel mult 100 de intervale IP pe regulă.",
+      "useAtMost255Characters": "Folosește cel mult 255 de caractere.",
+      "useAtMostRules": "Folosește cel mult {MAX_FIREWALL_RULES} reguli."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "Există deja un IP numit „{name}”. Alege alt nume.",
+      "enterAHostNameSuch": "Introdu un nume de gazdă ca mail.example.com.",
+      "enterAnIpAddress": "Introdu o adresă IP.",
+      "floatingIpNotFound": "IP-ul flotant nu a fost găsit.",
+      "isAlreadyAssignedUnassignIt": "{label} este deja atribuit. Anulează mai întâi atribuirea.",
+      "isAlreadyOnServer": "{label} este deja pe serverul „{name}”.",
+      "isInAndServerIs": "{label} este în {cityOf}, iar serverul „{name}” este în {cityOf2}. Un IP principal rămâne în locația sa.",
+      "isNotAssignedToA": "{label} nu este atribuit niciunui server.",
+      "livesInNetworkZoneServer": "{label} este în zona de rețea {value}. Serverul „{name}” este în {value2}. Alege un server din {value3}.",
+      "powerOffServerFirst": "Oprește mai întâi serverul „{name}”. {what}",
+      "primaryIpNotFound": "IP-ul principal nu a fost găsit.",
+      "serverAlreadyHasThePrimary": "Serverul „{name}” are deja {ipTypeLabel} principal {current}. Anulează mai întâi acea atribuire.",
+      "theAddressIsNotPart": "Adresa {address} nu face parte din {ip}.",
+      "useAtMost253Characters": "Folosește cel mult 253 de caractere."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Există deja un echilibrator de sarcină numit „{name}”. Alege alt nume.",
+      "allowsServicesAndTargetsHas": "{typeLabel} permite {services} servicii și {targets} ținte. „{name}” are {length} și {length2}.",
+      "anHttpHealthCheckNeeds": "O verificare de sănătate HTTP are nevoie de o cale.",
+      "anHttpsServiceNeedsA": "Un serviciu HTTPS are nevoie de un certificat.",
+      "enterAPortNumber": "Introdu un număr de port.",
+      "loadBalancerNotFound": "Echilibratorul de sarcină nu a fost găsit.",
+      "networkHasNoSubnetIn": "Rețeaua „{name}” nu are subrețea în {value}. Adaug-o mai întâi.",
+      "onlyHttpsServicesRedirectHttp": "Doar serviciile HTTPS redirecționează HTTP.",
+      "onlyHttpsServicesUseCertificates": "Doar serviciile HTTPS folosesc certificate.",
+      "serverAndShareNoNetwork": "Serverele „{name}” și „{name2}” nu au nicio rețea comună. Conectează-le pe amândouă la o rețea sau folosește un IP public.",
+      "serverIsAlreadyATarget": "Serverul „{name}” este deja o țintă a „{name2}”.",
+      "serverIsNotATarget": "Serverul „{name}” nu este o țintă a „{name2}”.",
+      "tcpServicesHaveNoSticky": "Serviciile TCP nu au sesiuni persistente.",
+      "thePathStartsWith": "Calea începe cu „/”.",
+      "useAPortFrom1": "Folosește un port între 1 și 65535.",
+      "useCodesLike200Or": "Folosește coduri ca „200” sau „2??”.",
+      "useLettersDigitsAnd": "Folosește litere, cifre, - și _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Există deja o rețea numită „{name}”. Alege alt nume.",
+      "detachFromTheSubnetFirst": "Deconectează mai întâi {value} de la subrețea.",
+      "enterAnIpRange": "Introdu un interval IP.",
+      "enterAnIpv4AddressSuch": "Introdu o adresă IPv4 ca 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Introdu o adresă IPv4 ca 10.0.1.5.",
+      "networkHasNoSubnet": "Rețeaua „{name}” nu are subrețeaua {ipRange}.",
+      "networkStillHasDetachThem": "Rețeaua „{name}” are încă servere conectate: {serverList}. Deconectează-le mai întâi.",
+      "pickAServer": "Alege un server.",
+      "serverAlreadyUsesPickAnother": "Serverul „{name}” folosește deja {ip}. Alege alt IP.",
+      "serverIsAlreadyInNetwork": "Serverul „{name}” este deja în rețeaua „{name2}”.",
+      "serverIsInNetworkZone": "Serverul „{name}” este în zona de rețea {value}. Rețeaua „{name2}” nu are subrețea acolo. Adaugă mai întâi o subrețea în {value2}.",
+      "serverIsNotInNetwork": "Serverul „{name}” nu este în rețeaua „{name2}”.",
+      "theIpIsNotInside": "IP-ul {ip} nu este în nicio subrețea din {zone}. Folosește un IP din {value}.",
+      "theIpIsReservedFor": "IP-ul {ip} este rezervat pentru rețea și gateway-ul ei. Alege alt IP.",
+      "thePrefixOfMustBe": "Prefixul pentru „{value}” poate fi cel mult /{bits}.",
+      "theRangeOverlapsTheSubnet": "Intervalul {ipRange} se suprapune cu subrețeaua {subnetLabel}.",
+      "useAPrefixFromTo": "Folosește un prefix între /{min} și /{max}.",
+      "useAPrivateRangeInside": "Folosește un interval privat din 10.0.0.0/8, 172.16.0.0/12 sau 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Folosește un interval IPv4 /{SUBNET_PREFIX_MAX} sau mai mare.",
+      "useAtMostCharacters": "Folosește cel mult {MAX_RESOURCE_NAME_LENGTH} caractere.",
+      "useLettersDigitsDotsDashes": "Folosește litere, cifre, puncte, cratime și liniuțe jos. Începe și termină cu o literă sau o cifră."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucketul a răspuns {status}.",
+      "theBucketCouldNotBe": "Bucketul nu a putut fi accesat.",
+      "theTargetMustBeAn": "Ținta trebuie să fie calea absolută a unui dosar nou sau gol. O restaurare nu scrie niciodată într-un dosar existent."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Un pachet are cel mult {MAX_BUNDLE_STEPS} pași.",
+      "aBundleNeedsAStep": "Un pachet are nevoie de un pas.",
+      "approveDestructivePlansOneAt": "Aprobă planurile distructive pe rând: {value}.",
+      "destructiveChangesNeedApprovalIn": "Modificările distructive au nevoie de aprobare în Soroi Deploy.",
+      "itWouldNowCostMore": "Acum ar costa mai mult decât ai aprobat. Planifică din nou.",
+      "itWouldNowDeleteOr": "Acum ar șterge sau ar înlocui ceva. Planifică din nou.",
+      "itWouldNowNeedApproval": "Acum ar avea nevoie de aprobare. Planifică din nou.",
+      "paidChangesFromAgentsNeed": "Modificările plătite de la agenți au nevoie de aprobare în Soroi Deploy.",
+      "stepHasNoResultYet": "Pasul „{step}” nu are încă un rezultat.",
+      "stepKeyIsUsedTwice": "Cheia de pas „{key}” este folosită de două ori.",
+      "stepOfFailed": "Pasul {value} din {length} ({title}) a eșuat: {message} {kept}",
+      "stepRefersToWhichDoes": "Pasul „{key}” se referă la „{step}”, care nu rulează înaintea lui.",
+      "stepReturnedNo": "Pasul „{step}” nu a returnat {value}.",
+      "theStoredInputDoesNot": "Datele salvate nu se potrivesc cu planul. Planifică din nou modificarea.",
+      "thisChangeCostsMoreThan": "Această modificare costă mai mult decât a rămas din limita lunară de cheltuieli a tokenului.",
+      "thisPlanExpiredPlanThe": "Acest plan a expirat. Planifică din nou modificarea.",
+      "thisPlanIsAlready": "Acest plan este deja {status}.",
+      "thisPlanIsNoLonger": "Acest plan nu mai așteaptă.",
+      "thisPlanIsWaitingFor": "Acest plan așteaptă aprobare.",
+      "thisTokenIsReadOnly": "Acest token este doar pentru citire. Creează un token de citire-scriere pentru modificări.",
+      "thisTokenIsReadOnly2": "Acest token este doar pentru citire.",
+      "thisWorkspaceIsSuspended": "Acest spațiu de lucru este suspendat.",
+      "unknownOperation": "Operație necunoscută „{operation}”."
+    },
+    "patching": {
+      "asksForSetItTo": "Cere {label} {requested}{where}. Setează {name} și Soroi Deploy îl corectează singur.",
+      "doesNotHave": "Nu are {value}",
+      "doesNotNeedARestart": "{name} nu are nevoie de repornire.",
+      "has": "Are {name} {installed}",
+      "hasInstallsByItselfWith": "Are {name} {installed}. {fixVersion} se instalează singur cu actualizările zilnice de securitate",
+      "hasNotReportedItsPackages": "Nu și-a raportat încă pachetele. Agentul său se actualizează în curând",
+      "notFound": "{what} nu a fost găsit.",
+      "patchedAutomaticallyOn": "Corectat automat pe {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Corectat automat pe {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Corectat automat pe {serverName}: {label} {version}",
+      "patchedOnPostgres": "Corectat pe {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres nu și-a raportat încă versiunea",
+      "postgresOnAlreadyRunsThe": "Postgres pe {name} rulează deja {version}, cea mai nouă din {version2}.",
+      "postgresOnIsNotReady": "Postgres pe {name} nu este pregătit.",
+      "postgresRestartsOnThePatched": "Postgres repornește pe imaginea corectată",
+      "restartsOtherwiseItRestartsBy": "{value}. Repornește {name}, {downtime}. Altfel repornește singur la {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Rulează {label} {version}",
+      "runs2": "Rulează {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Rulează {label} {version}. {target} se instalează singur cu actualizările zilnice",
+      "runsKernel": "Rulează kernelul {kernel}",
+      "runsNewerThanTheFixed": "Rulează {label} {version}, mai nou decât liniile corectate",
+      "runsNoFixedReleaseYet": "Rulează {label} {version}. Nu există încă o versiune corectată",
+      "runsPostgres": "Rulează Postgres {version}",
+      "runsPostgresNewerThanThe": "Rulează Postgres {version}, mai nou decât liniile corectate",
+      "runsPostgresNoFixedRelease": "Rulează Postgres {version}. Nu există încă o versiune corectată",
+      "runsPostgresWhichGetsNo": "Rulează Postgres {version}, care nu primește corecția. O versiune majoră nouă are nevoie de un server nou",
+      "runsSoroiDeployBuildsIt": "Rulează {label} {version}. Soroi Deploy îl reconstruiește cu {target} în decurs de o oră, fără întrerupere",
+      "runsTheFixIsOnly": "Rulează {label} {version}. Corecția există doar într-o altă versiune majoră. Soroi Deploy o păstrează pe aceasta, iar corecția ei se instalează singură când apare",
+      "runsWhichGetsNoFix": "Rulează {label} {version}, care nu primește corecție. Mută aplicația pe o linie {label2} mai nouă",
+      "setTheVersionToSo": "Setează versiunea {label} la {name} și Soroi Deploy o corectează singur.",
+      "sharedPostgres": "Postgres partajat",
+      "soroiDeployDoesNotKnow": "Soroi Deploy nu cunoaște încă cea mai nouă versiune Postgres {version}.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy reconstruiește {name} cu cel mai nou patch {label}",
+      "soroiDeployRunsYourPushed": "Soroi Deploy rulează imaginea trimisă de tine așa cum este. Reconstruiește-o în CI cu {label} {target} sau mai nou.",
+      "theAutomaticBuildDidNot": "Build-ul automat nu a adus {label} {target}. Deschide jurnalul său de implementare",
+      "theDockerfileSBaseImage": "Imaginea de bază din Dockerfile setează {label} {version}. Folosește un tag doar cu linia de versiune, apoi fă push.",
+      "theFixedKernelIsInstalled": "Kernelul corectat este instalat. {text}",
+      "theSoroiDeployAgentOn": "Agentul Soroi Deploy de pe {name} se actualizează mai întâi singur. Încearcă din nou peste câteva minute.",
+      "ubuntuHasNotShippedThe": "Ubuntu nu a lansat încă corecția. Se instalează singură când apare"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Există deja un grup de plasare numit „{name}”. Alege alt nume.",
+      "placementGroupNotFound": "Grupul de plasare nu a fost găsit.",
+      "placementGroupStillHasRemove": "Grupul de plasare „{name}” are încă servere ({count}). Scoate-le mai întâi din grup sau șterge-le."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS nu este JSON.",
+      "urlCannotEndWithA": "URL-ul nu se poate termina cu bară oblică"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Permite cel puțin 1 spațiu de lucru.",
+      "allowAtMost10000Workspaces": "Permite cel mult 10000 de spații de lucru.",
+      "enterAWholeNumber": "Introdu un număr întreg.",
+      "thisDoesNotLookLike": "Acesta nu arată ca un token API Hetzner.",
+      "useAtMost64Characters": "Folosește cel mult 64 de caractere."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "O bază de date partajată aparține unei aplicații. Adaugă o aplicație sau alege baza de date „dedicated”.",
+      "addAnSshKeyFirst": "Adaugă mai întâi o cheie SSH. Soroi Deploy nu setează niciodată parole root, așa că te conectezi cu cheia.",
+      "noServerIsAvailableIn": "Niciun server {value} nu este disponibil în {locationLabel} acum. Alege altă locație sau dimensiune.",
+      "soroiDeployFoundNoFree": "Soroi Deploy nu a găsit niciun interval privat liber pentru rețeaua proiectului. Elimină o rețea sau configurează baza de date din pagina Baze de date.",
+      "ubuntuIsNotAvailableRight": "Ubuntu nu este disponibil acum. Încearcă mai târziu.",
+      "useAtMostCharacters": "Folosește cel mult {MAX_PROJECT_NAME_LENGTH} caractere."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Un server nu poate trece între x86 și Arm. Alege un tip cu aceeași arhitectură.",
+      "aServerNamedAlreadyExists": "Există deja un server numit „{name}” sau așteaptă stoc. Alege alt nume.",
+      "aServerNamedAlreadyExists2": "Există deja un server numit „{name}”. Alege alt nume.",
+      "aServerNeedsAPublic": "Un server are nevoie de un IP public sau de o rețea privată. Activează IPv4 sau IPv6 ori alege o rețea.",
+      "addAtLeastOneSsh": "Adaugă cel puțin o cheie SSH. Soroi Deploy nu creează niciodată parole root.",
+      "anAppServerNeedsAn": "Un server de aplicații are nevoie de o imagine Ubuntu și își configurează singur datele de utilizator.",
+      "anAppServerNeedsThe": "Un server de aplicații are nevoie de firewallul „{WEB_FIREWALL_NAME}”. Alege cel mult {value} alte firewalluri.",
+      "appServersRunOnX86": "Serverele de aplicații rulează doar pe tipuri de server x86. Alege un tip x86, de ex. CX23.",
+      "backupsAreAlreadyOnFor": "Backupurile sunt deja pornite pentru „{name}”.",
+      "checkTheServerDetailsAnd": "Verifică detaliile serverului și încearcă din nou.",
+      "dedicatedVcpuServersUnlockAfter": "Serverele cu vCPU dedicat se deblochează după prima ta factură plătită.",
+      "hasAGbDiskHas": "{label} are un disc de {diskGb} GB. „{label2}” are un disc de {primaryDiskGb} GB.",
+      "hasAGbDiskHas2": "{value} are un disc de {diskGb} GB. „{name}” are un disc de {primaryDiskGb} GB, deci poate trece doar la tipuri cu cel puțin atât.",
+      "imageIsNotAvailableFor": "Imaginea „{nameOrId}” nu este disponibilă pentru acest server.",
+      "imageIsNotAvailableFor2": "Imaginea „{name}” nu este disponibilă pentru servere {arch}.",
+      "isInStockInNow": "{label} este acum în stoc în {city}. Lansează-l sau redimensionează imediat.",
+      "isNotAvailableInRight": "{value} nu este disponibil în {cityOf} acum. Alege altă locație sau alt tip de server.",
+      "isNotAvailableInRight2": "{value} nu este disponibil în {cityOf} acum.",
+      "isNotSoldInPick": "{label} nu se vinde în {city}. Alege altă locație sau alt tip de server.",
+      "itIsAlreadyCancelled": "Este deja anulat.",
+      "pickASystemImageOr": "Alege o imagine de sistem sau un snapshot de pe care să pornești.",
+      "pickAtMostFirewalls": "Alege cel mult {MAX_TENANT_FIREWALLS_PER_SERVER} firewalluri.",
+      "queuedChangeNotFound": "Modificarea din coadă nu a fost găsită.",
+      "resizedToButTheServer": "Redimensionat la {value}, dar serverul nu a pornit. Pornește-l din pagina serverului.",
+      "serverIsLaunchingButSoroi": "Serverul „{name}” se lansează, dar Soroi Deploy nu a putut porni backupurile. Pornește-le din pagina serverului.",
+      "serverTypesAndPricesAre": "Tipurile de server și prețurile nu sunt disponibile acum. Încearcă din nou peste un minut.",
+      "shutDownFirstTheServer": "Oprește mai întâi „{name}”. Tipul serverului se schimbă doar cât serverul este oprit.",
+      "snapshotIsForServersIs": "Snapshotul „{name}” este pentru servere {value}. {value2} este {arch}.",
+      "snapshotIsNotReadyTo": "Snapshotul „{name}” nu este gata de pornire.",
+      "snapshotNeedsAGbDisk": "Snapshotul „{name}” are nevoie de un disc de {diskSizeGb} GB. {value} are {diskGb} GB. Alege un tip de server mai mare.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy l-a început deja, așa că nu mai poate fi anulat.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy a repornit în timp ce lansa acest server. Verifică lista de servere înainte să-l pui din nou în coadă.",
+      "theResizeDidNotFinish": "Redimensionarea nu s-a terminat în 20 de minute. „{value}” nu a fost aplicat.",
+      "theServerDidNotShut": "Serverul nu s-a oprit în 5 minute, așa că Soroi Deploy nu l-a redimensionat.",
+      "theServerNoLongerExists": "Serverul nu mai există.",
+      "unknownServerType": "Tip de server necunoscut „{typeName}”.",
+      "userDataIsLimitedTo": "Datele de utilizator sunt limitate la 32 KiB.",
+      "volumeIsAttachedToAnother": "Volumul „{name}” este atașat la alt server. Detașează-l mai întâi.",
+      "volumeIsInAServer": "Volumul „{name}” este în {cityOf}. Un server poate folosi doar volume din propria locație."
+    },
+    "snapshots": {
+      "backupNotFound": "Backupul nu a fost găsit.",
+      "enterADescription": "Introdu o descriere.",
+      "removeControlCharacters": "Elimină caracterele de control.",
+      "snapshotNotFound": "Snapshotul nu a fost găsit.",
+      "theSnapshotIsForServers": "Snapshotul este pentru servere {architecture}, iar „{serverName}” este {architecture2}. Alege un server cu aceeași arhitectură.",
+      "theSnapshotIsNotReady": "Snapshotul nu este încă gata. Încearcă din nou când este disponibil.",
+      "theSnapshotNeedsAGb": "Snapshotul are nevoie de un disc de {diskSizeGb} GB, iar „{serverName}” are {primaryDiskGb} GB. Alege un server mai mare.",
+      "useAtMost100Characters": "Folosește cel mult 100 de caractere."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Există deja o cheie SSH numită „{name}”. Alege alt nume.",
+      "pasteTheKeyAsOne": "Lipește cheia pe un singur rând.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Elimină caracterele de control din nume.",
+      "rsaKeysNeedAtLeast": "Cheile RSA au nevoie de cel puțin {MIN_RSA_BITS} biți. Această cheie are {bits}. Folosește o cheie ED25519.",
+      "soroiDeployCannotAddThis": "Soroi Deploy nu poate adăuga această cheie. Fiecare cheie publică poate fi adăugată o singură dată. Generează o cheie nouă pentru acest spațiu de lucru.",
+      "sshKeyNotFound": "Cheia SSH nu a fost găsită.",
+      "theKeyDataIsDamaged": "Datele cheii sunt deteriorate. Copiază din nou cheia.",
+      "thisIsAPrivateKey": "Aceasta este o cheie privată. Lipește cheia publică din fișierul .pub.",
+      "thisKeyIsTooLong": "Această cheie este prea lungă.",
+      "useAnOpensshPublicKey": "Folosește o cheie publică OpenSSH care începe cu ssh-ed25519, ssh-rsa sau ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Ai adăugat deja această cheie ca „{name}”."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Există deja un Storage Box numit „{name}”. Alege alt nume.",
+      "enterAFolderEG": "Introdu un dosar, de ex. backups/web-1.",
+      "isNotSoldInPick": "{type} nu se vinde în {cityOf}. Alege una dintre aceste locații: {where}.",
+      "onlyAPersonCanCreate": "Doar o persoană poate crea parole pentru Storage Box.",
+      "pickADayOfThe": "Alege o zi a săptămânii sau o zi a lunii, nu ambele.",
+      "pickAStorageBoxType": "Alege un tip de Storage Box, de ex. bx11.",
+      "storageBoxNotFound": "Storage Box nu a fost găsit.",
+      "storageBoxTypeIsNot": "Tipul de Storage Box {type} nu este de vânzare. Alege alt tip.",
+      "subAccountNotFound": "Subcontul nu a fost găsit.",
+      "theFolderCannotContainOr": "Dosarul nu poate conține „.” sau „..”.",
+      "thisPasswordWasShownAlready": "Această parolă a fost deja afișată. Resetează-o ca să primești una nouă.",
+      "useARelativeFolderSuch": "Folosește un dosar relativ, ca backups/web-1, fără spații.",
+      "isNotSoldInPickAnother": "{type} nu se vinde în {cityOf}. Alege altă locație."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Există deja un volum numit „{name}”. Alege alt nume.",
+      "serverIsInAndThe": "Serverul „{name}” este în {place}, iar volumul în {place2}. Un volum se atașează doar la un server din propria locație.",
+      "useWholeGigabytes": "Folosește gigabytes întregi.",
+      "volumeAlreadyHasGb": "Volumul „{name}” are deja {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Volumul „{name}” este atașat la serverul {serverLabel}. Detașează-l mai întâi.",
+      "volumeIsNotAttachedTo": "Volumul „{name}” nu este atașat la niciun server.",
+      "volumeNotFound": "Volumul nu a fost găsit.",
+      "volumesAreAtLeastGb": "Volumele au cel puțin {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Volumele au cel mult {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Volumele pot doar să crească. „{name}” are {from} GB. Alege mai mult de {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Nu există utilizatorul Soroi {value}.",
+      "noSoroiWorkspace": "Nu există spațiul de lucru Soroi „{value}”.",
+      "noSoroiWorkspace2": "Nu există spațiul de lucru Soroi {value}.",
+      "ownsNoSoroiWorkspace": "{value} nu deține niciun spațiu de lucru Soroi.",
+      "ownsWorkspacesNameOne": "{value} deține {length} spații de lucru. Numește unul.",
+      "thisWorkspaceIsSuspendedContact": "Acest spațiu de lucru este suspendat. Contactează asistența pentru a-l restaura.",
+      "workspacesAreCalledUseAn": "{length} spații de lucru se numesc „{value}”. Folosește un id."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Aplică pe servere",
+      "cancel": "Anulează",
+      "applyFirewall": "Aplică firewallul",
+      "limit": "Un server poate avea {max} firewalluri, inclusiv protecția traficului de ieșire a Soroi Deploy. Gratuit.",
+      "limitReached": "limita de firewalluri atinsă"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Creează firewall",
+      "inboundTrafficIsAllowed": "Traficul de intrare este permis doar acolo unde o regulă îl permite. Porturile de e-mail de ieșire 25 și 465 rămân blocate. Gratuit.",
+      "name": "Nume",
+      "cancel": "Anulează"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Șterge firewallul",
+      "rules": "Reguli",
+      "discardChanges": "Renunță la modificări",
+      "saveRules": "Salvează regulile",
+      "appliedTo": "Aplicat pe",
+      "notAppliedToAny": "Încă neaplicat pe niciun server.",
+      "savedRulesApplyAt": "Regulile salvate se aplică imediat fiecărui server listat aici.",
+      "removeFirewall": "Elimină firewallul",
+      "protects": "Protejează {count, plural, one {# server} few {# servere} other {# de servere}}",
+      "renameFirewall": "Redenumește firewallul",
+      "removeFrom": "Elimină firewallul de pe {server}"
+    },
+    "firewallList": {
+      "firewalls": "Firewalluri",
+      "rulesForTheTraffic": "Reguli pentru traficul care ajunge la serverele tale.",
+      "noFirewallsYet": "Încă nu există firewalluri",
+      "createAFirewallThen": "Creează un firewall, apoi aplică-l pe serverele tale"
+    },
+    "ruleEditor": {
+      "presets": "Presetări",
+      "descriptionOptional": "Descriere (opțional)",
+      "noRulesAServer": "Nicio regulă. Un server cu acest firewall nu acceptă trafic de intrare.",
+      "addRule": "Adaugă regulă",
+      "inbound": "Intrare",
+      "outbound": "Ieșire",
+      "from000": "De la 0.0.0.0/0, ::/0",
+      "to000": "Către 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres din rețeaua privată",
+      "pingPreset": "Ping",
+      "rulePort": "Portul regulii {n}",
+      "ruleSources": "Sursele regulii {n}",
+      "ruleDestinations": "Destinațiile regulii {n}",
+      "removeRule": "Elimină regula {n}",
+      "ruleDescription": "Descrierea regulii {n}",
+      "portsPlaceholder": "22 sau 1024-5000",
+      "noPorts": "niciun port"
+    },
+    "created": "Firewallul „{name}” a fost creat."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} în Soroi Deploy",
+      "newApp": "Aplicație nouă",
+      "newServer": "Server nou",
+      "jumpAnywhere": "Sari oriunde",
+      "startWithOneApp": "Începe cu un server de aplicații. Apoi adaugă aplicațiile tale din GitHub. Multe aplicații mici împart un server.",
+      "putYourAppsOn": "Pune-ți aplicațiile pe el: multe aplicații mici împart un server."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "O rampă de lansare goală",
+      "yourServersShowUp": "Serverele tale apar aici ca planete, iar aplicațiile ca lunile lor.",
+      "newServer": "Server nou"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Implementări recente",
+      "allApps": "Toate aplicațiile"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Memorie",
+      "disk": "Disc",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Încă nu există aplicații",
+      "memoryLabel": "Memoria {server}",
+      "diskLabel": "Discul {server}",
+      "cpuLabel": "CPU {server}"
+    },
+    "launchCard": {
+      "free": "Gratuit",
+      "mo": "/lună",
+      "priceUnavailable": "Preț indisponibil"
+    },
+    "stackAppChip": {
+      "live": "Live",
+      "deploying": "Se implementează",
+      "down": "Căzută",
+      "stopped": "Oprită",
+      "aria": "Aplicația {name}, {state}"
+    },
+    "load": {
+      "calm": "Calm",
+      "busy": "Ocupat",
+      "hot": "Fierbinte",
+      "maxed": "La limită"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Memorie",
+      "disk": "Disc"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# aplicație} few {# aplicații} other {# de aplicații}} live.",
+      "deployingNote": "Se implementează {names}.",
+      "down": "{count, plural, one {{names} este căzută} few {{names} sunt căzute} other {{names} sunt căzute}}",
+      "otherLive": "{count, plural, one {Încă # aplicație} few {Încă # aplicații} other {Încă # de aplicații}} live.",
+      "serverState": "{name}: {state}",
+      "pressure": "{part} la {percent}.",
+      "deploying": "Se implementează {names}",
+      "serversCalm": "Serverele sunt calme.",
+      "ready": "Serverele sunt gata",
+      "allLive": "{count, plural, one {Aplicația este live} few {Toate cele # aplicații sunt live} other {Toate cele # de aplicații sunt live}}",
+      "calm": "{count, plural, one {Serverul este calm.} few {# servere, toate calme.} other {# de servere, toate calme.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Se așteaptă serverele de nume",
+      "provisioning": "Se configurează",
+      "available": "Rulează",
+      "active": "Activ"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Găzduire de baze de date"
+    }
+  },
+  "language": {
+    "label": "Limbă"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "Agenți AI",
+      "agentsSuchAsClaude": "Agenți precum Claude Code se conectează la toate aplicațiile Soroi deodată. Modificările plătite și distructive așteaptă aici aprobarea ta. Conectează un agent și alege ce are voie să facă în Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Acasă",
+    "apps": "Aplicații",
+    "servers": "Servere",
+    "databases": "Baze de date",
+    "domains": "Domenii",
+    "approvals": "Aprobări",
+    "sshKeys": "Chei SSH",
+    "firewalls": "Firewalluri",
+    "vulnerabilities": "Vulnerabilități",
+    "buckets": "Bucketuri",
+    "costs": "Costuri",
+    "audit": "Jurnal de audit",
+    "settings": "Setări"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Redenumește",
+      "name": "Nume",
+      "cancel": "Anulează"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Adaugă subrețea",
+      "networkZone": "Zonă de rețea",
+      "ipRange": "Interval IP",
+      "itMustNotOverlap": "Nu trebuie să se suprapună cu altă subrețea.",
+      "cancel": "Anulează",
+      "description": "Un interval din {range} pentru serverele dintr-o zonă de rețea."
+    },
+    "attachServerDialog": {
+      "attachServer": "Atașează server",
+      "server": "Server",
+      "pickAServer": "Alege un server",
+      "privateIp": "IP privat",
+      "optionalLeaveEmptyAnd": "Opțional. Lasă gol și Soroi Deploy alege un IP liber.",
+      "cancel": "Anulează",
+      "description": "Se pot alătura serverele din {zones}. Gratuit.",
+      "descriptionNoZone": "Se pot alătura serverele dintr-o zonă cu subrețea. Gratuit."
+    },
+    "networkTopology": {
+      "noServersAttached": "Niciun server atașat",
+      "aria": "Rețeaua {name} cu {subnets, plural, one {# subrețea} few {# subrețele} other {# de subrețele}} și {servers, plural, one {# server} few {# servere} other {# de servere}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Copii blocate ale dosarului persistent",
+      "theLockedBackupBucket": "Bucketul de backup blocat nu este configurat, deci nu se fac copii. Setează valorile OFFSITE_* în .env-ul Soroi Deploy.",
+      "noCopyYetThe": "Încă nicio copie. Prima începe în noaptea de după prima implementare a aplicației.",
+      "lastTry": "Ultima încercare",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Pentru restaurare, rulează",
+      "onTheSoroiDeploy": "pe serverul Soroi Deploy. Nu atinge niciodată dosarul live.",
+      "description": "În fiecare noapte după {hour}:00 UTC, Soroi Deploy împachetează acest dosar, îl criptează și îl copiază în bucketul de backup blocat. Fișierele SQLite se copiază într-o pauză de câteva secunde. Fiecare copie se păstrează {days} zile și nimeni nu o poate șterge mai devreme. Dosarele de peste {size} sunt sărite."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Copii blocate",
+      "theLockedBackupBucket": "Bucketul de backup blocat nu este configurat, deci nu se fac copii. Setează valorile OFFSITE_* în .env-ul Soroi Deploy.",
+      "noCopyYetThe": "Încă nicio copie. Prima începe în 15 minute după ce o bază de date este gata.",
+      "lastCopyFailed": "Ultima copie a eșuat: {lastError}",
+      "lastCopy": "Ultima copie",
+      "noCopyMadeYet": "Încă nu s-a făcut nicio copie",
+      "description": "În fiecare noapte după {hour}:00 UTC, Soroi Deploy copiază fiecare bază de date, criptată, în bucketul de backup blocat. Fiecare copie se păstrează {days} zile și nimeni nu o poate șterge mai devreme, nici măcar tu."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Progresul nu este disponibil: {message}",
+      "connectingToMissionControl": "Conectare la centrul de control"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Se întâmplă așa:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Se încasează acum, o dată, fără TVA",
+      "perMonthExclVat": "Pe lună, fără TVA",
+      "vatIsAddedAt": "TVA-ul se adaugă la plată în funcție de adresa ta de facturare."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Pașii rulează în această ordine. Dacă unul eșuează, Soroi Deploy se oprește acolo și păstrează ce au creat pașii anteriori. Nimic nu se anulează automat.",
+      "free": "Gratuit"
+    },
+    "planStepList": {
+      "waiting": "În așteptare",
+      "working": "În lucru",
+      "done": "Finalizat",
+      "failed": "Eșuat",
+      "skipped": "Omis"
+    }
+  },
+  "pageTitles": {
+    "approval": "Aprobare",
+    "approvals": "Aprobări",
+    "app": "Aplicație",
+    "apps": "Aplicații",
+    "newApp": "Aplicație nouă",
+    "audit": "Jurnal de audit",
+    "buckets": "Buckets",
+    "costs": "Costuri",
+    "databases": "Baze de date",
+    "sharedPostgres": "Postgres pe serverul de aplicații",
+    "domains": "Domenii",
+    "firewall": "Firewall",
+    "firewalls": "Firewalluri",
+    "server": "Server",
+    "servers": "Servere",
+    "launchServer": "Pornește server",
+    "settings": "Setări",
+    "sshKeys": "Chei SSH",
+    "vulnerabilities": "Vulnerabilități",
+    "notEnabled": "Deploy nu este activat",
+    "description": "Aplicațiile tale pe propriul tău server.",
+    "database": "Bază de date",
+    "createDatabase": "Creează bază de date"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Pe serverele tale"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# patch aplicat} few {# patch-uri aplicate} other {# de patch-uri aplicate}} automat săptămâna aceasta",
+      "noPatchesNeededThis": "Nu e nevoie de patch-uri săptămâna aceasta",
+      "ready": "{count, plural, one {# patch gata} few {# patch-uri gata} other {# de patch-uri gata}} de confirmat"
+    },
+    "patchApplyButton": {
+      "apply": "Aplică",
+      "postgresRestartsOnThe": "Postgres repornește pe imaginea cu patch.",
+      "theServerRestartsNow": "Serverul repornește acum.",
+      "restartPostgres": "Repornește Postgres",
+      "restartServer": "Repornește serverul"
+    },
+    "readyPatches": {
+      "readyToApply": "Gata de aplicat"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Repară în codul aplicației tale",
+      "notOnYourServers": "Nu pe serverele tale",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { și încă #} few { și încă #} other { și încă #}}",
+      "lineServer": "{state} pe {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { și încă #} few { și încă #} other { și încă #}}"
+    },
+    "fixState": {
+      "patched": "Cu patch",
+      "patchesItself": "Se repară singur",
+      "patchReady": "Patch gata",
+      "notAffected": "Neafectat",
+      "fixInYourApp": "Repară în aplicația ta",
+      "waitingForAFix": "Așteaptă o remediere",
+      "notKnownYet": "Încă necunoscut"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Progresul nu este disponibil: {message}",
+      "connectingToMissionControl": "Conectare la centrul de control",
+      "everythingBelowRunsNow": "Tot ce e mai jos rulează acum. Serverul termină pornirea într-un minut.",
+      "stopped": "Soroi Deploy s-a oprit la pasul eșuat și a păstrat ce au creat pașii anteriori. Nimic nu a fost anulat.",
+      "step": "Pasul {step} din {total}. Poți părăsi pagina: configurarea continuă.",
+      "setUpAnotherProject": "Configurează alt proiect",
+      "startOver": "Ia-o de la capăt",
+      "ready": "{name} este gata",
+      "setupStopped": "Configurarea {name} s-a oprit",
+      "settingUp": "Se configurează {name}"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Deschide",
+      "sshCommand": "Comandă SSH",
+      "theIpAddressShows": "Adresa IP apare pe pagina serverului într-o clipă.",
+      "databaseOnTheServer": "Baza de date {name} pe server",
+      "theAppAlreadyHas": "Aplicația are deja DATABASE_URL. Parola apare o singură dată, în fila Bază de date a aplicației.",
+      "database": "Baza de date {name}",
+      "connectionLink": "link de conectare",
+      "itStartsInA": "Pornește în câteva minute. Parola apare o singură dată, pe pagina bazei de date. Conectează-te de pe serverul tău prin rețeaua privată.",
+      "domain": "Domeniul {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy a înregistrat {name} pe numele tău și l-a îndreptat spre aceste servere de nume. Poate dura câteva ore până se rezolvă peste tot.",
+      "setTheseNameserversWhere": "Setează aceste servere de nume acolo unde ai cumpărat {name}. Schimbarea poate dura câteva ore.",
+      "extraDiskMountedUnder": "Disc suplimentar {name}, montat sub /mnt",
+      "app": "Aplicația {name}",
+      "theFirstDeployStarts": "Prima implementare începe când serverul e gata. Fiecare push implementează din nou.",
+      "nextDeployYourApp": "Urmează: implementează-ți aplicația",
+      "pushFromGithubOr": "Fă push din GitHub sau GitLab și Soroi Deploy o construiește și o rulează pe acest server.",
+      "newApp": "Aplicație nouă",
+      "watchTheFirstDeploy": "Urmărește prima implementare",
+      "openApp": "Deschide aplicația"
+    },
+    "launchReview": {
+      "thisHappensInThis": "La pornire se întâmplă asta, în ordinea aceasta:",
+      "back": "Înapoi",
+      "launchFor": "Pornește pentru {price}",
+      "nowPlusMonthly": "{once} acum + {monthly}/lună"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Închide",
+      "gitConnected": "{provider} este conectat. Alege un repo în Aplicație nouă."
+    },
+    "settings": {
+      "settings": "Setări",
+      "yourAccountWorkspaceAnd": "Contul tău, spațiul de lucru și agenții."
+    },
+    "appsNew": {
+      "moveTitle": "Mută {name}",
+      "title": "Aplicație nouă",
+      "moveDescription": "Implementează același repo pe un server nou. Șterge aplicația veche după ce cea nouă e live.",
+      "description": "Alege un repo și un server. Soroi Deploy o construiește, îi dă HTTPS și implementează fiecare push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Backupuri zilnice",
+      "turnOffAndDelete": "Dezactivează și șterge backupurile",
+      "turnOnBackups": "Activează backupurile"
+    },
+    "dangerZone": {
+      "dangerZone": "Zonă periculoasă",
+      "eachChangeShowsIts": "Fiecare schimbare își arată planul exact înainte să ruleze.",
+      "resize": "Redimensionează",
+      "changeVcpuMemoryAnd": "Schimbă vCPU, memoria și discul. Serverul trebuie să fie oprit.",
+      "rebuild": "Reconstruiește",
+      "eraseTheDiskAnd": "Șterge discul și instalează un sistem de operare nou. IP-urile rămân.",
+      "delete": "Șterge",
+      "deleteTheServerIts": "Șterge serverul, discul lui și IP-urile cu ștergere automată. Volumele rămân."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Șterge serverul",
+      "deleting": "Serverul „{name}” se șterge."
+    },
+    "diskChoice": {
+      "disk": "Disc",
+      "cpuMemoryAndDisk": "CPU, memorie și disc",
+      "growTheDiskTo": "Mărește discul la {targetDiskGb} GB fără cost suplimentar. Nu te mai poți întoarce la {type} sau la un tip cu disc mai mic.",
+      "cpuAndMemoryOnly": "Doar CPU și memorie",
+      "keepTheGbDisk": "Păstrează discul de {currentDiskGb} GB. Poți reveni la {type} mai târziu."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Disc folosit",
+      "gbFree": "{label} · {memoryGb} GB liberi",
+      "buildsFailWhenNo": "Build-urile eșuează când nu mai e spațiu. Elimină aplicațiile pe care nu le folosești sau redimensionează serverul la un disc mai mare.",
+      "theDiskIsAlmost": "Discul e aproape plin.",
+      "theDiskIsFilling": "Discul se umple."
+    },
+    "launchServerWizard": {
+      "launchServer": "Pornește server",
+      "pickWhereItRuns": "Alege unde rulează și cât de mare e. Soroi Deploy instalează Ubuntu și îl pregătește pentru aplicații cu Docker, HTTPS și agentul său. Vezi planul și prețul lunar înainte să înceapă ceva.",
+      "location": "Locație",
+      "serverType": "Tip de server",
+      "sshKeys": "Chei SSH",
+      "theseKeysCanLog": "Aceste chei se pot autentifica drept root.",
+      "networkingFirewallsAndBackups": "Rețea, firewalluri și backupuri",
+      "firewallsAreOnBy": "Firewallurile sunt pornite implicit.",
+      "name": "Nume",
+      "alsoTheHostnameLowercase": "Și numele de gazdă. Litere mici, cifre și cratime.",
+      "serverName": "Numele serverului",
+      "advancedPrivateNetworkVolumes": "Avansat: rețea privată, volume și plasare",
+      "privateNetwork": "Rețea privată",
+      "volumesAndPlacement": "Volume și plasare",
+      "attachFreeVolumesFrom": "Atașează volume libere din această locație. Un grup de plasare distribuit ține serverele pe gazde diferite.",
+      "queueLaunch": "Pune pornirea în coadă",
+      "youCanCancelIt": "O poți anula pe pagina Servere până începe."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Pe lună, fără TVA",
+      "about": "cam {price}/h, facturat pe oră, plafonat lunar",
+      "launchServer": "Pornește server",
+      "queueLaunch": "Pune pornirea în coadă",
+      "youReviewTheExact": "Verifici planul exact înainte să ruleze ceva."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Telemetrie în timp real",
+      "theServerIsOff": "Serverul e oprit. Telemetria reîncepe când rulează.",
+      "cpuAllCores": "CPU, toate nucleele",
+      "networkIn": "Rețea intrare",
+      "networkOut": "Rețea ieșire",
+      "memoryUsedLast24": "Memorie folosită, ultimele 24 de ore",
+      "diskUsedLast24": "Disc folosit, ultimele 24 de ore",
+      "unavailable": "telemetrie indisponibilă",
+      "every": "la fiecare {seconds} s · ultimele 5 min"
+    },
+    "locationPicker": {
+      "location": "Locație",
+      "noServerTypesAre": "Nu există tipuri de server disponibile aici acum.",
+      "soldOut": "epuizat",
+      "types": "{count, plural, one {# tip} few {# tipuri} other {# de tipuri}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Istoric"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Metricile nu sunt disponibile acum. Încearcă din nou peste un minut.",
+      "cpuAllCores": "CPU, toate nucleele",
+      "networkIn": "Rețea intrare",
+      "networkOut": "Rețea ieșire",
+      "memoryUsed": "Memorie folosită",
+      "diskUsed": "Disc folosit"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Grup de plasare",
+      "none": "Niciuna"
+    },
+    "powerMenu": {
+      "power": "Alimentare",
+      "cutsThePowerAt": "Taie curentul imediat",
+      "resetServer": "Resetează serverul",
+      "powerOffServer": "Taie curentul serverului"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Rețea privată",
+      "noPrivateNetwork": "Fără rețea privată",
+      "publicIpsAreEnough": "IP-urile publice sunt suficiente pentru aplicații.",
+      "noNetworkHasA": "Nicio rețea nu are o subrețea în {zone}.",
+      "noNetworkInThisZone": "Nicio rețea nu are o subrețea în această zonă."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Reconstruiește",
+      "pickTheOperatingSystem": "Alege sistemul de operare. Pasul următor arată exact ce se șterge.",
+      "pickAnImage": "Alege o imagine",
+      "cancel": "Anulează",
+      "reviewRebuild": "Verifică reconstruirea",
+      "rebuildServer": "Reconstruiește serverul",
+      "title": "Reconstruiește „{name}”"
+    },
+    "renameServerDialog": {
+      "rename": "Redenumește",
+      "renameServer": "Redenumește serverul",
+      "theOsHostnameOn": "Numele de gazdă al sistemului de pe server rămâne neschimbat.",
+      "name": "Nume",
+      "cancel": "Anulează",
+      "renamed": "Redenumit în „{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Redimensionează",
+      "theTypeChangesOnly": "Tipul se schimbă doar cu serverul oprit. Datele tale rămân.",
+      "pickAServerType": "Alege un tip de server",
+      "isOutOfStock": "{upperCase} este epuizat aici. Soroi Deploy verifică la fiecare {STOCK_CHECK_MINUTES} minute. Când apare în stoc, Soroi Deploy oprește serverul, îl redimensionează și îl pornește din nou, așa că așteaptă-te la aproximativ 1–2 minute de întrerupere în acel moment. Dacă serverul e oprit atunci, rămâne oprit. Poți anula pe pagina Servere până începe.",
+      "shutTheServerDown": "Oprește mai întâi serverul. Soroi Deploy cere sistemului de operare să se oprească, deci nu se pierde nimic.",
+      "cancel": "Anulează",
+      "queueResize": "Pune redimensionarea în coadă",
+      "shutDownServer": "Oprește serverul",
+      "reviewResize": "Verifică redimensionarea",
+      "resizeServer": "Redimensionează serverul",
+      "queued": "Redimensionarea „{name}” e în coadă. Soroi Deploy o rulează când există stoc.",
+      "title": "Redimensionează „{name}”",
+      "outOfStockLast": "epuizat ({last})",
+      "outOfStock": "epuizat",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Aplicație nouă",
+      "sharedPostgresUpTo": "Postgres partajat, până la {mb}",
+      "noSharedPostgresYet": "Încă nu există Postgres partajat",
+      "appsUseTheSystem": "· aplicațiile folosesc {apps}, sistemul păstrează {system}, liber {free} din {total}",
+      "noAppsHereYet": "Încă nu există aplicații aici.",
+      "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Aplicații pe acest server ({count})",
+      "average": "Ultimele 24 h: în medie CPU {cpu}% și memorie {memory}%.",
+      "dockerHttpsAndThe": "Aici rulează Docker, HTTPS și agentul Soroi Deploy. Multe aplicații mici îl pot împărți."
+    },
+    "serverBillingCard": {
+      "billing": "Facturare",
+      "excludesVatBilledHourly": "Fără TVA. Facturat pe oră, plafonat la prețul lunar.",
+      "thisMonthSoFar": "Luna aceasta până acum",
+      "perMonth": "Pe lună"
+    },
+    "serverDetail": {
+      "servers": "Servere"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Pornește server",
+      "servers": "Servere",
+      "cloudServersInYour": "Servere cloud în spațiul tău de lucru, facturate pe oră.",
+      "noServersYet": "Încă nu există servere",
+      "launchAServerIn": "Pornește un server în oricare dintre cele șase locații. E gata în aproximativ un minut."
+    },
+    "serverNetworkCard": {
+      "network": "Rețea",
+      "noPublicIp": "Fără IP public.",
+      "rdns": "rDNS",
+      "privateNetworks": "Rețele private",
+      "firewalls": "Firewalluri",
+      "volumes": "Volume",
+      "gb": "{sizeGb} GB",
+      "address": "Adresă {family}",
+      "notSet": "nesetat"
+    },
+    "serverSpecsCard": {
+      "specs": "Specificații",
+      "dailyBackups": "Backupuri zilnice",
+      "type": "Tip",
+      "memory": "Memorie",
+      "disk": "Disc",
+      "architecture": "Arhitectură",
+      "image": "Imagine",
+      "customImage": "Imagine proprie",
+      "created": "Creat",
+      "window": "Fereastră {window} UTC",
+      "off": "Oprit"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Conectează-te ca root cu una dintre <link>cheile tale SSH</link>.",
+      "logInToThe": "Conectează-te la server",
+      "noPublicIp": "Fără IP public."
+    },
+    "serverTypePicker": {
+      "serverType": "Tip de server",
+      "locked": "Blocat"
+    },
+    "serverTypeTile": {
+      "mo": "/lună",
+      "outOfStockQueue": "Epuizat · coadă",
+      "notAvailableIn": "Indisponibil în {city} acum.",
+      "disk": "Disc",
+      "traffic": "Trafic",
+      "locked": "Blocat",
+      "notIn": "Nu în {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Memorie {label} · {round}%",
+      "diskGbFree": "Disc {label} · {round}% · {memoryGb} GB liberi",
+      "cpu2": "CPU",
+      "mem": "Mem.",
+      "disk": "Disc",
+      "used": "{name}: {percent}% folosit"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy nu setează niciodată o parolă root, deci ai nevoie de o cheie ca să te conectezi."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Se încarcă istoricul stocului…",
+      "stockHistoryIsUnavailable": "Istoricul stocului nu e disponibil acum.",
+      "latestInStockUtc": "Ultima dată în stoc, UTC",
+      "label": "Când a fost în stoc în ultimele {days} zile"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Așteaptă stoc",
+      "queued": "În coadă",
+      "failed": "Eșuat: {error}",
+      "open": "Deschide",
+      "history": "Istoric",
+      "cancel": "Anulează",
+      "description": "Soroi Deploy verifică la fiecare {minutes} minute și rulează fiecare de îndată ce locația sa are stoc.",
+      "launchIn": "lansează <type>{type}</type> în {city}",
+      "resizeIn": "schimbă la <type>{type}</type> în {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Niciun volum liber în {city}. Volumele se atașează doar la servere din aceeași locație.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "fără reguli: blochează tot traficul de intrare",
+      "newAllowsSsh22": "Nou. Permite SSH (22) și ping de oriunde."
+    },
+    "launch": {
+      "typeServer": "Server {type}",
+      "backups": "Backupuri",
+      "primaryIpv4": "IPv4 principal",
+      "primaryIpv6": "IPv6 principal",
+      "pickALocation": "Alege o locație.",
+      "pickTypeIn": "Alege un tip de server disponibil în {city}.",
+      "noUbuntu": "Nu există nicio imagine Ubuntu pentru {type}.",
+      "addOrPickAn": "Adaugă sau alege o cheie SSH.",
+      "turnOnIpv4Or": "Pornește IPv4 sau IPv6 ori alege o rețea privată, ca să poți ajunge la server.",
+      "checkTheName": "Verifică numele.",
+      "launching": "Se pornește „{name}”.",
+      "queued": "„{name}” e în coadă. Soroi Deploy îl pornește când {city} are stoc.",
+      "firewallsX86": "„{name}” permite SSH (22) și ping, „web” permite HTTP (80) și HTTPS (443). Tot restul traficului de intrare e blocat, iar porturile de e-mail de ieșire sunt închise.",
+      "firewallsArm": "„{name}” permite SSH (22) și ping. Tot restul traficului de intrare e blocat.",
+      "changeLater": "Le poți schimba mai târziu la <link>Firewalluri</link>.",
+      "privateNetworkZone": "Serverele din {zone} comunică prin ea fără trafic public.",
+      "privateNetworkSameZone": "Serverele din aceeași zonă comunică prin ea fără trafic public.",
+      "location": "Locație",
+      "type": "Tip",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Pornire",
+      "network": "Rețea",
+      "firewalls": "Firewalluri",
+      "volumes": "Volume",
+      "placement": "Plasare",
+      "name": "Nume",
+      "queueHint": "Epuizat în {city}. Soroi Deploy îl pornește de îndată ce există stoc, verificând la fiecare {minutes} minute. Facturarea începe abia atunci.",
+      "queueTitle": "Pui „{name}” în coadă?",
+      "queueDescription": "{type} e epuizat în {city}. Soroi Deploy verifică la fiecare {minutes} minute și pornește serverul de îndată ce există stoc. Facturarea începe abia atunci.",
+      "thisType": "Acest tip",
+      "perMonth": "Pe lună"
+    },
+    "networkOptions": {
+      "publicIpv4": "IPv4 public",
+      "reachableFromEverywhereApps": "Accesibil de oriunde. Aplicațiile și domeniile au nevoie de el.",
+      "publicIpv6": "IPv6 public",
+      "dailyBackups": "Backupuri zilnice",
+      "backupsHint": "Păstrează ultimele 7. Adaugă {percent}% la prețul serverului.",
+      "free": "gratuit"
+    },
+    "power": {
+      "poweron": "Pornește",
+      "shutdown": "Oprește",
+      "reboot": "Repornește",
+      "reset": "Resetează",
+      "poweroff": "Taie curentul"
+    },
+    "serverPlanProgress": {
+      "inProgress": "În curs"
+    },
+    "serverSummaryStrip": {
+      "servers": "Servere",
+      "running": "Rulează",
+      "monthlyRunRate": "Ritm lunar"
+    },
+    "stockStatus": {
+      "waiting": "Așteaptă stoc",
+      "launching": "Se lansează",
+      "stopping": "Se oprește",
+      "resizing": "Se redimensionează",
+      "starting": "Pornește",
+      "done": "Finalizat",
+      "failed": "Eșuat",
+      "cancelled": "Anulat"
+    },
+    "stock": {
+      "briefly": "scurt timp",
+      "forMinutes": "timp de {minutes} min",
+      "forHours": "timp de {hours} h",
+      "lastInStock": "Ultima dată în stoc {ago}",
+      "lastInStockFor": "Ultima dată în stoc {ago}, {spell}",
+      "notSeenSince": "Nu a mai fost în stoc din {day}",
+      "noHistory": "Încă nu există istoric de stoc.",
+      "openSpell": "din {since} · în stoc acum",
+      "tracking": "Urmărit din {day}.",
+      "summary": "În stoc {count, plural, =1 {o dată} =2 {de două ori} one {o dată} few {de # ori} other {de # de ori}} în ultimele {days} zile, {total} în total. Ultima dată: {last}.",
+      "notInStock": "Nu a fost în stoc în ultimele {days} zile. Văzut ultima dată pe {day}.",
+      "notSeen": "Nu a mai fost în stoc din {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Încă nu există snapshoturi. Creează unul din pagina unui server.",
+      "snapshot": "Snapshot",
+      "gbDisk": "Disc de {diskSizeGb} GB · {architecture}",
+      "operatingSystem": "Sistem de operare",
+      "snapshotCount": "Snapshot ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Sistem de operare",
+      "version": "Versiune"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Avansat"
+    },
+    "appShell": {
+      "skipToContent": "Sari la conținut"
+    },
+    "commandButton": {
+      "openCommandPalette": "Deschide paleta de comenzi",
+      "searchOrJumpTo": "Caută sau sari la…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Principal",
+      "more": "Mai mult",
+      "navigation": "Navigare"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Nimic nu răspunde la această adresă. Poate s-a mutat sau nu a pornit niciodată.",
+      "backToMissionControl": "Înapoi la centrul de control"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Aplicațiile tale, serverul tău"
+    },
+    "sidebarNav": {
+      "main": "Principal",
+      "account": "Cont"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Prezentare Soroi Deploy"
+    },
+    "errorPage": {
+      "backToMissionControl": "Înapoi la centrul de control"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Nicio aplicație} one {# aplicație} few {# aplicații} other {# de aplicații}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Adaugă cheie SSH",
+      "pasteThePublicKey": "Lipește cheia publică din fișierul tău .pub. Soroi Deploy o pune pe serverele pe care le lansezi.",
+      "name": "Nume",
+      "forExampleTheComputer": "De exemplu, calculatorul pe care se află cheia.",
+      "publicKey": "Cheie publică",
+      "startsWithSshEd25519": "Începe cu ssh-ed25519, ssh-rsa sau ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… tu@laptop",
+      "cancel": "Anulează"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Șterge cheia SSH"
+    },
+    "sshKeyList": {
+      "actions": "Acțiuni",
+      "sshKeys": "Chei SSH",
+      "publicKeysThatSoroi": "Chei publice pe care Soroi Deploy le pune pe serverele pe care le lansezi.",
+      "noSshKeysYet": "Încă nu există chei SSH",
+      "addAKeyTo": "Adaugă o cheie ca să lansezi servere la care ai acces"
+    },
+    "added": "Cheia SSH „{name}” a fost adăugată.",
+    "deleted": "Cheia SSH „{name}” a fost ștearsă.",
+    "deleteLabel": "Șterge cheia SSH {name}"
+  },
+  "suite": {
+    "switchApp": "Schimbă aplicația",
+    "switchAppShortcut": "Schimbă aplicația (⌘K)",
+    "switchTo": "Treci la…",
+    "noAppMatches": "Nicio aplicație nu se potrivește.",
+    "youAreHere": "Ești aici",
+    "soroiApps": "Aplicații Soroi",
+    "accountSettings": "Setările contului",
+    "signOut": "Deconectează-te",
+    "yourMenu": "Meniul tău",
+    "reportBug": "Raportează o eroare",
+    "reportThanks": "Mulțumim",
+    "reportReceived": "Am primit raportul tău și ne vom uita la el.",
+    "close": "Închide",
+    "cancel": "Anulează",
+    "reportWhatWentWrong": "Ce nu a mers?",
+    "reportPlaceholder": "Ce ai făcut, ce te așteptai și ce s-a întâmplat?",
+    "reportEmail": "E-mail pentru răspuns (opțional)",
+    "reportFailed": "Raportul nu a ajuns. Încearcă din nou peste un minut.",
+    "reportSend": "Trimite raportul",
+    "couldNotSwitch": "Nu s-a putut schimba",
+    "workspace": "Spațiu de lucru",
+    "managePeople": "Gestionează persoanele",
+    "newWorkspace": "Spațiu de lucru nou",
+    "notFoundTitle": "Pagina nu există",
+    "notFoundDescription": "Linkul poate fi vechi sau pagina s-a mutat.",
+    "notFoundMissing": "Poate a fost ștearsă sau aparține altui spațiu de lucru.",
+    "errorTitle": "Pagina nu s-a încărcat",
+    "tryAgain": "Încearcă din nou",
+    "errorText": "{app} nu a putut încărca această pagină. Datele tale sunt în siguranță. Încearcă din nou peste puțin timp.",
+    "workspaces": "Spații de lucru",
+    "switchToWorkspace": "Treci la {name}",
+    "itemsInWorkspace": "{items} în {name}"
+  },
+  "table": {
+    "name": "Nume",
+    "status": "Stare",
+    "type": "Tip",
+    "location": "Locație",
+    "used": "Folosit",
+    "lastBackup": "Ultima copie de rezervă",
+    "perMonth": "Pe lună",
+    "apps": "Aplicații",
+    "created": "Creat",
+    "inboundRules": "Reguli de intrare",
+    "outboundRules": "Reguli de ieșire",
+    "servers": "Servere",
+    "usage": "Utilizare",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Amprentă"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Arată tot",
+      "noMatches": "Niciun rezultat.",
+      "search": "Caută…"
+    },
+    "dialog": {
+      "close": "Închide"
+    },
+    "copyButton": {
+      "copiedLabel": "Copiat: {label}",
+      "copyLabel": "Copiază: {label}",
+      "copied": "Copiat",
+      "copy": "Copiază"
+    },
+    "dataTable": {
+      "nothingHereYet": "Nimic aici încă."
+    },
+    "select": {
+      "select": "Alege…"
+    },
+    "commandSnippet": {
+      "label": "Comandă: {label}"
+    },
+    "liveChart": {
+      "label": "Grafic: {label}"
+    },
+    "status": {
+      "running": "Rulează",
+      "starting": "Pornește",
+      "stopping": "Se oprește",
+      "off": "Oprit",
+      "error": "Eroare",
+      "awaitingApproval": "Așteaptă aprobare"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Scrie <code>{text}</code> pentru a confirma"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Lipește-l în Claude Code sau în alt agent conectat la serverul MCP al Soroi Deploy. Găsește serverele și aplicațiile afectate prin Soroi Deploy, aplică patch-ul în codul aplicației și îți dă comenzile pentru server.",
+      "copyPromptForAi": "Copiază promptul pentru AI"
+    },
+    "deckCard": {
+      "new": "Nou",
+      "showTheFix": "Arată remedierea",
+      "notStated": "Nespecificat",
+      "madePublic": "Făcut public",
+      "fixReleased": "Remediere lansată",
+      "notTaggedYet": "Încă neetichetat",
+      "noFixYet": "Încă nu există remediere",
+      "noFixedVersionYet": "Încă nu există versiune remediată",
+      "replaces": ". Înlocuiește {count, plural, one {# patch mai vechi} few {# patch-uri mai vechi} other {# de patch-uri mai vechi}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Patch-uri critice"
+    },
+    "patchPanel": {
+      "close": "Închide"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Vulnerabilități critice săptămâna aceasta",
+      "allVulnerabilities": "Toate vulnerabilitățile",
+      "noFixedVersionYet": "Încă nu există versiune remediată"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Vulnerabilități",
+      "noCriticalPatches": "Niciun patch critic",
+      "theLast30Days": "Ultimele 30 de zile.",
+      "noneExploitedInThe": "Niciuna nu e încă exploatată activ.",
+      "feedsNotReadYet": "Fluxurile nu au fost citite încă",
+      "nothingCriticalCameOut": "În ultimele 30 de zile nu a apărut nimic critic pentru PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu sau Arch.",
+      "theFirstReadOf": "Prima citire a fluxurilor rulează în fundal și durează câteva minute.",
+      "newSince": "{count, plural, one {# nouă} few {# noi} other {# noi}} de la ultima ta vizită, {ago}.",
+      "nothingNew": "Nimic nou de la ultima ta vizită, {ago}.",
+      "critical": "{count, plural, one {# patch critic} few {# patch-uri critice} other {# de patch-uri critice}} pentru stiva web obișnuită.",
+      "exploited": "{count, plural, one {# deja exploatată} few {# deja exploatate} other {# deja exploatate}} activ.",
+      "feedsRead": "Fluxuri citite {ago}"
+    },
+    "copy": {
+      "command": "comandă"
+    },
+    "patchFacts": {
+      "fixedIn": "Remediat în",
+      "noFixedVersionYet": "Încă nu există versiune remediată",
+      "madePublic": "Făcut public",
+      "fixReleased": "Remediere lansată",
+      "notTaggedYet": "Încă neetichetat",
+      "noFixYet": "Încă nu există remediere"
+    },
+    "fixedIn": "Remediat în {version}",
+    "patchCves": {
+      "fixes": "Acest patch remediază {count, plural, one {# vulnerabilitate} few {# vulnerabilități} other {# de vulnerabilități}}",
+      "source": "Sursă"
+    },
+    "patchDetails": {
+      "andMore": " și încă {count}",
+      "replaces": ". Înlocuiește {count, plural, one {# patch mai vechi} few {# patch-uri mai vechi} other {# de patch-uri mai vechi}}: trecerea la acesta le repară și problemele lor."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy nu este activat pentru acest spațiu de lucru",
+      "hasNoDeploySetup": "{workspaceName} nu are încă Deploy configurat. Treci la un spațiu de lucru care folosește Deploy sau roagă-l pe proprietar să activeze Deploy pentru el.",
+      "signedInAs": "Conectat ca {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Serverele, bazele de date și facturile tale sunt în acest spațiu de lucru. Numele, membrii și invitațiile lui se gestionează în Soroi Account.",
+      "suspended": "Suspendat",
+      "thisWorkspaceIsSuspended": "Acest spațiu de lucru este suspendat. Îl poți vedea, dar nu îl poți schimba. Contactează asistența ca să îl restaurezi.",
+      "manageInSoroiAccount": "Gestionează în Soroi Account"
+    }
+  }
+}

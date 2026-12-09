@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Avaa Soroi Account",
+      "signedInAs": "Kirjautunut käyttäjänä {email}. Profiilia, salasanaa, kaksivaiheista tunnistautumista ja istuntoja hallitaan Soroi Accountissa."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Kertakäyttöinen salasana",
+      "passwordFor": "Salasana:",
+      "throughTheSshTunnel": "SSH-tunnelin kautta:",
+      "localConnectionString": "paikallinen yhteysmerkkijono",
+      "copyItNowSoroi": "Kopioi se nyt. Soroi Deploy näyttää sen vain tämän kerran. Sovelluksella se on jo DATABASE_URL-muuttujassa. Hukkasitko sen? Vaihda salasana.",
+      "iSavedIt": "Tallensin sen",
+      "thePasswordFor": "Salasana:",
+      "isReadyForYour": "on valmis omille työkaluillesi. Soroi Deploy näyttää sen kerran.",
+      "revealOnce": "Näytä kerran"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Ei vielä tietokantaa",
+      "addADatabase": "Lisää tietokanta",
+      "addDatabase": "Lisää tietokanta",
+      "postgresDatabase": "Postgres-tietokanta",
+      "backupsAndRestore": "Varmuuskopiot ja palautus",
+      "postgresStartsOnThe": "Postgres käynnistyy palvelimella minuutissa tai kahdessa.",
+      "hostFromApps": "Isäntä (sovelluksista)",
+      "database": "Tietokanta",
+      "user": "Käyttäjä",
+      "size": "Koko",
+      "connectionsNow": "Yhteyksiä nyt",
+      "lastBackup": "Viimeisin varmuuskopio",
+      "theAppGets": "Sovellus saa",
+      "theyShowAsKeys": ". Ne näkyvät avaimina Ympäristö-välilehdellä.",
+      "rotatePassword": "Vaihda salasana",
+      "deleteDatabase": "Poista tietokanta",
+      "connectFromYourComputer": "Yhdistä omalta tietokoneelta",
+      "postgresIsNotOpen": "Postgres ei ole avoinna internetiin. Pääset siihen SSH:n kautta palvelimesi avaimella.",
+      "orOpenATunnel": "Tai avaa tunneli psql:lle tai dbeelle:",
+      "psqlAsksForThe": "psql kysyy salasanaa. dbeessä laita se PASSWORD-kohdan tilalle. Näytä se kerran yllä tai vaihda se saadaksesi uuden.",
+      "restoredCopies": "Palautetut kopiot",
+      "copiedOutOfA": "Kopioitu varmuuskopiosta. Sovellus käyttää yhä omaa tietokantaansa: osoita DATABASE_URL kopioon tai kopioi rivit takaisin itse.",
+      "deleteCopy": "Poista kopio"
+    },
+    "databaseAccessFacts": {
+      "role": "Rooli",
+      "env": "Ympäristö"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver tai DataGrip: ota käyttöön ”Over SSH” ja käytä SSH-avaintasi.",
+      "password": "Salasana",
+      "revealItOnceAbove": "Näytä se kerran yllä"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Jaetut tietokannat",
+      "eachAppWithAccess": "Jokaisella käyttöoikeuden saaneella sovelluksella on oma kirjautumisroolinsa. Rooli ei omista tauluja: tietokannan sovellus tai omistaja myöntää, mitä se saa lukea. Käyttöoikeuden lopettaminen poistaa roolin eikä poista tietoja.",
+      "usesTheDatabase": "{appName} käyttää tietokantaa",
+      "of": "sovelluksesta",
+      "endAccess": "Lopeta käyttöoikeus",
+      "usesThisDatabase": "käyttää tätä tietokantaa"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Missä Postgres toimii",
+      "onThisServer": "Tällä palvelimella",
+      "freeShared": "Ilmainen, jaettu",
+      "dedicatedDatabase": "Oma tietokanta",
+      "notAvailableHere": "Ei saatavilla täällä",
+      "itsOwnDatabaseAnd": "Oma tietokanta ja käyttäjä Postgresissa sovellustesi vieressä. Varmuuskopioitu, palautettavissa mihin tahansa minuuttiin. Paras pienille sovelluksille.",
+      "aSeparateDatabaseServer": "Erillinen tietokantapalvelin omalla muistilla ja levyllä, samassa yksityisverkossa palvelimen kanssa. Suurille tai kuormitetuille tietokannoille."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Poista tämä Postgres",
+      "removePostgres": "Poista Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Tietokannat",
+      "eachAppHasIts": "Jokaisella sovelluksella on oma tietokantansa ja käyttäjä, joka voi avata vain sen. Sovellukset tavoittavat Postgresin osoitteessa dokkr-postgres:5432.",
+      "noDatabasesYet": "Ei vielä tietokantoja.",
+      "restoredCopy": "Palautettu kopio"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Tietokannat",
+      "postgresUsedBy": "Postgres {version} · käyttäjät:",
+      "free": "· Ilmainen",
+      "server": "Palvelin {name}",
+      "connections": "Yhteydet",
+      "memory": "Muisti",
+      "lastWalArchived": "Viimeksi arkistoitu WAL",
+      "theAppsPostgresAnd": "Sovellukset ({mb}), Postgres ({mb2}) ja järjestelmä ({mb3}) tarvitsevat enemmän kuin palvelimen {mb4}. Muuta palvelimen kokoa tai siirrä sovellus.",
+      "noAppsYet": "ei vielä sovelluksia"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres palvelimella {serverName}",
+      "usedBy": "käyttäjät: {usedByText}",
+      "off": "Pois päältä",
+      "noneYet": "Ei vielä",
+      "postgresOnYourApp": "Postgres sovelluspalvelimillasi",
+      "onYourAppServers": "Sovelluspalvelimillasi",
+      "onePostgresPerServer": "Yksi Postgres palvelinta kohden, jaettu sen sovellusten kesken. Jokaisella sovelluksella on oma tietokanta ja käyttäjä.",
+      "postgresOnAppServers": "Postgres sovelluspalvelimilla",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Ei vielä sovelluksia"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Avaa tunneli (pidä se käynnissä)",
+      "n2ConnectWithPsql": "2. Yhdistä psql:llä toisessa päätteessä",
+      "orConnectDbeeIn": "Tai yhdistä dbee Neovimissa tähän URL-osoitteeseen"
+    },
+    "tab": {
+      "itsServer": "sen palvelin",
+      "give": "Anna sovellukselle {app} oma Postgres-tietokanta palvelimella {server}. Ilmainen, varmuuskopioitu ja vain tämän palvelimen sovellusten tavoitettavissa. Soroi Deploy asettaa DATABASE_URL-muuttujan puolestasi.",
+      "postgresIsOnIts": "Postgres on tulossa. Salasana näytetään tässä kerran.",
+      "onShared": "Palvelimen {server} jaetussa Postgresissa. Vain tämän palvelimen sovellukset voivat yhdistää.",
+      "backupsOffHere": "Varmuuskopiot pois päältä täällä",
+      "noneYet": "Ei vielä",
+      "newPasswordSetThe": "Uusi salasana asetettu. Sovellus käynnistyy uudelleen sen kanssa. Näytä se kerran yllä.",
+      "theDatabaseIsBeing": "Tietokantaa poistetaan. Varmuuskopiot säilyttävät sen, kunnes ne vanhenevat.",
+      "theCopyIsBeing": "Kopiota poistetaan."
+    },
+    "settings": {
+      "sshHost": "SSH-isäntä",
+      "sshUser": "SSH-käyttäjä",
+      "host": "Isäntä",
+      "port": "Portti",
+      "database": "Tietokanta",
+      "user": "Käyttäjä"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Käyttöoikeus päättyy. Rooli poistuu, eikä tietoja poisteta."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Jaettua Postgresia poistetaan.",
+      "description": "Siinä ei ole enää yhtään tietokantaa. Poistaminen vapauttaa palvelimelta {memory} muistia. Myöhemmin lisätty tietokanta käynnistää uuden."
+    },
+    "sharedDatabases": {
+      "noApp": "Ei sovellusta"
+    },
+    "sharedDetail": {
+      "upTo": "enintään {memory}",
+      "free": "{free}/{total} jää vapaaksi palvelimelle",
+      "noneYet": "Ei vielä",
+      "archivingFailedSoroiDeploy": "Arkistointi epäonnistui. Soroi Deploy yrittää uudelleen."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Poista lokit",
+      "soroiDeployDeletesEvery": "Soroi Deploy poistaa kaikki tämän sovelluksen tallennetut rivit. Sovellus jatkaa toimintaansa, ja uudet rivit näkyvät kuten ennenkin."
+    },
+    "downloadLogsButton": {
+      "download": "Lataa"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Reaaliaikainen seuranta pysähtyi",
+      "live": "Live",
+      "connecting": "Yhdistetään",
+      "timesInUtcKept": "Ajat UTC-ajassa. Säilytetään {RETENTION_DAYS} päivää.",
+      "shownLines": "näytetyt rivit",
+      "newLinesStoppedComing": "Uusia rivejä ei enää tule: {message} Lataa sivu uudelleen yrittääksesi uudestaan.",
+      "appLogs": "Sovelluksen lokit",
+      "loadOlderLines": "Lataa vanhempia rivejä",
+      "newVersion": "Uusi versio",
+      "jumpToLatest": "Siirry uusimpaan"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Hae lokeista ja paina Enter",
+      "searchLogs": "Hae lokeista",
+      "clearSearch": "Tyhjennä haku",
+      "level": "Taso",
+      "all": "Kaikki",
+      "warningsAndErrors": "Varoitukset ja virheet",
+      "errors": "Virheet",
+      "allOutput": "Kaikki tuloste",
+      "standardOutput": "Vakiotuloste",
+      "errorOutput": "Virhetuloste",
+      "soroiDeployEvents": "Soroi Deploy -tapahtumat"
+    },
+    "clear": {
+      "title": "Poistetaanko sovelluksen {app} lokit?",
+      "deleted": "Poistettiin {count, plural, one {# rivi} other {# riviä}}."
+    },
+    "download": {
+      "cut": "Tallennettiin uusimmat {count} riviä.",
+      "couldNotSaveThe": "Lokien tallentaminen epäonnistui."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# rivi näytetty} other {# riviä näytetty}}",
+      "noOlderLinesMatch": "Vanhempia osumia ei ole.",
+      "start": "Tallennetun lokin alku. Soroi Deploy säilyttää {days} päivää.",
+      "noLinesMatchNew": "Ei osumia. Uudet osuvat rivit näkyvät tässä.",
+      "noLogsYetWhat": "Ei vielä lokeja. Sovelluksen tulosteet näkyvät tässä sekunnin päästä."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Suorita hyväksytty suunnitelma",
+      "reject": "Hylkää",
+      "approve": "Hyväksy",
+      "soroiDeployRunsThe": "Soroi Deploy suorittaa suunnitelman heti hyväksynnän jälkeen.",
+      "approveAndRun": "Hyväksy ja suorita",
+      "cost": "Hinta:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# suunnitelma} other {# suunnitelmaa}} valittu",
+      "destructivePlansAreApproved": "· tuhoavat suunnitelmat hyväksytään yksi kerrallaan",
+      "reject": "Hylkää {count}",
+      "nothingInThemRuns": "Mitään niistä ei suoriteta. Agenttien on suunniteltava muutokset uudelleen.",
+      "approve": "Hyväksy {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy hyväksyy ne kaikki ja suorittaa ne peräkkäin.",
+      "total": "Yhteensä:",
+      "leftOutOpenEach": "{count, plural, one {# tuhoava suunnitelma} other {# tuhoavaa suunnitelmaa}} jätettiin pois: {join}. Avaa jokainen ja hyväksy se erikseen."
+    },
+    "approvalDetail": {
+      "approvals": "Hyväksynnät",
+      "destructive": "Tuhoava",
+      "paid": "Maksullinen",
+      "whatHappens": "Mitä tapahtuu",
+      "exactlyTheseChangesRun": "Hyväksyessäsi suoritetaan juuri nämä muutokset. Syötettä ei voi muuttaa hyväksynnän jälkeen.",
+      "steps": "Vaiheet",
+      "eachStepSStatus": "Kunkin vaiheen tila suorituksen aikana.",
+      "total": "Yhteensä",
+      "thisChangeIsFree": "Tämä muutos on maksuton.",
+      "planned": "Suunniteltu {date}"
+    },
+    "approvalList": {
+      "approvals": "Hyväksynnät",
+      "changesThatWaitFor": "Muutokset, jotka odottavat ihmistä. Tekoälyagentit voivat suunnitella maksullisia tai tuhoavia muutoksia, mutta vain sinä voit hyväksyä ne.",
+      "nothingWaitsForYou": "Mikään ei odota sinua",
+      "whenAnAgentPlans": "Kun agentti suunnittelee maksullisen tai tuhoavan muutoksen, se näkyy tässä.",
+      "plansFrom": "{count} suunnitelmaa, laatija {describePlanActor} ·",
+      "waiting": "{count, plural, one {# suunnitelma odottaa} other {# suunnitelmaa odottaa}}"
+    },
+    "approvalRow": {
+      "destructive": "Tuhoava",
+      "paid": "Maksullinen",
+      "select": "Valitse ”{summary}”"
+    },
+    "expiryCountdown": {
+      "expires": "Vanhenee {utc}",
+      "expiresIn": "Vanhenee",
+      "expired": "Vanhentunut"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "suunnitelmaa odottaa hyväksyntää"
+    },
+    "cost": {
+      "free": "Maksuton",
+      "monthly": "{price}/kk",
+      "nowPlusMonthly": "{once} nyt + {monthly}",
+      "onceNow": "{once} nyt, kerran"
+    },
+    "actor": {
+      "mcp": "{agent} MCP:n kautta",
+      "anAgent": "Agentti",
+      "assistant": "Avustaja",
+      "user": "Ihminen Soroi Deployssa",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Suunnitelma hyväksytty ja tehty.",
+      "thePlanDidNot": "Suunnitelmaa ei suoritettu.",
+      "approvalFailedTryAgain": "Hyväksyntä epäonnistui. Yritä uudelleen.",
+      "planRejectedNothingChanged": "Suunnitelma hylätty. Mikään ei muuttunut.",
+      "rejectFailedTryAgain": "Hylkäys epäonnistui. Yritä uudelleen.",
+      "approveADestructiveChange": "Hyväksytäänkö tuhoava muutos?",
+      "approveThisChange": "Hyväksytäänkö tämä muutos?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Hyväksyntä epäonnistui. Yritä uudelleen.",
+      "didNotRun": "ei suoritettu.",
+      "approvedDone": "{count, plural, one {# suunnitelma} other {# suunnitelmaa}} hyväksytty ja tehty.",
+      "partlyDone": "{count, plural, one {# suunnitelma} other {# suunnitelmaa}} tehty, {failed} ei: {reasons}",
+      "rejected": "{count, plural, one {# suunnitelma} other {# suunnitelmaa}} hylätty.",
+      "rejectFailedTryAgain": "Hylkäys epäonnistui. Yritä uudelleen.",
+      "rejectTitle": "Hylätäänkö {count, plural, one {# suunnitelma} other {# suunnitelmaa}}?",
+      "approveTitle": "Hyväksytäänkö {count, plural, one {# muutos} other {# muutosta}}?",
+      "approveAndRun": "Hyväksy ja suorita {count}"
+    },
+    "detail": {
+      "monthlyCost": "Kuukausihinta"
+    },
+    "planStatus": {
+      "approved": "Hyväksytty",
+      "running": "Käynnissä",
+      "done": "Valmis",
+      "rejected": "Hylätty",
+      "failed": "Epäonnistui",
+      "expired": "Vanhentunut"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Julkaise",
+      "manage": "Hallitse",
+      "deployNewestOn": "Julkaise haaran {branch} uusin commit",
+      "deployNewest": "Julkaise haaran uusin commit",
+      "deployPending": "Julkaise {image}, joka odottaa julkaisua",
+      "deployTheCurrentImage": "Julkaise nykyinen image uudelleen",
+      "imageAppsDeployFrom": "Image-sovellukset julkaistaan CI:stä. Katso CI-välilehti.",
+      "start": "Käynnistä",
+      "restart": "Käynnistä uudelleen",
+      "stop": "Pysäytä",
+      "deleteApp": "Poista sovellus",
+      "stopApp": "Pysäytä sovellus",
+      "restartApp": "Käynnistä sovellus uudelleen"
+    },
+    "appCard": {
+      "noServer": "Ei palvelinta",
+      "waitingForDns": "odottaa DNS:ää",
+      "noDeploysYet": "Ei vielä julkaisuja",
+      "andMore": "ja {count} muuta",
+      "noDomainAddOne": "Ei vielä verkkotunnusta. Lisää se sovelluksen Verkkotunnukset-välilehdellä.",
+      "noDomain": "Ei vielä verkkotunnusta."
+    },
+    "appDetail": {
+      "apps": "Sovellukset",
+      "deploysByHand": "Julkaisee käsin",
+      "waitingForDns": "odottaa DNS:ää",
+      "deploysImagesFromCi": "Julkaisee imageja CI:stä",
+      "runsCiImagesYou": "Ajaa julkaisemiasi CI-imageja",
+      "deploys": "Julkaisut",
+      "logs": "Lokit",
+      "settings": "Asetukset",
+      "environmentCount": "Ympäristö ({count})",
+      "environment": "Ympäristö",
+      "database": "Tietokanta",
+      "domains": "Verkkotunnukset",
+      "metrics": "Mittarit"
+    },
+    "appList": {
+      "apps": "Sovellukset",
+      "yourAppsTheServers": "Sovelluksesi, niiden jakamat palvelimet ja jokainen julkaisu. Pushaa haaraasi, niin Soroi Deploy julkaisee sen.",
+      "newApp": "Uusi sovellus"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Mitä sovelluksesi tarvitsee",
+      "build": "Koonti",
+      "aDockerfileOrA": "Dockerfile tai package.json, jossa on build- ja start-skriptit. Soroi Deploy tunnistaa myös PHP:n, Pythonin, Gon ja staattiset sivustot.",
+      "port": "Portti",
+      "setThePortYour": "Aseta portti, jota sovellus kuuntelee, ja kuuntele kaikilla liitännöillä (0.0.0.0), ei localhostissa. PORT-muuttujaa lukevat sovellukset toimivat millä tahansa arvolla.",
+      "files": "Tiedostot",
+      "eachDeployReplacesThe": "Jokainen julkaisu korvaa kontin. Pidä lataukset ja SQLite-tiedostot pysyvässä kansiossa, joka asetetaan sovelluksen asetuksissa. Liitä bucket latauksille, joiden on säilyttävä palvelimen menetyksestä."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Vie ensimmäinen sovelluksesi verkkoon",
+      "bringTheAppsYou": "Tuo rakentamasi sovellukset. Soroi Deploy ajaa niitä omalla palvelimellasi palvelimen hinnalla, ilman sovelluskohtaista maksua.",
+      "newApp": "Uusi sovellus",
+      "connectGithubOrGitlab": "Yhdistä GitHub tai GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy näkee sallimasi repot. Reposi pysyy ennallaan.",
+      "pickARepoAnd": "Valitse repo ja palvelin",
+      "manySmallAppsShare": "Monta pientä sovellusta jakaa yhden palvelimen. Soroi Deploy rakentaa Dockerfilestasi tai tunnistaa Noden, PHP:n, Pythonin, Gon tai staattiset tiedostot.",
+      "pushToDeploy": "Pushaa julkaistaksesi",
+      "everyPushToThe": "Jokainen push haaraan menee verkkoon HTTPS:llä. Palaa mihin tahansa aiempaan julkaisuun yhdellä klikkauksella."
+    },
+    "ciTab": {
+      "deployToken": "Julkaisutunnus",
+      "yourCiSendsIt": "CI lähettää sen Soroi Deployn julkaisukoukkuun. Tallenna se CI-salaisuudeksi nimellä SOROI_DEPLOY_TOKEN.",
+      "set": "asetettu",
+      "replaceToken": "Korvaa tunnus",
+      "replaceTheDeployToken": "Korvataanko julkaisutunnus?",
+      "theOldTokenStops": "Vanha tunnus lakkaa toimimasta heti. Päivitä salaisuus CI:hin.",
+      "createDeployToken": "Luo julkaisutunnus",
+      "registryLogin": "Rekisterin kirjautuminen",
+      "theServerPullsYour": "Palvelin hakee imagesi sen rekisteristä. Yksityisen repon image on myös yksityinen, joten palvelin tarvitsee kirjautumisen. GitHubille (ghcr.io): GitHub-käyttäjänimesi ja klassinen tunnus, jolla on vain read:packages-oikeus. Julkiset imaget eivät tarvitse kirjautumista. Soroi Deploy tallentaa salasanan salattuna eikä koskaan näytä sitä.",
+      "registry": "Rekisteri",
+      "soroiDeploySendsThis": "Soroi Deploy ei lähetä tätä kirjautumista mihinkään muuhun rekisteriin.",
+      "username": "Käyttäjänimi",
+      "passwordOrToken": "Salasana tai tunnus",
+      "saveLogin": "Tallenna kirjautuminen",
+      "removeLogin": "Poista kirjautuminen",
+      "workflowFiles": "Työnkulkutiedostot",
+      "buildAndPushThe": "Rakenna ja pushaa image CI:ssä ja kutsu sitten Soroi Deployta. Commitoi jokin näistä repoosi. Työtilatunnusversiot käyttävät yhtä Asetusten CI-tunnusta usealle sovellukselle ja nimeävät tämän sovelluksen kutsussa.",
+      "addTheCiSecret": "Lisää CI-salaisuus",
+      "registryLoginSaved": "Rekisterin kirjautuminen tallennettu.",
+      "registryLoginRemoved": "Rekisterin kirjautuminen poistettu.",
+      "workspaceTokenTab": "{title}, työtilan tunnus"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Sovellukset, jotka tämä tunnus saa julkaista",
+      "imageApps": "Image-sovellukset",
+      "none": "Ei mitään",
+      "buildsFromGit": "rakentaa gitistä"
+    },
+    "ciTokenRow": {
+      "created": "Luotu",
+      "lastUsed": "viimeksi käytetty",
+      "apps": "Sovellukset",
+      "theTokenDeploysOnly": "Tunnus julkaisee vain nämä sovellukset. Muutokset koskevat seuraavaa CI-kutsua.",
+      "saveApps": "Tallenna sovellukset",
+      "revoke": "Peru",
+      "ciCallsWithThis": "Tämän tunnuksen CI-kutsut lakkaavat toimimasta heti. Sovellukset jatkavat toimintaa.",
+      "revokeToken": "Peru tunnus",
+      "tokenAppsSaved": "Tunnuksen sovellukset tallennettu.",
+      "noApps": "Ei sovelluksia",
+      "appsFor": "Sovellukset tunnukselle ”{name}”",
+      "revokeTitle": "Perutaanko ”{name}”?",
+      "tokenRevoked": "Tunnus peruttu.",
+      "revokeFailed": "Peruminen epäonnistui."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI-julkaisutunnukset",
+      "oneTokenForSeveral": "Yksi tunnus usealle sovellukselle, esim. monorepon työnkululle. CI nimeää sovelluksen jokaisessa kutsussa, ja tunnus julkaisee vain luettelemansa sovellukset. Jokaisen sovelluksen oma julkaisutunnus toimii edelleen.",
+      "newCiToken": "Uusi CI-tunnus",
+      "newCiDeployToken": "Uusi CI-julkaisutunnus",
+      "soroiDeployShowsThe": "Soroi Deploy näyttää tunnuksen kerran. Tallenna se CI-salaisuudeksi SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Luo tunnus",
+      "name": "Nimi",
+      "whereItIsUsed": "Missä sitä käytetään, esim. repo."
+    },
+    "deployLogViewer": {
+      "logStreams": "Lokivirrat",
+      "theLogStreamStopped": "Lokivirta pysähtyi: {message}",
+      "deployLog": "Julkaisuloki",
+      "jumpToLatest": "Siirry uusimpaan",
+      "build": "Koonti",
+      "release": "Julkaisukomento",
+      "deploy": "Julkaisu",
+      "runtime": "Ajonaikainen",
+      "lineCount": "{count, plural, one {# rivi} other {# riviä}}",
+      "olderNotShown": "{count} vanhempaa ei näytetä",
+      "copyLog": "loki",
+      "noLinesYetThe": "Ei vielä rivejä. Palvelimen agentti lähettää niitä koonnin aikana.",
+      "noLinesInThe": "Valituissa virroissa ei ole rivejä."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Kopioi se nyt ja tallenna CI-salaisuudeksi {secretName}. Soroi Deploy säilyttää vain tiivisteen eikä voi näyttää sitä uudelleen.",
+      "deployToken": "julkaisutunnus"
+    },
+    "deploymentPanel": {
+      "deploy": "Julkaise",
+      "closeLog": "Sulje loki",
+      "thisLogWasToo": "Tämä loki oli liian pitkä. Soroi Deploy säilytti sen alun.",
+      "deployNumber": "Julkaisu #{number}",
+      "took": "kesti {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Käynnissä nyt",
+      "log": "Loki",
+      "rollBackToThis": "Palaa tähän",
+      "soroiDeployRunsThis": "Soroi Deploy ajaa tämän julkaisun imagen uudelleen tämän päivän ympäristömuuttujilla. Julkaisukomentoa ei ajeta. Seuraava pushisi julkaisee tavalliseen tapaan.",
+      "rollBack": "Palaa",
+      "rollBackTitle": "Palataanko julkaisuun #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI lähetti {image}. Se odottaa, kunnes painat Julkaise, ja säilyy, kunnes julkaisu on verkossa.",
+      "deploys": "Julkaisut",
+      "showOlderDeploys": "Näytä vanhemmat julkaisut",
+      "rollBack": "Palaa",
+      "ciSentCommit": "CI lähetti {image} (commit {commit}). Se odottaa, kunnes painat Julkaise, ja säilyy, kunnes julkaisu on verkossa.",
+      "noDeploysPushTo": "Ei vielä julkaisuja. Pushaa haaraan {branch} tai paina Julkaise.",
+      "noDeploysPush": "Ei vielä julkaisuja. Pushaa haaraan tai paina Julkaise.",
+      "noDeploysCi": "Ei vielä julkaisuja. CI aloittaa sellaisen julkaisukoukun kautta: katso CI-välilehti."
+    },
+    "dnsInstructions": {
+      "type": "Tyyppi",
+      "name": "Nimi",
+      "value": "Arvo",
+      "ipv4Address": "IPv4-osoite",
+      "signInWhereThe": "Kirjaudu palveluun, jossa hallitaan verkkotunnuksen",
+      "isManagedUsuallyThe": "DNS:ää (yleensä rekisteröijä, jolta ostit sen), ja avaa sen DNS-tietueet.",
+      "findTheARecord": "Etsi A-tietue nimellä",
+      "ifItExistsFor": ". Jos se on olemassa ja osoittaa esimerkiksi vanhaan palvelimeen, vaihda sen arvoksi",
+      "ifItDoesNot": ". Jos sitä ei ole, lisää se.",
+      "deleteAnyAaaaOr": "Poista kaikki samannimiset AAAA- tai CNAME-tietueet. Ne ohjaisivat osan kävijöistä muualle.",
+      "saveSoroiDeployChecks": "Tallenna. Soroi Deploy tarkistaa verkkotunnuksen 5 minuutin välein ja ottaa HTTPS:n käyttöön, kun se osoittaa tänne. Yleensä se kestää muutaman minuutin, enintään vuorokauden."
+    },
+    "domainOverview": {
+      "domains": "Verkkotunnukset",
+      "yourDomainsStayAt": "Verkkotunnuksesi pysyvät rekisteröijälläsi tai DNS-palvelussasi. Ohjaa kukin sovelluksensa palvelimelle A-tietueella. Sitten Soroi Deploy tarjoilee sen HTTPS:llä.",
+      "addDomain": "Lisää verkkotunnus",
+      "noDomainsYet": "Ei vielä verkkotunnuksia",
+      "openAnAppAnd": "Avaa sovellus ja lisää verkkotunnus sen Verkkotunnukset-välilehdellä. Sitten Soroi Deploy näyttää tietueen, joka asetetaan DNS-palveluun.",
+      "app": "Sovellus {name}",
+      "pointsAt": "Osoittaa kohteeseen",
+      "httpsIsOn": ". HTTPS on käytössä."
+    },
+    "domainsTab": {
+      "domains": "Verkkotunnukset",
+      "eachDomainGetsHttps": "Jokainen verkkotunnus saa HTTPS:n itsestään, kun DNS osoittaa palvelimeen.",
+      "noDomainsYet": "Ei vielä verkkotunnuksia.",
+      "remove": "Poista",
+      "removeDomain": "Poista verkkotunnus",
+      "addADomain": "Lisää verkkotunnus",
+      "domain": "Verkkotunnus",
+      "yourDnsStaysWhere": "DNS pysyy siellä, missä se on. Kun lisäät verkkotunnuksen, Soroi Deploy näyttää A-tietueen, joka asetetaan DNS-palveluun, ja tarkistaa sen.",
+      "addDomain": "Lisää verkkotunnus",
+      "answersOnIp": "Sovellus vastaa palvelimen osoitteessa {ip}, kunnes lisäät verkkotunnuksen.",
+      "dnsHostedBySoroi": "DNS Soroi Deployssa",
+      "dnsAtYourProvider": "DNS palveluntarjoajallasi",
+      "removeTitle": "Poistetaanko {domain}?",
+      "theAppStopsAnswering": "Sovellus lakkaa vastaamasta siinä. Soroi Deploy poistaa sille tekemänsä tietueet.",
+      "theAppStopsAnswering2": "Sovellus lakkaa vastaamasta siinä. Poista tietue myös DNS-palvelustasi."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Liitä .env-tiedosto",
+      "copyTheAppS": "Kopioi sovelluksen .env vanhalta palvelimelta. Olemassa olevat nimet saavat uuden arvon.",
+      "envContents": ".env-sisältö",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Tallennettiin {count, plural, one {# muuttuja} other {# muuttujaa}}. Julkaise ottaaksesi ne käyttöön.",
+      "oneNameValuePer": "Yksi NIMI=arvo riviä kohden. Kommentit ja PORT ohitetaan.",
+      "saveCount": "Tallenna {count, plural, one {# muuttuja} other {# muuttujaa}}",
+      "saveVariables": "Tallenna muuttujat"
+    },
+    "envTab": {
+      "environmentVariables": "Ympäristömuuttujat",
+      "yourAppReadsThem": "Sovelluksesi lukee ne ajon aikana. Muutokset tulevat voimaan seuraavassa julkaisussa.",
+      "noVariablesYetAdd": "Ei vielä muuttujia. Lisää DATABASE_URL, API-avaimet ja muut asetukset tänne, ei repoon.",
+      "set": "asetettu",
+      "changed": "muutettu {timeAgo}",
+      "theAppKeepsThe": "Sovellus pitää vanhan arvon seuraavaan julkaisuun asti. Soroi Deploy ei voi näyttää tai palauttaa arvoa.",
+      "removeVariable": "Poista muuttuja",
+      "name": "Nimi",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Arvo",
+      "hiddenAsYouType": "Piilotettu kirjoittaessa. Vain yksi rivi: rivinvaihdot eivät ole sallittuja.",
+      "saved": "Tallennettiin {names}. Julkaise ottaaksesi sen käyttöön.",
+      "removeKey": "Poista {key}",
+      "removeKeyTitle": "Poistetaanko {key}?",
+      "replaceKey": "Korvaa {key}",
+      "addAVariable": "Lisää muuttuja",
+      "replaceValue": "Korvaa arvo",
+      "addVariable": "Lisää muuttuja"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: ei määritetty",
+      "connect": "Yhdistä {name}",
+      "notSetUp": "{name} ei ole vielä käytössä tässä Soroi Deployssa."
+    },
+    "gitConnections": {
+      "connectYourCode": "Yhdistä koodisi",
+      "gitConnections": "Git-yhteydet",
+      "connected": "Yhdistetty:",
+      "soroiDeployStopsSeeing": "Soroi Deploy ei enää näe näitä repoja. Niistä julkaisevat sovellukset on poistettava ensin.",
+      "disconnect": "Katkaise yhteys",
+      "chooseGithubRepos": "Valitse GitHub-repot",
+      "githubAndGitlabAre": "GitHub ja GitLab eivät ole vielä käytössä tässä Soroi Deployssa. Voit silti julkaista imageja omasta CI:stäsi.",
+      "soroiDeployDeploysEvery": "Soroi Deploy julkaisee jokaisen pushin haaraasi. Yhdistä GitHub tai GitLab kerran ja valitse repot sovelluksia lisätessä. Repossasi ei muutu mitään.",
+      "disconnectLabel": "Katkaise yhteys: {provider} {account}",
+      "disconnectTitle": "Katkaistaanko yhteys: {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Ehdotukset"
+    },
+    "metricsTab": {
+      "liveUsage": "Käyttö nyt",
+      "fromTheServerAgent": "palvelimen agentin sykkeistä",
+      "cpu100IsOne": "CPU, 100 % on yksi ydin",
+      "last24Hours": "Viimeiset 24 tuntia",
+      "averageCpu": "Keskimääräinen CPU",
+      "averageMemory": "Keskimääräinen muisti",
+      "memoryNow": "Muisti nyt",
+      "imageOnDisk": "Image levyllä",
+      "persistentData": "Pysyvät tiedot",
+      "restarts": "Uudelleenkäynnistykset",
+      "memoryOfWhatThe": "Muistia siitä, mitä palvelin voi antaa",
+      "memoryOfLimit": "Muistia sen {limit} Mt:n rajasta",
+      "serverPageComparesOn": "Palvelinsivu vertaa kaikkia sovelluksia palvelimella {name} ja kertoo, milloin on aika kasvattaa.",
+      "serverPageComparesAll": "Palvelinsivu vertaa kaikkia palvelimen sovelluksia ja kertoo, milloin on aika kasvattaa."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Siirrä toiselle palvelimelle",
+      "retryTheMove": "Yritä siirtoa uudelleen",
+      "theWorkspaceHasNo": "Työtilassa ei ole toista valmista sovelluspalvelinta. Käynnistä ensin sellainen.",
+      "pickAServer": "Valitse palvelin",
+      "planTheMove": "Suunnittele siirto",
+      "moveTheApp": "Siirrä sovellus",
+      "theMoveStartedIts": "Siirto alkoi. Sen eteneminen näkyy sivun yläosassa.",
+      "moveStopped": "Siirto palvelimelle {server} pysähtyi: {error}",
+      "theNewServer": "uusi palvelin",
+      "unknownError": "tuntematon virhe",
+      "explain": "Soroi Deploy kopioi tietokannan ja pysyvän kansion, käynnistää saman version uudella palvelimella ja siirtää verkkotunnukset. Dataa sisältävät sovellukset ovat poissa käytöstä muutaman minuutin."
+    },
+    "moveProgress": {
+      "movingStepOf": "Siirretään {source} → {target}. Vaihe {step}/{steps}: {phaseLabel}",
+      "moveProgress": "Siirron eteneminen",
+      "theMoveFailed": "Siirto {source} → {target} epäonnistui: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Siirto {source} → {target} pysähtyi: {error}. Yritä uudelleen Asetuksissa.",
+      "theMoveFailedAnd": "Siirto {source} → {target} epäonnistui ja peruttiin: {error}. Sovellus toimii taas palvelimella {sourceServer}.",
+      "theAppMovedDomains": "Sovellus siirtyi {source} → {target}. Omaa DNS:ää käyttävien verkkotunnusten A-tietue on osoitettava uuteen palvelimeen; Verkkotunnukset-välilehti näyttää, milloin ne tavoittavat sen."
+    },
+    "newApp": {
+      "appName": "Sovelluksen nimi",
+      "lowercaseLettersDigitsAnd": "Pieniä kirjaimia, numeroita ja yhdysviivoja.",
+      "source": "Lähde",
+      "firstImageOptional": "Ensimmäinen image (valinnainen)",
+      "yourCiSendsLater": "CI lähettää myöhemmät imaget Soroi Deployn julkaisukoukkuun. Sovelluksen CI-välilehdellä on esimerkki.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Palvelin",
+      "port": "Portti",
+      "thePortYourApp": "Portti, jota sovelluksesi kuuntelee omassa kontissaan. Sovellukset eivät koskaan jaa konttia, joten ne eivät voi törmätä: 3000 sopii kaikille. Soroi Deploy asettaa PORT-muuttujan siihen.",
+      "domainOptional": "Verkkotunnus (valinnainen)",
+      "needsPostgres": "Tarvitsee Postgresin",
+      "soroiDeploySetsDatabase": "Soroi Deploy asettaa DATABASE_URL:n ennen ensimmäistä julkaisua.",
+      "perMonth": "Kuukaudessa",
+      "createApp": "Luo sovellus",
+      "addDomain": "Lisää verkkotunnus",
+      "buildRepo": "Rakenna {repo} ({branch}) sen Dockerfilesta tai tunnista kieli",
+      "branch": "haara",
+      "buildYourRepoFrom": "Rakenna repo sen Dockerfilesta tai tunnista kieli",
+      "runTheImagesYour": "Aja levykuvat, jotka CI:si lähettää Soroi Deployn julkaisu-hookiin",
+      "launchASmallApp": "Käynnistä pieni sovelluspalvelin, jossa Docker, HTTPS ja päivittäiset varmuuskopiot",
+      "runOn": "Aja se palvelimella {server} muiden sovellusten rinnalla",
+      "runOnYours": "Aja se palvelimellasi muiden sovellusten rinnalla",
+      "serveOn": "Tarjoa se osoitteessa {url} automaattisella HTTPS:llä",
+      "deployNowAndAgain": "Julkaise nyt ja uudelleen jokaisen pushin jälkeen",
+      "waitForTheFirst": "Odota ensimmäistä levykuvaa CI:stäsi",
+      "githubOrGitlabRepo": "GitHub- tai GitLab-repo",
+      "imageFromMyCi": "Levykuva omasta CI:stä",
+      "exclVatBilledBy": "Ilman ALV:tä. Laskutetaan tunneittain, enintään tämä hinta.",
+      "appsShareTheServer": "Sovellukset jakavat palvelimen, josta jo maksat.",
+      "reviewPlan": "Tarkista suunnitelma",
+      "nothingHappensUntilYou": "Mitään ei tapahdu, ennen kuin hyväksyt suunnitelman seuraavalla näkymällä.",
+      "theFirstDeployStarts": "Ensimmäinen julkaisu alkaa heti. Sen reaaliaikainen loki avautuu seuraavaksi."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Yhdistä GitHub tai GitLab valitaksesi repon. Palaat tänne sen jälkeen.",
+      "account": "Tili",
+      "repository": "Repositorio",
+      "branch": "Haara",
+      "everyPushToIt": "Jokainen push siihen julkaisee.",
+      "noReposSharedWith": "Soroi Deployn kanssa ei ole jaettu yhtään repoa",
+      "searchRepos": "Hae repoja",
+      "noRepoMatches": "Yksikään repo ei vastaa.",
+      "searchBranches": "Hae haaroja",
+      "pickARepoFirst": "Valitse ensin repo",
+      "noBranchMatches": "Yksikään haara ei vastaa."
+    },
+    "serverChoice": {
+      "server": "Palvelin",
+      "newSmallServer": "Uusi pieni palvelin",
+      "mo": "{cents}/kk",
+      "stillSettingUpThe": "Valmistellaan vielä. Sovellus julkaistaan, kun palvelin on valmis.",
+      "pricesAreUnavailableRight": "Hinnat eivät ole nyt saatavilla.",
+      "fits": "Sopii: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Levykuvat CI:stä",
+      "yourCiSendsEach": "CI:si lähettää jokaisen uuden levykuvan Soroi Deployn julkaisu-hookiin.",
+      "deployEachImageCi": "Julkaise jokainen CI:n lähettämä levykuva heti",
+      "startCommand": "Käynnistyskomento",
+      "replacesTheCmdOf": "Korvaa jokaisen levykuvan CMD:n. Tyhjä: jokainen levykuva ajaa oman CMD:nsä. CI rakentaa levykuvat, joten rakennustapa, juurikansio ja Dockerfilen polku eivät päde.",
+      "build": "Rakennus",
+      "buildTimeVariablesReach": "Rakennusaikaiset muuttujat päätyvät Dockerfileen vain BuildKit-salaisuuksina, ei koskaan build args -arvoina.",
+      "branch": "Haara",
+      "rootDirectory": "Juurikansio",
+      "forAMonorepoE": "Monorepolle, esim. apps/web.",
+      "buildMode": "Rakennustapa",
+      "buildCommand": "Rakennuskomento",
+      "emptyTheDetectedDefault": "Tyhjä: tunnistettu oletus.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Dockerfilen polku",
+      "emptyTheImageS": "Tyhjä: levykuvan oma komento.",
+      "run": "Ajo",
+      "port": "Portti",
+      "insideTheAppS": "Sovelluksen omassa kontissa, joten se ei voi törmätä muihin sovelluksiin. Soroi Deploy asettaa PORT:n siihen ja ohjaa liikenteen sinne.",
+      "healthCheckPath": "Terveystarkistuksen polku",
+      "mustAnswer2xxOr": "Täytyy vastata 2xx tai 3xx ennen kuin liikenne siirtyy.",
+      "releaseCommand": "Release-komento",
+      "runsOnceInThe": "Ajetaan kerran uudessa versiossa ennen kuin liikenne siirtyy, esim. migraatiot. Levykuvassa pitää olla sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Pysyvä kansio",
+      "filesHereSurviveDeploys": "Tämän kansion tiedostot säilyvät julkaisujen ja uudelleenkäynnistysten yli, esim. /app/data sovellukselle, joka kirjoittaa data/board.json-tiedostoon. Tyhjä, jos ei tarvita.",
+      "appData": "/app/data",
+      "resources": "Resurssit",
+      "reservedMemory": "Varattu muisti",
+      "inMbFrom64": "Megatavuina, 64–65536.",
+      "reservedCpu": "Varattu CPU",
+      "coresEG0": "Ytimiä, esim. 0.5.",
+      "reset": "Palauta",
+      "saveSettings": "Tallenna asetukset",
+      "usesYourDockerfileWhen": "Käyttää Dockerfileasi, jos repossa on sellainen, muuten tunnistaa kielen.",
+      "alwaysBuildsTheDockerfile": "Rakentaa aina alla olevasta Dockerfilesta.",
+      "detectsNodePhpPython": "Tunnistaa Noden, PHP:n, Pythonin, Gon tai staattiset tiedostot ja rakentaa ilman Dockerfilea.",
+      "usesFreeMemoryAnd": "Käyttää vapaata muistia ja CPU:ta tarvittaessa, esim. rakennuksiin tai kuormapiikkeihin, ja väistää varattuja sovelluksia. Paras sovelluksille, jotka ovat enimmäkseen joutilaina.",
+      "keepsThisMemoryAnd": "Pitää tämän muistin ja CPU:n vapaana sovellukselle. Sovellus ei voi käyttää enempää. Paras sovelluksille, joiden täytyy aina vastata nopeasti.",
+      "eachImageGoesLive": "Jokainen levykuva menee tuotantoon heti, kun CI lähettää sen.",
+      "theNewestImageWaits": "Uusin levykuva odottaa, kunnes painat Julkaise.",
+      "pushesToItDeploy": "Pushit siihen julkaisevat.",
+      "deploysOnlyWhenYou": "Julkaisee vain, kun painat Julkaise.",
+      "deployOnPushTo": "Julkaise jokaisen pushin jälkeen haaraan {branch}",
+      "deployOnPush": "Julkaise jokaisen pushin jälkeen haaraan",
+      "auto": "Automaattinen",
+      "detectLanguage": "Tunnista kieli",
+      "serverResourcesUsed": "Palvelimella {name} on {cores} vCPU:ta ja {memory} Gt muistia, nyt käytössä {used} Gt.",
+      "serverResources": "Palvelimella {name} on {cores} vCPU:ta ja {memory} Gt muistia.",
+      "reserved": "Varattu",
+      "changesTakeEffectWith": "Muutokset tulevat voimaan seuraavassa julkaisussa.",
+      "noChangesYet": "Ei muutoksia vielä."
+    },
+    "sourceCard": {
+      "source": "Lähde",
+      "thenCommitAWorkflow": "Commitoi sitten workflow",
+      "ciTab": "CI-välilehdeltä",
+      "buildOnTheServer": "Rakennetaanko palvelimella gitistä?",
+      "everyDeployBuildsThe": "Jokainen julkaisu rakentaa haaran uudelleen sovelluksen palvelimella. Mitään ei käynnistetä nyt uudelleen: käynnissä oleva versio palvelee seuraavaan julkaisuun asti.",
+      "buildFromGit": "Rakenna gitistä",
+      "keepTheStartCommand": "Säilytä käynnistyskomento CI-levykuville",
+      "runImagesFromCi": "Aja sen sijaan levykuvia CI:stä",
+      "runImagesFromCi2": "Ajetaanko levykuvia CI:stä?",
+      "forAppsTooHeavy": "Sovelluksille, jotka ovat liian raskaita rakentaa tällä palvelimella. Pushit eivät enää julkaise; CI:si rakentaa levykuvan ja lähettää sen Soroi Deploylle. Mitään ei käynnistetä nyt uudelleen. Soroi Deploy säilyttää repolinkin, joten takaisin vaihtaminen on yksi askel.",
+      "runImagesFromCi3": "Aja levykuvia CI:stä",
+      "changeSource": "Vaihda lähde",
+      "yourCiBuildsThe": "CI:si rakentaa levykuvan ja lähettää sen Soroi Deployn julkaisu-hookiin. Palvelimella ei rakenneta mitään.",
+      "buildThisRepositoryOn": "Rakenna tämä repo palvelimella",
+      "buildsRepo": "Soroi Deploy rakentaa {repo}-repon palvelimella jokaista julkaisua varten.",
+      "buildsTheRepo": "Soroi Deploy rakentaa repon palvelimella jokaista julkaisua varten.",
+      "buildRepo": "Rakenna {repo} palvelimella",
+      "replacesCmd": "{command} korvaa jokaisen levykuvan CMD:n.",
+      "restoresCmd": "Jokainen levykuva ajaa oman CMD:nsä. Gitiin palaaminen palauttaa komennon {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Kirjaudu root-käyttäjänä jollakin <link>SSH-avaimistasi</link>.",
+      "sshIntoTheApp": "SSH sovelluksen konttiin",
+      "theAppHasNo": "Sovelluksella ei ole vielä käynnissä olevaa konttia. Julkaise se ensin.",
+      "sshIntoTheServer": "SSH palvelimelle",
+      "eachDeployStartsA": "Jokainen julkaisu käynnistää uuden kontin uudella nimellä. Komento käyttää käynnissä olevaa.",
+      "filesYouChangeIn": "Kontissa muutetut tiedostot katoavat seuraavassa julkaisussa.",
+      "onlyFilesIn": "Vain kansion {path} tiedostot säilyvät seuraavan julkaisun jälkeen."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Ei vielä reaaliaikaisia lukuja. Ne tulevat seuraavan sykkeen mukana.",
+      "cpu": "CPU",
+      "memory": "Muisti"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Valitse sovellus"
+    },
+    "deployCommit": {
+      "rollbackTo": "Palauta versioon #{number}",
+      "rollback": "Palauta"
+    },
+    "limitPicker": {
+      "customValue": "{label}, mukautettu arvo"
+    },
+    "status": {
+      "notDeployedYet": "Ei vielä julkaistu",
+      "deploying": "Julkaistaan",
+      "live": "Tuotannossa",
+      "deployFailed": "Julkaisu epäonnistui",
+      "stopped": "Pysäytetty",
+      "queued": "Jonossa",
+      "building": "Rakennetaan",
+      "releasing": "Release",
+      "failed": "Epäonnistui",
+      "cancelled": "Peruttu",
+      "replaced": "Korvattu",
+      "waitingForDns": "Odottaa DNS:ää",
+      "active": "Aktiivinen",
+      "notReachable": "Ei tavoitettavissa",
+      "offline": "Offline",
+      "diskImage": "levykuva {size}",
+      "diskData": "data {size}",
+      "diskLine": "Levy {size} · {parts}",
+      "noAppsYet": "Ei vielä sovelluksia",
+      "fitNoData": "{apps}, ei vielä reaaliaikaista dataa",
+      "fitFree": "{apps}, {free} % RAM:sta vapaana"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Manuaalinen julkaisu",
+      "fromCi": "CI:stä",
+      "rollback": "Palautus",
+      "restartWithNewSettings": "Uudelleenkäynnistys uusilla asetuksilla",
+      "movedToAnotherServer": "Siirretty toiselle palvelimelle",
+      "securityPatch": "Tietoturvapäivitys"
+    },
+    "advice": {
+      "upgrade": "Päivitä tyyppiin {type} ({delta})",
+      "move": "Siirrä {app} uudelle palvelimelle"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "MCP:n kautta",
+      "for": "sovellukselle {name}",
+      "assistant": "Avustaja",
+      "operator": "Operaattori",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Poistettu käyttäjä"
+    },
+    "auditEventItem": {
+      "subject": "Kohde",
+      "hideDetails": "Piilota tiedot"
+    },
+    "auditFilters": {
+      "event": "Tapahtuma",
+      "subject": "Kohde",
+      "clearSubjectFilter": "Tyhjennä kohdesuodatin",
+      "allEvents": "Kaikki tapahtumat",
+      "allSubjects": "Kaikki kohteet"
+    },
+    "auditTimeline": {
+      "auditLog": "Tarkastusloki",
+      "everyChangeInThis": "Jokainen muutos tässä työtilassa: kuka sen suunnitteli, kuka hyväksyi ja mitä ajettiin. Agenttien toimet näkyvät plasmanvärisinä.",
+      "loadOlderEvents": "Lataa vanhempia tapahtumia",
+      "noEventsMatch": "Mikään tapahtuma ei vastaa",
+      "noEventsYet": "Ei vielä tapahtumia",
+      "clearAFilterTo": "Tyhjennä jokin suodatin nähdäksesi enemmän.",
+      "changesToThisWorkspace": "Tämän työtilan muutokset näkyvät tässä."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Irrota",
+      "location": "Sijainti",
+      "folder": "Kansio",
+      "detachBucket": "Irrota bucket",
+      "appStorageIsNot": "Sovellusten tallennustilaa ei ole vielä otettu käyttöön tässä Soroi Deployssa. Operaattori asettaa APP_BUCKETS_S3_ACCESS_KEY- ja APP_BUCKETS_S3_SECRET_KEY-arvot.",
+      "keepUploadsInA": "Säilytä lataukset bucketissa, jotta ne säilyvät, vaikka palvelin menetettäisiin.",
+      "noBucketsYet": "Ei vielä bucketeja.",
+      "thenAttachItHere": ", ja liitä se sitten tähän.",
+      "createOneInBuckets": "Luo sellainen Buckets-sivulla",
+      "keepUploadsInA2": "Säilytä lataukset bucketissa, jotta ne säilyvät, vaikka palvelin menetettäisiin. Monta sovellusta voi jakaa yhden bucketin.",
+      "searchBuckets": "Hae bucketeja…",
+      "ownFolderInThe": "Oma kansio bucketissa",
+      "attachBucket": "Liitä bucket",
+      "soroiDeploySetsThese": "Soroi Deploy asettaa nämä jokaisessa julkaisussa. Omat samannimiset muuttujasi voittavat.",
+      "wholeBucket": "Koko bucket",
+      "theAppGetsThe": "Sovellus saa koko bucketin.",
+      "attached": "Bucket liitetty sovellukseen {app}.",
+      "detached": "Bucket irrotettu sovelluksesta {app}.",
+      "filesSurvive": "Bucketin {bucket} tiedostot säilyvät julkaisujen ja palvelimen menetyksen yli.",
+      "ownFolder": "Sovellus saa arvon {prefix} muuttujaan S3_PREFIX, joten se ei korvaa muiden sovellusten tiedostoja."
+    },
+    "bucketList": {
+      "missing": "puuttuu",
+      "none": "Ei mitään",
+      "actions": "Toiminnot",
+      "buckets": "Bucketit",
+      "s3ObjectStorageFor": "S3-objektitallennus tiedostoille, joita sovelluksesi säilyttävät: lataukset, kuvat, viennit. Ne säilyvät, vaikka palvelin menetettäisiin.",
+      "objectStorageIsBilled": "Object Storage laskutetaan erikseen.",
+      "seeObjectStoragePrices": "Katso Object Storagen hinnat",
+      "appStorageIsNot": "Sovellusten tallennustilaa ei ole vielä otettu käyttöön tässä Soroi Deployssa. Operaattori asettaa APP_BUCKETS_S3_ACCESS_KEY- ja APP_BUCKETS_S3_SECRET_KEY-arvot, avaimet erillisestä Object Storage -projektista.",
+      "noBucketsYet": "Ei vielä bucketeja",
+      "createABucketThen": "Luo bucket ja liitä se sovellukseen sovelluksen asetuksissa. Soroi Deploy asettaa S3-muuttujat julkaisussa.",
+      "wholeBucket": "koko bucket"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Bucketit",
+      "notAvailableOnThis": "Ei saatavilla tässä Soroi Deployssa",
+      "bucketsAreOnlyFor": "Bucketit ovat vain tämän Soroi Deployn omistajalle."
+    },
+    "createBucketDialog": {
+      "createBucket": "Luo bucket",
+      "aPrivateS3Bucket": "Yksityinen S3-bucket. Liitä se sovelluksiin niiden asetuksissa.",
+      "name": "Nimi",
+      "n3To63Lowercase": "3–63 pientä kirjainta, numeroa ja yhdysmerkkiä. Yksilöllinen koko Object Storagessa.",
+      "location": "Sijainti",
+      "pickTheOneNext": "Valitse sovelluspalvelimiesi lähin.",
+      "cancel": "Peruuta"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Poista bucket"
+    },
+    "created": "Bucket ”{name}” luotu.",
+    "deleted": "Bucket ”{name}” poistettu.",
+    "deleteLabel": "Poista bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Komentopaletti",
+      "searchPagesAndActions": "Hae sivuja ja toimintoja…",
+      "esc": "esc",
+      "noPageOrAction": "Mikään sivu tai toiminto ei vastaa.",
+      "recent": "Viimeisimmät",
+      "move": "siirry",
+      "open": "avaa",
+      "toggle": "vaihda",
+      "rebootServer": "Käynnistä palvelin uudelleen",
+      "deploy": "Julkaise",
+      "goTo": "Siirry"
+    },
+    "resourceCommands": {
+      "apps": "Sovellukset",
+      "servers": "Palvelimet",
+      "resources": "Resurssit"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi-sovellukset"
+    },
+    "newApp": "Uusi sovellus",
+    "launchServer": "Käynnistä palvelin",
+    "actions": "Toiminnot",
+    "goTo": "Siirry",
+    "openFirewall": "Avaa palomuuri {name}",
+    "openResource": "Avaa {name}",
+    "deployApp": "Julkaise {name}",
+    "detailDeploy": "julkaise",
+    "appLogs": "Sovelluksen {name} lokit",
+    "detailLastDeploy": "viimeisin julkaisu",
+    "rebootServer": "Käynnistä {name} uudelleen",
+    "detailReboot": "uudelleenkäynnistä"
+  },
+  "common": {
+    "exclVat": "{price}, ilman ALV:tä",
+    "perMonth": "{price}/kk",
+    "now": "{price} nyt",
+    "confirm": "Vahvista",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} t",
+      "days": "{n} pv"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Kulut",
+      "whatYourCloudResources": "Mitä pilviresurssisi maksavat kuukaudessa, ilman ALV:tä.",
+      "pricesAreUnavailableRight": "Hinnat eivät ole nyt saatavilla, joten Soroi Deploy ei voi laskea kulujasi yhteen. Yritä uudelleen muutaman minuutin päästä.",
+      "nothingToPayFor": "Ei vielä maksettavaa",
+      "serversExtraDisksAnd": "Palvelimet, lisälevyt ja IP-osoitteet näkyvät tässä kuukausihintoineen.",
+      "launchServer": "Käynnistä palvelin",
+      "totalPerMonth": "Yhteensä kuukaudessa",
+      "soroiDeployItself": "Soroi Deploy itse",
+      "theServerSoroiDeploy": "Palvelin, jolla Soroi Deploy toimii. Vain sinä näet sen.",
+      "servers": "Palvelimet",
+      "otherResources": "Muut resurssit",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· laskutetaan erikseen.",
+      "seeObjectStoragePrices": "Katso Object Storagen hinnat",
+      "note": "Arvio nykyisten listahintojen mukaan, ilman ALV:tä. Palvelimet laskutetaan tunneittain, enintään kuukausihinta. Laskusi on lopullinen.",
+      "notInThePrice": "Ei hinnastossa",
+      "unpriced": "{count, plural, one {# kohde ei ole hinnastossa ja jätetään pois.} other {# kohdetta ei ole hinnastossa ja ne jätetään pois.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Ei hinnastossa"
+    },
+    "otherCostRow": {
+      "extraDisk": "Lisälevy",
+      "primaryIp": "Ensisijainen IP",
+      "floatingIp": "Siirrettävä IP",
+      "loadBalancer": "Kuormantasaaja",
+      "snapshot": "Tilannevedos"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# verkkotunnus} other {# verkkotunnusta}}",
+    "buckets": "{count, plural, one {# bucket} other {# bucketia}}",
+    "servers": "{count, plural, one {# palvelin} other {# palvelinta}}",
+    "rules": "{count, plural, one {# sääntö} other {# sääntöä}}",
+    "firewalls": "{count, plural, one {# palomuuri} other {# palomuuria}}",
+    "apps": "{count, plural, one {# sovellus} other {# sovellusta}}",
+    "volumes": "{count, plural, one {# taltio} other {# taltiota}}",
+    "keys": "{count, plural, one {# avain} other {# avainta}}",
+    "databases": "{count, plural, one {# tietokanta} other {# tietokantaa}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Hallinnoitu Postgres Soroissa · Soroi Deploy",
+      "description": "Hallinnoitu Postgres-tietokantapalvelu: varmuuskopiot muutaman minuutin välein, palautus mihin tahansa minuuttiin viimeisten 14 päivän ajalta, yksityinen tai julkinen pääsy. Kuukausihinnat Soroi Deploylta."
+    },
+    "hero": {
+      "title": "Käynnistä hallinnoitu Postgres-tietokanta Soroissa",
+      "lead": "Valitse koko ja sijainti ja kopioi yhteysmerkkijono sovellukseesi. Soroi Deploy pitää tietokannan käynnissä ja varmuuskopioi sitä koko päivän.",
+      "create": "Luo tietokanta",
+      "agent": "Ota käyttöön tekoälyagentilla",
+      "invited": "Soroi Deploy on toistaiseksi avoinna kutsutuille työtiloille.",
+      "anatomyLabel": "Saamasi yhteysmerkkijono osa kerrallaan"
+    },
+    "anatomy": {
+      "user": "Käyttäjäsi",
+      "password": "Näytetään kerran",
+      "host": "Yksityinen osoite",
+      "database": "Ensimmäinen tietokantasi",
+      "tls": "Aina TLS"
+    },
+    "engines": {
+      "title": "Mitkä tietokannat",
+      "text": "PostgreSQL 17, tai 16, jos sovelluksesi tarvitsee sitä. Lisää siihen tietokantoja ja käyttäjiä aina tarvittaessa. MySQL:ää, MariaDB:tä ja Redisiä ei tarjota."
+    },
+    "plans": {
+      "title": "Koot ja hinnat",
+      "text": "Jokaisella tietokannalla on oma CPU, muisti ja levy. Kenenkään muun kyselyt eivät aja siinä.",
+      "columns": {
+        "size": "Koko",
+        "cpu": "CPU",
+        "memory": "Muisti",
+        "disk": "Levy",
+        "price": "Kuukaudessa"
+      },
+      "sizes": {
+        "small": "Pieni",
+        "medium": "Keskikokoinen",
+        "large": "Suuri",
+        "xlarge": "Erittäin suuri"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} Gt",
+      "specs": "{cores} vCPU, {memoryGb} Gt muistia, {diskGb} Gt levyä",
+      "noPrice": "Lomakkeessa",
+      "priced": "Hinnat ilman ALV:tä, tietokannalle sijainnissa {city}. Varmuuskopiot sisältyvät. Maksat tunneittain, et koskaan enempää kuin kuukausihinnan.",
+      "unpriced": "Hinnat eivät ole nyt saatavilla. Lomake näyttää kuukausihinnan ennen kuin mitään käynnistyy.",
+      "grow": "Kasvata levyä milloin tahansa ilman katkosta. Suurempi koko vaatii muutaman minuutin uudelleenkäynnistyksen."
+    },
+    "included": {
+      "title": "Mitä saat",
+      "backups": {
+        "name": "Varmuuskopiot",
+        "text": "Jokainen muutos menee salattuun varmuuskopiotallennukseen 5 minuutin sisällä. Täysi varmuuskopio joka viikko, pienempi joka päivä, kaikki säilytetään 14 päivää."
+      },
+      "restore": {
+        "name": "Palautus",
+        "text": "Valitse mikä tahansa minuutti viimeisten 14 päivän ajalta. Kopio käynnistyy uutena tietokantana vanhan rinnalle, joten mitään ei korvata."
+      },
+      "tested": {
+        "name": "Testatut varmuuskopiot",
+        "text": "Kerran viikossa Soroi Deploy palauttaa itse varmuuskopion ja tarkistaa, että data on tallessa."
+      },
+      "private": {
+        "name": "Yksityinen pääsy",
+        "text": "Oletuksena vain samalla alueella olevat sovelluksesi tavoittavat tietokannan, yksityisen verkon kautta."
+      },
+      "public": {
+        "name": "Julkinen pääsy",
+        "text": "Ota käyttöön, jos haluat yhdistää läppäriltä tai toisesta pilvestä. Sisään pääsevät vain luettelemasi IP-alueet, aina TLS:n yli."
+      },
+      "connection": {
+        "name": "Yhteystiedot",
+        "text": "Isäntä, portti, käyttäjä ja valmis yhteysmerkkijono esimerkein psql:lle, Nodelle, Prismalle, PHP:lle ja Pythonille. Salasana näytetään kerran. Voit luoda uuden milloin tahansa."
+      },
+      "live": {
+        "name": "Reaaliaikaiset luvut",
+        "text": "CPU, yhteydet ja levyn käyttö ajon aikana."
+      }
+    },
+    "start": {
+      "title": "Rekisteröitymisestä yhteysmerkkijonoon",
+      "account": {
+        "title": "Luo Soroi-tili",
+        "text": "Yksi tili kaikkiin Soroi-sovelluksiin. Tietokantalomake avautuu heti sen jälkeen."
+      },
+      "size": {
+        "title": "Valitse koko ja sijainti",
+        "text": "Näet kuukausihinnan ennen kuin mitään käynnistyy."
+      },
+      "connect": {
+        "title": "Yhdistä sovelluksesi",
+        "text": "Tietokanta on valmis muutamassa minuutissa. Kopioi yhteysmerkkijono sovellukseesi."
+      }
+    },
+    "agent": {
+      "title": "Tai pyydä tekoälyagenttiasi",
+      "text": "Soroi Deployn työkalut ovat osa Soroi MCP:tä. Agenttisi suunnittelee tietokannan, sinä hyväksyt hinnan Soroi Deployssa ja agentti saa yhteystiedot sovellustasi varten.",
+      "password": "Salasana ei koskaan kulje agentin kautta. Näet sen kerran Soroi Deployssa.",
+      "addLabel": "Lisää Soroi Claude Codeen",
+      "promptLabel": "Pyydä sitten",
+      "prompt": "Luo pieni Postgres 17 -tietokanta nimeltä shop Helsinkiin. Näytä sitten, miten yhdistän sovellukseni siihen.",
+      "toolsLabel": "Työkalut, joita agenttisi voi käyttää"
+    },
+    "closing": {
+      "title": "Aloita pienellä tietokannalla",
+      "priced": "{price} kuukaudessa ilman ALV:tä. Kasvata sitä sovelluksesi kasvaessa.",
+      "unpriced": "Kasvata sitä sovelluksesi kasvaessa."
+    },
+    "copy": {
+      "command": "komento",
+      "prompt": "kehote"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Tietokannat",
+      "noDatabasesYet": "Ei vielä tietokantoja",
+      "aManagedDatabaseRuns": "Hallinnoitu tietokanta toimii omalla palvelimellaan, varmuuskopioineen ja palautuksineen mihin tahansa minuuttiin. Ilmainen Postgres toimii sovelluksen palvelimella, yksi tietokanta sovellusta kohden.",
+      "addToAnApp": "Lisää sovellukseen",
+      "createDatabase": "Luo tietokanta",
+      "createAManagedPostgres": "Luo hallinnoitu Postgres omalle palvelimelleen tai avaa sovelluksen Tietokanta-välilehti saadaksesi ilmaisen sovelluksen palvelimelle."
+    },
+    "copy": {
+      "password": "salasana",
+      "connectionString": "yhteysmerkkijono"
+    },
+    "backupsPanel": {
+      "backups": "Varmuuskopiot",
+      "fullBackup": "Täysi varmuuskopio",
+      "changesSinceTheLast": "Muutokset viimeisimmän täyden varmuuskopion jälkeen",
+      "restorableToTheMinute": "Palautettavissa minuutin tarkkuudella",
+      "restoreTo": "Palauta hetkeen",
+      "startsFromTheBackup": "· alkaa varmuuskopiosta {moment}",
+      "orPickABackup": "Tai valitse varmuuskopio",
+      "type": {
+        "full": "Täysi",
+        "changes": "Muutokset"
+      },
+      "theBackupOf": "varmuuskopio {moment}",
+      "window": "Palauta mihin tahansa minuuttiin välillä {from}–{to}. Säilytetään {days} päivää.",
+      "firstBackup": "Ensimmäinen varmuuskopio otetaan heti, kun tietokanta on valmis.",
+      "failed": "Epäonnistui"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Luo tietokanta",
+      "managedPostgres": "Hallinnoitu Postgres-tietokanta varmuuskopioineen ja palautuksineen mihin tahansa minuuttiin. Soroi Deploy näyttää salasanan kerran.",
+      "loadingSizesAndPrices": "Ladataan kokoja ja hintoja",
+      "databasesAreNotAvailable": "Tietokannat eivät ole vielä saatavilla tässä Soroi Deployssa. Operaattori ei ole ottanut varmuuskopiotallennusta käyttöön.",
+      "name": "Nimi",
+      "lowercaseLettersDigitsAnd": "Pieniä kirjaimia, numeroita ja yhdysmerkkejä.",
+      "size": "Koko",
+      "youCanGrowIt": "Voit kasvattaa sitä myöhemmin asetuksissa.",
+      "location": "Sijainti",
+      "allowConnectionsFromThe": "Salli yhteydet internetistä",
+      "offIsSafestOnly": "Pois päältä on turvallisinta: vain palvelimesi voivat yhdistää. Ota käyttöön, jos haluat yhdistää läppäriltä tai toisesta pilvestä. Sisään pääsevät vain luettelemasi IP-alueet, ja aina TLS:n yli.",
+      "moreOptions": "Lisää vaihtoehtoja",
+      "postgresVersion": "Postgres-versio",
+      "perMonthExclVat": "kuukaudessa, ilman ALV:tä. Varmuuskopiot sisältyvät.",
+      "cancel": "Peruuta",
+      "reviewAndCreate": "Tarkista ja luo",
+      "databaseCreatedSaveIts": "Tietokanta luotu. Tallenna sen salasana seuraavalla sivulla.",
+      "enterAName": "Anna nimi.",
+      "addAtLeastOne": "Lisää vähintään yksi IP-alue tai poista internetyhteys käytöstä.",
+      "whereYourServersRun": "Missä palvelimesi toimivat, jotta ne yhdistävät yksityisen verkon kautta.",
+      "yourServersReachIt": "Palvelimesi tavoittavat sen yksityisen verkon kautta samalla alueella."
+    },
+    "databaseDetail": {
+      "databases": "Tietokannat",
+      "noBackupYet": "Ei vielä varmuuskopiota",
+      "connect": "Yhdistä",
+      "overview": "Yleiskatsaus",
+      "backups": "Varmuuskopiot",
+      "settings": "Asetukset",
+      "lastBackup": "Viimeisin varmuuskopio {ago}",
+      "perMonth": "{price} kuukaudessa"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Ei vielä",
+      "managedDatabases": "Hallinnoidut tietokannat"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Palauta tähän hetkeen",
+      "nameOfTheNew": "Uuden tietokannan nimi",
+      "cancel": "Peruuta",
+      "reviewRestore": "Tarkista palautus",
+      "restoreIntoNewDatabase": "Palauta uuteen tietokantaan",
+      "enterAName": "Anna nimi.",
+      "holdsTheDataAs": "Sisältää datan sellaisena kuin se oli tämän varmuuskopion päättyessä.",
+      "restoring": "Palautetaan tietokantaan ”{copy}”. ”{name}” jatkaa toimintaansa.",
+      "title": "Palauta hetkeen {point}",
+      "description": "Soroi Deploy palauttaa UUTEEN tietokantapalvelimeen. ”{name}” jatkaa toimintaansa. Vaihda, kun olet tarkistanut kopion.",
+      "holdsAt": "Sisältää datan sellaisena kuin se oli {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Avaa kopio",
+      "switchOver": "Vaihda",
+      "switchedOverYourApps": "Vaihdettu. Sovelluksesi tavoittavat nyt palautetun kopion.",
+      "isCopy": "Tämä on tietokannan ”{name}” palautettu kopio",
+      "ready": "Palautettu kopio ”{name}” on valmis",
+      "description": "Tarkista ensin sen data. Vaihto antaa kopiolle tietokannan ”{name}” nimen ja yksityisen osoitteen, joten sovelluksesi tavoittavat sen ilman muutoksia. ”{name}” pysähtyy ja säilyy {days} päivää."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Lisää tietokanta tai käyttäjä",
+      "whatToAdd": "Mitä lisätään",
+      "name": "Nimi",
+      "lowercaseLettersDigitsAnd": "Pieniä kirjaimia, numeroita ja alaviivoja.",
+      "fullAccessToDatabase": "Täysi pääsy tietokantaan",
+      "leaveEmptyForA": "Jätä tyhjäksi, jos haluat tunnuksen ilman pääsyä toistaiseksi.",
+      "cancel": "Peruuta",
+      "anEmptyPostgresDatabase": "Tyhjä Postgres-tietokanta samalla palvelimella.",
+      "userCreatedRevealIts": "Käyttäjä luotu. Näytä sen salasana sivun yläosassa.",
+      "databaseCreated": "Tietokanta luotu.",
+      "addUser": "Lisää käyttäjä",
+      "addDatabase": "Lisää tietokanta",
+      "createUser": "Luo käyttäjä",
+      "createDatabase": "Luo tietokanta",
+      "kind": {
+        "database": "Tietokanta",
+        "user": "Käyttäjä",
+        "userText": "Tunnus omalla salasanalla. Ei pääkäyttäjä."
+      },
+      "inside": "Tietokannassa ”{name}”. Ilmainen."
+    },
+    "backupNowButton": {
+      "backUpNow": "Varmuuskopioi nyt",
+      "startBackup": "Aloita varmuuskopio",
+      "backupStartedItShows": "Varmuuskopio aloitettu. Se näkyy aikajanalla, kun se valmistuu."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Palautettava ajankohta"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Sallitut IP-alueet",
+      "allowedIpRange": "Sallittu IP-alue",
+      "oneAddressLike203": "Yksi osoite kuten 203.0.113.7 tai alue kuten 203.0.113.0/24.",
+      "add": "Lisää",
+      "enterAnIpRange": "Anna IP-alue.",
+      "thisRangeIsIn": "Tämä alue on jo luettelossa.",
+      "remove": "Poista {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Osoite näkyy tässä, kun palvelin on valmis, muutaman minuutin päästä.",
+      "connection": "Yhteys",
+      "connectionString": "Yhteysmerkkijono",
+      "connectionString2": "yhteysmerkkijono",
+      "revealOnce": "Näytä kerran",
+      "code": "Koodi",
+      "pasteIntoYourApp": "Liitä sovellukseesi. Jokainen esimerkki käyttää TLS:ää.",
+      "host": "Palvelin",
+      "port": "Portti",
+      "database": "Tietokanta",
+      "user": "Käyttäjä",
+      "fromYourServers": "Palvelimiltasi",
+      "fromTheInternet": "Internetistä",
+      "soroiDeployKeepsNo": "Soroi Deploy ei säilytä salasanasta kopiota. Kopioitaessa sen tilalla on YOUR_PASSWORD.",
+      "thePasswordShowsOnly": "Salasana näkyy vain siihen asti, kun poistut tältä sivulta.",
+      "yourServersConnectOver": "Palvelimesi yhdistävät yksityisen verkon kautta. Muut koneet yhdistävät internetin kautta asetuksissa sallituista IP-alueista.",
+      "onlyYourServersIn": "Vain samassa yksityisessä verkossa olevat palvelimesi voivat yhdistää. Jos haluat yhdistää muualta, salli internetyhteys asetuksissa."
+    },
+    "databasePowerMenu": {
+      "power": "Virta",
+      "restartDatabase": "Käynnistä tietokanta uudelleen",
+      "connectionsDropForA": "Yhteydet katkeavat muutamaksi sekunniksi",
+      "restartPostgres": "Käynnistä Postgres uudelleen"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Vaaravyöhyke",
+      "deleteDatabase": "Poista tietokanta",
+      "deletesTheServerAnd": "Poistaa palvelimen ja sen tiedot. Varmuuskopiot säilyvät {backupRetentionDays} päivää, joten voit vielä palauttaa ne uuteen tietokantaan.",
+      "deleted": "Tietokanta ”{name}” poistettu. Sen varmuuskopiot säilyvät {days} päivää."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Reaaliaikaiset mittarit eivät ole nyt saatavilla. Lataa sivu uudelleen ja yritä uudestaan.",
+      "metricsAppearWhenThe": "Mittarit näkyvät, kun palvelimen Soroi Deploy -agentti ilmoittautuu, muutama minuutti käyttöönoton jälkeen.",
+      "live": "Reaaliaikainen",
+      "agentReport": "agentin raportti {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU näkyy tässä, kun palvelin raportoi sen.",
+      "connections": "Yhteydet",
+      "of": "/ {maxConnections}",
+      "disk": "Levy",
+      "diskUsed": "Käytetty levytila",
+      "almostFullGrowThe": "Lähes täynnä. Kasvata levyä asetuksissa.",
+      "postgresIsNotAnswering": "Postgres ei vastaa palvelimella. Kokeile uudelleenkäynnistystä Virta-valikosta.",
+      "databases": "Tietokannat"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Internetyhteys",
+      "offByDefaultYour": "Oletuksena pois päältä. Palvelimesi yhdistävät aina yksityisen verkon kautta.",
+      "allowConnectionsFromThe": "Salli yhteydet internetistä",
+      "onlyTheseIpRanges": "Palomuurin läpi pääsevät vain nämä IP-alueet. Yhteyksien on käytettävä TLS:ää.",
+      "address": "Osoite:",
+      "reviewAccess": "Tarkista pääsy",
+      "updateAccess": "Päivitä pääsy",
+      "internetAccessUpdated": "Internetyhteys päivitetty."
+    },
+    "resizeDatabaseCard": {
+      "size": "Koko",
+      "growTheDiskAny": "Voit kasvattaa levyä milloin tahansa. Isompi palvelin vaatii lyhyen uudelleenkäynnistyksen.",
+      "diskSizeInGb": "Levyn koko gigatavuina",
+      "growDisk": "Kasvata levyä",
+      "serverSize": "Palvelimen koko",
+      "now": "· nyt",
+      "vcpu": "vCPU ·",
+      "gbRam": "Gt RAM",
+      "changingTheServerSize": "Palvelimen koon muuttaminen käynnistää tietokannan uudelleen. Varaudu muutaman minuutin katkokseen. Tarkistus näyttää uuden hinnan.",
+      "changeServerSize": "Muuta palvelimen kokoa",
+      "resizeDone": "Koko muutettu.",
+      "resizeWithDowntime": "Muuta kokoa katkoksella",
+      "diskHint": "Nyt {gb} Gt. Levyt vain kasvavat. Ei katkosta."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Vaihda salasana",
+      "newPasswordSetReveal": "Uusi salasana asetettu. Näytä se kerran kopioidaksesi sen."
+    },
+    "sizePicker": {
+      "size": "Koko",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "Gt RAM · {volumeGb} Gt levyä",
+      "notAvailableInThis": "Ei saatavilla tässä sijainnissa",
+      "notHere": "Ei täällä"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Palautustestit",
+      "eachWeekSoroiDeploy": "Joka viikko Soroi Deploy palauttaa varmuuskopiosi erilliselle palvelimelle ja tarkistaa tiedot. Sinun ei tarvitse tehdä mitään.",
+      "pointInTimeChecked": "Tarkistettu ajankohta",
+      "tablesChecked": "Tarkistetut taulut",
+      "rowsChecked": "Tarkistetut rivit",
+      "error": "Virhe",
+      "latestState": "Viimeisin tila",
+      "pointInTime": "Ajankohta",
+      "status": {
+        "passed": "onnistui",
+        "failed": "epäonnistui",
+        "running": "käynnissä",
+        "scheduled": "ajastettu"
+      },
+      "none": "Automaattista palautustestiä ei ole vielä tehty. Ensimmäinen ajetaan päivä käyttöönoton jälkeen.",
+      "last": "Viimeisin automaattinen palautustesti: {status} {ago}",
+      "passedWithIndex": "Palautettu, tietojen ja indeksien tarkistukset onnistuivat",
+      "passed": "Palautettu, tietojen tarkistukset onnistuivat",
+      "failed": "Epäonnistui"
+    },
+    "disk": {
+      "gb": "{gb} Gt",
+      "usedOf": "{used} / {total} Gt"
+    },
+    "setupProgress": {
+      "restoringYourData": "Palautetaan tietojasi",
+      "settingUpYourDatabase": "Valmistellaan tietokantaasi",
+      "changeInProgress": "Muutos käynnissä",
+      "thisTakesAbout5": "Tämä kestää noin 5 minuuttia. Voit poistua tältä sivulta. Tila muuttuu tilaan ”Käynnissä”, kun se on valmis.",
+      "copyingDataFromThe": "Kopioidaan tietoja varmuuskopioista",
+      "installingPostgresAndThe": "Asennetaan Postgres ja Soroi Deploy -agentti"
+    },
+    "status": {
+      "running": "Käynnissä",
+      "startingUp": "Käynnistyy",
+      "restoring": "Palautetaan",
+      "needsAttention": "Vaatii huomiota",
+      "stopped": "Pysäytetty",
+      "deleting": "Poistetaan",
+      "deleted": "Poistettu"
+    },
+    "sizes": {
+      "small": "Pieni",
+      "medium": "Keskikokoinen",
+      "large": "Suuri",
+      "xlarge": "Erittäin suuri"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Kertakäyttöinen salasana",
+      "passwordOnly": "Vain salasana:",
+      "copyItNowSoroi": "Kopioi se nyt. Soroi Deploy näyttää sen vain tämän kerran eikä säilytä kopiota. Hukkasitko sen?",
+      "iSavedIt": "Tallensin sen",
+      "revealOnce": "Näytä kerran",
+      "connectionString": "Yhteysmerkkijono roolille {role}",
+      "ready": "Roolin {role} salasana on valmis. Soroi Deploy näyttää sen kerran. Säilytä se salasanojen hallinnassa."
+    },
+    "connectionSnippets": {
+      "label": "{name}-esimerkki"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Käynnissä",
+      "fromGithubActions": "{timeAgo} · GitHub Actionsista",
+      "developmentBuild": "Kehitysversio",
+      "memory": "Muisti {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Käynnissä",
+      "lastBackupOfSoroi": "Soroi Deployn tietokannan viimeisin varmuuskopio epäonnistui: {lastError}",
+      "deployed": "{commit}, julkaistu {ago}",
+      "devBuild": "Kehitysversio",
+      "noBackup": "Soroi Deployn tietokannasta ei ole vielä varmuuskopiota.",
+      "backedUp": "Tietokanta varmuuskopioitu {ago}, lukittu {day} asti.",
+      "backingUp": "Soroi Deployn tietokantaa varmuuskopioidaan nyt."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Toimia tarvitaan: verkkotunnusta {domain} ei uusittu",
+      "text": "Soroi Deploy ei voinut uusia verkkotunnusta {domain}: {reason}\n\nSe vanhenee {date}. Soroi Deploy yrittää uudelleen huomenna.\nPäivitä korttisi Laskutuksessa: {billingUrl}\nTai uusi se itse: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} uusitaan {days, plural, one {# päivän} other {# päivän}} kuluttua",
+      "text": "{domain} uusitaan automaattisesti ennen {date} ({days, plural, one {# päivän} other {# päivän}} kuluttua).\nSoroi Deploy veloittaa kortiltasi noin {price} vuodesta lisää.\nJos haluat antaa sen vanhentua, poista automaattinen uusiminen käytöstä: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} vanhenee {days, plural, one {# päivän} other {# päivän}} kuluttua",
+      "text": "{domain} vanhenee {date} ({days, plural, one {# päivän} other {# päivän}} kuluttua). Automaattinen uusiminen on pois päältä.\nUusi se hintaan {price}: {url}\nVanhenemisen jälkeen verkkotunnus lakkaa toimimasta ja joku muu voi rekisteröidä sen."
+    },
+    "transferDone": {
+      "subject": "{domain} on nyt Soroi Deployssa",
+      "complete": "Verkkotunnuksen {domain} siirto on valmis.",
+      "nameservers": "Soroi Deploy osoitti sen Soroi Deployn nimipalvelimiin. DNS-tietueesi Soroi Deployssa vastaavat nyt sen puolesta.",
+      "nameserversLater": "Soroi Deploy ei vielä voinut osoittaa sitä Soroi Deployn nimipalvelimiin ja yrittää uudelleen tunnin sisällä.",
+      "renews": "Se uusitaan joka vuosi, kun automaattinen uusiminen on päällä: {url}"
+    },
+    "transferFailed": {
+      "subject": "Verkkotunnuksen {domain} siirto ei onnistunut",
+      "failed": "Verkkotunnuksen {domain} siirto Soroi Deployhin epäonnistui: {reason}",
+      "refundByHand": "Soroi Deploy palauttaa maksusi käsin. Saat sähköpostin, kun se on tehty.",
+      "refunded": "Soroi Deploy palautti maksusi.",
+      "retry": "Verkkotunnus jää nykyiselle rekisterinpitäjällesi. Tarkista, että sen lukitus on avattu ja valtuutuskoodi on oikein, ja aloita siirto sitten uudelleen."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Vahvista Soroi Accountissa, että kyse on sinusta, ja yritä uudelleen.",
+      "noBetterAuthUsersTo": "Ei tuotavia better-auth-käyttäjiä.",
+      "passOwnerWithOneOf": "Anna --owner jollakin näistä: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Palautettu kopio on jo olemassa. Poista se ensin (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Palautettu kopio on tulossa. Odota sitä ja poista se, ennen kuin palautat toisen.",
+      "appAlreadyHasADatabase": "Sovelluksella ”{appName}” on jo tietokanta.",
+      "appHasAccessToThe": "Sovelluksella ”{name}” on jo pääsy sovelluksen ”{name2}” tietokantaan roolilla ”{role}”. Jos haluat muuttaa sitä, poista se komennolla unshare_app_database.",
+      "appHasNoAccessTo": "Sovelluksella ”{name}” ei ole pääsyä sovelluksen ”{name2}” tietokantaan.",
+      "appHasNoRestoredCopy": "Sovelluksella ”{name}” ei ole palautettua kopiota ”{database}”.{value}",
+      "appHasNoServer": "Sovelluksella ”{name}” ei ole palvelinta.",
+      "appHasNoSharedDatabase": "Sovelluksella ”{name}” ei ole jaettua tietokantaa.",
+      "appUsesItsOwnDatabase": "Sovellus ”{name}” käyttää jo omaa tietokantaansa.",
+      "appsAndRunOnDifferent": "Sovellukset ”{name}” ja ”{name2}” toimivat eri palvelimilla. Jaettu tietokanta on tavoitettavissa vain omalta palvelimeltaan.",
+      "databaseAlreadyExistsPickAnother": "Tietokanta ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "databaseNoLongerBelongsTo": "Tietokanta ”{database}” ei enää kuulu millekään tämän palvelimen sovellukselle, joten kopiolla ei olisi omistajaa. Lisää ensin tietokanta jollekin sovellukselle.",
+      "notABackupLabel": "Tämä ei ole varmuuskopion tunniste.",
+      "otherAppsUseThisDatabase": "Muut sovellukset käyttävät tätä tietokantaa ({value}). Lopeta ensin niiden pääsy komennolla unshare_app_database.",
+      "pickAPointInTime": "Valitse ajankohta tai varmuuskopio, ei molempia.",
+      "restoreACopyFirstRestore": "Palauta ensin kopio (restore_shared_postgres_copy) ja odota, kunnes se on valmis.",
+      "roleIsReservedByPostgres": "Rooli ”{role}” on varattu Postgresille.",
+      "serverHasNoOfMemory": "Palvelimella ”{name}” ei ole {formatMb} vapaata muistia palautetulle kopiolle. Pysäytä ensin jokin sovellus tai kasvata palvelinta.",
+      "serverHasOfMemoryIts": "Palvelimella ”{name}” on {formatMb} muistia. Sen sovellukset käyttävät {formatMb2}, järjestelmä pitää {formatMb3} ja Postgres tarvitsee {formatMb4}. Kasvata palvelinta, siirrä jokin sovellus toiselle palvelimelle tai valitse erillinen tietokanta.",
+      "sharedPostgresNotFound": "Jaettua Postgresia ei löytynyt.",
+      "soroiDeployCannotRemove": "Soroi Deploy ei voi poistaa kohdetta {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deployllä ei ole nyt vapaata varmuuskopiotilaa. Yritä myöhemmin uudelleen.",
+      "soroiDeployHasNoLocked": "Soroi Deployllä ei ole vielä lukittua varmuuskopioiden bucketia, joten se ei lisää tietokantaa. Aseta ensin OFFSITE_*-arvot Soroi Deployn .env-tiedostoon (docs/mvp.md, kohta 1.9).",
+      "theAppSOwnDatabase": "Sovelluksen oma tietokanta asettaa muuttujan {envKey}. Käytä jotain toista ympäristömuuttujaa, kuten POSTGRES_URL.",
+      "theAppSServerIs": "Sovelluksen palvelin on poissa.",
+      "theBackupStorageOfThis": "Tämän palvelimen varmuuskopiotila ei ole valmis.",
+      "theCopyIsStillRestoring": "Kopiota palautetaan vielä. Poista se, kun se on valmis.",
+      "theDatabaseOfAppIs": "Sovelluksen ”{name}” tietokanta ei ole vielä valmis.",
+      "theDatabaseOfAppIs2": "Sovelluksen ”{name}” tietokanta ei ole valmis.",
+      "theRestoredCopyHasNo": "Palautetussa kopiossa ei ole tietokantaa ”{database}”.",
+      "theServerOfThisPostgres": "Tämän Postgresin palvelin on poissa.",
+      "theSharedPostgresFailed": "Jaettu Postgres epäonnistui: {value}",
+      "theSharedPostgresIsBeing": "Jaettua Postgresia poistetaan.",
+      "theSharedPostgresIsStill": "Jaettu Postgres käynnistyy vielä. Yritä uudelleen muutaman minuutin päästä.",
+      "theSharedPostgresOnServer": "Palvelimen ”{name}” jaettua Postgresia poistetaan. Yritä uudelleen muutaman minuutin päästä.",
+      "thereIsNoBackup": "Varmuuskopiota {backupLabel} ei ole.",
+      "thereIsNoBackupYet": "Varmuuskopiota ei ole vielä. Ensimmäinen tehdään heti Postgresin käynnistyttyä.",
+      "thereIsNoRestoredCopy": "Poistettavaa palautettua kopiota ei ole.",
+      "thisPasswordWasAlreadyShown": "Tämä salasana on jo näytetty tai vanhentunut. Vaihda se saadaksesi uuden.",
+      "thisServerHasNoBackup": "Tällä palvelimella ei ole varmuuskopiotilaa, joten palautettavaa ei ole.",
+      "useCapitalLettersDigitsAnd": "Käytä isoja kirjaimia, numeroita ja alaviivoja.",
+      "wouldChangeHowPsqlAnd": "{envKey} muuttaisi sitä, miten psql ja ajurit yhdistävät. Käytä URL-muuttujaa, kuten POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Virheelliset sovelluslokit."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Arvossa ei voi olla rivinvaihtoja.",
+      "addAVariable": "Lisää muuttuja.",
+      "alreadyRoutesToAnApp": "{domain} ohjaa jo sovellukseen. Poista se sieltä ensin.",
+      "anAppHasAtMost": "Sovelluksella on enintään {MAX_ENV_VARS} muuttujaa.",
+      "anAppNamedAlreadyExists": "Sovellus nimeltä ”{slug}” on jo olemassa. Valitse toinen nimi.",
+      "appAlreadyBuildsFromGit": "Sovellus ”{name}” rakennetaan jo gitistä. Vaihda sen haara komennolla app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Sovellus ”{name}” ajaa jo imageja CI:stä.",
+      "appAlreadyRunsOnServer": "Sovellus ”{name}” toimii jo palvelimella ”{name2}”.",
+      "appDeploysThroughThisConnection": "Sovellus ”{name}” julkaistaan tämän yhteyden kautta. Poista sovellus ensin.",
+      "appHasADatabaseOn": "Sovelluksella ”{name}” on tietokanta palvelimen jaetussa Postgresissa. Poista se ensin komennolla remove_app_database (sen tiedot poistetaan) ja poista sitten sovellus.",
+      "appHasAMoveThat": "Sovelluksen ”{name}” siirto jäi kesken. Yritä sitä ensin uudelleen komennolla move_app.",
+      "appHasAMoveTo": "Sovelluksen ”{name}” siirto palvelimelle ”{value}” jäi kesken. Yritä sitä siirtoa ensin uudelleen.",
+      "appHasNo": "Sovelluksella ”{name}” ei ole kohdetta {missing}.",
+      "appHasNoDomain": "Sovelluksella ”{name}” ei ole verkkotunnusta {domain}.",
+      "appHasNoImageYet": "Sovelluksella ”{name}” ei ole vielä imagea. CI julkaisee sen julkaisukoukun kautta.",
+      "appHasNoImageYet2": "Sovelluksella ”{name}” ei ole vielä imagea.",
+      "appHasNoRepositoryYet": "Sovelluksella ”{name}” ei ole vielä repositoriota. Anna connectionId ja repo.",
+      "appHasNotBeenDeployed": "Sovellusta ”{name}” ei ole vielä julkaistu.",
+      "appHasRestoredCopiesRemove": "Sovelluksella ”{name}” on palautettuja kopioita ({value}). Poista ne ensin: siirto vie vain sovelluksen oman tietokannan.",
+      "appIsAlreadyMoving": "Sovellus ”{name}” on jo siirtymässä.",
+      "appIsMovingToAnother": "Sovellus ”{name}” on siirtymässä toiselle palvelimelle. Yritä uudelleen, kun siirto on valmis.",
+      "appNotFound": "Sovellusta ei löytynyt.",
+      "appRunsImagesFromCi": "Sovellus ”{name}” ajaa imageja CI:stä, joten Soroi Deploy ei rakenna sitä eivätkä sen {names} olisi käytössä. Rakennusasetuksista image-sovellukset käyttävät vain startCommandia: se korvaa jokaisen imagen CMD:n. Jos haluat taas rakentaa palvelimella, käytä app_change_sourcea.",
+      "appServerFailedToSet": "Sovelluspalvelimen ”{name}” käyttöönotto epäonnistui{value} Käynnistä uusi sovelluspalvelin.",
+      "appServerIsStillSetting": "Sovelluspalvelinta ”{name}” valmistellaan vielä. Yritä uudelleen, kun se on valmis.",
+      "appServersAreNotAvailable": "Sovelluspalvelimet eivät ole nyt saatavilla. Yritä myöhemmin uudelleen.",
+      "appUsesAnotherAppS": "Sovellus ”{name}” käyttää toisen sovelluksen tietokantaa ({value}). Lopeta ensin se pääsy komennolla unshare_app_database: tietokanta pysyy omalla palvelimellaan.",
+      "appsTheSharedPostgresAnd": "Sovellukset ({formatMb}), jaettu Postgres ({formatMb2}) ja järjestelmä ({formatMb3}) tarvitsevat enemmän kuin palvelimen {formatMb4}: kasvata palvelinta tai siirrä jokin sovellus uudelle palvelimelle.",
+      "atMostVariables": "Enintään {MAX_ENV_VARS} muuttujaa.",
+      "cpuAveragedAndMemoryOver": "CPU oli 24 tunnin aikana keskimäärin {Math} % ja muisti {Math2} %: tällä palvelimella on tilaa useammalle sovellukselle.",
+      "cpuAveragedOver24H": "{serverName}: CPU oli 24 tunnin aikana keskimäärin {Math} %. Se voi tarvita isomman palvelimen.",
+      "deploymentHasNoImageTo": "Julkaisulla #{number} ei ole imagea, jonka voisi ajaa uudelleen.",
+      "deploymentIsAlreadyLive": "Julkaisu #{number} on jo käytössä.",
+      "deploymentNeverWentLiveSo": "Julkaisu #{number} ei koskaan ollut käytössä, joten siihen ei voi palata.",
+      "deploymentNotFound": "Julkaisua ei löytynyt.",
+      "deploymentOfAppIsStill": "Sovelluksen ”{name}” julkaisu #{number} on vielä käynnissä. Siirrä sovellus, kun se on valmis.",
+      "domainNotFound": "Verkkotunnusta ei löytynyt.",
+      "enterADomainLikeShop": "Anna verkkotunnus, kuten shop.example.com.",
+      "enterAName": "Anna nimi.",
+      "gitConnectionNotFound": "Git-yhteyttä ei löytynyt.",
+      "githubDidNotConfirmThat": "GitHub ei vahvistanut, että voit hallita tätä asennusta.",
+      "githubIsNotSetUp": "GitHubia ei ole määritetty tällä Soroi Deploy -palvelimella.",
+      "githubSentNoInstallation": "GitHub ei lähettänyt asennusta.",
+      "gitlabDidNotAcceptThe": "GitLab ei hyväksynyt kirjautumista. Yritä uudelleen.",
+      "gitlabDidNotGrantAccess": "GitLab ei myöntänyt pääsyä.",
+      "gitlabIsNotSetUp": "GitLabia ei ole määritetty tällä Soroi Deploy -palvelimella.",
+      "giveTheBranchOfTo": "Anna julkaistava haara repositoriosta {repo}.",
+      "hasACnameRecordDelete": "Verkkotunnuksella {domain} on CNAME-tietue. Poista se ensin Verkkotunnukset-kohdassa tai käytä toista verkkotunnusta.",
+      "imageAppsDeployImagesNot": "Image-sovellukset julkaisevat imageja, eivät committeja.",
+      "isNotSetUpOn": "{value} ei ole määritetty tällä Soroi Deploy -palvelimella.",
+      "isReservedUseYourOwn": "{domain} on varattu. Käytä omaa verkkotunnustasi.",
+      "last7Days": "{name}: {parts} (viimeiset 7 päivää).",
+      "malformedLogChunk": "Virheellinen lokin osa.",
+      "memoryUseAveragedOver24": "{serverName}: muistinkäyttö oli 24 tunnin aikana keskimäärin {Math} %. Se voi tarvita isomman palvelimen.",
+      "notASafePostgresIdentifier": "Tämä ei ole turvallinen Postgres-tunniste.",
+      "notAValidBranchName": "Tämä ei ole kelvollinen haaran nimi.",
+      "notAValidImageReference": "Tämä ei ole kelvollinen image-viittaus.",
+      "notAnOpensshHostKey": "Tämä ei ole OpenSSH-isäntäavaimen rivi.",
+      "nothingChanges": "Mikään ei muutu.",
+      "onlyAppsThatDeployFrom": "Haara on vain sovelluksilla, jotka julkaistaan gitistä.",
+      "otherAppsUseTheDatabase": "Muut sovellukset käyttävät sovelluksen ”{name}” tietokantaa ({value}). Lopeta ensin niiden pääsy komennolla unshare_app_database: toisella palvelimella ne menettäisivät sen.",
+      "serverHasNoPublicIp": "Palvelimella ”{name}” ei ole julkista IP-osoitetta, joten verkkotunnus ei tavoita sitä.",
+      "serverHasOfMemoryIts": "Palvelimella ”{name}” on {formatMb} muistia. Sen sovellukset käyttävät {formatMb2}, järjestelmä pitää {formatMb3}{value}, ja sovellus ”{name2}” tarvitsee {formatMb4}. Suurenna palvelinta tai laske sovelluksen muistirajaa.",
+      "serverHasOfMemoryReserved": "Palvelimella ”{name}” on {formatMb} muistia. Varatut sovellukset veisivät {formatMb2}, järjestelmä pitää {formatMb3}{value}. Vaihda enimmäkseen joutilaat sovellukset automaattiseen tilaan, varaa vähemmän tai suurenna palvelinta.",
+      "serverIsNotAnApp": "Palvelin ”{name}” ei ole sovelluspalvelin. Sovellukset toimivat vain palvelimilla, jotka on käynnistetty ”Sovelluspalvelin” päällä. Se asentaa Dockerin, Caddyn ja Soroi Deploy -agentin. Käynnistä uusi palvelin sen kanssa tai valitse toinen palvelin.",
+      "serverNotFound": "Palvelinta ei löydy.",
+      "soroiDeployCannotFindIn": "Soroi Deploy ei löydä kohdetta {ref} repositoriosta {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy ei voi isännöidä aluetta {zoneName}: toinen työtila isännöi sitä tai sen ympäröivää verkkotunnusta. Käytä dns ”external” ja ohjaa verkkotunnus palvelimeen itse.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy ei tavoita GitLabia tällä yhteydellä. Yhdistä GitLab uudelleen.",
+      "soroiDeployCannotReachThe": "Soroi Deploy ei tavoita repositoriota. Tarkista, että sen GitHub App on yhä asennettu ja sillä on pääsy siihen.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy ei näe repositoriota ”{fullName}” tämän yhteyden kautta.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy ei näe tätä GitHub-asennusta.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy ei tiedä, mikä sovelluksen ”{name}” versio on nyt käynnissä. Julkaise se kerran ja siirrä sitten.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy ei voinut lisätä webhookia repositorioon {repoFullName}. Tarvitset Maintainer-roolin siinä projektissa.",
+      "soroiDeployCouldNotSave": "Soroi Deploy ei voinut tallentaa muuttujia nyt. Yritä uudelleen.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy tarvitsee noin tunnin dataa ennen kuin se antaa neuvoja.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Sovellus vastaa HTTP {status}.",
+      "theAppDidNotStart": "Sovellus ei käynnistynyt uudelleen vanhalla palvelimella. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Sovellus ei käynnistynyt uudelleen vanhalla palvelimella: {value}",
+      "theAppSGitConnection": "Sovelluksen git-yhteys poistettiin. Yhdistä repositorio uudelleen.",
+      "theDeployTookTooLong": "Julkaisu kesti liian kauan. Palvelimen agentti ei ilmoittanut tulosta.",
+      "theGithubAppWasUninstalled": "GitHub App poistettiin.",
+      "theLinkExpiredOrBelongs": "Linkki on vanhentunut tai kuuluu toiselle henkilölle. Aloita uudelleen Soroi Deploysta.",
+      "theServerOfAppIs": "Sovelluksen ”{appName}” palvelinta ei enää ole.",
+      "theServerOfAppIs2": "Sovelluksen ”{name}” palvelinta ei enää ole.",
+      "theSoroiDeployAgentOn": "Palvelimen ”{name}” Soroi Deploy -agentti on liian vanha siirtämään sovelluksia. Se päivittyy Soroi Deployn seuraavan julkaisun jälkeen. Yritä silloin uudelleen.",
+      "theValuesAreNoLonger": "Arvot eivät ole enää saatavilla. Lähetä ne uudelleen.",
+      "theValuesDoNotMatch": "Arvot eivät vastaa suunniteltuja avaimia. Lähetä ne uudelleen.",
+      "thisAppHasNoRepository": "Tällä sovelluksella ei ole repositoriota. Yhdistä se sovelluksen asetuksissa.",
+      "thisDeployTokenDeploysOnly": "Tämä julkaisutunnus julkaisee vain sovelluksen ”{slug}”.",
+      "thisGithubInstallationBelongsTo": "Tämä GitHub-asennus kuuluu toiseen työtilaan.",
+      "thisGithubInstallationIsAlready": "Tämä GitHub-asennus on jo yhdistetty.",
+      "thisGithubInstallationIsOlder": "Tämä GitHub-asennus on yli tunnin vanha. Poista sovellus GitHubista ja asenna se uudelleen Soroi Deploysta.",
+      "thisServerHasNoLarger": "{headline}. Tällä palvelimella ei ole suurempaa tyyppiä, johon vaihtaa: siirrä sovellus uudelle palvelimelle.",
+      "thisTokenMayNotDeploy": "Tämä tunnus ei saa julkaista sovellusta ”{slug}”. Lisää sovellus tunnukseen asetuksissa.",
+      "tokenNotFound": "Tunnusta ei löydy.",
+      "tooManyLinesInOne": "Liian monta riviä yhdessä pyynnössä.",
+      "useAFolderBelowE": "Käytä kansiota /:n alla, esim. /app/data.",
+      "useAnAbsolutePathInside": "Käytä absoluuttista polkua kontin sisällä, esim. /app/data.",
+      "useAtMost40Characters": "Käytä enintään 40 merkkiä.",
+      "useLowercaseLettersDigitsAnd": "Käytä pieniä kirjaimia, numeroita ja yhdysviivoja. Aloita ja lopeta kirjaimella tai numerolla.",
+      "useTheFull40Character": "Käytä koko 40-merkkistä commit SHA:ta.",
+      "useTheRegistryHostE": "Käytä rekisterin isäntää, esim. ”ghcr.io”.",
+      "useTheRepositoryPathE": "Käytä repositorion polkua, esim. ”acme/web”.",
+      "useUpperCaseLettersDigits": "Käytä isoja kirjaimia, numeroita ja alaviivoja. Aloita kirjaimella tai alaviivalla."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Anna Storage Boxin numeerinen ID.",
+      "notAHostKey": "Ei isäntäavain: {line}",
+      "paste1To10Host": "Liitä 1–10 isäntäavainta, esim. komennon ssh-keyscan -p 23 uXXXXX.your-storagebox.de tuloste.",
+      "pickAProjectWithThe": "Valitse projekti, jonka tarkoitus on Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy käyttää jo tätä Storage Boxia.",
+      "theStorageBoxIsNot": "Storage Box ei ole vielä valmis.",
+      "thisProjectHasNoStorage": "Tässä projektissa ei ole Storage Boxia tällä ID:llä.",
+      "useLowercaseLettersDigitsAnd": "Käytä pieniä kirjaimia, numeroita ja -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Lisää ensin kortti. Maksulliset resurssit tarvitsevat kortin Laskutuksessa.",
+      "addACardInBilling": "Lisää ensin kortti Laskutuksessa.",
+      "anInvoiceIsUnpaidPay": "Lasku on maksamatta. Maksa se tai päivitä korttisi Laskutuksessa ennen kuin lisäät maksullisia resursseja.",
+      "cardPaymentsAreNotSet": "Korttimaksuja ei ole otettu käyttöön tällä Soroi Deploy -palvelimella.",
+      "dedicatedVcpuCcxServersUnlock": "Dedikoidun vCPU:n (CCX) palvelimet avautuvat ensimmäisen maksetun laskun jälkeen. Valitse jaetun vCPU:n tyyppi tai kysy tuelta.",
+      "enterAVatIdLike": "Anna ALV-tunniste, esim. DE123456789.",
+      "enterAWholeNumberOf": "Anna kokonainen määrä senttejä.",
+      "enterAnEuVatId": "Anna EU:n ALV-tunniste maatunnuksen kanssa, esim. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Vain omistajat ja ylläpitäjät voivat muuttaa laskutusta.",
+      "pricesAreUnavailableRightNow": "Hinnat eivät ole juuri nyt saatavilla. Yritä uudelleen minuutin päästä.",
+      "quotaReachedThisWorkspaceMay": "Kiintiö täynnä: tämä työtila saa käyttää {value} {value2} ja käyttää {value3}. Poista jotain tai pyydä tukea nostamaan rajaa.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy tarvitsee laskutusosoitteesi ALV:n lisäämiseen. Lisää korttisi uudelleen Laskutuksessa osoitteen kanssa.",
+      "theCapCanBeAt": "Raja voi olla enintään {formatCents}. Pyydä tuelta suurempaa rajaa.",
+      "thePaymentIsStillProcessing": "Maksua käsitellään vielä. Yritä uudelleen minuutin päästä.",
+      "thisChangeWouldTakeThis": "Tämä muutos nostaisi tämän kuun summan {formatCents}:oon ({formatCents2} ennuste + {formatCents3}), yli kulurajasi {formatCents4}. Nosta rajaa Laskutuksessa tai poista jotain.",
+      "thisPaymentWasCanceledPlan": "Tämä maksu peruttiin. Suunnittele se uudelleen.",
+      "useAtMostCharacters": "Käytä enintään {COMPANY_NAME_MAX} merkkiä.",
+      "yourCardWasDeclinedAdd": "Korttisi hylättiin. Lisää uusi kortti Laskutuksessa."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Sovellus ”{name}” käyttää jo bucketia ”{name2}”. Irrota se ensin.",
+      "appHasNoBucket": "Sovelluksella ”{name}” ei ole bucketia.",
+      "bucketIsAttachedToDetach": "Bucket ”{name}” on liitetty kohteeseen {value}. Irrota se ensin.",
+      "bucketIsNotEmptyDelete": "Bucket ”{name}” ei ole tyhjä. Poista ensin sen tiedostot ja sitten bucket.",
+      "bucketIsNotEmptyDelete2": "Bucket ”{name}” ei ole tyhjä. Poista ensin sen tiedostot.",
+      "bucketNotFound": "Bucketia ei löydy.",
+      "bucketsAreNotAvailableOn": "Bucketit eivät ole käytettävissä tässä Soroi Deployssa.",
+      "doNotStartWithXn": "Älä aloita merkeillä xn--.",
+      "startAndEndWithA": "Aloita ja lopeta kirjaimella tai numerolla.",
+      "theBucketNameIsTaken": "Bucketin nimi ”{name}” on varattu. Valitse toinen.",
+      "thisEndingIsReserved": "Tämä loppuosa on varattu.",
+      "useAtLeast3Characters": "Käytä vähintään 3 merkkiä.",
+      "useAtMost63Characters": "Käytä enintään 63 merkkiä.",
+      "useLowercaseLettersNumbersAnd": "Käytä vain pieniä kirjaimia, numeroita ja yhdysviivoja."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Varmenne nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "addAtLeastOneDomain": "Lisää vähintään yksi verkkotunnus.",
+      "certificateIsInUseBy": "Varmenne ”{name}” on kuormantasaajan käytössä.",
+      "certificateIsInUseRemove": "Varmenne ”{name}” on käytössä{value}. Poista se ensin HTTPS-palveluista.",
+      "certificateNotFound": "Varmennetta ei löydy.",
+      "isNotADomainName": "{value} ei ole verkkotunnus. Käytä esim. example.com tai *.example.com.",
+      "notInADnsZone": "Nämä verkkotunnukset eivät ole tämän työtilan DNS-alueella: {outside}. Luo alue ensin.",
+      "pasteAPemCertificateThat": "Liitä PEM-varmenne, joka alkaa -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Liitä salaamaton PEM-yksityisavain, joka alkaa -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy ei voinut ladata varmennetta nyt. Yritä uudelleen.",
+      "theCertificateIsNotValid": "Varmenne ei ole kelvollinen PEM.",
+      "theCertificateIsTooLarge": "Varmenne on liian suuri.",
+      "thePrivateKeyDoesNot": "Yksityisavain ei kuulu tähän varmenteeseen.",
+      "thePrivateKeyIsGone": "Yksityisavainta ei enää ole. Lataa varmenne uudelleen Soroi Deployhin.",
+      "thePrivateKeyIsToo": "Yksityisavain on liian suuri.",
+      "thisCertificateHasExpiredUpload": "Tämä varmenne on vanhentunut. Lataa voimassa oleva.",
+      "useAtMost100Domains": "Käytä enintään 100 verkkotunnusta."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Lähtevä TCP-portti {blocked} on estetty Soroi Deployssa roskapostin estämiseksi. Käytä sähköpostin välityspalvelua portissa 587.",
+      "portIsNotValidUse": "Portti ”{value}” ei kelpaa. Käytä porttia, kuten 443, tai aluetta, kuten 1024-5000.",
+      "theChangeFailedInThe": "Muutos epäonnistui pilvessä: {value}. Yritä uudelleen.",
+      "theCloudSaid": "{what} Pilven vastaus: {message}.",
+      "thisIsPartOfManage": "Tämä on osa kohdetta {label}. Hallitse sitä sen tietokannan sivulla."
+    },
+    "common": {
+      "signInToContinue": "Kirjaudu sisään jatkaaksesi.",
+      "somethingWentWrongTryAgain": "Jokin meni vikaan. Yritä uudelleen."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Tietokanta nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "backupDoesNotExist": "Varmuuskopiota {backupLabel} ei ole olemassa.",
+      "bothDatabasesNeedTheirServers": "Molemmat tietokannat tarvitsevat palvelimensa ja verkon.",
+      "databaseHasNoFinishedBackup": "Tietokannalla ”{name}” ei ole vielä valmista varmuuskopiota. Palautus tarvitsee sellaisen.",
+      "databaseHasNoFirewallYet": "Tietokannalla ”{name}” ei ole vielä palomuuria.",
+      "databaseHasNoServerYet": "Tietokannalla ”{name}” ei ole vielä palvelinta.",
+      "databaseIsItCannotTake": "Tietokannan ”{name}” tila on {status}. Sitä ei voi muuttaa nyt.",
+      "databaseNotFound": "Tietokantaa ei löydy.",
+      "giveANewVolumeSize": "Anna uusi levyn koko, uusi palvelintyyppi tai molemmat.",
+      "isNotAvailableInRight": "{value} ei ole juuri nyt saatavilla sijainnissa {cityOf}. Valitse toinen koko tai sijainti.",
+      "malformedBootstrapRequest": "Virheellinen bootstrap-pyyntö.",
+      "malformedPollRequest": "Virheellinen kyselypyyntö.",
+      "malformedResult": "Virheellinen tulos.",
+      "managedDatabasesAreNotAvailable": "Hallittuja tietokantoja ei ole vielä saatavilla sijainnissa {cityOf}. Varmuuskopiot tarvitsevat siellä tallennusbucketin.",
+      "managedDatabasesAreNotAvailable2": "Hallitut tietokannat eivät ole juuri nyt saatavilla. Yritä myöhemmin uudelleen.",
+      "managedDatabasesRunOnX86": "Hallitut tietokannat toimivat vain x86-palvelintyypeillä.",
+      "namesCannotStartWithPg": "Nimet eivät voi alkaa pg_.",
+      "networkHasNoSubnetIn": "Verkolla ”{name}” ei ole aliverkkoa vyöhykkeellä {zone}. Lisää se ensin tai valitse toinen verkko.",
+      "networkNotFound": "Verkkoa ei löydy.",
+      "pickATimeBetweenAnd": "Valitse aika väliltä {earliest}–{latest}.",
+      "postgresNamesHaveAtMost": "Postgres-nimissä on enintään 63 merkkiä.",
+      "publicAccessNeedsAtLeast": "Julkinen pääsy tarvitsee vähintään yhden sallitun CIDR-alueen, esim. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Koot ja hinnat eivät ole juuri nyt saatavilla. Yritä uudelleen minuutin päästä.",
+      "soroiDeployFoundNoFree": "Soroi Deploy ei löytänyt vapaata yksityistä aluetta oletusverkolle. Valitse verkko.",
+      "theBackupsOfWereDeleted": "Tietokannan ”{name}” varmuuskopiot poistettiin.",
+      "theLatestRestoreMissesRecent": "{name}: viimeisimmästä palautuksesta puuttuu tuoreita kirjoituksia.",
+      "theOriginalDatabaseIsGone": "Alkuperäinen tietokanta on poissa tai jo korvattu.",
+      "theRestoreStoppedShortOf": "{name}: palautus pysähtyi ennen tavoiteaikaa.",
+      "theRestoreWentPastIts": "{name}: palautus meni tavoiteajan yli.",
+      "theServerDidNotReach": "Palvelin ei saavuttanut tilaa ”{status}” 5 minuutissa. Yritä uudelleen.",
+      "theVolumeHasGbVolumes": "Levyllä on {volumeGb} Gt. Levyt voivat vain kasvaa, joten valitse enemmän.",
+      "theWorkerReportedNoChecks": "Työntekijä ei raportoinut yhtään tarkistusta.",
+      "thisNameIsReservedBy": "Soroi Deploy on varannut tämän nimen.",
+      "unknownLocation": "Tuntematon sijainti.",
+      "unknownServerType": "Tuntematon palvelintyyppi ”{serverType}”.",
+      "useLowercaseLettersDigitsAnd": "Käytä pieniä kirjaimia, numeroita ja alaviivoja. Aloita kirjaimella tai alaviivalla."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "CNAME:lla on tasan yksi arvo.",
+      "addAtLeastOneValue": "Lisää vähintään yksi arvo.",
+      "enterADomainName": "Anna verkkotunnus.",
+      "enterADomainNameSuch": "Anna verkkotunnus, kuten example.com.",
+      "enterANameOrFor": "Anna nimi tai ”@” itse verkkotunnukselle.",
+      "enterAWholeNumberOf": "Anna kokonainen määrä sekunteja.",
+      "hasARecordACname": "Nimellä {fullRecordName} on {type}-tietue. CNAME ei voi jakaa nimeään muiden tietueiden kanssa.",
+      "isNotAHostName": "{value} ei ole isäntänimi.",
+      "isNotAnIpv4Address": "{value} ei ole IPv4-osoite.",
+      "isNotAnIpv6Address": "{value} ei ole IPv6-osoite.",
+      "pasteAZonefile": "Liitä vyöhyketiedosto.",
+      "recordNotFound": "Tietuetta ei löydy.",
+      "soroiDeployCannotHostIt": "Soroi Deploy ei voi isännöidä nimeä {name}: se tai sitä ympäröivä verkkotunnus on jo vyöhyke Soroi Deployssa.",
+      "soroiDeployCannotHostPick": "Soroi Deploy ei voi isännöidä nimeä {name}. Valitse verkkotunnus, jonka omistat.",
+      "theDomainItselfCannotHave": "Itse verkkotunnuksella ei voi olla {type}-tietueita. Käytä A, AAAA tai toista nimeä.",
+      "theZoneSOwnNs": "Vyöhykkeen omat NS-tietueet jäävät. Vyöhyke tarvitsee ne.",
+      "theZonefileIsTooLarge": "Vyöhyketiedosto on liian suuri.",
+      "thisDoesNotLookLike": "Tämä ei näytä vyöhyketiedostolta. Tietueet näyttävät tältä: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Käytä vähintään {MIN_TTL} sekuntia.",
+      "useAtMost200Characters": "Käytä enintään 200 merkkiä.",
+      "useAtMost4000Characters": "Käytä enintään 4000 merkkiä.",
+      "useAtMost50Values": "Käytä enintään 50 arvoa.",
+      "useAtMostSeconds": "Käytä enintään {MAX_TTL} sekuntia.",
+      "useLettersDigitsAndDots": "Käytä kirjaimia, numeroita, ”-”, ”_” ja pisteitä, esim. www tai _dmarc. Käytä ”@” itse verkkotunnukselle.",
+      "zoneNotFound": "Vyöhykettä ei löydy."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Lisää ensin verkkotunnuksen omistajan tiedot (Verkkotunnukset → Etsi verkkotunnus → Osta). Verkkotunnukset rekisteröidään omistajan omiin nimiin.",
+      "badPayload": "Virheellinen sisältö.",
+      "badSignature": "Virheellinen allekirjoitus.",
+      "buyTheDomainItselfE": "Osta itse verkkotunnus, esim. example.com, ei aliverkkotunnusta.",
+      "cannotBeMovedToSoroi": "Verkkotunnusta {domain} ei voi siirtää Soroi Deployhin.",
+      "cannotBeRegistered": "Verkkotunnusta {domain} ei voi rekisteröidä.",
+      "domainBuyingIsNotConfigured": "Verkkotunnusten ostoa ei ole otettu käyttöön tällä Soroi Deploy -palvelimella.",
+      "enterAnEmailAddress": "Anna sähköpostiosoite.",
+      "enterTheAuthCodeFrom": "Anna nykyiseltä rekisteröijältä saatu valtuutuskoodi.",
+      "enterTheCity": "Anna kaupunki.",
+      "enterTheOwnerSFull": "Anna omistajan koko nimi.",
+      "enterThePostalCode": "Anna postinumero.",
+      "enterTheStreetAddress": "Anna katuosoite.",
+      "isAPremiumNameSoroi": "{domain} on premium-nimi. Soroi Deploy ei myy premium-verkkotunnuksia.",
+      "isAPremiumNameSoroi2": "{domain} on premium-nimi. Soroi Deploy ei ota vastaan premium-verkkotunnuksia.",
+      "isAlreadyInSoroiDeploy": "{domain} on jo Soroi Deployssa.",
+      "isAlreadyRegistered": "{domain} on jo rekisteröity.",
+      "isAlreadyRegisteredInSoroi": "{domain} on jo rekisteröity Soroi Deployssa.",
+      "isNotADomainSoroi": "{domain} ei ole verkkotunnus, jonka Soroi Deploy voi ottaa vastaan.",
+      "isNotRegisteredYetBuy": "{domain} ei ole vielä rekisteröity. Osta se sen sijaan toiminnolla Etsi verkkotunnus.",
+      "notConfigured": "Ei määritetty.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (tämä Soroi Deploy -palvelin)",
+      "onlyOperatorsSuspendDomains": "Vain operaattorit jäädyttävät verkkotunnuksia.",
+      "onlyOwnersAndAdminsCan": "Vain omistajat ja ylläpitäjät voivat tehdä tämän.",
+      "pickACountry": "Valitse maa.",
+      "planNotFound": "Suunnitelmaa ei löydy.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy ei voi vielä siirtää .{tld}-verkkotunnuksia.",
+      "soroiDeployDoesNotSell": "Soroi Deploy ei myy .{tld}-verkkotunnuksia.",
+      "soroiDeployDoesNotTake": "Soroi Deploy ei ota vastaan .{tld}-verkkotunnuksia.",
+      "startWithAndTheCountry": "Aloita +-merkillä ja maatunnuksella, sitten välilyönti ja numero, esim. +372 5551234.",
+      "theOwnerDetailsDoNot": "Omistajan tiedot eivät sovi .{tld}-verkkotunnukselle: {problems}",
+      "thePurchaseStopped": "Osto pysähtyi.",
+      "theRegistrarDidNotAnswer": "Rekisteröijä ei vastannut verkkotunnuksesta {domain}. Yritä uudelleen.",
+      "theRegistrarDidNotAnswer2": "Rekisteröijä ei vastannut: {value}",
+      "theRegistrarHasNoPrice": "Rekisteröijällä ei ole hintaa verkkotunnukselle {domain}.",
+      "theRegistryDidNotAnswer": "Rekisteri ei vastannut verkkotunnuksesta {domain}. Yritä uudelleen minuutin päästä.",
+      "theRenewalPriceWentUp": "Uusimisen hinta nousi €{value}. Suunnittele uusiminen uudelleen.",
+      "theSuspensionDidNotRun": "Jäädytys ei käynnistynyt.",
+      "theTransferStopped": "Siirto pysähtyi.",
+      "thisAuthCodeIsToo": "Tämä valtuutuskoodi on liian pitkä.",
+      "thisRegistrarGivesTheTransfer": "Tämä rekisteröijä antaa siirtokoodin vain tuen kautta. Ota yhteyttä Soroi Deployn tukeen.",
+      "thisWouldTakeDomainSpending": "Tämä nostaisi viimeisten 12 kuukauden verkkotunnuskulut summaan {euros}, yli vuosittaisen verkkotunnusrajan {euros2}. Pyydä tukea nostamaan sitä.",
+      "transferTheDomainItselfE": "Siirrä itse verkkotunnus, esim. example.com, ei aliverkkotunnusta.",
+      "typeAName": "Kirjoita nimi.",
+      "unknownDomain": "Tuntematon verkkotunnus.",
+      "useLettersDigitsAndHyphens": "Käytä kirjaimia, numeroita ja yhdysviivoja.",
+      "yourCardWasRefunded": "{message} Rahat palautettiin korttillesi."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Palomuuri nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "addAtLeastOneIp": "Lisää vähintään yksi IP-alue, esim. 0.0.0.0/0 ja ::/0 kaikille.",
+      "alreadyFirewallsIncludingTheSoroi": "Palomuuriraja täynnä palvelimilla {serverList}: palvelimella voi olla {MAX_FIREWALLS_PER_SERVER} palomuuria, mukaan lukien Soroi Deployn lähtevän liikenteen suoja. Poista ensin yksi.",
+      "enterAPortSuchAs": "Anna portti, kuten 22, alue, kuten 1024-5000, tai any.",
+      "firewallAlreadyProtects": "Palomuuri ”{name}” suojaa jo palvelimia {serverList}.",
+      "firewallDoesNotProtect": "Palomuuri ”{name}” ei suojaa palvelimia {serverList}.",
+      "firewallNotFound": "Palomuuria ei löydy.",
+      "hasNoPortsLeaveThe": "Protokollalla {value} ei ole portteja. Jätä portti tyhjäksi.",
+      "portIsNotValidUse": "Portti ”{port}” ei kelpaa. Käytä porttia väliltä 1–65535 tai aluetta, kuten 1024-5000.",
+      "rule": "Sääntö {value}: {value2}",
+      "useAtMost100Ip": "Käytä enintään 100 IP-aluetta sääntöä kohden.",
+      "useAtMost255Characters": "Käytä enintään 255 merkkiä.",
+      "useAtMostRules": "Käytä enintään {MAX_FIREWALL_RULES} sääntöä."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "IP nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "enterAHostNameSuch": "Anna isäntänimi, kuten mail.example.com.",
+      "enterAnIpAddress": "Anna IP-osoite.",
+      "floatingIpNotFound": "Kelluvaa IP:tä ei löydy.",
+      "isAlreadyAssignedUnassignIt": "{label} on jo määritetty. Poista määritys ensin.",
+      "isAlreadyOnServer": "{label} on jo palvelimella ”{name}”.",
+      "isInAndServerIs": "{label} on sijainnissa {cityOf} ja palvelin ”{name}” sijainnissa {cityOf2}. Ensisijainen IP pysyy sijainnissaan.",
+      "isNotAssignedToA": "{label} ei ole määritetty millekään palvelimelle.",
+      "livesInNetworkZoneServer": "{label} on verkkovyöhykkeellä {value}. Palvelin ”{name}” on vyöhykkeellä {value2}. Valitse palvelin vyöhykkeeltä {value3}.",
+      "powerOffServerFirst": "Sammuta palvelin ”{name}” ensin. {what}",
+      "primaryIpNotFound": "Ensisijaista IP:tä ei löydy.",
+      "serverAlreadyHasThePrimary": "Palvelimella ”{name}” on jo ensisijainen {ipTypeLabel} {current}. Poista sen määritys ensin.",
+      "theAddressIsNotPart": "Osoite {address} ei kuulu IP:hen {ip}.",
+      "useAtMost253Characters": "Käytä enintään 253 merkkiä."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Kuormantasaaja nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "allowsServicesAndTargetsHas": "{typeLabel} sallii {services} palvelua ja {targets} kohdetta. Kohteella ”{name}” on {length} ja {length2}.",
+      "anHttpHealthCheckNeeds": "HTTP-terveystarkistus tarvitsee polun.",
+      "anHttpsServiceNeedsA": "HTTPS-palvelu tarvitsee varmenteen.",
+      "enterAPortNumber": "Anna porttinumero.",
+      "loadBalancerNotFound": "Kuormantasaajaa ei löydy.",
+      "networkHasNoSubnetIn": "Verkolla ”{name}” ei ole aliverkkoa vyöhykkeellä {value}. Lisää se ensin.",
+      "onlyHttpsServicesRedirectHttp": "Vain HTTPS-palvelut uudelleenohjaavat HTTP:n.",
+      "onlyHttpsServicesUseCertificates": "Vain HTTPS-palvelut käyttävät varmenteita.",
+      "serverAndShareNoNetwork": "Palvelimilla ”{name}” ja ”{name2}” ei ole yhteistä verkkoa. Liitä molemmat samaan verkkoon tai käytä julkista IP:tä.",
+      "serverIsAlreadyATarget": "Palvelin ”{name}” on jo kohteen ”{name2}” kohde.",
+      "serverIsNotATarget": "Palvelin ”{name}” ei ole kohteen ”{name2}” kohde.",
+      "tcpServicesHaveNoSticky": "TCP-palveluilla ei ole pysyviä istuntoja.",
+      "thePathStartsWith": "Polku alkaa merkillä ”/”.",
+      "useAPortFrom1": "Käytä porttia väliltä 1–65535.",
+      "useCodesLike200Or": "Käytä koodeja, kuten ”200” tai ”2??”.",
+      "useLettersDigitsAnd": "Käytä kirjaimia, numeroita, - ja _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Verkko nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "detachFromTheSubnetFirst": "Irrota {value} ensin aliverkosta.",
+      "enterAnIpRange": "Anna IP-alue.",
+      "enterAnIpv4AddressSuch": "Anna IPv4-osoite, kuten 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Anna IPv4-osoite, kuten 10.0.1.5.",
+      "networkHasNoSubnet": "Verkolla ”{name}” ei ole aliverkkoa {ipRange}.",
+      "networkStillHasDetachThem": "Verkkoon ”{name}” on yhä liitetty palvelimia: {serverList}. Irrota ne ensin.",
+      "pickAServer": "Valitse palvelin.",
+      "serverAlreadyUsesPickAnother": "Palvelin ”{name}” käyttää jo IP:tä {ip}. Valitse toinen IP.",
+      "serverIsAlreadyInNetwork": "Palvelin ”{name}” on jo verkossa ”{name2}”.",
+      "serverIsInNetworkZone": "Palvelin ”{name}” on verkkovyöhykkeellä {value}. Verkolla ”{name2}” ei ole siellä aliverkkoa. Lisää ensin aliverkko vyöhykkeelle {value2}.",
+      "serverIsNotInNetwork": "Palvelin ”{name}” ei ole verkossa ”{name2}”.",
+      "theIpIsNotInside": "IP {ip} ei ole minkään vyöhykkeen {zone} aliverkon sisällä. Käytä IP:tä alueelta {value}.",
+      "theIpIsReservedFor": "IP {ip} on varattu verkolle ja sen yhdyskäytävälle. Valitse toinen IP.",
+      "thePrefixOfMustBe": "Kohteen ”{value}” etuliitteen on oltava enintään /{bits}.",
+      "theRangeOverlapsTheSubnet": "Alue {ipRange} menee päällekkäin aliverkon {subnetLabel} kanssa.",
+      "useAPrefixFromTo": "Käytä etuliitettä väliltä /{min}–/{max}.",
+      "useAPrivateRangeInside": "Käytä yksityistä aluetta 10.0.0.0/8, 172.16.0.0/12 tai 192.168.0.0/16 sisällä.",
+      "useAnIpv4RangeOf": "Käytä IPv4-aluetta /{SUBNET_PREFIX_MAX} tai suurempaa.",
+      "useAtMostCharacters": "Käytä enintään {MAX_RESOURCE_NAME_LENGTH} merkkiä.",
+      "useLettersDigitsDotsDashes": "Käytä kirjaimia, numeroita, pisteitä, yhdysviivoja ja alaviivoja. Aloita ja lopeta kirjaimella tai numerolla."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucket vastasi {status}.",
+      "theBucketCouldNotBe": "Bucketia ei tavoitettu.",
+      "theTargetMustBeAn": "Kohteen on oltava absoluuttinen polku uuteen tai tyhjään kansioon. Palautus ei koskaan kirjoita olemassa olevaan kansioon."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Paketissa on enintään {MAX_BUNDLE_STEPS} vaihetta.",
+      "aBundleNeedsAStep": "Paketti tarvitsee vaiheen.",
+      "approveDestructivePlansOneAt": "Hyväksy tuhoavat suunnitelmat yksi kerrallaan: {value}.",
+      "destructiveChangesNeedApprovalIn": "Tuhoavat muutokset tarvitsevat hyväksynnän Soroi Deployssa.",
+      "itWouldNowCostMore": "Se maksaisi nyt enemmän kuin hyväksyit. Suunnittele se uudelleen.",
+      "itWouldNowDeleteOr": "Se poistaisi tai korvaisi nyt jotain. Suunnittele se uudelleen.",
+      "itWouldNowNeedApproval": "Se tarvitsisi nyt hyväksynnän. Suunnittele se uudelleen.",
+      "paidChangesFromAgentsNeed": "Agenttien maksulliset muutokset tarvitsevat hyväksynnän Soroi Deployssa.",
+      "stepHasNoResultYet": "Vaiheella ”{step}” ei ole vielä tulosta.",
+      "stepKeyIsUsedTwice": "Vaiheen avainta ”{key}” käytetään kahdesti.",
+      "stepOfFailed": "Vaihe {value}/{length} ({title}) epäonnistui: {message} {kept}",
+      "stepRefersToWhichDoes": "Vaihe ”{key}” viittaa vaiheeseen ”{step}”, joka ei suoritu ennen sitä.",
+      "stepReturnedNo": "Vaihe ”{step}” ei palauttanut arvoa {value}.",
+      "theStoredInputDoesNot": "Tallennettu syöte ei vastaa suunnitelmaa. Suunnittele muutos uudelleen.",
+      "thisChangeCostsMoreThan": "Tämä muutos maksaa enemmän kuin tunnuksen kuukausittaisesta kulurajasta on jäljellä.",
+      "thisPlanExpiredPlanThe": "Tämä suunnitelma vanheni. Suunnittele muutos uudelleen.",
+      "thisPlanIsAlready": "Tämän suunnitelman tila on jo {status}.",
+      "thisPlanIsNoLonger": "Tämä suunnitelma ei ole enää odottamassa.",
+      "thisPlanIsWaitingFor": "Tämä suunnitelma odottaa hyväksyntää.",
+      "thisTokenIsReadOnly": "Tämä tunnus on vain luku -tunnus. Luo luku- ja kirjoitustunnus muutoksia varten.",
+      "thisTokenIsReadOnly2": "Tämä tunnus on vain luku -tunnus.",
+      "thisWorkspaceIsSuspended": "Tämä työtila on jäädytetty.",
+      "unknownOperation": "Tuntematon toiminto ”{operation}”."
+    },
+    "patching": {
+      "asksForSetItTo": "Pyytää {label} {requested}{where}. Aseta arvoksi {name}, niin Soroi Deploy paikkaa sen itse.",
+      "doesNotHave": "Ei sisällä: {value}",
+      "doesNotNeedARestart": "{name} ei tarvitse uudelleenkäynnistystä.",
+      "has": "Asennettu {name} {installed}",
+      "hasInstallsByItselfWith": "Asennettu {name} {installed}. {fixVersion} asentuu itse päivittäisten tietoturvapäivitysten mukana",
+      "hasNotReportedItsPackages": "Ei ole vielä ilmoittanut paketteja. Sen agentti päivittyy pian",
+      "notFound": "{what} ei löydy.",
+      "patchedAutomaticallyOn": "Paikattu automaattisesti palvelimella {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Paikattu automaattisesti palvelimella {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Paikattu automaattisesti palvelimella {serverName}: {label} {version}",
+      "patchedOnPostgres": "Paikattu palvelimella {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres ei ole vielä ilmoittanut versiotaan",
+      "postgresOnAlreadyRunsThe": "Palvelimen {name} Postgres käyttää jo versiota {version}, uusinta {version2}-julkaisua.",
+      "postgresOnIsNotReady": "Palvelimen {name} Postgres ei ole valmis.",
+      "postgresRestartsOnThePatched": "Postgres käynnistyy uudelleen paikatulla imagella",
+      "restartsOtherwiseItRestartsBy": "{value}. Käynnistää palvelimen {name} uudelleen, {downtime}. Muuten se käynnistyy itse uudelleen klo {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Käyttää {label} {version}",
+      "runs2": "Käyttää {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Käyttää {label} {version}. {target} asentuu itse päivittäisten päivitysten mukana",
+      "runsKernel": "Käyttää ydintä {kernel}",
+      "runsNewerThanTheFixed": "Käyttää {label} {version}, uudempi kuin korjatut linjat",
+      "runsNoFixedReleaseYet": "Käyttää {label} {version}. Korjattua julkaisua ei vielä ole",
+      "runsPostgres": "Käyttää Postgres {version}",
+      "runsPostgresNewerThanThe": "Käyttää Postgres {version}, uudempi kuin korjatut linjat",
+      "runsPostgresNoFixedRelease": "Käyttää Postgres {version}. Korjattua julkaisua ei vielä ole",
+      "runsPostgresWhichGetsNo": "Käyttää Postgres {version}, joka ei saa korjausta. Uusi pääversio tarvitsee uuden palvelimen",
+      "runsSoroiDeployBuildsIt": "Käyttää {label} {version}. Soroi Deploy rakentaa sen uudelleen versiolla {target} tunnin sisällä, ilman katkoa",
+      "runsTheFixIsOnly": "Käyttää {label} {version}. Korjaus on vain toisessa pääversiossa. Soroi Deploy pitää tämän, ja sen korjaus asentuu itse, kun se julkaistaan",
+      "runsWhichGetsNoFix": "Käytössä {label} {version}, joka ei saa korjausta. Siirrä sovellus uudempaan {label2}-sarjaan",
+      "setTheVersionToSo": "Aseta {label}-versioksi {name}, niin Soroi Deploy paikkaa sen itse.",
+      "sharedPostgres": "Jaettu Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy ei vielä tunne uusinta Postgres {version} -versiota.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy rakentaa {name} uudelleen uusimmalla {label}-paikalla",
+      "soroiDeployRunsYourPushed": "Soroi Deploy ajaa pushaamasi imagen sellaisenaan. Rakenna se uudelleen CI:ssä versiolla {label} {target} tai uudemmalla.",
+      "theAutomaticBuildDidNot": "Automaattinen koonti ei tuonut versiota {label} {target}. Avaa sen julkaisuloki",
+      "theDockerfileSBaseImage": "Dockerfilen pohjaimage asettaa version {label} {version}. Käytä tagia, jossa on vain julkaisusarja, ja tee push.",
+      "theFixedKernelIsInstalled": "Korjattu ydin on asennettu. {text}",
+      "theSoroiDeployAgentOn": "Soroi Deploy -agentti palvelimella {name} päivittää ensin itsensä. Yritä uudelleen muutaman minuutin päästä.",
+      "ubuntuHasNotShippedThe": "Ubuntu ei ole vielä julkaissut korjausta. Se asentuu itse, kun se tulee"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Sijoitusryhmä nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "placementGroupNotFound": "Sijoitusryhmää ei löytynyt.",
+      "placementGroupStillHasRemove": "Sijoitusryhmässä ”{name}” on vielä palvelimia ({count}). Poista ne ryhmästä tai poista ne ensin."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS ei ole JSONia.",
+      "urlCannotEndWithA": "URL ei voi päättyä kauttaviivaan"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Salli vähintään 1 työtila.",
+      "allowAtMost10000Workspaces": "Salli enintään 10000 työtilaa.",
+      "enterAWholeNumber": "Anna kokonaisluku.",
+      "thisDoesNotLookLike": "Tämä ei näytä Hetzner API -tunnukselta.",
+      "useAtMost64Characters": "Käytä enintään 64 merkkiä."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Jaettu tietokanta kuuluu sovellukselle. Lisää sovellus tai valitse tietokanta ”dedicated”.",
+      "addAnSshKeyFirst": "Lisää ensin SSH-avain. Soroi Deploy ei koskaan aseta root-salasanoja, joten kirjaudut avaimella.",
+      "noServerIsAvailableIn": "Sijainnissa {locationLabel} ei ole juuri nyt saatavilla {value}-palvelinta. Valitse toinen sijainti tai koko.",
+      "soroiDeployFoundNoFree": "Soroi Deploy ei löytänyt vapaata yksityistä aluetta projektin verkolle. Poista jokin verkko tai määritä tietokanta Tietokannat-sivulta.",
+      "ubuntuIsNotAvailableRight": "Ubuntu ei ole juuri nyt saatavilla. Yritä myöhemmin uudelleen.",
+      "useAtMostCharacters": "Käytä enintään {MAX_PROJECT_NAME_LENGTH} merkkiä."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Palvelin ei voi siirtyä x86:n ja Armin välillä. Valitse tyyppi, jolla on sama arkkitehtuuri.",
+      "aServerNamedAlreadyExists": "Palvelin nimeltä ”{name}” on jo olemassa tai odottaa varastoa. Valitse toinen nimi.",
+      "aServerNamedAlreadyExists2": "Palvelin nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "aServerNeedsAPublic": "Palvelin tarvitsee julkisen IP:n tai yksityisen verkon. Ota käyttöön IPv4 tai IPv6 tai valitse verkko.",
+      "addAtLeastOneSsh": "Lisää vähintään yksi SSH-avain. Soroi Deploy ei koskaan luo root-salasanoja.",
+      "anAppServerNeedsAn": "Sovelluspalvelin tarvitsee Ubuntu-imagen ja määrittää omat käyttäjätietonsa itse.",
+      "anAppServerNeedsThe": "Sovelluspalvelin tarvitsee palomuurin ”{WEB_FIREWALL_NAME}”. Valitse enintään {value} muuta palomuuria.",
+      "appServersRunOnX86": "Sovelluspalvelimet toimivat vain x86-palvelintyypeillä. Valitse x86-tyyppi, esim. CX23.",
+      "backupsAreAlreadyOnFor": "Varmuuskopiot ovat jo päällä palvelimella ”{name}”.",
+      "checkTheServerDetailsAnd": "Tarkista palvelimen tiedot ja yritä uudelleen.",
+      "dedicatedVcpuServersUnlockAfter": "Palvelimet, joissa on oma vCPU, avautuvat ensimmäisen maksetun laskusi jälkeen.",
+      "hasAGbDiskHas": "Tyypillä {label} on {diskGb} Gt:n levy. Tyypillä ”{label2}” on {primaryDiskGb} Gt:n levy.",
+      "hasAGbDiskHas2": "Tyypillä {value} on {diskGb} Gt:n levy. Palvelimella ”{name}” on {primaryDiskGb} Gt:n levy, joten sen voi siirtää vain tyyppeihin, joissa on vähintään yhtä suuri levy.",
+      "imageIsNotAvailableFor": "Image ”{nameOrId}” ei ole saatavilla tälle palvelimelle.",
+      "imageIsNotAvailableFor2": "Image ”{name}” ei ole saatavilla {arch}-palvelimille.",
+      "isInStockInNow": "{label} on nyt saatavilla sijainnissa {city}. Käynnistä tai muuta kokoa heti.",
+      "isNotAvailableInRight": "{value} ei ole juuri nyt saatavilla sijainnissa {cityOf}. Valitse toinen sijainti tai palvelintyyppi.",
+      "isNotAvailableInRight2": "{value} ei ole juuri nyt saatavilla sijainnissa {cityOf}.",
+      "isNotSoldInPick": "{label} ei ole myynnissä sijainnissa {city}. Valitse toinen sijainti tai palvelintyyppi.",
+      "itIsAlreadyCancelled": "Se on jo peruttu.",
+      "pickASystemImageOr": "Valitse järjestelmäimage tai tilannevedos, josta käynnistetään.",
+      "pickAtMostFirewalls": "Valitse enintään {MAX_TENANT_FIREWALLS_PER_SERVER} palomuuria.",
+      "queuedChangeNotFound": "Jonossa olevaa muutosta ei löytynyt.",
+      "resizedToButTheServer": "Koko muutettiin tyyppiin {value}, mutta palvelin ei käynnistynyt. Käynnistä se palvelimen sivulta.",
+      "serverIsLaunchingButSoroi": "Palvelin ”{name}” käynnistyy, mutta Soroi Deploy ei voinut ottaa varmuuskopioita käyttöön. Ota ne käyttöön palvelimen sivulta.",
+      "serverTypesAndPricesAre": "Palvelintyypit ja hinnat eivät ole juuri nyt saatavilla. Yritä minuutin päästä uudelleen.",
+      "shutDownFirstTheServer": "Sammuta ”{name}” ensin. Palvelintyyppi vaihtuu vain, kun palvelin on sammutettu.",
+      "snapshotIsForServersIs": "Tilannevedos ”{name}” on {value}-palvelimille. {value2} on {arch}.",
+      "snapshotIsNotReadyTo": "Tilannevedos ”{name}” ei ole valmis käynnistettäväksi.",
+      "snapshotNeedsAGbDisk": "Tilannevedos ”{name}” tarvitsee {diskSizeGb} Gt:n levyn. Tyypillä {value} on {diskGb} Gt. Valitse suurempi palvelintyyppi.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy on jo aloittanut sen, joten sitä ei voi enää perua.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy käynnistyi uudelleen tätä palvelinta käynnistäessään. Tarkista palvelinluettelo ennen kuin lisäät sen jonoon uudelleen.",
+      "theResizeDidNotFinish": "Koon muutos ei valmistunut 20 minuutissa. ”{value}” jäi käyttämättä.",
+      "theServerDidNotShut": "Palvelin ei sammunut 5 minuutissa, joten Soroi Deploy ei muuttanut sen kokoa.",
+      "theServerNoLongerExists": "Palvelinta ei ole enää olemassa.",
+      "unknownServerType": "Tuntematon palvelintyyppi ”{typeName}”.",
+      "userDataIsLimitedTo": "Käyttäjätietojen raja on 32 KiB.",
+      "volumeIsAttachedToAnother": "Taltio ”{name}” on liitetty toiseen palvelimeen. Irrota se ensin.",
+      "volumeIsInAServer": "Taltio ”{name}” on sijainnissa {cityOf}. Palvelin voi käyttää vain oman sijaintinsa taltioita."
+    },
+    "snapshots": {
+      "backupNotFound": "Varmuuskopiota ei löytynyt.",
+      "enterADescription": "Anna kuvaus.",
+      "removeControlCharacters": "Poista ohjausmerkit.",
+      "snapshotNotFound": "Tilannevedosta ei löytynyt.",
+      "theSnapshotIsForServers": "Tilannevedos on {architecture}-palvelimille, ja ”{serverName}” on {architecture2}. Valitse palvelin, jolla on sama arkkitehtuuri.",
+      "theSnapshotIsNotReady": "Tilannevedos ei ole vielä valmis. Yritä uudelleen, kun se on saatavilla.",
+      "theSnapshotNeedsAGb": "Tilannevedos tarvitsee {diskSizeGb} Gt:n levyn, ja palvelimella ”{serverName}” on {primaryDiskGb} Gt. Valitse suurempi palvelin.",
+      "useAtMost100Characters": "Käytä enintään 100 merkkiä."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "SSH-avain nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "pasteTheKeyAsOne": "Liitä avain yhdelle riville.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Poista nimestä ohjausmerkit.",
+      "rsaKeysNeedAtLeast": "RSA-avaimet tarvitsevat vähintään {MIN_RSA_BITS} bittiä. Tässä avaimessa on {bits}. Käytä ED25519-avainta.",
+      "soroiDeployCannotAddThis": "Soroi Deploy ei voi lisätä tätä avainta. Jokaisen julkisen avaimen voi lisätä kerran. Luo uusi avain tälle työtilalle.",
+      "sshKeyNotFound": "SSH-avainta ei löytynyt.",
+      "theKeyDataIsDamaged": "Avaimen tiedot ovat vioittuneet. Kopioi avain uudelleen.",
+      "thisIsAPrivateKey": "Tämä on yksityinen avain. Liitä julkinen avain .pub-tiedostosta.",
+      "thisKeyIsTooLong": "Tämä avain on liian pitkä.",
+      "useAnOpensshPublicKey": "Käytä OpenSSH:n julkista avainta, joka alkaa ssh-ed25519, ssh-rsa tai ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Lisäsit tämän avaimen jo nimellä ”{name}”."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Storage Box nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "enterAFolderEG": "Anna kansio, esim. backups/web-1.",
+      "isNotSoldInPick": "{type} ei ole myynnissä sijainnissa {cityOf}. Valitse jokin näistä sijainneista: {where}.",
+      "onlyAPersonCanCreate": "Vain ihminen voi luoda Storage Boxin salasanoja.",
+      "pickADayOfThe": "Valitse viikonpäivä tai kuukauden päivä, ei molempia.",
+      "pickAStorageBoxType": "Valitse Storage Boxin tyyppi, esim. bx11.",
+      "storageBoxNotFound": "Storage Boxia ei löytynyt.",
+      "storageBoxTypeIsNot": "Storage Boxin tyyppi {type} ei ole myynnissä. Valitse toinen tyyppi.",
+      "subAccountNotFound": "Alitiliä ei löytynyt.",
+      "theFolderCannotContainOr": "Kansio ei voi sisältää merkkejä ”.” tai ”..”.",
+      "thisPasswordWasShownAlready": "Tämä salasana näytettiin jo. Nollaa se saadaksesi uuden.",
+      "useARelativeFolderSuch": "Käytä suhteellista kansiota, kuten backups/web-1, ilman välilyöntejä.",
+      "isNotSoldInPickAnother": "{type} ei ole myynnissä sijainnissa {cityOf}. Valitse toinen sijainti."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Taltio nimeltä ”{name}” on jo olemassa. Valitse toinen nimi.",
+      "serverIsInAndThe": "Palvelin ”{name}” on sijainnissa {place} ja taltio sijainnissa {place2}. Taltion voi liittää vain saman sijainnin palvelimeen.",
+      "useWholeGigabytes": "Käytä kokonaisia gigatavuja.",
+      "volumeAlreadyHasGb": "Taltiossa ”{name}” on jo {sizeGb} Gt.",
+      "volumeIsAttachedToServer": "Taltio ”{name}” on liitetty palvelimeen {serverLabel}. Irrota se ensin.",
+      "volumeIsNotAttachedTo": "Taltiota ”{name}” ei ole liitetty mihinkään palvelimeen.",
+      "volumeNotFound": "Taltiota ei löytynyt.",
+      "volumesAreAtLeastGb": "Taltiot ovat vähintään {MIN_VOLUME_GB} Gt.",
+      "volumesAreAtMostGb": "Taltiot ovat enintään {MAX_VOLUME_GB} Gt.",
+      "volumesCanOnlyGrowHas": "Taltiot voivat vain kasvaa. Taltiossa ”{name}” on {from} Gt. Valitse yli {from2} Gt."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Soroi-käyttäjää {value} ei ole.",
+      "noSoroiWorkspace": "Soroi-työtilaa ”{value}” ei ole.",
+      "noSoroiWorkspace2": "Soroi-työtilaa {value} ei ole.",
+      "ownsNoSoroiWorkspace": "{value} ei omista yhtään Soroi-työtilaa.",
+      "ownsWorkspacesNameOne": "{value} omistaa {length} työtilaa. Nimeä yksi.",
+      "thisWorkspaceIsSuspendedContact": "Tämä työtila on jäädytetty. Ota yhteyttä tukeen palauttaaksesi sen.",
+      "workspacesAreCalledUseAn": "{length} työtilan nimi on ”{value}”. Käytä tunnusta."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Käytä palvelimissa",
+      "cancel": "Peruuta",
+      "applyFirewall": "Ota palomuuri käyttöön",
+      "limit": "Palvelimella voi olla {max} palomuuria, mukaan lukien Soroi Deployn lähtevän liikenteen suoja. Maksuton.",
+      "limitReached": "palomuurien raja täynnä"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Luo palomuuri",
+      "inboundTrafficIsAllowed": "Saapuva liikenne sallitaan vain, missä sääntö sen sallii. Lähtevät postiportit 25 ja 465 pysyvät estettyinä. Maksuton.",
+      "name": "Nimi",
+      "cancel": "Peruuta"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Poista palomuuri",
+      "rules": "Säännöt",
+      "discardChanges": "Hylkää muutokset",
+      "saveRules": "Tallenna säännöt",
+      "appliedTo": "Käytössä",
+      "notAppliedToAny": "Ei vielä käytössä missään palvelimessa.",
+      "savedRulesApplyAt": "Tallennetut säännöt koskevat heti jokaista tässä lueteltua palvelinta.",
+      "removeFirewall": "Irrota palomuuri",
+      "protects": "Suojaa {count, plural, one {# palvelinta} other {# palvelinta}}",
+      "renameFirewall": "Nimeä palomuuri uudelleen",
+      "removeFrom": "Irrota palomuuri palvelimesta {server}"
+    },
+    "firewallList": {
+      "firewalls": "Palomuurit",
+      "rulesForTheTraffic": "Säännöt liikenteelle, joka saapuu palvelimillesi.",
+      "noFirewallsYet": "Ei vielä palomuureja",
+      "createAFirewallThen": "Luo palomuuri ja ota se käyttöön palvelimillasi"
+    },
+    "ruleEditor": {
+      "presets": "Valmiit asetukset",
+      "descriptionOptional": "Kuvaus (valinnainen)",
+      "noRulesAServer": "Ei sääntöjä. Tällä palomuurilla varustettu palvelin ei ota vastaan saapuvaa liikennettä.",
+      "addRule": "Lisää sääntö",
+      "inbound": "Saapuva",
+      "outbound": "Lähtevä",
+      "from000": "Lähteestä 0.0.0.0/0, ::/0",
+      "to000": "Kohteeseen 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres yksityisestä verkosta",
+      "pingPreset": "Ping",
+      "rulePort": "Säännön {n} portti",
+      "ruleSources": "Säännön {n} lähteet",
+      "ruleDestinations": "Säännön {n} kohteet",
+      "removeRule": "Poista sääntö {n}",
+      "ruleDescription": "Säännön {n} kuvaus",
+      "portsPlaceholder": "22 tai 1024-5000",
+      "noPorts": "ei portteja"
+    },
+    "created": "Palomuuri ”{name}” luotu."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} Soroi Deployssa",
+      "newApp": "Uusi sovellus",
+      "newServer": "Uusi palvelin",
+      "jumpAnywhere": "Siirry minne tahansa",
+      "startWithOneApp": "Aloita yhdellä sovelluspalvelimella. Lisää sitten sovelluksesi GitHubista. Monta pientä sovellusta jakaa yhden palvelimen.",
+      "putYourAppsOn": "Laita sovelluksesi sille: monta pientä sovellusta jakaa yhden palvelimen."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Tyhjä laukaisualusta",
+      "yourServersShowUp": "Palvelimesi näkyvät täällä planeettoina ja sovelluksesi niiden kuina.",
+      "newServer": "Uusi palvelin"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Viimeisimmät julkaisut",
+      "allApps": "Kaikki sovellukset"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Muisti",
+      "disk": "Levy",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Ei vielä sovelluksia",
+      "memoryLabel": "{server}: muisti",
+      "diskLabel": "{server}: levy",
+      "cpuLabel": "{server}: CPU"
+    },
+    "launchCard": {
+      "free": "Maksuton",
+      "mo": "/kk",
+      "priceUnavailable": "Hinta ei saatavilla"
+    },
+    "stackAppChip": {
+      "live": "Tuotannossa",
+      "deploying": "Julkaistaan",
+      "down": "Alhaalla",
+      "stopped": "Pysäytetty",
+      "aria": "Sovellus {name}, {state}"
+    },
+    "load": {
+      "calm": "Rauhallinen",
+      "busy": "Kiireinen",
+      "hot": "Kuuma",
+      "maxed": "Äärirajoilla"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Muisti",
+      "disk": "Levy"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# sovellus} other {# sovellusta}} tuotannossa.",
+      "deployingNote": "Julkaistaan: {names}.",
+      "down": "{count, plural, one {{names} on alhaalla} other {{names} ovat alhaalla}}",
+      "otherLive": "{count, plural, one {# muu sovellus} other {# muuta sovellusta}} tuotannossa.",
+      "serverState": "{name} on {state}",
+      "pressure": "{part}: {percent}.",
+      "deploying": "Julkaistaan: {names}",
+      "serversCalm": "Palvelimet ovat rauhallisia.",
+      "ready": "Palvelimet ovat valmiina",
+      "allLive": "{count, plural, one {Sovellus tuotannossa} other {Kaikki # sovellusta tuotannossa}}",
+      "calm": "{count, plural, one {Palvelin on rauhallinen.} other {# palvelinta, kaikki rauhallisia.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Odotetaan nimipalvelimia",
+      "provisioning": "Määritetään",
+      "available": "Käynnissä",
+      "active": "Aktiivinen"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Tietokantojen hosting"
+    }
+  },
+  "language": {
+    "label": "Kieli"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "Tekoälyagentit",
+      "agentsSuchAsClaude": "Agentit kuten Claude Code yhdistyvät kaikkiin Soroi-sovelluksiin kerralla. Maksulliset ja tuhoavat muutokset odottavat täällä hyväksyntääsi. Yhdistä agentti ja valitse, mitä se saa tehdä, Soroi Accountissa."
+    }
+  },
+  "nav": {
+    "home": "Etusivu",
+    "apps": "Sovellukset",
+    "servers": "Palvelimet",
+    "databases": "Tietokannat",
+    "domains": "Verkkotunnukset",
+    "approvals": "Hyväksynnät",
+    "sshKeys": "SSH-avaimet",
+    "firewalls": "Palomuurit",
+    "vulnerabilities": "Haavoittuvuudet",
+    "buckets": "Bucketit",
+    "costs": "Kulut",
+    "audit": "Tarkastusloki",
+    "settings": "Asetukset"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Nimeä uudelleen",
+      "name": "Nimi",
+      "cancel": "Peruuta"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Lisää aliverkko",
+      "networkZone": "Verkkovyöhyke",
+      "ipRange": "IP-alue",
+      "itMustNotOverlap": "Se ei saa olla päällekkäin toisen aliverkon kanssa.",
+      "cancel": "Peruuta",
+      "description": "Alue alueen {range} sisällä yhden verkkovyöhykkeen palvelimille."
+    },
+    "attachServerDialog": {
+      "attachServer": "Liitä palvelin",
+      "server": "Palvelin",
+      "pickAServer": "Valitse palvelin",
+      "privateIp": "Yksityinen IP",
+      "optionalLeaveEmptyAnd": "Valinnainen. Jätä tyhjäksi, niin Soroi Deploy valitsee vapaan IP:n.",
+      "cancel": "Peruuta",
+      "description": "Palvelimet vyöhykkeillä {zones} voivat liittyä. Maksuton.",
+      "descriptionNoZone": "Palvelimet vyöhykkeellä, jolla on aliverkko, voivat liittyä. Maksuton."
+    },
+    "networkTopology": {
+      "noServersAttached": "Ei liitettyjä palvelimia",
+      "aria": "Verkko {name}: {subnets, plural, one {# aliverkko} other {# aliverkkoa}} ja {servers, plural, one {# palvelin} other {# palvelinta}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Pysyvän kansion lukitut kopiot",
+      "theLockedBackupBucket": "Lukittujen varmuuskopioiden bucketia ei ole määritetty, joten kopioita ei tehdä. Aseta OFFSITE_*-arvot Soroi Deployn .env-tiedostoon.",
+      "noCopyYetThe": "Ei vielä kopiota. Ensimmäinen alkaa sovelluksen ensimmäistä julkaisua seuraavana yönä.",
+      "lastTry": "Viimeisin yritys",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Palauta ajamalla",
+      "onTheSoroiDeploy": "Soroi Deploy -palvelimella. Se ei koskaan koske tuotannossa olevaan kansioon.",
+      "description": "Joka yö klo {hour}:00 UTC jälkeen Soroi Deploy pakkaa tämän kansion, salaa sen ja kopioi sen lukittujen varmuuskopioiden bucketiin. SQLite-tiedostot kopioidaan muutaman sekunnin tauon aikana. Jokaista kopiota säilytetään {days} päivää, eikä kukaan voi poistaa sitä aiemmin. Yli {size} kansiot ohitetaan."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Lukitut kopiot",
+      "theLockedBackupBucket": "Lukittujen varmuuskopioiden bucketia ei ole määritetty, joten kopioita ei tehdä. Aseta OFFSITE_*-arvot Soroi Deployn .env-tiedostoon.",
+      "noCopyYetThe": "Ei vielä kopiota. Ensimmäinen alkaa 15 minuutin kuluessa siitä, kun tietokanta on valmis.",
+      "lastCopyFailed": "Viimeisin kopio epäonnistui: {lastError}",
+      "lastCopy": "Viimeisin kopio",
+      "noCopyMadeYet": "Kopiota ei ole vielä tehty",
+      "description": "Joka yö klo {hour}:00 UTC jälkeen Soroi Deploy kopioi jokaisen tietokannan salattuna lukittujen varmuuskopioiden bucketiin. Jokaista kopiota säilytetään {days} päivää, eikä kukaan voi poistaa sitä aiemmin, et edes sinä."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Edistyminen ei ole saatavilla: {message}",
+      "connectingToMissionControl": "Yhdistetään lennonjohtoon"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Näin tapahtuu:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Veloitetaan nyt, kerran, ilman ALV:tä",
+      "perMonthExclVat": "Kuukaudessa, ilman ALV:tä",
+      "vatIsAddedAt": "ALV lisätään maksaessa laskutusosoitteesi mukaan."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Vaiheet suoritetaan tässä järjestyksessä. Jos yksi epäonnistuu, Soroi Deploy pysähtyy siihen ja säilyttää sen, mitä aiemmat vaiheet tekivät. Mitään ei peruta automaattisesti.",
+      "free": "Maksuton"
+    },
+    "planStepList": {
+      "waiting": "Odottaa",
+      "working": "Käynnissä",
+      "done": "Valmis",
+      "failed": "Epäonnistui",
+      "skipped": "Ohitettu"
+    }
+  },
+  "pageTitles": {
+    "approval": "Hyväksyntä",
+    "approvals": "Hyväksynnät",
+    "app": "Sovellus",
+    "apps": "Sovellukset",
+    "newApp": "Uusi sovellus",
+    "audit": "Tarkastusloki",
+    "buckets": "Bucketit",
+    "costs": "Kulut",
+    "databases": "Tietokannat",
+    "sharedPostgres": "Postgres sovelluspalvelimella",
+    "domains": "Verkkotunnukset",
+    "firewall": "Palomuuri",
+    "firewalls": "Palomuurit",
+    "server": "Palvelin",
+    "servers": "Palvelimet",
+    "launchServer": "Käynnistä palvelin",
+    "settings": "Asetukset",
+    "sshKeys": "SSH-avaimet",
+    "vulnerabilities": "Haavoittuvuudet",
+    "notEnabled": "Deploy ei ole käytössä",
+    "description": "Sovelluksesi omalla palvelimellasi.",
+    "database": "Tietokanta",
+    "createDatabase": "Luo tietokanta"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Palvelimillasi"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# paikkaus} other {# paikkausta}} asennettiin automaattisesti tällä viikolla",
+      "noPatchesNeededThis": "Paikkauksia ei tarvita tällä viikolla",
+      "ready": "{count, plural, one {# paikkaus odottaa} other {# paikkausta odottaa}} vahvistusta"
+    },
+    "patchApplyButton": {
+      "apply": "Asenna",
+      "postgresRestartsOnThe": "Postgres käynnistyy uudelleen paikatulla imagella.",
+      "theServerRestartsNow": "Palvelin käynnistyy nyt uudelleen.",
+      "restartPostgres": "Käynnistä Postgres uudelleen",
+      "restartServer": "Käynnistä palvelin uudelleen"
+    },
+    "readyPatches": {
+      "readyToApply": "Valmis asennettavaksi"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Korjaa sovelluksesi koodissa",
+      "notOnYourServers": "Ei palvelimillasi",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { ja # muu} other { ja # muuta}}",
+      "lineServer": "{state} palvelimella {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { ja # muu} other { ja # muuta}}"
+    },
+    "fixState": {
+      "patched": "Paikattu",
+      "patchesItself": "Paikkaa itsensä",
+      "patchReady": "Paikkaus valmis",
+      "notAffected": "Ei koske",
+      "fixInYourApp": "Korjaa sovelluksessasi",
+      "waitingForAFix": "Odottaa korjausta",
+      "notKnownYet": "Ei vielä tiedossa"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Edistyminen ei ole saatavilla: {message}",
+      "connectingToMissionControl": "Yhdistetään lennonjohtoon",
+      "everythingBelowRunsNow": "Kaikki alla oleva tapahtuu nyt. Palvelin käynnistyy minuutissa.",
+      "stopped": "Soroi Deploy pysähtyi epäonnistuneeseen vaiheeseen ja säilytti sen, minkä aiemmat vaiheet tekivät. Mitään ei peruttu.",
+      "step": "Vaihe {step}/{total}. Voit poistua tältä sivulta: asennus jatkuu.",
+      "setUpAnotherProject": "Määritä toinen projekti",
+      "startOver": "Aloita alusta",
+      "ready": "{name} on valmis",
+      "setupStopped": "Kohteen {name} määritys pysähtyi",
+      "settingUp": "Määritetään: {name}"
+    },
+    "launchResult": {
+      "server": "Palvelin {name}",
+      "open": "Avaa",
+      "sshCommand": "SSH-komento",
+      "theIpAddressShows": "IP-osoite näkyy palvelimen sivulla hetken päästä.",
+      "databaseOnTheServer": "Tietokanta {name} palvelimella",
+      "theAppAlreadyHas": "Sovelluksella on jo DATABASE_URL. Salasana näytetään kerran sovelluksen Tietokanta-välilehdellä.",
+      "database": "Tietokanta {name}",
+      "connectionLink": "yhteyslinkki",
+      "itStartsInA": "Se käynnistyy muutamassa minuutissa. Salasana näytetään kerran tietokannan sivulla. Yhdistä palvelimeltasi yksityisen verkon kautta.",
+      "domain": "Verkkotunnus {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy rekisteröi verkkotunnuksen {name} nimissäsi ja ohjasi sen näille nimipalvelimille. Voi kestää muutaman tunnin, ennen kuin se toimii kaikkialla.",
+      "setTheseNameserversWhere": "Aseta nämä nimipalvelimet siellä, mistä ostit verkkotunnuksen {name}. Vaihto voi kestää muutaman tunnin.",
+      "extraDiskMountedUnder": "Lisälevy {name}, liitetty hakemistoon /mnt",
+      "app": "Sovellus {name}",
+      "theFirstDeployStarts": "Ensimmäinen julkaisu alkaa, kun palvelin on valmis. Jokainen push julkaisee uudelleen.",
+      "nextDeployYourApp": "Seuraavaksi: julkaise sovelluksesi",
+      "pushFromGithubOr": "Tee push GitHubista tai GitLabista, niin Soroi Deploy rakentaa ja ajaa sen tällä palvelimella.",
+      "newApp": "Uusi sovellus",
+      "watchTheFirstDeploy": "Seuraa ensimmäistä julkaisua",
+      "openApp": "Avaa sovellus"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Käynnistettäessä tapahtuu tässä järjestyksessä:",
+      "back": "Takaisin",
+      "launchFor": "Käynnistä hintaan {price}",
+      "nowPlusMonthly": "{once} nyt + {monthly}/kk"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Sulje",
+      "gitConnected": "{provider} on yhdistetty. Valitse repo kohdassa Uusi sovellus."
+    },
+    "settings": {
+      "settings": "Asetukset",
+      "yourAccountWorkspaceAnd": "Tilisi, työtilasi ja agenttisi."
+    },
+    "appsNew": {
+      "moveTitle": "Siirrä {name}",
+      "title": "Uusi sovellus",
+      "moveDescription": "Julkaise sama repo uudelle palvelimelle. Poista vanha sovellus, kun uusi on käytössä.",
+      "description": "Valitse repo ja palvelin. Soroi Deploy rakentaa sen, antaa sille HTTPS:n ja julkaisee jokaisen pushin."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Päivittäiset varmuuskopiot",
+      "turnOffAndDelete": "Poista varmuuskopiot käytöstä ja poista ne",
+      "turnOnBackups": "Ota varmuuskopiot käyttöön"
+    },
+    "dangerZone": {
+      "dangerZone": "Vaaravyöhyke",
+      "eachChangeShowsIts": "Jokainen muutos näyttää tarkan suunnitelmansa ennen suoritusta.",
+      "resize": "Muuta kokoa",
+      "changeVcpuMemoryAnd": "Muuta vCPU:ta, muistia ja levyä. Palvelimen on oltava sammutettu.",
+      "rebuild": "Rakenna uudelleen",
+      "eraseTheDiskAnd": "Tyhjennä levy ja asenna uusi käyttöjärjestelmä. IP-osoitteet säilyvät.",
+      "delete": "Poista",
+      "deleteTheServerIts": "Poista palvelin, sen levy ja automaattisesti poistuvat IP-osoitteet. Taltiot säilyvät."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Poista palvelin",
+      "deleting": "Palvelinta ”{name}” poistetaan."
+    },
+    "diskChoice": {
+      "disk": "Levy",
+      "cpuMemoryAndDisk": "CPU, muisti ja levy",
+      "growTheDiskTo": "Kasvata levy {targetDiskGb} Gt:iin ilman lisäkuluja. Et voi palata tyyppiin {type} tai pienemmän levyn tyyppiin.",
+      "cpuAndMemoryOnly": "Vain CPU ja muisti",
+      "keepTheGbDisk": "Säilytä {currentDiskGb} Gt:n levy. Voit pienentää takaisin tyyppiin {type} myöhemmin."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Käytetty levytila",
+      "gbFree": "{label} · {memoryGb} Gt vapaana",
+      "buildsFailWhenNo": "Koonnit epäonnistuvat, kun tila loppuu. Poista sovellukset, joita et käytä, tai muuta palvelin isompaan levyyn.",
+      "theDiskIsAlmost": "Levy on melkein täynnä.",
+      "theDiskIsFilling": "Levy täyttyy."
+    },
+    "launchServerWizard": {
+      "launchServer": "Käynnistä palvelin",
+      "pickWhereItRuns": "Valitse, missä se toimii ja kuinka suuri se on. Soroi Deploy asentaa Ubuntun ja valmistelee sen sovelluksille Dockerilla, HTTPS:llä ja omalla agentillaan. Näet suunnitelman ja kuukausihinnan ennen kuin mitään alkaa.",
+      "location": "Sijainti",
+      "serverType": "Palvelintyyppi",
+      "sshKeys": "SSH-avaimet",
+      "theseKeysCanLog": "Nämä avaimet voivat kirjautua rootina.",
+      "networkingFirewallsAndBackups": "Verkko, palomuurit ja varmuuskopiot",
+      "firewallsAreOnBy": "Palomuurit ovat oletuksena päällä.",
+      "name": "Nimi",
+      "alsoTheHostnameLowercase": "Myös isäntänimi. Pienet kirjaimet, numerot ja yhdysmerkit.",
+      "serverName": "Palvelimen nimi",
+      "advancedPrivateNetworkVolumes": "Lisäasetukset: yksityinen verkko, taltiot ja sijoitus",
+      "privateNetwork": "Yksityinen verkko",
+      "volumesAndPlacement": "Taltiot ja sijoitus",
+      "attachFreeVolumesFrom": "Liitä tämän sijainnin vapaat taltiot. Hajautettu sijoitusryhmä pitää palvelimet eri isännillä.",
+      "queueLaunch": "Lisää käynnistys jonoon",
+      "youCanCancelIt": "Voit perua sen Palvelimet-sivulla, kunnes se alkaa."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Kuukaudessa, ilman ALV:tä",
+      "about": "noin {price}/h, laskutus tunneittain, kuukausikatto",
+      "launchServer": "Käynnistä palvelin",
+      "queueLaunch": "Lisää käynnistys jonoon",
+      "youReviewTheExact": "Tarkistat tarkan suunnitelman ennen kuin mitään suoritetaan."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Reaaliaikainen telemetria",
+      "theServerIsOff": "Palvelin on sammutettu. Telemetria jatkuu, kun se on käynnissä.",
+      "cpuAllCores": "CPU, kaikki ytimet",
+      "networkIn": "Verkko sisään",
+      "networkOut": "Verkko ulos",
+      "memoryUsedLast24": "Muistia käytetty, viimeiset 24 tuntia",
+      "diskUsedLast24": "Levyä käytetty, viimeiset 24 tuntia",
+      "unavailable": "telemetria ei saatavilla",
+      "every": "{seconds} s välein · viimeiset 5 min"
+    },
+    "locationPicker": {
+      "location": "Sijainti",
+      "noServerTypesAre": "Täällä ei ole juuri nyt saatavilla palvelintyyppejä.",
+      "soldOut": "loppuunmyyty",
+      "types": "{count, plural, one {# tyyppi} other {# tyyppiä}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Historia"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Mittarit eivät ole juuri nyt saatavilla. Yritä minuutin päästä uudelleen.",
+      "cpuAllCores": "CPU, kaikki ytimet",
+      "networkIn": "Verkko sisään",
+      "networkOut": "Verkko ulos",
+      "memoryUsed": "Muistia käytetty",
+      "diskUsed": "Käytetty levytila"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Sijoitusryhmä",
+      "none": "Ei mitään"
+    },
+    "powerMenu": {
+      "power": "Virta",
+      "cutsThePowerAt": "Katkaisee virran heti",
+      "resetServer": "Nollaa palvelin",
+      "powerOffServer": "Katkaise palvelimen virta"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Yksityinen verkko",
+      "noPrivateNetwork": "Ei yksityistä verkkoa",
+      "publicIpsAreEnough": "Julkiset IP-osoitteet riittävät sovelluksille.",
+      "noNetworkHasA": "Millään verkolla ei ole aliverkkoa vyöhykkeellä {zone}.",
+      "noNetworkInThisZone": "Millään verkolla ei ole aliverkkoa tällä vyöhykkeellä."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Rakenna uudelleen",
+      "pickTheOperatingSystem": "Valitse käyttöjärjestelmä. Seuraava vaihe näyttää tarkalleen, mitä poistetaan.",
+      "pickAnImage": "Valitse image",
+      "cancel": "Peruuta",
+      "reviewRebuild": "Tarkista uudelleenrakennus",
+      "rebuildServer": "Rakenna palvelin uudelleen",
+      "title": "Rakenna ”{name}” uudelleen"
+    },
+    "renameServerDialog": {
+      "rename": "Nimeä uudelleen",
+      "renameServer": "Nimeä palvelin uudelleen",
+      "theOsHostnameOn": "Palvelimen käyttöjärjestelmän isäntänimi pysyy ennallaan.",
+      "name": "Nimi",
+      "cancel": "Peruuta",
+      "renamed": "Uusi nimi on ”{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Muuta kokoa",
+      "theTypeChangesOnly": "Tyyppi vaihtuu vain, kun palvelin on sammutettu. Tietosi säilyvät.",
+      "pickAServerType": "Valitse palvelintyyppi",
+      "isOutOfStock": "{upperCase} on täällä loppu. Soroi Deploy tarkistaa {STOCK_CHECK_MINUTES} minuutin välein. Kun sitä tulee saataville, Soroi Deploy sammuttaa palvelimen, muuttaa sen kokoa ja käynnistää sen uudelleen, joten varaudu silloin noin 1–2 minuutin katkokseen. Jos palvelin on silloin sammutettu, se pysyy sammutettuna. Voit perua sen Palvelimet-sivulla, kunnes se alkaa.",
+      "shutTheServerDown": "Sammuta palvelin ensin. Soroi Deploy pyytää käyttöjärjestelmää pysähtymään, joten mitään ei katoa.",
+      "cancel": "Peruuta",
+      "queueResize": "Lisää koon muutos jonoon",
+      "shutDownServer": "Sammuta palvelin",
+      "reviewResize": "Tarkista koon muutos",
+      "resizeServer": "Muuta palvelimen kokoa",
+      "queued": "Kohteen ”{name}” koon muutos on jonossa. Soroi Deploy tekee sen, kun tyyppiä on saatavilla.",
+      "title": "Muuta kohteen ”{name}” kokoa",
+      "outOfStockLast": "loppu ({last})",
+      "outOfStock": "loppu",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} Gt · {disk} Gt"
+    },
+    "serverAppsCard": {
+      "newApp": "Uusi sovellus",
+      "sharedPostgresUpTo": "Jaettu Postgres, enintään {mb}",
+      "noSharedPostgresYet": "Jaettua Postgresia ei vielä ole",
+      "appsUseTheSystem": "· sovellukset käyttävät {apps}, järjestelmä varaa {system}, vapaana {free} / {total}",
+      "noAppsHereYet": "Täällä ei ole vielä sovelluksia.",
+      "n24HCpu": "24 h: {cpuAvgPercent} % CPU · {bytes}",
+      "title": "Sovellukset tällä palvelimella ({count})",
+      "average": "Viimeiset 24 h: CPU {cpu} % ja muisti {memory} % keskimäärin.",
+      "dockerHttpsAndThe": "Täällä toimivat Docker, HTTPS ja Soroi Deploy -agentti. Monet pienet sovellukset voivat jakaa sen."
+    },
+    "serverBillingCard": {
+      "billing": "Laskutus",
+      "excludesVatBilledHourly": "Ei sisällä ALV:tä. Laskutus tunneittain, enintään kuukausihinta.",
+      "thisMonthSoFar": "Tässä kuussa tähän mennessä",
+      "perMonth": "Kuukaudessa"
+    },
+    "serverDetail": {
+      "servers": "Palvelimet"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} Gt",
+      "launchServer": "Käynnistä palvelin",
+      "servers": "Palvelimet",
+      "cloudServersInYour": "Pilvipalvelimet työtilassasi, laskutus tunneittain.",
+      "noServersYet": "Ei vielä palvelimia",
+      "launchAServerIn": "Käynnistä palvelin missä tahansa kuudesta sijainnista. Se on valmis noin minuutissa."
+    },
+    "serverNetworkCard": {
+      "network": "Verkko",
+      "noPublicIp": "Ei julkista IP-osoitetta.",
+      "rdns": "rDNS",
+      "privateNetworks": "Yksityiset verkot",
+      "firewalls": "Palomuurit",
+      "volumes": "Taltiot",
+      "gb": "{sizeGb} Gt",
+      "address": "{family}-osoite",
+      "notSet": "ei asetettu"
+    },
+    "serverSpecsCard": {
+      "specs": "Tekniset tiedot",
+      "dailyBackups": "Päivittäiset varmuuskopiot",
+      "type": "Tyyppi",
+      "memory": "Muisti",
+      "disk": "Levy",
+      "architecture": "Arkkitehtuuri",
+      "image": "Image",
+      "customImage": "Oma image",
+      "created": "Luotu",
+      "window": "Ikkuna {window} UTC",
+      "off": "Pois päältä"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Kirjaudu root-käyttäjänä jollakin <link>SSH-avaimistasi</link>.",
+      "logInToThe": "Kirjaudu palvelimelle",
+      "noPublicIp": "Ei julkista IP-osoitetta."
+    },
+    "serverTypePicker": {
+      "serverType": "Palvelintyyppi",
+      "locked": "Lukittu"
+    },
+    "serverTypeTile": {
+      "mo": "/kk",
+      "outOfStockQueue": "Loppu · jonoon",
+      "notAvailableIn": "Ei saatavilla sijainnissa {city} juuri nyt.",
+      "disk": "Levy",
+      "traffic": "Liikenne",
+      "locked": "Lukittu",
+      "notIn": "Ei sijainnissa {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Muisti {label} · {round} %",
+      "diskGbFree": "Levy {label} · {round} % · {memoryGb} Gt vapaana",
+      "cpu2": "CPU",
+      "mem": "Muisti",
+      "disk": "Levy",
+      "used": "{name}: {percent} % käytössä"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy ei koskaan aseta root-salasanaa, joten tarvitset avaimen kirjautumiseen."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Ladataan saatavuushistoriaa…",
+      "stockHistoryIsUnavailable": "Saatavuushistoria ei ole juuri nyt saatavilla.",
+      "latestInStockUtc": "Viimeksi saatavilla, UTC",
+      "label": "Milloin sitä oli saatavilla viimeisten {days} päivän aikana"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Odottaa saatavuutta",
+      "queued": "Jonossa",
+      "failed": "Epäonnistui: {error}",
+      "open": "Avaa",
+      "history": "Historia",
+      "cancel": "Peruuta",
+      "description": "Soroi Deploy tarkistaa {minutes} minuutin välein ja suorittaa kunkin heti, kun sen sijainnissa on saatavuutta.",
+      "launchIn": "käynnistä <type>{type}</type> sijainnissa {city}",
+      "resizeIn": "muuta kokoon <type>{type}</type> sijainnissa {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Sijainnissa {city} ei ole vapaata taltiota. Taltiot liitetään vain saman sijainnin palvelimiin.",
+      "gb": "{sizeGb} Gt"
+    },
+    "firewallPicker": {
+      "noRules": "ei sääntöjä: estää kaiken saapuvan liikenteen",
+      "newAllowsSsh22": "Uusi. Sallii SSH:n (22) ja pingin mistä tahansa."
+    },
+    "launch": {
+      "typeServer": "{type}-palvelin",
+      "backups": "Varmuuskopiot",
+      "primaryIpv4": "Ensisijainen IPv4",
+      "primaryIpv6": "Ensisijainen IPv6",
+      "pickALocation": "Valitse sijainti.",
+      "pickTypeIn": "Valitse palvelintyyppi, jota on saatavilla sijainnissa {city}.",
+      "noUbuntu": "Tyypille {type} ei ole saatavilla Ubuntu-imagea.",
+      "addOrPickAn": "Lisää tai valitse SSH-avain.",
+      "turnOnIpv4Or": "Ota käyttöön IPv4 tai IPv6 tai valitse yksityinen verkko, jotta tavoitat palvelimen.",
+      "checkTheName": "Tarkista nimi.",
+      "launching": "Käynnistetään ”{name}”.",
+      "queued": "”{name}” on jonossa. Soroi Deploy käynnistää sen, kun sijainnissa {city} on saatavuutta.",
+      "firewallsX86": "”{name}” sallii SSH:n (22) ja pingin, ”web” sallii HTTP:n (80) ja HTTPS:n (443). Kaikki muu saapuva liikenne estetään, ja lähtevät sähköpostiportit ovat kiinni.",
+      "firewallsArm": "”{name}” sallii SSH:n (22) ja pingin. Kaikki muu saapuva liikenne estetään.",
+      "changeLater": "Muuta niitä myöhemmin kohdassa <link>Palomuurit</link>.",
+      "privateNetworkZone": "Vyöhykkeen {zone} palvelimet viestivät sen kautta ilman julkista liikennettä.",
+      "privateNetworkSameZone": "Saman vyöhykkeen palvelimet viestivät sen kautta ilman julkista liikennettä.",
+      "location": "Sijainti",
+      "type": "Tyyppi",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} Gt",
+      "boot": "Käynnistys",
+      "network": "Verkko",
+      "firewalls": "Palomuurit",
+      "volumes": "Taltiot",
+      "placement": "Sijoitus",
+      "name": "Nimi",
+      "queueHint": "Loppu sijainnissa {city}. Soroi Deploy käynnistää sen heti, kun saatavuutta on, ja tarkistaa {minutes} minuutin välein. Laskutus alkaa vasta silloin.",
+      "queueTitle": "Lisätäänkö ”{name}” jonoon?",
+      "queueDescription": "{type} on loppu sijainnissa {city}. Soroi Deploy tarkistaa {minutes} minuutin välein ja käynnistää palvelimen heti, kun saatavuutta on. Laskutus alkaa vasta silloin.",
+      "thisType": "Tämä tyyppi",
+      "perMonth": "Kuukaudessa"
+    },
+    "networkOptions": {
+      "publicIpv4": "Julkinen IPv4",
+      "reachableFromEverywhereApps": "Tavoitettavissa kaikkialta. Sovellukset ja verkkotunnukset tarvitsevat sen.",
+      "publicIpv6": "Julkinen IPv6",
+      "dailyBackups": "Päivittäiset varmuuskopiot",
+      "backupsHint": "Säilyttää viimeiset 7. Lisää palvelimen hintaan {percent} %.",
+      "free": "ilmainen"
+    },
+    "power": {
+      "poweron": "Käynnistä",
+      "shutdown": "Sammuta",
+      "reboot": "Käynnistä uudelleen",
+      "reset": "Palauta",
+      "poweroff": "Katkaise virta"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Käynnissä"
+    },
+    "serverSummaryStrip": {
+      "servers": "Palvelimet",
+      "running": "Käynnissä",
+      "monthlyRunRate": "Kuukausitahti"
+    },
+    "stockStatus": {
+      "waiting": "Odottaa saatavuutta",
+      "launching": "Käynnistetään",
+      "stopping": "Sammutetaan",
+      "resizing": "Muutetaan kokoa",
+      "starting": "Käynnistyy",
+      "done": "Valmis",
+      "failed": "Epäonnistui",
+      "cancelled": "Peruttu"
+    },
+    "stock": {
+      "briefly": "hetken",
+      "forMinutes": "{minutes} min ajan",
+      "forHours": "{hours} h ajan",
+      "lastInStock": "Viimeksi saatavilla {ago}",
+      "lastInStockFor": "Viimeksi saatavilla {ago}, {spell}",
+      "notSeenSince": "Ei saatavilla {day} jälkeen",
+      "noHistory": "Saatavuushistoriaa ei vielä ole.",
+      "openSpell": "{since} alkaen · saatavilla nyt",
+      "tracking": "Seurattu {day} alkaen.",
+      "summary": "Saatavilla {count, plural, =1 {kerran} =2 {kahdesti} one {# kerran} other {# kertaa}} viimeisten {days} päivän aikana, yhteensä {total}. Viimeksi: {last}.",
+      "notInStock": "Ei saatavilla viimeisten {days} päivän aikana. Viimeksi nähty {day}.",
+      "notSeen": "Ei saatavilla {day} jälkeen."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Ei vielä tilannevedoksia. Ota sellainen palvelimen sivulla.",
+      "snapshot": "Tilannevedos",
+      "gbDisk": "{diskSizeGb} Gt levy · {architecture}",
+      "operatingSystem": "Käyttöjärjestelmä",
+      "snapshotCount": "Tilannevedos ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Käyttöjärjestelmä",
+      "version": "Versio"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Lisäasetukset"
+    },
+    "appShell": {
+      "skipToContent": "Siirry sisältöön"
+    },
+    "commandButton": {
+      "openCommandPalette": "Avaa komentovalikko",
+      "searchOrJumpTo": "Hae tai siirry…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Päävalikko",
+      "more": "Lisää",
+      "navigation": "Navigointi"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Tästä osoitteesta ei vastaa mikään. Se on ehkä siirtynyt, tai sitä ei koskaan käynnistetty.",
+      "backToMissionControl": "Takaisin lennonjohtoon"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Sovelluksesi, palvelimesi"
+    },
+    "sidebarNav": {
+      "main": "Pää",
+      "account": "Tili"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy -yleiskatsaus"
+    },
+    "errorPage": {
+      "backToMissionControl": "Takaisin lennonjohtoon"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Ei sovelluksia} one {# sovellus} other {# sovellusta}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Lisää SSH-avain",
+      "pasteThePublicKey": "Liitä julkinen avain .pub-tiedostostasi. Soroi Deploy asettaa sen palvelimille, jotka käynnistät.",
+      "name": "Nimi",
+      "forExampleTheComputer": "Esimerkiksi tietokone, jolla avain on.",
+      "publicKey": "Julkinen avain",
+      "startsWithSshEd25519": "Alkaa ssh-ed25519, ssh-rsa tai ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… sina@lapari",
+      "cancel": "Peruuta"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Poista SSH-avain"
+    },
+    "sshKeyList": {
+      "actions": "Toiminnot",
+      "sshKeys": "SSH-avaimet",
+      "publicKeysThatSoroi": "Julkiset avaimet, jotka Soroi Deploy asettaa käynnistämillesi palvelimille.",
+      "noSshKeysYet": "Ei vielä SSH-avaimia",
+      "addAKeyTo": "Lisää avain, jotta voit käynnistää palvelimia, joihin pääset käsiksi"
+    },
+    "added": "SSH-avain ”{name}” lisätty.",
+    "deleted": "SSH-avain ”{name}” poistettu.",
+    "deleteLabel": "Poista SSH-avain {name}"
+  },
+  "suite": {
+    "switchApp": "Vaihda sovellusta",
+    "switchAppShortcut": "Vaihda sovellusta (⌘K)",
+    "switchTo": "Vaihda…",
+    "noAppMatches": "Mikään sovellus ei vastaa.",
+    "youAreHere": "Olet täällä",
+    "soroiApps": "Soroi-sovellukset",
+    "accountSettings": "Tilin asetukset",
+    "signOut": "Kirjaudu ulos",
+    "yourMenu": "Oma valikko",
+    "reportBug": "Ilmoita virheestä",
+    "reportThanks": "Kiitos",
+    "reportReceived": "Saimme ilmoituksesi ja katsomme sen.",
+    "close": "Sulje",
+    "cancel": "Peruuta",
+    "reportWhatWentWrong": "Mikä meni vikaan?",
+    "reportPlaceholder": "Mitä teit, mitä odotit ja mitä tapahtui?",
+    "reportEmail": "Sähköposti vastausta varten (valinnainen)",
+    "reportFailed": "Ilmoitus ei mennyt perille. Yritä minuutin päästä uudelleen.",
+    "reportSend": "Lähetä ilmoitus",
+    "couldNotSwitch": "Vaihto ei onnistunut",
+    "workspace": "Työtila",
+    "managePeople": "Hallitse ihmisiä",
+    "newWorkspace": "Uusi työtila",
+    "notFoundTitle": "Sivua ei ole",
+    "notFoundDescription": "Linkki voi olla vanha, tai sivu on siirtynyt.",
+    "notFoundMissing": "Se on ehkä poistettu, tai se kuuluu toiseen työtilaan.",
+    "errorTitle": "Sivu ei latautunut",
+    "tryAgain": "Yritä uudelleen",
+    "errorText": "{app} ei voinut ladata tätä sivua. Tietosi ovat tallessa. Yritä hetken päästä uudelleen.",
+    "workspaces": "Työtilat",
+    "switchToWorkspace": "Vaihda työtilaan {name}",
+    "itemsInWorkspace": "{items} työtilassa {name}"
+  },
+  "table": {
+    "name": "Nimi",
+    "status": "Tila",
+    "type": "Tyyppi",
+    "location": "Sijainti",
+    "used": "Käytetty",
+    "lastBackup": "Viimeisin varmuuskopio",
+    "perMonth": "Kuukaudessa",
+    "apps": "Sovellukset",
+    "created": "Luotu",
+    "inboundRules": "Saapuvat säännöt",
+    "outboundRules": "Lähtevät säännöt",
+    "servers": "Palvelimet",
+    "usage": "Käyttö",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Sormenjälki"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Näytä kaikki",
+      "noMatches": "Ei osumia.",
+      "search": "Hae…"
+    },
+    "dialog": {
+      "close": "Sulje"
+    },
+    "copyButton": {
+      "copiedLabel": "Kopioitu: {label}",
+      "copyLabel": "Kopioi: {label}",
+      "copied": "Kopioitu",
+      "copy": "Kopioi"
+    },
+    "dataTable": {
+      "nothingHereYet": "Täällä ei ole vielä mitään."
+    },
+    "select": {
+      "select": "Valitse…"
+    },
+    "commandSnippet": {
+      "label": "{label}: komento"
+    },
+    "liveChart": {
+      "label": "{label}: kaavio"
+    },
+    "status": {
+      "running": "Käynnissä",
+      "starting": "Käynnistyy",
+      "stopping": "Pysähtyy",
+      "off": "Pois päältä",
+      "error": "Virhe",
+      "awaitingApproval": "Odottaa hyväksyntää"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Vahvista kirjoittamalla <code>{text}</code>"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Liitä se Claude Codeen tai muuhun agenttiin, joka on yhdistetty Soroi Deployn MCP-palvelimeen. Se löytää Soroi Deployn kautta ongelman koskemat palvelimet ja sovellukset, paikkaa sovelluksen koodin ja antaa sinulle palvelinkomennot.",
+      "copyPromptForAi": "Kopioi kehote tekoälylle"
+    },
+    "deckCard": {
+      "new": "Uusi",
+      "showTheFix": "Näytä korjaus",
+      "notStated": "Ei ilmoitettu",
+      "madePublic": "Julkistettu",
+      "fixReleased": "Korjaus julkaistu",
+      "notTaggedYet": "Ei vielä merkitty",
+      "noFixYet": "Ei vielä korjausta",
+      "noFixedVersionYet": "Ei vielä korjattua versiota",
+      "replaces": ". Korvaa {count, plural, one {# vanhemman paikkauksen} other {# vanhempaa paikkausta}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kriittiset paikkaukset"
+    },
+    "patchPanel": {
+      "close": "Sulje"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Tämän viikon kriittiset haavoittuvuudet",
+      "allVulnerabilities": "Kaikki haavoittuvuudet",
+      "noFixedVersionYet": "Ei vielä korjattua versiota"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Haavoittuvuudet",
+      "noCriticalPatches": "Ei kriittisiä paikkauksia",
+      "theLast30Days": "Viimeiset 30 päivää.",
+      "noneExploitedInThe": "Yhtäkään ei ole vielä hyödynnetty hyökkäyksissä.",
+      "feedsNotReadYet": "Syötteitä ei ole vielä luettu",
+      "nothingCriticalCameOut": "Viimeisten 30 päivän aikana ei tullut mitään kriittistä PHP:lle, Laravelille, nginxille, Node.js:lle, Bunille, Reactille, Vitelle, TanStackille, Dockerille, Caddylle, Redisille, OpenSSH:lle, OpenSSL:lle, PostgreSQL:lle, Ubuntulle tai Archille.",
+      "theFirstReadOf": "Syötteiden ensimmäinen luku tapahtuu taustalla ja kestää muutaman minuutin.",
+      "newSince": "{count, plural, one {# uusi} other {# uutta}} edellisen käyntisi jälkeen, {ago}.",
+      "nothingNew": "Ei mitään uutta edellisen käyntisi jälkeen, {ago}.",
+      "critical": "{count, plural, one {# kriittinen paikkaus} other {# kriittistä paikkausta}} yleisille verkkotekniikoille.",
+      "exploited": "{count, plural, one {# jo hyödynnetty} other {# jo hyödynnetty}} hyökkäyksissä.",
+      "feedsRead": "Syötteet luettu {ago}"
+    },
+    "copy": {
+      "command": "komento"
+    },
+    "patchFacts": {
+      "fixedIn": "Korjattu versiossa",
+      "noFixedVersionYet": "Ei vielä korjattua versiota",
+      "madePublic": "Julkistettu",
+      "fixReleased": "Korjaus julkaistu",
+      "notTaggedYet": "Ei vielä merkitty",
+      "noFixYet": "Ei vielä korjausta"
+    },
+    "fixedIn": "Korjattu versiossa {version}",
+    "patchCves": {
+      "fixes": "Tämä paikkaus korjaa {count, plural, one {# haavoittuvuuden} other {# haavoittuvuutta}}",
+      "source": "Lähde"
+    },
+    "patchDetails": {
+      "andMore": " ja {count} muuta",
+      "replaces": ". Korvaa {count, plural, one {# vanhemman paikkauksen} other {# vanhempaa paikkausta}}: tähän päivittäminen korjaa myös niiden ongelmat."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy ei ole käytössä tässä työtilassa",
+      "hasNoDeploySetup": "Työtilassa {workspaceName} ei ole vielä Deploy-asetuksia. Vaihda työtilaan, joka käyttää Deployta, tai pyydä sen omistajaa ottamaan Deploy käyttöön.",
+      "signedInAs": "Kirjautunut käyttäjänä {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Palvelimesi, tietokantasi ja laskusi ovat tässä työtilassa. Sen nimeä, jäseniä ja kutsuja hallitaan Soroi Accountissa.",
+      "suspended": "Keskeytetty",
+      "thisWorkspaceIsSuspended": "Tämä työtila on keskeytetty. Voit katsoa sitä mutta et muuttaa. Ota yhteyttä tukeen palauttaaksesi sen.",
+      "manageInSoroiAccount": "Hallitse Soroi Accountissa"
+    }
+  }
+}

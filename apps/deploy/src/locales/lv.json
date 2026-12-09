@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Atvērt Soroi Account",
+      "signedInAs": "Pierakstījies kā {email}. Profilu, paroli, divpakāpju pieteikšanos un sesijas pārvaldi Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Vienreizēja parole",
+      "passwordFor": "Parole:",
+      "throughTheSshTunnel": "Caur SSH tuneli:",
+      "localConnectionString": "lokālā savienojuma virkne",
+      "copyItNowSoroi": "Nokopē to tagad. Soroi Deploy to rāda tikai vienreiz. Lietotnei tā jau ir DATABASE_URL. Pazaudēji? Nomaini paroli.",
+      "iSavedIt": "Es to saglabāju",
+      "thePasswordFor": "Parole:",
+      "isReadyForYour": "ir gatava tavu rīku lietošanai. Soroi Deploy to rāda vienreiz.",
+      "revealOnce": "Parādīt vienreiz"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Datubāzes vēl nav",
+      "addADatabase": "Pievienot datubāzi",
+      "addDatabase": "Pievienot datubāzi",
+      "postgresDatabase": "Postgres datubāze",
+      "backupsAndRestore": "Rezerves kopijas un atjaunošana",
+      "postgresStartsOnThe": "Postgres serverī startēs pēc minūtes vai divām.",
+      "hostFromApps": "Resursdators (no lietotnēm)",
+      "database": "Datubāze",
+      "user": "Lietotājs",
+      "size": "Izmērs",
+      "connectionsNow": "Savienojumi tagad",
+      "lastBackup": "Pēdējā rezerves kopija",
+      "theAppGets": "Lietotne saņem",
+      "theyShowAsKeys": ". Tās redzamas kā atslēgas cilnē Vide.",
+      "rotatePassword": "Nomainīt paroli",
+      "deleteDatabase": "Dzēst datubāzi",
+      "connectFromYourComputer": "Savienoties no sava datora",
+      "postgresIsNotOpen": "Postgres nav atvērts internetam. Tam piekļūst caur SSH ar servera atslēgu.",
+      "orOpenATunnel": "Vai atver tuneli psql vai dbee:",
+      "psqlAsksForThe": "psql prasīs paroli. dbee gadījumā ieliec to PASSWORD vietā. Parādi to vienreiz augstāk vai nomaini, lai iegūtu jaunu.",
+      "restoredCopies": "Atjaunotās kopijas",
+      "copiedOutOfA": "Nokopēts no rezerves kopijas. Lietotne joprojām izmanto savu datubāzi: norādi DATABASE_URL uz kopiju vai pārkopē rindas atpakaļ pats.",
+      "deleteCopy": "Dzēst kopiju"
+    },
+    "databaseAccessFacts": {
+      "role": "Loma",
+      "env": "Vide"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver vai DataGrip: ieslēdz “Over SSH” un izmanto savu SSH atslēgu.",
+      "password": "Parole",
+      "revealItOnceAbove": "Parādi to vienreiz augstāk"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Koplietotās datubāzes",
+      "eachAppWithAccess": "Katrai lietotnei ar piekļuvi ir sava pieteikšanās loma. Lomai nepieder neviena tabula: datubāzes lietotne vai īpašnieks piešķir, ko tā drīkst lasīt. Piekļuves beigšana izdzēš lomu, bet ne datus.",
+      "usesTheDatabase": "{appName} izmanto datubāzi",
+      "of": "no",
+      "endAccess": "Beigt piekļuvi",
+      "usesThisDatabase": "izmanto šo datubāzi"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Kur darbojas Postgres",
+      "onThisServer": "Šajā serverī",
+      "freeShared": "Bez maksas, koplietots",
+      "dedicatedDatabase": "Atsevišķa datubāze",
+      "notAvailableHere": "Šeit nav pieejams",
+      "itsOwnDatabaseAnd": "Sava datubāze un lietotājs Postgres blakus tavām lietotnēm. Ar rezerves kopijām, atjaunojams uz jebkuru minūti. Piemērots mazām lietotnēm.",
+      "aSeparateDatabaseServer": "Atsevišķs datubāzes serveris ar savu atmiņu un disku, privātā tīklā ar serveri. Lielām vai noslogotām datubāzēm."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Noņemt šo Postgres",
+      "removePostgres": "Noņemt Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Datubāzes",
+      "eachAppHasIts": "Katrai lietotnei ir sava datubāze un lietotājs, kas var atvērt tikai to. Lietotnes sasniedz Postgres kā dokkr-postgres:5432.",
+      "noDatabasesYet": "Datubāzu vēl nav.",
+      "restoredCopy": "Atjaunota kopija"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Datubāzes",
+      "postgresUsedBy": "Postgres {version} · izmanto",
+      "free": "· Bez maksas",
+      "server": "Serveris {name}",
+      "connections": "Savienojumi",
+      "memory": "Atmiņa",
+      "lastWalArchived": "Pēdējais arhivētais WAL",
+      "theAppsPostgresAnd": "Lietotnēm ({mb}), Postgres ({mb2}) un sistēmai ({mb3}) vajag vairāk nekā servera {mb4}. Palielini serveri vai pārvieto lietotni.",
+      "noAppsYet": "vēl nav lietotņu"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres serverī {serverName}",
+      "usedBy": "izmanto {usedByText}",
+      "off": "Izslēgts",
+      "noneYet": "Vēl nav",
+      "postgresOnYourApp": "Postgres tavos lietotņu serveros",
+      "onYourAppServers": "Tavos lietotņu serveros",
+      "onePostgresPerServer": "Viens Postgres katrā serverī, kopīgs tā lietotnēm. Katrai lietotnei ir sava datubāze un lietotājs.",
+      "postgresOnAppServers": "Postgres lietotņu serveros",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Lietotņu vēl nav"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Atver tuneli (atstāj to darbojamies)",
+      "n2ConnectWithPsql": "2. Savienojies ar psql citā terminālī",
+      "orConnectDbeeIn": "Vai savieno dbee Neovim ar šo URL"
+    },
+    "tab": {
+      "itsServer": "tā serveris",
+      "give": "Piešķir lietotnei {app} savu Postgres datubāzi serverī {server}. Bez maksas, ar rezerves kopijām un pieejama tikai šī servera lietotnēm. Soroi Deploy iestata DATABASE_URL tavā vietā.",
+      "postgresIsOnIts": "Postgres ir ceļā. Parole šeit tiks parādīta vienreiz.",
+      "onShared": "Servera {server} koplietotajā Postgres. Savienoties var tikai šī servera lietotnes.",
+      "backupsOffHere": "Rezerves kopijas šeit izslēgtas",
+      "noneYet": "Vēl nav",
+      "newPasswordSetThe": "Jauna parole iestatīta. Lietotne ar to restartējas. Parādi to vienreiz augstāk.",
+      "theDatabaseIsBeing": "Datubāze tiek dzēsta. Rezerves kopijas to glabā līdz derīguma beigām.",
+      "theCopyIsBeing": "Kopija tiek dzēsta."
+    },
+    "settings": {
+      "sshHost": "SSH resursdators",
+      "sshUser": "SSH lietotājs",
+      "host": "Resursdators",
+      "port": "Ports",
+      "database": "Datubāze",
+      "user": "Lietotājs"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Piekļuve beidzas. Loma tiek noņemta, dati netiek dzēsti."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Koplietotais Postgres tiek noņemts.",
+      "description": "Tajā vairs nav nevienas datubāzes. Noņemot to, serverī atbrīvojas {memory} atmiņas. Vēlāk pievienota datubāze palaidīs jaunu."
+    },
+    "sharedDatabases": {
+      "noApp": "Nav lietotnes"
+    },
+    "sharedDetail": {
+      "upTo": "līdz {memory}",
+      "free": "{free} no {total} paliek brīvs serverī",
+      "noneYet": "Vēl nav",
+      "archivingFailedSoroiDeploy": "Arhivēšana neizdevās. Soroi Deploy mēģinās vēlreiz."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Dzēst žurnālus",
+      "soroiDeployDeletesEvery": "Soroi Deploy izdzēsīs visas šīs lietotnes saglabātās rindas. Lietotne turpina darboties, un jaunas rindas parādās kā iepriekš."
+    },
+    "downloadLogsButton": {
+      "download": "Lejupielādēt"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Tiešraide apturēta",
+      "live": "Tiešraide",
+      "connecting": "Savienojas",
+      "timesInUtcKept": "Laiki UTC. Glabā {RETENTION_DAYS} dienas.",
+      "shownLines": "parādītās rindas",
+      "newLinesStoppedComing": "Jaunas rindas vairs nenāk: {message} Pārlādē lapu, lai mēģinātu vēlreiz.",
+      "appLogs": "Lietotnes žurnāli",
+      "loadOlderLines": "Ielādēt vecākas rindas",
+      "newVersion": "Jauna versija",
+      "jumpToLatest": "Uz jaunāko"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Meklē žurnālos, tad nospied Enter",
+      "searchLogs": "Meklēt žurnālos",
+      "clearSearch": "Notīrīt meklēšanu",
+      "level": "Līmenis",
+      "all": "Visi",
+      "warningsAndErrors": "Brīdinājumi un kļūdas",
+      "errors": "Kļūdas",
+      "allOutput": "Visa izvade",
+      "standardOutput": "Standarta izvade",
+      "errorOutput": "Kļūdu izvade",
+      "soroiDeployEvents": "Soroi Deploy notikumi"
+    },
+    "clear": {
+      "title": "Dzēst lietotnes {app} žurnālus?",
+      "deleted": "Izdzēstas {count, plural, zero {# rindas} one {# rinda} other {# rindas}}."
+    },
+    "download": {
+      "cut": "Saglabātas jaunākās {count} rindas.",
+      "couldNotSaveThe": "Neizdevās saglabāt žurnālus."
+    },
+    "lines": {
+      "shownCount": "{count, plural, zero {Parādītas # rindas} one {Parādīta # rinda} other {Parādītas # rindas}}",
+      "noOlderLinesMatch": "Vecāku atbilstošu rindu nav.",
+      "start": "Saglabātā žurnāla sākums. Soroi Deploy glabā {days} dienas.",
+      "noLinesMatchNew": "Atbilstošu rindu nav. Jaunas atbilstošās rindas parādīsies šeit.",
+      "noLogsYetWhat": "Žurnālu vēl nav. Ko lietotne izdrukā, šeit parādās pēc sekundes."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Palaist apstiprināto plānu",
+      "reject": "Noraidīt",
+      "approve": "Apstiprināt",
+      "soroiDeployRunsThe": "Soroi Deploy palaiž plānu uzreiz pēc apstiprināšanas.",
+      "approveAndRun": "Apstiprināt un palaist",
+      "cost": "Izmaksas:"
+    },
+    "approvalBatchBar": {
+      "selected": "Atlasīti {count, plural, zero {# plāni} one {# plāns} other {# plāni}}",
+      "destructivePlansAreApproved": "· bīstamie plāni tiek apstiprināti pa vienam",
+      "reject": "Noraidīt {count}",
+      "nothingInThemRuns": "Nekas no tiem netiek palaists. Aģentiem izmaiņas jāplāno no jauna.",
+      "approve": "Apstiprināt {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy tos visus apstiprina un palaiž vienu pēc otra.",
+      "total": "Kopā:",
+      "leftOutOpenEach": "{count, plural, zero {# bīstamie plāni} one {# bīstamais plāns} other {# bīstamie plāni}} izlaisti: {join}. Atver katru, lai to apstiprinātu atsevišķi."
+    },
+    "approvalDetail": {
+      "approvals": "Apstiprinājumi",
+      "destructive": "Bīstams",
+      "paid": "Maksas",
+      "whatHappens": "Kas notiks",
+      "exactlyTheseChangesRun": "Apstiprinot tiek palaistas tieši šīs izmaiņas. Ievadi pēc apstiprināšanas mainīt nevar.",
+      "steps": "Soļi",
+      "eachStepSStatus": "Katra soļa statuss izpildes laikā.",
+      "total": "Kopā",
+      "thisChangeIsFree": "Šīs izmaiņas ir bez maksas.",
+      "planned": "Plānots {date}"
+    },
+    "approvalList": {
+      "approvals": "Apstiprinājumi",
+      "changesThatWaitFor": "Izmaiņas, kas gaida cilvēku. MI aģenti var plānot maksas vai bīstamas izmaiņas, bet apstiprināt tās vari tikai tu.",
+      "nothingWaitsForYou": "Nekas tevi negaida",
+      "whenAnAgentPlans": "Kad aģents plāno maksas vai bīstamas izmaiņas, tās parādās šeit.",
+      "plansFrom": "{count} plāni no {describePlanActor} ·",
+      "waiting": "{count, plural, zero {Gaida # plāni} one {Gaida # plāns} other {Gaida # plāni}}"
+    },
+    "approvalRow": {
+      "destructive": "Bīstams",
+      "paid": "Maksas",
+      "select": "Atlasīt “{summary}”"
+    },
+    "expiryCountdown": {
+      "expires": "Beidzas {utc}",
+      "expiresIn": "Beidzas pēc",
+      "expired": "Beidzies"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "plāni gaida apstiprinājumu"
+    },
+    "cost": {
+      "free": "Bez maksas",
+      "monthly": "{price}/mēnesī",
+      "nowPlusMonthly": "{once} tagad + {monthly}",
+      "onceNow": "{once} tagad, vienreiz"
+    },
+    "actor": {
+      "mcp": "{agent} caur MCP",
+      "anAgent": "Aģents",
+      "assistant": "Asistents",
+      "user": "Cilvēks Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Plāns apstiprināts un izpildīts.",
+      "thePlanDidNot": "Plāns netika palaists.",
+      "approvalFailedTryAgain": "Apstiprināšana neizdevās. Mēģini vēlreiz.",
+      "planRejectedNothingChanged": "Plāns noraidīts. Nekas nemainījās.",
+      "rejectFailedTryAgain": "Noraidīšana neizdevās. Mēģini vēlreiz.",
+      "approveADestructiveChange": "Apstiprināt bīstamas izmaiņas?",
+      "approveThisChange": "Apstiprināt šīs izmaiņas?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Apstiprināšana neizdevās. Mēģini vēlreiz.",
+      "didNotRun": "netika palaists.",
+      "approvedDone": "{count, plural, zero {# plāni apstiprināti un izpildīti} one {# plāns apstiprināts un izpildīts} other {# plāni apstiprināti un izpildīti}}.",
+      "partlyDone": "{count, plural, zero {# plāni izpildīti} one {# plāns izpildīts} other {# plāni izpildīti}}, {failed} ne: {reasons}",
+      "rejected": "{count, plural, zero {# plāni noraidīti} one {# plāns noraidīts} other {# plāni noraidīti}}.",
+      "rejectFailedTryAgain": "Noraidīšana neizdevās. Mēģini vēlreiz.",
+      "rejectTitle": "Noraidīt {count, plural, zero {# plānus} one {# plānu} other {# plānus}}?",
+      "approveTitle": "Apstiprināt {count, plural, zero {# izmaiņas} one {# izmaiņu} other {# izmaiņas}}?",
+      "approveAndRun": "Apstiprināt un palaist {count}"
+    },
+    "detail": {
+      "monthlyCost": "Mēneša izmaksas"
+    },
+    "planStatus": {
+      "approved": "Apstiprināts",
+      "running": "Darbojas",
+      "done": "Izpildīts",
+      "rejected": "Noraidīts",
+      "failed": "Neizdevās",
+      "expired": "Beidzies"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Izvietot",
+      "manage": "Pārvaldīt",
+      "deployNewestOn": "Izvietot jaunāko commit zarā {branch}",
+      "deployNewest": "Izvietot zara jaunāko commit",
+      "deployPending": "Izvietot {image}, kas gaida izvietošanu",
+      "deployTheCurrentImage": "Izvietot pašreizējo attēlu vēlreiz",
+      "imageAppsDeployFrom": "Attēla lietotnes izvieto no CI. Skati cilni CI.",
+      "start": "Startēt",
+      "restart": "Restartēt",
+      "stop": "Apturēt",
+      "deleteApp": "Dzēst lietotni",
+      "stopApp": "Apturēt lietotni",
+      "restartApp": "Restartēt lietotni"
+    },
+    "appCard": {
+      "noServer": "Nav servera",
+      "waitingForDns": "gaida DNS",
+      "noDeploysYet": "Izvietojumu vēl nav",
+      "andMore": "un vēl {count}",
+      "noDomainAddOne": "Domēna vēl nav. Pievieno to lietotnes cilnē Domēni.",
+      "noDomain": "Domēna vēl nav."
+    },
+    "appDetail": {
+      "apps": "Lietotnes",
+      "deploysByHand": "Izvieto manuāli",
+      "waitingForDns": "gaida DNS",
+      "deploysImagesFromCi": "Izvieto attēlus no CI",
+      "runsCiImagesYou": "Darbina tevis izvietotos CI attēlus",
+      "deploys": "Izvietojumi",
+      "logs": "Žurnāli",
+      "settings": "Iestatījumi",
+      "environmentCount": "Vide ({count})",
+      "environment": "Vide",
+      "database": "Datubāze",
+      "domains": "Domēni",
+      "metrics": "Metrikas"
+    },
+    "appList": {
+      "apps": "Lietotnes",
+      "yourAppsTheServers": "Tavas lietotnes, to kopīgie serveri un katrs izvietojums. Push savā zarā, un Soroi Deploy to izlaiž.",
+      "newApp": "Jauna lietotne"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Kas vajadzīgs tavai lietotnei",
+      "build": "Būvējums",
+      "aDockerfileOrA": "Dockerfile vai package.json ar build un start skriptiem. Soroi Deploy atpazīst arī PHP, Python, Go un statiskas vietnes.",
+      "port": "Ports",
+      "setThePortYour": "Norādi portu, ko lietotne klausās, un klausies visās saskarnēs (0.0.0.0), nevis localhost. Lietotnes, kas lasa PORT, strādā ar jebkuru vērtību.",
+      "files": "Faili",
+      "eachDeployReplacesThe": "Katrs izvietojums aizstāj konteineru. Glabā augšupielādes un SQLite failus pastāvīgā mapē, ko iestata lietotnes iestatījumos. Augšupielādēm, kam jāizdzīvo servera zudums, pievieno bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Palaid tīmeklī savu pirmo lietotni",
+      "bringTheAppsYou": "Atnes savas uzbūvētās lietotnes. Soroi Deploy tās darbina tavā serverī, par servera cenu un neko par katru lietotni.",
+      "newApp": "Jauna lietotne",
+      "connectGithubOrGitlab": "Pievieno GitHub vai GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy redz repozitorijus, ko atļauj. Tavs repozitorijs paliek nemainīts.",
+      "pickARepoAnd": "Izvēlies repozitoriju un serveri",
+      "manySmallAppsShare": "Daudzas mazas lietotnes dala vienu serveri. Soroi Deploy būvē no tava Dockerfile vai atpazīst Node, PHP, Python, Go vai statiskus failus.",
+      "pushToDeploy": "Push, lai izvietotu",
+      "everyPushToThe": "Katrs push zarā nonāk tiešsaistē ar HTTPS. Ar vienu klikšķi atgriezies pie jebkura agrāka izvietojuma."
+    },
+    "ciTab": {
+      "deployToken": "Izvietošanas marķieris",
+      "yourCiSendsIt": "Tavs CI to sūta uz Soroi Deploy izvietošanas webhook. Saglabā to kā CI noslēpumu ar nosaukumu SOROI_DEPLOY_TOKEN.",
+      "set": "iestatīts",
+      "replaceToken": "Aizstāt marķieri",
+      "replaceTheDeployToken": "Aizstāt izvietošanas marķieri?",
+      "theOldTokenStops": "Vecais marķieris uzreiz pārstāj darboties. Atjaunini noslēpumu savā CI.",
+      "createDeployToken": "Izveidot izvietošanas marķieri",
+      "registryLogin": "Reģistra pieteikšanās",
+      "theServerPullsYour": "Serveris lejupielādē tavu attēlu no tā reģistra. Privāta repozitorija attēls arī ir privāts, tāpēc serverim vajag pieteikšanos. GitHub (ghcr.io): tavs GitHub lietotājvārds un klasisks marķieris tikai ar read:packages atļauju. Publiskiem attēliem pieteikšanās nav vajadzīga. Soroi Deploy paroli glabā šifrētu un nekad to nerāda.",
+      "registry": "Reģistrs",
+      "soroiDeploySendsThis": "Soroi Deploy šo pieteikšanos nesūta nevienam citam reģistram.",
+      "username": "Lietotājvārds",
+      "passwordOrToken": "Parole vai marķieris",
+      "saveLogin": "Saglabāt pieteikšanos",
+      "removeLogin": "Noņemt pieteikšanos",
+      "workflowFiles": "Darbplūsmas faili",
+      "buildAndPushThe": "Uzbūvē un push attēlu savā CI, tad izsauc Soroi Deploy. Iecommito vienu no šiem savā repozitorijā. Darbvietas marķiera versijas izmanto vienu CI marķieri no Iestatījumiem vairākām lietotnēm un izsaukumā nosauc šo lietotni.",
+      "addTheCiSecret": "Pievienot CI noslēpumu",
+      "registryLoginSaved": "Reģistra pieteikšanās saglabāta.",
+      "registryLoginRemoved": "Reģistra pieteikšanās noņemta.",
+      "workspaceTokenTab": "{title}, darbvietas marķieris"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Lietotnes, ko šis marķieris drīkst izvietot",
+      "imageApps": "Attēla lietotnes",
+      "none": "Nav",
+      "buildsFromGit": "būvē no git"
+    },
+    "ciTokenRow": {
+      "created": "Izveidots",
+      "lastUsed": "pēdējoreiz izmantots",
+      "apps": "Lietotnes",
+      "theTokenDeploysOnly": "Marķieris izvieto tikai šīs lietotnes. Izmaiņas stājas spēkā nākamajā CI izsaukumā.",
+      "saveApps": "Saglabāt lietotnes",
+      "revoke": "Atsaukt",
+      "ciCallsWithThis": "CI izsaukumi ar šo marķieri uzreiz pārstāj darboties. Lietotnes turpina darboties.",
+      "revokeToken": "Atsaukt marķieri",
+      "tokenAppsSaved": "Marķiera lietotnes saglabātas.",
+      "noApps": "Nav lietotņu",
+      "appsFor": "Lietotnes marķierim “{name}”",
+      "revokeTitle": "Atsaukt “{name}”?",
+      "tokenRevoked": "Marķieris atsaukts.",
+      "revokeFailed": "Atsaukšana neizdevās."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI izvietošanas marķieri",
+      "oneTokenForSeveral": "Viens marķieris vairākām lietotnēm, piem., monorepo darbplūsmai. CI katrā izsaukumā nosauc lietotni, un marķieris izvieto tikai uzskaitītās lietotnes. Katras lietotnes savs izvietošanas marķieris turpina darboties.",
+      "newCiToken": "Jauns CI marķieris",
+      "newCiDeployToken": "Jauns CI izvietošanas marķieris",
+      "soroiDeployShowsThe": "Soroi Deploy marķieri parāda vienreiz. Saglabā to kā CI noslēpumu SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Izveidot marķieri",
+      "name": "Nosaukums",
+      "whereItIsUsed": "Kur tas tiek izmantots, piem., repozitorijs."
+    },
+    "deployLogViewer": {
+      "logStreams": "Žurnālu plūsmas",
+      "theLogStreamStopped": "Žurnālu plūsma apstājās: {message}",
+      "deployLog": "Izvietošanas žurnāls",
+      "jumpToLatest": "Uz jaunāko",
+      "build": "Būvējums",
+      "release": "Laidiens",
+      "deploy": "Izvietošana",
+      "runtime": "Izpilde",
+      "lineCount": "{count, plural, zero {# rindas} one {# rinda} other {# rindas}}",
+      "olderNotShown": "{count} vecākas nav parādītas",
+      "copyLog": "žurnāls",
+      "noLinesYetThe": "Rindu vēl nav. Servera aģents tās sūta būvēšanas laikā.",
+      "noLinesInThe": "Izvēlētajās plūsmās nav rindu."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Nokopē to tagad un saglabā kā CI noslēpumu {secretName}. Soroi Deploy glabā tikai jaucējvērtību un nevar to parādīt vēlreiz.",
+      "deployToken": "izvietošanas marķieris"
+    },
+    "deploymentPanel": {
+      "deploy": "Izvietot",
+      "closeLog": "Aizvērt žurnālu",
+      "thisLogWasToo": "Šis žurnāls bija pārāk garš. Soroi Deploy saglabāja tā sākumu.",
+      "deployNumber": "Izvietojums #{number}",
+      "took": "ilga {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Darbojas tagad",
+      "log": "Žurnāls",
+      "rollBackToThis": "Atgriezties pie šī",
+      "soroiDeployRunsThis": "Soroi Deploy vēlreiz palaiž šī izvietojuma attēlu ar šodienas vides mainīgajiem. Laidiena komanda netiek palaista. Tavs nākamais push izvieto kā parasti.",
+      "rollBack": "Atgriezties",
+      "rollBackTitle": "Atgriezties pie izvietojuma #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI nosūtīja {image}. Tas gaida, līdz nospied Izvietot, un paliek, līdz šis izvietojums ir tiešsaistē.",
+      "deploys": "Izvietojumi",
+      "showOlderDeploys": "Rādīt vecākus izvietojumus",
+      "rollBack": "Atgriezties",
+      "ciSentCommit": "CI nosūtīja {image} (commit {commit}). Tas gaida, līdz nospied Izvietot, un paliek, līdz šis izvietojums ir tiešsaistē.",
+      "noDeploysPushTo": "Izvietojumu vēl nav. Veic push uz {branch} vai nospied Izvietot.",
+      "noDeploysPush": "Izvietojumu vēl nav. Veic push uz zaru vai nospied Izvietot.",
+      "noDeploysCi": "Izvietojumu vēl nav. Tavs CI to sāk caur izvietošanas webhook: skati cilni CI."
+    },
+    "dnsInstructions": {
+      "type": "Tips",
+      "name": "Nosaukums",
+      "value": "Vērtība",
+      "ipv4Address": "IPv4 adrese",
+      "signInWhereThe": "Piesakies vietā, kur tiek pārvaldīts",
+      "isManagedUsuallyThe": "DNS (parasti reģistrators, no kura to nopirki), un atver tā DNS ierakstus.",
+      "findTheARecord": "Atrodi A ierakstu ar nosaukumu",
+      "ifItExistsFor": ". Ja tas pastāv, piemēram, norāda uz vecu serveri, nomaini tā vērtību uz",
+      "ifItDoesNot": ". Ja tā nav, pievieno to.",
+      "deleteAnyAaaaOr": "Izdzēs visus AAAA vai CNAME ierakstus ar tādu pašu nosaukumu. Tie dažus apmeklētājus sūtītu citur.",
+      "saveSoroiDeployChecks": "Saglabā. Soroi Deploy pārbauda domēnu ik pēc 5 minūtēm un ieslēdz HTTPS, kad tas norāda šeit. Parasti tas aizņem dažas minūtes, ne vairāk kā dienu."
+    },
+    "domainOverview": {
+      "domains": "Domēni",
+      "yourDomainsStayAt": "Tavi domēni paliek pie tava reģistratora vai DNS pakalpojuma. Novirzi katru uz tās lietotnes serveri ar A ierakstu. Tad Soroi Deploy to apkalpo ar HTTPS.",
+      "addDomain": "Pievienot domēnu",
+      "noDomainsYet": "Domēnu vēl nav",
+      "openAnAppAnd": "Atver lietotni un pievieno domēnu tās cilnē Domēni. Tad Soroi Deploy parāda ierakstu, kas jāiestata tavā DNS pakalpojumā.",
+      "app": "Lietotne {name}",
+      "pointsAt": "Norāda uz",
+      "httpsIsOn": ". HTTPS ir ieslēgts."
+    },
+    "domainsTab": {
+      "domains": "Domēni",
+      "eachDomainGetsHttps": "Katrs domēns pats saņem HTTPS, tiklīdz DNS norāda uz serveri.",
+      "noDomainsYet": "Domēnu vēl nav.",
+      "remove": "Noņemt",
+      "removeDomain": "Noņemt domēnu",
+      "addADomain": "Pievienot domēnu",
+      "domain": "Domēns",
+      "yourDnsStaysWhere": "Tavs DNS paliek, kur tas ir. Pēc domēna pievienošanas Soroi Deploy parāda A ierakstu, kas jāiestata DNS pakalpojumā, un to pārbauda.",
+      "addDomain": "Pievienot domēnu",
+      "answersOnIp": "Lietotne atbild uz servera adresi {ip}, līdz pievienosi domēnu.",
+      "dnsHostedBySoroi": "DNS Soroi Deploy",
+      "dnsAtYourProvider": "DNS pie tava pakalpojuma sniedzēja",
+      "removeTitle": "Noņemt {domain}?",
+      "theAppStopsAnswering": "Lietotne pārstāj uz to atbildēt. Soroi Deploy izdzēš ierakstus, ko tam izveidoja.",
+      "theAppStopsAnswering2": "Lietotne pārstāj uz to atbildēt. Noņem ierakstu arī savā DNS pakalpojumā."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Ielīmēt .env failu",
+      "copyTheAppS": "Nokopē lietotnes .env no vecā servera. Esošie nosaukumi saņem jauno vērtību.",
+      "envContents": ".env saturs",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Saglabāti {count, plural, zero {# mainīgie} one {# mainīgais} other {# mainīgie}}. Izvieto, lai tos izmantotu.",
+      "oneNameValuePer": "Viens NOSAUKUMS=vērtība katrā rindā. Komentāri un PORT tiek izlaisti.",
+      "saveCount": "Saglabāt {count, plural, zero {# mainīgos} one {# mainīgo} other {# mainīgos}}",
+      "saveVariables": "Saglabāt mainīgos"
+    },
+    "envTab": {
+      "environmentVariables": "Vides mainīgie",
+      "yourAppReadsThem": "Tava lietotne tos nolasa izpildes laikā. Izmaiņas stājas spēkā ar nākamo izvietojumu.",
+      "noVariablesYetAdd": "Mainīgo vēl nav. Pievieno DATABASE_URL, API atslēgas un citus iestatījumus šeit, nevis repozitorijā.",
+      "set": "iestatīts",
+      "changed": "mainīts {timeAgo}",
+      "theAppKeepsThe": "Lietotne patur veco vērtību līdz nākamajam izvietojumam. Soroi Deploy nevar vērtību parādīt vai atjaunot.",
+      "removeVariable": "Noņemt mainīgo",
+      "name": "Nosaukums",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Vērtība",
+      "hiddenAsYouType": "Rakstot paslēpts. Tikai viena rinda: rindu pārnesumi nav atļauti.",
+      "saved": "Saglabāts {names}. Izvieto, lai to izmantotu.",
+      "removeKey": "Noņemt {key}",
+      "removeKeyTitle": "Noņemt {key}?",
+      "replaceKey": "Aizstāt {key}",
+      "addAVariable": "Pievienot mainīgo",
+      "replaceValue": "Aizstāt vērtību",
+      "addVariable": "Pievienot mainīgo"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: nav konfigurēts",
+      "connect": "Pievienot {name}",
+      "notSetUp": "{name} šajā Soroi Deploy vēl nav iestatīts."
+    },
+    "gitConnections": {
+      "connectYourCode": "Pievieno savu kodu",
+      "gitConnections": "Git savienojumi",
+      "connected": "Pievienots:",
+      "soroiDeployStopsSeeing": "Soroi Deploy vairs neredz šos repozitorijus. Lietotnes, kas no tiem izvieto, vispirms jāizdzēš.",
+      "disconnect": "Atvienot",
+      "chooseGithubRepos": "Izvēlēties GitHub repozitorijus",
+      "githubAndGitlabAre": "GitHub un GitLab šajā Soroi Deploy vēl nav iestatīti. Joprojām vari izvietot attēlus no sava CI.",
+      "soroiDeployDeploysEvery": "Soroi Deploy izvieto katru push tavā zarā. Pievieno GitHub vai GitLab vienreiz un izvēlies repozitorijus, pievienojot lietotnes. Tavā repozitorijā nekas nemainās.",
+      "disconnectLabel": "Atvienot {provider} {account}",
+      "disconnectTitle": "Atvienot {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Ieteikumi"
+    },
+    "metricsTab": {
+      "liveUsage": "Pašreizējais lietojums",
+      "fromTheServerAgent": "no servera aģenta sirdspukstiem",
+      "cpu100IsOne": "CPU, 100% ir viens kodols",
+      "last24Hours": "Pēdējās 24 stundas",
+      "averageCpu": "Vidējais CPU",
+      "averageMemory": "Vidējā atmiņa",
+      "memoryNow": "Atmiņa tagad",
+      "imageOnDisk": "Attēls diskā",
+      "persistentData": "Pastāvīgie dati",
+      "restarts": "Restarti",
+      "memoryOfWhatThe": "Atmiņa no tā, ko serveris var dot",
+      "memoryOfLimit": "Atmiņa no tās {limit} MB limita",
+      "serverPageComparesOn": "Servera lapa salīdzina visas lietotnes serverī {name} un pasaka, kad laiks palielināt.",
+      "serverPageComparesAll": "Servera lapa salīdzina visas šī servera lietotnes un pasaka, kad laiks palielināt."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Pārvietot uz citu serveri",
+      "retryTheMove": "Mēģināt pārvietot vēlreiz",
+      "theWorkspaceHasNo": "Darbvietā nav cita gatava lietotņu servera. Vispirms palaid vienu.",
+      "pickAServer": "Izvēlies serveri",
+      "planTheMove": "Plānot pārvietošanu",
+      "moveTheApp": "Pārvietot lietotni",
+      "theMoveStartedIts": "Pārvietošana sākās. Tās gaita redzama lapas augšā.",
+      "moveStopped": "Pārvietošana uz {server} apstājās: {error}",
+      "theNewServer": "jaunais serveris",
+      "unknownError": "nezināma kļūda",
+      "explain": "Soroi Deploy nokopē datubāzi un pastāvīgo mapi, palaiž to pašu versiju jaunajā serverī un pārvieto domēnus. Lietotnes ar datiem uz dažām minūtēm nav pieejamas."
+    },
+    "moveProgress": {
+      "movingStepOf": "Pārvieto no {source} uz {target}. Solis {step} no {steps}: {phaseLabel}",
+      "moveProgress": "Pārvietošanas gaita",
+      "theMoveFailed": "Pārvietošana no {source} uz {target} neizdevās: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Pārvietošana no {source} uz {target} apstājās: {error}. Mēģini vēlreiz Iestatījumos.",
+      "theMoveFailedAnd": "Pārvietošana no {source} uz {target} neizdevās un tika atcelta: {error}. Lietotne atkal darbojas {sourceServer}.",
+      "theAppMovedDomains": "Lietotne pārvietota no {source} uz {target}. Domēniem ar savu DNS A ierakstam jānorāda uz jauno serveri; cilne Domēni rāda, kad tie to sasniedz."
+    },
+    "newApp": {
+      "appName": "Lietotnes nosaukums",
+      "lowercaseLettersDigitsAnd": "Mazie burti, cipari un defises.",
+      "source": "Avots",
+      "firstImageOptional": "Pirmais attēls (neobligāti)",
+      "yourCiSendsLater": "Tavs CI turpmākos attēlus sūta uz Soroi Deploy izvietošanas webhook. Lietotnes CI cilnē ir piemērs.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Serveris",
+      "port": "Ports",
+      "thePortYourApp": "Ports, ko lietotne klausās savā konteinerā. Lietotnes nekad nedala konteineru, tāpēc tās nevar sadurties: 3000 der visām. Soroi Deploy iestata PORT uz to.",
+      "domainOptional": "Domēns (neobligāti)",
+      "needsPostgres": "Vajag Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy iestata DATABASE_URL pirms pirmās izvietošanas.",
+      "perMonth": "Mēnesī",
+      "createApp": "Izveidot lietotni",
+      "addDomain": "Pievienot domēnu",
+      "buildRepo": "Būvēt {repo} ({branch}) no tā Dockerfile vai noteikt valodu",
+      "branch": "zars",
+      "buildYourRepoFrom": "Būvēt repozitoriju no tā Dockerfile vai noteikt valodu",
+      "runTheImagesYour": "Palaist attēlus, ko tavs CI sūta uz Soroi Deploy izvietošanas hook",
+      "launchASmallApp": "Palaist nelielu lietotņu serveri ar Docker, HTTPS un ikdienas rezerves kopijām",
+      "runOn": "Palaist to serverī {server}, blakus citām lietotnēm",
+      "runOnYours": "Palaist to tavā serverī, blakus citām lietotnēm",
+      "serveOn": "Pasniegt to adresē {url} ar automātisku HTTPS",
+      "deployNowAndAgain": "Izvietot tagad un atkal pēc katra push",
+      "waitForTheFirst": "Gaidīt pirmo attēlu no tava CI",
+      "githubOrGitlabRepo": "GitHub vai GitLab repozitorijs",
+      "imageFromMyCi": "Attēls no mana CI",
+      "exclVatBilledBy": "Bez PVN. Rēķins pa stundām, ne vairāk kā šī cena.",
+      "appsShareTheServer": "Lietotnes dala serveri, par kuru tu jau maksā.",
+      "reviewPlan": "Pārskatīt plānu",
+      "nothingHappensUntilYou": "Nekas nenotiek, kamēr neapstiprini plānu nākamajā ekrānā.",
+      "theFirstDeployStarts": "Pirmā izvietošana sākas uzreiz. Tās tiešsaistes žurnāls atveras pēc tam."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Lai izvēlētos repozitoriju, pievieno GitHub vai GitLab. Pēc tam atgriezīsies šeit.",
+      "account": "Konts",
+      "repository": "Repozitorijs",
+      "branch": "Zars",
+      "everyPushToIt": "Katrs push uz to izvieto.",
+      "noReposSharedWith": "Ar Soroi Deploy nav kopīgots neviens repozitorijs",
+      "searchRepos": "Meklēt repozitorijus",
+      "noRepoMatches": "Neviens repozitorijs neatbilst.",
+      "searchBranches": "Meklēt zarus",
+      "pickARepoFirst": "Vispirms izvēlies repozitoriju",
+      "noBranchMatches": "Neviens zars neatbilst."
+    },
+    "serverChoice": {
+      "server": "Serveris",
+      "newSmallServer": "Jauns mazs serveris",
+      "mo": "{cents}/mēn.",
+      "stillSettingUpThe": "Vēl tiek iestatīts. Lietotne tiks izvietota, kad tas būs gatavs.",
+      "pricesAreUnavailableRight": "Cenas pašlaik nav pieejamas.",
+      "fits": "Der: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Attēli no CI",
+      "yourCiSendsEach": "Tavs CI sūta katru jauno attēlu uz Soroi Deploy izvietošanas hook.",
+      "deployEachImageCi": "Izvietot katru CI nosūtīto attēlu uzreiz",
+      "startCommand": "Palaišanas komanda",
+      "replacesTheCmdOf": "Aizstāj katra attēla CMD. Tukšs: katrs attēls palaiž savu CMD. Attēlus būvē CI, tāpēc būvēšanas režīms, saknes mape un Dockerfile ceļš neattiecas.",
+      "build": "Būvēšana",
+      "buildTimeVariablesReach": "Būvēšanas mainīgie Dockerfile sasniedz tikai kā BuildKit noslēpumi, nekad kā build args.",
+      "branch": "Zars",
+      "rootDirectory": "Saknes mape",
+      "forAMonorepoE": "Monorepozitorijam, piem., apps/web.",
+      "buildMode": "Būvēšanas režīms",
+      "buildCommand": "Būvēšanas komanda",
+      "emptyTheDetectedDefault": "Tukšs: noteiktā noklusējuma komanda.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Dockerfile ceļš",
+      "emptyTheImageS": "Tukšs: paša attēla komanda.",
+      "run": "Palaišana",
+      "port": "Ports",
+      "insideTheAppS": "Lietotnes pašas konteinerā, tāpēc tas nevar sadurties ar citām lietotnēm. Soroi Deploy iestata PORT uz to un sūta tur trafiku.",
+      "healthCheckPath": "Veselības pārbaudes ceļš",
+      "mustAnswer2xxOr": "Jāatbild ar 2xx vai 3xx, pirms trafiks tiek pārslēgts.",
+      "releaseCommand": "Release komanda",
+      "runsOnceInThe": "Izpildās vienreiz jaunajā versijā pirms trafika pārslēgšanas, piem., migrācijas. Attēlam vajag sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Pastāvīgā mape",
+      "filesHereSurviveDeploys": "Faili šeit saglabājas pēc izvietošanām un restartiem, piem., /app/data lietotnei, kas raksta data/board.json. Tukšs, ja nevajag.",
+      "appData": "/app/data",
+      "resources": "Resursi",
+      "reservedMemory": "Rezervētā atmiņa",
+      "inMbFrom64": "MB, no 64 līdz 65536.",
+      "reservedCpu": "Rezervētais CPU",
+      "coresEG0": "Kodoli, piem., 0.5.",
+      "reset": "Atiestatīt",
+      "saveSettings": "Saglabāt iestatījumus",
+      "usesYourDockerfileWhen": "Izmanto tavu Dockerfile, ja repozitorijā tāds ir, citādi nosaka valodu.",
+      "alwaysBuildsTheDockerfile": "Vienmēr būvē zemāk norādīto Dockerfile.",
+      "detectsNodePhpPython": "Nosaka Node, PHP, Python, Go vai statiskos failus un būvē bez Dockerfile.",
+      "usesFreeMemoryAnd": "Izmanto brīvo atmiņu un CPU, kad vajag, piem., būvēšanai vai slodzes lēcieniem, un piekāpjas rezervētām lietotnēm. Labākais lietotnēm, kas lielākoties dīkstāvē.",
+      "keepsThisMemoryAnd": "Tur šo atmiņu un CPU brīvu lietotnei. Lietotne nevar izmantot vairāk. Labākais lietotnēm, kurām vienmēr jāatbild ātri.",
+      "eachImageGoesLive": "Katrs attēls kļūst tiešsaistē, tiklīdz CI to nosūta.",
+      "theNewestImageWaits": "Jaunākais attēls gaida, līdz nospiedīsi Izvietot.",
+      "pushesToItDeploy": "Push uz to izvieto.",
+      "deploysOnlyWhenYou": "Izvieto tikai tad, kad nospied Izvietot.",
+      "deployOnPushTo": "Izvietot pēc katra push uz {branch}",
+      "deployOnPush": "Izvietot pēc katra push uz zaru",
+      "auto": "Auto",
+      "detectLanguage": "Noteikt valodu",
+      "serverResourcesUsed": "Serverim {name} ir {cores} vCPU un {memory} GB atmiņas, pašlaik izmantoti {used} GB.",
+      "serverResources": "Serverim {name} ir {cores} vCPU un {memory} GB atmiņas.",
+      "reserved": "Rezervēts",
+      "changesTakeEffectWith": "Izmaiņas stājas spēkā ar nākamo izvietošanu.",
+      "noChangesYet": "Izmaiņu vēl nav."
+    },
+    "sourceCard": {
+      "source": "Avots",
+      "thenCommitAWorkflow": "Tad iecommito workflow no",
+      "ciTab": "CI cilnes",
+      "buildOnTheServer": "Būvēt serverī no git?",
+      "everyDeployBuildsThe": "Katra izvietošana atkal būvē zaru lietotnes serverī. Tagad nekas netiek restartēts: darbojošā versija turpina strādāt līdz nākamajai izvietošanai.",
+      "buildFromGit": "Būvēt no git",
+      "keepTheStartCommand": "Paturēt palaišanas komandu CI attēliem",
+      "runImagesFromCi": "Tā vietā palaist attēlus no CI",
+      "runImagesFromCi2": "Palaist attēlus no CI?",
+      "forAppsTooHeavy": "Lietotnēm, kas ir par smagu būvēšanai šajā serverī. Push vairs neizvieto; tavs CI būvē attēlu un sūta to uz Soroi Deploy. Tagad nekas netiek restartēts. Soroi Deploy patur saiti ar repozitoriju, tāpēc atgriešanās ir viens solis.",
+      "runImagesFromCi3": "Palaist attēlus no CI",
+      "changeSource": "Mainīt avotu",
+      "yourCiBuildsThe": "Tavs CI būvē attēlu un sūta to uz Soroi Deploy izvietošanas hook. Serverī nekas netiek būvēts.",
+      "buildThisRepositoryOn": "Būvēt šo repozitoriju serverī",
+      "buildsRepo": "Soroi Deploy būvē {repo} serverī katrai izvietošanai.",
+      "buildsTheRepo": "Soroi Deploy būvē repozitoriju serverī katrai izvietošanai.",
+      "buildRepo": "Būvēt {repo} serverī",
+      "replacesCmd": "{command} aizstāj katra attēla CMD.",
+      "restoresCmd": "Katrs attēls palaiž savu CMD. Atgriešanās pie git atjauno {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Pieslēdzies kā root ar kādu no savām <link>SSH atslēgām</link>.",
+      "sshIntoTheApp": "SSH lietotnes konteinerā",
+      "theAppHasNo": "Lietotnei vēl nav darbojoša konteinera. Vispirms izvieto to.",
+      "sshIntoTheServer": "SSH serverī",
+      "eachDeployStartsA": "Katra izvietošana palaiž jaunu konteineru ar jaunu nosaukumu. Komanda izmanto aktīvo.",
+      "filesYouChangeIn": "Konteinerā mainītie faili pazūd pēc nākamās izvietošanas.",
+      "onlyFilesIn": "Pēc nākamās izvietošanas saglabājas tikai faili mapē {path}."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Tiešsaistes skaitļu vēl nav. Tie nāks ar nākamo sirdspukstu.",
+      "cpu": "CPU",
+      "memory": "Atmiņa"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Izvēlies lietotni"
+    },
+    "deployCommit": {
+      "rollbackTo": "Atgriezt uz #{number}",
+      "rollback": "Atgriezt"
+    },
+    "limitPicker": {
+      "customValue": "{label}, pielāgota vērtība"
+    },
+    "status": {
+      "notDeployedYet": "Vēl nav izvietots",
+      "deploying": "Izvieto",
+      "live": "Tiešsaistē",
+      "deployFailed": "Izvietošana neizdevās",
+      "stopped": "Apturēts",
+      "queued": "Rindā",
+      "building": "Būvē",
+      "releasing": "Release",
+      "failed": "Neizdevās",
+      "cancelled": "Atcelts",
+      "replaced": "Aizstāts",
+      "waitingForDns": "Gaida DNS",
+      "active": "Aktīvs",
+      "notReachable": "Nav sasniedzams",
+      "offline": "Bezsaistē",
+      "diskImage": "attēls {size}",
+      "diskData": "dati {size}",
+      "diskLine": "Disks {size} · {parts}",
+      "noAppsYet": "Lietotņu vēl nav",
+      "fitNoData": "{apps}, tiešsaistes datu vēl nav",
+      "fitFree": "{apps}, {free}% RAM brīvs"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Manuāla izvietošana",
+      "fromCi": "No CI",
+      "rollback": "Atgriešana",
+      "restartWithNewSettings": "Restarts ar jauniem iestatījumiem",
+      "movedToAnotherServer": "Pārvietots uz citu serveri",
+      "securityPatch": "Drošības ielāps"
+    },
+    "advice": {
+      "upgrade": "Uzlabot uz {type} ({delta})",
+      "move": "Pārvietot {app} uz jaunu serveri"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "caur MCP",
+      "for": "lietotnei {name}",
+      "assistant": "Asistents",
+      "operator": "Operators",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Dzēsts lietotājs"
+    },
+    "auditEventItem": {
+      "subject": "Objekts",
+      "hideDetails": "Slēpt detaļas"
+    },
+    "auditFilters": {
+      "event": "Notikums",
+      "subject": "Objekts",
+      "clearSubjectFilter": "Notīrīt objekta filtru",
+      "allEvents": "Visi notikumi",
+      "allSubjects": "Visi objekti"
+    },
+    "auditTimeline": {
+      "auditLog": "Audita žurnāls",
+      "everyChangeInThis": "Katra izmaiņa šajā darbvietā: kas to plānoja, kas apstiprināja un kas izpildījās. Aģentu darbības redzamas plazmas krāsā.",
+      "loadOlderEvents": "Ielādēt vecākus notikumus",
+      "noEventsMatch": "Neviens notikums neatbilst",
+      "noEventsYet": "Notikumu vēl nav",
+      "clearAFilterTo": "Notīri kādu filtru, lai redzētu vairāk.",
+      "changesToThisWorkspace": "Izmaiņas šajā darbvietā parādās šeit."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Atvienot",
+      "location": "Atrašanās vieta",
+      "folder": "Mape",
+      "detachBucket": "Atvienot bucket",
+      "appStorageIsNot": "Lietotņu krātuve šajā Soroi Deploy vēl nav iestatīta. Operators iestata APP_BUCKETS_S3_ACCESS_KEY un APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Glabā augšupielādes bucket, lai tās saglabātos arī tad, ja serveris pazūd.",
+      "noBucketsYet": "Bucket vēl nav.",
+      "thenAttachItHere": ", tad piesaisti to šeit.",
+      "createOneInBuckets": "Izveido to sadaļā Buckets",
+      "keepUploadsInA2": "Glabā augšupielādes bucket, lai tās saglabātos arī tad, ja serveris pazūd. Vairākas lietotnes var dalīt vienu bucket.",
+      "searchBuckets": "Meklēt buckets…",
+      "ownFolderInThe": "Sava mape bucket",
+      "attachBucket": "Piesaistīt bucket",
+      "soroiDeploySetsThese": "Soroi Deploy tos iestata katrā izvietošanā. Tavi mainīgie ar tādiem pašiem nosaukumiem ir noteicošie.",
+      "wholeBucket": "Viss bucket",
+      "theAppGetsThe": "Lietotne saņem visu bucket.",
+      "attached": "Bucket piesaistīts lietotnei {app}.",
+      "detached": "Bucket atvienots no lietotnes {app}.",
+      "filesSurvive": "Faili bucket {bucket} saglabājas pēc izvietošanām un servera zuduma.",
+      "ownFolder": "Lietotne saņem {prefix} kā S3_PREFIX, lai tā nepārrakstītu citu lietotņu failus."
+    },
+    "bucketList": {
+      "missing": "trūkst",
+      "none": "Nav",
+      "actions": "Darbības",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "S3 objektu krātuve failiem, ko glabā tavas lietotnes: augšupielādes, attēli, eksporti. Tie saglabājas arī servera zuduma gadījumā.",
+      "objectStorageIsBilled": "Object Storage tiek apmaksāta atsevišķi.",
+      "seeObjectStoragePrices": "Skatīt Object Storage cenas",
+      "appStorageIsNot": "Lietotņu krātuve šajā Soroi Deploy vēl nav iestatīta. Operators iestata APP_BUCKETS_S3_ACCESS_KEY un APP_BUCKETS_S3_SECRET_KEY, atslēgas no atsevišķa Object Storage projekta.",
+      "noBucketsYet": "Bucket vēl nav",
+      "createABucketThen": "Izveido bucket, tad piesaisti to lietotnei tās iestatījumos. Soroi Deploy iestata S3 mainīgos izvietošanas laikā.",
+      "wholeBucket": "viss bucket"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Nav pieejams šajā Soroi Deploy",
+      "bucketsAreOnlyFor": "Buckets ir tikai šī Soroi Deploy īpašniekam."
+    },
+    "createBucketDialog": {
+      "createBucket": "Izveidot bucket",
+      "aPrivateS3Bucket": "Privāts S3 bucket. Piesaisti to lietotnēm to iestatījumos.",
+      "name": "Nosaukums",
+      "n3To63Lowercase": "No 3 līdz 63 mazajiem burtiem, cipariem un defisēm. Unikāls visā Object Storage.",
+      "location": "Atrašanās vieta",
+      "pickTheOneNext": "Izvēlies to, kas ir blakus taviem lietotņu serveriem.",
+      "cancel": "Atcelt"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Dzēst bucket"
+    },
+    "created": "Bucket “{name}” izveidots.",
+    "deleted": "Bucket “{name}” dzēsts.",
+    "deleteLabel": "Dzēst bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Komandu palete",
+      "searchPagesAndActions": "Meklēt lapas un darbības…",
+      "esc": "esc",
+      "noPageOrAction": "Neviena lapa vai darbība neatbilst.",
+      "recent": "Nesenie",
+      "move": "pārvietot",
+      "open": "atvērt",
+      "toggle": "pārslēgt",
+      "rebootServer": "Pārstartēt serveri",
+      "deploy": "Izvietot",
+      "goTo": "Doties uz"
+    },
+    "resourceCommands": {
+      "apps": "Lietotnes",
+      "servers": "Serveri",
+      "resources": "Resursi"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi lietotnes"
+    },
+    "newApp": "Jauna lietotne",
+    "launchServer": "Palaist serveri",
+    "actions": "Darbības",
+    "goTo": "Doties uz",
+    "openFirewall": "Atvērt ugunsmūri {name}",
+    "openResource": "Atvērt {name}",
+    "deployApp": "Izvietot {name}",
+    "detailDeploy": "izvietot",
+    "appLogs": "{name} žurnāli",
+    "detailLastDeploy": "pēdējā izvietošana",
+    "rebootServer": "Pārstartēt {name}",
+    "detailReboot": "pārstartēt"
+  },
+  "common": {
+    "exclVat": "{price}, bez PVN",
+    "perMonth": "{price}/mēn.",
+    "now": "{price} tagad",
+    "confirm": "Apstiprināt",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} d"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Izmaksas",
+      "whatYourCloudResources": "Cik tavi mākoņa resursi maksā mēnesī, bez PVN.",
+      "pricesAreUnavailableRight": "Cenas pašlaik nav pieejamas, tāpēc Soroi Deploy nevar saskaitīt tavas izmaksas. Mēģini vēlreiz pēc dažām minūtēm.",
+      "nothingToPayFor": "Vēl nav par ko maksāt",
+      "serversExtraDisksAnd": "Serveri, papildu diski un IP adreses parādās šeit ar mēneša cenu.",
+      "launchServer": "Palaist serveri",
+      "totalPerMonth": "Kopā mēnesī",
+      "soroiDeployItself": "Pats Soroi Deploy",
+      "theServerSoroiDeploy": "Serveris, uz kura darbojas Soroi Deploy. To redzi tikai tu.",
+      "servers": "Serveri",
+      "otherResources": "Citi resursi",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· apmaksā atsevišķi.",
+      "seeObjectStoragePrices": "Skatīt Object Storage cenas",
+      "note": "Aplēse pēc pašreizējām cenrāža cenām, bez PVN. Serveri tiek apmaksāti pa stundām, ne vairāk kā mēneša cena. Galavārds ir tavam rēķinam.",
+      "notInThePrice": "Nav cenrādī",
+      "unpriced": "{count, plural, zero {# vienību nav cenrādī, un tās netiek ieskaitītas.} one {# vienība nav cenrādī un netiek ieskaitīta.} other {# vienības nav cenrādī un netiek ieskaitītas.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Nav cenrādī"
+    },
+    "otherCostRow": {
+      "extraDisk": "Papildu disks",
+      "primaryIp": "Primārā IP",
+      "floatingIp": "Peldošā IP",
+      "loadBalancer": "Slodzes balansētājs",
+      "snapshot": "Momentuzņēmums"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, zero {# domēnu} one {# domēns} other {# domēni}}",
+    "buckets": "{count, plural, zero {# bucket} one {# bucket} other {# bucket}}",
+    "servers": "{count, plural, zero {# serveru} one {# serveris} other {# serveri}}",
+    "rules": "{count, plural, zero {# noteikumu} one {# noteikums} other {# noteikumi}}",
+    "firewalls": "{count, plural, zero {# ugunsmūru} one {# ugunsmūris} other {# ugunsmūri}}",
+    "apps": "{count, plural, zero {# lietotņu} one {# lietotne} other {# lietotnes}}",
+    "volumes": "{count, plural, zero {# sējumu} one {# sējums} other {# sējumi}}",
+    "keys": "{count, plural, zero {# atslēgu} one {# atslēga} other {# atslēgas}}",
+    "databases": "{count, plural, zero {# datubāzu} one {# datubāze} other {# datubāzes}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Pārvaldīts Postgres Soroi · Soroi Deploy",
+      "description": "Pārvaldīts Postgres datubāzu pakalpojums: rezerves kopijas ik pēc dažām minūtēm, atjaunošana uz jebkuru pēdējo 14 dienu minūti, privāta vai publiska piekļuve. Mēneša cenas no Soroi Deploy."
+    },
+    "hero": {
+      "title": "Palaid pārvaldītu Postgres datubāzi Soroi",
+      "lead": "Izvēlies izmēru un atrašanās vietu un iekopē savienojuma virkni savā lietotnē. Soroi Deploy uztur datubāzi darbībā un visu dienu veido tās rezerves kopijas.",
+      "create": "Izveidot datubāzi",
+      "agent": "Iestatīt to ar AI aģentu",
+      "invited": "Soroi Deploy pagaidām ir atvērts uzaicinātām darbvietām.",
+      "anatomyLabel": "Savienojuma virkne, ko saņem, pa daļām"
+    },
+    "anatomy": {
+      "user": "Tavs lietotājs",
+      "password": "Parādīta vienreiz",
+      "host": "Privātā adrese",
+      "database": "Tava pirmā datubāze",
+      "tls": "Vienmēr TLS"
+    },
+    "engines": {
+      "title": "Kādas datubāzes",
+      "text": "PostgreSQL 17 vai 16, ja tavai lietotnei to vajag. Pievieno tai datubāzes un lietotājus, kad vien vajag. MySQL, MariaDB un Redis netiek piedāvāti."
+    },
+    "plans": {
+      "title": "Izmēri un cenas",
+      "text": "Katrai datubāzei ir savs CPU, atmiņa un disks. Neviena cita vaicājumi uz tās nedarbojas.",
+      "columns": {
+        "size": "Izmērs",
+        "cpu": "CPU",
+        "memory": "Atmiņa",
+        "disk": "Disks",
+        "price": "Mēnesī"
+      },
+      "sizes": {
+        "small": "Mazs",
+        "medium": "Vidējs",
+        "large": "Liels",
+        "xlarge": "Ļoti liels"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB atmiņas, {diskGb} GB diska",
+      "noPrice": "Formā",
+      "priced": "Cenas bez PVN, datubāzei vietā {city}. Rezerves kopijas iekļautas. Maksā pa stundām, nekad vairāk kā mēneša cena.",
+      "unpriced": "Cenas pašlaik nav pieejamas. Forma parāda mēneša cenu, pirms kaut kas sākas.",
+      "grow": "Palielini disku jebkurā laikā bez dīkstāves. Lielākam izmēram vajag dažu minūšu restartu."
+    },
+    "included": {
+      "title": "Ko tu saņem",
+      "backups": {
+        "name": "Rezerves kopijas",
+        "text": "Katra izmaiņa 5 minūšu laikā nonāk šifrētā rezerves krātuvē. Pilna kopija katru nedēļu, mazāka katru dienu, visas glabā 14 dienas."
+      },
+      "restore": {
+        "name": "Atjaunošana",
+        "text": "Izvēlies jebkuru pēdējo 14 dienu minūti. Kopija sākas kā jauna datubāze blakus vecajai, tāpēc nekas netiek pārrakstīts."
+      },
+      "tested": {
+        "name": "Pārbaudītas rezerves kopijas",
+        "text": "Reizi nedēļā Soroi Deploy pats atjauno rezerves kopiju un pārbauda, vai dati ir vietā."
+      },
+      "private": {
+        "name": "Privātā piekļuve",
+        "text": "Pēc noklusējuma datubāzi sasniedz tikai tavas lietotnes tajā pašā reģionā, caur privātu tīklu."
+      },
+      "public": {
+        "name": "Publiskā piekļuve",
+        "text": "Ieslēdz, lai pieslēgtos no klēpjdatora vai cita mākoņa. Ielaiž tikai tevis norādītos IP diapazonus, vienmēr caur TLS."
+      },
+      "connection": {
+        "name": "Savienojuma informācija",
+        "text": "Hosts, ports, lietotājs un gatava savienojuma virkne ar piemēriem psql, Node, Prisma, PHP un Python. Parole tiek parādīta vienreiz. Jaunu vari izveidot jebkurā laikā."
+      },
+      "live": {
+        "name": "Tiešsaistes skaitļi",
+        "text": "CPU, savienojumi un diska lietojums darbības laikā."
+      }
+    },
+    "start": {
+      "title": "No reģistrācijas līdz savienojuma virknei",
+      "account": {
+        "title": "Izveido Soroi kontu",
+        "text": "Viens konts visām Soroi lietotnēm. Datubāzes forma atveras uzreiz pēc tam."
+      },
+      "size": {
+        "title": "Izvēlies izmēru un atrašanās vietu",
+        "text": "Mēneša cenu redzi, pirms kaut kas sākas."
+      },
+      "connect": {
+        "title": "Pieslēdz savu lietotni",
+        "text": "Datubāze ir gatava dažās minūtēs. Iekopē savienojuma virkni savā lietotnē."
+      }
+    },
+    "agent": {
+      "title": "Vai pajautā savam AI aģentam",
+      "text": "Soroi Deploy rīki ir daļa no Soroi MCP. Tavs aģents plāno datubāzi, tu apstiprini cenu Soroi Deploy, un aģents saņem savienojuma datus tavai lietotnei.",
+      "password": "Parole nekad neiet caur aģentu. Tu to redzi vienreiz Soroi Deploy.",
+      "addLabel": "Pievieno Soroi Claude Code",
+      "promptLabel": "Tad pajautā",
+      "prompt": "Izveido mazu Postgres 17 datubāzi ar nosaukumu shop Helsinkos. Tad parādi, kā pieslēgt manu lietotni.",
+      "toolsLabel": "Rīki, ko tavs aģents var izmantot"
+    },
+    "closing": {
+      "title": "Sāc ar mazu datubāzi",
+      "priced": "{price} mēnesī, bez PVN. Palielini to līdz ar savu lietotni.",
+      "unpriced": "Palielini to līdz ar savu lietotni."
+    },
+    "copy": {
+      "command": "komanda",
+      "prompt": "uzvedne"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Datubāzes",
+      "noDatabasesYet": "Datubāzu vēl nav",
+      "aManagedDatabaseRuns": "Pārvaldīta datubāze darbojas savā serverī, ar rezerves kopijām un atjaunošanu uz jebkuru minūti. Bezmaksas Postgres darbojas lietotnes serverī, viena datubāze katrai lietotnei.",
+      "addToAnApp": "Pievienot lietotnei",
+      "createDatabase": "Izveidot datubāzi",
+      "createAManagedPostgres": "Izveido pārvaldītu Postgres savā serverī vai atver lietotnes cilni Datubāze, lai iegūtu bezmaksas datubāzi lietotnes serverī."
+    },
+    "copy": {
+      "password": "parole",
+      "connectionString": "savienojuma virkne"
+    },
+    "backupsPanel": {
+      "backups": "Rezerves kopijas",
+      "fullBackup": "Pilna rezerves kopija",
+      "changesSinceTheLast": "Izmaiņas kopš pēdējās pilnās rezerves kopijas",
+      "restorableToTheMinute": "Atjaunojama līdz minūtei",
+      "restoreTo": "Atjaunot uz",
+      "startsFromTheBackup": "· sākas no rezerves kopijas {moment}",
+      "orPickABackup": "Vai izvēlies rezerves kopiju",
+      "type": {
+        "full": "Pilna",
+        "changes": "Izmaiņas"
+      },
+      "theBackupOf": "rezerves kopija {moment}",
+      "window": "Atjauno uz jebkuru minūti no {from} līdz {to}. Glabā {days} dienas.",
+      "firstBackup": "Pirmā rezerves kopija tiek veidota, tiklīdz datubāze ir gatava.",
+      "failed": "Neizdevās"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Izveidot datubāzi",
+      "managedPostgres": "Pārvaldīta Postgres datubāze ar rezerves kopijām un atjaunošanu uz jebkuru minūti. Soroi Deploy parādīs paroli vienreiz.",
+      "loadingSizesAndPrices": "Ielādē izmērus un cenas",
+      "databasesAreNotAvailable": "Datubāzes šajā Soroi Deploy vēl nav pieejamas. Operators nav iestatījis rezerves kopiju krātuvi.",
+      "name": "Nosaukums",
+      "lowercaseLettersDigitsAnd": "Mazie burti, cipari un defises.",
+      "size": "Izmērs",
+      "youCanGrowIt": "Vēlāk to vari palielināt iestatījumos.",
+      "location": "Atrašanās vieta",
+      "allowConnectionsFromThe": "Atļaut savienojumus no interneta",
+      "offIsSafestOnly": "Izslēgts ir drošāk: pieslēgties var tikai tavi serveri. Ieslēdz, lai pieslēgtos no klēpjdatora vai cita mākoņa. Ielaiž tikai tevis norādītos IP diapazonus, un vienmēr caur TLS.",
+      "moreOptions": "Vairāk iespēju",
+      "postgresVersion": "Postgres versija",
+      "perMonthExclVat": "mēnesī, bez PVN. Rezerves kopijas iekļautas.",
+      "cancel": "Atcelt",
+      "reviewAndCreate": "Pārskatīt un izveidot",
+      "databaseCreatedSaveIts": "Datubāze izveidota. Saglabā tās paroli nākamajā lapā.",
+      "enterAName": "Ievadi nosaukumu.",
+      "addAtLeastOne": "Pievieno vismaz vienu IP diapazonu vai izslēdz piekļuvi no interneta.",
+      "whereYourServersRun": "Kur darbojas tavi serveri, lai tie pieslēgtos caur privāto tīklu.",
+      "yourServersReachIt": "Tavi serveri to sasniedz caur privāto tīklu tajā pašā reģionā."
+    },
+    "databaseDetail": {
+      "databases": "Datubāzes",
+      "noBackupYet": "Rezerves kopijas vēl nav",
+      "connect": "Pieslēgties",
+      "overview": "Pārskats",
+      "backups": "Rezerves kopijas",
+      "settings": "Iestatījumi",
+      "lastBackup": "Pēdējā rezerves kopija {ago}",
+      "perMonth": "{price} mēnesī"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Vēl nav",
+      "managedDatabases": "Pārvaldītas datubāzes"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Atjaunot uz šo laiku",
+      "nameOfTheNew": "Jaunās datubāzes nosaukums",
+      "cancel": "Atcelt",
+      "reviewRestore": "Pārskatīt atjaunošanu",
+      "restoreIntoNewDatabase": "Atjaunot jaunā datubāzē",
+      "enterAName": "Ievadi nosaukumu.",
+      "holdsTheDataAs": "Satur datus tādus, kādi tie bija, kad šī rezerves kopija beidzās.",
+      "restoring": "Atjauno datubāzē “{copy}”. “{name}” turpina darboties.",
+      "title": "Atjaunot uz {point}",
+      "description": "Soroi Deploy atjauno JAUNĀ datubāzes serverī. “{name}” turpina darboties. Pārslēdzies, kad esi pārbaudījis kopiju.",
+      "holdsAt": "Satur datus tādus, kādi tie bija {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Atvērt kopiju",
+      "switchOver": "Pārslēgties",
+      "switchedOverYourApps": "Pārslēgts. Tavas lietotnes tagad sasniedz atjaunoto kopiju.",
+      "isCopy": "Šī ir “{name}” atjaunota kopija",
+      "ready": "Atjaunotā kopija “{name}” ir gatava",
+      "description": "Vispirms pārbaudi tajā esošos datus. Pārslēgšanās piešķir kopijai “{name}” nosaukumu un privāto adresi, tāpēc tavas lietotnes to sasniedz bez izmaiņām. “{name}” apstājas un paliek {days} dienas."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Pievienot datubāzi vai lietotāju",
+      "whatToAdd": "Ko pievienot",
+      "name": "Nosaukums",
+      "lowercaseLettersDigitsAnd": "Mazie burti, cipari un pasvītras.",
+      "fullAccessToDatabase": "Pilna piekļuve datubāzei",
+      "leaveEmptyForA": "Atstāj tukšu, lai izveidotu pieteikšanos vēl bez piekļuves.",
+      "cancel": "Atcelt",
+      "anEmptyPostgresDatabase": "Tukša Postgres datubāze tajā pašā serverī.",
+      "userCreatedRevealIts": "Lietotājs izveidots. Parādi tā paroli lapas augšā.",
+      "databaseCreated": "Datubāze izveidota.",
+      "addUser": "Pievienot lietotāju",
+      "addDatabase": "Pievienot datubāzi",
+      "createUser": "Izveidot lietotāju",
+      "createDatabase": "Izveidot datubāzi",
+      "kind": {
+        "database": "Datubāze",
+        "user": "Lietotājs",
+        "userText": "Pieteikšanās ar savu paroli. Nav superlietotājs."
+      },
+      "inside": "Datubāzē “{name}”. Bez maksas."
+    },
+    "backupNowButton": {
+      "backUpNow": "Veidot rezerves kopiju tagad",
+      "startBackup": "Sākt rezerves kopiju",
+      "backupStartedItShows": "Rezerves kopija sākta. Tā parādīsies laika joslā, kad beigsies."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Atjaunošanas laika punkts"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Atļautie IP diapazoni",
+      "allowedIpRange": "Atļautais IP diapazons",
+      "oneAddressLike203": "Viena adrese, piem., 203.0.113.7, vai diapazons, piem., 203.0.113.0/24.",
+      "add": "Pievienot",
+      "enterAnIpRange": "Ievadi IP diapazonu.",
+      "thisRangeIsIn": "Šis diapazons jau ir sarakstā.",
+      "remove": "Noņemt {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Adrese parādīsies šeit, kad serveris būs gatavs, pēc dažām minūtēm.",
+      "connection": "Savienojums",
+      "connectionString": "Savienojuma virkne",
+      "connectionString2": "savienojuma virkne",
+      "revealOnce": "Parādīt vienreiz",
+      "code": "Kods",
+      "pasteIntoYourApp": "Ielīmē savā lietotnē. Katrs piemērs izmanto TLS.",
+      "host": "Resursdators",
+      "port": "Ports",
+      "database": "Datubāze",
+      "user": "Lietotājs",
+      "fromYourServers": "No taviem serveriem",
+      "fromTheInternet": "No interneta",
+      "soroiDeployKeepsNo": "Soroi Deploy neglabā paroles kopiju. Kopējot tās vietā ir YOUR_PASSWORD.",
+      "thePasswordShowsOnly": "Parole ir redzama tikai līdz brīdim, kad aizej no šīs lapas.",
+      "yourServersConnectOver": "Tavi serveri savienojas caur privāto tīklu. Citas ierīces savienojas caur internetu no atļautajiem IP diapazoniem iestatījumos.",
+      "onlyYourServersIn": "Savienoties var tikai tavi serveri tajā pašā privātajā tīklā. Lai savienotos no citurienes, iestatījumos atļauj interneta piekļuvi."
+    },
+    "databasePowerMenu": {
+      "power": "Barošana",
+      "restartDatabase": "Restartēt datubāzi",
+      "connectionsDropForA": "Savienojumi uz dažām sekundēm pārtrūkst",
+      "restartPostgres": "Restartēt Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Bīstamā zona",
+      "deleteDatabase": "Dzēst datubāzi",
+      "deletesTheServerAnd": "Dzēš serveri un tā datus. Rezerves kopijas paliek {backupRetentionDays} dienas, tāpēc tās joprojām var atjaunot jaunā datubāzē.",
+      "deleted": "Datubāze “{name}” izdzēsta. Tās rezerves kopijas paliek {days} dienas."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Tiešsaistes rādītāji pašlaik nav pieejami. Pārlādē lapu, lai mēģinātu vēlreiz.",
+      "metricsAppearWhenThe": "Rādītāji parādās, kad Soroi Deploy aģents serverī pieteiksies, dažas minūtes pēc iestatīšanas.",
+      "live": "Tiešsaistē",
+      "agentReport": "aģenta ziņojums {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU parādās šeit, tiklīdz serveris par to ziņo.",
+      "connections": "Savienojumi",
+      "of": "no {maxConnections}",
+      "disk": "Disks",
+      "diskUsed": "Izmantotais disks",
+      "almostFullGrowThe": "Gandrīz pilns. Palielini disku iestatījumos.",
+      "postgresIsNotAnswering": "Postgres serverī neatbild. Mēģini restartēt no barošanas izvēlnes.",
+      "databases": "Datubāzes"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Interneta piekļuve",
+      "offByDefaultYour": "Pēc noklusējuma izslēgta. Tavi serveri vienmēr savienojas caur privāto tīklu.",
+      "allowConnectionsFromThe": "Atļaut savienojumus no interneta",
+      "onlyTheseIpRanges": "Caur ugunsmūri tiek tikai šie IP diapazoni. Savienojumiem jāizmanto TLS.",
+      "address": "Adrese:",
+      "reviewAccess": "Pārskatīt piekļuvi",
+      "updateAccess": "Atjaunināt piekļuvi",
+      "internetAccessUpdated": "Interneta piekļuve atjaunināta."
+    },
+    "resizeDatabaseCard": {
+      "size": "Izmērs",
+      "growTheDiskAny": "Disku vari palielināt jebkurā laikā. Lielākam serverim vajag īsu restartu.",
+      "diskSizeInGb": "Diska izmērs GB",
+      "growDisk": "Palielināt disku",
+      "serverSize": "Servera izmērs",
+      "now": "· pašlaik",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Servera izmēra maiņa restartē datubāzi. Rēķinies ar dažu minūšu dīkstāvi. Pārskatā redzama jaunā cena.",
+      "changeServerSize": "Mainīt servera izmēru",
+      "resizeDone": "Izmērs mainīts.",
+      "resizeWithDowntime": "Mainīt izmēru ar dīkstāvi",
+      "diskHint": "Pašlaik {gb} GB. Diski tikai aug. Bez dīkstāves."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Mainīt paroli",
+      "newPasswordSetReveal": "Jaunā parole iestatīta. Parādi to vienreiz, lai nokopētu."
+    },
+    "sizePicker": {
+      "size": "Izmērs",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB disks",
+      "notAvailableInThis": "Šajā atrašanās vietā nav pieejams",
+      "notHere": "Šeit nav"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Atjaunošanas testi",
+      "eachWeekSoroiDeploy": "Katru nedēļu Soroi Deploy atjauno tavas rezerves kopijas atsevišķā serverī un pārbauda datus. Tev nekas nav jādara.",
+      "pointInTimeChecked": "Pārbaudītais laika punkts",
+      "tablesChecked": "Pārbaudītās tabulas",
+      "rowsChecked": "Pārbaudītās rindas",
+      "error": "Kļūda",
+      "latestState": "Pēdējais stāvoklis",
+      "pointInTime": "Laika punkts",
+      "status": {
+        "passed": "izdevās",
+        "failed": "neizdevās",
+        "running": "notiek",
+        "scheduled": "ieplānots"
+      },
+      "none": "Automātiska atjaunošanas testa vēl nav. Pirmais notiek dienu pēc iestatīšanas.",
+      "last": "Pēdējais automātiskais atjaunošanas tests: {status} {ago}",
+      "passedWithIndex": "Atjaunots, datu un indeksu pārbaudes izdevās",
+      "passed": "Atjaunots, datu pārbaudes izdevās",
+      "failed": "Neizdevās"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} no {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Atjauno tavus datus",
+      "settingUpYourDatabase": "Iestata tavu datubāzi",
+      "changeInProgress": "Notiek izmaiņas",
+      "thisTakesAbout5": "Tas aizņem apmēram 5 minūtes. Vari aiziet no šīs lapas. Kad viss gatavs, statuss mainās uz “Darbojas”.",
+      "copyingDataFromThe": "Kopē datus no rezerves kopijām",
+      "installingPostgresAndThe": "Instalē Postgres un Soroi Deploy aģentu"
+    },
+    "status": {
+      "running": "Darbojas",
+      "startingUp": "Startē",
+      "restoring": "Atjauno",
+      "needsAttention": "Vajag uzmanību",
+      "stopped": "Apturēts",
+      "deleting": "Dzēš",
+      "deleted": "Izdzēsts"
+    },
+    "sizes": {
+      "small": "Mazs",
+      "medium": "Vidējs",
+      "large": "Liels",
+      "xlarge": "Ļoti liels"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Vienreizēja parole",
+      "passwordOnly": "Tikai parole:",
+      "copyItNowSoroi": "Nokopē to tagad. Soroi Deploy to parāda tikai šoreiz un neglabā kopiju. Pazaudēji?",
+      "iSavedIt": "Es to saglabāju",
+      "revealOnce": "Parādīt vienreiz",
+      "connectionString": "Savienojuma virkne lomai {role}",
+      "ready": "Lomas {role} parole ir gatava. Soroi Deploy to parāda vienreiz. Glabā to savā paroļu pārvaldniekā."
+    },
+    "connectionSnippets": {
+      "label": "{name} piemērs"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Darbojas",
+      "fromGithubActions": "{timeAgo} · no GitHub Actions",
+      "developmentBuild": "Izstrādes versija",
+      "memory": "Atmiņa {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Darbojas",
+      "lastBackupOfSoroi": "Pēdējā Soroi Deploy datubāzes rezerves kopija neizdevās: {lastError}",
+      "deployed": "{commit}, izvietots {ago}",
+      "devBuild": "Izstrādes versija",
+      "noBackup": "Soroi Deploy datubāzei vēl nav rezerves kopijas.",
+      "backedUp": "Datubāzes rezerves kopija izveidota {ago}, bloķēta līdz {day}.",
+      "backingUp": "Soroi Deploy datubāzes rezerves kopija tiek veidota tagad."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Jārīkojas: {domain} netika pagarināts",
+      "text": "Soroi Deploy nevarēja pagarināt {domain}: {reason}\n\nTas beidzas {date}. Soroi Deploy mēģinās vēlreiz rīt.\nAtjaunini savu karti sadaļā Norēķini: {billingUrl}\nVai pagarini to pats: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} tiek pagarināts pēc {days, plural, zero {# dienām} one {# dienas} other {# dienām}}",
+      "text": "{domain} tiek automātiski pagarināts pirms {date} (pēc {days, plural, zero {# dienām} one {# dienas} other {# dienām}}).\nSoroi Deploy no tavas kartes iekasē aptuveni {price} par vēl vienu gadu.\nJa gribi, lai tas beidzas, izslēdz automātisko pagarināšanu: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} beidzas pēc {days, plural, zero {# dienām} one {# dienas} other {# dienām}}",
+      "text": "{domain} beidzas {date} (pēc {days, plural, zero {# dienām} one {# dienas} other {# dienām}}). Automātiskā pagarināšana ir izslēgta.\nPagarini par {price}: {url}\nPēc beigām domēns pārstāj darboties, un kāds cits var to reģistrēt."
+    },
+    "transferDone": {
+      "subject": "{domain} tagad ir Soroi Deploy",
+      "complete": "{domain} pārsūtīšana ir pabeigta.",
+      "nameservers": "Soroi Deploy to novirzīja uz Soroi Deploy vārdu serveriem. Tavi DNS ieraksti Soroi Deploy tagad atbild par to.",
+      "nameserversLater": "Soroi Deploy vēl nevarēja to novirzīt uz Soroi Deploy vārdu serveriem un mēģinās vēlreiz stundas laikā.",
+      "renews": "Tas tiek pagarināts katru gadu, kamēr automātiskā pagarināšana ir ieslēgta: {url}"
+    },
+    "transferFailed": {
+      "subject": "{domain} pārsūtīšana neizdevās",
+      "failed": "{domain} pārsūtīšana uz Soroi Deploy neizdevās: {reason}",
+      "refundByHand": "Soroi Deploy atmaksā tavu maksājumu manuāli. Kad tas būs izdarīts, saņemsi e-pastu.",
+      "refunded": "Soroi Deploy atmaksāja tavu maksājumu.",
+      "retry": "Domēns paliek pie tava pašreizējā reģistratora. Pārbaudi, vai tas ir atbloķēts un autorizācijas kods ir pareizs, tad sāc pārsūtīšanu vēlreiz."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Soroi Account apstiprini, ka tas esi tu, un mēģini vēlreiz.",
+      "noBetterAuthUsersTo": "Nav better-auth lietotāju, ko importēt.",
+      "passOwnerWithOneOf": "Norādi --owner ar vienu no: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Atjaunota kopija jau pastāv. Vispirms izdzēs to (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Atjaunota kopija jau top. Pagaidi to un izdzēs, pirms atjauno citu.",
+      "appAlreadyHasADatabase": "Lietotnei “{appName}” jau ir datubāze.",
+      "appHasAccessToThe": "Lietotnei “{name}” jau ir piekļuve lietotnes “{name2}” datubāzei ar lomu “{role}”. Lai to mainītu, noņem to ar unshare_app_database.",
+      "appHasNoAccessTo": "Lietotnei “{name}” nav piekļuves lietotnes “{name2}” datubāzei.",
+      "appHasNoRestoredCopy": "Lietotnei “{name}” nav atjaunotas kopijas “{database}”.{value}",
+      "appHasNoServer": "Lietotnei “{name}” nav servera.",
+      "appHasNoSharedDatabase": "Lietotnei “{name}” nav koplietotas datubāzes.",
+      "appUsesItsOwnDatabase": "Lietotne “{name}” jau izmanto savu datubāzi.",
+      "appsAndRunOnDifferent": "Lietotnes “{name}” un “{name2}” darbojas dažādos serveros. Koplietota datubāze ir sasniedzama tikai no sava servera.",
+      "databaseAlreadyExistsPickAnother": "Datubāze “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "databaseNoLongerBelongsTo": "Datubāze “{database}” vairs nepieder nevienai lietotnei šajā serverī, tāpēc kopijai nebūtu īpašnieka. Vispirms pievieno datubāzi kādai lietotnei.",
+      "notABackupLabel": "Tā nav rezerves kopijas etiķete.",
+      "otherAppsUseThisDatabase": "Šo datubāzi izmanto citas lietotnes ({value}). Vispirms beidz to piekļuvi ar unshare_app_database.",
+      "pickAPointInTime": "Izvēlies laika punktu vai rezerves kopiju, ne abus.",
+      "restoreACopyFirstRestore": "Vispirms atjauno kopiju (restore_shared_postgres_copy) un pagaidi, līdz tā ir gatava.",
+      "roleIsReservedByPostgres": "Loma “{role}” ir rezervēta Postgres.",
+      "serverHasNoOfMemory": "Serverim “{name}” nav {formatMb} brīvas atmiņas atjaunotai kopijai. Vispirms aptur kādu lietotni vai palielini serveri.",
+      "serverHasOfMemoryIts": "Serverim “{name}” ir {formatMb} atmiņas. Tā lietotnes izmanto {formatMb2}, sistēma patur {formatMb3}, un Postgres vajag {formatMb4}. Palielini serveri, pārvieto kādu lietotni uz citu serveri vai izvēlies atsevišķu datubāzi.",
+      "sharedPostgresNotFound": "Koplietotais Postgres nav atrasts.",
+      "soroiDeployCannotRemove": "Soroi Deploy nevar noņemt {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy pašlaik nav brīvas rezerves kopiju krātuves. Mēģini vēlāk.",
+      "soroiDeployHasNoLocked": "Soroi Deploy vēl nav bloķēta rezerves kopiju bucket, tāpēc tas nepievieno datubāzi. Vispirms iestati OFFSITE_* vērtības Soroi Deploy .env failā (docs/mvp.md, 1.9. sadaļa).",
+      "theAppSOwnDatabase": "Lietotnes paša datubāze iestata {envKey}. Izmanto citu vides mainīgo, piemēram, POSTGRES_URL.",
+      "theAppSServerIs": "Lietotnes servera vairs nav.",
+      "theBackupStorageOfThis": "Šī servera rezerves kopiju krātuve nav gatava.",
+      "theCopyIsStillRestoring": "Kopija vēl tiek atjaunota. Izdzēs to, kad tā ir gatava.",
+      "theDatabaseOfAppIs": "Lietotnes “{name}” datubāze vēl nav gatava.",
+      "theDatabaseOfAppIs2": "Lietotnes “{name}” datubāze nav gatava.",
+      "theRestoredCopyHasNo": "Atjaunotajā kopijā nav datubāzes “{database}”.",
+      "theServerOfThisPostgres": "Šī Postgres servera vairs nav.",
+      "theSharedPostgresFailed": "Koplietotais Postgres neizdevās: {value}",
+      "theSharedPostgresIsBeing": "Koplietotais Postgres tiek noņemts.",
+      "theSharedPostgresIsStill": "Koplietotais Postgres vēl startē. Mēģini vēlreiz pēc dažām minūtēm.",
+      "theSharedPostgresOnServer": "Koplietotais Postgres serverī “{name}” tiek noņemts. Mēģini vēlreiz pēc dažām minūtēm.",
+      "thereIsNoBackup": "Rezerves kopijas {backupLabel} nav.",
+      "thereIsNoBackupYet": "Rezerves kopijas vēl nav. Pirmā tiek veidota uzreiz pēc Postgres startēšanas.",
+      "thereIsNoRestoredCopy": "Nav atjaunotas kopijas, ko dzēst.",
+      "thisPasswordWasAlreadyShown": "Šī parole jau ir parādīta vai beigusies. Nomaini to, lai saņemtu jaunu.",
+      "thisServerHasNoBackup": "Šim serverim nav rezerves kopiju krātuves, tāpēc nav no kā atjaunot.",
+      "useCapitalLettersDigitsAnd": "Izmanto lielos burtus, ciparus un pasvītras.",
+      "wouldChangeHowPsqlAnd": "{envKey} mainītu to, kā psql un draiveri savienojas. Izmanto URL mainīgo, piemēram, POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Bojāti lietotnes žurnāli."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Vērtībā nedrīkst būt rindu pārnesumu.",
+      "addAVariable": "Pievieno mainīgo.",
+      "alreadyRoutesToAnApp": "{domain} jau novirza uz kādu lietotni. Vispirms noņem to tur.",
+      "anAppHasAtMost": "Lietotnei ir ne vairāk kā {MAX_ENV_VARS} mainīgie.",
+      "anAppNamedAlreadyExists": "Lietotne ar nosaukumu “{slug}” jau pastāv. Izvēlies citu nosaukumu.",
+      "appAlreadyBuildsFromGit": "Lietotne “{name}” jau tiek būvēta no git. Maini tās zaru ar app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Lietotne “{name}” jau darbina attēlus no CI.",
+      "appAlreadyRunsOnServer": "Lietotne “{name}” jau darbojas serverī “{name2}”.",
+      "appDeploysThroughThisConnection": "Lietotne “{name}” izvieto caur šo savienojumu. Vispirms izdzēs lietotni.",
+      "appHasADatabaseOn": "Lietotnei “{name}” ir datubāze servera koplietotajā Postgres. Vispirms noņem to ar remove_app_database (tās dati tiek dzēsti), tad izdzēs lietotni.",
+      "appHasAMoveThat": "Lietotnes “{name}” pārvietošana netika pabeigta. Vispirms mēģini to vēlreiz ar move_app.",
+      "appHasAMoveTo": "Lietotnes “{name}” pārvietošana uz serveri “{value}” netika pabeigta. Vispirms mēģini šo pārvietošanu vēlreiz.",
+      "appHasNo": "Lietotnei “{name}” nav {missing}.",
+      "appHasNoDomain": "Lietotnei “{name}” nav domēna {domain}.",
+      "appHasNoImageYet": "Lietotnei “{name}” vēl nav attēla. Tavs CI to izvieto caur izvietošanas hook.",
+      "appHasNoImageYet2": "Lietotnei “{name}” vēl nav attēla.",
+      "appHasNoRepositoryYet": "Lietotnei “{name}” vēl nav repozitorija. Norādi connectionId un repo.",
+      "appHasNotBeenDeployed": "Lietotne “{name}” vēl nav izvietota.",
+      "appHasRestoredCopiesRemove": "Lietotnei “{name}” ir atjaunotas kopijas ({value}). Vispirms noņem tās: pārvietošana paņem tikai lietotnes pašas datubāzi.",
+      "appIsAlreadyMoving": "Lietotne “{name}” jau tiek pārvietota.",
+      "appIsMovingToAnother": "Lietotne “{name}” tiek pārvietota uz citu serveri. Mēģini vēlreiz, kad pārvietošana ir pabeigta.",
+      "appNotFound": "Lietotne nav atrasta.",
+      "appRunsImagesFromCi": "Lietotne “{name}” darbina attēlus no CI, tāpēc Soroi Deploy to nebūvē un tās {names} netiktu piemēroti. No būvēšanas iestatījumiem attēlu lietotnes ņem tikai startCommand: tas aizstāj katra attēla CMD. Lai atkal būvētu serverī, izmanto app_change_source.",
+      "appServerFailedToSet": "Lietotņu servera “{name}” iestatīšana neizdevās{value} Palaid jaunu lietotņu serveri.",
+      "appServerIsStillSetting": "Lietotņu serveris “{name}” vēl tiek iestatīts. Mēģini vēlreiz, kad tas ir gatavs.",
+      "appServersAreNotAvailable": "Lietotņu serveri pašlaik nav pieejami. Mēģini vēlāk.",
+      "appUsesAnotherAppS": "Lietotne “{name}” izmanto citas lietotnes datubāzi ({value}). Vispirms beidz šo piekļuvi ar unshare_app_database: datubāze paliek savā serverī.",
+      "appsTheSharedPostgresAnd": "Lietotnēm ({formatMb}), koplietotajam Postgres ({formatMb2}) un sistēmai ({formatMb3}) vajag vairāk nekā servera {formatMb4}: palielini serveri vai pārvieto kādu lietotni uz jaunu serveri.",
+      "atMostVariables": "Ne vairāk kā {MAX_ENV_VARS} mainīgie.",
+      "cpuAveragedAndMemoryOver": "CPU 24 stundās vidēji bija {Math}% un atmiņa {Math2}%: šajā serverī ir vieta vairākām lietotnēm.",
+      "cpuAveragedOver24H": "{serverName}: CPU 24 stundās vidēji bija {Math}%. Tam var būt vajadzīgs lielāks serveris.",
+      "deploymentHasNoImageTo": "Izvietošanai #{number} nav attēla, ko palaist vēlreiz.",
+      "deploymentIsAlreadyLive": "Izvietošana #{number} jau ir tiešsaistē.",
+      "deploymentNeverWentLiveSo": "Izvietošana #{number} nekad nenonāca tiešsaistē, tāpēc nav uz ko atgriezties.",
+      "deploymentNotFound": "Izvietošana nav atrasta.",
+      "deploymentOfAppIsStill": "Lietotnes “{name}” izvietošana #{number} vēl notiek. Pārvieto lietotni, kad tā beigsies.",
+      "domainNotFound": "Domēns nav atrasts.",
+      "enterADomainLikeShop": "Ievadi domēnu, piemēram, shop.example.com.",
+      "enterAName": "Ievadi nosaukumu.",
+      "gitConnectionNotFound": "Git savienojums nav atrasts.",
+      "githubDidNotConfirmThat": "GitHub neapstiprināja, ka vari pārvaldīt šo instalāciju.",
+      "githubIsNotSetUp": "GitHub šajā Soroi Deploy serverī nav iestatīts.",
+      "githubSentNoInstallation": "GitHub nenosūtīja instalāciju.",
+      "gitlabDidNotAcceptThe": "GitLab nepieņēma pieteikšanos. Mēģini vēlreiz.",
+      "gitlabDidNotGrantAccess": "GitLab nepiešķīra piekļuvi.",
+      "gitlabIsNotSetUp": "GitLab šajā Soroi Deploy serverī nav iestatīts.",
+      "giveTheBranchOfTo": "Norādi {repo} zaru, ko izvietot.",
+      "hasACnameRecordDelete": "{domain} ir CNAME ieraksts. Vispirms izdzēs to sadaļā Domēni vai izmanto citu domēnu.",
+      "imageAppsDeployImagesNot": "Attēlu lietotnes izvieto attēlus, nevis commit.",
+      "isNotSetUpOn": "{value} šajā Soroi Deploy serverī nav iestatīts.",
+      "isReservedUseYourOwn": "{domain} ir rezervēts. Izmanto savu domēnu.",
+      "last7Days": "{name}: {parts} (pēdējās 7 dienas).",
+      "malformedLogChunk": "Bojāts žurnāla fragments.",
+      "memoryUseAveragedOver24": "{serverName}: atmiņas lietojums 24 stundās vidēji bija {Math}%. Tam var būt vajadzīgs lielāks serveris.",
+      "notASafePostgresIdentifier": "Tas nav drošs Postgres identifikators.",
+      "notAValidBranchName": "Tas nav derīgs zara nosaukums.",
+      "notAValidImageReference": "Tā nav derīga attēla atsauce.",
+      "notAnOpensshHostKey": "Tā nav OpenSSH resursdatora atslēgas rinda.",
+      "nothingChanges": "Nekas nemainās.",
+      "onlyAppsThatDeployFrom": "Zars ir tikai lietotnēm, kas izvieto no git.",
+      "otherAppsUseTheDatabase": "Lietotnes “{name}” datubāzi izmanto citas lietotnes ({value}). Vispirms beidz to piekļuvi ar unshare_app_database: citā serverī tās to zaudētu.",
+      "serverHasNoPublicIp": "Serverim “{name}” nav publiskas IP adreses, tāpēc domēns to nevar sasniegt.",
+      "serverHasOfMemoryIts": "Serverim “{name}” ir {formatMb} atmiņas. Tā lietotnes izmanto {formatMb2}, sistēma patur {formatMb3}{value}, un lietotnei “{name2}” vajag {formatMb4}. Palielini serveri vai samazini lietotnes atmiņas limitu.",
+      "serverHasOfMemoryReserved": "Serverim “{name}” ir {formatMb} atmiņas. Rezervētās lietotnes aizņemtu {formatMb2}, sistēma patur {formatMb3}{value}. Pārslēdz lietotnes, kas pārsvarā dīkstāvē, uz automātisko režīmu, rezervē mazāk vai palielini serveri.",
+      "serverIsNotAnApp": "Serveris “{name}” nav lietotņu serveris. Lietotnes darbojas tikai serveros, kas palaisti ar ieslēgtu “Lietotņu serveris”, kas instalē Docker, Caddy un Soroi Deploy aģentu. Palaid jaunu serveri ar to vai izvēlies citu serveri.",
+      "serverNotFound": "Serveris nav atrasts.",
+      "soroiDeployCannotFindIn": "Soroi Deploy nevar atrast {ref} repozitorijā {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy nevar mitināt {zoneName}: to vai domēnu ap to mitina cita darbvieta. Izmanto dns “external” un pats novirzi domēnu uz serveri.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy ar šo savienojumu nevar sasniegt GitLab. Savieno GitLab vēlreiz.",
+      "soroiDeployCannotReachThe": "Soroi Deploy nevar sasniegt repozitoriju. Pārbaudi, vai tā GitHub App joprojām ir instalēta ar piekļuvi tam.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy caur šo savienojumu neredz repozitoriju “{fullName}”.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy neredz šo GitHub instalāciju.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy nevar noteikt, kura lietotnes “{name}” versija pašlaik darbojas. Izvieto to vienreiz, tad pārvieto.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy nevarēja pievienot webhook repozitorijam {repoFullName}. Tev vajag Maintainer lomu šajā projektā.",
+      "soroiDeployCouldNotSave": "Soroi Deploy pašlaik nevarēja saglabāt mainīgos. Mēģini vēlreiz.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy vajag apmēram stundu datu, pirms tas dod padomus.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Lietotne atbild ar HTTP {status}.",
+      "theAppDidNotStart": "Lietotne vecajā serverī atkal nepalaidās. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Lietotne vecajā serverī atkal nepalaidās: {value}",
+      "theAppSGitConnection": "Lietotnes git savienojums tika noņemts. Savieno repozitoriju vēlreiz.",
+      "theDeployTookTooLong": "Izvietošana ilga pārāk ilgi. Servera aģents neziņoja rezultātu.",
+      "theGithubAppWasUninstalled": "GitHub App tika atinstalēta.",
+      "theLinkExpiredOrBelongs": "Saite ir beigusies vai pieder citai personai. Sāc vēlreiz no Soroi Deploy.",
+      "theServerOfAppIs": "Lietotnes “{appName}” servera vairs nav.",
+      "theServerOfAppIs2": "Lietotnes “{name}” servera vairs nav.",
+      "theSoroiDeployAgentOn": "Soroi Deploy aģents serverī “{name}” ir par vecu, lai pārvietotu lietotnes. Tas atjauninās pēc nākamās Soroi Deploy izvietošanas. Tad mēģini vēlreiz.",
+      "theValuesAreNoLonger": "Vērtības vairs nav pieejamas. Nosūti tās vēlreiz.",
+      "theValuesDoNotMatch": "Vērtības neatbilst plānotajām atslēgām. Nosūti tās vēlreiz.",
+      "thisAppHasNoRepository": "Šai lietotnei nav repozitorija. Pievieno to tās iestatījumos.",
+      "thisDeployTokenDeploysOnly": "Šis izvietošanas tokens izvieto tikai lietotni “{slug}”.",
+      "thisGithubInstallationBelongsTo": "Šī GitHub instalācija pieder citai darbvietai.",
+      "thisGithubInstallationIsAlready": "Šī GitHub instalācija jau ir savienota.",
+      "thisGithubInstallationIsOlder": "Šī GitHub instalācija ir vecāka par stundu. Atinstalē lietotni GitHub un instalē to vēlreiz no Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Šim serverim nav lielāka tipa, uz ko pāriet: pārvieto kādu lietotni uz jaunu serveri.",
+      "thisTokenMayNotDeploy": "Šis tokens nedrīkst izvietot “{slug}”. Pievieno lietotni tokenam iestatījumos.",
+      "tokenNotFound": "Tokens nav atrasts.",
+      "tooManyLinesInOne": "Vienā pieprasījumā ir pārāk daudz rindu.",
+      "useAFolderBelowE": "Izmanto mapi zem /, piem., /app/data.",
+      "useAnAbsolutePathInside": "Izmanto absolūto ceļu konteinerā, piem., /app/data.",
+      "useAtMost40Characters": "Izmanto ne vairāk kā 40 rakstzīmes.",
+      "useLowercaseLettersDigitsAnd": "Izmanto mazos burtus, ciparus un defises. Sāc un beidz ar burtu vai ciparu.",
+      "useTheFull40Character": "Izmanto pilnu 40 rakstzīmju commit SHA.",
+      "useTheRegistryHostE": "Izmanto reģistra resursdatoru, piem., “ghcr.io”.",
+      "useTheRepositoryPathE": "Izmanto repozitorija ceļu, piem., “acme/web”.",
+      "useUpperCaseLettersDigits": "Izmanto lielos burtus, ciparus un pasvītras. Sāc ar burtu vai pasvītru."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Ievadi Storage Box skaitlisko ID.",
+      "notAHostKey": "Tā nav resursdatora atslēga: {line}",
+      "paste1To10Host": "Ielīmē 1 līdz 10 resursdatora atslēgas, piem., komandas ssh-keyscan -p 23 uXXXXX.your-storagebox.de izvadi.",
+      "pickAProjectWithThe": "Izvēlies projektu ar mērķi Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy jau izmanto šo Storage Box.",
+      "theStorageBoxIsNot": "Storage Box vēl nav gatavs.",
+      "thisProjectHasNoStorage": "Šajā projektā nav Storage Box ar šo ID.",
+      "useLowercaseLettersDigitsAnd": "Izmanto mazos burtus, ciparus un -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Vispirms pievieno karti. Maksas resursiem vajag karti sadaļā Norēķini.",
+      "addACardInBilling": "Vispirms pievieno karti sadaļā Norēķini.",
+      "anInvoiceIsUnpaidPay": "Kāds rēķins nav apmaksāts. Apmaksā to vai atjaunini karti sadaļā Norēķini, pirms pievieno maksas resursus.",
+      "cardPaymentsAreNotSet": "Karšu maksājumi šajā Soroi Deploy serverī nav iestatīti.",
+      "dedicatedVcpuCcxServersUnlock": "Serveri ar atvēlētu vCPU (CCX) atbloķējas pēc pirmā apmaksātā rēķina. Izvēlies koplietota vCPU tipu vai vaicā atbalstam.",
+      "enterAVatIdLike": "Ievadi PVN numuru, piemēram, DE123456789.",
+      "enterAWholeNumberOf": "Ievadi veselu centu skaitu.",
+      "enterAnEuVatId": "Ievadi ES PVN numuru ar valsts prefiksu, piem., DE123456789.",
+      "onlyOwnersAndAdminsCan": "Norēķinus var mainīt tikai īpašnieki un administratori.",
+      "pricesAreUnavailableRightNow": "Cenas pašlaik nav pieejamas. Mēģini vēlreiz pēc minūtes.",
+      "quotaReachedThisWorkspaceMay": "Kvota sasniegta: šī darbvieta drīkst izmantot {value} {value2} un izmanto {value3}. Noņem kaut ko vai lūdz atbalstam palielināt limitu.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy vajag tavu norēķinu adresi, lai pievienotu PVN. Pievieno karti sadaļā Norēķini vēlreiz ar tās adresi.",
+      "theCapCanBeAt": "Limits var būt ne vairāk kā {formatCents}. Lūdz atbalstam lielāku limitu.",
+      "thePaymentIsStillProcessing": "Maksājums vēl tiek apstrādāts. Mēģini vēlreiz pēc minūtes.",
+      "thisChangeWouldTakeThis": "Šī izmaiņa šo mēnesi novestu līdz {formatCents} ({formatCents2} prognoze + {formatCents3}), virs tava tēriņu limita {formatCents4}. Palielini limitu sadaļā Norēķini vai noņem kaut ko.",
+      "thisPaymentWasCanceledPlan": "Šis maksājums tika atcelts. Plāno to vēlreiz.",
+      "useAtMostCharacters": "Izmanto ne vairāk kā {COMPANY_NAME_MAX} rakstzīmes.",
+      "yourCardWasDeclinedAdd": "Tava karte tika noraidīta. Pievieno jaunu karti sadaļā Norēķini."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Lietotne “{name}” jau izmanto bucket “{name2}”. Vispirms atvieno to.",
+      "appHasNoBucket": "Lietotnei “{name}” nav bucket.",
+      "bucketIsAttachedToDetach": "Bucket “{name}” ir pievienots: {value}. Vispirms atvieno to.",
+      "bucketIsNotEmptyDelete": "Bucket “{name}” nav tukšs. Vispirms izdzēs tā failus, tad izdzēs bucket.",
+      "bucketIsNotEmptyDelete2": "Bucket “{name}” nav tukšs. Vispirms izdzēs tā failus.",
+      "bucketNotFound": "Bucket nav atrasts.",
+      "bucketsAreNotAvailableOn": "Bucket šajā Soroi Deploy nav pieejami.",
+      "doNotStartWithXn": "Nesāc ar xn--.",
+      "startAndEndWithA": "Sāc un beidz ar burtu vai ciparu.",
+      "theBucketNameIsTaken": "Bucket nosaukums “{name}” ir aizņemts. Izvēlies citu.",
+      "thisEndingIsReserved": "Šī beigu daļa ir rezervēta.",
+      "useAtLeast3Characters": "Izmanto vismaz 3 rakstzīmes.",
+      "useAtMost63Characters": "Izmanto ne vairāk kā 63 rakstzīmes.",
+      "useLowercaseLettersNumbersAnd": "Izmanto tikai mazos burtus, ciparus un defises."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Sertifikāts ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "addAtLeastOneDomain": "Pievieno vismaz vienu domēnu.",
+      "certificateIsInUseBy": "Sertifikātu “{name}” izmanto slodzes līdzsvarotājs.",
+      "certificateIsInUseRemove": "Sertifikāts “{name}” tiek izmantots{value}. Vispirms noņem to no HTTPS pakalpojumiem.",
+      "certificateNotFound": "Sertifikāts nav atrasts.",
+      "isNotADomainName": "{value} nav domēna nosaukums. Izmanto, piem., example.com vai *.example.com.",
+      "notInADnsZone": "Šie domēni nav šīs darbvietas DNS zonā: {outside}. Vispirms izveido zonu.",
+      "pasteAPemCertificateThat": "Ielīmē PEM sertifikātu, kas sākas ar -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Ielīmē nešifrētu PEM privāto atslēgu, kas sākas ar -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy pašlaik nevarēja augšupielādēt sertifikātu. Mēģini vēlreiz.",
+      "theCertificateIsNotValid": "Sertifikāts nav derīgs PEM.",
+      "theCertificateIsTooLarge": "Sertifikāts ir pārāk liels.",
+      "thePrivateKeyDoesNot": "Privātā atslēga nepieder šim sertifikātam.",
+      "thePrivateKeyIsGone": "Privātās atslēgas vairs nav. Augšupielādē sertifikātu Soroi Deploy vēlreiz.",
+      "thePrivateKeyIsToo": "Privātā atslēga ir pārāk liela.",
+      "thisCertificateHasExpiredUpload": "Šis sertifikāts ir beidzies. Augšupielādē derīgu.",
+      "useAtMost100Domains": "Izmanto ne vairāk kā 100 domēnus."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Izejošais TCP ports {blocked} Soroi Deploy ir bloķēts, lai novērstu surogātpastu. Izmanto e-pasta piegādes pakalpojumu portā 587.",
+      "portIsNotValidUse": "Ports “{value}” nav derīgs. Izmanto portu, piem., 443, vai diapazonu, piem., 1024-5000.",
+      "theChangeFailedInThe": "Izmaiņas mākonī neizdevās: {value}. Mēģini vēlreiz.",
+      "theCloudSaid": "{what} Mākoņa atbilde: {message}.",
+      "thisIsPartOfManage": "Šī ir daļa no {label}. Pārvaldi to tās datubāzes lapā."
+    },
+    "common": {
+      "signInToContinue": "Piesakies, lai turpinātu.",
+      "somethingWentWrongTryAgain": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Datubāze ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "backupDoesNotExist": "Rezerves kopija {backupLabel} nepastāv.",
+      "bothDatabasesNeedTheirServers": "Abām datubāzēm vajag savus serverus un tīklu.",
+      "databaseHasNoFinishedBackup": "Datubāzei “{name}” vēl nav pabeigtas rezerves kopijas. Atjaunošanai tā vajadzīga.",
+      "databaseHasNoFirewallYet": "Datubāzei “{name}” vēl nav ugunsmūra.",
+      "databaseHasNoServerYet": "Datubāzei “{name}” vēl nav servera.",
+      "databaseIsItCannotTake": "Datubāze “{name}” ir stāvoklī {status}. Tagad to nevar mainīt.",
+      "databaseNotFound": "Datubāze nav atrasta.",
+      "giveANewVolumeSize": "Norādi jaunu diska izmēru, jaunu servera tipu vai abus.",
+      "isNotAvailableInRight": "{value} pašlaik nav pieejams vietā {cityOf}. Izvēlies citu izmēru vai vietu.",
+      "malformedBootstrapRequest": "Nederīgs bootstrap pieprasījums.",
+      "malformedPollRequest": "Nederīgs aptaujas pieprasījums.",
+      "malformedResult": "Nederīgs rezultāts.",
+      "managedDatabasesAreNotAvailable": "Pārvaldītās datubāzes vietā {cityOf} vēl nav pieejamas. Rezerves kopijām tur vajag krātuves bucket.",
+      "managedDatabasesAreNotAvailable2": "Pārvaldītās datubāzes pašlaik nav pieejamas. Mēģini vēlāk.",
+      "managedDatabasesRunOnX86": "Pārvaldītās datubāzes darbojas tikai uz x86 servera tipiem.",
+      "namesCannotStartWithPg": "Nosaukumi nedrīkst sākties ar pg_.",
+      "networkHasNoSubnetIn": "Tīklam “{name}” nav apakštīkla zonā {zone}. Vispirms pievieno to vai izvēlies citu tīklu.",
+      "networkNotFound": "Tīkls nav atrasts.",
+      "pickATimeBetweenAnd": "Izvēlies laiku no {earliest} līdz {latest}.",
+      "postgresNamesHaveAtMost": "Postgres nosaukumos ir ne vairāk kā 63 rakstzīmes.",
+      "publicAccessNeedsAtLeast": "Publiskai piekļuvei vajag vismaz vienu atļautu CIDR diapazonu, piem., 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Izmēri un cenas pašlaik nav pieejami. Mēģini vēlreiz pēc minūtes.",
+      "soroiDeployFoundNoFree": "Soroi Deploy neatrada brīvu privāto diapazonu noklusējuma tīklam. Izvēlies tīklu.",
+      "theBackupsOfWereDeleted": "Datubāzes “{name}” rezerves kopijas tika izdzēstas.",
+      "theLatestRestoreMissesRecent": "{name}: pēdējai atjaunošanai trūkst neseno ierakstu.",
+      "theOriginalDatabaseIsGone": "Sākotnējās datubāzes vairs nav vai tā jau ir aizstāta.",
+      "theRestoreStoppedShortOf": "{name}: atjaunošana apstājās pirms mērķa laika.",
+      "theRestoreWentPastIts": "{name}: atjaunošana aizgāja tālāk par mērķa laiku.",
+      "theServerDidNotReach": "Serveris 5 minūtēs nesasniedza stāvokli “{status}”. Mēģini vēlreiz.",
+      "theVolumeHasGbVolumes": "Diskam ir {volumeGb} GB. Diski var tikai augt, tāpēc izvēlies vairāk.",
+      "theWorkerReportedNoChecks": "Darbinieks neziņoja nevienu pārbaudi.",
+      "thisNameIsReservedBy": "Šo nosaukumu ir rezervējis Soroi Deploy.",
+      "unknownLocation": "Nezināma vieta.",
+      "unknownServerType": "Nezināms servera tips “{serverType}”.",
+      "useLowercaseLettersDigitsAnd": "Izmanto mazos burtus, ciparus un pasvītras. Sāc ar burtu vai pasvītru."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "CNAME ir tieši viena vērtība.",
+      "addAtLeastOneValue": "Pievieno vismaz vienu vērtību.",
+      "enterADomainName": "Ievadi domēna nosaukumu.",
+      "enterADomainNameSuch": "Ievadi domēna nosaukumu, piem., example.com.",
+      "enterANameOrFor": "Ievadi nosaukumu vai “@” pašam domēnam.",
+      "enterAWholeNumberOf": "Ievadi veselu sekunžu skaitu.",
+      "hasARecordACname": "{fullRecordName} ir {type} ieraksts. CNAME nevar dalīt nosaukumu ar citiem ierakstiem.",
+      "isNotAHostName": "{value} nav resursdatora nosaukums.",
+      "isNotAnIpv4Address": "{value} nav IPv4 adrese.",
+      "isNotAnIpv6Address": "{value} nav IPv6 adrese.",
+      "pasteAZonefile": "Ielīmē zonas failu.",
+      "recordNotFound": "Ieraksts nav atrasts.",
+      "soroiDeployCannotHostIt": "Soroi Deploy nevar mitināt {name}: tas vai domēns ap to jau ir zona Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy nevar mitināt {name}. Izvēlies domēnu, kas pieder tev.",
+      "theDomainItselfCannotHave": "Pašam domēnam nevar būt {type} ierakstu. Izmanto A, AAAA vai citu nosaukumu.",
+      "theZoneSOwnNs": "Zonas pašas NS ieraksti paliek. Zonai tie vajadzīgi.",
+      "theZonefileIsTooLarge": "Zonas fails ir pārāk liels.",
+      "thisDoesNotLookLike": "Tas neizskatās pēc zonas faila. Ieraksti izskatās šādi: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Izmanto vismaz {MIN_TTL} sekundes.",
+      "useAtMost200Characters": "Izmanto ne vairāk kā 200 rakstzīmes.",
+      "useAtMost4000Characters": "Izmanto ne vairāk kā 4000 rakstzīmes.",
+      "useAtMost50Values": "Izmanto ne vairāk kā 50 vērtības.",
+      "useAtMostSeconds": "Izmanto ne vairāk kā {MAX_TTL} sekundes.",
+      "useLettersDigitsAndDots": "Izmanto burtus, ciparus, “-”, “_” un punktus, piem., www vai _dmarc. Pašam domēnam izmanto “@”.",
+      "zoneNotFound": "Zona nav atrasta."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Vispirms pievieno domēna īpašnieka datus (Domēni → Atrast domēnu → Pirkt). Domēnus reģistrē uz paša īpašnieka vārda.",
+      "badPayload": "Nederīgs saturs.",
+      "badSignature": "Nederīgs paraksts.",
+      "buyTheDomainItselfE": "Pērc pašu domēnu, piem., example.com, nevis apakšdomēnu.",
+      "cannotBeMovedToSoroi": "{domain} nevar pārvietot uz Soroi Deploy.",
+      "cannotBeRegistered": "{domain} nevar reģistrēt.",
+      "domainBuyingIsNotConfigured": "Domēnu pirkšana šajā Soroi Deploy serverī nav iestatīta.",
+      "enterAnEmailAddress": "Ievadi e-pasta adresi.",
+      "enterTheAuthCodeFrom": "Ievadi autorizācijas kodu no pašreizējā reģistratora.",
+      "enterTheCity": "Ievadi pilsētu.",
+      "enterTheOwnerSFull": "Ievadi īpašnieka pilno vārdu.",
+      "enterThePostalCode": "Ievadi pasta indeksu.",
+      "enterTheStreetAddress": "Ievadi ielas adresi.",
+      "isAPremiumNameSoroi": "{domain} ir premium nosaukums. Soroi Deploy nepārdod premium domēnus.",
+      "isAPremiumNameSoroi2": "{domain} ir premium nosaukums. Soroi Deploy nepieņem premium domēnus.",
+      "isAlreadyInSoroiDeploy": "{domain} jau ir Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} jau ir reģistrēts.",
+      "isAlreadyRegisteredInSoroi": "{domain} jau ir reģistrēts Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} nav domēns, ko Soroi Deploy var pieņemt.",
+      "isNotRegisteredYetBuy": "{domain} vēl nav reģistrēts. Tā vietā pērc to ar Atrast domēnu.",
+      "notConfigured": "Nav iestatīts.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (šis Soroi Deploy serveris)",
+      "onlyOperatorsSuspendDomains": "Domēnus aptur tikai operatori.",
+      "onlyOwnersAndAdminsCan": "To var darīt tikai īpašnieki un administratori.",
+      "pickACountry": "Izvēlies valsti.",
+      "planNotFound": "Plāns nav atrasts.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy vēl nevar pārsūtīt .{tld} domēnus.",
+      "soroiDeployDoesNotSell": "Soroi Deploy nepārdod .{tld} domēnus.",
+      "soroiDeployDoesNotTake": "Soroi Deploy nepieņem .{tld} domēnus.",
+      "startWithAndTheCountry": "Sāc ar + un valsts kodu, tad atstarpe un numurs, piem., +372 5551234.",
+      "theOwnerDetailsDoNot": "Īpašnieka dati neder .{tld}: {problems}",
+      "thePurchaseStopped": "Pirkums apstājās.",
+      "theRegistrarDidNotAnswer": "Reģistrators neatbildēja par {domain}. Mēģini vēlreiz.",
+      "theRegistrarDidNotAnswer2": "Reģistrators neatbildēja: {value}",
+      "theRegistrarHasNoPrice": "Reģistratoram nav cenas domēnam {domain}.",
+      "theRegistryDidNotAnswer": "Reģistrs neatbildēja par {domain}. Mēģini vēlreiz pēc minūtes.",
+      "theRenewalPriceWentUp": "Pagarināšanas cena pieauga līdz €{value}. Plāno pagarināšanu vēlreiz.",
+      "theSuspensionDidNotRun": "Apturēšana nenotika.",
+      "theTransferStopped": "Pārsūtīšana apstājās.",
+      "thisAuthCodeIsToo": "Šis autorizācijas kods ir pārāk garš.",
+      "thisRegistrarGivesTheTransfer": "Šis reģistrators pārsūtīšanas kodu dod tikai caur atbalstu. Sazinies ar Soroi Deploy atbalstu.",
+      "thisWouldTakeDomainSpending": "Tas palielinātu domēnu tēriņus pēdējos 12 mēnešos līdz {euros}, virs gada domēnu limita {euros2}. Lūdz atbalstam to palielināt.",
+      "transferTheDomainItselfE": "Pārsūti pašu domēnu, piem., example.com, nevis apakšdomēnu.",
+      "typeAName": "Ievadi nosaukumu.",
+      "unknownDomain": "Nezināms domēns.",
+      "useLettersDigitsAndHyphens": "Izmanto burtus, ciparus un defises.",
+      "yourCardWasRefunded": "{message} Nauda atgriezta tavā kartē."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Ugunsmūris ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "addAtLeastOneIp": "Pievieno vismaz vienu IP diapazonu, piem., 0.0.0.0/0 un ::/0 visiem.",
+      "alreadyFirewallsIncludingTheSoroi": "Ugunsmūru limits sasniegts serveros {serverList}: serverim var būt {MAX_FIREWALLS_PER_SERVER} ugunsmūri, ieskaitot Soroi Deploy izejošās plūsmas aizsargu. Vispirms noņem vienu.",
+      "enterAPortSuchAs": "Ievadi portu, piem., 22, diapazonu, piem., 1024-5000, vai any.",
+      "firewallAlreadyProtects": "Ugunsmūris “{name}” jau aizsargā {serverList}.",
+      "firewallDoesNotProtect": "Ugunsmūris “{name}” neaizsargā {serverList}.",
+      "firewallNotFound": "Ugunsmūris nav atrasts.",
+      "hasNoPortsLeaveThe": "{value} nav portu. Atstāj portu tukšu.",
+      "portIsNotValidUse": "Ports “{port}” nav derīgs. Izmanto portu no 1 līdz 65535 vai diapazonu, piem., 1024-5000.",
+      "rule": "Noteikums {value}: {value2}",
+      "useAtMost100Ip": "Izmanto ne vairāk kā 100 IP diapazonus vienā noteikumā.",
+      "useAtMost255Characters": "Izmanto ne vairāk kā 255 rakstzīmes.",
+      "useAtMostRules": "Izmanto ne vairāk kā {MAX_FIREWALL_RULES} noteikumus."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "IP ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "enterAHostNameSuch": "Ievadi resursdatora nosaukumu, piem., mail.example.com.",
+      "enterAnIpAddress": "Ievadi IP adresi.",
+      "floatingIpNotFound": "Peldošā IP nav atrasta.",
+      "isAlreadyAssignedUnassignIt": "{label} jau ir piešķirta. Vispirms noņem to.",
+      "isAlreadyOnServer": "{label} jau ir serverī “{name}”.",
+      "isInAndServerIs": "{label} ir vietā {cityOf}, bet serveris “{name}” ir vietā {cityOf2}. Primārā IP paliek savā vietā.",
+      "isNotAssignedToA": "{label} nav piešķirta serverim.",
+      "livesInNetworkZoneServer": "{label} ir tīkla zonā {value}. Serveris “{name}” ir zonā {value2}. Izvēlies serveri zonā {value3}.",
+      "powerOffServerFirst": "Vispirms izslēdz serveri “{name}”. {what}",
+      "primaryIpNotFound": "Primārā IP nav atrasta.",
+      "serverAlreadyHasThePrimary": "Serverim “{name}” jau ir primārā {ipTypeLabel} {current}. Vispirms noņem to.",
+      "theAddressIsNotPart": "Adrese {address} nav daļa no {ip}.",
+      "useAtMost253Characters": "Izmanto ne vairāk kā 253 rakstzīmes."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Slodzes līdzsvarotājs ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "allowsServicesAndTargetsHas": "{typeLabel} atļauj {services} pakalpojumus un {targets} mērķus. “{name}” ir {length} un {length2}.",
+      "anHttpHealthCheckNeeds": "HTTP veselības pārbaudei vajag ceļu.",
+      "anHttpsServiceNeedsA": "HTTPS pakalpojumam vajag sertifikātu.",
+      "enterAPortNumber": "Ievadi porta numuru.",
+      "loadBalancerNotFound": "Slodzes līdzsvarotājs nav atrasts.",
+      "networkHasNoSubnetIn": "Tīklam “{name}” nav apakštīkla zonā {value}. Vispirms pievieno to.",
+      "onlyHttpsServicesRedirectHttp": "HTTP pāradresē tikai HTTPS pakalpojumi.",
+      "onlyHttpsServicesUseCertificates": "Sertifikātus izmanto tikai HTTPS pakalpojumi.",
+      "serverAndShareNoNetwork": "Serveriem “{name}” un “{name2}” nav kopīga tīkla. Pievieno abus vienam tīklam vai izmanto publisko IP.",
+      "serverIsAlreadyATarget": "Serveris “{name}” jau ir “{name2}” mērķis.",
+      "serverIsNotATarget": "Serveris “{name}” nav “{name2}” mērķis.",
+      "tcpServicesHaveNoSticky": "TCP pakalpojumiem nav piesaistītu sesiju.",
+      "thePathStartsWith": "Ceļš sākas ar “/”.",
+      "useAPortFrom1": "Izmanto portu no 1 līdz 65535.",
+      "useCodesLike200Or": "Izmanto kodus kā “200” vai “2??”.",
+      "useLettersDigitsAnd": "Izmanto burtus, ciparus, - un _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Tīkls ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "detachFromTheSubnetFirst": "Vispirms atvieno {value} no apakštīkla.",
+      "enterAnIpRange": "Ievadi IP diapazonu.",
+      "enterAnIpv4AddressSuch": "Ievadi IPv4 adresi, piem., 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Ievadi IPv4 adresi, piem., 10.0.1.5.",
+      "networkHasNoSubnet": "Tīklam “{name}” nav apakštīkla {ipRange}.",
+      "networkStillHasDetachThem": "Tīklam “{name}” vēl ir pievienoti serveri: {serverList}. Vispirms atvieno tos.",
+      "pickAServer": "Izvēlies serveri.",
+      "serverAlreadyUsesPickAnother": "Serveris “{name}” jau izmanto {ip}. Izvēlies citu IP.",
+      "serverIsAlreadyInNetwork": "Serveris “{name}” jau ir tīklā “{name2}”.",
+      "serverIsInNetworkZone": "Serveris “{name}” ir tīkla zonā {value}. Tīklam “{name2}” tur nav apakštīkla. Vispirms pievieno apakštīklu zonā {value2}.",
+      "serverIsNotInNetwork": "Serveris “{name}” nav tīklā “{name2}”.",
+      "theIpIsNotInside": "IP {ip} nav nevienā apakštīklā zonā {zone}. Izmanto IP no {value}.",
+      "theIpIsReservedFor": "IP {ip} ir rezervēta tīklam un tā vārtejai. Izvēlies citu IP.",
+      "thePrefixOfMustBe": "“{value}” prefiksam jābūt ne vairāk kā /{bits}.",
+      "theRangeOverlapsTheSubnet": "Diapazons {ipRange} pārklājas ar apakštīklu {subnetLabel}.",
+      "useAPrefixFromTo": "Izmanto prefiksu no /{min} līdz /{max}.",
+      "useAPrivateRangeInside": "Izmanto privātu diapazonu 10.0.0.0/8, 172.16.0.0/12 vai 192.168.0.0/16 robežās.",
+      "useAnIpv4RangeOf": "Izmanto IPv4 diapazonu /{SUBNET_PREFIX_MAX} vai lielāku.",
+      "useAtMostCharacters": "Izmanto ne vairāk kā {MAX_RESOURCE_NAME_LENGTH} rakstzīmes.",
+      "useLettersDigitsDotsDashes": "Izmanto burtus, ciparus, punktus, defises un pasvītras. Sāc un beidz ar burtu vai ciparu."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucket atbildēja ar {status}.",
+      "theBucketCouldNotBe": "Bucket nevarēja sasniegt.",
+      "theTargetMustBeAn": "Mērķim jābūt absolūtam ceļam uz jaunu vai tukšu mapi. Atjaunošana nekad neraksta esošā mapē."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Komplektā ir ne vairāk kā {MAX_BUNDLE_STEPS} soļi.",
+      "aBundleNeedsAStep": "Komplektam vajag soli.",
+      "approveDestructivePlansOneAt": "Apstiprini destruktīvos plānus pa vienam: {value}.",
+      "destructiveChangesNeedApprovalIn": "Destruktīvām izmaiņām vajag apstiprinājumu Soroi Deploy.",
+      "itWouldNowCostMore": "Tagad tas maksātu vairāk, nekā tu apstiprināji. Plāno to vēlreiz.",
+      "itWouldNowDeleteOr": "Tagad tas kaut ko izdzēstu vai pārrakstītu. Plāno to vēlreiz.",
+      "itWouldNowNeedApproval": "Tagad tam vajadzētu apstiprinājumu. Plāno to vēlreiz.",
+      "paidChangesFromAgentsNeed": "Aģentu maksas izmaiņām vajag apstiprinājumu Soroi Deploy.",
+      "stepHasNoResultYet": "Solim “{step}” vēl nav rezultāta.",
+      "stepKeyIsUsedTwice": "Soļa atslēga “{key}” izmantota divreiz.",
+      "stepOfFailed": "Solis {value} no {length} ({title}) neizdevās: {message} {kept}",
+      "stepRefersToWhichDoes": "Solis “{key}” atsaucas uz “{step}”, kas nenotiek pirms tā.",
+      "stepReturnedNo": "Solis “{step}” neatgrieza {value}.",
+      "theStoredInputDoesNot": "Saglabātā ievade neatbilst plānam. Plāno izmaiņas vēlreiz.",
+      "thisChangeCostsMoreThan": "Šīs izmaiņas maksā vairāk, nekā atlicis tokena mēneša tēriņu limitā.",
+      "thisPlanExpiredPlanThe": "Šis plāns ir beidzies. Plāno izmaiņas vēlreiz.",
+      "thisPlanIsAlready": "Šis plāns jau ir stāvoklī {status}.",
+      "thisPlanIsNoLonger": "Šis plāns vairs negaida.",
+      "thisPlanIsWaitingFor": "Šis plāns gaida apstiprinājumu.",
+      "thisTokenIsReadOnly": "Šis tokens ir tikai lasīšanai. Izveido lasīšanas un rakstīšanas tokenu, lai veiktu izmaiņas.",
+      "thisTokenIsReadOnly2": "Šis tokens ir tikai lasīšanai.",
+      "thisWorkspaceIsSuspended": "Šī darbvieta ir apturēta.",
+      "unknownOperation": "Nezināma darbība “{operation}”."
+    },
+    "patching": {
+      "asksForSetItTo": "Pieprasa {label} {requested}{where}. Iestati to uz {name}, lai Soroi Deploy to labotu pats.",
+      "doesNotHave": "Nav {value}",
+      "doesNotNeedARestart": "{name} nav jārestartē.",
+      "has": "Ir {name} {installed}",
+      "hasInstallsByItselfWith": "Ir {name} {installed}. {fixVersion} instalējas pats ar ikdienas drošības atjauninājumiem",
+      "hasNotReportedItsPackages": "Vēl nav ziņojis savas pakotnes. Tā aģents drīz atjauninās",
+      "notFound": "{what} nav atrasts.",
+      "patchedAutomaticallyOn": "Automātiski labots serverī {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Automātiski labots serverī {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Automātiski labots serverī {serverName}: {label} {version}",
+      "patchedOnPostgres": "Labots serverī {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres vēl nav ziņojis savu versiju",
+      "postgresOnAlreadyRunsThe": "Postgres serverī {name} jau darbina {version}, jaunāko {version2} laidienu.",
+      "postgresOnIsNotReady": "Postgres serverī {name} nav gatavs.",
+      "postgresRestartsOnThePatched": "Postgres restartējas ar laboto attēlu",
+      "restartsOtherwiseItRestartsBy": "{value}. Restartē {name}, {downtime}. Citādi tas restartējas pats {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Darbina {label} {version}",
+      "runs2": "Darbina {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Darbina {label} {version}. {target} instalējas pats ar ikdienas atjauninājumiem",
+      "runsKernel": "Darbina kodolu {kernel}",
+      "runsNewerThanTheFixed": "Darbina {label} {version}, jaunāku par labotajām līnijām",
+      "runsNoFixedReleaseYet": "Darbina {label} {version}. Labota laidiena vēl nav",
+      "runsPostgres": "Darbina Postgres {version}",
+      "runsPostgresNewerThanThe": "Darbina Postgres {version}, jaunāku par labotajām līnijām",
+      "runsPostgresNoFixedRelease": "Darbina Postgres {version}. Labota laidiena vēl nav",
+      "runsPostgresWhichGetsNo": "Darbina Postgres {version}, kas labojumu nesaņem. Jaunai galvenajai versijai vajag jaunu serveri",
+      "runsSoroiDeployBuildsIt": "Darbina {label} {version}. Soroi Deploy stundas laikā to uzbūvē vēlreiz ar {target}, bez dīkstāves",
+      "runsTheFixIsOnly": "Darbina {label} {version}. Labojums ir tikai citā galvenajā versijā. Soroi Deploy patur šo, un tās labojums instalējas pats, kad iznāk",
+      "runsWhichGetsNoFix": "Darbojas {label} {version}, kas labojumu nesaņems. Pārcel lietotni uz jaunāku {label2} līniju",
+      "setTheVersionToSo": "Iestati {label} versiju uz {name}, lai Soroi Deploy to labotu pats.",
+      "sharedPostgres": "Koplietots Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy vēl nezina jaunāko Postgres {version} versiju.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy atkal būvē {name} ar jaunāko {label} labojumu",
+      "soroiDeployRunsYourPushed": "Soroi Deploy palaiž tavu nosūtīto attēlu tādu, kāds tas ir. Uzbūvē to vēlreiz CI ar {label} {target} vai jaunāku.",
+      "theAutomaticBuildDidNot": "Automātiskā būvēšana neatnesa {label} {target}. Atver tās izvietošanas žurnālu",
+      "theDockerfileSBaseImage": "Dockerfile bāzes attēls iestata {label} {version}. Izmanto tagu tikai ar laidiena līniju un tad veic push.",
+      "theFixedKernelIsInstalled": "Labotais kodols ir instalēts. {text}",
+      "theSoroiDeployAgentOn": "Soroi Deploy aģents serverī {name} vispirms atjaunina sevi. Mēģini vēlreiz pēc dažām minūtēm.",
+      "ubuntuHasNotShippedThe": "Ubuntu vēl nav izlaidis labojumu. Tas instalēsies pats, kad tas būs pieejams"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Izvietošanas grupa ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "placementGroupNotFound": "Izvietošanas grupa nav atrasta.",
+      "placementGroupStillHasRemove": "Izvietošanas grupā “{name}” vēl ir serveri ({count}). Vispirms noņem tos no grupas vai izdzēs tos."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS nav JSON.",
+      "urlCannotEndWithA": "URL nedrīkst beigties ar slīpsvītru"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Atļauj vismaz 1 darbvietu.",
+      "allowAtMost10000Workspaces": "Atļauj ne vairāk kā 10000 darbvietu.",
+      "enterAWholeNumber": "Ievadi veselu skaitli.",
+      "thisDoesNotLookLike": "Tas neizskatās pēc Hetzner API tokena.",
+      "useAtMost64Characters": "Izmanto ne vairāk kā 64 rakstzīmes."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Koplietota datubāze pieder lietotnei. Pievieno lietotni vai izvēlies datubāzi “dedicated”.",
+      "addAnSshKeyFirst": "Vispirms pievieno SSH atslēgu. Soroi Deploy nekad neiestata root paroles, tāpēc tu pieslēdzies ar atslēgu.",
+      "noServerIsAvailableIn": "Vietā {locationLabel} pašlaik nav pieejams neviens {value} serveris. Izvēlies citu vietu vai izmēru.",
+      "soroiDeployFoundNoFree": "Soroi Deploy neatrada brīvu privāto diapazonu projekta tīklam. Noņem kādu tīklu vai iestati datubāzi lapā Datubāzes.",
+      "ubuntuIsNotAvailableRight": "Ubuntu pašlaik nav pieejams. Mēģini vēlāk.",
+      "useAtMostCharacters": "Izmanto ne vairāk kā {MAX_PROJECT_NAME_LENGTH} rakstzīmes."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Serveris nevar pāriet starp x86 un Arm. Izvēlies tipu ar tādu pašu arhitektūru.",
+      "aServerNamedAlreadyExists": "Serveris ar nosaukumu “{name}” jau pastāv vai gaida krājumu. Izvēlies citu nosaukumu.",
+      "aServerNamedAlreadyExists2": "Serveris ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "aServerNeedsAPublic": "Serverim vajag publisku IP vai privātu tīklu. Ieslēdz IPv4 vai IPv6 vai izvēlies tīklu.",
+      "addAtLeastOneSsh": "Pievieno vismaz vienu SSH atslēgu. Soroi Deploy nekad neveido root paroles.",
+      "anAppServerNeedsAn": "Lietotnes serverim vajag Ubuntu attēlu, un tas pats iestata savus lietotāja datus.",
+      "anAppServerNeedsThe": "Lietotnes serverim vajag ugunsmūri “{WEB_FIREWALL_NAME}”. Izvēlies ne vairāk kā {value} citus ugunsmūrus.",
+      "appServersRunOnX86": "Lietotņu serveri darbojas tikai uz x86 serveru tipiem. Izvēlies x86 tipu, piem., CX23.",
+      "backupsAreAlreadyOnFor": "Rezerves kopijas serverim “{name}” jau ir ieslēgtas.",
+      "checkTheServerDetailsAnd": "Pārbaudi servera datus un mēģini vēlreiz.",
+      "dedicatedVcpuServersUnlockAfter": "Serveri ar dedicētu vCPU atbloķējas pēc tava pirmā apmaksātā rēķina.",
+      "hasAGbDiskHas": "{label} ir {diskGb} GB disks. “{label2}” ir {primaryDiskGb} GB disks.",
+      "hasAGbDiskHas2": "{value} ir {diskGb} GB disks. “{name}” ir {primaryDiskGb} GB disks, tāpēc to var pārcelt tikai uz tipiem ar vismaz tik lielu disku.",
+      "imageIsNotAvailableFor": "Attēls “{nameOrId}” šim serverim nav pieejams.",
+      "imageIsNotAvailableFor2": "Attēls “{name}” nav pieejams {arch} serveriem.",
+      "isInStockInNow": "{label} tagad ir pieejams vietā {city}. Palaid vai maini izmēru uzreiz.",
+      "isNotAvailableInRight": "{value} pašlaik nav pieejams vietā {cityOf}. Izvēlies citu vietu vai servera tipu.",
+      "isNotAvailableInRight2": "{value} pašlaik nav pieejams vietā {cityOf}.",
+      "isNotSoldInPick": "{label} netiek pārdots vietā {city}. Izvēlies citu vietu vai servera tipu.",
+      "itIsAlreadyCancelled": "Tas jau ir atcelts.",
+      "pickASystemImageOr": "Izvēlies sistēmas attēlu vai momentuzņēmumu, no kura palaist.",
+      "pickAtMostFirewalls": "Izvēlies ne vairāk kā {MAX_TENANT_FIREWALLS_PER_SERVER} ugunsmūrus.",
+      "queuedChangeNotFound": "Rindā ievietotās izmaiņas nav atrastas.",
+      "resizedToButTheServer": "Izmērs mainīts uz {value}, bet serveris nepalaidās. Ieslēdz to servera lapā.",
+      "serverIsLaunchingButSoroi": "Serveris “{name}” palaižas, bet Soroi Deploy nevarēja ieslēgt rezerves kopijas. Ieslēdz tās servera lapā.",
+      "serverTypesAndPricesAre": "Serveru tipi un cenas pašlaik nav pieejami. Mēģini pēc minūtes.",
+      "shutDownFirstTheServer": "Vispirms izslēdz “{name}”. Servera tips mainās tikai tad, kad serveris ir izslēgts.",
+      "snapshotIsForServersIs": "Momentuzņēmums “{name}” ir paredzēts {value} serveriem. {value2} ir {arch}.",
+      "snapshotIsNotReadyTo": "Momentuzņēmums “{name}” nav gatavs palaišanai.",
+      "snapshotNeedsAGbDisk": "Momentuzņēmumam “{name}” vajag {diskSizeGb} GB disku. {value} ir {diskGb} GB. Izvēlies lielāku servera tipu.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy to jau ir sācis, tāpēc to vairs nevar atcelt.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy restartējās, kamēr palaida šo serveri. Pārbaudi serveru sarakstu, pirms atkal ievieto to rindā.",
+      "theResizeDidNotFinish": "Izmēra maiņa nepabeidzās 20 minūtēs. “{value}” netika piemērots.",
+      "theServerDidNotShut": "Serveris neizslēdzās 5 minūtēs, tāpēc Soroi Deploy nemainīja tā izmēru.",
+      "theServerNoLongerExists": "Serveris vairs nepastāv.",
+      "unknownServerType": "Nezināms servera tips “{typeName}”.",
+      "userDataIsLimitedTo": "Lietotāja dati ir ierobežoti līdz 32 KiB.",
+      "volumeIsAttachedToAnother": "Sējums “{name}” ir pievienots citam serverim. Vispirms atvieno to.",
+      "volumeIsInAServer": "Sējums “{name}” ir vietā {cityOf}. Serveris var izmantot tikai savas vietas sējumus."
+    },
+    "snapshots": {
+      "backupNotFound": "Rezerves kopija nav atrasta.",
+      "enterADescription": "Ievadi aprakstu.",
+      "removeControlCharacters": "Noņem vadības rakstzīmes.",
+      "snapshotNotFound": "Momentuzņēmums nav atrasts.",
+      "theSnapshotIsForServers": "Momentuzņēmums ir paredzēts {architecture} serveriem, un “{serverName}” ir {architecture2}. Izvēlies serveri ar tādu pašu arhitektūru.",
+      "theSnapshotIsNotReady": "Momentuzņēmums vēl nav gatavs. Mēģini vēlreiz, kad tas būs pieejams.",
+      "theSnapshotNeedsAGb": "Momentuzņēmumam vajag {diskSizeGb} GB disku, un “{serverName}” ir {primaryDiskGb} GB. Izvēlies lielāku serveri.",
+      "useAtMost100Characters": "Izmanto ne vairāk kā 100 rakstzīmes."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "SSH atslēga ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "pasteTheKeyAsOne": "Ielīmē atslēgu vienā rindā.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Noņem vadības rakstzīmes no nosaukuma.",
+      "rsaKeysNeedAtLeast": "RSA atslēgām vajag vismaz {MIN_RSA_BITS} bitus. Šai atslēgai ir {bits}. Izmanto ED25519 atslēgu.",
+      "soroiDeployCannotAddThis": "Soroi Deploy nevar pievienot šo atslēgu. Katru publisko atslēgu var pievienot vienu reizi. Izveido jaunu atslēgu šai darbvietai.",
+      "sshKeyNotFound": "SSH atslēga nav atrasta.",
+      "theKeyDataIsDamaged": "Atslēgas dati ir bojāti. Nokopē atslēgu vēlreiz.",
+      "thisIsAPrivateKey": "Šī ir privātā atslēga. Ielīmē publisko atslēgu no .pub faila.",
+      "thisKeyIsTooLong": "Šī atslēga ir pārāk gara.",
+      "useAnOpensshPublicKey": "Izmanto OpenSSH publisko atslēgu, kas sākas ar ssh-ed25519, ssh-rsa vai ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Tu jau pievienoji šo atslēgu kā “{name}”."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Storage Box ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "enterAFolderEG": "Ievadi mapi, piem., backups/web-1.",
+      "isNotSoldInPick": "{type} netiek pārdots vietā {cityOf}. Izvēlies vienu no šīm vietām: {where}.",
+      "onlyAPersonCanCreate": "Storage Box paroles var izveidot tikai cilvēks.",
+      "pickADayOfThe": "Izvēlies nedēļas dienu vai mēneša dienu, ne abas.",
+      "pickAStorageBoxType": "Izvēlies Storage Box tipu, piem., bx11.",
+      "storageBoxNotFound": "Storage Box nav atrasts.",
+      "storageBoxTypeIsNot": "Storage Box tips {type} netiek pārdots. Izvēlies citu tipu.",
+      "subAccountNotFound": "Apakškonts nav atrasts.",
+      "theFolderCannotContainOr": "Mape nedrīkst saturēt “.” vai “..”.",
+      "thisPasswordWasShownAlready": "Šī parole jau tika parādīta. Atiestati to, lai iegūtu jaunu.",
+      "useARelativeFolderSuch": "Izmanto relatīvu mapi, piemēram, backups/web-1, bez atstarpēm.",
+      "isNotSoldInPickAnother": "{type} netiek pārdots vietā {cityOf}. Izvēlies citu vietu."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Sējums ar nosaukumu “{name}” jau pastāv. Izvēlies citu nosaukumu.",
+      "serverIsInAndThe": "Serveris “{name}” ir vietā {place}, un sējums ir vietā {place2}. Sējumu var pievienot tikai savas vietas serverim.",
+      "useWholeGigabytes": "Izmanto veselus gigabaitus.",
+      "volumeAlreadyHasGb": "Sējumam “{name}” jau ir {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Sējums “{name}” ir pievienots serverim {serverLabel}. Vispirms atvieno to.",
+      "volumeIsNotAttachedTo": "Sējums “{name}” nav pievienots nevienam serverim.",
+      "volumeNotFound": "Sējums nav atrasts.",
+      "volumesAreAtLeastGb": "Sējumi ir vismaz {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Sējumi ir ne vairāk kā {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Sējumus var tikai palielināt. “{name}” ir {from} GB. Izvēlies vairāk nekā {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Nav Soroi lietotāja {value}.",
+      "noSoroiWorkspace": "Nav Soroi darbvietas “{value}”.",
+      "noSoroiWorkspace2": "Nav Soroi darbvietas {value}.",
+      "ownsNoSoroiWorkspace": "{value} nepieder neviena Soroi darbvieta.",
+      "ownsWorkspacesNameOne": "{value} pieder {length} darbvietas. Nosauc vienu.",
+      "thisWorkspaceIsSuspendedContact": "Šī darbvieta ir apturēta. Sazinies ar atbalstu, lai to atjaunotu.",
+      "workspacesAreCalledUseAn": "{length} darbvietas sauc “{value}”. Izmanto ID."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Piemērot serveriem",
+      "cancel": "Atcelt",
+      "applyFirewall": "Piemērot ugunsmūri",
+      "limit": "Serverim var būt {max} ugunsmūri, ieskaitot Soroi Deploy izejošās plūsmas aizsargu. Bez maksas.",
+      "limitReached": "ugunsmūru limits sasniegts"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Izveidot ugunsmūri",
+      "inboundTrafficIsAllowed": "Ienākošā plūsma ir atļauta tikai tur, kur to atļauj noteikums. Izejošie pasta porti 25 un 465 paliek bloķēti. Bez maksas.",
+      "name": "Nosaukums",
+      "cancel": "Atcelt"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Dzēst ugunsmūri",
+      "rules": "Noteikumi",
+      "discardChanges": "Atmest izmaiņas",
+      "saveRules": "Saglabāt noteikumus",
+      "appliedTo": "Piemērots",
+      "notAppliedToAny": "Vēl nav piemērots nevienam serverim.",
+      "savedRulesApplyAt": "Saglabātie noteikumi uzreiz attiecas uz visiem šeit uzskaitītajiem serveriem.",
+      "removeFirewall": "Noņemt ugunsmūri",
+      "protects": "Aizsargā {count, plural, zero {# serverus} one {# serveri} other {# serverus}}",
+      "renameFirewall": "Pārdēvēt ugunsmūri",
+      "removeFrom": "Noņemt ugunsmūri no {server}"
+    },
+    "firewallList": {
+      "firewalls": "Ugunsmūri",
+      "rulesForTheTraffic": "Noteikumi plūsmai, kas sasniedz tavus serverus.",
+      "noFirewallsYet": "Vēl nav ugunsmūru",
+      "createAFirewallThen": "Izveido ugunsmūri un piemēro to saviem serveriem"
+    },
+    "ruleEditor": {
+      "presets": "Sagataves",
+      "descriptionOptional": "Apraksts (nav obligāts)",
+      "noRulesAServer": "Nav noteikumu. Serveris ar šo ugunsmūri nepieņem ienākošo plūsmu.",
+      "addRule": "Pievienot noteikumu",
+      "inbound": "Ienākošā",
+      "outbound": "Izejošā",
+      "from000": "No 0.0.0.0/0, ::/0",
+      "to000": "Uz 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres no privātā tīkla",
+      "pingPreset": "Ping",
+      "rulePort": "Noteikuma {n} ports",
+      "ruleSources": "Noteikuma {n} avoti",
+      "ruleDestinations": "Noteikuma {n} mērķi",
+      "removeRule": "Noņemt noteikumu {n}",
+      "ruleDescription": "Noteikuma {n} apraksts",
+      "portsPlaceholder": "22 vai 1024-5000",
+      "noPorts": "nav portu"
+    },
+    "created": "Ugunsmūris “{name}” izveidots."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} Soroi Deploy",
+      "newApp": "Jauna lietotne",
+      "newServer": "Jauns serveris",
+      "jumpAnywhere": "Pāriet jebkur",
+      "startWithOneApp": "Sāc ar vienu lietotņu serveri. Tad pievieno savas lietotnes no GitHub. Daudzas mazas lietotnes dala vienu serveri.",
+      "putYourAppsOn": "Novieto uz tā savas lietotnes: daudzas mazas lietotnes dala vienu serveri."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Tukša starta platforma",
+      "yourServersShowUp": "Tavi serveri šeit parādās kā planētas, bet lietotnes kā to pavadoņi.",
+      "newServer": "Jauns serveris"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Nesenās izvietošanas",
+      "allApps": "Visas lietotnes"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Atmiņa",
+      "disk": "Disks",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Vēl nav lietotņu",
+      "memoryLabel": "{server} atmiņa",
+      "diskLabel": "{server} disks",
+      "cpuLabel": "{server} CPU"
+    },
+    "launchCard": {
+      "free": "Bez maksas",
+      "mo": "/mēn.",
+      "priceUnavailable": "Cena nav pieejama"
+    },
+    "stackAppChip": {
+      "live": "Tiešsaistē",
+      "deploying": "Izvieto",
+      "down": "Nedarbojas",
+      "stopped": "Apturēts",
+      "aria": "Lietotne {name}, {state}"
+    },
+    "load": {
+      "calm": "Mierīgs",
+      "busy": "Noslogots",
+      "hot": "Karsts",
+      "maxed": "Pilnībā noslogots"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Atmiņa",
+      "disk": "Disks"
+    },
+    "health": {
+      "liveApps": "{count, plural, zero {# lietotņu} one {# lietotne} other {# lietotnes}} tiešsaistē.",
+      "deployingNote": "Izvieto {names}.",
+      "down": "{count, plural, zero {{names} nedarbojas} one {{names} nedarbojas} other {{names} nedarbojas}}",
+      "otherLive": "{count, plural, zero {# citu lietotņu} one {# cita lietotne} other {# citas lietotnes}} tiešsaistē.",
+      "serverState": "{name} ir {state}",
+      "pressure": "{part}: {percent}.",
+      "deploying": "Izvieto {names}",
+      "serversCalm": "Serveri ir mierīgi.",
+      "ready": "Serveri ir gatavi",
+      "allLive": "{count, plural, zero {Visas # lietotnes tiešsaistē} one {# lietotne tiešsaistē} other {Visas # lietotnes tiešsaistē}}",
+      "calm": "{count, plural, zero {# serveri, visi mierīgi.} one {Serveris ir mierīgs.} other {# serveri, visi mierīgi.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Gaida vārdu serverus",
+      "provisioning": "Iestata",
+      "available": "Darbojas",
+      "active": "Aktīvs"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Datubāzu mitināšana"
+    }
+  },
+  "language": {
+    "label": "Valoda"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI aģenti",
+      "agentsSuchAsClaude": "Aģenti, piemēram, Claude Code, pieslēdzas visām Soroi lietotnēm uzreiz. Maksas un destruktīvas izmaiņas gaida tavu apstiprinājumu šeit. Pieslēdz aģentu un izvēlies, ko tas drīkst darīt, Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Sākums",
+    "apps": "Lietotnes",
+    "servers": "Serveri",
+    "databases": "Datubāzes",
+    "domains": "Domēni",
+    "approvals": "Apstiprinājumi",
+    "sshKeys": "SSH atslēgas",
+    "firewalls": "Ugunsmūri",
+    "vulnerabilities": "Ievainojamības",
+    "buckets": "Bucket",
+    "costs": "Izmaksas",
+    "audit": "Audita žurnāls",
+    "settings": "Iestatījumi"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Pārdēvēt",
+      "name": "Nosaukums",
+      "cancel": "Atcelt"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Pievienot apakštīklu",
+      "networkZone": "Tīkla zona",
+      "ipRange": "IP diapazons",
+      "itMustNotOverlap": "Tas nedrīkst pārklāties ar citu apakštīklu.",
+      "cancel": "Atcelt",
+      "description": "Diapazons {range} iekšienē serveriem vienā tīkla zonā."
+    },
+    "attachServerDialog": {
+      "attachServer": "Pievienot serveri",
+      "server": "Serveris",
+      "pickAServer": "Izvēlies serveri",
+      "privateIp": "Privātā IP",
+      "optionalLeaveEmptyAnd": "Nav obligāti. Atstāj tukšu, un Soroi Deploy izvēlēsies brīvu IP.",
+      "cancel": "Atcelt",
+      "description": "Pievienoties var serveri zonās {zones}. Bez maksas.",
+      "descriptionNoZone": "Pievienoties var serveri zonā ar apakštīklu. Bez maksas."
+    },
+    "networkTopology": {
+      "noServersAttached": "Nav pievienotu serveru",
+      "aria": "Tīkls {name} ar {subnets, plural, zero {# apakštīkliem} one {# apakštīklu} other {# apakštīkliem}} un {servers, plural, zero {# serveriem} one {# serveri} other {# serveriem}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Pastāvīgās mapes bloķētās kopijas",
+      "theLockedBackupBucket": "Bloķēto rezerves kopiju bucket nav iestatīts, tāpēc kopijas netiek veidotas. Iestati OFFSITE_* vērtības Soroi Deploy .env failā.",
+      "noCopyYetThe": "Vēl nav kopijas. Pirmā sākas naktī pēc lietotnes pirmās izvietošanas.",
+      "lastTry": "Pēdējais mēģinājums",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Lai atjaunotu, palaid",
+      "onTheSoroiDeploy": "Soroi Deploy serverī. Tas nekad neaiztiek darbojošos mapi.",
+      "description": "Katru nakti pēc {hour}:00 UTC Soroi Deploy sapako šo mapi, šifrē to un kopē uz bloķēto rezerves kopiju bucket. SQLite faili tiek kopēti dažu sekunžu pauzē. Katra kopija tiek glabāta {days} dienas, un neviens to nevar izdzēst agrāk. Mapes, kas lielākas par {size}, tiek izlaistas."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Bloķētās kopijas",
+      "theLockedBackupBucket": "Bloķēto rezerves kopiju bucket nav iestatīts, tāpēc kopijas netiek veidotas. Iestati OFFSITE_* vērtības Soroi Deploy .env failā.",
+      "noCopyYetThe": "Vēl nav kopijas. Pirmā sākas 15 minūšu laikā pēc tam, kad datubāze ir gatava.",
+      "lastCopyFailed": "Pēdējā kopija neizdevās: {lastError}",
+      "lastCopy": "Pēdējā kopija",
+      "noCopyMadeYet": "Kopija vēl nav izveidota",
+      "description": "Katru nakti pēc {hour}:00 UTC Soroi Deploy kopē katru datubāzi šifrētu uz bloķēto rezerves kopiju bucket. Katra kopija tiek glabāta {days} dienas, un neviens to nevar izdzēst agrāk, pat ne tu."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Progress nav pieejams: {message}",
+      "connectingToMissionControl": "Savienojas ar misijas vadību"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Notiek šādi:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Iekasē tagad, vienreiz, bez PVN",
+      "perMonthExclVat": "Mēnesī, bez PVN",
+      "vatIsAddedAt": "PVN tiek pievienots apmaksas brīdī pēc tavas norēķinu adreses."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Soļi notiek šādā secībā. Ja kāds neizdodas, Soroi Deploy tur apstājas un saglabā to, ko izveidoja iepriekšējie soļi. Nekas netiek atsaukts automātiski.",
+      "free": "Bez maksas"
+    },
+    "planStepList": {
+      "waiting": "Gaida",
+      "working": "Strādā",
+      "done": "Izpildīts",
+      "failed": "Neizdevās",
+      "skipped": "Izlaists"
+    }
+  },
+  "pageTitles": {
+    "approval": "Apstiprinājums",
+    "approvals": "Apstiprinājumi",
+    "app": "Lietotne",
+    "apps": "Lietotnes",
+    "newApp": "Jauna lietotne",
+    "audit": "Audita žurnāls",
+    "buckets": "Buckets",
+    "costs": "Izmaksas",
+    "databases": "Datubāzes",
+    "sharedPostgres": "Postgres lietotņu serverī",
+    "domains": "Domēni",
+    "firewall": "Ugunsmūris",
+    "firewalls": "Ugunsmūri",
+    "server": "Serveris",
+    "servers": "Serveri",
+    "launchServer": "Palaist serveri",
+    "settings": "Iestatījumi",
+    "sshKeys": "SSH atslēgas",
+    "vulnerabilities": "Ievainojamības",
+    "notEnabled": "Deploy nav ieslēgts",
+    "description": "Tavas lietotnes tavā serverī.",
+    "database": "Datubāze",
+    "createDatabase": "Izveidot datubāzi"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Tavos serveros"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, zero {# labojumi} one {# labojums} other {# labojumi}} šonedēļ uzlikti automātiski",
+      "noPatchesNeededThis": "Šonedēļ labojumi nav vajadzīgi",
+      "ready": "{count, plural, zero {# labojumi gaida} one {# labojums gaida} other {# labojumi gaida}} apstiprinājumu"
+    },
+    "patchApplyButton": {
+      "apply": "Uzlikt",
+      "postgresRestartsOnThe": "Postgres restartējas uz labotā attēla.",
+      "theServerRestartsNow": "Serveris restartējas tūlīt.",
+      "restartPostgres": "Restartēt Postgres",
+      "restartServer": "Restartēt serveri"
+    },
+    "readyPatches": {
+      "readyToApply": "Gatavs uzlikšanai"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Labo savas lietotnes kodā",
+      "notOnYourServers": "Nav tavos serveros",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} zero { un vēl #} one { un vēl #} other { un vēl #}}",
+      "lineServer": "{state} serverī {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} zero { un vēl #} one { un vēl #} other { un vēl #}}"
+    },
+    "fixState": {
+      "patched": "Labots",
+      "patchesItself": "Labojas pats",
+      "patchReady": "Labojums gatavs",
+      "notAffected": "Neskar",
+      "fixInYourApp": "Labo savā lietotnē",
+      "waitingForAFix": "Gaida labojumu",
+      "notKnownYet": "Vēl nav zināms"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Progress nav pieejams: {message}",
+      "connectingToMissionControl": "Savienojas ar misijas vadību",
+      "everythingBelowRunsNow": "Viss zemāk notiek tagad. Serveris pabeigs palaišanu pēc minūtes.",
+      "stopped": "Soroi Deploy apstājās pie neizdevušās darbības un saglabāja to, ko izveidoja iepriekšējās. Nekas netika atsaukts.",
+      "step": "Solis {step} no {total}. Vari pamest šo lapu: iestatīšana turpinās.",
+      "setUpAnotherProject": "Iestatīt citu projektu",
+      "startOver": "Sākt no jauna",
+      "ready": "{name} ir gatavs",
+      "setupStopped": "{name} iestatīšana apstājās",
+      "settingUp": "Iestata {name}"
+    },
+    "launchResult": {
+      "server": "Serveris {name}",
+      "open": "Atvērt",
+      "sshCommand": "SSH komanda",
+      "theIpAddressShows": "IP adrese pēc brīža parādīsies servera lapā.",
+      "databaseOnTheServer": "Datubāze {name} serverī",
+      "theAppAlreadyHas": "Lietotnei jau ir DATABASE_URL. Parole tiek parādīta vienreiz, lietotnes cilnē Datubāze.",
+      "database": "Datubāze {name}",
+      "connectionLink": "savienojuma saite",
+      "itStartsInA": "Tā startē dažu minūšu laikā. Parole tiek parādīta vienreiz, datubāzes lapā. Pieslēdzies no sava servera pa privāto tīklu.",
+      "domain": "Domēns {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy reģistrēja {name} uz tava vārda un norādīja to uz šiem vārdu serveriem. Lai tas darbotos visur, var paiet dažas stundas.",
+      "setTheseNameserversWhere": "Iestati šos vārdu serverus tur, kur nopirki {name}. Pārslēgšanās var aizņemt dažas stundas.",
+      "extraDiskMountedUnder": "Papildu disks {name}, piemontēts zem /mnt",
+      "app": "Lietotne {name}",
+      "theFirstDeployStarts": "Pirmā izvietošana sākas, kad serveris ir gatavs. Katrs push izvieto vēlreiz.",
+      "nextDeployYourApp": "Tālāk: izvieto savu lietotni",
+      "pushFromGithubOr": "Veic push no GitHub vai GitLab, un Soroi Deploy to uzbūvē un palaiž šajā serverī.",
+      "newApp": "Jauna lietotne",
+      "watchTheFirstDeploy": "Skatīties pirmo izvietošanu",
+      "openApp": "Atvērt lietotni"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Palaižot notiek šādā secībā:",
+      "back": "Atpakaļ",
+      "launchFor": "Palaist par {price}",
+      "nowPlusMonthly": "{once} tagad + {monthly}/mēn."
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Aizvērt",
+      "gitConnected": "{provider} ir pieslēgts. Izvēlies repozitoriju sadaļā Jauna lietotne."
+    },
+    "settings": {
+      "settings": "Iestatījumi",
+      "yourAccountWorkspaceAnd": "Tavs konts, darbvieta un aģenti."
+    },
+    "appsNew": {
+      "moveTitle": "Pārvietot {name}",
+      "title": "Jauna lietotne",
+      "moveDescription": "Izvieto to pašu repozitoriju jaunā serverī. Izdzēs veco lietotni, kad jaunā ir tiešsaistē.",
+      "description": "Izvēlies repozitoriju un serveri. Soroi Deploy to uzbūvē, piešķir HTTPS un izvieto katru push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Ikdienas rezerves kopijas",
+      "turnOffAndDelete": "Izslēgt un dzēst rezerves kopijas",
+      "turnOnBackups": "Ieslēgt rezerves kopijas"
+    },
+    "dangerZone": {
+      "dangerZone": "Bīstamā zona",
+      "eachChangeShowsIts": "Katra izmaiņa pirms palaišanas parāda savu precīzo plānu.",
+      "resize": "Mainīt izmēru",
+      "changeVcpuMemoryAnd": "Mainīt vCPU, atmiņu un disku. Serverim jābūt izslēgtam.",
+      "rebuild": "Pārbūvēt",
+      "eraseTheDiskAnd": "Izdzēst disku un instalēt jaunu operētājsistēmu. IP paliek.",
+      "delete": "Dzēst",
+      "deleteTheServerIts": "Dzēst serveri, tā disku un automātiski dzēšamās IP. Sējumi paliek."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Dzēst serveri",
+      "deleting": "Serveris “{name}” tiek dzēsts."
+    },
+    "diskChoice": {
+      "disk": "Disks",
+      "cpuMemoryAndDisk": "CPU, atmiņa un disks",
+      "growTheDiskTo": "Palielināt disku līdz {targetDiskGb} GB bez papildu maksas. Atgriezties uz {type} vai tipu ar mazāku disku nevarēs.",
+      "cpuAndMemoryOnly": "Tikai CPU un atmiņa",
+      "keepTheGbDisk": "Paturēt {currentDiskGb} GB disku. Vēlāk vari samazināt atpakaļ uz {type}."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Izmantotais disks",
+      "gbFree": "{label} · {memoryGb} GB brīvs",
+      "buildsFailWhenNo": "Būvēšana neizdodas, kad vieta beidzas. Noņem lietotnes, ko neizmanto, vai maini servera izmēru uz lielāku disku.",
+      "theDiskIsAlmost": "Disks ir gandrīz pilns.",
+      "theDiskIsFilling": "Disks pildās."
+    },
+    "launchServerWizard": {
+      "launchServer": "Palaist serveri",
+      "pickWhereItRuns": "Izvēlies, kur tas darbojas un cik liels tas ir. Soroi Deploy instalē Ubuntu un iestata to lietotnēm ar Docker, HTTPS un savu aģentu. Tu redzi plānu un mēneša cenu, pirms kaut kas sākas.",
+      "location": "Atrašanās vieta",
+      "serverType": "Servera tips",
+      "sshKeys": "SSH atslēgas",
+      "theseKeysCanLog": "Šīs atslēgas var pieslēgties kā root.",
+      "networkingFirewallsAndBackups": "Tīkls, ugunsmūri un rezerves kopijas",
+      "firewallsAreOnBy": "Ugunsmūri pēc noklusējuma ir ieslēgti.",
+      "name": "Nosaukums",
+      "alsoTheHostnameLowercase": "Arī resursdatora nosaukums. Mazie burti, cipari un defises.",
+      "serverName": "Servera nosaukums",
+      "advancedPrivateNetworkVolumes": "Papildus: privātais tīkls, sējumi un izvietojums",
+      "privateNetwork": "Privātais tīkls",
+      "volumesAndPlacement": "Sējumi un izvietojums",
+      "attachFreeVolumesFrom": "Pievieno brīvos sējumus no šīs vietas. Izkliedēta izvietošanas grupa tur serverus uz dažādiem resursdatoriem.",
+      "queueLaunch": "Ievietot palaišanu rindā",
+      "youCanCancelIt": "To var atcelt Serveru lapā, līdz tā sākas."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Mēnesī, bez PVN",
+      "about": "ap {price}/h, rēķina pa stundām, ar mēneša griestiem",
+      "launchServer": "Palaist serveri",
+      "queueLaunch": "Ievietot palaišanu rindā",
+      "youReviewTheExact": "Tu pārskati precīzo plānu, pirms kaut kas notiek."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Tiešraides telemetrija",
+      "theServerIsOff": "Serveris ir izslēgts. Telemetrija atsāksies, kad tas darbosies.",
+      "cpuAllCores": "CPU, visi kodoli",
+      "networkIn": "Tīkls ienākošais",
+      "networkOut": "Tīkls izejošais",
+      "memoryUsedLast24": "Izmantotā atmiņa, pēdējās 24 stundas",
+      "diskUsedLast24": "Izmantotais disks, pēdējās 24 stundas",
+      "unavailable": "telemetrija nav pieejama",
+      "every": "ik pēc {seconds} s · pēdējās 5 min"
+    },
+    "locationPicker": {
+      "location": "Atrašanās vieta",
+      "noServerTypesAre": "Šeit pašlaik nav pieejamu serveru tipu.",
+      "soldOut": "izpārdots",
+      "types": "{count, plural, zero {# tipi} one {# tips} other {# tipi}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Vēsture"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Metrikas pašlaik nav pieejamas. Mēģini pēc minūtes.",
+      "cpuAllCores": "CPU, visi kodoli",
+      "networkIn": "Tīkls ienākošais",
+      "networkOut": "Tīkls izejošais",
+      "memoryUsed": "Izmantotā atmiņa",
+      "diskUsed": "Izmantotais disks"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Izvietošanas grupa",
+      "none": "Nav"
+    },
+    "powerMenu": {
+      "power": "Barošana",
+      "cutsThePowerAt": "Atslēdz barošanu uzreiz",
+      "resetServer": "Atiestatīt serveri",
+      "powerOffServer": "Atslēgt servera barošanu"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Privātais tīkls",
+      "noPrivateNetwork": "Nav privātā tīkla",
+      "publicIpsAreEnough": "Lietotnēm pietiek ar publiskajām IP.",
+      "noNetworkHasA": "Nevienam tīklam nav apakštīkla zonā {zone}.",
+      "noNetworkInThisZone": "Nevienam tīklam nav apakštīkla šajā zonā."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Pārbūvēt",
+      "pickTheOperatingSystem": "Izvēlies operētājsistēmu. Nākamais solis precīzi parāda, kas tiks izdzēsts.",
+      "pickAnImage": "Izvēlies attēlu",
+      "cancel": "Atcelt",
+      "reviewRebuild": "Pārskatīt pārbūvi",
+      "rebuildServer": "Pārbūvēt serveri",
+      "title": "Pārbūvēt “{name}”"
+    },
+    "renameServerDialog": {
+      "rename": "Pārdēvēt",
+      "renameServer": "Pārdēvēt serveri",
+      "theOsHostnameOn": "Operētājsistēmas resursdatora nosaukums serverī paliek nemainīgs.",
+      "name": "Nosaukums",
+      "cancel": "Atcelt",
+      "renamed": "Pārdēvēts par “{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Mainīt izmēru",
+      "theTypeChangesOnly": "Tips mainās tikai tad, kad serveris ir izslēgts. Tavi dati paliek.",
+      "pickAServerType": "Izvēlies servera tipu",
+      "isOutOfStock": "{upperCase} šeit ir izpārdots. Soroi Deploy pārbauda ik pēc {STOCK_CHECK_MINUTES} minūtēm. Kad tas parādās, Soroi Deploy izslēdz serveri, maina tā izmēru un palaiž to atkal, tāpēc tajā brīdī rēķinies ar aptuveni 1–2 minūšu dīkstāvi. Ja serveris tad ir izslēgts, tas paliek izslēgts. Vari to atcelt Serveru lapā, līdz tas sākas.",
+      "shutTheServerDown": "Vispirms izslēdz serveri. Soroi Deploy lūdz operētājsistēmai apstāties, tāpēc nekas netiek zaudēts.",
+      "cancel": "Atcelt",
+      "queueResize": "Ievietot izmēra maiņu rindā",
+      "shutDownServer": "Izslēgt serveri",
+      "reviewResize": "Pārskatīt izmēra maiņu",
+      "resizeServer": "Mainīt servera izmēru",
+      "queued": "“{name}” izmēra maiņa ir rindā. Soroi Deploy to veic, kad tips ir pieejams.",
+      "title": "Mainīt “{name}” izmēru",
+      "outOfStockLast": "izpārdots ({last})",
+      "outOfStock": "izpārdots",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Jauna lietotne",
+      "sharedPostgresUpTo": "Koplietots Postgres, līdz {mb}",
+      "noSharedPostgresYet": "Koplietota Postgres vēl nav",
+      "appsUseTheSystem": "· lietotnes izmanto {apps}, sistēma patur {system}, brīvs {free} no {total}",
+      "noAppsHereYet": "Šeit vēl nav lietotņu.",
+      "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Lietotnes šajā serverī ({count})",
+      "average": "Pēdējās 24 h: vidēji CPU {cpu}% un atmiņa {memory}%.",
+      "dockerHttpsAndThe": "Šeit darbojas Docker, HTTPS un Soroi Deploy aģents. To var koplietot daudzas mazas lietotnes."
+    },
+    "serverBillingCard": {
+      "billing": "Norēķini",
+      "excludesVatBilledHourly": "Bez PVN. Rēķina pa stundām, līdz mēneša cenai.",
+      "thisMonthSoFar": "Šomēnes līdz šim",
+      "perMonth": "Mēnesī"
+    },
+    "serverDetail": {
+      "servers": "Serveri"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Palaist serveri",
+      "servers": "Serveri",
+      "cloudServersInYour": "Mākoņserveri tavā darbvietā, rēķina pa stundām.",
+      "noServersYet": "Serveru vēl nav",
+      "launchAServerIn": "Palaid serveri jebkurā no sešām vietām. Tas būs gatavs aptuveni minūtē."
+    },
+    "serverNetworkCard": {
+      "network": "Tīkls",
+      "noPublicIp": "Nav publiskās IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Privātie tīkli",
+      "firewalls": "Ugunsmūri",
+      "volumes": "Sējumi",
+      "gb": "{sizeGb} GB",
+      "address": "{family} adrese",
+      "notSet": "nav iestatīts"
+    },
+    "serverSpecsCard": {
+      "specs": "Specifikācija",
+      "dailyBackups": "Ikdienas rezerves kopijas",
+      "type": "Tips",
+      "memory": "Atmiņa",
+      "disk": "Disks",
+      "architecture": "Arhitektūra",
+      "image": "Attēls",
+      "customImage": "Pielāgots attēls",
+      "created": "Izveidots",
+      "window": "Logs {window} UTC",
+      "off": "Izslēgts"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Pieslēdzies kā root ar kādu no savām <link>SSH atslēgām</link>.",
+      "logInToThe": "Pieslēgties serverim",
+      "noPublicIp": "Nav publiskās IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Servera tips",
+      "locked": "Bloķēts"
+    },
+    "serverTypeTile": {
+      "mo": "/mēn.",
+      "outOfStockQueue": "Izpārdots · rindā",
+      "notAvailableIn": "Pašlaik nav pieejams vietā {city}.",
+      "disk": "Disks",
+      "traffic": "Datplūsma",
+      "locked": "Bloķēts",
+      "notIn": "Nav vietā {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Atmiņa {label} · {round}%",
+      "diskGbFree": "Disks {label} · {round}% · {memoryGb} GB brīvs",
+      "cpu2": "CPU",
+      "mem": "Atm.",
+      "disk": "Disks",
+      "used": "{name}: izmantoti {percent}%"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy nekad neiestata root paroli, tāpēc pieslēgšanai vajag atslēgu."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Ielādē pieejamības vēsturi…",
+      "stockHistoryIsUnavailable": "Pieejamības vēsture pašlaik nav pieejama.",
+      "latestInStockUtc": "Pēdējoreiz pieejams, UTC",
+      "label": "Kad tas bija pieejams pēdējās {days} dienās"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Gaida pieejamību",
+      "queued": "Rindā",
+      "failed": "Neizdevās: {error}",
+      "open": "Atvērt",
+      "history": "Vēsture",
+      "cancel": "Atcelt",
+      "description": "Soroi Deploy pārbauda ik pēc {minutes} minūtēm un palaiž katru, tiklīdz tā vietā tips ir pieejams.",
+      "launchIn": "palaist <type>{type}</type> vietā {city}",
+      "resizeIn": "mainīt uz <type>{type}</type> vietā {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Vietā {city} nav brīva sējuma. Sējumus var pievienot tikai serveriem to pašu vietā.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "nav noteikumu: bloķē visu ienākošo datplūsmu",
+      "newAllowsSsh22": "Jauns. Atļauj SSH (22) un ping no jebkurienes."
+    },
+    "launch": {
+      "typeServer": "Serveris {type}",
+      "backups": "Rezerves kopijas",
+      "primaryIpv4": "Primārā IPv4",
+      "primaryIpv6": "Primārā IPv6",
+      "pickALocation": "Izvēlies atrašanās vietu.",
+      "pickTypeIn": "Izvēlies servera tipu, kas ir pieejams vietā {city}.",
+      "noUbuntu": "Tipam {type} nav pieejama Ubuntu attēla.",
+      "addOrPickAn": "Pievieno vai izvēlies SSH atslēgu.",
+      "turnOnIpv4Or": "Ieslēdz IPv4 vai IPv6 vai izvēlies privāto tīklu, lai varētu sasniegt serveri.",
+      "checkTheName": "Pārbaudi nosaukumu.",
+      "launching": "Palaiž “{name}”.",
+      "queued": "“{name}” ir rindā. Soroi Deploy to palaiž, kad vietā {city} tips ir pieejams.",
+      "firewallsX86": "“{name}” atļauj SSH (22) un ping, “web” atļauj HTTP (80) un HTTPS (443). Visa cita ienākošā datplūsma ir bloķēta, un izejošie pasta porti ir slēgti.",
+      "firewallsArm": "“{name}” atļauj SSH (22) un ping. Visa cita ienākošā datplūsma ir bloķēta.",
+      "changeLater": "Vēlāk tos var mainīt sadaļā <link>Ugunsmūri</link>.",
+      "privateNetworkZone": "Serveri zonā {zone} sazinās pa to bez publiskas datplūsmas.",
+      "privateNetworkSameZone": "Serveri vienā zonā sazinās pa to bez publiskas datplūsmas.",
+      "location": "Atrašanās vieta",
+      "type": "Tips",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Palaišana",
+      "network": "Tīkls",
+      "firewalls": "Ugunsmūri",
+      "volumes": "Sējumi",
+      "placement": "Izvietojums",
+      "name": "Nosaukums",
+      "queueHint": "Vietā {city} izpārdots. Soroi Deploy to palaiž, tiklīdz tips ir pieejams, pārbaudot ik pēc {minutes} minūtēm. Rēķins sākas tikai tad.",
+      "queueTitle": "Ievietot “{name}” rindā?",
+      "queueDescription": "{type} vietā {city} ir izpārdots. Soroi Deploy pārbauda ik pēc {minutes} minūtēm un palaiž serveri, tiklīdz tips ir pieejams. Rēķins sākas tikai tad.",
+      "thisType": "Šis tips",
+      "perMonth": "Mēnesī"
+    },
+    "networkOptions": {
+      "publicIpv4": "Publiskā IPv4",
+      "reachableFromEverywhereApps": "Sasniedzama no jebkurienes. Lietotnēm un domēniem tā ir vajadzīga.",
+      "publicIpv6": "Publiskā IPv6",
+      "dailyBackups": "Ikdienas rezerves kopijas",
+      "backupsHint": "Glabā pēdējās 7. Pieskaita {percent}% servera cenai.",
+      "free": "bez maksas"
+    },
+    "power": {
+      "poweron": "Ieslēgt",
+      "shutdown": "Izslēgt",
+      "reboot": "Pārstartēt",
+      "reset": "Atiestatīt",
+      "poweroff": "Atslēgt barošanu"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Notiek"
+    },
+    "serverSummaryStrip": {
+      "servers": "Serveri",
+      "running": "Darbojas",
+      "monthlyRunRate": "Mēneša tēriņu temps"
+    },
+    "stockStatus": {
+      "waiting": "Gaida pieejamību",
+      "launching": "Palaiž",
+      "stopping": "Izslēdz",
+      "resizing": "Maina izmēru",
+      "starting": "Startē",
+      "done": "Izpildīts",
+      "failed": "Neizdevās",
+      "cancelled": "Atcelts"
+    },
+    "stock": {
+      "briefly": "īslaicīgi",
+      "forMinutes": "{minutes} min garumā",
+      "forHours": "{hours} h garumā",
+      "lastInStock": "Pēdējoreiz pieejams {ago}",
+      "lastInStockFor": "Pēdējoreiz pieejams {ago}, {spell}",
+      "notSeenSince": "Nav bijis pieejams kopš {day}",
+      "noHistory": "Pieejamības vēstures vēl nav.",
+      "openSpell": "kopš {since} · pieejams tagad",
+      "tracking": "Seko kopš {day}.",
+      "summary": "Pieejams {count, plural, =1 {vienreiz} =2 {divreiz} zero {# reizes} one {# reizi} other {# reizes}} pēdējās {days} dienās, kopā {total}. Pēdējoreiz: {last}.",
+      "notInStock": "Pēdējās {days} dienās nav bijis pieejams. Pēdējoreiz redzēts {day}.",
+      "notSeen": "Nav bijis pieejams kopš {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Momentuzņēmumu vēl nav. Izveido to servera lapā.",
+      "snapshot": "Momentuzņēmums",
+      "gbDisk": "{diskSizeGb} GB disks · {architecture}",
+      "operatingSystem": "Operētājsistēma",
+      "snapshotCount": "Momentuzņēmums ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Operētājsistēma",
+      "version": "Versija"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Papildu"
+    },
+    "appShell": {
+      "skipToContent": "Pāriet uz saturu"
+    },
+    "commandButton": {
+      "openCommandPalette": "Atvērt komandu paleti",
+      "searchOrJumpTo": "Meklēt vai pāriet uz…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Galvenā",
+      "more": "Vairāk",
+      "navigation": "Navigācija"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Šajā adresē nekas neatbild. Tā varēja pārvietoties vai nekad nav bijusi palaista.",
+      "backToMissionControl": "Atpakaļ uz misijas vadību"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Tavas lietotnes, tavs serveris"
+    },
+    "sidebarNav": {
+      "main": "Galvenā",
+      "account": "Konts"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy pārskats"
+    },
+    "errorPage": {
+      "backToMissionControl": "Atpakaļ uz misijas vadību"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Nav lietotņu} zero {# lietotņu} one {# lietotne} other {# lietotnes}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Pievienot SSH atslēgu",
+      "pasteThePublicKey": "Ielīmē publisko atslēgu no sava .pub faila. Soroi Deploy to ieliek serveros, ko palaid.",
+      "name": "Nosaukums",
+      "forExampleTheComputer": "Piemēram, dators, kurā ir atslēga.",
+      "publicKey": "Publiskā atslēga",
+      "startsWithSshEd25519": "Sākas ar ssh-ed25519, ssh-rsa vai ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… tu@klēpjdators",
+      "cancel": "Atcelt"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Dzēst SSH atslēgu"
+    },
+    "sshKeyList": {
+      "actions": "Darbības",
+      "sshKeys": "SSH atslēgas",
+      "publicKeysThatSoroi": "Publiskās atslēgas, ko Soroi Deploy ieliek tavos palaistajos serveros.",
+      "noSshKeysYet": "SSH atslēgu vēl nav",
+      "addAKeyTo": "Pievieno atslēgu, lai palaistu serverus, kuriem vari piekļūt"
+    },
+    "added": "SSH atslēga “{name}” pievienota.",
+    "deleted": "SSH atslēga “{name}” izdzēsta.",
+    "deleteLabel": "Dzēst SSH atslēgu {name}"
+  },
+  "suite": {
+    "switchApp": "Pārslēgt lietotni",
+    "switchAppShortcut": "Pārslēgt lietotni (⌘K)",
+    "switchTo": "Pārslēgties uz…",
+    "noAppMatches": "Neviena lietotne neatbilst.",
+    "youAreHere": "Tu esi šeit",
+    "soroiApps": "Soroi lietotnes",
+    "accountSettings": "Konta iestatījumi",
+    "signOut": "Izrakstīties",
+    "yourMenu": "Tava izvēlne",
+    "reportBug": "Ziņot par kļūdu",
+    "reportThanks": "Paldies",
+    "reportReceived": "Saņēmām tavu ziņojumu un to izskatīsim.",
+    "close": "Aizvērt",
+    "cancel": "Atcelt",
+    "reportWhatWentWrong": "Kas nogāja greizi?",
+    "reportPlaceholder": "Ko tu darīji, ko gaidīji un kas notika?",
+    "reportEmail": "E-pasts atbildei (nav obligāts)",
+    "reportFailed": "Ziņojums netika nosūtīts. Mēģini pēc minūtes.",
+    "reportSend": "Sūtīt ziņojumu",
+    "couldNotSwitch": "Neizdevās pārslēgt",
+    "workspace": "Darbvieta",
+    "managePeople": "Pārvaldīt cilvēkus",
+    "newWorkspace": "Jauna darbvieta",
+    "notFoundTitle": "Šādas lapas nav",
+    "notFoundDescription": "Saite var būt veca, vai lapa ir pārvietota.",
+    "notFoundMissing": "Tā varēja tikt izdzēsta, vai tā pieder citai darbvietai.",
+    "errorTitle": "Šī lapa neielādējās",
+    "tryAgain": "Mēģināt vēlreiz",
+    "errorText": "{app} nevarēja ielādēt šo lapu. Tavi dati ir drošībā. Mēģini pēc brīža.",
+    "workspaces": "Darbvietas",
+    "switchToWorkspace": "Pārslēgties uz {name}",
+    "itemsInWorkspace": "{items} darbvietā {name}"
+  },
+  "table": {
+    "name": "Nosaukums",
+    "status": "Statuss",
+    "type": "Tips",
+    "location": "Atrašanās vieta",
+    "used": "Izmantots",
+    "lastBackup": "Pēdējā rezerves kopija",
+    "perMonth": "Mēnesī",
+    "apps": "Lietotnes",
+    "created": "Izveidots",
+    "inboundRules": "Ienākošie noteikumi",
+    "outboundRules": "Izejošie noteikumi",
+    "servers": "Serveri",
+    "usage": "Lietojums",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Pirkstu nospiedums"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Rādīt visu",
+      "noMatches": "Nav atbilstību.",
+      "search": "Meklēt…"
+    },
+    "dialog": {
+      "close": "Aizvērt"
+    },
+    "copyButton": {
+      "copiedLabel": "{label} nokopēts",
+      "copyLabel": "Kopēt {label}",
+      "copied": "Nokopēts",
+      "copy": "Kopēt"
+    },
+    "dataTable": {
+      "nothingHereYet": "Šeit vēl nekā nav."
+    },
+    "select": {
+      "select": "Izvēlies…"
+    },
+    "commandSnippet": {
+      "label": "{label}: komanda"
+    },
+    "liveChart": {
+      "label": "{label}: diagramma"
+    },
+    "status": {
+      "running": "Darbojas",
+      "starting": "Startē",
+      "stopping": "Apstājas",
+      "off": "Izslēgts",
+      "error": "Kļūda",
+      "awaitingApproval": "Gaida apstiprinājumu"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Lai apstiprinātu, ieraksti <code>{text}</code>"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Ielīmē to Claude Code vai citā aģentā, kas pieslēgts Soroi Deploy MCP serverim. Tas caur Soroi Deploy atrod skartos serverus un lietotnes, salabo lietotnes kodu un iedod tev servera komandas.",
+      "copyPromptForAi": "Kopēt uzvedni AI"
+    },
+    "deckCard": {
+      "new": "Jauns",
+      "showTheFix": "Rādīt labojumu",
+      "notStated": "Nav norādīts",
+      "madePublic": "Publiskots",
+      "fixReleased": "Labojums izlaists",
+      "notTaggedYet": "Vēl nav atzīmēts",
+      "noFixYet": "Labojuma vēl nav",
+      "noFixedVersionYet": "Labotas versijas vēl nav",
+      "replaces": ". Aizstāj {count, plural, zero {# vecākus labojumus} one {# vecāku labojumu} other {# vecākus labojumus}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kritiski labojumi"
+    },
+    "patchPanel": {
+      "close": "Aizvērt"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Šīs nedēļas kritiskās ievainojamības",
+      "allVulnerabilities": "Visas ievainojamības",
+      "noFixedVersionYet": "Labotas versijas vēl nav"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Ievainojamības",
+      "noCriticalPatches": "Kritisku labojumu nav",
+      "theLast30Days": "Pēdējās 30 dienas.",
+      "noneExploitedInThe": "Neviena vēl nav izmantota uzbrukumos.",
+      "feedsNotReadYet": "Plūsmas vēl nav nolasītas",
+      "nothingCriticalCameOut": "Pēdējās 30 dienās nekas kritisks nav iznācis PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu vai Arch.",
+      "theFirstReadOf": "Plūsmu pirmā nolasīšana notiek fonā un aizņem dažas minūtes.",
+      "newSince": "{count, plural, zero {# jaunu} one {# jauns} other {# jauni}} kopš tava pēdējā apmeklējuma, {ago}.",
+      "nothingNew": "Nekā jauna kopš tava pēdējā apmeklējuma, {ago}.",
+      "critical": "{count, plural, zero {# kritisku labojumu} one {# kritisks labojums} other {# kritiski labojumi}} izplatītajām tīmekļa tehnoloģijām.",
+      "exploited": "{count, plural, zero {# jau izmantotas} one {# jau izmantota} other {# jau izmantotas}} uzbrukumos.",
+      "feedsRead": "Plūsmas nolasītas {ago}"
+    },
+    "copy": {
+      "command": "komanda"
+    },
+    "patchFacts": {
+      "fixedIn": "Labots versijā",
+      "noFixedVersionYet": "Labotas versijas vēl nav",
+      "madePublic": "Publiskots",
+      "fixReleased": "Labojums izlaists",
+      "notTaggedYet": "Vēl nav atzīmēts",
+      "noFixYet": "Labojuma vēl nav"
+    },
+    "fixedIn": "Labots versijā {version}",
+    "patchCves": {
+      "fixes": "Šis labojums novērš {count, plural, zero {# ievainojamības} one {# ievainojamību} other {# ievainojamības}}",
+      "source": "Avots"
+    },
+    "patchDetails": {
+      "andMore": " un vēl {count}",
+      "replaces": ". Aizstāj {count, plural, zero {# vecākus labojumus} one {# vecāku labojumu} other {# vecākus labojumus}}: atjauninot uz šo, tiek novērstas arī to problēmas."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy šajā darbvietā nav ieslēgts",
+      "hasNoDeploySetup": "Darbvietā {workspaceName} Deploy vēl nav iestatīts. Pārslēdzies uz darbvietu, kas izmanto Deploy, vai palūdz tās īpašniekam ieslēgt Deploy.",
+      "signedInAs": "Pierakstījies kā {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Tavi serveri, datubāzes un rēķini atrodas šajā darbvietā. Tās nosaukumu, dalībniekus un ielūgumus pārvalda Soroi Account.",
+      "suspended": "Apturēta",
+      "thisWorkspaceIsSuspended": "Šī darbvieta ir apturēta. Vari to skatīt, bet ne mainīt. Lai to atjaunotu, sazinies ar atbalstu.",
+      "manageInSoroiAccount": "Pārvaldīt Soroi Account"
+    }
+  }
+}

@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Ava Soroi Account",
+      "signedInAs": "Sisse logitud kui {email}. Profiili, parooli, kaheastmelist sisselogimist ja seansse haldad Soroi Accountis."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Ühekordne parool",
+      "passwordFor": "Parool:",
+      "throughTheSshTunnel": "SSH tunneli kaudu:",
+      "localConnectionString": "kohalik ühendusstring",
+      "copyItNowSoroi": "Kopeeri see kohe. Soroi Deploy näitab seda ainult üks kord. Rakendusel on see juba DATABASE_URL-is olemas. Kaotasid ära? Vaheta parool.",
+      "iSavedIt": "Salvestasin",
+      "thePasswordFor": "Parool:",
+      "isReadyForYour": "on valmis sinu enda tööriistade jaoks. Soroi Deploy näitab seda üks kord.",
+      "revealOnce": "Näita üks kord"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Andmebaasi veel pole",
+      "addADatabase": "Lisa andmebaas",
+      "addDatabase": "Lisa andmebaas",
+      "postgresDatabase": "Postgresi andmebaas",
+      "backupsAndRestore": "Varukoopiad ja taastamine",
+      "postgresStartsOnThe": "Postgres käivitub serveris minuti-paari pärast.",
+      "hostFromApps": "Host (rakendustest)",
+      "database": "Andmebaas",
+      "user": "Kasutaja",
+      "size": "Suurus",
+      "connectionsNow": "Ühendusi praegu",
+      "lastBackup": "Viimane varukoopia",
+      "theAppGets": "Rakendus saab",
+      "theyShowAsKeys": ". Need on võtmetena näha vahekaardil Keskkond.",
+      "rotatePassword": "Vaheta parool",
+      "deleteDatabase": "Kustuta andmebaas",
+      "connectFromYourComputer": "Ühenda oma arvutist",
+      "postgresIsNotOpen": "Postgres pole internetist avatud. Ühendud sellega SSH kaudu oma serveri võtmega.",
+      "orOpenATunnel": "Või ava tunnel psql-i või dbee jaoks:",
+      "psqlAsksForThe": "psql küsib parooli. dbee jaoks pane see PASSWORD asemele. Näita seda üleval üks kord või vaheta parool, et saada uus.",
+      "restoredCopies": "Taastatud koopiad",
+      "copiedOutOfA": "Kopeeritud varukoopiast. Rakendus kasutab endiselt oma andmebaasi: suuna DATABASE_URL koopiale või kopeeri read ise tagasi.",
+      "deleteCopy": "Kustuta koopia"
+    },
+    "databaseAccessFacts": {
+      "role": "Roll",
+      "env": "Keskkond"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver või DataGrip: lülita sisse „Over SSH“ ja kasuta oma SSH võtit.",
+      "password": "Parool",
+      "revealItOnceAbove": "Näita seda üleval üks kord"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Jagatud andmebaasid",
+      "eachAppWithAccess": "Igal juurdepääsuga rakendusel on oma sisselogimisroll. Roll ei oma ühtegi tabelit: andmebaasi rakendus või omanik annab õigused, mida see tohib lugeda. Juurdepääsu lõpetamine kustutab rolli, aga mitte andmeid.",
+      "usesTheDatabase": "{appName} kasutab andmebaasi",
+      "of": "/",
+      "endAccess": "Lõpeta juurdepääs",
+      "usesThisDatabase": "kasutab seda andmebaasi"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Kus Postgres töötab",
+      "onThisServer": "Selles serveris",
+      "freeShared": "Tasuta, jagatud",
+      "dedicatedDatabase": "Eraldi andmebaas",
+      "notAvailableHere": "Siin pole saadaval",
+      "itsOwnDatabaseAnd": "Oma andmebaas ja kasutaja Postgresis sinu rakenduste kõrval. Varundatud, taastatav iga minuti seisu. Sobib väikestele rakendustele.",
+      "aSeparateDatabaseServer": "Eraldi andmebaasiserver oma mälu ja kettaga, serveriga samas privaatvõrgus. Suurtele või koormatud andmebaasidele."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Eemalda see Postgres",
+      "removePostgres": "Eemalda Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Andmebaasid",
+      "eachAppHasIts": "Igal rakendusel on oma andmebaas ja kasutaja, kes saab avada ainult selle. Rakendused jõuavad Postgresini aadressil dokkr-postgres:5432.",
+      "noDatabasesYet": "Andmebaase veel pole.",
+      "restoredCopy": "Taastatud koopia"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Andmebaasid",
+      "postgresUsedBy": "Postgres {version} · kasutab",
+      "free": "· Tasuta",
+      "server": "Server {name}",
+      "connections": "Ühendused",
+      "memory": "Mälu",
+      "lastWalArchived": "Viimane arhiveeritud WAL",
+      "theAppsPostgresAnd": "Rakendused ({mb}), Postgres ({mb2}) ja süsteem ({mb3}) vajavad rohkem kui serveri {mb4}. Muuda serveri suurust või teisalda mõni rakendus.",
+      "noAppsYet": "rakendusi veel pole"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres serveris {serverName}",
+      "usedBy": "kasutab {usedByText}",
+      "off": "Väljas",
+      "noneYet": "Veel pole",
+      "postgresOnYourApp": "Postgres sinu rakendusserverites",
+      "onYourAppServers": "Sinu rakendusserverites",
+      "onePostgresPerServer": "Üks Postgres serveri kohta, jagatud selle rakenduste vahel. Igal rakendusel on oma andmebaas ja kasutaja.",
+      "postgresOnAppServers": "Postgres rakendusserverites",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Rakendusi pole veel"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Ava tunnel (jäta see tööle)",
+      "n2ConnectWithPsql": "2. Ühenda psql-iga teises terminalis",
+      "orConnectDbeeIn": "Või ühenda Neovimis dbee selle URL-iga"
+    },
+    "tab": {
+      "itsServer": "selle server",
+      "give": "Anna rakendusele {app} oma Postgresi andmebaas serveris {server}. Tasuta, varundatud ja kättesaadav ainult selle serveri rakendustele. Soroi Deploy seab DATABASE_URL-i sinu eest.",
+      "postgresIsOnIts": "Postgres on teel. Parool näidatakse siin üks kord.",
+      "onShared": "Serveri {server} jagatud Postgresis. Ühenduda saavad ainult selle serveri rakendused.",
+      "backupsOffHere": "Varukoopiad siin väljas",
+      "noneYet": "Veel pole",
+      "newPasswordSetThe": "Uus parool seatud. Rakendus taaskäivitub sellega. Näita seda üleval üks kord.",
+      "theDatabaseIsBeing": "Andmebaasi kustutatakse. Varukoopiad hoiavad seda kuni aegumiseni.",
+      "theCopyIsBeing": "Koopiat kustutatakse."
+    },
+    "settings": {
+      "sshHost": "SSH host",
+      "sshUser": "SSH kasutaja",
+      "host": "Host",
+      "port": "Port",
+      "database": "Andmebaas",
+      "user": "Kasutaja"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Juurdepääs lõpeb. Roll eemaldatakse, andmeid ei kustutata."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Jagatud Postgresi eemaldatakse.",
+      "description": "Sellel pole enam ühtegi andmebaasi. Eemaldamine vabastab serveris {memory} mälu. Hiljem lisatud andmebaas käivitab uue."
+    },
+    "sharedDatabases": {
+      "noApp": "Rakendust pole"
+    },
+    "sharedDetail": {
+      "upTo": "kuni {memory}",
+      "free": "{free} / {total} jääb serveris vabaks",
+      "noneYet": "Veel pole",
+      "archivingFailedSoroiDeploy": "Arhiveerimine ebaõnnestus. Soroi Deploy proovib uuesti."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Kustuta logid",
+      "soroiDeployDeletesEvery": "Soroi Deploy kustutab selle rakenduse kõik salvestatud read. Rakendus töötab edasi ja uued read ilmuvad nagu enne."
+    },
+    "downloadLogsButton": {
+      "download": "Laadi alla"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Otsevoog peatus",
+      "live": "Otse",
+      "connecting": "Ühendan",
+      "timesInUtcKept": "Ajad UTC-s. Hoitakse {RETENTION_DAYS} päeva.",
+      "shownLines": "näidatud read",
+      "newLinesStoppedComing": "Uusi ridu enam ei tule: {message} Proovimiseks laadi leht uuesti.",
+      "appLogs": "Rakenduse logid",
+      "loadOlderLines": "Laadi vanemad read",
+      "newVersion": "Uus versioon",
+      "jumpToLatest": "Mine uusimale"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Otsi logidest, siis vajuta Enter",
+      "searchLogs": "Otsi logidest",
+      "clearSearch": "Tühjenda otsing",
+      "level": "Tase",
+      "all": "Kõik",
+      "warningsAndErrors": "Hoiatused ja vead",
+      "errors": "Vead",
+      "allOutput": "Kogu väljund",
+      "standardOutput": "Standardväljund",
+      "errorOutput": "Veaväljund",
+      "soroiDeployEvents": "Soroi Deploy sündmused"
+    },
+    "clear": {
+      "title": "Kas kustutada rakenduse {app} logid?",
+      "deleted": "Kustutatud {count, plural, one {# rida} other {# rida}}."
+    },
+    "download": {
+      "cut": "Salvestatud uusimad {count} rida.",
+      "couldNotSaveThe": "Logide salvestamine ebaõnnestus."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# rida näidatud} other {# rida näidatud}}",
+      "noOlderLinesMatch": "Vanemaid sobivaid ridu pole.",
+      "start": "Salvestatud logi algus. Soroi Deploy hoiab {days} päeva.",
+      "noLinesMatchNew": "Sobivaid ridu pole. Uued sobivad read ilmuvad siia.",
+      "noLogsYetWhat": "Logisid veel pole. Mida rakendus prindib, ilmub siia sekund hiljem."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Käivita kinnitatud plaan",
+      "reject": "Lükka tagasi",
+      "approve": "Kinnita",
+      "soroiDeployRunsThe": "Soroi Deploy käivitab plaani kohe pärast kinnitamist.",
+      "approveAndRun": "Kinnita ja käivita",
+      "cost": "Hind:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# plaan} other {# plaani}} valitud",
+      "destructivePlansAreApproved": "· ohtlikud plaanid kinnitatakse ükshaaval",
+      "reject": "Lükka tagasi {count}",
+      "nothingInThemRuns": "Neist ei käivitu midagi. Agendid peavad muudatused uuesti planeerima.",
+      "approve": "Kinnita {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy kinnitab need kõik ja käivitab need ükshaaval järjest.",
+      "total": "Kokku:",
+      "leftOutOpenEach": "{count, plural, one {# ohtlik plaan} other {# ohtlikku plaani}} jäi välja: {join}. Ava igaüks, et see eraldi kinnitada."
+    },
+    "approvalDetail": {
+      "approvals": "Kinnitused",
+      "destructive": "Ohtlik",
+      "paid": "Tasuline",
+      "whatHappens": "Mis juhtub",
+      "exactlyTheseChangesRun": "Kinnitamisel käivituvad täpselt need muudatused. Sisendit ei saa pärast kinnitamist muuta.",
+      "steps": "Sammud",
+      "eachStepSStatus": "Iga sammu olek selle ajal.",
+      "total": "Kokku",
+      "thisChangeIsFree": "See muudatus on tasuta.",
+      "planned": "Planeeritud {date}"
+    },
+    "approvalList": {
+      "approvals": "Kinnitused",
+      "changesThatWaitFor": "Muudatused, mis ootavad inimest. AI-agendid võivad planeerida tasulisi või ohtlikke muudatusi, aga kinnitada saad neid ainult sina.",
+      "nothingWaitsForYou": "Miski ei oota sind",
+      "whenAnAgentPlans": "Kui agent planeerib tasulise või ohtliku muudatuse, ilmub see siia.",
+      "plansFrom": "{count} plaani, autor {describePlanActor} ·",
+      "waiting": "{count, plural, one {# plaan ootab} other {# plaani ootab}}"
+    },
+    "approvalRow": {
+      "destructive": "Ohtlik",
+      "paid": "Tasuline",
+      "select": "Vali „{summary}“"
+    },
+    "expiryCountdown": {
+      "expires": "Aegub {utc}",
+      "expiresIn": "Aegub",
+      "expired": "Aegunud"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "plaani ootab kinnitamist"
+    },
+    "cost": {
+      "free": "Tasuta",
+      "monthly": "{price}/kuu",
+      "nowPlusMonthly": "{once} kohe + {monthly}",
+      "onceNow": "{once} kohe, ühekordselt"
+    },
+    "actor": {
+      "mcp": "{agent} MCP kaudu",
+      "anAgent": "Agent",
+      "assistant": "Assistent",
+      "user": "Inimene Soroi Deploys",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Plaan kinnitatud ja tehtud.",
+      "thePlanDidNot": "Plaan ei käivitunud.",
+      "approvalFailedTryAgain": "Kinnitamine ebaõnnestus. Proovi uuesti.",
+      "planRejectedNothingChanged": "Plaan tagasi lükatud. Midagi ei muutunud.",
+      "rejectFailedTryAgain": "Tagasilükkamine ebaõnnestus. Proovi uuesti.",
+      "approveADestructiveChange": "Kas kinnitada ohtlik muudatus?",
+      "approveThisChange": "Kas kinnitada see muudatus?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Kinnitamine ebaõnnestus. Proovi uuesti.",
+      "didNotRun": "ei käivitunud.",
+      "approvedDone": "{count, plural, one {# plaan} other {# plaani}} kinnitatud ja tehtud.",
+      "partlyDone": "{count, plural, one {# plaan} other {# plaani}} tehtud, {failed} mitte: {reasons}",
+      "rejected": "{count, plural, one {# plaan} other {# plaani}} tagasi lükatud.",
+      "rejectFailedTryAgain": "Tagasilükkamine ebaõnnestus. Proovi uuesti.",
+      "rejectTitle": "Kas lükata tagasi {count, plural, one {# plaan} other {# plaani}}?",
+      "approveTitle": "Kas kinnitada {count, plural, one {# muudatus} other {# muudatust}}?",
+      "approveAndRun": "Kinnita ja käivita {count}"
+    },
+    "detail": {
+      "monthlyCost": "Kuuhind"
+    },
+    "planStatus": {
+      "approved": "Kinnitatud",
+      "running": "Töötab",
+      "done": "Tehtud",
+      "rejected": "Tagasi lükatud",
+      "failed": "Ebaõnnestus",
+      "expired": "Aegunud"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Deploy",
+      "manage": "Halda",
+      "deployNewestOn": "Tee deploy haru {branch} uusimast commitist",
+      "deployNewest": "Tee deploy haru uusimast commitist",
+      "deployPending": "Tee deploy tõmmisest {image}, mis ootab deploy'd",
+      "deployTheCurrentImage": "Tee praegusest tõmmisest uuesti deploy",
+      "imageAppsDeployFrom": "Tõmmisega rakendused saavad deploy CI-st. Vaata CI vahekaarti.",
+      "start": "Käivita",
+      "restart": "Taaskäivita",
+      "stop": "Peata",
+      "deleteApp": "Kustuta rakendus",
+      "stopApp": "Peata rakendus",
+      "restartApp": "Taaskäivita rakendus"
+    },
+    "appCard": {
+      "noServer": "Serverit pole",
+      "waitingForDns": "ootab DNS-i",
+      "noDeploysYet": "Deploy'sid veel pole",
+      "andMore": "ja veel {count}",
+      "noDomainAddOne": "Domeeni veel pole. Lisa see rakenduse vahekaardil Domeenid.",
+      "noDomain": "Domeeni veel pole."
+    },
+    "appDetail": {
+      "apps": "Rakendused",
+      "deploysByHand": "Deploy käsitsi",
+      "waitingForDns": "ootab DNS-i",
+      "deploysImagesFromCi": "Teeb deploy CI tõmmistest",
+      "runsCiImagesYou": "Käitab CI tõmmiseid, millest teed deploy",
+      "deploys": "Deploy'd",
+      "logs": "Logid",
+      "settings": "Seaded",
+      "environmentCount": "Keskkond ({count})",
+      "environment": "Keskkond",
+      "database": "Andmebaas",
+      "domains": "Domeenid",
+      "metrics": "Mõõdikud"
+    },
+    "appList": {
+      "apps": "Rakendused",
+      "yourAppsTheServers": "Sinu rakendused, nende jagatud serverid ja iga deploy. Pushi oma harusse ja Soroi Deploy viib selle üles.",
+      "newApp": "Uus rakendus"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Mida su rakendus vajab",
+      "build": "Ehitus",
+      "aDockerfileOrA": "Dockerfile või package.json build- ja start-skriptidega. Soroi Deploy tunneb ära ka PHP, Pythoni, Go ja staatilised saidid.",
+      "port": "Port",
+      "setThePortYour": "Määra port, mida su rakendus kuulab, ja kuula kõigil liidestel (0.0.0.0), mitte localhostil. PORT-i lugevad rakendused töötavad iga väärtusega.",
+      "files": "Failid",
+      "eachDeployReplacesThe": "Iga deploy asendab konteineri. Hoia üleslaadimised ja SQLite'i failid püsivas kaustas, mille määrad rakenduse seadetes. Üleslaadimiste jaoks, mis peavad serveri kaotamise üle elama, lisa bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Pane oma esimene rakendus võrku",
+      "bringTheAppsYou": "Too kaasa oma rakendused. Soroi Deploy käitab neid sinu enda serveris, hinnaks ainult serveri hind ja mitte midagi rakenduse kohta.",
+      "newApp": "Uus rakendus",
+      "connectGithubOrGitlab": "Ühenda GitHub või GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy näeb hoidlaid, mida sa lubad. Sinu hoidla jääb samaks.",
+      "pickARepoAnd": "Vali hoidla ja server",
+      "manySmallAppsShare": "Paljud väikesed rakendused jagavad üht serverit. Soroi Deploy ehitab sinu Dockerfile'ist või tuvastab Node'i, PHP, Pythoni, Go või staatilised failid.",
+      "pushToDeploy": "Push teeb deploy",
+      "everyPushToThe": "Iga push harusse läheb HTTPS-iga võrku. Ühe klõpsuga saad naasta mis tahes varasemale deploy'le."
+    },
+    "ciTab": {
+      "deployToken": "Deploy-tõend",
+      "yourCiSendsIt": "Sinu CI saadab selle Soroi Deploy deploy-hookile. Salvesta see CI saladusena nimega SOROI_DEPLOY_TOKEN.",
+      "set": "määratud",
+      "replaceToken": "Asenda tõend",
+      "replaceTheDeployToken": "Kas asendada deploy-tõend?",
+      "theOldTokenStops": "Vana tõend lakkab kohe töötamast. Uuenda saladust oma CI-s.",
+      "createDeployToken": "Loo deploy-tõend",
+      "registryLogin": "Registri sisselogimine",
+      "theServerPullsYour": "Server tõmbab sinu tõmmise selle registrist. Privaatse hoidla tõmmis on samuti privaatne, seega vajab server tõmbamiseks sisselogimist. GitHubi (ghcr.io) puhul: sinu GitHubi kasutajanimi ja klassikaline tõend ainult read:packages õigusega. Avalikud tõmmised ei vaja sisselogimist. Soroi Deploy hoiab parooli krüpteeritult ega näita seda kunagi.",
+      "registry": "Register",
+      "soroiDeploySendsThis": "Soroi Deploy ei saada seda sisselogimist ühelegi teisele registrile.",
+      "username": "Kasutajanimi",
+      "passwordOrToken": "Parool või tõend",
+      "saveLogin": "Salvesta sisselogimine",
+      "removeLogin": "Eemalda sisselogimine",
+      "workflowFiles": "Töövoo failid",
+      "buildAndPushThe": "Ehita ja pushi tõmmis oma CI-s, seejärel kutsu Soroi Deploy välja. Commiti üks neist oma hoidlasse. Tööruumi tõendiga versioonid kasutavad Seadetest üht CI tõendit mitme rakenduse jaoks ja nimetavad selle rakenduse kutses.",
+      "addTheCiSecret": "Lisa CI saladus",
+      "registryLoginSaved": "Registri sisselogimine salvestatud.",
+      "registryLoginRemoved": "Registri sisselogimine eemaldatud.",
+      "workspaceTokenTab": "{title}, tööruumi tõend"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Rakendused, millest see tõend tohib deploy teha",
+      "imageApps": "Tõmmisega rakendused",
+      "none": "Puudub",
+      "buildsFromGit": "ehitab gitist"
+    },
+    "ciTokenRow": {
+      "created": "Loodud",
+      "lastUsed": "viimati kasutatud",
+      "apps": "Rakendused",
+      "theTokenDeploysOnly": "Tõend teeb deploy ainult nendest rakendustest. Muudatused kehtivad järgmisest CI kutsest.",
+      "saveApps": "Salvesta rakendused",
+      "revoke": "Tühista",
+      "ciCallsWithThis": "Selle tõendiga CI kutsed lakkavad kohe töötamast. Rakendused töötavad edasi.",
+      "revokeToken": "Tühista tõend",
+      "tokenAppsSaved": "Tõendi rakendused salvestatud.",
+      "noApps": "Rakendusi pole",
+      "appsFor": "Rakendused tõendile „{name}“",
+      "revokeTitle": "Kas tühistada „{name}“?",
+      "tokenRevoked": "Tõend tühistatud.",
+      "revokeFailed": "Tühistamine ebaõnnestus."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI deploy-tõendid",
+      "oneTokenForSeveral": "Üks tõend mitme rakenduse jaoks, nt monorepo töövoo jaoks. CI nimetab rakenduse igas kutses ja tõend teeb deploy ainult loetletud rakendustest. Iga rakenduse oma deploy-tõend töötab edasi.",
+      "newCiToken": "Uus CI tõend",
+      "newCiDeployToken": "Uus CI deploy-tõend",
+      "soroiDeployShowsThe": "Soroi Deploy näitab tõendit üks kord. Salvesta see CI saladusena SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Loo tõend",
+      "name": "Nimi",
+      "whereItIsUsed": "Kus seda kasutatakse, nt hoidla."
+    },
+    "deployLogViewer": {
+      "logStreams": "Logivood",
+      "theLogStreamStopped": "Logivoog peatus: {message}",
+      "deployLog": "Deploy logi",
+      "jumpToLatest": "Mine uusimale",
+      "build": "Ehitus",
+      "release": "Väljalase",
+      "deploy": "Deploy",
+      "runtime": "Käitus",
+      "lineCount": "{count, plural, one {# rida} other {# rida}}",
+      "olderNotShown": "{count} vanemat pole näidatud",
+      "copyLog": "logi",
+      "noLinesYetThe": "Ridu veel pole. Serveri agent saadab neid ehituse ajal.",
+      "noLinesInThe": "Valitud voogudes ridu pole."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Kopeeri see kohe ja salvesta CI saladusena {secretName}. Soroi Deploy hoiab ainult räsi ega saa seda uuesti näidata.",
+      "deployToken": "deploy-tõend"
+    },
+    "deploymentPanel": {
+      "deploy": "Deploy",
+      "closeLog": "Sulge logi",
+      "thisLogWasToo": "See logi oli liiga pikk. Soroi Deploy säilitas selle alguse.",
+      "deployNumber": "Deploy #{number}",
+      "took": "kestis {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Töötab praegu",
+      "log": "Logi",
+      "rollBackToThis": "Naase selle juurde",
+      "soroiDeployRunsThis": "Soroi Deploy käivitab selle deploy tõmmise uuesti tänaste keskkonnamuutujatega. Väljalaske käsk ei käivitu. Sinu järgmine push teeb deploy nagu tavaliselt.",
+      "rollBack": "Naase",
+      "rollBackTitle": "Kas naasta deploy'le #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI saatis {image}. See ootab, kuni vajutad Deploy, ja jääb alles, kuni see deploy on live.",
+      "deploys": "Deploy'd",
+      "showOlderDeploys": "Näita vanemaid deploy'sid",
+      "rollBack": "Naase",
+      "ciSentCommit": "CI saatis {image} (commit {commit}). See ootab, kuni vajutad Deploy, ja jääb alles, kuni see deploy on live.",
+      "noDeploysPushTo": "Deploy'sid veel pole. Pushi harusse {branch} või vajuta Deploy.",
+      "noDeploysPush": "Deploy'sid veel pole. Pushi harusse või vajuta Deploy.",
+      "noDeploysCi": "Deploy'sid veel pole. Sinu CI alustab ühe deploy-hooki kaudu: vaata CI vahekaarti."
+    },
+    "dnsInstructions": {
+      "type": "Tüüp",
+      "name": "Nimi",
+      "value": "Väärtus",
+      "ipv4Address": "IPv4-aadress",
+      "signInWhereThe": "Logi sisse seal, kus hallatakse domeeni",
+      "isManagedUsuallyThe": "DNS-i (tavaliselt registripidaja, kust selle ostsid), ja ava selle DNS-kirjed.",
+      "findTheARecord": "Leia A-kirje nimega",
+      "ifItExistsFor": ". Kui see on olemas, näiteks viitab vanale serverile, muuda selle väärtuseks",
+      "ifItDoesNot": ". Kui seda pole, lisa see.",
+      "deleteAnyAaaaOr": "Kustuta kõik sama nimega AAAA- või CNAME-kirjed. Need saadaksid osa külastajaid mujale.",
+      "saveSoroiDeployChecks": "Salvesta. Soroi Deploy kontrollib domeeni iga 5 minuti järel ja lülitab HTTPS-i sisse, kui see viitab siia. Tavaliselt võtab see mõne minuti, kõige rohkem päeva."
+    },
+    "domainOverview": {
+      "domains": "Domeenid",
+      "yourDomainsStayAt": "Sinu domeenid jäävad sinu registripidaja või DNS-i teenusepakkuja juurde. Suuna iga domeen A-kirjega oma rakenduse serverile. Seejärel serveerib Soroi Deploy seda HTTPS-iga.",
+      "addDomain": "Lisa domeen",
+      "noDomainsYet": "Domeene veel pole",
+      "openAnAppAnd": "Ava rakendus ja lisa domeen selle vahekaardil Domeenid. Seejärel näitab Soroi Deploy kirjet, mille pead DNS-i teenusepakkuja juures seadma.",
+      "app": "Rakendus {name}",
+      "pointsAt": "Viitab",
+      "httpsIsOn": ". HTTPS on sees."
+    },
+    "domainsTab": {
+      "domains": "Domeenid",
+      "eachDomainGetsHttps": "Iga domeen saab HTTPS-i ise, kui DNS viitab serverile.",
+      "noDomainsYet": "Domeene veel pole.",
+      "remove": "Eemalda",
+      "removeDomain": "Eemalda domeen",
+      "addADomain": "Lisa domeen",
+      "domain": "Domeen",
+      "yourDnsStaysWhere": "Sinu DNS jääb sinna, kus see on. Pärast domeeni lisamist näitab Soroi Deploy A-kirjet, mille pead DNS-i teenusepakkuja juures seadma, ja kontrollib seda.",
+      "addDomain": "Lisa domeen",
+      "answersOnIp": "Rakendus vastab serveri aadressil {ip}, kuni lisad domeeni.",
+      "dnsHostedBySoroi": "DNS Soroi Deploys",
+      "dnsAtYourProvider": "DNS sinu teenusepakkuja juures",
+      "removeTitle": "Kas eemaldada {domain}?",
+      "theAppStopsAnswering": "Rakendus lõpetab sellel vastamise. Soroi Deploy kustutab kirjed, mille ta selle jaoks tegi.",
+      "theAppStopsAnswering2": "Rakendus lõpetab sellel vastamise. Eemalda kirje ka oma DNS-i teenusepakkuja juures."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Kleebi .env-fail",
+      "copyTheAppS": "Kopeeri rakenduse .env vanast serverist. Olemasolevad nimed saavad uue väärtuse.",
+      "envContents": ".env sisu",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Salvestatud {count, plural, one {# muutuja} other {# muutujat}}. Tee deploy, et neid kasutada.",
+      "oneNameValuePer": "Üks NIMI=väärtus rea kohta. Kommentaarid ja PORT jäetakse vahele.",
+      "saveCount": "Salvesta {count, plural, one {# muutuja} other {# muutujat}}",
+      "saveVariables": "Salvesta muutujad"
+    },
+    "envTab": {
+      "environmentVariables": "Keskkonnamuutujad",
+      "yourAppReadsThem": "Sinu rakendus loeb neid käitusajal. Muudatused jõustuvad järgmise deploy'ga.",
+      "noVariablesYetAdd": "Muutujaid veel pole. Lisa DATABASE_URL, API võtmed ja muud seaded siia, mitte oma hoidlasse.",
+      "set": "määratud",
+      "changed": "muudetud {timeAgo}",
+      "theAppKeepsThe": "Rakendus hoiab vana väärtust kuni järgmise deploy'ni. Soroi Deploy ei saa väärtust näidata ega taastada.",
+      "removeVariable": "Eemalda muutuja",
+      "name": "Nimi",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Väärtus",
+      "hiddenAsYouType": "Peidetud kirjutamise ajal. Ainult üks rida: reavahetused pole lubatud.",
+      "saved": "Salvestatud {names}. Tee deploy, et seda kasutada.",
+      "removeKey": "Eemalda {key}",
+      "removeKeyTitle": "Kas eemaldada {key}?",
+      "replaceKey": "Asenda {key}",
+      "addAVariable": "Lisa muutuja",
+      "replaceValue": "Asenda väärtus",
+      "addVariable": "Lisa muutuja"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: seadistamata",
+      "connect": "Ühenda {name}",
+      "notSetUp": "{name} pole selles Soroi Deploys veel seadistatud."
+    },
+    "gitConnections": {
+      "connectYourCode": "Ühenda oma kood",
+      "gitConnections": "Giti ühendused",
+      "connected": "Ühendatud:",
+      "soroiDeployStopsSeeing": "Soroi Deploy ei näe neid hoidlaid enam. Neist deploy'tavad rakendused tuleb enne kustutada.",
+      "disconnect": "Katkesta ühendus",
+      "chooseGithubRepos": "Vali GitHubi hoidlad",
+      "githubAndGitlabAre": "GitHub ja GitLab pole selles Soroi Deploys veel seadistatud. Tõmmistest saad siiski oma CI-st deploy teha.",
+      "soroiDeployDeploysEvery": "Soroi Deploy teeb deploy igast pushist sinu harusse. Ühenda GitHub või GitLab üks kord ja vali hoidlad rakenduste lisamisel. Sinu hoidlas ei muutu midagi.",
+      "disconnectLabel": "Katkesta ühendus: {provider} {account}",
+      "disconnectTitle": "Kas katkestada ühendus: {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Soovitused"
+    },
+    "metricsTab": {
+      "liveUsage": "Kasutus praegu",
+      "fromTheServerAgent": "serveri agendi elumärkidest",
+      "cpu100IsOne": "CPU, 100% on üks tuum",
+      "last24Hours": "Viimased 24 tundi",
+      "averageCpu": "Keskmine CPU",
+      "averageMemory": "Keskmine mälu",
+      "memoryNow": "Mälu praegu",
+      "imageOnDisk": "Tõmmis kettal",
+      "persistentData": "Püsivad andmed",
+      "restarts": "Taaskäivitused",
+      "memoryOfWhatThe": "Mälu sellest, mida server saab anda",
+      "memoryOfLimit": "Mälu selle {limit} MB piirist",
+      "serverPageComparesOn": "Serveri leht võrdleb kõiki rakendusi serveris {name} ja ütleb, millal on aeg suuremaks minna.",
+      "serverPageComparesAll": "Serveri leht võrdleb kõiki selle serveri rakendusi ja ütleb, millal on aeg suuremaks minna."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Teisalda teise serverisse",
+      "retryTheMove": "Proovi teisaldamist uuesti",
+      "theWorkspaceHasNo": "Tööruumis pole teist valmis rakendusserverit. Käivita enne üks.",
+      "pickAServer": "Vali server",
+      "planTheMove": "Planeeri teisaldamine",
+      "moveTheApp": "Teisalda rakendus",
+      "theMoveStartedIts": "Teisaldamine algas. Selle edenemine on näha lehe ülaosas.",
+      "moveStopped": "Teisaldamine serverisse {server} peatus: {error}",
+      "theNewServer": "uus server",
+      "unknownError": "tundmatu viga",
+      "explain": "Soroi Deploy kopeerib andmebaasi ja püsiva kausta, käivitab sama versiooni uues serveris ja teisaldab domeenid. Andmetega rakendused on mõne minuti maas."
+    },
+    "moveProgress": {
+      "movingStepOf": "Teisaldamine: {source} → {target}. Samm {step}/{steps}: {phaseLabel}",
+      "moveProgress": "Teisaldamise edenemine",
+      "theMoveFailed": "Teisaldamine {source} → {target} ebaõnnestus: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Teisaldamine {source} → {target} peatus: {error}. Proovi uuesti Seadetes.",
+      "theMoveFailedAnd": "Teisaldamine {source} → {target} ebaõnnestus ja võeti tagasi: {error}. Rakendus töötab jälle serveris {sourceServer}.",
+      "theAppMovedDomains": "Rakendus teisaldati {source} → {target}. Oma DNS-iga domeenide A-kirje peab viitama uuele serverile; vahekaart Domeenid näitab, millal need sinna jõuavad."
+    },
+    "newApp": {
+      "appName": "Rakenduse nimi",
+      "lowercaseLettersDigitsAnd": "Väiketähed, numbrid ja sidekriipsud.",
+      "source": "Allikas",
+      "firstImageOptional": "Esimene tõmmis (valikuline)",
+      "yourCiSendsLater": "Sinu CI saadab hilisemad tõmmised Soroi Deploy deploy-hookile. Rakenduse CI vahekaardil on näide.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Server",
+      "port": "Port",
+      "thePortYourApp": "Port, mida su rakendus oma konteineris kuulab. Rakendused ei jaga kunagi konteinerit, seega ei saa nad omavahel põrkuda: 3000 sobib kõigile. Soroi Deploy seab PORT-i selleks.",
+      "domainOptional": "Domeen (valikuline)",
+      "needsPostgres": "Vajab Postgresi",
+      "soroiDeploySetsDatabase": "Soroi Deploy määrab DATABASE_URL-i enne esimest deploy'd.",
+      "perMonth": "Kuus",
+      "createApp": "Loo rakendus",
+      "addDomain": "Lisa domeen",
+      "buildRepo": "Ehita {repo} ({branch}) selle Dockerfile'ist või tuvasta keel",
+      "branch": "haru",
+      "buildYourRepoFrom": "Ehita repo selle Dockerfile'ist või tuvasta keel",
+      "runTheImagesYour": "Käivita tõmmised, mille sinu CI saadab Soroi Deploy deploy-hookile",
+      "launchASmallApp": "Käivita väike rakendusserver Dockeri, HTTPS-i ja igapäevaste varukoopiatega",
+      "runOn": "Käivita see serveris {server}, teiste rakenduste kõrval",
+      "runOnYours": "Käivita see sinu serveris, teiste rakenduste kõrval",
+      "serveOn": "Serveeri seda aadressil {url} automaatse HTTPS-iga",
+      "deployNowAndAgain": "Deploy kohe ja uuesti iga pushi järel",
+      "waitForTheFirst": "Oota esimest pilti sinu CI-st",
+      "githubOrGitlabRepo": "GitHubi või GitLabi repo",
+      "imageFromMyCi": "Tõmmis minu CI-st",
+      "exclVatBilledBy": "Ilma käibemaksuta. Arveldatakse tunnipõhiselt, kuni selle hinnani.",
+      "appsShareTheServer": "Rakendused jagavad serverit, mille eest sa juba maksad.",
+      "reviewPlan": "Vaata plaan üle",
+      "nothingHappensUntilYou": "Midagi ei juhtu enne, kui kinnitad plaani järgmisel ekraanil.",
+      "theFirstDeployStarts": "Esimene deploy algab kohe. Selle reaalajas logi avaneb järgmisena."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Repo valimiseks ühenda GitHub või GitLab. Pärast tuled siia tagasi.",
+      "account": "Konto",
+      "repository": "Repositoorium",
+      "branch": "Haru",
+      "everyPushToIt": "Iga push sellesse teeb deploy.",
+      "noReposSharedWith": "Soroi Deployga pole ühtegi repot jagatud",
+      "searchRepos": "Otsi reposid",
+      "noRepoMatches": "Ükski repo ei sobi.",
+      "searchBranches": "Otsi harusid",
+      "pickARepoFirst": "Vali enne repo",
+      "noBranchMatches": "Ükski haru ei sobi."
+    },
+    "serverChoice": {
+      "server": "Server",
+      "newSmallServer": "Uus väike server",
+      "mo": "{cents}/kuu",
+      "stillSettingUpThe": "Seadistamine käib. Rakendus tehakse deploy, kui server on valmis.",
+      "pricesAreUnavailableRight": "Hinnad pole praegu saadaval.",
+      "fits": "Sobib: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Tõmmised CI-st",
+      "yourCiSendsEach": "Sinu CI saadab iga uue tõmmise Soroi Deploy deploy-hookile.",
+      "deployEachImageCi": "Tee deploy igast CI saadetud tõmmisest kohe",
+      "startCommand": "Käivituskäsk",
+      "replacesTheCmdOf": "Asendab iga tõmmise CMD. Tühi: iga tõmmis käivitab oma CMD. Tõmmised ehitab CI, seega ehitusviis, juurkaust ja Dockerfile'i tee ei kehti.",
+      "build": "Ehitus",
+      "buildTimeVariablesReach": "Ehitusaegsed muutujad jõuavad Dockerfile'i ainult BuildKiti saladustena, mitte kunagi build args'idena.",
+      "branch": "Haru",
+      "rootDirectory": "Juurkaust",
+      "forAMonorepoE": "Monorepo jaoks, nt apps/web.",
+      "buildMode": "Ehitusviis",
+      "buildCommand": "Ehituskäsk",
+      "emptyTheDetectedDefault": "Tühi: tuvastatud vaikimisi käsk.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Dockerfile'i tee",
+      "emptyTheImageS": "Tühi: tõmmise enda käsk.",
+      "run": "Käivitus",
+      "port": "Port",
+      "insideTheAppS": "Rakenduse enda konteineris, seega ei saa see teiste rakendustega kokku põrgata. Soroi Deploy määrab PORT-i selleks ja saadab liikluse sinna.",
+      "healthCheckPath": "Terviskontrolli tee",
+      "mustAnswer2xxOr": "Peab vastama 2xx või 3xx enne, kui liiklus liigub.",
+      "releaseCommand": "Release'i käsk",
+      "runsOnceInThe": "Käivitub uues versioonis üks kord enne, kui liiklus liigub, nt migratsioonid. Tõmmisel peab olema sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Püsiv kaust",
+      "filesHereSurviveDeploys": "Siinsed failid jäävad deploy'de ja taaskäivituste järel alles, nt /app/data rakendusel, mis kirjutab data/board.json. Tühi, kui pole vaja.",
+      "appData": "/app/data",
+      "resources": "Ressursid",
+      "reservedMemory": "Reserveeritud mälu",
+      "inMbFrom64": "MB-des, 64 kuni 65536.",
+      "reservedCpu": "Reserveeritud CPU",
+      "coresEG0": "Tuumad, nt 0.5.",
+      "reset": "Lähtesta",
+      "saveSettings": "Salvesta seaded",
+      "usesYourDockerfileWhen": "Kasutab sinu Dockerfile'i, kui repos see on, muidu tuvastab keele.",
+      "alwaysBuildsTheDockerfile": "Ehitab alati allolevast Dockerfile'ist.",
+      "detectsNodePhpPython": "Tuvastab Node'i, PHP, Pythoni, Go või staatilised failid ja ehitab ilma Dockerfile'ita.",
+      "usesFreeMemoryAnd": "Kasutab vaba mälu ja CPU-d, kui vaja, nt ehituseks või koormuspiikideks, ja annab teed reserveeritud rakendustele. Sobib rakendustele, mis enamasti ootavad.",
+      "keepsThisMemoryAnd": "Hoiab selle mälu ja CPU rakenduse jaoks vabana. Rakendus ei saa rohkem kasutada. Sobib rakendustele, mis peavad alati kiiresti vastama.",
+      "eachImageGoesLive": "Iga tõmmis läheb live'i kohe, kui CI selle saadab.",
+      "theNewestImageWaits": "Uusim tõmmis ootab, kuni vajutad Deploy.",
+      "pushesToItDeploy": "Pushid sellesse teevad deploy.",
+      "deploysOnlyWhenYou": "Deploy ainult siis, kui vajutad Deploy.",
+      "deployOnPushTo": "Deploy iga pushi järel harusse {branch}",
+      "deployOnPush": "Deploy iga pushi järel harusse",
+      "auto": "Automaatne",
+      "detectLanguage": "Tuvasta keel",
+      "serverResourcesUsed": "Serveril {name} on {cores} vCPU-d ja {memory} GB mälu, praegu kasutusel {used} GB.",
+      "serverResources": "Serveril {name} on {cores} vCPU-d ja {memory} GB mälu.",
+      "reserved": "Reserveeritud",
+      "changesTakeEffectWith": "Muudatused jõustuvad järgmise deploy'ga.",
+      "noChangesYet": "Muudatusi pole veel."
+    },
+    "sourceCard": {
+      "source": "Allikas",
+      "thenCommitAWorkflow": "Siis commiti workflow, mille leiad",
+      "ciTab": "CI vahelehelt",
+      "buildOnTheServer": "Ehitada serveris gitist?",
+      "everyDeployBuildsThe": "Iga deploy ehitab haru rakenduse serveris uuesti. Praegu midagi ei taaskäivitu: töötav versioon serveerib edasi kuni järgmise deploy'ni.",
+      "buildFromGit": "Ehita gitist",
+      "keepTheStartCommand": "Jäta käivituskäsk CI tõmmiste jaoks alles",
+      "runImagesFromCi": "Käivita hoopis tõmmiseid CI-st",
+      "runImagesFromCi2": "Käivitada tõmmiseid CI-st?",
+      "forAppsTooHeavy": "Rakendustele, mis on selles serveris ehitamiseks liiga rasked. Pushid enam deploy'd ei tee; sinu CI ehitab tõmmise ja saadab selle Soroi Deploysse. Praegu midagi ei taaskäivitu. Soroi Deploy jätab repo seose alles, seega tagasi vahetamine on üks samm.",
+      "runImagesFromCi3": "Käivita tõmmiseid CI-st",
+      "changeSource": "Muuda allikat",
+      "yourCiBuildsThe": "Sinu CI ehitab tõmmise ja saadab selle Soroi Deploy deploy-hookile. Serveris ei ehitata midagi.",
+      "buildThisRepositoryOn": "Ehita see repo serveris",
+      "buildsRepo": "Soroi Deploy ehitab {repo} serveris iga deploy jaoks.",
+      "buildsTheRepo": "Soroi Deploy ehitab repo serveris iga deploy jaoks.",
+      "buildRepo": "Ehita {repo} serveris",
+      "replacesCmd": "{command} asendab iga tõmmise CMD.",
+      "restoresCmd": "Iga tõmmis käivitab oma CMD. Gitile tagasi vahetamine taastab {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Logi sisse kasutajana root ühega oma <link>SSH-võtmetest</link>.",
+      "sshIntoTheApp": "SSH rakenduse konteinerisse",
+      "theAppHasNo": "Rakendusel pole veel töötavat konteinerit. Tee enne deploy.",
+      "sshIntoTheServer": "SSH serverisse",
+      "eachDeployStartsA": "Iga deploy käivitab uue konteineri uue nimega. Käsk kasutab live konteinerit.",
+      "filesYouChangeIn": "Konteineris muudetud failid kaovad järgmise deploy'ga.",
+      "onlyFilesIn": "Järgmise deploy järel jäävad alles ainult kaustas {path} olevad failid."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Reaalajas numbreid veel pole. Need tulevad järgmise südamelöögiga.",
+      "cpu": "CPU",
+      "memory": "Mälu"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Vali rakendus"
+    },
+    "deployCommit": {
+      "rollbackTo": "Rollback versioonile #{number}",
+      "rollback": "Rollback"
+    },
+    "limitPicker": {
+      "customValue": "{label}, kohandatud väärtus"
+    },
+    "status": {
+      "notDeployedYet": "Deploy'd pole veel tehtud",
+      "deploying": "Deploy käib",
+      "live": "Live",
+      "deployFailed": "Deploy ebaõnnestus",
+      "stopped": "Peatatud",
+      "queued": "Järjekorras",
+      "building": "Ehitamine",
+      "releasing": "Release",
+      "failed": "Ebaõnnestus",
+      "cancelled": "Tühistatud",
+      "replaced": "Asendatud",
+      "waitingForDns": "Ootab DNS-i",
+      "active": "Aktiivne",
+      "notReachable": "Pole kättesaadav",
+      "offline": "Võrguühenduseta",
+      "diskImage": "tõmmis {size}",
+      "diskData": "andmed {size}",
+      "diskLine": "Ketas {size} · {parts}",
+      "noAppsYet": "Rakendusi pole veel",
+      "fitNoData": "{apps}, reaalajas andmeid veel pole",
+      "fitFree": "{apps}, {free}% RAM-i vaba"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Käsitsi deploy",
+      "fromCi": "CI-st",
+      "rollback": "Rollback",
+      "restartWithNewSettings": "Taaskäivitus uute seadetega",
+      "movedToAnotherServer": "Viidud teise serverisse",
+      "securityPatch": "Turvaparandus"
+    },
+    "advice": {
+      "upgrade": "Uuenda tüübile {type} ({delta})",
+      "move": "Vii {app} uude serverisse"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "MCP kaudu",
+      "for": "rakendusele {name}",
+      "assistant": "Assistent",
+      "operator": "Operaator",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Kustutatud kasutaja"
+    },
+    "auditEventItem": {
+      "subject": "Objekt",
+      "hideDetails": "Peida üksikasjad"
+    },
+    "auditFilters": {
+      "event": "Sündmus",
+      "subject": "Objekt",
+      "clearSubjectFilter": "Eemalda objekti filter",
+      "allEvents": "Kõik sündmused",
+      "allSubjects": "Kõik objektid"
+    },
+    "auditTimeline": {
+      "auditLog": "Auditilogi",
+      "everyChangeInThis": "Iga muudatus selles tööruumis: kes selle plaanis, kes kinnitas ja mis käivitus. Agendi tegevused on plasmavärvis.",
+      "loadOlderEvents": "Laadi vanemad sündmused",
+      "noEventsMatch": "Ükski sündmus ei sobi",
+      "noEventsYet": "Sündmusi pole veel",
+      "clearAFilterTo": "Rohkema nägemiseks eemalda mõni filter.",
+      "changesToThisWorkspace": "Selle tööruumi muudatused ilmuvad siia."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Eemalda",
+      "location": "Asukoht",
+      "folder": "Kaust",
+      "detachBucket": "Eemalda bucket",
+      "appStorageIsNot": "Rakenduste salvestusruum pole selles Soroi Deploys veel seadistatud. Operaator määrab APP_BUCKETS_S3_ACCESS_KEY ja APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Hoia üleslaadimisi bucketis, et need jääksid alles ka serveri kadumisel.",
+      "noBucketsYet": "Bucketeid pole veel.",
+      "thenAttachItHere": ", siis seo see siin.",
+      "createOneInBuckets": "Loo üks Bucketite lehel",
+      "keepUploadsInA2": "Hoia üleslaadimisi bucketis, et need jääksid alles ka serveri kadumisel. Mitu rakendust võivad jagada üht bucketit.",
+      "searchBuckets": "Otsi bucketeid…",
+      "ownFolderInThe": "Oma kaust bucketis",
+      "attachBucket": "Seo bucket",
+      "soroiDeploySetsThese": "Soroi Deploy määrab need igal deploy'l. Sinu samanimelised muutujad on ülimuslikud.",
+      "wholeBucket": "Kogu bucket",
+      "theAppGetsThe": "Rakendus saab kogu bucketi.",
+      "attached": "Bucket seoti rakendusega {app}.",
+      "detached": "Bucket eemaldati rakenduselt {app}.",
+      "filesSurvive": "Bucketi {bucket} failid jäävad alles deploy'de ja serveri kadumise järel.",
+      "ownFolder": "Rakendus saab {prefix} väärtuseks S3_PREFIX, et see ei kirjutaks üle teiste rakenduste faile."
+    },
+    "bucketList": {
+      "missing": "puudub",
+      "none": "Puudub",
+      "actions": "Tegevused",
+      "buckets": "Bucketid",
+      "s3ObjectStorageFor": "S3 objektisalvestus failidele, mida su rakendused hoiavad: üleslaadimised, pildid, ekspordid. Need jäävad alles ka serveri kadumisel.",
+      "objectStorageIsBilled": "Object Storage'i eest arveldatakse eraldi.",
+      "seeObjectStoragePrices": "Vaata Object Storage'i hindu",
+      "appStorageIsNot": "Rakenduste salvestusruum pole selles Soroi Deploys veel seadistatud. Operaator määrab APP_BUCKETS_S3_ACCESS_KEY ja APP_BUCKETS_S3_SECRET_KEY, võtmed eraldi Object Storage'i projektist.",
+      "noBucketsYet": "Bucketeid pole veel",
+      "createABucketThen": "Loo bucket ja seo see rakenduse seadetes rakendusega. Soroi Deploy määrab S3 muutujad deploy ajal.",
+      "wholeBucket": "kogu bucket"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Bucketid",
+      "notAvailableOnThis": "Pole selles Soroi Deploys saadaval",
+      "bucketsAreOnlyFor": "Bucketid on ainult selle Soroi Deploy omanikule."
+    },
+    "createBucketDialog": {
+      "createBucket": "Loo bucket",
+      "aPrivateS3Bucket": "Privaatne S3 bucket. Seo see rakendustega nende seadetes.",
+      "name": "Nimi",
+      "n3To63Lowercase": "3 kuni 63 väiketähte, numbrit ja sidekriipsu. Unikaalne kogu Object Storage'is.",
+      "location": "Asukoht",
+      "pickTheOneNext": "Vali see, mis on su rakendusserverite lähedal.",
+      "cancel": "Tühista"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Kustuta bucket"
+    },
+    "created": "Bucket „{name}“ loodud.",
+    "deleted": "Bucket „{name}“ kustutatud.",
+    "deleteLabel": "Kustuta bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Käsupalett",
+      "searchPagesAndActions": "Otsi lehti ja tegevusi…",
+      "esc": "esc",
+      "noPageOrAction": "Ükski leht ega tegevus ei sobi.",
+      "recent": "Hiljutised",
+      "move": "liigu",
+      "open": "ava",
+      "toggle": "lülita",
+      "rebootServer": "Taaskäivita server",
+      "deploy": "Deploy",
+      "goTo": "Mine"
+    },
+    "resourceCommands": {
+      "apps": "Rakendused",
+      "servers": "Serverid",
+      "resources": "Ressursid"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi rakendused"
+    },
+    "newApp": "Uus rakendus",
+    "launchServer": "Käivita server",
+    "actions": "Tegevused",
+    "goTo": "Mine",
+    "openFirewall": "Ava tulemüür {name}",
+    "openResource": "Ava {name}",
+    "deployApp": "Deploy {name}",
+    "detailDeploy": "deploy",
+    "appLogs": "Rakenduse {name} logid",
+    "detailLastDeploy": "viimane deploy",
+    "rebootServer": "Taaskäivita {name}",
+    "detailReboot": "taaskäivita"
+  },
+  "common": {
+    "exclVat": "{price}, ilma käibemaksuta",
+    "perMonth": "{price}/kuu",
+    "now": "{price} praegu",
+    "confirm": "Kinnita",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} p"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Kulud",
+      "whatYourCloudResources": "Mida su pilveressursid kuus maksavad, ilma käibemaksuta.",
+      "pricesAreUnavailableRight": "Hinnad pole praegu saadaval, seega ei saa Soroi Deploy su kulusid kokku arvutada. Proovi mõne minuti pärast uuesti.",
+      "nothingToPayFor": "Veel pole midagi maksta",
+      "serversExtraDisksAnd": "Serverid, lisakettad ja IP-aadressid ilmuvad siia koos kuuhinnaga.",
+      "launchServer": "Käivita server",
+      "totalPerMonth": "Kokku kuus",
+      "soroiDeployItself": "Soroi Deploy ise",
+      "theServerSoroiDeploy": "Server, millel Soroi Deploy töötab. Seda näed ainult sina.",
+      "servers": "Serverid",
+      "otherResources": "Muud ressursid",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· arveldatakse eraldi.",
+      "seeObjectStoragePrices": "Vaata Object Storage'i hindu",
+      "note": "Hinnang praeguse hinnakirja järgi, ilma käibemaksuta. Servereid arveldatakse tunnipõhiselt, kuni kuuhinnani. Lõplik on sinu arve.",
+      "notInThePrice": "Pole hinnakirjas",
+      "unpriced": "{count, plural, one {# üksus pole hinnakirjas ja jäetakse välja.} other {# üksust pole hinnakirjas ja jäetakse välja.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Pole hinnakirjas"
+    },
+    "otherCostRow": {
+      "extraDisk": "Lisaketas",
+      "primaryIp": "Primaarne IP",
+      "floatingIp": "Ujuv IP",
+      "loadBalancer": "Koormusjaotur",
+      "snapshot": "Hetktõmmis"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domeen} other {# domeeni}}",
+    "buckets": "{count, plural, one {# bucket} other {# bucketit}}",
+    "servers": "{count, plural, one {# server} other {# serverit}}",
+    "rules": "{count, plural, one {# reegel} other {# reeglit}}",
+    "firewalls": "{count, plural, one {# tulemüür} other {# tulemüüri}}",
+    "apps": "{count, plural, one {# rakendus} other {# rakendust}}",
+    "volumes": "{count, plural, one {# ketas} other {# ketast}}",
+    "keys": "{count, plural, one {# võti} other {# võtit}}",
+    "databases": "{count, plural, one {# andmebaas} other {# andmebaasi}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Hallatud Postgres Soroi's · Soroi Deploy",
+      "description": "Hallatud Postgresi andmebaasi teenus: varukoopiad iga paari minuti tagant, taastamine viimase 14 päeva mis tahes minutisse, privaatne või avalik ligipääs. Kuuhinnad Soroi Deploylt."
+    },
+    "hero": {
+      "title": "Käivita hallatud Postgresi andmebaas Soroi's",
+      "lead": "Vali suurus ja asukoht ning kopeeri ühendusstring oma rakendusse. Soroi Deploy hoiab andmebaasi töös ja teeb sellest kogu päeva varukoopiaid.",
+      "create": "Loo andmebaas",
+      "agent": "Seadista see AI-agendiga",
+      "invited": "Soroi Deploy on praegu avatud kutsutud tööruumidele.",
+      "anatomyLabel": "Ühendusstring, mille saad, osade kaupa"
+    },
+    "anatomy": {
+      "user": "Sinu kasutaja",
+      "password": "Näidatakse üks kord",
+      "host": "Privaatne aadress",
+      "database": "Sinu esimene andmebaas",
+      "tls": "Alati TLS"
+    },
+    "engines": {
+      "title": "Millised andmebaasid",
+      "text": "PostgreSQL 17 või 16, kui su rakendus seda vajab. Lisa sinna andmebaase ja kasutajaid, millal iganes vaja. MySQL-i, MariaDB-d ja Redist ei pakuta."
+    },
+    "plans": {
+      "title": "Suurused ja hinnad",
+      "text": "Igal andmebaasil on oma CPU, mälu ja ketas. Kellegi teise päringud sellel ei jookse.",
+      "columns": {
+        "size": "Suurus",
+        "cpu": "CPU",
+        "memory": "Mälu",
+        "disk": "Ketas",
+        "price": "Kuus"
+      },
+      "sizes": {
+        "small": "Väike",
+        "medium": "Keskmine",
+        "large": "Suur",
+        "xlarge": "Väga suur"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB mälu, {diskGb} GB ketast",
+      "noPrice": "Vormis",
+      "priced": "Hinnad ilma käibemaksuta, andmebaasile asukohas {city}. Varukoopiad on hinna sees. Maksad tunnipõhiselt, kunagi rohkem kui kuuhind.",
+      "unpriced": "Hinnad pole praegu saadaval. Vorm näitab kuuhinda enne, kui midagi käivitub.",
+      "grow": "Suurenda ketast igal ajal ilma katkestuseta. Suurem suurus vajab paariminutilist taaskäivitust."
+    },
+    "included": {
+      "title": "Mida saad",
+      "backups": {
+        "name": "Varukoopiad",
+        "text": "Iga muudatus jõuab krüpteeritud varukoopiate hoidlasse 5 minuti jooksul. Täielik varukoopia iga nädal, väiksem iga päev, kõiki hoitakse 14 päeva."
+      },
+      "restore": {
+        "name": "Taastamine",
+        "text": "Vali mis tahes minut viimasest 14 päevast. Koopia käivitub uue andmebaasina vana kõrval, nii et midagi üle ei kirjutata."
+      },
+      "tested": {
+        "name": "Testitud varukoopiad",
+        "text": "Kord nädalas taastab Soroi Deploy ise ühe varukoopia ja kontrollib, et andmed on olemas."
+      },
+      "private": {
+        "name": "Privaatne ligipääs",
+        "text": "Vaikimisi jõuavad andmebaasini ainult sinu sama regiooni rakendused, privaatvõrgu kaudu."
+      },
+      "public": {
+        "name": "Avalik ligipääs",
+        "text": "Lülita sisse, et ühenduda sülearvutist või teisest pilvest. Sisse pääsevad ainult sinu loetletud IP-vahemikud, alati üle TLS-i."
+      },
+      "connection": {
+        "name": "Ühenduse andmed",
+        "text": "Host, port, kasutaja ja valmis ühendusstring koos näidetega psql-i, Node'i, Prisma, PHP ja Pythoni jaoks. Parool näidatakse üks kord. Uue saad teha millal iganes."
+      },
+      "live": {
+        "name": "Reaalajas numbrid",
+        "text": "CPU, ühendused ja kettakasutus töö ajal."
+      }
+    },
+    "start": {
+      "title": "Registreerumisest ühendusstringini",
+      "account": {
+        "title": "Loo Soroi konto",
+        "text": "Üks konto kõigile Soroi rakendustele. Andmebaasi vorm avaneb kohe pärast seda."
+      },
+      "size": {
+        "title": "Vali suurus ja asukoht",
+        "text": "Näed kuuhinda enne, kui midagi käivitub."
+      },
+      "connect": {
+        "title": "Ühenda oma rakendus",
+        "text": "Andmebaas on mõne minutiga valmis. Kopeeri ühendusstring oma rakendusse."
+      }
+    },
+    "agent": {
+      "title": "Või küsi oma AI-agendilt",
+      "text": "Soroi Deploy tööriistad on osa Soroi MCP-st. Agent planeerib andmebaasi, sina kinnitad hinna Soroi Deploys ja agent saab ühenduse andmed sinu rakenduse jaoks.",
+      "password": "Parool ei käi kunagi agendi kaudu. Näed seda üks kord Soroi Deploys.",
+      "addLabel": "Lisa Soroi Claude Code'i",
+      "promptLabel": "Siis küsi",
+      "prompt": "Loo Helsingisse väike Postgres 17 andmebaas nimega shop. Siis näita, kuidas oma rakendus sellega ühendada.",
+      "toolsLabel": "Tööriistad, mida agent saab kasutada"
+    },
+    "closing": {
+      "title": "Alusta väikese andmebaasiga",
+      "priced": "{price} kuus, ilma käibemaksuta. Suurenda seda koos oma rakendusega.",
+      "unpriced": "Suurenda seda koos oma rakendusega."
+    },
+    "copy": {
+      "command": "käsk",
+      "prompt": "päring"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Andmebaasid",
+      "noDatabasesYet": "Andmebaase pole veel",
+      "aManagedDatabaseRuns": "Hallatud andmebaas töötab oma serveris, varukoopiate ja taastamisega mis tahes minutisse. Tasuta Postgres töötab rakenduse serveris, üks andmebaas rakenduse kohta.",
+      "addToAnApp": "Lisa rakendusele",
+      "createDatabase": "Loo andmebaas",
+      "createAManagedPostgres": "Loo hallatud Postgres oma serveris või ava rakenduse Andmebaasi vaheleht, et saada tasuta andmebaas rakenduse serveris."
+    },
+    "copy": {
+      "password": "parool",
+      "connectionString": "ühendusstring"
+    },
+    "backupsPanel": {
+      "backups": "Varukoopiad",
+      "fullBackup": "Täielik varukoopia",
+      "changesSinceTheLast": "Muudatused alates viimasest täielikust varukoopiast",
+      "restorableToTheMinute": "Taastatav minuti täpsusega",
+      "restoreTo": "Taasta seisu",
+      "startsFromTheBackup": "· algab varukoopiast {moment}",
+      "orPickABackup": "Või vali varukoopia",
+      "type": {
+        "full": "Täielik",
+        "changes": "Muudatused"
+      },
+      "theBackupOf": "varukoopia {moment}",
+      "window": "Taasta mis tahes minutisse vahemikus {from} kuni {to}. Hoitakse {days} päeva.",
+      "firstBackup": "Esimene varukoopia tehakse kohe, kui andmebaas on valmis.",
+      "failed": "Ebaõnnestus"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Loo andmebaas",
+      "managedPostgres": "Hallatud Postgresi andmebaas varukoopiate ja taastamisega mis tahes minutisse. Soroi Deploy näitab parooli üks kord.",
+      "loadingSizesAndPrices": "Suuruste ja hindade laadimine",
+      "databasesAreNotAvailable": "Andmebaasid pole selles Soroi Deploys veel saadaval. Operaator pole varukoopiate hoidlat seadistanud.",
+      "name": "Nimi",
+      "lowercaseLettersDigitsAnd": "Väiketähed, numbrid ja sidekriipsud.",
+      "size": "Suurus",
+      "youCanGrowIt": "Saad seda hiljem seadetes suurendada.",
+      "location": "Asukoht",
+      "allowConnectionsFromThe": "Luba ühendused internetist",
+      "offIsSafestOnly": "Väljas on kõige turvalisem: ühenduda saavad ainult sinu serverid. Lülita sisse, et ühenduda sülearvutist või teisest pilvest. Sisse pääsevad ainult sinu loetletud IP-vahemikud ja alati üle TLS-i.",
+      "moreOptions": "Rohkem valikuid",
+      "postgresVersion": "Postgresi versioon",
+      "perMonthExclVat": "kuus, ilma käibemaksuta. Varukoopiad on hinna sees.",
+      "cancel": "Tühista",
+      "reviewAndCreate": "Vaata üle ja loo",
+      "databaseCreatedSaveIts": "Andmebaas loodud. Salvesta selle parool järgmisel lehel.",
+      "enterAName": "Sisesta nimi.",
+      "addAtLeastOne": "Lisa vähemalt üks IP-vahemik või lülita internetiühendus välja.",
+      "whereYourServersRun": "Kus su serverid töötavad, et need ühenduksid privaatvõrgu kaudu.",
+      "yourServersReachIt": "Sinu serverid jõuavad selleni privaatvõrgu kaudu samas regioonis."
+    },
+    "databaseDetail": {
+      "databases": "Andmebaasid",
+      "noBackupYet": "Varukoopiat pole veel",
+      "connect": "Ühenda",
+      "overview": "Ülevaade",
+      "backups": "Varukoopiad",
+      "settings": "Seaded",
+      "lastBackup": "Viimane varukoopia {ago}",
+      "perMonth": "{price} kuus"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Veel pole",
+      "managedDatabases": "Hallatud andmebaasid"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Taasta sellesse aega",
+      "nameOfTheNew": "Uue andmebaasi nimi",
+      "cancel": "Tühista",
+      "reviewRestore": "Vaata taastamine üle",
+      "restoreIntoNewDatabase": "Taasta uude andmebaasi",
+      "enterAName": "Sisesta nimi.",
+      "holdsTheDataAs": "Sisaldab andmeid nii, nagu need olid selle varukoopia lõppedes.",
+      "restoring": "Taastamine andmebaasi „{copy}“. „{name}“ töötab edasi.",
+      "title": "Taasta seisu {point}",
+      "description": "Soroi Deploy taastab UUDE andmebaasiserverisse. „{name}“ töötab edasi. Vaheta üle, kui oled koopia üle kontrollinud.",
+      "holdsAt": "Sisaldab andmeid nii, nagu need olid hetkel {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Ava koopia",
+      "switchOver": "Vaheta üle",
+      "switchedOverYourApps": "Üle vahetatud. Sinu rakendused jõuavad nüüd taastatud koopiani.",
+      "isCopy": "See on andmebaasi „{name}“ taastatud koopia",
+      "ready": "Taastatud koopia „{name}“ on valmis",
+      "description": "Kontrolli esmalt selles olevaid andmeid. Ülevahetamine annab koopiale andmebaasi „{name}“ nime ja privaataadressi, nii et su rakendused jõuavad selleni ilma muudatusteta. „{name}“ peatub ja jääb alles {days} päevaks."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Lisa andmebaas või kasutaja",
+      "whatToAdd": "Mida lisada",
+      "name": "Nimi",
+      "lowercaseLettersDigitsAnd": "Väiketähed, numbrid ja alakriipsud.",
+      "fullAccessToDatabase": "Täielik ligipääs andmebaasile",
+      "leaveEmptyForA": "Jäta tühjaks, et luua sisselogimine veel ilma ligipääsuta.",
+      "cancel": "Tühista",
+      "anEmptyPostgresDatabase": "Tühi Postgresi andmebaas samas serveris.",
+      "userCreatedRevealIts": "Kasutaja loodud. Vaata selle parooli lehe ülaosas.",
+      "databaseCreated": "Andmebaas loodud.",
+      "addUser": "Lisa kasutaja",
+      "addDatabase": "Lisa andmebaas",
+      "createUser": "Loo kasutaja",
+      "createDatabase": "Loo andmebaas",
+      "kind": {
+        "database": "Andmebaas",
+        "user": "Kasutaja",
+        "userText": "Sisselogimine oma parooliga. Pole superkasutaja."
+      },
+      "inside": "Andmebaasi „{name}“ sees. Tasuta."
+    },
+    "backupNowButton": {
+      "backUpNow": "Tee varukoopia kohe",
+      "startBackup": "Alusta varukoopiat",
+      "backupStartedItShows": "Varukoopia alustatud. See ilmub ajajoonele, kui lõpeb."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Taastamise ajahetk"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Lubatud IP-vahemikud",
+      "allowedIpRange": "Lubatud IP-vahemik",
+      "oneAddressLike203": "Üks aadress nagu 203.0.113.7 või vahemik nagu 203.0.113.0/24.",
+      "add": "Lisa",
+      "enterAnIpRange": "Sisesta IP-vahemik.",
+      "thisRangeIsIn": "See vahemik on juba nimekirjas.",
+      "remove": "Eemalda {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Aadress ilmub siia, kui server on valmis, mõne minuti pärast.",
+      "connection": "Ühendus",
+      "connectionString": "Ühendusstring",
+      "connectionString2": "ühendusstring",
+      "revealOnce": "Näita üks kord",
+      "code": "Kood",
+      "pasteIntoYourApp": "Kleebi oma rakendusse. Iga näide kasutab TLS-i.",
+      "host": "Host",
+      "port": "Port",
+      "database": "Andmebaas",
+      "user": "Kasutaja",
+      "fromYourServers": "Sinu serveritest",
+      "fromTheInternet": "Internetist",
+      "soroiDeployKeepsNo": "Soroi Deploy ei hoia parooli koopiat. Kopeerimisel on selle asemel YOUR_PASSWORD.",
+      "thePasswordShowsOnly": "Parool on näha ainult seni, kuni sa sellelt lehelt lahkud.",
+      "yourServersConnectOver": "Sinu serverid ühenduvad privaatvõrgu kaudu. Teised masinad ühenduvad internetist lubatud IP-vahemikest, mis on seadetes.",
+      "onlyYourServersIn": "Ühenduda saavad ainult sinu serverid samas privaatvõrgus. Mujalt ühendumiseks luba seadetes internetiühendus."
+    },
+    "databasePowerMenu": {
+      "power": "Toide",
+      "restartDatabase": "Taaskäivita andmebaas",
+      "connectionsDropForA": "Ühendused katkevad mõneks sekundiks",
+      "restartPostgres": "Taaskäivita Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Ohtlik tsoon",
+      "deleteDatabase": "Kustuta andmebaas",
+      "deletesTheServerAnd": "Kustutab serveri ja selle andmed. Varukoopiad jäävad alles {backupRetentionDays} päevaks, nii et saad need veel uude andmebaasi taastada.",
+      "deleted": "Andmebaas „{name}“ on kustutatud. Selle varukoopiad jäävad alles {days} päevaks."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Reaalajas näitajad pole praegu saadaval. Proovimiseks laadi leht uuesti.",
+      "metricsAppearWhenThe": "Näitajad ilmuvad, kui serveris olev Soroi Deploy agent end märku annab, mõni minut pärast seadistamist.",
+      "live": "Reaalajas",
+      "agentReport": "agendi raport {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU on siin näha, kui server sellest teatab.",
+      "connections": "Ühendused",
+      "of": "/ {maxConnections}",
+      "disk": "Ketas",
+      "diskUsed": "Kasutatud kettaruum",
+      "almostFullGrowThe": "Peaaegu täis. Suurenda ketast seadetes.",
+      "postgresIsNotAnswering": "Postgres ei vasta serveris. Proovi taaskäivitust toitemenüüst.",
+      "databases": "Andmebaasid"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Internetiühendus",
+      "offByDefaultYour": "Vaikimisi väljas. Sinu serverid ühenduvad alati privaatvõrgu kaudu.",
+      "allowConnectionsFromThe": "Luba ühendused internetist",
+      "onlyTheseIpRanges": "Tulemüürist pääsevad läbi ainult need IP-vahemikud. Ühendused peavad kasutama TLS-i.",
+      "address": "Aadress:",
+      "reviewAccess": "Vaata ligipääs üle",
+      "updateAccess": "Uuenda ligipääsu",
+      "internetAccessUpdated": "Internetiühendus uuendatud."
+    },
+    "resizeDatabaseCard": {
+      "size": "Suurus",
+      "growTheDiskAny": "Ketast saad suurendada igal ajal. Suurem server vajab lühikest taaskäivitust.",
+      "diskSizeInGb": "Ketta suurus GB-des",
+      "growDisk": "Suurenda ketast",
+      "serverSize": "Serveri suurus",
+      "now": "· praegu",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Serveri suuruse muutmine taaskäivitab andmebaasi. Arvesta mõneminutilise katkestusega. Ülevaatus näitab uut hinda.",
+      "changeServerSize": "Muuda serveri suurust",
+      "resizeDone": "Suurus muudetud.",
+      "resizeWithDowntime": "Muuda suurust katkestusega",
+      "diskHint": "Praegu {gb} GB. Kettad ainult kasvavad. Katkestust pole."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Vaheta parool",
+      "newPasswordSetReveal": "Uus parool on määratud. Kopeerimiseks näita seda üks kord."
+    },
+    "sizePicker": {
+      "size": "Suurus",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB ketast",
+      "notAvailableInThis": "Selles asukohas pole saadaval",
+      "notHere": "Siin pole"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Taastamistestid",
+      "eachWeekSoroiDeploy": "Igal nädalal taastab Soroi Deploy sinu varukoopiad eraldi serveris ja kontrollib andmeid. Sul pole vaja midagi teha.",
+      "pointInTimeChecked": "Kontrollitud ajahetk",
+      "tablesChecked": "Kontrollitud tabeleid",
+      "rowsChecked": "Kontrollitud ridu",
+      "error": "Viga",
+      "latestState": "Viimane seis",
+      "pointInTime": "Ajahetk",
+      "status": {
+        "passed": "õnnestus",
+        "failed": "ebaõnnestus",
+        "running": "käib",
+        "scheduled": "ajastatud"
+      },
+      "none": "Automaatset taastamistesti veel pole. Esimene käib päev pärast seadistamist.",
+      "last": "Viimane automaatne taastamistest: {status} {ago}",
+      "passedWithIndex": "Taastatud, andmete kontroll ja indeksite kontroll õnnestusid",
+      "passed": "Taastatud, andmete kontroll õnnestus",
+      "failed": "Ebaõnnestus"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} / {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Sinu andmete taastamine",
+      "settingUpYourDatabase": "Sinu andmebaasi seadistamine",
+      "changeInProgress": "Muudatus käib",
+      "thisTakesAbout5": "See võtab umbes 5 minutit. Võid sellelt lehelt lahkuda. Kui valmis, muutub olek „Töötab“.",
+      "copyingDataFromThe": "Andmete kopeerimine varukoopiatest",
+      "installingPostgresAndThe": "Postgresi ja Soroi Deploy agendi paigaldamine"
+    },
+    "status": {
+      "running": "Töötab",
+      "startingUp": "Käivitub",
+      "restoring": "Taastamine",
+      "needsAttention": "Vajab tähelepanu",
+      "stopped": "Peatatud",
+      "deleting": "Kustutamine",
+      "deleted": "Kustutatud"
+    },
+    "sizes": {
+      "small": "Väike",
+      "medium": "Keskmine",
+      "large": "Suur",
+      "xlarge": "Väga suur"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Ühekordne parool",
+      "passwordOnly": "Ainult parool:",
+      "copyItNowSoroi": "Kopeeri see kohe. Soroi Deploy näitab seda ainult see kord ega hoia koopiat. Kadus ära?",
+      "iSavedIt": "Salvestasin selle",
+      "revealOnce": "Näita üks kord",
+      "connectionString": "Ühendusstring rollile {role}",
+      "ready": "Rolli {role} parool on valmis. Soroi Deploy näitab seda üks kord. Hoia seda oma paroolihalduris."
+    },
+    "connectionSnippets": {
+      "label": "{name} näide"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Töötab",
+      "fromGithubActions": "{timeAgo} · GitHub Actionsist",
+      "developmentBuild": "Arendusversioon",
+      "memory": "Mälu {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Töötab",
+      "lastBackupOfSoroi": "Soroi Deploy andmebaasi viimane varundus ebaõnnestus: {lastError}",
+      "deployed": "{commit}, deploy'tud {ago}",
+      "devBuild": "Arendusversioon",
+      "noBackup": "Soroi Deploy andmebaasist pole veel varukoopiat.",
+      "backedUp": "Andmebaas varundati {ago}, lukus kuni {day}.",
+      "backingUp": "Soroi Deploy andmebaasi varundatakse praegu."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Vaja tegutseda: {domain} jäi pikendamata",
+      "text": "Soroi Deploy ei saanud domeeni {domain} pikendada: {reason}\n\nSee aegub {date}. Soroi Deploy proovib homme uuesti.\nUuenda oma kaarti arvelduses: {billingUrl}\nVõi pikenda ise: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} pikeneb {days, plural, one {# päeva} other {# päeva}} pärast",
+      "text": "{domain} pikeneb automaatselt enne {date} ({days, plural, one {# päeva} other {# päeva}} pärast).\nSoroi Deploy võtab sinu kaardilt veel üheks aastaks umbes {price}.\nKui tahad, et see aeguks, lülita automaatne pikendamine välja: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} aegub {days, plural, one {# päeva} other {# päeva}} pärast",
+      "text": "{domain} aegub {date} ({days, plural, one {# päeva} other {# päeva}} pärast). Automaatne pikendamine on väljas.\nPikenda hinnaga {price}: {url}\nPärast aegumist domeen lakkab töötamast ja keegi teine võib selle registreerida."
+    },
+    "transferDone": {
+      "subject": "{domain} on nüüd Soroi Deploys",
+      "complete": "Domeeni {domain} ülekanne on lõpetatud.",
+      "nameservers": "Soroi Deploy suunas selle Soroi Deploy nimeserveritele. Sinu DNS-kirjed Soroi Deploys vastavad nüüd sellele domeenile.",
+      "nameserversLater": "Soroi Deploy ei saanud seda veel Soroi Deploy nimeserveritele suunata ja proovib tunni jooksul uuesti.",
+      "renews": "See pikeneb igal aastal, kuni automaatne pikendamine on sees: {url}"
+    },
+    "transferFailed": {
+      "subject": "Domeeni {domain} ülekanne ei õnnestunud",
+      "failed": "Domeeni {domain} ülekanne Soroi Deploysse ebaõnnestus: {reason}",
+      "refundByHand": "Soroi Deploy tagastab sinu makse käsitsi. Kui see on tehtud, saad e-kirja.",
+      "refunded": "Soroi Deploy tagastas sinu makse.",
+      "retry": "Domeen jääb sinu praeguse registripidaja juurde. Kontrolli, et see on lukust lahti ja autoriseerimiskood on õige, siis alusta ülekannet uuesti."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Kinnita Soroi Accountis, et see oled sina, ja proovi uuesti.",
+      "noBetterAuthUsersTo": "Pole ühtegi better-auth kasutajat, keda importida.",
+      "passOwnerWithOneOf": "Anna --owner ühega neist: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Taastatud koopia on juba olemas. Kustuta see enne (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Taastatud koopia on tulekul. Oota see ära ja kustuta see enne, kui taastad uue.",
+      "appAlreadyHasADatabase": "Rakendusel „{appName}“ on juba andmebaas.",
+      "appHasAccessToThe": "Rakendusel „{name}“ on juba ligipääs rakenduse „{name2}“ andmebaasile rollina „{role}“. Muutmiseks eemalda see käsuga unshare_app_database.",
+      "appHasNoAccessTo": "Rakendusel „{name}“ pole ligipääsu rakenduse „{name2}“ andmebaasile.",
+      "appHasNoRestoredCopy": "Rakendusel „{name}“ pole taastatud koopiat „{database}“.{value}",
+      "appHasNoServer": "Rakendusel „{name}“ pole serverit.",
+      "appHasNoSharedDatabase": "Rakendusel „{name}“ pole jagatud andmebaasi.",
+      "appUsesItsOwnDatabase": "Rakendus „{name}“ kasutab juba oma andmebaasi.",
+      "appsAndRunOnDifferent": "Rakendused „{name}“ ja „{name2}“ töötavad eri serverites. Jagatud andmebaas on kättesaadav ainult oma serverist.",
+      "databaseAlreadyExistsPickAnother": "Andmebaas „{name}“ on juba olemas. Vali teine nimi.",
+      "databaseNoLongerBelongsTo": "Andmebaas „{database}“ ei kuulu enam ühelegi selle serveri rakendusele, nii et koopial poleks omanikku. Lisa enne mõnele rakendusele andmebaas.",
+      "notABackupLabel": "See pole varukoopia silt.",
+      "otherAppsUseThisDatabase": "Seda andmebaasi kasutavad teised rakendused ({value}). Lõpeta enne nende ligipääs käsuga unshare_app_database.",
+      "pickAPointInTime": "Vali ajahetk või varukoopia, mitte mõlemad.",
+      "restoreACopyFirstRestore": "Taasta enne koopia (restore_shared_postgres_copy) ja oota, kuni see on valmis.",
+      "roleIsReservedByPostgres": "Roll „{role}“ on Postgresi jaoks reserveeritud.",
+      "serverHasNoOfMemory": "Serveril „{name}“ pole taastatud koopia jaoks {formatMb} vaba mälu. Peata enne mõni rakendus või suurenda serverit.",
+      "serverHasOfMemoryIts": "Serveril „{name}“ on {formatMb} mälu. Selle rakendused kasutavad {formatMb2}, süsteem hoiab {formatMb3} ja Postgres vajab {formatMb4}. Suurenda serverit, vii mõni rakendus teise serverisse või vali eraldi andmebaas.",
+      "sharedPostgresNotFound": "Jagatud Postgresi ei leitud.",
+      "soroiDeployCannotRemove": "Soroi Deploy ei saa eemaldada {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deployl pole praegu vaba varundusruumi. Proovi hiljem uuesti.",
+      "soroiDeployHasNoLocked": "Soroi Deployl pole veel lukustatud varunduse bucketit, seega ei lisa see andmebaasi. Määra enne Soroi Deploy .env-failis OFFSITE_* väärtused (docs/mvp.md, jaotis 1.9).",
+      "theAppSOwnDatabase": "Rakenduse oma andmebaas määrab {envKey}. Kasuta mõnda teist keskkonnamuutujat, näiteks POSTGRES_URL.",
+      "theAppSServerIs": "Rakenduse server on kadunud.",
+      "theBackupStorageOfThis": "Selle serveri varundusruum pole valmis.",
+      "theCopyIsStillRestoring": "Koopia taastamine käib veel. Kustuta see, kui see on valmis.",
+      "theDatabaseOfAppIs": "Rakenduse „{name}“ andmebaas pole veel valmis.",
+      "theDatabaseOfAppIs2": "Rakenduse „{name}“ andmebaas pole valmis.",
+      "theRestoredCopyHasNo": "Taastatud koopias pole andmebaasi „{database}“.",
+      "theServerOfThisPostgres": "Selle Postgresi server on kadunud.",
+      "theSharedPostgresFailed": "Jagatud Postgres ebaõnnestus: {value}",
+      "theSharedPostgresIsBeing": "Jagatud Postgresi eemaldatakse.",
+      "theSharedPostgresIsStill": "Jagatud Postgres alles käivitub. Proovi mõne minuti pärast uuesti.",
+      "theSharedPostgresOnServer": "Serveri „{name}“ jagatud Postgresi eemaldatakse. Proovi mõne minuti pärast uuesti.",
+      "thereIsNoBackup": "Varukoopiat {backupLabel} pole.",
+      "thereIsNoBackupYet": "Varukoopiat veel pole. Esimene tehakse kohe pärast Postgresi käivitumist.",
+      "thereIsNoRestoredCopy": "Pole taastatud koopiat, mida kustutada.",
+      "thisPasswordWasAlreadyShown": "See parool on juba näidatud või aegunud. Uue saamiseks vaheta parool.",
+      "thisServerHasNoBackup": "Sellel serveril pole varundusruumi, seega pole millestki taastada.",
+      "useCapitalLettersDigitsAnd": "Kasuta suurtähti, numbreid ja alakriipse.",
+      "wouldChangeHowPsqlAnd": "{envKey} muudaks seda, kuidas psql ja draiverid ühenduvad. Kasuta URL-muutujat, näiteks POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Vigased rakenduse logid."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Väärtuses ei tohi olla reavahetusi.",
+      "addAVariable": "Lisa muutuja.",
+      "alreadyRoutesToAnApp": "{domain} suunab juba ühele rakendusele. Eemalda see sealt enne.",
+      "anAppHasAtMost": "Rakendusel on kuni {MAX_ENV_VARS} muutujat.",
+      "anAppNamedAlreadyExists": "Rakendus nimega „{slug}“ on juba olemas. Vali teine nimi.",
+      "appAlreadyBuildsFromGit": "Rakendus „{name}“ ehitatakse juba gitist. Muuda selle haru käsuga app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Rakendus „{name}“ käitab juba CI-st tulevaid tõmmiseid.",
+      "appAlreadyRunsOnServer": "Rakendus „{name}“ töötab juba serveris „{name2}“.",
+      "appDeploysThroughThisConnection": "Rakendus „{name}“ deploy'b selle ühenduse kaudu. Kustuta enne rakendus.",
+      "appHasADatabaseOn": "Rakendusel „{name}“ on andmebaas serveri jagatud Postgresis. Eemalda see enne käsuga remove_app_database (selle andmed kustutatakse), siis kustuta rakendus.",
+      "appHasAMoveThat": "Rakenduse „{name}“ kolimine jäi pooleli. Proovi see enne käsuga move_app uuesti.",
+      "appHasAMoveTo": "Rakenduse „{name}“ kolimine serverisse „{value}“ jäi pooleli. Proovi enne seda kolimist uuesti.",
+      "appHasNo": "Rakendusel „{name}“ pole {missing}.",
+      "appHasNoDomain": "Rakendusel „{name}“ pole domeeni {domain}.",
+      "appHasNoImageYet": "Rakendusel „{name}“ pole veel tõmmist. Sinu CI teeb selle deploy-hooki kaudu deploy.",
+      "appHasNoImageYet2": "Rakendusel „{name}“ pole veel tõmmist.",
+      "appHasNoRepositoryYet": "Rakendusel „{name}“ pole veel repot. Anna connectionId ja repo.",
+      "appHasNotBeenDeployed": "Rakendust „{name}“ pole veel deploy'tud.",
+      "appHasRestoredCopiesRemove": "Rakendusel „{name}“ on taastatud koopiad ({value}). Eemalda need enne: kolimine viib kaasa ainult rakenduse oma andmebaasi.",
+      "appIsAlreadyMoving": "Rakendus „{name}“ juba kolib.",
+      "appIsMovingToAnother": "Rakendus „{name}“ kolib teise serverisse. Proovi uuesti, kui kolimine on tehtud.",
+      "appNotFound": "Rakendust ei leitud.",
+      "appRunsImagesFromCi": "Rakendus „{name}“ käitab CI-st tulevaid tõmmiseid, nii et Soroi Deploy seda ei ehita ja selle {names} ei rakenduks. Ehitusseadetest võtavad tõmmisega rakendused ainult startCommand'i: see asendab iga tõmmise CMD. Serveris uuesti ehitamiseks kasuta app_change_source'i.",
+      "appServerFailedToSet": "Rakenduste serveri „{name}“ seadistamine ebaõnnestus{value} Käivita uus rakenduste server.",
+      "appServerIsStillSetting": "Rakenduste serverit „{name}“ alles seadistatakse. Proovi uuesti, kui see on valmis.",
+      "appServersAreNotAvailable": "Rakenduste serverid pole praegu saadaval. Proovi hiljem uuesti.",
+      "appUsesAnotherAppS": "Rakendus „{name}“ kasutab teise rakenduse andmebaasi ({value}). Lõpeta enne see ligipääs käsuga unshare_app_database: andmebaas jääb oma serverisse.",
+      "appsTheSharedPostgresAnd": "Rakendused ({formatMb}), jagatud Postgres ({formatMb2}) ja süsteem ({formatMb3}) vajavad rohkem kui serveri {formatMb4}: suurenda serverit või vii mõni rakendus uude serverisse.",
+      "atMostVariables": "Kuni {MAX_ENV_VARS} muutujat.",
+      "cpuAveragedAndMemoryOver": "CPU oli 24 tunni jooksul keskmiselt {Math}% ja mälu {Math2}%: selles serveris on ruumi rohkematele rakendustele.",
+      "cpuAveragedOver24H": "{serverName}: CPU oli 24 tunni jooksul keskmiselt {Math}%. See võib vajada suuremat serverit.",
+      "deploymentHasNoImageTo": "Deploy'l #{number} pole tõmmist, mida uuesti käivitada.",
+      "deploymentIsAlreadyLive": "Deploy #{number} on juba live.",
+      "deploymentNeverWentLiveSo": "Deploy #{number} ei läinud kunagi live'i, seega pole millelegi tagasi minna.",
+      "deploymentNotFound": "Deploy'd ei leitud.",
+      "deploymentOfAppIsStill": "Rakenduse „{name}“ deploy #{number} alles käib. Koli rakendus, kui see on tehtud.",
+      "domainNotFound": "Domeeni ei leitud.",
+      "enterADomainLikeShop": "Sisesta domeen, näiteks shop.example.com.",
+      "enterAName": "Sisesta nimi.",
+      "gitConnectionNotFound": "Git-ühendust ei leitud.",
+      "githubDidNotConfirmThat": "GitHub ei kinnitanud, et saad seda paigaldust hallata.",
+      "githubIsNotSetUp": "GitHub pole selles Soroi Deploy serveris seadistatud.",
+      "githubSentNoInstallation": "GitHub ei saatnud paigaldust.",
+      "gitlabDidNotAcceptThe": "GitLab ei võtnud sisselogimist vastu. Proovi uuesti.",
+      "gitlabDidNotGrantAccess": "GitLab ei andnud ligipääsu.",
+      "gitlabIsNotSetUp": "GitLab pole selles Soroi Deploy serveris seadistatud.",
+      "giveTheBranchOfTo": "Anna {repo} haru, mida deploy'da.",
+      "hasACnameRecordDelete": "Domeenil {domain} on CNAME-kirje. Kustuta see enne domeenide all või kasuta teist domeeni.",
+      "imageAppsDeployImagesNot": "Tõmmisega rakendused deploy'vad tõmmiseid, mitte commit'e.",
+      "isNotSetUpOn": "{value} pole selles Soroi Deploy serveris seadistatud.",
+      "isReservedUseYourOwn": "{domain} on reserveeritud. Kasuta oma domeeni.",
+      "last7Days": "{name}: {parts} (viimased 7 päeva).",
+      "malformedLogChunk": "Vigane logitükk.",
+      "memoryUseAveragedOver24": "{serverName}: mälukasutus oli 24 tunni jooksul keskmiselt {Math}%. See võib vajada suuremat serverit.",
+      "notASafePostgresIdentifier": "See pole turvaline Postgresi identifikaator.",
+      "notAValidBranchName": "See pole sobiv haru nimi.",
+      "notAValidImageReference": "See pole sobiv tõmmise viide.",
+      "notAnOpensshHostKey": "See pole OpenSSH hostivõtme rida.",
+      "nothingChanges": "Midagi ei muutu.",
+      "onlyAppsThatDeployFrom": "Haru on ainult gitist deploy'tavatel rakendustel.",
+      "otherAppsUseTheDatabase": "Rakenduse „{name}“ andmebaasi kasutavad teised rakendused ({value}). Lõpeta enne nende ligipääs käsuga unshare_app_database: teises serveris kaotaksid nad selle.",
+      "serverHasNoPublicIp": "Serveril „{name}“ pole avalikku IP-d, seega domeen sinna ei jõua.",
+      "serverHasOfMemoryIts": "Serveril „{name}“ on {formatMb} mälu. Selle rakendused kasutavad {formatMb2}, süsteem hoiab {formatMb3}{value} ja rakendus „{name2}“ vajab {formatMb4}. Suurenda serverit või vähenda rakenduse mälupiirangut.",
+      "serverHasOfMemoryReserved": "Serveril „{name}“ on {formatMb} mälu. Reserveeritud rakendused hoiaksid {formatMb2}, süsteem hoiab {formatMb3}{value}. Lülita enamasti jõude olevad rakendused automaatsele, reserveeri vähem või suurenda serverit.",
+      "serverIsNotAnApp": "Server „{name}“ pole rakenduste server. Rakendused töötavad ainult serverites, mis on käivitatud sisselülitatud valikuga „Rakenduste server“, mis paigaldab Dockeri, Caddy ja Soroi Deploy agendi. Käivita sellega uus server või vali teine server.",
+      "serverNotFound": "Serverit ei leitud.",
+      "soroiDeployCannotFindIn": "Soroi Deploy ei leia {ref} repost {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy ei saa hostida tsooni {zoneName}: seda või selle ümber olevat domeeni hostib teine tööruum. Kasuta dns „external“ ja suuna domeen ise serverile.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy ei jõua selle ühendusega GitLabi. Ühenda GitLab uuesti.",
+      "soroiDeployCannotReachThe": "Soroi Deploy ei jõua repoga ühendust. Kontrolli, et selle GitHub App on endiselt paigaldatud ja tal on sellele ligipääs.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy ei näe selle ühenduse kaudu repot „{fullName}“.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy ei näe seda GitHubi paigaldust.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy ei tea, milline rakenduse „{name}“ versioon praegu töötab. Tee sellest üks deploy, siis koli see.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy ei saanud reposse {repoFullName} webhooki lisada. Selleks on vaja selles projektis Maintaineri rolli.",
+      "soroiDeployCouldNotSave": "Soroi Deploy ei saanud muutujaid praegu salvestada. Proovi uuesti.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy vajab enne soovituste andmist umbes tunni jagu andmeid.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Rakendus vastab HTTP koodiga {status}.",
+      "theAppDidNotStart": "Rakendus ei käivitunud vanas serveris uuesti. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Rakendus ei käivitunud vanas serveris uuesti: {value}",
+      "theAppSGitConnection": "Rakenduse git-ühendus eemaldati. Ühenda repo uuesti.",
+      "theDeployTookTooLong": "Deploy võttis liiga kaua aega. Serveri agent ei teatanud tulemust.",
+      "theGithubAppWasUninstalled": "GitHub App eemaldati.",
+      "theLinkExpiredOrBelongs": "Link on aegunud või kuulub kellelegi teisele. Alusta uuesti Soroi Deployst.",
+      "theServerOfAppIs": "Rakenduse „{appName}“ server on kadunud.",
+      "theServerOfAppIs2": "Rakenduse „{name}“ server on kadunud.",
+      "theSoroiDeployAgentOn": "Serveri „{name}“ Soroi Deploy agent on rakenduste kolimiseks liiga vana. See uuendab end pärast Soroi Deploy järgmist deploy'd. Proovi siis uuesti.",
+      "theValuesAreNoLonger": "Väärtused pole enam saadaval. Saada need uuesti.",
+      "theValuesDoNotMatch": "Väärtused ei vasta planeeritud võtmetele. Saada need uuesti.",
+      "thisAppHasNoRepository": "Sellel rakendusel pole repot. Ühenda see rakenduse seadetes.",
+      "thisDeployTokenDeploysOnly": "See deploy-token deploy'b ainult rakendust „{slug}“.",
+      "thisGithubInstallationBelongsTo": "See GitHubi paigaldus kuulub teisele tööruumile.",
+      "thisGithubInstallationIsAlready": "See GitHubi paigaldus on juba ühendatud.",
+      "thisGithubInstallationIsOlder": "See GitHubi paigaldus on vanem kui tund. Eemalda rakendus GitHubis ja paigalda see uuesti Soroi Deployst.",
+      "thisServerHasNoLarger": "{headline}. Sellel serveril pole suuremat tüüpi, millele üle minna: vii mõni rakendus uude serverisse.",
+      "thisTokenMayNotDeploy": "See token ei tohi rakendust „{slug}“ deploy'da. Lisa rakendus tokenile seadetes.",
+      "tokenNotFound": "Tokenit ei leitud.",
+      "tooManyLinesInOne": "Ühes päringus on liiga palju ridu.",
+      "useAFolderBelowE": "Kasuta kausta / all, nt /app/data.",
+      "useAnAbsolutePathInside": "Kasuta absoluutset teed konteineris, nt /app/data.",
+      "useAtMost40Characters": "Kasuta kuni 40 märki.",
+      "useLowercaseLettersDigitsAnd": "Kasuta väiketähti, numbreid ja sidekriipse. Alusta ja lõpeta tähe või numbriga.",
+      "useTheFull40Character": "Kasuta commit'i täielikku 40-märgilist SHA-d.",
+      "useTheRegistryHostE": "Kasuta registri hosti, nt „ghcr.io“.",
+      "useTheRepositoryPathE": "Kasuta repo teed, nt „acme/web“.",
+      "useUpperCaseLettersDigits": "Kasuta suurtähti, numbreid ja alakriipse. Alusta tähe või alakriipsuga."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Sisesta Storage Boxi numbriline ID.",
+      "notAHostKey": "See pole hostivõti: {line}",
+      "paste1To10Host": "Kleebi 1 kuni 10 hostivõtit, nt käsu ssh-keyscan -p 23 uXXXXX.your-storagebox.de väljund.",
+      "pickAProjectWithThe": "Vali projekt, mille eesmärk on Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy juba kasutab seda Storage Boxi.",
+      "theStorageBoxIsNot": "Storage Box pole veel valmis.",
+      "thisProjectHasNoStorage": "Selles projektis pole selle ID-ga Storage Boxi.",
+      "useLowercaseLettersDigitsAnd": "Kasuta väiketähti, numbreid ja sidekriipsu."
+    },
+    "billing": {
+      "addACardFirstPaid": "Lisa enne kaart. Tasulised ressursid vajavad arvelduses kaarti.",
+      "addACardInBilling": "Lisa enne arvelduses kaart.",
+      "anInvoiceIsUnpaidPay": "Üks arve on maksmata. Maksa see või uuenda arvelduses oma kaarti, enne kui lisad tasulisi ressursse.",
+      "cardPaymentsAreNotSet": "Kaardimaksed pole selles Soroi Deploy serveris seadistatud.",
+      "dedicatedVcpuCcxServersUnlock": "Eraldi vCPU-ga (CCX) serverid avanevad pärast sinu esimest makstud arvet. Vali jagatud vCPU-ga tüüp või küsi toelt.",
+      "enterAVatIdLike": "Sisesta KMKR number, näiteks DE123456789.",
+      "enterAWholeNumberOf": "Sisesta sentide arv täisarvuna.",
+      "enterAnEuVatId": "Sisesta ELi KMKR number koos riigi eesliitega, nt DE123456789.",
+      "onlyOwnersAndAdminsCan": "Arveldust saavad muuta ainult omanikud ja administraatorid.",
+      "pricesAreUnavailableRightNow": "Hinnad pole praegu saadaval. Proovi minuti pärast uuesti.",
+      "quotaReachedThisWorkspaceMay": "Kvoot täis: see tööruum võib kasutada {value} {value2} ja kasutab {value3}. Eemalda midagi või palu toel piirangut tõsta.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy vajab käibemaksu lisamiseks sinu arveldusaadressi. Lisa oma kaart arvelduses uuesti koos aadressiga.",
+      "theCapCanBeAt": "Piirang saab olla kuni {formatCents}. Kõrgema piirangu saamiseks küsi toelt.",
+      "thePaymentIsStillProcessing": "Makse on veel töötlemisel. Proovi minuti pärast uuesti.",
+      "thisChangeWouldTakeThis": "See muudatus viiks selle kuu summa {formatCents} peale ({formatCents2} prognoos + {formatCents3}), üle sinu kulupiirangu {formatCents4}. Tõsta piirangut arvelduses või eemalda midagi.",
+      "thisPaymentWasCanceledPlan": "See makse tühistati. Planeeri see uuesti.",
+      "useAtMostCharacters": "Kasuta kuni {COMPANY_NAME_MAX} märki.",
+      "yourCardWasDeclinedAdd": "Sinu kaart lükati tagasi. Lisa arvelduses uus kaart."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Rakendus „{name}“ kasutab juba bucketit „{name2}“. Eemalda see enne.",
+      "appHasNoBucket": "Rakendusel „{name}“ pole bucketit.",
+      "bucketIsAttachedToDetach": "Bucket „{name}“ on ühendatud: {value}. Eemalda see enne.",
+      "bucketIsNotEmptyDelete": "Bucket „{name}“ pole tühi. Kustuta enne selle failid, siis kustuta bucket.",
+      "bucketIsNotEmptyDelete2": "Bucket „{name}“ pole tühi. Kustuta enne selle failid.",
+      "bucketNotFound": "Bucketit ei leitud.",
+      "bucketsAreNotAvailableOn": "Bucketid pole selles Soroi Deploys saadaval.",
+      "doNotStartWithXn": "Ära alusta xn--'ga.",
+      "startAndEndWithA": "Alusta ja lõpeta tähe või numbriga.",
+      "theBucketNameIsTaken": "Bucketi nimi „{name}“ on võetud. Vali teine.",
+      "thisEndingIsReserved": "See lõpp on reserveeritud.",
+      "useAtLeast3Characters": "Kasuta vähemalt 3 märki.",
+      "useAtMost63Characters": "Kasuta kuni 63 märki.",
+      "useLowercaseLettersNumbersAnd": "Kasuta ainult väiketähti, numbreid ja sidekriipse."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Sertifikaat nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "addAtLeastOneDomain": "Lisa vähemalt üks domeen.",
+      "certificateIsInUseBy": "Sertifikaati „{name}“ kasutab koormusjaotur.",
+      "certificateIsInUseRemove": "Sertifikaat „{name}“ on kasutusel{value}. Eemalda see enne HTTPS-teenustest.",
+      "certificateNotFound": "Sertifikaati ei leitud.",
+      "isNotADomainName": "{value} pole domeeninimi. Kasuta nt example.com või *.example.com.",
+      "notInADnsZone": "Need domeenid pole selle tööruumi DNS-tsoonis: {outside}. Loo enne tsoon.",
+      "pasteAPemCertificateThat": "Kleebi PEM-sertifikaat, mis algab reaga -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Kleebi krüptimata PEM-privaatvõti, mis algab reaga -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy ei saanud sertifikaati praegu üles laadida. Proovi uuesti.",
+      "theCertificateIsNotValid": "Sertifikaat pole kehtiv PEM.",
+      "theCertificateIsTooLarge": "Sertifikaat on liiga suur.",
+      "thePrivateKeyDoesNot": "Privaatvõti ei kuulu selle sertifikaadi juurde.",
+      "thePrivateKeyIsGone": "Privaatvõti on kadunud. Laadi sertifikaat Soroi Deploys uuesti üles.",
+      "thePrivateKeyIsToo": "Privaatvõti on liiga suur.",
+      "thisCertificateHasExpiredUpload": "See sertifikaat on aegunud. Laadi üles kehtiv.",
+      "useAtMost100Domains": "Kasuta kuni 100 domeeni."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Väljuv TCP-port {blocked} on Soroi Deploys rämpsposti vältimiseks blokeeritud. Kasuta e-posti saatmise teenust pordil 587.",
+      "portIsNotValidUse": "Port „{value}“ pole sobiv. Kasuta porti, nt 443, või vahemikku, nt 1024-5000.",
+      "theChangeFailedInThe": "Muudatus ebaõnnestus pilves: {value}. Proovi uuesti.",
+      "theCloudSaid": "{what} Pilve vastus: {message}.",
+      "thisIsPartOfManage": "See on osa ressursist {label}. Halda seda selle andmebaasi lehel."
+    },
+    "common": {
+      "signInToContinue": "Jätkamiseks logi sisse.",
+      "somethingWentWrongTryAgain": "Midagi läks valesti. Proovi uuesti."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Andmebaas nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "backupDoesNotExist": "Varukoopiat {backupLabel} pole olemas.",
+      "bothDatabasesNeedTheirServers": "Mõlemal andmebaasil peavad olema server ja võrk.",
+      "databaseHasNoFinishedBackup": "Andmebaasil „{name}“ pole veel valmis varukoopiat. Taastamiseks on seda vaja.",
+      "databaseHasNoFirewallYet": "Andmebaasil „{name}“ pole veel tulemüüri.",
+      "databaseHasNoServerYet": "Andmebaasil „{name}“ pole veel serverit.",
+      "databaseIsItCannotTake": "Andmebaas „{name}“ on olekus {status}. Praegu ei saa seda muuta.",
+      "databaseNotFound": "Andmebaasi ei leitud.",
+      "giveANewVolumeSize": "Anna uus ketta suurus, uus serveritüüp või mõlemad.",
+      "isNotAvailableInRight": "{value} pole praegu asukohas {cityOf} saadaval. Vali teine suurus või asukoht.",
+      "malformedBootstrapRequest": "Vigane bootstrap-päring.",
+      "malformedPollRequest": "Vigane päringu küsitlus.",
+      "malformedResult": "Vigane tulemus.",
+      "managedDatabasesAreNotAvailable": "Hallatud andmebaase pole asukohas {cityOf} veel saadaval. Varukoopiad vajavad seal salvestusbucketit.",
+      "managedDatabasesAreNotAvailable2": "Hallatud andmebaasid pole praegu saadaval. Proovi hiljem uuesti.",
+      "managedDatabasesRunOnX86": "Hallatud andmebaasid töötavad ainult x86 serveritüüpidel.",
+      "namesCannotStartWithPg": "Nimi ei tohi alata pg_-ga.",
+      "networkHasNoSubnetIn": "Võrgul „{name}“ pole tsoonis {zone} alamvõrku. Lisa see enne või vali teine võrk.",
+      "networkNotFound": "Võrku ei leitud.",
+      "pickATimeBetweenAnd": "Vali aeg vahemikus {earliest} kuni {latest}.",
+      "postgresNamesHaveAtMost": "Postgresi nimedes on kuni 63 märki.",
+      "publicAccessNeedsAtLeast": "Avalik ligipääs vajab vähemalt üht lubatud CIDR-vahemikku, nt 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Suurused ja hinnad pole praegu saadaval. Proovi minuti pärast uuesti.",
+      "soroiDeployFoundNoFree": "Soroi Deploy ei leidnud vaikevõrgu jaoks vaba privaatset vahemikku. Vali võrk.",
+      "theBackupsOfWereDeleted": "Andmebaasi „{name}“ varukoopiad kustutati.",
+      "theLatestRestoreMissesRecent": "{name}: viimasest taastamisest puuduvad hiljutised kirjutused.",
+      "theOriginalDatabaseIsGone": "Algne andmebaas on kadunud või juba asendatud.",
+      "theRestoreStoppedShortOf": "{name}: taastamine peatus enne sihtaega.",
+      "theRestoreWentPastIts": "{name}: taastamine läks sihtajast kaugemale.",
+      "theServerDidNotReach": "Server ei jõudnud 5 minutiga olekusse „{status}“. Proovi uuesti.",
+      "theVolumeHasGbVolumes": "Kettal on {volumeGb} GB. Kettad saavad ainult kasvada, nii et vali sellest rohkem.",
+      "theWorkerReportedNoChecks": "Töötaja ei teatanud ühtki kontrolli.",
+      "thisNameIsReservedBy": "Soroi Deploy on selle nime reserveerinud.",
+      "unknownLocation": "Tundmatu asukoht.",
+      "unknownServerType": "Tundmatu serveritüüp „{serverType}“.",
+      "useLowercaseLettersDigitsAnd": "Kasuta väiketähti, numbreid ja alakriipse. Alusta tähe või alakriipsuga."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "CNAME-il on täpselt üks väärtus.",
+      "addAtLeastOneValue": "Lisa vähemalt üks väärtus.",
+      "enterADomainName": "Sisesta domeeninimi.",
+      "enterADomainNameSuch": "Sisesta domeeninimi, nt example.com.",
+      "enterANameOrFor": "Sisesta nimi või „@“ domeeni enda jaoks.",
+      "enterAWholeNumberOf": "Sisesta täisarv sekundeid.",
+      "hasARecordACname": "Nimel {fullRecordName} on {type}-kirje. CNAME ei saa jagada nime teiste kirjetega.",
+      "isNotAHostName": "{value} pole hostinimi.",
+      "isNotAnIpv4Address": "{value} pole IPv4-aadress.",
+      "isNotAnIpv6Address": "{value} pole IPv6-aadress.",
+      "pasteAZonefile": "Kleebi tsoonifail.",
+      "recordNotFound": "Kirjet ei leitud.",
+      "soroiDeployCannotHostIt": "Soroi Deploy ei saa majutada nime {name}: see või seda ümbritsev domeen on Soroi Deploys juba tsoon.",
+      "soroiDeployCannotHostPick": "Soroi Deploy ei saa majutada nime {name}. Vali domeen, mis on sinu oma.",
+      "theDomainItselfCannotHave": "Domeenil endal ei saa olla {type}-kirjeid. Kasuta A, AAAA või teist nime.",
+      "theZoneSOwnNs": "Tsooni enda NS-kirjed jäävad alles. Tsoon vajab neid.",
+      "theZonefileIsTooLarge": "Tsoonifail on liiga suur.",
+      "thisDoesNotLookLike": "See ei paista tsoonifail. Kirjed näevad välja nii: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Kasuta vähemalt {MIN_TTL} sekundit.",
+      "useAtMost200Characters": "Kasuta kuni 200 märki.",
+      "useAtMost4000Characters": "Kasuta kuni 4000 märki.",
+      "useAtMost50Values": "Kasuta kuni 50 väärtust.",
+      "useAtMostSeconds": "Kasuta kuni {MAX_TTL} sekundit.",
+      "useLettersDigitsAndDots": "Kasuta tähti, numbreid, „-“, „_“ ja punkte, nt www või _dmarc. Domeeni enda jaoks kasuta „@“.",
+      "zoneNotFound": "Tsooni ei leitud."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Lisa enne domeeni omaniku andmed (Domeenid → Leia domeen → Osta). Domeenid registreeritakse omaniku enda nimele.",
+      "badPayload": "Vigane sisu.",
+      "badSignature": "Vigane allkiri.",
+      "buyTheDomainItselfE": "Osta domeen ise, nt example.com, mitte alamdomeen.",
+      "cannotBeMovedToSoroi": "Domeeni {domain} ei saa Soroi Deploysse tuua.",
+      "cannotBeRegistered": "Domeeni {domain} ei saa registreerida.",
+      "domainBuyingIsNotConfigured": "Domeenide ostmine pole selles Soroi Deploy serveris seadistatud.",
+      "enterAnEmailAddress": "Sisesta e-posti aadress.",
+      "enterTheAuthCodeFrom": "Sisesta praeguselt registripidajalt saadud autoriseerimiskood.",
+      "enterTheCity": "Sisesta linn.",
+      "enterTheOwnerSFull": "Sisesta omaniku täisnimi.",
+      "enterThePostalCode": "Sisesta postiindeks.",
+      "enterTheStreetAddress": "Sisesta tänav ja maja.",
+      "isAPremiumNameSoroi": "{domain} on premium-nimi. Soroi Deploy ei müü premium-domeene.",
+      "isAPremiumNameSoroi2": "{domain} on premium-nimi. Soroi Deploy ei võta premium-domeene vastu.",
+      "isAlreadyInSoroiDeploy": "{domain} on juba Soroi Deploys.",
+      "isAlreadyRegistered": "{domain} on juba registreeritud.",
+      "isAlreadyRegisteredInSoroi": "{domain} on Soroi Deploys juba registreeritud.",
+      "isNotADomainSoroi": "{domain} pole domeen, mida Soroi Deploy saab vastu võtta.",
+      "isNotRegisteredYetBuy": "{domain} pole veel registreeritud. Osta see hoopis funktsiooniga Leia domeen.",
+      "notConfigured": "Pole seadistatud.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (see Soroi Deploy server)",
+      "onlyOperatorsSuspendDomains": "Domeene peatavad ainult operaatorid.",
+      "onlyOwnersAndAdminsCan": "Seda saavad teha ainult omanikud ja administraatorid.",
+      "pickACountry": "Vali riik.",
+      "planNotFound": "Plaani ei leitud.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy ei saa veel .{tld} domeene üle kanda.",
+      "soroiDeployDoesNotSell": "Soroi Deploy ei müü .{tld} domeene.",
+      "soroiDeployDoesNotTake": "Soroi Deploy ei võta .{tld} domeene vastu.",
+      "startWithAndTheCountry": "Alusta + ja riigikoodiga, siis tühik ja number, nt +372 5551234.",
+      "theOwnerDetailsDoNot": "Omaniku andmed ei sobi .{tld} jaoks: {problems}",
+      "thePurchaseStopped": "Ost peatus.",
+      "theRegistrarDidNotAnswer": "Registripidaja ei vastanud domeeni {domain} kohta. Proovi uuesti.",
+      "theRegistrarDidNotAnswer2": "Registripidaja ei vastanud: {value}",
+      "theRegistrarHasNoPrice": "Registripidajal pole domeenile {domain} hinda.",
+      "theRegistryDidNotAnswer": "Register ei vastanud domeeni {domain} kohta. Proovi minuti pärast uuesti.",
+      "theRenewalPriceWentUp": "Pikendamise hind tõusis €{value}-ni. Planeeri pikendamine uuesti.",
+      "theSuspensionDidNotRun": "Peatamine ei käivitunud.",
+      "theTransferStopped": "Ülekanne peatus.",
+      "thisAuthCodeIsToo": "See autoriseerimiskood on liiga pikk.",
+      "thisRegistrarGivesTheTransfer": "See registripidaja annab ülekandekoodi ainult toe kaudu. Võta ühendust Soroi Deploy toega.",
+      "thisWouldTakeDomainSpending": "See viiks viimase 12 kuu domeenikulu summani {euros}, üle aastase domeenilimiidi {euros2}. Palu toel seda tõsta.",
+      "transferTheDomainItselfE": "Kanna üle domeen ise, nt example.com, mitte alamdomeen.",
+      "typeAName": "Sisesta nimi.",
+      "unknownDomain": "Tundmatu domeen.",
+      "useLettersDigitsAndHyphens": "Kasuta tähti, numbreid ja sidekriipse.",
+      "yourCardWasRefunded": "{message} Raha kanti su kaardile tagasi."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Tulemüür nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "addAtLeastOneIp": "Lisa vähemalt üks IP-vahemik, nt 0.0.0.0/0 ja ::/0 kõigi jaoks.",
+      "alreadyFirewallsIncludingTheSoroi": "Tulemüüride limiit on täis serveritel {serverList}: serveril võib olla {MAX_FIREWALLS_PER_SERVER} tulemüüri, sh Soroi Deploy väljuva liikluse kaitse. Eemalda enne üks.",
+      "enterAPortSuchAs": "Sisesta port, nt 22, vahemik, nt 1024-5000, või any.",
+      "firewallAlreadyProtects": "Tulemüür „{name}“ kaitseb juba servereid {serverList}.",
+      "firewallDoesNotProtect": "Tulemüür „{name}“ ei kaitse servereid {serverList}.",
+      "firewallNotFound": "Tulemüüri ei leitud.",
+      "hasNoPortsLeaveThe": "Protokollil {value} pole porte. Jäta port tühjaks.",
+      "portIsNotValidUse": "Port „{port}“ pole sobiv. Kasuta porti vahemikus 1 kuni 65535 või vahemikku, nt 1024-5000.",
+      "rule": "Reegel {value}: {value2}",
+      "useAtMost100Ip": "Kasuta reegli kohta kuni 100 IP-vahemikku.",
+      "useAtMost255Characters": "Kasuta kuni 255 märki.",
+      "useAtMostRules": "Kasuta kuni {MAX_FIREWALL_RULES} reeglit."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "IP nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "enterAHostNameSuch": "Sisesta hostinimi, nt mail.example.com.",
+      "enterAnIpAddress": "Sisesta IP-aadress.",
+      "floatingIpNotFound": "Ujuvat IP-d ei leitud.",
+      "isAlreadyAssignedUnassignIt": "{label} on juba määratud. Eemalda see enne.",
+      "isAlreadyOnServer": "{label} on juba serveril „{name}“.",
+      "isInAndServerIs": "{label} asub asukohas {cityOf}, server „{name}“ asukohas {cityOf2}. Peamine IP jääb oma asukohta.",
+      "isNotAssignedToA": "{label} pole ühelegi serverile määratud.",
+      "livesInNetworkZoneServer": "{label} asub võrgutsoonis {value}. Server „{name}“ on tsoonis {value2}. Vali server tsoonist {value3}.",
+      "powerOffServerFirst": "Lülita server „{name}“ enne välja. {what}",
+      "primaryIpNotFound": "Peamist IP-d ei leitud.",
+      "serverAlreadyHasThePrimary": "Serveril „{name}“ on juba peamine {ipTypeLabel} {current}. Eemalda see enne.",
+      "theAddressIsNotPart": "Aadress {address} ei kuulu IP-le {ip}.",
+      "useAtMost253Characters": "Kasuta kuni 253 märki."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Koormusjaotur nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "allowsServicesAndTargetsHas": "{typeLabel} lubab {services} teenust ja {targets} sihtmärki. Koormusjaoturil „{name}“ on {length} ja {length2}.",
+      "anHttpHealthCheckNeeds": "HTTP tervisekontroll vajab rada.",
+      "anHttpsServiceNeedsA": "HTTPS-teenus vajab sertifikaati.",
+      "enterAPortNumber": "Sisesta pordi number.",
+      "loadBalancerNotFound": "Koormusjaoturit ei leitud.",
+      "networkHasNoSubnetIn": "Võrgul „{name}“ pole tsoonis {value} alamvõrku. Lisa see enne.",
+      "onlyHttpsServicesRedirectHttp": "HTTP-d suunavad ümber ainult HTTPS-teenused.",
+      "onlyHttpsServicesUseCertificates": "Sertifikaate kasutavad ainult HTTPS-teenused.",
+      "serverAndShareNoNetwork": "Serveritel „{name}“ ja „{name2}“ pole ühist võrku. Ühenda mõlemad ühte võrku või kasuta avalikku IP-d.",
+      "serverIsAlreadyATarget": "Server „{name}“ on juba koormusjaoturi „{name2}“ sihtmärk.",
+      "serverIsNotATarget": "Server „{name}“ pole koormusjaoturi „{name2}“ sihtmärk.",
+      "tcpServicesHaveNoSticky": "TCP-teenustel pole püsivaid seansse.",
+      "thePathStartsWith": "Rada algab märgiga „/“.",
+      "useAPortFrom1": "Kasuta porti vahemikus 1 kuni 65535.",
+      "useCodesLike200Or": "Kasuta koode nagu „200“ või „2??“.",
+      "useLettersDigitsAnd": "Kasuta tähti, numbreid, - ja _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Võrk nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "detachFromTheSubnetFirst": "Eemalda {value} enne alamvõrgust.",
+      "enterAnIpRange": "Sisesta IP-vahemik.",
+      "enterAnIpv4AddressSuch": "Sisesta IPv4-aadress, nt 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Sisesta IPv4-aadress, nt 10.0.1.5.",
+      "networkHasNoSubnet": "Võrgul „{name}“ pole alamvõrku {ipRange}.",
+      "networkStillHasDetachThem": "Võrguga „{name}“ on veel ühendatud serverid: {serverList}. Eemalda need enne.",
+      "pickAServer": "Vali server.",
+      "serverAlreadyUsesPickAnother": "Server „{name}“ kasutab juba IP-d {ip}. Vali teine IP.",
+      "serverIsAlreadyInNetwork": "Server „{name}“ on juba võrgus „{name2}“.",
+      "serverIsInNetworkZone": "Server „{name}“ on võrgutsoonis {value}. Võrgul „{name2}“ pole seal alamvõrku. Lisa enne alamvõrk tsooni {value2}.",
+      "serverIsNotInNetwork": "Server „{name}“ pole võrgus „{name2}“.",
+      "theIpIsNotInside": "IP {ip} pole üheski tsooni {zone} alamvõrgus. Kasuta IP-d vahemikust {value}.",
+      "theIpIsReservedFor": "IP {ip} on reserveeritud võrgule ja selle lüüsile. Vali teine IP.",
+      "thePrefixOfMustBe": "„{value}“ prefiks peab olema kuni /{bits}.",
+      "theRangeOverlapsTheSubnet": "Vahemik {ipRange} kattub alamvõrguga {subnetLabel}.",
+      "useAPrefixFromTo": "Kasuta prefiksit /{min} kuni /{max}.",
+      "useAPrivateRangeInside": "Kasuta privaatset vahemikku 10.0.0.0/8, 172.16.0.0/12 või 192.168.0.0/16 sees.",
+      "useAnIpv4RangeOf": "Kasuta IPv4-vahemikku /{SUBNET_PREFIX_MAX} või suuremat.",
+      "useAtMostCharacters": "Kasuta kuni {MAX_RESOURCE_NAME_LENGTH} märki.",
+      "useLettersDigitsDotsDashes": "Kasuta tähti, numbreid, punkte, sidekriipse ja alakriipse. Alusta ja lõpeta tähe või numbriga."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucket vastas: {status}.",
+      "theBucketCouldNotBe": "Bucketit ei õnnestunud kätte saada.",
+      "theTargetMustBeAn": "Sihtkoht peab olema absoluutne tee uude või tühja kausta. Taastamine ei kirjuta kunagi olemasolevasse kausta."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Paketis on kuni {MAX_BUNDLE_STEPS} sammu.",
+      "aBundleNeedsAStep": "Pakett vajab sammu.",
+      "approveDestructivePlansOneAt": "Kinnita hävitavad plaanid ükshaaval: {value}.",
+      "destructiveChangesNeedApprovalIn": "Hävitavad muudatused vajavad Soroi Deploys kinnitust.",
+      "itWouldNowCostMore": "See maksaks nüüd rohkem, kui sa kinnitasid. Planeeri see uuesti.",
+      "itWouldNowDeleteOr": "See kustutaks või kirjutaks nüüd midagi üle. Planeeri see uuesti.",
+      "itWouldNowNeedApproval": "See vajaks nüüd kinnitust. Planeeri see uuesti.",
+      "paidChangesFromAgentsNeed": "Agentide tasulised muudatused vajavad Soroi Deploys kinnitust.",
+      "stepHasNoResultYet": "Sammul „{step}“ pole veel tulemust.",
+      "stepKeyIsUsedTwice": "Sammu võtit „{key}“ on kasutatud kaks korda.",
+      "stepOfFailed": "Samm {value}/{length} ({title}) ebaõnnestus: {message} {kept}",
+      "stepRefersToWhichDoes": "Samm „{key}“ viitab sammule „{step}“, mis ei käivitu enne seda.",
+      "stepReturnedNo": "Samm „{step}“ ei tagastanud väärtust {value}.",
+      "theStoredInputDoesNot": "Salvestatud sisend ei vasta plaanile. Planeeri muudatus uuesti.",
+      "thisChangeCostsMoreThan": "See muudatus maksab rohkem, kui tokeni kuu kululimiidist alles on.",
+      "thisPlanExpiredPlanThe": "See plaan aegus. Planeeri muudatus uuesti.",
+      "thisPlanIsAlready": "See plaan on juba olekus {status}.",
+      "thisPlanIsNoLonger": "See plaan pole enam ootel.",
+      "thisPlanIsWaitingFor": "See plaan ootab kinnitust.",
+      "thisTokenIsReadOnly": "See token on ainult lugemiseks. Muudatuste tegemiseks loo lugemis- ja kirjutustoken.",
+      "thisTokenIsReadOnly2": "See token on ainult lugemiseks.",
+      "thisWorkspaceIsSuspended": "See tööruum on peatatud.",
+      "unknownOperation": "Tundmatu toiming „{operation}“."
+    },
+    "patching": {
+      "asksForSetItTo": "Küsib {label} versiooni {requested}{where}. Määra see väärtuseks {name}, siis paikab Soroi Deploy selle ise.",
+      "doesNotHave": "Puudub {value}",
+      "doesNotNeedARestart": "{name} ei vaja taaskäivitust.",
+      "has": "Paigaldatud {name} {installed}",
+      "hasInstallsByItselfWith": "Paigaldatud {name} {installed}. {fixVersion} paigaldub ise koos igapäevaste turvauuendustega",
+      "hasNotReportedItsPackages": "Pole veel oma pakette teatanud. Selle agent uuendab end peagi",
+      "notFound": "{what} ei leitud.",
+      "patchedAutomaticallyOn": "Automaatselt paigatud serveris {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Automaatselt paigatud serveris {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Automaatselt paigatud serveris {serverName}: {label} {version}",
+      "patchedOnPostgres": "Paigatud serveris {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres pole veel oma versiooni teatanud",
+      "postgresOnAlreadyRunsThe": "Postgres serveris {name} kasutab juba versiooni {version}, uusimat {version2} väljalaset.",
+      "postgresOnIsNotReady": "Postgres serveris {name} pole valmis.",
+      "postgresRestartsOnThePatched": "Postgres käivitub paigatud tõmmisel uuesti",
+      "restartsOtherwiseItRestartsBy": "{value}. Taaskäivitab serveri {name}, {downtime}. Muidu taaskäivitub see ise kell {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Töötab {label} {version}",
+      "runs2": "Töötab {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Töötab {label} {version}. {target} paigaldub ise koos igapäevaste uuendustega",
+      "runsKernel": "Töötab kernel {kernel}",
+      "runsNewerThanTheFixed": "Töötab {label} {version}, uuem kui parandatud harud",
+      "runsNoFixedReleaseYet": "Töötab {label} {version}. Parandatud väljalaset veel pole",
+      "runsPostgres": "Töötab Postgres {version}",
+      "runsPostgresNewerThanThe": "Töötab Postgres {version}, uuem kui parandatud harud",
+      "runsPostgresNoFixedRelease": "Töötab Postgres {version}. Parandatud väljalaset veel pole",
+      "runsPostgresWhichGetsNo": "Töötab Postgres {version}, mis parandust ei saa. Uus põhiversioon vajab uut serverit",
+      "runsSoroiDeployBuildsIt": "Töötab {label} {version}. Soroi Deploy ehitab selle tunni jooksul uuesti versiooniga {target}, ilma katkestuseta",
+      "runsTheFixIsOnly": "Töötab {label} {version}. Parandus on ainult teises põhiversioonis. Soroi Deploy jätab selle alles ja selle parandus paigaldub ise, kui see ilmub",
+      "runsWhichGetsNoFix": "Töötab {label} {version}, mis parandust ei saa. Vii rakendus uuemale {label2} reale",
+      "setTheVersionToSo": "Sea {label} versiooniks {name}, siis Soroi Deploy paikab selle ise.",
+      "sharedPostgres": "Jagatud Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy ei tea veel uusimat Postgres {version} versiooni.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy ehitab {name} uuesti uusima {label} paigaga",
+      "soroiDeployRunsYourPushed": "Soroi Deploy käivitab sinu pushitud tõmmise nii, nagu see on. Ehita see CI-s uuesti versiooniga {label} {target} või uuemaga.",
+      "theAutomaticBuildDidNot": "Automaatne ehitus ei toonud versiooni {label} {target}. Ava selle deploy logi",
+      "theDockerfileSBaseImage": "Dockerfile'i baastõmmis seab versiooniks {label} {version}. Kasuta silti, kus on ainult väljalaskerida, ja tee push.",
+      "theFixedKernelIsInstalled": "Parandatud tuum on paigaldatud. {text}",
+      "theSoroiDeployAgentOn": "Soroi Deploy agent serveris {name} uuendab enne iseennast. Proovi mõne minuti pärast uuesti.",
+      "ubuntuHasNotShippedThe": "Ubuntu pole parandust veel välja andnud. See paigaldub ise, kui see tuleb"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Paigutusgrupp nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "placementGroupNotFound": "Paigutusgruppi ei leitud.",
+      "placementGroupStillHasRemove": "Paigutusgrupis „{name}“ on veel servereid ({count}). Eemalda need grupist või kustuta need enne."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS pole JSON.",
+      "urlCannotEndWithA": "URL ei tohi lõppeda kaldkriipsuga"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Luba vähemalt 1 tööruum.",
+      "allowAtMost10000Workspaces": "Luba kuni 10000 tööruumi.",
+      "enterAWholeNumber": "Sisesta täisarv.",
+      "thisDoesNotLookLike": "See ei paista Hetzneri API tokenina.",
+      "useAtMost64Characters": "Kasuta kuni 64 märki."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Jagatud andmebaas kuulub rakendusele. Lisa rakendus või vali andmebaas „dedicated“.",
+      "addAnSshKeyFirst": "Lisa enne SSH-võti. Soroi Deploy ei sea kunagi root-paroole, nii et sisse logid võtmega.",
+      "noServerIsAvailableIn": "Asukohas {locationLabel} pole praegu ühtegi {value} serverit saada. Vali teine asukoht või suurus.",
+      "soroiDeployFoundNoFree": "Soroi Deploy ei leidnud projekti võrgule vaba privaatset vahemikku. Eemalda mõni võrk või seadista andmebaas lehelt Andmebaasid.",
+      "ubuntuIsNotAvailableRight": "Ubuntu pole praegu saadaval. Proovi hiljem uuesti.",
+      "useAtMostCharacters": "Kasuta kuni {MAX_PROJECT_NAME_LENGTH} märki."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Server ei saa liikuda x86 ja Armi vahel. Vali sama arhitektuuriga tüüp.",
+      "aServerNamedAlreadyExists": "Server nimega „{name}“ on juba olemas või ootab laovaru. Vali teine nimi.",
+      "aServerNamedAlreadyExists2": "Server nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "aServerNeedsAPublic": "Server vajab avalikku IP-d või privaatvõrku. Lülita sisse IPv4 või IPv6 või vali võrk.",
+      "addAtLeastOneSsh": "Lisa vähemalt üks SSH-võti. Soroi Deploy ei loo kunagi root-paroole.",
+      "anAppServerNeedsAn": "Rakenduse server vajab Ubuntu tõmmist ja seadistab oma kasutajaandmed ise.",
+      "anAppServerNeedsThe": "Rakenduse server vajab tulemüüri „{WEB_FIREWALL_NAME}“. Vali kuni {value} muud tulemüüri.",
+      "appServersRunOnX86": "Rakenduste serverid töötavad ainult x86 servertüüpidel. Vali x86 tüüp, nt CX23.",
+      "backupsAreAlreadyOnFor": "Varukoopiad on serveril „{name}“ juba sees.",
+      "checkTheServerDetailsAnd": "Kontrolli serveri andmeid ja proovi uuesti.",
+      "dedicatedVcpuServersUnlockAfter": "Pühendatud vCPU-ga serverid avanevad pärast sinu esimest makstud arvet.",
+      "hasAGbDiskHas": "Tüübil {label} on {diskGb} GB ketas. Tüübil „{label2}“ on {primaryDiskGb} GB ketas.",
+      "hasAGbDiskHas2": "Tüübil {value} on {diskGb} GB ketas. Serveril „{name}“ on {primaryDiskGb} GB ketas, nii et see saab liikuda ainult vähemalt sama suure kettaga tüüpidele.",
+      "imageIsNotAvailableFor": "Tõmmis „{nameOrId}“ pole selle serveri jaoks saadaval.",
+      "imageIsNotAvailableFor2": "Tõmmis „{name}“ pole {arch} serverite jaoks saadaval.",
+      "isInStockInNow": "{label} on asukohas {city} nüüd laos. Käivita või muuda suurust kohe.",
+      "isNotAvailableInRight": "{value} pole asukohas {cityOf} praegu saadaval. Vali teine asukoht või servertüüp.",
+      "isNotAvailableInRight2": "{value} pole asukohas {cityOf} praegu saadaval.",
+      "isNotSoldInPick": "{label} ei müüda asukohas {city}. Vali teine asukoht või servertüüp.",
+      "itIsAlreadyCancelled": "See on juba tühistatud.",
+      "pickASystemImageOr": "Vali süsteemitõmmis või hetktõmmis, millelt käivitada.",
+      "pickAtMostFirewalls": "Vali kuni {MAX_TENANT_FIREWALLS_PER_SERVER} tulemüüri.",
+      "queuedChangeNotFound": "Järjekorras muudatust ei leitud.",
+      "resizedToButTheServer": "Suurus muudeti tüübiks {value}, aga server ei käivitunud. Lülita see sisse serveri lehelt.",
+      "serverIsLaunchingButSoroi": "Server „{name}“ käivitub, aga Soroi Deploy ei saanud varukoopiaid sisse lülitada. Lülita need sisse serveri lehelt.",
+      "serverTypesAndPricesAre": "Servertüübid ja hinnad pole praegu saadaval. Proovi minuti pärast uuesti.",
+      "shutDownFirstTheServer": "Lülita „{name}“ enne välja. Servertüüp muutub ainult siis, kui server on väljas.",
+      "snapshotIsForServersIs": "Hetktõmmis „{name}“ on {value} serveritele. {value2} on {arch}.",
+      "snapshotIsNotReadyTo": "Hetktõmmis „{name}“ pole käivitamiseks valmis.",
+      "snapshotNeedsAGbDisk": "Hetktõmmis „{name}“ vajab {diskSizeGb} GB ketast. Tüübil {value} on {diskGb} GB. Vali suurem servertüüp.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy on selle juba alustanud, nii et seda ei saa enam tühistada.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy taaskäivitus selle serveri käivitamise ajal. Vaata serverite nimekiri üle, enne kui selle uuesti järjekorda paned.",
+      "theResizeDidNotFinish": "Suuruse muutmine ei lõppenud 20 minutiga. „{value}“ jäi rakendamata.",
+      "theServerDidNotShut": "Server ei lülitunud 5 minutiga välja, nii et Soroi Deploy ei muutnud selle suurust.",
+      "theServerNoLongerExists": "Serverit pole enam olemas.",
+      "unknownServerType": "Tundmatu servertüüp „{typeName}“.",
+      "userDataIsLimitedTo": "Kasutajaandmed on piiratud 32 KiB-ga.",
+      "volumeIsAttachedToAnother": "Ketas „{name}“ on ühendatud teise serveriga. Eemalda see enne.",
+      "volumeIsInAServer": "Ketas „{name}“ on asukohas {cityOf}. Server saab kasutada ainult oma asukoha kettaid."
+    },
+    "snapshots": {
+      "backupNotFound": "Varukoopiat ei leitud.",
+      "enterADescription": "Sisesta kirjeldus.",
+      "removeControlCharacters": "Eemalda juhtmärgid.",
+      "snapshotNotFound": "Hetktõmmist ei leitud.",
+      "theSnapshotIsForServers": "Hetktõmmis on {architecture} serveritele ja „{serverName}“ on {architecture2}. Vali sama arhitektuuriga server.",
+      "theSnapshotIsNotReady": "Hetktõmmis pole veel valmis. Proovi uuesti, kui see on saadaval.",
+      "theSnapshotNeedsAGb": "Hetktõmmis vajab {diskSizeGb} GB ketast ja serveril „{serverName}“ on {primaryDiskGb} GB. Vali suurem server.",
+      "useAtMost100Characters": "Kasuta kuni 100 märki."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "SSH-võti nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "pasteTheKeyAsOne": "Kleebi võti ühele reale.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Eemalda nimest juhtmärgid.",
+      "rsaKeysNeedAtLeast": "RSA-võtmed vajavad vähemalt {MIN_RSA_BITS} bitti. Sellel võtmel on {bits}. Kasuta ED25519-võtit.",
+      "soroiDeployCannotAddThis": "Soroi Deploy ei saa seda võtit lisada. Iga avalikku võtit saab lisada ühe korra. Loo selle tööruumi jaoks uus võti.",
+      "sshKeyNotFound": "SSH-võtit ei leitud.",
+      "theKeyDataIsDamaged": "Võtme andmed on rikutud. Kopeeri võti uuesti.",
+      "thisIsAPrivateKey": "See on privaatvõti. Kleebi avalik võti .pub-failist.",
+      "thisKeyIsTooLong": "See võti on liiga pikk.",
+      "useAnOpensshPublicKey": "Kasuta OpenSSH avalikku võtit, mis algab ssh-ed25519, ssh-rsa või ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Sa lisasid selle võtme juba nimega „{name}“."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Storage Box nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "enterAFolderEG": "Sisesta kaust, nt backups/web-1.",
+      "isNotSoldInPick": "{type} ei müüda asukohas {cityOf}. Vali üks neist asukohtadest: {where}.",
+      "onlyAPersonCanCreate": "Storage Boxi paroole saab luua ainult inimene.",
+      "pickADayOfThe": "Vali nädalapäev või kuupäev, mitte mõlemat.",
+      "pickAStorageBoxType": "Vali Storage Boxi tüüp, nt bx11.",
+      "storageBoxNotFound": "Storage Boxi ei leitud.",
+      "storageBoxTypeIsNot": "Storage Boxi tüüpi {type} ei müüda. Vali teine tüüp.",
+      "subAccountNotFound": "Alamkontot ei leitud.",
+      "theFolderCannotContainOr": "Kaust ei tohi sisaldada „.“ ega „..“.",
+      "thisPasswordWasShownAlready": "Seda parooli on juba näidatud. Lähtesta see, et saada uus.",
+      "useARelativeFolderSuch": "Kasuta suhtelist kausta nagu backups/web-1, ilma tühikuteta.",
+      "isNotSoldInPickAnother": "{type} ei müüda asukohas {cityOf}. Vali teine asukoht."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Ketas nimega „{name}“ on juba olemas. Vali teine nimi.",
+      "serverIsInAndThe": "Server „{name}“ on asukohas {place} ja ketas asukohas {place2}. Ketta saab ühendada ainult sama asukoha serveriga.",
+      "useWholeGigabytes": "Kasuta täisgigabaite.",
+      "volumeAlreadyHasGb": "Kettal „{name}“ on juba {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Ketas „{name}“ on ühendatud serveriga {serverLabel}. Eemalda see enne.",
+      "volumeIsNotAttachedTo": "Ketas „{name}“ pole ühegi serveriga ühendatud.",
+      "volumeNotFound": "Ketast ei leitud.",
+      "volumesAreAtLeastGb": "Kettad on vähemalt {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Kettad on kuni {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Kettaid saab ainult suurendada. Kettal „{name}“ on {from} GB. Vali rohkem kui {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Soroi kasutajat {value} pole.",
+      "noSoroiWorkspace": "Soroi tööruumi „{value}“ pole.",
+      "noSoroiWorkspace2": "Soroi tööruumi {value} pole.",
+      "ownsNoSoroiWorkspace": "{value} ei oma ühtegi Soroi tööruumi.",
+      "ownsWorkspacesNameOne": "{value} omab {length} tööruumi. Nimeta üks.",
+      "thisWorkspaceIsSuspendedContact": "See tööruum on peatatud. Taastamiseks võta ühendust toega.",
+      "workspacesAreCalledUseAn": "{length} tööruumi nimi on „{value}“. Kasuta ID-d."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Rakenda serveritele",
+      "cancel": "Tühista",
+      "applyFirewall": "Rakenda tulemüür",
+      "limit": "Serveril võib olla {max} tulemüüri, sh Soroi Deploy väljuva liikluse kaitse. Tasuta.",
+      "limitReached": "tulemüüride piir täis"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Loo tulemüür",
+      "inboundTrafficIsAllowed": "Sissetulev liiklus on lubatud ainult seal, kus reegel seda lubab. Väljuvad meiliportid 25 ja 465 jäävad suletuks. Tasuta.",
+      "name": "Nimi",
+      "cancel": "Tühista"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Kustuta tulemüür",
+      "rules": "Reeglid",
+      "discardChanges": "Loobu muudatustest",
+      "saveRules": "Salvesta reeglid",
+      "appliedTo": "Rakendatud",
+      "notAppliedToAny": "Pole veel ühelegi serverile rakendatud.",
+      "savedRulesApplyAt": "Salvestatud reeglid kehtivad kohe kõigile siin loetletud serveritele.",
+      "removeFirewall": "Eemalda tulemüür",
+      "protects": "Kaitseb {count, plural, one {# serverit} other {# serverit}}",
+      "renameFirewall": "Nimeta tulemüür ümber",
+      "removeFrom": "Eemalda tulemüür serverilt {server}"
+    },
+    "firewallList": {
+      "firewalls": "Tulemüürid",
+      "rulesForTheTraffic": "Reeglid liiklusele, mis jõuab sinu serveriteni.",
+      "noFirewallsYet": "Tulemüüre veel pole",
+      "createAFirewallThen": "Loo tulemüür ja rakenda see oma serveritele"
+    },
+    "ruleEditor": {
+      "presets": "Eelseaded",
+      "descriptionOptional": "Kirjeldus (valikuline)",
+      "noRulesAServer": "Reegleid pole. Selle tulemüüriga server ei võta sissetulevat liiklust vastu.",
+      "addRule": "Lisa reegel",
+      "inbound": "Sissetulev",
+      "outbound": "Väljuv",
+      "from000": "Allikas 0.0.0.0/0, ::/0",
+      "to000": "Sihtkoht 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres privaatvõrgust",
+      "pingPreset": "Ping",
+      "rulePort": "Reegli {n} port",
+      "ruleSources": "Reegli {n} allikad",
+      "ruleDestinations": "Reegli {n} sihtkohad",
+      "removeRule": "Eemalda reegel {n}",
+      "ruleDescription": "Reegli {n} kirjeldus",
+      "portsPlaceholder": "22 või 1024-5000",
+      "noPorts": "porte pole"
+    },
+    "created": "Tulemüür „{name}“ on loodud."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} Soroi Deploys",
+      "newApp": "Uus rakendus",
+      "newServer": "Uus server",
+      "jumpAnywhere": "Hüppa kuhu tahes",
+      "startWithOneApp": "Alusta ühest rakenduste serverist. Siis lisa oma rakendused GitHubist. Paljud väikesed rakendused jagavad üht serverit.",
+      "putYourAppsOn": "Pane oma rakendused sellele: paljud väikesed rakendused jagavad üht serverit."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Tühi stardiplats",
+      "yourServersShowUp": "Sinu serverid paistavad siin planeetidena ja rakendused nende kuudena.",
+      "newServer": "Uus server"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Viimased deploy'd",
+      "allApps": "Kõik rakendused"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Mälu",
+      "disk": "Ketas",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Rakendusi veel pole",
+      "memoryLabel": "{server} mälu",
+      "diskLabel": "{server} ketas",
+      "cpuLabel": "{server} CPU"
+    },
+    "launchCard": {
+      "free": "Tasuta",
+      "mo": "/kuu",
+      "priceUnavailable": "Hind pole saadaval"
+    },
+    "stackAppChip": {
+      "live": "Live",
+      "deploying": "Deploy käib",
+      "down": "Maas",
+      "stopped": "Peatatud",
+      "aria": "Rakendus {name}, {state}"
+    },
+    "load": {
+      "calm": "Rahulik",
+      "busy": "Hõivatud",
+      "hot": "Kuum",
+      "maxed": "Täiskoormusel"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Mälu",
+      "disk": "Ketas"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# rakendus} other {# rakendust}} live.",
+      "deployingNote": "Deploy käib: {names}.",
+      "down": "{count, plural, one {{names} on maas} other {{names} on maas}}",
+      "otherLive": "{count, plural, one {# muu rakendus} other {# muud rakendust}} live.",
+      "serverState": "{name} on {state}",
+      "pressure": "{part} {percent} peal.",
+      "deploying": "Deploy käib: {names}",
+      "serversCalm": "Serverid on rahulikud.",
+      "ready": "Serverid on valmis",
+      "allLive": "{count, plural, one {Ainus rakendus on live} other {Kõik # rakendust on live}}",
+      "calm": "{count, plural, one {Server on rahulik.} other {# serverit, kõik rahulikud.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Ootab nimeservereid",
+      "provisioning": "Seadistamisel",
+      "available": "Töötab",
+      "active": "Aktiivne"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Andmebaaside majutus"
+    }
+  },
+  "language": {
+    "label": "Keel"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI-agendid",
+      "agentsSuchAsClaude": "Agendid nagu Claude Code ühenduvad kõigi Soroi rakendustega korraga. Tasulised ja hävitavad muudatused ootavad siin sinu kinnitust. Ühenda agent ja vali, mida see tohib teha, Soroi Accountis."
+    }
+  },
+  "nav": {
+    "home": "Avaleht",
+    "apps": "Rakendused",
+    "servers": "Serverid",
+    "databases": "Andmebaasid",
+    "domains": "Domeenid",
+    "approvals": "Kinnitused",
+    "sshKeys": "SSH-võtmed",
+    "firewalls": "Tulemüürid",
+    "vulnerabilities": "Haavatavused",
+    "buckets": "Bucketid",
+    "costs": "Kulud",
+    "audit": "Auditilogi",
+    "settings": "Seaded"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Nimeta ümber",
+      "name": "Nimi",
+      "cancel": "Tühista"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Lisa alamvõrk",
+      "networkZone": "Võrgutsoon",
+      "ipRange": "IP-vahemik",
+      "itMustNotOverlap": "See ei tohi kattuda teise alamvõrguga.",
+      "cancel": "Tühista",
+      "description": "Vahemik {range} sees ühe võrgutsooni serveritele."
+    },
+    "attachServerDialog": {
+      "attachServer": "Ühenda server",
+      "server": "Server",
+      "pickAServer": "Vali server",
+      "privateIp": "Privaatne IP",
+      "optionalLeaveEmptyAnd": "Valikuline. Jäta tühjaks ja Soroi Deploy valib vaba IP.",
+      "cancel": "Tühista",
+      "description": "Liituda saavad serverid tsoonides {zones}. Tasuta.",
+      "descriptionNoZone": "Liituda saavad serverid tsoonis, kus on alamvõrk. Tasuta."
+    },
+    "networkTopology": {
+      "noServersAttached": "Ühendatud servereid pole",
+      "aria": "Võrk {name}, {subnets, plural, one {# alamvõrk} other {# alamvõrku}} ja {servers, plural, one {# server} other {# serverit}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Püsiva kausta lukustatud koopiad",
+      "theLockedBackupBucket": "Lukustatud varukoopiate bucket pole seadistatud, seega koopiaid ei tehta. Sea OFFSITE_* väärtused Soroi Deploy .env-failis.",
+      "noCopyYetThe": "Koopiat veel pole. Esimene algab rakenduse esimesele deploy'le järgneval ööl.",
+      "lastTry": "Viimane katse",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Taastamiseks käivita",
+      "onTheSoroiDeploy": "Soroi Deploy serveris. See ei puuduta kunagi live-kausta.",
+      "description": "Igal ööl pärast {hour}:00 UTC pakib Soroi Deploy selle kausta, krüpteerib selle ja kopeerib lukustatud varukoopiate bucketisse. SQLite-failid kopeeritakse mõnesekundilise pausi ajal. Iga koopiat hoitakse {days} päeva ja keegi ei saa seda varem kustutada. Üle {size} kaustad jäetakse vahele."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Lukustatud koopiad",
+      "theLockedBackupBucket": "Lukustatud varukoopiate bucket pole seadistatud, seega koopiaid ei tehta. Sea OFFSITE_* väärtused Soroi Deploy .env-failis.",
+      "noCopyYetThe": "Koopiat veel pole. Esimene algab 15 minuti jooksul pärast seda, kui andmebaas on valmis.",
+      "lastCopyFailed": "Viimane koopia ebaõnnestus: {lastError}",
+      "lastCopy": "Viimane koopia",
+      "noCopyMadeYet": "Koopiat pole veel tehtud",
+      "description": "Igal ööl pärast {hour}:00 UTC kopeerib Soroi Deploy iga andmebaasi krüpteeritult lukustatud varukoopiate bucketisse. Iga koopiat hoitakse {days} päeva ja keegi ei saa seda varem kustutada, isegi mitte sina."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Edenemist pole saadaval: {message}",
+      "connectingToMissionControl": "Ühendun missioonijuhtimisega"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Juhtub nii:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Võetakse kohe, üks kord, km-ta",
+      "perMonthExclVat": "Kuus, km-ta",
+      "vatIsAddedAt": "Käibemaks lisatakse maksmisel sinu arveldusaadressi järgi."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Sammud käivad selles järjekorras. Kui üks ebaõnnestub, peatub Soroi Deploy seal ja jätab alles, mille varasemad sammud tegid. Midagi ei võeta automaatselt tagasi.",
+      "free": "Tasuta"
+    },
+    "planStepList": {
+      "waiting": "Ootel",
+      "working": "Töös",
+      "done": "Tehtud",
+      "failed": "Ebaõnnestus",
+      "skipped": "Vahele jäetud"
+    }
+  },
+  "pageTitles": {
+    "approval": "Kinnitus",
+    "approvals": "Kinnitused",
+    "app": "Rakendus",
+    "apps": "Rakendused",
+    "newApp": "Uus rakendus",
+    "audit": "Auditilogi",
+    "buckets": "Bucketid",
+    "costs": "Kulud",
+    "databases": "Andmebaasid",
+    "sharedPostgres": "Postgres rakenduste serveris",
+    "domains": "Domeenid",
+    "firewall": "Tulemüür",
+    "firewalls": "Tulemüürid",
+    "server": "Server",
+    "servers": "Serverid",
+    "launchServer": "Käivita server",
+    "settings": "Seaded",
+    "sshKeys": "SSH-võtmed",
+    "vulnerabilities": "Haavatavused",
+    "notEnabled": "Deploy pole sisse lülitatud",
+    "description": "Sinu rakendused sinu enda serveris.",
+    "database": "Andmebaas",
+    "createDatabase": "Loo andmebaas"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Sinu serverites"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# paik} other {# paika}} paigaldati sel nädalal automaatselt",
+      "noPatchesNeededThis": "Sel nädalal pole paiku vaja",
+      "ready": "{count, plural, one {# paik} other {# paika}} ootab kinnitust"
+    },
+    "patchApplyButton": {
+      "apply": "Rakenda",
+      "postgresRestartsOnThe": "Postgres taaskäivitub paigatud tõmmisel.",
+      "theServerRestartsNow": "Server taaskäivitub kohe.",
+      "restartPostgres": "Taaskäivita Postgres",
+      "restartServer": "Taaskäivita server"
+    },
+    "readyPatches": {
+      "readyToApply": "Valmis paigaldamiseks"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Paranda oma rakenduse koodis",
+      "notOnYourServers": "Pole sinu serverites",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { ja veel #} other { ja veel #}}",
+      "lineServer": "{state} serveris {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { ja veel #} other { ja veel #}}"
+    },
+    "fixState": {
+      "patched": "Paigatud",
+      "patchesItself": "Paikab ise",
+      "patchReady": "Paik valmis",
+      "notAffected": "Ei puuduta",
+      "fixInYourApp": "Paranda oma rakenduses",
+      "waitingForAFix": "Ootab parandust",
+      "notKnownYet": "Veel teadmata"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Edenemist pole saadaval: {message}",
+      "connectingToMissionControl": "Ühendun missioonijuhtimisega",
+      "everythingBelowRunsNow": "Kõik allpool käib kohe. Server lõpetab käivitumise minutiga.",
+      "stopped": "Soroi Deploy peatus ebaõnnestunud sammul ja jättis alles, mille varasemad sammud tegid. Midagi ei võetud tagasi.",
+      "step": "Samm {step}/{total}. Võid sellelt lehelt lahkuda: seadistamine jätkub.",
+      "setUpAnotherProject": "Seadista teine projekt",
+      "startOver": "Alusta otsast",
+      "ready": "{name} on valmis",
+      "setupStopped": "{name} seadistamine peatus",
+      "settingUp": "Seadistan: {name}"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Ava",
+      "sshCommand": "SSH-käsk",
+      "theIpAddressShows": "IP-aadress ilmub serveri lehele hetke pärast.",
+      "databaseOnTheServer": "Andmebaas {name} serveris",
+      "theAppAlreadyHas": "Rakendusel on juba DATABASE_URL. Parool näidatakse üks kord rakenduse Andmebaas-vahekaardil.",
+      "database": "Andmebaas {name}",
+      "connectionLink": "ühenduse link",
+      "itStartsInA": "See käivitub mõne minutiga. Parool näidatakse üks kord andmebaasi lehel. Ühenda oma serverist privaatvõrgu kaudu.",
+      "domain": "Domeen {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy registreeris {name} sinu nimele ja suunas selle nendele nimeserveritele. Kõikjal toimima hakkamine võib võtta mõne tunni.",
+      "setTheseNameserversWhere": "Sea need nimeserverid seal, kust ostsid {name}. Vahetus võib võtta mõne tunni.",
+      "extraDiskMountedUnder": "Lisaketas {name}, ühendatud /mnt alla",
+      "app": "Rakendus {name}",
+      "theFirstDeployStarts": "Esimene deploy algab, kui server on valmis. Iga push teeb uue deploy.",
+      "nextDeployYourApp": "Järgmiseks: deploy oma rakendus",
+      "pushFromGithubOr": "Tee push GitHubist või GitLabist ja Soroi Deploy ehitab ja käivitab selle selles serveris.",
+      "newApp": "Uus rakendus",
+      "watchTheFirstDeploy": "Vaata esimest deploy'd",
+      "openApp": "Ava rakendus"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Käivitamisel juhtub selles järjekorras:",
+      "back": "Tagasi",
+      "launchFor": "Käivita hinnaga {price}",
+      "nowPlusMonthly": "{once} kohe + {monthly}/kuu"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Sulge",
+      "gitConnected": "{provider} on ühendatud. Vali repo jaotises Uus rakendus."
+    },
+    "settings": {
+      "settings": "Seaded",
+      "yourAccountWorkspaceAnd": "Sinu konto, tööruum ja agendid."
+    },
+    "appsNew": {
+      "moveTitle": "Teisalda {name}",
+      "title": "Uus rakendus",
+      "moveDescription": "Tee sama repo deploy uues serveris. Kustuta vana rakendus, kui uus on live.",
+      "description": "Vali repo ja server. Soroi Deploy ehitab selle, annab HTTPS-i ja teeb igal pushil deploy."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Igapäevased varukoopiad",
+      "turnOffAndDelete": "Lülita varukoopiad välja ja kustuta need",
+      "turnOnBackups": "Lülita varukoopiad sisse"
+    },
+    "dangerZone": {
+      "dangerZone": "Ohtlik tsoon",
+      "eachChangeShowsIts": "Iga muudatus näitab enne käivitamist oma täpset plaani.",
+      "resize": "Muuda suurust",
+      "changeVcpuMemoryAnd": "Muuda vCPU-d, mälu ja ketast. Server peab olema välja lülitatud.",
+      "rebuild": "Ehita uuesti",
+      "eraseTheDiskAnd": "Kustuta ketas ja paigalda uus operatsioonisüsteem. IP-d jäävad.",
+      "delete": "Kustuta",
+      "deleteTheServerIts": "Kustuta server, selle ketas ja automaatselt kustuvad IP-d. Kettad jäävad."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Kustuta server",
+      "deleting": "Serverit „{name}“ kustutatakse."
+    },
+    "diskChoice": {
+      "disk": "Ketas",
+      "cpuMemoryAndDisk": "CPU, mälu ja ketas",
+      "growTheDiskTo": "Suurenda ketas {targetDiskGb} GB-ni ilma lisatasuta. Tagasi tüübile {type} või väiksema kettaga tüübile minna ei saa.",
+      "cpuAndMemoryOnly": "Ainult CPU ja mälu",
+      "keepTheGbDisk": "Jäta alles {currentDiskGb} GB ketas. Hiljem saad uuesti tüübile {type} vähendada."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Kasutatud kettaruum",
+      "gbFree": "{label} · {memoryGb} GB vaba",
+      "buildsFailWhenNo": "Ehitused ebaõnnestuvad, kui ruumi ei jää. Eemalda rakendused, mida ei kasuta, või muuda serveri suurust suurema kettaga.",
+      "theDiskIsAlmost": "Ketas on peaaegu täis.",
+      "theDiskIsFilling": "Ketas täitub."
+    },
+    "launchServerWizard": {
+      "launchServer": "Käivita server",
+      "pickWhereItRuns": "Vali, kus see töötab ja kui suur see on. Soroi Deploy paigaldab Ubuntu ja seadistab selle rakendustele koos Dockeri, HTTPS-i ja oma agendiga. Näed plaani ja kuuhinda enne, kui midagi algab.",
+      "location": "Asukoht",
+      "serverType": "Servertüüp",
+      "sshKeys": "SSH-võtmed",
+      "theseKeysCanLog": "Need võtmed saavad sisse logida rootina.",
+      "networkingFirewallsAndBackups": "Võrk, tulemüürid ja varukoopiad",
+      "firewallsAreOnBy": "Tulemüürid on vaikimisi sees.",
+      "name": "Nimi",
+      "alsoTheHostnameLowercase": "Ühtlasi hostinimi. Väiketähed, numbrid ja sidekriipsud.",
+      "serverName": "Serveri nimi",
+      "advancedPrivateNetworkVolumes": "Täpsem: privaatvõrk, kettad ja paigutus",
+      "privateNetwork": "Privaatvõrk",
+      "volumesAndPlacement": "Kettad ja paigutus",
+      "attachFreeVolumesFrom": "Ühenda selle asukoha vabad kettad. Hajutatud paigutusgrupp hoiab serverid eri hostidel.",
+      "queueLaunch": "Pane käivitus järjekorda",
+      "youCanCancelIt": "Saad selle serverite lehel tühistada, kuni see pole alanud."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Kuus, km-ta",
+      "about": "umbes {price}/h, arveldus tunnipõhine, kuu kohta lae all",
+      "launchServer": "Käivita server",
+      "queueLaunch": "Pane käivitus järjekorda",
+      "youReviewTheExact": "Vaatad täpse plaani üle enne, kui midagi käivitub."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Reaalajas telemeetria",
+      "theServerIsOff": "Server on välja lülitatud. Telemeetria jätkub, kui see töötab.",
+      "cpuAllCores": "CPU, kõik tuumad",
+      "networkIn": "Võrk sisse",
+      "networkOut": "Võrk välja",
+      "memoryUsedLast24": "Kasutatud mälu, viimased 24 tundi",
+      "diskUsedLast24": "Kasutatud ketas, viimased 24 tundi",
+      "unavailable": "telemeetria pole saadaval",
+      "every": "iga {seconds} s · viimased 5 min"
+    },
+    "locationPicker": {
+      "location": "Asukoht",
+      "noServerTypesAre": "Siin pole praegu ühtegi servertüüpi saadaval.",
+      "soldOut": "otsas",
+      "types": "{count, plural, one {# tüüp} other {# tüüpi}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Ajalugu"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Mõõdikud pole praegu saadaval. Proovi minuti pärast uuesti.",
+      "cpuAllCores": "CPU, kõik tuumad",
+      "networkIn": "Võrk sisse",
+      "networkOut": "Võrk välja",
+      "memoryUsed": "Kasutatud mälu",
+      "diskUsed": "Kasutatud kettaruum"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Paigutusgrupp",
+      "none": "Puudub"
+    },
+    "powerMenu": {
+      "power": "Toide",
+      "cutsThePowerAt": "Lõikab toite kohe",
+      "resetServer": "Lähtesta server",
+      "powerOffServer": "Lõika serveri toide"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Privaatvõrk",
+      "noPrivateNetwork": "Privaatvõrku pole",
+      "publicIpsAreEnough": "Avalikest IP-dest piisab rakendustele.",
+      "noNetworkHasA": "Ühelgi võrgul pole alamvõrku tsoonis {zone}.",
+      "noNetworkInThisZone": "Ühelgi võrgul pole alamvõrku selles tsoonis."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Ehita uuesti",
+      "pickTheOperatingSystem": "Vali operatsioonisüsteem. Järgmine samm näitab täpselt, mis kustutatakse.",
+      "pickAnImage": "Vali tõmmis",
+      "cancel": "Tühista",
+      "reviewRebuild": "Vaata uuestiehitus üle",
+      "rebuildServer": "Ehita server uuesti",
+      "title": "Ehita „{name}“ uuesti"
+    },
+    "renameServerDialog": {
+      "rename": "Nimeta ümber",
+      "renameServer": "Nimeta server ümber",
+      "theOsHostnameOn": "Serveri operatsioonisüsteemi hostinimi jääb samaks.",
+      "name": "Nimi",
+      "cancel": "Tühista",
+      "renamed": "Uus nimi on „{name}“."
+    },
+    "resizeServerDialog": {
+      "resize": "Muuda suurust",
+      "theTypeChangesOnly": "Tüüp muutub ainult siis, kui server on välja lülitatud. Sinu andmed jäävad alles.",
+      "pickAServerType": "Vali servertüüp",
+      "isOutOfStock": "{upperCase} on siin otsas. Soroi Deploy kontrollib iga {STOCK_CHECK_MINUTES} minuti järel. Kui see tuleb saadavale, lülitab Soroi Deploy serveri välja, muudab suurust ja käivitab selle uuesti, nii et arvesta sel hetkel umbes 1–2 minutise katkestusega. Kui server on siis välja lülitatud, jääb see välja. Saad selle serverite lehel tühistada, kuni see pole alanud.",
+      "shutTheServerDown": "Lülita server enne välja. Soroi Deploy palub operatsioonisüsteemil peatuda, nii et midagi ei kao.",
+      "cancel": "Tühista",
+      "queueResize": "Pane suuruse muutmine järjekorda",
+      "shutDownServer": "Lülita server välja",
+      "reviewResize": "Vaata suurusemuutus üle",
+      "resizeServer": "Muuda serveri suurust",
+      "queued": "„{name}“ suuruse muutmine on järjekorras. Soroi Deploy teeb selle, kui tüüp on saadaval.",
+      "title": "Muuda „{name}“ suurust",
+      "outOfStockLast": "otsas ({last})",
+      "outOfStock": "otsas",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Uus rakendus",
+      "sharedPostgresUpTo": "Jagatud Postgres, kuni {mb}",
+      "noSharedPostgresYet": "Jagatud Postgresi veel pole",
+      "appsUseTheSystem": "· rakendused kasutavad {apps}, süsteem hoiab {system}, {free} vaba {total}-st",
+      "noAppsHereYet": "Siin pole veel rakendusi.",
+      "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Rakendused selles serveris ({count})",
+      "average": "Viimased 24 h: keskmiselt CPU {cpu}% ja mälu {memory}%.",
+      "dockerHttpsAndThe": "Siin töötavad Docker, HTTPS ja Soroi Deploy agent. Seda saavad jagada paljud väikesed rakendused."
+    },
+    "serverBillingCard": {
+      "billing": "Arveldus",
+      "excludesVatBilledHourly": "Hinnad km-ta. Arveldus tunnipõhine, kuuhinna piires.",
+      "thisMonthSoFar": "Selle kuu seni",
+      "perMonth": "Kuus"
+    },
+    "serverDetail": {
+      "servers": "Serverid"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Käivita server",
+      "servers": "Serverid",
+      "cloudServersInYour": "Pilveserverid sinu tööruumis, arveldus tunnipõhine.",
+      "noServersYet": "Servereid veel pole",
+      "launchAServerIn": "Käivita server ükskõik millises kuuest asukohast. See on valmis umbes minutiga."
+    },
+    "serverNetworkCard": {
+      "network": "Võrk",
+      "noPublicIp": "Avalikku IP-d pole.",
+      "rdns": "rDNS",
+      "privateNetworks": "Privaatvõrgud",
+      "firewalls": "Tulemüürid",
+      "volumes": "Kettad",
+      "gb": "{sizeGb} GB",
+      "address": "{family}-aadress",
+      "notSet": "määramata"
+    },
+    "serverSpecsCard": {
+      "specs": "Andmed",
+      "dailyBackups": "Igapäevased varukoopiad",
+      "type": "Tüüp",
+      "memory": "Mälu",
+      "disk": "Ketas",
+      "architecture": "Arhitektuur",
+      "image": "Tõmmis",
+      "customImage": "Oma tõmmis",
+      "created": "Loodud",
+      "window": "Aken {window} UTC",
+      "off": "Väljas"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Logi sisse kasutajana root ühega oma <link>SSH-võtmetest</link>.",
+      "logInToThe": "Logi serverisse sisse",
+      "noPublicIp": "Avalikku IP-d pole."
+    },
+    "serverTypePicker": {
+      "serverType": "Servertüüp",
+      "locked": "Lukus"
+    },
+    "serverTypeTile": {
+      "mo": "/kuu",
+      "outOfStockQueue": "Otsas · järjekorda",
+      "notAvailableIn": "Linnas {city} pole praegu saadaval.",
+      "disk": "Ketas",
+      "traffic": "Liiklus",
+      "locked": "Lukus",
+      "notIn": "Pole linnas {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Mälu {label} · {round}%",
+      "diskGbFree": "Ketas {label} · {round}% · {memoryGb} GB vaba",
+      "cpu2": "CPU",
+      "mem": "Mälu",
+      "disk": "Ketas",
+      "used": "{name}: {percent}% kasutusel"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy ei sea kunagi root-parooli, seega vajad sisselogimiseks võtit."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Laen saadavuse ajalugu…",
+      "stockHistoryIsUnavailable": "Saadavuse ajalugu pole praegu saadaval.",
+      "latestInStockUtc": "Viimati saadaval, UTC",
+      "label": "Millal see oli viimase {days} päeva jooksul saadaval"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Ootab saadavust",
+      "queued": "Järjekorras",
+      "failed": "Ebaõnnestus: {error}",
+      "open": "Ava",
+      "history": "Ajalugu",
+      "cancel": "Tühista",
+      "description": "Soroi Deploy kontrollib iga {minutes} minuti järel ja käivitab igaühe kohe, kui selle asukohas on tüüp saadaval.",
+      "launchIn": "käivita <type>{type}</type> asukohas {city}",
+      "resizeIn": "muuda suuruseks <type>{type}</type> asukohas {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Linnas {city} pole vaba ketast. Kettad ühenduvad ainult sama asukoha serveritega.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "reegleid pole: blokeerib kogu sissetuleva liikluse",
+      "newAllowsSsh22": "Uus. Lubab SSH (22) ja pingi kõikjalt."
+    },
+    "launch": {
+      "typeServer": "Server {type}",
+      "backups": "Varukoopiad",
+      "primaryIpv4": "Peamine IPv4",
+      "primaryIpv6": "Peamine IPv6",
+      "pickALocation": "Vali asukoht.",
+      "pickTypeIn": "Vali servertüüp, mis on linnas {city} saadaval.",
+      "noUbuntu": "Tüübile {type} pole Ubuntu tõmmist saadaval.",
+      "addOrPickAn": "Lisa või vali SSH-võti.",
+      "turnOnIpv4Or": "Lülita sisse IPv4 või IPv6 või vali privaatvõrk, et serverini jõuda.",
+      "checkTheName": "Kontrolli nime.",
+      "launching": "Käivitan „{name}“.",
+      "queued": "„{name}“ on järjekorras. Soroi Deploy käivitab selle, kui linnas {city} on tüüp saadaval.",
+      "firewallsX86": "„{name}“ lubab SSH (22) ja pingi, „web“ lubab HTTP (80) ja HTTPS (443). Kõik muu sissetulev liiklus on blokeeritud ja väljaminevad meiliportid on suletud.",
+      "firewallsArm": "„{name}“ lubab SSH (22) ja pingi. Kõik muu sissetulev liiklus on blokeeritud.",
+      "changeLater": "Muuda neid hiljem jaotises <link>Tulemüürid</link>.",
+      "privateNetworkZone": "Tsooni {zone} serverid suhtlevad selle kaudu ilma avaliku liikluseta.",
+      "privateNetworkSameZone": "Sama tsooni serverid suhtlevad selle kaudu ilma avaliku liikluseta.",
+      "location": "Asukoht",
+      "type": "Tüüp",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Käivitus",
+      "network": "Võrk",
+      "firewalls": "Tulemüürid",
+      "volumes": "Kettad",
+      "placement": "Paigutus",
+      "name": "Nimi",
+      "queueHint": "Linnas {city} on otsas. Soroi Deploy käivitab selle kohe, kui tüüp on saadaval, ja kontrollib iga {minutes} minuti järel. Arveldus algab alles siis.",
+      "queueTitle": "Panna „{name}“ järjekorda?",
+      "queueDescription": "{type} on linnas {city} otsas. Soroi Deploy kontrollib iga {minutes} minuti järel ja käivitab serveri kohe, kui tüüp on saadaval. Arveldus algab alles siis.",
+      "thisType": "See tüüp",
+      "perMonth": "Kuus"
+    },
+    "networkOptions": {
+      "publicIpv4": "Avalik IPv4",
+      "reachableFromEverywhereApps": "Kättesaadav kõikjalt. Rakendused ja domeenid vajavad seda.",
+      "publicIpv6": "Avalik IPv6",
+      "dailyBackups": "Igapäevased varukoopiad",
+      "backupsHint": "Hoiab viimast 7. Lisab serveri hinnale {percent}%.",
+      "free": "tasuta"
+    },
+    "power": {
+      "poweron": "Lülita sisse",
+      "shutdown": "Lülita välja",
+      "reboot": "Taaskäivita",
+      "reset": "Lähtesta",
+      "poweroff": "Lõika toide"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Käimas"
+    },
+    "serverSummaryStrip": {
+      "servers": "Serverid",
+      "running": "Töötab",
+      "monthlyRunRate": "Kuu kulutempo"
+    },
+    "stockStatus": {
+      "waiting": "Ootab saadavust",
+      "launching": "Käivitub",
+      "stopping": "Lülitub välja",
+      "resizing": "Suurus muutub",
+      "starting": "Käivitub",
+      "done": "Tehtud",
+      "failed": "Ebaõnnestus",
+      "cancelled": "Tühistatud"
+    },
+    "stock": {
+      "briefly": "korraks",
+      "forMinutes": "{minutes} min vältel",
+      "forHours": "{hours} h vältel",
+      "lastInStock": "Viimati saadaval {ago}",
+      "lastInStockFor": "Viimati saadaval {ago}, {spell}",
+      "notSeenSince": "Pole saadaval olnud alates {day}",
+      "noHistory": "Saadavuse ajalugu veel pole.",
+      "openSpell": "alates {since} · praegu saadaval",
+      "tracking": "Jälgin alates {day}.",
+      "summary": "Saadaval {count, plural, =1 {üks kord} =2 {kaks korda} one {# kord} other {# korda}} viimase {days} päeva jooksul, kokku {total}. Viimati: {last}.",
+      "notInStock": "Viimase {days} päeva jooksul pole saadaval olnud. Viimati nähtud {day}.",
+      "notSeen": "Pole saadaval olnud alates {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Hetktõmmiseid veel pole. Tee üks serveri lehel.",
+      "snapshot": "Hetktõmmis",
+      "gbDisk": "{diskSizeGb} GB ketas · {architecture}",
+      "operatingSystem": "Operatsioonisüsteem",
+      "snapshotCount": "Hetktõmmis ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Operatsioonisüsteem",
+      "version": "Versioon"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Täpsem"
+    },
+    "appShell": {
+      "skipToContent": "Liigu sisu juurde"
+    },
+    "commandButton": {
+      "openCommandPalette": "Ava käsupalett",
+      "searchOrJumpTo": "Otsi või liigu…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Peamine",
+      "more": "Veel",
+      "navigation": "Navigatsioon"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Sellel aadressil ei vasta miski. See võis kolida või polnud kunagi olemas.",
+      "backToMissionControl": "Tagasi missioonijuhtimisse"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Sinu rakendused, sinu server"
+    },
+    "sidebarNav": {
+      "main": "Peamine",
+      "account": "Konto"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy ülevaade"
+    },
+    "errorPage": {
+      "backToMissionControl": "Tagasi missioonijuhtimisse"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Rakendusi pole} one {# rakendus} other {# rakendust}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Lisa SSH-võti",
+      "pasteThePublicKey": "Kleebi avalik võti oma .pub-failist. Soroi Deploy paneb selle serveritele, mida käivitad.",
+      "name": "Nimi",
+      "forExampleTheComputer": "Näiteks arvuti, kus võti on.",
+      "publicKey": "Avalik võti",
+      "startsWithSshEd25519": "Algab ssh-ed25519, ssh-rsa või ecdsa-sha2- tekstiga.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… sina@sülearvuti",
+      "cancel": "Tühista"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Kustuta SSH-võti"
+    },
+    "sshKeyList": {
+      "actions": "Tegevused",
+      "sshKeys": "SSH-võtmed",
+      "publicKeysThatSoroi": "Avalikud võtmed, mille Soroi Deploy paneb sinu käivitatud serveritele.",
+      "noSshKeysYet": "SSH-võtmeid veel pole",
+      "addAKeyTo": "Lisa võti, et käivitada servereid, kuhu pääsed ligi"
+    },
+    "added": "SSH-võti „{name}“ lisatud.",
+    "deleted": "SSH-võti „{name}“ kustutatud.",
+    "deleteLabel": "Kustuta SSH-võti {name}"
+  },
+  "suite": {
+    "switchApp": "Vaheta rakendust",
+    "switchAppShortcut": "Vaheta rakendust (⌘K)",
+    "switchTo": "Vaheta…",
+    "noAppMatches": "Ükski rakendus ei sobi.",
+    "youAreHere": "Oled siin",
+    "soroiApps": "Soroi rakendused",
+    "accountSettings": "Konto seaded",
+    "signOut": "Logi välja",
+    "yourMenu": "Sinu menüü",
+    "reportBug": "Teata veast",
+    "reportThanks": "Aitäh",
+    "reportReceived": "Saime su teate kätte ja vaatame selle üle.",
+    "close": "Sulge",
+    "cancel": "Tühista",
+    "reportWhatWentWrong": "Mis läks valesti?",
+    "reportPlaceholder": "Mida sa tegid, mida ootasid ja mis juhtus?",
+    "reportEmail": "E-post vastuse jaoks (valikuline)",
+    "reportFailed": "Teade ei läinud läbi. Proovi minuti pärast uuesti.",
+    "reportSend": "Saada teade",
+    "couldNotSwitch": "Vahetamine ei õnnestunud",
+    "workspace": "Tööruum",
+    "managePeople": "Halda inimesi",
+    "newWorkspace": "Uus tööruum",
+    "notFoundTitle": "Sellist lehte pole",
+    "notFoundDescription": "Link võib olla vana või leht on kolinud.",
+    "notFoundMissing": "See võidi kustutada või kuulub teise tööruumi.",
+    "errorTitle": "Leht ei laadinud",
+    "tryAgain": "Proovi uuesti",
+    "errorText": "{app} ei saanud seda lehte laadida. Sinu andmed on turvaliselt alles. Proovi hetke pärast uuesti.",
+    "workspaces": "Tööruumid",
+    "switchToWorkspace": "Mine tööruumi {name}",
+    "itemsInWorkspace": "{items} tööruumis {name}"
+  },
+  "table": {
+    "name": "Nimi",
+    "status": "Olek",
+    "type": "Tüüp",
+    "location": "Asukoht",
+    "used": "Kasutusel",
+    "lastBackup": "Viimane varukoopia",
+    "perMonth": "Kuus",
+    "apps": "Rakendused",
+    "created": "Loodud",
+    "inboundRules": "Sissetulevad reeglid",
+    "outboundRules": "Väljaminevad reeglid",
+    "servers": "Serverid",
+    "usage": "Kasutus",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Sõrmejälg"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Näita kõiki",
+      "noMatches": "Vasteid pole.",
+      "search": "Otsi…"
+    },
+    "dialog": {
+      "close": "Sulge"
+    },
+    "copyButton": {
+      "copiedLabel": "{label} kopeeritud",
+      "copyLabel": "Kopeeri {label}",
+      "copied": "Kopeeritud",
+      "copy": "Kopeeri"
+    },
+    "dataTable": {
+      "nothingHereYet": "Siin pole veel midagi."
+    },
+    "select": {
+      "select": "Vali…"
+    },
+    "commandSnippet": {
+      "label": "{label}: käsk"
+    },
+    "liveChart": {
+      "label": "{label}: graafik"
+    },
+    "status": {
+      "running": "Töötab",
+      "starting": "Käivitub",
+      "stopping": "Peatub",
+      "off": "Väljas",
+      "error": "Viga",
+      "awaitingApproval": "Ootab kinnitust"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Kinnitamiseks sisesta <code>{text}</code>"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Kleebi see Claude Code'i või mõnda muusse agenti, mis on ühendatud Soroi Deploy MCP-serveriga. See leiab Soroi Deploy kaudu mõjutatud serverid ja rakendused, paikab rakenduse koodi ja annab sulle serveri käsud.",
+      "copyPromptForAi": "Kopeeri AI jaoks viip"
+    },
+    "deckCard": {
+      "new": "Uus",
+      "showTheFix": "Näita parandust",
+      "notStated": "Pole öeldud",
+      "madePublic": "Avalikustatud",
+      "fixReleased": "Parandus välja antud",
+      "notTaggedYet": "Veel sildistamata",
+      "noFixYet": "Parandust veel pole",
+      "noFixedVersionYet": "Parandatud versiooni veel pole",
+      "replaces": ". Asendab {count, plural, one {# vanema paiga} other {# vanemat paika}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kriitilised paigad"
+    },
+    "patchPanel": {
+      "close": "Sulge"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Selle nädala kriitilised haavatavused",
+      "allVulnerabilities": "Kõik haavatavused",
+      "noFixedVersionYet": "Parandatud versiooni veel pole"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Haavatavused",
+      "noCriticalPatches": "Kriitilisi paiku pole",
+      "theLast30Days": "Viimased 30 päeva.",
+      "noneExploitedInThe": "Ühtegi pole veel päriselt ära kasutatud.",
+      "feedsNotReadYet": "Voogusid pole veel loetud",
+      "nothingCriticalCameOut": "Viimase 30 päeva jooksul ei tulnud midagi kriitilist PHP, Laraveli, nginxi, Node.js-i, Buni, Reacti, Vite'i, TanStacki, Dockeri, Caddy, Redise, OpenSSH, OpenSSL-i, PostgreSQL-i, Ubuntu ega Archi kohta.",
+      "theFirstReadOf": "Voogude esimene lugemine käib taustal ja võtab mõne minuti.",
+      "newSince": "{count, plural, one {# uus} other {# uut}} pärast sinu viimast külastust, {ago}.",
+      "nothingNew": "Pärast sinu viimast külastust, {ago}, pole midagi uut.",
+      "critical": "{count, plural, one {# kriitiline paik} other {# kriitilist paika}} levinud veebitehnoloogiatele.",
+      "exploited": "{count, plural, one {# on} other {# on}} juba päriselt ära kasutatud.",
+      "feedsRead": "Vood loetud {ago}"
+    },
+    "copy": {
+      "command": "käsk"
+    },
+    "patchFacts": {
+      "fixedIn": "Parandatud versioonis",
+      "noFixedVersionYet": "Parandatud versiooni veel pole",
+      "madePublic": "Avalikustatud",
+      "fixReleased": "Parandus välja antud",
+      "notTaggedYet": "Veel sildistamata",
+      "noFixYet": "Parandust veel pole"
+    },
+    "fixedIn": "Parandatud versioonis {version}",
+    "patchCves": {
+      "fixes": "See paik parandab {count, plural, one {# haavatavuse} other {# haavatavust}}",
+      "source": "Allikas"
+    },
+    "patchDetails": {
+      "andMore": " ja veel {count}",
+      "replaces": ". Asendab {count, plural, one {# vanema paiga} other {# vanemat paika}}: sellele uuendamine parandab ka nende vead."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy pole selles tööruumis sisse lülitatud",
+      "hasNoDeploySetup": "Tööruumis {workspaceName} pole Deploy veel seadistatud. Vaheta tööruumi, mis kasutab Deploy'd, või palu selle omanikul Deploy sisse lülitada.",
+      "signedInAs": "Sisse logitud kui {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Sinu serverid, andmebaasid ja arved asuvad selles tööruumis. Selle nime, liikmeid ja kutseid hallatakse Soroi Accountis.",
+      "suspended": "Peatatud",
+      "thisWorkspaceIsSuspended": "See tööruum on peatatud. Saad seda vaadata, aga mitte muuta. Taastamiseks võta ühendust toega.",
+      "manageInSoroiAccount": "Halda Soroi Accountis"
+    }
+  }
+}

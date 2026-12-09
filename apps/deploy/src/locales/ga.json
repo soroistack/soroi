@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Oscail Soroi Account",
+      "signedInAs": "Sínithe isteach mar {email}. Bainistítear do phróifíl, do phasfhocal, fíordheimhniú dhá chéim agus seisiúin in Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Pasfhocal aonuaire",
+      "passwordFor": "Pasfhocal do",
+      "throughTheSshTunnel": "Tríd an tollán SSH:",
+      "localConnectionString": "teaghrán ceangail áitiúil",
+      "copyItNowSoroi": "Cóipeáil anois é. Ní thaispeánann Soroi Deploy é ach an uair seo. Tá sé ag an aip cheana in DATABASE_URL. Caillte? Athraigh an pasfhocal.",
+      "iSavedIt": "Shábháil mé é",
+      "thePasswordFor": "An pasfhocal do",
+      "isReadyForYour": "atá réidh do d'uirlisí féin. Taispeánann Soroi Deploy é uair amháin.",
+      "revealOnce": "Taispeáin uair amháin"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Níl bunachar sonraí ann fós",
+      "addADatabase": "Cuir bunachar sonraí leis",
+      "addDatabase": "Cuir bunachar sonraí leis",
+      "postgresDatabase": "Bunachar sonraí Postgres",
+      "backupsAndRestore": "Cúltacaí agus athchóiriú",
+      "postgresStartsOnThe": "Tosóidh Postgres ar an bhfreastalaí i gceann nóiméad nó dhó.",
+      "hostFromApps": "Óstach (ó aipeanna)",
+      "database": "Bunachar sonraí",
+      "user": "Úsáideoir",
+      "size": "Méid",
+      "connectionsNow": "Naisc anois",
+      "lastBackup": "Cúltaca deireanach",
+      "theAppGets": "Faigheann an aip",
+      "theyShowAsKeys": ". Taispeántar iad mar eochracha sa chluaisín Timpeallacht.",
+      "rotatePassword": "Athraigh an pasfhocal",
+      "deleteDatabase": "Scrios an bunachar sonraí",
+      "connectFromYourComputer": "Ceangail ó do ríomhaire",
+      "postgresIsNotOpen": "Níl Postgres oscailte don idirlíon. Sroicheann tú é thar SSH le heochair do fhreastalaí.",
+      "orOpenATunnel": "Nó oscail tollán do psql nó dbee:",
+      "psqlAsksForThe": "Iarrann psql an pasfhocal. Do dbee, cuir é in ionad PASSWORD. Taispeáin é uair amháin thuas, nó athraigh é chun ceann nua a fháil.",
+      "restoredCopies": "Cóipeanna athchóirithe",
+      "copiedOutOfA": "Cóipeáilte as cúltaca. Úsáideann an aip a bunachar sonraí féin fós: dírigh DATABASE_URL ar chóip, nó cóipeáil sraitheanna ar ais tú féin.",
+      "deleteCopy": "Scrios an chóip"
+    },
+    "databaseAccessFacts": {
+      "role": "Ról",
+      "env": "Timpeallacht"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver nó DataGrip: cas air “Over SSH” agus úsáid d'eochair SSH.",
+      "password": "Pasfhocal",
+      "revealItOnceAbove": "Taispeáin é uair amháin thuas"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Bunachair sonraí roinnte",
+      "eachAppWithAccess": "Tá a ról logála isteach féin ag gach aip a bhfuil rochtain aici. Níl aon tábla ag an ról: tugann aip an bhunachair nó a húinéir an méid is féidir leis a léamh. Baineann deireadh na rochtana an ról agus ní scriostar aon sonraí.",
+      "usesTheDatabase": "Úsáideann {appName} an bunachar sonraí",
+      "of": "de chuid",
+      "endAccess": "Cuir deireadh leis an rochtain",
+      "usesThisDatabase": "úsáideann an bunachar sonraí seo"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Cá ritheann Postgres",
+      "onThisServer": "Ar an bhfreastalaí seo",
+      "freeShared": "Saor in aisce, roinnte",
+      "dedicatedDatabase": "Bunachar sonraí tiomnaithe",
+      "notAvailableHere": "Níl sé ar fáil anseo",
+      "itsOwnDatabaseAnd": "A bunachar sonraí agus a húsáideoir féin ar Postgres in aice le d'aipeanna. Le cúltaca, is féidir é a athchóiriú go nóiméad ar bith. Is fearr d'aipeanna beaga.",
+      "aSeparateDatabaseServer": "Freastalaí bunachair sonraí ar leith lena chuimhne agus a dhiosca féin, i líonra príobháideach leis an bhfreastalaí. Do bhunachair mhóra nó ghnóthacha."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Bain an Postgres seo",
+      "removePostgres": "Bain Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Bunachair sonraí",
+      "eachAppHasIts": "Tá a bunachar sonraí féin ag gach aip agus úsáideoir nach féidir leis ach é sin a oscailt. Sroicheann aipeanna Postgres mar dokkr-postgres:5432.",
+      "noDatabasesYet": "Níl bunachair sonraí ann fós.",
+      "restoredCopy": "Cóip athchóirithe"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Bunachair sonraí",
+      "postgresUsedBy": "Postgres {version} · in úsáid ag",
+      "free": "· Saor in aisce",
+      "server": "Freastalaí {name}",
+      "connections": "Naisc",
+      "memory": "Cuimhne",
+      "lastWalArchived": "An WAL cartlannaithe is déanaí",
+      "theAppsPostgresAnd": "Teastaíonn níos mó ná {mb4} an fhreastalaí ó na haipeanna ({mb}), ó Postgres ({mb2}) agus ón gcóras ({mb3}). Athraigh méid an fhreastalaí nó bog aip.",
+      "noAppsYet": "gan aipeanna fós"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres ar {serverName}",
+      "usedBy": "in úsáid ag {usedByText}",
+      "off": "As",
+      "noneYet": "Níl aon cheann fós",
+      "postgresOnYourApp": "Postgres ar d'fhreastalaithe aipeanna",
+      "onYourAppServers": "Ar d'fhreastalaithe aipeanna",
+      "onePostgresPerServer": "Postgres amháin in aghaidh an fhreastalaí, roinnte ag a aipeanna. Tá a bunachar sonraí agus a húsáideoir féin ag gach aip.",
+      "postgresOnAppServers": "Postgres ar fhreastalaithe aipeanna",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Níl aon aipeanna fós"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Oscail an tollán (fág ag rith é)",
+      "n2ConnectWithPsql": "2. Ceangail le psql i dteirminéal eile",
+      "orConnectDbeeIn": "Nó ceangail dbee in Neovim leis an URL seo"
+    },
+    "tab": {
+      "itsServer": "a freastalaí",
+      "give": "Tabhair a bunachar sonraí Postgres féin do {app} ar {server}. Saor in aisce, le cúltaca, agus ní féidir ach le haipeanna ar an bhfreastalaí seo é a shroicheadh. Socraíonn Soroi Deploy DATABASE_URL duit.",
+      "postgresIsOnIts": "Tá Postgres ar an mbealach. Taispeánfar an pasfhocal anseo uair amháin.",
+      "onShared": "Ar an Postgres roinnte ar {server}. Ní féidir ach le haipeanna ar an bhfreastalaí seo ceangal.",
+      "backupsOffHere": "Cúltacaí as anseo",
+      "noneYet": "Níl aon cheann fós",
+      "newPasswordSetThe": "Pasfhocal nua socraithe. Atosaíonn an aip leis. Taispeáin é uair amháin thuas.",
+      "theDatabaseIsBeing": "Tá an bunachar sonraí á scriosadh. Coinníonn cúltacaí é go dtí go rachaidh siad in éag.",
+      "theCopyIsBeing": "Tá an chóip á scriosadh."
+    },
+    "settings": {
+      "sshHost": "Óstach SSH",
+      "sshUser": "Úsáideoir SSH",
+      "host": "Óstach",
+      "port": "Port",
+      "database": "Bunachar sonraí",
+      "user": "Úsáideoir"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Tá an rochtain ag críochnú. Imíonn an ról agus ní scriostar aon sonraí."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Tá an Postgres roinnte á bhaint.",
+      "description": "Níl aon bhunachar sonraí fágtha air. Scaoileann a bhaint {memory} cuimhne ar an bhfreastalaí. Tosóidh bunachar a chuirfidh tú leis níos déanaí ceann nua."
+    },
+    "sharedDatabases": {
+      "noApp": "Gan aip"
+    },
+    "sharedDetail": {
+      "upTo": "suas le {memory}",
+      "free": "Fanann {free} as {total} saor ar an bhfreastalaí",
+      "noneYet": "Níl aon cheann fós",
+      "archivingFailedSoroiDeploy": "Theip ar an gcartlannú. Déanfaidh Soroi Deploy iarracht arís."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Scrios logaí",
+      "soroiDeployDeletesEvery": "Scriosann Soroi Deploy gach líne stóráilte den aip seo. Leanann an aip ag rith, agus taispeántar línte nua mar a bhí."
+    },
+    "downloadLogsButton": {
+      "download": "Íoslódáil"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Stopadh an sruth beo",
+      "live": "Beo",
+      "connecting": "Ag ceangal",
+      "timesInUtcKept": "Amanna in UTC. Coinnítear iad {RETENTION_DAYS} lá.",
+      "shownLines": "línte taispeánta",
+      "newLinesStoppedComing": "Níl línte nua ag teacht a thuilleadh: {message} Athlódáil an leathanach chun triail eile a bhaint as.",
+      "appLogs": "Logaí na haipe",
+      "loadOlderLines": "Lódáil línte níos sine",
+      "newVersion": "Leagan nua",
+      "jumpToLatest": "Léim go dtí an ceann is déanaí"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Cuardaigh na logaí, ansin brúigh Enter",
+      "searchLogs": "Cuardaigh na logaí",
+      "clearSearch": "Glan an cuardach",
+      "level": "Leibhéal",
+      "all": "Gach",
+      "warningsAndErrors": "Rabhaidh agus earráidí",
+      "errors": "Earráidí",
+      "allOutput": "An t-aschur ar fad",
+      "standardOutput": "Aschur caighdeánach",
+      "errorOutput": "Aschur earráide",
+      "soroiDeployEvents": "Imeachtaí Soroi Deploy"
+    },
+    "clear": {
+      "title": "Scrios logaí {app}?",
+      "deleted": "Scriosadh {count, plural, one {# líne} two {# líne} few {# líne} many {# líne} other {# líne}}."
+    },
+    "download": {
+      "cut": "Sábháladh na {count} líne is déanaí.",
+      "couldNotSaveThe": "Níorbh fhéidir na logaí a shábháil."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# líne taispeánta} two {# líne taispeánta} few {# líne taispeánta} many {# líne taispeánta} other {# líne taispeánta}}",
+      "noOlderLinesMatch": "Níl línte níos sine ag teacht leis.",
+      "start": "Tús an loga stóráilte. Coinníonn Soroi Deploy {days} lá.",
+      "noLinesMatchNew": "Níl línte ag teacht leis. Taispeánfar línte nua a thagann leis anseo.",
+      "noLogsYetWhat": "Níl logaí ann fós. Taispeántar an méid a phriontálann an aip anseo soicind ina dhiaidh sin."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Rith an plean ceadaithe",
+      "reject": "Diúltaigh",
+      "approve": "Ceadaigh",
+      "soroiDeployRunsThe": "Ritheann Soroi Deploy an plean díreach tar éis duit é a cheadú.",
+      "approveAndRun": "Ceadaigh agus rith",
+      "cost": "Costas:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# phlean roghnaithe} two {# phlean roghnaithe} few {# phlean roghnaithe} many {# bplean roghnaithe} other {# plean roghnaithe}}",
+      "destructivePlansAreApproved": "· ceadaítear pleananna scriosacha ceann ar cheann",
+      "reject": "Diúltaigh {count}",
+      "nothingInThemRuns": "Ní ritheann aon rud iontu. Caithfidh na gníomhairí na hathruithe a phleanáil arís.",
+      "approve": "Ceadaigh {count}",
+      "soroiDeployApprovesAll": "Ceadaíonn Soroi Deploy iad go léir, ansin ritheann sé iad ceann i ndiaidh a chéile.",
+      "total": "Iomlán:",
+      "leftOutOpenEach": "Fágadh amach {count, plural, one {# phlean scriosach} two {# phlean scriosacha} few {# phlean scriosacha} many {# bplean scriosacha} other {# plean scriosach}}: {join}. Oscail gach ceann chun é a cheadú leis féin."
+    },
+    "approvalDetail": {
+      "approvals": "Ceaduithe",
+      "destructive": "Scriosach",
+      "paid": "Íoctha",
+      "whatHappens": "Cad a tharlaíonn",
+      "exactlyTheseChangesRun": "Ritheann na hathruithe seo go díreach nuair a cheadaíonn tú. Ní féidir an t-ionchur a athrú tar éis ceadaithe.",
+      "steps": "Céimeanna",
+      "eachStepSStatus": "Stádas gach céime le linn a rite.",
+      "total": "Iomlán",
+      "thisChangeIsFree": "Tá an t-athrú seo saor in aisce.",
+      "planned": "Pleanáilte {date}"
+    },
+    "approvalList": {
+      "approvals": "Ceaduithe",
+      "changesThatWaitFor": "Athruithe atá ag fanacht le duine. Is féidir le gníomhairí AI athruithe íoctha nó scriosacha a phleanáil, ach is tusa amháin a fhéadann iad a cheadú.",
+      "nothingWaitsForYou": "Níl aon rud ag fanacht leat",
+      "whenAnAgentPlans": "Nuair a phleanálann gníomhaire athrú íoctha nó scriosach, taispeántar anseo é.",
+      "plansFrom": "{count} plean ó {describePlanActor} ·",
+      "waiting": "{count, plural, one {# phlean ag fanacht} two {# phlean ag fanacht} few {# phlean ag fanacht} many {# bplean ag fanacht} other {# plean ag fanacht}}"
+    },
+    "approvalRow": {
+      "destructive": "Scriosach",
+      "paid": "Íoctha",
+      "select": "Roghnaigh “{summary}”"
+    },
+    "expiryCountdown": {
+      "expires": "Rachaidh in éag {utc}",
+      "expiresIn": "Rachaidh in éag i gceann",
+      "expired": "Imithe in éag"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "plean ag fanacht le ceadú"
+    },
+    "cost": {
+      "free": "Saor in aisce",
+      "monthly": "{price}/mí",
+      "nowPlusMonthly": "{once} anois + {monthly}",
+      "onceNow": "{once} anois, uair amháin"
+    },
+    "actor": {
+      "mcp": "{agent} trí MCP",
+      "anAgent": "Gníomhaire",
+      "assistant": "Cúntóir",
+      "user": "Duine in Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Ceadaíodh an plean agus tá sé déanta.",
+      "thePlanDidNot": "Níor ritheadh an plean.",
+      "approvalFailedTryAgain": "Theip ar an gceadú. Bain triail eile as.",
+      "planRejectedNothingChanged": "Diúltaíodh don phlean. Níor athraíodh aon rud.",
+      "rejectFailedTryAgain": "Theip ar an diúltú. Bain triail eile as.",
+      "approveADestructiveChange": "Athrú scriosach a cheadú?",
+      "approveThisChange": "An t-athrú seo a cheadú?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Theip ar an gceadú. Bain triail eile as.",
+      "didNotRun": "níor ritheadh é.",
+      "approvedDone": "{count, plural, one {# phlean ceadaithe agus déanta} two {# phlean ceadaithe agus déanta} few {# phlean ceadaithe agus déanta} many {# bplean ceadaithe agus déanta} other {# plean ceadaithe agus déanta}}.",
+      "partlyDone": "{count, plural, one {# phlean déanta} two {# phlean déanta} few {# phlean déanta} many {# bplean déanta} other {# plean déanta}}, {failed} nach bhfuil: {reasons}",
+      "rejected": "Diúltaíodh do {count, plural, one {# phlean} two {# phlean} few {# phlean} many {# bplean} other {# plean}}.",
+      "rejectFailedTryAgain": "Theip ar an diúltú. Bain triail eile as.",
+      "rejectTitle": "Diúltú do {count, plural, one {# phlean} two {# phlean} few {# phlean} many {# bplean} other {# plean}}?",
+      "approveTitle": "{count, plural, one {# athrú} two {# athrú} few {# athrú} many {# n-athrú} other {# athrú}} a cheadú?",
+      "approveAndRun": "Ceadaigh agus rith {count}"
+    },
+    "detail": {
+      "monthlyCost": "Costas míosúil"
+    },
+    "planStatus": {
+      "approved": "Ceadaithe",
+      "running": "Ag rith",
+      "done": "Déanta",
+      "rejected": "Diúltaithe",
+      "failed": "Theip air",
+      "expired": "Imithe in éag"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Imscar",
+      "manage": "Bainistigh",
+      "deployNewestOn": "Imscar an tiomantas is déanaí ar {branch}",
+      "deployNewest": "Imscar an tiomantas is déanaí ar an mbrainse",
+      "deployPending": "Imscar {image}, atá ag fanacht le himscaradh",
+      "deployTheCurrentImage": "Imscar an íomhá reatha arís",
+      "imageAppsDeployFrom": "Imscartar aipeanna íomhá ó CI. Féach an cluaisín CI.",
+      "start": "Tosaigh",
+      "restart": "Atosaigh",
+      "stop": "Stop",
+      "deleteApp": "Scrios an aip",
+      "stopApp": "Stop an aip",
+      "restartApp": "Atosaigh an aip"
+    },
+    "appCard": {
+      "noServer": "Gan freastalaí",
+      "waitingForDns": "ag fanacht le DNS",
+      "noDeploysYet": "Níl imscaradh ann fós",
+      "andMore": "agus {count} eile",
+      "noDomainAddOne": "Níl fearann ann fós. Cuir ceann leis sa chluaisín Fearainn den aip.",
+      "noDomain": "Níl fearann ann fós."
+    },
+    "appDetail": {
+      "apps": "Aipeanna",
+      "deploysByHand": "Imscartar de láimh",
+      "waitingForDns": "ag fanacht le DNS",
+      "deploysImagesFromCi": "Imscarann sé íomhánna ó CI",
+      "runsCiImagesYou": "Ritheann sé na híomhánna CI a imscarann tú",
+      "deploys": "Imscaradh",
+      "logs": "Logaí",
+      "settings": "Socruithe",
+      "environmentCount": "Timpeallacht ({count})",
+      "environment": "Timpeallacht",
+      "database": "Bunachar sonraí",
+      "domains": "Fearainn",
+      "metrics": "Méadrachtaí"
+    },
+    "appList": {
+      "apps": "Aipeanna",
+      "yourAppsTheServers": "D'aipeanna, na freastalaithe a roinneann siad agus gach imscaradh. Brúigh chuig do bhrainse agus seolann Soroi Deploy é.",
+      "newApp": "Aip nua"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Cad atá ag teastáil ó d'aip",
+      "build": "Tógáil",
+      "aDockerfileOrA": "Dockerfile, nó package.json le scripteanna build agus start. Aithníonn Soroi Deploy PHP, Python, Go agus suíomhanna statacha freisin.",
+      "port": "Port",
+      "setThePortYour": "Socraigh an port a n-éisteann d'aip air, agus éist ar gach comhéadan (0.0.0.0), ní ar localhost. Oibríonn aipeanna a léann PORT le luach ar bith.",
+      "files": "Comhaid",
+      "eachDeployReplacesThe": "Cuireann gach imscaradh an coimeádán in ionad an tseanchinn. Coinnigh uaslódálacha agus comhaid SQLite i bhfillteán buan, socraithe i socruithe na haipe. D'uaslódálacha nach mór dóibh cailliúint an fhreastalaí a sheasamh, ceangail bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Cuir do chéad aip ar líne",
+      "bringTheAppsYou": "Tabhair leat na haipeanna a thóg tú. Ritheann Soroi Deploy iad ar do fhreastalaí féin, ar phraghas an fhreastalaí agus gan aon rud in aghaidh na haipe.",
+      "newApp": "Aip nua",
+      "connectGithubOrGitlab": "Ceangail GitHub nó GitLab",
+      "soroiDeploySeesThe": "Feiceann Soroi Deploy na stórtha a cheadaíonn tú. Fanann do stór mar atá.",
+      "pickARepoAnd": "Roghnaigh stór agus freastalaí",
+      "manySmallAppsShare": "Roinneann go leor aipeanna beaga freastalaí amháin. Tógann Soroi Deploy ó do Dockerfile, nó aithníonn sé Node, PHP, Python, Go nó comhaid statacha.",
+      "pushToDeploy": "Brúigh chun imscaradh",
+      "everyPushToThe": "Téann gach brú chuig an mbrainse beo le HTTPS. Fill ar aon imscaradh níos luaithe le cliceáil amháin."
+    },
+    "ciTab": {
+      "deployToken": "Comhartha imscartha",
+      "yourCiSendsIt": "Seolann do CI é chuig crúca imscartha Soroi Deploy. Stóráil é mar rún CI darb ainm SOROI_DEPLOY_TOKEN.",
+      "set": "socraithe",
+      "replaceToken": "Athraigh an comhartha",
+      "replaceTheDeployToken": "An comhartha imscartha a athrú?",
+      "theOldTokenStops": "Stopann an seanchomhartha ag obair láithreach. Nuashonraigh an rún i do CI.",
+      "createDeployToken": "Cruthaigh comhartha imscartha",
+      "registryLogin": "Logáil isteach na clárlainne",
+      "theServerPullsYour": "Tarraingíonn an freastalaí d'íomhá óna clárlann. Tá íomhá stóir phríobháidigh príobháideach freisin, mar sin teastaíonn logáil isteach ón bhfreastalaí chun í a tharraingt. Do GitHub (ghcr.io): d'ainm úsáideora GitHub agus comhartha clasaiceach leis an gcead read:packages amháin. Ní theastaíonn logáil isteach ó íomhánna poiblí. Stórálann Soroi Deploy an pasfhocal criptithe agus ní thaispeánann sé riamh é.",
+      "registry": "Clárlann",
+      "soroiDeploySendsThis": "Ní sheolann Soroi Deploy an logáil isteach seo chuig aon chlárlann eile.",
+      "username": "Ainm úsáideora",
+      "passwordOrToken": "Pasfhocal nó comhartha",
+      "saveLogin": "Sábháil an logáil isteach",
+      "removeLogin": "Bain an logáil isteach",
+      "workflowFiles": "Comhaid sreafa oibre",
+      "buildAndPushThe": "Tóg agus brúigh an íomhá i do CI, ansin glaoigh ar Soroi Deploy. Tiomnaigh ceann díobh seo chuig do stór. Úsáideann na leaganacha le comhartha an spáis oibre comhartha CI amháin ó Socruithe do roinnt aipeanna agus ainmníonn siad an aip seo sa ghlao.",
+      "addTheCiSecret": "Cuir an rún CI leis",
+      "registryLoginSaved": "Sábháladh logáil isteach na clárlainne.",
+      "registryLoginRemoved": "Baineadh logáil isteach na clárlainne.",
+      "workspaceTokenTab": "{title}, comhartha an spáis oibre"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Aipeanna ar féidir leis an gcomhartha seo iad a imscaradh",
+      "imageApps": "Aipeanna íomhá",
+      "none": "Dada",
+      "buildsFromGit": "tógann ó git"
+    },
+    "ciTokenRow": {
+      "created": "Cruthaithe",
+      "lastUsed": "úsáidte go deireanach",
+      "apps": "Aipeanna",
+      "theTokenDeploysOnly": "Ní imscarann an comhartha ach na haipeanna seo. Bíonn feidhm ag athruithe ón gcéad ghlao CI eile.",
+      "saveApps": "Sábháil aipeanna",
+      "revoke": "Cúlghair",
+      "ciCallsWithThis": "Stopann glaonna CI leis an gcomhartha seo ag obair láithreach. Leanann na haipeanna ag rith.",
+      "revokeToken": "Cúlghair an comhartha",
+      "tokenAppsSaved": "Sábháladh aipeanna an chomhartha.",
+      "noApps": "Gan aipeanna",
+      "appsFor": "Aipeanna do “{name}”",
+      "revokeTitle": "“{name}” a chúlghairm?",
+      "tokenRevoked": "Cúlghaireadh an comhartha.",
+      "revokeFailed": "Theip ar an gcúlghairm."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "Comharthaí imscartha CI",
+      "oneTokenForSeveral": "Comhartha amháin do roinnt aipeanna, m.sh. sreabhadh oibre monorepo. Ainmníonn CI an aip i ngach glao, agus ní imscarann an comhartha ach na haipeanna a liostaíonn sé. Leanann comhartha imscartha gach aipe féin ag obair.",
+      "newCiToken": "Comhartha CI nua",
+      "newCiDeployToken": "Comhartha imscartha CI nua",
+      "soroiDeployShowsThe": "Taispeánann Soroi Deploy an comhartha uair amháin. Stóráil é mar an rún CI SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Cruthaigh comhartha",
+      "name": "Ainm",
+      "whereItIsUsed": "Cá n-úsáidtear é, m.sh. an stór."
+    },
+    "deployLogViewer": {
+      "logStreams": "Sruthanna logaí",
+      "theLogStreamStopped": "Stop an sruth logaí: {message}",
+      "deployLog": "Logáil imscaradh",
+      "jumpToLatest": "Léim go dtí an ceann is déanaí",
+      "build": "Tógáil",
+      "release": "Release",
+      "deploy": "Imscaradh",
+      "runtime": "Rith",
+      "lineCount": "{count, plural, one {# líne} two {# líne} few {# líne} many {# líne} other {# líne}}",
+      "olderNotShown": "{count} níos sine nach dtaispeántar",
+      "copyLog": "logáil",
+      "noLinesYetThe": "Níl aon línte fós. Seolann gníomhaire an fhreastalaí iad le linn na tógála.",
+      "noLinesInThe": "Níl aon línte sna sruthanna a roghnaigh tú."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Cóipeáil anois é agus sábháil é mar rún CI {secretName}. Ní choinníonn Soroi Deploy ach hais agus ní féidir leis é a thaispeáint arís.",
+      "deployToken": "comhartha imscartha"
+    },
+    "deploymentPanel": {
+      "deploy": "Imscar",
+      "closeLog": "Dún an logáil",
+      "thisLogWasToo": "Bhí an logáil seo rófhada. Choinnigh Soroi Deploy a thús.",
+      "deployNumber": "Imscaradh #{number}",
+      "took": "thóg sé {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Ag rith anois",
+      "log": "Logáil",
+      "rollBackToThis": "Fill ar an gceann seo",
+      "soroiDeployRunsThis": "Ritheann Soroi Deploy íomhá an imscartha seo arís le hathróga timpeallachta an lae inniu. Ní ritheann an t-ordú release. Imscartar do chéad bhrú eile mar is gnách.",
+      "rollBack": "Rolladh siar",
+      "rollBackTitle": "Filleadh ar imscaradh #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "Sheol CI {image}. Fanann sé go gcliceálann tú Imscar agus fanann sé go dtí go mbeidh an t-imscaradh sin beo.",
+      "deploys": "Imscaradh",
+      "showOlderDeploys": "Taispeáin imscaradh níos sine",
+      "rollBack": "Rolladh siar",
+      "ciSentCommit": "Sheol CI {image} (commit {commit}). Fanann sé go gcliceálann tú Imscar agus fanann sé go dtí go mbeidh an t-imscaradh sin beo.",
+      "noDeploysPushTo": "Níl aon imscaradh fós. Brúigh chuig {branch} nó cliceáil Imscar.",
+      "noDeploysPush": "Níl aon imscaradh fós. Brúigh chuig an mbrainse nó cliceáil Imscar.",
+      "noDeploysCi": "Níl aon imscaradh fós. Tosaíonn do CI ceann tríd an hook imscartha: féach an cluaisín CI."
+    },
+    "dnsInstructions": {
+      "type": "Cineál",
+      "name": "Ainm",
+      "value": "Luach",
+      "ipv4Address": "Seoladh IPv4",
+      "signInWhereThe": "Sínigh isteach san áit a mbainistítear DNS",
+      "isManagedUsuallyThe": "(de ghnáth an cláraitheoir ar cheannaigh tú uaidh é) agus oscail a thaifid DNS.",
+      "findTheARecord": "Aimsigh an taifead A leis an ainm",
+      "ifItExistsFor": ". Má tá sé ann, mar shampla ag pointeáil chuig seanfhreastalaí, athraigh a luach go",
+      "ifItDoesNot": ". Mura bhfuil sé ann, cuir leis é.",
+      "deleteAnyAaaaOr": "Scrios aon taifead AAAA nó CNAME leis an ainm céanna. Chuirfeadh sé roinnt cuairteoirí áit eile.",
+      "saveSoroiDeployChecks": "Sábháil. Seiceálann Soroi Deploy an fearann gach 5 nóiméad agus casann sé HTTPS air nuair a phointeálann sé anseo. De ghnáth tógann sé cúpla nóiméad, lá ar a mhéad."
+    },
+    "domainOverview": {
+      "domains": "Fearainn",
+      "yourDomainsStayAt": "Fanann d’fhearainn ag do chláraitheoir nó do sholáthraí DNS. Pointeáil gach ceann chuig freastalaí a aipe le taifead A. Freastalaíonn Soroi Deploy é ansin le HTTPS.",
+      "addDomain": "Cuir fearann leis",
+      "noDomainsYet": "Níl aon fhearainn fós",
+      "openAnAppAnd": "Oscail aip agus cuir fearann leis ina cluaisín Fearainn. Taispeánann Soroi Deploy ansin an taifead le socrú ag do sholáthraí DNS.",
+      "app": "Aip {name}",
+      "pointsAt": "Pointeálann chuig",
+      "httpsIsOn": ". Tá HTTPS air."
+    },
+    "domainsTab": {
+      "domains": "Fearainn",
+      "eachDomainGetsHttps": "Faigheann gach fearann HTTPS leis féin a luaithe a phointeálann an DNS chuig an bhfreastalaí.",
+      "noDomainsYet": "Níl aon fhearainn fós.",
+      "remove": "Bain",
+      "removeDomain": "Bain an fearann",
+      "addADomain": "Cuir fearann leis",
+      "domain": "Fearann",
+      "yourDnsStaysWhere": "Fanann do DNS mar a bhfuil sé. Tar éis duit an fearann a chur leis, taispeánann Soroi Deploy an taifead A le socrú ag do sholáthraí DNS agus seiceálann sé é.",
+      "addDomain": "Cuir fearann leis",
+      "answersOnIp": "Freagraíonn an aip ar sheoladh an fhreastalaí {ip} go dtí go gcuireann tú ceann leis.",
+      "dnsHostedBySoroi": "DNS óstáilte ag Soroi Deploy",
+      "dnsAtYourProvider": "DNS ag do sholáthraí",
+      "removeTitle": "{domain} a bhaint?",
+      "theAppStopsAnswering": "Stopann an aip de bheith ag freagairt air. Scriosann Soroi Deploy na taifid a rinne sé dó.",
+      "theAppStopsAnswering2": "Stopann an aip de bheith ag freagairt air. Bain an taifead ag do sholáthraí DNS freisin."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Greamaigh comhad .env",
+      "copyTheAppS": "Cóipeáil .env na haipe ón seanfhreastalaí. Faigheann ainmneacha atá ann cheana an luach nua.",
+      "envContents": "Ábhar .env",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Sábháladh {count, plural, one {# athróg} two {# athróg} few {# athróg} many {# n-athróg} other {# athróg}}. Imscar chun iad a úsáid.",
+      "oneNameValuePer": "AINM=luach amháin in aghaidh na líne. Ní thógtar nótaí tráchta ná PORT.",
+      "saveCount": "Sábháil {count, plural, one {# athróg} two {# athróg} few {# athróg} many {# n-athróg} other {# athróg}}",
+      "saveVariables": "Sábháil athróga"
+    },
+    "envTab": {
+      "environmentVariables": "Athróga timpeallachta",
+      "yourAppReadsThem": "Léann an aip iad agus í ag rith. Tagann athruithe i bhfeidhm leis an gcéad imscaradh eile.",
+      "noVariablesYetAdd": "Níl aon athróga fós. Cuir DATABASE_URL, eochracha API agus socruithe eile anseo, ní i do stór.",
+      "set": "socraithe",
+      "changed": "athraithe {timeAgo}",
+      "theAppKeepsThe": "Coinníonn an aip an seanluach go dtí an chéad imscaradh eile. Ní féidir le Soroi Deploy an luach a thaispeáint ná a athchur.",
+      "removeVariable": "Bain athróg",
+      "name": "Ainm",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Luach",
+      "hiddenAsYouType": "I bhfolach agus tú ag clóscríobh. Líne amháin: ní cheadaítear línte nua.",
+      "saved": "Sábháladh {names}. Imscar chun é a úsáid.",
+      "removeKey": "Bain {key}",
+      "removeKeyTitle": "{key} a bhaint?",
+      "replaceKey": "Ionadaigh {key}",
+      "addAVariable": "Cuir athróg leis",
+      "replaceValue": "Ionadaigh an luach",
+      "addVariable": "Cuir athróg leis"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: níl sé cumraithe",
+      "connect": "Ceangail {name}",
+      "notSetUp": "Níl {name} socraithe fós ar an Soroi Deploy seo."
+    },
+    "gitConnections": {
+      "connectYourCode": "Ceangail do chód",
+      "gitConnections": "Naisc Git",
+      "connected": "Ceangailte:",
+      "soroiDeployStopsSeeing": "Ní fheiceann Soroi Deploy na stórtha seo a thuilleadh. Ní mór aipeanna a imscartar uathu a scriosadh ar dtús.",
+      "disconnect": "Dícheangail",
+      "chooseGithubRepos": "Roghnaigh stórtha GitHub",
+      "githubAndGitlabAre": "Níl GitHub ná GitLab socraithe fós ar an Soroi Deploy seo. Is féidir leat íomhánna a imscaradh ó do CI féin fós.",
+      "soroiDeployDeploysEvery": "Imscarann Soroi Deploy gach brú chuig do bhrainse. Ceangail GitHub nó GitLab uair amháin agus roghnaigh stórtha nuair a chuireann tú aipeanna leis. Ní athraíonn aon rud i do stór.",
+      "disconnectLabel": "Dícheangail {provider} {account}",
+      "disconnectTitle": "{provider} {account} a dhícheangal?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Moltaí"
+    },
+    "metricsTab": {
+      "liveUsage": "Úsáid anois",
+      "fromTheServerAgent": "ó bhuillí chroí ghníomhaire an fhreastalaí",
+      "cpu100IsOne": "CPU, is croí amháin é 100%",
+      "last24Hours": "Na 24 uair dheireanacha",
+      "averageCpu": "CPU ar meán",
+      "averageMemory": "Cuimhne ar meán",
+      "memoryNow": "Cuimhne anois",
+      "imageOnDisk": "Íomhá ar an diosca",
+      "persistentData": "Sonraí buana",
+      "restarts": "Atosuithe",
+      "memoryOfWhatThe": "Cuimhne den mhéid is féidir leis an bhfreastalaí a thabhairt di",
+      "memoryOfLimit": "Cuimhne dá teorainn {limit} MB",
+      "serverPageComparesOn": "Cuireann leathanach an fhreastalaí na haipeanna go léir ar {name} i gcomparáid agus deir sé cathain is cóir uasghrádú.",
+      "serverPageComparesAll": "Cuireann leathanach an fhreastalaí na haipeanna go léir ar an bhfreastalaí i gcomparáid agus deir sé cathain is cóir uasghrádú."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Bog chuig freastalaí eile",
+      "retryTheMove": "Bain triail eile as an aistriú",
+      "theWorkspaceHasNo": "Níl aon fhreastalaí aipeanna eile réidh sa spás oibre. Tosaigh ceann ar dtús.",
+      "pickAServer": "Roghnaigh freastalaí",
+      "planTheMove": "Pleanáil an t-aistriú",
+      "moveTheApp": "Bog an aip",
+      "theMoveStartedIts": "Thosaigh an t-aistriú. Taispeántar an dul chun cinn ag barr an leathanaigh.",
+      "moveStopped": "Stop an t-aistriú chuig {server}: {error}",
+      "theNewServer": "an freastalaí nua",
+      "unknownError": "earráid anaithnid",
+      "explain": "Cóipeálann Soroi Deploy an bunachar sonraí agus an fillteán buan, tosaíonn sé an leagan céanna ar an bhfreastalaí nua agus bogann sé na fearainn. Bíonn aipeanna le sonraí as ar feadh cúpla nóiméad."
+    },
+    "moveProgress": {
+      "movingStepOf": "Ag bogadh ó {source} go {target}. Céim {step} de {steps}: {phaseLabel}",
+      "moveProgress": "Dul chun cinn an aistrithe",
+      "theMoveFailed": "Theip ar an aistriú ó {source} go {target}: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Stop an t-aistriú ó {source} go {target}: {error}. Bain triail eile as sna Socruithe.",
+      "theMoveFailedAnd": "Theip ar an aistriú ó {source} go {target} agus cealaíodh é: {error}. Tá an aip ag rith arís ar {sourceServer}.",
+      "theAppMovedDomains": "Bogadh an aip ó {source} go {target}. Ní mór taifead A fearann le do DNS féin a phointeáil chuig an bhfreastalaí nua; taispeánann an cluaisín Fearainn cathain a shroicheann siad é."
+    },
+    "newApp": {
+      "appName": "Ainm na haipe",
+      "lowercaseLettersDigitsAnd": "Litreacha beaga, uimhreacha agus fleiscíní.",
+      "source": "Foinse",
+      "firstImageOptional": "An chéad íomhá (roghnach)",
+      "yourCiSendsLater": "Seolann do CI íomhánna níos déanaí chuig hook imscartha Soroi Deploy. Tá an sliocht i gcluaisín CI na haipe.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Freastalaí",
+      "port": "Port",
+      "thePortYourApp": "An port a n-éisteann an aip air laistigh dá coimeádán féin. Ní roinneann aipeanna coimeádán riamh, mar sin ní féidir leo teacht salach ar a chéile: oireann 3000 do chách. Socraíonn Soroi Deploy PORT dó.",
+      "domainOptional": "Fearann (roghnach)",
+      "needsPostgres": "Teastaíonn Postgres",
+      "soroiDeploySetsDatabase": "Socraíonn Soroi Deploy DATABASE_URL roimh an gcéad imscaradh.",
+      "perMonth": "In aghaidh na míosa",
+      "createApp": "Cruthaigh aip",
+      "addDomain": "Cuir fearann leis",
+      "buildRepo": "Tóg {repo} ({branch}) óna Dockerfile, nó aithin an teanga",
+      "branch": "brainse",
+      "buildYourRepoFrom": "Tóg do stór óna Dockerfile, nó aithin an teanga",
+      "runTheImagesYour": "Rith na híomhánna a sheolann do CI chuig hook imscartha Soroi Deploy",
+      "launchASmallApp": "Seol freastalaí beag aipeanna le Docker, HTTPS agus cúltacaí laethúla",
+      "runOn": "Rith ar {server} í, in aice lena haipeanna eile",
+      "runOnYours": "Rith ar do fhreastalaí í, in aice lena haipeanna eile",
+      "serveOn": "Freastail ar {url} í le HTTPS uathoibríoch",
+      "deployNowAndAgain": "Imscar anois, agus arís le gach brú",
+      "waitForTheFirst": "Fan leis an gcéad íomhá ó do CI",
+      "githubOrGitlabRepo": "Stór GitHub nó GitLab",
+      "imageFromMyCi": "Íomhá ó mo CI",
+      "exclVatBilledBy": "Gan CBL. Billeáiltear in aghaidh na huaire, an praghas seo ar a mhéad.",
+      "appsShareTheServer": "Roinneann aipeanna an freastalaí a íocann tú as cheana.",
+      "reviewPlan": "Athbhreithnigh an plean",
+      "nothingHappensUntilYou": "Ní tharlaíonn aon rud go dtí go bhformheasann tú an plean ar an gcéad scáileán eile.",
+      "theFirstDeployStarts": "Tosaíonn an chéad imscaradh láithreach. Osclaítear a logáil bheo ina dhiaidh sin."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Ceangail GitHub nó GitLab chun stór a roghnú. Fillfidh tú anseo ina dhiaidh.",
+      "account": "Cuntas",
+      "repository": "Stór",
+      "branch": "Brainse",
+      "everyPushToIt": "Imscartar gach brú chuige.",
+      "noReposSharedWith": "Níl aon stórtha roinnte le Soroi Deploy",
+      "searchRepos": "Cuardaigh stórtha",
+      "noRepoMatches": "Níl aon stór comhoiriúnach.",
+      "searchBranches": "Cuardaigh brainsí",
+      "pickARepoFirst": "Roghnaigh stór ar dtús",
+      "noBranchMatches": "Níl aon bhrainse comhoiriúnach."
+    },
+    "serverChoice": {
+      "server": "Freastalaí",
+      "newSmallServer": "Freastalaí beag nua",
+      "mo": "{cents}/mí",
+      "stillSettingUpThe": "Fós á shocrú. Imscarfar an aip nuair a bheidh sé réidh.",
+      "pricesAreUnavailableRight": "Níl na praghsanna ar fáil faoi láthair.",
+      "fits": "Oireann do: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Íomhánna ó CI",
+      "yourCiSendsEach": "Seolann do CI gach íomhá nua chuig hook imscartha Soroi Deploy.",
+      "deployEachImageCi": "Imscar láithreach gach íomhá a sheolann CI",
+      "startCommand": "Ordú tosaithe",
+      "replacesTheCmdOf": "Cuirtear in ionad CMD gach íomhá é. Folamh: ritheann gach íomhá a CMD féin. Tógann CI na híomhánna, mar sin ní bhaineann an modh tógála, an fillteán fréimhe ná conair an Dockerfile.",
+      "build": "Tógáil",
+      "buildTimeVariablesReach": "Ní shroicheann athróga tógála Dockerfile ach mar rúin BuildKit, riamh mar build args.",
+      "branch": "Brainse",
+      "rootDirectory": "Fillteán fréimhe",
+      "forAMonorepoE": "Do monorepo, m.sh. apps/web.",
+      "buildMode": "Modh tógála",
+      "buildCommand": "Ordú tógála",
+      "emptyTheDetectedDefault": "Folamh: an réamhshocrú a aithníodh.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Conair an Dockerfile",
+      "emptyTheImageS": "Folamh: ordú na híomhá féin.",
+      "run": "Rith",
+      "port": "Port",
+      "insideTheAppS": "Laistigh de choimeádán na haipe féin, mar sin ní féidir leis teacht salach ar aipeanna eile. Socraíonn Soroi Deploy PORT air agus seolann sé an trácht ann.",
+      "healthCheckPath": "Conair na seiceála sláinte",
+      "mustAnswer2xxOr": "Caithfidh sé 2xx nó 3xx a fhreagairt sula mbogann an trácht.",
+      "releaseCommand": "Ordú release",
+      "runsOnceInThe": "Ritheann uair amháin sa leagan nua sula mbogann an trácht, m.sh. imirceanna. Teastaíonn sh ón íomhá.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Fillteán buan",
+      "filesHereSurviveDeploys": "Maireann comhaid anseo tar éis imscaradh agus atosuithe, m.sh. /app/data d’aip a scríobhann data/board.json. Folamh mura bhfuil ceann ag teastáil.",
+      "appData": "/app/data",
+      "resources": "Acmhainní",
+      "reservedMemory": "Cuimhne áirithe",
+      "inMbFrom64": "In MB, ó 64 go 65536.",
+      "reservedCpu": "CPU áirithe",
+      "coresEG0": "Croíthe, m.sh. 0.5.",
+      "reset": "Athshocraigh",
+      "saveSettings": "Sábháil socruithe",
+      "usesYourDockerfileWhen": "Úsáideann sé do Dockerfile nuair atá ceann sa stór, nó aithníonn sé an teanga.",
+      "alwaysBuildsTheDockerfile": "Tógann sé an Dockerfile thíos i gcónaí.",
+      "detectsNodePhpPython": "Aithníonn sé Node, PHP, Python, Go nó comhaid statacha agus tógann sé gan Dockerfile.",
+      "usesFreeMemoryAnd": "Úsáideann sé cuimhne agus CPU saor nuair a theastaíonn siad, m.sh. le haghaidh tógálacha nó buaicanna, agus géilleann sé d’aipeanna áirithe. Is fearr d’aipeanna a bhíonn díomhaoin den chuid is mó.",
+      "keepsThisMemoryAnd": "Coinníonn sé an chuimhne agus an CPU seo saor don aip. Ní féidir leis an aip níos mó a úsáid. Is fearr d’aipeanna a chaithfidh freagairt go tapa i gcónaí.",
+      "eachImageGoesLive": "Téann gach íomhá beo a luaithe a sheolann CI í.",
+      "theNewestImageWaits": "Fanann an íomhá is nuaí go mbrúnn tú Imscar.",
+      "pushesToItDeploy": "Imscartar brúnna chuige.",
+      "deploysOnlyWhenYou": "Ní imscarann sé ach nuair a bhrúnn tú Imscar.",
+      "deployOnPushTo": "Imscar le gach brú chuig {branch}",
+      "deployOnPush": "Imscar le gach brú chuig an mbrainse",
+      "auto": "Uath",
+      "detectLanguage": "Aithin an teanga",
+      "serverResourcesUsed": "Tá {cores} vCPU agus {memory} GB cuimhne ag {name}, {used} GB in úsáid anois.",
+      "serverResources": "Tá {cores} vCPU agus {memory} GB cuimhne ag {name}.",
+      "reserved": "Áirithe",
+      "changesTakeEffectWith": "Tagann athruithe i bhfeidhm leis an gcéad imscaradh eile.",
+      "noChangesYet": "Níl aon athruithe fós."
+    },
+    "sourceCard": {
+      "source": "Foinse",
+      "thenCommitAWorkflow": "Ansin déan commit de workflow ón",
+      "ciTab": "gcluaisín CI",
+      "buildOnTheServer": "Tógáil ar an bhfreastalaí ó git?",
+      "everyDeployBuildsThe": "Tógann gach imscaradh an brainse arís ar fhreastalaí na haipe. Ní atosaíonn aon rud anois: freastalaíonn an leagan reatha go dtí an chéad imscaradh eile.",
+      "buildFromGit": "Tóg ó git",
+      "keepTheStartCommand": "Coinnigh an t-ordú tosaithe d’íomhánna CI",
+      "runImagesFromCi": "Rith íomhánna ó CI ina ionad",
+      "runImagesFromCi2": "Íomhánna ó CI a rith?",
+      "forAppsTooHeavy": "D’aipeanna atá róthrom le tógáil ar an bhfreastalaí seo. Ní imscartar brúnna a thuilleadh; tógann do CI an íomhá agus seolann sé chuig Soroi Deploy í. Ní atosaíonn aon rud anois. Coinníonn Soroi Deploy an nasc leis an stór, mar sin is céim amháin é filleadh.",
+      "runImagesFromCi3": "Rith íomhánna ó CI",
+      "changeSource": "Athraigh an fhoinse",
+      "yourCiBuildsThe": "Tógann do CI an íomhá agus seolann sé chuig hook imscartha Soroi Deploy í. Ní thógtar aon rud ar an bhfreastalaí.",
+      "buildThisRepositoryOn": "Tóg an stór seo ar an bhfreastalaí",
+      "buildsRepo": "Tógann Soroi Deploy {repo} ar an bhfreastalaí do gach imscaradh.",
+      "buildsTheRepo": "Tógann Soroi Deploy an stór ar an bhfreastalaí do gach imscaradh.",
+      "buildRepo": "Tóg {repo} ar an bhfreastalaí",
+      "replacesCmd": "Cuirtear {command} in ionad CMD gach íomhá.",
+      "restoresCmd": "Ritheann gach íomhá a CMD féin. Athchuireann filleadh ar git {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Logáil isteach mar root le ceann de do <link>chuid eochracha SSH</link>.",
+      "sshIntoTheApp": "SSH isteach i gcoimeádán na haipe",
+      "theAppHasNo": "Níl coimeádán ag rith ag an aip fós. Imscar í ar dtús.",
+      "sshIntoTheServer": "SSH isteach sa fhreastalaí",
+      "eachDeployStartsA": "Tosaíonn gach imscaradh coimeádán nua le hainm nua. Úsáideann an t-ordú an ceann beo.",
+      "filesYouChangeIn": "Imíonn comhaid a athraíonn tú sa choimeádán leis an gcéad imscaradh eile.",
+      "onlyFilesIn": "Ní fhanann ach comhaid in {path} tar éis an chéad imscartha eile."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Níl aon uimhreacha beo fós. Tagann siad leis an gcéad bhuille croí eile.",
+      "cpu": "CPU",
+      "memory": "Cuimhne"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Roghnaigh aip"
+    },
+    "deployCommit": {
+      "rollbackTo": "Fill ar #{number}",
+      "rollback": "Rolladh siar"
+    },
+    "limitPicker": {
+      "customValue": "{label}, luach saincheaptha"
+    },
+    "status": {
+      "notDeployedYet": "Níor imscaradh fós",
+      "deploying": "Á himscaradh",
+      "live": "Beo",
+      "deployFailed": "Theip ar an imscaradh",
+      "stopped": "Stoptha",
+      "queued": "Sa scuaine",
+      "building": "Á tógáil",
+      "releasing": "Release",
+      "failed": "Theip air",
+      "cancelled": "Cealaithe",
+      "replaced": "Curtha ina ionad",
+      "waitingForDns": "Ag fanacht le DNS",
+      "active": "Gníomhach",
+      "notReachable": "Ní féidir é a bhaint amach",
+      "offline": "As líne",
+      "diskImage": "íomhá {size}",
+      "diskData": "sonraí {size}",
+      "diskLine": "Diosca {size} · {parts}",
+      "noAppsYet": "Níl aon aipeanna fós",
+      "fitNoData": "{apps}, níl aon sonraí beo fós",
+      "fitFree": "{apps}, {free}% RAM saor"
+    },
+    "trigger": {
+      "push": "Brú",
+      "manualDeploy": "Imscaradh de láimh",
+      "fromCi": "Ó CI",
+      "rollback": "Rolladh siar",
+      "restartWithNewSettings": "Atosú le socruithe nua",
+      "movedToAnotherServer": "Bogtha chuig freastalaí eile",
+      "securityPatch": "Paiste slándála"
+    },
+    "advice": {
+      "upgrade": "Uasghrádaigh go {type} ({delta})",
+      "move": "Bog {app} chuig freastalaí nua"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "trí MCP",
+      "for": "do {name}",
+      "assistant": "Cúntóir",
+      "operator": "Oibreoir",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Úsáideoir scriosta"
+    },
+    "auditEventItem": {
+      "subject": "Ábhar",
+      "hideDetails": "Folaigh sonraí"
+    },
+    "auditFilters": {
+      "event": "Imeacht",
+      "subject": "Ábhar",
+      "clearSubjectFilter": "Glan an scagaire ábhair",
+      "allEvents": "Gach imeacht",
+      "allSubjects": "Gach ábhar"
+    },
+    "auditTimeline": {
+      "auditLog": "Logáil iniúchta",
+      "everyChangeInThis": "Gach athrú sa spás oibre seo: cé a phleanáil é, cé a d’fhormheas é agus cad a ritheadh. Taispeántar gníomhartha gníomhairí i ndath plasma.",
+      "loadOlderEvents": "Lódáil imeachtaí níos sine",
+      "noEventsMatch": "Níl aon imeacht comhoiriúnach",
+      "noEventsYet": "Níl aon imeachtaí fós",
+      "clearAFilterTo": "Glan scagaire chun níos mó a fheiceáil.",
+      "changesToThisWorkspace": "Taispeántar athruithe ar an spás oibre seo anseo."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Dícheangail",
+      "location": "Suíomh",
+      "folder": "Fillteán",
+      "detachBucket": "Dícheangail an bucket",
+      "appStorageIsNot": "Níl stóráil aipeanna socraithe fós ar an Soroi Deploy seo. Socraíonn an t-oibreoir APP_BUCKETS_S3_ACCESS_KEY agus APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Coinnigh uaslódálacha i mbucket, ionas go mairfidh siad má chailltear an freastalaí.",
+      "noBucketsYet": "Níl aon bhuckets fós.",
+      "thenAttachItHere": ", ansin ceangail anseo é.",
+      "createOneInBuckets": "Cruthaigh ceann in Buckets",
+      "keepUploadsInA2": "Coinnigh uaslódálacha i mbucket, ionas go mairfidh siad má chailltear an freastalaí. Is féidir le go leor aipeanna bucket amháin a roinnt.",
+      "searchBuckets": "Cuardaigh buckets…",
+      "ownFolderInThe": "Fillteán dá cuid féin sa bhucket",
+      "attachBucket": "Ceangail bucket",
+      "soroiDeploySetsThese": "Socraíonn Soroi Deploy iad seo ag gach imscaradh. Is iad d’athróga féin leis na hainmneacha céanna a bhuann.",
+      "wholeBucket": "An bucket ar fad",
+      "theAppGetsThe": "Faigheann an aip an bucket ar fad.",
+      "attached": "Ceanglaíodh an bucket le {app}.",
+      "detached": "Dícheanglaíodh an bucket ó {app}.",
+      "filesSurvive": "Maireann comhaid in {bucket} tar éis imscaradh agus má chailltear an freastalaí.",
+      "ownFolder": "Faigheann an aip {prefix} mar S3_PREFIX, ionas nach scríobhfaidh sí thar chomhaid aipeanna eile."
+    },
+    "bucketList": {
+      "missing": "ar iarraidh",
+      "none": "Dada",
+      "actions": "Gníomhartha",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "Stóráil oibiachtaí S3 do chomhaid a choinníonn d’aipeanna: uaslódálacha, íomhánna, easpórtálacha. Maireann siad má chailltear freastalaí.",
+      "objectStorageIsBilled": "Billeáiltear Object Storage ar leith.",
+      "seeObjectStoragePrices": "Féach praghsanna Object Storage",
+      "appStorageIsNot": "Níl stóráil aipeanna socraithe fós ar an Soroi Deploy seo. Socraíonn an t-oibreoir APP_BUCKETS_S3_ACCESS_KEY agus APP_BUCKETS_S3_SECRET_KEY, eochracha ó thionscadal Object Storage ar leith.",
+      "noBucketsYet": "Níl aon bhuckets fós",
+      "createABucketThen": "Cruthaigh bucket, ansin ceangail le haip é i socruithe na haipe. Socraíonn Soroi Deploy na hathróga S3 ag an imscaradh.",
+      "wholeBucket": "an bucket ar fad"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Níl sé ar fáil ar an Soroi Deploy seo",
+      "bucketsAreOnlyFor": "Is d’úinéir an Soroi Deploy seo amháin na buckets."
+    },
+    "createBucketDialog": {
+      "createBucket": "Cruthaigh bucket",
+      "aPrivateS3Bucket": "Bucket S3 príobháideach. Ceangail le haipeanna é ina socruithe.",
+      "name": "Ainm",
+      "n3To63Lowercase": "Idir 3 agus 63 litir bheaga, uimhreacha agus fleiscíní. Uathúil ar fud Object Storage.",
+      "location": "Suíomh",
+      "pickTheOneNext": "Roghnaigh an ceann in aice le do fhreastalaithe aipeanna.",
+      "cancel": "Cealaigh"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Scrios an bucket"
+    },
+    "created": "Cruthaíodh an bucket “{name}”.",
+    "deleted": "Scriosadh an bucket “{name}”.",
+    "deleteLabel": "Scrios an bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Pailéad orduithe",
+      "searchPagesAndActions": "Cuardaigh leathanaigh agus gníomhartha…",
+      "esc": "esc",
+      "noPageOrAction": "Níl aon leathanach ná gníomh comhoiriúnach.",
+      "recent": "Le déanaí",
+      "move": "bog",
+      "open": "oscail",
+      "toggle": "scoránaigh",
+      "rebootServer": "Atosaigh an freastalaí",
+      "deploy": "Imscar",
+      "goTo": "Téigh go"
+    },
+    "resourceCommands": {
+      "apps": "Aipeanna",
+      "servers": "Freastalaithe",
+      "resources": "Acmhainní"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Aipeanna Soroi"
+    },
+    "newApp": "Aip nua",
+    "launchServer": "Seol freastalaí",
+    "actions": "Gníomhartha",
+    "goTo": "Téigh go",
+    "openFirewall": "Oscail an balla dóiteáin {name}",
+    "openResource": "Oscail {name}",
+    "deployApp": "Imscar {name}",
+    "detailDeploy": "imscar",
+    "appLogs": "Logálacha {name}",
+    "detailLastDeploy": "an t-imscaradh deireanach",
+    "rebootServer": "Atosaigh {name}",
+    "detailReboot": "atosaigh"
+  },
+  "common": {
+    "exclVat": "{price}, gan CBL",
+    "perMonth": "{price}/mí",
+    "now": "{price} anois",
+    "confirm": "Deimhnigh",
+    "duration": {
+      "minutes": "{n} nóim",
+      "hours": "{n} u",
+      "days": "{n} l"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Costais",
+      "whatYourCloudResources": "Cad a chosnaíonn d’acmhainní scamaill in aghaidh na míosa, gan CBL.",
+      "pricesAreUnavailableRight": "Níl na praghsanna ar fáil faoi láthair, mar sin ní féidir le Soroi Deploy do chostais a shuimiú. Bain triail eile as i gceann cúpla nóiméad.",
+      "nothingToPayFor": "Níl aon rud le híoc fós",
+      "serversExtraDisksAnd": "Taispeántar freastalaithe, dioscaí breise agus seoltaí IP anseo lena bpraghas míosúil.",
+      "launchServer": "Seol freastalaí",
+      "totalPerMonth": "Iomlán in aghaidh na míosa",
+      "soroiDeployItself": "Soroi Deploy féin",
+      "theServerSoroiDeploy": "An freastalaí a ritheann Soroi Deploy air. Ní fheiceann aon duine ach tú é.",
+      "servers": "Freastalaithe",
+      "otherResources": "Acmhainní eile",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· billeáilte ar leith.",
+      "seeObjectStoragePrices": "Féach praghsanna Object Storage",
+      "note": "Meastachán de réir na bpraghsanna liosta reatha, gan CBL. Billeáiltear freastalaithe in aghaidh na huaire, an praghas míosúil ar a mhéad. Is í do shonrasc an focal deiridh.",
+      "notInThePrice": "Níl sé sa liosta praghsanna",
+      "unpriced": "{count, plural, one {Níl # mhír sa liosta praghsanna agus fágtar amach í.} two {Níl # mhír sa liosta praghsanna agus fágtar amach iad.} few {Níl # mhír sa liosta praghsanna agus fágtar amach iad.} many {Níl # mír sa liosta praghsanna agus fágtar amach iad.} other {Níl # mír sa liosta praghsanna agus fágtar amach iad.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Níl sé sa liosta praghsanna"
+    },
+    "otherCostRow": {
+      "extraDisk": "Diosca breise",
+      "primaryIp": "IP príomhúil",
+      "floatingIp": "IP snámhach",
+      "loadBalancer": "Cothromóir ualaigh",
+      "snapshot": "Léargas"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# fhearann} two {# fhearann} few {# fhearann} many {# bhfearann} other {# fearann}}",
+    "buckets": "{count, plural, one {# bhucket} two {# bhucket} few {# bhucket} many {# mbucket} other {# bucket}}",
+    "servers": "{count, plural, one {# fhreastalaí} two {# fhreastalaí} few {# fhreastalaí} many {# bhfreastalaí} other {# freastalaí}}",
+    "rules": "{count, plural, one {# riail} two {# riail} few {# riail} many {# riail} other {# riail}}",
+    "firewalls": "{count, plural, one {# bhalla dóiteáin} two {# bhalla dóiteáin} few {# bhalla dóiteáin} many {# mballa dóiteáin} other {# balla dóiteáin}}",
+    "apps": "{count, plural, one {# aip} two {# aip} few {# aip} many {# n-aip} other {# aip}}",
+    "volumes": "{count, plural, one {# imleabhar} two {# imleabhar} few {# imleabhar} many {# n-imleabhar} other {# imleabhar}}",
+    "keys": "{count, plural, one {# eochair} two {# eochair} few {# eochair} many {# n-eochair} other {# eochair}}",
+    "databases": "{count, plural, one {# bhunachar sonraí} two {# bhunachar sonraí} few {# bhunachar sonraí} many {# mbunachar sonraí} other {# bunachar sonraí}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Postgres bainistithe in Soroi · Soroi Deploy",
+      "description": "Seirbhís bunachar sonraí Postgres bainistithe: cúltacaí gach cúpla nóiméad, athchóiriú go nóiméad ar bith de na 14 lá deireanacha, rochtain phríobháideach nó phoiblí. Praghsanna míosúla ó Soroi Deploy."
+    },
+    "hero": {
+      "title": "Tosaigh bunachar sonraí Postgres bainistithe in Soroi",
+      "lead": "Roghnaigh méid agus suíomh, agus cóipeáil an teaghrán ceangail isteach i d’aip. Coinníonn Soroi Deploy an bunachar sonraí ag rith agus déanann sé cúltaca de an lá ar fad.",
+      "create": "Cruthaigh bunachar sonraí",
+      "agent": "Socraigh é le gníomhaire AI",
+      "invited": "Tá Soroi Deploy oscailte do spásanna oibre a fuair cuireadh faoi láthair.",
+      "anatomyLabel": "An teaghrán ceangail a fhaigheann tú, cuid ar chuid"
+    },
+    "anatomy": {
+      "user": "D’úsáideoir",
+      "password": "Taispeántar uair amháin",
+      "host": "Seoladh príobháideach",
+      "database": "Do chéad bhunachar sonraí",
+      "tls": "TLS i gcónaí"
+    },
+    "engines": {
+      "title": "Cé na bunachair sonraí",
+      "text": "PostgreSQL 17, nó 16 má tá sé ag teastáil ó d’aip. Cuir tuilleadh bunachar sonraí agus úsáideoirí leis aon uair a theastaíonn siad. Ní thairgtear MySQL, MariaDB ná Redis."
+    },
+    "plans": {
+      "title": "Méideanna agus praghsanna",
+      "text": "Tá a CPU, a chuimhne agus a dhiosca féin ag gach bunachar sonraí. Ní ritheann ceisteanna aon duine eile air.",
+      "columns": {
+        "size": "Méid",
+        "cpu": "CPU",
+        "memory": "Cuimhne",
+        "disk": "Diosca",
+        "price": "In aghaidh na míosa"
+      },
+      "sizes": {
+        "small": "Beag",
+        "medium": "Meánach",
+        "large": "Mór",
+        "xlarge": "An-mhór"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB cuimhne, {diskGb} GB diosca",
+      "noPrice": "San fhoirm",
+      "priced": "Praghsanna gan CBL, do bhunachar sonraí in {city}. Tá cúltacaí san áireamh. Íocann tú in aghaidh na huaire, riamh níos mó ná an praghas míosúil.",
+      "unpriced": "Níl na praghsanna ar fáil faoi láthair. Taispeánann an fhoirm an praghas míosúil sula dtosaíonn aon rud.",
+      "grow": "Méadaigh an diosca am ar bith gan aga neamhfhónaimh. Teastaíonn atosú de chúpla nóiméad do mhéid níos mó."
+    },
+    "included": {
+      "title": "Cad a fhaigheann tú",
+      "backups": {
+        "name": "Cúltacaí",
+        "text": "Téann gach athrú chuig stóráil chúltaca chriptithe laistigh de 5 nóiméad. Cúltaca iomlán gach seachtain, ceann níos lú gach lá, iad uile coinnithe ar feadh 14 lá."
+      },
+      "restore": {
+        "name": "Athchóiriú",
+        "text": "Roghnaigh nóiméad ar bith de na 14 lá deiridh. Tosaíonn an chóip mar bhunachar sonraí nua in aice leis an seancheann, mar sin ní scríobhtar thar aon rud."
+      },
+      "tested": {
+        "name": "Cúltacaí tástáilte",
+        "text": "Uair sa tseachtain athchóiríonn Soroi Deploy cúltaca as a stuaim féin agus seiceálann sé go bhfuil na sonraí ann."
+      },
+      "private": {
+        "name": "Rochtain phríobháideach",
+        "text": "De réir réamhshocraithe ní shroicheann ach d’aipeanna sa réigiún céanna an bunachar sonraí, thar líonra príobháideach."
+      },
+      "public": {
+        "name": "Rochtain phoiblí",
+        "text": "Cas air é chun ceangal ó do ríomhaire glúine nó ó néal eile. Ní ligtear isteach ach na raonta IP a liostaíonn tú, thar TLS i gcónaí."
+      },
+      "connection": {
+        "name": "Sonraí ceangail",
+        "text": "Óstach, port, úsáideoir agus teaghrán ceangail réidh, le samplaí do psql, Node, Prisma, PHP agus Python. Taispeántar an pasfhocal uair amháin. Déan ceann nua am ar bith."
+      },
+      "live": {
+        "name": "Uimhreacha beo",
+        "text": "CPU, ceangail agus úsáid diosca agus é ag rith."
+      }
+    },
+    "start": {
+      "title": "Ó chlárú go teaghrán ceangail",
+      "account": {
+        "title": "Déan cuntas Soroi",
+        "text": "Cuntas amháin do gach aip Soroi. Osclaíonn foirm an bhunachair sonraí díreach ina dhiaidh."
+      },
+      "size": {
+        "title": "Roghnaigh méid agus suíomh",
+        "text": "Feiceann tú an praghas míosúil sula dtosaíonn aon rud."
+      },
+      "connect": {
+        "title": "Ceangail d’aip",
+        "text": "Bíonn an bunachar sonraí réidh i gceann cúpla nóiméad. Cóipeáil an teaghrán ceangail isteach i d’aip."
+      }
+    },
+    "agent": {
+      "title": "Nó iarr ar do ghníomhaire AI",
+      "text": "Is cuid de Soroi MCP iad uirlisí Soroi Deploy. Pleanálann do ghníomhaire an bunachar sonraí, ceadaíonn tusa an praghas in Soroi Deploy, agus faigheann an gníomhaire na sonraí ceangail do d’aip.",
+      "password": "Ní théann an pasfhocal tríd an ngníomhaire riamh. Feiceann tú é uair amháin in Soroi Deploy.",
+      "addLabel": "Cuir Soroi le Claude Code",
+      "promptLabel": "Ansin iarr",
+      "prompt": "Cruthaigh bunachar sonraí beag Postgres 17 darb ainm shop i Heilsincí. Ansin taispeáin dom conas m’aip a cheangal leis.",
+      "toolsLabel": "Uirlisí is féidir le do ghníomhaire a úsáid"
+    },
+    "closing": {
+      "title": "Tosaigh le bunachar sonraí beag",
+      "priced": "{price} sa mhí, gan CBL. Méadaigh é nuair a fhásann d’aip.",
+      "unpriced": "Méadaigh é nuair a fhásann d’aip."
+    },
+    "copy": {
+      "command": "ordú",
+      "prompt": "leid"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Bunachair sonraí",
+      "noDatabasesYet": "Níl aon bhunachar sonraí fós",
+      "aManagedDatabaseRuns": "Ritheann bunachar sonraí bainistithe ar a fhreastalaí féin, le cúltacaí agus athchóiriú go nóiméad ar bith. Ritheann Postgres saor in aisce ar fhreastalaí aipe, bunachar sonraí amháin in aghaidh na haipe.",
+      "addToAnApp": "Cuir le haip",
+      "createDatabase": "Cruthaigh bunachar sonraí",
+      "createAManagedPostgres": "Cruthaigh Postgres bainistithe ar a fhreastalaí féin, nó oscail cluaisín Bunachar sonraí aipe le haghaidh ceann saor in aisce ar fhreastalaí na haipe."
+    },
+    "copy": {
+      "password": "pasfhocal",
+      "connectionString": "teaghrán ceangail"
+    },
+    "backupsPanel": {
+      "backups": "Cúltacaí",
+      "fullBackup": "Cúltaca iomlán",
+      "changesSinceTheLast": "Athruithe ón gcúltaca iomlán deiridh",
+      "restorableToTheMinute": "Inathchóirithe go dtí an nóiméad",
+      "restoreTo": "Athchóirigh go",
+      "startsFromTheBackup": "· tosaíonn ón gcúltaca ó {moment}",
+      "orPickABackup": "Nó roghnaigh cúltaca",
+      "type": {
+        "full": "Iomlán",
+        "changes": "Athruithe"
+      },
+      "theBackupOf": "an cúltaca ó {moment}",
+      "window": "Athchóirigh go nóiméad ar bith ó {from} go {to}. Coinnítear iad {days} lá.",
+      "firstBackup": "Ritheann an chéad chúltaca a luaithe is atá an bunachar sonraí réidh.",
+      "failed": "Theip air"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Cruthaigh bunachar sonraí",
+      "managedPostgres": "Bunachar sonraí Postgres bainistithe, le cúltacaí agus athchóiriú go nóiméad ar bith. Taispeánann Soroi Deploy an pasfhocal uair amháin.",
+      "loadingSizesAndPrices": "Méideanna agus praghsanna á lódáil",
+      "databasesAreNotAvailable": "Níl bunachair sonraí ar fáil ar an Soroi Deploy seo fós. Níor shocraigh an t-oibreoir stóráil cúltacaí.",
+      "name": "Ainm",
+      "lowercaseLettersDigitsAnd": "Litreacha cás íochtair, digití agus fleiscíní.",
+      "size": "Méid",
+      "youCanGrowIt": "Is féidir leat é a mhéadú níos déanaí sna Socruithe.",
+      "location": "Suíomh",
+      "allowConnectionsFromThe": "Ceadaigh ceangail ón idirlíon",
+      "offIsSafestOnly": "Is é múchta an rogha is sábháilte: ní féidir ach le do fhreastalaithe ceangal. Cas air é chun ceangal ó do ríomhaire glúine nó ó néal eile. Ní ligtear isteach ach na raonta IP a liostaíonn tú, agus thar TLS i gcónaí.",
+      "moreOptions": "Tuilleadh roghanna",
+      "postgresVersion": "Leagan Postgres",
+      "perMonthExclVat": "sa mhí, gan CBL. Cúltacaí san áireamh.",
+      "cancel": "Cealaigh",
+      "reviewAndCreate": "Athbhreithnigh agus cruthaigh",
+      "databaseCreatedSaveIts": "Cruthaíodh an bunachar sonraí. Sábháil a phasfhocal ar an gcéad leathanach eile.",
+      "enterAName": "Cuir isteach ainm.",
+      "addAtLeastOne": "Cuir raon IP amháin ar a laghad leis, nó múch rochtain idirlín.",
+      "whereYourServersRun": "An áit a ritheann do fhreastalaithe, ionas go gceanglaíonn siad thar an líonra príobháideach.",
+      "yourServersReachIt": "Sroicheann do fhreastalaithe é thar an líonra príobháideach sa réigiún céanna."
+    },
+    "databaseDetail": {
+      "databases": "Bunachair sonraí",
+      "noBackupYet": "Níl aon chúltaca fós",
+      "connect": "Ceangail",
+      "overview": "Forbhreathnú",
+      "backups": "Cúltacaí",
+      "settings": "Socruithe",
+      "lastBackup": "Cúltaca deiridh {ago}",
+      "perMonth": "{price} sa mhí"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Dada fós",
+      "managedDatabases": "Bunachair sonraí bhainistithe"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Athchóirigh go dtí an t-am seo",
+      "nameOfTheNew": "Ainm an bhunachair sonraí nua",
+      "cancel": "Cealaigh",
+      "reviewRestore": "Athbhreithnigh an t-athchóiriú",
+      "restoreIntoNewDatabase": "Athchóirigh i mbunachar sonraí nua",
+      "enterAName": "Cuir isteach ainm.",
+      "holdsTheDataAs": "Tá na sonraí ann mar a bhí siad nuair a chríochnaigh an cúltaca seo.",
+      "restoring": "Ag athchóiriú isteach i “{copy}”. Leanann “{name}” ag rith.",
+      "title": "Athchóirigh go {point}",
+      "description": "Athchóiríonn Soroi Deploy chuig freastalaí bunachair sonraí NUA. Leanann “{name}” ag rith. Athraigh anonn nuair atá an chóip seiceáilte agat.",
+      "holdsAt": "Tá na sonraí ann mar a bhí siad ag {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Oscail an chóip",
+      "switchOver": "Athraigh anonn",
+      "switchedOverYourApps": "Athraithe anonn. Sroicheann d’aipeanna an chóip athchóirithe anois.",
+      "isCopy": "Seo cóip athchóirithe de “{name}”",
+      "ready": "Tá an chóip athchóirithe “{name}” réidh",
+      "description": "Seiceáil na sonraí inti ar dtús. Nuair a athraíonn tú anonn, faigheann an chóip ainm agus seoladh príobháideach “{name}”, mar sin sroicheann d’aipeanna í gan athruithe. Stopann “{name}” agus fanann sé {days} lá."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Cuir bunachar sonraí nó úsáideoir leis",
+      "whatToAdd": "Cad atá le cur leis",
+      "name": "Ainm",
+      "lowercaseLettersDigitsAnd": "Litreacha cás íochtair, digití agus fostríocanna.",
+      "fullAccessToDatabase": "Rochtain iomlán ar an mbunachar sonraí",
+      "leaveEmptyForA": "Fág folamh le haghaidh logála isteach gan rochtain fós.",
+      "cancel": "Cealaigh",
+      "anEmptyPostgresDatabase": "Bunachar sonraí Postgres folamh ar an bhfreastalaí céanna.",
+      "userCreatedRevealIts": "Cruthaíodh an t-úsáideoir. Nocht a phasfhocal ag barr an leathanaigh.",
+      "databaseCreated": "Cruthaíodh an bunachar sonraí.",
+      "addUser": "Cuir úsáideoir leis",
+      "addDatabase": "Cuir bunachar sonraí leis",
+      "createUser": "Cruthaigh úsáideoir",
+      "createDatabase": "Cruthaigh bunachar sonraí",
+      "kind": {
+        "database": "Bunachar sonraí",
+        "user": "Úsáideoir",
+        "userText": "Logáil isteach lena phasfhocal féin. Ní sárúsáideoir é."
+      },
+      "inside": "Laistigh de “{name}”. Saor in aisce."
+    },
+    "backupNowButton": {
+      "backUpNow": "Déan cúltaca anois",
+      "startBackup": "Tosaigh cúltaca",
+      "backupStartedItShows": "Thosaigh an cúltaca. Taispeántar ar an amlíne é nuair a chríochnaíonn sé."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Pointe ama le hathchóiriú"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Raonta IP ceadaithe",
+      "allowedIpRange": "Raon IP ceadaithe",
+      "oneAddressLike203": "Seoladh amháin mar 203.0.113.7 nó raon mar 203.0.113.0/24.",
+      "add": "Cuir leis",
+      "enterAnIpRange": "Cuir isteach raon IP.",
+      "thisRangeIsIn": "Tá an raon seo sa liosta cheana.",
+      "remove": "Bain {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Taispeántar an seoladh anseo nuair atá an freastalaí réidh, i gceann cúpla nóiméad.",
+      "connection": "Ceangal",
+      "connectionString": "Teaghrán ceangail",
+      "connectionString2": "teaghrán ceangail",
+      "revealOnce": "Nocht uair amháin",
+      "code": "Cód",
+      "pasteIntoYourApp": "Greamaigh isteach i d’aip. Úsáideann gach sampla TLS.",
+      "host": "Óstach",
+      "port": "Port",
+      "database": "Bunachar sonraí",
+      "user": "Úsáideoir",
+      "fromYourServers": "Ó do fhreastalaithe",
+      "fromTheInternet": "Ón idirlíon",
+      "soroiDeployKeepsNo": "Ní choinníonn Soroi Deploy cóip den phasfhocal. Nuair a chóipeálann tú, bíonn YOUR_PASSWORD ina áit.",
+      "thePasswordShowsOnly": "Ní thaispeántar an pasfhocal ach go dtí go bhfágann tú an leathanach seo.",
+      "yourServersConnectOver": "Ceanglaíonn do fhreastalaithe thar an líonra príobháideach. Ceanglaíonn meaisíní eile thar an idirlíon ó na raonta IP ceadaithe sna Socruithe.",
+      "onlyYourServersIn": "Ní féidir ach le do fhreastalaithe sa líonra príobháideach céanna ceangal. Chun ceangal ó áit eile, ceadaigh rochtain idirlín sna Socruithe."
+    },
+    "databasePowerMenu": {
+      "power": "Cumhacht",
+      "restartDatabase": "Atosaigh an bunachar sonraí",
+      "connectionsDropForA": "Titeann na ceangail ar feadh cúpla soicind",
+      "restartPostgres": "Atosaigh Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Crios contúirte",
+      "deleteDatabase": "Scrios an bunachar sonraí",
+      "deletesTheServerAnd": "Scriosann sé an freastalaí agus a shonraí. Fanann na cúltacaí {backupRetentionDays} lá, mar sin is féidir leat iad a athchóiriú i mbunachar sonraí nua fós.",
+      "deleted": "Scriosadh an bunachar sonraí “{name}”. Fanann a chúltacaí {days} lá."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Níl méadrachtaí beo ar fáil faoi láthair. Athlódáil an leathanach chun triail eile a bhaint as.",
+      "metricsAppearWhenThe": "Taispeántar méadrachtaí nuair a dhéanann gníomhaire Soroi Deploy ar an bhfreastalaí teagmháil, cúpla nóiméad tar éis an tsocraithe.",
+      "live": "Beo",
+      "agentReport": "tuairisc an ghníomhaire {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "Taispeántar an CPU anseo a luaithe a thuairiscíonn an freastalaí é.",
+      "connections": "Ceangail",
+      "of": "as {maxConnections}",
+      "disk": "Diosca",
+      "diskUsed": "Diosca in úsáid",
+      "almostFullGrowThe": "Beagnach lán. Méadaigh an diosca sna Socruithe.",
+      "postgresIsNotAnswering": "Níl Postgres ag freagairt ar an bhfreastalaí. Bain triail as atosú ón roghchlár Cumhacht.",
+      "databases": "Bunachair sonraí"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Rochtain idirlín",
+      "offByDefaultYour": "Múchta de réir réamhshocraithe. Ceanglaíonn do fhreastalaithe thar an líonra príobháideach i gcónaí.",
+      "allowConnectionsFromThe": "Ceadaigh ceangail ón idirlíon",
+      "onlyTheseIpRanges": "Ní théann ach na raonta IP seo tríd an mballa dóiteáin. Caithfidh ceangail TLS a úsáid.",
+      "address": "Seoladh:",
+      "reviewAccess": "Athbhreithnigh an rochtain",
+      "updateAccess": "Nuashonraigh an rochtain",
+      "internetAccessUpdated": "Nuashonraíodh an rochtain idirlín."
+    },
+    "resizeDatabaseCard": {
+      "size": "Méid",
+      "growTheDiskAny": "Méadaigh an diosca am ar bith. Teastaíonn atosú gearr ó fhreastalaí níos mó.",
+      "diskSizeInGb": "Méid an diosca i GB",
+      "growDisk": "Méadaigh an diosca",
+      "serverSize": "Méid an fhreastalaí",
+      "now": "· anois",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Atosaíonn athrú ar mhéid an fhreastalaí an bunachar sonraí. Bí ag súil le cúpla nóiméad briste. Taispeánann an t-athbhreithniú an praghas nua.",
+      "changeServerSize": "Athraigh méid an fhreastalaí",
+      "resizeDone": "Athraíodh an méid.",
+      "resizeWithDowntime": "Athraigh le briseadh",
+      "diskHint": "{gb} GB anois. Ní fhásann dioscaí ach níos mó. Gan briseadh."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Athraigh an pasfhocal",
+      "newPasswordSetReveal": "Socraíodh pasfhocal nua. Nocht é uair amháin chun é a chóipeáil."
+    },
+    "sizePicker": {
+      "size": "Méid",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · diosca {volumeGb} GB",
+      "notAvailableInThis": "Níl sé ar fáil sa suíomh seo",
+      "notHere": "Ní anseo"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Tástálacha athchóirithe",
+      "eachWeekSoroiDeploy": "Gach seachtain athchóiríonn Soroi Deploy do chúltacaí ar fhreastalaí ar leith agus seiceálann sé na sonraí. Níl ort aon rud a dhéanamh.",
+      "pointInTimeChecked": "Pointe ama seiceáilte",
+      "tablesChecked": "Táblaí seiceáilte",
+      "rowsChecked": "Sraitheanna seiceáilte",
+      "error": "Earráid",
+      "latestState": "An staid is déanaí",
+      "pointInTime": "Pointe ama",
+      "status": {
+        "passed": "d’éirigh leis",
+        "failed": "theip air",
+        "running": "ag rith",
+        "scheduled": "sceidealta"
+      },
+      "none": "Níl aon tástáil athchóirithe uathoibríoch fós. Ritheann an chéad cheann lá tar éis an tsocraithe.",
+      "last": "An tástáil athchóirithe uathoibríoch is déanaí: {status} {ago}",
+      "passedWithIndex": "Athchóirithe, d’éirigh le seiceálacha na sonraí agus an innéacs",
+      "passed": "Athchóirithe, d’éirigh le seiceálacha na sonraí",
+      "failed": "Theip air"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} as {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Do shonraí á n-athchóiriú",
+      "settingUpYourDatabase": "Do bhunachar sonraí á shocrú",
+      "changeInProgress": "Athrú ar siúl",
+      "thisTakesAbout5": "Tógann sé seo thart ar 5 nóiméad. Is féidir leat an leathanach seo a fhágáil. Athraíonn an stádas go “Ag rith” nuair atá sé réidh.",
+      "copyingDataFromThe": "Sonraí á gcóipeáil ó na cúltacaí",
+      "installingPostgresAndThe": "Postgres agus gníomhaire Soroi Deploy á suiteáil"
+    },
+    "status": {
+      "running": "Ag rith",
+      "startingUp": "Ag tosú",
+      "restoring": "Á athchóiriú",
+      "needsAttention": "Teastaíonn aird",
+      "stopped": "Stoptha",
+      "deleting": "Á scriosadh",
+      "deleted": "Scriosta"
+    },
+    "sizes": {
+      "small": "Beag",
+      "medium": "Meánach",
+      "large": "Mór",
+      "xlarge": "An-mhór"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Pasfhocal aonuaire",
+      "passwordOnly": "An pasfhocal amháin:",
+      "copyItNowSoroi": "Cóipeáil anois é. Ní thaispeánann Soroi Deploy é ach an uair seo agus ní choinníonn sé cóip. Ar chaill tú é?",
+      "iSavedIt": "Shábháil mé é",
+      "revealOnce": "Nocht uair amháin",
+      "connectionString": "Teaghrán ceangail do {role}",
+      "ready": "Tá an pasfhocal do {role} réidh. Taispeánann Soroi Deploy é uair amháin. Coinnigh i do bhainisteoir pasfhocal é."
+    },
+    "connectionSnippets": {
+      "label": "Sampla {name}"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Ag rith",
+      "fromGithubActions": "{timeAgo} · ó GitHub Actions",
+      "developmentBuild": "Leagan forbartha",
+      "memory": "Cuimhne {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Ag rith",
+      "lastBackupOfSoroi": "Theip ar an gcúltaca deiridh de bhunachar sonraí Soroi Deploy: {lastError}",
+      "deployed": "{commit}, imscartha {ago}",
+      "devBuild": "Leagan forbartha",
+      "noBackup": "Níl aon chúltaca de bhunachar sonraí Soroi Deploy fós.",
+      "backedUp": "Rinneadh cúltaca den bhunachar sonraí {ago}, faoi ghlas go dtí {day}.",
+      "backingUp": "Cúltaca de bhunachar sonraí Soroi Deploy á dhéanamh anois."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Gníomh ag teastáil: níor athnuadh {domain}",
+      "text": "Níorbh fhéidir le Soroi Deploy {domain} a athnuachan: {reason}\n\nRachaidh sé in éag ar {date}. Bainfidh Soroi Deploy triail eile as amárach.\nNuashonraigh do chárta faoi Billeáil: {billingUrl}\nNó athnuaigh féin é: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "Athnuaitear {domain} i gceann {days, plural, one {# lá} two {# lá} few {# lá} many {# lá} other {# lá}}",
+      "text": "Athnuaitear {domain} go huathoibríoch roimh {date} (i gceann {days, plural, one {# lá} two {# lá} few {# lá} many {# lá} other {# lá}}).\nGearrann Soroi Deploy thart ar {price} ar do chárta ar bhliain eile.\nChun ligean dó dul in éag, múch an athnuachan uathoibríoch: {url}"
+    },
+    "expiresSoon": {
+      "subject": "Rachaidh {domain} in éag i gceann {days, plural, one {# lá} two {# lá} few {# lá} many {# lá} other {# lá}}",
+      "text": "Rachaidh {domain} in éag ar {date} (i gceann {days, plural, one {# lá} two {# lá} few {# lá} many {# lá} other {# lá}}). Tá an athnuachan uathoibríoch múchta.\nAthnuaigh é ar {price}: {url}\nTar éis dó dul in éag, stopann an fearann ag obair agus féadfaidh duine eile é a chlárú."
+    },
+    "transferDone": {
+      "subject": "Tá {domain} in Soroi Deploy anois",
+      "complete": "Tá aistriú {domain} críochnaithe.",
+      "nameservers": "Dhírigh Soroi Deploy é ar fhreastalaithe ainmneacha Soroi Deploy. Freagraíonn do thaifid DNS in Soroi Deploy ar a shon anois.",
+      "nameserversLater": "Níorbh fhéidir le Soroi Deploy é a dhíriú ar fhreastalaithe ainmneacha Soroi Deploy fós agus bainfidh sé triail eile as laistigh d’uair an chloig.",
+      "renews": "Athnuaitear é gach bliain fad atá an athnuachan uathoibríoch air: {url}"
+    },
+    "transferFailed": {
+      "subject": "Níor éirigh le haistriú {domain}",
+      "failed": "Theip ar aistriú {domain} go Soroi Deploy: {reason}",
+      "refundByHand": "Aisíocann Soroi Deploy d’íocaíocht de láimh. Gheobhaidh tú ríomhphost nuair a bheidh sé déanta.",
+      "refunded": "D’aisíoc Soroi Deploy d’íocaíocht.",
+      "retry": "Fanann an fearann ag do chláraitheoir reatha. Seiceáil go bhfuil sé díghlasáilte agus go bhfuil an cód údaraithe ceart, ansin tosaigh an t-aistriú arís."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Deimhnigh in Soroi Account gur tusa atá ann, ansin bain triail eile as.",
+      "noBetterAuthUsersTo": "Níl aon úsáideoirí better-auth le hiompórtáil.",
+      "passOwnerWithOneOf": "Tabhair --owner le ceann de: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Tá cóip athchóirithe ann cheana. Scrios ar dtús í (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Tá cóip athchóirithe ar an mbealach. Fan léi, ansin scrios í sula n-athchóiríonn tú ceann eile.",
+      "appAlreadyHasADatabase": "Tá bunachar sonraí ag an aip “{appName}” cheana.",
+      "appHasAccessToThe": "Tá rochtain ag an aip “{name}” ar bhunachar sonraí “{name2}” cheana, mar an ról “{role}”. Bain í le unshare_app_database chun é a athrú.",
+      "appHasNoAccessTo": "Níl rochtain ag an aip “{name}” ar bhunachar sonraí “{name2}”.",
+      "appHasNoRestoredCopy": "Níl cóip athchóirithe “{database}” ag an aip “{name}”.{value}",
+      "appHasNoServer": "Níl freastalaí ag an aip “{name}”.",
+      "appHasNoSharedDatabase": "Níl bunachar sonraí comhroinnte ag an aip “{name}”.",
+      "appUsesItsOwnDatabase": "Úsáideann an aip “{name}” a bunachar sonraí féin cheana.",
+      "appsAndRunOnDifferent": "Ritheann na haipeanna “{name}” agus “{name2}” ar fhreastalaithe éagsúla. Ní féidir bunachar sonraí comhroinnte a shroicheadh ach óna fhreastalaí féin.",
+      "databaseAlreadyExistsPickAnother": "Tá an bunachar sonraí “{name}” ann cheana. Roghnaigh ainm eile.",
+      "databaseNoLongerBelongsTo": "Ní bhaineann an bunachar sonraí “{database}” le haip ar bith ar an bhfreastalaí seo a thuilleadh, mar sin ní bheadh úinéir ag an gcóip. Cuir bunachar sonraí le haip ar dtús.",
+      "notABackupLabel": "Ní lipéad cúltaca é seo.",
+      "otherAppsUseThisDatabase": "Úsáideann aipeanna eile an bunachar sonraí seo ({value}). Cuir deireadh lena rochtain le unshare_app_database ar dtús.",
+      "pickAPointInTime": "Roghnaigh pointe ama nó cúltaca, ní an dá cheann.",
+      "restoreACopyFirstRestore": "Athchóirigh cóip ar dtús (restore_shared_postgres_copy) agus fan go mbeidh sí réidh.",
+      "roleIsReservedByPostgres": "Tá an ról “{role}” curtha in áirithe ag Postgres.",
+      "serverHasNoOfMemory": "Níl {formatMb} cuimhne le spáráil ag an bhfreastalaí “{name}” do chóip athchóirithe. Stop aip nó méadaigh an freastalaí ar dtús.",
+      "serverHasOfMemoryIts": "Tá {formatMb} cuimhne ag an bhfreastalaí “{name}”. Úsáideann a aipeanna {formatMb2}, coinníonn an córas {formatMb3}, agus teastaíonn {formatMb4} ó Postgres. Méadaigh an freastalaí, bog aip chuig freastalaí eile, nó roghnaigh bunachar sonraí tiomnaithe.",
+      "sharedPostgresNotFound": "Níor aimsíodh an Postgres comhroinnte.",
+      "soroiDeployCannotRemove": "Ní féidir le Soroi Deploy {label} a bhaint: {blocker}",
+      "soroiDeployHasNoBackup": "Níl stóráil cúltacaí saor ag Soroi Deploy faoi láthair. Bain triail eile as níos déanaí.",
+      "soroiDeployHasNoLocked": "Níl buicéad cúltacaí faoi ghlas ag Soroi Deploy fós, mar sin ní chuireann sé bunachar sonraí leis. Socraigh na luachanna OFFSITE_* i .env Soroi Deploy ar dtús (docs/mvp.md, alt 1.9).",
+      "theAppSOwnDatabase": "Socraíonn bunachar sonraí na haipe féin {envKey}. Úsáid athróg timpeallachta eile, mar POSTGRES_URL.",
+      "theAppSServerIs": "Níl freastalaí na haipe ann a thuilleadh.",
+      "theBackupStorageOfThis": "Níl stóráil cúltacaí an fhreastalaí seo réidh.",
+      "theCopyIsStillRestoring": "Tá an chóip fós á hathchóiriú. Scrios í nuair atá sí réidh.",
+      "theDatabaseOfAppIs": "Níl bunachar sonraí na haipe “{name}” réidh fós.",
+      "theDatabaseOfAppIs2": "Níl bunachar sonraí na haipe “{name}” réidh.",
+      "theRestoredCopyHasNo": "Níl bunachar sonraí “{database}” sa chóip athchóirithe.",
+      "theServerOfThisPostgres": "Níl freastalaí an Postgres seo ann a thuilleadh.",
+      "theSharedPostgresFailed": "Theip ar an Postgres comhroinnte: {value}",
+      "theSharedPostgresIsBeing": "Tá an Postgres comhroinnte á bhaint.",
+      "theSharedPostgresIsStill": "Tá an Postgres comhroinnte fós ag tosú. Bain triail eile as i gceann cúpla nóiméad.",
+      "theSharedPostgresOnServer": "Tá an Postgres comhroinnte ar an bhfreastalaí “{name}” á bhaint. Bain triail eile as i gceann cúpla nóiméad.",
+      "thereIsNoBackup": "Níl cúltaca {backupLabel} ann.",
+      "thereIsNoBackupYet": "Níl aon chúltaca fós. Ritheann an chéad cheann díreach tar éis do Postgres tosú.",
+      "thereIsNoRestoredCopy": "Níl aon chóip athchóirithe le scriosadh.",
+      "thisPasswordWasAlreadyShown": "Taispeánadh an pasfhocal seo cheana nó tá sé imithe in éag. Athraigh é chun ceann nua a fháil.",
+      "thisServerHasNoBackup": "Níl stóráil cúltacaí ag an bhfreastalaí seo, mar sin níl aon rud le hathchóiriú uaidh.",
+      "useCapitalLettersDigitsAnd": "Úsáid ceannlitreacha, digití agus fostríocanna.",
+      "wouldChangeHowPsqlAnd": "D’athródh {envKey} an chaoi a gceanglaíonn psql agus tiománaithe. Úsáid athróg URL mar POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Logaí aipe míchumtha."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Ní féidir briseadh líne a bheith i luach.",
+      "addAVariable": "Cuir athróg leis.",
+      "alreadyRoutesToAnApp": "Treoraíonn {domain} chuig aip cheana. Bain as sin é ar dtús.",
+      "anAppHasAtMost": "Bíonn {MAX_ENV_VARS} athróg ar a mhéad ag aip.",
+      "anAppNamedAlreadyExists": "Tá aip darb ainm “{slug}” ann cheana. Roghnaigh ainm eile.",
+      "appAlreadyBuildsFromGit": "Tógtar an aip “{name}” ó git cheana. Athraigh a brainse le app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Ritheann an aip “{name}” íomhánna ó CI cheana.",
+      "appAlreadyRunsOnServer": "Ritheann an aip “{name}” ar an bhfreastalaí “{name2}” cheana.",
+      "appDeploysThroughThisConnection": "Imscartar an aip “{name}” tríd an gceangal seo. Scrios an aip ar dtús.",
+      "appHasADatabaseOn": "Tá bunachar sonraí ag an aip “{name}” ar Postgres comhroinnte an fhreastalaí. Bain é le remove_app_database ar dtús (scriostar a shonraí), ansin scrios an aip.",
+      "appHasAMoveThat": "Tá aistriú ag an aip “{name}” nár críochnaíodh. Atriail é le move_app ar dtús.",
+      "appHasAMoveTo": "Tá aistriú ag an aip “{name}” chuig an bhfreastalaí “{value}” nár críochnaíodh. Atriail an t-aistriú sin ar dtús.",
+      "appHasNo": "Níl {missing} ag an aip “{name}”.",
+      "appHasNoDomain": "Níl an fearann {domain} ag an aip “{name}”.",
+      "appHasNoImageYet": "Níl íomhá ag an aip “{name}” fós. Imscarann do CI í tríd an deploy hook.",
+      "appHasNoImageYet2": "Níl íomhá ag an aip “{name}” fós.",
+      "appHasNoRepositoryYet": "Níl stórlann ag an aip “{name}” fós. Tabhair connectionId agus repo.",
+      "appHasNotBeenDeployed": "Níor imscaradh an aip “{name}” fós.",
+      "appHasRestoredCopiesRemove": "Tá cóipeanna athchóirithe ag an aip “{name}” ({value}). Bain iad ar dtús: ní thógann aistriú ach bunachar sonraí na haipe féin.",
+      "appIsAlreadyMoving": "Tá an aip “{name}” á haistriú cheana.",
+      "appIsMovingToAnother": "Tá an aip “{name}” á haistriú chuig freastalaí eile. Bain triail eile as nuair atá an t-aistriú déanta.",
+      "appNotFound": "Níor aimsíodh an aip.",
+      "appRunsImagesFromCi": "Ritheann an aip “{name}” íomhánna ó CI, mar sin ní thógann Soroi Deploy í agus ní bheadh feidhm ag a {names}. De na socruithe tógála, ní ghlacann aipeanna íomhá ach startCommand: cuireann sé in ionad CMD gach íomhá. Chun tógáil ar an bhfreastalaí arís, úsáid app_change_source.",
+      "appServerFailedToSet": "Theip ar shocrú an fhreastalaí aipeanna “{name}”{value} Tosaigh freastalaí aipeanna nua.",
+      "appServerIsStillSetting": "Tá an freastalaí aipeanna “{name}” fós á shocrú. Bain triail eile as nuair atá sé réidh.",
+      "appServersAreNotAvailable": "Níl freastalaithe aipeanna ar fáil faoi láthair. Bain triail eile as níos déanaí.",
+      "appUsesAnotherAppS": "Úsáideann an aip “{name}” bunachar sonraí aipe eile ({value}). Cuir deireadh leis an rochtain sin le unshare_app_database ar dtús: fanann bunachar sonraí ar a fhreastalaí féin.",
+      "appsTheSharedPostgresAnd": "Teastaíonn níos mó ná {formatMb4} an fhreastalaí ó na haipeanna ({formatMb}), ón Postgres comhroinnte ({formatMb2}) agus ón gcóras ({formatMb3}): méadaigh an freastalaí nó bog aip chuig freastalaí nua.",
+      "atMostVariables": "{MAX_ENV_VARS} athróg ar a mhéad.",
+      "cpuAveragedAndMemoryOver": "Bhí CPU ar {Math}% ar an meán agus cuimhne ar {Math2}% thar 24 uair: tá spás ar an bhfreastalaí seo do níos mó aipeanna.",
+      "cpuAveragedOver24H": "{serverName}: bhí CPU ar {Math}% ar an meán thar 24 uair. B’fhéidir go dteastaíonn freastalaí níos mó uaidh.",
+      "deploymentHasNoImageTo": "Níl íomhá ag imscaradh #{number} le rith arís.",
+      "deploymentIsAlreadyLive": "Tá imscaradh #{number} beo cheana.",
+      "deploymentNeverWentLiveSo": "Ní raibh imscaradh #{number} beo riamh, mar sin níl aon rud le dul ar ais chuige.",
+      "deploymentNotFound": "Níor aimsíodh an t-imscaradh.",
+      "deploymentOfAppIsStill": "Tá imscaradh #{number} den aip “{name}” fós ar siúl. Bog an aip nuair atá sé críochnaithe.",
+      "domainNotFound": "Níor aimsíodh an fearann.",
+      "enterADomainLikeShop": "Cuir isteach fearann mar shop.example.com.",
+      "enterAName": "Cuir isteach ainm.",
+      "gitConnectionNotFound": "Níor aimsíodh an ceangal Git.",
+      "githubDidNotConfirmThat": "Níor dheimhnigh GitHub gur féidir leat an suiteáil seo a bhainistiú.",
+      "githubIsNotSetUp": "Níl GitHub socraithe ar an bhfreastalaí Soroi Deploy seo.",
+      "githubSentNoInstallation": "Níor sheol GitHub aon suiteáil.",
+      "gitlabDidNotAcceptThe": "Níor ghlac GitLab leis an logáil isteach. Bain triail eile as.",
+      "gitlabDidNotGrantAccess": "Níor thug GitLab rochtain.",
+      "gitlabIsNotSetUp": "Níl GitLab socraithe ar an bhfreastalaí Soroi Deploy seo.",
+      "giveTheBranchOfTo": "Tabhair an brainse de {repo} le himscaradh.",
+      "hasACnameRecordDelete": "Tá taifead CNAME ag {domain}. Scrios é faoi Fearainn ar dtús, nó úsáid fearann eile.",
+      "imageAppsDeployImagesNot": "Imscarann aipeanna íomhá íomhánna, ní tiomantais.",
+      "isNotSetUpOn": "Níl {value} socraithe ar an bhfreastalaí Soroi Deploy seo.",
+      "isReservedUseYourOwn": "Tá {domain} in áirithe. Úsáid d’fhearann féin.",
+      "last7Days": "{name}: {parts} (na 7 lá deiridh).",
+      "malformedLogChunk": "Smután loga míchumtha.",
+      "memoryUseAveragedOver24": "{serverName}: bhí úsáid cuimhne ar {Math}% ar an meán thar 24 uair. B’fhéidir go dteastaíonn freastalaí níos mó uaidh.",
+      "notASafePostgresIdentifier": "Ní aitheantóir sábháilte Postgres é seo.",
+      "notAValidBranchName": "Ní ainm brainse bailí é seo.",
+      "notAValidImageReference": "Ní tagairt íomhá bhailí í seo.",
+      "notAnOpensshHostKey": "Ní líne eochair óstaigh OpenSSH í seo.",
+      "nothingChanges": "Ní athraíonn aon rud.",
+      "onlyAppsThatDeployFrom": "Níl brainse ach ag aipeanna a imscartar ó git.",
+      "otherAppsUseTheDatabase": "Úsáideann aipeanna eile bunachar sonraí na haipe “{name}” ({value}). Cuir deireadh lena rochtain le unshare_app_database ar dtús: chaillfidís í ar fhreastalaí eile.",
+      "serverHasNoPublicIp": "Níl IP poiblí ag an bhfreastalaí “{name}”, mar sin ní féidir le fearann é a shroicheadh.",
+      "serverHasOfMemoryIts": "Tá {formatMb} cuimhne ag an bhfreastalaí “{name}”. Úsáideann a aipeanna {formatMb2}, coinníonn an córas {formatMb3}{value}, agus teastaíonn {formatMb4} ón aip “{name2}”. Athraigh méid an fhreastalaí nó laghdaigh teorainn chuimhne na haipe.",
+      "serverHasOfMemoryReserved": "Tá {formatMb} cuimhne ag an bhfreastalaí “{name}”. Thógfadh aipeanna in áirithe {formatMb2}, coinníonn an córas {formatMb3}{value}. Athraigh go uathoibríoch na haipeanna atá díomhaoin den chuid is mó, cuir níos lú in áirithe, nó athraigh méid an fhreastalaí.",
+      "serverIsNotAnApp": "Ní freastalaí aipeanna é an freastalaí “{name}”. Ní ritheann aipeanna ach ar fhreastalaithe a seoladh le “Freastalaí aipeanna” casta air, rud a shuiteálann Docker, Caddy agus gníomhaire Soroi Deploy. Seol freastalaí nua leis, nó roghnaigh freastalaí eile.",
+      "serverNotFound": "Níor aimsíodh an freastalaí.",
+      "soroiDeployCannotFindIn": "Ní féidir le Soroi Deploy {ref} a aimsiú in {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Ní féidir le Soroi Deploy {zoneName} a óstáil: óstálann spás oibre eile í nó fearann timpeall uirthi. Úsáid dns “external” agus dírigh an fearann ar an bhfreastalaí tú féin.",
+      "soroiDeployCannotReachGitlab": "Ní féidir le Soroi Deploy GitLab a bhaint amach leis an gceangal seo. Ceangail GitLab arís.",
+      "soroiDeployCannotReachThe": "Ní féidir le Soroi Deploy an stór a bhaint amach. Seiceáil go bhfuil a GitHub App fós suiteáilte le rochtain air.",
+      "soroiDeployCannotSeeThe": "Ní fheiceann Soroi Deploy an stór “{fullName}” tríd an gceangal seo.",
+      "soroiDeployCannotSeeThis": "Ní fheiceann Soroi Deploy an suiteáil GitHub seo.",
+      "soroiDeployCannotTellWhich": "Níl a fhios ag Soroi Deploy cén leagan den aip “{name}” atá ag rith anois. Imscar í uair amháin, ansin bog í.",
+      "soroiDeployCouldNotAdd": "Níorbh fhéidir le Soroi Deploy webhook a chur le {repoFullName}. Teastaíonn an ról Maintainer uait sa tionscadal sin.",
+      "soroiDeployCouldNotSave": "Níorbh fhéidir le Soroi Deploy na hathróga a shábháil anois. Bain triail eile as.",
+      "soroiDeployNeedsAboutAn": "Teastaíonn thart ar uair an chloig sonraí ó Soroi Deploy sula dtugann sé comhairle.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Freagraíonn an aip le HTTP {status}.",
+      "theAppDidNotStart": "Níor thosaigh an aip arís ar an seanfhreastalaí. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Níor thosaigh an aip arís ar an seanfhreastalaí: {value}",
+      "theAppSGitConnection": "Baineadh ceangal git na haipe. Ceangail an stór arís.",
+      "theDeployTookTooLong": "Thóg an imscaradh rófhada. Níor thuairiscigh gníomhaire an fhreastalaí toradh.",
+      "theGithubAppWasUninstalled": "Díshuiteáladh an GitHub App.",
+      "theLinkExpiredOrBelongs": "Tá an nasc imithe in éag nó is le duine eile é. Tosaigh arís ó Soroi Deploy.",
+      "theServerOfAppIs": "Níl freastalaí na haipe “{appName}” ann a thuilleadh.",
+      "theServerOfAppIs2": "Níl freastalaí na haipe “{name}” ann a thuilleadh.",
+      "theSoroiDeployAgentOn": "Tá gníomhaire Soroi Deploy ar an bhfreastalaí “{name}” rósean le haipeanna a bhogadh. Nuashonraíonn sé é féin tar éis an chéad imscaradh eile de Soroi Deploy. Bain triail eile as ansin.",
+      "theValuesAreNoLonger": "Níl na luachanna ar fáil a thuilleadh. Seol arís iad.",
+      "theValuesDoNotMatch": "Ní mheaitseálann na luachanna na heochracha pleanáilte. Seol arís iad.",
+      "thisAppHasNoRepository": "Níl stór ag an aip seo. Ceangail ceann ina socruithe.",
+      "thisDeployTokenDeploysOnly": "Ní imscarann an comhartha imscartha seo ach an aip “{slug}”.",
+      "thisGithubInstallationBelongsTo": "Is le spás oibre eile an suiteáil GitHub seo.",
+      "thisGithubInstallationIsAlready": "Tá an suiteáil GitHub seo ceangailte cheana.",
+      "thisGithubInstallationIsOlder": "Tá an suiteáil GitHub seo níos sine ná uair an chloig. Díshuiteáil an aip ar GitHub agus suiteáil arís í ó Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Níl cineál níos mó ag an bhfreastalaí seo le bogadh chuige: bog aip go freastalaí nua.",
+      "thisTokenMayNotDeploy": "Ní cheadaítear don chomhartha seo “{slug}” a imscaradh. Cuir an aip leis an gcomhartha sna Socruithe.",
+      "tokenNotFound": "Níor aimsíodh an comhartha.",
+      "tooManyLinesInOne": "An iomarca línte in iarratas amháin.",
+      "useAFolderBelowE": "Úsáid fillteán faoi /, m.sh. /app/data.",
+      "useAnAbsolutePathInside": "Úsáid conair iomlán laistigh den choimeádán, m.sh. /app/data.",
+      "useAtMost40Characters": "Úsáid 40 carachtar ar a mhéad.",
+      "useLowercaseLettersDigitsAnd": "Úsáid litreacha beaga, digití agus fleiscíní. Tosaigh agus críochnaigh le litir nó digit.",
+      "useTheFull40Character": "Úsáid an SHA iomlán commit 40 carachtar.",
+      "useTheRegistryHostE": "Úsáid óstach na clárlainne, m.sh. “ghcr.io”.",
+      "useTheRepositoryPathE": "Úsáid conair an stóir, m.sh. “acme/web”.",
+      "useUpperCaseLettersDigits": "Úsáid ceannlitreacha, digití agus fostríocanna. Tosaigh le litir nó fostríoc."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Cuir isteach ID uimhriúil an Storage Box.",
+      "notAHostKey": "Ní eochair óstaigh é: {line}",
+      "paste1To10Host": "Greamaigh 1 go 10 n-eochair óstaigh, m.sh. aschur ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Roghnaigh tionscadal leis an gcuspóir Backups.",
+      "soroiDeployAlreadyUsesThis": "Úsáideann Soroi Deploy an Storage Box seo cheana.",
+      "theStorageBoxIsNot": "Níl an Storage Box réidh fós.",
+      "thisProjectHasNoStorage": "Níl Storage Box leis an ID sin sa tionscadal seo.",
+      "useLowercaseLettersDigitsAnd": "Úsáid litreacha beaga, digití agus -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Cuir cárta leis ar dtús. Teastaíonn cárta i mBilleáil le haghaidh acmhainní íoctha.",
+      "addACardInBilling": "Cuir cárta leis i mBilleáil ar dtús.",
+      "anInvoiceIsUnpaidPay": "Tá sonrasc gan íoc. Íoc é nó nuashonraigh do chárta i mBilleáil sula gcuireann tú acmhainní íoctha leis.",
+      "cardPaymentsAreNotSet": "Níl íocaíochtaí cárta socraithe ar an bhfreastalaí Soroi Deploy seo.",
+      "dedicatedVcpuCcxServersUnlock": "Díghlasáiltear freastalaithe le vCPU tiomnaithe (CCX) tar éis do chéad sonrasc íoctha. Roghnaigh cineál le vCPU comhroinnte nó fiafraigh den tacaíocht.",
+      "enterAVatIdLike": "Cuir isteach uimhir CBL mar DE123456789.",
+      "enterAWholeNumberOf": "Cuir isteach slánuimhir ceintanna.",
+      "enterAnEuVatId": "Cuir isteach uimhir CBL AE leis an réimír tíre, m.sh. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Ní féidir ach le húinéirí agus riarthóirí billeáil a athrú.",
+      "pricesAreUnavailableRightNow": "Níl praghsanna ar fáil faoi láthair. Bain triail eile as i gceann nóiméid.",
+      "quotaReachedThisWorkspaceMay": "Cuóta bainte amach: féadfaidh an spás oibre seo {value} {value2} a úsáid agus úsáideann sé {value3}. Bain rud éigin nó iarr ar an tacaíocht an teorainn a ardú.",
+      "soroiDeployNeedsYourBilling": "Teastaíonn do sheoladh billeála ó Soroi Deploy chun CBL a chur leis. Cuir do chárta leis arís i mBilleáil lena sheoladh.",
+      "theCapCanBeAt": "Féadfaidh an uasteorainn a bheith {formatCents} ar a mhéad. Iarr teorainn níos airde ar an tacaíocht.",
+      "thePaymentIsStillProcessing": "Tá an íocaíocht fós á próiseáil. Bain triail eile as i gceann nóiméid.",
+      "thisChangeWouldTakeThis": "Thabharfadh an t-athrú seo an mhí go {formatCents} ({formatCents2} réamh-mheasta + {formatCents3}), os cionn do theorann caiteachais {formatCents4}. Ardaigh an teorainn i mBilleáil nó bain rud éigin.",
+      "thisPaymentWasCanceledPlan": "Cealaíodh an íocaíocht seo. Pleanáil arís í.",
+      "useAtMostCharacters": "Úsáid {COMPANY_NAME_MAX} carachtar ar a mhéad.",
+      "yourCardWasDeclinedAdd": "Diúltaíodh do chárta. Cuir cárta nua leis i mBilleáil."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Úsáideann an aip “{name}” an bucket “{name2}” cheana. Dícheangail é ar dtús.",
+      "appHasNoBucket": "Níl bucket ag an aip “{name}”.",
+      "bucketIsAttachedToDetach": "Tá an bucket “{name}” ceangailte le {value}. Dícheangail é ar dtús.",
+      "bucketIsNotEmptyDelete": "Níl an bucket “{name}” folamh. Scrios a chomhaid ar dtús, ansin scrios an bucket.",
+      "bucketIsNotEmptyDelete2": "Níl an bucket “{name}” folamh. Scrios a chomhaid ar dtús.",
+      "bucketNotFound": "Níor aimsíodh an bucket.",
+      "bucketsAreNotAvailableOn": "Níl buckets ar fáil ar an Soroi Deploy seo.",
+      "doNotStartWithXn": "Ná tosaigh le xn--.",
+      "startAndEndWithA": "Tosaigh agus críochnaigh le litir nó uimhir.",
+      "theBucketNameIsTaken": "Tá an t-ainm bucket “{name}” tógtha. Roghnaigh ceann eile.",
+      "thisEndingIsReserved": "Tá an deireadh seo curtha in áirithe.",
+      "useAtLeast3Characters": "Úsáid 3 charachtar ar a laghad.",
+      "useAtMost63Characters": "Úsáid 63 charachtar ar a mhéad.",
+      "useLowercaseLettersNumbersAnd": "Úsáid litreacha beaga, uimhreacha agus fleiscíní amháin."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Tá teastas darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "addAtLeastOneDomain": "Cuir fearann amháin ar a laghad leis.",
+      "certificateIsInUseBy": "Tá an teastas “{name}” in úsáid ag cothromóir ualaigh.",
+      "certificateIsInUseRemove": "Tá an teastas “{name}” in úsáid{value}. Bain de na seirbhísí HTTPS é ar dtús.",
+      "certificateNotFound": "Níor aimsíodh an teastas.",
+      "isNotADomainName": "Ní ainm fearainn é {value}. Úsáid m.sh. example.com nó *.example.com.",
+      "notInADnsZone": "Níl na fearainn seo i gcrios DNS den spás oibre seo: {outside}. Cruthaigh an crios ar dtús.",
+      "pasteAPemCertificateThat": "Greamaigh teastas PEM a thosaíonn le -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Greamaigh eochair phríobháideach PEM neamhchriptithe a thosaíonn le -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Níorbh fhéidir le Soroi Deploy an teastas a uaslódáil anois. Bain triail eile as.",
+      "theCertificateIsNotValid": "Ní PEM bailí é an teastas.",
+      "theCertificateIsTooLarge": "Tá an teastas rómhór.",
+      "thePrivateKeyDoesNot": "Ní bhaineann an eochair phríobháideach leis an teastas seo.",
+      "thePrivateKeyIsGone": "Níl an eochair phríobháideach ann a thuilleadh. Uaslódáil an teastas arís in Soroi Deploy.",
+      "thePrivateKeyIsToo": "Tá an eochair phríobháideach rómhór.",
+      "thisCertificateHasExpiredUpload": "Tá an teastas seo imithe in éag. Uaslódáil ceann bailí.",
+      "useAtMost100Domains": "Úsáid 100 fearann ar a mhéad."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Tá port TCP amach {blocked} bactha ar Soroi Deploy chun turscar a chosc. Úsáid seirbhís seachadta ríomhphoist ar phort 587.",
+      "portIsNotValidUse": "Níl an port “{value}” bailí. Úsáid port mar 443 nó raon mar 1024-5000.",
+      "theChangeFailedInThe": "Theip ar an athrú sa néal: {value}. Bain triail eile as.",
+      "theCloudSaid": "{what} D’fhreagair an néal: {message}.",
+      "thisIsPartOfManage": "Is cuid de {label} é seo. Bainistigh é ar leathanach a bhunachair sonraí."
+    },
+    "common": {
+      "signInToContinue": "Sínigh isteach chun leanúint ar aghaidh.",
+      "somethingWentWrongTryAgain": "Chuaigh rud éigin mícheart. Bain triail eile as."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Tá bunachar sonraí darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "backupDoesNotExist": "Níl an cúltaca {backupLabel} ann.",
+      "bothDatabasesNeedTheirServers": "Teastaíonn a bhfreastalaithe agus líonra ón dá bhunachar sonraí.",
+      "databaseHasNoFinishedBackup": "Níl cúltaca críochnaithe ag an mbunachar sonraí “{name}” fós. Teastaíonn ceann don athchóiriú.",
+      "databaseHasNoFirewallYet": "Níl balla dóiteáin ag an mbunachar sonraí “{name}” fós.",
+      "databaseHasNoServerYet": "Níl freastalaí ag an mbunachar sonraí “{name}” fós.",
+      "databaseIsItCannotTake": "Tá an bunachar sonraí “{name}” sa staid {status}. Ní féidir leis an t-athrú seo a ghlacadh anois.",
+      "databaseNotFound": "Níor aimsíodh an bunachar sonraí.",
+      "giveANewVolumeSize": "Tabhair méid nua toirte, cineál nua freastalaí, nó an dá rud.",
+      "isNotAvailableInRight": "Níl {value} ar fáil in {cityOf} faoi láthair. Roghnaigh méid nó suíomh eile.",
+      "malformedBootstrapRequest": "Iarratas bootstrap míchumtha.",
+      "malformedPollRequest": "Iarratas vótaíochta míchumtha.",
+      "malformedResult": "Toradh míchumtha.",
+      "managedDatabasesAreNotAvailable": "Níl bunachair sonraí bainistithe ar fáil in {cityOf} fós. Teastaíonn bucket stórála ansin le haghaidh cúltacaí.",
+      "managedDatabasesAreNotAvailable2": "Níl bunachair sonraí bainistithe ar fáil faoi láthair. Bain triail eile as ar ball.",
+      "managedDatabasesRunOnX86": "Ní ritheann bunachair sonraí bainistithe ach ar chineálacha freastalaí x86.",
+      "namesCannotStartWithPg": "Ní féidir le hainmneacha tosú le pg_.",
+      "networkHasNoSubnetIn": "Níl folíonra ag an líonra “{name}” in {zone}. Cuir ceann leis ar dtús nó roghnaigh líonra eile.",
+      "networkNotFound": "Níor aimsíodh an líonra.",
+      "pickATimeBetweenAnd": "Roghnaigh am idir {earliest} agus {latest}.",
+      "postgresNamesHaveAtMost": "Tá 63 charachtar ar a mhéad in ainmneacha Postgres.",
+      "publicAccessNeedsAtLeast": "Teastaíonn raon CIDR ceadaithe amháin ar a laghad le haghaidh rochtana poiblí, m.sh. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Níl méideanna ná praghsanna ar fáil faoi láthair. Bain triail eile as i gceann nóiméid.",
+      "soroiDeployFoundNoFree": "Níor aimsigh Soroi Deploy raon príobháideach saor do líonra réamhshocraithe. Roghnaigh líonra.",
+      "theBackupsOfWereDeleted": "Scriosadh cúltacaí “{name}”.",
+      "theLatestRestoreMissesRecent": "{name}: tá scríbhinní le déanaí in easnamh ón athchóiriú is déanaí.",
+      "theOriginalDatabaseIsGone": "Níl an bunachar sonraí bunaidh ann a thuilleadh nó cuireadh ceann eile ina áit cheana.",
+      "theRestoreStoppedShortOf": "{name}: stad an t-athchóiriú roimh a sprioc-am.",
+      "theRestoreWentPastIts": "{name}: chuaigh an t-athchóiriú thar a sprioc-am.",
+      "theServerDidNotReach": "Níor shroich an freastalaí “{status}” i gceann 5 nóiméad. Bain triail eile as.",
+      "theVolumeHasGbVolumes": "Tá {volumeGb} GB sa toirt. Ní féidir le toirteanna ach fás, mar sin roghnaigh níos mó.",
+      "theWorkerReportedNoChecks": "Níor thuairiscigh an t-oibrí aon seiceáil.",
+      "thisNameIsReservedBy": "Tá an t-ainm seo curtha in áirithe ag Soroi Deploy.",
+      "unknownLocation": "Suíomh anaithnid.",
+      "unknownServerType": "Cineál freastalaí anaithnid “{serverType}”.",
+      "useLowercaseLettersDigitsAnd": "Úsáid litreacha beaga, digití agus fostríocanna. Tosaigh le litir nó fostríoc."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "Tá luach amháin go díreach ag CNAME.",
+      "addAtLeastOneValue": "Cuir luach amháin ar a laghad leis.",
+      "enterADomainName": "Cuir isteach ainm fearainn.",
+      "enterADomainNameSuch": "Cuir isteach ainm fearainn mar example.com.",
+      "enterANameOrFor": "Cuir isteach ainm, nó “@” don fhearann féin.",
+      "enterAWholeNumberOf": "Cuir isteach slánuimhir soicindí.",
+      "hasARecordACname": "Tá taifead {type} ag {fullRecordName}. Ní féidir le CNAME a ainm a roinnt le taifid eile.",
+      "isNotAHostName": "Ní ainm óstaigh é {value}.",
+      "isNotAnIpv4Address": "Ní seoladh IPv4 é {value}.",
+      "isNotAnIpv6Address": "Ní seoladh IPv6 é {value}.",
+      "pasteAZonefile": "Greamaigh comhad creasa.",
+      "recordNotFound": "Níor aimsíodh an taifead.",
+      "soroiDeployCannotHostIt": "Ní féidir le Soroi Deploy {name} a óstáil: is crios in Soroi Deploy é féin nó fearann timpeall air cheana.",
+      "soroiDeployCannotHostPick": "Ní féidir le Soroi Deploy {name} a óstáil. Roghnaigh fearann is leatsa.",
+      "theDomainItselfCannotHave": "Ní féidir taifid {type} a bheith ag an bhfearann féin. Úsáid A, AAAA nó ainm eile.",
+      "theZoneSOwnNs": "Fanann taifid NS an chreasa féin. Teastaíonn siad ón gcrios.",
+      "theZonefileIsTooLarge": "Tá an comhad creasa rómhór.",
+      "thisDoesNotLookLike": "Ní cosúil gur comhad creasa é seo. Seo cuma na dtaifead: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Úsáid {MIN_TTL} soicind ar a laghad.",
+      "useAtMost200Characters": "Úsáid 200 carachtar ar a mhéad.",
+      "useAtMost4000Characters": "Úsáid 4000 carachtar ar a mhéad.",
+      "useAtMost50Values": "Úsáid 50 luach ar a mhéad.",
+      "useAtMostSeconds": "Úsáid {MAX_TTL} soicind ar a mhéad.",
+      "useLettersDigitsAndDots": "Úsáid litreacha, digití, “-”, “_” agus poncanna, m.sh. www nó _dmarc. Úsáid “@” don fhearann féin.",
+      "zoneNotFound": "Níor aimsíodh an crios."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Cuir sonraí úinéir an fhearainn leis ar dtús (Fearainn → Aimsigh fearann → Ceannaigh). Cláraítear fearainn in ainm an úinéara féin.",
+      "badPayload": "Ábhar míchumtha.",
+      "badSignature": "Síniú míchumtha.",
+      "buyTheDomainItselfE": "Ceannaigh an fearann féin, m.sh. example.com, ní fofhearann.",
+      "cannotBeMovedToSoroi": "Ní féidir {domain} a bhogadh go Soroi Deploy.",
+      "cannotBeRegistered": "Ní féidir {domain} a chlárú.",
+      "domainBuyingIsNotConfigured": "Níl ceannach fearainn socraithe ar an bhfreastalaí Soroi Deploy seo.",
+      "enterAnEmailAddress": "Cuir isteach seoladh ríomhphoist.",
+      "enterTheAuthCodeFrom": "Cuir isteach an cód údaraithe ó do chláraitheoir reatha.",
+      "enterTheCity": "Cuir isteach an chathair.",
+      "enterTheOwnerSFull": "Cuir isteach ainm iomlán an úinéara.",
+      "enterThePostalCode": "Cuir isteach an cód poist.",
+      "enterTheStreetAddress": "Cuir isteach seoladh na sráide.",
+      "isAPremiumNameSoroi": "Is ainm préimhe é {domain}. Ní dhíolann Soroi Deploy fearainn phréimhe.",
+      "isAPremiumNameSoroi2": "Is ainm préimhe é {domain}. Ní ghlacann Soroi Deploy le fearainn phréimhe.",
+      "isAlreadyInSoroiDeploy": "Tá {domain} in Soroi Deploy cheana.",
+      "isAlreadyRegistered": "Tá {domain} cláraithe cheana.",
+      "isAlreadyRegisteredInSoroi": "Tá {domain} cláraithe in Soroi Deploy cheana.",
+      "isNotADomainSoroi": "Ní fearann é {domain} ar féidir le Soroi Deploy glacadh leis.",
+      "isNotRegisteredYetBuy": "Níl {domain} cláraithe fós. Ina áit sin, ceannaigh é le hAimsigh fearann.",
+      "notConfigured": "Níl sé socraithe.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (an freastalaí Soroi Deploy seo)",
+      "onlyOperatorsSuspendDomains": "Ní chuireann ach oibreoirí fearainn ar fionraí.",
+      "onlyOwnersAndAdminsCan": "Ní féidir é seo a dhéanamh ach ag úinéirí agus riarthóirí.",
+      "pickACountry": "Roghnaigh tír.",
+      "planNotFound": "Níor aimsíodh an plean.",
+      "soroiDeployCannotTransferDomains": "Ní féidir le Soroi Deploy fearainn .{tld} a aistriú fós.",
+      "soroiDeployDoesNotSell": "Ní dhíolann Soroi Deploy fearainn .{tld}.",
+      "soroiDeployDoesNotTake": "Ní ghlacann Soroi Deploy le fearainn .{tld}.",
+      "startWithAndTheCountry": "Tosaigh le + agus cód na tíre, ansin spás agus an uimhir, m.sh. +372 5551234.",
+      "theOwnerDetailsDoNot": "Ní oireann sonraí an úinéara do .{tld}: {problems}",
+      "thePurchaseStopped": "Stad an ceannach.",
+      "theRegistrarDidNotAnswer": "Níor fhreagair an cláraitheoir maidir le {domain}. Bain triail eile as.",
+      "theRegistrarDidNotAnswer2": "Níor fhreagair an cláraitheoir: {value}",
+      "theRegistrarHasNoPrice": "Níl praghas ag an gcláraitheoir do {domain}.",
+      "theRegistryDidNotAnswer": "Níor fhreagair an clárlann maidir le {domain}. Bain triail eile as i gceann nóiméid.",
+      "theRenewalPriceWentUp": "Chuaigh praghas na hathnuachana suas go €{value}. Pleanáil an athnuachan arís.",
+      "theSuspensionDidNotRun": "Níor ritheadh an fhionraí.",
+      "theTransferStopped": "Stad an t-aistriú.",
+      "thisAuthCodeIsToo": "Tá an cód údaraithe seo rófhada.",
+      "thisRegistrarGivesTheTransfer": "Ní thugann an cláraitheoir seo an cód aistrithe ach tríd an tacaíocht. Déan teagmháil le tacaíocht Soroi Deploy.",
+      "thisWouldTakeDomainSpending": "Thabharfadh sé seo caiteachas fearainn na 12 mhí seo caite go {euros}, os cionn na teorann bliantúla fearainn {euros2}. Iarr ar an tacaíocht í a ardú.",
+      "transferTheDomainItselfE": "Aistrigh an fearann féin, m.sh. example.com, ní fofhearann.",
+      "typeAName": "Clóscríobh ainm.",
+      "unknownDomain": "Fearann anaithnid.",
+      "useLettersDigitsAndHyphens": "Úsáid litreacha, digití agus fleiscíní.",
+      "yourCardWasRefunded": "{message} Aisíocadh an t-airgead ar do chárta."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Tá balla dóiteáin darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "addAtLeastOneIp": "Cuir raon IP amháin ar a laghad leis, m.sh. 0.0.0.0/0 agus ::/0 do chách.",
+      "alreadyFirewallsIncludingTheSoroi": "Teorainn na mballaí dóiteáin bainte amach ar {serverList}: féadfaidh {MAX_FIREWALLS_PER_SERVER} bhalla dóiteáin a bheith ag freastalaí, garda tráchta amach Soroi Deploy san áireamh. Bain ceann ar dtús.",
+      "enterAPortSuchAs": "Cuir isteach port mar 22, raon mar 1024-5000, nó any.",
+      "firewallAlreadyProtects": "Cosnaíonn an balla dóiteáin “{name}” {serverList} cheana.",
+      "firewallDoesNotProtect": "Ní chosnaíonn an balla dóiteáin “{name}” {serverList}.",
+      "firewallNotFound": "Níor aimsíodh an balla dóiteáin.",
+      "hasNoPortsLeaveThe": "Níl calafoirt ag {value}. Fág an calafort folamh.",
+      "portIsNotValidUse": "Níl an calafort “{port}” bailí. Úsáid calafort ó 1 go 65535 nó raon mar 1024-5000.",
+      "rule": "Riail {value}: {value2}",
+      "useAtMost100Ip": "Úsáid 100 raon IP ar a mhéad in aghaidh na rialach.",
+      "useAtMost255Characters": "Úsáid 255 carachtar ar a mhéad.",
+      "useAtMostRules": "Úsáid {MAX_FIREWALL_RULES} riail ar a mhéad."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "Tá IP darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "enterAHostNameSuch": "Cuir isteach ainm óstríomhaire mar mail.example.com.",
+      "enterAnIpAddress": "Cuir isteach seoladh IP.",
+      "floatingIpNotFound": "Níor aimsíodh an IP snámhach.",
+      "isAlreadyAssignedUnassignIt": "Tá {label} sannta cheana. Bain an sannadh ar dtús.",
+      "isAlreadyOnServer": "Tá {label} ar an bhfreastalaí “{name}” cheana.",
+      "isInAndServerIs": "Tá {label} in {cityOf} agus tá an freastalaí “{name}” in {cityOf2}. Fanann IP príomhúil ina shuíomh féin.",
+      "isNotAssignedToA": "Níl {label} sannta d'aon fhreastalaí.",
+      "livesInNetworkZoneServer": "Tá {label} sa chrios líonra {value}. Tá an freastalaí “{name}” in {value2}. Roghnaigh freastalaí in {value3}.",
+      "powerOffServerFirst": "Múch an freastalaí “{name}” ar dtús. {what}",
+      "primaryIpNotFound": "Níor aimsíodh an IP príomhúil.",
+      "serverAlreadyHasThePrimary": "Tá {ipTypeLabel} príomhúil {current} ag an bhfreastalaí “{name}” cheana. Bain an sannadh sin ar dtús.",
+      "theAddressIsNotPart": "Níl an seoladh {address} mar chuid de {ip}.",
+      "useAtMost253Characters": "Úsáid 253 carachtar ar a mhéad."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Tá cothromóir ualaigh darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "allowsServicesAndTargetsHas": "Ceadaíonn {typeLabel} {services} seirbhís agus {targets} sprioc. Tá {length} agus {length2} ag “{name}”.",
+      "anHttpHealthCheckNeeds": "Teastaíonn cosán ó sheiceáil sláinte HTTP.",
+      "anHttpsServiceNeedsA": "Teastaíonn teastas ó sheirbhís HTTPS.",
+      "enterAPortNumber": "Cuir isteach uimhir chalafoirt.",
+      "loadBalancerNotFound": "Níor aimsíodh an cothromóir ualaigh.",
+      "networkHasNoSubnetIn": "Níl folíonra ag an líonra “{name}” in {value}. Cuir ceann leis ar dtús.",
+      "onlyHttpsServicesRedirectHttp": "Ní atreoraíonn ach seirbhísí HTTPS HTTP.",
+      "onlyHttpsServicesUseCertificates": "Ní úsáideann ach seirbhísí HTTPS teastais.",
+      "serverAndShareNoNetwork": "Níl aon líonra i gcoitinne ag na freastalaithe “{name}” agus “{name2}”. Ceangail an dá cheann le líonra amháin nó úsáid IP poiblí.",
+      "serverIsAlreadyATarget": "Is sprioc de “{name2}” an freastalaí “{name}” cheana.",
+      "serverIsNotATarget": "Ní sprioc de “{name2}” an freastalaí “{name}”.",
+      "tcpServicesHaveNoSticky": "Níl seisiúin bhuana ag seirbhísí TCP.",
+      "thePathStartsWith": "Tosaíonn an cosán le \"/\".",
+      "useAPortFrom1": "Úsáid calafort ó 1 go 65535.",
+      "useCodesLike200Or": "Úsáid cóid mar \"200\" nó \"2??\".",
+      "useLettersDigitsAnd": "Úsáid litreacha, uimhreacha, - agus _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Tá líonra darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "detachFromTheSubnetFirst": "Dícheangail {value} ón bhfolíonra ar dtús.",
+      "enterAnIpRange": "Cuir isteach raon IP.",
+      "enterAnIpv4AddressSuch": "Cuir isteach seoladh IPv4 mar 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Cuir isteach seoladh IPv4 mar 10.0.1.5.",
+      "networkHasNoSubnet": "Níl an folíonra {ipRange} ag an líonra “{name}”.",
+      "networkStillHasDetachThem": "Tá freastalaithe fós ceangailte leis an líonra “{name}”: {serverList}. Dícheangail iad ar dtús.",
+      "pickAServer": "Roghnaigh freastalaí.",
+      "serverAlreadyUsesPickAnother": "Úsáideann an freastalaí “{name}” {ip} cheana. Roghnaigh IP eile.",
+      "serverIsAlreadyInNetwork": "Tá an freastalaí “{name}” sa líonra “{name2}” cheana.",
+      "serverIsInNetworkZone": "Tá an freastalaí “{name}” sa chrios líonra {value}. Níl folíonra ag an líonra “{name2}” ansin. Cuir folíonra leis in {value2} ar dtús.",
+      "serverIsNotInNetwork": "Níl an freastalaí “{name}” sa líonra “{name2}”.",
+      "theIpIsNotInside": "Níl an IP {ip} in aon fholíonra in {zone}. Úsáid IP ó {value}.",
+      "theIpIsReservedFor": "Tá an IP {ip} curtha in áirithe don líonra agus dá gheata. Roghnaigh IP eile.",
+      "thePrefixOfMustBe": "Is féidir le réimír “{value}” a bheith /{bits} ar a mhéad.",
+      "theRangeOverlapsTheSubnet": "Forluíonn an raon {ipRange} leis an bhfolíonra {subnetLabel}.",
+      "useAPrefixFromTo": "Úsáid réimír ó /{min} go /{max}.",
+      "useAPrivateRangeInside": "Úsáid raon príobháideach laistigh de 10.0.0.0/8, 172.16.0.0/12 nó 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Úsáid raon IPv4 /{SUBNET_PREFIX_MAX} nó níos mó.",
+      "useAtMostCharacters": "Úsáid {MAX_RESOURCE_NAME_LENGTH} carachtar ar a mhéad.",
+      "useLettersDigitsDotsDashes": "Úsáid litreacha, uimhreacha, poncanna, fleiscíní agus fostríocanna. Tosaigh agus críochnaigh le litir nó uimhir."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "D'fhreagair an bucket {status}.",
+      "theBucketCouldNotBe": "Níorbh fhéidir an bucket a bhaint amach.",
+      "theTargetMustBeAn": "Caithfidh an sprioc a bheith ina chosán iomlán chuig fillteán nua nó folamh. Ní scríobhann athchóiriú riamh i bhfillteán atá ann."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Tá {MAX_BUNDLE_STEPS} céim ar a mhéad i mbeart.",
+      "aBundleNeedsAStep": "Teastaíonn céim ó bheart.",
+      "approveDestructivePlansOneAt": "Faomh pleananna millteacha ceann ar cheann: {value}.",
+      "destructiveChangesNeedApprovalIn": "Teastaíonn faomhadh in Soroi Deploy ó athruithe millteacha.",
+      "itWouldNowCostMore": "Chosnódh sé níos mó anois ná mar a d'fhaomh tú. Pleanáil arís é.",
+      "itWouldNowDeleteOr": "Scriosfadh nó d'athsholáthródh sé rud éigin anois. Pleanáil arís é.",
+      "itWouldNowNeedApproval": "Theastódh faomhadh uaidh anois. Pleanáil arís é.",
+      "paidChangesFromAgentsNeed": "Teastaíonn faomhadh in Soroi Deploy ó athruithe íoctha ó ghníomhairí.",
+      "stepHasNoResultYet": "Níl toradh ag an gcéim “{step}” fós.",
+      "stepKeyIsUsedTwice": "Úsáidtear eochair na céime “{key}” faoi dhó.",
+      "stepOfFailed": "Theip ar chéim {value} de {length} ({title}): {message} {kept}",
+      "stepRefersToWhichDoes": "Tagraíonn an chéim “{key}” do “{step}”, nach ritheann roimpi.",
+      "stepReturnedNo": "Níor thug an chéim “{step}” aon {value} ar ais.",
+      "theStoredInputDoesNot": "Ní mheaitseálann an t-ionchur sábháilte leis an bplean. Pleanáil an t-athrú arís.",
+      "thisChangeCostsMoreThan": "Cosnaíonn an t-athrú seo níos mó ná an méid atá fágtha de theorainn chaiteachais mhíosúil an chomhartha.",
+      "thisPlanExpiredPlanThe": "Tá an plean seo imithe in éag. Pleanáil an t-athrú arís.",
+      "thisPlanIsAlready": "Tá an plean seo {status} cheana.",
+      "thisPlanIsNoLonger": "Níl an plean seo ag fanacht níos mó.",
+      "thisPlanIsWaitingFor": "Tá an plean seo ag fanacht le faomhadh.",
+      "thisTokenIsReadOnly": "Is le haghaidh léitheoireachta amháin an comhartha seo. Cruthaigh comhartha léite-scríofa le haghaidh athruithe.",
+      "thisTokenIsReadOnly2": "Is le haghaidh léitheoireachta amháin an comhartha seo.",
+      "thisWorkspaceIsSuspended": "Tá an spás oibre seo curtha ar fionraí.",
+      "unknownOperation": "Oibríocht anaithnid “{operation}”."
+    },
+    "patching": {
+      "asksForSetItTo": "Iarrann sé {label} {requested}{where}. Socraigh {name} agus deisíonn Soroi Deploy é féin é.",
+      "doesNotHave": "Níl {value} aige",
+      "doesNotNeedARestart": "Ní gá {name} a atosú.",
+      "has": "Tá {name} {installed} aige",
+      "hasInstallsByItselfWith": "Tá {name} {installed} aige. Suiteálann {fixVersion} é féin leis na nuashonruithe slándála laethúla",
+      "hasNotReportedItsPackages": "Níor thuairiscigh sé a phacáistí fós. Nuashonrófar a ghníomhaire go luath",
+      "notFound": "Níor aimsíodh {what}.",
+      "patchedAutomaticallyOn": "Deisithe go huathoibríoch ar {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Deisithe go huathoibríoch ar {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Deisithe go huathoibríoch ar {serverName}: {label} {version}",
+      "patchedOnPostgres": "Deisithe ar {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Níor thuairiscigh Postgres a leagan fós",
+      "postgresOnAlreadyRunsThe": "Ritheann Postgres ar {name} {version} cheana, an ceann is nuaí de {version2}.",
+      "postgresOnIsNotReady": "Níl Postgres ar {name} réidh.",
+      "postgresRestartsOnThePatched": "Atosaíonn Postgres ar an íomhá dheisithe",
+      "restartsOtherwiseItRestartsBy": "{value}. Atosaíonn sé {name}, {downtime}. Mura ndéantar, atosaíonn sé é féin ag {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Ritheann {label} {version}",
+      "runs2": "Ritheann {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Ritheann {label} {version}. Suiteálann {target} é féin leis na nuashonruithe laethúla",
+      "runsKernel": "Ritheann eithne {kernel}",
+      "runsNewerThanTheFixed": "Ritheann {label} {version}, níos nuaí ná na línte deisithe",
+      "runsNoFixedReleaseYet": "Ritheann {label} {version}. Níl eisiúint dheisithe ann fós",
+      "runsPostgres": "Ritheann Postgres {version}",
+      "runsPostgresNewerThanThe": "Ritheann Postgres {version}, níos nuaí ná na línte deisithe",
+      "runsPostgresNoFixedRelease": "Ritheann Postgres {version}. Níl eisiúint dheisithe ann fós",
+      "runsPostgresWhichGetsNo": "Ritheann Postgres {version}, nach bhfaigheann an deisiú. Teastaíonn freastalaí nua ó mhórleagan nua",
+      "runsSoroiDeployBuildsIt": "Ritheann {label} {version}. Atógann Soroi Deploy é le {target} laistigh d'uair an chloig, gan aga neamhfhónaimh",
+      "runsTheFixIsOnly": "Ritheann {label} {version}. Níl an deisiú ach i mórleagan eile. Coinníonn Soroi Deploy an ceann seo agus suiteálann a dheisiú é féin nuair a eisítear é",
+      "runsWhichGetsNoFix": "Ritheann {label} {version}, nach bhfaighidh deisiú. Bog an aip chuig líne {label2} níos nuaí",
+      "setTheVersionToSo": "Socraigh leagan {label} go {name} agus deisíonn Soroi Deploy é féin é.",
+      "sharedPostgres": "Postgres comhroinnte",
+      "soroiDeployDoesNotKnow": "Níl an leagan is nuaí de Postgres {version} ar eolas ag Soroi Deploy fós.",
+      "soroiDeployIsBuildingAgain": "Tá Soroi Deploy ag atógáil {name} leis an bpaiste {label} is nuaí",
+      "soroiDeployRunsYourPushed": "Ritheann Soroi Deploy an íomhá a bhrúigh tú mar atá sí. Atóg í in CI le {label} {target} nó níos nuaí.",
+      "theAutomaticBuildDidNot": "Níor thug an tógáil uathoibríoch {label} {target}. Oscail a loga imscartha",
+      "theDockerfileSBaseImage": "Socraíonn bun-íomhá an Dockerfile {label} {version}. Úsáid clib leis an líne eisiúna amháin, ansin déan push.",
+      "theFixedKernelIsInstalled": "Tá an eithne dheisithe suiteáilte. {text}",
+      "theSoroiDeployAgentOn": "Nuashonraíonn gníomhaire Soroi Deploy ar {name} é féin ar dtús. Bain triail eile as i gceann cúpla nóiméad.",
+      "ubuntuHasNotShippedThe": "Níor eisigh Ubuntu an deisiú fós. Suiteálann sé é féin nuair a thagann sé"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Tá grúpa socrúcháin darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "placementGroupNotFound": "Níor aimsíodh an grúpa socrúcháin.",
+      "placementGroupStillHasRemove": "Tá freastalaithe fós sa ghrúpa socrúcháin “{name}” ({count}). Bain den ghrúpa iad nó scrios iad ar dtús."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "Ní JSON é BACKUP_S3_BUCKETS.",
+      "urlCannotEndWithA": "Ní féidir leis an URL críochnú le slais"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Ceadaigh 1 spás oibre ar a laghad.",
+      "allowAtMost10000Workspaces": "Ceadaigh 10000 spás oibre ar a mhéad.",
+      "enterAWholeNumber": "Cuir isteach slánuimhir.",
+      "thisDoesNotLookLike": "Ní cosúil le comhartha API Hetzner é seo.",
+      "useAtMost64Characters": "Úsáid 64 carachtar ar a mhéad."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Is le haip bunachar sonraí comhroinnte. Cuir aip leis, nó roghnaigh an bunachar sonraí \"dedicated\".",
+      "addAnSshKeyFirst": "Cuir eochair SSH leis ar dtús. Ní shocraíonn Soroi Deploy pasfhocail root riamh, mar sin logálann tú isteach leis an eochair.",
+      "noServerIsAvailableIn": "Níl aon fhreastalaí {value} ar fáil in {locationLabel} faoi láthair. Roghnaigh suíomh nó méid eile.",
+      "soroiDeployFoundNoFree": "Níor aimsigh Soroi Deploy raon príobháideach saor do líonra an tionscadail. Bain líonra nó socraigh an bunachar sonraí ón leathanach Bunachair shonraí.",
+      "ubuntuIsNotAvailableRight": "Níl Ubuntu ar fáil faoi láthair. Bain triail eile as níos déanaí.",
+      "useAtMostCharacters": "Úsáid {MAX_PROJECT_NAME_LENGTH} carachtar ar a mhéad."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Ní féidir le freastalaí bogadh idir x86 agus Arm. Roghnaigh cineál leis an ailtireacht chéanna.",
+      "aServerNamedAlreadyExists": "Tá freastalaí darb ainm “{name}” ann cheana nó ag fanacht le stoc. Roghnaigh ainm eile.",
+      "aServerNamedAlreadyExists2": "Tá freastalaí darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "aServerNeedsAPublic": "Teastaíonn IP poiblí nó líonra príobháideach ó fhreastalaí. Cas IPv4 nó IPv6 air, nó roghnaigh líonra.",
+      "addAtLeastOneSsh": "Cuir eochair SSH amháin ar a laghad leis. Ní chruthaíonn Soroi Deploy pasfhocail root riamh.",
+      "anAppServerNeedsAn": "Teastaíonn íomhá Ubuntu ó fhreastalaí aipe agus socraíonn sé a shonraí úsáideora féin.",
+      "anAppServerNeedsThe": "Teastaíonn an balla dóiteáin “{WEB_FIREWALL_NAME}” ó fhreastalaí aipe. Roghnaigh {value} balla dóiteáin eile ar a mhéad.",
+      "appServersRunOnX86": "Ní ritheann freastalaithe aipe ach ar chineálacha freastalaí x86. Roghnaigh cineál x86, m.sh. CX23.",
+      "backupsAreAlreadyOnFor": "Tá cúltacaí ar siúl cheana do “{name}”.",
+      "checkTheServerDetailsAnd": "Seiceáil sonraí an fhreastalaí agus bain triail eile as.",
+      "dedicatedVcpuServersUnlockAfter": "Díghlasáiltear freastalaithe le vCPU tiomnaithe tar éis do chéad sonraisc íoctha.",
+      "hasAGbDiskHas": "Tá diosca {diskGb} GB ag {label}. Tá diosca {primaryDiskGb} GB ag “{label2}”.",
+      "hasAGbDiskHas2": "Tá diosca {diskGb} GB ag {value}. Tá diosca {primaryDiskGb} GB ag “{name}”, mar sin ní féidir leis bogadh ach chuig cineálacha a bhfuil an méid sin ar a laghad acu.",
+      "imageIsNotAvailableFor": "Níl an íomhá “{nameOrId}” ar fáil don fhreastalaí seo.",
+      "imageIsNotAvailableFor2": "Níl an íomhá “{name}” ar fáil d'fhreastalaithe {arch}.",
+      "isInStockInNow": "Tá {label} ar stoc in {city} anois. Seol é nó athraigh a mhéid láithreach.",
+      "isNotAvailableInRight": "Níl {value} ar fáil in {cityOf} faoi láthair. Roghnaigh suíomh nó cineál freastalaí eile.",
+      "isNotAvailableInRight2": "Níl {value} ar fáil in {cityOf} faoi láthair.",
+      "isNotSoldInPick": "Ní dhíoltar {label} in {city}. Roghnaigh suíomh nó cineál freastalaí eile.",
+      "itIsAlreadyCancelled": "Tá sé curtha ar ceal cheana.",
+      "pickASystemImageOr": "Roghnaigh íomhá chórais nó léargas le tosú uaidh.",
+      "pickAtMostFirewalls": "Roghnaigh {MAX_TENANT_FIREWALLS_PER_SERVER} balla dóiteáin ar a mhéad.",
+      "queuedChangeNotFound": "Níor aimsíodh an t-athrú sa scuaine.",
+      "resizedToButTheServer": "Athraíodh an méid go {value}, ach níor thosaigh an freastalaí. Cas air é ó leathanach an fhreastalaí.",
+      "serverIsLaunchingButSoroi": "Tá an freastalaí “{name}” ag tosú, ach níorbh fhéidir le Soroi Deploy cúltacaí a chasadh air. Cas air iad ó leathanach an fhreastalaí.",
+      "serverTypesAndPricesAre": "Níl cineálacha freastalaí ná praghsanna ar fáil faoi láthair. Bain triail eile as i gceann nóiméid.",
+      "shutDownFirstTheServer": "Múch “{name}” ar dtús. Ní athraíonn cineál an fhreastalaí ach nuair atá an freastalaí múchta.",
+      "snapshotIsForServersIs": "Tá an léargas “{name}” d'fhreastalaithe {value}. Is {arch} é {value2}.",
+      "snapshotIsNotReadyTo": "Níl an léargas “{name}” réidh le tosú uaidh.",
+      "snapshotNeedsAGbDisk": "Teastaíonn diosca {diskSizeGb} GB ón léargas “{name}”. Tá {diskGb} GB ag {value}. Roghnaigh cineál freastalaí níos mó.",
+      "soroiDeployHasAlreadyStarted": "Tá sé tosaithe ag Soroi Deploy cheana, mar sin ní féidir é a chur ar ceal a thuilleadh.",
+      "soroiDeployRestartedWhileIt": "Atosaigh Soroi Deploy agus an freastalaí seo á sheoladh aige. Seiceáil liosta na bhfreastalaithe sula gcuireann tú sa scuaine arís é.",
+      "theResizeDidNotFinish": "Níor chríochnaigh an t-athrú méide laistigh de 20 nóiméad. Níor cuireadh “{value}” i bhfeidhm.",
+      "theServerDidNotShut": "Níor mhúch an freastalaí laistigh de 5 nóiméad, mar sin níor athraigh Soroi Deploy a mhéid.",
+      "theServerNoLongerExists": "Níl an freastalaí ann a thuilleadh.",
+      "unknownServerType": "Cineál freastalaí anaithnid “{typeName}”.",
+      "userDataIsLimitedTo": "Tá teorainn 32 KiB ar shonraí úsáideora.",
+      "volumeIsAttachedToAnother": "Tá an t-imleabhar “{name}” ceangailte le freastalaí eile. Dícheangail é ar dtús.",
+      "volumeIsInAServer": "Tá an t-imleabhar “{name}” in {cityOf}. Ní féidir le freastalaí ach imleabhair ina shuíomh féin a úsáid."
+    },
+    "snapshots": {
+      "backupNotFound": "Níor aimsíodh an cúltaca.",
+      "enterADescription": "Cuir isteach cur síos.",
+      "removeControlCharacters": "Bain carachtair rialúcháin.",
+      "snapshotNotFound": "Níor aimsíodh an léargas.",
+      "theSnapshotIsForServers": "Tá an léargas d'fhreastalaithe {architecture} agus is {architecture2} é “{serverName}”. Roghnaigh freastalaí leis an ailtireacht chéanna.",
+      "theSnapshotIsNotReady": "Níl an léargas réidh fós. Bain triail eile as nuair a bheidh sé ar fáil.",
+      "theSnapshotNeedsAGb": "Teastaíonn diosca {diskSizeGb} GB ón léargas agus tá {primaryDiskGb} GB ag “{serverName}”. Roghnaigh freastalaí níos mó.",
+      "useAtMost100Characters": "Úsáid 100 carachtar ar a mhéad."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Tá eochair SSH darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "pasteTheKeyAsOne": "Greamaigh an eochair ar líne amháin.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Bain carachtair rialúcháin as an ainm.",
+      "rsaKeysNeedAtLeast": "Teastaíonn {MIN_RSA_BITS} giotán ar a laghad ó eochracha RSA. Tá {bits} ag an eochair seo. Úsáid eochair ED25519.",
+      "soroiDeployCannotAddThis": "Ní féidir le Soroi Deploy an eochair seo a chur leis. Is féidir gach eochair phoiblí a chur leis uair amháin. Gin eochair nua don spás oibre seo.",
+      "sshKeyNotFound": "Níor aimsíodh an eochair SSH.",
+      "theKeyDataIsDamaged": "Tá sonraí na heochrach damáistithe. Cóipeáil an eochair arís.",
+      "thisIsAPrivateKey": "Is eochair phríobháideach í seo. Greamaigh an eochair phoiblí ón gcomhad .pub.",
+      "thisKeyIsTooLong": "Tá an eochair seo rófhada.",
+      "useAnOpensshPublicKey": "Úsáid eochair phoiblí OpenSSH a thosaíonn le ssh-ed25519, ssh-rsa nó ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Chuir tú an eochair seo leis cheana mar “{name}”."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Tá Storage Box darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "enterAFolderEG": "Cuir isteach fillteán, m.sh. backups/web-1.",
+      "isNotSoldInPick": "Ní dhíoltar {type} in {cityOf}. Roghnaigh ceann de na suíomhanna seo: {where}.",
+      "onlyAPersonCanCreate": "Ní féidir ach le duine pasfhocail Storage Box a chruthú.",
+      "pickADayOfThe": "Roghnaigh lá den tseachtain nó lá den mhí, ní an dá cheann.",
+      "pickAStorageBoxType": "Roghnaigh cineál Storage Box, m.sh. bx11.",
+      "storageBoxNotFound": "Níor aimsíodh an Storage Box.",
+      "storageBoxTypeIsNot": "Níl an cineál Storage Box {type} ar díol. Roghnaigh cineál eile.",
+      "subAccountNotFound": "Níor aimsíodh an fochuntas.",
+      "theFolderCannotContainOr": "Ní féidir \".\" ná \"..\" a bheith san fhillteán.",
+      "thisPasswordWasShownAlready": "Taispeánadh an pasfhocal seo cheana. Athshocraigh é chun ceann nua a fháil.",
+      "useARelativeFolderSuch": "Úsáid fillteán coibhneasta mar backups/web-1, gan spásanna.",
+      "isNotSoldInPickAnother": "Ní dhíoltar {type} in {cityOf}. Roghnaigh suíomh eile."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Tá imleabhar darb ainm “{name}” ann cheana. Roghnaigh ainm eile.",
+      "serverIsInAndThe": "Tá an freastalaí “{name}” in {place} agus tá an t-imleabhar in {place2}. Ní cheanglaíonn imleabhar ach le freastalaí ina shuíomh féin.",
+      "useWholeGigabytes": "Úsáid gigibheart iomlána.",
+      "volumeAlreadyHasGb": "Tá {sizeGb} GB ag an imleabhar “{name}” cheana.",
+      "volumeIsAttachedToServer": "Tá an t-imleabhar “{name}” ceangailte leis an bhfreastalaí {serverLabel}. Dícheangail é ar dtús.",
+      "volumeIsNotAttachedTo": "Níl an t-imleabhar “{name}” ceangailte le haon fhreastalaí.",
+      "volumeNotFound": "Níor aimsíodh an t-imleabhar.",
+      "volumesAreAtLeastGb": "Tá imleabhair {MIN_VOLUME_GB} GB ar a laghad.",
+      "volumesAreAtMostGb": "Tá imleabhair {MAX_VOLUME_GB} GB ar a mhéad.",
+      "volumesCanOnlyGrowHas": "Ní féidir le himleabhair ach fás. Tá {from} GB ag “{name}”. Roghnaigh níos mó ná {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Níl úsáideoir Soroi {value} ann.",
+      "noSoroiWorkspace": "Níl spás oibre Soroi “{value}” ann.",
+      "noSoroiWorkspace2": "Níl spás oibre Soroi {value} ann.",
+      "ownsNoSoroiWorkspace": "Níl aon spás oibre Soroi ag {value}.",
+      "ownsWorkspacesNameOne": "Tá {length} spás oibre ag {value}. Ainmnigh ceann.",
+      "thisWorkspaceIsSuspendedContact": "Tá an spás oibre seo curtha ar fionraí. Déan teagmháil le tacaíocht chun é a athchóiriú.",
+      "workspacesAreCalledUseAn": "Tá {length} spás oibre darb ainm “{value}”. Úsáid aitheantas."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Cuir i bhfeidhm ar fhreastalaithe",
+      "cancel": "Cealaigh",
+      "applyFirewall": "Cuir an balla dóiteáin i bhfeidhm",
+      "limit": "Is féidir {max} balla dóiteáin a bheith ar fhreastalaí, garda tráchta amach Soroi Deploy san áireamh. Saor in aisce.",
+      "limitReached": "teorainn na mballaí dóiteáin bainte amach"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Cruthaigh balla dóiteáin",
+      "inboundTrafficIsAllowed": "Ní cheadaítear trácht isteach ach áit a gceadaíonn riail é. Fanann calafoirt ríomhphoist amach 25 agus 465 blocáilte. Saor in aisce.",
+      "name": "Ainm",
+      "cancel": "Cealaigh"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Scrios an balla dóiteáin",
+      "rules": "Rialacha",
+      "discardChanges": "Caith na hathruithe uait",
+      "saveRules": "Sábháil na rialacha",
+      "appliedTo": "Curtha i bhfeidhm ar",
+      "notAppliedToAny": "Níl sé curtha i bhfeidhm ar aon fhreastalaí fós.",
+      "savedRulesApplyAt": "Baineann rialacha sábháilte láithreach le gach freastalaí atá liostaithe anseo.",
+      "removeFirewall": "Bain an balla dóiteáin",
+      "protects": "Cosnaíonn sé {count, plural, one {# fhreastalaí} two {# fhreastalaí} few {# fhreastalaí} many {# bhfreastalaí} other {# freastalaí}}",
+      "renameFirewall": "Athainmnigh an balla dóiteáin",
+      "removeFrom": "Bain an balla dóiteáin de {server}"
+    },
+    "firewallList": {
+      "firewalls": "Ballaí dóiteáin",
+      "rulesForTheTraffic": "Rialacha don trácht a shroicheann do fhreastalaithe.",
+      "noFirewallsYet": "Níl aon bhallaí dóiteáin fós",
+      "createAFirewallThen": "Cruthaigh balla dóiteáin, ansin cuir i bhfeidhm é ar do fhreastalaithe"
+    },
+    "ruleEditor": {
+      "presets": "Réamhshocruithe",
+      "descriptionOptional": "Cur síos (roghnach)",
+      "noRulesAServer": "Níl aon rialacha. Ní ghlacann freastalaí leis an mballa dóiteáin seo le trácht isteach.",
+      "addRule": "Cuir riail leis",
+      "inbound": "Isteach",
+      "outbound": "Amach",
+      "from000": "Ó 0.0.0.0/0, ::/0",
+      "to000": "Chuig 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres ón líonra príobháideach",
+      "pingPreset": "Ping",
+      "rulePort": "Calafort riail {n}",
+      "ruleSources": "Foinsí riail {n}",
+      "ruleDestinations": "Cinn scríbe riail {n}",
+      "removeRule": "Bain riail {n}",
+      "ruleDescription": "Cur síos riail {n}",
+      "portsPlaceholder": "22 nó 1024-5000",
+      "noPorts": "gan phoirt"
+    },
+    "created": "Cruthaíodh an balla dóiteáin “{name}”."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} in Soroi Deploy",
+      "newApp": "Aip nua",
+      "newServer": "Freastalaí nua",
+      "jumpAnywhere": "Léim áit ar bith",
+      "startWithOneApp": "Tosaigh le freastalaí aipe amháin. Ansin cuir do chuid aipeanna ó GitHub leis. Roinneann go leor aipeanna beaga freastalaí amháin.",
+      "putYourAppsOn": "Cuir do chuid aipeanna air: roinneann go leor aipeanna beaga freastalaí amháin."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Ceap lainseála folamh",
+      "yourServersShowUp": "Taispeántar do fhreastalaithe anseo mar phláinéid agus do chuid aipeanna mar a ngealacha.",
+      "newServer": "Freastalaí nua"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Imscaradh le déanaí",
+      "allApps": "Gach aip"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Cuimhne",
+      "disk": "Diosca",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Níl aon aipeanna fós",
+      "memoryLabel": "Cuimhne {server}",
+      "diskLabel": "Diosca {server}",
+      "cpuLabel": "CPU {server}"
+    },
+    "launchCard": {
+      "free": "Saor in aisce",
+      "mo": "/mí",
+      "priceUnavailable": "Níl an praghas ar fáil"
+    },
+    "stackAppChip": {
+      "live": "Beo",
+      "deploying": "Á himscaradh",
+      "down": "As feidhm",
+      "stopped": "Stoptha",
+      "aria": "Aip {name}, {state}"
+    },
+    "load": {
+      "calm": "Socair",
+      "busy": "Gnóthach",
+      "hot": "Te",
+      "maxed": "Ag an teorainn"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Cuimhne",
+      "disk": "Diosca"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# aip beo} two {# aip beo} few {# aip beo} many {# n-aip beo} other {# aip beo}}.",
+      "deployingNote": "{names} á n-imscaradh.",
+      "down": "{count, plural, one {Tá {names} as feidhm} two {Tá {names} as feidhm} few {Tá {names} as feidhm} many {Tá {names} as feidhm} other {Tá {names} as feidhm}}",
+      "otherLive": "{count, plural, one {# aip eile beo} two {# aip eile beo} few {# aip eile beo} many {# n-aip eile beo} other {# aip eile beo}}.",
+      "serverState": "{name}: {state}",
+      "pressure": "{part}: {percent}.",
+      "deploying": "{names} á n-imscaradh",
+      "serversCalm": "Tá na freastalaithe socair.",
+      "ready": "Tá na freastalaithe réidh",
+      "allLive": "{count, plural, one {Tá an aip beo} two {Tá an dá aip beo} few {Tá gach ceann de na # aip beo} many {Tá gach ceann de na # n-aip beo} other {Tá gach ceann de na # aip beo}}",
+      "calm": "{count, plural, one {Tá an freastalaí socair.} two {# fhreastalaí, iad uile socair.} few {# fhreastalaí, iad uile socair.} many {# bhfreastalaí, iad uile socair.} other {# freastalaí, iad uile socair.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Ag fanacht le hainmfhreastalaithe",
+      "provisioning": "Á shocrú",
+      "available": "Ag rith",
+      "active": "Gníomhach"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Óstáil bunachar sonraí"
+    }
+  },
+  "language": {
+    "label": "Teanga"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "Gníomhairí AI",
+      "agentsSuchAsClaude": "Ceanglaíonn gníomhairí ar nós Claude Code le gach aip Soroi ag an am céanna. Fanann athruithe íoctha agus millteacha le do cheadú anseo. Ceangail gníomhaire agus roghnaigh cad is féidir leis a dhéanamh in Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Baile",
+    "apps": "Aipeanna",
+    "servers": "Freastalaithe",
+    "databases": "Bunachair shonraí",
+    "domains": "Fearainn",
+    "approvals": "Ceaduithe",
+    "sshKeys": "Eochracha SSH",
+    "firewalls": "Ballaí dóiteáin",
+    "vulnerabilities": "Leochaileachtaí",
+    "buckets": "Buicéid",
+    "costs": "Costais",
+    "audit": "Logáil iniúchta",
+    "settings": "Socruithe"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Athainmnigh",
+      "name": "Ainm",
+      "cancel": "Cealaigh"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Cuir folíonra leis",
+      "networkZone": "Crios líonra",
+      "ipRange": "Raon IP",
+      "itMustNotOverlap": "Ní féidir leis forluí le folíonra eile.",
+      "cancel": "Cealaigh",
+      "description": "Raon laistigh de {range} d'fhreastalaithe i gcrios líonra amháin."
+    },
+    "attachServerDialog": {
+      "attachServer": "Ceangail freastalaí",
+      "server": "Freastalaí",
+      "pickAServer": "Roghnaigh freastalaí",
+      "privateIp": "IP príobháideach",
+      "optionalLeaveEmptyAnd": "Roghnach. Fág folamh é agus roghnaíonn Soroi Deploy IP saor.",
+      "cancel": "Cealaigh",
+      "description": "Is féidir le freastalaithe in {zones} páirt a ghlacadh. Saor in aisce.",
+      "descriptionNoZone": "Is féidir le freastalaithe i gcrios a bhfuil folíonra ann páirt a ghlacadh. Saor in aisce."
+    },
+    "networkTopology": {
+      "noServersAttached": "Níl aon fhreastalaithe ceangailte",
+      "aria": "Líonra {name} le {subnets, plural, one {# fholíonra} two {# fholíonra} few {# fholíonra} many {# bhfolíonra} other {# folíonra}} agus {servers, plural, one {# fhreastalaí} two {# fhreastalaí} few {# fhreastalaí} many {# bhfreastalaí} other {# freastalaí}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Cóipeanna faoi ghlas den fhillteán buan",
+      "theLockedBackupBucket": "Níl an buicéad cúltaca faoi ghlas socraithe, mar sin ní dhéantar cóipeanna. Socraigh na luachanna OFFSITE_* i .env Soroi Deploy.",
+      "noCopyYetThe": "Níl aon chóip fós. Tosaíonn an chéad cheann an oíche tar éis chéad imscaradh na haipe.",
+      "lastTry": "An iarracht dheireanach",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Chun athchóiriú, rith",
+      "onTheSoroiDeploy": "ar fhreastalaí Soroi Deploy. Ní bhaineann sé riamh leis an bhfillteán beo.",
+      "description": "Gach oíche tar éis {hour}:00 UTC, pacálann Soroi Deploy an fillteán seo, criptíonn sé é agus cóipeálann sé é chuig an mbuicéad cúltaca faoi ghlas. Cóipeáiltear comhaid SQLite le linn sosa cúpla soicind. Coinnítear gach cóip {days} lá agus ní féidir le duine ar bith í a scriosadh níos luaithe. Scipeáiltear fillteáin os cionn {size}."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Cóipeanna faoi ghlas",
+      "theLockedBackupBucket": "Níl an buicéad cúltaca faoi ghlas socraithe, mar sin ní dhéantar cóipeanna. Socraigh na luachanna OFFSITE_* i .env Soroi Deploy.",
+      "noCopyYetThe": "Níl aon chóip fós. Tosaíonn an chéad cheann laistigh de 15 nóiméad tar éis do bhunachar sonraí a bheith réidh.",
+      "lastCopyFailed": "Theip ar an gcóip dheireanach: {lastError}",
+      "lastCopy": "An chóip dheireanach",
+      "noCopyMadeYet": "Níl aon chóip déanta fós",
+      "description": "Gach oíche tar éis {hour}:00 UTC, cóipeálann Soroi Deploy gach bunachar sonraí, criptithe, chuig an mbuicéad cúltaca faoi ghlas. Coinnítear gach cóip {days} lá agus ní féidir le duine ar bith í a scriosadh níos luaithe, fiú tusa."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Níl an dul chun cinn ar fáil: {message}",
+      "connectingToMissionControl": "Ag ceangal le lárionad rialaithe"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Seo a tharlaíonn:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Gearrtha anois, uair amháin, gan CBL",
+      "perMonthExclVat": "In aghaidh na míosa, gan CBL",
+      "vatIsAddedAt": "Cuirtear CBL leis ag an tseiceáil amach de réir do sheoladh billeála."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Ritheann na céimeanna san ord seo. Má theipeann ar cheann, stopann Soroi Deploy ansin agus coinníonn sé a ndearna na céimeanna roimhe. Ní chealaítear aon rud go huathoibríoch.",
+      "free": "Saor in aisce"
+    },
+    "planStepList": {
+      "waiting": "Ag fanacht",
+      "working": "Ag obair",
+      "done": "Déanta",
+      "failed": "Theip air",
+      "skipped": "Scipeáilte"
+    }
+  },
+  "pageTitles": {
+    "approval": "Ceadú",
+    "approvals": "Ceaduithe",
+    "app": "Aip",
+    "apps": "Aipeanna",
+    "newApp": "Aip nua",
+    "audit": "Logáil iniúchta",
+    "buckets": "Buckets",
+    "costs": "Costais",
+    "databases": "Bunachair sonraí",
+    "sharedPostgres": "Postgres ar fhreastalaí na n-aipeanna",
+    "domains": "Fearainn",
+    "firewall": "Balla dóiteáin",
+    "firewalls": "Ballaí dóiteáin",
+    "server": "Freastalaí",
+    "servers": "Freastalaithe",
+    "launchServer": "Seol freastalaí",
+    "settings": "Socruithe",
+    "sshKeys": "Eochracha SSH",
+    "vulnerabilities": "Leochaileachtaí",
+    "notEnabled": "Níl Deploy curtha ar siúl",
+    "description": "Do chuid aipeanna ar do fhreastalaí féin.",
+    "database": "Bunachar sonraí",
+    "createDatabase": "Cruthaigh bunachar sonraí"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Ar do fhreastalaithe"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# paiste curtha i bhfeidhm} two {# phaiste curtha i bhfeidhm} few {# phaiste curtha i bhfeidhm} many {# bpaiste curtha i bhfeidhm} other {# paiste curtha i bhfeidhm}} go huathoibríoch an tseachtain seo",
+      "noPatchesNeededThis": "Níl gá le paistí an tseachtain seo",
+      "ready": "{count, plural, one {# paiste réidh} two {# phaiste réidh} few {# phaiste réidh} many {# bpaiste réidh} other {# paiste réidh}} le deimhniú"
+    },
+    "patchApplyButton": {
+      "apply": "Cuir i bhfeidhm",
+      "postgresRestartsOnThe": "Atosaíonn Postgres ar an íomhá phaisteáilte.",
+      "theServerRestartsNow": "Atosaíonn an freastalaí anois.",
+      "restartPostgres": "Atosaigh Postgres",
+      "restartServer": "Atosaigh an freastalaí"
+    },
+    "readyPatches": {
+      "readyToApply": "Réidh le cur i bhfeidhm"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Ceartaigh i gcód d'aipe",
+      "notOnYourServers": "Ní ar do fhreastalaithe",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { agus # eile} two { agus # eile} few { agus # eile} many { agus # eile} other { agus # eile}}",
+      "lineServer": "{state} ar {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { agus # eile} two { agus # eile} few { agus # eile} many { agus # eile} other { agus # eile}}"
+    },
+    "fixState": {
+      "patched": "Paisteáilte",
+      "patchesItself": "Paisteálann sé é féin",
+      "patchReady": "Paiste réidh",
+      "notAffected": "Gan tionchar",
+      "fixInYourApp": "Ceartaigh i d'aip",
+      "waitingForAFix": "Ag fanacht le ceartúchán",
+      "notKnownYet": "Níl a fhios fós"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Níl an dul chun cinn ar fáil: {message}",
+      "connectingToMissionControl": "Ag ceangal le lárionad rialaithe",
+      "everythingBelowRunsNow": "Ritheann gach rud thíos anois. Críochnaíonn an freastalaí ag tosú i gceann nóiméid.",
+      "stopped": "Stop Soroi Deploy ag an gcéim a theip agus choinnigh sé a ndearna na céimeanna roimhe. Níor cealaíodh aon rud.",
+      "step": "Céim {step} as {total}. Is féidir leat an leathanach seo a fhágáil: leanann an socrú ar aghaidh.",
+      "setUpAnotherProject": "Socraigh tionscadal eile",
+      "startOver": "Tosaigh as an nua",
+      "ready": "Tá {name} réidh",
+      "setupStopped": "Stop socrú {name}",
+      "settingUp": "Ag socrú {name}"
+    },
+    "launchResult": {
+      "server": "Freastalaí {name}",
+      "open": "Oscail",
+      "sshCommand": "Ordú SSH",
+      "theIpAddressShows": "Taispeántar an seoladh IP ar leathanach an fhreastalaí i gceann nóiméid.",
+      "databaseOnTheServer": "Bunachar sonraí {name} ar an bhfreastalaí",
+      "theAppAlreadyHas": "Tá DATABASE_URL ag an aip cheana. Taispeántar an pasfhocal uair amháin, ar chluaisín Bunachar sonraí na haipe.",
+      "database": "Bunachar sonraí {name}",
+      "connectionLink": "nasc ceangail",
+      "itStartsInA": "Tosaíonn sé i gceann cúpla nóiméad. Taispeántar an pasfhocal uair amháin, ar leathanach an bhunachair sonraí. Ceangail ó do fhreastalaí thar an líonra príobháideach.",
+      "domain": "Fearann {name}",
+      "soroiDeployRegisteredIn": "Chláraigh Soroi Deploy {name} i d'ainm agus dhírigh sé ar na hainmfhreastalaithe seo é. D'fhéadfadh sé cúpla uair an chloig a thógáil go n-oibreoidh sé i ngach áit.",
+      "setTheseNameserversWhere": "Socraigh na hainmfhreastalaithe seo san áit ar cheannaigh tú {name}. D'fhéadfadh an t-athrú cúpla uair an chloig a thógáil.",
+      "extraDiskMountedUnder": "Diosca breise {name}, gléasta faoi /mnt",
+      "app": "Aip {name}",
+      "theFirstDeployStarts": "Tosaíonn an chéad imscaradh nuair a bhíonn an freastalaí réidh. Imscarann gach push arís.",
+      "nextDeployYourApp": "Ar aghaidh: imscar d'aip",
+      "pushFromGithubOr": "Déan push ó GitHub nó GitLab agus tógann agus ritheann Soroi Deploy í ar an bhfreastalaí seo.",
+      "newApp": "Aip nua",
+      "watchTheFirstDeploy": "Féach ar an gcéad imscaradh",
+      "openApp": "Oscail an aip"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Tarlaíonn seo, san ord seo, nuair a sheolann tú:",
+      "back": "Siar",
+      "launchFor": "Seol ar {price}",
+      "nowPlusMonthly": "{once} anois + {monthly}/mí"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Dún",
+      "gitConnected": "Tá {provider} ceangailte. Roghnaigh stór in Aip nua."
+    },
+    "settings": {
+      "settings": "Socruithe",
+      "yourAccountWorkspaceAnd": "Do chuntas, do spás oibre agus do ghníomhairí."
+    },
+    "appsNew": {
+      "moveTitle": "Bog {name}",
+      "title": "Aip nua",
+      "moveDescription": "Imscar an stór céanna ar fhreastalaí nua. Scrios an tseanaip nuair a bhíonn an aip nua beo.",
+      "description": "Roghnaigh stór agus freastalaí. Tógann Soroi Deploy í, tugann sé HTTPS di agus imscarann sé gach push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Cúltacaí laethúla",
+      "turnOffAndDelete": "Múch agus scrios na cúltacaí",
+      "turnOnBackups": "Cuir cúltacaí ar siúl"
+    },
+    "dangerZone": {
+      "dangerZone": "Crios contúirte",
+      "eachChangeShowsIts": "Taispeánann gach athrú a phlean cruinn sula ritheann sé.",
+      "resize": "Athraigh méid",
+      "changeVcpuMemoryAnd": "Athraigh vCPU, cuimhne agus diosca. Caithfidh an freastalaí a bheith múchta.",
+      "rebuild": "Atóg",
+      "eraseTheDiskAnd": "Glan an diosca agus suiteáil córas oibriúcháin nua. Fanann na IPanna.",
+      "delete": "Scrios",
+      "deleteTheServerIts": "Scrios an freastalaí, a dhiosca agus a IPanna uathscriosta. Fanann na himleabhair."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Scrios an freastalaí",
+      "deleting": "Tá an freastalaí “{name}” á scriosadh."
+    },
+    "diskChoice": {
+      "disk": "Diosca",
+      "cpuMemoryAndDisk": "CPU, cuimhne agus diosca",
+      "growTheDiskTo": "Méadaigh an diosca go {targetDiskGb} GB gan costas breise. Ní féidir leat dul ar ais go {type} ná go cineál ar bith le diosca níos lú.",
+      "cpuAndMemoryOnly": "CPU agus cuimhne amháin",
+      "keepTheGbDisk": "Coinnigh an diosca {currentDiskGb} GB. Is féidir leat dul ar ais go {type} níos déanaí."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Diosca in úsáid",
+      "gbFree": "{label} · {memoryGb} GB saor",
+      "buildsFailWhenNo": "Teipeann ar thógálacha nuair nach mbíonn spás fágtha. Bain aipeanna nach n-úsáideann tú, nó athraigh an freastalaí go diosca níos mó.",
+      "theDiskIsAlmost": "Tá an diosca beagnach lán.",
+      "theDiskIsFilling": "Tá an diosca ag líonadh."
+    },
+    "launchServerWizard": {
+      "launchServer": "Seol freastalaí",
+      "pickWhereItRuns": "Roghnaigh cá ritheann sé agus cé chomh mór is atá sé. Suiteálann Soroi Deploy Ubuntu agus ullmhaíonn sé é d'aipeanna le Docker, HTTPS agus a ghníomhaire. Feiceann tú an plean agus an praghas míosúil sula dtosaíonn aon rud.",
+      "location": "Suíomh",
+      "serverType": "Cineál freastalaí",
+      "sshKeys": "Eochracha SSH",
+      "theseKeysCanLog": "Is féidir leis na heochracha seo logáil isteach mar root.",
+      "networkingFirewallsAndBackups": "Líonrú, ballaí dóiteáin agus cúltacaí",
+      "firewallsAreOnBy": "Bíonn ballaí dóiteáin ar siúl de réir réamhshocraithe.",
+      "name": "Ainm",
+      "alsoTheHostnameLowercase": "An t-óstainm freisin. Litreacha beaga, digití agus fleiscíní.",
+      "serverName": "Ainm an fhreastalaí",
+      "advancedPrivateNetworkVolumes": "Ardsocruithe: líonra príobháideach, imleabhair agus socrúchán",
+      "privateNetwork": "Líonra príobháideach",
+      "volumesAndPlacement": "Imleabhair agus socrúchán",
+      "attachFreeVolumesFrom": "Ceangail imleabhair shaora ón suíomh seo. Coinníonn grúpa socrúcháin scaipthe na freastalaithe ar óstaigh éagsúla.",
+      "queueLaunch": "Cuir an seoladh sa scuaine",
+      "youCanCancelIt": "Is féidir leat é a chealú ar an leathanach Freastalaithe go dtí go dtosaíonn sé."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "In aghaidh na míosa, gan CBL",
+      "about": "thart ar {price}/u, billeáilte in aghaidh na huaire, le huasteorainn mhíosúil",
+      "launchServer": "Seol freastalaí",
+      "queueLaunch": "Cuir an seoladh sa scuaine",
+      "youReviewTheExact": "Déanann tú athbhreithniú ar an bplean cruinn sula ritheann aon rud."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Teiliméadracht bheo",
+      "theServerIsOff": "Tá an freastalaí múchta. Tosaíonn an teiliméadracht arís nuair a ritheann sé.",
+      "cpuAllCores": "CPU, gach croí",
+      "networkIn": "Líonra isteach",
+      "networkOut": "Líonra amach",
+      "memoryUsedLast24": "Cuimhne in úsáid, na 24 uair an chloig seo caite",
+      "diskUsedLast24": "Diosca in úsáid, na 24 uair an chloig seo caite",
+      "unavailable": "níl teiliméadracht ar fáil",
+      "every": "gach {seconds} s · na 5 nóiméad seo caite"
+    },
+    "locationPicker": {
+      "location": "Suíomh",
+      "noServerTypesAre": "Níl aon chineál freastalaí ar fáil anseo faoi láthair.",
+      "soldOut": "díolta amach",
+      "types": "{count, plural, one {# chineál} two {# chineál} few {# chineál} many {# gcineál} other {# cineál}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Stair"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Níl na méadrachtaí ar fáil faoi láthair. Bain triail eile as i gceann nóiméid.",
+      "cpuAllCores": "CPU, gach croí",
+      "networkIn": "Líonra isteach",
+      "networkOut": "Líonra amach",
+      "memoryUsed": "Cuimhne in úsáid",
+      "diskUsed": "Diosca in úsáid"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Grúpa socrúcháin",
+      "none": "Dada"
+    },
+    "powerMenu": {
+      "power": "Cumhacht",
+      "cutsThePowerAt": "Gearrann sé an chumhacht láithreach",
+      "resetServer": "Athshocraigh an freastalaí",
+      "powerOffServer": "Gearr cumhacht an fhreastalaí"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Líonra príobháideach",
+      "noPrivateNetwork": "Gan líonra príobháideach",
+      "publicIpsAreEnough": "Is leor IPanna poiblí d'aipeanna.",
+      "noNetworkHasA": "Níl fo-líonra ag aon líonra in {zone}.",
+      "noNetworkInThisZone": "Níl fo-líonra ag aon líonra sa chrios seo."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Atóg",
+      "pickTheOperatingSystem": "Roghnaigh an córas oibriúcháin. Taispeánann an chéad chéim eile go díreach cad a scriosfar.",
+      "pickAnImage": "Roghnaigh íomhá",
+      "cancel": "Cealaigh",
+      "reviewRebuild": "Athbhreithnigh an t-atógáil",
+      "rebuildServer": "Atóg an freastalaí",
+      "title": "Atóg “{name}”"
+    },
+    "renameServerDialog": {
+      "rename": "Athainmnigh",
+      "renameServer": "Athainmnigh an freastalaí",
+      "theOsHostnameOn": "Fanann óstainm an chórais oibriúcháin ar an bhfreastalaí mar atá.",
+      "name": "Ainm",
+      "cancel": "Cealaigh",
+      "renamed": "Athainmnithe go “{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Athraigh méid",
+      "theTypeChangesOnly": "Ní athraíonn an cineál ach nuair a bhíonn an freastalaí múchta. Fanann do shonraí.",
+      "pickAServerType": "Roghnaigh cineál freastalaí",
+      "isOutOfStock": "Tá {upperCase} díolta amach anseo. Seiceálann Soroi Deploy gach {STOCK_CHECK_MINUTES} nóiméad. Nuair a bhíonn sé ar fáil, múchann Soroi Deploy an freastalaí, athraíonn sé a mhéid agus tosaíonn sé arís é, mar sin bí ag súil le timpeall 1–2 nóiméad briste ag an nóiméad sin. Má bhíonn an freastalaí múchta ansin, fanann sé múchta. Is féidir leat é a chealú ar an leathanach Freastalaithe go dtí go dtosaíonn sé.",
+      "shutTheServerDown": "Múch an freastalaí ar dtús. Iarrann Soroi Deploy ar an gcóras oibriúcháin stopadh, mar sin ní chailltear aon rud.",
+      "cancel": "Cealaigh",
+      "queueResize": "Cuir an t-athrú méide sa scuaine",
+      "shutDownServer": "Múch an freastalaí",
+      "reviewResize": "Athbhreithnigh an t-athrú méide",
+      "resizeServer": "Athraigh méid an fhreastalaí",
+      "queued": "Tá athrú méide “{name}” sa scuaine. Déanann Soroi Deploy é nuair a bhíonn sé ar fáil.",
+      "title": "Athraigh méid “{name}”",
+      "outOfStockLast": "díolta amach ({last})",
+      "outOfStock": "díolta amach",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Aip nua",
+      "sharedPostgresUpTo": "Postgres comhroinnte, suas le {mb}",
+      "noSharedPostgresYet": "Níl Postgres comhroinnte ann fós",
+      "appsUseTheSystem": "· úsáideann aipeanna {apps}, coinníonn an córas {system}, {free} saor as {total}",
+      "noAppsHereYet": "Níl aipeanna anseo fós.",
+      "n24HCpu": "24 u: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Aipeanna ar an bhfreastalaí seo ({count})",
+      "average": "Na 24 u seo caite: CPU {cpu}% agus cuimhne {memory}% ar an meán.",
+      "dockerHttpsAndThe": "Ritheann Docker, HTTPS agus gníomhaire Soroi Deploy anseo. Is féidir le go leor aipeanna beaga é a roinnt."
+    },
+    "serverBillingCard": {
+      "billing": "Billeáil",
+      "excludesVatBilledHourly": "Gan CBL. Billeáilte in aghaidh na huaire, suas leis an bpraghas míosúil.",
+      "thisMonthSoFar": "An mhí seo go dtí seo",
+      "perMonth": "In aghaidh na míosa"
+    },
+    "serverDetail": {
+      "servers": "Freastalaithe"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Seol freastalaí",
+      "servers": "Freastalaithe",
+      "cloudServersInYour": "Freastalaithe néil i do spás oibre, billeáilte in aghaidh na huaire.",
+      "noServersYet": "Níl freastalaithe ann fós",
+      "launchAServerIn": "Seol freastalaí in aon cheann de sé shuíomh. Bíonn sé réidh i gceann nóiméid nó mar sin."
+    },
+    "serverNetworkCard": {
+      "network": "Líonra",
+      "noPublicIp": "Gan IP poiblí.",
+      "rdns": "rDNS",
+      "privateNetworks": "Líonraí príobháideacha",
+      "firewalls": "Ballaí dóiteáin",
+      "volumes": "Imleabhair",
+      "gb": "{sizeGb} GB",
+      "address": "Seoladh {family}",
+      "notSet": "gan socrú"
+    },
+    "serverSpecsCard": {
+      "specs": "Sonraíochtaí",
+      "dailyBackups": "Cúltacaí laethúla",
+      "type": "Cineál",
+      "memory": "Cuimhne",
+      "disk": "Diosca",
+      "architecture": "Ailtireacht",
+      "image": "Íomhá",
+      "customImage": "Íomhá shaincheaptha",
+      "created": "Cruthaithe",
+      "window": "Fuinneog {window} UTC",
+      "off": "As"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Logáil isteach mar root le ceann de do <link>chuid eochracha SSH</link>.",
+      "logInToThe": "Logáil isteach sa fhreastalaí",
+      "noPublicIp": "Gan IP poiblí."
+    },
+    "serverTypePicker": {
+      "serverType": "Cineál freastalaí",
+      "locked": "Faoi ghlas"
+    },
+    "serverTypeTile": {
+      "mo": "/mí",
+      "outOfStockQueue": "Díolta amach · scuaine",
+      "notAvailableIn": "Níl sé ar fáil in {city} faoi láthair.",
+      "disk": "Diosca",
+      "traffic": "Trácht",
+      "locked": "Faoi ghlas",
+      "notIn": "Ní in {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Cuimhne {label} · {round}%",
+      "diskGbFree": "Diosca {label} · {round}% · {memoryGb} GB saor",
+      "cpu2": "CPU",
+      "mem": "Cuimh.",
+      "disk": "Diosca",
+      "used": "{name}: {percent}% in úsáid"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Ní shocraíonn Soroi Deploy pasfhocal root riamh, mar sin teastaíonn eochair uait chun logáil isteach."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Stair stoic á lódáil…",
+      "stockHistoryIsUnavailable": "Níl stair an stoic ar fáil faoi láthair.",
+      "latestInStockUtc": "Ar fáil go deireanach, UTC",
+      "label": "Cathain a bhí sé ar fáil sna {days} lá seo caite"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Ag fanacht le stoc",
+      "queued": "Sa scuaine",
+      "failed": "Theip air: {error}",
+      "open": "Oscail",
+      "history": "Stair",
+      "cancel": "Cealaigh",
+      "description": "Seiceálann Soroi Deploy gach {minutes} nóiméad agus ritheann sé gach ceann chomh luath agus a bhíonn stoc ina shuíomh.",
+      "launchIn": "seol <type>{type}</type> in {city}",
+      "resizeIn": "athraigh go <type>{type}</type> in {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Níl imleabhar saor in {city}. Ní cheanglaíonn imleabhair ach le freastalaithe ina suíomh féin.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "gan rialacha: blocálann sé gach trácht isteach",
+      "newAllowsSsh22": "Nua. Ceadaíonn sé SSH (22) agus ping ó áit ar bith."
+    },
+    "launch": {
+      "typeServer": "Freastalaí {type}",
+      "backups": "Cúltacaí",
+      "primaryIpv4": "IPv4 príomhúil",
+      "primaryIpv6": "IPv6 príomhúil",
+      "pickALocation": "Roghnaigh suíomh.",
+      "pickTypeIn": "Roghnaigh cineál freastalaí atá ar fáil in {city}.",
+      "noUbuntu": "Níl íomhá Ubuntu ar fáil do {type}.",
+      "addOrPickAn": "Cuir eochair SSH leis nó roghnaigh ceann.",
+      "turnOnIpv4Or": "Cuir IPv4 nó IPv6 ar siúl, nó roghnaigh líonra príobháideach, ionas gur féidir leat an freastalaí a bhaint amach.",
+      "checkTheName": "Seiceáil an t-ainm.",
+      "launching": "“{name}” á sheoladh.",
+      "queued": "Tá “{name}” sa scuaine. Seolann Soroi Deploy é nuair a bhíonn stoc in {city}.",
+      "firewallsX86": "Ceadaíonn “{name}” SSH (22) agus ping, ceadaíonn “web” HTTP (80) agus HTTPS (443). Blocáiltear gach trácht eile isteach, agus tá na calafoirt ríomhphoist amach dúnta.",
+      "firewallsArm": "Ceadaíonn “{name}” SSH (22) agus ping. Blocáiltear gach trácht eile isteach.",
+      "changeLater": "Athraigh iad níos déanaí faoi <link>Ballaí dóiteáin</link>.",
+      "privateNetworkZone": "Labhraíonn freastalaithe in {zone} thairis gan trácht poiblí.",
+      "privateNetworkSameZone": "Labhraíonn freastalaithe sa chrios céanna thairis gan trácht poiblí.",
+      "location": "Suíomh",
+      "type": "Cineál",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Tosú",
+      "network": "Líonra",
+      "firewalls": "Ballaí dóiteáin",
+      "volumes": "Imleabhair",
+      "placement": "Socrúchán",
+      "name": "Ainm",
+      "queueHint": "Díolta amach in {city}. Seolann Soroi Deploy é chomh luath agus a bhíonn stoc ann, ag seiceáil gach {minutes} nóiméad. Ní thosaíonn an bhilleáil go dtí sin.",
+      "queueTitle": "Cuir “{name}” sa scuaine?",
+      "queueDescription": "Tá {type} díolta amach in {city}. Seiceálann Soroi Deploy gach {minutes} nóiméad agus seolann sé an freastalaí chomh luath agus a bhíonn stoc ann. Ní thosaíonn an bhilleáil go dtí sin.",
+      "thisType": "An cineál seo",
+      "perMonth": "In aghaidh na míosa"
+    },
+    "networkOptions": {
+      "publicIpv4": "IPv4 poiblí",
+      "reachableFromEverywhereApps": "Inrochtana ó áit ar bith. Teastaíonn sé ó aipeanna agus ó fhearainn.",
+      "publicIpv6": "IPv6 poiblí",
+      "dailyBackups": "Cúltacaí laethúla",
+      "backupsHint": "Coinníonn sé an 7 is déanaí. Cuireann sé {percent}% le praghas an fhreastalaí.",
+      "free": "saor in aisce"
+    },
+    "power": {
+      "poweron": "Cuir ar siúl",
+      "shutdown": "Múch",
+      "reboot": "Atosaigh",
+      "reset": "Athshocraigh",
+      "poweroff": "Gearr an chumhacht"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Ar siúl"
+    },
+    "serverSummaryStrip": {
+      "servers": "Freastalaithe",
+      "running": "Ag rith",
+      "monthlyRunRate": "Ráta míosúil"
+    },
+    "stockStatus": {
+      "waiting": "Ag fanacht le stoc",
+      "launching": "Á sheoladh",
+      "stopping": "Á mhúchadh",
+      "resizing": "Ag athrú méide",
+      "starting": "Ag tosú",
+      "done": "Déanta",
+      "failed": "Theip air",
+      "cancelled": "Cealaithe"
+    },
+    "stock": {
+      "briefly": "go hachomair",
+      "forMinutes": "ar feadh {minutes} nóim",
+      "forHours": "ar feadh {hours} uair",
+      "lastInStock": "Ar stoc go deireanach {ago}",
+      "lastInStockFor": "Ar stoc go deireanach {ago}, {spell}",
+      "notSeenSince": "Níl ar stoc ó {day}",
+      "noHistory": "Níl stair stoic ann fós.",
+      "openSpell": "ó {since} · ar stoc anois",
+      "tracking": "Á rianú ó {day}.",
+      "summary": "Ar stoc {count, plural, =1 {uair amháin} =2 {faoi dhó} one {# uair} two {# uair} few {# huaire} many {# n-uaire} other {# uair}} sna {days} lá deiridh, {total} san iomlán. An uair dheireanach: {last}.",
+      "notInStock": "Níl ar stoc sna {days} lá deiridh. Feicthe go deireanach {day}.",
+      "notSeen": "Níl ar stoc ó {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Níl léargais ann fós. Tóg ceann ó leathanach freastalaí.",
+      "snapshot": "Léargas",
+      "gbDisk": "Diosca {diskSizeGb} GB · {architecture}",
+      "operatingSystem": "Córas oibriúcháin",
+      "snapshotCount": "Léargas ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Córas oibriúcháin",
+      "version": "Leagan"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Ardroghanna"
+    },
+    "appShell": {
+      "skipToContent": "Léim chuig an ábhar"
+    },
+    "commandButton": {
+      "openCommandPalette": "Oscail an pailéad orduithe",
+      "searchOrJumpTo": "Cuardaigh nó léim chuig…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Príomhúil",
+      "more": "Tuilleadh",
+      "navigation": "Nascleanúint"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Níl aon rud ag freagairt ag an seoladh seo. B'fhéidir gur bogadh é, nó nár seoladh riamh é.",
+      "backToMissionControl": "Ar ais chuig an lárionad rialaithe"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Do chuid aipeanna, do fhreastalaí"
+    },
+    "sidebarNav": {
+      "main": "Príomh",
+      "account": "Cuntas"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Forbhreathnú Soroi Deploy"
+    },
+    "errorPage": {
+      "backToMissionControl": "Ar ais chuig an lárionad rialaithe"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Gan aipeanna} one {# aip} two {# aip} few {# aip} many {# n-aip} other {# aip}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Cuir eochair SSH leis",
+      "pasteThePublicKey": "Greamaigh an eochair phoiblí ó do chomhad .pub. Cuireann Soroi Deploy í ar na freastalaithe a sheolann tú.",
+      "name": "Ainm",
+      "forExampleTheComputer": "Mar shampla, an ríomhaire a bhfuil an eochair air.",
+      "publicKey": "Eochair phoiblí",
+      "startsWithSshEd25519": "Tosaíonn sé le ssh-ed25519, ssh-rsa nó ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… tusa@riomhaire",
+      "cancel": "Cealaigh"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Scrios eochair SSH"
+    },
+    "sshKeyList": {
+      "actions": "Gníomhartha",
+      "sshKeys": "Eochracha SSH",
+      "publicKeysThatSoroi": "Eochracha poiblí a chuireann Soroi Deploy ar na freastalaithe a sheolann tú.",
+      "noSshKeysYet": "Níl eochracha SSH ann fós",
+      "addAKeyTo": "Cuir eochair leis chun freastalaithe a sheoladh ar féidir leat rochtain a fháil orthu"
+    },
+    "added": "Cuireadh an eochair SSH “{name}” leis.",
+    "deleted": "Scriosadh an eochair SSH “{name}”.",
+    "deleteLabel": "Scrios an eochair SSH {name}"
+  },
+  "suite": {
+    "switchApp": "Athraigh aip",
+    "switchAppShortcut": "Athraigh aip (⌘K)",
+    "switchTo": "Athraigh go…",
+    "noAppMatches": "Níl aip ar bith ag teacht leis.",
+    "youAreHere": "Tá tú anseo",
+    "soroiApps": "Aipeanna Soroi",
+    "accountSettings": "Socruithe cuntais",
+    "signOut": "Sínigh amach",
+    "yourMenu": "Do roghchlár",
+    "reportBug": "Tuairiscigh fabht",
+    "reportThanks": "Go raibh maith agat",
+    "reportReceived": "Fuaireamar do thuairisc agus breathnóimid uirthi.",
+    "close": "Dún",
+    "cancel": "Cealaigh",
+    "reportWhatWentWrong": "Cad a chuaigh mícheart?",
+    "reportPlaceholder": "Cad a rinne tú, cad a bhí súil agat leis, agus cad a tharla?",
+    "reportEmail": "Ríomhphost le haghaidh freagra (roghnach)",
+    "reportFailed": "Níor seoladh an tuairisc. Bain triail eile as i gceann nóiméid.",
+    "reportSend": "Seol an tuairisc",
+    "couldNotSwitch": "Níorbh fhéidir athrú",
+    "workspace": "Spás oibre",
+    "managePeople": "Bainistigh daoine",
+    "newWorkspace": "Spás oibre nua",
+    "notFoundTitle": "Níl a leithéid de leathanach ann",
+    "notFoundDescription": "D'fhéadfadh an nasc a bheith sean, nó bogadh an leathanach.",
+    "notFoundMissing": "B'fhéidir gur scriosadh é, nó baineann sé le spás oibre eile.",
+    "errorTitle": "Níor lódáil an leathanach seo",
+    "tryAgain": "Bain triail eile as",
+    "errorText": "Níorbh fhéidir le {app} an leathanach seo a lódáil. Tá do shonraí slán. Bain triail eile as i gceann nóiméad.",
+    "workspaces": "Spásanna oibre",
+    "switchToWorkspace": "Athraigh go {name}",
+    "itemsInWorkspace": "{items} in {name}"
+  },
+  "table": {
+    "name": "Ainm",
+    "status": "Stádas",
+    "type": "Cineál",
+    "location": "Suíomh",
+    "used": "In úsáid",
+    "lastBackup": "Cúltaca deireanach",
+    "perMonth": "In aghaidh na míosa",
+    "apps": "Aipeanna",
+    "created": "Cruthaithe",
+    "inboundRules": "Rialacha isteach",
+    "outboundRules": "Rialacha amach",
+    "servers": "Freastalaithe",
+    "usage": "Úsáid",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Méarlorg"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Taispeáin gach rud",
+      "noMatches": "Gan torthaí.",
+      "search": "Cuardaigh…"
+    },
+    "dialog": {
+      "close": "Dún"
+    },
+    "copyButton": {
+      "copiedLabel": "Cóipeáladh: {label}",
+      "copyLabel": "Cóipeáil: {label}",
+      "copied": "Cóipeáladh",
+      "copy": "Cóipeáil"
+    },
+    "dataTable": {
+      "nothingHereYet": "Níl aon rud anseo fós."
+    },
+    "select": {
+      "select": "Roghnaigh…"
+    },
+    "commandSnippet": {
+      "label": "Ordú: {label}"
+    },
+    "liveChart": {
+      "label": "Cairt: {label}"
+    },
+    "status": {
+      "running": "Ag rith",
+      "starting": "Ag tosú",
+      "stopping": "Ag stopadh",
+      "off": "As",
+      "error": "Earráid",
+      "awaitingApproval": "Ag fanacht le ceadú"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Clóscríobh <code>{text}</code> chun deimhniú"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Greamaigh é i Claude Code nó i ngníomhaire eile atá ceangailte le freastalaí MCP Soroi Deploy. Aimsíonn sé na freastalaithe agus na haipeanna a bhfuil tionchar orthu trí Soroi Deploy, cuireann sé paiste ar chód na haipe, agus tugann sé orduithe an fhreastalaí duit.",
+      "copyPromptForAi": "Cóipeáil leid don AI"
+    },
+    "deckCard": {
+      "new": "Nua",
+      "showTheFix": "Taispeáin an deisiú",
+      "notStated": "Níor luadh",
+      "madePublic": "Poiblíodh",
+      "fixReleased": "Eisíodh deisiú",
+      "notTaggedYet": "Gan chlib fós",
+      "noFixYet": "Gan deisiú fós",
+      "noFixedVersionYet": "Gan leagan deisithe fós",
+      "replaces": ". Cuireann sé in ionad {count, plural, one {# phaiste níos sine} two {# phaiste níos sine} few {# phaiste níos sine} many {# bpaiste níos sine} other {# paiste níos sine}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Paistí criticiúla"
+    },
+    "patchPanel": {
+      "close": "Dún"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Leochaileachtaí criticiúla an tseachtain seo",
+      "allVulnerabilities": "Gach leochaileacht",
+      "noFixedVersionYet": "Gan leagan deisithe fós"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Leochaileachtaí",
+      "noCriticalPatches": "Gan paistí criticiúla",
+      "theLast30Days": "Na 30 lá deiridh.",
+      "noneExploitedInThe": "Níor baineadh leas as ceann ar bith go gníomhach fós.",
+      "feedsNotReadYet": "Níor léadh na fothaí fós",
+      "nothingCriticalCameOut": "Níor tháinig aon rud criticiúil amach do PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu ná Arch sna 30 lá deiridh.",
+      "theFirstReadOf": "Ritheann an chéad léamh de na fothaí sa chúlra agus tógann sé cúpla nóiméad.",
+      "newSince": "{count, plural, one {# nua} two {# nua} few {# nua} many {# nua} other {# nua}} ó do chuairt dheireanach, {ago}.",
+      "nothingNew": "Faic nua ó do chuairt dheireanach, {ago}.",
+      "critical": "{count, plural, one {# paiste criticiúil} two {# phaiste criticiúla} few {# phaiste criticiúla} many {# bpaiste criticiúla} other {# paiste criticiúil}} don ghnáthchruach gréasáin.",
+      "exploited": "{count, plural, one {# á saothrú cheana} two {# á saothrú cheana} few {# á saothrú cheana} many {# á saothrú cheana} other {# á saothrú cheana}} go gníomhach.",
+      "feedsRead": "Léadh na fothaí {ago}"
+    },
+    "copy": {
+      "command": "ordú"
+    },
+    "patchFacts": {
+      "fixedIn": "Deisithe i",
+      "noFixedVersionYet": "Gan leagan deisithe fós",
+      "madePublic": "Poiblíodh",
+      "fixReleased": "Eisíodh deisiú",
+      "notTaggedYet": "Gan chlib fós",
+      "noFixYet": "Gan deisiú fós"
+    },
+    "fixedIn": "Deisithe i {version}",
+    "patchCves": {
+      "fixes": "Deisíonn an paiste seo {count, plural, one {# leochaileacht} two {# leochaileacht} few {# leochaileacht} many {# leochaileacht} other {# leochaileacht}}",
+      "source": "Foinse"
+    },
+    "patchDetails": {
+      "andMore": " agus {count} eile",
+      "replaces": ". Cuireann sé in ionad {count, plural, one {# phaiste níos sine} two {# phaiste níos sine} few {# phaiste níos sine} many {# bpaiste níos sine} other {# paiste níos sine}}: má uasghrádaíonn tú chuig an gceann seo, deisítear a gcuid fadhbanna freisin."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Níl Deploy cumasaithe don spás oibre seo",
+      "hasNoDeploySetup": "Níl Deploy socraithe fós ag {workspaceName}. Athraigh go spás oibre a úsáideann Deploy, nó iarr ar a úinéir Deploy a chumasú dó.",
+      "signedInAs": "Sínithe isteach mar {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Tá do fhreastalaithe, bunachair shonraí agus sonraisc sa spás oibre seo. Bainistítear a ainm, a bhaill agus a chuirí in Soroi Account.",
+      "suspended": "Ar fionraí",
+      "thisWorkspaceIsSuspended": "Tá an spás oibre seo ar fionraí. Is féidir leat é a fheiceáil ach ní féidir leat é a athrú. Déan teagmháil leis an tacaíocht chun é a athbhunú.",
+      "manageInSoroiAccount": "Bainistigh in Soroi Account"
+    }
+  }
+}

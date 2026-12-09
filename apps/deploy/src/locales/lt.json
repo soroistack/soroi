@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Atidaryti Soroi Account",
+      "signedInAs": "Prisijungta kaip {email}. Profilį, slaptažodį, dviejų veiksnių patvirtinimą ir sesijas tvarkote Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Vienkartinis slaptažodis",
+      "passwordFor": "Slaptažodis:",
+      "throughTheSshTunnel": "Per SSH tunelį:",
+      "localConnectionString": "vietinio ryšio eilutė",
+      "copyItNowSoroi": "Nukopijuokite jį dabar. Soroi Deploy jį rodo tik kartą. Programa jį jau turi DATABASE_URL. Pametėte? Pakeiskite slaptažodį.",
+      "iSavedIt": "Išsaugojau",
+      "thePasswordFor": "Slaptažodis:",
+      "isReadyForYour": "paruoštas jūsų įrankiams. Soroi Deploy jį rodo vieną kartą.",
+      "revealOnce": "Parodyti kartą"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Duomenų bazės dar nėra",
+      "addADatabase": "Pridėti duomenų bazę",
+      "addDatabase": "Pridėti duomenų bazę",
+      "postgresDatabase": "Postgres duomenų bazė",
+      "backupsAndRestore": "Atsarginės kopijos ir atkūrimas",
+      "postgresStartsOnThe": "Postgres serveryje pasileis po minutės ar dviejų.",
+      "hostFromApps": "Serveris (iš programų)",
+      "database": "Duomenų bazė",
+      "user": "Naudotojas",
+      "size": "Dydis",
+      "connectionsNow": "Ryšiai dabar",
+      "lastBackup": "Paskutinė atsarginė kopija",
+      "theAppGets": "Programa gauna",
+      "theyShowAsKeys": ". Jie rodomi kaip raktai skirtuke „Aplinka“.",
+      "rotatePassword": "Keisti slaptažodį",
+      "deleteDatabase": "Ištrinti duomenų bazę",
+      "connectFromYourComputer": "Prisijungti iš savo kompiuterio",
+      "postgresIsNotOpen": "Postgres nėra atviras internetui. Jį pasiekiate per SSH su savo serverio raktu.",
+      "orOpenATunnel": "Arba atidarykite tunelį psql ar dbee:",
+      "psqlAsksForThe": "psql paklaus slaptažodžio. dbee atveju įrašykite jį vietoje PASSWORD. Parodykite jį kartą aukščiau arba pakeiskite, kad gautumėte naują.",
+      "restoredCopies": "Atkurtos kopijos",
+      "copiedOutOfA": "Nukopijuota iš atsarginės kopijos. Programa vis dar naudoja savo duomenų bazę: nukreipkite DATABASE_URL į kopiją arba patys nukopijuokite eilutes atgal.",
+      "deleteCopy": "Ištrinti kopiją"
+    },
+    "databaseAccessFacts": {
+      "role": "Vaidmuo",
+      "env": "Aplinka"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver ar DataGrip: įjunkite „Over SSH“ ir naudokite savo SSH raktą.",
+      "password": "Slaptažodis",
+      "revealItOnceAbove": "Parodykite jį kartą aukščiau"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Bendrinamos duomenų bazės",
+      "eachAppWithAccess": "Kiekviena prieigą turinti programa turi savo prisijungimo vaidmenį. Vaidmeniui nepriklauso jokios lentelės: duomenų bazės programa arba savininkas suteikia, ką jis gali skaityti. Nutraukus prieigą vaidmuo pašalinamas, o duomenys neištrinami.",
+      "usesTheDatabase": "{appName} naudoja duomenų bazę",
+      "of": "iš",
+      "endAccess": "Nutraukti prieigą",
+      "usesThisDatabase": "naudoja šią duomenų bazę"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Kur veikia Postgres",
+      "onThisServer": "Šiame serveryje",
+      "freeShared": "Nemokama, bendrinama",
+      "dedicatedDatabase": "Atskira duomenų bazė",
+      "notAvailableHere": "Čia negalima",
+      "itsOwnDatabaseAnd": "Atskira duomenų bazė ir naudotojas Postgres šalia jūsų programų. Su atsarginėmis kopijomis, atkuriama į bet kurią minutę. Geriausia mažoms programoms.",
+      "aSeparateDatabaseServer": "Atskiras duomenų bazės serveris su sava atmintimi ir disku, privačiame tinkle su serveriu. Didelėms ar apkrautoms duomenų bazėms."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Pašalinti šį Postgres",
+      "removePostgres": "Pašalinti Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Duomenų bazės",
+      "eachAppHasIts": "Kiekviena programa turi savo duomenų bazę ir naudotoją, kuris gali atidaryti tik ją. Programos pasiekia Postgres adresu dokkr-postgres:5432.",
+      "noDatabasesYet": "Duomenų bazių dar nėra.",
+      "restoredCopy": "Atkurta kopija"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Duomenų bazės",
+      "postgresUsedBy": "Postgres {version} · naudoja",
+      "free": "· Nemokama",
+      "server": "Serveris {name}",
+      "connections": "Ryšiai",
+      "memory": "Atmintis",
+      "lastWalArchived": "Paskutinis archyvuotas WAL",
+      "theAppsPostgresAnd": "Programoms ({mb}), Postgres ({mb2}) ir sistemai ({mb3}) reikia daugiau nei serverio {mb4}. Padidinkite serverį arba perkelkite programą.",
+      "noAppsYet": "programų dar nėra"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres serveryje {serverName}",
+      "usedBy": "naudoja {usedByText}",
+      "off": "Išjungta",
+      "noneYet": "Dar nėra",
+      "postgresOnYourApp": "Postgres jūsų programų serveriuose",
+      "onYourAppServers": "Jūsų programų serveriuose",
+      "onePostgresPerServer": "Vienas Postgres kiekviename serveryje, bendras jo programoms. Kiekviena programa turi savo duomenų bazę ir naudotoją.",
+      "postgresOnAppServers": "Postgres programų serveriuose",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Programų dar nėra"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Atidarykite tunelį (palikite jį veikti)",
+      "n2ConnectWithPsql": "2. Prisijunkite su psql kitame terminale",
+      "orConnectDbeeIn": "Arba prijunkite dbee Neovim prie šio URL"
+    },
+    "tab": {
+      "itsServer": "jos serveris",
+      "give": "Suteikite programai {app} savo Postgres duomenų bazę serveryje {server}. Nemokama, su atsarginėmis kopijomis ir pasiekiama tik šio serverio programoms. Soroi Deploy nustato DATABASE_URL už jus.",
+      "postgresIsOnIts": "Postgres jau ruošiamas. Slaptažodis čia bus parodytas vieną kartą.",
+      "onShared": "Bendrame serverio {server} Postgres. Prisijungti gali tik šio serverio programos.",
+      "backupsOffHere": "Atsarginės kopijos čia išjungtos",
+      "noneYet": "Dar nėra",
+      "newPasswordSetThe": "Naujas slaptažodis nustatytas. Programa su juo pasileidžia iš naujo. Parodykite jį kartą aukščiau.",
+      "theDatabaseIsBeing": "Duomenų bazė trinama. Atsarginės kopijos ją saugo, kol nebegalioja.",
+      "theCopyIsBeing": "Kopija trinama."
+    },
+    "settings": {
+      "sshHost": "SSH serveris",
+      "sshUser": "SSH naudotojas",
+      "host": "Serveris",
+      "port": "Prievadas",
+      "database": "Duomenų bazė",
+      "user": "Naudotojas"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Prieiga baigiasi. Vaidmuo pašalinamas, duomenys neištrinami."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Bendras Postgres šalinamas.",
+      "description": "Joje neliko nė vienos duomenų bazės. Pašalinus serveryje atsilaisvins {memory} atminties. Vėliau pridėta duomenų bazė paleis naują."
+    },
+    "sharedDatabases": {
+      "noApp": "Nėra programos"
+    },
+    "sharedDetail": {
+      "upTo": "iki {memory}",
+      "free": "{free} iš {total} lieka laisva serveryje",
+      "noneYet": "Dar nėra",
+      "archivingFailedSoroiDeploy": "Archyvuoti nepavyko. Soroi Deploy bandys dar kartą."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Ištrinti žurnalus",
+      "soroiDeployDeletesEvery": "Soroi Deploy ištrins visas saugomas šios programos eilutes. Programa toliau veikia, o naujos eilutės rodomos kaip anksčiau."
+    },
+    "downloadLogsButton": {
+      "download": "Atsisiųsti"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Tiesioginis srautas sustojo",
+      "live": "Tiesiogiai",
+      "connecting": "Jungiamasi",
+      "timesInUtcKept": "Laikas UTC. Saugoma {RETENTION_DAYS} d.",
+      "shownLines": "rodomos eilutės",
+      "newLinesStoppedComing": "Naujos eilutės nebeateina: {message} Įkelkite puslapį iš naujo ir bandykite dar kartą.",
+      "appLogs": "Programos žurnalai",
+      "loadOlderLines": "Įkelti senesnes eilutes",
+      "newVersion": "Nauja versija",
+      "jumpToLatest": "Į naujausią"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Ieškokite žurnaluose, tada spauskite Enter",
+      "searchLogs": "Ieškoti žurnaluose",
+      "clearSearch": "Išvalyti paiešką",
+      "level": "Lygis",
+      "all": "Visi",
+      "warningsAndErrors": "Įspėjimai ir klaidos",
+      "errors": "Klaidos",
+      "allOutput": "Visa išvestis",
+      "standardOutput": "Standartinė išvestis",
+      "errorOutput": "Klaidų išvestis",
+      "soroiDeployEvents": "Soroi Deploy įvykiai"
+    },
+    "clear": {
+      "title": "Ištrinti programos {app} žurnalus?",
+      "deleted": "Ištrinta {count, plural, one {# eilutė} few {# eilutės} many {# eilutės} other {# eilučių}}."
+    },
+    "download": {
+      "cut": "Išsaugotos naujausios {count} eil.",
+      "couldNotSaveThe": "Nepavyko išsaugoti žurnalų."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {Rodoma # eilutė} few {Rodomos # eilutės} many {Rodoma # eilutės} other {Rodoma # eilučių}}",
+      "noOlderLinesMatch": "Senesnių atitinkančių eilučių nėra.",
+      "start": "Saugomo žurnalo pradžia. Soroi Deploy saugo {days} d.",
+      "noLinesMatchNew": "Atitinkančių eilučių nėra. Naujos atitinkančios eilutės pasirodys čia.",
+      "noLogsYetWhat": "Žurnalų dar nėra. Ką programa išveda, čia pasirodo po sekundės."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Vykdyti patvirtintą planą",
+      "reject": "Atmesti",
+      "approve": "Patvirtinti",
+      "soroiDeployRunsThe": "Soroi Deploy vykdo planą iš karto po patvirtinimo.",
+      "approveAndRun": "Patvirtinti ir vykdyti",
+      "cost": "Kaina:"
+    },
+    "approvalBatchBar": {
+      "selected": "Pasirinkta {count, plural, one {# planas} few {# planai} many {# plano} other {# planų}}",
+      "destructivePlansAreApproved": "· pavojingi planai tvirtinami po vieną",
+      "reject": "Atmesti {count}",
+      "nothingInThemRuns": "Niekas iš jų nevykdoma. Agentai turi suplanuoti pakeitimus iš naujo.",
+      "approve": "Patvirtinti {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy patvirtina juos visus ir vykdo vieną po kito.",
+      "total": "Iš viso:",
+      "leftOutOpenEach": "{count, plural, one {# pavojingas planas praleistas} few {# pavojingi planai praleisti} many {# pavojingo plano praleista} other {# pavojingų planų praleista}}: {join}. Atidarykite kiekvieną ir patvirtinkite atskirai."
+    },
+    "approvalDetail": {
+      "approvals": "Patvirtinimai",
+      "destructive": "Pavojinga",
+      "paid": "Mokama",
+      "whatHappens": "Kas įvyks",
+      "exactlyTheseChangesRun": "Patvirtinus bus vykdomi būtent šie pakeitimai. Įvesties po patvirtinimo pakeisti negalima.",
+      "steps": "Žingsniai",
+      "eachStepSStatus": "Kiekvieno žingsnio būsena vykdymo metu.",
+      "total": "Iš viso",
+      "thisChangeIsFree": "Šis pakeitimas nemokamas.",
+      "planned": "Suplanuota {date}"
+    },
+    "approvalList": {
+      "approvals": "Patvirtinimai",
+      "changesThatWaitFor": "Pakeitimai, laukiantys žmogaus. DI agentai gali planuoti mokamus ar pavojingus pakeitimus, bet patvirtinti juos galite tik jūs.",
+      "nothingWaitsForYou": "Niekas jūsų nelaukia",
+      "whenAnAgentPlans": "Kai agentas suplanuoja mokamą ar pavojingą pakeitimą, jis atsiranda čia.",
+      "plansFrom": "{count} planai iš {describePlanActor} ·",
+      "waiting": "{count, plural, one {Laukia # planas} few {Laukia # planai} many {Laukia # plano} other {Laukia # planų}}"
+    },
+    "approvalRow": {
+      "destructive": "Pavojinga",
+      "paid": "Mokama",
+      "select": "Pasirinkti „{summary}“"
+    },
+    "expiryCountdown": {
+      "expires": "Baigiasi {utc}",
+      "expiresIn": "Baigiasi po",
+      "expired": "Pasibaigęs"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "planai laukia patvirtinimo"
+    },
+    "cost": {
+      "free": "Nemokamai",
+      "monthly": "{price}/mėn.",
+      "nowPlusMonthly": "{once} dabar + {monthly}",
+      "onceNow": "{once} dabar, vieną kartą"
+    },
+    "actor": {
+      "mcp": "{agent} per MCP",
+      "anAgent": "Agentas",
+      "assistant": "Asistentas",
+      "user": "Žmogus Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Planas patvirtintas ir atliktas.",
+      "thePlanDidNot": "Planas nebuvo įvykdytas.",
+      "approvalFailedTryAgain": "Patvirtinti nepavyko. Bandykite dar kartą.",
+      "planRejectedNothingChanged": "Planas atmestas. Niekas nepasikeitė.",
+      "rejectFailedTryAgain": "Atmesti nepavyko. Bandykite dar kartą.",
+      "approveADestructiveChange": "Patvirtinti pavojingą pakeitimą?",
+      "approveThisChange": "Patvirtinti šį pakeitimą?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Patvirtinti nepavyko. Bandykite dar kartą.",
+      "didNotRun": "nebuvo įvykdytas.",
+      "approvedDone": "{count, plural, one {# planas patvirtintas ir atliktas} few {# planai patvirtinti ir atlikti} many {# plano patvirtinta ir atlikta} other {# planų patvirtinta ir atlikta}}.",
+      "partlyDone": "{count, plural, one {# planas atliktas} few {# planai atlikti} many {# plano atlikta} other {# planų atlikta}}, {failed} ne: {reasons}",
+      "rejected": "{count, plural, one {# planas atmestas} few {# planai atmesti} many {# plano atmesta} other {# planų atmesta}}.",
+      "rejectFailedTryAgain": "Atmesti nepavyko. Bandykite dar kartą.",
+      "rejectTitle": "Atmesti {count, plural, one {# planą} few {# planus} many {# plano} other {# planų}}?",
+      "approveTitle": "Patvirtinti {count, plural, one {# pakeitimą} few {# pakeitimus} many {# pakeitimo} other {# pakeitimų}}?",
+      "approveAndRun": "Patvirtinti ir vykdyti {count}"
+    },
+    "detail": {
+      "monthlyCost": "Mėnesio kaina"
+    },
+    "planStatus": {
+      "approved": "Patvirtinta",
+      "running": "Vykdoma",
+      "done": "Atlikta",
+      "rejected": "Atmesta",
+      "failed": "Nepavyko",
+      "expired": "Pasibaigęs"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Diegti",
+      "manage": "Valdyti",
+      "deployNewestOn": "Diegti naujausią šakos {branch} commit",
+      "deployNewest": "Diegti naujausią šakos commit",
+      "deployPending": "Diegti {image}, kuris laukia diegimo",
+      "deployTheCurrentImage": "Diegti dabartinį atvaizdą iš naujo",
+      "imageAppsDeployFrom": "Atvaizdo programos diegiamos iš CI. Žr. skirtuką CI.",
+      "start": "Paleisti",
+      "restart": "Paleisti iš naujo",
+      "stop": "Sustabdyti",
+      "deleteApp": "Ištrinti programą",
+      "stopApp": "Sustabdyti programą",
+      "restartApp": "Paleisti programą iš naujo"
+    },
+    "appCard": {
+      "noServer": "Nėra serverio",
+      "waitingForDns": "laukiama DNS",
+      "noDeploysYet": "Diegimų dar nėra",
+      "andMore": "ir dar {count}",
+      "noDomainAddOne": "Domeno dar nėra. Pridėkite jį programos skirtuke „Domenai“.",
+      "noDomain": "Domeno dar nėra."
+    },
+    "appDetail": {
+      "apps": "Programos",
+      "deploysByHand": "Diegia rankiniu būdu",
+      "waitingForDns": "laukiama DNS",
+      "deploysImagesFromCi": "Diegia atvaizdus iš CI",
+      "runsCiImagesYou": "Vykdo jūsų diegiamus CI atvaizdus",
+      "deploys": "Diegimai",
+      "logs": "Žurnalai",
+      "settings": "Nustatymai",
+      "environmentCount": "Aplinka ({count})",
+      "environment": "Aplinka",
+      "database": "Duomenų bazė",
+      "domains": "Domenai",
+      "metrics": "Metrikos"
+    },
+    "appList": {
+      "apps": "Programos",
+      "yourAppsTheServers": "Jūsų programos, jų bendri serveriai ir kiekvienas diegimas. Atlikite push į savo šaką ir Soroi Deploy ją išleis.",
+      "newApp": "Nauja programa"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Ko reikia jūsų programai",
+      "build": "Kūrimas",
+      "aDockerfileOrA": "Dockerfile arba package.json su build ir start skriptais. Soroi Deploy taip pat atpažįsta PHP, Python, Go ir statines svetaines.",
+      "port": "Prievadas",
+      "setThePortYour": "Nustatykite prievadą, kurio klausosi programa, ir klausykitės visose sąsajose (0.0.0.0), ne localhost. Programos, skaitančios PORT, veikia su bet kokia reikšme.",
+      "files": "Failai",
+      "eachDeployReplacesThe": "Kiekvienas diegimas pakeičia konteinerį. Įkeltus ir SQLite failus laikykite nuolatiniame aplanke, nustatomame programos nustatymuose. Įkėlimams, kurie turi išlikti praradus serverį, prijunkite bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Paleiskite savo pirmą programą internete",
+      "bringTheAppsYou": "Atsineškite savo sukurtas programas. Soroi Deploy jas vykdo jūsų serveryje, už serverio kainą ir be mokesčio už programą.",
+      "newApp": "Nauja programa",
+      "connectGithubOrGitlab": "Prijunkite GitHub arba GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy mato tik jūsų leistas saugyklas. Jūsų saugykla lieka tokia pati.",
+      "pickARepoAnd": "Pasirinkite saugyklą ir serverį",
+      "manySmallAppsShare": "Daug mažų programų dalijasi vienu serveriu. Soroi Deploy kuria iš jūsų Dockerfile arba atpažįsta Node, PHP, Python, Go ar statinius failus.",
+      "pushToDeploy": "Push ir diegimas",
+      "everyPushToThe": "Kiekvienas push į šaką atsiranda internete su HTTPS. Vienu paspaudimu grįžkite prie bet kurio ankstesnio diegimo."
+    },
+    "ciTab": {
+      "deployToken": "Diegimo prieigos raktas",
+      "yourCiSendsIt": "Jūsų CI jį siunčia į Soroi Deploy diegimo kabliuką. Išsaugokite jį kaip CI paslaptį SOROI_DEPLOY_TOKEN.",
+      "set": "nustatytas",
+      "replaceToken": "Pakeisti raktą",
+      "replaceTheDeployToken": "Pakeisti diegimo prieigos raktą?",
+      "theOldTokenStops": "Senas raktas iškart nustoja veikti. Atnaujinkite paslaptį savo CI.",
+      "createDeployToken": "Sukurti diegimo prieigos raktą",
+      "registryLogin": "Registro prisijungimas",
+      "theServerPullsYour": "Serveris atsisiunčia jūsų atvaizdą iš jo registro. Privačios saugyklos atvaizdas irgi privatus, todėl serveriui reikia prisijungimo. GitHub (ghcr.io): jūsų GitHub naudotojo vardas ir klasikinis raktas tik su read:packages teise. Viešiems atvaizdams prisijungti nereikia. Soroi Deploy slaptažodį saugo užšifruotą ir niekada jo nerodo.",
+      "registry": "Registras",
+      "soroiDeploySendsThis": "Soroi Deploy šio prisijungimo nesiunčia jokiam kitam registrui.",
+      "username": "Naudotojo vardas",
+      "passwordOrToken": "Slaptažodis arba raktas",
+      "saveLogin": "Išsaugoti prisijungimą",
+      "removeLogin": "Pašalinti prisijungimą",
+      "workflowFiles": "Darbo eigos failai",
+      "buildAndPushThe": "Sukurkite ir išsiųskite atvaizdą savo CI, tada iškvieskite Soroi Deploy. Įtraukite vieną iš jų į savo saugyklą. Darbo srities rakto versijos naudoja vieną CI raktą iš Nustatymų kelioms programoms ir kvietime nurodo šią programą.",
+      "addTheCiSecret": "Pridėti CI paslaptį",
+      "registryLoginSaved": "Registro prisijungimas išsaugotas.",
+      "registryLoginRemoved": "Registro prisijungimas pašalintas.",
+      "workspaceTokenTab": "{title}, darbo srities raktas"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Programos, kurias šis raktas gali diegti",
+      "imageApps": "Atvaizdo programos",
+      "none": "Nėra",
+      "buildsFromGit": "kuria iš git"
+    },
+    "ciTokenRow": {
+      "created": "Sukurta",
+      "lastUsed": "paskutinį kartą naudota",
+      "apps": "Programos",
+      "theTokenDeploysOnly": "Raktas diegia tik šias programas. Pakeitimai galioja nuo kito CI kvietimo.",
+      "saveApps": "Išsaugoti programas",
+      "revoke": "Atšaukti",
+      "ciCallsWithThis": "CI kvietimai su šiuo raktu iškart nustoja veikti. Programos toliau veikia.",
+      "revokeToken": "Atšaukti raktą",
+      "tokenAppsSaved": "Rakto programos išsaugotos.",
+      "noApps": "Nėra programų",
+      "appsFor": "Programos raktui „{name}“",
+      "revokeTitle": "Atšaukti „{name}“?",
+      "tokenRevoked": "Raktas atšauktas.",
+      "revokeFailed": "Atšaukti nepavyko."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI diegimo raktai",
+      "oneTokenForSeveral": "Vienas raktas kelioms programoms, pvz., monorepo darbo eigai. CI kiekviename kvietime nurodo programą, o raktas diegia tik išvardytas programas. Kiekvienos programos atskiras diegimo raktas veikia toliau.",
+      "newCiToken": "Naujas CI raktas",
+      "newCiDeployToken": "Naujas CI diegimo raktas",
+      "soroiDeployShowsThe": "Soroi Deploy raktą parodo vieną kartą. Išsaugokite jį kaip CI paslaptį SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Sukurti raktą",
+      "name": "Pavadinimas",
+      "whereItIsUsed": "Kur jis naudojamas, pvz., saugykla."
+    },
+    "deployLogViewer": {
+      "logStreams": "Žurnalų srautai",
+      "theLogStreamStopped": "Žurnalų srautas sustojo: {message}",
+      "deployLog": "Diegimo žurnalas",
+      "jumpToLatest": "Į naujausią",
+      "build": "Kūrimas",
+      "release": "Išleidimas",
+      "deploy": "Diegimas",
+      "runtime": "Vykdymas",
+      "lineCount": "{count, plural, one {# eilutė} few {# eilutės} many {# eilutės} other {# eilučių}}",
+      "olderNotShown": "Nerodoma senesnių: {count}",
+      "copyLog": "žurnalas",
+      "noLinesYetThe": "Eilučių dar nėra. Serverio agentas jas siunčia kūrimo metu.",
+      "noLinesInThe": "Pasirinktuose srautuose eilučių nėra."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Nukopijuokite jį dabar ir išsaugokite kaip CI paslaptį {secretName}. Soroi Deploy saugo tik maišą ir nebegali jo parodyti.",
+      "deployToken": "diegimo raktas"
+    },
+    "deploymentPanel": {
+      "deploy": "Diegti",
+      "closeLog": "Uždaryti žurnalą",
+      "thisLogWasToo": "Šis žurnalas buvo per ilgas. Soroi Deploy išsaugojo jo pradžią.",
+      "deployNumber": "Diegimas #{number}",
+      "took": "truko {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Vykdoma dabar",
+      "log": "Žurnalas",
+      "rollBackToThis": "Grįžti prie šio",
+      "soroiDeployRunsThis": "Soroi Deploy iš naujo paleidžia šio diegimo atvaizdą su šiandienos aplinkos kintamaisiais. Išleidimo komanda nevykdoma. Kitas jūsų push diegia kaip įprasta.",
+      "rollBack": "Grįžti",
+      "rollBackTitle": "Grįžti prie diegimo #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI atsiuntė {image}. Jis laukia, kol paspausite Diegti, ir lieka, kol tas diegimas pradeda veikti.",
+      "deploys": "Diegimai",
+      "showOlderDeploys": "Rodyti senesnius diegimus",
+      "rollBack": "Grįžti",
+      "ciSentCommit": "CI atsiuntė {image} (commit {commit}). Jis laukia, kol paspausite Diegti, ir lieka, kol tas diegimas pradeda veikti.",
+      "noDeploysPushTo": "Diegimų dar nėra. Atlikite push į {branch} arba spauskite Diegti.",
+      "noDeploysPush": "Diegimų dar nėra. Atlikite push į šaką arba spauskite Diegti.",
+      "noDeploysCi": "Diegimų dar nėra. Jūsų CI jį pradeda per diegimo kabliuką: žr. skirtuką CI."
+    },
+    "dnsInstructions": {
+      "type": "Tipas",
+      "name": "Pavadinimas",
+      "value": "Reikšmė",
+      "ipv4Address": "IPv4 adresas",
+      "signInWhereThe": "Prisijunkite ten, kur tvarkomas domeno",
+      "isManagedUsuallyThe": "DNS (paprastai registratorius, iš kurio jį pirkote), ir atidarykite jo DNS įrašus.",
+      "findTheARecord": "Raskite A įrašą pavadinimu",
+      "ifItExistsFor": ". Jei jis yra, pavyzdžiui, rodo į seną serverį, pakeiskite jo reikšmę į",
+      "ifItDoesNot": ". Jei jo nėra, pridėkite jį.",
+      "deleteAnyAaaaOr": "Ištrinkite visus AAAA ar CNAME įrašus tuo pačiu pavadinimu. Jie dalį lankytojų nukreiptų kitur.",
+      "saveSoroiDeployChecks": "Išsaugokite. Soroi Deploy tikrina domeną kas 5 minutes ir įjungia HTTPS, kai jis rodo čia. Paprastai tai užtrunka kelias minutes, daugiausia parą."
+    },
+    "domainOverview": {
+      "domains": "Domenai",
+      "yourDomainsStayAt": "Jūsų domenai lieka pas jūsų registratorių ar DNS teikėją. Nukreipkite kiekvieną į jo programos serverį A įrašu. Tada Soroi Deploy jį aptarnauja su HTTPS.",
+      "addDomain": "Pridėti domeną",
+      "noDomainsYet": "Domenų dar nėra",
+      "openAnAppAnd": "Atidarykite programą ir pridėkite domeną jos skirtuke „Domenai“. Tada Soroi Deploy parodys įrašą, kurį reikia nustatyti DNS teikėjo sistemoje.",
+      "app": "Programa {name}",
+      "pointsAt": "Rodo į",
+      "httpsIsOn": ". HTTPS įjungtas."
+    },
+    "domainsTab": {
+      "domains": "Domenai",
+      "eachDomainGetsHttps": "Kiekvienas domenas pats gauna HTTPS, kai DNS rodo į serverį.",
+      "noDomainsYet": "Domenų dar nėra.",
+      "remove": "Pašalinti",
+      "removeDomain": "Pašalinti domeną",
+      "addADomain": "Pridėti domeną",
+      "domain": "Domenas",
+      "yourDnsStaysWhere": "Jūsų DNS lieka ten, kur yra. Pridėjus domeną, Soroi Deploy parodo A įrašą, kurį reikia nustatyti DNS teikėjo sistemoje, ir jį patikrina.",
+      "addDomain": "Pridėti domeną",
+      "answersOnIp": "Programa atsako serverio adresu {ip}, kol pridėsite domeną.",
+      "dnsHostedBySoroi": "DNS Soroi Deploy",
+      "dnsAtYourProvider": "DNS pas jūsų teikėją",
+      "removeTitle": "Pašalinti {domain}?",
+      "theAppStopsAnswering": "Programa nustoja juo atsakinėti. Soroi Deploy ištrina įrašus, kuriuos jam sukūrė.",
+      "theAppStopsAnswering2": "Programa nustoja juo atsakinėti. Pašalinkite įrašą ir savo DNS teikėjo sistemoje."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Įklijuoti .env failą",
+      "copyTheAppS": "Nukopijuokite programos .env iš seno serverio. Esami pavadinimai gauna naują reikšmę.",
+      "envContents": ".env turinys",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Išsaugota {count, plural, one {# kintamasis} few {# kintamieji} many {# kintamojo} other {# kintamųjų}}. Įdiekite, kad juos naudotumėte.",
+      "oneNameValuePer": "Vienas PAVADINIMAS=reikšmė eilutėje. Komentarai ir PORT praleidžiami.",
+      "saveCount": "Išsaugoti {count, plural, one {# kintamąjį} few {# kintamuosius} many {# kintamojo} other {# kintamųjų}}",
+      "saveVariables": "Išsaugoti kintamuosius"
+    },
+    "envTab": {
+      "environmentVariables": "Aplinkos kintamieji",
+      "yourAppReadsThem": "Jūsų programa juos skaito vykdymo metu. Pakeitimai įsigalioja su kitu diegimu.",
+      "noVariablesYetAdd": "Kintamųjų dar nėra. DATABASE_URL, API raktus ir kitus nustatymus pridėkite čia, o ne saugykloje.",
+      "set": "nustatytas",
+      "changed": "pakeista {timeAgo}",
+      "theAppKeepsThe": "Programa išlaiko seną reikšmę iki kito diegimo. Soroi Deploy negali reikšmės parodyti ar atkurti.",
+      "removeVariable": "Pašalinti kintamąjį",
+      "name": "Pavadinimas",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Reikšmė",
+      "hiddenAsYouType": "Rašant paslėpta. Tik viena eilutė: eilučių lūžiai neleidžiami.",
+      "saved": "Išsaugota {names}. Įdiekite, kad naudotumėte.",
+      "removeKey": "Pašalinti {key}",
+      "removeKeyTitle": "Pašalinti {key}?",
+      "replaceKey": "Pakeisti {key}",
+      "addAVariable": "Pridėti kintamąjį",
+      "replaceValue": "Pakeisti reikšmę",
+      "addVariable": "Pridėti kintamąjį"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: nesukonfigūruota",
+      "connect": "Prijungti {name}",
+      "notSetUp": "{name} šiame Soroi Deploy dar nenustatytas."
+    },
+    "gitConnections": {
+      "connectYourCode": "Prijunkite savo kodą",
+      "gitConnections": "Git ryšiai",
+      "connected": "Prijungta:",
+      "soroiDeployStopsSeeing": "Soroi Deploy nebematys šių saugyklų. Programas, kurios diegiamos iš jų, pirmiausia reikia ištrinti.",
+      "disconnect": "Atjungti",
+      "chooseGithubRepos": "Pasirinkti GitHub saugyklas",
+      "githubAndGitlabAre": "GitHub ir GitLab šiame Soroi Deploy dar nenustatyti. Vis tiek galite diegti atvaizdus iš savo CI.",
+      "soroiDeployDeploysEvery": "Soroi Deploy diegia kiekvieną push į jūsų šaką. Prijunkite GitHub arba GitLab vieną kartą ir pasirinkite saugyklas pridėdami programas. Jūsų saugykloje niekas nesikeičia.",
+      "disconnectLabel": "Atjungti {provider} {account}",
+      "disconnectTitle": "Atjungti {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Pasiūlymai"
+    },
+    "metricsTab": {
+      "liveUsage": "Dabartinis naudojimas",
+      "fromTheServerAgent": "iš serverio agento signalų",
+      "cpu100IsOne": "CPU, 100 % yra vienas branduolys",
+      "last24Hours": "Paskutinės 24 valandos",
+      "averageCpu": "Vidutinis CPU",
+      "averageMemory": "Vidutinė atmintis",
+      "memoryNow": "Atmintis dabar",
+      "imageOnDisk": "Atvaizdas diske",
+      "persistentData": "Nuolatiniai duomenys",
+      "restarts": "Paleidimai iš naujo",
+      "memoryOfWhatThe": "Atmintis nuo to, ką serveris gali duoti",
+      "memoryOfLimit": "Atmintis nuo jos {limit} MB ribos",
+      "serverPageComparesOn": "Serverio puslapis lygina visas programas serveryje {name} ir pasako, kada laikas didinti.",
+      "serverPageComparesAll": "Serverio puslapis lygina visas šio serverio programas ir pasako, kada laikas didinti."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Perkelti į kitą serverį",
+      "retryTheMove": "Bandyti perkelti dar kartą",
+      "theWorkspaceHasNo": "Darbo srityje nėra kito paruošto programų serverio. Pirmiausia paleiskite vieną.",
+      "pickAServer": "Pasirinkite serverį",
+      "planTheMove": "Planuoti perkėlimą",
+      "moveTheApp": "Perkelti programą",
+      "theMoveStartedIts": "Perkėlimas prasidėjo. Jo eiga rodoma puslapio viršuje.",
+      "moveStopped": "Perkėlimas į {server} sustojo: {error}",
+      "theNewServer": "naujas serveris",
+      "unknownError": "nežinoma klaida",
+      "explain": "Soroi Deploy nukopijuoja duomenų bazę ir nuolatinį aplanką, paleidžia tą pačią versiją naujame serveryje ir perkelia domenus. Programos su duomenimis kelias minutes neveikia."
+    },
+    "moveProgress": {
+      "movingStepOf": "Perkeliama iš {source} į {target}. Žingsnis {step} iš {steps}: {phaseLabel}",
+      "moveProgress": "Perkėlimo eiga",
+      "theMoveFailed": "Perkelti iš {source} į {target} nepavyko: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Perkėlimas iš {source} į {target} sustojo: {error}. Bandykite dar kartą Nustatymuose.",
+      "theMoveFailedAnd": "Perkelti iš {source} į {target} nepavyko ir tai atšaukta: {error}. Programa vėl veikia {sourceServer}.",
+      "theAppMovedDomains": "Programa perkelta iš {source} į {target}. Domenų su savo DNS A įrašas turi rodyti į naują serverį; skirtukas „Domenai“ rodo, kada jie jį pasiekia."
+    },
+    "newApp": {
+      "appName": "Programos pavadinimas",
+      "lowercaseLettersDigitsAnd": "Mažosios raidės, skaitmenys ir brūkšneliai.",
+      "source": "Šaltinis",
+      "firstImageOptional": "Pirmas atvaizdas (nebūtina)",
+      "yourCiSendsLater": "Jūsų CI vėlesnius atvaizdus siunčia į Soroi Deploy diegimo kabliuką. Programos CI skirtuke yra pavyzdys.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Serveris",
+      "port": "Prievadas",
+      "thePortYourApp": "Prievadas, kurio programa klausosi savo konteineryje. Programos niekada nesidalija konteineriu, todėl negali susidurti: 3000 tinka visoms. Soroi Deploy nustato PORT į jį.",
+      "domainOptional": "Domenas (nebūtina)",
+      "needsPostgres": "Reikia Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy nustato DATABASE_URL prieš pirmą diegimą.",
+      "perMonth": "Per mėnesį",
+      "createApp": "Kurti programą",
+      "addDomain": "Pridėti domeną",
+      "buildRepo": "Kurti {repo} ({branch}) iš jo Dockerfile arba aptikti kalbą",
+      "branch": "šaka",
+      "buildYourRepoFrom": "Kurti saugyklą iš jos Dockerfile arba aptikti kalbą",
+      "runTheImagesYour": "Paleisti atvaizdus, kuriuos jūsų CI siunčia į Soroi Deploy diegimo hook",
+      "launchASmallApp": "Paleisti nedidelį programų serverį su Docker, HTTPS ir kasdienėmis atsarginėmis kopijomis",
+      "runOn": "Paleisti jį serveryje {server}, šalia kitų programų",
+      "runOnYours": "Paleisti jį jūsų serveryje, šalia kitų programų",
+      "serveOn": "Teikti jį adresu {url} su automatiniu HTTPS",
+      "deployNowAndAgain": "Diegti dabar ir vėl po kiekvieno push",
+      "waitForTheFirst": "Laukti pirmojo atvaizdo iš jūsų CI",
+      "githubOrGitlabRepo": "GitHub arba GitLab saugykla",
+      "imageFromMyCi": "Atvaizdas iš mano CI",
+      "exclVatBilledBy": "Be PVM. Apmokestinama valandomis, ne daugiau nei ši kaina.",
+      "appsShareTheServer": "Programos dalijasi serveriu, už kurį jau mokate.",
+      "reviewPlan": "Peržiūrėti planą",
+      "nothingHappensUntilYou": "Niekas neįvyks, kol nepatvirtinsite plano kitame ekrane.",
+      "theFirstDeployStarts": "Pirmas diegimas prasideda iš karto. Jo tiesioginis žurnalas atsidarys po to."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Kad pasirinktumėte saugyklą, prijunkite GitHub arba GitLab. Po to grįšite čia.",
+      "account": "Paskyra",
+      "repository": "Saugykla",
+      "branch": "Šaka",
+      "everyPushToIt": "Kiekvienas push į ją diegia.",
+      "noReposSharedWith": "Su Soroi Deploy nebendrinama jokia saugykla",
+      "searchRepos": "Ieškoti saugyklų",
+      "noRepoMatches": "Jokia saugykla neatitinka.",
+      "searchBranches": "Ieškoti šakų",
+      "pickARepoFirst": "Pirmiausia pasirinkite saugyklą",
+      "noBranchMatches": "Jokia šaka neatitinka."
+    },
+    "serverChoice": {
+      "server": "Serveris",
+      "newSmallServer": "Naujas mažas serveris",
+      "mo": "{cents}/mėn.",
+      "stillSettingUpThe": "Vis dar ruošiamas. Programa bus įdiegta, kai jis bus paruoštas.",
+      "pricesAreUnavailableRight": "Kainos šiuo metu nepasiekiamos.",
+      "fits": "Tinka: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Atvaizdai iš CI",
+      "yourCiSendsEach": "Jūsų CI siunčia kiekvieną naują atvaizdą į Soroi Deploy diegimo hook.",
+      "deployEachImageCi": "Iš karto diegti kiekvieną CI atsiųstą atvaizdą",
+      "startCommand": "Paleidimo komanda",
+      "replacesTheCmdOf": "Pakeičia kiekvieno atvaizdo CMD. Tuščia: kiekvienas atvaizdas paleidžia savo CMD. Atvaizdus kuria CI, todėl kūrimo režimas, šakninis aplankas ir Dockerfile kelias netaikomi.",
+      "build": "Kūrimas",
+      "buildTimeVariablesReach": "Kūrimo kintamieji Dockerfile pasiekia tik kaip BuildKit paslaptys, niekada kaip build args.",
+      "branch": "Šaka",
+      "rootDirectory": "Šakninis aplankas",
+      "forAMonorepoE": "Monorepozitorijai, pvz., apps/web.",
+      "buildMode": "Kūrimo režimas",
+      "buildCommand": "Kūrimo komanda",
+      "emptyTheDetectedDefault": "Tuščia: aptikta numatytoji.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Dockerfile kelias",
+      "emptyTheImageS": "Tuščia: paties atvaizdo komanda.",
+      "run": "Paleidimas",
+      "port": "Prievadas",
+      "insideTheAppS": "Pačios programos konteineryje, todėl jis negali susidurti su kitomis programomis. Soroi Deploy nustato PORT į jį ir siunčia ten srautą.",
+      "healthCheckPath": "Būsenos patikros kelias",
+      "mustAnswer2xxOr": "Turi atsakyti 2xx arba 3xx, kol srautas dar neperjungtas.",
+      "releaseCommand": "Release komanda",
+      "runsOnceInThe": "Vieną kartą paleidžiama naujoje versijoje prieš perjungiant srautą, pvz., migracijos. Atvaizdui reikia sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Nuolatinis aplankas",
+      "filesHereSurviveDeploys": "Čia esantys failai išlieka po diegimų ir paleidimų iš naujo, pvz., /app/data programai, kuri rašo data/board.json. Tuščia, jei nereikia.",
+      "appData": "/app/data",
+      "resources": "Ištekliai",
+      "reservedMemory": "Rezervuota atmintis",
+      "inMbFrom64": "MB, nuo 64 iki 65536.",
+      "reservedCpu": "Rezervuotas CPU",
+      "coresEG0": "Branduoliai, pvz., 0.5.",
+      "reset": "Atstatyti",
+      "saveSettings": "Išsaugoti nustatymus",
+      "usesYourDockerfileWhen": "Naudoja jūsų Dockerfile, jei saugykloje jis yra, kitaip aptinka kalbą.",
+      "alwaysBuildsTheDockerfile": "Visada kuria iš toliau nurodyto Dockerfile.",
+      "detectsNodePhpPython": "Aptinka Node, PHP, Python, Go arba statinius failus ir kuria be Dockerfile.",
+      "usesFreeMemoryAnd": "Naudoja laisvą atmintį ir CPU, kai reikia, pvz., kūrimui ar apkrovos šuoliams, ir užleidžia vietą rezervuotoms programoms. Geriausia programoms, kurios dažniausiai neveikia.",
+      "keepsThisMemoryAnd": "Laiko šią atmintį ir CPU laisvus programai. Programa negali naudoti daugiau. Geriausia programoms, kurios visada turi atsakyti greitai.",
+      "eachImageGoesLive": "Kiekvienas atvaizdas tampa aktyvus, kai tik CI jį atsiunčia.",
+      "theNewestImageWaits": "Naujausias atvaizdas laukia, kol paspausite Diegti.",
+      "pushesToItDeploy": "Push į ją diegia.",
+      "deploysOnlyWhenYou": "Diegia tik paspaudus Diegti.",
+      "deployOnPushTo": "Diegti po kiekvieno push į {branch}",
+      "deployOnPush": "Diegti po kiekvieno push į šaką",
+      "auto": "Automatinis",
+      "detectLanguage": "Aptikti kalbą",
+      "serverResourcesUsed": "{name} turi {cores} vCPU ir {memory} GB atminties, dabar naudojama {used} GB.",
+      "serverResources": "{name} turi {cores} vCPU ir {memory} GB atminties.",
+      "reserved": "Rezervuota",
+      "changesTakeEffectWith": "Pakeitimai įsigalios su kitu diegimu.",
+      "noChangesYet": "Pakeitimų dar nėra."
+    },
+    "sourceCard": {
+      "source": "Šaltinis",
+      "thenCommitAWorkflow": "Tada užfiksuokite workflow iš",
+      "ciTab": "CI skirtuko",
+      "buildOnTheServer": "Kurti serveryje iš git?",
+      "everyDeployBuildsThe": "Kiekvienas diegimas vėl kuria šaką programos serveryje. Dabar niekas nepaleidžiama iš naujo: veikianti versija veikia iki kito diegimo.",
+      "buildFromGit": "Kurti iš git",
+      "keepTheStartCommand": "Palikti paleidimo komandą CI atvaizdams",
+      "runImagesFromCi": "Vietoj to paleisti atvaizdus iš CI",
+      "runImagesFromCi2": "Paleisti atvaizdus iš CI?",
+      "forAppsTooHeavy": "Programoms, kurios per sunkios kurti šiame serveryje. Push nebediegia; jūsų CI sukuria atvaizdą ir siunčia jį į Soroi Deploy. Dabar niekas nepaleidžiama iš naujo. Soroi Deploy išlaiko saugyklos ryšį, todėl grįžti galima vienu žingsniu.",
+      "runImagesFromCi3": "Paleisti atvaizdus iš CI",
+      "changeSource": "Keisti šaltinį",
+      "yourCiBuildsThe": "Jūsų CI sukuria atvaizdą ir siunčia jį į Soroi Deploy diegimo hook. Serveryje niekas nekuriama.",
+      "buildThisRepositoryOn": "Kurti šią saugyklą serveryje",
+      "buildsRepo": "Soroi Deploy kuria {repo} serveryje kiekvienam diegimui.",
+      "buildsTheRepo": "Soroi Deploy kuria saugyklą serveryje kiekvienam diegimui.",
+      "buildRepo": "Kurti {repo} serveryje",
+      "replacesCmd": "{command} pakeičia kiekvieno atvaizdo CMD.",
+      "restoresCmd": "Kiekvienas atvaizdas paleidžia savo CMD. Grįžus prie git atkuriama {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Prisijunkite kaip root su vienu iš savo <link>SSH raktų</link>.",
+      "sshIntoTheApp": "SSH į programos konteinerį",
+      "theAppHasNo": "Programa dar neturi veikiančio konteinerio. Pirmiausia ją įdiekite.",
+      "sshIntoTheServer": "SSH į serverį",
+      "eachDeployStartsA": "Kiekvienas diegimas paleidžia naują konteinerį nauju pavadinimu. Komanda naudoja aktyvų.",
+      "filesYouChangeIn": "Konteineryje pakeisti failai dings po kito diegimo.",
+      "onlyFilesIn": "Po kito diegimo išliks tik failai aplanke {path}."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Tiesioginių skaičių dar nėra. Jie ateis su kitu širdies plakimu.",
+      "cpu": "CPU",
+      "memory": "Atmintis"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Pasirinkite programą"
+    },
+    "deployCommit": {
+      "rollbackTo": "Grąžinti į #{number}",
+      "rollback": "Grąžinti"
+    },
+    "limitPicker": {
+      "customValue": "{label}, pasirinktinė reikšmė"
+    },
+    "status": {
+      "notDeployedYet": "Dar neįdiegta",
+      "deploying": "Diegiama",
+      "live": "Veikia",
+      "deployFailed": "Diegimas nepavyko",
+      "stopped": "Sustabdyta",
+      "queued": "Eilėje",
+      "building": "Kuriama",
+      "releasing": "Release",
+      "failed": "Nepavyko",
+      "cancelled": "Atšaukta",
+      "replaced": "Pakeista",
+      "waitingForDns": "Laukiama DNS",
+      "active": "Aktyvus",
+      "notReachable": "Nepasiekiamas",
+      "offline": "Neprisijungęs",
+      "diskImage": "atvaizdas {size}",
+      "diskData": "duomenys {size}",
+      "diskLine": "Diskas {size} · {parts}",
+      "noAppsYet": "Programų dar nėra",
+      "fitNoData": "{apps}, tiesioginių duomenų dar nėra",
+      "fitFree": "{apps}, {free}% RAM laisva"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Rankinis diegimas",
+      "fromCi": "Iš CI",
+      "rollback": "Grąžinimas",
+      "restartWithNewSettings": "Paleidimas iš naujo su naujais nustatymais",
+      "movedToAnotherServer": "Perkelta į kitą serverį",
+      "securityPatch": "Saugumo pataisa"
+    },
+    "advice": {
+      "upgrade": "Atnaujinti į {type} ({delta})",
+      "move": "Perkelti {app} į naują serverį"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "per MCP",
+      "for": "programai {name}",
+      "assistant": "Asistentas",
+      "operator": "Operatorius",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Ištrintas naudotojas"
+    },
+    "auditEventItem": {
+      "subject": "Objektas",
+      "hideDetails": "Slėpti detales"
+    },
+    "auditFilters": {
+      "event": "Įvykis",
+      "subject": "Objektas",
+      "clearSubjectFilter": "Išvalyti objekto filtrą",
+      "allEvents": "Visi įvykiai",
+      "allSubjects": "Visi objektai"
+    },
+    "auditTimeline": {
+      "auditLog": "Audito žurnalas",
+      "everyChangeInThis": "Kiekvienas pakeitimas šioje darbo srityje: kas jį suplanavo, kas patvirtino ir kas buvo vykdoma. Agentų veiksmai rodomi plazmos spalva.",
+      "loadOlderEvents": "Įkelti senesnius įvykius",
+      "noEventsMatch": "Jokie įvykiai neatitinka",
+      "noEventsYet": "Įvykių dar nėra",
+      "clearAFilterTo": "Išvalykite filtrą, kad matytumėte daugiau.",
+      "changesToThisWorkspace": "Šios darbo srities pakeitimai rodomi čia."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Atjungti",
+      "location": "Vieta",
+      "folder": "Aplankas",
+      "detachBucket": "Atjungti bucket",
+      "appStorageIsNot": "Programų saugykla šiame Soroi Deploy dar nenustatyta. Operatorius nustato APP_BUCKETS_S3_ACCESS_KEY ir APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Laikykite įkeltus failus bucket, kad jie išliktų netekus serverio.",
+      "noBucketsYet": "Bucket dar nėra.",
+      "thenAttachItHere": ", tada prijunkite jį čia.",
+      "createOneInBuckets": "Sukurkite jį skiltyje Buckets",
+      "keepUploadsInA2": "Laikykite įkeltus failus bucket, kad jie išliktų netekus serverio. Kelios programos gali dalytis vienu bucket.",
+      "searchBuckets": "Ieškoti bucket…",
+      "ownFolderInThe": "Atskiras aplankas bucket",
+      "attachBucket": "Prijungti bucket",
+      "soroiDeploySetsThese": "Soroi Deploy juos nustato kiekvieno diegimo metu. Jūsų kintamieji tokiais pačiais pavadinimais turi pirmenybę.",
+      "wholeBucket": "Visas bucket",
+      "theAppGetsThe": "Programa gauna visą bucket.",
+      "attached": "Bucket prijungtas prie {app}.",
+      "detached": "Bucket atjungtas nuo {app}.",
+      "filesSurvive": "Failai {bucket} išlieka po diegimų ir netekus serverio.",
+      "ownFolder": "Programa gauna {prefix} kaip S3_PREFIX, kad neperrašytų kitų programų failų."
+    },
+    "bucketList": {
+      "missing": "trūksta",
+      "none": "Nėra",
+      "actions": "Veiksmai",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "S3 objektų saugykla failams, kuriuos laiko jūsų programos: įkėlimams, paveikslėliams, eksportams. Jie išlieka netekus serverio.",
+      "objectStorageIsBilled": "Object Storage apmokestinama atskirai.",
+      "seeObjectStoragePrices": "Žiūrėti Object Storage kainas",
+      "appStorageIsNot": "Programų saugykla šiame Soroi Deploy dar nenustatyta. Operatorius nustato APP_BUCKETS_S3_ACCESS_KEY ir APP_BUCKETS_S3_SECRET_KEY, raktus iš atskiro Object Storage projekto.",
+      "noBucketsYet": "Bucket dar nėra",
+      "createABucketThen": "Sukurkite bucket, tada prijunkite jį prie programos jos nustatymuose. Soroi Deploy nustato S3 kintamuosius diegimo metu.",
+      "wholeBucket": "visas bucket"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Šiame Soroi Deploy nepasiekiama",
+      "bucketsAreOnlyFor": "Buckets skirti tik šio Soroi Deploy savininkui."
+    },
+    "createBucketDialog": {
+      "createBucket": "Kurti bucket",
+      "aPrivateS3Bucket": "Privatus S3 bucket. Prijunkite jį prie programų jų nustatymuose.",
+      "name": "Pavadinimas",
+      "n3To63Lowercase": "Nuo 3 iki 63 mažųjų raidžių, skaičių ir brūkšnelių. Unikalus visoje Object Storage.",
+      "location": "Vieta",
+      "pickTheOneNext": "Pasirinkite esančią šalia jūsų programų serverių.",
+      "cancel": "Atšaukti"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Ištrinti bucket"
+    },
+    "created": "Bucket „{name}“ sukurtas.",
+    "deleted": "Bucket „{name}“ ištrintas.",
+    "deleteLabel": "Ištrinti bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Komandų paletė",
+      "searchPagesAndActions": "Ieškoti puslapių ir veiksmų…",
+      "esc": "esc",
+      "noPageOrAction": "Joks puslapis ar veiksmas neatitinka.",
+      "recent": "Naujausi",
+      "move": "judėti",
+      "open": "atidaryti",
+      "toggle": "perjungti",
+      "rebootServer": "Paleisti serverį iš naujo",
+      "deploy": "Diegti",
+      "goTo": "Eiti į"
+    },
+    "resourceCommands": {
+      "apps": "Programos",
+      "servers": "Serveriai",
+      "resources": "Ištekliai"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi programos"
+    },
+    "newApp": "Nauja programa",
+    "launchServer": "Paleisti serverį",
+    "actions": "Veiksmai",
+    "goTo": "Eiti į",
+    "openFirewall": "Atidaryti užkardą {name}",
+    "openResource": "Atidaryti {name}",
+    "deployApp": "Diegti {name}",
+    "detailDeploy": "diegti",
+    "appLogs": "{name} žurnalai",
+    "detailLastDeploy": "paskutinis diegimas",
+    "rebootServer": "Paleisti {name} iš naujo",
+    "detailReboot": "paleisti iš naujo"
+  },
+  "common": {
+    "exclVat": "{price}, be PVM",
+    "perMonth": "{price}/mėn.",
+    "now": "{price} dabar",
+    "confirm": "Patvirtinti",
+    "duration": {
+      "minutes": "{n} min.",
+      "hours": "{n} val.",
+      "days": "{n} d."
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Išlaidos",
+      "whatYourCloudResources": "Kiek jūsų debesies ištekliai kainuoja per mėnesį, be PVM.",
+      "pricesAreUnavailableRight": "Kainos šiuo metu nepasiekiamos, todėl Soroi Deploy negali suskaičiuoti jūsų išlaidų. Bandykite dar kartą po kelių minučių.",
+      "nothingToPayFor": "Kol kas nėra už ką mokėti",
+      "serversExtraDisksAnd": "Serveriai, papildomi diskai ir IP adresai rodomi čia su mėnesio kaina.",
+      "launchServer": "Paleisti serverį",
+      "totalPerMonth": "Iš viso per mėnesį",
+      "soroiDeployItself": "Pats Soroi Deploy",
+      "theServerSoroiDeploy": "Serveris, kuriame veikia Soroi Deploy. Jį matote tik jūs.",
+      "servers": "Serveriai",
+      "otherResources": "Kiti ištekliai",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· apmokestinama atskirai.",
+      "seeObjectStoragePrices": "Žiūrėti Object Storage kainas",
+      "note": "Įvertis pagal dabartinį kainoraštį, be PVM. Serveriai apmokestinami valandomis, ne daugiau nei mėnesio kaina. Galutinė yra jūsų sąskaita.",
+      "notInThePrice": "Nėra kainoraštyje",
+      "unpriced": "{count, plural, one {# elemento nėra kainoraštyje, jis neįtrauktas.} few {# elementų nėra kainoraštyje, jie neįtraukti.} many {# elemento nėra kainoraštyje, jie neįtraukti.} other {# elementų nėra kainoraštyje, jie neįtraukti.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Nėra kainoraštyje"
+    },
+    "otherCostRow": {
+      "extraDisk": "Papildomas diskas",
+      "primaryIp": "Pirminis IP",
+      "floatingIp": "Slankusis IP",
+      "loadBalancer": "Apkrovos balansavimo priemonė",
+      "snapshot": "Momentinė kopija"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domenas} few {# domenai} many {# domeno} other {# domenų}}",
+    "buckets": "{count, plural, one {# bucket} few {# bucket} many {# bucket} other {# bucket}}",
+    "servers": "{count, plural, one {# serveris} few {# serveriai} many {# serverio} other {# serverių}}",
+    "rules": "{count, plural, one {# taisyklė} few {# taisyklės} many {# taisyklės} other {# taisyklių}}",
+    "firewalls": "{count, plural, one {# užkarda} few {# užkardos} many {# užkardos} other {# užkardų}}",
+    "apps": "{count, plural, one {# programa} few {# programos} many {# programos} other {# programų}}",
+    "volumes": "{count, plural, one {# tomas} few {# tomai} many {# tomo} other {# tomų}}",
+    "keys": "{count, plural, one {# raktas} few {# raktai} many {# rakto} other {# raktų}}",
+    "databases": "{count, plural, one {# duomenų bazė} few {# duomenų bazės} many {# duomenų bazės} other {# duomenų bazių}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Valdomas Postgres Soroi · Soroi Deploy",
+      "description": "Valdomos Postgres duomenų bazės paslauga: atsarginės kopijos kas kelias minutes, atkūrimas į bet kurią paskutinių 14 dienų minutę, privati ar vieša prieiga. Mėnesio kainos iš Soroi Deploy."
+    },
+    "hero": {
+      "title": "Paleiskite valdomą Postgres duomenų bazę Soroi",
+      "lead": "Pasirinkite dydį ir vietą, tada nukopijuokite prisijungimo eilutę į savo programą. Soroi Deploy palaiko duomenų bazę veikiančią ir visą dieną daro atsargines kopijas.",
+      "create": "Kurti duomenų bazę",
+      "agent": "Nustatyti su DI agentu",
+      "invited": "Soroi Deploy kol kas atviras tik pakviestoms darbo sritims.",
+      "anatomyLabel": "Prisijungimo eilutė, kurią gaunate, dalimis"
+    },
+    "anatomy": {
+      "user": "Jūsų naudotojas",
+      "password": "Rodoma vieną kartą",
+      "host": "Privatus adresas",
+      "database": "Jūsų pirmoji duomenų bazė",
+      "tls": "Visada TLS"
+    },
+    "engines": {
+      "title": "Kokios duomenų bazės",
+      "text": "PostgreSQL 17 arba 16, jei jūsų programai jos reikia. Pridėkite duomenų bazių ir naudotojų, kai tik prireiks. MySQL, MariaDB ir Redis nesiūlomi."
+    },
+    "plans": {
+      "title": "Dydžiai ir kainos",
+      "text": "Kiekviena duomenų bazė turi savo CPU, atmintį ir diską. Joje nevykdomos niekieno kito užklausos.",
+      "columns": {
+        "size": "Dydis",
+        "cpu": "CPU",
+        "memory": "Atmintis",
+        "disk": "Diskas",
+        "price": "Per mėnesį"
+      },
+      "sizes": {
+        "small": "Mažas",
+        "medium": "Vidutinis",
+        "large": "Didelis",
+        "xlarge": "Labai didelis"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB atminties, {diskGb} GB disko",
+      "noPrice": "Formoje",
+      "priced": "Kainos be PVM, duomenų bazei vietovėje {city}. Atsarginės kopijos įskaičiuotos. Mokate valandomis, niekada daugiau nei mėnesio kaina.",
+      "unpriced": "Kainos šiuo metu nepasiekiamos. Forma parodo mėnesio kainą prieš ką nors paleidžiant.",
+      "grow": "Didinkite diską bet kada be prastovos. Didesniam dydžiui reikia kelių minučių paleidimo iš naujo."
+    },
+    "included": {
+      "title": "Ką gaunate",
+      "backups": {
+        "name": "Atsarginės kopijos",
+        "text": "Kiekvienas pakeitimas per 5 minutes patenka į šifruotą atsarginių kopijų saugyklą. Pilna kopija kas savaitę, mažesnė kasdien, visos saugomos 14 dienų."
+      },
+      "restore": {
+        "name": "Atkūrimas",
+        "text": "Pasirinkite bet kurią paskutinių 14 dienų minutę. Kopija pradedama kaip nauja duomenų bazė šalia senosios, todėl niekas neperrašoma."
+      },
+      "tested": {
+        "name": "Patikrintos atsarginės kopijos",
+        "text": "Kartą per savaitę Soroi Deploy pats atkuria atsarginę kopiją ir patikrina, ar duomenys vietoje."
+      },
+      "private": {
+        "name": "Privati prieiga",
+        "text": "Pagal numatytuosius nustatymus duomenų bazę pasiekia tik jūsų programos tame pačiame regione, per privatų tinklą."
+      },
+      "public": {
+        "name": "Vieša prieiga",
+        "text": "Įjunkite, kad prisijungtumėte iš nešiojamojo kompiuterio ar kito debesies. Įleidžiami tik jūsų nurodyti IP intervalai, visada per TLS."
+      },
+      "connection": {
+        "name": "Prisijungimo informacija",
+        "text": "Serveris, prievadas, naudotojas ir paruošta prisijungimo eilutė su pavyzdžiais psql, Node, Prisma, PHP ir Python. Slaptažodis rodomas vieną kartą. Naują galite sukurti bet kada."
+      },
+      "live": {
+        "name": "Tiesioginiai skaičiai",
+        "text": "CPU, prisijungimai ir disko naudojimas veikimo metu."
+      }
+    },
+    "start": {
+      "title": "Nuo registracijos iki prisijungimo eilutės",
+      "account": {
+        "title": "Susikurkite Soroi paskyrą",
+        "text": "Viena paskyra visoms Soroi programoms. Duomenų bazės forma atsidaro iš karto po to."
+      },
+      "size": {
+        "title": "Pasirinkite dydį ir vietą",
+        "text": "Mėnesio kainą matote prieš ką nors paleidžiant."
+      },
+      "connect": {
+        "title": "Prijunkite savo programą",
+        "text": "Duomenų bazė paruošiama per kelias minutes. Nukopijuokite prisijungimo eilutę į savo programą."
+      }
+    },
+    "agent": {
+      "title": "Arba paprašykite savo DI agento",
+      "text": "Soroi Deploy įrankiai yra Soroi MCP dalis. Jūsų agentas suplanuoja duomenų bazę, jūs patvirtinate kainą Soroi Deploy, o agentas gauna prisijungimo duomenis jūsų programai.",
+      "password": "Slaptažodis niekada nekeliauja per agentą. Jį pamatote vieną kartą Soroi Deploy.",
+      "addLabel": "Pridėkite Soroi prie Claude Code",
+      "promptLabel": "Tada paprašykite",
+      "prompt": "Sukurk mažą Postgres 17 duomenų bazę pavadinimu shop Helsinkyje. Tada parodyk, kaip prie jos prijungti mano programą.",
+      "toolsLabel": "Įrankiai, kuriuos gali naudoti jūsų agentas"
+    },
+    "closing": {
+      "title": "Pradėkite nuo mažos duomenų bazės",
+      "priced": "{price} per mėnesį, be PVM. Didinkite ją kartu su savo programa.",
+      "unpriced": "Didinkite ją kartu su savo programa."
+    },
+    "copy": {
+      "command": "komanda",
+      "prompt": "užklausa"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Duomenų bazės",
+      "noDatabasesYet": "Duomenų bazių dar nėra",
+      "aManagedDatabaseRuns": "Valdoma duomenų bazė veikia savo serveryje, su atsarginėmis kopijomis ir atkūrimu į bet kurią minutę. Nemokamas Postgres veikia programos serveryje, viena duomenų bazė kiekvienai programai.",
+      "addToAnApp": "Pridėti prie programos",
+      "createDatabase": "Kurti duomenų bazę",
+      "createAManagedPostgres": "Sukurkite valdomą Postgres savo serveryje arba atidarykite programos skirtuką Duomenų bazė, kad gautumėte nemokamą programos serveryje."
+    },
+    "copy": {
+      "password": "slaptažodis",
+      "connectionString": "prisijungimo eilutė"
+    },
+    "backupsPanel": {
+      "backups": "Atsarginės kopijos",
+      "fullBackup": "Pilna atsarginė kopija",
+      "changesSinceTheLast": "Pakeitimai nuo paskutinės pilnos atsarginės kopijos",
+      "restorableToTheMinute": "Atkuriama minutės tikslumu",
+      "restoreTo": "Atkurti į",
+      "startsFromTheBackup": "· pradedama nuo atsarginės kopijos {moment}",
+      "orPickABackup": "Arba pasirinkite atsarginę kopiją",
+      "type": {
+        "full": "Pilna",
+        "changes": "Pakeitimai"
+      },
+      "theBackupOf": "atsarginė kopija {moment}",
+      "window": "Atkurkite į bet kurią minutę nuo {from} iki {to}. Saugoma {days} d.",
+      "firstBackup": "Pirmoji atsarginė kopija daroma, kai tik duomenų bazė paruošta.",
+      "failed": "Nepavyko"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Kurti duomenų bazę",
+      "managedPostgres": "Valdoma Postgres duomenų bazė su atsarginėmis kopijomis ir atkūrimu į bet kurią minutę. Soroi Deploy slaptažodį parodo vieną kartą.",
+      "loadingSizesAndPrices": "Įkeliami dydžiai ir kainos",
+      "databasesAreNotAvailable": "Duomenų bazės šiame Soroi Deploy dar nepasiekiamos. Operatorius nenustatė atsarginių kopijų saugyklos.",
+      "name": "Pavadinimas",
+      "lowercaseLettersDigitsAnd": "Mažosios raidės, skaitmenys ir brūkšneliai.",
+      "size": "Dydis",
+      "youCanGrowIt": "Vėliau galėsite padidinti nustatymuose.",
+      "location": "Vieta",
+      "allowConnectionsFromThe": "Leisti prisijungti iš interneto",
+      "offIsSafestOnly": "Išjungta saugiausia: prisijungti gali tik jūsų serveriai. Įjunkite, kad prisijungtumėte iš nešiojamojo kompiuterio ar kito debesies. Įleidžiami tik jūsų nurodyti IP intervalai, ir visada per TLS.",
+      "moreOptions": "Daugiau parinkčių",
+      "postgresVersion": "Postgres versija",
+      "perMonthExclVat": "per mėnesį, be PVM. Atsarginės kopijos įskaičiuotos.",
+      "cancel": "Atšaukti",
+      "reviewAndCreate": "Peržiūrėti ir kurti",
+      "databaseCreatedSaveIts": "Duomenų bazė sukurta. Išsaugokite jos slaptažodį kitame puslapyje.",
+      "enterAName": "Įveskite pavadinimą.",
+      "addAtLeastOne": "Pridėkite bent vieną IP intervalą arba išjunkite prieigą iš interneto.",
+      "whereYourServersRun": "Kur veikia jūsų serveriai, kad jie jungtųsi per privatų tinklą.",
+      "yourServersReachIt": "Jūsų serveriai ją pasiekia per privatų tinklą tame pačiame regione."
+    },
+    "databaseDetail": {
+      "databases": "Duomenų bazės",
+      "noBackupYet": "Atsarginės kopijos dar nėra",
+      "connect": "Prisijungti",
+      "overview": "Apžvalga",
+      "backups": "Atsarginės kopijos",
+      "settings": "Nustatymai",
+      "lastBackup": "Paskutinė atsarginė kopija {ago}",
+      "perMonth": "{price} per mėnesį"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Dar nėra",
+      "managedDatabases": "Valdomos duomenų bazės"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Atkurti į šį laiką",
+      "nameOfTheNew": "Naujos duomenų bazės pavadinimas",
+      "cancel": "Atšaukti",
+      "reviewRestore": "Peržiūrėti atkūrimą",
+      "restoreIntoNewDatabase": "Atkurti į naują duomenų bazę",
+      "enterAName": "Įveskite pavadinimą.",
+      "holdsTheDataAs": "Laiko duomenis tokius, kokie buvo, kai ši atsarginė kopija baigėsi.",
+      "restoring": "Atkuriama į „{copy}“. „{name}“ toliau veikia.",
+      "title": "Atkurti į {point}",
+      "description": "Soroi Deploy atkuria į NAUJĄ duomenų bazės serverį. „{name}“ toliau veikia. Perjunkite, kai patikrinsite kopiją.",
+      "holdsAt": "Laiko duomenis tokius, kokie buvo {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Atidaryti kopiją",
+      "switchOver": "Perjungti",
+      "switchedOverYourApps": "Perjungta. Jūsų programos dabar pasiekia atkurtą kopiją.",
+      "isCopy": "Tai atkurta „{name}“ kopija",
+      "ready": "Atkurta kopija „{name}“ paruošta",
+      "description": "Pirmiausia patikrinkite joje esančius duomenis. Perjungus kopija gauna „{name}“ pavadinimą ir privatų adresą, todėl jūsų programos ją pasiekia be pakeitimų. „{name}“ sustoja ir lieka {days} d."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Pridėti duomenų bazę arba naudotoją",
+      "whatToAdd": "Ką pridėti",
+      "name": "Pavadinimas",
+      "lowercaseLettersDigitsAnd": "Mažosios raidės, skaitmenys ir pabraukimo brūkšniai.",
+      "fullAccessToDatabase": "Visa prieiga prie duomenų bazės",
+      "leaveEmptyForA": "Palikite tuščią, jei norite prisijungimo kol kas be prieigos.",
+      "cancel": "Atšaukti",
+      "anEmptyPostgresDatabase": "Tuščia Postgres duomenų bazė tame pačiame serveryje.",
+      "userCreatedRevealIts": "Naudotojas sukurtas. Jo slaptažodį parodykite puslapio viršuje.",
+      "databaseCreated": "Duomenų bazė sukurta.",
+      "addUser": "Pridėti naudotoją",
+      "addDatabase": "Pridėti duomenų bazę",
+      "createUser": "Kurti naudotoją",
+      "createDatabase": "Kurti duomenų bazę",
+      "kind": {
+        "database": "Duomenų bazė",
+        "user": "Naudotojas",
+        "userText": "Prisijungimas su savo slaptažodžiu. Ne supernaudotojas."
+      },
+      "inside": "„{name}“ viduje. Nemokamai."
+    },
+    "backupNowButton": {
+      "backUpNow": "Daryti atsarginę kopiją dabar",
+      "startBackup": "Pradėti atsarginę kopiją",
+      "backupStartedItShows": "Atsarginė kopija pradėta. Ji atsiras laiko juostoje, kai baigsis."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Atkūrimo laiko taškas"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Leidžiami IP intervalai",
+      "allowedIpRange": "Leidžiamas IP intervalas",
+      "oneAddressLike203": "Vienas adresas, pvz., 203.0.113.7, arba intervalas, pvz., 203.0.113.0/24.",
+      "add": "Pridėti",
+      "enterAnIpRange": "Įveskite IP intervalą.",
+      "thisRangeIsIn": "Šis intervalas jau yra sąraše.",
+      "remove": "Pašalinti {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Adresas atsiras čia, kai serveris bus paruoštas, po kelių minučių.",
+      "connection": "Prisijungimas",
+      "connectionString": "Prisijungimo eilutė",
+      "connectionString2": "prisijungimo eilutė",
+      "revealOnce": "Parodyti vieną kartą",
+      "code": "Kodas",
+      "pasteIntoYourApp": "Įklijuokite į savo programą. Kiekvienas pavyzdys naudoja TLS.",
+      "host": "Serveris",
+      "port": "Prievadas",
+      "database": "Duomenų bazė",
+      "user": "Naudotojas",
+      "fromYourServers": "Iš jūsų serverių",
+      "fromTheInternet": "Iš interneto",
+      "soroiDeployKeepsNo": "Soroi Deploy nesaugo slaptažodžio kopijos. Kopijuojant jo vietoje įrašomas YOUR_PASSWORD.",
+      "thePasswordShowsOnly": "Slaptažodis rodomas tik tol, kol neišeisite iš šio puslapio.",
+      "yourServersConnectOver": "Jūsų serveriai jungiasi per privatųjį tinklą. Kiti įrenginiai jungiasi per internetą iš leidžiamų IP diapazonų nustatymuose.",
+      "onlyYourServersIn": "Prisijungti gali tik jūsų serveriai tame pačiame privačiajame tinkle. Norėdami jungtis iš kitur, nustatymuose leiskite prieigą iš interneto."
+    },
+    "databasePowerMenu": {
+      "power": "Maitinimas",
+      "restartDatabase": "Paleisti duomenų bazę iš naujo",
+      "connectionsDropForA": "Ryšiai kelioms sekundėms nutrūksta",
+      "restartPostgres": "Paleisti Postgres iš naujo"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Pavojinga zona",
+      "deleteDatabase": "Ištrinti duomenų bazę",
+      "deletesTheServerAnd": "Ištrina serverį ir jo duomenis. Atsarginės kopijos lieka {backupRetentionDays} d., todėl jas vis dar galite atkurti į naują duomenų bazę.",
+      "deleted": "Duomenų bazė „{name}“ ištrinta. Jos atsarginės kopijos lieka {days} d."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Tiesioginiai rodikliai dabar nepasiekiami. Įkelkite puslapį iš naujo ir bandykite dar kartą.",
+      "metricsAppearWhenThe": "Rodikliai atsiranda, kai serveryje esantis Soroi Deploy agentas užsiregistruoja, praėjus kelioms minutėms po sąrankos.",
+      "live": "Tiesiogiai",
+      "agentReport": "agento ataskaita {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU čia rodomas, kai serveris apie jį praneša.",
+      "connections": "Ryšiai",
+      "of": "iš {maxConnections}",
+      "disk": "Diskas",
+      "diskUsed": "Naudojama disko vieta",
+      "almostFullGrowThe": "Beveik pilnas. Padidinkite diską nustatymuose.",
+      "postgresIsNotAnswering": "Postgres serveryje neatsako. Pabandykite paleisti iš naujo per maitinimo meniu.",
+      "databases": "Duomenų bazės"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Prieiga iš interneto",
+      "offByDefaultYour": "Pagal numatytuosius nustatymus išjungta. Jūsų serveriai visada jungiasi per privatųjį tinklą.",
+      "allowConnectionsFromThe": "Leisti ryšius iš interneto",
+      "onlyTheseIpRanges": "Per užkardą praeina tik šie IP diapazonai. Ryšiai turi naudoti TLS.",
+      "address": "Adresas:",
+      "reviewAccess": "Peržiūrėti prieigą",
+      "updateAccess": "Atnaujinti prieigą",
+      "internetAccessUpdated": "Prieiga iš interneto atnaujinta."
+    },
+    "resizeDatabaseCard": {
+      "size": "Dydis",
+      "growTheDiskAny": "Diską galite padidinti bet kada. Didesniam serveriui reikia trumpo paleidimo iš naujo.",
+      "diskSizeInGb": "Disko dydis GB",
+      "growDisk": "Padidinti diską",
+      "serverSize": "Serverio dydis",
+      "now": "· dabar",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Pakeitus serverio dydį, duomenų bazė paleidžiama iš naujo. Tikėkitės kelių minučių prastovos. Peržiūroje matysite naują kainą.",
+      "changeServerSize": "Keisti serverio dydį",
+      "resizeDone": "Dydis pakeistas.",
+      "resizeWithDowntime": "Keisti dydį su prastova",
+      "diskHint": "Dabar {gb} GB. Diskai tik didėja. Be prastovos."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Pakeisti slaptažodį",
+      "newPasswordSetReveal": "Naujas slaptažodis nustatytas. Parodykite jį vieną kartą, kad nukopijuotumėte."
+    },
+    "sizePicker": {
+      "size": "Dydis",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB diskas",
+      "notAvailableInThis": "Šioje vietoje nepasiekiama",
+      "notHere": "Čia nėra"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Atkūrimo testai",
+      "eachWeekSoroiDeploy": "Kiekvieną savaitę Soroi Deploy atkuria jūsų atsargines kopijas atskirame serveryje ir patikrina duomenis. Jums nieko nereikia daryti.",
+      "pointInTimeChecked": "Patikrintas laiko momentas",
+      "tablesChecked": "Patikrinta lentelių",
+      "rowsChecked": "Patikrinta eilučių",
+      "error": "Klaida",
+      "latestState": "Naujausia būsena",
+      "pointInTime": "Laiko momentas",
+      "status": {
+        "passed": "pavyko",
+        "failed": "nepavyko",
+        "running": "vyksta",
+        "scheduled": "suplanuotas"
+      },
+      "none": "Automatinio atkūrimo testo dar nebuvo. Pirmasis vyksta praėjus dienai po sąrankos.",
+      "last": "Paskutinis automatinis atkūrimo testas: {status} {ago}",
+      "passedWithIndex": "Atkurta, duomenų ir indeksų patikros pavyko",
+      "passed": "Atkurta, duomenų patikros pavyko",
+      "failed": "Nepavyko"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} iš {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Atkuriami jūsų duomenys",
+      "settingUpYourDatabase": "Ruošiama jūsų duomenų bazė",
+      "changeInProgress": "Vyksta pakeitimas",
+      "thisTakesAbout5": "Tai užtrunka apie 5 minutes. Galite išeiti iš šio puslapio. Kai bus paruošta, būsena pasikeis į „Veikia“.",
+      "copyingDataFromThe": "Kopijuojami duomenys iš atsarginių kopijų",
+      "installingPostgresAndThe": "Diegiamas Postgres ir Soroi Deploy agentas"
+    },
+    "status": {
+      "running": "Veikia",
+      "startingUp": "Paleidžiama",
+      "restoring": "Atkuriama",
+      "needsAttention": "Reikia dėmesio",
+      "stopped": "Sustabdyta",
+      "deleting": "Trinama",
+      "deleted": "Ištrinta"
+    },
+    "sizes": {
+      "small": "Mažas",
+      "medium": "Vidutinis",
+      "large": "Didelis",
+      "xlarge": "Labai didelis"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Vienkartinis slaptažodis",
+      "passwordOnly": "Tik slaptažodis:",
+      "copyItNowSoroi": "Nukopijuokite jį dabar. Soroi Deploy jį rodo tik šį kartą ir nesaugo kopijos. Pametėte?",
+      "iSavedIt": "Išsaugojau",
+      "revealOnce": "Parodyti vieną kartą",
+      "connectionString": "Prisijungimo eilutė vaidmeniui {role}",
+      "ready": "Vaidmens {role} slaptažodis paruoštas. Soroi Deploy jį rodo vieną kartą. Laikykite jį savo slaptažodžių tvarkyklėje."
+    },
+    "connectionSnippets": {
+      "label": "{name} pavyzdys"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Veikia",
+      "fromGithubActions": "{timeAgo} · iš GitHub Actions",
+      "developmentBuild": "Kūrimo versija",
+      "memory": "Atmintis {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Veikia",
+      "lastBackupOfSoroi": "Paskutinė Soroi Deploy duomenų bazės atsarginė kopija nepavyko: {lastError}",
+      "deployed": "{commit}, įdiegta {ago}",
+      "devBuild": "Kūrimo versija",
+      "noBackup": "Soroi Deploy duomenų bazės atsarginės kopijos dar nėra.",
+      "backedUp": "Duomenų bazės atsarginė kopija sukurta {ago}, užrakinta iki {day}.",
+      "backingUp": "Soroi Deploy duomenų bazės atsarginė kopija kuriama dabar."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Reikia veiksmų: {domain} nepratęstas",
+      "text": "Soroi Deploy nepavyko pratęsti {domain}: {reason}\n\nJis baigia galioti {date}. Soroi Deploy bandys dar kartą rytoj.\nAtnaujinkite kortelę skiltyje „Atsiskaitymas“: {billingUrl}\nArba pratęskite patys: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} pratęsiamas po {days, plural, one {# dienos} few {# dienų} many {# dienos} other {# dienų}}",
+      "text": "{domain} automatiškai pratęsiamas iki {date} (po {days, plural, one {# dienos} few {# dienų} many {# dienos} other {# dienų}}).\nSoroi Deploy nuskaičiuos iš jūsų kortelės apie {price} už dar vienus metus.\nJei norite, kad jis baigtų galioti, išjunkite automatinį pratęsimą: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} baigia galioti po {days, plural, one {# dienos} few {# dienų} many {# dienos} other {# dienų}}",
+      "text": "{domain} baigia galioti {date} (po {days, plural, one {# dienos} few {# dienų} many {# dienos} other {# dienų}}). Automatinis pratęsimas išjungtas.\nPratęskite už {price}: {url}\nPasibaigus galiojimui, domenas nustoja veikti ir kas nors kitas gali jį užregistruoti."
+    },
+    "transferDone": {
+      "subject": "{domain} dabar yra Soroi Deploy",
+      "complete": "{domain} perkėlimas baigtas.",
+      "nameservers": "Soroi Deploy nukreipė jį į Soroi Deploy vardų serverius. Jūsų DNS įrašai Soroi Deploy dabar atsako už jį.",
+      "nameserversLater": "Soroi Deploy dar negalėjo nukreipti jo į Soroi Deploy vardų serverius ir bandys dar kartą per valandą.",
+      "renews": "Jis pratęsiamas kasmet, kol įjungtas automatinis pratęsimas: {url}"
+    },
+    "transferFailed": {
+      "subject": "{domain} perkėlimas nepavyko",
+      "failed": "{domain} perkėlimas į Soroi Deploy nepavyko: {reason}",
+      "refundByHand": "Soroi Deploy grąžins jūsų mokėjimą rankiniu būdu. Kai tai bus padaryta, gausite el. laišką.",
+      "refunded": "Soroi Deploy grąžino jūsų mokėjimą.",
+      "retry": "Domenas lieka pas dabartinį registratorių. Patikrinkite, ar jis atrakintas ir ar autorizacijos kodas teisingas, tada pradėkite perkėlimą iš naujo."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Soroi Account patvirtinkite, kad tai jūs, ir bandykite dar kartą.",
+      "noBetterAuthUsersTo": "Nėra better-auth naudotojų, kuriuos būtų galima importuoti.",
+      "passOwnerWithOneOf": "Nurodykite --owner su vienu iš: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Atkurta kopija jau yra. Pirmiausia ją ištrinkite (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Atkurta kopija jau ruošiama. Palaukite jos ir ištrinkite ją prieš atkurdami kitą.",
+      "appAlreadyHasADatabase": "Programa „{appName}“ jau turi duomenų bazę.",
+      "appHasAccessToThe": "Programa „{name}“ jau turi prieigą prie programos „{name2}“ duomenų bazės kaip vaidmuo „{role}“. Norėdami pakeisti, pašalinkite ją su unshare_app_database.",
+      "appHasNoAccessTo": "Programa „{name}“ neturi prieigos prie programos „{name2}“ duomenų bazės.",
+      "appHasNoRestoredCopy": "Programa „{name}“ neturi atkurtos kopijos „{database}“.{value}",
+      "appHasNoServer": "Programa „{name}“ neturi serverio.",
+      "appHasNoSharedDatabase": "Programa „{name}“ neturi bendrinamos duomenų bazės.",
+      "appUsesItsOwnDatabase": "Programa „{name}“ jau naudoja savo duomenų bazę.",
+      "appsAndRunOnDifferent": "Programos „{name}“ ir „{name2}“ veikia skirtinguose serveriuose. Bendrinama duomenų bazė pasiekiama tik iš savo serverio.",
+      "databaseAlreadyExistsPickAnother": "Duomenų bazė „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "databaseNoLongerBelongsTo": "Duomenų bazė „{database}“ nebepriklauso jokiai šio serverio programai, todėl kopija neturėtų savininko. Pirmiausia pridėkite duomenų bazę kuriai nors programai.",
+      "notABackupLabel": "Tai ne atsarginės kopijos žymė.",
+      "otherAppsUseThisDatabase": "Šią duomenų bazę naudoja kitos programos ({value}). Pirmiausia nutraukite jų prieigą su unshare_app_database.",
+      "pickAPointInTime": "Pasirinkite laiko momentą arba atsarginę kopiją, ne abu.",
+      "restoreACopyFirstRestore": "Pirmiausia atkurkite kopiją (restore_shared_postgres_copy) ir palaukite, kol ji bus paruošta.",
+      "roleIsReservedByPostgres": "Vaidmuo „{role}“ rezervuotas Postgres.",
+      "serverHasNoOfMemory": "Serveris „{name}“ neturi {formatMb} laisvos atminties atkurtai kopijai. Pirmiausia sustabdykite programą arba padidinkite serverį.",
+      "serverHasOfMemoryIts": "Serveris „{name}“ turi {formatMb} atminties. Jo programos naudoja {formatMb2}, sistema pasilieka {formatMb3}, o Postgres reikia {formatMb4}. Padidinkite serverį, perkelkite programą į kitą serverį arba pasirinkite atskirą duomenų bazę.",
+      "sharedPostgresNotFound": "Bendrinamas Postgres nerastas.",
+      "soroiDeployCannotRemove": "Soroi Deploy negali pašalinti {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy dabar neturi laisvos atsarginių kopijų saugyklos. Bandykite vėliau.",
+      "soroiDeployHasNoLocked": "Soroi Deploy dar neturi užrakinto atsarginių kopijų bucket, todėl duomenų bazės nepriduria. Pirmiausia nustatykite OFFSITE_* reikšmes Soroi Deploy .env faile (docs/mvp.md, 1.9 skyrius).",
+      "theAppSOwnDatabase": "Programos nuosava duomenų bazė nustato {envKey}. Naudokite kitą aplinkos kintamąjį, pvz., POSTGRES_URL.",
+      "theAppSServerIs": "Programos serverio nebėra.",
+      "theBackupStorageOfThis": "Šio serverio atsarginių kopijų saugykla neparuošta.",
+      "theCopyIsStillRestoring": "Kopija dar atkuriama. Ištrinkite ją, kai ji bus paruošta.",
+      "theDatabaseOfAppIs": "Programos „{name}“ duomenų bazė dar neparuošta.",
+      "theDatabaseOfAppIs2": "Programos „{name}“ duomenų bazė neparuošta.",
+      "theRestoredCopyHasNo": "Atkurtoje kopijoje nėra duomenų bazės „{database}“.",
+      "theServerOfThisPostgres": "Šio Postgres serverio nebėra.",
+      "theSharedPostgresFailed": "Bendrinamas Postgres sugedo: {value}",
+      "theSharedPostgresIsBeing": "Bendrinamas Postgres šalinamas.",
+      "theSharedPostgresIsStill": "Bendrinamas Postgres dar paleidžiamas. Bandykite po kelių minučių.",
+      "theSharedPostgresOnServer": "Bendrinamas Postgres serveryje „{name}“ šalinamas. Bandykite po kelių minučių.",
+      "thereIsNoBackup": "Atsarginės kopijos {backupLabel} nėra.",
+      "thereIsNoBackupYet": "Atsarginės kopijos dar nėra. Pirmoji daroma iškart po Postgres paleidimo.",
+      "thereIsNoRestoredCopy": "Nėra atkurtos kopijos, kurią būtų galima ištrinti.",
+      "thisPasswordWasAlreadyShown": "Šis slaptažodis jau buvo parodytas arba nebegalioja. Pakeiskite jį, kad gautumėte naują.",
+      "thisServerHasNoBackup": "Šis serveris neturi atsarginių kopijų saugyklos, todėl nėra iš ko atkurti.",
+      "useCapitalLettersDigitsAnd": "Naudokite didžiąsias raides, skaitmenis ir pabraukimus.",
+      "wouldChangeHowPsqlAnd": "{envKey} pakeistų tai, kaip jungiasi psql ir tvarkyklės. Naudokite URL kintamąjį, pvz., POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Netinkami programos žurnalai."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Reikšmėje negali būti eilučių lūžių.",
+      "addAVariable": "Pridėkite kintamąjį.",
+      "alreadyRoutesToAnApp": "{domain} jau nukreiptas į programą. Pirmiausia pašalinkite jį ten.",
+      "anAppHasAtMost": "Programa turi daugiausia {MAX_ENV_VARS} kintamųjų.",
+      "anAppNamedAlreadyExists": "Programa pavadinimu „{slug}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "appAlreadyBuildsFromGit": "Programa „{name}“ jau kuriama iš git. Pakeiskite jos šaką su app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Programa „{name}“ jau paleidžia atvaizdus iš CI.",
+      "appAlreadyRunsOnServer": "Programa „{name}“ jau veikia serveryje „{name2}“.",
+      "appDeploysThroughThisConnection": "Programa „{name}“ diegiama per šį ryšį. Pirmiausia ištrinkite programą.",
+      "appHasADatabaseOn": "Programa „{name}“ turi duomenų bazę serverio bendrinamame Postgres. Pirmiausia pašalinkite ją su remove_app_database (jos duomenys ištrinami), tada ištrinkite programą.",
+      "appHasAMoveThat": "Programos „{name}“ perkėlimas nebaigtas. Pirmiausia pakartokite jį su move_app.",
+      "appHasAMoveTo": "Programos „{name}“ perkėlimas į serverį „{value}“ nebaigtas. Pirmiausia pakartokite tą perkėlimą.",
+      "appHasNo": "Programa „{name}“ neturi {missing}.",
+      "appHasNoDomain": "Programa „{name}“ neturi domeno {domain}.",
+      "appHasNoImageYet": "Programa „{name}“ dar neturi atvaizdo. Jūsų CI ją diegia per diegimo hook.",
+      "appHasNoImageYet2": "Programa „{name}“ dar neturi atvaizdo.",
+      "appHasNoRepositoryYet": "Programa „{name}“ dar neturi saugyklos. Nurodykite connectionId ir repo.",
+      "appHasNotBeenDeployed": "Programa „{name}“ dar neįdiegta.",
+      "appHasRestoredCopiesRemove": "Programa „{name}“ turi atkurtų kopijų ({value}). Pirmiausia jas pašalinkite: perkeliama tik programos nuosava duomenų bazė.",
+      "appIsAlreadyMoving": "Programa „{name}“ jau perkeliama.",
+      "appIsMovingToAnother": "Programa „{name}“ perkeliama į kitą serverį. Bandykite dar kartą, kai perkėlimas baigsis.",
+      "appNotFound": "Programa nerasta.",
+      "appRunsImagesFromCi": "Programa „{name}“ paleidžia atvaizdus iš CI, todėl Soroi Deploy jos nekuria ir jos {names} nebūtų pritaikyti. Iš kūrimo nustatymų atvaizdų programos naudoja tik startCommand: jis pakeičia kiekvieno atvaizdo CMD. Norėdami vėl kurti serveryje, naudokite app_change_source.",
+      "appServerFailedToSet": "Programų serverio „{name}“ sąranka nepavyko{value} Paleiskite naują programų serverį.",
+      "appServerIsStillSetting": "Programų serveris „{name}“ dar ruošiamas. Bandykite dar kartą, kai jis bus paruoštas.",
+      "appServersAreNotAvailable": "Programų serveriai dabar nepasiekiami. Bandykite vėliau.",
+      "appUsesAnotherAppS": "Programa „{name}“ naudoja kitos programos duomenų bazę ({value}). Pirmiausia nutraukite tą prieigą su unshare_app_database: duomenų bazė lieka savo serveryje.",
+      "appsTheSharedPostgresAnd": "Programoms ({formatMb}), bendrinamam Postgres ({formatMb2}) ir sistemai ({formatMb3}) reikia daugiau nei serverio {formatMb4}: padidinkite serverį arba perkelkite programą į naują serverį.",
+      "atMostVariables": "Daugiausia {MAX_ENV_VARS} kintamųjų.",
+      "cpuAveragedAndMemoryOver": "Per 24 val. CPU vidutiniškai buvo {Math}%, o atmintis {Math2}%: šiame serveryje yra vietos daugiau programų.",
+      "cpuAveragedOver24H": "{serverName}: per 24 val. CPU vidutiniškai buvo {Math}%. Gali prireikti didesnio serverio.",
+      "deploymentHasNoImageTo": "Diegimas #{number} neturi atvaizdo, kurį būtų galima paleisti iš naujo.",
+      "deploymentIsAlreadyLive": "Diegimas #{number} jau veikia.",
+      "deploymentNeverWentLiveSo": "Diegimas #{number} niekada nebuvo paleistas, todėl nėra į ką grįžti.",
+      "deploymentNotFound": "Diegimas nerastas.",
+      "deploymentOfAppIsStill": "Programos „{name}“ diegimas #{number} dar vyksta. Perkelkite programą, kai jis baigsis.",
+      "domainNotFound": "Domenas nerastas.",
+      "enterADomainLikeShop": "Įveskite domeną, pvz., shop.example.com.",
+      "enterAName": "Įveskite pavadinimą.",
+      "gitConnectionNotFound": "Git ryšys nerastas.",
+      "githubDidNotConfirmThat": "GitHub nepatvirtino, kad galite valdyti šį įdiegimą.",
+      "githubIsNotSetUp": "GitHub šiame Soroi Deploy serveryje nenustatytas.",
+      "githubSentNoInstallation": "GitHub neatsiuntė įdiegimo.",
+      "gitlabDidNotAcceptThe": "GitLab nepriėmė prisijungimo. Bandykite dar kartą.",
+      "gitlabDidNotGrantAccess": "GitLab nesuteikė prieigos.",
+      "gitlabIsNotSetUp": "GitLab šiame Soroi Deploy serveryje nenustatytas.",
+      "giveTheBranchOfTo": "Nurodykite {repo} šaką, kurią diegti.",
+      "hasACnameRecordDelete": "{domain} turi CNAME įrašą. Pirmiausia ištrinkite jį skiltyje „Domenai“ arba naudokite kitą domeną.",
+      "imageAppsDeployImagesNot": "Atvaizdų programos diegia atvaizdus, ne commit.",
+      "isNotSetUpOn": "{value} šiame Soroi Deploy serveryje nenustatytas.",
+      "isReservedUseYourOwn": "{domain} rezervuotas. Naudokite savo domeną.",
+      "last7Days": "{name}: {parts} (paskutinės 7 dienos).",
+      "malformedLogChunk": "Netinkama žurnalo dalis.",
+      "memoryUseAveragedOver24": "{serverName}: per 24 val. atminties naudojimas vidutiniškai buvo {Math}%. Gali prireikti didesnio serverio.",
+      "notASafePostgresIdentifier": "Tai nėra saugus Postgres identifikatorius.",
+      "notAValidBranchName": "Tai netinkamas šakos pavadinimas.",
+      "notAValidImageReference": "Tai netinkama atvaizdo nuoroda.",
+      "notAnOpensshHostKey": "Tai ne OpenSSH serverio rakto eilutė.",
+      "nothingChanges": "Niekas nesikeičia.",
+      "onlyAppsThatDeployFrom": "Šaką turi tik programos, diegiamos iš git.",
+      "otherAppsUseTheDatabase": "Programos „{name}“ duomenų bazę naudoja kitos programos ({value}). Pirmiausia nutraukite jų prieigą su unshare_app_database: kitame serveryje jos ją prarastų.",
+      "serverHasNoPublicIp": "Serveris „{name}“ neturi viešo IP, todėl domenas jo nepasiekia.",
+      "serverHasOfMemoryIts": "Serveris „{name}“ turi {formatMb} atminties. Jo programos naudoja {formatMb2}, sistema pasilieka {formatMb3}{value}, o programai „{name2}“ reikia {formatMb4}. Padidinkite serverį arba sumažinkite programos atminties ribą.",
+      "serverHasOfMemoryReserved": "Serveris „{name}“ turi {formatMb} atminties. Rezervuotos programos užimtų {formatMb2}, sistema pasilieka {formatMb3}{value}. Programas, kurios dažniausiai stovi be darbo, perjunkite į automatinį režimą, rezervuokite mažiau arba padidinkite serverį.",
+      "serverIsNotAnApp": "Serveris „{name}“ nėra programų serveris. Programos veikia tik serveriuose, paleistuose su įjungtu „Programų serveris“, kuris įdiegia Docker, Caddy ir Soroi Deploy agentą. Paleiskite naują serverį su juo arba pasirinkite kitą serverį.",
+      "serverNotFound": "Serveris nerastas.",
+      "soroiDeployCannotFindIn": "Soroi Deploy neranda {ref} saugykloje {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy negali talpinti {zoneName}: jį arba jį gaubiantį domeną talpina kita darbo sritis. Naudokite dns „external“ ir patys nukreipkite domeną į serverį.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy su šiuo ryšiu nepasiekia GitLab. Prijunkite GitLab iš naujo.",
+      "soroiDeployCannotReachThe": "Soroi Deploy nepasiekia saugyklos. Patikrinkite, ar jos GitHub App vis dar įdiegta ir turi prieigą prie jos.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy per šį ryšį nemato saugyklos „{fullName}“.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy nemato šio GitHub įdiegimo.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy negali nustatyti, kuri programos „{name}“ versija dabar veikia. Įdiekite ją vieną kartą, tada perkelkite.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy nepavyko pridėti webhook prie {repoFullName}. Jums reikia Maintainer vaidmens tame projekte.",
+      "soroiDeployCouldNotSave": "Soroi Deploy dabar nepavyko išsaugoti kintamųjų. Bandykite dar kartą.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy reikia maždaug valandos duomenų, kad galėtų patarti.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Programa atsako HTTP {status}.",
+      "theAppDidNotStart": "Programa senajame serveryje vėl nepasileido. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Programa senajame serveryje vėl nepasileido: {value}",
+      "theAppSGitConnection": "Programos git ryšys pašalintas. Prijunkite saugyklą iš naujo.",
+      "theDeployTookTooLong": "Diegimas užtruko per ilgai. Serverio agentas nepranešė rezultato.",
+      "theGithubAppWasUninstalled": "GitHub App pašalinta.",
+      "theLinkExpiredOrBelongs": "Nuoroda nebegalioja arba priklauso kitam asmeniui. Pradėkite iš naujo nuo Soroi Deploy.",
+      "theServerOfAppIs": "Programos „{appName}“ serverio nebėra.",
+      "theServerOfAppIs2": "Programos „{name}“ serverio nebėra.",
+      "theSoroiDeployAgentOn": "Soroi Deploy agentas serveryje „{name}“ per senas programoms perkelti. Jis atsinaujins po kito Soroi Deploy diegimo. Tada bandykite dar kartą.",
+      "theValuesAreNoLonger": "Reikšmės nebepasiekiamos. Atsiųskite jas dar kartą.",
+      "theValuesDoNotMatch": "Reikšmės neatitinka suplanuotų raktų. Atsiųskite jas dar kartą.",
+      "thisAppHasNoRepository": "Ši programa neturi saugyklos. Prijunkite ją programos nustatymuose.",
+      "thisDeployTokenDeploysOnly": "Šis diegimo raktas diegia tik programą „{slug}“.",
+      "thisGithubInstallationBelongsTo": "Šis GitHub įdiegimas priklauso kitai darbo sričiai.",
+      "thisGithubInstallationIsAlready": "Šis GitHub įdiegimas jau prijungtas.",
+      "thisGithubInstallationIsOlder": "Šis GitHub įdiegimas senesnis nei valanda. Pašalinkite programą GitHub ir įdiekite ją iš naujo iš Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Šis serveris neturi didesnio tipo, į kurį pereiti: perkelkite programą į naują serverį.",
+      "thisTokenMayNotDeploy": "Šis raktas negali diegti „{slug}“. Pridėkite programą prie rakto nustatymuose.",
+      "tokenNotFound": "Raktas nerastas.",
+      "tooManyLinesInOne": "Per daug eilučių vienoje užklausoje.",
+      "useAFolderBelowE": "Naudokite aplanką po /, pvz., /app/data.",
+      "useAnAbsolutePathInside": "Naudokite absoliutų kelią konteineryje, pvz., /app/data.",
+      "useAtMost40Characters": "Naudokite daugiausia 40 simbolių.",
+      "useLowercaseLettersDigitsAnd": "Naudokite mažąsias raides, skaitmenis ir brūkšnelius. Pradėkite ir baikite raide arba skaitmeniu.",
+      "useTheFull40Character": "Naudokite visą 40 simbolių commit SHA.",
+      "useTheRegistryHostE": "Naudokite registro serverį, pvz., „ghcr.io“.",
+      "useTheRepositoryPathE": "Naudokite saugyklos kelią, pvz., „acme/web“.",
+      "useUpperCaseLettersDigits": "Naudokite didžiąsias raides, skaitmenis ir pabraukimus. Pradėkite raide arba pabraukimu."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Įveskite skaitinį Storage Box ID.",
+      "notAHostKey": "Tai ne serverio raktas: {line}",
+      "paste1To10Host": "Įklijuokite nuo 1 iki 10 serverio raktų, pvz., komandos ssh-keyscan -p 23 uXXXXX.your-storagebox.de išvestį.",
+      "pickAProjectWithThe": "Pasirinkite projektą, kurio paskirtis Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy jau naudoja šį Storage Box.",
+      "theStorageBoxIsNot": "Storage Box dar neparuoštas.",
+      "thisProjectHasNoStorage": "Šiame projekte nėra Storage Box su šiuo ID.",
+      "useLowercaseLettersDigitsAnd": "Naudokite mažąsias raides, skaitmenis ir -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Pirmiausia pridėkite kortelę. Mokamiems ištekliams reikia kortelės skiltyje „Atsiskaitymas“.",
+      "addACardInBilling": "Pirmiausia pridėkite kortelę skiltyje „Atsiskaitymas“.",
+      "anInvoiceIsUnpaidPay": "Viena sąskaita neapmokėta. Apmokėkite ją arba atnaujinkite kortelę skiltyje „Atsiskaitymas“, prieš pridėdami mokamų išteklių.",
+      "cardPaymentsAreNotSet": "Mokėjimai kortele šiame Soroi Deploy serveryje nenustatyti.",
+      "dedicatedVcpuCcxServersUnlock": "Serveriai su dedikuotu vCPU (CCX) atsirakina po pirmosios apmokėtos sąskaitos. Pasirinkite bendro vCPU tipą arba kreipkitės į pagalbą.",
+      "enterAVatIdLike": "Įveskite PVM mokėtojo kodą, pvz., DE123456789.",
+      "enterAWholeNumberOf": "Įveskite sveiką centų skaičių.",
+      "enterAnEuVatId": "Įveskite ES PVM mokėtojo kodą su šalies priešdėliu, pvz., DE123456789.",
+      "onlyOwnersAndAdminsCan": "Atsiskaitymą gali keisti tik savininkai ir administratoriai.",
+      "pricesAreUnavailableRightNow": "Kainos dabar nepasiekiamos. Bandykite po minutės.",
+      "quotaReachedThisWorkspaceMay": "Pasiekta kvota: ši darbo sritis gali naudoti {value} {value2} ir naudoja {value3}. Pašalinkite ką nors arba paprašykite pagalbos padidinti ribą.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy reikia jūsų atsiskaitymo adreso, kad pridėtų PVM. Pridėkite kortelę skiltyje „Atsiskaitymas“ iš naujo su jos adresu.",
+      "theCapCanBeAt": "Riba gali būti daugiausia {formatCents}. Didesnės ribos prašykite pagalbos.",
+      "thePaymentIsStillProcessing": "Mokėjimas dar apdorojamas. Bandykite po minutės.",
+      "thisChangeWouldTakeThis": "Šis pakeitimas šio mėnesio sumą padidintų iki {formatCents} ({formatCents2} prognozė + {formatCents3}), virš jūsų išlaidų ribos {formatCents4}. Padidinkite ribą skiltyje „Atsiskaitymas“ arba pašalinkite ką nors.",
+      "thisPaymentWasCanceledPlan": "Šis mokėjimas atšauktas. Suplanuokite jį iš naujo.",
+      "useAtMostCharacters": "Naudokite daugiausia {COMPANY_NAME_MAX} simbolių.",
+      "yourCardWasDeclinedAdd": "Jūsų kortelė atmesta. Pridėkite naują kortelę skiltyje „Atsiskaitymas“."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Programa „{name}“ jau naudoja bucket „{name2}“. Pirmiausia jį atjunkite.",
+      "appHasNoBucket": "Programa „{name}“ neturi bucket.",
+      "bucketIsAttachedToDetach": "Bucket „{name}“ prijungtas prie: {value}. Pirmiausia jį atjunkite.",
+      "bucketIsNotEmptyDelete": "Bucket „{name}“ nėra tuščias. Pirmiausia ištrinkite jo failus, tada ištrinkite bucket.",
+      "bucketIsNotEmptyDelete2": "Bucket „{name}“ nėra tuščias. Pirmiausia ištrinkite jo failus.",
+      "bucketNotFound": "Bucket nerastas.",
+      "bucketsAreNotAvailableOn": "Bucket šiame Soroi Deploy nepasiekiami.",
+      "doNotStartWithXn": "Nepradėkite nuo xn--.",
+      "startAndEndWithA": "Pradėkite ir baikite raide arba skaitmeniu.",
+      "theBucketNameIsTaken": "Bucket pavadinimas „{name}“ užimtas. Pasirinkite kitą.",
+      "thisEndingIsReserved": "Ši pabaiga rezervuota.",
+      "useAtLeast3Characters": "Naudokite bent 3 simbolius.",
+      "useAtMost63Characters": "Naudokite daugiausia 63 simbolius.",
+      "useLowercaseLettersNumbersAnd": "Naudokite tik mažąsias raides, skaitmenis ir brūkšnelius."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Sertifikatas pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "addAtLeastOneDomain": "Pridėkite bent vieną domeną.",
+      "certificateIsInUseBy": "Sertifikatą „{name}“ naudoja apkrovos balansavimo priemonė.",
+      "certificateIsInUseRemove": "Sertifikatas „{name}“ naudojamas{value}. Pirmiausia pašalinkite jį iš HTTPS paslaugų.",
+      "certificateNotFound": "Sertifikatas nerastas.",
+      "isNotADomainName": "{value} nėra domeno vardas. Naudokite, pvz., example.com arba *.example.com.",
+      "notInADnsZone": "Šie domenai nėra šios darbo srities DNS zonoje: {outside}. Pirmiausia sukurkite zoną.",
+      "pasteAPemCertificateThat": "Įklijuokite PEM sertifikatą, prasidedantį -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Įklijuokite nešifruotą PEM privatųjį raktą, prasidedantį -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy dabar nepavyko įkelti sertifikato. Bandykite dar kartą.",
+      "theCertificateIsNotValid": "Sertifikatas nėra galiojantis PEM.",
+      "theCertificateIsTooLarge": "Sertifikatas per didelis.",
+      "thePrivateKeyDoesNot": "Privatusis raktas nepriklauso šiam sertifikatui.",
+      "thePrivateKeyIsGone": "Privačiojo rakto nebėra. Įkelkite sertifikatą į Soroi Deploy iš naujo.",
+      "thePrivateKeyIsToo": "Privatusis raktas per didelis.",
+      "thisCertificateHasExpiredUpload": "Šio sertifikato galiojimas baigėsi. Įkelkite galiojantį.",
+      "useAtMost100Domains": "Naudokite daugiausia 100 domenų."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Išeinantis TCP prievadas {blocked} Soroi Deploy užblokuotas, kad būtų išvengta šlamšto. Naudokite el. pašto pristatymo paslaugą per 587 prievadą.",
+      "portIsNotValidUse": "Prievadas „{value}“ netinkamas. Naudokite prievadą, pvz., 443, arba intervalą, pvz., 1024-5000.",
+      "theChangeFailedInThe": "Pakeitimas debesyje nepavyko: {value}. Bandykite dar kartą.",
+      "theCloudSaid": "{what} Debesies atsakymas: {message}.",
+      "thisIsPartOfManage": "Tai yra {label} dalis. Valdykite tai jos duomenų bazės puslapyje."
+    },
+    "common": {
+      "signInToContinue": "Prisijunkite, kad tęstumėte.",
+      "somethingWentWrongTryAgain": "Kažkas nepavyko. Bandykite dar kartą."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Duomenų bazė pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "backupDoesNotExist": "Atsarginės kopijos {backupLabel} nėra.",
+      "bothDatabasesNeedTheirServers": "Abiem duomenų bazėms reikia jų serverių ir tinklo.",
+      "databaseHasNoFinishedBackup": "Duomenų bazė „{name}“ dar neturi baigtos atsarginės kopijos. Atkūrimui jos reikia.",
+      "databaseHasNoFirewallYet": "Duomenų bazė „{name}“ dar neturi užkardos.",
+      "databaseHasNoServerYet": "Duomenų bazė „{name}“ dar neturi serverio.",
+      "databaseIsItCannotTake": "Duomenų bazės „{name}“ būsena: {status}. Dabar jos keisti negalima.",
+      "databaseNotFound": "Duomenų bazė nerasta.",
+      "giveANewVolumeSize": "Nurodykite naują disko dydį, naują serverio tipą arba abu.",
+      "isNotAvailableInRight": "{value} dabar nepasiekiamas vietovėje {cityOf}. Pasirinkite kitą dydį arba vietovę.",
+      "malformedBootstrapRequest": "Netinkama bootstrap užklausa.",
+      "malformedPollRequest": "Netinkama apklausos užklausa.",
+      "malformedResult": "Netinkamas rezultatas.",
+      "managedDatabasesAreNotAvailable": "Valdomos duomenų bazės vietovėje {cityOf} dar nepasiekiamos. Atsarginėms kopijoms ten reikia saugyklos bucket.",
+      "managedDatabasesAreNotAvailable2": "Valdomos duomenų bazės dabar nepasiekiamos. Bandykite vėliau.",
+      "managedDatabasesRunOnX86": "Valdomos duomenų bazės veikia tik x86 serverių tipuose.",
+      "namesCannotStartWithPg": "Pavadinimai negali prasidėti pg_.",
+      "networkHasNoSubnetIn": "Tinklas „{name}“ neturi potinklio zonoje {zone}. Pirmiausia jį pridėkite arba pasirinkite kitą tinklą.",
+      "networkNotFound": "Tinklas nerastas.",
+      "pickATimeBetweenAnd": "Pasirinkite laiką nuo {earliest} iki {latest}.",
+      "postgresNamesHaveAtMost": "Postgres pavadinimuose yra daugiausia 63 simboliai.",
+      "publicAccessNeedsAtLeast": "Viešai prieigai reikia bent vieno leidžiamo CIDR intervalo, pvz., 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Dydžiai ir kainos dabar nepasiekiami. Bandykite po minutės.",
+      "soroiDeployFoundNoFree": "Soroi Deploy nerado laisvo privataus intervalo numatytajam tinklui. Pasirinkite tinklą.",
+      "theBackupsOfWereDeleted": "Duomenų bazės „{name}“ atsarginės kopijos ištrintos.",
+      "theLatestRestoreMissesRecent": "{name}: paskutiniame atkūrime trūksta naujausių įrašų.",
+      "theOriginalDatabaseIsGone": "Pradinės duomenų bazės nebėra arba ji jau pakeista.",
+      "theRestoreStoppedShortOf": "{name}: atkūrimas sustojo nepasiekęs tikslinio laiko.",
+      "theRestoreWentPastIts": "{name}: atkūrimas peržengė tikslinį laiką.",
+      "theServerDidNotReach": "Serveris per 5 minutes nepasiekė būsenos „{status}“. Bandykite dar kartą.",
+      "theVolumeHasGbVolumes": "Diskas turi {volumeGb} GB. Diskai gali tik didėti, todėl pasirinkite daugiau.",
+      "theWorkerReportedNoChecks": "Darbuotojas nepranešė jokių patikrų.",
+      "thisNameIsReservedBy": "Šį pavadinimą rezervavo Soroi Deploy.",
+      "unknownLocation": "Nežinoma vietovė.",
+      "unknownServerType": "Nežinomas serverio tipas „{serverType}“.",
+      "useLowercaseLettersDigitsAnd": "Naudokite mažąsias raides, skaitmenis ir pabraukimus. Pradėkite raide arba pabraukimu."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "CNAME turi lygiai vieną reikšmę.",
+      "addAtLeastOneValue": "Pridėkite bent vieną reikšmę.",
+      "enterADomainName": "Įveskite domeno vardą.",
+      "enterADomainNameSuch": "Įveskite domeno vardą, pvz., example.com.",
+      "enterANameOrFor": "Įveskite vardą arba „@“ pačiam domenui.",
+      "enterAWholeNumberOf": "Įveskite sveiką sekundžių skaičių.",
+      "hasARecordACname": "{fullRecordName} turi {type} įrašą. CNAME negali dalytis vardu su kitais įrašais.",
+      "isNotAHostName": "{value} nėra serverio vardas.",
+      "isNotAnIpv4Address": "{value} nėra IPv4 adresas.",
+      "isNotAnIpv6Address": "{value} nėra IPv6 adresas.",
+      "pasteAZonefile": "Įklijuokite zonos failą.",
+      "recordNotFound": "Įrašas nerastas.",
+      "soroiDeployCannotHostIt": "Soroi Deploy negali talpinti {name}: jis arba jį gaubiantis domenas jau yra zona Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy negali talpinti {name}. Pasirinkite domeną, kuris priklauso jums.",
+      "theDomainItselfCannotHave": "Pats domenas negali turėti {type} įrašų. Naudokite A, AAAA arba kitą vardą.",
+      "theZoneSOwnNs": "Pačios zonos NS įrašai lieka. Zonai jų reikia.",
+      "theZonefileIsTooLarge": "Zonos failas per didelis.",
+      "thisDoesNotLookLike": "Tai nepanašu į zonos failą. Įrašai atrodo taip: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Naudokite bent {MIN_TTL} sekundžių.",
+      "useAtMost200Characters": "Naudokite daugiausia 200 simbolių.",
+      "useAtMost4000Characters": "Naudokite daugiausia 4000 simbolių.",
+      "useAtMost50Values": "Naudokite daugiausia 50 reikšmių.",
+      "useAtMostSeconds": "Naudokite daugiausia {MAX_TTL} sekundžių.",
+      "useLettersDigitsAndDots": "Naudokite raides, skaitmenis, „-“, „_“ ir taškus, pvz., www arba _dmarc. Pačiam domenui naudokite „@“.",
+      "zoneNotFound": "Zona nerasta."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Pirmiausia pridėkite domeno savininko duomenis (Domenai → Rasti domeną → Pirkti). Domenai registruojami paties savininko vardu.",
+      "badPayload": "Netinkamas turinys.",
+      "badSignature": "Netinkamas parašas.",
+      "buyTheDomainItselfE": "Pirkite patį domeną, pvz., example.com, o ne subdomeną.",
+      "cannotBeMovedToSoroi": "{domain} negalima perkelti į Soroi Deploy.",
+      "cannotBeRegistered": "{domain} negalima užregistruoti.",
+      "domainBuyingIsNotConfigured": "Domenų pirkimas šiame Soroi Deploy serveryje nenustatytas.",
+      "enterAnEmailAddress": "Įveskite el. pašto adresą.",
+      "enterTheAuthCodeFrom": "Įveskite autorizacijos kodą iš dabartinio registratoriaus.",
+      "enterTheCity": "Įveskite miestą.",
+      "enterTheOwnerSFull": "Įveskite visą savininko vardą.",
+      "enterThePostalCode": "Įveskite pašto kodą.",
+      "enterTheStreetAddress": "Įveskite gatvės adresą.",
+      "isAPremiumNameSoroi": "{domain} yra premium vardas. Soroi Deploy neparduoda premium domenų.",
+      "isAPremiumNameSoroi2": "{domain} yra premium vardas. Soroi Deploy nepriima premium domenų.",
+      "isAlreadyInSoroiDeploy": "{domain} jau yra Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} jau užregistruotas.",
+      "isAlreadyRegisteredInSoroi": "{domain} jau užregistruotas Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} nėra domenas, kurį Soroi Deploy gali priimti.",
+      "isNotRegisteredYetBuy": "{domain} dar neužregistruotas. Verčiau nupirkite jį per „Rasti domeną“.",
+      "notConfigured": "Nenustatyta.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (šis Soroi Deploy serveris)",
+      "onlyOperatorsSuspendDomains": "Domenus sustabdo tik operatoriai.",
+      "onlyOwnersAndAdminsCan": "Tai gali daryti tik savininkai ir administratoriai.",
+      "pickACountry": "Pasirinkite šalį.",
+      "planNotFound": "Planas nerastas.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy dar negali perkelti .{tld} domenų.",
+      "soroiDeployDoesNotSell": "Soroi Deploy neparduoda .{tld} domenų.",
+      "soroiDeployDoesNotTake": "Soroi Deploy nepriima .{tld} domenų.",
+      "startWithAndTheCountry": "Pradėkite + ir šalies kodu, tada tarpas ir numeris, pvz., +372 5551234.",
+      "theOwnerDetailsDoNot": "Savininko duomenys netinka .{tld}: {problems}",
+      "thePurchaseStopped": "Pirkimas sustojo.",
+      "theRegistrarDidNotAnswer": "Registratorius neatsakė dėl {domain}. Bandykite dar kartą.",
+      "theRegistrarDidNotAnswer2": "Registratorius neatsakė: {value}",
+      "theRegistrarHasNoPrice": "Registratorius neturi kainos domenui {domain}.",
+      "theRegistryDidNotAnswer": "Registras neatsakė dėl {domain}. Bandykite po minutės.",
+      "theRenewalPriceWentUp": "Pratęsimo kaina pakilo iki €{value}. Suplanuokite pratęsimą iš naujo.",
+      "theSuspensionDidNotRun": "Sustabdymas neįvyko.",
+      "theTransferStopped": "Perkėlimas sustojo.",
+      "thisAuthCodeIsToo": "Šis autorizacijos kodas per ilgas.",
+      "thisRegistrarGivesTheTransfer": "Šis registratorius perkėlimo kodą duoda tik per pagalbos tarnybą. Susisiekite su Soroi Deploy pagalba.",
+      "thisWouldTakeDomainSpending": "Tai padidintų paskutinių 12 mėnesių išlaidas domenams iki {euros}, virš metinės domenų ribos {euros2}. Paprašykite pagalbos ją padidinti.",
+      "transferTheDomainItselfE": "Perkelkite patį domeną, pvz., example.com, o ne subdomeną.",
+      "typeAName": "Įveskite pavadinimą.",
+      "unknownDomain": "Nežinomas domenas.",
+      "useLettersDigitsAndHyphens": "Naudokite raides, skaitmenis ir brūkšnelius.",
+      "yourCardWasRefunded": "{message} Pinigai grąžinti į jūsų kortelę."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Užkarda pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "addAtLeastOneIp": "Pridėkite bent vieną IP intervalą, pvz., 0.0.0.0/0 ir ::/0 visiems.",
+      "alreadyFirewallsIncludingTheSoroi": "Pasiekta užkardų riba serveriuose {serverList}: serveris gali turėti {MAX_FIREWALLS_PER_SERVER} užkardas, įskaitant Soroi Deploy išeinančio srauto apsaugą. Pirmiausia pašalinkite vieną.",
+      "enterAPortSuchAs": "Įveskite prievadą, pvz., 22, intervalą, pvz., 1024-5000, arba any.",
+      "firewallAlreadyProtects": "Užkarda „{name}“ jau saugo {serverList}.",
+      "firewallDoesNotProtect": "Užkarda „{name}“ nesaugo {serverList}.",
+      "firewallNotFound": "Užkarda nerasta.",
+      "hasNoPortsLeaveThe": "{value} neturi prievadų. Palikite prievadą tuščią.",
+      "portIsNotValidUse": "Prievadas „{port}“ netinkamas. Naudokite prievadą nuo 1 iki 65535 arba intervalą, pvz., 1024-5000.",
+      "rule": "Taisyklė {value}: {value2}",
+      "useAtMost100Ip": "Vienoje taisyklėje naudokite daugiausia 100 IP intervalų.",
+      "useAtMost255Characters": "Naudokite daugiausia 255 simbolius.",
+      "useAtMostRules": "Naudokite daugiausia {MAX_FIREWALL_RULES} taisykles."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "IP pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "enterAHostNameSuch": "Įveskite serverio vardą, pvz., mail.example.com.",
+      "enterAnIpAddress": "Įveskite IP adresą.",
+      "floatingIpNotFound": "Slankusis IP nerastas.",
+      "isAlreadyAssignedUnassignIt": "{label} jau priskirtas. Pirmiausia jį atsiekite.",
+      "isAlreadyOnServer": "{label} jau yra serveryje „{name}“.",
+      "isInAndServerIs": "{label} yra vietovėje {cityOf}, o serveris „{name}“ – vietovėje {cityOf2}. Pagrindinis IP lieka savo vietovėje.",
+      "isNotAssignedToA": "{label} nepriskirtas jokiam serveriui.",
+      "livesInNetworkZoneServer": "{label} yra tinklo zonoje {value}. Serveris „{name}“ yra zonoje {value2}. Pasirinkite serverį zonoje {value3}.",
+      "powerOffServerFirst": "Pirmiausia išjunkite serverį „{name}“. {what}",
+      "primaryIpNotFound": "Pagrindinis IP nerastas.",
+      "serverAlreadyHasThePrimary": "Serveris „{name}“ jau turi pagrindinį {ipTypeLabel} {current}. Pirmiausia jį atsiekite.",
+      "theAddressIsNotPart": "Adresas {address} nepriklauso {ip}.",
+      "useAtMost253Characters": "Naudokite daugiausia 253 simbolius."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Apkrovos balansavimo priemonė pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "allowsServicesAndTargetsHas": "{typeLabel} leidžia {services} paslaugas ir {targets} tikslus. „{name}“ turi {length} ir {length2}.",
+      "anHttpHealthCheckNeeds": "HTTP būklės patikrai reikia kelio.",
+      "anHttpsServiceNeedsA": "HTTPS paslaugai reikia sertifikato.",
+      "enterAPortNumber": "Įveskite prievado numerį.",
+      "loadBalancerNotFound": "Apkrovos balansavimo priemonė nerasta.",
+      "networkHasNoSubnetIn": "Tinklas „{name}“ neturi potinklio zonoje {value}. Pirmiausia jį pridėkite.",
+      "onlyHttpsServicesRedirectHttp": "HTTP peradresuoja tik HTTPS paslaugos.",
+      "onlyHttpsServicesUseCertificates": "Sertifikatus naudoja tik HTTPS paslaugos.",
+      "serverAndShareNoNetwork": "Serveriai „{name}“ ir „{name2}“ neturi bendro tinklo. Prijunkite abu prie vieno tinklo arba naudokite viešąjį IP.",
+      "serverIsAlreadyATarget": "Serveris „{name}“ jau yra „{name2}“ tikslas.",
+      "serverIsNotATarget": "Serveris „{name}“ nėra „{name2}“ tikslas.",
+      "tcpServicesHaveNoSticky": "TCP paslaugos neturi pastovių sesijų.",
+      "thePathStartsWith": "Kelias prasideda „/“.",
+      "useAPortFrom1": "Naudokite prievadą nuo 1 iki 65535.",
+      "useCodesLike200Or": "Naudokite kodus, pvz., „200“ arba „2??“.",
+      "useLettersDigitsAnd": "Naudokite raides, skaitmenis, - ir _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Tinklas pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "detachFromTheSubnetFirst": "Pirmiausia atjunkite {value} nuo potinklio.",
+      "enterAnIpRange": "Įveskite IP intervalą.",
+      "enterAnIpv4AddressSuch": "Įveskite IPv4 adresą, pvz., 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Įveskite IPv4 adresą, pvz., 10.0.1.5.",
+      "networkHasNoSubnet": "Tinklas „{name}“ neturi potinklio {ipRange}.",
+      "networkStillHasDetachThem": "Prie tinklo „{name}“ vis dar prijungti serveriai: {serverList}. Pirmiausia juos atjunkite.",
+      "pickAServer": "Pasirinkite serverį.",
+      "serverAlreadyUsesPickAnother": "Serveris „{name}“ jau naudoja {ip}. Pasirinkite kitą IP.",
+      "serverIsAlreadyInNetwork": "Serveris „{name}“ jau yra tinkle „{name2}“.",
+      "serverIsInNetworkZone": "Serveris „{name}“ yra tinklo zonoje {value}. Tinklas „{name2}“ ten neturi potinklio. Pirmiausia pridėkite potinklį zonoje {value2}.",
+      "serverIsNotInNetwork": "Serveris „{name}“ nėra tinkle „{name2}“.",
+      "theIpIsNotInside": "IP {ip} nėra jokiame zonos {zone} potinklyje. Naudokite IP iš {value}.",
+      "theIpIsReservedFor": "IP {ip} rezervuotas tinklui ir jo šliuzui. Pasirinkite kitą IP.",
+      "thePrefixOfMustBe": "„{value}“ prefiksas turi būti daugiausia /{bits}.",
+      "theRangeOverlapsTheSubnet": "Intervalas {ipRange} persidengia su potinkliu {subnetLabel}.",
+      "useAPrefixFromTo": "Naudokite prefiksą nuo /{min} iki /{max}.",
+      "useAPrivateRangeInside": "Naudokite privatų intervalą 10.0.0.0/8, 172.16.0.0/12 arba 192.168.0.0/16 ribose.",
+      "useAnIpv4RangeOf": "Naudokite IPv4 intervalą /{SUBNET_PREFIX_MAX} arba didesnį.",
+      "useAtMostCharacters": "Naudokite daugiausia {MAX_RESOURCE_NAME_LENGTH} simbolių.",
+      "useLettersDigitsDotsDashes": "Naudokite raides, skaitmenis, taškus, brūkšnelius ir pabraukimus. Pradėkite ir baikite raide arba skaitmeniu."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucket atsakė {status}.",
+      "theBucketCouldNotBe": "Nepavyko pasiekti bucket.",
+      "theTargetMustBeAn": "Tikslas turi būti absoliutus kelias į naują arba tuščią aplanką. Atkūrimas niekada nerašo į esamą aplanką."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Rinkinyje yra daugiausia {MAX_BUNDLE_STEPS} žingsnių.",
+      "aBundleNeedsAStep": "Rinkiniui reikia žingsnio.",
+      "approveDestructivePlansOneAt": "Griaunamuosius planus patvirtinkite po vieną: {value}.",
+      "destructiveChangesNeedApprovalIn": "Griaunamiesiems pakeitimams reikia patvirtinimo Soroi Deploy.",
+      "itWouldNowCostMore": "Dabar tai kainuotų daugiau, nei patvirtinote. Suplanuokite iš naujo.",
+      "itWouldNowDeleteOr": "Dabar tai ką nors ištrintų arba perrašytų. Suplanuokite iš naujo.",
+      "itWouldNowNeedApproval": "Dabar tam reikėtų patvirtinimo. Suplanuokite iš naujo.",
+      "paidChangesFromAgentsNeed": "Mokamiems agentų pakeitimams reikia patvirtinimo Soroi Deploy.",
+      "stepHasNoResultYet": "Žingsnis „{step}“ dar neturi rezultato.",
+      "stepKeyIsUsedTwice": "Žingsnio raktas „{key}“ naudojamas du kartus.",
+      "stepOfFailed": "Žingsnis {value} iš {length} ({title}) nepavyko: {message} {kept}",
+      "stepRefersToWhichDoes": "Žingsnis „{key}“ nurodo į „{step}“, kuris nevyksta prieš jį.",
+      "stepReturnedNo": "Žingsnis „{step}“ negrąžino {value}.",
+      "theStoredInputDoesNot": "Išsaugota įvestis neatitinka plano. Suplanuokite pakeitimą iš naujo.",
+      "thisChangeCostsMoreThan": "Šis pakeitimas kainuoja daugiau, nei liko rakto mėnesio išlaidų ribos.",
+      "thisPlanExpiredPlanThe": "Šis planas nebegalioja. Suplanuokite pakeitimą iš naujo.",
+      "thisPlanIsAlready": "Šio plano būsena jau {status}.",
+      "thisPlanIsNoLonger": "Šis planas nebelaukia.",
+      "thisPlanIsWaitingFor": "Šis planas laukia patvirtinimo.",
+      "thisTokenIsReadOnly": "Šis raktas tik skaitymui. Pakeitimams sukurkite skaitymo ir rašymo raktą.",
+      "thisTokenIsReadOnly2": "Šis raktas tik skaitymui.",
+      "thisWorkspaceIsSuspended": "Ši darbo sritis sustabdyta.",
+      "unknownOperation": "Nežinomas veiksmas „{operation}“."
+    },
+    "patching": {
+      "asksForSetItTo": "Prašo {label} {requested}{where}. Nustatykite {name}, tada Soroi Deploy jį pataisys pats.",
+      "doesNotHave": "Neturi {value}",
+      "doesNotNeedARestart": "{name} nereikia paleisti iš naujo.",
+      "has": "Turi {name} {installed}",
+      "hasInstallsByItselfWith": "Turi {name} {installed}. {fixVersion} įsidiegia pats su kasdieniais saugos atnaujinimais",
+      "hasNotReportedItsPackages": "Dar nepranešė savo paketų. Jo agentas netrukus atsinaujins",
+      "notFound": "{what} nerasta.",
+      "patchedAutomaticallyOn": "Automatiškai pataisyta serveryje {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Automatiškai pataisyta serveryje {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Automatiškai pataisyta serveryje {serverName}: {label} {version}",
+      "patchedOnPostgres": "Pataisyta serveryje {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres dar nepranešė savo versijos",
+      "postgresOnAlreadyRunsThe": "Postgres serveryje {name} jau naudoja {version}, naujausią {version2} leidimą.",
+      "postgresOnIsNotReady": "Postgres serveryje {name} neparuoštas.",
+      "postgresRestartsOnThePatched": "Postgres paleidžiamas iš naujo su pataisytu atvaizdu",
+      "restartsOtherwiseItRestartsBy": "{value}. Paleidžia {name} iš naujo, {downtime}. Kitaip jis pasileis iš naujo pats {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Veikia {label} {version}",
+      "runs2": "Veikia {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Veikia {label} {version}. {target} įsidiegia pats su kasdieniais atnaujinimais",
+      "runsKernel": "Veikia branduolys {kernel}",
+      "runsNewerThanTheFixed": "Veikia {label} {version}, naujesnis nei pataisytos linijos",
+      "runsNoFixedReleaseYet": "Veikia {label} {version}. Pataisyto leidimo dar nėra",
+      "runsPostgres": "Veikia Postgres {version}",
+      "runsPostgresNewerThanThe": "Veikia Postgres {version}, naujesnis nei pataisytos linijos",
+      "runsPostgresNoFixedRelease": "Veikia Postgres {version}. Pataisyto leidimo dar nėra",
+      "runsPostgresWhichGetsNo": "Veikia Postgres {version}, kuris pataisos negauna. Naujai pagrindinei versijai reikia naujo serverio",
+      "runsSoroiDeployBuildsIt": "Veikia {label} {version}. Soroi Deploy per valandą jį perkurs su {target}, be prastovos",
+      "runsTheFixIsOnly": "Veikia {label} {version}. Pataisa yra tik kitoje pagrindinėje versijoje. Soroi Deploy palieka šią, o jos pataisa įsidiegs pati, kai bus išleista",
+      "runsWhichGetsNoFix": "Veikia {label} {version}, kuri pataisos negaus. Perkelkite programą į naujesnę {label2} liniją",
+      "setTheVersionToSo": "Nustatykite {label} versiją į {name}, kad Soroi Deploy ją taisytų pats.",
+      "sharedPostgres": "Bendras Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy dar nežino naujausios Postgres {version} versijos.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy iš naujo kuria {name} su naujausia {label} pataisa",
+      "soroiDeployRunsYourPushed": "Soroi Deploy paleidžia jūsų nusiųstą atvaizdą tokį, koks jis yra. Sukurkite jį iš naujo CI su {label} {target} ar naujesne.",
+      "theAutomaticBuildDidNot": "Automatinis kūrimas neatnešė {label} {target}. Atidarykite jo diegimo žurnalą",
+      "theDockerfileSBaseImage": "Dockerfile bazinis atvaizdas nustato {label} {version}. Naudokite žymą tik su leidimo linija ir atlikite push.",
+      "theFixedKernelIsInstalled": "Pataisytas branduolys įdiegtas. {text}",
+      "theSoroiDeployAgentOn": "Soroi Deploy agentas serveryje {name} pirmiausia atsinaujina. Bandykite dar kartą po kelių minučių.",
+      "ubuntuHasNotShippedThe": "Ubuntu dar neišleido pataisos. Ji įsidiegs pati, kai pasirodys"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Išdėstymo grupė pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "placementGroupNotFound": "Išdėstymo grupė nerasta.",
+      "placementGroupStillHasRemove": "Išdėstymo grupėje „{name}“ dar yra serverių ({count}). Pirmiausia pašalinkite juos iš grupės arba ištrinkite."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS nėra JSON.",
+      "urlCannotEndWithA": "URL negali baigtis pasviruoju brūkšniu"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Leiskite bent 1 darbo sritį.",
+      "allowAtMost10000Workspaces": "Leiskite ne daugiau kaip 10000 darbo sričių.",
+      "enterAWholeNumber": "Įveskite sveikąjį skaičių.",
+      "thisDoesNotLookLike": "Tai neatrodo kaip Hetzner API raktas.",
+      "useAtMost64Characters": "Naudokite ne daugiau kaip 64 simbolius."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Bendra duomenų bazė priklauso programai. Pridėkite programą arba pasirinkite duomenų bazę „dedicated“.",
+      "addAnSshKeyFirst": "Pirmiausia pridėkite SSH raktą. Soroi Deploy niekada nenustato root slaptažodžių, todėl prisijungiate raktu.",
+      "noServerIsAvailableIn": "Vietoje {locationLabel} šiuo metu nėra laisvo {value} serverio. Pasirinkite kitą vietą ar dydį.",
+      "soroiDeployFoundNoFree": "Soroi Deploy nerado laisvo privataus diapazono projekto tinklui. Pašalinkite tinklą arba nustatykite duomenų bazę puslapyje Duomenų bazės.",
+      "ubuntuIsNotAvailableRight": "Ubuntu šiuo metu neprieinamas. Bandykite vėliau.",
+      "useAtMostCharacters": "Naudokite ne daugiau kaip {MAX_PROJECT_NAME_LENGTH} simbolių."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Serveris negali pereiti tarp x86 ir Arm. Pasirinkite tipą su ta pačia architektūra.",
+      "aServerNamedAlreadyExists": "Serveris pavadinimu „{name}“ jau yra arba laukia atsargų. Pasirinkite kitą pavadinimą.",
+      "aServerNamedAlreadyExists2": "Serveris pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "aServerNeedsAPublic": "Serveriui reikia viešo IP arba privataus tinklo. Įjunkite IPv4 ar IPv6 arba pasirinkite tinklą.",
+      "addAtLeastOneSsh": "Pridėkite bent vieną SSH raktą. Soroi Deploy niekada nekuria root slaptažodžių.",
+      "anAppServerNeedsAn": "Programos serveriui reikia Ubuntu atvaizdo, o savo naudotojo duomenis jis nustato pats.",
+      "anAppServerNeedsThe": "Programos serveriui reikia užkardos „{WEB_FIREWALL_NAME}“. Pasirinkite ne daugiau kaip {value} kitas užkardas.",
+      "appServersRunOnX86": "Programų serveriai veikia tik su x86 serverių tipais. Pasirinkite x86 tipą, pvz., CX23.",
+      "backupsAreAlreadyOnFor": "Atsarginės kopijos serveriui „{name}“ jau įjungtos.",
+      "checkTheServerDetailsAnd": "Patikrinkite serverio duomenis ir bandykite dar kartą.",
+      "dedicatedVcpuServersUnlockAfter": "Serveriai su dedikuotu vCPU atsirakina po pirmos apmokėtos sąskaitos.",
+      "hasAGbDiskHas": "{label} turi {diskGb} GB diską. „{label2}“ turi {primaryDiskGb} GB diską.",
+      "hasAGbDiskHas2": "{value} turi {diskGb} GB diską. „{name}“ turi {primaryDiskGb} GB diską, todėl jį galima perkelti tik į tipus su ne mažesniu disku.",
+      "imageIsNotAvailableFor": "Atvaizdas „{nameOrId}“ šiam serveriui neprieinamas.",
+      "imageIsNotAvailableFor2": "Atvaizdas „{name}“ neprieinamas {arch} serveriams.",
+      "isInStockInNow": "{label} dabar yra vietoje {city}. Paleiskite arba pakeiskite dydį iškart.",
+      "isNotAvailableInRight": "{value} šiuo metu neprieinamas vietoje {cityOf}. Pasirinkite kitą vietą ar serverio tipą.",
+      "isNotAvailableInRight2": "{value} šiuo metu neprieinamas vietoje {cityOf}.",
+      "isNotSoldInPick": "{label} neparduodamas vietoje {city}. Pasirinkite kitą vietą ar serverio tipą.",
+      "itIsAlreadyCancelled": "Tai jau atšaukta.",
+      "pickASystemImageOr": "Pasirinkite sistemos atvaizdą arba momentinę kopiją, iš kurios paleisti.",
+      "pickAtMostFirewalls": "Pasirinkite ne daugiau kaip {MAX_TENANT_FIREWALLS_PER_SERVER} užkardas.",
+      "queuedChangeNotFound": "Eilėje esantis pakeitimas nerastas.",
+      "resizedToButTheServer": "Dydis pakeistas į {value}, bet serveris nepasileido. Įjunkite jį serverio puslapyje.",
+      "serverIsLaunchingButSoroi": "Serveris „{name}“ paleidžiamas, bet Soroi Deploy nepavyko įjungti atsarginių kopijų. Įjunkite jas serverio puslapyje.",
+      "serverTypesAndPricesAre": "Serverių tipai ir kainos šiuo metu neprieinami. Bandykite po minutės.",
+      "shutDownFirstTheServer": "Pirmiausia išjunkite „{name}“. Serverio tipas keičiasi tik kai serveris išjungtas.",
+      "snapshotIsForServersIs": "Momentinė kopija „{name}“ skirta {value} serveriams. {value2} yra {arch}.",
+      "snapshotIsNotReadyTo": "Momentinė kopija „{name}“ neparuošta paleidimui.",
+      "snapshotNeedsAGbDisk": "Momentinei kopijai „{name}“ reikia {diskSizeGb} GB disko. {value} turi {diskGb} GB. Pasirinkite didesnį serverio tipą.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy jau tai pradėjo, todėl to nebegalima atšaukti.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy pasileido iš naujo, kol paleido šį serverį. Patikrinkite serverių sąrašą prieš vėl įtraukdami jį į eilę.",
+      "theResizeDidNotFinish": "Dydžio keitimas nesibaigė per 20 minučių. „{value}“ nepritaikytas.",
+      "theServerDidNotShut": "Serveris neišsijungė per 5 minutes, todėl Soroi Deploy nepakeitė jo dydžio.",
+      "theServerNoLongerExists": "Serverio nebėra.",
+      "unknownServerType": "Nežinomas serverio tipas „{typeName}“.",
+      "userDataIsLimitedTo": "Naudotojo duomenys ribojami iki 32 KiB.",
+      "volumeIsAttachedToAnother": "Tomas „{name}“ prijungtas prie kito serverio. Pirmiausia jį atjunkite.",
+      "volumeIsInAServer": "Tomas „{name}“ yra vietoje {cityOf}. Serveris gali naudoti tik savo vietos tomus."
+    },
+    "snapshots": {
+      "backupNotFound": "Atsarginė kopija nerasta.",
+      "enterADescription": "Įveskite aprašymą.",
+      "removeControlCharacters": "Pašalinkite valdymo simbolius.",
+      "snapshotNotFound": "Momentinė kopija nerasta.",
+      "theSnapshotIsForServers": "Momentinė kopija skirta {architecture} serveriams, o „{serverName}“ yra {architecture2}. Pasirinkite tos pačios architektūros serverį.",
+      "theSnapshotIsNotReady": "Momentinė kopija dar neparuošta. Bandykite dar kartą, kai ji bus prieinama.",
+      "theSnapshotNeedsAGb": "Momentinei kopijai reikia {diskSizeGb} GB disko, o „{serverName}“ turi {primaryDiskGb} GB. Pasirinkite didesnį serverį.",
+      "useAtMost100Characters": "Naudokite ne daugiau kaip 100 simbolių."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "SSH raktas pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "pasteTheKeyAsOne": "Įklijuokite raktą viena eilute.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Pašalinkite valdymo simbolius iš pavadinimo.",
+      "rsaKeysNeedAtLeast": "RSA raktams reikia bent {MIN_RSA_BITS} bitų. Šis raktas turi {bits}. Naudokite ED25519 raktą.",
+      "soroiDeployCannotAddThis": "Soroi Deploy negali pridėti šio rakto. Kiekvieną viešąjį raktą galima pridėti vieną kartą. Sukurkite naują raktą šiai darbo sričiai.",
+      "sshKeyNotFound": "SSH raktas nerastas.",
+      "theKeyDataIsDamaged": "Rakto duomenys sugadinti. Nukopijuokite raktą dar kartą.",
+      "thisIsAPrivateKey": "Tai privatusis raktas. Įklijuokite viešąjį raktą iš .pub failo.",
+      "thisKeyIsTooLong": "Šis raktas per ilgas.",
+      "useAnOpensshPublicKey": "Naudokite OpenSSH viešąjį raktą, kuris prasideda ssh-ed25519, ssh-rsa arba ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Jūs jau pridėjote šį raktą kaip „{name}“."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Storage Box pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "enterAFolderEG": "Įveskite aplanką, pvz., backups/web-1.",
+      "isNotSoldInPick": "{type} neparduodamas vietoje {cityOf}. Pasirinkite vieną iš šių vietų: {where}.",
+      "onlyAPersonCanCreate": "Storage Box slaptažodžius gali kurti tik žmogus.",
+      "pickADayOfThe": "Pasirinkite savaitės dieną arba mėnesio dieną, ne abi.",
+      "pickAStorageBoxType": "Pasirinkite Storage Box tipą, pvz., bx11.",
+      "storageBoxNotFound": "Storage Box nerastas.",
+      "storageBoxTypeIsNot": "Storage Box tipas {type} neparduodamas. Pasirinkite kitą tipą.",
+      "subAccountNotFound": "Subpaskyra nerasta.",
+      "theFolderCannotContainOr": "Aplanke negali būti „.“ ar „..“.",
+      "thisPasswordWasShownAlready": "Šis slaptažodis jau buvo parodytas. Atstatykite jį, kad gautumėte naują.",
+      "useARelativeFolderSuch": "Naudokite santykinį aplanką, pvz., backups/web-1, be tarpų.",
+      "isNotSoldInPickAnother": "{type} neparduodamas vietoje {cityOf}. Pasirinkite kitą vietą."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Tomas pavadinimu „{name}“ jau yra. Pasirinkite kitą pavadinimą.",
+      "serverIsInAndThe": "Serveris „{name}“ yra vietoje {place}, o tomas vietoje {place2}. Tomą galima prijungti tik prie tos pačios vietos serverio.",
+      "useWholeGigabytes": "Naudokite sveikus gigabaitus.",
+      "volumeAlreadyHasGb": "Tomas „{name}“ jau turi {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Tomas „{name}“ prijungtas prie serverio {serverLabel}. Pirmiausia jį atjunkite.",
+      "volumeIsNotAttachedTo": "Tomas „{name}“ neprijungtas prie jokio serverio.",
+      "volumeNotFound": "Tomas nerastas.",
+      "volumesAreAtLeastGb": "Tomai yra bent {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Tomai yra ne daugiau kaip {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Tomus galima tik didinti. „{name}“ turi {from} GB. Pasirinkite daugiau nei {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Nėra Soroi naudotojo {value}.",
+      "noSoroiWorkspace": "Nėra Soroi darbo srities „{value}“.",
+      "noSoroiWorkspace2": "Nėra Soroi darbo srities {value}.",
+      "ownsNoSoroiWorkspace": "{value} neturi jokios Soroi darbo srities.",
+      "ownsWorkspacesNameOne": "{value} turi {length} darbo sritis. Nurodykite vieną.",
+      "thisWorkspaceIsSuspendedContact": "Ši darbo sritis sustabdyta. Kreipkitės į pagalbą, kad ją atkurtumėte.",
+      "workspacesAreCalledUseAn": "{length} darbo sritys vadinasi „{value}“. Naudokite ID."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Taikyti serveriams",
+      "cancel": "Atšaukti",
+      "applyFirewall": "Taikyti užkardą",
+      "limit": "Serveris gali turėti {max} užkardas, įskaitant Soroi Deploy išeinančio srauto apsaugą. Nemokamai.",
+      "limitReached": "pasiekta užkardų riba"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Kurti užkardą",
+      "inboundTrafficIsAllowed": "Įeinantis srautas leidžiamas tik ten, kur jį leidžia taisyklė. Išeinantys pašto prievadai 25 ir 465 lieka užblokuoti. Nemokamai.",
+      "name": "Pavadinimas",
+      "cancel": "Atšaukti"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Ištrinti užkardą",
+      "rules": "Taisyklės",
+      "discardChanges": "Atmesti pakeitimus",
+      "saveRules": "Įrašyti taisykles",
+      "appliedTo": "Taikoma",
+      "notAppliedToAny": "Dar netaikoma jokiam serveriui.",
+      "savedRulesApplyAt": "Įrašytos taisyklės iškart taikomos visiems čia išvardytiems serveriams.",
+      "removeFirewall": "Pašalinti užkardą",
+      "protects": "Saugo {count, plural, one {# serverį} few {# serverius} many {# serverio} other {# serverių}}",
+      "renameFirewall": "Pervadinti užkardą",
+      "removeFrom": "Pašalinti užkardą iš {server}"
+    },
+    "firewallList": {
+      "firewalls": "Užkardos",
+      "rulesForTheTraffic": "Taisyklės srautui, pasiekiančiam jūsų serverius.",
+      "noFirewallsYet": "Užkardų dar nėra",
+      "createAFirewallThen": "Sukurkite užkardą ir pritaikykite ją savo serveriams"
+    },
+    "ruleEditor": {
+      "presets": "Šablonai",
+      "descriptionOptional": "Aprašymas (neprivalomas)",
+      "noRulesAServer": "Taisyklių nėra. Serveris su šia užkarda nepriima įeinančio srauto.",
+      "addRule": "Pridėti taisyklę",
+      "inbound": "Įeinantis",
+      "outbound": "Išeinantis",
+      "from000": "Iš 0.0.0.0/0, ::/0",
+      "to000": "Į 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres iš privataus tinklo",
+      "pingPreset": "Ping",
+      "rulePort": "Taisyklės {n} prievadas",
+      "ruleSources": "Taisyklės {n} šaltiniai",
+      "ruleDestinations": "Taisyklės {n} paskirtys",
+      "removeRule": "Pašalinti taisyklę {n}",
+      "ruleDescription": "Taisyklės {n} aprašymas",
+      "portsPlaceholder": "22 arba 1024-5000",
+      "noPorts": "prievadų nėra"
+    },
+    "created": "Užkarda „{name}“ sukurta."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} Soroi Deploy",
+      "newApp": "Nauja programa",
+      "newServer": "Naujas serveris",
+      "jumpAnywhere": "Peršokti bet kur",
+      "startWithOneApp": "Pradėkite nuo vieno programų serverio. Tada pridėkite savo programas iš GitHub. Daug mažų programų dalijasi vienu serveriu.",
+      "putYourAppsOn": "Sudėkite į jį savo programas: daug mažų programų dalijasi vienu serveriu."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Tuščia paleidimo aikštelė",
+      "yourServersShowUp": "Jūsų serveriai čia rodomi kaip planetos, o programos kaip jų palydovai.",
+      "newServer": "Naujas serveris"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Naujausi diegimai",
+      "allApps": "Visos programos"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Atmintis",
+      "disk": "Diskas",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Programų dar nėra",
+      "memoryLabel": "{server} atmintis",
+      "diskLabel": "{server} diskas",
+      "cpuLabel": "{server} CPU"
+    },
+    "launchCard": {
+      "free": "Nemokamai",
+      "mo": "/mėn.",
+      "priceUnavailable": "Kaina neprieinama"
+    },
+    "stackAppChip": {
+      "live": "Veikia",
+      "deploying": "Diegiama",
+      "down": "Neveikia",
+      "stopped": "Sustabdyta",
+      "aria": "Programa {name}, {state}"
+    },
+    "load": {
+      "calm": "Ramus",
+      "busy": "Užimtas",
+      "hot": "Įkaitęs",
+      "maxed": "Visiškai apkrautas"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Atmintis",
+      "disk": "Diskas"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# programa veikia} few {# programos veikia} many {# programos veikia} other {# programų veikia}}.",
+      "deployingNote": "Diegiama: {names}.",
+      "down": "{count, plural, one {{names} neveikia} few {{names} neveikia} many {{names} neveikia} other {{names} neveikia}}",
+      "otherLive": "{count, plural, one {Dar # programa veikia} few {Dar # programos veikia} many {Dar # programos veikia} other {Dar # programų veikia}}.",
+      "serverState": "{name}: {state}",
+      "pressure": "{part}: {percent}.",
+      "deploying": "Diegiama: {names}",
+      "serversCalm": "Serveriai ramūs.",
+      "ready": "Serveriai paruošti",
+      "allLive": "{count, plural, one {# programa veikia} few {Visos # programos veikia} many {Visos # programos veikia} other {Visos # programų veikia}}",
+      "calm": "{count, plural, one {Serveris ramus.} few {# serveriai, visi ramūs.} many {# serverio, visi ramūs.} other {# serverių, visi ramūs.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Laukiama vardų serverių",
+      "provisioning": "Nustatoma",
+      "available": "Veikia",
+      "active": "Aktyvus"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Duomenų bazių talpinimas"
+    }
+  },
+  "language": {
+    "label": "Kalba"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "DI agentai",
+      "agentsSuchAsClaude": "Agentai, tokie kaip Claude Code, jungiasi prie visų Soroi programų iš karto. Mokami ir naikinantys pakeitimai čia laukia jūsų patvirtinimo. Prijunkite agentą ir pasirinkite, ką jis gali daryti, Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Pradžia",
+    "apps": "Programos",
+    "servers": "Serveriai",
+    "databases": "Duomenų bazės",
+    "domains": "Domenai",
+    "approvals": "Patvirtinimai",
+    "sshKeys": "SSH raktai",
+    "firewalls": "Užkardos",
+    "vulnerabilities": "Pažeidžiamumai",
+    "buckets": "Bucket",
+    "costs": "Išlaidos",
+    "audit": "Audito žurnalas",
+    "settings": "Nustatymai"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Pervadinti",
+      "name": "Pavadinimas",
+      "cancel": "Atšaukti"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Pridėti potinklį",
+      "networkZone": "Tinklo zona",
+      "ipRange": "IP diapazonas",
+      "itMustNotOverlap": "Jis negali persidengti su kitu potinkliu.",
+      "cancel": "Atšaukti",
+      "description": "Diapazonas {range} viduje serveriams vienoje tinklo zonoje."
+    },
+    "attachServerDialog": {
+      "attachServer": "Prijungti serverį",
+      "server": "Serveris",
+      "pickAServer": "Pasirinkite serverį",
+      "privateIp": "Privatus IP",
+      "optionalLeaveEmptyAnd": "Neprivaloma. Palikite tuščią, ir Soroi Deploy parinks laisvą IP.",
+      "cancel": "Atšaukti",
+      "description": "Prisijungti gali serveriai zonose {zones}. Nemokamai.",
+      "descriptionNoZone": "Prisijungti gali serveriai zonoje su potinkliu. Nemokamai."
+    },
+    "networkTopology": {
+      "noServersAttached": "Prijungtų serverių nėra",
+      "aria": "Tinklas {name}: {subnets, plural, one {# potinklis} few {# potinkliai} many {# potinklio} other {# potinklių}} ir {servers, plural, one {# serveris} few {# serveriai} many {# serverio} other {# serverių}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Nuolatinio aplanko užrakintos kopijos",
+      "theLockedBackupBucket": "Užrakintų atsarginių kopijų bucket nenustatytas, todėl kopijos nedaromos. Nustatykite OFFSITE_* reikšmes Soroi Deploy .env faile.",
+      "noCopyYetThe": "Kopijos dar nėra. Pirmoji pradedama naktį po pirmojo programos diegimo.",
+      "lastTry": "Paskutinis bandymas",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Norėdami atkurti, paleiskite",
+      "onTheSoroiDeploy": "Soroi Deploy serveryje. Tai niekada nepaliečia veikiančio aplanko.",
+      "description": "Kiekvieną naktį po {hour}:00 UTC Soroi Deploy supakuoja šį aplanką, jį užšifruoja ir nukopijuoja į užrakintų atsarginių kopijų bucket. SQLite failai kopijuojami per kelių sekundžių pauzę. Kiekviena kopija saugoma {days} d., ir niekas negali jos ištrinti anksčiau. Didesni nei {size} aplankai praleidžiami."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Užrakintos kopijos",
+      "theLockedBackupBucket": "Užrakintų atsarginių kopijų bucket nenustatytas, todėl kopijos nedaromos. Nustatykite OFFSITE_* reikšmes Soroi Deploy .env faile.",
+      "noCopyYetThe": "Kopijos dar nėra. Pirmoji pradedama per 15 minučių po to, kai duomenų bazė paruošta.",
+      "lastCopyFailed": "Paskutinė kopija nepavyko: {lastError}",
+      "lastCopy": "Paskutinė kopija",
+      "noCopyMadeYet": "Kopija dar nepadaryta",
+      "description": "Kiekvieną naktį po {hour}:00 UTC Soroi Deploy užšifruotai nukopijuoja kiekvieną duomenų bazę į užrakintų atsarginių kopijų bucket. Kiekviena kopija saugoma {days} d., ir niekas negali jos ištrinti anksčiau, net jūs."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Eiga neprieinama: {message}",
+      "connectingToMissionControl": "Jungiamasi prie misijos valdymo"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Tai vyksta taip:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Nuskaičiuojama dabar, vieną kartą, be PVM",
+      "perMonthExclVat": "Per mėnesį, be PVM",
+      "vatIsAddedAt": "PVM pridedamas mokant pagal jūsų atsiskaitymo adresą."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Žingsniai vykdomi šia tvarka. Jei vienas nepavyksta, Soroi Deploy ten sustoja ir palieka tai, ką padarė ankstesni žingsniai. Niekas neatšaukiama automatiškai.",
+      "free": "Nemokamai"
+    },
+    "planStepList": {
+      "waiting": "Laukia",
+      "working": "Vykdoma",
+      "done": "Atlikta",
+      "failed": "Nepavyko",
+      "skipped": "Praleista"
+    }
+  },
+  "pageTitles": {
+    "approval": "Patvirtinimas",
+    "approvals": "Patvirtinimai",
+    "app": "Programa",
+    "apps": "Programos",
+    "newApp": "Nauja programa",
+    "audit": "Audito žurnalas",
+    "buckets": "Buckets",
+    "costs": "Išlaidos",
+    "databases": "Duomenų bazės",
+    "sharedPostgres": "Postgres programų serveryje",
+    "domains": "Domenai",
+    "firewall": "Užkarda",
+    "firewalls": "Užkardos",
+    "server": "Serveris",
+    "servers": "Serveriai",
+    "launchServer": "Paleisti serverį",
+    "settings": "Nustatymai",
+    "sshKeys": "SSH raktai",
+    "vulnerabilities": "Pažeidžiamumai",
+    "notEnabled": "Deploy neįjungtas",
+    "description": "Jūsų programos jūsų pačių serveryje.",
+    "database": "Duomenų bazė",
+    "createDatabase": "Kurti duomenų bazę"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Jūsų serveriuose"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# pataisa pritaikyta} few {# pataisos pritaikytos} many {# pataisos pritaikyta} other {# pataisų pritaikyta}} automatiškai šią savaitę",
+      "noPatchesNeededThis": "Šią savaitę pataisų nereikia",
+      "ready": "{count, plural, one {# pataisa laukia} few {# pataisos laukia} many {# pataisos laukia} other {# pataisų laukia}} patvirtinimo"
+    },
+    "patchApplyButton": {
+      "apply": "Taikyti",
+      "postgresRestartsOnThe": "Postgres pasileidžia iš naujo su pataisytu atvaizdu.",
+      "theServerRestartsNow": "Serveris dabar pasileidžia iš naujo.",
+      "restartPostgres": "Paleisti Postgres iš naujo",
+      "restartServer": "Paleisti serverį iš naujo"
+    },
+    "readyPatches": {
+      "readyToApply": "Paruošta taikyti"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Ištaisykite savo programos kode",
+      "notOnYourServers": "Ne jūsų serveriuose",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { ir dar #} few { ir dar #} many { ir dar #} other { ir dar #}}",
+      "lineServer": "{state} serveryje {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { ir dar #} few { ir dar #} many { ir dar #} other { ir dar #}}"
+    },
+    "fixState": {
+      "patched": "Pataisyta",
+      "patchesItself": "Taisosi pati",
+      "patchReady": "Pataisa paruošta",
+      "notAffected": "Neliečia",
+      "fixInYourApp": "Ištaisykite savo programoje",
+      "waitingForAFix": "Laukiama pataisos",
+      "notKnownYet": "Dar nežinoma"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Eiga neprieinama: {message}",
+      "connectingToMissionControl": "Jungiamasi prie misijos valdymo",
+      "everythingBelowRunsNow": "Viskas žemiau vyksta dabar. Serveris baigs pasileisti per minutę.",
+      "stopped": "Soroi Deploy sustojo ties nepavykusiu žingsniu ir paliko tai, ką padarė ankstesni žingsniai. Niekas neatšaukta.",
+      "step": "Žingsnis {step} iš {total}. Galite palikti šį puslapį: nustatymas tęsiasi.",
+      "setUpAnotherProject": "Nustatyti kitą projektą",
+      "startOver": "Pradėti iš naujo",
+      "ready": "{name} paruoštas",
+      "setupStopped": "{name} nustatymas sustojo",
+      "settingUp": "Nustatoma: {name}"
+    },
+    "launchResult": {
+      "server": "Serveris {name}",
+      "open": "Atidaryti",
+      "sshCommand": "SSH komanda",
+      "theIpAddressShows": "IP adresas netrukus pasirodys serverio puslapyje.",
+      "databaseOnTheServer": "Duomenų bazė {name} serveryje",
+      "theAppAlreadyHas": "Programa jau turi DATABASE_URL. Slaptažodis rodomas vieną kartą programos skirtuke Duomenų bazė.",
+      "database": "Duomenų bazė {name}",
+      "connectionLink": "prisijungimo nuoroda",
+      "itStartsInA": "Ji pasileis per kelias minutes. Slaptažodis rodomas vieną kartą duomenų bazės puslapyje. Junkitės iš savo serverio per privatų tinklą.",
+      "domain": "Domenas {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy užregistravo {name} jūsų vardu ir nukreipė į šiuos vardų serverius. Kol jis veiks visur, gali praeiti kelios valandos.",
+      "setTheseNameserversWhere": "Nustatykite šiuos vardų serverius ten, kur pirkote {name}. Perjungimas gali užtrukti kelias valandas.",
+      "extraDiskMountedUnder": "Papildomas diskas {name}, prijungtas po /mnt",
+      "app": "Programa {name}",
+      "theFirstDeployStarts": "Pirmasis diegimas prasideda, kai serveris paruoštas. Kiekvienas push diegia iš naujo.",
+      "nextDeployYourApp": "Toliau: įdiekite savo programą",
+      "pushFromGithubOr": "Atlikite push iš GitHub ar GitLab, ir Soroi Deploy ją sukurs ir paleis šiame serveryje.",
+      "newApp": "Nauja programa",
+      "watchTheFirstDeploy": "Stebėti pirmąjį diegimą",
+      "openApp": "Atidaryti programą"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Paleidus vyksta tokia tvarka:",
+      "back": "Atgal",
+      "launchFor": "Paleisti už {price}",
+      "nowPlusMonthly": "{once} dabar + {monthly}/mėn."
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Uždaryti",
+      "gitConnected": "{provider} prijungtas. Pasirinkite saugyklą skiltyje Nauja programa."
+    },
+    "settings": {
+      "settings": "Nustatymai",
+      "yourAccountWorkspaceAnd": "Jūsų paskyra, darbo sritis ir agentai."
+    },
+    "appsNew": {
+      "moveTitle": "Perkelti {name}",
+      "title": "Nauja programa",
+      "moveDescription": "Įdiekite tą pačią saugyklą naujame serveryje. Ištrinkite seną programą, kai nauja veiks.",
+      "description": "Pasirinkite saugyklą ir serverį. Soroi Deploy ją sukuria, suteikia HTTPS ir diegia kiekvieną push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Kasdienės atsarginės kopijos",
+      "turnOffAndDelete": "Išjungti ir ištrinti atsargines kopijas",
+      "turnOnBackups": "Įjungti atsargines kopijas"
+    },
+    "dangerZone": {
+      "dangerZone": "Pavojinga zona",
+      "eachChangeShowsIts": "Kiekvienas pakeitimas prieš vykdymą parodo tikslų planą.",
+      "resize": "Keisti dydį",
+      "changeVcpuMemoryAnd": "Keiskite vCPU, atmintį ir diską. Serveris turi būti išjungtas.",
+      "rebuild": "Perkurti",
+      "eraseTheDiskAnd": "Ištrinti diską ir įdiegti naują operacinę sistemą. IP lieka.",
+      "delete": "Ištrinti",
+      "deleteTheServerIts": "Ištrinti serverį, jo diską ir automatiškai trinamus IP. Tomai lieka."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Ištrinti serverį",
+      "deleting": "Serveris „{name}“ trinamas."
+    },
+    "diskChoice": {
+      "disk": "Diskas",
+      "cpuMemoryAndDisk": "CPU, atmintis ir diskas",
+      "growTheDiskTo": "Padidinti diską iki {targetDiskGb} GB be papildomo mokesčio. Grįžti į {type} ar tipą su mažesniu disku nebegalėsite.",
+      "cpuAndMemoryOnly": "Tik CPU ir atmintis",
+      "keepTheGbDisk": "Palikti {currentDiskGb} GB diską. Vėliau galėsite sumažinti atgal į {type}."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Naudojama disko vieta",
+      "gbFree": "{label} · {memoryGb} GB laisva",
+      "buildsFailWhenNo": "Kūrimas nepavyksta, kai nelieka vietos. Pašalinkite nenaudojamas programas arba padidinkite serverį su didesniu disku.",
+      "theDiskIsAlmost": "Diskas beveik pilnas.",
+      "theDiskIsFilling": "Diskas pildosi."
+    },
+    "launchServerWizard": {
+      "launchServer": "Paleisti serverį",
+      "pickWhereItRuns": "Pasirinkite, kur jis veiks ir kokio dydžio bus. Soroi Deploy įdiegia Ubuntu ir paruošia jį programoms su Docker, HTTPS ir savo agentu. Planą ir mėnesio kainą matote prieš bet kam prasidedant.",
+      "location": "Vieta",
+      "serverType": "Serverio tipas",
+      "sshKeys": "SSH raktai",
+      "theseKeysCanLog": "Šie raktai gali prisijungti kaip root.",
+      "networkingFirewallsAndBackups": "Tinklai, užkardos ir atsarginės kopijos",
+      "firewallsAreOnBy": "Užkardos įjungtos pagal numatymą.",
+      "name": "Pavadinimas",
+      "alsoTheHostnameLowercase": "Taip pat kompiuterio vardas. Mažosios raidės, skaitmenys ir brūkšneliai.",
+      "serverName": "Serverio pavadinimas",
+      "advancedPrivateNetworkVolumes": "Išplėstiniai: privatus tinklas, tomai ir išdėstymas",
+      "privateNetwork": "Privatus tinklas",
+      "volumesAndPlacement": "Tomai ir išdėstymas",
+      "attachFreeVolumesFrom": "Prijunkite laisvus šios vietos tomus. Paskirstyta išdėstymo grupė laiko serverius skirtinguose pagrindiniuose kompiuteriuose.",
+      "queueLaunch": "Įtraukti paleidimą į eilę",
+      "youCanCancelIt": "Galite jį atšaukti Serverių puslapyje, kol jis neprasidėjo."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Per mėnesį, be PVM",
+      "about": "apie {price}/val., mokama valandomis, su mėnesio riba",
+      "launchServer": "Paleisti serverį",
+      "queueLaunch": "Įtraukti paleidimą į eilę",
+      "youReviewTheExact": "Tikslų planą peržiūrite prieš bet kam vykstant."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Tiesioginė telemetrija",
+      "theServerIsOff": "Serveris išjungtas. Telemetrija vėl prasidės, kai jis veiks.",
+      "cpuAllCores": "CPU, visi branduoliai",
+      "networkIn": "Tinklas į",
+      "networkOut": "Tinklas iš",
+      "memoryUsedLast24": "Naudojama atmintis, paskutinės 24 valandos",
+      "diskUsedLast24": "Naudojamas diskas, paskutinės 24 valandos",
+      "unavailable": "telemetrija neprieinama",
+      "every": "kas {seconds} s · paskutinės 5 min."
+    },
+    "locationPicker": {
+      "location": "Vieta",
+      "noServerTypesAre": "Čia šiuo metu nėra prieinamų serverių tipų.",
+      "soldOut": "išparduota",
+      "types": "{count, plural, one {# tipas} few {# tipai} many {# tipo} other {# tipų}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Istorija"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Metrikos šiuo metu neprieinamos. Bandykite po minutės.",
+      "cpuAllCores": "CPU, visi branduoliai",
+      "networkIn": "Tinklas į",
+      "networkOut": "Tinklas iš",
+      "memoryUsed": "Naudojama atmintis",
+      "diskUsed": "Naudojama disko vieta"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Išdėstymo grupė",
+      "none": "Nėra"
+    },
+    "powerMenu": {
+      "power": "Maitinimas",
+      "cutsThePowerAt": "Iškart nutraukia maitinimą",
+      "resetServer": "Atstatyti serverį",
+      "powerOffServer": "Išjungti serverio maitinimą"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Privatus tinklas",
+      "noPrivateNetwork": "Be privataus tinklo",
+      "publicIpsAreEnough": "Programoms pakanka viešųjų IP.",
+      "noNetworkHasA": "Nė vienas tinklas neturi potinklio zonoje {zone}.",
+      "noNetworkInThisZone": "Nė vienas tinklas neturi potinklio šioje zonoje."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Perkurti",
+      "pickTheOperatingSystem": "Pasirinkite operacinę sistemą. Kitas žingsnis tiksliai parodo, kas bus ištrinta.",
+      "pickAnImage": "Pasirinkite atvaizdą",
+      "cancel": "Atšaukti",
+      "reviewRebuild": "Peržiūrėti perkūrimą",
+      "rebuildServer": "Perkurti serverį",
+      "title": "Perkurti „{name}“"
+    },
+    "renameServerDialog": {
+      "rename": "Pervadinti",
+      "renameServer": "Pervadinti serverį",
+      "theOsHostnameOn": "OS kompiuterio vardas serveryje lieka toks pats.",
+      "name": "Pavadinimas",
+      "cancel": "Atšaukti",
+      "renamed": "Pervadinta į „{name}“."
+    },
+    "resizeServerDialog": {
+      "resize": "Keisti dydį",
+      "theTypeChangesOnly": "Tipas keičiamas tik kai serveris išjungtas. Jūsų duomenys lieka.",
+      "pickAServerType": "Pasirinkite serverio tipą",
+      "isOutOfStock": "{upperCase} čia išparduotas. Soroi Deploy tikrina kas {STOCK_CHECK_MINUTES} min. Kai jo atsiranda, Soroi Deploy išjungia serverį, pakeičia jo dydį ir vėl paleidžia, todėl tuo metu tikėkitės maždaug 1–2 minučių prastovos. Jei serveris tada išjungtas, jis lieka išjungtas. Galite tai atšaukti Serverių puslapyje, kol tai neprasidėjo.",
+      "shutTheServerDown": "Pirmiausia išjunkite serverį. Soroi Deploy paprašo operacinės sistemos sustoti, todėl niekas neprarandama.",
+      "cancel": "Atšaukti",
+      "queueResize": "Įtraukti dydžio keitimą į eilę",
+      "shutDownServer": "Išjungti serverį",
+      "reviewResize": "Peržiūrėti dydžio keitimą",
+      "resizeServer": "Keisti serverio dydį",
+      "queued": "„{name}“ dydžio keitimas eilėje. Soroi Deploy jį atliks, kai tipo bus.",
+      "title": "Keisti „{name}“ dydį",
+      "outOfStockLast": "išparduota ({last})",
+      "outOfStock": "išparduota",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Nauja programa",
+      "sharedPostgresUpTo": "Bendras Postgres, iki {mb}",
+      "noSharedPostgresYet": "Bendro Postgres dar nėra",
+      "appsUseTheSystem": "· programos naudoja {apps}, sistema pasilieka {system}, laisva {free} iš {total}",
+      "noAppsHereYet": "Čia dar nėra programų.",
+      "n24HCpu": "24 val.: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Programos šiame serveryje ({count})",
+      "average": "Paskutinės 24 val.: vidutiniškai CPU {cpu}% ir atmintis {memory}%.",
+      "dockerHttpsAndThe": "Čia veikia Docker, HTTPS ir Soroi Deploy agentas. Jį gali dalytis daug mažų programų."
+    },
+    "serverBillingCard": {
+      "billing": "Atsiskaitymas",
+      "excludesVatBilledHourly": "Be PVM. Mokama valandomis, ne daugiau nei mėnesio kaina.",
+      "thisMonthSoFar": "Šį mėnesį iki šiol",
+      "perMonth": "Per mėnesį"
+    },
+    "serverDetail": {
+      "servers": "Serveriai"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Paleisti serverį",
+      "servers": "Serveriai",
+      "cloudServersInYour": "Debesų serveriai jūsų darbo srityje, mokama valandomis.",
+      "noServersYet": "Serverių dar nėra",
+      "launchAServerIn": "Paleiskite serverį bet kurioje iš šešių vietų. Jis bus paruoštas maždaug per minutę."
+    },
+    "serverNetworkCard": {
+      "network": "Tinklas",
+      "noPublicIp": "Nėra viešojo IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Privatūs tinklai",
+      "firewalls": "Užkardos",
+      "volumes": "Tomai",
+      "gb": "{sizeGb} GB",
+      "address": "{family} adresas",
+      "notSet": "nenustatyta"
+    },
+    "serverSpecsCard": {
+      "specs": "Specifikacija",
+      "dailyBackups": "Kasdienės atsarginės kopijos",
+      "type": "Tipas",
+      "memory": "Atmintis",
+      "disk": "Diskas",
+      "architecture": "Architektūra",
+      "image": "Atvaizdas",
+      "customImage": "Savas atvaizdas",
+      "created": "Sukurta",
+      "window": "Langas {window} UTC",
+      "off": "Išjungta"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Prisijunkite kaip root su vienu iš savo <link>SSH raktų</link>.",
+      "logInToThe": "Prisijungti prie serverio",
+      "noPublicIp": "Nėra viešojo IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Serverio tipas",
+      "locked": "Užrakinta"
+    },
+    "serverTypeTile": {
+      "mo": "/mėn.",
+      "outOfStockQueue": "Išparduota · į eilę",
+      "notAvailableIn": "Šiuo metu neprieinama vietoje {city}.",
+      "disk": "Diskas",
+      "traffic": "Srautas",
+      "locked": "Užrakinta",
+      "notIn": "Ne vietoje {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Atmintis {label} · {round}%",
+      "diskGbFree": "Diskas {label} · {round}% · {memoryGb} GB laisva",
+      "cpu2": "CPU",
+      "mem": "Atm.",
+      "disk": "Diskas",
+      "used": "{name}: naudojama {percent}%"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy niekada nenustato root slaptažodžio, todėl prisijungti reikia rakto."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Įkeliama prieinamumo istorija…",
+      "stockHistoryIsUnavailable": "Prieinamumo istorija šiuo metu neprieinama.",
+      "latestInStockUtc": "Paskutinį kartą buvo, UTC",
+      "label": "Kada jo buvo per paskutines {days} d."
+    },
+    "stockWaitList": {
+      "waitingForStock": "Laukiama prieinamumo",
+      "queued": "Eilėje",
+      "failed": "Nepavyko: {error}",
+      "open": "Atidaryti",
+      "history": "Istorija",
+      "cancel": "Atšaukti",
+      "description": "Soroi Deploy tikrina kas {minutes} min. ir vykdo kiekvieną, kai tik jo vietoje atsiranda tipo.",
+      "launchIn": "paleisti <type>{type}</type> vietoje {city}",
+      "resizeIn": "pakeisti į <type>{type}</type> vietoje {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Vietoje {city} nėra laisvo tomo. Tomai prijungiami tik prie tos pačios vietos serverių.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "nėra taisyklių: blokuoja visą įeinantį srautą",
+      "newAllowsSsh22": "Nauja. Leidžia SSH (22) ir ping iš bet kur."
+    },
+    "launch": {
+      "typeServer": "Serveris {type}",
+      "backups": "Atsarginės kopijos",
+      "primaryIpv4": "Pagrindinis IPv4",
+      "primaryIpv6": "Pagrindinis IPv6",
+      "pickALocation": "Pasirinkite vietą.",
+      "pickTypeIn": "Pasirinkite serverio tipą, prieinamą vietoje {city}.",
+      "noUbuntu": "Tipui {type} nėra Ubuntu atvaizdo.",
+      "addOrPickAn": "Pridėkite arba pasirinkite SSH raktą.",
+      "turnOnIpv4Or": "Įjunkite IPv4 arba IPv6 arba pasirinkite privatų tinklą, kad pasiektumėte serverį.",
+      "checkTheName": "Patikrinkite pavadinimą.",
+      "launching": "Paleidžiamas „{name}“.",
+      "queued": "„{name}“ eilėje. Soroi Deploy jį paleis, kai vietoje {city} bus tipo.",
+      "firewallsX86": "„{name}“ leidžia SSH (22) ir ping, „web“ leidžia HTTP (80) ir HTTPS (443). Visas kitas įeinantis srautas blokuojamas, o išeinantys pašto prievadai uždaryti.",
+      "firewallsArm": "„{name}“ leidžia SSH (22) ir ping. Visas kitas įeinantis srautas blokuojamas.",
+      "changeLater": "Vėliau juos pakeisite skiltyje <link>Užkardos</link>.",
+      "privateNetworkZone": "Zonos {zone} serveriai per jį bendrauja be viešojo srauto.",
+      "privateNetworkSameZone": "Tos pačios zonos serveriai per jį bendrauja be viešojo srauto.",
+      "location": "Vieta",
+      "type": "Tipas",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Paleidimas",
+      "network": "Tinklas",
+      "firewalls": "Užkardos",
+      "volumes": "Tomai",
+      "placement": "Išdėstymas",
+      "name": "Pavadinimas",
+      "queueHint": "Vietoje {city} išparduota. Soroi Deploy jį paleis, kai tik tipo atsiras, tikrindamas kas {minutes} min. Mokėjimas prasideda tik tada.",
+      "queueTitle": "Įtraukti „{name}“ į eilę?",
+      "queueDescription": "{type} vietoje {city} išparduotas. Soroi Deploy tikrina kas {minutes} min. ir paleidžia serverį, kai tik tipo atsiranda. Mokėjimas prasideda tik tada.",
+      "thisType": "Šis tipas",
+      "perMonth": "Per mėnesį"
+    },
+    "networkOptions": {
+      "publicIpv4": "Viešasis IPv4",
+      "reachableFromEverywhereApps": "Pasiekiamas iš bet kur. Jo reikia programoms ir domenams.",
+      "publicIpv6": "Viešasis IPv6",
+      "dailyBackups": "Kasdienės atsarginės kopijos",
+      "backupsHint": "Laiko paskutines 7. Prideda {percent}% prie serverio kainos.",
+      "free": "nemokamai"
+    },
+    "power": {
+      "poweron": "Įjungti",
+      "shutdown": "Išjungti",
+      "reboot": "Paleisti iš naujo",
+      "reset": "Atstatyti",
+      "poweroff": "Nutraukti maitinimą"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Vykdoma"
+    },
+    "serverSummaryStrip": {
+      "servers": "Serveriai",
+      "running": "Vykdoma",
+      "monthlyRunRate": "Mėnesio išlaidų tempas"
+    },
+    "stockStatus": {
+      "waiting": "Laukiama prieinamumo",
+      "launching": "Paleidžiama",
+      "stopping": "Išjungiama",
+      "resizing": "Keičiamas dydis",
+      "starting": "Įjungiama",
+      "done": "Atlikta",
+      "failed": "Nepavyko",
+      "cancelled": "Atšaukta"
+    },
+    "stock": {
+      "briefly": "trumpam",
+      "forMinutes": "{minutes} min.",
+      "forHours": "{hours} val.",
+      "lastInStock": "Paskutinį kartą buvo {ago}",
+      "lastInStockFor": "Paskutinį kartą buvo {ago}, {spell}",
+      "notSeenSince": "Nebuvo nuo {day}",
+      "noHistory": "Prieinamumo istorijos dar nėra.",
+      "openSpell": "nuo {since} · dabar yra",
+      "tracking": "Stebima nuo {day}.",
+      "summary": "Buvo {count, plural, =1 {kartą} =2 {du kartus} one {# kartą} few {# kartus} many {# karto} other {# kartų}} per paskutines {days} d., iš viso {total}. Paskutinį kartą: {last}.",
+      "notInStock": "Per paskutines {days} d. nebuvo. Paskutinį kartą matyta {day}.",
+      "notSeen": "Nebuvo nuo {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Momentinių kopijų dar nėra. Sukurkite ją serverio puslapyje.",
+      "snapshot": "Momentinė kopija",
+      "gbDisk": "{diskSizeGb} GB diskas · {architecture}",
+      "operatingSystem": "Operacinė sistema",
+      "snapshotCount": "Momentinė kopija ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Operacinė sistema",
+      "version": "Versija"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Išplėstiniai"
+    },
+    "appShell": {
+      "skipToContent": "Pereiti prie turinio"
+    },
+    "commandButton": {
+      "openCommandPalette": "Atidaryti komandų paletę",
+      "searchOrJumpTo": "Ieškoti arba pereiti į…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Pagrindinis",
+      "more": "Daugiau",
+      "navigation": "Naršymas"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Šiuo adresu niekas neatsako. Jis galėjo būti perkeltas arba niekada nebuvo paleistas.",
+      "backToMissionControl": "Atgal į misijos valdymą"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Jūsų programos, jūsų serveris"
+    },
+    "sidebarNav": {
+      "main": "Pagrindinis",
+      "account": "Paskyra"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy apžvalga"
+    },
+    "errorPage": {
+      "backToMissionControl": "Atgal į misijos valdymą"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Programų nėra} one {# programa} few {# programos} many {# programos} other {# programų}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Pridėti SSH raktą",
+      "pasteThePublicKey": "Įklijuokite viešąjį raktą iš savo .pub failo. Soroi Deploy įdeda jį į jūsų paleidžiamus serverius.",
+      "name": "Pavadinimas",
+      "forExampleTheComputer": "Pavyzdžiui, kompiuteris, kuriame yra raktas.",
+      "publicKey": "Viešasis raktas",
+      "startsWithSshEd25519": "Prasideda ssh-ed25519, ssh-rsa arba ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… jus@nesiojamas",
+      "cancel": "Atšaukti"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Ištrinti SSH raktą"
+    },
+    "sshKeyList": {
+      "actions": "Veiksmai",
+      "sshKeys": "SSH raktai",
+      "publicKeysThatSoroi": "Viešieji raktai, kuriuos Soroi Deploy įdeda į jūsų paleidžiamus serverius.",
+      "noSshKeysYet": "SSH raktų dar nėra",
+      "addAKeyTo": "Pridėkite raktą, kad paleistumėte serverius, prie kurių galėsite prisijungti"
+    },
+    "added": "SSH raktas „{name}“ pridėtas.",
+    "deleted": "SSH raktas „{name}“ ištrintas.",
+    "deleteLabel": "Ištrinti SSH raktą {name}"
+  },
+  "suite": {
+    "switchApp": "Perjungti programą",
+    "switchAppShortcut": "Perjungti programą (⌘K)",
+    "switchTo": "Perjungti į…",
+    "noAppMatches": "Jokia programa neatitinka.",
+    "youAreHere": "Jūs esate čia",
+    "soroiApps": "Soroi programos",
+    "accountSettings": "Paskyros nustatymai",
+    "signOut": "Atsijungti",
+    "yourMenu": "Jūsų meniu",
+    "reportBug": "Pranešti apie klaidą",
+    "reportThanks": "Ačiū",
+    "reportReceived": "Gavome jūsų pranešimą ir jį peržiūrėsime.",
+    "close": "Uždaryti",
+    "cancel": "Atšaukti",
+    "reportWhatWentWrong": "Kas nutiko ne taip?",
+    "reportPlaceholder": "Ką darėte, ko tikėjotės ir kas nutiko?",
+    "reportEmail": "El. paštas atsakymui (nebūtina)",
+    "reportFailed": "Pranešimas neišsiųstas. Bandykite po minutės.",
+    "reportSend": "Siųsti pranešimą",
+    "couldNotSwitch": "Nepavyko perjungti",
+    "workspace": "Darbo sritis",
+    "managePeople": "Tvarkyti žmones",
+    "newWorkspace": "Nauja darbo sritis",
+    "notFoundTitle": "Tokio puslapio nėra",
+    "notFoundDescription": "Nuoroda gali būti sena arba puslapis perkeltas.",
+    "notFoundMissing": "Jis galėjo būti ištrintas arba priklauso kitai darbo sričiai.",
+    "errorTitle": "Šis puslapis neįkeltas",
+    "tryAgain": "Bandyti dar kartą",
+    "errorText": "{app} nepavyko įkelti šio puslapio. Jūsų duomenys saugūs. Bandykite po akimirkos.",
+    "workspaces": "Darbo sritys",
+    "switchToWorkspace": "Perjungti į {name}",
+    "itemsInWorkspace": "{items} darbo srityje {name}"
+  },
+  "table": {
+    "name": "Pavadinimas",
+    "status": "Būsena",
+    "type": "Tipas",
+    "location": "Vieta",
+    "used": "Naudojama",
+    "lastBackup": "Paskutinė atsarginė kopija",
+    "perMonth": "Per mėnesį",
+    "apps": "Programos",
+    "created": "Sukurta",
+    "inboundRules": "Įeinančios taisyklės",
+    "outboundRules": "Išeinančios taisyklės",
+    "servers": "Serveriai",
+    "usage": "Naudojimas",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Kontrolinis kodas"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Rodyti viską",
+      "noMatches": "Atitikmenų nėra.",
+      "search": "Ieškoti…"
+    },
+    "dialog": {
+      "close": "Uždaryti"
+    },
+    "copyButton": {
+      "copiedLabel": "Nukopijuota: {label}",
+      "copyLabel": "Kopijuoti: {label}",
+      "copied": "Nukopijuota",
+      "copy": "Kopijuoti"
+    },
+    "dataTable": {
+      "nothingHereYet": "Čia dar nieko nėra."
+    },
+    "select": {
+      "select": "Pasirinkite…"
+    },
+    "commandSnippet": {
+      "label": "{label}: komanda"
+    },
+    "liveChart": {
+      "label": "{label}: diagrama"
+    },
+    "status": {
+      "running": "Vykdoma",
+      "starting": "Įjungiama",
+      "stopping": "Stabdoma",
+      "off": "Išjungta",
+      "error": "Klaida",
+      "awaitingApproval": "Laukia patvirtinimo"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Norėdami patvirtinti, įveskite <code>{text}</code>"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Įklijuokite tai į Claude Code ar kitą agentą, prijungtą prie Soroi Deploy MCP serverio. Jis per Soroi Deploy suras paveiktus serverius ir programas, pataisys programos kodą ir pateiks jums serverio komandas.",
+      "copyPromptForAi": "Kopijuoti užklausą AI"
+    },
+    "deckCard": {
+      "new": "Nauja",
+      "showTheFix": "Rodyti pataisą",
+      "notStated": "Nenurodyta",
+      "madePublic": "Paskelbta",
+      "fixReleased": "Pataisa išleista",
+      "notTaggedYet": "Dar nepažymėta",
+      "noFixYet": "Pataisos dar nėra",
+      "noFixedVersionYet": "Pataisytos versijos dar nėra",
+      "replaces": ". Pakeičia {count, plural, one {# senesnę pataisą} few {# senesnes pataisas} many {# senesnės pataisos} other {# senesnių pataisų}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kritinės pataisos"
+    },
+    "patchPanel": {
+      "close": "Uždaryti"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Kritiniai šios savaitės pažeidžiamumai",
+      "allVulnerabilities": "Visi pažeidžiamumai",
+      "noFixedVersionYet": "Pataisytos versijos dar nėra"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Pažeidžiamumai",
+      "noCriticalPatches": "Kritinių pataisų nėra",
+      "theLast30Days": "Paskutinės 30 dienų.",
+      "noneExploitedInThe": "Nė vienas dar neišnaudotas realiai.",
+      "feedsNotReadYet": "Šaltiniai dar neperskaityti",
+      "nothingCriticalCameOut": "Per paskutines 30 dienų nieko kritinio neišėjo PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu ar Arch.",
+      "theFirstReadOf": "Pirmas šaltinių skaitymas vyksta fone ir užtrunka kelias minutes.",
+      "newSince": "{count, plural, one {# nauja} few {# naujos} many {# naujos} other {# naujų}} nuo jūsų paskutinio apsilankymo, {ago}.",
+      "nothingNew": "Nieko naujo nuo jūsų paskutinio apsilankymo, {ago}.",
+      "critical": "{count, plural, one {# kritinė pataisa} few {# kritinės pataisos} many {# kritinės pataisos} other {# kritinių pataisų}} įprastoms žiniatinklio technologijoms.",
+      "exploited": "{count, plural, one {# jau išnaudota} few {# jau išnaudotos} many {# jau išnaudotos} other {# jau išnaudota}} realiai.",
+      "feedsRead": "Šaltiniai perskaityti {ago}"
+    },
+    "copy": {
+      "command": "komanda"
+    },
+    "patchFacts": {
+      "fixedIn": "Pataisyta versijoje",
+      "noFixedVersionYet": "Pataisytos versijos dar nėra",
+      "madePublic": "Paskelbta",
+      "fixReleased": "Pataisa išleista",
+      "notTaggedYet": "Dar nepažymėta",
+      "noFixYet": "Pataisos dar nėra"
+    },
+    "fixedIn": "Pataisyta versijoje {version}",
+    "patchCves": {
+      "fixes": "Ši pataisa ištaiso {count, plural, one {# pažeidžiamumą} few {# pažeidžiamumus} many {# pažeidžiamumo} other {# pažeidžiamumų}}",
+      "source": "Šaltinis"
+    },
+    "patchDetails": {
+      "andMore": " ir dar {count}",
+      "replaces": ". Pakeičia {count, plural, one {# senesnę pataisą} few {# senesnes pataisas} many {# senesnės pataisos} other {# senesnių pataisų}}: atnaujinus į šią, ištaisomos ir jų spragos."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy šioje darbo srityje neįjungtas",
+      "hasNoDeploySetup": "{workspaceName} dar neturi Deploy nustatymo. Perjunkite į darbo sritį, kuri naudoja Deploy, arba paprašykite jos savininko įjungti Deploy.",
+      "signedInAs": "Prisijungta kaip {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Jūsų serveriai, duomenų bazės ir sąskaitos yra šioje darbo srityje. Jos pavadinimas, nariai ir kvietimai tvarkomi Soroi Account.",
+      "suspended": "Sustabdyta",
+      "thisWorkspaceIsSuspended": "Ši darbo sritis sustabdyta. Galite ją peržiūrėti, bet ne keisti. Norėdami atkurti, susisiekite su palaikymu.",
+      "manageInSoroiAccount": "Tvarkyti Soroi Account"
+    }
+  }
+}

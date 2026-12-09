@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Soroi Account megnyitása",
+      "signedInAs": "Bejelentkezve mint {email}. A profilt, jelszót, kétlépcsős azonosítást és a munkameneteket a Soroi Accountban kezelheted."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Egyszer használatos jelszó",
+      "passwordFor": "Jelszó ehhez:",
+      "throughTheSshTunnel": "Az SSH-alagúton át:",
+      "localConnectionString": "helyi kapcsolati karakterlánc",
+      "copyItNowSoroi": "Másold ki most. A Soroi Deploy csak most mutatja meg. Az alkalmazásnak már megvan a DATABASE_URL-ben. Elveszett? Cserélj jelszót.",
+      "iSavedIt": "Elmentettem",
+      "thePasswordFor": "A jelszó ehhez:",
+      "isReadyForYour": "készen áll a saját eszközeidhez. A Soroi Deploy egyszer mutatja meg.",
+      "revealOnce": "Megjelenítés egyszer"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Még nincs adatbázis",
+      "addADatabase": "Adatbázis hozzáadása",
+      "addDatabase": "Adatbázis hozzáadása",
+      "postgresDatabase": "Postgres-adatbázis",
+      "backupsAndRestore": "Mentések és visszaállítás",
+      "postgresStartsOnThe": "A Postgres egy-két percen belül elindul a szerveren.",
+      "hostFromApps": "Gazdagép (alkalmazásokból)",
+      "database": "Adatbázis",
+      "user": "Felhasználó",
+      "size": "Méret",
+      "connectionsNow": "Kapcsolatok most",
+      "lastBackup": "Utolsó mentés",
+      "theAppGets": "Az alkalmazás megkapja:",
+      "theyShowAsKeys": ". Kulcsként jelennek meg a Környezet lapon.",
+      "rotatePassword": "Jelszócsere",
+      "deleteDatabase": "Adatbázis törlése",
+      "connectFromYourComputer": "Csatlakozás a saját gépedről",
+      "postgresIsNotOpen": "A Postgres nem érhető el az internetről. SSH-n éred el a szerver kulcsával.",
+      "orOpenATunnel": "Vagy nyiss alagutat a psql vagy a dbee számára:",
+      "psqlAsksForThe": "A psql bekéri a jelszót. A dbee-ben a PASSWORD helyére írd. Jelenítsd meg egyszer fent, vagy cseréld le egy újra.",
+      "restoredCopies": "Visszaállított másolatok",
+      "copiedOutOfA": "Mentésből másolva. Az alkalmazás továbbra is a saját adatbázisát használja: irányítsd a DATABASE_URL-t egy másolatra, vagy másold vissza a sorokat magad.",
+      "deleteCopy": "Másolat törlése"
+    },
+    "databaseAccessFacts": {
+      "role": "Szerepkör",
+      "env": "Környezet"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver vagy DataGrip: kapcsold be az „Over SSH” lehetőséget, és használd az SSH-kulcsodat.",
+      "password": "Jelszó",
+      "revealItOnceAbove": "Jelenítsd meg egyszer fent"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Megosztott adatbázisok",
+      "eachAppWithAccess": "Minden hozzáféréssel rendelkező alkalmazásnak saját bejelentkezési szerepköre van. A szerepkör nem birtokol táblákat: az adatbázis alkalmazása vagy tulajdonosa adja meg, mit olvashat. A hozzáférés megszüntetése törli a szerepkört, adatot nem töröl.",
+      "usesTheDatabase": "{appName} használja az adatbázist",
+      "of": "ebből:",
+      "endAccess": "Hozzáférés megszüntetése",
+      "usesThisDatabase": "használja ezt az adatbázist"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Hol fut a Postgres",
+      "onThisServer": "Ezen a szerveren",
+      "freeShared": "Ingyenes, megosztott",
+      "dedicatedDatabase": "Dedikált adatbázis",
+      "notAvailableHere": "Itt nem érhető el",
+      "itsOwnDatabaseAnd": "Saját adatbázis és felhasználó egy Postgresben az alkalmazásaid mellett. Mentéssel, bármely percre visszaállítható. Kis alkalmazásokhoz a legjobb.",
+      "aSeparateDatabaseServer": "Külön adatbázisszerver saját memóriával és lemezzel, privát hálózatban a szerverrel. Nagy vagy terhelt adatbázisokhoz."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Ennek a Postgresnek az eltávolítása",
+      "removePostgres": "Postgres eltávolítása"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Adatbázisok",
+      "eachAppHasIts": "Minden alkalmazásnak saját adatbázisa és csak azt megnyitni képes felhasználója van. Az alkalmazások dokkr-postgres:5432 néven érik el a Postgrest.",
+      "noDatabasesYet": "Még nincsenek adatbázisok.",
+      "restoredCopy": "Visszaállított másolat"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Adatbázisok",
+      "postgresUsedBy": "Postgres {version} · használja:",
+      "free": "· Ingyenes",
+      "server": "Szerver: {name}",
+      "connections": "Kapcsolatok",
+      "memory": "Memória",
+      "lastWalArchived": "Utolsó archivált WAL",
+      "theAppsPostgresAnd": "Az alkalmazásoknak ({mb}), a Postgresnek ({mb2}) és a rendszernek ({mb3}) több kell, mint a szerver {mb4} memóriája. Méretezd át a szervert, vagy költöztess el egy alkalmazást.",
+      "noAppsYet": "még nincs alkalmazás"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres ezen: {serverName}",
+      "usedBy": "használja: {usedByText}",
+      "off": "Ki",
+      "noneYet": "Még nincs",
+      "postgresOnYourApp": "Postgres az alkalmazásszervereiden",
+      "onYourAppServers": "Az alkalmazásszervereiden",
+      "onePostgresPerServer": "Szerverenként egy Postgres, amelyen az alkalmazásai osztoznak. Minden alkalmazásnak saját adatbázisa és felhasználója van.",
+      "postgresOnAppServers": "Postgres az alkalmazásszervereken",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Még nincsenek alkalmazások"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Nyisd meg az alagutat (hagyd futni)",
+      "n2ConnectWithPsql": "2. Csatlakozz psql-lel egy másik terminálban",
+      "orConnectDbeeIn": "Vagy csatlakoztasd a dbee-t a Neovimben ehhez az URL-hez"
+    },
+    "tab": {
+      "itsServer": "a szervere",
+      "give": "Adj a(z) {app} alkalmazásnak saját Postgres-adatbázist ezen: {server}. Ingyenes, mentett, és csak az ezen a szerveren futó alkalmazások érik el. A Soroi Deploy beállítja helyetted a DATABASE_URL-t.",
+      "postgresIsOnIts": "A Postgres úton van. A jelszó egyszer itt jelenik meg.",
+      "onShared": "A(z) {server} megosztott Postgresén. Csak az ezen a szerveren futó alkalmazások csatlakozhatnak.",
+      "backupsOffHere": "Mentések itt kikapcsolva",
+      "noneYet": "Még nincs",
+      "newPasswordSetThe": "Új jelszó beállítva. Az alkalmazás ezzel indul újra. Jelenítsd meg egyszer fent.",
+      "theDatabaseIsBeing": "Az adatbázis törlése folyamatban. A mentések a lejáratukig megőrzik.",
+      "theCopyIsBeing": "A másolat törlése folyamatban."
+    },
+    "settings": {
+      "sshHost": "SSH-gazdagép",
+      "sshUser": "SSH-felhasználó",
+      "host": "Gazdagép",
+      "port": "Port",
+      "database": "Adatbázis",
+      "user": "Felhasználó"
+    },
+    "sharing": {
+      "accessIsEndingThe": "A hozzáférés megszűnik. A szerepkör törlődik, adat nem."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "A megosztott Postgres eltávolítása folyamatban.",
+      "description": "Nem maradt rajta adatbázis. Az eltávolítás {memory} memóriát szabadít fel a szerveren. Egy később hozzáadott adatbázis újat indít."
+    },
+    "sharedDatabases": {
+      "noApp": "Nincs alkalmazás"
+    },
+    "sharedDetail": {
+      "upTo": "legfeljebb {memory}",
+      "free": "{free} / {total} szabad marad a szerveren",
+      "noneYet": "Még nincs",
+      "archivingFailedSoroiDeploy": "Az archiválás nem sikerült. A Soroi Deploy újrapróbálja."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Naplók törlése",
+      "soroiDeployDeletesEvery": "A Soroi Deploy törli ennek az alkalmazásnak az összes tárolt sorát. Az alkalmazás tovább fut, az új sorok ugyanúgy megjelennek."
+    },
+    "downloadLogsButton": {
+      "download": "Letöltés"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Az élő követés leállt",
+      "live": "Élő",
+      "connecting": "Csatlakozás",
+      "timesInUtcKept": "Az idők UTC szerint. {RETENTION_DAYS} napig őrizzük.",
+      "shownLines": "megjelenített sorok",
+      "newLinesStoppedComing": "Nem érkeznek új sorok: {message} Töltsd újra az oldalt az újrapróbáláshoz.",
+      "appLogs": "Alkalmazásnaplók",
+      "loadOlderLines": "Régebbi sorok betöltése",
+      "newVersion": "Új verzió",
+      "jumpToLatest": "Ugrás a legújabbra"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Keress a naplókban, majd nyomj Entert",
+      "searchLogs": "Keresés a naplókban",
+      "clearSearch": "Keresés törlése",
+      "level": "Szint",
+      "all": "Összes",
+      "warningsAndErrors": "Figyelmeztetések és hibák",
+      "errors": "Hibák",
+      "allOutput": "Teljes kimenet",
+      "standardOutput": "Standard kimenet",
+      "errorOutput": "Hibakimenet",
+      "soroiDeployEvents": "Soroi Deploy események"
+    },
+    "clear": {
+      "title": "Törlöd a(z) {app} naplóit?",
+      "deleted": "{count, plural, one {# sor} other {# sor}} törölve."
+    },
+    "download": {
+      "cut": "A legújabb {count} sor mentve.",
+      "couldNotSaveThe": "Nem sikerült menteni a naplókat."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# sor látható} other {# sor látható}}",
+      "noOlderLinesMatch": "Nincs régebbi egyező sor.",
+      "start": "A tárolt napló eleje. A Soroi Deploy {days} napig őriz.",
+      "noLinesMatchNew": "Nincs egyező sor. Az új egyező sorok itt jelennek meg.",
+      "noLogsYetWhat": "Még nincsenek naplók. Amit az alkalmazás kiír, egy másodperc múlva itt látszik."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Jóváhagyott terv futtatása",
+      "reject": "Elutasítás",
+      "approve": "Jóváhagyás",
+      "soroiDeployRunsThe": "A Soroi Deploy a jóváhagyás után azonnal futtatja a tervet.",
+      "approveAndRun": "Jóváhagyás és futtatás",
+      "cost": "Költség:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# terv} other {# terv}} kiválasztva",
+      "destructivePlansAreApproved": "· a romboló terveket egyenként kell jóváhagyni",
+      "reject": "{count} elutasítása",
+      "nothingInThemRuns": "Egyik sem fut le. Az ügynököknek újra meg kell tervezniük a módosításokat.",
+      "approve": "{count} jóváhagyása",
+      "soroiDeployApprovesAll": "A Soroi Deploy mindet jóváhagyja, majd egymás után futtatja őket.",
+      "total": "Összesen:",
+      "leftOutOpenEach": "{count, plural, one {# romboló terv} other {# romboló terv}} kimaradt: {join}. Nyisd meg mindegyiket, és hagyd jóvá külön."
+    },
+    "approvalDetail": {
+      "approvals": "Jóváhagyások",
+      "destructive": "Romboló",
+      "paid": "Fizetős",
+      "whatHappens": "Mi történik",
+      "exactlyTheseChangesRun": "Jóváhagyáskor pontosan ezek a módosítások futnak le. A bemenet a jóváhagyás után nem változhat.",
+      "steps": "Lépések",
+      "eachStepSStatus": "Az egyes lépések állapota futás közben.",
+      "total": "Összesen",
+      "thisChangeIsFree": "Ez a módosítás ingyenes.",
+      "planned": "Tervezve: {date}"
+    },
+    "approvalList": {
+      "approvals": "Jóváhagyások",
+      "changesThatWaitFor": "Emberre váró módosítások. Az MI-ügynökök tervezhetnek fizetős vagy romboló módosításokat, de jóváhagyni csak te tudod őket.",
+      "nothingWaitsForYou": "Semmi sem vár rád",
+      "whenAnAgentPlans": "Ha egy ügynök fizetős vagy romboló módosítást tervez, itt jelenik meg.",
+      "plansFrom": "{count} terv tőle: {describePlanActor} ·",
+      "waiting": "{count, plural, one {# terv vár} other {# terv vár}}"
+    },
+    "approvalRow": {
+      "destructive": "Romboló",
+      "paid": "Fizetős",
+      "select": "„{summary}” kijelölése"
+    },
+    "expiryCountdown": {
+      "expires": "Lejár: {utc}",
+      "expiresIn": "Lejár:",
+      "expired": "Lejárt"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "terv vár jóváhagyásra"
+    },
+    "cost": {
+      "free": "Ingyenes",
+      "monthly": "{price}/hó",
+      "nowPlusMonthly": "{once} most + {monthly}",
+      "onceNow": "{once} most, egyszer"
+    },
+    "actor": {
+      "mcp": "{agent} MCP-n keresztül",
+      "anAgent": "Egy ügynök",
+      "assistant": "Asszisztens",
+      "user": "Egy személy a Soroi Deployban",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "A terv jóváhagyva és kész.",
+      "thePlanDidNot": "A terv nem futott le.",
+      "approvalFailedTryAgain": "A jóváhagyás nem sikerült. Próbáld újra.",
+      "planRejectedNothingChanged": "A terv elutasítva. Semmi sem változott.",
+      "rejectFailedTryAgain": "Az elutasítás nem sikerült. Próbáld újra.",
+      "approveADestructiveChange": "Jóváhagysz egy romboló módosítást?",
+      "approveThisChange": "Jóváhagyod ezt a módosítást?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "A jóváhagyás nem sikerült. Próbáld újra.",
+      "didNotRun": "nem futott le.",
+      "approvedDone": "{count, plural, one {# terv} other {# terv}} jóváhagyva és kész.",
+      "partlyDone": "{count, plural, one {# terv} other {# terv}} kész, {failed} nem: {reasons}",
+      "rejected": "{count, plural, one {# terv} other {# terv}} elutasítva.",
+      "rejectFailedTryAgain": "Az elutasítás nem sikerült. Próbáld újra.",
+      "rejectTitle": "Elutasítasz {count, plural, one {# tervet} other {# tervet}}?",
+      "approveTitle": "Jóváhagysz {count, plural, one {# módosítást} other {# módosítást}}?",
+      "approveAndRun": "{count} jóváhagyása és futtatása"
+    },
+    "detail": {
+      "monthlyCost": "Havi költség"
+    },
+    "planStatus": {
+      "approved": "Jóváhagyva",
+      "running": "Fut",
+      "done": "Kész",
+      "rejected": "Elutasítva",
+      "failed": "Sikertelen",
+      "expired": "Lejárt"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Telepítés",
+      "manage": "Kezelés",
+      "deployNewestOn": "A(z) {branch} ág legújabb commitjának telepítése",
+      "deployNewest": "Az ág legújabb commitjának telepítése",
+      "deployPending": "{image} telepítése, amely telepítésre vár",
+      "deployTheCurrentImage": "A jelenlegi image újratelepítése",
+      "imageAppsDeployFrom": "Az image-alapú alkalmazások CI-ból települnek. Lásd a CI lapot.",
+      "start": "Indítás",
+      "restart": "Újraindítás",
+      "stop": "Leállítás",
+      "deleteApp": "Alkalmazás törlése",
+      "stopApp": "Alkalmazás leállítása",
+      "restartApp": "Alkalmazás újraindítása"
+    },
+    "appCard": {
+      "noServer": "Nincs szerver",
+      "waitingForDns": "DNS-re vár",
+      "noDeploysYet": "Még nincs telepítés",
+      "andMore": "és még {count}",
+      "noDomainAddOne": "Még nincs domain. Adj hozzá egyet az alkalmazás Domainek lapján.",
+      "noDomain": "Még nincs domain."
+    },
+    "appDetail": {
+      "apps": "Alkalmazások",
+      "deploysByHand": "Kézzel telepítve",
+      "waitingForDns": "DNS-re vár",
+      "deploysImagesFromCi": "Image-eket telepít CI-ból",
+      "runsCiImagesYou": "Az általad telepített CI image-eket futtatja",
+      "deploys": "Telepítések",
+      "logs": "Naplók",
+      "settings": "Beállítások",
+      "environmentCount": "Környezet ({count})",
+      "environment": "Környezet",
+      "database": "Adatbázis",
+      "domains": "Domainek",
+      "metrics": "Mérőszámok"
+    },
+    "appList": {
+      "apps": "Alkalmazások",
+      "yourAppsTheServers": "Az alkalmazásaid, a szerverek, amelyeken osztoznak, és minden telepítés. Pusholj az ágadra, és a Soroi Deploy kiadja.",
+      "newApp": "Új alkalmazás"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Mire van szüksége az alkalmazásodnak",
+      "build": "Build",
+      "aDockerfileOrA": "Egy Dockerfile vagy egy package.json build és start szkriptekkel. A Soroi Deploy felismeri a PHP-t, a Pythont, a Gót és a statikus oldalakat is.",
+      "port": "Port",
+      "setThePortYour": "Add meg a portot, amelyen az alkalmazás figyel, és figyelj minden interfészen (0.0.0.0), ne a localhoston. A PORT-ot olvasó alkalmazások bármilyen értékkel működnek.",
+      "files": "Fájlok",
+      "eachDeployReplacesThe": "Minden telepítés lecseréli a konténert. A feltöltéseket és SQLite-fájlokat tartsd egy állandó mappában, amelyet az alkalmazás beállításaiban adsz meg. Azokhoz a feltöltésekhez, amelyeknek túl kell élniük a szerver elvesztését, csatolj egy bucketet."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Tedd elérhetővé az első alkalmazásodat",
+      "bringTheAppsYou": "Hozd a saját alkalmazásaidat. A Soroi Deploy a saját szervereden futtatja őket, a szerver áráért, alkalmazásonkénti díj nélkül.",
+      "newApp": "Új alkalmazás",
+      "connectGithubOrGitlab": "GitHub vagy GitLab csatlakoztatása",
+      "soroiDeploySeesThe": "A Soroi Deploy csak az általad engedélyezett repókat látja. A repód változatlan marad.",
+      "pickARepoAnd": "Válassz repót és szervert",
+      "manySmallAppsShare": "Sok kis alkalmazás osztozik egy szerveren. A Soroi Deploy a Dockerfile-odból buildel, vagy felismeri a Node-ot, PHP-t, Pythont, Gót vagy a statikus fájlokat.",
+      "pushToDeploy": "Push és telepítés",
+      "everyPushToThe": "Minden push az ágra HTTPS-sel élesedik. Egy kattintással visszaállhatsz bármelyik korábbi telepítésre."
+    },
+    "ciTab": {
+      "deployToken": "Telepítési token",
+      "yourCiSendsIt": "A CI elküldi a Soroi Deploy telepítési hookjának. Mentsd el SOROI_DEPLOY_TOKEN nevű CI-titokként.",
+      "set": "beállítva",
+      "replaceToken": "Token cseréje",
+      "replaceTheDeployToken": "Lecseréled a telepítési tokent?",
+      "theOldTokenStops": "A régi token azonnal megszűnik működni. Frissítsd a titkot a CI-ban.",
+      "createDeployToken": "Telepítési token létrehozása",
+      "registryLogin": "Registry-bejelentkezés",
+      "theServerPullsYour": "A szerver a registryből tölti le az image-et. Egy privát repó image-e is privát, ezért a szervernek bejelentkezés kell a letöltéshez. GitHubhoz (ghcr.io): a GitHub-felhasználóneved és egy klasszikus token csak read:packages jogosultsággal. A nyilvános image-ekhez nem kell bejelentkezés. A Soroi Deploy titkosítva tárolja a jelszót, és soha nem mutatja meg.",
+      "registry": "Registry",
+      "soroiDeploySendsThis": "A Soroi Deploy ezt a bejelentkezést semmilyen más registrynek nem küldi el.",
+      "username": "Felhasználónév",
+      "passwordOrToken": "Jelszó vagy token",
+      "saveLogin": "Bejelentkezés mentése",
+      "removeLogin": "Bejelentkezés eltávolítása",
+      "workflowFiles": "Workflow-fájlok",
+      "buildAndPushThe": "Buildeld és pushold az image-et a CI-ban, majd hívd meg a Soroi Deployt. Commitold ezek egyikét a repódba. A munkaterület-tokenes változatok egyetlen, a Beállításokból származó CI-tokent használnak több alkalmazáshoz, és a hívásban megnevezik ezt az alkalmazást.",
+      "addTheCiSecret": "CI-titok hozzáadása",
+      "registryLoginSaved": "Registry-bejelentkezés mentve.",
+      "registryLoginRemoved": "Registry-bejelentkezés eltávolítva.",
+      "workspaceTokenTab": "{title}, munkaterület-token"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Alkalmazások, amelyeket ez a token telepíthet",
+      "imageApps": "Image-alapú alkalmazások",
+      "none": "Nincs",
+      "buildsFromGit": "gitből buildel"
+    },
+    "ciTokenRow": {
+      "created": "Létrehozva",
+      "lastUsed": "utoljára használva",
+      "apps": "Alkalmazások",
+      "theTokenDeploysOnly": "A token csak ezeket az alkalmazásokat telepíti. A módosítások a következő CI-hívástól érvényesek.",
+      "saveApps": "Alkalmazások mentése",
+      "revoke": "Visszavonás",
+      "ciCallsWithThis": "Az ezzel a tokennel indított CI-hívások azonnal megszűnnek működni. Az alkalmazások tovább futnak.",
+      "revokeToken": "Token visszavonása",
+      "tokenAppsSaved": "A token alkalmazásai mentve.",
+      "noApps": "Nincs alkalmazás",
+      "appsFor": "Alkalmazások ehhez: „{name}”",
+      "revokeTitle": "Visszavonod: „{name}”?",
+      "tokenRevoked": "Token visszavonva.",
+      "revokeFailed": "A visszavonás nem sikerült."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI telepítési tokenek",
+      "oneTokenForSeveral": "Egy token több alkalmazáshoz, pl. egy monorepo workflow-jához. A CI minden hívásban megnevezi az alkalmazást, és a token csak a felsorolt alkalmazásokat telepíti. Minden alkalmazás saját telepítési tokenje továbbra is működik.",
+      "newCiToken": "Új CI-token",
+      "newCiDeployToken": "Új CI telepítési token",
+      "soroiDeployShowsThe": "A Soroi Deploy egyszer mutatja meg a tokent. Mentsd el SOROI_WORKSPACE_TOKEN CI-titokként.",
+      "createToken": "Token létrehozása",
+      "name": "Név",
+      "whereItIsUsed": "Hol használják, pl. a repó."
+    },
+    "deployLogViewer": {
+      "logStreams": "Naplófolyamok",
+      "theLogStreamStopped": "A naplófolyam leállt: {message}",
+      "deployLog": "Telepítési napló",
+      "jumpToLatest": "Ugrás a legújabbra",
+      "build": "Build",
+      "release": "Release",
+      "deploy": "Telepítés",
+      "runtime": "Futás",
+      "lineCount": "{count, plural, one {# sor} other {# sor}}",
+      "olderNotShown": "{count} régebbi nem látszik",
+      "copyLog": "napló",
+      "noLinesYetThe": "Még nincsenek sorok. A szerverügynök a build közben küldi őket.",
+      "noLinesInThe": "A kiválasztott folyamokban nincsenek sorok."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Másold ki most, és mentsd el {secretName} CI-titokként. A Soroi Deploy csak egy hash-t őriz, és nem tudja újra megmutatni.",
+      "deployToken": "telepítési token"
+    },
+    "deploymentPanel": {
+      "deploy": "Telepítés",
+      "closeLog": "Napló bezárása",
+      "thisLogWasToo": "Ez a napló túl hosszú volt. A Soroi Deploy az elejét megtartotta.",
+      "deployNumber": "#{number}. telepítés",
+      "took": "{duration} ideig tartott"
+    },
+    "deploymentRow": {
+      "runningNow": "Most fut",
+      "log": "Napló",
+      "rollBackToThis": "Visszaállás erre",
+      "soroiDeployRunsThis": "A Soroi Deploy újra futtatja ennek a telepítésnek az image-ét a mai környezeti változókkal. A release parancs nem fut le. A következő pushod a szokásos módon települ.",
+      "rollBack": "Visszaállás",
+      "rollBackTitle": "Visszaállsz a #{number}. telepítésre?"
+    },
+    "deploysTab": {
+      "ciSent": "A CI elküldte: {image}. Addig vár, amíg meg nem nyomod a Telepítés gombot, és addig marad, amíg az a telepítés élesbe nem kerül.",
+      "deploys": "Telepítések",
+      "showOlderDeploys": "Régebbi telepítések megjelenítése",
+      "rollBack": "Visszaállás",
+      "ciSentCommit": "A CI elküldte: {image} (commit {commit}). Addig vár, amíg meg nem nyomod a Telepítés gombot, és addig marad, amíg az a telepítés élesbe nem kerül.",
+      "noDeploysPushTo": "Még nincs telepítés. Pusholj a(z) {branch} ágra, vagy nyomd meg a Telepítés gombot.",
+      "noDeploysPush": "Még nincs telepítés. Pusholj az ágra, vagy nyomd meg a Telepítés gombot.",
+      "noDeploysCi": "Még nincs telepítés. A CI a telepítési hookon keresztül indít egyet: lásd a CI lapot."
+    },
+    "dnsInstructions": {
+      "type": "Típus",
+      "name": "Név",
+      "value": "Érték",
+      "ipv4Address": "IPv4-cím",
+      "signInWhereThe": "Jelentkezz be oda, ahol ennek a DNS-ét kezelik:",
+      "isManagedUsuallyThe": "(általában a regisztrátor, ahol vásároltad), és nyisd meg a DNS-rekordjait.",
+      "findTheARecord": "Keresd meg az A rekordot ezzel a névvel:",
+      "ifItExistsFor": ". Ha létezik, és például egy régi szerverre mutat, módosítsd az értékét erre:",
+      "ifItDoesNot": ". Ha nem létezik, add hozzá.",
+      "deleteAnyAaaaOr": "Törölj minden azonos nevű AAAA vagy CNAME rekordot. Ezek a látogatók egy részét máshová küldenék.",
+      "saveSoroiDeployChecks": "Mentsd. A Soroi Deploy 5 percenként ellenőrzi a domaint, és bekapcsolja a HTTPS-t, amint ide mutat. Ez általában néhány perc, legfeljebb egy nap."
+    },
+    "domainOverview": {
+      "domains": "Domainek",
+      "yourDomainsStayAt": "A domainjeid a regisztrátorodnál vagy DNS-szolgáltatódnál maradnak. Irányítsd mindegyiket A rekorddal az alkalmazása szerverére. Ezután a Soroi Deploy HTTPS-sel szolgálja ki.",
+      "addDomain": "Domain hozzáadása",
+      "noDomainsYet": "Még nincsenek domainek",
+      "openAnAppAnd": "Nyiss meg egy alkalmazást, és adj hozzá domaint a Domainek lapon. A Soroi Deploy ezután megmutatja a rekordot, amelyet a DNS-szolgáltatónál kell beállítani.",
+      "app": "{name} alkalmazás",
+      "pointsAt": "Ide mutat:",
+      "httpsIsOn": ". A HTTPS be van kapcsolva."
+    },
+    "domainsTab": {
+      "domains": "Domainek",
+      "eachDomainGetsHttps": "Minden domain magától kap HTTPS-t, amint a DNS a szerverre mutat.",
+      "noDomainsYet": "Még nincsenek domainek.",
+      "remove": "Eltávolítás",
+      "removeDomain": "Domain eltávolítása",
+      "addADomain": "Domain hozzáadása",
+      "domain": "Domain",
+      "yourDnsStaysWhere": "A DNS-ed ott marad, ahol van. A domain hozzáadása után a Soroi Deploy megmutatja a DNS-szolgáltatónál beállítandó A rekordot, és ellenőrzi.",
+      "addDomain": "Domain hozzáadása",
+      "answersOnIp": "Az alkalmazás a szerver {ip} címén válaszol, amíg nem adsz hozzá domaint.",
+      "dnsHostedBySoroi": "DNS a Soroi Deploynál",
+      "dnsAtYourProvider": "DNS a szolgáltatódnál",
+      "removeTitle": "Eltávolítod: {domain}?",
+      "theAppStopsAnswering": "Az alkalmazás többé nem válaszol rajta. A Soroi Deploy törli az általa létrehozott rekordokat.",
+      "theAppStopsAnswering2": "Az alkalmazás többé nem válaszol rajta. Távolítsd el a rekordot a DNS-szolgáltatódnál is."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": ".env fájl beillesztése",
+      "copyTheAppS": "Másold át az alkalmazás .env fájlját a régi szerverről. A meglévő nevek az új értéket kapják.",
+      "envContents": "A .env tartalma",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "{count, plural, one {# változó} other {# változó}} mentve. Telepíts, hogy használatba kerüljenek.",
+      "oneNameValuePer": "Soronként egy NÉV=érték. A megjegyzések és a PORT kimaradnak.",
+      "saveCount": "{count, plural, one {# változó} other {# változó}} mentése",
+      "saveVariables": "Változók mentése"
+    },
+    "envTab": {
+      "environmentVariables": "Környezeti változók",
+      "yourAppReadsThem": "Az alkalmazás futás közben olvassa őket. A módosítások a következő telepítéssel lépnek életbe.",
+      "noVariablesYetAdd": "Még nincsenek változók. Ide add hozzá a DATABASE_URL-t, az API-kulcsokat és más beállításokat, ne a repódba.",
+      "set": "beállítva",
+      "changed": "módosítva {timeAgo}",
+      "theAppKeepsThe": "Az alkalmazás a következő telepítésig megtartja a régi értéket. A Soroi Deploy nem tudja megmutatni vagy visszaállítani az értéket.",
+      "removeVariable": "Változó eltávolítása",
+      "name": "Név",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Érték",
+      "hiddenAsYouType": "Gépelés közben rejtve. Csak egy sor: sortörés nem megengedett.",
+      "saved": "{names} mentve. Telepíts, hogy használatba kerüljön.",
+      "removeKey": "{key} eltávolítása",
+      "removeKeyTitle": "Eltávolítod: {key}?",
+      "replaceKey": "{key} cseréje",
+      "addAVariable": "Változó hozzáadása",
+      "replaceValue": "Érték cseréje",
+      "addVariable": "Változó hozzáadása"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: nincs beállítva",
+      "connect": "{name} csatlakoztatása",
+      "notSetUp": "A(z) {name} még nincs beállítva ebben a Soroi Deployban."
+    },
+    "gitConnections": {
+      "connectYourCode": "Csatlakoztasd a kódodat",
+      "gitConnections": "Git-kapcsolatok",
+      "connected": "Csatlakoztatva:",
+      "soroiDeployStopsSeeing": "A Soroi Deploy többé nem látja ezeket a repókat. Az ezekből telepített alkalmazásokat előbb törölni kell.",
+      "disconnect": "Leválasztás",
+      "chooseGithubRepos": "GitHub-repók kiválasztása",
+      "githubAndGitlabAre": "A GitHub és a GitLab még nincs beállítva ebben a Soroi Deployban. Image-eket a saját CI-odból így is telepíthetsz.",
+      "soroiDeployDeploysEvery": "A Soroi Deploy minden pusht telepít az ágadra. Csatlakoztasd egyszer a GitHubot vagy a GitLabot, és alkalmazás hozzáadásakor válassz repót. A repódban semmi sem változik.",
+      "disconnectLabel": "{provider} {account} leválasztása",
+      "disconnectTitle": "Leválasztod: {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Javaslatok"
+    },
+    "metricsTab": {
+      "liveUsage": "Jelenlegi használat",
+      "fromTheServerAgent": "a szerverügynök életjeleiből",
+      "cpu100IsOne": "CPU, 100% egy mag",
+      "last24Hours": "Elmúlt 24 óra",
+      "averageCpu": "Átlagos CPU",
+      "averageMemory": "Átlagos memória",
+      "memoryNow": "Memória most",
+      "imageOnDisk": "Image a lemezen",
+      "persistentData": "Tartós adatok",
+      "restarts": "Újraindítások",
+      "memoryOfWhatThe": "Memória abból, amit a szerver adni tud",
+      "memoryOfLimit": "Memória a {limit} MB-os korlátjából",
+      "serverPageComparesOn": "A szerver oldala összehasonlítja az összes alkalmazást itt: {name}, és jelzi, mikor ideje nagyobbra váltani.",
+      "serverPageComparesAll": "A szerver oldala összehasonlítja a szerver összes alkalmazását, és jelzi, mikor ideje nagyobbra váltani."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Áthelyezés másik szerverre",
+      "retryTheMove": "Áthelyezés újrapróbálása",
+      "theWorkspaceHasNo": "A munkaterületen nincs másik kész alkalmazásszerver. Előbb indíts egyet.",
+      "pickAServer": "Válassz szervert",
+      "planTheMove": "Áthelyezés megtervezése",
+      "moveTheApp": "Alkalmazás áthelyezése",
+      "theMoveStartedIts": "Az áthelyezés elindult. Az előrehaladás az oldal tetején látszik.",
+      "moveStopped": "Az áthelyezés ide megállt: {server}: {error}",
+      "theNewServer": "az új szerver",
+      "unknownError": "ismeretlen hiba",
+      "explain": "A Soroi Deploy átmásolja az adatbázist és a tartós mappát, elindítja ugyanazt a verziót az új szerveren, és áthelyezi a domaineket. Az adatokkal rendelkező alkalmazások néhány percig nem érhetők el."
+    },
+    "moveProgress": {
+      "movingStepOf": "Áthelyezés: {source} → {target}. {step}/{steps}. lépés: {phaseLabel}",
+      "moveProgress": "Az áthelyezés előrehaladása",
+      "theMoveFailed": "Az áthelyezés ({source} → {target}) nem sikerült: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Az áthelyezés ({source} → {target}) megállt: {error}. Próbáld újra a Beállításokban.",
+      "theMoveFailedAnd": "Az áthelyezés ({source} → {target}) nem sikerült, és visszavontuk: {error}. Az alkalmazás ismét itt fut: {sourceServer}.",
+      "theAppMovedDomains": "Az alkalmazás átkerült: {source} → {target}. A saját DNS-t használó domainek A rekordját az új szerverre kell irányítani; a Domainek lap mutatja, mikor érik el."
+    },
+    "newApp": {
+      "appName": "Alkalmazás neve",
+      "lowercaseLettersDigitsAnd": "Kisbetűk, számjegyek és kötőjelek.",
+      "source": "Forrás",
+      "firstImageOptional": "Első image (nem kötelező)",
+      "yourCiSendsLater": "A CI a későbbi image-eket a Soroi Deploy telepítési hookjára küldi. Az alkalmazás CI lapján van a kódrészlet.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Szerver",
+      "port": "Port",
+      "thePortYourApp": "A port, amelyen az alkalmazás a saját konténerében figyel. Az alkalmazások soha nem osztoznak konténeren, így nem ütközhetnek: a 3000 mindegyiknek jó. A Soroi Deploy erre állítja a PORT-ot.",
+      "domainOptional": "Domain (nem kötelező)",
+      "needsPostgres": "Postgrest igényel",
+      "soroiDeploySetsDatabase": "A Soroi Deploy az első telepítés előtt beállítja a DATABASE_URL-t.",
+      "perMonth": "Havonta",
+      "createApp": "Alkalmazás létrehozása",
+      "addDomain": "Domain hozzáadása",
+      "buildRepo": "{repo} ({branch}) építése a Dockerfile-jából, vagy a nyelv felismerése",
+      "branch": "ág",
+      "buildYourRepoFrom": "A repód építése a Dockerfile-jából, vagy a nyelv felismerése",
+      "runTheImagesYour": "A CI-od által a Soroi Deploy telepítési hookjára küldött image-ek futtatása",
+      "launchASmallApp": "Kis alkalmazásszerver indítása Dockerrel, HTTPS-sel és napi mentésekkel",
+      "runOn": "Futtatás a(z) {server} szerveren, a többi alkalmazás mellett",
+      "runOnYours": "Futtatás a szervereden, a többi alkalmazás mellett",
+      "serveOn": "Kiszolgálás a(z) {url} címen automatikus HTTPS-sel",
+      "deployNowAndAgain": "Telepítés most, és újra minden push után",
+      "waitForTheFirst": "Várakozás az első image-re a CI-odtól",
+      "githubOrGitlabRepo": "GitHub- vagy GitLab-repó",
+      "imageFromMyCi": "Image a saját CI-omból",
+      "exclVatBilledBy": "ÁFA nélkül. Óradíjas számlázás, legfeljebb ennyi.",
+      "appsShareTheServer": "Az alkalmazások a már kifizetett szervert használják közösen.",
+      "reviewPlan": "Terv áttekintése",
+      "nothingHappensUntilYou": "Semmi sem történik, amíg a következő képernyőn jóvá nem hagyod a tervet.",
+      "theFirstDeployStarts": "Az első telepítés azonnal indul. Utána megnyílik az élő naplója."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Repó választásához csatlakoztasd a GitHubot vagy a GitLabot. Utána visszajössz ide.",
+      "account": "Fiók",
+      "repository": "Repository",
+      "branch": "Ág",
+      "everyPushToIt": "Minden push ide telepít.",
+      "noReposSharedWith": "Nincs a Soroi Deployjal megosztott repó",
+      "searchRepos": "Repók keresése",
+      "noRepoMatches": "Nincs egyező repó.",
+      "searchBranches": "Ágak keresése",
+      "pickARepoFirst": "Előbb válassz repót",
+      "noBranchMatches": "Nincs egyező ág."
+    },
+    "serverChoice": {
+      "server": "Szerver",
+      "newSmallServer": "Új kis szerver",
+      "mo": "{cents}/hó",
+      "stillSettingUpThe": "Még beállítás alatt. Az alkalmazás akkor települ, amikor kész.",
+      "pricesAreUnavailableRight": "Az árak most nem érhetők el.",
+      "fits": "Megfelel: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Image-ek a CI-ból",
+      "yourCiSendsEach": "A CI-od minden új image-et a Soroi Deploy telepítési hookjára küld.",
+      "deployEachImageCi": "A CI által küldött minden image azonnali telepítése",
+      "startCommand": "Indítási parancs",
+      "replacesTheCmdOf": "Minden image CMD-jét lecseréli. Üres: minden image a saját CMD-jét futtatja. Az image-eket a CI építi, így az építési mód, a gyökérmappa és a Dockerfile útvonala nem számít.",
+      "build": "Build",
+      "buildTimeVariablesReach": "Az építési változók csak BuildKit-titokként érik el a Dockerfile-t, soha nem build argként.",
+      "branch": "Ág",
+      "rootDirectory": "Gyökérmappa",
+      "forAMonorepoE": "Monorepóhoz, pl. apps/web.",
+      "buildMode": "Építési mód",
+      "buildCommand": "Építési parancs",
+      "emptyTheDetectedDefault": "Üres: a felismert alapértelmezés.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Dockerfile útvonala",
+      "emptyTheImageS": "Üres: az image saját parancsa.",
+      "run": "Futtatás",
+      "port": "Port",
+      "insideTheAppS": "Az alkalmazás saját konténerében, így nem ütközhet más alkalmazásokkal. A Soroi Deploy erre állítja a PORT-ot, és ide küldi a forgalmat.",
+      "healthCheckPath": "Állapotellenőrzés útvonala",
+      "mustAnswer2xxOr": "2xx vagy 3xx választ kell adnia, mielőtt a forgalom átkerül.",
+      "releaseCommand": "Release parancs",
+      "runsOnceInThe": "Egyszer fut az új verzióban, mielőtt a forgalom átkerül, pl. migrációk. Az image-ben kell sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Tartós mappa",
+      "filesHereSurviveDeploys": "Az itteni fájlok túlélik a telepítéseket és újraindításokat, pl. /app/data egy data/board.json-t író alkalmazásnál. Üres, ha nincs.",
+      "appData": "/app/data",
+      "resources": "Erőforrások",
+      "reservedMemory": "Lefoglalt memória",
+      "inMbFrom64": "MB-ban, 64 és 65536 között.",
+      "reservedCpu": "Lefoglalt CPU",
+      "coresEG0": "Magok, pl. 0.5.",
+      "reset": "Visszaállítás",
+      "saveSettings": "Beállítások mentése",
+      "usesYourDockerfileWhen": "A Dockerfile-odat használja, ha a repóban van, különben felismeri a nyelvet.",
+      "alwaysBuildsTheDockerfile": "Mindig a lenti Dockerfile-t építi.",
+      "detectsNodePhpPython": "Felismeri a Node, PHP, Python, Go vagy statikus fájlokat, és Dockerfile nélkül épít.",
+      "usesFreeMemoryAnd": "Szükség esetén a szabad memóriát és CPU-t használja, pl. építéshez vagy csúcsokhoz, és utat enged a foglalással rendelkező alkalmazásoknak. Leginkább a többnyire tétlen alkalmazásokhoz.",
+      "keepsThisMemoryAnd": "Ezt a memóriát és CPU-t szabadon tartja az alkalmazásnak. Az alkalmazás nem használhat többet. Leginkább az alkalmazásokhoz, amelyeknek mindig gyorsan kell válaszolniuk.",
+      "eachImageGoesLive": "Minden image élesbe kerül, amint a CI elküldi.",
+      "theNewestImageWaits": "A legújabb image vár, amíg meg nem nyomod a Telepítés gombot.",
+      "pushesToItDeploy": "Az ide pusholt változások települnek.",
+      "deploysOnlyWhenYou": "Csak akkor telepít, ha megnyomod a Telepítés gombot.",
+      "deployOnPushTo": "Telepítés minden push után ide: {branch}",
+      "deployOnPush": "Telepítés minden push után az ágra",
+      "auto": "Auto",
+      "detectLanguage": "Nyelv felismerése",
+      "serverResourcesUsed": "{name}: {cores} vCPU és {memory} GB memória, most {used} GB használatban.",
+      "serverResources": "{name}: {cores} vCPU és {memory} GB memória.",
+      "reserved": "Lefoglalt",
+      "changesTakeEffectWith": "A változások a következő telepítéssel lépnek életbe.",
+      "noChangesYet": "Még nincs változás."
+    },
+    "sourceCard": {
+      "source": "Forrás",
+      "thenCommitAWorkflow": "Ezután commitolj egy workflow-t a",
+      "ciTab": "CI fülről",
+      "buildOnTheServer": "Építés a szerveren gitből?",
+      "everyDeployBuildsThe": "Minden telepítés újra felépíti az ágat az alkalmazás szerverén. Most semmi sem indul újra: a futó verzió a következő telepítésig kiszolgál.",
+      "buildFromGit": "Építés gitből",
+      "keepTheStartCommand": "Indítási parancs megtartása a CI image-ekhez",
+      "runImagesFromCi": "Inkább CI image-ek futtatása",
+      "runImagesFromCi2": "CI image-ek futtatása?",
+      "forAppsTooHeavy": "Olyan alkalmazásokhoz, amelyek túl nehezek az ezen a szerveren való építéshez. A pushok többé nem telepítenek; a CI-od építi az image-et, és elküldi a Soroi Deploynak. Most semmi sem indul újra. A Soroi Deploy megtartja a repó kapcsolatát, így a visszaváltás egy lépés.",
+      "runImagesFromCi3": "CI image-ek futtatása",
+      "changeSource": "Forrás módosítása",
+      "yourCiBuildsThe": "A CI-od építi az image-et, és elküldi a Soroi Deploy telepítési hookjára. A szerveren semmi sem épül.",
+      "buildThisRepositoryOn": "Ennek a repónak az építése a szerveren",
+      "buildsRepo": "A Soroi Deploy minden telepítéskor a szerveren építi a(z) {repo} repót.",
+      "buildsTheRepo": "A Soroi Deploy minden telepítéskor a szerveren építi a repót.",
+      "buildRepo": "{repo} építése a szerveren",
+      "replacesCmd": "A(z) {command} minden image CMD-jét lecseréli.",
+      "restoresCmd": "Minden image a saját CMD-jét futtatja. A gitre való visszaváltás visszaállítja ezt: {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Jelentkezz be root felhasználóként az egyik <link>SSH-kulcsoddal</link>.",
+      "sshIntoTheApp": "SSH az alkalmazás konténerébe",
+      "theAppHasNo": "Az alkalmazásnak még nincs futó konténere. Előbb telepítsd.",
+      "sshIntoTheServer": "SSH a szerverre",
+      "eachDeployStartsA": "Minden telepítés új konténert indít új névvel. A parancs az élőt használja.",
+      "filesYouChangeIn": "A konténerben módosított fájlok a következő telepítéskor eltűnnek.",
+      "onlyFilesIn": "A következő telepítés után csak a(z) {path} mappa fájljai maradnak meg."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Még nincsenek élő adatok. A következő szívveréssel érkeznek.",
+      "cpu": "CPU",
+      "memory": "Memória"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Válassz alkalmazást"
+    },
+    "deployCommit": {
+      "rollbackTo": "Visszaállítás erre: #{number}",
+      "rollback": "Visszaállítás"
+    },
+    "limitPicker": {
+      "customValue": "{label}, egyéni érték"
+    },
+    "status": {
+      "notDeployedYet": "Még nincs telepítve",
+      "deploying": "Telepítés folyamatban",
+      "live": "Élő",
+      "deployFailed": "A telepítés sikertelen",
+      "stopped": "Leállítva",
+      "queued": "Sorban áll",
+      "building": "Építés folyamatban",
+      "releasing": "Release",
+      "failed": "Sikertelen",
+      "cancelled": "Megszakítva",
+      "replaced": "Lecserélve",
+      "waitingForDns": "DNS-re vár",
+      "active": "Aktív",
+      "notReachable": "Nem érhető el",
+      "offline": "Offline",
+      "diskImage": "image {size}",
+      "diskData": "adatok {size}",
+      "diskLine": "Lemez {size} · {parts}",
+      "noAppsYet": "Még nincsenek alkalmazások",
+      "fitNoData": "{apps}, még nincsenek élő adatok",
+      "fitFree": "{apps}, {free}% RAM szabad"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Kézi telepítés",
+      "fromCi": "CI-ból",
+      "rollback": "Visszaállítás",
+      "restartWithNewSettings": "Újraindítás új beállításokkal",
+      "movedToAnotherServer": "Másik szerverre költözött",
+      "securityPatch": "Biztonsági javítás"
+    },
+    "advice": {
+      "upgrade": "Váltás erre: {type} ({delta})",
+      "move": "{app} áthelyezése új szerverre"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "MCP-n keresztül",
+      "for": "ehhez: {name}",
+      "assistant": "Asszisztens",
+      "operator": "Üzemeltető",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Törölt felhasználó"
+    },
+    "auditEventItem": {
+      "subject": "Tárgy",
+      "hideDetails": "Részletek elrejtése"
+    },
+    "auditFilters": {
+      "event": "Esemény",
+      "subject": "Tárgy",
+      "clearSubjectFilter": "Tárgyszűrő törlése",
+      "allEvents": "Minden esemény",
+      "allSubjects": "Minden tárgy"
+    },
+    "auditTimeline": {
+      "auditLog": "Naplózás",
+      "everyChangeInThis": "Minden változás ebben a munkaterületben: ki tervezte, ki hagyta jóvá és mi futott le. Az ügynökök műveletei plazmaszínűek.",
+      "loadOlderEvents": "Régebbi események betöltése",
+      "noEventsMatch": "Nincs egyező esemény",
+      "noEventsYet": "Még nincsenek események",
+      "clearAFilterTo": "Törölj egy szűrőt, hogy többet láss.",
+      "changesToThisWorkspace": "A munkaterület változásai itt jelennek meg."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Leválasztás",
+      "location": "Helyszín",
+      "folder": "Mappa",
+      "detachBucket": "Bucket leválasztása",
+      "appStorageIsNot": "Az alkalmazástárhely még nincs beállítva ezen a Soroi Deployon. Az üzemeltető állítja be az APP_BUCKETS_S3_ACCESS_KEY és APP_BUCKETS_S3_SECRET_KEY értékét.",
+      "keepUploadsInA": "Tárold a feltöltéseket bucketben, hogy a szerver elvesztését is túléljék.",
+      "noBucketsYet": "Még nincsenek bucketek.",
+      "thenAttachItHere": ", majd csatold itt.",
+      "createOneInBuckets": "Hozz létre egyet a Bucketek oldalon",
+      "keepUploadsInA2": "Tárold a feltöltéseket bucketben, hogy a szerver elvesztését is túléljék. Több alkalmazás is használhat egy bucketet.",
+      "searchBuckets": "Bucketek keresése…",
+      "ownFolderInThe": "Saját mappa a bucketben",
+      "attachBucket": "Bucket csatolása",
+      "soroiDeploySetsThese": "A Soroi Deploy minden telepítéskor beállítja ezeket. A saját, azonos nevű változóid az erősebbek.",
+      "wholeBucket": "Teljes bucket",
+      "theAppGetsThe": "Az alkalmazás a teljes bucketet megkapja.",
+      "attached": "Bucket csatolva ehhez: {app}.",
+      "detached": "Bucket leválasztva innen: {app}.",
+      "filesSurvive": "A(z) {bucket} fájljai túlélik a telepítéseket és a szerver elvesztését.",
+      "ownFolder": "Az alkalmazás S3_PREFIX-ként ezt kapja: {prefix}, így nem írja felül más alkalmazások fájljait."
+    },
+    "bucketList": {
+      "missing": "hiányzik",
+      "none": "Nincs",
+      "actions": "Műveletek",
+      "buckets": "Bucketek",
+      "s3ObjectStorageFor": "S3 objektumtárhely az alkalmazásaid fájljaihoz: feltöltések, képek, exportok. Túlélik egy szerver elvesztését.",
+      "objectStorageIsBilled": "Az Object Storage külön számlázódik.",
+      "seeObjectStoragePrices": "Object Storage árak megtekintése",
+      "appStorageIsNot": "Az alkalmazástárhely még nincs beállítva ezen a Soroi Deployon. Az üzemeltető állítja be az APP_BUCKETS_S3_ACCESS_KEY és APP_BUCKETS_S3_SECRET_KEY értékét, egy külön Object Storage-projekt kulcsait.",
+      "noBucketsYet": "Még nincsenek bucketek",
+      "createABucketThen": "Hozz létre egy bucketet, majd csatold egy alkalmazáshoz annak beállításaiban. A Soroi Deploy telepítéskor beállítja az S3-változókat.",
+      "wholeBucket": "teljes bucket"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Bucketek",
+      "notAvailableOnThis": "Ezen a Soroi Deployon nem érhető el",
+      "bucketsAreOnlyFor": "A bucketek csak ennek a Soroi Deploynak a tulajdonosáé."
+    },
+    "createBucketDialog": {
+      "createBucket": "Bucket létrehozása",
+      "aPrivateS3Bucket": "Privát S3-bucket. Csatold alkalmazásokhoz azok beállításaiban.",
+      "name": "Név",
+      "n3To63Lowercase": "3–63 kisbetű, szám és kötőjel. Egyedi a teljes Object Storage-ban.",
+      "location": "Helyszín",
+      "pickTheOneNext": "Válaszd az alkalmazásszervereidhez közelit.",
+      "cancel": "Mégse"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Bucket törlése"
+    },
+    "created": "„{name}” bucket létrehozva.",
+    "deleted": "„{name}” bucket törölve.",
+    "deleteLabel": "{name} bucket törlése"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Parancspaletta",
+      "searchPagesAndActions": "Oldalak és műveletek keresése…",
+      "esc": "esc",
+      "noPageOrAction": "Nincs egyező oldal vagy művelet.",
+      "recent": "Legutóbbiak",
+      "move": "mozgatás",
+      "open": "megnyitás",
+      "toggle": "váltás",
+      "rebootServer": "Szerver újraindítása",
+      "deploy": "Telepítés",
+      "goTo": "Ugrás"
+    },
+    "resourceCommands": {
+      "apps": "Alkalmazások",
+      "servers": "Szerverek",
+      "resources": "Erőforrások"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi-alkalmazások"
+    },
+    "newApp": "Új alkalmazás",
+    "launchServer": "Szerver indítása",
+    "actions": "Műveletek",
+    "goTo": "Ugrás",
+    "openFirewall": "{name} tűzfal megnyitása",
+    "openResource": "{name} megnyitása",
+    "deployApp": "{name} telepítése",
+    "detailDeploy": "telepítés",
+    "appLogs": "{name} naplói",
+    "detailLastDeploy": "utolsó telepítés",
+    "rebootServer": "{name} újraindítása",
+    "detailReboot": "újraindítás"
+  },
+  "common": {
+    "exclVat": "{price}, ÁFA nélkül",
+    "perMonth": "{price}/hó",
+    "now": "{price} most",
+    "confirm": "Megerősítés",
+    "duration": {
+      "minutes": "{n} perc",
+      "hours": "{n} óra",
+      "days": "{n} nap"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Költségek",
+      "whatYourCloudResources": "Mennyibe kerülnek havonta a felhőerőforrásaid, ÁFA nélkül.",
+      "pricesAreUnavailableRight": "Az árak most nem érhetők el, így a Soroi Deploy nem tudja összeadni a költségeidet. Próbáld újra pár perc múlva.",
+      "nothingToPayFor": "Még nincs mit fizetni",
+      "serversExtraDisksAnd": "A szerverek, extra lemezek és IP-címek itt jelennek meg a havi árukkal.",
+      "launchServer": "Szerver indítása",
+      "totalPerMonth": "Összesen havonta",
+      "soroiDeployItself": "Maga a Soroi Deploy",
+      "theServerSoroiDeploy": "A szerver, amelyen a Soroi Deploy fut. Csak te látod.",
+      "servers": "Szerverek",
+      "otherResources": "Egyéb erőforrások",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· külön számlázva.",
+      "seeObjectStoragePrices": "Object Storage árak megtekintése",
+      "note": "Becslés a jelenlegi listaárak alapján, ÁFA nélkül. A szerverek óradíjasak, legfeljebb a havi árig. A számlád a mérvadó.",
+      "notInThePrice": "Nincs az árlistában",
+      "unpriced": "{count, plural, one {# tétel nincs az árlistában, ezért kimarad.} other {# tétel nincs az árlistában, ezért kimarad.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Nincs az árlistában"
+    },
+    "otherCostRow": {
+      "extraDisk": "Extra lemez",
+      "primaryIp": "Elsődleges IP",
+      "floatingIp": "Lebegő IP",
+      "loadBalancer": "Terheléselosztó",
+      "snapshot": "Pillanatkép"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domain} other {# domain}}",
+    "buckets": "{count, plural, one {# bucket} other {# bucket}}",
+    "servers": "{count, plural, one {# szerver} other {# szerver}}",
+    "rules": "{count, plural, one {# szabály} other {# szabály}}",
+    "firewalls": "{count, plural, one {# tűzfal} other {# tűzfal}}",
+    "apps": "{count, plural, one {# alkalmazás} other {# alkalmazás}}",
+    "volumes": "{count, plural, one {# kötet} other {# kötet}}",
+    "keys": "{count, plural, one {# kulcs} other {# kulcs}}",
+    "databases": "{count, plural, one {# adatbázis} other {# adatbázis}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Felügyelt Postgres a Soroiban · Soroi Deploy",
+      "description": "Felügyelt Postgres-adatbázis-szolgáltatás: mentés néhány percenként, visszaállítás az elmúlt 14 nap bármely percére, privát vagy nyilvános hozzáférés. Havi árak a Soroi Deploytól."
+    },
+    "hero": {
+      "title": "Indíts felügyelt Postgres-adatbázist a Soroiban",
+      "lead": "Válassz méretet és helyszínt, és másold be a kapcsolati karakterláncot az alkalmazásodba. A Soroi Deploy működésben tartja az adatbázist, és egész nap menti.",
+      "create": "Adatbázis létrehozása",
+      "agent": "Beállítás AI-ügynökkel",
+      "invited": "A Soroi Deploy egyelőre a meghívott munkaterületek számára nyitott.",
+      "anatomyLabel": "A kapott kapcsolati karakterlánc részenként"
+    },
+    "anatomy": {
+      "user": "A felhasználód",
+      "password": "Egyszer jelenik meg",
+      "host": "Privát cím",
+      "database": "Az első adatbázisod",
+      "tls": "Mindig TLS"
+    },
+    "engines": {
+      "title": "Milyen adatbázisok",
+      "text": "PostgreSQL 17, vagy 16, ha az alkalmazásodnak az kell. Adj hozzá további adatbázisokat és felhasználókat, amikor csak kell. MySQL, MariaDB és Redis nincs a kínálatban."
+    },
+    "plans": {
+      "title": "Méretek és árak",
+      "text": "Minden adatbázisnak saját CPU-ja, memóriája és lemeze van. Senki más lekérdezései nem futnak rajta.",
+      "columns": {
+        "size": "Méret",
+        "cpu": "CPU",
+        "memory": "Memória",
+        "disk": "Lemez",
+        "price": "Havonta"
+      },
+      "sizes": {
+        "small": "Kicsi",
+        "medium": "Közepes",
+        "large": "Nagy",
+        "xlarge": "Extra nagy"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB memória, {diskGb} GB lemez",
+      "noPrice": "Az űrlapon",
+      "priced": "Árak ÁFA nélkül, {city} helyszínű adatbázishoz. A mentések benne vannak. Óradíjat fizetsz, sosem többet a havi árnál.",
+      "unpriced": "Az árak most nem érhetők el. Az űrlap megmutatja a havi árat, mielőtt bármi elindul.",
+      "grow": "Növeld a lemezt bármikor leállás nélkül. Nagyobb mérethez néhány perces újraindítás kell."
+    },
+    "included": {
+      "title": "Amit kapsz",
+      "backups": {
+        "name": "Mentések",
+        "text": "Minden változás 5 percen belül titkosított mentési tárhelyre kerül. Teljes mentés hetente, kisebb naponta, mindet 14 napig őrizzük."
+      },
+      "restore": {
+        "name": "Visszaállítás",
+        "text": "Válassz bármelyik percet az elmúlt 14 napból. A másolat új adatbázisként indul a régi mellett, így semmi sem íródik felül."
+      },
+      "tested": {
+        "name": "Ellenőrzött mentések",
+        "text": "A Soroi Deploy hetente egyszer magától visszaállít egy mentést, és ellenőrzi, hogy megvannak-e az adatok."
+      },
+      "private": {
+        "name": "Privát hozzáférés",
+        "text": "Alapból csak az ugyanabban a régióban futó alkalmazásaid érik el az adatbázist, privát hálózaton."
+      },
+      "public": {
+        "name": "Nyilvános hozzáférés",
+        "text": "Kapcsold be, ha a laptopodról vagy egy másik felhőből csatlakoznál. Csak a megadott IP-tartományok jutnak be, mindig TLS-en át."
+      },
+      "connection": {
+        "name": "Kapcsolódási adatok",
+        "text": "Host, port, felhasználó és egy kész kapcsolati karakterlánc, példákkal psql-hez, Node-hoz, Prismához, PHP-hez és Pythonhoz. A jelszó egyszer látszik. Újat bármikor készíthetsz."
+      },
+      "live": {
+        "name": "Élő számok",
+        "text": "CPU, kapcsolatok és lemezhasználat futás közben."
+      }
+    },
+    "start": {
+      "title": "A regisztrációtól a kapcsolati karakterláncig",
+      "account": {
+        "title": "Hozz létre Soroi-fiókot",
+        "text": "Egy fiók minden Soroi-alkalmazáshoz. Az adatbázis űrlapja rögtön utána megnyílik."
+      },
+      "size": {
+        "title": "Válassz méretet és helyszínt",
+        "text": "A havi árat azelőtt látod, hogy bármi elindulna."
+      },
+      "connect": {
+        "title": "Csatlakoztasd az alkalmazásod",
+        "text": "Az adatbázis néhány perc alatt elkészül. Másold be a kapcsolati karakterláncot az alkalmazásodba."
+      }
+    },
+    "agent": {
+      "title": "Vagy kérd meg az AI-ügynöködet",
+      "text": "A Soroi Deploy eszközei a Soroi MCP részei. Az ügynököd megtervezi az adatbázist, te jóváhagyod az árat a Soroi Deployban, és az ügynök megkapja az alkalmazásodhoz a kapcsolódási adatokat.",
+      "password": "A jelszó soha nem megy át az ügynökön. Egyszer látod a Soroi Deployban.",
+      "addLabel": "Add hozzá a Soroit a Claude Code-hoz",
+      "promptLabel": "Aztán kérd ezt",
+      "prompt": "Hozz létre egy kis Postgres 17 adatbázist shop néven Helsinkiben. Aztán mutasd meg, hogyan csatlakoztassam hozzá az alkalmazásomat.",
+      "toolsLabel": "Eszközök, amelyeket az ügynököd használhat"
+    },
+    "closing": {
+      "title": "Kezdd egy kis adatbázissal",
+      "priced": "Havi {price}, áfa nélkül. Növeld, ahogy az alkalmazásod nő.",
+      "unpriced": "Növeld, ahogy az alkalmazásod nő."
+    },
+    "copy": {
+      "command": "parancs",
+      "prompt": "prompt"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Adatbázisok",
+      "noDatabasesYet": "Még nincs adatbázis",
+      "aManagedDatabaseRuns": "A felügyelt adatbázis saját szerveren fut, mentésekkel és bármely percre való visszaállítással. Az ingyenes Postgres egy alkalmazás szerverén fut, alkalmazásonként egy adatbázis.",
+      "addToAnApp": "Hozzáadás alkalmazáshoz",
+      "createDatabase": "Adatbázis létrehozása",
+      "createAManagedPostgres": "Hozz létre felügyelt Postgrest saját szerveren, vagy nyisd meg egy alkalmazás Adatbázis lapját egy ingyenesért az alkalmazás szerverén."
+    },
+    "copy": {
+      "password": "jelszó",
+      "connectionString": "kapcsolati karakterlánc"
+    },
+    "backupsPanel": {
+      "backups": "Mentések",
+      "fullBackup": "Teljes mentés",
+      "changesSinceTheLast": "Változások az utolsó teljes mentés óta",
+      "restorableToTheMinute": "Percre pontosan visszaállítható",
+      "restoreTo": "Visszaállítás erre:",
+      "startsFromTheBackup": "· a(z) {moment} mentésből indul",
+      "orPickABackup": "Vagy válassz mentést",
+      "type": {
+        "full": "Teljes",
+        "changes": "Változások"
+      },
+      "theBackupOf": "a(z) {moment} mentés",
+      "window": "Visszaállítás bármely percre {from} és {to} között. {days} napig megmarad.",
+      "firstBackup": "Az első mentés azonnal elindul, amint az adatbázis elkészül.",
+      "failed": "Sikertelen"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Adatbázis létrehozása",
+      "managedPostgres": "Felügyelt Postgres adatbázis, mentésekkel és bármely percre való visszaállítással. A Soroi Deploy egyszer mutatja meg a jelszót.",
+      "loadingSizesAndPrices": "Méretek és árak betöltése",
+      "databasesAreNotAvailable": "Ebben a Soroi Deployban még nem érhetők el adatbázisok. Az üzemeltető nem állította be a mentési tárhelyet.",
+      "name": "Név",
+      "lowercaseLettersDigitsAnd": "Kisbetűk, számjegyek és kötőjelek.",
+      "size": "Méret",
+      "youCanGrowIt": "Később a Beállításokban növelheted.",
+      "location": "Helyszín",
+      "allowConnectionsFromThe": "Kapcsolatok engedélyezése az internetről",
+      "offIsSafestOnly": "A kikapcsolt állapot a legbiztonságosabb: csak a szervereid csatlakozhatnak. Kapcsold be, ha a laptopodról vagy egy másik felhőből csatlakoznál. Csak a megadott IP-tartományok jutnak be, és mindig TLS-en át.",
+      "moreOptions": "További beállítások",
+      "postgresVersion": "Postgres-verzió",
+      "perMonthExclVat": "havonta, áfa nélkül. A mentések benne vannak.",
+      "cancel": "Mégse",
+      "reviewAndCreate": "Ellenőrzés és létrehozás",
+      "databaseCreatedSaveIts": "Az adatbázis elkészült. Mentsd el a jelszavát a következő oldalon.",
+      "enterAName": "Adj meg egy nevet.",
+      "addAtLeastOne": "Adj meg legalább egy IP-tartományt, vagy kapcsold ki az internetes hozzáférést.",
+      "whereYourServersRun": "Ahol a szervereid futnak, hogy privát hálózaton csatlakozzanak.",
+      "yourServersReachIt": "A szervereid privát hálózaton érik el ugyanabban a régióban."
+    },
+    "databaseDetail": {
+      "databases": "Adatbázisok",
+      "noBackupYet": "Még nincs mentés",
+      "connect": "Csatlakozás",
+      "overview": "Áttekintés",
+      "backups": "Mentések",
+      "settings": "Beállítások",
+      "lastBackup": "Utolsó mentés: {ago}",
+      "perMonth": "Havi {price}"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Még nincs",
+      "managedDatabases": "Felügyelt adatbázisok"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Visszaállítás erre az időpontra",
+      "nameOfTheNew": "Az új adatbázis neve",
+      "cancel": "Mégse",
+      "reviewRestore": "Visszaállítás ellenőrzése",
+      "restoreIntoNewDatabase": "Visszaállítás új adatbázisba",
+      "enterAName": "Adj meg egy nevet.",
+      "holdsTheDataAs": "Az adatokat úgy tartalmazza, ahogy a mentés végén voltak.",
+      "restoring": "Visszaállítás ide: „{copy}”. A(z) „{name}” tovább fut.",
+      "title": "Visszaállítás erre: {point}",
+      "description": "A Soroi Deploy ÚJ adatbázisszerverre állít vissza. A(z) „{name}” tovább fut. Válts át, ha ellenőrizted a másolatot.",
+      "holdsAt": "Az adatokat úgy tartalmazza, ahogy ekkor voltak: {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Másolat megnyitása",
+      "switchOver": "Átváltás",
+      "switchedOverYourApps": "Átváltva. Az alkalmazásaid most a visszaállított másolatot érik el.",
+      "isCopy": "Ez „{name}” visszaállított másolata",
+      "ready": "„{name}” visszaállított másolata kész",
+      "description": "Előbb ellenőrizd benne az adatokat. Az átváltás a másolatnak adja „{name}” nevét és privát címét, így az alkalmazásaid változtatás nélkül elérik. A(z) „{name}” leáll, és {days} napig megmarad."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Adatbázis vagy felhasználó hozzáadása",
+      "whatToAdd": "Mit adsz hozzá",
+      "name": "Név",
+      "lowercaseLettersDigitsAnd": "Kisbetűk, számjegyek és aláhúzásjelek.",
+      "fullAccessToDatabase": "Teljes hozzáférés az adatbázishoz",
+      "leaveEmptyForA": "Hagyd üresen egy egyelőre hozzáférés nélküli bejelentkezéshez.",
+      "cancel": "Mégse",
+      "anEmptyPostgresDatabase": "Üres Postgres adatbázis ugyanazon a szerveren.",
+      "userCreatedRevealIts": "A felhasználó elkészült. A jelszavát az oldal tetején jelenítheted meg.",
+      "databaseCreated": "Az adatbázis elkészült.",
+      "addUser": "Felhasználó hozzáadása",
+      "addDatabase": "Adatbázis hozzáadása",
+      "createUser": "Felhasználó létrehozása",
+      "createDatabase": "Adatbázis létrehozása",
+      "kind": {
+        "database": "Egy adatbázis",
+        "user": "Egy felhasználó",
+        "userText": "Bejelentkezés saját jelszóval. Nem szuperfelhasználó."
+      },
+      "inside": "„{name}” belül. Ingyenes."
+    },
+    "backupNowButton": {
+      "backUpNow": "Mentés most",
+      "startBackup": "Mentés indítása",
+      "backupStartedItShows": "A mentés elindult. Amikor véget ér, megjelenik az idővonalon."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Visszaállítandó időpont"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Engedélyezett IP-tartományok",
+      "allowedIpRange": "Engedélyezett IP-tartomány",
+      "oneAddressLike203": "Egy cím, például 203.0.113.7, vagy egy tartomány, például 203.0.113.0/24.",
+      "add": "Hozzáadás",
+      "enterAnIpRange": "Adj meg egy IP-tartományt.",
+      "thisRangeIsIn": "Ez a tartomány már szerepel a listán.",
+      "remove": "{cidr} eltávolítása"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "A cím itt jelenik meg, amikor a szerver elkészül, néhány percen belül.",
+      "connection": "Kapcsolat",
+      "connectionString": "Kapcsolati karakterlánc",
+      "connectionString2": "kapcsolati karakterlánc",
+      "revealOnce": "Megjelenítés egyszer",
+      "code": "Kód",
+      "pasteIntoYourApp": "Illeszd be az alkalmazásodba. Minden példa TLS-t használ.",
+      "host": "Host",
+      "port": "Port",
+      "database": "Adatbázis",
+      "user": "Felhasználó",
+      "fromYourServers": "A szervereidről",
+      "fromTheInternet": "Az internetről",
+      "soroiDeployKeepsNo": "A Soroi Deploy nem őriz másolatot a jelszóról. Másoláskor a helyén YOUR_PASSWORD áll.",
+      "thePasswordShowsOnly": "A jelszó csak addig látszik, amíg el nem hagyod ezt az oldalt.",
+      "yourServersConnectOver": "A szervereid a privát hálózaton csatlakoznak. Más gépek az interneten csatlakoznak, a Beállításokban engedélyezett IP-tartományokból.",
+      "onlyYourServersIn": "Csak az ugyanabban a privát hálózatban lévő szervereid csatlakozhatnak. Ha máshonnan csatlakoznál, engedélyezd az internetes hozzáférést a Beállításokban."
+    },
+    "databasePowerMenu": {
+      "power": "Üzem",
+      "restartDatabase": "Adatbázis újraindítása",
+      "connectionsDropForA": "A kapcsolatok néhány másodpercre megszakadnak",
+      "restartPostgres": "Postgres újraindítása"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Veszélyzóna",
+      "deleteDatabase": "Adatbázis törlése",
+      "deletesTheServerAnd": "Törli a szervert és az adatait. A mentések {backupRetentionDays} napig megmaradnak, így még visszaállíthatod őket egy új adatbázisba.",
+      "deleted": "A(z) „{name}” adatbázis törölve. A mentései {days} napig megmaradnak."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Az élő mérőszámok most nem érhetők el. Töltsd újra az oldalt, és próbáld újra.",
+      "metricsAppearWhenThe": "A mérőszámok akkor jelennek meg, amikor a szerveren futó Soroi Deploy-ügynök jelentkezik, néhány perccel a beállítás után.",
+      "live": "Élő",
+      "agentReport": "ügynökjelentés {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "A CPU itt jelenik meg, amint a szerver jelenti.",
+      "connections": "Kapcsolatok",
+      "of": "/ {maxConnections}",
+      "disk": "Lemez",
+      "diskUsed": "Használt lemez",
+      "almostFullGrowThe": "Majdnem tele. Növeld a lemezt a Beállításokban.",
+      "postgresIsNotAnswering": "A Postgres nem válaszol a szerveren. Próbálj újraindítást az Üzem menüből.",
+      "databases": "Adatbázisok"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Internetes hozzáférés",
+      "offByDefaultYour": "Alapból kikapcsolva. A szervereid mindig a privát hálózaton csatlakoznak.",
+      "allowConnectionsFromThe": "Kapcsolatok engedélyezése az internetről",
+      "onlyTheseIpRanges": "Csak ezek az IP-tartományok jutnak át a tűzfalon. A kapcsolatoknak TLS-t kell használniuk.",
+      "address": "Cím:",
+      "reviewAccess": "Hozzáférés ellenőrzése",
+      "updateAccess": "Hozzáférés frissítése",
+      "internetAccessUpdated": "Az internetes hozzáférés frissítve."
+    },
+    "resizeDatabaseCard": {
+      "size": "Méret",
+      "growTheDiskAny": "A lemezt bármikor növelheted. Egy nagyobb szerverhez rövid újraindítás kell.",
+      "diskSizeInGb": "Lemezméret GB-ban",
+      "growDisk": "Lemez növelése",
+      "serverSize": "Szerverméret",
+      "now": "· jelenlegi",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "A szerverméret módosítása újraindítja az adatbázist. Számíts néhány perc kiesésre. Az ellenőrzés mutatja az új árat.",
+      "changeServerSize": "Szerverméret módosítása",
+      "resizeDone": "Méret módosítva.",
+      "resizeWithDowntime": "Módosítás kieséssel",
+      "diskHint": "Most {gb} GB. A lemezek csak nőhetnek. Nincs kiesés."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Jelszócsere",
+      "newPasswordSetReveal": "Új jelszó beállítva. Jelenítsd meg egyszer, hogy kimásold."
+    },
+    "sizePicker": {
+      "size": "Méret",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB lemez",
+      "notAvailableInThis": "Ezen a helyszínen nem érhető el",
+      "notHere": "Itt nem"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Visszaállítási tesztek",
+      "eachWeekSoroiDeploy": "A Soroi Deploy hetente visszaállítja a mentéseidet egy külön szerveren, és ellenőrzi az adatokat. Neked semmit sem kell tenned.",
+      "pointInTimeChecked": "Ellenőrzött időpont",
+      "tablesChecked": "Ellenőrzött táblák",
+      "rowsChecked": "Ellenőrzött sorok",
+      "error": "Hiba",
+      "latestState": "Legutóbbi állapot",
+      "pointInTime": "Időpont",
+      "status": {
+        "passed": "sikeres",
+        "failed": "sikertelen",
+        "running": "fut",
+        "scheduled": "ütemezve"
+      },
+      "none": "Még nem volt automatikus visszaállítási teszt. Az első egy nappal a beállítás után fut.",
+      "last": "Legutóbbi automatikus visszaállítási teszt: {status} {ago}",
+      "passedWithIndex": "Visszaállítva, az adat- és indexellenőrzés sikeres",
+      "passed": "Visszaállítva, az adatellenőrzés sikeres",
+      "failed": "Sikertelen"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} / {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Az adataid visszaállítása",
+      "settingUpYourDatabase": "Az adatbázisod beállítása",
+      "changeInProgress": "Módosítás folyamatban",
+      "thisTakesAbout5": "Ez nagyjából 5 percig tart. Elhagyhatod ezt az oldalt. Ha kész, az állapot „Fut” lesz.",
+      "copyingDataFromThe": "Adatok másolása a mentésekből",
+      "installingPostgresAndThe": "A Postgres és a Soroi Deploy-ügynök telepítése"
+    },
+    "status": {
+      "running": "Fut",
+      "startingUp": "Indul",
+      "restoring": "Visszaállítás",
+      "needsAttention": "Figyelmet igényel",
+      "stopped": "Leállítva",
+      "deleting": "Törlés",
+      "deleted": "Törölve"
+    },
+    "sizes": {
+      "small": "Kicsi",
+      "medium": "Közepes",
+      "large": "Nagy",
+      "xlarge": "Extra nagy"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Egyszer használatos jelszó",
+      "passwordOnly": "Csak a jelszó:",
+      "copyItNowSoroi": "Másold ki most. A Soroi Deploy csak ez egyszer mutatja meg, és nem őriz másolatot. Elveszett?",
+      "iSavedIt": "Elmentettem",
+      "revealOnce": "Megjelenítés egyszer",
+      "connectionString": "Kapcsolati karakterlánc ehhez: {role}",
+      "ready": "A(z) {role} jelszava kész. A Soroi Deploy egyszer mutatja meg. Tárold a jelszókezelődben."
+    },
+    "connectionSnippets": {
+      "label": "{name}-példa"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Fut",
+      "fromGithubActions": "{timeAgo} · GitHub Actionsből",
+      "developmentBuild": "Fejlesztői build",
+      "memory": "Memória {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Fut",
+      "lastBackupOfSoroi": "A Soroi Deploy adatbázisának legutóbbi mentése sikertelen: {lastError}",
+      "deployed": "{commit}, telepítve {ago}",
+      "devBuild": "Fejlesztői build",
+      "noBackup": "A Soroi Deploy adatbázisáról még nincs mentés.",
+      "backedUp": "Az adatbázis mentve {ago}, zárolva eddig: {day}.",
+      "backingUp": "A Soroi Deploy adatbázisának mentése folyamatban."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Teendő: a(z) {domain} nem lett megújítva",
+      "text": "A Soroi Deploy nem tudta megújítani ezt: {domain}. Ok: {reason}\n\nLejárat: {date}. A Soroi Deploy holnap újra próbálja.\nFrissítsd a kártyádat a Számlázásban: {billingUrl}\nVagy újítsd meg magad: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} megújul {days, plural, one {# nap} other {# nap}} múlva",
+      "text": "{domain} automatikusan megújul ez előtt: {date} ({days, plural, one {# nap} other {# nap}} múlva).\nA Soroi Deploy körülbelül {price} összeget terhel a kártyádra még egy évre.\nHa inkább hagynád lejárni, kapcsold ki az automatikus megújítást: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} lejár {days, plural, one {# nap} other {# nap}} múlva",
+      "text": "{domain} lejár: {date} ({days, plural, one {# nap} other {# nap}} múlva). Az automatikus megújítás ki van kapcsolva.\nÚjítsd meg {price} összegért: {url}\nLejárat után a domain nem működik, és más is regisztrálhatja."
+    },
+    "transferDone": {
+      "subject": "{domain} mostantól a Soroi Deployban van",
+      "complete": "A(z) {domain} átvitele kész.",
+      "nameservers": "A Soroi Deploy a Soroi Deploy névszervereire irányította. A Soroi Deployban lévő DNS-rekordjaid most válaszolnak érte.",
+      "nameserversLater": "A Soroi Deploy még nem tudta a Soroi Deploy névszervereire irányítani, és egy órán belül újra próbálja.",
+      "renews": "Minden évben megújul, amíg az automatikus megújítás be van kapcsolva: {url}"
+    },
+    "transferFailed": {
+      "subject": "A(z) {domain} átvitele nem sikerült",
+      "failed": "A(z) {domain} átvitele a Soroi Deploybe sikertelen: {reason}",
+      "refundByHand": "A Soroi Deploy kézzel téríti vissza a befizetésedet. Ha kész, e-mailt kapsz.",
+      "refunded": "A Soroi Deploy visszatérítette a befizetésedet.",
+      "retry": "A domain a jelenlegi regisztrátorodnál marad. Ellenőrizd, hogy fel van-e oldva a zárolása, és helyes-e az engedélyezési kód, majd indítsd újra az átvitelt."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Erősítsd meg a Soroi Accountban, hogy te vagy az, majd próbáld újra.",
+      "noBetterAuthUsersTo": "Nincs importálható better-auth felhasználó.",
+      "passOwnerWithOneOf": "Add meg a --owner kapcsolót ezek egyikével: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Már van visszaállított másolat. Előbb töröld (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Egy visszaállított másolat már készül. Várd meg, és töröld, mielőtt másikat állítasz vissza.",
+      "appAlreadyHasADatabase": "A(z) „{appName}” alkalmazásnak már van adatbázisa.",
+      "appHasAccessToThe": "A(z) „{name}” alkalmazás már hozzáfér a(z) „{name2}” adatbázisához „{role}” szerepkörrel. A módosításhoz távolítsd el az unshare_app_database paranccsal.",
+      "appHasNoAccessTo": "A(z) „{name}” alkalmazás nem fér hozzá a(z) „{name2}” adatbázisához.",
+      "appHasNoRestoredCopy": "A(z) „{name}” alkalmazásnak nincs „{database}” nevű visszaállított másolata.{value}",
+      "appHasNoServer": "A(z) „{name}” alkalmazásnak nincs szervere.",
+      "appHasNoSharedDatabase": "A(z) „{name}” alkalmazásnak nincs megosztott adatbázisa.",
+      "appUsesItsOwnDatabase": "A(z) „{name}” alkalmazás már saját adatbázist használ.",
+      "appsAndRunOnDifferent": "A(z) „{name}” és a(z) „{name2}” alkalmazás különböző szervereken fut. A megosztott adatbázis csak a saját szerveréről érhető el.",
+      "databaseAlreadyExistsPickAnother": "A(z) „{name}” adatbázis már létezik. Válassz másik nevet.",
+      "databaseNoLongerBelongsTo": "A(z) „{database}” adatbázis már nem tartozik egyik alkalmazáshoz sem ezen a szerveren, így a másolatnak nem lenne tulajdonosa. Előbb adj adatbázist egy alkalmazáshoz.",
+      "notABackupLabel": "Ez nem mentéscímke.",
+      "otherAppsUseThisDatabase": "Más alkalmazások is használják ezt az adatbázist ({value}). Előbb szüntesd meg a hozzáférésüket az unshare_app_database paranccsal.",
+      "pickAPointInTime": "Válassz időpontot vagy mentést, ne mindkettőt.",
+      "restoreACopyFirstRestore": "Előbb állíts vissza egy másolatot (restore_shared_postgres_copy), és várd meg, amíg elkészül.",
+      "roleIsReservedByPostgres": "A(z) „{role}” szerepkör a Postgres számára foglalt.",
+      "serverHasNoOfMemory": "A(z) „{name}” szervernek nincs {formatMb} szabad memóriája egy visszaállított másolathoz. Előbb állíts le egy alkalmazást, vagy növeld a szervert.",
+      "serverHasOfMemoryIts": "A(z) „{name}” szervernek {formatMb} memóriája van. Az alkalmazásai {formatMb2}-t használnak, a rendszer {formatMb3}-t tart meg, a Postgresnek pedig {formatMb4} kell. Növeld a szervert, költöztess egy alkalmazást másik szerverre, vagy válassz dedikált adatbázist.",
+      "sharedPostgresNotFound": "A megosztott Postgres nem található.",
+      "soroiDeployCannotRemove": "A Soroi Deploy nem tudja eltávolítani ezt: {label}. Ok: {blocker}",
+      "soroiDeployHasNoBackup": "A Soroi Deploynak most nincs szabad mentési tárhelye. Próbáld újra később.",
+      "soroiDeployHasNoLocked": "A Soroi Deploynak még nincs zárolt mentési bucketje, ezért nem ad hozzá adatbázist. Előbb állítsd be az OFFSITE_* értékeket a Soroi Deploy .env fájljában (docs/mvp.md, 1.9. szakasz).",
+      "theAppSOwnDatabase": "Az alkalmazás saját adatbázisa beállítja ezt: {envKey}. Használj másik környezeti változót, például a POSTGRES_URL-t.",
+      "theAppSServerIs": "Az alkalmazás szervere már nem létezik.",
+      "theBackupStorageOfThis": "Ennek a szervernek a mentési tárhelye nem áll készen.",
+      "theCopyIsStillRestoring": "A másolat visszaállítása még folyamatban van. Töröld, ha elkészült.",
+      "theDatabaseOfAppIs": "A(z) „{name}” alkalmazás adatbázisa még nem áll készen.",
+      "theDatabaseOfAppIs2": "A(z) „{name}” alkalmazás adatbázisa nem áll készen.",
+      "theRestoredCopyHasNo": "A visszaállított másolatban nincs „{database}” adatbázis.",
+      "theServerOfThisPostgres": "Ennek a Postgresnek a szervere már nem létezik.",
+      "theSharedPostgresFailed": "A megosztott Postgres hibára futott: {value}",
+      "theSharedPostgresIsBeing": "A megosztott Postgres eltávolítása folyamatban.",
+      "theSharedPostgresIsStill": "A megosztott Postgres még indul. Próbáld újra néhány perc múlva.",
+      "theSharedPostgresOnServer": "A(z) „{name}” szerver megosztott Postgresének eltávolítása folyamatban. Próbáld újra néhány perc múlva.",
+      "thereIsNoBackup": "Nincs {backupLabel} mentés.",
+      "thereIsNoBackupYet": "Még nincs mentés. Az első közvetlenül a Postgres indulása után fut le.",
+      "thereIsNoRestoredCopy": "Nincs törölhető visszaállított másolat.",
+      "thisPasswordWasAlreadyShown": "Ezt a jelszót már megjelenítették, vagy lejárt. Cseréld le, hogy újat kapj.",
+      "thisServerHasNoBackup": "Ennek a szervernek nincs mentési tárhelye, így nincs miből visszaállítani.",
+      "useCapitalLettersDigitsAnd": "Használj nagybetűket, számjegyeket és aláhúzásjeleket.",
+      "wouldChangeHowPsqlAnd": "A(z) {envKey} megváltoztatná, hogyan csatlakozik a psql és a meghajtók. Használj URL-változót, például a POSTGRES_URL-t."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Hibás alkalmazásnaplók."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Egy érték nem tartalmazhat sortörést.",
+      "addAVariable": "Adj hozzá egy változót.",
+      "alreadyRoutesToAnApp": "A(z) {domain} már egy alkalmazásra mutat. Előbb ott távolítsd el.",
+      "anAppHasAtMost": "Egy alkalmazásnak legfeljebb {MAX_ENV_VARS} változója lehet.",
+      "anAppNamedAlreadyExists": "Már létezik „{slug}” nevű alkalmazás. Válassz másik nevet.",
+      "appAlreadyBuildsFromGit": "A(z) „{name}” alkalmazás már gitből épül. Az ágát az app_update_settings paranccsal módosíthatod.",
+      "appAlreadyRunsImagesFrom": "A(z) „{name}” alkalmazás már CI-ból származó image-eket futtat.",
+      "appAlreadyRunsOnServer": "A(z) „{name}” alkalmazás már a(z) „{name2}” szerveren fut.",
+      "appDeploysThroughThisConnection": "A(z) „{name}” alkalmazás ezen a kapcsolaton át települ. Előbb töröld az alkalmazást.",
+      "appHasADatabaseOn": "A(z) „{name}” alkalmazásnak adatbázisa van a szerver megosztott Postgresében. Előbb távolítsd el a remove_app_database paranccsal (az adatai törlődnek), aztán töröld az alkalmazást.",
+      "appHasAMoveThat": "A(z) „{name}” alkalmazás költöztetése nem fejeződött be. Előbb próbáld újra a move_app paranccsal.",
+      "appHasAMoveTo": "A(z) „{name}” alkalmazás költöztetése a(z) „{value}” szerverre nem fejeződött be. Előbb próbáld újra azt a költöztetést.",
+      "appHasNo": "A(z) „{name}” alkalmazásnak nincs {missing}.",
+      "appHasNoDomain": "A(z) „{name}” alkalmazásnak nincs {domain} domainje.",
+      "appHasNoImageYet": "A(z) „{name}” alkalmazásnak még nincs image-e. A CI-od a telepítési hookon át telepíti.",
+      "appHasNoImageYet2": "A(z) „{name}” alkalmazásnak még nincs image-e.",
+      "appHasNoRepositoryYet": "A(z) „{name}” alkalmazásnak még nincs repója. Add meg a connectionId-t és a repót.",
+      "appHasNotBeenDeployed": "A(z) „{name}” alkalmazás még nincs telepítve.",
+      "appHasRestoredCopiesRemove": "A(z) „{name}” alkalmazásnak visszaállított másolatai vannak ({value}). Előbb távolítsd el őket: a költöztetés csak az alkalmazás saját adatbázisát viszi.",
+      "appIsAlreadyMoving": "A(z) „{name}” alkalmazás költöztetése már folyamatban van.",
+      "appIsMovingToAnother": "A(z) „{name}” alkalmazás másik szerverre költözik. Próbáld újra, ha a költöztetés kész.",
+      "appNotFound": "Az alkalmazás nem található.",
+      "appRunsImagesFromCi": "A(z) „{name}” alkalmazás CI-ból származó image-eket futtat, ezért a Soroi Deploy nem építi, és a(z) {names} nem lépne érvénybe. Az építési beállítások közül az image-alkalmazások csak a startCommandot használják: ez minden image CMD-jét lecseréli. Ha újra a szerveren akarsz építeni, használd az app_change_source parancsot.",
+      "appServerFailedToSet": "A(z) „{name}” alkalmazásszerver beállítása sikertelen{value} Indíts új alkalmazásszervert.",
+      "appServerIsStillSetting": "A(z) „{name}” alkalmazásszerver beállítása még folyamatban van. Próbáld újra, ha elkészült.",
+      "appServersAreNotAvailable": "Az alkalmazásszerverek most nem érhetők el. Próbáld újra később.",
+      "appUsesAnotherAppS": "A(z) „{name}” alkalmazás egy másik alkalmazás adatbázisát használja ({value}). Előbb szüntesd meg ezt a hozzáférést az unshare_app_database paranccsal: az adatbázis a saját szerverén marad.",
+      "appsTheSharedPostgresAnd": "Az alkalmazásoknak ({formatMb}), a megosztott Postgresnek ({formatMb2}) és a rendszernek ({formatMb3}) több kell, mint a szerver {formatMb4} memóriája: növeld a szervert, vagy költöztess egy alkalmazást új szerverre.",
+      "atMostVariables": "Legfeljebb {MAX_ENV_VARS} változó.",
+      "cpuAveragedAndMemoryOver": "A CPU 24 óra alatt átlagosan {Math}%, a memória {Math2}% volt: ezen a szerveren van hely további alkalmazásoknak.",
+      "cpuAveragedOver24H": "{serverName}: a CPU 24 óra alatt átlagosan {Math}% volt. Nagyobb szerverre lehet szüksége.",
+      "deploymentHasNoImageTo": "A(z) {number}. telepítésnek nincs újra futtatható image-e.",
+      "deploymentIsAlreadyLive": "A(z) {number}. telepítés már élesben fut.",
+      "deploymentNeverWentLiveSo": "A(z) {number}. telepítés sosem került élesbe, így nincs mihez visszatérni.",
+      "deploymentNotFound": "A telepítés nem található.",
+      "deploymentOfAppIsStill": "A(z) „{name}” alkalmazás {number}. telepítése még fut. Költöztesd az alkalmazást, ha végzett.",
+      "domainNotFound": "A domain nem található.",
+      "enterADomainLikeShop": "Adj meg egy domaint, például shop.example.com.",
+      "enterAName": "Adj meg egy nevet.",
+      "gitConnectionNotFound": "A Git-kapcsolat nem található.",
+      "githubDidNotConfirmThat": "A GitHub nem erősítette meg, hogy kezelheted ezt a telepítést.",
+      "githubIsNotSetUp": "A GitHub nincs beállítva ezen a Soroi Deploy szerveren.",
+      "githubSentNoInstallation": "A GitHub nem küldött telepítést.",
+      "gitlabDidNotAcceptThe": "A GitLab nem fogadta el a bejelentkezést. Próbáld újra.",
+      "gitlabDidNotGrantAccess": "A GitLab nem adott hozzáférést.",
+      "gitlabIsNotSetUp": "A GitLab nincs beállítva ezen a Soroi Deploy szerveren.",
+      "giveTheBranchOfTo": "Add meg a(z) {repo} telepítendő ágát.",
+      "hasACnameRecordDelete": "A(z) {domain} domainnek CNAME-rekordja van. Előbb töröld a Domainek alatt, vagy használj másik domaint.",
+      "imageAppsDeployImagesNot": "Az image-alkalmazások image-eket telepítenek, nem commitokat.",
+      "isNotSetUpOn": "A(z) {value} nincs beállítva ezen a Soroi Deploy szerveren.",
+      "isReservedUseYourOwn": "A(z) {domain} foglalt. Használd a saját domainedet.",
+      "last7Days": "{name}: {parts} (utolsó 7 nap).",
+      "malformedLogChunk": "Hibás naplórészlet.",
+      "memoryUseAveragedOver24": "{serverName}: a memóriahasználat 24 óra alatt átlagosan {Math}% volt. Nagyobb szerverre lehet szüksége.",
+      "notASafePostgresIdentifier": "Ez nem biztonságos Postgres-azonosító.",
+      "notAValidBranchName": "Ez nem érvényes ágnév.",
+      "notAValidImageReference": "Ez nem érvényes image-hivatkozás.",
+      "notAnOpensshHostKey": "Ez nem OpenSSH host key sor.",
+      "nothingChanges": "Semmi sem változik.",
+      "onlyAppsThatDeployFrom": "Ága csak a gitből települő alkalmazásoknak van.",
+      "otherAppsUseTheDatabase": "A(z) „{name}” alkalmazás adatbázisát más alkalmazások is használják ({value}). Előbb szüntesd meg a hozzáférésüket az unshare_app_database paranccsal: másik szerveren elveszítenék.",
+      "serverHasNoPublicIp": "A(z) „{name}” szervernek nincs nyilvános IP-címe, így a domain nem éri el.",
+      "serverHasOfMemoryIts": "A(z) „{name}” szervernek {formatMb} memóriája van. Az alkalmazásai {formatMb2}-t használnak, a rendszer {formatMb3}{value}-t tart meg, a(z) „{name2}” alkalmazásnak pedig {formatMb4} kell. Méretezd át a szervert, vagy csökkentsd az alkalmazás memóriakorlátját.",
+      "serverHasOfMemoryReserved": "A(z) „{name}” szervernek {formatMb} memóriája van. A foglalt alkalmazások {formatMb2}-t vennének el, a rendszer {formatMb3}{value}-t tart meg. Állítsd automatikusra a többnyire tétlen alkalmazásokat, foglalj kevesebbet, vagy méretezd át a szervert.",
+      "serverIsNotAnApp": "A(z) „{name}” szerver nem alkalmazásszerver. Alkalmazások csak olyan szervereken futnak, amelyeket bekapcsolt „Alkalmazásszerver” beállítással indítottak. Ez telepíti a Dockert, a Caddyt és a Soroi Deploy ügynököt. Indíts vele új szervert, vagy válassz másik szervert.",
+      "serverNotFound": "A szerver nem található.",
+      "soroiDeployCannotFindIn": "A Soroi Deploy nem találja ezt: {ref} itt: {repoFullName}.",
+      "soroiDeployCannotHostAnother": "A Soroi Deploy nem tudja kiszolgálni ezt: {zoneName}: egy másik munkaterület szolgálja ki, vagy egy azt magában foglaló domaint. Használd a dns „external” beállítást, és irányítsd magad a domaint a szerverre.",
+      "soroiDeployCannotReachGitlab": "A Soroi Deploy ezzel a kapcsolattal nem éri el a GitLabot. Kapcsold össze újra a GitLabot.",
+      "soroiDeployCannotReachThe": "A Soroi Deploy nem éri el a tárolót. Ellenőrizd, hogy a GitHub App még telepítve van-e, és hozzáfér-e a tárolóhoz.",
+      "soroiDeployCannotSeeThe": "A Soroi Deploy ezen a kapcsolaton keresztül nem látja a(z) „{fullName}” tárolót.",
+      "soroiDeployCannotSeeThis": "A Soroi Deploy nem látja ezt a GitHub-telepítést.",
+      "soroiDeployCannotTellWhich": "A Soroi Deploy nem tudja, hogy a(z) „{name}” alkalmazás melyik verziója fut most. Telepítsd egyszer, aztán helyezd át.",
+      "soroiDeployCouldNotAdd": "A Soroi Deploy nem tudott webhookot hozzáadni ehhez: {repoFullName}. Maintainer szerepkör kell abban a projektben.",
+      "soroiDeployCouldNotSave": "A Soroi Deploy most nem tudta menteni a változókat. Próbáld újra.",
+      "soroiDeployNeedsAboutAn": "A Soroi Deploynak körülbelül egy óra adat kell, mielőtt tanácsot ad.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Az alkalmazás HTTP {status} választ ad.",
+      "theAppDidNotStart": "Az alkalmazás nem indult újra a régi szerveren. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Az alkalmazás nem indult újra a régi szerveren: {value}",
+      "theAppSGitConnection": "Az alkalmazás git-kapcsolata törölve lett. Kapcsold össze újra a tárolót.",
+      "theDeployTookTooLong": "A telepítés túl sokáig tartott. A szerver ügynöke nem jelentett eredményt.",
+      "theGithubAppWasUninstalled": "A GitHub App el lett távolítva.",
+      "theLinkExpiredOrBelongs": "A link lejárt, vagy egy másik személyé. Kezdd újra a Soroi Deployból.",
+      "theServerOfAppIs": "A(z) „{appName}” alkalmazás szervere már nem létezik.",
+      "theServerOfAppIs2": "A(z) „{name}” alkalmazás szervere már nem létezik.",
+      "theSoroiDeployAgentOn": "A Soroi Deploy ügynök a(z) „{name}” szerveren túl régi az alkalmazások áthelyezéséhez. A Soroi Deploy következő telepítése után frissíti magát. Akkor próbáld újra.",
+      "theValuesAreNoLonger": "Az értékek már nem érhetők el. Küldd el őket újra.",
+      "theValuesDoNotMatch": "Az értékek nem egyeznek a tervezett kulcsokkal. Küldd el őket újra.",
+      "thisAppHasNoRepository": "Ennek az alkalmazásnak nincs tárolója. Kapcsolj össze egyet a beállításaiban.",
+      "thisDeployTokenDeploysOnly": "Ez a telepítési token csak a(z) „{slug}” alkalmazást telepíti.",
+      "thisGithubInstallationBelongsTo": "Ez a GitHub-telepítés egy másik munkaterülethez tartozik.",
+      "thisGithubInstallationIsAlready": "Ez a GitHub-telepítés már össze van kapcsolva.",
+      "thisGithubInstallationIsOlder": "Ez a GitHub-telepítés egy óránál régebbi. Távolítsd el az alkalmazást a GitHubon, és telepítsd újra a Soroi Deployból.",
+      "thisServerHasNoLarger": "{headline}. Ennek a szervernek nincs nagyobb típusa, amelyre váltani lehetne: helyezz át egy alkalmazást egy új szerverre.",
+      "thisTokenMayNotDeploy": "Ez a token nem telepítheti ezt: „{slug}”. Add hozzá az alkalmazást a tokenhez a Beállításokban.",
+      "tokenNotFound": "A token nem található.",
+      "tooManyLinesInOne": "Túl sok sor egy kérésben.",
+      "useAFolderBelowE": "Használj egy / alatti mappát, pl. /app/data.",
+      "useAnAbsolutePathInside": "Használj abszolút elérési utat a konténerben, pl. /app/data.",
+      "useAtMost40Characters": "Legfeljebb 40 karaktert használj.",
+      "useLowercaseLettersDigitsAnd": "Kisbetűket, számjegyeket és kötőjeleket használj. Betűvel vagy számjeggyel kezdd és fejezd be.",
+      "useTheFull40Character": "A teljes, 40 karakteres commit SHA-t használd.",
+      "useTheRegistryHostE": "A registry hosztját használd, pl. „ghcr.io”.",
+      "useTheRepositoryPathE": "A tároló elérési útját használd, pl. „acme/web”.",
+      "useUpperCaseLettersDigits": "Nagybetűket, számjegyeket és aláhúzásjeleket használj. Betűvel vagy aláhúzásjellel kezdd."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Add meg a Storage Box numerikus azonosítóját.",
+      "notAHostKey": "Nem hosztkulcs: {line}",
+      "paste1To10Host": "Illessz be 1–10 hosztkulcsot, pl. az ssh-keyscan -p 23 uXXXXX.your-storagebox.de kimenetét.",
+      "pickAProjectWithThe": "Válassz egy Backups célú projektet.",
+      "soroiDeployAlreadyUsesThis": "A Soroi Deploy már használja ezt a Storage Boxot.",
+      "theStorageBoxIsNot": "A Storage Box még nem áll készen.",
+      "thisProjectHasNoStorage": "Ebben a projektben nincs ilyen azonosítójú Storage Box.",
+      "useLowercaseLettersDigitsAnd": "Kisbetűket, számjegyeket és - jelet használj."
+    },
+    "billing": {
+      "addACardFirstPaid": "Előbb adj hozzá egy kártyát. A fizetős erőforrásokhoz kártya kell a Számlázásban.",
+      "addACardInBilling": "Előbb adj hozzá egy kártyát a Számlázásban.",
+      "anInvoiceIsUnpaidPay": "Egy számla kifizetetlen. Fizesd ki, vagy frissítsd a kártyádat a Számlázásban, mielőtt fizetős erőforrásokat adsz hozzá.",
+      "cardPaymentsAreNotSet": "A kártyás fizetés nincs beállítva ezen a Soroi Deploy szerveren.",
+      "dedicatedVcpuCcxServersUnlock": "A dedikált vCPU-s (CCX) szerverek az első kifizetett számlád után nyílnak meg. Válassz megosztott vCPU-s típust, vagy kérdezd az ügyfélszolgálatot.",
+      "enterAVatIdLike": "Adj meg egy adószámot, például DE123456789.",
+      "enterAWholeNumberOf": "Adj meg egy egész centösszeget.",
+      "enterAnEuVatId": "Adj meg egy uniós adószámot az országkóddal, pl. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Csak a tulajdonosok és az adminisztrátorok módosíthatják a számlázást.",
+      "pricesAreUnavailableRightNow": "Az árak most nem érhetők el. Próbáld újra egy perc múlva.",
+      "quotaReachedThisWorkspaceMay": "Kvóta elérve: ez a munkaterület {value} {value2} használhat, és {value3} használ. Távolíts el valamit, vagy kérd meg az ügyfélszolgálatot a korlát emelésére.",
+      "soroiDeployNeedsYourBilling": "A Soroi Deploynak szüksége van a számlázási címedre az áfa hozzáadásához. Add hozzá újra a kártyádat a Számlázásban a címével együtt.",
+      "theCapCanBeAt": "A felső határ legfeljebb {formatCents} lehet. Magasabb korlátért fordulj az ügyfélszolgálathoz.",
+      "thePaymentIsStillProcessing": "A fizetés feldolgozása még tart. Próbáld újra egy perc múlva.",
+      "thisChangeWouldTakeThis": "Ez a módosítás ezt a hónapot {formatCents} összegre emelné ({formatCents2} előrejelzés + {formatCents3}), a(z) {formatCents4} kiadási korlátod fölé. Emeld a korlátot a Számlázásban, vagy távolíts el valamit.",
+      "thisPaymentWasCanceledPlan": "Ez a fizetés törölve lett. Ütemezd újra.",
+      "useAtMostCharacters": "Legfeljebb {COMPANY_NAME_MAX} karaktert használj.",
+      "yourCardWasDeclinedAdd": "A kártyádat elutasították. Adj hozzá új kártyát a Számlázásban."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "A(z) „{name}” alkalmazás már használja a(z) „{name2}” bucketet. Előbb válaszd le.",
+      "appHasNoBucket": "A(z) „{name}” alkalmazásnak nincs bucketje.",
+      "bucketIsAttachedToDetach": "A(z) „{name}” bucket ehhez van csatolva: {value}. Előbb válaszd le.",
+      "bucketIsNotEmptyDelete": "A(z) „{name}” bucket nem üres. Előbb töröld a fájljait, aztán a bucketet.",
+      "bucketIsNotEmptyDelete2": "A(z) „{name}” bucket nem üres. Előbb töröld a fájljait.",
+      "bucketNotFound": "A bucket nem található.",
+      "bucketsAreNotAvailableOn": "A bucketek nem érhetők el ebben a Soroi Deployban.",
+      "doNotStartWithXn": "Ne kezdd így: xn--.",
+      "startAndEndWithA": "Betűvel vagy számmal kezdd és fejezd be.",
+      "theBucketNameIsTaken": "A(z) „{name}” bucketnév foglalt. Válassz másikat.",
+      "thisEndingIsReserved": "Ez a végződés foglalt.",
+      "useAtLeast3Characters": "Legalább 3 karaktert használj.",
+      "useAtMost63Characters": "Legfeljebb 63 karaktert használj.",
+      "useLowercaseLettersNumbersAnd": "Csak kisbetűket, számokat és kötőjeleket használj."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Már létezik „{name}” nevű tanúsítvány. Válassz másik nevet.",
+      "addAtLeastOneDomain": "Adj hozzá legalább egy domaint.",
+      "certificateIsInUseBy": "A(z) „{name}” tanúsítványt egy terheléselosztó használja.",
+      "certificateIsInUseRemove": "A(z) „{name}” tanúsítvány használatban van{value}. Előbb távolítsd el a HTTPS-szolgáltatásokból.",
+      "certificateNotFound": "A tanúsítvány nem található.",
+      "isNotADomainName": "{value} nem domainnév. Használj pl. example.com vagy *.example.com formát.",
+      "notInADnsZone": "Ezek a domainek nincsenek ennek a munkaterületnek egyik DNS-zónájában sem: {outside}. Előbb hozd létre a zónát.",
+      "pasteAPemCertificateThat": "Illessz be egy PEM-tanúsítványt, amely így kezdődik: -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Illessz be egy titkosítatlan PEM privát kulcsot, amely így kezdődik: -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "A Soroi Deploy most nem tudta feltölteni a tanúsítványt. Próbáld újra.",
+      "theCertificateIsNotValid": "A tanúsítvány nem érvényes PEM.",
+      "theCertificateIsTooLarge": "A tanúsítvány túl nagy.",
+      "thePrivateKeyDoesNot": "A privát kulcs nem ehhez a tanúsítványhoz tartozik.",
+      "thePrivateKeyIsGone": "A privát kulcs már nincs meg. Töltsd fel újra a tanúsítványt a Soroi Deployba.",
+      "thePrivateKeyIsToo": "A privát kulcs túl nagy.",
+      "thisCertificateHasExpiredUpload": "Ez a tanúsítvány lejárt. Tölts fel egy érvényeset.",
+      "useAtMost100Domains": "Legfeljebb 100 domaint használj."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "A(z) {blocked} kimenő TCP-port a spam megelőzése érdekében le van tiltva a Soroi Deployban. Használj levélküldő szolgáltatást az 587-es porton.",
+      "portIsNotValidUse": "A(z) „{value}” port érvénytelen. Használj portot, pl. 443, vagy tartományt, pl. 1024-5000.",
+      "theChangeFailedInThe": "A módosítás nem sikerült a felhőben: {value}. Próbáld újra.",
+      "theCloudSaid": "{what} A felhő válasza: {message}.",
+      "thisIsPartOfManage": "Ez a(z) {label} része. Az adatbázisa oldalán kezeld."
+    },
+    "common": {
+      "signInToContinue": "A folytatáshoz jelentkezz be.",
+      "somethingWentWrongTryAgain": "Valami hiba történt. Próbáld újra."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Már létezik „{name}” nevű adatbázis. Válassz másik nevet.",
+      "backupDoesNotExist": "A(z) {backupLabel} biztonsági mentés nem létezik.",
+      "bothDatabasesNeedTheirServers": "Mindkét adatbázisnak kellenek a szerverei és egy hálózat.",
+      "databaseHasNoFinishedBackup": "A(z) „{name}” adatbázisnak még nincs kész biztonsági mentése. A visszaállításhoz kell egy.",
+      "databaseHasNoFirewallYet": "A(z) „{name}” adatbázisnak még nincs tűzfala.",
+      "databaseHasNoServerYet": "A(z) „{name}” adatbázisnak még nincs szervere.",
+      "databaseIsItCannotTake": "A(z) „{name}” adatbázis állapota: {status}. Most nem fogadhatja ezt a módosítást.",
+      "databaseNotFound": "Az adatbázis nem található.",
+      "giveANewVolumeSize": "Adj meg új kötetméretet, új szervertípust vagy mindkettőt.",
+      "isNotAvailableInRight": "{value} most nem érhető el itt: {cityOf}. Válassz másik méretet vagy helyet.",
+      "malformedBootstrapRequest": "Hibás bootstrap-kérés.",
+      "malformedPollRequest": "Hibás lekérdezési kérés.",
+      "malformedResult": "Hibás eredmény.",
+      "managedDatabasesAreNotAvailable": "A felügyelt adatbázisok még nem érhetők el itt: {cityOf}. A biztonsági mentésekhez ott tárolási bucket kell.",
+      "managedDatabasesAreNotAvailable2": "A felügyelt adatbázisok most nem érhetők el. Próbáld újra később.",
+      "managedDatabasesRunOnX86": "A felügyelt adatbázisok csak x86 szervertípusokon futnak.",
+      "namesCannotStartWithPg": "A nevek nem kezdődhetnek így: pg_.",
+      "networkHasNoSubnetIn": "A(z) „{name}” hálózatnak nincs alhálózata itt: {zone}. Előbb adj hozzá egyet, vagy válassz másik hálózatot.",
+      "networkNotFound": "A hálózat nem található.",
+      "pickATimeBetweenAnd": "Válassz időpontot {earliest} és {latest} között.",
+      "postgresNamesHaveAtMost": "A Postgres-nevek legfeljebb 63 karakteresek.",
+      "publicAccessNeedsAtLeast": "A nyilvános hozzáféréshez legalább egy engedélyezett CIDR-tartomány kell, pl. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "A méretek és árak most nem érhetők el. Próbáld újra egy perc múlva.",
+      "soroiDeployFoundNoFree": "A Soroi Deploy nem talált szabad privát tartományt az alapértelmezett hálózathoz. Válassz hálózatot.",
+      "theBackupsOfWereDeleted": "A(z) „{name}” biztonsági mentései törölve lettek.",
+      "theLatestRestoreMissesRecent": "{name}: a legutóbbi visszaállításból hiányoznak a friss írások.",
+      "theOriginalDatabaseIsGone": "Az eredeti adatbázis már nem létezik, vagy már lecserélték.",
+      "theRestoreStoppedShortOf": "{name}: a visszaállítás a célidő előtt leállt.",
+      "theRestoreWentPastIts": "{name}: a visszaállítás túlment a célidőn.",
+      "theServerDidNotReach": "A szerver 5 perc alatt nem érte el ezt az állapotot: „{status}”. Próbáld újra.",
+      "theVolumeHasGbVolumes": "A kötet {volumeGb} GB. A kötetek csak nőhetnek, ezért válassz többet.",
+      "theWorkerReportedNoChecks": "A worker nem jelentett ellenőrzést.",
+      "thisNameIsReservedBy": "Ezt a nevet a Soroi Deploy foglalta le.",
+      "unknownLocation": "Ismeretlen hely.",
+      "unknownServerType": "Ismeretlen szervertípus: „{serverType}”.",
+      "useLowercaseLettersDigitsAnd": "Kisbetűket, számjegyeket és aláhúzásjeleket használj. Betűvel vagy aláhúzásjellel kezdd."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "Egy CNAME-nek pontosan egy értéke van.",
+      "addAtLeastOneValue": "Adj hozzá legalább egy értéket.",
+      "enterADomainName": "Adj meg egy domainnevet.",
+      "enterADomainNameSuch": "Adj meg egy domainnevet, pl. example.com.",
+      "enterANameOrFor": "Adj meg egy nevet, vagy „@” jelet magához a domainhez.",
+      "enterAWholeNumberOf": "Adj meg egész számú másodpercet.",
+      "hasARecordACname": "A(z) {fullRecordName} névnek van {type} rekordja. Egy CNAME nem oszthatja meg a nevét más rekordokkal.",
+      "isNotAHostName": "{value} nem hosztnév.",
+      "isNotAnIpv4Address": "{value} nem IPv4-cím.",
+      "isNotAnIpv6Address": "{value} nem IPv6-cím.",
+      "pasteAZonefile": "Illessz be egy zónafájlt.",
+      "recordNotFound": "A rekord nem található.",
+      "soroiDeployCannotHostIt": "A Soroi Deploy nem tudja kiszolgálni ezt: {name}: ez vagy egy azt magában foglaló domain már zóna a Soroi Deployban.",
+      "soroiDeployCannotHostPick": "A Soroi Deploy nem tudja kiszolgálni ezt: {name}. Válassz egy saját domaint.",
+      "theDomainItselfCannotHave": "Magának a domainnek nem lehetnek {type} rekordjai. Használj A, AAAA rekordot vagy másik nevet.",
+      "theZoneSOwnNs": "A zóna saját NS-rekordjai maradnak. A zónának szüksége van rájuk.",
+      "theZonefileIsTooLarge": "A zónafájl túl nagy.",
+      "thisDoesNotLookLike": "Ez nem tűnik zónafájlnak. A rekordok így néznek ki: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Legalább {MIN_TTL} másodpercet használj.",
+      "useAtMost200Characters": "Legfeljebb 200 karaktert használj.",
+      "useAtMost4000Characters": "Legfeljebb 4000 karaktert használj.",
+      "useAtMost50Values": "Legfeljebb 50 értéket használj.",
+      "useAtMostSeconds": "Legfeljebb {MAX_TTL} másodpercet használj.",
+      "useLettersDigitsAndDots": "Használj betűket, számjegyeket, „-”, „_” jelet és pontokat, pl. www vagy _dmarc. Magához a domainhez használd a „@” jelet.",
+      "zoneNotFound": "A zóna nem található."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Előbb add meg a domain tulajdonosának adatait (Domainek → Domain keresése → Vásárlás). A domainek a tulajdonos saját nevére kerülnek regisztrálásra.",
+      "badPayload": "Hibás tartalom.",
+      "badSignature": "Hibás aláírás.",
+      "buyTheDomainItselfE": "Magát a domaint vedd meg, pl. example.com, ne aldomaint.",
+      "cannotBeMovedToSoroi": "A(z) {domain} nem költöztethető a Soroi Deployba.",
+      "cannotBeRegistered": "A(z) {domain} nem regisztrálható.",
+      "domainBuyingIsNotConfigured": "A domainvásárlás nincs beállítva ezen a Soroi Deploy szerveren.",
+      "enterAnEmailAddress": "Adj meg egy e-mail-címet.",
+      "enterTheAuthCodeFrom": "Add meg a jelenlegi regisztrátorodtól kapott engedélyezési kódot.",
+      "enterTheCity": "Add meg a várost.",
+      "enterTheOwnerSFull": "Add meg a tulajdonos teljes nevét.",
+      "enterThePostalCode": "Add meg az irányítószámot.",
+      "enterTheStreetAddress": "Add meg az utcát és házszámot.",
+      "isAPremiumNameSoroi": "A(z) {domain} prémium név. A Soroi Deploy nem árul prémium domaineket.",
+      "isAPremiumNameSoroi2": "A(z) {domain} prémium név. A Soroi Deploy nem fogad prémium domaineket.",
+      "isAlreadyInSoroiDeploy": "A(z) {domain} már a Soroi Deployban van.",
+      "isAlreadyRegistered": "A(z) {domain} már regisztrálva van.",
+      "isAlreadyRegisteredInSoroi": "A(z) {domain} már regisztrálva van a Soroi Deployban.",
+      "isNotADomainSoroi": "A(z) {domain} nem olyan domain, amelyet a Soroi Deploy fogadni tud.",
+      "isNotRegisteredYetBuy": "A(z) {domain} még nincs regisztrálva. Inkább vásárold meg a Domain keresése funkcióval.",
+      "notConfigured": "Nincs beállítva.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (ez a Soroi Deploy szerver)",
+      "onlyOperatorsSuspendDomains": "Domaineket csak operátorok függesztenek fel.",
+      "onlyOwnersAndAdminsCan": "Ezt csak a tulajdonosok és az adminisztrátorok tehetik meg.",
+      "pickACountry": "Válassz országot.",
+      "planNotFound": "A terv nem található.",
+      "soroiDeployCannotTransferDomains": "A Soroi Deploy még nem tud .{tld} domaineket átvinni.",
+      "soroiDeployDoesNotSell": "A Soroi Deploy nem árul .{tld} domaineket.",
+      "soroiDeployDoesNotTake": "A Soroi Deploy nem fogad .{tld} domaineket.",
+      "startWithAndTheCountry": "Kezdd +-szal és az országkóddal, majd szóköz és a szám, pl. +372 5551234.",
+      "theOwnerDetailsDoNot": "A tulajdonos adatai nem felelnek meg a(z) .{tld} feltételeinek: {problems}",
+      "thePurchaseStopped": "A vásárlás leállt.",
+      "theRegistrarDidNotAnswer": "A regisztrátor nem válaszolt ehhez: {domain}. Próbáld újra.",
+      "theRegistrarDidNotAnswer2": "A regisztrátor nem válaszolt: {value}",
+      "theRegistrarHasNoPrice": "A regisztrátornak nincs ára ehhez: {domain}.",
+      "theRegistryDidNotAnswer": "A nyilvántartó nem válaszolt ehhez: {domain}. Próbáld újra egy perc múlva.",
+      "theRenewalPriceWentUp": "A megújítás ára €{value} összegre emelkedett. Tervezd meg újra a megújítást.",
+      "theSuspensionDidNotRun": "A felfüggesztés nem futott le.",
+      "theTransferStopped": "Az átvitel leállt.",
+      "thisAuthCodeIsToo": "Ez az engedélyezési kód túl hosszú.",
+      "thisRegistrarGivesTheTransfer": "Ez a regisztrátor az átviteli kódot csak az ügyfélszolgálaton keresztül adja ki. Fordulj a Soroi Deploy ügyfélszolgálatához.",
+      "thisWouldTakeDomainSpending": "Ezzel az elmúlt 12 hónap domainköltése {euros} lenne, a(z) {euros2} éves domainkorlát fölött. Kérd meg az ügyfélszolgálatot, hogy emelje meg.",
+      "transferTheDomainItselfE": "Magát a domaint vidd át, pl. example.com, ne aldomaint.",
+      "typeAName": "Írj be egy nevet.",
+      "unknownDomain": "Ismeretlen domain.",
+      "useLettersDigitsAndHyphens": "Betűket, számjegyeket és kötőjeleket használj.",
+      "yourCardWasRefunded": "{message} Az összeget visszautaltuk a kártyádra."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Már létezik „{name}” nevű tűzfal. Válassz másik nevet.",
+      "addAtLeastOneIp": "Adj hozzá legalább egy IP-tartományt, pl. 0.0.0.0/0 és ::/0 mindenkinek.",
+      "alreadyFirewallsIncludingTheSoroi": "Tűzfalkorlát elérve itt: {serverList}: egy szervernek {MAX_FIREWALLS_PER_SERVER} tűzfala lehet, beleértve a Soroi Deploy kimenő forgalmi védelmét. Előbb távolíts el egyet.",
+      "enterAPortSuchAs": "Adj meg portot, pl. 22, tartományt, pl. 1024-5000, vagy any.",
+      "firewallAlreadyProtects": "A(z) „{name}” tűzfal már védi ezt: {serverList}.",
+      "firewallDoesNotProtect": "A(z) „{name}” tűzfal nem védi ezt: {serverList}.",
+      "firewallNotFound": "A tűzfal nem található.",
+      "hasNoPortsLeaveThe": "A(z) {value} protokollnak nincsenek portjai. Hagyd üresen a portot.",
+      "portIsNotValidUse": "A(z) „{port}” port nem érvényes. Használj 1 és 65535 közötti portot vagy egy tartományt, például 1024-5000.",
+      "rule": "{value}. szabály: {value2}",
+      "useAtMost100Ip": "Szabályonként legfeljebb 100 IP-tartományt használj.",
+      "useAtMost255Characters": "Legfeljebb 255 karaktert használj.",
+      "useAtMostRules": "Legfeljebb {MAX_FIREWALL_RULES} szabályt használj."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "Már van „{name}” nevű IP. Válassz másik nevet.",
+      "enterAHostNameSuch": "Adj meg egy gépnevet, például mail.example.com.",
+      "enterAnIpAddress": "Adj meg egy IP-címet.",
+      "floatingIpNotFound": "A lebegő IP nem található.",
+      "isAlreadyAssignedUnassignIt": "A(z) {label} már hozzá van rendelve. Előbb szüntesd meg a hozzárendelést.",
+      "isAlreadyOnServer": "A(z) {label} már a(z) „{name}” szerveren van.",
+      "isInAndServerIs": "A(z) {label} itt van: {cityOf}, a(z) „{name}” szerver pedig itt: {cityOf2}. Az elsődleges IP a saját helyén marad.",
+      "isNotAssignedToA": "A(z) {label} egyik szerverhez sincs hozzárendelve.",
+      "livesInNetworkZoneServer": "A(z) {label} a(z) {value} hálózati zónában van. A(z) „{name}” szerver itt van: {value2}. Válassz szervert itt: {value3}.",
+      "powerOffServerFirst": "Előbb kapcsold ki a(z) „{name}” szervert. {what}",
+      "primaryIpNotFound": "Az elsődleges IP nem található.",
+      "serverAlreadyHasThePrimary": "A(z) „{name}” szervernek már van elsődleges {ipTypeLabel} címe: {current}. Előbb szüntesd meg a hozzárendelést.",
+      "theAddressIsNotPart": "A(z) {address} cím nem része ennek: {ip}.",
+      "useAtMost253Characters": "Legfeljebb 253 karaktert használj."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Már van „{name}” nevű terheléselosztó. Válassz másik nevet.",
+      "allowsServicesAndTargetsHas": "A(z) {typeLabel} {services} szolgáltatást és {targets} célt enged. A(z) „{name}” értékei: {length} és {length2}.",
+      "anHttpHealthCheckNeeds": "A HTTP állapotellenőrzéshez útvonal kell.",
+      "anHttpsServiceNeedsA": "A HTTPS szolgáltatáshoz tanúsítvány kell.",
+      "enterAPortNumber": "Adj meg egy portszámot.",
+      "loadBalancerNotFound": "A terheléselosztó nem található.",
+      "networkHasNoSubnetIn": "A(z) „{name}” hálózatnak nincs alhálózata itt: {value}. Előbb adj hozzá egyet.",
+      "onlyHttpsServicesRedirectHttp": "Csak a HTTPS szolgáltatások irányítják át a HTTP-t.",
+      "onlyHttpsServicesUseCertificates": "Csak a HTTPS szolgáltatások használnak tanúsítványt.",
+      "serverAndShareNoNetwork": "A(z) „{name}” és a(z) „{name2}” szervernek nincs közös hálózata. Csatlakoztasd mindkettőt egy hálózathoz, vagy használj nyilvános IP-t.",
+      "serverIsAlreadyATarget": "A(z) „{name}” szerver már célja ennek: „{name2}”.",
+      "serverIsNotATarget": "A(z) „{name}” szerver nem célja ennek: „{name2}”.",
+      "tcpServicesHaveNoSticky": "A TCP szolgáltatásoknak nincsenek tartós munkamenetei.",
+      "thePathStartsWith": "Az útvonal „/” jellel kezdődik.",
+      "useAPortFrom1": "1 és 65535 közötti portot használj.",
+      "useCodesLike200Or": "Használj olyan kódokat, mint „200” vagy „2??”.",
+      "useLettersDigitsAnd": "Betűket, számokat, - és _ jelet használj."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Már van „{name}” nevű hálózat. Válassz másik nevet.",
+      "detachFromTheSubnetFirst": "Előbb válaszd le a(z) {value} elemet az alhálózatról.",
+      "enterAnIpRange": "Adj meg egy IP-tartományt.",
+      "enterAnIpv4AddressSuch": "Adj meg egy IPv4-címet, például 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Adj meg egy IPv4-címet, például 10.0.1.5.",
+      "networkHasNoSubnet": "A(z) „{name}” hálózatnak nincs {ipRange} alhálózata.",
+      "networkStillHasDetachThem": "A(z) „{name}” hálózathoz még szerverek csatlakoznak: {serverList}. Előbb válaszd le őket.",
+      "pickAServer": "Válassz szervert.",
+      "serverAlreadyUsesPickAnother": "A(z) „{name}” szerver már használja ezt: {ip}. Válassz másik IP-t.",
+      "serverIsAlreadyInNetwork": "A(z) „{name}” szerver már a(z) „{name2}” hálózatban van.",
+      "serverIsInNetworkZone": "A(z) „{name}” szerver a(z) {value} hálózati zónában van. A(z) „{name2}” hálózatnak ott nincs alhálózata. Előbb adj hozzá alhálózatot itt: {value2}.",
+      "serverIsNotInNetwork": "A(z) „{name}” szerver nincs a(z) „{name2}” hálózatban.",
+      "theIpIsNotInside": "A(z) {ip} IP egyik alhálózatban sincs itt: {zone}. Használj IP-t ebből: {value}.",
+      "theIpIsReservedFor": "A(z) {ip} IP a hálózatnak és az átjárójának van fenntartva. Válassz másik IP-t.",
+      "thePrefixOfMustBe": "A(z) „{value}” előtagja legfeljebb /{bits} lehet.",
+      "theRangeOverlapsTheSubnet": "A(z) {ipRange} tartomány átfedi a(z) {subnetLabel} alhálózatot.",
+      "useAPrefixFromTo": "/{min} és /{max} közötti előtagot használj.",
+      "useAPrivateRangeInside": "Privát tartományt használj ezeken belül: 10.0.0.0/8, 172.16.0.0/12 vagy 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "/{SUBNET_PREFIX_MAX} vagy nagyobb IPv4-tartományt használj.",
+      "useAtMostCharacters": "Legfeljebb {MAX_RESOURCE_NAME_LENGTH} karaktert használj.",
+      "useLettersDigitsDotsDashes": "Betűket, számokat, pontot, kötőjelet és aláhúzást használj. Betűvel vagy számmal kezdődjön és végződjön."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "A bucket ezzel válaszolt: {status}.",
+      "theBucketCouldNotBe": "A bucket nem volt elérhető.",
+      "theTargetMustBeAn": "A cél egy új vagy üres mappa abszolút útvonala legyen. A visszaállítás sosem ír meglévő mappába."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Egy csomagban legfeljebb {MAX_BUNDLE_STEPS} lépés lehet.",
+      "aBundleNeedsAStep": "A csomaghoz kell egy lépés.",
+      "approveDestructivePlansOneAt": "A romboló terveket egyenként hagyd jóvá: {value}.",
+      "destructiveChangesNeedApprovalIn": "A romboló változtatásokat jóvá kell hagyni a Soroi Deployban.",
+      "itWouldNowCostMore": "Most többe kerülne, mint amit jóváhagytál. Tervezd meg újra.",
+      "itWouldNowDeleteOr": "Most törölne vagy felülírna valamit. Tervezd meg újra.",
+      "itWouldNowNeedApproval": "Most jóváhagyás kellene hozzá. Tervezd meg újra.",
+      "paidChangesFromAgentsNeed": "Az ügynökök fizetős változtatásait jóvá kell hagyni a Soroi Deployban.",
+      "stepHasNoResultYet": "A(z) „{step}” lépésnek még nincs eredménye.",
+      "stepKeyIsUsedTwice": "A(z) „{key}” lépéskulcs kétszer szerepel.",
+      "stepOfFailed": "A(z) {value}/{length}. lépés ({title}) nem sikerült: {message} {kept}",
+      "stepRefersToWhichDoes": "A(z) „{key}” lépés a(z) „{step}” lépésre hivatkozik, amely nem fut előtte.",
+      "stepReturnedNo": "A(z) „{step}” lépés nem adott vissza {value} értéket.",
+      "theStoredInputDoesNot": "A mentett bemenet nem egyezik a tervvel. Tervezd meg újra a változtatást.",
+      "thisChangeCostsMoreThan": "Ez a változtatás többe kerül, mint ami a token havi költési korlátjából maradt.",
+      "thisPlanExpiredPlanThe": "Ez a terv lejárt. Tervezd meg újra a változtatást.",
+      "thisPlanIsAlready": "Ez a terv már {status} állapotú.",
+      "thisPlanIsNoLonger": "Ez a terv már nem várakozik.",
+      "thisPlanIsWaitingFor": "Ez a terv jóváhagyásra vár.",
+      "thisTokenIsReadOnly": "Ez a token csak olvasható. A változtatásokhoz hozz létre olvasási-írási tokent.",
+      "thisTokenIsReadOnly2": "Ez a token csak olvasható.",
+      "thisWorkspaceIsSuspended": "Ez a munkaterület fel van függesztve.",
+      "unknownOperation": "Ismeretlen művelet: „{operation}”."
+    },
+    "patching": {
+      "asksForSetItTo": "{label} {requested}{where} kell neki. Állítsd be ezt: {name}, és a Soroi Deploy magától javítja.",
+      "doesNotHave": "Nincs {value}",
+      "doesNotNeedARestart": "A(z) {name} nem igényel újraindítást.",
+      "has": "Van {name} {installed}",
+      "hasInstallsByItselfWith": "Van {name} {installed}. A(z) {fixVersion} magától települ a napi biztonsági frissítésekkel",
+      "hasNotReportedItsPackages": "Még nem jelentette a csomagjait. Az ügynöke hamarosan frissül",
+      "notFound": "{what}: nem található.",
+      "patchedAutomaticallyOn": "Automatikusan javítva itt: {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Automatikusan javítva itt: {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Automatikusan javítva itt: {serverName}: {label} {version}",
+      "patchedOnPostgres": "Javítva itt: {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "A Postgres még nem jelentette a verzióját",
+      "postgresOnAlreadyRunsThe": "A Postgres a(z) {name} szerveren már a(z) {version} verziót futtatja, a(z) {version2} ág legújabbját.",
+      "postgresOnIsNotReady": "A Postgres a(z) {name} szerveren nem kész.",
+      "postgresRestartsOnThePatched": "A Postgres újraindul a javított image-en",
+      "restartsOtherwiseItRestartsBy": "{value}. Újraindítja ezt: {name}, {downtime}. Különben magától újraindul {AUTOMATIC_REBOOT_TIME} UTC-kor",
+      "runs": "Fut: {label} {version}",
+      "runs2": "Fut: {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Fut: {label} {version}. A(z) {target} magától települ a napi frissítésekkel",
+      "runsKernel": "Fut: kernel {kernel}",
+      "runsNewerThanTheFixed": "Fut: {label} {version}, újabb a javított ágaknál",
+      "runsNoFixedReleaseYet": "Fut: {label} {version}. Javított kiadás még nincs",
+      "runsPostgres": "Fut: Postgres {version}",
+      "runsPostgresNewerThanThe": "Fut: Postgres {version}, újabb a javított ágaknál",
+      "runsPostgresNoFixedRelease": "Fut: Postgres {version}. Javított kiadás még nincs",
+      "runsPostgresWhichGetsNo": "Fut: Postgres {version}, amely nem kap javítást. Új főverzióhoz új szerver kell",
+      "runsSoroiDeployBuildsIt": "Fut: {label} {version}. A Soroi Deploy egy órán belül újraépíti ezzel: {target}, leállás nélkül",
+      "runsTheFixIsOnly": "Fut: {label} {version}. A javítás csak másik főverzióban van. A Soroi Deploy ezt megtartja, és a javítása magától települ, amikor megjelenik",
+      "runsWhichGetsNoFix": "Fut: {label} {version}, amely nem kap javítást. Vidd át az alkalmazást egy újabb {label2} ágra",
+      "setTheVersionToSo": "Állítsd a(z) {label} verzióját erre: {name}, és a Soroi Deploy magától javítja.",
+      "sharedPostgres": "Megosztott Postgres",
+      "soroiDeployDoesNotKnow": "A Soroi Deploy még nem ismeri a legújabb Postgres {version} verziót.",
+      "soroiDeployIsBuildingAgain": "A Soroi Deploy újraépíti ezt: {name}, a legújabb {label} javítással",
+      "soroiDeployRunsYourPushed": "A Soroi Deploy úgy futtatja a pusholt image-et, ahogy van. Építsd újra a CI-ben ezzel: {label} {target} vagy újabb.",
+      "theAutomaticBuildDidNot": "Az automatikus build nem hozta el ezt: {label} {target}. Nyisd meg a telepítési naplóját",
+      "theDockerfileSBaseImage": "A Dockerfile alap-image-e ezt állítja be: {label} {version}. Használj csak a kiadási ágat tartalmazó taget, aztán pusholj.",
+      "theFixedKernelIsInstalled": "A javított kernel telepítve van. {text}",
+      "theSoroiDeployAgentOn": "A(z) {name} szerveren futó Soroi Deploy ügynök először saját magát frissíti. Próbáld újra pár perc múlva.",
+      "ubuntuHasNotShippedThe": "Az Ubuntu még nem adta ki a javítást. Magától települ, amikor megjelenik"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Már van „{name}” nevű elhelyezési csoport. Válassz másik nevet.",
+      "placementGroupNotFound": "Az elhelyezési csoport nem található.",
+      "placementGroupStillHasRemove": "A(z) „{name}” elhelyezési csoportban még vannak szerverek ({count}). Előbb vedd ki őket a csoportból, vagy töröld őket."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "A BACKUP_S3_BUCKETS nem JSON.",
+      "urlCannotEndWithA": "Az URL nem végződhet perjellel"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Engedélyezz legalább 1 munkaterületet.",
+      "allowAtMost10000Workspaces": "Legfeljebb 10000 munkaterületet engedélyezz.",
+      "enterAWholeNumber": "Adj meg egy egész számot.",
+      "thisDoesNotLookLike": "Ez nem tűnik Hetzner API-tokennek.",
+      "useAtMost64Characters": "Legfeljebb 64 karaktert használj."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "A megosztott adatbázis egy alkalmazáshoz tartozik. Adj hozzá egy alkalmazást, vagy válaszd a „dedicated” adatbázist.",
+      "addAnSshKeyFirst": "Előbb adj hozzá egy SSH-kulcsot. A Soroi Deploy sosem állít be root jelszót, ezért a kulccsal lépsz be.",
+      "noServerIsAvailableIn": "Itt: {locationLabel} most nincs elérhető {value} szerver. Válassz másik helyet vagy méretet.",
+      "soroiDeployFoundNoFree": "A Soroi Deploy nem talált szabad privát tartományt a projekt hálózatához. Távolíts el egy hálózatot, vagy állítsd be az adatbázist az Adatbázisok oldalon.",
+      "ubuntuIsNotAvailableRight": "Az Ubuntu most nem érhető el. Próbáld újra később.",
+      "useAtMostCharacters": "Legfeljebb {MAX_PROJECT_NAME_LENGTH} karaktert használj."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Egy szerver nem válthat x86 és Arm között. Válassz azonos architektúrájú típust.",
+      "aServerNamedAlreadyExists": "Már van „{name}” nevű szerver, vagy készletre vár. Válassz másik nevet.",
+      "aServerNamedAlreadyExists2": "Már van „{name}” nevű szerver. Válassz másik nevet.",
+      "aServerNeedsAPublic": "A szervernek nyilvános IP vagy privát hálózat kell. Kapcsold be az IPv4-et vagy az IPv6-ot, vagy válassz hálózatot.",
+      "addAtLeastOneSsh": "Adj hozzá legalább egy SSH-kulcsot. A Soroi Deploy sosem hoz létre root jelszót.",
+      "anAppServerNeedsAn": "Az alkalmazásszervernek Ubuntu image kell, és a saját user datáját maga állítja be.",
+      "anAppServerNeedsThe": "Az alkalmazásszervernek kell a(z) „{WEB_FIREWALL_NAME}” tűzfal. Legfeljebb {value} további tűzfalat válassz.",
+      "appServersRunOnX86": "Az alkalmazásszerverek csak x86 szervertípusokon futnak. Válassz x86 típust, pl. CX23.",
+      "backupsAreAlreadyOnFor": "A mentések már be vannak kapcsolva ennél: „{name}”.",
+      "checkTheServerDetailsAnd": "Ellenőrizd a szerver adatait, és próbáld újra.",
+      "dedicatedVcpuServersUnlockAfter": "A dedikált vCPU-s szerverek az első kifizetett számlád után nyílnak meg.",
+      "hasAGbDiskHas": "A(z) {label} lemeze {diskGb} GB. A(z) „{label2}” lemeze {primaryDiskGb} GB.",
+      "hasAGbDiskHas2": "A(z) {value} lemeze {diskGb} GB. A(z) „{name}” lemeze {primaryDiskGb} GB, ezért csak legalább ekkora lemezű típusra válthat.",
+      "imageIsNotAvailableFor": "A(z) „{nameOrId}” image nem érhető el ehhez a szerverhez.",
+      "imageIsNotAvailableFor2": "A(z) „{name}” image nem érhető el {arch} szerverekhez.",
+      "isInStockInNow": "A(z) {label} most van készleten itt: {city}. Indítsd el vagy méretezd át azonnal.",
+      "isNotAvailableInRight": "A(z) {value} most nem érhető el itt: {cityOf}. Válassz másik helyet vagy szervertípust.",
+      "isNotAvailableInRight2": "A(z) {value} most nem érhető el itt: {cityOf}.",
+      "isNotSoldInPick": "A(z) {label} nem kapható itt: {city}. Válassz másik helyet vagy szervertípust.",
+      "itIsAlreadyCancelled": "Ez már meg van szakítva.",
+      "pickASystemImageOr": "Válassz rendszer-image-et vagy pillanatképet az indításhoz.",
+      "pickAtMostFirewalls": "Legfeljebb {MAX_TENANT_FIREWALLS_PER_SERVER} tűzfalat válassz.",
+      "queuedChangeNotFound": "A sorban álló változtatás nem található.",
+      "resizedToButTheServer": "Átméretezve erre: {value}, de a szerver nem indult el. Kapcsold be a szerver oldalán.",
+      "serverIsLaunchingButSoroi": "A(z) „{name}” szerver indul, de a Soroi Deploy nem tudta bekapcsolni a mentéseket. Kapcsold be őket a szerver oldalán.",
+      "serverTypesAndPricesAre": "A szervertípusok és árak most nem érhetők el. Próbáld újra egy perc múlva.",
+      "shutDownFirstTheServer": "Előbb állítsd le ezt: „{name}”. A szervertípus csak kikapcsolt szervernél változik.",
+      "snapshotIsForServersIs": "A(z) „{name}” pillanatkép {value} szerverekhez való. A(z) {value2} {arch}.",
+      "snapshotIsNotReadyTo": "A(z) „{name}” pillanatkép nem áll készen az indításra.",
+      "snapshotNeedsAGbDisk": "A(z) „{name}” pillanatképhez {diskSizeGb} GB-os lemez kell. A(z) {value} lemeze {diskGb} GB. Válassz nagyobb szervertípust.",
+      "soroiDeployHasAlreadyStarted": "A Soroi Deploy már elkezdte, ezért már nem szakítható meg.",
+      "soroiDeployRestartedWhileIt": "A Soroi Deploy újraindult, miközben ezt a szervert indította. Nézd át a szerverlistát, mielőtt újra sorba állítod.",
+      "theResizeDidNotFinish": "Az átméretezés nem fejeződött be 20 percen belül. A(z) „{value}” nem lett alkalmazva.",
+      "theServerDidNotShut": "A szerver nem állt le 5 percen belül, ezért a Soroi Deploy nem méretezte át.",
+      "theServerNoLongerExists": "A szerver már nem létezik.",
+      "unknownServerType": "Ismeretlen szervertípus: „{typeName}”.",
+      "userDataIsLimitedTo": "A user data legfeljebb 32 KiB lehet.",
+      "volumeIsAttachedToAnother": "A(z) „{name}” kötet egy másik szerverhez van csatolva. Előbb válaszd le.",
+      "volumeIsInAServer": "A(z) „{name}” kötet itt van: {cityOf}. Egy szerver csak a saját helyén lévő köteteket használhatja."
+    },
+    "snapshots": {
+      "backupNotFound": "A mentés nem található.",
+      "enterADescription": "Adj meg egy leírást.",
+      "removeControlCharacters": "Távolítsd el a vezérlőkaraktereket.",
+      "snapshotNotFound": "A pillanatkép nem található.",
+      "theSnapshotIsForServers": "A pillanatkép {architecture} szerverekhez való, a(z) „{serverName}” pedig {architecture2}. Válassz azonos architektúrájú szervert.",
+      "theSnapshotIsNotReady": "A pillanatkép még nincs kész. Próbáld újra, ha elérhető.",
+      "theSnapshotNeedsAGb": "A pillanatképhez {diskSizeGb} GB-os lemez kell, a(z) „{serverName}” lemeze {primaryDiskGb} GB. Válassz nagyobb szervert.",
+      "useAtMost100Characters": "Legfeljebb 100 karaktert használj."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Már van „{name}” nevű SSH-kulcs. Válassz másik nevet.",
+      "pasteTheKeyAsOne": "Illeszd be a kulcsot egy sorban.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Távolítsd el a vezérlőkaraktereket a névből.",
+      "rsaKeysNeedAtLeast": "Az RSA-kulcsokhoz legalább {MIN_RSA_BITS} bit kell. Ennek a kulcsnak {bits} van. Használj ED25519-kulcsot.",
+      "soroiDeployCannotAddThis": "A Soroi Deploy nem tudja hozzáadni ezt a kulcsot. Minden nyilvános kulcs egyszer adható hozzá. Hozz létre új kulcsot ehhez a munkaterülethez.",
+      "sshKeyNotFound": "Az SSH-kulcs nem található.",
+      "theKeyDataIsDamaged": "A kulcs adatai sérültek. Másold ki újra a kulcsot.",
+      "thisIsAPrivateKey": "Ez egy privát kulcs. Illeszd be a nyilvános kulcsot a .pub fájlból.",
+      "thisKeyIsTooLong": "Ez a kulcs túl hosszú.",
+      "useAnOpensshPublicKey": "Olyan nyilvános OpenSSH-kulcsot használj, amely így kezdődik: ssh-ed25519, ssh-rsa vagy ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Ezt a kulcsot már hozzáadtad „{name}” néven."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Már van „{name}” nevű Storage Box. Válassz másik nevet.",
+      "enterAFolderEG": "Adj meg egy mappát, pl. backups/web-1.",
+      "isNotSoldInPick": "A(z) {type} nem kapható itt: {cityOf}. Válassz egyet ezek közül a helyek közül: {where}.",
+      "onlyAPersonCanCreate": "Storage Box jelszót csak ember hozhat létre.",
+      "pickADayOfThe": "A hét egy napját vagy a hónap egy napját válaszd, ne mindkettőt.",
+      "pickAStorageBoxType": "Válassz Storage Box típust, pl. bx11.",
+      "storageBoxNotFound": "A Storage Box nem található.",
+      "storageBoxTypeIsNot": "A(z) {type} Storage Box típus nem kapható. Válassz másik típust.",
+      "subAccountNotFound": "Az alfiók nem található.",
+      "theFolderCannotContainOr": "A mappa nem tartalmazhat „.” vagy „..” elemet.",
+      "thisPasswordWasShownAlready": "Ez a jelszó már meg volt jelenítve. Állítsd vissza, hogy újat kapj.",
+      "useARelativeFolderSuch": "Relatív mappát használj, például backups/web-1, szóközök nélkül.",
+      "isNotSoldInPickAnother": "A(z) {type} nem kapható itt: {cityOf}. Válassz másik helyet."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Már van „{name}” nevű kötet. Válassz másik nevet.",
+      "serverIsInAndThe": "A(z) „{name}” szerver itt van: {place}, a kötet pedig itt: {place2}. Egy kötet csak a saját helyén lévő szerverhez csatolható.",
+      "useWholeGigabytes": "Egész gigabájtokat használj.",
+      "volumeAlreadyHasGb": "A(z) „{name}” kötet már {sizeGb} GB.",
+      "volumeIsAttachedToServer": "A(z) „{name}” kötet a(z) {serverLabel} szerverhez van csatolva. Előbb válaszd le.",
+      "volumeIsNotAttachedTo": "A(z) „{name}” kötet egyik szerverhez sincs csatolva.",
+      "volumeNotFound": "A kötet nem található.",
+      "volumesAreAtLeastGb": "A kötetek legalább {MIN_VOLUME_GB} GB-osak.",
+      "volumesAreAtMostGb": "A kötetek legfeljebb {MAX_VOLUME_GB} GB-osak.",
+      "volumesCanOnlyGrowHas": "A kötetek csak nőhetnek. A(z) „{name}” mérete {from} GB. Válassz {from2} GB-nál többet."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Nincs {value} Soroi-felhasználó.",
+      "noSoroiWorkspace": "Nincs „{value}” Soroi-munkaterület.",
+      "noSoroiWorkspace2": "Nincs {value} Soroi-munkaterület.",
+      "ownsNoSoroiWorkspace": "{value} egyetlen Soroi-munkaterületnek sem tulajdonosa.",
+      "ownsWorkspacesNameOne": "{value} {length} munkaterület tulajdonosa. Nevezz meg egyet.",
+      "thisWorkspaceIsSuspendedContact": "Ez a munkaterület fel van függesztve. A visszaállításhoz fordulj az ügyfélszolgálathoz.",
+      "workspacesAreCalledUseAn": "{length} munkaterület neve „{value}”. Használj azonosítót."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Alkalmazás szerverekre",
+      "cancel": "Mégse",
+      "applyFirewall": "Tűzfal alkalmazása",
+      "limit": "Egy szervernek {max} tűzfala lehet, beleértve a Soroi Deploy kimenő forgalmi védelmét. Ingyenes.",
+      "limitReached": "elérte a tűzfalkorlátot"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Tűzfal létrehozása",
+      "inboundTrafficIsAllowed": "A bejövő forgalom csak ott engedélyezett, ahol egy szabály engedi. A kimenő 25-ös és 465-ös levelezési port zárva marad. Ingyenes.",
+      "name": "Név",
+      "cancel": "Mégse"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Tűzfal törlése",
+      "rules": "Szabályok",
+      "discardChanges": "Módosítások elvetése",
+      "saveRules": "Szabályok mentése",
+      "appliedTo": "Alkalmazva ezekre",
+      "notAppliedToAny": "Még egyik szerverre sincs alkalmazva.",
+      "savedRulesApplyAt": "A mentett szabályok azonnal érvényesek minden itt felsorolt szerverre.",
+      "removeFirewall": "Tűzfal eltávolítása",
+      "protects": "{count, plural, one {# szervert} other {# szervert}} véd",
+      "renameFirewall": "Tűzfal átnevezése",
+      "removeFrom": "Tűzfal eltávolítása erről: {server}"
+    },
+    "firewallList": {
+      "firewalls": "Tűzfalak",
+      "rulesForTheTraffic": "Szabályok a szervereidhez érkező forgalomra.",
+      "noFirewallsYet": "Még nincsenek tűzfalak",
+      "createAFirewallThen": "Hozz létre egy tűzfalat, aztán alkalmazd a szervereidre"
+    },
+    "ruleEditor": {
+      "presets": "Sablonok",
+      "descriptionOptional": "Leírás (nem kötelező)",
+      "noRulesAServer": "Nincsenek szabályok. Az ezzel a tűzfallal rendelkező szerver nem fogad bejövő forgalmat.",
+      "addRule": "Szabály hozzáadása",
+      "inbound": "Bejövő",
+      "outbound": "Kimenő",
+      "from000": "Innen: 0.0.0.0/0, ::/0",
+      "to000": "Ide: 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres a privát hálózatról",
+      "pingPreset": "Ping",
+      "rulePort": "{n}. szabály portja",
+      "ruleSources": "{n}. szabály forrásai",
+      "ruleDestinations": "{n}. szabály céljai",
+      "removeRule": "{n}. szabály eltávolítása",
+      "ruleDescription": "{n}. szabály leírása",
+      "portsPlaceholder": "22 vagy 1024-5000",
+      "noPorts": "nincs port"
+    },
+    "created": "A(z) „{name}” tűzfal létrejött."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} a Soroi Deployban",
+      "newApp": "Új alkalmazás",
+      "newServer": "Új szerver",
+      "jumpAnywhere": "Ugrás bárhová",
+      "startWithOneApp": "Kezdd egy alkalmazásszerverrel. Aztán add hozzá az alkalmazásaidat a GitHubról. Sok kis alkalmazás osztozik egy szerveren.",
+      "putYourAppsOn": "Tedd rá az alkalmazásaidat: sok kis alkalmazás osztozik egy szerveren."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Üres indítóállás",
+      "yourServersShowUp": "A szervereid itt bolygókként jelennek meg, az alkalmazásaid pedig a holdjaikként.",
+      "newServer": "Új szerver"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Legutóbbi telepítések",
+      "allApps": "Összes alkalmazás"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Memória",
+      "disk": "Lemez",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Még nincsenek alkalmazások",
+      "memoryLabel": "{server} memória",
+      "diskLabel": "{server} lemez",
+      "cpuLabel": "{server} CPU"
+    },
+    "launchCard": {
+      "free": "Ingyenes",
+      "mo": "/hó",
+      "priceUnavailable": "Az ár nem érhető el"
+    },
+    "stackAppChip": {
+      "live": "Élő",
+      "deploying": "Telepítés folyamatban",
+      "down": "Leállt",
+      "stopped": "Leállítva",
+      "aria": "{name} alkalmazás, {state}"
+    },
+    "load": {
+      "calm": "Nyugodt",
+      "busy": "Terhelt",
+      "hot": "Forró",
+      "maxed": "Csúcson"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Memória",
+      "disk": "Lemez"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# alkalmazás} other {# alkalmazás}} élő.",
+      "deployingNote": "Telepítés: {names}.",
+      "down": "{count, plural, one {{names} leállt} other {{names} leálltak}}",
+      "otherLive": "{count, plural, one {# másik alkalmazás} other {# másik alkalmazás}} élő.",
+      "serverState": "{name}: {state}",
+      "pressure": "{part}: {percent}.",
+      "deploying": "Telepítés: {names}",
+      "serversCalm": "A szerverek nyugodtak.",
+      "ready": "A szerverek készen állnak",
+      "allLive": "{count, plural, one {Az alkalmazás élő} other {Mind a # alkalmazás élő}}",
+      "calm": "{count, plural, one {A szerver nyugodt.} other {# szerver, mind nyugodt.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Névszerverekre vár",
+      "provisioning": "Beállítás alatt",
+      "available": "Fut",
+      "active": "Aktív"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Adatbázis-tárhely"
+    }
+  },
+  "language": {
+    "label": "Nyelv"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "MI-ügynökök",
+      "agentsSuchAsClaude": "Az olyan ügynökök, mint a Claude Code, egyszerre kapcsolódnak minden Soroi-alkalmazáshoz. A fizetős és romboló változtatások itt várnak a jóváhagyásodra. Csatlakoztass egy ügynököt, és a Soroi Accountban válaszd ki, mit tehet."
+    }
+  },
+  "nav": {
+    "home": "Kezdőlap",
+    "apps": "Alkalmazások",
+    "servers": "Szerverek",
+    "databases": "Adatbázisok",
+    "domains": "Domainek",
+    "approvals": "Jóváhagyások",
+    "sshKeys": "SSH-kulcsok",
+    "firewalls": "Tűzfalak",
+    "vulnerabilities": "Sebezhetőségek",
+    "buckets": "Bucketek",
+    "costs": "Költségek",
+    "audit": "Naplózás",
+    "settings": "Beállítások"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Átnevezés",
+      "name": "Név",
+      "cancel": "Mégse"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Alhálózat hozzáadása",
+      "networkZone": "Hálózati zóna",
+      "ipRange": "IP-tartomány",
+      "itMustNotOverlap": "Nem fedheti át egy másik alhálózatot.",
+      "cancel": "Mégse",
+      "description": "Egy {range} tartományon belüli tartomány egy hálózati zóna szervereinek."
+    },
+    "attachServerDialog": {
+      "attachServer": "Szerver csatlakoztatása",
+      "server": "Szerver",
+      "pickAServer": "Válassz szervert",
+      "privateIp": "Privát IP",
+      "optionalLeaveEmptyAnd": "Nem kötelező. Hagyd üresen, és a Soroi Deploy választ egy szabad IP-t.",
+      "cancel": "Mégse",
+      "description": "Csatlakozhatnak a(z) {zones} zónák szerverei. Ingyenes.",
+      "descriptionNoZone": "Csatlakozhatnak az alhálózattal rendelkező zóna szerverei. Ingyenes."
+    },
+    "networkTopology": {
+      "noServersAttached": "Nincsenek csatlakoztatott szerverek",
+      "aria": "{name} hálózat: {subnets, plural, one {# alhálózat} other {# alhálózat}} és {servers, plural, one {# szerver} other {# szerver}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "A tartós mappa zárolt másolatai",
+      "theLockedBackupBucket": "A zárolt mentési bucket nincs beállítva, ezért nem készülnek másolatok. Állítsd be az OFFSITE_* értékeket a Soroi Deploy .env fájljában.",
+      "noCopyYetThe": "Még nincs másolat. Az első az alkalmazás első telepítése utáni éjjel indul.",
+      "lastTry": "Utolsó próbálkozás",
+      "utc": "{value} UTC",
+      "toRestoreRun": "A visszaállításhoz futtasd ezt:",
+      "onTheSoroiDeploy": "a Soroi Deploy szerveren. Sosem nyúl az élő mappához.",
+      "description": "Minden éjjel {hour}:00 UTC után a Soroi Deploy becsomagolja ezt a mappát, titkosítja, és a zárolt mentési bucketbe másolja. Az SQLite-fájlok néhány másodperces szünet alatt másolódnak. Minden másolatot {days} napig őrzünk, és senki sem törölheti korábban. A(z) {size} feletti mappák kimaradnak."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Zárolt másolatok",
+      "theLockedBackupBucket": "A zárolt mentési bucket nincs beállítva, ezért nem készülnek másolatok. Állítsd be az OFFSITE_* értékeket a Soroi Deploy .env fájljában.",
+      "noCopyYetThe": "Még nincs másolat. Az első 15 percen belül indul, miután egy adatbázis elkészült.",
+      "lastCopyFailed": "Az utolsó másolat nem sikerült: {lastError}",
+      "lastCopy": "Utolsó másolat",
+      "noCopyMadeYet": "Még nem készült másolat",
+      "description": "Minden éjjel {hour}:00 UTC után a Soroi Deploy minden adatbázist titkosítva a zárolt mentési bucketbe másol. Minden másolatot {days} napig őrzünk, és senki sem törölheti korábban, még te sem."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Az előrehaladás nem érhető el: {message}",
+      "connectingToMissionControl": "Kapcsolódás az irányítóközponthoz"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Ez történik:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Most, egyszer terheljük, ÁFA nélkül",
+      "perMonthExclVat": "Havonta, ÁFA nélkül",
+      "vatIsAddedAt": "Az ÁFÁ-t fizetéskor adjuk hozzá a számlázási címed alapján."
+    },
+    "planEffects": {
+      "stepsRunInThis": "A lépések ebben a sorrendben futnak. Ha egy nem sikerül, a Soroi Deploy ott megáll, és megtartja, amit a korábbi lépések létrehoztak. Semmi sem vonódik vissza automatikusan.",
+      "free": "Ingyenes"
+    },
+    "planStepList": {
+      "waiting": "Várakozik",
+      "working": "Folyamatban",
+      "done": "Kész",
+      "failed": "Sikertelen",
+      "skipped": "Kihagyva"
+    }
+  },
+  "pageTitles": {
+    "approval": "Jóváhagyás",
+    "approvals": "Jóváhagyások",
+    "app": "Alkalmazás",
+    "apps": "Alkalmazások",
+    "newApp": "Új alkalmazás",
+    "audit": "Naplózás",
+    "buckets": "Bucketek",
+    "costs": "Költségek",
+    "databases": "Adatbázisok",
+    "sharedPostgres": "Postgres az alkalmazásszerveren",
+    "domains": "Domainek",
+    "firewall": "Tűzfal",
+    "firewalls": "Tűzfalak",
+    "server": "Szerver",
+    "servers": "Szerverek",
+    "launchServer": "Szerver indítása",
+    "settings": "Beállítások",
+    "sshKeys": "SSH-kulcsok",
+    "vulnerabilities": "Sebezhetőségek",
+    "notEnabled": "A Deploy nincs bekapcsolva",
+    "description": "Az alkalmazásaid a saját szervereden.",
+    "database": "Adatbázis",
+    "createDatabase": "Adatbázis létrehozása"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "A szervereiden"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# javítás} other {# javítás}} automatikusan telepítve ezen a héten",
+      "noPatchesNeededThis": "Ezen a héten nem kell javítás",
+      "ready": "{count, plural, one {# javítás} other {# javítás}} megerősítésre kész"
+    },
+    "patchApplyButton": {
+      "apply": "Telepítés",
+      "postgresRestartsOnThe": "A Postgres újraindul a javított image-en.",
+      "theServerRestartsNow": "A szerver most újraindul.",
+      "restartPostgres": "Postgres újraindítása",
+      "restartServer": "Szerver újraindítása"
+    },
+    "readyPatches": {
+      "readyToApply": "Telepítésre kész"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Javítsd az alkalmazásod kódjában",
+      "notOnYourServers": "Nincs a szervereiden",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { és még #} other { és még #}}",
+      "lineServer": "{state} ezen: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { és még #} other { és még #}}"
+    },
+    "fixState": {
+      "patched": "Javítva",
+      "patchesItself": "Magától javul",
+      "patchReady": "Javítás kész",
+      "notAffected": "Nem érintett",
+      "fixInYourApp": "Javítsd az alkalmazásodban",
+      "waitingForAFix": "Javításra vár",
+      "notKnownYet": "Még nem ismert"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Az előrehaladás nem érhető el: {message}",
+      "connectingToMissionControl": "Kapcsolódás az irányítóközponthoz",
+      "everythingBelowRunsNow": "Minden lent most fut. A szerver egy percen belül befejezi az indulást.",
+      "stopped": "A Soroi Deploy megállt a sikertelen lépésnél, és megtartotta, amit a korábbi lépések létrehoztak. Semmit nem vont vissza.",
+      "step": "{step}. lépés / {total}. Elhagyhatod ezt az oldalt: a beállítás folytatódik.",
+      "setUpAnotherProject": "Másik projekt beállítása",
+      "startOver": "Újrakezdés",
+      "ready": "{name} kész",
+      "setupStopped": "{name} beállítása leállt",
+      "settingUp": "{name} beállítása"
+    },
+    "launchResult": {
+      "server": "Szerver: {name}",
+      "open": "Megnyitás",
+      "sshCommand": "SSH-parancs",
+      "theIpAddressShows": "Az IP-cím hamarosan megjelenik a szerver oldalán.",
+      "databaseOnTheServer": "Adatbázis a szerveren: {name}",
+      "theAppAlreadyHas": "Az alkalmazásnak már van DATABASE_URL-je. A jelszó egyszer jelenik meg, az alkalmazás Adatbázis lapján.",
+      "database": "Adatbázis: {name}",
+      "connectionLink": "kapcsolódási link",
+      "itStartsInA": "Néhány percen belül elindul. A jelszó egyszer jelenik meg, az adatbázis oldalán. Csatlakozz a szerveredről a privát hálózaton át.",
+      "domain": "Domain: {name}",
+      "soroiDeployRegisteredIn": "A Soroi Deploy a te nevedre regisztrálta a(z) {name} domaint, és ezekre a névszerverekre irányította. Néhány óra is lehet, mire mindenhol feloldódik.",
+      "setTheseNameserversWhere": "Állítsd be ezeket a névszervereket ott, ahol a(z) {name} domaint vetted. A váltás néhány órát is igénybe vehet.",
+      "extraDiskMountedUnder": "Extra lemez: {name}, csatolva a /mnt alá",
+      "app": "{name} alkalmazás",
+      "theFirstDeployStarts": "Az első telepítés akkor indul, amikor a szerver kész. Minden push újra telepít.",
+      "nextDeployYourApp": "Következő lépés: telepítsd az alkalmazásod",
+      "pushFromGithubOr": "Pusholj GitHubról vagy GitLabról, és a Soroi Deploy lebuildeli és futtatja ezen a szerveren.",
+      "newApp": "Új alkalmazás",
+      "watchTheFirstDeploy": "Az első telepítés követése",
+      "openApp": "Alkalmazás megnyitása"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Indításkor ez történik, ebben a sorrendben:",
+      "back": "Vissza",
+      "launchFor": "Indítás {price} áron",
+      "nowPlusMonthly": "{once} most + {monthly}/hó"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Bezárás",
+      "gitConnected": "A(z) {provider} csatlakoztatva. Válassz repót az Új alkalmazás részben."
+    },
+    "settings": {
+      "settings": "Beállítások",
+      "yourAccountWorkspaceAnd": "A fiókod, a munkaterületed és az ügynökeid."
+    },
+    "appsNew": {
+      "moveTitle": "{name} áthelyezése",
+      "title": "Új alkalmazás",
+      "moveDescription": "Telepítsd ugyanazt a repót egy új szerverre. Töröld a régi alkalmazást, amint az új élesben fut.",
+      "description": "Válassz repót és szervert. A Soroi Deploy lebuildeli, HTTPS-t ad neki, és minden pusht telepít."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Napi biztonsági mentések",
+      "turnOffAndDelete": "Biztonsági mentések kikapcsolása és törlése",
+      "turnOnBackups": "Biztonsági mentések bekapcsolása"
+    },
+    "dangerZone": {
+      "dangerZone": "Veszélyzóna",
+      "eachChangeShowsIts": "Minden változás futás előtt megmutatja a pontos tervét.",
+      "resize": "Átméretezés",
+      "changeVcpuMemoryAnd": "vCPU, memória és lemez módosítása. A szervernek leállítva kell lennie.",
+      "rebuild": "Újraépítés",
+      "eraseTheDiskAnd": "A lemez törlése és új operációs rendszer telepítése. Az IP-címek maradnak.",
+      "delete": "Törlés",
+      "deleteTheServerIts": "A szerver, a lemeze és az automatikusan törlődő IP-címei törlése. A kötetek maradnak."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Szerver törlése",
+      "deleting": "A(z) „{name}” szerver törlése folyamatban."
+    },
+    "diskChoice": {
+      "disk": "Lemez",
+      "cpuMemoryAndDisk": "CPU, memória és lemez",
+      "growTheDiskTo": "A lemez növelése {targetDiskGb} GB-ra felár nélkül. Nem térhetsz vissza a(z) {type} típusra vagy kisebb lemezű típusra.",
+      "cpuAndMemoryOnly": "Csak CPU és memória",
+      "keepTheGbDisk": "A {currentDiskGb} GB-os lemez megtartása. Később visszaválthatsz a(z) {type} típusra."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Használt lemez",
+      "gbFree": "{label} · {memoryGb} GB szabad",
+      "buildsFailWhenNo": "A buildek elbuknak, ha elfogy a hely. Távolítsd el a nem használt alkalmazásokat, vagy méretezd át a szervert nagyobb lemezre.",
+      "theDiskIsAlmost": "A lemez majdnem megtelt.",
+      "theDiskIsFilling": "A lemez telik."
+    },
+    "launchServerWizard": {
+      "launchServer": "Szerver indítása",
+      "pickWhereItRuns": "Válaszd ki, hol fusson és mekkora legyen. A Soroi Deploy telepíti az Ubuntut, és felkészíti alkalmazásokra Dockerrel, HTTPS-sel és a saját ügynökével. A tervet és a havi árat látod, mielőtt bármi elindul.",
+      "location": "Helyszín",
+      "serverType": "Szervertípus",
+      "sshKeys": "SSH-kulcsok",
+      "theseKeysCanLog": "Ezek a kulcsok rootként tudnak belépni.",
+      "networkingFirewallsAndBackups": "Hálózat, tűzfalak és biztonsági mentések",
+      "firewallsAreOnBy": "A tűzfalak alapból be vannak kapcsolva.",
+      "name": "Név",
+      "alsoTheHostnameLowercase": "Egyben a hosztnév is. Kisbetűk, számjegyek és kötőjelek.",
+      "serverName": "Szerver neve",
+      "advancedPrivateNetworkVolumes": "Haladó: privát hálózat, kötetek és elhelyezés",
+      "privateNetwork": "Privát hálózat",
+      "volumesAndPlacement": "Kötetek és elhelyezés",
+      "attachFreeVolumesFrom": "Csatolj szabad köteteket erről a helyszínről. Egy szórt elhelyezési csoport különböző hosztokon tartja a szervereket.",
+      "queueLaunch": "Indítás sorba állítása",
+      "youCanCancelIt": "A Szerverek oldalon lemondhatod, amíg el nem indul."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Havonta, ÁFA nélkül",
+      "about": "kb. {price}/óra, óránkénti számlázás, havi felső határral",
+      "launchServer": "Szerver indítása",
+      "queueLaunch": "Indítás sorba állítása",
+      "youReviewTheExact": "A pontos tervet átnézed, mielőtt bármi lefut."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Élő telemetria",
+      "theServerIsOff": "A szerver ki van kapcsolva. A telemetria folytatódik, amikor fut.",
+      "cpuAllCores": "CPU, minden mag",
+      "networkIn": "Hálózat be",
+      "networkOut": "Hálózat ki",
+      "memoryUsedLast24": "Használt memória, utolsó 24 óra",
+      "diskUsedLast24": "Használt lemez, utolsó 24 óra",
+      "unavailable": "telemetria nem érhető el",
+      "every": "{seconds} másodpercenként · utolsó 5 perc"
+    },
+    "locationPicker": {
+      "location": "Helyszín",
+      "noServerTypesAre": "Itt most nem érhető el egyetlen szervertípus sem.",
+      "soldOut": "elfogyott",
+      "types": "{count, plural, one {# típus} other {# típus}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Előzmények"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "A mérőszámok most nem érhetők el. Próbáld újra egy perc múlva.",
+      "cpuAllCores": "CPU, minden mag",
+      "networkIn": "Hálózat be",
+      "networkOut": "Hálózat ki",
+      "memoryUsed": "Használt memória",
+      "diskUsed": "Használt lemez"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Elhelyezési csoport",
+      "none": "Nincs"
+    },
+    "powerMenu": {
+      "power": "Üzem",
+      "cutsThePowerAt": "Azonnal megszakítja az áramot",
+      "resetServer": "Szerver alaphelyzetbe állítása",
+      "powerOffServer": "Szerver áramtalanítása"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Privát hálózat",
+      "noPrivateNetwork": "Nincs privát hálózat",
+      "publicIpsAreEnough": "Az alkalmazásoknak elég a nyilvános IP.",
+      "noNetworkHasA": "Egyik hálózatnak sincs alhálózata itt: {zone}.",
+      "noNetworkInThisZone": "Egyik hálózatnak sincs alhálózata ebben a zónában."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Újraépítés",
+      "pickTheOperatingSystem": "Válaszd ki az operációs rendszert. A következő lépés pontosan mutatja, mi törlődik.",
+      "pickAnImage": "Válassz image-et",
+      "cancel": "Mégse",
+      "reviewRebuild": "Újraépítés áttekintése",
+      "rebuildServer": "Szerver újraépítése",
+      "title": "„{name}” újraépítése"
+    },
+    "renameServerDialog": {
+      "rename": "Átnevezés",
+      "renameServer": "Szerver átnevezése",
+      "theOsHostnameOn": "A szerver operációs rendszerének hosztneve nem változik.",
+      "name": "Név",
+      "cancel": "Mégse",
+      "renamed": "Új név: „{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Átméretezés",
+      "theTypeChangesOnly": "A típus csak kikapcsolt szervernél változik. Az adataid megmaradnak.",
+      "pickAServerType": "Válassz szervertípust",
+      "isOutOfStock": "A(z) {upperCase} itt elfogyott. A Soroi Deploy {STOCK_CHECK_MINUTES} percenként ellenőrzi. Amikor újra elérhető, a Soroi Deploy leállítja a szervert, átméretezi és újraindítja, így akkor kb. 1–2 perc kiesésre számíts. Ha a szerver akkor ki van kapcsolva, kikapcsolva marad. A Szerverek oldalon lemondhatod, amíg el nem indul.",
+      "shutTheServerDown": "Előbb állítsd le a szervert. A Soroi Deploy megkéri az operációs rendszert, hogy álljon le, így semmi nem vész el.",
+      "cancel": "Mégse",
+      "queueResize": "Átméretezés sorba állítása",
+      "shutDownServer": "Szerver leállítása",
+      "reviewResize": "Átméretezés áttekintése",
+      "resizeServer": "Szerver átméretezése",
+      "queued": "„{name}” átméretezése sorban áll. A Soroi Deploy akkor futtatja, amikor elérhető.",
+      "title": "„{name}” átméretezése",
+      "outOfStockLast": "elfogyott ({last})",
+      "outOfStock": "elfogyott",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Új alkalmazás",
+      "sharedPostgresUpTo": "Megosztott Postgres, legfeljebb {mb}",
+      "noSharedPostgresYet": "Még nincs megosztott Postgres",
+      "appsUseTheSystem": "· alkalmazások: {apps}, rendszer: {system}, szabad: {free} / {total}",
+      "noAppsHereYet": "Itt még nincs alkalmazás.",
+      "n24HCpu": "24 óra: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Alkalmazások ezen a szerveren ({count})",
+      "average": "Utolsó 24 óra: átlagosan CPU {cpu}% és memória {memory}%.",
+      "dockerHttpsAndThe": "Itt fut a Docker, a HTTPS és a Soroi Deploy ügynöke. Sok kis alkalmazás osztozhat rajta."
+    },
+    "serverBillingCard": {
+      "billing": "Számlázás",
+      "excludesVatBilledHourly": "Áfa nélkül. Óránként számlázva, legfeljebb a havi árig.",
+      "thisMonthSoFar": "Ebben a hónapban eddig",
+      "perMonth": "Havonta"
+    },
+    "serverDetail": {
+      "servers": "Szerverek"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Szerver indítása",
+      "servers": "Szerverek",
+      "cloudServersInYour": "Felhőszerverek a munkaterületeden, óránkénti számlázással.",
+      "noServersYet": "Még nincs szerver",
+      "launchAServerIn": "Indíts szervert a hat helyszín bármelyikén. Kb. egy perc alatt kész."
+    },
+    "serverNetworkCard": {
+      "network": "Hálózat",
+      "noPublicIp": "Nincs nyilvános IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Privát hálózatok",
+      "firewalls": "Tűzfalak",
+      "volumes": "Kötetek",
+      "gb": "{sizeGb} GB",
+      "address": "{family}-cím",
+      "notSet": "nincs beállítva"
+    },
+    "serverSpecsCard": {
+      "specs": "Adatok",
+      "dailyBackups": "Napi biztonsági mentések",
+      "type": "Típus",
+      "memory": "Memória",
+      "disk": "Lemez",
+      "architecture": "Architektúra",
+      "image": "Image",
+      "customImage": "Egyéni image",
+      "created": "Létrehozva",
+      "window": "Időablak {window} UTC",
+      "off": "Ki"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Jelentkezz be root felhasználóként az egyik <link>SSH-kulcsoddal</link>.",
+      "logInToThe": "Bejelentkezés a szerverre",
+      "noPublicIp": "Nincs nyilvános IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Szervertípus",
+      "locked": "Zárolva"
+    },
+    "serverTypeTile": {
+      "mo": "/hó",
+      "outOfStockQueue": "Elfogyott · sorba",
+      "notAvailableIn": "Most nem érhető el itt: {city}.",
+      "disk": "Lemez",
+      "traffic": "Forgalom",
+      "locked": "Zárolva",
+      "notIn": "Nincs itt: {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Memória {label} · {round}%",
+      "diskGbFree": "Lemez {label} · {round}% · {memoryGb} GB szabad",
+      "cpu2": "CPU",
+      "mem": "Mem.",
+      "disk": "Lemez",
+      "used": "{name}: {percent}% használva"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "A Soroi Deploy soha nem állít be root jelszót, így a bejelentkezéshez kulcs kell."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Készlettörténet betöltése…",
+      "stockHistoryIsUnavailable": "A készlettörténet most nem érhető el.",
+      "latestInStockUtc": "Utoljára készleten, UTC",
+      "label": "Mikor volt készleten az elmúlt {days} napban"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Készletre vár",
+      "queued": "Sorban áll",
+      "failed": "Sikertelen: {error}",
+      "open": "Megnyitás",
+      "history": "Előzmények",
+      "cancel": "Mégse",
+      "description": "A Soroi Deploy {minutes} percenként ellenőriz, és mindegyiket futtatja, amint a helyszínén van készlet.",
+      "launchIn": "<type>{type}</type> indítása itt: {city}",
+      "resizeIn": "átméretezés erre: <type>{type}</type>, itt: {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Nincs szabad kötet itt: {city}. A kötetek csak a saját helyszínük szervereihez csatolhatók.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "nincs szabály: minden bejövő forgalmat blokkol",
+      "newAllowsSsh22": "Új. Engedi az SSH-t (22) és a pinget bárhonnan."
+    },
+    "launch": {
+      "typeServer": "{type} szerver",
+      "backups": "Mentések",
+      "primaryIpv4": "Elsődleges IPv4",
+      "primaryIpv6": "Elsődleges IPv6",
+      "pickALocation": "Válassz helyszínt.",
+      "pickTypeIn": "Válassz olyan szervertípust, amely itt elérhető: {city}.",
+      "noUbuntu": "Ehhez nincs Ubuntu image: {type}.",
+      "addOrPickAn": "Adj hozzá vagy válassz SSH-kulcsot.",
+      "turnOnIpv4Or": "Kapcsold be az IPv4-et vagy az IPv6-ot, vagy válassz privát hálózatot, hogy elérd a szervert.",
+      "checkTheName": "Ellenőrizd a nevet.",
+      "launching": "„{name}” indítása.",
+      "queued": "„{name}” sorban áll. A Soroi Deploy elindítja, amikor itt van készlet: {city}.",
+      "firewallsX86": "„{name}” engedi az SSH-t (22) és a pinget, „web” engedi a HTTP-t (80) és a HTTPS-t (443). Minden más bejövő forgalom tiltva, a kimenő levelezőportok zárva vannak.",
+      "firewallsArm": "„{name}” engedi az SSH-t (22) és a pinget. Minden más bejövő forgalom tiltva.",
+      "changeLater": "Később módosíthatod őket itt: <link>Tűzfalak</link>.",
+      "privateNetworkZone": "A(z) {zone} zóna szerverei nyilvános forgalom nélkül kommunikálnak rajta.",
+      "privateNetworkSameZone": "Az azonos zóna szerverei nyilvános forgalom nélkül kommunikálnak rajta.",
+      "location": "Helyszín",
+      "type": "Típus",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Rendszerindítás",
+      "network": "Hálózat",
+      "firewalls": "Tűzfalak",
+      "volumes": "Kötetek",
+      "placement": "Elhelyezés",
+      "name": "Név",
+      "queueHint": "Elfogyott itt: {city}. A Soroi Deploy elindítja, amint van készlet, {minutes} percenként ellenőrizve. A számlázás csak akkor indul.",
+      "queueTitle": "Sorba állítod: „{name}”?",
+      "queueDescription": "A(z) {type} elfogyott itt: {city}. A Soroi Deploy {minutes} percenként ellenőriz, és elindítja a szervert, amint van készlet. A számlázás csak akkor indul.",
+      "thisType": "Ez a típus",
+      "perMonth": "Havonta"
+    },
+    "networkOptions": {
+      "publicIpv4": "Nyilvános IPv4",
+      "reachableFromEverywhereApps": "Bárhonnan elérhető. Az alkalmazásoknak és domaineknek kell.",
+      "publicIpv6": "Nyilvános IPv6",
+      "dailyBackups": "Napi biztonsági mentések",
+      "backupsHint": "Az utolsó 7-et tartja meg. {percent}%-kal növeli a szerver árát.",
+      "free": "ingyenes"
+    },
+    "power": {
+      "poweron": "Bekapcsolás",
+      "shutdown": "Leállítás",
+      "reboot": "Újraindítás",
+      "reset": "Visszaállítás",
+      "poweroff": "Áramtalanítás"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Folyamatban"
+    },
+    "serverSummaryStrip": {
+      "servers": "Szerverek",
+      "running": "Fut",
+      "monthlyRunRate": "Havi ütem"
+    },
+    "stockStatus": {
+      "waiting": "Készletre vár",
+      "launching": "Indítás",
+      "stopping": "Leállítás",
+      "resizing": "Átméretezés",
+      "starting": "Indul",
+      "done": "Kész",
+      "failed": "Sikertelen",
+      "cancelled": "Megszakítva"
+    },
+    "stock": {
+      "briefly": "rövid ideig",
+      "forMinutes": "{minutes} percig",
+      "forHours": "{hours} óráig",
+      "lastInStock": "Utoljára készleten: {ago}",
+      "lastInStockFor": "Utoljára készleten: {ago}, {spell}",
+      "notSeenSince": "{day} óta nincs készleten",
+      "noHistory": "Még nincs készlettörténet.",
+      "openSpell": "{since} óta · most készleten",
+      "tracking": "Követve {day} óta.",
+      "summary": "{count, plural, =1 {Egyszer} =2 {Kétszer} one {# alkalommal} other {# alkalommal}} volt készleten az elmúlt {days} napban, összesen {total}. Utoljára: {last}.",
+      "notInStock": "Az elmúlt {days} napban nem volt készleten. Utoljára látva: {day}.",
+      "notSeen": "{day} óta nincs készleten."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Még nincs pillanatkép. Készíts egyet egy szerver oldalán.",
+      "snapshot": "Pillanatkép",
+      "gbDisk": "{diskSizeGb} GB lemez · {architecture}",
+      "operatingSystem": "Operációs rendszer",
+      "snapshotCount": "Pillanatkép ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Operációs rendszer",
+      "version": "Verzió"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Speciális"
+    },
+    "appShell": {
+      "skipToContent": "Ugrás a tartalomhoz"
+    },
+    "commandButton": {
+      "openCommandPalette": "Parancspaletta megnyitása",
+      "searchOrJumpTo": "Keresés vagy ugrás…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Elsődleges",
+      "more": "Több",
+      "navigation": "Navigáció"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Ezen a címen semmi sem válaszol. Lehet, hogy elköltözött, vagy sosem indult el.",
+      "backToMissionControl": "Vissza az irányítóközpontba"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Az alkalmazásaid, a szervered"
+    },
+    "sidebarNav": {
+      "main": "Fő",
+      "account": "Fiók"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy áttekintés"
+    },
+    "errorPage": {
+      "backToMissionControl": "Vissza az irányítóközpontba"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Nincs alkalmazás} one {# alkalmazás} other {# alkalmazás}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "SSH-kulcs hozzáadása",
+      "pasteThePublicKey": "Illeszd be a nyilvános kulcsot a .pub fájlodból. A Soroi Deploy felteszi az általad indított szerverekre.",
+      "name": "Név",
+      "forExampleTheComputer": "Például a számítógép, amelyen a kulcs van.",
+      "publicKey": "Nyilvános kulcs",
+      "startsWithSshEd25519": "Így kezdődik: ssh-ed25519, ssh-rsa vagy ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… te@laptop",
+      "cancel": "Mégse"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "SSH-kulcs törlése"
+    },
+    "sshKeyList": {
+      "actions": "Műveletek",
+      "sshKeys": "SSH-kulcsok",
+      "publicKeysThatSoroi": "Nyilvános kulcsok, amelyeket a Soroi Deploy az általad indított szerverekre tesz.",
+      "noSshKeysYet": "Még nincs SSH-kulcs",
+      "addAKeyTo": "Adj hozzá egy kulcsot, hogy elérhető szervereket indíthass"
+    },
+    "added": "A(z) „{name}” SSH-kulcs hozzáadva.",
+    "deleted": "A(z) „{name}” SSH-kulcs törölve.",
+    "deleteLabel": "A(z) {name} SSH-kulcs törlése"
+  },
+  "suite": {
+    "switchApp": "Alkalmazás váltása",
+    "switchAppShortcut": "Alkalmazás váltása (⌘K)",
+    "switchTo": "Váltás erre…",
+    "noAppMatches": "Nincs egyező alkalmazás.",
+    "youAreHere": "Itt vagy",
+    "soroiApps": "Soroi-alkalmazások",
+    "accountSettings": "Fiókbeállítások",
+    "signOut": "Kijelentkezés",
+    "yourMenu": "A menüd",
+    "reportBug": "Hiba jelentése",
+    "reportThanks": "Köszönjük",
+    "reportReceived": "Megkaptuk a jelentésedet, és megnézzük.",
+    "close": "Bezárás",
+    "cancel": "Mégse",
+    "reportWhatWentWrong": "Mi romlott el?",
+    "reportPlaceholder": "Mit csináltál, mit vártál, és mi történt?",
+    "reportEmail": "E-mail a válaszhoz (nem kötelező)",
+    "reportFailed": "A jelentés nem ment el. Próbáld újra egy perc múlva.",
+    "reportSend": "Jelentés küldése",
+    "couldNotSwitch": "Nem sikerült váltani",
+    "workspace": "Munkaterület",
+    "managePeople": "Személyek kezelése",
+    "newWorkspace": "Új munkaterület",
+    "notFoundTitle": "Nincs ilyen oldal",
+    "notFoundDescription": "Lehet, hogy a link régi, vagy az oldal elköltözött.",
+    "notFoundMissing": "Lehet, hogy törölték, vagy egy másik munkaterülethez tartozik.",
+    "errorTitle": "Az oldal nem töltődött be",
+    "tryAgain": "Újra",
+    "errorText": "A(z) {app} nem tudta betölteni ezt az oldalt. Az adataid biztonságban vannak. Próbáld újra egy pillanat múlva.",
+    "workspaces": "Munkaterületek",
+    "switchToWorkspace": "Váltás erre: {name}",
+    "itemsInWorkspace": "{items} itt: {name}"
+  },
+  "table": {
+    "name": "Név",
+    "status": "Állapot",
+    "type": "Típus",
+    "location": "Helyszín",
+    "used": "Felhasznált",
+    "lastBackup": "Utolsó mentés",
+    "perMonth": "Havonta",
+    "apps": "Alkalmazások",
+    "created": "Létrehozva",
+    "inboundRules": "Bejövő szabályok",
+    "outboundRules": "Kimenő szabályok",
+    "servers": "Szerverek",
+    "usage": "Használat",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Ujjlenyomat"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Összes mutatása",
+      "noMatches": "Nincs találat.",
+      "search": "Keresés…"
+    },
+    "dialog": {
+      "close": "Bezárás"
+    },
+    "copyButton": {
+      "copiedLabel": "Másolva: {label}",
+      "copyLabel": "Másolás: {label}",
+      "copied": "Másolva",
+      "copy": "Másolás"
+    },
+    "dataTable": {
+      "nothingHereYet": "Itt még nincs semmi."
+    },
+    "select": {
+      "select": "Válassz…"
+    },
+    "commandSnippet": {
+      "label": "Parancs: {label}"
+    },
+    "liveChart": {
+      "label": "Diagram: {label}"
+    },
+    "status": {
+      "running": "Fut",
+      "starting": "Indul",
+      "stopping": "Leáll",
+      "off": "Ki",
+      "error": "Hiba",
+      "awaitingApproval": "Jóváhagyásra vár"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "A megerősítéshez írd be: <code>{text}</code>"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Illeszd be a Claude Code-ba vagy egy másik ügynökbe, amely a Soroi Deploy MCP-szerveréhez kapcsolódik. A Soroi Deployon keresztül megtalálja az érintett szervereket és alkalmazásokat, kijavítja az alkalmazás kódját, és megadja a szerverparancsokat.",
+      "copyPromptForAi": "Prompt másolása MI-hez"
+    },
+    "deckCard": {
+      "new": "Új",
+      "showTheFix": "Javítás mutatása",
+      "notStated": "Nincs megadva",
+      "madePublic": "Nyilvánosságra hozva",
+      "fixReleased": "Javítás kiadva",
+      "notTaggedYet": "Még nincs címkézve",
+      "noFixYet": "Még nincs javítás",
+      "noFixedVersionYet": "Még nincs javított verzió",
+      "replaces": ". {count, plural, one {# régebbi javítást} other {# régebbi javítást}} vált ki."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kritikus javítások"
+    },
+    "patchPanel": {
+      "close": "Bezárás"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "E heti kritikus sebezhetőségek",
+      "allVulnerabilities": "Összes sebezhetőség",
+      "noFixedVersionYet": "Még nincs javított verzió"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Sebezhetőségek",
+      "noCriticalPatches": "Nincs kritikus javítás",
+      "theLast30Days": "Az elmúlt 30 nap.",
+      "noneExploitedInThe": "Egyiket sem használják még ki aktívan.",
+      "feedsNotReadYet": "A hírcsatornák még nincsenek beolvasva",
+      "nothingCriticalCameOut": "Az elmúlt 30 napban semmi kritikus nem jelent meg ezekhez: PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu, Arch.",
+      "theFirstReadOf": "A hírcsatornák első beolvasása a háttérben fut, és néhány percig tart.",
+      "newSince": "{count, plural, one {# új} other {# új}} a legutóbbi látogatásod óta, {ago}.",
+      "nothingNew": "Semmi új a legutóbbi látogatásod óta, {ago}.",
+      "critical": "{count, plural, one {# kritikus javítás} other {# kritikus javítás}} a szokásos webes stackhez.",
+      "exploited": "{count, plural, one {# már aktív támadás alatt} other {# már aktív támadás alatt}}.",
+      "feedsRead": "Hírcsatornák beolvasva {ago}"
+    },
+    "copy": {
+      "command": "parancs"
+    },
+    "patchFacts": {
+      "fixedIn": "Javítva ebben",
+      "noFixedVersionYet": "Még nincs javított verzió",
+      "madePublic": "Nyilvánosságra hozva",
+      "fixReleased": "Javítás kiadva",
+      "notTaggedYet": "Még nincs címkézve",
+      "noFixYet": "Még nincs javítás"
+    },
+    "fixedIn": "Javítva: {version}",
+    "patchCves": {
+      "fixes": "Ez a javítás {count, plural, one {# sebezhetőséget} other {# sebezhetőséget}} szüntet meg",
+      "source": "Forrás"
+    },
+    "patchDetails": {
+      "andMore": " és még {count}",
+      "replaces": ". {count, plural, one {# régebbi javítást} other {# régebbi javítást}} vált ki: az erre való frissítés azok hibáit is javítja."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "A Deploy nincs bekapcsolva ezen a munkaterületen",
+      "hasNoDeploySetup": "A(z) {workspaceName} még nem állította be a Deployt. Válts olyan munkaterületre, amely Deployt használ, vagy kérd meg a tulajdonosát, hogy kapcsolja be.",
+      "signedInAs": "Bejelentkezve mint {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "A szervereid, adatbázisaid és számláid ezen a munkaterületen vannak. A nevét, tagjait és meghívóit a Soroi Accountban kezelheted.",
+      "suspended": "Felfüggesztve",
+      "thisWorkspaceIsSuspended": "Ez a munkaterület fel van függesztve. Megnézheted, de nem módosíthatod. A visszaállításhoz fordulj az ügyfélszolgálathoz.",
+      "manageInSoroiAccount": "Kezelés a Soroi Accountban"
+    }
+  }
+}

@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Отвори Soroi Account",
+      "signedInAs": "Влезли сте като {email}. Профилът, паролата, двуфакторното удостоверяване и сесиите се управляват в Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Еднократна парола",
+      "passwordFor": "Парола за",
+      "throughTheSshTunnel": "През SSH тунела:",
+      "localConnectionString": "локален низ за връзка",
+      "copyItNowSoroi": "Копирайте я сега. Soroi Deploy я показва само този път. Приложението вече я има в DATABASE_URL. Загубихте я? Сменете паролата.",
+      "iSavedIt": "Запазих я",
+      "thePasswordFor": "Паролата за",
+      "isReadyForYour": "е готова за вашите инструменти. Soroi Deploy я показва веднъж.",
+      "revealOnce": "Покажи веднъж"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Все още няма база данни",
+      "addADatabase": "Добави база данни",
+      "addDatabase": "Добави база данни",
+      "postgresDatabase": "База данни Postgres",
+      "backupsAndRestore": "Резервни копия и възстановяване",
+      "postgresStartsOnThe": "Postgres ще стартира на сървъра след минута-две.",
+      "hostFromApps": "Хост (от приложенията)",
+      "database": "База данни",
+      "user": "Потребител",
+      "size": "Размер",
+      "connectionsNow": "Връзки в момента",
+      "lastBackup": "Последно резервно копие",
+      "theAppGets": "Приложението получава",
+      "theyShowAsKeys": ". Те се виждат като ключове в раздела Среда.",
+      "rotatePassword": "Смени паролата",
+      "deleteDatabase": "Изтрий базата данни",
+      "connectFromYourComputer": "Свържете се от компютъра си",
+      "postgresIsNotOpen": "Postgres не е отворен към интернет. Достъпвате го през SSH с ключа на сървъра.",
+      "orOpenATunnel": "Или отворете тунел за psql или dbee:",
+      "psqlAsksForThe": "psql ще поиска паролата. За dbee я поставете на мястото на PASSWORD. Покажете я веднъж по-горе или я сменете, за да получите нова.",
+      "restoredCopies": "Възстановени копия",
+      "copiedOutOfA": "Копирано от резервно копие. Приложението все още използва собствената си база: насочете DATABASE_URL към копие или сами копирайте редовете обратно.",
+      "deleteCopy": "Изтрий копието"
+    },
+    "databaseAccessFacts": {
+      "role": "Роля",
+      "env": "Среда"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver или DataGrip: включете „Over SSH“ и използвайте своя SSH ключ.",
+      "password": "Парола",
+      "revealItOnceAbove": "Покажете я веднъж по-горе"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Споделени бази данни",
+      "eachAppWithAccess": "Всяко приложение с достъп има собствена роля за вход. Ролята не притежава таблици: приложението на базата или нейният собственик дава какво може да чете. Прекратяването на достъпа премахва ролята и не изтрива данни.",
+      "usesTheDatabase": "{appName} използва базата данни",
+      "of": "на",
+      "endAccess": "Прекрати достъпа",
+      "usesThisDatabase": "използва тази база данни"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Къде работи Postgres",
+      "onThisServer": "На този сървър",
+      "freeShared": "Безплатно, споделено",
+      "dedicatedDatabase": "Отделна база данни",
+      "notAvailableHere": "Не е налично тук",
+      "itsOwnDatabaseAnd": "Собствена база и потребител в Postgres до вашите приложения. С резервни копия, възстановима до всяка минута. Най-добро за малки приложения.",
+      "aSeparateDatabaseServer": "Отделен сървър за бази данни със собствена памет и диск, в частна мрежа със сървъра. За големи или натоварени бази."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Премахни този Postgres",
+      "removePostgres": "Премахни Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Бази данни",
+      "eachAppHasIts": "Всяко приложение има собствена база и потребител, който може да отвори само нея. Приложенията достигат Postgres като dokkr-postgres:5432.",
+      "noDatabasesYet": "Все още няма бази данни.",
+      "restoredCopy": "Възстановено копие"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Бази данни",
+      "postgresUsedBy": "Postgres {version} · използван от",
+      "free": "· Безплатно",
+      "server": "Сървър {name}",
+      "connections": "Връзки",
+      "memory": "Памет",
+      "lastWalArchived": "Последен архивиран WAL",
+      "theAppsPostgresAnd": "Приложенията ({mb}), Postgres ({mb2}) и системата ({mb3}) се нуждаят от повече от {mb4} на сървъра. Увеличете сървъра или преместете приложение.",
+      "noAppsYet": "все още няма приложения"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres на {serverName}",
+      "usedBy": "използван от {usedByText}",
+      "off": "Изключен",
+      "noneYet": "Все още няма",
+      "postgresOnYourApp": "Postgres на вашите сървъри за приложения",
+      "onYourAppServers": "На вашите сървъри за приложения",
+      "onePostgresPerServer": "Един Postgres на сървър, споделен от приложенията му. Всяко приложение има собствена база и потребител.",
+      "postgresOnAppServers": "Postgres на сървъри за приложения",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Все още няма приложения"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Отворете тунела (оставете го да работи)",
+      "n2ConnectWithPsql": "2. Свържете се с psql в друг терминал",
+      "orConnectDbeeIn": "Или свържете dbee в Neovim към този URL"
+    },
+    "tab": {
+      "itsServer": "неговия сървър",
+      "give": "Дайте на {app} собствена база данни Postgres на {server}. Безплатна, с резервни копия и достъпна само за приложения на този сървър. Soroi Deploy задава DATABASE_URL вместо вас.",
+      "postgresIsOnIts": "Postgres е на път. Паролата ще се покаже тук веднъж.",
+      "onShared": "В споделения Postgres на {server}. Само приложения на този сървър могат да се свързват.",
+      "backupsOffHere": "Резервните копия тук са изключени",
+      "noneYet": "Все още няма",
+      "newPasswordSetThe": "Зададена е нова парола. Приложението се рестартира с нея. Покажете я веднъж по-горе.",
+      "theDatabaseIsBeing": "Базата данни се изтрива. Резервните копия я пазят, докато изтекат.",
+      "theCopyIsBeing": "Копието се изтрива."
+    },
+    "settings": {
+      "sshHost": "SSH хост",
+      "sshUser": "SSH потребител",
+      "host": "Хост",
+      "port": "Порт",
+      "database": "База данни",
+      "user": "Потребител"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Достъпът приключва. Ролята се премахва и данни не се изтриват."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Споделеният Postgres се премахва.",
+      "description": "В него не е останала база данни. Премахването му освобождава {memory} памет на сървъра. База, добавена по-късно, ще стартира нов."
+    },
+    "sharedDatabases": {
+      "noApp": "Няма приложение"
+    },
+    "sharedDetail": {
+      "upTo": "до {memory}",
+      "free": "{free} от {total} остават свободни на сървъра",
+      "noneYet": "Все още няма",
+      "archivingFailedSoroiDeploy": "Архивирането не успя. Soroi Deploy опитва отново."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Изтрий логовете",
+      "soroiDeployDeletesEvery": "Soroi Deploy изтрива всички запазени редове на това приложение. Приложението продължава да работи, а новите редове се показват както преди."
+    },
+    "downloadLogsButton": {
+      "download": "Изтегли"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Проследяването на живо спря",
+      "live": "На живо",
+      "connecting": "Свързване",
+      "timesInUtcKept": "Часовете са в UTC. Пазят се {RETENTION_DAYS} дни.",
+      "shownLines": "показани редове",
+      "newLinesStoppedComing": "Нови редове вече не идват: {message} Презаредете страницата, за да опитате отново.",
+      "appLogs": "Логове на приложението",
+      "loadOlderLines": "Зареди по-стари редове",
+      "newVersion": "Нова версия",
+      "jumpToLatest": "Към най-новите"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Търсете в логовете и натиснете Enter",
+      "searchLogs": "Търсене в логовете",
+      "clearSearch": "Изчисти търсенето",
+      "level": "Ниво",
+      "all": "Всички",
+      "warningsAndErrors": "Предупреждения и грешки",
+      "errors": "Грешки",
+      "allOutput": "Целият изход",
+      "standardOutput": "Стандартен изход",
+      "errorOutput": "Изход за грешки",
+      "soroiDeployEvents": "Събития от Soroi Deploy"
+    },
+    "clear": {
+      "title": "Да се изтрият ли логовете на {app}?",
+      "deleted": "{count, plural, one {Изтрит е # ред} other {Изтрити са # реда}}."
+    },
+    "download": {
+      "cut": "Запазени са най-новите {count} реда.",
+      "couldNotSaveThe": "Логовете не можаха да се запазят."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {Показан е # ред} other {Показани са # реда}}",
+      "noOlderLinesMatch": "Няма по-стари съвпадащи редове.",
+      "start": "Начало на запазения лог. Soroi Deploy пази {days} дни.",
+      "noLinesMatchNew": "Няма съвпадащи редове. Новите съвпадащи редове ще се появят тук.",
+      "noLogsYetWhat": "Все още няма логове. Каквото отпечата приложението, се появява тук секунда по-късно."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Изпълни одобрения план",
+      "reject": "Отхвърли",
+      "approve": "Одобри",
+      "soroiDeployRunsThe": "Soroi Deploy изпълнява плана веднага след одобрението ви.",
+      "approveAndRun": "Одобри и изпълни",
+      "cost": "Цена:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {Избран е # план} other {Избрани са # плана}}",
+      "destructivePlansAreApproved": "· разрушителните планове се одобряват един по един",
+      "reject": "Отхвърли {count}",
+      "nothingInThemRuns": "Нищо от тях не се изпълнява. Агентите трябва да планират промените отново.",
+      "approve": "Одобри {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy одобрява всички и след това ги изпълнява един след друг.",
+      "total": "Общо:",
+      "leftOutOpenEach": "{count, plural, one {# разрушителен план е пропуснат} other {# разрушителни плана са пропуснати}}: {join}. Отворете всеки, за да го одобрите поотделно."
+    },
+    "approvalDetail": {
+      "approvals": "Одобрения",
+      "destructive": "Разрушително",
+      "paid": "Платено",
+      "whatHappens": "Какво ще стане",
+      "exactlyTheseChangesRun": "При одобрение се изпълняват точно тези промени. Входните данни не могат да се променят след одобрението.",
+      "steps": "Стъпки",
+      "eachStepSStatus": "Състоянието на всяка стъпка по време на изпълнение.",
+      "total": "Общо",
+      "thisChangeIsFree": "Тази промяна е безплатна.",
+      "planned": "Планирано {date}"
+    },
+    "approvalList": {
+      "approvals": "Одобрения",
+      "changesThatWaitFor": "Промени, които чакат човек. AI агентите могат да планират платени или разрушителни промени, но само вие можете да ги одобрите.",
+      "nothingWaitsForYou": "Нищо не ви чака",
+      "whenAnAgentPlans": "Когато агент планира платена или разрушителна промяна, тя се показва тук.",
+      "plansFrom": "{count} плана от {describePlanActor} ·",
+      "waiting": "{count, plural, one {# план чака} other {# плана чакат}}"
+    },
+    "approvalRow": {
+      "destructive": "Разрушително",
+      "paid": "Платено",
+      "select": "Избери „{summary}“"
+    },
+    "expiryCountdown": {
+      "expires": "Изтича {utc}",
+      "expiresIn": "Изтича след",
+      "expired": "Изтекъл"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "плана чакат одобрение"
+    },
+    "cost": {
+      "free": "Безплатно",
+      "monthly": "{price}/месец",
+      "nowPlusMonthly": "{once} сега + {monthly}",
+      "onceNow": "{once} сега, еднократно"
+    },
+    "actor": {
+      "mcp": "{agent} чрез MCP",
+      "anAgent": "Агент",
+      "assistant": "Асистент",
+      "user": "Човек в Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Планът е одобрен и изпълнен.",
+      "thePlanDidNot": "Планът не се изпълни.",
+      "approvalFailedTryAgain": "Одобрението не успя. Опитайте отново.",
+      "planRejectedNothingChanged": "Планът е отхвърлен. Нищо не се промени.",
+      "rejectFailedTryAgain": "Отхвърлянето не успя. Опитайте отново.",
+      "approveADestructiveChange": "Да се одобри ли разрушителна промяна?",
+      "approveThisChange": "Да се одобри ли тази промяна?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Одобрението не успя. Опитайте отново.",
+      "didNotRun": "не се изпълни.",
+      "approvedDone": "{count, plural, one {# план е одобрен и изпълнен} other {# плана са одобрени и изпълнени}}.",
+      "partlyDone": "{count, plural, one {# план е изпълнен} other {# плана са изпълнени}}, {failed} не: {reasons}",
+      "rejected": "{count, plural, one {# план е отхвърлен} other {# плана са отхвърлени}}.",
+      "rejectFailedTryAgain": "Отхвърлянето не успя. Опитайте отново.",
+      "rejectTitle": "Да се отхвърлят ли {count, plural, one {# план} other {# плана}}?",
+      "approveTitle": "Да се одобрят ли {count, plural, one {# промяна} other {# промени}}?",
+      "approveAndRun": "Одобри и изпълни {count}"
+    },
+    "detail": {
+      "monthlyCost": "Месечна цена"
+    },
+    "planStatus": {
+      "approved": "Одобрен",
+      "running": "Изпълнява се",
+      "done": "Готово",
+      "rejected": "Отхвърлен",
+      "failed": "Неуспешно",
+      "expired": "Изтекъл"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Внедри",
+      "manage": "Управлявай",
+      "deployNewestOn": "Внедри най-новия commit от {branch}",
+      "deployNewest": "Внедри най-новия commit от клона",
+      "deployPending": "Внедри {image}, който чака внедряване",
+      "deployTheCurrentImage": "Внедри текущия образ отново",
+      "imageAppsDeployFrom": "Приложенията с образ се внедряват от CI. Вижте раздела CI.",
+      "start": "Стартирай",
+      "restart": "Рестартирай",
+      "stop": "Спри",
+      "deleteApp": "Изтрий приложението",
+      "stopApp": "Спри приложението",
+      "restartApp": "Рестартирай приложението"
+    },
+    "appCard": {
+      "noServer": "Няма сървър",
+      "waitingForDns": "чака DNS",
+      "noDeploysYet": "Все още няма внедрявания",
+      "andMore": "и още {count}",
+      "noDomainAddOne": "Все още няма домейн. Добавете го в раздела Домейни на приложението.",
+      "noDomain": "Все още няма домейн."
+    },
+    "appDetail": {
+      "apps": "Приложения",
+      "deploysByHand": "Внедрява се ръчно",
+      "waitingForDns": "чака DNS",
+      "deploysImagesFromCi": "Внедрява образи от CI",
+      "runsCiImagesYou": "Изпълнява CI образите, които внедрявате",
+      "deploys": "Внедрявания",
+      "logs": "Логове",
+      "settings": "Настройки",
+      "environmentCount": "Среда ({count})",
+      "environment": "Среда",
+      "database": "База данни",
+      "domains": "Домейни",
+      "metrics": "Показатели"
+    },
+    "appList": {
+      "apps": "Приложения",
+      "yourAppsTheServers": "Вашите приложения, сървърите, които споделят, и всяко внедряване. Направете push към клона си и Soroi Deploy го публикува.",
+      "newApp": "Ново приложение"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "От какво се нуждае приложението ви",
+      "build": "Компилиране",
+      "aDockerfileOrA": "Dockerfile или package.json със скриптове build и start. Soroi Deploy разпознава също PHP, Python, Go и статични сайтове.",
+      "port": "Порт",
+      "setThePortYour": "Задайте порта, на който слуша приложението, и слушайте на всички интерфейси (0.0.0.0), не на localhost. Приложенията, които четат PORT, работят с всяка стойност.",
+      "files": "Файлове",
+      "eachDeployReplacesThe": "Всяко внедряване заменя контейнера. Дръжте качените файлове и SQLite файловете в постоянна папка, зададена в настройките на приложението. За файлове, които трябва да оцелеят при загуба на сървъра, прикачете bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Пуснете първото си приложение онлайн",
+      "bringTheAppsYou": "Донесете приложенията, които сте създали. Soroi Deploy ги изпълнява на вашия собствен сървър, на цената на сървъра и без такса за приложение.",
+      "newApp": "Ново приложение",
+      "connectGithubOrGitlab": "Свържете GitHub или GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy вижда хранилищата, които разрешите. Хранилището ви остава същото.",
+      "pickARepoAnd": "Изберете хранилище и сървър",
+      "manySmallAppsShare": "Много малки приложения споделят един сървър. Soroi Deploy компилира от вашия Dockerfile или разпознава Node, PHP, Python, Go или статични файлове.",
+      "pushToDeploy": "Push за внедряване",
+      "everyPushToThe": "Всеки push към клона излиза онлайн с HTTPS. Върнете се към всяко предишно внедряване с едно кликване."
+    },
+    "ciTab": {
+      "deployToken": "Токен за внедряване",
+      "yourCiSendsIt": "Вашият CI го изпраща към hook-а за внедряване на Soroi Deploy. Запазете го като CI тайна с име SOROI_DEPLOY_TOKEN.",
+      "set": "зададен",
+      "replaceToken": "Замени токена",
+      "replaceTheDeployToken": "Да се замени ли токенът за внедряване?",
+      "theOldTokenStops": "Старият токен спира да работи веднага. Обновете тайната в CI.",
+      "createDeployToken": "Създай токен за внедряване",
+      "registryLogin": "Вход в регистъра",
+      "theServerPullsYour": "Сървърът изтегля образа ви от неговия регистър. Образът на частно хранилище също е частен, затова сървърът се нуждае от вход, за да го изтегли. За GitHub (ghcr.io): вашето потребителско име в GitHub и класически токен само с разрешение read:packages. Публичните образи не изискват вход. Soroi Deploy пази паролата криптирана и никога не я показва.",
+      "registry": "Регистър",
+      "soroiDeploySendsThis": "Soroi Deploy не изпраща този вход към никой друг регистър.",
+      "username": "Потребителско име",
+      "passwordOrToken": "Парола или токен",
+      "saveLogin": "Запази входа",
+      "removeLogin": "Премахни входа",
+      "workflowFiles": "Файлове с работни потоци",
+      "buildAndPushThe": "Компилирайте и качете образа в CI, след това извикайте Soroi Deploy. Направете commit на един от тях в хранилището си. Версиите с токен на работното пространство използват един CI токен от Настройки за няколко приложения и посочват това приложение в извикването.",
+      "addTheCiSecret": "Добавете CI тайната",
+      "registryLoginSaved": "Входът в регистъра е запазен.",
+      "registryLoginRemoved": "Входът в регистъра е премахнат.",
+      "workspaceTokenTab": "{title}, токен на работното пространство"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Приложения, които този токен може да внедрява",
+      "imageApps": "Приложения с образ",
+      "none": "Няма",
+      "buildsFromGit": "компилира от git"
+    },
+    "ciTokenRow": {
+      "created": "Създаден",
+      "lastUsed": "последно използван",
+      "apps": "Приложения",
+      "theTokenDeploysOnly": "Токенът внедрява само тези приложения. Промените важат от следващото CI извикване.",
+      "saveApps": "Запази приложенията",
+      "revoke": "Отмени",
+      "ciCallsWithThis": "CI извикванията с този токен спират да работят веднага. Приложенията продължават да работят.",
+      "revokeToken": "Отмени токена",
+      "tokenAppsSaved": "Приложенията на токена са запазени.",
+      "noApps": "Няма приложения",
+      "appsFor": "Приложения за „{name}“",
+      "revokeTitle": "Да се отмени ли „{name}“?",
+      "tokenRevoked": "Токенът е отменен.",
+      "revokeFailed": "Отмяната не успя."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI токени за внедряване",
+      "oneTokenForSeveral": "Един токен за няколко приложения, напр. работния поток на монорепо. CI посочва приложението във всяко извикване, а токенът внедрява само изброените приложения. Собственият токен на всяко приложение продължава да работи.",
+      "newCiToken": "Нов CI токен",
+      "newCiDeployToken": "Нов CI токен за внедряване",
+      "soroiDeployShowsThe": "Soroi Deploy показва токена веднъж. Запазете го като CI тайна SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Създай токен",
+      "name": "Име",
+      "whereItIsUsed": "Къде се използва, напр. хранилището."
+    },
+    "deployLogViewer": {
+      "logStreams": "Потоци от логове",
+      "theLogStreamStopped": "Потокът от логове спря: {message}",
+      "deployLog": "Лог на внедряването",
+      "jumpToLatest": "Към най-новите",
+      "build": "Компилиране",
+      "release": "Release",
+      "deploy": "Внедряване",
+      "runtime": "Изпълнение",
+      "lineCount": "{count, plural, one {# ред} other {# реда}}",
+      "olderNotShown": "{count} по-стари не са показани",
+      "copyLog": "лог",
+      "noLinesYetThe": "Все още няма редове. Агентът на сървъра ги изпраща по време на компилирането.",
+      "noLinesInThe": "Няма редове в избраните потоци."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Копирайте го сега и го запазете като CI тайна {secretName}. Soroi Deploy пази само хеш и не може да го покаже отново.",
+      "deployToken": "токен за внедряване"
+    },
+    "deploymentPanel": {
+      "deploy": "Внедри",
+      "closeLog": "Затвори лога",
+      "thisLogWasToo": "Този лог беше твърде дълъг. Soroi Deploy запази началото му.",
+      "deployNumber": "Внедряване №{number}",
+      "took": "отне {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Работи сега",
+      "log": "Лог",
+      "rollBackToThis": "Върни към това",
+      "soroiDeployRunsThis": "Soroi Deploy изпълнява отново образа на това внедряване с днешните променливи на средата. Командата release не се изпълнява. Следващият ви push се внедрява както обикновено.",
+      "rollBack": "Върни",
+      "rollBackTitle": "Да се върне ли към внедряване №{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI изпрати {image}. Чака, докато натиснете Внедри, и остава, докато това внедряване стане активно.",
+      "deploys": "Внедрявания",
+      "showOlderDeploys": "Покажи по-стари внедрявания",
+      "rollBack": "Върни",
+      "ciSentCommit": "CI изпрати {image} (commit {commit}). Чака, докато натиснете Внедри, и остава, докато това внедряване стане активно.",
+      "noDeploysPushTo": "Все още няма внедрявания. Направете push към {branch} или натиснете Внедри.",
+      "noDeploysPush": "Все още няма внедрявания. Направете push към клона или натиснете Внедри.",
+      "noDeploysCi": "Все още няма внедрявания. Вашият CI стартира такова чрез hook-а за внедряване: вижте раздела CI."
+    },
+    "dnsInstructions": {
+      "type": "Тип",
+      "name": "Име",
+      "value": "Стойност",
+      "ipv4Address": "IPv4 адрес",
+      "signInWhereThe": "Влезте там, където се управлява DNS на",
+      "isManagedUsuallyThe": "(обикновено регистраторът, от който сте го купили), и отворете DNS записите.",
+      "findTheARecord": "Намерете A записа с име",
+      "ifItExistsFor": ". Ако съществува, например сочи към стар сървър, сменете стойността му на",
+      "ifItDoesNot": ". Ако не съществува, добавете го.",
+      "deleteAnyAaaaOr": "Изтрийте всички AAAA или CNAME записи със същото име. Те биха пратили част от посетителите другаде.",
+      "saveSoroiDeployChecks": "Запазете. Soroi Deploy проверява домейна на всеки 5 минути и включва HTTPS, когато сочи насам. Обикновено отнема няколко минути, най-много ден."
+    },
+    "domainOverview": {
+      "domains": "Домейни",
+      "yourDomainsStayAt": "Домейните ви остават при вашия регистратор или DNS доставчик. Насочете всеки към сървъра на приложението му с A запис. Тогава Soroi Deploy го обслужва с HTTPS.",
+      "addDomain": "Добави домейн",
+      "noDomainsYet": "Все още няма домейни",
+      "openAnAppAnd": "Отворете приложение и добавете домейн в раздела Домейни. Тогава Soroi Deploy показва записа, който да зададете при DNS доставчика.",
+      "app": "Приложение {name}",
+      "pointsAt": "Сочи към",
+      "httpsIsOn": ". HTTPS е включен."
+    },
+    "domainsTab": {
+      "domains": "Домейни",
+      "eachDomainGetsHttps": "Всеки домейн получава HTTPS сам, щом DNS сочи към сървъра.",
+      "noDomainsYet": "Все още няма домейни.",
+      "remove": "Премахни",
+      "removeDomain": "Премахни домейна",
+      "addADomain": "Добави домейн",
+      "domain": "Домейн",
+      "yourDnsStaysWhere": "Вашият DNS остава, където е. След като добавите домейна, Soroi Deploy показва A записа за вашия DNS доставчик и го проверява.",
+      "addDomain": "Добави домейн",
+      "answersOnIp": "Приложението отговаря на адреса на сървъра {ip}, докато не добавите домейн.",
+      "dnsHostedBySoroi": "DNS при Soroi Deploy",
+      "dnsAtYourProvider": "DNS при вашия доставчик",
+      "removeTitle": "Да се премахне ли {domain}?",
+      "theAppStopsAnswering": "Приложението спира да отговаря на него. Soroi Deploy изтрива записите, които е създал за него.",
+      "theAppStopsAnswering2": "Приложението спира да отговаря на него. Премахнете записа и при своя DNS доставчик."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Поставете .env файл",
+      "copyTheAppS": "Копирайте .env на приложението от стария сървър. Съществуващите имена получават новата стойност.",
+      "envContents": "Съдържание на .env",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "{count, plural, one {Запазена е # променлива} other {Запазени са # променливи}}. Внедрете, за да ги използвате.",
+      "oneNameValuePer": "По един ИМЕ=стойност на ред. Коментарите и PORT се пропускат.",
+      "saveCount": "Запази {count, plural, one {# променлива} other {# променливи}}",
+      "saveVariables": "Запази променливите"
+    },
+    "envTab": {
+      "environmentVariables": "Променливи на средата",
+      "yourAppReadsThem": "Приложението ги чете по време на работа. Промените влизат в сила при следващото внедряване.",
+      "noVariablesYetAdd": "Все още няма променливи. Добавете DATABASE_URL, API ключове и други настройки тук, не в хранилището.",
+      "set": "зададена",
+      "changed": "променена {timeAgo}",
+      "theAppKeepsThe": "Приложението пази старата стойност до следващото внедряване. Soroi Deploy не може да покаже или възстанови стойността.",
+      "removeVariable": "Премахни променливата",
+      "name": "Име",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Стойност",
+      "hiddenAsYouType": "Скрито, докато пишете. Само един ред: нови редове не са позволени.",
+      "saved": "Запазено: {names}. Внедрете, за да го използвате.",
+      "removeKey": "Премахни {key}",
+      "removeKeyTitle": "Да се премахне ли {key}?",
+      "replaceKey": "Замени {key}",
+      "addAVariable": "Добави променлива",
+      "replaceValue": "Замени стойността",
+      "addVariable": "Добави променлива"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: не е конфигуриран",
+      "connect": "Свържи {name}",
+      "notSetUp": "{name} все още не е настроен в този Soroi Deploy."
+    },
+    "gitConnections": {
+      "connectYourCode": "Свържете своя код",
+      "gitConnections": "Git връзки",
+      "connected": "Свързан:",
+      "soroiDeployStopsSeeing": "Soroi Deploy спира да вижда тези хранилища. Приложенията, които се внедряват от тях, трябва първо да се изтрият.",
+      "disconnect": "Прекъсни връзката",
+      "chooseGithubRepos": "Избери GitHub хранилища",
+      "githubAndGitlabAre": "GitHub и GitLab все още не са настроени в този Soroi Deploy. Все пак можете да внедрявате образи от своя CI.",
+      "soroiDeployDeploysEvery": "Soroi Deploy внедрява всеки push към вашия клон. Свържете GitHub или GitLab веднъж и избирайте хранилища, когато добавяте приложения. Нищо не се променя във вашето хранилище.",
+      "disconnectLabel": "Прекъсни връзката с {provider} {account}",
+      "disconnectTitle": "Да се прекъсне ли връзката с {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Предложения"
+    },
+    "metricsTab": {
+      "liveUsage": "Текущо използване",
+      "fromTheServerAgent": "от сигналите на агента на сървъра",
+      "cpu100IsOne": "CPU, 100% е едно ядро",
+      "last24Hours": "Последните 24 часа",
+      "averageCpu": "Среден CPU",
+      "averageMemory": "Средна памет",
+      "memoryNow": "Памет сега",
+      "imageOnDisk": "Образ на диска",
+      "persistentData": "Постоянни данни",
+      "restarts": "Рестартирания",
+      "memoryOfWhatThe": "Памет от това, което сървърът може да ѝ даде",
+      "memoryOfLimit": "Памет от лимита ѝ от {limit} MB",
+      "serverPageComparesOn": "Страницата на сървъра сравнява всички приложения на {name} и казва кога е време за по-голям.",
+      "serverPageComparesAll": "Страницата на сървъра сравнява всички приложения на сървъра и казва кога е време за по-голям."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Премести на друг сървър",
+      "retryTheMove": "Опитай преместването отново",
+      "theWorkspaceHasNo": "Работното пространство няма друг готов сървър за приложения. Първо стартирайте такъв.",
+      "pickAServer": "Изберете сървър",
+      "planTheMove": "Планирай преместването",
+      "moveTheApp": "Премести приложението",
+      "theMoveStartedIts": "Преместването започна. Напредъкът се вижда в горната част на страницата.",
+      "moveStopped": "Преместването към {server} спря: {error}",
+      "theNewServer": "новият сървър",
+      "unknownError": "неизвестна грешка",
+      "explain": "Soroi Deploy копира базата данни и постоянната папка, стартира същата версия на новия сървър и премества домейните. Приложенията с данни не работят няколко минути."
+    },
+    "moveProgress": {
+      "movingStepOf": "Преместване от {source} към {target}. Стъпка {step} от {steps}: {phaseLabel}",
+      "moveProgress": "Напредък на преместването",
+      "theMoveFailed": "Преместването от {source} към {target} не успя: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Преместването от {source} към {target} спря: {error}. Опитайте отново в Настройки.",
+      "theMoveFailedAnd": "Преместването от {source} към {target} не успя и беше отменено: {error}. Приложението отново работи на {sourceServer}.",
+      "theAppMovedDomains": "Приложението беше преместено от {source} към {target}. Домейните със собствен DNS трябва да насочат A записа си към новия сървър; разделът Домейни показва кога го достигат."
+    },
+    "newApp": {
+      "appName": "Име на приложението",
+      "lowercaseLettersDigitsAnd": "Малки букви, цифри и тирета.",
+      "source": "Източник",
+      "firstImageOptional": "Първи образ (по избор)",
+      "yourCiSendsLater": "Вашият CI изпраща следващите образи към hook-а за внедряване на Soroi Deploy. Разделът CI на приложението съдържа примера.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Сървър",
+      "port": "Порт",
+      "thePortYourApp": "Портът, на който приложението слуша в собствения си контейнер. Приложенията никога не споделят контейнер, така че не могат да се сблъскат: 3000 е подходящ за всички. Soroi Deploy задава PORT на него.",
+      "domainOptional": "Домейн (по избор)",
+      "needsPostgres": "Изисква Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy задава DATABASE_URL преди първото внедряване.",
+      "perMonth": "На месец",
+      "createApp": "Създаване на приложение",
+      "addDomain": "Добавяне на домейн",
+      "buildRepo": "Компилиране на {repo} ({branch}) от неговия Dockerfile или разпознаване на езика",
+      "branch": "клон",
+      "buildYourRepoFrom": "Компилиране на хранилището ви от неговия Dockerfile или разпознаване на езика",
+      "runTheImagesYour": "Стартиране на образите, които вашият CI изпраща към hook за внедряване на Soroi Deploy",
+      "launchASmallApp": "Стартиране на малък сървър за приложения с Docker, HTTPS и ежедневни резервни копия",
+      "runOn": "Стартиране на {server}, до другите приложения",
+      "runOnYours": "Стартиране на вашия сървър, до другите приложения",
+      "serveOn": "Обслужване на {url} с автоматичен HTTPS",
+      "deployNowAndAgain": "Внедряване сега и отново при всеки push",
+      "waitForTheFirst": "Изчакване на първия образ от вашия CI",
+      "githubOrGitlabRepo": "Хранилище в GitHub или GitLab",
+      "imageFromMyCi": "Образ от моя CI",
+      "exclVatBilledBy": "Без ДДС. Таксува се на час, най-много тази цена.",
+      "appsShareTheServer": "Приложенията споделят сървъра, за който вече плащате.",
+      "reviewPlan": "Преглед на плана",
+      "nothingHappensUntilYou": "Нищо не се случва, докато не одобрите плана на следващия екран.",
+      "theFirstDeployStarts": "Първото внедряване започва веднага. След това се отваря неговият журнал на живо."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Свържете GitHub или GitLab, за да изберете хранилище. След това се връщате тук.",
+      "account": "Акаунт",
+      "repository": "Хранилище",
+      "branch": "Клон",
+      "everyPushToIt": "Всеки push в него се внедрява.",
+      "noReposSharedWith": "Няма хранилища, споделени със Soroi Deploy",
+      "searchRepos": "Търсене на хранилища",
+      "noRepoMatches": "Няма съвпадащо хранилище.",
+      "searchBranches": "Търсене на клонове",
+      "pickARepoFirst": "Първо изберете хранилище",
+      "noBranchMatches": "Няма съвпадащ клон."
+    },
+    "serverChoice": {
+      "server": "Сървър",
+      "newSmallServer": "Нов малък сървър",
+      "mo": "{cents}/мес.",
+      "stillSettingUpThe": "Все още се настройва. Приложението ще бъде внедрено, когато е готов.",
+      "pricesAreUnavailableRight": "Цените в момента не са налични.",
+      "fits": "Подходящ за: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Образи от CI",
+      "yourCiSendsEach": "Вашият CI изпраща всеки нов образ към hook за внедряване на Soroi Deploy.",
+      "deployEachImageCi": "Незабавно внедряване на всеки образ, изпратен от CI",
+      "startCommand": "Команда за стартиране",
+      "replacesTheCmdOf": "Заменя CMD на всеки образ. Празно: всеки образ изпълнява собствения си CMD. CI компилира образите, затова режимът на компилиране, основната папка и пътят до Dockerfile не се прилагат.",
+      "build": "Компилиране",
+      "buildTimeVariablesReach": "Променливите за компилиране достигат до Dockerfile само като тайни на BuildKit, никога като build args.",
+      "branch": "Клон",
+      "rootDirectory": "Основна папка",
+      "forAMonorepoE": "За монорепо, напр. apps/web.",
+      "buildMode": "Режим на компилиране",
+      "buildCommand": "Команда за компилиране",
+      "emptyTheDetectedDefault": "Празно: разпознатата по подразбиране.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Път до Dockerfile",
+      "emptyTheImageS": "Празно: собствената команда на образа.",
+      "run": "Изпълнение",
+      "port": "Порт",
+      "insideTheAppS": "Вътре в собствения контейнер на приложението, затова не може да се сблъска с други приложения. Soroi Deploy задава PORT на него и изпраща трафика там.",
+      "healthCheckPath": "Път за проверка на състоянието",
+      "mustAnswer2xxOr": "Трябва да отговори с 2xx или 3xx, преди трафикът да се премести.",
+      "releaseCommand": "Команда за release",
+      "runsOnceInThe": "Изпълнява се веднъж в новата версия, преди трафикът да се премести, напр. миграции. Образът се нуждае от sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Постоянна папка",
+      "filesHereSurviveDeploys": "Файловете тук оцеляват при внедрявания и рестартирания, напр. /app/data за приложение, което записва data/board.json. Празно за никоя.",
+      "appData": "/app/data",
+      "resources": "Ресурси",
+      "reservedMemory": "Запазена памет",
+      "inMbFrom64": "В MB, от 64 до 65536.",
+      "reservedCpu": "Запазен CPU",
+      "coresEG0": "Ядра, напр. 0.5.",
+      "reset": "Нулиране",
+      "saveSettings": "Запазване на настройките",
+      "usesYourDockerfileWhen": "Използва вашия Dockerfile, ако хранилището има такъв, иначе разпознава езика.",
+      "alwaysBuildsTheDockerfile": "Винаги компилира Dockerfile по-долу.",
+      "detectsNodePhpPython": "Разпознава Node, PHP, Python, Go или статични файлове и компилира без Dockerfile.",
+      "usesFreeMemoryAnd": "Използва свободна памет и CPU, когато има нужда, напр. за компилиране или пикове, и отстъпва на приложенията със запазени ресурси. Най-подходящо за приложения, които най-често бездействат.",
+      "keepsThisMemoryAnd": "Пази тази памет и CPU свободни за приложението. Приложението не може да използва повече. Най-подходящо за приложения, които винаги трябва да отговарят бързо.",
+      "eachImageGoesLive": "Всеки образ влиза в действие веднага щом CI го изпрати.",
+      "theNewestImageWaits": "Най-новият образ чака, докато натиснете Внедри.",
+      "pushesToItDeploy": "Push-овете в него се внедряват.",
+      "deploysOnlyWhenYou": "Внедрява само когато натиснете Внедри.",
+      "deployOnPushTo": "Внедряване при всеки push в {branch}",
+      "deployOnPush": "Внедряване при всеки push в клона",
+      "auto": "Автоматично",
+      "detectLanguage": "Разпознаване на езика",
+      "serverResourcesUsed": "{name} има {cores} vCPU и {memory} GB памет, в момента се използват {used} GB.",
+      "serverResources": "{name} има {cores} vCPU и {memory} GB памет.",
+      "reserved": "Запазено",
+      "changesTakeEffectWith": "Промените влизат в сила при следващото внедряване.",
+      "noChangesYet": "Все още няма промени."
+    },
+    "sourceCard": {
+      "source": "Източник",
+      "thenCommitAWorkflow": "След това направете commit на workflow от",
+      "ciTab": "раздела CI",
+      "buildOnTheServer": "Компилиране на сървъра от git?",
+      "everyDeployBuildsThe": "Всяко внедряване компилира отново клона на сървъра на приложението. Сега нищо не се рестартира: работещата версия обслужва до следващото внедряване.",
+      "buildFromGit": "Компилиране от git",
+      "keepTheStartCommand": "Запазване на командата за стартиране за образите от CI",
+      "runImagesFromCi": "Вместо това стартиране на образи от CI",
+      "runImagesFromCi2": "Стартиране на образи от CI?",
+      "forAppsTooHeavy": "За приложения, твърде тежки за компилиране на този сървър. Push-овете вече не се внедряват; вашият CI компилира образа и го изпраща към Soroi Deploy. Сега нищо не се рестартира. Soroi Deploy пази връзката с хранилището, затова връщането е една стъпка.",
+      "runImagesFromCi3": "Стартиране на образи от CI",
+      "changeSource": "Смяна на източника",
+      "yourCiBuildsThe": "Вашият CI компилира образа и го изпраща към hook за внедряване на Soroi Deploy. На сървъра нищо не се компилира.",
+      "buildThisRepositoryOn": "Компилиране на това хранилище на сървъра",
+      "buildsRepo": "Soroi Deploy компилира {repo} на сървъра при всяко внедряване.",
+      "buildsTheRepo": "Soroi Deploy компилира хранилището на сървъра при всяко внедряване.",
+      "buildRepo": "Компилиране на {repo} на сървъра",
+      "replacesCmd": "{command} заменя CMD на всеки образ.",
+      "restoresCmd": "Всеки образ изпълнява собствения си CMD. Връщането към git възстановява {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Влезте като root с един от вашите <link>SSH ключове</link>.",
+      "sshIntoTheApp": "SSH в контейнера на приложението",
+      "theAppHasNo": "Приложението все още няма работещ контейнер. Първо го внедрете.",
+      "sshIntoTheServer": "SSH в сървъра",
+      "eachDeployStartsA": "Всяко внедряване стартира нов контейнер с ново име. Командата използва активния.",
+      "filesYouChangeIn": "Файловете, които промените в контейнера, изчезват при следващото внедряване.",
+      "onlyFilesIn": "След следващото внедряване остават само файловете в {path}."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Все още няма данни на живо. Идват със следващия сигнал.",
+      "cpu": "CPU",
+      "memory": "Памет"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Изберете приложение"
+    },
+    "deployCommit": {
+      "rollbackTo": "Връщане към #{number}",
+      "rollback": "Връщане"
+    },
+    "limitPicker": {
+      "customValue": "{label}, персонализирана стойност"
+    },
+    "status": {
+      "notDeployedYet": "Все още не е внедрено",
+      "deploying": "Внедрява се",
+      "live": "Активно",
+      "deployFailed": "Внедряването е неуспешно",
+      "stopped": "Спряно",
+      "queued": "На опашка",
+      "building": "Компилира се",
+      "releasing": "Release",
+      "failed": "Неуспешно",
+      "cancelled": "Отменено",
+      "replaced": "Заменено",
+      "waitingForDns": "Изчаква DNS",
+      "active": "Активен",
+      "notReachable": "Недостъпен",
+      "offline": "Офлайн",
+      "diskImage": "образ {size}",
+      "diskData": "данни {size}",
+      "diskLine": "Диск {size} · {parts}",
+      "noAppsYet": "Все още няма приложения",
+      "fitNoData": "{apps}, все още няма данни на живо",
+      "fitFree": "{apps}, {free}% свободна RAM"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Ръчно внедряване",
+      "fromCi": "От CI",
+      "rollback": "Връщане",
+      "restartWithNewSettings": "Рестартиране с нови настройки",
+      "movedToAnotherServer": "Преместено на друг сървър",
+      "securityPatch": "Корекция за сигурност"
+    },
+    "advice": {
+      "upgrade": "Надграждане до {type} ({delta})",
+      "move": "Преместване на {app} на нов сървър"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "чрез MCP",
+      "for": "за {name}",
+      "assistant": "Асистент",
+      "operator": "Оператор",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Изтрит потребител"
+    },
+    "auditEventItem": {
+      "subject": "Обект",
+      "hideDetails": "Скриване на подробностите"
+    },
+    "auditFilters": {
+      "event": "Събитие",
+      "subject": "Обект",
+      "clearSubjectFilter": "Изчистване на филтъра за обект",
+      "allEvents": "Всички събития",
+      "allSubjects": "Всички обекти"
+    },
+    "auditTimeline": {
+      "auditLog": "Журнал за одит",
+      "everyChangeInThis": "Всяка промяна в това работно пространство: кой я е планирал, кой я е одобрил и какво се е изпълнило. Действията на агентите са в плазмен цвят.",
+      "loadOlderEvents": "Зареждане на по-стари събития",
+      "noEventsMatch": "Няма съвпадащи събития",
+      "noEventsYet": "Все още няма събития",
+      "clearAFilterTo": "Изчистете филтър, за да видите повече.",
+      "changesToThisWorkspace": "Промените в това работно пространство се показват тук."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Откачване",
+      "location": "Местоположение",
+      "folder": "Папка",
+      "detachBucket": "Откачване на bucket",
+      "appStorageIsNot": "Хранилището за приложения още не е настроено в този Soroi Deploy. Операторът задава APP_BUCKETS_S3_ACCESS_KEY и APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Пазете качените файлове в bucket, за да оцелеят при загуба на сървъра.",
+      "noBucketsYet": "Все още няма bucket-и.",
+      "thenAttachItHere": ", след това го свържете тук.",
+      "createOneInBuckets": "Създайте такъв в Buckets",
+      "keepUploadsInA2": "Пазете качените файлове в bucket, за да оцелеят при загуба на сървъра. Няколко приложения могат да споделят един bucket.",
+      "searchBuckets": "Търсене на bucket-и…",
+      "ownFolderInThe": "Собствена папка в bucket",
+      "attachBucket": "Свързване на bucket",
+      "soroiDeploySetsThese": "Soroi Deploy ги задава при всяко внедряване. Вашите променливи със същите имена имат предимство.",
+      "wholeBucket": "Целият bucket",
+      "theAppGetsThe": "Приложението получава целия bucket.",
+      "attached": "Bucket е свързан с {app}.",
+      "detached": "Bucket е откачен от {app}.",
+      "filesSurvive": "Файловете в {bucket} оцеляват при внедрявания и загуба на сървъра.",
+      "ownFolder": "Приложението получава {prefix} като S3_PREFIX, за да не презаписва файлове на други приложения."
+    },
+    "bucketList": {
+      "missing": "липсва",
+      "none": "Няма",
+      "actions": "Действия",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "S3 обектно хранилище за файловете на приложенията ви: качени файлове, изображения, експорти. Оцеляват при загуба на сървър.",
+      "objectStorageIsBilled": "Object Storage се таксува отделно.",
+      "seeObjectStoragePrices": "Вижте цените на Object Storage",
+      "appStorageIsNot": "Хранилището за приложения още не е настроено в този Soroi Deploy. Операторът задава APP_BUCKETS_S3_ACCESS_KEY и APP_BUCKETS_S3_SECRET_KEY, ключове от отделен проект на Object Storage.",
+      "noBucketsYet": "Все още няма bucket-и",
+      "createABucketThen": "Създайте bucket, след това го свържете с приложение в настройките му. Soroi Deploy задава S3 променливите при внедряване.",
+      "wholeBucket": "целият bucket"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Не е налично в този Soroi Deploy",
+      "bucketsAreOnlyFor": "Bucket-ите са само за собственика на този Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Създаване на bucket",
+      "aPrivateS3Bucket": "Частен S3 bucket. Свържете го с приложения в настройките им.",
+      "name": "Име",
+      "n3To63Lowercase": "От 3 до 63 малки букви, цифри и тирета. Уникално в целия Object Storage.",
+      "location": "Местоположение",
+      "pickTheOneNext": "Изберете това до сървърите за приложения.",
+      "cancel": "Отказ"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Изтриване на bucket"
+    },
+    "created": "Bucket „{name}“ е създаден.",
+    "deleted": "Bucket „{name}“ е изтрит.",
+    "deleteLabel": "Изтриване на bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Палитра с команди",
+      "searchPagesAndActions": "Търсене на страници и действия…",
+      "esc": "esc",
+      "noPageOrAction": "Няма съвпадаща страница или действие.",
+      "recent": "Последни",
+      "move": "преместване",
+      "open": "отваряне",
+      "toggle": "превключване",
+      "rebootServer": "Рестартиране на сървъра",
+      "deploy": "Внедряване",
+      "goTo": "Към"
+    },
+    "resourceCommands": {
+      "apps": "Приложения",
+      "servers": "Сървъри",
+      "resources": "Ресурси"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Приложения на Soroi"
+    },
+    "newApp": "Ново приложение",
+    "launchServer": "Стартиране на сървър",
+    "actions": "Действия",
+    "goTo": "Към",
+    "openFirewall": "Отваряне на защитна стена {name}",
+    "openResource": "Отваряне на {name}",
+    "deployApp": "Внедряване на {name}",
+    "detailDeploy": "внедряване",
+    "appLogs": "Журнали за {name}",
+    "detailLastDeploy": "последно внедряване",
+    "rebootServer": "Рестартиране на {name}",
+    "detailReboot": "рестартиране"
+  },
+  "common": {
+    "exclVat": "{price}, без ДДС",
+    "perMonth": "{price}/мес.",
+    "now": "{price} сега",
+    "confirm": "Потвърждаване",
+    "duration": {
+      "minutes": "{n} мин",
+      "hours": "{n} ч",
+      "days": "{n} д"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Разходи",
+      "whatYourCloudResources": "Колко струват облачните ви ресурси на месец, без ДДС.",
+      "pricesAreUnavailableRight": "Цените в момента не са налични, затова Soroi Deploy не може да сметне разходите ви. Опитайте отново след няколко минути.",
+      "nothingToPayFor": "Все още няма какво да се плаща",
+      "serversExtraDisksAnd": "Сървърите, допълнителните дискове и IP адресите се показват тук с месечната си цена.",
+      "launchServer": "Стартиране на сървър",
+      "totalPerMonth": "Общо на месец",
+      "soroiDeployItself": "Самият Soroi Deploy",
+      "theServerSoroiDeploy": "Сървърът, на който работи Soroi Deploy. Виждате го само вие.",
+      "servers": "Сървъри",
+      "otherResources": "Други ресурси",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· таксува се отделно.",
+      "seeObjectStoragePrices": "Вижте цените на Object Storage",
+      "note": "Оценка по текущия ценоразпис, без ДДС. Сървърите се таксуват на час, най-много до месечната цена. Меродавна е вашата фактура.",
+      "notInThePrice": "Не е в ценоразписа",
+      "unpriced": "{count, plural, one {# елемент не е в ценоразписа и е пропуснат.} other {# елемента не са в ценоразписа и са пропуснати.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Не е в ценоразписа"
+    },
+    "otherCostRow": {
+      "extraDisk": "Допълнителен диск",
+      "primaryIp": "Основен IP",
+      "floatingIp": "Плаващ IP",
+      "loadBalancer": "Балансьор на натоварването",
+      "snapshot": "Моментна снимка"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# домейн} other {# домейна}}",
+    "buckets": "{count, plural, one {# bucket} other {# bucket-а}}",
+    "servers": "{count, plural, one {# сървър} other {# сървъра}}",
+    "rules": "{count, plural, one {# правило} other {# правила}}",
+    "firewalls": "{count, plural, one {# защитна стена} other {# защитни стени}}",
+    "apps": "{count, plural, one {# приложение} other {# приложения}}",
+    "volumes": "{count, plural, one {# том} other {# тома}}",
+    "keys": "{count, plural, one {# ключ} other {# ключа}}",
+    "databases": "{count, plural, one {# база данни} other {# бази данни}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Управляван Postgres в Soroi · Soroi Deploy",
+      "description": "Услуга за управлявана база данни Postgres: резервни копия на всеки няколко минути, възстановяване до всяка минута от последните 14 дни, частен или публичен достъп. Месечни цени от Soroi Deploy."
+    },
+    "hero": {
+      "title": "Стартирайте управлявана база данни Postgres в Soroi",
+      "lead": "Изберете размер и местоположение и копирайте низа за връзка в приложението си. Soroi Deploy поддържа базата данни работеща и прави резервни копия цял ден.",
+      "create": "Създаване на база данни",
+      "agent": "Настройване с AI агент",
+      "invited": "Засега Soroi Deploy е отворен за поканени работни пространства.",
+      "anatomyLabel": "Низът за връзка, който получавате, част по част"
+    },
+    "anatomy": {
+      "user": "Вашият потребител",
+      "password": "Показва се веднъж",
+      "host": "Частен адрес",
+      "database": "Първата ви база данни",
+      "tls": "Винаги TLS"
+    },
+    "engines": {
+      "title": "Какви бази данни",
+      "text": "PostgreSQL 17 или 16, ако приложението ви се нуждае от него. Добавяйте още бази данни и потребители, когато пожелаете. MySQL, MariaDB и Redis не се предлагат."
+    },
+    "plans": {
+      "title": "Размери и цени",
+      "text": "Всяка база данни има собствени CPU, памет и диск. На нея не се изпълняват ничии други заявки.",
+      "columns": {
+        "size": "Размер",
+        "cpu": "CPU",
+        "memory": "Памет",
+        "disk": "Диск",
+        "price": "На месец"
+      },
+      "sizes": {
+        "small": "Малък",
+        "medium": "Среден",
+        "large": "Голям",
+        "xlarge": "Много голям"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB памет, {diskGb} GB диск",
+      "noPrice": "Във формуляра",
+      "priced": "Цени без ДДС, за база данни в {city}. Резервните копия са включени. Плащате на час, никога повече от месечната цена.",
+      "unpriced": "Цените в момента не са налични. Формулярът показва месечната цена, преди нещо да започне.",
+      "grow": "Увеличавайте диска по всяко време без прекъсване. По-голям размер изисква рестартиране от няколко минути."
+    },
+    "included": {
+      "title": "Какво получавате",
+      "backups": {
+        "name": "Резервни копия",
+        "text": "Всяка промяна стига до криптирано хранилище за резервни копия до 5 минути. Пълно копие всяка седмица, по-малко всеки ден, всички се пазят 14 дни."
+      },
+      "restore": {
+        "name": "Възстановяване",
+        "text": "Изберете която и да е минута от последните 14 дни. Копието тръгва като нова база данни до старата, така че нищо не се презаписва."
+      },
+      "tested": {
+        "name": "Проверени резервни копия",
+        "text": "Веднъж седмично Soroi Deploy сам възстановява резервно копие и проверява дали данните са там."
+      },
+      "private": {
+        "name": "Частен достъп",
+        "text": "По подразбиране до базата данни стигат само вашите приложения в същия регион, през частна мрежа."
+      },
+      "public": {
+        "name": "Публичен достъп",
+        "text": "Включете го, за да се свързвате от лаптопа си или от друг облак. Влизат само IP диапазоните, които посочите, винаги през TLS."
+      },
+      "connection": {
+        "name": "Данни за връзка",
+        "text": "Хост, порт, потребител и готов низ за връзка, с примери за psql, Node, Prisma, PHP и Python. Паролата се показва веднъж. Можете да създадете нова по всяко време."
+      },
+      "live": {
+        "name": "Данни на живо",
+        "text": "CPU, връзки и използване на диска, докато работи."
+      }
+    },
+    "start": {
+      "title": "От регистрацията до низа за връзка",
+      "account": {
+        "title": "Създайте акаунт в Soroi",
+        "text": "Един акаунт за всички приложения на Soroi. Формулярът за базата данни се отваря веднага след това."
+      },
+      "size": {
+        "title": "Изберете размер и местоположение",
+        "text": "Виждате месечната цена, преди нещо да тръгне."
+      },
+      "connect": {
+        "title": "Свържете приложението си",
+        "text": "Базата данни е готова за няколко минути. Копирайте низа за връзка в приложението си."
+      }
+    },
+    "agent": {
+      "title": "Или помолете своя AI агент",
+      "text": "Инструментите на Soroi Deploy са част от Soroi MCP. Вашият агент планира базата данни, вие одобрявате цената в Soroi Deploy, а агентът получава данните за връзка за вашето приложение.",
+      "password": "Паролата никога не минава през агента. Виждате я веднъж в Soroi Deploy.",
+      "addLabel": "Добавете Soroi в Claude Code",
+      "promptLabel": "После помолете",
+      "prompt": "Създай малка база данни Postgres 17 с име shop в Хелзинки. После ми покажи как да свържа приложението си с нея.",
+      "toolsLabel": "Инструменти, които агентът ви може да използва"
+    },
+    "closing": {
+      "title": "Започнете с малка база данни",
+      "priced": "{price} на месец, без ДДС. Увеличете я, когато приложението ви расте.",
+      "unpriced": "Увеличете я, когато приложението ви расте."
+    },
+    "copy": {
+      "command": "команда",
+      "prompt": "промпт"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Бази данни",
+      "noDatabasesYet": "Още няма бази данни",
+      "aManagedDatabaseRuns": "Управляваната база данни работи на собствен сървър, с резервни копия и възстановяване до всяка минута. Безплатният Postgres работи на сървъра на приложение, по една база данни на приложение.",
+      "addToAnApp": "Добавяне към приложение",
+      "createDatabase": "Създаване на база данни",
+      "createAManagedPostgres": "Създайте управляван Postgres на собствен сървър или отворете раздела „База данни“ на приложение за безплатна база на сървъра на приложението."
+    },
+    "copy": {
+      "password": "парола",
+      "connectionString": "низ за връзка"
+    },
+    "backupsPanel": {
+      "backups": "Резервни копия",
+      "fullBackup": "Пълно резервно копие",
+      "changesSinceTheLast": "Промени от последното пълно копие",
+      "restorableToTheMinute": "Възстановимо до минута",
+      "restoreTo": "Възстановяване към",
+      "startsFromTheBackup": "· започва от резервното копие от {moment}",
+      "orPickABackup": "Или изберете резервно копие",
+      "type": {
+        "full": "Пълно",
+        "changes": "Промени"
+      },
+      "theBackupOf": "резервното копие от {moment}",
+      "window": "Възстановете до всяка минута от {from} до {to}. Пазят се {days} дни.",
+      "firstBackup": "Първото резервно копие се прави веднага щом базата данни е готова.",
+      "failed": "Неуспешно"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Създаване на база данни",
+      "managedPostgres": "Управлявана база данни Postgres, с резервни копия и възстановяване до всяка минута. Soroi Deploy показва паролата веднъж.",
+      "loadingSizesAndPrices": "Зареждане на размери и цени",
+      "databasesAreNotAvailable": "Базите данни все още не са налични в този Soroi Deploy. Операторът не е настроил хранилище за резервни копия.",
+      "name": "Име",
+      "lowercaseLettersDigitsAnd": "Малки букви, цифри и тирета.",
+      "size": "Размер",
+      "youCanGrowIt": "Можете да я увеличите по-късно в Настройки.",
+      "location": "Местоположение",
+      "allowConnectionsFromThe": "Разрешаване на връзки от интернет",
+      "offIsSafestOnly": "Изключено е най-безопасно: свързват се само вашите сървъри. Включете, за да се свързвате от лаптопа си или от друг облак. Влизат само IP диапазоните, които посочите, и винаги през TLS.",
+      "moreOptions": "Още опции",
+      "postgresVersion": "Версия на Postgres",
+      "perMonthExclVat": "на месец, без ДДС. Резервните копия са включени.",
+      "cancel": "Отказ",
+      "reviewAndCreate": "Преглед и създаване",
+      "databaseCreatedSaveIts": "Базата данни е създадена. Запазете паролата ѝ на следващата страница.",
+      "enterAName": "Въведете име.",
+      "addAtLeastOne": "Добавете поне един IP диапазон или изключете достъпа от интернет.",
+      "whereYourServersRun": "Къде работят вашите сървъри, за да се свързват през частната мрежа.",
+      "yourServersReachIt": "Вашите сървъри стигат до нея през частната мрежа в същия регион."
+    },
+    "databaseDetail": {
+      "databases": "Бази данни",
+      "noBackupYet": "Още няма резервно копие",
+      "connect": "Свързване",
+      "overview": "Общ преглед",
+      "backups": "Резервни копия",
+      "settings": "Настройки",
+      "lastBackup": "Последно копие {ago}",
+      "perMonth": "{price} на месец"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Още няма",
+      "managedDatabases": "Управлявани бази данни"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Възстановяване към този момент",
+      "nameOfTheNew": "Име на новата база данни",
+      "cancel": "Отказ",
+      "reviewRestore": "Преглед на възстановяването",
+      "restoreIntoNewDatabase": "Възстановяване в нова база данни",
+      "enterAName": "Въведете име.",
+      "holdsTheDataAs": "Съдържа данните такива, каквито бяха при края на това копие.",
+      "restoring": "Възстановяване в „{copy}“. „{name}“ продължава да работи.",
+      "title": "Възстановяване към {point}",
+      "description": "Soroi Deploy възстановява на НОВ сървър за бази данни. „{name}“ продължава да работи. Превключете, когато проверите копието.",
+      "holdsAt": "Съдържа данните такива, каквито бяха към {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Отваряне на копието",
+      "switchOver": "Превключване",
+      "switchedOverYourApps": "Превключено. Приложенията ви вече стигат до възстановеното копие.",
+      "isCopy": "Това е възстановено копие на „{name}“",
+      "ready": "Възстановеното копие „{name}“ е готово",
+      "description": "Първо проверете данните в него. Превключването дава на копието името и частния адрес на „{name}“, така че приложенията ви стигат до него без промени. „{name}“ спира и остава {days} дни."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Добавяне на база данни или потребител",
+      "whatToAdd": "Какво да добавите",
+      "name": "Име",
+      "lowercaseLettersDigitsAnd": "Малки букви, цифри и долни черти.",
+      "fullAccessToDatabase": "Пълен достъп до базата данни",
+      "leaveEmptyForA": "Оставете празно за вход засега без достъп.",
+      "cancel": "Отказ",
+      "anEmptyPostgresDatabase": "Празна база данни Postgres на същия сървър.",
+      "userCreatedRevealIts": "Потребителят е създаден. Покажете паролата му в горната част на страницата.",
+      "databaseCreated": "Базата данни е създадена.",
+      "addUser": "Добавяне на потребител",
+      "addDatabase": "Добавяне на база данни",
+      "createUser": "Създаване на потребител",
+      "createDatabase": "Създаване на база данни",
+      "kind": {
+        "database": "База данни",
+        "user": "Потребител",
+        "userText": "Вход със собствена парола. Не е суперпотребител."
+      },
+      "inside": "В „{name}“. Безплатно."
+    },
+    "backupNowButton": {
+      "backUpNow": "Резервно копие сега",
+      "startBackup": "Стартиране на копие",
+      "backupStartedItShows": "Копието започна. Ще се появи на времевата линия, когато приключи."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Момент за възстановяване"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Разрешени IP диапазони",
+      "allowedIpRange": "Разрешен IP диапазон",
+      "oneAddressLike203": "Един адрес като 203.0.113.7 или диапазон като 203.0.113.0/24.",
+      "add": "Добавяне",
+      "enterAnIpRange": "Въведете IP диапазон.",
+      "thisRangeIsIn": "Този диапазон вече е в списъка.",
+      "remove": "Премахване на {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Адресът ще се появи тук, когато сървърът е готов, след няколко минути.",
+      "connection": "Връзка",
+      "connectionString": "Низ за връзка",
+      "connectionString2": "низ за връзка",
+      "revealOnce": "Показване веднъж",
+      "code": "Код",
+      "pasteIntoYourApp": "Поставете в приложението си. Всеки пример използва TLS.",
+      "host": "Хост",
+      "port": "Порт",
+      "database": "База данни",
+      "user": "Потребител",
+      "fromYourServers": "От вашите сървъри",
+      "fromTheInternet": "От интернет",
+      "soroiDeployKeepsNo": "Soroi Deploy не пази копие на паролата. При копиране на нейно място стои YOUR_PASSWORD.",
+      "thePasswordShowsOnly": "Паролата се вижда само докато не напуснете тази страница.",
+      "yourServersConnectOver": "Вашите сървъри се свързват през частната мрежа. Други машини се свързват през интернет от разрешените IP диапазони в Настройки.",
+      "onlyYourServersIn": "Свързват се само вашите сървъри в същата частна мрежа. За да се свързвате от другаде, разрешете достъпа от интернет в Настройки."
+    },
+    "databasePowerMenu": {
+      "power": "Захранване",
+      "restartDatabase": "Рестартиране на базата данни",
+      "connectionsDropForA": "Връзките прекъсват за няколко секунди",
+      "restartPostgres": "Рестартиране на Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Опасна зона",
+      "deleteDatabase": "Изтриване на базата данни",
+      "deletesTheServerAnd": "Изтрива сървъра и данните му. Резервните копия остават {backupRetentionDays} дни, така че все още можете да ги възстановите в нова база данни.",
+      "deleted": "Базата данни „{name}“ е изтрита. Резервните ѝ копия остават {days} дни."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Данните на живо не са налични в момента. Презаредете страницата, за да опитате отново.",
+      "metricsAppearWhenThe": "Данните се появяват, когато агентът на Soroi Deploy на сървъра се обади, няколко минути след настройката.",
+      "live": "На живо",
+      "agentReport": "доклад на агента {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU се показва тук, щом сървърът го отчете.",
+      "connections": "Връзки",
+      "of": "от {maxConnections}",
+      "disk": "Диск",
+      "diskUsed": "Използван диск",
+      "almostFullGrowThe": "Почти пълен. Увеличете диска в Настройки.",
+      "postgresIsNotAnswering": "Postgres не отговаря на сървъра. Опитайте рестарт от менюто „Захранване“.",
+      "databases": "Бази данни"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Достъп от интернет",
+      "offByDefaultYour": "Изключен по подразбиране. Вашите сървъри винаги се свързват през частната мрежа.",
+      "allowConnectionsFromThe": "Разрешаване на връзки от интернет",
+      "onlyTheseIpRanges": "През защитната стена минават само тези IP диапазони. Връзките трябва да използват TLS.",
+      "address": "Адрес:",
+      "reviewAccess": "Преглед на достъпа",
+      "updateAccess": "Обновяване на достъпа",
+      "internetAccessUpdated": "Достъпът от интернет е обновен."
+    },
+    "resizeDatabaseCard": {
+      "size": "Размер",
+      "growTheDiskAny": "Можете да увеличите диска по всяко време. По-голям сървър изисква кратък рестарт.",
+      "diskSizeInGb": "Размер на диска в GB",
+      "growDisk": "Увеличаване на диска",
+      "serverSize": "Размер на сървъра",
+      "now": "· текущ",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Промяната на размера на сървъра рестартира базата данни. Очаквайте няколко минути прекъсване. Прегледът показва новата цена.",
+      "changeServerSize": "Промяна на размера на сървъра",
+      "resizeDone": "Размерът е променен.",
+      "resizeWithDowntime": "Промяна с прекъсване",
+      "diskHint": "Сега {gb} GB. Дисковете само растат. Без прекъсване."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Смяна на паролата",
+      "newPasswordSetReveal": "Новата парола е зададена. Покажете я веднъж, за да я копирате."
+    },
+    "sizePicker": {
+      "size": "Размер",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB диск",
+      "notAvailableInThis": "Не е налично на това местоположение",
+      "notHere": "Не тук"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Тестове за възстановяване",
+      "eachWeekSoroiDeploy": "Всяка седмица Soroi Deploy възстановява резервните ви копия на отделен сървър и проверява данните. Не е нужно да правите нищо.",
+      "pointInTimeChecked": "Проверен момент",
+      "tablesChecked": "Проверени таблици",
+      "rowsChecked": "Проверени редове",
+      "error": "Грешка",
+      "latestState": "Последно състояние",
+      "pointInTime": "Момент",
+      "status": {
+        "passed": "успешен",
+        "failed": "неуспешен",
+        "running": "в ход",
+        "scheduled": "насрочен"
+      },
+      "none": "Още няма автоматичен тест за възстановяване. Първият се изпълнява ден след настройката.",
+      "last": "Последен автоматичен тест за възстановяване: {status} {ago}",
+      "passedWithIndex": "Възстановено, проверките на данните и индексите са успешни",
+      "passed": "Възстановено, проверките на данните са успешни",
+      "failed": "Неуспешно"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} от {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Възстановяване на данните ви",
+      "settingUpYourDatabase": "Настройване на базата ви данни",
+      "changeInProgress": "Промяна в ход",
+      "thisTakesAbout5": "Това отнема около 5 минути. Можете да напуснете тази страница. Състоянието става „Работи“, когато е готова.",
+      "copyingDataFromThe": "Копиране на данни от резервните копия",
+      "installingPostgresAndThe": "Инсталиране на Postgres и агента на Soroi Deploy"
+    },
+    "status": {
+      "running": "Работи",
+      "startingUp": "Стартира",
+      "restoring": "Възстановява се",
+      "needsAttention": "Изисква внимание",
+      "stopped": "Спряна",
+      "deleting": "Изтрива се",
+      "deleted": "Изтрита"
+    },
+    "sizes": {
+      "small": "Малък",
+      "medium": "Среден",
+      "large": "Голям",
+      "xlarge": "Много голям"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Еднократна парола",
+      "passwordOnly": "Само паролата:",
+      "copyItNowSoroi": "Копирайте я сега. Soroi Deploy я показва само този път и не пази копие. Изгубихте ли я?",
+      "iSavedIt": "Запазих я",
+      "revealOnce": "Показване веднъж",
+      "connectionString": "Низ за връзка за {role}",
+      "ready": "Паролата за {role} е готова. Soroi Deploy я показва веднъж. Пазете я в мениджъра си за пароли."
+    },
+    "connectionSnippets": {
+      "label": "Пример за {name}"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Работи",
+      "fromGithubActions": "{timeAgo} · от GitHub Actions",
+      "developmentBuild": "Версия за разработка",
+      "memory": "Памет {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Работи",
+      "lastBackupOfSoroi": "Последното резервно копие на базата данни на Soroi Deploy е неуспешно: {lastError}",
+      "deployed": "{commit}, внедрено {ago}",
+      "devBuild": "Версия за разработка",
+      "noBackup": "Все още няма резервно копие на базата данни на Soroi Deploy.",
+      "backedUp": "Резервно копие на базата данни {ago}, заключено до {day}.",
+      "backingUp": "В момента се прави резервно копие на базата данни на Soroi Deploy."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Нужно е действие: {domain} не беше подновен",
+      "text": "Soroi Deploy не успя да поднови {domain}: {reason}\n\nИзтича на {date}. Soroi Deploy опитва отново утре.\nОбновете картата си в „Плащания“: {billingUrl}\nИли го подновете сами: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} се подновява след {days, plural, one {# ден} other {# дни}}",
+      "text": "{domain} се подновява автоматично преди {date} (след {days, plural, one {# ден} other {# дни}}).\nSoroi Deploy таксува картата ви с около {price} за още една година.\nАко предпочитате да изтече, изключете автоматичното подновяване: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} изтича след {days, plural, one {# ден} other {# дни}}",
+      "text": "{domain} изтича на {date} (след {days, plural, one {# ден} other {# дни}}). Автоматичното подновяване е изключено.\nПодновете го за {price}: {url}\nСлед изтичането домейнът спира да работи и някой друг може да го регистрира."
+    },
+    "transferDone": {
+      "subject": "{domain} вече е в Soroi Deploy",
+      "complete": "Прехвърлянето на {domain} е завършено.",
+      "nameservers": "Soroi Deploy го насочи към сървърите за имена на Soroi Deploy. DNS записите ви в Soroi Deploy вече отговарят за него.",
+      "nameserversLater": "Soroi Deploy все още не успя да го насочи към сървърите за имена на Soroi Deploy и опитва отново до един час.",
+      "renews": "Подновява се всяка година, докато автоматичното подновяване е включено: {url}"
+    },
+    "transferFailed": {
+      "subject": "Прехвърлянето на {domain} не успя",
+      "failed": "Прехвърлянето на {domain} към Soroi Deploy е неуспешно: {reason}",
+      "refundByHand": "Soroi Deploy ви възстановява плащането ръчно. Ще получите имейл, когато е готово.",
+      "refunded": "Soroi Deploy ви възстанови плащането.",
+      "retry": "Домейнът остава при сегашния ви регистратор. Проверете дали е отключен и дали кодът за удостоверяване е верен, след това започнете прехвърлянето отново."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Потвърдете в Soroi Account, че сте вие, и опитайте отново.",
+      "noBetterAuthUsersTo": "Няма потребители на better-auth за импортиране.",
+      "passOwnerWithOneOf": "Подайте --owner с една от стойностите: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Вече има възстановено копие. Първо го изтрийте (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Възстановено копие е на път. Изчакайте го и го изтрийте, преди да възстановите друго.",
+      "appAlreadyHasADatabase": "Приложението „{appName}“ вече има база данни.",
+      "appHasAccessToThe": "Приложението „{name}“ вече има достъп до базата данни на „{name2}“ като роля „{role}“. Премахнете го с unshare_app_database, за да го промените.",
+      "appHasNoAccessTo": "Приложението „{name}“ няма достъп до базата данни на „{name2}“.",
+      "appHasNoRestoredCopy": "Приложението „{name}“ няма възстановено копие „{database}“.{value}",
+      "appHasNoServer": "Приложението „{name}“ няма сървър.",
+      "appHasNoSharedDatabase": "Приложението „{name}“ няма споделена база данни.",
+      "appUsesItsOwnDatabase": "Приложението „{name}“ вече използва собствена база данни.",
+      "appsAndRunOnDifferent": "Приложенията „{name}“ и „{name2}“ работят на различни сървъри. Споделена база данни е достъпна само от собствения си сървър.",
+      "databaseAlreadyExistsPickAnother": "Базата данни „{name}“ вече съществува. Изберете друго име.",
+      "databaseNoLongerBelongsTo": "Базата данни „{database}“ вече не принадлежи на приложение на този сървър, така че копието няма да има собственик. Първо добавете база данни към приложение.",
+      "notABackupLabel": "Това не е етикет на резервно копие.",
+      "otherAppsUseThisDatabase": "Други приложения използват тази база данни ({value}). Първо прекратете достъпа им с unshare_app_database.",
+      "pickAPointInTime": "Изберете момент или резервно копие, не и двете.",
+      "restoreACopyFirstRestore": "Първо възстановете копие (restore_shared_postgres_copy) и изчакайте да е готово.",
+      "roleIsReservedByPostgres": "Ролята „{role}“ е запазена от Postgres.",
+      "serverHasNoOfMemory": "Сървърът „{name}“ няма {formatMb} свободна памет за възстановено копие. Първо спрете приложение или увеличете сървъра.",
+      "serverHasOfMemoryIts": "Сървърът „{name}“ има {formatMb} памет. Приложенията му използват {formatMb2}, системата пази {formatMb3}, а Postgres има нужда от {formatMb4}. Увеличете сървъра, преместете приложение на друг сървър или изберете отделна база данни.",
+      "sharedPostgresNotFound": "Споделеният Postgres не е намерен.",
+      "soroiDeployCannotRemove": "Soroi Deploy не може да премахне {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy няма свободно хранилище за резервни копия в момента. Опитайте по-късно.",
+      "soroiDeployHasNoLocked": "Soroi Deploy все още няма заключен bucket за резервни копия, затова не добавя база данни. Първо задайте стойностите OFFSITE_* в .env на Soroi Deploy (docs/mvp.md, раздел 1.9).",
+      "theAppSOwnDatabase": "Собствената база данни на приложението задава {envKey}. Използвайте друга променлива на средата, например POSTGRES_URL.",
+      "theAppSServerIs": "Сървърът на приложението вече го няма.",
+      "theBackupStorageOfThis": "Хранилището за резервни копия на този сървър не е готово.",
+      "theCopyIsStillRestoring": "Копието още се възстановява. Изтрийте го, когато е готово.",
+      "theDatabaseOfAppIs": "Базата данни на приложението „{name}“ още не е готова.",
+      "theDatabaseOfAppIs2": "Базата данни на приложението „{name}“ не е готова.",
+      "theRestoredCopyHasNo": "Възстановеното копие няма база данни „{database}“.",
+      "theServerOfThisPostgres": "Сървърът на този Postgres вече го няма.",
+      "theSharedPostgresFailed": "Споделеният Postgres е неуспешен: {value}",
+      "theSharedPostgresIsBeing": "Споделеният Postgres се премахва.",
+      "theSharedPostgresIsStill": "Споделеният Postgres още стартира. Опитайте отново след няколко минути.",
+      "theSharedPostgresOnServer": "Споделеният Postgres на сървъра „{name}“ се премахва. Опитайте отново след няколко минути.",
+      "thereIsNoBackup": "Няма резервно копие {backupLabel}.",
+      "thereIsNoBackupYet": "Още няма резервно копие. Първото се прави веднага след стартирането на Postgres.",
+      "thereIsNoRestoredCopy": "Няма възстановено копие за изтриване.",
+      "thisPasswordWasAlreadyShown": "Тази парола вече е показана или е изтекла. Сменете я, за да получите нова.",
+      "thisServerHasNoBackup": "Този сървър няма хранилище за резервни копия, така че няма от какво да се възстанови.",
+      "useCapitalLettersDigitsAnd": "Използвайте главни букви, цифри и долни черти.",
+      "wouldChangeHowPsqlAnd": "{envKey} би променила начина, по който psql и драйверите се свързват. Използвайте URL променлива, например POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Невалидни логове на приложението."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Стойността не може да съдържа нови редове.",
+      "addAVariable": "Добавете променлива.",
+      "alreadyRoutesToAnApp": "{domain} вече води към приложение. Първо го премахнете оттам.",
+      "anAppHasAtMost": "Приложението има най-много {MAX_ENV_VARS} променливи.",
+      "anAppNamedAlreadyExists": "Приложение с име „{slug}“ вече съществува. Изберете друго име.",
+      "appAlreadyBuildsFromGit": "Приложението „{name}“ вече се изгражда от git. Сменете клона му с app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Приложението „{name}“ вече изпълнява образи от CI.",
+      "appAlreadyRunsOnServer": "Приложението „{name}“ вече работи на сървъра „{name2}“.",
+      "appDeploysThroughThisConnection": "Приложението „{name}“ се внедрява през тази връзка. Първо изтрийте приложението.",
+      "appHasADatabaseOn": "Приложението „{name}“ има база данни в споделения Postgres на сървъра. Първо я премахнете с remove_app_database (данните ѝ се изтриват), след това изтрийте приложението.",
+      "appHasAMoveThat": "Преместването на приложението „{name}“ не завърши. Първо го повторете с move_app.",
+      "appHasAMoveTo": "Преместването на приложението „{name}“ на сървъра „{value}“ не завърши. Първо повторете това преместване.",
+      "appHasNo": "Приложението „{name}“ няма {missing}.",
+      "appHasNoDomain": "Приложението „{name}“ няма домейн {domain}.",
+      "appHasNoImageYet": "Приложението „{name}“ още няма образ. Вашият CI го внедрява през deploy hook.",
+      "appHasNoImageYet2": "Приложението „{name}“ още няма образ.",
+      "appHasNoRepositoryYet": "Приложението „{name}“ още няма хранилище. Подайте connectionId и repo.",
+      "appHasNotBeenDeployed": "Приложението „{name}“ още не е внедрено.",
+      "appHasRestoredCopiesRemove": "Приложението „{name}“ има възстановени копия ({value}). Първо ги премахнете: преместването взима само собствената база данни на приложението.",
+      "appIsAlreadyMoving": "Приложението „{name}“ вече се премества.",
+      "appIsMovingToAnother": "Приложението „{name}“ се премества на друг сървър. Опитайте отново, когато преместването приключи.",
+      "appNotFound": "Приложението не е намерено.",
+      "appRunsImagesFromCi": "Приложението „{name}“ изпълнява образи от CI, затова Soroi Deploy не го изгражда и неговите {names} няма да се приложат. От настройките за изграждане приложенията с образи използват само startCommand: той заменя CMD на всеки образ. За да изграждате отново на сървъра, използвайте app_change_source.",
+      "appServerFailedToSet": "Настройването на сървъра за приложения „{name}“ е неуспешно{value} Пуснете нов сървър за приложения.",
+      "appServerIsStillSetting": "Сървърът за приложения „{name}“ още се настройва. Опитайте отново, когато е готов.",
+      "appServersAreNotAvailable": "Сървърите за приложения не са налични в момента. Опитайте по-късно.",
+      "appUsesAnotherAppS": "Приложението „{name}“ използва базата данни на друго приложение ({value}). Първо прекратете този достъп с unshare_app_database: базата данни остава на собствения си сървър.",
+      "appsTheSharedPostgresAnd": "Приложенията ({formatMb}), споделеният Postgres ({formatMb2}) и системата ({formatMb3}) имат нужда от повече от {formatMb4} на сървъра: увеличете сървъра или преместете приложение на нов сървър.",
+      "atMostVariables": "Най-много {MAX_ENV_VARS} променливи.",
+      "cpuAveragedAndMemoryOver": "CPU е средно {Math}%, а паметта {Math2}% за 24 ч: на този сървър има място за още приложения.",
+      "cpuAveragedOver24H": "{serverName}: CPU е средно {Math}% за 24 ч. Може да има нужда от по-голям сървър.",
+      "deploymentHasNoImageTo": "Внедряване №{number} няма образ за повторно изпълнение.",
+      "deploymentIsAlreadyLive": "Внедряване №{number} вече е активно.",
+      "deploymentNeverWentLiveSo": "Внедряване №{number} никога не е било активно, затова няма към какво да се върнете.",
+      "deploymentNotFound": "Внедряването не е намерено.",
+      "deploymentOfAppIsStill": "Внедряване №{number} на приложението „{name}“ още тече. Преместете приложението, когато приключи.",
+      "domainNotFound": "Домейнът не е намерен.",
+      "enterADomainLikeShop": "Въведете домейн като shop.example.com.",
+      "enterAName": "Въведете име.",
+      "gitConnectionNotFound": "Git връзката не е намерена.",
+      "githubDidNotConfirmThat": "GitHub не потвърди, че можете да управлявате тази инсталация.",
+      "githubIsNotSetUp": "GitHub не е настроен на този сървър на Soroi Deploy.",
+      "githubSentNoInstallation": "GitHub не изпрати инсталация.",
+      "gitlabDidNotAcceptThe": "GitLab не прие влизането. Опитайте отново.",
+      "gitlabDidNotGrantAccess": "GitLab не предостави достъп.",
+      "gitlabIsNotSetUp": "GitLab не е настроен на този сървър на Soroi Deploy.",
+      "giveTheBranchOfTo": "Посочете клона на {repo} за внедряване.",
+      "hasACnameRecordDelete": "{domain} има CNAME запис. Първо го изтрийте в „Домейни“ или използвайте друг домейн.",
+      "imageAppsDeployImagesNot": "Приложенията с образи внедряват образи, а не commit-и.",
+      "isNotSetUpOn": "{value} не е настроен на този сървър на Soroi Deploy.",
+      "isReservedUseYourOwn": "{domain} е запазен. Използвайте свой домейн.",
+      "last7Days": "{name}: {parts} (последните 7 дни).",
+      "malformedLogChunk": "Невалиден фрагмент от лог.",
+      "memoryUseAveragedOver24": "{serverName}: използването на памет е средно {Math}% за 24 ч. Може да има нужда от по-голям сървър.",
+      "notASafePostgresIdentifier": "Това не е безопасен идентификатор за Postgres.",
+      "notAValidBranchName": "Това не е валидно име на клон.",
+      "notAValidImageReference": "Това не е валидна препратка към образ.",
+      "notAnOpensshHostKey": "Това не е ред с ключ на хост за OpenSSH.",
+      "nothingChanges": "Нищо не се променя.",
+      "onlyAppsThatDeployFrom": "Само приложенията, които се внедряват от git, имат клон.",
+      "otherAppsUseTheDatabase": "Други приложения използват базата данни на приложението „{name}“ ({value}). Първо прекратете достъпа им с unshare_app_database: на друг сървър биха го загубили.",
+      "serverHasNoPublicIp": "Сървърът „{name}“ няма публичен IP, затова домейн не може да го достигне.",
+      "serverHasOfMemoryIts": "Сървърът „{name}“ има {formatMb} памет. Приложенията му използват {formatMb2}, системата запазва {formatMb3}{value}, а приложението „{name2}“ се нуждае от {formatMb4}. Увеличете сървъра или намалете лимита на паметта на приложението.",
+      "serverHasOfMemoryReserved": "Сървърът „{name}“ има {formatMb} памет. Резервираните приложения биха заели {formatMb2}, системата запазва {formatMb3}{value}. Превключете на автоматичен режим приложенията, които предимно бездействат, резервирайте по-малко или увеличете сървъра.",
+      "serverIsNotAnApp": "Сървърът „{name}“ не е сървър за приложения. Приложенията работят само на сървъри, стартирани с включена опция „Сървър за приложения“, която инсталира Docker, Caddy и агента на Soroi Deploy. Стартирайте нов сървър с нея или изберете друг сървър.",
+      "serverNotFound": "Сървърът не е намерен.",
+      "soroiDeployCannotFindIn": "Soroi Deploy не може да намери {ref} в {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy не може да хоства {zoneName}: друго работно пространство я хоства или домейн около нея. Използвайте dns „external“ и сами насочете домейна към сървъра.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy не може да достигне GitLab с тази връзка. Свържете GitLab отново.",
+      "soroiDeployCannotReachThe": "Soroi Deploy не може да достигне хранилището. Проверете дали неговото GitHub App все още е инсталирано с достъп до него.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy не вижда хранилището „{fullName}“ през тази връзка.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy не вижда тази инсталация на GitHub.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy не знае коя версия на приложението „{name}“ работи сега. Внедрете го веднъж, после го преместете.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy не успя да добави webhook към {repoFullName}. Нужна ви е ролята Maintainer в този проект.",
+      "soroiDeployCouldNotSave": "Soroi Deploy не успя да запази променливите сега. Опитайте отново.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy се нуждае от около час данни, преди да дава съвети.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Приложението отговаря с HTTP {status}.",
+      "theAppDidNotStart": "Приложението не стартира отново на стария сървър. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Приложението не стартира отново на стария сървър: {value}",
+      "theAppSGitConnection": "Git връзката на приложението е премахната. Свържете хранилището отново.",
+      "theDeployTookTooLong": "Внедряването отне твърде дълго. Агентът на сървъра не докладва резултат.",
+      "theGithubAppWasUninstalled": "GitHub App е деинсталирано.",
+      "theLinkExpiredOrBelongs": "Връзката е изтекла или принадлежи на друг човек. Започнете отново от Soroi Deploy.",
+      "theServerOfAppIs": "Сървърът на приложението „{appName}“ вече не съществува.",
+      "theServerOfAppIs2": "Сървърът на приложението „{name}“ вече не съществува.",
+      "theSoroiDeployAgentOn": "Агентът на Soroi Deploy на сървъра „{name}“ е твърде стар, за да мести приложения. Той се обновява след следващото внедряване на Soroi Deploy. Тогава опитайте отново.",
+      "theValuesAreNoLonger": "Стойностите вече не са налични. Изпратете ги отново.",
+      "theValuesDoNotMatch": "Стойностите не съвпадат с планираните ключове. Изпратете ги отново.",
+      "thisAppHasNoRepository": "Това приложение няма хранилище. Свържете такова в настройките му.",
+      "thisDeployTokenDeploysOnly": "Този токен за внедряване внедрява само приложението „{slug}“.",
+      "thisGithubInstallationBelongsTo": "Тази инсталация на GitHub принадлежи на друго работно пространство.",
+      "thisGithubInstallationIsAlready": "Тази инсталация на GitHub вече е свързана.",
+      "thisGithubInstallationIsOlder": "Тази инсталация на GitHub е по-стара от час. Деинсталирайте приложението в GitHub и го инсталирайте отново от Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Този сървър няма по-голям тип, към който да премине: преместете приложение на нов сървър.",
+      "thisTokenMayNotDeploy": "Този токен не може да внедрява „{slug}“. Добавете приложението към токена в Настройки.",
+      "tokenNotFound": "Токенът не е намерен.",
+      "tooManyLinesInOne": "Твърде много редове в една заявка.",
+      "useAFolderBelowE": "Използвайте папка под /, напр. /app/data.",
+      "useAnAbsolutePathInside": "Използвайте абсолютен път в контейнера, напр. /app/data.",
+      "useAtMost40Characters": "Използвайте най-много 40 знака.",
+      "useLowercaseLettersDigitsAnd": "Използвайте малки букви, цифри и тирета. Започнете и завършете с буква или цифра.",
+      "useTheFull40Character": "Използвайте пълния 40-знаков SHA на commit.",
+      "useTheRegistryHostE": "Използвайте хоста на регистъра, напр. „ghcr.io“.",
+      "useTheRepositoryPathE": "Използвайте пътя на хранилището, напр. „acme/web“.",
+      "useUpperCaseLettersDigits": "Използвайте главни букви, цифри и долни черти. Започнете с буква или долна черта."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Въведете числовия ID на Storage Box.",
+      "notAHostKey": "Не е ключ на хост: {line}",
+      "paste1To10Host": "Поставете от 1 до 10 ключа на хост, напр. изхода на ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Изберете проект с предназначение Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy вече използва този Storage Box.",
+      "theStorageBoxIsNot": "Storage Box още не е готов.",
+      "thisProjectHasNoStorage": "Този проект няма Storage Box с този ID.",
+      "useLowercaseLettersDigitsAnd": "Използвайте малки букви, цифри и -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Първо добавете карта. Платените ресурси изискват карта в Плащания.",
+      "addACardInBilling": "Първо добавете карта в Плащания.",
+      "anInvoiceIsUnpaidPay": "Има неплатена фактура. Платете я или обновете картата си в Плащания, преди да добавите платени ресурси.",
+      "cardPaymentsAreNotSet": "Плащанията с карта не са настроени на този сървър на Soroi Deploy.",
+      "dedicatedVcpuCcxServersUnlock": "Сървърите с дедикиран vCPU (CCX) се отключват след първата ви платена фактура. Изберете тип със споделен vCPU или попитайте поддръжката.",
+      "enterAVatIdLike": "Въведете ДДС номер като DE123456789.",
+      "enterAWholeNumberOf": "Въведете цяло число центове.",
+      "enterAnEuVatId": "Въведете ДДС номер от ЕС с префикс на държавата, напр. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Само собствениците и администраторите могат да променят плащанията.",
+      "pricesAreUnavailableRightNow": "Цените не са налични в момента. Опитайте отново след минута.",
+      "quotaReachedThisWorkspaceMay": "Квотата е достигната: това работно пространство може да използва {value} {value2} и използва {value3}. Премахнете нещо или помолете поддръжката да увеличи лимита.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy се нуждае от адреса ви за фактуриране, за да добави ДДС. Добавете картата си отново в Плащания с нейния адрес.",
+      "theCapCanBeAt": "Таванът може да е най-много {formatCents}. Помолете поддръжката за по-висок лимит.",
+      "thePaymentIsStillProcessing": "Плащането все още се обработва. Опитайте отново след минута.",
+      "thisChangeWouldTakeThis": "Тази промяна би довела месеца до {formatCents} ({formatCents2} прогноза + {formatCents3}), над тавана ви на разходи от {formatCents4}. Увеличете тавана в Плащания или премахнете нещо.",
+      "thisPaymentWasCanceledPlan": "Това плащане е отменено. Планирайте го отново.",
+      "useAtMostCharacters": "Използвайте най-много {COMPANY_NAME_MAX} знака.",
+      "yourCardWasDeclinedAdd": "Картата ви е отхвърлена. Добавете нова карта в Плащания."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Приложението „{name}“ вече използва bucket „{name2}“. Първо го откачете.",
+      "appHasNoBucket": "Приложението „{name}“ няма bucket.",
+      "bucketIsAttachedToDetach": "Bucket „{name}“ е закачен към: {value}. Първо го откачете.",
+      "bucketIsNotEmptyDelete": "Bucket „{name}“ не е празен. Първо изтрийте файловете му, после изтрийте bucket.",
+      "bucketIsNotEmptyDelete2": "Bucket „{name}“ не е празен. Първо изтрийте файловете му.",
+      "bucketNotFound": "Bucket не е намерен.",
+      "bucketsAreNotAvailableOn": "Bucket не са налични в този Soroi Deploy.",
+      "doNotStartWithXn": "Не започвайте с xn--.",
+      "startAndEndWithA": "Започнете и завършете с буква или цифра.",
+      "theBucketNameIsTaken": "Името на bucket „{name}“ е заето. Изберете друго.",
+      "thisEndingIsReserved": "Това окончание е запазено.",
+      "useAtLeast3Characters": "Използвайте поне 3 знака.",
+      "useAtMost63Characters": "Използвайте най-много 63 знака.",
+      "useLowercaseLettersNumbersAnd": "Използвайте само малки букви, цифри и тирета."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Сертификат с име „{name}“ вече съществува. Изберете друго име.",
+      "addAtLeastOneDomain": "Добавете поне един домейн.",
+      "certificateIsInUseBy": "Сертификатът „{name}“ се използва от балансьор на натоварването.",
+      "certificateIsInUseRemove": "Сертификатът „{name}“ се използва{value}. Първо го премахнете от HTTPS услугите.",
+      "certificateNotFound": "Сертификатът не е намерен.",
+      "isNotADomainName": "{value} не е име на домейн. Използвайте напр. example.com или *.example.com.",
+      "notInADnsZone": "Тези домейни не са в DNS зона на това работно пространство: {outside}. Първо създайте зоната.",
+      "pasteAPemCertificateThat": "Поставете PEM сертификат, който започва с -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Поставете некриптиран PEM частен ключ, който започва с -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy не успя да качи сертификата сега. Опитайте отново.",
+      "theCertificateIsNotValid": "Сертификатът не е валиден PEM.",
+      "theCertificateIsTooLarge": "Сертификатът е твърде голям.",
+      "thePrivateKeyDoesNot": "Частният ключ не принадлежи на този сертификат.",
+      "thePrivateKeyIsGone": "Частният ключ вече го няма. Качете сертификата отново в Soroi Deploy.",
+      "thePrivateKeyIsToo": "Частният ключ е твърде голям.",
+      "thisCertificateHasExpiredUpload": "Този сертификат е изтекъл. Качете валиден.",
+      "useAtMost100Domains": "Използвайте най-много 100 домейна."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Изходящият TCP порт {blocked} е блокиран в Soroi Deploy, за да се предотврати спам. Използвайте услуга за доставка на имейли на порт 587.",
+      "portIsNotValidUse": "Портът „{value}“ не е валиден. Използвайте порт като 443 или диапазон като 1024-5000.",
+      "theChangeFailedInThe": "Промяната в облака не успя: {value}. Опитайте отново.",
+      "theCloudSaid": "{what} Отговор на облака: {message}.",
+      "thisIsPartOfManage": "Това е част от {label}. Управлявайте го на страницата на неговата база данни."
+    },
+    "common": {
+      "signInToContinue": "Влезте, за да продължите.",
+      "somethingWentWrongTryAgain": "Нещо се обърка. Опитайте отново."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "База данни с име „{name}“ вече съществува. Изберете друго име.",
+      "backupDoesNotExist": "Резервното копие {backupLabel} не съществува.",
+      "bothDatabasesNeedTheirServers": "И двете бази данни се нуждаят от своите сървъри и мрежа.",
+      "databaseHasNoFinishedBackup": "Базата данни „{name}“ още няма завършено резервно копие. Възстановяването изисква такова.",
+      "databaseHasNoFirewallYet": "Базата данни „{name}“ още няма защитна стена.",
+      "databaseHasNoServerYet": "Базата данни „{name}“ още няма сървър.",
+      "databaseIsItCannotTake": "Базата данни „{name}“ е в състояние {status}. Сега не може да приеме тази промяна.",
+      "databaseNotFound": "Базата данни не е намерена.",
+      "giveANewVolumeSize": "Задайте нов размер на тома, нов тип сървър или и двете.",
+      "isNotAvailableInRight": "{value} не е наличен в {cityOf} в момента. Изберете друг размер или местоположение.",
+      "malformedBootstrapRequest": "Грешна bootstrap заявка.",
+      "malformedPollRequest": "Грешна заявка за проверка.",
+      "malformedResult": "Грешен резултат.",
+      "managedDatabasesAreNotAvailable": "Управляваните бази данни още не са налични в {cityOf}. Резервните копия се нуждаят там от bucket за съхранение.",
+      "managedDatabasesAreNotAvailable2": "Управляваните бази данни не са налични в момента. Опитайте по-късно.",
+      "managedDatabasesRunOnX86": "Управляваните бази данни работят само на x86 типове сървъри.",
+      "namesCannotStartWithPg": "Имената не могат да започват с pg_.",
+      "networkHasNoSubnetIn": "Мрежата „{name}“ няма подмрежа в {zone}. Първо добавете такава или изберете друга мрежа.",
+      "networkNotFound": "Мрежата не е намерена.",
+      "pickATimeBetweenAnd": "Изберете час между {earliest} и {latest}.",
+      "postgresNamesHaveAtMost": "Имената в Postgres са най-много 63 знака.",
+      "publicAccessNeedsAtLeast": "Публичният достъп изисква поне един разрешен CIDR диапазон, напр. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Размерите и цените не са налични в момента. Опитайте отново след минута.",
+      "soroiDeployFoundNoFree": "Soroi Deploy не намери свободен частен диапазон за мрежа по подразбиране. Изберете мрежа.",
+      "theBackupsOfWereDeleted": "Резервните копия на „{name}“ са изтрити.",
+      "theLatestRestoreMissesRecent": "{name}: на последното възстановяване липсват скорошни записи.",
+      "theOriginalDatabaseIsGone": "Оригиналната база данни я няма или вече е заменена.",
+      "theRestoreStoppedShortOf": "{name}: възстановяването спря преди целевото време.",
+      "theRestoreWentPastIts": "{name}: възстановяването мина отвъд целевото време.",
+      "theServerDidNotReach": "Сървърът не достигна „{status}“ за 5 минути. Опитайте отново.",
+      "theVolumeHasGbVolumes": "Томът е {volumeGb} GB. Томовете могат само да растат, затова изберете повече.",
+      "theWorkerReportedNoChecks": "Workerът не докладва проверки.",
+      "thisNameIsReservedBy": "Това име е запазено от Soroi Deploy.",
+      "unknownLocation": "Непознато местоположение.",
+      "unknownServerType": "Непознат тип сървър „{serverType}“.",
+      "useLowercaseLettersDigitsAnd": "Използвайте малки букви, цифри и долни черти. Започнете с буква или долна черта."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "CNAME има точно една стойност.",
+      "addAtLeastOneValue": "Добавете поне една стойност.",
+      "enterADomainName": "Въведете име на домейн.",
+      "enterADomainNameSuch": "Въведете име на домейн като example.com.",
+      "enterANameOrFor": "Въведете име или „@“ за самия домейн.",
+      "enterAWholeNumberOf": "Въведете цяло число секунди.",
+      "hasARecordACname": "{fullRecordName} има запис {type}. CNAME не може да споделя името си с други записи.",
+      "isNotAHostName": "{value} не е име на хост.",
+      "isNotAnIpv4Address": "{value} не е IPv4 адрес.",
+      "isNotAnIpv6Address": "{value} не е IPv6 адрес.",
+      "pasteAZonefile": "Поставете файл на зона.",
+      "recordNotFound": "Записът не е намерен.",
+      "soroiDeployCannotHostIt": "Soroi Deploy не може да хоства {name}: той или домейн около него вече е зона в Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy не може да хоства {name}. Изберете домейн, който е ваш.",
+      "theDomainItselfCannotHave": "Самият домейн не може да има записи {type}. Използвайте A, AAAA или друго име.",
+      "theZoneSOwnNs": "Собствените NS записи на зоната остават. Зоната се нуждае от тях.",
+      "theZonefileIsTooLarge": "Файлът на зоната е твърде голям.",
+      "thisDoesNotLookLike": "Това не прилича на файл на зона. Записите изглеждат така: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Използвайте поне {MIN_TTL} секунди.",
+      "useAtMost200Characters": "Използвайте най-много 200 знака.",
+      "useAtMost4000Characters": "Използвайте най-много 4000 знака.",
+      "useAtMost50Values": "Използвайте най-много 50 стойности.",
+      "useAtMostSeconds": "Използвайте най-много {MAX_TTL} секунди.",
+      "useLettersDigitsAndDots": "Използвайте букви, цифри, „-“, „_“ и точки, напр. www или _dmarc. Използвайте „@“ за самия домейн.",
+      "zoneNotFound": "Зоната не е намерена."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Първо добавете данните на собственика на домейна (Домейни → Намери домейн → Купи). Домейните се регистрират на името на собственика.",
+      "badPayload": "Грешно съдържание.",
+      "badSignature": "Грешен подпис.",
+      "buyTheDomainItselfE": "Купете самия домейн, напр. example.com, а не поддомейн.",
+      "cannotBeMovedToSoroi": "{domain} не може да бъде преместен в Soroi Deploy.",
+      "cannotBeRegistered": "{domain} не може да бъде регистриран.",
+      "domainBuyingIsNotConfigured": "Купуването на домейни не е настроено на този сървър на Soroi Deploy.",
+      "enterAnEmailAddress": "Въведете имейл адрес.",
+      "enterTheAuthCodeFrom": "Въведете кода за упълномощаване от текущия си регистратор.",
+      "enterTheCity": "Въведете града.",
+      "enterTheOwnerSFull": "Въведете пълното име на собственика.",
+      "enterThePostalCode": "Въведете пощенския код.",
+      "enterTheStreetAddress": "Въведете адреса.",
+      "isAPremiumNameSoroi": "{domain} е премиум име. Soroi Deploy не продава премиум домейни.",
+      "isAPremiumNameSoroi2": "{domain} е премиум име. Soroi Deploy не приема премиум домейни.",
+      "isAlreadyInSoroiDeploy": "{domain} вече е в Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} вече е регистриран.",
+      "isAlreadyRegisteredInSoroi": "{domain} вече е регистриран в Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} не е домейн, който Soroi Deploy може да приеме.",
+      "isNotRegisteredYetBuy": "{domain} още не е регистриран. Вместо това го купете с Намери домейн.",
+      "notConfigured": "Не е настроено.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (този сървър на Soroi Deploy)",
+      "onlyOperatorsSuspendDomains": "Само операторите спират домейни.",
+      "onlyOwnersAndAdminsCan": "Само собствениците и администраторите могат да правят това.",
+      "pickACountry": "Изберете държава.",
+      "planNotFound": "Планът не е намерен.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy още не може да прехвърля .{tld} домейни.",
+      "soroiDeployDoesNotSell": "Soroi Deploy не продава .{tld} домейни.",
+      "soroiDeployDoesNotTake": "Soroi Deploy не приема .{tld} домейни.",
+      "startWithAndTheCountry": "Започнете с + и кода на държавата, после интервал и номера, напр. +372 5551234.",
+      "theOwnerDetailsDoNot": "Данните на собственика не пасват за .{tld}: {problems}",
+      "thePurchaseStopped": "Покупката спря.",
+      "theRegistrarDidNotAnswer": "Регистраторът не отговори за {domain}. Опитайте отново.",
+      "theRegistrarDidNotAnswer2": "Регистраторът не отговори: {value}",
+      "theRegistrarHasNoPrice": "Регистраторът няма цена за {domain}.",
+      "theRegistryDidNotAnswer": "Регистърът не отговори за {domain}. Опитайте отново след минута.",
+      "theRenewalPriceWentUp": "Цената за подновяване се повиши до €{value}. Планирайте подновяването отново.",
+      "theSuspensionDidNotRun": "Спирането не се изпълни.",
+      "theTransferStopped": "Прехвърлянето спря.",
+      "thisAuthCodeIsToo": "Този код за упълномощаване е твърде дълъг.",
+      "thisRegistrarGivesTheTransfer": "Този регистратор дава кода за прехвърляне само чрез поддръжката. Свържете се с поддръжката на Soroi Deploy.",
+      "thisWouldTakeDomainSpending": "Това би довело разходите за домейни за последните 12 месеца до {euros}, над годишния лимит за домейни от {euros2}. Помолете поддръжката да го увеличи.",
+      "transferTheDomainItselfE": "Прехвърлете самия домейн, напр. example.com, а не поддомейн.",
+      "typeAName": "Въведете име.",
+      "unknownDomain": "Непознат домейн.",
+      "useLettersDigitsAndHyphens": "Използвайте букви, цифри и тирета.",
+      "yourCardWasRefunded": "{message} Сумата е възстановена по картата ви."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Защитна стена с име „{name}“ вече съществува. Изберете друго име.",
+      "addAtLeastOneIp": "Добавете поне един IP диапазон, напр. 0.0.0.0/0 и ::/0 за всички.",
+      "alreadyFirewallsIncludingTheSoroi": "Достигнат е лимитът на защитни стени на {serverList}: сървърът може да има {MAX_FIREWALLS_PER_SERVER} защитни стени, включително защитата на изходящия трафик на Soroi Deploy. Първо премахнете една.",
+      "enterAPortSuchAs": "Въведете порт като 22, диапазон като 1024-5000 или any.",
+      "firewallAlreadyProtects": "Защитната стена „{name}“ вече защитава {serverList}.",
+      "firewallDoesNotProtect": "Защитната стена „{name}“ не защитава {serverList}.",
+      "firewallNotFound": "Защитната стена не е намерена.",
+      "hasNoPortsLeaveThe": "{value} няма портове. Оставете порта празен.",
+      "portIsNotValidUse": "Портът „{port}“ не е валиден. Използвайте порт от 1 до 65535 или диапазон като 1024-5000.",
+      "rule": "Правило {value}: {value2}",
+      "useAtMost100Ip": "Използвайте най-много 100 IP диапазона на правило.",
+      "useAtMost255Characters": "Използвайте най-много 255 знака.",
+      "useAtMostRules": "Използвайте най-много {MAX_FIREWALL_RULES} правила."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "Вече има IP с име „{name}“. Изберете друго име.",
+      "enterAHostNameSuch": "Въведете име на хост като mail.example.com.",
+      "enterAnIpAddress": "Въведете IP адрес.",
+      "floatingIpNotFound": "Плаващият IP не е намерен.",
+      "isAlreadyAssignedUnassignIt": "{label} вече е присвоен. Първо премахнете присвояването.",
+      "isAlreadyOnServer": "{label} вече е на сървъра „{name}“.",
+      "isInAndServerIs": "{label} е в {cityOf}, а сървърът „{name}“ е в {cityOf2}. Основният IP остава в своето местоположение.",
+      "isNotAssignedToA": "{label} не е присвоен на сървър.",
+      "livesInNetworkZoneServer": "{label} е в мрежовата зона {value}. Сървърът „{name}“ е в {value2}. Изберете сървър в {value3}.",
+      "powerOffServerFirst": "Първо изключете сървъра „{name}“. {what}",
+      "primaryIpNotFound": "Основният IP не е намерен.",
+      "serverAlreadyHasThePrimary": "Сървърът „{name}“ вече има основен {ipTypeLabel} {current}. Първо премахнете това присвояване.",
+      "theAddressIsNotPart": "Адресът {address} не е част от {ip}.",
+      "useAtMost253Characters": "Използвайте най-много 253 знака."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Вече има балансьор на натоварването с име „{name}“. Изберете друго име.",
+      "allowsServicesAndTargetsHas": "{typeLabel} позволява {services} услуги и {targets} цели. „{name}“ има {length} и {length2}.",
+      "anHttpHealthCheckNeeds": "HTTP проверката на състоянието изисква път.",
+      "anHttpsServiceNeedsA": "HTTPS услугата изисква сертификат.",
+      "enterAPortNumber": "Въведете номер на порт.",
+      "loadBalancerNotFound": "Балансьорът на натоварването не е намерен.",
+      "networkHasNoSubnetIn": "Мрежата „{name}“ няма подмрежа в {value}. Първо добавете такава.",
+      "onlyHttpsServicesRedirectHttp": "Само HTTPS услугите пренасочват HTTP.",
+      "onlyHttpsServicesUseCertificates": "Само HTTPS услугите използват сертификати.",
+      "serverAndShareNoNetwork": "Сървърите „{name}“ и „{name2}“ нямат обща мрежа. Свържете двата към една мрежа или използвайте публичен IP.",
+      "serverIsAlreadyATarget": "Сървърът „{name}“ вече е цел на „{name2}“.",
+      "serverIsNotATarget": "Сървърът „{name}“ не е цел на „{name2}“.",
+      "tcpServicesHaveNoSticky": "TCP услугите нямат постоянни сесии.",
+      "thePathStartsWith": "Пътят започва с „/“.",
+      "useAPortFrom1": "Използвайте порт от 1 до 65535.",
+      "useCodesLike200Or": "Използвайте кодове като „200“ или „2??“.",
+      "useLettersDigitsAnd": "Използвайте букви, цифри, - и _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Вече има мрежа с име „{name}“. Изберете друго име.",
+      "detachFromTheSubnetFirst": "Първо откачете {value} от подмрежата.",
+      "enterAnIpRange": "Въведете IP диапазон.",
+      "enterAnIpv4AddressSuch": "Въведете IPv4 адрес като 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Въведете IPv4 адрес като 10.0.1.5.",
+      "networkHasNoSubnet": "Мрежата „{name}“ няма подмрежа {ipRange}.",
+      "networkStillHasDetachThem": "Към мрежата „{name}“ все още има свързани сървъри: {serverList}. Първо ги откачете.",
+      "pickAServer": "Изберете сървър.",
+      "serverAlreadyUsesPickAnother": "Сървърът „{name}“ вече използва {ip}. Изберете друг IP.",
+      "serverIsAlreadyInNetwork": "Сървърът „{name}“ вече е в мрежата „{name2}“.",
+      "serverIsInNetworkZone": "Сървърът „{name}“ е в мрежовата зона {value}. Мрежата „{name2}“ няма подмрежа там. Първо добавете подмрежа в {value2}.",
+      "serverIsNotInNetwork": "Сървърът „{name}“ не е в мрежата „{name2}“.",
+      "theIpIsNotInside": "IP {ip} не е в нито една подмрежа в {zone}. Използвайте IP от {value}.",
+      "theIpIsReservedFor": "IP {ip} е запазен за мрежата и нейния шлюз. Изберете друг IP.",
+      "thePrefixOfMustBe": "Префиксът за „{value}“ може да е най-много /{bits}.",
+      "theRangeOverlapsTheSubnet": "Диапазонът {ipRange} се припокрива с подмрежата {subnetLabel}.",
+      "useAPrefixFromTo": "Използвайте префикс от /{min} до /{max}.",
+      "useAPrivateRangeInside": "Използвайте частен диапазон в 10.0.0.0/8, 172.16.0.0/12 или 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Използвайте IPv4 диапазон /{SUBNET_PREFIX_MAX} или по-голям.",
+      "useAtMostCharacters": "Използвайте най-много {MAX_RESOURCE_NAME_LENGTH} знака.",
+      "useLettersDigitsDotsDashes": "Използвайте букви, цифри, точки, тирета и долни черти. Започнете и завършете с буква или цифра."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucket отговори с {status}.",
+      "theBucketCouldNotBe": "Bucket не беше достъпен.",
+      "theTargetMustBeAn": "Целта трябва да е абсолютен път до нова или празна папка. Възстановяването никога не пише в съществуваща папка."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Пакетът има най-много {MAX_BUNDLE_STEPS} стъпки.",
+      "aBundleNeedsAStep": "Пакетът изисква стъпка.",
+      "approveDestructivePlansOneAt": "Одобрявайте разрушителните планове един по един: {value}.",
+      "destructiveChangesNeedApprovalIn": "Разрушителните промени изискват одобрение в Soroi Deploy.",
+      "itWouldNowCostMore": "Сега би струвало повече, отколкото одобрихте. Планирайте отново.",
+      "itWouldNowDeleteOr": "Сега би изтрило или заменило нещо. Планирайте отново.",
+      "itWouldNowNeedApproval": "Сега би изисквало одобрение. Планирайте отново.",
+      "paidChangesFromAgentsNeed": "Платените промени от агенти изискват одобрение в Soroi Deploy.",
+      "stepHasNoResultYet": "Стъпката „{step}“ все още няма резултат.",
+      "stepKeyIsUsedTwice": "Ключът на стъпка „{key}“ е използван два пъти.",
+      "stepOfFailed": "Стъпка {value} от {length} ({title}) не успя: {message} {kept}",
+      "stepRefersToWhichDoes": "Стъпката „{key}“ сочи към „{step}“, която не се изпълнява преди нея.",
+      "stepReturnedNo": "Стъпката „{step}“ не върна {value}.",
+      "theStoredInputDoesNot": "Запазените входни данни не съвпадат с плана. Планирайте промяната отново.",
+      "thisChangeCostsMoreThan": "Тази промяна струва повече от остатъка от месечния лимит на разходите на токена.",
+      "thisPlanExpiredPlanThe": "Този план изтече. Планирайте промяната отново.",
+      "thisPlanIsAlready": "Този план вече е {status}.",
+      "thisPlanIsNoLonger": "Този план вече не чака.",
+      "thisPlanIsWaitingFor": "Този план чака одобрение.",
+      "thisTokenIsReadOnly": "Този токен е само за четене. Създайте токен за четене и запис за промени.",
+      "thisTokenIsReadOnly2": "Този токен е само за четене.",
+      "thisWorkspaceIsSuspended": "Това работно пространство е спряно.",
+      "unknownOperation": "Неизвестна операция „{operation}“."
+    },
+    "patching": {
+      "asksForSetItTo": "Изисква {label} {requested}{where}. Задайте {name} и Soroi Deploy го поправя сам.",
+      "doesNotHave": "Няма {value}",
+      "doesNotNeedARestart": "{name} не се нуждае от рестартиране.",
+      "has": "Има {name} {installed}",
+      "hasInstallsByItselfWith": "Има {name} {installed}. {fixVersion} се инсталира само с ежедневните актуализации за сигурност",
+      "hasNotReportedItsPackages": "Още не е съобщил пакетите си. Агентът му скоро се актуализира",
+      "notFound": "{what} не е намерено.",
+      "patchedAutomaticallyOn": "Автоматично поправено на {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Автоматично поправено на {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Автоматично поправено на {serverName}: {label} {version}",
+      "patchedOnPostgres": "Поправено на {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres още не е съобщил версията си",
+      "postgresOnAlreadyRunsThe": "Postgres на {name} вече работи с {version}, най-новата в {version2}.",
+      "postgresOnIsNotReady": "Postgres на {name} не е готов.",
+      "postgresRestartsOnThePatched": "Postgres се рестартира на поправения образ",
+      "restartsOtherwiseItRestartsBy": "{value}. Рестартира {name}, {downtime}. Иначе се рестартира сам в {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Работи {label} {version}",
+      "runs2": "Работи {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Работи {label} {version}. {target} се инсталира само с ежедневните актуализации",
+      "runsKernel": "Работи ядро {kernel}",
+      "runsNewerThanTheFixed": "Работи {label} {version}, по-нова от поправените линии",
+      "runsNoFixedReleaseYet": "Работи {label} {version}. Поправена версия още няма",
+      "runsPostgres": "Работи Postgres {version}",
+      "runsPostgresNewerThanThe": "Работи Postgres {version}, по-нова от поправените линии",
+      "runsPostgresNoFixedRelease": "Работи Postgres {version}. Поправена версия още няма",
+      "runsPostgresWhichGetsNo": "Работи Postgres {version}, която не получава поправката. Нова основна версия изисква нов сървър",
+      "runsSoroiDeployBuildsIt": "Работи {label} {version}. Soroi Deploy го изгражда отново с {target} до един час, без прекъсване",
+      "runsTheFixIsOnly": "Работи {label} {version}. Поправката е само в друга основна версия. Soroi Deploy запазва тази и нейната поправка се инсталира сама, когато излезе",
+      "runsWhichGetsNoFix": "Работи {label} {version}, която няма да получи поправка. Преместете приложението на по-нова линия {label2}",
+      "setTheVersionToSo": "Задайте версията на {label} на {name}, за да я поправя Soroi Deploy сам.",
+      "sharedPostgres": "Споделен Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy все още не познава най-новата версия на Postgres {version}.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy изгражда отново {name} с най-новата поправка на {label}",
+      "soroiDeployRunsYourPushed": "Soroi Deploy пуска изпратения от вас образ такъв, какъвто е. Изградете го отново в CI с {label} {target} или по-нова.",
+      "theAutomaticBuildDidNot": "Автоматичното изграждане не донесе {label} {target}. Отворете журнала му за внедряване",
+      "theDockerfileSBaseImage": "Базовият образ в Dockerfile задава {label} {version}. Използвайте таг само с линията на версията и направете push.",
+      "theFixedKernelIsInstalled": "Поправеното ядро е инсталирано. {text}",
+      "theSoroiDeployAgentOn": "Агентът на Soroi Deploy на {name} първо обновява себе си. Опитайте отново след няколко минути.",
+      "ubuntuHasNotShippedThe": "Ubuntu още не е пуснал поправката. Тя ще се инсталира сама, когато излезе"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Вече има група за разполагане с име „{name}“. Изберете друго име.",
+      "placementGroupNotFound": "Групата за разполагане не е намерена.",
+      "placementGroupStillHasRemove": "Групата за разполагане „{name}“ все още има сървъри ({count}). Първо ги извадете от групата или ги изтрийте."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS не е JSON.",
+      "urlCannotEndWithA": "URL адресът не може да завършва с наклонена черта"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Разрешете поне 1 работно пространство.",
+      "allowAtMost10000Workspaces": "Разрешете най-много 10000 работни пространства.",
+      "enterAWholeNumber": "Въведете цяло число.",
+      "thisDoesNotLookLike": "Това не прилича на API токен на Hetzner.",
+      "useAtMost64Characters": "Използвайте най-много 64 знака."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Споделената база данни принадлежи на приложение. Добавете приложение или изберете база данни „dedicated“.",
+      "addAnSshKeyFirst": "Първо добавете SSH ключ. Soroi Deploy никога не задава root пароли, затова влизате с ключа.",
+      "noServerIsAvailableIn": "В {locationLabel} в момента няма наличен сървър {value}. Изберете друго местоположение или размер.",
+      "soroiDeployFoundNoFree": "Soroi Deploy не намери свободен частен диапазон за мрежата на проекта. Премахнете мрежа или настройте базата данни от страницата Бази данни.",
+      "ubuntuIsNotAvailableRight": "Ubuntu в момента не е наличен. Опитайте по-късно.",
+      "useAtMostCharacters": "Използвайте най-много {MAX_PROJECT_NAME_LENGTH} знака."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Сървър не може да преминава между x86 и Arm. Изберете тип със същата архитектура.",
+      "aServerNamedAlreadyExists": "Вече има сървър с име „{name}“ или чака наличност. Изберете друго име.",
+      "aServerNamedAlreadyExists2": "Вече има сървър с име „{name}“. Изберете друго име.",
+      "aServerNeedsAPublic": "Сървърът изисква публичен IP или частна мрежа. Включете IPv4 или IPv6 или изберете мрежа.",
+      "addAtLeastOneSsh": "Добавете поне един SSH ключ. Soroi Deploy никога не създава root пароли.",
+      "anAppServerNeedsAn": "Сървърът за приложения изисква образ на Ubuntu и сам задава своите потребителски данни.",
+      "anAppServerNeedsThe": "Сървърът за приложения изисква защитната стена „{WEB_FIREWALL_NAME}“. Изберете най-много {value} други защитни стени.",
+      "appServersRunOnX86": "Сървърите за приложения работят само на x86 типове сървъри. Изберете x86 тип, напр. CX23.",
+      "backupsAreAlreadyOnFor": "Резервните копия вече са включени за „{name}“.",
+      "checkTheServerDetailsAnd": "Проверете данните на сървъра и опитайте отново.",
+      "dedicatedVcpuServersUnlockAfter": "Сървърите със специален vCPU се отключват след първата ви платена фактура.",
+      "hasAGbDiskHas": "{label} има диск от {diskGb} GB. „{label2}“ има диск от {primaryDiskGb} GB.",
+      "hasAGbDiskHas2": "{value} има диск от {diskGb} GB. „{name}“ има диск от {primaryDiskGb} GB, затова може да премине само към типове с поне толкова.",
+      "imageIsNotAvailableFor": "Образът „{nameOrId}“ не е наличен за този сървър.",
+      "imageIsNotAvailableFor2": "Образът „{name}“ не е наличен за {arch} сървъри.",
+      "isInStockInNow": "{label} вече е наличен в {city}. Стартирайте го или променете размера веднага.",
+      "isNotAvailableInRight": "{value} в момента не е наличен в {cityOf}. Изберете друго местоположение или тип сървър.",
+      "isNotAvailableInRight2": "{value} в момента не е наличен в {cityOf}.",
+      "isNotSoldInPick": "{label} не се продава в {city}. Изберете друго местоположение или тип сървър.",
+      "itIsAlreadyCancelled": "Вече е отменено.",
+      "pickASystemImageOr": "Изберете системен образ или моментна снимка, от която да се стартира.",
+      "pickAtMostFirewalls": "Изберете най-много {MAX_TENANT_FIREWALLS_PER_SERVER} защитни стени.",
+      "queuedChangeNotFound": "Промяната в опашката не е намерена.",
+      "resizedToButTheServer": "Размерът е сменен на {value}, но сървърът не се стартира. Включете го от страницата на сървъра.",
+      "serverIsLaunchingButSoroi": "Сървърът „{name}“ се стартира, но Soroi Deploy не успя да включи резервните копия. Включете ги от страницата на сървъра.",
+      "serverTypesAndPricesAre": "Типовете сървъри и цените в момента не са налични. Опитайте отново след минута.",
+      "shutDownFirstTheServer": "Първо изключете „{name}“. Типът на сървъра се сменя само докато сървърът е изключен.",
+      "snapshotIsForServersIs": "Моментната снимка „{name}“ е за {value} сървъри. {value2} е {arch}.",
+      "snapshotIsNotReadyTo": "Моментната снимка „{name}“ не е готова за стартиране.",
+      "snapshotNeedsAGbDisk": "Моментната снимка „{name}“ изисква диск от {diskSizeGb} GB. {value} има {diskGb} GB. Изберете по-голям тип сървър.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy вече го е започнал, затова не може да се отмени.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy се рестартира, докато стартираше този сървър. Проверете списъка със сървъри, преди да го сложите отново в опашката.",
+      "theResizeDidNotFinish": "Промяната на размера не завърши до 20 минути. „{value}“ не беше приложен.",
+      "theServerDidNotShut": "Сървърът не се изключи до 5 минути, затова Soroi Deploy не промени размера му.",
+      "theServerNoLongerExists": "Сървърът вече не съществува.",
+      "unknownServerType": "Неизвестен тип сървър „{typeName}“.",
+      "userDataIsLimitedTo": "Потребителските данни са ограничени до 32 KiB.",
+      "volumeIsAttachedToAnother": "Томът „{name}“ е свързан с друг сървър. Първо го откачете.",
+      "volumeIsInAServer": "Томът „{name}“ е в {cityOf}. Сървърът може да използва само томове в своето местоположение."
+    },
+    "snapshots": {
+      "backupNotFound": "Резервното копие не е намерено.",
+      "enterADescription": "Въведете описание.",
+      "removeControlCharacters": "Премахнете управляващите знаци.",
+      "snapshotNotFound": "Моментната снимка не е намерена.",
+      "theSnapshotIsForServers": "Моментната снимка е за {architecture} сървъри, а „{serverName}“ е {architecture2}. Изберете сървър със същата архитектура.",
+      "theSnapshotIsNotReady": "Моментната снимка още не е готова. Опитайте отново, когато е налична.",
+      "theSnapshotNeedsAGb": "Моментната снимка изисква диск от {diskSizeGb} GB, а „{serverName}“ има {primaryDiskGb} GB. Изберете по-голям сървър.",
+      "useAtMost100Characters": "Използвайте най-много 100 знака."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Вече има SSH ключ с име „{name}“. Изберете друго име.",
+      "pasteTheKeyAsOne": "Поставете ключа на един ред.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Премахнете управляващите знаци от името.",
+      "rsaKeysNeedAtLeast": "RSA ключовете изискват поне {MIN_RSA_BITS} бита. Този ключ има {bits}. Използвайте ED25519 ключ.",
+      "soroiDeployCannotAddThis": "Soroi Deploy не може да добави този ключ. Всеки публичен ключ може да се добави веднъж. Генерирайте нов ключ за това работно пространство.",
+      "sshKeyNotFound": "SSH ключът не е намерен.",
+      "theKeyDataIsDamaged": "Данните на ключа са повредени. Копирайте ключа отново.",
+      "thisIsAPrivateKey": "Това е частен ключ. Поставете публичния ключ от файла .pub.",
+      "thisKeyIsTooLong": "Този ключ е твърде дълъг.",
+      "useAnOpensshPublicKey": "Използвайте публичен OpenSSH ключ, който започва с ssh-ed25519, ssh-rsa или ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Вече добавихте този ключ като „{name}“."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Вече има Storage Box с име „{name}“. Изберете друго име.",
+      "enterAFolderEG": "Въведете папка, напр. backups/web-1.",
+      "isNotSoldInPick": "{type} не се продава в {cityOf}. Изберете едно от тези местоположения: {where}.",
+      "onlyAPersonCanCreate": "Само човек може да създава пароли за Storage Box.",
+      "pickADayOfThe": "Изберете ден от седмицата или ден от месеца, не и двете.",
+      "pickAStorageBoxType": "Изберете тип Storage Box, напр. bx11.",
+      "storageBoxNotFound": "Storage Box не е намерен.",
+      "storageBoxTypeIsNot": "Типът Storage Box {type} не се продава. Изберете друг тип.",
+      "subAccountNotFound": "Подакаунтът не е намерен.",
+      "theFolderCannotContainOr": "Папката не може да съдържа „.“ или „..“.",
+      "thisPasswordWasShownAlready": "Тази парола вече беше показана. Нулирайте я, за да получите нова.",
+      "useARelativeFolderSuch": "Използвайте относителна папка като backups/web-1, без интервали.",
+      "isNotSoldInPickAnother": "{type} не се продава в {cityOf}. Изберете друго местоположение."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Вече има том с име „{name}“. Изберете друго име.",
+      "serverIsInAndThe": "Сървърът „{name}“ е в {place}, а томът е в {place2}. Томът се свързва само със сървър в своето местоположение.",
+      "useWholeGigabytes": "Използвайте цели гигабайти.",
+      "volumeAlreadyHasGb": "Томът „{name}“ вече има {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Томът „{name}“ е свързан със сървъра {serverLabel}. Първо го откачете.",
+      "volumeIsNotAttachedTo": "Томът „{name}“ не е свързан с никой сървър.",
+      "volumeNotFound": "Томът не е намерен.",
+      "volumesAreAtLeastGb": "Томовете са поне {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Томовете са най-много {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Томовете могат само да растат. „{name}“ има {from} GB. Изберете повече от {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Няма потребител на Soroi {value}.",
+      "noSoroiWorkspace": "Няма работно пространство на Soroi „{value}“.",
+      "noSoroiWorkspace2": "Няма работно пространство на Soroi {value}.",
+      "ownsNoSoroiWorkspace": "{value} не притежава работно пространство на Soroi.",
+      "ownsWorkspacesNameOne": "{value} притежава {length} работни пространства. Посочете едно.",
+      "thisWorkspaceIsSuspendedContact": "Това работно пространство е спряно. Свържете се с поддръжката, за да го възстановите.",
+      "workspacesAreCalledUseAn": "{length} работни пространства се казват „{value}“. Използвайте ID."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Приложи към сървъри",
+      "cancel": "Отказ",
+      "applyFirewall": "Приложи защитната стена",
+      "limit": "Сървърът може да има {max} защитни стени, включително защитата на изходящия трафик на Soroi Deploy. Безплатно.",
+      "limitReached": "достигнат лимит на защитните стени"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Създай защитна стена",
+      "inboundTrafficIsAllowed": "Входящият трафик е разрешен само където правило го разрешава. Изходящите пощенски портове 25 и 465 остават блокирани. Безплатно.",
+      "name": "Име",
+      "cancel": "Отказ"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Изтрий защитната стена",
+      "rules": "Правила",
+      "discardChanges": "Отхвърли промените",
+      "saveRules": "Запази правилата",
+      "appliedTo": "Приложена към",
+      "notAppliedToAny": "Още не е приложена към сървър.",
+      "savedRulesApplyAt": "Запазените правила важат веднага за всеки сървър в този списък.",
+      "removeFirewall": "Премахни защитната стена",
+      "protects": "Защитава {count, plural, one {# сървър} other {# сървъра}}",
+      "renameFirewall": "Преименувай защитната стена",
+      "removeFrom": "Премахни защитната стена от {server}"
+    },
+    "firewallList": {
+      "firewalls": "Защитни стени",
+      "rulesForTheTraffic": "Правила за трафика, който достига вашите сървъри.",
+      "noFirewallsYet": "Още няма защитни стени",
+      "createAFirewallThen": "Създайте защитна стена, после я приложете към сървърите си"
+    },
+    "ruleEditor": {
+      "presets": "Шаблони",
+      "descriptionOptional": "Описание (по избор)",
+      "noRulesAServer": "Няма правила. Сървър с тази защитна стена не приема входящ трафик.",
+      "addRule": "Добави правило",
+      "inbound": "Входящ",
+      "outbound": "Изходящ",
+      "from000": "От 0.0.0.0/0, ::/0",
+      "to000": "Към 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres от частната мрежа",
+      "pingPreset": "Ping",
+      "rulePort": "Порт на правило {n}",
+      "ruleSources": "Източници на правило {n}",
+      "ruleDestinations": "Цели на правило {n}",
+      "removeRule": "Премахни правило {n}",
+      "ruleDescription": "Описание на правило {n}",
+      "portsPlaceholder": "22 или 1024-5000",
+      "noPorts": "няма портове"
+    },
+    "created": "Защитната стена „{name}“ е създадена."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} в Soroi Deploy",
+      "newApp": "Ново приложение",
+      "newServer": "Нов сървър",
+      "jumpAnywhere": "Отиди навсякъде",
+      "startWithOneApp": "Започнете с един сървър за приложения. После добавете приложенията си от GitHub. Много малки приложения делят един сървър.",
+      "putYourAppsOn": "Сложете приложенията си на него: много малки приложения делят един сървър."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Празна стартова площадка",
+      "yourServersShowUp": "Сървърите ви се показват тук като планети, а приложенията като техни луни.",
+      "newServer": "Нов сървър"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Последни внедрявания",
+      "allApps": "Всички приложения"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Памет",
+      "disk": "Диск",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Още няма приложения",
+      "memoryLabel": "Памет на {server}",
+      "diskLabel": "Диск на {server}",
+      "cpuLabel": "CPU на {server}"
+    },
+    "launchCard": {
+      "free": "Безплатно",
+      "mo": "/мес.",
+      "priceUnavailable": "Цената не е налична"
+    },
+    "stackAppChip": {
+      "live": "Активно",
+      "deploying": "Внедрява се",
+      "down": "Не работи",
+      "stopped": "Спряно",
+      "aria": "Приложение {name}, {state}"
+    },
+    "load": {
+      "calm": "Спокойно",
+      "busy": "Натоварено",
+      "hot": "Горещо",
+      "maxed": "На предела"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Памет",
+      "disk": "Диск"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# приложение активно} other {# приложения активни}}.",
+      "deployingNote": "Внедрява се {names}.",
+      "down": "{count, plural, one {{names} не работи} other {{names} не работят}}",
+      "otherLive": "{count, plural, one {Още # приложение активно} other {Още # приложения активни}}.",
+      "serverState": "{name}: {state}",
+      "pressure": "{part}: {percent}.",
+      "deploying": "Внедрява се {names}",
+      "serversCalm": "Сървърите са спокойни.",
+      "ready": "Сървърите са готови",
+      "allLive": "{count, plural, one {Приложението е активно} other {Всички # приложения са активни}}",
+      "calm": "{count, plural, one {Сървърът е спокоен.} other {# сървъра, всички спокойни.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Чака сървъри за имена",
+      "provisioning": "Настройва се",
+      "available": "Работи",
+      "active": "Активен"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Хостинг на бази данни"
+    }
+  },
+  "language": {
+    "label": "Език"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI агенти",
+      "agentsSuchAsClaude": "Агенти като Claude Code се свързват с всички приложения на Soroi наведнъж. Платените и разрушителните промени чакат тук вашето одобрение. Свържете агент и изберете какво може да прави в Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Начало",
+    "apps": "Приложения",
+    "servers": "Сървъри",
+    "databases": "Бази данни",
+    "domains": "Домейни",
+    "approvals": "Одобрения",
+    "sshKeys": "SSH ключове",
+    "firewalls": "Защитни стени",
+    "vulnerabilities": "Уязвимости",
+    "buckets": "Bucket-и",
+    "costs": "Разходи",
+    "audit": "Журнал за одит",
+    "settings": "Настройки"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Преименувай",
+      "name": "Име",
+      "cancel": "Отказ"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Добави подмрежа",
+      "networkZone": "Мрежова зона",
+      "ipRange": "IP диапазон",
+      "itMustNotOverlap": "Не трябва да се припокрива с друга подмрежа.",
+      "cancel": "Отказ",
+      "description": "Диапазон в {range} за сървъри в една мрежова зона."
+    },
+    "attachServerDialog": {
+      "attachServer": "Свържи сървър",
+      "server": "Сървър",
+      "pickAServer": "Изберете сървър",
+      "privateIp": "Частен IP",
+      "optionalLeaveEmptyAnd": "По избор. Оставете празно и Soroi Deploy избира свободен IP.",
+      "cancel": "Отказ",
+      "description": "Могат да се присъединят сървъри в {zones}. Безплатно.",
+      "descriptionNoZone": "Могат да се присъединят сървъри в зона с подмрежа. Безплатно."
+    },
+    "networkTopology": {
+      "noServersAttached": "Няма свързани сървъри",
+      "aria": "Мрежа {name} с {subnets, plural, one {# подмрежа} other {# подмрежи}} и {servers, plural, one {# сървър} other {# сървъра}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Заключени копия на постоянната папка",
+      "theLockedBackupBucket": "Bucket-ът за заключени резервни копия не е настроен, затова не се правят копия. Задайте стойностите OFFSITE_* в .env на Soroi Deploy.",
+      "noCopyYetThe": "Още няма копие. Първото започва през нощта след първото внедряване на приложението.",
+      "lastTry": "Последен опит",
+      "utc": "{value} UTC",
+      "toRestoreRun": "За възстановяване изпълнете",
+      "onTheSoroiDeploy": "на сървъра на Soroi Deploy. Никога не докосва работещата папка.",
+      "description": "Всяка нощ след {hour}:00 UTC Soroi Deploy пакетира тази папка, шифрова я и я копира в bucket-а за заключени резервни копия. SQLite файловете се копират по време на пауза от няколко секунди. Всяко копие се пази {days} дни и никой не може да го изтрие по-рано. Папки над {size} се пропускат."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Заключени копия",
+      "theLockedBackupBucket": "Bucket-ът за заключени резервни копия не е настроен, затова не се правят копия. Задайте стойностите OFFSITE_* в .env на Soroi Deploy.",
+      "noCopyYetThe": "Още няма копие. Първото започва до 15 минути след като база данни е готова.",
+      "lastCopyFailed": "Последното копие не успя: {lastError}",
+      "lastCopy": "Последно копие",
+      "noCopyMadeYet": "Още не е направено копие",
+      "description": "Всяка нощ след {hour}:00 UTC Soroi Deploy копира всяка база данни, шифрована, в bucket-а за заключени резервни копия. Всяко копие се пази {days} дни и никой не може да го изтрие по-рано, дори вие."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Напредъкът не е наличен: {message}",
+      "connectingToMissionControl": "Свързване с центъра за управление"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Случва се следното:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Таксува се сега, еднократно, без ДДС",
+      "perMonthExclVat": "На месец, без ДДС",
+      "vatIsAddedAt": "ДДС се добавя при плащане според адреса ви за фактуриране."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Стъпките се изпълняват в този ред. Ако една не успее, Soroi Deploy спира там и запазва това, което са направили предишните стъпки. Нищо не се отменя автоматично.",
+      "free": "Безплатно"
+    },
+    "planStepList": {
+      "waiting": "Изчаква",
+      "working": "В процес",
+      "done": "Готово",
+      "failed": "Неуспешно",
+      "skipped": "Пропуснато"
+    }
+  },
+  "pageTitles": {
+    "approval": "Одобрение",
+    "approvals": "Одобрения",
+    "app": "Приложение",
+    "apps": "Приложения",
+    "newApp": "Ново приложение",
+    "audit": "Журнал за одит",
+    "buckets": "Buckets",
+    "costs": "Разходи",
+    "databases": "Бази данни",
+    "sharedPostgres": "Postgres на сървъра за приложения",
+    "domains": "Домейни",
+    "firewall": "Защитна стена",
+    "firewalls": "Защитни стени",
+    "server": "Сървър",
+    "servers": "Сървъри",
+    "launchServer": "Стартиране на сървър",
+    "settings": "Настройки",
+    "sshKeys": "SSH ключове",
+    "vulnerabilities": "Уязвимости",
+    "notEnabled": "Deploy не е включен",
+    "description": "Вашите приложения на ваш собствен сървър.",
+    "database": "База данни",
+    "createDatabase": "Създаване на база данни"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "На вашите сървъри"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# корекция е приложена} other {# корекции са приложени}} автоматично тази седмица",
+      "noPatchesNeededThis": "Тази седмица не са нужни корекции",
+      "ready": "{count, plural, one {# корекция е готова} other {# корекции са готови}} за потвърждение"
+    },
+    "patchApplyButton": {
+      "apply": "Приложи",
+      "postgresRestartsOnThe": "Postgres се рестартира с коригирания образ.",
+      "theServerRestartsNow": "Сървърът се рестартира сега.",
+      "restartPostgres": "Рестартиране на Postgres",
+      "restartServer": "Рестартирай сървъра"
+    },
+    "readyPatches": {
+      "readyToApply": "Готово за прилагане"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Поправете в кода на приложението си",
+      "notOnYourServers": "Не е на вашите сървъри",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { и още #} other { и още #}}",
+      "lineServer": "{state} на {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { и още #} other { и още #}}"
+    },
+    "fixState": {
+      "patched": "Коригирано",
+      "patchesItself": "Коригира се само",
+      "patchReady": "Корекцията е готова",
+      "notAffected": "Не е засегнато",
+      "fixInYourApp": "Поправете в приложението си",
+      "waitingForAFix": "Чака поправка",
+      "notKnownYet": "Още не е известно"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Напредъкът не е наличен: {message}",
+      "connectingToMissionControl": "Свързване с центъра за управление",
+      "everythingBelowRunsNow": "Всичко по-долу се изпълнява сега. Сървърът ще завърши стартирането след минута.",
+      "stopped": "Soroi Deploy спря на неуспешната стъпка и запази създаденото от предишните стъпки. Нищо не е отменено.",
+      "step": "Стъпка {step} от {total}. Можете да напуснете страницата: настройката продължава.",
+      "setUpAnotherProject": "Настройване на друг проект",
+      "startOver": "Започни отначало",
+      "ready": "{name} е готов",
+      "setupStopped": "Настройката на {name} спря",
+      "settingUp": "Настройване на {name}"
+    },
+    "launchResult": {
+      "server": "Сървър {name}",
+      "open": "Отвори",
+      "sshCommand": "SSH команда",
+      "theIpAddressShows": "IP адресът ще се появи на страницата на сървъра след малко.",
+      "databaseOnTheServer": "База данни {name} на сървъра",
+      "theAppAlreadyHas": "Приложението вече има DATABASE_URL. Паролата се показва веднъж, в раздела База данни на приложението.",
+      "database": "База данни {name}",
+      "connectionLink": "връзка за свързване",
+      "itStartsInA": "Стартира след няколко минути. Паролата се показва веднъж, на страницата на базата данни. Свържете се от вашия сървър през частната мрежа.",
+      "domain": "Домейн {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy регистрира {name} на ваше име и го насочи към тези сървъри за имена. Може да отнеме няколко часа, докато заработи навсякъде.",
+      "setTheseNameserversWhere": "Задайте тези сървъри за имена там, откъдето купихте {name}. Смяната може да отнеме няколко часа.",
+      "extraDiskMountedUnder": "Допълнителен диск {name}, монтиран под /mnt",
+      "app": "Приложение {name}",
+      "theFirstDeployStarts": "Първото внедряване започва, когато сървърът е готов. Всеки push внедрява отново.",
+      "nextDeployYourApp": "Следва: внедрете приложението си",
+      "pushFromGithubOr": "Направете push от GitHub или GitLab и Soroi Deploy ще го изгради и пусне на този сървър.",
+      "newApp": "Ново приложение",
+      "watchTheFirstDeploy": "Гледай първото внедряване",
+      "openApp": "Отвори приложението"
+    },
+    "launchReview": {
+      "thisHappensInThis": "При стартиране се случва това, в този ред:",
+      "back": "Назад",
+      "launchFor": "Стартирай за {price}",
+      "nowPlusMonthly": "{once} сега + {monthly}/мес."
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Затвори",
+      "gitConnected": "{provider} е свързан. Изберете хранилище в Ново приложение."
+    },
+    "settings": {
+      "settings": "Настройки",
+      "yourAccountWorkspaceAnd": "Вашият акаунт, работно пространство и агенти."
+    },
+    "appsNew": {
+      "moveTitle": "Премести {name}",
+      "title": "Ново приложение",
+      "moveDescription": "Внедрете същото хранилище на нов сървър. Изтрийте старото приложение, щом новото е активно.",
+      "description": "Изберете хранилище и сървър. Soroi Deploy го изгражда, дава му HTTPS и внедрява всеки push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Ежедневни резервни копия",
+      "turnOffAndDelete": "Изключи и изтрий резервните копия",
+      "turnOnBackups": "Включи резервни копия"
+    },
+    "dangerZone": {
+      "dangerZone": "Опасна зона",
+      "eachChangeShowsIts": "Всяка промяна показва точния си план, преди да се изпълни.",
+      "resize": "Промени размера",
+      "changeVcpuMemoryAnd": "Променете vCPU, памет и диск. Сървърът трябва да е изключен.",
+      "rebuild": "Изгради отново",
+      "eraseTheDiskAnd": "Изтрий диска и инсталирай нова операционна система. IP адресите остават.",
+      "delete": "Изтрий",
+      "deleteTheServerIts": "Изтрий сървъра, диска му и автоматично изтриваните му IP адреси. Томовете остават."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Изтрий сървъра",
+      "deleting": "Сървърът „{name}“ се изтрива."
+    },
+    "diskChoice": {
+      "disk": "Диск",
+      "cpuMemoryAndDisk": "CPU, памет и диск",
+      "growTheDiskTo": "Увеличи диска до {targetDiskGb} GB без допълнително заплащане. Няма да можете да се върнете към {type} или тип с по-малък диск.",
+      "cpuAndMemoryOnly": "Само CPU и памет",
+      "keepTheGbDisk": "Запази диска от {currentDiskGb} GB. По-късно можете да се върнете към {type}."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Използван диск",
+      "gbFree": "{label} · {memoryGb} GB свободни",
+      "buildsFailWhenNo": "Изгражданията се провалят, когато няма място. Премахнете приложенията, които не ползвате, или преоразмерете сървъра с по-голям диск.",
+      "theDiskIsAlmost": "Дискът е почти пълен.",
+      "theDiskIsFilling": "Дискът се запълва."
+    },
+    "launchServerWizard": {
+      "launchServer": "Стартиране на сървър",
+      "pickWhereItRuns": "Изберете къде работи и колко е голям. Soroi Deploy инсталира Ubuntu и го подготвя за приложения с Docker, HTTPS и своя агент. Виждате плана и месечната цена, преди нещо да започне.",
+      "location": "Местоположение",
+      "serverType": "Тип сървър",
+      "sshKeys": "SSH ключове",
+      "theseKeysCanLog": "Тези ключове могат да влизат като root.",
+      "networkingFirewallsAndBackups": "Мрежа, защитни стени и резервни копия",
+      "firewallsAreOnBy": "Защитните стени са включени по подразбиране.",
+      "name": "Име",
+      "alsoTheHostnameLowercase": "Също и името на хоста. Малки букви, цифри и тирета.",
+      "serverName": "Име на сървъра",
+      "advancedPrivateNetworkVolumes": "Разширени: частна мрежа, томове и разполагане",
+      "privateNetwork": "Частна мрежа",
+      "volumesAndPlacement": "Томове и разполагане",
+      "attachFreeVolumesFrom": "Свържете свободни томове от това местоположение. Разпръсната група за разполагане държи сървърите на различни хостове.",
+      "queueLaunch": "Добави стартирането в опашка",
+      "youCanCancelIt": "Можете да го отмените на страницата Сървъри, докато не започне."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "На месец, без ДДС",
+      "about": "около {price}/ч, таксуване на час, с месечен таван",
+      "launchServer": "Стартиране на сървър",
+      "queueLaunch": "Добави стартирането в опашка",
+      "youReviewTheExact": "Преглеждате точния план, преди нещо да се изпълни."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Телеметрия на живо",
+      "theServerIsOff": "Сървърът е изключен. Телеметрията продължава, когато работи.",
+      "cpuAllCores": "CPU, всички ядра",
+      "networkIn": "Мрежа входяща",
+      "networkOut": "Мрежа изходяща",
+      "memoryUsedLast24": "Използвана памет, последните 24 часа",
+      "diskUsedLast24": "Използван диск, последните 24 часа",
+      "unavailable": "няма телеметрия",
+      "every": "на всеки {seconds} с · последните 5 мин"
+    },
+    "locationPicker": {
+      "location": "Местоположение",
+      "noServerTypesAre": "В момента тук няма налични типове сървъри.",
+      "soldOut": "изчерпан",
+      "types": "{count, plural, one {# тип} other {# типа}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "История"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Метриките не са налични в момента. Опитайте отново след минута.",
+      "cpuAllCores": "CPU, всички ядра",
+      "networkIn": "Мрежа входяща",
+      "networkOut": "Мрежа изходяща",
+      "memoryUsed": "Използвана памет",
+      "diskUsed": "Използван диск"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Група за разполагане",
+      "none": "Няма"
+    },
+    "powerMenu": {
+      "power": "Захранване",
+      "cutsThePowerAt": "Спира захранването веднага",
+      "resetServer": "Нулиране на сървъра",
+      "powerOffServer": "Спиране на захранването на сървъра"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Частна мрежа",
+      "noPrivateNetwork": "Без частна мрежа",
+      "publicIpsAreEnough": "Публичните IP адреси стигат за приложения.",
+      "noNetworkHasA": "Никоя мрежа няма подмрежа в {zone}.",
+      "noNetworkInThisZone": "Никоя мрежа няма подмрежа в тази зона."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Изгради отново",
+      "pickTheOperatingSystem": "Изберете операционна система. Следващата стъпка показва точно какво се изтрива.",
+      "pickAnImage": "Изберете образ",
+      "cancel": "Отказ",
+      "reviewRebuild": "Преглед на повторното изграждане",
+      "rebuildServer": "Изгради сървъра отново",
+      "title": "Изгради „{name}“ отново"
+    },
+    "renameServerDialog": {
+      "rename": "Преименувай",
+      "renameServer": "Преименуване на сървъра",
+      "theOsHostnameOn": "Името на хоста в операционната система на сървъра остава същото.",
+      "name": "Име",
+      "cancel": "Отказ",
+      "renamed": "Преименуван на „{name}“."
+    },
+    "resizeServerDialog": {
+      "resize": "Промени размера",
+      "theTypeChangesOnly": "Типът се сменя само докато сървърът е изключен. Данните ви остават.",
+      "pickAServerType": "Изберете тип сървър",
+      "isOutOfStock": "{upperCase} е изчерпан тук. Soroi Deploy проверява на всеки {STOCK_CHECK_MINUTES} минути. Когато се появи наличност, Soroi Deploy изключва сървъра, променя размера му и го пуска отново, така че очаквайте около 1–2 минути прекъсване в този момент. Ако тогава сървърът е изключен, остава изключен. Можете да откажете на страницата Сървъри, докато не е започнало.",
+      "shutTheServerDown": "Първо изключете сървъра. Soroi Deploy моли операционната система да спре, така че нищо не се губи.",
+      "cancel": "Отказ",
+      "queueResize": "Добави промяната на размера в опашка",
+      "shutDownServer": "Изключи сървъра",
+      "reviewResize": "Преглед на промяната на размера",
+      "resizeServer": "Промени размера на сървъра",
+      "queued": "Промяната на размера на „{name}“ е в опашка. Soroi Deploy я изпълнява, когато има наличност.",
+      "title": "Промени размера на „{name}“",
+      "outOfStockLast": "изчерпан ({last})",
+      "outOfStock": "изчерпан",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Ново приложение",
+      "sharedPostgresUpTo": "Споделен Postgres, до {mb}",
+      "noSharedPostgresYet": "Още няма споделен Postgres",
+      "appsUseTheSystem": "· приложенията ползват {apps}, системата пази {system}, свободни {free} от {total}",
+      "noAppsHereYet": "Тук още няма приложения.",
+      "n24HCpu": "24 ч: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Приложения на този сървър ({count})",
+      "average": "Последните 24 ч: средно CPU {cpu}% и памет {memory}%.",
+      "dockerHttpsAndThe": "Тук работят Docker, HTTPS и агентът на Soroi Deploy. Много малки приложения могат да го споделят."
+    },
+    "serverBillingCard": {
+      "billing": "Таксуване",
+      "excludesVatBilledHourly": "Без ДДС. Таксуване на час, до месечната цена.",
+      "thisMonthSoFar": "Този месец досега",
+      "perMonth": "На месец"
+    },
+    "serverDetail": {
+      "servers": "Сървъри"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Стартиране на сървър",
+      "servers": "Сървъри",
+      "cloudServersInYour": "Облачни сървъри във вашето работно пространство, таксувани на час.",
+      "noServersYet": "Още няма сървъри",
+      "launchAServerIn": "Стартирайте сървър в някое от шестте местоположения. Готов е за около минута."
+    },
+    "serverNetworkCard": {
+      "network": "Мрежа",
+      "noPublicIp": "Няма публичен IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Частни мрежи",
+      "firewalls": "Защитни стени",
+      "volumes": "Томове",
+      "gb": "{sizeGb} GB",
+      "address": "{family} адрес",
+      "notSet": "не е зададено"
+    },
+    "serverSpecsCard": {
+      "specs": "Параметри",
+      "dailyBackups": "Ежедневни резервни копия",
+      "type": "Тип",
+      "memory": "Памет",
+      "disk": "Диск",
+      "architecture": "Архитектура",
+      "image": "Образ",
+      "customImage": "Собствен образ",
+      "created": "Създаден",
+      "window": "Прозорец {window} UTC",
+      "off": "Изключен"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Влезте като root с един от вашите <link>SSH ключове</link>.",
+      "logInToThe": "Вход в сървъра",
+      "noPublicIp": "Няма публичен IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Тип сървър",
+      "locked": "Заключено"
+    },
+    "serverTypeTile": {
+      "mo": "/мес.",
+      "outOfStockQueue": "Изчерпан · опашка",
+      "notAvailableIn": "В момента не е наличен в {city}.",
+      "disk": "Диск",
+      "traffic": "Трафик",
+      "locked": "Заключено",
+      "notIn": "Не е в {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Памет {label} · {round}%",
+      "diskGbFree": "Диск {label} · {round}% · {memoryGb} GB свободни",
+      "cpu2": "CPU",
+      "mem": "Пам.",
+      "disk": "Диск",
+      "used": "{name}: {percent}% използвани"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy никога не задава root парола, затова за вход ви трябва ключ."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Зареждане на историята на наличността…",
+      "stockHistoryIsUnavailable": "Историята на наличността не е достъпна в момента.",
+      "latestInStockUtc": "Последно наличен, UTC",
+      "label": "Кога е бил наличен през последните {days} дни"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Чака наличност",
+      "queued": "На опашка",
+      "failed": "Неуспешно: {error}",
+      "open": "Отвори",
+      "history": "История",
+      "cancel": "Отказ",
+      "description": "Soroi Deploy проверява на всеки {minutes} минути и изпълнява всяка заявка веднага щом в местоположението ѝ има наличност.",
+      "launchIn": "стартиране на <type>{type}</type> в {city}",
+      "resizeIn": "смяна на <type>{type}</type> в {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Няма свободен том в {city}. Томовете се свързват само със сървъри в същото местоположение.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "няма правила: блокира целия входящ трафик",
+      "newAllowsSsh22": "Нова. Позволява SSH (22) и ping отвсякъде."
+    },
+    "launch": {
+      "typeServer": "Сървър {type}",
+      "backups": "Резервни копия",
+      "primaryIpv4": "Основен IPv4",
+      "primaryIpv6": "Основен IPv6",
+      "pickALocation": "Изберете местоположение.",
+      "pickTypeIn": "Изберете тип сървър, наличен в {city}.",
+      "noUbuntu": "Няма наличен образ на Ubuntu за {type}.",
+      "addOrPickAn": "Добавете или изберете SSH ключ.",
+      "turnOnIpv4Or": "Включете IPv4 или IPv6 или изберете частна мрежа, за да достигнете сървъра.",
+      "checkTheName": "Проверете името.",
+      "launching": "Стартиране на „{name}“.",
+      "queued": "„{name}“ е в опашка. Soroi Deploy ще го стартира, когато в {city} има наличност.",
+      "firewallsX86": "„{name}“ позволява SSH (22) и ping, „web“ позволява HTTP (80) и HTTPS (443). Целият друг входящ трафик е блокиран, а изходящите пощенски портове са затворени.",
+      "firewallsArm": "„{name}“ позволява SSH (22) и ping. Целият друг входящ трафик е блокиран.",
+      "changeLater": "Променете ги по-късно в <link>Защитни стени</link>.",
+      "privateNetworkZone": "Сървърите в {zone} комуникират през нея без публичен трафик.",
+      "privateNetworkSameZone": "Сървърите в една и съща зона комуникират през нея без публичен трафик.",
+      "location": "Местоположение",
+      "type": "Тип",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Зареждане",
+      "network": "Мрежа",
+      "firewalls": "Защитни стени",
+      "volumes": "Томове",
+      "placement": "Разполагане",
+      "name": "Име",
+      "queueHint": "Изчерпан в {city}. Soroi Deploy ще го стартира веднага щом има наличност, като проверява на всеки {minutes} минути. Таксуването започва едва тогава.",
+      "queueTitle": "Добавяне на „{name}“ в опашка?",
+      "queueDescription": "{type} е изчерпан в {city}. Soroi Deploy проверява на всеки {minutes} минути и стартира сървъра веднага щом има наличност. Таксуването започва едва тогава.",
+      "thisType": "Този тип",
+      "perMonth": "На месец"
+    },
+    "networkOptions": {
+      "publicIpv4": "Публичен IPv4",
+      "reachableFromEverywhereApps": "Достъпен отвсякъде. Приложенията и домейните се нуждаят от него.",
+      "publicIpv6": "Публичен IPv6",
+      "dailyBackups": "Ежедневни резервни копия",
+      "backupsHint": "Пази последните 7. Добавя {percent}% към цената на сървъра.",
+      "free": "безплатно"
+    },
+    "power": {
+      "poweron": "Включи",
+      "shutdown": "Изключи",
+      "reboot": "Рестартирай",
+      "reset": "Нулиране",
+      "poweroff": "Спри захранването"
+    },
+    "serverPlanProgress": {
+      "inProgress": "В процес"
+    },
+    "serverSummaryStrip": {
+      "servers": "Сървъри",
+      "running": "Изпълнява се",
+      "monthlyRunRate": "Месечен темп"
+    },
+    "stockStatus": {
+      "waiting": "Чака наличност",
+      "launching": "Стартиране",
+      "stopping": "Изключване",
+      "resizing": "Преоразмеряване",
+      "starting": "Стартира",
+      "done": "Готово",
+      "failed": "Неуспешно",
+      "cancelled": "Отменено"
+    },
+    "stock": {
+      "briefly": "за кратко",
+      "forMinutes": "за {minutes} мин",
+      "forHours": "за {hours} ч",
+      "lastInStock": "Последно наличен {ago}",
+      "lastInStockFor": "Последно наличен {ago}, {spell}",
+      "notSeenSince": "Не е наличен от {day}",
+      "noHistory": "Все още няма история на наличността.",
+      "openSpell": "от {since} · наличен сега",
+      "tracking": "Следи се от {day}.",
+      "summary": "Наличен {count, plural, =1 {веднъж} =2 {два пъти} one {# път} other {# пъти}} през последните {days} дни, общо {total}. Последно: {last}.",
+      "notInStock": "Не е наличен през последните {days} дни. Последно видян {day}.",
+      "notSeen": "Не е наличен от {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Все още няма моментни снимки. Направете такава от страницата на сървър.",
+      "snapshot": "Моментна снимка",
+      "gbDisk": "Диск {diskSizeGb} GB · {architecture}",
+      "operatingSystem": "Операционна система",
+      "snapshotCount": "Моментна снимка ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Операционна система",
+      "version": "Версия"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Разширени"
+    },
+    "appShell": {
+      "skipToContent": "Към съдържанието"
+    },
+    "commandButton": {
+      "openCommandPalette": "Отваряне на командната палитра",
+      "searchOrJumpTo": "Търсене или преход към…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Основна",
+      "more": "Още",
+      "navigation": "Навигация"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "На този адрес нищо не отговаря. Може да е преместен или никога да не е стартиран.",
+      "backToMissionControl": "Обратно към центъра за управление"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Вашите приложения, вашият сървър"
+    },
+    "sidebarNav": {
+      "main": "Основно",
+      "account": "Акаунт"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Преглед на Soroi Deploy"
+    },
+    "errorPage": {
+      "backToMissionControl": "Обратно към центъра за управление"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Няма приложения} one {# приложение} other {# приложения}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Добавяне на SSH ключ",
+      "pasteThePublicKey": "Поставете публичния ключ от вашия .pub файл. Soroi Deploy го слага на сървърите, които стартирате.",
+      "name": "Име",
+      "forExampleTheComputer": "Например компютърът, на който е ключът.",
+      "publicKey": "Публичен ключ",
+      "startsWithSshEd25519": "Започва с ssh-ed25519, ssh-rsa или ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… vie@laptop",
+      "cancel": "Отказ"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Изтриване на SSH ключ"
+    },
+    "sshKeyList": {
+      "actions": "Действия",
+      "sshKeys": "SSH ключове",
+      "publicKeysThatSoroi": "Публични ключове, които Soroi Deploy слага на стартираните от вас сървъри.",
+      "noSshKeysYet": "Все още няма SSH ключове",
+      "addAKeyTo": "Добавете ключ, за да стартирате сървъри, до които имате достъп"
+    },
+    "added": "SSH ключът „{name}“ е добавен.",
+    "deleted": "SSH ключът „{name}“ е изтрит.",
+    "deleteLabel": "Изтриване на SSH ключа {name}"
+  },
+  "suite": {
+    "switchApp": "Смяна на приложение",
+    "switchAppShortcut": "Смяна на приложение (⌘K)",
+    "switchTo": "Превключване към…",
+    "noAppMatches": "Няма съвпадащо приложение.",
+    "youAreHere": "Вие сте тук",
+    "soroiApps": "Приложения на Soroi",
+    "accountSettings": "Настройки на акаунта",
+    "signOut": "Изход",
+    "yourMenu": "Вашето меню",
+    "reportBug": "Докладване на грешка",
+    "reportThanks": "Благодарим",
+    "reportReceived": "Получихме доклада ви и ще го разгледаме.",
+    "close": "Затваряне",
+    "cancel": "Отказ",
+    "reportWhatWentWrong": "Какво се обърка?",
+    "reportPlaceholder": "Какво направихте, какво очаквахте и какво се случи?",
+    "reportEmail": "Имейл за отговор (по избор)",
+    "reportFailed": "Докладът не беше изпратен. Опитайте отново след минута.",
+    "reportSend": "Изпращане на доклада",
+    "couldNotSwitch": "Превключването не успя",
+    "workspace": "Работно пространство",
+    "managePeople": "Управление на хората",
+    "newWorkspace": "Ново работно пространство",
+    "notFoundTitle": "Няма такава страница",
+    "notFoundDescription": "Връзката може да е стара или страницата е преместена.",
+    "notFoundMissing": "Може да е изтрита или да принадлежи на друго работно пространство.",
+    "errorTitle": "Страницата не се зареди",
+    "tryAgain": "Опитайте отново",
+    "errorText": "{app} не можа да зареди тази страница. Данните ви са в безопасност. Опитайте отново след малко.",
+    "workspaces": "Работни пространства",
+    "switchToWorkspace": "Превключване към {name}",
+    "itemsInWorkspace": "{items} в {name}"
+  },
+  "table": {
+    "name": "Име",
+    "status": "Състояние",
+    "type": "Тип",
+    "location": "Местоположение",
+    "used": "Използвано",
+    "lastBackup": "Последно резервно копие",
+    "perMonth": "На месец",
+    "apps": "Приложения",
+    "created": "Създаден",
+    "inboundRules": "Входящи правила",
+    "outboundRules": "Изходящи правила",
+    "servers": "Сървъри",
+    "usage": "Използване",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Отпечатък"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Покажи всички",
+      "noMatches": "Няма съвпадения.",
+      "search": "Търсене…"
+    },
+    "dialog": {
+      "close": "Затваряне"
+    },
+    "copyButton": {
+      "copiedLabel": "Копирано: {label}",
+      "copyLabel": "Копиране: {label}",
+      "copied": "Копирано",
+      "copy": "Копиране"
+    },
+    "dataTable": {
+      "nothingHereYet": "Тук все още няма нищо."
+    },
+    "select": {
+      "select": "Изберете…"
+    },
+    "commandSnippet": {
+      "label": "Команда: {label}"
+    },
+    "liveChart": {
+      "label": "Диаграма: {label}"
+    },
+    "status": {
+      "running": "Изпълнява се",
+      "starting": "Стартира",
+      "stopping": "Спира",
+      "off": "Изключен",
+      "error": "Грешка",
+      "awaitingApproval": "Чака одобрение"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Въведете <code>{text}</code> за потвърждение"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Поставете го в Claude Code или друг агент, свързан към MCP сървъра на Soroi Deploy. Той намира засегнатите сървъри и приложения чрез Soroi Deploy, коригира кода на приложението и ви дава командите за сървъра.",
+      "copyPromptForAi": "Копиране на подкана за ИИ"
+    },
+    "deckCard": {
+      "new": "Нова",
+      "showTheFix": "Покажи корекцията",
+      "notStated": "Не е посочено",
+      "madePublic": "Публикувано",
+      "fixReleased": "Корекцията е издадена",
+      "notTaggedYet": "Още не е маркирано",
+      "noFixYet": "Още няма корекция",
+      "noFixedVersionYet": "Още няма коригирана версия",
+      "replaces": ". Заменя {count, plural, one {# по-стара корекция} other {# по-стари корекции}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Критични корекции"
+    },
+    "patchPanel": {
+      "close": "Затваряне"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Критични уязвимости тази седмица",
+      "allVulnerabilities": "Всички уязвимости",
+      "noFixedVersionYet": "Още няма коригирана версия"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Уязвимости",
+      "noCriticalPatches": "Няма критични корекции",
+      "theLast30Days": "Последните 30 дни.",
+      "noneExploitedInThe": "Още никоя не се използва активно за атаки.",
+      "feedsNotReadYet": "Източниците още не са прочетени",
+      "nothingCriticalCameOut": "През последните 30 дни нямаше нищо критично за PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu или Arch.",
+      "theFirstReadOf": "Първото прочитане на източниците върви във фонов режим и отнема няколко минути.",
+      "newSince": "{count, plural, one {# нова} other {# нови}} от последното ви посещение, {ago}.",
+      "nothingNew": "Нищо ново от последното ви посещение, {ago}.",
+      "critical": "{count, plural, one {# критична корекция} other {# критични корекции}} за обичайния уеб стек.",
+      "exploited": "{count, plural, one {# вече се използва активно за атаки} other {# вече се използват активно за атаки}}.",
+      "feedsRead": "Източниците са прочетени {ago}"
+    },
+    "copy": {
+      "command": "команда"
+    },
+    "patchFacts": {
+      "fixedIn": "Коригирано във",
+      "noFixedVersionYet": "Още няма коригирана версия",
+      "madePublic": "Публикувано",
+      "fixReleased": "Корекцията е издадена",
+      "notTaggedYet": "Още не е маркирано",
+      "noFixYet": "Още няма корекция"
+    },
+    "fixedIn": "Коригирано във {version}",
+    "patchCves": {
+      "fixes": "Тази корекция поправя {count, plural, one {# уязвимост} other {# уязвимости}}",
+      "source": "Източник"
+    },
+    "patchDetails": {
+      "andMore": " и още {count}",
+      "replaces": ". Заменя {count, plural, one {# по-стара корекция} other {# по-стари корекции}}: преминаването към тази поправя и техните проблеми."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy не е включен за това работно пространство",
+      "hasNoDeploySetup": "{workspaceName} все още няма настроен Deploy. Превключете към работно пространство, което използва Deploy, или помолете собственика му да включи Deploy.",
+      "signedInAs": "Влезли сте като {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Вашите сървъри, бази данни и фактури са в това работно пространство. Името, членовете и поканите му се управляват в Soroi Account.",
+      "suspended": "Спряно",
+      "thisWorkspaceIsSuspended": "Това работно пространство е спряно. Можете да го разглеждате, но не и да го променяте. Свържете се с поддръжката, за да го възстановите.",
+      "manageInSoroiAccount": "Управление в Soroi Account"
+    }
+  }
+}

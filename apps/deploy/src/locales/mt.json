@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Iftaħ Soroi Account",
+      "signedInAs": "Dħalt bħala {email}. Il-profil, il-password, l-awtentikazzjoni b'żewġ fatturi u s-sessjonijiet tiġġestixxihom f'Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Password għal darba waħda",
+      "passwordFor": "Password għal",
+      "throughTheSshTunnel": "Permezz tal-mina SSH:",
+      "localConnectionString": "sekwenza ta' konnessjoni lokali",
+      "copyItNowSoroi": "Ikkopjaha issa. Soroi Deploy jurihielek darba biss. L-app diġà għandha f'DATABASE_URL. Tlifha? Biddel il-password.",
+      "iSavedIt": "Issejvjajtha",
+      "thePasswordFor": "Il-password għal",
+      "isReadyForYour": "hija lesta għall-għodod tiegħek. Soroi Deploy jurihielek darba.",
+      "revealOnce": "Uri darba"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Għad m'hemmx database",
+      "addADatabase": "Żid database",
+      "addDatabase": "Żid database",
+      "postgresDatabase": "Database Postgres",
+      "backupsAndRestore": "Backups u restawr",
+      "postgresStartsOnThe": "Postgres jibda fuq is-server fi minuta jew tnejn.",
+      "hostFromApps": "Host (mill-apps)",
+      "database": "Database",
+      "user": "Utent",
+      "size": "Daqs",
+      "connectionsNow": "Konnessjonijiet issa",
+      "lastBackup": "L-aħħar backup",
+      "theAppGets": "L-app tirċievi",
+      "theyShowAsKeys": ". Jidhru bħala ċwievet fit-tab Ambjent.",
+      "rotatePassword": "Biddel il-password",
+      "deleteDatabase": "Ħassar id-database",
+      "connectFromYourComputer": "Qabbad mill-kompjuter tiegħek",
+      "postgresIsNotOpen": "Postgres mhuwiex miftuħ għall-internet. Tilħqu permezz ta' SSH biċ-ċavetta tas-server tiegħek.",
+      "orOpenATunnel": "Jew iftaħ mina għal psql jew dbee:",
+      "psqlAsksForThe": "psql jitolbok il-password. Għal dbee, poġġiha minflok PASSWORD. Uriha darba hawn fuq, jew biddilha biex tieħu waħda ġdida.",
+      "restoredCopies": "Kopji restawrati",
+      "copiedOutOfA": "Ikkupjata minn backup. L-app għadha tuża d-database tagħha: idderieġi DATABASE_URL lejn kopja, jew ikkopja r-ringieli lura int stess.",
+      "deleteCopy": "Ħassar il-kopja"
+    },
+    "databaseAccessFacts": {
+      "role": "Rwol",
+      "env": "Ambjent"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver jew DataGrip: ixgħel “Over SSH” u uża ċ-ċavetta SSH tiegħek.",
+      "password": "Password",
+      "revealItOnceAbove": "Uriha darba hawn fuq"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Databases kondiviżi",
+      "eachAppWithAccess": "Kull app b'aċċess għandha r-rwol ta' login tagħha. Ir-rwol ma għandu l-ebda tabella: l-app tad-database jew is-sid tagħha jagħti x'jista' jaqra. It-tmiem tal-aċċess ineħħi r-rwol u ma jħassar l-ebda data.",
+      "usesTheDatabase": "{appName} tuża d-database",
+      "of": "ta'",
+      "endAccess": "Temm l-aċċess",
+      "usesThisDatabase": "tuża din id-database"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Fejn jaħdem Postgres",
+      "onThisServer": "Fuq dan is-server",
+      "freeShared": "B'xejn, kondiviż",
+      "dedicatedDatabase": "Database dedikata",
+      "notAvailableHere": "Mhux disponibbli hawn",
+      "itsOwnDatabaseAnd": "Database u utent tagħha fuq Postgres ħdejn l-apps tiegħek. B'backup, tista' terġa' lura għal kwalunkwe minuta. L-aħjar għal apps żgħar.",
+      "aSeparateDatabaseServer": "Server tad-database separat bil-memorja u d-diska tiegħu, f'netwerk privat mas-server. Għal databases kbar jew impenjati."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Neħħi dan il-Postgres",
+      "removePostgres": "Neħħi Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Databases",
+      "eachAppHasIts": "Kull app għandha d-database tagħha u utent li jista' jiftaħ dik biss. L-apps jilħqu Postgres bħala dokkr-postgres:5432.",
+      "noDatabasesYet": "Għad m'hemmx databases.",
+      "restoredCopy": "Kopja restawrata"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Databases",
+      "postgresUsedBy": "Postgres {version} · użat minn",
+      "free": "· B'xejn",
+      "server": "Server {name}",
+      "connections": "Konnessjonijiet",
+      "memory": "Memorja",
+      "lastWalArchived": "L-aħħar WAL arkivjat",
+      "theAppsPostgresAnd": "L-apps ({mb}), Postgres ({mb2}) u s-sistema ({mb3}) jeħtieġu aktar mill-{mb4} tas-server. Kabbar is-server jew ċaqlaq app.",
+      "noAppsYet": "għad m'hemmx apps"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres fuq {serverName}",
+      "usedBy": "użat minn {usedByText}",
+      "off": "Mitfi",
+      "noneYet": "Għad xejn",
+      "postgresOnYourApp": "Postgres fuq is-servers tal-apps tiegħek",
+      "onYourAppServers": "Fuq is-servers tal-apps tiegħek",
+      "onePostgresPerServer": "Postgres wieħed għal kull server, kondiviż mill-apps tiegħu. Kull app għandha d-database u l-utent tagħha.",
+      "postgresOnAppServers": "Postgres fuq servers tal-apps",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Għad m'hemmx apps"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Iftaħ il-mina (ħalliha taħdem)",
+      "n2ConnectWithPsql": "2. Qabbad b'psql f'terminal ieħor",
+      "orConnectDbeeIn": "Jew qabbad dbee f'Neovim ma' dan l-URL"
+    },
+    "tab": {
+      "itsServer": "is-server tagħha",
+      "give": "Agħti lil {app} database Postgres tagħha fuq {server}. B'xejn, b'backup, u tintlaħaq biss minn apps fuq dan is-server. Soroi Deploy jissettja DATABASE_URL għalik.",
+      "postgresIsOnIts": "Postgres qed jasal. Il-password tidher hawn darba.",
+      "onShared": "Fuq il-Postgres kondiviż ta' {server}. L-apps fuq dan is-server biss jistgħu jaqbdu.",
+      "backupsOffHere": "Backups mitfija hawn",
+      "noneYet": "Għad xejn",
+      "newPasswordSetThe": "Password ġdida ssettjata. L-app terġa' tibda biha. Uriha darba hawn fuq.",
+      "theDatabaseIsBeing": "Id-database qed titħassar. Il-backups iżommuha sakemm jiskadu.",
+      "theCopyIsBeing": "Il-kopja qed titħassar."
+    },
+    "settings": {
+      "sshHost": "Host SSH",
+      "sshUser": "Utent SSH",
+      "host": "Host",
+      "port": "Port",
+      "database": "Database",
+      "user": "Utent"
+    },
+    "sharing": {
+      "accessIsEndingThe": "L-aċċess qed jintemm. Ir-rwol jitneħħa u l-ebda data ma titħassar."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Il-Postgres kondiviż qed jitneħħa.",
+      "description": "M'għad fadal l-ebda database fuqu. Jekk tneħħih jinħelsu {memory} ta' memorja fuq is-server. Database li żżid aktar tard tibda wieħed ġdid."
+    },
+    "sharedDatabases": {
+      "noApp": "L-ebda app"
+    },
+    "sharedDetail": {
+      "upTo": "sa {memory}",
+      "free": "{free} minn {total} jibqgħu ħielsa fuq is-server",
+      "noneYet": "Għad xejn",
+      "archivingFailedSoroiDeploy": "L-arkivjar falla. Soroi Deploy jerġa' jipprova."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Ħassar il-logs",
+      "soroiDeployDeletesEvery": "Soroi Deploy iħassar kull linja maħżuna ta' din l-app. L-app tibqa' taħdem, u linji ġodda jidhru bħal qabel."
+    },
+    "downloadLogsButton": {
+      "download": "Niżżel"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Is-segwitu dirett waqaf",
+      "live": "Dirett",
+      "connecting": "Qed jaqbad",
+      "timesInUtcKept": "Il-ħinijiet huma f'UTC. Jinżammu għal {RETENTION_DAYS} jiem.",
+      "shownLines": "linji murija",
+      "newLinesStoppedComing": "Linji ġodda waqfu jaslu: {message} Erġa' tella' l-paġna biex terġa' tipprova.",
+      "appLogs": "Logs tal-app",
+      "loadOlderLines": "Tella' linji eqdem",
+      "newVersion": "Verżjoni ġdida",
+      "jumpToLatest": "Mur għall-aħħar"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Fittex fil-logs, imbagħad agħfas Enter",
+      "searchLogs": "Fittex fil-logs",
+      "clearSearch": "Neħħi t-tfittxija",
+      "level": "Livell",
+      "all": "Kollha",
+      "warningsAndErrors": "Twissijiet u żbalji",
+      "errors": "Żbalji",
+      "allOutput": "L-output kollu",
+      "standardOutput": "Output standard",
+      "errorOutput": "Output tal-iżbalji",
+      "soroiDeployEvents": "Avvenimenti ta' Soroi Deploy"
+    },
+    "clear": {
+      "title": "Tħassar il-logs ta' {app}?",
+      "deleted": "Tħassru {count, plural, one {# linja} two {# linji} few {# linji} many {# linja} other {# linji}}."
+    },
+    "download": {
+      "cut": "Ġew issejvjati l-aħħar {count} linji.",
+      "couldNotSaveThe": "Ma setgħux jiġu ssejvjati l-logs."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# linja murija} two {# linji murija} few {# linji murija} many {# linja murija} other {# linji murija}}",
+      "noOlderLinesMatch": "L-ebda linja eqdem ma taqbel.",
+      "start": "Bidu tal-log maħżun. Soroi Deploy iżomm {days} jiem.",
+      "noLinesMatchNew": "L-ebda linja ma taqbel. Linji ġodda li jaqblu jidhru hawn.",
+      "noLogsYetWhat": "Għad m'hemmx logs. Dak li tipprintja l-app jidher hawn sekonda wara."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Mexxi l-pjan approvat",
+      "reject": "Irrifjuta",
+      "approve": "Approva",
+      "soroiDeployRunsThe": "Soroi Deploy imexxi l-pjan eżatt wara li tapprovah.",
+      "approveAndRun": "Approva u mexxi",
+      "cost": "Spiża:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# pjan magħżul} two {# pjanijiet magħżula} few {# pjanijiet magħżula} many {# pjan magħżul} other {# pjanijiet magħżula}}",
+      "destructivePlansAreApproved": "· il-pjanijiet distruttivi jiġu approvati wieħed wieħed",
+      "reject": "Irrifjuta {count}",
+      "nothingInThemRuns": "Xejn minnhom ma jaħdem. L-aġenti jridu jerġgħu jippjanaw il-bidliet.",
+      "approve": "Approva {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy japprovahom kollha, imbagħad imexxihom wieħed wara l-ieħor.",
+      "total": "Total:",
+      "leftOutOpenEach": "{count, plural, one {# pjan distruttiv imħolli barra} two {# pjanijiet distruttivi mħollija barra} few {# pjanijiet distruttivi mħollija barra} many {# pjan distruttiv imħolli barra} other {# pjanijiet distruttivi mħollija barra}}: {join}. Iftaħ kull wieħed biex tapprovah waħdu."
+    },
+    "approvalDetail": {
+      "approvals": "Approvazzjonijiet",
+      "destructive": "Distruttiv",
+      "paid": "Bi ħlas",
+      "whatHappens": "X'jiġri",
+      "exactlyTheseChangesRun": "Meta tapprova jaħdmu eżatt dawn il-bidliet. L-input ma jistax jinbidel wara l-approvazzjoni.",
+      "steps": "Passi",
+      "eachStepSStatus": "L-istatus ta' kull pass waqt li jaħdem.",
+      "total": "Total",
+      "thisChangeIsFree": "Din il-bidla hija b'xejn.",
+      "planned": "Ippjanat {date}"
+    },
+    "approvalList": {
+      "approvals": "Approvazzjonijiet",
+      "changesThatWaitFor": "Bidliet li qed jistennew persuna. L-aġenti tal-AI jistgħu jippjanaw bidliet bi ħlas jew distruttivi, imma int biss tista' tapprovahom.",
+      "nothingWaitsForYou": "Xejn ma qed jistennik",
+      "whenAnAgentPlans": "Meta aġent jippjana bidla bi ħlas jew distruttiva, tidher hawn.",
+      "plansFrom": "{count} pjanijiet minn {describePlanActor} ·",
+      "waiting": "{count, plural, one {# pjan jistenna} two {# pjanijiet jistennew} few {# pjanijiet jistennew} many {# pjan jistenna} other {# pjanijiet jistennew}}"
+    },
+    "approvalRow": {
+      "destructive": "Distruttiv",
+      "paid": "Bi ħlas",
+      "select": "Agħżel “{summary}”"
+    },
+    "expiryCountdown": {
+      "expires": "Jiskadi {utc}",
+      "expiresIn": "Jiskadi fi",
+      "expired": "Skada"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "pjanijiet qed jistennew l-approvazzjoni"
+    },
+    "cost": {
+      "free": "B'xejn",
+      "monthly": "{price}/xahar",
+      "nowPlusMonthly": "{once} issa + {monthly}",
+      "onceNow": "{once} issa, darba"
+    },
+    "actor": {
+      "mcp": "{agent} permezz ta' MCP",
+      "anAgent": "Aġent",
+      "assistant": "Assistent",
+      "user": "Persuna f'Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Il-pjan ġie approvat u lest.",
+      "thePlanDidNot": "Il-pjan ma ħadimx.",
+      "approvalFailedTryAgain": "L-approvazzjoni falliet. Erġa' pprova.",
+      "planRejectedNothingChanged": "Il-pjan ġie rrifjutat. Xejn ma nbidel.",
+      "rejectFailedTryAgain": "Ir-rifjut falla. Erġa' pprova.",
+      "approveADestructiveChange": "Tapprova bidla distruttiva?",
+      "approveThisChange": "Tapprova din il-bidla?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "L-approvazzjoni falliet. Erġa' pprova.",
+      "didNotRun": "ma ħadimx.",
+      "approvedDone": "{count, plural, one {# pjan approvat u lest} two {# pjanijiet approvati u lesti} few {# pjanijiet approvati u lesti} many {# pjan approvat u lest} other {# pjanijiet approvati u lesti}}.",
+      "partlyDone": "{count, plural, one {# pjan lest} two {# pjanijiet lesti} few {# pjanijiet lesti} many {# pjan lest} other {# pjanijiet lesti}}, {failed} le: {reasons}",
+      "rejected": "{count, plural, one {# pjan irrifjutat} two {# pjanijiet irrifjutati} few {# pjanijiet irrifjutati} many {# pjan irrifjutat} other {# pjanijiet irrifjutati}}.",
+      "rejectFailedTryAgain": "Ir-rifjut falla. Erġa' pprova.",
+      "rejectTitle": "Tirrifjuta {count, plural, one {# pjan} two {# pjanijiet} few {# pjanijiet} many {# pjan} other {# pjanijiet}}?",
+      "approveTitle": "Tapprova {count, plural, one {# bidla} two {# bidliet} few {# bidliet} many {# bidla} other {# bidliet}}?",
+      "approveAndRun": "Approva u mexxi {count}"
+    },
+    "detail": {
+      "monthlyCost": "Spiża fix-xahar"
+    },
+    "planStatus": {
+      "approved": "Approvat",
+      "running": "Qed jaħdem",
+      "done": "Lest",
+      "rejected": "Irrifjutat",
+      "failed": "Falla",
+      "expired": "Skada"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Skjera",
+      "manage": "Immaniġġja",
+      "deployNewestOn": "Skjera l-aħħar commit fuq {branch}",
+      "deployNewest": "Skjera l-aħħar commit fuq il-fergħa",
+      "deployPending": "Skjera {image}, li qed jistenna skjerament",
+      "deployTheCurrentImage": "Skjera l-immaġni attwali mill-ġdid",
+      "imageAppsDeployFrom": "L-apps tal-immaġni jiġu skjerati mis-CI. Ara t-tab CI.",
+      "start": "Ibda",
+      "restart": "Erġa' ibda",
+      "stop": "Waqqaf",
+      "deleteApp": "Ħassar l-app",
+      "stopApp": "Waqqaf l-app",
+      "restartApp": "Erġa' ibda l-app"
+    },
+    "appCard": {
+      "noServer": "L-ebda server",
+      "waitingForDns": "qed jistenna d-DNS",
+      "noDeploysYet": "Għad m'hemmx skjeramenti",
+      "andMore": "u {count} oħra",
+      "noDomainAddOne": "Għad m'hemmx dominju. Żid wieħed fit-tab Dominji tal-app.",
+      "noDomain": "Għad m'hemmx dominju."
+    },
+    "appDetail": {
+      "apps": "Apps",
+      "deploysByHand": "Skjerament manwali",
+      "waitingForDns": "qed jistenna d-DNS",
+      "deploysImagesFromCi": "Jiskjera immaġni mis-CI",
+      "runsCiImagesYou": "Imexxi l-immaġni tas-CI li tiskjera",
+      "deploys": "Skjeramenti",
+      "logs": "Logs",
+      "settings": "Settings",
+      "environmentCount": "Ambjent ({count})",
+      "environment": "Ambjent",
+      "database": "Database",
+      "domains": "Dominji",
+      "metrics": "Metriċi"
+    },
+    "appList": {
+      "apps": "Apps",
+      "yourAppsTheServers": "L-apps tiegħek, is-servers li jaqsmu u kull skjerament. Agħmel push fuq il-fergħa tiegħek u Soroi Deploy jippubblikaha.",
+      "newApp": "App ġdida"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "X'teħtieġ l-app tiegħek",
+      "build": "Build",
+      "aDockerfileOrA": "Dockerfile, jew package.json bi skripts build u start. Soroi Deploy jagħraf ukoll PHP, Python, Go u siti statiċi.",
+      "port": "Port",
+      "setThePortYour": "Issettja l-port li fuqu tisma' l-app, u isma' fuq l-interfaces kollha (0.0.0.0), mhux localhost. L-apps li jaqraw PORT jaħdmu ma' kwalunkwe valur.",
+      "files": "Fajls",
+      "eachDeployReplacesThe": "Kull skjerament jissostitwixxi l-kontenitur. Żomm it-tlugħ u l-fajls SQLite f'folder permanenti, issettjat fis-settings tal-app. Għal tlugħ li jrid jibqa' jekk jintilef is-server, waħħal bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Poġġi l-ewwel app tiegħek online",
+      "bringTheAppsYou": "Ġib l-apps li bnejt. Soroi Deploy imexxihom fuq is-server tiegħek, bil-prezz tas-server u xejn għal kull app.",
+      "newApp": "App ġdida",
+      "connectGithubOrGitlab": "Qabbad GitHub jew GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy jara r-repos li tippermetti. Ir-repo tiegħek jibqa' kif inhu.",
+      "pickARepoAnd": "Agħżel repo u server",
+      "manySmallAppsShare": "Ħafna apps żgħar jaqsmu server wieħed. Soroi Deploy jibni mid-Dockerfile tiegħek, jew jagħraf Node, PHP, Python, Go jew fajls statiċi.",
+      "pushToDeploy": "Push biex tiskjera",
+      "everyPushToThe": "Kull push fuq il-fergħa jmur live b'HTTPS. Mur lura għal kwalunkwe skjerament preċedenti bi klikk waħda."
+    },
+    "ciTab": {
+      "deployToken": "Token tal-iskjerament",
+      "yourCiSendsIt": "Is-CI tiegħek jibagħtu lill-hook tal-iskjerament ta' Soroi Deploy. Aħżnu bħala sigriet tas-CI bl-isem SOROI_DEPLOY_TOKEN.",
+      "set": "issettjat",
+      "replaceToken": "Ibdel it-token",
+      "replaceTheDeployToken": "Tibdel it-token tal-iskjerament?",
+      "theOldTokenStops": "It-token il-qadim jieqaf jaħdem minnufih. Aġġorna s-sigriet fis-CI tiegħek.",
+      "createDeployToken": "Oħloq token tal-iskjerament",
+      "registryLogin": "Login tar-reġistru",
+      "theServerPullsYour": "Is-server jiġbed l-immaġni tiegħek mir-reġistru tagħha. L-immaġni ta' repo privat hija privata wkoll, għalhekk is-server jeħtieġ login biex jiġbidha. Għal GitHub (ghcr.io): l-username tiegħek ta' GitHub u token klassiku bil-permess read:packages biss. Immaġni pubbliċi ma jeħtieġu l-ebda login. Soroi Deploy jaħżen il-password kriptata u qatt ma jurihielek.",
+      "registry": "Reġistru",
+      "soroiDeploySendsThis": "Soroi Deploy ma jibgħat dan il-login lil ebda reġistru ieħor.",
+      "username": "Username",
+      "passwordOrToken": "Password jew token",
+      "saveLogin": "Issejvja l-login",
+      "removeLogin": "Neħħi l-login",
+      "workflowFiles": "Fajls tal-workflow",
+      "buildAndPushThe": "Ibni u agħmel push tal-immaġni fis-CI tiegħek, imbagħad sejjaħ lil Soroi Deploy. Agħmel commit ta' wieħed minn dawn fir-repo tiegħek. Il-verżjonijiet bit-token tal-ispazju tax-xogħol jużaw token CI wieħed mis-Settings għal diversi apps u jsemmu din l-app fis-sejħa.",
+      "addTheCiSecret": "Żid is-sigriet tas-CI",
+      "registryLoginSaved": "Il-login tar-reġistru ġie ssejvjat.",
+      "registryLoginRemoved": "Il-login tar-reġistru tneħħa.",
+      "workspaceTokenTab": "{title}, token tal-ispazju tax-xogħol"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Apps li dan it-token jista' jiskjera",
+      "imageApps": "Apps tal-immaġni",
+      "none": "Xejn",
+      "buildsFromGit": "jibni minn git"
+    },
+    "ciTokenRow": {
+      "created": "Maħluq",
+      "lastUsed": "l-aħħar użu",
+      "apps": "Apps",
+      "theTokenDeploysOnly": "It-token jiskjera dawn l-apps biss. Il-bidliet japplikaw mis-sejħa CI li jmiss.",
+      "saveApps": "Issejvja l-apps",
+      "revoke": "Irrevoka",
+      "ciCallsWithThis": "Is-sejħiet CI b'dan it-token jieqfu jaħdmu minnufih. L-apps jibqgħu jaħdmu.",
+      "revokeToken": "Irrevoka t-token",
+      "tokenAppsSaved": "L-apps tat-token ġew issejvjati.",
+      "noApps": "L-ebda app",
+      "appsFor": "Apps għal “{name}”",
+      "revokeTitle": "Tirrevoka “{name}”?",
+      "tokenRevoked": "It-token ġie rrevokat.",
+      "revokeFailed": "Ir-revoka falliet."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "Tokens tal-iskjerament tas-CI",
+      "oneTokenForSeveral": "Token wieħed għal diversi apps, eż. il-workflow ta' monorepo. Is-CI jsemmi l-app f'kull sejħa, u t-token jiskjera biss l-apps li jelenka. It-token tal-iskjerament ta' kull app jibqa' jaħdem.",
+      "newCiToken": "Token CI ġdid",
+      "newCiDeployToken": "Token tal-iskjerament CI ġdid",
+      "soroiDeployShowsThe": "Soroi Deploy juri t-token darba. Aħżnu bħala s-sigriet tas-CI SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Oħloq token",
+      "name": "Isem",
+      "whereItIsUsed": "Fejn jintuża, eż. ir-repository."
+    },
+    "deployLogViewer": {
+      "logStreams": "Flussi tal-logs",
+      "theLogStreamStopped": "Il-fluss tal-logs waqaf: {message}",
+      "deployLog": "Log tal-iskjerament",
+      "jumpToLatest": "Mur għall-aħħar",
+      "build": "Build",
+      "release": "Release",
+      "deploy": "Skjerament",
+      "runtime": "Runtime",
+      "lineCount": "{count, plural, one {# linja} two {# linji} few {# linji} many {# linja} other {# linji}}",
+      "olderNotShown": "{count} eqdem mhux murija",
+      "copyLog": "log",
+      "noLinesYetThe": "Għad m'hemmx linji. L-aġent tas-server jibgħathom waqt il-build.",
+      "noLinesInThe": "M'hemmx linji fil-flussi li għażilt."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Ikkopjah issa u aħżnu bħala s-sigriet tas-CI {secretName}. Soroi Deploy iżomm hash biss u ma jistax jurih mill-ġdid.",
+      "deployToken": "token tal-iskjerament"
+    },
+    "deploymentPanel": {
+      "deploy": "Skjera",
+      "closeLog": "Agħlaq il-log",
+      "thisLogWasToo": "Dan il-log kien twil wisq. Soroi Deploy żamm il-bidu tiegħu.",
+      "deployNumber": "Skjerament #{number}",
+      "took": "dam {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Qed jaħdem issa",
+      "log": "Log",
+      "rollBackToThis": "Mur lura għal dan",
+      "soroiDeployRunsThis": "Soroi Deploy jerġa' jmexxi l-immaġni ta' dan l-iskjerament bil-varjabbli tal-ambjent tal-lum. Il-kmand tar-release ma jaħdimx. Il-push li jmiss tiegħek jiġi skjerat bħas-soltu.",
+      "rollBack": "Mur lura",
+      "rollBackTitle": "Tmur lura għall-iskjerament #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "Is-CI bagħat {image}. Jistenna sakemm tagħfas Skjera u jibqa' sakemm dak l-iskjerament imur live.",
+      "deploys": "Skjeramenti",
+      "showOlderDeploys": "Uri skjeramenti eqdem",
+      "rollBack": "Mur lura",
+      "ciSentCommit": "Is-CI bagħat {image} (commit {commit}). Jistenna sakemm tagħfas Skjera u jibqa' sakemm dak l-iskjerament imur live.",
+      "noDeploysPushTo": "Għad m'hemmx skjeramenti. Agħmel push fuq {branch} jew agħfas Skjera.",
+      "noDeploysPush": "Għad m'hemmx skjeramenti. Agħmel push fuq il-fergħa jew agħfas Skjera.",
+      "noDeploysCi": "Għad m'hemmx skjeramenti. Is-CI tiegħek jibda wieħed permezz tal-hook tal-iskjerament: ara t-tab CI."
+    },
+    "dnsInstructions": {
+      "type": "Tip",
+      "name": "Isem",
+      "value": "Valur",
+      "ipv4Address": "Indirizz IPv4",
+      "signInWhereThe": "Idħol fejn jiġi ġestit id-DNS ta'",
+      "isManagedUsuallyThe": "(normalment ir-reġistratur minn fejn xtrajtu) u iftaħ ir-rekords DNS tiegħu.",
+      "findTheARecord": "Sib ir-rekord A bl-isem",
+      "ifItExistsFor": ". Jekk jeżisti, pereżempju jipponta lejn server qadim, biddel il-valur tiegħu għal",
+      "ifItDoesNot": ". Jekk ma jeżistix, żidu.",
+      "deleteAnyAaaaOr": "Ħassar kull rekord AAAA jew CNAME bl-istess isem. Jibgħat xi viżitaturi x'imkien ieħor.",
+      "saveSoroiDeployChecks": "Issejvja. Soroi Deploy jiċċekkja d-dominju kull 5 minuti u jixgħel HTTPS meta jipponta hawn. Normalment jieħu ftit minuti, l-aktar ġurnata."
+    },
+    "domainOverview": {
+      "domains": "Dominji",
+      "yourDomainsStayAt": "Id-dominji tiegħek jibqgħu għand ir-reġistratur jew il-fornitur DNS tiegħek. Ipponta kull wieħed lejn is-server tal-app tiegħu b'rekord A. Soroi Deploy imbagħad iservih b'HTTPS.",
+      "addDomain": "Żid dominju",
+      "noDomainsYet": "Għad m'hemmx dominji",
+      "openAnAppAnd": "Iftaħ app u żid dominju fit-tab Dominji tagħha. Soroi Deploy imbagħad juri r-rekord li trid tissettja għand il-fornitur DNS tiegħek.",
+      "app": "App {name}",
+      "pointsAt": "Jipponta lejn",
+      "httpsIsOn": ". HTTPS mixgħul."
+    },
+    "domainsTab": {
+      "domains": "Dominji",
+      "eachDomainGetsHttps": "Kull dominju jieħu HTTPS waħdu meta d-DNS jipponta lejn is-server.",
+      "noDomainsYet": "Għad m'hemmx dominji.",
+      "remove": "Neħħi",
+      "removeDomain": "Neħħi d-dominju",
+      "addADomain": "Żid dominju",
+      "domain": "Dominju",
+      "yourDnsStaysWhere": "Id-DNS tiegħek jibqa' fejn hu. Wara li żżid id-dominju, Soroi Deploy juri r-rekord A li trid tissettja għand il-fornitur DNS tiegħek u jiċċekkjah.",
+      "addDomain": "Żid dominju",
+      "answersOnIp": "L-app twieġeb fuq l-indirizz tas-server {ip} sakemm iżżid wieħed.",
+      "dnsHostedBySoroi": "DNS ospitat minn Soroi Deploy",
+      "dnsAtYourProvider": "DNS għand il-fornitur tiegħek",
+      "removeTitle": "Tneħħi {domain}?",
+      "theAppStopsAnswering": "L-app tieqaf twieġeb fuqu. Soroi Deploy iħassar ir-rekords li għamel għalih.",
+      "theAppStopsAnswering2": "L-app tieqaf twieġeb fuqu. Neħħi r-rekord għand il-fornitur DNS tiegħek ukoll."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Waħħal fajl .env",
+      "copyTheAppS": "Ikkopja l-.env tal-app mis-server il-qadim. L-ismijiet eżistenti jieħdu l-valur il-ġdid.",
+      "envContents": "Kontenut tal-.env",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Ġew issejvjati {count, plural, one {# varjabbli} two {# varjabbli} few {# varjabbli} many {# varjabbli} other {# varjabbli}}. Skjera biex tużahom.",
+      "oneNameValuePer": "NAME=valur wieħed għal kull linja. Il-kummenti u PORT jinqabżu.",
+      "saveCount": "Issejvja {count, plural, one {# varjabbli} two {# varjabbli} few {# varjabbli} many {# varjabbli} other {# varjabbli}}",
+      "saveVariables": "Issejvja l-varjabbli"
+    },
+    "envTab": {
+      "environmentVariables": "Varjabbli tal-ambjent",
+      "yourAppReadsThem": "L-app taqrahom waqt li taħdem. Il-bidliet jidħlu fis-seħħ mal-iskjerament li jmiss.",
+      "noVariablesYetAdd": "Għad m'hemmx varjabbli. Żid DATABASE_URL, ċwievet API u settings oħra hawn, mhux fir-repo tiegħek.",
+      "set": "issettjat",
+      "changed": "mibdul {timeAgo}",
+      "theAppKeepsThe": "L-app iżżomm il-valur il-qadim sal-iskjerament li jmiss. Soroi Deploy ma jistax juri jew jirrestawra l-valur.",
+      "removeVariable": "Neħħi l-varjabbli",
+      "name": "Isem",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Valur",
+      "hiddenAsYouType": "Moħbi waqt li tikteb. Linja waħda biss: linji ġodda mhumiex permessi.",
+      "saved": "Ġie ssejvjat {names}. Skjera biex tużah.",
+      "removeKey": "Neħħi {key}",
+      "removeKeyTitle": "Tneħħi {key}?",
+      "replaceKey": "Ibdel {key}",
+      "addAVariable": "Żid varjabbli",
+      "replaceValue": "Ibdel il-valur",
+      "addVariable": "Żid varjabbli"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: mhux ikkonfigurat",
+      "connect": "Qabbad {name}",
+      "notSetUp": "{name} għadu mhux issettjat fuq dan Soroi Deploy."
+    },
+    "gitConnections": {
+      "connectYourCode": "Qabbad il-kodiċi tiegħek",
+      "gitConnections": "Konnessjonijiet Git",
+      "connected": "Imqabbad:",
+      "soroiDeployStopsSeeing": "Soroi Deploy ma jibqax jara dawn ir-repos. L-apps li jiġu skjerati minnhom iridu jitħassru l-ewwel.",
+      "disconnect": "Skonnettja",
+      "chooseGithubRepos": "Agħżel repos ta' GitHub",
+      "githubAndGitlabAre": "GitHub u GitLab għadhom mhux issettjati fuq dan Soroi Deploy. Xorta tista' tiskjera immaġni mis-CI tiegħek.",
+      "soroiDeployDeploysEvery": "Soroi Deploy jiskjera kull push fuq il-fergħa tiegħek. Qabbad GitHub jew GitLab darba u agħżel ir-repos meta żżid l-apps. Xejn ma jinbidel fir-repo tiegħek.",
+      "disconnectLabel": "Skonnettja {provider} {account}",
+      "disconnectTitle": "Tiskonnettja {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Suġġerimenti"
+    },
+    "metricsTab": {
+      "liveUsage": "Użu issa",
+      "fromTheServerAgent": "mit-taħbit tal-aġent tas-server",
+      "cpu100IsOne": "CPU, 100% huwa core wieħed",
+      "last24Hours": "L-aħħar 24 siegħa",
+      "averageCpu": "CPU medju",
+      "averageMemory": "Memorja medja",
+      "memoryNow": "Memorja issa",
+      "imageOnDisk": "Immaġni fuq id-diska",
+      "persistentData": "Data permanenti",
+      "restarts": "Bidu mill-ġdid",
+      "memoryOfWhatThe": "Memorja minn dak li s-server jista' jagħtiha",
+      "memoryOfLimit": "Memorja mil-limitu tagħha ta' {limit} MB",
+      "serverPageComparesOn": "Il-paġna tas-server tqabbel l-apps kollha fuq {name} u tgħid meta jkun wasal iż-żmien li tkabbar.",
+      "serverPageComparesAll": "Il-paġna tas-server tqabbel l-apps kollha fuq is-server u tgħid meta jkun wasal iż-żmien li tkabbar."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Ċaqlaq għal server ieħor",
+      "retryTheMove": "Erġa' pprova ċ-ċaqliq",
+      "theWorkspaceHasNo": "L-ispazju tax-xogħol m'għandux server tal-apps ieħor lest. Ibda wieħed l-ewwel.",
+      "pickAServer": "Agħżel server",
+      "planTheMove": "Ippjana ċ-ċaqliq",
+      "moveTheApp": "Ċaqlaq l-app",
+      "theMoveStartedIts": "Iċ-ċaqliq beda. Il-progress jidher fuq nett tal-paġna.",
+      "moveStopped": "Iċ-ċaqliq lejn {server} waqaf: {error}",
+      "theNewServer": "is-server il-ġdid",
+      "unknownError": "żball mhux magħruf",
+      "explain": "Soroi Deploy jikkopja d-database u l-folder permanenti, jibda l-istess verżjoni fuq is-server il-ġdid u jċaqlaq id-dominji. L-apps b'data jkunu mitfija għal ftit minuti."
+    },
+    "moveProgress": {
+      "movingStepOf": "Qed jiċċaqlaq minn {source} għal {target}. Pass {step} minn {steps}: {phaseLabel}",
+      "moveProgress": "Progress taċ-ċaqliq",
+      "theMoveFailed": "Iċ-ċaqliq minn {source} għal {target} falla: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Iċ-ċaqliq minn {source} għal {target} waqaf: {error}. Erġa' pprova fis-Settings.",
+      "theMoveFailedAnd": "Iċ-ċaqliq minn {source} għal {target} falla u tħassar: {error}. L-app qed terġa' taħdem fuq {sourceServer}.",
+      "theAppMovedDomains": "L-app ġiet iċċaqalqa minn {source} għal {target}. Dominji bid-DNS tiegħek jeħtieġu r-rekord A tagħhom ippuntat lejn is-server il-ġdid; it-tab Dominji juri meta jaslu għalih."
+    },
+    "newApp": {
+      "appName": "Isem l-app",
+      "lowercaseLettersDigitsAnd": "Ittri żgħar, numri u sing.",
+      "source": "Sors",
+      "firstImageOptional": "L-ewwel immaġni (mhux obbligatorja)",
+      "yourCiSendsLater": "Is-CI tiegħek jibgħat immaġni aktar tard lill-hook tal-iskjerament ta' Soroi Deploy. It-tab CI tal-app għandu l-eżempju.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Server",
+      "port": "Port",
+      "thePortYourApp": "Il-port li fuqu tisma' l-app fil-kontenitur tagħha. L-apps qatt ma jaqsmu kontenitur, għalhekk ma jistgħux jaħbtu: 3000 tajjeb għal kollha. Soroi Deploy jissettja PORT għalih.",
+      "domainOptional": "Dominju (mhux obbligatorju)",
+      "needsPostgres": "Jeħtieġ Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy jissettja DATABASE_URL qabel l-ewwel skjerament.",
+      "perMonth": "Fix-xahar",
+      "createApp": "Oħloq app",
+      "addDomain": "Żid dominju",
+      "buildRepo": "Ibni {repo} ({branch}) mid-Dockerfile tiegħu, jew agħraf il-lingwa",
+      "branch": "fergħa",
+      "buildYourRepoFrom": "Ibni r-repo tiegħek mid-Dockerfile tiegħu, jew agħraf il-lingwa",
+      "runTheImagesYour": "Mexxi l-immaġnijiet li s-CI tiegħek jibgħat lill-hook tal-iskjerament ta' Soroi Deploy",
+      "launchASmallApp": "Ibda server żgħir tal-apps b'Docker, HTTPS u backups ta' kuljum",
+      "runOn": "Mexxiha fuq {server}, ħdejn l-apps l-oħra",
+      "runOnYours": "Mexxiha fuq is-server tiegħek, ħdejn l-apps l-oħra",
+      "serveOn": "Servieha fuq {url} b'HTTPS awtomatiku",
+      "deployNowAndAgain": "Skjera issa, u għal darb'oħra ma' kull push",
+      "waitForTheFirst": "Stenna l-ewwel immaġni mis-CI tiegħek",
+      "githubOrGitlabRepo": "Repo ta' GitHub jew GitLab",
+      "imageFromMyCi": "Immaġni mis-CI tiegħi",
+      "exclVatBilledBy": "Mingħajr VAT. Jitħallas bis-siegħa, l-aktar dan il-prezz.",
+      "appsShareTheServer": "L-apps jaqsmu s-server li diġà tħallas għalih.",
+      "reviewPlan": "Irrevedi l-pjan",
+      "nothingHappensUntilYou": "Xejn ma jiġri sakemm tapprova l-pjan fl-iskrin li jmiss.",
+      "theFirstDeployStarts": "L-ewwel skjerament jibda minnufih. Il-log live tiegħu jinfetaħ wara."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Qabbad GitHub jew GitLab biex tagħżel repo. Terġa' lura hawn wara.",
+      "account": "Kont",
+      "repository": "Repository",
+      "branch": "Fergħa",
+      "everyPushToIt": "Kull push fiha jiġi skjerat.",
+      "noReposSharedWith": "L-ebda repo maqsum ma' Soroi Deploy",
+      "searchRepos": "Fittex repos",
+      "noRepoMatches": "L-ebda repo ma jaqbel.",
+      "searchBranches": "Fittex fergħat",
+      "pickARepoFirst": "Agħżel repo l-ewwel",
+      "noBranchMatches": "L-ebda fergħa ma taqbel."
+    },
+    "serverChoice": {
+      "server": "Server",
+      "newSmallServer": "Server żgħir ġdid",
+      "mo": "{cents}/xahar",
+      "stillSettingUpThe": "Għadu qed jiġi ssettjat. L-app tiġi skjerata meta jkun lest.",
+      "pricesAreUnavailableRight": "Il-prezzijiet mhumiex disponibbli bħalissa.",
+      "fits": "Tajjeb għal: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Immaġnijiet mis-CI",
+      "yourCiSendsEach": "Is-CI tiegħek jibgħat kull immaġni ġdida lill-hook tal-iskjerament ta' Soroi Deploy.",
+      "deployEachImageCi": "Skjera minnufih kull immaġni li jibgħat is-CI",
+      "startCommand": "Kmand tal-bidu",
+      "replacesTheCmdOf": "Jieħu post is-CMD ta' kull immaġni. Vojt: kull immaġni tmexxi s-CMD tagħha. Is-CI jibni l-immaġnijiet, għalhekk il-mod tal-bini, il-folder ewlieni u l-mogħdija tad-Dockerfile ma japplikawx.",
+      "build": "Build",
+      "buildTimeVariablesReach": "Il-varjabbli tal-bini jaslu f'Dockerfile biss bħala sigrieti BuildKit, qatt bħala build args.",
+      "branch": "Fergħa",
+      "rootDirectory": "Folder ewlieni",
+      "forAMonorepoE": "Għal monorepo, eż. apps/web.",
+      "buildMode": "Mod tal-bini",
+      "buildCommand": "Kmand tal-bini",
+      "emptyTheDetectedDefault": "Vojt: id-default magħruf.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Mogħdija tad-Dockerfile",
+      "emptyTheImageS": "Vojt: il-kmand tal-immaġni stess.",
+      "run": "Tħaddim",
+      "port": "Port",
+      "insideTheAppS": "Ġewwa l-kontenitur tal-app stess, għalhekk ma jistax jaħbat ma' apps oħra. Soroi Deploy jissettja PORT għalih u jibgħat it-traffiku hemm.",
+      "healthCheckPath": "Mogħdija tal-health check",
+      "mustAnswer2xxOr": "Irid iwieġeb 2xx jew 3xx qabel ma jiċċaqlaq it-traffiku.",
+      "releaseCommand": "Kmand tar-release",
+      "runsOnceInThe": "Jaħdem darba fil-verżjoni l-ġdida qabel ma jiċċaqlaq it-traffiku, eż. migrazzjonijiet. L-immaġni teħtieġ sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Folder permanenti",
+      "filesHereSurviveDeploys": "Il-fajls hawn jibqgħu wara skjeramenti u bidu mill-ġdid, eż. /app/data għal app li tikteb data/board.json. Vojt għal xejn.",
+      "appData": "/app/data",
+      "resources": "Riżorsi",
+      "reservedMemory": "Memorja riżervata",
+      "inMbFrom64": "F'MB, minn 64 sa 65536.",
+      "reservedCpu": "CPU riżervat",
+      "coresEG0": "Cores, eż. 0.5.",
+      "reset": "Irrisettja",
+      "saveSettings": "Issejvja s-settings",
+      "usesYourDockerfileWhen": "Juża d-Dockerfile tiegħek meta r-repo għandu wieħed, inkella jagħraf il-lingwa.",
+      "alwaysBuildsTheDockerfile": "Dejjem jibni d-Dockerfile hawn taħt.",
+      "detectsNodePhpPython": "Jagħraf Node, PHP, Python, Go jew fajls statiċi u jibni mingħajr Dockerfile.",
+      "usesFreeMemoryAnd": "Juża memorja u CPU ħielsa meta jeħtieġhom, eż. għal builds jew qċaċet, u jċedi lill-apps riżervati. L-aħjar għal apps li l-aktar ikunu wieqfa.",
+      "keepsThisMemoryAnd": "Iżomm din il-memorja u CPU ħielsa għall-app. L-app ma tistax tuża aktar. L-aħjar għal apps li dejjem iridu jwieġbu malajr.",
+      "eachImageGoesLive": "Kull immaġni tmur live hekk kif is-CI jibgħatha.",
+      "theNewestImageWaits": "L-aħħar immaġni tistenna sakemm tagħfas Skjera.",
+      "pushesToItDeploy": "Il-pushes fiha jiġu skjerati.",
+      "deploysOnlyWhenYou": "Jiskjera biss meta tagħfas Skjera.",
+      "deployOnPushTo": "Skjera ma' kull push fuq {branch}",
+      "deployOnPush": "Skjera ma' kull push fuq il-fergħa",
+      "auto": "Awto",
+      "detectLanguage": "Agħraf il-lingwa",
+      "serverResourcesUsed": "{name} għandu {cores} vCPU u {memory} GB memorja, {used} GB qed jintużaw issa.",
+      "serverResources": "{name} għandu {cores} vCPU u {memory} GB memorja.",
+      "reserved": "Riżervat",
+      "changesTakeEffectWith": "Il-bidliet jidħlu fis-seħħ mal-iskjerament li jmiss.",
+      "noChangesYet": "Għad m'hemmx bidliet."
+    },
+    "sourceCard": {
+      "source": "Sors",
+      "thenCommitAWorkflow": "Imbagħad agħmel commit ta' workflow mit-",
+      "ciTab": "tab CI",
+      "buildOnTheServer": "Tibni fuq is-server minn git?",
+      "everyDeployBuildsThe": "Kull skjerament jerġa' jibni l-fergħa fuq is-server tal-app. Xejn ma jerġa' jibda issa: il-verżjoni li qed taħdem tibqa' sal-iskjerament li jmiss.",
+      "buildFromGit": "Ibni minn git",
+      "keepTheStartCommand": "Żomm il-kmand tal-bidu għall-immaġnijiet tas-CI",
+      "runImagesFromCi": "Minflok, mexxi immaġnijiet mis-CI",
+      "runImagesFromCi2": "Tmexxi immaġnijiet mis-CI?",
+      "forAppsTooHeavy": "Għal apps tqal wisq biex jinbnew fuq dan is-server. Il-pushes ma jibqgħux jiġu skjerati; is-CI tiegħek jibni l-immaġni u jibgħatha lil Soroi Deploy. Xejn ma jerġa' jibda issa. Soroi Deploy iżomm ir-rabta mar-repository, għalhekk biex tmur lura huwa pass wieħed.",
+      "runImagesFromCi3": "Mexxi immaġnijiet mis-CI",
+      "changeSource": "Ibdel is-sors",
+      "yourCiBuildsThe": "Is-CI tiegħek jibni l-immaġni u jibgħatha lill-hook tal-iskjerament ta' Soroi Deploy. Xejn ma jinbena fuq is-server.",
+      "buildThisRepositoryOn": "Ibni dan ir-repository fuq is-server",
+      "buildsRepo": "Soroi Deploy jibni {repo} fuq is-server għal kull skjerament.",
+      "buildsTheRepo": "Soroi Deploy jibni r-repository fuq is-server għal kull skjerament.",
+      "buildRepo": "Ibni {repo} fuq is-server",
+      "replacesCmd": "{command} jieħu post is-CMD ta' kull immaġni.",
+      "restoresCmd": "Kull immaġni tmexxi s-CMD tagħha. Il-mogħdija lura għal git terġa' ġġib {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Idħol bħala root b'waħda mill-<link>ċwievet SSH tiegħek</link>.",
+      "sshIntoTheApp": "SSH fil-kontenitur tal-app",
+      "theAppHasNo": "L-app għad m'għandhiex kontenitur li qed jaħdem. Skjeraha l-ewwel.",
+      "sshIntoTheServer": "SSH fis-server",
+      "eachDeployStartsA": "Kull skjerament jibda kontenitur ġdid b'isem ġdid. Il-kmand juża dak live.",
+      "filesYouChangeIn": "Il-fajls li tibdel fil-kontenitur jgħibu mal-iskjerament li jmiss.",
+      "onlyFilesIn": "Il-fajls f'{path} biss jibqgħu wara l-iskjerament li jmiss."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Għad m'hemmx numri live. Jaslu mat-taħbita li jmiss.",
+      "cpu": "CPU",
+      "memory": "Memorja"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Agħżel app"
+    },
+    "deployCommit": {
+      "rollbackTo": "Mur lura għal #{number}",
+      "rollback": "Mur lura"
+    },
+    "limitPicker": {
+      "customValue": "{label}, valur personalizzat"
+    },
+    "status": {
+      "notDeployedYet": "Għadha mhix skjerata",
+      "deploying": "Qed tiġi skjerata",
+      "live": "Live",
+      "deployFailed": "L-iskjerament falla",
+      "stopped": "Imwaqqfa",
+      "queued": "Fil-kju",
+      "building": "Qed tinbena",
+      "releasing": "Release",
+      "failed": "Falla",
+      "cancelled": "Ikkanċellat",
+      "replaced": "Mibdul",
+      "waitingForDns": "Qed jistenna d-DNS",
+      "active": "Attiv",
+      "notReachable": "Ma jintlaħaqx",
+      "offline": "Offline",
+      "diskImage": "immaġni {size}",
+      "diskData": "data {size}",
+      "diskLine": "Diska {size} · {parts}",
+      "noAppsYet": "Għad m'hemmx apps",
+      "fitNoData": "{apps}, għad m'hemmx data live",
+      "fitFree": "{apps}, {free}% RAM ħielsa"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Skjerament manwali",
+      "fromCi": "Mis-CI",
+      "rollback": "Rollback",
+      "restartWithNewSettings": "Bidu mill-ġdid b'settings ġodda",
+      "movedToAnotherServer": "Imċaqalqa għal server ieħor",
+      "securityPatch": "Patch tas-sigurtà"
+    },
+    "advice": {
+      "upgrade": "Aġġorna għal {type} ({delta})",
+      "move": "Ċaqlaq {app} għal server ġdid"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "permezz ta' MCP",
+      "for": "għal {name}",
+      "assistant": "Assistent",
+      "operator": "Operatur",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Utent imħassar"
+    },
+    "auditEventItem": {
+      "subject": "Suġġett",
+      "hideDetails": "Aħbi d-dettalji"
+    },
+    "auditFilters": {
+      "event": "Avveniment",
+      "subject": "Suġġett",
+      "clearSubjectFilter": "Neħħi l-filtru tas-suġġett",
+      "allEvents": "L-avvenimenti kollha",
+      "allSubjects": "Is-suġġetti kollha"
+    },
+    "auditTimeline": {
+      "auditLog": "Log tal-verifika",
+      "everyChangeInThis": "Kull bidla f'dan l-ispazju tax-xogħol: min ippjanaha, min approvaha u x'ħadem. L-azzjonijiet tal-aġenti jidhru bil-kulur plażma.",
+      "loadOlderEvents": "Tella' avvenimenti eqdem",
+      "noEventsMatch": "L-ebda avveniment ma jaqbel",
+      "noEventsYet": "Għad m'hemmx avvenimenti",
+      "clearAFilterTo": "Neħħi filtru biex tara aktar.",
+      "changesToThisWorkspace": "Il-bidliet f'dan l-ispazju tax-xogħol jidhru hawn."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Aqla'",
+      "location": "Post",
+      "folder": "Folder",
+      "detachBucket": "Aqla' l-bucket",
+      "appStorageIsNot": "Il-ħażna tal-apps għadha mhix issettjata fuq dan Soroi Deploy. L-operatur jissettja APP_BUCKETS_S3_ACCESS_KEY u APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Żomm l-uploads f'bucket, biex jibqgħu jekk titlef is-server.",
+      "noBucketsYet": "Għad m'hemmx buckets.",
+      "thenAttachItHere": ", imbagħad waħħlu hawn.",
+      "createOneInBuckets": "Oħloq wieħed f'Buckets",
+      "keepUploadsInA2": "Żomm l-uploads f'bucket, biex jibqgħu jekk titlef is-server. Ħafna apps jistgħu jaqsmu bucket wieħed.",
+      "searchBuckets": "Fittex buckets…",
+      "ownFolderInThe": "Folder proprju fil-bucket",
+      "attachBucket": "Waħħal bucket",
+      "soroiDeploySetsThese": "Soroi Deploy jissettjahom ma' kull skjerament. Il-varjabbli tiegħek bl-istess ismijiet jirbħu.",
+      "wholeBucket": "Il-bucket kollu",
+      "theAppGetsThe": "L-app tieħu l-bucket kollu.",
+      "attached": "Il-bucket twaħħal ma' {app}.",
+      "detached": "Il-bucket inqala' minn {app}.",
+      "filesSurvive": "Il-fajls f'{bucket} jibqgħu wara skjeramenti u jekk titlef is-server.",
+      "ownFolder": "L-app tieħu {prefix} bħala S3_PREFIX, biex ma tiktibx fuq fajls ta' apps oħra."
+    },
+    "bucketList": {
+      "missing": "nieqes",
+      "none": "Xejn",
+      "actions": "Azzjonijiet",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "Ħażna tal-oġġetti S3 għal fajls li jżommu l-apps tiegħek: uploads, stampi, esportazzjonijiet. Jibqgħu jekk titlef server.",
+      "objectStorageIsBilled": "L-Object Storage jitħallas separatament.",
+      "seeObjectStoragePrices": "Ara l-prezzijiet tal-Object Storage",
+      "appStorageIsNot": "Il-ħażna tal-apps għadha mhix issettjata fuq dan Soroi Deploy. L-operatur jissettja APP_BUCKETS_S3_ACCESS_KEY u APP_BUCKETS_S3_SECRET_KEY, ċwievet minn proġett separat tal-Object Storage.",
+      "noBucketsYet": "Għad m'hemmx buckets",
+      "createABucketThen": "Oħloq bucket, imbagħad waħħlu ma' app fis-settings tal-app. Soroi Deploy jissettja l-varjabbli S3 waqt l-iskjerament.",
+      "wholeBucket": "il-bucket kollu"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Mhux disponibbli fuq dan Soroi Deploy",
+      "bucketsAreOnlyFor": "Il-buckets huma biss għas-sid ta' dan Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Oħloq bucket",
+      "aPrivateS3Bucket": "Bucket S3 privat. Waħħlu ma' apps fis-settings tagħhom.",
+      "name": "Isem",
+      "n3To63Lowercase": "Minn 3 sa 63 ittra żgħira, numri u sing. Uniku fl-Object Storage kollu.",
+      "location": "Post",
+      "pickTheOneNext": "Agħżel dak ħdejn is-servers tal-apps tiegħek.",
+      "cancel": "Ikkanċella"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Ħassar il-bucket"
+    },
+    "created": "Il-bucket “{name}” inħoloq.",
+    "deleted": "Il-bucket “{name}” tħassar.",
+    "deleteLabel": "Ħassar il-bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Paletta tal-kmandi",
+      "searchPagesAndActions": "Fittex paġni u azzjonijiet…",
+      "esc": "esc",
+      "noPageOrAction": "L-ebda paġna jew azzjoni ma taqbel.",
+      "recent": "Riċenti",
+      "move": "ċaqlaq",
+      "open": "iftaħ",
+      "toggle": "aqleb",
+      "rebootServer": "Erġa' ibda s-server",
+      "deploy": "Skjera",
+      "goTo": "Mur"
+    },
+    "resourceCommands": {
+      "apps": "Apps",
+      "servers": "Servers",
+      "resources": "Riżorsi"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Apps ta' Soroi"
+    },
+    "newApp": "App ġdida",
+    "launchServer": "Ibda server",
+    "actions": "Azzjonijiet",
+    "goTo": "Mur",
+    "openFirewall": "Iftaħ il-firewall {name}",
+    "openResource": "Iftaħ {name}",
+    "deployApp": "Skjera {name}",
+    "detailDeploy": "skjera",
+    "appLogs": "Logs ta' {name}",
+    "detailLastDeploy": "l-aħħar skjerament",
+    "rebootServer": "Erġa' ibda {name}",
+    "detailReboot": "erġa' ibda"
+  },
+  "common": {
+    "exclVat": "{price}, mingħajr VAT",
+    "perMonth": "{price}/xahar",
+    "now": "{price} issa",
+    "confirm": "Ikkonferma",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} siegħa",
+      "days": "{n} jum"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Spejjeż",
+      "whatYourCloudResources": "Kemm jiswew ir-riżorsi tal-cloud tiegħek fix-xahar, mingħajr VAT.",
+      "pricesAreUnavailableRight": "Il-prezzijiet mhumiex disponibbli bħalissa, għalhekk Soroi Deploy ma jistax jgħodd l-ispejjeż tiegħek. Erġa' pprova fi ftit minuti.",
+      "nothingToPayFor": "Għad m'hemm xejn x'tħallas",
+      "serversExtraDisksAnd": "Servers, diski żejda u indirizzi IP jidhru hawn bil-prezz tax-xahar tagħhom.",
+      "launchServer": "Ibda server",
+      "totalPerMonth": "Total fix-xahar",
+      "soroiDeployItself": "Soroi Deploy innifsu",
+      "theServerSoroiDeploy": "Is-server li fuqu jaħdem Soroi Deploy. Tarah int biss.",
+      "servers": "Servers",
+      "otherResources": "Riżorsi oħra",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· jitħallas separatament.",
+      "seeObjectStoragePrices": "Ara l-prezzijiet tal-Object Storage",
+      "note": "Stima skont il-prezzijiet tal-lista attwali, mingħajr VAT. Is-servers jitħallsu bis-siegħa, l-aktar il-prezz tax-xahar. Il-fattura tiegħek hija l-kelma finali.",
+      "notInThePrice": "Mhux fil-lista tal-prezzijiet",
+      "unpriced": "{count, plural, one {# oġġett mhux fil-lista tal-prezzijiet u jitħalla barra.} two {# oġġetti mhumiex fil-lista tal-prezzijiet u jitħallew barra.} few {# oġġetti mhumiex fil-lista tal-prezzijiet u jitħallew barra.} many {# oġġett mhumiex fil-lista tal-prezzijiet u jitħallew barra.} other {# oġġett mhumiex fil-lista tal-prezzijiet u jitħallew barra.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Mhux fil-lista tal-prezzijiet"
+    },
+    "otherCostRow": {
+      "extraDisk": "Diska żejda",
+      "primaryIp": "IP primarju",
+      "floatingIp": "IP floating",
+      "loadBalancer": "Load balancer",
+      "snapshot": "Snapshot"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# dominju} two {# dominji} few {# dominji} many {# dominju} other {# dominju}}",
+    "buckets": "{count, plural, one {# bucket} two {# buckets} few {# buckets} many {# bucket} other {# bucket}}",
+    "servers": "{count, plural, one {# server} two {# servers} few {# servers} many {# server} other {# server}}",
+    "rules": "{count, plural, one {# regola} two {# regoli} few {# regoli} many {# regola} other {# regola}}",
+    "firewalls": "{count, plural, one {# firewall} two {# firewalls} few {# firewalls} many {# firewall} other {# firewall}}",
+    "apps": "{count, plural, one {# app} two {# apps} few {# apps} many {# app} other {# app}}",
+    "volumes": "{count, plural, one {# volum} two {# volumi} few {# volumi} many {# volum} other {# volum}}",
+    "keys": "{count, plural, one {# ċavetta} two {# ċwievet} few {# ċwievet} many {# ċavetta} other {# ċavetta}}",
+    "databases": "{count, plural, one {# database} two {# databases} few {# databases} many {# database} other {# database}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Postgres immaniġġjat f'Soroi · Soroi Deploy",
+      "description": "Servizz ta' database Postgres immaniġġjat: backups kull ftit minuti, restawr għal kwalunkwe minuta tal-aħħar 14-il jum, aċċess privat jew pubbliku. Prezzijiet fix-xahar minn Soroi Deploy."
+    },
+    "hero": {
+      "title": "Ibda database Postgres immaniġġjata f'Soroi",
+      "lead": "Agħżel daqs u post, u kkopja s-sekwenza tal-konnessjoni fl-app tiegħek. Soroi Deploy iżomm id-database taħdem u jagħmlilha backup il-ġurnata kollha.",
+      "create": "Oħloq database",
+      "agent": "Issettjaha b'aġent tal-AI",
+      "invited": "Soroi Deploy għalissa huwa miftuħ għal spazji tax-xogħol mistiedna.",
+      "anatomyLabel": "Is-sekwenza tal-konnessjoni li tieħu, biċċa biċċa"
+    },
+    "anatomy": {
+      "user": "L-utent tiegħek",
+      "password": "Tintwera darba",
+      "host": "Indirizz privat",
+      "database": "L-ewwel database tiegħek",
+      "tls": "Dejjem TLS"
+    },
+    "engines": {
+      "title": "Liema databases",
+      "text": "PostgreSQL 17, jew 16 jekk l-app tiegħek teħtieġu. Żid aktar databases u utenti meta teħtieġhom. MySQL, MariaDB u Redis mhumiex offruti."
+    },
+    "plans": {
+      "title": "Daqsijiet u prezzijiet",
+      "text": "Kull database għandha s-CPU, il-memorja u d-diska tagħha. Mistoqsijiet ta' ħaddieħor ma jaħdmux fuqha.",
+      "columns": {
+        "size": "Daqs",
+        "cpu": "CPU",
+        "memory": "Memorja",
+        "disk": "Diska",
+        "price": "Fix-xahar"
+      },
+      "sizes": {
+        "small": "Żgħir",
+        "medium": "Medju",
+        "large": "Kbir",
+        "xlarge": "Kbir ħafna"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB memorja, {diskGb} GB diska",
+      "noPrice": "Fil-formola",
+      "priced": "Prezzijiet mingħajr VAT, għal database f'{city}. Il-backups huma inklużi. Tħallas bis-siegħa, qatt aktar mill-prezz tax-xahar.",
+      "unpriced": "Il-prezzijiet mhumiex disponibbli bħalissa. Il-formola turi l-prezz tax-xahar qabel ma jibda xejn.",
+      "grow": "Kabbar id-diska meta trid mingħajr waqfien. Daqs akbar jeħtieġ bidu mill-ġdid ta' ftit minuti."
+    },
+    "included": {
+      "title": "X'tieħu",
+      "backups": {
+        "name": "Backups",
+        "text": "Kull bidla tmur f'ħażna tal-backups ikkriptata fi żmien 5 minuti. Backup sħiħ kull ġimgħa, wieħed iżgħar kuljum, kollha miżmuma għal 14-il jum."
+      },
+      "restore": {
+        "name": "Restawr",
+        "text": "Agħżel kwalunkwe minuta mill-aħħar 14-il jum. Il-kopja tibda bħala database ġdida ħdejn il-qadima, għalhekk xejn ma jinkiteb fuqu."
+      },
+      "tested": {
+        "name": "Backups ittestjati",
+        "text": "Darba fil-ġimgħa Soroi Deploy jirrestawra backup waħdu u jiċċekkja li d-data tkun hemm."
+      },
+      "private": {
+        "name": "Aċċess privat",
+        "text": "B'mod awtomatiku l-apps tiegħek biss fl-istess reġjun jaslu għad-database, fuq netwerk privat."
+      },
+      "public": {
+        "name": "Aċċess pubbliku",
+        "text": "Ixgħelu biex tikkonnettja mil-laptop tiegħek jew minn cloud ieħor. Jidħlu biss il-meded tal-IP li tniżżel, dejjem fuq TLS."
+      },
+      "connection": {
+        "name": "Dettalji tal-konnessjoni",
+        "text": "Host, port, utent u sekwenza tal-konnessjoni lesta, b'eżempji għal psql, Node, Prisma, PHP u Python. Il-password tidher darba. Agħmel waħda ġdida meta trid."
+      },
+      "live": {
+        "name": "Numri live",
+        "text": "CPU, konnessjonijiet u użu tad-diska waqt li taħdem."
+      }
+    },
+    "start": {
+      "title": "Mir-reġistrazzjoni sas-sekwenza tal-konnessjoni",
+      "account": {
+        "title": "Agħmel kont Soroi",
+        "text": "Kont wieħed għall-apps kollha ta' Soroi. Il-formola tad-database tiftaħ minnufih wara."
+      },
+      "size": {
+        "title": "Agħżel daqs u post",
+        "text": "Tara l-prezz fix-xahar qabel ma jibda xejn."
+      },
+      "connect": {
+        "title": "Ikkonnettja l-app tiegħek",
+        "text": "Id-database tkun lesta fi ftit minuti. Ikkopja s-sekwenza tal-konnessjoni fl-app tiegħek."
+      }
+    },
+    "agent": {
+      "title": "Jew staqsi lill-aġent AI tiegħek",
+      "text": "L-għodod ta' Soroi Deploy huma parti minn Soroi MCP. L-aġent tiegħek jippjana d-database, int tapprova l-prezz f'Soroi Deploy, u l-aġent jieħu d-dettalji tal-konnessjoni għall-app tiegħek.",
+      "password": "Il-password qatt ma tgħaddi mill-aġent. Tarah darba f'Soroi Deploy.",
+      "addLabel": "Żid Soroi ma' Claude Code",
+      "promptLabel": "Imbagħad staqsi",
+      "prompt": "Oħloq database Postgres 17 żgħira bl-isem shop f'Helsinki. Imbagħad urini kif nikkonnettja l-app tiegħi magħha.",
+      "toolsLabel": "Għodod li l-aġent tiegħek jista' juża"
+    },
+    "closing": {
+      "title": "Ibda b'database żgħira",
+      "priced": "{price} fix-xahar, mingħajr VAT. Kabbarha meta tikber l-app tiegħek.",
+      "unpriced": "Kabbarha meta tikber l-app tiegħek."
+    },
+    "copy": {
+      "command": "kmand",
+      "prompt": "prompt"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Databases",
+      "noDatabasesYet": "Għad m'hemm l-ebda database",
+      "aManagedDatabaseRuns": "Database ġestita taħdem fuq server tagħha, b'backups u restawr għal kwalunkwe minuta. Postgres b'xejn jaħdem fuq is-server ta' app, database waħda għal kull app.",
+      "addToAnApp": "Żid ma' app",
+      "createDatabase": "Oħloq database",
+      "createAManagedPostgres": "Oħloq Postgres ġestit fuq server tiegħu, jew iftaħ it-tab Database ta' app għal wieħed b'xejn fuq is-server tal-app."
+    },
+    "copy": {
+      "password": "password",
+      "connectionString": "sekwenza tal-konnessjoni"
+    },
+    "backupsPanel": {
+      "backups": "Backups",
+      "fullBackup": "Backup sħiħ",
+      "changesSinceTheLast": "Bidliet mill-aħħar backup sħiħ",
+      "restorableToTheMinute": "Tista' tirrestawra sal-minuta",
+      "restoreTo": "Irrestawra għal",
+      "startsFromTheBackup": "· jibda mill-backup ta' {moment}",
+      "orPickABackup": "Jew agħżel backup",
+      "type": {
+        "full": "Sħiħ",
+        "changes": "Bidliet"
+      },
+      "theBackupOf": "il-backup ta' {moment}",
+      "window": "Irrestawra għal kwalunkwe minuta minn {from} sa {to}. Jinżammu {days} jum.",
+      "firstBackup": "L-ewwel backup isir hekk kif id-database tkun lesta.",
+      "failed": "Falla"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Oħloq database",
+      "managedPostgres": "Database Postgres ġestita, b'backups u restawr għal kwalunkwe minuta. Soroi Deploy juri l-password darba.",
+      "loadingSizesAndPrices": "Qed jitgħabbew id-daqsijiet u l-prezzijiet",
+      "databasesAreNotAvailable": "Id-databases għadhom mhumiex disponibbli fuq dan Soroi Deploy. L-operatur ma waqqafx il-ħażna tal-backups.",
+      "name": "Isem",
+      "lowercaseLettersDigitsAnd": "Ittri żgħar, ċifri u sing.",
+      "size": "Daqs",
+      "youCanGrowIt": "Tista' tkabbarha aktar tard fl-Issettjar.",
+      "location": "Post",
+      "allowConnectionsFromThe": "Ħalli konnessjonijiet mill-internet",
+      "offIsSafestOnly": "Mitfi huwa l-aktar sigur: is-servers tiegħek biss jistgħu jikkonnettjaw. Ixgħelu biex tikkonnettja mil-laptop tiegħek jew minn cloud ieħor. Jidħlu biss il-meded tal-IP li tniżżel, u dejjem fuq TLS.",
+      "moreOptions": "Aktar għażliet",
+      "postgresVersion": "Verżjoni ta' Postgres",
+      "perMonthExclVat": "fix-xahar, mingħajr VAT. Il-backups inklużi.",
+      "cancel": "Ikkanċella",
+      "reviewAndCreate": "Irrevedi u oħloq",
+      "databaseCreatedSaveIts": "Id-database inħolqot. Issejvja l-password tagħha fil-paġna li jmiss.",
+      "enterAName": "Daħħal isem.",
+      "addAtLeastOne": "Żid mill-inqas medda tal-IP waħda, jew itfi l-aċċess mill-internet.",
+      "whereYourServersRun": "Fejn jaħdmu s-servers tiegħek, biex jikkonnettjaw fuq in-netwerk privat.",
+      "yourServersReachIt": "Is-servers tiegħek jaslu għaliha fuq in-netwerk privat fl-istess reġjun."
+    },
+    "databaseDetail": {
+      "databases": "Databases",
+      "noBackupYet": "Għad m'hemm l-ebda backup",
+      "connect": "Ikkonnettja",
+      "overview": "Ħarsa ġenerali",
+      "backups": "Backups",
+      "settings": "Issettjar",
+      "lastBackup": "L-aħħar backup {ago}",
+      "perMonth": "{price} fix-xahar"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Għad xejn",
+      "managedDatabases": "Databases ġestiti"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Irrestawra għal dan il-ħin",
+      "nameOfTheNew": "Isem id-database l-ġdida",
+      "cancel": "Ikkanċella",
+      "reviewRestore": "Irrevedi r-restawr",
+      "restoreIntoNewDatabase": "Irrestawra f'database ġdida",
+      "enterAName": "Daħħal isem.",
+      "holdsTheDataAs": "Fiha d-data kif kienet meta spiċċa dan il-backup.",
+      "restoring": "Qed jirrestawra f'“{copy}”. “{name}” tibqa' taħdem.",
+      "title": "Irrestawra għal {point}",
+      "description": "Soroi Deploy jirrestawra fuq server tad-database ĠDID. “{name}” tibqa' taħdem. Aqleb meta tkun iċċekkjajt il-kopja.",
+      "holdsAt": "Fiha d-data kif kienet fi {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Iftaħ il-kopja",
+      "switchOver": "Aqleb",
+      "switchedOverYourApps": "Inqlibt. L-apps tiegħek issa jaslu għall-kopja rrestawrata.",
+      "isCopy": "Din hija kopja rrestawrata ta' “{name}”",
+      "ready": "Il-kopja rrestawrata “{name}” hija lesta",
+      "description": "Iċċekkja d-data fiha l-ewwel. Meta taqleb, il-kopja tieħu l-isem u l-indirizz privat ta' “{name}”, għalhekk l-apps tiegħek jaslu għaliha mingħajr bidliet. “{name}” tieqaf u tibqa' għal {days} jum."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Żid database jew utent",
+      "whatToAdd": "X'għandek iżżid",
+      "name": "Isem",
+      "lowercaseLettersDigitsAnd": "Ittri żgħar, ċifri u underscores.",
+      "fullAccessToDatabase": "Aċċess sħiħ għad-database",
+      "leaveEmptyForA": "Ħallih vojt għal login mingħajr aċċess għalissa.",
+      "cancel": "Ikkanċella",
+      "anEmptyPostgresDatabase": "Database Postgres vojta fuq l-istess server.",
+      "userCreatedRevealIts": "L-utent inħoloq. Uri l-password tiegħu fin-naħa ta' fuq tal-paġna.",
+      "databaseCreated": "Id-database inħolqot.",
+      "addUser": "Żid utent",
+      "addDatabase": "Żid database",
+      "createUser": "Oħloq utent",
+      "createDatabase": "Oħloq database",
+      "kind": {
+        "database": "Database",
+        "user": "Utent",
+        "userText": "Login bil-password tiegħu. Mhux superuser."
+      },
+      "inside": "Ġewwa “{name}”. B'xejn."
+    },
+    "backupNowButton": {
+      "backUpNow": "Agħmel backup issa",
+      "startBackup": "Ibda l-backup",
+      "backupStartedItShows": "Il-backup beda. Jidher fuq il-kronoloġija meta jispiċċa."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Il-mument li trid tirrestawra"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Meded tal-IP permessi",
+      "allowedIpRange": "Medda tal-IP permessa",
+      "oneAddressLike203": "Indirizz wieħed bħal 203.0.113.7 jew medda bħal 203.0.113.0/24.",
+      "add": "Żid",
+      "enterAnIpRange": "Daħħal medda tal-IP.",
+      "thisRangeIsIn": "Din il-medda diġà qiegħda fil-lista.",
+      "remove": "Neħħi {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "L-indirizz jidher hawn meta s-server ikun lest, fi ftit minuti.",
+      "connection": "Konnessjoni",
+      "connectionString": "Sekwenza tal-konnessjoni",
+      "connectionString2": "sekwenza tal-konnessjoni",
+      "revealOnce": "Uri darba",
+      "code": "Kodiċi",
+      "pasteIntoYourApp": "Waħħal fl-app tiegħek. Kull eżempju juża TLS.",
+      "host": "Host",
+      "port": "Port",
+      "database": "Database",
+      "user": "Utent",
+      "fromYourServers": "Mis-servers tiegħek",
+      "fromTheInternet": "Mill-internet",
+      "soroiDeployKeepsNo": "Soroi Deploy ma jżomm l-ebda kopja tal-password. Meta tikkopja, YOUR_PASSWORD jidher minflokha.",
+      "thePasswordShowsOnly": "Il-password tidher biss sakemm toħroġ minn din il-paġna.",
+      "yourServersConnectOver": "Is-servers tiegħek jikkonnettjaw fuq in-netwerk privat. Magni oħra jikkonnettjaw fuq l-internet mill-meded tal-IP permessi fl-Issettjar.",
+      "onlyYourServersIn": "Is-servers tiegħek biss fl-istess netwerk privat jistgħu jikkonnettjaw. Biex tikkonnettja minn x'imkien ieħor, ħalli l-aċċess mill-internet fl-Issettjar."
+    },
+    "databasePowerMenu": {
+      "power": "Enerġija",
+      "restartDatabase": "Erġa' ibda d-database",
+      "connectionsDropForA": "Il-konnessjonijiet jaqgħu għal ftit sekondi",
+      "restartPostgres": "Erġa' ibda Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Żona ta' periklu",
+      "deleteDatabase": "Ħassar id-database",
+      "deletesTheServerAnd": "Iħassar is-server u d-data tiegħu. Il-backups jibqgħu għal {backupRetentionDays} jum, għalhekk xorta tista' tirrestawrahom f'database ġdida.",
+      "deleted": "Id-database “{name}” tħassret. Il-backups tagħha jibqgħu għal {days} jum."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Il-metriċi live mhumiex disponibbli bħalissa. Erġa' tella' l-paġna biex terġa' tipprova.",
+      "metricsAppearWhenThe": "Il-metriċi jidhru meta l-aġent ta' Soroi Deploy fuq is-server jirrapporta, ftit minuti wara s-setup.",
+      "live": "Live",
+      "agentReport": "rapport tal-aġent {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "Is-CPU jidher hawn hekk kif is-server jirrapportah.",
+      "connections": "Konnessjonijiet",
+      "of": "minn {maxConnections}",
+      "disk": "Diska",
+      "diskUsed": "Diska użata",
+      "almostFullGrowThe": "Kważi mimlija. Kabbar id-diska fl-Issettjar.",
+      "postgresIsNotAnswering": "Postgres mhux qed iwieġeb fuq is-server. Ipprova restart mill-menu Enerġija.",
+      "databases": "Databases"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Aċċess mill-internet",
+      "offByDefaultYour": "Mitfi b'mod awtomatiku. Is-servers tiegħek dejjem jikkonnettjaw fuq in-netwerk privat.",
+      "allowConnectionsFromThe": "Ħalli konnessjonijiet mill-internet",
+      "onlyTheseIpRanges": "Dawn il-meded tal-IP biss jgħaddu mill-firewall. Il-konnessjonijiet għandhom jużaw TLS.",
+      "address": "Indirizz:",
+      "reviewAccess": "Irrevedi l-aċċess",
+      "updateAccess": "Aġġorna l-aċċess",
+      "internetAccessUpdated": "L-aċċess mill-internet ġie aġġornat."
+    },
+    "resizeDatabaseCard": {
+      "size": "Daqs",
+      "growTheDiskAny": "Kabbar id-diska meta trid. Server akbar jeħtieġ restart qasir.",
+      "diskSizeInGb": "Daqs tad-diska f'GB",
+      "growDisk": "Kabbar id-diska",
+      "serverSize": "Daqs tas-server",
+      "now": "· issa",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Il-bidla fid-daqs tas-server terġa' tibda d-database. Stenna ftit minuti ta' waqfien. Ir-reviżjoni turi l-prezz il-ġdid.",
+      "changeServerSize": "Ibdel id-daqs tas-server",
+      "resizeDone": "Id-daqs inbidel.",
+      "resizeWithDowntime": "Ibdel b'waqfien",
+      "diskHint": "Issa {gb} GB. Id-diski jikbru biss. L-ebda waqfien."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Ibdel il-password",
+      "newPasswordSetReveal": "Password ġdida ssettjata. Uriha darba biex tikkopjaha."
+    },
+    "sizePicker": {
+      "size": "Daqs",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · diska ta' {volumeGb} GB",
+      "notAvailableInThis": "Mhux disponibbli f'dan il-post",
+      "notHere": "Mhux hawn"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Testijiet tar-restawr",
+      "eachWeekSoroiDeploy": "Kull ġimgħa Soroi Deploy jirrestawra l-backups tiegħek fuq server separat u jiċċekkja d-data. M'għandek bżonn tagħmel xejn.",
+      "pointInTimeChecked": "Mument iċċekkjat",
+      "tablesChecked": "Tabelli ċċekkjati",
+      "rowsChecked": "Ringieli ċċekkjati",
+      "error": "Żball",
+      "latestState": "L-aħħar stat",
+      "pointInTime": "Mument",
+      "status": {
+        "passed": "għadda",
+        "failed": "falla",
+        "running": "għaddej",
+        "scheduled": "skedat"
+      },
+      "none": "Għad m'hemm l-ebda test awtomatiku tar-restawr. L-ewwel wieħed isir jum wara s-setup.",
+      "last": "L-aħħar test awtomatiku tar-restawr: {status} {ago}",
+      "passedWithIndex": "Irrestawrata, iċ-ċekkjati tad-data u tal-indiċi għaddew",
+      "passed": "Irrestawrata, iċ-ċekkjati tad-data għaddew",
+      "failed": "Falla"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} minn {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Qed tiġi rrestawrata d-data tiegħek",
+      "settingUpYourDatabase": "Qed titwaqqaf id-database tiegħek",
+      "changeInProgress": "Bidla għaddejja",
+      "thisTakesAbout5": "Dan jieħu madwar 5 minuti. Tista' toħroġ minn din il-paġna. L-istatus jinbidel għal “Taħdem” meta tkun lesta.",
+      "copyingDataFromThe": "Qed tiġi kkupjata d-data mill-backups",
+      "installingPostgresAndThe": "Qed jiġu installati Postgres u l-aġent ta' Soroi Deploy"
+    },
+    "status": {
+      "running": "Taħdem",
+      "startingUp": "Qed tibda",
+      "restoring": "Qed tiġi rrestawrata",
+      "needsAttention": "Teħtieġ attenzjoni",
+      "stopped": "Waqfet",
+      "deleting": "Qed titħassar",
+      "deleted": "Tħassret"
+    },
+    "sizes": {
+      "small": "Żgħir",
+      "medium": "Medju",
+      "large": "Kbir",
+      "xlarge": "Kbir ħafna"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Password li tintuża darba",
+      "passwordOnly": "Il-password biss:",
+      "copyItNowSoroi": "Ikkopjaha issa. Soroi Deploy jurihielek din id-darba biss u ma jżomm l-ebda kopja. Tlifha?",
+      "iSavedIt": "Issejvjajtha",
+      "revealOnce": "Uri darba",
+      "connectionString": "Sekwenza tal-konnessjoni għal {role}",
+      "ready": "Il-password għal {role} hija lesta. Soroi Deploy jurihielek darba. Żommha fil-maniġer tal-passwords tiegħek."
+    },
+    "connectionSnippets": {
+      "label": "Eżempju {name}"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Taħdem",
+      "fromGithubActions": "{timeAgo} · minn GitHub Actions",
+      "developmentBuild": "Build tal-iżvilupp",
+      "memory": "Memorja {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Taħdem",
+      "lastBackupOfSoroi": "L-aħħar backup tad-database ta' Soroi Deploy falla: {lastError}",
+      "deployed": "{commit}, skjerat {ago}",
+      "devBuild": "Build tal-iżvilupp",
+      "noBackup": "Għad m'hemm l-ebda backup tad-database ta' Soroi Deploy.",
+      "backedUp": "Backup tad-database sar {ago}, imsakkar sa {day}.",
+      "backingUp": "Qed isir il-backup tad-database ta' Soroi Deploy issa."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Trid tieħu azzjoni: {domain} ma ġiex imġedded",
+      "text": "Soroi Deploy ma setax iġedded {domain}: {reason}\n\nJiskadi fi {date}. Soroi Deploy jerġa' jipprova għada.\nAġġorna l-karta tiegħek fil-Ħlas: {billingUrl}\nJew ġeddu int stess: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} jiġġedded fi {days, plural, one {# jum} two {# ijiem} few {# ijiem} many {# jum} other {# jum}}",
+      "text": "{domain} jiġġedded awtomatikament qabel {date} (fi {days, plural, one {# jum} two {# ijiem} few {# ijiem} many {# jum} other {# jum}}).\nSoroi Deploy jiddebita madwar {price} mill-karta tiegħek għal sena oħra.\nJekk trid tħallih jiskadi, itfi t-tiġdid awtomatiku: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} jiskadi fi {days, plural, one {# jum} two {# ijiem} few {# ijiem} many {# jum} other {# jum}}",
+      "text": "{domain} jiskadi fi {date} (fi {days, plural, one {# jum} two {# ijiem} few {# ijiem} many {# jum} other {# jum}}). It-tiġdid awtomatiku huwa mitfi.\nĠeddu għal {price}: {url}\nWara li jiskadi, id-dominju jieqaf jaħdem u xi ħadd ieħor jista' jirreġistrah."
+    },
+    "transferDone": {
+      "subject": "{domain} issa jinsab f'Soroi Deploy",
+      "complete": "It-trasferiment ta' {domain} tlesta.",
+      "nameservers": "Soroi Deploy ippuntah lejn in-nameservers ta' Soroi Deploy. Ir-rekords DNS tiegħek f'Soroi Deploy issa jwieġbu għalih.",
+      "nameserversLater": "Soroi Deploy għadu ma setax jippuntah lejn in-nameservers ta' Soroi Deploy u jerġa' jipprova fi żmien siegħa.",
+      "renews": "Jiġġedded kull sena sakemm it-tiġdid awtomatiku jkun mixgħul: {url}"
+    },
+    "transferFailed": {
+      "subject": "It-trasferiment ta' {domain} ma għaddiex",
+      "failed": "It-trasferiment ta' {domain} lejn Soroi Deploy falla: {reason}",
+      "refundByHand": "Soroi Deploy jirrifondi l-ħlas tiegħek manwalment. Tirċievi email meta jsir.",
+      "refunded": "Soroi Deploy irrifonda l-ħlas tiegħek.",
+      "retry": "Id-dominju jibqa' għand ir-reġistratur attwali tiegħek. Iċċekkja li mhux imsakkar u li l-kodiċi tal-awtorizzazzjoni huwa korrett, imbagħad erġa' ibda t-trasferiment."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Ikkonferma f'Soroi Account li int, imbagħad erġa' pprova.",
+      "noBetterAuthUsersTo": "L-ebda utent better-auth x'tiġi importat.",
+      "passOwnerWithOneOf": "Għaddi --owner b'wieħed minn: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Diġà teżisti kopja rrestawrata. Ħassarha l-ewwel (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "Kopja rrestawrata qiegħda fi triqitha. Stennieha, imbagħad ħassarha qabel ma tirrestawra oħra.",
+      "appAlreadyHasADatabase": "L-app “{appName}” diġà għandha database.",
+      "appHasAccessToThe": "L-app “{name}” diġà għandha aċċess għad-database ta' “{name2}”, bħala r-rwol “{role}”. Neħħih b'unshare_app_database biex tibdlu.",
+      "appHasNoAccessTo": "L-app “{name}” m'għandhiex aċċess għad-database ta' “{name2}”.",
+      "appHasNoRestoredCopy": "L-app “{name}” m'għandhiex kopja rrestawrata “{database}”.{value}",
+      "appHasNoServer": "L-app “{name}” m'għandhiex server.",
+      "appHasNoSharedDatabase": "L-app “{name}” m'għandhiex database kondiviża.",
+      "appUsesItsOwnDatabase": "L-app “{name}” diġà tuża d-database tagħha.",
+      "appsAndRunOnDifferent": "L-apps “{name}” u “{name2}” jaħdmu fuq servers differenti. Database kondiviża tintlaħaq biss mis-server tagħha.",
+      "databaseAlreadyExistsPickAnother": "Id-database “{name}” diġà teżisti. Agħżel isem ieħor.",
+      "databaseNoLongerBelongsTo": "Id-database “{database}” m'għadhiex tappartjeni lil xi app fuq dan is-server, għalhekk il-kopja ma jkollhiex sid. L-ewwel żid database ma' app.",
+      "notABackupLabel": "Mhix tikketta ta' backup.",
+      "otherAppsUseThisDatabase": "Apps oħra jużaw din id-database ({value}). L-ewwel waqqaf l-aċċess tagħhom b'unshare_app_database.",
+      "pickAPointInTime": "Agħżel mument jew backup, mhux it-tnejn.",
+      "restoreACopyFirstRestore": "L-ewwel irrestawra kopja (restore_shared_postgres_copy) u stenna sakemm tkun lesta.",
+      "roleIsReservedByPostgres": "Ir-rwol “{role}” huwa riżervat minn Postgres.",
+      "serverHasNoOfMemory": "Is-server “{name}” m'għandux {formatMb} memorja żejda għal kopja rrestawrata. L-ewwel waqqaf app jew kabbar is-server.",
+      "serverHasOfMemoryIts": "Is-server “{name}” għandu {formatMb} memorja. L-apps tiegħu jużaw {formatMb2}, is-sistema żżomm {formatMb3}, u Postgres jeħtieġ {formatMb4}. Kabbar is-server, ċaqlaq app għal server ieħor, jew agħżel database dedikata.",
+      "sharedPostgresNotFound": "Postgres kondiviż ma nstabx.",
+      "soroiDeployCannotRemove": "Soroi Deploy ma jistax ineħħi {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy m'għandux ħażna tal-backups libera bħalissa. Erġa' pprova aktar tard.",
+      "soroiDeployHasNoLocked": "Soroi Deploy għad m'għandux bucket tal-backups imsakkar, għalhekk ma jżid l-ebda database. L-ewwel issettja l-valuri OFFSITE_* fil-.env ta' Soroi Deploy (docs/mvp.md, taqsima 1.9).",
+      "theAppSOwnDatabase": "Id-database tal-app stess tissettja {envKey}. Uża varjabbli tal-ambjent oħra, bħal POSTGRES_URL.",
+      "theAppSServerIs": "Is-server tal-app m'għadux jeżisti.",
+      "theBackupStorageOfThis": "Il-ħażna tal-backups ta' dan is-server mhix lesta.",
+      "theCopyIsStillRestoring": "Il-kopja għadha qed tiġi rrestawrata. Ħassarha meta tkun lesta.",
+      "theDatabaseOfAppIs": "Id-database tal-app “{name}” għadha mhix lesta.",
+      "theDatabaseOfAppIs2": "Id-database tal-app “{name}” mhix lesta.",
+      "theRestoredCopyHasNo": "Il-kopja rrestawrata m'għandhiex database “{database}”.",
+      "theServerOfThisPostgres": "Is-server ta' dan il-Postgres m'għadux jeżisti.",
+      "theSharedPostgresFailed": "Il-Postgres kondiviż falla: {value}",
+      "theSharedPostgresIsBeing": "Il-Postgres kondiviż qed jitneħħa.",
+      "theSharedPostgresIsStill": "Il-Postgres kondiviż għadu qed jibda. Erġa' pprova fi ftit minuti.",
+      "theSharedPostgresOnServer": "Il-Postgres kondiviż fuq is-server “{name}” qed jitneħħa. Erġa' pprova fi ftit minuti.",
+      "thereIsNoBackup": "M'hemmx backup {backupLabel}.",
+      "thereIsNoBackupYet": "Għad m'hemmx backup. L-ewwel wieħed isir eżatt wara li jibda Postgres.",
+      "thereIsNoRestoredCopy": "M'hemmx kopja rrestawrata x'tħassar.",
+      "thisPasswordWasAlreadyShown": "Din il-password diġà ntweriet jew skadiet. Ibdilha biex tieħu waħda ġdida.",
+      "thisServerHasNoBackup": "Dan is-server m'għandux ħażna tal-backups, għalhekk m'hemm xejn minn fejn tirrestawra.",
+      "useCapitalLettersDigitsAnd": "Uża ittri kbar, ċifri u underscores.",
+      "wouldChangeHowPsqlAnd": "{envKey} ibiddel kif jikkonnettjaw psql u d-drivers. Uża varjabbli URL bħal POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Logs tal-app ħżiena."
+    },
+    "apps": {
+      "aValueCannotContainLine": "Valur ma jistax ikun fih qbiż ta' linja.",
+      "addAVariable": "Żid varjabbli.",
+      "alreadyRoutesToAnApp": "{domain} diġà jwassal għal app. L-ewwel neħħih minn hemm.",
+      "anAppHasAtMost": "App għandha l-aktar {MAX_ENV_VARS} varjabbli.",
+      "anAppNamedAlreadyExists": "Diġà teżisti app bl-isem “{slug}”. Agħżel isem ieħor.",
+      "appAlreadyBuildsFromGit": "L-app “{name}” diġà tinbena minn git. Ibdel il-fergħa tagħha b'app_update_settings.",
+      "appAlreadyRunsImagesFrom": "L-app “{name}” diġà tħaddem immaġni mis-CI.",
+      "appAlreadyRunsOnServer": "L-app “{name}” diġà taħdem fuq is-server “{name2}”.",
+      "appDeploysThroughThisConnection": "L-app “{name}” tiġi skjerata permezz ta' din il-konnessjoni. L-ewwel ħassar l-app.",
+      "appHasADatabaseOn": "L-app “{name}” għandha database fuq il-Postgres kondiviż tas-server. L-ewwel neħħiha b'remove_app_database (id-data tagħha titħassar), imbagħad ħassar l-app.",
+      "appHasAMoveThat": "L-app “{name}” għandha ċaqliq li ma spiċċax. L-ewwel erġa' pprovah b'move_app.",
+      "appHasAMoveTo": "L-app “{name}” għandha ċaqliq għas-server “{value}” li ma spiċċax. L-ewwel erġa' pprova dak iċ-ċaqliq.",
+      "appHasNo": "L-app “{name}” m'għandhiex {missing}.",
+      "appHasNoDomain": "L-app “{name}” m'għandhiex id-dominju {domain}.",
+      "appHasNoImageYet": "L-app “{name}” għad m'għandhiex immaġni. Is-CI tiegħek jiskjeraha permezz tad-deploy hook.",
+      "appHasNoImageYet2": "L-app “{name}” għad m'għandhiex immaġni.",
+      "appHasNoRepositoryYet": "L-app “{name}” għad m'għandhiex repository. Agħti connectionId u repo.",
+      "appHasNotBeenDeployed": "L-app “{name}” għadha ma ġietx skjerata.",
+      "appHasRestoredCopiesRemove": "L-app “{name}” għandha kopji rrestawrati ({value}). L-ewwel neħħihom: ċaqliq jieħu biss id-database tal-app stess.",
+      "appIsAlreadyMoving": "L-app “{name}” diġà qed titċaqlaq.",
+      "appIsMovingToAnother": "L-app “{name}” qed titċaqlaq għal server ieħor. Erġa' pprova meta jispiċċa ċ-ċaqliq.",
+      "appNotFound": "L-app ma nstabitx.",
+      "appRunsImagesFromCi": "L-app “{name}” tħaddem immaġni mis-CI, għalhekk Soroi Deploy ma jibnihiex u l-{names} tagħha ma japplikawx. Mis-settings tal-bini, l-apps tal-immaġni jieħdu biss startCommand: dan jissostitwixxi s-CMD ta' kull immaġni. Biex terġa' tibni fuq is-server, uża app_change_source.",
+      "appServerFailedToSet": "It-twaqqif tas-server tal-apps “{name}” falla{value} Ibda server tal-apps ġdid.",
+      "appServerIsStillSetting": "Is-server tal-apps “{name}” għadu qed jitwaqqaf. Erġa' pprova meta jkun lest.",
+      "appServersAreNotAvailable": "Is-servers tal-apps mhumiex disponibbli bħalissa. Erġa' pprova aktar tard.",
+      "appUsesAnotherAppS": "L-app “{name}” tuża d-database ta' app oħra ({value}). L-ewwel waqqaf dak l-aċċess b'unshare_app_database: database tibqa' fuq is-server tagħha.",
+      "appsTheSharedPostgresAnd": "L-apps ({formatMb}), il-Postgres kondiviż ({formatMb2}) u s-sistema ({formatMb3}) jeħtieġu aktar mill-{formatMb4} tas-server: kabbar is-server jew ċaqlaq app għal server ġdid.",
+      "atMostVariables": "L-aktar {MAX_ENV_VARS} varjabbli.",
+      "cpuAveragedAndMemoryOver": "Is-CPU kien bħala medja {Math}% u l-memorja {Math2}% fuq 24 siegħa: hemm post għal aktar apps fuq dan is-server.",
+      "cpuAveragedOver24H": "{serverName}: is-CPU kien bħala medja {Math}% fuq 24 siegħa. Jista' jkollu bżonn server akbar.",
+      "deploymentHasNoImageTo": "L-iskjerament #{number} m'għandux immaġni biex terġa' tħaddem.",
+      "deploymentIsAlreadyLive": "L-iskjerament #{number} diġà live.",
+      "deploymentNeverWentLiveSo": "L-iskjerament #{number} qatt ma mar live, għalhekk m'hemm xejn fejn terġa' lura.",
+      "deploymentNotFound": "L-iskjerament ma nstabx.",
+      "deploymentOfAppIsStill": "L-iskjerament #{number} tal-app “{name}” għadu għaddej. Ċaqlaq l-app meta jispiċċa.",
+      "domainNotFound": "Id-dominju ma nstabx.",
+      "enterADomainLikeShop": "Daħħal dominju bħal shop.example.com.",
+      "enterAName": "Daħħal isem.",
+      "gitConnectionNotFound": "Il-konnessjoni Git ma nstabitx.",
+      "githubDidNotConfirmThat": "GitHub ma kkonfermax li tista' tamministra din l-installazzjoni.",
+      "githubIsNotSetUp": "GitHub mhuwiex issettjat fuq dan is-server ta' Soroi Deploy.",
+      "githubSentNoInstallation": "GitHub ma bagħat l-ebda installazzjoni.",
+      "gitlabDidNotAcceptThe": "GitLab ma aċċettax il-login. Erġa' pprova.",
+      "gitlabDidNotGrantAccess": "GitLab ma tax aċċess.",
+      "gitlabIsNotSetUp": "GitLab mhuwiex issettjat fuq dan is-server ta' Soroi Deploy.",
+      "giveTheBranchOfTo": "Agħti l-fergħa ta' {repo} li trid tiskjera.",
+      "hasACnameRecordDelete": "{domain} għandu rekord CNAME. L-ewwel ħassru f'Dominji, jew uża dominju ieħor.",
+      "imageAppsDeployImagesNot": "L-apps tal-immaġni jiskjeraw immaġni, mhux commits.",
+      "isNotSetUpOn": "{value} mhuwiex issettjat fuq dan is-server ta' Soroi Deploy.",
+      "isReservedUseYourOwn": "{domain} huwa riżervat. Uża d-dominju tiegħek.",
+      "last7Days": "{name}: {parts} (l-aħħar 7 ijiem).",
+      "malformedLogChunk": "Biċċa log ħażina.",
+      "memoryUseAveragedOver24": "{serverName}: l-użu tal-memorja kien bħala medja {Math}% fuq 24 siegħa. Jista' jkollu bżonn server akbar.",
+      "notASafePostgresIdentifier": "Mhux identifikatur sigur ta' Postgres.",
+      "notAValidBranchName": "Mhux isem validu ta' fergħa.",
+      "notAValidImageReference": "Mhux referenza valida ta' immaġni.",
+      "notAnOpensshHostKey": "Mhux linja ta' host key ta' OpenSSH.",
+      "nothingChanges": "Xejn ma jinbidel.",
+      "onlyAppsThatDeployFrom": "Fergħa għandhom biss l-apps li jiġu skjerati minn git.",
+      "otherAppsUseTheDatabase": "Apps oħra jużaw id-database tal-app “{name}” ({value}). L-ewwel waqqaf l-aċċess tagħhom b'unshare_app_database: fuq server ieħor jitilfuh.",
+      "serverHasNoPublicIp": "Is-server “{name}” m'għandux IP pubbliku, għalhekk dominju ma jistax jilħqu.",
+      "serverHasOfMemoryIts": "Is-server “{name}” għandu {formatMb} memorja. L-apps tiegħu jużaw {formatMb2}, is-sistema żżomm {formatMb3}{value}, u l-app “{name2}” teħtieġ {formatMb4}. Kabbar is-server jew naqqas il-limitu tal-memorja tal-app.",
+      "serverHasOfMemoryReserved": "Is-server “{name}” għandu {formatMb} memorja. L-apps riżervati jieħdu {formatMb2}, is-sistema żżomm {formatMb3}{value}. Aqleb għal awtomatiku l-apps li l-aktar ikunu wieqfa, irriżerva inqas jew kabbar is-server.",
+      "serverIsNotAnApp": "Is-server “{name}” mhuwiex server tal-apps. L-apps jaħdmu biss fuq servers imnedija b’“Server tal-apps” mixgħul, li jinstalla Docker, Caddy u l-aġent ta’ Soroi Deploy. Nieda server ġdid bih, jew agħżel server ieħor.",
+      "serverNotFound": "Is-server ma nstabx.",
+      "soroiDeployCannotFindIn": "Soroi Deploy ma jsibx {ref} f’{repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy ma jistax jospita {zoneName}: spazju tax-xogħol ieħor jospitaha jew dominju madwarha. Uża dns “external” u ipponta d-dominju lejn is-server int stess.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy ma jilħaqx GitLab b’din il-konnessjoni. Erġa’ qabbad GitLab.",
+      "soroiDeployCannotReachThe": "Soroi Deploy ma jilħaqx ir-repożitorju. Iċċekkja li l-GitHub App tiegħu għadha installata b’aċċess għalih.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy ma jarax ir-repożitorju “{fullName}” permezz ta’ din il-konnessjoni.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy ma jarax din l-installazzjoni ta’ GitHub.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy ma jafx liema verżjoni tal-app “{name}” qed taħdem issa. Skjeraha darba, imbagħad ċaqlaqha.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy ma setax iżid webhook ma’ {repoFullName}. Għandek bżonn ir-rwol Maintainer f’dak il-proġett.",
+      "soroiDeployCouldNotSave": "Soroi Deploy ma setax jissejvja l-varjabbli issa. Erġa’ pprova.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy jeħtieġ madwar siegħa data qabel jagħti pariri.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "L-app twieġeb b’HTTP {status}.",
+      "theAppDidNotStart": "L-app ma reġgħetx bdiet fuq is-server il-qadim. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "L-app ma reġgħetx bdiet fuq is-server il-qadim: {value}",
+      "theAppSGitConnection": "Il-konnessjoni git tal-app tneħħiet. Erġa’ qabbad ir-repożitorju.",
+      "theDeployTookTooLong": "L-iskjerament dam wisq. L-aġent tas-server ma rrappurtax riżultat.",
+      "theGithubAppWasUninstalled": "Il-GitHub App ġiet diżinstallata.",
+      "theLinkExpiredOrBelongs": "Il-link skada jew jappartjeni lil persuna oħra. Erġa’ ibda minn Soroi Deploy.",
+      "theServerOfAppIs": "Is-server tal-app “{appName}” m’għadux jeżisti.",
+      "theServerOfAppIs2": "Is-server tal-app “{name}” m’għadux jeżisti.",
+      "theSoroiDeployAgentOn": "L-aġent ta’ Soroi Deploy fuq is-server “{name}” huwa qadim wisq biex iċaqlaq apps. Jaġġorna ruħu wara l-iskjerament li jmiss ta’ Soroi Deploy. Erġa’ pprova dak il-ħin.",
+      "theValuesAreNoLonger": "Il-valuri m’għadhomx disponibbli. Erġa’ ibgħathom.",
+      "theValuesDoNotMatch": "Il-valuri ma jaqblux maċ-ċwievet ippjanati. Erġa’ ibgħathom.",
+      "thisAppHasNoRepository": "Din l-app m’għandhiex repożitorju. Qabbad wieħed fl-issettjar tagħha.",
+      "thisDeployTokenDeploysOnly": "Dan it-token tal-iskjerament jiskjera biss l-app “{slug}”.",
+      "thisGithubInstallationBelongsTo": "Din l-installazzjoni ta’ GitHub tappartjeni lil spazju tax-xogħol ieħor.",
+      "thisGithubInstallationIsAlready": "Din l-installazzjoni ta’ GitHub diġà hija mqabbda.",
+      "thisGithubInstallationIsOlder": "Din l-installazzjoni ta’ GitHub hija eqdem minn siegħa. Iddiżinstalla l-app fuq GitHub u erġa’ installaha minn Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Dan is-server m’għandux tip akbar biex jgħaddi għalih: ċaqlaq app għal server ġdid.",
+      "thisTokenMayNotDeploy": "Dan it-token ma jistax jiskjera “{slug}”. Żid l-app mat-token fl-Issettjar.",
+      "tokenNotFound": "It-token ma nstabx.",
+      "tooManyLinesInOne": "Wisq linji f’talba waħda.",
+      "useAFolderBelowE": "Uża folder taħt /, eż. /app/data.",
+      "useAnAbsolutePathInside": "Uża mogħdija assoluta ġewwa l-kontenitur, eż. /app/data.",
+      "useAtMost40Characters": "Uża mhux aktar minn 40 karattru.",
+      "useLowercaseLettersDigitsAnd": "Uża ittri żgħar, ċifri u siżingi. Ibda u spiċċa b’ittra jew ċifra.",
+      "useTheFull40Character": "Uża s-SHA sħiħ tal-commit ta’ 40 karattru.",
+      "useTheRegistryHostE": "Uża l-host tar-reġistru, eż. “ghcr.io”.",
+      "useTheRepositoryPathE": "Uża l-mogħdija tar-repożitorju, eż. “acme/web”.",
+      "useUpperCaseLettersDigits": "Uża ittri kbar, ċifri u underscores. Ibda b’ittra jew underscore."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Daħħal l-ID numeriku tal-Storage Box.",
+      "notAHostKey": "Mhux ċavetta tal-host: {line}",
+      "paste1To10Host": "Waħħal minn 1 sa 10 ċwievet tal-host, eż. l-output ta’ ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Agħżel proġett bl-iskop Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy diġà juża din l-Storage Box.",
+      "theStorageBoxIsNot": "L-Storage Box għadha mhix lesta.",
+      "thisProjectHasNoStorage": "Dan il-proġett m’għandux Storage Box b’dak l-ID.",
+      "useLowercaseLettersDigitsAnd": "Uża ittri żgħar, ċifri u -."
+    },
+    "billing": {
+      "addACardFirstPaid": "L-ewwel żid karta. Ir-riżorsi bi ħlas jeħtieġu karta fil-Kontijiet.",
+      "addACardInBilling": "L-ewwel żid karta fil-Kontijiet.",
+      "anInvoiceIsUnpaidPay": "Fattura mhix imħallsa. Ħallasha jew aġġorna l-karta tiegħek fil-Kontijiet qabel iżżid riżorsi bi ħlas.",
+      "cardPaymentsAreNotSet": "Il-ħlasijiet bil-karta mhumiex imwaqqfa fuq dan is-server ta’ Soroi Deploy.",
+      "dedicatedVcpuCcxServersUnlock": "Is-servers b’vCPU dedikat (CCX) jinfetħu wara l-ewwel fattura mħallsa tiegħek. Agħżel tip b’vCPU kondiviż jew staqsi lill-appoġġ.",
+      "enterAVatIdLike": "Daħħal numru tal-VAT bħal DE123456789.",
+      "enterAWholeNumberOf": "Daħħal numru sħiħ ta’ ċenteżmi.",
+      "enterAnEuVatId": "Daħħal numru tal-VAT tal-UE bil-prefiss tal-pajjiż, eż. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Is-sidien u l-amministraturi biss jistgħu jbiddlu l-kontijiet.",
+      "pricesAreUnavailableRightNow": "Il-prezzijiet mhumiex disponibbli bħalissa. Erġa’ pprova f’minuta.",
+      "quotaReachedThisWorkspaceMay": "Il-kwota ntlaħqet: dan l-ispazju tax-xogħol jista’ juża {value} {value2} u qed juża {value3}. Neħħi xi ħaġa jew itlob lill-appoġġ jgħolli l-limitu.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy jeħtieġ l-indirizz tal-kontijiet tiegħek biex iżid il-VAT. Erġa’ żid il-karta tiegħek fil-Kontijiet bl-indirizz tagħha.",
+      "theCapCanBeAt": "Il-limitu jista’ jkun mhux aktar minn {formatCents}. Itlob lill-appoġġ għal limitu ogħla.",
+      "thePaymentIsStillProcessing": "Il-ħlas għadu qed jiġi pproċessat. Erġa’ pprova f’minuta.",
+      "thisChangeWouldTakeThis": "Din il-bidla ttella’ dan ix-xahar għal {formatCents} ({formatCents2} stima + {formatCents3}), aktar mil-limitu tal-infiq tiegħek ta’ {formatCents4}. Għolli l-limitu fil-Kontijiet jew neħħi xi ħaġa.",
+      "thisPaymentWasCanceledPlan": "Dan il-ħlas ġie kkanċellat. Erġa’ ippjanah.",
+      "useAtMostCharacters": "Uża mhux aktar minn {COMPANY_NAME_MAX} karattru.",
+      "yourCardWasDeclinedAdd": "Il-karta tiegħek ġiet miċħuda. Żid karta ġdida fil-Kontijiet."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "L-app “{name}” diġà tuża l-bucket “{name2}”. L-ewwel aqilgħu.",
+      "appHasNoBucket": "L-app “{name}” m’għandhiex bucket.",
+      "bucketIsAttachedToDetach": "Il-bucket “{name}” huwa mwaħħal ma’ {value}. L-ewwel aqilgħu.",
+      "bucketIsNotEmptyDelete": "Il-bucket “{name}” mhuwiex vojt. L-ewwel ħassar il-fajls tiegħu, imbagħad ħassar il-bucket.",
+      "bucketIsNotEmptyDelete2": "Il-bucket “{name}” mhuwiex vojt. L-ewwel ħassar il-fajls tiegħu.",
+      "bucketNotFound": "Il-bucket ma nstabx.",
+      "bucketsAreNotAvailableOn": "Il-buckets mhumiex disponibbli fuq dan Soroi Deploy.",
+      "doNotStartWithXn": "Tibdiex b’xn--.",
+      "startAndEndWithA": "Ibda u spiċċa b’ittra jew numru.",
+      "theBucketNameIsTaken": "L-isem tal-bucket “{name}” huwa meħud. Agħżel ieħor.",
+      "thisEndingIsReserved": "Dan it-tmiem huwa riżervat.",
+      "useAtLeast3Characters": "Uża mill-inqas 3 karattri.",
+      "useAtMost63Characters": "Uża mhux aktar minn 63 karattru.",
+      "useLowercaseLettersNumbersAnd": "Uża biss ittri żgħar, numri u siżingi."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Diġà jeżisti ċertifikat bl-isem “{name}”. Agħżel isem ieħor.",
+      "addAtLeastOneDomain": "Żid mill-inqas dominju wieħed.",
+      "certificateIsInUseBy": "Iċ-ċertifikat “{name}” qed jintuża minn load balancer.",
+      "certificateIsInUseRemove": "Iċ-ċertifikat “{name}” qed jintuża{value}. L-ewwel neħħih mis-servizzi HTTPS.",
+      "certificateNotFound": "Iċ-ċertifikat ma nstabx.",
+      "isNotADomainName": "{value} mhuwiex isem ta’ dominju. Uża eż. example.com jew *.example.com.",
+      "notInADnsZone": "Dawn id-dominji mhumiex f’żona DNS ta’ dan l-ispazju tax-xogħol: {outside}. L-ewwel oħloq iż-żona.",
+      "pasteAPemCertificateThat": "Waħħal ċertifikat PEM li jibda b’-----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Waħħal ċavetta privata PEM mhux ikkriptata li tibda b’-----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy ma setax itella’ ċ-ċertifikat issa. Erġa’ pprova.",
+      "theCertificateIsNotValid": "Iċ-ċertifikat mhuwiex PEM validu.",
+      "theCertificateIsTooLarge": "Iċ-ċertifikat huwa kbir wisq.",
+      "thePrivateKeyDoesNot": "Iċ-ċavetta privata ma tappartjenix lil dan iċ-ċertifikat.",
+      "thePrivateKeyIsGone": "Iċ-ċavetta privata m’għadhiex teżisti. Erġa’ tella’ ċ-ċertifikat f’Soroi Deploy.",
+      "thePrivateKeyIsToo": "Iċ-ċavetta privata hija kbira wisq.",
+      "thisCertificateHasExpiredUpload": "Dan iċ-ċertifikat skada. Tella’ wieħed validu.",
+      "useAtMost100Domains": "Uża mhux aktar minn 100 dominju."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Il-port TCP ħiereġ {blocked} huwa imblukkat fuq Soroi Deploy biex jiġi evitat l-ispam. Uża servizz tal-kunsinna tal-email fuq il-port 587.",
+      "portIsNotValidUse": "Il-port “{value}” mhuwiex validu. Uża port bħal 443 jew firxa bħal 1024-5000.",
+      "theChangeFailedInThe": "Il-bidla falliet fil-cloud: {value}. Erġa’ pprova.",
+      "theCloudSaid": "{what} Il-cloud wieġeb: {message}.",
+      "thisIsPartOfManage": "Din hija parti minn {label}. Immaniġġjaha fil-paġna tad-database tagħha."
+    },
+    "common": {
+      "signInToContinue": "Idħol biex tkompli.",
+      "somethingWentWrongTryAgain": "Xi ħaġa marret ħażin. Erġa’ pprova."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "Diġà teżisti database bl-isem “{name}”. Agħżel isem ieħor.",
+      "backupDoesNotExist": "Il-backup {backupLabel} ma jeżistix.",
+      "bothDatabasesNeedTheirServers": "Iż-żewġ databases jeħtieġu s-servers tagħhom u netwerk.",
+      "databaseHasNoFinishedBackup": "Id-database “{name}” għad m’għandhiex backup lest. Ir-restawr jeħtieġ wieħed.",
+      "databaseHasNoFirewallYet": "Id-database “{name}” għad m’għandhiex firewall.",
+      "databaseHasNoServerYet": "Id-database “{name}” għad m’għandhiex server.",
+      "databaseIsItCannotTake": "Id-database “{name}” hija fl-istat {status}. Ma tistax tieħu din il-bidla issa.",
+      "databaseNotFound": "Id-database ma nstabitx.",
+      "giveANewVolumeSize": "Agħti daqs ġdid tal-volum, tip ġdid ta’ server, jew it-tnejn.",
+      "isNotAvailableInRight": "{value} mhuwiex disponibbli f’{cityOf} bħalissa. Agħżel daqs jew post ieħor.",
+      "malformedBootstrapRequest": "Talba bootstrap ħażina.",
+      "malformedPollRequest": "Talba ta’ polling ħażina.",
+      "malformedResult": "Riżultat ħażin.",
+      "managedDatabasesAreNotAvailable": "Id-databases immaniġġjati għadhom mhumiex disponibbli f’{cityOf}. Il-backups jeħtieġu bucket tal-ħażna hemmhekk.",
+      "managedDatabasesAreNotAvailable2": "Id-databases immaniġġjati mhumiex disponibbli bħalissa. Erġa’ pprova aktar tard.",
+      "managedDatabasesRunOnX86": "Id-databases immaniġġjati jaħdmu biss fuq tipi ta’ server x86.",
+      "namesCannotStartWithPg": "L-ismijiet ma jistgħux jibdew b’pg_.",
+      "networkHasNoSubnetIn": "In-netwerk “{name}” m’għandux subnet f’{zone}. L-ewwel żid wieħed jew agħżel netwerk ieħor.",
+      "networkNotFound": "In-netwerk ma nstabx.",
+      "pickATimeBetweenAnd": "Agħżel ħin bejn {earliest} u {latest}.",
+      "postgresNamesHaveAtMost": "L-ismijiet ta’ Postgres għandhom mhux aktar minn 63 karattru.",
+      "publicAccessNeedsAtLeast": "L-aċċess pubbliku jeħtieġ mill-inqas firxa CIDR waħda permessa, eż. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Id-daqsijiet u l-prezzijiet mhumiex disponibbli bħalissa. Erġa’ pprova f’minuta.",
+      "soroiDeployFoundNoFree": "Soroi Deploy ma sab l-ebda firxa privata ħielsa għal netwerk default. Agħżel netwerk.",
+      "theBackupsOfWereDeleted": "Il-backups ta’ “{name}” tħassru.",
+      "theLatestRestoreMissesRecent": "{name}: l-aħħar restawr jonqsu kitbiet riċenti.",
+      "theOriginalDatabaseIsGone": "Id-database oriġinali m’għadhiex teżisti jew diġà ġiet sostitwita.",
+      "theRestoreStoppedShortOf": "{name}: ir-restawr waqaf qabel il-ħin fil-mira.",
+      "theRestoreWentPastIts": "{name}: ir-restawr qabeż il-ħin fil-mira.",
+      "theServerDidNotReach": "Is-server ma laħaqx “{status}” f’5 minuti. Erġa’ pprova.",
+      "theVolumeHasGbVolumes": "Il-volum għandu {volumeGb} GB. Il-volumi jistgħu biss jikbru, allura agħżel aktar.",
+      "theWorkerReportedNoChecks": "Il-worker ma rrapporta l-ebda kontroll.",
+      "thisNameIsReservedBy": "Dan l-isem huwa riżervat minn Soroi Deploy.",
+      "unknownLocation": "Post mhux magħruf.",
+      "unknownServerType": "Tip ta’ server mhux magħruf “{serverType}”.",
+      "useLowercaseLettersDigitsAnd": "Uża ittri żgħar, ċifri u underscores. Ibda b’ittra jew underscore."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "CNAME għandu eżattament valur wieħed.",
+      "addAtLeastOneValue": "Żid mill-inqas valur wieħed.",
+      "enterADomainName": "Daħħal isem ta’ dominju.",
+      "enterADomainNameSuch": "Daħħal isem ta’ dominju bħal example.com.",
+      "enterANameOrFor": "Daħħal isem, jew “@” għad-dominju nnifsu.",
+      "enterAWholeNumberOf": "Daħħal numru sħiħ ta’ sekondi.",
+      "hasARecordACname": "{fullRecordName} għandu rekord {type}. CNAME ma jistax jaqsam ismu ma’ rekords oħra.",
+      "isNotAHostName": "{value} mhuwiex isem ta’ host.",
+      "isNotAnIpv4Address": "{value} mhuwiex indirizz IPv4.",
+      "isNotAnIpv6Address": "{value} mhuwiex indirizz IPv6.",
+      "pasteAZonefile": "Waħħal fajl taż-żona.",
+      "recordNotFound": "Ir-rekord ma nstabx.",
+      "soroiDeployCannotHostIt": "Soroi Deploy ma jistax jospita {name}: hu jew dominju madwaru diġà huwa żona f’Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy ma jistax jospita {name}. Agħżel dominju li huwa tiegħek.",
+      "theDomainItselfCannotHave": "Id-dominju nnifsu ma jistax ikollu rekords {type}. Uża A, AAAA jew isem ieħor.",
+      "theZoneSOwnNs": "Ir-rekords NS taż-żona nnifisha jibqgħu. Iż-żona għandha bżonnhom.",
+      "theZonefileIsTooLarge": "Il-fajl taż-żona huwa kbir wisq.",
+      "thisDoesNotLookLike": "Dan ma jidhirx fajl taż-żona. Ir-rekords jidhru hekk: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Uża mill-inqas {MIN_TTL} sekondi.",
+      "useAtMost200Characters": "Uża mhux aktar minn 200 karattru.",
+      "useAtMost4000Characters": "Uża mhux aktar minn 4000 karattru.",
+      "useAtMost50Values": "Uża mhux aktar minn 50 valur.",
+      "useAtMostSeconds": "Uża mhux aktar minn {MAX_TTL} sekondi.",
+      "useLettersDigitsAndDots": "Uża ittri, ċifri, “-”, “_” u punti, eż. www jew _dmarc. Uża “@” għad-dominju nnifsu.",
+      "zoneNotFound": "Iż-żona ma nstabitx."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "L-ewwel żid id-dettalji tas-sid tad-dominju (Dominji → Sib dominju → Ixtri). Id-dominji jiġu rreġistrati f’isem is-sid stess.",
+      "badPayload": "Kontenut ħażin.",
+      "badSignature": "Firma ħażina.",
+      "buyTheDomainItselfE": "Ixtri d-dominju nnifsu, eż. example.com, mhux subdominju.",
+      "cannotBeMovedToSoroi": "{domain} ma jistax jiġi mċaqlaq għal Soroi Deploy.",
+      "cannotBeRegistered": "{domain} ma jistax jiġi rreġistrat.",
+      "domainBuyingIsNotConfigured": "Ix-xiri tad-dominji mhux imwaqqaf fuq dan is-server ta’ Soroi Deploy.",
+      "enterAnEmailAddress": "Daħħal indirizz tal-email.",
+      "enterTheAuthCodeFrom": "Daħħal il-kodiċi tal-awtorizzazzjoni mir-reġistratur attwali tiegħek.",
+      "enterTheCity": "Daħħal il-belt.",
+      "enterTheOwnerSFull": "Daħħal l-isem sħiħ tas-sid.",
+      "enterThePostalCode": "Daħħal il-kodiċi postali.",
+      "enterTheStreetAddress": "Daħħal l-indirizz tat-triq.",
+      "isAPremiumNameSoroi": "{domain} huwa isem premium. Soroi Deploy ma jbigħx dominji premium.",
+      "isAPremiumNameSoroi2": "{domain} huwa isem premium. Soroi Deploy ma jaċċettax dominji premium.",
+      "isAlreadyInSoroiDeploy": "{domain} diġà jinsab f’Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} diġà huwa rreġistrat.",
+      "isAlreadyRegisteredInSoroi": "{domain} diġà huwa rreġistrat f’Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} mhuwiex dominju li Soroi Deploy jista’ jieħu.",
+      "isNotRegisteredYetBuy": "{domain} għadu mhux irreġistrat. Minflok, ixtrih b’Sib dominju.",
+      "notConfigured": "Mhux imwaqqaf.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (dan is-server ta’ Soroi Deploy)",
+      "onlyOperatorsSuspendDomains": "L-operaturi biss jissospendu dominji.",
+      "onlyOwnersAndAdminsCan": "Is-sidien u l-amministraturi biss jistgħu jagħmlu dan.",
+      "pickACountry": "Agħżel pajjiż.",
+      "planNotFound": "Il-pjan ma nstabx.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy għadu ma jistax jittrasferixxi dominji .{tld}.",
+      "soroiDeployDoesNotSell": "Soroi Deploy ma jbigħx dominji .{tld}.",
+      "soroiDeployDoesNotTake": "Soroi Deploy ma jaċċettax dominji .{tld}.",
+      "startWithAndTheCountry": "Ibda b’+ u l-kodiċi tal-pajjiż, imbagħad spazju u n-numru, eż. +372 5551234.",
+      "theOwnerDetailsDoNot": "Id-dettalji tas-sid ma jaqblux ma’ .{tld}: {problems}",
+      "thePurchaseStopped": "Ix-xiri waqaf.",
+      "theRegistrarDidNotAnswer": "Ir-reġistratur ma weġibx għal {domain}. Erġa’ pprova.",
+      "theRegistrarDidNotAnswer2": "Ir-reġistratur ma weġibx: {value}",
+      "theRegistrarHasNoPrice": "Ir-reġistratur m’għandux prezz għal {domain}.",
+      "theRegistryDidNotAnswer": "Ir-reġistru ma weġibx għal {domain}. Erġa’ pprova f’minuta.",
+      "theRenewalPriceWentUp": "Il-prezz tat-tiġdid tela’ għal €{value}. Erġa’ ippjana t-tiġdid.",
+      "theSuspensionDidNotRun": "Is-sospensjoni ma ħadmitx.",
+      "theTransferStopped": "It-trasferiment waqaf.",
+      "thisAuthCodeIsToo": "Dan il-kodiċi tal-awtorizzazzjoni huwa twil wisq.",
+      "thisRegistrarGivesTheTransfer": "Dan ir-reġistratur jagħti l-kodiċi tat-trasferiment biss permezz tal-appoġġ. Ikkuntattja l-appoġġ ta’ Soroi Deploy.",
+      "thisWouldTakeDomainSpending": "Dan iwassal l-infiq fuq dominji fl-aħħar 12-il xahar għal {euros}, aktar mil-limitu annwali tad-dominji ta’ {euros2}. Itlob lill-appoġġ jgħollih.",
+      "transferTheDomainItselfE": "Ittrasferixxi d-dominju nnifsu, eż. example.com, mhux subdominju.",
+      "typeAName": "Ikteb isem.",
+      "unknownDomain": "Dominju mhux magħruf.",
+      "useLettersDigitsAndHyphens": "Uża ittri, ċifri u siżingi.",
+      "yourCardWasRefunded": "{message} Il-flus ġew irrifondjati fuq il-karta tiegħek."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "Diġà jeżisti firewall bl-isem “{name}”. Agħżel isem ieħor.",
+      "addAtLeastOneIp": "Żid mill-inqas firxa IP waħda, eż. 0.0.0.0/0 u ::/0 għal kulħadd.",
+      "alreadyFirewallsIncludingTheSoroi": "Il-limitu tal-firewalls intlaħaq fuq {serverList}: server jista’ jkollu {MAX_FIREWALLS_PER_SERVER} firewalls, inkluża l-protezzjoni tat-traffiku ħiereġ ta’ Soroi Deploy. L-ewwel neħħi wieħed.",
+      "enterAPortSuchAs": "Daħħal port bħal 22, firxa bħal 1024-5000, jew any.",
+      "firewallAlreadyProtects": "Il-firewall “{name}” diġà jipproteġi {serverList}.",
+      "firewallDoesNotProtect": "Il-firewall “{name}” ma jipproteġix {serverList}.",
+      "firewallNotFound": "Il-firewall ma nstabx.",
+      "hasNoPortsLeaveThe": "{value} m'għandux portijiet. Ħalli l-port vojt.",
+      "portIsNotValidUse": "Il-port “{port}” mhuwiex validu. Uża port minn 1 sa 65535 jew firxa bħal 1024-5000.",
+      "rule": "Regola {value}: {value2}",
+      "useAtMost100Ip": "Uża mhux aktar minn 100 firxa IP għal kull regola.",
+      "useAtMost255Characters": "Uża mhux aktar minn 255 karattru.",
+      "useAtMostRules": "Uża mhux aktar minn {MAX_FIREWALL_RULES} regola."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "Diġà hemm IP bl-isem “{name}”. Agħżel isem ieħor.",
+      "enterAHostNameSuch": "Daħħal isem ta' host bħal mail.example.com.",
+      "enterAnIpAddress": "Daħħal indirizz IP.",
+      "floatingIpNotFound": "L-IP li jvarja ma nstabx.",
+      "isAlreadyAssignedUnassignIt": "{label} diġà assenjat. L-ewwel neħħi l-assenjazzjoni.",
+      "isAlreadyOnServer": "{label} diġà fuq is-server “{name}”.",
+      "isInAndServerIs": "{label} jinsab f'{cityOf} u s-server “{name}” jinsab f'{cityOf2}. IP primarju jibqa' fil-post tiegħu.",
+      "isNotAssignedToA": "{label} mhux assenjat lil ebda server.",
+      "livesInNetworkZoneServer": "{label} jinsab fiż-żona tan-netwerk {value}. Is-server “{name}” jinsab f'{value2}. Agħżel server f'{value3}.",
+      "powerOffServerFirst": "L-ewwel itfi s-server “{name}”. {what}",
+      "primaryIpNotFound": "L-IP primarju ma nstabx.",
+      "serverAlreadyHasThePrimary": "Is-server “{name}” diġà għandu {ipTypeLabel} primarju {current}. L-ewwel neħħi dik l-assenjazzjoni.",
+      "theAddressIsNotPart": "L-indirizz {address} mhuwiex parti minn {ip}.",
+      "useAtMost253Characters": "Uża mhux aktar minn 253 karattru."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "Diġà hemm load balancer bl-isem “{name}”. Agħżel isem ieħor.",
+      "allowsServicesAndTargetsHas": "{typeLabel} jippermetti {services} servizz u {targets} mira. “{name}” għandu {length} u {length2}.",
+      "anHttpHealthCheckNeeds": "Kontroll tas-saħħa HTTP jeħtieġ triq.",
+      "anHttpsServiceNeedsA": "Servizz HTTPS jeħtieġ ċertifikat.",
+      "enterAPortNumber": "Daħħal numru ta' port.",
+      "loadBalancerNotFound": "Il-load balancer ma nstabx.",
+      "networkHasNoSubnetIn": "In-netwerk “{name}” m'għandux subnet f'{value}. L-ewwel żid wieħed.",
+      "onlyHttpsServicesRedirectHttp": "Is-servizzi HTTPS biss jidderieġu l-HTTP.",
+      "onlyHttpsServicesUseCertificates": "Is-servizzi HTTPS biss jużaw ċertifikati.",
+      "serverAndShareNoNetwork": "Is-servers “{name}” u “{name2}” m'għandhom l-ebda netwerk komuni. Għaqqad it-tnejn ma' netwerk wieħed jew uża IP pubbliku.",
+      "serverIsAlreadyATarget": "Is-server “{name}” diġà mira ta' “{name2}”.",
+      "serverIsNotATarget": "Is-server “{name}” mhuwiex mira ta' “{name2}”.",
+      "tcpServicesHaveNoSticky": "Is-servizzi TCP m'għandhomx sessjonijiet persistenti.",
+      "thePathStartsWith": "It-triq tibda b'\"/\".",
+      "useAPortFrom1": "Uża port minn 1 sa 65535.",
+      "useCodesLike200Or": "Uża kodiċijiet bħal \"200\" jew \"2??\".",
+      "useLettersDigitsAnd": "Uża ittri, numri, - u _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Diġà hemm netwerk bl-isem “{name}”. Agħżel isem ieħor.",
+      "detachFromTheSubnetFirst": "L-ewwel aqla' {value} mis-subnet.",
+      "enterAnIpRange": "Daħħal firxa IP.",
+      "enterAnIpv4AddressSuch": "Daħħal indirizz IPv4 bħal 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Daħħal indirizz IPv4 bħal 10.0.1.5.",
+      "networkHasNoSubnet": "In-netwerk “{name}” m'għandux is-subnet {ipRange}.",
+      "networkStillHasDetachThem": "In-netwerk “{name}” għad għandu servers imqabbda: {serverList}. L-ewwel aqlagħhom.",
+      "pickAServer": "Agħżel server.",
+      "serverAlreadyUsesPickAnother": "Is-server “{name}” diġà juża {ip}. Agħżel IP ieħor.",
+      "serverIsAlreadyInNetwork": "Is-server “{name}” diġà fin-netwerk “{name2}”.",
+      "serverIsInNetworkZone": "Is-server “{name}” jinsab fiż-żona tan-netwerk {value}. In-netwerk “{name2}” m'għandux subnet hemm. L-ewwel żid subnet f'{value2}.",
+      "serverIsNotInNetwork": "Is-server “{name}” mhuwiex fin-netwerk “{name2}”.",
+      "theIpIsNotInside": "L-IP {ip} mhuwiex f'ebda subnet f'{zone}. Uża IP minn {value}.",
+      "theIpIsReservedFor": "L-IP {ip} huwa riżervat għan-netwerk u l-gateway tiegħu. Agħżel IP ieħor.",
+      "thePrefixOfMustBe": "Il-prefiss għal “{value}” jista' jkun mhux aktar minn /{bits}.",
+      "theRangeOverlapsTheSubnet": "Il-firxa {ipRange} tikkoinċidi mas-subnet {subnetLabel}.",
+      "useAPrefixFromTo": "Uża prefiss minn /{min} sa /{max}.",
+      "useAPrivateRangeInside": "Uża firxa privata f'10.0.0.0/8, 172.16.0.0/12 jew 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Uża firxa IPv4 /{SUBNET_PREFIX_MAX} jew akbar.",
+      "useAtMostCharacters": "Uża mhux aktar minn {MAX_RESOURCE_NAME_LENGTH} karattru.",
+      "useLettersDigitsDotsDashes": "Uża ittri, numri, punti, sing u underscores. Ibda u spiċċa b'ittra jew numru."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Il-bucket wieġeb {status}.",
+      "theBucketCouldNotBe": "Il-bucket ma kienx disponibbli.",
+      "theTargetMustBeAn": "Id-destinazzjoni trid tkun triq assoluta għal folder ġdid jew vojt. Restawr qatt ma jikteb f'folder eżistenti."
+    },
+    "operations": {
+      "aBundleHasAtMost": "Pakkett għandu mhux aktar minn {MAX_BUNDLE_STEPS} pass.",
+      "aBundleNeedsAStep": "Pakkett jeħtieġ pass.",
+      "approveDestructivePlansOneAt": "Approva l-pjanijiet distruttivi wieħed wieħed: {value}.",
+      "destructiveChangesNeedApprovalIn": "Il-bidliet distruttivi jeħtieġu approvazzjoni f'Soroi Deploy.",
+      "itWouldNowCostMore": "Issa jiswa aktar milli approvajt. Erġa' ppjanah.",
+      "itWouldNowDeleteOr": "Issa jħassar jew jissostitwixxi xi ħaġa. Erġa' ppjanah.",
+      "itWouldNowNeedApproval": "Issa jkun jeħtieġ approvazzjoni. Erġa' ppjanah.",
+      "paidChangesFromAgentsNeed": "Il-bidliet bi ħlas minn aġenti jeħtieġu approvazzjoni f'Soroi Deploy.",
+      "stepHasNoResultYet": "Il-pass “{step}” għad m'għandux riżultat.",
+      "stepKeyIsUsedTwice": "Iċ-ċavetta tal-pass “{key}” intużat darbtejn.",
+      "stepOfFailed": "Il-pass {value} minn {length} ({title}) falla: {message} {kept}",
+      "stepRefersToWhichDoes": "Il-pass “{key}” jirreferi għal “{step}”, li ma jaħdimx qablu.",
+      "stepReturnedNo": "Il-pass “{step}” ma rritorna l-ebda {value}.",
+      "theStoredInputDoesNot": "Id-dħul issejvjat ma jaqbilx mal-pjan. Erġa' ppjana l-bidla.",
+      "thisChangeCostsMoreThan": "Din il-bidla tiswa aktar milli fadal mil-limitu ta' nfiq ta' kull xahar tat-token.",
+      "thisPlanExpiredPlanThe": "Dan il-pjan skada. Erġa' ppjana l-bidla.",
+      "thisPlanIsAlready": "Dan il-pjan diġà {status}.",
+      "thisPlanIsNoLonger": "Dan il-pjan m'għadux qed jistenna.",
+      "thisPlanIsWaitingFor": "Dan il-pjan qed jistenna l-approvazzjoni.",
+      "thisTokenIsReadOnly": "Dan it-token huwa għall-qari biss. Oħloq token għall-qari u l-kitba għall-bidliet.",
+      "thisTokenIsReadOnly2": "Dan it-token huwa għall-qari biss.",
+      "thisWorkspaceIsSuspended": "Dan l-ispazju tax-xogħol huwa sospiż.",
+      "unknownOperation": "Operazzjoni mhux magħrufa “{operation}”."
+    },
+    "patching": {
+      "asksForSetItTo": "Jitlob {label} {requested}{where}. Issettja {name} u Soroi Deploy jirranġah waħdu.",
+      "doesNotHave": "M'għandux {value}",
+      "doesNotNeedARestart": "{name} ma jeħtieġx restart.",
+      "has": "Għandu {name} {installed}",
+      "hasInstallsByItselfWith": "Għandu {name} {installed}. {fixVersion} jiġi installat waħdu mal-aġġornamenti tas-sigurtà ta' kuljum",
+      "hasNotReportedItsPackages": "Għadu ma rrappurtax il-pakketti tiegħu. L-aġent tiegħu jiġi aġġornat dalwaqt",
+      "notFound": "{what} ma nstabx.",
+      "patchedAutomaticallyOn": "Irranġat awtomatikament fuq {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Irranġat awtomatikament fuq {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Irranġat awtomatikament fuq {serverName}: {label} {version}",
+      "patchedOnPostgres": "Irranġat fuq {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres għadu ma rrappurtax il-verżjoni tiegħu",
+      "postgresOnAlreadyRunsThe": "Postgres fuq {name} diġà jħaddem {version}, l-aktar ġdida ta' {version2}.",
+      "postgresOnIsNotReady": "Postgres fuq {name} mhux lest.",
+      "postgresRestartsOnThePatched": "Postgres jerġa' jibda fuq l-immaġni rranġata",
+      "restartsOtherwiseItRestartsBy": "{value}. Jerġa' jibda {name}, {downtime}. Inkella jerġa' jibda waħdu fis-{AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Iħaddem {label} {version}",
+      "runs2": "Iħaddem {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Iħaddem {label} {version}. {target} jiġi installat waħdu mal-aġġornamenti ta' kuljum",
+      "runsKernel": "Iħaddem il-kernel {kernel}",
+      "runsNewerThanTheFixed": "Iħaddem {label} {version}, aktar ġdid mil-linji rranġati",
+      "runsNoFixedReleaseYet": "Iħaddem {label} {version}. Għad m'hemmx rilaxx irranġat",
+      "runsPostgres": "Iħaddem Postgres {version}",
+      "runsPostgresNewerThanThe": "Iħaddem Postgres {version}, aktar ġdid mil-linji rranġati",
+      "runsPostgresNoFixedRelease": "Iħaddem Postgres {version}. Għad m'hemmx rilaxx irranġat",
+      "runsPostgresWhichGetsNo": "Iħaddem Postgres {version}, li ma jiħux it-tiswija. Verżjoni ewlenija ġdida teħtieġ server ġdid",
+      "runsSoroiDeployBuildsIt": "Iħaddem {label} {version}. Soroi Deploy jerġa' jibnih b'{target} fi żmien siegħa, mingħajr waqfien",
+      "runsTheFixIsOnly": "Iħaddem {label} {version}. It-tiswija hija biss f'verżjoni ewlenija oħra. Soroi Deploy iżomm din, u t-tiswija tagħha tiġi installata waħedha meta toħroġ",
+      "runsWhichGetsNoFix": "Iħaddem {label} {version}, li ma jiħux tiswija. Mexxi l-aip għal linja {label2} aktar ġdida",
+      "setTheVersionToSo": "Issettja l-verżjoni ta' {label} għal {name} u Soroi Deploy jirranġaha waħdu.",
+      "sharedPostgres": "Postgres maqsum",
+      "soroiDeployDoesNotKnow": "Soroi Deploy għadu ma jafx bl-aktar verżjoni ġdida ta' Postgres {version}.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy qed jerġa' jibni {name} bl-aħħar patch ta' {label}",
+      "soroiDeployRunsYourPushed": "Soroi Deploy iħaddem l-immaġni li bgħatt kif inhi. Erġa' ibniha fis-CI b'{label} {target} jew aktar ġdida.",
+      "theAutomaticBuildDidNot": "Il-build awtomatiku ma ġabx {label} {target}. Iftaħ il-log tal-iskjerament tiegħu",
+      "theDockerfileSBaseImage": "L-immaġni bażi tad-Dockerfile tissettja {label} {version}. Uża tag bil-linja tar-rilaxx biss, imbagħad agħmel push.",
+      "theFixedKernelIsInstalled": "Il-kernel irranġat huwa installat. {text}",
+      "theSoroiDeployAgentOn": "L-aġent ta' Soroi Deploy fuq {name} l-ewwel jaġġorna lilu nnifsu. Erġa' pprova fi ftit minuti.",
+      "ubuntuHasNotShippedThe": "Ubuntu għadu ma ħariġx it-tiswija. Tiġi installata waħedha meta toħroġ"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Diġà hemm grupp ta' tqegħid bl-isem “{name}”. Agħżel isem ieħor.",
+      "placementGroupNotFound": "Il-grupp ta' tqegħid ma nstabx.",
+      "placementGroupStillHasRemove": "Il-grupp ta' tqegħid “{name}” għad għandu servers ({count}). L-ewwel neħħihom mill-grupp jew ħassarhom."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS mhux JSON.",
+      "urlCannotEndWithA": "L-URL ma jistax jispiċċa bi slash"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Ippermetti mill-inqas spazju tax-xogħol wieħed.",
+      "allowAtMost10000Workspaces": "Ippermetti mhux aktar minn 10000 spazju tax-xogħol.",
+      "enterAWholeNumber": "Daħħal numru sħiħ.",
+      "thisDoesNotLookLike": "Dan ma jidhirx token tal-API ta' Hetzner.",
+      "useAtMost64Characters": "Uża mhux aktar minn 64 karattru."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "Database maqsuma tappartjeni lil aip. Żid aip jew agħżel id-database \"dedicated\".",
+      "addAnSshKeyFirst": "L-ewwel żid ċavetta SSH. Soroi Deploy qatt ma jissettja passwords tar-root, għalhekk tidħol biċ-ċavetta.",
+      "noServerIsAvailableIn": "L-ebda server {value} mhu disponibbli f'{locationLabel} bħalissa. Agħżel post jew daqs ieħor.",
+      "soroiDeployFoundNoFree": "Soroi Deploy ma sab l-ebda firxa privata ħielsa għan-netwerk tal-proġett. Neħħi netwerk jew issettja d-database mill-paġna Databases.",
+      "ubuntuIsNotAvailableRight": "Ubuntu mhux disponibbli bħalissa. Erġa' pprova aktar tard.",
+      "useAtMostCharacters": "Uża mhux aktar minn {MAX_PROJECT_NAME_LENGTH} karattru."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "Server ma jistax jgħaddi bejn x86 u Arm. Agħżel tip bl-istess arkitettura.",
+      "aServerNamedAlreadyExists": "Diġà hemm server bl-isem “{name}” jew qed jistenna l-istokk. Agħżel isem ieħor.",
+      "aServerNamedAlreadyExists2": "Diġà hemm server bl-isem “{name}”. Agħżel isem ieħor.",
+      "aServerNeedsAPublic": "Server jeħtieġ IP pubbliku jew netwerk privat. Ixgħel IPv4 jew IPv6, jew agħżel netwerk.",
+      "addAtLeastOneSsh": "Żid mill-inqas ċavetta SSH waħda. Soroi Deploy qatt ma joħloq passwords tar-root.",
+      "anAppServerNeedsAn": "Server tal-aip jeħtieġ immaġni Ubuntu u jissettja d-data tal-utent tiegħu waħdu.",
+      "anAppServerNeedsThe": "Server tal-aip jeħtieġ il-firewall “{WEB_FIREWALL_NAME}”. Agħżel mhux aktar minn {value} firewall ieħor.",
+      "appServersRunOnX86": "Is-servers tal-aip jaħdmu biss fuq tipi ta' server x86. Agħżel tip x86, eż. CX23.",
+      "backupsAreAlreadyOnFor": "Il-backups diġà mixgħula għal “{name}”.",
+      "checkTheServerDetailsAnd": "Iċċekkja d-dettalji tas-server u erġa' pprova.",
+      "dedicatedVcpuServersUnlockAfter": "Is-servers b'vCPU dedikat jinfetħu wara l-ewwel fattura mħallsa tiegħek.",
+      "hasAGbDiskHas": "{label} għandu diska ta' {diskGb} GB. “{label2}” għandu diska ta' {primaryDiskGb} GB.",
+      "hasAGbDiskHas2": "{value} għandu diska ta' {diskGb} GB. “{name}” għandu diska ta' {primaryDiskGb} GB, għalhekk jista' jgħaddi biss għal tipi b'mill-inqas daqshekk.",
+      "imageIsNotAvailableFor": "L-immaġni “{nameOrId}” mhix disponibbli għal dan is-server.",
+      "imageIsNotAvailableFor2": "L-immaġni “{name}” mhix disponibbli għal servers {arch}.",
+      "isInStockInNow": "{label} issa għandu stokk f'{city}. Ibdih jew ibdel id-daqs minnufih.",
+      "isNotAvailableInRight": "{value} mhux disponibbli f'{cityOf} bħalissa. Agħżel post jew tip ta' server ieħor.",
+      "isNotAvailableInRight2": "{value} mhux disponibbli f'{cityOf} bħalissa.",
+      "isNotSoldInPick": "{label} ma jinbiegħx f'{city}. Agħżel post jew tip ta' server ieħor.",
+      "itIsAlreadyCancelled": "Diġà kkanċellat.",
+      "pickASystemImageOr": "Agħżel immaġni tas-sistema jew snapshot biex tibda minnha.",
+      "pickAtMostFirewalls": "Agħżel mhux aktar minn {MAX_TENANT_FIREWALLS_PER_SERVER} firewall.",
+      "queuedChangeNotFound": "Il-bidla fil-kju ma nstabitx.",
+      "resizedToButTheServer": "Id-daqs inbidel għal {value}, iżda s-server ma bediex. Ixgħlu mill-paġna tas-server.",
+      "serverIsLaunchingButSoroi": "Is-server “{name}” qed jibda, iżda Soroi Deploy ma setax ixgħel il-backups. Ixgħelhom mill-paġna tas-server.",
+      "serverTypesAndPricesAre": "It-tipi ta' server u l-prezzijiet mhumiex disponibbli bħalissa. Erġa' pprova fi minuta.",
+      "shutDownFirstTheServer": "L-ewwel itfi “{name}”. It-tip tas-server jinbidel biss meta s-server ikun mitfi.",
+      "snapshotIsForServersIs": "Is-snapshot “{name}” huwa għal servers {value}. {value2} huwa {arch}.",
+      "snapshotIsNotReadyTo": "Is-snapshot “{name}” mhux lest biex tibda minnu.",
+      "snapshotNeedsAGbDisk": "Is-snapshot “{name}” jeħtieġ diska ta' {diskSizeGb} GB. {value} għandu {diskGb} GB. Agħżel tip ta' server akbar.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy diġà beda, għalhekk ma jistax jiġi kkanċellat aktar.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy reġa' beda waqt li kien qed jibda dan is-server. Iċċekkja l-lista tas-servers qabel terġa' tpoġġih fil-kju.",
+      "theResizeDidNotFinish": "Il-bidla tad-daqs ma spiċċatx fi 20 minuta. “{value}” ma ġiex applikat.",
+      "theServerDidNotShut": "Is-server ma ntefax fi 5 minuti, għalhekk Soroi Deploy ma biddilx id-daqs tiegħu.",
+      "theServerNoLongerExists": "Is-server m'għadux jeżisti.",
+      "unknownServerType": "Tip ta' server mhux magħruf “{typeName}”.",
+      "userDataIsLimitedTo": "Id-data tal-utent hija limitata għal 32 KiB.",
+      "volumeIsAttachedToAnother": "Il-volum “{name}” huwa mqabbad ma' server ieħor. L-ewwel aqilgħu.",
+      "volumeIsInAServer": "Il-volum “{name}” jinsab f'{cityOf}. Server jista' juża biss volumi fil-post tiegħu."
+    },
+    "snapshots": {
+      "backupNotFound": "Il-backup ma nstabx.",
+      "enterADescription": "Daħħal deskrizzjoni.",
+      "removeControlCharacters": "Neħħi l-karattri ta' kontroll.",
+      "snapshotNotFound": "Is-snapshot ma nstabx.",
+      "theSnapshotIsForServers": "Is-snapshot huwa għal servers {architecture} u “{serverName}” huwa {architecture2}. Agħżel server bl-istess arkitettura.",
+      "theSnapshotIsNotReady": "Is-snapshot għadu mhux lest. Erġa' pprova meta jkun disponibbli.",
+      "theSnapshotNeedsAGb": "Is-snapshot jeħtieġ diska ta' {diskSizeGb} GB u “{serverName}” għandu {primaryDiskGb} GB. Agħżel server akbar.",
+      "useAtMost100Characters": "Uża mhux aktar minn 100 karattru."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Diġà hemm ċavetta SSH bl-isem “{name}”. Agħżel isem ieħor.",
+      "pasteTheKeyAsOne": "Waħħal iċ-ċavetta f'linja waħda.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Neħħi l-karattri ta' kontroll mill-isem.",
+      "rsaKeysNeedAtLeast": "Iċ-ċwievet RSA jeħtieġu mill-inqas {MIN_RSA_BITS} bit. Din iċ-ċavetta għandha {bits}. Uża ċavetta ED25519.",
+      "soroiDeployCannotAddThis": "Soroi Deploy ma jistax iżid din iċ-ċavetta. Kull ċavetta pubblika tista' tiżdied darba. Oħloq ċavetta ġdida għal dan l-ispazju tax-xogħol.",
+      "sshKeyNotFound": "Iċ-ċavetta SSH ma nstabitx.",
+      "theKeyDataIsDamaged": "Id-data taċ-ċavetta hija bil-ħsara. Erġa' kkopja ċ-ċavetta.",
+      "thisIsAPrivateKey": "Din hija ċavetta privata. Waħħal iċ-ċavetta pubblika mill-fajl .pub.",
+      "thisKeyIsTooLong": "Din iċ-ċavetta hija twila wisq.",
+      "useAnOpensshPublicKey": "Uża ċavetta pubblika OpenSSH li tibda b'ssh-ed25519, ssh-rsa jew ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Diġà żidt din iċ-ċavetta bħala “{name}”."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Diġà hemm Storage Box bl-isem “{name}”. Agħżel isem ieħor.",
+      "enterAFolderEG": "Daħħal folder, eż. backups/web-1.",
+      "isNotSoldInPick": "{type} ma jinbiegħx f'{cityOf}. Agħżel wieħed minn dawn il-postijiet: {where}.",
+      "onlyAPersonCanCreate": "Persuna biss tista' toħloq passwords tal-Storage Box.",
+      "pickADayOfThe": "Agħżel jum tal-ġimgħa jew jum tax-xahar, mhux it-tnejn.",
+      "pickAStorageBoxType": "Agħżel tip ta' Storage Box, eż. bx11.",
+      "storageBoxNotFound": "Il-Storage Box ma nstabx.",
+      "storageBoxTypeIsNot": "It-tip ta' Storage Box {type} mhux għall-bejgħ. Agħżel tip ieħor.",
+      "subAccountNotFound": "Is-sub-kont ma nstabx.",
+      "theFolderCannotContainOr": "Il-folder ma jistax ikun fih \".\" jew \"..\".",
+      "thisPasswordWasShownAlready": "Din il-password diġà ntweriet. Irrisettjaha biex tieħu waħda ġdida.",
+      "useARelativeFolderSuch": "Uża folder relattiv bħal backups/web-1, mingħajr spazji.",
+      "isNotSoldInPickAnother": "{type} ma jinbiegħx f'{cityOf}. Agħżel post ieħor."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Diġà hemm volum bl-isem “{name}”. Agħżel isem ieħor.",
+      "serverIsInAndThe": "Is-server “{name}” jinsab f'{place} u l-volum f'{place2}. Volum jitqabbad biss ma' server fil-post tiegħu.",
+      "useWholeGigabytes": "Uża gigabytes sħaħ.",
+      "volumeAlreadyHasGb": "Il-volum “{name}” diġà għandu {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Il-volum “{name}” huwa mqabbad mas-server {serverLabel}. L-ewwel aqilgħu.",
+      "volumeIsNotAttachedTo": "Il-volum “{name}” mhuwiex imqabbad ma' ebda server.",
+      "volumeNotFound": "Il-volum ma nstabx.",
+      "volumesAreAtLeastGb": "Il-volumi huma mill-inqas {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Il-volumi huma mhux aktar minn {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Il-volumi jistgħu jikbru biss. “{name}” għandu {from} GB. Agħżel aktar minn {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "M'hemmx utent ta' Soroi {value}.",
+      "noSoroiWorkspace": "M'hemmx spazju tax-xogħol ta' Soroi “{value}”.",
+      "noSoroiWorkspace2": "M'hemmx spazju tax-xogħol ta' Soroi {value}.",
+      "ownsNoSoroiWorkspace": "{value} m'għandu l-ebda spazju tax-xogħol ta' Soroi.",
+      "ownsWorkspacesNameOne": "{value} għandu {length} spazju tax-xogħol. Semmi wieħed.",
+      "thisWorkspaceIsSuspendedContact": "Dan l-ispazju tax-xogħol huwa sospiż. Ikkuntattja l-appoġġ biex terġa' tattivah.",
+      "workspacesAreCalledUseAn": "{length} spazju tax-xogħol jismu “{value}”. Uża id."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Applika għas-servers",
+      "cancel": "Ikkanċella",
+      "applyFirewall": "Applika l-firewall",
+      "limit": "Server jista' jkollu {max} firewall, inkluż il-gwardja tat-traffiku ħiereġ ta' Soroi Deploy. B'xejn.",
+      "limitReached": "intlaħaq il-limitu tal-firewalls"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Oħloq firewall",
+      "inboundTrafficIsAllowed": "It-traffiku dieħel huwa permess biss fejn regola tippermettih. Il-portijiet tal-posta ħierġa 25 u 465 jibqgħu imblukkati. B'xejn.",
+      "name": "Isem",
+      "cancel": "Ikkanċella"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Ħassar il-firewall",
+      "rules": "Regoli",
+      "discardChanges": "Armi l-bidliet",
+      "saveRules": "Issejvja r-regoli",
+      "appliedTo": "Applikat għal",
+      "notAppliedToAny": "Għadu mhux applikat għal ebda server.",
+      "savedRulesApplyAt": "Ir-regoli ssejvjati japplikaw minnufih għal kull server elenkat hawn.",
+      "removeFirewall": "Neħħi l-firewall",
+      "protects": "Jipproteġi {count, plural, one {# server} two {# servers} few {# servers} many {# server} other {# server}}",
+      "renameFirewall": "Biddel l-isem tal-firewall",
+      "removeFrom": "Neħħi l-firewall minn {server}"
+    },
+    "firewallList": {
+      "firewalls": "Firewalls",
+      "rulesForTheTraffic": "Regoli għat-traffiku li jilħaq is-servers tiegħek.",
+      "noFirewallsYet": "Għad m'hemmx firewalls",
+      "createAFirewallThen": "Oħloq firewall, imbagħad applikah għas-servers tiegħek"
+    },
+    "ruleEditor": {
+      "presets": "Presettings",
+      "descriptionOptional": "Deskrizzjoni (mhux obbligatorja)",
+      "noRulesAServer": "L-ebda regola. Server b'dan il-firewall ma jaċċetta l-ebda traffiku dieħel.",
+      "addRule": "Żid regola",
+      "inbound": "Dieħel",
+      "outbound": "Ħiereġ",
+      "from000": "Minn 0.0.0.0/0, ::/0",
+      "to000": "Lejn 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres min-netwerk privat",
+      "pingPreset": "Ping",
+      "rulePort": "Port tar-regola {n}",
+      "ruleSources": "Sorsi tar-regola {n}",
+      "ruleDestinations": "Destinazzjonijiet tar-regola {n}",
+      "removeRule": "Neħħi r-regola {n}",
+      "ruleDescription": "Deskrizzjoni tar-regola {n}",
+      "portsPlaceholder": "22 jew 1024-5000",
+      "noPorts": "l-ebda port"
+    },
+    "created": "Il-firewall “{name}” inħoloq."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} f'Soroi Deploy",
+      "newApp": "Aip ġdida",
+      "newServer": "Server ġdid",
+      "jumpAnywhere": "Aqbeż kullimkien",
+      "startWithOneApp": "Ibda b'server tal-aip wieħed. Imbagħad żid l-aip tiegħek minn GitHub. Ħafna aip żgħar jaqsmu server wieħed.",
+      "putYourAppsOn": "Poġġi l-aip tiegħek fuqu: ħafna aip żgħar jaqsmu server wieħed."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "Pjattaforma tat-tluq vojta",
+      "yourServersShowUp": "Is-servers tiegħek jidhru hawn bħala pjaneti u l-aip tiegħek bħala l-qmura tagħhom.",
+      "newServer": "Server ġdid"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Skjeramenti riċenti",
+      "allApps": "L-aip kollha"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Memorja",
+      "disk": "Disk",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Għad m'hemmx aip",
+      "memoryLabel": "Memorja ta' {server}",
+      "diskLabel": "Disk ta' {server}",
+      "cpuLabel": "CPU ta' {server}"
+    },
+    "launchCard": {
+      "free": "B'xejn",
+      "mo": "/xahar",
+      "priceUnavailable": "Il-prezz mhux disponibbli"
+    },
+    "stackAppChip": {
+      "live": "Live",
+      "deploying": "Qed tiġi skjerata",
+      "down": "Mhux taħdem",
+      "stopped": "Imwaqqfa",
+      "aria": "Aip {name}, {state}"
+    },
+    "load": {
+      "calm": "Kalm",
+      "busy": "Okkupat",
+      "hot": "Sħun",
+      "maxed": "Fil-limitu"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Memorja",
+      "disk": "Disk"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# aip} two {# aip} few {# aip} many {# aip} other {# aip}} live.",
+      "deployingNote": "Qed jiġu skjerati {names}.",
+      "down": "{count, plural, one {{names} mhix taħdem} two {{names} mhumiex jaħdmu} few {{names} mhumiex jaħdmu} many {{names} mhumiex jaħdmu} other {{names} mhumiex jaħdmu}}",
+      "otherLive": "{count, plural, one {# aip oħra} two {# aip oħra} few {# aip oħra} many {# aip oħra} other {# aip oħra}} live.",
+      "serverState": "{name}: {state}",
+      "pressure": "{part}: {percent}.",
+      "deploying": "Qed jiġu skjerati {names}",
+      "serversCalm": "Is-servers huma kalmi.",
+      "ready": "Is-servers huma lesti",
+      "allLive": "{count, plural, one {L-aip hija live} two {Iż-żewġ aip huma live} few {Il-# aip kollha huma live} many {Il-# aip kollha huma live} other {Il-# aip kollha huma live}}",
+      "calm": "{count, plural, one {Is-server huwa kalm.} two {# servers, it-tnejn kalmi.} few {# servers, kollha kalmi.} many {# server, kollha kalmi.} other {# server, kollha kalmi.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Qed jistenna n-name servers",
+      "provisioning": "Qed jiġi ssettjat",
+      "available": "Qed jaħdem",
+      "active": "Attiv"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Hosting ta' databases"
+    }
+  },
+  "language": {
+    "label": "Lingwa"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "Aġenti tal-AI",
+      "agentsSuchAsClaude": "Aġenti bħal Claude Code jikkonnettjaw mal-aip kollha ta' Soroi f'daqqa. Bidliet bi ħlas u distruttivi jistennew l-approvazzjoni tiegħek hawn. Ikkonnettja aġent u agħżel x'jista' jagħmel f'Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Dar",
+    "apps": "Aip",
+    "servers": "Servers",
+    "databases": "Databases",
+    "domains": "Dominji",
+    "approvals": "Approvazzjonijiet",
+    "sshKeys": "Ċwievet SSH",
+    "firewalls": "Firewalls",
+    "vulnerabilities": "Vulnerabbiltajiet",
+    "buckets": "Buckets",
+    "costs": "Spejjeż",
+    "audit": "Log tal-verifika",
+    "settings": "Settings"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Biddel l-isem",
+      "name": "Isem",
+      "cancel": "Ikkanċella"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Żid subnet",
+      "networkZone": "Żona tan-netwerk",
+      "ipRange": "Firxa IP",
+      "itMustNotOverlap": "Ma tistax tikkoinċidi ma' subnet ieħor.",
+      "cancel": "Ikkanċella",
+      "description": "Firxa ġewwa {range} għal servers f'żona tan-netwerk waħda."
+    },
+    "attachServerDialog": {
+      "attachServer": "Qabbad server",
+      "server": "Server",
+      "pickAServer": "Agħżel server",
+      "privateIp": "IP privat",
+      "optionalLeaveEmptyAnd": "Mhux obbligatorju. Ħallih vojt u Soroi Deploy jagħżel IP ħieles.",
+      "cancel": "Ikkanċella",
+      "description": "Is-servers f'{zones} jistgħu jingħaqdu. B'xejn.",
+      "descriptionNoZone": "Is-servers f'żona b'subnet jistgħu jingħaqdu. B'xejn."
+    },
+    "networkTopology": {
+      "noServersAttached": "L-ebda server imqabbad",
+      "aria": "Netwerk {name} b'{subnets, plural, one {# subnet} two {# subnets} few {# subnets} many {# subnet} other {# subnet}} u {servers, plural, one {# server} two {# servers} few {# servers} many {# server} other {# server}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Kopji msakkra tal-folder permanenti",
+      "theLockedBackupBucket": "Il-bucket tal-backups imsakkar mhuwiex issettjat, għalhekk ma jsirux kopji. Issettja l-valuri OFFSITE_* fil-.env ta' Soroi Deploy.",
+      "noCopyYetThe": "Għad m'hemmx kopja. L-ewwel waħda tibda l-lejl wara l-ewwel skjerament tal-aip.",
+      "lastTry": "L-aħħar tentattiv",
+      "utc": "{value} UTC",
+      "toRestoreRun": "Biex tirrestawra, ħaddem",
+      "onTheSoroiDeploy": "fuq is-server ta' Soroi Deploy. Qatt ma jmiss il-folder live.",
+      "description": "Kull lejl wara l-{hour}:00 UTC, Soroi Deploy jippakkja dan il-folder, jikkriptah u jikkopjah fil-bucket tal-backups imsakkar. Il-fajls SQLite jiġu kkopjati waqt pawża ta' ftit sekondi. Kull kopja tinżamm {days} jum u ħadd ma jista' jħassarha qabel. Il-folders ta' aktar minn {size} jinqabżu."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Kopji msakkra",
+      "theLockedBackupBucket": "Il-bucket tal-backups imsakkar mhuwiex issettjat, għalhekk ma jsirux kopji. Issettja l-valuri OFFSITE_* fil-.env ta' Soroi Deploy.",
+      "noCopyYetThe": "Għad m'hemmx kopja. L-ewwel waħda tibda fi 15-il minuta minn meta database tkun lesta.",
+      "lastCopyFailed": "L-aħħar kopja falliet: {lastError}",
+      "lastCopy": "L-aħħar kopja",
+      "noCopyMadeYet": "Għad ma saret l-ebda kopja",
+      "description": "Kull lejl wara l-{hour}:00 UTC, Soroi Deploy jikkopja kull database, ikkriptata, fil-bucket tal-backups imsakkar. Kull kopja tinżamm {days} jum u ħadd ma jista' jħassarha qabel, lanqas int."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Il-progress mhux disponibbli: {message}",
+      "connectingToMissionControl": "Qed jikkonnettja maċ-ċentru tal-kontroll"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Dan jiġri:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Jitħallas issa, darba, mingħajr VAT",
+      "perMonthExclVat": "Kull xahar, mingħajr VAT",
+      "vatIsAddedAt": "Il-VAT jiżdied mal-ħlas skont l-indirizz tal-kontijiet tiegħek."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Il-passi jaħdmu f'din l-ordni. Jekk wieħed jfalli, Soroi Deploy jieqaf hemm u jżomm dak li għamlu l-passi ta' qabel. Xejn ma jitreġġa' lura awtomatikament.",
+      "free": "B'xejn"
+    },
+    "planStepList": {
+      "waiting": "Qed tistenna",
+      "working": "Qed taħdem",
+      "done": "Lest",
+      "failed": "Falla",
+      "skipped": "Maqbuż"
+    }
+  },
+  "pageTitles": {
+    "approval": "Approvazzjoni",
+    "approvals": "Approvazzjonijiet",
+    "app": "App",
+    "apps": "Apps",
+    "newApp": "App ġdida",
+    "audit": "Log tal-verifika",
+    "buckets": "Buckets",
+    "costs": "Spejjeż",
+    "databases": "Databases",
+    "sharedPostgres": "Postgres fuq is-server tal-apps",
+    "domains": "Dominji",
+    "firewall": "Firewall",
+    "firewalls": "Firewalls",
+    "server": "Server",
+    "servers": "Servers",
+    "launchServer": "Ibda server",
+    "settings": "Settings",
+    "sshKeys": "Ċwievet SSH",
+    "vulnerabilities": "Vulnerabbiltajiet",
+    "notEnabled": "Deploy mhux mixgħul",
+    "description": "L-apps tiegħek fuq is-server tiegħek.",
+    "database": "Database",
+    "createDatabase": "Oħloq database"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "Fuq is-servers tiegħek"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# patch applikata} two {# patches applikati} few {# patches applikati} many {# patch applikati} other {# patch applikati}} awtomatikament din il-ġimgħa",
+      "noPatchesNeededThis": "L-ebda patch ma hu meħtieġ din il-ġimgħa",
+      "ready": "{count, plural, one {# patch lesta} two {# patches lesti} few {# patches lesti} many {# patch lesti} other {# patch lesti}} biex tikkonferma"
+    },
+    "patchApplyButton": {
+      "apply": "Applika",
+      "postgresRestartsOnThe": "Postgres jerġa' jibda fuq l-immaġni bil-patch.",
+      "theServerRestartsNow": "Is-server jerġa' jibda issa.",
+      "restartPostgres": "Erġa' ibda Postgres",
+      "restartServer": "Erġa' ibda s-server"
+    },
+    "readyPatches": {
+      "readyToApply": "Lesta biex tiġi applikata"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Irranġa fil-kodiċi tal-app tiegħek",
+      "notOnYourServers": "Mhux fuq is-servers tiegħek",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { u # oħra} two { u # oħra} few { u # oħra} many { u # oħra} other { u # oħra}}",
+      "lineServer": "{state} fuq {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { u # oħra} two { u # oħra} few { u # oħra} many { u # oħra} other { u # oħra}}"
+    },
+    "fixState": {
+      "patched": "Bil-patch",
+      "patchesItself": "Jirranġa lilu nnifsu",
+      "patchReady": "Patch lesta",
+      "notAffected": "Mhux affettwat",
+      "fixInYourApp": "Irranġa fl-app tiegħek",
+      "waitingForAFix": "Qed jistenna soluzzjoni",
+      "notKnownYet": "Għadu mhux magħruf"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Il-progress mhux disponibbli: {message}",
+      "connectingToMissionControl": "Qed jikkonnettja maċ-ċentru tal-kontroll",
+      "everythingBelowRunsNow": "Kollox hawn taħt qed jaħdem issa. Is-server jispiċċa jibda f'minuta.",
+      "stopped": "Soroi Deploy waqaf fil-pass li falla u żamm dak li għamlu l-passi ta' qabel. Xejn ma tneħħa.",
+      "step": "Pass {step} minn {total}. Tista' titlaq minn din il-paġna: is-setup ikompli.",
+      "setUpAnotherProject": "Issettja proġett ieħor",
+      "startOver": "Ibda mill-ġdid",
+      "ready": "{name} lest",
+      "setupStopped": "Is-setup ta' {name} waqaf",
+      "settingUp": "Qed jissettja {name}"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Iftaħ",
+      "sshCommand": "Kmand SSH",
+      "theIpAddressShows": "L-indirizz IP jidher fil-paġna tas-server fi ftit ħin.",
+      "databaseOnTheServer": "Database {name} fuq is-server",
+      "theAppAlreadyHas": "L-app diġà għandha DATABASE_URL. Il-password tidher darba, fit-tab Database tal-app.",
+      "database": "Database {name}",
+      "connectionLink": "link tal-konnessjoni",
+      "itStartsInA": "Tibda fi ftit minuti. Il-password tidher darba, fil-paġna tad-database. Ikkonnettja mis-server tiegħek fuq in-netwerk privat.",
+      "domain": "Dominju {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy irreġistra {name} f'ismek u ppuntah lejn dawn in-nameservers. Jista' jieħu ftit sigħat biex jaħdem kullimkien.",
+      "setTheseNameserversWhere": "Issettja dawn in-nameservers fejn xtrajt {name}. Il-bidla tista' tieħu ftit sigħat.",
+      "extraDiskMountedUnder": "Disk addizzjonali {name}, immuntat taħt /mnt",
+      "app": "App {name}",
+      "theFirstDeployStarts": "L-ewwel skjerament jibda meta s-server ikun lest. Kull push jerġa' jiskjera.",
+      "nextDeployYourApp": "Li jmiss: iskjera l-app tiegħek",
+      "pushFromGithubOr": "Agħmel push minn GitHub jew GitLab u Soroi Deploy jibniha u jħaddimha fuq dan is-server.",
+      "newApp": "App ġdida",
+      "watchTheFirstDeploy": "Segwi l-ewwel skjerament",
+      "openApp": "Iftaħ l-app"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Dan jiġri, f'din l-ordni, meta tibda:",
+      "back": "Lura",
+      "launchFor": "Ibda għal {price}",
+      "nowPlusMonthly": "{once} issa + {monthly}/xahar"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Agħlaq",
+      "gitConnected": "{provider} hu konness. Agħżel repo f'App ġdida."
+    },
+    "settings": {
+      "settings": "Settings",
+      "yourAccountWorkspaceAnd": "Il-kont, il-workspace u l-aġenti tiegħek."
+    },
+    "appsNew": {
+      "moveTitle": "Mexxi {name}",
+      "title": "App ġdida",
+      "moveDescription": "Iskjera l-istess repo fuq server ġdid. Ħassar l-app il-qadima meta l-ġdida tkun live.",
+      "description": "Agħżel repo u server. Soroi Deploy jibniha, jagħtiha HTTPS u jiskjera kull push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Backups ta' kuljum",
+      "turnOffAndDelete": "Itfi u ħassar il-backups",
+      "turnOnBackups": "Ixgħel il-backups"
+    },
+    "dangerZone": {
+      "dangerZone": "Żona ta' periklu",
+      "eachChangeShowsIts": "Kull bidla turi l-pjan eżatt tagħha qabel taħdem.",
+      "resize": "Ibdel id-daqs",
+      "changeVcpuMemoryAnd": "Ibdel vCPU, memorja u diska. Is-server irid ikun mitfi.",
+      "rebuild": "Erġa' ibni",
+      "eraseTheDiskAnd": "Ħassar id-diska u installa sistema operattiva ġdida. L-IPs jibqgħu.",
+      "delete": "Ħassar",
+      "deleteTheServerIts": "Ħassar is-server, id-diska tiegħu u l-IPs tiegħu li jitħassru awtomatikament. Il-volumi jibqgħu."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Ħassar is-server",
+      "deleting": "Is-server “{name}” qed jitħassar."
+    },
+    "diskChoice": {
+      "disk": "Diska",
+      "cpuMemoryAndDisk": "CPU, memorja u diska",
+      "growTheDiskTo": "Kabbar id-diska għal {targetDiskGb} GB mingħajr spiża żejda. Ma tistax terġa' lura għal {type} jew għal tip b'diska iżgħar.",
+      "cpuAndMemoryOnly": "CPU u memorja biss",
+      "keepTheGbDisk": "Żomm id-diska ta' {currentDiskGb} GB. Tista' terġa' lura għal {type} aktar tard."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Diska użata",
+      "gbFree": "{label} · {memoryGb} GB ħielsa",
+      "buildsFailWhenNo": "Il-builds jfallu meta ma jibqax spazju. Neħħi l-apps li ma tużax, jew ibdel is-server għal diska akbar.",
+      "theDiskIsAlmost": "Id-diska kważi mimlija.",
+      "theDiskIsFilling": "Id-diska qed timtela."
+    },
+    "launchServerWizard": {
+      "launchServer": "Ibda server",
+      "pickWhereItRuns": "Agħżel fejn jaħdem u kemm hu kbir. Soroi Deploy jinstalla Ubuntu u jlestih għall-apps b'Docker, HTTPS u l-aġent tiegħu. Tara l-pjan u l-prezz ta' kull xahar qabel ma jibda xejn.",
+      "location": "Post",
+      "serverType": "Tip ta' server",
+      "sshKeys": "Ċwievet SSH",
+      "theseKeysCanLog": "Dawn iċ-ċwievet jistgħu jidħlu bħala root.",
+      "networkingFirewallsAndBackups": "Netwerk, firewalls u backups",
+      "firewallsAreOnBy": "Il-firewalls huma mixgħula b'mod awtomatiku.",
+      "name": "Isem",
+      "alsoTheHostnameLowercase": "Ukoll l-isem tal-host. Ittri żgħar, numri u sing.",
+      "serverName": "Isem is-server",
+      "advancedPrivateNetworkVolumes": "Avvanzat: netwerk privat, volumi u tqegħid",
+      "privateNetwork": "Netwerk privat",
+      "volumesAndPlacement": "Volumi u tqegħid",
+      "attachFreeVolumesFrom": "Waħħal volumi ħielsa minn dan il-post. Grupp ta' tqegħid mifrux iżomm is-servers fuq hosts differenti.",
+      "queueLaunch": "Poġġi l-bidu fil-kju",
+      "youCanCancelIt": "Tista' tikkanċellah fil-paġna Servers sakemm jibda."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Kull xahar, mingħajr VAT",
+      "about": "madwar {price}/siegħa, imħallas kull siegħa, b'limitu fix-xahar",
+      "launchServer": "Ibda server",
+      "queueLaunch": "Poġġi l-bidu fil-kju",
+      "youReviewTheExact": "Tirrevedi l-pjan eżatt qabel ma jaħdem xejn."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Telemetrija live",
+      "theServerIsOff": "Is-server mitfi. It-telemetrija terġa' tibda meta jaħdem.",
+      "cpuAllCores": "CPU, il-cores kollha",
+      "networkIn": "Netwerk dieħel",
+      "networkOut": "Netwerk ħiereġ",
+      "memoryUsedLast24": "Memorja użata, l-aħħar 24 siegħa",
+      "diskUsedLast24": "Disk użat, l-aħħar 24 siegħa",
+      "unavailable": "telemetrija mhux disponibbli",
+      "every": "kull {seconds} s · l-aħħar 5 min"
+    },
+    "locationPicker": {
+      "location": "Post",
+      "noServerTypesAre": "L-ebda tip ta' server mhu disponibbli hawn bħalissa.",
+      "soldOut": "spiċċa",
+      "types": "{count, plural, one {# tip} two {# tipi} few {# tipi} many {# tip} other {# tip}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Storja"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Il-metriċi mhumiex disponibbli bħalissa. Erġa' pprova f'minuta.",
+      "cpuAllCores": "CPU, il-cores kollha",
+      "networkIn": "Netwerk dieħel",
+      "networkOut": "Netwerk ħiereġ",
+      "memoryUsed": "Memorja użata",
+      "diskUsed": "Diska użata"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Grupp ta' tqegħid",
+      "none": "Xejn"
+    },
+    "powerMenu": {
+      "power": "Enerġija",
+      "cutsThePowerAt": "Jaqta' d-dawl minnufih",
+      "resetServer": "Irrisettja s-server",
+      "powerOffServer": "Aqta' d-dawl tas-server"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Netwerk privat",
+      "noPrivateNetwork": "L-ebda netwerk privat",
+      "publicIpsAreEnough": "L-IPs pubbliċi huma biżżejjed għall-apps.",
+      "noNetworkHasA": "L-ebda netwerk m'għandu subnet f'{zone}.",
+      "noNetworkInThisZone": "L-ebda netwerk m'għandu subnet f'din iż-żona."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Erġa' ibni",
+      "pickTheOperatingSystem": "Agħżel is-sistema operattiva. Il-pass li jmiss juri eżatt x'jitħassar.",
+      "pickAnImage": "Agħżel immaġni",
+      "cancel": "Ikkanċella",
+      "reviewRebuild": "Irrevedi l-bini mill-ġdid",
+      "rebuildServer": "Erġa' ibni s-server",
+      "title": "Erġa' ibni “{name}”"
+    },
+    "renameServerDialog": {
+      "rename": "Biddel l-isem",
+      "renameServer": "Ibdel l-isem tas-server",
+      "theOsHostnameOn": "L-isem tal-host tas-sistema operattiva fuq is-server jibqa' kif inhu.",
+      "name": "Isem",
+      "cancel": "Ikkanċella",
+      "renamed": "L-isem inbidel għal “{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Ibdel id-daqs",
+      "theTypeChangesOnly": "It-tip jinbidel biss meta s-server ikun mitfi. Id-data tiegħek tibqa'.",
+      "pickAServerType": "Agħżel tip ta' server",
+      "isOutOfStock": "{upperCase} spiċċa hawn. Soroi Deploy jiċċekkja kull {STOCK_CHECK_MINUTES} minuti. Meta jerġa' jkun disponibbli, Soroi Deploy jitfi s-server, jibdillu d-daqs u jerġa' jixgħlu, allura stenna madwar 1–2 minuti ta' waqfien f'dak il-mument. Jekk is-server ikun mitfi dak il-ħin, jibqa' mitfi. Tista' tikkanċella fil-paġna Servers sakemm jibda.",
+      "shutTheServerDown": "L-ewwel itfi s-server. Soroi Deploy jitlob lis-sistema operattiva biex tieqaf, allura xejn ma jintilef.",
+      "cancel": "Ikkanċella",
+      "queueResize": "Poġġi l-bidla tad-daqs fil-kju",
+      "shutDownServer": "Itfi s-server",
+      "reviewResize": "Irrevedi l-bidla tad-daqs",
+      "resizeServer": "Ibdel id-daqs tas-server",
+      "queued": "Il-bidla tad-daqs ta' “{name}” hija fil-kju. Soroi Deploy jagħmilha meta jkun hemm disponibbiltà.",
+      "title": "Ibdel id-daqs ta' “{name}”",
+      "outOfStockLast": "spiċċa ({last})",
+      "outOfStock": "spiċċa",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "App ġdida",
+      "sharedPostgresUpTo": "Postgres kondiviż, sa {mb}",
+      "noSharedPostgresYet": "Għad m'hemmx Postgres kondiviż",
+      "appsUseTheSystem": "· l-apps jużaw {apps}, is-sistema żżomm {system}, {free} ħielsa minn {total}",
+      "noAppsHereYet": "Għad m'hemmx apps hawn.",
+      "n24HCpu": "24 siegħa: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Apps fuq dan is-server ({count})",
+      "average": "L-aħħar 24 siegħa: medja ta' CPU {cpu}% u memorja {memory}%.",
+      "dockerHttpsAndThe": "Docker, HTTPS u l-aġent ta' Soroi Deploy jaħdmu hawn. Ħafna apps żgħar jistgħu jaqsmuh."
+    },
+    "serverBillingCard": {
+      "billing": "Ħlas",
+      "excludesVatBilledHourly": "Mingħajr VAT. Imħallas kull siegħa, sal-prezz ta' kull xahar.",
+      "thisMonthSoFar": "Dan ix-xahar s'issa",
+      "perMonth": "Fix-xahar"
+    },
+    "serverDetail": {
+      "servers": "Servers"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Ibda server",
+      "servers": "Servers",
+      "cloudServersInYour": "Servers fil-cloud fil-workspace tiegħek, imħallsa kull siegħa.",
+      "noServersYet": "Għad m'hemmx servers",
+      "launchAServerIn": "Ibda server f'kwalunkwe wieħed mis-sitt postijiet. Ikun lest f'madwar minuta."
+    },
+    "serverNetworkCard": {
+      "network": "Netwerk",
+      "noPublicIp": "L-ebda IP pubbliku.",
+      "rdns": "rDNS",
+      "privateNetworks": "Netwerks privati",
+      "firewalls": "Firewalls",
+      "volumes": "Volumi",
+      "gb": "{sizeGb} GB",
+      "address": "Indirizz {family}",
+      "notSet": "mhux issettjat"
+    },
+    "serverSpecsCard": {
+      "specs": "Speċifikazzjonijiet",
+      "dailyBackups": "Backups ta' kuljum",
+      "type": "Tip",
+      "memory": "Memorja",
+      "disk": "Diska",
+      "architecture": "Arkitettura",
+      "image": "Immaġni",
+      "customImage": "Immaġni personalizzata",
+      "created": "Maħluq",
+      "window": "Tieqa {window} UTC",
+      "off": "Mitfi"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Idħol bħala root b'waħda mill-<link>ċwievet SSH tiegħek</link>.",
+      "logInToThe": "Idħol fis-server",
+      "noPublicIp": "L-ebda IP pubbliku."
+    },
+    "serverTypePicker": {
+      "serverType": "Tip ta' server",
+      "locked": "Imsakkar"
+    },
+    "serverTypeTile": {
+      "mo": "/xahar",
+      "outOfStockQueue": "Spiċċa · kju",
+      "notAvailableIn": "Mhux disponibbli f'{city} bħalissa.",
+      "disk": "Diska",
+      "traffic": "Traffiku",
+      "locked": "Imsakkar",
+      "notIn": "Mhux f'{city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Memorja {label} · {round}%",
+      "diskGbFree": "Diska {label} · {round}% · {memoryGb} GB ħielsa",
+      "cpu2": "CPU",
+      "mem": "Mem.",
+      "disk": "Diska",
+      "used": "{name}: {percent}% użat"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy qatt ma jissettja password ta' root, allura għandek bżonn ċavetta biex tidħol."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Qed jitgħabba l-istorja tad-disponibbiltà…",
+      "stockHistoryIsUnavailable": "L-istorja tad-disponibbiltà mhix disponibbli bħalissa.",
+      "latestInStockUtc": "L-aħħar disponibbli, UTC",
+      "label": "Meta kien disponibbli fl-aħħar {days} jiem"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Qed jistenna d-disponibbiltà",
+      "queued": "Fil-kju",
+      "failed": "Falla: {error}",
+      "open": "Iftaħ",
+      "history": "Storja",
+      "cancel": "Ikkanċella",
+      "description": "Soroi Deploy jiċċekkja kull {minutes} minuti u jħaddem kull wieħed malli l-post tiegħu jkollu disponibbiltà.",
+      "launchIn": "nedi <type>{type}</type> f'{city}",
+      "resizeIn": "biddel għal <type>{type}</type> f'{city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "L-ebda volum ħieles f'{city}. Il-volumi jitwaħħlu biss ma' servers fl-istess post.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "l-ebda regola: jimblokka t-traffiku kollu li dieħel",
+      "newAllowsSsh22": "Ġdid. Iħalli SSH (22) u ping minn kullimkien."
+    },
+    "launch": {
+      "typeServer": "Server {type}",
+      "backups": "Backups",
+      "primaryIpv4": "IPv4 primarju",
+      "primaryIpv6": "IPv6 primarju",
+      "pickALocation": "Agħżel post.",
+      "pickTypeIn": "Agħżel tip ta' server disponibbli f'{city}.",
+      "noUbuntu": "L-ebda immaġni ta' Ubuntu mhi disponibbli għal {type}.",
+      "addOrPickAn": "Żid jew agħżel ċavetta SSH.",
+      "turnOnIpv4Or": "Ixgħel IPv4 jew IPv6, jew agħżel netwerk privat, biex tkun tista' tilħaq is-server.",
+      "checkTheName": "Iċċekkja l-isem.",
+      "launching": "Qed jibda “{name}”.",
+      "queued": "“{name}” fil-kju. Soroi Deploy jibdih meta {city} ikollha disponibbiltà.",
+      "firewallsX86": "“{name}” iħalli SSH (22) u ping, “web” iħalli HTTP (80) u HTTPS (443). It-traffiku l-ieħor kollu li dieħel huwa mblukkat, u l-portijiet tal-posta li ħerġin huma magħluqa.",
+      "firewallsArm": "“{name}” iħalli SSH (22) u ping. It-traffiku l-ieħor kollu li dieħel huwa mblukkat.",
+      "changeLater": "Biddilhom aktar tard taħt <link>Firewalls</link>.",
+      "privateNetworkZone": "Is-servers f'{zone} jitkellmu permezz tiegħu mingħajr traffiku pubbliku.",
+      "privateNetworkSameZone": "Is-servers fl-istess żona jitkellmu permezz tiegħu mingħajr traffiku pubbliku.",
+      "location": "Post",
+      "type": "Tip",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Boot",
+      "network": "Netwerk",
+      "firewalls": "Firewalls",
+      "volumes": "Volumi",
+      "placement": "Tqegħid",
+      "name": "Isem",
+      "queueHint": "Spiċċa f'{city}. Soroi Deploy jibdih malli jkun hemm disponibbiltà, u jiċċekkja kull {minutes} minuti. Il-ħlas jibda biss dak il-ħin.",
+      "queueTitle": "Tpoġġi “{name}” fil-kju?",
+      "queueDescription": "{type} spiċċa f'{city}. Soroi Deploy jiċċekkja kull {minutes} minuti u jibda s-server malli jkun hemm disponibbiltà. Il-ħlas jibda biss dak il-ħin.",
+      "thisType": "Dan it-tip",
+      "perMonth": "Fix-xahar"
+    },
+    "networkOptions": {
+      "publicIpv4": "IPv4 pubbliku",
+      "reachableFromEverywhereApps": "Jintlaħaq minn kullimkien. L-apps u d-dominji għandhom bżonnu.",
+      "publicIpv6": "IPv6 pubbliku",
+      "dailyBackups": "Backups ta' kuljum",
+      "backupsHint": "Iżomm l-aħħar 7. Iżid {percent}% mal-prezz tas-server.",
+      "free": "b'xejn"
+    },
+    "power": {
+      "poweron": "Ixgħel",
+      "shutdown": "Itfi",
+      "reboot": "Erġa' ibda",
+      "reset": "Irrisettja",
+      "poweroff": "Aqta' d-dawl"
+    },
+    "serverPlanProgress": {
+      "inProgress": "Għaddej"
+    },
+    "serverSummaryStrip": {
+      "servers": "Servers",
+      "running": "Qed jaħdem",
+      "monthlyRunRate": "Ritmu ta' kull xahar"
+    },
+    "stockStatus": {
+      "waiting": "Qed jistenna d-disponibbiltà",
+      "launching": "Qed jitnieda",
+      "stopping": "Qed jintefa",
+      "resizing": "Qed jinbidel id-daqs",
+      "starting": "Qed jibda",
+      "done": "Lest",
+      "failed": "Falla",
+      "cancelled": "Ikkanċellat"
+    },
+    "stock": {
+      "briefly": "għal ftit",
+      "forMinutes": "għal {minutes} min",
+      "forHours": "għal {hours} siegħa",
+      "lastInStock": "L-aħħar disponibbli {ago}",
+      "lastInStockFor": "L-aħħar disponibbli {ago}, {spell}",
+      "notSeenSince": "Mhux disponibbli minn {day}",
+      "noHistory": "Għad m'hemmx storja tad-disponibbiltà.",
+      "openSpell": "minn {since} · disponibbli issa",
+      "tracking": "Segwit minn {day}.",
+      "summary": "Disponibbli {count, plural, =1 {darba} =2 {darbtejn} one {# darba} two {# darbiet} few {# darbiet} many {# darba} other {# darba}} fl-aħħar {days} jiem, {total} b'kollox. L-aħħar: {last}.",
+      "notInStock": "Mhux disponibbli fl-aħħar {days} jiem. L-aħħar li deher {day}.",
+      "notSeen": "Mhux disponibbli minn {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Għad m'hemmx snapshots. Ħu waħda mill-paġna ta' server.",
+      "snapshot": "Snapshot",
+      "gbDisk": "Diska ta' {diskSizeGb} GB · {architecture}",
+      "operatingSystem": "Sistema operattiva",
+      "snapshotCount": "Snapshot ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Sistema operattiva",
+      "version": "Verżjoni"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Avvanzat"
+    },
+    "appShell": {
+      "skipToContent": "Aqbeż għall-kontenut"
+    },
+    "commandButton": {
+      "openCommandPalette": "Iftaħ il-paletta tal-kmandi",
+      "searchOrJumpTo": "Fittex jew aqbeż għal…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Primarju",
+      "more": "Aktar",
+      "navigation": "Navigazzjoni"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Xejn ma jwieġeb f'dan l-indirizz. Forsi tmexxa, jew qatt ma tnieda.",
+      "backToMissionControl": "Lura għaċ-ċentru tal-kontroll"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "L-apps tiegħek, is-server tiegħek"
+    },
+    "sidebarNav": {
+      "main": "Ewlieni",
+      "account": "Kont"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Ħarsa ġenerali lejn Soroi Deploy"
+    },
+    "errorPage": {
+      "backToMissionControl": "Lura għaċ-ċentru tal-kontroll"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {L-ebda app} one {# app} two {# apps} few {# apps} many {# app} other {# app}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Żid ċavetta SSH",
+      "pasteThePublicKey": "Waħħal iċ-ċavetta pubblika mill-fajl .pub tiegħek. Soroi Deploy tpoġġiha fuq is-servers li tniedi.",
+      "name": "Isem",
+      "forExampleTheComputer": "Pereżempju, il-kompjuter fejn hemm iċ-ċavetta.",
+      "publicKey": "Ċavetta pubblika",
+      "startsWithSshEd25519": "Tibda b'ssh-ed25519, ssh-rsa jew ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… int@laptop",
+      "cancel": "Ikkanċella"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Ħassar iċ-ċavetta SSH"
+    },
+    "sshKeyList": {
+      "actions": "Azzjonijiet",
+      "sshKeys": "Ċwievet SSH",
+      "publicKeysThatSoroi": "Ċwievet pubbliċi li Soroi Deploy tpoġġi fuq is-servers li tniedi.",
+      "noSshKeysYet": "Għad m'hemmx ċwievet SSH",
+      "addAKeyTo": "Żid ċavetta biex tniedi servers li tista' tilħaq"
+    },
+    "added": "Iċ-ċavetta SSH “{name}” ġiet miżjuda.",
+    "deleted": "Iċ-ċavetta SSH “{name}” tħassret.",
+    "deleteLabel": "Ħassar iċ-ċavetta SSH {name}"
+  },
+  "suite": {
+    "switchApp": "Biddel l-app",
+    "switchAppShortcut": "Biddel l-app (⌘K)",
+    "switchTo": "Aqleb għal…",
+    "noAppMatches": "L-ebda app ma taqbel.",
+    "youAreHere": "Int qiegħed hawn",
+    "soroiApps": "Apps ta' Soroi",
+    "accountSettings": "Settings tal-kont",
+    "signOut": "Oħroġ",
+    "yourMenu": "Il-menu tiegħek",
+    "reportBug": "Irrapporta bug",
+    "reportThanks": "Grazzi",
+    "reportReceived": "Irċevejna r-rapport tiegħek u se nħarsu lejh.",
+    "close": "Agħlaq",
+    "cancel": "Ikkanċella",
+    "reportWhatWentWrong": "X'mar ħażin?",
+    "reportPlaceholder": "X'għamilt, x'stennejt, u x'ġara?",
+    "reportEmail": "Email għal tweġiba (mhux obbligatorju)",
+    "reportFailed": "Ir-rapport ma għaddiex. Erġa' pprova f'minuta.",
+    "reportSend": "Ibgħat ir-rapport",
+    "couldNotSwitch": "Ma setax jinbidel",
+    "workspace": "Spazju tax-xogħol",
+    "managePeople": "Immaniġġja n-nies",
+    "newWorkspace": "Spazju tax-xogħol ġdid",
+    "notFoundTitle": "Din il-paġna ma teżistix",
+    "notFoundDescription": "Il-link jista' jkun qadim, jew il-paġna tmexxiet.",
+    "notFoundMissing": "Forsi tħassret, jew tappartjeni għal spazju tax-xogħol ieħor.",
+    "errorTitle": "Din il-paġna ma tellgħetx",
+    "tryAgain": "Erġa' pprova",
+    "errorText": "{app} ma setgħetx ittella' din il-paġna. Id-data tiegħek hija sigura. Erġa' pprova ftit wara.",
+    "workspaces": "Spazji tax-xogħol",
+    "switchToWorkspace": "Aqleb għal {name}",
+    "itemsInWorkspace": "{items} f'{name}"
+  },
+  "table": {
+    "name": "Isem",
+    "status": "Status",
+    "type": "Tip",
+    "location": "Post",
+    "used": "Użat",
+    "lastBackup": "L-aħħar backup",
+    "perMonth": "Fix-xahar",
+    "apps": "Apps",
+    "created": "Maħluq",
+    "inboundRules": "Regoli deħlin",
+    "outboundRules": "Regoli ħerġin",
+    "servers": "Servers",
+    "usage": "Użu",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Marka tas-swaba'"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Uri kollox",
+      "noMatches": "L-ebda riżultat.",
+      "search": "Fittex…"
+    },
+    "dialog": {
+      "close": "Agħlaq"
+    },
+    "copyButton": {
+      "copiedLabel": "Ikkupjat: {label}",
+      "copyLabel": "Ikkopja: {label}",
+      "copied": "Ikkupjat",
+      "copy": "Ikkopja"
+    },
+    "dataTable": {
+      "nothingHereYet": "Għad m'hemm xejn hawn."
+    },
+    "select": {
+      "select": "Agħżel…"
+    },
+    "commandSnippet": {
+      "label": "Kmand: {label}"
+    },
+    "liveChart": {
+      "label": "Grafika: {label}"
+    },
+    "status": {
+      "running": "Qed jaħdem",
+      "starting": "Qed jibda",
+      "stopping": "Qed jieqaf",
+      "off": "Mitfi",
+      "error": "Żball",
+      "awaitingApproval": "Qed jistenna l-approvazzjoni"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Ikteb <code>{text}</code> biex tikkonferma"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Waħħalu f'Claude Code jew f'aġent ieħor konness mas-server MCP ta' Soroi Deploy. Isib is-servers u l-apps affettwati permezz ta' Soroi Deploy, jagħmel patch lill-kodiċi tal-app u jagħtik il-kmandi tas-server.",
+      "copyPromptForAi": "Ikkopja l-prompt għall-AI"
+    },
+    "deckCard": {
+      "new": "Ġdida",
+      "showTheFix": "Uri r-rimedju",
+      "notStated": "Mhux iddikjarat",
+      "madePublic": "Ippubblikat",
+      "fixReleased": "Rimedju maħruġ",
+      "notTaggedYet": "Għadu mhux ittaggjat",
+      "noFixYet": "Għad m'hemmx rimedju",
+      "noFixedVersionYet": "Għad m'hemmx verżjoni rranġata",
+      "replaces": ". Jissostitwixxi {count, plural, one {# patch eqdem} two {# patches eqdem} few {# patches eqdem} many {# patch eqdem} other {# patch eqdem}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Patches kritiċi"
+    },
+    "patchPanel": {
+      "close": "Agħlaq"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Vulnerabbiltajiet kritiċi din il-ġimgħa",
+      "allVulnerabilities": "Il-vulnerabbiltajiet kollha",
+      "noFixedVersionYet": "Għad m'hemmx verżjoni rranġata"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Vulnerabbiltajiet",
+      "noCriticalPatches": "L-ebda patch kritika",
+      "theLast30Days": "L-aħħar 30 jum.",
+      "noneExploitedInThe": "L-ebda waħda għadha ma ġiet sfruttata b'mod attiv.",
+      "feedsNotReadYet": "Il-feeds għadhom ma nqrawx",
+      "nothingCriticalCameOut": "Xejn kritiku ma ħareġ għal PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu jew Arch fl-aħħar 30 jum.",
+      "theFirstReadOf": "L-ewwel qari tal-feeds isir fl-isfond u jieħu ftit minuti.",
+      "newSince": "{count, plural, one {# ġdida} two {# ġodda} few {# ġodda} many {# ġodda} other {# ġodda}} mill-aħħar żjara tiegħek, {ago}.",
+      "nothingNew": "Xejn ġdid mill-aħħar żjara tiegħek, {ago}.",
+      "critical": "{count, plural, one {# patch kritika} two {# patches kritiċi} few {# patches kritiċi} many {# patch kritiċi} other {# patch kritiċi}} għall-istack tal-web komuni.",
+      "exploited": "{count, plural, one {# diġà sfruttata} two {# diġà sfruttati} few {# diġà sfruttati} many {# diġà sfruttati} other {# diġà sfruttati}} b'mod attiv.",
+      "feedsRead": "Il-feeds inqraw {ago}"
+    },
+    "copy": {
+      "command": "kmand"
+    },
+    "patchFacts": {
+      "fixedIn": "Irranġat f'",
+      "noFixedVersionYet": "Għad m'hemmx verżjoni rranġata",
+      "madePublic": "Ippubblikat",
+      "fixReleased": "Rimedju maħruġ",
+      "notTaggedYet": "Għadu mhux ittaggjat",
+      "noFixYet": "Għad m'hemmx rimedju"
+    },
+    "fixedIn": "Irranġat f'{version}",
+    "patchCves": {
+      "fixes": "Din il-patch issewwi {count, plural, one {# vulnerabbiltà} two {# vulnerabbiltajiet} few {# vulnerabbiltajiet} many {# vulnerabbiltà} other {# vulnerabbiltà}}",
+      "source": "Sors"
+    },
+    "patchDetails": {
+      "andMore": " u {count} oħra",
+      "replaces": ". Jissostitwixxi {count, plural, one {# patch eqdem} two {# patches eqdem} few {# patches eqdem} many {# patch eqdem} other {# patch eqdem}}: l-aġġornament għal din issewwi l-problemi tagħhom ukoll."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy mhux attivat għal dan l-ispazju tax-xogħol",
+      "hasNoDeploySetup": "{workspaceName} għad m'għandux Deploy imwaqqaf. Aqleb għal spazju tax-xogħol li juża Deploy, jew staqsi lis-sid tiegħu biex jattiva Deploy.",
+      "signedInAs": "Dħalt bħala {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Is-servers, id-databases u l-fatturi tiegħek jinsabu f'dan l-ispazju tax-xogħol. L-isem, il-membri u l-istediniet tiegħu tiġġestixxihom f'Soroi Account.",
+      "suspended": "Sospiż",
+      "thisWorkspaceIsSuspended": "Dan l-ispazju tax-xogħol huwa sospiż. Tista' tarah iżda ma tistax tbiddlu. Ikkuntattja s-support biex terġa' ġġibu.",
+      "manageInSoroiAccount": "Immaniġġja f'Soroi Account"
+    }
+  }
+}

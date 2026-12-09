@@ -1,0 +1,2930 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Åbn Soroi Account",
+      "signedInAs": "Logget ind som {email}. Din profil, adgangskode, totrinsbekræftelse og sessioner administreres i Soroi Account."
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "Engangsadgangskode",
+      "passwordFor": "Adgangskode til",
+      "throughTheSshTunnel": "Gennem SSH-tunnelen:",
+      "localConnectionString": "lokal forbindelsesstreng",
+      "copyItNowSoroi": "Kopiér den nu. Soroi Deploy viser den kun denne ene gang. Appen har den allerede i DATABASE_URL. Mistet den? Skift adgangskoden.",
+      "iSavedIt": "Jeg har gemt den",
+      "thePasswordFor": "Adgangskoden til",
+      "isReadyForYour": "er klar til dine egne værktøjer. Soroi Deploy viser den én gang.",
+      "revealOnce": "Vis én gang"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "Ingen database endnu",
+      "addADatabase": "Tilføj en database",
+      "addDatabase": "Tilføj database",
+      "postgresDatabase": "Postgres-database",
+      "backupsAndRestore": "Backup og gendannelse",
+      "postgresStartsOnThe": "Postgres starter på serveren om et minut eller to.",
+      "hostFromApps": "Vært (fra apps)",
+      "database": "Database",
+      "user": "Bruger",
+      "size": "Størrelse",
+      "connectionsNow": "Forbindelser nu",
+      "lastBackup": "Seneste backup",
+      "theAppGets": "Appen får",
+      "theyShowAsKeys": ". De vises som nøgler under fanen Miljø.",
+      "rotatePassword": "Skift adgangskode",
+      "deleteDatabase": "Slet database",
+      "connectFromYourComputer": "Forbind fra din computer",
+      "postgresIsNotOpen": "Postgres er ikke åben mod internettet. Du når den over SSH med din servernøgle.",
+      "orOpenATunnel": "Eller åbn en tunnel til psql eller dbee:",
+      "psqlAsksForThe": "psql beder om adgangskoden. I dbee sætter du den ind i stedet for PASSWORD. Vis den én gang ovenfor, eller skift den for at få en ny.",
+      "restoredCopies": "Gendannede kopier",
+      "copiedOutOfA": "Kopieret ud af en backup. Appen bruger stadig sin egen database: peg DATABASE_URL på en kopi, eller kopiér selv rækker tilbage.",
+      "deleteCopy": "Slet kopi"
+    },
+    "databaseAccessFacts": {
+      "role": "Rolle",
+      "env": "Miljø"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver eller DataGrip: slå “Over SSH” til, og brug din SSH-nøgle.",
+      "password": "Adgangskode",
+      "revealItOnceAbove": "Vis den én gang ovenfor"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Delte databaser",
+      "eachAppWithAccess": "Hver app med adgang har sin egen login-rolle. Rollen ejer ingen tabeller: databasens app eller ejer giver den lov til at læse. At afslutte adgangen sletter rollen og ingen data.",
+      "usesTheDatabase": "{appName} bruger databasen",
+      "of": "i",
+      "endAccess": "Afslut adgang",
+      "usesThisDatabase": "bruger denne database"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Hvor Postgres kører",
+      "onThisServer": "På denne server",
+      "freeShared": "Gratis, delt",
+      "dedicatedDatabase": "Egen database",
+      "notAvailableHere": "Ikke tilgængelig her",
+      "itsOwnDatabaseAnd": "Egen database og bruger i en Postgres ved siden af dine apps. Med backup, kan gendannes til ethvert minut. Bedst til små apps.",
+      "aSeparateDatabaseServer": "En separat databaseserver med egen hukommelse og disk, i et privat netværk med serveren. Til store eller travle databaser."
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Fjern denne Postgres",
+      "removePostgres": "Fjern Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Databaser",
+      "eachAppHasIts": "Hver app har sin egen database og en bruger, der kun kan åbne den. Apps når Postgres som dokkr-postgres:5432.",
+      "noDatabasesYet": "Ingen databaser endnu.",
+      "restoredCopy": "Gendannet kopi"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Databaser",
+      "postgresUsedBy": "Postgres {version} · bruges af",
+      "free": "· Gratis",
+      "server": "Server {name}",
+      "connections": "Forbindelser",
+      "memory": "Hukommelse",
+      "lastWalArchived": "Senest arkiverede WAL",
+      "theAppsPostgresAnd": "Apps ({mb}), Postgres ({mb2}) og systemet ({mb3}) kræver mere end serverens {mb4}. Ændr serverens størrelse, eller flyt en app.",
+      "noAppsYet": "ingen apps endnu"
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres på {serverName}",
+      "usedBy": "bruges af {usedByText}",
+      "off": "Fra",
+      "noneYet": "Ingen endnu",
+      "postgresOnYourApp": "Postgres på dine app-servere",
+      "onYourAppServers": "På dine app-servere",
+      "onePostgresPerServer": "Én Postgres pr. server, delt af dens apps. Hver app har sin egen database og bruger.",
+      "postgresOnAppServers": "Postgres på app-servere",
+      "kind": "Postgres {version} · {memory}",
+      "noAppsYet": "Ingen apps endnu"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Åbn tunnelen (lad den køre)",
+      "n2ConnectWithPsql": "2. Forbind med psql i en anden terminal",
+      "orConnectDbeeIn": "Eller forbind dbee i Neovim til denne URL"
+    },
+    "tab": {
+      "itsServer": "dens server",
+      "give": "Giv {app} sin egen Postgres-database på {server}. Gratis, med backup og kun tilgængelig for apps på denne server. Soroi Deploy sætter DATABASE_URL for dig.",
+      "postgresIsOnIts": "Postgres er på vej. Adgangskoden vises her én gang.",
+      "onShared": "På den delte Postgres på {server}. Kun apps på denne server kan forbinde.",
+      "backupsOffHere": "Backup slået fra her",
+      "noneYet": "Ingen endnu",
+      "newPasswordSetThe": "Ny adgangskode sat. Appen genstarter med den. Vis den én gang ovenfor.",
+      "theDatabaseIsBeing": "Databasen slettes. Backups beholder den, til de udløber.",
+      "theCopyIsBeing": "Kopien slettes."
+    },
+    "settings": {
+      "sshHost": "SSH-vært",
+      "sshUser": "SSH-bruger",
+      "host": "Vært",
+      "port": "Port",
+      "database": "Database",
+      "user": "Bruger"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Adgangen ophører. Rollen fjernes, og ingen data slettes."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "Den delte Postgres fjernes.",
+      "description": "Der er ingen database tilbage på den. Når den fjernes, frigøres {memory} hukommelse på serveren. En database, du tilføjer senere, starter en ny."
+    },
+    "sharedDatabases": {
+      "noApp": "Ingen app"
+    },
+    "sharedDetail": {
+      "upTo": "op til {memory}",
+      "free": "{free} af {total} forbliver ledigt på serveren",
+      "noneYet": "Ingen endnu",
+      "archivingFailedSoroiDeploy": "Arkivering mislykkedes. Soroi Deploy prøver igen."
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Slet logs",
+      "soroiDeployDeletesEvery": "Soroi Deploy sletter alle gemte linjer for denne app. Appen kører videre, og nye linjer vises som før."
+    },
+    "downloadLogsButton": {
+      "download": "Download"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Live-visning stoppet",
+      "live": "Live",
+      "connecting": "Forbinder",
+      "timesInUtcKept": "Tider i UTC. Gemmes i {RETENTION_DAYS} dage.",
+      "shownLines": "viste linjer",
+      "newLinesStoppedComing": "Nye linjer holdt op med at komme: {message} Genindlæs siden for at prøve igen.",
+      "appLogs": "App-logs",
+      "loadOlderLines": "Indlæs ældre linjer",
+      "newVersion": "Ny version",
+      "jumpToLatest": "Gå til nyeste"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Søg i logs, og tryk derefter på Enter",
+      "searchLogs": "Søg i logs",
+      "clearSearch": "Ryd søgning",
+      "level": "Niveau",
+      "all": "Alle",
+      "warningsAndErrors": "Advarsler og fejl",
+      "errors": "Fejl",
+      "allOutput": "Alt output",
+      "standardOutput": "Standardoutput",
+      "errorOutput": "Fejloutput",
+      "soroiDeployEvents": "Hændelser fra Soroi Deploy"
+    },
+    "clear": {
+      "title": "Slet logs for {app}?",
+      "deleted": "Slettede {count, plural, one {# linje} other {# linjer}}."
+    },
+    "download": {
+      "cut": "Gemte de {count} nyeste linjer.",
+      "couldNotSaveThe": "Kunne ikke gemme logs."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# linje vist} other {# linjer vist}}",
+      "noOlderLinesMatch": "Ingen ældre linjer matcher.",
+      "start": "Starten af den gemte log. Soroi Deploy gemmer {days} dage.",
+      "noLinesMatchNew": "Ingen linjer matcher. Nye linjer, der matcher, vises her.",
+      "noLogsYetWhat": "Ingen logs endnu. Det, appen udskriver, vises her et sekund senere."
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Kør godkendt plan",
+      "reject": "Afvis",
+      "approve": "Godkend",
+      "soroiDeployRunsThe": "Soroi Deploy kører planen lige efter, at du har godkendt den.",
+      "approveAndRun": "Godkend og kør",
+      "cost": "Pris:"
+    },
+    "approvalBatchBar": {
+      "selected": "{count, plural, one {# plan} other {# planer}} valgt",
+      "destructivePlansAreApproved": "· destruktive planer godkendes én ad gangen",
+      "reject": "Afvis {count}",
+      "nothingInThemRuns": "Intet i dem køres. Agenterne skal planlægge ændringerne igen.",
+      "approve": "Godkend {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy godkender dem alle og kører dem derefter én ad gangen.",
+      "total": "I alt:",
+      "leftOutOpenEach": "{count, plural, one {# destruktiv plan} other {# destruktive planer}} udeladt: {join}. Åbn hver enkelt for at godkende den for sig."
+    },
+    "approvalDetail": {
+      "approvals": "Godkendelser",
+      "destructive": "Destruktiv",
+      "paid": "Betalt",
+      "whatHappens": "Hvad der sker",
+      "exactlyTheseChangesRun": "Præcis disse ændringer køres, når du godkender. Input kan ikke ændres efter godkendelse.",
+      "steps": "Trin",
+      "eachStepSStatus": "Hvert trins status, mens det kører.",
+      "total": "I alt",
+      "thisChangeIsFree": "Denne ændring er gratis.",
+      "planned": "Planlagt {date}"
+    },
+    "approvalList": {
+      "approvals": "Godkendelser",
+      "changesThatWaitFor": "Ændringer, der venter på et menneske. AI-agenter kan planlægge betalte eller destruktive ændringer, men kun du kan godkende dem.",
+      "nothingWaitsForYou": "Intet venter på dig",
+      "whenAnAgentPlans": "Når en agent planlægger en betalt eller destruktiv ændring, vises den her.",
+      "plansFrom": "{count} planer fra {describePlanActor} ·",
+      "waiting": "{count, plural, one {# plan venter} other {# planer venter}}"
+    },
+    "approvalRow": {
+      "destructive": "Destruktiv",
+      "paid": "Betalt",
+      "select": "Vælg “{summary}”"
+    },
+    "expiryCountdown": {
+      "expires": "Udløber {utc}",
+      "expiresIn": "Udløber om",
+      "expired": "Udløbet"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "planer venter på godkendelse"
+    },
+    "cost": {
+      "free": "Gratis",
+      "monthly": "{price}/måned",
+      "nowPlusMonthly": "{once} nu + {monthly}",
+      "onceNow": "{once} nu, én gang"
+    },
+    "actor": {
+      "mcp": "{agent} via MCP",
+      "anAgent": "En agent",
+      "assistant": "Assistent",
+      "user": "En person i Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Planen er godkendt og udført.",
+      "thePlanDidNot": "Planen blev ikke kørt.",
+      "approvalFailedTryAgain": "Godkendelsen mislykkedes. Prøv igen.",
+      "planRejectedNothingChanged": "Planen er afvist. Intet blev ændret.",
+      "rejectFailedTryAgain": "Afvisningen mislykkedes. Prøv igen.",
+      "approveADestructiveChange": "Godkend en destruktiv ændring?",
+      "approveThisChange": "Godkend denne ændring?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Godkendelsen mislykkedes. Prøv igen.",
+      "didNotRun": "blev ikke kørt.",
+      "approvedDone": "{count, plural, one {# plan} other {# planer}} godkendt og udført.",
+      "partlyDone": "{count, plural, one {# plan} other {# planer}} udført, {failed} ikke: {reasons}",
+      "rejected": "{count, plural, one {# plan} other {# planer}} afvist.",
+      "rejectFailedTryAgain": "Afvisningen mislykkedes. Prøv igen.",
+      "rejectTitle": "Afvis {count, plural, one {# plan} other {# planer}}?",
+      "approveTitle": "Godkend {count, plural, one {# ændring} other {# ændringer}}?",
+      "approveAndRun": "Godkend og kør {count}"
+    },
+    "detail": {
+      "monthlyCost": "Månedlig pris"
+    },
+    "planStatus": {
+      "approved": "Godkendt",
+      "running": "Kører",
+      "done": "Udført",
+      "rejected": "Afvist",
+      "failed": "Mislykkedes",
+      "expired": "Udløbet"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Udrul",
+      "manage": "Administrer",
+      "deployNewestOn": "Udrul den nyeste commit på {branch}",
+      "deployNewest": "Udrul den nyeste commit på grenen",
+      "deployPending": "Udrul {image}, som venter på udrulning",
+      "deployTheCurrentImage": "Udrul det aktuelle image igen",
+      "imageAppsDeployFrom": "Image-apps udrulles fra CI. Se fanen CI.",
+      "start": "Start",
+      "restart": "Genstart",
+      "stop": "Stop",
+      "deleteApp": "Slet app",
+      "stopApp": "Stop app",
+      "restartApp": "Genstart app"
+    },
+    "appCard": {
+      "noServer": "Ingen server",
+      "waitingForDns": "venter på DNS",
+      "noDeploysYet": "Ingen udrulninger endnu",
+      "andMore": "og {count} mere",
+      "noDomainAddOne": "Intet domæne endnu. Tilføj et under appens fane Domæner.",
+      "noDomain": "Intet domæne endnu."
+    },
+    "appDetail": {
+      "apps": "Apps",
+      "deploysByHand": "Udrulles manuelt",
+      "waitingForDns": "venter på DNS",
+      "deploysImagesFromCi": "Udruller images fra CI",
+      "runsCiImagesYou": "Kører CI-images, du udruller",
+      "deploys": "Udrulninger",
+      "logs": "Logs",
+      "settings": "Indstillinger",
+      "environmentCount": "Miljø ({count})",
+      "environment": "Miljø",
+      "database": "Database",
+      "domains": "Domæner",
+      "metrics": "Målinger"
+    },
+    "appList": {
+      "apps": "Apps",
+      "yourAppsTheServers": "Dine apps, de servere, de deler, og hver udrulning. Push til din gren, så sender Soroi Deploy den ud.",
+      "newApp": "Ny app"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "Hvad din app har brug for",
+      "build": "Build",
+      "aDockerfileOrA": "En Dockerfile eller en package.json med build- og start-scripts. Soroi Deploy genkender også PHP, Python, Go og statiske websteder.",
+      "port": "Port",
+      "setThePortYour": "Angiv den port, din app lytter på, og lyt på alle grænseflader (0.0.0.0), ikke localhost. Apps, der læser PORT, virker med enhver værdi.",
+      "files": "Filer",
+      "eachDeployReplacesThe": "Hver udrulning erstatter containeren. Gem uploads og SQLite-filer i en vedvarende mappe, som angives i appens indstillinger. Til uploads, der skal overleve, at serveren går tabt, skal du tilknytte en bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Sæt din første app online",
+      "bringTheAppsYou": "Tag de apps med, du har bygget. Soroi Deploy kører dem på din egen server, til serverens pris og intet pr. app.",
+      "newApp": "Ny app",
+      "connectGithubOrGitlab": "Forbind GitHub eller GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy ser de repos, du tillader. Dit repo forbliver, som det er.",
+      "pickARepoAnd": "Vælg et repo og en server",
+      "manySmallAppsShare": "Mange små apps deler én server. Soroi Deploy bygger fra din Dockerfile eller genkender Node, PHP, Python, Go eller statiske filer.",
+      "pushToDeploy": "Push for at udrulle",
+      "everyPushToThe": "Hvert push til grenen går live med HTTPS. Rul tilbage til enhver tidligere udrulning med ét klik."
+    },
+    "ciTab": {
+      "deployToken": "Udrulningstoken",
+      "yourCiSendsIt": "Din CI sender den til Soroi Deploys udrulningshook. Gem den som en CI-hemmelighed med navnet SOROI_DEPLOY_TOKEN.",
+      "set": "sat",
+      "replaceToken": "Erstat token",
+      "replaceTheDeployToken": "Erstat udrulningstokenen?",
+      "theOldTokenStops": "Den gamle token holder op med at virke med det samme. Opdater hemmeligheden i din CI.",
+      "createDeployToken": "Opret udrulningstoken",
+      "registryLogin": "Registerlogin",
+      "theServerPullsYour": "Serveren henter dit image fra dets register. Et image fra et privat repo er også privat, så serveren skal bruge et login for at hente det. For GitHub (ghcr.io): dit GitHub-brugernavn og en klassisk token med kun tilladelsen read:packages. Offentlige images kræver intet login. Soroi Deploy gemmer adgangskoden krypteret og viser den aldrig.",
+      "registry": "Register",
+      "soroiDeploySendsThis": "Soroi Deploy sender ikke dette login til noget andet register.",
+      "username": "Brugernavn",
+      "passwordOrToken": "Adgangskode eller token",
+      "saveLogin": "Gem login",
+      "removeLogin": "Fjern login",
+      "workflowFiles": "Workflow-filer",
+      "buildAndPushThe": "Byg og push imaget i din CI, og kald derefter Soroi Deploy. Commit én af disse til dit repo. Versionerne med workspace-token bruger én CI-token fra Indstillinger til flere apps og navngiver denne app i kaldet.",
+      "addTheCiSecret": "Tilføj CI-hemmeligheden",
+      "registryLoginSaved": "Registerlogin gemt.",
+      "registryLoginRemoved": "Registerlogin fjernet.",
+      "workspaceTokenTab": "{title}, workspace-token"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Apps, denne token må udrulle",
+      "imageApps": "Image-apps",
+      "none": "Ingen",
+      "buildsFromGit": "bygger fra git"
+    },
+    "ciTokenRow": {
+      "created": "Oprettet",
+      "lastUsed": "sidst brugt",
+      "apps": "Apps",
+      "theTokenDeploysOnly": "Tokenen udruller kun disse apps. Ændringer gælder fra næste CI-kald.",
+      "saveApps": "Gem apps",
+      "revoke": "Tilbagekald",
+      "ciCallsWithThis": "CI-kald med denne token holder op med at virke med det samme. Apps kører videre.",
+      "revokeToken": "Tilbagekald token",
+      "tokenAppsSaved": "Tokenens apps gemt.",
+      "noApps": "Ingen apps",
+      "appsFor": "Apps til “{name}”",
+      "revokeTitle": "Tilbagekald “{name}”?",
+      "tokenRevoked": "Token tilbagekaldt.",
+      "revokeFailed": "Tilbagekaldelse mislykkedes."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI-udrulningstokens",
+      "oneTokenForSeveral": "Én token til flere apps, f.eks. et monorepos workflow. CI navngiver appen i hvert kald, og tokenen udruller kun de apps, den angiver. Hver apps egen udrulningstoken virker fortsat.",
+      "newCiToken": "Ny CI-token",
+      "newCiDeployToken": "Ny CI-udrulningstoken",
+      "soroiDeployShowsThe": "Soroi Deploy viser tokenen én gang. Gem den som CI-hemmeligheden SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Opret token",
+      "name": "Navn",
+      "whereItIsUsed": "Hvor den bruges, f.eks. repoet."
+    },
+    "deployLogViewer": {
+      "logStreams": "Logstrømme",
+      "theLogStreamStopped": "Logstrømmen stoppede: {message}",
+      "deployLog": "Udrulningslog",
+      "jumpToLatest": "Gå til nyeste",
+      "build": "Build",
+      "release": "Release",
+      "deploy": "Udrulning",
+      "runtime": "Kørsel",
+      "lineCount": "{count, plural, one {# linje} other {# linjer}}",
+      "olderNotShown": "{count} ældre vises ikke",
+      "copyLog": "log",
+      "noLinesYetThe": "Ingen linjer endnu. Serveragenten sender dem, mens buildet kører.",
+      "noLinesInThe": "Ingen linjer i de valgte strømme."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Kopiér den nu, og gem den som CI-hemmeligheden {secretName}. Soroi Deploy gemmer kun en hash og kan ikke vise den igen.",
+      "deployToken": "udrulningstoken"
+    },
+    "deploymentPanel": {
+      "deploy": "Udrul",
+      "closeLog": "Luk log",
+      "thisLogWasToo": "Denne log var for lang. Soroi Deploy beholdt starten af den.",
+      "deployNumber": "Udrulning #{number}",
+      "took": "tog {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Kører nu",
+      "log": "Log",
+      "rollBackToThis": "Rul tilbage hertil",
+      "soroiDeployRunsThis": "Soroi Deploy kører denne udrulnings image igen med dagens miljøvariabler. Release-kommandoen køres ikke. Dit næste push udrulles som normalt.",
+      "rollBack": "Rul tilbage",
+      "rollBackTitle": "Rul tilbage til udrulning #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI sendte {image}. Det venter, til du trykker på Udrul, og bliver, til udrulningen er live.",
+      "deploys": "Udrulninger",
+      "showOlderDeploys": "Vis ældre udrulninger",
+      "rollBack": "Rul tilbage",
+      "ciSentCommit": "CI sendte {image} (commit {commit}). Det venter, til du trykker på Udrul, og bliver, til udrulningen er live.",
+      "noDeploysPushTo": "Ingen udrulninger endnu. Push til {branch}, eller tryk på Udrul.",
+      "noDeploysPush": "Ingen udrulninger endnu. Push til grenen, eller tryk på Udrul.",
+      "noDeploysCi": "Ingen udrulninger endnu. Din CI starter en via udrulningshooken: se fanen CI."
+    },
+    "dnsInstructions": {
+      "type": "Type",
+      "name": "Navn",
+      "value": "Værdi",
+      "ipv4Address": "IPv4-adresse",
+      "signInWhereThe": "Log ind, hvor DNS for",
+      "isManagedUsuallyThe": "administreres (normalt den registrar, du købte det hos), og åbn dets DNS-poster.",
+      "findTheARecord": "Find A-posten med navnet",
+      "ifItExistsFor": ". Hvis den findes, f.eks. peger på en gammel server, så ændr dens værdi til",
+      "ifItDoesNot": ". Hvis den ikke findes, så tilføj den.",
+      "deleteAnyAaaaOr": "Slet alle AAAA- eller CNAME-poster med samme navn. De ville sende nogle besøgende et andet sted hen.",
+      "saveSoroiDeployChecks": "Gem. Soroi Deploy tjekker domænet hvert 5. minut og slår HTTPS til, når det peger hertil. Det tager normalt et par minutter, højst et døgn."
+    },
+    "domainOverview": {
+      "domains": "Domæner",
+      "yourDomainsStayAt": "Dine domæner bliver hos din registrar eller DNS-vært. Peg hvert domæne mod sin apps server med en A-post. Soroi Deploy leverer det så med HTTPS.",
+      "addDomain": "Tilføj domæne",
+      "noDomainsYet": "Ingen domæner endnu",
+      "openAnAppAnd": "Åbn en app, og tilføj et domæne under fanen Domæner. Soroi Deploy viser så den post, du skal sætte hos din DNS-vært.",
+      "app": "App {name}",
+      "pointsAt": "Peger på",
+      "httpsIsOn": ". HTTPS er slået til."
+    },
+    "domainsTab": {
+      "domains": "Domæner",
+      "eachDomainGetsHttps": "Hvert domæne får HTTPS af sig selv, når DNS peger på serveren.",
+      "noDomainsYet": "Ingen domæner endnu.",
+      "remove": "Fjern",
+      "removeDomain": "Fjern domæne",
+      "addADomain": "Tilføj et domæne",
+      "domain": "Domæne",
+      "yourDnsStaysWhere": "Din DNS bliver, hvor den er. Når du har tilføjet domænet, viser Soroi Deploy den A-post, du skal sætte hos din DNS-vært, og tjekker den.",
+      "addDomain": "Tilføj domæne",
+      "answersOnIp": "Appen svarer på serverens adresse {ip}, indtil du tilføjer et.",
+      "dnsHostedBySoroi": "DNS hos Soroi Deploy",
+      "dnsAtYourProvider": "DNS hos din udbyder",
+      "removeTitle": "Fjern {domain}?",
+      "theAppStopsAnswering": "Appen holder op med at svare på det. Soroi Deploy sletter de poster, den lavede til det.",
+      "theAppStopsAnswering2": "Appen holder op med at svare på det. Fjern også posten hos din DNS-vært."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Indsæt en .env-fil",
+      "copyTheAppS": "Kopiér appens .env fra den gamle server. Eksisterende navne får den nye værdi.",
+      "envContents": ".env-indhold",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Gemte {count, plural, one {# variabel} other {# variabler}}. Udrul for at bruge dem.",
+      "oneNameValuePer": "Ét NAVN=værdi pr. linje. Kommentarer og PORT springes over.",
+      "saveCount": "Gem {count, plural, one {# variabel} other {# variabler}}",
+      "saveVariables": "Gem variabler"
+    },
+    "envTab": {
+      "environmentVariables": "Miljøvariabler",
+      "yourAppReadsThem": "Din app læser dem ved kørsel. Ændringer træder i kraft ved næste udrulning.",
+      "noVariablesYetAdd": "Ingen variabler endnu. Tilføj DATABASE_URL, API-nøgler og andre indstillinger her, ikke i dit repo.",
+      "set": "sat",
+      "changed": "ændret {timeAgo}",
+      "theAppKeepsThe": "Appen beholder den gamle værdi til næste udrulning. Soroi Deploy kan ikke vise eller gendanne værdien.",
+      "removeVariable": "Fjern variabel",
+      "name": "Navn",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Værdi",
+      "hiddenAsYouType": "Skjult, mens du skriver. Kun én linje: linjeskift er ikke tilladt.",
+      "saved": "Gemte {names}. Udrul for at bruge den.",
+      "removeKey": "Fjern {key}",
+      "removeKeyTitle": "Fjern {key}?",
+      "replaceKey": "Erstat {key}",
+      "addAVariable": "Tilføj en variabel",
+      "replaceValue": "Erstat værdi",
+      "addVariable": "Tilføj variabel"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: ikke konfigureret",
+      "connect": "Forbind {name}",
+      "notSetUp": "{name} er ikke sat op i denne Soroi Deploy endnu."
+    },
+    "gitConnections": {
+      "connectYourCode": "Forbind din kode",
+      "gitConnections": "Git-forbindelser",
+      "connected": "Forbundet:",
+      "soroiDeployStopsSeeing": "Soroi Deploy holder op med at se disse repos. Apps, der udrulles fra dem, skal slettes først.",
+      "disconnect": "Afbryd",
+      "chooseGithubRepos": "Vælg GitHub-repos",
+      "githubAndGitlabAre": "GitHub og GitLab er ikke sat op i denne Soroi Deploy endnu. Du kan stadig udrulle images fra din egen CI.",
+      "soroiDeployDeploysEvery": "Soroi Deploy udruller hvert push til din gren. Forbind GitHub eller GitLab én gang, og vælg repos, når du tilføjer apps. Intet ændres i dit repo.",
+      "disconnectLabel": "Afbryd {provider} {account}",
+      "disconnectTitle": "Afbryd {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Forslag"
+    },
+    "metricsTab": {
+      "liveUsage": "Forbrug nu",
+      "fromTheServerAgent": "fra serveragentens hjerteslag",
+      "cpu100IsOne": "CPU, 100 % er én kerne",
+      "last24Hours": "Seneste 24 timer",
+      "averageCpu": "Gennemsnitlig CPU",
+      "averageMemory": "Gennemsnitlig hukommelse",
+      "memoryNow": "Hukommelse nu",
+      "imageOnDisk": "Image på disk",
+      "persistentData": "Vedvarende data",
+      "restarts": "Genstarter",
+      "memoryOfWhatThe": "Hukommelse af det, serveren kan give den",
+      "memoryOfLimit": "Hukommelse af dens grænse på {limit} MB",
+      "serverPageComparesOn": "Serversiden sammenligner alle apps på {name} og siger, hvornår det er tid til at opgradere.",
+      "serverPageComparesAll": "Serversiden sammenligner alle apps på serveren og siger, hvornår det er tid til at opgradere."
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Flyt til en anden server",
+      "retryTheMove": "Prøv flytningen igen",
+      "theWorkspaceHasNo": "Arbejdsområdet har ingen anden klar app-server. Start en først.",
+      "pickAServer": "Vælg en server",
+      "planTheMove": "Planlæg flytningen",
+      "moveTheApp": "Flyt appen",
+      "theMoveStartedIts": "Flytningen er startet. Forløbet vises øverst på siden.",
+      "moveStopped": "Flytningen til {server} stoppede: {error}",
+      "theNewServer": "den nye server",
+      "unknownError": "ukendt fejl",
+      "explain": "Soroi Deploy kopierer databasen og den vedvarende mappe, starter samme version på den nye server og flytter domænerne. Apps med data er nede i et par minutter."
+    },
+    "moveProgress": {
+      "movingStepOf": "Flytter fra {source} til {target}. Trin {step} af {steps}: {phaseLabel}",
+      "moveProgress": "Flytningens forløb",
+      "theMoveFailed": "Flytningen fra {source} til {target} mislykkedes: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "Flytningen fra {source} til {target} stoppede: {error}. Prøv igen under Indstillinger.",
+      "theMoveFailedAnd": "Flytningen fra {source} til {target} mislykkedes og blev fortrudt: {error}. Appen kører på {sourceServer} igen.",
+      "theAppMovedDomains": "Appen blev flyttet fra {source} til {target}. Domæner med egen DNS skal have deres A-post peget på den nye server; fanen Domæner viser, når de når den."
+    },
+    "newApp": {
+      "appName": "Appnavn",
+      "lowercaseLettersDigitsAnd": "Små bogstaver, tal og bindestreger.",
+      "source": "Kilde",
+      "firstImageOptional": "Første image (valgfrit)",
+      "yourCiSendsLater": "Din CI sender senere images til Soroi Deploys udrulningshook. Appens CI-fane har kodestykket.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Server",
+      "port": "Port",
+      "thePortYourApp": "Den port, din app lytter på i sin egen container. Apps deler aldrig container, så de kan ikke kollidere: 3000 er fint for dem alle. Soroi Deploy sætter PORT til den.",
+      "domainOptional": "Domæne (valgfrit)",
+      "needsPostgres": "Kræver Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy sætter DATABASE_URL før første udrulning.",
+      "perMonth": "Pr. måned",
+      "createApp": "Opret app",
+      "addDomain": "Tilføj domæne",
+      "buildRepo": "Byg {repo} ({branch}) fra dens Dockerfile, eller genkend sproget",
+      "branch": "gren",
+      "buildYourRepoFrom": "Byg dit repo fra dets Dockerfile, eller genkend sproget",
+      "runTheImagesYour": "Kør de images, din CI sender til Soroi Deploys udrulnings-hook",
+      "launchASmallApp": "Start en lille appserver med Docker, HTTPS og daglige sikkerhedskopier",
+      "runOn": "Kør den på {server} ved siden af de andre apps",
+      "runOnYours": "Kør den på din server ved siden af de andre apps",
+      "serveOn": "Server den på {url} med automatisk HTTPS",
+      "deployNowAndAgain": "Udrul nu og igen ved hvert push",
+      "waitForTheFirst": "Vent på det første image fra din CI",
+      "githubOrGitlabRepo": "GitHub- eller GitLab-repo",
+      "imageFromMyCi": "Image fra min CI",
+      "exclVatBilledBy": "Ekskl. moms. Faktureres pr. time, højst denne pris.",
+      "appsShareTheServer": "Apps deler den server, du allerede betaler for.",
+      "reviewPlan": "Gennemse plan",
+      "nothingHappensUntilYou": "Intet sker, før du godkender planen på næste skærm.",
+      "theFirstDeployStarts": "Første udrulning starter med det samme. Dens live-log åbner derefter."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Forbind GitHub eller GitLab for at vælge et repo. Du kommer tilbage hertil bagefter.",
+      "account": "Konto",
+      "repository": "Repository",
+      "branch": "Gren",
+      "everyPushToIt": "Hvert push til den udrulles.",
+      "noReposSharedWith": "Ingen repos delt med Soroi Deploy",
+      "searchRepos": "Søg i repos",
+      "noRepoMatches": "Intet repo passer.",
+      "searchBranches": "Søg i grene",
+      "pickARepoFirst": "Vælg et repo først",
+      "noBranchMatches": "Ingen gren passer."
+    },
+    "serverChoice": {
+      "server": "Server",
+      "newSmallServer": "Ny lille server",
+      "mo": "{cents}/md.",
+      "stillSettingUpThe": "Sættes stadig op. Appen udrulles, når den er klar.",
+      "pricesAreUnavailableRight": "Priserne er ikke tilgængelige lige nu.",
+      "fits": "Passer til: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Images fra CI",
+      "yourCiSendsEach": "Din CI sender hvert nyt image til Soroi Deploys udrulnings-hook.",
+      "deployEachImageCi": "Udrul hvert image, CI sender, med det samme",
+      "startCommand": "Startkommando",
+      "replacesTheCmdOf": "Erstatter CMD i hvert image. Tomt: hvert image kører sin egen CMD. CI bygger images, så byggetilstand, rodmappe og Dockerfile-sti gælder ikke.",
+      "build": "Byg",
+      "buildTimeVariablesReach": "Byggetidsvariabler når kun en Dockerfile som BuildKit-hemmeligheder, aldrig som build args.",
+      "branch": "Gren",
+      "rootDirectory": "Rodmappe",
+      "forAMonorepoE": "Til et monorepo, f.eks. apps/web.",
+      "buildMode": "Byggetilstand",
+      "buildCommand": "Byggekommando",
+      "emptyTheDetectedDefault": "Tomt: den genkendte standard.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Sti til Dockerfile",
+      "emptyTheImageS": "Tomt: imagets egen kommando.",
+      "run": "Kørsel",
+      "port": "Port",
+      "insideTheAppS": "Inde i appens egen container, så den kan ikke støde sammen med andre apps. Soroi Deploy sætter PORT til den og sender trafikken dertil.",
+      "healthCheckPath": "Sti til sundhedstjek",
+      "mustAnswer2xxOr": "Skal svare 2xx eller 3xx, før trafikken flyttes.",
+      "releaseCommand": "Release-kommando",
+      "runsOnceInThe": "Kører én gang i den nye version, før trafikken flyttes, f.eks. migreringer. Imaget skal have sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Vedvarende mappe",
+      "filesHereSurviveDeploys": "Filer her overlever udrulninger og genstarter, f.eks. /app/data til en app, der skriver data/board.json. Tomt for ingen.",
+      "appData": "/app/data",
+      "resources": "Ressourcer",
+      "reservedMemory": "Reserveret hukommelse",
+      "inMbFrom64": "I MB, fra 64 til 65536.",
+      "reservedCpu": "Reserveret CPU",
+      "coresEG0": "Kerner, f.eks. 0.5.",
+      "reset": "Nulstil",
+      "saveSettings": "Gem indstillinger",
+      "usesYourDockerfileWhen": "Bruger din Dockerfile, når repoet har en, ellers genkendes sproget.",
+      "alwaysBuildsTheDockerfile": "Bygger altid Dockerfilen nedenfor.",
+      "detectsNodePhpPython": "Genkender Node, PHP, Python, Go eller statiske filer og bygger uden Dockerfile.",
+      "usesFreeMemoryAnd": "Bruger ledig hukommelse og CPU, når den har brug for det, f.eks. til byg eller spidser, og viger for reserverede apps. Bedst til apps, der mest står stille.",
+      "keepsThisMemoryAnd": "Holder denne hukommelse og CPU fri til appen. Appen kan ikke bruge mere. Bedst til apps, der altid skal svare hurtigt.",
+      "eachImageGoesLive": "Hvert image går live, så snart CI sender det.",
+      "theNewestImageWaits": "Det nyeste image venter, til du trykker Udrul.",
+      "pushesToItDeploy": "Push til den udrulles.",
+      "deploysOnlyWhenYou": "Udruller kun, når du trykker Udrul.",
+      "deployOnPushTo": "Udrul ved hvert push til {branch}",
+      "deployOnPush": "Udrul ved hvert push til grenen",
+      "auto": "Auto",
+      "detectLanguage": "Genkend sprog",
+      "serverResourcesUsed": "{name} har {cores} vCPU og {memory} GB hukommelse, {used} GB i brug nu.",
+      "serverResources": "{name} har {cores} vCPU og {memory} GB hukommelse.",
+      "reserved": "Reserveret",
+      "changesTakeEffectWith": "Ændringer træder i kraft ved næste udrulning.",
+      "noChangesYet": "Ingen ændringer endnu."
+    },
+    "sourceCard": {
+      "source": "Kilde",
+      "thenCommitAWorkflow": "Commit derefter et workflow fra",
+      "ciTab": "CI-fanen",
+      "buildOnTheServer": "Byg på serveren fra git?",
+      "everyDeployBuildsThe": "Hver udrulning bygger grenen på appens server igen. Intet genstartes nu: den kørende version fortsætter til næste udrulning.",
+      "buildFromGit": "Byg fra git",
+      "keepTheStartCommand": "Behold startkommandoen til CI-images",
+      "runImagesFromCi": "Kør images fra CI i stedet",
+      "runImagesFromCi2": "Kør images fra CI?",
+      "forAppsTooHeavy": "Til apps, der er for tunge at bygge på denne server. Push udrulles ikke længere; din CI bygger imaget og sender det til Soroi Deploy. Intet genstartes nu. Soroi Deploy beholder forbindelsen til repoet, så at skifte tilbage er ét trin.",
+      "runImagesFromCi3": "Kør images fra CI",
+      "changeSource": "Skift kilde",
+      "yourCiBuildsThe": "Din CI bygger imaget og sender det til Soroi Deploys udrulnings-hook. Intet bygges på serveren.",
+      "buildThisRepositoryOn": "Byg dette repo på serveren",
+      "buildsRepo": "Soroi Deploy bygger {repo} på serveren ved hver udrulning.",
+      "buildsTheRepo": "Soroi Deploy bygger repoet på serveren ved hver udrulning.",
+      "buildRepo": "Byg {repo} på serveren",
+      "replacesCmd": "{command} erstatter CMD i hvert image.",
+      "restoresCmd": "Hvert image kører sin egen CMD. Skift tilbage til git gendanner {command}."
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Log ind som root med en af dine <link>SSH-nøgler</link>.",
+      "sshIntoTheApp": "SSH ind i appens container",
+      "theAppHasNo": "Appen har ingen kørende container endnu. Udrul den først.",
+      "sshIntoTheServer": "SSH ind på serveren",
+      "eachDeployStartsA": "Hver udrulning starter en ny container med et nyt navn. Kommandoen bruger den, der er live.",
+      "filesYouChangeIn": "Filer, du ændrer i containeren, forsvinder ved næste udrulning.",
+      "onlyFilesIn": "Kun filer i {path} bliver efter næste udrulning."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "Ingen live-tal endnu. De kommer med næste hjerteslag.",
+      "cpu": "CPU",
+      "memory": "Hukommelse"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Vælg en app"
+    },
+    "deployCommit": {
+      "rollbackTo": "Rul tilbage til #{number}",
+      "rollback": "Rul tilbage"
+    },
+    "limitPicker": {
+      "customValue": "{label}, egen værdi"
+    },
+    "status": {
+      "notDeployedYet": "Ikke udrullet endnu",
+      "deploying": "Udrulles",
+      "live": "Live",
+      "deployFailed": "Udrulning mislykkedes",
+      "stopped": "Stoppet",
+      "queued": "I kø",
+      "building": "Bygger",
+      "releasing": "Release",
+      "failed": "Mislykkedes",
+      "cancelled": "Annulleret",
+      "replaced": "Erstattet",
+      "waitingForDns": "Venter på DNS",
+      "active": "Aktiv",
+      "notReachable": "Kan ikke nås",
+      "offline": "Offline",
+      "diskImage": "image {size}",
+      "diskData": "data {size}",
+      "diskLine": "Disk {size} · {parts}",
+      "noAppsYet": "Ingen apps endnu",
+      "fitNoData": "{apps}, ingen live-data endnu",
+      "fitFree": "{apps}, {free} % RAM fri"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Manuel udrulning",
+      "fromCi": "Fra CI",
+      "rollback": "Tilbagerulning",
+      "restartWithNewSettings": "Genstart med nye indstillinger",
+      "movedToAnotherServer": "Flyttet til en anden server",
+      "securityPatch": "Sikkerhedsopdatering"
+    },
+    "advice": {
+      "upgrade": "Opgrader til {type} ({delta})",
+      "move": "Flyt {app} til en ny server"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "via MCP",
+      "for": "for {name}",
+      "assistant": "Assistent",
+      "operator": "Operatør",
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Slettet bruger"
+    },
+    "auditEventItem": {
+      "subject": "Objekt",
+      "hideDetails": "Skjul detaljer"
+    },
+    "auditFilters": {
+      "event": "Hændelse",
+      "subject": "Objekt",
+      "clearSubjectFilter": "Ryd objektfilter",
+      "allEvents": "Alle hændelser",
+      "allSubjects": "Alle objekter"
+    },
+    "auditTimeline": {
+      "auditLog": "Revisionslog",
+      "everyChangeInThis": "Hver ændring i dette arbejdsområde: hvem der planlagde den, hvem der godkendte den, og hvad der kørte. Agenthandlinger vises i plasma.",
+      "loadOlderEvents": "Indlæs ældre hændelser",
+      "noEventsMatch": "Ingen hændelser passer",
+      "noEventsYet": "Ingen hændelser endnu",
+      "clearAFilterTo": "Ryd et filter for at se mere.",
+      "changesToThisWorkspace": "Ændringer i dette arbejdsområde vises her."
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Frakobl",
+      "location": "Placering",
+      "folder": "Mappe",
+      "detachBucket": "Frakobl bucket",
+      "appStorageIsNot": "App-lager er ikke sat op på denne Soroi Deploy endnu. Operatøren sætter APP_BUCKETS_S3_ACCESS_KEY og APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Gem uploads i en bucket, så de overlever, hvis serveren forsvinder.",
+      "noBucketsYet": "Ingen buckets endnu.",
+      "thenAttachItHere": ", og tilknyt den så her.",
+      "createOneInBuckets": "Opret en under Buckets",
+      "keepUploadsInA2": "Gem uploads i en bucket, så de overlever, hvis serveren forsvinder. Flere apps kan dele én bucket.",
+      "searchBuckets": "Søg i buckets…",
+      "ownFolderInThe": "Egen mappe i bucketen",
+      "attachBucket": "Tilknyt bucket",
+      "soroiDeploySetsThese": "Soroi Deploy sætter disse ved hver udrulning. Dine egne variabler med samme navne vinder.",
+      "wholeBucket": "Hele bucketen",
+      "theAppGetsThe": "Appen får hele bucketen.",
+      "attached": "Bucket tilknyttet {app}.",
+      "detached": "Bucket frakoblet {app}.",
+      "filesSurvive": "Filer i {bucket} overlever udrulninger og tab af serveren.",
+      "ownFolder": "Appen får {prefix} som S3_PREFIX, så den ikke overskriver andre apps' filer."
+    },
+    "bucketList": {
+      "missing": "mangler",
+      "none": "Ingen",
+      "actions": "Handlinger",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "S3-objektlager til filer, dine apps gemmer: uploads, billeder, eksporter. De overlever tab af en server.",
+      "objectStorageIsBilled": "Object Storage faktureres separat.",
+      "seeObjectStoragePrices": "Se priser for Object Storage",
+      "appStorageIsNot": "App-lager er ikke sat op på denne Soroi Deploy endnu. Operatøren sætter APP_BUCKETS_S3_ACCESS_KEY og APP_BUCKETS_S3_SECRET_KEY, nøgler fra et separat Object Storage-projekt.",
+      "noBucketsYet": "Ingen buckets endnu",
+      "createABucketThen": "Opret en bucket, og tilknyt den så til en app i appens indstillinger. Soroi Deploy sætter S3-variablerne ved udrulning.",
+      "wholeBucket": "hele bucketen"
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Ikke tilgængelig på denne Soroi Deploy",
+      "bucketsAreOnlyFor": "Buckets er kun for ejeren af denne Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Opret bucket",
+      "aPrivateS3Bucket": "En privat S3-bucket. Tilknyt den til apps i deres indstillinger.",
+      "name": "Navn",
+      "n3To63Lowercase": "3 til 63 små bogstaver, tal og bindestreger. Unikt i hele Object Storage.",
+      "location": "Placering",
+      "pickTheOneNext": "Vælg den, der ligger tæt på dine appservere.",
+      "cancel": "Annuller"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Slet bucket"
+    },
+    "created": "Bucket “{name}” oprettet.",
+    "deleted": "Bucket “{name}” slettet.",
+    "deleteLabel": "Slet bucket {name}"
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Kommandopalet",
+      "searchPagesAndActions": "Søg i sider og handlinger…",
+      "esc": "esc",
+      "noPageOrAction": "Ingen side eller handling passer.",
+      "recent": "Seneste",
+      "move": "flyt",
+      "open": "åbn",
+      "toggle": "skift",
+      "rebootServer": "Genstart server",
+      "deploy": "Udrul",
+      "goTo": "Gå til"
+    },
+    "resourceCommands": {
+      "apps": "Apps",
+      "servers": "Servere",
+      "resources": "Ressourcer"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi-apps"
+    },
+    "newApp": "Ny app",
+    "launchServer": "Start server",
+    "actions": "Handlinger",
+    "goTo": "Gå til",
+    "openFirewall": "Åbn firewall {name}",
+    "openResource": "Åbn {name}",
+    "deployApp": "Udrul {name}",
+    "detailDeploy": "udrul",
+    "appLogs": "Logs for {name}",
+    "detailLastDeploy": "seneste udrulning",
+    "rebootServer": "Genstart {name}",
+    "detailReboot": "genstart"
+  },
+  "common": {
+    "exclVat": "{price}, ekskl. moms",
+    "perMonth": "{price}/md.",
+    "now": "{price} nu",
+    "confirm": "Bekræft",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} t",
+      "days": "{n} d"
+    }
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Omkostninger",
+      "whatYourCloudResources": "Hvad dine cloudressourcer koster om måneden, ekskl. moms.",
+      "pricesAreUnavailableRight": "Priserne er ikke tilgængelige lige nu, så Soroi Deploy kan ikke lægge dine omkostninger sammen. Prøv igen om et par minutter.",
+      "nothingToPayFor": "Intet at betale for endnu",
+      "serversExtraDisksAnd": "Servere, ekstra diske og IP-adresser vises her med deres månedspris.",
+      "launchServer": "Start server",
+      "totalPerMonth": "I alt pr. måned",
+      "soroiDeployItself": "Soroi Deploy selv",
+      "theServerSoroiDeploy": "Serveren, Soroi Deploy kører på. Kun du kan se den.",
+      "servers": "Servere",
+      "otherResources": "Andre ressourcer",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· faktureres separat.",
+      "seeObjectStoragePrices": "Se priser for Object Storage",
+      "note": "Skøn ud fra aktuelle listepriser, ekskl. moms. Servere faktureres pr. time, højst månedsprisen. Din faktura er det endelige.",
+      "notInThePrice": "Ikke i prislisten",
+      "unpriced": "{count, plural, one {# element er ikke i prislisten og er udeladt.} other {# elementer er ikke i prislisten og er udeladt.}}"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Ikke i prislisten"
+    },
+    "otherCostRow": {
+      "extraDisk": "Ekstra disk",
+      "primaryIp": "Primær IP",
+      "floatingIp": "Flydende IP",
+      "loadBalancer": "Load balancer",
+      "snapshot": "Snapshot"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domæne} other {# domæner}}",
+    "buckets": "{count, plural, one {# bucket} other {# buckets}}",
+    "servers": "{count, plural, one {# server} other {# servere}}",
+    "rules": "{count, plural, one {# regel} other {# regler}}",
+    "firewalls": "{count, plural, one {# firewall} other {# firewalls}}",
+    "apps": "{count, plural, one {# app} other {# apps}}",
+    "volumes": "{count, plural, one {# volumen} other {# volumener}}",
+    "keys": "{count, plural, one {# nøgle} other {# nøgler}}",
+    "databases": "{count, plural, one {# database} other {# databaser}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Administreret Postgres i Soroi · Soroi Deploy",
+      "description": "En administreret Postgres-databasetjeneste: sikkerhedskopier med få minutters mellemrum, gendannelse til et hvilket som helst minut de seneste 14 dage, privat eller offentlig adgang. Månedspriser fra Soroi Deploy."
+    },
+    "hero": {
+      "title": "Start en administreret Postgres-database i Soroi",
+      "lead": "Vælg størrelse og placering, og kopiér forbindelsesstrengen ind i din app. Soroi Deploy holder databasen kørende og sikkerhedskopierer den hele dagen.",
+      "create": "Opret en database",
+      "agent": "Sæt den op med en AI-agent",
+      "invited": "Soroi Deploy er åben for inviterede arbejdsområder indtil videre.",
+      "anatomyLabel": "Forbindelsesstrengen, du får, del for del"
+    },
+    "anatomy": {
+      "user": "Din bruger",
+      "password": "Vises én gang",
+      "host": "Privat adresse",
+      "database": "Din første database",
+      "tls": "Altid TLS"
+    },
+    "engines": {
+      "title": "Hvilke databaser",
+      "text": "PostgreSQL 17, eller 16 hvis din app har brug for det. Tilføj flere databaser og brugere, når du har brug for dem. MySQL, MariaDB og Redis tilbydes ikke."
+    },
+    "plans": {
+      "title": "Størrelser og priser",
+      "text": "Hver database har sin egen CPU, hukommelse og disk. Ingen andres forespørgsler kører på den.",
+      "columns": {
+        "size": "Størrelse",
+        "cpu": "CPU",
+        "memory": "Hukommelse",
+        "disk": "Disk",
+        "price": "Pr. måned"
+      },
+      "sizes": {
+        "small": "Lille",
+        "medium": "Mellem",
+        "large": "Stor",
+        "xlarge": "Ekstra stor"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB hukommelse, {diskGb} GB disk",
+      "noPrice": "I formularen",
+      "priced": "Priser uden moms, for en database i {city}. Sikkerhedskopier er inkluderet. Du betaler pr. time, aldrig mere end månedsprisen.",
+      "unpriced": "Priserne er ikke tilgængelige lige nu. Formularen viser månedsprisen, før noget starter.",
+      "grow": "Udvid disken når som helst uden nedetid. En større størrelse kræver en genstart på et par minutter."
+    },
+    "included": {
+      "title": "Det får du",
+      "backups": {
+        "name": "Sikkerhedskopier",
+        "text": "Hver ændring sendes til krypteret backuplager inden for 5 minutter. En fuld sikkerhedskopi hver uge, en mindre hver dag, alle gemt i 14 dage."
+      },
+      "restore": {
+        "name": "Gendannelse",
+        "text": "Vælg et hvilket som helst minut de seneste 14 dage. Kopien starter som en ny database ved siden af den gamle, så intet overskrives."
+      },
+      "tested": {
+        "name": "Testede sikkerhedskopier",
+        "text": "En gang om ugen gendanner Soroi Deploy selv en sikkerhedskopi og tjekker, at dataene er der."
+      },
+      "private": {
+        "name": "Privat adgang",
+        "text": "Som standard når kun dine apps i samme region databasen, over et privat netværk."
+      },
+      "public": {
+        "name": "Offentlig adgang",
+        "text": "Slå det til for at forbinde fra din bærbare eller en anden sky. Kun de IP-intervaller, du angiver, kommer ind, altid over TLS."
+      },
+      "connection": {
+        "name": "Forbindelsesoplysninger",
+        "text": "Vært, port, bruger og en færdig forbindelsesstreng med eksempler til psql, Node, Prisma, PHP og Python. Adgangskoden vises én gang. Lav en ny når som helst."
+      },
+      "live": {
+        "name": "Live-tal",
+        "text": "CPU, forbindelser og diskforbrug, mens den kører."
+      }
+    },
+    "start": {
+      "title": "Fra tilmelding til forbindelsesstreng",
+      "account": {
+        "title": "Opret en Soroi-konto",
+        "text": "Én konto til alle Soroi-apps. Databaseformularen åbner lige efter."
+      },
+      "size": {
+        "title": "Vælg størrelse og placering",
+        "text": "Du ser månedsprisen, før noget starter."
+      },
+      "connect": {
+        "title": "Forbind din app",
+        "text": "Databasen er klar på få minutter. Kopiér forbindelsesstrengen ind i din app."
+      }
+    },
+    "agent": {
+      "title": "Eller spørg din AI-agent",
+      "text": "Soroi Deploys værktøjer er en del af Soroi MCP. Din agent planlægger databasen, du godkender prisen i Soroi Deploy, og agenten får forbindelsesoplysningerne til din app.",
+      "password": "Adgangskoden går aldrig gennem agenten. Du ser den én gang i Soroi Deploy.",
+      "addLabel": "Tilføj Soroi til Claude Code",
+      "promptLabel": "Spørg så",
+      "prompt": "Opret en lille Postgres 17-database ved navn shop i Helsinki. Vis mig så, hvordan jeg forbinder min app til den.",
+      "toolsLabel": "Værktøjer, din agent kan bruge"
+    },
+    "closing": {
+      "title": "Start med en lille database",
+      "priced": "{price} om måneden, ekskl. moms. Gør den større, når din app vokser.",
+      "unpriced": "Gør den større, når din app vokser."
+    },
+    "copy": {
+      "command": "kommando",
+      "prompt": "prompt"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Databaser",
+      "noDatabasesYet": "Ingen databaser endnu",
+      "aManagedDatabaseRuns": "En administreret database kører på sin egen server med sikkerhedskopier og gendannelse til et hvilket som helst minut. En gratis Postgres kører på en apps server, én database pr. app.",
+      "addToAnApp": "Tilføj til en app",
+      "createDatabase": "Opret database",
+      "createAManagedPostgres": "Opret en administreret Postgres på sin egen server, eller åbn en apps Database-fane for en gratis på appens server."
+    },
+    "copy": {
+      "password": "adgangskode",
+      "connectionString": "forbindelsesstreng"
+    },
+    "backupsPanel": {
+      "backups": "Sikkerhedskopier",
+      "fullBackup": "Fuld sikkerhedskopi",
+      "changesSinceTheLast": "Ændringer siden seneste fulde sikkerhedskopi",
+      "restorableToTheMinute": "Kan gendannes på minuttet",
+      "restoreTo": "Gendan til",
+      "startsFromTheBackup": "· starter fra sikkerhedskopien {moment}",
+      "orPickABackup": "Eller vælg en sikkerhedskopi",
+      "type": {
+        "full": "Fuld",
+        "changes": "Ændringer"
+      },
+      "theBackupOf": "sikkerhedskopien {moment}",
+      "window": "Gendan til et hvilket som helst minut fra {from} til {to}. Gemmes i {days} dage.",
+      "firstBackup": "Den første sikkerhedskopi tages, så snart databasen er klar.",
+      "failed": "Mislykkedes"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Opret database",
+      "managedPostgres": "En administreret Postgres-database med sikkerhedskopier og gendannelse til et hvilket som helst minut. Soroi Deploy viser adgangskoden én gang.",
+      "loadingSizesAndPrices": "Indlæser størrelser og priser",
+      "databasesAreNotAvailable": "Databaser er ikke tilgængelige på denne Soroi Deploy endnu. Operatøren har ikke sat backuplager op.",
+      "name": "Navn",
+      "lowercaseLettersDigitsAnd": "Små bogstaver, tal og bindestreger.",
+      "size": "Størrelse",
+      "youCanGrowIt": "Du kan gøre den større senere under Indstillinger.",
+      "location": "Placering",
+      "allowConnectionsFromThe": "Tillad forbindelser fra internettet",
+      "offIsSafestOnly": "Fra er sikrest: kun dine servere kan forbinde. Slå det til for at forbinde fra din bærbare eller en anden sky. Kun de IP-intervaller, du angiver, kommer ind, og altid over TLS.",
+      "moreOptions": "Flere muligheder",
+      "postgresVersion": "Postgres-version",
+      "perMonthExclVat": "pr. måned, ekskl. moms. Sikkerhedskopier er inkluderet.",
+      "cancel": "Annuller",
+      "reviewAndCreate": "Gennemse og opret",
+      "databaseCreatedSaveIts": "Databasen er oprettet. Gem dens adgangskode på næste side.",
+      "enterAName": "Indtast et navn.",
+      "addAtLeastOne": "Tilføj mindst ét IP-interval, eller slå internetadgang fra.",
+      "whereYourServersRun": "Hvor dine servere kører, så de forbinder over det private netværk.",
+      "yourServersReachIt": "Dine servere når den over det private netværk i samme region."
+    },
+    "databaseDetail": {
+      "databases": "Databaser",
+      "noBackupYet": "Ingen sikkerhedskopi endnu",
+      "connect": "Forbind",
+      "overview": "Oversigt",
+      "backups": "Sikkerhedskopier",
+      "settings": "Indstillinger",
+      "lastBackup": "Seneste sikkerhedskopi {ago}",
+      "perMonth": "{price} pr. måned"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "Ingen endnu",
+      "managedDatabases": "Administrerede databaser"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Gendan til dette tidspunkt",
+      "nameOfTheNew": "Navn på den nye database",
+      "cancel": "Annuller",
+      "reviewRestore": "Gennemse gendannelse",
+      "restoreIntoNewDatabase": "Gendan til ny database",
+      "enterAName": "Indtast et navn.",
+      "holdsTheDataAs": "Indeholder dataene, som de var, da denne sikkerhedskopi sluttede.",
+      "restoring": "Gendanner til “{copy}”. “{name}” kører videre.",
+      "title": "Gendan til {point}",
+      "description": "Soroi Deploy gendanner til en NY databaseserver. “{name}” kører videre. Skift over, når du har tjekket kopien.",
+      "holdsAt": "Indeholder dataene, som de var {moment}."
+    },
+    "switchOverCard": {
+      "openCopy": "Åbn kopi",
+      "switchOver": "Skift over",
+      "switchedOverYourApps": "Skiftet over. Dine apps når nu den gendannede kopi.",
+      "isCopy": "Dette er en gendannet kopi af “{name}”",
+      "ready": "Gendannet kopi “{name}” er klar",
+      "description": "Tjek dataene i den først. Når du skifter over, får kopien navnet og den private adresse for “{name}”, så dine apps når den uden ændringer. “{name}” stopper og bliver i {days} dage."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Tilføj en database eller bruger",
+      "whatToAdd": "Hvad skal tilføjes",
+      "name": "Navn",
+      "lowercaseLettersDigitsAnd": "Små bogstaver, tal og understreger.",
+      "fullAccessToDatabase": "Fuld adgang til databasen",
+      "leaveEmptyForA": "Lad stå tomt for et login uden adgang endnu.",
+      "cancel": "Annuller",
+      "anEmptyPostgresDatabase": "En tom Postgres-database på samme server.",
+      "userCreatedRevealIts": "Brugeren er oprettet. Vis dens adgangskode øverst på siden.",
+      "databaseCreated": "Databasen er oprettet.",
+      "addUser": "Tilføj bruger",
+      "addDatabase": "Tilføj database",
+      "createUser": "Opret bruger",
+      "createDatabase": "Opret database",
+      "kind": {
+        "database": "En database",
+        "user": "En bruger",
+        "userText": "Et login med egen adgangskode. Ikke superbruger."
+      },
+      "inside": "Inde i “{name}”. Gratis."
+    },
+    "backupNowButton": {
+      "backUpNow": "Tag sikkerhedskopi nu",
+      "startBackup": "Start sikkerhedskopi",
+      "backupStartedItShows": "Sikkerhedskopien er startet. Den vises på tidslinjen, når den er færdig."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Tidspunkt at gendanne til"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Tilladte IP-intervaller",
+      "allowedIpRange": "Tilladt IP-interval",
+      "oneAddressLike203": "Én adresse som 203.0.113.7 eller et interval som 203.0.113.0/24.",
+      "add": "Tilføj",
+      "enterAnIpRange": "Indtast et IP-interval.",
+      "thisRangeIsIn": "Dette interval er allerede på listen.",
+      "remove": "Fjern {cidr}"
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "Adressen vises her, når serveren er klar, om et par minutter.",
+      "connection": "Forbindelse",
+      "connectionString": "Forbindelsesstreng",
+      "connectionString2": "forbindelsesstreng",
+      "revealOnce": "Vis én gang",
+      "code": "Kode",
+      "pasteIntoYourApp": "Indsæt i din app. Alle eksempler bruger TLS.",
+      "host": "Vært",
+      "port": "Port",
+      "database": "Database",
+      "user": "Bruger",
+      "fromYourServers": "Fra dine servere",
+      "fromTheInternet": "Fra internettet",
+      "soroiDeployKeepsNo": "Soroi Deploy gemmer ingen kopi af adgangskoden. Ved kopiering står YOUR_PASSWORD i stedet.",
+      "thePasswordShowsOnly": "Adgangskoden vises kun, indtil du forlader siden.",
+      "yourServersConnectOver": "Dine servere forbinder over det private netværk. Andre maskiner forbinder over internettet fra de tilladte IP-intervaller i Indstillinger.",
+      "onlyYourServersIn": "Kun dine servere i samme private netværk kan forbinde. For at forbinde fra andre steder skal du tillade internetadgang i Indstillinger."
+    },
+    "databasePowerMenu": {
+      "power": "Strøm",
+      "restartDatabase": "Genstart database",
+      "connectionsDropForA": "Forbindelserne afbrydes i nogle sekunder",
+      "restartPostgres": "Genstart Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Farezone",
+      "deleteDatabase": "Slet database",
+      "deletesTheServerAnd": "Sletter serveren og dens data. Sikkerhedskopierne bliver i {backupRetentionDays} dage, så du stadig kan gendanne dem til en ny database.",
+      "deleted": "Databasen “{name}” er slettet. Dens sikkerhedskopier bliver i {days} dage."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Live-målinger er ikke tilgængelige lige nu. Genindlæs siden for at prøve igen.",
+      "metricsAppearWhenThe": "Målinger vises, når Soroi Deploy-agenten på serveren melder sig, nogle minutter efter opsætningen.",
+      "live": "Live",
+      "agentReport": "agentrapport {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU vises her, når serveren rapporterer den.",
+      "connections": "Forbindelser",
+      "of": "af {maxConnections}",
+      "disk": "Disk",
+      "diskUsed": "Brugt disk",
+      "almostFullGrowThe": "Næsten fuld. Udvid disken i Indstillinger.",
+      "postgresIsNotAnswering": "Postgres svarer ikke på serveren. Prøv en genstart fra Strøm-menuen.",
+      "databases": "Databaser"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Internetadgang",
+      "offByDefaultYour": "Slået fra som standard. Dine servere forbinder altid over det private netværk.",
+      "allowConnectionsFromThe": "Tillad forbindelser fra internettet",
+      "onlyTheseIpRanges": "Kun disse IP-intervaller slipper gennem firewallen. Forbindelser skal bruge TLS.",
+      "address": "Adresse:",
+      "reviewAccess": "Gennemse adgang",
+      "updateAccess": "Opdater adgang",
+      "internetAccessUpdated": "Internetadgangen er opdateret."
+    },
+    "resizeDatabaseCard": {
+      "size": "Størrelse",
+      "growTheDiskAny": "Udvid disken når som helst. En større server kræver en kort genstart.",
+      "diskSizeInGb": "Diskstørrelse i GB",
+      "growDisk": "Udvid disk",
+      "serverSize": "Serverstørrelse",
+      "now": "· nu",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Ændring af serverstørrelsen genstarter databasen. Regn med nogle minutters nedetid. Gennemgangen viser den nye pris.",
+      "changeServerSize": "Skift serverstørrelse",
+      "resizeDone": "Størrelsen er ændret.",
+      "resizeWithDowntime": "Skift størrelse med nedetid",
+      "diskHint": "Nu {gb} GB. Diske kan kun vokse. Ingen nedetid."
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Skift adgangskode",
+      "newPasswordSetReveal": "Ny adgangskode er sat. Vis den én gang for at kopiere den."
+    },
+    "sizePicker": {
+      "size": "Størrelse",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB disk",
+      "notAvailableInThis": "Ikke tilgængelig på denne placering",
+      "notHere": "Ikke her"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Gendannelsestest",
+      "eachWeekSoroiDeploy": "Hver uge gendanner Soroi Deploy dine sikkerhedskopier på en separat server og tjekker dataene. Du behøver ikke gøre noget.",
+      "pointInTimeChecked": "Tjekket tidspunkt",
+      "tablesChecked": "Tjekkede tabeller",
+      "rowsChecked": "Tjekkede rækker",
+      "error": "Fejl",
+      "latestState": "Seneste tilstand",
+      "pointInTime": "Tidspunkt",
+      "status": {
+        "passed": "bestået",
+        "failed": "mislykkedes",
+        "running": "kører",
+        "scheduled": "planlagt"
+      },
+      "none": "Ingen automatisk gendannelsestest endnu. Den første kører en dag efter opsætningen.",
+      "last": "Seneste automatiske gendannelsestest: {status} {ago}",
+      "passedWithIndex": "Gendannet, datatjek og indekstjek bestået",
+      "passed": "Gendannet, datatjek bestået",
+      "failed": "Mislykkedes"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} af {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Gendanner dine data",
+      "settingUpYourDatabase": "Sætter din database op",
+      "changeInProgress": "Ændring i gang",
+      "thisTakesAbout5": "Det tager omkring 5 minutter. Du kan forlade siden. Status skifter til “Kører”, når den er klar.",
+      "copyingDataFromThe": "Kopierer data fra sikkerhedskopierne",
+      "installingPostgresAndThe": "Installerer Postgres og Soroi Deploy-agenten"
+    },
+    "status": {
+      "running": "Kører",
+      "startingUp": "Starter",
+      "restoring": "Gendanner",
+      "needsAttention": "Kræver opmærksomhed",
+      "stopped": "Stoppet",
+      "deleting": "Sletter",
+      "deleted": "Slettet"
+    },
+    "sizes": {
+      "small": "Lille",
+      "medium": "Mellem",
+      "large": "Stor",
+      "xlarge": "Ekstra stor"
+    },
+    "kind": "Postgres {version} · {size}",
+    "oneTimeCredentials": {
+      "oneTimePassword": "Engangsadgangskode",
+      "passwordOnly": "Kun adgangskoden:",
+      "copyItNowSoroi": "Kopiér den nu. Soroi Deploy viser den kun denne ene gang og gemmer ingen kopi. Mistet den?",
+      "iSavedIt": "Jeg har gemt den",
+      "revealOnce": "Vis én gang",
+      "connectionString": "Forbindelsesstreng for {role}",
+      "ready": "Adgangskoden til {role} er klar. Soroi Deploy viser den én gang. Gem den i din adgangskodeadministrator."
+    },
+    "connectionSnippets": {
+      "label": "{name}-eksempel"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Kører",
+      "fromGithubActions": "{timeAgo} · fra GitHub Actions",
+      "developmentBuild": "Udviklingsbuild",
+      "memory": "Hukommelse {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Kører",
+      "lastBackupOfSoroi": "Seneste sikkerhedskopi af Soroi Deploys database mislykkedes: {lastError}",
+      "deployed": "{commit}, udrullet {ago}",
+      "devBuild": "Udviklingsbuild",
+      "noBackup": "Ingen sikkerhedskopi af Soroi Deploys database endnu.",
+      "backedUp": "Databasen blev sikkerhedskopieret {ago}, låst indtil {day}.",
+      "backingUp": "Soroi Deploys database sikkerhedskopieres nu."
+    }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Handling påkrævet: {domain} blev ikke fornyet",
+      "text": "Soroi Deploy kunne ikke forny {domain}: {reason}\n\nDet udløber {date}. Soroi Deploy prøver igen i morgen.\nOpdater dit kort under Fakturering: {billingUrl}\nEller forny det selv: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} fornyes om {days, plural, one {# dag} other {# dage}}",
+      "text": "{domain} fornyes automatisk før {date} (om {days, plural, one {# dag} other {# dage}}).\nSoroi Deploy trækker cirka {price} fra dit kort for et år mere.\nVil du hellere lade det udløbe, så slå automatisk fornyelse fra: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} udløber om {days, plural, one {# dag} other {# dage}}",
+      "text": "{domain} udløber {date} (om {days, plural, one {# dag} other {# dage}}). Automatisk fornyelse er slået fra.\nForny det for {price}: {url}\nNår det er udløbet, holder domænet op med at virke, og andre kan registrere det."
+    },
+    "transferDone": {
+      "subject": "{domain} er nu i Soroi Deploy",
+      "complete": "Overførslen af {domain} er fuldført.",
+      "nameservers": "Soroi Deploy pegede det mod Soroi Deploys navneservere. Dine DNS-poster i Soroi Deploy svarer nu for det.",
+      "nameserversLater": "Soroi Deploy kunne endnu ikke pege det mod Soroi Deploys navneservere og prøver igen inden for en time.",
+      "renews": "Det fornyes hvert år, så længe automatisk fornyelse er slået til: {url}"
+    },
+    "transferFailed": {
+      "subject": "Overførslen af {domain} gik ikke igennem",
+      "failed": "Overførslen af {domain} til Soroi Deploy mislykkedes: {reason}",
+      "refundByHand": "Soroi Deploy refunderer din betaling manuelt. Du får en e-mail, når det er gjort.",
+      "refunded": "Soroi Deploy har refunderet din betaling.",
+      "retry": "Domænet bliver hos din nuværende registrator. Tjek, at det er låst op, og at autorisationskoden er rigtig, og start så overførslen igen."
+    }
+  },
+  "errors": {
+    "accounts": {
+      "confirmItIsYouIn": "Bekræft, at det er dig, i Soroi Account, og prøv igen.",
+      "noBetterAuthUsersTo": "Ingen better-auth-brugere at importere.",
+      "passOwnerWithOneOf": "Angiv --owner med en af: {value}."
+    },
+    "appDatabases": {
+      "aRestoredCopyAlreadyExists": "Der findes allerede en gendannet kopi. Slet den først (drop_shared_postgres_restore).",
+      "aRestoredCopyIsOn": "En gendannet kopi er på vej. Vent på den, og slet den, før du gendanner en anden.",
+      "appAlreadyHasADatabase": "Appen “{appName}” har allerede en database.",
+      "appHasAccessToThe": "Appen “{name}” har allerede adgang til databasen for “{name2}” som rollen “{role}”. Fjern den med unshare_app_database for at ændre det.",
+      "appHasNoAccessTo": "Appen “{name}” har ikke adgang til databasen for “{name2}”.",
+      "appHasNoRestoredCopy": "Appen “{name}” har ingen gendannet kopi “{database}”.{value}",
+      "appHasNoServer": "Appen “{name}” har ingen server.",
+      "appHasNoSharedDatabase": "Appen “{name}” har ingen delt database.",
+      "appUsesItsOwnDatabase": "Appen “{name}” bruger allerede sin egen database.",
+      "appsAndRunOnDifferent": "Apps “{name}” og “{name2}” kører på forskellige servere. En delt database kan kun nås fra sin egen server.",
+      "databaseAlreadyExistsPickAnother": "Databasen “{name}” findes allerede. Vælg et andet navn.",
+      "databaseNoLongerBelongsTo": "Databasen “{database}” hører ikke længere til en app på denne server, så kopien ville ikke have nogen ejer. Tilføj først en database til en app.",
+      "notABackupLabel": "Ikke en etiket for en sikkerhedskopi.",
+      "otherAppsUseThisDatabase": "Andre apps bruger denne database ({value}). Afslut først deres adgang med unshare_app_database.",
+      "pickAPointInTime": "Vælg et tidspunkt eller en sikkerhedskopi, ikke begge.",
+      "restoreACopyFirstRestore": "Gendan først en kopi (restore_shared_postgres_copy), og vent, til den er klar.",
+      "roleIsReservedByPostgres": "Rollen “{role}” er reserveret af Postgres.",
+      "serverHasNoOfMemory": "Serveren “{name}” har ikke {formatMb} hukommelse til overs til en gendannet kopi. Stop først en app, eller gør serveren større.",
+      "serverHasOfMemoryIts": "Serveren “{name}” har {formatMb} hukommelse. Dens apps bruger {formatMb2}, systemet beholder {formatMb3}, og Postgres skal bruge {formatMb4}. Gør serveren større, flyt en app til en anden server, eller vælg en dedikeret database.",
+      "sharedPostgresNotFound": "Delt Postgres blev ikke fundet.",
+      "soroiDeployCannotRemove": "Soroi Deploy kan ikke fjerne {label}: {blocker}",
+      "soroiDeployHasNoBackup": "Soroi Deploy har ingen ledig lager til sikkerhedskopier lige nu. Prøv igen senere.",
+      "soroiDeployHasNoLocked": "Soroi Deploy har endnu ingen låst bucket til sikkerhedskopier, så den tilføjer ingen database. Angiv først OFFSITE_*-værdierne i Soroi Deploys .env (docs/mvp.md, afsnit 1.9).",
+      "theAppSOwnDatabase": "Appens egen database sætter {envKey}. Brug en anden miljøvariabel, f.eks. POSTGRES_URL.",
+      "theAppSServerIs": "Appens server findes ikke længere.",
+      "theBackupStorageOfThis": "Lageret til sikkerhedskopier på denne server er ikke klar.",
+      "theCopyIsStillRestoring": "Kopien gendannes stadig. Slet den, når den er klar.",
+      "theDatabaseOfAppIs": "Databasen for appen “{name}” er ikke klar endnu.",
+      "theDatabaseOfAppIs2": "Databasen for appen “{name}” er ikke klar.",
+      "theRestoredCopyHasNo": "Den gendannede kopi har ingen database “{database}”.",
+      "theServerOfThisPostgres": "Serveren for denne Postgres findes ikke længere.",
+      "theSharedPostgresFailed": "Den delte Postgres mislykkedes: {value}",
+      "theSharedPostgresIsBeing": "Den delte Postgres bliver fjernet.",
+      "theSharedPostgresIsStill": "Den delte Postgres starter stadig. Prøv igen om nogle minutter.",
+      "theSharedPostgresOnServer": "Den delte Postgres på serveren “{name}” bliver fjernet. Prøv igen om nogle minutter.",
+      "thereIsNoBackup": "Der er ingen sikkerhedskopi {backupLabel}.",
+      "thereIsNoBackupYet": "Der er ingen sikkerhedskopi endnu. Den første kører lige efter, at Postgres starter.",
+      "thereIsNoRestoredCopy": "Der er ingen gendannet kopi at slette.",
+      "thisPasswordWasAlreadyShown": "Denne adgangskode er allerede vist eller er udløbet. Skift den for at få en ny.",
+      "thisServerHasNoBackup": "Denne server har intet lager til sikkerhedskopier, så der er intet at gendanne fra.",
+      "useCapitalLettersDigitsAnd": "Brug store bogstaver, cifre og understreger.",
+      "wouldChangeHowPsqlAnd": "{envKey} ville ændre, hvordan psql og drivere forbinder. Brug en URL-variabel, f.eks. POSTGRES_URL."
+    },
+    "appLogs": {
+      "malformedAppLogs": "Ugyldige applogs."
+    },
+    "apps": {
+      "aValueCannotContainLine": "En værdi må ikke indeholde linjeskift.",
+      "addAVariable": "Tilføj en variabel.",
+      "alreadyRoutesToAnApp": "{domain} peger allerede på en app. Fjern det der først.",
+      "anAppHasAtMost": "En app har højst {MAX_ENV_VARS} variabler.",
+      "anAppNamedAlreadyExists": "En app med navnet “{slug}” findes allerede. Vælg et andet navn.",
+      "appAlreadyBuildsFromGit": "Appen “{name}” bygges allerede fra git. Skift dens gren med app_update_settings.",
+      "appAlreadyRunsImagesFrom": "Appen “{name}” kører allerede images fra CI.",
+      "appAlreadyRunsOnServer": "Appen “{name}” kører allerede på serveren “{name2}”.",
+      "appDeploysThroughThisConnection": "Appen “{name}” udrulles via denne forbindelse. Slet appen først.",
+      "appHasADatabaseOn": "Appen “{name}” har en database på serverens delte Postgres. Fjern den først med remove_app_database (dens data slettes), og slet derefter appen.",
+      "appHasAMoveThat": "Appen “{name}” har en flytning, der ikke blev færdig. Prøv den igen med move_app først.",
+      "appHasAMoveTo": "Appen “{name}” har en flytning til serveren “{value}”, der ikke blev færdig. Prøv den flytning igen først.",
+      "appHasNo": "Appen “{name}” har ingen {missing}.",
+      "appHasNoDomain": "Appen “{name}” har ikke domænet {domain}.",
+      "appHasNoImageYet": "Appen “{name}” har endnu intet image. Din CI udruller den via udrulningshooken.",
+      "appHasNoImageYet2": "Appen “{name}” har endnu intet image.",
+      "appHasNoRepositoryYet": "Appen “{name}” har endnu intet repo. Angiv connectionId og repo.",
+      "appHasNotBeenDeployed": "Appen “{name}” er ikke udrullet endnu.",
+      "appHasRestoredCopiesRemove": "Appen “{name}” har gendannede kopier ({value}). Fjern dem først: en flytning tager kun appens egen database med.",
+      "appIsAlreadyMoving": "Appen “{name}” flyttes allerede.",
+      "appIsMovingToAnother": "Appen “{name}” flyttes til en anden server. Prøv igen, når flytningen er færdig.",
+      "appNotFound": "Appen blev ikke fundet.",
+      "appRunsImagesFromCi": "Appen “{name}” kører images fra CI, så Soroi Deploy bygger den ikke, og dens {names} ville ikke gælde. Af byggeindstillingerne bruger image-apps kun startCommand: den erstatter CMD i hvert image. Brug app_change_source for at bygge på serveren igen.",
+      "appServerFailedToSet": "Appserveren “{name}” kunne ikke sættes op{value} Start en ny appserver.",
+      "appServerIsStillSetting": "Appserveren “{name}” sættes stadig op. Prøv igen, når den er klar.",
+      "appServersAreNotAvailable": "Appservere er ikke tilgængelige lige nu. Prøv igen senere.",
+      "appUsesAnotherAppS": "Appen “{name}” bruger en anden apps database ({value}). Afslut først den adgang med unshare_app_database: en database bliver på sin egen server.",
+      "appsTheSharedPostgresAnd": "Apps ({formatMb}), den delte Postgres ({formatMb2}) og systemet ({formatMb3}) skal bruge mere end serverens {formatMb4}: gør serveren større, eller flyt en app til en ny server.",
+      "atMostVariables": "Højst {MAX_ENV_VARS} variabler.",
+      "cpuAveragedAndMemoryOver": "CPU lå i gennemsnit på {Math} % og hukommelsen på {Math2} % over 24 t: der er plads til flere apps på denne server.",
+      "cpuAveragedOver24H": "{serverName}: CPU lå i gennemsnit på {Math} % over 24 t. Den kan have brug for en større server.",
+      "deploymentHasNoImageTo": "Udrulning #{number} har intet image at køre igen.",
+      "deploymentIsAlreadyLive": "Udrulning #{number} er allerede live.",
+      "deploymentNeverWentLiveSo": "Udrulning #{number} blev aldrig live, så der er intet at rulle tilbage til.",
+      "deploymentNotFound": "Udrulningen blev ikke fundet.",
+      "deploymentOfAppIsStill": "Udrulning #{number} af appen “{name}” kører stadig. Flyt appen, når den er færdig.",
+      "domainNotFound": "Domænet blev ikke fundet.",
+      "enterADomainLikeShop": "Indtast et domæne som shop.example.com.",
+      "enterAName": "Indtast et navn.",
+      "gitConnectionNotFound": "Git-forbindelsen blev ikke fundet.",
+      "githubDidNotConfirmThat": "GitHub bekræftede ikke, at du kan administrere denne installation.",
+      "githubIsNotSetUp": "GitHub er ikke sat op på denne Soroi Deploy-server.",
+      "githubSentNoInstallation": "GitHub sendte ingen installation.",
+      "gitlabDidNotAcceptThe": "GitLab godtog ikke login. Prøv igen.",
+      "gitlabDidNotGrantAccess": "GitLab gav ikke adgang.",
+      "gitlabIsNotSetUp": "GitLab er ikke sat op på denne Soroi Deploy-server.",
+      "giveTheBranchOfTo": "Angiv, hvilken gren af {repo} der skal udrulles.",
+      "hasACnameRecordDelete": "{domain} har en CNAME-post. Slet den under Domæner først, eller brug et andet domæne.",
+      "imageAppsDeployImagesNot": "Image-apps udruller images, ikke commits.",
+      "isNotSetUpOn": "{value} er ikke sat op på denne Soroi Deploy-server.",
+      "isReservedUseYourOwn": "{domain} er reserveret. Brug dit eget domæne.",
+      "last7Days": "{name}: {parts} (seneste 7 dage).",
+      "malformedLogChunk": "Ugyldig logdel.",
+      "memoryUseAveragedOver24": "{serverName}: hukommelsesforbruget lå i gennemsnit på {Math} % over 24 t. Den kan have brug for en større server.",
+      "notASafePostgresIdentifier": "Ikke en sikker Postgres-identifikator.",
+      "notAValidBranchName": "Ikke et gyldigt grennavn.",
+      "notAValidImageReference": "Ikke en gyldig image-reference.",
+      "notAnOpensshHostKey": "Ikke en OpenSSH-værtsnøglelinje.",
+      "nothingChanges": "Intet ændres.",
+      "onlyAppsThatDeployFrom": "Kun apps, der udrulles fra git, har en gren.",
+      "otherAppsUseTheDatabase": "Andre apps bruger databasen for appen “{name}” ({value}). Afslut først deres adgang med unshare_app_database: de ville miste den på en anden server.",
+      "serverHasNoPublicIp": "Serveren “{name}” har ingen offentlig IP, så et domæne kan ikke nå den.",
+      "serverHasOfMemoryIts": "Serveren “{name}” har {formatMb} hukommelse. Dens apps bruger {formatMb2}, systemet beholder {formatMb3}{value}, og appen “{name2}” skal bruge {formatMb4}. Ændr serverens størrelse, eller sænk appens hukommelsesgrænse.",
+      "serverHasOfMemoryReserved": "Serveren “{name}” har {formatMb} hukommelse. Reserverede apps ville optage {formatMb2}, systemet beholder {formatMb3}{value}. Skift apps, der mest står stille, til auto, reservér mindre, eller ændr serverens størrelse.",
+      "serverIsNotAnApp": "Serveren “{name}” er ikke en appserver. Apps kører kun på servere, der er startet med “Appserver” slået til, som installerer Docker, Caddy og Soroi Deploy-agenten. Start en ny server med det, eller vælg en anden server.",
+      "serverNotFound": "Serveren blev ikke fundet.",
+      "soroiDeployCannotFindIn": "Soroi Deploy kan ikke finde {ref} i {repoFullName}.",
+      "soroiDeployCannotHostAnother": "Soroi Deploy kan ikke hoste {zoneName}: et andet arbejdsområde hoster den eller et domæne omkring den. Brug dns “external”, og peg selv domænet mod serveren.",
+      "soroiDeployCannotReachGitlab": "Soroi Deploy kan ikke nå GitLab med denne forbindelse. Forbind GitLab igen.",
+      "soroiDeployCannotReachThe": "Soroi Deploy kan ikke nå repoet. Tjek, at dets GitHub App stadig er installeret med adgang til det.",
+      "soroiDeployCannotSeeThe": "Soroi Deploy kan ikke se repoet “{fullName}” gennem denne forbindelse.",
+      "soroiDeployCannotSeeThis": "Soroi Deploy kan ikke se denne GitHub-installation.",
+      "soroiDeployCannotTellWhich": "Soroi Deploy ved ikke, hvilken version af appen “{name}” der kører nu. Udrul den én gang, og flyt den så.",
+      "soroiDeployCouldNotAdd": "Soroi Deploy kunne ikke tilføje en webhook til {repoFullName}. Du skal have rollen Maintainer i det projekt.",
+      "soroiDeployCouldNotSave": "Soroi Deploy kunne ikke gemme variablerne nu. Prøv igen.",
+      "soroiDeployNeedsAboutAn": "Soroi Deploy skal bruge cirka en times data, før det giver råd.",
+      "text": "{headline}: {options}.",
+      "theAppAnswersWithHttp": "Appen svarer med HTTP {status}.",
+      "theAppDidNotStart": "Appen startede ikke igen på den gamle server. {TIMEOUT_REASON}",
+      "theAppDidNotStart2": "Appen startede ikke igen på den gamle server: {value}",
+      "theAppSGitConnection": "Appens git-forbindelse blev fjernet. Forbind repoet igen.",
+      "theDeployTookTooLong": "Udrulningen tog for lang tid. Serveragenten rapporterede intet resultat.",
+      "theGithubAppWasUninstalled": "GitHub App blev afinstalleret.",
+      "theLinkExpiredOrBelongs": "Linket er udløbet eller tilhører en anden person. Start forfra fra Soroi Deploy.",
+      "theServerOfAppIs": "Serveren til appen “{appName}” findes ikke længere.",
+      "theServerOfAppIs2": "Serveren til appen “{name}” findes ikke længere.",
+      "theSoroiDeployAgentOn": "Soroi Deploy-agenten på serveren “{name}” er for gammel til at flytte apps. Den opdaterer sig selv efter Soroi Deploys næste udrulning. Prøv igen derefter.",
+      "theValuesAreNoLonger": "Værdierne er ikke længere tilgængelige. Send dem igen.",
+      "theValuesDoNotMatch": "Værdierne passer ikke til de planlagte nøgler. Send dem igen.",
+      "thisAppHasNoRepository": "Denne app har intet repo. Forbind et i dens indstillinger.",
+      "thisDeployTokenDeploysOnly": "Denne udrulningstoken udruller kun appen “{slug}”.",
+      "thisGithubInstallationBelongsTo": "Denne GitHub-installation tilhører et andet arbejdsområde.",
+      "thisGithubInstallationIsAlready": "Denne GitHub-installation er allerede forbundet.",
+      "thisGithubInstallationIsOlder": "Denne GitHub-installation er ældre end en time. Afinstaller appen på GitHub, og installer den igen fra Soroi Deploy.",
+      "thisServerHasNoLarger": "{headline}. Denne server har ingen større type at skifte til: flyt en app til en ny server.",
+      "thisTokenMayNotDeploy": "Denne token må ikke udrulle “{slug}”. Føj appen til tokenen under Indstillinger.",
+      "tokenNotFound": "Tokenen blev ikke fundet.",
+      "tooManyLinesInOne": "For mange linjer i én anmodning.",
+      "useAFolderBelowE": "Brug en mappe under /, f.eks. /app/data.",
+      "useAnAbsolutePathInside": "Brug en absolut sti i containeren, f.eks. /app/data.",
+      "useAtMost40Characters": "Brug højst 40 tegn.",
+      "useLowercaseLettersDigitsAnd": "Brug små bogstaver, cifre og bindestreger. Start og slut med et bogstav eller et ciffer.",
+      "useTheFull40Character": "Brug hele commit-SHA'en på 40 tegn.",
+      "useTheRegistryHostE": "Brug registrets vært, f.eks. “ghcr.io”.",
+      "useTheRepositoryPathE": "Brug repoets sti, f.eks. “acme/web”.",
+      "useUpperCaseLettersDigits": "Brug store bogstaver, cifre og understreger. Start med et bogstav eller en understreg."
+    },
+    "backupBoxes": {
+      "enterTheNumericStorageBox": "Angiv Storage Box'ens numeriske ID.",
+      "notAHostKey": "Ikke en værtsnøgle: {line}",
+      "paste1To10Host": "Indsæt 1 til 10 værtsnøgler, f.eks. output fra ssh-keyscan -p 23 uXXXXX.your-storagebox.de.",
+      "pickAProjectWithThe": "Vælg et projekt med formålet Backups.",
+      "soroiDeployAlreadyUsesThis": "Soroi Deploy bruger allerede denne Storage Box.",
+      "theStorageBoxIsNot": "Storage Box'en er ikke klar endnu.",
+      "thisProjectHasNoStorage": "Dette projekt har ingen Storage Box med det ID.",
+      "useLowercaseLettersDigitsAnd": "Brug små bogstaver, cifre og -."
+    },
+    "billing": {
+      "addACardFirstPaid": "Tilføj et kort først. Betalte ressourcer kræver et kort under Fakturering.",
+      "addACardInBilling": "Tilføj et kort under Fakturering først.",
+      "anInvoiceIsUnpaidPay": "En faktura er ubetalt. Betal den, eller opdater dit kort under Fakturering, før du tilføjer betalte ressourcer.",
+      "cardPaymentsAreNotSet": "Kortbetaling er ikke sat op på denne Soroi Deploy-server.",
+      "dedicatedVcpuCcxServersUnlock": "Servere med dedikeret vCPU (CCX) låses op efter din første betalte faktura. Vælg en type med delt vCPU, eller spørg support.",
+      "enterAVatIdLike": "Angiv et momsnummer som DE123456789.",
+      "enterAWholeNumberOf": "Angiv et helt antal cent.",
+      "enterAnEuVatId": "Angiv et EU-momsnummer med landepræfiks, f.eks. DE123456789.",
+      "onlyOwnersAndAdminsCan": "Kun ejere og administratorer kan ændre fakturering.",
+      "pricesAreUnavailableRightNow": "Priserne er ikke tilgængelige lige nu. Prøv igen om et minut.",
+      "quotaReachedThisWorkspaceMay": "Kvoten er nået: dette arbejdsområde må bruge {value} {value2} og bruger {value3}. Fjern noget, eller bed support hæve grænsen.",
+      "soroiDeployNeedsYourBilling": "Soroi Deploy skal bruge din faktureringsadresse for at lægge moms til. Tilføj dit kort igen under Fakturering med dets adresse.",
+      "theCapCanBeAt": "Loftet kan højst være {formatCents}. Bed support om en højere grænse.",
+      "thePaymentIsStillProcessing": "Betalingen behandles stadig. Prøv igen om et minut.",
+      "thisChangeWouldTakeThis": "Denne ændring ville bringe måneden op på {formatCents} ({formatCents2} forventet + {formatCents3}), over dit udgiftsloft på {formatCents4}. Hæv loftet under Fakturering, eller fjern noget.",
+      "thisPaymentWasCanceledPlan": "Denne betaling blev annulleret. Planlæg den igen.",
+      "useAtMostCharacters": "Brug højst {COMPANY_NAME_MAX} tegn.",
+      "yourCardWasDeclinedAdd": "Dit kort blev afvist. Tilføj et nyt kort under Fakturering."
+    },
+    "buckets": {
+      "appAlreadyUsesBucketDetach": "Appen “{name}” bruger allerede bucketen “{name2}”. Frakobl den først.",
+      "appHasNoBucket": "Appen “{name}” har ingen bucket.",
+      "bucketIsAttachedToDetach": "Bucketen “{name}” er tilknyttet {value}. Frakobl den først.",
+      "bucketIsNotEmptyDelete": "Bucketen “{name}” er ikke tom. Slet dens filer først, og slet derefter bucketen.",
+      "bucketIsNotEmptyDelete2": "Bucketen “{name}” er ikke tom. Slet dens filer først.",
+      "bucketNotFound": "Bucketen blev ikke fundet.",
+      "bucketsAreNotAvailableOn": "Buckets er ikke tilgængelige på denne Soroi Deploy.",
+      "doNotStartWithXn": "Start ikke med xn--.",
+      "startAndEndWithA": "Start og slut med et bogstav eller et tal.",
+      "theBucketNameIsTaken": "Bucketnavnet “{name}” er optaget. Vælg et andet.",
+      "thisEndingIsReserved": "Denne endelse er reserveret.",
+      "useAtLeast3Characters": "Brug mindst 3 tegn.",
+      "useAtMost63Characters": "Brug højst 63 tegn.",
+      "useLowercaseLettersNumbersAnd": "Brug kun små bogstaver, tal og bindestreger."
+    },
+    "certificates": {
+      "aCertificateNamedAlreadyExists": "Et certifikat med navnet “{name}” findes allerede. Vælg et andet navn.",
+      "addAtLeastOneDomain": "Tilføj mindst ét domæne.",
+      "certificateIsInUseBy": "Certifikatet “{name}” bruges af en load balancer.",
+      "certificateIsInUseRemove": "Certifikatet “{name}” er i brug{value}. Fjern det fra HTTPS-tjenesterne først.",
+      "certificateNotFound": "Certifikatet blev ikke fundet.",
+      "isNotADomainName": "{value} er ikke et domænenavn. Brug f.eks. example.com eller *.example.com.",
+      "notInADnsZone": "Disse domæner er ikke i en DNS-zone i dette arbejdsområde: {outside}. Opret zonen først.",
+      "pasteAPemCertificateThat": "Indsæt et PEM-certifikat, der starter med -----BEGIN CERTIFICATE-----.",
+      "pasteAnUnencryptedPemPrivate": "Indsæt en ukrypteret privat PEM-nøgle, der starter med -----BEGIN PRIVATE KEY-----.",
+      "soroiDeployCouldNotUpload": "Soroi Deploy kunne ikke uploade certifikatet nu. Prøv igen.",
+      "theCertificateIsNotValid": "Certifikatet er ikke gyldig PEM.",
+      "theCertificateIsTooLarge": "Certifikatet er for stort.",
+      "thePrivateKeyDoesNot": "Den private nøgle hører ikke til dette certifikat.",
+      "thePrivateKeyIsGone": "Den private nøgle findes ikke længere. Upload certifikatet igen i Soroi Deploy.",
+      "thePrivateKeyIsToo": "Den private nøgle er for stor.",
+      "thisCertificateHasExpiredUpload": "Dette certifikat er udløbet. Upload et gyldigt.",
+      "useAtMost100Domains": "Brug højst 100 domæner."
+    },
+    "cloudResources": {
+      "outboundTcpPortIsBlocked": "Udgående TCP-port {blocked} er blokeret på Soroi Deploy for at forhindre spam. Brug en e-mailleveringstjeneste på port 587.",
+      "portIsNotValidUse": "Porten “{value}” er ugyldig. Brug en port som 443 eller et interval som 1024-5000.",
+      "theChangeFailedInThe": "Ændringen mislykkedes i skyen: {value}. Prøv igen.",
+      "theCloudSaid": "{what} Skyen svarede: {message}.",
+      "thisIsPartOfManage": "Dette er en del af {label}. Administrer det på dens databaseside."
+    },
+    "common": {
+      "signInToContinue": "Log ind for at fortsætte.",
+      "somethingWentWrongTryAgain": "Noget gik galt. Prøv igen."
+    },
+    "databases": {
+      "aDatabaseNamedAlreadyExists": "En database med navnet “{name}” findes allerede. Vælg et andet navn.",
+      "backupDoesNotExist": "Sikkerhedskopien {backupLabel} findes ikke.",
+      "bothDatabasesNeedTheirServers": "Begge databaser skal have deres servere og netværk.",
+      "databaseHasNoFinishedBackup": "Databasen “{name}” har ingen færdig sikkerhedskopi endnu. Gendannelse kræver en.",
+      "databaseHasNoFirewallYet": "Databasen “{name}” har ingen firewall endnu.",
+      "databaseHasNoServerYet": "Databasen “{name}” har ingen server endnu.",
+      "databaseIsItCannotTake": "Databasen “{name}” har status {status}. Den kan ikke ændres nu.",
+      "databaseNotFound": "Databasen blev ikke fundet.",
+      "giveANewVolumeSize": "Angiv en ny diskstørrelse, en ny servertype eller begge.",
+      "isNotAvailableInRight": "{value} er ikke tilgængelig i {cityOf} lige nu. Vælg en anden størrelse eller placering.",
+      "malformedBootstrapRequest": "Ugyldig bootstrap-anmodning.",
+      "malformedPollRequest": "Ugyldig polling-anmodning.",
+      "malformedResult": "Ugyldigt resultat.",
+      "managedDatabasesAreNotAvailable": "Administrerede databaser er ikke tilgængelige i {cityOf} endnu. Sikkerhedskopier kræver en lagerbucket der.",
+      "managedDatabasesAreNotAvailable2": "Administrerede databaser er ikke tilgængelige lige nu. Prøv igen senere.",
+      "managedDatabasesRunOnX86": "Administrerede databaser kører kun på x86-servertyper.",
+      "namesCannotStartWithPg": "Navne må ikke starte med pg_.",
+      "networkHasNoSubnetIn": "Netværket “{name}” har intet subnet i {zone}. Tilføj et først, eller vælg et andet netværk.",
+      "networkNotFound": "Netværket blev ikke fundet.",
+      "pickATimeBetweenAnd": "Vælg et tidspunkt mellem {earliest} og {latest}.",
+      "postgresNamesHaveAtMost": "Postgres-navne har højst 63 tegn.",
+      "publicAccessNeedsAtLeast": "Offentlig adgang kræver mindst ét tilladt CIDR-interval, f.eks. 203.0.113.7/32.",
+      "selectCountMaxSeqCoalesce": "SELECT count(*), max(seq), {utc}, coalesce(count(*) = max(seq), true), coalesce(bool_and(checksum = md5(payload)), true) FROM {sentinel}",
+      "sizesAndPricesAreUnavailable": "Størrelser og priser er ikke tilgængelige lige nu. Prøv igen om et minut.",
+      "soroiDeployFoundNoFree": "Soroi Deploy fandt intet ledigt privat interval til et standardnetværk. Vælg et netværk.",
+      "theBackupsOfWereDeleted": "Sikkerhedskopierne af “{name}” blev slettet.",
+      "theLatestRestoreMissesRecent": "{name}: den seneste gendannelse mangler nye skrivninger.",
+      "theOriginalDatabaseIsGone": "Den oprindelige database findes ikke længere eller er allerede erstattet.",
+      "theRestoreStoppedShortOf": "{name}: gendannelsen stoppede før sit måltidspunkt.",
+      "theRestoreWentPastIts": "{name}: gendannelsen gik forbi sit måltidspunkt.",
+      "theServerDidNotReach": "Serveren nåede ikke “{status}” på 5 minutter. Prøv igen.",
+      "theVolumeHasGbVolumes": "Disken har {volumeGb} GB. Diske kan kun vokse, så vælg mere end det.",
+      "theWorkerReportedNoChecks": "Arbejderen rapporterede ingen kontroller.",
+      "thisNameIsReservedBy": "Dette navn er reserveret af Soroi Deploy.",
+      "unknownLocation": "Ukendt placering.",
+      "unknownServerType": "Ukendt servertype “{serverType}”.",
+      "useLowercaseLettersDigitsAnd": "Brug små bogstaver, cifre og understreger. Start med et bogstav eller en understreg."
+    },
+    "dns": {
+      "aCnameHasExactlyOne": "En CNAME har præcis én værdi.",
+      "addAtLeastOneValue": "Tilføj mindst én værdi.",
+      "enterADomainName": "Angiv et domænenavn.",
+      "enterADomainNameSuch": "Angiv et domænenavn som example.com.",
+      "enterANameOrFor": "Angiv et navn, eller “@” for selve domænet.",
+      "enterAWholeNumberOf": "Angiv et helt antal sekunder.",
+      "hasARecordACname": "{fullRecordName} har en {type}-post. En CNAME kan ikke dele navn med andre poster.",
+      "isNotAHostName": "{value} er ikke et værtsnavn.",
+      "isNotAnIpv4Address": "{value} er ikke en IPv4-adresse.",
+      "isNotAnIpv6Address": "{value} er ikke en IPv6-adresse.",
+      "pasteAZonefile": "Indsæt en zonefil.",
+      "recordNotFound": "Posten blev ikke fundet.",
+      "soroiDeployCannotHostIt": "Soroi Deploy kan ikke hoste {name}: den eller et domæne omkring den er allerede en zone i Soroi Deploy.",
+      "soroiDeployCannotHostPick": "Soroi Deploy kan ikke hoste {name}. Vælg et domæne, du ejer.",
+      "theDomainItselfCannotHave": "Selve domænet kan ikke have {type}-poster. Brug A, AAAA eller et andet navn.",
+      "theZoneSOwnNs": "Zonens egne NS-poster bliver. Zonen har brug for dem.",
+      "theZonefileIsTooLarge": "Zonefilen er for stor.",
+      "thisDoesNotLookLike": "Dette ligner ikke en zonefil. Poster ser sådan ud: www 3600 IN A 192.0.2.1",
+      "useAtLeastSeconds": "Brug mindst {MIN_TTL} sekunder.",
+      "useAtMost200Characters": "Brug højst 200 tegn.",
+      "useAtMost4000Characters": "Brug højst 4000 tegn.",
+      "useAtMost50Values": "Brug højst 50 værdier.",
+      "useAtMostSeconds": "Brug højst {MAX_TTL} sekunder.",
+      "useLettersDigitsAndDots": "Brug bogstaver, cifre, “-”, “_” og punktummer, f.eks. www eller _dmarc. Brug “@” for selve domænet.",
+      "zoneNotFound": "Zonen blev ikke fundet."
+    },
+    "domains": {
+      "addTheDomainOwnerS": "Tilføj først domæneejerens oplysninger (Domæner → Find et domæne → Køb). Domæner registreres i ejerens eget navn.",
+      "badPayload": "Ugyldigt indhold.",
+      "badSignature": "Ugyldig signatur.",
+      "buyTheDomainItselfE": "Køb selve domænet, f.eks. example.com, ikke et underdomæne.",
+      "cannotBeMovedToSoroi": "{domain} kan ikke flyttes til Soroi Deploy.",
+      "cannotBeRegistered": "{domain} kan ikke registreres.",
+      "domainBuyingIsNotConfigured": "Domænekøb er ikke sat op på denne Soroi Deploy-server.",
+      "enterAnEmailAddress": "Angiv en e-mailadresse.",
+      "enterTheAuthCodeFrom": "Angiv autorisationskoden fra din nuværende registrar.",
+      "enterTheCity": "Angiv by.",
+      "enterTheOwnerSFull": "Angiv ejerens fulde navn.",
+      "enterThePostalCode": "Angiv postnummer.",
+      "enterTheStreetAddress": "Angiv gadeadresse.",
+      "isAPremiumNameSoroi": "{domain} er et premiumnavn. Soroi Deploy sælger ikke premiumdomæner.",
+      "isAPremiumNameSoroi2": "{domain} er et premiumnavn. Soroi Deploy tager ikke imod premiumdomæner.",
+      "isAlreadyInSoroiDeploy": "{domain} er allerede i Soroi Deploy.",
+      "isAlreadyRegistered": "{domain} er allerede registreret.",
+      "isAlreadyRegisteredInSoroi": "{domain} er allerede registreret i Soroi Deploy.",
+      "isNotADomainSoroi": "{domain} er ikke et domæne, Soroi Deploy kan tage imod.",
+      "isNotRegisteredYetBuy": "{domain} er ikke registreret endnu. Køb det med Find et domæne i stedet.",
+      "notConfigured": "Ikke konfigureret.",
+      "onThisSoroiDeployServer": "{NOT_CONFIGURED} (denne Soroi Deploy-server)",
+      "onlyOperatorsSuspendDomains": "Kun operatører suspenderer domæner.",
+      "onlyOwnersAndAdminsCan": "Kun ejere og administratorer kan gøre dette.",
+      "pickACountry": "Vælg et land.",
+      "planNotFound": "Planen blev ikke fundet.",
+      "soroiDeployCannotTransferDomains": "Soroi Deploy kan ikke overføre .{tld}-domæner endnu.",
+      "soroiDeployDoesNotSell": "Soroi Deploy sælger ikke .{tld}-domæner.",
+      "soroiDeployDoesNotTake": "Soroi Deploy tager ikke imod .{tld}-domæner.",
+      "startWithAndTheCountry": "Start med + og landekoden, derefter et mellemrum og nummeret, f.eks. +372 5551234.",
+      "theOwnerDetailsDoNot": "Ejeroplysningerne passer ikke til .{tld}: {problems}",
+      "thePurchaseStopped": "Købet stoppede.",
+      "theRegistrarDidNotAnswer": "Registraren svarede ikke for {domain}. Prøv igen.",
+      "theRegistrarDidNotAnswer2": "Registraren svarede ikke: {value}",
+      "theRegistrarHasNoPrice": "Registraren har ingen pris for {domain}.",
+      "theRegistryDidNotAnswer": "Registeret svarede ikke for {domain}. Prøv igen om et minut.",
+      "theRenewalPriceWentUp": "Fornyelsesprisen steg til €{value}. Planlæg fornyelsen igen.",
+      "theSuspensionDidNotRun": "Suspenderingen blev ikke kørt.",
+      "theTransferStopped": "Overførslen stoppede.",
+      "thisAuthCodeIsToo": "Denne autorisationskode er for lang.",
+      "thisRegistrarGivesTheTransfer": "Denne registrar giver kun overførselskoden via support. Kontakt Soroi Deploys support.",
+      "thisWouldTakeDomainSpending": "Dette ville bringe domæneudgifterne de seneste 12 måneder op på {euros}, over den årlige domænegrænse på {euros2}. Bed support hæve den.",
+      "transferTheDomainItselfE": "Overfør selve domænet, f.eks. example.com, ikke et underdomæne.",
+      "typeAName": "Skriv et navn.",
+      "unknownDomain": "Ukendt domæne.",
+      "useLettersDigitsAndHyphens": "Brug bogstaver, cifre og bindestreger.",
+      "yourCardWasRefunded": "{message} Pengene blev refunderet til dit kort."
+    },
+    "firewalls": {
+      "aFirewallNamedAlreadyExists": "En firewall med navnet “{name}” findes allerede. Vælg et andet navn.",
+      "addAtLeastOneIp": "Tilføj mindst ét IP-interval, f.eks. 0.0.0.0/0 og ::/0 for alle.",
+      "alreadyFirewallsIncludingTheSoroi": "Grænsen for firewalls er nået på {serverList}: en server kan have {MAX_FIREWALLS_PER_SERVER} firewalls, inklusive Soroi Deploys værn mod udgående trafik. Fjern én først.",
+      "enterAPortSuchAs": "Angiv en port som 22, et interval som 1024-5000 eller any.",
+      "firewallAlreadyProtects": "Firewallen “{name}” beskytter allerede {serverList}.",
+      "firewallDoesNotProtect": "Firewallen “{name}” beskytter ikke {serverList}.",
+      "firewallNotFound": "Firewallen blev ikke fundet.",
+      "hasNoPortsLeaveThe": "{value} har ingen porte. Lad porten stå tom.",
+      "portIsNotValidUse": "Porten “{port}” er ugyldig. Brug en port fra 1 til 65535 eller et interval som 1024-5000.",
+      "rule": "Regel {value}: {value2}",
+      "useAtMost100Ip": "Brug højst 100 IP-intervaller pr. regel.",
+      "useAtMost255Characters": "Brug højst 255 tegn.",
+      "useAtMostRules": "Brug højst {MAX_FIREWALL_RULES} regler."
+    },
+    "ips": {
+      "anIpNamedAlreadyExists": "En IP med navnet “{name}” findes allerede. Vælg et andet navn.",
+      "enterAHostNameSuch": "Angiv et værtsnavn som mail.example.com.",
+      "enterAnIpAddress": "Angiv en IP-adresse.",
+      "floatingIpNotFound": "Flydende IP blev ikke fundet.",
+      "isAlreadyAssignedUnassignIt": "{label} er allerede tildelt. Fjern tildelingen først.",
+      "isAlreadyOnServer": "{label} er allerede på serveren “{name}”.",
+      "isInAndServerIs": "{label} er i {cityOf}, og serveren “{name}” er i {cityOf2}. En primær IP bliver på sin placering.",
+      "isNotAssignedToA": "{label} er ikke tildelt en server.",
+      "livesInNetworkZoneServer": "{label} er i netværkszonen {value}. Serveren “{name}” er i {value2}. Vælg en server i {value3}.",
+      "powerOffServerFirst": "Sluk serveren “{name}” først. {what}",
+      "primaryIpNotFound": "Primær IP blev ikke fundet.",
+      "serverAlreadyHasThePrimary": "Serveren “{name}” har allerede den primære {ipTypeLabel} {current}. Fjern tildelingen af den først.",
+      "theAddressIsNotPart": "Adressen {address} er ikke en del af {ip}.",
+      "useAtMost253Characters": "Brug højst 253 tegn."
+    },
+    "loadBalancers": {
+      "aLoadBalancerNamedAlready": "En load balancer med navnet “{name}” findes allerede. Vælg et andet navn.",
+      "allowsServicesAndTargetsHas": "{typeLabel} tillader {services} tjenester og {targets} mål. “{name}” har {length} og {length2}.",
+      "anHttpHealthCheckNeeds": "Et HTTP-helbredstjek skal have en sti.",
+      "anHttpsServiceNeedsA": "En HTTPS-tjeneste skal have et certifikat.",
+      "enterAPortNumber": "Angiv et portnummer.",
+      "loadBalancerNotFound": "Load balanceren blev ikke fundet.",
+      "networkHasNoSubnetIn": "Netværket “{name}” har intet subnet i {value}. Tilføj et først.",
+      "onlyHttpsServicesRedirectHttp": "Kun HTTPS-tjenester omdirigerer HTTP.",
+      "onlyHttpsServicesUseCertificates": "Kun HTTPS-tjenester bruger certifikater.",
+      "serverAndShareNoNetwork": "Serverne “{name}” og “{name2}” deler intet netværk. Forbind begge til ét netværk, eller brug den offentlige IP.",
+      "serverIsAlreadyATarget": "Serveren “{name}” er allerede et mål for “{name2}”.",
+      "serverIsNotATarget": "Serveren “{name}” er ikke et mål for “{name2}”.",
+      "tcpServicesHaveNoSticky": "TCP-tjenester har ingen faste sessioner.",
+      "thePathStartsWith": "Stien starter med “/”.",
+      "useAPortFrom1": "Brug en port fra 1 til 65535.",
+      "useCodesLike200Or": "Brug koder som “200” eller “2??”.",
+      "useLettersDigitsAnd": "Brug bogstaver, cifre, - og _."
+    },
+    "networks": {
+      "aNetworkNamedAlreadyExists": "Et netværk med navnet “{name}” findes allerede. Vælg et andet navn.",
+      "detachFromTheSubnetFirst": "Frakobl {value} fra subnettet først.",
+      "enterAnIpRange": "Angiv et IP-interval.",
+      "enterAnIpv4AddressSuch": "Angiv en IPv4-adresse som 10.0.0.5.",
+      "enterAnIpv4AddressSuch2": "Angiv en IPv4-adresse som 10.0.1.5.",
+      "networkHasNoSubnet": "Netværket “{name}” har ikke subnettet {ipRange}.",
+      "networkStillHasDetachThem": "Netværket “{name}” har stadig servere tilknyttet: {serverList}. Frakobl dem først.",
+      "pickAServer": "Vælg en server.",
+      "serverAlreadyUsesPickAnother": "Serveren “{name}” bruger allerede {ip}. Vælg en anden IP.",
+      "serverIsAlreadyInNetwork": "Serveren “{name}” er allerede i netværket “{name2}”.",
+      "serverIsInNetworkZone": "Serveren “{name}” er i netværkszonen {value}. Netværket “{name2}” har intet subnet der. Tilføj først et subnet i {value2}.",
+      "serverIsNotInNetwork": "Serveren “{name}” er ikke i netværket “{name2}”.",
+      "theIpIsNotInside": "IP'en {ip} ligger ikke i et subnet i {zone}. Brug en IP fra {value}.",
+      "theIpIsReservedFor": "IP'en {ip} er reserveret til netværket og dets gateway. Vælg en anden IP.",
+      "thePrefixOfMustBe": "Præfikset for “{value}” må højst være /{bits}.",
+      "theRangeOverlapsTheSubnet": "Intervallet {ipRange} overlapper subnettet {subnetLabel}.",
+      "useAPrefixFromTo": "Brug et præfiks fra /{min} til /{max}.",
+      "useAPrivateRangeInside": "Brug et privat interval inden for 10.0.0.0/8, 172.16.0.0/12 eller 192.168.0.0/16.",
+      "useAnIpv4RangeOf": "Brug et IPv4-interval på /{SUBNET_PREFIX_MAX} eller større.",
+      "useAtMostCharacters": "Brug højst {MAX_RESOURCE_NAME_LENGTH} tegn.",
+      "useLettersDigitsDotsDashes": "Brug bogstaver, cifre, punktummer, bindestreger og understreger. Start og slut med et bogstav eller et ciffer."
+    },
+    "offsiteBackups": {
+      "theBucketAnswered": "Bucketen svarede {status}.",
+      "theBucketCouldNotBe": "Bucketen kunne ikke nås.",
+      "theTargetMustBeAn": "Målet skal være en absolut sti til en ny eller tom mappe. En gendannelse skriver aldrig i en eksisterende mappe."
+    },
+    "operations": {
+      "aBundleHasAtMost": "En pakke har højst {MAX_BUNDLE_STEPS} trin.",
+      "aBundleNeedsAStep": "En pakke skal have et trin.",
+      "approveDestructivePlansOneAt": "Godkend destruktive planer én ad gangen: {value}.",
+      "destructiveChangesNeedApprovalIn": "Destruktive ændringer kræver godkendelse i Soroi Deploy.",
+      "itWouldNowCostMore": "Det ville nu koste mere, end du godkendte. Planlæg det igen.",
+      "itWouldNowDeleteOr": "Det ville nu slette eller overskrive noget. Planlæg det igen.",
+      "itWouldNowNeedApproval": "Det ville nu kræve godkendelse. Planlæg det igen.",
+      "paidChangesFromAgentsNeed": "Betalte ændringer fra agenter kræver godkendelse i Soroi Deploy.",
+      "stepHasNoResultYet": "Trinnet “{step}” har intet resultat endnu.",
+      "stepKeyIsUsedTwice": "Trinnøglen “{key}” bruges to gange.",
+      "stepOfFailed": "Trin {value} af {length} ({title}) mislykkedes: {message} {kept}",
+      "stepRefersToWhichDoes": "Trinnet “{key}” henviser til “{step}”, som ikke kører før det.",
+      "stepReturnedNo": "Trinnet “{step}” returnerede ingen {value}.",
+      "theStoredInputDoesNot": "De gemte inddata passer ikke til planen. Planlæg ændringen igen.",
+      "thisChangeCostsMoreThan": "Denne ændring koster mere end det, der er tilbage af tokenens månedlige udgiftsloft.",
+      "thisPlanExpiredPlanThe": "Denne plan er udløbet. Planlæg ændringen igen.",
+      "thisPlanIsAlready": "Denne plan er allerede {status}.",
+      "thisPlanIsNoLonger": "Denne plan venter ikke længere.",
+      "thisPlanIsWaitingFor": "Denne plan venter på godkendelse.",
+      "thisTokenIsReadOnly": "Denne token er skrivebeskyttet. Opret en token med læse- og skriveadgang for at lave ændringer.",
+      "thisTokenIsReadOnly2": "Denne token er skrivebeskyttet.",
+      "thisWorkspaceIsSuspended": "Dette arbejdsområde er suspenderet.",
+      "unknownOperation": "Ukendt handling “{operation}”."
+    },
+    "patching": {
+      "asksForSetItTo": "Beder om {label} {requested}{where}. Sæt den til {name}, så patcher Soroi Deploy den selv.",
+      "doesNotHave": "Har ikke {value}",
+      "doesNotNeedARestart": "{name} behøver ingen genstart.",
+      "has": "Har {name} {installed}",
+      "hasInstallsByItselfWith": "Har {name} {installed}. {fixVersion} installeres af sig selv med de daglige sikkerhedsopdateringer",
+      "hasNotReportedItsPackages": "Har ikke rapporteret sine pakker endnu. Agenten opdaterer sig snart",
+      "notFound": "{what} blev ikke fundet.",
+      "patchedAutomaticallyOn": "Patchet automatisk på {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Patchet automatisk på {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Patchet automatisk på {serverName}: {label} {version}",
+      "patchedOnPostgres": "Patchet på {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres har ikke rapporteret sin version endnu",
+      "postgresOnAlreadyRunsThe": "Postgres på {name} kører allerede {version}, den nyeste {version2}-udgivelse.",
+      "postgresOnIsNotReady": "Postgres på {name} er ikke klar.",
+      "postgresRestartsOnThePatched": "Postgres genstarter på det patchede image",
+      "restartsOtherwiseItRestartsBy": "{value}. Genstarter {name}, {downtime}. Ellers genstarter den af sig selv kl. {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Kører {label} {version}",
+      "runs2": "Kører {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Kører {label} {version}. {target} installeres af sig selv med de daglige opdateringer",
+      "runsKernel": "Kører kerne {kernel}",
+      "runsNewerThanTheFixed": "Kører {label} {version}, nyere end de rettede linjer",
+      "runsNoFixedReleaseYet": "Kører {label} {version}. Ingen rettet udgivelse endnu",
+      "runsPostgres": "Kører Postgres {version}",
+      "runsPostgresNewerThanThe": "Kører Postgres {version}, nyere end de rettede linjer",
+      "runsPostgresNoFixedRelease": "Kører Postgres {version}. Ingen rettet udgivelse endnu",
+      "runsPostgresWhichGetsNo": "Kører Postgres {version}, som ikke får nogen rettelse. En ny hovedversion kræver en ny server",
+      "runsSoroiDeployBuildsIt": "Kører {label} {version}. Soroi Deploy bygger den igen med {target} inden for en time, uden nedetid",
+      "runsTheFixIsOnly": "Kører {label} {version}. Rettelsen findes kun i en anden hovedversion. Soroi Deploy beholder denne, og dens rettelse installeres af sig selv, når den udkommer",
+      "runsWhichGetsNoFix": "Kører {label} {version}, som ikke får nogen rettelse. Flyt appen til en nyere {label2}-linje",
+      "setTheVersionToSo": "Sæt {label}-versionen til {name}, så patcher Soroi Deploy den selv.",
+      "sharedPostgres": "Delt Postgres",
+      "soroiDeployDoesNotKnow": "Soroi Deploy kender endnu ikke den nyeste Postgres {version}.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy bygger {name} igen med den nyeste {label}-patch",
+      "soroiDeployRunsYourPushed": "Soroi Deploy kører dit pushede image, som det er. Byg det igen i CI med {label} {target} eller nyere.",
+      "theAutomaticBuildDidNot": "Det automatiske build gav ikke {label} {target}. Åbn dets udrulningslog",
+      "theDockerfileSBaseImage": "Dockerfilens base-image sætter {label} {version}. Brug et tag med kun udgivelseslinjen, og push så.",
+      "theFixedKernelIsInstalled": "Den rettede kerne er installeret. {text}",
+      "theSoroiDeployAgentOn": "Soroi Deploy-agenten på {name} opdaterer sig selv først. Prøv igen om et par minutter.",
+      "ubuntuHasNotShippedThe": "Ubuntu har ikke udgivet rettelsen endnu. Den installeres af sig selv, når den kommer"
+    },
+    "placementGroups": {
+      "aPlacementGroupNamedAlready": "Der findes allerede en placeringsgruppe med navnet “{name}”. Vælg et andet navn.",
+      "placementGroupNotFound": "Placeringsgruppen blev ikke fundet.",
+      "placementGroupStillHasRemove": "Placeringsgruppen “{name}” har stadig servere ({count}). Fjern dem fra gruppen, eller slet dem først."
+    },
+    "platform": {
+      "backupS3BucketsIsNot": "BACKUP_S3_BUCKETS er ikke JSON.",
+      "urlCannotEndWithA": "URL'en må ikke slutte med en skråstreg"
+    },
+    "projectPool": {
+      "allowAtLeast1Workspace": "Tillad mindst 1 arbejdsområde.",
+      "allowAtMost10000Workspaces": "Tillad højst 10000 arbejdsområder.",
+      "enterAWholeNumber": "Indtast et heltal.",
+      "thisDoesNotLookLike": "Det her ligner ikke en Hetzner API-token.",
+      "useAtMost64Characters": "Brug højst 64 tegn."
+    },
+    "projects": {
+      "aSharedDatabaseBelongsTo": "En delt database hører til en app. Tilføj en app, eller vælg databasen “dedicated”.",
+      "addAnSshKeyFirst": "Tilføj først en SSH-nøgle. Soroi Deploy sætter aldrig root-adgangskoder, så du logger ind med nøglen.",
+      "noServerIsAvailableIn": "Ingen {value}-server er ledig i {locationLabel} lige nu. Vælg en anden placering eller størrelse.",
+      "soroiDeployFoundNoFree": "Soroi Deploy fandt intet ledigt privat område til projektets netværk. Fjern et netværk, eller opsæt databasen fra siden Databaser.",
+      "ubuntuIsNotAvailableRight": "Ubuntu er ikke tilgængelig lige nu. Prøv igen senere.",
+      "useAtMostCharacters": "Brug højst {MAX_PROJECT_NAME_LENGTH} tegn."
+    },
+    "servers": {
+      "aServerCannotMoveBetween": "En server kan ikke flytte mellem x86 og Arm. Vælg en type med samme arkitektur.",
+      "aServerNamedAlreadyExists": "Der findes allerede en server med navnet “{name}”, eller den venter på lager. Vælg et andet navn.",
+      "aServerNamedAlreadyExists2": "Der findes allerede en server med navnet “{name}”. Vælg et andet navn.",
+      "aServerNeedsAPublic": "En server skal have en offentlig IP eller et privat netværk. Slå IPv4 eller IPv6 til, eller vælg et netværk.",
+      "addAtLeastOneSsh": "Tilføj mindst én SSH-nøgle. Soroi Deploy opretter aldrig root-adgangskoder.",
+      "anAppServerNeedsAn": "En appserver skal have et Ubuntu-image og opsætter selv sine brugerdata.",
+      "anAppServerNeedsThe": "En appserver skal have firewallen “{WEB_FIREWALL_NAME}”. Vælg højst {value} andre firewalls.",
+      "appServersRunOnX86": "Appservere kører kun på x86-servertyper. Vælg en x86-type, f.eks. CX23.",
+      "backupsAreAlreadyOnFor": "Backups er allerede slået til for “{name}”.",
+      "checkTheServerDetailsAnd": "Tjek serverens oplysninger, og prøv igen.",
+      "dedicatedVcpuServersUnlockAfter": "Servere med dedikeret vCPU låses op efter din første betalte faktura.",
+      "hasAGbDiskHas": "{label} har en disk på {diskGb} GB. “{label2}” har en disk på {primaryDiskGb} GB.",
+      "hasAGbDiskHas2": "{value} har en disk på {diskGb} GB. “{name}” har en disk på {primaryDiskGb} GB, så den kan kun flytte til typer med mindst så meget.",
+      "imageIsNotAvailableFor": "Imaget “{nameOrId}” er ikke tilgængeligt for denne server.",
+      "imageIsNotAvailableFor2": "Imaget “{name}” er ikke tilgængeligt for {arch}-servere.",
+      "isInStockInNow": "{label} er på lager i {city} nu. Start eller skift størrelse med det samme.",
+      "isNotAvailableInRight": "{value} er ikke tilgængelig i {cityOf} lige nu. Vælg en anden placering eller servertype.",
+      "isNotAvailableInRight2": "{value} er ikke tilgængelig i {cityOf} lige nu.",
+      "isNotSoldInPick": "{label} sælges ikke i {city}. Vælg en anden placering eller servertype.",
+      "itIsAlreadyCancelled": "Den er allerede annulleret.",
+      "pickASystemImageOr": "Vælg et systemimage eller et snapshot at starte fra.",
+      "pickAtMostFirewalls": "Vælg højst {MAX_TENANT_FIREWALLS_PER_SERVER} firewalls.",
+      "queuedChangeNotFound": "Ændringen i køen blev ikke fundet.",
+      "resizedToButTheServer": "Størrelsen blev ændret til {value}, men serveren startede ikke. Tænd den fra serversiden.",
+      "serverIsLaunchingButSoroi": "Serveren “{name}” starter, men Soroi Deploy kunne ikke slå backups til. Slå dem til fra serversiden.",
+      "serverTypesAndPricesAre": "Servertyper og priser er ikke tilgængelige lige nu. Prøv igen om et minut.",
+      "shutDownFirstTheServer": "Sluk først “{name}”. Servertypen skifter kun, mens serveren er slukket.",
+      "snapshotIsForServersIs": "Snapshottet “{name}” er til {value}-servere. {value2} er {arch}.",
+      "snapshotIsNotReadyTo": "Snapshottet “{name}” er ikke klar til at starte fra.",
+      "snapshotNeedsAGbDisk": "Snapshottet “{name}” kræver en disk på {diskSizeGb} GB. {value} har {diskGb} GB. Vælg en større servertype.",
+      "soroiDeployHasAlreadyStarted": "Soroi Deploy er allerede gået i gang, så den kan ikke længere annulleres.",
+      "soroiDeployRestartedWhileIt": "Soroi Deploy genstartede, mens den startede denne server. Tjek serverlisten, før du sætter den i kø igen.",
+      "theResizeDidNotFinish": "Størrelsesændringen blev ikke færdig inden for 20 minutter. “{value}” blev ikke anvendt.",
+      "theServerDidNotShut": "Serveren slukkede ikke inden for 5 minutter, så Soroi Deploy ændrede ikke dens størrelse.",
+      "theServerNoLongerExists": "Serveren findes ikke længere.",
+      "unknownServerType": "Ukendt servertype “{typeName}”.",
+      "userDataIsLimitedTo": "Brugerdata er begrænset til 32 KiB.",
+      "volumeIsAttachedToAnother": "Volumenet “{name}” er tilsluttet en anden server. Frakobl det først.",
+      "volumeIsInAServer": "Volumenet “{name}” er i {cityOf}. En server kan kun bruge volumener på sin egen placering."
+    },
+    "snapshots": {
+      "backupNotFound": "Backuppen blev ikke fundet.",
+      "enterADescription": "Indtast en beskrivelse.",
+      "removeControlCharacters": "Fjern kontroltegn.",
+      "snapshotNotFound": "Snapshottet blev ikke fundet.",
+      "theSnapshotIsForServers": "Snapshottet er til {architecture}-servere, og “{serverName}” er {architecture2}. Vælg en server med samme arkitektur.",
+      "theSnapshotIsNotReady": "Snapshottet er ikke klar endnu. Prøv igen, når det er tilgængeligt.",
+      "theSnapshotNeedsAGb": "Snapshottet kræver en disk på {diskSizeGb} GB, og “{serverName}” har {primaryDiskGb} GB. Vælg en større server.",
+      "useAtMost100Characters": "Brug højst 100 tegn."
+    },
+    "sshKeys": {
+      "anSshKeyNamedAlready": "Der findes allerede en SSH-nøgle med navnet “{name}”. Vælg et andet navn.",
+      "pasteTheKeyAsOne": "Indsæt nøglen på én linje.",
+      "privateKey": "PRIVATE KEY",
+      "removeControlCharactersFromThe": "Fjern kontroltegn fra navnet.",
+      "rsaKeysNeedAtLeast": "RSA-nøgler skal have mindst {MIN_RSA_BITS} bit. Denne nøgle har {bits}. Brug en ED25519-nøgle.",
+      "soroiDeployCannotAddThis": "Soroi Deploy kan ikke tilføje denne nøgle. Hver offentlig nøgle kan tilføjes én gang. Opret en ny nøgle til dette arbejdsområde.",
+      "sshKeyNotFound": "SSH-nøglen blev ikke fundet.",
+      "theKeyDataIsDamaged": "Nøgledataene er beskadigede. Kopiér nøglen igen.",
+      "thisIsAPrivateKey": "Dette er en privat nøgle. Indsæt den offentlige nøgle fra .pub-filen.",
+      "thisKeyIsTooLong": "Denne nøgle er for lang.",
+      "useAnOpensshPublicKey": "Brug en offentlig OpenSSH-nøgle, der starter med ssh-ed25519, ssh-rsa eller ecdsa-sha2-.",
+      "youAlreadyAddedThisKey": "Du har allerede tilføjet denne nøgle som “{name}”."
+    },
+    "storageBoxes": {
+      "aStorageBoxNamedAlready": "Der findes allerede en Storage Box med navnet “{name}”. Vælg et andet navn.",
+      "enterAFolderEG": "Indtast en mappe, f.eks. backups/web-1.",
+      "isNotSoldInPick": "{type} sælges ikke i {cityOf}. Vælg en af disse placeringer: {where}.",
+      "onlyAPersonCanCreate": "Kun en person kan oprette Storage Box-adgangskoder.",
+      "pickADayOfThe": "Vælg en ugedag eller en dag i måneden, ikke begge.",
+      "pickAStorageBoxType": "Vælg en Storage Box-type, f.eks. bx11.",
+      "storageBoxNotFound": "Storage Box blev ikke fundet.",
+      "storageBoxTypeIsNot": "Storage Box-typen {type} sælges ikke. Vælg en anden type.",
+      "subAccountNotFound": "Underkontoen blev ikke fundet.",
+      "theFolderCannotContainOr": "Mappen må ikke indeholde “.” eller “..”.",
+      "thisPasswordWasShownAlready": "Denne adgangskode er allerede vist. Nulstil den for at få en ny.",
+      "useARelativeFolderSuch": "Brug en relativ mappe som backups/web-1 uden mellemrum.",
+      "isNotSoldInPickAnother": "{type} sælges ikke i {cityOf}. Vælg en anden placering."
+    },
+    "volumes": {
+      "aVolumeNamedAlreadyExists": "Der findes allerede et volumen med navnet “{name}”. Vælg et andet navn.",
+      "serverIsInAndThe": "Serveren “{name}” er i {place}, og volumenet er i {place2}. Et volumen kan kun tilsluttes en server på sin egen placering.",
+      "useWholeGigabytes": "Brug hele gigabyte.",
+      "volumeAlreadyHasGb": "Volumenet “{name}” har allerede {sizeGb} GB.",
+      "volumeIsAttachedToServer": "Volumenet “{name}” er tilsluttet serveren {serverLabel}. Frakobl det først.",
+      "volumeIsNotAttachedTo": "Volumenet “{name}” er ikke tilsluttet nogen server.",
+      "volumeNotFound": "Volumenet blev ikke fundet.",
+      "volumesAreAtLeastGb": "Volumener er mindst {MIN_VOLUME_GB} GB.",
+      "volumesAreAtMostGb": "Volumener er højst {MAX_VOLUME_GB} GB.",
+      "volumesCanOnlyGrowHas": "Volumener kan kun vokse. “{name}” har {from} GB. Vælg mere end {from2} GB."
+    },
+    "vulnerabilities": {
+      "http": "HTTP {status}"
+    },
+    "workspaces": {
+      "noSoroiUser": "Ingen Soroi-bruger {value}.",
+      "noSoroiWorkspace": "Intet Soroi-arbejdsområde “{value}”.",
+      "noSoroiWorkspace2": "Intet Soroi-arbejdsområde {value}.",
+      "ownsNoSoroiWorkspace": "{value} ejer intet Soroi-arbejdsområde.",
+      "ownsWorkspacesNameOne": "{value} ejer {length} arbejdsområder. Angiv ét.",
+      "thisWorkspaceIsSuspendedContact": "Dette arbejdsområde er suspenderet. Kontakt support for at gendanne det.",
+      "workspacesAreCalledUseAn": "{length} arbejdsområder hedder “{value}”. Brug et id."
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Anvend på servere",
+      "cancel": "Annuller",
+      "applyFirewall": "Anvend firewall",
+      "limit": "En server kan have {max} firewalls, inklusive Soroi Deploys værn mod udgående trafik. Gratis.",
+      "limitReached": "grænsen for firewalls er nået"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Opret firewall",
+      "inboundTrafficIsAllowed": "Indgående trafik er kun tilladt, hvor en regel tillader den. Udgående mailporte 25 og 465 forbliver blokeret. Gratis.",
+      "name": "Navn",
+      "cancel": "Annuller"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Slet firewall",
+      "rules": "Regler",
+      "discardChanges": "Kassér ændringer",
+      "saveRules": "Gem regler",
+      "appliedTo": "Anvendt på",
+      "notAppliedToAny": "Endnu ikke anvendt på nogen server.",
+      "savedRulesApplyAt": "Gemte regler gælder straks for alle servere, der er nævnt her.",
+      "removeFirewall": "Fjern firewall",
+      "protects": "Beskytter {count, plural, one {# server} other {# servere}}",
+      "renameFirewall": "Omdøb firewall",
+      "removeFrom": "Fjern firewall fra {server}"
+    },
+    "firewallList": {
+      "firewalls": "Firewalls",
+      "rulesForTheTraffic": "Regler for den trafik, der når dine servere.",
+      "noFirewallsYet": "Ingen firewalls endnu",
+      "createAFirewallThen": "Opret en firewall, og anvend den så på dine servere"
+    },
+    "ruleEditor": {
+      "presets": "Forvalg",
+      "descriptionOptional": "Beskrivelse (valgfri)",
+      "noRulesAServer": "Ingen regler. En server med denne firewall modtager ingen indgående trafik.",
+      "addRule": "Tilføj regel",
+      "inbound": "Indgående",
+      "outbound": "Udgående",
+      "from000": "Fra 0.0.0.0/0, ::/0",
+      "to000": "Til 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres fra privat netværk",
+      "pingPreset": "Ping",
+      "rulePort": "Regel {n} port",
+      "ruleSources": "Regel {n} kilder",
+      "ruleDestinations": "Regel {n} destinationer",
+      "removeRule": "Fjern regel {n}",
+      "ruleDescription": "Regel {n} beskrivelse",
+      "portsPlaceholder": "22 eller 1024-5000",
+      "noPorts": "ingen porte"
+    },
+    "created": "Firewallen “{name}” er oprettet."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} i Soroi Deploy",
+      "newApp": "Ny app",
+      "newServer": "Ny server",
+      "jumpAnywhere": "Spring hvor som helst hen",
+      "startWithOneApp": "Start med én appserver. Tilføj så dine apps fra GitHub. Mange små apps deler én server.",
+      "putYourAppsOn": "Læg dine apps på den: mange små apps deler én server."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "En tom affyringsrampe",
+      "yourServersShowUp": "Dine servere vises her som planeter og dine apps som deres måner.",
+      "newServer": "Ny server"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Seneste udrulninger",
+      "allApps": "Alle apps"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Hukommelse",
+      "disk": "Disk",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "Ingen apps endnu",
+      "memoryLabel": "{server} hukommelse",
+      "diskLabel": "{server} disk",
+      "cpuLabel": "{server} CPU"
+    },
+    "launchCard": {
+      "free": "Gratis",
+      "mo": "/md.",
+      "priceUnavailable": "Pris ikke tilgængelig"
+    },
+    "stackAppChip": {
+      "live": "Live",
+      "deploying": "Udrulles",
+      "down": "Nede",
+      "stopped": "Stoppet",
+      "aria": "App {name}, {state}"
+    },
+    "load": {
+      "calm": "Rolig",
+      "busy": "Travl",
+      "hot": "Varm",
+      "maxed": "Fuldt belastet"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Hukommelse",
+      "disk": "Disk"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# app} other {# apps}} live.",
+      "deployingNote": "Udruller {names}.",
+      "down": "{count, plural, one {{names} er nede} other {{names} er nede}}",
+      "otherLive": "{count, plural, one {# anden app} other {# andre apps}} live.",
+      "serverState": "{name} er {state}",
+      "pressure": "{part} på {percent}.",
+      "deploying": "Udruller {names}",
+      "serversCalm": "Serverne er rolige.",
+      "ready": "Serverne er klar",
+      "allLive": "{count, plural, one {Appen er live} other {Alle # apps er live}}",
+      "calm": "{count, plural, one {Serveren er rolig.} other {# servere, alle rolige.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Venter på navneservere",
+      "provisioning": "Sættes op",
+      "available": "Kører",
+      "active": "Aktiv"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Databasehosting"
+    }
+  },
+  "language": {
+    "label": "Sprog"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI-agenter",
+      "agentsSuchAsClaude": "Agenter som Claude Code forbinder sig til alle Soroi-apps på én gang. Betalte og destruktive ændringer venter på din godkendelse her. Forbind en agent, og vælg, hvad den må gøre, i Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Hjem",
+    "apps": "Apps",
+    "servers": "Servere",
+    "databases": "Databaser",
+    "domains": "Domæner",
+    "approvals": "Godkendelser",
+    "sshKeys": "SSH-nøgler",
+    "firewalls": "Firewalls",
+    "vulnerabilities": "Sårbarheder",
+    "buckets": "Buckets",
+    "costs": "Omkostninger",
+    "audit": "Revisionslog",
+    "settings": "Indstillinger"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Omdøb",
+      "name": "Navn",
+      "cancel": "Annuller"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Tilføj subnet",
+      "networkZone": "Netværkszone",
+      "ipRange": "IP-område",
+      "itMustNotOverlap": "Det må ikke overlappe et andet subnet.",
+      "cancel": "Annuller",
+      "description": "Et område inden for {range} til servere i én netværkszone."
+    },
+    "attachServerDialog": {
+      "attachServer": "Tilslut server",
+      "server": "Server",
+      "pickAServer": "Vælg en server",
+      "privateIp": "Privat IP",
+      "optionalLeaveEmptyAnd": "Valgfrit. Lad feltet være tomt, så vælger Soroi Deploy en ledig IP.",
+      "cancel": "Annuller",
+      "description": "Servere i {zones} kan tilslutte sig. Gratis.",
+      "descriptionNoZone": "Servere i en zone med et subnet kan tilslutte sig. Gratis."
+    },
+    "networkTopology": {
+      "noServersAttached": "Ingen tilsluttede servere",
+      "aria": "Netværket {name} med {subnets, plural, one {# subnet} other {# subnet}} og {servers, plural, one {# server} other {# servere}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Låste kopier af den varige mappe",
+      "theLockedBackupBucket": "Den låste backup-bucket er ikke sat op, så der laves ingen kopier. Angiv OFFSITE_*-værdierne i Soroi Deploys .env.",
+      "noCopyYetThe": "Ingen kopi endnu. Den første starter natten efter appens første udrulning.",
+      "lastTry": "Seneste forsøg",
+      "utc": "{value} UTC",
+      "toRestoreRun": "For at gendanne, kør",
+      "onTheSoroiDeploy": "på Soroi Deploy-serveren. Den rører aldrig den aktive mappe.",
+      "description": "Hver nat efter kl. {hour}:00 UTC pakker Soroi Deploy denne mappe, krypterer den og kopierer den til den låste backup-bucket. SQLite-filer kopieres under en pause på få sekunder. Hver kopi gemmes i {days} dage, og ingen kan slette den før. Mapper over {size} springes over."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Låste kopier",
+      "theLockedBackupBucket": "Den låste backup-bucket er ikke sat op, så der laves ingen kopier. Angiv OFFSITE_*-værdierne i Soroi Deploys .env.",
+      "noCopyYetThe": "Ingen kopi endnu. Den første starter inden for 15 minutter, efter at en database er klar.",
+      "lastCopyFailed": "Seneste kopi mislykkedes: {lastError}",
+      "lastCopy": "Seneste kopi",
+      "noCopyMadeYet": "Ingen kopi lavet endnu",
+      "description": "Hver nat efter kl. {hour}:00 UTC kopierer Soroi Deploy hver database, krypteret, til den låste backup-bucket. Hver kopi gemmes i {days} dage, og ingen kan slette den før, heller ikke dig."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Status er ikke tilgængelig: {message}",
+      "connectingToMissionControl": "Forbinder til kontrolcentret"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "Dette sker:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Opkræves nu, én gang, ekskl. moms",
+      "perMonthExclVat": "Pr. måned, ekskl. moms",
+      "vatIsAddedAt": "Moms lægges til ved betaling ud fra din faktureringsadresse."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Trinene kører i denne rækkefølge. Hvis et fejler, stopper Soroi Deploy der og beholder det, de tidligere trin lavede. Intet fortrydes automatisk.",
+      "free": "Gratis"
+    },
+    "planStepList": {
+      "waiting": "Venter",
+      "working": "Arbejder",
+      "done": "Udført",
+      "failed": "Mislykkedes",
+      "skipped": "Sprunget over"
+    }
+  },
+  "pageTitles": {
+    "approval": "Godkendelse",
+    "approvals": "Godkendelser",
+    "app": "App",
+    "apps": "Apps",
+    "newApp": "Ny app",
+    "audit": "Revisionslog",
+    "buckets": "Buckets",
+    "costs": "Omkostninger",
+    "databases": "Databaser",
+    "sharedPostgres": "Postgres på appserveren",
+    "domains": "Domæner",
+    "firewall": "Firewall",
+    "firewalls": "Firewalls",
+    "server": "Server",
+    "servers": "Servere",
+    "launchServer": "Start server",
+    "settings": "Indstillinger",
+    "sshKeys": "SSH-nøgler",
+    "vulnerabilities": "Sårbarheder",
+    "notEnabled": "Deploy er ikke slået til",
+    "description": "Dine apps på din egen server.",
+    "database": "Database",
+    "createDatabase": "Opret database"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "På dine servere"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "{count, plural, one {# patch} other {# patches}} installeret automatisk i denne uge",
+      "noPatchesNeededThis": "Ingen patches nødvendige i denne uge",
+      "ready": "{count, plural, one {# patch} other {# patches}} klar til at bekræfte"
+    },
+    "patchApplyButton": {
+      "apply": "Installér",
+      "postgresRestartsOnThe": "Postgres genstarter på det patchede image.",
+      "theServerRestartsNow": "Serveren genstarter nu.",
+      "restartPostgres": "Genstart Postgres",
+      "restartServer": "Genstart server"
+    },
+    "readyPatches": {
+      "readyToApply": "Klar til at installere"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Ret i din apps kode",
+      "notOnYourServers": "Ikke på dine servere",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { og # mere} other { og # mere}}",
+      "lineServer": "{state} på {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} one { og # mere} other { og # mere}}"
+    },
+    "fixState": {
+      "patched": "Patchet",
+      "patchesItself": "Patcher sig selv",
+      "patchReady": "Patch klar",
+      "notAffected": "Ikke berørt",
+      "fixInYourApp": "Ret i din app",
+      "waitingForAFix": "Venter på en rettelse",
+      "notKnownYet": "Ikke kendt endnu"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Status er ikke tilgængelig: {message}",
+      "connectingToMissionControl": "Forbinder til kontrolcentret",
+      "everythingBelowRunsNow": "Alt nedenfor kører nu. Serveren er færdig med at starte om et minut.",
+      "stopped": "Soroi Deploy stoppede ved det mislykkede trin og beholdt det, de tidligere trin lavede. Intet blev fortrudt.",
+      "step": "Trin {step} af {total}. Du kan forlade siden: opsætningen fortsætter.",
+      "setUpAnotherProject": "Opsæt et andet projekt",
+      "startOver": "Start forfra",
+      "ready": "{name} er klar",
+      "setupStopped": "Opsætningen af {name} stoppede",
+      "settingUp": "Opsætter {name}"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Åbn",
+      "sshCommand": "SSH-kommando",
+      "theIpAddressShows": "IP-adressen vises på serversiden om et øjeblik.",
+      "databaseOnTheServer": "Database {name} på serveren",
+      "theAppAlreadyHas": "Appen har allerede DATABASE_URL. Adgangskoden vises én gang, på appens fane Database.",
+      "database": "Database {name}",
+      "connectionLink": "forbindelseslink",
+      "itStartsInA": "Den starter om et par minutter. Adgangskoden vises én gang, på databasesiden. Forbind fra din server over det private netværk.",
+      "domain": "Domæne {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy registrerede {name} i dit navn og pegede det mod disse navneservere. Det kan tage et par timer, før det virker overalt.",
+      "setTheseNameserversWhere": "Angiv disse navneservere der, hvor du købte {name}. Skiftet kan tage et par timer.",
+      "extraDiskMountedUnder": "Ekstra disk {name}, monteret under /mnt",
+      "app": "App {name}",
+      "theFirstDeployStarts": "Den første udrulning starter, når serveren er klar. Hver push udruller igen.",
+      "nextDeployYourApp": "Næste: udrul din app",
+      "pushFromGithubOr": "Push fra GitHub eller GitLab, så bygger og kører Soroi Deploy den på denne server.",
+      "newApp": "Ny app",
+      "watchTheFirstDeploy": "Følg den første udrulning",
+      "openApp": "Åbn app"
+    },
+    "launchReview": {
+      "thisHappensInThis": "Dette sker, i denne rækkefølge, når du starter:",
+      "back": "Tilbage",
+      "launchFor": "Start for {price}",
+      "nowPlusMonthly": "{once} nu + {monthly}/md."
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Luk",
+      "gitConnected": "{provider} er forbundet. Vælg et repo under Ny app."
+    },
+    "settings": {
+      "settings": "Indstillinger",
+      "yourAccountWorkspaceAnd": "Din konto, dit arbejdsområde og dine agenter."
+    },
+    "appsNew": {
+      "moveTitle": "Flyt {name}",
+      "title": "Ny app",
+      "moveDescription": "Udrul samme repo på en ny server. Slet den gamle app, når den nye er live.",
+      "description": "Vælg et repo og en server. Soroi Deploy bygger den, giver den HTTPS og udruller hver push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Daglige sikkerhedskopier",
+      "turnOffAndDelete": "Slå sikkerhedskopier fra og slet dem",
+      "turnOnBackups": "Slå sikkerhedskopier til"
+    },
+    "dangerZone": {
+      "dangerZone": "Farezone",
+      "eachChangeShowsIts": "Hver ændring viser sin nøjagtige plan, før den kører.",
+      "resize": "Ændr størrelse",
+      "changeVcpuMemoryAnd": "Ændr vCPU, hukommelse og disk. Serveren skal være lukket ned.",
+      "rebuild": "Genopbyg",
+      "eraseTheDiskAnd": "Slet disken og installer et nyt operativsystem. IP-adresserne bevares.",
+      "delete": "Slet",
+      "deleteTheServerIts": "Slet serveren, dens disk og dens IP-adresser med automatisk sletning. Volumener bevares."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Slet server",
+      "deleting": "Serveren “{name}” slettes."
+    },
+    "diskChoice": {
+      "disk": "Disk",
+      "cpuMemoryAndDisk": "CPU, hukommelse og disk",
+      "growTheDiskTo": "Udvid disken til {targetDiskGb} GB uden ekstra omkostninger. Du kan ikke gå tilbage til {type} eller nogen type med mindre disk.",
+      "cpuAndMemoryOnly": "Kun CPU og hukommelse",
+      "keepTheGbDisk": "Behold disken på {currentDiskGb} GB. Du kan gå ned til {type} igen senere."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Brugt disk",
+      "gbFree": "{label} · {memoryGb} GB ledig",
+      "buildsFailWhenNo": "Builds mislykkes, når der ikke er mere plads. Fjern apps, du ikke bruger, eller skift til en server med større disk.",
+      "theDiskIsAlmost": "Disken er næsten fuld.",
+      "theDiskIsFilling": "Disken er ved at blive fuld."
+    },
+    "launchServerWizard": {
+      "launchServer": "Start server",
+      "pickWhereItRuns": "Vælg, hvor den kører, og hvor stor den er. Soroi Deploy installerer Ubuntu og gør den klar til apps med Docker, HTTPS og sin agent. Du ser planen og månedsprisen, før noget starter.",
+      "location": "Placering",
+      "serverType": "Servertype",
+      "sshKeys": "SSH-nøgler",
+      "theseKeysCanLog": "Disse nøgler kan logge ind som root.",
+      "networkingFirewallsAndBackups": "Netværk, firewalls og sikkerhedskopier",
+      "firewallsAreOnBy": "Firewalls er slået til som standard.",
+      "name": "Navn",
+      "alsoTheHostnameLowercase": "Også værtsnavnet. Små bogstaver, cifre og bindestreger.",
+      "serverName": "Servernavn",
+      "advancedPrivateNetworkVolumes": "Avanceret: privat netværk, volumener og placering",
+      "privateNetwork": "Privat netværk",
+      "volumesAndPlacement": "Volumener og placering",
+      "attachFreeVolumesFrom": "Tilknyt ledige volumener fra denne placering. En spredt placeringsgruppe holder serverne på forskellige værter.",
+      "queueLaunch": "Sæt start i kø",
+      "youCanCancelIt": "Du kan annullere den på siden Servere, indtil den starter."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Pr. måned, ekskl. moms",
+      "about": "ca. {price}/t, faktureres pr. time, med månedsloft",
+      "launchServer": "Start server",
+      "queueLaunch": "Sæt start i kø",
+      "youReviewTheExact": "Du gennemgår den nøjagtige plan, før noget kører."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Live-telemetri",
+      "theServerIsOff": "Serveren er slukket. Telemetrien fortsætter, når den kører.",
+      "cpuAllCores": "CPU, alle kerner",
+      "networkIn": "Netværk ind",
+      "networkOut": "Netværk ud",
+      "memoryUsedLast24": "Brugt hukommelse, seneste 24 timer",
+      "diskUsedLast24": "Brugt disk, seneste 24 timer",
+      "unavailable": "telemetri er ikke tilgængelig",
+      "every": "hvert {seconds}. s · seneste 5 min"
+    },
+    "locationPicker": {
+      "location": "Placering",
+      "noServerTypesAre": "Ingen servertyper er tilgængelige her lige nu.",
+      "soldOut": "udsolgt",
+      "types": "{count, plural, one {# type} other {# typer}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "Historik"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Målinger er ikke tilgængelige lige nu. Prøv igen om et minut.",
+      "cpuAllCores": "CPU, alle kerner",
+      "networkIn": "Netværk ind",
+      "networkOut": "Netværk ud",
+      "memoryUsed": "Brugt hukommelse",
+      "diskUsed": "Brugt disk"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Placeringsgruppe",
+      "none": "Ingen"
+    },
+    "powerMenu": {
+      "power": "Strøm",
+      "cutsThePowerAt": "Afbryder strømmen med det samme",
+      "resetServer": "Nulstil server",
+      "powerOffServer": "Afbryd strømmen til serveren"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Privat netværk",
+      "noPrivateNetwork": "Intet privat netværk",
+      "publicIpsAreEnough": "Offentlige IP-adresser er nok til apps.",
+      "noNetworkHasA": "Intet netværk har et subnet i {zone}.",
+      "noNetworkInThisZone": "Intet netværk har et subnet i denne zone."
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Genopbyg",
+      "pickTheOperatingSystem": "Vælg operativsystem. Næste trin viser præcis, hvad der slettes.",
+      "pickAnImage": "Vælg et image",
+      "cancel": "Annuller",
+      "reviewRebuild": "Gennemgå genopbygning",
+      "rebuildServer": "Genopbyg server",
+      "title": "Genopbyg “{name}”"
+    },
+    "renameServerDialog": {
+      "rename": "Omdøb",
+      "renameServer": "Omdøb server",
+      "theOsHostnameOn": "Operativsystemets værtsnavn på serveren forbliver som det er.",
+      "name": "Navn",
+      "cancel": "Annuller",
+      "renamed": "Omdøbt til “{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Ændr størrelse",
+      "theTypeChangesOnly": "Typen ændres kun, mens serveren er slukket. Dine data bliver.",
+      "pickAServerType": "Vælg en servertype",
+      "isOutOfStock": "{upperCase} er udsolgt her. Soroi Deploy tjekker hvert {STOCK_CHECK_MINUTES}. minut. Når den er på lager, lukker Soroi Deploy serveren ned, ændrer størrelsen og starter den igen, så regn med ca. 1–2 minutters nedetid i det øjeblik. Hvis serveren er slukket på det tidspunkt, forbliver den slukket. Du kan annullere på siden Servere, indtil det starter.",
+      "shutTheServerDown": "Luk serveren ned først. Soroi Deploy beder operativsystemet om at stoppe, så intet går tabt.",
+      "cancel": "Annuller",
+      "queueResize": "Sæt størrelsesændring i kø",
+      "shutDownServer": "Luk serveren ned",
+      "reviewResize": "Gennemgå størrelsesændring",
+      "resizeServer": "Ændr serverens størrelse",
+      "queued": "Størrelsesændringen af “{name}” står i kø. Soroi Deploy kører den, når der er lager.",
+      "title": "Ændr størrelse på “{name}”",
+      "outOfStockLast": "udsolgt ({last})",
+      "outOfStock": "udsolgt",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "Ny app",
+      "sharedPostgresUpTo": "Delt Postgres, op til {mb}",
+      "noSharedPostgresYet": "Ingen delt Postgres endnu",
+      "appsUseTheSystem": "· apps bruger {apps}, systemet beholder {system}, {free} ledig af {total}",
+      "noAppsHereYet": "Ingen apps her endnu.",
+      "n24HCpu": "24 t: {cpuAvgPercent} % CPU · {bytes}",
+      "title": "Apps på denne server ({count})",
+      "average": "Seneste 24 t: CPU {cpu} % og hukommelse {memory} % i gennemsnit.",
+      "dockerHttpsAndThe": "Docker, HTTPS og Soroi Deploy-agenten kører her. Mange små apps kan dele den."
+    },
+    "serverBillingCard": {
+      "billing": "Fakturering",
+      "excludesVatBilledHourly": "Ekskl. moms. Faktureres pr. time, højst månedsprisen.",
+      "thisMonthSoFar": "Denne måned indtil nu",
+      "perMonth": "Pr. måned"
+    },
+    "serverDetail": {
+      "servers": "Servere"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Start server",
+      "servers": "Servere",
+      "cloudServersInYour": "Cloudservere i dit arbejdsområde, faktureret pr. time.",
+      "noServersYet": "Ingen servere endnu",
+      "launchAServerIn": "Start en server på et af seks steder. Den er klar på cirka et minut."
+    },
+    "serverNetworkCard": {
+      "network": "Netværk",
+      "noPublicIp": "Ingen offentlig IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Private netværk",
+      "firewalls": "Firewalls",
+      "volumes": "Volumener",
+      "gb": "{sizeGb} GB",
+      "address": "{family}-adresse",
+      "notSet": "ikke angivet"
+    },
+    "serverSpecsCard": {
+      "specs": "Specifikationer",
+      "dailyBackups": "Daglige sikkerhedskopier",
+      "type": "Type",
+      "memory": "Hukommelse",
+      "disk": "Disk",
+      "architecture": "Arkitektur",
+      "image": "Image",
+      "customImage": "Eget image",
+      "created": "Oprettet",
+      "window": "Vindue {window} UTC",
+      "off": "Fra"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Log ind som root med en af dine <link>SSH-nøgler</link>.",
+      "logInToThe": "Log ind på serveren",
+      "noPublicIp": "Ingen offentlig IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Servertype",
+      "locked": "Låst"
+    },
+    "serverTypeTile": {
+      "mo": "/md.",
+      "outOfStockQueue": "Udsolgt · kø",
+      "notAvailableIn": "Ikke tilgængelig i {city} lige nu.",
+      "disk": "Disk",
+      "traffic": "Trafik",
+      "locked": "Låst",
+      "notIn": "Ikke i {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Hukommelse {label} · {round} %",
+      "diskGbFree": "Disk {label} · {round} % · {memoryGb} GB ledig",
+      "cpu2": "CPU",
+      "mem": "Huk.",
+      "disk": "Disk",
+      "used": "{name}: {percent} % brugt"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy sætter aldrig en root-adgangskode, så du skal bruge en nøgle for at logge ind."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Indlæser lagerhistorik…",
+      "stockHistoryIsUnavailable": "Lagerhistorikken er ikke tilgængelig lige nu.",
+      "latestInStockUtc": "Senest på lager, UTC",
+      "label": "Hvornår den var på lager de seneste {days} dage"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Venter på lager",
+      "queued": "I kø",
+      "failed": "Mislykkedes: {error}",
+      "open": "Åbn",
+      "history": "Historik",
+      "cancel": "Annuller",
+      "description": "Soroi Deploy tjekker hvert {minutes}. minut og kører hver enkelt, så snart dens placering har lager.",
+      "launchIn": "start <type>{type}</type> i {city}",
+      "resizeIn": "skift til <type>{type}</type> i {city}"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "Ingen ledig volumen i {city}. Volumener kan kun tilknyttes servere på samme placering.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "ingen regler: blokerer al indgående trafik",
+      "newAllowsSsh22": "Ny. Tillader SSH (22) og ping fra alle steder."
+    },
+    "launch": {
+      "typeServer": "{type}-server",
+      "backups": "Sikkerhedskopier",
+      "primaryIpv4": "Primær IPv4",
+      "primaryIpv6": "Primær IPv6",
+      "pickALocation": "Vælg en placering.",
+      "pickTypeIn": "Vælg en servertype, der er tilgængelig i {city}.",
+      "noUbuntu": "Intet Ubuntu-image er tilgængeligt for {type}.",
+      "addOrPickAn": "Tilføj eller vælg en SSH-nøgle.",
+      "turnOnIpv4Or": "Slå IPv4 eller IPv6 til, eller vælg et privat netværk, så du kan nå serveren.",
+      "checkTheName": "Tjek navnet.",
+      "launching": "Starter “{name}”.",
+      "queued": "“{name}” står i kø. Soroi Deploy starter den, når {city} har lager.",
+      "firewallsX86": "“{name}” tillader SSH (22) og ping, “web” tillader HTTP (80) og HTTPS (443). Al anden indgående trafik blokeres, og udgående mailporte er lukket.",
+      "firewallsArm": "“{name}” tillader SSH (22) og ping. Al anden indgående trafik blokeres.",
+      "changeLater": "Ændr dem senere under <link>Firewalls</link>.",
+      "privateNetworkZone": "Servere i {zone} taler sammen over det uden offentlig trafik.",
+      "privateNetworkSameZone": "Servere i samme zone taler sammen over det uden offentlig trafik.",
+      "location": "Placering",
+      "type": "Type",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Opstart",
+      "network": "Netværk",
+      "firewalls": "Firewalls",
+      "volumes": "Volumener",
+      "placement": "Placering",
+      "name": "Navn",
+      "queueHint": "Udsolgt i {city}. Soroi Deploy starter den, så snart der er lager, og tjekker hvert {minutes}. minut. Faktureringen starter først da.",
+      "queueTitle": "Sæt “{name}” i kø?",
+      "queueDescription": "{type} er udsolgt i {city}. Soroi Deploy tjekker hvert {minutes}. minut og starter serveren, så snart der er lager. Faktureringen starter først da.",
+      "thisType": "Denne type",
+      "perMonth": "Pr. måned"
+    },
+    "networkOptions": {
+      "publicIpv4": "Offentlig IPv4",
+      "reachableFromEverywhereApps": "Kan nås fra alle steder. Apps og domæner har brug for den.",
+      "publicIpv6": "Offentlig IPv6",
+      "dailyBackups": "Daglige sikkerhedskopier",
+      "backupsHint": "Beholder de seneste 7. Lægger {percent} % til serverprisen.",
+      "free": "gratis"
+    },
+    "power": {
+      "poweron": "Tænd",
+      "shutdown": "Luk ned",
+      "reboot": "Genstart",
+      "reset": "Nulstil",
+      "poweroff": "Afbryd strømmen"
+    },
+    "serverPlanProgress": {
+      "inProgress": "I gang"
+    },
+    "serverSummaryStrip": {
+      "servers": "Servere",
+      "running": "Kører",
+      "monthlyRunRate": "Månedligt forbrugstempo"
+    },
+    "stockStatus": {
+      "waiting": "Venter på lager",
+      "launching": "Starter",
+      "stopping": "Lukker ned",
+      "resizing": "Ændrer størrelse",
+      "starting": "Starter",
+      "done": "Udført",
+      "failed": "Mislykkedes",
+      "cancelled": "Annulleret"
+    },
+    "stock": {
+      "briefly": "kort",
+      "forMinutes": "i {minutes} min",
+      "forHours": "i {hours} t",
+      "lastInStock": "Senest på lager {ago}",
+      "lastInStockFor": "Senest på lager {ago}, {spell}",
+      "notSeenSince": "Ikke på lager siden {day}",
+      "noHistory": "Ingen lagerhistorik endnu.",
+      "openSpell": "siden {since} · på lager nu",
+      "tracking": "Følges siden {day}.",
+      "summary": "På lager {count, plural, =1 {én gang} =2 {to gange} one {# gang} other {# gange}} de seneste {days} dage, {total} i alt. Senest: {last}.",
+      "notInStock": "Ikke på lager de seneste {days} dage. Senest set {day}.",
+      "notSeen": "Ikke på lager siden {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "Ingen snapshots endnu. Tag et fra en serverside.",
+      "snapshot": "Snapshot",
+      "gbDisk": "{diskSizeGb} GB disk · {architecture}",
+      "operatingSystem": "Operativsystem",
+      "snapshotCount": "Snapshot ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Operativsystem",
+      "version": "Version"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Avanceret"
+    },
+    "appShell": {
+      "skipToContent": "Spring til indhold"
+    },
+    "commandButton": {
+      "openCommandPalette": "Åbn kommandopaletten",
+      "searchOrJumpTo": "Søg eller hop til…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Primær",
+      "more": "Mere",
+      "navigation": "Navigation"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Intet svarer på denne adresse. Den kan være flyttet, eller den blev aldrig startet.",
+      "backToMissionControl": "Tilbage til kontroltårnet"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Dine apps, din server"
+    },
+    "sidebarNav": {
+      "main": "Hoved",
+      "account": "Konto"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy-oversigt"
+    },
+    "errorPage": {
+      "backToMissionControl": "Tilbage til kontroltårnet"
+    },
+    "workspaceItems": {
+      "appCount": "{count, plural, =0 {Ingen apps} one {# app} other {# apps}}"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Tilføj SSH-nøgle",
+      "pasteThePublicKey": "Indsæt den offentlige nøgle fra din .pub-fil. Soroi Deploy lægger den på servere, du starter.",
+      "name": "Navn",
+      "forExampleTheComputer": "For eksempel den computer, nøglen ligger på.",
+      "publicKey": "Offentlig nøgle",
+      "startsWithSshEd25519": "Starter med ssh-ed25519, ssh-rsa eller ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… dig@laptop",
+      "cancel": "Annuller"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Slet SSH-nøgle"
+    },
+    "sshKeyList": {
+      "actions": "Handlinger",
+      "sshKeys": "SSH-nøgler",
+      "publicKeysThatSoroi": "Offentlige nøgler, som Soroi Deploy lægger på de servere, du starter.",
+      "noSshKeysYet": "Ingen SSH-nøgler endnu",
+      "addAKeyTo": "Tilføj en nøgle for at starte servere, du kan nå"
+    },
+    "added": "SSH-nøglen “{name}” er tilføjet.",
+    "deleted": "SSH-nøglen “{name}” er slettet.",
+    "deleteLabel": "Slet SSH-nøglen {name}"
+  },
+  "suite": {
+    "switchApp": "Skift app",
+    "switchAppShortcut": "Skift app (⌘K)",
+    "switchTo": "Skift til…",
+    "noAppMatches": "Ingen app passer.",
+    "youAreHere": "Du er her",
+    "soroiApps": "Soroi-apps",
+    "accountSettings": "Kontoindstillinger",
+    "signOut": "Log ud",
+    "yourMenu": "Din menu",
+    "reportBug": "Rapportér en fejl",
+    "reportThanks": "Tak",
+    "reportReceived": "Vi har modtaget din rapport og kigger på den.",
+    "close": "Luk",
+    "cancel": "Annuller",
+    "reportWhatWentWrong": "Hvad gik galt?",
+    "reportPlaceholder": "Hvad gjorde du, hvad forventede du, og hvad skete der?",
+    "reportEmail": "E-mail til svar (valgfri)",
+    "reportFailed": "Rapporten gik ikke igennem. Prøv igen om et minut.",
+    "reportSend": "Send rapport",
+    "couldNotSwitch": "Kunne ikke skifte",
+    "workspace": "Arbejdsområde",
+    "managePeople": "Administrer personer",
+    "newWorkspace": "Nyt arbejdsområde",
+    "notFoundTitle": "Siden findes ikke",
+    "notFoundDescription": "Linket kan være gammelt, eller siden er flyttet.",
+    "notFoundMissing": "Den kan være slettet, eller den hører til et andet arbejdsområde.",
+    "errorTitle": "Siden kunne ikke indlæses",
+    "tryAgain": "Prøv igen",
+    "errorText": "{app} kunne ikke indlæse denne side. Dine data er i sikkerhed. Prøv igen om lidt.",
+    "workspaces": "Arbejdsområder",
+    "switchToWorkspace": "Skift til {name}",
+    "itemsInWorkspace": "{items} i {name}"
+  },
+  "table": {
+    "name": "Navn",
+    "status": "Status",
+    "type": "Type",
+    "location": "Placering",
+    "used": "Brugt",
+    "lastBackup": "Seneste backup",
+    "perMonth": "Pr. måned",
+    "apps": "Apps",
+    "created": "Oprettet",
+    "inboundRules": "Indgående regler",
+    "outboundRules": "Udgående regler",
+    "servers": "Servere",
+    "usage": "Forbrug",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Fingeraftryk"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Vis alle",
+      "noMatches": "Ingen match.",
+      "search": "Søg…"
+    },
+    "dialog": {
+      "close": "Luk"
+    },
+    "copyButton": {
+      "copiedLabel": "Kopierede {label}",
+      "copyLabel": "Kopiér {label}",
+      "copied": "Kopieret",
+      "copy": "Kopiér"
+    },
+    "dataTable": {
+      "nothingHereYet": "Intet her endnu."
+    },
+    "select": {
+      "select": "Vælg…"
+    },
+    "commandSnippet": {
+      "label": "{label}: kommando"
+    },
+    "liveChart": {
+      "label": "{label}: diagram"
+    },
+    "status": {
+      "running": "Kører",
+      "starting": "Starter",
+      "stopping": "Stopper",
+      "off": "Fra",
+      "error": "Fejl",
+      "awaitingApproval": "Venter på godkendelse"
+    },
+    "confirmDialog": {
+      "typeToConfirm": "Skriv <code>{text}</code> for at bekræfte"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Indsæt den i Claude Code eller en anden agent, der er forbundet til Soroi Deploys MCP-server. Den finder de berørte servere og apps via Soroi Deploy, patcher appkoden og giver dig serverkommandoerne.",
+      "copyPromptForAi": "Kopiér prompt til AI"
+    },
+    "deckCard": {
+      "new": "Ny",
+      "showTheFix": "Vis rettelsen",
+      "notStated": "Ikke oplyst",
+      "madePublic": "Offentliggjort",
+      "fixReleased": "Rettelse udgivet",
+      "notTaggedYet": "Ikke tagget endnu",
+      "noFixYet": "Ingen rettelse endnu",
+      "noFixedVersionYet": "Ingen rettet version endnu",
+      "replaces": ". Erstatter {count, plural, one {# ældre patch} other {# ældre patches}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Kritiske patches"
+    },
+    "patchPanel": {
+      "close": "Luk"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Kritiske sårbarheder i denne uge",
+      "allVulnerabilities": "Alle sårbarheder",
+      "noFixedVersionYet": "Ingen rettet version endnu"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Sårbarheder",
+      "noCriticalPatches": "Ingen kritiske patches",
+      "theLast30Days": "De seneste 30 dage.",
+      "noneExploitedInThe": "Ingen er udnyttet i praksis endnu.",
+      "feedsNotReadYet": "Feeds er ikke læst endnu",
+      "nothingCriticalCameOut": "Intet kritisk kom ud for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu eller Arch de seneste 30 dage.",
+      "theFirstReadOf": "Den første læsning af feeds kører i baggrunden og tager et par minutter.",
+      "newSince": "{count, plural, one {# ny} other {# nye}} siden dit seneste besøg, {ago}.",
+      "nothingNew": "Intet nyt siden dit seneste besøg, {ago}.",
+      "critical": "{count, plural, one {# kritisk patch} other {# kritiske patches}} til den almindelige webstak.",
+      "exploited": "{count, plural, one {# allerede udnyttet} other {# allerede udnyttet}} i praksis.",
+      "feedsRead": "Feeds læst {ago}"
+    },
+    "copy": {
+      "command": "kommando"
+    },
+    "patchFacts": {
+      "fixedIn": "Rettet i",
+      "noFixedVersionYet": "Ingen rettet version endnu",
+      "madePublic": "Offentliggjort",
+      "fixReleased": "Rettelse udgivet",
+      "notTaggedYet": "Ikke tagget endnu",
+      "noFixYet": "Ingen rettelse endnu"
+    },
+    "fixedIn": "Rettet i {version}",
+    "patchCves": {
+      "fixes": "Denne patch retter {count, plural, one {# sårbarhed} other {# sårbarheder}}",
+      "source": "Kilde"
+    },
+    "patchDetails": {
+      "andMore": " og {count} mere",
+      "replaces": ". Erstatter {count, plural, one {# ældre patch} other {# ældre patches}}: en opgradering til denne retter også deres fejl."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy er ikke slået til for dette arbejdsområde",
+      "hasNoDeploySetup": "{workspaceName} har ikke sat Deploy op endnu. Skift til et arbejdsområde, der bruger Deploy, eller bed ejeren om at slå Deploy til for det.",
+      "signedInAs": "Logget ind som {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Dine servere, databaser og fakturaer ligger i dette arbejdsområde. Navn, medlemmer og invitationer administreres i Soroi Account.",
+      "suspended": "Suspenderet",
+      "thisWorkspaceIsSuspended": "Dette arbejdsområde er suspenderet. Du kan se det, men ikke ændre det. Kontakt support for at genoprette det.",
+      "manageInSoroiAccount": "Administrer i Soroi Account"
+    }
+  }
+}
