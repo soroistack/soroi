@@ -1,7 +1,8 @@
 {
   "accounts": {
     "accountSettings": {
-      "openSoroiAccount": "Open Soroi Account"
+      "openSoroiAccount": "Open Soroi Account",
+      "signedInAs": "Signed in as {email}. Your profile, password, two-factor and sessions are managed in Soroi Account."
     }
   },
   "appDatabases": {
@@ -95,7 +96,8 @@
       "postgresOnYourApp": "Postgres on your app servers",
       "onYourAppServers": "On your app servers",
       "onePostgresPerServer": "One Postgres per server, shared by its apps. Each app has its own database and user.",
-      "postgresOnAppServers": "Postgres on app servers"
+      "postgresOnAppServers": "Postgres on app servers",
+      "kind": "Postgres {version} · {memory}"
     },
     "tunnelSnippets": {
       "n1OpenTheTunnel": "1. Open the tunnel (keep it running)",
@@ -698,7 +700,12 @@
       "runImagesFromCi3": "Run images from CI",
       "changeSource": "Change source",
       "yourCiBuildsThe": "Your CI builds the image and sends it to Soroi Deploy's deploy hook. Nothing builds on the server.",
-      "buildThisRepositoryOn": "Build this repository on the server"
+      "buildThisRepositoryOn": "Build this repository on the server",
+      "buildsRepo": "Soroi Deploy builds {repo} on the server for every deploy.",
+      "buildsTheRepo": "Soroi Deploy builds the repository on the server for every deploy.",
+      "buildRepo": "Build {repo} on the server",
+      "replacesCmd": "{command} replaces the CMD of every image.",
+      "restoresCmd": "Each image runs its own CMD. Switching back to git restores {command}."
     },
     "sshTab": {
       "ssh": "SSH",
@@ -708,7 +715,8 @@
       "theAppHasNo": "The app has no running container yet. Deploy it first.",
       "sshIntoTheServer": "SSH into the server",
       "eachDeployStartsA": "Each deploy starts a new container with a new name. The command uses the live one.",
-      "filesYouChangeIn": "Files you change in the container are gone after the next deploy."
+      "filesYouChangeIn": "Files you change in the container are gone after the next deploy.",
+      "onlyFilesIn": "Only files in {path} stay after the next deploy."
     },
     "usageBars": {
       "noLiveNumbersYet": "No live numbers yet. They come with the next heartbeat.",
@@ -806,7 +814,11 @@
       "attachBucket": "Attach bucket",
       "soroiDeploySetsThese": "Soroi Deploy sets these at each deploy. Your own variables with the same names win.",
       "wholeBucket": "Whole bucket",
-      "theAppGetsThe": "The app gets the whole bucket."
+      "theAppGetsThe": "The app gets the whole bucket.",
+      "attached": "Bucket attached to {app}.",
+      "detached": "Bucket detached from {app}.",
+      "filesSurvive": "Files in {bucket} survive deploys and losing the server.",
+      "ownFolder": "The app gets {prefix} as S3_PREFIX, so it does not overwrite other apps."
     },
     "bucketList": {
       "missing": "missing",
@@ -836,7 +848,10 @@
     },
     "deleteBucketButton": {
       "deleteBucket": "Delete bucket"
-    }
+    },
+    "created": "Bucket \"{name}\" created.",
+    "deleted": "Bucket \"{name}\" deleted.",
+    "deleteLabel": "Delete bucket {name}"
   },
   "commandPalette": {
     "commandPalette": {
@@ -890,7 +905,8 @@
       "billedSeparately": "· billed separately.",
       "seeObjectStoragePrices": "See Object Storage prices",
       "note": "Estimate from current list prices, excluding VAT. Servers are billed by the hour, capped at the monthly price. Your invoice is the final word.",
-      "notInThePrice": "Not in the price list"
+      "notInThePrice": "Not in the price list",
+      "unpriced": "{count, plural, one {# item is not in the price list and is left out.} other {# items are not in the price list and are left out.}}"
     },
     "serverCostRow": {
       "notInThePrice": "Not in the price list"
@@ -1201,7 +1217,8 @@
     "applyFirewallDialog": {
       "applyToServers": "Apply to servers",
       "cancel": "Cancel",
-      "applyFirewall": "Apply firewall"
+      "applyFirewall": "Apply firewall",
+      "limit": "A server can have {max} firewalls, including the Soroi Deploy egress guard. Free."
     },
     "createFirewallDialog": {
       "createFirewall": "Create firewall",
@@ -1217,7 +1234,10 @@
       "appliedTo": "Applied to",
       "notAppliedToAny": "Not applied to any server yet.",
       "savedRulesApplyAt": "Saved rules apply at once to every server listed here.",
-      "removeFirewall": "Remove firewall"
+      "removeFirewall": "Remove firewall",
+      "protects": "Protects {count, plural, one {# server} other {# servers}}",
+      "renameFirewall": "Rename firewall",
+      "removeFrom": "Remove firewall from {server}"
     },
     "firewallList": {
       "firewalls": "Firewalls",
@@ -1235,8 +1255,14 @@
       "from000": "From 0.0.0.0/0, ::/0",
       "to000": "To 0.0.0.0/0, ::/0",
       "postgresPreset": "Postgres from private network",
-      "pingPreset": "Ping"
-    }
+      "pingPreset": "Ping",
+      "rulePort": "Rule {n} port",
+      "ruleSources": "Rule {n} sources",
+      "ruleDestinations": "Rule {n} destinations",
+      "removeRule": "Remove rule {n}",
+      "ruleDescription": "Rule {n} description"
+    },
+    "created": "Firewall \"{name}\" created."
   },
   "home": {
     "homeHero": {
@@ -1267,7 +1293,10 @@
       "disk": "Disk",
       "soroiDeploy": "Soroi Deploy",
       "postgres": "Postgres",
-      "noAppsYet": "No apps yet"
+      "noAppsYet": "No apps yet",
+      "memoryLabel": "{server} memory",
+      "diskLabel": "{server} disk",
+      "cpuLabel": "{server} CPU"
     },
     "launchCard": {
       "free": "Free",
@@ -1292,15 +1321,15 @@
     "renameDialog": {
       "rename": "Rename",
       "name": "Name",
-      "cancel": "Cancel",
-      "rename2": "Rename {noun}"
+      "cancel": "Cancel"
     },
     "addSubnetDialog": {
       "addSubnet": "Add subnet",
       "networkZone": "Network zone",
       "ipRange": "IP range",
       "itMustNotOverlap": "It must not overlap another subnet.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "description": "A range inside {range} for servers in one network zone."
     },
     "attachServerDialog": {
       "attachServer": "Attach server",
@@ -1310,10 +1339,13 @@
       "optionalLeaveEmptyAnd": "Optional. Leave empty and Soroi Deploy picks a free IP.",
       "cancel": "Cancel",
       "pickAServer2": "Pick a server.",
-      "enterAnIpv4Address": "Enter an IPv4 address such as 10.0.0.5."
+      "enterAnIpv4Address": "Enter an IPv4 address such as 10.0.0.5.",
+      "description": "Servers in {zones} can join. Free.",
+      "descriptionNoZone": "Servers in a zone with a subnet can join. Free."
     },
     "networkTopology": {
-      "noServersAttached": "No servers attached"
+      "noServersAttached": "No servers attached",
+      "aria": "Network {name} with {subnets, plural, one {# subnet} other {# subnets}} and {servers, plural, one {# server} other {# servers}}"
     }
   },
   "offsiteBackups": {
@@ -1325,7 +1357,8 @@
       "utc": "{value} UTC",
       "toRestoreRun": "To restore, run",
       "onTheSoroiDeploy": "on the Soroi Deploy server. It never touches the live folder.",
-      "pnpmDataCopyFetch": "pnpm data-copy:fetch &lt;key&gt; &lt;new folder&gt;"
+      "pnpmDataCopyFetch": "pnpm data-copy:fetch &lt;key&gt; &lt;new folder&gt;",
+      "description": "Every night after {hour}:00 UTC, Soroi Deploy packs this folder, encrypts it and copies it to the locked backup bucket. SQLite files are copied during a pause of a few seconds. Each copy is kept {days} days, and nobody can delete it sooner. Folders over {size} are skipped."
     },
     "lockedCopiesCard": {
       "lockedCopies": "Locked copies",
@@ -1333,7 +1366,8 @@
       "noCopyYetThe": "No copy yet. The first one starts within 15 minutes of a database being ready.",
       "lastCopyFailed": "Last copy failed: {lastError}",
       "lastCopy": "Last copy",
-      "noCopyMadeYet": "No copy made yet"
+      "noCopyMadeYet": "No copy made yet",
+      "description": "Every night after {hour}:00 UTC, Soroi Deploy copies each database, encrypted, to the locked backup bucket. Each copy is kept {days} days, and nobody can delete it sooner, not even you."
     }
   },
   "operations": {
@@ -1367,7 +1401,8 @@
     },
     "patchActivityNote": {
       "appliedAutomaticallyThisWeek": "applied automatically this week",
-      "noPatchesNeededThis": "No patches needed this week"
+      "noPatchesNeededThis": "No patches needed this week",
+      "ready": "{count, plural, one {# patch} other {# patches}} ready to confirm"
     },
     "patchApplyButton": {
       "apply": "Apply",
@@ -1392,7 +1427,10 @@
       "stopped": "Soroi Deploy stopped at the failed step and kept what the earlier steps made. Nothing was undone.",
       "step": "Step {step} of {total}. You can leave this page: setup goes on.",
       "setUpAnotherProject": "Set up another project",
-      "startOver": "Start over"
+      "startOver": "Start over",
+      "ready": "{name} is ready",
+      "setupStopped": "Setting up {name} stopped",
+      "settingUp": "Setting up {name}"
     },
     "launchResult": {
       "server": "Server {name}",
@@ -1419,7 +1457,8 @@
     "launchReview": {
       "thisHappensInThis": "This happens, in this order, when you launch:",
       "back": "Back",
-      "launchFor": "Launch for"
+      "launchFor": "Launch for",
+      "nowPlusMonthly": "{once} now + {monthly}/mo"
     }
   },
   "servers": {
@@ -1748,7 +1787,8 @@
       "noSnapshotsYetTake": "No snapshots yet. Take one from a server page.",
       "snapshot": "Snapshot",
       "gbDisk": "{diskSizeGb} GB disk · {architecture}",
-      "operatingSystem": "Operating system"
+      "operatingSystem": "Operating system",
+      "snapshotCount": "Snapshot ({count})"
     },
     "imagePicker": {
       "operatingSystem": "Operating system",
@@ -1813,7 +1853,10 @@
       "publicKeysThatSoroi": "Public keys that Soroi Deploy puts on the servers you launch.",
       "noSshKeysYet": "No SSH keys yet",
       "addAKeyTo": "Add a key to launch servers you can reach"
-    }
+    },
+    "added": "SSH key \"{name}\" added.",
+    "deleted": "SSH key \"{name}\" deleted.",
+    "deleteLabel": "Delete SSH key {name}"
   },
   "vulnerabilities": {
     "aiPromptButton": {
@@ -1828,7 +1871,8 @@
       "fixReleased": "Fix released",
       "notTaggedYet": "Not tagged yet",
       "noFixYet": "No fix yet",
-      "noFixedVersionYet": "No fixed version yet"
+      "noFixedVersionYet": "No fixed version yet",
+      "replaces": ". Replaces {count, plural, one {# older patch} other {# older patches}}."
     },
     "patchDeck": {
       "criticalPatches": "Critical patches"
@@ -1848,7 +1892,12 @@
       "noneExploitedInThe": "None exploited in the wild yet.",
       "feedsNotReadYet": "Feeds not read yet",
       "nothingCriticalCameOut": "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days.",
-      "theFirstReadOf": "The first read of the feeds runs in the background and takes a few minutes."
+      "theFirstReadOf": "The first read of the feeds runs in the background and takes a few minutes.",
+      "newSince": "{count} new since your last visit, {ago}.",
+      "nothingNew": "Nothing new since your last visit, {ago}.",
+      "critical": "{count, plural, one {# critical patch} other {# critical patches}} for the common web stack.",
+      "exploited": "{count} already exploited in the wild.",
+      "feedsRead": "Feeds read {ago}"
     },
     "copy": {
       "command": "command"
@@ -1860,6 +1909,15 @@
       "fixReleased": "Fix released",
       "notTaggedYet": "Not tagged yet",
       "noFixYet": "No fix yet"
+    },
+    "fixedIn": "Fixed in {version}",
+    "patchCves": {
+      "fixes": "This patch fixes {count} vulnerabilities",
+      "source": "Source"
+    },
+    "patchDetails": {
+      "andMore": " and {count} more",
+      "replaces": ". Replaces {count, plural, one {# older patch} other {# older patches}}: upgrading to this one fixes theirs too."
     }
   },
   "workspaces": {
@@ -1915,6 +1973,12 @@
     },
     "select": {
       "select": "Select…"
+    },
+    "commandSnippet": {
+      "label": "{label} command"
+    },
+    "liveChart": {
+      "label": "{label} chart"
     }
   },
   "pageTitles": {
@@ -1938,7 +2002,9 @@
     "sshKeys": "SSH keys",
     "vulnerabilities": "Vulnerabilities",
     "notEnabled": "Deploy is not enabled",
-    "description": "Your apps on your own server."
+    "description": "Your apps on your own server.",
+    "database": "Database",
+    "createDatabase": "Create database"
   },
   "nav": {
     "home": "Home",

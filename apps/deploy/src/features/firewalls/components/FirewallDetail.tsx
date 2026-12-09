@@ -79,11 +79,11 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
       <PageHeader
         title={firewall.name}
         description={t("counts.rules", { count: firewall.rules.length })}
-        meta={`Protects ${firewall.servers.length} ${firewall.servers.length === 1 ? "server" : "servers"}`}
+        meta={t("firewalls.firewallDetail.protects", { count: firewall.servers.length })}
         actions={
           <>
             <RenameDialog
-              noun="firewall"
+              title={t("firewalls.firewallDetail.renameFirewall")}
               currentName={firewall.name}
               onRename={(name) =>
                 change.start({
@@ -209,7 +209,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
                   <IconButton
                     size="sm"
                     className="ml-auto"
-                    label={`Remove firewall from ${server.name}`}
+                    label={t("firewalls.firewallDetail.removeFrom", { server: server.name })}
                     icon={<ShieldMinus />}
                     disabled={change.planning}
                     onClick={() =>

@@ -47,7 +47,7 @@ export function SshTab({ app }: { app: AppDetailData }) {
           <p className="text-fg-muted text-sm">
             {t("apps.sshTab.eachDeployStartsA")}
             {app.settings.dataPath
-              ? `Only files in ${app.settings.dataPath} stay after the next deploy.`
+              ? t("apps.sshTab.onlyFilesIn", { path: app.settings.dataPath })
               : t("apps.sshTab.filesYouChangeIn")}
           </p>
         ) : null}

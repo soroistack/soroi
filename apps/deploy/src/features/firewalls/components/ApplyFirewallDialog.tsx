@@ -45,7 +45,7 @@ export function ApplyFirewallDialog({
         </Button>
       }
       title={t("firewalls.applyFirewallDialog.applyToServers")}
-      description={`A server can have ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Soroi Deploy egress guard. Free.`}
+      description={t("firewalls.applyFirewallDialog.limit", { max: MAX_FIREWALLS_PER_SERVER })}
     >
       <div className="flex flex-col gap-4">
         <ul className="flex flex-col gap-2">

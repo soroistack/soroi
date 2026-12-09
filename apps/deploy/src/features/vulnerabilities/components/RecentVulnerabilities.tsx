@@ -67,7 +67,9 @@ export function RecentVulnerabilities() {
               >
                 {patch.title}
                 <span className="text-fg-muted mt-0.5 block text-xs">
-                  {patch.fix ? `Fixed in ${patch.fix}` : t("vulnerabilities.recentVulnerabilities.noFixedVersionYet")}
+                  {patch.fix
+                    ? t("vulnerabilities.fixedIn", { version: patch.fix })
+                    : t("vulnerabilities.recentVulnerabilities.noFixedVersionYet")}
                 </span>
               </Link>
               {patch.publishedAt ? (

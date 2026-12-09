@@ -52,8 +52,12 @@ const columns = column.columns([
     id: "kind",
     header: () => <Msg id="table.type" />,
     meta: { hideOnMobile: true },
-    cell: (info) =>
-      `Postgres ${info.getValue()} · ${formatMb(info.row.original.memoryMb)}`,
+    cell: (info) => (
+      <Msg
+        id="appDatabases.sharedPostgresList.kind"
+        values={{ version: info.getValue(), memory: formatMb(info.row.original.memoryMb) }}
+      />
+    ),
   }),
   column.accessor((row) => row.location ?? "", {
     id: "location",

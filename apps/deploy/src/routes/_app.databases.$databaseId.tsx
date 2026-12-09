@@ -1,10 +1,11 @@
+import { pageTitle } from "~/features/i18n/page-title";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { DatabaseDetail } from "~/features/databases/components/DatabaseDetail";
 import { DATABASE_TABS } from "~/features/databases/database-tabs";
 
 export const Route = createFileRoute("/_app/databases/$databaseId")({
-  head: () => ({ meta: [{ title: "Database · Soroi Deploy" }] }),
+  head: () => ({ meta: [{ title: pageTitle("pageTitles.database") }] }),
   // The plan whose progress the page shows, e.g. right after create, and the open tab.
   validateSearch: z.object({
     plan: z.uuid().optional().catch(undefined),

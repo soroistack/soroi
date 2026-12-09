@@ -67,10 +67,10 @@ export function LaunchProgress({
       <div className="flex flex-col gap-1" aria-live="polite">
         <h2 className="font-display text-fg text-lg font-medium tracking-tight">
           {done
-            ? `${name} is ready`
+            ? t("projects.launchProgress.ready", { name })
             : failed
-              ? `Setting up ${name} stopped`
-              : `Setting up ${name}`}
+              ? t("projects.launchProgress.setupStopped", { name })
+              : t("projects.launchProgress.settingUp", { name })}
         </h2>
         <p className="text-fg-muted text-sm">
           {done

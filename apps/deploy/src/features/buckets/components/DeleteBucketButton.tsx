@@ -15,7 +15,7 @@ export function DeleteBucketButton({ bucket }: { bucket: BucketRowView }) {
   const change = usePlannedChange(trpc.buckets, {
     onExecuted: async () => {
       await queryClient.invalidateQueries({ queryKey: trpc.buckets.pathKey() });
-      toast.success(`Bucket "${bucket.name}" deleted.`);
+      toast.success(t("buckets.deleted", { name: bucket.name }));
     },
   });
 
@@ -23,7 +23,7 @@ export function DeleteBucketButton({ bucket }: { bucket: BucketRowView }) {
     <>
       <IconButton
         size="sm"
-        label={`Delete bucket ${bucket.name}`}
+        label={t("buckets.deleteLabel", { name: bucket.name })}
         icon={<Trash2 />}
         disabled={change.planning}
         onClick={() =>

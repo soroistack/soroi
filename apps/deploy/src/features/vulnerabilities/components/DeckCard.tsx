@@ -195,9 +195,11 @@ export function DeckCard({
       </span>
       <span className="flex flex-wrap items-end justify-between gap-3">
         <span className="text-fg text-sm font-medium sm:text-base">
-          {patch.fix ? `Fixed in ${patch.fix}` : t("vulnerabilities.deckCard.noFixedVersionYet")}
+          {patch.fix
+            ? t("vulnerabilities.fixedIn", { version: patch.fix })
+            : t("vulnerabilities.deckCard.noFixedVersionYet")}
           {patch.replacesOlder
-            ? `. Replaces ${patch.replacesOlder} older ${patch.replacesOlder === 1 ? "patch" : "patches"}.`
+            ? t("vulnerabilities.deckCard.replaces", { count: patch.replacesOlder })
             : ""}
         </span>
         <span className="border-line-strong bg-raised text-fg rounded-control group-hover:border-ion/50 inline-flex h-10 items-center border px-4 text-sm font-medium transition-colors">

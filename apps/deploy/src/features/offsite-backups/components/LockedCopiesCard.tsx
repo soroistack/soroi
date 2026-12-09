@@ -21,7 +21,10 @@ export function LockedCopiesCard({ instanceId }: { instanceId: string }) {
   return (
     <Card
       title={t("offsiteBackups.lockedCopiesCard.lockedCopies")}
-      description={`Every night after ${String(NIGHTLY_HOUR_UTC).padStart(2, "0")}:00 UTC, Soroi Deploy copies each database, encrypted, to the locked backup bucket. Each copy is kept ${OFFSITE_RETENTION_DAYS} days, and nobody can delete it sooner, not even you.`}
+      description={t("offsiteBackups.lockedCopiesCard.description", {
+        hour: String(NIGHTLY_HOUR_UTC).padStart(2, "0"),
+        days: OFFSITE_RETENTION_DAYS,
+      })}
     >
       {!data.configured ? (
         <Alert>

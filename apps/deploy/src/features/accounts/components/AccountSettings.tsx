@@ -14,7 +14,7 @@ export function AccountSettings({
   return (
     <Card
       title={name}
-      description={`Signed in as ${email}. Your profile, password, two-factor and sessions are managed in Soroi Account.`}
+      description={t("accounts.accountSettings.signedInAs", { email })}
     >
       <a
         href={accountUrl("/")}

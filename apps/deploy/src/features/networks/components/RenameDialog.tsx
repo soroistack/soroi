@@ -10,8 +10,8 @@ import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 
 interface RenameDialogProps {
-  // What is renamed, e.g. "network". Used in the title and button.
-  noun: string;
+  // The dialog title and the button text, e.g. "Rename network".
+  title: string;
   currentName: string;
   // Resolves true when the rename ran.
   onRename: (name: string) => Promise<boolean>;
@@ -20,7 +20,7 @@ interface RenameDialogProps {
 const schema = z.object({ name: resourceNameSchema });
 
 export function RenameDialog({
-  noun,
+  title,
   currentName,
   onRename,
 }: RenameDialogProps) {
@@ -48,7 +48,7 @@ export function RenameDialog({
           {t("networks.renameDialog.rename")}
         </Button>
       }
-      title={`Rename ${noun}`}
+      title={title}
     >
       <form
         noValidate
@@ -81,7 +81,7 @@ export function RenameDialog({
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <Button type="submit" variant="primary" loading={submitting}>
-                {t("networks.renameDialog.rename2", { noun })}
+                {title}
               </Button>
             )}
           </form.Subscribe>

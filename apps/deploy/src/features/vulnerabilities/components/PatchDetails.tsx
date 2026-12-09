@@ -8,6 +8,7 @@ import { PatchCves } from "~/features/vulnerabilities/components/PatchCves";
 import { PatchFacts } from "~/features/vulnerabilities/components/PatchFacts";
 import { toneLabel } from "~/features/vulnerabilities/vulnerabilities";
 import { cn } from "~/ui/class-names";
+import { useT } from "~/features/i18n/use-t";
 
 export function PatchDetails({
   patch,
@@ -16,6 +17,7 @@ export function PatchDetails({
   patch: PatchView;
   fix: CardFix | undefined;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
@@ -32,9 +34,11 @@ export function PatchDetails({
         </Dialog.Title>
         <p className="text-fg-muted text-sm">
           {patch.watch}, <span className="font-mono text-xs">{patch.id}</span>
-          {patch.cveCount > 1 ? ` and ${patch.cveCount - 1} more` : ""}
+          {patch.cveCount > 1
+            ? t("vulnerabilities.patchDetails.andMore", { count: patch.cveCount - 1 })
+            : ""}
           {patch.replacesOlder
-            ? `. Replaces ${patch.replacesOlder} older ${patch.replacesOlder === 1 ? "patch" : "patches"}: upgrading to this one fixes theirs too.`
+            ? t("vulnerabilities.patchDetails.replaces", { count: patch.replacesOlder })
             : ""}
         </p>
       </div>

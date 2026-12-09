@@ -10,6 +10,7 @@ import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Select } from "~/ui/Select";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface AttachServerDialogProps {
   candidates: NetworkDetailData["candidates"];
@@ -34,6 +35,7 @@ export function AttachServerDialog({
   zones,
   onAttach,
 }: AttachServerDialogProps) {
+  const format = useFormat();
   const t = useT();
   const [open, setOpen] = useState(false);
   const firstAttachable =
@@ -68,7 +70,11 @@ export function AttachServerDialog({
           {t("networks.attachServerDialog.attachServer")}</Button>
       }
       title={t("networks.attachServerDialog.attachServer")}
-      description={`Servers in ${zones.join(", ") || "a zone with a subnet"} can join. Free.`}
+      description={
+        zones.length
+          ? t("networks.attachServerDialog.description", { zones: format.list(zones) })
+          : t("networks.attachServerDialog.descriptionNoZone")
+      }
     >
       <form
         noValidate

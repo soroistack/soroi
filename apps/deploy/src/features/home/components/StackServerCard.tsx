@@ -108,7 +108,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
       <div className="relative grid grid-cols-[auto_1fr] items-center gap-5">
         <LoadGauge
           value={load?.cpu.percent ?? null}
-          label={`${server.name} CPU`}
+          label={t("home.stackServerCard.cpuLabel", { server: server.name })}
           className="w-28"
         />
         <dl className="flex flex-col gap-3">
@@ -123,7 +123,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
             </div>
             <Meter
               value={load?.memory?.percent ?? 0}
-              label={`${server.name} memory`}
+              label={t("home.stackServerCard.memoryLabel", { server: server.name })}
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -138,7 +138,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
             <Meter
               value={load?.disk?.percent ?? 0}
               tone={load?.disk ? DISK_TONES[load.disk.tone] : undefined}
-              label={`${server.name} disk`}
+              label={t("home.stackServerCard.diskLabel", { server: server.name })}
             />
           </div>
         </dl>

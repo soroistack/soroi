@@ -16,7 +16,7 @@ export function PatchActivityNote({
   const { data } = useSuspenseQuery(trpc.patching.overview.queryOptions());
   const ready = data.ready.length;
   if (data.appliedThisWeek === 0 && ready === 0) return null;
-  const readyText = `${ready} ${ready === 1 ? "patch" : "patches"} ready to confirm`;
+  const readyText = t("patching.patchActivityNote.ready", { count: ready });
 
   return (
     <p className="text-fg-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">

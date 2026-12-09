@@ -1,5 +1,6 @@
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { cn } from "~/ui/class-names";
+import { useT } from "~/features/i18n/use-t";
 
 const DOT: Record<string, string> = {
   malware: "bg-danger",
@@ -11,12 +12,13 @@ const DOT: Record<string, string> = {
 
 // Every CVE the patch fixes, worst first. Each dot has its severity as text for screen readers.
 export function PatchCves({ patch }: { patch: PatchView }) {
+  const t = useT();
   return (
     <section className="flex flex-col gap-3">
       <h3 className="text-fg text-sm font-medium">
         {patch.cves.length > 1
-          ? `This patch fixes ${patch.cves.length} vulnerabilities`
-          : "Source"}
+          ? t("vulnerabilities.patchCves.fixes", { count: patch.cves.length })
+          : t("vulnerabilities.patchCves.source")}
       </h3>
       <ul className="flex flex-col gap-2 text-sm">
         {patch.cves.map((cve) => (

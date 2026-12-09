@@ -43,7 +43,7 @@ export function CreateFirewallDialog({
         queryKey: trpc.firewalls.list.queryKey(),
       });
       const created = result as { id: string; name: string } | null;
-      toast.success(`Firewall "${created?.name ?? ""}" created.`);
+      toast.success(t("firewalls.created", { name: created?.name ?? "" }));
       setOpen(false);
       if (created) {
         await navigate({

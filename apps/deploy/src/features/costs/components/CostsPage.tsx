@@ -75,9 +75,7 @@ export function CostsPage() {
             <p className="text-fg-subtle text-xs">{t(NOTE)}</p>
             {prices.unpricedCount > 0 ? (
               <p className="text-fg-subtle text-xs">
-                {prices.unpricedCount === 1
-                  ? "1 item is not in the price list and is left out."
-                  : `${prices.unpricedCount} items are not in the price list and are left out.`}
+                {t("costs.costsPage.unpriced", { count: prices.unpricedCount })}
               </p>
             ) : null}
           </GlassPanel>

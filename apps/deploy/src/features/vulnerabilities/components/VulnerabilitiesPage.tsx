@@ -33,8 +33,8 @@ export function VulnerabilitiesPage({
 
   const since = data.previousVisitAt
     ? data.newCount
-      ? `${data.newCount} new since your last visit, ${format.ago(data.previousVisitAt, now)}.`
-      : `Nothing new since your last visit, ${format.ago(data.previousVisitAt, now)}.`
+      ? t("vulnerabilities.vulnerabilitiesPage.newSince", { count: data.newCount, ago: format.ago(data.previousVisitAt, now) })
+      : t("vulnerabilities.vulnerabilitiesPage.nothingNew", { ago: format.ago(data.previousVisitAt, now) })
     : t("vulnerabilities.vulnerabilitiesPage.theLast30Days");
 
   return (
@@ -43,12 +43,12 @@ export function VulnerabilitiesPage({
         title={t("vulnerabilities.vulnerabilitiesPage.vulnerabilities")}
         description={
           data.patches.length
-            ? `${data.patches.length} critical ${data.patches.length === 1 ? "patch" : "patches"} for the common web stack. ${exploited ? `${exploited} already exploited in the wild.` : t("vulnerabilities.vulnerabilitiesPage.noneExploitedInThe")} ${since}`
+            ? `${t("vulnerabilities.vulnerabilitiesPage.critical", { count: data.patches.length })} ${exploited ? t("vulnerabilities.vulnerabilitiesPage.exploited", { count: exploited }) : t("vulnerabilities.vulnerabilitiesPage.noneExploitedInThe")} ${since}`
             : since
         }
         meta={
           data.checkedAt
-            ? `Feeds read ${format.ago(data.checkedAt, now)}`
+            ? t("vulnerabilities.vulnerabilitiesPage.feedsRead", { ago: format.ago(data.checkedAt, now) })
             : t("vulnerabilities.vulnerabilitiesPage.feedsNotReadYet")
         }
       />

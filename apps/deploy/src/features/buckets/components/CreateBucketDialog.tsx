@@ -35,7 +35,7 @@ export function CreateBucketDialog({
   const change = usePlannedChange(trpc.buckets, {
     onExecuted: async ({ plan }) => {
       await queryClient.invalidateQueries({ queryKey: trpc.buckets.pathKey() });
-      toast.success(`Bucket "${plan.subject.label}" created.`);
+      toast.success(t("buckets.created", { name: plan.subject.label }));
       form.reset();
       setOpen(false);
     },

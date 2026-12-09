@@ -102,7 +102,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                     }
                   />
                   <Input
-                    aria-label={`Rule ${index + 1} port`}
+                    aria-label={t("firewalls.ruleEditor.rulePort", { n: index + 1 })}
                     mono
                     autoComplete="off"
                     spellCheck={false}
@@ -114,7 +114,11 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                     }
                   />
                   <Input
-                    aria-label={`Rule ${index + 1} ${rule.direction === "in" ? "sources" : "destinations"}`}
+                    aria-label={
+                      rule.direction === "in"
+                        ? t("firewalls.ruleEditor.ruleSources", { n: index + 1 })
+                        : t("firewalls.ruleEditor.ruleDestinations", { n: index + 1 })
+                    }
                     mono
                     autoComplete="off"
                     spellCheck={false}
@@ -132,7 +136,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                   <IconButton
                     size="sm"
                     className="self-center justify-self-end"
-                    label={`Remove rule ${index + 1}`}
+                    label={t("firewalls.ruleEditor.removeRule", { n: index + 1 })}
                     icon={<X />}
                     onClick={() =>
                       onChange(rules.filter((entry) => entry.key !== rule.key))
@@ -140,7 +144,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                   />
                 </div>
                 <Input
-                  aria-label={`Rule ${index + 1} description`}
+                  aria-label={t("firewalls.ruleEditor.ruleDescription", { n: index + 1 })}
                   autoComplete="off"
                   placeholder={t("firewalls.ruleEditor.descriptionOptional")}
                   value={rule.description}

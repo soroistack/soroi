@@ -69,7 +69,7 @@ export function AddSubnetDialog({
           {t("networks.addSubnetDialog.addSubnet")}</Button>
       }
       title={t("networks.addSubnetDialog.addSubnet")}
-      description={`A range inside ${networkRange} for servers in one network zone.`}
+      description={t("networks.addSubnetDialog.description", { range: networkRange })}
     >
       <form
         noValidate

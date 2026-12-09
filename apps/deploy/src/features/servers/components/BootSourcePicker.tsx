@@ -55,7 +55,7 @@ export function BootSourcePicker({
         },
         {
           value: "snapshot",
-          label: `Snapshot (${snapshots.length})`,
+          label: t("servers.bootSourcePicker.snapshotCount", { count: snapshots.length }),
           content:
             snapshots.length === 0 ? (
               <p className="text-fg-subtle text-sm">

@@ -66,8 +66,8 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
       ]);
       toast.success(
         plan.operation === "app.bucket_attach"
-          ? `Bucket attached to ${appName}.`
-          : `Bucket detached from ${appName}.`,
+          ? t("buckets.appBucketCard.attached", { app: appName })
+          : t("buckets.appBucketCard.detached", { app: appName }),
       );
       setBucketId(null);
     },
@@ -80,7 +80,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
     return (
       <Card
         title={t("buckets.appBucketCard.bucket")}
-        description={`Files in ${attachment.name} survive deploys and losing the server.`}
+        description={t("buckets.appBucketCard.filesSurvive", { bucket: attachment.name })}
         actions={
           <Button
             variant="ghost"
@@ -185,7 +185,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
           />
           <p className="text-fg-subtle text-[0.8125rem]">
             {ownFolder
-              ? `The app gets ${view.ownFolderPrefix} as S3_PREFIX, so it does not overwrite other apps.`
+              ? t("buckets.appBucketCard.ownFolder", { prefix: view.ownFolderPrefix })
               : t("buckets.appBucketCard.theAppGetsThe")}
           </p>
         </div>

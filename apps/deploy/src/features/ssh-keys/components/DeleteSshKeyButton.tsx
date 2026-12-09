@@ -17,7 +17,7 @@ export function DeleteSshKeyButton({ sshKey }: { sshKey: SshKeyRow }) {
       await queryClient.invalidateQueries({
         queryKey: trpc.sshKeys.list.queryKey(),
       });
-      toast.success(`SSH key "${sshKey.name}" deleted.`);
+      toast.success(t("sshKeys.deleted", { name: sshKey.name }));
     },
   });
 
@@ -25,7 +25,7 @@ export function DeleteSshKeyButton({ sshKey }: { sshKey: SshKeyRow }) {
     <>
       <IconButton
         size="sm"
-        label={`Delete SSH key ${sshKey.name}`}
+        label={t("sshKeys.deleteLabel", { name: sshKey.name })}
         icon={<Trash2 />}
         disabled={change.planning}
         onClick={() =>

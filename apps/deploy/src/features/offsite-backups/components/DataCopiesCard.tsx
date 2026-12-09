@@ -32,7 +32,11 @@ export function DataCopiesCard({ appId }: { appId: string }) {
   return (
     <Card
       title={t("offsiteBackups.dataCopiesCard.lockedCopiesOfThe")}
-      description={`Every night after ${String(NIGHTLY_HOUR_UTC).padStart(2, "0")}:00 UTC, Soroi Deploy packs this folder, encrypts it and copies it to the locked backup bucket. SQLite files are copied during a pause of a few seconds. Each copy is kept ${OFFSITE_RETENTION_DAYS} days, and nobody can delete it sooner. Folders over ${formatBytes(data.maxBytes)} are skipped.`}
+      description={t("offsiteBackups.dataCopiesCard.description", {
+        hour: String(NIGHTLY_HOUR_UTC).padStart(2, "0"),
+        days: OFFSITE_RETENTION_DAYS,
+        size: formatBytes(data.maxBytes),
+      })}
     >
       {!data.configured ? (
         <Alert>

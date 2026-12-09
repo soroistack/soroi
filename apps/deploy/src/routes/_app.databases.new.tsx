@@ -1,8 +1,9 @@
+import { pageTitle } from "~/features/i18n/page-title";
 import { createFileRoute } from "@tanstack/react-router";
 import { CreateDatabaseForm } from "~/features/databases/components/CreateDatabaseForm";
 
 export const Route = createFileRoute("/_app/databases/new")({
-  head: () => ({ meta: [{ title: "Create database · Soroi Deploy" }] }),
+  head: () => ({ meta: [{ title: pageTitle("pageTitles.createDatabase") }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

@@ -82,7 +82,9 @@ export function SourceCard({ app }: { app: AppDetailData }) {
       description={
         imageApp
           ? t("apps.sourceCard.yourCiBuildsThe")
-          : `Soroi Deploy builds ${app.git?.repo ?? "the repository"} on the server for every deploy.`
+          : app.git?.repo
+            ? t("apps.sourceCard.buildsRepo", { repo: app.git.repo })
+            : t("apps.sourceCard.buildsTheRepo")
       }
     >
       {token ? (
@@ -118,7 +120,7 @@ export function SourceCard({ app }: { app: AppDetailData }) {
               >
                 <GitBranch />
                 {usableRepo
-                  ? `Build ${usableRepo.repo} on the server`
+                  ? t("apps.sourceCard.buildRepo", { repo: usableRepo.repo })
                   : t("apps.sourceCard.buildThisRepositoryOn")}
               </Button>
             }
@@ -156,8 +158,8 @@ export function SourceCard({ app }: { app: AppDetailData }) {
               />
               <p className="text-fg-subtle text-caption">
                 {keepStartCommand
-                  ? `${startCommand} replaces the CMD of every image.`
-                  : `Each image runs its own CMD. Switching back to git restores ${startCommand}.`}
+                  ? t("apps.sourceCard.replacesCmd", { command: startCommand })
+                  : t("apps.sourceCard.restoresCmd", { command: startCommand })}
               </p>
             </div>
           ) : null}

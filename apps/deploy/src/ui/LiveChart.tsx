@@ -8,6 +8,7 @@ import { ChartSlide } from "~/ui/ChartSlide";
 import { cn } from "~/ui/class-names";
 import { NumberTicker } from "~/ui/NumberTicker";
 import { Skeleton } from "~/ui/Skeleton";
+import { useT } from "~/features/i18n/use-t";
 
 const TONE_COLORS = {
   ion: "var(--color-ion)",
@@ -50,6 +51,7 @@ export function LiveChart({
   markers = [],
   className,
 }: LiveChartProps) {
+  const t = useT();
   const gradientId = useId();
   const color = TONE_COLORS[tone];
   const visible = points.slice(-(window + 2));
@@ -144,7 +146,7 @@ export function LiveChart({
           >
             <svg
               role="img"
-              aria-label={`${label} chart`}
+              aria-label={t("ui.liveChart.label", { label })}
               className="size-full overflow-visible"
               viewBox={`0 0 ${span} ${HEIGHT}`}
               preserveAspectRatio="none"

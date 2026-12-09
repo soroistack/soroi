@@ -57,7 +57,11 @@ export function NetworkTopology({ network }: NetworkTopologyProps) {
     <svg
       viewBox={`0 0 ${WIDTH} ${height}`}
       role="img"
-      aria-label={`Network ${network.name} with ${network.subnets.length} subnets and ${network.servers.length} servers`}
+      aria-label={t("networks.networkTopology.aria", {
+        name: network.name,
+        subnets: network.subnets.length,
+        servers: network.servers.length,
+      })}
       className="h-auto w-full"
     >
       {links.map((path, index) => (

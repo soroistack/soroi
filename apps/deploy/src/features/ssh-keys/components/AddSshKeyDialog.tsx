@@ -34,7 +34,7 @@ export function AddSshKeyDialog({
       });
       const added = result as { id?: string } | null;
       if (added?.id) onAdded?.(added.id);
-      toast.success(`SSH key "${plan.subject.label}" added.`);
+      toast.success(t("sshKeys.added", { name: plan.subject.label }));
       form.reset();
       setOpen(false);
     },
