@@ -1,9 +1,17 @@
 import type { Ref } from "react";
+import type { EmojiChoice } from "~/features/emojis/emoji-search";
 import type { AttachmentView } from "~/features/messages/server/service";
 import { useImperativeHandle, useRef, useState } from "react";
 import { Avatar, cn } from "@soroi/ui";
-import { FileText, Paperclip, SendHorizontal, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { FileText, Paperclip, SendHorizontal, Smile, X } from "lucide-react";
 import { toast } from "sonner";
+import { EmojiPopover } from "~/features/emojis/components/EmojiPopover";
+import { EmojiSuggestions } from "~/features/emojis/components/EmojiSuggestions";
+import { rememberEmoji } from "~/features/emojis/components/recent-emojis";
+import { unicodeEmojisQuery } from "~/features/emojis/components/unicode-emojis";
+import { useEmojis } from "~/features/emojis/components/use-emojis";
+import { searchEmojis } from "~/features/emojis/emoji-search";
 import { uploadFile } from "~/features/files/components/upload-file";
 import { fileSizeLabel, MAX_FILE_SIZE } from "~/features/files/file-kind";
 import { useMembers } from "~/features/members/components/use-members";
@@ -22,6 +30,8 @@ export type ComposerHandle = { addFiles: (files: File[]) => void };
 
 const MAX_FILES = 10;
 const MENTION = /(?:^|\s)@([^\s@]{0,30})$/;
+// Two characters at least, so ":)" and "10:30" open nothing.
+const EMOJI = /(?:^|\s):([a-z0-9_+-]{2,30})$/i;
 
 export function Composer({
   channelId,
@@ -38,22 +48,35 @@ export function Composer({
   const { members } = useMembers();
   const [text, setText] = useState("");
   const [uploads, setUploads] = useState<Upload[]>([]);
-  const [query, setQuery] = useState<string | null>(null);
+  const { emojis } = useEmojis();
+  const [query, setQuery] = useState<{
+    kind: "mention" | "emoji";
+    text: string;
+  } | null>(null);
+  const unicode = useQuery({
+    ...unicodeEmojisQuery,
+    enabled: query?.kind === "emoji",
+  });
   const [pick, setPick] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
   const filePicker = useRef<HTMLInputElement>(null);
 
   const candidates =
-    query === null
-      ? []
-      : members
+    query?.kind === "mention"
+      ? members
           .filter((member) =>
             `${member.name} ${member.email}`
               .toLowerCase()
-              .includes(query.toLowerCase()),
+              .includes(query.text.toLowerCase()),
           )
-          .slice(0, 6);
-  const picked = Math.min(pick, candidates.length - 1);
+          .slice(0, 6)
+      : [];
+  const emojiCandidates =
+    query?.kind === "emoji"
+      ? searchEmojis(query.text, emojis, unicode.data ?? [], 8)
+      : [];
+  const listLength = candidates.length || emojiCandidates.length;
+  const picked = Math.min(pick, listLength - 1);
   const uploading = uploads.some((item) => !item.file);
   const ready = uploads.flatMap((item) => (item.file ? [item.file] : []));
   const canSend = !uploading && (text.trim().length > 0 || ready.length > 0);
@@ -93,25 +116,42 @@ export function Composer({
   useImperativeHandle(ref, () => ({ addFiles }));
 
   function readMention(value: string, caret: number) {
-    const match = MENTION.exec(value.slice(0, caret));
-    setQuery(match ? match[1]! : null);
+    const before = value.slice(0, caret);
+    const mention = MENTION.exec(before);
+    const emoji = mention ? null : EMOJI.exec(before);
+    setQuery(
+      mention
+        ? { kind: "mention", text: mention[1]! }
+        : emoji
+          ? { kind: "emoji", text: emoji[1]! }
+          : null,
+    );
     setPick(0);
   }
 
-  function choose(member: (typeof members)[number]) {
+  // Puts text at the caret, or in place of the typed ":part" when one is given.
+  function insert(value: string, replacing: RegExp | null) {
     const element = field.current;
-    if (!element) return;
-    const caret = element.selectionStart;
-    const before = text
-      .slice(0, caret)
-      .replace(/@([^\s@]*)$/, `@${mentionLabel(member)} `);
-    const next = before + text.slice(caret);
-    setText(next);
+    const caret = element?.selectionStart ?? text.length;
+    const head = text.slice(0, caret);
+    const before = replacing
+      ? head.replace(replacing, value)
+      : `${head}${head && !/\s$/.test(head) ? " " : ""}${value}`;
+    setText(before + text.slice(caret));
     setQuery(null);
     requestAnimationFrame(() => {
-      element.focus();
-      element.setSelectionRange(before.length, before.length);
+      element?.focus();
+      element?.setSelectionRange(before.length, before.length);
     });
+  }
+
+  function chooseEmoji(choice: EmojiChoice) {
+    rememberEmoji(choice.emoji);
+    insert(`${choice.emoji} `, /:[a-z0-9_+-]*$/i);
+  }
+
+  function choose(member: (typeof members)[number]) {
+    insert(`@${mentionLabel(member)} `, /@([^\s@]*)$/);
   }
 
   function submit() {
@@ -135,6 +175,14 @@ export function Composer({
 
   return (
     <div className="relative px-4 pb-4">
+      {emojiCandidates.length ? (
+        <EmojiSuggestions
+          choices={emojiCandidates}
+          picked={picked}
+          onChoose={chooseEmoji}
+          onHover={setPick}
+        />
+      ) : null}
       {candidates.length ? (
         <ul
           role="listbox"
@@ -224,6 +272,14 @@ export function Composer({
           >
             <Paperclip className="size-4" />
           </button>
+          <EmojiPopover
+            label="Add emoji"
+            onPick={(choice) => insert(`${choice.emoji} `, null)}
+            onClose={() => requestAnimationFrame(() => field.current?.focus())}
+            className="rounded-control text-fg-subtle hover:bg-surface hover:text-fg grid size-9 shrink-0 cursor-pointer place-items-center"
+          >
+            <Smile className="size-4" />
+          </EmojiPopover>
           <input
             ref={filePicker}
             type="file"
@@ -259,18 +315,17 @@ export function Composer({
               }
             }}
             onKeyDown={(event) => {
-              if (candidates.length) {
+              if (listLength) {
                 if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                   event.preventDefault();
                   const step = event.key === "ArrowDown" ? 1 : -1;
-                  setPick(
-                    (picked + step + candidates.length) % candidates.length,
-                  );
+                  setPick((picked + step + listLength) % listLength);
                   return;
                 }
                 if (event.key === "Enter" || event.key === "Tab") {
                   event.preventDefault();
-                  choose(candidates[picked]!);
+                  if (candidates.length) choose(candidates[picked]!);
+                  else chooseEmoji(emojiCandidates[picked]!);
                   return;
                 }
                 if (event.key === "Escape") {
@@ -303,7 +358,8 @@ export function Composer({
         </div>
       </div>
       <p className="text-fg-subtle text-2xs mt-1.5 hidden px-1 sm:block">
-        Enter sends, Shift+Enter adds a line. Type @ to mention someone.
+        Enter sends, Shift+Enter adds a line. Type @ to mention someone and :
+        for emojis.
       </p>
     </div>
   );

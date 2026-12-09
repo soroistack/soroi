@@ -14,6 +14,8 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppChannelsRouteImport } from './routes/_app.channels'
+import { Route as AppEmojisRouteImport } from './routes/_app.emojis'
+import { Route as ApiEmojisRouteImport } from './routes/api.emojis'
 import { Route as ApiEventsRouteImport } from './routes/api.events'
 import { Route as ApiFilesRouteImport } from './routes/api.files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -45,6 +47,16 @@ const AppChannelsRoute = AppChannelsRouteImport.update({
   id: '/channels',
   path: '/channels',
   getParentRoute: () => AppRoute,
+} as any)
+const AppEmojisRoute = AppEmojisRouteImport.update({
+  id: '/emojis',
+  path: '/emojis',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiEmojisRoute = ApiEmojisRouteImport.update({
+  id: '/api/emojis',
+  path: '/api/emojis',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEventsRoute = ApiEventsRouteImport.update({
   id: '/api/events',
@@ -87,6 +99,8 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/activity': typeof AppActivityRoute
   '/channels': typeof AppChannelsRoute
+  '/emojis': typeof AppEmojisRoute
+  '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
@@ -99,6 +113,8 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/activity': typeof AppActivityRoute
   '/channels': typeof AppChannelsRoute
+  '/emojis': typeof AppEmojisRoute
+  '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
@@ -114,6 +130,8 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/_app/activity': typeof AppActivityRoute
   '/_app/channels': typeof AppChannelsRoute
+  '/_app/emojis': typeof AppEmojisRoute
+  '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
@@ -130,6 +148,8 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/activity'
     | '/channels'
+    | '/emojis'
+    | '/api/emojis'
     | '/api/events'
     | '/api/files'
     | '/api/health'
@@ -142,6 +162,8 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/activity'
     | '/channels'
+    | '/emojis'
+    | '/api/emojis'
     | '/api/events'
     | '/api/files'
     | '/api/health'
@@ -156,6 +178,8 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/_app/activity'
     | '/_app/channels'
+    | '/_app/emojis'
+    | '/api/emojis'
     | '/api/events'
     | '/api/files'
     | '/api/health'
@@ -169,6 +193,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   McpRoute: typeof McpRoute
+  ApiEmojisRoute: typeof ApiEmojisRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiFilesRoute: typeof ApiFilesRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -213,6 +238,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/channels'
       preLoaderRoute: typeof AppChannelsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/emojis': {
+      id: '/_app/emojis'
+      path: '/emojis'
+      fullPath: '/emojis'
+      preLoaderRoute: typeof AppEmojisRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/emojis': {
+      id: '/api/emojis'
+      path: '/api/emojis'
+      fullPath: '/api/emojis'
+      preLoaderRoute: typeof ApiEmojisRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/events': {
       id: '/api/events'
@@ -269,6 +308,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppChannelsRoute: typeof AppChannelsRoute
+  AppEmojisRoute: typeof AppEmojisRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCChannelIdRoute: typeof AppCChannelIdRoute
 }
@@ -276,6 +316,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppChannelsRoute: AppChannelsRoute,
+  AppEmojisRoute: AppEmojisRoute,
   AppIndexRoute: AppIndexRoute,
   AppCChannelIdRoute: AppCChannelIdRoute,
 }
@@ -285,6 +326,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   McpRoute: McpRoute,
+  ApiEmojisRoute: ApiEmojisRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiFilesRoute: ApiFilesRoute,
   ApiHealthRoute: ApiHealthRoute,

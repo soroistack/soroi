@@ -4,7 +4,7 @@ import { useTRPC } from "~/platform/trpc-client";
 
 type LiveEvent = {
   channelId: string;
-  kind: "message" | "channel" | "read";
+  kind: "message" | "channel" | "read" | "emoji";
   messageId?: string;
   parentId?: string | null;
 };
@@ -23,6 +23,10 @@ export function useLiveUpdates() {
     };
     source.onmessage = (message: MessageEvent<string>) => {
       const event = JSON.parse(message.data) as LiveEvent;
+      if (event.kind === "emoji") {
+        void queryClient.invalidateQueries(trpc.emojis.list.pathFilter());
+        return;
+      }
       void queryClient.invalidateQueries(trpc.channels.sidebar.pathFilter());
       if (event.kind === "message") {
         void queryClient.invalidateQueries(

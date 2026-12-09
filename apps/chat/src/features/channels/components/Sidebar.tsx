@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Avatar, cn } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { AtSign, Hash, List, Plus } from "lucide-react";
+import { AtSign, Hash, List, Plus, Smile } from "lucide-react";
 import { NewChannelDialog } from "~/features/channels/components/NewChannelDialog";
 import { NewDirectDialog } from "~/features/channels/components/NewDirectDialog";
 import { NoticeCount } from "~/features/channels/components/NoticeCount";
@@ -56,6 +56,17 @@ export function Sidebar() {
         >
           <List className="size-4 shrink-0" />
           All channels
+        </Link>
+        <Link
+          to="/emojis"
+          className={rowClass}
+          activeProps={{ className: "bg-raised text-fg" }}
+          inactiveProps={{
+            className: "text-fg-muted hover:bg-raised/60 hover:text-fg",
+          }}
+        >
+          <Smile className="size-4 shrink-0" />
+          Emojis
         </Link>
       </div>
 

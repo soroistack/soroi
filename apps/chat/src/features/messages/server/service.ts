@@ -50,6 +50,7 @@ function view(row: MessageRow, files: AttachmentView[]) {
     via: row.via,
     botName: row.botName,
     botIconUrl: row.botIconUrl,
+    reactions: deleted ? [] : row.reactions,
     attachments: deleted ? [] : files,
   };
 }
@@ -115,7 +116,7 @@ export async function listMessages(
   };
 }
 
-async function findMessage(db: DbOrTx, actor: Actor, messageId: string) {
+export async function findMessage(db: DbOrTx, actor: Actor, messageId: string) {
   const [row] = await db
     .select()
     .from(message)

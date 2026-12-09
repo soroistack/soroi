@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools and webhooks (KAA-75). The desktop app is KAA-59 and the phone app KAA-60. Do not add reactions, private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
+Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), and workspace emojis and reactions (KAA-74). The desktop app is KAA-59 and the phone app KAA-60. Do not add private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
 
 ## Structure
 
@@ -49,6 +49,14 @@ KAA-75. Set up in channel settings by the channel's maker, owners and admins. Ch
 - Events are signed like Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC>`, key `whsec_...`). The id stays the same on retries.
 - The worker (`server-plugins/webhook-worker.ts`) polls every 15 seconds. 7 attempts: now, then 10 s, 1 min, 5 min, 30 min, 2 h, 6 h. Only 2xx counts; redirects fail. Finished rows go after 7 days.
 - Production refuses http and private, loopback and link-local receivers, also when DNS points there at send time. Development and test allow them.
+
+## Emojis and reactions
+
+- A workspace emoji (`chat.emoji`) is a PNG, GIF or WebP (by its bytes) up to 256 KB with a unique `:name:` per workspace. Any member adds one; its uploader, owners and admins delete it. The image lives at `FILES_DIR` under the emoji id and is served by `GET /api/emojis/:id` (a Nitro handler, like files) to people of its workspace.
+- `POST /api/emojis` takes one image as the raw body and the name in `x-emoji-name`. The zip import unpacks in the browser (`fflate`) and sends each image this way; the file name becomes the name.
+- Messages keep `:name:` as plain text. It shows as the image while the emoji exists, else as text. Standard emojis are stored as characters.
+- Reactions live in `message.reactions` (jsonb, `[{ emoji, userIds }]`), not in a table: a reaction updates the row, so its `xid` changes and sync brings it. `setReaction` locks the row. A reaction is one standard emoji (`\p{RGI_Emoji}`) or an existing `:name:`, up to 20 different per message. Reading the channel is enough to react; reacting does not join it and sends no notice. Archived channels and deleted messages take none.
+- The standard emoji list (`features/emojis/unicode-emojis.json`) comes from `emojibase-data` via `pnpm emoji:data` and loads on first use as its own chunk. Skin tones are left out. Recently used emojis are kept per browser in `localStorage`.
 
 ## Live updates
 

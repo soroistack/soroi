@@ -9,6 +9,9 @@ import {
   openDirect,
   sidebar,
 } from "~/features/channels/server/service";
+import { emojiUrl } from "~/features/emojis/emoji-name";
+import { setReaction } from "~/features/emojis/server/reactions";
+import { listEmojis } from "~/features/emojis/server/service";
 import { fileUrl } from "~/features/files/file-kind";
 import {
   displayName,
@@ -106,6 +109,14 @@ function messageOut(
     ...(item.editedAt ? { edited: true } : {}),
     ...(item.via ? { via: item.via } : {}),
     ...(item.parentId ? {} : { replies: item.replyCount }),
+    ...(item.reactions.length
+      ? {
+          reactions: item.reactions.map((reaction) => ({
+            emoji: reaction.emoji,
+            by: reaction.userIds.map(nameOf),
+          })),
+        }
+      : {}),
     ...(item.attachments.length
       ? {
           files: item.attachments.map((file) => ({
@@ -215,7 +226,7 @@ export const tools: McpTool[] = [
     name: "post_message",
     title: "Post a message",
     description:
-      "Posts a message as the person. `channel` is an id, a name like #general, or a person's name or e-mail for a direct message. Pass `thread` to reply in a thread. Mention people with @ and their name or e-mail. Formatting: `code`, ``` blocks and links; no other Markdown. The message shows which agent wrote it.",
+      "Posts a message as the person. `channel` is an id, a name like #general, or a person's name or e-mail for a direct message. Pass `thread` to reply in a thread. Mention people with @ and their name or e-mail. Formatting: `code`, ``` blocks, links and workspace emojis as :name: (see list_emojis); no other Markdown. The message shows which agent wrote it.",
     write: true,
     input: z.object({
       channel: z
@@ -241,6 +252,53 @@ export const tools: McpTool[] = [
       return {
         text: `Posted. ${url}`,
         data: messageOut(ctx, nameOf, sent),
+      };
+    },
+  }),
+  defineTool({
+    name: "list_emojis",
+    title: "List emojis",
+    description:
+      "Lists the workspace's own emojis. Use them in messages and reactions as :name:. Standard emojis like 👍 need no list.",
+    write: false,
+    input: z.object({}),
+    async run(ctx) {
+      const nameOf = await namer(ctx);
+      const emojis = await listEmojis(ctx.db, ctx.actor.workspaceId);
+      return {
+        text: `${emojis.length} workspace emojis.`,
+        data: emojis.map((item) => ({
+          name: `:${item.name}:`,
+          by: nameOf(item.creatorId),
+          url: `${ctx.baseUrl}${emojiUrl(item)}`,
+        })),
+      };
+    },
+  }),
+  defineTool({
+    name: "add_reaction",
+    title: "React to a message",
+    description:
+      "Reacts to a message as the person with one emoji: a standard one like 👍 or a workspace emoji as :name: (see list_emojis). Pass `remove: true` to take the reaction back. Message ids come from read_messages.",
+    write: true,
+    input: z.object({
+      message: z.uuid().describe("The message id"),
+      emoji: z.string().min(1).max(64).describe("Like 👍 or :party:"),
+      remove: z.boolean().optional(),
+    }),
+    async run(ctx, input) {
+      const reactions = await setReaction(ctx.db, ctx.actor, {
+        messageId: input.message,
+        emoji: input.emoji,
+        on: !input.remove,
+      });
+      const nameOf = await namer(ctx);
+      return {
+        text: input.remove ? "Reaction removed." : "Reacted.",
+        data: reactions.map((reaction) => ({
+          emoji: reaction.emoji,
+          by: reaction.userIds.map(nameOf),
+        })),
       };
     },
   }),

@@ -1,15 +1,17 @@
-// The small formatting a message supports: mentions, links, `code` and ``` blocks.
+// The small formatting a message supports: mentions, links, workspace :emojis:, `code` and ``` blocks.
 // Everything else is plain text with its line breaks.
 
 export type MessagePart =
   | { kind: "text"; text: string }
   | { kind: "mention"; userId: string }
   | { kind: "link"; href: string; text: string }
+  | { kind: "emoji"; name: string }
   | { kind: "code"; text: string }
   | { kind: "block"; text: string };
 
 const BLOCK = /```(?:[^\n`]*\n)?([\s\S]*?)```/g;
-const INLINE = /<@([0-9a-f-]{36})>|`([^`\n]+)`|(https?:\/\/[^\s<>"]+)/g;
+const INLINE =
+  /<@([0-9a-f-]{36})>|`([^`\n]+)`|(https?:\/\/[^\s<>"]+)|:([a-z0-9][a-z0-9_+-]{1,31}):/g;
 
 const count = (text: string, char: string) => text.split(char).length - 1;
 
@@ -45,7 +47,7 @@ function inlineParts(text: string): MessagePart[] {
       const { href, rest } = trimLink(match[3]);
       parts.push({ kind: "link", href, text: href });
       push(rest);
-    }
+    } else if (match[4]) parts.push({ kind: "emoji", name: match[4] });
   }
   push(text.slice(last));
   return parts;

@@ -4,12 +4,17 @@ import {
   bigserial,
   index,
   integer,
+  jsonb,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
 import { channel } from "~/features/channels/server/schema";
 import { changedIn, chatSchema } from "~/platform/chat-schema";
+
+// One emoji on a message: a character like "👍" or a workspace emoji as ":name:".
+// The list keeps the order of the first reaction; userIds keep the order people reacted in.
+export type Reaction = { emoji: string; userIds: string[] };
 
 export const message = chatSchema.table(
   "message",
@@ -48,6 +53,8 @@ export const message = chatSchema.table(
     // Set for a post from an incoming webhook. authorId is then the webhook's id.
     botName: text(),
     botIconUrl: text(),
+    // In the row, not in a table of their own: a reaction changes the row's xid, so sync brings it.
+    reactions: jsonb().$type<Reaction[]>().notNull().default([]),
     xid: changedIn(),
   },
   (table) => [

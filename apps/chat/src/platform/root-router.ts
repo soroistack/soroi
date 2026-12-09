@@ -1,4 +1,5 @@
 import { channelsRouter } from "~/features/channels/server/router";
+import { emojisRouter } from "~/features/emojis/server/router";
 import { membersRouter } from "~/features/members/server/router";
 import { messagesRouter } from "~/features/messages/server/router";
 import { syncRouter } from "~/features/sync/server/router";
@@ -9,6 +10,7 @@ export const appRouter = createTRPCRouter({
   channels: channelsRouter,
   messages: messagesRouter,
   members: membersRouter,
+  emojis: emojisRouter,
   sync: syncRouter,
   webhooks: webhooksRouter,
 });

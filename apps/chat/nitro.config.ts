@@ -15,5 +15,10 @@ export default defineConfig({
       method: "GET",
       handler: "./src/features/files/server/file-route.ts",
     },
+    {
+      route: "/api/emojis/:id",
+      method: "GET",
+      handler: "./src/features/emojis/server/emoji-route.ts",
+    },
   ],
 });

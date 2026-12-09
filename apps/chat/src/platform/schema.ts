@@ -1,9 +1,11 @@
 import * as channels from "~/features/channels/server/schema";
+import * as emojis from "~/features/emojis/server/schema";
 import * as files from "~/features/files/server/schema";
 import * as messages from "~/features/messages/server/schema";
 import * as webhooks from "~/features/webhooks/server/schema";
 
 export * from "~/features/channels/server/schema";
+export * from "~/features/emojis/server/schema";
 export * from "~/features/files/server/schema";
 export * from "~/features/messages/server/schema";
 export * from "~/features/webhooks/server/schema";
@@ -13,4 +15,5 @@ export const schema = {
   ...messages,
   ...files,
   ...webhooks,
+  ...emojis,
 };
