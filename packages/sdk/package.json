@@ -58,7 +58,8 @@
     "test": "pnpm build && pnpm test:node && pnpm test:browser && pnpm test:types",
     "test:node": "node --test test/node.test.ts",
     "test:browser": "node --conditions=browser --test test/browser.test.ts",
-    "test:types": "tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.nodenext.json"
+    "test:types": "tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.nodenext.json",
+    "prepublishOnly": "pnpm test"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^20.0.0",

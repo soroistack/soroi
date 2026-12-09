@@ -1,4 +1,3 @@
-// One product a new key may use. A brighter fill shows it is on.
 export function ProductToggle({
   name,
   label,
