@@ -1,18 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { HeroRings } from "~/features/landing/components/HeroRings";
 import { buttonVariants } from "~/ui/button-variants";
-import { useT } from "~/features/i18n/use-t";
 
 const FACTS = [
-  "landing.facts.gitPushDeploys",
-  "landing.facts.zeroDowntimeSwaps",
-  "landing.facts.httpsByDefault",
-  "landing.facts.postgresPerApp",
-  "landing.facts.lockedNightlyBackups",
+  "git push deploys",
+  "Zero-downtime swaps",
+  "HTTPS by default",
+  "Postgres per app",
+  "Locked nightly backups",
 ] as const;
 
 export function DokkrHero() {
-  const t = useT();
   return (
     <section
       aria-labelledby="hero-heading"
@@ -23,26 +21,31 @@ export function DokkrHero() {
         id="hero-heading"
         className="font-display text-fg max-w-[16ch] text-[2.5rem] leading-[1.02] font-medium tracking-tight sm:text-[4rem]"
       >
-        {t("landing.dokkrHero.yourAppsOnYour")}</h1>
+        Your apps on your own server.
+      </h1>
       <p className="text-fg-muted max-w-[52ch] text-lg sm:text-xl">
-        {t("landing.dokkrHero.pushToGithubSoroi")}</p>
+        Push to GitHub. Soroi Deploy builds it, ships it with zero downtime and
+        serves it over HTTPS, on your own server. Many small apps share one box.
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to="/sign-in"
           className={buttonVariants({ variant: "primary", size: "lg" })}
         >
-          {t("landing.dokkrHero.signIn")}</Link>
+          Sign in
+        </Link>
         <a
           href="#how-it-works"
           className={buttonVariants({ variant: "ghost", size: "lg" })}
         >
-          {t("landing.dokkrHero.howItWorks")}</a>
+          How it works
+        </a>
       </div>
       <ul className="text-fg-subtle flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs">
         {FACTS.map((fact) => (
           <li key={fact} className="flex items-center gap-2">
             <span className="bg-ion size-1.5 rounded-full" />
-            {t(fact)}
+            {fact}
           </li>
         ))}
       </ul>

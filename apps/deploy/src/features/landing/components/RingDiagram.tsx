@@ -4,7 +4,6 @@ import {
   ringPositions,
 } from "~/features/landing/density-example";
 import { cn } from "~/ui/class-names";
-import { useT } from "~/features/i18n/use-t";
 
 const INNER = EXAMPLE_APPS.slice(0, 4);
 const OUTER = EXAMPLE_APPS.slice(4);
@@ -13,11 +12,10 @@ const OUTER_AT = ringPositions(OUTER.length, -10);
 
 // One server with ten apps in ring. Each ring turns as one layer; the dots ride along.
 export function RingDiagram() {
-  const t = useT();
   return (
     <div
       role="img"
-      aria-label={t("landing.ringDiagram.oneSmallServerIn")}
+      aria-label="One small server in the middle with ten apps circling it."
       className="relative mx-auto aspect-square w-full max-w-[26rem]"
     >
       <div className="border-line absolute inset-[2%] rounded-full border border-dashed" />

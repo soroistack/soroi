@@ -1,36 +1,36 @@
 import { Reveal } from "~/features/landing/components/Reveal";
 import { SectionIntro } from "~/features/landing/components/SectionIntro";
-import { useT } from "~/features/i18n/use-t";
 
 const STEPS = [
   {
-    title: "landing.how.connectGithub",
-    text: "landing.how.installTheGithubApp",
+    title: "Connect GitHub",
+    text: "Install the GitHub App on a repository. Your code stays as it is.",
     sample: "github.com/you/combobulator",
   },
   {
-    title: "landing.how.push",
-    text: "landing.how.everyPushToYour",
+    title: "Push",
+    text: "Every push to your branch starts a deploy. Or call the deploy hook from your own CI.",
     sample: "git push origin main",
   },
   {
-    title: "landing.how.liveWithHttps",
-    text: "landing.how.soroiDeployBuildsOn",
+    title: "Live with HTTPS",
+    text: "Soroi Deploy builds on your server and moves traffic to the new version. Earlier versions stay for rollback.",
     sample: "https://combobulator.app",
   },
 ] as const;
 
 export function HowItWorks() {
-  const t = useT();
   return (
     <section
       id="how-it-works"
       aria-labelledby="how-heading"
       className="flex scroll-mt-8 flex-col gap-12 py-20 sm:py-28"
     >
-      <SectionIntro id="how-heading" title={t("landing.howItWorks.howItWorks")}>
+      <SectionIntro id="how-heading" title="How it works">
         <p>
-          {t("landing.howItWorks.soroiDeployUsesYour")}</p>
+          Soroi Deploy uses your Dockerfile. Without one, it detects Node, PHP,
+          Python, Go and static sites and builds them for you.
+        </p>
       </SectionIntro>
       <div className="relative">
         <div
@@ -49,9 +49,9 @@ export function HowItWorks() {
                 <span className="border-line-strong bg-canvas text-fg relative grid size-8 place-items-center rounded-full border font-mono text-sm">
                   {index + 1}
                 </span>
-                <h3 className="text-fg text-lg font-medium">{t(step.title)}</h3>
+                <h3 className="text-fg text-lg font-medium">{step.title}</h3>
                 <p className="text-fg-muted max-w-[34ch] text-[0.9375rem]">
-                  {t(step.text)}
+                  {step.text}
                 </p>
                 <code className="border-line bg-raised/50 rounded-chip text-fg-muted border px-2 py-1 font-mono text-xs">
                   {step.sample}

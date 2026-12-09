@@ -34,7 +34,8 @@
     "vulnerabilities:scan": "dotenv -- tsx scripts/ops/scan-vulnerabilities.ts",
     "data-copy:fetch": "dotenv -o -- tsx scripts/ops/fetch-data-copy.ts",
     "hetzner:add-project": "dotenv -o -- tsx scripts/ops/add-hetzner-project.ts",
-    "apps:own-networks": "dotenv -o -- tsx scripts/ops/move-apps-to-own-networks.ts"
+    "apps:own-networks": "dotenv -o -- tsx scripts/ops/move-apps-to-own-networks.ts",
+    "i18n:check": "vitest run --project unit src/features/i18n"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

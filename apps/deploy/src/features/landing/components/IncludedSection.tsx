@@ -9,55 +9,53 @@ import {
 } from "lucide-react";
 import { Reveal } from "~/features/landing/components/Reveal";
 import { SectionIntro } from "~/features/landing/components/SectionIntro";
-import { useT } from "~/features/i18n/use-t";
 
 const ITEMS = [
   {
     icon: Lock,
-    title: "landing.included.automaticHttps",
-    text: "landing.included.certificatesForEveryDomain",
+    title: "Automatic HTTPS",
+    text: "Certificates for every domain, renewed for you.",
   },
   {
     icon: ShieldCheck,
-    title: "landing.included.securityPatches",
-    text: "landing.included.everyServerInstallsSecurity",
+    title: "Security patches",
+    text: "Every server installs security updates on its own.",
   },
   {
     icon: KeyRound,
-    title: "landing.included.firewallAndSshKeys",
-    text: "landing.included.aDefaultFirewallAnd",
+    title: "Firewall and SSH keys",
+    text: "A default firewall and your SSH keys. No root passwords.",
   },
   {
     icon: DatabaseBackup,
-    title: "landing.included.lockedDatabaseCopies",
-    text: "landing.included.everyNightEachDatabase",
+    title: "Locked database copies",
+    text: "Every night, each database goes encrypted to a locked bucket. Nobody can delete a copy for 30 days.",
   },
   {
     icon: History,
-    title: "landing.included.liveLogsAndRollback",
-    text: "landing.included.watchBuildsAndApp",
+    title: "Live logs and rollback",
+    text: "Watch builds and app logs as they happen. Roll back to any earlier deploy.",
   },
   {
     icon: Gauge,
-    title: "landing.included.autoOrReservedResources",
-    text: "landing.included.idleAppsShareMemory",
+    title: "Auto or reserved resources",
+    text: "Idle apps share memory and CPU. Apps that must stay fast get theirs reserved.",
   },
   {
     icon: Variable,
-    title: "landing.included.envVarsAndA",
-    text: "landing.included.pasteAEnvFile",
+    title: "Env vars and a release command",
+    text: "Paste a .env file. Run migrations before traffic moves to the new version.",
   },
 ] as const;
 
 export function IncludedSection() {
-  const t = useT();
   return (
     <section
       aria-labelledby="included-heading"
       className="flex flex-col gap-12 py-20 sm:py-28"
     >
-      <SectionIntro id="included-heading" title={t("landing.includedSection.whatSIncluded")}>
-        <p>{t("landing.includedSection.thePartsYouWould")}</p>
+      <SectionIntro id="included-heading" title="What's included">
+        <p>The parts you would otherwise set up by hand, on every server.</p>
       </SectionIntro>
       <Reveal>
         <dl className="border-line grid border-t sm:grid-cols-2 sm:gap-x-12">
@@ -67,9 +65,9 @@ export function IncludedSection() {
               className="border-line grid grid-cols-[1.25rem_minmax(0,1fr)] content-start gap-x-4 gap-y-1 border-b py-5"
             >
               <Icon aria-hidden className="text-fg-subtle mt-0.5 size-5" />
-              <dt className="text-fg font-medium">{t(title)}</dt>
+              <dt className="text-fg font-medium">{title}</dt>
               <dd className="text-fg-muted col-start-2 text-[0.9375rem]">
-                {t(text)}
+                {text}
               </dd>
             </div>
           ))}

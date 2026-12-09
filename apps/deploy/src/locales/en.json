@@ -926,11 +926,7 @@
   "databases": {
     "databaseList": {
       "databases": "Databases",
-      "eachAppServerRuns": "Each app server runs one Postgres. Every app gets its own database and DATABASE_URL from the app's Database tab.",
-      "addDatabase": "Add database",
       "noDatabasesYet": "No databases yet",
-      "openAnAppGo": "Open an app, go to its Database tab and add Postgres. It is free and runs on the app's server.",
-      "openApps": "Open apps",
       "aManagedDatabaseRuns": "A managed database runs on its own server, with backups and restore to any minute. A free Postgres runs on an app's server, one database per app.",
       "addToAnApp": "Add to an app",
       "createDatabase": "Create database",
@@ -1372,8 +1368,6 @@
       "privateIp": "Private IP",
       "optionalLeaveEmptyAnd": "Optional. Leave empty and Soroi Deploy picks a free IP.",
       "cancel": "Cancel",
-      "pickAServer2": "Pick a server.",
-      "enterAnIpv4Address": "Enter an IPv4 address such as 10.0.0.5.",
       "description": "Servers in {zones} can join. Free.",
       "descriptionNoZone": "Servers in a zone with a subnet can join. Free."
     },
@@ -2236,104 +2230,8 @@
     }
   },
   "landing": {
-    "appMemoryList": {
-      "memoryPerApp": "Memory per app",
-      "limitMbEach": "limit {APP_MEMORY_LIMIT_MB} MB each",
-      "mb": "{memoryMb} MB",
-      "summary": "The apps use <mono>{apps} GB</mono> of the server's <mono>{server} GB</mono>. The rest is room to grow."
-    },
-    "densitySection": {
-      "n10AppsOne7": "10 apps, one €7 server",
-      "smallAppsDonT": "Small apps don't need a server each. Soroi Deploy runs every app in its own container with a memory and CPU limit, behind one shared web server that handles HTTPS. Each app gets its own Postgres database on the same server, and a folder that survives deploys.",
-      "examplePrice": "Example price, small server with backups: <price>{price}/mo</price>, excluding VAT."
-    },
-    "dokkrHero": {
-      "yourAppsOnYour": "Your apps on your own server.",
-      "pushToGithubSoroi": "Push to GitHub. Soroi Deploy builds it, ships it with zero downtime and serves it over HTTPS, on your own server. Many small apps share one box.",
-      "signIn": "Sign in",
-      "howItWorks": "How it works"
-    },
-    "faqSection": {
-      "questions": "Questions",
-      "shortAnswersToThe": "Short answers to the usual ones."
-    },
-    "heroRings": {
-      "yourServer": "your server",
-      "appDeploying": "app · deploying"
-    },
-    "howItWorks": {
-      "howItWorks": "How it works",
-      "soroiDeployUsesYour": "Soroi Deploy uses your Dockerfile. Without one, it detects Node, PHP, Python, Go and static sites and builds them for you."
-    },
-    "includedSection": {
-      "whatSIncluded": "What's included",
-      "thePartsYouWould": "The parts you would otherwise set up by hand, on every server."
-    },
     "landing": {
       "databaseHosting": "Database hosting"
-    },
-    "landingFooter": {
-      "yourAppsOnYour": "Your apps on your own server.",
-      "footer": "Footer",
-      "signIn": "Sign in",
-      "privacyComingSoon": "Privacy (coming soon)",
-      "termsComingSoon": "Terms (coming soon)"
-    },
-    "landingHeader": {
-      "sections": "Sections",
-      "signIn": "Sign in"
-    },
-    "ringDiagram": {
-      "oneSmallServerIn": "One small server in the middle with ten apps circling it."
-    },
-    "facts": {
-      "gitPushDeploys": "git push deploys",
-      "zeroDowntimeSwaps": "Zero-downtime swaps",
-      "httpsByDefault": "HTTPS by default",
-      "postgresPerApp": "Postgres per app",
-      "lockedNightlyBackups": "Locked nightly backups"
-    },
-    "faq": {
-      "whereDoMyServers": "Where do my servers run?",
-      "inDataCentersIn": "In data centers in Germany, Finland, the US and Singapore. You pick the location and the size when you launch a server, and you see the monthly price before it starts.",
-      "whatCanIDeploy": "What can I deploy?",
-      "anythingWithADockerfile": "Anything with a Dockerfile. Without one, Soroi Deploy detects Node, PHP, Python, Go and static sites and builds them. Web apps, APIs, bots and background workers all fit.",
-      "canISshIn": "Can I SSH in?",
-      "yesEveryServerIs": "Yes. Every server is a normal Ubuntu server with your SSH key on it, and the default firewall allows SSH. Soroi Deploy never sets a root password.",
-      "whatIfIStop": "What if I stop using Soroi Deploy?",
-      "nothingIsLockedIn": "Nothing is locked in. Your code stays in your Git repository, apps run as standard Docker containers, and your databases are plain Postgres that you can copy out with pg_dump at any time.",
-      "whatAboutMyDomains": "What about my domains?",
-      "theyStayAtYour": "They stay at your registrar. Point an A record at your server and add the domain to an app. Soroi Deploy gets the HTTPS certificate and renews it.",
-      "howDoBackupsWork": "How do backups work?",
-      "everyNightSoroiDeploy": "Every night Soroi Deploy dumps each app database, encrypts it and uploads it to an Object Storage bucket with Object Lock. For 30 days nobody can delete or change a copy, not even with your own keys. You can also turn on daily backups of the whole server."
-    },
-    "how": {
-      "connectGithub": "Connect GitHub",
-      "installTheGithubApp": "Install the GitHub App on a repository. Your code stays as it is.",
-      "push": "Push",
-      "everyPushToYour": "Every push to your branch starts a deploy. Or call the deploy hook from your own CI.",
-      "liveWithHttps": "Live with HTTPS",
-      "soroiDeployBuildsOn": "Soroi Deploy builds on your server and moves traffic to the new version. Earlier versions stay for rollback."
-    },
-    "included": {
-      "automaticHttps": "Automatic HTTPS",
-      "certificatesForEveryDomain": "Certificates for every domain, renewed for you.",
-      "securityPatches": "Security patches",
-      "everyServerInstallsSecurity": "Every server installs security updates on its own.",
-      "firewallAndSshKeys": "Firewall and SSH keys",
-      "aDefaultFirewallAnd": "A default firewall and your SSH keys. No root passwords.",
-      "lockedDatabaseCopies": "Locked database copies",
-      "everyNightEachDatabase": "Every night, each database goes encrypted to a locked bucket. Nobody can delete a copy for 30 days.",
-      "liveLogsAndRollback": "Live logs and rollback",
-      "watchBuildsAndApp": "Watch builds and app logs as they happen. Roll back to any earlier deploy.",
-      "autoOrReservedResources": "Auto or reserved resources",
-      "idleAppsShareMemory": "Idle apps share memory and CPU. Apps that must stay fast get theirs reserved.",
-      "envVarsAndA": "Env vars and a release command",
-      "pasteAEnvFile": "Paste a .env file. Run migrations before traffic moves to the new version."
-    },
-    "header": {
-      "howItWorks": "How it works",
-      "questions": "Questions"
     }
   },
   "errors": {
@@ -2451,8 +2349,6 @@
       "nothingChanges": "Nothing changes.",
       "onlyAppsThatDeployFrom": "Only apps that deploy from git have a branch.",
       "otherAppsUseTheDatabase": "Other apps use the database of app \"{name}\" ({value}). End their access with unshare_app_database first: they would lose it on another server.",
-      "sendJson": "Send JSON { image, commitSha?, message? }.",
-      "sendJsonAppIsThe": "Send JSON { app, image, commitSha?, message? }. app is the app's slug or ID.",
       "serverHasNoPublicIp": "Server \"{name}\" has no public IP, so a domain cannot reach it.",
       "serverHasOfMemoryIts": "Server \"{name}\" has {formatMb} of memory. Its apps use {formatMb2}, the system keeps {formatMb3}{value}, and app \"{name2}\" needs {formatMb4}. Resize the server or lower the app's memory limit.",
       "serverHasOfMemoryReserved": "Server \"{name}\" has {formatMb} of memory. Reserved apps would hold {formatMb2}, the system keeps {formatMb3}{value}. Switch apps that mostly idle to auto, reserve less, or resize the server.",
@@ -2615,11 +2511,8 @@
       "useLowercaseLettersDigitsAnd": "Use lowercase letters, digits and underscores. Start with a letter or underscore."
     },
     "dns": {
-      "aCaaValueIsFlags": "A CAA value is \"<flags> <issue|issuewild|iodef> <value>\", e.g. 0 issue \"letsencrypt.org\".",
       "aCnameHasExactlyOne": "A CNAME has exactly one value.",
       "addAtLeastOneValue": "Add at least one value.",
-      "anMxValueIsPriority": "An MX value is \"<priority> <mail host>\", e.g. \"10 mail.example.com\".",
-      "anSrvValueIsPriority": "An SRV value is \"<priority> <weight> <port> <target>\", e.g. \"10 5 5060 sip.example.com\".",
       "enterADomainName": "Enter a domain name.",
       "enterADomainNameSuch": "Enter a domain name such as example.com.",
       "enterANameOrFor": "Enter a name, or \"@\" for the domain itself.",
@@ -2767,7 +2660,6 @@
       "useLettersDigitsDotsDashes": "Use letters, digits, dots, dashes and underscores. Start and end with a letter or digit."
     },
     "offsiteBackups": {
-      "thatIsNotTheKey": "That is not the key of a folder copy. Keys look like data/<server>/<app>/<date>.tar.gpg.",
       "theBucketAnswered": "The bucket answered {status}.",
       "theBucketCouldNotBe": "The bucket could not be reached.",
       "theTargetMustBeAn": "The target must be an absolute path to a new or empty folder. A restore never writes into an existing folder."
