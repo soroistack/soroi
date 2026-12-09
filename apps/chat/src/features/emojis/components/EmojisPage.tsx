@@ -103,7 +103,16 @@ export function EmojisPage() {
           >
             Noto Emoji
           </a>{" "}
-          by Google: images under Apache 2.0, animations under CC BY 4.0.
+          by Google: images under Apache 2.0, animations under{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-current/30 underline-offset-2 hover:decoration-current"
+          >
+            CC BY 4.0
+          </a>
+          , made smaller.
         </p>
       </div>
     </div>
