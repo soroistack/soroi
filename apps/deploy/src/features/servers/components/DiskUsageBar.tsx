@@ -45,8 +45,8 @@ export function DiskUsageBar({ usage, className }: DiskUsageBarProps) {
       {usage.tone === "ok" ? null : (
         <p className={cn("text-xs", DISK_TONE_TEXT[usage.tone])}>
           {usage.tone === "danger"
-            ? "The disk is almost full."
-            : "The disk is filling up."}{" "}
+            ? t("servers.diskUsageBar.theDiskIsAlmost")
+            : t("servers.diskUsageBar.theDiskIsFilling")}{" "}
           {t("servers.diskUsageBar.buildsFailWhenNo")}
         </p>
       )}

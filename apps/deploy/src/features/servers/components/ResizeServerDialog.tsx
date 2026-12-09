@@ -19,6 +19,7 @@ import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { Select } from "~/ui/Select";
 import { Spinner } from "~/ui/Spinner";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface ResizeServerDialogProps {
   server: ServerDetailData;
@@ -34,6 +35,7 @@ export function ResizeServerDialog({
   initialTarget,
   trigger,
 }: ResizeServerDialogProps) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -62,7 +64,7 @@ export function ResizeServerDialog({
       onSuccess: async () => {
         setOpen(false);
         toast.success(
-          `Resize of "${server.name}" queued. Soroi Deploy runs it when there is stock.`,
+          t("servers.resizeServerDialog.queued", { name: server.name }),
         );
         await queryClient.invalidateQueries({
           queryKey: trpc.servers.stockWaits.queryKey(),
@@ -107,7 +109,7 @@ export function ResizeServerDialog({
             </Button>
           )
         }
-        title={`Resize "${server.name}"`}
+        title={t("servers.resizeServerDialog.title", { name: server.name })}
         description={t("servers.resizeServerDialog.theTypeChangesOnly")}
       >
         {options.isPending ? (
@@ -124,12 +126,21 @@ export function ResizeServerDialog({
                 );
                 const stock = type.availableIn.includes(server.location)
                   ? ""
-                  : ` · out of stock${lastStock ? ` (${lastInStockLabel(lastStock, now).toLowerCase()})` : ""}`;
+                  : ` · ${
+                      lastStock
+                        ? t("servers.resizeServerDialog.outOfStockLast", { last: lastInStockLabel(t, format, lastStock, now) })
+                        : t("servers.resizeServerDialog.outOfStock")
+                    }`;
                 return {
                   value: type.name,
-                  label: `${type.name.toUpperCase()} · ${type.cores} vCPU · ${type.memoryGb} GB · ${type.diskGb} GB`,
+                  label: t("servers.resizeServerDialog.typeSpecs", {
+                    type: type.name.toUpperCase(),
+                    cores: type.cores,
+                    memory: type.memoryGb,
+                    disk: type.diskGb,
+                  }),
                   detail: price
-                    ? `${formatCents(price.monthlyCents)}/mo${stock}`
+                    ? `${t("common.perMonth", { price: format.money(price.monthlyCents) })}${stock}`
                     : stock,
                 };
               })}

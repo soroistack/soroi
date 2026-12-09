@@ -5,6 +5,7 @@ import { ActionProgress } from "~/features/operations/components/ActionProgress"
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { duration, ease } from "~/ui/motion-presets";
+import { useT } from "~/features/i18n/use-t";
 
 interface ServerPlanProgressProps {
   serverId: string;
@@ -20,6 +21,7 @@ export function ServerPlanProgress({
   planId,
   onDone,
 }: ServerPlanProgressProps) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const refresh = useMutation(trpc.servers.refresh.mutationOptions());
@@ -53,7 +55,7 @@ export function ServerPlanProgress({
     >
       <GlassPanel className="flex flex-col gap-3 p-4 sm:p-5">
         <h2 className="text-fg text-sm font-semibold">
-          {settled ? "Done" : "In progress"}
+          {settled ? "Done" : t("servers.serverPlanProgress.inProgress")}
         </h2>
         <ActionProgress
           planId={planId}

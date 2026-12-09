@@ -1,6 +1,8 @@
 import type { Plan } from "~/features/operations/operations";
 import { formatCents } from "~/features/billing/format-money";
+import { costAmount } from "~/features/operations/components/PlanCostTable";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 
 // What a plan does. A bundle shows its effects grouped by step, in run order.
 export function PlanEffects({
@@ -8,6 +10,7 @@ export function PlanEffects({
 }: {
   plan: Pick<Plan, "effects" | "steps">;
 }) {
+  const format = useFormat();
   const t = useT();
   if (!plan.steps) {
     return (
@@ -33,10 +36,8 @@ export function PlanEffects({
                 </span>
                 <span className="text-fg-muted font-mono text-xs tabular-nums">
                   {!step.paid
-                    ? "Free"
-                    : step.cost.oneOffCents
-                      ? `${formatCents(step.cost.oneOffCents)} now${step.cost.monthlyCents > 0 ? ` + ${formatCents(step.cost.monthlyCents)}/mo` : ""}`
-                      : `${formatCents(step.cost.monthlyCents)}/mo`}
+                    ? t("operations.planEffects.free")
+                    : costAmount(t, format, step.cost)}
                 </span>
               </div>
               <ul className="text-fg-muted flex list-disc flex-col gap-1 pl-4 text-[0.8125rem]">

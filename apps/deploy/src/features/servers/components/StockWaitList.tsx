@@ -14,7 +14,7 @@ import { useT } from "~/features/i18n/use-t";
 import { StockHistory } from "~/features/servers/components/StockHistory";
 import {
   STOCK_CHECK_MINUTES,
-  STOCK_WAIT_STATUS_LABELS,
+  STOCK_WAIT_STATUS_KEYS,
 } from "~/features/servers/stock-wait";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
@@ -66,7 +66,7 @@ export function StockWaitList() {
           {t("servers.stockWaitList.waitingForStock")}
         </span>
       }
-      description={`Soroi Deploy checks every ${STOCK_CHECK_MINUTES} minutes and runs each one as soon as its location has stock.`}
+      description={t("servers.stockWaitList.description", { minutes: STOCK_CHECK_MINUTES })}
     >
       <ul className="flex flex-col">
         {waits.map((wait) => {
@@ -105,7 +105,7 @@ export function StockWaitList() {
                 <StatusDot
                   status={DOT_STATUS[wait.status]}
                   showLabel
-                  label={STOCK_WAIT_STATUS_LABELS[wait.status]}
+                  label={t(STOCK_WAIT_STATUS_KEYS[wait.status])}
                 />
                 {wait.status === "done" && wait.serverId ? (
                   <Link

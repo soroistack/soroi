@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { formatCents } from "~/features/billing/format-money";
 import { Switch } from "~/ui/Switch";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface ExtraToggleProps {
   title: string;
@@ -26,6 +27,7 @@ export function ExtraToggle({
   priceNote,
   children,
 }: ExtraToggleProps) {
+  const format = useFormat();
   const disabled = monthlyCents === null;
   return (
     <div className="border-line flex flex-col gap-3 border-t py-4 first:border-t-0">
@@ -50,7 +52,7 @@ export function ExtraToggle({
               ? "—"
               : monthlyCents === 0
                 ? "Free"
-                : `${formatCents(monthlyCents)}/mo`}
+                : `${format.money(monthlyCents)}/mo`}
         </span>
       </div>
       {checked && !disabled && children ? (

@@ -4,6 +4,7 @@ import { useT } from "~/features/i18n/use-t";
 import { PlanCostTable } from "~/features/operations/components/PlanCostTable";
 import { PlanEffects } from "~/features/operations/components/PlanEffects";
 import { Button } from "~/ui/Button";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface LaunchReviewProps {
   plan: Plan;
@@ -13,6 +14,7 @@ interface LaunchReviewProps {
 
 // The exact plan with every step, cost line and the total. One approval runs all of it.
 export function LaunchReview({ plan, onBack, onLaunch }: LaunchReviewProps) {
+  const format = useFormat();
   const t = useT();
   return (
     <div className="flex flex-col gap-5">
@@ -33,8 +35,8 @@ export function LaunchReview({ plan, onBack, onLaunch }: LaunchReviewProps) {
         <Button variant="primary" size="lg" onClick={onLaunch}>
           {t("projects.launchReview.launchFor")}
           {plan.cost.oneOffCents
-            ? `${formatCents(plan.cost.oneOffCents)} now + ${formatCents(plan.cost.monthlyCents)}/mo`
-            : `${formatCents(plan.cost.monthlyCents)}/mo`}
+            ? `${format.money(plan.cost.oneOffCents)} now + ${format.money(plan.cost.monthlyCents)}/mo`
+            : `${format.money(plan.cost.monthlyCents)}/mo`}
         </Button>
       </div>
     </div>

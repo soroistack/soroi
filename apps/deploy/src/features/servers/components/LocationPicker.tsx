@@ -27,7 +27,7 @@ export function LocationPicker({
             key={location.code}
             selected={location.code === value}
             disabled={empty}
-            disabledReason="No server types are available here right now."
+            disabledReason={t("servers.locationPicker.noServerTypesAre")}
             onSelect={() => onChange(location.code)}
             className="flex-row items-center gap-3"
           >
@@ -41,8 +41,8 @@ export function LocationPicker({
               </span>
               <span className="text-fg-subtle truncate font-mono text-xs">
                 {empty
-                  ? "sold out"
-                  : `${location.availableTypes} types · ${location.networkZone}`}
+                  ? t("servers.locationPicker.soldOut")
+                  : t("servers.locationPicker.types", { count: location.availableTypes, zone: location.networkZone })}
               </span>
             </span>
           </OptionTile>

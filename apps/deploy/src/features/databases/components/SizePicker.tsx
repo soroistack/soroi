@@ -3,6 +3,7 @@ import type { DatabaseSize } from "~/features/databases/databases";
 import { formatCents } from "~/features/billing/format-money";
 import { SIZE_LABELS } from "~/features/databases/database-status";
 import { OptionTile } from "~/features/servers/components/OptionTile";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface SizePickerProps {
   sizes: DatabaseCreateOptions["sizes"];
@@ -20,6 +21,7 @@ export function SizePicker({
   value,
   onChange,
 }: SizePickerProps) {
+  const format = useFormat();
   return (
     <div
       role="radiogroup"
@@ -48,7 +50,7 @@ export function SizePicker({
                 {size.volumeGb} GB disk
               </span>
               <span className="text-fg font-mono text-sm tabular-nums">
-                {price ? `${formatCents(price.monthlyCents)}/mo` : "Not here"}
+                {price ? `${format.money(price.monthlyCents)}/mo` : "Not here"}
               </span>
             </OptionTile>
           );

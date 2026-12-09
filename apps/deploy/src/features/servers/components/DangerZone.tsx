@@ -14,22 +14,22 @@ export function DangerZone({ server, onPlanStarted }: DangerZoneProps) {
   const t = useT();
   const rows = [
     {
-      title: "Resize",
-      text: "Change vCPU, memory and disk. The server must be shut down.",
+      title: t("servers.dangerZone.resize"),
+      text: t("servers.dangerZone.changeVcpuMemoryAnd"),
       action: (
         <ResizeServerDialog server={server} onPlanStarted={onPlanStarted} />
       ),
     },
     {
-      title: "Rebuild",
-      text: "Erase the disk and install a fresh operating system. IPs stay.",
+      title: t("servers.dangerZone.rebuild"),
+      text: t("servers.dangerZone.eraseTheDiskAnd"),
       action: (
         <RebuildServerDialog server={server} onPlanStarted={onPlanStarted} />
       ),
     },
     {
-      title: "Delete",
-      text: "Delete the server, its disk and its auto-delete IPs. Volumes stay.",
+      title: t("servers.dangerZone.delete"),
+      text: t("servers.dangerZone.deleteTheServerIts"),
       action: <DeleteServerButton server={server} />,
     },
   ];
@@ -43,7 +43,7 @@ export function DangerZone({ server, onPlanStarted }: DangerZoneProps) {
       <ul className="divide-line flex flex-col divide-y">
         {rows.map((row) => (
           <li
-            key={row.title}
+            key={row.text}
             className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex flex-col gap-0.5">

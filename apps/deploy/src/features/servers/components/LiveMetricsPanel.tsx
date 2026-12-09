@@ -81,8 +81,8 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
         </h2>
         <span className="text-fg-subtle font-mono text-xs">
           {subscription.status === "error"
-            ? "telemetry unavailable"
-            : `every ${LIVE_METRICS_INTERVAL_MS / 1000}s · last 5 min`}
+            ? t("servers.liveMetricsPanel.unavailable")
+            : t("servers.liveMetricsPanel.every", { seconds: LIVE_METRICS_INTERVAL_MS / 1000 })}
         </span>
       </header>
       {server.status === "off" ? (

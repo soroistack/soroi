@@ -23,7 +23,7 @@ export function PlacementGroupPicker({
       </span>
       <Select
         items={[
-          { value: NONE, label: "None" },
+          { value: NONE, label: t("servers.placementGroupPicker.none") },
           ...groups.map((group) => ({
             value: group.id,
             label: group.name,

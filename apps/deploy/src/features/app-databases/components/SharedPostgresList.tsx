@@ -23,7 +23,7 @@ function usedByText(row: SharedPostgresRow) {
 const columns = column.columns([
   column.accessor((row) => row.serverName, {
     id: "name",
-    header: "Name",
+    header: () => <Msg id="table.name" />,
     cell: (info) => (
       <span className="flex min-w-0 flex-col">
         <span className="text-fg truncate">
@@ -42,7 +42,7 @@ const columns = column.columns([
     ),
   }),
   column.accessor("status", {
-    header: "Status",
+    header: () => <Msg id="table.status" />,
     cell: (info) => {
       const view = instanceView(info.getValue(), info.row.original.up);
       return <StatusDot status={view.dot} label={view.label} />;
@@ -50,25 +50,25 @@ const columns = column.columns([
   }),
   column.accessor((row) => row.version, {
     id: "kind",
-    header: "Type",
+    header: () => <Msg id="table.type" />,
     meta: { hideOnMobile: true },
     cell: (info) =>
       `Postgres ${info.getValue()} · ${formatMb(info.row.original.memoryMb)}`,
   }),
   column.accessor((row) => row.location ?? "", {
     id: "location",
-    header: "Location",
+    header: () => <Msg id="table.location" />,
     meta: { hideOnMobile: true },
     cell: (info) => findLocation(info.getValue())?.city ?? info.getValue(),
   }),
   column.accessor("sizeBytes", {
-    header: "Used",
+    header: () => <Msg id="table.used" />,
     meta: { mono: true, hideOnMobile: true },
     cell: (info) => formatBytes(info.getValue()),
   }),
   column.accessor((row) => row.lastBackupAt?.getTime() ?? 0, {
     id: "lastBackup",
-    header: "Last backup",
+    header: () => <Msg id="table.lastBackup" />,
     meta: { hideOnMobile: true },
     cell: (info) => {
       const row = info.row.original;
@@ -89,7 +89,7 @@ const columns = column.columns([
   }),
   column.accessor(() => 0, {
     id: "price",
-    header: "Per month",
+    header: () => <Msg id="table.perMonth" />,
     meta: { mono: true, align: "end" },
     cell: () => "Free",
   }),

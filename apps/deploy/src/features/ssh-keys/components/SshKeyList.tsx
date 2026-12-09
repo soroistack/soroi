@@ -21,18 +21,18 @@ const createdFormat = new Intl.DateTimeFormat("en-GB", {
 const column = createDataTableColumns<SshKeyRow>();
 
 const columns = column.columns([
-  column.accessor("name", { header: "Name" }),
+  column.accessor("name", { header: () => <Msg id="table.name" /> }),
   column.accessor("algorithm", {
-    header: "Type",
+    header: () => <Msg id="table.type" />,
     meta: { hideOnMobile: true },
     cell: (info) => <Badge mono>{info.getValue() ?? "unknown"}</Badge>,
   }),
   column.accessor("fingerprint", {
-    header: "Fingerprint",
+    header: () => <Msg id="table.fingerprint" />,
     meta: { mono: true, hideOnMobile: true },
   }),
   column.accessor("createdAt", {
-    header: "Created",
+    header: () => <Msg id="table.created" />,
     meta: { mono: true },
     cell: (info) => createdFormat.format(info.getValue()),
   }),

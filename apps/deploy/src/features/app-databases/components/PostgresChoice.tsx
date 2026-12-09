@@ -1,6 +1,7 @@
 import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
+import { useFormat } from "~/features/i18n/use-t";
 
 export type PostgresKind = "shared" | "dedicated";
 
@@ -27,6 +28,7 @@ export function PostgresChoice({
   sharedNote,
   sharedOff,
 }: PostgresChoiceProps) {
+  const format = useFormat();
   const t = useT();
   const dedicatedOff = dedicatedCents === null || dedicatedNote !== undefined;
   return (
@@ -49,7 +51,7 @@ export function PostgresChoice({
             detail:
               dedicatedCents === null
                 ? "Not available here"
-                : `${formatCents(dedicatedCents)}/mo`,
+                : `${format.money(dedicatedCents)}/mo`,
             disabled: dedicatedOff,
           },
         ]}

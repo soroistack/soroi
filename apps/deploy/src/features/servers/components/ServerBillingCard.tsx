@@ -6,8 +6,10 @@ import {
 import { useT } from "~/features/i18n/use-t";
 import { Card } from "~/ui/Card";
 import { NumberTicker } from "~/ui/NumberTicker";
+import { useFormat } from "~/features/i18n/use-t";
 
 export function ServerBillingCard({ server }: { server: ServerDetailData }) {
+  const format = useFormat();
   const t = useT();
   const { lines, monthToDateCents } = server.billing;
   const hourly = lines.reduce((sum, line) => sum + line.hourlyMillicents, 0);
@@ -25,7 +27,7 @@ export function ServerBillingCard({ server }: { server: ServerDetailData }) {
           <span className="text-fg text-2xl">
             <NumberTicker
               value={monthToDateCents / 100}
-              format={(value) => formatCents(Math.round(value * 100))}
+              format={(value) => format.money(Math.round(value * 100))}
             />
           </span>
         </div>
@@ -36,11 +38,11 @@ export function ServerBillingCard({ server }: { server: ServerDetailData }) {
           <span className="text-fg font-mono tabular-nums">
             {server.monthlyCents === null
               ? "—"
-              : formatCents(server.monthlyCents)}
+              : format.money(server.monthlyCents)}
           </span>
           {hourly > 0 ? (
             <span className="text-fg-subtle font-mono text-xs tabular-nums">
-              {formatHourlyMillicents(hourly)}
+              {format.perHour(hourly)}
             </span>
           ) : null}
         </div>
@@ -51,7 +53,7 @@ export function ServerBillingCard({ server }: { server: ServerDetailData }) {
             <div key={line.label} className="flex justify-between gap-4">
               <dt className="text-fg-muted">{line.label}</dt>
               <dd className="text-fg font-mono tabular-nums">
-                {formatCents(line.monthlyCents)}
+                {format.money(line.monthlyCents)}
               </dd>
             </div>
           ))}

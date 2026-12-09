@@ -14,11 +14,13 @@ import { Card } from "~/ui/Card";
 import { EmptyState } from "~/ui/EmptyState";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
+import { useFormat } from "~/features/i18n/use-t";
 
 const NOTE =
   "Estimate from current list prices, excluding VAT. Servers are billed by the hour, capped at the monthly price. Your invoice is the final word.";
 
 export function CostsPage() {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.costs.overview.queryOptions());
@@ -65,7 +67,7 @@ export function CostsPage() {
                 {t("costs.costsPage.totalPerMonth")}
               </span>
               <span className="text-fg font-mono text-2xl tabular-nums sm:text-3xl">
-                {formatCents(
+                {format.money(
                   prices.totalCents + (dokkrServer?.monthlyCents ?? 0),
                 )}
               </span>
@@ -94,7 +96,7 @@ export function CostsPage() {
                 <span className="text-fg shrink-0 font-mono tabular-nums">
                   {dokkrServer.monthlyCents === null
                     ? "Not in the price list"
-                    : formatCents(dokkrServer.monthlyCents)}
+                    : format.money(dokkrServer.monthlyCents)}
                 </span>
               </div>
             </Card>

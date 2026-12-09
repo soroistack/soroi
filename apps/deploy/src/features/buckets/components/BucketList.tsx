@@ -28,7 +28,7 @@ const column = createDataTableColumns<BucketRowView>();
 
 const columns = column.columns([
   column.accessor("name", {
-    header: "Name",
+    header: () => <Msg id="table.name" />,
     meta: { mono: true },
     cell: (info) => (
       <span className="inline-flex items-center gap-2">
@@ -42,12 +42,12 @@ const columns = column.columns([
     ),
   }),
   column.accessor("location", {
-    header: "Location",
+    header: () => <Msg id="table.location" />,
     cell: (info) => bucketLocationLabel(info.getValue()),
   }),
   column.accessor((row) => row.apps.length, {
     id: "apps",
-    header: "Apps",
+    header: () => <Msg id="table.apps" />,
     cell: (info) => {
       const apps = info.row.original.apps;
       if (apps.length === 0)
@@ -78,7 +78,7 @@ const columns = column.columns([
     },
   }),
   column.accessor("createdAt", {
-    header: "Created",
+    header: () => <Msg id="table.created" />,
     meta: { mono: true, hideOnMobile: true },
     cell: (info) => createdFormat.format(info.getValue()),
   }),

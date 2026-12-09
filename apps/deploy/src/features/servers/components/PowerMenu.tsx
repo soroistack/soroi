@@ -13,10 +13,18 @@ import {
 import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
-import { POWER_COMMAND_LABELS } from "~/features/servers/servers";
+import type { MessageKey } from "~/features/i18n/messages";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { DropdownMenu } from "~/ui/DropdownMenu";
+
+const POWER_LABEL_KEYS: Record<PowerCommand, MessageKey> = {
+  poweron: "servers.power.poweron",
+  shutdown: "servers.power.shutdown",
+  reboot: "servers.power.reboot",
+  reset: "servers.power.reset",
+  poweroff: "servers.power.poweroff",
+};
 
 interface PowerMenuProps {
   server: ServerDetailData;
@@ -39,7 +47,7 @@ export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
     enabled: boolean,
     tone?: "danger",
   ): DropdownMenuItem => ({
-    label: POWER_COMMAND_LABELS[command],
+    label: t(POWER_LABEL_KEYS[command]),
     icon,
     tone,
     disabled: busy || !enabled,
@@ -65,7 +73,7 @@ export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
           item("shutdown", PowerOff, running),
           item("reboot", RefreshCw, running),
           { kind: "separator" },
-          { kind: "label", label: "Cuts the power at once" },
+          { kind: "label", label: t("servers.powerMenu.cutsThePowerAt") },
           item("reset", RotateCcw, running, "danger"),
           item("poweroff", Zap, !off, "danger"),
         ]}
@@ -73,7 +81,7 @@ export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
       <PlanConfirmDialog
         change={flow}
         confirmLabel={(plan) =>
-          plan.summary.startsWith("Reset") ? "Reset server" : "Power off server"
+          plan.summary.startsWith("Reset") ? t("servers.powerMenu.resetServer") : t("servers.powerMenu.powerOffServer")
         }
       />
     </>

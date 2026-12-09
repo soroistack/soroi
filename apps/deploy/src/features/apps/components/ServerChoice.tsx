@@ -5,6 +5,7 @@ import { NEW_SERVER } from "~/features/apps/components/new-app-form";
 import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface ServerChoiceProps {
   stack: StackOverview;
@@ -23,6 +24,7 @@ export function ServerChoice({
   newServerCents,
   newServerDisabled,
 }: ServerChoiceProps) {
+  const format = useFormat();
   const t = useT();
   const appServers = stack.servers.filter(
     (server) => server.appServer && server.appServer.status !== "failed",
@@ -77,7 +79,7 @@ export function ServerChoice({
           {newServerCents !== null ? (
             <span className="text-fg-muted font-mono text-xs">
               {t("apps.serverChoice.mo", {
-                cents: formatCents(newServerCents),
+                cents: format.money(newServerCents),
               })}
             </span>
           ) : null}

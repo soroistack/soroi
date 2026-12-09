@@ -57,12 +57,15 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
 
   return (
     <Card
-      title={`Apps on this server (${appCount})`}
+      title={t("servers.serverAppsCard.title", { count: appCount })}
       description={
         data.appServer && data.totals.samples > 0
-          ? `Last 24 h: CPU ${Math.round(data.totals.cpuAvgPercent)}% and memory ${Math.round(data.totals.memoryAvgPercent)}% on average.`
+          ? t("servers.serverAppsCard.average", {
+              cpu: Math.round(data.totals.cpuAvgPercent),
+              memory: Math.round(data.totals.memoryAvgPercent),
+            })
           : data.appServer
-            ? "Docker, HTTPS and the Soroi Deploy agent run here. Many small apps can share it."
+            ? t("servers.serverAppsCard.dockerHttpsAndThe")
             : undefined
       }
       actions={data.appServer ? newApp : undefined}

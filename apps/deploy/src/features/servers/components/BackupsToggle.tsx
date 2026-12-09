@@ -35,7 +35,7 @@ export function BackupsToggle({ server, onPlanStarted }: BackupsToggleProps) {
       <PlanConfirmDialog
         change={flow}
         confirmLabel={
-          server.backups ? "Turn off and delete backups" : "Turn on backups"
+          server.backups ? t("servers.backupsToggle.turnOffAndDelete") : t("servers.backupsToggle.turnOnBackups")
         }
       />
     </>

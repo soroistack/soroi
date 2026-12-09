@@ -912,7 +912,8 @@
       "vatIsAddedAt": "VAT is added at checkout based on your billing address."
     },
     "planEffects": {
-      "stepsRunInThis": "Steps run in this order. If one fails, Soroi Deploy stops there and keeps what the earlier steps made. Nothing is undone automatically."
+      "stepsRunInThis": "Steps run in this order. If one fails, Soroi Deploy stops there and keeps what the earlier steps made. Nothing is undone automatically.",
+      "free": "Free"
     }
   },
   "patching": {
@@ -963,14 +964,23 @@
   },
   "servers": {
     "backupsToggle": {
-      "dailyBackups": "Daily backups"
+      "dailyBackups": "Daily backups",
+      "turnOffAndDelete": "Turn off and delete backups",
+      "turnOnBackups": "Turn on backups"
     },
     "dangerZone": {
       "dangerZone": "Danger zone",
-      "eachChangeShowsIts": "Each change shows its exact plan before it runs."
+      "eachChangeShowsIts": "Each change shows its exact plan before it runs.",
+      "resize": "Resize",
+      "changeVcpuMemoryAnd": "Change vCPU, memory and disk. The server must be shut down.",
+      "rebuild": "Rebuild",
+      "eraseTheDiskAnd": "Erase the disk and install a fresh operating system. IPs stay.",
+      "delete": "Delete",
+      "deleteTheServerIts": "Delete the server, its disk and its auto-delete IPs. Volumes stay."
     },
     "deleteServerButton": {
-      "deleteServer": "Delete server"
+      "deleteServer": "Delete server",
+      "deleting": "Server “{name}” is being deleted."
     },
     "diskChoice": {
       "disk": "Disk",
@@ -982,7 +992,9 @@
     "diskUsageBar": {
       "diskUsed": "Disk used",
       "gbFree": "{label} · {memoryGb} GB free",
-      "buildsFailWhenNo": "Builds fail when no space is left. Remove apps you do not use, or resize the server with a bigger disk."
+      "buildsFailWhenNo": "Builds fail when no space is left. Remove apps you do not use, or resize the server with a bigger disk.",
+      "theDiskIsAlmost": "The disk is almost full.",
+      "theDiskIsFilling": "The disk is filling up."
     },
     "launchServerWizard": {
       "launchServer": "Launch server",
@@ -992,9 +1004,7 @@
       "sshKeys": "SSH keys",
       "theseKeysCanLog": "These keys can log in as root.",
       "networkingFirewallsAndBackups": "Networking, firewalls and backups",
-      "changeThemLaterUnder": "Change them later under",
       "firewallsAreOnBy": "Firewalls are on by default.",
-      "firewalls": "Firewalls",
       "name": "Name",
       "alsoTheHostnameLowercase": "Also the hostname. Lowercase letters, digits and hyphens.",
       "serverName": "Server name",
@@ -1010,7 +1020,8 @@
       "about": "about",
       "hBilledHourlyCapped": "/h, billed hourly, capped monthly",
       "launchServer": "Launch server",
-      "queueLaunch": "Queue launch"
+      "queueLaunch": "Queue launch",
+      "youReviewTheExact": "You review the exact plan before anything runs."
     },
     "liveMetricsPanel": {
       "liveTelemetry": "Live telemetry",
@@ -1019,10 +1030,15 @@
       "networkIn": "Network in",
       "networkOut": "Network out",
       "memoryUsedLast24": "Memory used, last 24 hours",
-      "diskUsedLast24": "Disk used, last 24 hours"
+      "diskUsedLast24": "Disk used, last 24 hours",
+      "unavailable": "telemetry unavailable",
+      "every": "every {seconds}s · last 5 min"
     },
     "locationPicker": {
-      "location": "Location"
+      "location": "Location",
+      "noServerTypesAre": "No server types are available here right now.",
+      "soldOut": "sold out",
+      "types": "{count, plural, one {# type} other {# types}} · {zone}"
     },
     "metricsHistory": {
       "history": "History"
@@ -1036,10 +1052,14 @@
       "diskUsed": "Disk used"
     },
     "placementGroupPicker": {
-      "placementGroup": "Placement group"
+      "placementGroup": "Placement group",
+      "none": "None"
     },
     "powerMenu": {
-      "power": "Power"
+      "power": "Power",
+      "cutsThePowerAt": "Cuts the power at once",
+      "resetServer": "Reset server",
+      "powerOffServer": "Power off server"
     },
     "privateNetworkPicker": {
       "privateNetwork": "Private network",
@@ -1053,14 +1073,16 @@
       "pickAnImage": "Pick an image",
       "cancel": "Cancel",
       "reviewRebuild": "Review rebuild",
-      "rebuildServer": "Rebuild server"
+      "rebuildServer": "Rebuild server",
+      "title": "Rebuild “{name}”"
     },
     "renameServerDialog": {
       "rename": "Rename",
       "renameServer": "Rename server",
       "theOsHostnameOn": "The OS hostname on the server stays as it is.",
       "name": "Name",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "renamed": "Renamed to “{name}”."
     },
     "resizeServerDialog": {
       "resize": "Resize",
@@ -1072,7 +1094,12 @@
       "queueResize": "Queue resize",
       "shutDownServer": "Shut down server",
       "reviewResize": "Review resize",
-      "resizeServer": "Resize server"
+      "resizeServer": "Resize server",
+      "queued": "Resize of “{name}” queued. Soroi Deploy runs it when there is stock.",
+      "title": "Resize “{name}”",
+      "outOfStockLast": "out of stock ({last})",
+      "outOfStock": "out of stock",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
     },
     "serverAppsCard": {
       "newApp": "New app",
@@ -1081,7 +1108,10 @@
       "appsUseTheSystem": "· apps use {mb}, the system keeps {mb2},",
       "freeOf": "free of {mb}",
       "noAppsHereYet": "No apps here yet.",
-      "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}"
+      "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Apps on this server ({count})",
+      "average": "Last 24 h: CPU {cpu}% and memory {memory}% on average.",
+      "dockerHttpsAndThe": "Docker, HTTPS and the Soroi Deploy agent run here. Many small apps can share it."
     },
     "serverBillingCard": {
       "billing": "Billing",
@@ -1107,11 +1137,21 @@
       "privateNetworks": "Private networks",
       "firewalls": "Firewalls",
       "volumes": "Volumes",
-      "gb": "{sizeGb} GB"
+      "gb": "{sizeGb} GB",
+      "address": "{family} address"
     },
     "serverSpecsCard": {
       "specs": "Specs",
-      "dailyBackups": "Daily backups"
+      "dailyBackups": "Daily backups",
+      "type": "Type",
+      "memory": "Memory",
+      "disk": "Disk",
+      "architecture": "Architecture",
+      "image": "Image",
+      "customImage": "Custom image",
+      "created": "Created",
+      "window": "Window {window} UTC",
+      "off": "Off"
     },
     "serverSshCard": {
       "ssh": "SSH",
@@ -1126,7 +1166,12 @@
     },
     "serverTypeTile": {
       "mo": "/mo",
-      "outOfStockQueue": "Out of stock · queue"
+      "outOfStockQueue": "Out of stock · queue",
+      "notAvailableIn": "Not available in {city} right now.",
+      "disk": "Disk",
+      "traffic": "Traffic",
+      "locked": "Locked",
+      "notIn": "Not in {city}"
     },
     "serverUsageBars": {
       "cpu": "CPU {label}",
@@ -1134,7 +1179,8 @@
       "diskGbFree": "Disk {label} · {round}% · {memoryGb} GB free",
       "cpu2": "CPU",
       "mem": "Mem",
-      "disk": "Disk"
+      "disk": "Disk",
+      "used": "{name} {percent}% used"
     },
     "sshKeyPicker": {
       "soroiDeployNeverSets": "Soroi Deploy never sets a root password, so you need a key to log in."
@@ -1142,7 +1188,8 @@
     "stockHistory": {
       "loadingStockHistory": "Loading stock history…",
       "stockHistoryIsUnavailable": "Stock history is unavailable right now.",
-      "latestInStockUtc": "Latest in stock, UTC"
+      "latestInStockUtc": "Latest in stock, UTC",
+      "label": "When it was in stock in the last {days} days"
     },
     "stockWaitList": {
       "waitingForStock": "Waiting for stock",
@@ -1151,7 +1198,8 @@
       "failed": "Failed: {error}",
       "open": "Open",
       "history": "History",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "description": "Soroi Deploy checks every {minutes} minutes and runs each one as soon as its location has stock."
     },
     "volumePicker": {
       "noFreeVolumeIn": "No free volume in {city}. Volumes attach only to servers in their own location.",
@@ -1159,6 +1207,81 @@
     },
     "firewallPicker": {
       "noRules": "no rules: blocks all inbound traffic"
+    },
+    "launch": {
+      "typeServer": "{type} server",
+      "backups": "Backups",
+      "primaryIpv4": "Primary IPv4",
+      "primaryIpv6": "Primary IPv6",
+      "pickALocation": "Pick a location.",
+      "pickTypeIn": "Pick a server type that is available in {city}.",
+      "noUbuntu": "No Ubuntu image is available for {type}.",
+      "addOrPickAn": "Add or pick an SSH key.",
+      "turnOnIpv4Or": "Turn on IPv4 or IPv6, or pick a private network, so you can reach the server.",
+      "checkTheName": "Check the name.",
+      "launching": "Launching “{name}”.",
+      "queued": "Queued “{name}”. Soroi Deploy launches it when {city} has stock.",
+      "firewallsX86": "“{name}” allows SSH (22) and ping, “web” allows HTTP (80) and HTTPS (443). All other inbound traffic is blocked, and outbound mail ports are closed.",
+      "firewallsArm": "“{name}” allows SSH (22) and ping. All other inbound traffic is blocked.",
+      "changeLater": "Change them later under <link>Firewalls</link>.",
+      "privateNetworkZone": "Servers in {zone} talk over it without public traffic.",
+      "privateNetworkSameZone": "Servers in the same zone talk over it without public traffic.",
+      "location": "Location",
+      "type": "Type",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Boot",
+      "network": "Network",
+      "firewalls": "Firewalls",
+      "volumes": "Volumes",
+      "placement": "Placement",
+      "name": "Name",
+      "queueHint": "Out of stock in {city}. Soroi Deploy launches it as soon as there is stock, checking every {minutes} minutes. Billing starts only then.",
+      "queueTitle": "Queue “{name}”?",
+      "queueDescription": "{type} is out of stock in {city}. Soroi Deploy checks every {minutes} minutes and launches the server as soon as there is stock. Billing starts only then.",
+      "thisType": "This type",
+      "perMonth": "Per month"
+    },
+    "networkOptions": {
+      "publicIpv4": "Public IPv4",
+      "reachableFromEverywhereApps": "Reachable from everywhere. Apps and domains need it.",
+      "publicIpv6": "Public IPv6",
+      "dailyBackups": "Daily backups",
+      "backupsHint": "Keeps the last 7. Adds {percent}% to the server price.",
+      "free": "free"
+    },
+    "power": {
+      "poweron": "Power on",
+      "shutdown": "Shut down",
+      "reboot": "Reboot",
+      "reset": "Reset",
+      "poweroff": "Power off"
+    },
+    "serverPlanProgress": {
+      "inProgress": "In progress"
+    },
+    "serverSummaryStrip": {
+      "servers": "Servers",
+      "running": "Running",
+      "monthlyRunRate": "Monthly run-rate"
+    },
+    "stockStatus": {
+      "waiting": "Waiting for stock",
+      "launching": "Launching",
+      "stopping": "Shutting down",
+      "resizing": "Resizing",
+      "starting": "Starting",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "stock": {
+      "briefly": "briefly",
+      "forMinutes": "for {minutes} min",
+      "forHours": "for {hours} h",
+      "lastInStock": "Last in stock {ago}",
+      "lastInStockFor": "Last in stock {ago}, {spell}",
+      "notSeenSince": "Not seen in stock since {day}",
+      "noHistory": "No stock history yet"
     }
   },
   "shell": {
@@ -1335,5 +1458,28 @@
   },
   "language": {
     "label": "Language"
+  },
+  "table": {
+    "name": "Name",
+    "status": "Status",
+    "type": "Type",
+    "location": "Location",
+    "used": "Used",
+    "lastBackup": "Last backup",
+    "perMonth": "Per month",
+    "apps": "Apps",
+    "created": "Created",
+    "inboundRules": "Inbound rules",
+    "outboundRules": "Outbound rules",
+    "servers": "Servers",
+    "usage": "Usage",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Fingerprint"
+  },
+  "common": {
+    "exclVat": "{price}, excl. VAT",
+    "perMonth": "{price}/mo",
+    "now": "{price} now"
   }
 }

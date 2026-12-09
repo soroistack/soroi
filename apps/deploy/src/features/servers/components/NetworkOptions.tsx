@@ -1,5 +1,9 @@
+import type { Format } from "~/features/i18n/format";
+import type { Translate } from "~/features/i18n/translator";
 import { formatCents } from "~/features/billing/format-money";
 import { Switch } from "~/ui/Switch";
+import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface NetworkOptionsProps {
   value: { publicIpv4: boolean; publicIpv6: boolean; backups: boolean };
@@ -14,9 +18,11 @@ interface NetworkOptionsProps {
   ) => void;
 }
 
-function price(cents: number | null) {
+function price(t: Translate, format: Format, cents: number | null) {
   if (cents === null) return "—";
-  return cents === 0 ? "free" : `+${formatCents(cents)}/mo`;
+  return cents === 0
+    ? t("servers.networkOptions.free")
+    : `+${t("common.perMonth", { price: format.money(cents) })}`;
 }
 
 export function NetworkOptions({
@@ -25,23 +31,25 @@ export function NetworkOptions({
   backupPercent,
   onChange,
 }: NetworkOptionsProps) {
+  const format = useFormat();
+  const t = useT();
   const rows = [
     {
       key: "publicIpv4" as const,
-      label: "Public IPv4",
-      hint: "Reachable from everywhere. Apps and domains need it.",
+      label: t("servers.networkOptions.publicIpv4"),
+      hint: t("servers.networkOptions.reachableFromEverywhereApps"),
       cents: prices.ipv4,
     },
     {
       key: "publicIpv6" as const,
-      label: "Public IPv6",
+      label: t("servers.networkOptions.publicIpv6"),
       hint: "A /64 network for the server.",
       cents: prices.ipv6,
     },
     {
       key: "backups" as const,
-      label: "Daily backups",
-      hint: `Keeps the last 7. Adds ${backupPercent}% to the server price.`,
+      label: t("servers.networkOptions.dailyBackups"),
+      hint: t("servers.networkOptions.backupsHint", { percent: backupPercent }),
       cents: prices.backups,
     },
   ];
@@ -64,7 +72,7 @@ export function NetworkOptions({
             }
           />
           <span className="text-fg-muted shrink-0 font-mono text-xs tabular-nums">
-            {price(row.cents)}
+            {price(t, format, row.cents)}
           </span>
         </li>
       ))}

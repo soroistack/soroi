@@ -10,17 +10,18 @@ import { DataTable } from "~/ui/DataTable";
 import { EmptyState } from "~/ui/EmptyState";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
+import { Msg } from "~/features/i18n/components/Msg";
 
 const column = createDataTableColumns<FirewallRow>();
 
 const columns = column.columns([
-  column.accessor("name", { header: "Name" }),
+  column.accessor("name", { header: () => <Msg id="table.name" /> }),
   column.accessor(
     (firewall) =>
       firewall.rules.filter((rule) => rule.direction === "in").length,
     {
       id: "inbound",
-      header: "Inbound rules",
+      header: () => <Msg id="table.inboundRules" />,
       meta: { mono: true, align: "end" },
     },
   ),
@@ -29,13 +30,13 @@ const columns = column.columns([
       firewall.rules.filter((rule) => rule.direction === "out").length,
     {
       id: "outbound",
-      header: "Outbound rules",
+      header: () => <Msg id="table.outboundRules" />,
       meta: { mono: true, align: "end", hideOnMobile: true },
     },
   ),
   column.accessor((firewall) => firewall.servers.length, {
     id: "servers",
-    header: "Servers",
+    header: () => <Msg id="table.servers" />,
     meta: { mono: true, align: "end" },
   }),
 ]);

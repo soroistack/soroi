@@ -1,23 +1,29 @@
 import type { PlanCost } from "~/features/operations/operations";
-import { formatCents } from "~/features/billing/format-money";
+import type { Format } from "~/features/i18n/format";
+import type { Translate } from "~/features/i18n/translator";
 import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface PlanCostTableProps {
   cost: PlanCost;
   className?: string;
 }
 
-function lineAmount(line: PlanCost["lines"][number]) {
-  if (!line.oneOffCents) return formatCents(line.monthlyCents);
-  const once = `${formatCents(line.oneOffCents)} now`;
-  return line.monthlyCents > 0
-    ? `${once} + ${formatCents(line.monthlyCents)}/mo`
-    : once;
+export function costAmount(
+  t: Translate,
+  format: Format,
+  cost: { oneOffCents?: number | null; monthlyCents: number },
+) {
+  const monthly = t("common.perMonth", { price: format.money(cost.monthlyCents) });
+  if (!cost.oneOffCents) return monthly;
+  const once = t("common.now", { price: format.money(cost.oneOffCents) });
+  return cost.monthlyCents > 0 ? `${once} + ${monthly}` : once;
 }
 
 // The cost lines of a plan and their totals. Never animated: the person reads it before approving.
 export function PlanCostTable({ cost, className }: PlanCostTableProps) {
+  const format = useFormat();
   const t = useT();
   if (cost.lines.length === 0) return null;
   const oneOff = cost.oneOffCents ?? 0;
@@ -31,7 +37,7 @@ export function PlanCostTable({ cost, className }: PlanCostTableProps) {
           >
             <dt className="text-fg-muted">{line.label}</dt>
             <dd className="text-fg font-mono tabular-nums">
-              {lineAmount(line)}
+              {line.oneOffCents ? costAmount(t, format, line) : format.money(line.monthlyCents)}
             </dd>
           </div>
         ))}
@@ -41,7 +47,7 @@ export function PlanCostTable({ cost, className }: PlanCostTableProps) {
               {t("operations.planCostTable.chargedNowOnceExcl")}
             </dt>
             <dd className="text-fg font-mono font-medium tabular-nums">
-              {formatCents(oneOff)}
+              {format.money(oneOff)}
             </dd>
           </div>
         ) : null}
@@ -56,7 +62,7 @@ export function PlanCostTable({ cost, className }: PlanCostTableProps) {
               {t("operations.planCostTable.perMonthExclVat")}
             </dt>
             <dd className="text-fg font-mono font-medium tabular-nums">
-              {formatCents(cost.monthlyCents)}
+              {format.money(cost.monthlyCents)}
             </dd>
           </div>
         ) : null}

@@ -2,8 +2,10 @@ import type { ServerCostView } from "~/features/costs/cost-types";
 import { Link } from "@tanstack/react-router";
 import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 
 export function ServerCostRow({ server }: { server: ServerCostView }) {
+  const format = useFormat();
   const t = useT();
   return (
     <li className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
@@ -22,7 +24,7 @@ export function ServerCostRow({ server }: { server: ServerCostView }) {
           </span>
         </div>
         <span className="text-fg shrink-0 font-mono tabular-nums">
-          {formatCents(server.monthlyCents)}
+          {format.money(server.monthlyCents)}
         </span>
       </div>
       <dl className="flex flex-col gap-1 text-sm">
@@ -33,7 +35,7 @@ export function ServerCostRow({ server }: { server: ServerCostView }) {
           >
             <dt className="text-fg-muted min-w-0 truncate">{part.label}</dt>
             <dd className="text-fg-muted shrink-0 font-mono tabular-nums">
-              {formatCents(part.monthlyCents)}
+              {format.money(part.monthlyCents)}
             </dd>
           </div>
         ))}

@@ -10,6 +10,8 @@ import { ChevronRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { formatCents } from "~/features/billing/format-money";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
+import { useMessage } from "~/features/i18n/message-catalog";
+import { Rich } from "~/features/i18n/components/Rich";
 import { useT } from "~/features/i18n/use-t";
 import { LOCATION_CODES } from "~/features/locations/locations";
 import { networkZoneOf } from "~/features/networks/networks";
@@ -31,6 +33,7 @@ import { ConfirmDialog } from "~/ui/ConfirmDialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { PageHeader } from "~/ui/PageHeader";
+import { useFormat } from "~/features/i18n/use-t";
 
 const HOURS_PER_MONTH = 730;
 // Only x86 Ubuntu becomes an app server, so the wizard offers no other boot source for now.
@@ -41,6 +44,8 @@ function isLocationCode(code: string): code is LocationCode {
 }
 
 export function LaunchServerWizard() {
+  const format = useFormat();
+  const message = useMessage();
   const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -161,19 +166,19 @@ export function LaunchServerWizard() {
     ...(price && type
       ? [
           {
-            label: `${type.name.toUpperCase()} server`,
+            label: t("servers.launch.typeServer", { type: type.name.toUpperCase() }),
             monthlyCents: price.monthlyCents,
           },
         ]
       : []),
     ...(network.backups && backupCents !== null
-      ? [{ label: "Backups", monthlyCents: backupCents }]
+      ? [{ label: t("servers.launch.backups"), monthlyCents: backupCents }]
       : []),
     ...(network.publicIpv4 && ipv4
-      ? [{ label: "Primary IPv4", monthlyCents: ipv4.monthlyCents }]
+      ? [{ label: t("servers.launch.primaryIpv4"), monthlyCents: ipv4.monthlyCents }]
       : []),
     ...(network.publicIpv6 && ipv6
-      ? [{ label: "Primary IPv6", monthlyCents: ipv6.monthlyCents }]
+      ? [{ label: t("servers.launch.primaryIpv6"), monthlyCents: ipv6.monthlyCents }]
       : []),
   ];
   const ipMonthly =
@@ -187,17 +192,17 @@ export function LaunchServerWizard() {
   const queued = queueableIn(type, location);
   const monthlyCents = lines.reduce((sum, line) => sum + line.monthlyCents, 0);
   const blocker = !isLocationCode(location)
-    ? "Pick a location."
+    ? t("servers.launch.pickALocation")
     : !type || !price || !(type.availableIn.includes(location) || queued)
-      ? `Pick a server type that is available in ${city}.`
+      ? t("servers.launch.pickTypeIn", { city })
       : !imageVersion
-        ? `No Ubuntu image is available for ${type.name.toUpperCase()}.`
+        ? t("servers.launch.noUbuntu", { type: type.name.toUpperCase() })
         : sshKeyIds.length === 0
-          ? "Add or pick an SSH key."
+          ? t("servers.launch.addOrPickAn")
           : !network.publicIpv4 && !network.publicIpv6 && !privateNetwork
-            ? "Turn on IPv4 or IPv6, or pick a private network, so you can reach the server."
+            ? t("servers.launch.turnOnIpv4Or")
             : !nameCheck.success
-              ? (nameCheck.error.issues[0]?.message ?? "Check the name.")
+              ? (message(nameCheck.error.issues[0]?.message ?? "") || t("servers.launch.checkTheName"))
               : null;
 
   const flow = usePlannedChange(trpc.servers, {
@@ -207,7 +212,7 @@ export function LaunchServerWizard() {
       });
       const created = result as { id?: string } | null;
       if (!created?.id) return;
-      toast.success(`Launching "${serverName}".`);
+      toast.success(t("servers.launch.launching", { name: serverName }));
       void navigate({
         to: "/servers/$serverId",
         params: { serverId: created.id },
@@ -220,7 +225,7 @@ export function LaunchServerWizard() {
     trpc.servers.queueForStock.mutationOptions({
       onSuccess: async () => {
         toast.success(
-          `Queued "${serverName}". Soroi Deploy launches it when ${city} has stock.`,
+          t("servers.launch.queued", { name: serverName, city }),
         );
         await queryClient.invalidateQueries({
           queryKey: trpc.servers.stockWaits.queryKey(),
@@ -360,13 +365,18 @@ export function LaunchServerWizard() {
                   {t("servers.launchServerWizard.firewallsAreOnBy")}
                 </span>{" "}
                 {architecture === "x86"
-                  ? `"${DEFAULT_FIREWALL_NAME}" allows SSH (22) and ping, "web" allows HTTP (80) and HTTPS (443). All other inbound traffic is blocked, and outbound mail ports are closed.`
-                  : `"${DEFAULT_FIREWALL_NAME}" allows SSH (22) and ping. All other inbound traffic is blocked.`}{" "}
-                {t("servers.launchServerWizard.changeThemLaterUnder")}
-                <Link to="/firewalls" className="text-fg underline">
-                  {t("servers.launchServerWizard.firewalls")}
-                </Link>
-                .
+                  ? t("servers.launch.firewallsX86", { name: DEFAULT_FIREWALL_NAME })
+                  : t("servers.launch.firewallsArm", { name: DEFAULT_FIREWALL_NAME })}{" "}
+                <Rich
+                  id="servers.launch.changeLater"
+                  tags={{
+                    link: (children) => (
+                      <Link to="/firewalls" className="text-fg underline">
+                        {children}
+                      </Link>
+                    ),
+                  }}
+                />
               </p>
             </div>
           </WizardStep>
@@ -404,7 +414,11 @@ export function LaunchServerWizard() {
               <WizardStep
                 step={6}
                 title={t("servers.launchServerWizard.privateNetwork")}
-                description={`Servers in ${zone ?? "the same zone"} talk over it without public traffic.`}
+                description={
+                  zone
+                    ? t("servers.launch.privateNetworkZone", { zone })
+                    : t("servers.launch.privateNetworkSameZone")
+                }
                 aside={privateNetwork?.name}
               >
                 <PrivateNetworkPicker
@@ -444,22 +458,22 @@ export function LaunchServerWizard() {
         <div className="lg:sticky lg:top-6">
           <LaunchSummary
             rows={[
-              { label: "Location", value: city },
+              { label: t("servers.launch.location"), value: city },
               {
-                label: "Type",
+                label: t("servers.launch.type"),
                 value: type
-                  ? `${type.name.toUpperCase()} · ${type.cores} vCPU · ${type.memoryGb} GB`
+                  ? t("servers.launch.typeSpecs", { type: type.name.toUpperCase(), cores: type.cores, memory: type.memoryGb })
                   : "—",
               },
               {
-                label: "Boot",
+                label: t("servers.launch.boot"),
                 value: imageVersion?.description ?? "—",
               },
               ...(privateNetwork
-                ? [{ label: "Network", value: privateNetwork.name }]
+                ? [{ label: t("servers.launch.network"), value: privateNetwork.name }]
                 : []),
               {
-                label: "Firewalls",
+                label: t("servers.launch.firewalls"),
                 value:
                   architecture === "x86"
                     ? `${DEFAULT_FIREWALL_NAME}, web`
@@ -468,18 +482,16 @@ export function LaunchServerWizard() {
               ...(pickedVolumes.length > 0
                 ? [
                     {
-                      label: "Volumes",
-                      value: pickedVolumes
-                        .map((entry) => entry.name)
-                        .join(", "),
+                      label: t("servers.launch.volumes"),
+                      value: format.list(pickedVolumes.map((entry) => entry.name)),
                     },
                   ]
                 : []),
               ...(placementGroup
-                ? [{ label: "Placement", value: placementGroup.name }]
+                ? [{ label: t("servers.launch.placement"), value: placementGroup.name }]
                 : []),
               {
-                label: "Name",
+                label: t("servers.launch.name"),
                 value: <span className="font-mono">{serverName}</span>,
               },
             ]}
@@ -489,7 +501,7 @@ export function LaunchServerWizard() {
             launching={flow.planning}
             queueHint={
               queued
-                ? `Out of stock in ${city}. Soroi Deploy launches it as soon as there is stock, checking every ${STOCK_CHECK_MINUTES} minutes. Billing starts only then.`
+                ? t("servers.launch.queueHint", { city, minutes: STOCK_CHECK_MINUTES })
                 : null
             }
             onLaunch={launch}
@@ -505,24 +517,28 @@ export function LaunchServerWizard() {
         open={confirmingQueue}
         onOpenChange={setConfirmingQueue}
         size="md"
-        title={`Queue "${serverName}"?`}
-        description={`${type?.name.toUpperCase() ?? "This type"} is out of stock in ${city}. Soroi Deploy checks every ${STOCK_CHECK_MINUTES} minutes and launches the server as soon as there is stock. Billing starts only then.`}
+        title={t("servers.launch.queueTitle", { name: serverName })}
+        description={t("servers.launch.queueDescription", {
+          type: type?.name.toUpperCase() ?? t("servers.launch.thisType"),
+          city,
+          minutes: STOCK_CHECK_MINUTES,
+        })}
         confirmLabel={t("servers.launchServerWizard.queueLaunch")}
         onConfirm={confirmQueue}
       >
         <dl className="border-line flex flex-col gap-2 border-y py-3 text-sm">
           {[
-            { label: "Name", value: serverName },
+            { label: t("servers.launch.name"), value: serverName },
             {
-              label: "Type",
+              label: t("servers.launch.type"),
               value: type
-                ? `${type.name.toUpperCase()} · ${type.cores} vCPU · ${type.memoryGb} GB`
+                ? t("servers.launch.typeSpecs", { type: type.name.toUpperCase(), cores: type.cores, memory: type.memoryGb })
                 : "—",
             },
-            { label: "Location", value: city },
+            { label: t("servers.launch.location"), value: city },
             {
-              label: "Per month",
-              value: `${formatCents(monthlyCents)}, excl. VAT`,
+              label: t("servers.launch.perMonth"),
+              value: t("common.exclVat", { price: format.money(monthlyCents) }),
             },
           ].map((row) => (
             <div key={row.label} className="flex justify-between gap-4">

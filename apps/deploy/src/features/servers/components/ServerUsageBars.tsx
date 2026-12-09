@@ -17,12 +17,13 @@ interface UsageRowProps {
 }
 
 function UsageRow({ name, percent, tone }: UsageRowProps) {
+  const t = useT();
   return (
     <div className="flex items-center gap-2">
       <span className="text-fg-subtle w-7 text-xs leading-none">{name}</span>
       <Meter
         value={percent}
-        label={`${name} ${Math.round(percent)}% used`}
+        label={t("servers.serverUsageBars.used", { name, percent: Math.round(percent) })}
         tone={tone}
         className="h-1 flex-1"
       />

@@ -18,8 +18,10 @@ import { Alert } from "~/ui/Alert";
 import { Badge } from "~/ui/Badge";
 import { Card } from "~/ui/Card";
 import { PageHeader } from "~/ui/PageHeader";
+import { useFormat } from "~/features/i18n/use-t";
 
 export function ApprovalDetail({ planId }: { planId: string }) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const { data: plan } = useSuspenseQuery(
@@ -105,7 +107,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
                 <dd className="text-fg font-mono tabular-nums">
                   {line.oneOffCents
                     ? formatPlanCost(line)
-                    : formatCents(line.monthlyCents)}
+                    : format.money(line.monthlyCents)}
                 </dd>
               </div>
             ))}

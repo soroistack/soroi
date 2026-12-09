@@ -49,6 +49,9 @@ function create(locale: Locale) {
     // Hourly prices are below a cent, so they keep up to 5 decimals.
     hourlyMoney: (millicents: number) =>
       preciseEuros.format(millicents / 100_000),
+    // "€0.0082/h". The hour symbol is the same in every language here.
+    perHour: (millicents: number) =>
+      `${preciseEuros.format(millicents / 100_000)}/h`,
     number: (value: number, options?: Intl.NumberFormatOptions) =>
       numberFormat(options).format(value),
     percent: (ratio: number, maximumFractionDigits = 0) =>

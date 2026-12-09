@@ -17,6 +17,7 @@ import { serverLoad } from "~/features/servers/server-load";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { Meter } from "~/ui/Meter";
 import { StatusDot } from "~/ui/StatusDot";
+import { useFormat } from "~/features/i18n/use-t";
 
 type StackServer = StackOverview["servers"][number];
 type StackApp = StackOverview["apps"][number];
@@ -33,6 +34,7 @@ interface StackServerCardProps {
 // The card's glow and edge take the color of the server's worst load, so a busy server
 // stands out before anyone reads a number.
 export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
+  const format = useFormat();
   const t = useT();
   const load = serverLoad(server.appServer, server.status);
   const pressure = load
@@ -47,10 +49,10 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
   const meta = [
     server.serverType.name.toUpperCase(),
     `${server.serverType.cores} vCPU`,
-    `${server.serverType.memoryGb} GB`,
+    `${format.number(server.serverType.memoryGb)} GB`,
     server.monthlyCents === null
       ? null
-      : `${formatCents(server.monthlyCents)}/mo`,
+      : t("common.perMonth", { price: format.money(server.monthlyCents) }),
   ].filter(Boolean);
 
   return (

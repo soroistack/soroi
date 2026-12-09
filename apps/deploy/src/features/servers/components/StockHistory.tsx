@@ -67,7 +67,7 @@ export function StockHistory({ id, serverType, location }: StockHistoryProps) {
             viewBox={`0 0 ${WIDTH} 12`}
             preserveAspectRatio="none"
             role="img"
-            aria-label={`When it was in stock in the last ${STOCK_HISTORY_DAYS} days`}
+            aria-label={t("servers.stockHistory.label", { days: STOCK_HISTORY_DAYS })}
             className="block h-3 w-full"
           >
             <rect

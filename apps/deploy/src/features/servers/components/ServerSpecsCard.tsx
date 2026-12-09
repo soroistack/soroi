@@ -31,22 +31,22 @@ export function ServerSpecsCard({
   const disk = summary.appServer ? diskUsage(summary.live) : null;
   const type = server.serverType;
   const rows = [
-    { label: "Type", value: type.name.toUpperCase(), mono: true },
+    { label: t("servers.serverSpecsCard.type"), value: type.name.toUpperCase(), mono: true },
     { label: "vCPU", value: String(type.cores), mono: true },
-    { label: "Memory", value: `${type.memoryGb} GB`, mono: true },
-    { label: "Disk", value: `${server.primaryDiskGb} GB`, mono: true },
+    { label: t("servers.serverSpecsCard.memory"), value: `${type.memoryGb} GB`, mono: true },
+    { label: t("servers.serverSpecsCard.disk"), value: `${server.primaryDiskGb} GB`, mono: true },
     {
-      label: "Architecture",
+      label: t("servers.serverSpecsCard.architecture"),
       value: type.architecture === "arm" ? "Arm64" : "x86",
       mono: false,
     },
     {
-      label: "Image",
-      value: server.image?.name ?? "Custom image",
+      label: t("servers.serverSpecsCard.image"),
+      value: server.image?.name ?? t("servers.serverSpecsCard.customImage"),
       mono: true,
     },
     {
-      label: "Created",
+      label: t("servers.serverSpecsCard.created"),
       value: `${dateFormat.format(server.createdAt)} UTC`,
       mono: true,
     },
@@ -75,8 +75,8 @@ export function ServerSpecsCard({
             </span>
             <span className="text-fg-subtle text-xs">
               {server.backupWindow
-                ? `Window ${server.backupWindow} UTC`
-                : "Off"}
+                ? t("servers.serverSpecsCard.window", { window: server.backupWindow })
+                : t("servers.serverSpecsCard.off")}
             </span>
           </dt>
           <dd>

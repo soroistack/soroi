@@ -4,8 +4,10 @@ import { Reveal } from "~/features/landing/components/Reveal";
 import { RingDiagram } from "~/features/landing/components/RingDiagram";
 import { SectionIntro } from "~/features/landing/components/SectionIntro";
 import { EXAMPLE_PRICES } from "~/features/landing/demo-plan";
+import { useFormat } from "~/features/i18n/use-t";
 
 export function DensitySection() {
+  const format = useFormat();
   return (
     <section
       aria-labelledby="density-heading"
@@ -26,7 +28,7 @@ export function DensitySection() {
           <p className="text-fg-subtle text-sm">
             Example price, small server with backups:{" "}
             <span className="text-fg font-mono">
-              {formatCents(EXAMPLE_PRICES.smallServerCents)}/mo
+              {format.money(EXAMPLE_PRICES.smallServerCents)}/mo
             </span>
             , excluding VAT.
           </p>

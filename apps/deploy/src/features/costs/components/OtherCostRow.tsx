@@ -1,5 +1,6 @@
 import type { OtherCostView } from "~/features/costs/cost-types";
 import { formatCents } from "~/features/billing/format-money";
+import { useFormat } from "~/features/i18n/use-t";
 
 const KIND_LABELS: Record<OtherCostView["kind"], string> = {
   volume: "Extra disk",
@@ -10,6 +11,7 @@ const KIND_LABELS: Record<OtherCostView["kind"], string> = {
 };
 
 export function OtherCostRow({ row }: { row: OtherCostView }) {
+  const format = useFormat();
   return (
     <li className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -22,7 +24,7 @@ export function OtherCostRow({ row }: { row: OtherCostView }) {
         </span>
       </div>
       <span className="text-fg shrink-0 font-mono text-sm tabular-nums">
-        {row.monthlyCents === null ? "—" : formatCents(row.monthlyCents)}
+        {row.monthlyCents === null ? "—" : format.money(row.monthlyCents)}
       </span>
     </li>
   );

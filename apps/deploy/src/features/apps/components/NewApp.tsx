@@ -35,6 +35,7 @@ import { Field } from "~/ui/Field";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { Input } from "~/ui/Input";
 import { Switch } from "~/ui/Switch";
+import { useFormat } from "~/features/i18n/use-t";
 
 function createdApp(result: unknown) {
   if (typeof result !== "object" || result === null) return null;
@@ -53,6 +54,7 @@ function createdApp(result: unknown) {
 
 // Defaults first: a repo, a server with room, port 3000. Review, then watch the first deploy.
 export function NewApp({ initial }: { initial: NewAppState }) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -361,7 +363,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
               {t("apps.newApp.perMonth")}
             </span>
             <span className="font-display text-fg text-[2.25rem] leading-none tracking-tight">
-              {monthlyCents === 0 ? "Free" : formatCents(monthlyCents)}
+              {monthlyCents === 0 ? "Free" : format.money(monthlyCents)}
             </span>
             <span className="text-fg-subtle text-xs">
               {monthlyCents > 0

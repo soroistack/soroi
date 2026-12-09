@@ -65,7 +65,7 @@ export function RebuildServerDialog({
             {t("servers.rebuildServerDialog.rebuild")}
           </Button>
         }
-        title={`Rebuild "${server.name}"`}
+        title={t("servers.rebuildServerDialog.title", { name: server.name })}
         description={t("servers.rebuildServerDialog.pickTheOperatingSystem")}
       >
         <div className="flex flex-col gap-4">

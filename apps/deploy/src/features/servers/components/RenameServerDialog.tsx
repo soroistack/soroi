@@ -27,7 +27,7 @@ export function RenameServerDialog({ server }: { server: ServerDetailData }) {
       void queryClient.invalidateQueries({
         queryKey: trpc.servers.list.queryKey(),
       });
-      toast.success(`Renamed to "${name.trim()}".`);
+      toast.success(t("servers.renameServerDialog.renamed", { name: name.trim() }));
       setOpen(false);
     },
   });

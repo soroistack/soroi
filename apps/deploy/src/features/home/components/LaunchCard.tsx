@@ -5,6 +5,7 @@ import { formatCents } from "~/features/billing/format-money";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 import { NumberTicker } from "~/ui/NumberTicker";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface LaunchCardProps {
   icon: LucideIcon;
@@ -27,6 +28,7 @@ export function LaunchCard({
   children,
   action,
 }: LaunchCardProps) {
+  const format = useFormat();
   return (
     <motion.div variants={listItem} className="flex">
       <GlassPanel className="hover:border-line-strong flex w-full flex-col gap-4 p-5 transition-colors">
@@ -55,7 +57,7 @@ export function LaunchCard({
             <span className="text-fg text-sm">
               <NumberTicker
                 value={monthlyCents}
-                format={(cents) => formatCents(Math.round(cents))}
+                format={(cents) => format.money(Math.round(cents))}
                 className="text-base"
               />
               <span className="text-fg-subtle text-xs"> /mo</span>

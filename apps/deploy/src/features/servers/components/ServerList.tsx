@@ -5,6 +5,7 @@ import { Rocket, Server } from "lucide-react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { formatCents } from "~/features/billing/format-money";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
+import { Money } from "~/features/i18n/components/Money";
 import { Msg } from "~/features/i18n/components/Msg";
 import { useT } from "~/features/i18n/use-t";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
@@ -42,7 +43,7 @@ function address(value: string | null, label: string) {
 
 const columns = column.columns([
   column.accessor("name", {
-    header: "Name",
+    header: () => <Msg id="table.name" />,
     cell: (info) => {
       const count = info.row.original.appCount;
       return (
@@ -58,12 +59,12 @@ const columns = column.columns([
     },
   }),
   column.accessor("status", {
-    header: "Status",
+    header: () => <Msg id="table.status" />,
     cell: (info) => <StatusDot status={serverDotStatus(info.getValue())} />,
   }),
   column.accessor((row) => row.serverType.name, {
     id: "type",
-    header: "Type",
+    header: () => <Msg id="table.type" />,
     cell: (info) => {
       const type = info.row.original.serverType;
       return (
@@ -83,7 +84,7 @@ const columns = column.columns([
   }),
   column.accessor((row) => row.load?.cpu.percent ?? null, {
     id: "usage",
-    header: "Usage",
+    header: () => <Msg id="table.usage" />,
     enableSorting: false,
     cell: (info) => {
       const load = info.row.original.load;
@@ -92,7 +93,7 @@ const columns = column.columns([
     },
   }),
   column.accessor("city", {
-    header: "Location",
+    header: () => <Msg id="table.location" />,
     meta: { hideOnMobile: true },
     cell: (info) => (
       <span className="flex items-baseline gap-2">
@@ -104,23 +105,23 @@ const columns = column.columns([
     ),
   }),
   column.accessor("ipv4", {
-    header: "IPv4",
+    header: () => <Msg id="table.ipv4" />,
     enableSorting: false,
     meta: { mono: true, hideOnMobile: true },
     cell: (info) => address(info.getValue(), "IPv4 address"),
   }),
   column.accessor("ipv6", {
-    header: "IPv6",
+    header: () => <Msg id="table.ipv6" />,
     enableSorting: false,
     meta: { mono: true, hideOnMobile: true },
     cell: (info) => address(info.getValue(), "IPv6 address"),
   }),
   column.accessor("monthlyCents", {
-    header: "Per month",
+    header: () => <Msg id="table.perMonth" />,
     meta: { mono: true, align: "end" },
     cell: (info) => {
       const cents = info.getValue();
-      return cents === null ? "—" : formatCents(cents);
+      return cents === null ? "—" : <Money cents={cents} />;
     },
   }),
 ]);
