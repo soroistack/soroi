@@ -1,21 +1,23 @@
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { useFormat } from "~/features/i18n/use-t";
+import { useT } from "~/features/i18n/use-t";
 
 export function PatchFacts({ patch }: { patch: PatchView }) {
+  const t = useT();
   const format = useFormat();
   const rows: [string, React.ReactNode][] = [];
   if (patch.affected) rows.push(["Affected", patch.affected]);
-  rows.push(["Fixed in", patch.fix ?? "No fixed version yet"]);
+  rows.push([t("vulnerabilities.patchFacts.fixedIn"), patch.fix ?? t("vulnerabilities.patchFacts.noFixedVersionYet")]);
   if (patch.reportedAt) rows.push(["Reported", format.date(patch.reportedAt)]);
   if (patch.publishedAt)
-    rows.push(["Made public", format.date(patch.publishedAt)]);
+    rows.push([t("vulnerabilities.patchFacts.madePublic"), format.date(patch.publishedAt)]);
   rows.push([
-    "Fix released",
+    t("vulnerabilities.patchFacts.fixReleased"),
     patch.fixReleasedAt
       ? format.date(patch.fixReleasedAt)
       : patch.fix
-        ? "Not tagged yet"
-        : "No fix yet",
+        ? t("vulnerabilities.patchFacts.notTaggedYet")
+        : t("vulnerabilities.patchFacts.noFixYet"),
   ]);
   for (const d of patch.distro)
     rows.push([

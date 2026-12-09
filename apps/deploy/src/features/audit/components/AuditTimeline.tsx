@@ -50,11 +50,11 @@ export function AuditTimeline({ filter, onFilterChange }: AuditTimelineProps) {
         {empty ? (
           <EmptyState
             icon={ScrollText}
-            title={filtered ? "No events match" : "No events yet"}
+            title={filtered ? t("audit.auditTimeline.noEventsMatch") : t("audit.auditTimeline.noEventsYet")}
             description={
               filtered
-                ? "Clear a filter to see more."
-                : "Changes to this workspace show up here."
+                ? t("audit.auditTimeline.clearAFilterTo")
+                : t("audit.auditTimeline.changesToThisWorkspace")
             }
           />
         ) : (

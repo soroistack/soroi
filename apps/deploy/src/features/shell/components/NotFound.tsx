@@ -7,7 +7,7 @@ export function NotFound({ data }: { data?: unknown }) {
     <NotFoundPage
       data={data}
       description={t("shell.notFound.nothingAnswersAtThis")}
-      homeLabel="Back to mission control"
+      homeLabel={t("shell.notFound.backToMissionControl")}
     />
   );
 }

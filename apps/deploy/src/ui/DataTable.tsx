@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "~/ui/class-names";
 import { dataTableFeatures } from "~/ui/data-table-features";
 import { duration, ease, staggerDelay } from "~/ui/motion-presets";
+import { useT } from "~/features/i18n/use-t";
 
 interface DataTableProps<TData extends RowData> {
   // Build with createDataTableColumns<T>() at module scope.
@@ -34,6 +35,7 @@ export function DataTable<TData extends RowData>({
   caption,
   className,
 }: DataTableProps<TData>) {
+  const t = useT();
   const navigate = useNavigate();
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const table = useTable({
@@ -190,7 +192,7 @@ export function DataTable<TData extends RowData>({
                 colSpan={table.getAllLeafColumns().length}
                 className="text-fg-muted px-5 py-10 text-center"
               >
-                {empty ?? "Nothing here yet."}
+                {empty ?? t("ui.dataTable.nothingHereYet")}
               </td>
             </tr>
           ) : null}

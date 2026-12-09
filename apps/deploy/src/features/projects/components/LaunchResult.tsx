@@ -168,7 +168,7 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
             search={app.deploymentId ? { deployment: app.deploymentId } : {}}
             className={buttonVariants({ size: "sm", variant: "secondary" })}
           >
-            {app.deploymentId ? "Watch the first deploy" : "Open app"}
+            {app.deploymentId ? t("projects.launchResult.watchTheFirstDeploy") : t("projects.launchResult.openApp")}
             <ArrowRight />
           </Link>
         </section>

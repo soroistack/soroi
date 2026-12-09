@@ -35,7 +35,7 @@ export function VulnerabilitiesPage({
     ? data.newCount
       ? `${data.newCount} new since your last visit, ${format.ago(data.previousVisitAt, now)}.`
       : `Nothing new since your last visit, ${format.ago(data.previousVisitAt, now)}.`
-    : "The last 30 days.";
+    : t("vulnerabilities.vulnerabilitiesPage.theLast30Days");
 
   return (
     <>
@@ -43,13 +43,13 @@ export function VulnerabilitiesPage({
         title={t("vulnerabilities.vulnerabilitiesPage.vulnerabilities")}
         description={
           data.patches.length
-            ? `${data.patches.length} critical ${data.patches.length === 1 ? "patch" : "patches"} for the common web stack. ${exploited ? `${exploited} already exploited in the wild.` : "None exploited in the wild yet."} ${since}`
+            ? `${data.patches.length} critical ${data.patches.length === 1 ? "patch" : "patches"} for the common web stack. ${exploited ? `${exploited} already exploited in the wild.` : t("vulnerabilities.vulnerabilitiesPage.noneExploitedInThe")} ${since}`
             : since
         }
         meta={
           data.checkedAt
             ? `Feeds read ${format.ago(data.checkedAt, now)}`
-            : "Feeds not read yet"
+            : t("vulnerabilities.vulnerabilitiesPage.feedsNotReadYet")
         }
       />
       <PatchActivityNote readyHref={false} />
@@ -66,8 +66,8 @@ export function VulnerabilitiesPage({
           title={t("vulnerabilities.vulnerabilitiesPage.noCriticalPatches")}
           description={
             data.checkedAt
-              ? "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days."
-              : "The first read of the feeds runs in the background and takes a few minutes."
+              ? t("vulnerabilities.vulnerabilitiesPage.nothingCriticalCameOut")
+              : t("vulnerabilities.vulnerabilitiesPage.theFirstReadOf")
           }
         />
       )}

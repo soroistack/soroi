@@ -17,7 +17,7 @@ import { PageHeader } from "~/ui/PageHeader";
 import { useFormat } from "~/features/i18n/use-t";
 
 const NOTE =
-  "Estimate from current list prices, excluding VAT. Servers are billed by the hour, capped at the monthly price. Your invoice is the final word.";
+  "costs.costsPage.note";
 
 export function CostsPage() {
   const format = useFormat();
@@ -72,7 +72,7 @@ export function CostsPage() {
                 )}
               </span>
             </div>
-            <p className="text-fg-subtle text-xs">{NOTE}</p>
+            <p className="text-fg-subtle text-xs">{t(NOTE)}</p>
             {prices.unpricedCount > 0 ? (
               <p className="text-fg-subtle text-xs">
                 {prices.unpricedCount === 1
@@ -95,7 +95,7 @@ export function CostsPage() {
                 </span>
                 <span className="text-fg shrink-0 font-mono tabular-nums">
                   {dokkrServer.monthlyCents === null
-                    ? "Not in the price list"
+                    ? t("costs.costsPage.notInThePrice")
                     : format.money(dokkrServer.monthlyCents)}
                 </span>
               </div>

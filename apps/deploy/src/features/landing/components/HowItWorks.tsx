@@ -4,18 +4,18 @@ import { useT } from "~/features/i18n/use-t";
 
 const STEPS = [
   {
-    title: "Connect GitHub",
-    text: "Install the GitHub App on a repository. Your code stays as it is.",
+    title: "landing.how.connectGithub",
+    text: "landing.how.installTheGithubApp",
     sample: "github.com/you/combobulator",
   },
   {
-    title: "Push",
-    text: "Every push to your branch starts a deploy. Or call the deploy hook from your own CI.",
+    title: "landing.how.push",
+    text: "landing.how.everyPushToYour",
     sample: "git push origin main",
   },
   {
-    title: "Live with HTTPS",
-    text: "Soroi Deploy builds on your server and moves traffic to the new version. Earlier versions stay for rollback.",
+    title: "landing.how.liveWithHttps",
+    text: "landing.how.soroiDeployBuildsOn",
     sample: "https://combobulator.app",
   },
 ] as const;
@@ -49,9 +49,9 @@ export function HowItWorks() {
                 <span className="border-line-strong bg-canvas text-fg relative grid size-8 place-items-center rounded-full border font-mono text-sm">
                   {index + 1}
                 </span>
-                <h3 className="text-fg text-lg font-medium">{step.title}</h3>
+                <h3 className="text-fg text-lg font-medium">{t(step.title)}</h3>
                 <p className="text-fg-muted max-w-[34ch] text-[0.9375rem]">
-                  {step.text}
+                  {t(step.text)}
                 </p>
                 <code className="border-line bg-raised/50 rounded-chip text-fg-muted border px-2 py-1 font-mono text-xs">
                   {step.sample}

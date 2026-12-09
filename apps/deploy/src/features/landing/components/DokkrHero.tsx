@@ -4,11 +4,11 @@ import { buttonVariants } from "~/ui/button-variants";
 import { useT } from "~/features/i18n/use-t";
 
 const FACTS = [
-  "git push deploys",
-  "Zero-downtime swaps",
-  "HTTPS by default",
-  "Postgres per app",
-  "Locked nightly backups",
+  "landing.facts.gitPushDeploys",
+  "landing.facts.zeroDowntimeSwaps",
+  "landing.facts.httpsByDefault",
+  "landing.facts.postgresPerApp",
+  "landing.facts.lockedNightlyBackups",
 ] as const;
 
 export function DokkrHero() {
@@ -42,7 +42,7 @@ export function DokkrHero() {
         {FACTS.map((fact) => (
           <li key={fact} className="flex items-center gap-2">
             <span className="bg-ion size-1.5 rounded-full" />
-            {fact}
+            {t(fact)}
           </li>
         ))}
       </ul>

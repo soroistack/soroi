@@ -20,7 +20,6 @@ export function OneTimeCredentials({
   credentials,
 }: OneTimeCredentialsProps) {
   const t = useT();
-  const t = useT();
   const { pending, revealed } = credentials;
   const show = Boolean(pending ?? revealed);
 

@@ -147,7 +147,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
       <div className="relative flex flex-col gap-2">
         <p className="text-fg-subtle text-xs">
           {appCount === 0
-            ? "No apps yet"
+            ? t("home.stackServerCard.noAppsYet")
             : t("counts.apps", { count: appCount })}
         </p>
         {appCount > 0 || server.sharedPostgres ? (

@@ -43,7 +43,7 @@ export function BootSourcePicker({
       tabs={[
         {
           value: "image",
-          label: "Operating system",
+          label: t("servers.bootSourcePicker.operatingSystem"),
           content: (
             <ImagePicker
               images={images}

@@ -14,38 +14,38 @@ import { useT } from "~/features/i18n/use-t";
 const ITEMS = [
   {
     icon: Lock,
-    title: "Automatic HTTPS",
-    text: "Certificates for every domain, renewed for you.",
+    title: "landing.included.automaticHttps",
+    text: "landing.included.certificatesForEveryDomain",
   },
   {
     icon: ShieldCheck,
-    title: "Security patches",
-    text: "Every server installs security updates on its own.",
+    title: "landing.included.securityPatches",
+    text: "landing.included.everyServerInstallsSecurity",
   },
   {
     icon: KeyRound,
-    title: "Firewall and SSH keys",
-    text: "A default firewall and your SSH keys. No root passwords.",
+    title: "landing.included.firewallAndSshKeys",
+    text: "landing.included.aDefaultFirewallAnd",
   },
   {
     icon: DatabaseBackup,
-    title: "Locked database copies",
-    text: "Every night, each database goes encrypted to a locked bucket. Nobody can delete a copy for 30 days.",
+    title: "landing.included.lockedDatabaseCopies",
+    text: "landing.included.everyNightEachDatabase",
   },
   {
     icon: History,
-    title: "Live logs and rollback",
-    text: "Watch builds and app logs as they happen. Roll back to any earlier deploy.",
+    title: "landing.included.liveLogsAndRollback",
+    text: "landing.included.watchBuildsAndApp",
   },
   {
     icon: Gauge,
-    title: "Auto or reserved resources",
-    text: "Idle apps share memory and CPU. Apps that must stay fast get theirs reserved.",
+    title: "landing.included.autoOrReservedResources",
+    text: "landing.included.idleAppsShareMemory",
   },
   {
     icon: Variable,
-    title: "Env vars and a release command",
-    text: "Paste a .env file. Run migrations before traffic moves to the new version.",
+    title: "landing.included.envVarsAndA",
+    text: "landing.included.pasteAEnvFile",
   },
 ] as const;
 
@@ -67,9 +67,9 @@ export function IncludedSection() {
               className="border-line grid grid-cols-[1.25rem_minmax(0,1fr)] content-start gap-x-4 gap-y-1 border-b py-5"
             >
               <Icon aria-hidden className="text-fg-subtle mt-0.5 size-5" />
-              <dt className="text-fg font-medium">{title}</dt>
+              <dt className="text-fg font-medium">{t(title)}</dt>
               <dd className="text-fg-muted col-start-2 text-[0.9375rem]">
-                {text}
+                {t(text)}
               </dd>
             </div>
           ))}

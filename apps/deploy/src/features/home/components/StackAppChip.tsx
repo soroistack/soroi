@@ -3,15 +3,16 @@ import type { AppCardState } from "~/features/home/components/stack-health";
 import { Link } from "@tanstack/react-router";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { cn } from "~/ui/class-names";
+import { useT } from "~/features/i18n/use-t";
 
 const STATES = {
-  live: { dot: "bg-ion shadow-[0_0_6px_var(--color-ion)]", label: "Live" },
-  deploying: { dot: "bg-flare status-pulse-fast", label: "Deploying" },
+  live: { dot: "bg-ion shadow-[0_0_6px_var(--color-ion)]", label: "home.stackAppChip.live" },
+  deploying: { dot: "bg-flare status-pulse-fast", label: "home.stackAppChip.deploying" },
   failed: {
     dot: "bg-danger shadow-[0_0_6px_var(--color-danger)]",
-    label: "Down",
+    label: "home.stackAppChip.down",
   },
-  idle: { dot: "border-fg-subtle border", label: "Stopped" },
+  idle: { dot: "border-fg-subtle border", label: "home.stackAppChip.stopped" },
 } as const;
 
 const STATE_TEXT = {
@@ -34,11 +35,12 @@ export function StackAppChip({
   memoryBytes,
   link,
 }: StackAppChipProps) {
+  const t = useT();
   const view = STATES[state];
   return (
     <Link
       {...link}
-      aria-label={`App ${name}, ${view.label}`}
+      aria-label={t("home.stackAppChip.aria", { name, state: t(view.label) })}
       className={cn(
         "rounded-control border-line bg-raised/60 hover:border-line-strong hover:bg-raised relative inline-flex h-8 items-center gap-2 overflow-hidden border px-2.5 text-sm transition-colors",
         state === "failed" && "border-danger/50 bg-danger/10",
@@ -64,7 +66,7 @@ export function StackAppChip({
         )
       ) : (
         <span className={cn("relative text-xs", STATE_TEXT[state])}>
-          {view.label}
+          {t(view.label)}
         </span>
       )}
     </Link>

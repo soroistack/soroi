@@ -24,7 +24,7 @@ export function AuditFilters({ filter, onFilterChange }: AuditFiltersProps) {
       <Field label={t("audit.auditFilters.event")} className="sm:w-56">
         <Select
           items={[
-            { value: ALL, label: "All events" },
+            { value: ALL, label: t("audit.auditFilters.allEvents") },
             ...AUDIT_EVENT_TYPES.map((type) => ({
               value: type,
               label: eventLabel(type),
@@ -42,7 +42,7 @@ export function AuditFilters({ filter, onFilterChange }: AuditFiltersProps) {
       <Field label={t("audit.auditFilters.subject")} className="sm:w-48">
         <Select
           items={[
-            { value: ALL, label: "All subjects" },
+            { value: ALL, label: t("audit.auditFilters.allSubjects") },
             ...AUDIT_SUBJECT_TYPES.map((type) => ({
               value: type,
               label: subjectLabel(type),

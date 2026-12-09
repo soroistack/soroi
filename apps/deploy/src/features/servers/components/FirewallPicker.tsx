@@ -25,7 +25,6 @@ export function FirewallPicker({
   onChange,
 }: FirewallPickerProps) {
   const t = useT();
-  const t = useT();
   const existingDefault = firewalls.find(
     (firewall) => firewall.name === DEFAULT_FIREWALL_NAME,
   );

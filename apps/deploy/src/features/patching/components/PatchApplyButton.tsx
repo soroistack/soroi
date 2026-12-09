@@ -19,8 +19,8 @@ export function PatchApplyButton({ action }: { action: PatchAction }) {
       });
       toast.success(
         action.type === "postgres"
-          ? "Postgres restarts on the patched image."
-          : "The server restarts now.",
+          ? t("patching.patchApplyButton.postgresRestartsOnThe")
+          : t("patching.patchApplyButton.theServerRestartsNow"),
       );
     },
   });
@@ -42,7 +42,7 @@ export function PatchApplyButton({ action }: { action: PatchAction }) {
       <PlanConfirmDialog
         change={flow}
         confirmLabel={
-          action.type === "postgres" ? "Restart Postgres" : "Restart server"
+          action.type === "postgres" ? t("patching.patchApplyButton.restartPostgres") : t("patching.patchApplyButton.restartServer")
         }
       />
     </>

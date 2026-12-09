@@ -2,8 +2,10 @@ import type { ConnectionParts } from "~/features/databases/connection-snippets";
 import { connectionSnippets } from "~/features/databases/connection-snippets";
 import { CopyButton } from "~/ui/CopyButton";
 import { Tabs } from "~/ui/Tabs";
+import { useT } from "~/features/i18n/use-t";
 
 export function ConnectionSnippets({ parts }: { parts: ConnectionParts }) {
+  const t = useT();
   const snippets = connectionSnippets(parts);
 
   return (

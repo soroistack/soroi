@@ -36,7 +36,7 @@ export function RecentVulnerabilities() {
           to="/vulnerabilities"
           className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 text-sm"
         >
-          {data.more > 0 ? `${data.more} more` : "All vulnerabilities"}
+          {data.more > 0 ? `${data.more} more` : t("vulnerabilities.recentVulnerabilities.allVulnerabilities")}
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
@@ -67,7 +67,7 @@ export function RecentVulnerabilities() {
               >
                 {patch.title}
                 <span className="text-fg-muted mt-0.5 block text-xs">
-                  {patch.fix ? `Fixed in ${patch.fix}` : "No fixed version yet"}
+                  {patch.fix ? `Fixed in ${patch.fix}` : t("vulnerabilities.recentVulnerabilities.noFixedVersionYet")}
                 </span>
               </Link>
               {patch.publishedAt ? (

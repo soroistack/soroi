@@ -60,7 +60,7 @@ export function AuditActorBadge({
       return (
         <Badge>
           <User aria-hidden className="size-3.5" />
-          {name ?? "Deleted user"}
+          {name ?? t("audit.auditActorBadge.deletedUser")}
         </Badge>
       );
   }

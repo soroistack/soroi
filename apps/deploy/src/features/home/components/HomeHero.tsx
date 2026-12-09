@@ -52,8 +52,8 @@ export function HomeHero() {
           ) : (
             <p className="text-fg-muted text-base">
               {servers === 0
-                ? "Start with one app server. Then add your apps from GitHub. Many small apps share one server."
-                : "Put your apps on it: many small apps share one server."}
+                ? t("home.homeHero.startWithOneApp")
+                : t("home.homeHero.putYourAppsOn")}
             </p>
           )}
         </div>

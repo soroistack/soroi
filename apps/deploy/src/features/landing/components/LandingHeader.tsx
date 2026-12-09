@@ -4,8 +4,8 @@ import { buttonVariants } from "~/ui/button-variants";
 import { useT } from "~/features/i18n/use-t";
 
 const SECTIONS = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#faq", label: "Questions" },
+  { href: "#how-it-works", label: "landing.header.howItWorks" },
+  { href: "#faq", label: "landing.header.questions" },
 ] as const;
 
 export function LandingHeader() {
@@ -20,7 +20,7 @@ export function LandingHeader() {
             href={section.href}
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
-            {section.label}
+            {t(section.label)}
           </a>
         ))}
       </nav>

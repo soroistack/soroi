@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { useT } from "~/features/i18n/use-t";
 
 export function Wordmark() {
+  const t = useT();
   return (
     <Link
       to="/"

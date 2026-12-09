@@ -51,7 +51,7 @@ export function LaunchCard({
         <div className="border-line flex items-center justify-between gap-3 border-t pt-4">
           {monthlyCents === null ? (
             <span className="text-fg-subtle text-[0.8125rem]">
-              {priceNote ?? "Price unavailable"}
+              {priceNote ?? t("home.launchCard.priceUnavailable")}
             </span>
           ) : monthlyCents === 0 ? (
             <span className="text-fg font-mono text-base">{t("home.launchCard.free")}</span>

@@ -185,17 +185,17 @@ export function DeckCard({
       </span>
       {fix ? <CardFixLine fix={fix} /> : null}
       <span className="border-line mt-auto grid grid-cols-2 gap-x-8 gap-y-3 border-t pt-4 sm:grid-cols-3 sm:justify-start">
-        {date("Reported", patch.reportedAt, "Not stated")}
-        {date("Made public", patch.publishedAt, "Not stated")}
+        {date("Reported", patch.reportedAt, t("vulnerabilities.deckCard.notStated"))}
+        {date(t("vulnerabilities.deckCard.madePublic"), patch.publishedAt, t("vulnerabilities.deckCard.notStated"))}
         {date(
-          "Fix released",
+          t("vulnerabilities.deckCard.fixReleased"),
           patch.fixReleasedAt,
-          patch.fix ? "Not tagged yet" : "No fix yet",
+          patch.fix ? t("vulnerabilities.deckCard.notTaggedYet") : t("vulnerabilities.deckCard.noFixYet"),
         )}
       </span>
       <span className="flex flex-wrap items-end justify-between gap-3">
         <span className="text-fg text-sm font-medium sm:text-base">
-          {patch.fix ? `Fixed in ${patch.fix}` : "No fixed version yet"}
+          {patch.fix ? `Fixed in ${patch.fix}` : t("vulnerabilities.deckCard.noFixedVersionYet")}
           {patch.replacesOlder
             ? `. Replaces ${patch.replacesOlder} older ${patch.replacesOlder === 1 ? "patch" : "patches"}.`
             : ""}

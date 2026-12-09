@@ -764,20 +764,28 @@
       "for": "for {name}",
       "assistant": "Assistant",
       "operator": "Operator",
-      "soroiDeploy": "Soroi Deploy"
+      "soroiDeploy": "Soroi Deploy",
+      "deletedUser": "Deleted user"
     },
     "auditEventItem": {
-      "subject": "Subject"
+      "subject": "Subject",
+      "hideDetails": "Hide details"
     },
     "auditFilters": {
       "event": "Event",
       "subject": "Subject",
-      "clearSubjectFilter": "Clear subject filter"
+      "clearSubjectFilter": "Clear subject filter",
+      "allEvents": "All events",
+      "allSubjects": "All subjects"
     },
     "auditTimeline": {
       "auditLog": "Audit log",
       "everyChangeInThis": "Every change in this workspace: who planned it, who approved it and what ran. Agent actions show in plasma.",
-      "loadOlderEvents": "Load older events"
+      "loadOlderEvents": "Load older events",
+      "noEventsMatch": "No events match",
+      "noEventsYet": "No events yet",
+      "clearAFilterTo": "Clear a filter to see more.",
+      "changesToThisWorkspace": "Changes to this workspace show up here."
     }
   },
   "buckets": {
@@ -795,7 +803,10 @@
       "keepUploadsInA2": "Keep uploads in a bucket, so they survive losing the server. Many apps can share one bucket.",
       "searchBuckets": "Search buckets…",
       "ownFolderInThe": "Own folder in the bucket",
-      "attachBucket": "Attach bucket"
+      "attachBucket": "Attach bucket",
+      "soroiDeploySetsThese": "Soroi Deploy sets these at each deploy. Your own variables with the same names win.",
+      "wholeBucket": "Whole bucket",
+      "theAppGetsThe": "The app gets the whole bucket."
     },
     "bucketList": {
       "missing": "missing",
@@ -838,7 +849,8 @@
       "open": "open",
       "toggle": "toggle",
       "rebootServer": "Reboot server",
-      "deploy": "Deploy"
+      "deploy": "Deploy",
+      "goTo": "Go to"
     },
     "resourceCommands": {
       "apps": "Apps",
@@ -876,10 +888,19 @@
       "otherResources": "Other resources",
       "objectStorage": "Object Storage",
       "billedSeparately": "· billed separately.",
-      "seeObjectStoragePrices": "See Object Storage prices"
+      "seeObjectStoragePrices": "See Object Storage prices",
+      "note": "Estimate from current list prices, excluding VAT. Servers are billed by the hour, capped at the monthly price. Your invoice is the final word.",
+      "notInThePrice": "Not in the price list"
     },
     "serverCostRow": {
       "notInThePrice": "Not in the price list"
+    },
+    "otherCostRow": {
+      "extraDisk": "Extra disk",
+      "primaryIp": "Primary IP",
+      "floatingIp": "Floating IP",
+      "loadBalancer": "Load balancer",
+      "snapshot": "Snapshot"
     }
   },
   "databases": {
@@ -1195,7 +1216,8 @@
       "saveRules": "Save rules",
       "appliedTo": "Applied to",
       "notAppliedToAny": "Not applied to any server yet.",
-      "savedRulesApplyAt": "Saved rules apply at once to every server listed here."
+      "savedRulesApplyAt": "Saved rules apply at once to every server listed here.",
+      "removeFirewall": "Remove firewall"
     },
     "firewallList": {
       "firewalls": "Firewalls",
@@ -1207,7 +1229,13 @@
       "presets": "Presets",
       "descriptionOptional": "Description (optional)",
       "noRulesAServer": "No rules. A server with this firewall accepts no inbound traffic.",
-      "addRule": "Add rule"
+      "addRule": "Add rule",
+      "inbound": "Inbound",
+      "outbound": "Outbound",
+      "from000": "From 0.0.0.0/0, ::/0",
+      "to000": "To 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres from private network",
+      "pingPreset": "Ping"
     }
   },
   "home": {
@@ -1215,7 +1243,9 @@
       "inSoroiDeploy": "{noun} in Soroi Deploy",
       "newApp": "New app",
       "newServer": "New server",
-      "jumpAnywhere": "Jump anywhere"
+      "jumpAnywhere": "Jump anywhere",
+      "startWithOneApp": "Start with one app server. Then add your apps from GitHub. Many small apps share one server.",
+      "putYourAppsOn": "Put your apps on it: many small apps share one server."
     },
     "launchPad": {
       "anEmptyLaunchPad": "An empty launch pad",
@@ -1236,11 +1266,20 @@
       "memory": "Memory",
       "disk": "Disk",
       "soroiDeploy": "Soroi Deploy",
-      "postgres": "Postgres"
+      "postgres": "Postgres",
+      "noAppsYet": "No apps yet"
     },
     "launchCard": {
       "free": "Free",
-      "mo": "/mo"
+      "mo": "/mo",
+      "priceUnavailable": "Price unavailable"
+    },
+    "stackAppChip": {
+      "live": "Live",
+      "deploying": "Deploying",
+      "down": "Down",
+      "stopped": "Stopped",
+      "aria": "App {name}, {state}"
     }
   },
   "mcp": {
@@ -1269,7 +1308,9 @@
       "pickAServer": "Pick a server",
       "privateIp": "Private IP",
       "optionalLeaveEmptyAnd": "Optional. Leave empty and Soroi Deploy picks a free IP.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "pickAServer2": "Pick a server.",
+      "enterAnIpv4Address": "Enter an IPv4 address such as 10.0.0.5."
     },
     "networkTopology": {
       "noServersAttached": "No servers attached"
@@ -1311,6 +1352,13 @@
     "planEffects": {
       "stepsRunInThis": "Steps run in this order. If one fails, Soroi Deploy stops there and keeps what the earlier steps made. Nothing is undone automatically.",
       "free": "Free"
+    },
+    "planStepList": {
+      "waiting": "Waiting",
+      "working": "Working",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
     }
   },
   "patching": {
@@ -1322,16 +1370,29 @@
       "noPatchesNeededThis": "No patches needed this week"
     },
     "patchApplyButton": {
-      "apply": "Apply"
+      "apply": "Apply",
+      "postgresRestartsOnThe": "Postgres restarts on the patched image.",
+      "theServerRestartsNow": "The server restarts now.",
+      "restartPostgres": "Restart Postgres",
+      "restartServer": "Restart server"
     },
     "readyPatches": {
       "readyToApply": "Ready to apply"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Fix in your app's code",
+      "notOnYourServers": "Not on your servers"
     }
   },
   "projects": {
     "launchProgress": {
       "progressIsNotAvailable": "Progress is not available: {message}",
-      "connectingToMissionControl": "Connecting to mission control"
+      "connectingToMissionControl": "Connecting to mission control",
+      "everythingBelowRunsNow": "Everything below runs now. The server finishes booting in a minute.",
+      "stopped": "Soroi Deploy stopped at the failed step and kept what the earlier steps made. Nothing was undone.",
+      "step": "Step {step} of {total}. You can leave this page: setup goes on.",
+      "setUpAnotherProject": "Set up another project",
+      "startOver": "Start over"
     },
     "launchResult": {
       "server": "Server {name}",
@@ -1351,7 +1412,9 @@
       "theFirstDeployStarts": "The first deploy starts when the server is ready. Every push deploys again.",
       "nextDeployYourApp": "Next: deploy your app",
       "pushFromGithubOr": "Push from GitHub or GitLab and Soroi Deploy builds and runs it on this server.",
-      "newApp": "New app"
+      "newApp": "New app",
+      "watchTheFirstDeploy": "Watch the first deploy",
+      "openApp": "Open app"
     },
     "launchReview": {
       "thisHappensInThis": "This happens, in this order, when you launch:",
@@ -1684,7 +1747,8 @@
     "bootSourcePicker": {
       "noSnapshotsYetTake": "No snapshots yet. Take one from a server page.",
       "snapshot": "Snapshot",
-      "gbDisk": "{diskSizeGb} GB disk · {architecture}"
+      "gbDisk": "{diskSizeGb} GB disk · {architecture}",
+      "operatingSystem": "Operating system"
     },
     "imagePicker": {
       "operatingSystem": "Operating system",
@@ -1700,7 +1764,8 @@
     },
     "commandButton": {
       "openCommandPalette": "Open command palette",
-      "searchOrJumpTo": "Search or jump to…"
+      "searchOrJumpTo": "Search or jump to…",
+      "metaKControlK": "Meta+K Control+K"
     },
     "mobileNav": {
       "primary": "Primary",
@@ -1708,7 +1773,8 @@
       "navigation": "Navigation"
     },
     "notFound": {
-      "nothingAnswersAtThis": "Nothing answers at this address. It may have moved, or it never launched."
+      "nothingAnswersAtThis": "Nothing answers at this address. It may have moved, or it never launched.",
+      "backToMissionControl": "Back to mission control"
     },
     "sidebar": {
       "yourAppsYourServer": "Your apps, your server"
@@ -1722,6 +1788,9 @@
     },
     "wordmark": {
       "soroiDeployOverview": "Soroi Deploy overview"
+    },
+    "errorPage": {
+      "backToMissionControl": "Back to mission control"
     }
   },
   "sshKeys": {
@@ -1748,11 +1817,18 @@
   },
   "vulnerabilities": {
     "aiPromptButton": {
-      "pasteItIntoClaude": "Paste it into Claude Code or another agent connected to Soroi Deploy's MCP server. It finds the affected servers and apps through Soroi Deploy, patches the app code, and gives you the server commands."
+      "pasteItIntoClaude": "Paste it into Claude Code or another agent connected to Soroi Deploy's MCP server. It finds the affected servers and apps through Soroi Deploy, patches the app code, and gives you the server commands.",
+      "copyPromptForAi": "Copy prompt for AI"
     },
     "deckCard": {
       "new": "New",
-      "showTheFix": "Show the fix"
+      "showTheFix": "Show the fix",
+      "notStated": "Not stated",
+      "madePublic": "Made public",
+      "fixReleased": "Fix released",
+      "notTaggedYet": "Not tagged yet",
+      "noFixYet": "No fix yet",
+      "noFixedVersionYet": "No fixed version yet"
     },
     "patchDeck": {
       "criticalPatches": "Critical patches"
@@ -1761,14 +1837,29 @@
       "close": "Close"
     },
     "recentVulnerabilities": {
-      "criticalVulnerabilitiesThisWeek": "Critical vulnerabilities this week"
+      "criticalVulnerabilitiesThisWeek": "Critical vulnerabilities this week",
+      "allVulnerabilities": "All vulnerabilities",
+      "noFixedVersionYet": "No fixed version yet"
     },
     "vulnerabilitiesPage": {
       "vulnerabilities": "Vulnerabilities",
-      "noCriticalPatches": "No critical patches"
+      "noCriticalPatches": "No critical patches",
+      "theLast30Days": "The last 30 days.",
+      "noneExploitedInThe": "None exploited in the wild yet.",
+      "feedsNotReadYet": "Feeds not read yet",
+      "nothingCriticalCameOut": "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days.",
+      "theFirstReadOf": "The first read of the feeds runs in the background and takes a few minutes."
     },
     "copy": {
       "command": "command"
+    },
+    "patchFacts": {
+      "fixedIn": "Fixed in",
+      "noFixedVersionYet": "No fixed version yet",
+      "madePublic": "Made public",
+      "fixReleased": "Fix released",
+      "notTaggedYet": "Not tagged yet",
+      "noFixYet": "No fix yet"
     }
   },
   "workspaces": {
@@ -1802,7 +1893,9 @@
   },
   "ui": {
     "combobox": {
-      "showAll": "Show all"
+      "showAll": "Show all",
+      "noMatches": "No matches.",
+      "search": "Search…"
     },
     "confirmDialog": {
       "type": "Type",
@@ -1816,6 +1909,12 @@
       "copyLabel": "Copy {label}",
       "copied": "Copied",
       "copy": "Copy"
+    },
+    "dataTable": {
+      "nothingHereYet": "Nothing here yet."
+    },
+    "select": {
+      "select": "Select…"
     }
   },
   "pageTitles": {
@@ -1891,7 +1990,8 @@
   "common": {
     "exclVat": "{price}, excl. VAT",
     "perMonth": "{price}/mo",
-    "now": "{price} now"
+    "now": "{price} now",
+    "confirm": "Confirm"
   },
   "databaseHosting": {
     "meta": {
@@ -2056,6 +2156,55 @@
     },
     "ringDiagram": {
       "oneSmallServerIn": "One small server in the middle with ten apps circling it."
+    },
+    "facts": {
+      "gitPushDeploys": "git push deploys",
+      "zeroDowntimeSwaps": "Zero-downtime swaps",
+      "httpsByDefault": "HTTPS by default",
+      "postgresPerApp": "Postgres per app",
+      "lockedNightlyBackups": "Locked nightly backups"
+    },
+    "faq": {
+      "whereDoMyServers": "Where do my servers run?",
+      "inDataCentersIn": "In data centers in Germany, Finland, the US and Singapore. You pick the location and the size when you launch a server, and you see the monthly price before it starts.",
+      "whatCanIDeploy": "What can I deploy?",
+      "anythingWithADockerfile": "Anything with a Dockerfile. Without one, Soroi Deploy detects Node, PHP, Python, Go and static sites and builds them. Web apps, APIs, bots and background workers all fit.",
+      "canISshIn": "Can I SSH in?",
+      "yesEveryServerIs": "Yes. Every server is a normal Ubuntu server with your SSH key on it, and the default firewall allows SSH. Soroi Deploy never sets a root password.",
+      "whatIfIStop": "What if I stop using Soroi Deploy?",
+      "nothingIsLockedIn": "Nothing is locked in. Your code stays in your Git repository, apps run as standard Docker containers, and your databases are plain Postgres that you can copy out with pg_dump at any time.",
+      "whatAboutMyDomains": "What about my domains?",
+      "theyStayAtYour": "They stay at your registrar. Point an A record at your server and add the domain to an app. Soroi Deploy gets the HTTPS certificate and renews it.",
+      "howDoBackupsWork": "How do backups work?",
+      "everyNightSoroiDeploy": "Every night Soroi Deploy dumps each app database, encrypts it and uploads it to an Object Storage bucket with Object Lock. For 30 days nobody can delete or change a copy, not even with your own keys. You can also turn on daily backups of the whole server."
+    },
+    "how": {
+      "connectGithub": "Connect GitHub",
+      "installTheGithubApp": "Install the GitHub App on a repository. Your code stays as it is.",
+      "push": "Push",
+      "everyPushToYour": "Every push to your branch starts a deploy. Or call the deploy hook from your own CI.",
+      "liveWithHttps": "Live with HTTPS",
+      "soroiDeployBuildsOn": "Soroi Deploy builds on your server and moves traffic to the new version. Earlier versions stay for rollback."
+    },
+    "included": {
+      "automaticHttps": "Automatic HTTPS",
+      "certificatesForEveryDomain": "Certificates for every domain, renewed for you.",
+      "securityPatches": "Security patches",
+      "everyServerInstallsSecurity": "Every server installs security updates on its own.",
+      "firewallAndSshKeys": "Firewall and SSH keys",
+      "aDefaultFirewallAnd": "A default firewall and your SSH keys. No root passwords.",
+      "lockedDatabaseCopies": "Locked database copies",
+      "everyNightEachDatabase": "Every night, each database goes encrypted to a locked bucket. Nobody can delete a copy for 30 days.",
+      "liveLogsAndRollback": "Live logs and rollback",
+      "watchBuildsAndApp": "Watch builds and app logs as they happen. Roll back to any earlier deploy.",
+      "autoOrReservedResources": "Auto or reserved resources",
+      "idleAppsShareMemory": "Idle apps share memory and CPU. Apps that must stay fast get theirs reserved.",
+      "envVarsAndA": "Env vars and a release command",
+      "pasteAEnvFile": "Paste a .env file. Run migrations before traffic moves to the new version."
+    },
+    "header": {
+      "howItWorks": "How it works",
+      "questions": "Questions"
     }
   }
 }

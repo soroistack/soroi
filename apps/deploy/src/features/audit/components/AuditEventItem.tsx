@@ -94,7 +94,7 @@ export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
                 open && "rotate-180",
               )}
             />
-            {open ? "Hide details" : "Details"}
+            {open ? t("audit.auditEventItem.hideDetails") : "Details"}
           </button>
         ) : null}
         {open ? (

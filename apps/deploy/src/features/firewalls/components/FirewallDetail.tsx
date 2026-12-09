@@ -1,3 +1,4 @@
+import type { MessageKey } from "~/features/i18n/messages";
 import type { RuleDraft } from "~/features/firewalls/rule-drafts";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -27,10 +28,10 @@ import { listItem } from "~/ui/motion-presets";
 import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
 
-const CONFIRM_LABELS: Record<string, string> = {
-  "firewall.delete": "Delete firewall",
-  "firewall.remove": "Remove firewall",
-  "firewall.setRules": "Save rules",
+const CONFIRM_LABELS: Record<string, MessageKey> = {
+  "firewall.delete": "firewalls.firewallDetail.deleteFirewall",
+  "firewall.remove": "firewalls.firewallDetail.removeFirewall",
+  "firewall.setRules": "firewalls.firewallDetail.saveRules",
 };
 
 function sameRules(a: RuleDraft[], b: RuleDraft[]) {
@@ -240,7 +241,10 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
 
       <PlanConfirmDialog
         change={change}
-        confirmLabel={(plan) => CONFIRM_LABELS[plan.operation] ?? "Confirm"}
+        confirmLabel={(plan) => {
+          const key = CONFIRM_LABELS[plan.operation];
+          return key ? t(key) : t("common.confirm");
+        }}
       />
     </div>
   );

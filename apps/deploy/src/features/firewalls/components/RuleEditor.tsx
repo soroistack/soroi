@@ -23,7 +23,7 @@ interface RuleEditorProps {
   showErrors: boolean;
 }
 
-const DIRECTION_LABELS = { in: "Inbound", out: "Outbound" } as const;
+const DIRECTION_LABELS = { in: "firewalls.ruleEditor.inbound", out: "firewalls.ruleEditor.outbound" } as const;
 
 // Rows of firewall rules with presets. Rows add and leave with a layout animation.
 export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
@@ -52,7 +52,11 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
             }
           >
             <Plus />
-            {preset.label}
+            {preset.key === "postgres"
+              ? t("firewalls.ruleEditor.postgresPreset")
+              : preset.key === "ping"
+                ? t("firewalls.ruleEditor.pingPreset")
+                : preset.label}
           </Button>
         ))}
       </div>
@@ -77,7 +81,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                   <Select
                     items={FIREWALL_DIRECTIONS.map((value) => ({
                       value,
-                      label: DIRECTION_LABELS[value],
+                      label: t(DIRECTION_LABELS[value]),
                     }))}
                     value={rule.direction}
                     onValueChange={(direction) =>
@@ -117,8 +121,8 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                     className="col-span-2 sm:col-span-1"
                     placeholder={
                       rule.direction === "in"
-                        ? "From 0.0.0.0/0, ::/0"
-                        : "To 0.0.0.0/0, ::/0"
+                        ? t("firewalls.ruleEditor.from000")
+                        : t("firewalls.ruleEditor.to000")
                     }
                     value={rule.ips}
                     onChange={(event) =>

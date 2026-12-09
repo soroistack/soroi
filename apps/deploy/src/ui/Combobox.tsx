@@ -28,8 +28,8 @@ export function Combobox<TValue extends string>({
   items,
   value,
   onValueChange,
-  placeholder = "Search…",
-  emptyText = "No matches.",
+  placeholder,
+  emptyText,
   id,
   disabled,
   className,
@@ -50,7 +50,7 @@ export function Combobox<TValue extends string>({
       <div className={cn("relative", className)}>
         <BaseCombobox.Input
           id={id}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("ui.combobox.search")}
           className={cn(inputClasses, "h-10 pr-9")}
         />
         <BaseCombobox.Trigger
@@ -66,7 +66,7 @@ export function Combobox<TValue extends string>({
             className={cn(popupClasses, "min-w-(--anchor-width)")}
           >
             <BaseCombobox.Empty className="text-fg-subtle px-2 py-1.5 text-sm empty:hidden">
-              {emptyText}
+              {emptyText ?? t("ui.combobox.noMatches")}
             </BaseCombobox.Empty>
             <BaseCombobox.List className="max-h-(--available-height) overflow-y-auto">
               {(item: ComboboxItem<TValue>) => (

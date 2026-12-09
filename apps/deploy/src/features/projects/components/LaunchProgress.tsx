@@ -74,10 +74,13 @@ export function LaunchProgress({
         </h2>
         <p className="text-fg-muted text-sm">
           {done
-            ? "Everything below runs now. The server finishes booting in a minute."
+            ? t("projects.launchProgress.everythingBelowRunsNow")
             : failed
-              ? "Soroi Deploy stopped at the failed step and kept what the earlier steps made. Nothing was undone."
-              : `Step ${Math.min(finished.length + 1, progress.steps.length)} of ${progress.steps.length}. You can leave this page: setup goes on.`}
+              ? t("projects.launchProgress.stopped")
+              : t("projects.launchProgress.step", {
+                  step: Math.min(finished.length + 1, progress.steps.length),
+                  total: progress.steps.length,
+                })}
         </p>
       </div>
       <PlanStepList progress={progress} />
@@ -91,7 +94,7 @@ export function LaunchProgress({
             variant={done ? "secondary" : "primary"}
             onClick={onStartOver}
           >
-            {done ? "Set up another project" : "Start over"}
+            {done ? t("projects.launchProgress.setUpAnotherProject") : t("projects.launchProgress.startOver")}
           </Button>
         </div>
       ) : null}

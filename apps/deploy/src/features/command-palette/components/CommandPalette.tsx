@@ -184,7 +184,7 @@ export function CommandPalette() {
                     ))}
                   </Command.Group>
                 ) : null}
-                {(["Actions", "Go to"] as const).map((group) => (
+                {(["Actions", t("commandPalette.commandPalette.goTo")] as const).map((group) => (
                   <Command.Group
                     key={group}
                     heading={

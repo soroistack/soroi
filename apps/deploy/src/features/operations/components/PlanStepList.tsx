@@ -1,3 +1,4 @@
+import type { MessageKey } from "~/features/i18n/messages";
 import type {
   PlanProgress,
   PlanStepProgress,
@@ -8,13 +9,14 @@ import { StepMarker } from "~/features/operations/components/StepMarker";
 import { cn } from "~/ui/class-names";
 import { listItem } from "~/ui/motion-presets";
 import { ProgressBar } from "~/ui/ProgressBar";
+import { useT } from "~/features/i18n/use-t";
 
-const STATUS_LABELS: Record<PlanStepProgress["status"], string> = {
-  pending: "Waiting",
-  running: "Working",
-  done: "Done",
-  failed: "Failed",
-  skipped: "Skipped",
+const STATUS_LABELS: Record<PlanStepProgress["status"], MessageKey> = {
+  pending: "operations.planStepList.waiting",
+  running: "operations.planStepList.working",
+  done: "operations.planStepList.done",
+  failed: "operations.planStepList.failed",
+  skipped: "operations.planStepList.skipped",
 };
 
 interface PlanStepListProps {
@@ -24,6 +26,7 @@ interface PlanStepListProps {
 
 // The steps of a plan bundle with their live status. A running step shows its Hetzner actions.
 export function PlanStepList({ progress, className }: PlanStepListProps) {
+  const t = useT();
   return (
     <motion.ol
       initial="hidden"
@@ -54,7 +57,7 @@ export function PlanStepList({ progress, className }: PlanStepListProps) {
                   {step.summary}
                 </span>
                 <span className="text-fg-subtle text-xs">
-                  {STATUS_LABELS[step.status]}
+                  {t(STATUS_LABELS[step.status])}
                 </span>
               </div>
               {step.status === "running" || step.status === "done"

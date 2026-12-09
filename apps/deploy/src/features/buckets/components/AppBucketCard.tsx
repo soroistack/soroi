@@ -73,7 +73,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
     },
   });
   const hint =
-    "Soroi Deploy sets these at each deploy. Your own variables with the same names win.";
+    t("buckets.appBucketCard.soroiDeploySetsThese");
 
   if (view.attachment) {
     const { attachment } = view;
@@ -116,7 +116,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
               {t("buckets.appBucketCard.folder")}
             </dt>
             <dd className="text-fg font-mono">
-              {attachment.prefix ?? "Whole bucket"}
+              {attachment.prefix ?? t("buckets.appBucketCard.wholeBucket")}
             </dd>
           </div>
         </dl>
@@ -186,7 +186,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
           <p className="text-fg-subtle text-[0.8125rem]">
             {ownFolder
               ? `The app gets ${view.ownFolderPrefix} as S3_PREFIX, so it does not overwrite other apps.`
-              : "The app gets the whole bucket."}
+              : t("buckets.appBucketCard.theAppGetsThe")}
           </p>
         </div>
       </div>
