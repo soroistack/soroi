@@ -2,6 +2,7 @@ import type { SharedPostgresRow } from "~/features/app-databases/server/service"
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { instanceView } from "~/features/app-databases/app-database-status";
 import { formatMb } from "~/features/app-databases/app-databases";
+import { UsedBy } from "~/features/app-databases/components/UsedBy";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
 import { Msg } from "~/features/i18n/components/Msg";
 import { useT } from "~/features/i18n/use-t";
@@ -13,12 +14,6 @@ import { DataTable } from "~/ui/DataTable";
 import { StatusDot } from "~/ui/StatusDot";
 
 const column = createDataTableColumns<SharedPostgresRow>();
-
-function usedByText(row: SharedPostgresRow) {
-  return row.usedBy.length === 0
-    ? "no apps yet"
-    : row.usedBy.map((app) => app.name).join(", ");
-}
 
 const columns = column.columns([
   column.accessor((row) => row.serverName, {
@@ -33,10 +28,11 @@ const columns = column.columns([
           />
         </span>
         <span className="text-fg-subtle truncate text-xs">
-          <Msg
-            id="appDatabases.sharedPostgresList.usedBy"
-            values={{ usedByText: usedByText(info.row.original) }}
-          />
+          {info.row.original.usedBy.length === 0 ? (
+            <Msg id="appDatabases.sharedPostgresList.noAppsYet" />
+          ) : (
+            <UsedBy names={info.row.original.usedBy.map((app) => app.name)} />
+          )}
         </span>
       </span>
     ),

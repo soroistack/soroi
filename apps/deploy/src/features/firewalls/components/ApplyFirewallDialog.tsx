@@ -71,7 +71,9 @@ export function ApplyFirewallDialog({
                   }
                 />
                 <span className="text-fg-subtle font-mono text-xs">
-                  {full ? "firewall limit reached" : server.location}
+                  {full
+                    ? t("firewalls.applyFirewallDialog.limitReached")
+                    : server.location}
                 </span>
               </li>
             );

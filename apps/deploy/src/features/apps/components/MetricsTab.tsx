@@ -142,7 +142,7 @@ export function MetricsTab({ app }: { app: AppDetailData }) {
         </dl>
         <p className="text-fg-subtle text-[0.8125rem]">
           {t("apps.metricsTab.theServerPageCompares")}
-          {app.server?.name ?? "the server"}{" "}
+          {app.server?.name ?? t("apps.metricsTab.theServer")}{" "}
           {t("apps.metricsTab.andSaysWhenIt")}
         </p>
       </Card>

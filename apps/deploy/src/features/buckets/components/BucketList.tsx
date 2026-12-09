@@ -69,7 +69,7 @@ const columns = column.columns([
                 {app.name}
               </Link>
               <span className="text-fg-subtle font-mono text-xs">
-                {app.prefix ?? "whole bucket"}
+                {app.prefix ?? <Msg id="buckets.bucketList.wholeBucket" />}
               </span>
             </li>
           ))}

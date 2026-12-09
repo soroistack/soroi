@@ -77,7 +77,9 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
               {t("appDatabases.sharedPostgresDetail.postgresUsedBy", {
                 version: detail.version,
               })}
-              {apps.length > 0 ? apps.join(", ") : "no apps yet"}{" "}
+              {apps.length > 0
+                ? format.list(apps)
+                : t("appDatabases.sharedPostgresDetail.noAppsYet")}{" "}
               {t("appDatabases.sharedPostgresDetail.free")}
             </span>
             {detail.server ? (

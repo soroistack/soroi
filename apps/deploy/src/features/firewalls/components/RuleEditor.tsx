@@ -111,7 +111,11 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                     mono
                     autoComplete="off"
                     spellCheck={false}
-                    placeholder={ports ? "22 or 1024-5000" : "no ports"}
+                    placeholder={
+                      ports
+                        ? t("firewalls.ruleEditor.portsPlaceholder")
+                        : t("firewalls.ruleEditor.noPorts")
+                    }
                     disabled={!ports}
                     value={rule.port}
                     onChange={(event) =>

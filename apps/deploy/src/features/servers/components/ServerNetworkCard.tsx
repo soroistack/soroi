@@ -32,7 +32,7 @@ export function ServerNetworkCard({ server }: { server: ServerDetailData }) {
                 </span>
                 <span className="text-fg-subtle truncate font-mono text-xs">
                   {t("servers.serverNetworkCard.rdns")}
-                  {entry.reverseDns ?? "not set"}
+                  {entry.reverseDns ?? t("servers.serverNetworkCard.notSet")}
                 </span>
               </li>
             ))}
