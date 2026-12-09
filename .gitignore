@@ -12,3 +12,5 @@ target
 .DS_Store
 .claude/settings.local.json
 .claude/worktrees/
+# Written by packages/ui/scripts/changelog.ts in the images workflow.
+apps/*/changelog.json

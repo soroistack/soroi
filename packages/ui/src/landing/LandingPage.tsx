@@ -5,6 +5,7 @@ import type { LandingShots } from "./landing-shot";
 import { buttonVariants } from "../buttons/button-variants";
 import { landingContent } from "./landing-content";
 import { LandingAccount } from "./LandingAccount";
+import { LandingChanges } from "./LandingChanges";
 import { LandingDesktop } from "./LandingDesktop";
 import { LandingDetail } from "./LandingDetail";
 import { LandingFeatures } from "./LandingFeatures";
@@ -50,6 +51,7 @@ export function LandingPage({
         <LandingFeatures features={content.features} />
         <LandingDetail detail={content.detail} shot={shots.detail} />
         {content.desktop && <LandingDesktop app={app} text={content.desktop} />}
+        <LandingChanges />
         <LandingAccount domain={domain} signInHref={signInHref} />
         <LandingFooter app={app} domain={domain} signInHref={signInHref} />
       </main>
