@@ -20,8 +20,8 @@ async function release() {
   console.info("Migrated.");
 }
 
-// Calendar shows pages with a date and changes their date and task state, nothing else. It reads
-// the task settings to leave backlog tasks off today.
+// Calendar shows pages with a date and changes their date and task state, nothing else. It adds
+// new tasks as empty pages. It reads the task settings to leave backlog tasks off today.
 // Notes owns the table, so Notes grants it. It runs on every release, so Calendar's role may come later.
 async function grantCalendar() {
   const role = accountDatabaseRole("calendar");
@@ -41,6 +41,9 @@ async function grantCalendar() {
     await client.query(`grant select on notes.task_setting to ${quoted}`);
     await client.query(
       `grant update (plan, updated_at, updated_by) on notes.page to ${quoted}`,
+    );
+    await client.query(
+      `grant insert (workspace_id, title, doc, plan, created_by, updated_by) on notes.page to ${quoted}`,
     );
     await client.query("commit");
   } catch (error) {

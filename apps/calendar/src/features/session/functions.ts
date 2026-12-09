@@ -10,7 +10,10 @@ import { auth } from "~/platform/auth";
 export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
   if (!user) return null;
-  const current = await auth.workspaces.current();
+  const [current, workspaces] = await Promise.all([
+    auth.workspaces.current(),
+    auth.workspaces.list(),
+  ]);
   // UTC until the first page load has set the cookie.
   const zone = getCookie(TIME_ZONE_COOKIE);
   const color = await viewerColor(
@@ -21,6 +24,11 @@ export const getSession = createServerFn().handler(async () => {
   return {
     user: { id: user.id, email: user.email, name: user.name, color },
     workspace: current?.workspace ?? null,
+    // New Notes tasks go to one of these. Calendar itself ignores workspaces.
+    workspaces: workspaces.map((row) => ({
+      id: row.workspace.id,
+      name: row.workspace.name,
+    })),
     timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
   };
 });

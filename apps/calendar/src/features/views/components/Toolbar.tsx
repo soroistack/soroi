@@ -93,12 +93,12 @@ export function Toolbar({
         variant="primary"
         size="sm"
         onClick={onNew}
-        title="New event (N)"
-        aria-label="New event"
+        title="New event or task (C)"
+        aria-label="New event or task"
         className="px-2 sm:px-3"
       >
         <Plus />
-        <span className="hidden sm:inline">New event</span>
+        <span className="hidden sm:inline">New</span>
       </Button>
     </div>
   );

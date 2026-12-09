@@ -15,6 +15,9 @@ type Row = {
   done: boolean | null;
 };
 
+// The doc of an empty Notes page, as Notes' editor stores it.
+const EMPTY_DOC = { type: "doc", content: [] };
+
 // Postgres codes for a missing table or column: Notes is not migrated yet in this database.
 const NOT_READY = new Set(["42P01", "42703", "3F000"]);
 
@@ -139,6 +142,46 @@ export async function setNotesPlan(
       throw new TRPCError({
         code: "FORBIDDEN",
         message: "Calendar may not change Notes pages yet. Deploy Notes again.",
+      });
+    }
+    throw error;
+  }
+}
+
+/**
+ * Makes an open task in Soroi Notes: an empty page with a due date, in one workspace of the person.
+ * Notes' release grants the insert on these columns only.
+ */
+export async function createNotesTask(
+  db: DbOrTx,
+  actor: Actor,
+  input: {
+    workspaceId: string;
+    title: string;
+    when: Omit<NotesWhen, "remind">;
+  },
+) {
+  const plan = tidyPlan({ when: { ...input.when, remind: null }, done: false });
+  try {
+    const result = await db.execute<{ id: string }>(sql`
+      insert into notes.page (workspace_id, title, doc, plan, created_by, updated_by)
+      select ${input.workspaceId}, ${input.title}, ${JSON.stringify(EMPTY_DOC)}::jsonb,
+        ${JSON.stringify(plan)}::jsonb, ${actor.userId}, ${actor.userId}
+      where ${input.workspaceId}::uuid in ${memberOf(actor.userId)}
+      returning id`);
+    const created = result.rows[0];
+    if (!created) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "Workspace not found.",
+      });
+    }
+    return { pageId: created.id };
+  } catch (error) {
+    if ((error as { code?: string }).code === "42501") {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Calendar may not add Notes tasks yet. Deploy Notes again.",
       });
     }
     throw error;

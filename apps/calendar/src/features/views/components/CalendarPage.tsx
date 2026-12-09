@@ -1,5 +1,5 @@
 import type { EventForm } from "~/features/events/event-form";
-import type { NotesTask } from "~/features/tasks/plan";
+import type { NotesTask, TaskDraft } from "~/features/tasks/plan";
 import type { DayKey, View } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
 import { useEffect, useState } from "react";
@@ -18,6 +18,7 @@ import { BirthdayDialog } from "~/features/events/components/BirthdayDialog";
 import { EventDialog } from "~/features/events/components/EventDialog";
 import { formOfEvent, newEventForm } from "~/features/events/event-form";
 import { ageOn } from "~/features/events/kind";
+import { NewTaskDialog } from "~/features/tasks/components/NewTaskDialog";
 import { TaskDialog } from "~/features/tasks/components/TaskDialog";
 import { MonthGrid } from "~/features/views/components/MonthGrid";
 import { TimeGrid } from "~/features/views/components/TimeGrid";
@@ -29,6 +30,7 @@ import { useTRPC } from "~/platform/trpc-client";
 type Dialog =
   | { eventId: string | null; form: EventForm }
   | { task: NotesTask }
+  | { newTask: TaskDraft }
   | {
       birthday: {
         eventId: string;
@@ -116,6 +118,16 @@ export function CalendarPage() {
       form: newEventForm({ calendarId: defaultCalendar.id, day, minutes }),
     });
   }
+  // The other kind keeps the title, the day and the time that are filled in.
+  function switchToEvent(draft: TaskDraft) {
+    const [hours, mins] = draft.time.split(":").map(Number);
+    const form = newEventForm({
+      calendarId: defaultCalendar.id,
+      day: draft.date,
+      minutes: draft.time ? hours! * 60 + mins! : null,
+    });
+    setDialog({ eventId: null, form: { ...form, title: draft.title } });
+  }
   function openEvent(event: ShownEvent) {
     const row = data.occurrences.find((item) => item.id === event.id);
     if (!row) return;
@@ -155,7 +167,7 @@ export function CalendarPage() {
         return;
       const key = event.key.toLowerCase();
       if (key === "t") go({ date: today });
-      else if (key === "n") openNew(anchor, 9 * 60);
+      else if (key === "c" || key === "n") openNew(anchor, 9 * 60);
       else if (shortcutViews[key]) go({ view: shortcutViews[key] });
       else if (key === "r") void navigate({ to: "/repeating" });
       else if (key === "arrowleft" || key === "j")
@@ -212,6 +224,20 @@ export function CalendarPage() {
           initial={dialog.form}
           calendars={list.calendars}
           timeZone={timeZone}
+          onTask={
+            dialog.eventId || session.workspaces.length === 0
+              ? undefined
+              : (draft) => setDialog({ newTask: draft })
+          }
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog && "newTask" in dialog ? (
+        <NewTaskDialog
+          initial={dialog.newTask}
+          workspaces={session.workspaces}
+          workspaceId={session.workspace?.id ?? session.workspaces[0]?.id ?? ""}
+          onEvent={switchToEvent}
           onClose={() => setDialog(null)}
         />
       ) : null}

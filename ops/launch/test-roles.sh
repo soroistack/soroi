@@ -204,6 +204,7 @@ allowed "issues signing out" soroi_issues "delete from auth.sessions where id = 
 allowed "deploy reading people and roles" soroi_deploy "select u.email, m.role from auth.users u join auth.members m on m.user_id = u.id"
 allowed "calendar reading dated Notes pages" soroi_calendar "select id, workspace_id, title, plan from notes.page"
 allowed "calendar changing a page's date" soroi_calendar "update notes.page set plan = null, updated_at = now(), updated_by = gen_random_uuid() where id = gen_random_uuid() and workspace_id = gen_random_uuid()"
+allowed "calendar adding a task page" soroi_calendar "insert into notes.page (workspace_id, title, doc, plan, created_by, updated_by) select gen_random_uuid(), 'x', '{}', null, gen_random_uuid(), gen_random_uuid() where false"
 allowed "deploy renewing a session" soroi_deploy "update auth.sessions set expires_at = expires_at, last_seen_at = now() where id = '$hash'"
 
 denied() { # name role sql
@@ -234,6 +235,7 @@ denied "deploy reading api tokens" soroi_deploy "select * from auth.api_tokens"
 denied "analytics reading notes" soroi_analytics "select * from notes.page"
 denied "calendar reading a page's text" soroi_calendar "select text from notes.page"
 denied "calendar renaming a page" soroi_calendar "update notes.page set title = 'x'"
+denied "calendar adding a page with text" soroi_calendar "insert into notes.page (workspace_id, title, doc, text, created_by, updated_by) select gen_random_uuid(), 'x', '{}', 'x', gen_random_uuid(), gen_random_uuid() where false"
 denied "calendar reading secrets" soroi_calendar "select * from secrets.secret"
 denied "notes reading calendars" soroi_notes "select * from calendar.event"
 denied "docs reading pages" soroi_docs "select * from notes.page"

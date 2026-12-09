@@ -1,6 +1,7 @@
 import type { VisibleCalendarRow } from "~/features/calendars/components/calendar-types";
 import type { EventForm } from "~/features/events/event-form";
 import type { Repeat } from "~/features/events/repeat";
+import type { TaskDraft } from "~/features/tasks/plan";
 import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,23 +9,26 @@ import { toast } from "sonner";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
 import { fieldsOfForm, moveStartDate } from "~/features/events/event-form";
 import { REPEATS, repeatLabels } from "~/features/events/repeat";
+import { KindSwitch } from "~/features/views/components/KindSwitch";
 import { weekdayName } from "~/features/views/format";
 import { useTRPC } from "~/platform/trpc-client";
 
 const field = cn(inputClasses, "h-10");
 
-// eventId is null for a new event. Without edit rights on the event's calendar the form is read-only.
+// eventId is null for a new event. A new event can turn into a task with onTask. Without edit rights on the event's calendar the form is read-only.
 export function EventDialog({
   eventId,
   initial,
   calendars,
   timeZone,
+  onTask,
   onClose,
 }: {
   eventId: string | null;
   initial: EventForm;
   calendars: VisibleCalendarRow[];
   timeZone: string;
+  onTask?: (draft: TaskDraft) => void;
   onClose: () => void;
 }) {
   const trpc = useTRPC();
@@ -87,6 +91,20 @@ export function EventDialog({
           save();
         }}
       >
+        {onTask ? (
+          <KindSwitch
+            kind="event"
+            onKind={(kind) =>
+              kind === "task"
+                ? onTask({
+                    title: form.title,
+                    date: form.startDate,
+                    time: form.allDay ? "" : form.startTime,
+                  })
+                : undefined
+            }
+          />
+        ) : null}
         <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-4">
           <input
             value={form.title}
