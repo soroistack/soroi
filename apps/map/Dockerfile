@@ -18,6 +18,7 @@ ENV CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /repo
 COPY packages/suite packages/suite
+COPY packages/sdk/src packages/sdk/src
 COPY packages/ui packages/ui
 COPY packages/mcp packages/mcp
 COPY packages/map-nav packages/map-nav

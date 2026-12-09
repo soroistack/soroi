@@ -50,6 +50,14 @@ const projectKeys: Partial<Record<TelemetryAppId, string>> = {
   design: "pk_085c599fe8de0b0601de69b3f6aa8a5a",
   git: "pk_5cceaad72db508dff571e207c670a637",
   posts: "pk_fa7cc3ab8ff41a3e3ed11bba74238a5b",
+  // No DSN or site id: the key makes its own Errors project and Analytics site on the first event.
+  calendar: "pk_8f86b9593fa07e2d510c24080dba391e",
+  docs: "pk_6e92036c4471b467873d23562ed2583a",
+  sheets: "pk_136ad2f1297b3e7c786795c94c208a29",
+  split: "pk_d94d6f319d83bdf2a50695a14819a7ba",
+  photos: "pk_f8b87ae8b08117ec112b69f2ee177a30",
+  map: "pk_6114364ea143201d50ff4d6a2ab8b6ca",
+  time: "pk_650d353610c0e45acd1c9d55b5fc3f0d",
 };
 
 export type TelemetryConfig = {
