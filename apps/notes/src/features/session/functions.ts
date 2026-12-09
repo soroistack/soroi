@@ -6,6 +6,7 @@ import {
   isValidTimeZone,
   TIME_ZONE_COOKIE,
 } from "~/features/session/time-zone";
+import { pageCounts } from "~/features/pages/server/workspace-counts";
 import { auth } from "~/platform/auth";
 
 // The guard of every signed-in page. Null means signed out.
@@ -16,11 +17,10 @@ export const getSession = createServerFn().handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  const color = await viewerColor(
-    auth.workspaces,
-    current?.workspace.id,
-    user.id,
-  );
+  const [color, counts] = await Promise.all([
+    viewerColor(auth.workspaces, current?.workspace.id, user.id),
+    pageCounts(workspaces.map((row) => row.workspace.id)),
+  ]);
   // UTC until the first page load has set the cookie.
   const zone = getCookie(TIME_ZONE_COOKIE);
   return {
@@ -28,7 +28,11 @@ export const getSession = createServerFn().handler(async () => {
     timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
-    workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
+    workspaces: workspaces.map((row) => ({
+      ...row.workspace,
+      role: row.role,
+      itemCount: counts.get(row.workspace.id) ?? 0,
+    })),
   };
 });
 

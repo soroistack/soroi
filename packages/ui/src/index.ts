@@ -34,3 +34,4 @@ export { SuiteSwitcher } from "./shell/SuiteSwitcher";
 export { UserMenu } from "./shell/UserMenu";
 export type { UserMenuItem } from "./shell/user-menu-item";
 export { WorkspaceSwitcher } from "./shell/WorkspaceSwitcher";
+export type { WorkspaceItemNoun } from "./shell/workspace-items";

@@ -87,7 +87,7 @@ export const getNotEnabledWorkspace = createServerFn({ method: "GET" }).handler(
     }
     const [workspace, workspaces] = await Promise.all([
       getIdentityWorkspace(workspaceId),
-      listSoroiWorkspaces(viewer.user.id),
+      listSoroiWorkspaces(db, viewer.user.id),
     ]);
     return {
       email: viewer.user.email,

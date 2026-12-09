@@ -8,6 +8,7 @@ import { Bug } from "lucide-react";
 import { useState } from "react";
 
 import type { UserMenuItem } from "./user-menu-item";
+import type { WorkspaceItemNoun } from "./workspace-items";
 import { cn } from "../class-names";
 import { AppsMenu } from "./AppsMenu";
 import { ReportBugDialog } from "./ReportBugDialog";
@@ -20,6 +21,8 @@ export type HeaderWorkspaces = {
   currentId: string | null;
   onSwitch: (workspaceId: string) => Promise<unknown>;
   reloadTo?: string;
+  // Names what `itemCount` counts in this app, like { one: "open issue", other: "open issues" }.
+  itemNoun?: WorkspaceItemNoun;
 };
 
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
@@ -92,6 +95,7 @@ export function AppHeader({
               domain={domain}
               onSwitch={workspaces.onSwitch}
               reloadTo={workspaces.reloadTo}
+              itemNoun={workspaces.itemNoun}
             />
           </>
         ) : null}

@@ -1,5 +1,5 @@
 import type { SiteInput } from "~/features/sites/sites";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull } from "drizzle-orm";
 import { site } from "~/features/sites/server/schema";
 import { db } from "~/platform/db";
 
@@ -119,4 +119,14 @@ export async function deleteSite(ownerId: string, siteId: string) {
     .where(and(eq(site.id, siteId), eq(site.ownerId, ownerId)))
     .returning({ id: site.id });
   return rows.length > 0;
+}
+
+export async function siteCounts(workspaceIds: string[]) {
+  if (workspaceIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({ ownerId: site.ownerId, sites: count() })
+    .from(site)
+    .where(inArray(site.ownerId, workspaceIds))
+    .groupBy(site.ownerId);
+  return new Map(rows.map((row) => [row.ownerId, row.sites]));
 }

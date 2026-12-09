@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Access, ShareAccess } from "~/features/prototypes/prototypes";
 import type { DbOrTx } from "~/platform/db";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { publishVersion } from "~/features/live/server/live-bus";
 import {
   component,
@@ -439,4 +439,15 @@ export async function copyPrototype(
     }
     return created;
   });
+}
+
+// Board counts per workspace for the workspace switcher.
+export async function boardCounts(db: DbOrTx, workspaceIds: string[]) {
+  if (workspaceIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({ workspaceId: prototype.workspaceId, boards: count() })
+    .from(prototype)
+    .where(inArray(prototype.workspaceId, workspaceIds))
+    .groupBy(prototype.workspaceId);
+  return new Map(rows.map((row) => [row.workspaceId, row.boards]));
 }

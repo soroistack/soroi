@@ -447,3 +447,37 @@ export async function markRead(
       ),
     );
 }
+
+/** How many conversations per workspace have messages the person has not read. */
+export async function unreadChannelCounts(
+  db: DbOrTx,
+  userId: string,
+  workspaceIds: string[],
+) {
+  if (workspaceIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({
+      workspaceId: channel.workspaceId,
+      unread: sql<number>`count(*)::int`,
+    })
+    .from(channel)
+    .innerJoin(
+      channelMember,
+      and(
+        eq(channelMember.channelId, channel.id),
+        eq(channelMember.userId, userId),
+      ),
+    )
+    .where(
+      and(
+        inArray(channel.workspaceId, workspaceIds),
+        isNull(channel.archivedAt),
+        sql`exists (
+          select 1 from ${message} x
+          where x.channel_id = ${channel.id} and x.parent_id is null and x.deleted_at is null
+            and x.seq > ${channelMember.lastReadSeq} and x.author_id <> ${userId})`,
+      ),
+    )
+    .groupBy(channel.workspaceId);
+  return new Map(rows.map((row) => [row.workspaceId, row.unread]));
+}

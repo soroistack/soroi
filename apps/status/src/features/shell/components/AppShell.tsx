@@ -22,6 +22,7 @@ export function AppShell() {
           currentId: session.workspace?.id ?? null,
           onSwitch: openWorkspace,
           reloadTo: "/",
+          itemNoun: { one: "monitor", other: "monitors" },
         }}
         nav={PAGES.map((page) => (
           <NavLink key={page.to} to={page.to} exact={page.exact}>
