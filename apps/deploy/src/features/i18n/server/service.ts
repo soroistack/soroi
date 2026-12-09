@@ -1,7 +1,10 @@
 import type { Locale } from "~/features/i18n/locales";
 import type { DbOrTx } from "~/platform/db";
 import { inArray } from "drizzle-orm";
+import { createFormat } from "~/features/i18n/format";
 import { UserLocale } from "~/features/i18n/server/schema";
+import "~/features/i18n/server/server-messages";
+import { createTranslator } from "~/features/i18n/translator";
 
 export async function saveUserLocale(
   db: DbOrTx,
@@ -22,4 +25,9 @@ export async function userLocales(db: DbOrTx, userIds: string[]) {
     .from(UserLocale)
     .where(inArray(UserLocale.userId, userIds));
   return new Map(rows.map((row) => [row.userId, row.locale]));
+}
+
+// Words and formats for an e-mail in one person's language.
+export function emailLanguage(locale: Locale) {
+  return { t: createTranslator(locale), format: createFormat(locale) };
 }

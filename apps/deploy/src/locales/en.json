@@ -2965,5 +2965,33 @@
       "thisWorkspaceIsSuspendedContact": "This workspace is suspended. Contact support to restore it.",
       "workspacesAreCalledUseAn": "{length} workspaces are called \"{value}\". Use an id."
     }
+  },
+  "emails": {
+    "renewalFailed": {
+      "subject": "Action needed: {domain} was not renewed",
+      "text": "Soroi Deploy could not renew {domain}: {reason}\n\nIt expires on {date}. Soroi Deploy tries again tomorrow.\nUpdate your card in Billing: {billingUrl}\nOr renew it yourself: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} renews in {days, plural, one {# day} other {# days}}",
+      "text": "{domain} renews automatically before {date} (in {days, plural, one {# day} other {# days}}).\nSoroi Deploy charges about {price} to your card for one more year.\nTo let it expire instead, turn off auto-renew: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} expires in {days, plural, one {# day} other {# days}}",
+      "text": "{domain} expires on {date} (in {days, plural, one {# day} other {# days}}). Auto-renew is off.\nRenew it for {price}: {url}\nAfter it expires, the domain stops working and someone else may register it."
+    },
+    "transferDone": {
+      "subject": "{domain} is now in Soroi Deploy",
+      "complete": "The transfer of {domain} is complete.",
+      "nameservers": "Soroi Deploy pointed it at Soroi Deploy's nameservers. Your DNS records in Soroi Deploy now answer for it.",
+      "nameserversLater": "Soroi Deploy could not point it at Soroi Deploy's nameservers yet and tries again within the hour.",
+      "renews": "It renews every year while auto-renew is on: {url}"
+    },
+    "transferFailed": {
+      "subject": "The transfer of {domain} did not go through",
+      "failed": "The transfer of {domain} to Soroi Deploy failed: {reason}",
+      "refundByHand": "Soroi Deploy refunds your payment by hand. You get an email when it is done.",
+      "refunded": "Soroi Deploy refunded your payment.",
+      "retry": "The domain stays at your current registrar. Check that it is unlocked and that the auth code is right, then start the transfer again."
+    }
   }
 }
